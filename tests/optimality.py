@@ -18,7 +18,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "custom_components"))
 import numpy as np
+from contextlib import contextmanager
 from datetime import datetime
+from unittest import mock
 from harness import Results
 from profiles import solve_inputs  # noqa: E402
 from profiles import prices, weather, house, DT, N
@@ -28,6 +30,8 @@ from heatpump_optimizer.optimizer import (
     HeatPumpOptimizer, OptimizationConfig)
 rng=np.random.default_rng(0)
 R = Results("Optimality floor")
+#: L-BFGS-B's default ``maxfun``, which production leaves in force.
+SCIPY_MAXFUN = 15000
 
 def setup(tz, price_p="winter_typical", weather_p="winter_cold", start=datetime(2026,1,15)):
     cfg=house(two_zone=tz); p=ThermalParameters.from_config(cfg); p.dhw_enabled=False
@@ -79,6 +83,32 @@ def pin_result(label,res,m,st,ot,wi,ra,so,pr,dhw=False):
         R.check(f"{label}: every DHW step inside the model's own power bounds",
                 bool(np.all(dpw>=-1e-9) and np.all(dpw<=pmax+1e-9)),
                 f"DHW range {dpw.min():.3f}-{dpw.max():.3f} kW")
+
+@contextmanager
+def scipy_fd_control(module):
+    """Solve on scipy's own finite differences, with the batched run's budget.
+
+    L-BFGS-B stops at ``maxfun`` evaluations. A supplied jac spends one per
+    gradient, scipy's own differences N+1, so on the same cap the control owns
+    1/(N+1) of the batched run's gradients: a descent past 154 gradients was cut
+    short, and the schedules differed with every gradient equal.
+    Yields the evaluation counts of the runs that were cut all the same.
+    """
+    capped=[]
+    full_ms, run=module._multi_start_minimize, module._scoped_minimize
+    def no_batch(objective, starts, bounds, *a, **kw):
+        kw.pop("batch_objective", None)
+        return full_ms(objective, starts, bounds, *a, **kw)
+    def same_budget(*a, **kw):
+        if not kw["jac"]:
+            kw["options"]={"maxfun": SCIPY_MAXFUN*(N+1), **kw["options"]}
+        res=run(*a, **kw)
+        if "EVALUATIONS" in res.message:
+            capped.append(res.nfev)
+        return res
+    with mock.patch.object(module, "_multi_start_minimize", no_batch), \
+            mock.patch.object(module, "_scoped_minimize", same_budget):
+        yield capped
 
 for tz in (False,True):
     R.section(f"two_zone={tz}")
@@ -140,7 +170,6 @@ for tz in (False,True):
     # Headroom is generous over the measured gap, like every threshold
     # in this file, so BLAS-to-BLAS noise cannot trip it.
     if tz:
-        from unittest import mock
         from heatpump_optimizer import optimizer as _opt_mod
         _full_ms = _opt_mod._multi_start_minimize
         def _starved_ms(objective, starts, bounds, *a, **kw):
@@ -174,13 +203,8 @@ for tz in (False,True):
     # here it is asserted directly on the solve this file already runs.
     # Run for both zones: the single-zone and two-zone objectives each
     # carry their own batch twin.
-    from unittest import mock
     from heatpump_optimizer import optimizer as _opt_mod
-    _full_ms = _opt_mod._multi_start_minimize
-    def _nobatch_ms(objective, starts, bounds, *a, **kw):
-        kw.pop("batch_objective", None)
-        return _full_ms(objective, starts, bounds, *a, **kw)
-    with mock.patch.object(_opt_mod, "_multi_start_minimize", _nobatch_ms):
+    with scipy_fd_control(_opt_mod) as _capped:
         r_fd = opt.optimize(inputs=solve_inputs(
             initial_state=st,
             prices=pr,
@@ -194,6 +218,8 @@ for tz in (False,True):
         np.round(np.asarray(r_fd.power_schedule), 12),
         np.round(base, 12),
     )
+    R.check(f"space no-batch control (two_zone={tz}): no descent is cut at scipy's evaluation cap",
+            not _capped, f"evaluations at the stop: {_capped}")
     R.check("the batched-FD jac reproduces scipy's own gradient path exactly",
             same,
             "schedules differ -- the jac is not bit-identical to scipy's FD")
@@ -243,14 +269,7 @@ for _tz in (False, True):
     ))
     base_dhw = np.asarray(r_batch.power_schedule)
 
-    _full_ms_d = _optm_dhw._multi_start_minimize
-
-    def _nobatch_ms_d(objective, starts, bounds, *a, **kw):
-        kw.pop("batch_objective", None)
-        return _full_ms_d(objective, starts, bounds, *a, **kw)
-
-    with _mock_dhw.patch.object(
-            _optm_dhw, "_multi_start_minimize", _nobatch_ms_d):
+    with scipy_fd_control(_optm_dhw) as _capped:
         r_fd = o.optimize(inputs=solve_inputs(
             initial_state=st,
             prices=pr,
@@ -264,6 +283,8 @@ for _tz in (False, True):
         np.round(np.asarray(r_fd.power_schedule), 12),
         np.round(base_dhw, 12),
     )
+    R.check(f"DHW no-batch control (two_zone={_tz}): no descent is cut at scipy's evaluation cap",
+            not _capped, f"evaluations at the stop: {_capped}")
     R.check(
         f"DHW-enabled batched-FD jac matches scipy's gradient path "
         f"(two_zone={_tz})",

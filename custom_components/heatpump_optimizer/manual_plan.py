@@ -25,13 +25,14 @@ Three things carry subtle intent and are worth stating once here:
 """
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from typing import Any
+from typing import Any, NamedTuple
 
-from .drift import utc_instant, utc_shift
-from .const import MANUAL_PLAN_WINDOW_HOURS
-from .payload import ReleasedStep
+from .drift import comparable_ts, stored_instant, utc_elapsed_seconds, utc_instant, utc_shift
+from .const import MANUAL_PLAN_WINDOW_HOURS, MODE_BOOST, MODE_COMFORT, MODE_OFF
+from .payload import REASON_MANUAL, ManualPlan, ReleasedStep
 
 # Pin encoding shared with the optimizer's bounds construction. The optimizer
 # reads a per-step float array as: NaN -> free to be chosen, 0 -> forced off,
@@ -79,38 +80,33 @@ def _coerce_awareness(value: datetime, reference: datetime) -> datetime:
     """Return ``value`` made comparable with ``reference``.
 
     Home Assistant hands out timezone-aware local times, but slots may arrive
-    as either aware ISO strings or, in tests, naive datetimes. Comparing across
-    the two raises ``TypeError``, so both are brought onto the reference's
-    footing rather than left to blow up deep inside an ordering check.
+    as either aware ISO strings or, in tests, naive datetimes. A naive stamp is
+    read in the reference's zone (user wall clock); an aware stamp against a
+    naive reference drops its offset in UTC.
     """
-    if reference.tzinfo is None:
-        if value.tzinfo is not None:
-            # A naive reference is UTC (``_instant``), so the instant drops
-            # its offset in UTC; the host's zone would move it by its offset.
-            return utc_instant(value).replace(tzinfo=None)
-        return value
-    if value.tzinfo is None:
-        return value.replace(tzinfo=reference.tzinfo)
-    return value
+    res = comparable_ts(value, reference, local_fn=utc_instant, naive_zone=reference.tzinfo)
+    if res is None:
+        raise ManualPlanError(
+            f"datetime {value!r} is out of range",
+            reason="invalid_datetime", value=str(value),
+        )
+    return res
 
 
 def _parse_dt(value: Any, reference: datetime) -> datetime:
     """Parse one ISO 8601 datetime, raising ManualPlanError on anything else."""
-    if isinstance(value, datetime):
-        return _coerce_awareness(value, reference)
-    if not isinstance(value, str):
+    if not isinstance(value, (datetime, str)):
         raise ManualPlanError(
             f"expected an ISO 8601 datetime, got {value!r}",
             reason="invalid_datetime", value=str(value),
         )
-    try:
-        parsed = datetime.fromisoformat(value)
-    except ValueError as err:
+    parsed = comparable_ts(value, reference, local_fn=utc_instant, naive_zone=reference.tzinfo)
+    if parsed is None:
         raise ManualPlanError(
-            f"could not parse datetime {value!r}: {err}",
-            reason="invalid_datetime", value=value,
-        ) from err
-    return _coerce_awareness(parsed, reference)
+            f"could not parse datetime {value!r}",
+            reason="invalid_datetime", value=str(value),
+        )
+    return parsed
 
 
 def parse_channel(raw: Any, reference: datetime) -> list[Slot] | None:
@@ -166,15 +162,23 @@ def _slots_to_payload(slots: list[Slot] | None) -> list[dict[str, str]] | None:
     return [{"start": s.isoformat(), "end": e.isoformat()} for s, e in slots]
 
 
+class FixedPins(NamedTuple):
+    """Step 0's pins in a mode that skips the solve, as the live floors leave them."""
+
+    space: float | None
+    dhw: float | None
+    dhw_due: bool  # the tank is under its minimum, whatever its pin says
+
+
 @dataclass
 class ManualOverride:
     """A hand-arranged plan in force until ``expires_at``.
 
     ``space_slots`` / ``dhw_slots`` follow the omitted-vs-empty rule: ``None``
     leaves the channel automatic, ``[]`` forces it off for the whole period.
-    ``released_*`` are populated after a solve to record which forced-off steps
-    safety had to override, purely so the UI can show it; they are never
-    persisted because they are re-derived on every solve.
+    ``released_*`` record which forced-off steps safety had to override, purely
+    so the UI can show it; they are never persisted because every solve, and
+    every comfort or boost action (:meth:`judge_now`), re-derives them.
     """
 
     space_slots: list[Slot] | None
@@ -182,7 +186,7 @@ class ManualOverride:
     expires_at: datetime
     created_at: datetime | None = None
     #: Per-channel step indices whose "off" pin was released for safety, with
-    #: the reason. Transient: set by the coordinator after each solve.
+    #: the reason. Transient: set after each solve and by ``judge_now``.
     released_space: list[ReleasedStep] = field(default_factory=list)
     released_dhw: list[ReleasedStep] = field(default_factory=list)
 
@@ -216,7 +220,7 @@ class ManualOverride:
             return None
         if step_length is None:
             step_length = (
-                step_starts[1] - step_starts[0]
+                timedelta(seconds=utc_elapsed_seconds(step_starts[1], step_starts[0]))
                 if len(step_starts) > 1
                 else timedelta(minutes=15)
             )
@@ -243,6 +247,48 @@ class ManualOverride:
         if pins is None:
             return 0
         return sum(1 for p in pins if p == PIN_ON)
+
+    def judge_now(
+        self,
+        solve_now: datetime,
+        dt_hours: float,
+        space_floor: float,
+        zones: Sequence[float],
+        dhw_below_min: bool | None,
+    ) -> FixedPins:
+        """Step 0's pins in comfort or boost, recording what safety released.
+
+        A house with no zone reading is taken as cold. ``dhw_below_min`` is
+        ``None`` for a house with no hot water.
+        """
+        step = timedelta(hours=dt_hours)
+        space, dhw = (
+            None if pins is None else pins[0]
+            for pins in (self.channel_pins(c, [solve_now], step) for c in (CHANNEL_SPACE, CHANNEL_DHW))
+        )
+        cold_room = space == PIN_OFF and (not zones or any(t < space_floor for t in zones))
+        cold_tank = dhw == PIN_OFF and bool(dhw_below_min)
+        self.released_space, self.released_dhw = (
+            [ReleasedStep(step=0, reason="safety")] if cold else [] for cold in (cold_room, cold_tank)
+        )
+        return FixedPins(
+            space=None if cold_room else space,
+            dhw=None if cold_tank or dhw_below_min is None else dhw,
+            dhw_due=bool(dhw_below_min),
+        )
+
+    def state_at(self, solve_now: datetime, mode: str) -> ManualPlan | None:
+        """The state the plan sensors expose, or ``None`` once expired or with the optimizer off."""
+        if mode == MODE_OFF or self.is_expired(solve_now):
+            return None
+        return {
+            "active": True,
+            "expires_at": self.expires_at.isoformat(),
+            "space_slots": self.normalized_slots(CHANNEL_SPACE),
+            "dhw_slots": self.normalized_slots(CHANNEL_DHW),
+            "released_space": list(self.released_space),
+            "released_dhw": list(self.released_dhw),
+        }
 
     def normalized_slots(self, channel: str) -> list[dict[str, str]] | None:
         return _slots_to_payload(self.slots_for(channel))
@@ -271,22 +317,16 @@ class ManualOverride:
             raise ManualPlanError(
                 "stored override has no expiry", reason="invalid_datetime", value=str(raw_expiry)
             )
-        try:
-            expires_at = datetime.fromisoformat(raw_expiry)
-        except ValueError as err:
+        expires_at = stored_instant(raw_expiry, naive_zone=None)
+        if expires_at is None:
             raise ManualPlanError(
                 f"bad stored expiry {raw_expiry!r}", reason="invalid_datetime", value=raw_expiry
-            ) from err
+            )
 
         space_slots = parse_channel(data.get("space_slots"), expires_at)
         dhw_slots = parse_channel(data.get("dhw_slots"), expires_at)
-        created_at = None
         raw_created = data.get("created_at")
-        if isinstance(raw_created, str):
-            try:
-                created_at = datetime.fromisoformat(raw_created)
-            except ValueError:
-                created_at = None
+        created_at = stored_instant(raw_created, naive_zone=None) if isinstance(raw_created, str) else None
         return cls(
             space_slots=space_slots,
             dhw_slots=dhw_slots,
@@ -314,7 +354,12 @@ def build_override(
     # ManualPlanError, so it escapes the service handler as an opaque crash.
     # A tz-less `expires_at` is exactly what the service UI's free-text field
     # produces, so this is the ordinary case, not a corner one.
-    expires_ref = _coerce_awareness(expires_at, now)
+    expires_ref = comparable_ts(expires_at, now, local_fn=utc_instant, naive_zone=now.tzinfo)
+    if expires_ref is None:
+        raise ManualPlanError(
+            f"expires_at {expires_at.isoformat()} is out of range",
+            reason="invalid_expires_at", expires_at=expires_at.isoformat(),
+        )
     if _instant(expires_ref) <= _instant(now):
         raise ManualPlanError(
             f"expires_at {expires_at.isoformat()} is not in the future",
@@ -337,7 +382,7 @@ def build_override(
     # would come back with its start clamped onto its end, discarding the
     # whole stored plan at the next restart for the sake of dead weight.
     for _channel, _slots in (("space", space), ("dhw", dhw)):
-        if _slots and _slots[-1][0] > cap:
+        if _slots and _instant(_slots[-1][0]) > _instant(cap):
             raise ManualPlanError(
                 f"{_channel} slot at {_slots[-1][0].isoformat()} starts "
                 f"beyond the manual-plan window "
@@ -353,3 +398,50 @@ def build_override(
         expires_at=expires_ref,
         created_at=now,
     )
+
+
+def apply_fixed_pin(
+    row: dict[str, Any], pins: FixedPins, displace_min: float, dhw_kw: float
+) -> dict[str, Any]:
+    """A comfort or boost row under step 0's pins.
+
+    Space held off leaves the pump running only for a tank under its minimum
+    or a hot-water slot pinned on: the hot-water step the solve would publish,
+    charging at ``dhw_kw``.
+    """
+    out = dict(row)
+    if pins.space == PIN_OFF:
+        hot_water = pins.dhw_due or pins.dhw == PIN_ON
+        out.update(
+            power_normalized=0.0, heat_pump_on=hot_water,
+            displace_value=displace_min, space_reason=REASON_MANUAL,
+        )
+        if hot_water:
+            out.update(mode="hot_water", dhw_power=dhw_kw, dhw_heating_active=True)
+        else:
+            out.update(mode="off", dhw_reason=REASON_MANUAL)
+    elif pins.space == PIN_ON:
+        out["space_reason"] = REASON_MANUAL
+    if pins.dhw == PIN_OFF:
+        out["dhw_reason"] = REASON_MANUAL
+    return out
+
+
+def space_held(mode: str, action: Mapping[str, Any] | None) -> bool:
+    """Whether a comfort or boost action holds space heating off for a manual pin."""
+    a = action or {}
+    return mode in (MODE_COMFORT, MODE_BOOST) and a.get("space_reason") == REASON_MANUAL and not a.get("power_normalized")
+
+
+def fixed_duty(mode: str, action: Mapping[str, Any] | None) -> str | None:
+    """The duty a comfort or boost action serves; ``None`` is the baseline (#4452).
+
+    Boost plans no hot water, so unpinned it is ``both``: the heating flow, not
+    the baseline's hold.
+    """
+    a = action or {}
+    if space_held(mode, a):
+        return "dhw" if a.get("heat_pump_on") else "idle"
+    if a.get("dhw_reason") == REASON_MANUAL:
+        return "space"
+    return "both" if mode == MODE_BOOST else None

@@ -28,6 +28,7 @@ from typing import Any, Final
 import numpy as np
 
 from . import hybrid_source, mixing_valve, room_source
+from .entry_config import EntryConfig
 from .process_plant import describe_plant
 from .presets import EMITTER_FLOOR, EMITTER_RADIATORS, EMITTERS
 from .payload import SensorAdvisor, SensorAdvisorRow
@@ -48,21 +49,17 @@ from .const import (
     CONF_INDOOR_TEMP_ENTITY,
     CONF_LOWER_EMITTER,
     CONF_LOWER_FLOOR_TEMP_ENTITY,
-    CONF_MIXING_VALVE_TARGET,
     CONF_MIXING_VALVE_TARGET_ENTITY,
     CONF_OUTDOOR_TEMP_ENTITY,
     CONF_UPPER_EMITTER,
-    CONF_WOOD_TANK_VOLUME,
-    DEFAULT_WOOD_TANK_VOLUME,
     HOUSE_HEAT_LOSS_SCALE_MAX,
     HOUSE_HEAT_LOSS_SCALE_MIN,
     LOWER_FLOOR_LOSS_RATIO_MAX,
     LOWER_FLOOR_LOSS_RATIO_MIN,
     buffer_cooling_rate_bounds,
-    finite_float,
 )
 from .setup_slots import SLOTS as _SLOTS, slot_driven
-from .thermal_model import ThermalModel, ThermalParameters, ThermalState
+from .thermal_model import ThermalModel, ThermalParameters, ThermalState, dhw_enabled_from_config
 
 
 #: Swedish text for everything ``describe_setup`` and ``render_text_summary``
@@ -752,7 +749,7 @@ def _slot_extras(key: str, config: dict[str, Any]) -> dict[str, Any]:
     if key != CONF_MIXING_VALVE_TARGET_ENTITY:
         return {}
     return {
-        "manual_setpoint": finite_float(config.get(CONF_MIXING_VALVE_TARGET)) or 0.0
+        "manual_setpoint": EntryConfig.from_mapping(config).mixing_valve_target
     }
 
 
@@ -1165,8 +1162,7 @@ def describe_setup(
         },
         "wood": {
             "present": wood,
-            "volume_l": finite_float(config.get(CONF_WOOD_TANK_VOLUME))
-            or DEFAULT_WOOD_TANK_VOLUME,
+            "volume_l": EntryConfig.from_mapping(config).wood_tank_volume,
         },
         "slots": slots,
         "sensor_gaps": rank_sensor_gaps(config, language=language),
@@ -1607,6 +1603,22 @@ def _advisor_spread_c(
     )
 
 
+def _advisor_candidates(config: Mapping[str, Any], params: ThermalParameters) -> list[str]:
+    """Unconfigured advisor slots admitted by the configured plant (#4585).
+
+    ``CONF_DHW_TEMP_ENTITY`` is excluded when asking DHW presence so an empty
+    string cannot self-enable it. ``buffer_tank_temp_entity`` stays admitted
+    because ``describe_setup`` models ``buffer_tank`` on every plant.
+    """
+    raw = [key for key in _ADVISOR_CANDIDATES if not config.get(key)]
+    without_dhw = {k: v for k, v in config.items() if k != CONF_DHW_TEMP_ENTITY}
+    admitted = {
+        CONF_LOWER_FLOOR_TEMP_ENTITY: params.two_zone_enabled,
+        CONF_DHW_TEMP_ENTITY: dhw_enabled_from_config(without_dhw),
+    }
+    return [key for key in raw if admitted.get(key, True)]
+
+
 def rank_sensor_advisor(
     config: Mapping[str, Any],
     hp_kw: Sequence[float] = (),
@@ -1630,10 +1642,10 @@ def rank_sensor_advisor(
     slot configured), so a fully wired install publishes no attribute at
     all -- the #1260 absence pattern.
     """
-    candidates = [key for key in _ADVISOR_CANDIDATES if not config.get(key)]
+    params = ThermalParameters.from_config(dict(config))
+    candidates = _advisor_candidates(config, params)
     if not candidates:
         return None
-    params = ThermalParameters.from_config(dict(config))
     samples = [float(v) for v in hp_kw if isinstance(v, (int, float))]
     power = (
         sum(samples) / len(samples)

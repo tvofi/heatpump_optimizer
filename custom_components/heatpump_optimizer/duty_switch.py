@@ -50,7 +50,7 @@ from __future__ import annotations
 import logging
 import math
 from dataclasses import dataclass, field, replace
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from typing import Any, Callable
 from weakref import WeakKeyDictionary
 
@@ -706,7 +706,7 @@ def served_leg(rec: _Record, result: Any, i: int, duty: str | None, now: datetim
     if rec.order is not None and rec.order[0] == start:
         legs = (*legs[:i], rec.order[1], *legs[i + 1:])
     if duty == "both":
-        duty = legs[i][0][0] if now - start < timedelta(minutes=legs[i][0][1]) else legs[i][-1][0]
+        duty = legs[i][0][0] if utc_elapsed_seconds(now, start) < legs[i][0][1] * 60.0 else legs[i][-1][0]
     return _kept_leg(rec, duty, now, rule, legs[i:], start, observed)
 
 

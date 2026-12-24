@@ -45,7 +45,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import CONF_OUTDOOR_TEMP_ENTITY, MODE_OFF
 from .entry_config import EntryConfig
-from .pump_arbiter import ArbiterInputs, ArbiterState, ran_kw, state_for, supply_switch
+from .pump_arbiter import ArbiterInputs, ArbiterState, ran_kw, state_for, supply_on, supply_switch
 from .supply_hold import freeze_span
 
 _LOGGER = logging.getLogger(__name__)
@@ -130,10 +130,9 @@ def gate(held: ArbiterState, inputs: Callable[[], ArbiterInputs], value: bool | 
     if not held.frost_holding:
         return False
     _note_run(held, inp, now)
-    switch = supply_switch(inp)
-    if getattr(switch, "state", None) == "off":
+    if supply_on(inp) is False:
         return True
-    if switch is not None:
+    if supply_switch(inp) is not None:
         _LOGGER.debug("Not switching %s off: frost hold", EntryConfig.from_mapping(inp.config).heat_pump_switch_entity)
     return None
 
