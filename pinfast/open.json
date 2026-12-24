@@ -5,6 +5,8 @@
    "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:entry_live_scenario_state BOOLOP facf2808",
    "new": "st = hass.states.get(ent_id) if ent_id or _reads_entity(cfg) else None",
    "passed": [
+    "tests/config_flow_steps.py",
+    "tests/features_surface.py",
     "tests/typing_ruler.py"
    ],
    "crash": {},
@@ -19,7 +21,6 @@
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
@@ -33,7 +34,6 @@
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",

@@ -49,3 +49,5 @@
 17:36:45 KILLED custom_components/heatpump_optimizer/zone_groups.py:230 GUARD_OFF by tests/features_inputs.py (43s): the reader refuses each payload one step outside a rule, naming the rule
 17:37:10 KILLED custom_components/heatpump_optimizer/zone_groups.py:260 CMP_BOUND by tests/features_inputs.py (40s): the reader refuses each payload one step outside a rule, naming the rule
 17:37:24 KILLED custom_components/heatpump_optimizer/zone_groups.py:300 BOOLOP by tests/features_inputs.py (41s): null control: the same payloads on the rules' own edges are admitted; a save refuses a circuit around the valve beside a wood tank; null control: either alone i
+17:38:41 harmless comment under tests/features_plan.py: LIVES, from ciproxy/pinfast-b-dbf2bd90-t2
+17:41:45 harmless comment under tests/features.py: LIVES, from ciproxy/pinfast-b-dbf2bd90-t2
