@@ -4,24 +4,69 @@
     "old": "    if not math.isfinite(steps):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=2."
   },
+  "custom_components/heatpump_optimizer/assistant_flow.py:brief_failure RETURN_DEL c2587716": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return {settings_index.REFUSED_PLACEHOLDER: named}",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow._entities_errors RETURN_DEL 0a267711": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return {CONF_PRICE_ENTITY: error} if error else {}",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow._prefill_refused RETURN_DEL 983a308c": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return self._prefill_form(self._prefill_phase_one({**current, **posted}), notes, {\"base\": error})",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._freq_mode RETURN_DEL 7bb50d31": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return mode_in_force(getattr(self, \"_ctx\", self)._config, self._freq_fallback)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/freq_control.py:modulation_errors BOOLOP 029dc040": {
     "killed_by": "tests/assistant.py",
     "old": "    if stands_down_on_off({**current, **submit}) and not stands_down_on_off(current):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if stands_down_on_off({**current, **submit}) or not stands_down_on_off(current):`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/grid_fee.py:reads_entity RETURN_DEL 0d00661e": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return _mode_of(config) == MODE_ENTITY",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/issues.py:clear_issue GUARD_OFF 4d9b96f6": {
     "killed_by": "tests/features_actuation.py",
     "old": "        if not held:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=4."
   },
+  "custom_components/heatpump_optimizer/quick_setup.py:tank_answers RETURN_DEL cc61074a": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return written",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/scenario_offer.py:_reads_entity RETURN_DEL f5a0357d": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return cfg.scenario_source == c.SCENARIO_SOURCE_EXTERNAL or cfg.scenario_template == c.SCENARIO_TEMPLATE_ENTITY",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/scenario_offer.py:validate_scenario_input BOOLOP 38906fcb": {
     "killed_by": "tests/guard_pins.py",
     "old": "    kept = was.scenario_entity if was.scenario_savings_enabled and _reads_entity(was) else None",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`kept = was.scenario_entity if was.scenario_savings_enabled or _reads_entity(was) else None`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/services.py:not_run_error RETURN_DEL 0bb6136c": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return _refused(f\"run_optimization_{reason if reason in _NOT_RUN else 'refresh_failed'}\", \", \".join(not_run))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/settings_index.py:named_range BOOLOP 1c47b7d3": {
     "killed_by": "tests/assistant.py",
     "old": "    if low is not None and high is not None:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if low is not None or high is not None:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/settings_index.py:refused_fields RETURN_DEL 595dd79c": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return {REFUSED_PLACEHOLDER: \", \".join(named)} if named else {}",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }
