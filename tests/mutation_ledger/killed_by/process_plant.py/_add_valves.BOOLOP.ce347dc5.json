@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/process_plant.py:_add_valves BOOLOP ce347dc5",
-  "killed_by": "tests/features_surface.py",
-  "old": "            four_way = valve == \"mixing_valve\" and b.layout == TOPOLOGY_TWO_TANK_4WAY",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`four_way = valve == \"mixing_valve\" or b.layout == TOPOLOGY_TWO_TANK_4WAY`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}
