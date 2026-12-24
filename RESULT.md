@@ -11,6 +11,7 @@ gate rc=1: env GATE_SCOPE=auto GATE_SCOPE_BASE=origin/main ./tests/run.sh
 stress rc=1: python3 tests/stress.py
 structure rc=0: python3 tests/structure.py
 policy_lint rc=0: node tools/policy/policy_lint.mjs
+brief_lint rc=0: node tools/policy/brief_lint.mjs
 FAIL: gate rc=1 (see /root/r12-4809/logs/gate.log)
 FAIL: stress rc=1 (see /root/r12-4809/logs/stress.log)
-VERDICT: RUNNING policy_lint
+VERDICT: RUNNING brief_lint
