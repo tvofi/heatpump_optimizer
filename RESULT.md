@@ -32,7 +32,7 @@ instrument: Install strace for the read-set measurement rc=0
 instrument: Start the five slowest self-tests beside the rest of the job rc=0
 instrument: Refuse a corpus or record-mode check that survives its own deletion rc=0
 instrument: Show the fragment check refusing its own perturbation rc=0
-instrument: Show the lane-skip decision refusing every unsafe skip <nr>
+instrument: Show the lane-skip decision refusing every unsafe skip rc=0
 instrument: Show the probe bridge deriving the reference and refusing without a probed run <nr>
 instrument: Show the plan page stager refusing a page it may not publish <nr>
 instrument: Show the outside intake owing, answering once and refusing its fixtures <nr>
