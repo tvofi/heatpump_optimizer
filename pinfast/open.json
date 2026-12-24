@@ -5,7 +5,9 @@
    "anchor": "custom_components/heatpump_optimizer/climate.py:HeatPumpOptimizerClimate.hvac_action GUARD_OFF 239df7ad",
    "new": "if False:",
    "passed": [
+    "tests/arch_score_head.py",
     "tests/block_duty.py",
+    "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
@@ -16,6 +18,7 @@
     "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/plan_view.py",
+    "tests/structure.py",
     "tests/typing_ruler.py"
    ],
    "crash": {},
@@ -26,10 +29,7 @@
    "why": "",
    "table_says": "undecided",
    "not_run": [
-    "tests/arch_score_head.py",
-    "tests/class_ratchet.py",
-    "tests/harness_headers.py",
-    "tests/structure.py"
+    "tests/harness_headers.py"
    ]
   }
  ],
