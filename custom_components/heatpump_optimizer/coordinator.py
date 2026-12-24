@@ -91,6 +91,7 @@ from .payload import (
     SpacePlan,
     ThermalView,
 )
+from .solve_pipeline import SolveEffects, SolvePipeline, SolveReads
 from .store import LedgerStore, QuarantiningStore, admitted, load_mapping, save_held
 from .entry_config import EntryConfig, factory_settings, undo_point, undone_settings
 from homeassistant.util import dt as dt_util
@@ -670,8 +671,7 @@ def _note_solve_failure(coord: "HeatPumpOptimizerCoordinator", err: Exception) -
     screen (#1644, D1-s4-02 moved its third caller into it).
     """
     log_held(coord, "solve_failure", True, "Optimization failed: %s", err, exc_info=err)
-    coord._solve_failures += 1
-    if coord._solve_failures == SOLVE_FAILURE_ISSUE_COUNT:
+    if coord._pipeline.hub.fail() == SOLVE_FAILURE_ISSUE_COUNT:
         # Exactly-at, not at-or-above: the issue is idempotent to
         # re-create, but re-raising it every cycle would refresh its
         # timestamp and bury when the failures started. Persistent: the
@@ -857,7 +857,7 @@ def _republish_handover_ages(coord: Any, handover: Payload) -> Payload:
     """Overwrite frozen plan_age_minutes / plan_stale / next_optimization on a reload handover."""
     last = handover.get("last_optimization")
     if isinstance(last, datetime):
-        coord._last_optimization = last
+        coord._pipeline.hub.hand_over(last)
     age = coord._plan_age_minutes()
     handover["plan_age_minutes"] = round(age, 1) if age is not None else None
     handover["plan_stale"] = coord._plan_is_stale()
@@ -2420,27 +2420,6 @@ async def _await_optimize(
     return result
 
 
-def _warm_seeded(
-    coord: "HeatPumpOptimizerCoordinator", optimizer: Any
-) -> Any:
-    """Hand a fresh per-solve optimizer the previous cycle's shipped plan.
-
-    ``SolveRecord.optimizer`` builds a fresh optimizer for every solve and
-    the solve itself runs in a worker process, so no optimizer survives an
-    MPC cycle.
-    This is the seat that carries the MPC warm start (#1295) across one: the
-    previous plan lives on the coordinator as ``_optimization_result``, and
-    ``HeatPumpOptimizer`` reads it back as one extra multi-start candidate.
-    Nothing is copied when there is no previous plan (a cold start), and the
-    optimizer itself drops a plan whose width does not match the horizon it is
-    asked to solve.
-    """
-    result = coord._optimization_result
-    if result is not None:
-        optimizer._prev_shipped_plan = np.asarray(
-            result.power_schedule, dtype=float
-        ).copy()
-    return optimizer
 
 
 @dataclass(frozen=True)
@@ -2911,6 +2890,18 @@ def _hub(name: str) -> property:
             self.__dict__["_ctx"] = replace(ctx, **{n: value})
             return
         self.__dict__[n] = value
+
+    return property(get, set)
+
+
+def _left_by_solve(name: str) -> property:
+    """Facade for a value :class:`HubWriteBuffer` holds; only its named methods write it in production."""
+
+    def get(self: Any) -> Any:
+        return getattr(self._pipeline.hub, name)
+
+    def set(self: Any, value: Any) -> None:
+        setattr(self._pipeline.hub, name, value)
 
     return property(get, set)
 
@@ -3627,6 +3618,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     accuracy = _view("_accuracy")
     measured_cop = _view("_measured_cop")
     solve_failures = _view("_solve_failures")
+    _optimization_result = _left_by_solve("result")
+    _last_optimization = _left_by_solve("solved_at")
+    _solve_failures = _left_by_solve("failures")
+    _next_optimization = _left_by_solve("next_at")
+    _current_action = _left_by_solve("action")
+    _fuse_advisor = _left_by_solve("fuse_verdict")
+    _fuse_advisor_at = _left_by_solve("fuse_at")
 
     def __init__(
         self,
@@ -3833,14 +3831,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # Populated during setup from the manifest so the device registry
         # reports the real integration version.
         self.integration_version: str | None = None
-        self._optimization_result: OptimizationResult | None = None
-        self._last_optimization: datetime | None = None
-        # Consecutive failed solves. A failed solve keeps the last good plan
-        # published; this counter is what turns "keeps" into "keeps, and
-        # says so" — the staleness flag, the actuation fallback and the
-        # repair issue all key off it and off the last success time.
-        self._solve_failures: int = 0
-        self._next_optimization: datetime | None = None
         self._prices: list[dict[str, Any]] = []
         self._weather_forecast: list[dict[str, Any]] = []
         # Weather staleness (M2): a failed or empty fetch marks the forecast
@@ -3848,7 +3838,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # built on stale weather can say so. None means fresh.
         self._weather_stale_since: datetime | None = None
         self._weather_outage_cycles: int = 0
-        self._current_action: CurrentAction = {}
         # Fire-and-forget tasks (store saves, listener registrations), held
         # so shutdown can let them finish instead of orphaning them against
         # a torn-down entry; and the Tibber outage latch (D10-09).
@@ -4034,8 +4023,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._peak_guard = GuardState(lever=has_lever(self._ctx._config))
         self._unsub_peak_guard: Callable[[], None] | None = None
         self._guard_last_fold: datetime | None = None
-        self._fuse_advisor: FuseAdvisor = {}
-        self._fuse_advisor_at: datetime | None = None
         self._outage_recovery_until: datetime | None = None
         self._outage_dhw_until: datetime | None = None
 
@@ -4224,7 +4211,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         and the boost overlay publishes its rebuilt copy here, so no foreign
         module assigns the slot (#1739).
         """
-        self._current_action = action
+        self._pipeline.hub.adopt(action)
 
     def arbiter_inputs(self) -> pump_arbiter.ArbiterInputs:
         """One pass's read-only inputs for the pump arbiter (#1739).
@@ -6031,9 +6018,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             await _best_effort_cycle_step(
                 self._async_watch_learning_drift, "Snapshot heartbeat skipped: %s")
 
-            self._next_optimization = utc_shift(dt_util.now(), timedelta(
+            self._pipeline.hub.schedule_next(utc_shift(dt_util.now(), timedelta(
                 minutes=_ctx_of(self)._config.optimization_interval
-            ))
+            )))
 
             return await _with_sensor_advisor(self, self._build_data_dict())
         except (UpdateFailed, ConfigEntryAuthFailed):
@@ -6255,173 +6242,81 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             ),
         ), band)
 
+    @functools.cached_property
+    def _pipeline(self) -> SolvePipeline:
+        """The one solve pipeline, wired to this hub; it holds the callables and never the coordinator."""
+        return SolvePipeline(SolveReads(
+            clock=lambda: dt_util.now(),
+            gate=lambda: solve_gate.gate_for(self),
+            mode=lambda: self._mode,
+            released=lambda: self._entry_released,
+            stopping=lambda: solve_gate.worker_stopping(self.hass),
+            horizon=lambda now: self._forecast_arrays(now),
+            pinned=lambda: self._manual_override,
+            record=lambda start, horizon: self._solve_record(start, horizon),
+            cutter=lambda: HeatPumpOptimizer(self._thermal_model, _ctx_of(self)._opt_config),
+        ), SolveEffects(
+            announce=lambda: self.async_update_listeners(),
+            prepare=lambda: self._resolve_away(),
+            planning=lambda limits: self._note_blocked_channels(limits),
+            solve=lambda optimizer, inputs: self._await_solve(optimizer, inputs),
+            fixed_mode=lambda: boost.adopt_plan(self, self._fixed_mode_action()),
+            landed=lambda result, pinned, at: self._solve_landed(result, pinned, at),
+            adopt=lambda action, now: boost.adopt_plan(self, action),
+            stamp=lambda now: pump_arbiter.stamp_step(pump_arbiter.state_for(self), now),
+            overlay=lambda: self._overlay_boost(),
+            tail=lambda record, prices: self._solve_tail(record, prices),
+            failed=lambda err: _note_solve_failure(self, err),
+        ))
+
     async def async_run_optimization(self) -> str | None:
-        """Run the MPC optimization.
+        """Solve once through the pipeline; ``None`` or a short reason the service handler reports (#294)."""
+        return await self._pipeline.run()
 
-        Returns ``None`` when a solve ran to completion. When one was already
-        in flight it records a re-run the in-flight solve's ``finally`` honours
-        (#1754), so a mid-solve input change is actuated this cycle, not dropped
-        until the next; otherwise a short reason code (``"no_prices"``,
-        ``"solve_failed"``) says it could not run. The scheduled cycle ignores
-        the answer, but the service handler cannot: its body is fenced by the
-        ``except Exception`` below, so an exception never reaches the caller and
-        the status is the one channel through which the handler learns the run
-        did not happen and raises ``HomeAssistantError`` not success (#294).
+    async def _await_solve(self, optimizer: HeatPumpOptimizer, inputs: SolveInputs) -> OptimizationResult:
+        _CURRENT_ENTRY_ID.set(self.entry.entry_id)  # #1755: per-entry fallback key
+        return await _await_optimize(self.hass, optimizer, inputs)
+
+    def _note_blocked_channels(self, limits: SolveLimits) -> None:
+        """Say which channel the pump's mode takes out of this horizon.
+
+        A suppressed channel's comfort floor is deliberately left UNMET rather than
+        quietly relaxed: the plan then shows the shortfall and labels the slots
+        ``pump_mode``, so the user can see that the mode costs them comfort.
         """
-        ctx = getattr(self, "_ctx", self)
-        _LOGGER.info("Running heat pump optimization (predictive MPC)")
-
-        if not solve_gate.begin_solve(solve_gate.gate_for(self), self._mode):
-            # #1754: a re-run is recorded; the in-flight solve's finally honours it.
-            _LOGGER.debug("An optimization is already in flight; recording a re-run")
-            return None
-
-        try:
-            # Announce the flip (the Optimize Now button disables itself off it),
-            # inside the try: a listener loop with no per-listener fence lets one
-            # entity's raise out here, and the finally must still free the gate (#4360).
-            self.async_update_listeners()
-            # One clock reading for the whole solve. The snapped anchor and
-            # the forecast grid must derive from the same instant: two
-            # separate ``dt_util.now()`` calls straddling a quarter boundary
-            # would shift every array one step against the plan's own
-            # timestamps — silently, and only a few times a day.
-            now = dt_util.now()
-            solve_now = plan_step_start(now)
-            horizon = self._forecast_arrays(now)
-            prices = horizon.prices
-
-            if not horizon.has_min_prices():
-                _LOGGER.debug("Not enough published price data for optimization (got %d steps, %d published)",
-                              len(prices), int(np.sum(horizon.price_known)))
-                return "no_prices"
-
-            _LOGGER.debug(
-                "Forecast data: %d steps (%d from published prices), wind "
-                "range=%.1f-%.1f m/s, precip range=%.1f-%.1f mm/h, solar "
-                "range=%.0f-%.0f W/m²",
-                len(prices),
-                int(np.sum(horizon.price_known)),
-                float(np.min(horizon.wind_speeds)),
-                float(np.max(horizon.wind_speeds)),
-                float(np.min(horizon.precipitation)),
-                float(np.max(horizon.precipitation)),
-                float(np.min(horizon.solar_radiation)),
-                float(np.max(horizon.solar_radiation)),
-            )
-
-            # Away mode resolves before the record reads it.
-            await self._resolve_away()
-            # #1754: the override the pins come from, by identity (release write).
-            pinned_override = self._manual_override
-            record = self._solve_record(solve_now, horizon)
-            limits = record.inputs.limits
-            # A suppressed channel's comfort floor is deliberately left UNMET
-            # rather than quietly relaxed: the plan then shows the shortfall
-            # and labels the slots ``pump_mode``, so the user can see that the
-            # mode selection is costing them comfort.
-            if limits.space_blocked or limits.dhw_blocked:
-                _LOGGER.info(
-                    "Heat pump reports mode %s: planning without %s for this "
-                    "horizon",
-                    self._pump_signals.mode.label,
-                    " and ".join(
-                        name
-                        for name, blocked in (
-                            ("space heating", limits.space_blocked),
-                            ("hot water", limits.dhw_blocked),
-                        )
-                        if blocked
-                    ),
-                )
-            self._legionella.check_mode_block(limits.dhw_blocked)
-            solve_optimizer = _warm_seeded(self, record.optimizer())
-            # Process pool: a thread still shares this interpreter's GIL.
-            _CURRENT_ENTRY_ID.set(self.entry.entry_id)  # #1755: per-entry fallback key
-            result = await _await_optimize(
-                self.hass, solve_optimizer, record.inputs
-            )
-
-            # #237: the executor await above is seconds wide, and an options
-            # save inside it unloads the entry.
-            if self._entry_released:
-                _LOGGER.debug("Solve finished after shutdown; discarding it")
-                return "shutdown"
-            if solve_gate.mode_superseded(solve_gate.gate_for(self), self._mode):
-                # D1-s1-02: a fixed mode set during the await outranks this plan.
-                boost.adopt_plan(self, self._fixed_mode_action())
-                return None
-
-            # #1644 (D1-s4-02): the optimizer's guard returns a blown solve
-            # as a plan whose status says "failed (...)"; publishing it
-            # counted the cycle a success, so the failure branch below sees
-            # it instead.
-            if str(result.status).startswith("failed"):
-                raise RuntimeError(
-                    f"solver returned a failed plan: {result.status}"
-                )
-
-            _record_manual_release(result, pinned_override)
-
-            self._optimization_result = replace(result, solve_band=record.band.as_dict())
-            self._last_optimization = dt_util.now()
-            ir.async_delete_issue(self.hass, DOMAIN, "solve_failures")  # a restored one too
-            self._solve_failures = 0
-            log_held(self, "solve_failure", False)  # a later failure spell warns again
-            # T5 #16: file this plan's promises at each lead bucket, to be
-            # scored when their moment arrives. Anchored to the instant
-            # the trajectory was built from, not to "after the solve".
-            self._file_lead_predictions(result, solve_now)
-
-            self._cut_action(solve_optimizer)
-
-            # A step-response experiment overrides the plan for its duration.
-            await self._run_system_identification(prices)
-            self._adopt_system_identification()
-
-            # The monthly fuse right-sizing what-if (#3); rate-limited to
-            # weekly inside, and never allowed to break the cycle.
-            await _best_effort_cycle_step(
-                functools.partial(self._maybe_run_fuse_advisor, record),
-                "Fuse advisor skipped: %s")
-
-            # T6 #39 (gated): one price tile per scheduled solve, and only
-            # here — the tiles must never run on demand.
-            await _best_effort_cycle_step(
-                functools.partial(self._maybe_refresh_price_tile, record),
-                "Price tile skipped: %s")
-
-            # #1644 (D1-s2-51): the quiet learner is the solve's own
-            # best-effort tail, not a failed solve.
-            await _best_effort_cycle_step(
-                self._record_quiet_comfort_period,
-                "Quiet comfort learning skipped: %s",
-            )
-
+        if limits.space_blocked or limits.dhw_blocked:
             _LOGGER.info(
-                "Optimization complete: savings=%.1f%%, cost=%.2f, status=%s, "
-                "dhw_enabled=%s, starts=%d, peak=%.1f kW",
-                result.savings_percentage,
-                result.predicted_cost,
-                result.status,
-                ctx._thermal_params.dhw_enabled,
-                result.compressor_starts,
-                result.projected_peak_kw,
+                "Heat pump reports mode %s: planning without %s for this "
+                "horizon",
+                self._pump_signals.mode.label,
+                " and ".join(
+                    name
+                    for name, blocked in (
+                        ("space heating", limits.space_blocked),
+                        ("hot water", limits.dhw_blocked),
+                    )
+                    if blocked
+                ),
             )
-            return None
+        self._legionella.check_mode_block(limits.dhw_blocked)
 
-        except Exception as err:
-            if solve_gate.worker_stopping(self.hass):
-                return "shutdown"  # the stop killed the worker; not a solve failure
-            _note_solve_failure(self, err)
-            return "solve_failed"
-        finally:
-            rerun = solve_gate.end_solve(solve_gate.gate_for(self))
-            self.async_update_listeners()
-            # #1754: a request during the solve re-runs it ONCE; skipped once the
-            # entry is released, dropped where a fixed mode superseded it (D1-s1-02).
-            if rerun and not self._entry_released and not solve_gate.mode_superseded(solve_gate.gate_for(self), self._mode):
-                await self.async_run_optimization()
+    def _solve_landed(self, result: OptimizationResult, pinned: ManualPlan | None, solve_now: datetime) -> None:
+        """A committed plan's bookkeeping: the released pins, the repair, the filed promises (T5 #16)."""
+        _record_manual_release(result, pinned)
+        ir.async_delete_issue(self.hass, DOMAIN, "solve_failures")  # a restored one too
+        log_held(self, "solve_failure", False)  # a later failure spell warns again
+        self._file_lead_predictions(result, solve_now)
+
+    async def _solve_tail(self, record: SolveRecord, prices: np.ndarray) -> None:
+        """The experiment, then the best-effort what-ifs; none may break the cycle (#1644)."""
+        await self._run_system_identification(prices)
+        self._adopt_system_identification()
+        await _best_effort_cycle_step(
+            functools.partial(self._maybe_run_fuse_advisor, record), "Fuse advisor skipped: %s")
+        await _best_effort_cycle_step(
+            functools.partial(self._maybe_refresh_price_tile, record), "Price tile skipped: %s")
+        await _best_effort_cycle_step(
+            self._record_quiet_comfort_period, "Quiet comfort learning skipped: %s")
     async def async_set_mode(self, mode: str, *, refresh: bool = True) -> None:
         """Set the operation mode, once a startup load has landed (R6)."""
         await self._accuracy_store.async_wait_for_read()
@@ -7521,13 +7416,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         return pump_arbiter.cycle_supply(self.arbiter_inputs(), boost.held_for(self), bool((self._current_action or {}).get("heat_pump_on", False)))
 
     def _cut_action(self, by: HeatPumpOptimizer | None = None) -> None:
-        """The one cut of the live plan, stamping the step; a re-cut (no ``by``) re-lays a boost."""
-        plan, now = self._optimization_result, dt_util.now()
-        if plan is not None:
-            boost.adopt_plan(self, (by or HeatPumpOptimizer(self._thermal_model, _ctx_of(self)._opt_config)).get_current_action(plan, now))
-        pump_arbiter.stamp_step(pump_arbiter.state_for(self), now)
-        if by is None:
-            self._overlay_boost()
+        self._pipeline.cut(by)
 
     def _overlay_boost(self) -> None:
         boost.apply(self, boost.BoostOverlay(float(self._thermal_model.params.max_electrical_power),
@@ -8686,7 +8575,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return
         if self._fuse_advisor_at is None:
             if (loaded := await _stored_fuse_advisor(self._ledger_store)) is not None:
-                self._fuse_advisor, self._fuse_advisor_at = loaded
+                self._pipeline.hub.note_fuse(*loaded)
         # A blocked channel is not evidence about the house's real demand.
         if self._pump_signals.space_blocked or self._pump_signals.dhw_blocked:
             _LOGGER.debug(
@@ -8716,15 +8605,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # Failed what-if: retry tomorrow, keep last verdict. (A
             # rate-limited answer can no longer reach here: the advisor
             # solves user-limit-free, #1753.)
-            self._fuse_advisor_at = now - timedelta(days=6)
-            if "candidate_kw" not in self._fuse_advisor:
-                self._fuse_advisor = {
-                    "month": month_key(now),
-                    "candidate_fuse_a": int(smaller),
-                    "error": simulated.get("error", "rate_limited"),
-                }
+            verdict = self._fuse_advisor if "candidate_kw" in self._fuse_advisor else {
+                "month": month_key(now),
+                "candidate_fuse_a": int(smaller),
+                "error": simulated.get("error", "rate_limited"),
+            }
+            self._pipeline.hub.note_fuse(verdict, now - timedelta(days=6))
             return
-        self._fuse_advisor_at = now
         breach = float(simulated.get("power_cap_breach_c") or 0.0)
         # Blame the cap only for extra cold vs the uncapped baseline.
         base_cold = simulated.get("baseline_min_room_temperature")
@@ -8732,7 +8619,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if breach > 0.0 and base_cold is not None and sim_cold is not None:
             breach = max(0.0, min(breach, float(base_cold) - float(sim_cold)))
         peak = float(simulated.get("projected_peak_kw") or 0.0)
-        self._fuse_advisor = {
+        self._pipeline.hub.note_fuse({
             "month": month_key(now),
             "current_fuse_a": int(amps),
             "candidate_fuse_a": int(smaller),
@@ -8741,7 +8628,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "comfort_shortfall_c": round(breach, 2),
             "worst_margin_kw": round(candidate_kw - peak, 2),
             "cost_delta_sek_month": simulated.get(whatif.STEADY_KEY),
-        }
+        }, now)
     def _outage_recovery_active(self, now: datetime) -> bool:
         return (
             self._outage_recovery_until is not None

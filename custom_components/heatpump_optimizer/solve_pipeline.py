@@ -1,0 +1,171 @@
+"""One solve, from its horizon to the action it leaves, and the state it leaves behind.
+
+:class:`HubWriteBuffer` is the only writer of what a solve changes on the hub: the plan, its
+instant, the failure count, the running action and the fuse verdict. :class:`SolvePipeline`
+is the only caller that commits a plan and the only one that cuts an action from it. It is
+handed what it reads and what it causes as callables and never holds the coordinator.
+"""
+from __future__ import annotations
+
+import logging
+from collections.abc import Awaitable, Callable, Mapping
+from dataclasses import dataclass, field, replace
+from datetime import datetime
+from typing import Any
+
+import numpy as np
+
+from . import solve_gate
+from .optimizer import HeatPumpOptimizer, OptimizationResult
+from .payload import CurrentAction
+from .plan_step import plan_step_start
+
+_LOGGER = logging.getLogger(__name__)
+
+
+@dataclass
+class HubWriteBuffer:
+    """What the last solve left, written whole by the method that names the event."""
+
+    result: OptimizationResult | None = None
+    solved_at: datetime | None = None
+    failures: int = 0
+    next_at: datetime | None = None
+    action: CurrentAction = field(default_factory=lambda: CurrentAction())
+    fuse_verdict: dict[str, Any] = field(default_factory=dict)
+    fuse_at: datetime | None = None
+
+    def commit(self, result: OptimizationResult, band: Mapping[str, Any], at: datetime) -> None:
+        """A solve landed: its plan, stamped with the band it was solved in, replaces the last."""
+        self.result, self.solved_at, self.failures = replace(result, solve_band=dict(band)), at, 0
+
+    def fail(self) -> int:
+        """A solve failed: the plan stays, the count says so."""
+        self.failures += 1
+        return self.failures
+
+    def hand_over(self, solved_at: datetime) -> None:
+        """A reload republishes the old entry's plan: only its age carries."""
+        self.solved_at = solved_at
+
+    def adopt(self, action: CurrentAction) -> None:
+        self.action = action
+
+    def schedule_next(self, at: datetime) -> None:
+        self.next_at = at
+
+    def note_fuse(self, verdict: dict[str, Any], at: datetime | None) -> None:
+        self.fuse_verdict, self.fuse_at = verdict, at
+
+
+@dataclass(frozen=True)
+class SolveReads:
+    """What a solve asks the hub for, each read when the pipeline calls it."""
+
+    clock: Callable[[], datetime]
+    gate: Callable[[], Any]
+    mode: Callable[[], str]
+    released: Callable[[], bool]
+    stopping: Callable[[], bool]
+    horizon: Callable[[datetime], Any]
+    pinned: Callable[[], Any]
+    record: Callable[[datetime, Any], Any]
+    cutter: Callable[[], HeatPumpOptimizer]
+
+
+@dataclass(frozen=True)
+class SolveEffects:
+    """What a solve causes on the hub, in the order :meth:`SolvePipeline.run` calls them."""
+
+    announce: Callable[[], None]
+    prepare: Callable[[], Awaitable[None]]
+    planning: Callable[[Any], None]
+    solve: Callable[[HeatPumpOptimizer, Any], Awaitable[OptimizationResult]]
+    fixed_mode: Callable[[], None]
+    landed: Callable[[OptimizationResult, Any, datetime], None]
+    adopt: Callable[[CurrentAction, datetime], None]
+    stamp: Callable[[datetime], None]
+    overlay: Callable[[], None]
+    tail: Callable[[Any, np.ndarray], Awaitable[None]]
+    failed: Callable[[Exception], None]
+
+
+class SolvePipeline:
+    """Cut, solve, record and commit for one step."""
+
+    def __init__(self, reads: SolveReads, effects: SolveEffects) -> None:
+        self.reads, self.effects, self.hub = reads, effects, HubWriteBuffer()
+
+    def cut(self, by: HeatPumpOptimizer | None = None) -> None:
+        """The one cut of the live plan, stamping its step; a re-cut (no ``by``) re-lays a boost."""
+        now = self.reads.clock()
+        if self.hub.result is not None:
+            self.effects.adopt((by or self.reads.cutter()).get_current_action(self.hub.result, now), now)
+        self.effects.stamp(now)
+        if by is None:
+            self.effects.overlay()
+
+    def _optimizer(self, record: Any) -> HeatPumpOptimizer:
+        """The record's optimizer, warm-started from the plan in hand (#1295)."""
+        optimizer: HeatPumpOptimizer = record.optimizer()
+        if self.hub.result is not None:
+            optimizer._prev_shipped_plan = np.asarray(self.hub.result.power_schedule, dtype=float).copy()
+        return optimizer
+
+    async def run(self) -> str | None:
+        """Solve once; ``None`` when it completed or was recorded behind a running one, else why not (#294)."""
+        reads, effects = self.reads, self.effects
+        _LOGGER.info("Running heat pump optimization (predictive MPC)")
+        if not solve_gate.begin_solve(reads.gate(), reads.mode()):
+            # #1754: a re-run is recorded; the in-flight solve's finally honours it.
+            _LOGGER.debug("An optimization is already in flight; recording a re-run")
+            return None
+        try:
+            effects.announce()  # inside the try: a raising listener must still free the gate (#4360)
+            return await self._solve()
+        except Exception as err:
+            if reads.stopping():
+                return "shutdown"  # the stop killed the worker; not a solve failure
+            effects.failed(err)
+            return "solve_failed"
+        finally:
+            rerun = solve_gate.end_solve(reads.gate())
+            effects.announce()
+            # #1754: a request during the solve re-runs it ONCE; skipped once the
+            # entry is released, dropped where a fixed mode superseded it (D1-s1-02).
+            if rerun and not reads.released() and not solve_gate.mode_superseded(reads.gate(), reads.mode()):
+                await self.run()
+
+    async def _solve(self) -> str | None:
+        reads, effects = self.reads, self.effects
+        # One clock reading: the anchor and the forecast grid derive from the same instant.
+        now = reads.clock()
+        solve_now, horizon = plan_step_start(now), reads.horizon(now)
+        if not horizon.has_min_prices():
+            _LOGGER.debug("Not enough published price data for optimization (got %d steps, %d published)",
+                          len(horizon.prices), int(np.sum(horizon.price_known)))
+            return "no_prices"
+        await effects.prepare()  # away resolves before the record reads it
+        pinned = reads.pinned()  # #1754: the override the pins come from, by identity
+        record = reads.record(solve_now, horizon)
+        effects.planning(record.inputs.limits)
+        optimizer = self._optimizer(record)
+        result = await effects.solve(optimizer, record.inputs)
+        # #237: the await is seconds wide, and an options save inside it unloads the entry.
+        if reads.released():
+            _LOGGER.debug("Solve finished after shutdown; discarding it")
+            return "shutdown"
+        if solve_gate.mode_superseded(reads.gate(), reads.mode()):
+            effects.fixed_mode()  # D1-s1-02: a fixed mode set during the await outranks this plan
+            return None
+        if str(result.status).startswith("failed"):  # #1644: a blown solve comes back as a plan
+            raise RuntimeError(f"solver returned a failed plan: {result.status}")
+        self.hub.commit(result, record.band.as_dict(), reads.clock())
+        effects.landed(result, pinned, solve_now)
+        self.cut(optimizer)
+        await effects.tail(record, horizon.prices)
+        _LOGGER.info(
+            "Optimization complete: savings=%.1f%%, cost=%.2f, status=%s, dhw_enabled=%s, starts=%d, peak=%.1f kW",
+            result.savings_percentage, result.predicted_cost, result.status, record.params.dhw_enabled,
+            result.compressor_starts, result.projected_peak_kw)
+        return None
