@@ -38,3 +38,4 @@
 1798152735 HB alive
 1798153339 HB alive
 1798154623 HB head published; body refused once by the packet's merged-structure step, being answered
+1798155310 CKPT DONE handoff/r12-fix-m2-p3 7c0516c9522b6be76637908cbfed33ffc8168779, body 9ef96d3f37c3977c6565f72d558e501ce5a36392; stacked on p4 ba17cc45 and batch C cc91df78 (C has moved since, not final). CMD 4 NOT done: C was not final, so handoff-body/r12-fix-m2-p4 still names ba17cc45. handoff-wip/r12-fix-m2-p3-body is a leftover refused body snapshot e7b35e460a64
