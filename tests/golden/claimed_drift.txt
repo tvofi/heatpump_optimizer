@@ -65,9 +65,9 @@
 # about one release's diff, it does not expire with the stamp and is not part
 # of the inherited-claims comparison.
 #
-# claims-for: 11.0.5
+# claims-for: 11.0.6
 #
-# v11.0.5: Fixes for notifications, services, repairs and unusable input values. The stamp empties the list; the
+# v11.0.6: Fixes for plant settings, times, modes, prices and sensors. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
@@ -857,3 +857,19 @@
 # four coordinator captures (coord_grid_fee, coord_minimal,
 # coord_pv_forecast_sensor, coord_two_zone) have dhw=False and are byte-identical
 # (0 diffs). D-2 Option B is scoped to two_tank_4way and moves no coord_*.json.
+# R12-SEAM-plant-shape (#4585, #4445, #4431): six coord_* fixtures drop only
+# phantom sensor_advisor.candidates rows on both plan sensors (2 leaves each),
+# and direct_flow_carnot moves because upper/lower_floor_heat_loss now turn
+# Automatic two-zone on (#4445), matching its docstring ("two 0.2 kW/K zones")
+# and raising whole-house loss from 0.15 to 0.40 kW/K on a 3 kW pump (818 leaves).
+# All other 50 fixtures (including config_flow and the 50 other scenarios) are
+# byte-identical against the cached baseline.
+# R12-SEAM-entity-metadata (#4363, #4472): two string-state leaves move on all
+# six coordinator captures; every numeric and plan leaf is byte-identical.
+# Direction: sensors.heat_pump_action.native_value "unknown" -> null;
+# sensors.predictive_insight.native_value "no forecast" -> "no_forecast".
+
+# R12-SEAM-entry-config (#4505): price_source, tibber_token and weather_entity
+# leave the options flow for entry.data, REMOVE-ONLY: their three fields on the
+# entities page, bare and seeded, the seeded weather_entity, and their entries in
+# find_setting's option list. Every other fixture is byte-identical to main.
