@@ -323,10 +323,6 @@ class ThermalParameters:
             and self.buffer_is_store and not self.dhw_coil_active
         )
 
-    def charge_priors(self, supply: bool) -> tuple[float, float]:
-        """``charge_offset_priors`` of this plant: the ACTIVE combi store decides, not its stored switch."""
-        return charge_offset_priors(supply, self.combi_tank_active, self.pump_max_outlet_c)
-
     @property
     def legionella_cycle_active(self) -> bool:
         """The flag's one behaviour read: a combi store at or under the potable limit runs no cycle unless forced."""
@@ -1190,8 +1186,8 @@ class ThermalParameters:
         values["dhw_day_windows"] = parse_day_overrides(config)
 
         params = cls(**values)
-        # After construction: whether the tank is a combi store depends on the plant above.
-        params.charge_offset_space_k, params.charge_offset_dhw_k = params.charge_priors(bool(config.get(const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY)))
+        params.charge_offset_space_k, params.charge_offset_dhw_k = charge_offset_priors(
+            bool(config.get(const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY)), params)
         return params
 
 #: The fields only one topology reads. On two zones every reader takes the

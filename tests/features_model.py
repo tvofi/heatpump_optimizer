@@ -10227,7 +10227,7 @@ def _co_read(over):
     sample puts in its place."""
     config = {k: v for k, v in {**_CO_COMBI, **over}.items() if v is not None}
     params = _tr_tm.ThermalParameters.from_config(config)
-    priors = params.charge_priors(bool(config.get("heat_pump_supply_temp_entity")))
+    priors = _co_fl.charge_offset_priors(bool(config.get("heat_pump_supply_temp_entity")), params)
     corrected = _co_fl.FlowCurveBias().charge_fields(priors)
     return (params.charge_offset_space_k, params.charge_offset_dhw_k), (
         corrected["charge_offset_space_k"], corrected["charge_offset_dhw_k"]), params.dhw_store.combi

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.charge_priors RETURN_DEL 9ff64497",
-  "killed_by": "tests/plan_view.py",
-  "old": "        return charge_offset_priors(supply, self.combi_tank_active, self.pump_max_outlet_c)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/plan_view.py from rc=0 failed=0 to rc=1 failed=1."
-}

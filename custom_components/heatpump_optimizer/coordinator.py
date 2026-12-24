@@ -362,7 +362,7 @@ from .freq_control import (
     mode_in_force,
     resolve_reading,
 )
-from .flow_lift import COUPLING_ANCHOR_MAX_H, FlowCurveBias, curve_supply_temp
+from .flow_lift import COUPLING_ANCHOR_MAX_H, FlowCurveBias, charge_offset_priors, curve_supply_temp
 from .flow_meter import cop_evidence, cop_scale_step, learns_cop, observe_water, replay_freeze, space_reference_cop, dhw_reference_temp
 from .power_guard import GuardState, has_lever, project_window_mean
 from .snapshots import BIAS_TRIP_DAYS, SnapshotRing
@@ -4157,7 +4157,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # #1067: what a direct plant's priced flow is read against (inert off).
             "flow_curve_bias": self._flow_bias.bias_k,
             "flow_curve_indoor_target": self.target_temperature,
-            **self._flow_bias.charge_fields(ctx._thermal_params.charge_priors(bool(ctx._config.heat_pump_supply_temp_entity))),
+            **self._flow_bias.charge_fields(charge_offset_priors(bool(ctx._config.heat_pump_supply_temp_entity), ctx._thermal_params)),
         }
 
     def _dhw_plan_fields(self, now: datetime) -> dict[str, Any]:
