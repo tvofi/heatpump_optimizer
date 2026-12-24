@@ -7,7 +7,7 @@ state=partial
 written=14
 survivors=0
 
-16 site(s): 14 killed, 2 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 96 min on 4 workers.
+16 site(s): 14 killed, 2 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 100 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/coordinator.py:9363 CMP_BOUND -- killed by tests/guard_pins.py: R11-SEAM-cycle-reporting-p2 ab918806 zero-energy interval books no ledger line
 pinned   custom_components/heatpump_optimizer/currency.py:95 RETURN_DEL -- killed by tests/features_surface.py: SEK instance, EUR feed unavailable: options page units stays EUR; SEK instance, EUR feed unavailable: fee page placeholder stays EUR; SEK in
@@ -26,5 +26,5 @@ pinned   custom_components/heatpump_optimizer/slot_drivers.py:95 CLAMP_DROP -- k
 OPEN custom_components/heatpump_optimizer/ledger.py:1047 BOOLOP -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': "TypeError: '<' not supported between instances of 'NoneType' and 'float'"}; time limit: none; cannot judge: none; not run: 8 
 OPEN custom_components/heatpump_optimizer/pv.py:126 GUARD_OFF -- table's own verdict: killed by tests/features_inputs.py; crash: {'tests/features_inputs.py': "TypeError: 'NoneType' object is not subscriptable", 'tests/features_surface.py': "TypeError: 'NoneType' object is not subscriptable", 'tests/features_model.py': "TypeError: 'NoneType' object is not subscriptable", 'tests/features_dhw.py': "TypeError: 'NoneType' object is not subscriptable", 'tests/features.py': "TypeError: 'NoneType' object is not subscriptable", 'tests/features_plan.py': "TypeError: 'NoneType' object is not subscriptable", 'tests/boost_drift_replay.py': "TypeError: 'NoneType' object is not subscriptable"}; time limit: none; cannot judge: none; not run: 8 
 
-still running: custom_components/heatpump_optimizer/ledger.py:1047 BOOLOP tests/entities.py for 16 min; base tests/entities.py for 15 min; null tests/entities.py for 15 min
+still running: custom_components/heatpump_optimizer/ledger.py:1047 BOOLOP tests/entities.py for 20 min; base tests/entities.py for 19 min; null tests/entities.py for 19 min
 VERDICT: INCOMPLETE
