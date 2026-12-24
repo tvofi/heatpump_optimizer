@@ -18,3 +18,4 @@
 1798108639 CKPT scoped gate running at 4def90055e snapshot f22df2f66b54
 1798108909 HB alive
 1798108915 INBOX acked through 1
+1798109147 CKPT merged 740a5e5f; scoped gate on the merged head snapshot d05e70079c98
