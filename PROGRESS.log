@@ -11,3 +11,4 @@
 1798155636 INBOX acked through 4
 1798155662 HB PROGRESS note 8: Part 1 needs an edge to R12-NZONE-LEARNER (sysid.py _held_equilibrium, zone_learning.py replay_params); none to R12-NZONE-CONFIG-FLOW, whose edge is on Part 2
 1798155667 HB DONE design/r12-owner-emitter-conductance f92d238c5cd84b27184c3f7f39cc93ee13f57b83
+1798155671 DONE finished
