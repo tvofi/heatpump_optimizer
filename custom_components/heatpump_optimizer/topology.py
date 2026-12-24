@@ -1232,7 +1232,7 @@ def _hybrid_summary(hy: dict[str, Any], t: Any) -> list[str]:
     return lines
 
 
-def render_text_summary(setup: dict[str, Any]) -> str:
+def render_text_summary(setup: dict[str, Any], also: Any = ()) -> str:
     """The read-only overview for the config flow, as monospaced markdown.
 
     Item 32's recommended staging: a picture of what is configured so far,
@@ -1317,6 +1317,9 @@ def render_text_summary(setup: dict[str, Any]) -> str:
     outside = [t("Outside")]
     outside += _slot_lines(setup, "outdoor")
     parts.append("\n".join(outside))
+
+    if also:
+        parts.append("\n".join([t("Also assigned"), *(f"  * {k}: {', '.join(v) if isinstance(v, (list, tuple)) else v}" for k, v in dict(also).items())]))
 
     gap_lines = _sensor_gap_lines(setup)
     if gap_lines:
