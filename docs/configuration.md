@@ -84,7 +84,7 @@ Every picker on this second screen is optional; skip any you do not have. Withou
 | Indoor temperature sensor | none | The real room temperature. Without it the optimizer trusts its own model, which drifts over time — this is the sensor worth finding first. |
 | Outdoor temperature sensor | none | A local thermometer beats the forecast for the current hour. |
 | Heat pump on/off switch | none | A `switch`, `input_boolean` or `climate` the optimizer may turn off during expensive hours. In *auto* and *economy* mode it is never switched off less than 10 minutes after it came on, nor on less than 10 minutes after it went off, and a run the plan would end within 10 minutes is not started unless the step heats the tank and the tank needs heat now (below its minimum, or a disinfection hold); a held switch is retried every minute and changes once its 10 minutes have passed. The age is the switch's own, whoever switched it; after a Home Assistant restart it counts from the restart. A boost, the other modes and the measurement experiment are not held. Without it — and without the heat-curve or frequency-control paths — the plan is published on sensors for your own automations to act on ([worked examples](automations.md)). |
-| Solar radiation sensor | none | Irradiance in W/m², the sun on the house now, which the learners read. The plan's later steps take the sun from the weather forecast; the sensor's reading stands in for the whole horizon only when no forecast is available. |
+| Solar radiation sensor | none | Irradiance in W/m², the sun on the house now, which the learners read. The plan's later steps take the sun from the weather forecast; when no forecast is available, the sensor supplies only the current step and later steps are `0` until a forecast arrives. |
 | Solar irradiance source | Weather entity | `Weather entity` reads irradiance from your weather integration, which often does not publish any. `Open-Meteo` fetches a free forecast for the location below; no account needed. |
 | Solar irradiance location | your Home Assistant home location | The coordinate Open-Meteo is asked about. Only used when the source is Open-Meteo. |
 | Floor or radiator loop return temperature sensor | none | Water coming back from the floor loops (on a lower floor heated by radiators, from the radiator loop). Used to gauge how much heat that loop is holding. |
@@ -988,9 +988,15 @@ writes, at every 15-minute plan step:
   `_kept`, `_median_off_s` and so on; `dhw_space` is hot water to heating).
 - **The mode goes first when the pump is switched on.** When the on/off switch
   turns the pump on, the step's operating mode is written just before it, so
-  the pump does not start on the duty its old mode named.
+  the pump does not start on the duty its old mode named. The set-points
+  follow as soon as the switch reads on. For its first 45 seconds on, a pump
+  may still show the numbers it reports while off. So nothing read then is
+  taken as a write the pump refused. The very first write to the space-heating
+  set-point waits until the pump shows another number, or those seconds are
+  over; the number shown then is the one kept as yours.
 - **Rails.** A hot-water-only stretch lasts at most 90 minutes (30 below
-  -10 °C outdoors), idle steps after it included, then *Heating + DHW*
+  -10 °C outdoors), idle steps after it included, and so does the hot-water
+  share of a step planned for both. Then *Heating + DHW*
   returns — unless the room is already at or above the step's planned room
   temperature, when a warm house needs no space heat. A stale plan, comfort
   mode, a system-identification experiment and unloading the integration
@@ -1367,7 +1373,7 @@ the per-floor numbers live on **Two-zone model**.
 | Heat pump nominal COP | the setup value | 1.5–6.0 | Units of heat per unit of electricity under normal conditions. |
 | Heat pump max power | the setup value | 1–20 kW | Electrical input at full output. |
 | Heat pump min power | the setup value | 0–10 kW | The lowest input the pump can hold without cycling. |
-| Heat pump maximum outlet temperature | empty | 40–85 °C | The hottest water the pump delivers. Leave it empty if you do not know it. When set, a hot-water charge slows as the tank nears this temperature and stops there, in the plan and in every refresh. |
+| Heat pump maximum outlet temperature | empty | 40–85 °C | The hottest water the pump delivers. Leave it empty if you do not know it. When set, a hot-water charge slows as the tank nears this temperature and stops there, in the plan and in every refresh, and the pump charges a buffer tank behind a mixing valve no hotter. |
 | Compressor runs below min power | Automatic | Automatic, No: on/off, Yes: modulating | **No: on/off** plans every step at 0 or between min and max power, hot water and space heating together. **Yes: modulating** plans a level below min power as an average the pump reaches by running part of the step. **Automatic** counts a power switch plus a setpoint with no frequency entity as on/off, anything else as modulating. |
 | Heat pump COP loss at max power | zero (no loss) | 0–0.5, 0.01 steps | The share of efficiency lost running at max power rather than at min power, as a fraction (0.1 = 10 %). Larger heat flows need larger temperature differences across the heat exchangers, so the compressor's COP falls with its power; the model prices that as a linear fall across the modulation band, on the space-heating and the hot-water schedules alike. 0 leaves power out of the COP entirely, which is the default because no install without a heat meter can measure the slope; typical air-to-water units lose 0.05 to 0.15. The value must stay below band / (band + max power), band being max minus min power (0.44 for a 1–5 kW pump, 0.17 for a 4–5 kW one): at or above it more power would deliver less heat at the top of the band, so this page refuses it and a stored one is read as 0. |
 | Heat pump performance map (COP) | empty (off) | 2–16 outdoor × 2–16 supply points | Your heat pump's own COP figures, which replace the nominal COP curve. See [Performance map](#performance-map) below. |
@@ -1589,10 +1595,10 @@ opt-in learners are on **Advanced learning features**.
 |---|---|---|---|
 | Main fuse size | 0 A | 0–125 | From your grid contract. **0 means unconfigured**, which keeps the fuse advisor and the fuse guard dormant; the headroom sensor then follows the capacity-tariff peak alone and is unavailable without a capacity tariff — there is no safe default to guess. |
 | Phases | 3 | 1–3 | Nearly every Swedish house is 3-phase. |
-| Keep the plan under the main fuse | off | on/off | Caps planned power at what the fuse leaves after the rest of the house. If a cap would make the comfort floor unreachable, the plan says so instead of silently going cold. On an on/off compressor whose minimum power is above the cap, the plan keeps the pump off at those steps and reports the shortfall the same way. |
+| Keep the plan under the main fuse | off | on/off | Caps planned power at what the fuse leaves after the rest of the house. If a cap would make the comfort floor unreachable, the plan says so instead of silently going cold: `floor_breach_c` on the plan sensor is the worst planned shortfall, `floor_breach_causes` the limits behind it, and past 0.5 °C a repair notice names them. All three are given only in the Auto and Economy modes, the ones that plan. Quiet Off windows and a pump mode that blocks heating report the same way, for the hot water too. On an on/off compressor whose minimum power is above the cap, the plan keeps the pump off at those steps and reports the shortfall the same way. |
 | Live peak guard | off | on/off | Watches the power meter and, when the current metering window is projected to set a new billed peak, holds back what it can for the rest of that window: electric hot water when the plan heats water, and a nudge down of the heat curve when a heat-curve output (an ECL110 topic or a heat-curve entity) is configured. Offered only where at least one of the two exists. Needs a power meter. |
 | Peak guard margin | 0.5 kW | 0.0–3.0, 0.1 steps | How far below the billed threshold the guard starts acting. Larger catches more peaks and intervenes more often. |
-| Pump's own night-mode schedule | empty | time frames, like the hot water ones | When the pump's own silent or night mode caps the compressor, for example `22:00-06:00`; day selectors such as `weekend 23:00-08:00` work too. The schedule lives in the pump's controller, where the optimizer cannot read it, so without this the plan counts on full power in those hours and may buy cheap night quarters the pump will not use. Distinct from the card's Silent windows, which are your wish about noise. A frame shorter than one 15-minute planning step is refused. Leave empty to plan without it. |
+| Pump's own night-mode schedule | empty | time frames, like the hot water ones | When the pump's own silent or night mode caps the compressor, for example `22:00-06:00`; day selectors such as `weekend 23:00-08:00` work too. The schedule lives in the pump's controller, where the optimizer cannot read it, so without this the plan counts on full power in those hours and may buy cheap night quarters the pump will not use. Distinct from the card's Silent windows, which are your wish about noise. On an on/off compressor those windows drop their power ceiling where the pump cannot run under it, so the plan still heats inside them; the pump's silent switch is still held on. A frame shorter than one 15-minute planning step is refused. Leave empty to plan without it. |
 | Power kept in silent mode | 1.0 | 0.6–1.0, 0.05 steps | The share of the pump's maximum electrical power it still runs at inside that schedule. Inside those hours the plan's power ceiling is this share of the maximum; where the fuse cap or the measured capacity limit is lower, the lower one applies. 1.0 caps nothing. The range stops at 0.6, the same floor as *Plan within measured heat pump capacity*, so on a pump that can run below its minimum this can trim the plan but never leave the house without heat. On an on/off compressor whose minimum power is above the ceiling the pump stays off inside those hours: the plan reports the shortfall and heats hot water outside them. The *Capacity limited (night mode)* sensor slot is the other half: it keeps the learners off the capped intervals, while this schedule tells the plan about the hours ahead. |
 
 ### Transfer fees and contract
@@ -2035,16 +2041,19 @@ of every sensor and switch the entry is set up to read. Each reading is stored
 under the entry's own setting name, such as `indoor_temp_entity`, never under
 an entity's name or id. A number is kept to two decimals, and the only text
 kept is an on/off or selector state; anything else is left blank, and so is
-any value the download's own redaction removes. The diagnostics file is kept
-within 8 MiB by dropping, in this order, all but the first and the newest
-daily snapshot, then hours of the recorded-history part, then the oldest days
-of minute readings, then the recorded-history part itself; the file lists what
-it dropped. A week still over 8 MiB is carried as its summary and the name of
+any value the download's own redaction removes. Each plan also leaves one row
+with the prices, grid fee and weather forecast it was made from. The diagnostics
+file is kept within 8 MiB by dropping, in this order, all but the first and the
+newest daily snapshot, then hours of the recorded-history part, then the oldest
+days of minute readings, then the oldest of those forecast rows, then the
+recorded-history part itself; the file lists what it dropped. A week still over 8 MiB is carried as its summary and the name of
 the store file under `.storage/` that holds the rows. The minute readings make
 the stored collection larger, and the whole collection is rewritten once an
 hour: on an entry reading about 27 sensors that is roughly 11 to 17 MB written
-on its seventh day, against under 2 MB without the minute readings, so leave
-the option off when no bug report needs it.
+on its seventh day, against under 2 MB without the minute readings. The forecast
+rows come on top: about 1 kB for each plan, which at 48 plans a day is roughly
+8 MB more written on the seventh day. So leave the option off when no bug report
+needs it.
 
 **`export_tuning_brief`** (administrator only, returns response) builds and returns the redacted configuration brief and prompt (`brief`, `prompt`, `entry_id`) for an entry without modifying any option, entity, or store. Accepts an optional `entry_id` (required when more than one entry is loaded).
 

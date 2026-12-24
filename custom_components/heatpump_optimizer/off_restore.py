@@ -74,6 +74,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.event import async_call_later
 
 from .const import DOMAIN, MODE_OFF
+from .inputs import delivers_to
 from .log_latch import log_held
 from .store import QuarantiningStore, load_mapping, save_held
 
@@ -107,7 +108,9 @@ class Restorer:
     captured as the baseline. ``unread_value``, when given, is what an entry
     with no baseline restores: an unreadable first reading's under
     ``write_unread``, or one an earlier release armed before the consumer
-    captured baselines; None restores nothing there.
+    captured baselines; None restores nothing there. ``is_entity``: True when
+    the target is an HA entity (services skip it while unavailable per
+    :func:`inputs.delivers_to`, so it stays armed); False for MQTT topics.
     """
 
     entity_id: str
@@ -117,6 +120,7 @@ class Restorer:
     restored: Callable[[Any, str, float], None] | None = None
     write_unread: bool = False
     unread_value: float | None = None
+    is_entity: bool = True
 
 
 Factory = Callable[[Any], "Restorer | None"]
@@ -334,21 +338,25 @@ async def _restore_baseline(
                         key, entity_id, value)
         held.armed.pop(key)
         return False
-    return await _land(entry, held, key, restorer, entity_id, value, reason, write(hass, entity_id, value), True)
+    return await _land(hass, entry, held, key, restorer, entity_id, value, reason, write, True)
 
 
 async def _land(
-    entry: HeatPumpOptimizerConfigEntry, held: _Held, key: str, restorer: Restorer | None,
-    entity_id: str, value: float, reason: str, write: Awaitable[Any], refusable: bool,
+    hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, held: _Held, key: str, restorer: Restorer | None,
+    entity_id: str, value: float, reason: str, write: Writer, refusable: bool,
 ) -> bool:
-    """Await one restore write and settle it: latched and still armed, or told and disarmed.
+    """Send one restore write and settle it: latched and still armed, or told and disarmed.
 
-    A write that raises is a failure; so is one answering False where
-    ``refusable`` (a set-point write to a domain that takes none).
+    A write that raises is a failure. So is one answering False where
+    ``refusable``. An entity target Home Assistant skips is a failure too,
+    never sent; a baseline entry's target is always an entity (D16-k3-2).
     """
     try:
-        sent = await write is not False or not refusable
         err: Any = "the entity takes no set-point write"
+        if (restorer is None or restorer.is_entity) and not delivers_to(hass.states.get(entity_id)):
+            sent, err = False, "the entity is unavailable, so Home Assistant would drop the call"
+        else:
+            sent = await write(hass, entity_id, value) is not False or not refusable
     except Exception as exc:  # noqa: BLE001 - a restore never raises into off or unload
         sent, err = False, exc
     if log_held(entry, f"off_restore_{key}", not sent,
@@ -405,8 +413,7 @@ async def _restore_key(
     value = None if restorer is None else next(
         (v for v in (restorer.neutral, baseline, restorer.unread_value) if v is not None), None)
     if restorer is not None and value is not None:
-        return await _land(entry, held, key, restorer, restorer.entity_id, value, reason,
-                           restorer.write(hass, restorer.entity_id, value), False)
+        return await _land(hass, entry, held, key, restorer, restorer.entity_id, value, reason, restorer.write, False)
     release = _RELEASES.get(key)
     try:
         # A release answering False still owes a write: armed, and tried again next cycle.

@@ -13,7 +13,7 @@
           "scenario_savings_enabled": "Määritä valinnainen skenaariosäästö"
         },
         "data_description": {
-          "name": "Tämän kohteen otsikko kohdassa Laitteet ja palvelut. Entiteettien näyttönimet käyttävät tämän kohteen otsikkoa (oletus Heat Pump Optimizer); käytä eri otsikoita useille kohteille (Home Assistant lisää _2 toisen kohteen entiteettitunnuksiin).",
+          "name": "Tämän kohteen otsikko kohdassa Laitteet ja palvelut. Entiteettien näyttönimet käyttävät tämän kohteen otsikkoa (oletus Heat Pump Optimizer, näytetään nimellä Lämpöpumpun optimoija); käytä eri otsikoita useille kohteille (Home Assistant lisää _2 toisen kohteen entiteettitunnuksiin).",
           "price_source": "Tibber käyttää API-tunnustasi. Entiteetti lukee Home Assistantin hinta-anturia, kuten Nord Poolia.",
           "tibber_token": "Käytetään tuntikohtaisten sähkön hintojesi lukemiseen. Luo tunnus osoitteessa developer.tibber.com. Jätä ennalleen, ellei se ole muuttunut. Ei tarvita, kun hintalähteenä on entiteetti.",
           "price_entity": "Pakollinen, kun hintalähteenä on entiteetti. Tyypilliset attribuutit ovat raw_today ja raw_tomorrow.",
@@ -2658,6 +2658,54 @@
       "title": "Lämpöpumppu ei voi pitää lämpimän veden vähimmäisarvoa",
       "description": "Lämpimän veden vähimmäisarvo on {floor} °C, mutta {hysteresis} K:n käynnistyshystereesillä lämpöpumppu aloittaa latauksen vasta, kun varaaja on alle {start} °C (sen {target} °C:n tavoite miinus hystereesi). Suunnitelma ei sijoita latausta, jota pumppu ei käynnistäisi, joten se näyttää varaajan putoavan vähimmäisarvon alle ennen jokaista latausta. Laske lämpimän veden vähimmäisarvo arvoon {start} °C tai alle, nosta lämpimän veden asetusarvoa tai pienennä hystereesiä lämpöpumpussa."
     },
+    "plan_below_comfort_floor": {
+      "title": "Suunnitelma antaa talon jäähtyä mukavuusalarajan alle",
+      "description": "Kohteen {name} suunnitelmassa talo on enimmillään {shortfall} °C mukavuusalarajan alapuolella suunniteltujen tuntien aikana. Useampi kuin yksi raja pidättelee lämpöpumppua, tai suunnitelma ei pysty kertomaan, mikä niistä. Sen tuntemat rajat ovat suunnitelma-anturin attribuutissa floor_breach_causes. Ilmoitus poistuu, kun suunnitelma palautuu."
+    },
+    "plan_below_comfort_floor_idle_fuse": {
+      "title": "Suunnitelma antaa talon jäähtyä mukavuusalarajan alle",
+      "description": "Kohteen {name} suunnitelmassa talo on enimmillään {shortfall} °C mukavuusalarajan alapuolella suunniteltujen tuntien aikana. Sulakevahti pidättelee lämpöpumppua: muu talo jättää pääsulakkeesta liian vähän. Siirrä muita kuormia toisiin tunteihin tai tarkista pääsulakkeen koko asetuksista. Ilmoitus poistuu, kun suunnitelma palautuu."
+    },
+    "plan_below_comfort_floor_idle_silent_mode": {
+      "title": "Suunnitelma antaa talon jäähtyä mukavuusalarajan alle",
+      "description": "Kohteen {name} suunnitelmassa talo on enimmillään {shortfall} °C mukavuusalarajan alapuolella suunniteltujen tuntien aikana. Äänetön jakso tai pumpun oma yötilan aikataulu pidättelee lämpöpumppua. Lyhennä jaksoa tai nosta äänettömässä tilassa säilytettävää tehoa. Ilmoitus poistuu, kun suunnitelma palautuu."
+    },
+    "plan_below_comfort_floor_idle_capacity": {
+      "title": "Suunnitelma antaa talon jäähtyä mukavuusalarajan alle",
+      "description": "Kohteen {name} suunnitelmassa talo on enimmillään {shortfall} °C mukavuusalarajan alapuolella suunniteltujen tuntien aikana. Lämpöpumpun mitattu kapasiteetti pidättelee suunnitelmaa: lämpöpumpun ei ole nähty tuottavan enempää tällaisella säällä. Kylmimpinä tunteina voidaan tarvita toinen lämmönlähde. Ilmoitus poistuu, kun suunnitelma palautuu."
+    },
+    "plan_below_comfort_floor_quiet_off": {
+      "title": "Suunnitelma antaa talon jäähtyä mukavuusalarajan alle",
+      "description": "Kohteen {name} suunnitelmassa talo on enimmillään {shortfall} °C mukavuusalarajan alapuolella suunniteltujen tuntien aikana. Poiskytkentäjakso pidättelee lämpöpumppua. Lyhennä tai siirrä jaksoa. Ilmoitus poistuu, kun suunnitelma palautuu."
+    },
+    "plan_below_comfort_floor_pump_mode": {
+      "title": "Suunnitelma antaa talon jäähtyä mukavuusalarajan alle",
+      "description": "Kohteen {name} suunnitelmassa talo on enimmillään {shortfall} °C mukavuusalarajan alapuolella suunniteltujen tuntien aikana. Lämpöpumpun toimintatila estää tämän lämmityksen. Vaihda lämpöpumpun toimintatilaa. Ilmoitus poistuu, kun suunnitelma palautuu."
+    },
+    "plan_below_hot_water_floor": {
+      "title": "Suunnitelma antaa lämpimän veden jäähtyä vähimmäisarvonsa alle",
+      "description": "Kohteen {name} suunnitelmassa lämmin vesi on enimmillään {shortfall} °C vaaditun lämpötilan alapuolella suunniteltujen tuntien aikana. Useampi kuin yksi raja pidättelee lämpöpumppua, tai suunnitelma ei pysty kertomaan, mikä niistä. Sen tuntemat rajat ovat suunnitelma-anturin attribuutissa floor_breach_causes. Ilmoitus poistuu, kun suunnitelma palautuu."
+    },
+    "plan_below_hot_water_floor_idle_fuse": {
+      "title": "Suunnitelma antaa lämpimän veden jäähtyä vähimmäisarvonsa alle",
+      "description": "Kohteen {name} suunnitelmassa lämmin vesi on enimmillään {shortfall} °C vaaditun lämpötilan alapuolella suunniteltujen tuntien aikana. Sulakevahti pidättelee lämpöpumppua: muu talo jättää pääsulakkeesta liian vähän. Siirrä muita kuormia toisiin tunteihin tai tarkista pääsulakkeen koko asetuksista. Ilmoitus poistuu, kun suunnitelma palautuu."
+    },
+    "plan_below_hot_water_floor_idle_silent_mode": {
+      "title": "Suunnitelma antaa lämpimän veden jäähtyä vähimmäisarvonsa alle",
+      "description": "Kohteen {name} suunnitelmassa lämmin vesi on enimmillään {shortfall} °C vaaditun lämpötilan alapuolella suunniteltujen tuntien aikana. Äänetön jakso tai pumpun oma yötilan aikataulu pidättelee lämpöpumppua. Lyhennä jaksoa tai nosta äänettömässä tilassa säilytettävää tehoa. Ilmoitus poistuu, kun suunnitelma palautuu."
+    },
+    "plan_below_hot_water_floor_idle_capacity": {
+      "title": "Suunnitelma antaa lämpimän veden jäähtyä vähimmäisarvonsa alle",
+      "description": "Kohteen {name} suunnitelmassa lämmin vesi on enimmillään {shortfall} °C vaaditun lämpötilan alapuolella suunniteltujen tuntien aikana. Lämpöpumpun mitattu kapasiteetti pidättelee suunnitelmaa: lämpöpumpun ei ole nähty tuottavan enempää tällaisella säällä. Kylmimpinä tunteina voidaan tarvita toinen lämmönlähde. Ilmoitus poistuu, kun suunnitelma palautuu."
+    },
+    "plan_below_hot_water_floor_quiet_off": {
+      "title": "Suunnitelma antaa lämpimän veden jäähtyä vähimmäisarvonsa alle",
+      "description": "Kohteen {name} suunnitelmassa lämmin vesi on enimmillään {shortfall} °C vaaditun lämpötilan alapuolella suunniteltujen tuntien aikana. Poiskytkentäjakso pidättelee lämpöpumppua. Lyhennä tai siirrä jaksoa. Ilmoitus poistuu, kun suunnitelma palautuu."
+    },
+    "plan_below_hot_water_floor_pump_mode": {
+      "title": "Suunnitelma antaa lämpimän veden jäähtyä vähimmäisarvonsa alle",
+      "description": "Kohteen {name} suunnitelmassa lämmin vesi on enimmillään {shortfall} °C vaaditun lämpötilan alapuolella suunniteltujen tuntien aikana. Lämpöpumpun toimintatila estää tämän lämmityksen. Vaihda lämpöpumpun toimintatilaa. Ilmoitus poistuu, kun suunnitelma palautuu."
+    },
     "scenario_external_offer": {
       "title": "Valinnainen skenaariolähde havaittu: ha-nuclear-whatif",
       "fix_flow": {
@@ -2685,6 +2733,11 @@
           "scenario_invalid_number": "Syötä valuuttakerroin väliltä 0.001–1000."
         }
       }
+    }
+  },
+  "device": {
+    "heat_pump_optimizer": {
+      "name": "Lämpöpumpun optimoija"
     }
   },
   "entity": {
@@ -2976,6 +3029,7 @@
               "plan_writes_power": "Määritetty: suunnitelma kirjoittaa tehon itse, joten mittari vain toistaa sen",
               "awaiting_probe": "Määritetty: kattokoettimella on vielä liian vähän näytteitä",
               "lapsed": "Määritetty: kattokoettimen mittaus on liian vanha",
+              "contradicted": "Määritetty: kattokoettimen näytteet ovat ristiriidassa, joten talon kuorma rajoitti osaa",
               "not_below_configured": "Määritetty: mitattu enimmäisteho on sen kanssa samaa mieltä",
               "measured_below_configured": "Mitattu: pumppu ottaa selvästi vähemmän kuin sen määritetty enimmäisteho"
             }
