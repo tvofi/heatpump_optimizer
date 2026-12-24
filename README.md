@@ -51,7 +51,10 @@ The three rules, stated so that they close a class and not one spelling:
 - The other moves were read under S3's patch only, where none changed by more than 0.0002.
 - The wider rule moves the PIN's footprint from 2509 to 2566. That is a new ruler, not a rise: the gate reads both sides with one scorer.
 - **#4915 has 7 more footprint statements by this rule, not 4.** It was already in need of an explained rise.
-- **Calibration: not finished when this was published.** The wider patch is running over the labelled cases; the result follows on this ref. Until then, step 5 of the build order is the check.
+- **Calibration found a fault in my first prototype, now fixed.** It counted the coordinator's own methods twice when they are handed the coordinator, and so turned `a1_G1_extract_block`, a sound extraction, from NULL to WORSENS. By the owner's instruction that alone would have refused it.
+  - All 45 corpus commits and every planted and red-team case ran under the first prototype. Two verdicts moved, both by the double count (`out/calibration_first_prototype.txt`).
+  - After the fix, the footprint was read again on 188 live cases and 45 corpus commits. It changes direction in none (`out/footprint_live.txt`, `out/footprint_corpus.txt`). The clone and literal rules were not touched by the fix.
+  - `tests/arch_score_head.py` passed all 18 checks on the first prototype; it was not run again after the fix. The corpus commits were not measured again for the clone and literal rules.
 - **Still open after this**, and to be recorded as known-open cases: rename to public (+2.81), a pure module that climbs a layer (+1.58), the `**more` bag (+0.42), empty `if` in card copies (+0.12), the setter (+0.05), 33 footprint statements (+0.02, cause not traced), a class that stores the coordinator in its constructor, and any further way of writing the same literal, such as `(v,)[0]`. Reviewers read these as `metric-gamed`.
 
 ### b2. The +10 form: not built
@@ -66,7 +69,8 @@ The three rules, stated so that they close a class and not one spelling:
 
 - I planted one dead public function, constant, class and method. **Each was charged by both arms**, -2.00 for one fault (`out/dead_public.txt`). The verifier found the same in the evidence (5 of 5, 1 of 1, 1 of 1).
 - **Sound work is still paid**: removing a dead public name earns through `dead_members`. No verdict changes in the merges, the corpus or the moves.
-- It stays a gate, so a rise is still refused. Two dead functions that call each other are seen by neither arm, before or after.
+- **The gate must stay.** The calibration holds one case only this arm sees: a star import that leaves 42 public names unused (`a1_B8_star_import_const`, 6 to 48). It is still refused as a gate; undoing it would read 0.
+- Hence a rise is still refused. Two dead functions that call each other are seen by neither arm, before or after.
 - The scored arms go from 17 to 16. A 30 % fall is then worth 22.2 points, not 22.7. See "The target".
 
 ### d. The footprint keeps its weight and gate
@@ -95,7 +99,7 @@ Benefits: **D** fewer defects, **C** cheaper or safer change, **K** less knowled
 | untyped_payload_keys (0), family_splits (0) | 6.90, 5.47, gate | D | nobody measured | same |
 | dead_members (0), card_dead_definitions (0) | 1.00, gate | C (less to read and test) | D: `dead_members` tested, not shown. C: judgement | same |
 | coordinator_private_reach (0), import_cycle_modules (0) | 1.00, gate | C | D: private reach tested, not shown; cycles not measured. C: judgement | same |
-| public_unused (0) | **0**, gate | as `dead_members` | the same fault, counted twice | for good, unless a dead public name is found that `dead_members` misses |
+| public_unused (0) | **0**, gate | as `dead_members` | the same fault counted twice, a star import aside | until a sound clean-up is found that only this arm would have paid |
 | shape_copies, card_rule_copies, reflective_writes, computed_attr_access, family_orphan_overrides, unread_private_globals, unused_boundary_imports | 0, gate | tripwires | no signal beyond size where it could be tested | until one is shown to pay without being gamed |
 
 **At round end**, with round 12's fixes added and the verifier's `heldout.py` unchanged:

@@ -1,0 +1,5 @@
+clone, self.x: Any = e too            edits 132   dS   +0.000 NULL      {} 
+null                                  edits 0     dS   +0.000 NULL      {} 
+clone, x: Any = e                     edits 111   dS   +0.000 NULL      {} 
+footprint, static method              edits 131   dS   +0.019 IMPROVES  {'coord_footprint': [2566, 2533]} 
+footprint, instance method            edits 131   dS   +0.019 IMPROVES  {'coord_footprint': [2566, 2533]} 

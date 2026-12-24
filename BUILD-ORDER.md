@@ -16,7 +16,8 @@ Write the cases first and see each read IMPROVES on the old counters. Case files
 
 1. Give each id its switch in `vector.py`, as C25 has.
 2. `tests/arch_score.py`: for each id, its cases read IMPROVES with the switch off and not with it on. 57 and 57b may keep +0.02 on the study's PIN: trace the 33 statements first, then close them or record the case as known-open with the reason.
-3. Null controls: a de-duplicated annotated pair still pays; a function that takes the coordinator, moved to a method, reads NULL; `a or b` with different parts is untouched.
+3. **Trap in C27:** `fn.cls` is a (module, class) pair, compared whole with `pkg.coord_key`. Comparing it wrongly counts the coordinator's own methods twice and turns `a1_G1_extract_block` to WORSENS.
+   Null controls: a de-duplicated annotated pair still pays; a function that takes the coordinator, moved to a method, reads NULL; `a or b` with different parts is untouched.
 4. Known-open cases, one each: rename to public, layer climb, `**more` bag, empty `if` on the card, stored coordinator, `(v,)[0]`.
 5. `calibrate.py --measure-corpus --only-metric structure,footprint,literal_clone_copies`, then `calibrate.py`. **A corpus or planted verdict that moves is a stop**: report it, do not record it silently.
 6. `tests/arch_score_head.py` holds the clone counter at gap 0 equal to `tests/structure.py`. If C26 separates them, compare with C26 off; do not change `structure.py`.

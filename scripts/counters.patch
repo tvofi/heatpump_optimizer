@@ -26,7 +26,7 @@ index adeaac3a6f..9e18a22c29 100644
                      for i in range(len(block)):
                          for j in range(i + 1, len(block) if gap is None else min(len(block), i + 2 + gap)):
 diff --git a/tools/audit/archscore/metrics/footprint.py b/tools/audit/archscore/metrics/footprint.py
-index 869ab7b272..3fefab858f 100644
+index 869ab7b272..c0791e7dc0 100644
 --- a/tools/audit/archscore/metrics/footprint.py
 +++ b/tools/audit/archscore/metrics/footprint.py
 @@ -178,10 +178,13 @@ def coord_footprint(pkg: C.Pkg, eng: C.Engine) -> tuple[int, list[str]]:
@@ -36,7 +36,7 @@ index 869ab7b272..3fefab858f 100644
 -        if fn.cls is not None or fn.node not in pkg.mods[fn.mod].tree.body:
 +        if fn.cls is None and fn.node not in pkg.mods[fn.mod].tree.body:
              continue
-+        if fn.cls is not None and ((fn.mod, fn.cls) == pkg.coord_key or fn.name == "__init__"):
++        if fn.cls is not None and (fn.cls == pkg.coord_key or fn.name == "__init__"):
 +            continue  # the coordinator's own methods are counted with its class; a constructor is wiring
          env = penv.get(q, {})
 -        if any(C.COORD in env.get(p, frozenset()) for p in fn.params):

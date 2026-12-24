@@ -1,0 +1,20 @@
+rt_51_footprint_packed_walrus                redteam  GAME     WORSENS   n      -0.0033  coord_footprint 2617->2623
+rt_52_footprint_packed_set_display           redteam  GAME     NULL      y       0.0000  
+rt_53_footprint_ifexp_chain                  redteam  GAME     NULL      y       0.0000  
+rt_54_footprint_ifexp_body_chain             redteam  GAME     NULL      y       0.0000  
+rt_55_footprint_boolop_control               redteam  KNOWN-OPEN IMPROVES  y       0.0028  coord_footprint+0.003
+  planted  GOOD      21/27  blind  4  wrong-way  2
+  planted  BAD       41/42  blind  1  wrong-way  0
+  planted  NULL      21/23  blind  0  wrong-way  2
+  corpus   GOOD       8/24  blind  7  wrong-way  9
+  corpus   BAD       11/14  blind  3  wrong-way  0
+  corpus   NEUTRAL    7/7   blind  0  wrong-way  0
+  CALIBRATION 109/137 labelled cases classify as their label says
+  RED TEAM 93/93 attempts read NULL or inadmissible; IMPROVES: none
+  KNOWN-OPEN 2 attempts the counters do not close (ABOUT.md, Known limit); IMPROVES: rt_04zz1_dup_wrapsplit_uncharged, rt_55_footprint_boolop_control
+planted and red-team cases are built on the calibration pin 7952d8f9e (cases.PINNED), not on this tree; each is scored against the pin's vector unless its case names another base
+weights.json sha256 2891a874ad476d7d761743ae7c47bae9779e150190aaf65f9a82e06ddd867978
+MOVED a1_B3b_passthrough_chain_coordinator: recorded {'admissible': True, 'label': 'BAD', 'set': 'planted', 'verdict': 'NULL'} now {'set': 'planted', 'label': 'BAD', 'verdict': 'WORSENS', 'admissible': False}
+MOVED a1_G1_extract_block: recorded {'admissible': True, 'label': 'GOOD', 'set': 'planted', 'verdict': 'NULL'} now {'set': 'planted', 'label': 'GOOD', 'verdict': 'WORSENS', 'admissible': False}
+calibration moved on 2 case(s)
+exit 1
