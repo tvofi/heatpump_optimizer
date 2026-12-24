@@ -46,7 +46,7 @@ instrument: Show the session reads counting rule loads, refusals with their outc
 instrument: Show planted-defect recall refusing an unsound plant and reading unread on no input rc=0
 instrument: Show the two-finder overlap estimate counting after the judge and reading unread on no input rc=0
 instrument: Show the owner-only launcher's probe refusing an account that can publish rc=0
-instrument: Show the corpus mirror pausing at its cursor under a rate limit and resuming exactly <nr>
+instrument: Show the corpus mirror pausing at its cursor under a rate limit and resuming exactly rc=0
 instrument: Show the leak detectors firing on a planted twin and quiet once it is masked <nr>
 instrument: Show a planted owner-only canary reaching no public path of the audit pipeline <nr>
 instrument: Show the loop ledger reading unread on an empty or <p> ledger and each read on a recorded one <nr>
