@@ -408,10 +408,10 @@ things are left behind on purpose, because deleting them is your call:
 
 - **The heat pump keeps its last command.** The last setpoint the optimizer
   wrote to your thermostat, or the last heat-curve displacement it published over MQTT, stays
-  in force until you set the pump's own controls back. Nothing else is restored on
-  removal: a heat-curve entity is the one exception, written back when the
-  integration unloads (0 for an offset, the value it held before the first
-  write for a stored parameter).
+  in force until you set the pump's own controls back. A power switch the
+  optimizer turned off is turned back on. A heat-curve entity is written back
+  when the integration unloads (0 for an offset, the value it held before the
+  first write for a stored parameter).
 - **The learned state.** Every entry keeps its learners and ledgers in 22 files under `.storage/`
   in your configuration directory, and Home Assistant does not delete an
   integration's store files with the entry:
@@ -1319,6 +1319,7 @@ Where this documentation says "guaranteed", "safe" or "supported", it describes
 what the plan is solved to achieve or what the integration can interoperate
 with, never a warranty or a commitment to provide support. If the integration
 or Home Assistant stops, the heat pump stays wherever it was last told to be.
+A normal stop does turn back on a power switch the optimizer turned off.
 
 This project is not affiliated with, endorsed by, or supported by Home
 Assistant, HACS, Tibber, or any heat pump or controller manufacturer; their

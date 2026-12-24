@@ -18759,7 +18759,10 @@ R.check(
 
 # The class barrier: every on_unload registration in the package hands HA a
 # callback that returns None, or an unsubscribe factory's result.
-_R11UL_HA_UNSUB = {"async_listen_once", "add_update_listener", "async_add_listener",
+# async_add_shutdown_job: upstream core.py hands back remove_job, which returns
+# None (read in 2026.12.3).
+_R11UL_HA_UNSUB = {"async_listen_once", "async_add_shutdown_job",
+                   "add_update_listener", "async_add_listener",
                    "async_track_time_interval", "async_track_state_change_event"}
 _R11UL_MIN_SITES = 10  # measured: 12 sites on this tree
 

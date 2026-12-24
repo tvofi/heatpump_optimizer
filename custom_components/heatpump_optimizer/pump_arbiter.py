@@ -117,7 +117,9 @@ reading, persisted, as the person's baseline (:func:`_arm_space`); one a
 person sets while the optimizer is off is captured at the next arm, one set
 between writes is adopted within the entity's range (:func:`_edited`). The
 power switch arms :data:`SUPPLY` before an off write and is restored to on,
-on a stale plan too; the mode, the hot-water set-point and the silent switch
+on a stale plan and at Home Assistant's stop too. The hold ends when the
+switch comes on, by the optimizer's write or anyone else's, so one a person then
+turns off is never switched on; the mode, the hot-water set-point and the silent switch
 arm :data:`ROW` before a write and are restored by :func:`_release_row`, the
 baseline row with the cycle flags cleared, the silent switch to what it read
 before the first write (D16-s3-05). The power switch registers first: the
@@ -1987,15 +1989,52 @@ async def _send_supply(hass: Any, entity_id: str, on: float) -> None:
     )
 
 
+def _reads(hass: Any, entity_id: str) -> bool | None:
+    """``entity_id``'s reading as an on/off target: on, off, or ``None`` unreadable."""
+    return reads_on(getattr(hass.states.get(entity_id), "state", None), entity_id)
+
+
+def _person_off(hass: Any, entity_id: str) -> bool:
+    """Whether the switch is off by a call a signed-in person made: the optimizer's own calls name no user."""
+    context = getattr(hass.states.get(entity_id), "context", None)
+    return _reads(hass, entity_id) is False and context is not None and context.user_id is not None
+
+
+def _watch_hold(coord: Any, entity_id: str) -> None:
+    """End the hold where the switch goes from off to on, whoever turned it on: a later off is not this one.
+
+    Only that transition: just after the off write a slow device still reads on.
+    """
+    held = state_for(coord)
+    if held.hold_unsub is not None:
+        return
+
+    @callback
+    def _changed(event: Any) -> None:
+        old, new = (reads_on(getattr(event.data.get(k), "state", None), entity_id) for k in ("old_state", "new_state"))
+        if old is False and new:
+            coord.tasks.spawn(off_restore.async_disarm(coord.hass, coord.entry, SUPPLY))
+
+    held.hold_unsub = async_track_state_change_event(coord.hass, [entity_id], _changed)
+
+
 async def switch_supply(hass: Any, entry: Any, config: Any, entity_id: str, on: bool, reason: str) -> None:
     """Write the pump's power switch (one writer; off arms :data:`SUPPLY`; notes ``reason``); errors latched."""
     key = f"supply_write:{entity_id}"
     try:
         async with off_restore.writing(hass, entry, SUPPLY):  # armed and sent before any restore of it
-            if await (off_restore.may_write(hass, entry) if on else off_restore.async_arm(hass, entry, config, SUPPLY)):
+            # A switch that already reads off with nothing armed is a person's: written, never claimed.
+            theirs = not on and _reads(hass, entity_id) is False and not off_restore.armed(entry, SUPPLY)
+            if await (off_restore.may_write(hass, entry) if on or theirs
+                      else off_restore.async_arm(hass, entry, config, SUPPLY)):
                 await _send_supply(hass, entity_id, on)
+                coord = getattr(entry, "runtime_data", None)
+                if on and _reads(hass, entity_id):  # the hold is over: a later off is not this one
+                    await off_restore.async_disarm(hass, entry, SUPPLY)
+                elif not (on or theirs) and coord is not None:
+                    _watch_hold(coord, entity_id)
                 log_held(entry, key, False)
-                if (coord := getattr(entry, "runtime_data", None)) is not None:
+                if coord is not None:
                     duty_ledger.note_write(state_for(coord), dt_util.now(), "supply", entity_id, bool(on), reason)
     except Exception as err:  # noqa: BLE001 -- the next cycle writes again
         log_held(entry, key, True, "Error toggling heat pump switch %s: %s", entity_id, err, exc_info=err)
@@ -2193,10 +2232,12 @@ def _action_supply(inp: ArbiterInputs) -> bool | None:
 
 
 def release_supply(held: ArbiterState) -> None:
-    """Unload: drop the step tick; idempotent."""
-    unsub, held.supply_unsub = held.supply_unsub, None
-    if unsub is not None:
-        unsub()
+    """Unload: drop the step tick and the hold's listener; idempotent."""
+    unsubs = (held.supply_unsub, held.hold_unsub)
+    held.supply_unsub = held.hold_unsub = None
+    for unsub in unsubs:
+        if unsub is not None:
+            unsub()
 
 
 def supply_switch(inp: ArbiterInputs) -> Any:
@@ -2212,7 +2253,7 @@ def supply_on(inp: ArbiterInputs) -> bool | None:
     (``setup_slots.ASSIGNABLE_KEYS``): :func:`inputs.reads_on`.
     """
     entity = EntryConfig.from_mapping(inp.config).heat_pump_switch_entity
-    return reads_on(getattr(supply_switch(inp), "state", None), entity)
+    return _reads(inp.hass, entity) if entity else None
 
 
 def _settled(inp: ArbiterInputs, now: datetime) -> bool:
@@ -2360,7 +2401,8 @@ CONSUMER = "pump_arbiter_space"
 def _supply_restorer(config: Any) -> off_restore.Restorer | None:
     """The power switch's restore: on, the pump's own thermostats in charge."""
     entity = EntryConfig.from_mapping(config).heat_pump_switch_entity
-    return off_restore.Restorer(str(entity), _send_supply, neutral=1.0, restored=_supply_restored) if entity else None
+    return off_restore.Restorer(str(entity), _send_supply, neutral=1.0, restored=_supply_restored,
+                                theirs=_person_off) if entity else None
 
 
 def _supply_restored(entry: Any, _entity_id: str, _value: float) -> None:
@@ -2396,7 +2438,7 @@ def _space_restored(entry: Any, _entity_id: str, _value: float) -> None:
         held.feedback = None  # its prev_c is that record too (_note_sent)
 
 
-off_restore.register_consumer(SUPPLY, _supply_restorer, stale=True)
+off_restore.register_consumer(SUPPLY, _supply_restorer, stale=True, stop=True)
 off_restore.register_release(ROW, _release_row, keeps=_retakes)
 off_restore.register_consumer(CONSUMER, _restorer, write=write_setpoint_c)
 
