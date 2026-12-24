@@ -187,7 +187,7 @@ gantt
 | R12-CATCHUP-D2-M5 | F | 1 | done | - | opus/opus | - | Catch-up finder pass for D2.M5 (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the roun... |  |
 | R12-CATCHUP-D6-M2 | F | 1 | done | - | opus/opus | - | Catch-up finder pass for D6.M2 (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the roun... |  |
 | R12-CATCHUP-D14-M3M4 | F | 1 | done | - | opus/opus | - | Catch-up finder pass for D14.M3 and D14.M4 (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed... |  |
-| R12-CLASS-CLOSE-PRODUCT | CORE | 6 | not-started | #3744, #3748, #3757, #3762, #3764, #3768, #3784, #3789, #3790, #4732, #4736, #4740, #4742, #4743, #4745, #4746, #4749, #4750, #4751, #4755, #4761, #4763, #4767, #4772 | opus/opus | - | Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). |  |
+| R12-CLASS-CLOSE-PRODUCT | CORE | 6 | in-progress | #3744, #3748, #3757, #3762, #3764, #3768, #3784, #3789, #3790, #4732, #4736, #4740, #4742, #4743, #4745, #4746, #4749, #4750, #4751, #4755, #4761, #4763, #4767, #4772 | opus/opus | - | Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). |  |
 | R12-CLASS-CLOSE-GOV | IN | 7 | not-started | #3746, #3747, #3755, #3756, #3777, #3778, #3787, #4611, #4730, #4731, #4733, #4734, #4735, #4737, #4738, #4739, #4753, #4759 | opus/opus | - | Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). |  |
 | R12-CLASS-R11-RESIDUE | IN | 1 | done | #3766, #3770, #3771, #3788, #3792 | opus/opus | - | Revision 5. |  |
 | R12-TRIAGE-FRICTION | IN | 1 | done | - | opus/opus | - | Revision 5. |  |
@@ -254,7 +254,7 @@ gantt
 | R12-SEAM-actuation-release-F | CORE | 1 | handoff | #3749, #4765 | opus/opus | - | R12-SEAM-actuation-release-F (plan/r12 revision 14). |  |
 | R12-SEAM-entry-config-F | CORE | 1 | done | - | opus/opus | - | R12-SEAM-entry-config-F (plan/r12 revision 14). |  |
 | R12-SEAM-inputs-freshness-F | CORE | 1 | handoff | #3774 | opus/opus | - | R12-SEAM-inputs-freshness-F (plan/r12 revision 14). |  |
-| R12-SEAM-structure-counters-F | D3 | 2 | not-started | - | opus/opus | yes: owner approving review (policy, CODEOWNERS or workflow path) | R12-SEAM-structure-counters-F (plan/r12 revision 14). |  |
+| R12-SEAM-structure-counters-F | D3 | 2 | in-progress | - | opus/opus | yes: owner approving review (policy, CODEOWNERS or workflow path) | R12-SEAM-structure-counters-F (plan/r12 revision 14). |  |
 | R12-SEAM-services-repairs-F | CORE | 1 | handoff | - | opus/opus | - | R12-SEAM-services-repairs-F (plan/r12 revision 14). |  |
 | R12-GOV-inherited-red | IN | 1 | not-started | - | opus/opus | - | R12-GOV-inherited-red (plan/r12, plan move of 2026-12-23, ADR-R12-048, narrowed by the review of b0e6e198). |  |
 | R12-GOV-merge-classes | C | 1 | not-started | #4546, #4597, #4645 | opus/opus | yes: owner approving review (policy, CODEOWNERS or workflow path) | R12-GOV-merge-classes (plan/r12, plan move of 2026-12-23, ADR-R12-048). |  |
@@ -264,7 +264,7 @@ gantt
 | R12-SEAM-modes-F | CORE | 1 | handoff | - | opus/opus | - | R12-SEAM-modes-F (plan/r12, plan move of 2026-12-23, ADR-R12-049). |  |
 | R12-HARN-D15-REPLAY | D3 | 1 | done | - | opus/opus | yes: owner approving review (policy, CODEOWNERS or workflow path) | R12-HARN-D15-REPLAY (plan/r12, plan move of 2026-12-24, second, ADR-R12-051). |  |
 | R12-MOVE-M4-OPTIONS-SCHEMA | CORE | 5 | queued | - | opus/opus | - | R12-MOVE-M4-OPTIONS-SCHEMA (plan/r12 revision 11). |  |
-| R12-MOVE-M5-CARD-SPLIT | CARD | 2 | design | - | opus/opus | - | R12-MOVE-M5-CARD-SPLIT (plan/r12 revision 11). |  |
+| R12-MOVE-M5-CARD-SPLIT | CARD | 2 | in-progress | - | opus/opus | - | R12-MOVE-M5-CARD-SPLIT (plan/r12 revision 11). |  |
 | R12-INSTR-UNTRACKED-TASK | GOV | 1 | done | - | opus/opus | - | R12-INSTR-UNTRACKED-TASK (plan/r12 revision 13, ADR-R12-045). |  |
 | R12-INSTR-STALE-STEP-PRECISION | GOV | 1 | done | - | opus/opus | - | R12-INSTR-STALE-STEP-PRECISION (plan/r12 revision 14, ADR-R12-047). |  |
 | R12-TEXT-verify-strings | DOCS | 7 | not-started | - | opus/opus | - | R12-TEXT-verify-strings (plan/r12, plan move of 2026-12-24, ADR-R12-050): the final text verification for one surface, UI strings, translations and action te... |  |
@@ -280,7 +280,7 @@ gantt
 | R12-SEAM-solver-tank-credit | CORE | 2 | in-progress | - | opus/opus | - | R12-SEAM-solver-tank-credit (plan/r12 deviation of 2026-12-24, ADR-R12-052). |  |
 | R12-OWNER-PROCESS-FLOW-CARD | CORE | 1 | handoff | - | opus/- | - | Owner order 2026-12-24 (tvofi): valves fill their open ports; the process view can also be placed as a standalone dashboard card, keeping its place on the se... |  |
 | R12-OWNER-HOME-PATH | IN | 1 | done | - | opus/- | - | Owner item (tvofi): a push or post adding this machine's home path or account name is refused; follow-up to #4899, PR #4916. |  |
-| R12-MOVE-M6-SOLVE-FRAME | CORE | 4 | not-started | - | opus/opus | - | R12-MOVE-M6-SOLVE-FRAME (plan/r12 revision 4). |  |
+| R12-MOVE-M6-SOLVE-FRAME | CORE | 4 | in-progress | - | opus/opus | - | R12-MOVE-M6-SOLVE-FRAME (plan/r12 revision 4). |  |
 
 ## ETA
 
