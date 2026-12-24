@@ -71,3 +71,4 @@
 22:13:22 harmless comment under tests/features_model.py: LIVES 174s
 22:13:22 KILLED custom_components/heatpump_optimizer/optimizer.py:6533 CLAMP_DROP by tests/features_model.py (39s): flat-price 2z unvalved: a warmer start still held at the end is not debited
 22:13:56 KILLED custom_components/heatpump_optimizer/plan_slots.py:54 GUARD_OFF by tests/features_model.py (138s): #4707 the space plan carries the solve's export price only under surplus (None)
+22:16:19 KILLED custom_components/heatpump_optimizer/slot_drivers.py:45 CONST by tests/features_model.py (142s): D6-s6-05 pre-heating is named only before a harsher step within 12 h: constant and easing weather never, rising wind and falling temperature ahead do, and the l
