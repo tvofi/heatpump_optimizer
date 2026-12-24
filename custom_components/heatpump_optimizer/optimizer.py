@@ -1167,7 +1167,6 @@ def _held_at_valve_top(
     if top is None or p.nzone_active and any(
             t > own for t, own in zip(zone_state(p, top)[0], zone_state(p, held)[0])):
         return None
-    # A steady draw: the tank at its goal, charged over no finite step.
     made = valve_charge_demand(
         model, top, valve_top_draw(model, top, outdoor, wind, rain), outdoor, wind, rain, math.inf)
     return None if _pump_unreachable(model, top, made, outdoor, humidity) else top
@@ -2903,7 +2902,6 @@ class OptimizationConfig:
     peak_months: Any = frozenset()
     #: Peak-hour windows (dhw_schedule ``Window`` tuples); empty = always.
     peak_hours: Any = ()
-    #: Weekends bill as off-peak when set.
     peak_weekdays_only: bool = False
     #: What an off-peak window's kW counts at; 1.0 = the flat model.
     peak_offpeak_factor: float = 1.0
@@ -3073,12 +3071,10 @@ class _Horizon:
     start_time: datetime
     n_steps: int
     dt: float
-    #: Per-step comfort target and the bounds either side of it.
     comfort_targets: np.ndarray
     temp_min_bounds: np.ndarray
     temp_max_bounds: np.ndarray
     step_hours: np.ndarray
-    #: Solar gain in kW, and the wind/rain multiplier on heat loss, per step.
     solar_gains: np.ndarray
     heat_loss_factors: np.ndarray
     forecast: dict[str, Any]
@@ -3427,7 +3423,6 @@ def stored_heat_survival(
         return 1.0
     span = cap - ambient
     if span <= 0.0:
-        # Nothing usable stored above ambient; the credit is zero anyway.
         return 1.0
     if demand <= 0.0:
         # No demand at all: the hold time is unbounded and every stored kWh
@@ -4199,7 +4194,6 @@ class HeatPumpOptimizer:
                 credited = planner._dhw_planner_draws(raw, wood_temps, h.dt)
                 coil_replan = not np.allclose(credited, raw, atol=1e-9)
             if draw_rates is not None and self.model.params.dhw_store.combi:
-                # A feasibility repair, not a scored candidate (its docstring).
                 return space_power, _combi_flux_exchange(
                     self, h, planner, space_power, dhw_power, draw_rates, p_max), status
             if not bool(np.any(pinned)) and not coil_replan:
@@ -4558,7 +4552,6 @@ class HeatPumpOptimizer:
         outdoor_temps, wind_speeds, precipitation, solar_radiation, humidity, external_heat_kw = (
             weather.outdoor_temps, weather.wind_speeds, weather.precipitation,
             weather.solar_radiation, weather.humidity, weather.external_heat_kw)
-        # ``_horizon_weather`` fills these three: a horizon's, never None.
         assert wind_speeds is not None and precipitation is not None and solar_radiation is not None
         if price_known is None:
             price_known = np.ones(n_steps, dtype=bool)
@@ -5037,7 +5030,6 @@ class HeatPumpOptimizer:
             gaps = floors[:steps] - planned[:steps]
             result.predictive_info["power_cap_breach_c"] = round(float(np.max(gaps, initial=0.0)), 3)
 
-        # The mode block, published only when a channel is actually blocked.
         if space_blocked:
             result.predictive_info["mode_blocked_space"] = True
         if dhw_blocked:
@@ -5084,7 +5076,6 @@ class HeatPumpOptimizer:
                 self, h, scope, relaxed, dhw_plan, 300,
                 (lambda start: rescope(start)[1]) if _priced_stops(self) else None,
             )
-            # The adopted plan publishes with the vector it was scored with.
             self._space_avail = shipped[3]
             return (
                 power,
@@ -6261,7 +6252,6 @@ class HeatPumpOptimizer:
         precipitation = weather.precipitation
         solar_radiation = weather.solar_radiation
         humidity = weather.humidity
-        # The plan's heat-loss physics multiplies these: a horizon's, never None.
         assert wind_speeds is not None and precipitation is not None
         assert solar_radiation is not None
         n_steps = len(outdoor_temps)
