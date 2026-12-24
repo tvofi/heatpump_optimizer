@@ -29,6 +29,26 @@
     "old": "    return tuple(pairs)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/zone_groups.py:_entity_list GUARD_OFF 2bd2e177": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if not isinstance(value, (list, tuple)):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:_read_actuation_slot GUARD_OFF 83d859cd": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "        if not 0.0 <= read[\"min_flow_share\"] <= 1.0:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:_read_group GUARD_OFF ebd715f4": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if \"bypasses_valve\" in item:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:build_inter_zone_matrix CMP_BOUND d3d52c40": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "            if not math.isfinite(conductance) or conductance < 0.0:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if not math.isfinite(conductance) or conductance <= 0.0:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/zone_groups.py:is_valid_group_id RETURN_DEL 58bed023": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return isinstance(value, str) and _GROUP_ID.fullmatch(value) is not None",
