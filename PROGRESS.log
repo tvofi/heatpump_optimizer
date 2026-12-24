@@ -1,3 +1,4 @@
 1798153420 INIT r12-ciproxy-4918-459a8346-p-j2
 1798153686 CKPT part j: merged main, driver started detached (wave-script steps and mutation) snapshot 667628c6d77d
 1798153781 CKPT part j result published: 7b35507 then 6f04dd1 (fast-forward) snapshot e0b57ac826a1
+1798153786 DONE part j published on ciproxy/4918-459a8346-p-j2 at 6f04dd1; VERDICT PASS (rc-based)
