@@ -283,7 +283,7 @@ Affected suites at the first handoff (d3c389fb88), scoped by `python3 tests/clos
 - Reds at commits of the pull requests below this one (#4843, #4907, #4855, #4845, #4880, #4879 and regret-installs): `governance / wave-script`, `arch-score / arch-score`, `tests / closures`, `tests / fast (3.14, 3/4)`, `tests / fast (3.14, 4/4)`, `tests / mutation`, `tests / mutation-autofix`, and `gate` where one of them was red. This head holds those pull requests' heads. Each red was repaired or answered there, under their own `## Red checks`; none is raised by this change. The cheaper detectors are named there.
 - `tests / nightly-status` at #4845's `0437a8e4`, #4855's `3333c944` and `b1ba6677` and #4907's `8fefed0c` and `f57c2603`: it reports a failed nightly lane of main, not these changes, and is not a required check.
 - At #4908's own `a12036a4` and `1a9285d3`, which this head holds: `arch-score / arch-score` (its body lacked a line for `coord_footprint`), `tests / replay` (one cycle-cost bound, read there as runner noise) and `tests / mutation` (unpinned sites that `mutation-autofix` pins). Each is answered in #4908's own `## Red checks`; none is raised by this change.
-- `tests / mutation`, until #4909 is on main: this diff carries that change's 92 unpinned sites, listed in its own body under `## Unpinned sites`. None is a line of this change. Cheaper detector: `tools/pr/ci_predict.py`.
+- `tests / mutation`, until #4909 and #4908 are on main: this diff carries their 109 unpinned sites, listed under `## Unpinned sites`. None is a line of this change. Cheaper detector: `tools/pr/ci_predict.py`.
 - `code-scanning alert 85 (py/jinja2/autoescape-false)`: not raised by this change. It came from `main` (`tests/entities.py`), where it reads fixed since 2026-12-23T20:22Z; this branch's earlier heads carry it. No cheaper detector exists here: the alert is CodeQL's own.
 - The stand-in run at 6edaf15357 (`ciproxy/4858-6edaf153`) names two reds. Neither is this branch's:
   - `tests/golden.py`, red in its gate and green when run alone. That gate was run with no `GOLDEN_MODE`, and `tests/run.sh` then compares exactly against the recorded floats, where `tests/golden.py` alone compares against main on the same machine. With `GOLDEN_MODE=strict` on one machine, main 7fb57fa32c and 6edaf15357 both read `56 of 57 GOLDEN SCENARIOS CHANGED`, and the two outputs are identical. In drift mode 6edaf15357 reads no unclaimed drift over 57 scenarios.
@@ -300,6 +300,122 @@ Affected suites at the first handoff (d3c389fb88), scoped by `python3 tests/clos
 - `governance / policy-docs`, red at f69199b5b8. Cause: `dead_class_constants` and `dead_nested_functions` are new budget rows whose names say they count unreached definitions, and no census in `CENSUSES` planted one, so the field-coverage step ended `refused=2`. Both are registered now. The job does not read this branch's registration: its first step restores `tools/policy/*.mjs` from the base commit (its log at that head: `check source restored from c2f41ca8ac4ee9382702b0d19c31ab8dfb575871`). The base's copy on this branch's tree still ends `refused=2`; `graders-head-copy` runs this branch's copy. The base's program also refuses a census whose row does not exist, so neither half could land first. Part 1 (`befefe616a`) lets a census wait for its row under a `pending` reason, as the program's `DECLARED` table already does, and registers the two; this branch drops the reason because the rows are here.
   Process state: the check existed and nothing ran it before the push. Scoped prepr (`PREPR_SKIP_CODE=1`) skips its field-coverage step, and `tools/pr/ci_predict.py` does not cover it: at c8e7ca94b2 it predicts no governance red although the base's copy refuses. Cheaper detector: `node tools/policy/field_coverage.mjs --only census`, whose registry pass refuses both rows before any planted run. Run with the base's copy of the program it predicts this job, and takes 0.2 s when the planted runs are left out. Standing cost of a new countermeasure: none is added; `tools/pr/prepr.sh` already runs the program when its code steps are not skipped.
 - `tests/stress.py` was red in the stand-in run at f69199b5b8 (sweep 69.66x and 71.83x against a 68.54x budget), not in CI, which had not finished. Main and this head were run side by side on one machine, once each: both exit 0 with 133 checks passed, main c2f41ca8ac at 68.00x and this head at 68.29x. The red does not reproduce, and main alone stands 0.54x under the budget, so a machine's own ratio can cross it with or without this branch.
+
+## Unpinned sites
+
+None of these is a line of this change: they are the sites of #4909 and #4908, which this head holds, against main `29be5a78`, with their lines at this head. Each is answered in its own pull request's body and leaves this diff once that is merged.
+
+- `custom_components/heatpump_optimizer/coordinator.py:1665 CMP_BOUND` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/coordinator.py:1709 RETURN_DEL` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/coordinator.py:6271 BOOLOP` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/coordinator.py:6271 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/coordinator.py:7073 RETURN_DEL` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/debugger.py:737 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/debugger.py:837 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/debugger.py:851 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:21 CONST` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:66 BOOLOP` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:70 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:72 BOOLOP` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:72 CMP_BOUND` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:72 RETURN_DEL` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:76 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:78 RETURN_DEL` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:82 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:84 RETURN_DEL` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:89 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:91 CMP_BOUND*2` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:91 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:93 RETURN_DEL` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:97 CMP_BOUND*2` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:97 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:99 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:104 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:110 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:112 RETURN_DEL` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:119 BOOLOP` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:121 RETURN_DEL` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:125 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:131 BOOLOP` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:131 CMP_BOUND` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:131 RETURN_DEL` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:138 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:141 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:143 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:145 BOOLOP` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:145 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:148 RETURN_DEL` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:153 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:157 CMP_BOUND` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:157 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:160 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:171 RETURN_DEL` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:194 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:195 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:198 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:201 RETURN_DEL` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:216 CMP_BOUND` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:216 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:239 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:242 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:248 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:249 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:254 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:256 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:259 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:260 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:266 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:270 RETURN_DEL` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:274 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:276 CMP_BOUND*2` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:276 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:283 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:286 BOOLOP` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:286 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:288 RETURN_DEL` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:293 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:294 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:297 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:298 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:301 RETURN_DEL` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:310 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:312 CMP_BOUND*2` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:312 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:316 CMP_BOUND` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:316 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:334 RETURN_DEL` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:343 RETURN_DEL` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:353 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:359 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:362 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:385 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:387 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:390 CMP_BOUND` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/issued_forecasts.py:390 RETURN_DEL` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/open_meteo.py:539 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/open_meteo.py:543 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/open_meteo.py:545 CLAMP_DROP*2` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/open_meteo.py:547 GUARD_OFF` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/open_meteo.py:548 CLAMP_DROP` (#4909's): killed by `tests/debug_collect.py`; pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/thermal_model.py:660 CLAMP_DROP` (#4908's): pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/thermal_model.py:660 RETURN_DEL` (#4908's): pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/thermal_model.py:2235 RETURN_DEL` (#4908's): pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/thermal_model.py:2244 GUARD_OFF` (#4908's): pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/thermal_model.py:2246 CLAMP_DROP*3` (#4908's): pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/thermal_model.py:2246 RETURN_DEL` (#4908's): pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/thermal_model.py:3695 GUARD_OFF` (#4908's): pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/valve_store.py:191 CLAMP_DROP` (#4908's): pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/valve_store.py:192 CLAMP_DROP` (#4908's): pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/valve_store.py:193 GUARD_OFF` (#4908's): pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/valve_store.py:195 CLAMP_DROP*2` (#4908's): pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/valve_store.py:196 CLAMP_DROP*2` (#4908's): pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/valve_store.py:196 RETURN_DEL` (#4908's): pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/valve_store.py:355 RETURN_DEL` (#4908's): pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/valve_store.py:410 CLAMP_DROP` (#4908's): pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/valve_store.py:423 RETURN_DEL` (#4908's): pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/valve_store.py:444 CLAMP_DROP*2` (#4908's): pinned by mutation-autofix
+
+This change adds none of its own.
 
 ## Approval
 
