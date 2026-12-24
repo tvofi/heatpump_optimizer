@@ -102,4 +102,4 @@ instrument self-tests rc=143 (89 of 89 steps)
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: self-test app-approval rc=-15: no output
 REASON: self-test regret-oracle rc=143: Terminated
-VERDICT: INCOMPLETE
+VERDICT: FAIL
