@@ -1,5 +1,7 @@
 {
- "open": [
+ "open": [],
+ "survivors": [],
+ "crash_only": [
   {
    "site": "custom_components/heatpump_optimizer/assistant.py:472 BOOLOP",
    "anchor": "custom_components/heatpump_optimizer/assistant.py:_shown_value BOOLOP 450ac8a7",
@@ -21,6 +23,7 @@
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
+    "tests/harness_headers.py",
     "tests/manual_plan.py",
     "tests/structure.py",
     "tests/typing_ruler.py"
@@ -33,13 +36,9 @@
    "cannot_judge": [],
    "why": "",
    "table_says": "killed by tests/assistant.py",
-   "not_run": [
-    "tests/harness_headers.py"
-   ]
+   "not_run": []
   }
  ],
- "survivors": [],
- "crash_only": [],
  "timed_out": [],
  "skipped": []
 }

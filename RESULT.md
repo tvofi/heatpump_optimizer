@@ -3,11 +3,11 @@
 head=dbf2bd908aeb5ab9f3774f41d580150909cf2c86
 main=4230235afbe0edc4e69dd97d00a50e8d09b10683
 shard=4/12
-state=partial
+state=complete
 written=14
 survivors=0
 
-15 site(s): 14 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 59 min on 4 workers.
+15 site(s): 14 killed, 0 open, 1 crash only, 0 timed out, 0 skipped, 0 survived every driver. 62 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/config_flow.py:468 GUARD_OFF -- killed by tests/config_flow_steps.py: an entity source without a price sensor is price_entity_required; an entity price source with no price sensor is price_entity_required; clea
 pinned   custom_components/heatpump_optimizer/config_flow.py:3907 BOOLOP -- killed by tests/config_flow_steps.py: no Modbus entities, no suggestions: refused on the first form, nothing written (D4-s2-02); and a typed prefix that found nothing is not writ
@@ -23,7 +23,5 @@ pinned   custom_components/heatpump_optimizer/zone_groups.py:120 GUARD_OFF -- ki
 pinned   custom_components/heatpump_optimizer/zone_groups.py:132 GUARD_OFF -- killed by tests/features_inputs.py: the reader refuses each payload one step outside a rule, naming the rule
 pinned   custom_components/heatpump_optimizer/zone_groups.py:166 GUARD_OFF -- killed by tests/features_inputs.py: the reader refuses each payload one step outside a rule, naming the rule; null control: the same payloads on the rules' own edges are admitt
 pinned   custom_components/heatpump_optimizer/zone_groups.py:195 RETURN_DEL -- killed by tests/features_inputs.py: the reader refuses each payload one step outside a rule, naming the rule; a group stored with every field is written back as it was stored, 
-OPEN custom_components/heatpump_optimizer/assistant.py:472 BOOLOP -- table's own verdict: killed by tests/assistant.py; crash: {'tests/assistant.py': "AttributeError AT THE MUTATED LINE, to be read: AttributeError: 'float' object has no attribute 'bit_length'", 'tests/config_flow_steps.py': "AttributeError AT THE MUTATED LINE, to be read: AttributeError: 'float' object has no attribute 'bit_length'"}; time limit: none; cannot judge: none; not run: 1 
-
-still running: custom_components/heatpump_optimizer/assistant.py:472 BOOLOP tests/harness_headers.py for 0 min
+CRASH ONLY custom_components/heatpump_optimizer/assistant.py:472 BOOLOP -- table's own verdict: killed by tests/assistant.py; crash: {'tests/assistant.py': "AttributeError AT THE MUTATED LINE, to be read: AttributeError: 'float' object has no attribute 'bit_length'", 'tests/config_flow_steps.py': "AttributeError AT THE MUTATED LINE, to be read: AttributeError: 'float' object has no attribute 'bit_length'"}; time limit: none; cannot judge: none; not run: 0 
 VERDICT: INCOMPLETE
