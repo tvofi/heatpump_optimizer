@@ -1,0 +1,359 @@
+{
+ "main: PRs of 25 functions or fewer": {
+  "computed_attr_access": {
+   "funcs": 59,
+   "hit": 8,
+   "rr": 1.308,
+   "lo": 0.765,
+   "hi": 1.686,
+   "null_hi": 1.639,
+   "verdict": "no more than size"
+  },
+  "coord_footprint": {
+   "funcs": 1288,
+   "hit": 169,
+   "rr": 1.341,
+   "lo": 1.206,
+   "hi": 1.484,
+   "null_hi": 1.06,
+   "verdict": "beyond size"
+  },
+  "coordinator_multiassigned_attrs": {
+   "funcs": 353,
+   "hit": 62,
+   "rr": 1.516,
+   "lo": 1.212,
+   "hi": 1.76,
+   "null_hi": 1.161,
+   "verdict": "beyond size"
+  },
+  "coordinator_private_reach": {
+   "funcs": 49,
+   "hit": 9,
+   "rr": 1.403,
+   "lo": 0.48,
+   "hi": 2.045,
+   "null_hi": 1.574,
+   "verdict": "no more than size"
+  },
+  "dead_members": {
+   "funcs": 19,
+   "hit": 11,
+   "rr": 10.309,
+   "lo": 0.111,
+   "hi": 26.802,
+   "null_hi": 3.855,
+   "verdict": "no more than size"
+  },
+  "duplication_copies": {
+   "funcs": 286,
+   "hit": 35,
+   "rr": 0.909,
+   "lo": 0.62,
+   "hi": 1.291,
+   "null_hi": 1.361,
+   "verdict": "no more than size"
+  },
+  "hub_solve_writes": {
+   "funcs": 35,
+   "hit": 6,
+   "rr": 1.315,
+   "lo": 1.095,
+   "hi": 1.532,
+   "null_hi": 1.379,
+   "verdict": "no more than size"
+  },
+  "literal_clone_copies": {
+   "funcs": 110,
+   "hit": 12,
+   "rr": 0.936,
+   "lo": 0.624,
+   "hi": 1.239,
+   "null_hi": 1.364,
+   "verdict": "no more than size"
+  },
+  "params_over_10": {
+   "funcs": 52,
+   "hit": 5,
+   "rr": 0.53,
+   "lo": 0.109,
+   "hi": 1.165,
+   "null_hi": 1.887,
+   "verdict": "no more than size"
+  },
+  "reflective_writes": {
+   "funcs": 31,
+   "hit": 7,
+   "rr": 1.51,
+   "lo": 0.753,
+   "hi": 2.124,
+   "null_hi": 1.647,
+   "verdict": "no more than size"
+  },
+  "shape_copies": {
+   "funcs": 222,
+   "hit": 5,
+   "rr": 0.486,
+   "lo": 0.095,
+   "hi": 1.135,
+   "null_hi": 1.663,
+   "verdict": "no more than size"
+  },
+  "shared_inplace_writes": {
+   "funcs": 30,
+   "hit": 6,
+   "rr": 1.287,
+   "lo": 0.774,
+   "hi": 1.618,
+   "null_hi": 1.542,
+   "verdict": "no more than size"
+  },
+  "untyped_payload_keys": {
+   "funcs": 12,
+   "hit": 0,
+   "rr": 0.307,
+   "lo": 0.267,
+   "hi": 0.368,
+   "null_hi": 1.41,
+   "verdict": "fewer"
+  }
+ },
+ "all PRs": {
+  "computed_attr_access": {
+   "funcs": 59,
+   "hit": 15,
+   "rr": 1.177,
+   "lo": 0.872,
+   "hi": 1.355,
+   "null_hi": null,
+   "verdict": "no more than size"
+  },
+  "coord_footprint": {
+   "funcs": 1288,
+   "hit": 309,
+   "rr": 1.212,
+   "lo": 1.151,
+   "hi": 1.312,
+   "null_hi": null,
+   "verdict": "beyond size"
+  },
+  "coordinator_multiassigned_attrs": {
+   "funcs": 353,
+   "hit": 109,
+   "rr": 1.353,
+   "lo": 1.177,
+   "hi": 1.55,
+   "null_hi": null,
+   "verdict": "beyond size"
+  },
+  "coordinator_private_reach": {
+   "funcs": 49,
+   "hit": 10,
+   "rr": 1.42,
+   "lo": 0.711,
+   "hi": 1.905,
+   "null_hi": null,
+   "verdict": "no more than size"
+  },
+  "dead_members": {
+   "funcs": 19,
+   "hit": 11,
+   "rr": 7.002,
+   "lo": 0.92,
+   "hi": 15.911,
+   "null_hi": null,
+   "verdict": "no more than size"
+  },
+  "duplication_copies": {
+   "funcs": 286,
+   "hit": 99,
+   "rr": 1.481,
+   "lo": 0.911,
+   "hi": 2.606,
+   "null_hi": null,
+   "verdict": "no more than size"
+  },
+  "hub_solve_writes": {
+   "funcs": 35,
+   "hit": 10,
+   "rr": 1.36,
+   "lo": 1.16,
+   "hi": 1.533,
+   "null_hi": null,
+   "verdict": "beyond size"
+  },
+  "literal_clone_copies": {
+   "funcs": 110,
+   "hit": 21,
+   "rr": 0.907,
+   "lo": 0.733,
+   "hi": 1.075,
+   "null_hi": null,
+   "verdict": "no more than size"
+  },
+  "params_over_10": {
+   "funcs": 52,
+   "hit": 12,
+   "rr": 0.911,
+   "lo": 0.421,
+   "hi": 1.271,
+   "null_hi": null,
+   "verdict": "no more than size"
+  },
+  "reflective_writes": {
+   "funcs": 31,
+   "hit": 9,
+   "rr": 1.212,
+   "lo": 0.773,
+   "hi": 1.544,
+   "null_hi": null,
+   "verdict": "no more than size"
+  },
+  "shape_copies": {
+   "funcs": 222,
+   "hit": 34,
+   "rr": 1.887,
+   "lo": 0.28,
+   "hi": 5.094,
+   "null_hi": null,
+   "verdict": "no more than size"
+  },
+  "shared_inplace_writes": {
+   "funcs": 30,
+   "hit": 15,
+   "rr": 1.734,
+   "lo": 1.252,
+   "hi": 2.318,
+   "null_hi": null,
+   "verdict": "beyond size"
+  },
+  "untyped_payload_keys": {
+   "funcs": 12,
+   "hit": 0,
+   "rr": 0.303,
+   "lo": 0.27,
+   "hi": 0.347,
+   "null_hi": null,
+   "verdict": "fewer"
+  }
+ },
+ "no group links": {
+  "computed_attr_access": {
+   "funcs": 59,
+   "hit": 8,
+   "rr": 1.34,
+   "lo": 0.899,
+   "hi": 1.686,
+   "null_hi": null,
+   "verdict": "no more than size"
+  },
+  "coord_footprint": {
+   "funcs": 1288,
+   "hit": 145,
+   "rr": 1.316,
+   "lo": 1.209,
+   "hi": 1.483,
+   "null_hi": null,
+   "verdict": "beyond size"
+  },
+  "coordinator_multiassigned_attrs": {
+   "funcs": 353,
+   "hit": 55,
+   "rr": 1.538,
+   "lo": 1.29,
+   "hi": 1.75,
+   "null_hi": null,
+   "verdict": "beyond size"
+  },
+  "coordinator_private_reach": {
+   "funcs": 49,
+   "hit": 9,
+   "rr": 1.401,
+   "lo": 0.914,
+   "hi": 1.984,
+   "null_hi": null,
+   "verdict": "no more than size"
+  },
+  "dead_members": {
+   "funcs": 19,
+   "hit": 11,
+   "rr": 10.446,
+   "lo": 0.114,
+   "hi": 28.585,
+   "null_hi": null,
+   "verdict": "no more than size"
+  },
+  "duplication_copies": {
+   "funcs": 286,
+   "hit": 33,
+   "rr": 0.934,
+   "lo": 0.667,
+   "hi": 1.277,
+   "null_hi": null,
+   "verdict": "no more than size"
+  },
+  "hub_solve_writes": {
+   "funcs": 35,
+   "hit": 6,
+   "rr": 1.313,
+   "lo": 1.058,
+   "hi": 1.543,
+   "null_hi": null,
+   "verdict": "beyond size"
+  },
+  "literal_clone_copies": {
+   "funcs": 110,
+   "hit": 9,
+   "rr": 0.885,
+   "lo": 0.475,
+   "hi": 1.192,
+   "null_hi": null,
+   "verdict": "no more than size"
+  },
+  "params_over_10": {
+   "funcs": 52,
+   "hit": 5,
+   "rr": 0.553,
+   "lo": 0.102,
+   "hi": 0.982,
+   "null_hi": null,
+   "verdict": "fewer"
+  },
+  "reflective_writes": {
+   "funcs": 31,
+   "hit": 7,
+   "rr": 1.537,
+   "lo": 0.867,
+   "hi": 2.08,
+   "null_hi": null,
+   "verdict": "no more than size"
+  },
+  "shape_copies": {
+   "funcs": 222,
+   "hit": 5,
+   "rr": 0.506,
+   "lo": 0.104,
+   "hi": 0.996,
+   "null_hi": null,
+   "verdict": "fewer"
+  },
+  "shared_inplace_writes": {
+   "funcs": 30,
+   "hit": 6,
+   "rr": 1.319,
+   "lo": 1.011,
+   "hi": 1.612,
+   "null_hi": null,
+   "verdict": "beyond size"
+  },
+  "untyped_payload_keys": {
+   "funcs": 12,
+   "hit": 0,
+   "rr": 0.305,
+   "lo": 0.262,
+   "hi": 0.375,
+   "null_hi": null,
+   "verdict": "fewer"
+  }
+ }
+}
