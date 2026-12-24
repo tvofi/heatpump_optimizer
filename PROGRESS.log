@@ -43,3 +43,4 @@
 1798095821 CKPT scope lines applied per NOTE 1; prepr scoped running; entities.py on head and on merge with main snapshot 3f8a728cbb3c
 1798096108 HB alive
 1798096712 HB alive
+1798097017 CKPT DONE handoff/r12-fix-test-gates-f 41b7402ce6: 17 leads, D3-s2-01 D3-s3-01 D3-s1-04 D9-s3-04 D9-s3-08 built; D9-s3-06 already fixed; D9-s3-05 and D9-s3-02 open with numbers; D9-s3-07 held at handoff-wip/r12-fix-test-gates-f-cycle-house, needs a cycle_budgets raise from tvofi snapshot d8ad6bf1f746
