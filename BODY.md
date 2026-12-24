@@ -216,7 +216,7 @@ D12 matrix, axes the diff reaches: price source (four pickers) x entity (missing
 
 663c82dd84f4ed1196b5969c27a4129339192082
 
-It holds main `6f2a57ea021bb4e11cbdec687351f96efcf7078d`, with batch A (#4915), #4916, #4885 and #4849, and the live head of #4910, `e8f3eaaaa924baabfdfc2c4da9e7946e4a8704b5`. The verdict on the combination is `probe/pre-batch-b-4623d0ed-local`; on what came after it, `probe/pre-batch-b-ae0c5f19-local` `probe/pre-batch-b-2731b30f-local` `probe/pre-batch-b-37ae88a3-local` and `probe/pre-batch-b-b216e48c-local`: merge.
+It holds main `6f2a57ea021bb4e11cbdec687351f96efcf7078d`, with batch A (#4915), #4916, #4885 and #4849, and the live head of #4910, `e8f3eaaaa924baabfdfc2c4da9e7946e4a8704b5`. The verdict on the combination is `probe/pre-batch-b-4623d0ed-local`; on what came after it, `probe/pre-batch-b-ae0c5f19-local` `probe/pre-batch-b-2731b30f-local` `probe/pre-batch-b-37ae88a3-local` and `probe/pre-batch-b-663c82dd-local`: merge.
 
 After `ae0c5f19093cd65c19e4887262a3099140c87f99` the product changes three times:
 
@@ -255,7 +255,8 @@ Read at `f452357c7f3f660bd2367f16ba45f03e7cc067bb` unless a line names another, 
 - At `37ae88a3abb304c3f3e25c144e370250000911cf` on Linux: `tests/config_flow_steps.py` (1173 checks), `tests/features_surface.py` (963) and the typing ruler with mypy passed (`ciproxy/batchb-37ae88a3-flow`, `-surface`, `-typing`). `tests/entities.py` failed 2 of 3332 (`ciproxy/batchb-37ae88a3-entities`): a stale row of the mutation ledger, which `b216e48cea4a6371237eb8243a5f9df2f101d011` deletes, and `tests/ci_ratchet.py` over its committed table, `coordinator_private_reach` 6 against 2.
 - At `139858e66b6d99e83b0952e17694190f6b140898` that table passes: `tests/ci_ratchet.py`'s `main()` over `tests/ci_budgets.json`, 76 script runs as recorded, "every metric at or under its budget". `tests/structure.py` whole and with history, `tests/class_ratchet.py` and `tests/comment_ratchet.py` pass there on macOS; `inherited_excess_loc` reads 810.
 - At `139858e66b6d99e83b0952e17694190f6b140898` on Linux: the typing ruler with mypy, `tests/features_surface.py` (963 checks), `tests/features_inputs.py` (244) and `tests/cycle_lane.py` over `tests/cycle_budgets.json` passed (`ciproxy/batchb-139858e6-typing`, `-lanes`).
-- Running in the cloud at `139858e66b6d99e83b0952e17694190f6b140898`, whose code this head equals, results recorded before the merge: `tests/entities.py` and the coverage step.
+- `tests/entities.py` whole at `139858e66b6d99e83b0952e17694190f6b140898` on Linux: all 3332 checks passed (`ciproxy/batchb-139858e6-entities`).
+- Running in the cloud at `139858e66b6d99e83b0952e17694190f6b140898`, whose code this head equals, result recorded before the merge: the coverage step.
 
 - `tests/closure.py no-copies`: passed at `d35e97733792fb94f374fb36f8a829c26afc9ed4`, whose test and production files are `f452357c`'s.
 - The rows of `tests/mutation_ledger`, 10166 at `599b556b65b6288f046449e47ba006a950a4f39b`: each names a line its file still holds.
