@@ -1,3 +1,4 @@
 1798149622 INIT r12-ciproxy-4918-663c82dd-p-d
 1798149634 CKPT setup started: claim ciproxy-4918-663c82dd-p-d, comms initialised snapshot 3d414a213af7
 1798149667 HB alive
+1798149902 CKPT shard 4/6 run started detached (tests/run.sh) snapshot 23b4104d4ec6
