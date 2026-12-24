@@ -8279,12 +8279,14 @@ R.check(
 _sf_plants = {
     "no hot water": _fl_aio.run(_sf_setpoint(55, pump="60", dhw=False)),
     "0.5 step": _fl_aio.run(_sf_setpoint(57.5, step=0.5)),
+    "0.25 °C under, the write tolerance": _fl_aio.run(_sf_setpoint(59.75, step=0.25)),
     "Fahrenheit, 140 max": _fl_aio.run(_sf_setpoint(140, pump="122", unit="°F", low=86)),
     "Fahrenheit, 131 max": _fl_aio.run(_sf_setpoint(131, pump="122", unit="°F", low=86)),
 }
 R.check(
     "D6-s6-07: the maximum's notice is silent without hot water, and is judged on the entity's own step and unit",
     _sf_plants == {"no hot water": (None, [], []), "0.5 step": ("57.5", [57.5], _SF_MAX),
+                   "0.25 °C under, the write tolerance": ("59.75", [59.75], []),
                    "Fahrenheit, 140 max": ("60", [140.0], []), "Fahrenheit, 131 max": ("55", [131.0], _SF_MAX)},
     f"{_sf_plants}",
 )
@@ -8380,13 +8382,18 @@ R.check(
     "D6-s11-06: an entry without hot water stores no windows, so apply_schedule judges none",
     _sf_write("apply", _SF_OFF, {"dhw_windows": _SF_HIT}, dhw_enabled=False) == "nothing",
 )
-_sf_live = _sf_schedule_hass({}, dhw_enabled=True)
-_sf_live.entry.runtime_data.configured_dhw_windows = lambda: _SF_HIT
-_sf_live_got = [_sf_refusal(call(_sf_live.hass, _SfNS(data=dict(_SF_OFF)))) for call in (
-    _sf_svc.handle_set_thermal_params, _sf_svc.handle_simulate_plan)]
+_sf_unset = {s: (_sf_write(s, {}, _SF_OFF, dhw_enabled=True), _sf_write(s, {}, _SF_OFF, dhw_enabled=False),
+                 _sf_write(s, {"dhw_windows": ""}, _SF_OFF, dhw_enabled=True)) for s in ("set", "apply", "what-if")}
 R.check(
-    "D6-s11-06: the two actions on a running coordinator judge the hot-water windows it plans by",
-    [got and got[0] for got in _sf_live_got] == [_SF_REFUSED] * 2, f"{_sf_live_got}",
+    "D6-s11-06: with no hot-water windows stored each action judges the default ones the plan uses; an install "
+    "without hot water, or with the windows cleared, has none",
+    set(_sf_unset.values()) == {(_SF_REFUSED, "stored", "stored")}, f"{_sf_unset}",
+)
+_sf_canon = _sf_schedule_hass({"dhw_windows": ""}, dhw_enabled=True)
+_fl_aio.run(_sf_svc.handle_set_thermal_params(_sf_canon.hass, _SfNS(data={"quiet_off_windows": "6:00-7:00"})))
+R.check(
+    "set_thermal_parameters stores an off window in the canonical form the plan reads back",
+    _sf_canon.saved == [{"quiet_off_windows": "06:00-07:00"}], f"{_sf_canon.saved}",
 )
 _sf_page = _sf_flow.HeatPumpOptimizerOptionsFlow._hot_water_errors
 _sf_page_got = [_fl_aio.run(_sf_page(None, {"dhw_windows": spec, **more}, stored)) for spec, more, stored in (
@@ -8431,7 +8438,7 @@ R.check(
                     "tibber_fetch_failed_no_prices": "no_prices", "update_failed": "refresh_failed"},
     f"{_sf_reasons}",
 )
-_sf_said = {tuple(r): _sf_gate.not_run_error({f"e{n}": x for n, x in enumerate(r)}) for r in (
+_sf_said = {tuple(r): _sf_svc.not_run_error({f"e{n}": x for n, x in enumerate(r)}) for r in (
     ["no_prices"], ["sign_in_refused"], ["solve_failed"], ["refresh_failed"], ["solve_failed", "solve_failed"],
     ["no_prices", "solve_failed"], ["a reason with no text"])}
 R.check(

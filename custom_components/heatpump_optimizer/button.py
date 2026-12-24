@@ -38,7 +38,8 @@ from .coordinator import (
     HeatPumpOptimizerCoordinator,
     ProcessWorkerUnavailable,
 )
-from .solve_gate import async_optimize_now, not_run_error
+from .services import not_run_error
+from .solve_gate import async_optimize_now
 from .entity import HeatPumpOptimizerEntity, off_the_action
 
 _LOGGER = logging.getLogger(__name__)

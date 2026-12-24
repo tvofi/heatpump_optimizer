@@ -102,7 +102,7 @@ from .coordinator import (
     async_adopt_heat_loss_refit,
     async_factory_reset,
 )
-from .solve_gate import async_optimize_now, not_run_error
+from .solve_gate import async_optimize_now
 from .dhw_schedule import (
     DHWWindowError,
     format_weekly_windows,
@@ -501,6 +501,22 @@ def _simulate_refused(errors: Mapping[str, dict[str, Any]]) -> HomeAssistantErro
     return _refused(f"simulate_plan_{error if error in known else 'failed'}", entry_ids)
 
 
+#: Each reason ``async_optimize_now`` answers that has a text of its own.
+_NOT_RUN = ("no_prices", "sign_in_refused", "solve_failed")
+
+
+def not_run_error(not_run: Mapping[str, str]) -> HomeAssistantError:
+    """The refusal for entries whose run did not happen, by entry id and reason.
+
+    The one wording of the action and the Optimize Now button. A cause is named
+    only when it is every listed entry's; entries that differ, and a reason
+    with no text, get the one naming none.
+    """
+    reasons = set(not_run.values())
+    reason = reasons.pop() if len(reasons) == 1 else ""
+    return _refused(f"run_optimization_{reason if reason in _NOT_RUN else 'refresh_failed'}", ", ".join(not_run))
+
+
 def _refused(key: str, entry_ids: str) -> HomeAssistantError:
     """The failure ``key`` of the named entries, its fallback the catalogue's own English."""
     named = {"entry_ids": entry_ids}
@@ -508,20 +524,17 @@ def _refused(key: str, entry_ids: str) -> HomeAssistantError:
         _english(key, named), translation_domain=DOMAIN, translation_key=key, translation_placeholders=named)
 
 
-def _refuse_quiet(data: dict[str, Any], stored: Mapping[str, Any], windows: str | None = None) -> dict[str, str]:
+def _refuse_quiet(data: dict[str, Any], stored: Mapping[str, Any]) -> dict[str, str]:
     """Canonical quiet updates, refusing an unparseable or overlapping spec.
 
     The overlap is judged on the EFFECTIVE specs, the call over the stored
     ones (``quiet_windows.save_overlap``): a call may update either half of a
-    conflicting pair. The comfort band check has the same rule. ``windows`` is
-    the hot-water spec in force where that is not ``stored``'s own (#1739).
+    conflicting pair. The comfort band check has the same rule.
     """
     try:
         updates = _canonical_quiet_updates(data)
     except DHWWindowError as err:
         raise _windows_refused(err.reason, err.token) from err
-    if windows is not None:
-        stored = {**stored, CONF_DHW_WINDOWS: windows}
     overlap = quiet_windows.save_overlap(stored, {**data, **updates})
     if overlap is not None:
         raise ServiceValidationError(
@@ -883,7 +896,7 @@ async def handle_set_thermal_params(hass: HomeAssistant, call: ServiceCall) -> N
     # hot-water spec. The stored quiet rows come from the published
     # config view (#1739), the same interface the deadband pair below uses.
     for _entry_id, coord in targets:
-        _refuse_quiet(params, coord.effective_config, coord.configured_dhw_windows())
+        _refuse_quiet(params, coord.effective_config)
     params = {**params, **_canonical_quiet_updates(params)}
 
     # Same deadband rule apply_schedule enforces, checked against the
@@ -957,8 +970,7 @@ async def handle_simulate_plan(hass: HomeAssistant, call: ServiceCall) -> dict[s
         # the save path refuses it, before the solve runs -- judged against
         # the coordinator's published config view (#1739) with the call's
         # rows folded in.
-        overrides = {**overrides, **_refuse_quiet(
-            overrides, coord.effective_config, coord.configured_dhw_windows())}
+        overrides = {**overrides, **_refuse_quiet(overrides, coord.effective_config)}
         results[entry_id] = await coord.async_simulate(overrides, steady=True)
     errors = {
         entry_id: answer

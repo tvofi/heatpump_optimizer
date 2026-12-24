@@ -50,8 +50,6 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 from weakref import WeakKeyDictionary
 
-from homeassistant.exceptions import HomeAssistantError
-
 from .const import DOMAIN, MODE_AUTO, MODE_ECONOMY
 from .payload import Payload
 
@@ -237,33 +235,3 @@ def _refresh_failure(error: Any) -> str:
         return "sign_in_refused"
     # Every price-failure class keys under tibber_fetch_failed (#3798).
     return "no_prices" if key.startswith("tibber_fetch_failed") else "refresh_failed"
-
-
-#: Why a run did not happen, as :func:`async_optimize_now` answers it, in the
-#: catalogue's English; each has its ``run_optimization_<reason>`` translation.
-_NOT_RUN = {
-    "no_prices": "The optimization did not run for {entry_ids}: fewer than four electricity price steps were available",
-    "sign_in_refused": "The optimization did not run for {entry_ids}: Tibber refused the configured token; "
-                       "reauthenticate the integration",
-    "solve_failed": "The optimization did not run for {entry_ids}: the solve failed; "
-                    "the error is in the integration's log",
-    "refresh_failed": "The optimization did not run for {entry_ids}; the error is in the integration's log",
-}
-
-
-def not_run_error(not_run: Mapping[str, str]) -> HomeAssistantError:
-    """The refusal for entries whose run did not happen, by entry id and reason.
-
-    The one wording of the button and the action. A cause is named only when
-    it is every listed entry's; entries that differ get the text naming none.
-    """
-    reasons = set(not_run.values())
-    reason = reasons.pop() if len(reasons) == 1 else "refresh_failed"
-    reason = reason if reason in _NOT_RUN else "refresh_failed"
-    entry_ids = ", ".join(not_run)
-    return HomeAssistantError(
-        _NOT_RUN[reason].format(entry_ids=entry_ids),
-        translation_domain=DOMAIN,
-        translation_key=f"run_optimization_{reason}",
-        translation_placeholders={"entry_ids": entry_ids},
-    )

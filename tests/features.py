@@ -15545,6 +15545,8 @@ async def _fr_failed_unload(scope="both"):
     return entry, hass.config_entries, (disk, after), c, (done, said)
 
 
+from homeassistant.exceptions import HomeAssistantError as _FrRefused  # noqa: E402
+
 _fr_nu_entry, _fr_nu_mgr, _fr_nu_disk, _fr_nu_c, (_fr_nu_done, _fr_nu_said) = _aio.run(_fr_failed_unload())
 R.check(
     "a refused unload changes nothing but the undo point: settings, every store and the heat-loss pair as before",
@@ -15559,10 +15561,13 @@ R.check(
     f"stores moved {sorted(k for k, v in _fr_nu_disk[0].items() if k != 'snapshots' and _fr_unstamped(_fr_nu_disk[1].get(k)) != _fr_unstamped(v))}",
 )
 _fr_nu_c.hass.config_entries.async_unload = _fr_nu_mgr.async_unload
-_fr_nu_undo = _aio.run(_fr_nu_c.async_restore_learned_snapshot())
+try:
+    _fr_nu_undo = _aio.run(_fr_nu_c.async_restore_learned_snapshot())
+except _FrRefused as _fr_nu_err:
+    _fr_nu_undo = _fr_nu_err.translation_key
 R.check(
-    "a refused unload refuses the undo too, and the undo point stays the undo point",
-    _fr_nu_undo is False and "before_reset" in _fr_nu_c._snapshot_ring.snapshots[-1]
+    "a refused unload refuses the undo too, saying so and not that no snapshot qualifies, and the undo point stays",
+    _fr_nu_undo == "restore_learned_snapshot_undo_refused" and "before_reset" in _fr_nu_c._snapshot_ring.snapshots[-1]
     and _fr_nu_mgr.set_up == [],
     f"undo {_fr_nu_undo}",
 )
