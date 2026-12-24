@@ -11,3 +11,4 @@
 1798128070 HB gate shards running
 1798128602 HB alive
 1798128790 CKPT golden structure fixed; gate shards 1 3 4 and drift running snapshot a44d6ea439a8
+1798129372 HB waiting on shards 1 and 3, the proof, then shard 2 and arch
