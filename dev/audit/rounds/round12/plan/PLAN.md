@@ -2264,3 +2264,37 @@ Recorded with its reason (`orchestrator.md` section 2b). This entry is an append
 
 - **R12-SEAM-config-validation lands first; R12-SEAM-config-flow-input gains an after edge on it.** Both touch `async_step_user`. config-flow-input moves config-validation's price-source tests onto the two price pages.
 - When R12-MOVE-M4-OPTIONS-SCHEMA goes on the roster, its brief drops #4416 and #4422: config-flow-input fixes them.
+
+### Deviation, 2026-12-24: three uncalled functions leave the N-zone scope, and the tank credit becomes a group
+
+Recorded with its reason (`orchestrator.md` section 2b). Input: `design-verdict/r12-nzone-solver` cb8da0f715. This entry is an append: PLAN.json, the roster copy, the projection files and the objective check are
+not changed or run again, because the unmerged plan move `handoff/audit-r12-plan-d5d6-rev3` db1021c431 rewrites the same files. The roster change is written as operations instead, in `nzone-amend/roster-ops.txt`.
+Where it differs from the text above, this entry is right.
+
+- **`step_matrices`, `adjoint_q_gradients` and `allocate_group_heat_qp` are not built.** Nothing calls them. This is a scope cut and not a carry to Round 13. Whoever first needs one builds it with its caller.
+  ADR-R12-033 and ADR-R12-036 are amended. The umbrella is amended at `design/r12-nzone-physics-reconcile` 78359e6f99, one commit on the approved b41ce49608. NZONE-PHYSICS builds from it. The Stage-B contract 2 above and
+  the `ROADMAP.md` line on gradient allocation are superseded in that part.
+- **New group R12-SEAM-solver-tank-credit** (M, medium, production, seam solver, ADR-R12-052, no designer owed). It prices a tank's heat over the temperatures it spans, and starts the two-floor reference from a state
+  the plant holds. After R12-SEAM-solver-objective: the tests it turns round exist only on #4871, which leaves the mispricing as it is. Both closure groups wait on it.
+- **NZONE-SOLVER waits on that group and no longer on SEAM-money-settlement.** ADR-R12-052 lists by file and function what settlement changes; NZONE-SOLVER lifts none of it, except one carry, the held state, which moves.
+  If the held state is taken out of the new group, the old edge must come back.
+- **SEAM-money-settlement** has not started: no claim, branch or pull request. It waits on SEAM-money-tariff (#4809, in conflict with main). It was not on the critical chain. Once SEAM-plant-shape-F has merged it would
+  have become NZONE-SOLVER's last predecessor. Without the edge it loses its critical-path priority.
+
+**Projection** (`tools/plan/replan.py`, roster 5af5cbe732, start 2026-12-24T04:30Z). "Built" marks SEAM-plant-shape-F as in progress: the roster says not started, but `handoff/r12-fix-plant-shape-f` 238dd63fe8 exists.
+
+| roster | closure, cap 2 | closure, cap 3 | critical path | NZONE-SOLVER starts |
+|---|---|---|---|---|
+| as it is | 01-07 13:02Z | 01-04 14:38Z | 243.10 h | 12-27 01:33Z |
+| new group, both edges | 01-07 13:02Z | 01-04 14:38Z | 243.10 h | 12-27 01:33Z |
+| this move | 01-07 12:26Z | 01-04 11:51Z | 243.10 h | 12-27 01:33Z |
+| as it is, plant-shape-F built | 01-07 13:02Z | 01-04 14:38Z | 235.83 h | 12-26 17:34Z |
+| this move, plant-shape-F built | 01-07 12:26Z | 01-04 12:59Z | 235.83 h | 12-26 16:10Z |
+
+- The new group costs the round no time. The closure gain of the move, 0.6 h at cap 2 and 1.7 to 2.8 h at cap 3, comes from a different packing of `coordinator.py` slots and is not a promise.
+- **After the move the round is bound by SEAM-money-tariff > SEAM-money-settlement > TEXT-docs-setup > TEXT-verify-comments.** The model starts settlement on 12-31 (cap 3) or 01-03 (cap 2), because it is an ordinary
+  production group then. Give it a `coordinator.py` slot as soon as #4809 has merged.
+- With plant-shape-F built, the critical path is SEAM-actuation-release > SEAM-actuation-step > MOVE-M2 > NZONE-CYCLE-SURFACE > NZONE-CARD-DOCS > TEXT-docs-mechanics > TEXT-verify-strings. NZONE-SOLVER is then no longer on it.
+
+**Shortest order.** Now, in parallel: set plant-shape-F's stage in the roster and send it to review; the schema repair; #4859 and #4871; and SEAM-solver-tank-credit, stacked on #4871. Then NZONE-PHYSICS from 78359e6f99, stacked on
+the schema repair, plant-shape-F and #4859. Then NZONE-SOLVER on NZONE-PHYSICS and SEAM-solver-tank-credit. SEAM-actuation-release (#4854) and SEAM-actuation-step run beside all of it and go first where they compete for a slot.

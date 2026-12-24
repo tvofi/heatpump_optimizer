@@ -669,10 +669,13 @@ withdrawn at the re-cut.
     `_settlement_schedule`, and generalized K-group `OptimizationResult.zone_trajectories`,
     unblocking `rooms.py` comfort-floor lift (`CONF_ROOM_LIFT_ENABLED`) on multi-zone houses
     and preserving `ledger.py` `REFERENCE_BASIS` stability for legacy `K=1` / `K=2`.
-  - The `[B, K, n]` state/transition boundary exposes linear transition operators `(A_step,
-    B_step)` so Round 13 Stage B computes **analytic adjoint gradients** in `O(K * n)` or solves
-    a **convex QP/LP per-room heat-allocation subproblem** given total plant output, never
-    black-box `K * n` finite-difference L-BFGS-B.
+  - The `[B, K, n]` state boundary keeps the linear step's coefficients as data: `StepOperators` holds the
+    fields the step reads and has no method.
+  - Amended 2026-12-24: `StepOperators.step_matrices`, `adjoint_q_gradients` and `allocate_group_heat_qp` are not
+    built in round 12 and are owed to no later group. Nothing calls them, and `tests/structure.py` refuses an
+    uncalled function or method (`dead_top_level_symbols`, `dead_methods`; measured in
+    `design-verdict/r12-nzone-solver` cb8da0f715). Whoever first needs one builds it with its caller. A later
+    round still never solves `K * n` heat allocations by black-box finite differences, for the cost in Context.
 - Alternatives:
   - (a) Adaptive explicit-Euler sub-stepping for `K` zones. Refused: stiff small-room modes in
     Stage B force dozens of sub-steps per 15-minute slot and blow the `D9` RPi CPU budget.
@@ -682,10 +685,12 @@ withdrawn at the re-cut.
 - Consequences:
   - `R12-NZONE-PHYSICS` waits on `R12-NZONE-SCHEMA`, `R12-SEAM-plant-shape`, and
     `R12-SEAM-plant-laws`; `R12-NZONE-SOLVER` waits on `R12-NZONE-PHYSICS`,
-    `R12-SEAM-solver-objective`, `R12-SEAM-money-settlement`, and `R12-SEAM-modes`. The last two
-    are prerequisites, not file order: this group lifts `_settlement_schedule` and the comfort
-    floors to `[B, K, n]`, so the settlement rule (ADR-R12-006) and each mode's floor
-    (ADR-R12-007) must be the corrected ones before they are vectorized, or both are ported twice.
+    `R12-SEAM-solver-objective`, `R12-SEAM-solver-tank-credit`, and `R12-SEAM-modes`. The last two
+    are prerequisites, not file order: this group lifts the terminal cost, the reference's held
+    state and the comfort floors to `[B, K, n]`, so the tank price and held state (ADR-R12-052) and
+    each mode's floor (ADR-R12-007) must be the corrected ones before they are vectorized, or they
+    are ported twice. Amended 2026-12-24: `R12-SEAM-money-settlement` was in this list for
+    `_settlement_schedule`, which none of its findings changes; ADR-R12-052 shows it by function.
   - Neither `R12-NZONE-PHYSICS` nor `R12-NZONE-SOLVER` touches `coordinator.py`.
 - Scenarios: S-D0-a, S-D2-a, S-D9-a, S-D12-a.
 
@@ -794,7 +799,7 @@ withdrawn at the re-cut.
   - **Round 13 Stage B (`One zone per room`) 3-group extension blueprint** building directly on
     Stage A without rewriting any Stage A module:
     1. `R13-PER-ROOM-SOLVER-ALLOC`: activates per-room `Q_group[B, K, n]` decision allocation
-       using `ADR-R12-033`'s `(A_step, B_step)` analytic adjoint / convex QP-LP subproblem,
+       using the linear step data of `ADR-R12-033`, with the gradient or allocation function it builds itself,
        gated by `ADR-R12-034`'s live Round 12 identifiability evidence.
     2. `R13-PER-ROOM-ACTUATION-CLIMATE`: activates `ADR-R12-032`'s `ZoneActuationSlot` and
        `ADR-R12-035`'s parameterized arbiter/restore target descriptors to drive per-room
@@ -923,3 +928,53 @@ withdrawn at the re-cut.
 - Alternatives: recording the false seam in R12-SEAM-learners-admission (refused: the ratchet would hold a count known to be wrong); an exception by function name (refused: it hides the next real one); joining it to #4839 (refused: that pull request is under review and does not grow).
 - Consequences: the recorded count goes from 30 to 26 at main, by the handoff's own reading, and is read again after R12-INSTR-CLASS-BARRIERS merges. A rank-2 group goes ahead of rank-1 R12-SEAM-learners-admission; this ADR backs that edge and those of the groups behind it.
 - Scenarios: governance (a ratchet row names real sites), actuation correctness (a late write is not lost among false ones).
+
+## ADR-R12-052: a tank's heat is priced over the temperatures it spans, and the reference starts from a state the plant holds (approved shape: R12-SEAM-solver-tank-credit)
+
+- Context: at a flat price nothing can be saved by moving heat, so the published saving must read about zero. Two
+  functions break that.
+  - `optimizer._terminal_cost` and `optimizer._deferred_energy_cost` price a tank's whole gap at the COP of its cap
+    temperature, 1.61 at 70 C, while the charge from 26.6 C was bought at 2.89 falling to 2.19 (0 C outdoors).
+    `main` 7fb57fa32c ships a charge to 48.2 C and a saving of 1.6533 on two of four BLAS kernels, and 26.60 C and 0
+    on the other two. #4871 (da424242e6) reads 26.60 C on all four, with the mispricing unchanged: +1.1661 and
+    +1.0789 on a fixed charge.
+  - `optimizer._thermostat_held_state` starts a two-floor reference with both floors at 21.0 C. The plant does not
+    hold that: at the steady need the upper floor falls to 20.41 C in 8 h. The house publishes -2.1699.
+- Decision:
+  - One pure function prices heat between two tank temperatures as the integral of mass / `marginal_cop(T)` dT. Both
+    functions call it, for the buffer and for the hot-water row of `_deferred_energy_cost`. The scalar and batch
+    terminal costs share it and stay bit-equal.
+  - The held state of a two-floor house is one the plant holds.
+  - Both change the published saving, so they are one group with one step of `REFERENCE_BASIS`.
+- Measured (`nzone-amend/ev/tank_pricing.txt`, at da424242e6), saving the settlement credits to a charge at a flat price, 18 cells
+  over -10, 0 and 7 C outdoors:
+
+  | tank priced at the COP of | cells above zero | largest |
+  |---|---|---|
+  | its cap (today) | 8 | +1.904 |
+  | the plan's end temperature | 2 | +0.741 |
+  | the span | 0 | -0.534 |
+
+  With the reference started from the plant's own steady state the two-floor house reads -0.2352, so the held state
+  is 1.93 of the 2.17. The cause of the other 0.2352 is open and is the group's to find.
+- Alternatives:
+  - the COP of the end temperature, the control in #4871's test and in the design review. Refused: it credits too much
+    at 7 C outdoors, the last two cells of the table;
+  - inside R12-NZONE-SOLVER. Refused: that group keeps legacy plans, goldens and `REFERENCE_BASIS` as they are;
+  - inside R12-SEAM-money-settlement, which carried both readings. Refused: that group has not started and waits on
+    #4809, and neither defect is in the ledger.
+- Consequences:
+  - R12-NZONE-SOLVER waits on this group and no longer on R12-SEAM-money-settlement. What that group changes, by
+    function: `coordinator._accumulate_energy` (#4662, #4664), `coordinator._raise_cop_issue` (#4552),
+    `ledger.build_savings_row` (#4571), `ledger.freeze_month_report` (#4721, tests), the `figure_currency` callers
+    (#4559), `coordinator._build_plan_views` with `plan_slots.py` and `narrative.py` (#4707), and
+    `optimizer._savings_percentage` (#4709). R12-NZONE-SOLVER lifts none of them. `_settlement_schedule`, the reason
+    given for the old edge, is named by none of the eight issues' evidence, nor by that group's late behaviours (plan
+    view, narrative, fuel basis). The one thing it did need was the held state, a carry of
+    that group, and the carry moves here.
+  - Order in `optimizer.py`: #4871 and #4859 in either order, then this group, then R12-NZONE-SOLVER.
+    R12-SEAM-money-settlement merges whenever it is ready. In `ledger.py` this group goes first.
+  - Tradeoff: a lower credit makes storage less attractive. The span price reads below zero in every
+    cell, -0.53 at best, so it may credit too little. Priced days are unmeasured. The group must show that a paying
+    price spread still charges the tank, and stop and report if it does not.
+- Scenarios: S-D0-a, S-D2-a, S-D12-a.
