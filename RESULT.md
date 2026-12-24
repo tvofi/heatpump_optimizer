@@ -14,9 +14,10 @@ python3 tests/stress.py rc=1
 python3 tests/structure.py rc=0
 node tools/policy/policy_lint.mjs rc=0
 node tools/policy/brief_lint.mjs rc=0
+python3 tests/closure.py no-copies rc=0
 
 ## FAIL lines
 FAIL GATE_SCOPE=auto ./tests/run.sh rc=1 (log: gate.log)
 FAIL python3 tests/stress.py rc=1 (log: stress.log)
 
-VERDICT: RUNNING closure no-copies
+VERDICT: RUNNING mutation_table
