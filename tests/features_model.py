@@ -7533,10 +7533,11 @@ R.check("a fixed-speed pump's solve at a derate descends and costs what it costs
         repr({k: [(s[0], s[2]) for s in v] for k, v in _fs_solves.items()}))
 
 
-# Hot water is planned at its own draw, so a step it shares with space heat
-# leaves the tank short of the plan. That shortfall is published, but it must
-# not rank the arms: priced at the hot-water slack it outbid a whole day's
-# comfort, and the all-off arm shipped a house with no space heat.
+# A step hot water shares with space heat leaves the tank short of its own draw.
+# That shortfall is published, but it must not rank the arms: priced at the
+# hot-water slack it outbid a whole day's comfort, and the all-off arm shipped a
+# house with no space heat. So the heated arm never pays more than the all-off
+# one; it may pay less, as the planner sizes a charge beside the space draw.
 from profiles import house as _rk_house, prices as _rk_prices  # noqa: E402
 
 _rk_got = {}
@@ -7564,7 +7565,7 @@ for _d, _valve, _out in ((0.2, "none", 2.0), (0.2, "manual", -8.0), (0.0, "none"
         float(np.sum(_rk_r.power_schedule)) / 4.0 > 5.0,
         bool(np.any((np.asarray(_rk_both.space) > 1e-6) & (np.asarray(_rk_both.dhw) > 1e-6))),
         _rk_both.objective_value < _rk_off.objective_value,
-        _rk_both.dhw_breach_cost == _rk_off.dhw_breach_cost,
+        _rk_both.dhw_breach_cost <= _rk_off.dhw_breach_cost,
         np.array_equal(_rk_both.walk[4], _rk_tank))
 R.check("a house with hot water and a derate is heated: the arms rank at the hot water as planned, the published tank reads both legs",
         all(all(v) for v in _rk_got.values()), repr(_rk_got))
