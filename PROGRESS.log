@@ -25,3 +25,4 @@
 1798081158 CKPT closure no-copies rc=0 snapshot 8fdba4b69661
 1798081168 CKPT mutation_table rc=0 snapshot c7fca8c4de9f
 1798081273 HB alive
+1798081293 CKPT finite_boundary rc=0 snapshot 17d5bfa4b580
