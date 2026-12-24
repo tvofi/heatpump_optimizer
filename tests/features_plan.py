@@ -3870,20 +3870,20 @@ R.check(
     and len(_sco_off["store"][0]) >= 2,
     f"{_sco_off}",
 )
-# Each descent's relaxed plan is held in its own box, whatever x its
+# Each descent's relaxed plans are held in its own box, whatever ends its
 # multi-start returns: the operand's in the headroom, the unpriced one's in
 # the bound no stop cuts, each arm alone as in both. The multi-start is
-# stubbed to return an x below zero and past both boxes.
+# stubbed to return an end below zero and past both boxes.
 _sco_box_cfg = _sco_om.OptimizationConfig(cycling_cost=0.3)
 _sco_box_cfg.duty_switch_stop_probability, _sco_box_cfg.duty_switch_off_seconds = _SCO_PAIR, _SCO_OFF
 _sco_box_opt = _sco_om.HeatPumpOptimizer(_sco_om.ThermalModel(_sco_om.ThermalParameters()), _sco_box_cfg)
 _sco_box_scope = ([(0.0, 9.0)] * 3, lambda *a, **k: 0.0, lambda *a, **k: np.zeros(1), None)
 _sco_real_ms = _sco_om._multi_start_minimize
-_sco_om._multi_start_minimize = lambda *a, **k: SimpleNamespace(x=np.array([-0.5, 3.0, 0.75]))
+_sco_om._multi_start_minimize = lambda *a, **k: SimpleNamespace(x=np.zeros(3), ends=np.array([[-0.5, 3.0, 0.75]]))
 try:
-    _sco_box = {arm: [p.tolist() for p in _sco_om._relaxed_plans(
+    _sco_box = {arm: [end.tolist() for p in _sco_om._relaxed_plans(
         _sco_box_opt, lambda start: (np.array([1.0, 2.0, 0.5]), _sco_box_scope), _sco_box_scope,
-        np.full(3, 2.5), [np.zeros(3)], np.zeros(3), arm)[1]] for arm in ("both", "operand", "unpriced")}
+        np.full(3, 2.5), [np.zeros(3)], np.zeros(3), arm)[1] for end in p] for arm in ("both", "operand", "unpriced")}
 finally:
     _sco_om._multi_start_minimize = _sco_real_ms
 R.check(
