@@ -2117,9 +2117,8 @@ function enumerateMerges(commits, pullsBySha) {
       if (raw == null || raw === '') continue
       pr = String(raw)
     } else {
-      const m = String(subject).match(MERGE_SUBJECT_RE)
-      if (!m) continue
-      pr = m[1]
+      pr = resolvePrFromCommit(subject, [])?.pr
+      if (!pr) continue
     }
     if (seen.has(pr)) continue
     seen.add(pr)
