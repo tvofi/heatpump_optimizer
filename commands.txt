@@ -4,3 +4,4 @@ venv: /usr/local/bin/python3.13 -m venv <home>/ciproxy-batchb-work/venv
 pip-install: pip install --require-hashes --build-constraint tests/requirements-build.txt -r tests/requirements-ci.txt
 host-probe: python3 tests/host_probe.py
 node-version: bash -c command -v node && node --version || echo "node missing"
+strace-version: strace -V

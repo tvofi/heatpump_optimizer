@@ -10,4 +10,5 @@ venv rc=0 seconds=3
 pip-install rc=0 seconds=4
 host-probe rc=0 seconds=23
 node-version rc=0 seconds=0
+strace-version rc=0 seconds=0
 VERDICT: INCOMPLETE
