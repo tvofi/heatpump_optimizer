@@ -15,7 +15,7 @@ closure no-copies rc=0 (19 s, logs/006.log)
 policy_lint rc=0 (78 s, logs/007.log)
 structure rc=0 (66 s, logs/008.log)
 class_ratchet rc=0 (102 s, logs/009.log)
-run.sh: NOT RUN to its end yet: running for 61 min, last line: [21:18:21] start  python3 tests/features_model.py
+run.sh: NOT RUN to its end yet: running for 64 min, last line: [21:21:25] start  python3 tests/features_actuation.py
 features: NOT RUN
 features_actuation: NOT RUN
 features_cycle: NOT RUN
