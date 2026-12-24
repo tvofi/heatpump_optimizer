@@ -2,3 +2,4 @@
 1798082070 HB alive
 1798082122 CKPT read physics design, schema handoff, refs; scouts out for optimizer census snapshot ffc36e4ba2db
 1798082386 CKPT carry reproduced on Linux by BLAS kernel; writing the parity and adjoint spike snapshot e4b9e0296fe3
+1798082578 CKPT design handed off: design/nzone-solver 44b18e9e536c7d83ff3c929dcb01031d34a1442d; two decision: orchestrator items snapshot c8511329cefe
