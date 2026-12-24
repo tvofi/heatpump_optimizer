@@ -26,3 +26,4 @@
 1798103529 HB merged #4871's head 00adb22ce8 (its production code is byte-equal to the trial measured so far); full suites restarted on it
 1798103805 CKPT structure green, no raise (class_excess_loc 4 below its budget); suites running
 1798103971 HB alive
+1798103976 INBOX acked through 6
