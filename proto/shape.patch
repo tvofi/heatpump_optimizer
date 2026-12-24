@@ -79,7 +79,7 @@ index 412c12ff47..a51e7ee08b 100644
  
  
 diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
-index 43439a9699..d97cb1528d 100644
+index 43439a9699..1bf21333dd 100644
 --- a/custom_components/heatpump_optimizer/coordinator.py
 +++ b/custom_components/heatpump_optimizer/coordinator.py
 @@ -346,6 +346,8 @@ from .freq_control import (
@@ -91,6 +91,29 @@ index 43439a9699..d97cb1528d 100644
  from .flow_lift import FlowCurveBias, charge_offset_priors, curve_supply_temp
  from .flow_meter import cop_evidence, cop_scale_step, learns_cop, observe_water, replay_freeze, space_reference_cop, dhw_reference_temp
  from .power_guard import GuardState, has_lever, project_window_mean
+@@ -876,11 +878,11 @@ def _utc_age_seconds(newer: datetime, older: datetime) -> float:
+ 
+ 
+ def _outage_reading(
+-    last_tick_iso: str | None, now: datetime, ahead: bool
++    last_tick_iso: str | None, now: datetime, ahead: bool, limit_min: float = OUTAGE_GAP_MINUTES
+ ) -> str | None:
+     """What reads as an outage at this restart, or None (#22).
+ 
+-    A gap past ``OUTAGE_GAP_MINUTES`` does. So does a heartbeat ahead of the
++    A gap past ``limit_min`` does. So does a heartbeat ahead of the
+     clock (one that ran ahead, or was set back): its gap is unknowable, and
+     the store has bounded it to ``now``, so ``ahead`` carries what the bound
+     hid, while a raw stamp ahead of ``now`` reads the same way (tvofi, card
+@@ -892,7 +894,7 @@ def _outage_reading(
+     gap_minutes = _utc_age_seconds(now, last) / 60.0
+     if ahead or gap_minutes < 0.0:
+         return "A heartbeat ahead of the clock"
+-    if gap_minutes <= OUTAGE_GAP_MINUTES:
++    if gap_minutes <= limit_min:
+         return None
+     return f"Update gap of {gap_minutes:.0f} minutes"
+ 
 @@ -962,7 +964,7 @@ def _fold_flow_lift(coord: Any, now: datetime, split: tuple[float, float]) -> No
      ``split``: the closed interval's plan split, which the supply describes, not the plan in force (#3760).
      """
@@ -208,7 +231,22 @@ index 43439a9699..d97cb1528d 100644
          # Off and a stale plan write only the restore of what is still armed: a failed
          # one's retry, and the hand-back on staleness, which a latched fault holds.
          stale = _plan_let_go(self)
-@@ -9677,7 +9683,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -8794,10 +8800,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         return True
+     def _detect_outage(self, last_tick_iso: str | None, ahead: bool = False) -> None:
+         """Open the staggered-recovery window after a real gap (#22)."""
+-        if not getattr(self, "_ctx", self)._config.outage_recovery_enabled:
++        config = getattr(self, "_ctx", self)._config
++        if not config.outage_recovery_enabled:
+             return
+         now = dt_util.now()
+-        if (reading := _outage_reading(last_tick_iso, now, ahead)) is None:
++        limit_min = 60.0 * longest_sample_hours(config.optimization_interval, OUTAGE_GAP_MINUTES / 60.0)
++        if (reading := _outage_reading(last_tick_iso, now, ahead, limit_min)) is None:
+             return
+         self._outage_recovery_until = utc_shift(now, timedelta(
+             hours=OUTAGE_RECOVERY_HOURS
+@@ -9677,7 +9685,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                  getattr(self, "_ctx", self)._config.optimization_interval
                  * 60.0
              )
@@ -217,7 +255,7 @@ index 43439a9699..d97cb1528d 100644
                  self._defrost.observe_duty(
                      outdoor, sample.humidity, window.duty, window.events
                  )
-@@ -9715,7 +9721,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -9715,7 +9723,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          # draw pairs with that interval's ask and set-point, not the next one's
          # (#2262), within the window the accuracy pairing below trusts; a
          # prediction recording no split is none, and a dwell that saw hot water moves only the approach's run clock.
@@ -226,7 +264,7 @@ index 43439a9699..d97cb1528d 100644
              # An unplanned charge is no running space sample (#3760): the pending split's own evidence.
              _fold_flow_lift(self, now, pending["split"])  # #1067: the closing interval's supply residual, on its split
              space_frozen = self._learning_frozen(CONF_POWER_ENTITY, sample=learning_freeze.Sample.SPACE_HEAT,
-@@ -9746,7 +9752,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -9746,7 +9754,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
              elapsed = _utc_age_seconds(now, pending["when"]) / 3600.0
              # Only pair up predictions with the interval they were actually
              # about; a restart or a long gap makes the pairing meaningless.
@@ -235,7 +273,7 @@ index 43439a9699..d97cb1528d 100644
                  price = pending.get("price")  # None: no price covered it (#2229)
                  sample = AccuracySample(
                      when=now,
-@@ -9950,6 +9956,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -9950,6 +9958,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          ctx = getattr(self, "_ctx", self)
          if self._mode not in (MODE_AUTO, MODE_ECONOMY):
              return None
@@ -245,7 +283,7 @@ index 43439a9699..d97cb1528d 100644
          # #1935: the channel overlay leaves ``_mode`` "auto" while it governs
          # the action, so the gate above cannot see it — the same
          # suppression, for the same reason, through the other surface.
-@@ -10658,7 +10667,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -10658,7 +10669,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
              dt_util.now(), prices=result.prices, power_schedule=result.power_schedule,
              trajectory=result.room_temp_trajectory, dt_hours=ctx._opt_config.dt_hours,
              comfort_temp_day=ctx._opt_config.comfort_temp_day, min_temp=ctx._opt_config.min_temp,
