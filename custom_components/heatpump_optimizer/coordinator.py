@@ -2492,7 +2492,9 @@ def house_level(indoor: InputReading, readings: Sequence[rooms.RoomReading], res
     """The indoor reading, else ``rooms.house_c`` over the plan's trajectory of the sensor, else ``held_c``."""
     if indoor.ok and indoor.value is not None:
         return indoor.value
-    planned_c = _open_loop_plan_value(result, None if result is None else result.sensor_trajectory(two_zone), now)
+    floor = "upper_temp_trajectory" if two_zone else "room_temp_trajectory"
+    groups = getattr(result, "zone_temps", None)  # the thermometer stands in the first zone group
+    planned_c = _open_loop_plan_value(result, next(iter(groups.values())) if groups else floor, now)
     return rooms.house_c(readings, two_zone, held_c if planned_c is None else planned_c)
 
 
