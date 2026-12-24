@@ -74,3 +74,5 @@
 22:11:26 harmless comment under tests/features_model.py: LIVES 159s
 22:11:26 KILLED custom_components/heatpump_optimizer/narrative.py:235 GUARD_OFF by tests/features_model.py (131s): #4707 part cover: the narrative's spend and energy add up to the plan's
 22:11:26 crash only custom_components/heatpump_optimizer/pv.py:126 GUARD_OFF under tests/features_model.py: TypeError: 'NoneType' object is not subscriptable
+22:13:20 harmless comment under tests/features_dhw.py: LIVES 9s
+22:13:20 crash only custom_components/heatpump_optimizer/pv.py:126 GUARD_OFF under tests/features_dhw.py: TypeError: 'NoneType' object is not subscriptable
