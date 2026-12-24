@@ -55,3 +55,5 @@
 17:24:00 KILLED custom_components/heatpump_optimizer/services.py:1399 GUARD_OFF by tests/features_surface.py (75s): D17-s3-05: apply_manual_plan refuses hot-water slots on an entry without hot water; with a tank, or with space slots or an empty hot-water list, the plan is pin
 17:34:48 harmless comment under tests/features_plan.py: LIVES, from ciproxy/pinfast-b-dbf2bd90-t2
 17:36:32 unchanged tests/features.py: rc=0 failed=0 1228s
+17:37:53 unchanged tests/features_surface.py: rc=0 failed=0 81s
+17:37:53 KILLED custom_components/heatpump_optimizer/issues.py:141 GUARD_OFF by tests/features_surface.py (74s): D6-s6-03: an entry's release clears each notice it holds that a restart would drop, and keeps the persistent one; another entry's release clears none of them
