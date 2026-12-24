@@ -1189,3 +1189,58 @@ from harness import FakeEntry as _rb_entry, FakeHass as _rb_hass  # noqa: E402
 def _rb_coord(states=None, **extra):
     cfg = {"tibber_token": "x", "weather_entity": "weather.home", **extra}
     return Coord(_rb_hass(dict(states or {})), _rb_entry(data=cfg))
+
+# -- R12-SEAM money: the settlement fixtures the seam scripts share ----------------------
+from zoneinfo import ZoneInfo as _MsZone  # noqa: E402
+
+from heatpump_optimizer.accuracy import AccuracySample as _MsSample  # noqa: E402
+
+_MS_Z = _MsZone("Europe/Stockholm")
+
+
+def _ms_at(month, day, hour, minute=0):
+    return datetime(2026, month, day, hour, minute, tzinfo=_MS_Z)
+
+
+def _ms_coord(**extra):
+    cfg = {"tibber_token": "x", "weather_entity": "weather.home",
+           "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor", **extra}
+    return Coord(FakeHass(), FakeEntry(data=cfg))
+
+
+def _ms_pending(when, rows=None, **extra):
+    spot = rows[0][1] if rows else extra.get("spot_price", 1.0)
+    out = {"when": when, "spot_price": spot, "grid_fee": rows[0][2] if rows else 0.25,
+           "price": None, "space_power": 1.5, "dhw_power": 0.5, "power": 2.0,
+           "space_reason": "cheap_price", "dhw_reason": "dhw_preheat", **extra}
+    if rows:
+        out["price_steps"] = [r if len(r) == 5 else (*r, extra.get("pv_surplus_kw")) for r in rows]
+    return out
+
+
+def _ms_settle(pending, hours, kw=2.0, coord=None):
+    coord = coord or _ms_coord()
+    coord._accumulate_energy(_MsSample(when=pending["when"], actual_power_kw=kw), hours, pending)
+    return coord
+
+
+def _ms_line(coord, name, month="2026-01"):
+    return coord._ledger.line(month, name)
+
+
+def _ms_close(a, b):
+    return abs(a - b) < 1e-9
+
+
+_ms_t = _ms_at(1, 10, 10, 50)
+#: A price step ten minutes into the half hour from ``_ms_t``, and its mean.
+_ms_hourly = [(_ms_t, 1.0, 0.2, None), (_ms_at(1, 10, 11), 3.0, 0.2, None)]
+_ms_mean = 1.0 / 3 + 3.0 * 2 / 3
+
+
+def _m47_try(call):
+    """``call()``'s value, or the exception it raised, so a raise fails one check."""
+    try:
+        return call()
+    except Exception as err:  # noqa: BLE001 - a raise is a delivered outcome
+        return f"raised {type(err).__name__}: {err}"

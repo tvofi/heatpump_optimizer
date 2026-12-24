@@ -607,4 +607,72 @@ R.check(
     f"forecast {_s0_fc!r}, unset {_s0_unset_ser!r}",
 )
 
+R.section("R12: the coordinator books what each stretch cost")
+from plants import _ms_at, _ms_close, _ms_coord, _ms_hourly, _ms_line, _ms_mean, _ms_pending, _ms_settle, _ms_t  # noqa: E402
+_ms_c = _ms_settle(_ms_pending(_ms_t, _ms_hourly), 0.5)
+R.check(
+    "spot, fee and total cost follow the price step",
+    _ms_close(_ms_line(_ms_c, "spot")["sek"], _ms_mean) and _ms_close(_ms_line(_ms_c, "grid_fee")["sek"], 0.2)
+    and _ms_close(_ms_c._energy_totals["total_cost"], _ms_mean + 0.2),
+    repr((_ms_line(_ms_c, "spot"), _ms_c._energy_totals)),
+)
+_ms_c = _ms_settle(_ms_pending(_ms_at(1, 31, 23, 52), [(_ms_at(1, 31, 23, 52), 1.0, 0.2, None),
+                                                       (_ms_at(2, 1, 0), 2.0, 0.2, None)]), 0.5)
+_ms_jan = _ms_c._month_reports.get("2026-01", {}).get("lines", {}).get("spot", {})
+R.check(
+    "a month boundary books each month its own kWh and price, the closed receipt holding its part",
+    _ms_close(_ms_line(_ms_c, "spot")["kwh"], 16 / 60) and _ms_close(_ms_line(_ms_c, "spot", "2026-02")["sek"], 2 * 44 / 60)
+    and _ms_jan.get("kwh") == round(16 / 60, 3),
+    repr((_ms_jan, _ms_c._ledger.months)),
+)
+_ms_c = _ms_coord()
+_ms_c._prices = [{"total": 4.0, "starts_at": _ms_at(1, 10, 11).isoformat()}]
+_ms_settle(_ms_pending(_ms_t, [(_ms_t, 1.0, 0.0, None), (_ms_at(1, 10, 11), None, 0.0, None)]), 0.5, coord=_ms_c)
+R.check(
+    "a price unpublished at capture is read at settlement",
+    _ms_close(_ms_line(_ms_c, "spot")["sek"], 1.0 / 3 + 4.0 * 2 / 3),
+    repr(_ms_line(_ms_c, "spot")),
+)
+_ms_c = _ms_settle(_ms_pending(_ms_t, [(_ms_t, None, 0.2, None)]), 0.5)
+R.check(
+    "an interval still unpriced takes its kWh and no cost",
+    _ms_c._energy_totals["total_energy_kwh"] == 1.0 and _ms_c._energy_totals["total_cost"] == 0.0
+    and _ms_line(_ms_c, "spot")["kwh"] == 0.0,
+)
+
+_ms_flat = [(_ms_t, 0.3, 0.1, None), (_ms_at(1, 10, 11), 0.3, 0.1, None)]
+_ms_a = _ms_settle(_ms_pending(_ms_t, _ms_flat, baseline_kw=1.7, pv_surplus_kw=None), 0.3137, kw=1.9)
+_ms_b = _ms_settle(_ms_pending(_ms_t, spot_price=0.3, grid_fee=0.1, baseline_kw=1.7), 0.3137, kw=1.9)
+R.check(
+    "null control: no PV and a constant price book bit for bit what one price does",
+    _ms_a._ledger.months == _ms_b._ledger.months and _ms_a._energy_totals == _ms_b._energy_totals
+    and _ms_a._energy_totals["total_cost"] == 1.9 * 0.3137 * (0.3 + 0.1),
+    repr(_ms_a._energy_totals),
+)
+
+R.section("R12: each quarter is covered by its own surplus, never by their average")
+
+
+def _ms_surplus_rows(surpluses, first=0):
+    return [(_ms_at(1, 10, 10, 15 * (first + i)), 1.0 + first + i, 0.2, None, s) for i, s in enumerate(surpluses)]
+
+
+def _ms_quarters(groups):
+    coord = _ms_coord()
+    for rows, hours in groups:
+        _ms_settle(_ms_pending(rows[0][0], rows, baseline_kw=2.0, pv_export_price=0.5), hours, coord=coord)
+    return {name: (round(v["kwh"], 9), round(v["sek"], 9))
+            for name, v in coord._ledger.months["2026-01"]["lines"].items()}
+
+
+_ms_steps = (0.0, 1.0, 2.0, 3.0)
+_ms_whole = _ms_quarters([(_ms_surplus_rows(_ms_steps), 1.0)])
+_ms_four = _ms_quarters([(_ms_surplus_rows([s], i), 0.25) for i, s in enumerate(_ms_steps)])
+R.check(
+    "one hour over surpluses 0, 1, 2, 3 kW books what its four quarters book",
+    all(_ms_whole.get(n) == v for n, v in _ms_four.items() if not n.startswith("reason:"))
+    and _ms_whole.get("surplus_covered") == (1.25, 0.625),
+    f"whole {_ms_whole} quarters {_ms_four}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (CYCLE SEAM)"))
