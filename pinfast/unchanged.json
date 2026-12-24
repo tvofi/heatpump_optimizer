@@ -5,6 +5,12 @@
   "seconds": 20.5,
   "harmless": "not needed"
  },
+ "tests/boost_drift_replay.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 334.7,
+  "harmless": "not needed"
+ },
  "tests/config_flow_steps.py": {
   "rc": 0,
   "failed": 0,
