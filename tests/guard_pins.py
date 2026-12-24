@@ -42,12 +42,14 @@ from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters
 from heatpump_optimizer import arbiter_record, topology
 from heatpump_optimizer import grid_fee as grid_fee_mod
 from heatpump_optimizer import price_model as price_model_mod
+from heatpump_optimizer import log_latch as log_latch_mod
 from heatpump_optimizer import tariff as tariff_mod
 from heatpump_optimizer import sysid as sysid_mod
 from heatpump_optimizer.mixing_valve import THROTTLING_MODES as _sidA2_THROTTLING
 from heatpump_optimizer.wood_fuel import wood_slots_to_kw
 from homeassistant.util import dt as dt_util
 from dataclasses import replace
+from zoneinfo import ZoneInfo
 from heatpump_optimizer import coordinator as coordinator_mod
 from heatpump_optimizer import drift as drift_mod
 from heatpump_optimizer import plan_step as plan_step_mod
@@ -1691,6 +1693,181 @@ def _pin_b539d450():
     )
 
 
+def _mts_cov(start, end, **rule):
+    return grid_fee_mod.FeeRule(rate=1.0, **rule).coverage(start, end)
+
+
+def _mts_near(got, want):
+    return all(abs(g - w) < 1e-9 for g, w in zip(got, want, strict=True))
+
+
+def _mts_pin_coverage_windows():
+    """#4665: covered share at window edges, over several days, for a wrapped window and an empty interval."""
+    for tz in (None, ZoneInfo("Europe/Stockholm")):
+        def at(day, hour, minute=0):
+            return datetime(2026, 3, day, hour, minute, tzinfo=tz)
+        day = {"hours": ((6.0, 12.0),)}
+        night = {"hours": ((22.0, 6.0),)}
+        got = [
+            _mts_cov(at(2, 5, 30), at(2, 6, 30), **day), _mts_cov(at(2, 11, 30), at(2, 12, 30), **day),
+            _mts_cov(at(2, 7), at(2, 8), **day), _mts_cov(at(2, 13), at(2, 14), **day),
+            _mts_cov(at(2, 5), at(3, 13), **day),
+            _mts_cov(at(2, 23), at(3, 1), **night), _mts_cov(at(2, 5), at(2, 7), **night),
+            _mts_cov(at(2, 7), at(2, 7), **day), _mts_cov(at(2, 13), at(2, 13), **day),
+            _mts_cov(at(2, 5), at(2, 7), hours=((5.0, 5.0),)), _mts_cov(at(2, 5), at(2, 7)),
+        ]
+        if not _mts_near(got, [0.5, 0.5, 1.0, 0.0, 12 / 32, 1.0, 0.5, 1.0, 0.0, 0.0, 1.0]):
+            return False
+    return True
+
+
+def _mts_pin_coverage_calendar():
+    """#4665: each local day answers its own month and weekday; both must match."""
+    tz = ZoneInfo("Europe/Stockholm")
+    turn = (datetime(2026, 3, 31, 23, tzinfo=tz), datetime(2026, 4, 1, 2, tzinfo=tz))  # Tuesday 1 h, Wednesday 2 h
+    return _mts_near(
+        [_mts_cov(*turn, months=frozenset({3})), _mts_cov(*turn, days=frozenset({2})),
+         _mts_cov(*turn, months=frozenset({3}), days=frozenset({2})),
+         _mts_cov(*turn, months=frozenset({4}), days=frozenset({2}))],
+        [1 / 3, 2 / 3, 0.0, 2 / 3])
+
+
+def _mts_pin_coverage_dst():
+    """#4665: a repeated hour counts twice, a skipped one never, and a segment ending at a midnight change is whole."""
+    tz, scl = ZoneInfo("Europe/Stockholm"), ZoneInfo("America/Santiago")
+    fall = (datetime(2026, 10, 25, tzinfo=tz), datetime(2026, 10, 26, tzinfo=tz))
+    spring = (datetime(2026, 3, 29, tzinfo=tz), datetime(2026, 3, 30, tzinfo=tz))
+    return _mts_near(
+        [_mts_cov(*fall, hours=((2.0, 3.0),)), _mts_cov(*spring, hours=((2.0, 3.0),)),
+         _mts_cov(*spring, hours=((2.5, 4.0),)),
+         _mts_cov(datetime(2026, 9, 5, 22, tzinfo=scl), datetime(2026, 9, 6, 4, tzinfo=timezone.utc),
+                  hours=((23.0, 24.0),))],
+        [2 / 25, 0.0, 1 / 23, 0.5])
+
+
+def _mts_pin_interval_fee():
+    """#4665: rules integrate over the interval; an entity fee is its value; no rules leave the fixed fee."""
+    sched = grid_fee_mod.GridFeeSchedule
+    span = (datetime(2026, 3, 2, 5, 30), datetime(2026, 3, 2, 6, 30))
+    rules = grid_fee_mod.parse_rules("06-12 = 0.4; ; 00-24 = 0.1")
+    return _mts_near(
+        [sched(mode=grid_fee_mod.MODE_RULES, fixed=0.2, rules=rules).interval_fee(*span),
+         sched(mode=grid_fee_mod.MODE_RULES, fixed=0.2, rules=[]).interval_fee(*span),
+         sched(mode=grid_fee_mod.MODE_ENTITY, fixed=0.2, rules=rules).interval_fee(*span, entity_value=0.7)],
+        [0.5, 0.2, 0.9])
+
+
+def _mts_pin_price_bound():
+    """#4502: 1000 SEK/kWh is the last plausible price, on both sides of zero and on both ingress paths."""
+    def kept(total):
+        row = {"startsAt": "2026-03-02T06:00:00+01:00", "total": total}
+        payload = {"data": {"viewer": {"homes": [{"currentSubscription": {"priceInfo": {"today": [row]}}}]}}}
+        tibber = price_model_mod.prices_from_tibber_payload(payload, "SEK")
+        entity = price_model_mod.prices_from_entity_attributes(
+            {"unit_of_measurement": "SEK/kWh", "raw_today": [{"start": row["startsAt"], "value": total}]})
+        shape = (isinstance(tibber, list), isinstance(entity, list))
+        # A refused series is a failure with a reason, never an empty success.
+        if shape == (False, False) and entity.kind != price_model_mod.ENTITY_NO_SERIES:
+            return None
+        return shape
+    return ([kept(t) for t in (1000.0, -1000.0)] == [(True, True)] * 2
+            and [kept(t) for t in (1000.5, -1500.0)] == [(False, False)] * 2)
+
+
+def _mts_pin_price_rows_logged():
+    """#4502: non-numbers are dropped, and the warning names the largest magnitude refused."""
+    class Owner:
+        pass
+    owner = Owner()
+    rows = [{"total": t} for t in (True, "5", None, float("nan"), 1.5, -7000.0, 3000.0)]
+    kept = price_model_mod._keep_plausible_rows(rows, 1000.0, owner=owner)
+    text = log_latch_mod._HELD_CONDITIONS[owner]["implausible_price_rows"]
+    return kept == [{"total": 1.5}] and "Dropped 6 " in text and "7e+03" in text
+
+
+def _mts_pin_tracker():
+    """#4663: the threshold is the k-th recorded peak or the lowest of fewer; a day with no billed peak has none."""
+    trf = tariff_mod.CapacityTariff(peaks_averaged=3, distinct_days=True)
+    def tracker(*peaks):
+        return tariff_mod.PeakTracker(
+            month="2026-03", peaks=list(peaks), peak_days=[f"2026-03-{d:02d}" for d in range(1, len(peaks) + 1)])
+    on = datetime(2026, 3, 1, 12)
+    return ([tracker(*p).threshold_kw(trf) for p in ((9.0,), (9.0, 7.0, 5.0), (9.0, 7.0, 5.0, 4.0))]
+            == [9.0, 5.0, 5.0]
+            and tracker(9.0, 7.0).today_peak(trf, on) == (on.toordinal(), 9.0)
+            and tracker(9.0, 7.0).today_peak(trf, on + timedelta(days=9)) is None)
+
+
+def _mts_pin_kernels():
+    """#4692/#4659: the shared kernels' values, their clamps included."""
+    with np.errstate(all="raise"):
+        logistic = tariff_mod._logistic_weights(np.array([-9.0, 0.0, 9.0]), 0.0, 1e-3)
+    band = tariff_mod._PEAK_TIE_BAND
+    return (np.allclose(logistic, [1.0 / (1.0 + math.exp(60.0)), 0.5, 1.0], rtol=1e-12, atol=0.0)
+            and tariff_mod._rows_with_positive(np.array([[0.0, 0.0], [0.0, 1.0], [-1.0, 0.0]])).tolist() == [1]
+            and all(np.allclose(got, [1.0, 1.0, 0.5, 0.0, 0.0], atol=1e-12) for got in (
+                [tariff_mod._tie_blend(f * band) for f in (0.0, 0.5, 0.75, 1.0, 3.0)],
+                tariff_mod._tie_blend(np.array([0.0, 0.5, 0.75, 1.0, 3.0]) * band, np.maximum, np.minimum))))
+
+
+def _mts_pin_window_thresholds():
+    """#4663: today's windows are priced above today's peak when it tops the threshold, others above the threshold."""
+    def limits(threshold=2.0, today_peak=(7, 3.0), days=(7, 8), distinct=True):
+        bill = tariff_mod.PeakBilling(
+            threshold_kw=threshold, price_per_kw=1.0, window_minutes=60, dt_hours=0.25, distinct_days=distinct,
+            window_days=None if days is None else np.array(days), today_peak=today_peak)
+        return np.broadcast_to(tariff_mod._window_thresholds(bill, 4), 4).tolist()
+    return (limits() == [3.0, 2.0, 2.0, 2.0] and limits(days=(8, 7)) == [2.0, 3.0, 3.0, 3.0]
+            and limits(days=(6, 6, 6, 6, 7)) == [2.0] * 4
+            and limits(threshold=4.0) == [4.0] * 4 and limits(threshold=math.inf) == [math.inf] * 4
+            and limits(distinct=False) == [2.0] * 4 and limits(today_peak=None) == [2.0] * 4
+            and limits(days=None) == [2.0] * 4)
+
+
+def _mts_pin_plateau_topk():
+    """#4659: exact outside the tie band, the smooth sum inside half of it, their mean midway; scalar and batch agree."""
+    band, tau = tariff_mod._PEAK_TIE_BAND, tariff_mod._PEAK_SMOOTH_TAU
+    for frac, weight in ((0.0, 1.0), (0.4, 1.0), (0.75, 0.5), (1.5, 0.0)):
+        x = np.array([1.0, 4.0 - frac * band, 4.0, 2.0])
+        smooth = tariff_mod._smooth_topk_sum(x, 1, tau)
+        want = (1.0 - weight) * 4.0 + weight * smooth
+        got = tariff_mod._plateau_aware_topk_sum(x, 1)
+        both = tariff_mod._plateau_aware_topk_sum_batch(np.stack([x, np.array([1.0, 2.0, 3.0, 9.0])]), 1)
+        if abs(smooth - 4.0) < 1e-6 or abs(got - want) > 1e-9 or both.tolist() != [got, 9.0]:
+            return False
+    few = np.array([1.0, 2.0])
+    return (tariff_mod._plateau_aware_topk_sum(few, 2) == 3.0
+            and tariff_mod._plateau_aware_topk_sum_batch(few[None, :], 2).tolist() == [3.0])
+
+
+def _mts_pin_envelope_flag():
+    """#4653: neither a disabled capacity curve nor an unmeasured power folds an envelope point."""
+    def env(enabled, power):
+        c = _lrn_coord(_LRN_ROOMS, capacity_curve_enabled=enabled)
+        c._current_state.outdoor_temperature = -10.0
+        c._current_action = {"power": 5.0}
+        c._measured_power = power
+        c._fold_capacity_envelope(2.0, None)
+        return len(c._capacity_envelope)
+    return (env(True, 4.0), env(False, 4.0), env(True, None)) == (1, 0, 0)
+
+
+def _money_tariff_seam_pins() -> dict[str, bool]:
+    return {
+        "coverage at window edges and across days": _money_safe(_mts_pin_coverage_windows),
+        "coverage by month and weekday": _money_safe(_mts_pin_coverage_calendar),
+        "coverage across DST changes": _money_safe(_mts_pin_coverage_dst),
+        "interval fee by mode": _money_safe(_mts_pin_interval_fee),
+        "price plausibility bound": _money_safe(_mts_pin_price_bound),
+        "refused price rows and their warning": _money_safe(_mts_pin_price_rows_logged),
+        "peak threshold and today's peak": _money_safe(_mts_pin_tracker),
+        "logistic, row and tie-blend kernels": _money_safe(_mts_pin_kernels),
+        "window thresholds on today": _money_safe(_mts_pin_window_thresholds),
+        "plateau-aware top-k": _money_safe(_mts_pin_plateau_topk),
+        "capacity envelope guard": _money_safe(_mts_pin_envelope_flag),
+    }
+
+
 def _money_pins() -> dict[str, bool]:
     return {
         "de935c38 non-finite window_factor keeps window": _money_safe(_pin_de935c38),
@@ -1797,19 +1974,20 @@ def _crp_pin_fafb0d2c():
     coord = _crp_coord()
     raised_at = []
     with mock.patch.object(
-            co, "_create_issue",
+            co.ir, "async_create_issue",
             lambda *a, **k: raised_at.append(coord._solve_failures)):
         for _ in range(8):
             co._note_solve_failure(coord, RuntimeError("pin"))
     return raised_at == [3]
 
 
-def _crp_fallbacks(broken, cycles=10):
+def _crp_fallbacks(broken, cycles=10, user=False):
     """(in-process solves, cycles carried, what ended the run) of
     ``_await_optimize`` over a worker that is unusable every cycle."""
     co = _crp_mod()
     hass = FakeHass({})
     solves = []
+    owner = mock.Mock(entry=mock.Mock(entry_id="crp"))
 
     async def unusable(*a, **k):
         raise co.ProcessWorkerUnavailable("pin: worker unusable")
@@ -1817,8 +1995,17 @@ def _crp_fallbacks(broken, cycles=10):
     async def healthy(*a, **k):
         return "worker-plan"
 
+    gate = co.solve_gate.gate_for(owner)
+    gate.worker_fallbacks = 0 if broken else 2  # a healthy solve ends the streak it finds
+
     async def run():
         n = 0
+        # One coordinator's solve, entered as production enters it: the main
+        # solve's start, or the what-if's slot.
+        if user:
+            await co.solve_gate.user_slot(gate).__aenter__()
+        else:
+            co.solve_gate.begin_solve(gate)
         for _ in range(cycles):
             try:
                 await co._await_optimize(hass, object(), object())
@@ -1831,13 +2018,17 @@ def _crp_fallbacks(broken, cycles=10):
             mock.patch.object(co, "optimize_in_process",
                               lambda *a: solves.append(1) or "inproc-plan"):
         carried, ended = asyncio.run(run())
-    return len(solves), carried, ended
+    # The notice's cause latches under the solving entry, and only when it fell back.
+    latched = "crp" in co._WORKER_FALLBACK_CAUSES
+    co._clear_worker_fallback(hass, "crp")
+    return len(solves), carried, ended if latched is broken and bool(gate.worker_fallbacks) is broken else (
+        f"latched={latched} streak={gate.worker_fallbacks}")
 
 
 def _crp_pin_676e8bfb():
     """Three in-process fallbacks, then the solve is skipped; a healthy
     worker never falls back."""
-    return (_crp_fallbacks(True) == (3, 3, "UpdateFailed")
+    return (_crp_fallbacks(True) == _crp_fallbacks(True, user=True) == (3, 3, "UpdateFailed")
             and _crp_fallbacks(False) == (0, 10, None))
 
 
@@ -2047,7 +2238,8 @@ def _crp_caps(p_max, heat_kw, outdoor=-3.0):
     params = ThermalParameters.from_config({const.CONF_HEAT_PUMP_MAX_POWER: p_max})
     me = SimpleNamespace(
         _config=SimpleNamespace(capacity_curve_enabled=True), _thermal_params=params,
-        _thermal_model=SimpleNamespace(params=params, compute_cop=lambda o, humidity=None: 1.0),
+        _thermal_model=SimpleNamespace(params=params, compute_cop=lambda o, humidity=None, flow_temp=None: 1.0),
+        _current_state=SimpleNamespace(buffer_tank_temperature=35.0),
         _capacity_envelope={int(np.floor(outdoor / 3.0)): [heat_kw, const.CAPACITY_MIN_SAMPLES]})
     out = _crp_mod().HeatPumpOptimizerCoordinator._capacity_caps(
         me, np.array([outdoor, outdoor]))
@@ -3342,7 +3534,7 @@ def _lrn_drift(ticks, ring=None, rollback_done=False):
     c._accuracy = SimpleNamespace(summary=lambda: {}, temperature_bias=lambda: state["bias"])
     c._async_save_snapshots = save
     with mock.patch.object(coordinator_mod.ir, "async_delete_issue", lambda *a, **k: calls.append("delete")), \
-         mock.patch.object(coordinator_mod, "_create_issue", lambda *a, **k: calls.append("create")):
+         mock.patch.object(coordinator_mod.ir, "async_create_issue", lambda *a, **k: calls.append("create")):
         for iso, reason, bias in ticks:
             state["reason"], state["bias"] = reason, bias
             with mock.patch.object(coordinator_mod.dt_util, "now", lambda iso=iso: datetime.fromisoformat(iso)):
@@ -3418,15 +3610,18 @@ def _lrn_pin_d915157f():
 
 
 def _lrn_pin_dff127b3():
-    """D3-wave-dff127b334682936: a 0 kW thermal figure leaves the capacity envelope empty; COP 2 at 4 kW folds 8 kW (null)."""
+    """D3-wave-dff127b334682936: a 0 kW thermal figure leaves the capacity envelope empty; COP 2 at 4 kW folds 8 kW (null),
+    held at the bucket's -12 C floor (#4653)."""
     def env(observed):
         c = _lrn_coord(_LRN_ROOMS, capacity_curve_enabled=True)
         c._current_state.outdoor_temperature = -10.0
         c._current_action = {"power": 5.0}
         c._measured_power = 4.0
         c._fold_capacity_envelope(observed, None)
-        return dict(c._capacity_envelope)
-    return env(0.0) == {} and env(2.0) == {-4: [8.0, 1]}
+        return dict(c._capacity_envelope), c._thermal_model
+    got, model = env(2.0)
+    held = 8.0 * (model.compute_cop(-12.0) / model.compute_cop(-10.0))
+    return env(0.0)[0] == {} and list(got) == [-4] and abs(got[-4][0] - held) < 1e-9 and got[-4][1] == 1
 
 
 # _fold_solar_aperture: (n, scale, mx, my) of the regression after the folds.
@@ -3644,7 +3839,7 @@ def _lrn_curve(margin, bias):
     with mock.patch.object(coordinator_mod, "worst_zone_margin_k", lambda temps, floor: margin), \
          mock.patch.object(c, "_learning_frozen", lambda *a, **k: None), \
          mock.patch.object(coordinator_mod, "learner_room_unread", lambda cfg, whole=None: None):
-        c._curve_day = _LRN_T0.date().isoformat()
+        c._curve_learner.open_day = _LRN_T0.date().isoformat()
         c._track_curve_comfort(_LRN_T0)
     return round(lr.bias, 6), lr.comfortable_days, lr.resets
 
@@ -3686,7 +3881,7 @@ def _lrn_pin_738102c9():
              mock.patch.object(c, "_learning_frozen", lambda *a, **k: None), \
              mock.patch.object(coordinator_mod.draw_range, "power_floor_kw", lambda draw, params: 0.0), \
              mock.patch.object(coordinator_mod, "_cop_fold_blocked", lambda coord: False):
-            coordinator_mod._fold_flow_lift(c, coordinator_mod.dt_util.utcnow(), c._commanded_split())
+            coordinator_mod._fold_flow_lift(c, c._commanded_split())
         return c._flow_bias.samples
     return fold(float("nan")) == 0 and fold(-5.0) == 1
 
@@ -5638,7 +5833,7 @@ def _act_pin_e880fd35():
     touched = []
     with mock.patch.object(coordinator_mod.ir, "async_delete_issue",
                            lambda *a, **k: touched.append("delete")), \
-            mock.patch.object(coordinator_mod, "_create_issue",
+            mock.patch.object(coordinator_mod.ir, "async_create_issue",
                               lambda *a, **k: touched.append("create")):
         coord._pump_signals = SimpleNamespace(mode_source="sensor")
         for _ in range(3):
@@ -6739,7 +6934,7 @@ def _mpc_power_folds(spacing_s):
     c._peak_guard = SimpleNamespace(throttled=lambda now: False, update=lambda *a, **k: False, suppressing=False)
     c._peak_tracker = SimpleNamespace(
         observe=lambda now, kw, tariff, dt_hours=None: folds.append(dt_hours),
-        window_snapshot=lambda now, tariff: ("2026-01-15T12", 1.0, 10.0, 1.0), threshold_kw=lambda tariff: 5.0)
+        window_snapshot=lambda now, tariff: ("2026-01-15T12", 1.0, 10.0, 1.0), threshold_kw=lambda tariff, when=None: 5.0)
     try:
         dt_util.freeze(_MPC_T0)
         c._guard_last_fold = _MPC_T0 - timedelta(seconds=spacing_s)
@@ -6773,7 +6968,7 @@ def _mpc_outage_hold(seconds_left):
     """_outage_dhw_hold ``seconds_left`` before the hold ends, a warm tank."""
     host = SimpleNamespace(
         _outage_dhw_until=_MPC_T0 + timedelta(seconds=seconds_left),
-        _thermal_params=SimpleNamespace(dhw_min_temp=45.0, dhw_enabled=True),
+        _thermal_params=SimpleNamespace(dhw_store=SimpleNamespace(store_temp_for_tap=float), dhw_min_temp=45.0, dhw_enabled=True),
         _current_state=SimpleNamespace(dhw_temperature=55.0))
     return _MPC._outage_dhw_hold(host, _MPC_T0)
 
@@ -6801,7 +6996,7 @@ def _mpc_aperture(capacity=1.0, dt_h=0.25, gain=2.0, seed=None, alpha=None):
     m = {"n": 0.0, "mx": 0.0, "my": 0.0, "cov": 0.0, "var": 0.0, "scale": 1.0, **(seed or {})}
     host = SimpleNamespace(_config=SimpleNamespace(solar_aperture_learning_enabled=True), _thermal_params=None,
                            _thermal_model=SimpleNamespace(compute_solar_gain=lambda irradiance: gain),
-                           _solar_aperture=m)
+                           _solar_aperture=m, _learning_frozen=lambda *keys, **ask: None)
     patches = [mock.patch.object(coordinator_mod, "_zone_capacity", lambda params: capacity)]
     if alpha is not None:
         patches.append(mock.patch.object(coordinator_mod, "SOLAR_APERTURE_ALPHA", alpha))
@@ -8206,6 +8401,8 @@ def main() -> int:
         R.check(f"R11-HOTFIX-nightly-2survivors {name}", ok)
     for name, ok in _cop_observed_refusal_pins().items():
         R.check(f"R12-SEAM-learners-sysid #4717 {name}", ok)
+    for name, ok in _money_tariff_seam_pins().items():
+        R.check(f"R12-SEAM-money-tariff {name}", ok)
     for name, ok in {**_r12_kernel_time_pins(), **_instant_lookup_pins()}.items():
         R.check(f"R12-SEAM-kernel-time {name}", ok)
     return R.close("GUARD PIN CHECKS")

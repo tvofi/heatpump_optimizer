@@ -153,7 +153,7 @@ custom_components/heatpump_optimizer/
 ├── open_meteo.py         # Irradiance forecast and satellite observation client
 ├── inputs.py             # Guarded state reads with a staleness watchdog
 ├── room_history.py       # Room history: the half-hour ring, its store document and the per-room identifiability report
-├── room_record.py        # One room-history ring per coordinator, its store, saved every 6 h and at unload
+├── room_record.py        # One room-history ring per coordinator, its store, saved every 6 h, at unload and when Home Assistant stops
 ├── fault_log.py          # The pump's fault record: each fault's code, start and end, its store, the diagnostics view
 ├── rooms.py              # The room thermometer list: its reading record, mean and spread
 │                         #   and the lift a cold room gives the planned comfort floor
@@ -219,6 +219,8 @@ custom_components/heatpump_optimizer/
 ├── sysid.py              # Active step-response identification
 ├── presets.py            # Building archetypes to thermal parameters
 ├── external_heat.py      # Wood-furnace detection with hysteresis and decay
+├── zone_groups.py        # What a heated zone is: the stored group list, its checks, the
+│                         #   one-zone and two-floor house in the same shape
 ├── room_source.py        # Room-side heat sources outside the hydronic loop (#4244)
 ├── setpoint_check.py     # Disinfection set-point consistency: configured vs live
 ├── slab_keep.py          # The slab estimate kept across an unload and a setup, its store, saved hourly and at unload
@@ -271,6 +273,8 @@ custom_components/heatpump_optimizer/
 │                         #   the heat/DHW split from the pump's mode dwell
 ├── silent_mode.py        # The pump's silent-mode schedule as a ceiling on
 │                         #   the plan's power
+├── plan_breach.py        # What a plan under a floor says: the figure's reader, its
+│                         #   cause, when it is worth a notice
 ├── quiet_windows.py      # The user's silent and off windows: per-step
 │                         #   actions, the silent cap, the off mask, and
 │                         #   the save-time overlap rules
@@ -321,6 +325,9 @@ custom_components/heatpump_optimizer/
 ├── debugger.py           # A week of cycle rows and a minute trace of the inputs
 │                         #   for one entry, kept across a reload and carried by
 │                         #   Download diagnostics
+├── issued_forecasts.py   # The price and weather horizon each committed solve
+│                         #   used, one row per solve: encode, check and read
+│                         #   it for the debug bundle
 ├── replay_doc.py         # The replay document's allowlist and sanitiser, one
 │                         #   copy for that bundle and the repository's export
 ├── diagnostics.py        # Redacted config-entry diagnostics, that bundle included

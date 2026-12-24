@@ -899,6 +899,12 @@ def _layouts_for(config: Mapping[str, Any]) -> list[Layout]:
     ]
 
 
+def layout_words(key: str, config: Mapping[str, Any], language: str) -> tuple[str, str]:
+    """Layout ``key``'s label and requirement as the setup page words them for this install."""
+    layout = next(one for one in _layouts_for(config) if one.key == key)
+    return _tr(layout.label, language), _tr(layout.requirement, language)
+
+
 def _positional(layout: Layout) -> Layout:
     """``layout`` with its text naming each floor by position."""
     label, description, requirement = _LAYOUT_TEXT_POSITIONAL[layout.key]
