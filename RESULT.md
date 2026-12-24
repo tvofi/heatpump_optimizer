@@ -7,7 +7,7 @@ state=partial
 written=11
 survivors=0
 
-18 site(s): 11 killed, 7 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 11 min on 4 workers.
+18 site(s): 12 killed, 6 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 11 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/coordinator.py:2830 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/ledger.py:271 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -19,14 +19,14 @@ pinned   custom_components/heatpump_optimizer/narrative.py:233 CMP_BOUND -- kill
 pinned   custom_components/heatpump_optimizer/optimizer.py:6535 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/plan_slots.py:36 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/plan_slots.py:49 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+pinned   custom_components/heatpump_optimizer/scenario_savings.py:620 CLAMP_DROP -- killed by tests/features_surface.py: half cover: the hourly month equals the live one; covered SEK is shared by the kWh spread
 pinned   custom_components/heatpump_optimizer/slot_drivers.py:64 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 OPEN custom_components/heatpump_optimizer/config_flow.py:3388 BOOLOP -- table's own verdict: killed by tests/config_flow_steps.py; crash: {'tests/config_flow_steps.py': "TypeError AT THE MUTATED LINE, to be read: TypeError: 'NoneType' object is not callable", 'tests/assistant.py': "TypeError AT THE MUTATED LINE, to be read: TypeError: 'NoneType' object is not callable", 'tests/features_surface.py': "TypeError: 'function' object is not subscriptable"}; time limit: none; cannot judge: none; not run: 19 
 OPEN custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 34 
 OPEN custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 34 
 OPEN custom_components/heatpump_optimizer/scenario_savings.py:620 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
-OPEN custom_components/heatpump_optimizer/scenario_savings.py:620 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
 OPEN custom_components/heatpump_optimizer/scenario_savings.py:632 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
 OPEN custom_components/heatpump_optimizer/slot_drivers.py:91 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 33 
 
-still running: base tests/features.py for 7 min; custom_components/heatpump_optimizer/scenario_savings.py:620 CLAMP_DROP tests/features_surface.py for 2 min; custom_components/heatpump_optimizer/scenario_savings.py:620 CLAMP_DROP tests/features_surface.py for 0 min; custom_components/heatpump_optimizer/scenario_savings.py:632 CLAMP_DROP tests/features_surface.py for 0 min
+still running: base tests/features.py for 7 min; custom_components/heatpump_optimizer/scenario_savings.py:620 CLAMP_DROP tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/scenario_savings.py:632 CLAMP_DROP tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/slot_drivers.py:91 CLAMP_DROP tests/features_actuation.py for 1 min
 VERDICT: INCOMPLETE
