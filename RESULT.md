@@ -4,10 +4,10 @@ head=c40a9ce5799baf6e26dbd117a20d75baee85b29c
 main=6f2a57ea021bb4e11cbdec687351f96efcf7078d
 shard=1/5
 state=partial
-written=28
+written=30
 survivors=0
 
-37 site(s): 28 killed, 9 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 9 min on 4 workers.
+37 site(s): 30 killed, 7 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 10 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/assistant.py:472 GUARD_OFF -- killed by tests/assistant.py: each of 228 hostile key and value pairs is one answer, its refusal a value the service can send; a container is shown by its type whichever 
 pinned   custom_components/heatpump_optimizer/assistant.py:641 GUARD_OFF -- killed by tests/assistant.py: brief scalar/enum/source/size-cap guards raise ValueError
@@ -34,7 +34,9 @@ pinned   custom_components/heatpump_optimizer/zone_groups.py:155 GUARD_OFF -- ki
 pinned   custom_components/heatpump_optimizer/zone_groups.py:160 GUARD_OFF -- killed by tests/features_inputs.py: the reader refuses each payload one step outside a rule, naming the rule; null control: the same payloads on the rules' own edges are admitt
 pinned   custom_components/heatpump_optimizer/zone_groups.py:185 GUARD_OFF -- killed by tests/features_inputs.py: the reader refuses each payload one step outside a rule, naming the rule
 pinned   custom_components/heatpump_optimizer/zone_groups.py:200 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+pinned   custom_components/heatpump_optimizer/zone_groups.py:234 CMP_BOUND -- killed by tests/features_inputs.py: null control: the same payloads on the rules' own edges are admitted; the matrix refuses a spec's conductance that is not one, without the r
 pinned   custom_components/heatpump_optimizer/zone_groups.py:241 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+pinned   custom_components/heatpump_optimizer/zone_groups.py:260 GUARD_OFF -- killed by tests/features_inputs.py: the reader refuses each payload one step outside a rule, naming the rule
 pinned   custom_components/heatpump_optimizer/zone_groups.py:287 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/zone_groups.py:306 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 OPEN custom_components/heatpump_optimizer/config_flow.py:459 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
@@ -44,8 +46,6 @@ OPEN custom_components/heatpump_optimizer/freq_control.py:111 GUARD_OFF -- table
 OPEN custom_components/heatpump_optimizer/quick_setup.py:194 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
 OPEN custom_components/heatpump_optimizer/services.py:983 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
 OPEN custom_components/heatpump_optimizer/services.py:1046 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
-OPEN custom_components/heatpump_optimizer/zone_groups.py:234 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
-OPEN custom_components/heatpump_optimizer/zone_groups.py:260 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
 
-still running: custom_components/heatpump_optimizer/zone_groups.py:234 CMP_BOUND tests/features_inputs.py for 1 min; custom_components/heatpump_optimizer/zone_groups.py:260 GUARD_OFF tests/features_inputs.py for 0 min; custom_components/heatpump_optimizer/config_flow.py:459 RETURN_DEL tests/config_flow_steps.py for 0 min; custom_components/heatpump_optimizer/config_flow.py:2778 GUARD_OFF tests/config_flow_steps.py for 0 min
+still running: custom_components/heatpump_optimizer/config_flow.py:2778 GUARD_OFF tests/config_flow_steps.py for 1 min; custom_components/heatpump_optimizer/config_flow.py:3907 BOOLOP tests/config_flow_steps.py for 1 min; null tests/config_flow_steps.py for 0 min; custom_components/heatpump_optimizer/freq_control.py:111 GUARD_OFF tests/config_flow_steps.py for 0 min
 VERDICT: INCOMPLETE
