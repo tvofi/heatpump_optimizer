@@ -4,3 +4,4 @@
 1798080450 HB alive
 1798080458 CKPT merged-head stress still running; origin/main stress finished with 2 FAIL lines (no baseline: worktree IS origin/main) snapshot 03c3ab95212b
 1798081055 HB alive
+1798081166 CKPT merged-head stress rc=1 (1 of 136 FAILED, light_new/winter 56.1x vs 55.0x budget); origin/main rerun with rc capture started snapshot 178dbb704e73
