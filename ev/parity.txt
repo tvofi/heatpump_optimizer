@@ -1,0 +1,20 @@
+== base, seed 3
+two folds 109 ratio 1.740358970183 saves 10 answers ['False', 'True'] 1e6d4f5058c66bf6
+two_no_sensor folds 0 ratio 1.000000000000 saves 0 answers ['False'] 0e9cdc98a76ad005
+one folds 0 ratio 1.000000000000 saves 0 answers ['False'] 0e9cdc98a76ad005
+one_stray folds 0 ratio 1.000000000000 saves 0 answers ['False'] 0e9cdc98a76ad005
+== base, seed 11
+two folds 100 ratio 1.408667329666 saves 10 answers ['False', 'True'] 5f34fe6ad5a2c25c
+two_no_sensor folds 0 ratio 1.000000000000 saves 0 answers ['False'] 0e9cdc98a76ad005
+one folds 0 ratio 1.000000000000 saves 0 answers ['False'] 0e9cdc98a76ad005
+one_stray folds 0 ratio 1.000000000000 saves 0 answers ['False'] 0e9cdc98a76ad005
+== head, seed 3
+two folds 109 ratio 1.740358970183 saves 10 answers ['False', 'True'] 1e6d4f5058c66bf6
+two_no_sensor folds 0 ratio 1.000000000000 saves 0 answers ['False'] 0e9cdc98a76ad005
+one folds 0 ratio 1.000000000000 saves 0 answers ['False'] 0e9cdc98a76ad005
+one_stray folds 0 ratio 1.000000000000 saves 0 answers ['False'] 0e9cdc98a76ad005
+== head, seed 11
+two folds 100 ratio 1.408667329666 saves 10 answers ['False', 'True'] 5f34fe6ad5a2c25c
+two_no_sensor folds 0 ratio 1.000000000000 saves 0 answers ['False'] 0e9cdc98a76ad005
+one folds 0 ratio 1.000000000000 saves 0 answers ['False'] 0e9cdc98a76ad005
+one_stray folds 0 ratio 1.000000000000 saves 0 answers ['False'] 0e9cdc98a76ad005
