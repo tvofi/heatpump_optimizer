@@ -12,3 +12,4 @@
 1798084693 CKPT scopes lines taken, main merged; waiting on scope scripts and closure recordings snapshot 12436d422c3c
 1798085097 HB alive
 1798085189 CKPT closures seeded and committed; entities recording on the final tree snapshot 047dd66fd88e
+1798085554 CKPT census refusal fixed; final runs on ca2b3d23 started snapshot 37a5c94da2eb
