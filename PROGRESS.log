@@ -5,3 +5,4 @@
 1798080571 CKPT published INCOMPLETE through step 15 snapshot bc225aac99a6
 1798080630 HB alive
 1798080645 CKPT published INCOMPLETE through step 20 snapshot 790927b11b14
+1798080878 CKPT driver waiting: steps 1-132 still running snapshot e7bc08fc9c11
