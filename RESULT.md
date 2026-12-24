@@ -16,7 +16,7 @@ closure no-copies rc=0 (10 s, logs/007.log)
 structure rc=0 (41 s, logs/008.log)
 class_ratchet rc=0 (74 s, logs/009.log)
 run.sh rc=1 (5471 s, logs/010.log)
-features: NOT RUN
+features: NOT RUN to its end yet: running for 3 min, last line: -- v4.0.4 — the quarter snap and DST windows, under a real timezone
 features_actuation: NOT RUN
 features_cycle: NOT RUN
 features_dhw: NOT RUN
