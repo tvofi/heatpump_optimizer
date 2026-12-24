@@ -4,6 +4,16 @@
     "old": "    return np.asarray(res.ends if opt.config.start_price > 0 else res.x, dtype=float)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return np.asarray(res.ends if opt.config.start_price >= 0 else res.x, dtype=float)`) took tests/plan_view.py from rc=0 failed=0 to rc=1 failed=2."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:_committed_ends RETURN_DEL 1a200b43": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return np.asarray(res.ends if opt.config.start_price > 0 else res.x, dtype=float)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_multi_start_minimize GUARD_OFF 6135cc64": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    if not ended:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:_multi_start_minimize GUARD_OFF 8be52d9d#2": {
     "killed_by": "tests/plan_view.py",
     "old": "        if np.isfinite(score):",
@@ -18,5 +28,10 @@
     "killed_by": "tests/guard_pins.py",
     "old": "        plans.append(np.clip(_committed_ends(opt, free_res), 0.0, free_room))",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`plans.append((_committed_ends(opt, free_res)))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/tariff.py:_descent_topk_sum RETURN_DEL d03331d3": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return _smooth_topk_sum(excess, k, _PEAK_SMOOTH_TAU)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }

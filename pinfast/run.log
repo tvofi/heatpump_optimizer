@@ -56,3 +56,7 @@
 19:20:32 harmless comment under tests/guard_pins.py: LIVES 9s
 19:20:32 KILLED custom_components/heatpump_optimizer/optimizer.py:279 CLAMP_DROP by tests/guard_pins.py (9s): R11-D3-PINS-solver both solve paths commit every end
 19:20:33 KILLED custom_components/heatpump_optimizer/optimizer.py:283 CLAMP_DROP by tests/guard_pins.py (9s): R11-D3-PINS-solver both solve paths commit every end
+19:20:41 KILLED custom_components/heatpump_optimizer/optimizer.py:1888 GUARD_OFF by tests/guard_pins.py (9s): R11-D3-PINS-solver 92e6a72a all solves failed raises
+19:21:09 harmless comment under tests/typing_ruler.py: LIVES 18s
+19:21:09 KILLED custom_components/heatpump_optimizer/optimizer.py:249 RETURN_DEL by tests/typing_ruler.py (18s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+19:21:09 KILLED custom_components/heatpump_optimizer/tariff.py:1065 RETURN_DEL by tests/typing_ruler.py (18s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
