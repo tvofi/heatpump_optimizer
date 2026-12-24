@@ -43,3 +43,4 @@
 17:59:09 KILLED custom_components/heatpump_optimizer/zone_groups.py:246 GUARD_OFF by tests/features_inputs.py (47s): the reader refuses each payload one step outside a rule, naming the rule
 17:59:09 KILLED custom_components/heatpump_optimizer/zone_groups.py:271 GUARD_OFF by tests/features_inputs.py (47s): the reader refuses each payload one step outside a rule, naming the rule
 17:59:09 KILLED custom_components/heatpump_optimizer/zone_groups.py:304 GUARD_OFF by tests/features_inputs.py (53s): a save refuses a room that is no configured thermometer, naming it
+17:59:58 KILLED custom_components/heatpump_optimizer/settings_index.py:208 GUARD_OFF by tests/assistant.py (2s): null control 4: dropping DHW, wood, PV, or zone shrinks catalog; buffer registry-copy controls kill unmark and shape guard separately; zone key refused by gate 
