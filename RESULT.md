@@ -1,4 +1,4 @@
-VERDICT: INCOMPLETE
+VERDICT: <nr>
 head=60257e5051c01dcb1b026cf63aa7cba0be44a453
 target=60257e5051c01dcb1b026cf63aa7cba0be44a453
 main=29be5a78490e575a46c17cc2798f3d868a6f12c8
@@ -166,7 +166,7 @@ instrument: Show the PR updater (delivery_row.sh's and pr_args.sh's self-tests) 
 instrument: Show the self-test scope (tools/ci/selftest_scope.py) refusing its own fixtures rc=0
 instrument: Show the self-test scope refusing each mutant of its trace rules rc=0
 instrument: Refuse a self-test read set the committed table misses rc=1
-instrument: Refuse a detached self-test whose status no step read <nr>
+instrument: Refuse a detached self-test whose status no step read rc=0
 ## FAIL lines
 FAIL features.py rc=1 (script: features.py)
       ok   the measured-COP fold refuses an unplanned charge as frozen; no rise, or a planned hot-water share, is not frozen (null controls)
