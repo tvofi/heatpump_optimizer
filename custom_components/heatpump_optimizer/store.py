@@ -510,7 +510,11 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
             "earned at the first measured-heat fold, else re-derived from the configured "
             "meters on save; the load reads it to void evidence on an earlier basis")),
         # R10-HOTFIX-LEARNER-INPUTS: the zone sensors each heat-loss learner was fitted on.
-        "heat_loss_zone_entities/~": Domain("choice", choices=(c.CONF_INDOOR_TEMP_ENTITY, c.CONF_LOWER_FLOOR_TEMP_ENTITY)),
+        "flow_bias_entities/~": Domain("choice", choices=(
+        c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, c.CONF_BUFFER_TANK_TEMP_ENTITY, c.CONF_DHW_TEMP_ENTITY,
+        c.CONF_WOOD_TANK_TOP_ENTITY, c.CONF_WOOD_TANK_BOTTOM_ENTITY)),
+    "flow_bias_entities/*": Domain("text", null=True, unread="re-derived on save; the load voids by it"),
+    "heat_loss_zone_entities/~": Domain("choice", choices=(c.CONF_INDOOR_TEMP_ENTITY, c.CONF_LOWER_FLOOR_TEMP_ENTITY)),
         "heat_loss_zone_entities/*": Domain("text", null=True, unread=(
             "re-derived from the configured zone sensors on save; the load reads it to void "
             "a learner whose sensor changed")),

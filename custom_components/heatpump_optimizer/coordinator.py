@@ -346,6 +346,7 @@ from .freq_control import (
     defrost_interval,
     resolve_reading,
 )
+from . import flow_lift
 from .flow_lift import FlowCurveBias, charge_offset_priors, curve_supply_temp
 from .flow_meter import cop_evidence, cop_scale_step, learns_cop, observe_water, replay_freeze, space_reference_cop, dhw_reference_temp
 from .power_guard import GuardState, has_lever, project_window_mean
@@ -4754,6 +4755,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         raw_flow = stored.get("flow_bias")
         if isinstance(raw_flow, dict):
             self._flow_bias = FlowCurveBias.from_dict(raw_flow)
+            was = stored.get("flow_bias_entities")
+            now = {k: self.effective_config.get(k) or None for k in flow_lift.FLOW_BIAS_ENTITIES}
+            if isinstance(was, dict):
+                for key, parts in flow_lift.FLOW_BIAS_ENTITIES.items():
+                    if key in was and (was[key] or None) != now[key]:
+                        self._flow_bias.void(parts)
 
     def _thermal_learning_payload(self) -> dict[str, Any]:
         """The thermal-learning store's exact save shape.
@@ -4828,6 +4835,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # this build finds it absent and stays inert, so a version bump
             # would be a migration for a key that needs none.
             "flow_bias": self._flow_bias.as_dict(),
+            "flow_bias_entities": {k: self.effective_config.get(k) or None for k in flow_lift.FLOW_BIAS_ENTITIES},
             "updated_at": dt_util.now().isoformat(),
         }
 
@@ -5690,7 +5698,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if previous_state is None or previous_time is None or power is None:
             return None
         dt_h = utc_elapsed_seconds(now, previous_time) / 3600.0
-        if dt_h < HOUSE_LOSS_MIN_SAMPLE_HOURS or dt_h > HOUSE_LOSS_MAX_SAMPLE_HOURS:
+        if dt_h < HOUSE_LOSS_MIN_SAMPLE_HOURS or dt_h > max(
+            HOUSE_LOSS_MAX_SAMPLE_HOURS, 1.25 * self._config.optimization_interval / 60.0):
             return None
         return FabricInterval(previous_state, previous_time, now, dt_h, power)
 
@@ -6374,6 +6383,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
             # A step-response experiment overrides the plan for its duration.
             await self._run_system_identification(prices)
+            self.update_interval = timedelta(minutes=sysid.experiment_interval(
+                self._config.optimization_interval, self._sysid.phase))
             self._adopt_system_identification()
 
             # The monthly fuse right-sizing what-if (#3); rate-limited to

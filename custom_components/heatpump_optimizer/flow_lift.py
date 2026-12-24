@@ -37,6 +37,8 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
+from collections.abc import Iterable
+from . import const
 from .const import (
     CONF_HEAT_PUMP_RETURN_TEMP_ENTITY,
     CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,
@@ -192,11 +194,10 @@ class ChargeOffset:
         """Load a stored window whole; one sample non-finite or outside
         [0, FLOW_SUPPLY_MAX_C] leaves the learner empty, at its prior."""
         try:
-            got = [float(x) for x in data][-CHARGE_OFFSET_WINDOW:]
+            got = [float(x) for x in data]
         except (TypeError, ValueError):
-            return
-        if all(0.0 <= x <= FLOW_SUPPLY_MAX_C for x in got):
-            self.samples = got
+            got = []
+        self.samples = got[-CHARGE_OFFSET_WINDOW:] if all(0.0 <= x <= FLOW_SUPPLY_MAX_C for x in got) else []
 
 
 def coupling_phi_sample(c_w_kwh_k: float, d_wood_k_per_h: float, q_wood_loss_kw: float, wood_draw_kw: float,
@@ -234,7 +235,7 @@ def coupling_sample(
         charging_outlet_c(state.buffer_tank_temperature, offset, p.pump_max_outlet_c), state.wood_tank_temperature)
 
 #: A wood-tank reading older than this, hours, no longer anchors a rate.
-COUPLING_ANCHOR_MAX_H = 1.0
+COUPLING_ANCHOR_MAX_H = 2.5
 
 
 @dataclass
@@ -280,11 +281,20 @@ class CouplingShare:
     def restore(self, data: Any) -> None:
         """Load a stored window whole; one sample non-finite or outside [0, 1] leaves it empty."""
         try:
-            got = [float(x) for x in data][-CHARGE_OFFSET_WINDOW:]
+            got = [float(x) for x in data]
         except (TypeError, ValueError):
-            return
-        if all(0.0 <= x <= 1.0 for x in got):
-            self.samples = got
+            got = []
+        self.samples = got[-CHARGE_OFFSET_WINDOW:] if all(0.0 <= x <= 1.0 for x in got) else []
+
+
+#: The parts of the learned flow bias each entity's readings were folded into.
+FLOW_BIAS_ENTITIES: dict[str, tuple[str, ...]] = {
+    const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: ("bias_k", "samples", "charge_space", "charge_dhw", "coupling"),
+    const.CONF_BUFFER_TANK_TEMP_ENTITY: ("charge_space", "coupling"),
+    const.CONF_DHW_TEMP_ENTITY: ("charge_dhw",),
+    const.CONF_WOOD_TANK_TOP_ENTITY: ("coupling",),
+    const.CONF_WOOD_TANK_BOTTOM_ENTITY: ("coupling",),
+}
 
 
 @dataclass
@@ -443,6 +453,12 @@ class FlowCurveBias:
         if rate is None or dhw_share > share_limit or power_kw is None or heat_kw is None or detector.heating():
             return
         self.coupling.observe_share(coupling_sample(plant[0], plant[1], state, power_kw, heat_kw, rate))
+
+    def void(self, parts: Iterable[str]) -> None:
+        """Return each named part to its unlearned state."""
+        fresh = FlowCurveBias()
+        for part in parts:
+            setattr(self, part, getattr(fresh, part))
 
     # -- persistence --------------------------------------------------------
 

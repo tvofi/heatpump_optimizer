@@ -272,15 +272,19 @@ JOINT_GAINS_MIN_SAMPLES = 192.0
 #: Minimum variance of indoor-outdoor ``dT`` (K^2, i.e. sd >= 2.0 K) required for
 #: ``UA`` and ``G`` to separate cleanly in the joint regression.
 JOINT_GAINS_MIN_DT_VAR = 4.0
+#: The longest step back to the instrument reading, hours (the longest sample).
+JOINT_GAINS_MAX_LAG_H = 2.5
 
 
 class JointGainsMoments:
-    """Decayed sufficient statistics of ``z = G_true - UA_true * dT`` per coordinator."""
+    """Decayed sums per hour of day of ``z = G(hour) - UA * dT``: ``(1, dT, w, z, w*dT, w*z)``,
+    ``w`` the dT one interval earlier, whose reading noise ``z`` does not hold."""
 
-    __slots__ = ("n", "x", "xx", "y", "xy")
+    __slots__ = ("hours", "last")
 
     def __init__(self) -> None:
-        self.n = self.x = self.xx = self.y = self.xy = 0.0
+        self.hours = np.zeros((24, 6))
+        self.last: tuple[datetime, float] | None = None
 
 
 _JOINT_MOMENTS: WeakKeyDictionary[Any, JointGainsMoments] = WeakKeyDictionary()
@@ -325,33 +329,31 @@ def fold_joint_heat_loss_and_gains(
     z = residual * capacity / dt_h - base_u * scale * delta_t + g_cur
     if not np.isfinite(z):
         return None
-    w = JOINT_GAINS_DECAY
-    moments.n = w * moments.n + 1.0
-    moments.x = w * moments.x + delta_t
-    moments.xx = w * moments.xx + delta_t * delta_t
-    moments.y = w * moments.y + z
-    moments.xy = w * moments.xy + delta_t * z
-    if moments.n < JOINT_GAINS_MIN_SAMPLES:
+    last, moments.last = moments.last, (previous_time, delta_t)
+    if last is None or not 0.0 < (previous_time - last[0]).total_seconds() / 3600.0 <= JOINT_GAINS_MAX_LAG_H:
         return None
-    mx, my = moments.x / moments.n, moments.y / moments.n
-    var_x = moments.xx / moments.n - mx * mx
-    if var_x < JOINT_GAINS_MIN_DT_VAR:
+    lag = last[1]
+    moments.hours *= JOINT_GAINS_DECAY
+    moments.hours[hour] += (1.0, delta_t, lag, z, lag * delta_t, lag * z)
+    if moments.hours[:, 0].sum() < JOINT_GAINS_MIN_SAMPLES:
         return None
-    cov_xy = moments.xy / moments.n - mx * my
-    ua_hat = -cov_xy / var_x
-    g_hat = my + ua_hat * mx
-    if not (np.isfinite(ua_hat) and np.isfinite(g_hat)):
+    seen = moments.hours[:, 0] > 0.0
+    n, x, lx, y, lxx, lxy = moments.hours[seen].T
+    spread = float((lxx - lx * x / n).sum() / n.sum())
+    if spread < JOINT_GAINS_MIN_DT_VAR:
+        return None
+    ua_hat = -float((lxy - lx * y / n).sum() / n.sum()) / spread
+    g_hat = (y + ua_hat * x) / n
+    if not (np.isfinite(ua_hat) and np.isfinite(g_hat).all()):
         return None
     target_scale = float(np.clip(ua_hat / base_u, HOUSE_HEAT_LOSS_SCALE_MIN, HOUSE_HEAT_LOSS_SCALE_MAX))
-    new_scale = float(scale + HOUSE_LOSS_ALPHA * (target_scale - scale))
+    old = np.array([g0] * 24 if profile is None else profile, dtype=float)
     g_hi = _internal_gains_ceiling(params)
-    g_level = float(np.clip(g_hat, 0.0, g_hi))
-    if profile is None:
-        new_profile = [g_level] * 24
-    else:
-        shift = g_level - float(np.mean(profile))
-        new_profile = [float(np.clip(v + HOUSE_LOSS_ALPHA * shift, 0.0, g_hi)) for v in profile]
-    return new_scale, new_profile
+    level = float(np.clip((n * g_hat).sum() / n.sum(), 0.0, g_hi))
+    target = old + level - float(np.average(old[seen], weights=n))
+    target[seen] = np.clip(g_hat, 0.0, g_hi)
+    new_profile = np.clip(old + HOUSE_LOSS_ALPHA * (target - old), 0.0, g_hi)
+    return float(scale + HOUSE_LOSS_ALPHA * (target_scale - scale)), [float(v) for v in new_profile]
 
 
 def fold_house_heat_loss_step(
