@@ -1,2 +1,3 @@
 1798102686 INIT r12-ciproxy-test-barriers-r4-7ed69ac4
 1798102815 HB alive
+1798103040 CKPT r4 driver launched: three lanes, record publishing snapshot 6bb4413bf21c
