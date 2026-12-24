@@ -19,6 +19,16 @@
     "old": "    if not entity_id or not new:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=29."
   },
+  "custom_components/heatpump_optimizer/scenario_offer.py:async_backfill_entry BOOLOP 316f8d8f": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        if cur is not None and _BACKFILL_TASKS.get(entry) is cur:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if cur is not None or _BACKFILL_TASKS.get(entry) is cur:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/services.py:_refuse_shared_entity BOOLOP b608f86e": {
+    "killed_by": "tests/features_surface.py",
+    "old": "            other = next((k for k, v in stored.items() if v == entity_id and k != key), key)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`other = next((k for k, v in stored.items() if v == entity_id or k != key), key)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/zone_groups.py:_check_house GUARD_OFF 81ab99eb": {
     "killed_by": "tests/features_inputs.py",
     "old": "        if not 0.0 < total < math.inf:",

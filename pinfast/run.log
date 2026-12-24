@@ -58,3 +58,6 @@
 18:04:50 KILLED custom_components/heatpump_optimizer/zone_groups.py:153 GUARD_OFF by tests/features_inputs.py (42s): the reader refuses each payload one step outside a rule, naming the rule
 18:04:50 KILLED custom_components/heatpump_optimizer/zone_groups.py:227 GUARD_OFF by tests/features_inputs.py (41s): the reader refuses each payload one step outside a rule, naming the rule
 18:05:26 KILLED custom_components/heatpump_optimizer/zone_groups.py:260 GUARD_OFF by tests/features_inputs.py (40s): the reader refuses each payload one step outside a rule, naming the rule
+18:07:36 harmless comment under tests/features_surface.py: LIVES 87s
+18:07:36 KILLED custom_components/heatpump_optimizer/scenario_offer.py:643 BOOLOP by tests/features_surface.py (79s): a superseded backfill leaves the newer one's row (#4469)
+18:07:36 KILLED custom_components/heatpump_optimizer/services.py:984 BOOLOP by tests/features_surface.py (86s): assign_entity lead: a sensor the options page calls shared with a room heat source is refused, naming the slot that holds it; its own sensor, no source, a clear
