@@ -12,6 +12,7 @@
     "tests/config_flow_steps.py",
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
+    "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_inputs.py",
@@ -33,7 +34,6 @@
    "not_run": [
     "tests/doc_claims.py",
     "tests/entities.py",
-    "tests/env_drift.py",
     "tests/harness_headers.py"
    ]
   }
