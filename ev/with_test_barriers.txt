@@ -1,0 +1,5 @@
+Reviewer's sliced run of the one check in tests/entities.py; occurrences of each plant's anchor in coordinator.py.
+972eba5a alone:           actuate anchor 1, new-fence anchor 1; check passes
+972eba5a with 060eeb51:   actuate anchor 0, new-fence anchor 0; check FAILS
+  tail={... 'actuate': set() ...} new_fence=set()
+git merge-tree of the two: CONFLICT (content) in tests/features_cycle.py

@@ -1,0 +1,5 @@
+25 open pull request heads tested
+ae205e4972 is-ancestor rc=1
+190613f137 is-ancestor rc=1
+da7d20be5e is-ancestor rc=1
+bd5117ce66 is-ancestor rc=1
