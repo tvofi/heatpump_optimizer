@@ -4,3 +4,4 @@
 1798105786 CKPT tests, tools and docs converted; new pins next snapshot cc51f16b55da
 1798106155 HB alive
 1798106226 CKPT score +0.0219 against the base, no layer violation; suites running snapshot aa037fd44dd7
+1798106695 CKPT exact-value pins written; scoped gate running snapshot a7014c133164
