@@ -84,3 +84,4 @@
 19:34:14 KILLED custom_components/heatpump_optimizer/freq_control.py:123 GUARD_OFF by tests/config_flow_steps.py (49s): {'compressor_modulation': 'on_off'} over {'compressor_freq_entity': 'number.hz', 'freq_control_mode': 'control'}: refused
 19:34:14 KILLED custom_components/heatpump_optimizer/inputs.py:960 BOOLOP by tests/config_flow_steps.py (49s): clearing pv_production_entity sticks once the manager validates the post; the same clear without the schema call clears pv_production_entity (the old path); cle
 19:34:16 KILLED custom_components/heatpump_optimizer/services.py:1060 GUARD_OFF by tests/config_flow_steps.py (45s): assign_entity switch.c on every entry: assign_entity_duplicate
+19:34:34 KILLED custom_components/heatpump_optimizer/settings_index.py:154 GUARD_OFF by tests/config_flow_steps.py (47s): a stored value out of range is named by label and by the range declared, not widened; a range is written as both ends, one end, options, or not at all
