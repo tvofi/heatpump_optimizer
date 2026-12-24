@@ -3,3 +3,5 @@ baseline=72bbd506fb82a6de13ddf0c3c8f19e3e35a40bc1
 pythonpath=tests/hastub
 == features_plan: head rc=1 ok=0 FAIL=0 last: AttributeError: 'types.SimpleNamespace' object has no attribute 'evaluations'
 == features_plan: baseline rc=0 ok=0 FAIL=0
+== typing_ruler: head rc=1 ok=0 FAIL=0 last: 1 of 12 typing-ruler source checks FAILED
+== typing_ruler: baseline rc=0 ok=0 FAIL=0
