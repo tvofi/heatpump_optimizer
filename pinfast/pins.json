@@ -29,6 +29,11 @@
     "old": "    if isinstance(val, (dict, list)) or (type(val) is int and val.bit_length() > 63):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=3."
   },
+  "custom_components/heatpump_optimizer/assistant.py:_shown_value RETURN_DEL eee14e15": {
+    "killed_by": "tests/assistant.py",
+    "old": "    return val",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/freq_control.py:modulation_errors BOOLOP 029dc040": {
     "killed_by": "tests/assistant.py",
     "old": "    if stands_down_on_off({**current, **submit}) and not stands_down_on_off(current):",
