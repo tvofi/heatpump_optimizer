@@ -1,0 +1,7 @@
+head=ba761dca0eb1a6d86cfaad6dbaa9696eb397ae89
+main=dc1c212439389e7d4ab7e29e49026b847fb2b64c
+merged-tree=c2b68eec994c677ff1027237deba74a3b0c75262
+planned: setup-git python-version venv pip-install host-probe node-version strace-version derive-closures closures-check no-copies
+closures check: without --partial (run as a pull_request with base main; PYTHONPATH=tests/hastub; homeassistant never installed)
+setup-git rc=0 seconds=2
+VERDICT: INCOMPLETE

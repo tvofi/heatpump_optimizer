@@ -1,0 +1,27 @@
+background git finished (or cap reached)
+Merge made by the 'ort' strategy.
+ RELEASE_NOTES.md                                   | 33 ++++++++++++++++++++++
+ VERSION                                            |  2 +-
+ custom_components/heatpump_optimizer/manifest.json |  2 +-
+ .../www/heatpump-optimizer-card.js                 |  2 +-
+ dev/audit/rounds/round4/D6/claims.json             |  2 +-
+ dev/audit/rounds/round4/D6/claims.md               |  2 +-
+ dev/programme/delivery/4845.md                     |  2 +-
+ dev/programme/delivery/4885.md                     |  2 +-
+ dev/programme/delivery/4888.md                     |  2 +-
+ dev/programme/delivery/4899.md                     |  2 +-
+ dev/programme/delivery/4908.md                     |  2 +-
+ dev/programme/delivery/4911.md                     |  2 +-
+ dev/programme/delivery/4915.md                     |  1 +
+ dev/programme/delivery/4916.md                     |  1 +
+ dev/programme/delivery/4917.md                     |  1 +
+ tests/golden/card_claimed_drift.txt                |  4 +--
+ tests/golden/claimed_drift.txt                     |  4 +--
+ 17 files changed, 51 insertions(+), 15 deletions(-)
+ create mode 100644 dev/programme/delivery/4915.md
+ create mode 100644 dev/programme/delivery/4916.md
+ create mode 100644 dev/programme/delivery/4917.md
+HEAD=1ebc892ddd10e7f3ff22404b6fc758207dfc5b25
+parents: 1ebc892ddd10e7f3ff22404b6fc758207dfc5b25 ba761dca0eb1a6d86cfaad6dbaa9696eb397ae89 dc1c212439389e7d4ab7e29e49026b847fb2b64c
+tree: c2b68eec994c677ff1027237deba74a3b0c75262
+shallow: false

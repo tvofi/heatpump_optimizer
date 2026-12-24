@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/grid_fee.py:_day_covered_seconds CLAMP_DROP f175ae00",
-  "killed_by": "tests/guard_pins.py",
-  "old": "            hit_h += max(0.0, min(h1, s_hi) - max(h0, s_lo))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`hit_h += (0.0)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=3. Each of the 3 sites under this anchor was killed."
-}

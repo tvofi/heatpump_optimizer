@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_schedule.py:hour_in_windows BOOLOP 72505790",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        if end >= 24.0 and h >= start:",
-  "reason": "Recorded by `mutation_table.py --drain`: BOOLOP (`if end >= 24.0 or h >= start:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
-}
