@@ -26,3 +26,4 @@
 1798069670 HB arch_score rerun, then handoff
 1798069943 HB alive
 1798070072 HB arch_score with fork workers
+1798070422 HB arch_score passing its hang
