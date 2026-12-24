@@ -26,3 +26,4 @@
 1798088236 CKPT entities 3293 checks pass on c3e7df89; quiet stress rerun going, then handoff snapshot f130f3054e25
 1798088596 HB alive
 1798089301 HB DONE handoff/r12-fix-nzone-schema-r2 c3e7df89ee58c2aad250d25cb72a194830b4da29, body 112d1503. handoff/r12-fix-nzone-schema ca6960e5 is another seat's repair of the same cause; the config-read census in tests/entities.py refuses it. Take one.
+1798089305 DONE finished
