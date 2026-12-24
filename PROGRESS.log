@@ -8,3 +8,4 @@
 1798147631 HB alive
 1798147818 CKPT STEP: features_plan rc=1 ok=0 FAIL=0 snapshot 67e5d3ab5dcf
 1798147878 CKPT STEP: typing_ruler rc=1 ok=0 FAIL=0 snapshot aa5a0f6841bb
+1798147967 CKPT STEP: class_ratchet rc=0 ok=27 FAIL=0 snapshot ab067f561d4f
