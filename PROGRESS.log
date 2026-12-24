@@ -76,3 +76,4 @@
 1798111060 CKPT handoff moved to e64103d8 on the 740a5e5f base, checks green, closures recorded; next: one delta merge of r12-batch-a 324ee832 snapshot b28b921ea298
 1798111171 HB batch-a merge: #4552 was fixed twice, taking batch-a's; #17 capacity envelope was fixed two ways (#4653 floor temperature, D2-s2-02 outlet), combining so neither corrects twice
 1798111543 HB alive
+1798111549 INBOX acked through 4
