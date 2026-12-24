@@ -1,0 +1,44 @@
+Class counts, recorded against measured.
+
+At b78926586b:
+N-silent-zero recorded 52 measured 52 rc 0  32s
+N-solve-recompute recorded 29 measured 29 rc 0  12s
+N-stale-step-actuation recorded 26 measured 26 rc 0  122s
+N-staleness recorded 14 measured 14 rc 0  6s
+N-step-grid recorded 1 measured 1 rc 0  28s
+N-swallowed-failure recorded 54 measured 54 rc 0  17s
+P1 recorded 75 measured 75 rc 0  20s
+P11 recorded 19 measured 19 rc 0  43s
+b78926586b ok D5 mode=cells seats=10 universe=1147 [s1:17f/0loc/0u, s2:571f/0loc/4135u, s3:122f/0loc/4130u, s4:66f/0loc/4385u, s5:103f/0loc/3919u, s6:116f/0loc/4011u, s7:1f/0loc/4468u, s8:34f/0loc/4005u, s9:69f/0loc/3894u, s10:65f/0loc/4012u]
+
+Structure budgets at b78926586b:
+21 budgets; 21 measured equal; not equal (recorded, measured): {} ; 339 s
+
+At ff96729efb (the N-staleness line there was a missing import path in the run, not a count; it is measured above):
+I2 recorded 0 measured 0 rc 0  118s
+N-dropped-refresh recorded 0 measured 0 rc 0  12s
+N-finally-return recorded 0 TIMEOUT
+N-instrument-locator recorded 0 measured 0 rc 0  6s
+N-leaf-imports-solver recorded 0 measured 0 rc 0  94s
+N-mode-coupled-write recorded 0 measured 0 rc 0  9s
+N-objective-as-money recorded 0 measured 0 rc 0  1s
+N-order-coupling recorded 5 measured 5 rc 0  14s
+N-orphan-doc recorded 0 measured 0 rc 0  0s
+N-record-before-send recorded 3 measured 3 rc 0  7s
+N-registry-leak recorded 1 measured 1 rc 0  81s
+N-restore-race recorded 17 measured 17 rc 0  9s
+N-silent-zero recorded 52 measured 52 rc 0  34s
+N-solve-recompute recorded 29 measured 29 rc 0  10s
+N-stale-step-actuation recorded 26 measured 26 rc 0  77s
+N-staleness recorded 14 measured 0 rc 1 <--  heatpump_optimizer import const
+N-step-grid recorded 1 measured 1 rc 0  22s
+N-swallowed-failure recorded 54 measured 54 rc 0  25s
+N-unbudgeted-background recorded 1 measured 1 rc 0  5s
+N-uncleared-issue recorded 10 measured 10 rc 0  9s
+N-unreleased-hold recorded 1 measured 1 rc 0  12s
+N-untracked-task recorded 9 measured 9 rc 0  17s
+N-vocabulary-drift recorded 0 measured 0 rc 0  0s
+P1 recorded 75 measured 75 rc 0  15s
+P11 recorded 19 measured 19 rc 0  27s
+P2 recorded 33 TIMEOUT
+P7 recorded 31 measured 31 rc 0  33s
