@@ -84,3 +84,4 @@
 1798090987 CKPT ran selftest:beatd rc=1 snapshot 382f26be8de8
 1798090991 CKPT ran selftest:update-pr rc=1 snapshot edbf09542888
 1798091010 CKPT ran selftest:selftest-scope rc=1 snapshot 9ff48bf35a69
+1798091051 CKPT ran selftest:selftest-scope-mutants rc=1 snapshot 69522698c5ee
