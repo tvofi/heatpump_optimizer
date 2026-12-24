@@ -14,7 +14,7 @@ from __future__ import annotations
 import sys
 from datetime import datetime, timedelta, timezone
 
-from harness import FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, minutes_ago, with_config
+from harness import FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, minutes_ago, with_config, with_rows, horizon as _rows_horizon
 from profiles import solve_inputs  # noqa: E402
 
 import numpy as np
@@ -40466,7 +40466,7 @@ R.check(
     f"space {_ah_space_why} dhw {_ah_dhw_why}",
 )
 _ah_sched = _ah_sensor.DHWScheduleSensor.__new__(_ah_sensor.DHWScheduleSensor)
-_ah_sched.coordinator = type("C", (), {"data": {"dhw_schedule": [{"dhw_power": 0.07}]}})()
+_ah_sched.coordinator = type("C", (), {"data": {"horizon": {"dhw_power": [0.07]}}})()
 R.check(
     "the DHW schedule sensor counts periods only from the plan's own slots "
     "(D8-s1-01): a raw draw of 0.07 kW does not say whether the pump runs",
@@ -44118,7 +44118,7 @@ _coord284._optimization_result = _OR283(
     dhw_temp_trajectory=[50.0] * (_n284 + 1),
     solar_gain_trajectory=[0.1] * _n284,
 )
-_data284 = _coord284._build_data_dict()
+_data284 = with_rows(_coord284._build_data_dict())
 _sched284 = _data284.get("schedule") or []
 _dhw284 = _data284.get("dhw_schedule") or []
 _forecast284 = (_data284.get("space_plan") or {}).get("forecast") or []
@@ -44176,7 +44176,7 @@ _res_s3 = _OR283(
 # supplies the value it is meant to check pins nothing (tests/README).
 _views_s3 = plan_views_of(_coord284, _res_s3)
 _solved_s3 = solved_slice(_res_s3, {"dhw_heating_active": True}, params=_coord284._thermal_params, dhw_accuracy=_coord284._dhw_accuracy)
-_unsolved_s3 = _s3_pp.unsolved_payload({})
+_unsolved_s3 = with_rows(_s3_pp.unsolved_payload({}))
 
 R.check(
     "the plan views spread into the solved half are non-empty, so the key-set "
@@ -75432,10 +75432,10 @@ def _ux4_payload(**over):
         "insight": {},
         "savings_months": [],
         "min_temperature": 19.0,
-        "schedule": [
+        "horizon": _rows_horizon(schedule=[
             {"time": "2026-10-03T02:00:00+02:00", "room_temp": 20.4},
             {"time": "2026-10-03T06:00:00+02:00", "room_temp": 20.1},
-        ],
+        ]),
         "input_problems": [],
         "plan_stale": False,
         "plan_age_minutes": 12.0,
@@ -75448,10 +75448,10 @@ def _ux4_payload(**over):
 def _ux4_cold(low, floor=19.0):
     return _ux4_payload(
         min_temperature=floor,
-        schedule=[
+        horizon=_rows_horizon(schedule=[
             {"time": "2026-10-03T02:00:00+02:00", "room_temp": 20.4},
             {"time": "2026-10-03T06:00:00+02:00", "room_temp": low},
-        ],
+        ]),
     )
 
 
@@ -75564,7 +75564,7 @@ async def _ux4_scenarios_frozen():
         insight={"monthly_report": {"month": "2026-09", "total_sek": 612.0}},
         savings_months=[{"month": "2026-09", "savings_sek": 148.0, "savings_pct": 19.0}],
         min_temperature=19.0,
-        schedule=[{"time": "2026-10-03T06:00:00+02:00", "room_temp": 18.5}],
+        horizon=_rows_horizon(schedule=[{"time": "2026-10-03T06:00:00+02:00", "room_temp": 18.5}]),
         input_problems=_ux4_stale("indoor")["input_problems"],
         plan_stale=True,
         manual_plan=_ux4_released()["manual_plan"],
@@ -75572,7 +75572,7 @@ async def _ux4_scenarios_frozen():
     # the signals arrive one at a time, each added to the ones before it
     stage = _ux4_payload()
     sent = []
-    for keys in (("insight", "savings_months"), ("schedule",), ("input_problems",),
+    for keys in (("insight", "savings_months"), ("horizon",), ("input_problems",),
                  ("plan_stale",), ("manual_plan",)):
         stage = {**stage, **{k: every[k] for k in keys}}
         sent.append(await rig.feed(stage))
@@ -75588,8 +75588,8 @@ async def _ux4_scenarios_frozen():
     rig = _Ux4Rig("ux4_blank")
     await rig.load()
     out["blank_steps"] = await rig.feed(_ux4_payload(
-        schedule=[{"time": "2026-10-03T02:00:00+02:00", "room_temp": None}, {"time": "x"}]))
-    out["blank_none"] = await rig.feed(_ux4_payload(schedule=[]))
+        horizon=_rows_horizon(schedule=[{"time": "2026-10-03T02:00:00+02:00", "room_temp": None}, {"time": "x"}])))
+    out["blank_none"] = await rig.feed(_ux4_payload(horizon={}))
 
     # -- what the store holds: its version, and only text read back from it ----
     rig = _Ux4Rig("ux4_disk")
@@ -76606,10 +76606,7 @@ from heatpump_optimizer.optimizer import (  # noqa: E402
 from heatpump_optimizer.away import AwayState as _Ux5Away  # noqa: E402
 from heatpump_optimizer.coordinator import _fold_away as _ux5_fold  # noqa: E402
 from heatpump_optimizer.narrative import ZERO_ENERGY_REASONS as _UX5_ZERO  # noqa: E402
-from heatpump_optimizer.notifier import (  # noqa: E402
-    _comfort as _ux5_comfort,
-    _comfort_cause as _ux5_cause,
-)
+from heatpump_optimizer.notifier import _comfort as _ux5_comfort  # noqa: E402
 
 
 def _ux5_idle_reason(i, power, *context):
@@ -76692,20 +76689,20 @@ R.check(
 )
 _ux5_cold = {
     "min_temperature": 19.0,
-    "schedule": [{"time": "2026-10-03T06:00:00+02:00", "room_temp": 18.6}],
-    "space_plan": {"forecast": [
-        {"t": "2026-10-03T06:00:00+02:00", "reason": "idle_fuse"},
-    ]},
+    "horizon": _rows_horizon(
+        schedule=[{"time": "2026-10-03T06:00:00+02:00", "room_temp": 18.6}],
+        space=[{"t": "2026-10-03T06:00:00+02:00", "reason": "idle_fuse"}],
+    ),
 }
 _ux5_occ = _ux5_comfort(_ux5_cold)
 _ux5_plain_evt = _ux5_comfort({
     "min_temperature": 19.0,
-    "schedule": [{"time": "2026-10-03T06:00:00+02:00", "room_temp": 18.6}],
+    "horizon": _rows_horizon(schedule=[{"time": "2026-10-03T06:00:00+02:00", "room_temp": 18.6}]),
 })
 _ux5_ok = _ux5_comfort({
     "min_temperature": 19.0,
-    "schedule": [{"time": "2026-10-03T06:00:00+02:00", "room_temp": 19.0}],
-    "space_plan": {"forecast": [{"t": "2026-10-03T06:00:00+02:00", "reason": "idle_fuse"}]},
+    "horizon": _rows_horizon(schedule=[{"time": "2026-10-03T06:00:00+02:00", "room_temp": 19.0}],
+                             space=[{"t": "2026-10-03T06:00:00+02:00", "reason": "idle_fuse"}]),
 })
 R.check(
     "UX-5 the comfort event names the coldest step's reason, and a plan with "
@@ -76917,14 +76914,17 @@ _ok, _got = _ux5_call(
 R.check("UX-5 a setback equal to the floor does not name a second one",
         _ok and isinstance(_got, dict) and "configured_min_temperature" not in _got, str(_got))
 _when = "2026-10-03T06:00:00+02:00"
-_ok, _got = _ux5_call(_ux5_cause, {"space_plan": None}, _when)
-R.check("UX-5 a plan that is not a dict has no cause", _ok and _got is None, str(_got))
-_ok, _got = _ux5_call(_ux5_cause, {"space_plan": {"forecast": [
-    None, {"t": "other", "reason": "idle"}]}}, _when)
-R.check("UX-5 a non-dict forecast step is skipped", _ok and _got is None, str(_got))
-_ok, _got = _ux5_call(_ux5_cause, {"space_plan": {"forecast": [
-    {"t": _when, "reason": ""}]}}, _when)
-R.check("UX-5 an empty reason is no cause", _ok and _got is None, str(_got))
+_ok, _got = _ux5_call(_ux5_comfort, {"min_temperature": 19.0})
+R.check("UX-5 a payload with no horizon says nothing", _ok and _got is None, str(_got))
+_ok, _got = _ux5_call(_ux5_comfort, {"min_temperature": 19.0, "horizon": _rows_horizon(space=[
+    {"t": "other", "room": 18.9, "reason": "idle"},
+    {"t": _when, "room": 18.0, "reason": None}])})
+R.check("UX-5 another step's reason is not the coldest step's cause",
+        _ok and (_got["comfort"].data["at"], _got["comfort"].data["cause"]) == (_when, None), str(_got))
+_ok, _got = _ux5_call(_ux5_comfort, {"min_temperature": 19.0, "horizon": _rows_horizon(space=[
+    {"t": _when, "room": 18.0, "reason": ""}])})
+R.check("UX-5 an empty reason is no cause",
+        _ok and _got["comfort"].data["cause"] is None, str(_got))
 
 
 # -- R9-DBG-1 (#1939): the debug collector -------------------------------------
@@ -95890,8 +95890,8 @@ R.check(
 # two zones (OptimizationResult.zone_trajectories): a one-zone solve fills
 # both trajectories with the room's, which is no floor. Null control: the
 # two-zone entry's rows carry them.
-_zg_rows_one = (_pm_svc_one.runtime_data.data or {}).get("schedule") or []
-_zg_rows_two = (_pm_svc_two.runtime_data.data or {}).get("schedule") or []
+_zg_rows_one = with_rows(_pm_svc_one.runtime_data.data or {})["schedule"]
+_zg_rows_two = with_rows(_pm_svc_two.runtime_data.data or {})["schedule"]
 R.check(
     "R11-LATE-P2-ZONE-GATE: a single-zone plan's schedule rows publish no "
     "zone temperature",
