@@ -5,7 +5,7 @@ target=4ef3fe42486c2c7b323f8f04929d6498e7872b9f
 main=6f2a57ea021bb4e11cbdec687351f96efcf7078d
 tree=f2897fe6a18d22d3742f0b5be1f35ed6fd8d7d74
 
-env_drift: NOT RUN
+env_drift: NOT RUN to its end yet: running for 3 min, last line: ==========================================================================
 stress: NOT RUN
 
 NOTE the plan names no closures, no coverage, no mutation: ask another record or GitHub for these
