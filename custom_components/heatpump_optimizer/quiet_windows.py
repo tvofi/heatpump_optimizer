@@ -411,7 +411,7 @@ def measured_ceiling_kw(
     :func:`_within_nameplate`, so one the nameplate does not admit falls
     through to the next source.
     """
-    from .thermal_model import on_threshold_of
+    from .thermal_model import ThermalParameters, on_threshold_kw
 
     if get_state is None or p_max <= 0.0:
         return None
@@ -424,7 +424,7 @@ def measured_ceiling_kw(
     if isinstance(power_id, str) and power_id:
         kw = _within_nameplate(_power_entity_kw(power_id, get_state, reader=r), float(p_max))
         if kw is not None:
-            return kw if kw >= on_threshold_of(cfg.heat_pump_min_power) else None
+            return kw if kw >= on_threshold_kw(ThermalParameters.from_config(config)) else None
     hz, _, hz_max, _ = freq_control.resolve_reading(
         config.get(CONF_COMPRESSOR_FREQ_ENTITY),
         config.get(CONF_COMPRESSOR_FREQ_SENSOR),

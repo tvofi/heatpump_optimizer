@@ -1966,12 +1966,7 @@ def on_threshold_kw(params: ThermalParameters) -> float:
     ledger, the start counter) take this over the learned idle draw,
     ``draw_range.meter_on_kw``; readers of the plan take ``planned_draw_runs``.
     """
-    return on_threshold_of(params.min_electrical_power)
-
-
-def on_threshold_of(min_electrical_kw: float) -> float:
-    """:func:`on_threshold_kw` of a minimum electrical power, for a caller without the parameters."""
-    return max(MIN_RUNNING_DRAW_KW, float(min_electrical_kw) * 0.5)
+    return max(MIN_RUNNING_DRAW_KW, float(params.min_electrical_power) * 0.5)
 
 
 def immersion_level_kw(params: ThermalParameters) -> float:

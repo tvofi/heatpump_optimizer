@@ -173,6 +173,20 @@ class ExternalHeatObservation:
     plant: ThermalParameters | None = None
     pump_heat_kw: float | None = None
 
+    def pump_idle(self, idle_kw: float) -> bool | None:
+        """Whether the compressor is off, or ``None`` when nothing measured says.
+
+        Only a measurement answers "off": the meter, else the compressor
+        frequency. A plan that commands nothing does not, because a heat pump
+        running on its own internal logic heats the tank all the same. A plan
+        that commands a draw still reads as running.
+        """
+        if self.measured_power_kw is not None:
+            return self.measured_power_kw <= idle_kw
+        if self.compressor_on is not None:
+            return not self.compressor_on
+        return False if self.commanded_power_kw > idle_kw else None
+
 
 def pump_origin_after(prev_kwh: float, prev_e: float | None, e: float, coupling_kw: float, dt_h: float) -> float:
     """The pump-origin share of the wood tank's energy: debited pro rata with
@@ -336,20 +350,6 @@ class ExternalHeatDetector:
             return None, sample
         return (float(value) - previous[1]) / dt_h, sample
 
-    def _pump_idle(self, obs: ExternalHeatObservation) -> bool | None:
-        """Whether the compressor is off, or ``None`` when nothing measured says.
-
-        Only a measurement answers "off": the meter, else the compressor
-        frequency. A plan that commands nothing does not, because a heat pump
-        running on its own internal logic heats the tank all the same. A plan
-        that commands a draw still reads as running.
-        """
-        if obs.measured_power_kw is not None:
-            return obs.measured_power_kw <= self.config.idle_power_kw
-        if obs.compressor_on is not None:
-            return not obs.compressor_on
-        return False if obs.commanded_power_kw > self.config.idle_power_kw else None
-
     # -- main entry point ---------------------------------------------------
 
     def update(self, obs: ExternalHeatObservation) -> ExternalHeatState:
@@ -401,14 +401,10 @@ class ExternalHeatDetector:
             state.source = "pending"
             return self.state
 
-        if undecided:
-            # A rise nobody can attribute: neither a confirmation nor a release.
-            if not state.active:
-                self._decay(obs.now)
-            return self.state
-
-        self._releases += 1
-        self._confirmations = 0
+        # A rise nobody can attribute is neither a confirmation nor a release.
+        if not undecided:
+            self._releases += 1
+            self._confirmations = 0
         if state.active and self._releases >= cfg.release_samples:
             self._deactivate(obs.now, source="inferred")
         elif not state.active:
@@ -429,7 +425,7 @@ class ExternalHeatDetector:
         cfg = self.config
         undecided = False
         evidence: list[str] = []
-        idle = self._pump_idle(obs)
+        idle = obs.pump_idle(cfg.idle_power_kw)
 
         for name, rate, ceiling, refused in (
             ("DHW tank", dhw_rate, obs.dhw_max_rise_c_per_h, obs.dhw_rise_refused),

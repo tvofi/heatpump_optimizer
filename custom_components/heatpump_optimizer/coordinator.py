@@ -199,7 +199,6 @@ from .const import (
 )
 from .const import finite_float
 from .inputs import (
-    record_secondary,
     UNBOUNDED,
     InputHealth,
     InputReader,
@@ -221,6 +220,7 @@ from .inputs import (
     step_bounds,
     temperature_c,
     write_setpoint_c,
+    record_secondary,
 )
 from .external_heat import (
     ExternalHeatConfig,
@@ -331,7 +331,7 @@ from .legionella import LegionellaGuard
 from .disinfection import DisinfectionSwitch
 from .curve_learning import CurveLearner, worst_zone_margin_k
 from .currency import feed_currency, figure_currency, resolve_currency
-from .drift import utc_shift
+from .drift import not_ahead, utc_shift
 from .drift import Cusum, EvidenceLog, comparable_ts, stored_instant, utc_step_starts
 from .ledger import (
     SETTLEMENT_KEYS,
@@ -6551,6 +6551,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         that are then persisted.
         """
         ctx = getattr(self, "_ctx", self)
+        self._last_optimization = not_ahead(self._last_optimization, dt_util.now())
         reader = _live_reader(self)
         self.currency = figure_currency(self.hass, price_feed(ctx._config), self.currency)
         # Read onto a copy, published whole before the first reader below;
@@ -6665,7 +6666,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # ``_learning_frozen``, which consults these.
         _mode_now = dt_util.now()
         _last_good_age = (
-            # #1299: UTC instants — a shared ZoneInfo subtracts as wall clocks.
             _utc_age_seconds(_mode_now, self._pump_mode_last_good_at) / 60.0
             if self._pump_mode_last_good_at is not None
             else None
@@ -6698,9 +6698,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # Flag level once per cycle; the listener only sees transitions.
         self._defrost_window.observe(dt_util.now(), self._pump_signals.defrosting)
 
-        record_secondary(
-            reader, ctx._config, hybrid=hybrid_source.configured(ctx._config),
-            live_fee=GridFeeSchedule.from_config(ctx._config).mode == MODE_ENTITY)
+        record_secondary(reader, ctx._config, hybrid=hybrid_source.configured(ctx._config),
+                         live_fee=GridFeeSchedule.from_config(ctx._config).mode == MODE_ENTITY)
 
         # The defrost derate's humidity bucket is resolved from this, so it has
         # to be current before anything calls compute_cop.
@@ -7579,20 +7578,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         _LOGGER.info("Commanded mixing valve target %.1f °C via %s", valve.commanded_c, entity_id)
         return False
     def _plan_age_minutes(self) -> float | None:
-        """Minutes since the last successful solve; None before the first.
-
-        A solve stamped ahead of the clock (the clock was set back) is dated
-        now, so the plan goes stale after its limit and not after the limit
-        plus the step.
-        """
+        """Minutes since the last successful solve; None before the first."""
         if self._last_optimization is None:
             return None
-        now = dt_util.now()
-        # #1299: UTC instants — a shared ZoneInfo subtracts as wall clocks.
-        age = _utc_age_seconds(now, self._last_optimization) / 60.0
-        if age < 0.0:
-            self._last_optimization, age = now, 0.0
-        return age
+        return max(0.0, _utc_age_seconds(dt_util.now(), self._last_optimization) / 60.0)
 
     def _plan_is_stale(self) -> bool:
         """True when the plan is older than three solve cycles (min 90 min)."""
