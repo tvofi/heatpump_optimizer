@@ -8879,11 +8879,12 @@
    "wave": 12,
    "resume": {
     "stage": "handoff",
-    "branch": "handoff/r12-fix-nzone-schema",
+    "branch": "fix/r12-fix-nzone-schema",
     "commit": "2d9479b74e15db7a5bca0523d4694e53dc01b3b5",
     "last_step": null,
     "next_step": "dispatch when its after edges have merged (revision 7)",
-    "note": "revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room)"
+    "note": "revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room)",
+    "pr": 4910
    }
   },
   {
@@ -10202,12 +10203,12 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-fix-money-hybrid-f",
+    "stage": "handoff",
+    "branch": "fix/r12-fix-money-hybrid-f",
     "commit": null,
     "last_step": null,
     "next_step": "dispatch fixer.md",
-    "pr": null,
+    "pr": 4911,
     "note": "plan source: plan/r12 revision 13; overlap admitted (R12-SEAM-money-settlement, R12-TEXT-docs-setup): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2)"
    },
    "prework": {},
@@ -12191,7 +12192,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "design",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
