@@ -47,3 +47,6 @@
 17:14:38 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
 17:15:06 unchanged tests/typing_ruler.py: rc=0 failed=0 29s traced
 17:31:20 unchanged tests/features_plan.py: rc=0 failed=0 1003s
+17:31:28 harmless comment under tests/features_plan.py: LIVES 1011s
+17:31:34 harmless comment under tests/assistant.py: LIVES 4s
+17:31:34 KILLED custom_components/heatpump_optimizer/assistant.py:597 GUARD_OFF by tests/assistant.py (4s): brief scalar/enum/source/size-cap guards raise ValueError; flow handles export/review/setup error branches and dynamic stored save cleanly; admin services raise
