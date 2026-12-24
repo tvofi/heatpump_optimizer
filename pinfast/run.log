@@ -33,3 +33,5 @@
 17:16:50 unchanged tests/manual_plan.py: rc=0 failed=0 8s
 17:16:58 harmless comment under tests/manual_plan.py: LIVES 8s
 17:16:58 KILLED custom_components/heatpump_optimizer/quiet_windows.py:761 BOOLOP by tests/manual_plan.py (8s): a service call whose off window overlaps hot water is refused
+17:17:40 harmless comment under tests/typing_ruler.py: LIVES 19s
+17:17:40 KILLED custom_components/heatpump_optimizer/freq_control.py:82 RETURN_DEL by tests/typing_ruler.py (20s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
