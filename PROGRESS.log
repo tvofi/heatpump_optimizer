@@ -9,3 +9,4 @@
 1798109746 INBOX acked through 1
 1798110186 CKPT still waiting on tests/mutation_table.py ratchet (budget 120 min); earlier four commands recorded snapshot 2b43354758b7
 1798111532 CKPT mutation ratchet still running snapshot 1e92362cc008
+1798112542 CKPT mutation ratchet still running (budget 120 min) snapshot 8b1a0be2f11c
