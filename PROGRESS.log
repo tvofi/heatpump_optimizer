@@ -61,3 +61,4 @@
 1798090350 CKPT ran selftest:roster-library rc=1 snapshot bfe71ccad1c7
 1798090355 CKPT ran selftest:roster-sync-reconciler rc=1 snapshot 28988a6b36db
 1798090360 CKPT ran selftest:seat-venv-recipe rc=1 snapshot 2f8c23e87277
+1798090371 CKPT ran selftest:gh-call-log-shim rc=1 snapshot b84e559473fc
