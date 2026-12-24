@@ -165,7 +165,7 @@ instrument: Show the supervised beat refusing its own fixtures rc=0
 instrument: Show the PR updater (delivery_row.sh's and pr_args.sh's self-tests) refusing its own fixtures rc=0
 instrument: Show the self-test scope (tools/ci/selftest_scope.py) refusing its own fixtures rc=0
 instrument: Show the self-test scope refusing each mutant of its trace rules rc=0
-instrument: Refuse a self-test read set the committed table misses <nr>
+instrument: Refuse a self-test read set the committed table misses rc=1
 instrument: Refuse a detached self-test whose status no step read <nr>
 ## FAIL lines
 FAIL features.py rc=1 (script: features.py)
@@ -250,3 +250,44 @@ FAIL run.sh rc=1 (script: run.sh)
       Run everything here and now with: GATE_SCOPE=full ./tests/run.sh
     
     1 TEST SCRIPT(S) FAILED
+FAIL instrument: Refuse a self-test read set the committed table misses rc=1 (script: instrument: Refuse a self-test read set the committed table misses)
+      UNMEASURED step outside-contract: this run left no trace of it
+      UNMEASURED step tick-loop: this run left no trace of it
+      UNMEASURED step heartbeat-andon: this run left no trace of it
+      UNMEASURED step beat-job-rows: this run left no trace of it
+      UNMEASURED step selftest-absorb: this run left no trace of it
+      UNMEASURED step hooks-setup: this run left no trace of it
+      UNMEASURED step offline-spy: this run left no trace of it
+      UNMEASURED step agy-local-ports: this run left no trace of it
+      UNMEASURED step throwaway-git-helper: this run left no trace of it
+      UNMEASURED step merge-train: this run left no trace of it
+      UNMEASURED step head-readiness: this run left no trace of it
+      UNMEASURED step carry-check-and-the: this run left no trace of it
+      UNMEASURED step train-launcher: this run left no trace of it
+      UNMEASURED step figure-check: this run left no trace of it
+      UNMEASURED step figure-census: this run left no trace of it
+      UNMEASURED step pin-rule: this run left no trace of it
+      UNMEASURED step github-rest-client: this run left no trace of it
+      UNMEASURED step ci-prelude: this run left no trace of it
+      UNMEASURED step ci-shards: this run left no trace of it
+      UNMEASURED step gate-predicate: this run left no trace of it
+      UNMEASURED step gate-sweep: this run left no trace of it
+      UNMEASURED step code-scanning-alert-lister: this run left no trace of it
+      UNMEASURED step ruleset-cut-over-instrument: this run left no trace of it
+      UNMEASURED step sweep-driver: this run left no trace of it
+      UNMEASURED step gantt-and-verdict-audit: this run left no trace of it
+      UNMEASURED step survivor-list: this run left no trace of it
+      UNMEASURED step mutant-router: this run left no trace of it
+      UNMEASURED step ci-probe-instrument: this run left no trace of it
+      UNMEASURED step code-scanning-wait: this run left no trace of it
+      UNMEASURED step ci-predictor: this run left no trace of it
+      UNMEASURED step local-alert-lister: this run left no trace of it
+      UNMEASURED step alert-lister-mutants: this run left no trace of it
+      UNMEASURED step prepr: this run left no trace of it
+      UNMEASURED step open-pr: this run left no trace of it
+      UNMEASURED step pr-args: this run left no trace of it
+      UNMEASURED step beatd: this run left no trace of it
+      UNMEASURED step update-pr: this run left no trace of it
+      UNMEASURED step selftest-scope: this run left no trace of it
+      UNMEASURED step selftest-scope-mutants: this run left no trace of it
+    selftest_scope check: 135 gated step(s), 135 refusal(s)
