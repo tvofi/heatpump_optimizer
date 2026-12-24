@@ -8904,6 +8904,7 @@ R.check("D2-s2-04: the ceiling repair cuts a refusing step to the power that jus
 R.section("R12-MOVE-M2: the solved half of the payload is built outside the coordinator")
 import ast as _pub_ast  # noqa: E402
 import inspect as _pub_inspect  # noqa: E402
+from dataclasses import replace as _pub_with  # noqa: E402
 from datetime import datetime as _pub_dt, timedelta as _pub_td, timezone as _pub_tz  # noqa: E402
 from heatpump_optimizer import published_plan as _pub  # noqa: E402
 from heatpump_optimizer.accuracy import AccuracyTracker as _PubAccuracy  # noqa: E402
@@ -8974,6 +8975,8 @@ _pub_before = repr((_pub_res, _pub_act))
 _pub_first, _pub_again = (solved_slice(_pub_res, _pub_act, **_pub_args) for _ in range(2))
 R.check("a two-zone plan with hot water is published as these exact rows, slots and totals",
         _pub_first == _pub_want, str({k: _pub_first.get(k) for k in _pub_want if _pub_first.get(k) != _pub_want[k]}))
+R.check("the solver's numpy leaves are published as plain numbers and lists",
+        repr(_pub_first["predictive_info"]) == repr(_pub_want["predictive_info"]), repr(_pub_first["predictive_info"]))
 R.check("one plan published twice gives equal slices and changes neither the plan nor the action",
         _pub_again == _pub_first and repr((_pub_res, _pub_act)) == _pub_before, "")
 _pub_plain = solved_slice(_pub_res, active=(False, True))
@@ -8983,6 +8986,17 @@ R.check("one zone, no action and no scored record: no floors, no band, nothing h
         and [(r["dhw_temp_lo"], r["dhw_temp_hi"]) for r in _pub_plain["dhw_plan"]["forecast"]] == [(None, None)] * 3
         and (_pub_plain["space_plan"]["active_now"], _pub_plain["dhw_plan"]["active_now"]) == (False, True)
         and _pub_plain["dhw_heating_active"] is False and "why_now" not in _pub_plain, str(_pub_plain)[:300])
+_pub_short = {name: solved_slice(_pub_with(_pub_res, **{name: [1.0]}), **_pub_args)
+              for name in ("prices", "power_schedule", "dhw_power_schedule")}
+R.check("past the end of a short list a price, a space power and a hot-water power each count as 0, never an error",
+        [_pub_short[n][p][k] for n, p, k in (
+            ("prices", "space_plan", "total_cost"), ("prices", "dhw_plan", "total_cost"),
+            ("power_schedule", "space_plan", "total_energy_kwh"), ("dhw_power_schedule", "dhw_plan", "total_energy_kwh"))]
+        == [0.37, 0.0, 0.3, 0.3]
+        and [r["dhw_power"] for r in _pub_short["dhw_power_schedule"]["schedule"]] == [1.0, 0.0, 0.0], "")
+_pub_empty = solved_slice(_pub_with(_pub_res, timestamps=[]), **_pub_args)
+R.check("a plan with no step publishes two empty plans and an empty schedule",
+        (_pub_empty["space_plan"], _pub_empty["dhw_plan"], _pub_empty["schedule"]) == ({}, {}, []), "")
 _pub_none = _pub.unsolved_payload()
 R.check("a payload with no solve carries a solved one's keys, why_now aside, each inert",
         set(_pub_none) == set(_pub_want) - {"why_now"} and _pub_none == {
