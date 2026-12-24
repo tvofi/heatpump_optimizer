@@ -1,0 +1,32 @@
+     2 starts; [(217.29, 'ABNORMAL: '), (192.7, 'ABNORMAL: '), (217.4, 'CONVERGENCE:'), (192.7, 'ABNORMAL: ')]
+separate 21.2 obj 190.984 cost 28.58 late 0.00 miss 0 descents 24 cpu 5.5
+     2 starts; [(146.89, 'ABNORMAL: '), (183.32, 'ABNORMAL: '), (147.0, 'CONVERGENCE:'), (183.32, 'ABNORMAL: ')]
+separate 21.3 obj 146.369 cost 42.73 late 9.40 miss 0 descents 24 cpu 7.6
+     2 starts; [(70.56, 'ABNORMAL: '), (53.03, 'CONVERGENCE:'), (70.64, 'ABNORMAL: '), (53.03, 'CONVERGENCE:')]
+separate 21.5 obj 51.812 cost 28.64 late 0.00 miss 0 descents 24 cpu 7.0
+     2 starts; [(52.05, 'ABNORMAL: '), (40.0, 'ABNORMAL: '), (52.12, 'CONVERGENCE:'), (40.0, 'ABNORMAL: ')]
+separate 23.0 obj 39.416 cost 28.64 late 0.00 miss 0 descents 24 cpu 6.3
+     2 starts; [(217.29, 'ABNORMAL: '), (192.7, 'ABNORMAL: ')]
+starts 21.2 obj 190.984 cost 28.58 late 0.00 miss 0 descents 24 cpu 5.9
+     2 starts; [(146.89, 'ABNORMAL: '), (183.32, 'ABNORMAL: ')]
+starts 21.3 obj 146.369 cost 42.73 late 9.40 miss 0 descents 24 cpu 6.9
+     2 starts; [(70.56, 'ABNORMAL: '), (53.03, 'CONVERGENCE:')]
+starts 21.5 obj 51.812 cost 28.64 late 0.00 miss 0 descents 24 cpu 6.4
+     2 starts; [(52.05, 'ABNORMAL: '), (40.0, 'ABNORMAL: ')]
+starts 23.0 obj 39.416 cost 28.64 late 0.00 miss 0 descents 24 cpu 5.9
+     2 starts; [(217.29, 'ABNORMAL: '), (192.7, 'ABNORMAL: '), (192.7, 'ABNORMAL: ')]
+again 21.2 obj 190.984 cost 28.58 late 0.00 miss 0 descents 22 cpu 5.1
+     2 starts; [(146.89, 'ABNORMAL: '), (183.32, 'ABNORMAL: '), (124.79, 'ABNORMAL: ')]
+again 21.3 obj 123.036 cost 28.60 late 0.00 miss 0 descents 22 cpu 6.2
+     2 starts; [(70.56, 'ABNORMAL: '), (53.03, 'CONVERGENCE:'), (53.03, 'CONVERGENCE:')]
+again 21.5 obj 51.812 cost 28.64 late 0.00 miss 0 descents 22 cpu 6.0
+     2 starts; [(52.05, 'ABNORMAL: '), (40.0, 'ABNORMAL: '), (40.0, 'ABNORMAL: ')]
+again 23.0 obj 39.416 cost 28.64 late 0.00 miss 0 descents 22 cpu 5.5
+     2 starts; [(217.29, 'ABNORMAL: '), (196.55, 'ABNORMAL: ')]
+scaled 21.2 obj 188.379 cost 28.36 late 0.00 miss 0 descents 24 cpu 7.2
+     2 starts; [(146.89, 'ABNORMAL: '), (129.06, 'ABNORMAL: ')]
+scaled 21.3 obj 120.841 cost 28.16 late 0.00 miss 0 descents 24 cpu 7.6
+     2 starts; [(70.56, 'ABNORMAL: '), (58.32, 'ABNORMAL: ')]
+scaled 21.5 obj 50.230 cost 28.09 late 0.00 miss 0 descents 24 cpu 7.0
+     2 starts; [(52.05, 'ABNORMAL: '), (44.56, 'ABNORMAL: ')]
+scaled 23.0 obj 39.152 cost 28.37 late 0.00 miss 0 descents 24 cpu 6.4

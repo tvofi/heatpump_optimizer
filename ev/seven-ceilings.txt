@@ -1,0 +1,14 @@
+     2 starts; [(178.94, 'ABNORMAL: '), (159.69, 'ABNORMAL: ')]
+scaled 21.25 obj 151.549 cost 28.36 late 0.00 miss 0 descents 24 cpu 7.0
+     2 starts; [(120.48, 'ABNORMAL: '), (104.09, 'ABNORMAL: ')]
+scaled 21.35 obj 95.760 cost 28.11 late 0.00 miss 0 descents 24 cpu 7.1
+     2 starts; [(99.31, 'ABNORMAL: '), (84.35, 'ABNORMAL: ')]
+scaled 21.4 obj 76.076 cost 28.11 late 0.00 miss 0 descents 24 cpu 6.8
+     2 starts; [(56.22, 'ABNORMAL: '), (47.23, 'ABNORMAL: ')]
+scaled 21.6 obj 39.645 cost 28.43 late 0.00 miss 0 descents 24 cpu 7.3
+     2 starts; [(52.05, 'ABNORMAL: '), (44.56, 'ABNORMAL: ')]
+scaled 21.8 obj 39.152 cost 28.37 late 0.00 miss 0 descents 24 cpu 6.6
+     2 starts; [(52.05, 'ABNORMAL: '), (44.56, 'ABNORMAL: ')]
+scaled 22.0 obj 39.152 cost 28.37 late 0.00 miss 0 descents 24 cpu 6.3
+     2 starts; [(52.05, 'ABNORMAL: '), (44.56, 'ABNORMAL: ')]
+scaled 22.5 obj 39.152 cost 28.37 late 0.00 miss 0 descents 24 cpu 6.5
