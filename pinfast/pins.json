@@ -49,6 +49,11 @@
     "old": "    if room != held.room:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
   },
+  "custom_components/heatpump_optimizer/early_cutoff.py:on_room_event GUARD_OFF 7571a089": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "    if reason is None and _other_zone_cold(inp, limit, now):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=3."
+  },
   "custom_components/heatpump_optimizer/early_cutoff.py:threshold CLAMP_DROP 38970c7f": {
     "killed_by": "tests/features_actuation.py",
     "old": "    return max(_targets(inp, now)[0], *_planned_room(inp.plan, now, bool(inp.opt_config.zones))) + MARGIN_K",
@@ -58,5 +63,20 @@
     "killed_by": "tests/features_inputs.py",
     "old": "    if entity_id.startswith(\"climate.\"):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/manual_plan.py:ManualOverride.judge_now BOOLOP 1b02a0b3": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "        cold_room = space == PIN_OFF and (not rails or any(t < floor for t, floor in rails))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`cold_room = space == PIN_OFF or (not rails or any(t < floor for t, floor in rails))`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/pump_schedule.py:floor_rails CMP_BOUND e4becc28": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "        return [(air, floor) for group, own, floor in rows if group.emitter_share > 0.0",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return [(air, floor) for group, own, floor in rows if group.emitter_share >= 0.0`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=6."
+  },
+  "custom_components/heatpump_optimizer/pump_schedule.py:floor_rails GUARD_OFF 89ec0634": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "    if params.two_floors:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
   }
 }
