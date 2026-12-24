@@ -2392,9 +2392,13 @@ def _silent_floor_errors(saved: Mapping[str, Any], current: Mapping[str, Any], f
     return {}
 
 
-def _off_window_errors(saved: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, str]:
-    """``quiet_windows.save_overlap``, the services' rule, on a page saving hot-water windows."""
-    if quiet_windows.save_overlap(current, saved) is None:
+def _off_window_errors(saved: dict[str, Any], current: dict[str, Any], enabled: dict[str, Any]) -> dict[str, str]:
+    """``quiet_windows.save_overlap``, the services' rule, on what a page's save would store.
+
+    That is the submit less the defaults an install without hot water never
+    stored, with ``enabled``, the page's own ``dhw_windows_save_updates``.
+    """
+    if quiet_windows.save_overlap(current, {**_omit_unstored_defaults(saved, current), **enabled}) is None:
         return {}
     return {CONF_DHW_WINDOWS: "dhw_windows_overlap_off"}
 
@@ -2405,7 +2409,8 @@ def _prefill_errors(saved: dict[str, Any], current: dict[str, Any]) -> dict[str,
     A pair rule is judged only when the save carries half of that pair, so a
     stored pair the pre-fill never touched cannot block it.
     """
-    errors: dict[str, str] = _off_window_errors(saved, current)
+    errors: dict[str, str] = _off_window_errors(
+        saved, current, dhw_windows_save_updates(saved, current, explicit=True))
     # D12-01: the pre-fill save never passes through the guarded building page,
     # and a GCHV pump under water control offers a flow write target, so the
     # building page's two-zone rule must fire here too -- a flow target saved on
@@ -3694,7 +3699,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
         errors.update(_dhw_day_field_errors(submit))
         if not errors and _dhw_min_too_close(submit, current):
             errors[CONF_DHW_MIN_TEMP] = "dhw_min_too_close"
-        return errors or _off_window_errors(submit, current)
+        return errors or _off_window_errors(submit, current, _hot_water_enabled(submit, current))
 
     # Tank size, inlet water, advanced DHW learning and the pump's switch.
     async_step_hot_water_tank = _registry_step("hot_water_tank")
@@ -3988,10 +3993,15 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
         return await self._save_or_menu(saved)
 
 
+def _hot_water_enabled(submit: dict[str, Any], stored: dict[str, Any]) -> dict[str, Any]:
+    """The switch the Hot water page's save turns on, for windows the user set and not for the default it shows."""
+    return dhw_windows_save_updates(_omit_unstored_defaults(submit, stored), stored)
+
+
 def _hot_water_finish(cleaned: dict[str, Any], merged: dict[str, Any], stored: dict[str, Any]) -> dict[str, Any]:
     """Warn on legionella ceiling and enable DHW when windows change (#4433)."""
     _warn_legionella_ceiling(cleaned, merged, stored)
-    cleaned.update(dhw_windows_save_updates(_omit_unstored_defaults(cleaned, stored), stored))
+    cleaned.update(_hot_water_enabled(cleaned, stored))
     return cleaned
 
 

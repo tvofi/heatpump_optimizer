@@ -439,13 +439,10 @@ def _refuse_quiet_conflicts(
     The call's quiet rows and hot-water windows over each entry's stored ones,
     checked on every target before any write, like the deadband rule, so a
     refused call leaves every entry untouched. A call naming no quiet row is
-    judged on what the entry stores of it: an entry without hot water keeps no
-    windows (``_hot_water_kept``), so none can clash there.
+    judged on what the entry stores of it.
     """
-    quiet = CONF_QUIET_SILENT_WINDOWS in updates or CONF_QUIET_OFF_WINDOWS in updates
     for entry in targets:
-        stored = {**entry.data, **entry.options}
-        _refuse_quiet(updates if quiet else _hot_water_kept(updates, stored, _HOT_WATER_SCHEDULE_KEYS), stored)
+        _refuse_quiet(updates, {**entry.data, **entry.options})
 
 
 #: The English exception catalogue Home Assistant itself translates from,
@@ -529,13 +526,16 @@ def _refuse_quiet(data: dict[str, Any], stored: Mapping[str, Any]) -> dict[str, 
 
     The overlap is judged on the EFFECTIVE specs, the call over the stored
     ones (``quiet_windows.save_overlap``): a call may update either half of a
-    conflicting pair. The comfort band check has the same rule.
+    conflicting pair. The comfort band check has the same rule. An entry
+    without hot water keeps no windows of the call's (``_hot_water_kept``),
+    so none can clash there.
     """
     try:
         updates = _canonical_quiet_updates(data)
     except DHWWindowError as err:
         raise _windows_refused(err.reason, err.token) from err
-    overlap = quiet_windows.save_overlap(stored, {**data, **updates})
+    overlap = quiet_windows.save_overlap(
+        stored, {**_hot_water_kept(data, stored, _HOT_WATER_SCHEDULE_KEYS), **updates})
     if overlap is not None:
         raise ServiceValidationError(
             f"Overlapping quiet windows: {overlap}",
