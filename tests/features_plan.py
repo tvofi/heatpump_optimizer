@@ -8557,6 +8557,7 @@ import dataclasses as _r12sc_dc  # noqa: E402
 from heatpump_optimizer import draw_range as _r12sc_dr  # noqa: E402
 from heatpump_optimizer import rooms as _r12sc_rooms  # noqa: E402
 from heatpump_optimizer.valve_store import SecondSource as _r12sc_Src  # noqa: E402
+from heatpump_optimizer.zone_groups import ZoneGroupSpec as _r12sc_Group  # noqa: E402
 from heatpump_optimizer.zone_solver import ZoneComfort as _r12sc_Zone  # noqa: E402
 
 _R12SC_NIGHT = {f"number.hp_night_mode_{e}_{u}": "0" for e in ("start", "end") for u in ("hour", "minute")}
@@ -8587,6 +8588,8 @@ def _r12sc_moved(value, name):
         return value | {_r12sc_dt(2026, 12, 16).date()}
     if name == "zones":  # a house without zone groups gains one
         return (*value, _r12sc_Zone("moved"))
+    if name == "zone_groups":
+        return (*value, _r12sc_Group("moved", "moved"))
     if isinstance(value, tuple):
         return tuple(_r12sc_moved(v, name) for v in value) or (1.0,)
     if isinstance(value, list):
@@ -9476,6 +9479,32 @@ R.check(
     all(np.allclose(stock, groups, atol=1e-3) and abs(stock[0] - stock[1]) > 0.1 for stock, groups in _nz_same.values())
     and all(_dsp_om._thermostat_held_state(o.model, _NZ_START, _nz_calm(4, -5.0), o.target) == _nz_held(o) for o in (_nz_solo, _nz_dry)),
     repr(_nz_same),
+)
+
+_nz_o = _nz_opt(_nz_pair(True))
+_nz_h, _nz_l = _dsp_om._thermostat_held_state(_nz_o.model, _NZ_START, _nz_calm(4, -5.0), _nz_o.target), _nz_held(_nz_o)
+_nz_booked = _nz_o._compute_baseline_power(_nz_calm(24, -5.0), _NZ_START, 0.25)[0]
+_nz_anchor = _nz_o._start_anchor(_nz_booked, _nz_calm(24, -5.0), _NZ_START, 0.25, None)
+R.check(
+    "groups open settled whatever the two-floor flag says, and the solver's starts still anchor on the level reference",
+    abs(_nz_h.zone_temperatures[1] - _nz_l.zone_temperatures[1]) > 0.5 and _nz_l.zone_temperatures == (21.0, 19.0)
+    and np.array_equal(_nz_anchor, _nz_o._compute_baseline_power(_nz_calm(24, -5.0), _NZ_START, 0.25, start=_nz_l)[0])
+    and not np.array_equal(_nz_anchor, _nz_booked),
+    f"{_nz_h.zone_temperatures} {_nz_l.zone_temperatures}",
+)
+# A group warmer than the water draws nothing, and a tank over the curve feeds no more than the curve.
+from heatpump_optimizer import valve_store as _nz_vs  # noqa: E402
+_nz_sunny = [_nz_replace(g, solar_share=share, adjacency=()) for g, share in zip(_nz_pair(False), (1.0, 0.0))]
+_nz_o = _nz_opt(_nz_sunny, **_NZ_VALVED)
+_nz_sky0 = (5.0, 0.0, 0.0, 600.0)
+_nz_rows = _nz_vs._valve_draw_circuits(_nz_o.model, _NZ_START, *_nz_sky0[:3])
+_nz_cool, _nz_hot, _nz_top0 = (_nz_vs._settled_groups(_nz_o.model, _NZ_START, _nz_sky0, _nz_rows, level) for level in (15.0, 60.0, _nz_rows[0][1]))
+_nz_p, _nz_u = _nz_o.model.params, _nz_zs.demand_terms(_nz_o.model, _nz_zs.zone_table(_nz_o.model.params), *_nz_sky0[1:])[0]
+R.check(
+    "a settled group the sun holds above the water draws nothing and stands where its gains hold it; a tank over the curve feeds the curve",
+    abs(_nz_cool[0].zone_temperatures[0] - (5.0 + (_nz_u[1] + _nz_u[2]) / _nz_u[0])) < 1e-9 and _nz_cool[0].zone_temperatures[0] > 15.0
+    and _nz_cool[0].zone_temperatures[1] < 15.0 < _nz_rows[0][1] < 60.0 and _nz_hot == _nz_top0,
+    f"{_nz_cool} {_nz_hot} {_nz_rows}",
 )
 
 # One pump feeds both groups in a fixed split, so the reference can keep both only where the split is their needs'.
