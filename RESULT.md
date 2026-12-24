@@ -44,7 +44,7 @@ merge=2fe79093432cf86623306e920733148af9f69fef
 - rc=1  instrument self-test 25: bash tools/audit/seat/bus.sh --self-test  (log: logs/033.log)
 - rc=0  instrument self-test 26: bash tools/audit/seat/train.sh --self-test  (log: logs/034.log)
 - rc=0  instrument self-test 27: if test -f .claude/workflows/figure_lint.mjs; then node .claude/workflows/figure_lint.mjs   (log: logs/035.log)
-- NOT RUN  instrument self-test 28: if test -f .claude/workflows/figure_census.mjs; then node .claude/workflows/figure_census.
+- rc=0  instrument self-test 28: if test -f .claude/workflows/figure_census.mjs; then node .claude/workflows/figure_census.  (log: logs/036.log)
 - NOT RUN  instrument self-test 29: if test -f tools/audit/round6/D11/fix/codeowners_gap.py; then python3 -I tools/audit/round
 - NOT RUN  fold_ledger check (merged tree as it is, before wave-script restore)
 - NOT RUN  wave-script step 1: set -euo pipefail
