@@ -23,9 +23,8 @@ from homeassistant.exceptions import (
     ConfigEntryNotReady as _OU_NotReady,
 )
 
-from harness import FakeEntry, FakeHass, Results
+from harness import _LC_DATA, FakeEntry, FakeHass, Results
 from harness import ha_setup_entry as _ha_setup_entry, ha_unload_entry as _ha_unload_entry
-from plants import _LC_DATA
 
 from heatpump_optimizer.const import DOMAIN as _DOMAIN
 
