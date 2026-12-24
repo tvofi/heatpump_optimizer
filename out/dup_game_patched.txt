@@ -1,0 +1,2 @@
+today edits 111 {'duplication_copies': (6, 2)}
+patched edits 111 nothing moved

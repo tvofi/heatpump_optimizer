@@ -1,6 +1,8 @@
 # Architecture score study, step 2: the adversarial verifier
 
 Code read: main at `d38f3c78617cb8970231010a68a910e42bffddb5` (PIN). Evidence `a8b005fd`, S1 `49c2eff4`, S2 `ddfc696f`, S3 `3eb2b6ad`.
+**On record before the held-out rows were opened (24 December, 13:20Z):** the tables scored are S1 `49c2eff4725621d216e253abca1fe595b3b47dea`, S2 `ddfc696f18e7cc8b0ae12ce330f325c01f87f5f4`,
+S3 `cbd2c6537505c5302a924ea640eb4b98b41f27ef` (`TABLE-FINAL.json`, every arm as in its first reading). The harness is `scripts/heldout.py` and `scripts/heldout_merges.py` as in this commit.
 **State: STAGE 1. The held-out rows have not arrived; every verdict below rests on open rows and on the code.**
 
 ## Verdicts

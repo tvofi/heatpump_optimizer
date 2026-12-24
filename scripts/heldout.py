@@ -41,13 +41,13 @@ for r in ROUNDS:
 res["R2 duplication, held out, behaviour fixes"] = slope(Yb, "duplication_copies"); res["multi-assigned, held out"] = slope(Yh, "coordinator_multiassigned_attrs")
 # R3: one column per table, the dS a function would give if its share of every arm went
 tab = json.load(open(S1 + "/proposed_weights.json"))["arms"]; today = {a: tab[a]["today"] for a in ARMS}
-def col(w, lin=0.):
+def col(w, lin=0., k0=1):
     g = np.zeros(len(p.names))
     for r in ROUNDS:
         k = p.rd == r; T = p.raw[k].sum(0)
-        for j, a in enumerate(ARMS): g[k] += w[a] * (np.log2(T[j]+1) - np.log2(np.maximum(T[j] - p.raw[k][:, j], 0) + 1)) if not (lin and a == "coord_footprint") else lin * p.raw[k][:, j]
+        for j, a in enumerate(ARMS): g[k] += w[a] * (np.log2(T[j]+k0) - np.log2(np.maximum(T[j] - p.raw[k][:, j], 0) + k0)) if not (lin and a == "coord_footprint") else lin * p.raw[k][:, j]
     return L(1000 * g)[:, None]
-C = {"today": col(today), "S1": col({a: tab[a]["proposed"] for a in ARMS}), "S2": col({**today, "coordinator_multiassigned_attrs": 0.}, .1), "S3 (weights as today)": col(today),
+C = {"today": col(today), "S1": col({a: tab[a]["proposed"] for a in ARMS}), "S2": col({**today, "coordinator_multiassigned_attrs": 0.}, .1), "S3": col({**today, "public_unused": 0.}, k0=10),
      "footprint present or not": (p.raw[:, [J("coord_footprint")]] > 0).astype(float), "size and changes only": np.zeros((len(p.names), 0))}
 Yo = p.Y(O); S = np.hstack([np.ones((len(p.names), 1)), p.S]); LL = {}
 for n, c in C.items():

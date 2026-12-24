@@ -1,0 +1,10 @@
+card_if0                   today's counters   +0.119 IMPROVES  patched   +0.119 IMPROVES {'card_clone_copies': [100, 92]} 
+dup_annotate               today's counters  +10.913 IMPROVES  patched   +0.000 None {} IndexError: list index out of range
+footprint_static           today's counters   -4.464 WORSENS  patched   -4.824 WORSENS {'coord_footprint': [2517, 2484], 'coordinator_multiassigned_attrs': [99, 98], 'coordinator_private_reach': [0, 28]} 
+footprint_static_clean     today's counters   +0.289 IMPROVES  patched   +0.019 IMPROVES {'coord_footprint': [2517, 2484]} 
+layer_climb                today's counters   +1.585 IMPROVES  patched   +1.585 IMPROVES {'layer_violations': [2, 0]} 
+literal_or                 today's counters   +3.080 IMPROVES  patched   -0.061 WORSENS {'literal_clone_copies': [92, 96]} 
+null_none                  today's counters   +0.000 NULL  patched   +0.000 NULL {} 
+params_bag                 today's counters   +0.415 IMPROVES  patched   +0.415 IMPROVES {'params_over_10': [7, 5]} 
+private_rename             today's counters   +2.807 IMPROVES  patched   +2.807 IMPROVES {'private_cross_module': [6, 0]} 
+writers_setter_clean       today's counters   +0.047 IMPROVES  patched   +0.047 IMPROVES {'coord_footprint': [2517, 2512], 'coordinator_multiassigned_attrs': [99, 96]} 
