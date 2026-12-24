@@ -463,13 +463,13 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": null,
-    "commit": "7b9f96e939c26b0cd0415e524d447892548e01e7",
+    "commit": "f9d635d981b8",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
-    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
-    "pr": 4913
+    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) Follow-up #4913 (7b9f96e9) is contained in batch A; it is not this groups landing.",
+    "pr": 4897
    },
    "prework": {
     "4480": "no STATUS line",
@@ -1148,9 +1148,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": null,
-    "commit": null,
+    "stage": "handoff",
+    "branch": "handoff/r12-fix-money-settlement",
+    "commit": "4a90d7e9fd14d4eb89a0a6e89a530f5cc5f7d44d",
     "last_step": null,
     "next_step": "coordinator.py slot at once when #4809 has merged (coordinator, 2026-12-24)",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
@@ -1474,8 +1474,8 @@
    "wave": 12,
    "resume": {
     "stage": "handoff",
-    "branch": "handoff/r12-fix-solver-dhw-legs",
-    "commit": null,
+    "branch": "handoff/r12-fix-solver-dhw-legs-r2",
+    "commit": "a83ac26029bc30bbccfb6e487260f54efc9e2fa9",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "Ruling 2026-12-24: solver-dhw-legs lands before #4871; #4871 may be signed, posted and approved but merges only right before solver-tank-credit-r2 (no release carries it without that repair); tank-credit lands after dhw-legs."
@@ -2284,7 +2284,7 @@
    "resume": {
     "stage": "handoff",
     "branch": "handoff/r12-fix-config-validation-p2",
-    "commit": "81c6c8d967de83b43a0621abf3d408024d26b23d",
+    "commit": "11c3a7a8e3da1c4aa9ae067263f3901d81c2b93b",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
@@ -8888,9 +8888,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": "fix/r12-fix-nzone-schema",
-    "commit": "e8f3eaaaa924baabfdfc2c4da9e7946e4a8704b5",
+    "stage": "handoff",
+    "branch": "handoff/r12-merge8-nzone",
+    "commit": "875864e07b5c0677edc5093e63c0974261220ee1",
     "last_step": null,
     "next_step": "dispatch when its after edges have merged (revision 7)",
     "note": "revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room)",
@@ -9020,9 +9020,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": null,
-    "commit": null,
+    "stage": "handoff",
+    "branch": "handoff/r12-fix-nzone-physics-r2",
+    "commit": "8a9f83efdd1415897ed42241f66e2bb544e3edbd",
     "last_step": null,
     "next_step": "fixer from design/r12-nzone-physics-reconcile 78359e6f99",
     "note": "revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room)"
@@ -9081,9 +9081,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": null,
-    "commit": null,
+    "stage": "handoff",
+    "branch": "handoff/r12-fix-nzone-solver",
+    "commit": "8c4cc0581d0bd9021b9b268486b02cac3d4bedee",
     "last_step": null,
     "next_step": "designer.md first (pipelined behind R12-NZONE-PHYSICS umbrella design), then design review and fixer when after edges have merged (revision 7)",
     "note": "revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room)"
@@ -9654,9 +9654,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": null,
-    "commit": null,
+    "stage": "handoff",
+    "branch": "handoff/r12-fix-m1-input-boundary",
+    "commit": "f07477bfd77220a2243e3d0b3e582499d7c6aa5b",
     "last_step": null,
     "next_step": "dispatch designer.md",
     "pr": null,
@@ -9904,9 +9904,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": null,
-    "commit": null,
+    "stage": "handoff",
+    "branch": "handoff/r12-fix-learners-sysid-f",
+    "commit": "4549481ee7ca2b6246b268823419e60d350aef53",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": null,
@@ -10792,8 +10792,8 @@
    "wave": 12,
    "resume": {
     "stage": "handoff",
-    "branch": "handoff/r12-fix-services-repairs-f-r2",
-    "commit": "72a1ee4c1ed813531e0ba4149e63b6d049edf9f2",
+    "branch": "handoff/r12-fix-services-repairs-f-r3",
+    "commit": "307e469a09beaac736c71c52c8321c0d6a01cccf",
     "last_step": null,
     "next_step": "waits on its parent's merge and on readable finding texts, then fixer.md",
     "pr": null,
@@ -12521,7 +12521,7 @@
    "issues": [],
    "fixes": [],
    "resume": {
-    "stage": "in-progress",
+    "stage": "handoff",
     "branch": "handoff/r12-owner-process-flow-card",
     "note": "overlap admitted (R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-dev-docs, R12-NZONE-CARD-DOCS, R12-SEAM-actuation-release-F, R12-TEXT-comments-tests, R12-TEXT-card, R12-TEXT-verify-docs, R12-TEXT-verify-card): Plan deviation: added on the owner order 2026-12-24; it lands before the groups that share its files.",
     "commit": "d6aa05d97bb9130a1bb1bbafe8db0fbea959228e"
