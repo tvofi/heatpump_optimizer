@@ -23,7 +23,7 @@ planned commands (rc or NOT RUN):
   wave: check-wave-script.mjs: rc=0
   wave: agreement_py: rc=0
   wave: agreement.mjs --py-json: rc=0
-  wave: agreement.mjs --self-test: NOT RUN
+  wave: agreement.mjs --self-test: rc=0
   wave: fold_ledger --self-test: NOT RUN
   wave: fold_ledger check: NOT RUN
   policy-docs: policy_lint --hooks: NOT RUN
@@ -53,6 +53,7 @@ stress.py rc=1
 wave: check-wave-script.mjs rc=0
 wave: agreement_py rc=0
 wave: agreement.mjs --py-json rc=0
+wave: agreement.mjs --self-test rc=0
 FAIL run.sh GATE_SCOPE=auto GOLDEN_MODE=drift rc=1: command failed; last 40 lines of its log follow:
      174s  python3 tests/cycle_lane.py
       29s  python3 tests/structure.py
