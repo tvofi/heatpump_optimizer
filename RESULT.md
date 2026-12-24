@@ -8,7 +8,7 @@ Environment: PYTHONPATH=tests/hastub; PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 (s
 Start the five slowest self-tests beside the rest of the job rc=0 (0 s)
 Show the CI predictor (tools/pr/ci_predict.py) predicting pr-contract's carry refusal rc=0 (211 s)
 Show the local alert lister (tools/pr/local_alerts.py) refusing its own fixtures rc=0 (0 s)
-Show the alert lister's mutants each refused by its self-test: NOT RUN
+Show the alert lister's mutants each refused by its self-test rc=0 (1 s)
 Show the pre-PR self-check refusing its own fixtures: NOT RUN
 Show the PR opener (delivery_row.sh's and pr_args.sh's self-tests) refusing its own fixtures: NOT RUN
 Show the PR argument builder refusing its own fixtures: NOT RUN
