@@ -38,3 +38,4 @@
 1798099972 HB alive
 1798100452 HB merge: features_plan.py is red on the merge, reading it; the same script on 1a9285d3 alone is running as the control
 1798100577 HB alive
+1798100604 CKPT merge finding, under study: on #4908's uncapped combi cell (features_plan.py, the outlet check's null arm) the merge ships a plan with priced hot-water shortfall 1656.87 where 1a9285d3 alone ships 0; objective 177.981 against 178.161 for the stack's plan scored in the merge. Isolating per tree; the merge head is NOT pushed yet snapshot a9632b6cd9a8
