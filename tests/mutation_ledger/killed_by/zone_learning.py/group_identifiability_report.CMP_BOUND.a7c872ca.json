@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_learning.py:group_identifiability_report CMP_BOUND a7c872ca",
-  "killed_by": "tests/features_surface.py",
-  "old": "    close = [(-float(r[i, j]), names[i], names[j]) for i, j in zip(*np.triu_indices(len(names), 1)) if r[i, j] >= _PAIR_R]",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`close = [(-float(r[i, j]), names[i], names[j]) for i, j in zip(*np.triu_indices(len(names), 1)) if r[i, j] > _PAIR_R]`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1. Run with only the leading batch sections of that script."
-}
