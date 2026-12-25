@@ -9,6 +9,8 @@ follow it exactly. Run the script once per job (see Short jobs below). On `NO-JO
 
 ## Short jobs: claim the next one in the same session
 
+DO NOT END YOUR SESSION AFTER ONE SHORT JOB. IF YOUR RUN TOOK UNDER ABOUT 30 MINUTES, RUN THE CLAIM LINE AGAIN BEFORE YOU END (UP TO FOUR JOBS). ENDING AFTER ONE LEAVES READY JOBS WAITING.
+
 Starts are scarce (the trigger refuses with 429 after too many in an hour). So a seat that has ended a SHORT job (its own run took under about 30 minutes: a pin box, a count, one or a few scripts) claims the next one: after RESULT.md is published AND read back from origin, run the claim line at the top once more and follow the new brief in a fresh work tree. Up to FOUR jobs per seat. Never claim after a STOP, and never after a long job. On `NO-JOB`, end your turn.
 
 ## Writing a job (owner order, 25 December: be economical with machine use)
