@@ -128,3 +128,4 @@
 06:01:51 KILLED custom_components/heatpump_optimizer/published_plan.py:137 GUARD_OFF by tests/features_model.py (12s): hybrid sensor and plan chart price a step's pump heat at one COP, so they name the same cheaper source on a step where the derate flips it (step 0) and on an of
 06:03:31 KILLED custom_components/heatpump_optimizer/sysid.py:1971 BOOLOP by tests/features_model.py (102s): the fit is refused by name on several groups; a probe is not, and one group is fitted as one zone
 06:04:05 time limit custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND under tests/features_model.py
+06:05:35 KILLED custom_components/heatpump_optimizer/zone_learning.py:392 GUARD_OFF by tests/features_model.py (124s): another thermometer in one group empties that group's ratio alone, at its loss before: the level re-anchors to the house's configured split without it
