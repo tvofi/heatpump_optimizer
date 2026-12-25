@@ -1,0 +1,11 @@
+VERDICT: INCOMPLETE
+# ciproxy-d-red-list-8846b940-2: D red list, box 2 of 2
+head=8846b9404fddc30afd8907abf46436edc0d83bc1
+list: the second half of tests/run.sh's listed scripts, in its order, with tests/entities.py and tests/stress.py left out.
+Box 1 takes the odd extra one. Canonical environment: PYTHONPATH=tests/hastub, GOLDEN_MODE=drift, GOLDEN_REF=origin/main, homeassistant never installed.
+Scripts run.sh itself skips in this mode are recorded rc=skip with its reason; they were not run.
+
+## Commands and rc
+tests/guard_pins.py|0|20
+
+
