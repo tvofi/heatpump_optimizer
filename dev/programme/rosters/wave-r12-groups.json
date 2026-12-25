@@ -13574,6 +13574,55 @@
     "pr": null,
     "note": "plan r12 revision 17; overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): Plan revision 21 (0a305e1fa3): row added with its edges."
    }
+  },
+  {
+   "group": "R12-SIMPLIFY-P10",
+   "lane": "CORE",
+   "kind": "refactor",
+   "class": "production",
+   "severity": "medium",
+   "size": "S",
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "merged": {},
+   "classes": [],
+   "seam": "money",
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "Peak tariff. Removal group P10 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: exact in the score, smooth in the descents; M30. Patch: a1 arm exact_score. A user loses: nothing certain, see the proof. Holds about 25 lines and 4 branches today, by the parts' counts. Waits for: D2. Revision 18: the seat starts on the published head of batch D2, and the merge waits for the `after` edges. No stop date.",
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [
+    "R12-SEAM-solver-objective",
+    "R12-SEAM-solver-tank-credit",
+    "R12-NZONE-SOLVER"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/tariff.py"
+   ],
+   "brief": "R12-SIMPLIFY-P10 (plan/r12 revision 18). Peak tariff. Removal group P10 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: exact in the score, smooth in the descents; M30. Patch: a1 arm exact_score. A user loses: nothing certain, see the proof. Holds about 25 lines and 4 branches today, by the parts' counts. Waits for: D2. Proof: the capacity-tariff rows and the rows with a peak of today, ten price draws, on the exact bill: mean under +0.5 %. If not, the tie blend stays and M32 is asked again. The parts' files are at audit/r12-special-cases-a1 47dd6768275d. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request. Revision 18: the seat starts on the published head of batch D2, and the merge waits for the `after` edges. No stop date.",
+   "source": "user",
+   "wave": 12,
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch fixer.md",
+    "pr": null,
+    "note": "plan r12 revision 16"
+   }
   }
  ]
 }
