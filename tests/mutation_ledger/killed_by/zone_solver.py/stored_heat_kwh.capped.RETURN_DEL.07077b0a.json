@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_solver.py:stored_heat_kwh.capped RETURN_DEL 07077b0a",
+  "killed_by": "tests/debug_collect.py",
+  "old": "        return value if cap is None else min(value, cap)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=5."
+}

@@ -50,3 +50,17 @@
 05:19:20 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
 05:19:20 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
 05:19:21 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
+05:20:00 unchanged tests/features_actuation.py: rc=0 failed=0 75s traced
+05:20:10 unchanged tests/typing_ruler.py: rc=1 failed=1 25s -- errors did not grow  [recorded 0, measured 1 (+1)]; by_code[misc] did not grow  [recorded 0, measured 1 (+1)]; the pinned census passed under HPO_TYPING_PYTHON  [/opt/hpo/venv-ha/bin/python exited 1; its own output is above. A non-zero exit is the census growing, or guard 2 refusing an unpinned inte
+05:20:36 unchanged tests/features_dhw.py: rc=0 failed=0 90s traced
+05:20:40 harmless comment under tests/debug_collect.py: LIVES 2s
+05:20:40 KILLED custom_components/heatpump_optimizer/lockstep.py:164 RETURN_DEL by tests/debug_collect.py (2s): one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no collector registered
+05:20:40 KILLED custom_components/heatpump_optimizer/zone_solver.py:325 RETURN_DEL by tests/debug_collect.py (2s): one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no collector registered
+05:20:40 KILLED custom_components/heatpump_optimizer/zone_solver.py:387 GUARD_OFF by tests/debug_collect.py (2s): one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no collector registered
+05:20:40 KILLED custom_components/heatpump_optimizer/zone_solver.py:520 RETURN_DEL by tests/debug_collect.py (1s): one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no collector registered
+05:20:42 harmless comment under tests/plan_view.py: LIVES 2s
+05:20:42 crash only custom_components/heatpump_optimizer/optimizer.py:899 RETURN_DEL under tests/plan_view.py: TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'
+05:20:42 KILLED custom_components/heatpump_optimizer/optimizer.py:1435 RETURN_DEL by tests/plan_view.py (1s): - next_slot_start does not follow the plan's own first slot: {('opens', True): None, ('opens', False): None, ('late', True): None, ('late', False): None, ('open
+05:20:42 crash only custom_components/heatpump_optimizer/optimizer.py:3638 RETURN_DEL under tests/plan_view.py: TypeError: 'NoneType' object is not callable
+05:20:42 crash only custom_components/heatpump_optimizer/optimizer.py:3716 RETURN_DEL under tests/plan_view.py: TypeError: cannot unpack non-iterable NoneType object
+05:20:51 KILLED custom_components/heatpump_optimizer/zone_solver.py:374 RETURN_DEL by tests/debug_collect.py (15s): one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no collector registered

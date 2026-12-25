@@ -1,1 +1,32 @@
-{}
+{
+  "custom_components/heatpump_optimizer/lockstep.py:run_together RETURN_DEL a67d533a": {
+    "killed_by": "tests/debug_collect.py",
+    "old": "    return [lane.outcome for lane in lanes]",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_one_blas_thread RETURN_DEL 131af54c": {
+    "killed_by": "tests/plan_view.py",
+    "old": "    return contextlib.nullcontext() if _blas_threads is None else _blas_threads.limit(limits=1)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/plan_view.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:_exchange_kw RETURN_DEL 5e417a81": {
+    "killed_by": "tests/debug_collect.py",
+    "old": "    return gained",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:named_tracks GUARD_OFF dc786800": {
+    "killed_by": "tests/debug_collect.py",
+    "old": "    if not p.nzone_active:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:steady_loss_kw RETURN_DEL 263b53b7": {
+    "killed_by": "tests/debug_collect.py",
+    "old": "    return p.house_heat_loss_base * p.house_heat_loss_scale * (target - out_mean)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:stored_heat_kwh.capped RETURN_DEL 07077b0a": {
+    "killed_by": "tests/debug_collect.py",
+    "old": "        return value if cap is None else min(value, cap)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=5."
+  }
+}

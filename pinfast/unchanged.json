@@ -33,7 +33,7 @@
   "rc": 0,
   "failed": 0,
   "seconds": 2.2,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/deployment_shape.py": {
   "rc": 0,
@@ -47,10 +47,22 @@
   "seconds": 32.2,
   "harmless": "not needed"
  },
+ "tests/features_actuation.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 75.3,
+  "harmless": "not needed"
+ },
  "tests/features_cycle.py": {
   "rc": 0,
   "failed": 0,
   "seconds": 1.3,
+  "harmless": "not needed"
+ },
+ "tests/features_dhw.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 90.2,
   "harmless": "not needed"
  },
  "tests/features_inputs.py": {
@@ -93,12 +105,18 @@
   "rc": 0,
   "failed": 0,
   "seconds": 2.4,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/solar_alignment.py": {
   "rc": 0,
   "failed": 0,
   "seconds": 0.8,
+  "harmless": "not needed"
+ },
+ "tests/typing_ruler.py": {
+  "rc": 1,
+  "failed": 1,
+  "seconds": 24.6,
   "harmless": "not needed"
  },
  "tests/validate.py": {
