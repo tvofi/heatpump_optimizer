@@ -13,12 +13,14 @@ from __future__ import annotations
 import math
 from datetime import datetime
 
+import numpy as np
+
 from .drift import utc_elapsed_seconds
 
 #: How far under the target the slow last stretch reaches, K.
 TOP_BAND_K = 10.0
 #: With nothing learned: this share of the full rate, and never faster than
-#: the ceiling (6 minutes a degree; 4 to 10 were measured above 50 °C).
+#: the ceiling (6 minutes a degree).
 UNLEARNED_SHARE = 0.5
 UNLEARNED_MAX_C_PER_H = 10.0
 #: A rate is taken over at least this rise, so a sensor of whole degrees
@@ -36,6 +38,33 @@ def climb_rate(full_c_per_h: float, learned_c_per_h: float | None) -> float:
     if learned_c_per_h is None:
         return min(full_c_per_h * UNLEARNED_SHARE, UNLEARNED_MAX_C_PER_H)
     return min(full_c_per_h, learned_c_per_h)
+
+
+def reach_step_at_top(
+    ramp: np.ndarray, target: float, dt: float, learned: float | None,
+    reach_step: int, off: np.ndarray | None,
+) -> int:
+    """``reach_step`` with the climb near the target at the slower top rate.
+
+    ``ramp`` is the flat-out tank trajectory. Unchanged when the top rate is
+    not under the full rate; the horizon's length when the climb does not fit.
+    """
+    n_steps = len(ramp) - 1
+    if reach_step >= n_steps:
+        return reach_step
+    lo = target - TOP_BAND_K
+    full = float(np.max(np.diff(ramp[: reach_step + 2]))) / dt
+    rate = climb_rate(full, learned)
+    if full <= 0.0 or rate >= full:
+        return reach_step
+    first = 0 if ramp[0] >= lo else int(np.argmax(ramp[1:] >= lo)) + 1
+    temp = max(float(ramp[0]), lo)
+    for i in range(first, n_steps):
+        if off is None or not off[i]:
+            temp += rate * dt
+        if temp >= target - 1e-6:
+            return max(reach_step, i)
+    return n_steps
 
 
 class TopClimb:

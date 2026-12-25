@@ -557,8 +557,7 @@ class ThermalParameters:
     dhw_elastic_legionella_enabled: bool = False
     dhw_legionella_min_interval_days: float = 5.0
     dhw_legionella_price_ceiling: Any = None
-    #: Learned climb rate near the disinfection temperature; None = not learned.
-    dhw_top_climb_c_per_h: float | None = None
+    dhw_top_climb_c_per_h: float | None = None  # learned near the top; None = not learned
     #: How far above the disinfection temperature a cycle is aimed, K.
     dhw_cycle_headroom_c: float = 0.0
     #: T4a #11 (gated): extra readiness the coordinator asks for when the
@@ -954,8 +953,7 @@ class ThermalParameters:
 
     @property
     def dhw_cycle_temp(self) -> float | None:
-        """°C held through a cycle: the higher of the everyday set-point and the
-        disinfection temperature plus the headroom, as a cycle never lowers the tank; else ``None``."""
+        """°C held through a cycle: the higher of set-point and disinfection temperature plus headroom, else ``None``."""
         target = self.dhw_disinfection_temp
         return None if target is None else max(self.dhw_setpoint, target + self.dhw_cycle_headroom_c)
 
@@ -2021,8 +2019,7 @@ class ThermalState:
     # Hours since the tank was last known to be at anti-legionella temperature.
     # None means "unknown" and is treated as not due.
     dhw_hours_since_legionella: float | None = None
-    #: A disinfection cycle is running, so the plan places it at once.
-    dhw_cycle_running: bool = False
+    dhw_cycle_running: bool = False  # a running cycle is placed at once
     # The pump's own start hysteresis per duty, K (``dhw_hysteresis_entity``,
     # ``space_hysteresis_entity``). None: not configured or unread, and every
     # planned charge and every heating write is taken to start the pump.
