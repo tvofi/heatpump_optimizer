@@ -3,3 +3,5 @@
 1798228971 CKPT setup: fetch refs snapshot cb7516522a5f
 1798229163 CKPT setup done; launching d2_late/late.sh low detached snapshot 2f207e2a97e2
 1798229169 HB waits for done-ciproxy
+1798229443 HB alive
+1798229444 HB waits for done-ciproxy
