@@ -1895,7 +1895,7 @@ def _combi_dhw_exo(
         humidity=h.humidity, exo_kw=tank_exo_kw,
     )
     return combi_dhw_net_series(model, temps, schedule, draw_rates, h.outdoor_temps, h.humidity, dt_hours=h.dt,
-                                level_kw=None if space_kw is None else space_kw + schedule)
+                                level_kw=None if space_kw is None else space_kw + schedule, space_net_kw=tank_exo_kw)
 
 
 #: Cap on the combi flux exchange's rounds, each a DHW plan build: each
@@ -2173,13 +2173,11 @@ def _taken_kw(model: ThermalModel, weather: WeatherSeries, i: int, level_kw: flo
 
 def _held_at_limit(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, space: np.ndarray, dhw: np.ndarray) -> np.ndarray:
     """``dhw`` less the draw that charges a combi store over its everyday limit on the walk ``space`` and it make
-    together, which the planner's own walk does not see. Up to a disinfection cycle's step the plan is left as it is: only
-    a booked cycle asks for the store's rating, where that lies over the limit, and a re-plan may book it at another step.
-    A step cut under the pump's lowest draw is off. Each round cuts the first step over the limit, as the ones after it
-    start cooler for it."""
+    together, which the planner's own walk does not see. Up to a booked disinfection cycle's last step, the only one that asks
+    for a rating over the limit, the plan is left as it is. A step cut under the pump's lowest draw is off. Each round cuts the
+    first step over the limit, as the ones after it start cooler for it."""
     p = opt.model.params
-    limit = p.dhw_store.charge_max_temp
-    top = p.dhw_store.rating_max_temp
+    limit, top = p.dhw_store.charge_max_temp, p.dhw_store.rating_max_temp
     cycle = np.flatnonzero(np.asarray(opt._dhw_requirement, dtype=float) >= top - 1e-6) if top > limit else ()
     first, dhw = int(cycle[-1]) + 1 if len(cycle) else 0, dhw.copy()
     weather = WeatherSeries.from_horizon(h)

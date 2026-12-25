@@ -21,6 +21,7 @@ attribute after construction: everything it decides is in what it returns
 from __future__ import annotations
 
 import logging
+import math
 from dataclasses import dataclass
 from datetime import datetime
 from functools import partial
@@ -30,7 +31,7 @@ import numpy as np
 from scipy.optimize import linprog
 
 from . import pv
-from .const import DHW_QUANTILE_MIN_EVENTS
+from .const import DHW_LEGIONELLA_HOLD_MINUTES, DHW_QUANTILE_MIN_EVENTS
 from .dhw_charges import (
     SHORTFALL_K, ChargeRuns, walk_beside, beside_series, commit_charges, refill_premium, run_levels, walk_to_shortfall,
     whole_charges)
@@ -710,6 +711,11 @@ class DhwPlanner:
             decay, gain = _tank_decay(store, dt)
             everyday = float(store.charge_max_temp)
             max_temp[legionella_step] = boost_top
+            if store.combi:
+                # The heating draws a combi store down within the hour: the
+                # charge stays on for the hold a cycle is credited on.
+                held = slice(legionella_step + 1, legionella_step + 1 + math.ceil(DHW_LEGIONELLA_HOLD_MINUTES / 60.0 / dt))
+                max_temp[held] = runup_temps[held] = boost_top
 
             # Run-up: walk backwards along the fastest charge the pump can
             # actually deliver, inverting the same tank recursion the LP
