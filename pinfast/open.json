@@ -1033,13 +1033,15 @@
    "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_unvalved_flows CLAMP_DROP 175a64c8",
    "new": "sure = min(ua, float((zones.c_node / (zones.emitter_share * dt)).min())) * (1.0 - 1e-9)",
    "passed": [],
-   "crash": {},
+   "crash": {
+    "tests/features_surface.py": "FloatingPointError AT THE MUTATED LINE, to be read: FloatingPointError: divide by zero encountered in divide"
+   },
    "timed_out": [],
    "cannot_judge": [
     "tests/entities.py"
    ],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/features_surface.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
@@ -1062,7 +1064,6 @@
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
