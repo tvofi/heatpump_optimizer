@@ -13,3 +13,4 @@
 1798182233 HB alive
 1798182233 CKPT heartbeat: half 1/2 still running (chain pid alive, part 1/4 workers); done-h1 not yet written snapshot f852133fa458
 1798182328 CKPT half 1/2 done marker present; reading its result snapshot e4575ae2ae15
+1798182346 DONE finished
