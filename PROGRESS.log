@@ -4,3 +4,4 @@
 1798198025 CKPT setup: libturbojpeg0 not in apt index; HA 2026.12.3 install detached in venv snapshot cb12085ad5f3
 1798198056 CKPT setup: venv HA 2026.12.3 installed; no docker daemon; scout locating non-docker runner mode snapshot 8f3f0484a795
 1798198125 CKPT nightly_ha lane started detached (local wrapper, no docker daemon) snapshot af3868ff7ce4
+1798198351 CKPT nightly_ha run1 rc=1 (scipy/threadpoolctl missing: wrapper uv TLS UnknownIssuer); installed via pip, re-running snapshot bcfc4b24c533
