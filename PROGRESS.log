@@ -5,3 +5,4 @@
 1798193585 CKPT checkout d0608f6a verified, main ancestor; docker daemon absent so HA image cannot run: venv fallback snapshot a15c2360f568
 1798193619 CKPT driver started detached: HA venv 3.14 + nightly_ha via shim; libturbojpeg installed (apt name libturbojpeg on 24.04) snapshot 81517c2601fc
 1798193890 CKPT DONE: RESULT pushed to ciproxy/batchd1-d0608f6a-nightly (7049221b), VERDICT: PASS, nightly_ha rc=0, 67/67 snapshot 1d8056906b84
+1798193896 DONE finished
