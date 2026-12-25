@@ -128,9 +128,9 @@ gantt
 | R12-SEAM-test-gates | D3 | 1 | done | #4591, #4592, #4593, #4594, #4583, #4584, #4573, #4574, #4555 | opus/opus | - | Each gate lane sees what it claims: cycle_lane's retained-bytes floor and loop_calls cover the whole cycle, the stress gate meters the warm-start path and a... |  |
 | R12-SEAM-structure-counters | D3 | 1 | done | #4672, #4673, #4676, #4683, #4684, #4685, #4577 | opus/opus | yes: owner approving review (policy, CODEOWNERS or workflow path) | tests/structure.py's counters see every spelling their docstrings claim. |  |
 | R12-GOV-merge-integrity | IN | 1 | done | #4645, #4596, #4597, #4646, #4612, #4595, #4546 | opus/opus | yes: owner approving review (policy, CODEOWNERS or workflow path) | No path lands a pull request on main without a green gate and an approving review at its head: the ruleset-toggle admin merge (4645, critical) refuses red-ga... |  |
-| R12-GOV-scan-coverage | IN | 2 | not-started | #3761, #4560, #4598, #4615, #4632, #4633, #4635, #4636, #4639 | opus/opus | - | Every scanner covers the scope it names: tmp_paths.py --check scans dev/audit/harnesses, the tmp_paths and ref_privacy self-tests assert the refusal exit, ha... |  |
-| R12-GOV-selftest-seat | IN | 2 | not-started | #4621, #4622, #4623, #4624, #4625, #4626, #4627, #4628, #4629, #4630, #4631, #4616, #4638, #4380 | opus/opus | - | One live control per documented refusal in tools/audit/seat and its neighbours (fold_ledger, agy_dispatch_brief, agy_compact_done, ci_pause, ci_probe, agy_cl... |  |
-| R12-GOV-selftest-policy | IN | 1 | in-progress | #4613, #4614, #4617, #4618, #4619, #4620, #4640, #4641, #4644 | opus/opus | - | One live control per documented refusal in tools/policy, tools/release, tools/pr, the .claude hooks and the arch-score gate's one-sided refusal (a control be... |  |
+| R12-GOV-scan-coverage | IN | 2 | handoff | #3761, #4560, #4598, #4615, #4632, #4633, #4635, #4636, #4639 | opus/opus | - | Every scanner covers the scope it names: tmp_paths.py --check scans dev/audit/harnesses, the tmp_paths and ref_privacy self-tests assert the refusal exit, ha... |  |
+| R12-GOV-selftest-seat | IN | 2 | handoff | #4621, #4622, #4623, #4624, #4625, #4626, #4627, #4628, #4629, #4630, #4631, #4616, #4638, #4380 | opus/opus | - | One live control per documented refusal in tools/audit/seat and its neighbours (fold_ledger, agy_dispatch_brief, agy_compact_done, ci_pause, ci_probe, agy_cl... |  |
+| R12-GOV-selftest-policy | IN | 1 | handoff | #4613, #4614, #4617, #4618, #4619, #4620, #4640, #4641, #4644 | opus/opus | - | One live control per documented refusal in tools/policy, tools/release, tools/pr, the .claude hooks and the arch-score gate's one-sided refusal (a control be... |  |
 | R12-GOV-ci-hazards | IN | 1 | done | #4551, #4553, #4575, #4579, #4580, #4581, #4582, #4758 | opus/opus | - | CI-reading instruments read only final state: record_row's automerge guard waits for a live ci.yml run, the recarry path grades a main merge into a reviewed... |  |
 | R12-GOV-metrics | C | 2 | design | #3313, #3314, #3369, #3637, #3656, #3706, #3758, #3922, #3961, #4507, #4508, #4509, #4510, #4511, #4512, #4513, #4514, #4515, #4516, #4517, #4605, #4762, #4792, #4793 | opus/opus | - | The process metrics read what they name: CFR keyed per workflow on a stable name, merge-keyed CFR counting only the gate's own runs, cfr_exclusions matching... |  |
 | R12-GOV-record-contracts | C | 1 | done | #4604, #4606, #4634, #4637, #4773 | opus/opus | yes: owner approving review (policy, CODEOWNERS or workflow path) | A record shape a policy states is checked by a script: the #3394 disposition line per merge (record merges included), the root-cause record shape, the harnes... |  |
@@ -216,7 +216,7 @@ gantt
 | R12-RESERVE-34 | CORE | 1 | refused | - | opus/opus | - | Revision 5 reserve, S: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). |  |
 | R12-RESERVE-35 | CORE | 1 | refused | - | opus/opus | - | Revision 5 reserve, S: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). |  |
 | R12-RESERVE-36 | CORE | 1 | refused | - | opus/opus | - | Revision 5 reserve, S: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). |  |
-| R12-LEDGERED-SURVIVORS | CORE | 1 | not-started | #4700 | opus/opus | - | Owner ruling (2026-12-21): triage and fix every ledgered survivor in `tests/mutation_survivors.json` (derive the live count at merge base; never carry a lite... |  |
+| R12-LEDGERED-SURVIVORS | CORE | 1 | review | #4700 | opus/opus | - | Owner ruling (2026-12-21): triage and fix every ledgered survivor in `tests/mutation_survivors.json` (derive the live count at merge base; never carry a lite... |  |
 | R12-NZONE-SCHEMA | CORE | 1 | done | - | opus/opus | - | Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-032 approved shape; Stage-B-ready for Round 13 One zone per room). |  |
 | R12-NZONE-LEARNER | CORE | 1 | handoff | - | opus/opus | - | Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-034; designer.md owed before fixer; Stage-B-ready for Round 13 One zone per room). |  |
 | R12-NZONE-PHYSICS | CORE | 1 | done | - | opus/opus | - | Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-033; umbrella designer.md owed in Wave 1 covering the Stage A and Round 13 Stage B multi-zone bounda... |  |
@@ -244,11 +244,11 @@ gantt
 | R12-SEAM-inputs-freshness-F | CORE | 1 | handoff | #3774 | opus/opus | - | R12-SEAM-inputs-freshness-F (plan/r12 revision 14). |  |
 | R12-SEAM-structure-counters-F | D3 | 1 | handoff | - | opus/opus | yes: owner approving review (policy, CODEOWNERS or workflow path) | R12-SEAM-structure-counters-F (plan/r12 revision 14). |  |
 | R12-SEAM-services-repairs-F | CORE | 1 | done | - | opus/opus | - | R12-SEAM-services-repairs-F (plan/r12 revision 14). |  |
-| R12-GOV-inherited-red | IN | 1 | in-progress | - | opus/opus | - | R12-GOV-inherited-red (plan/r12, plan move of 2026-12-23, ADR-R12-048, narrowed by the review of b0e6e198). |  |
+| R12-GOV-inherited-red | IN | 1 | handoff | - | opus/opus | - | R12-GOV-inherited-red (plan/r12, plan move of 2026-12-23, ADR-R12-048, narrowed by the review of b0e6e198). |  |
 | R12-GOV-merge-classes | C | 1 | handoff | #4546, #4645 | opus/opus | yes: owner approving review (policy, CODEOWNERS or workflow path) | R12-GOV-merge-classes (plan/r12, plan move of 2026-12-23, ADR-R12-048). |  |
 | R12-TEXT-act-wrong-first | DOCS | 1 | done | #4533 | opus/opus | - | R12-TEXT-act-wrong-first (plan/r12, plan move of 2026-12-23, ADR-R12-049). |  |
 | R12-TEXT-tools-stable | DOCS | 1 | handoff | - | opus/opus | - | R12-TEXT-tools-stable (plan/r12, plan move of 2026-12-23, ADR-R12-049). |  |
-| R12-GOV-ledger-tools | IN | 1 | in-progress | - | opus/opus | - | R12-GOV-ledger-tools (plan/r12, plan move of 2026-12-23, ADR-R12-049). |  |
+| R12-GOV-ledger-tools | IN | 1 | handoff | - | opus/opus | - | R12-GOV-ledger-tools (plan/r12, plan move of 2026-12-23, ADR-R12-049). |  |
 | R12-SEAM-modes-F | CORE | 1 | done | - | opus/opus | - | R12-SEAM-modes-F (plan/r12, plan move of 2026-12-23, ADR-R12-049). |  |
 | R12-HARN-D15-REPLAY | D3 | 1 | done | - | opus/opus | yes: owner approving review (policy, CODEOWNERS or workflow path) | R12-HARN-D15-REPLAY (plan/r12, plan move of 2026-12-24, second, ADR-R12-051). |  |
 | R12-MOVE-M4-OPTIONS-SCHEMA | CORE | 5 | handoff | - | opus/opus | - | R12-MOVE-M4-OPTIONS-SCHEMA (plan/r12 revision 11). |  |
@@ -270,14 +270,14 @@ gantt
 | R12-OWNER-HOME-PATH | IN | 1 | done | - | opus/- | - | Owner item (tvofi): a push or post adding this machine's home path or account name is refused; follow-up to #4899, PR #4916. |  |
 | R12-MOVE-M6-SOLVE-FRAME | CORE | 4 | handoff | - | opus/opus | - | R12-MOVE-M6-SOLVE-FRAME (plan/r12 revision 4). |  |
 | R12-OWNER-POWER-SWITCH-ON-STOP | IN | 1 | handoff | - | -/- | - | Owner group (tvofi, 24 December), production, over the cap: when Home Assistant stops, the heat pump's power switch is turned back ON. |  |
-| R12-OWNER-EMITTER-CONDUCTANCE | IN | 1 | in-progress | - | -/- | - | Owner group (tvofi, 24 December), production, high, hotfix class, design first. |  |
+| R12-OWNER-EMITTER-CONDUCTANCE | IN | 1 | design | - | -/- | - | Owner group (tvofi, 24 December), production, high, hotfix class, design first. |  |
 | R12-OWNER-SLOW-DEVICE-FALLBACK | IN | 2 | in-progress | - | -/- | - | Owner group (tvofi, 24 December), production, high, design first. |  |
 | R12-OWNER-CIRCULATION-PLANNING | IN | 1 | in-progress | - | -/- | - | Owner group (tvofi, 24 December), owner class, above the cap, design first. |  |
 | R12-OWNER-MERGE-METHODS | C | 2 | not-started | - | opus/- | - | At the end of round 12, compare the merging methods used (merge train; one by one with admin merge; joined batch as one pull request) on throughput, lead tim... |  |
 | R12-OWNER-CARD-MODULES | CORE | 3 | handoff | - | opus/- | - | "do a feasibility study, and design and build it if feasible and truly more maintainable. |  |
-| R12-OWNER-DISINFECTION-CYCLE | CORE | 1 | in-progress | - | opus/- | - | Owner order 2026-12-25 (tvofi): a started disinfection must finish. |  |
+| R12-OWNER-DISINFECTION-CYCLE | CORE | 1 | handoff | - | opus/- | - | Owner order 2026-12-25 (tvofi): a started disinfection must finish. |  |
 | R13-PREP-PER-ROOM-DESIGNS | IN | 1 | design | - | -/- | - | Preparation for round 13, owner: tvofi (order of 2026-12-25). |  |
-| R12-OWNER-BATCH-BUILDER | C | 1 | not-started | - | -/- | - | OWNER order (tvofi, 2026-12-25 ~11:55Z): where building a batch takes no judgement, a tracked mechanical tool does it. |  |
+| R12-OWNER-BATCH-BUILDER | C | 1 | in-progress | - | -/- | - | OWNER order (tvofi, 2026-12-25 ~11:55Z): where building a batch takes no judgement, a tracked mechanical tool does it. |  |
 | R12-OWNER-SPECIAL-CASE-AUDIT | IN | 1 | in-progress | - | -/- | - | audit prior work landed in this round for special case handling complexity; such a function has to significantly improve some aspect and have a solid rationa... |  |
 
 ## ETA
