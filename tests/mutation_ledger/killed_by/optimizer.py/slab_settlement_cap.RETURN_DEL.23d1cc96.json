@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:slab_settlement_cap RETURN_DEL 23d1cc96",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "    return sum(mass * cap for mass, cap in slabs) / sum(mass for mass, _ in slabs) if slabs else target",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+}

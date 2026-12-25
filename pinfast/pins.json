@@ -39,6 +39,11 @@
     "old": "    return [lane.outcome for lane in lanes]",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._build_comfort_bounds RETURN_DEL b1a71898": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return np.array(targets), np.array(lows), np.array(highs), (comfort, molds, lifts)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._pv_surplus_list CMP_BOUND df43b236": {
     "killed_by": "tests/guard_pins.py",
     "old": "        if self._pv_surplus is None or not np.any(self._pv_surplus > 1e-6):",
@@ -64,15 +69,45 @@
     "old": "        return own.run(starts[index]), law or own.batch is not batch",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:_taken_kw RETURN_DEL 539d2558": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return level_kw + float(added_power_for_heat_per_cop_kw(model.params, level_kw, -refused_kw / cop, cop, beside_kw))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:_walked_breach RETURN_DEL aac539e0": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return hot_water_breach_cost(requirement, tank, h.prices) * opt.config.price_weight",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:slab_settlement_cap RETURN_DEL 23d1cc96": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return sum(mass * cap for mass, cap in slabs) / sum(mass for mass, _ in slabs) if slabs else target",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/published_plan.py:plan_horizon GUARD_OFF 73214d0d": {
     "killed_by": "tests/guard_pins.py",
     "old": "    if not n:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/published_plan.py:plan_views RETURN_DEL e3b48e0c": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return {\"space_plan\": space_plan, \"dhw_plan\": cast(DhwPlan, view(dhw, space, result.dhw_reasons, active[1]))}",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/sensor.py:ScheduleStepsSensor.native_value RETURN_DEL f65daed3": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return plan_rows.horizon_of(self.coordinator.data).get(\"schedule_steps\", 0)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/store.py:QuarantiningStore.keeps_document RETURN_DEL a37836dc": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return self._store_key in _NEWER_ON_DISK or self._store_key in _UNREAD",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.zone_heat_losses RETURN_DEL 278bf53d": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return tuple(base * ratio for base, ratio in zip(self.zone_loss_bases, self.zone_loss_ratios))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/zone_solver.py:ua_mean GUARD_OFF 1b580db5": {
     "killed_by": "tests/debug_collect.py",
