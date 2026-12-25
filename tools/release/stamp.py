@@ -843,6 +843,202 @@ def gate_source(which=shutil.which) -> str:
     return "gh" if which("gh") else "rest"
 
 
+@contextlib.contextmanager
+def _rebound(values: dict):
+    """The module globals in `values`, rebound for the block and restored after."""
+    saved = {name: globals()[name] for name in values}
+    globals().update(values)
+    try:
+        yield
+    finally:
+        globals().update(saved)
+
+
+def _stamp_run_rows(check) -> None:
+    """Every refusal of main, stamp_run, adopt_main, flush_before_tag and
+    publish_stamp, reached over a throwaway checkout with a local bare origin:
+    one row per refusal (its rule and words), and the unmutated fixture as the
+    null row. git may use the file protocol only, and every collaborator that
+    would reach GitHub is a double."""
+    from functools import partial
+    from types import SimpleNamespace
+    from throwaway_git import throwaway_git_environ, throwaway_git_init
+
+    real = ROOT
+
+    def state() -> tuple:
+        return tuple(subprocess.run(["git", *a], cwd=real, text=True, capture_output=True).stdout
+                     for a in (("rev-parse", "HEAD"), ("status", "--porcelain"), ("tag", "--list")))
+
+    before = state()
+    with throwaway_git_environ(), tempfile.TemporaryDirectory(prefix="stamp-rows-") as tmp:
+        os.environ["GIT_ALLOW_PROTOCOL"] = "file"
+        repo, origin = Path(tmp) / "repo", Path(tmp) / "origin.git"
+        throwaway_git_init(origin, "-q", "--bare", "-b", "main")
+        throwaway_git_init(repo, "-q", "-b", "main")
+
+        def git(*a: str) -> str:
+            return subprocess.run(["git", *a], cwd=repo, text=True, capture_output=True, check=True).stdout
+
+        moved = {name: repo / globals()[name].relative_to(real) for name in
+                 ("VERSION_FILE", "MANIFEST", "CARD_JS", "NOTES", "REGISTER_DIR", "REGISTER_GENERATOR")}
+        claims, register = (tuple(repo / p.relative_to(real) for p in group)
+                            for group in (CLAIM_FILES, REGISTER_FILES))
+        version, manifest, card, notes = (moved[n] for n in ("VERSION_FILE", "MANIFEST", "CARD_JS", "NOTES"))
+
+        def put(path: Path, text: str) -> None:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+
+        put(version, "1.2.3\n")
+        put(manifest, '{"version": "1.2.3"}\n')
+        put(card, 'const CARD_VERSION = "1.2.3";\n')
+        put(notes, "# Notes\n")
+        for path in claims:
+            put(path, "# claims-for: 1.2.3\n")
+        put(moved["REGISTER_GENERATOR"], "")
+        for path in register:
+            put(path, "{}\n")
+        git("add", "-A")
+        git("commit", "-q", "-m", "v1.2.3: stamp base")
+        git("tag", "v1.2.3")
+        git("checkout", "-q", "-b", "work")
+        put(repo / "code.txt", "x\n")
+        git("add", "-A")
+        git("commit", "-q", "-m", "work")
+        git("checkout", "-q", "main")
+        git("merge", "-q", "--no-ff", "-m", "Merge pull request #7 from x/work", "work")
+        git("remote", "add", "origin", str(origin))
+        git("push", "-q", "origin", "main", "--tags")
+        base = git("rev-parse", "HEAD").strip()
+        good_notes = "## v1.2.4\n\n- work (#7).\n"
+
+        def commit(path: Path, text: str):
+            def change():
+                put(path, text)
+                git("commit", "-q", "-am", "fixture mutation")
+                git("push", "-q", "origin", "HEAD:main")
+            return change
+
+        def fail_push(*a, **k):
+            raise subprocess.CalledProcessError(1, "git push", stderr="rejected")
+
+        flush = partial(flush_before_tag, owed_rows=lambda t: [], notes=notes,
+                        wait_gate=lambda h: (True, "ok"))
+        publish = partial(publish_stamp, claims_selfcheck=lambda: (True, "ok"), content_held=lambda: [],
+                          push_via=lambda *a: None, refresh_origin=lambda: None,
+                          undo_local_stamp=partial(undo_local_stamp, notes=notes))
+        fixture = dict(
+            moved, ROOT=repo, CLAIM_FILES=claims, REGISTER_FILES=register,
+            tests_gate=lambda h: (True, "ok"),
+            disposition_gate=lambda last_tag, head=None: (True, "cleared"),
+            title_refusal=lambda title: "that title" if title == "bad" else None,
+            flush_before_tag=flush, publish_stamp=publish, push_via=lambda *a: None,
+            dry_run_register=partial(dry_run_register, root=repo))
+
+        def uncleared(output: str) -> dict:
+            return {"disposition_gate": lambda last_tag, head=None: (False, output)}
+
+        def flushed(record_flush, **more) -> dict:
+            return {"flush_before_tag": partial(flush, owed_rows=lambda t: [("9", "abc1234")],
+                                                record_flush=record_flush, **more)}
+
+        def stray_file(owed, head):
+            put(repo / "stray.txt", "")
+            return ["9"], "merged"
+
+        cli = ["--bump", "patch", "--title", "t", "--dry-run"]
+
+        # (name, rule, words, then: args, doubles, change, argv for main)
+        def row(name, rule, words, args=None, doubles=None, change=None, argv=None):
+            git("checkout", "-q", "-f", "main")
+            git("reset", "-q", "--hard", base)
+            git("clean", "-q", "-fdx")
+            git("push", "-q", "-f", "origin", f"{base}:main")
+            for tag in git("tag", "--list").split():
+                if tag != "v1.2.3":
+                    git("tag", "-d", tag)
+            put(notes, good_notes)
+            a = dict(bump="patch", round_close=None, title="t", push=False, push_key=None,
+                     known_hosts=None, dry_run=True, allow_red=False, allow_rowless=False, no_flush=False)
+            a.update(args or {})
+            got, out = None, io.StringIO()
+            started = time.monotonic()
+            with _rebound({**fixture, **(doubles or {})}):
+                try:
+                    if change:
+                        change()
+                    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+                        got = main(argv) if argv else stamp_run(SimpleNamespace(**a))
+                except (Exception, SystemExit) as exc:
+                    got = exc
+            if rule is None:
+                passed = got == 0
+            else:
+                passed = (isinstance(got, Refuse) and str(got).startswith(f"stamp refused (rule {rule}): ")
+                          and words in str(got))
+            check(f"stamp rows: {name}", passed)
+            if not passed:
+                print(f"       got {got!r}")
+            if os.environ.get("STAMP_ROW_TIMES"):
+                print(f"       {time.monotonic() - started:.3f}s")
+
+        real_run = dict(dry_run=False)
+        row("null: the unmutated fixture dry-runs to exit 0", None, "")
+        row("main: a title refusal", "title", "that title would publish",
+            argv=["--bump", "patch", "--title", "bad", "--dry-run"])
+        row("main: an unusable deploy key", "push-key", "origin is not a fallback",
+            argv=cli + ["--push", "--push-key", str(repo / "nokey")])
+        # The same words come again after the fetch; only this one comes before any git call.
+        row("a --bump major, before anything is fetched", 3, "--round-close", args=dict(bump="major"),
+            doubles={"sh": lambda *a, **k: 1 / 0})
+        row("HEAD off origin/main", 1, "is not origin/main",
+            change=lambda: git("commit", "-q", "--allow-empty", "-m", "local"))
+        row("a dirty tree", 1, "working tree has changes beyond",
+            change=lambda: put(repo / "stray.txt", ""))
+        row("a red gate", 2, "gate is red", doubles={"tests_gate": lambda h: (False, "gate is red")})
+        row("a round the fetched tags have passed", 3, "nothing was written",
+            args=dict(bump=None, round_close=2), doubles={"roster_round_at": lambda root: 2},
+            change=lambda: git("tag", "v2.0.0"))
+        # The two backstops behind bump_base: reached with bump_base blind to the tags.
+        row("the next tag exists", 3, "tag v1.2.4 already exists",
+            doubles={"bump_base": lambda current, tags: current}, change=lambda: git("tag", "v1.2.4"))
+        row("next below the highest tag", 3, "is not above the highest tag 9.0.0",
+            doubles={"bump_base": lambda current, tags: current}, change=lambda: git("tag", "v9.0.0"))
+        row("no notes section", 4, "must open with a non-empty",
+            change=lambda: put(notes, "# Notes\n"))
+        row("notes omitting a merged PR", 4, "not mentioned in the v1.2.4 notes: #7",
+            change=lambda: put(notes, "## v1.2.4\n\n- nothing.\n"))
+        row("rows: a PR rule 4 does not name", "rows", "lists #99 without a",
+            doubles=uncleared("  pending  #99 " + base[:7] + " 1 commit(s)"))
+        row("rows: a sha rule 4 does not name", "rows", "lists #7 at merge 0000000",
+            doubles=uncleared("  pending  #7 0000000 1 commit(s)"))
+        row("rows: an uncleared window", "rows", "with no disposition",
+            doubles=uncleared("UNCHECKED"))
+        row("manifest behind VERSION", 6, "!= VERSION 1.2.3",
+            change=commit(manifest, '{"version": "0.0.1"}\n'))
+        row("no CARD_VERSION", 6, "could not read CARD_VERSION",
+            change=commit(card, "x\n"))
+        row("a claim file the stamp cannot restore", "claims", "suspension note",
+            change=commit(claims[0], "# claims-for: 1.2.3\n# (x suspends y's may-drift entry for its "
+                             "claim below; restore it,\n"))
+        row("a manifest the rewrite cannot match", 6, "could not rewrite the manifest version",
+            args=real_run, change=commit(manifest, '{"vers\\u0069on": "1.2.3"}\n'))
+        row("flush: a dirty tree after the record merge", 1, "after the record flush",
+            args=real_run, doubles=flushed(stray_file))
+        row("flush: a red flushed head", 2, "the flushed head's gate: red",
+            args=real_run, doubles=flushed(lambda o, h: (["9"], "merged"),
+                                           wait_gate=lambda h: (False, "red")))
+        row("publish: the claims self-check fails", "claims", "env_drift.py --claims-only",
+            args=real_run, doubles={"publish_stamp": partial(publish, claims_selfcheck=lambda: (False, "no"))})
+        row("publish: held content", "content", "a host or a credential",
+            args=dict(real_run, push=True),
+            doubles={"publish_stamp": partial(publish, content_held=lambda: ["h"])})
+        row("publish: a rejected push", 1, "push to main was rejected",
+            args=dict(real_run, push=True), doubles={"publish_stamp": partial(publish, push_via=fail_push)})
+    check("stamp rows: the real checkout's HEAD, status and tags are unchanged", state() == before)
+
+
 def self_test() -> int:
     ok = True
     # The throwaway repositories below take the suite's shared helper: auto-
@@ -2240,6 +2436,7 @@ def self_test() -> int:
     check("stamp hold: null control, unarmed (no --push, a dry run) pushes nothing", _hp == [])
     check("stamp hold: main arms it for --push and not --dry-run only",
           "stamp_hold(args.push and not args.dry_run," in inspect.getsource(main))
+    _stamp_run_rows(check)
     print(f"RESULT stamp_self_test={'pass' if ok else 'fail'}")
     return 0 if ok else 1
 
