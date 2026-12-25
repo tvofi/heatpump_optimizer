@@ -4,6 +4,11 @@
     "old": "            steps = min(planned.size, floors.size)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`steps = (planned.size)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:OptimizationResult.zone_trajectories GUARD_OFF a1397d29": {
+    "killed_by": "tests/features_model.py",
+    "old": "        if self.zone_temps or not (two_zone and self.upper_temp_trajectory and self.lower_temp_trajectory):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:_combi_flux_exchange.walked RETURN_DEL a580aa1a": {
     "killed_by": "tests/typing_ruler.py",
     "old": "        return _walked_breach(opt, h, draw_rates, space_power, schedule, opt._dhw_requirement), schedule, _arm_state(opt)",
