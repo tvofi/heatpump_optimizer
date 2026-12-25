@@ -1,3 +1,4 @@
 1798233510 INIT r12-ciproxy-d2-1a1ffae6-gate-4of4
 1798233514 CKPT init and brief tools fetched; starting unshallow fetch snapshot 52a4cdc7f0c4
 1798233550 HB alive
+1798233552 HB waits for done-unshallow
