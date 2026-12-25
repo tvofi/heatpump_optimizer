@@ -86744,13 +86744,13 @@ R.check(
 _ls_drop, _ls_drop_n = _ls_aio.run(_ls_mode_midsolve(_LS_COMFORT, rerun=True))
 _ls_trip, _ls_trip_n = _ls_aio.run(
     _ls_mode_midsolve(_LS_COMFORT, rerun=True, back_to=_LS_AUTO))
+_ls_trails = [solve_gate.take_trailing(solve_gate.gate_for(c)) for c in (_ls_drop, _ls_trip)]
 R.check(
-    "a re-run requested mid-solve is dropped when a fixed mode superseded the "
-    "solve, and kept across an AUTO -> COMFORT -> AUTO round trip",
-    _ls_drop_n == 1 and _ls_drop._current_action.get("mode") == _LS_COMFORT
-    and _ls_trip_n == 2 and _ls_trip._optimization_result is not None,
-    f"superseded solves={_ls_drop_n} mode={_ls_drop._current_action.get('mode')}; "
-    f"round trip solves={_ls_trip_n}",
+    "a request made mid-solve is dropped when a fixed mode superseded the solve, and is one "
+    "trailing refresh across an AUTO -> COMFORT -> AUTO round trip; neither solves again inside",
+    _ls_drop_n == 1 and _ls_drop._current_action.get("mode") == _LS_COMFORT and _ls_trails == [False, True]
+    and _ls_trip_n == 1 and _ls_trip._optimization_result is not None,
+    f"superseded solves={_ls_drop_n} mode={_ls_drop._current_action.get('mode')}; round trip solves={_ls_trip_n}; {_ls_trails}",
 )
 
 
