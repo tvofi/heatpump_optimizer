@@ -85,3 +85,7 @@
 05:43:30 KILLED custom_components/heatpump_optimizer/zone_solver.py:220 RETURN_DEL by tests/typing_ruler.py (22s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 05:43:39 KILLED custom_components/heatpump_optimizer/zone_solver.py:382 RETURN_DEL by tests/typing_ruler.py (22s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 05:43:47 KILLED custom_components/heatpump_optimizer/zone_solver.py:540 RETURN_DEL by tests/typing_ruler.py (23s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+05:44:23 harmless comment under tests/edge.py: LIVES 32s
+05:44:23 KILLED custom_components/heatpump_optimizer/optimizer.py:994 GUARD_OFF by tests/edge.py (26s): two-tank nulls KeyError: 'lower_floor_temperature'
+05:44:35 harmless comment under tests/config_flow_steps.py: LIVES 32s
+05:44:35 KILLED custom_components/heatpump_optimizer/comfort_band.py:121 CMP_BOUND by tests/config_flow_steps.py (33s): R11-LATE-P1-OPTIONS: a stored floor equal to the ceiling is not refused

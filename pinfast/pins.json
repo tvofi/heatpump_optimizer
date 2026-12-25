@@ -4,6 +4,11 @@
     "old": "    return {**config, \"unwidened_min_temp\": floor, \"min_temp\": widened_floor(floor, widen_by)}",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/comfort_band.py:range_errors CMP_BOUND aef98882": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "    return {fields[0][0]: code} if floor > ceiling or (strict and floor == ceiling) else {}",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return {fields[0][0]: code} if floor >= ceiling or (strict and floor == ceiling) else {}`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/disinfection.py:_entity_ids RETURN_DEL 4d48ba12": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return [e for e in stored if isinstance(e, str) and e] if isinstance(stored, list) else current",
@@ -68,6 +73,11 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "        return own.run(starts[index]), law or own.batch is not batch",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_settlement_schedule GUARD_OFF e6d82b51": {
+    "killed_by": "tests/edge.py",
+    "old": "    if p.two_zone_enabled:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/edge.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/optimizer.py:_taken_kw RETURN_DEL 539d2558": {
     "killed_by": "tests/typing_ruler.py",
