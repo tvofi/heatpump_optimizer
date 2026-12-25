@@ -7,12 +7,14 @@ Seam (static, AST of the handler body, nested defs excluded):
   - no `raise` in the handler, and its body can end without raising: a call of a module function
     counts as a raise when that function's own body cannot end any other way (`cannot_end`), and
   - the highest record it makes is below WARNING: direct `_LOGGER.<level>` calls, `log_held(...)`
-    (a latched WARNING), `_LOGGER.exception`, and one level of package helpers the handler calls by
-    name whose own body logs at WARNING+ (e.g. `self._weather_fetch_failed`) count as records.
-Each seam carries: kind (broad/narrow), whether its try body awaits (an I/O operation), whether the
-handler hands the error object on (`err` in a returned/assigned value), and the finder's executed
-reading where an arm reached it: lifecycle injection (out/inj_*.jsonl: WARNING+ records added over
-the fault-free control across the armed phases) or the local arm (m5_table.tsv).
+    (a latched WARNING), `_LOGGER.exception`, and one level of functions in the handler's own file
+    that it calls by name, whose own body logs at WARNING+ (e.g. `self._weather_fetch_failed`),
+    count as records. Helpers in other package modules are not looked up.
+Each seam carries: kind (broad/narrow), whether its try body awaits (an I/O operation), and whether
+the handler hands the error object on (`err` in a returned/assigned value). It also carries the
+finder's executed reading where an arm reached it. That is lifecycle injection (out/inj_*.jsonl:
+WARNING+ records added over the fault-free control across the armed phases) or the local arm
+(m5_table.tsv).
 
 Command: PYTHONPATH=tests/hastub python3 <this> [--null] [--returning] [--star] [--perturb] [--json OUT]
   --null     a fixture module: a handler logging at WARNING, one re-raising, one returning the
@@ -95,14 +97,15 @@ async def h(store):
 def reads(owner):
     return owner._fail
 '''
-# Handlers that end in a call that can return, one helper per way to get there: a raise under a
-# condition, either branch of two, a return before the raise, a raise caught inside, a suppressing `with`,
-# a loop left early, a generator, a wrapped function, a coroutine never awaited, a recursion with no
-# raise of its own, a name bound again later, a name bound locally, a function this module does not
-# define, a generator by a nested default. A name bound by a `global` in a method or a nested function,
-# by a match capture in the module or in the caller, by an import, by a string, a keyword, executed text
-# or bytes, by a store to the module's attribute, by a class around the handler, or mangled in one, from
-# either side. And one handler that can go on with its loop before it reaches the call.
+# Handlers that end in a call that can return, one helper per way to get there. They are: a raise under
+# a condition, either branch of two, a return before the raise, a raise caught inside, a suppressing
+# `with`, a loop left early, a generator, a wrapped function, a coroutine never awaited. Also a recursion
+# with no raise of its own, a name bound again later, a name bound locally, a function this module does
+# not define, a generator by a nested default. A name bound by a `global` in a method or a nested
+# function, by a match capture in the module or in the caller, by an import, by a string, a keyword,
+# executed text or bytes. Also one bound by a store to the module's attribute, by a class around the
+# handler, or mangled in one, from either side. And one handler that can go on with its loop before it
+# reaches the call.
 RETURNING_SRC = '''
 import contextlib
 import logging
@@ -466,7 +469,7 @@ def main():
         if cannot_end(h.body, module[f]):
             continue
         lv = log_level(h.body)
-        for name in called_names(h.body):  # one level of package helpers
+        for name in called_names(h.body):  # one level, the handler's own file only
             for fn in funcs[f].get(name, []):
                 lv = max(lv, log_level(fn.body))
         if lv >= 30:
