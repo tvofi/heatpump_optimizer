@@ -4,3 +4,5 @@
 1798195825 CKPT heartbeat: box.sh first running snapshot 7b49996b0df8
 1798196107 CKPT heartbeat: box.sh first running snapshot af246793cf0d
 1798196931 CKPT heartbeat: box.sh first running snapshot f6bbf5a102e5
+1798197484 HALT ended the run 6436
+1798197487 DONE STOPPED: Replaced by a newer row set: publish what you have, then end.
