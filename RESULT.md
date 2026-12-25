@@ -4,10 +4,10 @@ head=7147637d451e7b494bb42de235573afe28a3e01a
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
 shard=1/1
 state=partial
-written=21
+written=24
 survivors=0
 
-62 site(s): 21 killed, 41 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 8 min on 4 workers.
+62 site(s): 24 killed, 38 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 9 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/comfort_band.py:121 BOOLOP -- killed by tests/config_flow_steps.py: clearing solar_radiation_entity sticks once the manager validates the post; the same clear without the schema call clears solar_radiation_en
 pinned   custom_components/heatpump_optimizer/comfort_band.py:121 CMP_BOUND -- killed by tests/config_flow_steps.py: R11-LATE-P1-OPTIONS: a stored floor equal to the ceiling is not refused
@@ -19,6 +19,9 @@ pinned   custom_components/heatpump_optimizer/drift.py:108 BOOLOP -- killed by t
 pinned   custom_components/heatpump_optimizer/drift.py:108 CMP_BOUND -- killed by tests/features_inputs.py: null: a stamp in the past, at the clock, or absent is kept
 pinned   custom_components/heatpump_optimizer/drift.py:108 RETURN_DEL -- killed by tests/features_inputs.py: a clock set back by 1 min, 1 h or a day makes the plan stale no later than a steady clock does; null: a stamp in the past, at the clock, or 
 pinned   custom_components/heatpump_optimizer/duty_switch.py:666 BOOLOP -- killed by tests/features_inputs.py: the weekly snapshot takes no learner that stands in for an unread record; null: it takes one that was read
+pinned   custom_components/heatpump_optimizer/duty_switch.py:666 RETURN_DEL -- killed by tests/features_inputs.py: the weekly snapshot takes no learner that stands in for an unread record; null: it takes one that was read
+pinned   custom_components/heatpump_optimizer/external_heat.py:184 GUARD_OFF -- killed by tests/features_inputs.py: an observation built without the refusal flags refuses nothing (both default False), and a rise exactly at min_rise_c_per_h (1.5) is still e
+pinned   custom_components/heatpump_optimizer/external_heat.py:185 CMP_BOUND -- killed by tests/features_inputs.py: pump_idle: a meter at the idle draw is off and above it on, then the frequency class, then a commanded draw is on; nothing measured and noth
 pinned   custom_components/heatpump_optimizer/inputs.py:1571 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/legionella.py:548 GUARD_OFF -- killed by tests/features_dhw.py: a lost disinfection switch that reads off again takes its repair down (control, switch.al_new configured, restarted=False): on is turned off
 pinned   custom_components/heatpump_optimizer/off_restore.py:462 BOOLOP -- killed by tests/features_cycle.py: #4398 (D16-k1-1): a cycle failing in its reads under the update-failure hold, the plan stale, returns the supply switch to on and the freque
@@ -32,9 +35,6 @@ pinned   custom_components/heatpump_optimizer/thermal_model.py:645 RETURN_DEL --
 pinned   custom_components/heatpump_optimizer/thermal_model.py:653 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 OPEN custom_components/heatpump_optimizer/arbiter_record.py:176 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/arbiter_record.py:266 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
-OPEN custom_components/heatpump_optimizer/duty_switch.py:666 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
-OPEN custom_components/heatpump_optimizer/external_heat.py:184 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
-OPEN custom_components/heatpump_optimizer/external_heat.py:185 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/external_heat.py:186 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/external_heat.py:188 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/external_heat.py:417 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
@@ -72,5 +72,5 @@ OPEN custom_components/heatpump_optimizer/sysid.py:410 CLAMP_DROP -- table's own
 OPEN custom_components/heatpump_optimizer/sysid.py:1971 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/sysid.py:1971 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 
-still running: custom_components/heatpump_optimizer/duty_switch.py:666 RETURN_DEL tests/features_inputs.py for 1 min; custom_components/heatpump_optimizer/external_heat.py:184 GUARD_OFF tests/features_inputs.py for 0 min; custom_components/heatpump_optimizer/external_heat.py:185 CMP_BOUND tests/features_inputs.py for 0 min; custom_components/heatpump_optimizer/external_heat.py:186 GUARD_OFF tests/features_inputs.py for 0 min
+still running: custom_components/heatpump_optimizer/external_heat.py:186 GUARD_OFF tests/features_inputs.py for 1 min; custom_components/heatpump_optimizer/external_heat.py:188 CMP_BOUND tests/features_inputs.py for 0 min; custom_components/heatpump_optimizer/external_heat.py:417 GUARD_OFF tests/features_inputs.py for 0 min; custom_components/heatpump_optimizer/inputs.py:1569 GUARD_OFF tests/features_inputs.py for 0 min
 VERDICT: INCOMPLETE
