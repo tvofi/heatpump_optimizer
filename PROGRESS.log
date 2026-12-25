@@ -2,3 +2,4 @@
 1798198337 CKPT setup: unshallow fetch running in background snapshot 3fc40aa99d28
 1798198492 CKPT setup done at f2af59f1; starting whole-test runs detached snapshot 0b675941cb4e
 1798199683 CKPT runner DONE; reading results via extractor snapshot 2db2bd348e2f
+1798199821 DONE finished
