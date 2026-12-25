@@ -1,4 +1,4 @@
-VERDICT: INCOMPLETE
+VERDICT: FAIL
 head=32ae616ba0b6417f140332b352d3b14cf1afbd12
 main=381da76e7e8f303993c2fafa6b79775b8ae1e422
 tree=e616274d01b1db956fcc43c3003a0bd2523ce8e5
@@ -140,7 +140,7 @@ expected scripts:
 132-Show-the-self-test-scope-tools-ci-selftest-scope-py-refusing-its-own-f rc=0 seconds=15
 133-Show-the-self-test-scope-refusing-each-mutant-of-its-trace-rules rc=0 seconds=41
 134-Refuse-a-self-test-read-set-the-committed-table-misses rc=1 seconds=0
-135-Refuse-a-detached-self-test-whose-status-no-step-read NOT RUN YET
+135-Refuse-a-detached-self-test-whose-status-no-step-read rc=0 seconds=0
 
 FAIL lines (3 following lines each; planted self-test output is not separated here):
 025-Show-the-App-push-refusing-its-own-fixtures rc=1:
