@@ -1,1 +1,27 @@
-{}
+{
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._build_comfort_bounds GUARD_OFF 9769eff9": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        if not self.model.params.nzone_active:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=18."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._tighten_buffer_caps CMP_BOUND 7c48934e": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        for i in np.flatnonzero(refused > 1e-9 if full is None else full):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`for i in np.flatnonzero(refused >= 1e-9 if full is None else full):`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_terminal_row_cost.row_cost CLAMP_DROP 5f2f207c": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "            per_cop = deficit / max(cop_end, 1e-6) + buffer_per_cop(buffer_deficit)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`per_cop = deficit / (cop_end) + buffer_per_cop(buffer_deficit)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/published_plan.py:dhw_plan_info CLAMP_DROP cddeab13": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "            float(max(plan.floor_temps[0], plan.ready_temps[0])) if n_steps else float(params.dhw_min_temp)),",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`float((plan.floor_temps[0])) if n_steps else float(params.dhw_min_temp)),`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/published_plan.py:plan_horizon GUARD_OFF 73214d0d": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    if not n:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  }
+}
