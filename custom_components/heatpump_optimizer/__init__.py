@@ -33,7 +33,7 @@ from .const import (
     DOMAIN,
 )
 from .entry_config import (
-    EntryConfig, choice_repairs, number_repairs, placed, repaired_numbers, warn_refused_zone_groups,
+    EntryConfig, placed, repaired, stored_repairs, warn_refused_zone_groups,
 )
 
 # Bound here, not loaded lazily. Home Assistant 2026 evaluates
@@ -173,8 +173,8 @@ async def async_migrate_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfi
 
     Every option the integration reads is looked up with a default, so older
     entries need only their version stamped forward and their keys placed (7.2).
-    A numeric option stored as a non-number is repaired on the way
-    (``entry_config.number_repairs``): numeric text is stored as its number,
+    An option stored with the wrong type is repaired on the way
+    (``entry_config.stored_repairs``): numeric text is stored as its number,
     None is dropped and anything else is stored as its default. Without this
     handler Home Assistant refuses to load entries created before the current
     ``ConfigFlow.VERSION`` and the integration appears broken after an upgrade.
@@ -199,23 +199,17 @@ async def async_migrate_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfi
             CONFIG_ENTRY_MINOR_VERSION,
         )
         effective = {**entry.data, **entry.options}
-        repairs = number_repairs(effective)
-        choices = choice_repairs(effective)
+        repairs = stored_repairs(effective)
         if repairs:
             _LOGGER.warning(
-                "Stored options that are not numbers: %s; numeric text is stored as its number, "
+                "Stored options of the wrong type: %s; numeric text is stored as its number, "
                 "None is dropped and anything else is stored as its default",
                 ", ".join(sorted(repairs)),
-            )
-        if choices:
-            _LOGGER.warning(
-                "Stored choice options that are not text: %s; None is dropped and anything else is stored as its default",
-                ", ".join(sorted(choices)),
             )
         # 7.2+ stores each key in its one place. Placing only moves keys, and
         # on a key in both sides keeps the options value, the one in force,
         # so the effective mapping every reader takes is unchanged.
-        data, options = placed(repaired_numbers(effective, {**repairs, **choices}))
+        data, options = placed(repaired(effective, repairs))
         hass.config_entries.async_update_entry(
             entry,
             data=data,

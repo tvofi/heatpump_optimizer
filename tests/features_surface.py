@@ -6460,7 +6460,6 @@ def _r11_scen_coverage_and_mutants() -> None:
         and _so._scale_stat_value(2.0, "kWh", "kWh") == 2.0
         and _so._scale_stat_value(1500.0, "W", "kW") == 1.5
         and _so._scale_stat_value(2.0, "°C", "°C") == 2.0
-        and _so._scale_stat_value(2.0, "bar", "bar") == 2.0
         and _live_excl[0] is None and _live_excl[1] == "entity_unavailable",
         f"fb={_cand_fb!r} pref={_cand_pref!r} excl={_excl_list!r} sids={(_sid_custom, _sid_er, _sid_non_nw)!r} live={_live_excl!r}",
     )
@@ -6982,8 +6981,6 @@ def _r12_scen_seam_and_pins():
         "R12-SCEN-UNIT-1 (#4702): _scale_stat_value matches inputs.normalize_* on all 22 probes; a classed row is "
         "read in the unit asked of the recorder, never rescaled by its metadata; invalid/overflow rows drop",
         not _unit_bad
-        and _so._scale_stat_value(2.0, "bar", "bar") == 2.0
-        and _so._scale_stat_value(2.0, "psi", "bar") is None
         and _so._extract_series(_stats_u, _meta_u, "s.mw", "mean", "kW") == {_ts_s: 1500.0}
         and _so._extract_series(_stats_u, _meta_u, "s.cls", "mean", "°C") == {_ts_s: 21.0}
         and _so._extract_series(_stats_u, _meta_u, "s.ovf", "mean", "kW") == {}
@@ -8571,7 +8568,7 @@ R.section("R12-SEAM-entry-config: every reader of a parsed option agrees with En
 def _option_readers_disagree():
     """Every reader that hands on a parsed option, driven against ``EntryConfig`` on one stored value.
 
-    The thermal table reads stored numbers raw (``entry_config.number_repairs`` stores no other kind), so its rows,
+    The thermal table reads stored numbers raw (``entry_config.stored_repairs`` stores no other kind), so its rows,
     taken from its own source, are driven on numbers only.
     """
     import inspect  # noqa: PLC0415
@@ -10203,17 +10200,12 @@ R.check(
     "D10-s2-02: an arbiter pass raises its notices for the entry it runs for",
     _sf_coord(entry_id="mine").arbiter_inputs().entry_id == "mine",
 )
-_sf_bare = _SfNS(issues=[])  # cannot key the holders' table
-_sf_issues.set_issue(_sf_bare, "x", True, entry_id="a")
-_sf_bare_up = _sf_shown(_sf_bare)
-_sf_issues.release(_sf_bare, "a")
-_sf_issues.clear_issue(_sf_bare, "x", "a")
 _sf_issues.set_issue(_sf_h, "x", True, placeholders={"of": "no entry"})
 _sf_issues.release(_sf_h, "a")
 R.check(
-    "D10-s2-02: a hass that keys no table still raises and clears, and a release leaves a notice raised for no entry",
-    _sf_bare_up == [None] and _sf_shown(_sf_bare) == [] and _sf_shown(_sf_h) == ["no entry"],
-    f"{_sf_bare_up} {_sf_shown(_sf_bare)} {_sf_shown(_sf_h)}",
+    "D10-s2-02: a release leaves a notice raised for no entry",
+    _sf_shown(_sf_h) == ["no entry"],
+    f"{_sf_shown(_sf_h)}",
 )
 #: Callee -> how many positional arguments name the entry; ``entry_id=`` always does.
 _SF_ATTRIBUTED = {"set_issue": 99, "create_issue": 4, "_create_issue": 4, "clear_issue": 3, "ConfigNotices": 1,

@@ -273,10 +273,6 @@ class DebugFinalizeButton(_OptimizerButtonBase):
         super().__init__(coordinator, entry, "debug_finalize", "learning_finalize_debug")
 
     @property
-    def entity_registry_enabled_default(self) -> bool:
-        return debugger.collector_for(self.coordinator) is not None
-
-    @property
     def available(self) -> bool:
         collector = debugger.collector_for(self.coordinator)
         return bool(super().available and collector is not None and not collector.final)

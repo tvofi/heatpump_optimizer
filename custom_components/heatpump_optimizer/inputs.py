@@ -964,21 +964,26 @@ def reading_price(reading: InputReading) -> float | None:
     return None if not reading.ok or reading.value is None else price_per_kwh(reading.value, reading.unit)
 
 
+def newly_read(
+    key: str, view: Mapping[str, Any], current: Mapping[str, Any], reads: Callable[[Mapping[str, Any]], bool],
+) -> bool:
+    """Whether saving ``view`` over ``current`` makes the cycle read another entity at ``key``.
+
+    A source is read before it is stored (#4463): when it is chosen, and when
+    a save is what makes the cycle read it (``reads``, asked of a
+    configuration). One already in force is not read again: a feed down for
+    now does not block the page.
+    """
+    return bool(view.get(key) != current.get(key) or (reads(view) and not reads(current)))
+
+
 def live_price_errors(
     hass: Any, submit: Mapping[str, Any], current: Mapping[str, Any], key: str,
     reads: Callable[[Mapping[str, Any]], bool],
 ) -> dict[str, str]:
-    """The refusal of a price entity the cycle could not read (#4463).
-
-    Without a price the cycle falls back, so one is read when it is chosen,
-    by the cycle's own reader, and when a save is what makes the cycle read
-    it (``reads``, asked of a configuration). One already in force is not
-    read again: a feed down for now does not block the page.
-    """
+    """The refusal of a price entity the cycle's own reader could not read, once ``newly_read``."""
     merged = {**current, **submit}
-    entity_id = merged.get(key)
-    new = entity_id != current.get(key) or (reads(merged) and not reads(current))
-    if not entity_id or not new:
+    if not merged.get(key) or not newly_read(key, merged, current, reads):
         return {}
     read = entry_reader(hass, EntryConfig.from_mapping(merged)).read(key)
     return {key: "price_entity_empty"} if reading_price(read) is None else {}

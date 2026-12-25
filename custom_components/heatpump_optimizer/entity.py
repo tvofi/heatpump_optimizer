@@ -26,10 +26,8 @@ from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import (
-    CONF_ECL110_COMMAND_TOPIC,
-    CONF_ECL110_DISPLACE_SET_TOPIC,
     CONF_ECL110_STATE_TOPIC,
-    CONF_HEAT_CURVE_DISPLACE_ENTITY,
+    DEFAULT_DEVICE_NAME,
     ENTITY_FAMILY_OVERRIDES,
 )
 from . import heat_curve
@@ -38,10 +36,6 @@ from .thermal_model import channel_heating_steps
 
 if TYPE_CHECKING:  # coordinator imports this module
     from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
-
-
-#: The entry title the setup form offers, and the English device name.
-DEFAULT_DEVICE_NAME = "Heat Pump Optimizer"
 
 
 def device_naming(title: str | None) -> DeviceInfo:
@@ -544,20 +538,20 @@ def input_configured(coordinator: Any, slot: str) -> bool:
     return bool(config.get(slot))
 
 
-#: The heat-curve outputs: any one stored means the displace is commanded.
-ECL110_COMMAND_SLOTS = (CONF_ECL110_DISPLACE_SET_TOPIC, CONF_ECL110_COMMAND_TOPIC, CONF_HEAT_CURVE_DISPLACE_ENTITY)
 #: Any stored heat-curve topic or entity (R10-GENERIC-HEAT-CURVE); the state topic only reads.
-ECL110_TOPIC_SLOTS = (*ECL110_COMMAND_SLOTS, CONF_ECL110_STATE_TOPIC)
+ECL110_TOPIC_SLOTS = (*heat_curve.COMMAND_SLOTS, CONF_ECL110_STATE_TOPIC)
 
 
-def published_displace(data: Mapping[str, Any], config: Mapping[str, Any]) -> float | None:
-    """The heat-curve displacement every entity shows: the payload's own.
+def published_displace(
+    data: Mapping[str, Any], config: Mapping[str, Any], key: str = "ecl110_displace"
+) -> float | None:
+    """The heat-curve displacement every entity shows: the payload's own at ``key``.
 
     The payload falls back to the last displacement known where the action
     names none. Without a command output no displacement leaves the
     integration, so none is in force and none is shown (#4589).
     """
-    value: float | None = data.get("ecl110_displace") if heat_curve.commanded(config) else None
+    value: float | None = data.get(key) if heat_curve.commanded(config) else None
     return value
 
 

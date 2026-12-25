@@ -436,15 +436,11 @@ def _plan_metrics(
     p_sched = list(result.power_schedule or ())
     cops = heat_price.space_heat_cops(result, thermal_params, partload_at)
     raw_costs = heat_price.raw_heat_prices(prices, cops, len(prices), cooling)
-    pump_heat_cost = [
-        None if raw is None else round(raw, heat_price.HEAT_PRICE_DECIMALS)
-        for raw in raw_costs
-    ]
     cheap = cheaper_steps(cost, prices, cops, runs) if (cost is not None and not cooling) else []
     planned_source_kwh = sum(float(x) for x in sched) * dt_hours
     pump_kwh = _planned_pump_kwh(p_sched, cops, dt_hours)
     return {
-        "pump_heat_cost": pump_heat_cost,
+        "pump_heat_cost": heat_price.heat_prices(prices, cops, len(prices), cooling),
         "cheaper_steps": cheap,
         "cheaper_hour_count": sum(cheap),
         "cheaper": bool(any(cheap)),

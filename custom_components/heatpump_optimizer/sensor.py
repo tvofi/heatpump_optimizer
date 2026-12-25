@@ -35,7 +35,7 @@ from .const import (
     DHW_MIN_TEMP_SETPOINT_MARGIN,
     HEAT_PUMP_ACTION_STATES,
     MANUAL_PLAN_WINDOW_HOURS,
-    OPTIMIZATION_MODE_STATES,
+    OPERATION_MODES,
     SOLAR_APERTURE_MIN_SAMPLES,
     WATER_SPECIFIC_HEAT,
 )
@@ -48,9 +48,10 @@ from .entity import ConfiguredInputMixin as _ConfiguredInputMixin
 from .entity import DHWEntityMixin as _DHWEntityMixin
 from .entity import HeatPumpOptimizerEntity, action_mode, commanded_power_kw
 from .entity import effective_outdoor, payload_number, zone_setpoint_attributes
-from .entity import ECL110_COMMAND_SLOTS, ECL110_TOPIC_SLOTS, published_displace
+from .entity import ECL110_TOPIC_SLOTS, published_displace
 from .entity import PayloadFlagMixin, dhw_split_attributes
 from .entry_config import EntryConfig
+from .heat_curve import COMMAND_SLOTS
 from . import plan_rows
 from .payload import Payload, PlanHorizon
 from .silent_mode import held_fraction
@@ -449,7 +450,7 @@ class OptimizationModeSensor(HeatPumpOptimizerSensorBase):
     # it is not free: Home Assistant enforces the option list on every write,
     # so it lives in const.py beside the producer that bounds it (#558 D3).
     _attr_device_class = SensorDeviceClass.ENUM
-    _attr_options = list(OPTIMIZATION_MODE_STATES)
+    _attr_options = list(OPERATION_MODES)
     _key, _attr_translation_key = "mode", "optimization_mode"
 
     @property
@@ -1435,7 +1436,7 @@ class ECL110DisplaceSensor(_PayloadNumberMixin, _ConfiguredInputMixin, HeatPumpO
     _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
     _attr_suggested_display_precision = 1
     # Opt-in output: unavailable unless a command topic or curve entity is configured (#1302, #4589).
-    _input_slots = ECL110_COMMAND_SLOTS
+    _input_slots = COMMAND_SLOTS
     # Diagnostic like every other opt-in hardware advisory here (the
     # frequency advisor, the valve target): an opt-in path's readout belongs
     # with the machinery, not the headline (#177).

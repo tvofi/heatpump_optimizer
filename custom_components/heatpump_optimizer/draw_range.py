@@ -41,6 +41,7 @@ import numpy as np
 
 from . import runs
 from .approach import BIN_MIN, ApproachProfile, entry_levels, ramp_levels, stored_config
+from .const import finite_float, typed_number
 from .drift import utc_elapsed_seconds
 from .thermal_model import InstallCapability, on_threshold_kw, planned_draw_runs
 
@@ -850,8 +851,8 @@ def _stored_floor(data: dict[str, Any], cfg_min: float, rows: int) -> tuple[floa
     learned over, reads unset; an absent or unreadable count reads 0.
     """
     raw, since = data.get("floor_kw"), data.get("floor_since")
-    floor = float(raw) if isinstance(raw, (int, float)) and not isinstance(raw, bool) else None
-    keep = floor is not None and np.isfinite(floor) and floor > cfg_min
+    floor = finite_float(typed_number(raw))
+    keep = floor is not None and floor > cfg_min
     return (floor if keep else None), (min(max(since, 0), rows) if type(since) is int else 0)
 
 

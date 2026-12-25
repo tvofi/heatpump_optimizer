@@ -60,7 +60,10 @@ from weakref import WeakKeyDictionary
 from homeassistant.util import dt as dt_util
 
 from . import fault_hold, off_restore
-from .const import DOMAIN, HEAT_CURVE_KIND_PERSISTENT
+from .const import (
+    CONF_ECL110_COMMAND_TOPIC, CONF_ECL110_DISPLACE_SET_TOPIC, CONF_HEAT_CURVE_DISPLACE_ENTITY, DOMAIN,
+    HEAT_CURVE_KIND_PERSISTENT,
+)
 from .drift import stored_instant, utc_elapsed_seconds
 from .entry_config import EntryConfig
 from .payload import CurrentAction, Ecl110Payload
@@ -121,6 +124,10 @@ def state_for(entry: Any) -> HeatCurveState:
     return held
 
 
+#: The heat-curve outputs: any one stored means the displace is commanded.
+COMMAND_SLOTS = (CONF_ECL110_DISPLACE_SET_TOPIC, CONF_ECL110_COMMAND_TOPIC, CONF_HEAT_CURVE_DISPLACE_ENTITY)
+
+
 def commanded(config: Mapping[str, Any]) -> bool:
     """Whether :func:`publish` has a sink: an ECL110 command topic or the curve entity.
 
@@ -128,7 +135,7 @@ def commanded(config: Mapping[str, Any]) -> bool:
     integration, so nothing applies a learned curve bias either.
     """
     parsed = EntryConfig.from_mapping(config)
-    return bool(parsed.ecl110_displace_set_topic or parsed.ecl110_command_topic or parsed.heat_curve_displace_entity)
+    return any(getattr(parsed, slot) for slot in COMMAND_SLOTS)
 
 
 def _restorer(config: Any) -> off_restore.Restorer | None:

@@ -1462,11 +1462,11 @@ R.check("the options flow asks for the room once, on the heat-storage page, -10.
         [(f.step, f.group, f.default, f.widget.config["min"], f.widget.config["max"]) for f in _tr_field]
         == [("building", "plant_room", 20.0, -10, 35)], f"{_tr_field}")
 R.check("a stored non-number repairs to its number, or to the reference room when it is none",
-        _tr_ec.number_repairs({_tr_const.CONF_TANK_ROOM_TEMP: "12.5", "x": 1})
+        _tr_ec.stored_repairs({_tr_const.CONF_TANK_ROOM_TEMP: "12.5", "x": 1})
         == {_tr_const.CONF_TANK_ROOM_TEMP: 12.5}
-        and _tr_ec.number_repairs({_tr_const.CONF_TANK_ROOM_TEMP: "cellar"})
+        and _tr_ec.stored_repairs({_tr_const.CONF_TANK_ROOM_TEMP: "cellar"})
         == {_tr_const.CONF_TANK_ROOM_TEMP: 20.0},
-        f"{_tr_ec.number_repairs({_tr_const.CONF_TANK_ROOM_TEMP: '12.5'})}")
+        f"{_tr_ec.stored_repairs({_tr_const.CONF_TANK_ROOM_TEMP: '12.5'})}")
 _TR_W = 8
 _tr_weather = _tr_tm.WeatherSeries(outdoor_temps=np.full(_TR_W, -5.0), wind_speeds=np.zeros(_TR_W),
                                    precipitation=np.zeros(_TR_W), solar_radiation=np.zeros(_TR_W),

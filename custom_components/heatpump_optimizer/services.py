@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import json
 import logging
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from datetime import timedelta
 from functools import cache, partial
 from pathlib import Path
@@ -446,6 +446,12 @@ def _windows_refused(reason: str, token: str) -> ServiceValidationError:
     )
 
 
+def _shared_reason(reasons: Iterable[str]) -> str:
+    """The reason every listed entry gave, else "": a cause is named only when it is all of theirs."""
+    first, *others = set(reasons)
+    return "" if others else first
+
+
 def _simulate_refused(errors: Mapping[str, dict[str, Any]]) -> HomeAssistantError:
     """The refusal of a what-if, from each failing entry's answer.
 
@@ -457,7 +463,7 @@ def _simulate_refused(errors: Mapping[str, dict[str, Any]]) -> HomeAssistantErro
     """
     entry_ids = ", ".join(errors)
     answer = next(iter(errors.values()))
-    error = answer["error"] if len({a["error"] for a in errors.values()}) == 1 else ""
+    error = _shared_reason(a["error"] for a in errors.values())
     if error.startswith("invalid_windows:"):
         return _windows_refused(answer["error_reason"], answer["error_token"])
     known = ("no_plan", "no_prices", *WOOD_SLOT_ERRORS)
@@ -475,8 +481,7 @@ def not_run_error(not_run: Mapping[str, str]) -> HomeAssistantError:
     only when it is every listed entry's; entries that differ, and a reason
     with no text, get the one naming none.
     """
-    reasons = set(not_run.values())
-    reason = reasons.pop() if len(reasons) == 1 else ""
+    reason = _shared_reason(not_run.values())
     return _refused(f"run_optimization_{reason if reason in _NOT_RUN else 'refresh_failed'}", ", ".join(not_run))
 
 

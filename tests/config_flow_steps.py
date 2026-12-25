@@ -4452,7 +4452,7 @@ async def residual_statement_branches():
         f"stored={dropped_entry.options.get(const.CONF_SOLAR_LOCATION)!r}",
     )
 
-    # _same_setting's coercion arms, str against number in both directions
+    # same_setting's coercion arms, str against number in both directions
     # and each way round the try: a form rewrite that changed only the
     # value's TYPE keeps the stored type; one that cannot be the stored
     # setting at all keeps the posted value.
@@ -7105,7 +7105,7 @@ def _noop_static_reads(fallbacks):
     def judge(get, parent, mod, fb):
         if len(get.args) > 1:
             d = resolve(get.args[1], mod)
-            return d is not unknown and config_flow._same_setting(fb, d)
+            return d is not unknown and const.same_setting(fb, d)
         if fb is None:
             return True
         if isinstance(parent, ast.BoolOp) and isinstance(parent.op, ast.Or) and parent.values[0] is get:
@@ -7128,7 +7128,7 @@ def _noop_static_reads(fallbacks):
     absent = EntryConfig.from_mapping({})
     unproven = {
         f.name for f in fields(EntryConfig)
-        if f.metadata and f.name in fallbacks and not config_flow._same_setting(
+        if f.metadata and f.name in fallbacks and not const.same_setting(
             getattr(absent, f.name),
             getattr(EntryConfig.from_mapping({f.name: fallbacks[f.name]}), f.name))
     }
@@ -7242,7 +7242,7 @@ async def absent_fallbacks_are_proven():
         print(f"  .. unproven (unobserved and a named read not proven): {key}")
     # _omit_unstored_computed predates this and drops a computed default the
     # posted value EQUALS; that arm is not re-judged here. What this change
-    # added is its type-insensitive arm (_same_setting), which only the
+    # added is its type-insensitive arm (same_setting), which only the
     # string-valued window dropdown reaches -- so that key must be proven.
     R.check(
         "the peak window a retyped post now omits runs as its absence",
@@ -7263,7 +7263,7 @@ async def absent_fallbacks_are_proven():
     )
     R.check(
         "every listed fallback is the value the form shows while the key is absent",
-        all(config_flow._same_setting(candidates[k], v) for k, v in config_flow._ABSENT_FALLBACKS.items()),
+        all(const.same_setting(candidates[k], v) for k, v in config_flow._ABSENT_FALLBACKS.items()),
         str({k: (v, candidates.get(k)) for k, v in config_flow._ABSENT_FALLBACKS.items() if candidates.get(k) != v}),
     )
 
@@ -7573,7 +7573,7 @@ async def _migrated_seed_entry():
     """The nightly lane's seed entry as ``async_migrate_entry`` leaves it.
 
     The seed is one config-entry version behind, so real Home Assistant runs
-    the migration and its ``number_repairs`` before the a5 walk. The sweep
+    the migration and its ``stored_repairs`` before the a5 walk. The sweep
     above walks a fresh stub entry that no migration touched, which is how
     the 11-23 grid red reached only the nightly lane.
     """
@@ -7602,7 +7602,7 @@ async def nightly_a5_after_migration_fits_every_page():
     """The nightly seed after its migration: every page takes its untouched
     resubmit, and the grid page's peak-window select shows one of its options.
 
-    ``number_repairs`` stored the seed's text window ``'60'`` as ``60.0``,
+    ``stored_repairs`` stored the seed's text window ``'60'`` as ``60.0``,
     which the select (options ``'15'``/``'60'``) rendered as ``'60.0'`` and
     refused: the Grid page could not be saved untouched (nightly
     ``a5:pages_ok`` ``grid:InvalidData``, red from 2026-11-23, v10.1.3 on).
@@ -10256,7 +10256,7 @@ def stored_options_of_the_wrong_type() -> None:
     """R11-LATE-P1-OPTIONS: a stored option of the wrong type reads as its default.
 
     The migration repairs a non-number stored under a declared numeric option
-    (``entry_config.number_repairs``) only when it stamps the version, so a value
+    (``entry_config.stored_repairs``) only when it stamps the version, so a value
     written past it -- a hand edit, a restored backup -- still reaches the raw
     readers. Each reader below is driven through its own production symbol with
     the spellings ``float()`` refuses; each must return what it returns for the
@@ -10532,15 +10532,15 @@ async def helper_boundaries():
 
     # A number posted over a number of the other type is a change unless
     # the two are equal: int(1.5) == 1 must not read as "only its type".
-    same = [config_flow._same_setting(s, p) for s, p in ((1.5, 1), (1, 1.5), (1, 1.0), (None, "sensor.x"))]
+    same = [const.same_setting(s, p) for s, p in ((1.5, 1), (1, 1.5), (1, 1.0), (None, "sensor.x"))]
     check("_helpers", "error", "1.5 vs 1 differ both ways, 1 vs 1.0 is the same, the miss is False",
           same[:3] == [False, False, True] and same[3] is False, repr(same))
 
-    mixed = [config_flow._same_setting(s, p) for s, p in ((True, "1"), ("1", True), (1, True), (True, 1.0))]
-    alike = [config_flow._same_setting(s, p) for s, p in (("5", 5), (5, 5.0), (True, True))]
+    mixed = [const.same_setting(s, p) for s, p in ((True, "1"), ("1", True), (1, True), (True, 1.0))]
+    alike = [const.same_setting(s, p) for s, p in (("5", 5), (5, 5.0), (True, True))]
     check("_helpers", "error", "a boolean is never a number's other type; null: 5 as text or a float, and True twice, are",
           mixed == [False] * 4 and alike == [True] * 3, f"{mixed} {alike}")
-    kept = [assistant_flow._kept_review_changes({"k": new}, {"k"}, {"k": old}, config_flow._same_setting)
+    kept = [assistant_flow._kept_review_changes({"k": new}, {"k"}, {"k": old}, const.same_setting)
             for old, new in ((1, True), (5, "5"), (True, True))]
     check("_helpers", "error", "the assistant's review keeps True posted over a stored 1; null: it drops \"5\" over 5",
           kept == [{"k": True}, {}, {}], repr(kept))
