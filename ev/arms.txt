@@ -1,0 +1,32 @@
+All at live roster 8a7c69653c, main 659aa761a9, plan ec69b6c6ca, start 2026-12-25T20:00Z, 20 slots
+
+== arms.py
+arm | cap 3 | cap 2 | half speed, cap 3
+plan as handed off | 2027-01-04T01:53:00Z | 2027-01-06T04:40:00Z | 2027-01-13T05:48:00Z
+own row M, no coordinator, starts at handoffs of emitter 1 and M8 | 2027-01-04T01:53:00Z | 2027-01-06T04:40:00Z | 2027-01-13T05:48:00Z
+own row M, no coordinator, starts at merges of emitter 1 and M8 | 2027-01-04T01:53:00Z | 2027-01-06T00:38:00Z | 2027-01-13T05:48:00Z
+own row M, coordinator slot, starts at handoffs of emitter 1 and M8 | 2027-01-04T15:59:00Z | 2027-01-06T09:12:00Z | 2027-01-14T09:58:00Z
+own row M, coordinator slot, starts at merges of emitter 1 and M8 | 2027-01-04T18:05:00Z | 2027-01-06T20:23:00Z | 2027-01-14T14:12:00Z
+own row L, no coordinator, starts at handoffs of emitter 1 and M8 | 2027-01-04T01:53:00Z | 2027-01-06T04:40:00Z | 2027-01-13T05:48:00Z
+own row L, no coordinator, starts at merges of emitter 1 and M8 | 2027-01-04T01:53:00Z | 2027-01-06T00:38:00Z | 2027-01-13T05:48:00Z
+own row L, coordinator slot, starts at handoffs of emitter 1 and M8 | 2027-01-04T15:59:00Z | 2027-01-06T09:12:00Z | 2027-01-14T09:58:00Z
+own row L, coordinator slot, starts at merges of emitter 1 and M8 | 2027-01-04T18:05:00Z | 2027-01-06T20:23:00Z | 2027-01-14T14:12:00Z
+closing row: size M carries 62 baseline 2.0 hours each 0.28 priced 17.080000000000002
+at df365ea651: closing row: size M carries 60 baseline 2.0 hours each 0.28 priced 16.520000000000003
+
+== part0.py
+arm | cap 3 | cap 2 | half speed, cap 3 | part 0 merges, cap 3
+plan as handed off | 2027-01-04T01:53:00Z | 2027-01-06T04:40:00Z | 2027-01-13T05:48:00Z | 2026-12-28T10:31:00Z
+part 0 L with a coordinator slot | 2027-01-04T15:59:00Z | 2027-01-06T01:52:00Z | 2027-01-14T09:58:00Z | 2026-12-28T11:40:00Z
+part 0 M with a coordinator slot | 2027-01-04T15:59:00Z | 2027-01-06T01:52:00Z | 2027-01-14T09:58:00Z | 2026-12-28T10:31:00Z
+part 0 L with a slot, the rest with a slot | 2027-01-05T02:54:00Z | 2027-01-07T12:12:00Z | 2027-01-15T07:48:00Z | 2026-12-28T11:40:00Z
+part 0 L with a slot, merged behind the setup flow | 2027-01-04T15:59:00Z | 2027-01-06T01:52:00Z | 2027-01-14T09:58:00Z | 2026-12-28T17:19:00Z
+the same, the learned settings their own row, no slot | 2027-01-05T02:54:00Z | 2027-01-07T12:12:00Z | 2027-01-15T07:48:00Z | 2026-12-28T11:40:00Z
+the same, the learned settings their own row, with a slot | 2027-01-05T20:16:00Z | 2027-01-07T23:01:00Z | 2027-01-16T18:32:00Z | 2026-12-28T11:40:00Z
+
+== part0_order.py
+arm | cap 3 | cap 2 | half speed, cap 3 | part 0 merges, cap 3 | setup flow merges | layered merges
+the plan's part 0, setup flow behind it | 2027-01-04T01:53:00Z | 2027-01-05T10:55:00Z | 2027-01-13T05:48:00Z | 2026-12-28T05:29:00Z | 2026-12-28T11:08:00Z | 2026-12-28T23:12:00Z
+the design's part 0 (L, slot), setup flow behind it | 2027-01-04T15:41:00Z | 2027-01-06T07:17:00Z | 2027-01-14T09:23:00Z | 2026-12-28T11:26:00Z | 2026-12-28T17:05:00Z | 2026-12-28T23:22:00Z
+the design's part 0 (L, slot), learned settings own row, no slot | 2027-01-04T15:59:00Z | 2027-01-06T01:52:00Z | 2027-01-14T09:58:00Z | 2026-12-28T11:40:00Z | 2026-12-27T03:58:00Z | 2026-12-28T23:12:00Z
+the design's part 0 (L, slot), learned settings own row, slot | 2027-01-05T01:17:00Z | 2027-01-07T02:06:00Z | 2027-01-15T04:36:00Z | 2026-12-28T11:40:00Z | 2026-12-27T03:58:00Z | 2026-12-28T23:12:00Z
