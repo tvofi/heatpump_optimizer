@@ -109,9 +109,34 @@
     "old": "        return tuple(base * ratio for base, ratio in zip(self.zone_loss_bases, self.zone_loss_ratios))",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/thermal_model.py:_space_net_kw RETURN_DEL d2a6c3aa": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return store.capacity_kwh_per_c * (after - temp) / max(dt_hours, 1e-6) + store.ua_kw_per_c * (temp - store.ambient_c) - dhw_net_kw",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_learning.py:reanchored RETURN_DEL cdcd7615": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return None if new is None else (new[0], {zone: Split(*split) for zone, split in new[1].items()})",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:_entries RETURN_DEL 008b712c": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return tuple(own_figures(config, zone, None, ()) for zone in config.zones)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:stored_heat_kwh RETURN_DEL 5da28076": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return total",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/zone_solver.py:ua_mean GUARD_OFF 1b580db5": {
     "killed_by": "tests/debug_collect.py",
     "old": "    if not isinstance(target, tuple):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:zone_mold_floors RETURN_DEL 09d43866": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return [floors if floors is None or cap is None else np.minimum(floors, cap + config.zone_shift_c) for cap in caps]",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }
