@@ -2,3 +2,4 @@
 1798188304 CKPT setup: fetching history and refs snapshot 5c06dbac8bfd
 1798188490 CKPT setup: history fetch wait snapshot 2888e8184e4d
 1798188503 CKPT d1 bits: harness checked out, starting detached run snapshot 2acd39656acf
+1798188790 CKPT d1 bits: run in progress (heartbeat) snapshot 95b864d30724
