@@ -2,3 +2,4 @@
 1798201773 CKPT setup: fetching refs and checking out 631e2c4d snapshot 4206e6ab4014
 1798201935 CKPT heartbeat: box set up at 631e2c4d, starting six whole test runs snapshot b177ebcf5f9f
 1798201945 HB alive
+1798201949 HB waits for done-hf1111
