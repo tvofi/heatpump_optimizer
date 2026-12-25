@@ -244,6 +244,25 @@ class FollowerCycle:
                 await self.async_follow()
 
 
+def held_after(
+    minutes: float, last: datetime | None, seen: datetime | None,
+    reading_c: float, target_c: float, now: datetime,
+) -> tuple[float, datetime | None]:
+    """The held minutes and the time of this hot reading (None when not hot) after a reading.
+
+    ``last`` is the previous reading if it was hot, ``seen`` the previous
+    reading of any temperature. Only hot-to-hot gaps accumulate, and a clear
+    fall below the band, or a silence past ``HOLD_GAP_MINUTES``, starts over.
+    """
+    if seen is not None and utc_elapsed_seconds(now, seen) > HOLD_GAP_MINUTES * 60.0:
+        minutes, last = 0.0, None
+    if reading_c < target_c - CREDIT_HOLD_MARGIN_K:
+        return (0.0 if reading_c < target_c - 1.5 else minutes), None
+    if last is not None:
+        minutes += utc_elapsed_seconds(now, last) / 60.0
+    return minutes, now
+
+
 class LegionellaGuard:
     """The disinfection cycle's state, its ceilings and its repair notices."""
 
@@ -445,28 +464,12 @@ class LegionellaGuard:
 
         if EntryConfig.from_mapping(self._config).dhw_free_disinfection_enabled:
             seen, self._seen = self._seen or self.hold_last, now
-            if seen is not None and utc_elapsed_seconds(now, seen) > HOLD_GAP_MINUTES * 60.0:
-                self.hold_minutes, self.hold_last, self._saved_hold = 0.0, None, 0.0
-            if dhw_temp >= target - CREDIT_HOLD_MARGIN_K:
-                previous_obs = self.hold_last
-                # Accumulate only hot-to-hot gaps: an interval that STARTED
-                # cold proves nothing about the water in between.
-                if previous_obs is not None:
-                    self.hold_minutes += utc_elapsed_seconds(now, previous_obs) / 60.0
-                self.hold_last = now
-                if self.hold_minutes < DHW_LEGIONELLA_HOLD_MINUTES:
-                    # Saved as it grows, so a short stop finds it current.
-                    if self.hold_minutes > self._saved_hold:
-                        await self.async_save()
-                    return
-            else:
-                # Not at temperature: the accumulation chain breaks, and a
-                # clear fall below the band starts the hold over.
-                self.hold_last = None
-                if dhw_temp < target - 1.5:
-                    self.hold_minutes = 0.0
-                    if self._saved_hold:
-                        await self.async_save()
+            self.hold_minutes, self.hold_last = held_after(
+                self.hold_minutes, self.hold_last, seen, dhw_temp, target, now)
+            if self.hold_last is None or self.hold_minutes < DHW_LEGIONELLA_HOLD_MINUTES:
+                # Saved as it changes, so a short stop finds it current.
+                if self.hold_minutes != self._saved_hold:
+                    await self.async_save()
                 return
         elif dhw_temp < target - CREDIT_INSTANT_MARGIN_K:
             return
