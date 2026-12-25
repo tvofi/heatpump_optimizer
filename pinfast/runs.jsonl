@@ -148,3 +148,15 @@
 {"site": "custom_components/heatpump_optimizer/optimizer.py:4333 CMP_BOUND", "driver": "tests/block_duty.py", "seconds": 14.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/optimizer.py:1563 BOOLOP", "driver": "tests/block_duty.py", "seconds": 13.9, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/valve_store.py:937 CMP_BOUND", "driver": "tests/features_model.py", "seconds": 132.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:1563 BOOLOP", "driver": "tests/backtest.py", "seconds": 78.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/valve_store.py:937 CMP_BOUND", "driver": "tests/features_surface.py", "seconds": 67.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/valve_store.py:941 CLAMP_DROP", "driver": "tests/features_model.py", "seconds": 137.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/valve_store.py:937 CMP_BOUND", "driver": "tests/edge.py", "seconds": 50.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/valve_store.py:943 CLAMP_DROP", "driver": "tests/features_model.py", "seconds": 138.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/valve_store.py:937 CMP_BOUND", "driver": "tests/features_dhw.py", "seconds": 7.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/valve_store.py:941 CLAMP_DROP", "driver": "tests/features_surface.py", "seconds": 69.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/valve_store.py:943 CLAMP_DROP", "driver": "tests/features_surface.py", "seconds": 68.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/valve_store.py:941 CLAMP_DROP", "driver": "tests/edge.py", "seconds": 50.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/valve_store.py:1262 GUARD_OFF", "driver": "tests/features_model.py", "seconds": 142.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/valve_store.py:941 CLAMP_DROP", "driver": "tests/features_dhw.py", "seconds": 8.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_physics.py:216 GUARD_OFF", "driver": "tests/features_model.py", "seconds": 5.5, "verdict": "crash", "detail": "TypeError: cannot unpack non-iterable NoneType object", "rc": 1, "failed": 1, "ended_early": false}
