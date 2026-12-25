@@ -1,3 +1,5 @@
 1798175541 INIT r12-ciproxy-pinfast-d-86478969-p3
 1798175848 HB alive
 1798176097 INBOX acked through 1
+1798176108 HALT ended the run 5509
+1798176112 DONE STOPPED: The pass moves to a repaired head: claim the next job from the queue (pinfast-d-a1980d59-q3 takes your place). Publish what you have first.
