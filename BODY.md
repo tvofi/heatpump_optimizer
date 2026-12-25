@@ -1,10 +1,20 @@
 A house can be split into zone groups from setup and from Configure, and the AI setup assistant can propose them. The shape is ADR-R12-032; no design round was owed.
 
-stacked on ea9f52cb1c7e313eb499221595ceb0de757918df (`handoff/r12-fix-config-flow-input`) and 18316ac139aae34ba22847e37cf577de8c60dd02 (`handoff-wip/r12-batch-c-close`), merged as 57ec0ec716. Nothing here lands before both, and the group lands after batch D.
+stacked on 8846b9404fddc30afd8907abf46436edc0d83bc1 (`handoff-wip/r12-batch-d-solver`), merged into the first round's head f756df06684d. Batch D's final head is merged later.
+
+**Release rule.** No release may let a user store zones before the zone solver (R12-NZONE-SOLVER, in batch D) is in it. Nothing in this diff enforces that: the editor, the wizard and the assistant all store zones as soon as they ship. This group lands after batch D and never before it (ncf-4).
+
+**Second round**, on the blocked review of f756df06 (`probe/pre-nzone-config-flow-f756df06-local`):
+
+- **ncf-1 and ncf-2: the bypass follows the plant.** A stored zone said for itself whether its circuit goes around the mixing valve, and the layout was read back from that. The entry's layout, valve and wood tank now decide it each time the entry is read (`zone_groups.in_plant`, called by `ThermalParameters.from_config`), and a save stores no claim. A changed layout, a removed valve or an added wood tank reaches the plan at the reload the change causes. The other repair, rewriting the zones at each write that touches the plumbing, needs every present and future writer to remember it.
+- **`apply_topology`** counted the one-zone or two-floor answer, which stored zones replace. It refused the direct slab to a three-zone house whose old answer was one zone, while the card offered it. It now asks what the card's catalog asks, `several_zones`.
+- **ncf-3: the matrix** changes the plant under stored zones, with the hybrid source and a room's own stove as an axis. See `## Null control`.
+- **ncf-6: the plan with zones is measured**, under `## The plan with zones`, and the measuring found a fault of this branch. A room without an emitter got its ceiling from its own low target, 14 C for a cellar held at 12. Its neighbours warm it whatever the target, so the plan let the heated rooms go cold to cool the cellar. Its ceiling is now the house's own highest temperature.
+- **The same cellar in the solver.** The mild pull to a target worked downwards too, so a cellar warmer than 12 C still cost something, and the plan held the kitchen 1.07 K under its target on average to cool it. `zone_solver.comfort_terms` now pulls a room without an emitter up to its target and never down; the kitchen then stands 0.39 K under. This edits a file of batch D (R12-NZONE-SOLVER), 16 lines. A house without zones, and zones that all have an emitter, take the arithmetic they had.
 
 - **Editor.** *Thermal model & zones (expert) → Zone groups* lists the zones; a second page describes one: name, room thermometers, what heats it, floor area, heat loss against the rest of the house, a day and a night target. The full wizard opens the same two pages from its zone page, and asks there for the room thermometers, which it asks nowhere else.
 - **What is derived.** `zone_answers.build_groups` splits the house's air mass and slab by floor area, its heat by heat loss, and its one inter-zone conductance over the pairs of zones by the product of their areas. Two zones get exactly the two-floor model's conductance.
-- **A room without an emitter** must have its own day target (the carry from the nzone-solver review, item nz4-1). That review read the plan heating the other rooms to 24.7 C to hold such a room at 21 C. This base does not hold that solver, so the figure is the review's and is not re-measured here; what is measured is that the form, the wizard and the assistant each refuse such a zone.
+- **A room without an emitter** must have its own day target (the carry from the nzone-solver review, item nz4-1). That review read the plan heating the other rooms to 24.7 C to hold such a room at 21 C. The figure is that review's. What is measured here is that the form, the wizard and the assistant each refuse such a zone.
 - **The quick toggle.** One zone or two stays the default and is untouched. While groups are stored they win over it in `ThermalParameters`, so the toggle is hidden then instead of doing nothing; removing all zones brings it back with its earlier answer.
 - **`hpo-suggest/1`.** The options assistant can answer one structured setting, the whole list of zones, offered only where room thermometers are configured. Rooms and current zones are numbers: no entity id and no label enters the brief. The review page approves the list as a whole. The setup assistant does not get it, because setup has no thermometers at that point. The format string is unchanged.
 - **Stage B.** `actuation_slot` is in no form, string, placeholder or brief, and a stored one survives every edit of its zone.
@@ -15,7 +25,9 @@ Alternatives that lost: flow mixins, as the assistant has, put every line into t
 
 For the reviewer:
 
-- The masses, slab and conductances are written when the zones are saved. A later change to the house's own figures reaches them at the next save; `docs/configuration.md` says so.
+- The masses, slab and conductances are written when the zones are saved. A later change to the house's own figures reaches them at the next save; `docs/configuration.md` says so. The plumbing needs no save.
+- The model still reads each group's own `bypasses_valve`, so a mixed house can be computed. No form asks for one, so an entry cannot describe it: in the direct layout every slab zone goes around the valve.
+- One check changed its meaning: a house meter was refused by a bypass stored on any group, and is now refused by the layout that feeds a group's slab around the valve.
 - The questionnaire path of the wizard does not pass the zone page, so an install made that way opens the editor under Configure.
 - `services.py` changes in one expression: the staging service reports the current zones in the assistant's form, not as entity ids and labels.
 - `tests/hastub`'s select accepts `{value, label}` options, as Home Assistant's does.
@@ -23,21 +35,89 @@ For the reviewer:
 
 ## Head
 
-f756df06684dc4f863a6d11abd25bf814259e587
+8ddde99af53744278ed3fa97a22652e512f0be38
 
-The suites below ran at its parent 6b760a41b14f, from which it differs in one deleted pin under `tests/mutation_ledger`.
-
-Every figure below was read beside 57ec0ec716, the merge this branch starts from.
+Stacked on 8846b9404fddc30afd8907abf46436edc0d83bc1; every figure below was read beside it unless it names another. The red history was not read in this box: the body lint prints `skip red-history` as UNCHECKED here, and the pull request's own `pr-contract` reads it.
 
 ## Mutation proof
 
-PROOF custom_components/heatpump_optimizer/config_flow.py:2010 LINE_REVERT: killed by tests/features_surface.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/services.py:1067 LINE_REVERT: killed by tests/features_surface.py, which the diff changed; green on the head and on an inert edit
 
-The command: `python3 tools/audit/seat/mutant_run.py --probe --diff 57ec0ec716...HEAD --cmd 'python3 tests/features_surface.py' --mutant 'custom_components/heatpump_optimizer/config_flow.py:2010 LINE_REVERT'`. The line hides the two-zone toggle while groups are stored.
+The command: `python3 tools/audit/seat/mutant_run.py --probe --diff 0412d85470...HEAD --cmd "python3 tests/features_surface.py" --mutant "custom_components/heatpump_optimizer/services.py:1067 LINE_REVERT"`.
 
-The two mutation passes over this diff's added lines left no survivor with behaviour; the checks that killed the first pass's survivors are in `tests/features_surface.py` and `tests/assistant.py`. The sites are under `## Unpinned sites`.
+Failing first, on the merge with batch D (0412d85470) and the first round's production code: 5 of 1197 checks of `tests/features_surface.py` red. Among them, 123 of the 729 plant changes leave the plan on the wrong plumbing, `apply_topology` fails in both directions, and a wood tank saved on an options page is not simulated. The ceiling check and the pull check were each red alone before their repair.
+
+By hand, on the added lines: 25 edits of `in_plant`, its call, `_comfort`, the service line and the one-sided pull. 20 were killed at once; 5 survived, got a check, and are killed now. An edit that changes nothing stays green.
+
+## The plan with zones
+
+One household with a kitchen, a bedroom and a cellar, planned twice: as an entry without zones and as the same entry after its zones were saved. Both plans drive the same house, written in the harness and using none of the product's model: its own pump curve, valve, tanks, slabs and rooms at 20 s. A first day settles the house and is not judged. The one number is the bill plus the comfort terms with the product's own weights, less what the heat left in the stores costs to make again. The noise is the spread of the same arm planned at other hours from a start 0.1 K warmer.
+
+42 installs, 0 worse beyond the noise. Installs with missed hot water: 0. Installs with zones and an hour under a room's minimum: 0.
+
+| install | number, without -> with (change, noise) | bill | comfort | kitchen and bedroom, K from target |
+|---|---|---|---|---|
+| one zone / no valve / no hot water | 112.77 -> 20.24 (-92.53, 19.75) | 17.43 -> 17.21 | 95.35 -> 2.83 | 0.28 -> -0.30; 0.67 -> 0.13 |
+| one zone / no valve / hot water | 118.08 -> 23.72 (-94.36, 35.41) | 21.22 -> 20.83 | 96.92 -> 2.64 | 0.28 -> -0.34; 0.68 -> 0.10 |
+| one zone / valve / no hot water | 43.95 -> 19.64 (-24.31, 16.39) | 17.74 -> 17.00 | 26.34 -> 2.43 | 0.21 -> -0.52; 0.72 -> -0.00 |
+| one zone / valve / hot water | 46.06 -> 23.28 (-22.78, 7.96) | 21.12 -> 20.36 | 24.95 -> 2.74 | 0.20 -> -0.54; 0.71 -> -0.03 |
+| one zone / slab fed direct / no hot water | 43.95 -> 21.18 (-22.76, 18.28) | 17.74 -> 16.65 | 26.34 -> 4.37 | 0.21 -> -0.38; 0.72 -> 0.14 |
+| one zone / slab fed direct / hot water | 46.06 -> 23.58 (-22.48, 8.10) | 21.12 -> 20.39 | 24.95 -> 2.96 | 0.20 -> -0.49; 0.71 -> 0.03 |
+| one zone / valve, smallest tank / no hot water | 33.49 -> 19.83 (-13.66, 8.28) | 18.04 -> 17.37 | 15.67 -> 2.46 | 0.17 -> -0.55; 0.68 -> -0.05 |
+| one zone / valve, smallest tank / hot water | 38.89 -> 23.42 (-15.47, 11.55) | 21.47 -> 20.79 | 17.55 -> 2.57 | 0.19 -> -0.50; 0.70 -> 0.00 |
+| one zone / 500 l store / no hot water | 95.96 -> 19.40 (-76.55, 15.26) | 17.19 -> 15.90 | 78.86 -> 3.30 | 0.31 -> -0.54; 1.00 -> 0.12 |
+| one zone / 500 l store / hot water | 96.93 -> 22.94 (-74.00, 3.53) | 21.09 -> 19.48 | 76.03 -> 3.34 | 0.33 -> -0.55; 1.04 -> 0.13 |
+| one zone / wood tank / no hot water | 350.18 -> 20.29 (-329.89, 1.75) | 12.48 -> 12.05 | 332.87 -> 3.11 | 0.71 -> -0.59; 1.40 -> 0.09 |
+| one zone / wood tank / hot water | 338.05 -> 23.82 (-314.23, 46.16) | 16.12 -> 15.13 | 317.13 -> 3.38 | 0.69 -> -0.63; 1.38 -> 0.04 |
+| two floors / no valve / no hot water | 23.16 -> 20.07 (-3.08, 2.04) | 18.44 -> 17.24 | 4.82 -> 2.67 | 0.06 -> -0.39; 0.55 -> 0.04 |
+| two floors / no valve / hot water | 26.98 -> 23.50 (-3.48, 2.15) | 22.08 -> 20.82 | 4.92 -> 2.48 | 0.12 -> -0.44; 0.66 -> -0.01 |
+| two floors / valve / no hot water | 20.66 -> 19.44 (-1.22, 0.69) | 17.72 -> 16.74 | 3.00 -> 2.50 | -0.25 -> -0.56; 0.36 -> -0.05 |
+| two floors / valve / hot water | 23.98 -> 23.11 (-0.87, 1.59) | 20.80 -> 20.33 | 3.04 -> 2.62 | -0.26 -> -0.53; 0.35 -> -0.02 |
+| two floors / slab fed direct / no hot water | 63.11 -> 19.88 (-43.23, 11.05) | 17.01 -> 16.59 | 46.06 -> 3.04 | 0.09 -> -0.47; 0.69 -> 0.03 |
+| two floors / slab fed direct / hot water | 47.05 -> 23.49 (-23.56, 35.81) | 21.47 -> 20.36 | 25.68 -> 2.95 | 0.03 -> -0.44; 0.64 -> 0.05 |
+| two floors / valve, smallest tank / no hot water | 20.69 -> 19.53 (-1.17, 0.68) | 17.80 -> 16.75 | 2.92 -> 2.54 | -0.25 -> -0.53; 0.33 -> -0.05 |
+| two floors / valve, smallest tank / hot water | 24.17 -> 23.20 (-0.98, 1.59) | 21.24 -> 20.46 | 2.94 -> 2.60 | -0.26 -> -0.52; 0.32 -> -0.03 |
+| two floors / 500 l store / no hot water | 20.31 -> 19.22 (-1.09, 1.50) | 17.17 -> 15.55 | 3.27 -> 3.42 | -0.25 -> -0.58; 0.50 -> 0.08 |
+| two floors / 500 l store / hot water | 24.03 -> 22.76 (-1.27, 2.59) | 20.90 -> 19.19 | 3.30 -> 3.34 | -0.21 -> -0.59; 0.55 -> 0.07 |
+| two floors / wood tank / no hot water | 21.46 -> 20.17 (-1.29, 2.65) | 12.94 -> 11.10 | 3.52 -> 3.61 | -0.17 -> -0.64; 0.55 -> 0.03 |
+| two floors / wood tank / hot water | 25.16 -> 23.88 (-1.29, 1.86) | 16.50 -> 14.99 | 3.59 -> 3.59 | -0.16 -> -0.65; 0.57 -> 0.02 |
+| one zone / no valve / radiators | 106.43 -> 20.83 (-85.59, 86.32) | 18.90 -> 17.87 | 87.69 -> 3.05 | 1.10 -> -0.24; 1.10 -> -0.24 |
+| one zone / no valve / floors | 18.81 -> 18.39 (-0.42, 0.80) | 18.31 -> 17.54 | 0.66 -> 0.76 | -0.26 -> -0.20; -0.27 -> -0.21 |
+| one zone / valve / radiators | 31.63 -> 20.55 (-11.08, 3.86) | 19.62 -> 17.34 | 12.31 -> 3.18 | 0.95 -> -0.21; 0.95 -> -0.21 |
+| one zone / valve / floors | 18.91 -> 18.71 (-0.20, 0.53) | 18.33 -> 18.10 | 0.73 -> 0.72 | -0.42 -> -0.40; -0.43 -> -0.41 |
+| one zone / slab fed direct / radiators | 31.63 -> 20.55 (-11.08, 3.86) | 19.62 -> 17.34 | 12.31 -> 3.18 | 0.95 -> -0.21; 0.95 -> -0.21 |
+| one zone / slab fed direct / floors | 18.91 -> 18.34 (-0.57, 0.35) | 18.33 -> 17.82 | 0.73 -> 0.65 | -0.42 -> -0.29; -0.43 -> -0.30 |
+| one zone / valve / hybrid source | 53.90 -> 48.57 (-5.33, 12.99) | 46.76 -> 41.09 | 7.48 -> 7.48 | 0.65 -> 0.65; 1.56 -> 1.56 |
+| one zone / no valve / stove in the bedroom | 134.02 -> 18.34 (-115.68, 45.88) | 15.33 -> 14.91 | 118.75 -> 3.38 | 0.08 -> -0.75; 0.78 -> -0.07 |
+| one zone / valve / stove in the bedroom | 60.29 -> 18.05 (-42.24, 19.54) | 15.55 -> 14.88 | 44.77 -> 3.11 | 0.01 -> -0.86; 0.81 -> -0.12 |
+| two floors / no valve / radiators | 27.53 -> 20.46 (-7.07, 3.54) | 19.47 -> 17.77 | 8.12 -> 2.88 | 0.70 -> -0.32; 0.70 -> -0.32 |
+| two floors / no valve / floors | 19.90 -> 17.78 (-2.12, 1.08) | 18.93 -> 16.42 | 0.73 -> 1.02 | -0.10 -> -0.09; -0.10 -> -0.10 |
+| two floors / valve / radiators | 24.56 -> 20.22 (-4.34, 3.13) | 18.23 -> 17.15 | 6.22 -> 3.04 | 0.44 -> -0.26; 0.44 -> -0.26 |
+| two floors / valve / floors | 19.86 -> 18.61 (-1.24, 0.68) | 19.08 -> 17.97 | 0.90 -> 0.76 | -0.58 -> -0.44; -0.59 -> -0.44 |
+| two floors / slab fed direct / radiators | 28.47 -> 20.22 (-8.25, 1.19) | 18.69 -> 17.15 | 9.68 -> 3.04 | 0.68 -> -0.26; 0.68 -> -0.26 |
+| two floors / slab fed direct / floors | 18.36 -> 18.22 (-0.14, 0.57) | 17.83 -> 17.66 | 0.61 -> 0.67 | -0.31 -> -0.27; -0.31 -> -0.28 |
+| two floors / valve / hybrid source | 52.26 -> 48.91 (-3.34, 3.53) | 44.93 -> 41.40 | 7.40 -> 7.40 | 0.64 -> 0.64; 1.56 -> 1.56 |
+| two floors / no valve / stove in the bedroom | 22.62 -> 18.16 (-4.46, 5.37) | 15.67 -> 14.76 | 7.13 -> 3.34 | -0.28 -> -0.79; 0.52 -> -0.11 |
+| two floors / valve / stove in the bedroom | 18.67 -> 17.95 (-0.72, 0.62) | 15.64 -> 14.61 | 3.18 -> 3.27 | -0.48 -> -0.84; 0.39 -> -0.10 |
+
+Controls and repeats, the same command with the option named:
+
+- `--same`, both arms planned without zones, two floors / no valve: change +0.00.
+- `--low-ceiling`, the cellar's ceiling as a save wrote it in the first round, one zone / valve: 43.95 -> 1046.77, with 36.5 room-hours under a minimum. The repair is what removes that.
+- `--step 15`, the product's own step, two floors / wood tank: 23.77 -> 22.68 (-1.09, 3.46).
+- `--nulls 4`, four runs per arm, the two hybrid rows: 54.79 -> 48.21 (-6.57, 13.50) and 52.37 -> 49.26 (-3.11, 13.29).
+
+Earlier versions of the harness read some rows as worse, and each time the cause was found before the harness or the product changed. The comfort band and the valve's target were guesses of mine and are now the product's own; the boiler followed the plan's figure and now follows the curve, as one in series does; a run was judged from an arbitrary start and is now judged on a settled second day. The cellar's pull was the product's fault and is repaired. The table is one run of the harness as it is at this head.
+
+What this does not show. The table plans at 30-minute steps for one cold, clear day and replans every 4 hours; the product plans at 15 minutes and more often. The noise comes from two runs per arm, so a change smaller than it says nothing either way. The large gains come from a plan that sees one or two rooms while radiators, floors and an unheated cellar share the heat unevenly. The kitchen stands somewhat further under its target with zones, and never under its minimum.
 
 ## Null control
+
+An install that stores no zones plans as before: 57 golden scenarios beside batch D, no unclaimed drift and no stale fixture. The one-sided pull is skipped where every zone has an emitter, so those take the arithmetic they had.
+
+**The plant changed under stored zones.** 3 house shapes x 3 heat sources (the pump alone, a hybrid source, a stove in the bedroom) x 9 plants the zones were saved in x 9 plants the entry then holds: 729 cells, none wrong. The 9 plants: no valve, a throttling valve, one tank chosen, slab fed direct, direct chosen and the valve removed, a 500 l store, a wood tank, a wood tank with the direct slab chosen, a wood tank with one tank chosen. In each cell the parameters equal those of zones saved fresh in the new plant, at once and after another save; the layout is the one written down for that plant; the hybrid source is refused for the reason written down for it; and the stove keeps its zone. The pairs with an unchanged plant are the control.
+
+Rows that stay as they are, each with its reason: one stored zone is a one-zone house, which the product gives no direct slab layout; zones without underfloor heating have no circuit to feed around the valve, and run as behind it; the separate slab shunt is known and not selectable; cooling has no plan to compare, because the solver plans heating.
 
 On 57ec0ec716 the setup reply whose only suggestion is refused gives `assistant_bad_format`; here `assistant_all_refused`. A reply that is not `hpo-suggest/1` gives `assistant_bad_format` at both.
 
@@ -45,29 +125,35 @@ Before the id `both` was reserved, the three cases (a new zone, a renamed one, a
 
 An install that stores no zones: finishing the editor empty writes no key in any cell of the matrix; without room thermometers the assistant's catalog, brief, prompt and AI Task structure are the same bytes as before; one golden moves, `config_flow`, float-free, claimed and recorded, and no other does.
 
-D12 matrix, the axes this diff reaches: house (one zone, two zones on, two zones from the floor keys) x plant (no valve, throttling valve, slab fed direct, buffer as store, wood tank) x hot water (off, on), 30 cells. In each, three zones (radiators, underfloor, no emitter with a target) go through the editor; the stored groups load, a rebuild from them changes nothing, the slab mass and the inter-zone conductance add up to the house's, the bypass follows the plant, and removing them gives back parameters equal to those before. Two further checks hold that the cells reach both values of each axis, and that a wood tank added later drops a stored bypass at the next save. `tests/features_surface.py` drives them.
+D12 matrix, the axes this diff reaches: house (one zone, two zones on, two zones from the floor keys) x plant (no valve, throttling valve, slab fed direct, buffer as store, wood tank) x hot water (off, on), 30 cells. In each, three zones (underfloor, radiators, no emitter with a target) go through the editor; the stored groups load, a rebuild from them changes nothing, the slab mass and the inter-zone conductance add up to the house's, the bypass follows the plant, and removing them gives back parameters equal to those before. One further check holds that the cells reach both values of each axis. `tests/features_surface.py` drives them.
 
 ## Figures
 
+- Plant changes under stored zones, wrong cells of 729: 123 -> 0: `python3 tests/features_surface.py`
+- The plan with zones, 42 installs, 0 worse beyond the null control: `python3 dev/audit/harnesses/r12_zone_plan_plant.py`
+- Goldens: 57 scenarios, no unclaimed drift, no stale fixture: `python3 tests/env_drift.py --all 8846b9404f`
+- `python3 tests/features_surface.py`: ALL 1199 FEATURE CHECKS (surface) PASSED
+- `python3 tests/features_inputs.py`: ALL 288 FEATURE CHECKS (inputs) PASSED
+- `python3 tests/config_flow_steps.py`: ALL 1295 checks PASSED
+- `python3 tests/assistant.py`: ALL 217 assistant checks PASSED
+- `python3 tests/doc_claims.py`: ALL 489 checks PASSED
+- `python3 tests/features.py`: ALL 6489 FEATURE CHECKS PASSED
+- `python3 tests/features_model.py`: ALL 658 FEATURE CHECKS (MODEL SEAM) PASSED
+- `python3 tests/physics_metamorphic.py`: ALL 38 PHYSICS METAMORPHIC ORACLES PASSED
+- `python3 tests/optimality.py`: ALL 116 OPTIMALITY CHECKS PASSED
+- `tests/features_plan.py` stops on `AttributeError: 'types.SimpleNamespace' object has no attribute 'builds'` in the combi exchange, with two checks red before it; batch D's own head 8846b9404f stops at the same line with the same two. Merged with batch D's newer head 86a1a3054b, without a conflict, the suite runs whole: 6 of 570 red, the same six as that head alone
+- `tests/entities.py`: 1 of 3342 checks red, the unpinned total under `## Red checks`
+- `tests/harness_headers.py`: 3 of 119 red, the same 3 on 8846b9404f
 - D6-s8-01, a setup reply whose only suggestion is refused: `assistant_bad_format` -> `assistant_all_refused`: `python3 tests/assistant.py`
-- D12 matrix, 30 cells, none wrong: `python3 tests/features_surface.py`
-- `python3 tests/features_surface.py`: 1174 checks, all passing
-- `python3 tests/config_flow_steps.py`: 1291 checks, all passing
-- `python3 tests/assistant.py`: 214 checks, all passing
-- `python3 tests/features_inputs.py`: 254 checks, all passing
-- `python3 tests/doc_claims.py`: 488 checks, all passing
-- `tests/entities.py`: 7 of 3337 checks red here, 8 of 3336 on the base, all named under `## Red checks`; the one that went is the module map, which now lists `zone_learning.py` too
-- `tests/features.py`: 1 of 6488 checks red, the same one on the base
-- `tests/harness_headers.py`: 119 checks, all passing; 4 of 119 red on the base, from the same missing module-map line. `dev/audit/rounds/round4/D6/claims.json` and its table are regenerated by their harness
-- Goldens: 57 scenarios, no unclaimed drift: `python3 tests/env_drift.py --all 57ec0ec716`, and the same beside main's 4230235afbe0
-- `python3 tests/structure.py`: class_excess_loc 15612 -> 15606, inherited_excess_loc 891 -> 884, module_excess_loc 20249 -> 20246, recorded; no budget raised
-- Closures: the committed table covers fresh recordings of the two changed scripts, and `python3 tools/pr/ci_predict.py --base origin/main` predicts no red
-- Beside main the scope is MODE: FULL, because the stack changes `tests/closure.py`. Beside the base the selected scripts were each run by their own command and are green but for the reds named below: `python3 tests/closure.py select --diff 57ec0ec716`
-- Seven ledger pins are deleted: each names a source line this diff edited or moved, and `ci_predict.py` listed it as a stale pin. Each statement was mutated at its new place and is killed there. Five fall to the pin's old killer; the two of the wizard's zones page moved to `zone_flow.py`, where `tests/features_surface.py` kills them
+- D12 matrix of the first round, 30 cells, none wrong: `python3 tests/features_surface.py`
+- `python3 tests/structure.py`: passes; class_excess_loc 15454 -> 15453, inherited_excess_loc 762 -> 761, module_excess_loc 19927 -> 19922, recorded; no budget raised
+- `python3 tools/pr/ci_predict.py --base 8846b9404f`: no closures, fast, governance or instrument red
+- One ledger pin is deleted, `_multi_start_minimize` GUARD_OFF 8be52d9d#2: batch D's, and it names no site any more
+- The rest of the scoped gate, each by its own command and green: arch_score_head, backtest, block_duty, boost_drift_replay, boost_duration, card, card_drift, class_ratchet, cycle_lane, debug_collect, deployment_shape, edge, features_actuation, features_cycle, finite_boundary, golden, guard_pins, ha_contract, manual_plan, md_tables, plan_view, solar_alignment, validate, wood_advisor: `python3 tests/closure.py select --diff 8846b9404f`
 
 ## Unpinned sites
 
-The 138 sites this diff adds beside 57ec0ec716. Beside main the stack adds more, listed by its own members.
+The sites this group adds beside batch D's 8846b9404f. Beside main the stack adds more, listed by its own members.
 
 - custom_components/heatpump_optimizer/assistant.py:341 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
 - custom_components/heatpump_optimizer/assistant.py:367 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
@@ -97,8 +183,12 @@ The 138 sites this diff adds beside 57ec0ec716. Beside main the stack adds more,
 - custom_components/heatpump_optimizer/assistant_flow.py:418 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
 - custom_components/heatpump_optimizer/assistant_flow.py:423 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
 - custom_components/heatpump_optimizer/assistant_flow.py:425 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/config_flow.py:1207 BOOLOP: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/config_flow.py:1198 BOOLOP: killed by this diff's tests, pinned by mutation-autofix
 - custom_components/heatpump_optimizer/entry_config.py:125 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:39 GUARD_OFF: no behaviour: a TYPE_CHECKING import guard
+- custom_components/heatpump_optimizer/zone_answers.py:68 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:73 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:83 CMP_BOUND: killed by this diff's tests, pinned by mutation-autofix
 - custom_components/heatpump_optimizer/zone_answers.py:100 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
 - custom_components/heatpump_optimizer/zone_answers.py:102 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
 - custom_components/heatpump_optimizer/zone_answers.py:104 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
@@ -110,52 +200,48 @@ The 138 sites this diff adds beside 57ec0ec716. Beside main the stack adds more,
 - custom_components/heatpump_optimizer/zone_answers.py:110 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
 - custom_components/heatpump_optimizer/zone_answers.py:112 RETURN_DEL: no behaviour: falling off the end returns the same None
 - custom_components/heatpump_optimizer/zone_answers.py:120 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:127 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:129 BOOLOP: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:129 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:134 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:141 CLAMP_DROP: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:141 CLAMP_DROP: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:142 CLAMP_DROP: unreachable difference: answer_problem refuses night above day, so day is the maximum of day and night
-- custom_components/heatpump_optimizer/zone_answers.py:142 CLAMP_DROP: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:157 BOOLOP: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:159 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:179 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:181 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:187 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:196 BOOLOP: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:204 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:206 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:243 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:267 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:280 CMP_BOUND: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:280 CMP_BOUND: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:280 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:282 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:288 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:291 CMP_BOUND: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:291 CMP_BOUND: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:291 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:294 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:298 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:301 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:303 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:307 CMP_BOUND: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:132 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:135 BOOLOP: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:135 CMP_BOUND: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:135 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:140 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:148 CLAMP_DROP: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:149 CLAMP_DROP: without the margin's floor or the house's highest temperature a check is red; without the night in `max(day, night)` nothing differs, because answer_problem refuses night above day
+- custom_components/heatpump_optimizer/zone_answers.py:164 BOOLOP: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:166 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:186 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:188 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:194 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:209 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:211 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:249 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:273 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:286 CMP_BOUND: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:286 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:288 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:294 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:297 CMP_BOUND: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:297 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:300 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:304 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
 - custom_components/heatpump_optimizer/zone_answers.py:307 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:310 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:314 CMP_BOUND: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:314 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:324 CMP_BOUND: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:324 CMP_BOUND: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:324 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:329 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:332 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:334 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:336 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:39 GUARD_OFF: no behaviour: a TYPE_CHECKING import guard
-- custom_components/heatpump_optimizer/zone_answers.py:68 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:73 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_answers.py:83 CMP_BOUND: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:309 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:313 CMP_BOUND: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:313 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:316 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:320 CMP_BOUND: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:320 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:330 CMP_BOUND: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:330 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:335 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:338 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:340 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_answers.py:342 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_flow.py:46 GUARD_OFF: no behaviour: a TYPE_CHECKING import guard
+- custom_components/heatpump_optimizer/zone_flow.py:71 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_flow.py:73 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_flow.py:92 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_flow.py:95 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
 - custom_components/heatpump_optimizer/zone_flow.py:116 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
 - custom_components/heatpump_optimizer/zone_flow.py:128 CMP_BOUND: killed by this diff's tests, pinned by mutation-autofix
 - custom_components/heatpump_optimizer/zone_flow.py:128 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
@@ -202,27 +288,39 @@ The 138 sites this diff adds beside 57ec0ec716. Beside main the stack adds more,
 - custom_components/heatpump_optimizer/zone_flow.py:341 BOOLOP: killed by this diff's tests, pinned by mutation-autofix
 - custom_components/heatpump_optimizer/zone_flow.py:341 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
 - custom_components/heatpump_optimizer/zone_flow.py:353 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_flow.py:46 GUARD_OFF: no behaviour: a TYPE_CHECKING import guard
-- custom_components/heatpump_optimizer/zone_flow.py:71 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_flow.py:73 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_flow.py:92 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/zone_flow.py:95 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_groups.py:334 CMP_BOUND: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_groups.py:335 BOOLOP: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_groups.py:335 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:282 CMP_BOUND: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:350 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:351 CLAMP_DROP: killed by this diff's tests, pinned by mutation-autofix
 
 ## Red checks
 
-- `tests/entities.py`, "the unpinned total may only fall": 1301 unpinned sites against a cap of 779, of which 1163 are the base's. Each of the 138 added here is listed above, and `mutation-autofix` pins the killed ones once the pull request exists. The cheaper detector exists and ran: `python3 tools/pr/ci_predict.py --base origin/main` names them before the push.
-- `tests/entities.py`, "tests/features.py keeps the freeze" and its two null controls (copy; copy, aliases): inherited. Two spans sit in seam scripts away from their recorded home, in `tests/features_actuation.py` and `tests/features_plan.py`. The base prints the same lines, and this diff touches neither file. The cheaper detector is that suite's own run at the stack's merge.
-- `tests/entities.py`, the three "R11 N-confounded-learner barrier" checks: inherited. `_load_scalar_learners` in `coordinator.py` is unlisted. The base prints the same, and this diff does not touch `coordinator.py`. The same run at the merge is the cheaper detector.
-- `tests/features.py`, "#1523 class check": inherited. The disposition `_apply_split` is stale; 1 of 6488 at the base and here.
-- `tests/stress.py`, "no scenario exceeds its own recorded cost by the budget factor": inherited, and this machine's. `light_new/winter` reads 58.0x its reference here and 62.0x on the base, against 55.0x; 1 of 136 at both. This diff holds no solver module. The nightly run is the cheaper detector.
-- `tools/pr/prepr.sh` step 3f10, `check scopes`: D5 s2 holds 4615 units against 4500. The base holds 4596, so the cap was passed before this branch, which adds 19 in `tests/features_surface.py`. The repair of `handoff/r12-fix-4843-scope` (69b4891c), moving `tools/release` out of that seat, is already in the stack, whose file is newer than that commit's; copying it whole would undo later lines. No scope is edited here. The step itself is the cheaper detector.
-- `tools/pr/prepr.sh` step 7d: beside main it counts 775 unpinned sites and asks for the stack's as well. This body lists its own.
-- The stack's own history was not read in this box: the body lint prints `skip red-history` as UNCHECKED here, by the orchestrator's note of 24 December, and the pull request's own `pr-contract` reads it.
-- `tests / mutation` at f756df06684d: red by construction on the 775 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
+- `tests/entities.py`, "the unpinned total may only fall": 1585 unpinned sites against a cap of 779. Each of the 139 this group adds is listed above, the rest are the base's, and `mutation-autofix` pins the killed ones once the pull request exists. The cheaper detector exists and ran: `python3 tools/pr/ci_predict.py --base origin/main` names them before the push.
+- `tests/features_plan.py`: inherited. Two "combi: the exchange" checks are red and the script then stops on a missing `builds`; batch D's 8846b9404f does the same. The checks after that line run in neither tree. On a trial merge with batch D's newer head 86a1a3054b the script runs to its end: 6 of 570 red, the same six as on 86a1a3054b without this branch. The cheaper detector is that suite's own run at the batch.
+- `tests/features_dhw.py`, "#4437 (combi store): away, a due legionella cycle": inherited, 1 of 81 at both. The same detector.
+- `tests/typing_ruler.py`: inherited, one `no-any-return` at both. The same detector.
+- `tests/harness_headers.py`: inherited, the same 3 of 119 at both: a harness without its thread pins, and two figures of `h9_batch_cost_loop.py`. The same detector.
+- `tests/stress.py`: inherited, 7 of 136 at both, run alone on this machine: `light_new/winter` over its cost budget (62.1x here, 67.4x on batch D, against 55.0x), four coverage checks because 43 of 54 scenarios are planned differently from main's baseline, the memory peaks, and "shoulder: cheaper than holding the setpoint" (4.76 against 3.96 at both). The stack causes them, not this diff; the nightly run is the cheaper detector.
+- `budget-raise-gate`: inherited. Beside main the stack changes the recorded spans of `tests/features_frozen_budgets.json`, which the gate reads as a raise. Beside batch D this branch leaves that file as it is and moves three rows of `tests/structure_budgets.json`, all down. The gate itself is the cheapest detector.
+- `tools/pr/prepr.sh` step 3f9, inline walks: inherited, `duty_switch_seeded_descent.py` without its thread pins, as under `tests/harness_headers.py`.
+- `tools/pr/prepr.sh` step 7d: beside main it counts the stack's unpinned sites and asks for them as well. This body lists its own.
+- `tests / mutation` at this head: red by construction on the sites under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
 
 ## Architecture score
 
-dS +0.0000 NULL beside 57ec0ec716: `python3 tools/audit/archscore/score.py --diff 57ec0ec716`. An earlier head of this branch read -0.0478, from three repeated literals and one reflective write; the ranges now have one table, a zone name is the plain text field the registry uses, and an open flow holds its editor as an attribute.
+dS +0.0000 NULL beside 8846b9404f: `python3 tools/audit/archscore/score.py --diff 8846b9404f`.
+
+## Raise justification
+
+This branch raises nothing, and nothing here asks for or claims a raise. The one the gate reads is batch D's, in `tests/features_frozen_budgets.json`; it is that batch's to justify and tvofi's to approve.
+
+Payments tried: none is owed by this diff; it lowers class_excess_loc, inherited_excess_loc and module_excess_loc.
+
+The score below is the whole stack's beside main, as the lint measures it. It worsens, and batch D carries all of it: `score.py --diff` from the merge base reads +9.1620 WORSENS, inadmissible for shared_inplace_writes 0->1, on 8846b9404f alone and on this head alike. Beside batch D this branch reads +0.0000 NULL.
+
+Architecture score: dS +5.7470 WORSENS
 
 ## Approval
 
