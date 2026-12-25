@@ -1922,6 +1922,8 @@ def _combi_dhw_exo(
 #: round's plan (the `exchange` harness arm in
 #: dev/audit/harnesses/r10_combi_tank.py prints the rounds a plan takes).
 _COMBI_EXCHANGE_ROUNDS = 12
+# The rounds end once a plan's miss and bill move by no more than this share of the bill.
+_COMBI_EXCHANGE_STILL = 0.003
 #: How much further under the requirement the committed plan's store may
 #: fall than the exchange's own plan and still ship, K: the planners'
 #: shortfall tolerance.
@@ -1943,9 +1945,12 @@ def _combi_flux_exchange(
     nothing, and a space re-solve would draw the repair straight back out.
 
     The planner's store walk under that flux is not the walk of both plans
-    together, so a later round can drop a charge the store needs. The plan
-    that misses least on the joint walk is taken (``_walked_breach``), the
-    entry plan among them and the latest on a tie.
+    together, so a later round can drop a charge the store needs. Each is
+    priced by one number, its miss on the joint walk (``_walked_breach``) and
+    its own bill. The lowest is taken, the entry plan among them and the
+    earliest on a tie. The rounds end once that number holds still
+    (``_COMBI_EXCHANGE_STILL``): a round without a gain is no end, since the
+    miss can rise once before it falls away.
 
     The rounds exchange uncommitted plans, whose levels move with the flux,
     from a planner handed no runs to commit. On a solve that plans runs, one
@@ -1970,21 +1975,28 @@ def _combi_flux_exchange(
         plan, opt._dhw_requirement = known_build(_dhw_build, by, h, p_max, space_demand=space_power, tank_exo_kw=space_net)
         return np.asarray(plan.schedule)
 
-    def walked(schedule: np.ndarray) -> tuple[float, np.ndarray, tuple[Any, ...]]:
-        """A plan's priced shortfall beside the space plan, the plan and the state its build left."""
-        return _walked_breach(opt, h, draw_rates, space_power, schedule, opt._dhw_requirement), schedule, _arm_state(opt)
+    def walked(schedule: np.ndarray) -> tuple[float, np.ndarray, tuple[Any, ...], float]:
+        """A plan's miss beside the space plan with its bill, the plan, the state its build left, and the miss alone."""
+        miss = _walked_breach(opt, h, draw_rates, space_power, schedule, opt._dhw_requirement)
+        return miss + bill(schedule), schedule, _arm_state(opt), miss
+
+    def bill(schedule: np.ndarray) -> float:
+        return float(np.dot(schedule, h.prices[:len(schedule)])) * h.dt
 
     levels = DhwPlanner(opt.model, opt.config, opt._pv_surplus, opt._price_known)
     levels.builds = planner.builds
     space_net, best = None, walked(dhw_power)
+    last = best[0]
     for _ in range(_COMBI_EXCHANGE_ROUNDS):
         space_net = net_under(dhw_power, space_net)
         plan = build(levels, space_net)
         settled = np.allclose(plan, dhw_power, atol=1e-4)
         dhw_power = dhw_power if settled else plan
-        best = min(walked(dhw_power), best, key=lambda taken: taken[0])
-        if settled:
+        this = walked(dhw_power)
+        best = min(best, this, key=lambda taken: taken[0])
+        if settled or abs(this[0] - last) <= _COMBI_EXCHANGE_STILL * max(bill(dhw_power), 0.0):
             break
+        last = this[0]
     if best[1] is not dhw_power:
         dhw_power = best[1]
         space_net = net_under(dhw_power, space_net)
@@ -2002,7 +2014,7 @@ def _combi_flux_exchange(
         return float(np.max(gaps))
 
     kept = short(committed, net_under(committed, space_net)) <= short(dhw_power, space_net) + _COMBI_COMMIT_SLACK_K
-    return committed if kept and walked(committed)[0] <= best[0] else dhw_power
+    return committed if kept and walked(committed)[3] <= best[3] else dhw_power
 
 
 def _price_guess_weights(prices: np.ndarray) -> np.ndarray:
