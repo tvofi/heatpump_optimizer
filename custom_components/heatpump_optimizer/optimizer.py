@@ -1954,7 +1954,6 @@ def _combi_flux_exchange(
         return combi_space_net_kw(store, buffer_temps, dhw_exo, h.dt)
 
     def build(by: DhwPlanner, space_net: np.ndarray) -> np.ndarray:
-        opt._combi_dhw_fraction = heat_energy.combi_dhw_fraction(draw_rates, space_net, h.dt)
         plan, opt._dhw_requirement = known_build(_dhw_build, by, h, p_max, space_demand=space_power, tank_exo_kw=space_net)
         return np.asarray(plan.schedule)
 
@@ -2032,11 +2031,11 @@ def _cap_tighten_starts(
 
 
 def _arm_state(opt: HeatPumpOptimizer, state: tuple[Any, ...] | None = None) -> tuple[Any, ...]:
-    """What a descent arm leaves (``_lowest_arm``): the space availability, the hot-water
-    requirement and the combi hot-water fraction, set to ``state`` first where given."""
+    """What a descent arm leaves (``_lowest_arm``): the space availability and the hot-water
+    requirement, set to ``state`` first where given."""
     if state is not None:
-        opt._space_avail, opt._dhw_requirement, opt._combi_dhw_fraction = state
-    return opt._space_avail, opt._dhw_requirement, opt._combi_dhw_fraction
+        opt._space_avail, opt._dhw_requirement = state
+    return opt._space_avail, opt._dhw_requirement
 
 
 def _lowest_arm(opt: HeatPumpOptimizer, through: Callable[[str], Any], branch: bool) -> Any:
@@ -3803,8 +3802,6 @@ class HeatPumpOptimizer:
         # loop: the tank temperature the plan must keep the DHW trajectory
         # above. Assigned at each build, so the last build of a solve wins.
         self._dhw_requirement: np.ndarray | None = None
-        #: ``heat_energy.combi_dhw_fraction`` on the combi flux exchange's settled space flux.
-        self._combi_dhw_fraction: float | None = None
         #: The ``duty_legs.availability`` vector the last space solve scored
         #: with, riding beside its plan; ``None`` when no stop is charged.
         self._space_avail: np.ndarray | None = None
@@ -4384,9 +4381,6 @@ class HeatPumpOptimizer:
             self._space_avail, self._dhw_requirement = kept_avail, kept_requirement
         except Exception as err:  # pragma: no cover - defensive
             _LOGGER.debug("DHW/space co-optimization pass skipped: %s", err)
-            # The plan returned is the pre-exchange one, so no exchange round's
-            # fraction describes its flux.
-            self._combi_dhw_fraction = None
 
         return space_power, dhw_power, status
 
@@ -5872,7 +5866,6 @@ class HeatPumpOptimizer:
         # hot water must be available; outside it there is no requirement, so
         # the only reason to run the pump is to be ready for the *next* window
         # — and the energy-cost term then decides *when* that happens.
-        self._combi_dhw_fraction = None  # until this solve's flux exchange settles one
         entry_wood = planner._dhw_coil_wood_forecast(h)
         dhw_plan, self._dhw_requirement = known_build(_dhw_build, planner, h, p_max, wood_temps=entry_wood)
 
@@ -5979,12 +5972,15 @@ class HeatPumpOptimizer:
         optimal_space, optimal_dhw, status, heat_space = shipped.space, shipped.dhw, shipped.status, shipped.heat
         published_end, achieved_objective = shipped.end, shipped.objective_value
         room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, wood_temps, source_kw = shipped.walk
+        # Read once, from the plan that ships and its own walk: no round, arm or repair before it is counted.
+        combi_fraction = None if shipped.flux is None else heat_energy.combi_dhw_fraction(
+            dhw_draw_rates, combi_space_net_kw(self.model.params.dhw_store, buffer_temps, shipped.flux, dt), dt)
 
         baseline_dhw, baseline_cost, predicted_cost, dhw_cost = (
             planner._baseline_dhw_economics(
                 outdoor_temps, n_steps, dhw_setpoint,
                 paid_cost_of, baseline_power, heat_space, optimal_dhw, h.humidity,
-                self._combi_dhw_fraction,
+                combi_fraction,
             )
         )
 
@@ -6036,7 +6032,7 @@ class HeatPumpOptimizer:
             dhw_power=optimal_dhw,
             dhw_temps=dhw_temps,
             dhw_cost=dhw_cost,
-            combi_dhw_fraction=self._combi_dhw_fraction,
+            combi_dhw_fraction=combi_fraction,
             dhw_in_window=dhw_plan.in_window,
             dhw_ready=dhw_plan.ready_temps,
             dhw_legionella_step=dhw_plan.legionella_step,
@@ -6045,7 +6041,7 @@ class HeatPumpOptimizer:
             zone_walk=self._zone_walk(h, heat_space, shipped.flux, optimal_dhw),
             predictive_info=dhw_plan_info(self.model, dhw_plan, optimal_dhw, step_hours, dt),
         )
-        result.dhw_cop = heat_price.dhw_cops(planner, h.outdoor_temps, h.humidity, dhw_temps, self._combi_dhw_fraction)
+        result.dhw_cop = heat_price.dhw_cops(planner, h.outdoor_temps, h.humidity, dhw_temps, combi_fraction)
         result.dhw_breach_cost, result.unpriced_space, result.full_steps = shipped.dhw_breach_cost, shipped.unpriced, shipped.full
         return result
 

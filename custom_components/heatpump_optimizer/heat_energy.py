@@ -326,12 +326,12 @@ def combi_dhw_fraction(
     """Hot water's share of a combi store's outflow over a solve's horizon.
 
     ``tap_kw_th``: the tap's draw per step. ``space_net_kw``: the space
-    side's net flux into the store per step, as the flux exchange settled
-    it; a negative step is space heat drawn from the store. The share is the
+    side's net flux into the store per step, on the walk of the plan that
+    ships; a negative step is space heat drawn from the store. The share is the
     tap's kWh over the tap's plus that draw, over the horizon and not per
     step, since the store time-shifts heat and a charging step has no draw to
-    apportion against. ``None`` with no series (a separate tank, or no
-    exchange round ran) and with no outflow at all.
+    apportion against. ``None`` with no series (a separate tank) and
+    with no outflow at all.
     """
     if space_net_kw is None or tap_kw_th is None:
         return None

@@ -3968,20 +3968,15 @@ R.check(
 )
 
 # ``_lowest_arm`` alone, with a ``through`` that records the state each arm
-# starts from and leaves its own, the combi store's hot-water fraction among it,
-# and keeps what the production arm keeps (``_arm_state``; before it, the
-# availability and the requirement alone).
-_sco_lo_opt = SimpleNamespace(_space_avail="entry avail", _dhw_requirement="entry requirement",
-                              _combi_dhw_fraction="entry fraction")
+# starts from and leaves its own, and keeps what the production arm keeps (``_arm_state``).
+_sco_lo_opt = SimpleNamespace(_space_avail="entry avail", _dhw_requirement="entry requirement")
 _sco_lo_seen = []
 
 
 def _sco_lo_through(arm):
-    _sco_lo_seen.append((arm, _sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement,
-                         _sco_lo_opt._combi_dhw_fraction))
+    _sco_lo_seen.append((arm, _sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement))
     _sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement = f"avail {arm}", f"requirement {arm}"
-    _sco_lo_opt._combi_dhw_fraction = f"fraction {arm}"
-    kept = getattr(_sco_om, "_arm_state", lambda o: (o._space_avail, o._dhw_requirement))(_sco_lo_opt)
+    kept = _sco_om._arm_state(_sco_lo_opt)
     return SimpleNamespace(objective_value=_sco_lo_scores[arm], dhw_breach_cost=0.0, status="optimal", arm=arm, kept=kept)
 
 
@@ -3990,21 +3985,19 @@ _sco_lo_scores = {"off": 4.0, "both": 3.0, "operand": 1.0, "unpriced": 2.0}
 
 _sco_lo = getattr(_sco_om, "_lowest_arm", None)
 _sco_lo_branched = _sco_lo and _sco_lo(_sco_lo_opt, _sco_lo_through, True)
-_sco_lo_state = (_sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement, _sco_lo_opt._combi_dhw_fraction)
+_sco_lo_state = (_sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement)
 _sco_lo_entries = list(_sco_lo_seen)
 _sco_lo_seen.clear()
 _sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement = "entry avail", "entry requirement"
-_sco_lo_opt._combi_dhw_fraction = "entry fraction"
 _sco_lo_plain = _sco_lo and _sco_lo(_sco_lo_opt, _sco_lo_through, False)
 R.check(
-    "each descent arm starts from the solve's entry availability, requirement and combi hot-water "
-    "fraction, the lowest ships with its own, and an unbranched solve runs the both arm alone "
-    "(R11-SEAM-solver-coopt, R11-SEAM-combi-split)",
+    "each descent arm starts from the solve's entry availability and requirement, the lowest ships "
+    "with its own, and an unbranched solve runs the both arm alone (R11-SEAM-solver-coopt)",
     _sco_lo is not None
     and [a for a, *_ in _sco_lo_entries] == ["off", "both", "operand", "unpriced"]
-    and all(entry[1:] == ("entry avail", "entry requirement", "entry fraction") for entry in _sco_lo_entries)
+    and all(entry[1:] == ("entry avail", "entry requirement") for entry in _sco_lo_entries)
     and _sco_lo_branched.arm == "operand"
-    and _sco_lo_state == ("avail operand", "requirement operand", "fraction operand")
+    and _sco_lo_state == ("avail operand", "requirement operand")
     and [a for a, *_ in _sco_lo_seen] == ["off", "both"] and _sco_lo_plain.arm == "both",
     f"{_sco_lo_entries} {_sco_lo_state} {_sco_lo_seen}",
 )
@@ -4024,9 +4017,8 @@ R.check(
     _sco_lo_off == [("off", "avail off", "off"), ("operand", "avail operand", "off"), ("off", "avail off", "off")],
     f"{_sco_lo_off}",
 )
-# The same on a combi store's solve. The flux exchange inside ``_co_optimize``
-# sets the fraction, so each arm leaves its own; the published fraction and the
-# baseline it prices must be the shipped arm's. No combi store branches in
+# On a combi store's solve the published hot-water fraction, and the baseline it
+# prices, are read from the walk of the arm that ships. No combi store branches in
 # production (its store needs a throttling valve, whose cap repair keeps the first
 # solve unbranched), so the branch is forced at ``_optimize_with_dhw``. On the
 # scan's house at price phase 30 the both arm ships on a tie with the operand
@@ -4039,12 +4031,12 @@ def _sco_cb_lo(opt, through, branch):
 
     def spy(arm):
         got = through(arm)
-        arms.append((got, opt._combi_dhw_fraction))
+        arms.append(got)
         return got
 
     shipped = _sco_cb_real_lo(opt, spy, branch)
-    _sco_cb_seen.append((branch, [f for got, f in arms if got is shipped], opt._combi_dhw_fraction,
-                         [f for _, f in arms]))
+    store = opt.model.params.dhw_store
+    _sco_cb_seen.append((branch, *(_sco_om.combi_space_net_kw(store, got.walk[5], got.flux, opt.config.dt_hours) for got in (shipped, arms[-1]))))
     return shipped
 
 
@@ -4060,6 +4052,8 @@ _sco_cb_cfg = _sco_om.OptimizationConfig(cycling_cost=0.3)
 _sco_cb_cfg.duty_switch_stop_probability, _sco_cb_cfg.duty_switch_off_seconds = _SCO_PAIR, _SCO_OFF
 _sco_cb_out = -2.0 + 3.0 * np.sin(2 * np.pi * (_SCO_STEPS - 50) / 96.0)
 _sco_om._lowest_arm, _sco_om.HeatPumpOptimizer._optimize_with_dhw = _sco_cb_lo, _sco_cb_branched
+_sco_cb_real_f, _sco_cb_read = _sco_om.heat_energy.combi_dhw_fraction, []
+_sco_om.heat_energy.combi_dhw_fraction = lambda tap, net, dt: (_sco_cb_read.append(net), _sco_cb_real_f(tap, net, dt))[1]
 try:
     _sco_cb = _sco_om.HeatPumpOptimizer(_sco_om.ThermalModel(_sco_cb_params), _sco_cb_cfg).optimize(
         inputs=solve_inputs(
@@ -4071,13 +4065,13 @@ try:
             start_time=datetime(2026, 1, 10, tzinfo=timezone.utc)))
 finally:
     _sco_om._lowest_arm, _sco_om.HeatPumpOptimizer._optimize_with_dhw = _sco_cb_real_lo, _sco_real_owd
+    _sco_om.heat_energy.combi_dhw_fraction = _sco_cb_real_f
 R.check(
-    "a branched combi solve keeps the shipped arm's hot-water fraction, not the last arm's, "
-    "and publishes the last solve's (R11-SEAM-combi-split)",
-    bool(_sco_cb_seen) and all(branch and kept[:1] == [left] for branch, kept, left, _ in _sco_cb_seen)
-    and any(len(set(fractions)) > 1 and fractions[-1] != kept[0] for _, kept, _, fractions in _sco_cb_seen)
-    and _sco_cb.combi_dhw_fraction == _sco_cb_seen[-1][2],
-    f"{_sco_cb_seen} published {_sco_cb.combi_dhw_fraction}",
+    "a branched combi solve reads its hot-water fraction from the shipped arm's own walk, not from the last arm's",
+    bool(_sco_cb_seen) and len(_sco_cb_read) == len(_sco_cb_seen) and all(
+        branch and np.array_equal(kept, read) for (branch, kept, _), read in zip(_sco_cb_seen, _sco_cb_read))
+    and any(not np.array_equal(last, read) for (_, _, last), read in zip(_sco_cb_seen, _sco_cb_read)),
+    f"{len(_sco_cb_seen)} solves, {len(_sco_cb_read)} reads, published {_sco_cb.combi_dhw_fraction}",
 )
 _sco_flags = []
 
@@ -10767,19 +10761,19 @@ def _cbs_solve(ceiling, prices, outlet, cell="pump outlet 55 C, combi", rounds=N
 def _cbs_arm(combi, miss, served, first=False):
     """``_served_arm`` on stub arms: what ships, the state it leaves, the state the serving arm entered with."""
     opt = SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(combi_tank_active=combi)),
-                          _space_avail=0, _dhw_requirement=0, _combi_dhw_fraction=0)
+                          _space_avail=0, _dhw_requirement=0)
     met = []
 
     def through(arm, serve, again):
         met.append((arm, serve, again, _dsp_om._arm_state(opt)))
         opt._space_avail = "arm"
-        return SimpleNamespace(status="optimal", objective_value=5.0, dhw_breach_cost=served[again], kept=(f"served {again}",) * 3, space=f"plan {again}")
-    got = _dsp_om._served_arm(opt, through, ("entry",) * 3, SimpleNamespace(
-        status="optimal", objective_value=4.0, dhw_breach_cost=miss, kept=("first",) * 3, space="plan"), first)
+        return SimpleNamespace(status="optimal", objective_value=5.0, dhw_breach_cost=served[again], kept=(f"served {again}",) * 2, space=f"plan {again}")
+    got = _dsp_om._served_arm(opt, through, ("entry",) * 2, SimpleNamespace(
+        status="optimal", objective_value=4.0, dhw_breach_cost=miss, kept=("first",) * 2, space="plan"), first)
     return got.kept[0], _dsp_om._arm_state(opt)[0], met
 
 
-_cbs_e = ("entry",) * 3
+_cbs_e = ("entry",) * 2
 R.check("a serving arm runs from the entry state and the shipped plan on a combi store that misses any hot water, a second that solves again only where a miss is left; the lowest ships and leaves its state",
         _cbs_arm(True, 1.5, (0.0, 0.0)) == ("served False", "served False", [("both", "plan", False, _cbs_e)])
         and _cbs_arm(True, 9.5, (0.5, 0.0)) == ("served True", "served True", [("both", "plan", False, _cbs_e), ("both", "plan False", True, _cbs_e)])
@@ -10798,7 +10792,7 @@ def _cbs_exchange(misses, runs, short=(0.0, 0.0), rounds=3):
     zero, built = np.zeros(4), []
     opt = SimpleNamespace(
         model=SimpleNamespace(params=SimpleNamespace(dhw_store=None, cop_partload_derate=None), simulate_trajectory=lambda **k: [zero] * 5),
-        config=None, _pv_surplus=None, _price_known=None, _space_avail=None, _dhw_requirement="req 0", _combi_dhw_fraction=0)
+        config=None, _pv_surplus=None, _price_known=None, _space_avail=None, _dhw_requirement="req 0")
     gaps = iter(short)
     planner = SimpleNamespace(charge_runs=runs, builds={}, beside=lambda space: planner, _dhw_shortfall=lambda *a: (None, np.array([next(gaps)]), None))
 
@@ -10808,10 +10802,9 @@ def _cbs_exchange(misses, runs, short=(0.0, 0.0), rounds=3):
     with mock.patch.multiple(
             _dsp_om, _dhw_build=build, known_build=lambda make, *a, **k: make(*a, **k), _COMBI_EXCHANGE_ROUNDS=rounds, _combi_dhw_exo=lambda *a, **k: zero, _with_buffer_exo=lambda w, *a: w,
             combi_space_net_kw=lambda *a: zero, WeatherSeries=mock.MagicMock(), DhwPlanner=lambda *a: planner,
-            _walked_breach=lambda o, h, d, sp, plan, req: misses[int(plan[0])]), \
-            mock.patch.object(_dsp_om.heat_energy, "combi_dhw_fraction", lambda *a: len(built) + 1):
+            _walked_breach=lambda o, h, d, sp, plan, req: misses[int(plan[0])]):
         got = _dsp_om._combi_flux_exchange(opt, mock.MagicMock(dt=0.25, prices=np.ones(8)), planner, zero, zero.copy(), zero, 5.0)
-    return int(got[0]), opt._dhw_requirement, opt._combi_dhw_fraction, len(built)
+    return int(got[0]), opt._dhw_requirement, len(built)
 
 
 _cbs_px, _cbs_tk = np.array([1.0, -2.0]), np.array([99.0, 49.0, 49.98, 51.0])
@@ -10823,8 +10816,8 @@ R.check("the space solve's shortfall is every kelvin under the requirement at th
 _cbs_ex = [_cbs_exchange(m, None) for m in ((9.0, 5.0, 1.0, 3.0), (0.0, 5.0, 1.0, 3.0), (9.0, 2.0, 2.0, 0.0), (9.0, 7.0, 4.0, 3.0))]
 _cbs_cm = [_cbs_exchange((9.0, 5.0, 1.0, 3.0, c), "runs", g)[0] for c, g in ((1.0, (0.0, 0.0)), (1.5, (0.0, 0.0)), (1.0, (0.06, 0.0)))]
 R.check("the flux exchange takes the round whose miss and bill together are lowest, the entry plan among them and the earliest on a tie, with its state; the committed plan ships, at any bill, only where it misses no more and holds the slack",
-        _cbs_ex == [(2, "req 2", 2, 3), (0, "req 0", 0, 3), (1, "req 1", 1, 3), (2, "req 2", 2, 3)] and _cbs_cm == [4, 2, 2], repr((_cbs_ex, _cbs_cm)))
-_cbs_priced = lambda *totals: _cbs_exchange([t - k for k, t in enumerate(totals)], None, rounds=8)[::3]
+        _cbs_ex == [(2, "req 2", 3), (0, "req 0", 3), (1, "req 1", 3), (2, "req 2", 3)] and _cbs_cm == [4, 2, 2], repr((_cbs_ex, _cbs_cm)))
+_cbs_priced = lambda *totals: _cbs_exchange([t - k for k, t in enumerate(totals)], None, rounds=8)[::2]
 _cbs_end = [_cbs_priced(*t) for t in (
     (90.0, 95.0, 95.0, 40.0, 40.01, 40.0, 10.0, 10.0, 10.0), (90.0, 80.0, 70.0, 60.0, 50.0, 40.0, 30.0, 20.0, 10.0),
     (90.0, 40.0, 39.98, 39.96, 39.94, 39.92, 39.90, 39.88, 39.86))]
@@ -10847,11 +10840,11 @@ R.check("the continuation moves every two-floor start over corners 0.1 K wide, l
 def _cbs_ship(serve_from):
     """``_shipped_arm`` where every arm leaves a miss: each arm run, as ``(starts from, solves again)``, and the ordinary plan carried."""
     ran, opt = [], SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(combi_tank_active=True)),
-                                   _space_avail=0, _dhw_requirement=0, _combi_dhw_fraction=0)
+                                   _space_avail=0, _dhw_requirement=0)
 
     def through(arm, serve=None, again=False):
         ran.append((serve, again))
-        return SimpleNamespace(status="optimal", objective_value=9.0 - len(ran), dhw_breach_cost=0.5, kept=(0, 0, 0), space=f"plan {len(ran)}", unpriced=None)
+        return SimpleNamespace(status="optimal", objective_value=9.0 - len(ran), dhw_breach_cost=0.5, kept=(0, 0), space=f"plan {len(ran)}", unpriced=None)
     with _sa_mk.patch.object(_dsp_om, "_lowest_arm", lambda o, t, b: through("ordinary")):
         return ran, _dsp_om._shipped_arm(opt, through, False, serve_from).unpriced
 
@@ -11104,7 +11097,7 @@ R.check("no round of a serving arm's plan starts once the repair has spent 3.8 t
 
 def _cbs_refill(score, need=(40.0, 40.0, 40.0, 40.0, 40.0, 50.0, 50.0, 40.0), unpriced="plan", spent=0):
     """``_refilled`` on a stub solve that scores ``score``: what ships, the starts it solved from, the state it leaves."""
-    opt = SimpleNamespace(_dhw_requirement=np.array(need), _space_avail="kept", _combi_dhw_fraction=1.0, _evaluations=100 + spent,
+    opt = SimpleNamespace(_dhw_requirement=np.array(need), _space_avail="kept", _evaluations=100 + spent,
                           config=SimpleNamespace(dt_hours=1.0), model=SimpleNamespace(params=SimpleNamespace(max_electrical_power=5.0)))
     ran = []
 
