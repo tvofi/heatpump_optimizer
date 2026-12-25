@@ -1,0 +1,2 @@
+@selftests
+replay :: python3 tests/replay.py
