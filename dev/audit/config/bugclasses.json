@@ -7136,7 +7136,7 @@
     "max_per_round": 0,
     "detector": "python3 -I tools/audit/check_scopes.py --repo <checkout> --ref <baseline>: `over ledger.max_units N: <seat> holds M units`, run by .claude/workflows/audit-find.js Prepare at the round's baseline",
     "detector_idea": null,
-    "barrier": "tools/audit/check_scopes.py --self-test reads hermetic_caps (each ledger cap its dimension's largest seat at the tree plus one) and pins the cap at its boundary instead; dev/audit/harnesses/owner_only_channel.py's SCOPES arm lifts the caps it does not test; the committed cap is read only by the default invocation at the round's baseline",
+    "barrier": "tools/audit/check_scopes.py --self-test reads hermetic_caps (each ledger cap its dimension's largest seat at the tree plus one) and pins the cap at its boundary instead; dev/audit/harnesses/owner_only_channel.py's SCOPES arm lifts the caps it does not test; the committed cap is refused only by the default invocation at the round's baseline, and governance.yml's wave-script runs that invocation at HEAD with --warn-cap, where a seat over the cap is a warning and every other refusal still exits 1",
     "status": "barriered",
     "nearest_existing": "R11-SELFTEST-TABLE-ADDITIONS",
     "mechanism_difference": "R11-SELFTEST-TABLE-ADDITIONS is a set a merge adds to that the table lags; here a sum two merges each fit spends a shared cap, so no head is red until both land",
