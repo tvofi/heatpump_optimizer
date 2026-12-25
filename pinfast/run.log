@@ -105,3 +105,5 @@
 02:29:26 crash only custom_components/heatpump_optimizer/zone_physics.py:273 GUARD_OFF under tests/features_surface.py: IndexError: too many indices for array: array is 0-dimensional, but 1 were indexed
 02:32:29 KILLED custom_components/heatpump_optimizer/zone_physics.py:134 CLAMP_DROP by tests/features_surface.py (200s): a 50 Wh/K room behind 0.5 kW/K climbs to its 45 °C flow and never past it; taken in one sub-step it passes 60 °C
 02:32:42 KILLED custom_components/heatpump_optimizer/zone_physics.py:177 CLAMP_DROP by tests/features_surface.py (196s): four groups on two joined tanks: the wood tank gives wood_share of the draw above the coldest circuit, the pump's flow carries the coupling flux across, and eac
+03:10:11 unchanged tests/features.py: rc=0 failed=0 2539s
+03:10:22 ended: STOP from the inbox

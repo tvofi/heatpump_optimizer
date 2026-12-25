@@ -55,7 +55,5 @@ OPEN custom_components/heatpump_optimizer/zone_physics.py:216 GUARD_OFF -- table
 OPEN custom_components/heatpump_optimizer/zone_physics.py:246 GUARD_OFF -- table's own verdict: killed by tests/features_model.py; crash: {'tests/features_model.py': 'ZeroDivisionError: division by zero', 'tests/features_surface.py': "TypeError: unsupported operand type(s) for -: 'float' and 'NoneType'"}; time limit: none; cannot judge: ['tests/entities.py']; not run: 32 
 OPEN custom_components/heatpump_optimizer/zone_physics.py:273 GUARD_OFF -- table's own verdict: killed by tests/features_model.py; crash: {'tests/features_model.py': 'IndexError: too many indices for array: array is 0-dimensional, but 1 were indexed', 'tests/features_surface.py': 'IndexError: too many indices for array: array is 0-dimensional, but 1 were indexed'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 32 
 
-still running: base tests/features.py for 42 min
-
 ENDED: STOP from the inbox
 VERDICT: INCOMPLETE
