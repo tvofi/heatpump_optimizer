@@ -20,9 +20,9 @@ self-test probe-bridge rc=0 (0 s, logs/011.log)
 self-test plan-public rc=0 (1 s, logs/012.log)
 self-test toolchain rc=0 (1 s, logs/013.log)
 self-test round-metrics rc=0 (60 s, logs/014.log)
-self-test session-yield: NOT RUN
-self-test plant-recall: NOT RUN
-self-test owner-only-launcher: NOT RUN
+self-test session-yield rc=0 (11 s, logs/015.log)
+self-test plant-recall rc=0 (3 s, logs/016.log)
+self-test owner-only-launcher rc=0 (76 s, logs/017.log)
 self-test corpus-mirror: NOT RUN
 self-test owner-only-channel: NOT RUN
 self-test loop-ledger: NOT RUN
