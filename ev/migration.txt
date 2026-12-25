@@ -1,0 +1,12 @@
+514 combi installs of d12_no_worse/combi.json (91d79c7303). today = ab7f45c2ad; after = store_as_two_tanks and from_config of the note's own code as carried in 31f55bdb11.
+combi_tank_active today: {False: 320, True: 194}
+buffer_is_store (today, after): {(False, False): 304, (True, True): 192, (False, True): 16, (True, False): 2}
+not active today, hot-water litres 300 -> {115: 64, 40: 64, 165: 32, 175: 32, 100: 64, 225: 16, 25: 32, 150: 16}
+active today, no store after: [('936 minimal + pump outlet 55 C, combi', 130.0, 65.0), ('973 two tank + pump outlet 55 C, combi', 130.0, 65.0)]
+active today, set-point written today -> after, by lower-zone temperature, mains 10 C; upper coil share:
+   98 (55.0, '{"20.0": 70.0, "27.0": 70.0, "35.0": 70.0, "45.0": 69.9}', 0.613)
+   48 (55.0, '{"20.0": 65.7, "27.0": 64.2, "35.0": 62.4, "45.0": 60.1}', 0.776)
+   48 (55.0, '{"20.0": 70.0, "27.0": 70.0, "35.0": 70.0, "45.0": 70.0}', 0.5)
+the every-35th sample, active today: 6 of 15
+coil_shares(0.85, equal halves) lower 0.613 upper 0.613: lower zone's share of a draw 38 %; tank needed for 45 C at the tap 60.5 C, for 55 C 76.9 C (top 48, lower 27, mains 10)
+lower coil that gives the measured 6 % lower 0.110 upper 0.831: lower zone's share of a draw 6 %; tank needed for 45 C at the tap 51.7 C, for 55 C 63.7 C (top 48, lower 27, mains 10)
