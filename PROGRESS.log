@@ -7,3 +7,4 @@
 1798176835 CKPT heartbeat: detached job ended early; diagnosing before rerun snapshot 2bdecfa83994
 1798176903 HB alive
 1798176908 CKPT heartbeat: job publishing per script (structure, class_ratchet done); checking liveness snapshot 859b6976ac53
+1798176974 CKPT heartbeat: doc_claims.py still running in detached job; waiting snapshot 730e75401bf9
