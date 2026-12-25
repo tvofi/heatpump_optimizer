@@ -19,8 +19,11 @@ comfort terms with the product's own weights, each room against its own target a
 bounds, less what the heat left in every store costs to make again. Missed hot water is
 a column of its own: money never buys it back.
 
-THE NULL CONTROL is the same arm started 0.05 K colder and warmer. A row is worse when
-the zoned plan's mean number is above the other's by more than both arms' spread.
+Heat is made again in the cheapest hours after the day ends, as many as it takes.
+
+THE NULL CONTROL is the same arm again with nothing of meaning changed: planned at
+other hours (two hours later) from a start 0.1 K warmer. A row is worse when the zoned
+plan's mean number is above the other's by more than both arms' spread.
 
 Run: PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/harnesses/r12_zone_plan_plant.py
      [--rows TEXT] [--jobs 4] [--step 30] [--same]    (--same plans both arms without zones: every row must read 0)
@@ -208,7 +211,7 @@ class Plant:
 
 
 def judge(plant: Plant, air: np.ndarray, targets: np.ndarray, low: np.ndarray, high: np.ndarray, outdoor: float,
-          prices: np.ndarray, weight: float, first: tuple[np.ndarray, ...]) -> dict[str, float]:
+          ahead: tuple[np.ndarray, np.ndarray], weight: float, first: tuple[np.ndarray, ...]) -> dict[str, float]:
     """The one number and its parts. ``air`` is ``[rooms, steps]``."""
     under, over = np.maximum(0.0, low - air), np.maximum(0.0, air - high)
     band = np.maximum((high - low) / 2.0, 0.5)
@@ -216,23 +219,27 @@ def judge(plant: Plant, air: np.ndarray, targets: np.ndarray, low: np.ndarray, h
     comfort = weight * float(
         (10.0 * part * (under ** 2 + over ** 2)).sum() + opt._COMFORT_FLOOR_L1 * (under + over).sum()
         + opt._COMFORT_PULL * (part * ((air - targets) / band) ** 2).sum())
-    cheap = float(np.percentile(prices, 25.0))
+    outside, prices = ahead
     air0, slab0, tank0, fire0, hot0 = first
     end = targets[:, -1]
     slab_cap = end + plant.loss * (end - outdoor) / np.maximum(plant.h_slab, 1e-9)
     kept = plant.c_air * (np.minimum(plant.air, end) - np.minimum(air0, end))
     kept = kept + np.where(plant.slab_fed, plant.c_slab * (np.minimum(plant.slab, slab_cap) - np.minimum(slab0, slab_cap)), 0.0)
-    left = kept.sum() * cheap / plant.cop(outdoor, 35.0)
+    cheapest = np.argsort(prices)
+    night = float(outside[cheapest[0]])
+    power = kept.sum() / plant.cop(night, 35.0)
     for mass, now, was in ((plant.c_tank, plant.tank, tank0), (plant.c_wood * plant.wood, plant.fire, fire0),
                            (plant.c_dhw * plant.p.dhw_enabled, plant.hot, hot0)):
-        left += mass * (now - was) * cheap / plant.cop(outdoor, 0.5 * (now + was))
+        power += mass * (now - was) / plant.cop(night, 0.5 * (now + was))
+    hours = np.minimum(np.cumsum(np.full(len(prices), plant.p.max_electrical_power * STEP_H)), abs(power))
+    left = math.copysign(float((np.diff(hours, prepend=0.0) * prices[cheapest]).sum()), power)
     return {
         "number": plant.bill + plant.fuel + comfort - left, "bill": plant.bill + plant.fuel, "comfort": comfort,
         "left": left, "cold_h": float((under > 0.1).sum() * STEP_H), "over_kh": float(over.sum() * STEP_H),
         "starts": plant.starts, "missed_h": plant.missed_h}
 
 
-def run(config: dict, kinds: tuple[str, str, str], source: str, zones: bool, warmer: float) -> dict[str, float]:
+def run(config: dict, kinds: tuple[str, str, str], source: str, zones: bool, null: bool) -> dict[str, float]:
     """One arm over a day, planned anew every ``REPLAN`` steps from what its sensors read."""
     bare = {c.CONF_ROOM_TEMPERATURE_ENTITIES: ROOMS, **config}
     house = ThermalParameters.from_config(bare)
@@ -241,7 +248,7 @@ def run(config: dict, kinds: tuple[str, str, str], source: str, zones: bool, war
         za.ZoneAnswer("Cellar", (ROOMS[2],), kinds[2], 20.0, 0.8, 12.0 if kinds[2] == "none" else None)]
     stored = {**bare, c.CONF_ZONE_GROUPS: za.build_groups(answers, bare, house)}
     truth = ThermalParameters.from_config(stored)
-    plant = Plant(truth, warmer)
+    plant = Plant(truth, 0.1 * null)
     params = truth if zones else house
     solver = opt.HeatPumpOptimizer(ThermalModel(params), opt.OptimizationConfig(time_step_minutes=float(STEP_MIN)))
     judged = opt.HeatPumpOptimizer(ThermalModel(truth), opt.OptimizationConfig(time_step_minutes=float(STEP_MIN)))
@@ -258,7 +265,7 @@ def run(config: dict, kinds: tuple[str, str, str], source: str, zones: bool, war
             first = (plant.air.copy(), plant.slab.copy(), plant.tank, plant.fire, plant.hot)
             plant.bill = plant.fuel = plant.missed_h = 0.0
             plant.starts, air = 0, []
-        if i % (WARM_REPLAN if i < DAY_STEPS else REPLAN) == 0:
+        if i == 0 or (i - null * round(2.0 / STEP_H)) % (WARM_REPLAN if i < DAY_STEPS else REPLAN) == 0:
             ahead = slice(i, i + PLAN_STEPS)
             more = {}
             if source == "stove":
@@ -283,7 +290,8 @@ def run(config: dict, kinds: tuple[str, str, str], source: str, zones: bool, war
             planned("power_schedule"), planned("dhw_power_schedule"), planned("source_kw_schedule"),
             planned("valve_target_schedule", 21.0), float(stove[i]), float(out[i]), float(sun[i]), float(price[i]), float(clock[i % DAY_STEPS]))
         air.append(plant.air.copy())
-    return judge(plant, np.array(air).T, targets, low, high, float(out[:DAY_STEPS].mean()), price[:DAY_STEPS],
+    return judge(plant, np.array(air).T, targets, low, high, float(out[:DAY_STEPS].mean()),
+                 (out[:DAY_STEPS], price[:DAY_STEPS]),
                  solver.config.comfort_weight, first)
 
 
@@ -300,14 +308,13 @@ def main() -> int:
     args = ask.parse_args()
     os.environ["ZONE_PLAN_STEP_MIN"] = str(args.step)
     chosen = {name: row for name, row in rows().items() if args.rows in name}
-    starts = (-0.05, 0.05)
-    jobs = [(*row, zones and not args.same, warmer) for row in chosen.values() for zones in (False, True) for warmer in starts]
+    jobs = [(*row, zones and not args.same, null) for row in chosen.values() for zones in (False, True) for null in (False, True)]
     worse = []
     print("row | number without -> with zones (change, noise) | bill | comfort | cold h | over K h | starts | missed hot water h")
     with ProcessPoolExecutor(args.jobs) as pool:
         got = pool.map(_job, jobs)
         for name in chosen:
-            arms = [[next(got) for _ in starts] for _ in (False, True)]
+            arms = [[next(got) for _ in range(2)] for _ in (False, True)]
             mean = [{key: sum(one[key] for one in arm) / len(arm) for key in arm[0]} for arm in arms]
             noise = sum(max(one["number"] for one in arm) - min(one["number"] for one in arm) for arm in arms)
             change = mean[1]["number"] - mean[0]["number"]

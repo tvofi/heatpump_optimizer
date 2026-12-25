@@ -11630,9 +11630,12 @@ R.check("the card's layout choice reaches a house with stored zones in both dire
                     "apply_topology_unsupported"] for got in _ze_there.values()), str(_ze_there))
 _ze_one_zone = [_ze_applied(_ze_saved_in({**_ze_base, **_ZE_SHAPES["two zones on"], **_ZE_VALVE}, answers), "valve_upper_direct_slab")
                 for answers in (_ZE_THREE[:1], (_ZE_THREE[1], _ZE_THREE[1]._replace(label="Hall")))]
+_ze_counts = [[g.bypasses_valve for g in _ZeTP.from_config(_ze_saved_in({**_ze_base, **_ZE_DIRECT}, _ZE_THREE[:n])).zone_groups]
+              for n in (1, 2)]
 R.check("one stored zone is a one-zone house, which has no direct slab layout; zones without underfloor heating have "
         "no circuit to feed around the valve",
-        _ze_one_zone == ["apply_topology_unsupported", ("single_tank_valve", [False, False])], str(_ze_one_zone))
+        _ze_one_zone == ["apply_topology_unsupported", ("single_tank_valve", [False, False])]
+        and _ze_counts == [[False], [True, False]], str((_ze_one_zone, _ze_counts)))
 
 # The wood tank entered on the options page itself, over zones saved with the slab fed direct.
 _ze_o, _ze_e = _ze_options(_ze_saved_in({**_ze_base, **_ZE_SHAPES["two zones on"], **_ZE_DIRECT}))
@@ -11707,7 +11710,7 @@ _ze_tight = {**_ze_base, _ze_c.CONF_MIN_TEMP: 21.0, _ze_c.CONF_COMFORT_TEMP_NIGH
 _ze_band = _ze_build([_ze_za.ZoneAnswer("A", day_c=19.0, night_c=17.0)], _ze_tight)[0]
 R.check("a house band narrower than its targets adds no margin to a zone's",
         (_ze_band["comfort_min_c"], _ze_band["comfort_max_c"]) == (17.0, 19.0), str(_ze_band))
-_ze_own = _ze_build([_ze_za.ZoneAnswer("A", day_c=19.0)], _ze_base)
+_ze_own = _ze_build([_ze_za.ZoneAnswer("A", area_m2=1.0, loss_factor=0.5, day_c=19.0)], _ze_base)
 _ze_own[0].update(comfort_min_c=10.0, solar_share=7.0)
 _ze_again = _ze_build(_ze_za.answers_of({**_ze_base, _ze_c.CONF_ZONE_GROUPS: _ze_own}),
                       {**_ze_base, _ze_c.CONF_ZONE_GROUPS: _ze_own})[0]
@@ -11716,10 +11719,11 @@ R.check("an unchanged target keeps the stored floor, and a stored share of the s
 _ze_cold_room = _ze_build([_ze_za.ZoneAnswer("A"), _ze_za.ZoneAnswer("B", emitter="none", day_c=12.0)], _ze_base)
 _ze_cold_entry = {**_ze_base, _ze_c.CONF_ZONE_GROUPS: _ze_cold_room}
 _ze_now_heated = _ze_build([a._replace(emitter="direct") for a in _ze_za.answers_of(_ze_cold_entry)], _ze_cold_entry)
-_ze_ceilings = (_ze_cold_room[1]["comfort_max_c"], _ze_now_heated[1]["comfort_max_c"])
+_ze_ceilings = (_ze_cold_room[1]["comfort_max_c"], _ze_now_heated[1]["comfort_max_c"], _ze_build(
+    [_ze_za.ZoneAnswer("A"), _ze_za.ZoneAnswer("B", emitter="none", day_c=26.0)], _ze_base)[1]["comfort_max_c"])
 R.check("a room without an emitter may be as warm as the house: the plan does not cool the heated rooms to keep it "
         "near its own low target; given an emitter, its band follows its target",
-        _ze_ceilings == (_ze_c.DEFAULT_MAX_TEMP, 12.0 + _ze_c.DEFAULT_MAX_TEMP - _ze_c.DEFAULT_COMFORT_TEMP_DAY)
+        _ze_ceilings == (_ze_c.DEFAULT_MAX_TEMP, 12.0 + _ze_c.DEFAULT_MAX_TEMP - _ze_c.DEFAULT_COMFORT_TEMP_DAY, 26.0)
         and _ze_cold_room[1]["comfort_min_c"] < 12.0, str(_ze_ceilings))
 _ze_floors = {**_ze_base, **_ZE_SHAPES["two zones from floor keys"]}
 R.check("in a two-zone house the zones share both floors' air mass",
