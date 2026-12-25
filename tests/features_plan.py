@@ -13417,6 +13417,38 @@ _wk_admitted = {
 }
 R.check("and the same house without the reason is admitted", set(_wk_admitted.values()) == {""}, f"{_wk_admitted}")
 
+# The day's sums by hand. The house loses 0.2 kW/K and heats itself with 0.3 kW: at 21 C a day of T outdoors needs
+# (0.2 (21 - T) - 0.3) x 24 kWh. Its 12 kWh/K may sink 1 K; 200 L a day heated 35 K are 8.12 kWh, and a 500 L tank holds 0.58 kWh/K.
+def _wk_day(outdoor, dhw=None, sun=None, two=False, dt=0.25, hours=24, **over):
+    params = replace(_DspTP.from_config({**_WK_STORE, **(_WK_TWO if two else {}), "dhw_enabled": dhw is not None}), **{
+        "slab_thermal_mass": 10.0, "room_thermal_mass": 2.0, "heat_loss_coefficient": 0.2, "window_area": 10.0, "dhw_daily_consumption": 200.0,
+        "dhw_tank_volume": 500.0, "dhw_min_temp": 45.0, "upper_floor_heat_loss": 0.15, "lower_floor_heat_loss": 0.05,
+        "upper_floor_thermal_mass": 1.5, "lower_floor_thermal_mass": 0.5, "max_electrical_power": 5.0, **over})
+    n = round(hours / dt)
+    return _wk.refusal(params, _DspCfg(horizon_hours=hours, time_step_minutes=round(dt * 60), target_temp=21.0, min_temp=20.0, max_temp=23.5),
+                       solve_inputs(initial_state=_UnState(room_temperature=21.0, dhw_temperature=50.0 if dhw is None else dhw),
+                                    prices=np.resize([0.5, 1.5], n), outdoor_temps=np.full(n, outdoor), solar_radiation=None if sun is None else np.full(n, sun),
+                                    start_time=datetime(2026, 1, 15)))
+
+
+_wk_edges = {
+    # 17 kWh, 5 beyond what the house holds, at 15.958 C
+    "house alone": (_wk_day(15.94), _wk_day(15.98)), "two floors": (_wk_day(15.94, two=True), _wk_day(15.98, two=True)),
+    "a longer horizon": (_wk_day(15.94, hours=36), _wk_day(15.98, hours=36)), "half-hour steps": (_wk_day(15.94, dt=0.5), _wk_day(15.98, dt=0.5)),
+    "half a day": (_wk_day(13.44, hours=12), _wk_day(13.48, hours=12)),
+    # 100 W/m2 through 10 m2 bring 6 kWh: 23 kWh, at 14.708 C
+    "sun": (_wk_day(14.69, sun=100.0), _wk_day(14.73, sun=100.0)),
+    # 8 kWh with hot water to make, at 17.833 C; and a tank that holds all but 5 kWh of the day's 8.12, at 50.379 C
+    "hot water": (_wk_day(17.81, 45.0), _wk_day(17.85, 45.0)), "warm tank": (_wk_day(17.0, 50.36), _wk_day(17.0, 50.40)),
+    # a tank under 50 L counts as one: 3.12 kWh of 0.058 kWh/K, at 98.8 C
+    "small tank": (_wk_day(17.0, 98.0, dhw_tank_volume=20.0), _wk_day(17.0, 99.0, dhw_tank_volume=20.0)),
+}
+R.check("a day with little to heat is known by its sums: the need, what house and tank hold, the sun, two floors, any step and the first day alone",
+        all(pair == ("", "little_to_heat") for pair in _wk_edges.values()), f"{_wk_edges}")
+# 1 kW makes 48 kWh a day at two to one: at 9.5 C.
+_wk_small = _wk_day(9.52, max_electrical_power=1.0), _wk_day(9.48, max_electrical_power=1.0)
+R.check("a pump is too small where the day asks more than twice what it can draw", _wk_small == ("", "pump_too_small"), f"{_wk_small}")
+
 # The cap reads the pump's lowest level itself: where levels are not held to the floor, the solver's own mask is blind to it.
 _wk_caps = {}
 for _wk_clamp in (True, False):
