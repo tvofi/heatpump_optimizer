@@ -1864,7 +1864,7 @@
     "commit": "d3cb080479f2160a16a0ce7a7cdfcaa0eff27a13",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then designer after the plan review and the owner's approval",
-    "note": "Part 1 is handoff/r12-fix-actuation-feedback-p1 at d3cb080479f2160a16a0ce7a7cdfcaa0eff27a13 (merge verdict 19:49Z, 24 December) and lands in batch E behind cycle surface part 1; #4404, #4405 and #4728 stay open until then. Part 1b (the mean draw of the cycle): handoff/r12-fix-cycle-mean-draw at 8ad7219f7772f478fc12df01bfa591d598294702, review queued. Part 2 (the power loop) is with a designer: design/r12-seam-actuation-feedback-p2."
+    "note": "Part 1 is handoff/r12-fix-actuation-feedback-p1 at d3cb080479f2160a16a0ce7a7cdfcaa0eff27a13 (merge verdict 19:49Z, 24 December) and lands in batch E behind cycle surface part 1; #4404, #4405 and #4728 stay open until then. Part 1b (the mean draw of the cycle): handoff/r12-fix-cycle-mean-draw at a038757e1c262a0cbced0b0100c359b290150371, review queued. Part 2 (the power loop) is with a designer: design/r12-seam-actuation-feedback-p2."
    },
    "prework": {
     "4402": "BLOCKED",
@@ -11411,12 +11411,12 @@
    "wave": 12,
    "resume": {
     "stage": "review",
-    "branch": "handoff/r12-fix-m5-card-split-p2",
-    "commit": "c9ce21c9a8745225539c72ad1bcdb2ba7b359a2c",
+    "branch": "handoff/r12-fix-m5-card-split-p4",
+    "commit": "864e26b620368160eaa3585f768915d70fc1ac4c",
     "last_step": null,
     "next_step": "dispatch designer.md",
     "pr": null,
-    "note": "plan source: plan/r12 revision 11 (post-baseline); overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-NZONE-CARD-DOCS, R12-SEAM-card-visual-F): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2)"
+    "note": "Parts handed off: p2 c9ce21c9 (handoff/r12-fix-m5-card-split-p2), p3 cbadac2f (-p3), p4 864e26b6 (-p4), each on the one before; p1 has a merge verdict at 23463626; reviews of p2, p3, p4 queued or running."
    },
    "prework": {
     "4480": "no STATUS line",
