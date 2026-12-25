@@ -4,3 +4,4 @@
 1798170543 CKPT venv-ci set-up and whole features_surface run started (detached) snapshot 6a1e3a980728
 1798170574 CKPT waiting on unshallow fetch snapshot 71cd27b4d5ab
 1798170662 CKPT heartbeat: run in progress snapshot 4226760aaa21
+1798170673 CKPT run finished; reading RESULT.md snapshot 2e9ed73f8d61
