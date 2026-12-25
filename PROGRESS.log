@@ -7,3 +7,5 @@
 1798163746 CKPT A, B, C, G proven; D, E, F builders running; ledger end to end running snapshot 6b08bf98ce0b
 1798163947 CKPT ledger proven end to end at both ends; waiting on D, E, F rows snapshot d2ddac5587e8
 1798164127 HB alive
+1798164157 CKPT D (two tools) and E landed locally snapshot 9b3be87b2760
+1798164478 HB D and E landed locally; app_push and pre-bash rows building
