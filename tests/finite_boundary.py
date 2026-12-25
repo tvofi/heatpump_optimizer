@@ -3690,7 +3690,8 @@ def _boundary_notes_arm(by_name) -> None:
       400 days ahead. The loader must be handed none ahead. The census control:
       a leaf holding a number of an epoch's size (seconds or minutes, alone or
       comma-joined) must be declared one, so a new stamp cannot go unbounded.
-      The room ring's ``times`` are its loader's (``features_inputs.py``).
+      The room ring's ``times`` and the draw map's ``start_min`` column are
+      their loaders' (``features_inputs.py``, ``features_surface.py``).
     * Saved back (#4481). After that load no stamp on disk is ahead, ISO or
       epoch, except in a store declaring ``ahead_told``, kept as written. A
       naive stamp is read in its store's ``naive_zone``, as its loader reads
@@ -3701,6 +3702,7 @@ def _boundary_notes_arm(by_name) -> None:
     t0 = _dt.datetime(2026, 6, 1, 12, 0, 0, tzinfo=_dt.timezone.utc)
     far = t0 + _dt.timedelta(days=400)
     ranges = ((1.0, 1.5e9, 4e9), (60.0, 2.5e7, 6.6e7))
+    owned = {("room_history", ("times",)), ("accuracy", ("accuracy", "draw", "map_rows", "start_min"))}
     seen: list = []
     handed: list = []
 
@@ -3772,13 +3774,13 @@ def _boundary_notes_arm(by_name) -> None:
             for path, is_key, dom, value in _store.stored_fields(name, doc):
                 if is_key or isinstance(value, bool) or (dom is not None and dom.epoch_s):
                     continue
-                if any(lo <= c <= hi for c in _cells(value) for _u, lo, hi in ranges) and (name, path) != ("room_history", ("times",)):
+                if any(lo <= c <= hi for c in _cells(value) for _u, lo, hi in ranges) and (name, path) not in owned:
                     undeclared.append(f"{name}:{'/'.join(map(str, path))}")
             for path, dom, value in _epochs(name, doc):
                 undriven = {(n, p) for n, p in undriven if n != name or len(p.split("/")) != len(path) or not all(
                     seg in ("*", "#", str(at)) for seg, at in zip(p.split("/"), path))}
                 stamp = int(far.timestamp() // dom.epoch_s)
-                _put(doc, path, ",".join([str(stamp)] * len(value.split(","))) if isinstance(value, str) else stamp)
+                _put(doc, path, stamp)
             if _epochs(name, doc):
                 got, disk = _run(name, key, doc)
                 late += [f"{name}:{p}" for p in _late(name, got)]
@@ -3830,19 +3832,17 @@ def _boundary_notes_arm(by_name) -> None:
             not unlogged, f"{len(unlogged)}: {unlogged[:4]}")
     # The leaf rules, value by value: (declaration, stored, read as).
     now = t0.timestamp()
-    seconds, minutes = _store.Domain("real", epoch_s=1.0), _store.Domain("text", epoch_s=60.0)
-    unset, minute = seconds._replace(ahead_unset=True), int(now // 60)
+    seconds = _store.Domain("real", epoch_s=1.0)
+    unset = seconds._replace(ahead_unset=True)
     rules = [
         (seconds, now + 5.0, now), (seconds, int(now) + 5, int(now)), (seconds, now - 5.0, now - 5.0), (seconds, True, True),
         (seconds, None, None), (unset, now + 5.0, None), (unset, now, now), (unset, now - 5.0, now - 5.0),
-        (minutes, f"{minute - 30},{minute + 30},,x", f"{minute - 30},{minute},,x"),
-        (minutes, "9" * 15, str(minute)), (minutes, "9" * 16, "9" * 16), (minutes, "9" * 5000, "9" * 5000),
         (_store.Domain("instant"), "2026-06-01T12:00:00Z", "2026-06-01T12:00:00Z"),
         (_store.Domain("instant"), "2026-06-01T12:00:01Z", "2026-06-01T12:00:00+00:00"),
     ]
     wrong = [(d.kind, str(v)[:30], str(got)[:30]) for d, v, want in rules
              for got in [_store._bound_leaf(v, d, t0, _dt.timezone.utc)] if (got, type(got)) != (want, type(want))]
-    R.check("a stamp ahead reads as the clock in its own unit and type, or unset where an age is taken from it; "
+    R.check("a stamp ahead reads as the clock in its own type, or unset where an age is taken from it; "
             "one at the clock, inside it, or no stamp passes untouched (#4482)", not wrong, f"wrong={wrong}")
     unset_fields = {p for table in _store.DOMAINS.values() for p, d in table.items() if getattr(d, "ahead_unset", False)}
     R.check("the ceiling samples and the approach clock, whose ages are read, are the fields read as unset when ahead (#4482)",

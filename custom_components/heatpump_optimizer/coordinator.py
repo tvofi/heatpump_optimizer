@@ -7467,8 +7467,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             await self._accuracy_store.async_save_if_changed(
                 {
                     "accuracy": self._accuracy.as_dict(),
-                    # v5.2.0: the tank's lead record, alongside the room's
-                    # rather than inside it.
+                    # v5.2.0: the tank's lead record, beside the room's.
                     "dhw_accuracy": self._dhw_accuracy.as_dict(),
                     "defrost": self._defrost.as_dict(),
                     "learner_entities": learner_entities(_ctx_of(self)._config),
