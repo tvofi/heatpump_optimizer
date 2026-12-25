@@ -49,6 +49,16 @@
     "old": "        demand = np.zeros(n_steps) if space_demand is None else np.clip(np.asarray(space_demand, dtype=float), 0.0, None)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`demand = np.zeros(n_steps) if space_demand is None else (np.asarray(space_demand, dtype=float))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/external_heat.py:_split_wood_energy BOOLOP fb3ec331": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if e is None and wood_coupled(obs.plant):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if e is None or wood_coupled(obs.plant):`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/external_heat.py:account_provenance GUARD_OFF 8ec98b2d": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if e is None or not wood_coupled(obs.plant):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=3."
+  },
   "custom_components/heatpump_optimizer/fd_gradient.py:run_once GUARD_OFF 435415fe": {
     "killed_by": "tests/guard_pins.py",
     "old": "    if key not in done:",
