@@ -54,6 +54,11 @@
     "old": "        stands = self._commanded_at is not None and 0.0 <= utc_elapsed_seconds(now, self._commanded_at) < 60.0 * due",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`stands = self._commanded_at is not None or 0.0 <= utc_elapsed_seconds(now, self._commanded_at) < 60.0 * due`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=7."
   },
+  "custom_components/heatpump_optimizer/sysid.py:_run_reason RETURN_DEL bac823e7": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "        return f\"ceiling probe ran {ran_h:.1f} h at {experiment._step_power:.2f} kW\"",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=3."
+  },
   "custom_components/heatpump_optimizer/sysid.py:experiment_interval RETURN_DEL bed70e5e": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return max((d for d in (10.0, 15.0, 30.0) if d <= configured_min), default=configured_min)",

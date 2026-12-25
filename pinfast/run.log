@@ -57,3 +57,4 @@
 02:07:12 unchanged tests/features_actuation.py: rc=0 failed=0 102s
 02:07:14 tests/features_model.py: this box's own unchanged run is needed for custom_components/heatpump_optimizer/coordinator.py:1296 GUARD_OFF
 02:07:21 KILLED custom_components/heatpump_optimizer/duty_switch.py:799 GUARD_OFF by tests/features_actuation.py (103s): a sweep night on a tank below its start temperature serves hot water on every pass: no level is held and no row kept, the passes are still the sweep's (the wind
+02:08:48 KILLED custom_components/heatpump_optimizer/sysid.py:1746 RETURN_DEL by tests/features_actuation.py (104s): [CE] 2's precondition: a probe-first arm that cannot learn the top hands the next press to the fit -- on a flat price the armed probe stands down at its first n
