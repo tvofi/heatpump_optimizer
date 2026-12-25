@@ -151,3 +151,13 @@
 {"site": "custom_components/heatpump_optimizer/thermal_model.py:695 BOOLOP", "driver": "tests/features_inputs.py", "seconds": 43.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/thermal_model.py:695 BOOLOP", "driver": "tests/features_cycle.py", "seconds": 1.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/thermal_model.py:695 BOOLOP", "driver": "tests/features_actuation.py", "seconds": 62.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:1905 CONST", "driver": "tests/features_dhw.py", "seconds": 71.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:1905 CONST", "driver": "tests/assistant.py", "seconds": 3.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:1905 CONST", "driver": "tests/solar_alignment.py", "seconds": 0.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:1905 CONST", "driver": "tests/wood_advisor.py", "seconds": 0.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:1905 CONST", "driver": "tests/boost_duration.py", "seconds": 0.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:1905 CONST", "driver": "tests/features_cycle.py", "seconds": 1.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:1905 CONST", "driver": "tests/block_duty.py", "seconds": 10.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/thermal_model.py:695 BOOLOP", "driver": "tests/backtest.py", "seconds": 71.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/thermal_model.py:2336 CMP_BOUND", "driver": "tests/features_surface.py", "seconds": 80.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/thermal_model.py:2336 CMP_BOUND", "driver": "tests/features_inputs.py", "seconds": 40.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
