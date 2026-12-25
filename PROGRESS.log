@@ -14,3 +14,4 @@
 1798203073 CKPT body written, waiting for tests/entities.py snapshot d97f64f30240
 1798203260 HB alive
 1798203866 HB alive
+1798204086 HB handoff ready, tests/entities.py still running
