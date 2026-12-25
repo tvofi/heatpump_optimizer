@@ -26,3 +26,4 @@
 1798232436 CKPT tb17 step doc-claims rc=0 published snapshot d449c5352943
 1798232505 CKPT tb17 step reach-root rc=1 published snapshot 079a516776a6
 1798232511 CKPT DONE ciproxy-tb17-selftests result published snapshot 6e49988b7328
+1798232552 HB waits for done-ciproxy-tb17-r2
