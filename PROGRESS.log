@@ -13,3 +13,4 @@
 1798156812 CKPT pinfast run started on ciproxy/pinfast-b-26076b31-mode, head 26076b31 snapshot 07b029577997
 1798156929 HB alive
 1798156934 INBOX acked through 1
+1798157044 CKPT STOP received: pinfast run in progress, nothing pushed snapshot e4062b9b40d9
