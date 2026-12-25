@@ -2,3 +2,4 @@
 1798167807 CKPT merged main 0e6d4a5b; starting class_ratchet.py and doc_claims.py whole snapshot ecad9be950aa
 1798167858 CKPT driver started detached: class_ratchet then doc_claims snapshot e1714d62ebb8
 1798168136 CKPT still running class_ratchet/doc_claims snapshot 4f790f39d98e
+1798168362 CKPT published result ref; VERDICT: PASS both commands snapshot 537df028a5de
