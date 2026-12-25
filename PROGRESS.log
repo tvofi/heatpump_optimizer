@@ -1,3 +1,4 @@
 1798170241 INIT r12-ciproxy-batchc-56c57cc7-entities
 1798170252 HB alive
 1798170392 CKPT checkout and merge done snapshot 26a53de809b4
+1798170437 CKPT entities.py run started detached at head 56c57cc7 snapshot 9c8035095964
