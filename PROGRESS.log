@@ -1,3 +1,4 @@
 1798205695 INIT r12-ciproxy-d2-abl-joint
 1798205705 HB alive
 1798205822 CKPT setup: checkout ef950afd, comms init and heartbeat up snapshot ae2bbf694aa6
+1798205840 CKPT D2 ablation run started detached (abl TI 2 joint jointlate) snapshot 8f963a6b1036
