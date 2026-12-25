@@ -1,103 +1,175 @@
-row | today | after | mean change | noise (today's spread) | verdict | under 20 C, Kh | over 23 C, Kh | starts | hot water | position | first move, h | windows off/on | reason
-measured | 17495.4 to 18034.8 | 7308.4 to 7782.8 | -10174.2 | 539.4 | better | 91.3 to 93.0 -> 54.4 to 56.6 | 0.0 -> 0.0 | 13 to 15 -> 5 to 7 | - | 1.0 | 18, 18, 18 | 5 to 13 / 49 to 54 | agreed
-measured FORCED | 17495.4 to 18034.8 | 3003.3 to 3115.7 | -14702.6 | 539.4 | better | 91.3 to 93.0 -> 31.2 to 31.9 | 0.0 -> 0.0 | 13 to 15 -> 3 to 5 | - | 1.0 | 6, 6, 6 | 66 / 0 | collecting
-measured_100L | 13658.3 to 13769.6 | 11797.7 to 13683.2 | -657.3 | 111.2 | better | 80.3 to 80.6 -> 73.5 to 80.4 | 0.0 -> 0.0 | 10 to 12 -> 8 to 12 | - | 0.0 to 1.0 | 42, -, - | 1 to 2 / 53 to 55 | agreed, one_state_seen
-measured_hot_water | 17735.6 to 17963.1 | 7404.4 to 7474.5 | -10425.1 | 227.5 | better | 92.0 to 92.6 -> 54.7 to 55.2 | 0.0 -> 0.0 | 19 to 21 -> 6 to 7 | 44.4 -> 44.4 | 1.0 | 18, 18, 18 | 5 to 10 / 50 to 54 | agreed
-measured_flow_write | 224277.8 to 224279.6 | 55000.5 to 70386.4 | -164149.3 | 1.8 | better | 303.9 -> 171.1 to 190.4 | 0.0 -> 0.0 | 4 to 5 -> 4 to 6 | - | 1.0 | 24, 18, 18 | 14 to 16 / 42 to 47 | agreed
-measured_flow_write FORCED | 224277.8 to 224279.6 | 26165.9 to 30628.2 | -196625.1 | 1.8 | better | 303.9 -> 117.8 to 128.5 | 0.0 -> 0.0 | 4 to 5 -> 6 to 8 | - | 1.0 | 6, 6, 6 | 65 to 66 / 0 | collecting
-measured_heat_low | 17495.4 to 18034.8 | 7308.4 to 7782.8 | -10174.2 | 539.4 | better | 91.3 to 93.0 -> 54.4 to 56.6 | 0.0 -> 0.0 | 13 to 15 -> 5 to 7 | - | 1.0 | 18, 18, 18 | 5 to 13 / 49 to 54 | agreed
-measured_cold | 31026.2 to 31380.3 | 14167.0 to 14794.2 | -16734.4 | 354.1 | better | 126.7 to 127.6 -> 80.9 to 83.1 | 0.0 -> 0.0 | 14 -> 4 to 7 | - | 1.0 | 18, 18, 18 | 8 / 53 to 54 | agreed
-large | 105.1 to 105.4 | 105.1 to 105.4 | +0.0 | 0.2 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 to 14 -> 13 to 14 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-large_flow_write | 1366.7 to 1388.3 | 1110.6 to 1350.0 | -146.4 | 21.6 | better | 16.9 to 17.1 -> 14.0 to 16.8 | 0.0 -> 0.0 | 12 to 15 -> 12 to 15 | - | 0.1 to 0.2 | 66, 60, 60 | 8 to 16 / 22 to 24 | agreed
-measured_exchange | 18564.0 to 19131.5 | 8325.9 to 8713.9 | -10298.8 | 567.5 | better | 94.4 to 95.9 -> 59.2 to 61.0 | 0.0 -> 0.0 | 15 -> 8 | - | 1.0 | 18, 18, 18 | 13 to 21 / 44 to 48 | agreed
-large_exchange | 105.3 to 105.4 | 105.3 to 105.4 | +0.0 | 0.1 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 to 14 -> 13 to 14 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-large_heat_low | 105.1 to 105.4 | 105.1 to 105.4 | +0.0 | 0.2 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 to 14 -> 13 to 14 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-large_cold | 343.9 to 351.6 | 343.9 to 351.6 | +0.0 | 7.7 | same bits | 2.9 to 3.0 -> 2.9 to 3.0 | 0.0 -> 0.0 | 8 to 10 -> 8 to 10 | - | 0.0 | -, -, - | 0 / 2 | one_state_seen
-small_pump | 14249.8 to 14347.0 | 9847.5 to 14214.0 | -2049.6 | 97.2 | better | 82.1 to 82.5 -> 66.0 to 81.9 | 0.0 -> 0.0 | 6 to 7 -> 2 to 6 | - | 1.0 | 42, 66, 12 | 2 / 56 to 58 | agreed
-one_floor | 90.4 to 90.8 | 90.4 to 90.8 | +0.0 | 0.4 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 14 to 17 -> 14 to 17 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-one_rad | 117.0 to 117.6 | 117.0 to 117.6 | +0.0 | 0.7 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 20 to 23 -> 20 to 23 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-one_rad_mid | 118.5 to 118.9 | 118.5 to 118.9 | +0.0 | 0.4 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 to 15 -> 13 to 15 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-one_rad_mid_heat_low | 118.5 to 118.9 | 118.5 to 118.9 | +0.0 | 0.4 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 to 15 -> 13 to 15 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-one_rad_mid_heat_low FORCED | 118.5 to 118.9 | 121.0 to 121.8 | +2.8 | 0.4 | WORSE | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 to 15 -> 12 to 13 | - | 0.5 to 0.6 | 6, 6, 6 | 66 / 0 | collecting
-one_rad_large | 115.5 | 115.5 | +0.0 | 0.1 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 15 to 17 -> 15 to 17 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-one_rad_large_heat_low | 115.5 | 115.5 | +0.0 | 0.1 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 15 to 17 -> 15 to 17 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-floor_rad_strong | 103.8 to 104.1 | 103.8 to 104.1 | +0.0 | 0.2 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 8 to 9 -> 8 to 9 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-floor_rad_weak | 909.3 to 992.0 | 909.3 to 992.0 | +0.0 | 82.7 | same bits | 12.5 to 13.5 -> 12.5 to 13.5 | 0.0 -> 0.0 | 7 to 9 -> 7 to 9 | - | 0.0 | -, -, - | 0 to 4 / 11 to 13 | one_state_seen, states_disagree
-floor_rad_strong_heat_low | 103.8 to 104.1 | 103.8 to 104.1 | +0.0 | 0.2 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 8 to 9 -> 8 to 9 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-measured_stop | 55953.2 to 66304.5 | 55953.2 to 66304.5 | +0.0 | 10351.3 | same bits | 172.4 to 185.2 -> 172.4 to 185.2 | 0.0 -> 0.0 | 11 to 15 -> 11 to 15 | - | 0.0 | -, -, - | 5 to 6 / 30 to 32 | states_disagree
-large_stop | 3256.8 to 4273.2 | 3256.8 to 4273.2 | +0.0 | 1016.4 | same bits | 28.8 to 35.2 -> 28.8 to 35.2 | 0.0 -> 0.0 | 14 to 17 -> 14 to 17 | - | 0.0 | -, -, - | 2 to 4 / 20 to 24 | states_disagree
-large_stop FORCED | 3256.8 to 4273.2 | 215.5 to 220.6 | -3621.2 | 1016.4 | better | 28.8 to 35.2 -> 1.1 | 0.0 -> 0.0 | 14 to 17 -> 4 to 5 | - | 1.0 | 12, 12, 12 | 64 to 65 / 0 | collecting
-floor_rad_strong_stop | 468.7 to 672.4 | 468.7 to 672.4 | +0.0 | 203.6 | same bits | 5.0 to 7.3 -> 5.0 to 7.3 | 0.0 -> 0.0 | 9 to 11 -> 9 to 11 | - | 0.0 | -, -, - | 0 / 3 to 5 | one_state_seen
-floor_rad_strong_stop FORCED | 468.7 to 672.4 | 171.3 to 317.4 | -334.9 | 203.6 | better | 5.0 to 7.3 -> 0.8 to 3.0 | 0.0 -> 0.0 | 9 to 11 -> 11 to 13 | - | 0.5 | 12, 12, 12 | 57 / 0 | collecting
-floor_rad_strong_stop_cold | 185.2 to 188.6 | 185.2 to 188.6 | +0.0 | 3.4 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 9 to 12 -> 9 to 12 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-floor_rad_weak_stop | 5631.5 to 12231.3 | 5631.5 to 12231.3 | +0.0 | 6599.8 | same bits | 46.3 to 73.7 -> 46.3 to 73.7 | 0.0 -> 0.0 | 5 to 8 -> 5 to 8 | - | 0.0 | -, -, - | 1 to 3 / 42 to 54 | one_state_seen, states_disagree
-one_floor_stop | 8641.5 to 12172.5 | 8641.5 to 12172.5 | +0.0 | 3531.0 | same bits | 41.1 to 50.1 -> 41.1 to 50.1 | 0.0 -> 0.0 | 14 to 15 -> 14 to 15 | - | 0.0 | -, -, - | 3 to 4 / 27 to 31 | states_disagree
-one_rad_stop | 13272.9 to 14037.9 | 13272.9 to 14037.9 | +0.0 | 765.0 | same bits | 54.3 to 55.5 -> 54.3 to 55.5 | 0.0 -> 0.0 | 10 to 11 -> 10 to 11 | - | 0.0 | -, -, - | 2 / 37 to 42 | states_disagree
-one_rad_large_stop | 619.7 to 698.9 | 619.7 to 698.9 | +0.0 | 79.2 | same bits | 4.8 to 5.4 -> 4.8 to 5.4 | 0.0 -> 0.0 | 9 to 14 -> 9 to 14 | - | 0.0 | -, -, - | 0 / 3 to 7 | one_state_seen
-measured_night | 54378.1 to 56158.8 | 48026.7 to 49038.7 | -6758.2 | 1780.7 | better | 168.4 to 170.9 -> 158.9 to 160.4 | 0.0 -> 0.0 | 14 to 17 -> 5 to 6 | - | 1.0 | 18, 18, 18 | 8 to 10 / 43 to 46 | agreed, states_disagree
-large_night | 11491.8 to 11991.4 | 10258.7 to 11491.8 | -1043.8 | 499.6 | better | 55.6 to 57.2 -> 50.6 to 55.6 | 0.0 -> 0.0 | 13 to 15 -> 8 to 15 | - | 0.0 to 1.0 | -, 18, 18 | 11 to 12 / 30 to 31 | agreed, states_disagree
-measured_4way | 22831.5 to 23916.0 | 10995.8 to 11596.0 | -12266.7 | 1084.5 | better | 106.3 to 109.2 -> 70.3 to 72.7 | 0.0 -> 0.0 | 17 to 18 -> 6 to 7 | - | 1.0 | 18, 18, 18 | 6 to 11 / 50 to 54 | agreed
-large_4way | 321.5 to 343.7 | 321.5 to 343.7 | +0.0 | 22.2 | same bits | 3.7 to 4.0 -> 3.7 to 4.0 | 0.0 -> 0.0 | 15 to 19 -> 15 to 19 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-one_rad_large_4way | 116.4 to 116.5 | 116.4 to 116.5 | +0.0 | 0.1 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 15 to 16 -> 15 to 16 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-measured_fire LET IN | 13334.7 to 13512.0 | 6959.5 to 7455.6 | -6251.8 | 177.4 | better | 78.2 to 79.0 -> 52.8 to 55.3 | 0.0 -> 0.0 | 15 to 16 -> 7 to 8 | - | 1.0 | 18, 18, 18 | 8 to 9 / 33 to 34 | agreed
-large_fire LET IN | 80.2 to 80.3 | 80.2 to 80.3 | +0.0 | 0.1 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 15 -> 15 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-one_rad_large_fire LET IN | 99.9 to 100.0 | 99.9 to 100.0 | +0.0 | 0.1 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 15 to 17 -> 15 to 17 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-large_heat_low_fire LET IN | 80.2 to 80.3 | 80.2 to 80.3 | +0.0 | 0.1 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 15 -> 15 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-large_4way_fire LET IN | 86.6 to 86.9 | 86.6 to 86.9 | +0.0 | 0.4 | same bits | 0.1 -> 0.1 | 0.0 -> 0.0 | 18 -> 18 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-one_rad_fire LET IN | 88.0 to 88.1 | 88.0 to 88.1 | +0.0 | 0.2 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 27 to 28 -> 27 to 28 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-small_pump_fire LET IN | 11579.4 to 11645.9 | 9321.4 to 11607.2 | -1085.5 | 66.5 | better | 72.9 to 73.2 -> 64.0 to 73.0 | 0.0 -> 0.0 | 11 -> 4 to 10 | - | 1.0 | 42, 66, 12 | 2 / 38 to 39 | agreed
-rad_rad_weak FORCED | 136.8 to 138.4 | 145.9 to 148.0 | +9.2 | 1.5 | WORSE | 0.0 -> 0.0 | 0.0 -> 0.0 | 12 to 13 -> 7 to 12 | - | 0.9 | 6, 6, 6 | 66 / 0 | collecting
-rad_rad_strong FORCED | 164.3 to 165.2 | 163.8 to 164.4 | -0.5 | 0.8 | within noise | 0.0 -> 0.0 | 0.0 -> 0.0 | 8 to 9 -> 9 to 10 | - | 0.2 | 18, 18, 18 | 66 / 0 | collecting
-floor_floor_weak FORCED | 165.1 to 167.6 | 162.1 to 166.7 | -2.0 | 2.5 | within noise | 0.0 -> 0.0 | 0.0 -> 0.0 | 8 to 11 -> 6 to 9 | - | 1.0 | 6, 6, 6 | 66 / 0 | collecting
-floor_floor_strong FORCED | 194.8 to 195.4 | 201.7 to 202.5 | +7.1 | 0.5 | WORSE | 0.0 -> 0.0 | 0.0 -> 0.0 | 4 to 5 -> 4 to 5 | - | 1.0 | 12, 12, 12 | 66 / 0 | collecting
-large_trv21 | 106.8 to 106.9 | 106.8 to 106.9 | +0.0 | 0.0 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 to 15 -> 13 to 15 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-one_rad_mid_trv21 | 121.4 to 121.7 | 121.4 to 121.7 | +0.0 | 0.3 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 -> 13 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-one_rad_large_trv21 | 116.4 to 116.8 | 116.4 to 116.8 | +0.0 | 0.5 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 16 -> 16 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-measured_trv21 | 17685.3 to 17984.6 | 7503.6 to 8012.3 | -10058.9 | 299.3 | better | 91.9 to 93.1 -> 55.3 to 57.8 | 0.0 -> 0.0 | 15 to 16 -> 4 to 7 | - | 1.0 | 18, 18, 18 | 5 to 11 / 51 to 54 | agreed
-measured_trv21_hot_curve | 15878.2 to 16716.2 | 3872.4 to 4443.8 | -12153.5 | 838.0 | better | 86.4 to 88.9 -> 30.9 to 35.9 | 0.0 -> 0.3 to 1.0 | 14 to 16 -> 6 | - | 1.0 | 18, 18, 18 | 5 / 32 to 39 | agreed
-one_rad_mid_trv22 | 118.5 to 118.9 | 118.5 to 118.9 | +0.0 | 0.4 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 to 15 -> 13 to 15 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-large_trv20 | 1263.0 to 1279.7 | 1231.7 to 1277.3 | -16.0 | 16.8 | within noise | 16.8 to 16.9 -> 16.4 to 16.9 | 0.0 -> 0.0 | 17 to 19 -> 17 to 18 | - | 0.0 to 0.3 | -, -, 60 | 1 to 2 / 14 to 15 | agreed, one_state_seen
-one_rad_mid_trv20 | 187.8 to 188.3 | 187.8 to 188.3 | +0.0 | 0.6 | same bits | 0.0 to 0.1 -> 0.0 to 0.1 | 0.0 -> 0.0 | 16 to 18 -> 16 to 18 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-one_rad_large_trv20 | 181.8 to 182.1 | 181.8 to 182.1 | +0.0 | 0.3 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 16 to 17 -> 16 to 17 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-measured_trv20 | 18741.5 to 19040.6 | 8360.8 to 9370.6 | -10059.1 | 299.1 | better | 97.0 to 97.9 -> 59.9 to 64.5 | 0.0 -> 0.0 | 13 to 15 -> 6 to 7 | - | 1.0 | 18, 18, 18 | 18 to 21 / 48 to 49 | agreed
-one_rad_mid_heat_low_trv20 | 187.8 to 188.3 | 187.8 to 188.3 | +0.0 | 0.6 | same bits | 0.0 to 0.1 -> 0.0 to 0.1 | 0.0 -> 0.0 | 16 to 18 -> 16 to 18 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-one_rad_trv20 | 1165.7 to 1225.1 | 1165.7 to 1225.1 | +0.0 | 59.4 | same bits | 11.7 to 12.4 -> 11.7 to 12.4 | 0.0 -> 0.0 | 16 to 19 -> 16 to 19 | - | 0.0 | -, -, - | 0 / 12 to 14 | one_state_seen
-one_floor_trv20_all | 1628.9 to 1632.5 | 1622.3 to 1623.4 | -8.4 | 3.6 | better | 15.3 -> 15.2 | 0.0 -> 0.0 | 18 to 22 -> 17 | - | 1.0 | 18, 18, 18 | 11 to 13 / 15 to 19 | agreed
-large_trv19 | 9724.9 to 9746.4 | 9705.1 to 9710.7 | -29.4 | 21.5 | better | 67.9 to 68.0 -> 67.8 | 0.0 -> 0.0 | 13 -> 4 to 6 | - | 0.4 | 12, 12, 12 | 3 to 6 / 56 to 59 | agreed
-one_rad_mid_trv19 | 14458.3 to 14458.8 | 14458.3 to 14458.8 | +0.0 | 0.5 | same bits | 62.8 -> 62.8 | 0.0 -> 0.0 | 2 to 3 -> 2 to 3 | - | 0.0 | -, -, - | 0 / 60 | one_state_seen
-large_trv21_all | 103.2 | 103.2 | +0.0 | 0.0 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 to 14 -> 13 to 14 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-large_heat_low_trv21_all | 103.2 | 103.2 | +0.0 | 0.0 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 to 14 -> 13 to 14 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-large_cold_trv21_all | 292.7 to 301.1 | 292.7 to 301.1 | +0.0 | 8.4 | same bits | 2.2 to 2.3 -> 2.2 to 2.3 | 0.0 -> 0.0 | 8 to 12 -> 8 to 12 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-large_flow_write_trv21_all | 1507.9 to 1523.1 | 1361.3 to 1484.2 | -74.7 | 15.1 | better | 18.4 to 18.6 -> 17.1 to 18.2 | 0.0 -> 0.0 | 12 to 15 -> 12 to 15 | - | 0.1 | 66, 66, 60 | 11 to 16 / 23 to 30 | agreed
-large_trv22_all | 105.1 to 105.4 | 105.1 to 105.4 | +0.0 | 0.2 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 to 14 -> 13 to 14 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-large_heat_low_trv20_all | 701.3 to 716.1 | 701.3 to 716.1 | +0.0 | 14.8 | same bits | 8.5 to 8.7 -> 8.5 to 8.7 | 0.0 -> 0.0 | 12 to 15 -> 12 to 15 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-large_trv20_all | 701.3 to 716.1 | 701.3 to 716.1 | +0.0 | 14.8 | same bits | 8.5 to 8.7 -> 8.5 to 8.7 | 0.0 -> 0.0 | 12 to 15 -> 12 to 15 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-one_floor_trv21_all | 94.1 to 94.2 | 94.1 to 94.2 | +0.0 | 0.1 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 15 to 18 -> 15 to 18 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-measured_trv21_all | 13813.0 to 14224.1 | 5750.8 to 5964.3 | -8125.5 | 411.1 | better | 79.3 to 80.6 -> 47.5 to 48.6 | 0.0 -> 0.0 | 15 to 17 -> 8 to 9 | - | 1.0 | 18, 18, 18 | 8 to 15 / 43 to 48 | agreed
-large_4way_trv21_all | 176.9 to 183.5 | 176.9 to 183.5 | +0.0 | 6.6 | same bits | 1.3 to 1.4 -> 1.3 to 1.4 | 0.0 -> 0.0 | 15 to 16 -> 15 to 16 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-large_stop_trv21_all | 739.0 to 776.0 | 739.0 to 776.0 | +0.0 | 37.0 | same bits | 8.0 to 8.4 -> 8.0 to 8.4 | 0.0 -> 0.0 | 14 to 15 -> 14 to 15 | - | 0.0 | -, -, - | 0 / 3 | one_state_seen
-floor_rad_strong_trv21 | 107.0 to 107.3 | 107.0 to 107.3 | +0.0 | 0.3 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 8 -> 8 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-measured_min19 | 7529.5 to 7668.7 | 693.5 to 789.5 | -6876.1 | 139.2 | better | 53.1 to 53.7 -> 7.7 to 8.7 | 0.0 -> 0.0 | 13 to 15 -> 9 to 11 | - | 1.0 | 18, 18, 18 | 3 / 8 to 13 | agreed
-large_min19 | 120.4 to 121.1 | 120.4 to 121.1 | +0.0 | 0.7 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 -> 13 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-large_min19_trv21_all | 120.6 to 121.4 | 120.6 to 121.4 | +0.0 | 0.8 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 to 14 -> 13 to 14 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-large_min21_trv21_all | 1299.2 to 1368.3 | 1299.2 to 1368.3 | +0.0 | 69.1 | same bits | 15.1 to 15.7 -> 15.1 to 15.7 | 0.0 -> 0.0 | 7 to 8 -> 7 to 8 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-one_rad_mid_min21_trv21 | 218.6 to 224.2 | 218.6 to 224.2 | +0.0 | 5.6 | same bits | 1.0 to 1.1 -> 1.0 to 1.1 | 0.0 -> 0.0 | 4 to 6 -> 4 to 6 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-middling | 2570.7 to 2577.3 | 360.1 to 406.6 | -2195.1 | 6.6 | better | 27.4 to 27.5 -> 3.4 to 3.9 | 0.0 -> 0.0 | 18 to 21 -> 7 to 9 | - | 0.8 | 18, 18, 18 | 3 / 3 to 5 | agreed
-floor_floor_weak_unanswered LET IN | 92.6 to 94.0 | 92.6 to 94.0 | +0.0 | 1.4 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 14 to 16 -> 14 to 16 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-rad_rad_strong_unanswered LET IN | 107.2 | 107.2 | +0.0 | 0.1 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 -> 13 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-floor_floor_strong_unanswered LET IN | 95.9 to 96.1 | 95.9 to 96.1 | +0.0 | 0.2 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 14 to 15 -> 14 to 15 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-rad_rad_weak_unanswered LET IN | 3470.9 to 3828.2 | 3470.9 to 3828.2 | +0.0 | 357.3 | same bits | 33.2 to 35.2 -> 33.2 to 35.2 | 0.0 -> 0.0 | 16 to 21 -> 16 to 21 | - | 0.0 | -, -, - | 25 to 27 / 29 to 33 | states_disagree
-measured_unanswered LET IN | 17495.4 to 18034.8 | 7308.4 to 7782.8 | -10174.2 | 539.4 | better | 91.3 to 93.0 -> 54.4 to 56.6 | 0.0 -> 0.0 | 13 to 15 -> 5 to 7 | - | 1.0 | 18, 18, 18 | 5 to 13 / 49 to 54 | agreed
-one_rad_unanswered | 149.3 to 168.5 | 149.3 to 168.5 | +0.0 | 19.1 | same bits | 0.2 to 0.6 -> 0.2 to 0.6 | 0.0 -> 0.0 | 17 to 18 -> 17 to 18 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-one_rad_mid_unanswered | 119.2 to 119.7 | 119.2 to 119.7 | +0.0 | 0.5 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 12 -> 12 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-one_rad_large_unanswered | 106.6 | 106.6 | +0.0 | 0.0 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 -> 13 | - | 0.0 | -, -, - | 0 / 0 | no_cold_room
-measured_direct FORCED | 12853.4 to 13133.5 | 1102.4 to 1115.7 | -11883.3 | 280.0 | better | 77.1 to 78.1 -> 9.4 to 9.6 | 0.0 -> 17.2 to 17.3 | 14 to 15 -> 6 to 10 | - | 1.0 | 6, 6, 6 | 66 / 0 | collecting
-large_direct FORCED | 167.2 to 171.4 | 118.4 to 122.4 | -48.4 | 4.2 | better | 1.2 to 1.3 -> 0.3 to 0.4 | 0.0 -> 0.0 | 13 to 15 -> 10 to 11 | - | 0.2 to 0.3 | 24, 24, 24 | 65 to 66 / 0 | collecting
+row | today | after | mean change | noise (today's spread) | verdict | under 20 C, Kh | over 23 C, Kh | starts | hot water | position | first move, h | windows | reason
+measured | 17495.4 to 18034.8 | 5909.1 to 6140.4 | -11758.4 | 539.4 | better | 91.3 to 93.0 -> 48.1 to 49.3 | 0.0 -> 0.0 | 13 to 15 -> 4 to 7 | - | 1.0 | 12, 12, 12 | 58 | moved
+measured FORCED | 17495.4 to 18034.8 | 3003.3 to 3115.7 | -14702.6 | 539.4 | better | 91.3 to 93.0 -> 31.2 to 31.9 | 0.0 -> 0.0 | 13 to 15 -> 3 to 5 | - | 1.0 | 6, 6, 6 | 66 | moved
+measured_100L | 13658.3 to 13769.6 | 6773.9 to 6929.4 | -6836.7 | 111.2 | better | 80.3 to 80.6 -> 52.5 to 53.4 | 0.0 -> 0.0 | 10 to 12 -> 4 | - | 1.0 | 12, 12, 12 | 59 | moved
+measured_hot_water | 17735.6 to 17963.1 | 5459.6 to 6188.3 | -12042.2 | 227.5 | better | 92.0 to 92.6 -> 45.6 to 49.5 | 0.0 -> 0.0 | 19 to 21 -> 4 to 5 | 44.4 -> 44.4 | 1.0 | 12, 12, 12 | 58 | moved
+measured_flow_write | 224277.8 to 224279.6 | 39836.8 to 39839.2 | -184440.6 | 1.8 | better | 303.9 -> 147.6 | 0.0 -> 0.0 | 4 to 5 -> 5 to 6 | - | 1.0 | 12, 12, 12 | 62 | moved
+measured_flow_write FORCED | 224277.8 to 224279.6 | 26165.9 to 30628.2 | -196625.1 | 1.8 | better | 303.9 -> 117.8 to 128.5 | 0.0 -> 0.0 | 4 to 5 -> 6 to 8 | - | 1.0 | 6, 6, 6 | 65 to 66 | moved
+measured_heat_low | 17495.4 to 18034.8 | 5909.1 to 6140.4 | -11758.4 | 539.4 | better | 91.3 to 93.0 -> 48.1 to 49.3 | 0.0 -> 0.0 | 13 to 15 -> 4 to 7 | - | 1.0 | 12, 12, 12 | 58 | moved
+measured_cold | 31026.2 to 31380.3 | 11585.5 to 11969.4 | -19419.7 | 354.1 | better | 126.7 to 127.6 -> 72.5 to 73.8 | 0.0 -> 0.0 | 14 -> 4 | - | 1.0 | 12, 12, 12 | 60 | moved
+large | 105.1 to 105.4 | 105.1 to 105.4 | +0.0 | 0.2 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 to 14 -> 13 to 14 | - | 0.0 | -, -, - | 0 | no_cold_floor
+large_flow_write | 1366.7 to 1388.3 | 1110.6 to 1314.7 | -134.3 | 21.6 | better | 16.9 to 17.1 -> 14.0 to 16.4 | 0.0 -> 0.0 | 12 to 15 -> 12 to 15 | - | 0.2 | 66, 60, 66 | 29 to 35 | moved
+measured_exchange | 18564.0 to 19131.5 | 6792.4 to 7027.6 | -11987.6 | 567.5 | better | 94.4 to 95.9 -> 52.7 to 53.9 | 0.0 -> 0.0 | 15 -> 7 to 8 | - | 1.0 | 12, 12, 12 | 58 | moved
+large_exchange | 105.3 to 105.4 | 105.3 to 105.4 | +0.0 | 0.1 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 to 14 -> 13 to 14 | - | 0.0 | -, -, - | 0 | no_cold_floor
+large_heat_low | 105.1 to 105.4 | 105.1 to 105.4 | +0.0 | 0.2 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 to 14 -> 13 to 14 | - | 0.0 | -, -, - | 0 | no_cold_floor
+large_cold | 343.9 to 351.6 | 343.9 to 351.6 | +0.0 | 7.7 | same bits | 2.9 to 3.0 -> 2.9 to 3.0 | 0.0 -> 0.0 | 8 to 10 -> 8 to 10 | - | 0.0 | -, -, - | 2 | no_cold_floor
+small_pump | 14249.8 to 14347.0 | 9330.5 to 9847.5 | -4769.3 | 97.2 | better | 82.1 to 82.5 -> 63.9 to 66.0 | 0.0 -> 0.0 | 6 to 7 -> 2 to 3 | - | 1.0 | 12, 12, 12 | 59 | moved
+one_floor | 90.4 to 90.8 | 90.4 to 90.8 | +0.0 | 0.4 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 14 to 17 -> 14 to 17 | - | 0.0 | -, -, - | 0 | no_cold_floor
+one_rad | 117.0 to 117.6 | 117.0 to 117.6 | +0.0 | 0.7 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 20 to 23 -> 20 to 23 | - | 0.0 | -, -, - | 0 | no_cold_floor
+one_rad_mid | 118.5 to 118.9 | 118.5 to 118.9 | +0.0 | 0.4 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 to 15 -> 13 to 15 | - | 0.0 | -, -, - | 0 | no_cold_floor
+one_rad_mid_heat_low | 118.5 to 118.9 | 118.5 to 118.9 | +0.0 | 0.4 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 to 15 -> 13 to 15 | - | 0.0 | -, -, - | 0 | no_cold_floor
+one_rad_mid_heat_low FORCED | 118.5 to 118.9 | 121.0 to 121.8 | +2.8 | 0.4 | WORSE | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 to 15 -> 12 to 13 | - | 0.5 to 0.6 | 6, 6, 6 | 66 | moved
+one_rad_large | 115.5 | 115.5 | +0.0 | 0.1 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 15 to 17 -> 15 to 17 | - | 0.0 | -, -, - | 0 | no_cold_floor
+one_rad_large_heat_low | 115.5 | 115.5 | +0.0 | 0.1 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 15 to 17 -> 15 to 17 | - | 0.0 | -, -, - | 0 | no_cold_floor
+floor_rad_strong | 103.8 to 104.1 | 103.8 to 104.1 | +0.0 | 0.2 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 8 to 9 -> 8 to 9 | - | 0.0 | -, -, - | 0 | no_cold_floor
+floor_rad_weak | 909.3 to 992.0 | 583.5 to 640.9 | -351.1 | 82.7 | better | 12.5 to 13.5 -> 7.4 to 8.2 | 0.0 -> 0.0 | 7 to 9 -> 9 to 14 | - | 0.8 | 42, 42, 42 | 6 to 7 | moved
+floor_rad_strong_heat_low | 103.8 to 104.1 | 103.8 to 104.1 | +0.0 | 0.2 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 8 to 9 -> 8 to 9 | - | 0.0 | -, -, - | 0 | no_cold_floor
+measured_stop | 55953.2 to 66304.5 | 55953.2 to 66304.5 | +0.0 | 10351.3 | same bits | 172.4 to 185.2 -> 172.4 to 185.2 | 0.0 -> 0.0 | 11 to 15 -> 11 to 15 | - | 0.0 | -, -, - | 45 to 47 | store_not_the_limit
+large_stop | 3256.8 to 4273.2 | 3256.8 to 4273.2 | +0.0 | 1016.4 | same bits | 28.8 to 35.2 -> 28.8 to 35.2 | 0.0 -> 0.0 | 14 to 17 -> 14 to 17 | - | 0.0 | -, -, - | 30 to 34 | store_not_the_limit
+large_stop FORCED | 3256.8 to 4273.2 | 215.5 to 220.6 | -3621.2 | 1016.4 | better | 28.8 to 35.2 -> 1.1 | 0.0 -> 0.0 | 14 to 17 -> 4 to 5 | - | 1.0 | 12, 12, 12 | 64 to 65 | moved
+floor_rad_strong_stop | 468.7 to 672.4 | 468.7 to 672.4 | +0.0 | 203.6 | same bits | 5.0 to 7.3 -> 5.0 to 7.3 | 0.0 -> 0.0 | 9 to 11 -> 9 to 11 | - | 0.0 | -, -, - | 3 to 6 | no_cold_floor, store_not_the_limit
+floor_rad_strong_stop FORCED | 468.7 to 672.4 | 171.3 to 317.4 | -334.9 | 203.6 | better | 5.0 to 7.3 -> 0.8 to 3.0 | 0.0 -> 0.0 | 9 to 11 -> 11 to 13 | - | 0.5 | 12, 12, 12 | 57 | moved
+floor_rad_strong_stop_cold | 185.2 to 188.6 | 185.2 to 188.6 | +0.0 | 3.4 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 9 to 12 -> 9 to 12 | - | 0.0 | -, -, - | 0 | no_cold_floor
+floor_rad_weak_stop | 5631.5 to 12231.3 | 5631.5 to 12231.3 | +0.0 | 6599.8 | same bits | 46.3 to 73.7 -> 46.3 to 73.7 | 0.0 -> 0.0 | 5 to 8 -> 5 to 8 | - | 0.0 | -, -, - | 52 to 56 | store_not_the_limit
+one_floor_stop | 8641.5 to 12172.5 | 8641.5 to 12172.5 | +0.0 | 3531.0 | same bits | 41.1 to 50.1 -> 41.1 to 50.1 | 0.0 -> 0.0 | 14 to 15 -> 14 to 15 | - | 0.0 | -, -, - | 38 to 39 | store_not_the_limit
+one_rad_stop | 13272.9 to 14037.9 | 13272.9 to 14037.9 | +0.0 | 765.0 | same bits | 54.3 to 55.5 -> 54.3 to 55.5 | 0.0 -> 0.0 | 10 to 11 -> 10 to 11 | - | 0.0 | -, -, - | 47 to 50 | store_not_the_limit
+one_rad_large_stop | 619.7 to 698.9 | 619.7 to 698.9 | +0.0 | 79.2 | same bits | 4.8 to 5.4 -> 4.8 to 5.4 | 0.0 -> 0.0 | 9 to 14 -> 9 to 14 | - | 0.0 | -, -, - | 5 to 8 | no_cold_floor
+measured_stop_warm_pipe | 55953.2 to 66304.5 | 55953.2 to 66304.5 | +0.0 | 10351.3 | same bits | 172.4 to 185.2 -> 172.4 to 185.2 | 0.0 -> 0.0 | 11 to 15 -> 11 to 15 | - | 0.0 | -, -, - | 45 to 47 | store_not_the_limit
+large_stop_warm_pipe | 3256.8 to 4273.2 | 3256.8 to 4273.2 | +0.0 | 1016.4 | same bits | 28.8 to 35.2 -> 28.8 to 35.2 | 0.0 -> 0.0 | 14 to 17 -> 14 to 17 | - | 0.0 | -, -, - | 30 to 34 | store_not_the_limit
+one_rad_stop_warm_pipe | 13272.9 to 14037.9 | 13272.9 to 14037.9 | +0.0 | 765.0 | same bits | 54.3 to 55.5 -> 54.3 to 55.5 | 0.0 -> 0.0 | 10 to 11 -> 10 to 11 | - | 0.0 | -, -, - | 47 to 50 | store_not_the_limit
+one_rad_large_stop_warm_pipe | 619.7 to 698.9 | 619.7 to 698.9 | +0.0 | 79.2 | same bits | 4.8 to 5.4 -> 4.8 to 5.4 | 0.0 -> 0.0 | 9 to 14 -> 9 to 14 | - | 0.0 | -, -, - | 5 to 8 | store_not_the_limit
+one_floor_stop_warm_pipe | 8641.5 to 12172.5 | 8641.5 to 12172.5 | +0.0 | 3531.0 | same bits | 41.1 to 50.1 -> 41.1 to 50.1 | 0.0 -> 0.0 | 14 to 15 -> 14 to 15 | - | 0.0 | -, -, - | 38 to 39 | store_not_the_limit
+floor_rad_strong_stop_warm_pipe | 468.7 to 672.4 | 468.7 to 672.4 | +0.0 | 203.6 | same bits | 5.0 to 7.3 -> 5.0 to 7.3 | 0.0 -> 0.0 | 9 to 11 -> 9 to 11 | - | 0.0 | -, -, - | 3 to 6 | no_cold_floor, store_not_the_limit
+measured_night | 54378.1 to 56158.8 | 54378.1 to 56158.8 | +0.0 | 1780.7 | same bits | 168.4 to 170.9 -> 168.4 to 170.9 | 0.0 -> 0.0 | 14 to 17 -> 14 to 17 | - | 0.0 | -, -, - | 57 to 59 | store_not_the_limit
+large_night | 11491.8 to 11991.4 | 11491.8 to 11991.4 | +0.0 | 499.6 | same bits | 55.6 to 57.2 -> 55.6 to 57.2 | 0.0 -> 0.0 | 13 to 15 -> 13 to 15 | - | 0.0 | -, -, - | 46 to 49 | store_not_the_limit
+measured_4way | 22831.5 to 23916.0 | 8675.6 to 9555.8 | -14228.7 | 1084.5 | better | 106.3 to 109.2 -> 61.2 to 65.0 | 0.0 -> 0.0 | 17 to 18 -> 5 | - | 1.0 | 12, 12, 12 | 59 | moved
+large_4way | 321.5 to 343.7 | 321.5 to 343.7 | +0.0 | 22.2 | same bits | 3.7 to 4.0 -> 3.7 to 4.0 | 0.0 -> 0.0 | 15 to 19 -> 15 to 19 | - | 0.0 | -, -, - | 0 | no_cold_floor
+one_rad_large_4way | 116.4 to 116.5 | 116.4 to 116.5 | +0.0 | 0.1 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 15 to 16 -> 15 to 16 | - | 0.0 | -, -, - | 0 | no_cold_floor
+measured_fire LET IN | 13334.7 to 13512.0 | 5444.5 to 5638.9 | -7834.8 | 177.4 | better | 78.2 to 79.0 -> 45.6 to 46.5 | 0.0 -> 0.0 | 15 to 16 -> 7 to 8 | - | 1.0 | 12, 12, 12 | 39 | moved
+large_fire LET IN | 80.2 to 80.3 | 80.2 to 80.3 | +0.0 | 0.1 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 15 -> 15 | - | 0.0 | -, -, - | 0 | no_cold_floor
+one_rad_large_fire LET IN | 99.9 to 100.0 | 99.9 to 100.0 | +0.0 | 0.1 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 15 to 17 -> 15 to 17 | - | 0.0 | -, -, - | 0 | no_cold_floor
+large_heat_low_fire LET IN | 80.2 to 80.3 | 80.2 to 80.3 | +0.0 | 0.1 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 15 -> 15 | - | 0.0 | -, -, - | 0 | no_cold_floor
+large_4way_fire LET IN | 86.6 to 86.9 | 86.6 to 86.9 | +0.0 | 0.4 | same bits | 0.1 -> 0.1 | 0.0 -> 0.0 | 18 -> 18 | - | 0.0 | -, -, - | 0 | no_cold_floor
+one_rad_fire LET IN | 88.0 to 88.1 | 88.0 to 88.1 | +0.0 | 0.2 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 27 to 28 -> 27 to 28 | - | 0.0 | -, -, - | 0 | no_cold_floor
+small_pump_fire LET IN | 11579.4 to 11645.9 | 9246.0 to 9326.8 | -2311.9 | 66.5 | better | 72.9 to 73.2 -> 63.6 to 64.0 | 0.0 -> 0.0 | 11 -> 3 to 4 | - | 1.0 | 12, 12, 12 | 40 | moved
+rad_rad_weak FORCED | 136.8 to 138.4 | 145.9 to 148.0 | +9.2 | 1.5 | WORSE | 0.0 -> 0.0 | 0.0 -> 0.0 | 12 to 13 -> 7 to 12 | - | 0.9 | 6, 6, 6 | 66 | moved
+rad_rad_strong FORCED | 164.3 to 165.2 | 163.8 to 164.4 | -0.5 | 0.8 | within noise | 0.0 -> 0.0 | 0.0 -> 0.0 | 8 to 9 -> 9 to 10 | - | 0.2 | 18, 18, 18 | 66 | moved
+floor_floor_weak FORCED | 165.1 to 167.6 | 162.1 to 166.7 | -2.0 | 2.5 | within noise | 0.0 -> 0.0 | 0.0 -> 0.0 | 8 to 11 -> 6 to 9 | - | 1.0 | 6, 6, 6 | 66 | moved
+floor_floor_strong FORCED | 194.8 to 195.4 | 201.7 to 202.5 | +7.1 | 0.5 | WORSE | 0.0 -> 0.0 | 0.0 -> 0.0 | 4 to 5 -> 4 to 5 | - | 1.0 | 12, 12, 12 | 66 | moved
+large_trv21 | 106.8 to 106.9 | 106.8 to 106.9 | +0.0 | 0.0 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 to 15 -> 13 to 15 | - | 0.0 | -, -, - | 0 | no_cold_floor
+one_rad_mid_trv21 | 121.4 to 121.7 | 121.4 to 121.7 | +0.0 | 0.3 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 -> 13 | - | 0.0 | -, -, - | 0 | no_cold_floor
+one_rad_large_trv21 | 116.4 to 116.8 | 116.4 to 116.8 | +0.0 | 0.5 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 16 -> 16 | - | 0.0 | -, -, - | 0 | no_cold_floor
+measured_trv21 | 17685.3 to 17984.6 | 5927.0 to 6296.8 | -11706.1 | 299.3 | better | 91.9 to 93.1 -> 48.2 to 50.3 | 0.0 -> 0.0 | 15 to 16 -> 5 to 6 | - | 1.0 | 12, 12, 12 | 58 | moved
+measured_trv21_hot_curve | 15878.2 to 16716.2 | 2898.5 to 4197.9 | -12668.7 | 838.0 | better | 86.4 to 88.9 -> 26.8 to 34.8 | 0.0 -> 0.3 to 1.0 | 14 to 16 -> 5 to 6 | - | 1.0 | 12, 18, 18 | 35 to 42 | moved
+one_rad_mid_trv22 | 118.5 to 118.9 | 118.5 to 118.9 | +0.0 | 0.4 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 to 15 -> 13 to 15 | - | 0.0 | -, -, - | 0 | no_cold_floor
+large_trv20 | 1263.0 to 1279.7 | 1263.0 to 1279.7 | +0.0 | 16.8 | same bits | 16.8 to 16.9 -> 16.8 to 16.9 | 0.0 -> 0.0 | 17 to 19 -> 17 to 19 | - | 0.0 | -, -, - | 16 to 17 | no_cold_floor
+one_rad_mid_trv20 | 187.8 to 188.3 | 187.8 to 188.3 | +0.0 | 0.6 | same bits | 0.0 to 0.1 -> 0.0 to 0.1 | 0.0 -> 0.0 | 16 to 18 -> 16 to 18 | - | 0.0 | -, -, - | 0 | no_cold_floor
+one_rad_large_trv20 | 181.8 to 182.1 | 181.8 to 182.1 | +0.0 | 0.3 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 16 to 17 -> 16 to 17 | - | 0.0 | -, -, - | 0 | no_cold_floor
+measured_trv20 | 18741.5 to 19040.6 | 18741.5 to 19040.6 | +0.0 | 299.1 | same bits | 97.0 to 97.9 -> 97.0 to 97.9 | 0.0 -> 0.0 | 13 to 15 -> 13 to 15 | - | 0.0 | -, -, - | 62 | store_not_the_limit
+one_rad_mid_heat_low_trv20 | 187.8 to 188.3 | 187.8 to 188.3 | +0.0 | 0.6 | same bits | 0.0 to 0.1 -> 0.0 to 0.1 | 0.0 -> 0.0 | 16 to 18 -> 16 to 18 | - | 0.0 | -, -, - | 0 | no_cold_floor
+one_rad_trv20 | 1165.7 to 1225.1 | 704.0 to 777.8 | -461.6 | 59.4 | better | 11.7 to 12.4 -> 7.1 to 7.9 | 0.0 -> 0.0 | 16 to 19 -> 15 to 17 | - | 1.0 | 24, 24, 30 | 4 to 6 | moved
+one_floor_trv20_all | 1628.9 to 1632.5 | 1628.9 to 1632.5 | +0.0 | 3.6 | same bits | 15.3 -> 15.3 | 0.0 -> 0.0 | 18 to 22 -> 18 to 22 | - | 0.0 | -, -, - | 27 | store_not_the_limit
+large_trv19 | 9724.9 to 9746.4 | 9724.9 to 9746.4 | +0.0 | 21.5 | same bits | 67.9 to 68.0 -> 67.9 to 68.0 | 0.0 -> 0.0 | 13 -> 13 | - | 0.0 | -, -, - | 62 | store_not_the_limit
+one_rad_mid_trv19 | 14458.3 to 14458.8 | 14458.3 to 14458.8 | +0.0 | 0.5 | same bits | 62.8 -> 62.8 | 0.0 -> 0.0 | 2 to 3 -> 2 to 3 | - | 0.0 | -, -, - | 62 | store_not_the_limit
+large_trv21_all | 103.2 | 103.2 | +0.0 | 0.0 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 to 14 -> 13 to 14 | - | 0.0 | -, -, - | 0 | no_cold_floor
+large_heat_low_trv21_all | 103.2 | 103.2 | +0.0 | 0.0 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 to 14 -> 13 to 14 | - | 0.0 | -, -, - | 0 | no_cold_floor
+large_cold_trv21_all | 292.7 to 301.1 | 292.7 to 301.1 | +0.0 | 8.4 | same bits | 2.2 to 2.3 -> 2.2 to 2.3 | 0.0 -> 0.0 | 8 to 12 -> 8 to 12 | - | 0.0 | -, -, - | 0 | no_cold_floor
+large_flow_write_trv21_all | 1507.9 to 1523.1 | 1433.4 to 1523.1 | -49.7 | 15.1 | better | 18.4 to 18.6 -> 17.7 to 18.6 | 0.0 -> 0.0 | 12 to 15 -> 11 to 15 | - | 0.2 | -, 66, 66 | 37 to 40 | moved
+large_trv22_all | 105.1 to 105.4 | 105.1 to 105.4 | +0.0 | 0.2 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 to 14 -> 13 to 14 | - | 0.0 | -, -, - | 0 | no_cold_floor
+large_heat_low_trv20_all | 701.3 to 716.1 | 701.3 to 716.1 | +0.0 | 14.8 | same bits | 8.5 to 8.7 -> 8.5 to 8.7 | 0.0 -> 0.0 | 12 to 15 -> 12 to 15 | - | 0.0 | -, -, - | 0 | no_cold_floor
+large_trv20_all | 701.3 to 716.1 | 701.3 to 716.1 | +0.0 | 14.8 | same bits | 8.5 to 8.7 -> 8.5 to 8.7 | 0.0 -> 0.0 | 12 to 15 -> 12 to 15 | - | 0.0 | -, -, - | 0 | no_cold_floor
+one_floor_trv21_all | 94.1 to 94.2 | 94.1 to 94.2 | +0.0 | 0.1 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 15 to 18 -> 15 to 18 | - | 0.0 | -, -, - | 0 | no_cold_floor
+measured_trv21_all | 13813.0 to 14224.1 | 5750.8 to 5964.3 | -8125.5 | 411.1 | better | 79.3 to 80.6 -> 47.5 to 48.6 | 0.0 -> 0.0 | 15 to 17 -> 8 to 9 | - | 1.0 | 18, 18, 18 | 57 | moved
+large_4way_trv21_all | 176.9 to 183.5 | 176.9 to 183.5 | +0.0 | 6.6 | same bits | 1.3 to 1.4 -> 1.3 to 1.4 | 0.0 -> 0.0 | 15 to 16 -> 15 to 16 | - | 0.0 | -, -, - | 0 | no_cold_floor
+large_stop_trv21_all | 739.0 to 776.0 | 739.0 to 776.0 | +0.0 | 37.0 | same bits | 8.0 to 8.4 -> 8.0 to 8.4 | 0.0 -> 0.0 | 14 to 15 -> 14 to 15 | - | 0.0 | -, -, - | 9 | store_not_the_limit
+floor_rad_strong_trv21 | 107.0 to 107.3 | 107.0 to 107.3 | +0.0 | 0.3 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 8 -> 8 | - | 0.0 | -, -, - | 0 | no_cold_floor
+measured_min19 | 7529.5 to 7668.7 | 1928.3 to 2098.6 | -5569.5 | 139.2 | better | 53.1 to 53.7 -> 18.8 to 20.3 | 0.0 -> 0.0 | 13 to 15 -> 9 to 11 | - | 1.0 | 24, 24, 24 | 30 | moved
+large_min19 | 120.4 to 121.1 | 120.4 to 121.1 | +0.0 | 0.7 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 -> 13 | - | 0.0 | -, -, - | 0 | no_cold_floor
+large_min19_trv21_all | 120.6 to 121.4 | 120.6 to 121.4 | +0.0 | 0.8 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 to 14 -> 13 to 14 | - | 0.0 | -, -, - | 0 | no_cold_floor
+large_min21_trv21_all | 1299.2 to 1368.3 | 1299.2 to 1349.7 | -6.2 | 69.1 | within noise | 15.1 to 15.7 -> 15.1 to 15.5 | 0.0 -> 0.0 | 7 to 8 -> 7 to 8 | - | 0.0 to 0.5 | 66, -, - | 8 to 12 | moved, no_cold_floor, store_not_the_limit
+one_rad_mid_min21_trv21 | 218.6 to 224.2 | 218.6 to 224.2 | +0.0 | 5.6 | same bits | 1.0 to 1.1 -> 1.0 to 1.1 | 0.0 -> 0.0 | 4 to 6 -> 4 to 6 | - | 0.0 | -, -, - | 0 | no_cold_floor
+middling | 2570.7 to 2577.3 | 360.1 to 406.6 | -2195.1 | 6.6 | better | 27.4 to 27.5 -> 3.4 to 3.9 | 0.0 -> 0.0 | 18 to 21 -> 7 to 9 | - | 0.8 | 18, 18, 18 | 6 to 7 | moved
+floor_floor_weak_unanswered LET IN | 92.6 to 94.0 | 92.6 to 94.0 | +0.0 | 1.4 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 14 to 16 -> 14 to 16 | - | 0.0 | -, -, - | 0 | no_cold_floor
+rad_rad_strong_unanswered LET IN | 107.2 | 107.2 | +0.0 | 0.1 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 -> 13 | - | 0.0 | -, -, - | 0 | no_cold_floor
+floor_floor_strong_unanswered LET IN | 95.9 to 96.1 | 95.9 to 96.1 | +0.0 | 0.2 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 14 to 15 -> 14 to 15 | - | 0.0 | -, -, - | 0 | no_cold_floor
+rad_rad_weak_unanswered LET IN | 3470.9 to 3828.2 | 517.6 to 602.6 | -3114.2 | 357.3 | better | 33.2 to 35.2 -> 5.0 to 6.1 | 0.0 -> 0.0 | 16 to 21 -> 6 to 10 | - | 1.0 | 18, 18, 18 | 9 to 12 | moved
+measured_unanswered LET IN | 17495.4 to 18034.8 | 5909.1 to 6140.4 | -11758.4 | 539.4 | better | 91.3 to 93.0 -> 48.1 to 49.3 | 0.0 -> 0.0 | 13 to 15 -> 4 to 7 | - | 1.0 | 12, 12, 12 | 58 | moved
+one_rad_unanswered | 149.3 to 168.5 | 149.3 to 168.5 | +0.0 | 19.1 | same bits | 0.2 to 0.6 -> 0.2 to 0.6 | 0.0 -> 0.0 | 17 to 18 -> 17 to 18 | - | 0.0 | -, -, - | 0 | no_cold_floor
+one_rad_mid_unanswered | 119.2 to 119.7 | 119.2 to 119.7 | +0.0 | 0.5 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 12 -> 12 | - | 0.0 | -, -, - | 0 | no_cold_floor
+one_rad_large_unanswered | 106.6 | 106.6 | +0.0 | 0.0 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 -> 13 | - | 0.0 | -, -, - | 0 | no_cold_floor
+large_trv21_19_all | 5749.2 to 5750.2 | 5749.2 to 5750.2 | +0.0 | 1.0 | same bits | 47.3 -> 47.3 | 0.0 -> 0.0 | 8 to 10 -> 8 to 10 | - | 0.0 | -, -, - | 56 | store_not_the_limit
+large_trv22_19_all | 6688.2 to 6689.9 | 6688.2 to 6689.9 | +0.0 | 1.6 | same bits | 51.7 -> 51.7 | 0.0 -> 0.0 | 10 to 12 -> 10 to 12 | - | 0.0 | -, -, - | 56 | store_not_the_limit
+large_trv19_21_all | 8900.5 to 8921.2 | 8900.5 to 8921.2 | +0.0 | 20.7 | same bits | 64.5 to 64.6 -> 64.5 to 64.6 | 0.0 -> 0.0 | 12 to 14 -> 12 to 14 | - | 0.0 | -, -, - | 62 | store_not_the_limit
+large_trv19_22_all | 8636.7 to 8655.3 | 8636.7 to 8655.3 | +0.0 | 18.5 | same bits | 63.3 to 63.4 -> 63.3 to 63.4 | 0.0 -> 0.0 | 14 to 15 -> 14 to 15 | - | 0.0 | -, -, - | 62 | store_not_the_limit
+large_heat_low_trv21_19_all | 5749.2 to 5750.2 | 5749.2 to 5750.2 | +0.0 | 1.0 | same bits | 47.3 -> 47.3 | 0.0 -> 0.0 | 8 to 10 -> 8 to 10 | - | 0.0 | -, -, - | 56 | store_not_the_limit
+large_heat_low_trv19_21_all | 8900.5 to 8921.2 | 8900.5 to 8921.2 | +0.0 | 20.7 | same bits | 64.5 to 64.6 -> 64.5 to 64.6 | 0.0 -> 0.0 | 12 to 14 -> 12 to 14 | - | 0.0 | -, -, - | 62 | store_not_the_limit
+weak_floor_trv21_all | 110.5 to 110.8 | 110.5 to 110.8 | +0.0 | 0.2 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 to 14 -> 13 to 14 | - | 0.0 | -, -, - | 0 | no_cold_floor
+weak_floor_heat_low_trv21_all | 110.5 to 110.8 | 110.5 to 110.8 | +0.0 | 0.2 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 to 14 -> 13 to 14 | - | 0.0 | -, -, - | 0 | no_cold_floor
+measured_trv21_19_all | 22823.5 to 22927.7 | 22823.5 to 22927.7 | +0.0 | 104.2 | same bits | 85.8 to 86.0 -> 85.8 to 86.0 | 0.0 -> 0.0 | 10 to 11 -> 10 to 11 | - | 0.0 | -, -, - | 57 | store_not_the_limit
+measured_trv19_21_all | 19024.8 to 19162.8 | 19024.8 to 19162.8 | +0.0 | 138.0 | same bits | 99.6 to 100.0 -> 99.6 to 100.0 | 0.0 -> 0.0 | 14 to 18 -> 14 to 18 | - | 0.0 | -, -, - | 62 | store_not_the_limit
+middling_trv21_19_all | 5906.6 to 5931.5 | 5906.6 to 5931.5 | +0.0 | 24.9 | same bits | 48.3 to 48.4 -> 48.3 to 48.4 | 0.0 -> 0.0 | 10 to 11 -> 10 to 11 | - | 0.0 | -, -, - | 57 | store_not_the_limit
+floor_rad_strong_trv21_19_all | 7285.2 to 7287.2 | 7285.2 to 7287.2 | +0.0 | 2.1 | same bits | 56.8 -> 56.8 | 0.0 -> 0.0 | 4 to 7 -> 4 to 7 | - | 0.0 | -, -, - | 62 | store_not_the_limit
+floor_rad_strong_trv19_21_all | 7314.6 to 7315.0 | 7314.6 to 7315.0 | +0.0 | 0.3 | same bits | 55.6 -> 55.6 | 0.0 -> 0.0 | 11 to 13 -> 11 to 13 | - | 0.0 | -, -, - | 59 | store_not_the_limit
+large_lossy_floor_heat_low | 2143.6 to 2236.3 | 455.9 to 964.9 | -1448.5 | 92.7 | better | 23.1 to 23.8 -> 3.9 to 9.8 | 0.0 -> 0.0 | 14 -> 9 to 11 | - | 0.5 to 0.6 | 24, 24, 18 | 5 to 22 | moved
+large_lossy_top_heat_low | 7142.2 to 7251.3 | 2622.0 to 2758.2 | -4530.1 | 109.1 | better | 52.9 to 53.6 -> 17.2 to 20.8 | 0.0 -> 0.0 | 12 to 16 -> 6 to 10 | - | 0.6 | 12, 12, 12 | 15 to 20 | moved
+measured_one_thermometer | 12851.6 to 12932.4 | 4974.2 to 5217.5 | -7792.7 | 80.8 | better | 76.9 to 77.2 -> 42.8 to 44.2 | 0.0 -> 0.0 | 14 to 16 -> 6 to 7 | - | 1.0 | 12, 12, 12 | 58 | moved
+large_trv19_21_one_thermometer | 8803.5 to 8805.7 | 8803.5 to 8805.7 | +0.0 | 2.3 | same bits | 64.1 -> 64.1 | 0.0 -> 0.0 | 11 to 13 -> 11 to 13 | - | 0.0 | -, -, - | 62 | store_not_the_limit
+weak_floor_trv21_one_thermometer | 111.7 to 112.1 | 111.7 to 112.1 | +0.0 | 0.4 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 to 14 -> 13 to 14 | - | 0.0 | -, -, - | 0 | no_cold_floor
+large_4way_trv21_19_all | 5829.4 to 5836.1 | 5829.4 to 5836.1 | +0.0 | 6.7 | same bits | 47.7 to 47.8 -> 47.7 to 47.8 | 0.0 -> 0.0 | 9 to 13 -> 9 to 13 | - | 0.0 | -, -, - | 56 | store_not_the_limit
+large_stop_trv21_19_all | 7493.3 to 7703.9 | 7493.3 to 7703.9 | +0.0 | 210.5 | same bits | 53.4 to 54.8 -> 53.4 to 54.8 | 0.0 -> 0.0 | 7 to 11 -> 7 to 11 | - | 0.0 | -, -, - | 50 to 52 | store_not_the_limit
+large_trv17_21_all | 55365.0 to 55366.7 | 55365.0 to 55366.7 | +0.0 | 1.7 | same bits | 177.8 -> 177.8 | 0.0 -> 0.0 | 7 to 9 -> 7 to 9 | - | 0.0 | -, -, - | 62 | store_not_the_limit
+large_trv21_17_all | 35747.6 to 35751.6 | 35747.6 to 35751.6 | +0.0 | 4.0 | same bits | 128.9 -> 128.9 | 0.0 -> 0.0 | 7 to 8 -> 7 to 8 | - | 0.0 | -, -, - | 56 | store_not_the_limit
+measured_trv21_17_all | 75592.9 to 75596.9 | 75592.9 to 75596.9 | +0.0 | 4.0 | same bits | 146.1 -> 146.1 | 0.0 -> 0.0 | 5 to 7 -> 5 to 7 | - | 0.0 | -, -, - | 57 | store_not_the_limit
+one_rad_mid_trv17 | 113719.8 to 113720.9 | 113719.8 to 113720.9 | +0.0 | 1.1 | same bits | 186.5 -> 186.5 | 0.0 -> 0.0 | 2 -> 2 | - | 0.0 | -, -, - | 57 to 58 | store_not_the_limit
+one_floor_trv17_all | 105004.9 to 105012.6 | 105004.9 to 105012.6 | +0.0 | 7.7 | same bits | 171.5 -> 171.5 | 0.0 -> 0.0 | 4 to 7 -> 4 to 7 | - | 0.0 | -, -, - | 46 to 49 | store_not_the_limit
+large_trv17_21_hot_valve | 50929.2 to 50986.4 | 50929.2 to 50986.4 | +0.0 | 57.3 | same bits | 170.1 to 170.2 -> 170.1 to 170.2 | 0.0 -> 0.0 | 8 to 10 -> 8 to 10 | - | 0.0 | -, -, - | 62 | store_not_the_limit
+large_trv21_19_hot_valve | 4562.4 to 4570.1 | 4562.4 to 4570.1 | +0.0 | 7.7 | same bits | 40.9 to 41.0 -> 40.9 to 41.0 | 0.0 -> 0.0 | 9 to 10 -> 9 to 10 | - | 0.0 | -, -, - | 56 | store_not_the_limit
+large_trv17_21_flow_write | 66552.4 to 66554.6 | 53162.9 to 53164.9 | -13389.9 | 2.2 | better | 188.7 -> 174.1 | 0.0 -> 0.0 | 8 -> 3 | - | 1.0 | 12, 12, 12 | 62 | moved
+large_trv17_21_4way | 55365.0 to 55371.9 | 55365.0 to 55371.9 | +0.0 | 7.0 | same bits | 177.8 -> 177.8 | 0.0 -> 0.0 | 6 to 9 -> 6 to 9 | - | 0.0 | -, -, - | 62 | store_not_the_limit
+measured_night_trv21_all | 49142.2 to 50344.6 | 49142.2 to 50344.6 | +0.0 | 1202.4 | same bits | 160.1 to 161.8 -> 160.1 to 161.8 | 0.0 -> 0.0 | 16 to 17 -> 16 to 17 | - | 0.0 | -, -, - | 57 | store_not_the_limit
+measured_coarse_outlet | 17495.4 to 18034.8 | 5909.1 to 6140.4 | -11758.4 | 539.4 | better | 91.3 to 93.0 -> 48.1 to 49.3 | 0.0 -> 0.0 | 13 to 15 -> 4 to 7 | - | 1.0 | 12, 12, 12 | 58 | moved
+measured_slow_outlet | 17495.4 to 18034.8 | 17495.4 to 18034.8 | +0.0 | 539.4 | same bits | 91.3 to 93.0 -> 91.3 to 93.0 | 0.0 -> 0.0 | 13 to 15 -> 13 to 15 | - | 0.0 | -, -, - | 58 | store_not_the_limit
+measured_big_tank | 13004.5 to 13405.8 | 4671.2 to 5062.3 | -8329.6 | 401.3 | better | 74.6 to 75.9 -> 41.6 to 43.8 | 0.0 -> 0.0 | 4 -> 6 to 8 | - | 1.0 | 18, 18, 18 | 54 | moved
+measured_4way_coarse_outlet | 22831.5 to 23916.0 | 8675.6 to 9555.8 | -14228.7 | 1084.5 | better | 106.3 to 109.2 -> 61.2 to 65.0 | 0.0 -> 0.0 | 17 to 18 -> 5 | - | 1.0 | 12, 12, 12 | 59 | moved
+large_trv17_21_coarse_outlet | 55365.0 to 55366.7 | 55365.0 to 55366.7 | +0.0 | 1.7 | same bits | 177.8 -> 177.8 | 0.0 -> 0.0 | 7 to 9 -> 7 to 9 | - | 0.0 | -, -, - | 62 | store_not_the_limit
+large_trv17_21_slow_outlet | 55365.0 to 55366.7 | 55365.0 to 55366.7 | +0.0 | 1.7 | same bits | 177.8 -> 177.8 | 0.0 -> 0.0 | 7 to 9 -> 7 to 9 | - | 0.0 | -, -, - | 62 | store_not_the_limit
+large_trv17_21_big_tank | 55403.8 to 55408.1 | 55403.8 to 55408.1 | +0.0 | 4.3 | same bits | 177.9 -> 177.9 | 0.0 -> 0.0 | 13 -> 13 | - | 0.0 | -, -, - | 57 | store_not_the_limit
+large_trv17_21_hot_valve_slow_outlet | 50929.2 to 50986.4 | 50929.2 to 50986.4 | +0.0 | 57.3 | same bits | 170.1 to 170.2 -> 170.1 to 170.2 | 0.0 -> 0.0 | 8 to 10 -> 8 to 10 | - | 0.0 | -, -, - | 62 | store_not_the_limit
+large_trv17_21_open_valve | 49641.1 to 49684.0 | 48923.8 to 48999.6 | -711.4 | 43.0 | better | 167.8 -> 166.4 to 166.6 | 0.0 -> 0.0 | 8 to 10 -> 3 to 5 | - | 1.0 | 12, 12, 12 | 62 | moved
+large_trv21_open_valve | 101.0 to 101.6 | 101.0 to 101.6 | +0.0 | 0.5 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 -> 13 | - | 0.0 | -, -, - | 0 | no_cold_floor
+weak_trv21_19_open_valve | 3817.4 to 3980.2 | 3564.1 to 3566.6 | -334.2 | 162.8 | better | 36.4 to 36.5 -> 35.1 | 0.0 -> 0.0 | 12 to 14 -> 6 to 8 | - | 1.0 | 18, 18, 18 | 57 | moved
+measured_trv21_open_valve | 10712.0 to 11495.5 | 1279.6 to 1468.5 | -9785.3 | 783.4 | better | 67.8 to 70.5 -> 10.4 to 11.7 | 0.0 -> 0.0 | 16 to 17 -> 7 to 10 | - | 1.0 | 18, 18, 18 | 13 to 14 | moved
+large_trv20_flow_write | 5356.0 to 5356.3 | 750.3 to 753.3 | -4604.1 | 0.2 | better | 38.2 -> 6.8 | 0.0 -> 0.0 | 10 to 14 -> 3 to 4 | - | 0.9 | 12, 12, 12 | 8 | moved
+large_trv21_19_flow_write | 15770.7 to 15772.8 | 5925.8 to 5937.5 | -9841.9 | 2.1 | better | 66.2 -> 47.4 | 0.0 -> 0.0 | 8 to 9 -> 6 to 7 | - | 1.0 | 18, 18, 18 | 57 | moved
+large_trv19_21_flow_write | 14370.5 to 14371.9 | 8057.2 to 8059.0 | -6313.1 | 1.3 | better | 83.9 -> 60.4 | 0.0 -> 0.0 | 13 to 17 -> 3 to 4 | - | 1.0 | 12, 12, 12 | 62 | moved
+large_trv21_17_flow_write | 56430.4 to 56431.4 | 37376.8 to 37381.0 | -19051.8 | 0.9 | better | 146.2 -> 133.8 | 0.0 -> 0.0 | 7 to 9 -> 4 to 8 | - | 1.0 | 18, 18, 18 | 57 | moved
+measured_hot_valve | 13686.8 to 15113.6 | 2243.6 to 2957.9 | -11745.3 | 1426.8 | better | 78.9 to 83.8 -> 15.5 to 20.6 | 0.0 -> 10.4 to 10.8 | 14 to 15 -> 7 to 10 | - | 1.0 | 18, 18, 18 | 16 to 23 | moved
+measured_trv21_hot_valve | 10868.5 to 11532.4 | 1330.3 to 1449.9 | -9840.2 | 663.9 | better | 68.4 to 70.7 -> 10.9 to 11.8 | 0.0 -> 0.0 | 16 to 20 -> 7 to 10 | - | 1.0 | 18, 18, 18 | 14 to 15 | moved
+large_hot_valve | 101.4 to 101.7 | 101.4 to 101.7 | +0.0 | 0.4 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 to 15 -> 13 to 15 | - | 0.0 | -, -, - | 0 | no_cold_floor
+large_trv21_hot_valve | 101.0 to 101.6 | 101.0 to 101.6 | +0.0 | 0.5 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 -> 13 | - | 0.0 | -, -, - | 0 | no_cold_floor
+large_trv17_21_mild_sun | 45767.7 to 45770.9 | 45767.7 to 45770.9 | +0.0 | 3.3 | same bits | 160.4 -> 160.4 | 0.0 -> 0.0 | 14 to 15 -> 14 to 15 | - | 0.0 | -, -, - | 62 | store_not_the_limit
+large_trv17_21_sun | 53786.4 to 53787.7 | 53786.4 to 53787.7 | +0.0 | 1.3 | same bits | 175.1 -> 175.1 | 0.0 -> 0.0 | 7 to 10 -> 7 to 10 | - | 0.0 | -, -, - | 62 | store_not_the_limit
+large_trv17_21_stove | 50016.8 to 50018.4 | 50016.8 to 50018.4 | +0.0 | 1.6 | same bits | 167.5 -> 167.5 | 0.0 -> 0.0 | 6 to 8 -> 6 to 8 | - | 0.0 | -, -, - | 62 | store_not_the_limit
+large_trv17_21_colder | 57357.5 to 57359.6 | 57357.5 to 57359.6 | +0.0 | 2.1 | same bits | 181.0 -> 181.0 | 0.0 -> 0.0 | 4 to 5 -> 4 to 5 | - | 0.0 | -, -, - | 62 | store_not_the_limit
+weak_above_strong_below_trv21_19_mild_sun | 32283.3 to 32284.5 | 32283.3 to 32284.5 | +0.0 | 1.2 | same bits | 118.6 -> 118.6 | 0.0 -> 0.0 | 13 to 16 -> 13 to 16 | - | 0.0 | -, -, - | 61 | store_not_the_limit
+measured_mild_sun | 5266.4 to 5579.6 | 2623.7 to 2782.4 | -2750.1 | 313.2 | better | 38.9 to 40.4 -> 21.1 to 22.0 | 0.0 -> 0.0 | 11 to 17 -> 9 to 12 | - | 1.0 | 12, 12, 12 | 25 | moved
+measured_colder | 26863.6 to 27377.0 | 8792.3 to 8969.4 | -18193.0 | 513.4 | better | 113.6 to 114.8 -> 61.5 to 62.2 | 0.0 -> 0.0 | 12 to 13 -> 4 | - | 1.0 | 12, 12, 12 | 58 | moved
+weak_above_strong_below | 27145.4 to 27389.1 | 18631.2 to 27307.4 | -2919.3 | 243.7 | better | 118.4 to 119.0 -> 96.6 to 118.8 | 0.0 -> 0.0 | 12 -> 5 to 12 | - | 0.0 to 0.7 | 12, -, - | 60 to 61 | moved, store_not_the_limit
+strong_above_weak_below | 2106.3 to 2124.3 | 2106.3 to 2124.3 | +0.0 | 18.1 | same bits | 22.1 to 22.2 -> 22.1 to 22.2 | 0.0 -> 0.0 | 15 to 17 -> 15 to 17 | - | 0.0 | -, -, - | 40 | store_not_the_limit
+weak_above_strong_below_trv21_19_all | 63561.4 to 63562.1 | 63561.4 to 63562.1 | +0.0 | 0.7 | same bits | 174.8 -> 174.8 | 0.0 -> 0.0 | 11 -> 11 | - | 0.0 | -, -, - | 61 | store_not_the_limit
+strong_above_weak_below_trv19_21_all | 13464.8 to 13542.6 | 13464.8 to 13542.6 | +0.0 | 77.8 | same bits | 62.8 to 63.0 -> 62.8 to 63.0 | 0.0 -> 0.0 | 12 to 14 -> 12 to 14 | - | 0.0 | -, -, - | 62 | store_not_the_limit
+weak_above_strong_below_trv21_all | 29961.6 to 30033.1 | 29961.6 to 30033.1 | +0.0 | 71.5 | same bits | 124.1 to 124.3 -> 124.1 to 124.3 | 0.0 -> 0.0 | 15 to 16 -> 15 to 16 | - | 0.0 | -, -, - | 60 | store_not_the_limit
+strong_above_weak_below_trv21_all | 1349.8 to 1451.7 | 1148.7 to 1395.2 | -139.3 | 101.8 | better | 16.0 to 17.0 -> 13.9 to 16.4 | 0.0 -> 0.0 | 15 to 18 -> 13 to 15 | - | 0.0 to 1.0 | 54, -, 54 | 30 to 38 | moved, store_not_the_limit
+measured_low_curve | 29382.5 to 29534.6 | 29382.5 to 29534.6 | +0.0 | 152.1 | same bits | 121.8 to 122.2 -> 121.8 to 122.2 | 0.0 -> 0.0 | 17 -> 17 | - | 0.0 | -, -, - | 60 | store_not_the_limit
+large_low_curve | 15068.1 to 15069.5 | 15068.1 to 15069.5 | +0.0 | 1.4 | same bits | 71.8 -> 71.8 | 0.0 -> 0.0 | 11 to 12 -> 11 to 12 | - | 0.0 | -, -, - | 57 | store_not_the_limit
+one_rad_mid_low_curve | 32233.6 to 32235.8 | 32233.6 to 32235.8 | +0.0 | 2.1 | same bits | 87.6 -> 87.6 | 0.0 -> 0.0 | 4 to 5 -> 4 to 5 | - | 0.0 | -, -, - | 55 | no_cold_floor
+weak_above_strong_below_low_curve | 49610.4 to 49807.1 | 49610.4 to 49807.1 | +0.0 | 196.7 | same bits | 163.2 to 163.6 -> 163.2 to 163.6 | 0.0 -> 0.0 | 15 to 17 -> 15 to 17 | - | 0.0 | -, -, - | 61 | store_not_the_limit
+measured_direct FORCED | 12853.4 to 13133.5 | 1102.4 to 1115.7 | -11883.3 | 280.0 | better | 77.1 to 78.1 -> 9.4 to 9.6 | 0.0 -> 17.2 to 17.3 | 14 to 15 -> 6 to 10 | - | 1.0 | 6, 6, 6 | 66 | moved
+large_direct FORCED | 167.2 to 171.4 | 118.4 to 122.4 | -48.4 | 4.2 | better | 1.2 to 1.3 -> 0.3 to 0.4 | 0.0 -> 0.0 | 13 to 15 -> 10 to 11 | - | 0.2 to 0.3 | 24, 24, 24 | 65 to 66 | moved
 large fixed=0.1 | 105.36 -> 104.35
 large fixed=0.2 | 105.36 -> 103.6
 large fixed=0.3 | 105.36 -> 103.59
 large_fire fixed=0.1 | 80.23 -> 80.66
 large_fire fixed=0.2 | 80.23 -> 81.02
 large_fire fixed=0.3 | 80.23 -> 81.96
-large_fire fixed=0.5 | 80.23 -> 87.66
-rows judged with the design's guard and stays: 71, worse: 0
+rows judged with the design's two conditions and stays: 144, worse: 0
