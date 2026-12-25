@@ -39,3 +39,4 @@
 1798156321 CKPT merged gate running: no new red so far snapshot 17402c92734a
 1798156499 HB alive
 1798157399 CKPT head pushed on d04e95af; body push running snapshot 1dc27eca2617
+1798157649 CKPT NOTE for the orchestrator: batch D d04e95af drops span R11-OWNER-FROST-HOLD from features_frozen_budgets.json, which budget-raise-gate reads as a raise against main; not this part's, named in the body snapshot a21297565476
