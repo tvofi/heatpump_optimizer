@@ -27,3 +27,4 @@
 1798188437 CKPT waiting on whole run snapshot c86fdae9b095
 1798188563 HB alive
 1798188715 CKPT waiting on whole run snapshot 81744314d394
+1798188821 DONE finished: ciproxy-mtf-d6a13fef-r-fast PART-PASS, all 8 plan lines rc=0, RESULT.md on ciproxy/mtf-d6a13fef-r-fast
