@@ -1,0 +1,8 @@
+== base
+py3-39 room report with no room yet -> RAISES ValueError
+py4-22 a damaged stamp turned to UTC -> RAISES OverflowError
+py1-19 the stored answer True and a posted 1 are one setting -> True
+== head
+py3-39 room report with no room yet -> (0, 0)
+py4-22 a damaged stamp turned to UTC -> None
+py1-19 the stored answer True and a posted 1 are one setting -> False

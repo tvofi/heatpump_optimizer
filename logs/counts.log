@@ -1,0 +1,24 @@
+census 1423 examined 1423 mechanisms 454
+items  {'KEEP': 995, 'MERGE': 384, 'REMOVE': 23, 'UNPROVEN': 21}
+mechs  {'KEEP': 337, 'MERGE': 97, 'UNPROVEN': 7, 'REMOVE': 13}
+REMOVE lines 40 branches 18
+MERGE lines 978 branches 291
+UNPROVEN lines 32 branches 11
+KEEP lines 2194 branches 643
+KEEP by bar {'C': 18, 'W': 155, 'T': 4, 'D': 21, 'G': 102, 'A': 26, 'H': 8, 'M': 3}
+reasons {'budget': 9, 'safety': 55, 'HA contract': 25, 'user setting': 129, 'none': 67, 'physics': 123, 'one row': 46}
+py {'KEEP': 148, 'MERGE': 28, 'UNPROVEN': 7, 'REMOVE': 3}
+js {'KEEP': 189, 'MERGE': 69, 'REMOVE': 10}
+py2-12 issues.py:36 unkeyable-hass fallback 4/2
+py3-06 button.py:276 Debug finalize button disabled unless collecting 3/0
+py4-52 open_meteo.py:540 NaN humidity passed through 1/1
+js3-12 card.js:18721 padded frame rect 3/1
+js3-21 card.js:18809 return junctions start on the bottom lane 1/1
+js3-30 card.js:18996 slab shunt branch of the manifold split 3/3
+js3-37 card.js:19069 split 4b: zone returns tee 7/1
+js3-65 card.js:19446 conservation residual 8/3
+js4-05 heatpump-optimizer-card.js:19652 hasVvc detection 2/1
+js4-14 heatpump-optimizer-card.js:19775 taps branch of endX 1/1
+js4-22 heatpump-optimizer-card.js:19890 vhRiser route 4/3
+js4-54 heatpump-optimizer-card.js:20300 laddomat frame 1/1
+js5-21 heatpump-optimizer-card.js:20641 mass-balance residual figure 2/0

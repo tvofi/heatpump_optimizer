@@ -1,0 +1,568 @@
+id	kind	state	file	line	symbol	text
+P0001	const	widened	__init__.py	60	HeatPumpOptimizerConfigEntry	ConfigEntry[HeatPumpOptimizerCoordinator]
+P0002	cond	added	__init__.py	210	async_migrate_entry	choices
+P0003	def	added	arbiter_record.py	148	ArbiterState.run_tail	4 lines
+P0004	cond	added	arbiter_record.py	151	ArbiterState.run_tail	bool tail is not None and await tail(**kwargs)
+P0005	const	added	assistant.py	44	_MAX_RAW_REASON_CHARS	4 * _MAX_REASON_CHARS
+P0006	cond	added	assistant.py	357	_is_on_step_grid	not math.isfinite(steps)
+P0007	cond	added	assistant.py	370	_validate_number	except OverflowError
+P0008	cond	added	assistant.py	455	_parse_json_envelope	except (ValueError, TypeError, RecursionError)
+P0009	def	added	assistant.py	469	_shown_value	6 lines
+P0010	cond	added	assistant.py	472	_shown_value	isinstance(val, (dict, list)) or (type(val) is int and val.bit_length() > 63)
+P0011	cond	added	assistant.py	472	_shown_value	bool isinstance(val, (dict, list)) or (type(val) is int and val.bit_length() > 63)
+P0012	class	added	assistant.py	540	StoredValueError	7 lines
+P0013	def	moved	assistant.py	543	StoredValueError.__init__	4 lines
+P0014	cond	added	assistant.py	597	_brief_config_block	item.kind != 'number' or isinstance(raw_val, bool) or (not isinstance(raw_val, (int, float))) or (not math.isfinite(float(raw_val)))
+P0015	cond	added	assistant.py	597	_brief_config_block	bool item.kind != 'number' or isinstance(raw_val, bool) or (not isinstance(raw_val, (int, float))) or (not math.isfinite(float(raw_val)))
+P0016	cond	added	assistant.py	641	_apply_brief_row	not isinstance(val, str) or val not in choices
+P0017	cond	added	assistant.py	641	_apply_brief_row	bool not isinstance(val, str) or val not in choices
+P0018	cond	added	assistant.py	879	answer_from_structured	except (ValueError, TypeError, RecursionError)
+P0019	const	widened	assistant_flow.py	36	_OptionsFlowBase	OptionsFlow
+P0020	const	widened	assistant_flow.py	37	_ConfigFlowBase	ConfigFlow
+P0021	def	added	assistant_flow.py	228	brief_failure	5 lines
+P0022	cond	added	assistant_flow.py	231	brief_failure	isinstance(err, assistant.StoredValueError)
+P0023	const	added	assistant_flow.py	262	_STAGED	WeakKeyDictionary()
+P0024	cond	added	assistant_flow.py	289	_pop_staged_proposal	runtime is None
+P0025	cond	added	assistant_flow.py	293	_pop_staged_proposal	utc_elapsed_seconds(ref_now, slot.staged_at) > assistant.STAGING_TTL_SECONDS
+P0026	def	added	battery.py	37	_soc	5 lines
+P0027	cond	added	battery.py	39	_soc	usable_capacity_kwh <= 1e-09
+P0028	def	added	boost.py	650	blocks	3 lines
+P0029	def	added	boost.py	655	unblocked	8 lines
+P0030	cond	moved	boost.py	658	unblocked	not space_off and (not dhw_off)
+P0031	cond	moved	boost.py	658	unblocked	bool not space_off and (not dhw_off)
+P0032	cond	added	boost.py	660	unblocked	bool duty in (None, 'space', 'both') and (not space_off)
+P0033	cond	added	boost.py	661	unblocked	bool duty in (None, 'dhw', 'both') and (not dhw_off)
+P0034	cond	moved	boost.py	662	unblocked	space and dhw
+P0035	cond	moved	boost.py	662	unblocked	bool space and dhw
+P0036	cond	added	boost.py	662	unblocked	space
+P0037	cond	added	boost.py	662	unblocked	dhw
+P0038	cond	added	boost.py	819	restore	held.held_to_length
+P0039	const	added	boost.py	893	_ROOM_STORES	WeakKeyDictionary()
+P0040	def	added	boost.py	896	room_source_store	9 lines
+P0041	cond	added	boost.py	898	room_source_store	(store := _ROOM_STORES.get(coord)) is None
+P0042	cond	added	boost.py	926	persist_room_source	await save_held(coord, _ROOM_SOURCE, lambda: room_source_store(coord).async_save(data))
+P0043	cond	added	boost.py	1115	_dhw_floor	temp is not None and floor is not None and (float(temp) <= snap.params.dhw_store.store_temp_for_tap(float(floor)) + (RESUME_TANK_K if resume else 0.0)) and _window_open(snap, now)
+P0044	cond	added	boost.py	1116	_dhw_floor	bool temp is not None and floor is not None and (float(temp) <= snap.params.dhw_store.store_temp_for_tap(float(floor)) + (RESUME_TANK_K if resume else 0.0)) and _window_open(snap, now)
+P0045	def	moved	button.py	276	DebugFinalizeButton.entity_registry_enabled_default	2 lines
+P0046	cond	added	climate.py	175	HeatPumpOptimizerClimate.hvac_action	live_mode(self.coordinator) == MODE_OFF
+P0047	cond	added	climate.py	213	HeatPumpOptimizerClimate.extra_state_attributes	bool action_mode(action) or 'unknown'
+P0048	cond	added	climate.py	229	HeatPumpOptimizerClimate.extra_state_attributes	has_curve
+P0049	cond	added	comfort_band.py	187	_pair_violations	floored and day < minimum or day > maximum
+P0050	cond	added	comfort_band.py	187	_pair_violations	bool floored and day < minimum or day > maximum
+P0051	cond	added	comfort_band.py	197	_pair_violations	bool floored and night < minimum and (minimum <= COMFORT_TEMP_NIGHT_SELECTOR_MAX)
+P0052	cond	added	comfort_band.py	198	_pair_violations	night_low or night > maximum
+P0053	cond	added	comfort_band.py	198	_pair_violations	bool night_low or night > maximum
+P0054	const	added	comfort_band.py	215	_SCHEDULE_PAIRS	(((CONF_COMFORT_TEMP_DAY_WEEKEND, CONF_COMFORT_TEMP_NIGHT_WEEKEND, CONF_DAY_START_HOUR_WEEKEND, CONF_DAY_END_HOUR_WEEKEND), True), ((CONF_HOLIDAY_COMFORT_DAY, CONF_HOLIDAY_COMFORT_NIGHT, CONF_HOLIDAY_DAY_START_HOUR, CONF_HOLIDAY_DAY_END_HOUR), False))
+P0055	cond	added	comfort_band.py	267	violations	any((key in candidate or key in current for key in (day_key, night_key, start_key, end_key)))
+P0056	def	added	comfort_learning.py	76	OverrideEvent.from_setpoint	19 lines
+P0057	cond	added	comfort_learning.py	90	OverrideEvent.from_setpoint	bool [p.get('total', 0.0) for p in prices] or [1.0]
+P0058	cond	moved	comfort_learning.py	92	OverrideEvent.from_setpoint	spot is not None and mean_price > 1e-06
+P0059	cond	moved	comfort_learning.py	92	OverrideEvent.from_setpoint	bool spot is not None and mean_price > 1e-06
+P0060	def	added	comfort_learning.py	177	ComfortLearner.observe_quiet_period	20 lines
+P0061	cond	added	comfort_learning.py	182	ComfortLearner.observe_quiet_period	prices
+P0062	cond	added	comfort_learning.py	183	ComfortLearner.observe_quiet_period	arr is None or arr.size == 0
+P0063	cond	added	comfort_learning.py	183	ComfortLearner.observe_quiet_period	bool arr is None or arr.size == 0
+P0064	cond	moved	comfort_learning.py	186	ComfortLearner.observe_quiet_period	mean_price <= 1e-06
+P0065	cond	added	comfort_learning.py	188	ComfortLearner.observe_quiet_period	float(np.max(arr) - np.min(arr)) / mean_price < 0.15
+P0066	cond	moved	comfort_learning.py	191	ComfortLearner.observe_quiet_period	heating_kwh < 1.0
+P0067	def	added	config_flow.py	449	tibber_token_error	6 lines
+P0068	def	added	config_flow.py	457	_price_entity_in_force	3 lines
+P0069	cond	added	config_flow.py	459	_price_entity_in_force	current.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE) == PRICE_SOURCE_ENTITY
+P0070	def	added	config_flow.py	462	price_entity_error	9 lines
+P0071	cond	added	config_flow.py	468	price_entity_error	not entity_id
+P0072	cond	added	config_flow.py	470	price_entity_error	entity_id == kept
+P0073	cond	added	config_flow.py	785	_on_grid	value == declared or low is None or grain is None or (grain <= 0)
+P0074	cond	added	config_flow.py	785	_on_grid	bool value == declared or low is None or grain is None or (grain <= 0)
+P0075	cond	added	config_flow.py	897	_StoredValuesAlwaysFit.async_show_form	forwarded.get('errors') and data_schema is not None
+P0076	cond	added	config_flow.py	897	_StoredValuesAlwaysFit.async_show_form	bool forwarded.get('errors') and data_schema is not None
+P0077	cond	added	config_flow.py	899	_StoredValuesAlwaysFit.async_show_form	(named := settings_index.refused_fields(cast(Any, self), step_id, data_schema, forwarded['errors']))
+P0078	cond	added	config_flow.py	900	_StoredValuesAlwaysFit.async_show_form	bool description_placeholders or {}
+P0079	const	added	config_flow.py	1604	_SETUP_FIELDS	(_F('user', CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE, _select(list(PRICE_SOURCES), 'price_source')), _F('user', CONF_TIBBER_TOKEN, '', selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD))), _F('user', CONF_WEATHER_ENTITY, '', _entity_of('weather'), required=True))
+P0080	const	widened	config_flow.py	1612	_OPTION_FIELDS	(_F('entities', CONF_PRICE_ENTITY, _STORED, _entity_of('sensor'), group='credentials'), _F('entities', CONF_PRICE_VAT, DEFAULT_PRICE_VAT, _number(0.0, 2.0, 0.01), group='credentials'), _F('entities', CONF_PRICE_SURCHARGE, DEFAULT_PRICE_SURCHARGE, _number(0.0, 2.0, 0.01), group='credentials'), _F('entities', CONF_INDOOR_TEMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_INDOOR_T
+P0081	cond	added	config_flow.py	1994	_field_marker	(stored := current.get(row.key)) is None
+P0082	def	added	config_flow.py	2291	_device_source	7 lines
+P0083	def	added	config_flow.py	2300	_suggestions	4 lines
+P0084	def	added	config_flow.py	2429	_off_window_errors	5 lines
+P0085	cond	added	config_flow.py	2432	_off_window_errors	explicit
+P0086	cond	added	config_flow.py	2433	_off_window_errors	quiet_windows.save_overlap(current, after)
+P0087	const	widened	config_flow.py	2529	_ABSENT_IS_NOT_DEFAULT	frozenset({CONF_DHW_WINDOWS, CONF_DHW_TANK_VOLUME, CONF_WOOD_TYPE, CONF_WOOD_PACKING, CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY, CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY, CONF_UPPER_EMITTER, CONF_LOWER_EMITTER, CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, CONF_HYBRID_SOURCE_COST_ENTITY, CONF_HYBRID_SOURCE_OWNS_DHW})
+P0088	cond	added	config_flow.py	2596	_omit_unstored_defaults	comp-if not (no_dhw_entry and key not in current and (key in _DHW_PRESENCE_PAIR_DEFAULTS) and _same_setting(_DHW_PRESENCE_PAIR_DEFAULTS[key], value)) and (current.get(key) is not None or key not in _ABSENT_FALLBACKS or (not _same_setting(_ABSENT_FALLBACKS[key], value)))
+P0089	cond	added	config_flow.py	2596	_omit_unstored_defaults	bool not (no_dhw_entry and key not in current and (key in _DHW_PRESENCE_PAIR_DEFAULTS) and _same_setting(_DHW_PRESENCE_PAIR_DEFAULTS[key], value)) and (current.get(key) is not None or key not in _ABSENT_FALLBACKS or (not _same_setting(_ABSENT_FALLBACKS[key], value)))
+P0090	cond	added	config_flow.py	2605	_same_setting	(mixed := (isinstance(stored, bool) != isinstance(posted, bool))) or stored == posted
+P0091	cond	added	config_flow.py	2605	_same_setting	bool (mixed := (isinstance(stored, bool) != isinstance(posted, bool))) or stored == posted
+P0092	cond	added	config_flow.py	2673	_thermal_save	(errors := (_power_errors(flat, stored) or _partload_errors(flat, stored) or freq_control.modulation_errors(flat, stored) or cop_law.map_errors(flat.get(CONF_COP_MAP), CONF_COP_MAP) or _silent_floor_errors(flat, stored, CONF_HEAT_PUMP_MIN_POWER)))
+P0093	cond	added	config_flow.py	2769	HeatPumpOptimizerConfigFlow.async_step_user	user_input.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE) == PRICE_SOURCE_ENTITY
+P0094	cond	added	config_flow.py	2770	HeatPumpOptimizerConfigFlow.async_step_user	self._reconfigure_entry
+P0095	cond	added	config_flow.py	2774	HeatPumpOptimizerConfigFlow.async_step_user	not error
+P0096	cond	added	config_flow.py	3351	HeatPumpOptimizerConfigFlow.async_step_reauth_confirm	not (error := (await tibber_token_error(self.hass, user_input[CONF_TIBBER_TOKEN])))
+P0097	cond	added	config_flow.py	3388	_registry_step.step	bool placeholders and placeholders(flow.hass, flow._shown(flow._current))
+P0098	cond	added	config_flow.py	3455	HeatPumpOptimizerOptionsFlow._save_or_menu	bool answered or {}
+P0099	cond	added	config_flow.py	3649	HeatPumpOptimizerOptionsFlow._entities_errors	view.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE) != PRICE_SOURCE_ENTITY
+P0100	cond	added	config_flow.py	3652	HeatPumpOptimizerOptionsFlow._entities_errors	error
+P0101	cond	added	config_flow.py	3680	HeatPumpOptimizerOptionsFlow._hot_water_errors	bool submit.get(key) or ''
+P0102	cond	added	config_flow.py	3681	HeatPumpOptimizerOptionsFlow._hot_water_errors	problem is not None
+P0103	cond	added	config_flow.py	3688	HeatPumpOptimizerOptionsFlow._hot_water_errors	bool errors or _off_window_errors(submit, current)
+P0104	def	added	config_flow.py	3874	HeatPumpOptimizerOptionsFlow._shown	3 lines
+P0105	def	added	config_flow.py	3891	HeatPumpOptimizerOptionsFlow._prefill_refused	15 lines
+P0106	cond	added	config_flow.py	3900	HeatPumpOptimizerOptionsFlow._prefill_refused	comp-if key != _PREFILL_DEVICE
+P0107	cond	added	config_flow.py	3902	HeatPumpOptimizerOptionsFlow._prefill_refused	comp-if posted.get(key, shown[key]) != shown[key]
+P0108	cond	added	config_flow.py	3903	HeatPumpOptimizerOptionsFlow._prefill_refused	changed == {CONF_PREFILL_OFFER} and (not user_input.get(_PREFILL_DEVICE))
+P0109	cond	added	config_flow.py	3903	HeatPumpOptimizerOptionsFlow._prefill_refused	bool changed == {CONF_PREFILL_OFFER} and (not user_input.get(_PREFILL_DEVICE))
+P0110	cond	added	config_flow.py	3958	HeatPumpOptimizerOptionsFlow.async_step_modbus_prefill	not suggested
+P0111	cond	added	config_flow.py	3961	HeatPumpOptimizerOptionsFlow.async_step_modbus_prefill	snap or not device_id
+P0112	cond	added	config_flow.py	3961	HeatPumpOptimizerOptionsFlow.async_step_modbus_prefill	bool snap or not device_id
+P0113	def	added	config_flow.py	3986	_hot_water_finish	5 lines
+P0114	cond	added	config_flow.py	3995	_pv_forecast_errors	bool live_price_errors(flow.hass, submit, stored, CONF_PV_EXPORT_PRICE_ENTITY, lambda cfg: bool(cfg.get(CONF_PV_ENABLED, DEFAULT_PV_ENABLED))) or await pv_forecast.save_errors(flow.hass, submit[CONF_PV_FORECAST_ENTITIES] if CONF_PV_FORECAST_ENTITIES in submit else stored.get(CONF_PV_FORECAST_ENTITIES))
+P0115	const	widened	config_flow.py	4003	_SAVES	{'entities': partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._entities_errors), 'entities_metering': partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._metering_errors), 'entities_pump': partial(_registry_save, check=_fault_text_errors), 'rooms': partial(_registry_save, check=_room_list_errors), 'comfort': partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._comfort_erro
+P0116	const	widened	const.py	23	CONFIG_ENTRY_MINOR_VERSION	3
+P0117	const	added	const.py	63	CONF_ZONE_GROUPS	'zone_groups'
+P0118	const	moved	const.py	456	CONF_DHW_EXCHANGER	'dhw_exchanger'
+P0119	def	added	const.py	1619	typed_number	3 lines
+P0120	cond	added	const.py	1621	typed_number	isinstance(value, (int, float)) and (not isinstance(value, bool))
+P0121	cond	added	const.py	1621	typed_number	bool isinstance(value, (int, float)) and (not isinstance(value, bool))
+P0122	const	added	const.py	1821	SOLVING_MODES	(MODE_AUTO, MODE_ECONOMY)
+P0123	const	widened	const.py	1834	OPTIMIZATION_MODE_STATES	OPERATION_MODES
+P0124	const	widened	const.py	1839	HEAT_PUMP_ACTION_STATES	('boost', 'comfort', 'eco', 'hot_water', 'idle', 'normal', 'off', 'pre_heat', 'system_identification')
+P0125	const	widened	const.py	2009	INPUT_ON_CHANGE_MAX_AGE_MINUTES	{**INPUT_MAX_AGE_MINUTES, **dict.fromkeys((CONF_POWER_ENTITY, CONF_ENERGY_ENTITY, CONF_HEAT_ENERGY_ENTITY, CONF_HYBRID_SOURCE_COST_ENTITY, CONF_HOUSE_POWER_ENTITY, CONF_HEAT_PUMP_MODE_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, CONF_FLOW_METER_ENTITY, CONF_HOUSE_FLOW_METER_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_HOUSE_RETURN_TEMP_ENTITY, CONF_THERMAL_POWER_ENT
+P0126	const	added	const.py	2037	DHW_INLET_RANGE_C	(-5.0, 35.0)
+P0127	const	widened	const.py	2045	INPUT_PLAUSIBLE_RANGE_C	{CONF_INDOOR_TEMP_ENTITY: ROOM_AIR_RANGE_C, CONF_LOWER_FLOOR_TEMP_ENTITY: ROOM_AIR_RANGE_C, CONF_OUTDOOR_TEMP_ENTITY: OUTDOOR_AIR_RANGE_C, CONF_BUFFER_ROOM_TEMP_ENTITY: OUTDOOR_AIR_RANGE_C, CONF_FLOOR_RETURN_TEMP_ENTITY: FLOOR_WATER_RANGE_C, CONF_DHW_INLET_ENTITY: DHW_INLET_RANGE_C, **dict.fromkeys((CONF_DHW_TEMP_ENTITY, CONF_BUFFER_TANK_TEMP_ENTITY, CONF_MIXING_VALVE_TARGET_ENTITY, CONF_VALVE_OUT
+P0128	const	added	cop_law.py	51	ERROR_ABOVE_CARNOT	'cop_map_above_carnot'
+P0129	def	added	cop_law.py	132	carnot_cop	4 lines
+P0130	cond	added	cop_law.py	135	carnot_cop	supply_c > outdoor_c
+P0131	def	added	cop_law.py	138	derated_cop	4 lines
+P0132	def	added	cop_law.py	144	derated_factor	4 lines
+P0133	cond	added	cop_law.py	163	_grid_refusal	v > carnot_cop(s, o)
+P0134	const	added	currency.py	90	ADOPTED_KEY	'_adopted_currency'
+P0135	def	added	currency.py	93	adopted_currency	3 lines
+P0136	def	moved	curve_learning.py	81	CurveLearner.observe	18 lines
+P0137	cond	added	curve_learning.py	90	CurveLearner.observe	closed
+P0138	cond	added	curve_learning.py	91	CurveLearner.observe	self.open_day
+P0139	cond	added	curve_learning.py	94	CurveLearner.observe	self.open_worst is None
+P0140	cond	added	curve_learning.py	95	CurveLearner.observe	bool margin_c <= 0.0 and self.bias < 0.0
+P0141	cond	added	curve_learning.py	96	CurveLearner.observe	missed
+P0142	cond	added	curve_learning.py	98	CurveLearner.observe	bool closed or missed or self._verdict() != was
+P0143	def	added	curve_learning.py	100	CurveLearner._verdict	4 lines
+P0144	cond	added	curve_learning.py	103	CurveLearner._verdict	worst is None
+P0145	cond	added	curve_learning.py	211	CurveLearner.from_dict	(worst := finite_float(data.get('open_worst'))) is not None
+P0146	cond	added	debugger.py	77		TYPE_CHECKING
+P0147	const	widened	debugger.py	90	BUNDLE_SCHEMA	'hpo-debug/3'
+P0148	const	widened	debugger.py	93	SECTION_VERSIONS	{'cycle_rows': 2, 'payload_snapshots': 1, 'stores': 1, 'replay': 1, 'trace': 1, 'lifecycle': 1, 'diagnostics': 1, 'issued_forecasts': issued_forecasts.SECTION_VERSION}
+P0149	def	moved	debugger.py	157	_finite	9 lines
+P0150	cond	added	debugger.py	159	_finite	isinstance(value, float)
+P0151	cond	added	debugger.py	161	_finite	isinstance(value, Mapping)
+P0152	cond	added	debugger.py	163	_finite	isinstance(value, (list, tuple, set, frozenset))
+P0153	cond	added	debugger.py	255	_read_stores	except (OSError, ValueError, RecursionError)
+P0154	cond	added	debugger.py	265	_parsed	except (ValueError, RecursionError)
+P0155	cond	added	debugger.py	351	trace_add	at is not None and utc_instant(minute) <= utc_instant(at)
+P0156	cond	added	debugger.py	351	trace_add	bool at is not None and utc_instant(minute) <= utc_instant(at)
+P0157	cond	added	debugger.py	353	trace_add	bool int(utc_elapsed_seconds(minute, at) / TRACE_EVERY.total_seconds()) - 1 or ''
+P0158	cond	added	debugger.py	736	_trace_cuts	bool placed.get(issued_forecasts.SECTION_KEY) or []
+P0159	cond	added	debugger.py	737	_trace_cuts	rows
+P0160	cond	added	debugger.py	739	_trace_cuts	days
+P0161	cond	added	debugger.py	742	_trace_cuts	days
+P0162	cond	added	debugger.py	811	DebugCollector.async_load	isinstance(raw_fc, list)
+P0163	cond	added	debugger.py	813	DebugCollector.async_load	comp-if isinstance(item, dict) and (fixed := issued_forecasts.repair_row(item, price_sources=const.PRICE_SOURCES)) is not None
+P0164	cond	added	debugger.py	813	DebugCollector.async_load	bool isinstance(item, dict) and (fixed := issued_forecasts.repair_row(item, price_sources=const.PRICE_SOURCES)) is not None
+P0165	def	added	debugger.py	835	DebugCollector.record_forecast	5 lines
+P0166	def	added	debugger.py	841	DebugCollector.record_solve	12 lines
+P0167	cond	added	debugger.py	851	DebugCollector.record_solve	row is not None
+P0168	cond	added	debugger.py	872	DebugCollector.sample	utc_elapsed_seconds(now, self.started_at) >= COLLECT_SPAN.total_seconds()
+P0169	cond	added	debugger.py	892	DebugCollector.observe	self._closed or self.final
+P0170	cond	added	debugger.py	892	DebugCollector.observe	bool self._closed or self.final
+P0171	cond	added	debugger.py	910	DebugCollector.record	utc_elapsed_seconds(now, self.started_at) >= COLLECT_SPAN.total_seconds()
+P0172	cond	added	debugger.py	914	DebugCollector.record	last is None or utc_elapsed_seconds(now, last) >= SNAPSHOT_EVERY.total_seconds()
+P0173	cond	added	debugger.py	914	DebugCollector.record	bool last is None or utc_elapsed_seconds(now, last) >= SNAPSHOT_EVERY.total_seconds()
+P0174	cond	added	debugger.py	918	DebugCollector.record	self._saved_at is None or utc_elapsed_seconds(now, self._saved_at) >= SAVE_EVERY.total_seconds()
+P0175	cond	added	debugger.py	918	DebugCollector.record	bool self._saved_at is None or utc_elapsed_seconds(now, self._saved_at) >= SAVE_EVERY.total_seconds()
+P0176	def	moved	debugger.py	1071	attach	4 lines
+P0177	cond	added	defrost.py	521	DefrostDerate.from_dict._grid_of	isinstance(raw, list)
+P0178	cond	added	defrost.py	522	DefrostDerate.from_dict._grid_of	[isinstance(row, list) and len(row) for row in rows] != [n_h] * n_t
+P0179	cond	added	defrost.py	523	DefrostDerate.from_dict._grid_of	key in data
+P0180	cond	added	defrost.py	559	DefrostDerate.from_dict	bool (events[t][h] if events is not None else None) or 0
+P0181	cond	added	defrost.py	563	DefrostDerate.from_dict	bool reset or n_t * n_h
+P0182	cond	added	dhw_learning.py	120	ChargeSettle.classify	heated_interval
+P0183	cond	added	dhw_learning.py	122	ChargeSettle.classify	heated_interval or self.last_heated_time is None
+P0184	cond	added	dhw_learning.py	122	ChargeSettle.classify	bool heated_interval or self.last_heated_time is None
+P0185	cond	added	dhw_learning.py	125	ChargeSettle.classify	bool elapsed_h <= DHW_CHARGE_SETTLE_HOURS or (falling and self.open and (elapsed_h <= 2.0 * DHW_CHARGE_SETTLE_HOURS))
+P0186	def	added	dhw_learning.py	161	_is_falling	9 lines
+P0187	cond	added	dhw_learning.py	165	_is_falling	prev_temp is None or prev_time is None
+P0188	cond	added	dhw_learning.py	165	_is_falling	bool prev_temp is None or prev_time is None
+P0189	cond	added	dhw_learning.py	169	_is_falling	bool 0.02 < dt_h <= DHW_COOLING_MAX_SAMPLE_HOURS and drop >= 0.15 and (drop / dt_h - standby_at(prev_temp) > 0.05)
+P0190	def	added	dhw_learning.py	385	_other_tank	6 lines
+P0191	cond	added	dhw_learning.py	388	_other_tank	other
+P0192	cond	added	dhw_learning.py	422	DhwProfileLearner.__init__	bool tank_entity or ''
+P0193	cond	added	dhw_learning.py	502	DhwProfileLearner.async_load_profile	_other_tank(stored, self._tank_entity)
+P0194	def	added	dhw_learning.py	521	DhwProfileLearner.draws_payload	3 lines
+P0195	cond	added	dhw_learning.py	546	DhwProfileLearner.apply_payload	_other_tank(profile, self._tank_entity)
+P0196	cond	added	dhw_learning.py	585	DhwProfileLearner.apply_draws	not _other_tank(draws, self._tank_entity)
+P0197	cond	added	diagnosis.py	71	_room_after	model.params.two_zone_enabled or model.params.nzone_active
+P0198	cond	added	diagnosis.py	71	_room_after	bool model.params.two_zone_enabled or model.params.nzone_active
+P0199	def	added	disinfection.py	87	_unguarded	3 lines
+P0200	def	added	disinfection.py	177	DisinfectionSwitch._claim_on	16 lines
+P0201	cond	added	disinfection.py	218	DisinfectionSwitch.release	await self._guard(partial(self._write, owned, 'turn_off'))
+P0202	cond	added	disinfection.py	228	DisinfectionSwitch.release	utc_elapsed_seconds(now, since) < DHW_DISINFECTION_LOST_MINUTES * 60.0
+P0203	const	added	drift.py	55	_UTC_MIN	utc_instant(datetime.min)
+P0204	const	added	drift.py	56	_UTC_MAX	utc_instant(datetime.max)
+P0205	cond	added	drift.py	74	comparable_ts	ts is None
+P0206	cond	added	drift.py	77	comparable_ts	naive_zone is not None
+P0207	cond	added	drift.py	80	comparable_ts	except OverflowError
+P0208	cond	added	drift.py	86	comparable_ts	except OverflowError
+P0209	cond	added	drift.py	155	stored_instant	except (ValueError, OverflowError)
+P0210	cond	added	drift.py	160	stored_instant	when.tzinfo is not None or naive_zone is None
+P0211	cond	added	drift.py	161	stored_instant	bool when.tzinfo is not None or naive_zone is None
+P0212	cond	added	drift.py	164	stored_instant	result.tzinfo is not None and (not _UTC_MIN <= result <= _UTC_MAX)
+P0213	cond	added	drift.py	164	stored_instant	bool result.tzinfo is not None and (not _UTC_MIN <= result <= _UTC_MAX)
+P0214	cond	added	driving_grade.py	57	tally	np.isfinite(spot)
+P0215	def	added	driving_grade.py	68	_stored_bought	8 lines
+P0216	cond	added	driving_grade.py	70	_stored_bought	not isinstance(stored, Mapping)
+P0217	cond	added	driving_grade.py	74	_stored_bought	comp-if isinstance(pair, list) and len(pair) == 2 and admit({'bought': {price: pair}})
+P0218	cond	added	driving_grade.py	74	_stored_bought	bool isinstance(pair, list) and len(pair) == 2 and admit({'bought': {price: pair}})
+P0219	cond	added	driving_grade.py	106	stored_book	bought
+P0220	cond	added	driving_grade.py	120	day_drivers	float(price) < mean_spot
+P0221	const	widened	duty_ledger.py	47	VERDICTS	('delivered', 'no-rise', 'space-instead', 'dhw-instead', 'idle-instead', 'not-startable', 'device-fault', 'frost-hold', 'incomplete', 'unmeasured', 'baseline')
+P0222	const	added	duty_ledger.py	50	VERDICT_ALIASES	{'unknown': 'unmeasured'}
+P0223	const	added	duty_ledger.py	51	STORED_VERDICTS	(*VERDICTS, *VERDICT_ALIASES)
+P0224	cond	added	duty_ledger.py	250	restored_row	not isinstance(raw, dict) or raw.get('verdict') not in STORED_VERDICTS or f'{path}/start' in bounded
+P0225	cond	added	duty_ledger.py	250	restored_row	bool not isinstance(raw, dict) or raw.get('verdict') not in STORED_VERDICTS or f'{path}/start' in bounded
+P0226	cond	added	duty_ledger.py	253	restored_row	start is None or start != plan_step_start(start)
+P0227	cond	added	duty_ledger.py	253	restored_row	bool start is None or start != plan_step_start(start)
+P0228	cond	added	early_cutoff.py	183	arm	interval_min is None
+P0229	cond	added	early_cutoff.py	290	_cycle_guard	parse_bool(getattr(switch, 'state', None)) is not True
+P0230	const	added	entity.py	44	DEFAULT_DEVICE_NAME	'Heat Pump Optimizer'
+P0231	def	added	entity.py	47	device_naming	9 lines
+P0232	cond	added	entity.py	53	device_naming	title and title != DEFAULT_DEVICE_NAME
+P0233	cond	added	entity.py	53	device_naming	bool title and title != DEFAULT_DEVICE_NAME
+P0234	cond	added	entity.py	99	action_heating	_under_block(action)
+P0235	def	added	entity.py	104	_switched_on	3 lines
+P0236	def	added	entity.py	109	_under_block	4 lines
+P0237	def	added	entity.py	115	action_mode	16 lines
+P0238	cond	added	entity.py	122	action_mode	not _under_block(action)
+P0239	cond	moved	entity.py	125	action_mode	space
+P0240	cond	added	entity.py	126	action_mode	bool action or {}
+P0241	cond	added	entity.py	129	action_mode	mode == 'hot_water'
+P0242	cond	moved	entity.py	130	action_mode	dhw
+P0243	cond	added	entity.py	143	action_heating_channels	bool action or {}
+P0244	cond	added	entity.py	195	zone_setpoint_attributes	bool action or {}
+P0245	class	added	entity.py	444	KeyedHeatPumpOptimizerEntity	13 lines
+P0246	def	moved	entity.py	447	KeyedHeatPumpOptimizerEntity.__init__	10 lines
+P0247	def	added	entity.py	496	live_mode	3 lines
+P0248	const	added	entity.py	548	ECL110_COMMAND_SLOTS	(CONF_ECL110_DISPLACE_SET_TOPIC, CONF_ECL110_COMMAND_TOPIC, CONF_HEAT_CURVE_DISPLACE_ENTITY)
+P0249	const	added	entity.py	550	ECL110_TOPIC_SLOTS	(*ECL110_COMMAND_SLOTS, CONF_ECL110_STATE_TOPIC)
+P0250	def	added	entity.py	553	published_displace	9 lines
+P0251	cond	added	entity.py	560	published_displace	heat_curve.commanded(config)
+P0252	def	added	entity.py	564	dhw_setpoint	4 lines
+P0253	cond	added	entity.py	566	dhw_setpoint	data.get('dhw_enabled')
+P0254	const	moved	entry_config.py	30	_LOGGER	logging.getLogger(__name__)
+P0255	def	added	entry_config.py	100	_read_zone_groups	8 lines
+P0256	cond	added	entry_config.py	102	_read_zone_groups	value in (None, [], ())
+P0257	cond	moved	entry_config.py	106	_read_zone_groups	except ValueError
+P0258	def	added	entry_config.py	110	_zone_groups	8 lines
+P0259	def	added	entry_config.py	120	warn_refused_zone_groups	5 lines
+P0260	cond	added	entry_config.py	123	warn_refused_zone_groups	reason
+P0261	class	added	entry_config.py	147	_OneOf	6 lines
+P0262	def	added	entry_config.py	151	_OneOf.__call__	2 lines
+P0263	cond	added	entry_config.py	152	_OneOf.__call__	isinstance(value, str) and value in self.allowed
+P0264	cond	added	entry_config.py	152	_OneOf.__call__	bool isinstance(value, str) and value in self.allowed
+P0265	def	added	entry_config.py	516	choice_repairs	10 lines
+P0266	cond	added	entry_config.py	519	choice_repairs	value is None
+P0267	cond	added	entry_config.py	521	choice_repairs	comp-if f.metadata and isinstance(f.metadata['parse'], _OneOf) and (f.name in stored) and (not isinstance((value := stored[f.name]), str))
+P0268	cond	added	entry_config.py	521	choice_repairs	bool f.metadata and isinstance(f.metadata['parse'], _OneOf) and (f.name in stored) and (not isinstance((value := stored[f.name]), str))
+P0269	const	widened	entry_config.py	546	_WIRING	{'name': "the entry's name (Home Assistant's CONF_NAME), not a setting", const.CONF_COMPRESSOR_FREQ_SENSOR: 'an entity assignment', const.CONF_ZONE_GROUPS: 'zone topology: which rooms, emitter and sensor each group is', const.CONF_PRICE_SOURCE: 'the price source', const.CONF_TIBBER_TOKEN: "the price source's credential", const.CONF_SOLAR_FORECAST_SOURCE: "the solar feed, the price source's sibling
+P0270	const	widened	entry_config.py	588	FACTORY_KEPT	MappingProxyType({**{key: 'an entity assignment' for name, key in vars(const).items() if name.startswith('CONF_') and isinstance(key, str) and key.endswith(('_entity', '_entities'))}, **_WIRING})
+P0271	cond	added	entry_config.py	592		comp-if name.startswith('CONF_') and isinstance(key, str) and key.endswith(('_entity', '_entities'))
+P0272	cond	added	entry_config.py	592		bool name.startswith('CONF_') and isinstance(key, str) and key.endswith(('_entity', '_entities'))
+P0273	const	widened	entry_config.py	604	DATA_ONLY	frozenset({'name', const.CONF_PRICE_SOURCE, const.CONF_TIBBER_TOKEN, const.CONF_WEATHER_ENTITY})
+P0274	cond	added	external_heat.py	295	account_provenance	not 0.0 < dt_h <= max_sample_h
+P0275	cond	added	external_heat.py	299	account_provenance	e is None or not wood_coupled(obs.plant)
+P0276	cond	added	external_heat.py	299	account_provenance	bool e is None or not wood_coupled(obs.plant)
+P0277	cond	added	external_heat.py	301	account_provenance	bool coupling or 0.0
+P0278	def	added	external_heat.py	305	_split_wood_energy	8 lines
+P0279	cond	added	external_heat.py	310	_split_wood_energy	e is None and wood_coupled(obs.plant)
+P0280	cond	added	external_heat.py	310	_split_wood_energy	bool e is None and wood_coupled(obs.plant)
+P0281	cond	added	external_heat.py	602	ExternalHeatDetector._decay	elapsed < 0.0
+P0282	cond	added	fault_hold.py	95	holding	bool latch.since is not None and utc_elapsed_seconds(now, latch.since) >= FAULT_HOLD_AFTER.total_seconds()
+P0283	cond	added	fault_log.py	43		TYPE_CHECKING
+P0284	def	added	flow_lift.py	147	_stored_window	10 lines
+P0285	cond	added	flow_lift.py	153	_stored_window	not isinstance(data, list) or not all((isinstance(x, (int, float)) and (not isinstance(x, bool)) and (0.0 <= x <= high) for x in data))
+P0286	cond	added	flow_lift.py	153	_stored_window	bool not isinstance(data, list) or not all((isinstance(x, (int, float)) and (not isinstance(x, bool)) and (0.0 <= x <= high) for x in data))
+P0287	cond	added	flow_lift.py	193	ChargeOffset.observe	0.0 <= lead <= FLOW_SUPPLY_MAX_C
+P0288	cond	added	flow_lift.py	269	CouplingShare.advance_wood	not 0.0 < dt_h <= max_h
+P0289	cond	added	flow_meter.py	254	house_meter_refusal	zone_bypasses_valve(params)
+P0290	cond	added	frost_hold.py	133	gate	supply_on(inp) is False
+P0291	cond	added	frost_hold.py	135	gate	supply_switch(inp) is not None
+P0292	cond	added	heat_price.py	95	_heat_cops	bool other_draws or ()
+P0293	cond	added	heat_price.py	99	_heat_cops	own > 0.0 and i < len(other)
+P0294	cond	added	heat_price.py	99	_heat_cops	bool own > 0.0 and i < len(other)
+P0295	def	added	heat_price.py	131	raw_heat_prices	17 lines
+P0296	cond	added	heat_price.py	143	raw_heat_prices	cooling or price is None or cop is None or (cop <= 0.0)
+P0297	cond	added	heat_price.py	143	raw_heat_prices	bool cooling or price is None or cop is None or (cop <= 0.0)
+P0298	cond	added	heat_price.py	161	heat_prices	raw is None
+P0299	const	added	hybrid_source.py	77	STATE_AVAILABILITY_UNKNOWN	'availability_unknown'
+P0300	const	widened	hybrid_source.py	79	STATES	(STATE_ACTIVE, STATE_STANDBY, STATE_NO_COST, REASON_DISABLED, REASON_MANUAL, REASON_COOLING, REASON_OFF, STATE_AVAILABILITY_UNKNOWN, REASON_STALE, STATE_REFUSED)
+P0301	cond	added	hybrid_source.py	440	_plan_metrics	raw is None
+P0302	cond	added	hybrid_source.py	543	sensor_value	not isinstance(block, Mapping) or not (status := block.get('status'))
+P0303	cond	added	hybrid_source.py	543	sensor_value	bool not isinstance(block, Mapping) or not (status := block.get('status'))
+P0304	cond	added	hybrid_source.py	545	sensor_value	status == REASON_UNKNOWN
+P0305	cond	added	issues.py	19		TYPE_CHECKING
+P0306	const	added	issues.py	29	_HOLDERS	WeakKeyDictionary()
+P0307	def	added	issues.py	32	_notice_holders	6 lines
+P0308	cond	added	issues.py	36	_notice_holders	except TypeError
+P0309	cond	added	issues.py	48	create_issue	entry_id is not None
+P0310	cond	added	issues.py	96	clear_issue	entry_id is None
+P0311	cond	added	issues.py	98	clear_issue	entry_id is not None
+P0312	cond	added	issues.py	100	clear_issue	not held
+P0313	cond	added	issues.py	102	clear_issue	mine is not None
+P0314	def	added	issues.py	111	note_plan_breaches	15 lines
+P0315	cond	added	issues.py	124	note_plan_breaches	breach
+P0316	def	moved	issues.py	128	release	16 lines
+P0317	cond	added	issues.py	138	release	except TypeError
+P0318	cond	added	issues.py	141	release	not held.get(entry_id, {'is_persistent': True}).get('is_persistent')
+P0319	def	added	issues.py	174	log_price_recovered	8 lines
+P0320	cond	added	issues.py	176	log_price_recovered	not cycles
+P0321	cond	added	issues.py	178	log_price_recovered	bridged
+P0322	const	widened	learning_freeze.py	136	_ADDITIVE	((REASON_AWAY, _AWAY_KINDS, lambda f, e: f.away), (REASON_AWAY_RECOVERY, frozenset({Sample.COMFORT}), lambda f, e: f.away_recovery), (REASON_HYBRID_SOURCE, frozenset({Sample.ROOM_AIR, Sample.OCCUPANCY, Sample.COMFORT, Sample.SPACE_HEAT, Sample.METERED_SPACE_HEAT, Sample.STORE}), lambda f, e: f.hybrid_source), (REASON_HYBRID_STORE_CHARGE, frozenset({Sample.PLANT, Sample.STORE}), lambda f, e: f.hybr
+P0323	cond	added	log_latch.py	23		TYPE_CHECKING
+P0324	def	added	log_latch.py	75	forget_entry	20 lines
+P0325	cond	added	log_latch.py	85	forget_entry	not held
+P0326	cond	added	log_latch.py	89	forget_entry	comp-if e is not entry and getattr(e, 'runtime_data', None) is not None
+P0327	cond	added	log_latch.py	88	forget_entry	entries is not None
+P0328	cond	added	log_latch.py	89	forget_entry	bool e is not entry and getattr(e, 'runtime_data', None) is not None
+P0329	cond	added	log_latch.py	93	forget_entry	not others or entry.entry_id in key or (not mine.isdisjoint((subject, subject.rpartition(':')[2])))
+P0330	cond	added	log_latch.py	93	forget_entry	bool not others or entry.entry_id in key or (not mine.isdisjoint((subject, subject.rpartition(':')[2])))
+P0331	def	moved	log_latch.py	97	_configured	13 lines
+P0332	cond	added	log_latch.py	101	_configured	left
+P0333	cond	added	log_latch.py	103	_configured	isinstance(value, Mapping)
+P0334	cond	added	log_latch.py	105	_configured	isinstance(value, (list, tuple))
+P0335	cond	added	log_latch.py	107	_configured	isinstance(value, str) and value
+P0336	cond	added	log_latch.py	107	_configured	bool isinstance(value, str) and value
+P0337	def	added	log_latch.py	112	async_call_held	11 lines
+P0338	cond	moved	log_latch.py	118	async_call_held	except Exception
+P0339	cond	added	mixing_valve.py	28		TYPE_CHECKING
+P0340	def	added	mixing_valve.py	82	buffer_modelled	3 lines
+P0341	cond	added	mixing_valve.py	84	buffer_modelled	bool bool(two_zone) or is_throttling(mode)
+P0342	cond	added	mixing_valve.py	247	ValveTarget.command	grid is not None
+P0343	const	widened	narrative.py	49	TEMPLATES	{'en': {'cheap_price': '{kwh} kWh in the cheapest hours for {cost} {currency}', 'comfort_floor': 'holding the minimum temperature took {kwh} kWh ({cost} {currency})', 'room_floor': 'lifting the floor for a room below its target took {kwh} kWh ({cost} {currency})', 'preheat_weather': 'pre-heating {kwh} kWh before colder weather ({cost} {currency})', 'scheduled': 'keeping the house at target took {k
+P0344	cond	added	narrative.py	232	group_by_reason	reason == REASON_SOLAR_SURPLUS and covered is not None
+P0345	cond	added	narrative.py	232	group_by_reason	bool reason == REASON_SOLAR_SURPLUS and covered is not None
+P0346	cond	added	narrative.py	233	group_by_reason	i < len(covered)
+P0347	cond	added	narrative.py	235	group_by_reason	kwh - solar > 1e-09
+P0348	cond	added	notifier.py	44		TYPE_CHECKING
+P0349	cond	added	notifier.py	242	floor_return_silence	utc_elapsed_seconds(now, since) < FLOOR_RETURN_SILENT_MINUTES * 60.0
+P0350	def	added	number_restore.py	73	async_release_on_off	5 lines
+P0351	cond	added	number_restore.py	76	async_release_on_off	stands_down_on_off(config) and (not fault_hold.held(entry))
+P0352	cond	added	number_restore.py	76	async_release_on_off	bool stands_down_on_off(config) and (not fault_hold.held(entry))
+P0353	cond	added	open_meteo.py	203	_parse_block	value is None or value < 0.0 or value > max_value
+P0354	cond	added	open_meteo.py	203	_parse_block	bool value is None or value < 0.0 or value > max_value
+P0355	cond	added	open_meteo.py	206	_parse_block	parsed is None
+P0356	def	added	open_meteo.py	526	overlay_humidity_snow	18 lines
+P0357	cond	added	open_meteo.py	534	overlay_humidity_snow	client is None or not client.available
+P0358	cond	added	open_meteo.py	534	overlay_humidity_snow	bool client is None or not client.available
+P0359	cond	moved	open_meteo.py	538	overlay_humidity_snow	rh is not None
+P0360	cond	added	open_meteo.py	540	overlay_humidity_snow	math.isnan(rh_val)
+P0361	cond	moved	open_meteo.py	542	overlay_humidity_snow	snow is not None
+P0362	const	added	payload.py	85	REASON_IDLE_SILENT_MODE	'idle_silent_mode'
+P0363	const	added	payload.py	86	REASON_IDLE_CAPACITY	'idle_capacity'
+P0364	const	widened	payload.py	147	IDLE_REASONS	frozenset({REASON_IDLE, REASON_IDLE_OTHER, REASON_IDLE_FUSE, REASON_IDLE_SILENT_MODE, REASON_IDLE_CAPACITY, REASON_IDLE_SOLAR, REASON_IDLE_DEARER, REASON_IDLE_COASTING, REASON_PUMP_MODE, REASON_BLOCK})
+P0365	def	added	payload.py	154	mark_cap_reasons	8 lines
+P0366	cond	added	payload.py	156	mark_cap_reasons	cap_reasons is None
+P0367	cond	added	payload.py	159	mark_cap_reasons	r == REASON_IDLE_FUSE and i < len(cap_reasons) and cap_reasons[i]
+P0368	cond	added	payload.py	159	mark_cap_reasons	bool r == REASON_IDLE_FUSE and i < len(cap_reasons) and cap_reasons[i]
+P0369	cond	added	plan_slots.py	26		TYPE_CHECKING
+P0370	def	moved	plan_slots.py	30	_aligned	7 lines
+P0371	cond	added	plan_slots.py	33	_aligned	values is None
+P0372	cond	added	plan_slots.py	34	_aligned	m
+P0373	def	added	plan_slots.py	39	_draw_and_surplus	5 lines
+P0374	cond	added	plan_slots.py	42	_draw_and_surplus	space is None
+P0375	def	added	plan_slots.py	46	solar_share	4 lines
+P0376	def	added	plan_slots.py	52	price_basis	5 lines
+P0377	cond	added	plan_slots.py	54	price_basis	not getattr(result, 'pv_surplus', None)
+P0378	def	added	plan_slots.py	59	paid_prices	12 lines
+P0379	cond	added	plan_slots.py	65	paid_prices	not getattr(result, 'pv_surplus', None)
+P0380	def	added	plan_slots.py	73	spend	3 lines
+P0381	def	added	plan_slots.py	78	restate_dhw_cost	9 lines
+P0382	cond	added	plan_slots.py	84	restate_dhw_cost	result.combi_dhw_fraction is None and result.pv_surplus and result.dhw_power_schedule
+P0383	cond	added	plan_slots.py	84	restate_dhw_cost	bool result.combi_dhw_fraction is None and result.pv_surplus and result.dhw_power_schedule
+P0384	cond	added	plan_step.py	73	covering_index	isinstance(now, datetime)
+P0385	cond	added	plan_step.py	74	covering_index	key is None
+P0386	cond	added	plan_step.py	80	covering_index	key is None
+P0387	cond	added	plan_step.py	85	covering_index	point < start + span
+P0388	def	added	plan_step.py	101	planned_value	5 lines
+P0389	cond	moved	plan_step.py	104	planned_value	bool getattr(result, attr, None) or []
+P0390	cond	moved	plan_step.py	105	planned_value	i is not None and i < len(points)
+P0391	cond	moved	plan_step.py	105	planned_value	bool i is not None and i < len(points)
+P0392	cond	added	price_tiles.py	149	take	0.0 <= utc_elapsed_seconds(now, turn.steady_taken) < STEADY_REFRESH_HOURS * 3600.0
+P0393	def	added	price_tiles.py	253	tile_base	14 lines
+P0394	cond	added	price_tiles.py	262	tile_base	not band or 'target_temp' not in overrides
+P0395	cond	added	price_tiles.py	262	tile_base	bool not band or 'target_temp' not in overrides
+P0396	cond	added	price_tiles.py	265	tile_base	comp-if key in overrides
+P0397	cond	added	price_tiles.py	322	_aware	bool isinstance(stamp, str) and (when := stored_instant(stamp, naive_zone=None)) is not None and (when.tzinfo is not None)
+P0398	def	added	pump_mode.py	224	cooling_spellings	3 lines
+P0399	cond	added	pump_mode.py	226	cooling_spellings	comp-if MODES[key].cooling
+P0400	def	added	pump_signals.py	207	PumpElectricHeat.split_draw	13 lines
+P0401	cond	added	pump_signals.py	214	PumpElectricHeat.split_draw	not self.resistive_heat
+P0402	cond	added	pump_signals.py	216	PumpElectricHeat.split_draw	self.backup_heater is True and self.dhw_booster is True
+P0403	cond	added	pump_signals.py	216	PumpElectricHeat.split_draw	bool self.backup_heater is True and self.dhw_booster is True
+P0404	cond	added	pump_signals.py	219	PumpElectricHeat.split_draw	self.backup_heater is True
+P0405	const	added	pump_signals.py	648	_BOOSTER_UNSUBS	WeakKeyDictionary()
+P0406	def	added	pump_signals.py	651	record_immersion	4 lines
+P0407	def	added	pump_signals.py	657	booster_rising_edge	3 lines
+P0408	cond	added	pump_signals.py	659	booster_rising_edge	bool parse_bool(old_raw) is False and parse_bool(new_raw) is True
+P0409	def	added	pump_signals.py	662	watch_booster	20 lines
+P0410	cond	added	pump_signals.py	666	watch_booster	not entity_id or entry in _BOOSTER_UNSUBS
+P0411	cond	added	pump_signals.py	666	watch_booster	bool not entity_id or entry in _BOOSTER_UNSUBS
+P0412	def	moved	pump_signals.py	670	watch_booster._on_event	9 lines
+P0413	cond	added	pump_signals.py	674	watch_booster._on_event	booster_rising_edge(old_raw, new_raw)
+P0414	cond	added	pump_signals.py	677	watch_booster._on_event	parse_bool(new_raw) is False
+P0415	def	added	pump_signals.py	684	detach_booster	5 lines
+P0416	cond	added	pump_signals.py	687	detach_booster	slot is not None and slot[0] is not None
+P0417	cond	added	pump_signals.py	687	detach_booster	bool slot is not None and slot[0] is not None
+P0418	def	added	pump_signals.py	691	claim_cycle_booster_edge	8 lines
+P0419	cond	added	pump_signals.py	694	claim_cycle_booster_edge	slot is None
+P0420	cond	added	pump_signals.py	696	claim_cycle_booster_edge	dhw_booster is False
+P0421	cond	added	pump_signals.py	698	claim_cycle_booster_edge	bool started and (not slot[1])
+P0422	def	added	quick_setup.py	173	tank_answers	25 lines
+P0423	cond	added	quick_setup.py	185	tank_answers	comp-if (answer := bool(answers.get(field, SHIPPED_ANSWERS[field]))) != said[field]
+P0424	cond	added	quick_setup.py	188	tank_answers	FIELD_BUFFER_TANK in changed
+P0425	cond	added	quick_setup.py	190	tank_answers	changed[FIELD_BUFFER_TANK]
+P0426	cond	added	quick_setup.py	192	tank_answers	changed.get(FIELD_WOOD_BUFFER_TANK)
+P0427	cond	added	quick_setup.py	194	tank_answers	FIELD_WOOD_BUFFER_TANK in changed
+P0428	cond	added	quick_setup.py	196	tank_answers	comp-if current.get(key) is not None
+P0429	cond	added	repairs.py	11		TYPE_CHECKING
+P0430	cond	added	replay_doc.py	121	_pv_time	except OverflowError
+P0431	cond	added	replay_doc.py	306	numeric	except (ValueError, OverflowError)
+P0432	def	added	room_history.py	262	drop_ahead	13 lines
+P0433	cond	added	room_history.py	312	_correlations	not calls
+P0434	cond	added	room_record.py	26		TYPE_CHECKING
+P0435	const	widened	room_record.py	29	__all__	['House', 'async_flush', 'async_note_and_refresh', 'async_note_cycle', 'async_refresh_report', 'identifiability_report', 'record_of', 'report_of']
+P0436	def	added	room_record.py	58	_new_record	10 lines
+P0437	def	moved	room_record.py	63	_new_record._stop	2 lines
+P0438	cond	added	room_record.py	89	_load	rec.loaded
+P0439	cond	added	room_record.py	92	_load	(ahead := drop_ahead(rec.history, int(now.timestamp()) // 60))
+P0440	def	moved	room_record.py	116	_refresh	4 lines
+P0441	def	added	room_record.py	122	async_refresh_report	6 lines
+P0442	cond	added	room_record.py	126	async_refresh_report	(rec := _RECORDS.get(coord)) is not None and rec.loaded
+P0443	cond	added	room_record.py	126	async_refresh_report	bool (rec := _RECORDS.get(coord)) is not None and rec.loaded
+P0444	def	added	room_record.py	130	async_note_and_refresh	7 lines
+P0445	def	added	room_record.py	139	_flush	4 lines
+P0446	cond	added	room_record.py	141	_flush	rec.loaded and rec.unsaved
+P0447	cond	added	room_record.py	141	_flush	bool rec.loaded and rec.unsaved
+P0448	cond	added	room_record.py	148	async_flush	rec is not None
+P0449	cond	added	room_record.py	155	report_of	rec is not None and rec.loaded and (rec.cached is not None)
+P0450	cond	added	room_record.py	155	report_of	bool rec is not None and rec.loaded and (rec.cached is not None)
+P0451	def	added	room_source.py	716	learned_payload	3 lines
+P0452	cond	added	room_source.py	718	learned_payload	comp-if (learned := _dump_learned(st))
+P0453	def	added	room_source.py	721	restore_learned	6 lines
+P0454	cond	added	room_source.py	726	restore_learned	isinstance(rec, Mapping)
+P0455	cond	added	running_signal.py	95	source.reader	meter
+P0456	const	added	runs.py	43	SUPPLY_SETTLE_S	45.0
+P0457	def	moved	runs.py	62	switch_age	10 lines
+P0458	cond	moved	runs.py	70	switch_age	since is None
+P0459	cond	added	runs.py	71	switch_age	age_s < 0
+P0460	def	added	runs.py	74	supply_settled	5 lines
+P0461	cond	added	runs.py	78	supply_settled	bool on is True and (age is None or age.total_seconds() >= SUPPLY_SETTLE_S)
+P0462	const	widened	sensor.py	61	_SensorMixinBase	HeatPumpOptimizerEntity
+P0463	cond	added	sensor.py	456	OptimizationModeSensor.native_value	bool _as_str(self.coordinator.data.get('mode')) or None
+P0464	cond	added	sensor.py	472	OptimizationStatusSensor.extra_state_attributes	not (data := self._data())
+P0465	cond	added	sensor.py	923	HeatPumpActionSensor.native_value	bool _as_str(action_mode(_mapping(self.coordinator.data.get('current_action', {})))) or None
+P0466	const	added	sensor.py	1357	PREDICTIVE_INSIGHT_STATES	('no_forecast', 'solar_anticipation', 'pre_heating', 'normal')
+P0467	cond	added	sensor.py	1623	_PlanSensorBase.extra_state_attributes	bool plan_breach.breach_of(data, self._plan_kind) or {}
+P0468	cond	added	sensor.py	1630	_PlanSensorBase.extra_state_attributes	comp-if k in plan
+P0469	cond	added	sensor.py	2092	ModelStatusSensor.extra_state_attributes	bool install.measured_power or install.measured_heat
+P0470	const	added	services.py	143	_DAY_START_HOUR	vol.All(vol.Coerce(int), vol.Range(min=0, max=23))
+P0471	const	added	services.py	144	_DAY_END_HOUR	vol.All(vol.Coerce(int), vol.Range(min=0, max=24))
+P0472	const	added	services.py	145	_UNIT_FRACTION	_float_range(0.0, 1.0)
+P0473	const	widened	services.py	149	SERVICE_SCHEMA_SIMULATE_PLAN	vol.Schema({vol.Optional('target_temp'): _COMFORT_TEMP_C, vol.Optional('min_temp'): _float_range(*option_range(CONF_MIN_TEMP)), vol.Optional('max_temp'): _float_range(*option_range(CONF_MAX_TEMP)), vol.Optional('comfort_temp_day'): _COMFORT_TEMP_C, vol.Optional('comfort_temp_night'): _float_range(*option_range(CONF_COMFORT_TEMP_NIGHT)), vol.Optional('comfort_weight'): _float_range(*option_range(CO
+P0474	const	widened	services.py	231	SERVICE_SCHEMA_ASSIGN_ENTITY	vol.Schema({vol.Required('key'): vol.In(sorted(setup_slots.ASSIGNABLE_KEYS)), vol.Required('entity_id'): cv.string, vol.Optional('entry_id'): cv.string, vol.Optional('manual_setpoint'): _float_range(0, 30)})
+P0475	const	widened	services.py	252	SERVICE_SCHEMA_APPLY_TOPOLOGY	vol.Schema({vol.Optional('layout'): vol.In(sorted((k for k, v in topology.LAYOUTS.items() if v.selectable))), vol.Optional('positions'): vol.Schema({vol.In(sorted(topology.POSITION_PLACES)): vol.All([vol.Coerce(float)], vol.Length(min=2, max=2))}), vol.Optional('entry_id'): cv.string, vol.Optional('dhw'): cv.boolean, vol.Optional('wood'): cv.boolean, **_PLUMBING_FIELDS})
+P0476	const	widened	services.py	277	SERVICE_SCHEMA_APPLY_SCHEDULE	vol.Schema({vol.Optional('day_start_hour'): _DAY_START_HOUR, vol.Optional('day_end_hour'): _DAY_END_HOUR, vol.Optional('dhw_windows'): cv.string, vol.Optional('quiet_silent_windows'): cv.string, vol.Optional('quiet_off_windows'): cv.string, vol.Optional('silent_mode_power_fraction'): _UNIT_FRACTION, vol.Optional('comfort_temp_day'): _COMFORT_TEMP_C, vol.Optional(CONF_DHW_SETPOINT): _DHW_SETPOINT_C
+P0477	const	added	services.py	386	_THERMAL_MASS	_float_range(THERMAL_MASS_FLOOR, 200)
+P0478	cond	added	services.py	481	_simulate_refused	len({a['error'] for a in errors.values()}) == 1
+P0479	cond	added	services.py	485	_simulate_refused	error in known
+P0480	const	added	services.py	489	_NOT_RUN	('no_prices', 'sign_in_refused', 'solve_failed')
+P0481	def	added	services.py	492	not_run_error	10 lines
+P0482	cond	added	services.py	500	not_run_error	len(reasons) == 1
+P0483	cond	added	services.py	501	not_run_error	reason in _NOT_RUN
+P0484	def	added	services.py	504	_refused	5 lines
+P0485	const	widened	services.py	538	SERVICE_SCHEMA_SET_THERMAL_PARAMS	vol.Schema({vol.Optional('house_thermal_mass'): _THERMAL_MASS, vol.Optional('house_heat_loss_coefficient'): _positive(10), vol.Optional('slab_thermal_mass'): _THERMAL_MASS, vol.Optional('slab_heat_transfer'): _positive(50), vol.Optional('heat_pump_cop_nominal'): _float_range(1.0, 8.0), vol.Optional('upper_floor_thermal_mass'): _THERMAL_MASS, vol.Optional('lower_floor_thermal_mass'): _THERMAL_MASS,
+P0486	def	added	services.py	972	_refuse_shared_entity	20 lines
+P0487	def	added	services.py	978	_refuse_shared_entity.shared	2 lines
+P0488	cond	added	services.py	979	_refuse_shared_entity.shared	comp-if code == 'room_source_entity_shared'
+P0489	cond	added	services.py	983	_refuse_shared_entity	shared({**stored, key: entity_id}) - shared(stored)
+P0490	cond	added	services.py	984	_refuse_shared_entity	comp-if v == entity_id and k != key
+P0491	cond	added	services.py	984	_refuse_shared_entity	bool v == entity_id and k != key
+P0492	cond	added	services.py	1046	handle_assign_entity	raw
+P0493	cond	added	services.py	1060	handle_assign_entity	unique_id in taken
+P0494	cond	added	services.py	1062	handle_assign_entity	except AbortFlow
+P0495	cond	added	services.py	1069	handle_assign_entity	unique_id is not None
+P0496	def	added	services.py	1102	_layout_in_force	19 lines
+P0497	cond	added	services.py	1105	_layout_in_force	layout is None
+P0498	cond	added	services.py	1107	_layout_in_force	topology_layout_valid(layout, two_zone=p.two_zone_enabled, throttling=mixing_valve.is_throttling(p.mixing_valve_mode), wood_probe=p.wood_tank_configured)
+P0499	cond	added	services.py	1150	handle_apply_topology	comp-if field in call.data
+P0500	cond	added	services.py	1152	handle_apply_topology	layout
+P0501	cond	added	services.py	1153	handle_apply_topology	not written and positions is None
+P0502	cond	added	services.py	1153	handle_apply_topology	bool not written and positions is None
+P0503	cond	added	services.py	1166	handle_apply_topology	toggles.get(CONF_DHW_ENABLED) and {**entry.data, **options}.get(CONF_DHW_TANK_VOLUME) is None
+P0504	cond	added	services.py	1166	handle_apply_topology	bool toggles.get(CONF_DHW_ENABLED) and {**entry.data, **options}.get(CONF_DHW_TANK_VOLUME) is None
+P0505	cond	added	services.py	1397	handle_apply_manual_plan	data.get('dhw_slots')
+P0506	cond	added	services.py	1399	handle_apply_manual_plan	override.requested_expires_at is not None
+P0507	cond	added	services.py	1479	handle_restore_snapshot	except HomeAssistantError
+P0508	cond	added	services.py	1480	handle_restore_snapshot	bool undo_refused or err
+P0509	cond	added	services.py	1482	handle_restore_snapshot	applied
+P0510	cond	added	services.py	1483	handle_restore_snapshot	undo_refused is not None
+P0511	cond	added	services.py	1487	handle_restore_snapshot	from_refit
+P0512	const	added	setpoint_check.py	34	ISSUE_DHW_MAX	'dhw_setpoint_maximum_too_low'
+P0513	def	added	setpoint_check.py	216	_dhw_maximum	21 lines
+P0514	cond	added	setpoint_check.py	225	_dhw_maximum	grid is None or grid.high_c is None
+P0515	cond	added	setpoint_check.py	225	_dhw_maximum	bool grid is None or grid.high_c is None
+P0516	cond	added	setpoint_check.py	229	_dhw_maximum	bool bool(params.dhw_enabled) and top_c is not None and (top_c < floor - MIXING_VALVE_WRITE_EPSILON)
+P0517	cond	added	setpoint_check.py	232	_dhw_maximum	top_c is None
+P0518	const	added	settings_index.py	147	REFUSED_PLACEHOLDER	'refused_fields'
+P0519	const	added	settings_index.py	148	_NAMING_ERRORS	frozenset({'stored_value_out_of_range', 'scenario_invalid_number'})
+P0520	def	added	settings_index.py	151	named_range	10 lines
+P0521	cond	added	settings_index.py	154	named_range	low is not None and high is not None
+P0522	cond	added	settings_index.py	154	named_range	bool low is not None and high is not None
+P0523	cond	added	settings_index.py	156	named_range	low is not None or high is not None
+P0524	cond	added	settings_index.py	156	named_range	bool low is not None or high is not None
+P0525	cond	added	settings_index.py	157	named_range	low is not None
+P0526	cond	added	settings_index.py	159	named_range	options
+P0527	cond	added	settings_index.py	160	named_range	unit
+P0528	def	added	settings_index.py	163	refused_fields	19 lines
+P0529	cond	added	settings_index.py	171	refused_fields	isinstance(flow, OptionsFlow)
+P0530	cond	added	settings_index.py	174	refused_fields	errors.get((key := str(marker))) not in _NAMING_ERRORS
+P0531	cond	added	settings_index.py	177	refused_fields	bool async_get_cached_translations(flow.hass, flow.hass.config.language, flow_type, DOMAIN).get(f'{path}data.{key}') or key
+P0532	cond	added	settings_index.py	179	refused_fields	isinstance(widget, selector.NumberSelector)
+P0533	cond	added	settings_index.py	181	refused_fields	named
+P0534	def	moved	settings_index.py	200	_fields	11 lines
+P0535	cond	added	settings_index.py	300	render	section
+P0536	def	added	silent_mode.py	96	level_floor_kw	4 lines
+P0537	cond	added	silent_mode.py	99	level_floor_kw	levels_clamped(config)
+P0538	def	added	slab_seed.py	123	_slab_circuit	14 lines
+P0539	cond	added	slab_seed.py	127	_slab_circuit	comp-if group.emitter_kind == 'slab'
+P0540	cond	added	slab_seed.py	128	_slab_circuit	slabs and state.zone_temperatures is not None
+P0541	cond	added	slab_seed.py	128	_slab_circuit	bool slabs and state.zone_temperatures is not None
+P0542	cond	added	slab_seed.py	134	_slab_circuit	bool params.two_zone_enabled and (not params.nzone_active)
+P0543	cond	added	slab_seed.py	136	_slab_circuit	floors
+P0544	cond	added	slab_seed.py	152	kept	not isinstance(raw_at, str) or (at := stored_instant(raw_at)) is None
+P0545	cond	added	slab_seed.py	152	kept	bool not isinstance(raw_at, str) or (at := stored_instant(raw_at)) is None
+P0546	const	added	slot_drivers.py	45	WEATHER_PREHEAT_LOOKAHEAD_H	12.0
+P0547	const	added	slot_drivers.py	47	PREHEAT_MIN_ROOM_RISE_C	0.01
+P0548	def	added	slot_drivers.py	50	stores_heat	6 lines
+P0549	def	added	slot_drivers.py	58	solar_steps	7 lines
+P0550	cond	added	slot_drivers.py	61	solar_steps	surplus is not None
+P0551	class	added	slot_drivers.py	67	WeatherOutlook	6 lines
+P0552	def	added	slot_drivers.py	75	harsher_ahead	27 lines
+P0553	cond	added	slot_drivers.py	88	harsher_ahead	outdoor is None or targets is None
+P0554	cond	added	slot_drivers.py	88	harsher_ahead	bool outdoor is None or targets is None
+P0555	cond	added	slot_drivers.py	123	away_floor_drops	config.away_until is None or config.in_force_at(t) is not config
+P0556	cond	added	slot_drivers.py	124	away_floor_drops	bool config.away_until is None or config.in_force_at(t) is not config
+P0557	cond	added	supply_hold.py	139	tank_reason	bool getattr(params, 'dhw_enabled', False) and float(inp.state.dhw_temperature) < float(params.dhw_store.store_temp_for_tap(params.dhw_min_temp))
+P0558	cond	added	supply_hold.py	152	_held_for	reads_on is None or reads_on is value
+P0559	cond	added	supply_hold.py	152	_held_for	bool reads_on is None or reads_on is value
+P0560	cond	added	supply_hold.py	178	_ends_soon	utc_elapsed_seconds(nxt, now) >= MIN_RUN.total_seconds() or step_supply(inp, boosts, nxt) is not False
+P0561	cond	added	supply_hold.py	178	_ends_soon	bool utc_elapsed_seconds(nxt, now) >= MIN_RUN.total_seconds() or step_supply(inp, boosts, nxt) is not False
+P0562	cond	added	supply_hold.py	292	return_heating	last is not None and (not held.return_unheld) and (utc_elapsed_seconds(now, last) >= ECHO_GRACE_S)
+P0563	cond	added	supply_hold.py	292	return_heating	bool last is not None and (not held.return_unheld) and (utc_elapsed_seconds(now, last) >= ECHO_GRACE_S)
+P0564	cond	added	supply_hold.py	297	return_heating	entity.split('.', 1)[0] not in pump_mode.WRITABLE_DOMAINS or key is None or (last is not None and utc_elapsed_seconds(now, last) < RETRY_MINUTES * 60.0) or fault_hold.consult(entry, inp, now)
+P0565	cond	added	supply_hold.py	297	return_heating	bool entity.split('.', 1)[0] not in pump_mode.WRITABLE_DOMAINS or key is None or (last is not None and utc_elapsed_seconds(now, last) < RETRY_MINUTES * 60.0) or fault_hold.consult(entry, inp, now)
+P0566	def	added	supply_hold.py	301	return_heating.return_to_heat	5 lines
+P0567	cond	added	switch.py	109	OptimizerEnableSwitch.async_turn_on	self.is_on

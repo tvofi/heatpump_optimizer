@@ -1,0 +1,42 @@
+ heatpump-optimizer-card  v11.1.0 
+ heatpump-optimizer-card  v11.1.0 
+#cells 992 plants 167 arms 18
+UNTOUCHED				0	0	0	2599		
+ heatpump-optimizer-card  v11.1.0 
+NULL same source again				0	0	0	2599		
+ heatpump-optimizer-card  v11.1.0 
+B1 split 1 (two tanks + combi)		processInsertManifolds		13	13	0	2638	two_tank_4way	collinear:13
+ heatpump-optimizer-card  v11.1.0 
+B2 split 2a+2b (top tee)		processInsertManifolds		77	77	0	2841	single_tank_valve+valve_upper_direct_slab	collinear:77 boxHit:58 label:24
+ heatpump-optimizer-card  v11.1.0 
+B3 split 3 (bottom tee)		processInsertManifolds		53	53	0	2790	single_tank_valve+valve_upper_direct_slab	collinear:53
+ heatpump-optimizer-card  v11.1.0 
+B4 split 4+4b (valve return tee)		processInsertManifolds		119	119	13	2242	two_tank_4way	collinear:119 jdeg:13
+ heatpump-optimizer-card  v11.1.0 
+B5 split 5 (degree bound)		processInsertManifolds		4	4	4	2603	valve_upper_direct_slab	collinear:4 jdeg:4
+ heatpump-optimizer-card  v11.1.0 
+B6 splits 3 and 4, split 5 alone bounds		processInsertManifolds		172	172	13	2433	two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:172 jdeg:13
+ heatpump-optimizer-card  v11.1.0 
+B7 all five splits		processInsertManifolds		196	196	147	2902	two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:196 jdeg:147 boxHit:56 label:28
+ heatpump-optimizer-card  v11.1.0 
+B8 catch-all tee		processInsertManifolds		0	0	0	2599		
+ heatpump-optimizer-card  v11.1.0 
+B9 named nozzle tees, catch-all alone		processInsertManifolds		866	866	0	4301	no_valve+single_tank_valve+valve_upper_direct_slab	collinear:866 boxHit:123 label:798
+ heatpump-optimizer-card  v11.1.0 
+B10 all manifold work		processNetwork		985	985	985	3653	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:985 label:492 fanInOut:866 jdeg:119 boxHit:711
+ heatpump-optimizer-card  v11.1.0 
+B11 joined tanks: j_c already-teed branch		processCouple		3	3	0	2602	two_tank_4way	collinear:3
+ heatpump-optimizer-card  v11.1.0 
+B12 joined tanks: j_bottom branch		processCouple		2	2	2	2603	two_tank_4way	collinear:2 jdeg:2
+ heatpump-optimizer-card  v11.1.0 
+B13 joined tanks: the old generic tee and j_inlet		processCouple		0	0	0	2599		
+ heatpump-optimizer-card  v11.1.0 
+B14 every hint of the rules table		processTagRouting		992	992	0	4219	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:992 label:989 boxHit:942
+ heatpump-optimizer-card  v11.1.0 
+B15 every junction anchor of the table		processTagRouting		992	966	0	4956	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:883 boxHit:482 label:847
+ heatpump-optimizer-card  v11.1.0 
+B16 all routing tags		processTagRouting		992	992	0	5299	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:992 boxHit:544 label:940
+ heatpump-optimizer-card  v11.1.0 
+B17 trailing per-pipe overrides after the table		processTagRouting		806	172	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	collinear:172
+ heatpump-optimizer-card  v11.1.0 
+NULL-PLANT needless branch		processTagRouting		0	0	0	2599		

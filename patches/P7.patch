@@ -1,0 +1,13 @@
+diff --git a/custom_components/heatpump_optimizer/quiet_windows.py b/custom_components/heatpump_optimizer/quiet_windows.py
+index 834d9799f3..05495a76d6 100644
+--- a/custom_components/heatpump_optimizer/quiet_windows.py
++++ b/custom_components/heatpump_optimizer/quiet_windows.py
+@@ -535,7 +535,7 @@ def compose(
+     silent_steps = actions == ACTION_SILENT
+     if bool(np.any(silent_steps)):
+         cap = silent_cap_kw(config, get_state, p_max, reader=reader)
+-        if cap is not None and silent_mode.level_floor_kw(config) <= cap < float(p_max):
++        if cap is not None and cap < float(p_max):
+             own = np.full(n_steps, float(p_max), dtype=float)
+             own[silent_steps] = float(cap)
+             caps, reasons = tighten_caps(caps_extra, cap_reasons, own, REASON_IDLE_SILENT_MODE)

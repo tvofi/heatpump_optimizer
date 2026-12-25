@@ -1,0 +1,13 @@
+diff --git a/custom_components/heatpump_optimizer/open_meteo.py b/custom_components/heatpump_optimizer/open_meteo.py
+index be54aa54fb..102f5ab5d0 100644
+--- a/custom_components/heatpump_optimizer/open_meteo.py
++++ b/custom_components/heatpump_optimizer/open_meteo.py
+@@ -537,7 +537,7 @@ def overlay_humidity_snow(
+         rh = client.humidity_for(step_start, step)
+         if rh is not None:
+             rh_val = float(rh)
+-            humidity[i] = rh_val if math.isnan(rh_val) else min(100.0, max(0.0, rh_val))
++            humidity[i] = min(100.0, max(0.0, rh_val))
+         snow = client.snowfall_for(step_start, step)
+         if snow is not None:
+             snowfall[i] = max(0.0, float(snow))

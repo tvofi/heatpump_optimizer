@@ -1,0 +1,1345 @@
+arm	line	function	text	cells_changed	cells_with_defect	cells_off_convention	crossings	layouts	kinds
+cond=false	18572	processVesselSize	Number.isFinite(litres)	942	193	0	2938	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	collinear:193
+cond=true	18572	processVesselSize	Number.isFinite(litres)	0	0	0	2599		
+left of &&	18742	processTankHasCoil	p.kind === "wood_tank" && (p.ports || []).includes("coil_in")	540	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+left of ||	18742	processTankHasCoil	p.exchanger === "coil" || p.variant === "internal_coil"	18	0	0	2599	single_tank_valve+two_tank_4way+valve_upper_direct_slab	
+left of ||	18742	processTankHasCoil	p.exchanger === "coil" || p.variant === "internal_coil" || (p.kind === "wood_tank" && (p.ports || []).includes("coil_in"))	23	0	0	2599	two_tank_4way	
+left of ||	18742	processTankHasCoil	p.ports || []	0	0	0	2599		
+right of &&	18742	processTankHasCoil	p.kind === "wood_tank" && (p.ports || []).includes("coil_in")	50	0	0	2599	single_tank_valve+two_tank_4way+valve_upper_direct_slab+no_valve	
+right of ||	18742	processTankHasCoil	p.exchanger === "coil" || p.variant === "internal_coil" || (p.kind === "wood_tank" && (p.ports || []).includes("coil_in"))	770	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+right of ||	18742	processTankHasCoil	p.ports || []	23	0	0	2599	two_tank_4way	
+right of ||	18742	processTankHasCoil	p.exchanger === "coil" || p.variant === "internal_coil"	752	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+left of ||	18746	processWholeMeter	plant.meter_leg === "common" || !plant.parts.some((p) => p.kind === "diverter")	0	0	0	2599		
+right of ||	18746	processWholeMeter	plant.meter_leg === "common" || !plant.parts.some((p) => p.kind === "diverter")	0	0	0	2599		
+cond=false	18762	processLevelBar	vertical	942	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	18762	processLevelBar	vertical	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	18763	processLevelBar	val === null	0	0	0	2599		
+cond=true	18763	processLevelBar	val === null	942	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=false	18767	processLevelBar	f <= 0	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	18767	processLevelBar	f <= 0	942	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=false	18768	processLevelBar	vertical	942	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	18768	processLevelBar	vertical	0	0	0	2599		
+cond=false	18778	processPlace	part.kind === "buffer" && plant	620	152	0	2596	no_valve+two_tank_4way	boxHit:152
+cond=true	18778	processPlace	part.kind === "buffer" && plant	0	0	0	2599		
+left of &&	18778	processPlace	part.kind === "buffer" && plant	0	0	0	2599		
+right of &&	18778	processPlace	part.kind === "buffer" && plant	0	0	0	2599		
+cond=false	18780	processPlace	mv && mv.ways === 4 && row.portsTwoTank	126	0	0	2599	two_tank_4way	
+cond=true	18780	processPlace	mv && mv.ways === 4 && row.portsTwoTank	866	761	0	2596	no_valve+single_tank_valve+valve_upper_direct_slab	boxHit:152 collinear:609
+left of &&	18780	processPlace	mv && mv.ways === 4	372	316	0	2599	single_tank_valve+valve_upper_direct_slab	collinear:316
+left of &&	18780	processPlace	mv && mv.ways === 4 && row.portsTwoTank	0	0	0	2599		
+right of &&	18780	processPlace	mv && mv.ways === 4 && row.portsTwoTank	866	761	0	2596	no_valve+single_tank_valve+valve_upper_direct_slab	boxHit:152 collinear:609
+right of &&	18780	processPlace	mv && mv.ways === 4	494	494	0	2102	no_valve	throw:494
+cond=false	18783	processPlace	!mv && row.portsNoValve	494	152	0	2596	no_valve	boxHit:152
+cond=true	18783	processPlace	!mv && row.portsNoValve	372	94	0	2693	single_tank_valve+valve_upper_direct_slab	collinear:94
+left of &&	18783	processPlace	!mv && row.portsNoValve	0	0	0	2599		
+right of &&	18783	processPlace	!mv && row.portsNoValve	372	94	0	2693	single_tank_valve+valve_upper_direct_slab	collinear:94
+cond=false	18791	processPlace	over.w	268	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	18791	processPlace	over.w	992	992	0	848	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	not:992
+cond=false	18792	processPlace	!place.vessel	992	991	0	3184	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:578 boxHit:750 overlap:832 label:816
+cond=true	18792	processPlace	!place.vessel	942	942	0	1083	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	no:892 not:942 boxHit:3 label:3
+cond=false	18794	processPlace	place.mid	860	860	0	2592	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	not:860
+cond=true	18794	processPlace	place.mid	820	820	0	2581	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	not:820
+left of ||	18796	processPlace	row.portsAt || {}	724	724	0	630	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	throw:724
+right of ||	18796	processPlace	row.portsAt || {}	892	892	0	2581	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	no:892 boxHit:3 label:3
+cond=false	18809	processNetwork	j.side === "return"	0	0	0	2599		
+cond=true	18809	processNetwork	j.side === "return"	0	0	0	2599		
+left of &&	18848	processNetwork	dhw && pdhw	0	0	0	2599		
+left of &&	18848	processNetwork	dhw && pdhw && (dhw.ports || []).includes("recirc_in")	0	0	0	2599		
+left of ||	18848	processNetwork	dhw.ports || []	0	0	0	2599		
+right of &&	18848	processNetwork	dhw && pdhw && (dhw.ports || []).includes("recirc_in")	172	172	0	2223	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	throw:172
+right of &&	18848	processNetwork	dhw && pdhw	0	0	0	2599		
+right of ||	18848	processNetwork	dhw.ports || []	3	0	3	2599	no_valve+two_tank_4way	deg:3
+cond=false	18859	processNetwork	part.id === "dhw_tank" && hasVvcLoop	3	0	3	2599	no_valve+two_tank_4way	deg:3
+cond=true	18859	processNetwork	part.id === "dhw_tank" && hasVvcLoop	817	817	0	3297	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	collinear:817 boxHit:817 no:817
+left of &&	18859	processNetwork	part.id === "dhw_tank" && hasVvcLoop	817	817	0	3297	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	collinear:817 boxHit:817 no:817
+right of &&	18859	processNetwork	part.id === "dhw_tank" && hasVvcLoop	0	0	0	2599		
+left of ||	18880	processCouple	processPlace(p, plant) || {}	0	0	0	2599		
+right of ||	18880	processCouple	processPlace(p, plant) || {}	5	0	0	2592	two_tank_4way	
+cond=false	18890	processCouple	jc && jbb && hasSeg(segs, jc.id, bottoms[0]) && hasSeg(segs, jbb.id, bottoms[1])	3	3	0	2602	two_tank_4way	collinear:3
+cond=true	18890	processCouple	jc && jbb && hasSeg(segs, jc.id, bottoms[0]) && hasSeg(segs, jbb.id, bottoms[1])	2	2	0	2585	two_tank_4way	throw:2
+left of &&	18890	processCouple	jc && jbb && hasSeg(segs, jc.id, bottoms[0])	0	0	0	2599		
+left of &&	18890	processCouple	jc && jbb && hasSeg(segs, jc.id, bottoms[0]) && hasSeg(segs, jbb.id, bottoms[1])	0	0	0	2599		
+left of &&	18890	processCouple	jc && jbb	0	0	0	2599		
+right of &&	18890	processCouple	jc && jbb	0	0	0	2599		
+right of &&	18890	processCouple	jc && jbb && hasSeg(segs, jc.id, bottoms[0])	2	2	0	2585	two_tank_4way	throw:2
+right of &&	18890	processCouple	jc && jbb && hasSeg(segs, jc.id, bottoms[0]) && hasSeg(segs, jbb.id, bottoms[1])	2	2	0	2585	two_tank_4way	throw:2
+cond=false	18899	processCouple	jRetMv && jBufBot && hasSeg(segs, jRetMv.id, bottoms[0]) && hasSeg(segs, jRetMv.id, jBufBot.id)	2	2	2	2603	two_tank_4way	collinear:2 jdeg:2
+cond=true	18899	processCouple	jRetMv && jBufBot && hasSeg(segs, jRetMv.id, bottoms[0]) && hasSeg(segs, jRetMv.id, jBufBot.id)	0	0	0	2599		
+left of &&	18899	processCouple	jRetMv && jBufBot && hasSeg(segs, jRetMv.id, bottoms[0]) && hasSeg(segs, jRetMv.id, jBufBot.id)	0	0	0	2599		
+left of &&	18899	processCouple	jRetMv && jBufBot	0	0	0	2599		
+left of &&	18899	processCouple	jRetMv && jBufBot && hasSeg(segs, jRetMv.id, bottoms[0])	0	0	0	2599		
+right of &&	18899	processCouple	jRetMv && jBufBot && hasSeg(segs, jRetMv.id, bottoms[0])	0	0	0	2599		
+right of &&	18899	processCouple	jRetMv && jBufBot && hasSeg(segs, jRetMv.id, bottoms[0]) && hasSeg(segs, jRetMv.id, jBufBot.id)	0	0	0	2599		
+right of &&	18899	processCouple	jRetMv && jBufBot	0	0	0	2599		
+cond=false	18937	processInsertManifolds	!j	985	985	0	138	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	edges:585 no:985
+cond=true	18937	processInsertManifolds	!j	0	0	0	2599		
+left of ||	18944	processInsertManifolds	s.from === ref || s.to === ref	866	866	866	3465	no_valve+single_tank_valve+valve_upper_direct_slab	collinear:866 label:520 fanInOut:866 boxHit:732
+right of ||	18944	processInsertManifolds	s.from === ref || s.to === ref	866	866	866	3250	no_valve+single_tank_valve+valve_upper_direct_slab	collinear:866 label:621 fanInOut:866 boxHit:136
+cond=false	18945	processInsertManifolds	touch.length <= 1	338	58	118	2790	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	deg:118 collinear:53 label:5
+cond=true	18945	processInsertManifolds	touch.length <= 1	866	866	866	3614	no_valve+single_tank_valve+valve_upper_direct_slab	collinear:866 label:492 fanInOut:866 boxHit:711
+cond=false	18950	processInsertManifolds	s.from === ref	866	866	866	4061	no_valve+single_tank_valve+valve_upper_direct_slab	collinear:866 label:769 fanInOut:866 boxHit:136
+cond=true	18950	processInsertManifolds	s.from === ref	866	711	866	1387	no_valve+single_tank_valve+valve_upper_direct_slab	deg:408 components:654 jdeg:770 collinear:112 boxHit:58 label:20
+cond=false	18951	processInsertManifolds	s.to === ref	866	866	866	2999	no_valve+single_tank_valve+valve_upper_direct_slab	collinear:866 fanInOut:866 boxHit:732 label:696
+cond=true	18951	processInsertManifolds	s.to === ref	866	503	752	2402	no_valve+single_tank_valve+valve_upper_direct_slab	deg:623 boxHit:502 jdeg:490 collinear:28 label:1
+cond=false	18953	processInsertManifolds	hasOut	866	689	0	2618	no_valve+single_tank_valve+valve_upper_direct_slab	label:617 collinear:75
+cond=true	18953	processInsertManifolds	hasOut	654	0	0	2599	no_valve+single_tank_valve+valve_upper_direct_slab	
+row out	18958	processInsertManifolds	["buffer_tank.top", "j_buf_top", "supply", PROCESS_LANE.coupling]	620	620	0	3022	no_valve+single_tank_valve+valve_upper_direct_slab	collinear:620 label:620 boxHit:20
+row out	18959	processInsertManifolds	["buffer_tank.bottom", "j_buf_bot", "return", PROCESS_LANE.bottom]	620	620	0	2838	no_valve+single_tank_valve+valve_upper_direct_slab	collinear:620 boxHit:33
+row out	18960	processInsertManifolds	["heat_pump.in", "j_hp_return", "return", PROCESS_LANE.south]	654	654	0	3891	no_valve+single_tank_valve+valve_upper_direct_slab	collinear:654
+left of &&	18963	processInsertManifolds	hasMv && parts.get("mixing_valve").ways === 4	94	94	0	2657	single_tank_valve+valve_upper_direct_slab	collinear:94 boxHit:16 label:78
+right of &&	18963	processInsertManifolds	hasMv && parts.get("mixing_valve").ways === 4	494	494	0	2102	no_valve	throw:494
+cond=false	18964	processInsertManifolds	!mv4 && hasMv	94	94	0	2657	single_tank_valve+valve_upper_direct_slab	collinear:94 boxHit:16 label:78
+cond=true	18964	processInsertManifolds	!mv4 && hasMv	152	72	0	2751	no_valve	collinear:72 boxHit:1
+left of &&	18964	processInsertManifolds	!mv4 && hasMv	152	72	0	2751	no_valve	collinear:72 boxHit:1
+right of &&	18964	processInsertManifolds	!mv4 && hasMv	0	0	0	2599		
+cond=false	18967	processInsertManifolds	!hasMv	152	152	0	2730	no_valve	collinear:152 boxHit:54 label:100
+cond=true	18967	processInsertManifolds	!hasMv	0	0	0	2599		
+cond=false	18972	processInsertManifolds	!segs.some((s) => s.from === ref || s.to === ref)	0	0	0	2599		
+cond=true	18972	processInsertManifolds	!segs.some((s) => s.from === ref || s.to === ref)	866	866	0	4301	no_valve+single_tank_valve+valve_upper_direct_slab	collinear:866 boxHit:123 label:798
+left of ||	18972	processInsertManifolds	s.from === ref || s.to === ref	654	654	0	3891	no_valve+single_tank_valve+valve_upper_direct_slab	collinear:654
+right of ||	18972	processInsertManifolds	s.from === ref || s.to === ref	0	0	0	2599		
+cond=false	18980	processInsertManifolds	ref.includes(".") && !knownJ.has(ref)	0	0	0	2599		
+cond=true	18980	processInsertManifolds	ref.includes(".") && !knownJ.has(ref)	992	992	147	6521	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:992 boxHit:168 label:921 jdeg:147
+left of &&	18980	processInsertManifolds	ref.includes(".") && !knownJ.has(ref)	0	0	0	2599		
+right of &&	18980	processInsertManifolds	ref.includes(".") && !knownJ.has(ref)	0	0	0	2599		
+left of ||	18985	processInsertManifolds	parts.get(pid) || {}	0	0	0	2599		
+right of ||	18985	processInsertManifolds	parts.get(pid) || {}	0	0	0	2599		
+cond=false	18986	processInsertManifolds	row && row.through	0	0	0	2599		
+cond=true	18986	processInsertManifolds	row && row.through	0	0	0	2599		
+left of &&	18986	processInsertManifolds	row && row.through	0	0	0	2599		
+right of &&	18986	processInsertManifolds	row && row.through	0	0	0	2599		
+left of ||	18987	processInsertManifolds	s.from === ref || s.to === ref	0	0	0	2599		
+right of ||	18987	processInsertManifolds	s.from === ref || s.to === ref	0	0	0	2599		
+cond=false	18988	processInsertManifolds	touch.length <= 1	0	0	0	2599		
+cond=true	18988	processInsertManifolds	touch.length <= 1	0	0	0	2599		
+left of ||	18990	processInsertManifolds	PROCESS_LANE[side] || PROCESS_LANE.bottom	0	0	0	2599		
+right of ||	18990	processInsertManifolds	PROCESS_LANE[side] || PROCESS_LANE.bottom	0	0	0	2599		
+left of ||	18993	processInsertManifolds	plant.templates || {}	0	0	0	2599		
+right of ||	18993	processInsertManifolds	plant.templates || {}	13	13	0	2638	two_tank_4way	collinear:13
+left of &&	18995	processInsertManifolds	!isTwoTank && mv && hasSeg(segs, "j_buf_top", "lower_zone.in")	49	49	0	2793	single_tank_valve	collinear:49 boxHit:49
+left of &&	18995	processInsertManifolds	!isTwoTank && mv	0	0	0	2599		
+right of &&	18995	processInsertManifolds	!isTwoTank && mv	0	0	0	2599		
+right of &&	18995	processInsertManifolds	!isTwoTank && mv && hasSeg(segs, "j_buf_top", "lower_zone.in")	0	0	0	2599		
+left of &&	18996	processInsertManifolds	!isTwoTank && mv	0	0	0	2599		
+left of &&	18996	processInsertManifolds	!isTwoTank && mv && hasSeg(segs, "j_buf_top", "slab_shunt.a")	49	49	0	2793	single_tank_valve	collinear:49 boxHit:49
+right of &&	18996	processInsertManifolds	!isTwoTank && mv	0	0	0	2599		
+right of &&	18996	processInsertManifolds	!isTwoTank && mv && hasSeg(segs, "j_buf_top", "slab_shunt.a")	0	0	0	2599		
+left of &&	18997	processInsertManifolds	s.to === "dhw_tank.coil_in" && s.from.startsWith("j_buf_")	0	0	0	2599		
+right of &&	18997	processInsertManifolds	s.to === "dhw_tank.coil_in" && s.from.startsWith("j_buf_")	0	0	0	2599		
+left of ||	18998	processInsertManifolds	s.from === id || s.to === id	123	123	123	2603	two_tank_4way+valve_upper_direct_slab	collinear:123 jdeg:123
+right of ||	18998	processInsertManifolds	s.from === id || s.to === id	123	123	123	2603	two_tank_4way+valve_upper_direct_slab	collinear:123 jdeg:123
+cond=false	19001	processInsertManifolds	isTwoTank && combi && junctions.some((j) => j.id === "j_buf_mid")	13	13	0	2638	two_tank_4way	collinear:13
+cond=true	19001	processInsertManifolds	isTwoTank && combi && junctions.some((j) => j.id === "j_buf_mid")	0	0	0	2599		
+left of &&	19001	processInsertManifolds	isTwoTank && combi	0	0	0	2599		
+left of &&	19001	processInsertManifolds	isTwoTank && combi && junctions.some((j) => j.id === "j_buf_mid")	0	0	0	2599		
+right of &&	19001	processInsertManifolds	isTwoTank && combi && junctions.some((j) => j.id === "j_buf_mid")	0	0	0	2599		
+right of &&	19001	processInsertManifolds	isTwoTank && combi	0	0	0	2599		
+cond=false	19004	processInsertManifolds	hpIn && dhwOut	13	13	0	2638	two_tank_4way	collinear:13
+cond=true	19004	processInsertManifolds	hpIn && dhwOut	0	0	0	2599		
+left of &&	19004	processInsertManifolds	hpIn && dhwOut	0	0	0	2599		
+right of &&	19004	processInsertManifolds	hpIn && dhwOut	0	0	0	2599		
+cond=false	19013	processInsertManifolds	jBufTop && (isVuds || isShunt)	28	28	0	2635	valve_upper_direct_slab	collinear:28 label:28 boxHit:9
+cond=true	19013	processInsertManifolds	jBufTop && (isVuds || isShunt)	49	49	0	2793	single_tank_valve	collinear:49 boxHit:49
+left of &&	19013	processInsertManifolds	jBufTop && (isVuds || isShunt)	49	49	0	2793	single_tank_valve	collinear:49 boxHit:49
+left of ||	19013	processInsertManifolds	isVuds || isShunt	0	0	0	2599		
+right of &&	19013	processInsertManifolds	jBufTop && (isVuds || isShunt)	0	0	0	2599		
+right of ||	19013	processInsertManifolds	isVuds || isShunt	28	28	0	2635	valve_upper_direct_slab	collinear:28 label:28 boxHit:9
+left of ||	19014	processInsertManifolds	findSeg(segs, "j_buf_top", "lower_zone.in") || findSeg(segs, "j_buf_top", "slab_shunt.a")	0	0	0	2599		
+right of ||	19014	processInsertManifolds	findSeg(segs, "j_buf_top", "lower_zone.in") || findSeg(segs, "j_buf_top", "slab_shunt.a")	28	28	0	2647	valve_upper_direct_slab	collinear:28 label:24 boxHit:9
+left of ||	19015	processInsertManifolds	findSeg(segs, "diverter.a", "j_buf_top") || findSeg(segs, "heat_pump.out", "j_buf_top")	8	8	0	2619	valve_upper_direct_slab	collinear:8 label:4 boxHit:5
+right of ||	19015	processInsertManifolds	findSeg(segs, "diverter.a", "j_buf_top") || findSeg(segs, "heat_pump.out", "j_buf_top")	20	20	0	2627	valve_upper_direct_slab	collinear:20 label:20 boxHit:4
+cond=false	19017	processInsertManifolds	toDirect && fromSrc	28	28	0	2647	valve_upper_direct_slab	collinear:28 label:24 boxHit:9
+cond=true	19017	processInsertManifolds	toDirect && fromSrc	0	0	0	2599		
+left of &&	19017	processInsertManifolds	toDirect && fromSrc	0	0	0	2599		
+right of &&	19017	processInsertManifolds	toDirect && fromSrc	0	0	0	2599		
+cond=false	19020	processInsertManifolds	toDhw && fromSrc.from === "heat_pump.out"	4	4	0	2611	valve_upper_direct_slab	collinear:4 boxHit:4
+cond=true	19020	processInsertManifolds	toDhw && fromSrc.from === "heat_pump.out"	24	24	0	2519	valve_upper_direct_slab	throw:24
+left of &&	19020	processInsertManifolds	toDhw && fromSrc.from === "heat_pump.out"	0	0	0	2599		
+right of &&	19020	processInsertManifolds	toDhw && fromSrc.from === "heat_pump.out"	4	4	0	2587	valve_upper_direct_slab	throw:4
+cond=false	19031	processInsertManifolds	jBufTop && combi && hasSeg(segs, "j_buf_top", "dhw_tank.coil_in")	49	49	0	2793	single_tank_valve	collinear:49 boxHit:49
+cond=true	19031	processInsertManifolds	jBufTop && combi && hasSeg(segs, "j_buf_top", "dhw_tank.coil_in")	0	0	0	2599		
+left of &&	19031	processInsertManifolds	jBufTop && combi && hasSeg(segs, "j_buf_top", "dhw_tank.coil_in")	0	0	0	2599		
+left of &&	19031	processInsertManifolds	jBufTop && combi	0	0	0	2599		
+right of &&	19031	processInsertManifolds	jBufTop && combi	0	0	0	2599		
+right of &&	19031	processInsertManifolds	jBufTop && combi && hasSeg(segs, "j_buf_top", "dhw_tank.coil_in")	0	0	0	2599		
+left of ||	19032	processInsertManifolds	findSeg(segs, "heat_pump.out", "j_buf_top") || findSeg(segs, "hybrid_source.out", "j_buf_top")	0	0	0	2599		
+left of ||	19032	processInsertManifolds	findSeg(segs, "heat_pump.out", "j_buf_top") || findSeg(segs, "hybrid_source.out", "j_buf_top") || findSeg(segs, "diverter.a", "j_buf_top")	0	0	0	2599		
+right of ||	19032	processInsertManifolds	findSeg(segs, "heat_pump.out", "j_buf_top") || findSeg(segs, "hybrid_source.out", "j_buf_top")	49	49	0	2793	single_tank_valve	collinear:49 boxHit:49
+right of ||	19032	processInsertManifolds	findSeg(segs, "heat_pump.out", "j_buf_top") || findSeg(segs, "hybrid_source.out", "j_buf_top") || findSeg(segs, "diverter.a", "j_buf_top")	49	49	0	2793	single_tank_valve	collinear:49 boxHit:49
+cond=false	19034	processInsertManifolds	fromHp && toDhw	49	49	0	2793	single_tank_valve	collinear:49 boxHit:49
+cond=true	19034	processInsertManifolds	fromHp && toDhw	0	0	0	2599		
+left of &&	19034	processInsertManifolds	fromHp && toDhw	0	0	0	2599		
+right of &&	19034	processInsertManifolds	fromHp && toDhw	0	0	0	2599		
+cond=false	19043	processInsertManifolds	jBufBot && (degOf("j_buf_bot") > 4 || (hasSeg(segs, "dhw_tank.coil_out", "j_buf_bot") && hasSeg(segs, "j_buf_bot", "heat_pump.in")))	53	53	0	2790	single_tank_valve+valve_upper_direct_slab	collinear:53
+cond=true	19043	processInsertManifolds	jBufBot && (degOf("j_buf_bot") > 4 || (hasSeg(segs, "dhw_tank.coil_out", "j_buf_bot") && hasSeg(segs, "j_buf_bot", "heat_pump.in")))	0	0	0	2599		
+left of &&	19043	processInsertManifolds	hasSeg(segs, "dhw_tank.coil_out", "j_buf_bot") && hasSeg(segs, "j_buf_bot", "heat_pump.in")	0	0	0	2599		
+left of &&	19043	processInsertManifolds	jBufBot && (degOf("j_buf_bot") > 4 || (hasSeg(segs, "dhw_tank.coil_out", "j_buf_bot") && hasSeg(segs, "j_buf_bot", "heat_pump.in")))	0	0	0	2599		
+left of ||	19043	processInsertManifolds	degOf("j_buf_bot") > 4 || (hasSeg(segs, "dhw_tank.coil_out", "j_buf_bot") && hasSeg(segs, "j_buf_bot", "heat_pump.in"))	29	29	0	2686	single_tank_valve	collinear:29
+right of &&	19043	processInsertManifolds	jBufBot && (degOf("j_buf_bot") > 4 || (hasSeg(segs, "dhw_tank.coil_out", "j_buf_bot") && hasSeg(segs, "j_buf_bot", "heat_pump.in")))	0	0	0	2599		
+right of &&	19043	processInsertManifolds	hasSeg(segs, "dhw_tank.coil_out", "j_buf_bot") && hasSeg(segs, "j_buf_bot", "heat_pump.in")	0	0	0	2599		
+right of ||	19043	processInsertManifolds	degOf("j_buf_bot") > 4 || (hasSeg(segs, "dhw_tank.coil_out", "j_buf_bot") && hasSeg(segs, "j_buf_bot", "heat_pump.in"))	0	0	0	2599		
+cond=false	19046	processInsertManifolds	dhwRet && hpRet	53	53	0	2790	single_tank_valve+valve_upper_direct_slab	collinear:53
+cond=true	19046	processInsertManifolds	dhwRet && hpRet	4	4	0	2579	valve_upper_direct_slab	throw:4
+left of &&	19046	processInsertManifolds	dhwRet && hpRet	0	0	0	2599		
+right of &&	19046	processInsertManifolds	dhwRet && hpRet	0	0	0	2599		
+cond=false	19056	processInsertManifolds	jRetMv && degOf("j_return_mixing_valve") > 4	119	119	13	2242	two_tank_4way	collinear:119 jdeg:13
+cond=true	19056	processInsertManifolds	jRetMv && degOf("j_return_mixing_valve") > 4	2	0	0	2601	two_tank_4way	
+left of &&	19056	processInsertManifolds	jRetMv && degOf("j_return_mixing_valve") > 4	2	0	0	2601	two_tank_4way	
+right of &&	19056	processInsertManifolds	jRetMv && degOf("j_return_mixing_valve") > 4	0	0	0	2599		
+cond=false	19061	processInsertManifolds	toC && (toWood || toJBot)	119	119	0	2560	two_tank_4way	collinear:119
+cond=true	19061	processInsertManifolds	toC && (toWood || toJBot)	0	0	0	2599		
+left of &&	19061	processInsertManifolds	toC && (toWood || toJBot)	0	0	0	2599		
+left of ||	19061	processInsertManifolds	toWood || toJBot	0	0	0	2599		
+right of &&	19061	processInsertManifolds	toC && (toWood || toJBot)	0	0	0	2599		
+right of ||	19061	processInsertManifolds	toWood || toJBot	119	119	0	2560	two_tank_4way	collinear:119
+cond=false	19064	processInsertManifolds	toWood	119	119	0	2599	two_tank_4way	collinear:119
+cond=true	19064	processInsertManifolds	toWood	0	0	0	2599		
+cond=false	19065	processInsertManifolds	toJBot	0	0	0	2599		
+cond=true	19065	processInsertManifolds	toJBot	119	119	0	1991	two_tank_4way	throw:119
+cond=false	19066	processInsertManifolds	toBufBot && degOf("j_return_mixing_valve") >= 4	13	13	0	2612	two_tank_4way	collinear:13
+cond=true	19066	processInsertManifolds	toBufBot && degOf("j_return_mixing_valve") >= 4	106	0	0	2599	two_tank_4way	
+left of &&	19066	processInsertManifolds	toBufBot && degOf("j_return_mixing_valve") >= 4	106	0	0	2599	two_tank_4way	
+right of &&	19066	processInsertManifolds	toBufBot && degOf("j_return_mixing_valve") >= 4	0	0	0	2599		
+cond=false	19068	processInsertManifolds	degOf("j_return_mixing_valve") > 4	0	0	0	2599		
+cond=true	19068	processInsertManifolds	degOf("j_return_mixing_valve") > 4	0	0	0	2599		
+left of &&	19069	processInsertManifolds	s.to === "j_return_mixing_valve" && s.from.endsWith("_zone.out")	0	0	0	2599		
+right of &&	19069	processInsertManifolds	s.to === "j_return_mixing_valve" && s.from.endsWith("_zone.out")	0	0	0	2599		
+cond=false	19070	processInsertManifolds	zoneRets.length >= 2	0	0	0	2599		
+cond=true	19070	processInsertManifolds	zoneRets.length >= 2	0	0	0	2599		
+cond=false	19079	processInsertManifolds	degOf(j.id) <= 4	992	992	4	10250	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:992 boxHit:572 label:223 jdeg:4
+cond=true	19079	processInsertManifolds	degOf(j.id) <= 4	4	4	4	2603	valve_upper_direct_slab	collinear:4 jdeg:4
+cond=false	19082	processInsertManifolds	outs.length >= 3	0	0	0	2599		
+cond=true	19082	processInsertManifolds	outs.length >= 3	4	4	4	2603	valve_upper_direct_slab	collinear:4 jdeg:4
+cond=false	19083	processInsertManifolds	group.length < 2	0	0	0	2599		
+cond=true	19083	processInsertManifolds	group.length < 2	4	4	4	2603	valve_upper_direct_slab	collinear:4 jdeg:4
+cond=false	19086	processInsertManifolds	outs.length >= 3	0	0	0	2599		
+cond=true	19086	processInsertManifolds	outs.length >= 3	4	4	4	2607	valve_upper_direct_slab	collinear:4 deg:4 jdeg:4
+left of ||	19104	processTagRouting	plant.templates || {}	0	0	0	2599		
+right of ||	19104	processTagRouting	plant.templates || {}	121	95	0	2601	two_tank_4way	collinear:95
+left of &&	19107	processTagRouting	parts.has("buffer_tank") && parts.get("buffer_tank").presence !== "absent"	0	0	0	2599		
+right of &&	19107	processTagRouting	parts.has("buffer_tank") && parts.get("buffer_tank").presence !== "absent"	0	0	0	2599		
+cond=false	19109	processTagRouting	j	992	966	0	4956	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:883 boxHit:482 label:847
+cond=true	19109	processTagRouting	j	992	992	0	0	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	throw:992
+cond=false	19110	processTagRouting	bt && (bt.ports || []).includes(a)	620	0	0	2599	no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	19110	processTagRouting	bt && (bt.ports || []).includes(a)	94	0	0	2599	single_tank_valve+valve_upper_direct_slab	
+left of &&	19110	processTagRouting	bt && (bt.ports || []).includes(a)	94	0	0	2599	single_tank_valve+valve_upper_direct_slab	
+left of ||	19110	processTagRouting	bt.ports || []	0	0	0	2599		
+right of &&	19110	processTagRouting	bt && (bt.ports || []).includes(a)	0	0	0	2599		
+right of ||	19110	processTagRouting	bt.ports || []	620	0	0	2599	no_valve+single_tank_valve+valve_upper_direct_slab	
+left of ||	19114	processTagRouting	hasJ("j_buf_top_s") || hasSeg(segs, "j_buf_top_e", "lower_zone.in")	24	24	0	2685	valve_upper_direct_slab	collinear:24
+left of ||	19114	processTagRouting	hasJ("j_buf_top_s") || hasSeg(segs, "j_buf_top_e", "lower_zone.in") || hasSeg(segs, "j_buf_top_e", "slab_shunt.a")	0	0	0	2599		
+right of ||	19114	processTagRouting	hasJ("j_buf_top_s") || hasSeg(segs, "j_buf_top_e", "lower_zone.in") || hasSeg(segs, "j_buf_top_e", "slab_shunt.a")	28	28	0	2697	valve_upper_direct_slab	collinear:28
+right of ||	19114	processTagRouting	hasJ("j_buf_top_s") || hasSeg(segs, "j_buf_top_e", "lower_zone.in")	0	0	0	2599		
+left of ||	19115	processTagRouting	hasSeg(segs, "lower_zone.out", "j_buf_bot") || hasSeg(segs, "lower_zone.out", "j_buf_bot_s")	4	4	0	2603	valve_upper_direct_slab	collinear:4
+right of ||	19115	processTagRouting	hasSeg(segs, "lower_zone.out", "j_buf_bot") || hasSeg(segs, "lower_zone.out", "j_buf_bot_s")	24	24	0	2623	valve_upper_direct_slab	collinear:24
+left of &&	19118	processTagRouting	jById.get("j_buf_top_e") && jById.get("j_buf_top_e").lane === L.coupling	49	49	0	2619	single_tank_valve	collinear:49
+right of &&	19118	processTagRouting	jById.get("j_buf_top_e") && jById.get("j_buf_top_e").lane === L.coupling	915	915	0	279	no_valve+two_tank_4way+single_tank_valve	throw:915
+cond=false	19121	processTagRouting	hasWood && hasMv	173	173	0	2599	single_tank_valve+valve_upper_direct_slab	collinear:173
+cond=true	19121	processTagRouting	hasWood && hasMv	541	342	0	2599	no_valve+single_tank_valve+valve_upper_direct_slab	collinear:342
+hint out	19121	processTagRouting	fixedTrack: hasWood && hasMv ? 1 : 0	714	173	0	2599	no_valve+single_tank_valve+valve_upper_direct_slab	collinear:173
+left of &&	19121	processTagRouting	hasWood && hasMv	193	193	0	2599	no_valve	collinear:193
+right of &&	19121	processTagRouting	hasWood && hasMv	199	0	0	2599	single_tank_valve+valve_upper_direct_slab	
+row out	19121	processTagRouting	["j_buf_top", { lane: L.coupling, anchor: { ref: bufTopRef, mode: "clear" }, fixedTrack: hasWood && hasMv ? 1 : 0 }]	714	664	0	3134	no_valve+single_tank_valve+valve_upper_direct_slab	collinear:510 label:534 boxHit:295
+cond=false	19122	processTagRouting	directTopE	28	28	0	2665	valve_upper_direct_slab	collinear:28
+cond=true	19122	processTagRouting	directTopE	49	49	0	2697	single_tank_valve	collinear:49
+row out	19122	processTagRouting	["j_buf_top_e", { lane: directTopE ? L.coupling : L.south, anchor: { col: 4, side: "right", order: 1 }, fixedTrack: directTopE ? (hasWood && hasMv ? 1 : 0) : (hasBufBotHp ? 0 : 1) }]	77	25	0	2643	single_tank_valve+valve_upper_direct_slab	boxHit:1 collinear:24 label:20
+cond=false	19123	processTagRouting	directTopE	20	20	0	2599	valve_upper_direct_slab	collinear:20
+cond=false	19123	processTagRouting	hasBufBotHp	49	49	0	2599	single_tank_valve	collinear:49
+cond=false	19123	processTagRouting	hasWood && hasMv	4	4	0	2599	valve_upper_direct_slab	collinear:4
+cond=true	19123	processTagRouting	hasWood && hasMv	24	24	0	2599	valve_upper_direct_slab	collinear:24
+cond=true	19123	processTagRouting	directTopE	20	20	0	2599	single_tank_valve	collinear:20
+cond=true	19123	processTagRouting	hasBufBotHp	0	0	0	2599		
+hint out	19123	processTagRouting	fixedTrack: directTopE ? (hasWood && hasMv ? 1 : 0) : (hasBufBotHp ? 0 : 1)	77	4	0	2599	single_tank_valve+valve_upper_direct_slab	collinear:4
+left of &&	19123	processTagRouting	hasWood && hasMv	0	0	0	2599		
+right of &&	19123	processTagRouting	hasWood && hasMv	24	24	0	2599	valve_upper_direct_slab	collinear:24
+cond=false	19124	processTagRouting	hasBufBotHp	4	4	0	2599	valve_upper_direct_slab	collinear:4
+cond=true	19124	processTagRouting	hasBufBotHp	0	0	0	2599		
+hint out	19124	processTagRouting	fixedTrack: hasBufBotHp ? 0 : 1	4	0	0	2599	valve_upper_direct_slab	
+row out	19124	processTagRouting	["j_buf_top_s", { lane: L.south, anchor: { col: 4, side: "right", order: 1 }, fixedTrack: hasBufBotHp ? 0 : 1 }]	4	0	0	2599	valve_upper_direct_slab	
+row out	19125	processTagRouting	["j_buf_sup", { lane: L.supply, anchor: { col: 4, side: "right", order: 2, yRef: "buffer_tank.supply" } }]	152	152	0	2746	no_valve	collinear:151 boxHit:54 label:99
+row out	19126	processTagRouting	["j_buf_mid", { lane: L.bottom, anchor: { col: 3, side: "right", order: 0, yRef: "mixing_valve.b" } }]	126	126	0	2525	two_tank_4way	collinear:126 boxHit:113 label:126
+row out	19127	processTagRouting	["j_buf_mid_e", { lane: L.south, anchor: { col: 4, side: "right", order: 1 } }]	13	0	0	2599	two_tank_4way	
+row out	19128	processTagRouting	["j_supply_mixing_valve", { lane: L.supply, anchor: { col: 5, side: "right", order: 0, yRef: "upper_zone.in" } }]	240	240	0	2599	two_tank_4way+single_tank_valve	collinear:240 label:240
+row out	19129	processTagRouting	["j_supply_buffer_tank", { lane: L.supply, anchor: { col: 5, side: "right", order: 0, yRef: "upper_zone.in" } }]	228	228	0	2599	no_valve	collinear:228 label:228
+row out	19130	processTagRouting	["j_bottom_buf", { lane: L.bottom, anchor: { col: 3, side: "right", order: 1 } }]	5	0	0	2599	two_tank_4way	
+row out	19131	processTagRouting	["j_c", { lane: L.bottom, anchor: { ref: "mixing_valve.c", mode: "colCenter" } }]	5	0	0	2599	two_tank_4way	
+row out	19132	processTagRouting	["j_inlet", { lane: L.bottom, anchor: { ref: "heat_pump.in", mode: "colCenter" } }]	5	0	0	2599	two_tank_4way	
+row out	19133	processTagRouting	["j_ret_hp", { lane: L.bottom, anchor: { col: 5, side: "right", order: 0 } }]	5	5	0	2604	two_tank_4way	collinear:5
+row out	19134	processTagRouting	["j_ret_zones", { lane: L.bottom, anchor: { col: 6, side: "right", order: 0 } }]	0	0	0	2599		
+cond=false	19135	processTagRouting	isTwoTank	95	95	0	2694	two_tank_4way	collinear:95
+cond=true	19135	processTagRouting	isTwoTank	654	654	0	2599	no_valve+single_tank_valve+valve_upper_direct_slab	collinear:654
+hint out	19135	processTagRouting	fixedTrack: isTwoTank ? 2 : 0	749	95	0	2694	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	collinear:95
+row out	19135	processTagRouting	["j_hp_return", { lane: L.south, anchor: { ref: "heat_pump.in", mode: "colCenter" }, fixedTrack: isTwoTank ? 2 : 0 }]	749	651	0	5220	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	collinear:651
+hint out	19136	processTagRouting	fixedTrack: 1	53	0	0	2599	single_tank_valve+valve_upper_direct_slab	
+row out	19136	processTagRouting	["j_buf_bot_hp", { lane: L.south, anchor: { ref: "heat_pump.in", mode: "colCenter" }, fixedTrack: 1 }]	53	0	0	2599	single_tank_valve+valve_upper_direct_slab	
+cond=false	19137	processTagRouting	isTwoTank	2	0	0	2603	two_tank_4way	
+cond=true	19137	processTagRouting	isTwoTank	0	0	0	2599		
+hint out	19137	processTagRouting	fixedTrack: 0	2	0	0	2599	two_tank_4way	
+row out	19137	processTagRouting	["j_bottom", { lane: L.bottom, anchor: isTwoTank ? { col: 3, side: "right", order: 1 } : { col: 2, side: "right", order: 0 }, fixedTrack: 0 }]	2	2	0	2603	two_tank_4way	collinear:2
+hint out	19138	processTagRouting	fixedTrack: 0	835	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+row out	19138	processTagRouting	["j_buf_bot", { lane: L.bottom, fixedTrack: 0, anchor: isTwoTank ? { col: 3, side: "right", order: hasJ("j_bottom") ? 2 : 1, yRef: hasJ("j_bottom") ? "buffer_tank.bottom" : undefined } : (!hasMv && !h	835	271	0	2873	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	boxHit:31 collinear:240
+cond=false	19139	processTagRouting	hasJ("j_bottom")	2	2	0	2597	two_tank_4way	collinear:2
+cond=false	19139	processTagRouting	isTwoTank	121	2	0	2597	two_tank_4way	collinear:2
+cond=false	19139	processTagRouting	hasJ("j_bottom")	2	2	0	2597	two_tank_4way	collinear:2
+cond=true	19139	processTagRouting	isTwoTank	714	637	0	2767	no_valve+single_tank_valve+valve_upper_direct_slab	collinear:637
+cond=true	19139	processTagRouting	hasJ("j_bottom")	119	119	0	2599	two_tank_4way	collinear:119 boxHit:13
+cond=true	19139	processTagRouting	hasJ("j_bottom")	119	0	0	2599	two_tank_4way	
+cond=false	19140	processTagRouting	!hasMv && !hasBufStored	0	0	0	2599		
+cond=true	19140	processTagRouting	!hasMv && !hasBufStored	714	0	0	2599	no_valve+single_tank_valve+valve_upper_direct_slab	
+left of &&	19140	processTagRouting	!hasMv && !hasBufStored	342	0	0	2599	no_valve	
+right of &&	19140	processTagRouting	!hasMv && !hasBufStored	94	0	0	2599	single_tank_valve+valve_upper_direct_slab	
+row out	19141	processTagRouting	["j_buf_ret", { lane: L.bottom, anchor: { col: 4, side: "right", order: 0 } }]	152	28	0	2705	no_valve	collinear:28
+row out	19142	processTagRouting	["j_ret_mv_w", { lane: L.return, anchor: { col: 4, side: "right", order: 2 } }]	119	13	0	2361	two_tank_4way	collinear:13
+hint out	19143	processTagRouting	fixedTrack: 0	4	0	0	2599	valve_upper_direct_slab	
+row out	19143	processTagRouting	["j_buf_bot_s", { lane: L.bottom, anchor: { col: 5, side: "right", order: 0 }, fixedTrack: 0 }]	4	0	0	2599	valve_upper_direct_slab	
+cond=false	19144	processTagRouting	hasDirectLowerRet	28	4	0	2591	valve_upper_direct_slab	collinear:4
+cond=true	19144	processTagRouting	hasDirectLowerRet	470	470	0	2599	two_tank_4way+single_tank_valve	collinear:470
+row out	19144	processTagRouting	["j_return_mixing_valve", { lane: hasDirectLowerRet ? L.return : L.bottom, anchor: hasDirectLowerRet ? (hasWood ? { col: 5, side: "right", order: 0 } : { col: 3, side: "right", order: 1 }) : { col: 5,	498	350	0	1978	two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:350
+cond=false	19145	processTagRouting	hasWood	4	0	0	2607	valve_upper_direct_slab	
+cond=false	19145	processTagRouting	hasDirectLowerRet	28	24	0	2623	valve_upper_direct_slab	collinear:24
+cond=true	19145	processTagRouting	hasWood	24	24	0	2623	valve_upper_direct_slab	collinear:24
+cond=true	19145	processTagRouting	hasDirectLowerRet	470	175	0	2397	two_tank_4way+single_tank_valve	collinear:175
+hint out	19146	processTagRouting	fixedTrack: 0	498	0	0	2599	two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+hint out	19147	processTagRouting	fixedTrack: 0	228	0	0	2599	no_valve	
+row out	19147	processTagRouting	["j_return_buffer_tank", { lane: L.bottom, anchor: { col: 5, side: "right", order: 1 }, fixedTrack: 0 }]	228	0	0	2599	no_valve	
+row out	19148	processTagRouting	["j_taps", { lane: L.recirc, anchor: { ref: "pump_dhw.in", yRef: "dhw_tank.hot_out", mode: "xy" } }]	3	3	0	2599	no_valve+two_tank_4way	collinear:3 boxHit:3 label:3
+cond=false	19152	processTagRouting	typeof pat === "string" && pat.endsWith("*")	0	0	0	2599		
+cond=false	19152	processTagRouting	Array.isArray(pat)	992	922	0	2986	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:920 boxHit:848 label:645
+cond=true	19152	processTagRouting	Array.isArray(pat)	767	476	0	2620	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	collinear:476 boxHit:13
+cond=true	19152	processTagRouting	typeof pat === "string" && pat.endsWith("*")	569	389	0	2532	two_tank_4way+single_tank_valve+no_valve+valve_upper_direct_slab	collinear:387 boxHit:2
+left of &&	19152	processTagRouting	typeof pat === "string" && pat.endsWith("*")	569	389	0	2532	two_tank_4way+single_tank_valve+no_valve+valve_upper_direct_slab	collinear:387 boxHit:2
+left of ||	19152	processTagRouting	pat === "*" || (Array.isArray(pat) ? pat.includes(val) : (typeof pat === "string" && pat.endsWith("*") ? val.startsWith(pat.slice(0, -1)) : val === pat))	992	992	0	4219	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:992 label:989 boxHit:942
+right of &&	19152	processTagRouting	typeof pat === "string" && pat.endsWith("*")	0	0	0	2599		
+right of ||	19152	processTagRouting	pat === "*" || (Array.isArray(pat) ? pat.includes(val) : (typeof pat === "string" && pat.endsWith("*") ? val.startsWith(pat.slice(0, -1)) : val === pat))	0	0	0	2599		
+cond=false	19154	processTagRouting	hasMv	173	0	0	2599	single_tank_valve+valve_upper_direct_slab	
+cond=true	19154	processTagRouting	hasMv	193	0	0	2599	no_valve	
+hint out	19154	processTagRouting	packOrder: 0	366	0	0	2599	no_valve+single_tank_valve+valve_upper_direct_slab	
+hint out	19154	processTagRouting	fixedTrack: 0	366	0	0	2599	no_valve+single_tank_valve+valve_upper_direct_slab	
+row out	19154	processTagRouting	["wood_tank.top", "j_buf_top", { lane: L.coupling, exit: "h", enter: hasMv ? "v" : "h", packOrder: 0, fixedTrack: 0 }]	366	366	0	2772	no_valve+single_tank_valve+valve_upper_direct_slab	collinear:366
+row out	19155	processTagRouting	[["buffer_tank.top", "buffer_tank.supply"], "j_buf_top", { lane: null, route: "hv" }]	714	617	0	2599	no_valve+single_tank_valve+valve_upper_direct_slab	label:617
+row out	19156	processTagRouting	["j_buf_top", "mixing_valve.a", { lane: null, route: "hv", exit: "h", enter: "h" }]	372	372	0	2599	single_tank_valve+valve_upper_direct_slab	collinear:372
+hint out	19157	processTagRouting	packOrder: 0	342	0	0	2599	no_valve	
+row out	19157	processTagRouting	["j_buf_top", "pump_space.in", { lane: L.supply, exit: "v", enter: "h", packOrder: 0 }]	342	342	0	2938	no_valve	collinear:342
+hint out	19158	processTagRouting	packOrder: 0	498	0	0	2599	two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+row out	19158	processTagRouting	["mixing_valve.ab", "pump_space.in", { lane: L.supply, exit: "v", enter: "h", packOrder: 0 }]	498	498	0	3570	two_tank_4way+single_tank_valve+valve_upper_direct_slab	boxHit:153 label:498
+hint out	19159	processTagRouting	packOrder: 1	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+row out	19159	processTagRouting	["pump_space.out", ["j_supply_mixing_valve", "j_supply_buffer_tank", "upper_zone.in"], { lane: L.supply, exit: "h", enter: "h", packOrder: 1 }]	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+row out	19160	processTagRouting	[["j_supply_mixing_valve", "j_supply_buffer_tank"], "upper_zone.in", { lane: null, route: "directH" }]	468	0	0	2599	two_tank_4way+no_valve+single_tank_valve	
+row out	19161	processTagRouting	[["j_supply_mixing_valve", "j_supply_buffer_tank"], "lower_zone.in", { lane: null, route: "vh" }]	468	0	0	2599	two_tank_4way+no_valve+single_tank_valve	
+hint out	19162	processTagRouting	riserOrder: 2	28	28	0	2627	valve_upper_direct_slab	collinear:28
+row out	19162	processTagRouting	["j_buf_top_e", ["lower_zone.in", "slab_shunt.a"], { lane: null, route: "direct", exit: "h", enter: "h", riserCol: 4, riserSide: "right", riserOrder: 2 }]	28	28	0	2599	valve_upper_direct_slab	collinear:28 label:28
+row out	19163	processTagRouting	["slab_shunt.ab", "lower_zone.in", { lane: null, route: "hv", exit: "h", enter: "h" }]	0	0	0	2599		
+row out	19164	processTagRouting	["lower_zone.out", "j_return_slab_shunt", { lane: L.bottom, exit: "h", enter: "h" }]	0	0	0	2599		
+row out	19165	processTagRouting	[["buffer_tank.mid", "buffer_tank.supply"], "j_buf_mid", { lane: null, route: "directH" }]	126	0	0	2599	two_tank_4way	
+row out	19166	processTagRouting	["j_buf_mid", "mixing_valve.b", { lane: null, route: "directH" }]	126	0	0	2599	two_tank_4way	
+row out	19167	processTagRouting	["wood_tank.mid", "mixing_valve.a", { lane: null, route: "directH" }]	126	0	0	2599	two_tank_4way	
+hint out	19168	processTagRouting	fixedTrack: 1	100	0	0	2599	two_tank_4way	
+hint out	19168	processTagRouting	riserOrder: 1	100	0	0	2599	two_tank_4way	
+hint out	19168	processTagRouting	packOrder: 1	100	0	0	2599	two_tank_4way	
+row out	19168	processTagRouting	["diverter.a", "j_buf_mid", { lane: L.south, exit: "v", enter: "v", riserCol: 4, riserSide: "right", riserOrder: 1, packOrder: 1, fixedTrack: 1 }]	100	0	0	2506	two_tank_4way	
+hint out	19169	processTagRouting	packOrder: 0	13	0	0	2599	two_tank_4way	
+row out	19169	processTagRouting	["j_buf_mid_e", "j_buf_mid", { lane: L.south, exit: "h", enter: "v", packOrder: 0 }]	13	0	0	2612	two_tank_4way	
+hint out	19170	processTagRouting	packOrder: 0	13	0	0	2599	two_tank_4way	
+hint out	19170	processTagRouting	riserOrder: 1	13	0	0	2599	two_tank_4way	
+row out	19170	processTagRouting	["j_buf_mid_e", "dhw_tank.coil_in", { lane: L.south, exit: "h", enter: "h", riserCol: 5, riserSide: "right", riserOrder: 1, packOrder: 0 }]	13	13	0	2599	two_tank_4way	collinear:13
+row out	19171	processTagRouting	["heat_pump.out", "j_buf_mid_e", { lane: null, route: "hv", exit: "h", enter: "v" }]	13	0	0	2599	two_tank_4way	
+cond=false	19172	processTagRouting	hasWood && hasMv	20	20	0	2599	single_tank_valve	collinear:20
+cond=true	19172	processTagRouting	hasWood && hasMv	81	81	0	2599	single_tank_valve+no_valve	collinear:81
+hint out	19172	processTagRouting	riserOrder: 1	101	0	0	2599	single_tank_valve+no_valve	
+hint out	19172	processTagRouting	fixedTrack: hasWood && hasMv ? 1 : 0	101	20	0	2599	single_tank_valve+no_valve	collinear:20
+left of &&	19172	processTagRouting	hasWood && hasMv	24	24	0	2599	no_valve	collinear:24
+right of &&	19172	processTagRouting	hasWood && hasMv	32	32	0	2599	single_tank_valve	collinear:32
+row out	19172	processTagRouting	[["heat_pump.out", "hybrid_source.out"], "j_buf_top", { lane: L.coupling, exit: "h", enter: "h", riserCol: 4, riserSide: "right", riserOrder: 1, fixedTrack: hasWood && hasMv ? 1 : 0 }]	101	101	0	2607	single_tank_valve+no_valve	collinear:101 boxHit:44
+cond=false	19173	processTagRouting	hasWood && hasMv	129	129	0	2599	single_tank_valve	collinear:129
+cond=true	19173	processTagRouting	hasWood && hasMv	407	407	0	2599	no_valve+single_tank_valve	collinear:407
+hint out	19173	processTagRouting	fixedTrack: 1	536	72	0	2599	no_valve+single_tank_valve	collinear:72
+hint out	19173	processTagRouting	lane2: L.coupling	536	536	0	2968	no_valve+single_tank_valve	collinear:536
+hint out	19173	processTagRouting	altFixedTrack: hasWood && hasMv ? 1 : 0	536	129	0	2599	no_valve+single_tank_valve	collinear:129
+hint out	19173	processTagRouting	riserOrder: 1	536	0	0	2599	no_valve+single_tank_valve	
+left of &&	19173	processTagRouting	hasWood && hasMv	169	169	0	2599	no_valve	collinear:169
+right of &&	19173	processTagRouting	hasWood && hasMv	114	114	0	2599	single_tank_valve	collinear:114
+row out	19173	processTagRouting	["diverter.a", "j_buf_top", { lane: L.south, lane2: L.coupling, exit: "v", enter: "h", riserCol: 4, riserSide: "right", riserOrder: 1, fixedTrack: 1, altFixedTrack: hasWood && hasMv ? 1 : 0 }]	536	536	0	2648	no_valve+single_tank_valve	collinear:536 boxHit:191
+hint out	19174	processTagRouting	riserOrder: 2	20	0	0	2599	valve_upper_direct_slab	
+hint out	19174	processTagRouting	packOrder: 1	20	0	0	2599	valve_upper_direct_slab	
+hint out	19174	processTagRouting	fixedTrack: 1	20	0	0	2599	valve_upper_direct_slab	
+row out	19174	processTagRouting	["diverter.a", "j_buf_top_e", { lane: L.south, route: undefined, exit: "v", enter: "v", riserCol: 4, riserSide: "right", riserOrder: 2, packOrder: 1, fixedTrack: 1 }]	20	0	0	2599	valve_upper_direct_slab	
+cond=false	19175	processTagRouting	topEInCoupling	28	0	0	2599	valve_upper_direct_slab	
+cond=false	19175	processTagRouting	topEInCoupling	28	0	0	2599	valve_upper_direct_slab	
+cond=true	19175	processTagRouting	topEInCoupling	49	49	0	2619	single_tank_valve	collinear:49
+cond=true	19175	processTagRouting	topEInCoupling	49	0	0	2599	single_tank_valve	
+row out	19175	processTagRouting	["j_buf_top_e", "j_buf_top", { lane: null, route: topEInCoupling ? "hv" : "vh", exit: topEInCoupling ? "h" : "v", enter: "h" }]	77	49	0	2599	single_tank_valve+valve_upper_direct_slab	collinear:49 boxHit:49
+row out	19176	processTagRouting	["heat_pump.out", ["j_buf_top_e", "j_buf_top_s"], { lane: null, route: "hv", exit: "h", enter: "v" }]	57	0	0	2599	single_tank_valve+valve_upper_direct_slab	
+cond=false	19177	processTagRouting	hasBufBotHp	53	0	0	2599	single_tank_valve+valve_upper_direct_slab	
+cond=false	19177	processTagRouting	hasBufBotHp	53	53	0	2599	single_tank_valve+valve_upper_direct_slab	collinear:53
+cond=true	19177	processTagRouting	hasBufBotHp	0	0	0	2599		
+cond=true	19177	processTagRouting	hasBufBotHp	0	0	0	2599		
+hint out	19177	processTagRouting	riserOrder: 1	53	0	0	2599	single_tank_valve+valve_upper_direct_slab	
+hint out	19177	processTagRouting	packOrder: hasBufBotHp ? 0 : 1	53	0	0	2599	single_tank_valve+valve_upper_direct_slab	
+hint out	19177	processTagRouting	fixedTrack: hasBufBotHp ? 0 : 1	53	0	0	2599	single_tank_valve+valve_upper_direct_slab	
+row out	19177	processTagRouting	[["j_buf_top_e", "j_buf_top_s"], "dhw_tank.coil_in", { lane: L.south, exit: "h", enter: "h", riserCol: 5, riserSide: "right", riserOrder: 1, packOrder: hasBufBotHp ? 0 : 1, fixedTrack: hasBufBotHp ? 0	53	53	0	2599	single_tank_valve+valve_upper_direct_slab	collinear:53
+row out	19178	processTagRouting	["j_buf_top_s", "j_buf_top_e", { lane: null, route: "directV" }]	4	0	0	2599	valve_upper_direct_slab	
+hint out	19179	processTagRouting	riserOrder: 2	53	53	0	2546	no_valve	collinear:53
+row out	19179	processTagRouting	["heat_pump.out", "j_buf_sup", { lane: null, route: "hv", exit: "h", enter: "v", riserCol: 4, riserSide: "right", riserOrder: 2 }]	53	0	0	2698	no_valve	
+hint out	19180	processTagRouting	riserOrder: 2	1	0	0	2599	no_valve	
+row out	19180	processTagRouting	["hybrid_source.out", "j_buf_sup", { lane: null, route: "stubHv", exit: "h", enter: "v", riserCol: 4, riserSide: "right", riserOrder: 2 }]	1	0	0	2599	no_valve	
+row out	19181	processTagRouting	["buffer_tank.supply", "j_buf_sup", { lane: null, route: "directH" }]	152	0	0	2599	no_valve	
+hint out	19182	processTagRouting	packOrder: 0	71	0	0	2599	no_valve	
+hint out	19182	processTagRouting	fixedTrack: 0	71	0	0	2599	no_valve	
+row out	19182	processTagRouting	["wood_tank.top", "j_buf_sup", { lane: L.coupling, exit: "h", enter: "v", packOrder: 0, fixedTrack: 0 }]	71	71	0	2599	no_valve	label:71
+cond=false	19183	processTagRouting	woodIntoSup	71	71	0	2599	no_valve	collinear:71
+cond=true	19183	processTagRouting	woodIntoSup	81	1	0	2599	no_valve	collinear:1
+row out	19183	processTagRouting	["j_buf_sup", "pump_space.in", { lane: null, route: woodIntoSup ? "stubHv" : "vh" }]	152	152	0	2599	no_valve	label:152 collinear:71
+hint out	19184	processTagRouting	packOrder: 1	13	0	0	2599	two_tank_4way	
+hint out	19184	processTagRouting	fixedTrack: 1	13	0	0	2599	two_tank_4way	
+hint out	19184	processTagRouting	riserOrder: 1	13	0	0	2599	two_tank_4way	
+row out	19184	processTagRouting	[["heat_pump.out", "hybrid_source.out"], "j_buf_mid", { lane: L.south, exit: "h", enter: "v", riserCol: 4, riserSide: "right", riserOrder: 1, packOrder: 1, fixedTrack: 1 }]	13	0	0	2599	two_tank_4way	
+row out	19185	processTagRouting	["heat_pump.out", ["diverter.ab", "hybrid_source.in"], { lane: null, route: "directH" }]	755	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+row out	19186	processTagRouting	["hybrid_source.out", "diverter.ab", { lane: null, route: "directH" }]	3	0	0	2599	no_valve+two_tank_4way	
+row out	19187	processTagRouting	["diverter.b", "dhw_tank.coil_in", { lane: null, route: "directH" }]	754	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+hint out	19188	processTagRouting	riserOrder: 0	5	0	0	2599	two_tank_4way	
+hint out	19188	processTagRouting	packOrder: 0	5	0	0	2599	two_tank_4way	
+hint out	19188	processTagRouting	lane2: L.bottom	5	0	0	2599	two_tank_4way	
+hint out	19188	processTagRouting	stubLeft: true	5	0	0	2599	two_tank_4way	
+row out	19188	processTagRouting	["dhw_tank.coil_out", ["j_ret_hp", "j_buf_bot"], { lane: L.hpReturn, lane2: L.bottom, exit: "h", enter: "v", riserCol: 5, riserSide: "right", riserOrder: 0, packOrder: 0, stubLeft: true }]	5	0	0	2594	two_tank_4way	
+cond=false	19189	processTagRouting	hasWood	225	0	0	2599	no_valve	
+cond=false	19189	processTagRouting	isTwoTank	95	0	0	2599	two_tank_4way	
+cond=false	19189	processTagRouting	hasMv	411	0	0	2599	two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	19189	processTagRouting	hasWood	166	43	0	2889	no_valve	boxHit:43
+cond=true	19189	processTagRouting	isTwoTank	707	0	0	2599	no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	19189	processTagRouting	hasMv	391	98	0	3279	no_valve	boxHit:98
+hint out	19189	processTagRouting	lane2: L.south	802	802	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	collinear:802 boxHit:802 label:802
+hint out	19189	processTagRouting	stubLeft: true	802	798	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	label:798
+hint out	19189	processTagRouting	riserOrder: isTwoTank ? 3 : 0	802	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+hint out	19189	processTagRouting	packOrder: 0	802	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+row out	19189	processTagRouting	["dhw_tank.coil_out", ["j_hp_return", "j_buf_bot_hp"], { lane: L.hpReturn, lane2: L.south, exit: "h", enter: "h", riserCol: hasMv ? 3 : (hasWood ? 2 : 0), riserSide: "right", riserOrder: isTwoTank ? 3	802	802	0	2705	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	collinear:802 boxHit:802
+hint out	19190	processTagRouting	riserOrder: 2	13	0	0	2599	two_tank_4way	
+hint out	19190	processTagRouting	stubLeft: true	13	0	0	2599	two_tank_4way	
+row out	19190	processTagRouting	["dhw_tank.coil_out", "j_return_mixing_valve", { lane: L.hpReturn, exit: "h", enter: "v", riserCol: 5, riserSide: "right", riserOrder: 2, stubLeft: true }]	13	0	0	2586	two_tank_4way	
+hint out	19191	processTagRouting	riserOrder: 1	964	468	0	2599	no_valve+two_tank_4way+single_tank_valve	collinear:468
+hint out	19191	processTagRouting	packOrder: 0	964	0	0	2599	no_valve+two_tank_4way+single_tank_valve	
+hint out	19191	processTagRouting	fixedTrack: 0	964	0	0	2599	no_valve+two_tank_4way+single_tank_valve	
+row out	19191	processTagRouting	["upper_zone.out", "*", { lane: L.bottom, exit: "h", enter: "h", riserCol: 6, riserSide: "right", riserOrder: 1, packOrder: 0, fixedTrack: 0 }]	964	734	0	2599	no_valve+two_tank_4way+single_tank_valve	collinear:734 boxHit:641
+hint out	19192	processTagRouting	riserOrder: 0	468	0	0	2599	two_tank_4way+no_valve+single_tank_valve	
+row out	19192	processTagRouting	["lower_zone.out", "*", { lane: null, route: "underRowA", exit: "h", enter: "v", riserCol: 6, riserSide: "right", riserOrder: 0 }]	468	0	0	2599	two_tank_4way+no_valve+single_tank_valve	
+hint out	19193	processTagRouting	fixedTrack: 0	28	0	0	2599	valve_upper_direct_slab	
+hint out	19193	processTagRouting	riserOrder: 0	28	0	0	2599	valve_upper_direct_slab	
+hint out	19193	processTagRouting	packOrder: 0	28	0	0	2599	valve_upper_direct_slab	
+row out	19193	processTagRouting	["lower_zone.out", ["j_buf_bot", "j_buf_bot_s"], { lane: L.bottom, route: undefined, exit: "h", enter: "h", riserCol: 6, riserSide: "right", riserOrder: 0, packOrder: 0, fixedTrack: 0 }]	28	24	0	2599	valve_upper_direct_slab	collinear:24
+hint out	19194	processTagRouting	packOrder: 0	4	0	0	2599	valve_upper_direct_slab	
+hint out	19194	processTagRouting	fixedTrack: 0	4	0	0	2599	valve_upper_direct_slab	
+row out	19194	processTagRouting	["j_buf_bot_s", "j_buf_bot", { lane: L.bottom, exit: "h", enter: "h", packOrder: 0, fixedTrack: 0 }]	4	0	0	2599	valve_upper_direct_slab	
+cond=false	19195	processTagRouting	hasDirectLowerRet	28	28	0	2595	valve_upper_direct_slab	collinear:28
+cond=false	19195	processTagRouting	hasDirectLowerRet	28	0	0	2599	valve_upper_direct_slab	
+cond=false	19195	processTagRouting	hasDirectLowerRet	28	0	0	2599	valve_upper_direct_slab	
+cond=false	19195	processTagRouting	hasWood	4	0	0	2599	valve_upper_direct_slab	
+cond=true	19195	processTagRouting	hasDirectLowerRet	344	114	0	2430	single_tank_valve	collinear:114
+cond=true	19195	processTagRouting	hasDirectLowerRet	344	0	0	2599	single_tank_valve	
+cond=true	19195	processTagRouting	hasWood	24	0	0	2599	valve_upper_direct_slab	
+cond=true	19195	processTagRouting	hasDirectLowerRet	344	344	0	2086	single_tank_valve	collinear:344
+hint out	19195	processTagRouting	packOrder: 0	372	0	0	2599	single_tank_valve+valve_upper_direct_slab	
+row out	19195	processTagRouting	["j_return_mixing_valve", "mixing_valve.b", { lane: hasDirectLowerRet ? null : L.return, route: hasDirectLowerRet ? (hasWood ? "stepDrop" : "hv") : undefined, exit: hasDirectLowerRet ? "h" : "v", ente	372	142	0	2426	single_tank_valve+valve_upper_direct_slab	collinear:142
+cond=false	19196	processTagRouting	hasDirectLowerRet	24	24	0	2599	valve_upper_direct_slab	collinear:24
+cond=false	19196	processTagRouting	hasDirectLowerRet	24	0	0	2599	valve_upper_direct_slab	
+cond=false	19196	processTagRouting	hasDirectLowerRet	24	0	0	2599	valve_upper_direct_slab	
+cond=false	19196	processTagRouting	hasDirectLowerRet	24	0	0	2599	valve_upper_direct_slab	
+cond=true	19196	processTagRouting	hasDirectLowerRet	450	0	0	2599	two_tank_4way+single_tank_valve	
+cond=true	19196	processTagRouting	hasDirectLowerRet	450	0	0	2599	two_tank_4way+single_tank_valve	
+cond=true	19196	processTagRouting	hasDirectLowerRet	450	0	0	2599	two_tank_4way+single_tank_valve	
+cond=true	19196	processTagRouting	hasDirectLowerRet	450	0	0	2599	two_tank_4way+single_tank_valve	
+hint out	19196	processTagRouting	packOrder: 1	474	0	0	2599	two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+hint out	19196	processTagRouting	fixedTrack: hasDirectLowerRet ? undefined : 0	450	0	0	2599	two_tank_4way+single_tank_valve	
+row out	19196	processTagRouting	["j_return_mixing_valve", "j_buf_bot", { lane: hasDirectLowerRet ? null : L.bottom, route: hasDirectLowerRet ? "vh" : undefined, exit: hasDirectLowerRet ? "v" : "h", enter: "h", packOrder: 1, fixedTra	474	24	0	2599	two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:24
+cond=false	19197	processTagRouting	hasWood && hasDirectLowerRet	4	0	0	2599	valve_upper_direct_slab	
+cond=false	19197	processTagRouting	hasWood && hasDirectLowerRet	4	0	0	2599	valve_upper_direct_slab	
+cond=true	19197	processTagRouting	hasWood && hasDirectLowerRet	0	0	0	2599		
+cond=true	19197	processTagRouting	hasWood && hasDirectLowerRet	0	0	0	2599		
+hint out	19197	processTagRouting	packOrder: 1	4	0	0	2599	valve_upper_direct_slab	
+left of &&	19197	processTagRouting	hasWood && hasDirectLowerRet	0	0	0	2599		
+left of &&	19197	processTagRouting	hasWood && hasDirectLowerRet	0	0	0	2599		
+right of &&	19197	processTagRouting	hasWood && hasDirectLowerRet	0	0	0	2599		
+right of &&	19197	processTagRouting	hasWood && hasDirectLowerRet	0	0	0	2599		
+row out	19197	processTagRouting	["j_return_mixing_valve", "j_buf_bot_s", { lane: hasWood && hasDirectLowerRet ? null : L.return, route: hasWood && hasDirectLowerRet ? "directV" : undefined, exit: "v", enter: "v", packOrder: 1 }]	4	0	0	2599	valve_upper_direct_slab	
+hint out	19198	processTagRouting	packOrder: 0	5	0	0	2599	two_tank_4way	
+hint out	19198	processTagRouting	fixedTrack: 0	5	0	0	2599	two_tank_4way	
+row out	19198	processTagRouting	["j_return_mixing_valve", "j_ret_hp", { lane: L.bottom, exit: "h", enter: "h", packOrder: 0, fixedTrack: 0 }]	5	0	0	2599	two_tank_4way	
+cond=false	19199	processTagRouting	combiIntoRetMv	13	13	0	2599	two_tank_4way	collinear:13
+cond=false	19199	processTagRouting	combiIntoRetMv	13	0	0	2599	two_tank_4way	
+cond=false	19199	processTagRouting	combiIntoRetMv	13	0	0	2599	two_tank_4way	
+cond=false	19199	processTagRouting	combiIntoRetMv	13	0	0	2599	two_tank_4way	
+cond=true	19199	processTagRouting	combiIntoRetMv	106	0	0	2599	two_tank_4way	
+cond=true	19199	processTagRouting	combiIntoRetMv	106	0	0	2599	two_tank_4way	
+cond=true	19199	processTagRouting	combiIntoRetMv	106	106	0	2599	two_tank_4way	collinear:106
+cond=true	19199	processTagRouting	combiIntoRetMv	106	0	0	2599	two_tank_4way	
+hint out	19199	processTagRouting	packOrder: 0	119	0	0	2599	two_tank_4way	
+hint out	19199	processTagRouting	fixedTrack: combiIntoRetMv ? 0 : undefined	13	0	0	2599	two_tank_4way	
+row out	19199	processTagRouting	["j_return_mixing_valve", "j_ret_mv_w", { lane: combiIntoRetMv ? L.bottom : L.return, route: combiIntoRetMv ? "stepDrop" : undefined, exit: combiIntoRetMv ? "h" : "v", enter: "h", packOrder: 0, fixedT	119	13	0	2599	two_tank_4way	collinear:13
+row out	19200	processTagRouting	["j_ret_mv_w", "j_buf_bot", { lane: null, route: "vh", exit: "v", enter: "h" }]	13	13	0	2599	two_tank_4way	collinear:13
+hint out	19201	processTagRouting	packOrder: 0	119	0	0	2599	two_tank_4way	
+row out	19201	processTagRouting	["j_ret_mv_w", "mixing_valve.c", { lane: L.return, exit: "h", enter: "v", packOrder: 0 }]	119	15	0	2705	two_tank_4way	collinear:13 boxHit:2
+hint out	19202	processTagRouting	packOrder: 1	119	0	0	2718	two_tank_4way	
+row out	19202	processTagRouting	["j_ret_mv_w", ["wood_tank.bottom", "j_bottom"], { lane: L.return, exit: "h", enter: "h", packOrder: 1 }]	119	13	0	2824	two_tank_4way	collinear:13
+hint out	19203	processTagRouting	packOrder: 0	2	0	0	2599	two_tank_4way	
+row out	19203	processTagRouting	["j_return_mixing_valve", "mixing_valve.c", { lane: L.return, exit: "v", enter: "v", packOrder: 0 }]	2	2	0	2599	two_tank_4way	collinear:2
+hint out	19204	processTagRouting	packOrder: 1	0	0	0	2599		
+row out	19204	processTagRouting	["j_return_mixing_valve", "wood_tank.bottom", { lane: L.return, exit: "v", enter: "h", packOrder: 1 }]	0	0	0	2599		
+hint out	19205	processTagRouting	fixedTrack: 0	2	0	0	2599	two_tank_4way	
+hint out	19205	processTagRouting	packOrder: 0	2	0	0	2599	two_tank_4way	
+row out	19205	processTagRouting	["j_return_mixing_valve", "j_bottom", { lane: L.bottom, exit: "h", enter: "h", packOrder: 0, fixedTrack: 0 }]	2	0	0	2599	two_tank_4way	
+row out	19206	processTagRouting	["j_bottom", "j_buf_bot", { lane: null, route: "vh", exit: "v", enter: "h" }]	2	2	0	2599	two_tank_4way	collinear:2
+hint out	19207	processTagRouting	packOrder: 0	2	0	0	2599	two_tank_4way	
+hint out	19207	processTagRouting	fixedTrack: 0	2	0	0	2599	two_tank_4way	
+row out	19207	processTagRouting	["j_bottom", "wood_tank.bottom", { lane: L.bottom, exit: "h", enter: "h", packOrder: 0, fixedTrack: 0 }]	2	2	0	2599	two_tank_4way	collinear:2
+row out	19208	processTagRouting	["j_ret_hp", "j_inlet", { lane: null, route: "directH" }]	5	0	0	2599	two_tank_4way	
+row out	19209	processTagRouting	["j_inlet", "heat_pump.in", { lane: null, route: "directV" }]	5	0	0	2599	two_tank_4way	
+row out	19210	processTagRouting	["j_inlet", "j_bottom_buf", { lane: null, route: "directH" }]	5	0	0	2599	two_tank_4way	
+row out	19211	processTagRouting	["j_bottom_buf", ["buffer_tank.bottom", "buffer_tank.return"], { lane: null, route: "vh" }]	5	0	0	2599	two_tank_4way	
+row out	19212	processTagRouting	["j_bottom_buf", "j_c", { lane: null, route: "directH" }]	5	0	0	2599	two_tank_4way	
+row out	19213	processTagRouting	["j_c", "mixing_valve.c", { lane: null, route: "directV" }]	5	0	0	2599	two_tank_4way	
+row out	19214	processTagRouting	["j_c", "wood_tank.bottom", { lane: null, route: "hv" }]	5	5	0	2599	two_tank_4way	collinear:5
+cond=false	19215	processTagRouting	isTwoTank	121	0	0	2599	two_tank_4way	
+cond=true	19215	processTagRouting	isTwoTank	0	0	0	2599		
+row out	19215	processTagRouting	["j_buf_bot", ["buffer_tank.bottom", "buffer_tank.return"], { lane: null, route: isTwoTank ? "vh" : "directV" }]	121	0	0	2599	two_tank_4way	
+row out	19216	processTagRouting	["j_buf_bot", "wood_tank.bottom", { lane: null, route: "hv", exit: "h", enter: "h" }]	366	366	0	2599	no_valve+single_tank_valve+valve_upper_direct_slab	collinear:366
+cond=false	19217	processTagRouting	isTwoTank	121	0	0	2599	two_tank_4way	
+cond=false	19217	processTagRouting	isTwoTank	121	95	0	2599	two_tank_4way	collinear:95
+cond=false	19217	processTagRouting	isTwoTank	121	0	0	2599	two_tank_4way	
+cond=true	19217	processTagRouting	isTwoTank	714	0	0	2599	no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	19217	processTagRouting	isTwoTank	714	0	0	2599	no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	19217	processTagRouting	isTwoTank	714	0	0	2599	no_valve+single_tank_valve+valve_upper_direct_slab	
+hint out	19217	processTagRouting	fixedTrack: isTwoTank ? 0 : undefined	121	0	0	2599	two_tank_4way	
+row out	19217	processTagRouting	["j_buf_bot", ["j_hp_return", "j_buf_bot_hp", "heat_pump.in"], { lane: isTwoTank ? L.south : null, route: isTwoTank ? undefined : "vh", exit: "v", enter: "v", fixedTrack: isTwoTank ? 0 : undefined }]	835	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+row out	19218	processTagRouting	[["j_hp_return", "j_buf_bot_hp"], "heat_pump.in", { lane: null, route: "directV" }]	802	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+hint out	19219	processTagRouting	packOrder: 1	71	0	0	2599	no_valve	
+hint out	19219	processTagRouting	fixedTrack: 0	71	0	0	2599	no_valve	
+row out	19219	processTagRouting	["j_buf_ret", "wood_tank.bottom", { lane: L.bottom, exit: "h", enter: "h", packOrder: 1, fixedTrack: 0 }]	71	71	0	2599	no_valve	collinear:71
+hint out	19220	processTagRouting	fixedTrack: 0	98	0	0	2599	no_valve	
+hint out	19220	processTagRouting	packOrder: 0	98	0	0	2599	no_valve	
+row out	19220	processTagRouting	["j_buf_ret", "j_hp_return", { lane: L.return, route: undefined, exit: "v", enter: "v", packOrder: 0, fixedTrack: 0 }]	98	0	0	2599	no_valve	
+hint out	19221	processTagRouting	packOrder: 0	54	0	0	2599	no_valve	
+hint out	19221	processTagRouting	fixedTrack: 0	54	0	0	2599	no_valve	
+row out	19221	processTagRouting	["j_buf_ret", "heat_pump.in", { lane: L.south, route: undefined, exit: "v", enter: "v", packOrder: 0, fixedTrack: 0 }]	54	0	0	2599	no_valve	
+row out	19222	processTagRouting	["j_buf_ret", "buffer_tank.return", { lane: null, route: "hv" }]	0	0	0	2599		
+row out	19223	processTagRouting	["wood_boiler.out", "pump_boiler.in", { lane: null, route: "directH" }]	563	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+row out	19224	processTagRouting	["pump_boiler.out", "wood_tank.back_top", { lane: null, route: "directH" }]	563	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+row out	19225	processTagRouting	["wood_tank.back_bottom", "wood_boiler.in", { lane: null, route: "vh" }]	563	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+hint out	19226	processTagRouting	packOrder: 0	820	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+row out	19226	processTagRouting	[["cold", "wood_tank.coil_out"], "*", { lane: L.potable, exit: "v", enter: "v", packOrder: 0 }]	820	189	0	4094	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	boxHit:23 label:21 collinear:166
+row out	19227	processTagRouting	["dhw_tank.hot_out", ["j_taps", "taps"], { lane: null, route: "directH" }]	820	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+row out	19228	processTagRouting	["j_taps", "taps", { lane: null, route: "directH" }]	3	0	0	2599	no_valve+two_tank_4way	
+row out	19229	processTagRouting	["j_taps", "pump_dhw.in", { lane: null, route: "directV" }]	3	0	0	2599	no_valve+two_tank_4way	
+row out	19230	processTagRouting	["pump_dhw.out", "dhw_tank.recirc_in", { lane: null, route: "directH" }]	3	0	0	2599	no_valve+two_tank_4way	
+cond=false	19233	processTagRouting	s.side === "coupling"	5	0	0	2599	two_tank_4way	
+cond=true	19233	processTagRouting	s.side === "coupling"	992	435	0	4201	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:435 boxHit:169 label:267
+hint out	19233	processTagRouting	packOrder: 0	5	0	0	2599	two_tank_4way	
+hint out	19233	processTagRouting	fixedTrack: 0	5	0	0	2599	two_tank_4way	
+cond=false	19235	processTagRouting	matchOne(s.from, f) && matchOne(s.to, t)	992	992	0	4219	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:992 label:989 boxHit:942
+cond=true	19235	processTagRouting	matchOne(s.from, f) && matchOne(s.to, t)	992	992	0	5082	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:992 boxHit:992 label:992
+left of &&	19235	processTagRouting	matchOne(s.from, f) && matchOne(s.to, t)	992	925	0	4113	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:924 boxHit:258 label:52
+right of &&	19235	processTagRouting	matchOne(s.from, f) && matchOne(s.to, t)	992	992	0	29057	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:992 boxHit:992 label:992
+cond=false	19237	processTagRouting	s.from === "dhw_tank.coil_out" && (s.to === "j_hp_return" || s.to === "j_buf_bot_hp")	802	148	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	collinear:148
+cond=true	19237	processTagRouting	s.from === "dhw_tank.coil_out" && (s.to === "j_hp_return" || s.to === "j_buf_bot_hp")	992	129	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:129
+left of &&	19237	processTagRouting	s.from === "dhw_tank.coil_out" && (s.to === "j_hp_return" || s.to === "j_buf_bot_hp")	18	0	0	2599	two_tank_4way	
+left of ||	19237	processTagRouting	s.to === "j_hp_return" || s.to === "j_buf_bot_hp"	53	53	0	2599	single_tank_valve+valve_upper_direct_slab	collinear:53
+right of &&	19237	processTagRouting	s.from === "dhw_tank.coil_out" && (s.to === "j_hp_return" || s.to === "j_buf_bot_hp")	802	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+right of ||	19237	processTagRouting	s.to === "j_hp_return" || s.to === "j_buf_bot_hp"	749	95	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	collinear:95
+cond=false	19238	processTagRouting	isTwoTank	95	95	0	2599	two_tank_4way	collinear:95
+cond=false	19238	processTagRouting	s.to === "j_buf_bot_hp"	53	53	0	2599	single_tank_valve+valve_upper_direct_slab	collinear:53
+cond=true	19238	processTagRouting	s.to === "j_buf_bot_hp"	749	749	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	collinear:749
+cond=true	19238	processTagRouting	isTwoTank	654	654	0	2599	no_valve+single_tank_valve+valve_upper_direct_slab	collinear:654
+cond=false	19240	processTagRouting	s.from === "dhw_tank.coil_out" && s.to === "j_buf_bot"	0	0	0	2599		
+cond=true	19240	processTagRouting	s.from === "dhw_tank.coil_out" && s.to === "j_buf_bot"	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of &&	19240	processTagRouting	s.from === "dhw_tank.coil_out" && s.to === "j_buf_bot"	18	0	0	2599	two_tank_4way	
+right of &&	19240	processTagRouting	s.from === "dhw_tank.coil_out" && s.to === "j_buf_bot"	714	0	0	2599	no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=false	19241	processTagRouting	s.from === "upper_zone.out" && hasDirectLowerRet	28	28	0	2599	valve_upper_direct_slab	collinear:28
+cond=true	19241	processTagRouting	s.from === "upper_zone.out" && hasDirectLowerRet	992	992	0	25436	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:992 boxHit:992 label:992
+left of &&	19241	processTagRouting	s.from === "upper_zone.out" && hasDirectLowerRet	964	731	0	2599	no_valve+two_tank_4way+single_tank_valve	collinear:731
+right of &&	19241	processTagRouting	s.from === "upper_zone.out" && hasDirectLowerRet	28	28	0	3015	valve_upper_direct_slab	collinear:28 boxHit:28 label:28
+hint out	19242	processTagRouting	riserOrder: 1	28	28	0	2599	valve_upper_direct_slab	collinear:28
+hint out	19242	processTagRouting	packOrder: 0	28	0	0	2599	valve_upper_direct_slab	
+hint out	19242	processTagRouting	fixedTrack: 0	28	0	0	2599	valve_upper_direct_slab	
+left of ||	19252	processNode	net.parts.get(id) || {}	0	0	0	2599		
+right of ||	19252	processNode	net.parts.get(id) || {}	0	0	0	2599		
+left of ||	19253	processNode	processPlace(part) || {}	0	0	0	2599		
+right of ||	19253	processNode	processPlace(part) || {}	0	0	0	2599		
+left of &&	19255	processNode	row.potable && (port === row.potable.in || port === row.potable.out || port === row.potable.recirc)	0	0	0	2599		
+left of ||	19255	processNode	isPotablePump || (row.potable && (port === row.potable.in || port === row.potable.out || port === row.potable.recirc))	0	0	0	2599		
+right of &&	19255	processNode	row.potable && (port === row.potable.in || port === row.potable.out || port === row.potable.recirc)	992	992	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	throw:992
+right of ||	19255	processNode	isPotablePump || (row.potable && (port === row.potable.in || port === row.potable.out || port === row.potable.recirc))	0	0	0	2599		
+cond=false	19275	processOn	v === null	0	0	0	2599		
+cond=true	19275	processOn	v === null	0	0	0	2599		
+left of ||	19296	processReader	(state(key) || {}).attributes || {}	0	0	0	2599		
+left of ||	19296	processReader	((state(key) || {}).attributes || {}).unit_of_measurement || ""	0	0	0	2599		
+left of ||	19296	processReader	state(key) || {}	0	0	0	2599		
+right of ||	19296	processReader	state(key) || {}	0	0	0	2599		
+right of ||	19296	processReader	(state(key) || {}).attributes || {}	0	0	0	2599		
+right of ||	19296	processReader	((state(key) || {}).attributes || {}).unit_of_measurement || ""	0	0	0	2599		
+left of &&	19299	processReader	!!entityOf(key) && processNumber(state(key)) === null	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+right of &&	19299	processReader	!!entityOf(key) && processNumber(state(key)) === null	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	19303	processReader	v === null	0	0	0	2599		
+cond=true	19303	processReader	v === null	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of ||	19306	processReader	state(key) || {}	992	992	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	throw:992
+right of ||	19306	processReader	state(key) || {}	13	0	0	2599	two_tank_4way+no_valve+single_tank_valve	
+cond=false	19307	processReader	typeof raw === "string" && !["unknown", "unavailable", ""].includes(raw)	13	0	0	2599	two_tank_4way+no_valve+single_tank_valve	
+cond=true	19307	processReader	typeof raw === "string" && !["unknown", "unavailable", ""].includes(raw)	0	0	0	2599		
+left of &&	19307	processReader	typeof raw === "string" && !["unknown", "unavailable", ""].includes(raw)	0	0	0	2599		
+right of &&	19307	processReader	typeof raw === "string" && !["unknown", "unavailable", ""].includes(raw)	0	0	0	2599		
+left of ||	19311	processReader	state(key) || {}	992	992	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	throw:992
+left of ||	19311	processReader	PROCESS_DUTY_WORDS.get(foldWord((state(key) || {}).state)) || null	0	0	0	2599		
+right of ||	19311	processReader	PROCESS_DUTY_WORDS.get(foldWord((state(key) || {}).state)) || null	0	0	0	2599		
+right of ||	19311	processReader	state(key) || {}	0	0	0	2599		
+cond=false	19320	processLift	sup === null || ret === null	0	0	0	2599		
+cond=true	19320	processLift	sup === null || ret === null	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of ||	19320	processLift	sup === null || ret === null	0	0	0	2599		
+right of ||	19320	processLift	sup === null || ret === null	0	0	0	2599		
+cond=false	19321	processLift	cooling	13	0	0	2599	two_tank_4way+no_valve+single_tank_valve	
+cond=true	19321	processLift	cooling	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	19322	processLift	lift < 2	0	0	0	2599		
+cond=true	19322	processLift	lift < 2	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of ||	19327	processCoolingMode	processPart(plant, "heat_pump") || {}	0	0	0	2599		
+left of ||	19327	processCoolingMode	(processPart(plant, "heat_pump") || {}).cooling_modes || []	979	979	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	throw:979
+right of ||	19327	processCoolingMode	(processPart(plant, "heat_pump") || {}).cooling_modes || []	13	0	0	2599	two_tank_4way+no_valve+single_tank_valve	
+right of ||	19327	processCoolingMode	processPart(plant, "heat_pump") || {}	13	0	0	2599	two_tank_4way+no_valve+single_tank_valve	
+cond=false	19335	processOutput	cooling	13	0	0	2599	two_tank_4way+no_valve+single_tank_valve	
+cond=false	19335	processOutput	q !== null	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	19335	processOutput	q !== null	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	19335	processOutput	cooling	979	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of &&	19337	processOutput	hp && findSeg(flows.segments, `${hp.id}.out`)	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+right of &&	19337	processOutput	hp && findSeg(flows.segments, `${hp.id}.out`)	0	0	0	2599		
+left of ||	19338	processOutput	plant.estimate || {}	0	0	0	2599		
+right of ||	19338	processOutput	plant.estimate || {}	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	19340	processOutput	cooling	0	0	0	2599		
+cond=true	19340	processOutput	cooling	0	0	0	2599		
+left of ??	19340	processOutput	processLift(read, cooling) ?? (cooling ? null : est.emitter_design_delta_t_k)	0	0	0	2599		
+right of ??	19340	processOutput	processLift(read, cooling) ?? (cooling ? null : est.emitter_design_delta_t_k)	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	19341	processOutput	!seg || !(flows.flows[seg.id] > 0) || lift === null	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	19341	processOutput	!seg || !(flows.flows[seg.id] > 0) || lift === null	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of ||	19341	processOutput	!seg || !(flows.flows[seg.id] > 0)	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of ||	19341	processOutput	!seg || !(flows.flows[seg.id] > 0) || lift === null	0	0	0	2599		
+right of ||	19341	processOutput	!seg || !(flows.flows[seg.id] > 0) || lift === null	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+right of ||	19341	processOutput	!seg || !(flows.flows[seg.id] > 0)	0	0	0	2599		
+cond=false	19342	processOutput	flows.labels[seg.id] === "assumed"	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	19342	processOutput	flows.labels[seg.id] === "assumed"	0	0	0	2599		
+cond=false	19376	processFlows	s.side === "potable" && s.to !== "j_taps"	3	0	0	2599	no_valve+two_tank_4way	
+cond=true	19376	processFlows	s.side === "potable" && s.to !== "j_taps"	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of &&	19376	processFlows	s.side === "potable" && s.to !== "j_taps"	3	0	0	2599	no_valve+two_tank_4way	
+right of &&	19376	processFlows	s.side === "potable" && s.to !== "j_taps"	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	19378	processFlows	recircSeg	3	0	0	2599	no_valve+two_tank_4way	
+cond=true	19378	processFlows	recircSeg	0	0	0	2599		
+cond=false	19380	processFlows	vvc === true	3	0	0	2599	no_valve+two_tank_4way	
+cond=true	19380	processFlows	vvc === true	3	0	0	2599	no_valve+two_tank_4way	
+cond=false	19384	processFlows	run.cooling && meterQ !== null	13	0	0	2599	two_tank_4way+no_valve+single_tank_valve	
+cond=true	19384	processFlows	run.cooling && meterQ !== null	979	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of &&	19384	processFlows	run.cooling && meterQ !== null	0	0	0	2599		
+right of &&	19384	processFlows	run.cooling && meterQ !== null	979	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of ??	19388	processFlows	processLift(read, run.cooling) ?? designDt	0	0	0	2599		
+right of ??	19388	processFlows	processLift(read, run.cooling) ?? designDt	13	0	0	2599	two_tank_4way+no_valve+single_tank_valve	
+left of ||	19401	processFlows	bLeg || first((s) => s.to === "dhw_tank.coil_in")	66	0	0	2599	single_tank_valve+two_tank_4way+valve_upper_direct_slab	
+right of ||	19401	processFlows	bLeg || first((s) => s.to === "dhw_tank.coil_in")	0	0	0	2599		
+cond=false	19403	processFlows	run.hp !== true	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	19403	processFlows	run.hp !== true	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	19407	processFlows	processWholeMeter(plant) && meterM !== null	0	0	0	2599		
+cond=true	19407	processFlows	processWholeMeter(plant) && meterM !== null	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of &&	19407	processFlows	processWholeMeter(plant) && meterM !== null	239	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+right of &&	19407	processFlows	processWholeMeter(plant) && meterM !== null	0	0	0	2599		
+left of &&	19440	processFlows	valve && s.to.startsWith(`${valve.id}.`)	430	0	0	2599	two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+right of &&	19440	processFlows	valve && s.to.startsWith(`${valve.id}.`)	494	494	0	2599	no_valve	throw:494
+cond=false	19442	processFlows	back.length	4	0	0	2599	valve_upper_direct_slab	
+cond=true	19442	processFlows	back.length	0	0	0	2599		
+cond=false	19443	processFlows	sol.flows[s.id] && !knowns.some((k) => k.seg === s.id)	299	0	0	2599	single_tank_valve+valve_upper_direct_slab+two_tank_4way	
+cond=true	19443	processFlows	sol.flows[s.id] && !knowns.some((k) => k.seg === s.id)	498	0	0	2599	two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of &&	19443	processFlows	sol.flows[s.id] && !knowns.some((k) => k.seg === s.id)	0	0	0	2599		
+right of &&	19443	processFlows	sol.flows[s.id] && !knowns.some((k) => k.seg === s.id)	498	0	0	2599	two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	19449	processFlows	node	0	0	0	2599		
+cond=true	19449	processFlows	node	0	0	0	2599		
+left of ||	19449	processFlows	sol.flows[s.id] || 0	0	0	0	2599		
+left of ||	19449	processFlows	sums[node] || 0	0	0	0	2599		
+right of ||	19449	processFlows	sol.flows[s.id] || 0	0	0	0	2599		
+right of ||	19449	processFlows	sums[node] || 0	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of ||	19466	processValveWays	processPlace(part) || {}	0	0	0	2599		
+left of ||	19466	processValveWays	(processPlace(part) || {}).ports || {}	0	0	0	2599		
+right of ||	19466	processValveWays	(processPlace(part) || {}).ports || {}	889	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+right of ||	19466	processValveWays	processPlace(part) || {}	889	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+left of ||	19468	processValveWays	s.from === ref || s.to === ref	889	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+right of ||	19468	processValveWays	s.from === ref || s.to === ref	889	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=false	19469	processValveWays	seg	889	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	19469	processValveWays	seg	992	992	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	throw:992
+left of &&	19469	processValveWays	!!seg && processMoves(flows.flows[seg.id])	889	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+right of &&	19469	processValveWays	!!seg && processMoves(flows.flows[seg.id])	992	992	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	throw:992
+left of ||	19475	processValveTexts	processPlace(p) || {}	0	0	0	2599		
+right of ||	19475	processValveTexts	processPlace(p) || {}	889	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=false	19478	processValveTexts	ways.length	889	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	19478	processValveTexts	ways.length	889	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=false	19479	processValveTexts	ways.some((w) => w.label === "assumed")	889	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	19479	processValveTexts	ways.some((w) => w.label === "assumed")	754	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=false	19482	processValveTexts	p.kind === "diverter"	754	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=false	19482	processValveTexts	(p.kind === "diverter" ? flows.run.hp : flows.run.house) !== null	889	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	19482	processValveTexts	(p.kind === "diverter" ? flows.run.hp : flows.run.house) !== null	754	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	19482	processValveTexts	p.kind === "diverter"	0	0	0	2599		
+cond=false	19483	processValveTexts	p.kind === "diverter" && !flows.run.hpWatched	754	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	19483	processValveTexts	p.kind === "diverter" && !flows.run.hpWatched	0	0	0	2599		
+left of &&	19483	processValveTexts	p.kind === "diverter" && !flows.run.hpWatched	0	0	0	2599		
+right of &&	19483	processValveTexts	p.kind === "diverter" && !flows.run.hpWatched	0	0	0	2599		
+cond=false	19499	processRunState	named === "dhw" || named === "space"	0	0	0	2599		
+cond=true	19499	processRunState	named === "dhw" || named === "space"	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of ||	19499	processRunState	named === "dhw" || named === "space"	0	0	0	2599		
+right of ||	19499	processRunState	named === "dhw" || named === "space"	0	0	0	2599		
+cond=false	19500	processRunState	named === "idle"	0	0	0	2599		
+cond=true	19500	processRunState	named === "idle"	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	19503	processRunState	power !== null || heat !== null	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	19503	processRunState	power !== null || heat !== null	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of &&	19503	processRunState	coolingMode && (heat || 0) < 0	0	0	0	2599		
+left of ||	19503	processRunState	(power || 0) > 0 || (heat || 0) > 0 || (coolingMode && (heat || 0) < 0)	0	0	0	2599		
+left of ||	19503	processRunState	heat || 0	0	0	0	2599		
+left of ||	19503	processRunState	power !== null || heat !== null	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of ||	19503	processRunState	power || 0	0	0	0	2599		
+left of ||	19503	processRunState	heat || 0	0	0	0	2599		
+left of ||	19503	processRunState	(power || 0) > 0 || (heat || 0) > 0	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+right of &&	19503	processRunState	coolingMode && (heat || 0) < 0	0	0	0	2599		
+right of ||	19503	processRunState	(power || 0) > 0 || (heat || 0) > 0	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+right of ||	19503	processRunState	(power || 0) > 0 || (heat || 0) > 0 || (coolingMode && (heat || 0) < 0)	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+right of ||	19503	processRunState	heat || 0	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+right of ||	19503	processRunState	power !== null || heat !== null	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+right of ||	19503	processRunState	power || 0	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+right of ||	19503	processRunState	heat || 0	0	0	0	2599		
+cond=false	19515	processRunState	!["space_circulation_pump_entity", "house_flow_meter_entity"].some(read.present)	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	19515	processRunState	!["space_circulation_pump_entity", "house_flow_meter_entity"].some(read.present)	0	0	0	2599		
+left of &&	19520	processRunState	named !== "space" && !!opts.dhwActive	754	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+left of &&	19520	processRunState	named !== "space" && !!opts.dhwActive && (supply === null || dhwTemp === null || supply > dhwTemp)	754	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+left of ||	19520	processRunState	named === "dhw" || (named !== "space" && !!opts.dhwActive && (supply === null || dhwTemp === null || supply > dhwTemp))	0	0	0	2599		
+right of &&	19520	processRunState	named !== "space" && !!opts.dhwActive	0	0	0	2599		
+right of &&	19520	processRunState	named !== "space" && !!opts.dhwActive && (supply === null || dhwTemp === null || supply > dhwTemp)	754	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+right of ||	19520	processRunState	named === "dhw" || (named !== "space" && !!opts.dhwActive && (supply === null || dhwTemp === null || supply > dhwTemp))	0	0	0	2599		
+left of &&	19522	processRunState	hp === true && charging	754	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+left of &&	19522	processRunState	hp === true && charging && plant.parts.some((p) => p.kind === "diverter")	172	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+right of &&	19522	processRunState	hp === true && charging && plant.parts.some((p) => p.kind === "diverter")	754	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+right of &&	19522	processRunState	hp === true && charging	0	0	0	2599		
+left of &&	19523	processRunState	coolingMode && hp === true && !dhw	0	0	0	2599		
+left of &&	19523	processRunState	coolingMode && hp === true	0	0	0	2599		
+right of &&	19523	processRunState	coolingMode && hp === true	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+right of &&	19523	processRunState	coolingMode && hp === true && !dhw	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of ??	19532	processValveShare	read.temp("valve_outlet_temp_entity") ?? read.temp("house_supply_temp_entity")	199	0	0	2599	single_tank_valve+valve_upper_direct_slab	
+right of ??	19532	processValveShare	read.temp("valve_outlet_temp_entity") ?? read.temp("house_supply_temp_entity")	299	0	0	2599	two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of ??	19533	processValveShare	read.temp("house_return_temp_entity") ?? read.temp("floor_return_temp_entity")	0	0	0	2599		
+right of ??	19533	processValveShare	read.temp("house_return_temp_entity") ?? read.temp("floor_return_temp_entity")	498	0	0	2599	two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	19645	processGeometry	!row	0	0	0	2599		
+cond=true	19645	processGeometry	!row	992	992	0	0	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	edges:992 no:992 collinear:179
+cond=false	19647	processGeometry	row.sub	755	3	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	collinear:3 boxHit:3 overlap:3
+cond=true	19647	processGeometry	row.sub	0	0	0	2599		
+cond=false	19648	processGeometry	row.stack	493	181	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	boxHit:181
+cond=true	19648	processGeometry	row.stack	992	840	0	3629	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:717 boxHit:840 label:468
+left of ||	19648	processGeometry	stacked[row.col] || 0	499	344	0	2656	no_valve+single_tank_valve+two_tank_4way	collinear:344 boxHit:344
+right of ||	19648	processGeometry	stacked[row.col] || 0	493	181	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	boxHit:181
+cond=false	19649	processGeometry	row.stack	493	181	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	boxHit:181
+cond=true	19649	processGeometry	row.stack	818	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+left of ||	19649	processGeometry	stacked[row.col] || 0	493	181	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	boxHit:181
+right of ||	19649	processGeometry	stacked[row.col] || 0	0	0	0	2599		
+left of ||	19650	processGeometry	floorOf[row.band] || 0	992	840	0	3629	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:717 boxHit:840 label:468
+right of ||	19650	processGeometry	floorOf[row.band] || 0	992	840	0	3629	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:717 boxHit:840 label:468
+cond=false	19651	processGeometry	row.center	695	3	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	boxHit:3
+cond=true	19651	processGeometry	row.center	0	0	0	2599		
+left of ||	19651	processGeometry	centredW[row.col] || 0	695	3	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	boxHit:3
+right of ||	19651	processGeometry	centredW[row.col] || 0	0	0	0	2599		
+cond=false	19652	processGeometry	row.potable && row.potable.recirc && (part.ports || []).includes(row.potable.recirc)	0	0	0	2599		
+cond=true	19652	processGeometry	row.potable && row.potable.recirc && (part.ports || []).includes(row.potable.recirc)	0	0	0	2599		
+left of &&	19652	processGeometry	row.potable && row.potable.recirc	0	0	0	2599		
+left of &&	19652	processGeometry	row.potable && row.potable.recirc && (part.ports || []).includes(row.potable.recirc)	0	0	0	2599		
+left of ||	19652	processGeometry	part.ports || []	0	0	0	2599		
+right of &&	19652	processGeometry	row.potable && row.potable.recirc	992	992	0	0	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	throw:992
+right of &&	19652	processGeometry	row.potable && row.potable.recirc && (part.ports || []).includes(row.potable.recirc)	992	992	0	0	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	throw:992
+right of ||	19652	processGeometry	part.ports || []	0	0	0	2599		
+cond=false	19658	processGeometry	s.riserCol != null	992	93	0	2596	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	boxHit:93 label:93
+cond=true	19658	processGeometry	s.riserCol != null	0	0	0	2599		
+left of ||	19658	processGeometry	riserNeed[s.riserCol] || 0	992	93	0	2596	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	boxHit:93 label:93
+left of ||	19658	processGeometry	s.riserOrder || 0	0	0	0	2599		
+right of ||	19658	processGeometry	s.riserOrder || 0	992	93	0	2596	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	boxHit:93 label:93
+right of ||	19658	processGeometry	riserNeed[s.riserCol] || 0	496	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=false	19662	processGeometry	j.anchor && j.anchor.col != null && j.anchor.side === "right"	772	98	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	label:98
+cond=true	19662	processGeometry	j.anchor && j.anchor.col != null && j.anchor.side === "right"	0	0	0	2599		
+left of &&	19662	processGeometry	j.anchor && j.anchor.col != null && j.anchor.side === "right"	0	0	0	2599		
+left of &&	19662	processGeometry	j.anchor && j.anchor.col != null	0	0	0	2599		
+right of &&	19662	processGeometry	j.anchor && j.anchor.col != null	0	0	0	2599		
+right of &&	19662	processGeometry	j.anchor && j.anchor.col != null && j.anchor.side === "right"	0	0	0	2599		
+left of ||	19663	processGeometry	j.anchor.order || 0	0	0	0	2599		
+left of ||	19663	processGeometry	jOrderNeed[j.anchor.col] || 0	772	98	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	label:98
+right of ||	19663	processGeometry	j.anchor.order || 0	772	98	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	label:98
+right of ||	19663	processGeometry	jOrderNeed[j.anchor.col] || 0	325	98	0	2599	two_tank_4way+single_tank_valve+no_valve	label:98
+left of &&	19670	processGeometry	row && row.sideText	794	228	0	2370	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	not:227 columns:1
+left of &&	19670	processGeometry	row && row.sideText && row.col === firstCol	299	0	0	2599	two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+right of &&	19670	processGeometry	row && row.sideText && row.col === firstCol	794	228	0	2370	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	not:227 columns:1
+right of &&	19670	processGeometry	row && row.sideText	0	0	0	2599		
+cond=false	19678	processGeometry	!usedCols.has(col)	692	0	0	2599	no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	19678	processGeometry	!usedCols.has(col)	992	992	0	0	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	edges:992 no:992 collinear:179
+left of ||	19679	processGeometry	centredW[col] || 0	992	992	0	2	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	not:992
+right of ||	19679	processGeometry	centredW[col] || 0	695	3	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	boxHit:3
+left of ||	19680	processGeometry	jOrderNeed[col] || 0	0	0	0	2599		
+left of ||	19680	processGeometry	riserNeed[col] || 0	514	0	0	2599	two_tank_4way+single_tank_valve+no_valve	
+right of ||	19680	processGeometry	jOrderNeed[col] || 0	568	0	0	2599	two_tank_4way+single_tank_valve+no_valve	
+right of ||	19680	processGeometry	riserNeed[col] || 0	123	0	0	2599	two_tank_4way+valve_upper_direct_slab	
+cond=false	19681	processGeometry	needSlots > 0	650	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	19681	processGeometry	needSlots > 0	0	0	0	2599		
+cond=false	19682	processGeometry	col === G.columns[G.columns.length - 2][0]	755	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	19682	processGeometry	col === G.columns[G.columns.length - 2][0]	755	235	0	2596	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	columns:235
+cond=false	19683	processGeometry	hasSub.split	754	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=false	19683	processGeometry	hasSub.series	4	0	0	2599	no_valve+two_tank_4way	
+cond=true	19683	processGeometry	hasSub.series	988	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	19683	processGeometry	hasSub.split	238	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of ||	19699	processGeometry	floorOf[name] || 0	992	992	0	0	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	not:992
+right of ||	19699	processGeometry	floorOf[name] || 0	992	840	0	3629	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:717 boxHit:840 label:468
+cond=false	19701	processGeometry	footer	0	0	0	2599		
+cond=true	19701	processGeometry	footer	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	19713	processGeometry	row.center	992	992	0	791	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	not:992
+cond=true	19713	processGeometry	row.center	992	568	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:564 boxHit:564 overlap:568 label:5
+cond=false	19714	processGeometry	row.sub === "split" && hybridOn	3	3	0	2599	no_valve+two_tank_4way	collinear:3 boxHit:3 overlap:3
+cond=true	19714	processGeometry	row.sub === "split" && hybridOn	992	864	0	3546	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:763 boxHit:862 label:725 overlap:765
+left of &&	19714	processGeometry	row.sub === "split" && hybridOn	751	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+right of &&	19714	processGeometry	row.sub === "split" && hybridOn	4	3	0	2599	no_valve+two_tank_4way	collinear:3 boxHit:3 overlap:3 label:1
+cond=false	19715	processGeometry	row.stack	496	496	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	collinear:496 overlap:496 boxHit:28
+cond=true	19715	processGeometry	row.stack	0	0	0	2599		
+left of ||	19715	processGeometry	zoneAt[row.col] || 0	992	992	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	not:992
+right of ||	19715	processGeometry	zoneAt[row.col] || 0	496	496	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	collinear:496 overlap:496 boxHit:28
+cond=false	19716	processGeometry	row.stack	496	496	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	collinear:496 overlap:496 boxHit:28
+cond=true	19716	processGeometry	row.stack	820	470	0	3657	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	boxHit:470 label:428 collinear:5
+cond=false	19729	processGeometry	!box || !row || !row.ports[pname]	3	3	0	2587	no_valve+two_tank_4way	throw:3
+cond=true	19729	processGeometry	!box || !row || !row.ports[pname]	992	992	0	49	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	edges:992 no:992 collinear:7
+left of ||	19729	processGeometry	!box || !row	0	0	0	2599		
+left of ||	19729	processGeometry	!box || !row || !row.ports[pname]	0	0	0	2599		
+right of ||	19729	processGeometry	!box || !row	0	0	0	2599		
+right of ||	19729	processGeometry	!box || !row || !row.ports[pname]	3	3	0	2587	no_valve+two_tank_4way	throw:3
+left of ||	19737	processGeometry	row.clear || 1	992	992	0	2179	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	not:992 collinear:193
+right of ||	19737	processGeometry	row.clear || 1	812	409	0	2596	no_valve+single_tank_valve+valve_upper_direct_slab+two_tank_4way	label:409
+left of ||	19739	processGeometry	portCoord(ref) || { x: null }	3	3	0	2587	no_valve+two_tank_4way	throw:3
+right of ||	19739	processGeometry	portCoord(ref) || { x: null }	912	568	0	3984	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	label:54 collinear:563 boxHit:51
+cond=false	19741	processGeometry	p.face === "right"	992	340	0	2596	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	label:340
+cond=false	19741	processGeometry	p.face === "left"	933	283	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	label:283
+cond=true	19741	processGeometry	p.face === "left"	992	992	0	2596	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	boxHit:992 label:343
+cond=true	19741	processGeometry	p.face === "right"	0	0	0	2599		
+cond=false	19744	processGeometry	!c	0	0	0	2599		
+cond=true	19744	processGeometry	!c	992	992	0	5740	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:992 boxHit:992 label:992
+left of ||	19746	processGeometry	riserNeed[col] || 0	756	756	0	1172	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	collinear:396 not:756
+left of ||	19746	processGeometry	jOrderNeed[col] || 0	992	992	0	1499	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	not:992 collinear:169
+right of ||	19746	processGeometry	jOrderNeed[col] || 0	772	98	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	label:98
+right of ||	19746	processGeometry	riserNeed[col] || 0	992	93	0	2596	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	boxHit:93 label:93
+left of ||	19748	processGeometry	order || 0	0	0	0	2599		
+right of ||	19748	processGeometry	order || 0	992	620	0	2616	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:620
+cond=false	19751	processGeometry	seg.riserCol === 0	166	43	0	2889	no_valve	boxHit:43
+cond=true	19751	processGeometry	seg.riserCol === 0	992	992	0	10428	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:992 boxHit:992 label:992
+cond=false	19752	processGeometry	seg.riserCol != null && cols[seg.riserCol]	992	390	0	3785	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	boxHit:342 label:246 collinear:52
+cond=true	19752	processGeometry	seg.riserCol != null && cols[seg.riserCol]	992	992	0	7647	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:992 boxHit:992 label:663
+left of &&	19752	processGeometry	seg.riserCol != null && cols[seg.riserCol]	0	0	0	2599		
+left of ||	19752	processGeometry	seg.riserOrder || 0	0	0	0	2599		
+right of &&	19752	processGeometry	seg.riserCol != null && cols[seg.riserCol]	0	0	0	2599		
+right of ||	19752	processGeometry	seg.riserOrder || 0	992	570	0	2688	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:570
+left of ||	19759	processGeometry	j.anchor || {}	0	0	0	2599		
+right of ||	19759	processGeometry	j.anchor || {}	992	966	0	4347	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:809 boxHit:481 label:846
+cond=false	19760	processGeometry	a.mode === "clear" && portCoord(a.ref)	714	664	0	3134	no_valve+single_tank_valve+valve_upper_direct_slab	collinear:490 label:534 boxHit:295
+cond=true	19760	processGeometry	a.mode === "clear" && portCoord(a.ref)	819	819	0	176	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	throw:819
+left of &&	19760	processGeometry	a.mode === "clear" && portCoord(a.ref)	0	0	0	2599		
+right of &&	19760	processGeometry	a.mode === "clear" && portCoord(a.ref)	819	819	0	176	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	throw:819
+cond=false	19762	processGeometry	(a.mode === "colCenter" || a.mode === "xy") && a.ref	680	417	0	4509	no_valve+single_tank_valve+valve_upper_direct_slab+two_tank_4way	collinear:412 boxHit:5
+cond=true	19762	processGeometry	(a.mode === "colCenter" || a.mode === "xy") && a.ref	819	819	0	176	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	throw:819
+left of &&	19762	processGeometry	(a.mode === "colCenter" || a.mode === "xy") && a.ref	0	0	0	2599		
+left of ||	19762	processGeometry	a.mode === "colCenter" || a.mode === "xy"	3	0	0	2599	no_valve+two_tank_4way	
+right of &&	19762	processGeometry	(a.mode === "colCenter" || a.mode === "xy") && a.ref	0	0	0	2599		
+right of ||	19762	processGeometry	a.mode === "colCenter" || a.mode === "xy"	678	417	0	4509	no_valve+single_tank_valve+valve_upper_direct_slab	collinear:412 boxHit:5
+left of ??	19763	processGeometry	portX(a.ref) ?? leadX	0	0	0	2599		
+right of ??	19763	processGeometry	portX(a.ref) ?? leadX	912	568	0	3984	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	label:54 collinear:563 boxHit:51
+cond=false	19764	processGeometry	a.col !== undefined && a.side === "right"	819	819	0	1893	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:579 boxHit:181 label:539
+cond=true	19764	processGeometry	a.col !== undefined && a.side === "right"	0	0	0	2599		
+left of &&	19764	processGeometry	a.col !== undefined && a.side === "right"	0	0	0	2599		
+right of &&	19764	processGeometry	a.col !== undefined && a.side === "right"	0	0	0	2599		
+left of ||	19765	processGeometry	a.order || 0	0	0	0	2599		
+right of ||	19765	processGeometry	a.order || 0	819	239	0	2568	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:239
+cond=false	19773	processGeometry	Object.hasOwn(jx, ref)	939	323	0	2478	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:323
+cond=true	19773	processGeometry	Object.hasOwn(jx, ref)	939	852	0	2478	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:852
+cond=false	19774	processGeometry	ref === "cold"	794	16	0	2599	no_valve+single_tank_valve+two_tank_4way+valve_upper_direct_slab	collinear:16
+cond=true	19774	processGeometry	ref === "cold"	923	564	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	collinear:564
+cond=false	19775	processGeometry	ref === "taps"	0	0	0	2599		
+cond=true	19775	processGeometry	ref === "taps"	197	177	0	2599	two_tank_4way+no_valve	collinear:177
+left of ??	19775	processGeometry	portX(seg.from) ?? x	0	0	0	2599		
+right of ??	19775	processGeometry	portX(seg.from) ?? x	0	0	0	2599		
+cond=false	19778	processGeometry	r != null && isSideFace(p)	42	24	0	2599	no_valve+two_tank_4way	collinear:24
+cond=false	19778	processGeometry	p	939	126	0	2491	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:126
+cond=true	19778	processGeometry	r != null && isSideFace(p)	938	124	0	2586	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:124
+cond=true	19778	processGeometry	p	0	0	0	2599		
+left of &&	19778	processGeometry	r != null && isSideFace(p)	0	0	0	2599		
+right of &&	19778	processGeometry	r != null && isSideFace(p)	195	119	0	2599	two_tank_4way+no_valve	collinear:119
+cond=false	19787	processGeometry	!lane || !packSet.has(lane) || x1 == null || x2 == null	992	992	0	0	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	throw:992
+cond=true	19787	processGeometry	!lane || !packSet.has(lane) || x1 == null || x2 == null	939	852	0	2478	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:852
+left of ||	19787	processGeometry	!lane || !packSet.has(lane)	992	992	0	0	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	throw:992
+left of ||	19787	processGeometry	!lane || !packSet.has(lane) || x1 == null	0	0	0	2599		
+left of ||	19787	processGeometry	!lane || !packSet.has(lane) || x1 == null || x2 == null	0	0	0	2599		
+right of ||	19787	processGeometry	!lane || !packSet.has(lane) || x1 == null || x2 == null	992	992	0	0	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	throw:992
+right of ||	19787	processGeometry	!lane || !packSet.has(lane)	0	0	0	2599		
+right of ||	19787	processGeometry	!lane || !packSet.has(lane) || x1 == null	992	992	0	0	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	throw:992
+cond=false	19789	processGeometry	alt || hi - lo > 0 || s.fixedTrack != null	939	852	0	2478	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:852
+cond=false	19789	processGeometry	alt	684	277	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	collinear:277
+cond=true	19789	processGeometry	alt || hi - lo > 0 || s.fixedTrack != null	18	0	0	2599	two_tank_4way	
+cond=true	19789	processGeometry	alt	0	0	0	2599		
+left of ||	19789	processGeometry	alt || hi - lo > 0	885	832	0	2586	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	collinear:832
+left of ||	19789	processGeometry	alt || hi - lo > 0 || s.fixedTrack != null	0	0	0	2599		
+right of ||	19789	processGeometry	alt || hi - lo > 0	0	0	0	2599		
+right of ||	19789	processGeometry	alt || hi - lo > 0 || s.fixedTrack != null	885	832	0	2776	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	collinear:832
+cond=false	19793	processGeometry	s.lane === PROCESS_LANE.south	0	0	0	2599		
+cond=true	19793	processGeometry	s.lane === PROCESS_LANE.south	0	0	0	2599		
+cond=false	19794	processGeometry	s.lane === PROCESS_LANE.south	0	0	0	2599		
+cond=true	19794	processGeometry	s.lane === PROCESS_LANE.south	0	0	0	2599		
+left of ??	19794	processGeometry	riserOf(s) ?? endX(s.to, s)	0	0	0	2599		
+right of ??	19794	processGeometry	riserOf(s) ?? endX(s.to, s)	0	0	0	2599		
+left of ??	19803	processGeometry	b.s.fixedTrack ?? 1	0	0	0	2599		
+left of ??	19803	processGeometry	a.s.fixedTrack ?? 1	13	0	0	2599	two_tank_4way	
+left of ||	19803	processGeometry	(a.s.fixedTrack ?? 1) - (b.s.fixedTrack ?? 1) || (a.s.packOrder || 0) - (b.s.packOrder || 0) || a.lo - b.lo	0	0	0	2599		
+left of ||	19803	processGeometry	(a.s.fixedTrack ?? 1) - (b.s.fixedTrack ?? 1) || (a.s.packOrder || 0) - (b.s.packOrder || 0) || a.lo - b.lo || a.hi - b.hi	0	0	0	2599		
+left of ||	19803	processGeometry	(a.s.fixedTrack ?? 1) - (b.s.fixedTrack ?? 1) || (a.s.packOrder || 0) - (b.s.packOrder || 0)	119	0	0	2718	two_tank_4way	
+right of ??	19803	processGeometry	b.s.fixedTrack ?? 1	13	0	0	2599	two_tank_4way	
+right of ??	19803	processGeometry	a.s.fixedTrack ?? 1	0	0	0	2599		
+right of ||	19803	processGeometry	(a.s.fixedTrack ?? 1) - (b.s.fixedTrack ?? 1) || (a.s.packOrder || 0) - (b.s.packOrder || 0)	13	0	0	2599	two_tank_4way	
+right of ||	19803	processGeometry	(a.s.fixedTrack ?? 1) - (b.s.fixedTrack ?? 1) || (a.s.packOrder || 0) - (b.s.packOrder || 0) || a.lo - b.lo	119	0	0	2718	two_tank_4way	
+right of ||	19803	processGeometry	(a.s.fixedTrack ?? 1) - (b.s.fixedTrack ?? 1) || (a.s.packOrder || 0) - (b.s.packOrder || 0) || a.lo - b.lo || a.hi - b.hi	0	0	0	2599		
+cond=false	19807	processGeometry	item.alt	555	555	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	collinear:555
+cond=true	19807	processGeometry	item.alt	521	55	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	collinear:55
+cond=false	19808	processGeometry	ft != null	650	332	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	collinear:332
+cond=true	19808	processGeometry	ft != null	885	885	0	115	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	throw:885
+left of &&	19809	processGeometry	t < used.length && used[t].some((iv) => !(item.hi <= iv[0] || item.lo >= iv[1]))	738	733	0	2694	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	collinear:733
+left of ||	19809	processGeometry	item.hi <= iv[0] || item.lo >= iv[1]	323	318	0	2599	two_tank_4way+no_valve+valve_upper_direct_slab	collinear:318
+right of &&	19809	processGeometry	t < used.length && used[t].some((iv) => !(item.hi <= iv[0] || item.lo >= iv[1]))	992	992	0	0	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	throw:992
+right of ||	19809	processGeometry	item.hi <= iv[0] || item.lo >= iv[1]	526	521	0	2599	two_tank_4way+single_tank_valve+no_valve	collinear:521
+cond=false	19814	processGeometry	!item.alt	755	601	0	2478	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	collinear:601
+cond=true	19814	processGeometry	!item.alt	277	277	0	2789	two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:277
+cond=false	19819	processGeometry	j.fixedTrack != null	268	268	0	2694	two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:268
+cond=true	19819	processGeometry	j.fixedTrack != null	13	13	0	2599	two_tank_4way	collinear:13
+left of ||	19820	processGeometry	it.s.from === j.id || it.s.to === j.id	0	0	0	2599		
+right of ||	19820	processGeometry	it.s.from === j.id || it.s.to === j.id	13	13	0	2599	two_tank_4way	collinear:13
+cond=false	19821	processGeometry	hit.alt	0	0	0	2599		
+cond=false	19821	processGeometry	hit	13	13	0	2599	two_tank_4way	collinear:13
+cond=true	19821	processGeometry	hit.alt	13	13	0	2599	two_tank_4way	collinear:13
+cond=true	19821	processGeometry	hit	154	154	0	1930	two_tank_4way+no_valve	throw:154
+left of ||	19823	processGeometry	jTrack[j.id] || 0	0	0	0	2599		
+right of ||	19823	processGeometry	jTrack[j.id] || 0	24	0	0	2599	single_tank_valve+valve_upper_direct_slab	
+cond=false	19826	processGeometry	maxTracks === 0	0	0	0	2599		
+cond=true	19826	processGeometry	maxTracks === 0	820	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=false	19827	processGeometry	maxTracks === 0	618	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	19827	processGeometry	maxTracks === 0	992	457	0	2840	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:457 label:24
+cond=false	19845	processGeometry	b.tracks > 0	820	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	19845	processGeometry	b.tracks > 0	0	0	0	2599		
+left of ||	19847	processGeometry	track || 0	0	0	0	2599		
+right of ||	19847	processGeometry	track || 0	755	294	0	2478	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	collinear:294
+left of ||	19854	processGeometry	j.anchor || {}	0	0	0	2599		
+right of ||	19854	processGeometry	j.anchor || {}	562	279	0	2785	no_valve+two_tank_4way+single_tank_valve	collinear:277 boxHit:4 label:4
+left of ||	19855	processGeometry	jTrack[j.id] || 0	0	0	0	2599		
+right of ||	19855	processGeometry	jTrack[j.id] || 0	314	314	0	2694	two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:314
+cond=false	19856	processGeometry	a.yRef	562	279	0	2785	no_valve+two_tank_4way+single_tank_valve	collinear:277 boxHit:4 label:4
+cond=true	19856	processGeometry	a.yRef	992	992	0	0	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	throw:992
+cond=false	19858	processGeometry	py	562	279	0	2785	no_valve+two_tank_4way+single_tank_valve	collinear:277 boxHit:4 label:4
+cond=true	19858	processGeometry	py	0	0	0	2599		
+cond=false	19865	processGeometry	jpos[ref]	992	992	0	5	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	edges:905 no:992
+cond=true	19865	processGeometry	jpos[ref]	992	992	0	0	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	throw:992
+cond=false	19866	processGeometry	ref === "cold"	820	820	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	no:820
+cond=true	19866	processGeometry	ref === "cold"	992	992	0	19955	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:992 boxHit:992 label:769
+cond=false	19867	processGeometry	ref === "taps"	820	820	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	no:820
+cond=true	19867	processGeometry	ref === "taps"	992	992	0	1485	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:907 boxHit:889
+left of ||	19868	processGeometry	portAt(seg.from) || jpos[seg.from]	3	3	0	2599	no_valve+two_tank_4way	label:3
+right of ||	19868	processGeometry	portAt(seg.from) || jpos[seg.from]	817	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=false	19869	processGeometry	p	820	3	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	boxHit:3 label:3
+cond=true	19869	processGeometry	p	0	0	0	2599		
+cond=false	19870	processGeometry	p	820	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	19870	processGeometry	p	0	0	0	2599		
+cond=false	19881	processGeometry	!P || !Q	0	0	0	2599		
+cond=true	19881	processGeometry	!P || !Q	992	992	0	0	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	edges:992 no:992
+left of ||	19881	processGeometry	!P || !Q	0	0	0	2599		
+right of ||	19881	processGeometry	!P || !Q	0	0	0	2599		
+cond=false	19884	processGeometry	s.route === "directH" || s.route === "directV"	0	0	0	2599		
+cond=true	19884	processGeometry	s.route === "directH" || s.route === "directV"	992	992	0	4191	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:992 label:989 boxHit:945
+left of ||	19884	processGeometry	s.route === "directH" || s.route === "directV"	0	0	0	2599		
+right of ||	19884	processGeometry	s.route === "directH" || s.route === "directV"	0	0	0	2599		
+cond=false	19886	processGeometry	s.route === "underRowA" || s.route === "direct"	496	28	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	collinear:28 label:28
+cond=true	19886	processGeometry	s.route === "underRowA" || s.route === "direct"	992	992	0	2062	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:992 label:992 boxHit:890
+left of ||	19886	processGeometry	s.route === "underRowA" || s.route === "direct"	28	28	0	2599	valve_upper_direct_slab	collinear:28 label:28
+right of ||	19886	processGeometry	s.route === "underRowA" || s.route === "direct"	468	0	0	2599	two_tank_4way+no_valve+single_tank_valve	
+left of ??	19887	processGeometry	rx ?? P.x	0	0	0	2599		
+right of ??	19887	processGeometry	rx ?? P.x	496	28	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	collinear:28
+cond=false	19888	processGeometry	s.route === "direct"	28	0	0	2599	valve_upper_direct_slab	
+cond=true	19888	processGeometry	s.route === "direct"	468	468	0	2599	two_tank_4way+no_valve+single_tank_valve	collinear:468
+cond=false	19890	processGeometry	s.route === "vhRiser"	0	0	0	2599		
+cond=true	19890	processGeometry	s.route === "vhRiser"	992	979	0	4203	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:979 label:967 boxHit:873
+left of ??	19891	processGeometry	rx ?? Q.x	0	0	0	2599		
+right of ??	19891	processGeometry	rx ?? Q.x	0	0	0	2599		
+cond=false	19892	processGeometry	bands.SL.h > 0	0	0	0	2599		
+cond=true	19892	processGeometry	bands.SL.h > 0	0	0	0	2599		
+cond=false	19894	processGeometry	s.route === "stepDrop"	17	17	0	2595	two_tank_4way+valve_upper_direct_slab	collinear:17
+cond=true	19894	processGeometry	s.route === "stepDrop"	992	992	0	4503	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:992 boxHit:992 label:992
+cond=false	19897	processGeometry	s.route === "stubHv"	72	71	0	2599	no_valve	collinear:71 label:71
+cond=true	19897	processGeometry	s.route === "stubHv"	992	992	0	5440	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:992 boxHit:950 label:893
+cond=false	19900	processGeometry	s.route === "hv"	785	716	0	2698	no_valve+single_tank_valve+two_tank_4way+valve_upper_direct_slab	collinear:570 label:617
+cond=true	19900	processGeometry	s.route === "hv"	992	992	0	3238	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	label:929 collinear:961 boxHit:881
+cond=false	19901	processGeometry	rx != null && P.face === "right"	0	0	0	2599		
+cond=true	19901	processGeometry	rx != null && P.face === "right"	732	732	0	4083	no_valve+single_tank_valve+two_tank_4way+valve_upper_direct_slab	collinear:581 boxHit:732 not:732 label:173
+left of &&	19901	processGeometry	rx != null && P.face === "right"	0	0	0	2599		
+right of &&	19901	processGeometry	rx != null && P.face === "right"	412	412	0	2711	no_valve+single_tank_valve+two_tank_4way+valve_upper_direct_slab	collinear:213 boxHit:412 not:412
+cond=false	19903	processGeometry	s.route === "vh"	579	169	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	label:81 collinear:88 boxHit:49
+cond=true	19903	processGeometry	s.route === "vh"	992	953	0	4885	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:869 boxHit:469 label:835
+cond=false	19905	processGeometry	s.lane	992	992	0	4239	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:992 boxHit:945 label:569
+cond=true	19905	processGeometry	s.lane	866	866	0	640	no_valve+single_tank_valve+valve_upper_direct_slab	throw:866
+left of ||	19906	processGeometry	segTrack[s.id] || 0	0	0	0	2599		
+right of ||	19906	processGeometry	segTrack[s.id] || 0	702	141	0	2478	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	collinear:141
+cond=false	19907	processGeometry	isSideFace(P)	992	68	0	3116	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	boxHit:15 collinear:52 label:1
+cond=false	19907	processGeometry	s.stubLeft	820	798	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	label:798
+cond=true	19907	processGeometry	isSideFace(P)	656	3	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	boxHit:3
+cond=true	19907	processGeometry	s.stubLeft	992	992	0	3116	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	boxHit:992 collinear:772 label:558
+left of ??	19907	processGeometry	rx ?? clearX(P)	992	992	0	5001	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	not:992 collinear:911 boxHit:911 label:663
+right of ??	19907	processGeometry	rx ?? clearX(P)	992	67	0	3584	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	boxHit:15 collinear:52
+cond=false	19908	processGeometry	isSideFace(Q)	965	5	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	label:5
+cond=true	19908	processGeometry	isSideFace(Q)	133	133	0	2592	two_tank_4way+valve_upper_direct_slab	collinear:133 boxHit:113
+left of ??	19908	processGeometry	rx ?? clearX(Q)	965	965	0	6646	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	boxHit:680 not:965 label:631 collinear:436
+right of ??	19908	processGeometry	rx ?? clearX(Q)	66	0	0	2599	single_tank_valve+two_tank_4way+valve_upper_direct_slab	
+cond=false	19909	processGeometry	s.lane2	802	802	0	2968	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	collinear:802 boxHit:802 label:802
+cond=true	19909	processGeometry	s.lane2	992	992	0	0	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	throw:992
+left of ||	19910	processGeometry	segTrack[`${s.id}:alt`] || 0	0	0	0	2599		
+right of ||	19910	processGeometry	segTrack[`${s.id}:alt`] || 0	277	277	0	2789	two_tank_4way+single_tank_valve+valve_upper_direct_slab	collinear:277
+cond=false	19911	processGeometry	rx != null	807	376	0	4026	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	boxHit:369 label:246 collinear:5
+cond=true	19911	processGeometry	rx != null	0	0	0	2599		
+cond=false	19914	processGeometry	P.junction && s.exit === "h"	0	0	0	2599		
+cond=true	19914	processGeometry	P.junction && s.exit === "h"	992	68	0	3116	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	boxHit:15 collinear:52 label:1
+left of &&	19914	processGeometry	P.junction && s.exit === "h"	0	0	0	2599		
+right of &&	19914	processGeometry	P.junction && s.exit === "h"	992	68	0	3116	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	boxHit:15 collinear:52 label:1
+cond=false	19915	processGeometry	Q.junction && s.enter === "h"	0	0	0	2599		
+cond=true	19915	processGeometry	Q.junction && s.enter === "h"	965	5	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	label:5
+left of &&	19915	processGeometry	Q.junction && s.enter === "h"	0	0	0	2599		
+right of &&	19915	processGeometry	Q.junction && s.enter === "h"	965	5	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	label:5
+cond=false	19928	processGeometry	ends.taps	820	7	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	cut:7
+cond=true	19928	processGeometry	ends.taps	172	172	0	2223	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	throw:172
+cond=false	19967	processCrossings	hit && !jlist.some((j) => j.x === hit[0] && j.y === hit[1])	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	19967	processCrossings	hit && !jlist.some((j) => j.x === hit[0] && j.y === hit[1])	992	992	0	0	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	throw:992
+left of &&	19967	processCrossings	j.x === hit[0] && j.y === hit[1]	573	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of &&	19967	processCrossings	hit && !jlist.some((j) => j.x === hit[0] && j.y === hit[1])	0	0	0	2599		
+right of &&	19967	processCrossings	hit && !jlist.some((j) => j.x === hit[0] && j.y === hit[1])	992	992	0	0	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	throw:992
+right of &&	19967	processCrossings	j.x === hit[0] && j.y === hit[1]	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	19985	processCross	inSpan(x, hp[0], hq[0]) && inSpan(y, vp[1], vq[1])	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	19985	processCross	inSpan(x, hp[0], hq[0]) && inSpan(y, vp[1], vq[1])	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of &&	19985	processCross	inSpan(x, hp[0], hq[0]) && inSpan(y, vp[1], vq[1])	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+right of &&	19985	processCross	inSpan(x, hp[0], hq[0]) && inSpan(y, vp[1], vq[1])	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	19990	processRoundedPath	!pts.length	0	0	0	2599		
+cond=true	19990	processRoundedPath	!pts.length	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	19996	processRoundedPath	r <= 0.5	0	0	0	2599		
+cond=true	19996	processRoundedPath	r <= 0.5	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	19999	processRoundedPath	pts.length > 1	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	19999	processRoundedPath	pts.length > 1	0	0	0	2599		
+cond=false	20006	processBridgePaths	!hits.length	0	0	0	2599		
+cond=true	20006	processBridgePaths	!hits.length	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of &&	20011	processBridgePaths	a[1] === b[1] && h.y === a[1] && inSpan(h.x, a[0], b[0])	0	0	0	2599		
+left of &&	20011	processBridgePaths	a[1] === b[1] && h.y === a[1]	0	0	0	2599		
+right of &&	20011	processBridgePaths	a[1] === b[1] && h.y === a[1]	0	0	0	2599		
+right of &&	20011	processBridgePaths	a[1] === b[1] && h.y === a[1] && inSpan(h.x, a[0], b[0])	0	0	0	2599		
+left of &&	20012	processBridgePaths	a[0] === b[0] && h.x === a[0]	5	0	0	2599	two_tank_4way	
+left of &&	20012	processBridgePaths	a[0] === b[0] && h.x === a[0] && inSpan(h.y, a[1], b[1])	0	0	0	2599		
+right of &&	20012	processBridgePaths	a[0] === b[0] && h.x === a[0]	0	0	0	2599		
+right of &&	20012	processBridgePaths	a[0] === b[0] && h.x === a[0] && inSpan(h.y, a[1], b[1])	5	0	0	2599	two_tank_4way	
+cond=false	20013	processBridgePaths	horiz	468	0	0	2599	two_tank_4way+single_tank_valve+valve_upper_direct_slab+no_valve	
+cond=true	20013	processBridgePaths	horiz	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20014	processBridgePaths	vert	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	20014	processBridgePaths	vert	988	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20022	processChevron	Math.abs(m) < PROCESS_GRID.minFlowVis	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	20022	processChevron	Math.abs(m) < PROCESS_GRID.minFlowVis	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of ||	20026	processChevron	run.len === longest || run.len >= PROCESS_STROKES.chevronRun	491	0	0	2599	two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+right of ||	20026	processChevron	run.len === longest || run.len >= PROCESS_STROKES.chevronRun	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20027	processChevron	m < 0	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	20027	processChevron	m < 0	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20046	processLabelBoxes	!row || row.valve || row.title === "none"	890	889	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	label:889
+cond=true	20046	processLabelBoxes	!row || row.valve || row.title === "none"	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of ||	20046	processLabelBoxes	!row || row.valve	889	889	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	label:889
+left of ||	20046	processLabelBoxes	!row || row.valve || row.title === "none"	4	0	0	2599	no_valve+two_tank_4way	
+right of ||	20046	processLabelBoxes	!row || row.valve || row.title === "none"	889	889	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	label:889
+right of ||	20046	processLabelBoxes	!row || row.valve	0	0	0	2599		
+left of ||	20052	processLabelBoxes	row.titleAnchor || "middle"	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+right of ||	20052	processLabelBoxes	row.titleAnchor || "middle"	9	0	0	2599	no_valve+single_tank_valve+two_tank_4way	
+cond=false	20054	processLabelBoxes	row.aboveCaption && processCaption(part)	820	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	20054	processLabelBoxes	row.aboveCaption && processCaption(part)	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of &&	20054	processLabelBoxes	row.aboveCaption && processCaption(part)	0	0	0	2599		
+left of ||	20054	processLabelBoxes	row.abovePad || G.labelGap	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+right of &&	20054	processLabelBoxes	row.aboveCaption && processCaption(part)	268	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+right of ||	20054	processLabelBoxes	row.abovePad || G.labelGap	563	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=false	20055	processLabelBoxes	above	992	857	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	label:857
+cond=true	20055	processLabelBoxes	above	992	992	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	label:992
+cond=false	20056	processLabelBoxes	below	992	992	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	label:992
+cond=true	20056	processLabelBoxes	below	992	466	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	label:466
+left of ||	20056	processLabelBoxes	row.belowPad || G.labelGap	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+right of ||	20056	processLabelBoxes	row.belowPad || G.labelGap	563	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=false	20102	processRamp	darkMode	0	0	0	2599		
+cond=true	20102	processRamp	darkMode	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20103	processRamp	hi[2] < lo[2]	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	20103	processRamp	hi[2] < lo[2]	0	0	0	2599		
+cond=false	20144	processSegTemp	part.role === "dhw_circulation"	3	0	0	2599	no_valve+two_tank_4way	
+cond=true	20144	processSegTemp	part.role === "dhw_circulation"	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of ??	20147	processSegTemp	t ?? read.temp(k)	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of ||	20147	processSegTemp	key || []	0	0	0	2599		
+right of ??	20147	processSegTemp	t ?? read.temp(k)	299	0	0	2599	two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+right of ||	20147	processSegTemp	key || []	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20157	processStatus	flows.run.coolingMode	0	0	0	2599		
+cond=false	20157	processStatus	flows.run.hp === null	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	20157	processStatus	flows.run.hp === null	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	20157	processStatus	flows.run.coolingMode	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20159	processStatus	flows.run.cooling	13	0	0	2599	two_tank_4way+no_valve+single_tank_valve	
+cond=true	20159	processStatus	flows.run.cooling	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20162	processStatus	part.kind === "cooling"	13	0	0	2599	two_tank_4way+no_valve+single_tank_valve	
+cond=true	20162	processStatus	part.kind === "cooling"	563	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=false	20164	processStatus	!flows.run.coolingMode	13	0	0	2599	two_tank_4way+no_valve+single_tank_valve	
+cond=true	20164	processStatus	!flows.run.coolingMode	13	0	0	2599	two_tank_4way+no_valve+single_tank_valve	
+cond=false	20165	processStatus	flows.run.cooling	13	0	0	2599	two_tank_4way+no_valve+single_tank_valve	
+cond=true	20165	processStatus	flows.run.cooling	0	0	0	2599		
+cond=false	20166	processStatus	flows.run.hp === null	0	0	0	2599		
+cond=true	20166	processStatus	flows.run.hp === null	0	0	0	2599		
+cond=false	20178	processAlerts	part.kind === "heat_pump"	0	0	0	2599		
+cond=true	20178	processAlerts	part.kind === "heat_pump"	0	0	0	2599		
+cond=false	20179	processAlerts	read.on("heat_pump_defrost_entity")	0	0	0	2599		
+cond=true	20179	processAlerts	read.on("heat_pump_defrost_entity")	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20180	processAlerts	read.on("heat_pump_fault_entity")	0	0	0	2599		
+cond=true	20180	processAlerts	read.on("heat_pump_fault_entity")	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20181	processAlerts	read.on("heat_pump_backup_heater_entity")	0	0	0	2599		
+cond=true	20181	processAlerts	read.on("heat_pump_backup_heater_entity")	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20182	processAlerts	read.on("heat_pump_capacity_limited_entity")	0	0	0	2599		
+cond=true	20182	processAlerts	read.on("heat_pump_capacity_limited_entity")	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20183	processAlerts	part.kind === "dhw_tank"	0	0	0	2599		
+cond=true	20183	processAlerts	part.kind === "dhw_tank"	0	0	0	2599		
+cond=false	20184	processAlerts	read.on("heat_pump_dhw_booster_entity")	0	0	0	2599		
+cond=true	20184	processAlerts	read.on("heat_pump_dhw_booster_entity")	820	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=false	20185	processAlerts	read.on("dhw_disinfection_switch_entity")	0	0	0	2599		
+cond=true	20185	processAlerts	read.on("dhw_disinfection_switch_entity")	820	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=false	20192	processHero	text.length * PROCESS_GRID.heroW > room	0	0	0	2599		
+cond=true	20192	processHero	text.length * PROCESS_GRID.heroW > room	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20201	processShort	Math.abs(v) < 100	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	20201	processShort	Math.abs(v) < 100	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20204	processTankMean	top === null	0	0	0	2599		
+cond=true	20204	processTankMean	top === null	942	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+left of ??	20204	processTankMean	bottom ?? top	919	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+right of ??	20204	processTankMean	bottom ?? top	563	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=false	20250	processTankSvg	st.top === null	942	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	20250	processTankSvg	st.top === null	942	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=false	20257	processTankSvg	processTankHasCoil(p)	770	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	20257	processTankSvg	processTankHasCoil(p)	857	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+left of ||	20258	processTankSvg	{ tank_in_tank: `<rect class="pv-line" x="${b.x + 5}" y="${b.y + r + 4}" width="${b.w - 18}" height="${wall - G.capH - 4}" rx="6" />`, external_station: `<rect class="pv-eq" x="${b.x - 12}" y="${b.y +	942	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+right of ||	20258	processTankSvg	{ tank_in_tank: `<rect class="pv-line" x="${b.x + 5}" y="${b.y + r + 4}" width="${b.w - 18}" height="${wall - G.capH - 4}" rx="6" />`, external_station: `<rect class="pv-eq" x="${b.x - 12}" y="${b.y +	48	0	0	2599	single_tank_valve+two_tank_4way+valve_upper_direct_slab	
+cond=false	20274	processValveSvg	flowing	889	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	20274	processValveSvg	flowing	889	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=false	20275	processValveSvg	flowing	889	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	20275	processValveSvg	flowing	781	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+left of &&	20280	processValveSvg	actuator && ways.length === 3 && p.kind === "mixing_valve"	0	0	0	2599		
+left of &&	20280	processValveSvg	actuator && ways.length === 3	0	0	0	2599		
+right of &&	20280	processValveSvg	actuator && ways.length === 3	0	0	0	2599		
+right of &&	20280	processValveSvg	actuator && ways.length === 3 && p.kind === "mixing_valve"	0	0	0	2599		
+cond=false	20283	processValveSvg	face === "left"	780	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	20283	processValveSvg	face === "left"	889	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=false	20284	processValveSvg	face === "right"	889	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	20284	processValveSvg	face === "right"	889	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=false	20285	processValveSvg	face === "bottom"	498	0	0	2599	two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	20285	processValveSvg	face === "bottom"	889	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=false	20286	processValveSvg	face === "top"	889	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	20286	processValveSvg	face === "top"	0	0	0	2599		
+cond=false	20288	processValveSvg	actuator && ways.length === 4	126	0	0	2599	two_tank_4way	
+cond=true	20288	processValveSvg	actuator && ways.length === 4	863	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+left of &&	20288	processValveSvg	actuator && ways.length === 4	372	0	0	2599	single_tank_valve+valve_upper_direct_slab	
+right of &&	20288	processValveSvg	actuator && ways.length === 4	0	0	0	2599		
+cond=false	20289	processValveSvg	is3Mix	372	0	0	2599	single_tank_valve+valve_upper_direct_slab	
+cond=true	20289	processValveSvg	is3Mix	754	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=false	20300	processPumpSvg	p.role === "boiler_charging"	563	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	20300	processPumpSvg	p.role === "boiler_charging"	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20301	processPumpSvg	p.role === "dhw_circulation"	3	0	0	2599	no_valve+two_tank_4way	
+cond=true	20301	processPumpSvg	p.role === "dhw_circulation"	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20322	processHeatPumpSvg	st.running	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	20322	processHeatPumpSvg	st.running	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20332	processZoneSvg	p.emitter === "floor"	5	0	0	2599	no_valve+two_tank_4way	
+cond=true	20332	processZoneSvg	p.emitter === "floor"	989	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20334	processZoneSvg	i < 7	5	0	0	2599	no_valve+two_tank_4way	
+cond=false	20334	processZoneSvg	i % 2	5	0	0	2599	no_valve+two_tank_4way	
+cond=true	20334	processZoneSvg	i % 2	5	0	0	2599	no_valve+two_tank_4way	
+cond=true	20334	processZoneSvg	i < 7	5	0	0	2599	no_valve+two_tank_4way	
+cond=false	20360	processSvgHtml	!b || !["buffer", "wood_tank", "dhw_tank"].includes(p.kind) || p.presence === "absent"	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	20360	processSvgHtml	!b || !["buffer", "wood_tank", "dhw_tank"].includes(p.kind) || p.presence === "absent"	942	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+left of ||	20360	processSvgHtml	!b || !["buffer", "wood_tank", "dhw_tank"].includes(p.kind)	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of ||	20360	processSvgHtml	!b || !["buffer", "wood_tank", "dhw_tank"].includes(p.kind) || p.presence === "absent"	268	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+right of ||	20360	processSvgHtml	!b || !["buffer", "wood_tank", "dhw_tank"].includes(p.kind) || p.presence === "absent"	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+right of ||	20360	processSvgHtml	!b || !["buffer", "wood_tank", "dhw_tank"].includes(p.kind)	0	0	0	2599		
+cond=false	20365	processSvgHtml	tTop !== null	942	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	20365	processSvgHtml	tTop !== null	942	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+left of ??	20368	processSvgHtml	tBot ?? tTop	0	0	0	2599		
+left of ??	20368	processSvgHtml	tBot ?? tTop	0	0	0	2599		
+right of ??	20368	processSvgHtml	tBot ?? tTop	563	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+right of ??	20368	processSvgHtml	tBot ?? tTop	563	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=false	20374	processSvgHtml	t === null	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	20374	processSvgHtml	t === null	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20381	processSvgHtml	processMoves(m)	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	20381	processSvgHtml	processMoves(m)	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20382	processSvgHtml	s.from === "cold"	820	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	20382	processSvgHtml	s.from === "cold"	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of ||	20383	processSvgHtml	S[s.side] || S.return	5	0	0	2599	two_tank_4way	
+right of ||	20383	processSvgHtml	S[s.side] || S.return	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20385	processSvgHtml	still	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	20385	processSvgHtml	still	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20387	processSvgHtml	bridgeD	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	20387	processSvgHtml	bridgeD	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20389	processSvgHtml	!still	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	20389	processSvgHtml	!still	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20393	processSvgHtml	still	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	20393	processSvgHtml	still	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20398	processSvgHtml	geom.boxes.cooling && geom.boxes.heat_pump	13	0	0	2599	two_tank_4way+no_valve+single_tank_valve	
+cond=true	20398	processSvgHtml	geom.boxes.cooling && geom.boxes.heat_pump	979	979	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	throw:979
+left of &&	20398	processSvgHtml	geom.boxes.cooling && geom.boxes.heat_pump	0	0	0	2599		
+right of &&	20398	processSvgHtml	geom.boxes.cooling && geom.boxes.heat_pump	979	979	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	throw:979
+left of ||	20404	processSvgHtml	PROCESS_READINGS[p.kind] || [null, null]	992	992	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	throw:992
+right of ||	20404	processSvgHtml	PROCESS_READINGS[p.kind] || [null, null]	942	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=false	20405	processSvgHtml	keys[0]	942	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	20405	processSvgHtml	keys[0]	0	0	0	2599		
+left of &&	20417	processSvgHtml	l.part === p.id && l.role === "status"	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+right of &&	20417	processSvgHtml	l.part === p.id && l.role === "status"	567	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=false	20420	processSvgHtml	status && sb	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	20420	processSvgHtml	status && sb	992	992	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	throw:992
+left of &&	20420	processSvgHtml	status && sb	0	0	0	2599		
+right of &&	20420	processSvgHtml	status && sb	567	567	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	throw:567
+cond=false	20426	processSvgHtml	["buffer", "wood_tank", "dhw_tank"].includes(p.kind) && p.presence !== "absent"	942	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	20426	processSvgHtml	["buffer", "wood_tank", "dhw_tank"].includes(p.kind) && p.presence !== "absent"	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of &&	20426	processSvgHtml	["buffer", "wood_tank", "dhw_tank"].includes(p.kind) && p.presence !== "absent"	268	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+right of &&	20426	processSvgHtml	["buffer", "wood_tank", "dhw_tank"].includes(p.kind) && p.presence !== "absent"	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20427	processSvgHtml	keys[1]	563	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	20427	processSvgHtml	keys[1]	919	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=false	20429	processSvgHtml	processTankHasCoil(p)	770	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	20429	processSvgHtml	processTankHasCoil(p)	857	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=false	20430	processSvgHtml	t !== null && Math.abs(t) >= 100	0	0	0	2599		
+cond=true	20430	processSvgHtml	t !== null && Math.abs(t) >= 100	942	942	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	throw:942
+left of &&	20430	processSvgHtml	t !== null && Math.abs(t) >= 100	942	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+right of &&	20430	processSvgHtml	t !== null && Math.abs(t) >= 100	0	0	0	2599		
+cond=false	20431	processSvgHtml	p.volume_l > 0	942	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	20431	processSvgHtml	p.volume_l > 0	0	0	0	2599		
+cond=false	20434	processSvgHtml	p.kind === "heat_pump"	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	20434	processSvgHtml	p.kind === "heat_pump"	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20436	processSvgHtml	kw === null	992	992	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	throw:992
+cond=true	20436	processSvgHtml	kw === null	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20441	processSvgHtml	p.kind === "buffer"	268	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	20441	processSvgHtml	p.kind === "buffer"	820	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=false	20443	processSvgHtml	p.kind === "dhw_tank"	820	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	20443	processSvgHtml	p.kind === "dhw_tank"	0	0	0	2599		
+left of &&	20453	processSvgHtml	s.to === "taps" && geom.paths[s.id].at(-1)	820	820	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	throw:820
+left of &&	20453	processSvgHtml	s.from === "cold" && geom.paths[s.id][0]	820	820	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	throw:820
+right of &&	20453	processSvgHtml	s.to === "taps" && geom.paths[s.id].at(-1)	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+right of &&	20453	processSvgHtml	s.from === "cold" && geom.paths[s.id][0]	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20458	processSvgHtml	mains	820	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	20458	processSvgHtml	mains	172	172	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	throw:172
+cond=false	20460	processSvgHtml	geom.width <= G.compactMaxW	428	0	0	2599	no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	20460	processSvgHtml	geom.width <= G.compactMaxW	564	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=false	20470	processPartBadges	p.kind === "mixing_valve" && topo && topo.valve_mode	498	0	0	2599	two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	20470	processPartBadges	p.kind === "mixing_valve" && topo && topo.valve_mode	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of &&	20470	processPartBadges	p.kind === "mixing_valve" && topo	0	0	0	2599		
+left of &&	20470	processPartBadges	p.kind === "mixing_valve" && topo && topo.valve_mode	0	0	0	2599		
+right of &&	20470	processPartBadges	p.kind === "mixing_valve" && topo && topo.valve_mode	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+right of &&	20470	processPartBadges	p.kind === "mixing_valve" && topo	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20473	processPartBadges	vt !== null	299	0	0	2599	two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	20473	processPartBadges	vt !== null	498	0	0	2599	two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20476	processPartBadges	p.kind === "heat_pump"	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	20476	processPartBadges	p.kind === "heat_pump"	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20480	processPartBadges	hz !== null	0	0	0	2599		
+cond=true	20480	processPartBadges	hz !== null	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20481	processPartBadges	cop !== null	0	0	0	2599		
+cond=true	20481	processPartBadges	cop !== null	992	992	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	throw:992
+cond=false	20482	processPartBadges	bits.length	0	0	0	2599		
+cond=true	20482	processPartBadges	bits.length	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20486	processPartBadges	electric !== null	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	20486	processPartBadges	electric !== null	992	992	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	throw:992
+cond=false	20493	processPartBadges	i === 1 && alerts.length > 2	0	0	0	2599		
+cond=true	20493	processPartBadges	i === 1 && alerts.length > 2	0	0	0	2599		
+left of &&	20493	processPartBadges	i === 1 && alerts.length > 2	0	0	0	2599		
+right of &&	20493	processPartBadges	i === 1 && alerts.length > 2	0	0	0	2599		
+cond=false	20494	processPartBadges	p.kind === "dhw_tank"	0	0	0	2599		
+cond=true	20494	processPartBadges	p.kind === "dhw_tank"	0	0	0	2599		
+left of &&	20506	processHouseSvg	b.band === "A" && b.col === PROCESS_PLACE.zone.col	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+right of &&	20506	processHouseSvg	b.band === "A" && b.col === PROCESS_PLACE.zone.col	821	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=false	20507	processHouseSvg	!inside.length	0	0	0	2599		
+cond=true	20507	processHouseSvg	!inside.length	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of &&	20511	processHouseSvg	l.role === "title" && inside.some((b) => b.id === l.part)	2	0	0	2599	no_valve+two_tank_4way	
+right of &&	20511	processHouseSvg	l.role === "title" && inside.some((b) => b.id === l.part)	0	0	0	2599		
+left of &&	20520	processPumpRunning	!!seg && processMoves(flows.flows[seg.id])	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+right of &&	20520	processPumpRunning	!!seg && processMoves(flows.flows[seg.id])	0	0	0	2599		
+left of ||	20536	processBufferNote	processPart(plant, "buffer") || {}	0	0	0	2599		
+right of ||	20536	processBufferNote	processPart(plant, "buffer") || {}	566	0	0	2599	no_valve+single_tank_valve+two_tank_4way+valve_upper_direct_slab	
+cond=false	20537	processBufferNote	key	566	0	0	2599	no_valve+single_tank_valve+two_tank_4way+valve_upper_direct_slab	
+cond=true	20537	processBufferNote	key	426	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20543	processCaption	part.presence === "absent"	268	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	20543	processCaption	part.presence === "absent"	724	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=false	20545	processCaption	part.kind === "dhw_tank"	820	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	20545	processCaption	part.kind === "dhw_tank"	0	0	0	2599		
+cond=false	20546	processCaption	part.exchanger === "jacket"	2	0	0	2599	no_valve+two_tank_4way	
+cond=false	20546	processCaption	part.exchanger	754	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	20546	processCaption	part.exchanger === "jacket"	752	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	20546	processCaption	part.exchanger	66	0	0	2599	single_tank_valve+two_tank_4way+valve_upper_direct_slab	
+cond=false	20547	processCaption	part.variant && part.variant !== "separate"	66	0	0	2599	single_tank_valve+two_tank_4way+valve_upper_direct_slab	
+cond=true	20547	processCaption	part.variant && part.variant !== "separate"	0	0	0	2599		
+left of &&	20547	processCaption	part.variant && part.variant !== "separate"	0	0	0	2599		
+right of &&	20547	processCaption	part.variant && part.variant !== "separate"	0	0	0	2599		
+cond=false	20555	processCopTile	direct !== null	0	0	0	2599		
+cond=true	20555	processCopTile	direct !== null	992	992	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	throw:992
+cond=false	20557	processCopTile	flows.run.cooling	13	0	0	2599	two_tank_4way+no_valve+single_tank_valve	
+cond=true	20557	processCopTile	flows.run.cooling	0	0	0	2599		
+cond=false	20559	processCopTile	power !== null && heat !== null && known	0	0	0	2599		
+cond=true	20559	processCopTile	power !== null && heat !== null && known	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of &&	20559	processCopTile	power !== null && heat !== null && known	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of &&	20559	processCopTile	power !== null && heat !== null	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+right of &&	20559	processCopTile	power !== null && heat !== null	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+right of &&	20559	processCopTile	power !== null && heat !== null && known	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20560	processCopTile	["heat_pump_cop_entity", "heat_pump_power_entity", "heat_pump_thermal_power_entity"].some(read.silent)	0	0	0	2599		
+cond=true	20560	processCopTile	["heat_pump_cop_entity", "heat_pump_power_entity", "heat_pump_thermal_power_entity"].some(read.silent)	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20561	processCopTile	flows.run.cooling	13	0	0	2599	two_tank_4way+no_valve+single_tank_valve	
+cond=true	20561	processCopTile	flows.run.cooling	979	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20562	processCopTile	heat !== null	0	0	0	2599		
+cond=false	20562	processCopTile	out.kw !== null	979	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20562	processCopTile	flows.run.hp === false	0	0	0	2599		
+cond=true	20562	processCopTile	out.kw !== null	0	0	0	2599		
+cond=true	20562	processCopTile	flows.run.hp === false	979	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	20562	processCopTile	heat !== null	979	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of &&	20564	processCopTile	read.present("heat_pump_power_entity") && (read.present("heat_pump_thermal_power_entity") || out.kw !== null && known)	0	0	0	2599		
+left of &&	20564	processCopTile	out.kw !== null && known	0	0	0	2599		
+left of ||	20564	processCopTile	read.present("heat_pump_thermal_power_entity") || out.kw !== null && known	0	0	0	2599		
+left of ||	20564	processCopTile	read.present("heat_pump_cop_entity") || (read.present("heat_pump_power_entity") && (read.present("heat_pump_thermal_power_entity") || out.kw !== null && known))	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+right of &&	20564	processCopTile	out.kw !== null && known	0	0	0	2599		
+right of &&	20564	processCopTile	read.present("heat_pump_power_entity") && (read.present("heat_pump_thermal_power_entity") || out.kw !== null && known)	0	0	0	2599		
+right of ||	20564	processCopTile	read.present("heat_pump_cop_entity") || (read.present("heat_pump_power_entity") && (read.present("heat_pump_thermal_power_entity") || out.kw !== null && known))	0	0	0	2599		
+right of ||	20564	processCopTile	read.present("heat_pump_thermal_power_entity") || out.kw !== null && known	0	0	0	2599		
+cond=false	20565	processCopTile	expected && why	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	20565	processCopTile	expected && why	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of &&	20565	processCopTile	expected && why	0	0	0	2599		
+right of &&	20565	processCopTile	expected && why	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20573	processTilesHtml	keys.some(read.present)	0	0	0	2599		
+cond=true	20573	processTilesHtml	keys.some(read.present)	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20579	processTilesHtml	has("heat_pump")	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	20579	processTilesHtml	has("heat_pump")	0	0	0	2599		
+cond=false	20582	processTilesHtml	flows.run.cooling	13	0	0	2599	two_tank_4way+no_valve+single_tank_valve	
+cond=true	20582	processTilesHtml	flows.run.cooling	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20583	processTilesHtml	out.kw === null	992	992	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	throw:992
+cond=true	20583	processTilesHtml	out.kw === null	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=false	20586	processTilesHtml	cop	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	20586	processTilesHtml	cop	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of &&	20605	processStored	["buffer", "wood_tank"].includes(p.kind) && p.volume_l > 0	268	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+right of &&	20605	processStored	["buffer", "wood_tank"].includes(p.kind) && p.volume_l > 0	820	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=false	20606	processStored	key	860	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+cond=true	20606	processStored	key	0	0	0	2599		
+cond=false	20610	processStored	!stores.length || !read.present("house_return_temp_entity")	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+cond=true	20610	processStored	!stores.length || !read.present("house_return_temp_entity")	860	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+left of ||	20610	processStored	!stores.length || !read.present("house_return_temp_entity")	860	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+right of ||	20610	processStored	!stores.length || !read.present("house_return_temp_entity")	132	0	0	2599	no_valve+single_tank_valve+valve_upper_direct_slab	
+left of ||	20612	processStored	tr === null || stores.some((s) => read.present(s.key))	0	0	0	2599		
+right of ||	20612	processStored	tr === null || stores.some((s) => read.present(s.key))	0	0	0	2599		
+cond=false	20613	processStored	silent	0	0	0	2599		
+cond=true	20613	processStored	silent	0	0	0	2599		
+cond=false	20630	processBalanceStripHtml	!seg	990	990	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	throw:990
+cond=true	20630	processBalanceStripHtml	!seg	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of ||	20631	processBalanceStripHtml	flows.flows[seg.id] || 0	0	0	0	2599		
+right of ||	20631	processBalanceStripHtml	flows.flows[seg.id] || 0	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of ||	20632	processBalanceStripHtml	flows.labels[seg.id] || "calculated"	0	0	0	2599		
+right of ||	20632	processBalanceStripHtml	flows.labels[seg.id] || "calculated"	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of ||	20641	processBalanceStripHtml	flows.residualMax || 0	0	0	0	2599		
+right of ||	20641	processBalanceStripHtml	flows.residualMax || 0	0	0	0	2599		
+cond=false	20659	processViewHtml	opts.stats === false	0	0	0	2599		
+cond=true	20659	processViewHtml	opts.stats === false	992	0	0	2599	no_valve+two_tank_4way+single_tank_valve+valve_upper_direct_slab	
+left of &&	20663	processViewHtml	plant.parts.some((p) => p.volume_l > 0) && L("process.vessel_scale", { lo: PROCESS_VESSEL.lo, hi: PROCESS_VESSEL.hi })	942	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+left of &&	20663	processViewHtml	valves.length && L("process.legend_valves")	889	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+left of &&	20663	processViewHtml	typical && L("process.typical")	779	0	0	2599	two_tank_4way+no_valve+single_tank_valve+valve_upper_direct_slab	
+right of &&	20663	processViewHtml	typical && L("process.typical")	213	0	0	2599	no_valve+single_tank_valve+valve_upper_direct_slab	
+right of &&	20663	processViewHtml	plant.parts.some((p) => p.volume_l > 0) && L("process.vessel_scale", { lo: PROCESS_VESSEL.lo, hi: PROCESS_VESSEL.hi })	50	0	0	2599	no_valve+single_tank_valve+valve_upper_direct_slab	
+right of &&	20663	processViewHtml	valves.length && L("process.legend_valves")	103	0	0	2599	no_valve	
+left of ||	20668	processPlanHtml	plan.hass || {}	0	0	0	2599		
+right of ||	20668	processPlanHtml	plan.hass || {}	0	0	0	2599		

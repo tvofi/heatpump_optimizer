@@ -1,0 +1,13 @@
+diff --git a/custom_components/heatpump_optimizer/dhw_learning.py b/custom_components/heatpump_optimizer/dhw_learning.py
+index 77076e89be..e5aa485952 100644
+--- a/custom_components/heatpump_optimizer/dhw_learning.py
++++ b/custom_components/heatpump_optimizer/dhw_learning.py
+@@ -123,7 +123,7 @@ class ChargeSettle:
+             return heated_interval, False
+         elapsed_h = utc_elapsed_seconds(now, self.last_heated_time) / 3600.0
+         settling = elapsed_h <= DHW_CHARGE_SETTLE_HOURS or (
+-            falling and self.open and elapsed_h <= 2.0 * DHW_CHARGE_SETTLE_HOURS
++            False and self.open and elapsed_h <= 2.0 * DHW_CHARGE_SETTLE_HOURS
+         )
+         return False, settling
+ 

@@ -1,0 +1,303 @@
+ heatpump-optimizer-card  v11.1.0 
+ heatpump-optimizer-card  v11.1.0 
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=true	18899	processCouple	jRetMv && jBufBot && hasSeg(segs, jRetMv.id, bottoms[0]) && hasSeg(segs, jRetMv.id, jBufBot.id)	0	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=true	18937	processInsertManifolds	!j	0	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=true	18953	processInsertManifolds	hasOut	654	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=true	18967	processInsertManifolds	!hasMv	654	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=false	18972	processInsertManifolds	!segs.some((s) => s.from === ref || s.to === ref)	654	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=false	18980	processInsertManifolds	ref.includes(".") && !knownJ.has(ref)	654	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=true	18986	processInsertManifolds	row && row.through	654	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=true	18988	processInsertManifolds	touch.length <= 1	654	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=true	19001	processInsertManifolds	isTwoTank && combi && junctions.some((j) => j.id === "j_buf_mid")	654	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+STAYS	cond=true	19004	processInsertManifolds	hpIn && dhwOut	979	979	0	78
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=true	19017	processInsertManifolds	toDirect && fromSrc	654	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=true	19031	processInsertManifolds	jBufTop && combi && hasSeg(segs, "j_buf_top", "dhw_tank.coil_in")	654	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+STAYS	cond=true	19034	processInsertManifolds	fromHp && toDhw	935	915	0	279
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=true	19043	processInsertManifolds	jBufBot && (degOf("j_buf_bot") > 4 || (hasSeg(segs, "dhw_tank.coil_out", "j_buf_bot") && hasSeg(segs, "j_buf_bot", "heat_pump.in")))	654	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=true	19061	processInsertManifolds	toC && (toWood || toJBot)	654	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=true	19064	processInsertManifolds	toWood	654	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=false	19065	processInsertManifolds	toJBot	654	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=true	19066	processInsertManifolds	toBufBot && degOf("j_return_mixing_valve") >= 4	760	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=true	19068	processInsertManifolds	degOf("j_return_mixing_valve") > 4	760	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=true	19070	processInsertManifolds	zoneRets.length >= 2	760	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=false	19082	processInsertManifolds	outs.length >= 3	760	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=false	19083	processInsertManifolds	group.length < 2	760	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=false	19086	processInsertManifolds	outs.length >= 3	760	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=true	19110	processTagRouting	bt && (bt.ports || []).includes(a)	776	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19124	processTagRouting	["j_buf_top_s", { lane: L.south, anchor: { col: 4, side: "right", order: 1 }, fixedTrack: hasBufBotHp ? 0 : 1 }]	780	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19127	processTagRouting	["j_buf_mid_e", { lane: L.south, anchor: { col: 4, side: "right", order: 1 } }]	793	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19130	processTagRouting	["j_bottom_buf", { lane: L.bottom, anchor: { col: 3, side: "right", order: 1 } }]	798	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19131	processTagRouting	["j_c", { lane: L.bottom, anchor: { ref: "mixing_valve.c", mode: "colCenter" } }]	798	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19132	processTagRouting	["j_inlet", { lane: L.bottom, anchor: { ref: "heat_pump.in", mode: "colCenter" } }]	798	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19134	processTagRouting	["j_ret_zones", { lane: L.bottom, anchor: { col: 6, side: "right", order: 0 } }]	798	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19136	processTagRouting	["j_buf_bot_hp", { lane: L.south, anchor: { ref: "heat_pump.in", mode: "colCenter" }, fixedTrack: 1 }]	847	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19143	processTagRouting	["j_buf_bot_s", { lane: L.bottom, anchor: { col: 5, side: "right", order: 0 }, fixedTrack: 0 }]	847	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19147	processTagRouting	["j_return_buffer_tank", { lane: L.bottom, anchor: { col: 5, side: "right", order: 1 }, fixedTrack: 0 }]	882	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=true	19123	processTagRouting	hasBufBotHp	882	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=true	19137	processTagRouting	isTwoTank	882	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19137	processTagRouting	fixedTrack: 0	884	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19138	processTagRouting	fixedTrack: 0	949	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=true	19139	processTagRouting	hasJ("j_bottom")	949	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+STAYS	cond=true	19139	processTagRouting	hasJ("j_bottom")	949	119	0	2599
+ heatpump-optimizer-card  v11.1.0 
+STAYS	cond=true	19140	processTagRouting	!hasMv && !hasBufStored	949	0	0	2611
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=false	19140	processTagRouting	!hasMv && !hasBufStored	949	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19146	processTagRouting	fixedTrack: 0	949	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=false	19152	processTagRouting	typeof pat === "string" && pat.endsWith("*")	949	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19159	processTagRouting	["pump_space.out", ["j_supply_mixing_valve", "j_supply_buffer_tank", "upper_zone.in"], { lane: L.supply, exit: "h", enter: "h", packOrder: 1 }]	992	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19160	processTagRouting	[["j_supply_mixing_valve", "j_supply_buffer_tank"], "upper_zone.in", { lane: null, route: "directH" }]	992	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19161	processTagRouting	[["j_supply_mixing_valve", "j_supply_buffer_tank"], "lower_zone.in", { lane: null, route: "vh" }]	992	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19163	processTagRouting	["slab_shunt.ab", "lower_zone.in", { lane: null, route: "hv", exit: "h", enter: "h" }]	992	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19164	processTagRouting	["lower_zone.out", "j_return_slab_shunt", { lane: L.bottom, exit: "h", enter: "h" }]	992	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19165	processTagRouting	[["buffer_tank.mid", "buffer_tank.supply"], "j_buf_mid", { lane: null, route: "directH" }]	992	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19166	processTagRouting	["j_buf_mid", "mixing_valve.b", { lane: null, route: "directH" }]	992	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19167	processTagRouting	["wood_tank.mid", "mixing_valve.a", { lane: null, route: "directH" }]	992	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19168	processTagRouting	["diverter.a", "j_buf_mid", { lane: L.south, exit: "v", enter: "v", riserCol: 4, riserSide: "right", riserOrder: 1, packOrder: 1, fixedTrack: 1 }]	992	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19171	processTagRouting	["heat_pump.out", "j_buf_mid_e", { lane: null, route: "hv", exit: "h", enter: "v" }]	992	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19174	processTagRouting	["diverter.a", "j_buf_top_e", { lane: L.south, route: undefined, exit: "v", enter: "v", riserCol: 4, riserSide: "right", riserOrder: 2, packOrder: 1, fixedTrack: 1 }]	992	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19176	processTagRouting	["heat_pump.out", ["j_buf_top_e", "j_buf_top_s"], { lane: null, route: "hv", exit: "h", enter: "v" }]	992	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19178	processTagRouting	["j_buf_top_s", "j_buf_top_e", { lane: null, route: "directV" }]	992	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19180	processTagRouting	["hybrid_source.out", "j_buf_sup", { lane: null, route: "stubHv", exit: "h", enter: "v", riserCol: 4, riserSide: "right", riserOrder: 2 }]	992	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19181	processTagRouting	["buffer_tank.supply", "j_buf_sup", { lane: null, route: "directH" }]	992	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19184	processTagRouting	[["heat_pump.out", "hybrid_source.out"], "j_buf_mid", { lane: L.south, exit: "h", enter: "v", riserCol: 4, riserSide: "right", riserOrder: 1, packOrder: 1, fixedTrack: 1 }]	992	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19185	processTagRouting	["heat_pump.out", ["diverter.ab", "hybrid_source.in"], { lane: null, route: "directH" }]	992	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19186	processTagRouting	["hybrid_source.out", "diverter.ab", { lane: null, route: "directH" }]	992	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19187	processTagRouting	["diverter.b", "dhw_tank.coil_in", { lane: null, route: "directH" }]	992	0	0	2599
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19188	processTagRouting	["dhw_tank.coil_out", ["j_ret_hp", "j_buf_bot"], { lane: L.hpReturn, lane2: L.bottom, exit: "h", enter: "v", riserCol: 5, riserSide: "right", riserOrder: 0, packOrder: 0, stubLeft: true }]	992	0	0	2594
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19190	processTagRouting	["dhw_tank.coil_out", "j_return_mixing_valve", { lane: L.hpReturn, exit: "h", enter: "v", riserCol: 5, riserSide: "right", riserOrder: 2, stubLeft: true }]	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19192	processTagRouting	["lower_zone.out", "*", { lane: null, route: "underRowA", exit: "h", enter: "v", riserCol: 6, riserSide: "right", riserOrder: 0 }]	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19194	processTagRouting	["j_buf_bot_s", "j_buf_bot", { lane: L.bottom, exit: "h", enter: "h", packOrder: 0, fixedTrack: 0 }]	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19197	processTagRouting	["j_return_mixing_valve", "j_buf_bot_s", { lane: hasWood && hasDirectLowerRet ? null : L.return, route: hasWood && hasDirectLowerRet ? "directV" : undefined, exit: "v", enter: "v", packOrder: 1 }]	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19198	processTagRouting	["j_return_mixing_valve", "j_ret_hp", { lane: L.bottom, exit: "h", enter: "h", packOrder: 0, fixedTrack: 0 }]	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19204	processTagRouting	["j_return_mixing_valve", "wood_tank.bottom", { lane: L.return, exit: "v", enter: "h", packOrder: 1 }]	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19205	processTagRouting	["j_return_mixing_valve", "j_bottom", { lane: L.bottom, exit: "h", enter: "h", packOrder: 0, fixedTrack: 0 }]	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19208	processTagRouting	["j_ret_hp", "j_inlet", { lane: null, route: "directH" }]	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19209	processTagRouting	["j_inlet", "heat_pump.in", { lane: null, route: "directV" }]	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19210	processTagRouting	["j_inlet", "j_bottom_buf", { lane: null, route: "directH" }]	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19211	processTagRouting	["j_bottom_buf", ["buffer_tank.bottom", "buffer_tank.return"], { lane: null, route: "vh" }]	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19212	processTagRouting	["j_bottom_buf", "j_c", { lane: null, route: "directH" }]	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19213	processTagRouting	["j_c", "mixing_valve.c", { lane: null, route: "directV" }]	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19215	processTagRouting	["j_buf_bot", ["buffer_tank.bottom", "buffer_tank.return"], { lane: null, route: isTwoTank ? "vh" : "directV" }]	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+STAYS	row out	19217	processTagRouting	["j_buf_bot", ["j_hp_return", "j_buf_bot_hp", "heat_pump.in"], { lane: isTwoTank ? L.south : null, route: isTwoTank ? undefined : "vh", exit: "v", enter: "v", fixedTrack: isTwoTank ? 0 : undefined }]	992	13	0	2568
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19218	processTagRouting	[["j_hp_return", "j_buf_bot_hp"], "heat_pump.in", { lane: null, route: "directV" }]	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19220	processTagRouting	["j_buf_ret", "j_hp_return", { lane: L.return, route: undefined, exit: "v", enter: "v", packOrder: 0, fixedTrack: 0 }]	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19221	processTagRouting	["j_buf_ret", "heat_pump.in", { lane: L.south, route: undefined, exit: "v", enter: "v", packOrder: 0, fixedTrack: 0 }]	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19222	processTagRouting	["j_buf_ret", "buffer_tank.return", { lane: null, route: "hv" }]	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19223	processTagRouting	["wood_boiler.out", "pump_boiler.in", { lane: null, route: "directH" }]	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19224	processTagRouting	["pump_boiler.out", "wood_tank.back_top", { lane: null, route: "directH" }]	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19225	processTagRouting	["wood_tank.back_bottom", "wood_boiler.in", { lane: null, route: "vh" }]	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19227	processTagRouting	["dhw_tank.hot_out", ["j_taps", "taps"], { lane: null, route: "directH" }]	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19228	processTagRouting	["j_taps", "taps", { lane: null, route: "directH" }]	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19229	processTagRouting	["j_taps", "pump_dhw.in", { lane: null, route: "directV" }]	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	row out	19230	processTagRouting	["pump_dhw.out", "dhw_tank.recirc_in", { lane: null, route: "directH" }]	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=true	19154	processTagRouting	hasMv	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19154	processTagRouting	packOrder: 0	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19154	processTagRouting	fixedTrack: 0	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19157	processTagRouting	packOrder: 0	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19158	processTagRouting	packOrder: 0	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19169	processTagRouting	packOrder: 0	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19170	processTagRouting	riserOrder: 1	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19170	processTagRouting	packOrder: 0	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19172	processTagRouting	riserOrder: 1	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19173	processTagRouting	riserOrder: 1	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+STAYS	cond=true	19175	processTagRouting	topEInCoupling	992	49	0	2601
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=false	19175	processTagRouting	topEInCoupling	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=true	19175	processTagRouting	topEInCoupling	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19177	processTagRouting	riserOrder: 1	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19177	processTagRouting	packOrder: hasBufBotHp ? 0 : 1	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19177	processTagRouting	fixedTrack: hasBufBotHp ? 0 : 1	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19182	processTagRouting	packOrder: 0	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19182	processTagRouting	fixedTrack: 0	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=false	19189	processTagRouting	hasMv	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+STAYS	cond=false	19189	processTagRouting	hasWood	992	0	0	2665
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19189	processTagRouting	riserOrder: isTwoTank ? 3 : 0	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19189	processTagRouting	packOrder: 0	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19191	processTagRouting	packOrder: 0	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19191	processTagRouting	fixedTrack: 0	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19193	processTagRouting	riserOrder: 0	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19193	processTagRouting	packOrder: 0	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19193	processTagRouting	fixedTrack: 0	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+STAYS	cond=true	19195	processTagRouting	hasDirectLowerRet	992	114	0	2412
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=false	19195	processTagRouting	hasDirectLowerRet	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+STAYS	cond=true	19195	processTagRouting	hasDirectLowerRet	992	344	0	2068
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=false	19195	processTagRouting	hasDirectLowerRet	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=true	19195	processTagRouting	hasWood	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=true	19195	processTagRouting	hasDirectLowerRet	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19195	processTagRouting	packOrder: 0	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=true	19196	processTagRouting	hasDirectLowerRet	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=true	19196	processTagRouting	hasDirectLowerRet	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=true	19196	processTagRouting	hasDirectLowerRet	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19196	processTagRouting	packOrder: 1	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19196	processTagRouting	fixedTrack: hasDirectLowerRet ? undefined : 0	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+STAYS	cond=true	19199	processTagRouting	combiIntoRetMv	992	106	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=false	19199	processTagRouting	combiIntoRetMv	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=true	19199	processTagRouting	combiIntoRetMv	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=true	19199	processTagRouting	combiIntoRetMv	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19199	processTagRouting	packOrder: 0	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19199	processTagRouting	fixedTrack: combiIntoRetMv ? 0 : undefined	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19201	processTagRouting	packOrder: 0	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19203	processTagRouting	packOrder: 0	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19207	processTagRouting	packOrder: 0	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19207	processTagRouting	fixedTrack: 0	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=true	19217	processTagRouting	isTwoTank	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=true	19217	processTagRouting	isTwoTank	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19217	processTagRouting	fixedTrack: isTwoTank ? 0 : undefined	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19219	processTagRouting	packOrder: 1	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19219	processTagRouting	fixedTrack: 0	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19226	processTagRouting	packOrder: 0	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=false	19233	processTagRouting	s.side === "coupling"	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19233	processTagRouting	packOrder: 0	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19233	processTagRouting	fixedTrack: 0	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	cond=true	19240	processTagRouting	s.from === "dhw_tank.coil_out" && s.to === "j_buf_bot"	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19242	processTagRouting	packOrder: 0	992	0	0	2581
+ heatpump-optimizer-card  v11.1.0 
+OUT	hint out	19242	processTagRouting	fixedTrack: 0	992	0	0	2581
+RESULT candidates=220 out_together=140 cells_redrawn=992 defects=0 conventions=0 crossings=2581 (untouched 2599)

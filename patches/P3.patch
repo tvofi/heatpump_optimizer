@@ -1,0 +1,12 @@
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index ad9d89f0a1..4ba358b2d8 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -2462,7 +2462,6 @@ def classify_space_steps(
+     power, other = _heating_draws(power, beside.other)
+     cheap_cut, dearest = (float(np.percentile(prices, 35)), float(np.max(prices))) if len(prices) else (0.0, 0.0)
+     harsher = slot_drivers.harsher_ahead(heat_loss_factors, outlook.outdoor, outlook.targets, n_steps, outlook.dt_hours)
+-    harsher &= slot_drivers.stores_heat(room_temps, n_steps)
+     sunny = slot_drivers.solar_steps(surplus, total, n_steps)
+     codes = idle_codes(
+         n_steps, power, prices, room_temps, temp_min_bounds, surplus, other, beside.caps, threshold,

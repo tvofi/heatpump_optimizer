@@ -1,0 +1,50 @@
+== base1.features_actuation.py: 0 FAIL line(s); last line: ALL 325 FEATURE CHECKS (ACTUATION SEAM) PASSED
+== P2.features_actuation.py: 5 FAIL line(s); last line: 5 of 325 FEATURE CHECKS (ACTUATION SEAM) FAILED
+FAIL #4411: with nothing armed, the number a pump shows as it wakes is never the baseline: the user's 45 is captured, also across a restart, and the plan's value is written once it is  [{'first arm, taken': [(25.0, 55.0, 1, False), (25.0, 55.0, 1, False)], 'first arm, dropped': [(45.0, 55.0, 1, Fals
+FAIL #4411: with 40 armed, the row is sent at the switch-on; a pump that drops that write gets it again within the minute ticks, with no refused-write warning, the baseline still 40, also across a restart  [{'first arm, taken': [(25.0, 55.0, 1, False), (25.0, 55.0, 1, False)], 'first arm, dropped': 
+FAIL #4411 domain: a switch that is unavailable or unknown captures no baseline and counts no miss; a set-point unread at the switch-on is not captured; an indoor 21 is kept against 16; an entity that shows its own number at the switch-on is captured and written at once, one that shows the same numb
+FAIL a person's set-point five minutes after a switch-on becomes the baseline Off restores: with 40 armed, with 45 just captured, with the entity unread while off, on an indoor set-point, and after a dropped first write  [{'armed': [(47.0, 55.0, 1, False), (47.0, 55.0, 1, False), (47.0, 55.0, 1, Fal
+FAIL a switch on for 45 s is settled, for 44 s it is not; an unknowable age is, a switch not reading on is not. A record from before the switch-on is sent again and stays known as the arbiter's own; null: one written with it, or less than the 20 s grace ago, is kept, and on a settled pump the differ
+== base1.features_model.py: 0 FAIL line(s); last line: ALL 637 FEATURE CHECKS (MODEL SEAM) PASSED
+== P1.features_model.py: 3 FAIL line(s); last line: 3 of 637 FEATURE CHECKS (MODEL SEAM) FAILED
+FAIL a no-draw day books <= 5% of a late charge-start dip across 5/10/30 min cadences (late 20/25 min after a 15 min slot), while on-time controls (0/14 min) stay <= 5%  [cells over 5%: {(5, 3.0, 25): (0.549, 0.696), (5, 5.0, 25): (1.013, 1.16)}]
+FAIL ChargeSettle anchors at the charge end (06:45), keeps a falling dip open at +20 min (<= 2x settle), and closes past +30 min (grace cap)  [last=2026-01-14 06:45:00+00:00 in=(False, True) grace=(False, False) past=(False, False)]
+FAIL an unheated sample exactly 15 min after the charge end still settles, and exactly 30 min while the tank falls; a minute later, or at 30 min with a tank not falling, does not (null controls)  [{(15, False): True, (16, False): False, (30, True): False, (31, True): False, (30, False): False}]
+== P8.features_model.py: 1 FAIL line(s); last line: 1 of 637 FEATURE CHECKS (MODEL SEAM) FAILED
+FAIL an unheated sample exactly 15 min after the charge end still settles, and exactly 30 min while the tank falls; a minute later, or at 30 min with a tank not falling, does not (null controls)  [{(15, False): True, (16, False): True, (30, True): True, (31, True): False, (30, False): True}]
+== P3.surf: 0 FAIL line(s); last line: ALL 1206 FEATURE CHECKS (surface) PASSED
+== P4.surf: 0 FAIL line(s); last line: TypeError: cannot create weak reference to 'types.SimpleNamespace' object
+== P6.surf: 1 FAIL line(s); last line: 1 of 1206 FEATURE CHECKS (surface) FAILED
+FAIL a leaving entry drops its own latches, nested and topic ones too, and no other loaded entry's; alone, all  [([], [])]
+== P7.surf: 0 FAIL line(s); last line: ALL 1206 FEATURE CHECKS (surface) PASSED
+== base1.debug_collect.py: 7 FAIL line(s); last line: ALL 234 DEBUG COLLECT CHECKS PASSED
+FAIL a16:debug_inline  [the download 1556B against the 40000B cap; 0 row(s) inline]
+FAIL a16:debug_capped  [bundle NoneB against the 40000B cap; the download 13619B]
+FAIL a16:debug_inline  [TypeError('not serializable')]
+FAIL a16:debug_capped  [bundle 269312B against the 40000B cap; the download -1B]
+FAIL a16:debug_inline  [the download 13619B against the 100B cap; 1 row(s) inline]
+FAIL a16:debug_capped  [bundle 269312B against the 100B cap; the download 1556B]
+FAIL a16:debug_capped  [bundle 269312B against the 40000B cap; the download 1533B]
+== P5.debug_collect.py: 8 FAIL line(s); last line: 1 of 234 DEBUG COLLECT CHECKS FAILED
+FAIL a16:debug_inline  [the download 1556B against the 40000B cap; 0 row(s) inline]
+FAIL a16:debug_capped  [bundle NoneB against the 40000B cap; the download 13619B]
+FAIL a16:debug_inline  [TypeError('not serializable')]
+FAIL a16:debug_capped  [bundle 269312B against the 40000B cap; the download -1B]
+FAIL a16:debug_inline  [the download 13619B against the 100B cap; 1 row(s) inline]
+FAIL a16:debug_capped  [bundle 269312B against the 100B cap; the download 1556B]
+FAIL a16:debug_capped  [bundle 269312B against the 40000B cap; the download 1533B]
+FAIL overlay_humidity_snow leaves values with no usable client or no answer, clips humidity to 0..100, keeps NaN and floors snowfall at 0  [(([100.0, 100.0], [0.0, 0.0]), [0.0, 0.0])]
+== P7.features_plan.py: 0 FAIL line(s); last line: ALL 459 FEATURE CHECKS (PLAN SEAM) PASSED
+== base0.card: 0 FAIL line(s); last line: ALL CARD CHECKS PASSED
+== G.card: 4 FAIL line(s); last line: 4 CARD CHECK(S) FAILED
+FAIL  process view (a): the owner's reference plant draws every hydraulics bullet (1-9)
+FAIL  process view (a) golden: the owner cell's view in both themes
+FAIL  process view (a) null control: the colour of the open ways, and the legend's words for it, are all that moved in the drawing
+FAIL  process view r2: zero <text>-vs-pipe stroke (+2 px) collisions across all 972 cells
+== G2.card: 2 FAIL line(s); last line: 2 CARD CHECK(S) FAILED
+FAIL  process view (a) golden: the owner cell's view in both themes
+FAIL  process view (a) null control: the colour of the open ways, and the legend's words for it, are all that moved in the drawing
+== R.card: 2 FAIL line(s); last line: 2 CARD CHECK(S) FAILED
+FAIL  process view (a) golden: the owner cell's view in both themes
+FAIL  process view (a) null control: the colour of the open ways, and the legend's words for it, are all that moved in the drawing
+== R.surf: 0 FAIL line(s); last line: TypeError: cannot create weak reference to 'types.SimpleNamespace' object

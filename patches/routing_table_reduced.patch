@@ -1,0 +1,356 @@
+diff --git a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+index f6b89aa855..f1d20a21f9 100644
+--- a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
++++ b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+@@ -18896,7 +18896,7 @@ function processCouple(plant, parts, junctions, segs, add) {
+   // and `{wood_tank.bottom, j_buf_bot}` per design §3.4:120.
+   const jRetMv = jMap.get("j_return_mixing_valve");
+   const jBufBot = jMap.get("j_buf_bot");
+-  if (jRetMv && jBufBot && hasSeg(segs, jRetMv.id, bottoms[0]) && hasSeg(segs, jRetMv.id, jBufBot.id)) {
++  if ((jRetMv && jBufBot && hasSeg(segs, jRetMv.id, bottoms[0]) && hasSeg(segs, jRetMv.id, jBufBot.id), true)) {
+     const jBot = { id: "j_bottom", side: "return", lane: PROCESS_LANE.bottom };
+     junctions.push(jBot);
+     const toWood = findSeg(segs, jRetMv.id, bottoms[0]);
+@@ -18934,7 +18934,7 @@ function processInsertManifolds(plant, parts, junctions, segs, add) {
+   const jIds = () => new Set(junctions.map((j) => j.id));
+   const ensureJ = (id, side, lane) => {
+     let j = junctions.find((x) => x.id === id);
+-    if (!j) {
++    if ((!j, true)) {
+       j = { id, side, lane };
+       junctions.push(j);
+     }
+@@ -18950,7 +18950,7 @@ function processInsertManifolds(plant, parts, junctions, segs, add) {
+       if (s.from === ref) s.from = teeId;
+       if (s.to === ref) s.to = teeId;
+     }
+-    if (hasOut) add(ref, teeId, side, sample.edge);
++    if ((hasOut, true)) add(ref, teeId, side, sample.edge);
+     else add(teeId, ref, side, sample.edge);
+   };
+   // Named single-stub tees for canonical nozzles first.
+@@ -18964,12 +18964,12 @@ function processInsertManifolds(plant, parts, junctions, segs, add) {
+   if (!mv4 && hasMv) {
+     named.push(["buffer_tank.supply", "j_buf_top", "supply", PROCESS_LANE.coupling]);
+     named.push(["buffer_tank.return", "j_buf_bot", "return", PROCESS_LANE.bottom]);
+-  } else if (!hasMv) {
++  } else if ((!hasMv, true)) {
+     named.push(["buffer_tank.supply", "j_buf_sup", "supply", PROCESS_LANE.supply]);
+     named.push(["buffer_tank.return", "j_buf_ret", "return", PROCESS_LANE.bottom]);
+   }
+   for (const [ref, teeId, side, lane] of named) {
+-    if (!segs.some((s) => s.from === ref || s.to === ref)) continue;
++    if ((!segs.some((s) => s.from === ref || s.to === ref), false)) continue;
+     reroutePort(ref, teeId, side, lane);
+   }
+   // Catch-all: guarantee fanInOut === 1 on every remaining non-junction port.
+@@ -18977,15 +18977,15 @@ function processInsertManifolds(plant, parts, junctions, segs, add) {
+   const knownJ = jIds();
+   for (const s of segs) {
+     for (const ref of [s.from, s.to]) {
+-      if (ref.includes(".") && !knownJ.has(ref)) ports.add(ref);
++      if ((ref.includes(".") && !knownJ.has(ref), false)) ports.add(ref);
+     }
+   }
+   for (const ref of ports) {
+     const [pid, pname] = ref.split(".");
+     const row = processPlace(parts.get(pid) || {}, plant);
+-    if (row && row.through) continue;
++    if ((row && row.through, true)) continue;
+     const touch = segs.filter((s) => s.from === ref || s.to === ref);
+-    if (touch.length <= 1) continue;
++    if ((touch.length <= 1, true)) continue;
+     const side = touch[0].side;
+     reroutePort(ref, `j_port_${pid}_${pname}`, side, PROCESS_LANE[side] || PROCESS_LANE.bottom);
+   }
+@@ -18998,7 +18998,7 @@ function processInsertManifolds(plant, parts, junctions, segs, add) {
+   const degOf = (id) => segs.filter((s) => s.from === id || s.to === id).length;
+ 
+   // 1) two_tank_4way + combi: split heat_pump.out and dhw_tank.coil_in onto j_buf_mid_e (SL).
+-  if (isTwoTank && combi && junctions.some((j) => j.id === "j_buf_mid")) {
++  if ((isTwoTank && combi && junctions.some((j) => j.id === "j_buf_mid"), true)) {
+     const hpIn = findSeg(segs, "heat_pump.out", "j_buf_mid");
+     const dhwOut = findSeg(segs, "j_buf_mid", "dhw_tank.coil_in");
+     if (hpIn && dhwOut) {
+@@ -19014,7 +19014,7 @@ function processInsertManifolds(plant, parts, junctions, segs, add) {
+     const toDirect = findSeg(segs, "j_buf_top", "lower_zone.in") || findSeg(segs, "j_buf_top", "slab_shunt.a");
+     const fromSrc = findSeg(segs, "diverter.a", "j_buf_top") || findSeg(segs, "heat_pump.out", "j_buf_top");
+     const toDhw = findSeg(segs, "j_buf_top", "dhw_tank.coil_in");
+-    if (toDirect && fromSrc) {
++    if ((toDirect && fromSrc, true)) {
+       ensureJ("j_buf_top_e", "supply", PROCESS_LANE.coupling);
+       toDirect.from = "j_buf_top_e";
+       if (toDhw && fromSrc.from === "heat_pump.out") {
+@@ -19028,7 +19028,7 @@ function processInsertManifolds(plant, parts, junctions, segs, add) {
+       }
+       add("j_buf_top_e", "j_buf_top", "supply", fromSrc.edge);
+     }
+-  } else if (jBufTop && combi && hasSeg(segs, "j_buf_top", "dhw_tank.coil_in")) {
++  } else if ((jBufTop && combi && hasSeg(segs, "j_buf_top", "dhw_tank.coil_in"), true)) {
+     const fromHp = findSeg(segs, "heat_pump.out", "j_buf_top") || findSeg(segs, "hybrid_source.out", "j_buf_top") || findSeg(segs, "diverter.a", "j_buf_top");
+     const toDhw = findSeg(segs, "j_buf_top", "dhw_tank.coil_in");
+     if (fromHp && toDhw) {
+@@ -19040,7 +19040,7 @@ function processInsertManifolds(plant, parts, junctions, segs, add) {
+   }
+   // 3) If j_buf_bot has degree > 4 (e.g. wood + combi + HP return), split DHW coil_out + HP onto j_buf_bot_hp.
+   const jBufBot = junctions.find((j) => j.id === "j_buf_bot");
+-  if (jBufBot && (degOf("j_buf_bot") > 4 || (hasSeg(segs, "dhw_tank.coil_out", "j_buf_bot") && hasSeg(segs, "j_buf_bot", "heat_pump.in")))) {
++  if ((jBufBot && (degOf("j_buf_bot") > 4 || (hasSeg(segs, "dhw_tank.coil_out", "j_buf_bot") && hasSeg(segs, "j_buf_bot", "heat_pump.in"))), true)) {
+     const dhwRet = findSeg(segs, "dhw_tank.coil_out", "j_buf_bot");
+     const hpRet = findSeg(segs, "j_buf_bot", "heat_pump.in");
+     if (dhwRet && hpRet) {
+@@ -19058,16 +19058,16 @@ function processInsertManifolds(plant, parts, junctions, segs, add) {
+     const toWood = findSeg(segs, "j_return_mixing_valve", "wood_tank.bottom");
+     const toJBot = findSeg(segs, "j_return_mixing_valve", "j_bottom");
+     const toBufBot = findSeg(segs, "j_return_mixing_valve", "j_buf_bot");
+-    if (toC && (toWood || toJBot)) {
++    if ((toC && (toWood || toJBot), true)) {
+       ensureJ("j_ret_mv_w", "return", PROCESS_LANE.return);
+       toC.from = "j_ret_mv_w";
+-      if (toWood) toWood.from = "j_ret_mv_w";
+-      if (toJBot) toJBot.from = "j_ret_mv_w";
+-      if (toBufBot && degOf("j_return_mixing_valve") >= 4) toBufBot.from = "j_ret_mv_w";
++      if ((toWood, true)) toWood.from = "j_ret_mv_w";
++      if ((toJBot, false)) toJBot.from = "j_ret_mv_w";
++      if ((toBufBot && degOf("j_return_mixing_valve") >= 4, true)) toBufBot.from = "j_ret_mv_w";
+       add("j_return_mixing_valve", "j_ret_mv_w", "return", toC.edge);
+-    } else if (degOf("j_return_mixing_valve") > 4) {
++    } else if ((degOf("j_return_mixing_valve") > 4, true)) {
+       const zoneRets = segs.filter((s) => s.to === "j_return_mixing_valve" && s.from.endsWith("_zone.out"));
+-      if (zoneRets.length >= 2) {
++      if ((zoneRets.length >= 2, true)) {
+         ensureJ("j_ret_zones", "return", PROCESS_LANE.bottom);
+         for (const zs of zoneRets) zs.to = "j_ret_zones";
+         add("j_ret_zones", "j_return_mixing_valve", "return", zoneRets[0].edge);
+@@ -19079,11 +19079,11 @@ function processInsertManifolds(plant, parts, junctions, segs, add) {
+     if (degOf(j.id) <= 4) continue;
+     const outs = segs.filter((s) => s.from === j.id);
+     const ins = segs.filter((s) => s.to === j.id);
+-    const group = outs.length >= 3 ? outs.slice(1, 3) : ins.slice(0, 2);
+-    if (group.length < 2) continue;
++    const group = (outs.length >= 3, false) ? outs.slice(1, 3) : ins.slice(0, 2);
++    if ((group.length < 2, false)) continue;
+     const sid = `${j.id}_s`;
+     ensureJ(sid, j.side, j.lane);
+-    if (outs.length >= 3) {
++    if ((outs.length >= 3, false)) {
+       for (const s of group) s.from = sid;
+       add(j.id, sid, j.side, group[0].edge);
+     } else {
+@@ -19107,7 +19107,7 @@ function processTagRouting(plant, parts, junctions, segs) {
+   const hasBufStored = parts.has("buffer_tank") && parts.get("buffer_tank").presence !== "absent";
+   const hasJ = (id) => jById.has(id);
+   const setJ = (id, props) => { const j = jById.get(id); if (j) Object.assign(j, props); };
+-  const bufPort = (a, b) => { const bt = parts.get("buffer_tank"); return bt && (bt.ports || []).includes(a) ? `buffer_tank.${a}` : `buffer_tank.${b}`; };
++  const bufPort = (a, b) => { const bt = parts.get("buffer_tank"); return (bt && (bt.ports || []).includes(a), true) ? `buffer_tank.${a}` : `buffer_tank.${b}`; };
+   const bufTopRef = bufPort("top", "supply");
+   const bufBotRef = bufPort("bottom", "return");
+   const hasBufBotHp = hasJ("j_buf_bot_hp");
+@@ -19120,117 +19120,117 @@ function processTagRouting(plant, parts, junctions, segs) {
+   const jTable = [
+     ["j_buf_top", { lane: L.coupling, anchor: { ref: bufTopRef, mode: "clear" }, fixedTrack: hasWood && hasMv ? 1 : 0 }],
+     ["j_buf_top_e", { lane: directTopE ? L.coupling : L.south, anchor: { col: 4, side: "right", order: 1 },
+-      fixedTrack: directTopE ? (hasWood && hasMv ? 1 : 0) : (hasBufBotHp ? 0 : 1) }],
+-    ["j_buf_top_s", { lane: L.south, anchor: { col: 4, side: "right", order: 1 }, fixedTrack: hasBufBotHp ? 0 : 1 }],
++      fixedTrack: directTopE ? (hasWood && hasMv ? 1 : 0) : ((hasBufBotHp, true) ? 0 : 1) }],
++    ["", "", "", {}],
+     ["j_buf_sup", { lane: L.supply, anchor: { col: 4, side: "right", order: 2, yRef: "buffer_tank.supply" } }],
+     ["j_buf_mid", { lane: L.bottom, anchor: { col: 3, side: "right", order: 0, yRef: "mixing_valve.b" } }],
+-    ["j_buf_mid_e", { lane: L.south, anchor: { col: 4, side: "right", order: 1 } }],
++    ["", "", "", {}],
+     ["j_supply_mixing_valve", { lane: L.supply, anchor: { col: 5, side: "right", order: 0, yRef: "upper_zone.in" } }],
+     ["j_supply_buffer_tank", { lane: L.supply, anchor: { col: 5, side: "right", order: 0, yRef: "upper_zone.in" } }],
+-    ["j_bottom_buf", { lane: L.bottom, anchor: { col: 3, side: "right", order: 1 } }],
+-    ["j_c", { lane: L.bottom, anchor: { ref: "mixing_valve.c", mode: "colCenter" } }],
+-    ["j_inlet", { lane: L.bottom, anchor: { ref: "heat_pump.in", mode: "colCenter" } }],
++    ["", "", "", {}],
++    ["", "", "", {}],
++    ["", "", "", {}],
+     ["j_ret_hp", { lane: L.bottom, anchor: { col: 5, side: "right", order: 0 } }],
+-    ["j_ret_zones", { lane: L.bottom, anchor: { col: 6, side: "right", order: 0 } }],
++    ["", "", "", {}],
+     ["j_hp_return", { lane: L.south, anchor: { ref: "heat_pump.in", mode: "colCenter" }, fixedTrack: isTwoTank ? 2 : 0 }],
+-    ["j_buf_bot_hp", { lane: L.south, anchor: { ref: "heat_pump.in", mode: "colCenter" }, fixedTrack: 1 }],
+-    ["j_bottom", { lane: L.bottom, anchor: isTwoTank ? { col: 3, side: "right", order: 1 } : { col: 2, side: "right", order: 0 }, fixedTrack: 0 }],
+-    ["j_buf_bot", { lane: L.bottom, fixedTrack: 0,
+-      anchor: isTwoTank ? { col: 3, side: "right", order: hasJ("j_bottom") ? 2 : 1, yRef: hasJ("j_bottom") ? "buffer_tank.bottom" : undefined }
+-        : (!hasMv && !hasBufStored ? { col: 4, side: "right", order: 0 } : { ref: bufBotRef, mode: "colCenter" }) }],
++    ["", "", "", {}],
++    ["j_bottom", { lane: L.bottom, anchor: (isTwoTank, true) ? { col: 3, side: "right", order: 1 } : { col: 2, side: "right", order: 0 }, fixedTrack: undefined }],
++    ["j_buf_bot", { lane: L.bottom, fixedTrack: undefined,
++      anchor: isTwoTank ? { col: 3, side: "right", order: (hasJ("j_bottom"), true) ? 2 : 1, yRef: hasJ("j_bottom") ? "buffer_tank.bottom" : undefined }
++        : ((!hasMv && !hasBufStored, false) ? { col: 4, side: "right", order: 0 } : { ref: bufBotRef, mode: "colCenter" }) }],
+     ["j_buf_ret", { lane: L.bottom, anchor: { col: 4, side: "right", order: 0 } }],
+     ["j_ret_mv_w", { lane: L.return, anchor: { col: 4, side: "right", order: 2 } }],
+-    ["j_buf_bot_s", { lane: L.bottom, anchor: { col: 5, side: "right", order: 0 }, fixedTrack: 0 }],
++    ["", "", "", {}],
+     ["j_return_mixing_valve", { lane: hasDirectLowerRet ? L.return : L.bottom,
+       anchor: hasDirectLowerRet ? (hasWood ? { col: 5, side: "right", order: 0 } : { col: 3, side: "right", order: 1 }) : { col: 5, side: "right", order: 2 },
+-      fixedTrack: 0 }],
+-    ["j_return_buffer_tank", { lane: L.bottom, anchor: { col: 5, side: "right", order: 1 }, fixedTrack: 0 }],
++      fixedTrack: undefined }],
++    ["", "", "", {}],
+     ["j_taps", { lane: L.recirc, anchor: { ref: "pump_dhw.in", yRef: "dhw_tank.hot_out", mode: "xy" } }],
+   ];
+   for (const [id, props] of jTable) setJ(id, props);
+ 
+-  const matchOne = (val, pat) => pat === "*" || (Array.isArray(pat) ? pat.includes(val) : (typeof pat === "string" && pat.endsWith("*") ? val.startsWith(pat.slice(0, -1)) : val === pat));
++  const matchOne = (val, pat) => pat === "*" || (Array.isArray(pat) ? pat.includes(val) : ((typeof pat === "string" && pat.endsWith("*"), false) ? val.startsWith(pat.slice(0, -1)) : val === pat));
+   const rules = [
+-    ["wood_tank.top", "j_buf_top", { lane: L.coupling, exit: "h", enter: hasMv ? "v" : "h", packOrder: 0, fixedTrack: 0 }],
++    ["wood_tank.top", "j_buf_top", { lane: L.coupling, exit: "h", enter: (hasMv, true) ? "v" : "h", packOrder: undefined, fixedTrack: undefined }],
+     [["buffer_tank.top", "buffer_tank.supply"], "j_buf_top", { lane: null, route: "hv" }],
+     ["j_buf_top", "mixing_valve.a", { lane: null, route: "hv", exit: "h", enter: "h" }],
+-    ["j_buf_top", "pump_space.in", { lane: L.supply, exit: "v", enter: "h", packOrder: 0 }],
+-    ["mixing_valve.ab", "pump_space.in", { lane: L.supply, exit: "v", enter: "h", packOrder: 0 }],
+-    ["pump_space.out", ["j_supply_mixing_valve", "j_supply_buffer_tank", "upper_zone.in"], { lane: L.supply, exit: "h", enter: "h", packOrder: 1 }],
+-    [["j_supply_mixing_valve", "j_supply_buffer_tank"], "upper_zone.in", { lane: null, route: "directH" }],
+-    [["j_supply_mixing_valve", "j_supply_buffer_tank"], "lower_zone.in", { lane: null, route: "vh" }],
++    ["j_buf_top", "pump_space.in", { lane: L.supply, exit: "v", enter: "h", packOrder: undefined }],
++    ["mixing_valve.ab", "pump_space.in", { lane: L.supply, exit: "v", enter: "h", packOrder: undefined }],
++    ["", "", "", {}],
++    ["", "", "", {}],
++    ["", "", "", {}],
+     ["j_buf_top_e", ["lower_zone.in", "slab_shunt.a"], { lane: null, route: "direct", exit: "h", enter: "h", riserCol: 4, riserSide: "right", riserOrder: 2 }],
+-    ["slab_shunt.ab", "lower_zone.in", { lane: null, route: "hv", exit: "h", enter: "h" }],
+-    ["lower_zone.out", "j_return_slab_shunt", { lane: L.bottom, exit: "h", enter: "h" }],
+-    [["buffer_tank.mid", "buffer_tank.supply"], "j_buf_mid", { lane: null, route: "directH" }],
+-    ["j_buf_mid", "mixing_valve.b", { lane: null, route: "directH" }],
+-    ["wood_tank.mid", "mixing_valve.a", { lane: null, route: "directH" }],
+-    ["diverter.a", "j_buf_mid", { lane: L.south, exit: "v", enter: "v", riserCol: 4, riserSide: "right", riserOrder: 1, packOrder: 1, fixedTrack: 1 }],
+-    ["j_buf_mid_e", "j_buf_mid", { lane: L.south, exit: "h", enter: "v", packOrder: 0 }],
+-    ["j_buf_mid_e", "dhw_tank.coil_in", { lane: L.south, exit: "h", enter: "h", riserCol: 5, riserSide: "right", riserOrder: 1, packOrder: 0 }],
+-    ["heat_pump.out", "j_buf_mid_e", { lane: null, route: "hv", exit: "h", enter: "v" }],
+-    [["heat_pump.out", "hybrid_source.out"], "j_buf_top", { lane: L.coupling, exit: "h", enter: "h", riserCol: 4, riserSide: "right", riserOrder: 1, fixedTrack: hasWood && hasMv ? 1 : 0 }],
+-    ["diverter.a", "j_buf_top", { lane: L.south, lane2: L.coupling, exit: "v", enter: "h", riserCol: 4, riserSide: "right", riserOrder: 1, fixedTrack: 1, altFixedTrack: hasWood && hasMv ? 1 : 0 }],
+-    ["diverter.a", "j_buf_top_e", { lane: L.south, route: undefined, exit: "v", enter: "v", riserCol: 4, riserSide: "right", riserOrder: 2, packOrder: 1, fixedTrack: 1 }],
+-    ["j_buf_top_e", "j_buf_top", { lane: null, route: topEInCoupling ? "hv" : "vh", exit: topEInCoupling ? "h" : "v", enter: "h" }],
+-    ["heat_pump.out", ["j_buf_top_e", "j_buf_top_s"], { lane: null, route: "hv", exit: "h", enter: "v" }],
+-    [["j_buf_top_e", "j_buf_top_s"], "dhw_tank.coil_in", { lane: L.south, exit: "h", enter: "h", riserCol: 5, riserSide: "right", riserOrder: 1, packOrder: hasBufBotHp ? 0 : 1, fixedTrack: hasBufBotHp ? 0 : 1 }],
+-    ["j_buf_top_s", "j_buf_top_e", { lane: null, route: "directV" }],
++    ["", "", "", {}],
++    ["", "", "", {}],
++    ["", "", "", {}],
++    ["", "", "", {}],
++    ["", "", "", {}],
++    ["", "", "", {}],
++    ["j_buf_mid_e", "j_buf_mid", { lane: L.south, exit: "h", enter: "v", packOrder: undefined }],
++    ["j_buf_mid_e", "dhw_tank.coil_in", { lane: L.south, exit: "h", enter: "h", riserCol: 5, riserSide: "right", riserOrder: undefined, packOrder: undefined }],
++    ["", "", "", {}],
++    [["heat_pump.out", "hybrid_source.out"], "j_buf_top", { lane: L.coupling, exit: "h", enter: "h", riserCol: 4, riserSide: "right", riserOrder: undefined, fixedTrack: hasWood && hasMv ? 1 : 0 }],
++    ["diverter.a", "j_buf_top", { lane: L.south, lane2: L.coupling, exit: "v", enter: "h", riserCol: 4, riserSide: "right", riserOrder: undefined, fixedTrack: 1, altFixedTrack: hasWood && hasMv ? 1 : 0 }],
++    ["", "", "", {}],
++    ["j_buf_top_e", "j_buf_top", { lane: null, route: (topEInCoupling, false) ? "hv" : "vh", exit: (topEInCoupling, true) ? "h" : "v", enter: "h" }],
++    ["", "", "", {}],
++    [["j_buf_top_e", "j_buf_top_s"], "dhw_tank.coil_in", { lane: L.south, exit: "h", enter: "h", riserCol: 5, riserSide: "right", riserOrder: undefined, packOrder: undefined, fixedTrack: undefined }],
++    ["", "", "", {}],
+     ["heat_pump.out", "j_buf_sup", { lane: null, route: "hv", exit: "h", enter: "v", riserCol: 4, riserSide: "right", riserOrder: 2 }],
+-    ["hybrid_source.out", "j_buf_sup", { lane: null, route: "stubHv", exit: "h", enter: "v", riserCol: 4, riserSide: "right", riserOrder: 2 }],
+-    ["buffer_tank.supply", "j_buf_sup", { lane: null, route: "directH" }],
+-    ["wood_tank.top", "j_buf_sup", { lane: L.coupling, exit: "h", enter: "v", packOrder: 0, fixedTrack: 0 }],
++    ["", "", "", {}],
++    ["", "", "", {}],
++    ["wood_tank.top", "j_buf_sup", { lane: L.coupling, exit: "h", enter: "v", packOrder: undefined, fixedTrack: undefined }],
+     ["j_buf_sup", "pump_space.in", { lane: null, route: woodIntoSup ? "stubHv" : "vh" }],
+-    [["heat_pump.out", "hybrid_source.out"], "j_buf_mid", { lane: L.south, exit: "h", enter: "v", riserCol: 4, riserSide: "right", riserOrder: 1, packOrder: 1, fixedTrack: 1 }],
+-    ["heat_pump.out", ["diverter.ab", "hybrid_source.in"], { lane: null, route: "directH" }],
+-    ["hybrid_source.out", "diverter.ab", { lane: null, route: "directH" }],
+-    ["diverter.b", "dhw_tank.coil_in", { lane: null, route: "directH" }],
++    ["", "", "", {}],
++    ["", "", "", {}],
++    ["", "", "", {}],
++    ["", "", "", {}],
+     ["dhw_tank.coil_out", ["j_ret_hp", "j_buf_bot"], { lane: L.hpReturn, lane2: L.bottom, exit: "h", enter: "v", riserCol: 5, riserSide: "right", riserOrder: 0, packOrder: 0, stubLeft: true }],
+     ["dhw_tank.coil_out", ["j_hp_return", "j_buf_bot_hp"], { lane: L.hpReturn, lane2: L.south, exit: "h", enter: "h", riserCol: hasMv ? 3 : (hasWood ? 2 : 0), riserSide: "right", riserOrder: isTwoTank ? 3 : 0, packOrder: 0, stubLeft: true }],
+     ["dhw_tank.coil_out", "j_return_mixing_valve", { lane: L.hpReturn, exit: "h", enter: "v", riserCol: 5, riserSide: "right", riserOrder: 2, stubLeft: true }],
+-    ["upper_zone.out", "*", { lane: L.bottom, exit: "h", enter: "h", riserCol: 6, riserSide: "right", riserOrder: 1, packOrder: 0, fixedTrack: 0 }],
+-    ["lower_zone.out", "*", { lane: null, route: "underRowA", exit: "h", enter: "v", riserCol: 6, riserSide: "right", riserOrder: 0 }],
+-    ["lower_zone.out", ["j_buf_bot", "j_buf_bot_s"], { lane: L.bottom, route: undefined, exit: "h", enter: "h", riserCol: 6, riserSide: "right", riserOrder: 0, packOrder: 0, fixedTrack: 0 }],
+-    ["j_buf_bot_s", "j_buf_bot", { lane: L.bottom, exit: "h", enter: "h", packOrder: 0, fixedTrack: 0 }],
+-    ["j_return_mixing_valve", "mixing_valve.b", { lane: hasDirectLowerRet ? null : L.return, route: hasDirectLowerRet ? (hasWood ? "stepDrop" : "hv") : undefined, exit: hasDirectLowerRet ? "h" : "v", enter: "v", packOrder: 0 }],
+-    ["j_return_mixing_valve", "j_buf_bot", { lane: hasDirectLowerRet ? null : L.bottom, route: hasDirectLowerRet ? "vh" : undefined, exit: hasDirectLowerRet ? "v" : "h", enter: "h", packOrder: 1, fixedTrack: hasDirectLowerRet ? undefined : 0 }],
+-    ["j_return_mixing_valve", "j_buf_bot_s", { lane: hasWood && hasDirectLowerRet ? null : L.return, route: hasWood && hasDirectLowerRet ? "directV" : undefined, exit: "v", enter: "v", packOrder: 1 }],
+-    ["j_return_mixing_valve", "j_ret_hp", { lane: L.bottom, exit: "h", enter: "h", packOrder: 0, fixedTrack: 0 }],
+-    ["j_return_mixing_valve", "j_ret_mv_w", { lane: combiIntoRetMv ? L.bottom : L.return, route: combiIntoRetMv ? "stepDrop" : undefined, exit: combiIntoRetMv ? "h" : "v", enter: "h", packOrder: 0, fixedTrack: combiIntoRetMv ? 0 : undefined }],
++    ["upper_zone.out", "*", { lane: L.bottom, exit: "h", enter: "h", riserCol: 6, riserSide: "right", riserOrder: 1, packOrder: undefined, fixedTrack: undefined }],
++    ["", "", "", {}],
++    ["lower_zone.out", ["j_buf_bot", "j_buf_bot_s"], { lane: L.bottom, route: undefined, exit: "h", enter: "h", riserCol: 6, riserSide: "right", riserOrder: undefined, packOrder: undefined, fixedTrack: undefined }],
++    ["", "", "", {}],
++    ["j_return_mixing_valve", "mixing_valve.b", { lane: (hasDirectLowerRet, false) ? null : L.return, route: (hasDirectLowerRet, false) ? ((hasWood, true) ? "stepDrop" : "hv") : undefined, exit: (hasDirectLowerRet, true) ? "h" : "v", enter: "v", packOrder: undefined }],
++    ["j_return_mixing_valve", "j_buf_bot", { lane: (hasDirectLowerRet, true) ? null : L.bottom, route: (hasDirectLowerRet, true) ? "vh" : undefined, exit: (hasDirectLowerRet, true) ? "v" : "h", enter: "h", packOrder: undefined, fixedTrack: undefined }],
++    ["", "", "", {}],
++    ["", "", "", {}],
++    ["j_return_mixing_valve", "j_ret_mv_w", { lane: (combiIntoRetMv, false) ? L.bottom : L.return, route: (combiIntoRetMv, true) ? "stepDrop" : undefined, exit: (combiIntoRetMv, true) ? "h" : "v", enter: "h", packOrder: undefined, fixedTrack: undefined }],
+     ["j_ret_mv_w", "j_buf_bot", { lane: null, route: "vh", exit: "v", enter: "h" }],
+-    ["j_ret_mv_w", "mixing_valve.c", { lane: L.return, exit: "h", enter: "v", packOrder: 0 }],
++    ["j_ret_mv_w", "mixing_valve.c", { lane: L.return, exit: "h", enter: "v", packOrder: undefined }],
+     ["j_ret_mv_w", ["wood_tank.bottom", "j_bottom"], { lane: L.return, exit: "h", enter: "h", packOrder: 1 }],
+-    ["j_return_mixing_valve", "mixing_valve.c", { lane: L.return, exit: "v", enter: "v", packOrder: 0 }],
+-    ["j_return_mixing_valve", "wood_tank.bottom", { lane: L.return, exit: "v", enter: "h", packOrder: 1 }],
+-    ["j_return_mixing_valve", "j_bottom", { lane: L.bottom, exit: "h", enter: "h", packOrder: 0, fixedTrack: 0 }],
++    ["j_return_mixing_valve", "mixing_valve.c", { lane: L.return, exit: "v", enter: "v", packOrder: undefined }],
++    ["", "", "", {}],
++    ["", "", "", {}],
+     ["j_bottom", "j_buf_bot", { lane: null, route: "vh", exit: "v", enter: "h" }],
+-    ["j_bottom", "wood_tank.bottom", { lane: L.bottom, exit: "h", enter: "h", packOrder: 0, fixedTrack: 0 }],
+-    ["j_ret_hp", "j_inlet", { lane: null, route: "directH" }],
+-    ["j_inlet", "heat_pump.in", { lane: null, route: "directV" }],
+-    ["j_inlet", "j_bottom_buf", { lane: null, route: "directH" }],
+-    ["j_bottom_buf", ["buffer_tank.bottom", "buffer_tank.return"], { lane: null, route: "vh" }],
+-    ["j_bottom_buf", "j_c", { lane: null, route: "directH" }],
+-    ["j_c", "mixing_valve.c", { lane: null, route: "directV" }],
++    ["j_bottom", "wood_tank.bottom", { lane: L.bottom, exit: "h", enter: "h", packOrder: undefined, fixedTrack: undefined }],
++    ["", "", "", {}],
++    ["", "", "", {}],
++    ["", "", "", {}],
++    ["", "", "", {}],
++    ["", "", "", {}],
++    ["", "", "", {}],
+     ["j_c", "wood_tank.bottom", { lane: null, route: "hv" }],
+-    ["j_buf_bot", ["buffer_tank.bottom", "buffer_tank.return"], { lane: null, route: isTwoTank ? "vh" : "directV" }],
++    ["", "", "", {}],
+     ["j_buf_bot", "wood_tank.bottom", { lane: null, route: "hv", exit: "h", enter: "h" }],
+-    ["j_buf_bot", ["j_hp_return", "j_buf_bot_hp", "heat_pump.in"], { lane: isTwoTank ? L.south : null, route: isTwoTank ? undefined : "vh", exit: "v", enter: "v", fixedTrack: isTwoTank ? 0 : undefined }],
+-    [["j_hp_return", "j_buf_bot_hp"], "heat_pump.in", { lane: null, route: "directV" }],
+-    ["j_buf_ret", "wood_tank.bottom", { lane: L.bottom, exit: "h", enter: "h", packOrder: 1, fixedTrack: 0 }],
+-    ["j_buf_ret", "j_hp_return", { lane: L.return, route: undefined, exit: "v", enter: "v", packOrder: 0, fixedTrack: 0 }],
+-    ["j_buf_ret", "heat_pump.in", { lane: L.south, route: undefined, exit: "v", enter: "v", packOrder: 0, fixedTrack: 0 }],
+-    ["j_buf_ret", "buffer_tank.return", { lane: null, route: "hv" }],
+-    ["wood_boiler.out", "pump_boiler.in", { lane: null, route: "directH" }],
+-    ["pump_boiler.out", "wood_tank.back_top", { lane: null, route: "directH" }],
+-    ["wood_tank.back_bottom", "wood_boiler.in", { lane: null, route: "vh" }],
+-    [["cold", "wood_tank.coil_out"], "*", { lane: L.potable, exit: "v", enter: "v", packOrder: 0 }],
+-    ["dhw_tank.hot_out", ["j_taps", "taps"], { lane: null, route: "directH" }],
+-    ["j_taps", "taps", { lane: null, route: "directH" }],
+-    ["j_taps", "pump_dhw.in", { lane: null, route: "directV" }],
+-    ["pump_dhw.out", "dhw_tank.recirc_in", { lane: null, route: "directH" }],
++    ["j_buf_bot", ["j_hp_return", "j_buf_bot_hp", "heat_pump.in"], { lane: (isTwoTank, true) ? L.south : null, route: (isTwoTank, true) ? undefined : "vh", exit: "v", enter: "v", fixedTrack: undefined }],
++    ["", "", "", {}],
++    ["j_buf_ret", "wood_tank.bottom", { lane: L.bottom, exit: "h", enter: "h", packOrder: undefined, fixedTrack: undefined }],
++    ["", "", "", {}],
++    ["", "", "", {}],
++    ["", "", "", {}],
++    ["", "", "", {}],
++    ["", "", "", {}],
++    ["", "", "", {}],
++    [["cold", "wood_tank.coil_out"], "*", { lane: L.potable, exit: "v", enter: "v", packOrder: undefined }],
++    ["", "", "", {}],
++    ["", "", "", {}],
++    ["", "", "", {}],
++    ["", "", "", {}],
+   ];
+   for (const s of segs) {
+-    if (s.side === "coupling") Object.assign(s, { lane: L.coupling, exit: "h", enter: "h", packOrder: 0, fixedTrack: 0 });
++    if (s.side === "coupling") Object.assign(s, { lane: L.coupling, exit: "h", enter: "h", packOrder: undefined, fixedTrack: undefined });
+     for (const [f, t, props] of rules) {
+       if (matchOne(s.from, f) && matchOne(s.to, t)) Object.assign(s, props);
+     }
+@@ -19239,7 +19239,7 @@ function processTagRouting(plant, parts, junctions, segs) {
+     }
+     if (s.from === "dhw_tank.coil_out" && s.to === "j_buf_bot") s.enter = "h";
+     if (s.from === "upper_zone.out" && hasDirectLowerRet) {
+-      Object.assign(s, { lane: L.return, exit: "h", enter: "h", riserCol: 6, riserSide: "right", riserOrder: 1, packOrder: 0, fixedTrack: 0 });
++      Object.assign(s, { lane: L.return, exit: "h", enter: "h", riserCol: 6, riserSide: "right", riserOrder: 1, packOrder: undefined, fixedTrack: undefined });
+     }
+   }
+ }

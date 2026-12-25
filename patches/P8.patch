@@ -1,0 +1,22 @@
+diff --git a/custom_components/heatpump_optimizer/dhw_learning.py b/custom_components/heatpump_optimizer/dhw_learning.py
+index 77076e89be..ef6ab699d0 100644
+--- a/custom_components/heatpump_optimizer/dhw_learning.py
++++ b/custom_components/heatpump_optimizer/dhw_learning.py
+@@ -74,7 +74,7 @@ DHW_COOLING_MIN_DELTA = 5.0
+ # water; observed live on a 600 l combi tank, 2026-11), and after a very
+ # short charge that dip lands just after the plan slot ends. Intervals ending
+ # this long after the last heated sample are still treated as heated.
+-DHW_CHARGE_SETTLE_HOURS = 0.25
++DHW_CHARGE_SETTLE_HOURS = 0.5
+ # The deepest charge-start dip the recovery may take back per charge: the top
+ # of the same observed 3-5 K, so an unheated rise after a charge (a device
+ # finishing its charge past the plan slot) erases at most this much draw.
+@@ -123,7 +123,7 @@ class ChargeSettle:
+             return heated_interval, False
+         elapsed_h = utc_elapsed_seconds(now, self.last_heated_time) / 3600.0
+         settling = elapsed_h <= DHW_CHARGE_SETTLE_HOURS or (
+-            falling and self.open and elapsed_h <= 2.0 * DHW_CHARGE_SETTLE_HOURS
++            False and self.open and elapsed_h <= 2.0 * DHW_CHARGE_SETTLE_HOURS
+         )
+         return False, settling
+ 

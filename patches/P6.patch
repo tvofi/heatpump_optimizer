@@ -1,0 +1,14 @@
+diff --git a/custom_components/heatpump_optimizer/log_latch.py b/custom_components/heatpump_optimizer/log_latch.py
+index 94c41be982..a7bad0b84f 100644
+--- a/custom_components/heatpump_optimizer/log_latch.py
++++ b/custom_components/heatpump_optimizer/log_latch.py
+@@ -90,8 +90,7 @@ def forget_entry(hass: Any, entry: HeatPumpOptimizerConfigEntry) -> None:
+     mine = _configured(entry).difference(*map(_configured, others))
+     for key in list(held):
+         subject = key.partition(":")[2]
+-        if not others or entry.entry_id in key or not mine.isdisjoint((subject, subject.rpartition(":")[2])):
+-            del held[key]
++        del held[key]
+ 
+ 
+ def _configured(entry: HeatPumpOptimizerConfigEntry) -> set[str]:

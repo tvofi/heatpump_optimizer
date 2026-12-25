@@ -1,0 +1,457 @@
+# mech | verdict | reason | bar | term | effect or evidence | general rule (blank: the worker's)
+# reason: physics, user setting, safety (actuator or data), HA contract, budget, one row, none
+# bar: A wrong/unsafe actuation or missed hot water; D lost data; C crash or refused action; H broken HA contract; W a wrong or missing figure or text is shown; M measured, see SUMMARY; G one owner in place of copies, no special case; T typing or build only; - not met
+py1-01|KEEP|budget|C|operation|a long bracket-heavy answer holds the event loop (#4506)
+py1-02|MERGE|safety|C|operation|overflow no longer raises; the coercion exists twice|const.finite_float for the coercion; the step quotient test stays
+py1-03|KEEP|safety|C|operation|a broken model answer is refused instead of raising
+py1-04|KEEP|HA contract|C|operation|the service reply serialises
+py1-05|KEEP|user setting|W|generality|the refusal names the stored setting; the enum case shows a raw key (Also seen)
+py1-06|KEEP|none|T|none|type checking only
+py1-07|KEEP|HA contract|D|operation|replaces a hass.data bucket and its two clean-ups
+py1-08|KEEP|physics|G|none|calls the DST owner; no caller today can see a difference
+py1-09|KEEP|user setting|G|none|three inline copies became one
+py1-10|MERGE|user setting|C|generality|an install is not created on a feed that never yields a price (#4463); the rule "only a new source is read" is held twice|one helper `new_source_reads(key, current, posted, reader)` used here and by inputs.live_price_errors
+py1-11|KEEP|safety|C|operation|a non-numeric base or step no longer raises while the page renders
+py1-12|MERGE|user setting|W|generality|the error names the field and range; two error codes are listed by hand|fill the placeholder for every refused field whose widget has a range; no code list
+py1-13|KEEP|user setting|G|generality|first-screen fields become registry rows; see py1-31
+py1-14|KEEP|user setting|D|generality|a refined tank volume is no longer overwritten, and "no" is stored
+py1-15|KEEP|none|G|none|extracted code
+py1-16|KEEP|user setting|A|operation|hot-water windows inside an off window would leave no hot water
+py1-17|KEEP|user setting|A|generality|the range only took keys out of the set
+py1-18|KEEP|user setting|D|generality|an untouched page invented a hot-water tank and reloaded the entry
+py1-19|MERGE|user setting|D|generality|true and 1 are different answers; the comparison is held twice|one `same_setting` beside const.finite_float
+py1-20|KEEP|physics|A|operation|frequency control on a pump that cannot modulate stands down; refused at entry
+py1-21|KEEP|user setting|W|generality|money fields during a feed outage
+py1-22|KEEP|user setting|D|generality|"no buffer tank" was dropped as a default
+py1-23|KEEP|user setting|G|generality|two blocks became one
+py1-24|KEEP|user setting|A|operation|windows entered without the switch gave no hot water (#4433)
+py1-25|KEEP|user setting|C|generality|an export price that never reads is refused; joins py1-10's helper
+py1-26|KEEP|none|G|none|one save table
+py1-27|KEEP|safety|C|generality|a bad stored list no longer breaks setup
+py1-28|MERGE|safety|C|generality|a stored list or None raised at parse (#4484); the number repair beside it has the same shape|one repair over every field whose parse fixes the type
+py1-29|KEEP|user setting|D|generality|a factory reset would erase the zone layout
+py1-30|KEEP|user setting|D|generality|derived by suffix, not listed
+py1-31|MERGE|user setting|D|generality|an options copy shadowed a changed token (#4505); the key set is written twice|derive DATA_ONLY from _SETUP_FIELDS plus the name
+py1-32|KEEP|user setting|W|generality|no blank form
+py1-33|KEEP|none|W|generality|section lines in the settings text
+py2-01|KEEP|none|T|none|type checking only
+py2-02|MERGE|safety|C|generality|with py1-28|one repair pass over every parsed key
+py2-03|KEEP|safety|D|generality|migration of stored keys
+py2-04|KEEP|user setting|G|generality|key name
+py2-05|KEEP|none|G|none|constant moved
+py2-06|MERGE|safety|C|generality|the reader is right; four hand-written copies stay beside it|use typed_number at drift, store, draw_range, defrost
+py2-07|KEEP|physics|W|operation|an old solve is not shown as the plan in force (#4879)
+py2-08|MERGE|HA contract|H|generality|`unknown` is reserved; the second name is an alias|OPERATION_MODES itself
+py2-09|KEEP|physics|A|operation|a steady 0 W or unchanged price read as stale; a table row per kind of source
+py2-10|UNPROVEN|physics|M|regret|an inlet reading outside -5..35 C is refused; no number stated in the commit or here|
+py2-11|MERGE|HA contract|H|generality|one entry cleared another's notice; the holder table answers what an id per entry answers by itself, as note_plan_breaches does|per-entry notice ids, one migration that deletes the shared ids; no holder table
+py2-12|REMOVE|none|-|none|arm P4: untouched 0 failures; without it the only stop is a check that passes a stand-in hass (SimpleNamespace); Home Assistant's own object takes a weak key|the test's stand-in gets a class
+py2-13|KEEP|HA contract|H|generality|a solved problem's notice stayed after a reload; one line once the ids are per entry
+py2-14|KEEP|safety|A|operation|tells that the plan goes under a floor
+py2-15|KEEP|HA contract|H|generality|Home Assistant logs the unbridged recovery itself; text names Tibber (Also seen)
+py2-16|KEEP|physics|G|operation|DST owner
+py2-17|KEEP|safety|A|operation|a frequency written by an earlier release stayed on the pump
+py2-18|KEEP|user setting|G|none|literal clones 107 to 95 in the commit
+py2-19|KEEP|physics|C|generality|refuses what clamp() would not use
+py2-20|KEEP|user setting|D|generality|a tank toggle overwrote the stored layout (#4453)
+py2-21|KEEP|user setting|C|generality|the layout is judged with the call's own toggles (#4453)
+py2-22|KEEP|user setting|C|generality|restated, not new
+py2-23|MERGE|user setting|W|generality|one entry's cause was shown for another; the same rule stands twice within 25 lines|`_shared_reason(reasons, known)` for both
+py2-24|MERGE|user setting|W|generality|with py2-23|`_shared_reason(reasons, known)` for both
+py2-25|KEEP|HA contract|G|generality|one builder; _windows_refused could join it
+py2-26|KEEP|safety|A|operation|one entity as two heat sources; the options page has the rule already and it is called here
+py2-27|KEEP|HA contract|H|generality|two entries on one pump; no partial write (#4465)
+py2-28|KEEP|user setting|W|operation|pins that never run are refused
+py2-29|KEEP|user setting|W|operation|a cut expiry is said in the log
+py2-30|KEEP|user setting|D|generality|later entries are restored too
+py2-31|KEEP|user setting|W|generality|two raises became one
+py2-32|KEEP|safety|A|operation|a set-point entity that cannot reach the disinfection temperature
+py3-01|KEEP|safety|A|operation|a blocked channel could be served
+py3-02|KEEP|safety|A|operation|the same block opened again at each restart
+py3-03|KEEP|safety|D|operation|one store per coordinator
+py3-04|KEEP|safety|D|operation|a failed save is due next cycle
+py3-05|KEEP|physics|A|operation|the block held while the tap was under its floor
+py3-06|REMOVE|none|-|generality|a button that is disabled at first registration stays so when collection is turned on later (read, not run); the entity is unavailable without a collector anyway|available() alone
+py3-07|KEEP|budget|M|none|returns coordinator.mode unchanged, so no reader sees a difference; but without it four entity reads reach into the coordinator and the architecture score falls by 1.22 (coordinator_private_reach 2 to 6). First judged REMOVE, measured, changed|
+py3-08|KEEP|physics|W|operation|named a mode that did not run
+py3-09|MERGE|user setting|W|generality|a displacement never sent was shown (#4589); the three keys are written twice|the sensor's slots are heat_curve.commanded's own key list
+py3-10|KEEP|none|T|none|type checking only
+py3-11|KEEP|safety|G|none|format version
+py3-12|KEEP|none|G|regret|capture for the replay of a solve; the owner's instrument
+py3-13|MERGE|safety|D|none|a damaged row is dropped alone; _kept does this for the other sections|_kept with the row's repair
+py3-14|KEEP|budget|G|none|the cap applies to the new section too
+py3-15|MERGE|HA contract|C|none|NaN in a JSON download (#4466); entity.py has the same scrub|one finite scrub
+py3-16|KEEP|safety|C|none|damaged store file
+py3-17|KEEP|physics|G|none|DST owner
+py3-18|MERGE|safety|G|none|the guard was there; it now stands three times|one is-recording test at the three entries
+py3-19|MERGE|HA contract|H|generality|a second install had the first one's name; the default title is written three times|config_flow reads entity.DEFAULT_DEVICE_NAME
+py3-20|KEEP|physics|W|operation|"heating" while the only channel is blocked
+py3-21|KEEP|safety|C|none|was there before; restated
+py3-22|KEEP|none|G|none|two constructors became one
+py3-23|MERGE|user setting|W|generality|a hot-water set-point on an install without hot water; one caller|leave the key out of the payload where hot water is off, so no reader needs the test
+py3-24|MERGE|HA contract|W|operation|arm P6: a reload of one entry warned again for another's; 30 lines and a walk over the whole configuration decide whose key it is|hold the conditions per entry (runtime_data) and drop them with it
+py3-25|KEEP|safety|G|operation|one wrapper, two callers
+py3-26|KEEP|user setting|W|operation|the fuse was blamed for a silent-mode or capacity cap (#4441)
+py3-27|KEEP|physics|G|regret|one share rule in place of the coordinator's
+py3-28|KEEP|physics|W|regret|the card prices an edit as the solver does
+py3-29|KEEP|physics|W|regret|cost of solar-covered energy (#4707)
+py3-30|KEEP|none|G|none|one sum
+py3-31|MERGE|physics|W|regret|overwrites a figure the solver has just written, for one set of installs; the market-price figure stays for the others|the solver's result prices hot water with paid_price; no overwrite
+py3-32|KEEP|physics|A|operation|the wrong step on the night of a DST change
+py3-33|KEEP|none|G|none|moved from the arbiter
+py3-34|UNPROVEN|physics|M|regret|the house sample is split instead of dropped while an element runs; no number of samples or of cost stated|
+py3-35|KEEP|budget|G|none|one append in place of two
+py3-36|KEEP|physics|A|operation|booster runs shorter than a cycle were not counted (#4434)
+py3-37|MERGE|physics|A|operation|exists only because the per-cycle edge stays beside the listener|the listener is the one owner of the edge; the cycle books only when no listener is attached
+py3-38|KEEP|safety|D|operation|recording stopped until the clock caught up (#4482)
+py3-39|KEEP|safety|C|generality|the room report raised on a fresh install (#4360)
+py3-40|KEEP|safety|D|operation|a late read replaced newer rows
+py3-41|KEEP|HA contract|D|operation|up to six hours of rows at a restart
+py3-42|KEEP|budget|H|operation|least squares left the event loop (#4558)
+py3-43|KEEP|safety|D|operation|a restore kept drifted values
+py3-44|KEEP|HA contract|H|generality|a state outside the declared options
+py3-45|KEEP|user setting|W|generality|lets the card say whether anything is controlled
+py3-46|KEEP|HA contract|H|generality|the state can be translated
+py3-47|KEEP|safety|W|operation|the floor breach on the plan sensors
+py3-48|KEEP|physics|W|regret|a learner that cannot learn without a meter says so (#2499)
+py3-49|KEEP|user setting|A|operation|same rule as before, respelt
+py4-01|KEEP|safety|A|operation|a failed step write is retried
+py4-02|KEEP|none|G|none|two copies became one
+py4-03|KEEP|user setting|G|generality|one band rule for three pairs
+py4-04|KEEP|user setting|G|generality|two calls became one table
+py4-05|KEEP|physics|G|regret|moved from the coordinator; a negative mean flipped the ratio (#2229)
+py4-06|KEEP|budget|G|regret|moved from the coordinator, same numbers
+py4-07|KEEP|physics|W|regret|a map above Carnot is refused
+py4-08|KEEP|physics|G|regret|bound for py4-07
+py4-09|MERGE|physics|W|regret|heat priced under COP 1; the floor is written in two forms|derated_cop(cop, f) alone; derated_factor = derated_cop / cop
+py4-10|KEEP|user setting|W|generality|the ledger's currency on the forms (#4559)
+py4-11|KEEP|physics|D|regret|a restart lost the day's comfort verdict
+py4-12|KEEP|safety|A|operation|moved, same rule
+py4-13|KEEP|safety|D|operation|one record with the streak
+py4-14|KEEP|safety|D|operation|a lost grid is said (#4486)
+py4-15|KEEP|safety|G|none|migration of stored data
+py4-16|UNPROVEN|physics|M|regret|the settle window starts at the end of the charge; P1 and P8 did not take it out|
+py4-17|MERGE|physics|M|regret|arm P1: books 0.55 to 1.01 K of draw that nobody drew in 2 cells of the test grid (late 25 min dip, 5 min cadence); four thresholds. Arm P8: a plain 30 min window books none of it|DHW_CHARGE_SETTLE_HOURS = 0.5 and no falling test
+py4-18|KEEP|safety|D|regret|a new tank sensor took the old one's learned draws
+py4-19|KEEP|physics|G|generality|widens a two-zone test to zone groups
+py4-20|KEEP|safety|A|operation|a reload could leave the switch on
+py4-21|KEEP|physics|G|operation|DST owner
+py4-22|KEEP|safety|C|operation|a corrupt stamp stopped the cycle (#4808)
+py4-23|KEEP|safety|G|operation|one parser in place of several
+py4-24|KEEP|safety|G|none|an option of the one parser
+py4-25|KEEP|physics|W|regret|the split against the running mean was wrong in the early hours
+py4-26|KEEP|physics|W|regret|with py4-25
+py4-27|KEEP|safety|D|none|one bad price drops alone
+py4-28|KEEP|HA contract|H|generality|migration of stored data
+py4-29|KEEP|physics|A|operation|the interval in force
+py4-30|KEEP|safety|A|operation|a climate in heat was never cut; cooling is left alone
+py4-31|UNPROVEN|physics|M|regret|only installs with an interval over an hour; no number stated|
+py4-32|UNPROVEN|physics|M|regret|joined tanks with a dropped probe; no number stated|
+py4-33|KEEP|safety|G|operation|a clock set back
+py4-34|KEEP|physics|G|operation|DST owner
+py4-35|KEEP|none|T|none|type checking only
+py4-36|KEEP|safety|G|none|two loaders became one
+py4-37|KEEP|safety|D|regret|one bad sample cost the whole window at the next restart
+py4-38|UNPROVEN|physics|M|regret|only two-tank installs with an interval over the anchor age; no number stated|
+py4-39|KEEP|physics|G|generality|any circuit past the valve, not two named layouts
+py4-40|KEEP|safety|G|operation|one reader of the switch
+py4-41|KEEP|physics|W|regret|both legs run at the combined level (#4656)
+py4-42|MERGE|physics|W|regret|labels flipped on rounding; the rounding is repeated in hybrid_source|hybrid_source calls heat_prices for the rounded figure
+py4-43|KEEP|HA contract|H|generality|`unknown` is reserved
+py4-44|KEEP|physics|G|regret|one more signal in the one freeze table
+py4-45|KEEP|safety|A|operation|the record is the value sent (D16-s1-02)
+py4-46|MERGE|physics|W|operation|a trajectory for a tank that is not modelled; coordinator still spells the test by hand|coordinator calls buffer_modelled
+py4-47|KEEP|user setting|W|generality|sentences for py3-26
+py4-48|KEEP|physics|W|regret|solar kWh overstated
+py4-49|KEEP|safety|G|none|the raw value's owner
+py4-50|KEEP|safety|G|none|the stamp's owner
+py4-51|KEEP|none|G|none|moved from the coordinator
+py4-52|REMOVE|none|-|none|arm P5: one check fails, and it is the pin of this branch; every series value is finite when it is read in (open_meteo.py:200), so NaN cannot arrive|clip alone
+py4-53|KEEP|physics|G|none|DST owner
+py4-54|KEEP|physics|W|regret|the degree tile understated the saving while away
+py4-55|KEEP|safety|G|none|the stamp's owner
+py4-56|KEEP|physics|W|generality|the card's cooling words come from here
+py4-57|MERGE|safety|C|none|an extreme stamp stopped the replay parse; second copy of the range refusal|stored_instant, if replay_doc may import drift
+py4-58|KEEP|safety|C|none|a huge integer in a document
+py4-59|KEEP|safety|A|operation|a frozen meter read as running
+py4-60|KEEP|safety|A|operation|arm P2: 5 of 325 checks: the plan's or an off pump's own 25 C becomes the value Off restores
+py4-61|KEEP|safety|G|operation|one age of the switch value
+py4-62|MERGE|physics|A|operation|a ceiling under an on/off pump's minimum plans the whole window off; the same rule stands twice with two tests of "on/off". Arm P7: no check goes red without it in two scripts, so nothing pins it|no_level_left = ceiling < level_floor_kw, and one check that drives it
+py4-63|KEEP|physics|G|generality|any number of slabs
+py4-64|KEEP|safety|G|none|the stamp's owner
+py4-65|MERGE|physics|W|generality|a wind factor over 1.1 was called colder weather ahead; the new rule compares the later steps. Its 12 h window stands beside the 8 h of the "forecast" driver (FORECAST_LOOKAHEAD_H): one question, two numbers|one look-ahead constant for both
+py4-66|UNPROVEN|physics|W|generality|a step that stores nothing was called pre-heating; arm P3: no check goes red without it (1206 and 459), and no commit says how many steps change their reason|
+py4-67|KEEP|physics|W|generality|any surplus over 0 was called a solar step; now half its draw
+py4-68|KEEP|physics|W|generality|steps after the return carried the away floor
+py4-69|KEEP|physics|A|operation|the supply stayed off while the tap was under its minimum
+py4-70|KEEP|safety|G|operation|one reader of the switch
+py4-71|KEEP|physics|G|operation|DST owner
+py4-72|KEEP|safety|A|operation|a write could land after the unload
+js1-01|KEEP|user setting|G|generality|the process view as a card of its own (owner's order)
+js1-02|KEEP|none|G|none|release stamp
+js1-03|KEEP|user setting|W|generality|texts of the range's features in six languages
+js1-04|KEEP|none|G|none|one owner of "not published"
+js1-05|KEEP|physics|G|generality|a missing value is not 0; one owner
+js1-06|KEEP|none|G|generality|one owner of "no state"
+js1-07|KEEP|none|G|none|one owner
+js1-08|KEEP|none|G|none|one accessor
+js1-09|KEEP|none|G|none|one accessor
+js1-10|KEEP|user setting|W|generality|3:1 contrast on a dark plot (#4414)
+js1-11|MERGE|user setting|W|generality|the overlay covered the "now" label; one label weighed against an assumed button height|the buttons always have their own row: no test, no overlay style
+js1-12|KEEP|HA contract|W|generality|old entity ids stay after an upgrade (#1227)
+js1-13|KEEP|budget|W|generality|one failed fetch hid the history for the session
+js1-14|KEEP|user setting|W|generality|two numbers changed, no branch (#4420)
+js1-15|KEEP|user setting|W|generality|English text in the other five languages
+js1-16|KEEP|physics|G|none|moved
+js1-17|KEEP|physics|W|regret|the card's cost of an edit on a solar install; twin of pv.paid_price held by a test
+js1-18|MERGE|user setting|W|generality|Tab order in the layout editor (#4421); the 40-unit row is a guess at the drawing|sort by the layout's own row index, which setupLayout knows
+js1-19|KEEP|none|G|generality|one wrap size
+js1-20|KEEP|user setting|W|generality|Tab order with pipes (#4421); 22 lines, layout editor only
+js1-21|KEEP|user setting|W|generality|ports too small to hit on a phone
+js1-22|KEEP|user setting|G|none|was there before
+js1-23|KEEP|none|G|none|was there before
+js1-24|KEEP|user setting|W|generality|type token (#4429)
+js1-25|KEEP|none|G|none|six copies became one
+js1-26|KEEP|HA contract|W|generality|broken colours in dark mode
+js1-27|KEEP|user setting|W|generality|a wrong configured sensor gave an empty chart (#4418); see Also seen
+js1-28|KEEP|none|G|generality|one listing
+js1-29|KEEP|user setting|W|generality|resolution order (#4418); see Also seen
+js1-30|KEEP|user setting|W|generality|with js1-31
+js1-31|KEEP|user setting|W|generality|says that the configured entity is wrong
+js1-32|KEEP|user setting|W|generality|one number changed, no branch (#4419)
+js1-33|KEEP|physics|W|generality|a band over hours with no data
+js2-01|MERGE|user setting|W|generality|exact idle reasons (#4441); each code is listed three times in the card|one ordered table of code and text key; the family set and the order come from it
+js2-02|KEEP|none|G|none|one owner
+js2-03|KEEP|none|G|none|one owner
+js2-04|KEEP|none|G|none|same rule as before
+js2-05|KEEP|none|G|none|one reader
+js2-06|KEEP|none|G|none|one owner
+js2-07|KEEP|user setting|W|generality|a chip focused by keyboard was out of view on a phone; 5 lines
+js2-08|KEEP|none|G|none|one lookup
+js2-09|MERGE|user setting|W|operation|a wanted boost read as a critical Fallback; the card works out again from modes and switches whether the backend writes|the backend publishes the running state beside control_connected
+js2-10|KEEP|physics|A|operation|Apply wrote a wrong target on a Fahrenheit display (#4528)
+js2-11|KEEP|physics|W|operation|says that no set-point covers the draw
+js2-12|MERGE|user setting|W|generality|told people to set up what they have; one branch per advisor|each row of ADVISOR_OPT_IN names its slot or key; one test reads it
+js2-13|MERGE|user setting|W|generality|a row began with "then"; with js2-12|each step is a sentence of its own, no joined form
+js2-14|KEEP|physics|W|generality|the backend's answer first
+js2-15|KEEP|physics|W|generality|the lower floor's percentage was wrong
+js2-16|KEEP|user setting|W|generality|set-point control read as not connected
+js2-17|KEEP|none|W|generality|type token
+js2-18|KEEP|none|W|generality|type token
+js2-19|KEEP|user setting|W|generality|contrast (#4415)
+js2-20|KEEP|physics|W|generality|a line over hours not measured
+js2-21|KEEP|physics|W|regret|compared costs of different hours
+js2-22|MERGE|physics|W|regret|a part day read as a whole one; 23.5 is a bare number|always say the measured hours, or test against the day's own length
+js2-23|KEEP|physics|W|regret|with js1-17
+js2-24|KEEP|user setting|W|operation|pins that did not run are said
+js2-25|KEEP|user setting|W|generality|Escape closed two things
+js2-26|KEEP|user setting|W|generality|the menu opened below the screen
+js2-27|KEEP|user setting|W|generality|names the value that was lowered
+js2-28|KEEP|physics|W|regret|a mixed range read as all cheaper (#2257)
+js2-29|KEEP|physics|W|generality|0 starts where none is known
+js2-30|KEEP|user setting|W|generality|spoke of an estimate that did not exist
+js3-01|KEEP|user setting|W|generality|drawing sizes in one table
+js3-02|KEEP|user setting|W|generality|the grid of the drawing in one table
+js3-03|KEEP|physics|W|generality|tanks to one scale
+js3-04|MERGE|one row|W|generality|a table of places is the design; portsAt 8.48, 13.7, 5.65 and dy 6.48 are heights fitted so that single pipes run level|a pipe's end takes the height of its other end (js4-19's yRef), so no height is typed
+js3-05|MERGE|one row|W|generality|as js3-04 for the charging pump|as js3-04
+js3-06|KEEP|user setting|W|generality|which pipe bridges
+js3-07|KEEP|user setting|W|generality|lane names
+js3-08|KEEP|physics|G|none|reformatted
+js3-09|KEEP|none|G|none|lookups; hasSeg is findSeg made boolean
+js3-10|KEEP|none|G|none|small arithmetic
+js3-11|KEEP|user setting|W|generality|no slanted pipe
+js3-12|REMOVE|none|-|none|a frame round one pump; one caller; nothing reads differently without it (with js4-54)|no frame
+js3-13|KEEP|physics|W|generality|which tanks have a coil
+js3-14|KEEP|physics|W|generality|a measured flow was lost without a diverter
+js3-15|KEEP|user setting|W|generality|pipes clear the wall
+js3-16|KEEP|none|G|none|one helper
+js3-17|KEEP|none|G|none|two bars became one
+js3-18|MERGE|one row|W|generality|two sets of buffer faces, picked by valve|the face looks to the side its neighbour stands on
+js3-19|KEEP|user setting|W|generality|a long caption passed the header
+js3-20|MERGE|one row|W|generality|with js3-04|as js3-04
+js3-21|REMOVE|none|-|none|sweep: fixed either way, 0 of 992 cells change; the junction table sets the lane again|the side's own lane
+js3-22|KEEP|physics|W|generality|the recirculation loop, where the plant publishes one
+js3-23|KEEP|none|G|none|argument added
+js3-24|MERGE|one row|M|generality|arm B11: 3 of 992 cells (0.3 %) get one pipe on another without it|a general tee split by degree (js3-38) with tracks from the packing
+js3-25|MERGE|one row|M|generality|arm B12: 2 of 992 cells (0.2 %); the generic tee it stands beside runs in none (arm B13: 0 cells)|keep one of the two: this branch or the generic tee, not both
+js3-26|KEEP|physics|M|generality|arm B10: 985 of 992 cells get pipes on each other without tees
+js3-27|MERGE|one row|M|generality|arm B9: 866 of 992 cells; needed because the routing table knows tees by name|the catch-all makes every tee; the table goes (js3-39)
+js3-28|MERGE|none|M|none|arm B8: 0 of 992 cells change: no plant reaches it today; it is the general rule the named list stands in for|make it the only rule (js3-27), else take it out
+js3-29|MERGE|one row|M|generality|layout found again from pipe names, to choose a split|falls with js3-32 to js3-37
+js3-30|REMOVE|none|-|none|slab_shunt cannot be chosen (topology.py:860); 0 of 992 cells|-
+js3-31|KEEP|none|G|none|a count
+js3-32|MERGE|one row|M|generality|arm B1: 13 of 992 cells (1.3 %)|one split: a tee with a pipe up and a pipe down on the same side is divided
+js3-33|MERGE|one row|M|generality|arm B2 (both top splits): 77 of 992 cells|as js3-32
+js3-34|MERGE|one row|M|generality|arm B2|as js3-32
+js3-35|MERGE|one row|M|generality|arm B3: 53 of 992 cells|as js3-32
+js3-36|MERGE|one row|M|generality|arm B4: 119 of 992 cells|as js3-32
+js3-37|REMOVE|none|-|none|0 of 992 cells reach it; j_ret_zones is never made|-
+js3-38|MERGE|physics|M|generality|arm B5: 4 of 992 cells; arm B6 shows it cannot yet stand in for splits 3 and 4 (172 cells)|this is the general rule: give it the up/down test of js3-32 and drop the five
+js3-39|MERGE|one row|M|generality|arm B16: all 992 cells need routing tags of some kind; the joint removal shows how much of the table no cell needs|geometry takes exit, entry and lane from the port's face; the table keeps only what a cell needs
+js3-40|MERGE|one row|M|generality|sweep: the stored-buffer test, both sides, 0 cells|with js3-39
+js3-41|MERGE|one row|M|generality|one layout, 28 cells|with js3-39
+js3-42|MERGE|one row|M|generality|sweep: both tests can be fixed true, 0 cells change|the track number without the test
+js3-43|MERGE|one row|M|generality|one pair of parts|with js3-39
+js3-44|MERGE|one row|M|generality|one layout, 126 cells|with js3-39
+js3-45|MERGE|one row|M|generality|one layout, 28 cells, 14 branches; three of its tests can be fixed with 0 cells changed|with js3-39
+js3-46|MERGE|one row|M|generality|one pipe|with js3-39
+js3-47|MERGE|one row|M|generality|one layout with wood|with js3-39
+js3-48|MERGE|one row|M|generality|arm B17: the overrides after the table, 172 cells; one of them (line 19240) 0 cells|with js3-39
+js3-49|MERGE|one row|M|generality|13 cells|with js3-39
+js3-50|MERGE|one row|W|generality|the balance of the recirculation loop; one role tested by name|a potable field in the pump's own row
+js3-51|KEEP|none|G|none|one owner
+js3-52|MERGE|HA contract|W|generality|a status sensor in words; the list is a copy of the backend's|the backend publishes the words, as it does the cooling words (py4-56)
+js3-53|KEEP|physics|W|generality|Fahrenheit and kelvin read as Celsius
+js3-54|KEEP|user setting|W|generality|a silent sensor is not a missing one
+js3-55|KEEP|none|W|generality|state as text
+js3-56|KEEP|physics|W|generality|heat of a cooling pump
+js3-57|KEEP|physics|W|generality|cooling is named
+js3-58|KEEP|physics|W|generality|one heat figure
+js3-59|KEEP|physics|W|generality|the loop closes at the taps
+js3-60|KEEP|physics|W|generality|a running recirculation pump moves water
+js3-61|MERGE|physics|W|generality|the sign of the meter is handled twice|processOutput's figure gives the flow
+js3-62|KEEP|physics|W|generality|water ran backwards through the coil
+js3-63|KEEP|physics|W|generality|which pipe the meter is on
+js3-64|KEEP|physics|W|generality|no inlet runs backwards
+js3-65|REMOVE|none|-|none|arm D1: the printed figure is 0.00 in every cell and state; a check already refuses any other value. It is the solver's own rounding, not a reading of the plant (with js5-21)|the test computes it itself (pvBalance)
+js3-66|KEEP|physics|G|generality|one bound for pipe, pump and valve
+js3-67|KEEP|physics|W|generality|open ways of a valve
+js3-68|KEEP|user setting|W|generality|the same for a screen reader
+js3-69|KEEP|physics|W|generality|a pump that names its duty
+js3-70|KEEP|physics|W|generality|a cooling pump read as stopped
+js3-71|KEEP|physics|W|generality|a pump nobody watches is assumed to run
+js3-72|KEEP|physics|W|generality|hot water on the right leg
+js3-73|KEEP|physics|W|generality|hot water in a cooling mode
+js3-74|KEEP|physics|W|generality|units
+js4-01|MERGE|one row|W|generality|column 5 is found as "last but one"; two sub values|a row states its width; the column takes the sum of those in it
+js4-02|MERGE|user setting|W|generality|two zones; the same index is counted twice|count once in the first loop
+js4-03|KEEP|physics|W|generality|a tall tank ran into the lanes
+js4-04|KEEP|physics|W|generality|tanks centred
+js4-05|REMOVE|none|-|none|written, never read; 0 of 992 cells|-
+js4-06|KEEP|user setting|W|generality|room for risers
+js4-07|MERGE|one row|W|generality|the mode text was cut at the left edge; one part|the badge is a label box like every other, and the drawing covers its label boxes
+js4-08|MERGE|one row|W|generality|one band has a footer|as js4-07: the caption is a label box
+js4-09|KEEP|user setting|W|generality|where a port is
+js4-10|KEEP|user setting|W|generality|pipes clear the wall
+js4-11|KEEP|user setting|W|generality|risers side by side
+js4-12|KEEP|user setting|W|generality|where a tee stands
+js4-13|MERGE|user setting|W|generality|two functions find the end of a pipe|one resolver, asked for x before y is known
+js4-14|REMOVE|none|-|none|no pipe to the taps has a lane; 0 of 992 cells|-
+js4-15|KEEP|physics|M|generality|the packing that keeps pipes apart; this is the general rule the tables override
+js4-16|KEEP|physics|W|generality|a tee on its pipe
+js4-17|KEEP|user setting|W|generality|bands no larger than needed
+js4-18|KEEP|user setting|W|generality|track to height
+js4-19|KEEP|physics|W|generality|a tee level with its port; the general form of js3-04's typed heights
+js4-20|MERGE|user setting|W|generality|with js4-13|one resolver
+js4-21|MERGE|one row|M|generality|five of the nine shapes serve one to three pipes each|the shape follows from the faces of the two ports
+js4-22|REMOVE|none|-|none|no rule names the route vhRiser; 0 of 992 cells|-
+js4-23|MERGE|one row|M|generality|two pipes|with js4-21
+js4-24|MERGE|user setting|W|generality|the tap text was cut; measured beside the label boxes|the tap text is a label box
+js4-25|KEEP|physics|W|generality|where pipes cross
+js4-26|KEEP|user setting|W|generality|round corners
+js4-27|KEEP|user setting|W|generality|a crossing does not look like a joint
+js4-28|MERGE|user setting|W|generality|arrows; own copy of the moving bound|processMoves(m)
+js4-29|MERGE|one row|W|generality|with js4-07|as js4-07
+js4-30|KEEP|user setting|W|generality|titles clear the symbols
+js4-31|KEEP|user setting|W|generality|a field in the row, two parts
+js4-32|MERGE|one row|W|generality|three fields, each set on one part|a symbol states how far it reaches over its box
+js4-33|MERGE|user setting|W|generality|status words are listed twice|one table of status words by kind, read by both
+js4-34|KEEP|physics|W|generality|30 and 45 C looked the same
+js4-35|KEEP|physics|W|generality|which probe colours a pipe; the entry dhw_tank.recirc_in is never looked up
+js4-36|MERGE|one row|W|generality|one pump's pipe took the wrong colour|the probe table is keyed by role
+js4-37|MERGE|physics|W|generality|the fallback stands twice|the valve share reads the same table
+js4-38|KEEP|physics|W|generality|cooling is said
+js4-39|KEEP|user setting|W|operation|fault, defrost and heater alarms on the drawing; six ifs of one shape could be six rows
+js4-40|MERGE|user setting|W|generality|two devices for one overflow|with js4-41: one, the smaller type
+js4-41|MERGE|user setting|W|generality|arm D2; a reading of 100 C or more, or 100 kW or more|with js4-40
+js4-42|KEEP|physics|W|generality|mean of two probes
+js4-43|KEEP|none|G|none|one outline
+js4-44|KEEP|none|G|none|dispatch table
+js4-45|KEEP|physics|W|generality|the cooling box is lit
+js4-46|MERGE|one row|W|generality|a dashed line for one of the three parts with a host|every part with a host has the line, or none
+js4-47|KEEP|physics|W|generality|a coil only where there is one
+js4-48|KEEP|physics|W|generality|tank colours; "is a stored tank" is written three times
+js4-49|KEEP|physics|W|generality|combi kinds look different
+js4-50|KEEP|physics|W|generality|open ways are filled
+js4-51|KEEP|physics|W|generality|cold mains
+js4-52|MERGE|one row|W|generality|letters moved by hand to clear one badge|with js4-07: the badge is a label box and letters keep clear of it
+js4-53|KEEP|physics|W|generality|port letters
+js4-54|REMOVE|none|-|none|with js3-12|no frame
+js4-55|MERGE|one row|W|generality|one pump's arrow pointed against its flow|turn the arrow to the face of the out port
+js4-56|KEEP|physics|W|generality|running is visible
+js4-57|KEEP|physics|W|generality|tested a value the backend never sends
+js4-58|MERGE|physics|W|generality|the same keys as js4-35, read twice|read a tank's temperatures once, from one table
+js4-59|KEEP|none|G|none|one place for colour
+js4-60|MERGE|one row|W|generality|a fallback for one side|the coupling side has its own width in the table
+js4-61|KEEP|physics|W|generality|standing and moving water differ
+js4-62|KEEP|none|G|generality|with js4-27
+js4-63|KEEP|user setting|W|generality|status has a label box
+js4-64|KEEP|physics|W|generality|readings and litres
+js4-65|KEEP|physics|W|generality|one heat figure
+js4-66|MERGE|one row|W|generality|two kinds named in code|caption place is a field of the row
+js5-01|KEEP|user setting|W|generality|open ends are marked
+js5-02|KEEP|user setting|W|generality|label at its pipe
+js5-03|MERGE|one row|W|generality|760, 570 and 840 fit the drawings of today, in two stylesheets|min-width follows the drawing's own width
+js5-04|KEEP|user setting|W|generality|valve temperature or mode
+js5-05|KEEP|physics|W|generality|compressor frequency; the COP is in the tile as well
+js5-06|KEEP|physics|W|generality|electricity is named
+js5-07|MERGE|one row|W|operation|two placements, one for the tank; "+N" only on the pump|alerts stand on the title's side for every part
+js5-08|KEEP|user setting|W|generality|the house fits its rooms
+js5-09|KEEP|none|G|none|one bound
+js5-10|KEEP|physics|W|generality|why the buffer stores nothing
+js5-11|KEEP|user setting|W|generality|the header is named
+js5-12|KEEP|user setting|W|generality|exchanger or combi kind
+js5-13|KEEP|physics|W|generality|the sensor's COP first
+js5-14|KEEP|user setting|W|generality|why there is no COP (#4867); 6 branches for one tile
+js5-15|KEEP|user setting|W|generality|a silent sensor is not a missing one
+js5-16|KEEP|physics|W|generality|cooling is not called heat
+js5-17|KEEP|physics|G|generality|every store, not two named ones
+js5-18|MERGE|user setting|W|generality|second copy of js5-15|the tile gap of js5-15
+js5-19|KEEP|user setting|W|generality|a key to the colours
+js5-20|KEEP|physics|W|generality|flows in numbers
+js5-21|REMOVE|none|-|none|arm D1: 0.00 kg/s in every cell and state|-
+js5-22|KEEP|user setting|G|generality|a card option
+js5-23|KEEP|user setting|W|generality|notes only where they apply
+js5-24|KEEP|none|G|none|one drawing for tab and card
+js5-25|KEEP|user setting|W|generality|the owner's beta mark
+js5-26|KEEP|user setting|W|generality|the scroll hint
+js5-27|MERGE|one row|W|generality|a second plant builder in the card for one unsaved answer of one layout (126 cells): with js5-28 to js5-32, 58 lines and 24 branches|the backend publishes the pipes of both answers; the card picks one
+js5-28|MERGE|one row|W|generality|with js5-27|as js5-27
+js5-29|MERGE|one row|W|generality|with js5-27|as js5-27
+js5-30|MERGE|one row|W|generality|with js5-27|as js5-27
+js5-31|MERGE|one row|W|generality|with js5-27|as js5-27
+js5-32|MERGE|one row|W|generality|with js5-27|as js5-27
+js5-33|KEEP|none|G|none|one owner
+js5-34|KEEP|none|G|none|one owner
+js5-35|KEEP|none|G|none|one owner
+js5-36|KEEP|user setting|C|generality|wood off was refused on a two-tank install (#4453)
+js5-37|KEEP|none|G|none|one accessor
+js5-38|KEEP|user setting|W|generality|Escape closed two things
+js5-39|KEEP|user setting|C|generality|proposed a layout that Save refuses
+js5-40|KEEP|user setting|G|generality|one predicate
+js5-41|KEEP|user setting|W|generality|a wrong currency code (#4426)
+js5-42|KEEP|user setting|C|generality|the card failed while a number was being typed
+js5-43|KEEP|none|G|none|two copies became one
+js5-44|KEEP|none|G|none|base of both cards
+js5-45|KEEP|HA contract|G|none|moved to a hook
+js5-46|KEEP|none|G|none|moved to a hook
+js5-47|KEEP|user setting|W|generality|with js1-31
+js5-48|KEEP|user setting|W|generality|an outage read as no months
+js5-49|KEEP|user setting|W|generality|a hint for what a viewer cannot do
+js5-50|KEEP|user setting|W|generality|the box covered the line it describes
+js5-51|KEEP|user setting|W|generality|the box covered the buttons
+js5-52|KEEP|user setting|G|generality|three options, one parser
+js5-53|MERGE|user setting|W|generality|min-widths copied from the main stylesheet|with js5-03
+js5-54|KEEP|HA contract|G|generality|card registration
+js5-55|KEEP|HA contract|G|generality|card size
+js5-56|KEEP|budget|G|generality|no animation off screen
+js5-57|KEEP|budget|G|generality|redraws only on a change
+js5-58|KEEP|user setting|W|generality|says why the card is empty
+js5-59|KEEP|user setting|W|generality|the scroll place stays
+js5-60|KEEP|HA contract|G|generality|one editor for two cards
+js5-61|KEEP|user setting|W|generality|the picker offers fitting sensors (#4418)
+js5-62|KEEP|user setting|W|generality|help lines (#4427)
+js5-63|KEEP|user setting|G|generality|the card's own keys
+js5-64|KEEP|HA contract|G|generality|one function for two cards
+js5-65|KEEP|HA contract|C|generality|a second load threw

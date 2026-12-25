@@ -1,0 +1,856 @@
+J0001	const	added	card.js	14	PROCESS_CARD_TAG	"heatpump-optimizer-process-card"
+J0002	const	added	card.js	15	PROCESS_EDITOR_TAG	"heatpump-optimizer-process-card-editor"
+J0003	const	widened	card.js	16	CARD_VERSION	"11.1.0"
+J0004	const	widened	card.js	49	STRINGS	{ en: { // The setup tab's process view (R11-OWNER-SETUP-PROCESS-VIEW). "process.mode_setup": "Setup", "process.mode_process": "Process", "process.beta": "BETA", "process.aria": "Process view of the configured plant", "process.actuator": "M", "process.unknown": "unknown", "process.charging_hot_water": "charging hot water", "process.running": "running", "process.idle": "idle", "process.burning": "b
+J0005	def	added	card.js	5927	isUnset	1 lines
+J0006	cond	added	card.js	5927	isUnset	bool v === null || v === undefined
+J0007	cond	added	card.js	5933	readNumber	isUnset(raw) || raw === ""
+J0008	def	added	card.js	5939	hasNoState	2 lines
+J0009	cond	added	card.js	5940	hasNoState	bool !st || st.state === "unavailable" || st.state === "unknown"
+J0010	def	added	card.js	5943	stateNumber	5 lines
+J0011	cond	added	card.js	5944	stateNumber	hasNoState(st)
+J0012	cond	moved	card.js	5946	stateNumber	Number.isFinite(n)
+J0013	def	added	card.js	5950	planState	1 lines
+J0014	def	added	card.js	5953	setupTopology	1 lines
+J0015	const	widened	card.js	6398	WOOD_LANE_COLOR	"var(--hpo-wood, #7a4510)"
+J0016	const	added	card.js	6423	VIEWCTL_TOP	4
+J0017	const	added	card.js	6424	LABEL_ROW_GAP	4
+J0018	def	added	card.js	6428	controlsNeedRow	3 lines
+J0019	cond	added	card.js	6429	controlsNeedRow	bool widthPx > 0 && VIEWCTL_TOP + _targetMinPx() > (top + LABEL_ROW_GAP) * (widthPx / VIEW_W)
+J0020	const	widened	card.js	6608	LEGACY_STAT_SUFFIXES	{ "_plan_predicted_savings": "_predicted_savings", "_plan_savings_percentage": "_savings_percentage", "_plan_optimization_score": "_optimization_score", "_plan_monthly_savings": "_monthly_savings", "_cost_current_electricity_price": "_current_electricity_price", "_cost_monthly_peak_power": "_monthly_peak_power", }
+J0021	const	added	card.js	6702	HISTORY_RETRY_MS	60000
+J0022	const	widened	card.js	6784	SETUP_CHIP_H	34
+J0023	const	widened	card.js	6785	SETUP_CHIP_LINE	14
+J0024	def	added	card.js	7374	quietOverlapText	7 lines
+J0025	const	widened	card.js	7751	SlotModel	{ /** Collapse per-step power into contiguous runs of "on". */ runsFrom(forecast, field, threshold = 0.05, stepMs = 15 * 60000) { const runs = []; let run = null; for (const point of forecast || []) { const t = Date.parse(point.t); if (!Number.isFinite(t)) continue; const on = Number(point[field]) > threshold; if (on && !run) run = { start: t, end: t + stepMs }; else if (on && run) run.end = t + s
+J0026	def	added	card.js	7879	SlotModel.kw	2 lines
+J0027	cond	added	card.js	7879	SlotModel.kw	runs.some( (r) => t + stepMs / 2 >= r.start && t + stepMs / 2 < r.end)
+J0028	cond	added	card.js	7880	SlotModel.kw	bool t + stepMs / 2 >= r.start && t + stepMs / 2 < r.end
+J0029	cond	added	card.js	7895	SlotModel	bool steps.get(t) || { draw: 0, price }
+J0030	cond	added	card.js	7902	SlotModel	bool (solar && solar.surplus.get(t)) || 0
+J0031	cond	added	card.js	7903	SlotModel	surplus > 0
+J0032	cond	added	card.js	7904	SlotModel	covered
+J0033	def	added	card.js	7924	readingOrderBoxes	11 lines
+J0034	cond	added	card.js	7926	readingOrderBoxes	bool p.y - q.y || p.x - q.x
+J0035	cond	added	card.js	7928	readingOrderBoxes	cur && b.y < cur.top + 40
+J0036	cond	added	card.js	7932	readingOrderBoxes	bool p.x - q.x || p.y - q.y
+J0037	cond	added	card.js	7977	setupSvgHtml.wrapExtra	setupTextW(next, 12, false) > captionW && cur
+J0038	cond	added	card.js	8369	setupSvgHtml.pipe	!res
+J0039	cond	added	card.js	8370	setupSvgHtml.pipe	typeof res === "string"
+J0040	cond	added	card.js	8377	setupSvgHtml.pipe	ar !== undefined && br !== undefined
+J0041	cond	added	card.js	8377	setupSvgHtml.pipe	ar !== undefined
+J0042	cond	added	card.js	8378	setupSvgHtml.pipe	bool rowEnd.get(row) || a.place
+J0043	cond	added	card.js	8379	setupSvgHtml.pipe	bool pipesByBox.get(owner) || []
+J0044	def	added	card.js	8481	setupSvgHtml.portsOf	6 lines
+J0045	def	added	card.js	8492	setupSvgHtml.portRadius	4 lines
+J0046	cond	added	card.js	8631	setupSvgHtml	editing
+J0047	cond	added	card.js	8673	setupSvgHtml	attached
+J0048	cond	added	card.js	8674	setupSvgHtml	bool p.topY - q.topY || p.leftX - q.leftX
+J0049	cond	added	card.js	8682	setupSvgHtml	editing
+J0050	const	widened	card.js	8752	CARD_SCALE_TOKENS	{ "--hpo-space-1": "4px", "--hpo-space-2": "8px", "--hpo-space-3": "12px", "--hpo-space-4": "16px", "--hpo-space-5": "24px", "--hpo-radius-s": "6px", "--hpo-radius-m": "12px", "--hpo-radius-pill": "999px", "--hpo-text-xs": "12px", "--hpo-text-sm": "13px", "--hpo-text-base": "14px", "--hpo-text-md": "15px", "--hpo-text-lg": "18px", "--hpo-text-xl": "28px", "--hpo-type-scale": "1", }
+J0051	const	widened	card.js	8765	DIALOG_SCALED_TOKENS	["--hpo-space-1", "--hpo-space-2", "--hpo-space-3", "--hpo-space-4", "--hpo-space-5", "--hpo-text-xs", "--hpo-text-sm", "--hpo-text-base", "--hpo-text-md", "--hpo-text-lg", "--hpo-text-xl"]
+J0052	def	added	card.js	8782	isDarkMode	3 lines
+J0053	cond	moved	card.js	8783	isDarkMode	bool hass && hass.themes && hass.themes.darkMode
+J0054	cond	added	card.js	8790	themeFallbacks	i < css.length
+J0055	cond	added	card.js	8792	themeFallbacks	start === -1
+J0056	cond	added	card.js	8796	themeFallbacks	j < css.length && depth > 0
+J0057	cond	added	card.js	8797	themeFallbacks	css[j] === "("
+J0058	cond	added	card.js	8798	themeFallbacks	css[j] === ")"
+J0059	cond	added	card.js	8802	themeFallbacks	depth === 0
+J0060	cond	added	card.js	8803	themeFallbacks	m && CARD_TOKENS[m[1]]
+J0061	cond	added	card.js	10288	buildSeries.either	spFc.some((p) => !isUnset(p[field]))
+J0062	const	added	card.js	10603	PLAN_KIND_SUFFIXES	{ space: PLAN_ID_SUFFIXES.space, dhw: PLAN_ID_SUFFIXES.dhw, solar: ["solar_irradiance"], }
+J0063	const	added	card.js	10609	PLAN_KIND_LABELS	{ space: "errors.diag_space", dhw: "errors.diag_dhw", solar: "series.solar", }
+J0064	def	added	card.js	10616	planEntityIds	9 lines
+J0065	cond	added	card.js	10617	planEntityIds	bool states || {}
+J0066	cond	moved	card.js	10620	planEntityIds	!id.startsWith("sensor.")
+J0067	cond	added	card.js	10621	planEntityIds	kind === undefined
+J0068	cond	added	card.js	10622	planEntityIds	bool (states[id] && states[id].attributes) || {}
+J0069	def	added	card.js	10627	isPlanEntityForKind	9 lines
+J0070	cond	added	card.js	10628	isPlanEntityForKind	!st || !id.startsWith("sensor.")
+J0071	cond	moved	card.js	10629	isPlanEntityForKind	bool st.attributes || {}
+J0072	cond	added	card.js	10630	isPlanEntityForKind	attrs.plan_kind != null
+J0073	cond	added	card.js	10632	isPlanEntityForKind	bool PLAN_KIND_SUFFIXES[kind] || []
+J0074	cond	added	card.js	10633	isPlanEntityForKind	suffixes.some((s) => id.endsWith(s))
+J0075	cond	added	card.js	10634	isPlanEntityForKind	bool Array.isArray(attrs.forecast) || typeof attrs.forecast === "string"
+J0076	def	added	card.js	10770	PlanSource._resolve	34 lines
+J0077	cond	moved	card.js	10773	PlanSource._resolve	kind === "space"
+J0078	cond	moved	card.js	10775	PlanSource._resolve	kind === "dhw"
+J0079	cond	moved	card.js	10778	PlanSource._resolve	!this.hass || !this.hass.states
+J0080	cond	added	card.js	10781	PlanSource._resolve	cfgState && isPlanEntityForKind(kind, configured, cfgState)
+J0081	cond	added	card.js	10784	PlanSource._resolve	cfgState
+J0082	cond	moved	card.js	10786	PlanSource._resolve	!this.resolvedCache
+J0083	cond	added	card.js	10788	PlanSource._resolve	cached && isPlanEntityForKind(kind, cached, states[cached])
+J0084	cond	added	card.js	10789	PlanSource._resolve	mismatch
+J0085	cond	added	card.js	10792	PlanSource._resolve	bool PLAN_KIND_SUFFIXES[kind] || []
+J0086	cond	added	card.js	10793	PlanSource._resolve	bool planEntityIds(states, kind)[0] || null
+J0087	cond	added	card.js	10795	PlanSource._resolve	bool byMarker || planEntityIds(states).find((id) => suffixes.some((s) => id.endsWith(s))) || null
+J0088	cond	moved	card.js	10798	PlanSource._resolve	found
+J0089	cond	added	card.js	10800	PlanSource._resolve	mismatch
+J0090	def	added	card.js	10809	PlanSource._mismatchText	9 lines
+J0091	cond	added	card.js	10811	PlanSource._mismatchText	!mismatch
+J0092	cond	added	card.js	10814	PlanSource._mismatchText	mismatch.found
+J0093	def	added	card.js	10819	PlanSource.entityMismatchAlertsHtml	7 lines
+J0094	cond	added	card.js	10834	PlanSource.forecast	hasNoState(st)
+J0095	cond	added	card.js	10864	PlanSource.attr	value === null
+J0096	cond	added	card.js	10871	PlanSource.attrRaw	isUnset(raw)
+J0097	cond	added	card.js	11001	PlanSource.noPlanHtml	solarWarn
+J0098	cond	added	card.js	11009	PlanSource.diagnose	mismatch && !mismatch.found
+J0099	cond	added	card.js	11010	PlanSource.diagnose	mismatch
+J0100	cond	added	card.js	11016	PlanSource.diagnose	hasNoState(st)
+J0101	def	added	card.js	11198	HistorySource.paused	3 lines
+J0102	cond	added	card.js	11199	HistorySource.paused	bool this.unavailable || Date.now() < this.retryAt
+J0103	cond	added	card.js	11207	HistorySource.leftBound	!this.api() || this.paused()
+J0104	cond	added	card.js	11280	HistorySource.ensure	this.leftBound() === null || !(viewStart < liveEdge)
+J0105	cond	added	card.js	11419	HistorySource.fetchChunk	gen === this.generation
+J0106	cond	added	card.js	11550	HistorySource.noteHtml	this.paused()
+J0107	cond	added	card.js	11851	ViewWindow.apply	isUnset(historyLeft)
+J0108	cond	added	card.js	11918	ViewWindow.zoom	isUnset(anchorT)
+J0109	cond	added	card.js	12079	ViewWindow.controlsHtml	ownRow
+J0110	const	widened	card.js	12752	VALUE_LABEL_CLEAR_EM	1.25
+J0111	def	added	card.js	12837	bandEnvelope.segments	3 lines
+J0112	cond	added	card.js	12837	bandEnvelope.segments	bool s.lines || []
+J0113	cond	added	card.js	12845	bandEnvelope	times.length < 2
+J0114	const	widened	card.js	13150	IDLE_FAMILY	new Set([ "idle", "idle_other_channel", "idle_fuse", "idle_silent_mode", "idle_capacity", "idle_solar", "idle_dearer", "idle_coasting", ])
+J0115	const	widened	card.js	13156	IDLE_SUB_ORDER	[ "idle_fuse", "idle_silent_mode", "idle_capacity", "idle_other_channel", "idle_solar", "idle_dearer", "idle_coasting", ]
+J0116	const	widened	card.js	13159	IDLE_SUB_LINE	{ idle_fuse: "why.sub_fuse", idle_silent_mode: "why.sub_silent", idle_capacity: "why.sub_capacity", idle_other_channel: "why.sub_other", idle_solar: "why.sub_solar", idle_dearer: "why.sub_dearer", idle_coasting: "why.sub_coasting", }
+J0117	cond	added	card.js	13342	idleWhyHtml	ch === "dhw" && temp !== null && min !== null && temp > min
+J0118	def	added	card.js	13423	Legend.onChipFocus	6 lines
+J0119	cond	added	card.js	13425	Legend.onChipFocus	el.matches && el.matches(":focus-visible")
+J0120	cond	added	card.js	13651	priceNow	v !== null
+J0121	cond	added	card.js	13661	planTotal	hasNoState(st)
+J0122	cond	moved	card.js	13663	planTotal	v === null
+J0123	def	added	card.js	13801	boostSwitch	3 lines
+J0124	cond	moved	card.js	13802	boostSwitch	bool planTwin(plan, "switch", suffix) || deviceTwin(plan, "switch", key)
+J0125	cond	added	card.js	14135	statusPill.usable	hasNoState(st)
+J0126	cond	added	card.js	14150	statusPill	sw && sw.attributes
+J0127	cond	added	card.js	14151	statusPill	bool mode === "boost" || ((mode === "auto" || mode === "economy") && BOOST_ROWS.some((row) => (boostSwitch(plan, row.suffix, row.key) || {}).state === "on"))
+J0128	cond	added	card.js	14152	statusPill	bool boostSwitch(plan, row.suffix, row.key) || {}
+J0129	cond	added	card.js	14153	statusPill	(boosted || mode === "comfort") && inputAssigned(plan, "heat_pump_switch_entity")
+J0130	cond	added	card.js	14155	statusPill	boosted
+J0131	def	added	card.js	14543	tempToCelsius	8 lines
+J0132	cond	added	card.js	14544	tempToCelsius	!Number.isFinite(value)
+J0133	cond	added	card.js	14545	tempToCelsius	unit === "°F" || unit === "F"
+J0134	cond	added	card.js	14548	tempToCelsius	unit === "K"
+J0135	cond	added	card.js	14678	advisorRows	attrs.covers_heaviest_window === false
+J0136	def	added	card.js	14763	optInProgress	17 lines
+J0137	cond	added	card.js	14765	optInProgress	id === "wood"
+J0138	cond	added	card.js	14766	optInProgress	plan.statEntity("_wood_burn_advisor")
+J0139	cond	added	card.js	14767	optInProgress	topo && topo.wood && topo.wood.present
+J0140	cond	added	card.js	14769	optInProgress	id === "frequency"
+J0141	cond	added	card.js	14770	optInProgress	plan.statEntity("_compressor_frequency_advisor")
+J0142	cond	added	card.js	14772	optInProgress	slot && slot.entity
+J0143	cond	added	card.js	14774	optInProgress	id === "fuse"
+J0144	cond	added	card.js	14776	optInProgress	st && st.attributes && st.attributes.fuse_advisor
+J0145	cond	added	card.js	14786	advisorInboxHtml	progress === "on"
+J0146	cond	added	card.js	14787	advisorInboxHtml	progress === "configured"
+J0147	cond	added	card.js	14801	advisorInboxHtml	bool optIn && `<div class="fact-head"><span class="fact-title">${esc(L("advisor.optin_heading"))}</span></div>`
+J0148	def	added	card.js	14922	inputProblemAttrs	4 lines
+J0149	cond	added	card.js	14924	inputProblemAttrs	hasNoState(st)
+J0150	cond	added	card.js	14924	inputProblemAttrs	bool st.attributes || {}
+J0151	cond	added	card.js	14930	healthPillHtml	!a
+J0152	cond	added	card.js	14935	healthPillHtml	bool a.problems || []
+J0153	cond	added	card.js	14983	healthInputsHtml	!a
+J0154	cond	added	card.js	15000	healthInputsHtml	age !== null
+J0155	cond	added	card.js	15001	healthInputsHtml	limit !== null
+J0156	cond	added	card.js	15043	healthModelAttrs	hasNoState(st)
+J0157	cond	added	card.js	15193	healthModelHtml.num	bool readNumber(v) ?? NaN
+J0158	cond	added	card.js	15203	healthModelHtml	bool hl.observable ?? inputAssigned(plan, "heat_pump_power_entity")
+J0159	cond	added	card.js	15223	healthModelHtml	Number.isFinite(num(hl.scale))
+J0160	cond	added	card.js	15254	healthChecklistHtml	bool status.control_connected ?? inputAssigned(plan, "heat_pump_switch_entity")
+J0161	const	widened	card.js	15364	RECEIPT_CSS	` /* The month's receipt beside where its spot money went, and yesterday's plan against what was measured. Rows are the savings table's typography; the reason bars are one hue, labelled directly. */ .receipt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(18em, 1fr)); gap: var(--hpo-space-3, 12px) var(--hpo-space-5, 24px); margin: 0.5em 0 1em; } .receipt-sub, .replay-sub { col
+J0162	def	added	card.js	15479	replayPanel.breaks	1 lines
+J0163	cond	added	card.js	15479	replayPanel.breaks	bool finiteNum(p[2]) && p[0] - p[2] > prev[0] + 0.01
+J0164	cond	added	card.js	15481	replayPanel	j && !breaks(pts[j - 1], p)
+J0165	def	added	card.js	15492	replayHtml.points	1 lines
+J0166	cond	added	card.js	15492	replayHtml.points	bool vals && vals[i]
+J0167	cond	added	card.js	15492	replayHtml.points	bool m.h && m.h[i]
+J0168	cond	added	card.js	15505	replayHtml	m.promised === undefined
+J0169	cond	added	card.js	15506	replayHtml	finiteNum(promised)
+J0170	cond	added	card.js	15507	replayHtml	finiteNum(promised)
+J0171	cond	added	card.js	15509	replayHtml	finiteNum(m.hours) && m.hours < 23.5
+J0172	const	widened	card.js	15606	ASSISTANT_CSS	` .setup-assistant { margin-top: var(--hpo-space-4, 16px); padding-top: var(--hpo-space-3, 12px); border-top: 1px solid var(--hpo-divider, #e0e0e0); } .setup-assistant .asst-head { margin: 0 0 6px; font-size: 1em; font-weight: 600; color: var(--hpo-text, #212121); } .setup-assistant .asst-note { margin: 6px 0; font-size: var(--hpo-text-sm, 13px); color: var(--hpo-text-2, #727272); line-height: 1.4
+J0173	const	widened	card.js	15832	SCENARIO_SAVINGS_CSS	` .savings-scenario-toolbar { display:flex; justify-content:flex-end; margin:0 0 8px; } .savings-scenario-chip { border:1px solid var(--hpo-divider, #e0e0e0); border-radius:var(--hpo-radius-pill, 999px); background:transparent; color:inherit; font:inherit; font-size:var(--hpo-text-xs, 12px); padding:3px 10px; cursor:pointer; } .savings-scenario-chip.active { background:var(--hpo-accent, #026aa8); 
+J0174	def	added	card.js	16401	ManualPlan.priced	9 lines
+J0175	cond	added	card.js	16403	ManualPlan.priced	exportPrice === null
+J0176	cond	added	card.js	16406	ManualPlan.priced	bool Number(p.pv_surplus) || 0
+J0177	def	added	card.js	16447	ManualPlan.pinNote	6 lines
+J0178	cond	added	card.js	16449	ManualPlan.pinNote	bool info[`${kind}_space`] || []
+J0179	cond	added	card.js	16449	ManualPlan.pinNote	bool info[`${kind}_dhw`] || []
+J0180	cond	added	card.js	16450	ManualPlan.pinNote	!n
+J0181	cond	added	card.js	16451	ManualPlan.pinNote	n === 1
+J0182	cond	added	card.js	17113	LaneEditor.openMenu.onEscape	ev.preventDefault
+J0183	cond	added	card.js	17135	LaneEditor.openMenu	bool (document.documentElement || {}).clientHeight || Infinity
+J0184	cond	added	card.js	17139	LaneEditor.openMenu	bool rect.top || 0
+J0185	cond	added	card.js	17193	LaneEditor.restoreFocus	!isUnset(index) && index >= 0
+J0186	cond	added	card.js	17734	WhatIfPanel.html	saved > ceiling || clamped
+J0187	cond	added	card.js	17735	WhatIfPanel.html	saved > ceiling
+J0188	cond	added	card.js	17736	WhatIfPanel.html	saved > ceiling
+J0189	def	moved	card.js	18428	WhatIfPanel.summary.span	1 lines
+J0190	cond	added	card.js	18428	WhatIfPanel.summary.span	a === b
+J0191	cond	added	card.js	18430	WhatIfPanel.summary	low === 0 && high === 0
+J0192	cond	added	card.js	18432	WhatIfPanel.summary	low >= 0
+J0193	cond	added	card.js	18434	WhatIfPanel.summary	high <= 0
+J0194	cond	added	card.js	18463	WhatIfPanel.summary	Number.isFinite(starts)
+J0195	cond	added	card.js	18466	WhatIfPanel.summary	starts === 1
+J0196	cond	added	card.js	18479	WhatIfPanel.summary	!money && !parts.length
+J0197	const	widened	card.js	18510	PROCESS_STROKES	{ supply: 4, return: 3, potable: 3, recirc: 2.5, casing: 1.5, outline: 2, dots: 1.5, halo: 8, chevron: 4, chevronRun: 136, elbow: 8, }
+J0198	const	widened	card.js	18520	PROCESS_GRID	{ slot: 8, pad: 8, inset: 4, title: 16, reading: 14, capH: 14, charW: 6.5, capW: 6.0, lead: 2, riserPitch: 10, lanePitch: 12, bandPad: 6, compactMaxW: 760, feetH: 4, domeR: 10, probeR: 2.5, teeR: 4, pumpR: 12, sightW: 6, comfortMin: 15, comfortMax: 26, fanR: 12, valveTagW: 16, valveTagH: 12, labelGap: 2, bands: [ ["S", 5, 1, 0], ["U", 0, 1, 0], ["A", 13, 0, 0], ["L", 2.5, 1, 0], ["R", 0, 1, 0], ["
+J0199	const	added	card.js	18566	PROCESS_VESSEL	{ litres: 750, w: 14, aspect: 1.1, lo: 200, hi: 1000 }
+J0200	def	added	card.js	18569	processVesselSize	6 lines
+J0201	def	added	card.js	18571	processVesselSize.px	1 lines
+J0202	cond	added	card.js	18572	processVesselSize	Number.isFinite(litres)
+J0203	const	widened	card.js	18583	PROCESS_PLACE	{ wood_boiler: { col: 1, band: "A", dx: 0, dy: 6.5, w: 5.5, h: 9, title: "above", abovePad: 12, ports: { out: ["right", 0.22], in: ["right", 0.8] }, loop: { from: "out", to: "in", hostIn: "back_top", hostOut: "back_bottom" }, }, wood_tank: { col: 2, band: "A", vessel: true, center: true, mid: 11, front: "right", title: "above", store: "secondary", ports: { top: ["right", 0.14], mid: ["right", 0.5]
+J0204	const	widened	card.js	18660	PROCESS_PUMPS	{ space_circulation: { col: 5, band: "A", dx: 5, dy: 1, w: 4, h: 4, title: "below", ports: { in: ["left", 0.5], out: ["right", 0.5] }, through: { in: "in", out: "out" }, }, boiler_charging: { col: 1, band: "A", dx: 9.75, dy: 6.48, w: 4, h: 4, title: "below", belowPad: 6, ports: { in: ["left", 0.5], out: ["right", 0.5] }, }, dhw_circulation: { col: 6, band: "B", dx: 18, dy: 9.5, w: 4, h: 4, title: 
+J0205	const	widened	card.js	18677	PROCESS_RANK	{ coupling: 0, return: 1, supply: 2, potable: 3, recirc: 4 }
+J0206	const	widened	card.js	18680	PROCESS_LANE	{ coupling: "U", return: "R", supply: "S", potable: "W", recirc: "W", bottom: "L", south: "SL", hpReturn: "H", }
+J0207	const	widened	card.js	18685	PROCESS_FLOW_UNITS	{ "L/min": 1 / 60, "l/min": 1 / 60, "L/h": 1 / 3600, "l/h": 1 / 3600, "m³/h": 1000 / 3600, "m3/h": 1000 / 3600, "L/s": 1, "l/s": 1, }
+J0208	def	added	card.js	18701	byId	1 lines
+J0209	def	added	card.js	18704	ordered	1 lines
+J0210	cond	added	card.js	18704	ordered	a < b
+J0211	def	added	card.js	18707	midElbow	6 lines
+J0212	cond	added	card.js	18708	midElbow	P.x === Q.x || P.y === Q.y
+J0213	cond	added	card.js	18709	midElbow	horiz
+J0214	def	added	card.js	18715	ptDist	1 lines
+J0215	def	added	card.js	18718	fmtPt	1 lines
+J0216	def	added	card.js	18721	pvPadRect	3 lines
+J0217	cond	added	card.js	18722	pvPadRect	dash
+J0218	def	added	card.js	18726	hasSeg	1 lines
+J0219	cond	added	card.js	18726	hasSeg	bool s.from === from && s.to === to
+J0220	def	added	card.js	18729	findSeg	4 lines
+J0221	cond	added	card.js	18730	findSeg	(!from || s.from === from) && (!to || s.to === to)
+J0222	def	added	card.js	18735	inSpan	1 lines
+J0223	cond	moved	card.js	18735	inSpan	bool v > Math.min(p, q) && v < Math.max(p, q)
+J0224	def	added	card.js	18738	stepToward	1 lines
+J0225	def	added	card.js	18741	processTankHasCoil	3 lines
+J0226	cond	added	card.js	18742	processTankHasCoil	bool p.exchanger === "coil" || p.variant === "internal_coil" || (p.kind === "wood_tank" && (p.ports || []).includes("coil_in"))
+J0227	def	added	card.js	18746	processWholeMeter	1 lines
+J0228	cond	moved	card.js	18746	processWholeMeter	bool plant.meter_leg === "common" || !plant.parts.some((p) => p.kind === "diverter")
+J0229	def	added	card.js	18749	isSideFace	1 lines
+J0230	cond	added	card.js	18749	isSideFace	bool !!pt && (pt.face === "left" || pt.face === "right")
+J0231	def	added	card.js	18752	processBoxGeom	6 lines
+J0232	def	added	card.js	18760	processLevelBar	11 lines
+J0233	cond	added	card.js	18762	processLevelBar	vertical
+J0234	cond	added	card.js	18763	processLevelBar	val === null
+J0235	def	added	card.js	18764	processLevelBar.mk	2 lines
+J0236	cond	added	card.js	18767	processLevelBar	f <= 0
+J0237	cond	added	card.js	18768	processLevelBar	vertical
+J0238	cond	added	card.js	18778	processPlace	part.kind === "buffer" && plant
+J0239	cond	added	card.js	18780	processPlace	mv && mv.ways === 4 && row.portsTwoTank
+J0240	cond	added	card.js	18783	processPlace	!mv && row.portsNoValve
+J0241	cond	added	card.js	18791	processPlace	over.w
+J0242	cond	added	card.js	18792	processPlace	!place.vessel
+J0243	cond	added	card.js	18794	processPlace	place.mid
+J0244	cond	added	card.js	18796	processPlace	bool row.portsAt || {}
+J0245	cond	added	card.js	18809	processNetwork	j.side === "return"
+J0246	cond	added	card.js	18848	processNetwork	bool dhw && pdhw && (dhw.ports || []).includes("recirc_in")
+J0247	cond	added	card.js	18859	processNetwork	part.id === "dhw_tank" && hasVvcLoop
+J0248	cond	added	card.js	18880	processCouple	bool processPlace(p, plant) || {}
+J0249	cond	added	card.js	18890	processCouple	jc && jbb && hasSeg(segs, jc.id, bottoms[0]) && hasSeg(segs, jbb.id, bottoms[1])
+J0250	cond	added	card.js	18899	processCouple	jRetMv && jBufBot && hasSeg(segs, jRetMv.id, bottoms[0]) && hasSeg(segs, jRetMv.id, jBufBot.id)
+J0251	def	added	card.js	18933	processInsertManifolds	162 lines
+J0252	def	added	card.js	18934	processInsertManifolds.jIds	1 lines
+J0253	def	added	card.js	18935	processInsertManifolds.ensureJ	8 lines
+J0254	cond	added	card.js	18937	processInsertManifolds.ensureJ	!j
+J0255	def	added	card.js	18943	processInsertManifolds.reroutePort	13 lines
+J0256	cond	added	card.js	18944	processInsertManifolds.reroutePort	bool s.from === ref || s.to === ref
+J0257	cond	added	card.js	18945	processInsertManifolds.reroutePort	touch.length <= 1
+J0258	cond	added	card.js	18950	processInsertManifolds.reroutePort	s.from === ref
+J0259	cond	added	card.js	18951	processInsertManifolds.reroutePort	s.to === ref
+J0260	cond	added	card.js	18953	processInsertManifolds.reroutePort	hasOut
+J0261	cond	added	card.js	18963	processInsertManifolds	bool hasMv && parts.get("mixing_valve").ways === 4
+J0262	cond	added	card.js	18964	processInsertManifolds	!mv4 && hasMv
+J0263	cond	added	card.js	18967	processInsertManifolds	!hasMv
+J0264	cond	added	card.js	18972	processInsertManifolds	!segs.some((s) => s.from === ref || s.to === ref)
+J0265	cond	added	card.js	18972	processInsertManifolds	bool s.from === ref || s.to === ref
+J0266	cond	added	card.js	18980	processInsertManifolds	ref.includes(".") && !knownJ.has(ref)
+J0267	cond	added	card.js	18985	processInsertManifolds	bool parts.get(pid) || {}
+J0268	cond	added	card.js	18986	processInsertManifolds	row && row.through
+J0269	cond	added	card.js	18987	processInsertManifolds	bool s.from === ref || s.to === ref
+J0270	cond	added	card.js	18988	processInsertManifolds	touch.length <= 1
+J0271	cond	added	card.js	18990	processInsertManifolds	bool PROCESS_LANE[side] || PROCESS_LANE.bottom
+J0272	cond	added	card.js	18993	processInsertManifolds	bool plant.templates || {}
+J0273	cond	added	card.js	18995	processInsertManifolds	bool !isTwoTank && mv && hasSeg(segs, "j_buf_top", "lower_zone.in")
+J0274	cond	added	card.js	18996	processInsertManifolds	bool !isTwoTank && mv && hasSeg(segs, "j_buf_top", "slab_shunt.a")
+J0275	cond	added	card.js	18997	processInsertManifolds	bool s.to === "dhw_tank.coil_in" && s.from.startsWith("j_buf_")
+J0276	def	added	card.js	18998	processInsertManifolds.degOf	1 lines
+J0277	cond	added	card.js	18998	processInsertManifolds.degOf	bool s.from === id || s.to === id
+J0278	cond	added	card.js	19001	processInsertManifolds	isTwoTank && combi && junctions.some((j) => j.id === "j_buf_mid")
+J0279	cond	added	card.js	19004	processInsertManifolds	hpIn && dhwOut
+J0280	cond	added	card.js	19013	processInsertManifolds	jBufTop && (isVuds || isShunt)
+J0281	cond	added	card.js	19014	processInsertManifolds	bool findSeg(segs, "j_buf_top", "lower_zone.in") || findSeg(segs, "j_buf_top", "slab_shunt.a")
+J0282	cond	added	card.js	19015	processInsertManifolds	bool findSeg(segs, "diverter.a", "j_buf_top") || findSeg(segs, "heat_pump.out", "j_buf_top")
+J0283	cond	added	card.js	19017	processInsertManifolds	toDirect && fromSrc
+J0284	cond	added	card.js	19020	processInsertManifolds	toDhw && fromSrc.from === "heat_pump.out"
+J0285	cond	added	card.js	19031	processInsertManifolds	jBufTop && combi && hasSeg(segs, "j_buf_top", "dhw_tank.coil_in")
+J0286	cond	added	card.js	19032	processInsertManifolds	bool findSeg(segs, "heat_pump.out", "j_buf_top") || findSeg(segs, "hybrid_source.out", "j_buf_top") || findSeg(segs, "diverter.a", "j_buf_top")
+J0287	cond	added	card.js	19034	processInsertManifolds	fromHp && toDhw
+J0288	cond	added	card.js	19043	processInsertManifolds	jBufBot && (degOf("j_buf_bot") > 4 || (hasSeg(segs, "dhw_tank.coil_out", "j_buf_bot") && hasSeg(segs, "j_buf_bot", "heat_pump.in")))
+J0289	cond	added	card.js	19046	processInsertManifolds	dhwRet && hpRet
+J0290	cond	added	card.js	19056	processInsertManifolds	jRetMv && degOf("j_return_mixing_valve") > 4
+J0291	cond	added	card.js	19061	processInsertManifolds	toC && (toWood || toJBot)
+J0292	cond	added	card.js	19064	processInsertManifolds	toWood
+J0293	cond	added	card.js	19065	processInsertManifolds	toJBot
+J0294	cond	added	card.js	19066	processInsertManifolds	toBufBot && degOf("j_return_mixing_valve") >= 4
+J0295	cond	added	card.js	19068	processInsertManifolds	degOf("j_return_mixing_valve") > 4
+J0296	cond	added	card.js	19069	processInsertManifolds	bool s.to === "j_return_mixing_valve" && s.from.endsWith("_zone.out")
+J0297	cond	added	card.js	19070	processInsertManifolds	zoneRets.length >= 2
+J0298	cond	added	card.js	19079	processInsertManifolds	degOf(j.id) <= 4
+J0299	cond	added	card.js	19082	processInsertManifolds	outs.length >= 3
+J0300	cond	added	card.js	19083	processInsertManifolds	group.length < 2
+J0301	cond	added	card.js	19086	processInsertManifolds	outs.length >= 3
+J0302	def	added	card.js	19101	processTagRouting	145 lines
+J0303	cond	added	card.js	19104	processTagRouting	bool plant.templates || {}
+J0304	cond	added	card.js	19107	processTagRouting	bool parts.has("buffer_tank") && parts.get("buffer_tank").presence !== "absent"
+J0305	def	added	card.js	19108	processTagRouting.hasJ	1 lines
+J0306	def	added	card.js	19109	processTagRouting.setJ	1 lines
+J0307	cond	moved	card.js	19109	processTagRouting.setJ	j
+J0308	def	added	card.js	19110	processTagRouting.bufPort	1 lines
+J0309	cond	added	card.js	19110	processTagRouting.bufPort	bt && (bt.ports || []).includes(a)
+J0310	cond	added	card.js	19114	processTagRouting	bool hasJ("j_buf_top_s") || hasSeg(segs, "j_buf_top_e", "lower_zone.in") || hasSeg(segs, "j_buf_top_e", "slab_shunt.a")
+J0311	cond	added	card.js	19115	processTagRouting	bool hasSeg(segs, "lower_zone.out", "j_buf_bot") || hasSeg(segs, "lower_zone.out", "j_buf_bot_s")
+J0312	cond	added	card.js	19118	processTagRouting	bool jById.get("j_buf_top_e") && jById.get("j_buf_top_e").lane === L.coupling
+J0313	cond	added	card.js	19121	processTagRouting	hasWood && hasMv
+J0314	cond	added	card.js	19122	processTagRouting	directTopE
+J0315	cond	added	card.js	19123	processTagRouting	directTopE
+J0316	cond	added	card.js	19123	processTagRouting	hasWood && hasMv
+J0317	cond	added	card.js	19123	processTagRouting	hasBufBotHp
+J0318	cond	added	card.js	19124	processTagRouting	hasBufBotHp
+J0319	cond	added	card.js	19135	processTagRouting	isTwoTank
+J0320	cond	added	card.js	19137	processTagRouting	isTwoTank
+J0321	cond	added	card.js	19139	processTagRouting	isTwoTank
+J0322	cond	added	card.js	19139	processTagRouting	hasJ("j_bottom")
+J0323	cond	added	card.js	19139	processTagRouting	hasJ("j_bottom")
+J0324	cond	added	card.js	19140	processTagRouting	!hasMv && !hasBufStored
+J0325	cond	added	card.js	19144	processTagRouting	hasDirectLowerRet
+J0326	cond	added	card.js	19145	processTagRouting	hasDirectLowerRet
+J0327	cond	added	card.js	19145	processTagRouting	hasWood
+J0328	def	added	card.js	19152	processTagRouting.matchOne	1 lines
+J0329	cond	added	card.js	19152	processTagRouting.matchOne	bool pat === "*" || (Array.isArray(pat) ? pat.includes(val) : (typeof pat === "string" && pat.endsWith("*") ? val.startsWith(pat.slice(0, -1)) : val === pat))
+J0330	cond	added	card.js	19152	processTagRouting.matchOne	Array.isArray(pat)
+J0331	cond	added	card.js	19152	processTagRouting.matchOne	typeof pat === "string" && pat.endsWith("*")
+J0332	cond	added	card.js	19154	processTagRouting	hasMv
+J0333	cond	added	card.js	19172	processTagRouting	hasWood && hasMv
+J0334	cond	added	card.js	19173	processTagRouting	hasWood && hasMv
+J0335	cond	added	card.js	19175	processTagRouting	topEInCoupling
+J0336	cond	added	card.js	19175	processTagRouting	topEInCoupling
+J0337	cond	added	card.js	19177	processTagRouting	hasBufBotHp
+J0338	cond	added	card.js	19177	processTagRouting	hasBufBotHp
+J0339	cond	added	card.js	19183	processTagRouting	woodIntoSup
+J0340	cond	added	card.js	19189	processTagRouting	hasMv
+J0341	cond	added	card.js	19189	processTagRouting	hasWood
+J0342	cond	added	card.js	19189	processTagRouting	isTwoTank
+J0343	cond	added	card.js	19195	processTagRouting	hasDirectLowerRet
+J0344	cond	added	card.js	19195	processTagRouting	hasDirectLowerRet
+J0345	cond	added	card.js	19195	processTagRouting	hasWood
+J0346	cond	added	card.js	19195	processTagRouting	hasDirectLowerRet
+J0347	cond	added	card.js	19196	processTagRouting	hasDirectLowerRet
+J0348	cond	added	card.js	19196	processTagRouting	hasDirectLowerRet
+J0349	cond	added	card.js	19196	processTagRouting	hasDirectLowerRet
+J0350	cond	added	card.js	19196	processTagRouting	hasDirectLowerRet
+J0351	cond	added	card.js	19197	processTagRouting	hasWood && hasDirectLowerRet
+J0352	cond	added	card.js	19197	processTagRouting	hasWood && hasDirectLowerRet
+J0353	cond	added	card.js	19199	processTagRouting	combiIntoRetMv
+J0354	cond	added	card.js	19199	processTagRouting	combiIntoRetMv
+J0355	cond	added	card.js	19199	processTagRouting	combiIntoRetMv
+J0356	cond	added	card.js	19199	processTagRouting	combiIntoRetMv
+J0357	cond	added	card.js	19215	processTagRouting	isTwoTank
+J0358	cond	added	card.js	19217	processTagRouting	isTwoTank
+J0359	cond	added	card.js	19217	processTagRouting	isTwoTank
+J0360	cond	added	card.js	19217	processTagRouting	isTwoTank
+J0361	cond	moved	card.js	19233	processTagRouting	s.side === "coupling"
+J0362	cond	added	card.js	19235	processTagRouting	matchOne(s.from, f) && matchOne(s.to, t)
+J0363	cond	added	card.js	19237	processTagRouting	s.from === "dhw_tank.coil_out" && (s.to === "j_hp_return" || s.to === "j_buf_bot_hp")
+J0364	cond	added	card.js	19238	processTagRouting	s.to === "j_buf_bot_hp"
+J0365	cond	added	card.js	19238	processTagRouting	isTwoTank
+J0366	cond	added	card.js	19240	processTagRouting	s.from === "dhw_tank.coil_out" && s.to === "j_buf_bot"
+J0367	cond	added	card.js	19241	processTagRouting	s.from === "upper_zone.out" && hasDirectLowerRet
+J0368	cond	added	card.js	19252	processNode	bool net.parts.get(id) || {}
+J0369	cond	added	card.js	19253	processNode	bool processPlace(part) || {}
+J0370	cond	added	card.js	19255	processNode	bool isPotablePump || (row.potable && (port === row.potable.in || port === row.potable.out || port === row.potable.recirc))
+J0371	cond	moved	card.js	19275	processOn	v === null
+J0372	def	added	card.js	19279	foldWord	1 lines
+J0373	const	added	card.js	19282	PROCESS_DUTY_WORDS	new Map([ ["dhw", ["hotwater", "dhw", "domestichotwater", "waterheating"]], ["space", ["heating", "spaceheating", "heat"]], ["defrost", ["defrost", "defrosting"]], ["idle", ["idle", "norequest", "standby"]], ].flatMap(([duty, words]) => words.map((word) => [word, duty])))
+J0374	def	added	card.js	19296	processReader.unit	1 lines
+J0375	cond	moved	card.js	19296	processReader.unit	bool ((state(key) || {}).attributes || {}).unit_of_measurement || ""
+J0376	cond	added	card.js	19299	processReader	bool !!entityOf(key) && processNumber(state(key)) === null
+J0377	cond	added	card.js	19303	processReader	v === null
+J0378	cond	added	card.js	19306	processReader	bool state(key) || {}
+J0379	cond	added	card.js	19307	processReader	typeof raw === "string" && !["unknown", "unavailable", ""].includes(raw)
+J0380	cond	added	card.js	19311	processReader	bool PROCESS_DUTY_WORDS.get(foldWord((state(key) || {}).state)) || null
+J0381	cond	added	card.js	19320	processLift	sup === null || ret === null
+J0382	cond	added	card.js	19321	processLift	cooling
+J0383	cond	added	card.js	19322	processLift	lift < 2
+J0384	def	added	card.js	19326	processCoolingMode	4 lines
+J0385	cond	added	card.js	19327	processCoolingMode	bool (processPart(plant, "heat_pump") || {}).cooling_modes || []
+J0386	def	added	card.js	19332	processOutput	12 lines
+J0387	cond	added	card.js	19335	processOutput	q !== null
+J0388	cond	added	card.js	19335	processOutput	cooling
+J0389	cond	added	card.js	19337	processOutput	bool hp && findSeg(flows.segments, `${hp.id}.out`)
+J0390	cond	moved	card.js	19338	processOutput	bool plant.estimate || {}
+J0391	cond	added	card.js	19340	processOutput	bool processLift(read, cooling) ?? (cooling ? null : est.emitter_design_delta_t_k)
+J0392	cond	added	card.js	19340	processOutput	cooling
+J0393	cond	added	card.js	19341	processOutput	!seg || !(flows.flows[seg.id] > 0) || lift === null
+J0394	cond	added	card.js	19342	processOutput	flows.labels[seg.id] === "assumed"
+J0395	cond	added	card.js	19376	processFlows	s.side === "potable" && s.to !== "j_taps"
+J0396	cond	added	card.js	19378	processFlows	recircSeg
+J0397	cond	added	card.js	19380	processFlows	vvc === true
+J0398	cond	added	card.js	19384	processFlows	run.cooling && meterQ !== null
+J0399	cond	added	card.js	19388	processFlows	bool processLift(read, run.cooling) ?? designDt
+J0400	cond	added	card.js	19401	processFlows	bool bLeg || first((s) => s.to === "dhw_tank.coil_in")
+J0401	cond	added	card.js	19403	processFlows	run.hp !== true
+J0402	cond	added	card.js	19407	processFlows	processWholeMeter(plant) && meterM !== null
+J0403	cond	added	card.js	19440	processFlows	bool valve && s.to.startsWith(`${valve.id}.`)
+J0404	cond	added	card.js	19442	processFlows	back.length
+J0405	cond	added	card.js	19443	processFlows	sol.flows[s.id] && !knowns.some((k) => k.seg === s.id)
+J0406	cond	added	card.js	19449	processFlows	node
+J0407	cond	added	card.js	19449	processFlows	bool sums[node] || 0
+J0408	cond	added	card.js	19449	processFlows	bool sol.flows[s.id] || 0
+J0409	def	added	card.js	19457	processMoves	1 lines
+J0410	def	added	card.js	19465	processValveWays	7 lines
+J0411	cond	added	card.js	19466	processValveWays	bool (processPlace(part) || {}).ports || {}
+J0412	cond	added	card.js	19468	processValveWays	bool s.from === ref || s.to === ref
+J0413	cond	added	card.js	19469	processValveWays	bool !!seg && processMoves(flows.flows[seg.id])
+J0414	cond	added	card.js	19469	processValveWays	seg
+J0415	def	added	card.js	19474	processValveTexts	13 lines
+J0416	cond	moved	card.js	19475	processValveTexts	bool processPlace(p) || {}
+J0417	cond	added	card.js	19478	processValveTexts	ways.length
+J0418	cond	added	card.js	19479	processValveTexts	ways.some((w) => w.label === "assumed")
+J0419	cond	added	card.js	19482	processValveTexts	(p.kind === "diverter" ? flows.run.hp : flows.run.house) !== null
+J0420	cond	added	card.js	19482	processValveTexts	p.kind === "diverter"
+J0421	cond	added	card.js	19483	processValveTexts	p.kind === "diverter" && !flows.run.hpWatched
+J0422	cond	added	card.js	19499	processRunState	named === "dhw" || named === "space"
+J0423	cond	added	card.js	19500	processRunState	named === "idle"
+J0424	cond	added	card.js	19503	processRunState	bool (power || 0) > 0 || (heat || 0) > 0 || (coolingMode && (heat || 0) < 0)
+J0425	cond	added	card.js	19515	processRunState	!["space_circulation_pump_entity", "house_flow_meter_entity"].some(read.present)
+J0426	cond	added	card.js	19520	processRunState	bool named === "dhw" || (named !== "space" && !!opts.dhwActive && (supply === null || dhwTemp === null || supply > dhwTemp))
+J0427	cond	added	card.js	19522	processRunState	bool hp === true && charging && plant.parts.some((p) => p.kind === "diverter")
+J0428	cond	added	card.js	19523	processRunState	bool coolingMode && hp === true && !dhw
+J0429	cond	added	card.js	19532	processValveShare	bool read.temp("valve_outlet_temp_entity") ?? read.temp("house_supply_temp_entity")
+J0430	cond	added	card.js	19533	processValveShare	bool read.temp("house_return_temp_entity") ?? read.temp("floor_return_temp_entity")
+J0431	cond	added	card.js	19645	processGeometry	!row
+J0432	cond	added	card.js	19647	processGeometry	row.sub
+J0433	cond	added	card.js	19648	processGeometry	bool stacked[row.col] || 0
+J0434	cond	added	card.js	19649	processGeometry	bool stacked[row.col] || 0
+J0435	cond	added	card.js	19650	processGeometry	bool floorOf[row.band] || 0
+J0436	cond	added	card.js	19651	processGeometry	row.center
+J0437	cond	added	card.js	19651	processGeometry	bool centredW[row.col] || 0
+J0438	cond	added	card.js	19652	processGeometry	row.potable && row.potable.recirc && (part.ports || []).includes(row.potable.recirc)
+J0439	cond	added	card.js	19658	processGeometry	s.riserCol != null
+J0440	cond	added	card.js	19658	processGeometry	bool riserNeed[s.riserCol] || 0
+J0441	cond	added	card.js	19658	processGeometry	bool s.riserOrder || 0
+J0442	cond	added	card.js	19662	processGeometry	j.anchor && j.anchor.col != null && j.anchor.side === "right"
+J0443	cond	added	card.js	19663	processGeometry	bool jOrderNeed[j.anchor.col] || 0
+J0444	cond	added	card.js	19663	processGeometry	bool j.anchor.order || 0
+J0445	cond	added	card.js	19670	processGeometry	bool row && row.sideText && row.col === firstCol
+J0446	cond	added	card.js	19678	processGeometry	!usedCols.has(col)
+J0447	cond	added	card.js	19679	processGeometry	bool centredW[col] || 0
+J0448	cond	added	card.js	19680	processGeometry	bool riserNeed[col] || 0
+J0449	cond	added	card.js	19680	processGeometry	bool jOrderNeed[col] || 0
+J0450	cond	added	card.js	19681	processGeometry	needSlots > 0
+J0451	cond	added	card.js	19682	processGeometry	col === G.columns[G.columns.length - 2][0]
+J0452	cond	added	card.js	19683	processGeometry	hasSub.series
+J0453	cond	added	card.js	19683	processGeometry	hasSub.split
+J0454	cond	added	card.js	19699	processGeometry	bool floorOf[name] || 0
+J0455	cond	added	card.js	19701	processGeometry	footer
+J0456	cond	added	card.js	19713	processGeometry	row.center
+J0457	cond	added	card.js	19714	processGeometry	row.sub === "split" && hybridOn
+J0458	cond	added	card.js	19715	processGeometry	row.stack
+J0459	cond	added	card.js	19715	processGeometry	bool zoneAt[row.col] || 0
+J0460	cond	added	card.js	19716	processGeometry	row.stack
+J0461	def	added	card.js	19725	processGeometry.portCoord	14 lines
+J0462	cond	added	card.js	19729	processGeometry.portCoord	!box || !row || !row.ports[pname]
+J0463	cond	added	card.js	19737	processGeometry.portCoord	bool row.clear || 1
+J0464	def	added	card.js	19739	processGeometry.portX	1 lines
+J0465	cond	added	card.js	19739	processGeometry.portX	bool portCoord(ref) || { x: null }
+J0466	def	added	card.js	19741	processGeometry.clearX	1 lines
+J0467	cond	added	card.js	19741	processGeometry.clearX	p.face === "left"
+J0468	cond	added	card.js	19741	processGeometry.clearX	p.face === "right"
+J0469	def	added	card.js	19742	processGeometry.gutterX	8 lines
+J0470	cond	added	card.js	19744	processGeometry.gutterX	!c
+J0471	cond	added	card.js	19746	processGeometry.gutterX	bool riserNeed[col] || 0
+J0472	cond	added	card.js	19746	processGeometry.gutterX	bool jOrderNeed[col] || 0
+J0473	cond	added	card.js	19748	processGeometry.gutterX	bool order || 0
+J0474	def	added	card.js	19750	processGeometry.riserOf	5 lines
+J0475	cond	added	card.js	19751	processGeometry.riserOf	seg.riserCol === 0
+J0476	cond	added	card.js	19752	processGeometry.riserOf	seg.riserCol != null && cols[seg.riserCol]
+J0477	cond	added	card.js	19752	processGeometry.riserOf	bool seg.riserOrder || 0
+J0478	cond	added	card.js	19759	processGeometry	bool j.anchor || {}
+J0479	cond	added	card.js	19760	processGeometry	a.mode === "clear" && portCoord(a.ref)
+J0480	cond	added	card.js	19762	processGeometry	(a.mode === "colCenter" || a.mode === "xy") && a.ref
+J0481	cond	added	card.js	19763	processGeometry	bool portX(a.ref) ?? leadX
+J0482	cond	added	card.js	19764	processGeometry	a.col !== undefined && a.side === "right"
+J0483	cond	added	card.js	19765	processGeometry	bool a.order || 0
+J0484	def	added	card.js	19772	processGeometry.endX	8 lines
+J0485	cond	added	card.js	19773	processGeometry.endX	Object.hasOwn(jx, ref)
+J0486	cond	moved	card.js	19774	processGeometry.endX	ref === "cold"
+J0487	cond	added	card.js	19775	processGeometry.endX	ref === "taps"
+J0488	cond	added	card.js	19775	processGeometry.endX	bool portX(seg.from) ?? x
+J0489	cond	added	card.js	19778	processGeometry.endX	r != null && isSideFace(p)
+J0490	cond	added	card.js	19778	processGeometry.endX	p
+J0491	def	added	card.js	19786	processGeometry.pushBand	5 lines
+J0492	cond	added	card.js	19787	processGeometry.pushBand	!lane || !packSet.has(lane) || x1 == null || x2 == null
+J0493	cond	added	card.js	19789	processGeometry.pushBand	alt || hi - lo > 0 || s.fixedTrack != null
+J0494	cond	added	card.js	19789	processGeometry.pushBand	alt
+J0495	cond	added	card.js	19793	processGeometry	s.lane === PROCESS_LANE.south
+J0496	cond	added	card.js	19794	processGeometry	s.lane === PROCESS_LANE.south
+J0497	cond	added	card.js	19794	processGeometry	bool riserOf(s) ?? endX(s.to, s)
+J0498	cond	added	card.js	19803	processGeometry	bool (a.s.fixedTrack ?? 1) - (b.s.fixedTrack ?? 1) || (a.s.packOrder || 0) - (b.s.packOrder || 0) || a.lo - b.lo || a.hi - b.hi
+J0499	cond	added	card.js	19807	processGeometry	item.alt
+J0500	cond	added	card.js	19808	processGeometry	ft != null
+J0501	cond	added	card.js	19809	processGeometry	t < used.length && used[t].some((iv) => !(item.hi <= iv[0] || item.lo >= iv[1]))
+J0502	cond	added	card.js	19809	processGeometry	bool item.hi <= iv[0] || item.lo >= iv[1]
+J0503	cond	added	card.js	19812	processGeometry	used.length <= t
+J0504	cond	added	card.js	19814	processGeometry	!item.alt
+J0505	cond	added	card.js	19819	processGeometry	j.fixedTrack != null
+J0506	cond	added	card.js	19820	processGeometry	bool it.s.from === j.id || it.s.to === j.id
+J0507	cond	added	card.js	19821	processGeometry	hit
+J0508	cond	added	card.js	19821	processGeometry	hit.alt
+J0509	cond	added	card.js	19823	processGeometry	bool jTrack[j.id] || 0
+J0510	cond	added	card.js	19826	processGeometry	maxTracks === 0
+J0511	cond	added	card.js	19827	processGeometry	maxTracks === 0
+J0512	def	added	card.js	19842	processGeometry.trackY	7 lines
+J0513	cond	added	card.js	19845	processGeometry.trackY	b.tracks > 0
+J0514	cond	added	card.js	19847	processGeometry.trackY	bool track || 0
+J0515	cond	added	card.js	19854	processGeometry	bool j.anchor || {}
+J0516	cond	added	card.js	19855	processGeometry	bool jTrack[j.id] || 0
+J0517	cond	added	card.js	19856	processGeometry	a.yRef
+J0518	cond	added	card.js	19858	processGeometry	py
+J0519	def	added	card.js	19864	processGeometry.endPt	12 lines
+J0520	cond	moved	card.js	19865	processGeometry.endPt	jpos[ref]
+J0521	cond	added	card.js	19866	processGeometry.endPt	ref === "cold"
+J0522	cond	added	card.js	19867	processGeometry.endPt	ref === "taps"
+J0523	cond	added	card.js	19868	processGeometry.endPt	bool portAt(seg.from) || jpos[seg.from]
+J0524	cond	added	card.js	19869	processGeometry.endPt	p
+J0525	cond	added	card.js	19870	processGeometry.endPt	p
+J0526	cond	added	card.js	19881	processGeometry	!P || !Q
+J0527	cond	added	card.js	19884	processGeometry	s.route === "directH" || s.route === "directV"
+J0528	cond	added	card.js	19886	processGeometry	s.route === "underRowA" || s.route === "direct"
+J0529	cond	added	card.js	19887	processGeometry	bool rx ?? P.x
+J0530	cond	added	card.js	19888	processGeometry	s.route === "direct"
+J0531	cond	added	card.js	19890	processGeometry	s.route === "vhRiser"
+J0532	cond	added	card.js	19891	processGeometry	bool rx ?? Q.x
+J0533	cond	added	card.js	19892	processGeometry	bands.SL.h > 0
+J0534	cond	added	card.js	19894	processGeometry	s.route === "stepDrop"
+J0535	cond	added	card.js	19897	processGeometry	s.route === "stubHv"
+J0536	cond	added	card.js	19900	processGeometry	s.route === "hv"
+J0537	cond	added	card.js	19901	processGeometry	rx != null && P.face === "right"
+J0538	cond	added	card.js	19903	processGeometry	s.route === "vh"
+J0539	cond	added	card.js	19905	processGeometry	s.lane
+J0540	cond	added	card.js	19906	processGeometry	bool segTrack[s.id] || 0
+J0541	cond	added	card.js	19907	processGeometry	s.stubLeft
+J0542	cond	added	card.js	19907	processGeometry	isSideFace(P)
+J0543	cond	added	card.js	19907	processGeometry	bool rx ?? clearX(P)
+J0544	cond	added	card.js	19908	processGeometry	isSideFace(Q)
+J0545	cond	added	card.js	19908	processGeometry	bool rx ?? clearX(Q)
+J0546	cond	added	card.js	19909	processGeometry	s.lane2
+J0547	cond	added	card.js	19910	processGeometry	bool segTrack[`${s.id}:alt`] || 0
+J0548	cond	added	card.js	19911	processGeometry	rx != null
+J0549	cond	added	card.js	19914	processGeometry	P.junction && s.exit === "h"
+J0550	cond	added	card.js	19915	processGeometry	Q.junction && s.enter === "h"
+J0551	cond	added	card.js	19928	processGeometry	ends.taps
+J0552	cond	added	card.js	19967	processCrossings	hit && !jlist.some((j) => j.x === hit[0] && j.y === hit[1])
+J0553	cond	added	card.js	19985	processCross	inSpan(x, hp[0], hq[0]) && inSpan(y, vp[1], vq[1])
+J0554	def	added	card.js	19989	processRoundedPath	13 lines
+J0555	cond	added	card.js	19990	processRoundedPath	!pts.length
+J0556	cond	added	card.js	19996	processRoundedPath	r <= 0.5
+J0557	cond	added	card.js	19999	processRoundedPath	pts.length > 1
+J0558	def	added	card.js	20004	processBridgePaths	15 lines
+J0559	cond	added	card.js	20006	processBridgePaths	!hits.length
+J0560	cond	added	card.js	20011	processBridgePaths	bool a[1] === b[1] && h.y === a[1] && inSpan(h.x, a[0], b[0])
+J0561	cond	added	card.js	20012	processBridgePaths	bool a[0] === b[0] && h.x === a[0] && inSpan(h.y, a[1], b[1])
+J0562	cond	added	card.js	20013	processBridgePaths	horiz
+J0563	cond	added	card.js	20014	processBridgePaths	vert
+J0564	def	added	card.js	20021	processChevron	11 lines
+J0565	cond	added	card.js	20022	processChevron	Math.abs(m) < PROCESS_GRID.minFlowVis
+J0566	cond	added	card.js	20026	processChevron	bool run.len === longest || run.len >= PROCESS_STROKES.chevronRun
+J0567	cond	added	card.js	20027	processChevron	m < 0
+J0568	def	added	card.js	20034	processModeWidth	3 lines
+J0569	cond	added	card.js	20046	processLabelBoxes	!row || row.valve || row.title === "none"
+J0570	cond	added	card.js	20052	processLabelBoxes	bool row.titleAnchor || "middle"
+J0571	cond	added	card.js	20054	processLabelBoxes	bool row.abovePad || G.labelGap
+J0572	cond	added	card.js	20054	processLabelBoxes	row.aboveCaption && processCaption(part)
+J0573	cond	added	card.js	20055	processLabelBoxes	above
+J0574	cond	added	card.js	20056	processLabelBoxes	bool row.belowPad || G.labelGap
+J0575	const	widened	card.js	20069	PROCESS_STATUS_WORDS	{ heat_pump: ["process.unknown", "process.charging_hot_water", "process.running", "process.idle", "process.cooling", "process.cooling_mode"], cooling: ["process.running", "process.idle", "process.unknown"], wood_boiler: ["process.burning", "process.idle"], }
+J0576	def	added	card.js	20076	rgbToLch	8 lines
+J0577	cond	added	card.js	20077	rgbToLch	v > 10.31
+J0578	def	added	card.js	20086	lchToRgb	8 lines
+J0579	cond	added	card.js	20091	lchToRgb	v > 0.0031308
+J0580	cond	moved	card.js	20102	processRamp	darkMode
+J0581	cond	added	card.js	20103	processRamp	hi[2] < lo[2]
+J0582	const	widened	card.js	20118	PROCESS_PROBES	{ heat_pump: { out: "heat_pump_supply_temp_entity" }, hybrid_source: { out: "heat_pump_supply_temp_entity" }, diverter: { a: "heat_pump_supply_temp_entity", b: "heat_pump_supply_temp_entity" }, buffer: { top: "buffer_tank_temp_entity", mid: "buffer_tank_temp_entity", bottom: "buffer_tank_temp_entity", supply: "heat_pump_supply_temp_entity", return: "heat_pump_return_temp_entity", }, wood_tank: { t
+J0583	cond	added	card.js	20144	processSegTemp	part.role === "dhw_circulation"
+J0584	cond	added	card.js	20147	processSegTemp	bool key || []
+J0585	cond	added	card.js	20147	processSegTemp	bool t ?? read.temp(k)
+J0586	cond	added	card.js	20157	processStatus	flows.run.coolingMode
+J0587	cond	added	card.js	20159	processStatus	flows.run.cooling
+J0588	cond	added	card.js	20162	processStatus	part.kind === "cooling"
+J0589	cond	added	card.js	20164	processStatus	!flows.run.coolingMode
+J0590	cond	added	card.js	20165	processStatus	flows.run.cooling
+J0591	cond	added	card.js	20166	processStatus	flows.run.hp === null
+J0592	def	added	card.js	20176	processAlerts	13 lines
+J0593	cond	added	card.js	20178	processAlerts	part.kind === "heat_pump"
+J0594	cond	added	card.js	20179	processAlerts	read.on("heat_pump_defrost_entity")
+J0595	cond	added	card.js	20180	processAlerts	read.on("heat_pump_fault_entity")
+J0596	cond	added	card.js	20181	processAlerts	read.on("heat_pump_backup_heater_entity")
+J0597	cond	added	card.js	20182	processAlerts	read.on("heat_pump_capacity_limited_entity")
+J0598	cond	added	card.js	20183	processAlerts	part.kind === "dhw_tank"
+J0599	cond	added	card.js	20184	processAlerts	read.on("heat_pump_dhw_booster_entity")
+J0600	cond	added	card.js	20185	processAlerts	read.on("dhw_disinfection_switch_entity")
+J0601	cond	added	card.js	20192	processHero	text.length * PROCESS_GRID.heroW > room
+J0602	def	added	card.js	20201	processShort	1 lines
+J0603	cond	added	card.js	20201	processShort	Math.abs(v) < 100
+J0604	def	added	card.js	20204	processTankMean	1 lines
+J0605	cond	moved	card.js	20204	processTankMean	top === null
+J0606	cond	added	card.js	20204	processTankMean	bool bottom ?? top
+J0607	def	added	card.js	20207	processDomePath	5 lines
+J0608	const	widened	card.js	20214	PROCESS_SYMBOLS	{ buffer: (b, p, st) => (p.presence === "absent" ? processHeaderSvg(b) : processTankSvg(b, p, st)), wood_tank: (b, p, st) => processTankSvg(b, p, st), dhw_tank: (b, p, st) => processTankSvg(b, p, st), mixing_valve: (b, p, st) => processValveSvg(b, p, true, st), slab_shunt: (b, p, st) => processValveSvg(b, p, true, st), diverter: (b, p, st) => processValveSvg(b, p, false, st), pump: (b, p, st) => p
+J0609	cond	added	card.js	20228	PROCESS_SYMBOLS	st.cooling
+J0610	def	added	card.js	20239	processCoilPath	4 lines
+J0611	def	added	card.js	20249	processTankSvg.layer	1 lines
+J0612	cond	added	card.js	20250	processTankSvg	st.top === null
+J0613	cond	added	card.js	20257	processTankSvg	processTankHasCoil(p)
+J0614	cond	added	card.js	20258	processTankSvg	bool { tank_in_tank: `<rect class="pv-line" x="${b.x + 5}" y="${b.y + r + 4}" width="${b.w - 18}" height="${wall - G.capH - 4}" rx="6" />`, external_station: `<rect class="pv-eq" x="${b.x - 12}" y="${b.y + r + wall * 0.25}" width="8" height="${wall * 0.4}" rx="2" />`, custom: `<rect class="pv-header" x="${b.x + b.w * 0.25}" y="${b.y + b.h - r - G.capH - 12}" width="${b.w * 0.5}" height="8" rx="2" 
+J0615	cond	added	card.js	20274	processValveSvg	flowing
+J0616	cond	added	card.js	20275	processValveSvg	flowing
+J0617	cond	added	card.js	20280	processValveSvg	bool actuator && ways.length === 3 && p.kind === "mixing_valve"
+J0618	cond	moved	card.js	20283	processValveSvg	face === "left"
+J0619	cond	moved	card.js	20284	processValveSvg	face === "right"
+J0620	cond	added	card.js	20285	processValveSvg	face === "bottom"
+J0621	cond	added	card.js	20286	processValveSvg	face === "top"
+J0622	cond	added	card.js	20288	processValveSvg	actuator && ways.length === 4
+J0623	cond	added	card.js	20289	processValveSvg	is3Mix
+J0624	cond	added	card.js	20300	processPumpSvg	p.role === "boiler_charging"
+J0625	cond	added	card.js	20301	processPumpSvg	p.role === "dhw_circulation"
+J0626	cond	added	card.js	20322	processHeatPumpSvg	st.running
+J0627	cond	added	card.js	20332	processZoneSvg	p.emitter === "floor"
+J0628	cond	added	card.js	20334	processZoneSvg	i < 7
+J0629	const	widened	card.js	20342	PROCESS_READINGS	{ buffer: ["buffer_tank_temp_entity", null], wood_tank: ["wood_tank_top_entity", "wood_tank_bottom_entity"], dhw_tank: ["dhw_temp_entity", null], heat_pump: ["heat_pump_supply_temp_entity", "heat_pump_return_temp_entity"], }
+J0630	cond	added	card.js	20360	processSvgHtml	!b || !["buffer", "wood_tank", "dhw_tank"].includes(p.kind) || p.presence === "absent"
+J0631	cond	added	card.js	20365	processSvgHtml	tTop !== null
+J0632	cond	added	card.js	20368	processSvgHtml	bool tBot ?? tTop
+J0633	cond	added	card.js	20368	processSvgHtml	bool tBot ?? tTop
+J0634	def	added	card.js	20372	processSvgHtml.paint	4 lines
+J0635	cond	moved	card.js	20374	processSvgHtml.paint	t === null
+J0636	cond	added	card.js	20381	processSvgHtml	processMoves(m)
+J0637	cond	added	card.js	20382	processSvgHtml	s.from === "cold"
+J0638	cond	added	card.js	20383	processSvgHtml	bool S[s.side] || S.return
+J0639	cond	added	card.js	20385	processSvgHtml	still
+J0640	cond	added	card.js	20387	processSvgHtml	bridgeD
+J0641	cond	added	card.js	20389	processSvgHtml	!still
+J0642	cond	added	card.js	20393	processSvgHtml	still
+J0643	cond	added	card.js	20398	processSvgHtml	geom.boxes.cooling && geom.boxes.heat_pump
+J0644	cond	added	card.js	20404	processSvgHtml	bool PROCESS_READINGS[p.kind] || [null, null]
+J0645	cond	added	card.js	20405	processSvgHtml	keys[0]
+J0646	cond	added	card.js	20417	processSvgHtml	bool l.part === p.id && l.role === "status"
+J0647	cond	added	card.js	20420	processSvgHtml	status && sb
+J0648	cond	added	card.js	20426	processSvgHtml	["buffer", "wood_tank", "dhw_tank"].includes(p.kind) && p.presence !== "absent"
+J0649	cond	added	card.js	20427	processSvgHtml	keys[1]
+J0650	cond	added	card.js	20429	processSvgHtml	processTankHasCoil(p)
+J0651	cond	added	card.js	20430	processSvgHtml	t !== null && Math.abs(t) >= 100
+J0652	cond	added	card.js	20431	processSvgHtml	p.volume_l > 0
+J0653	cond	added	card.js	20434	processSvgHtml	p.kind === "heat_pump"
+J0654	cond	added	card.js	20436	processSvgHtml	kw === null
+J0655	cond	added	card.js	20441	processSvgHtml	p.kind === "buffer"
+J0656	cond	added	card.js	20443	processSvgHtml	p.kind === "dhw_tank"
+J0657	cond	added	card.js	20453	processSvgHtml	bool s.from === "cold" && geom.paths[s.id][0]
+J0658	cond	added	card.js	20453	processSvgHtml	bool s.to === "taps" && geom.paths[s.id].at(-1)
+J0659	cond	added	card.js	20458	processSvgHtml	mains
+J0660	cond	added	card.js	20460	processSvgHtml	geom.width <= G.compactMaxW
+J0661	def	added	card.js	20468	processPartBadges	35 lines
+J0662	cond	added	card.js	20470	processPartBadges	p.kind === "mixing_valve" && topo && topo.valve_mode
+J0663	cond	added	card.js	20473	processPartBadges	vt !== null
+J0664	cond	added	card.js	20476	processPartBadges	p.kind === "heat_pump"
+J0665	cond	added	card.js	20480	processPartBadges	hz !== null
+J0666	cond	added	card.js	20481	processPartBadges	cop !== null
+J0667	cond	added	card.js	20482	processPartBadges	bits.length
+J0668	cond	added	card.js	20486	processPartBadges	electric !== null
+J0669	cond	added	card.js	20493	processPartBadges	i === 1 && alerts.length > 2
+J0670	cond	added	card.js	20494	processPartBadges	p.kind === "dhw_tank"
+J0671	cond	added	card.js	20506	processHouseSvg	bool b.band === "A" && b.col === PROCESS_PLACE.zone.col
+J0672	cond	added	card.js	20507	processHouseSvg	!inside.length
+J0673	cond	added	card.js	20511	processHouseSvg	bool l.role === "title" && inside.some((b) => b.id === l.part)
+J0674	cond	added	card.js	20520	processPumpRunning	bool !!seg && processMoves(flows.flows[seg.id])
+J0675	def	added	card.js	20535	processBufferNote	4 lines
+J0676	cond	added	card.js	20536	processBufferNote	bool processPart(plant, "buffer") || {}
+J0677	cond	moved	card.js	20537	processBufferNote	key
+J0678	cond	added	card.js	20543	processCaption	part.presence === "absent"
+J0679	cond	added	card.js	20545	processCaption	part.kind === "dhw_tank"
+J0680	cond	added	card.js	20546	processCaption	part.exchanger
+J0681	cond	added	card.js	20547	processCaption	part.variant && part.variant !== "separate"
+J0682	def	added	card.js	20553	processCopTile	14 lines
+J0683	cond	added	card.js	20555	processCopTile	direct !== null
+J0684	cond	added	card.js	20557	processCopTile	flows.run.cooling
+J0685	cond	added	card.js	20559	processCopTile	power !== null && heat !== null && known
+J0686	cond	added	card.js	20560	processCopTile	["heat_pump_cop_entity", "heat_pump_power_entity", "heat_pump_thermal_power_entity"].some(read.silent)
+J0687	cond	added	card.js	20561	processCopTile	flows.run.cooling
+J0688	cond	added	card.js	20562	processCopTile	heat !== null
+J0689	cond	added	card.js	20562	processCopTile	flows.run.hp === false
+J0690	cond	added	card.js	20562	processCopTile	out.kw !== null
+J0691	cond	added	card.js	20564	processCopTile	bool read.present("heat_pump_cop_entity") || (read.present("heat_pump_power_entity") && (read.present("heat_pump_thermal_power_entity") || out.kw !== null && known))
+J0692	cond	added	card.js	20565	processCopTile	expected && why
+J0693	def	added	card.js	20573	processTilesHtml.gap	1 lines
+J0694	cond	added	card.js	20573	processTilesHtml.gap	keys.some(read.present)
+J0695	cond	added	card.js	20579	processTilesHtml	has("heat_pump")
+J0696	cond	added	card.js	20582	processTilesHtml	flows.run.cooling
+J0697	cond	added	card.js	20583	processTilesHtml	out.kw === null
+J0698	cond	added	card.js	20586	processTilesHtml	cop
+J0699	cond	added	card.js	20605	processStored	bool ["buffer", "wood_tank"].includes(p.kind) && p.volume_l > 0
+J0700	cond	added	card.js	20606	processStored	key
+J0701	cond	added	card.js	20610	processStored	!stores.length || !read.present("house_return_temp_entity")
+J0702	cond	added	card.js	20612	processStored	bool tr === null || stores.some((s) => read.present(s.key))
+J0703	cond	added	card.js	20613	processStored	silent
+J0704	def	added	card.js	20620	processRampBarHtml	5 lines
+J0705	def	added	card.js	20627	processBalanceStripHtml	19 lines
+J0706	def	added	card.js	20629	processBalanceStripHtml.push	8 lines
+J0707	cond	added	card.js	20630	processBalanceStripHtml.push	!seg
+J0708	cond	added	card.js	20631	processBalanceStripHtml.push	bool flows.flows[seg.id] || 0
+J0709	cond	added	card.js	20632	processBalanceStripHtml.push	bool flows.labels[seg.id] || "calculated"
+J0710	cond	added	card.js	20641	processBalanceStripHtml	bool flows.residualMax || 0
+J0711	cond	added	card.js	20659	processViewHtml	opts.stats === false
+J0712	cond	added	card.js	20663	processViewHtml	bool valves.length && L("process.legend_valves")
+J0713	cond	added	card.js	20663	processViewHtml	bool plant.parts.some((p) => p.volume_l > 0) && L("process.vessel_scale", { lo: PROCESS_VESSEL.lo, hi: PROCESS_VESSEL.hi })
+J0714	cond	added	card.js	20663	processViewHtml	bool typical && L("process.typical")
+J0715	def	added	card.js	20667	processPlanHtml	7 lines
+J0716	cond	added	card.js	20668	processPlanHtml	bool plan.hass || {}
+J0717	def	added	card.js	20676	processBetaHtml	1 lines
+J0718	cond	added	card.js	20682	processSwitchHtml	m === "process"
+J0719	def	added	card.js	20686	fitProcessHint	4 lines
+J0720	cond	added	card.js	20688	fitProcessHint	canvas
+J0721	cond	added	card.js	20730	plumbingDrawn	bool coupling.inlet || PLUMBING_CHOICES.pump_inlet[0]
+J0722	cond	added	card.js	20731	plumbingDrawn	bool draft.pump_inlet || oldInlet
+J0723	cond	added	card.js	20735	plumbingDrawn	newInlet !== oldInlet
+J0724	cond	added	card.js	20737	plumbingDrawn	hasBuf && (hasBuf.ports || []).includes("bottom")
+J0725	cond	added	card.js	20738	plumbingDrawn	bool p.side === "supply" && p.from_port === "heat_pump.out" && p.to_port === "dhw_tank.coil_in"
+J0726	def	added	card.js	20739	plumbingDrawn.mkP	5 lines
+J0727	cond	added	card.js	20741	plumbingDrawn.mkP	leg
+J0728	def	added	card.js	20744	plumbingDrawn.isReplacedRet	4 lines
+J0729	cond	added	card.js	20744	plumbingDrawn.isReplacedRet	bool p.side === "return" && ( ["j_inlet", "j_bottom_buf", "j_c", "j_ret_hp", "j_buf_bot", "j_hp_return"].some((t) => p.from_port === t || p.to_port === t) || (p.from_port === "j_return_mixing_valve" && ["mixing_valve.c", "wood_tank.bottom"].includes(p.to_port)) )
+J0730	cond	added	card.js	20745	plumbingDrawn.isReplacedRet	bool p.from_port === t || p.to_port === t
+J0731	def	added	card.js	20750	plumbingDrawn.emitFor	31 lines
+J0732	cond	added	card.js	20752	plumbingDrawn.emitFor	emitted.has(key)
+J0733	cond	added	card.js	20755	plumbingDrawn.emitFor	newInlet === "joining_pipe"
+J0734	cond	added	card.js	20756	plumbingDrawn.emitFor	src === "heat_pump" && dst === "buffer_tank"
+J0735	cond	added	card.js	20758	plumbingDrawn.emitFor	src === "buffer_tank" && dst === "mixing_valve"
+J0736	cond	added	card.js	20759	plumbingDrawn.emitFor	sepDhw
+J0737	cond	added	card.js	20762	plumbingDrawn.emitFor	src === "wood_tank" && dst === "mixing_valve"
+J0738	cond	added	card.js	20764	plumbingDrawn.emitFor	src === "heat_pump" && dst === "dhw_tank"
+J0739	cond	added	card.js	20768	plumbingDrawn.emitFor	sepDhw
+J0740	cond	added	card.js	20769	plumbingDrawn.emitFor	src === "heat_pump" && dst === "buffer_tank"
+J0741	cond	added	card.js	20771	plumbingDrawn.emitFor	sepDhw
+J0742	cond	added	card.js	20772	plumbingDrawn.emitFor	src === "buffer_tank" && dst === "mixing_valve"
+J0743	cond	added	card.js	20774	plumbingDrawn.emitFor	src === "wood_tank" && dst === "mixing_valve"
+J0744	cond	added	card.js	20776	plumbingDrawn.emitFor	src === "heat_pump" && dst === "dhw_tank"
+J0745	cond	added	card.js	20782	plumbingDrawn	isReplacedRet(p)
+J0746	cond	added	card.js	20786	plumbingDrawn	newInlet === "joining_pipe"
+J0747	cond	added	card.js	20788	plumbingDrawn	sepDhw
+J0748	cond	added	card.js	20789	plumbingDrawn	sepDhw
+J0749	cond	added	card.js	20792	plumbingDrawn	bool !dropJ.has(j.id) && !["j_return_mixing_valve", "j_supply_mixing_valve"].includes(j.id)
+J0750	cond	added	card.js	20984	SetupPage.pickerModel	isUnset(this.pickerChoice)
+J0751	cond	added	card.js	21109	SetupPage.slotLive	hasNoState(st)
+J0752	cond	added	card.js	21139	SetupPage.solarFallback	v === null
+J0753	def	added	card.js	21231	SetupPage.persistTank	3 lines
+J0754	cond	added	card.js	21237	SetupPage.storedLayout	bool setupTopology(this.host.plan) || {}
+J0755	cond	added	card.js	21280	SetupPage.attach	bool setupTopology(this.host.plan) || {}
+J0756	cond	added	card.js	21282	SetupPage.attach	tank === "dhw"
+J0757	def	moved	card.js	21357	SetupPage.attach.onEscape	9 lines
+J0758	cond	added	card.js	21358	SetupPage.attach.onEscape	ev.key !== "Escape" || !this.pickerKey
+J0759	cond	added	card.js	21360	SetupPage.attach.onEscape	ev.preventDefault
+J0760	cond	added	card.js	21436	SetupPage.attach.assign	isUnset(chose)
+J0761	cond	added	card.js	21946	LayoutEditor.toggle	bool setupTopology(this.host.plan) || {}
+J0762	cond	added	card.js	22004	LayoutEditor.evaluate	bool setupTopology(this.host.plan) || {}
+J0763	cond	added	card.js	22018	LayoutEditor.evaluate	!entry.valid
+J0764	cond	added	card.js	22022	LayoutEditor.evaluate	same
+J0765	cond	added	card.js	22025	LayoutEditor.evaluate	same
+J0766	const	added	card.js	22445	CONFIG_CHECKS	{ hours: { // The bound `errors.cfg_hours` states and the editor's number selector // pins (`min: 1` in `_schema`). R7-D5-02 (#1458): `hours <= 0` admitted 0.5. ok: (v) => { const hours = Number(v); return Number.isFinite(hours) && !(hours < 1 || hours > 168); }, error: "errors.cfg_hours", }, currency: { ok: (v) => typeof v === "string" && /^[A-Za-z]{3}$/.test(v.trim()), error: "errors.cfg_currenc
+J0767	cond	added	card.js	22451	CONFIG_CHECKS	bool Number.isFinite(hours) && !(hours < 1 || hours > 168)
+J0768	cond	added	card.js	22456	CONFIG_CHECKS	bool typeof v === "string" && /^[A-Za-z]{3}$/.test(v.trim())
+J0769	def	added	card.js	22462	isRefused	1 lines
+J0770	cond	added	card.js	22462	isRefused	bool v !== undefined && !CONFIG_CHECKS[key].ok(v)
+J0771	def	added	card.js	22464	refusedValues	5 lines
+J0772	cond	added	card.js	22466	refusedValues	bool config || {}
+J0773	cond	added	card.js	22499	parseConfig	!CONFIG_CHECKS.hours.ok(cfg.hours)
+J0774	cond	added	card.js	22506	parseConfig	cfg.currency !== undefined
+J0775	cond	added	card.js	22507	parseConfig	!CONFIG_CHECKS.currency.ok(cfg.currency)
+J0776	def	added	card.js	22529	adoptHass	4 lines
+J0777	cond	moved	card.js	22531	adoptHass	bool hass && hass.language
+J0778	class	added	card.js	22537	PlanCard	41 lines
+J0779	def	moved	card.js	22538	PlanCard.constructor	8 lines
+J0780	def	moved	card.js	22547	PlanCard.set hass	8 lines
+J0781	def	moved	card.js	22556	PlanCard.get hass	3 lines
+J0782	def	moved	card.js	22561	PlanCard.get config	3 lines
+J0783	def	moved	card.js	22565	PlanCard._maybeRender	8 lines
+J0784	cond	moved	card.js	22566	PlanCard._maybeRender	!this._config || !this._hass
+J0785	cond	moved	card.js	22568	PlanCard._maybeRender	!force && sig === this._sig
+J0786	def	added	card.js	22574	PlanCard._onHass	1 lines
+J0787	def	added	card.js	22576	PlanCard._onNewSignature	1 lines
+J0788	def	added	card.js	22694	HeatpumpOptimizerCard._onHass	8 lines
+J0789	cond	moved	card.js	22695	HeatpumpOptimizerCard._onHass	hass && typeof hass.loadBackendTranslation === "function" && this._exceptionsLang !== hass.language
+J0790	def	added	card.js	22912	HeatpumpOptimizerCard._onNewSignature	3 lines
+J0791	cond	added	card.js	23252	HeatpumpOptimizerCard._chartBlock	expanded
+J0792	cond	added	card.js	23284	HeatpumpOptimizerCard._savingsPageHtml	bool st && st.state === "unavailable"
+J0793	cond	added	card.js	23285	HeatpumpOptimizerCard._savingsPageHtml	unread
+J0794	cond	added	card.js	23426	HeatpumpOptimizerCard._setupPageHtml	isAdmin(this._hass)
+J0795	cond	added	card.js	23569	HeatpumpOptimizerCard._onPointerMove	onLeft
+J0796	cond	added	card.js	23571	HeatpumpOptimizerCard._onPointerMove	ttWidth > room
+J0797	cond	added	card.js	23575	HeatpumpOptimizerCard._onPointerMove	bool tt.offsetWidth || ttWidth
+J0798	cond	added	card.js	23577	HeatpumpOptimizerCard._onPointerMove	onLeft
+J0799	cond	added	card.js	23582	HeatpumpOptimizerCard._onPointerMove	bool (wrap && rect.top - wrap.getBoundingClientRect().top) || 0
+J0800	cond	added	card.js	23583	HeatpumpOptimizerCard._onPointerMove	bool rect.height || Infinity
+J0801	cond	added	card.js	23583	HeatpumpOptimizerCard._onPointerMove	bool tt.offsetHeight || 0
+J0802	const	added	card.js	23719	PROCESS_CARD_OPTIONS	["title", "space_entity", "show_stats"]
+J0803	const	added	card.js	23723	PROCESS_CARD_STYLE	`<style> :host { display: block; height: 100%; } ha-card { display: block; box-sizing: border-box; height: 100%; overflow: auto; } .pv-canvas { overflow-x: auto; } .pv-svg { min-width: 840px; } .pv-svg.pv-compact { min-width: 570px; } :host([data-offscreen]) .pv-dots { animation: none; } </style>`
+J0804	class	added	card.js	23732	HeatpumpOptimizerProcessCard	109 lines
+J0805	def	moved	card.js	23733	HeatpumpOptimizerProcessCard.constructor	9 lines
+J0806	def	moved	card.js	23743	HeatpumpOptimizerProcessCard.setConfig	5 lines
+J0807	cond	added	card.js	23744	HeatpumpOptimizerProcessCard.setConfig	config && typeof config === "object"
+J0808	def	moved	card.js	23749	HeatpumpOptimizerProcessCard.getCardSize	3 lines
+J0809	def	added	card.js	23754	HeatpumpOptimizerProcessCard.getGridOptions	3 lines
+J0810	def	moved	card.js	23758	HeatpumpOptimizerProcessCard.getStubConfig	3 lines
+J0811	def	moved	card.js	23762	HeatpumpOptimizerProcessCard.getConfigElement	3 lines
+J0812	def	moved	card.js	23766	HeatpumpOptimizerProcessCard.connectedCallback	13 lines
+J0813	cond	added	card.js	23767	HeatpumpOptimizerProcessCard.connectedCallback	this._observers.length
+J0814	cond	added	card.js	23768	HeatpumpOptimizerProcessCard.connectedCallback	typeof ResizeObserver !== "undefined"
+J0815	cond	added	card.js	23771	HeatpumpOptimizerProcessCard.connectedCallback	typeof IntersectionObserver !== "undefined"
+J0816	cond	added	card.js	23773	HeatpumpOptimizerProcessCard.connectedCallback	entries[entries.length - 1].isIntersecting
+J0817	def	moved	card.js	23780	HeatpumpOptimizerProcessCard.disconnectedCallback	6 lines
+J0818	def	moved	card.js	23788	HeatpumpOptimizerProcessCard._signature	15 lines
+J0819	cond	added	card.js	23790	HeatpumpOptimizerProcessCard._signature	topo !== this._topo.value
+J0820	cond	added	card.js	23791	HeatpumpOptimizerProcessCard._signature	bool this._hass.states || {}
+J0821	cond	added	card.js	23792	HeatpumpOptimizerProcessCard._signature	bool (topo && topo.slots) || []
+J0822	cond	added	card.js	23793	HeatpumpOptimizerProcessCard._signature	bool entity && states[entity]
+J0823	cond	added	card.js	23794	HeatpumpOptimizerProcessCard._signature	st
+J0824	cond	added	card.js	23794	HeatpumpOptimizerProcessCard._signature	bool st.attributes || {}
+J0825	cond	added	card.js	23797	HeatpumpOptimizerProcessCard._signature	topo
+J0826	def	added	card.js	23805	HeatpumpOptimizerProcessCard._sensorState	3 lines
+J0827	cond	added	card.js	23806	HeatpumpOptimizerProcessCard._sensorState	bool planState(this.plan, "space") || {}
+J0828	def	added	card.js	23809	HeatpumpOptimizerProcessCard._bodyHtml	7 lines
+J0829	cond	added	card.js	23811	HeatpumpOptimizerProcessCard._bodyHtml	topo && Array.isArray(topo.slots)
+J0830	cond	added	card.js	23813	HeatpumpOptimizerProcessCard._bodyHtml	[undefined, "unavailable", "unknown"].includes(this._sensorState())
+J0831	cond	added	card.js	23814	HeatpumpOptimizerProcessCard._bodyHtml	phase
+J0832	def	moved	card.js	23817	HeatpumpOptimizerProcessCard._render	23 lines
+J0833	cond	added	card.js	23820	HeatpumpOptimizerProcessCard._render	bool this._config.title ?? L("process.mode_process")
+J0834	cond	added	card.js	23822	HeatpumpOptimizerProcessCard._render	shell !== this._shell
+J0835	cond	added	card.js	23833	HeatpumpOptimizerProcessCard._render	body === this._body
+J0836	cond	added	card.js	23835	HeatpumpOptimizerProcessCard._render	bool root.querySelector(".pv-canvas") || {}
+J0837	cond	added	card.js	23837	HeatpumpOptimizerProcessCard._render	scrolled
+J0838	def	added	card.js	23858	HeatpumpOptimizerCardEditor.get cardTag	3 lines
+J0839	cond	added	card.js	23865	HeatpumpOptimizerCardEditor.setConfig	JSON.stringify(config) !== this._sent
+J0840	cond	added	card.js	23885	HeatpumpOptimizerCardEditor._schema	bool (this._hass && this._hass.states) || {}
+J0841	def	added	card.js	23886	HeatpumpOptimizerCardEditor._schema.planEntity	8 lines
+J0842	cond	added	card.js	23889	HeatpumpOptimizerCardEditor._schema.planEntity	ids.length
+J0843	cond	added	card.js	23975	HeatpumpOptimizerCardEditor._upgrade	Object.prototype.hasOwnProperty.call(STRINGS.en, k)
+J0844	def	added	card.js	23980	HeatpumpOptimizerCardEditor._show	6 lines
+J0845	cond	added	card.js	23983	HeatpumpOptimizerCardEditor._show	bool this._draft || {}
+J0846	cond	added	card.js	24000	HeatpumpOptimizerCardEditor._onValueChanged	bool config.type || `custom:${this.cardTag}`
+J0847	cond	added	card.js	24026	HeatpumpOptimizerCardEditor._onValueChanged	key in CONFIG_CHECKS && v[key] !== "" && isRefused(key, v[key])
+J0848	cond	added	card.js	24028	HeatpumpOptimizerCardEditor._onValueChanged	isRefused(key, config[key])
+J0849	class	added	card.js	24065	HeatpumpOptimizerProcessCardEditor	9 lines
+J0850	def	added	card.js	24066	HeatpumpOptimizerProcessCardEditor.get cardTag	3 lines
+J0851	def	moved	card.js	24070	HeatpumpOptimizerProcessCardEditor._schema	3 lines
+J0852	def	added	card.js	24076	defineCard	16 lines
+J0853	cond	added	card.js	24078	defineCard	!previous
+J0854	cond	moved	card.js	24081	defineCard	previous.cardVersion !== CARD_VERSION
+J0855	cond	moved	card.js	24085	defineCard	bool previous.cardVersion || "unknown"
+J0856	cond	added	card.js	24100		!customElements.get(PROCESS_EDITOR_TAG)

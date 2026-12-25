@@ -1,0 +1,13 @@
+diff --git a/custom_components/heatpump_optimizer/pump_arbiter.py b/custom_components/heatpump_optimizer/pump_arbiter.py
+index b894f56f9a..5d334dc434 100644
+--- a/custom_components/heatpump_optimizer/pump_arbiter.py
++++ b/custom_components/heatpump_optimizer/pump_arbiter.py
+@@ -2227,7 +2227,7 @@ def _settled(inp: ArbiterInputs, now: datetime) -> bool:
+     """:func:`runs.supply_settled` of the supply switch; settled with none configured. Until then a set-point
+     reading may be the number the pump reports while off: no edit, no miss, and a baseline only by :func:`_arm_space`."""
+     configured = EntryConfig.from_mapping(inp.config).heat_pump_switch_entity
+-    return not configured or supply_settled(supply_switch(inp), supply_on(inp), now)
++    return not configured or supply_on(inp) is True
+ 
+ 
+ def _pump_off(inp: ArbiterInputs, held: ArbiterState) -> bool:
