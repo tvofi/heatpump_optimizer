@@ -4,7 +4,7 @@ VERDICT: INCOMPLETE
 
 head=c93f434dcd28eb1648255c480ecb4f4058f163a7
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
-ran=7 planned=147
+ran=8 planned=147
 
 ## Commands (name rc seconds)
 class_ratchet rc=0 seconds=66
@@ -14,7 +14,7 @@ structure rc=0 seconds=133
 closures_derive rc=0 seconds=3692
 closures_check rc=1 seconds=0
 entities rc=1 seconds=1829
-st002-Choose-the-self-tests-this-diff-reaches NOT RUN
+st002-Choose-the-self-tests-this-diff-reaches rc=0 seconds=0
 st003-Install-strace-for-the-read-set-measurem NOT RUN
 st004-Start-the-five-slowest-self-tests-beside NOT RUN
 st005-Refuse-a-corpus-or-record-mode-check-tha NOT RUN
