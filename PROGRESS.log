@@ -16,3 +16,4 @@
 1798226541 HB alive
 1798226757 HB waits for done-tb16
 1798226870 CKPT DONE ciproxy-tb16-final VERDICT: PASS (ref ciproxy/tb16-final 8ce13b68) snapshot 9a6965b5ec7a
+1798226874 DONE finished
