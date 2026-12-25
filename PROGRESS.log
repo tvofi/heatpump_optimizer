@@ -6,3 +6,4 @@
 1798169851 CKPT features_plan running, waiting snapshot d29b56eab31c
 1798170129 CKPT features_plan running, waiting snapshot fa3d4e15a2aa
 1798170348 CKPT features_plan finished; extracting failure summary for RESULT.md snapshot a81e5ac832c2
+1798170359 CKPT waiting on extractor summary snapshot 4dfde39ff3d7
