@@ -11,5 +11,6 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/arch_score_head.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/entities.py: NOT RUN
 
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
+The script was ended from outside; what is marked NOT RUN did not run.
 BOX: missing memory (a command was killed with signal 9)
 VERDICT: INCOMPLETE
