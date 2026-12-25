@@ -1,0 +1,110 @@
+diff --git a/custom_components/heatpump_optimizer/duty_legs.py b/custom_components/heatpump_optimizer/duty_legs.py
+index 6045d9b900..006bc5bf3f 100644
+--- a/custom_components/heatpump_optimizer/duty_legs.py
++++ b/custom_components/heatpump_optimizer/duty_legs.py
+@@ -411,10 +411,6 @@ def served_heating(
+     return space
+ 
+ 
+-#: How many times :func:`serve_solved` re-solves around the steps it bars before it only clears them.
+-_SERVED_ROUNDS = 3
+-
+-
+ def serve_solved(
+     space: np.ndarray, bounds: list[tuple[float, float]], dhw_kw: np.ndarray, floor: float | None,
+     rule: LegRule, around: Callable[[np.ndarray, list[tuple[float, float]]], np.ndarray],
+@@ -424,13 +420,11 @@ def serve_solved(
+     Which steps the arbiter collapses to hot water depends on the solved levels, so they are read off
+     the solution. Each is barred, a forced-on pin's too, and ``around`` re-solves the levels between
+     the bars, which only grow. The plan and bounds themselves where every draw is served."""
+-    for _ in range(_SERVED_ROUNDS):
+-        served = served_heating(space, dhw_kw, floor, rule)
+-        if served is space:
+-            return space, bounds
+-        bounds = [(0.0, 0.0) if off else b for b, off in zip(bounds, served != space)]
+-        space = around(served, bounds)
+-    return served_heating(space, dhw_kw, floor, rule), bounds
++    served = served_heating(space, dhw_kw, floor, rule)
++    if served is space:
++        return space, bounds
++    bounds = [(0.0, 0.0) if off else b for b, off in zip(bounds, served != space)]
++    return served_heating(around(served, bounds), dhw_kw, floor, rule), bounds
+ 
+ 
+ def availability(
+diff --git a/custom_components/heatpump_optimizer/fd_gradient.py b/custom_components/heatpump_optimizer/fd_gradient.py
+index 6dc03320bc..88b230d727 100644
+--- a/custom_components/heatpump_optimizer/fd_gradient.py
++++ b/custom_components/heatpump_optimizer/fd_gradient.py
+@@ -1,47 +1,12 @@
+ """The solver's batched finite-difference gradient: scipy's own 2-point rule, one batch per point (#97).
+-
+-Also the reuse of a descent already run on one batch objective (:func:`run_once`).
+ """
+ from __future__ import annotations
+ 
+-import copy
+-import pickle
+ from collections.abc import Callable
+-from functools import partial
+-from hashlib import sha256
+ from typing import Any
+-from weakref import WeakKeyDictionary
+ 
+ import numpy as np
+ 
+-#: Each batch objective's answers, which die with the function.
+-_DESCENTS_RUN: WeakKeyDictionary[Any, dict[bytes, Any]] = WeakKeyDictionary()
+-
+-
+-def run_once(
+-    minimize: Callable[..., Any], batch: Callable[..., Any] | None, fun: Callable[..., Any],
+-    x0: np.ndarray, **settings: Any,
+-) -> Any:
+-    """``minimize(fun, x0, **settings)``, run once per distinct input on ``batch``'s function.
+-
+-    The answers are stored under that function, one solve's objective closure,
+-    and die with it. The key holds what a partial binds, ``x0`` and every setting.
+-    What the closure reads besides must stay constant while it lives. A caller
+-    that cannot promise that passes no ``batch``.
+-    """
+-    if batch is None:
+-        return minimize(fun, x0, **settings)
+-    func: Any = batch
+-    bound: Any = None
+-    if isinstance(batch, partial):
+-        func, bound = batch.func, (batch.args, batch.keywords)
+-    done = _DESCENTS_RUN.setdefault(func, {})
+-    key = sha256(pickle.dumps((bound, x0, settings))).digest()
+-    if key not in done:
+-        done[key] = minimize(fun, x0, **settings)
+-        done[key].pop("hess_inv", None)  # scipy's step history, most of the answer's size and read by no caller
+-    return copy.deepcopy(done[key])
+-
+ 
+ def batch_fd_gradient(
+     batch_objective: Callable[..., Any],
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index ad9d89f0a1..1a0dde97e2 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -69,7 +69,7 @@ from .drift import utc_step_starts
+ from .ledger import savings_pct
+ from .plan_slots import restate_dhw_cost
+ from .entry_config import EntryConfig
+-from .fd_gradient import batch_fd_gradient as _batch_fd_gradient, run_once as _run_once
++from .fd_gradient import batch_fd_gradient as _batch_fd_gradient
+ from .manual_plan import _pin_is_free
+ from .comfort_floor import mark_room_floor, raised_floor
+ from .payload import (
+@@ -1559,8 +1559,8 @@ def _lbfgsb_run(
+             batch_objective, bounds, _LBFGSB_FD_EPS, memo,
+         )
+         jac = True
+-    return _run_once(  # ``memo`` marks a run whose objective is fixed: not one moving a start
+-        _scoped_minimize, batch_objective if jac and memo is not None else None, fun, x0, args=args, jac=jac, method="L-BFGS-B", bounds=bounds,
++    return _scoped_minimize(
++        fun, x0, args=args, jac=jac, method="L-BFGS-B", bounds=bounds,
+         options={"maxiter": maxiter, "ftol": 1e-6, "eps": _LBFGSB_FD_EPS},
+     )
+ 

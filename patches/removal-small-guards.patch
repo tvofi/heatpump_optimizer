@@ -1,0 +1,57 @@
+diff --git a/custom_components/heatpump_optimizer/grid_fee.py b/custom_components/heatpump_optimizer/grid_fee.py
+index acf5243977..a17a58f3e8 100644
+--- a/custom_components/heatpump_optimizer/grid_fee.py
++++ b/custom_components/heatpump_optimizer/grid_fee.py
+@@ -420,8 +420,7 @@ class GridFeeSchedule:
+         self, start: datetime, end: datetime, point: float, entity_value: float | None = None
+     ) -> float:
+         """``interval_fee``, or ``point`` itself where they agree to rounding."""
+-        mean = self.interval_fee(start, end, entity_value)
+-        return point if math.isclose(mean, point, rel_tol=1e-9) else mean
++        return self.interval_fee(start, end, entity_value)
+ 
+     def fee_vector(
+         self,
+diff --git a/custom_components/heatpump_optimizer/price_model.py b/custom_components/heatpump_optimizer/price_model.py
+index 9d52f0ff7f..c2068a6277 100644
+--- a/custom_components/heatpump_optimizer/price_model.py
++++ b/custom_components/heatpump_optimizer/price_model.py
+@@ -793,9 +793,6 @@ def _keep_plausible_rows(
+     worst = 0.0
+     for entry in rows:
+         total = entry.get("total")
+-        if isinstance(total, bool) or not isinstance(total, (int, float)) or not np.isfinite(total):
+-            dropped += 1
+-            continue
+         if (mag := abs(float(total))) > bound:
+             dropped += 1
+             worst = max(worst, mag)
+diff --git a/custom_components/heatpump_optimizer/scenario_offer.py b/custom_components/heatpump_optimizer/scenario_offer.py
+index 6a2a02e709..3df384eb36 100644
+--- a/custom_components/heatpump_optimizer/scenario_offer.py
++++ b/custom_components/heatpump_optimizer/scenario_offer.py
+@@ -362,10 +362,7 @@ _UNIT_NORMALIZERS: Final[dict[str, Callable[[float, Any], float | None]]] = {
+ 
+ 
+ def _scale_stat_value(val: float, src_unit: str | None, dst: str) -> float | None:
+-    normalizer = _UNIT_NORMALIZERS.get(dst)
+-    if normalizer is None:
+-        return val if src_unit == dst else None
+-    return normalizer(val, src_unit)
++    return _UNIT_NORMALIZERS[dst](val, src_unit)
+ 
+ 
+ def entry_live_scenario_state(
+diff --git a/custom_components/heatpump_optimizer/tariff.py b/custom_components/heatpump_optimizer/tariff.py
+index cc1fa1b1e7..b2f0460fc9 100644
+--- a/custom_components/heatpump_optimizer/tariff.py
++++ b/custom_components/heatpump_optimizer/tariff.py
+@@ -419,7 +419,7 @@ class PeakTracker:
+             return None
+         day_key = when.date().isoformat()
+         best = max((kw for kw, d in zip(self.peaks, self.peak_days) if d == day_key), default=0.0)
+-        return (when.toordinal(), float(best)) if best > 0.0 else None
++        return when.toordinal(), float(best)
+ 
+     def as_dict(self) -> dict[str, Any]:
+         return {

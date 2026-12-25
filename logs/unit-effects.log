@@ -1,0 +1,21 @@
+fee '06-22 = 0.60' interval 15 min offset 0: intervals wrong 0/96, worst 0.000 SEK/kWh, day at 1 kW 9.600 against 9.600
+fee '06-22 = 0.60' interval 30 min offset 0: intervals wrong 0/48, worst 0.000 SEK/kWh, day at 1 kW 9.600 against 9.600
+fee '06-22 = 0.60' interval 30 min offset 10: intervals wrong 2/48, worst 0.200 SEK/kWh, day at 1 kW 9.600 against 9.600
+fee '06-22 = 0.60' interval 60 min offset 20: intervals wrong 2/24, worst 0.200 SEK/kWh, day at 1 kW 9.600 against 9.600
+fee '06:20-22:10 = 0.60' interval 15 min offset 0: intervals wrong 2/96, worst 0.400 SEK/kWh, day at 1 kW 9.450 against 9.500
+fee '06:20-22:10 = 0.60' interval 30 min offset 0: intervals wrong 2/48, worst 0.400 SEK/kWh, day at 1 kW 9.600 against 9.500
+fee '06:20-22:10 = 0.60' interval 30 min offset 10: intervals wrong 1/48, worst 0.400 SEK/kWh, day at 1 kW 9.300 against 9.500
+fee '06:20-22:10 = 0.60' interval 60 min offset 20: intervals wrong 1/24, worst 0.100 SEK/kWh, day at 1 kW 9.600 against 9.500
+one price row at 1e+06: status optimal, cost at the true prices 31.06 against 31.06, room min 16.90 against 16.90, room max 21.00 against 21.00, savings % 99.99616035345926 against 50.61743621595729, published cost 31.059
+one price row at 1e+300: status optimal, cost at the true prices 31.06 against 31.06, room min 16.90 against 16.90, room max 21.00 against 21.00, savings % 100.0 against 50.61743621595729, published cost 31.059
+one price row at -1000: status optimal, cost at the true prices 32.73 against 31.06, room min 17.01 against 16.90, room max 21.00 against 21.00, savings % None against 50.61743621595729, published cost -1469
+one price row at -1e+06: status optimal, cost at the true prices 32.73 against 31.06, room min 17.01 against 16.90, room max 21.00 against 21.00, savings % None against 50.61743621595729, published cost -1.49997e+06
+statistic 3500.0 Wh -> kWh 3.5
+statistic 68.0 °F -> °C 20.0
+statistic 1500.0 W -> kW 1.5
+statistic 3.0 BTU -> kWh None
+minute mean against FeeRule.coverage, '06-22 = 0.60': 1500 intervals over both clock changes, worst difference 2.11e-15 SEK/kWh, us per call 115 against 12
+minute mean against FeeRule.coverage, '06:20-22:10 = 0.60': 1500 intervals over both clock changes, worst difference 3.13e-15 SEK/kWh, us per call 117 against 13
+minute mean against FeeRule.coverage, '22:30-05:45 = 0.31': 1500 intervals over both clock changes, worst difference 1.78e-15 SEK/kWh, us per call 109 against 12
+minute mean against FeeRule.coverage, 'mon-fri 07-20 = 0.5': 1500 intervals over both clock changes, worst difference 1.89e-15 SEK/kWh, us per call 94 against 6
+legs of exactly 5 minutes read as a difference of a cumulative sum: 112/5664 fall under the bound without the tolerance, 0 with it

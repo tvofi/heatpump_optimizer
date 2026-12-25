@@ -1,0 +1,480 @@
+optimizer.py	245	def	_committed_ends	added	_committed_ends
+optimizer.py	251	cond	_committed_ends	moved	opt.config.start_price > 0
+optimizer.py	254	def	_relaxed_plans	changed	_relaxed_plans
+optimizer.py	271	def	_relaxed_plans.descend	added	descend
+optimizer.py	300	def	_leg_rule	changed	_leg_rule
+optimizer.py	676	def	_best_runs	changed	_best_runs
+optimizer.py	709	def	_commit_runs	changed	_commit_runs
+optimizer.py	740	def	_served_space	added	_served_space
+optimizer.py	744	def	_served_space.around	added	around
+optimizer.py	745	cond	_served_space.around	moved	_engaged(opt)
+optimizer.py	747	cond	_served_space.around	added	solved is None
+optimizer.py	1188	def	_pump_unreachable	changed	_pump_unreachable
+optimizer.py	1338	def	_thermostat_demand	changed	_thermostat_demand
+optimizer.py	1519	def	_lbfgsb_run	changed	_lbfgsb_run
+optimizer.py	1563	cond	_lbfgsb_run	added	jac
+optimizer.py	1563	cond	_lbfgsb_run	added	memo is not None
+optimizer.py	1742	class	_Descents	added	_Descents
+optimizer.py	1753	def	_Descents.__init__	changed	__init__
+optimizer.py	1755	cond	_Descents.__init__	moved	_bounds_supported_by_batch(bounds)
+optimizer.py	1755	cond	_Descents.__init__	added	free is None
+optimizer.py	1755	cond	_Descents.__init__	moved	law is None
+optimizer.py	1758	def	_Descents.run	added	run
+optimizer.py	1760	cond	_Descents.run	moved	True
+optimizer.py	1763	cond	_Descents.run	added	self.batch is self.law
+optimizer.py	1767	cond	_Descents.run	moved	seen is None
+optimizer.py	1768	cond	_Descents.run	added	free == self.objective(res.x, *args)
+optimizer.py	1773	def	_with_continuation	added	_with_continuation
+optimizer.py	1788	cond	_with_continuation	added	opt.model.params.two_zone_enabled
+optimizer.py	1815	def	_multi_start_minimize	changed	_multi_start_minimize
+optimizer.py	1904	cond	_multi_start_minimize	added	ended
+optimizer.py	1920	def	_with_buffer_exo	changed	_with_buffer_exo
+optimizer.py	1924	cond	_with_buffer_exo	added	dhw_power_kw is None
+optimizer.py	1929	def	_combi_dhw_exo	changed	_combi_dhw_exo
+optimizer.py	1947	cond	_combi_dhw_exo	added	space_kw is None
+optimizer.py	1962	def	_combi_flux_exchange	changed	_combi_flux_exchange
+optimizer.py	1986	def	_combi_flux_exchange.net_under	changed	net_under
+optimizer.py	2012	def	_combi_flux_exchange.short	changed	short
+optimizer.py	2014	cond	_combi_flux_exchange.short	added	model.params.cop_partload_derate
+optimizer.py	2093	def	_walk_inputs	changed	_walk_inputs
+optimizer.py	2195	def	_better_objective	changed	_better_objective
+optimizer.py	2198	cond	_better_objective	added	plan.status.startswith('failed')
+optimizer.py	2311	def	_capped_value	added	_capped_value
+optimizer.py	2314	cond	_capped_value	moved	cap is not None
+optimizer.py	2432	def	classify_space_steps	changed	classify_space_steps
+optimizer.py	2460	cond	classify_space_steps	moved	IdleContext()
+optimizer.py	2460	cond	classify_space_steps	moved	idle
+optimizer.py	2461	cond	classify_space_steps	added	beside.other is None
+optimizer.py	2480	cond	classify_space_steps	added	sunny[i]
+optimizer.py	2487	cond	classify_space_steps	added	harsher[i]
+optimizer.py	2487	cond	classify_space_steps	added	prices[i] <= cheap_cut < dearest
+optimizer.py	2500	class	EndGap	added	EndGap
+optimizer.py	2633	def	_dhw_reason_list	changed	_dhw_reason_list
+optimizer.py	2689	class	OptimizationResult	changed	OptimizationResult
+optimizer.py	2874	class	OptimizationConfig	changed	OptimizationConfig
+optimizer.py	3005	def	OptimizationConfig.from_mapping	changed	from_mapping
+optimizer.py	3049	def	OptimizationConfig.in_force_at	added	in_force_at
+optimizer.py	3051	cond	OptimizationConfig.in_force_at	added	self.away_until is None
+optimizer.py	3051	cond	OptimizationConfig.in_force_at	moved	when is None
+optimizer.py	3051	cond	OptimizationConfig.in_force_at	added	when.timestamp() >= self.away_until.timestamp()
+optimizer.py	3064	def	OptimizationConfig.get_temp_bounds	changed	get_temp_bounds
+optimizer.py	3070	cond	OptimizationConfig.get_temp_bounds	moved	day
+optimizer.py	3071	cond	OptimizationConfig.get_temp_bounds	moved	day
+optimizer.py	3071	cond	OptimizationConfig.get_temp_bounds	added	self.unwidened_min_temp is not None
+optimizer.py	3119	class	_Horizon	changed	_Horizon
+optimizer.py	3303	class	SolveLimits	changed	SolveLimits
+optimizer.py	3593	def	_refill_law	changed	_refill_law
+optimizer.py	3611	def	_bought_back	changed	_bought_back
+optimizer.py	3631	def	_terminal_row_cost	changed	_terminal_row_cost
+optimizer.py	3670	def	_terminal_row_cost.row_cost	changed	row_cost
+optimizer.py	3685	cond	_terminal_row_cost.row_cost	added	refill is None
+optimizer.py	3694	class	HeatPumpOptimizer	changed	HeatPumpOptimizer
+optimizer.py	4153	def	HeatPumpOptimizer._zone_setpoints	changed	_zone_setpoints
+optimizer.py	4166	def	HeatPumpOptimizer._build_result	changed	_build_result
+optimizer.py	4288	def	HeatPumpOptimizer._co_optimize	changed	_co_optimize
+optimizer.py	4333	cond	HeatPumpOptimizer._co_optimize	added	np.any((dhw_power > 1e-06) & (space_power > 1e-06))
+optimizer.py	4333	cond	HeatPumpOptimizer._co_optimize	added	self.model.params.cop_partload_derate
+optimizer.py	4334	cond	HeatPumpOptimizer._co_optimize	moved	shared
+optimizer.py	4348	cond	HeatPumpOptimizer._co_optimize	added	candidate_status.startswith('failed')
+optimizer.py	4457	def	HeatPumpOptimizer._peak_billing	changed	_peak_billing
+optimizer.py	4647	def	HeatPumpOptimizer.optimize	changed	optimize
+optimizer.py	4792	def	HeatPumpOptimizer.optimize._solve	changed	_solve
+optimizer.py	4982	cond	HeatPumpOptimizer.optimize	moved	result.dhw_temp_trajectory
+optimizer.py	4982	cond	HeatPumpOptimizer.optimize	added	self._dhw_requirement is None
+optimizer.py	5070	def	HeatPumpOptimizer._build_comfort_bounds	changed	_build_comfort_bounds
+optimizer.py	5082	cond	HeatPumpOptimizer._build_comfort_bounds	moved	()
+optimizer.py	5082	cond	HeatPumpOptimizer._build_comfort_bounds	added	step_times
+optimizer.py	5144	def	HeatPumpOptimizer._publish_breach_reports	changed	_publish_breach_reports
+optimizer.py	5190	def	HeatPumpOptimizer._solve_space	changed	_solve_space
+optimizer.py	5340	def	HeatPumpOptimizer._tighten_buffer_caps	changed	_tighten_buffer_caps
+optimizer.py	5365	cond	HeatPumpOptimizer._tighten_buffer_caps	moved	getattr(result, 'dhw_power_schedule', None)
+optimizer.py	5365	cond	HeatPumpOptimizer._tighten_buffer_caps	added	np.zeros_like(schedule)
+optimizer.py	5367	cond	HeatPumpOptimizer._tighten_buffer_caps	added	dhw.any()
+optimizer.py	5553	def	HeatPumpOptimizer._solve_objectives	changed	_solve_objectives
+optimizer.py	5584	def	HeatPumpOptimizer._solve_objectives._space_traj	changed	_space_traj
+optimizer.py	5594	def	HeatPumpOptimizer._solve_objectives.objective	changed	objective
+optimizer.py	5651	def	HeatPumpOptimizer._solve_objectives.objective_batch	changed	objective_batch
+optimizer.py	5705	def	HeatPumpOptimizer._optimize_space_only	changed	_optimize_space_only
+optimizer.py	5764	cond	HeatPumpOptimizer._optimize_space_only	moved	()
+optimizer.py	5764	cond	HeatPumpOptimizer._optimize_space_only	moved	h.extra_starts
+optimizer.py	5895	def	HeatPumpOptimizer._optimize_with_dhw	changed	_optimize_with_dhw
+optimizer.py	5999	def	HeatPumpOptimizer._optimize_with_dhw.arm_through	changed	arm_through
+optimizer.py	6020	cond	HeatPumpOptimizer._optimize_with_dhw.arm_through	added	self.model.params.cop_partload_derate
+optimizer.py	6220	def	HeatPumpOptimizer._buffer_charge_ceiling	changed	_buffer_charge_ceiling
+optimizer.py	6254	def	HeatPumpOptimizer._buffer_charge_ceiling.net	changed	net
+optimizer.py	6273	def	HeatPumpOptimizer._deferred_energy_cost	changed	_deferred_energy_cost
+optimizer.py	6334	cond	HeatPumpOptimizer._deferred_energy_cost	added	mixing_valve.buffer_modelled(p.two_zone_enabled, p.mixing_valve_mode)
+optimizer.py	6337	cond	HeatPumpOptimizer._deferred_energy_cost	added	'buffer' in caps
+optimizer.py	6339	cond	HeatPumpOptimizer._deferred_energy_cost	added	mixing_valve.buffer_modelled(p.two_zone_enabled, p.mixing_valve_mode)
+optimizer.py	6391	def	HeatPumpOptimizer._compute_baseline_power	changed	_compute_baseline_power
+optimizer.py	6474	def	HeatPumpOptimizer._settle_horizon	changed	_settle_horizon
+optimizer.py	6505	def	HeatPumpOptimizer._start_gap_cost	changed	_start_gap_cost
+optimizer.py	6537	def	HeatPumpOptimizer._stored_thermal_energy	changed	_stored_thermal_energy
+optimizer.py	6572	cond	HeatPumpOptimizer._stored_thermal_energy	added	mixing_valve.buffer_modelled(p.two_zone_enabled, p.mixing_valve_mode)
+optimizer.py	6574	cond	HeatPumpOptimizer._stored_thermal_energy	added	mixing_valve.buffer_modelled(p.two_zone_enabled, p.mixing_valve_mode)
+optimizer.py	6612	def	HeatPumpOptimizer._power_to_setpoints	changed	_power_to_setpoints
+optimizer.py	6687	def	HeatPumpOptimizer._idle_action	changed	_idle_action
+optimizer.py	6701	def	HeatPumpOptimizer.get_current_action	changed	get_current_action
+dhw_planner.py	293	class	_DhwPlanContext	changed	_DhwPlanContext
+dhw_planner.py	389	class	DhwPlanner	changed	DhwPlanner
+dhw_planner.py	399	def	DhwPlanner.__init__	changed	__init__
+dhw_planner.py	416	def	DhwPlanner.beside	added	beside
+dhw_planner.py	418	cond	DhwPlanner.beside	added	beside_kw is None
+dhw_planner.py	444	def	DhwPlanner._baseline_dhw_economics	changed	_baseline_dhw_economics
+dhw_planner.py	669	def	DhwPlanner._dhw_legionella_ceilings	changed	_dhw_legionella_ceilings
+dhw_planner.py	867	def	DhwPlanner._dhw_planner_draws	changed	_dhw_planner_draws
+dhw_planner.py	890	def	DhwPlanner._dhw_window_floors	changed	_dhw_window_floors
+dhw_planner.py	994	def	DhwPlanner._build_dhw_requirements	changed	_build_dhw_requirements
+dhw_planner.py	1023	cond	DhwPlanner._build_dhw_requirements	added	(beside_kw := beside_series(derate, space_demand, h.n_steps)) is not None
+dhw_planner.py	1023	cond	DhwPlanner._build_dhw_requirements	added	self._beside_kw is None
+dhw_planner.py	1335	def	DhwPlanner._plan_dhw_min_cost	changed	_plan_dhw_min_cost
+dhw_planner.py	1421	cond	DhwPlanner._plan_dhw_min_cost	moved	space_demand is None
+dhw_planner.py	1429	cond	DhwPlanner._plan_dhw_min_cost	added	self._beside_kw is None
+dhw_planner.py	1561	def	DhwPlanner._dhw_plan_temps	changed	_dhw_plan_temps
+dhw_planner.py	1583	def	DhwPlanner._dhw_extend_temps	added	_dhw_extend_temps
+dhw_planner.py	1610	def	DhwPlanner._repair_dhw_floor	changed	_repair_dhw_floor
+dhw_planner.py	1793	def	DhwPlanner._clamp_dhw_to_capacity	changed	_clamp_dhw_to_capacity
+dhw_planner.py	1896	def	DhwPlanner._apply_dhw_min_run	changed	_apply_dhw_min_run
+dhw_planner.py	1984	def	DhwPlanner._dhw_raise_fits	changed	_dhw_raise_fits
+dhw_planner.py	2017	def	DhwPlanner._plan_dhw_cheapest_first	changed	_plan_dhw_cheapest_first
+duty_legs.py	43	const	LEG_TOLERANCE_MINUTES	added	LEG_TOLERANCE_MINUTES = 1e-06
+duty_legs.py	53	class	LegRule	changed	LegRule
+duty_legs.py	83	def	short_of	added	short_of
+duty_legs.py	140	def	_split	changed	_split
+duty_legs.py	214	def	_with_minimums	changed	_with_minimums
+duty_legs.py	382	def	unserved_heating	added	unserved_heating
+duty_legs.py	392	cond	unserved_heating	added	rule.served
+duty_legs.py	403	def	served_heating	added	served_heating
+duty_legs.py	409	cond	served_heating	added	(unserved := unserved_heating(space, dhw_kw, floor, rule)).any()
+duty_legs.py	415	const	_SERVED_ROUNDS	added	_SERVED_ROUNDS = 3
+duty_legs.py	418	def	serve_solved	added	serve_solved
+duty_legs.py	429	cond	serve_solved	added	served is space
+duty_legs.py	431	cond	serve_solved	moved	off
+price_model.py	58	const	MAX_ABS_PRICE_SEK_PER_KWH	added	MAX_ABS_PRICE_SEK_PER_KWH = 1000.0
+price_model.py	61	def	price_bound	added	price_bound
+price_model.py	783	def	_keep_plausible_rows	added	_keep_plausible_rows
+price_model.py	796	cond	_keep_plausible_rows	added	isinstance(total, (int, float))
+price_model.py	796	cond	_keep_plausible_rows	added	isinstance(total, bool)
+price_model.py	796	cond	_keep_plausible_rows	moved	np.isfinite(total)
+price_model.py	799	cond	_keep_plausible_rows	added	(mag := abs(float(total))) > bound
+price_model.py	814	def	known_prices_for	added	known_prices_for
+price_model.py	823	cond	known_prices_for	moved	step_starts
+price_model.py	824	cond	known_prices_for	added	(ts := comparable_ts(entry.get('starts_at'), step_starts[0], local_fn=local_fn)) is not None
+price_model.py	825	cond	known_prices_for	added	(value := finite_float(entry.get('total'))) is not None
+price_model.py	831	cond	known_prices_for	moved	idx is None
+price_model.py	837	def	covers_now	added	covers_now
+price_model.py	844	def	prices_from_tibber_payload	changed	prices_from_tibber_payload
+price_model.py	875	cond	prices_from_tibber_payload	added	(total := _raw_value(row)) is not None
+price_model.py	876	cond	prices_from_tibber_payload	added	(start := _raw_start(row)) is not None
+price_model.py	909	def	apply_price_adjustments	changed	apply_price_adjustments
+price_model.py	932	def	prices_from_entity_attributes	changed	prices_from_entity_attributes
+price_model.py	950	cond	prices_from_entity_attributes	added	normalize_price_per_kwh(1.0, unit)
+price_model.py	967	cond	prices_from_entity_attributes	moved	currency
+price_model.py	967	cond	prices_from_entity_attributes	added	declared_currency(unit, attrs)
+price_model.py	970	cond	prices_from_entity_attributes	added	adjusted
+price_model.py	975	def	prices_from_entity_state	changed	prices_from_entity_state
+price_model.py	997	def	series_error	added	series_error
+price_model.py	1000	cond	series_error	added	isinstance(parsed, PriceFailure)
+price_model.py	1030	def	pull_prices	changed	pull_prices
+tariff.py	201	class	PeakTracker	changed	PeakTracker
+tariff.py	327	def	PeakTracker.window_snapshot	changed	window_snapshot
+tariff.py	394	def	PeakTracker.threshold_kw	changed	threshold_kw
+tariff.py	413	cond	PeakTracker.threshold_kw	moved	when is not None
+tariff.py	414	cond	PeakTracker.threshold_kw	added	today is not None
+tariff.py	416	def	PeakTracker.today_peak	added	today_peak
+tariff.py	418	cond	PeakTracker.today_peak	moved	tariff.distinct_days
+tariff.py	421	cond	PeakTracker.today_peak	added	d == day_key
+tariff.py	422	cond	PeakTracker.today_peak	added	best > 0.0
+tariff.py	767	def	_logistic_weights	added	_logistic_weights
+tariff.py	779	def	_rows_with_positive	added	_rows_with_positive
+tariff.py	784	def	_tie_blend	added	_tie_blend
+tariff.py	798	def	_smooth_topk_sum	changed	_smooth_topk_sum
+tariff.py	840	def	_smooth_topk_sum_batch	changed	_smooth_topk_sum_batch
+tariff.py	899	class	PeakBilling	changed	PeakBilling
+tariff.py	922	def	_window_thresholds	added	_window_thresholds
+tariff.py	924	cond	_window_thresholds	moved	bill.distinct_days
+tariff.py	924	cond	_window_thresholds	added	bill.today_peak is None
+tariff.py	924	cond	_window_thresholds	added	bill.window_days is None
+tariff.py	955	def	threshold_excess	changed	threshold_excess
+tariff.py	975	def	_peak_excess	changed	_peak_excess
+tariff.py	1014	def	_plateau_aware_topk_sum_batch	changed	_plateau_aware_topk_sum_batch
+tariff.py	1026	cond	_plateau_aware_topk_sum_batch	added	x.shape[1] <= k
+tariff.py	1032	cond	_plateau_aware_topk_sum_batch	added	need.size
+tariff.py	1039	def	_plateau_aware_topk_sum	changed	_plateau_aware_topk_sum
+tariff.py	1049	cond	_plateau_aware_topk_sum	added	s.size <= k
+tariff.py	1052	cond	_plateau_aware_topk_sum	added	w
+tariff.py	1057	def	_descent_topk_sum	added	_descent_topk_sum
+tariff.py	1068	def	_descent_topk_sum_batch	added	_descent_topk_sum_batch
+tariff.py	1154	def	peak_cost_smooth	changed	peak_cost_smooth
+tariff.py	1186	cond	peak_cost_smooth	moved	hinge_kw is None
+tariff.py	1246	def	_day_peaks_batch	changed	_day_peaks_batch
+tariff.py	1270	def	peak_cost_batch	changed	peak_cost_batch
+tariff.py	1317	cond	peak_cost_batch	moved	hinge_kw is None
+grid_fee.py	104	def	_mode_of	added	_mode_of
+grid_fee.py	108	def	reads_entity	added	reads_entity
+grid_fee.py	198	class	FeeRule	changed	FeeRule
+grid_fee.py	218	def	FeeRule.coverage	added	coverage
+grid_fee.py	220	cond	FeeRule.coverage	added	start.tzinfo
+grid_fee.py	220	cond	FeeRule.coverage	moved	timezone.utc
+grid_fee.py	221	cond	FeeRule.coverage	added	t.tzinfo
+grid_fee.py	221	cond	FeeRule.coverage	added	tz
+grid_fee.py	223	cond	FeeRule.coverage	added	total_s <= 0.0
+grid_fee.py	224	cond	FeeRule.coverage	added	self.applies(start)
+grid_fee.py	233	cond	FeeRule.coverage	added	day.month in self.months
+grid_fee.py	233	cond	FeeRule.coverage	added	lo < hi
+grid_fee.py	233	cond	FeeRule.coverage	added	self.months is None
+grid_fee.py	234	cond	FeeRule.coverage	added	day.weekday() in self.days
+grid_fee.py	234	cond	FeeRule.coverage	added	self.days is None
+grid_fee.py	240	def	_segment_covered_seconds	added	_segment_covered_seconds
+grid_fee.py	249	cond	_segment_covered_seconds	added	local.utcoffset() == last.utcoffset()
+grid_fee.py	255	def	_day_covered_seconds	added	_day_covered_seconds
+grid_fee.py	259	cond	_day_covered_seconds	moved	hours is None
+grid_fee.py	265	cond	_day_covered_seconds	added	hi < lo
+grid_fee.py	311	def	parse_rules	changed	parse_rules
+grid_fee.py	353	class	GridFeeSchedule	changed	GridFeeSchedule
+grid_fee.py	362	def	GridFeeSchedule.from_config	changed	from_config
+grid_fee.py	411	def	GridFeeSchedule.interval_fee	added	interval_fee
+grid_fee.py	415	cond	GridFeeSchedule.interval_fee	added	self.mode != MODE_RULES
+grid_fee.py	419	def	GridFeeSchedule.settled_fee	added	settled_fee
+grid_fee.py	424	cond	GridFeeSchedule.settled_fee	added	math.isclose(mean, point, rel_tol=1e-09)
+grid_fee.py	426	def	GridFeeSchedule.fee_vector	changed	fee_vector
+grid_fee.py	449	cond	GridFeeSchedule.fee_vector	moved	when.tzinfo is None
+fd_gradient.py	18	const	_DESCENTS_RUN	added	_DESCENTS_RUN: WeakKeyDictionary[Any, dict[bytes, Any]] = WeakKeyDictionary()
+fd_gradient.py	21	def	run_once	added	run_once
+fd_gradient.py	32	cond	run_once	added	batch is None
+fd_gradient.py	36	cond	run_once	added	isinstance(batch, partial)
+fd_gradient.py	40	cond	run_once	added	key not in done
+fd_gradient.py	46	def	batch_fd_gradient	added	batch_fd_gradient
+fd_gradient.py	97	cond	batch_fd_gradient	moved	f0 is None
+fd_gradient.py	98	cond	batch_fd_gradient	moved	free.any()
+fd_gradient.py	98	cond	batch_fd_gradient	moved	lead == 0
+fd_gradient.py	101	cond	batch_fd_gradient	moved	f0 is None
+fd_gradient.py	106	def	_fd_steps	moved	_fd_steps
+fd_gradient.py	140	def	_fd_rows	moved	_fd_rows
+fd_gradient.py	150	def	_fd_divide	moved	_fd_divide
+published_plan.py	27	cond		moved	TYPE_CHECKING
+published_plan.py	32	def	plain_types	added	plain_types
+published_plan.py	38	cond	plain_types	moved	isinstance(value, dict)
+published_plan.py	40	cond	plain_types	moved	isinstance(value, (list, tuple))
+published_plan.py	42	cond	plain_types	moved	isinstance(value, np.ndarray)
+published_plan.py	44	cond	plain_types	moved	isinstance(value, np.generic)
+published_plan.py	49	def	dhw_confidence_band	added	dhw_confidence_band
+published_plan.py	67	cond	dhw_confidence_band	added	accuracy.has_lead_history()
+published_plan.py	72	cond	dhw_confidence_band	moved	value is None
+published_plan.py	88	def	plan_views	added	plan_views
+published_plan.py	102	cond	plan_views	moved	n
+published_plan.py	105	def	plan_views.series	moved	series
+published_plan.py	109	cond	plan_views.series	moved	idx < len(values)
+published_plan.py	109	cond	plan_views.series	moved	values
+published_plan.py	122	cond	plan_views	moved	zones is not None
+published_plan.py	123	cond	plan_views	moved	zones is not None
+published_plan.py	157	def	plan_views.at	moved	at
+published_plan.py	158	cond	plan_views.at	moved	index < len(values)
+published_plan.py	158	cond	plan_views.at	moved	values
+published_plan.py	205	cond	plan_views	moved	result.valve_target_schedule
+published_plan.py	221	def	solved_payload	added	solved_payload
+published_plan.py	236	cond	solved_payload	moved	zones is not None
+published_plan.py	237	cond	solved_payload	moved	zones is not None
+published_plan.py	240	cond	solved_payload	moved	result.dhw_power_schedule
+published_plan.py	244	cond	solved_payload	moved	result.dhw_temp_trajectory
+published_plan.py	279	cond	solved_payload	added	idx < len(result.dhw_power_schedule)
+published_plan.py	279	cond	solved_payload	moved	result.dhw_power_schedule
+published_plan.py	288	cond	solved_payload	moved	idx < len(result.displace_schedule)
+published_plan.py	288	cond	solved_payload	moved	result.displace_schedule
+published_plan.py	301	cond	solved_payload	added	[0.0] * n_steps
+published_plan.py	301	cond	solved_payload	moved	result.solar_gain_trajectory
+published_plan.py	307	cond	solved_payload	moved	'why_now' in current_action
+published_plan.py	312	def	unsolved_payload	added	unsolved_payload
+plan_breach.py	26	const	NOTICE_ABOVE_K	added	NOTICE_ABOVE_K: Final = 0.5
+plan_breach.py	28	const	_AT_CEILING_KW	added	_AT_CEILING_KW: Final = 0.02
+plan_breach.py	31	const	CAUSE_QUIET_OFF	added	CAUSE_QUIET_OFF: Final = 'quiet_off'
+plan_breach.py	34	const	_FIGURE	added	_FIGURE: Final = {'space': 'power_cap_breach_c', 'dhw': 'dhw_floor_breach_c'}
+plan_breach.py	35	const	_CAUSES	added	_CAUSES: Final = {'space': 'power_cap_breach_causes', 'dhw': 'dhw_floor_breach_causes'}
+plan_breach.py	36	const	ISSUES	added	ISSUES: Final = {'space': 'plan_below_comfort_floor', 'dhw': 'plan_below_hot_water_floor'}
+plan_breach.py	39	class	FloorBreach	added	FloorBreach
+plan_breach.py	51	class	Limits	added	Limits
+plan_breach.py	61	def	_held_by	added	_held_by
+plan_breach.py	63	cond	_held_by	added	limits.off_steps is not None
+plan_breach.py	63	cond	_held_by	added	limits.off_steps[step]
+plan_breach.py	63	cond	_held_by	added	step < len(limits.off_steps)
+plan_breach.py	65	cond	_held_by	added	limits.caps_kw is None
+plan_breach.py	65	cond	_held_by	added	step >= len(limits.caps_kw)
+plan_breach.py	68	cond	_held_by	added	cap >= limits.max_kw - _AT_CEILING_KW
+plan_breach.py	70	cond	_held_by	moved	0.0
+plan_breach.py	70	cond	_held_by	added	cap >= (limits.floor_kw or 0.0)
+plan_breach.py	70	cond	_held_by	added	limits.floor_kw
+plan_breach.py	70	cond	_held_by	added	planned_kw < cap - _AT_CEILING_KW
+plan_breach.py	72	cond	_held_by	added	limits.cap_reasons is None
+plan_breach.py	75	def	_binding	added	_binding
+plan_breach.py	81	cond	_binding	added	float(np.max(gaps)) <= 0.0
+plan_breach.py	81	cond	_binding	added	gaps.size
+plan_breach.py	83	cond	_binding	moved	blocked
+plan_breach.py	87	cond	_binding	added	held.size
+plan_breach.py	88	cond	_binding	added	(by := _held_by(i, float(planned_kw[i]), limits)) is not None
+plan_breach.py	91	def	publish_causes	added	publish_causes
+plan_breach.py	101	cond	publish_causes	added	np.zeros_like(space)
+plan_breach.py	101	cond	publish_causes	moved	result.dhw_power_schedule
+plan_breach.py	103	cond	publish_causes	added	gaps is None
+plan_breach.py	106	cond	publish_causes	added	causes
+plan_breach.py	111	def	breach_of	added	breach_of
+plan_breach.py	117	cond	breach_of	moved	data
+plan_breach.py	117	cond	breach_of	added	data.get('mode') not in SOLVING_MODES
+plan_breach.py	119	cond	breach_of	moved	data.get('predictive_info')
+plan_breach.py	119	cond	breach_of	moved	{}
+plan_breach.py	121	cond	breach_of	added	isinstance(figure, float)
+plan_breach.py	126	cond	breach_of	added	isinstance(causes, list)
+plan_breach.py	130	def	notice	added	notice
+plan_breach.py	136	cond	notice	added	breach is None
+plan_breach.py	136	cond	notice	added	breach['floor_breach_c'] <= NOTICE_ABOVE_K
+plan_breach.py	139	cond	notice	added	len(causes) == 1
+whatif.py	154	class	WhatIfState	changed	WhatIfState
+whatif.py	221	def	job_key	added	job_key
+whatif.py	231	except	job_key	added	(pickle.PicklingError, TypeError, AttributeError)
+whatif.py	237	def	steady_pair	changed	steady_pair
+whatif.py	262	cond	steady_pair	moved	key is None
+whatif.py	266	def	mold_floors_for	added	mold_floors_for
+whatif.py	268	cond	mold_floors_for	moved	np.isfinite(room)
+whatif.py	268	cond	mold_floors_for	moved	rh is None
+whatif.py	268	cond	mold_floors_for	moved	room is None
+whatif.py	277	class	WhatIfSnapshot	added	WhatIfSnapshot
+whatif.py	295	def	WhatIfSnapshot.capped_mold_floors	added	capped_mold_floors
+whatif.py	296	cond	WhatIfSnapshot.capped_mold_floors	added	self.mold_floors is None
+whatif.py	299	def	build_snapshot	added	build_snapshot
+whatif.py	307	cond	build_snapshot	added	config.mold_guard_enabled
+manual_plan.py	38	cond		moved	TYPE_CHECKING
+manual_plan.py	83	def	_coerce_awareness	changed	_coerce_awareness
+manual_plan.py	92	cond	_coerce_awareness	moved	res is None
+manual_plan.py	100	def	_parse_dt	changed	_parse_dt
+manual_plan.py	102	cond	_parse_dt	added	isinstance(value, (datetime, str))
+manual_plan.py	108	cond	_parse_dt	moved	parsed is None
+manual_plan.py	169	class	FixedPins	added	FixedPins
+manual_plan.py	178	class	ManualOverride	changed	ManualOverride
+manual_plan.py	207	def	ManualOverride.expiry_reply	added	expiry_reply
+manual_plan.py	210	cond	ManualOverride.expiry_reply	added	self.requested_expires_at is not None
+manual_plan.py	218	def	ManualOverride.channel_pins	changed	channel_pins
+manual_plan.py	269	def	ManualOverride.record_solve	added	record_solve
+manual_plan.py	275	cond	ManualOverride.record_solve	added	[0.0] * len(result.timestamps)
+manual_plan.py	275	cond	ManualOverride.record_solve	moved	result.dhw_power_schedule
+manual_plan.py	277	cond	ManualOverride.record_solve	moved	()
+manual_plan.py	277	cond	ManualOverride.record_solve	added	self.channel_pins(channel, result.timestamps)
+manual_plan.py	278	cond	ManualOverride.record_solve	added	heats
+manual_plan.py	278	cond	ManualOverride.record_solve	added	pin == PIN_ON
+manual_plan.py	282	def	ManualOverride.judge_now	added	judge_now
+manual_plan.py	297	cond	ManualOverride.judge_now	moved	pins is None
+manual_plan.py	300	cond	ManualOverride.judge_now	added	any((t < space_floor for t in zones))
+manual_plan.py	300	cond	ManualOverride.judge_now	added	space == PIN_OFF
+manual_plan.py	300	cond	ManualOverride.judge_now	added	zones
+manual_plan.py	301	cond	ManualOverride.judge_now	added	bool(dhw_below_min)
+manual_plan.py	301	cond	ManualOverride.judge_now	added	dhw == PIN_OFF
+manual_plan.py	303	cond	ManualOverride.judge_now	moved	cold
+manual_plan.py	307	cond	ManualOverride.judge_now	added	cold_room
+manual_plan.py	308	cond	ManualOverride.judge_now	added	cold_tank
+manual_plan.py	308	cond	ManualOverride.judge_now	added	dhw_below_min is None
+manual_plan.py	312	def	ManualOverride.state_at	added	state_at
+manual_plan.py	314	cond	ManualOverride.state_at	added	mode == MODE_OFF
+manual_plan.py	314	cond	ManualOverride.state_at	added	self.is_expired(solve_now)
+manual_plan.py	342	def	ManualOverride.from_dict	changed	from_dict
+manual_plan.py	355	cond	ManualOverride.from_dict	added	expires_at is None
+manual_plan.py	372	def	build_override	changed	build_override
+manual_plan.py	392	cond	build_override	added	expires_ref is None
+manual_plan.py	410	cond	build_override	added	requested is not None
+manual_plan.py	421	cond	build_override	added	_instant(_slots[-1][0]) > _instant(cap)
+manual_plan.py	440	def	apply_fixed_pin	added	apply_fixed_pin
+manual_plan.py	450	cond	apply_fixed_pin	added	pins.space == PIN_OFF
+manual_plan.py	451	cond	apply_fixed_pin	added	pins.dhw == PIN_ON
+manual_plan.py	451	cond	apply_fixed_pin	added	pins.dhw_due
+manual_plan.py	456	cond	apply_fixed_pin	added	hot_water
+manual_plan.py	460	cond	apply_fixed_pin	added	pins.space == PIN_ON
+manual_plan.py	462	cond	apply_fixed_pin	added	pins.dhw == PIN_OFF
+manual_plan.py	467	def	space_held	added	space_held
+manual_plan.py	469	cond	space_held	moved	action
+manual_plan.py	469	cond	space_held	moved	{}
+manual_plan.py	470	cond	space_held	added	a.get('power_normalized')
+manual_plan.py	470	cond	space_held	added	a.get('space_reason') == REASON_MANUAL
+manual_plan.py	470	cond	space_held	added	mode in (MODE_COMFORT, MODE_BOOST)
+manual_plan.py	473	def	fixed_duty	added	fixed_duty
+manual_plan.py	479	cond	fixed_duty	moved	action
+manual_plan.py	479	cond	fixed_duty	moved	{}
+manual_plan.py	480	cond	fixed_duty	added	space_held(mode, a)
+manual_plan.py	481	cond	fixed_duty	added	a.get('heat_pump_on')
+manual_plan.py	482	cond	fixed_duty	added	a.get('dhw_reason') == REASON_MANUAL
+manual_plan.py	484	cond	fixed_duty	added	mode == MODE_BOOST
+scenario_offer.py	36	cond		moved	TYPE_CHECKING
+scenario_offer.py	70	def	load_offer_state	changed	load_offer_state
+scenario_offer.py	74	cond	load_offer_state	added	hass.data.get(_CACHE_KEY) is before
+scenario_offer.py	115	def	_external_installed	changed	_external_installed
+scenario_offer.py	122	def	_external_installed.on_disk	added	on_disk
+scenario_offer.py	126	except	_external_installed.on_disk	added	Exception
+scenario_offer.py	176	def	_reads_entity	added	_reads_entity
+scenario_offer.py	178	cond	_reads_entity	moved	cfg.scenario_source == c.SCENARIO_SOURCE_EXTERNAL
+scenario_offer.py	178	cond	_reads_entity	moved	cfg.scenario_template == c.SCENARIO_TEMPLATE_ENTITY
+scenario_offer.py	181	def	validate_entity_selection	changed	validate_entity_selection
+scenario_offer.py	206	cond	validate_entity_selection	added	scenario_savings.currency_mismatch(ent_cur, feed_currency, currency_factor)
+scenario_offer.py	208	cond	validate_entity_selection	added	entity_id == kept
+scenario_offer.py	209	cond	validate_entity_selection	moved	problem
+scenario_offer.py	254	def	validate_scenario_input	changed	validate_scenario_input
+scenario_offer.py	280	cond	validate_scenario_input	added	_reads_entity(was)
+scenario_offer.py	280	cond	validate_scenario_input	added	was.scenario_savings_enabled
+scenario_offer.py	309	def	schedule_offer_discovery	changed	schedule_offer_discovery
+scenario_offer.py	318	def	schedule_offer_discovery._on_started	changed	_on_started
+scenario_offer.py	357	const	_UNIT_NORMALIZERS	added	_UNIT_NORMALIZERS: Final[dict[str, Callable[[float, Any], float | None]]] = {'kWh': normalize_energy_kwh, 'kW': normalize_power_kw, '°C': normalize_temperature_
+scenario_offer.py	364	def	_scale_stat_value	changed	_scale_stat_value
+scenario_offer.py	366	cond	_scale_stat_value	added	normalizer is None
+scenario_offer.py	367	cond	_scale_stat_value	added	src_unit == dst
+scenario_offer.py	371	def	entry_live_scenario_state	changed	entry_live_scenario_state
+scenario_offer.py	378	cond	entry_live_scenario_state	added	_reads_entity(cfg)
+scenario_offer.py	388	def	grid_view_bundle	changed	grid_view_bundle
+scenario_offer.py	416	def	pending_scenario_field	changed	pending_scenario_field
+scenario_offer.py	496	const	_STAT_UNITS	added	_STAT_UNITS: Final[dict[str, str]] = {'temperature': '°C', 'energy': 'kWh', 'power': 'kW'}
+scenario_offer.py	497	const	_CLASS_UNITS	added	_CLASS_UNITS: Final = (('temperature', TEMPERATURE_UNIT_TO_C), ('energy', ENERGY_UNIT_TO_KWH), ('power', POWER_UNIT_TO_KW))
+scenario_offer.py	502	def	_row_unit	added	_row_unit
+scenario_offer.py	506	cond	_row_unit	moved	isinstance(pair[1], Mapping)
+scenario_offer.py	506	cond	_row_unit	moved	pair
+scenario_offer.py	507	cond	_row_unit	added	next((name for name, units in _CLASS_UNITS if unit in units), None)
+scenario_offer.py	507	cond	_row_unit	added	unit in units
+scenario_offer.py	507	cond	_row_unit	added	unit_class
+scenario_offer.py	508	cond	_row_unit	moved	''
+scenario_offer.py	508	cond	_row_unit	added	unit_class
+scenario_offer.py	511	def	_extract_series	changed	_extract_series
+scenario_offer.py	527	cond	_extract_series	moved	math.isfinite(v)
+scenario_offer.py	527	cond	_extract_series	moved	v is None
+scenario_offer.py	616	def	async_backfill_entry	changed	async_backfill_entry
+scenario_offer.py	646	def	async_backfill_entry._fetch	changed	_fetch
+scenario_offer.py	665	def	schedule_backfill	changed	schedule_backfill
+scenario_offer.py	685	def	on_ledger_loaded	changed	on_ledger_loaded
+scenario_offer.py	739	def	run_config_scenario_step	changed	run_config_scenario_step
+scenario_offer.py	770	def	run_options_scenario_step	changed	run_options_scenario_step
+scenario_offer.py	789	def	async_validate_scenario_input	changed	async_validate_scenario_input
+scenario_savings.py	46	const	_SAVED_AND_SCENARIO	added	_SAVED_AND_SCENARIO = (('savings_baseline', SCENARIO_BASELINE_LINE), ('savings_actual', SCENARIO_ACTUAL_LINE), (SAVINGS_COMFORT_LINE, SCENARIO_COMFORT_LINE))
+scenario_savings.py	70	const	_PUBLISHED_ROWS_LATCH	added	_PUBLISHED_ROWS_LATCH = 'implausible_scenario_price_rows'
+scenario_savings.py	71	const	_CONVERTED_ROWS_LATCH	added	_CONVERTED_ROWS_LATCH = 'implausible_scenario_price_rows_converted'
+scenario_savings.py	158	def	currency_mismatch	added	currency_mismatch
+scenario_savings.py	161	cond	currency_mismatch	added	abs(f - 1.0) < 1e-12
+scenario_savings.py	161	cond	currency_mismatch	added	declared != feed
+scenario_savings.py	161	cond	currency_mismatch	added	declared is not None
+scenario_savings.py	161	cond	currency_mismatch	added	f is not None
+scenario_savings.py	164	def	_entity_currency_status	added	_entity_currency_status
+scenario_savings.py	167	cond	_entity_currency_status	added	f <= 0.0
+scenario_savings.py	167	cond	_entity_currency_status	moved	f is None
+scenario_savings.py	169	cond	_entity_currency_status	added	currency_mismatch(declared, feed, f)
+scenario_savings.py	172	def	_entity_price_check	changed	_entity_price_check
+scenario_savings.py	191	cond	_entity_price_check	added	cur_status != 'ok'
+scenario_savings.py	208	def	_resolve_entity_price	changed	_resolve_entity_price
+scenario_savings.py	250	def	resolve_live_price	changed	resolve_live_price
+scenario_savings.py	321	def	book_interval	changed	book_interval
+scenario_savings.py	345	cond	book_interval	added	'grid_fee' in pending
+scenario_savings.py	346	cond	book_interval	added	fee is None
+scenario_savings.py	349	cond	book_interval	added	((1.0, scen_price + fee, pending.get('pv_surplus_kw')),)
+scenario_savings.py	349	cond	book_interval	added	pending.get('scenario_pieces')
+scenario_savings.py	410	def	_apply_analytical_month	changed	_apply_analytical_month
+scenario_savings.py	467	def	_thermostat_weight	changed	_thermostat_weight
+scenario_savings.py	481	def	_hourly_entity_status	changed	_hourly_entity_status
+scenario_savings.py	582	def	_apply_backfilled_totals	changed	_apply_backfilled_totals
+scenario_savings.py	619	cond	_apply_backfilled_totals	added	cov['kwh'] > 0
+scenario_savings.py	619	cond	_apply_backfilled_totals	added	pre > 0
+scenario_savings.py	621	cond	_apply_backfilled_totals	moved	kwh > 0
+scenario_savings.py	621	cond	_apply_backfilled_totals	added	name != SCENARIO_COMFORT_LINE
+scenario_savings.py	626	def	_pre_covered	added	_pre_covered
+scenario_savings.py	631	cond	_pre_covered	moved	live_h > 0
+scenario_savings.py	632	cond	_pre_covered	added	key == 'kwh'
+scenario_savings.py	655	def	_backfill_single_month	changed	_backfill_single_month

@@ -1,0 +1,4 @@
+config key start 50 C: combi True, maximum 6.00 kW, highest planned sum 10.74 kW at step 13 (heating 5.94, hot water 4.80), steps over the maximum 37, tank lowest 31.5 C, floor 45.0, status optimal
+config key start 38 C: combi True, maximum 6.00 kW, highest planned sum 10.80 kW at step 9 (heating 6.00, hot water 4.80), steps over the maximum 27, tank lowest 34.2 C, floor 45.0, status optimal
+plain store start 50 C: combi False, maximum 6.00 kW, highest planned sum 6.00 kW at step 92 (heating 6.00, hot water 0.00), steps over the maximum 0, tank lowest 42.9 C, floor 45.0, status optimal
+plain store start 38 C: combi False, maximum 6.00 kW, highest planned sum 6.00 kW at step 0 (heating 1.20, hot water 4.80), steps over the maximum 0, tank lowest 38.0 C, floor 45.0, status optimal
