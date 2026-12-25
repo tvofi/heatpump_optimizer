@@ -6,3 +6,4 @@
 1798197759 CKPT NOTE acknowledged: driver sets PYTHONPATH=tests/hastub for every script snapshot 7d40d6ee0168
 1798197773 HB alive
 1798197900 INBOX acked through 2
+1798197905 DONE STOPPED: Superseded by boxes at f2af59f1: publish what you have (early warning only), then end.
