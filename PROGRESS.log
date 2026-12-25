@@ -1,3 +1,4 @@
 1798207762 INIT r12-ciproxy-clp-4922-95d25817-d
 1798207888 HB alive
 1798207894 CKPT INIT done; PR head verified 95d25817; unshallow complete snapshot 35dc7e101fb9
+1798207954 HB waits for done-ciproxy4922d
