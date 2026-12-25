@@ -1,0 +1,1 @@
+ack 1 1798191674 NOTE card.mjs rc 1 after 0 s is only its missing plan file: run tests/plan_view.py FIRST, then card.mjs again in this box; the browser lane needs the same file. card.mjs takes about 10 minutes. Put the rerun's rc in RESULT.md.
