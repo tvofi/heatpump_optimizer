@@ -20,3 +20,4 @@
 1798177989 CKPT mutation table still running (heartbeat) snapshot 14a00b0c1e00
 1798178257 CKPT mutation table still running (heartbeat) snapshot 94b9d41948e5
 1798178280 CKPT RESULT published snapshot 7eafe906335e
+1798178284 DONE mutation table PASS, 515->474 unpinned, result published
