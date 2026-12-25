@@ -1,11 +1,11 @@
-VERDICT: INCOMPLETE (after structure)
+VERDICT: INCOMPLETE (after mutation_table)
 head=029d31f42abf533b9e386fbc9485aee5531f3cd5
 target=638ef80fdb1f990188cb8d0341f410251e81b5bf
 main=638ef80fdb1f990188cb8d0341f410251e81b5bf
 tree=8e0e8c833a18fb8052a27871741860fc63371cf7
 planned:
 structure rc=1 seconds=230
-mutation_table NOT RUN
+mutation_table rc=1 seconds=6
 closures_no_copies NOT RUN
 class_ratchet NOT RUN
 doc_claims NOT RUN
@@ -60,4 +60,15 @@ env_drift_all NOT RUN
     | --record refuses any row that moves the wrong way unless you pass
     | --allow-regression="<reason>", and that reason belongs in the commit
     | message: main's history keeps it and never a pull-request body.
+
+## mutation_table rc=1
+    | last 40 lines:
+    | MUTATION TABLE REFUSED -- the ledger disagrees with the deterministic inventory:
+    |     - custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._async_first_refresh_light RETURN_DEL dc31f670: disposition names no site the inventory generates (old pin '            return solve_gate.mark_first_solve_pending(self._build_data_dict(), self.update_interval)')
+    |     - custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator.async_run_optimization BOOLOP 54b76512: disposition names no site the inventory generates (old pin '                if rerun and not solve_gate.mode_superseded(solve_gate.gate_for(self), self._mode):')
+    |     - custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator.async_run_optimization GUARD_OFF 54b76512: disposition names no site the inventory generates (old pin '                if rerun and not solve_gate.mode_superseded(solve_gate.gate_for(self), self._mode):')
+    |     - custom_components/heatpump_optimizer/solve_gate.py:absorb_request GUARD_OFF 00d050e6: disposition names no site the inventory generates (old pin '    if refreshing:')
+    |     - custom_components/heatpump_optimizer/solve_gate.py:absorb_request GUARD_OFF d99b351e: disposition names no site the inventory generates (old pin '    if gate.solving:')
+    |     - custom_components/heatpump_optimizer/solve_gate.py:absorb_request RETURN_DEL 355fcbc3#2: disposition names no site the inventory generates (old pin '        return True')
+    |     - custom_components/heatpump_optimizer/solve_gate.py:end_solve RETURN_DEL dc3f0631: disposition names no site the inventory generates (old pin '    return rerun')
 
