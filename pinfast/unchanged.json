@@ -147,7 +147,7 @@
   "rc": 1,
   "failed": 4,
   "seconds": 946.0,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/typing_ruler.py": {
   "rc": 0,

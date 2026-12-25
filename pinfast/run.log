@@ -91,3 +91,4 @@
 23:14:12 unchanged tests/entities.py: rc=1 failed=2 1576s -- a3:roster  [1 registered, 84 in the committed collect() roster; missing=['binary_sensor.heat_pump_optimizer_away_mode', 'binary_sensor.heat_pump_optimizer_external_heat_source', 'binary_sensor.heat_pump_optimizer_input_problem', 'binary_sensor.heat_pump_optimizer_mold_floor_breach', 'binary_sensor.h
 23:14:21 harmless comment under tests/entities.py: LIVES 1585s
 23:45:17 unchanged tests/stress.py: rc=1 failed=4 946s -- no scenario exceeds its own recorded cost by the budget factor  [winter/tariff+cycle at 266.0x its reference vs its own budget 207.3x (recorded 69.1x x 3); confirmed at median 243.9x over 3 re-solves (min 221.3x, max 294.6x); winter/tariff+pv+cycle at 330.0x its reference vs its own budget 212.0x (r
+23:59:31 harmless comment under tests/stress.py: LIVES 855s

@@ -12,6 +12,7 @@
     "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
     "tests/debug_collect.py",
+    "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
     "tests/env_drift.py",
@@ -24,6 +25,7 @@
     "tests/optimality.py",
     "tests/plan_view.py",
     "tests/solar_alignment.py",
+    "tests/typing_ruler.py",
     "tests/validate.py",
     "tests/wood_advisor.py"
    ],
@@ -37,18 +39,16 @@
    },
    "timed_out": [],
    "cannot_judge": [
-    "tests/entities.py"
+    "tests/entities.py",
+    "tests/stress.py"
    ],
    "why": "",
    "table_says": "killed by tests/features_surface.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/class_ratchet.py",
-    "tests/deployment_shape.py",
     "tests/harness_headers.py",
-    "tests/stress.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py"
+    "tests/structure.py"
    ]
   }
  ],
