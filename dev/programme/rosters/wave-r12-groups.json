@@ -3923,7 +3923,9 @@
     "R12-SEAM-card-visual",
     "R12-SEAM-card-visual-F",
     "R12-OWNER-PROCESS-FLOW-CARD",
-    "R12-OUTSIDE-REPORT-LEARN-WHY"
+    "R12-OUTSIDE-REPORT-LEARN-WHY",
+    "R12-OWNER-NIGHT-MINIMUM",
+    "R12-OWNER-ASSISTANT-GUIDE"
    ],
    "files": [
     "custom_components/heatpump_optimizer/translations/en.json",
@@ -4090,7 +4092,9 @@
     "R12-GOV-policy-dedup",
     "R12-GOV-merge-integrity",
     "R12-GOV-record-contracts",
-    "R12-OUTSIDE-REPORT-LEARN-WHY"
+    "R12-OUTSIDE-REPORT-LEARN-WHY",
+    "R12-OWNER-NIGHT-MINIMUM",
+    "R12-OWNER-ASSISTANT-GUIDE"
    ],
    "files": [
     "README.md",
@@ -4244,7 +4248,9 @@
     "R12-MOVE-M1-INPUT-BOUNDARY",
     "R12-MOVE-M6-SOLVE-FRAME",
     "R12-OWNER-SPECIAL-CASE-AUDIT",
-    "R12-OUTSIDE-REPORT-LEARN-WHY"
+    "R12-OUTSIDE-REPORT-LEARN-WHY",
+    "R12-OWNER-NIGHT-MINIMUM",
+    "R12-OWNER-ASSISTANT-GUIDE"
    ],
    "files": [
     "docs/heat-curve.md",
@@ -6911,7 +6917,8 @@
     "Classify the 29 sites of n_solve_recompute.py and close #3794 with the count and controls (from the #4923 carry audit).",
     "From the #4923 D1 groups, which closed: this group now owns the class issues #3783, #3749 and #3774 (with #3796): read each class enumerator on the merged tree and close the issue with the count and controls, or fix what it names.",
     "Released defects in v11.2.0, reproduced on synthetic installs (25 December), one class: every setting a learner owns. (a) an edited tank cooling rate on the options page is never read again once the hot-water store has been saved, even with no sample learned (0.3 changed to 0.9, the model keeps 0.3), while the action set_thermal_parameters does reset it. (b) an edited house, upper or lower floor heat loss is taken back by the learning (300 samples, 0.15 to 0.30: plans with 0.195) and nobody is told. (c) an edit of window area, solar gain or orientation is multiplied onto the learned share. (d) the reader of long-term statistics takes outdoor temperature, power, energy and price without a plausibility check. For (a) to (c) one general rule at one place for every learned setting, no rule per setting: the user's edit counts from that moment, the learner starts again from the edited value, and the page says beforehand that a learned value is in use, which one, and that an edit restarts it. Built after emitter-conductance and the M8 move, which touch the same owners. A root cause goes beside it: one test per learned setting would have caught (a) to (c).",
-    "Issues for the released defects in the carry of 25 December: (a) is #4926 (tank heat loss edit ignored), (b) is #4927 (house, upper and lower heat loss edit taken back), (c) is #4928 (window area, solar gain, orientation multiplied by the old share); (d), the statistics reader, has no issue and stays a carry. Correction to that carry: the heat loss law is deliberate since #86 (_reanchor_heat_loss), so the repair weighs 'an edit restarts the learning' against that decision, keeps the regression test of #86 green, and makes the options page and the action set_thermal_parameters give the same result."
+    "Issues for the released defects in the carry of 25 December: (a) is #4926 (tank heat loss edit ignored), (b) is #4927 (house, upper and lower heat loss edit taken back), (c) is #4928 (window area, solar gain, orientation multiplied by the old share); (d), the statistics reader, has no issue and stays a carry. Correction to that carry: the heat loss law is deliberate since #86 (_reanchor_heat_loss), so the repair weighs 'an edit restarts the learning' against that decision, keeps the regression test of #86 green, and makes the options page and the action set_thermal_parameters give the same result.",
+    "Part 2 owns when price tiles and the fuse adviser may run on a slow machine (admission, repetition, tile text); keep the measure of slowness in one function so the fallback's Pace can replace it. A cap at or above what the pump can draw is no cap, so the steady pair solves once (probe/diag-r12-d1-speed 8e9bc8a0b5): build that after part 2 lands, same file."
    ],
    "wave": 12,
    "resume": {
@@ -12852,7 +12859,8 @@
     "note": "overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): Owner order 24 December: a fallback for slow devices 2026-12-25: design approved at 93784b8e92 (design-verdict/r12-owner-slow-device-fallback 7737b846)."
    },
    "carry": [
-    "Owner order, 25 December: every feature must behave correctly in any supported combination of install: a combination matrix taken from the code and the forms (zones, emitter kinds, valves, stores, heat sources, actuators, heating and cooling, each optional sensor), a test per row or the named reason it stays as today, and the null control (byte-identical without the feature's inputs). A feature must never negatively affect ANY setup in the combination matrix of heating installs (dimension D12), always, for every feature. Compare before and after per row of the D12 matrix (check_scopes.py --population, enumerate.py d12-cells --pairs, tests/generality_matrix.py), in an independent plant: hours under the minimum, overshoot, cost with the store's end heat priced, starts, hot water. No row may get worse beyond the harness's measured noise; a worse row blocks, or the feature stays off there and behaves as today. Design review and fix review block on it."
+    "Owner order, 25 December: every feature must behave correctly in any supported combination of install: a combination matrix taken from the code and the forms (zones, emitter kinds, valves, stores, heat sources, actuators, heating and cooling, each optional sensor), a test per row or the named reason it stays as today, and the null control (byte-identical without the feature's inputs). A feature must never negatively affect ANY setup in the combination matrix of heating installs (dimension D12), always, for every feature. Compare before and after per row of the D12 matrix (check_scopes.py --population, enumerate.py d12-cells --pairs, tests/generality_matrix.py), in an independent plant: hours under the minimum, overshoot, cost with the store's end heat priced, starts, hot water. No row may get worse beyond the harness's measured noise; a worse row blocks, or the feature stays off there and behaves as today. Design review and fix review block on it.",
+    "Deviation from design 93784b8e: section 6 (price tiles and fuse adviser on a slow machine) belongs to R12-CLASS-CLOSE-PRODUCT part 2, one owner per question, by the owner's order of 25 December against overlapping work. Name the line where part 2's measure of slowness should read Pace."
    ]
   },
   {
@@ -13281,6 +13289,52 @@
    "resume": {
     "stage": "not-started",
     "note": "added 2026-12-25; overlap admitted (R12-TEXT-dev-docs): owner group 25 December: stateless round playbook"
+   }
+  },
+  {
+   "lane": "IN",
+   "source": "user",
+   "wave": 12,
+   "after": [],
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "kind": "defect",
+   "severity": "medium",
+   "group": "R12-OWNER-NIGHT-MINIMUM",
+   "size": "S",
+   "files": [
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/const.py"
+   ],
+   "brief": "tvofi, 25 December: \"If the planner allows the same colder temperature today at night for everyone and that is intended, make that offset configurable.\" One number setting, how much colder than the minimum the house may get at night (K, default 0.5 = today, 0 = the daytime minimum, 0 to 3); no migration; the constant in get_temp_bounds is read in one place. A night comfort temperature under that limit gets a plain message. Fixer sonnet, reviewer opus; based on D2.",
+   "resume": {
+    "stage": "in-progress",
+    "note": "overlap admitted (R12-TEXT-docs-setup, R12-TEXT-comments-production, R12-TEXT-verify-comments): An owner group of 25 December; the text and docs groups that share its files are ordered after it."
+   }
+  },
+  {
+   "lane": "IN",
+   "source": "user",
+   "wave": 12,
+   "after": [],
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "kind": "defect",
+   "severity": "medium",
+   "group": "R12-OWNER-ASSISTANT-GUIDE",
+   "size": "L",
+   "files": [
+    "custom_components/heatpump_optimizer/assistant.py",
+    "custom_components/heatpump_optimizer/assistant_flow.py",
+    "custom_components/heatpump_optimizer/config_flow.py"
+   ],
+   "brief": "Owner group, tvofi 25 December, design first (opus), all this round. Part 1: a weekly set-up check of the sensors' history inside the house that says what does not fit, and a page of outcomes, both without a model. Part 2: the model turns the user's words into set-up answers, explains findings, and suggests figures from sensor data only where truly helpful. Part 3: trying values for price against comfort, only if the ten-house test and the time on a small computer hold. Shares files with R12-CLASS-CLOSE-PRODUCT's assistant faults, R12-NZONE-CONFIG-FLOW and R12-MOVE-M4; goes before the text groups.",
+   "resume": {
+    "stage": "in-progress",
+    "note": "overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-comments-production, R12-TEXT-verify-comments): An owner group of 25 December; the text and docs groups that share its files are ordered after it."
    }
   }
  ]
