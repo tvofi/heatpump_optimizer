@@ -88,3 +88,5 @@
 05:20:32 KILLED custom_components/heatpump_optimizer/optimizer.py:5044 GUARD_OFF by tests/guard_pins.py (16s): R11-D3-PINS-solver 68ef00f4 manual plan repaired at most three rounds; R11-D3-PINS-solver both solve paths commit every end; R11-D3-PINS-solver deb28126 0.1 kW 
 05:20:40 KILLED custom_components/heatpump_optimizer/optimizer.py:5318 CMP_BOUND by tests/guard_pins.py (18s): R11-D3-PINS-solver bbcded8a tightened-step count logged
 05:20:43 KILLED custom_components/heatpump_optimizer/optimizer.py:5773 GUARD_OFF by tests/guard_pins.py (18s): R11-MUTPIN-optimizer 45535842 1e-6 kW surplus publishes no series
+05:20:47 KILLED custom_components/heatpump_optimizer/published_plan.py:144 GUARD_OFF by tests/guard_pins.py (21s): R11-SEAM-cycle-reporting-p2 3304e65b zero-step result publishes empty plans
+05:20:52 KILLED custom_components/heatpump_optimizer/pump_schedule.py:100 RETURN_DEL by tests/guard_pins.py (20s): R11-D3-PINS-fabric b2837799 900 s meter spacing is weighted; R11-D3-PINS-fabric 25fb4eaf factor-0 window never guards; R11-D3-PINS-actuation srr-holiday rails r
