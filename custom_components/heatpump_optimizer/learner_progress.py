@@ -19,8 +19,8 @@ drift ETAs against the true settle day on synthetic plants and found both
   learner; ``frozen_until`` is when that ends, ``None`` while unknown.
 * ``off``: disabled, or not measurable on this install.
 
-A read-only view: the coordinator passes the learners' counts, their own
-gate predicates and the weekly snapshot ring, and this module computes.
+A read-only view: the coordinator passes the learners' counts, the freezes
+and the weekly snapshot ring, and this module computes.
 """
 from __future__ import annotations
 
@@ -31,8 +31,18 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
+from .const import SOLAR_APERTURE_ALPHA, SOLAR_APERTURE_MIN_IRRADIANCE, SOLAR_APERTURE_MIN_SAMPLES
 from .drift import stored_instant, utc_elapsed_seconds
+from .fabric_learning import (
+    HOUSE_LOSS_MIN_DELTA,
+    house_loss_confidence,
+    house_loss_converged,
+    internal_gains_gate_open,
+    learned_zone_temperature,
+)
 from .payload import LearnerProgress
+from .thermal_model import ThermalParameters, ThermalState, is_sunlit_interval
+from .zone_groups import zone_place, zone_temperatures
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -41,7 +51,7 @@ _LOGGER = logging.getLogger(__name__)
 MIN_RATE_WINDOW_DAYS = 1.0
 
 #: Where each learner's sample count sits in the thermal-learning payload
-#: a snapshot stores under ``learners`` (``_thermal_learning_payload``).
+#: a snapshot stores under ``learners`` (``_thermal_learning_payload``). A zone group's is by its id.
 SNAPSHOT_COUNT_PATHS: Mapping[str, tuple[str, ...]] = {
     "house": ("house_heat_loss_samples",),
     "lower": ("lower_floor_loss_samples",),
@@ -101,7 +111,8 @@ def snapshot_rates(
 def _snapshot_count(snap: Mapping[str, Any], name: str) -> float | None:
     """One learner's sample count in a snapshot, None if absent or malformed."""
     value: Any = snap
-    for key in ("learners", "thermal_learning", *SNAPSHOT_COUNT_PATHS[name]):
+    path = SNAPSHOT_COUNT_PATHS.get(name) or ("zone_loss_samples", name.removeprefix("zone_"))
+    for key in ("learners", "thermal_learning", *path):
         if not isinstance(value, Mapping):
             return None
         value = value.get(key)
@@ -239,3 +250,89 @@ def _status(
     if phase == "frozen":
         status["frozen_until"] = frozen_until
     return status
+
+
+def solar_aperture_walked(samples: int) -> float:
+    """The aperture's EWMA walk: one ``SOLAR_APERTURE_ALPHA`` step per sample past its gate."""
+    walk = max(0, samples - SOLAR_APERTURE_MIN_SAMPLES)
+    return 1.0 - (1.0 - SOLAR_APERTURE_ALPHA) ** walk
+
+
+def _colder(state: ThermalState, zone: float) -> str | None:
+    """The house and lower folds' own ΔT gate, on the reading in force now."""
+    return "colder" if zone - state.outdoor_temperature < HOUSE_LOSS_MIN_DELTA else None
+
+
+def _loss_wait(state: ThermalState, zone: float) -> str | None:
+    """What a heat-loss fold on ``zone`` waits for: that gate, then the folds' dark one (#2223)."""
+    return _colder(state, zone) or ("darker" if is_sunlit_interval(state.solar_radiation) else None)
+
+
+def _group_rows(
+    state: ThermalState, params: ThermalParameters, groups: Mapping[str, tuple[int, str | None]], rates: Mapping[str, Any],
+) -> dict[str, tuple[LearnerInputs, Freeze | None]]:
+    """The row of every zone group in ``groups``, and what holds its ratio back."""
+    rows: dict[str, tuple[LearnerInputs, Freeze | None]] = {}
+    for group, air in zip(params.zone_groups, zone_temperatures(params, state)[0].tolist()):
+        if group.group_id in groups:
+            (count, why), name = groups[group.group_id], zone_place(group.group_id)
+            rows[name] = (LearnerInputs(True, count, None, house_loss_confidence, _loss_wait(state, air), rates[name]),
+                          (why, None) if why else None)
+    return rows
+
+
+def learner_progress_view(
+    state: ThermalState,
+    params: ThermalParameters,
+    config: Any,
+    snapshots: Sequence[Mapping[str, Any]],
+    now: datetime,
+    samples: tuple[float, float, float],
+    frozen: Mapping[str, Freeze | None] | None = None,
+    groups: Mapping[str, tuple[int, str | None]] | None = None,
+) -> dict[str, LearnerProgress]:
+    """Each thermal learner's phase, progress and wait (R10-IDENT Q3).
+
+    ``samples`` are the house, lower and solar learners' counts; a
+    non-finite one (a corrupted store) counts as none. ``frozen``: the
+    freeze each learner recorded this cycle, with its end, by learner; a
+    card learner reads its own (``HELD_BY``).
+    ``groups``: per zone group that has a ratio, its count and what holds it back.
+    """
+    counts = {
+        name: int(n) if math.isfinite(n) else 0
+        for name, n in zip(("house", "lower", "solar"), samples)
+    } | {zone_place(group): count for group, (count, _held) in (groups or {}).items()}
+    rates = snapshot_rates(snapshots, now, counts)
+    house_air = learned_zone_temperature(state, params)
+    house_cold, house_wait = _colder(state, house_air), _loss_wait(state, house_air)
+    # The aperture folds inside the house learner, behind its ΔT gate and
+    # ahead of its dark one.
+    irradiance = float(state.solar_radiation or 0.0)
+    solar_wait = "sunnier" if irradiance < SOLAR_APERTURE_MIN_IRRADIANCE else house_cold
+    learners = {
+        "house": LearnerInputs(
+            True, counts["house"], house_loss_converged, house_loss_confidence,
+            house_wait, rates["house"],
+        ),
+        "lower": LearnerInputs(
+            params.two_zone_enabled and not params.nzone_active and bool(config.lower_floor_temp_entity),
+            counts["lower"], None, house_loss_confidence,  # the same HOUSE_LOSS_ALPHA step
+            _loss_wait(state, state.lower_floor_temperature), rates["lower"],
+        ),
+        "solar": LearnerInputs(
+            bool(config.solar_aperture_learning_enabled), counts["solar"],
+            lambda n: n >= SOLAR_APERTURE_MIN_SAMPLES, solar_aperture_walked,
+            solar_wait, rates["solar"],
+        ),
+        # Counts the house learner's samples until its gate opens; the profile
+        # has no count of its own past it, so settling carries no progress.
+        "gains": LearnerInputs(
+            bool(config.internal_gains_learning_enabled), counts["house"],
+            internal_gains_gate_open, None, house_wait, rates["house"],
+        ),
+    }
+    held = dict(frozen or {})
+    for name, (inputs, why) in _group_rows(state, params, groups or {}, rates).items():
+        learners[name], held[name] = inputs, held.get("lower") or why
+    return {name: learner_progress(inputs, held.get(HELD_BY.get(name, name))) for name, inputs in learners.items()}

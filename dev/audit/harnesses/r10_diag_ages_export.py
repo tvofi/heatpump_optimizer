@@ -87,7 +87,7 @@ def _payload(**extra) -> dict:
         "learners_frozen": False,
         "learner_freeze_reason": None,
         "space_plan": {"forecast": [1], "slots": [1], "total_cost": 1.0},
-        "dhw_plan": {},
+        "dhw_plan": {}, "horizon": {"t": ["x"]},
     }
     base.update(extra)
     return base

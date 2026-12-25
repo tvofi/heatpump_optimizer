@@ -13,9 +13,10 @@ from __future__ import annotations
 
 import math
 import re
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import asdict, dataclass, replace
-from functools import lru_cache
+from functools import lru_cache, reduce
+from operator import add
 from typing import TYPE_CHECKING, Any, Literal
 
 import numpy as np
@@ -432,6 +433,107 @@ def zone_loss(model: ThermalModel, wind_speeds: Sequence[float], precipitation: 
     ])
     losses: np.ndarray = factor[:, group_exposure] * np.array(p.zone_heat_losses)
     return losses
+
+
+#: ``(first zone, the others)``: one configured loss each, kW/K.
+Losses = tuple[float, Sequence[float]]
+
+
+def _in_order(values: Iterable[float]) -> float:
+    """The left-to-right sum, whose first term is itself: ``sum`` starts at 0 and may compensate."""
+    return reduce(add, values, 0.0)
+
+
+def zone_anchor_pair(
+    stored: Losses, live: Losses, ratios: Sequence[float], *, void: bool, step: float,
+) -> tuple[Losses, Losses] | None:
+    """The ``(then, now)`` losses ``reanchor_zone_losses`` re-expresses against.
+
+    ``stored`` and ``live`` are ``(house total, the zones after the first)`` as
+    saved and as configured now, a zone the store does not know at 0. A ratio
+    multiplies its zone's configured loss, so the ratios are re-anchored only
+    when a known zone's loss moved past ``step`` against the first zone's (or
+    the evidence is ``void``). Otherwise the total is re-expressed as one zone,
+    the ratios kept. The law blends toward the configuration at partial
+    confidence, so re-anchoring an unmoved split would pull a zone off its
+    measurement. ``None``: below ``step`` everywhere, or a total not positive
+    on either side (a store with no anchor), keep the store: a small edit the learner closes on its own.
+    """
+    (total_then, zones_then), (total_now, zones_now) = stored, live
+    if min(total_then, total_now) <= 1e-9:
+        return None
+    first_then, first_now = (
+        total - _in_order(loss * r for loss, r in zip(zones, ratios))
+        for total, zones in ((total_then, zones_then), (total_now, zones_now)))
+    if min(first_then, first_now) > 1e-9 and any(
+        was > 1e-9 and now and (void or abs(now * first_then / (first_now * was) - 1.0) > step)
+        for was, now in zip(zones_then, zones_now)
+    ):
+        return (first_then, zones_then), (first_now, zones_now)
+    if not void and abs(total_now / total_then - 1.0) <= step:
+        return None
+    none = (0.0,) * len(zones_now)
+    return (total_then, none), (total_now, none)
+
+
+def _reanchored_level(first: float, zones: Sequence[float], held: Sequence[float], total: float, a: float, phi: Sequence[float]) -> float:
+    """The scale at which the house keeps ``total`` by the confidence ``a`` and each zone its ``held`` loss by its ``phi``."""
+    prior = first + _in_order((1.0 - b) * loss for b, loss in zip(phi, zones))
+    lin = _in_order(b * kw for b, kw in zip(phi, held)) - (1.0 - a) * prior - a * total
+    const = _in_order(-(1.0 - a) * b * kw for b, kw in zip(phi, held))
+    root = math.sqrt(lin * lin - 4.0 * prior * const)
+    # The cancellation-free form of the one non-negative root on either sign of ``lin``.
+    return (root - lin) / (2.0 * prior) if lin <= 0 else -2.0 * const / (lin + root)
+
+
+def reanchor_zone_losses(
+    then: Losses, now: Losses, scale: float, ratios: Sequence[float], confidence: Losses, *,
+    scale_bounds: tuple[float, float], ratio_bounds: tuple[float, float],
+) -> tuple[float, tuple[float, ...], bool, frozenset[int]]:
+    """The learned scale and ratios against new losses: ``(scale, ratios, scale reset, the ratios reset)``.
+
+    ``then`` and ``now`` are the losses the learners were fitted against and
+    those configured now, the first zone's apart; ``confidence`` is the scale's
+    and each ratio's ``house_loss_confidence``. The scale owns the level of all
+    zones and a ratio its own zone's share. So a store of K ratios holds K + 1
+    measurements: the house total ``scale * (U + sum(L * ratio))`` and each
+    zone's ``scale * L * ratio``. The law, from the recorded decisions (issue
+    #86), held on all at once (#2239):
+
+    ``U_eff' = (1 - phi) * configured_new + phi * measured_UA``
+
+    on the total with the scale's phi, and on each zone with its ratio's, whose
+    prior is the zone's configured loss at the new scale (ratio 1). Every zone
+    keeps its measurement at convergence and its configuration at zero
+    evidence, where round 1 did its damage. Between them a chain of edits
+    blends toward each intermediate configuration and lands elsewhere than the
+    one edit (the #86 law's own property). The set solves one quadratic in the
+    scale with one non-negative root, which is 1 at zero scale confidence.
+
+    Clamp means reset, on any learner: a value outside its bounds cannot be
+    expressed against the new losses, so its evidence is void, it lands at 1,
+    and the rest are solved again at its zero confidence. Keeping the others
+    solved beside the inexpressible one kept that one's share.
+    """
+    (first_then, zones_then), (first_now, zones_now) = then, now
+    a, phi = confidence[0], list(confidence[1])
+    held = [scale * loss * r for loss, r in zip(zones_then, ratios)]
+    total = scale * (first_then + _in_order(loss * r for loss, r in zip(zones_then, ratios)))
+    scale_reset = False
+    voided: set[int] = set()
+    while True:
+        level = _reanchored_level(first_now, zones_now, held, total, a, phi)
+        if a and not scale_bounds[0] <= level <= scale_bounds[1]:
+            a, scale_reset = 0.0, True
+            continue
+        new = tuple((1.0 - b) + b * kw / (loss * level) if loss > 0 else r
+                    for b, kw, loss, r in zip(phi, held, zones_now, ratios))
+        outside = {k for k, r in enumerate(new)
+                   if zones_now[k] > 0 and phi[k] and not ratio_bounds[0] <= r <= ratio_bounds[1]}
+        if not outside:
+            return level, new, scale_reset, frozenset(voided)
+        voided |= outside
+        phi = [0.0 if k in outside else b for k, b in enumerate(phi)]
 
 
 def zone_temperatures(p: ThermalParameters, state: ThermalState) -> tuple[np.ndarray, np.ndarray]:

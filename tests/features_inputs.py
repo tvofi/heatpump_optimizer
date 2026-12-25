@@ -611,7 +611,7 @@ R.check(
 def _wp_rise(rate, tank="dhw_temp", **flags):
     """Three bare observations 20 minutes apart, one tank rising ``rate`` degC/h: active per step."""
     det = ExternalHeatDetector(ExternalHeatConfig(enabled=True))
-    return [det.update(ExternalHeatObservation(now=_WP_T0 + timedelta(minutes=20 * i), **{tank: 45.0 + rate * i / 3.0},
+    return [det.update(ExternalHeatObservation(now=_WP_T0 + timedelta(minutes=20 * i), measured_power_kw=0.0, **{tank: 45.0 + rate * i / 3.0},
                                                **flags)).active for i in range(3)]
 
 
@@ -629,7 +629,7 @@ R.check(
 _wp_inf = ExternalHeatDetector(ExternalHeatConfig(enabled=True))
 _wp_inf_lines = []
 for _i, _t in enumerate((45.0, 46.0, 47.0, 47.0, 47.0, 47.0)):
-    _st = _wp_inf.update(ExternalHeatObservation(now=_WP_T0 + timedelta(minutes=20 * _i), dhw_temp=_t,
+    _st = _wp_inf.update(ExternalHeatObservation(now=_WP_T0 + timedelta(minutes=20 * _i), dhw_temp=_t, measured_power_kw=0.0,
                                                  outlet_temp=80.0, wood_top=75.0, hp_tank_temp=45.0))
     _wp_inf_lines.append((_st.active, _st.fading, sum(e.startswith(_wp_eh._NO_MIX) for e in _st.evidence)))
 R.check(
@@ -874,7 +874,7 @@ R.check(
 def _wp_cycle(*, dhw_rise=0.0, buffer_rise=0.0, heat=None, cooling=False, disinfect=None, steps=3):
     """A wood house's detector through the coordinator's own wiring: (active per step, last observation).
 
-    No meter and nothing commanded, so the compressor reads off; each step is 20 minutes and a tank
+    The meter reads 0 and nothing is commanded, so the compressor reads off; each step is 20 minutes and a tank
     rises by ``*_rise`` degC per hour. ``heat`` is the cycle's PumpElectricHeat, ``cooling`` an
     observed cooling mode, ``disinfect`` the disinfection switch's state.
     """
@@ -886,6 +886,7 @@ def _wp_cycle(*, dhw_rise=0.0, buffer_rise=0.0, heat=None, cooling=False, disinf
     coord._pump_signals = PumpSignals(
         mode=pump_mode.MODES[pump_mode.MODE_COOL] if cooling else pump_mode.FULL_CAPABILITY,
         mode_observed=bool(cooling), electric_heat=heat or PumpElectricHeat())
+    coord._measured_power = 0.0
     seen, real = [], coord._external_heat.update
     coord._external_heat.update = lambda obs: seen.append(obs) or real(obs)
     active = []
@@ -923,13 +924,13 @@ _wp_cells = {
 }
 _wp_act = {k: v[0] for k, v in _wp_cells.items()}
 R.check(
-    "row 14: the hot-water booster or a disinfection program on, no meter: the hot-water rise is no evidence "
+    "row 14: the hot-water booster or a disinfection program on, the meter at 0: the hot-water rise is no evidence "
     "and the buffer rise still is",
     _wp_act["booster dhw"] == _wp_act["disinfect on dhw"] == _WP_OFF and _wp_act["booster buffer"] == _WP_ON,
     repr(_wp_act),
 )
 R.check(
-    "row 18: the backup heater on, no meter, commanded off, buffer +3 degC/h: not evidence; the hot-water rise still is",
+    "row 18: the backup heater on, the meter at 0, commanded off, buffer +3 degC/h: not evidence; the hot-water rise still is",
     _wp_act["backup buffer"] == _WP_OFF and _wp_act["backup dhw"] == _WP_ON,
     repr(_wp_act),
 )
@@ -2377,7 +2378,7 @@ _OV_STALE = {k: _ov_read(k, (r.max_age_minutes or 0.0) + 60.0) for k, r in _OV_F
 R.check(
     "census precondition: every coordinator ok_value line is a dhw/buffer/solar reading or an inline read of a "
     "census key by the census's read, and every census key's read applies an age limit",
-    all(_OV_INLINE.search(ln) or _ov_re.search(r"\b(dhw|buffer|solar)\.ok_value", ln) for ln in _OV_LINES)
+    all(_OV_INLINE.search(ln) or _ov_re.search(r"\b(dhw|buffer|solar|floor_return)\.ok_value", ln) for ln in _OV_LINES)
     and all(k in _OV_KEYS and _OV_KEYS[k][0] == how for how, k in _OV_SITES)
     and all(isinstance(r.max_age_minutes, float) for r in _OV_FRESH.values()),
     f"lines {_OV_LINES} sites {_OV_SITES}",
@@ -4702,8 +4703,9 @@ _qw_cfg = {
     _in_const.CONF_QUIET_SILENT_WINDOWS: "00:00-23:59",
     _in_const.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: "switch.silent",
 }
-_qw_h_stale = FakeHass({"sensor.hp_power": _qw_p_stale})
-_qw_h_fresh = FakeHass({"sensor.hp_power": _qw_p_fresh})
+_qw_on = {"switch.silent": FakeState("on", last_updated=minutes_ago(2, _FR_NOW))}
+_qw_h_stale = FakeHass({"sensor.hp_power": _qw_p_stale, **_qw_on})
+_qw_h_fresh = FakeHass({"sensor.hp_power": _qw_p_fresh, **_qw_on})
 _qw_r_stale = _InReader(_qw_h_stale, _qw_cfg, now=lambda: _FR_NOW)
 _qw_r_fresh = _InReader(_qw_h_fresh, _qw_cfg, now=lambda: _FR_NOW)
 _ep_dt.freeze(_FR_NOW)
@@ -4743,7 +4745,7 @@ _qs_got = {}
 _ep_dt.freeze(_FR_NOW)
 try:
     for _qs_age, _qs_state in (("stale", _qw_p_stale), ("fresh", _qw_p_fresh)):
-        _qs_c = _SlCoord(FakeHass({"sensor.hp_power": _qs_state}), _SlEntry(data={
+        _qs_c = _SlCoord(FakeHass({"sensor.hp_power": _qs_state, **_qw_on}), _SlEntry(data={
             "tibber_token": "x", "max_electrical_power": 5.0, **_qw_cfg}))
         _qs_rec = _qs_c._solve_record(_FR_NOW, _qs_hz)
         _qs_cfg, _qs_params, _qs_st = _qs_c._solve_hubs(4, banded=False)
@@ -4945,7 +4947,7 @@ R.check(
     f"fresh {_r12rh_zero_fresh}; dropped {_r12rh_zero_dropped}; healthy {_r12rh_zero_null}",
 )
 try:
-    _r12rh_zero_r = _r12rh._correlations({}).shape
+    _r12rh_zero_r = _r12rh.correlations({}).shape
 except Exception as _r12rh_err:  # noqa: BLE001 - the defect raised here (#4360)
     _r12rh_zero_r = f"raised {type(_r12rh_err).__name__}"
 R.check("#4360: the pairwise correlation matrix of zero rooms is 0 x 0", _r12rh_zero_r == (0, 0), f"{_r12rh_zero_r}")
@@ -5829,5 +5831,550 @@ async def _lc_rooms():
 
 R.check("an overlapping room-history read that lands second replaces no closed row",
         _lc_run(_lc_rooms()) == (1, 1), str(_lc_run(_lc_rooms())))
+
+
+R.section("R12-SEAM-inputs-freshness-F: secondary inputs in the health record, and evidence that is measured")
+# Every check drives the production symbol. ``_ff_at`` stamps a state ``age`` minutes before the frozen clock.
+from heatpump_optimizer import away as _ff_aw, coordinator as _ff_co  # noqa: E402
+from heatpump_optimizer import early_cutoff as _ff_ec  # noqa: E402
+from heatpump_optimizer import open_meteo as _ff_om  # noqa: E402
+from heatpump_optimizer.drift import not_ahead as _ff_not_ahead  # noqa: E402
+from heatpump_optimizer.optimizer import OptimizationConfig as _FfOptCfg  # noqa: E402
+
+
+def _ff_at(value, age=1.0, polled=False, unit=None):
+    """``value`` last reported ``age`` minutes ago; ``polled``: re-reported since it last changed."""
+    return FakeState(value, unit=unit, last_reported=minutes_ago(age, _FR_NOW),
+                     last_updated=minutes_ago(age + 5 if polled else age, _FR_NOW))
+
+
+def _ff_coord(config, states):
+    c = _SlCoord(FakeHass(states), _SlEntry(data={"tibber_token": "x", "weather_entity": "weather.home", **config}))
+    _sl_asyncio.run(c._update_current_state())
+    return c
+
+
+# --- D1-s2-11 and D6-s4-01/unavailable-input-pill
+_FF_SECOND = {
+    _in_const.CONF_DHW_INLET_ENTITY: "°C", _in_const.CONF_BUFFER_ROOM_TEMP_ENTITY: "°C",
+    _in_const.CONF_INDOOR_HUMIDITY_ENTITY: "%", _in_const.CONF_COMPRESSOR_FREQ_SENSOR: "Hz",
+    _in_const.CONF_PV_PRODUCTION_ENTITY: "kW", _in_const.CONF_PV_EXPORT_PRICE_ENTITY: "SEK/kWh",
+    _in_const.CONF_HYBRID_SOURCE_COST_ENTITY: "SEK/kWh",
+}
+_FF_ON = {"pv_enabled": True, "pv_peak_kw": 5.0, "hybrid_source_enabled": True}
+_FF_CFG = {key: f"sensor.{key}" for key in _FF_SECOND}
+_FF_MORE = {**_FF_CFG, _in_const.CONF_PV_FORECAST_ENTITIES: ["sensor.fc_a", "sensor.fc_b", "sensor.fc_c"],
+            _in_const.CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY: "binary_sensor.boiler"}
+
+
+_FF_IDS: list = []  # per call: the entities the problem rows name, and those ``problem_inputs`` lists
+
+
+def _ff_problems(make, config=_FF_MORE, **on):
+    """The entities the published Input Problem list names with every secondary input set by ``make``."""
+    states = {f"sensor.{key}": make(unit) for key, unit in _FF_SECOND.items()}
+    states.update({"sensor.fc_a": _ff_at("1"), "sensor.fc_b": make("kWh"), "sensor.fc_c": make("kWh"), "binary_sensor.boiler": make(None)})
+    data = _ff_coord({**config, **on}, states)._build_data_dict()
+    named = {p["entity_id"]: p["problem"] for p in data["input_problems"]}
+    _FF_IDS.append((sorted(named), data["problem_inputs"]))
+    return named, data["stale_inputs"], data["input_health"]
+
+
+_ep_dt.freeze(_FR_NOW)
+try:
+    _ff_unav, _, _ = _ff_problems(lambda unit: FakeState("unavailable"), **_FF_ON)
+    _ff_old, _ff_old_keys, _ = _ff_problems(lambda unit: _ff_at("1", 2880, True, unit), **_FF_ON)
+    _ff_live = _ff_problems(lambda unit: _ff_at("1", 1, False, unit), **_FF_ON)
+    _ff_held, _ff_held_keys, _ = _ff_problems(lambda unit: _ff_at("1", 600, False, unit), **_FF_ON)
+    _ff_off, _, _ = _ff_problems(lambda unit: FakeState("unavailable"))
+    _ff_none = _ff_problems(lambda unit: FakeState("unavailable"), config={}, **_FF_ON)
+    _ff_echo = _ff_coord({_in_const.CONF_COMPRESSOR_FREQ_ENTITY: "number.hz",
+                          _in_const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz"},
+                         {"number.hz": _ff_at("40"), "sensor.hz": FakeState("unavailable")})._build_data_dict()
+finally:
+    _ep_dt.freeze(None)
+R.check(
+    "each unavailable secondary input is a published problem, the first dead forecast entity and the boiler's flag "
+    "with it (D6-s4-01/unavailable-input-pill)",
+    _ff_unav == dict.fromkeys([*_FF_CFG.values(), "sensor.fc_b", "binary_sensor.boiler"], "unavailable"), repr(_ff_unav),
+)
+R.check(
+    "each of the seven secondary sensors two days silent on a polling source is a stale input (D1-s2-11)",
+    set(_FF_CFG.values()) <= {e for e, p in _ff_old.items() if p == "stale"} and len(_ff_old_keys) == 8, repr(_ff_old),
+)
+R.check(
+    "null: live secondary inputs, or none configured, publish no problem and read ok",
+    _ff_live == ({}, [], "ok") and _ff_none == ({}, [], "ok"), f"{_ff_live} {_ff_none}",
+)
+R.check(
+    "a sensor that reports on change and rests on one value for ten hours, a solar meter at night, is no problem",
+    (_ff_held, _ff_held_keys) == ({}, []) and all(rows == ids for rows, ids in _FF_IDS), f"{_ff_held} {_ff_held_keys} {_FF_IDS}",
+)
+R.check(
+    "a switched-off feature's dead sensors are no problem: only the four read whatever is on",
+    set(_ff_off) == {_FF_CFG[k] for k in (
+        _in_const.CONF_DHW_INLET_ENTITY, _in_const.CONF_BUFFER_ROOM_TEMP_ENTITY,
+        _in_const.CONF_INDOOR_HUMIDITY_ENTITY, _in_const.CONF_COMPRESSOR_FREQ_SENSOR)}, repr(_ff_off),
+)
+_ff_pair = {_in_const.CONF_COMPRESSOR_FREQ_ENTITY: "number.hz", _in_const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz"}
+_ff_pair_r = _InReader(FakeHass({"number.hz": _ff_at("40"), "sensor.hz": FakeState("unavailable")}), _ff_pair, now=lambda: _FR_NOW)
+_fr_in.record_secondary(_ff_pair_r, _gf_EC.from_mapping(_ff_pair), live_fee=False, hybrid=False)
+R.check(
+    "the frequency slot is judged on the feedback sensor, as resolve_reading reads it, never on the number's echo",
+    _ff_echo["problem_inputs"] == _ff_pair_r.health.problem_entity_ids == ["sensor.hz"],
+    f"{_ff_echo['problem_inputs']} {_ff_pair_r.health.problem_entity_ids}",
+)
+
+# --- D1-s2-04: a lost floor return clears
+_ep_dt.freeze(_FR_NOW)
+try:
+    _ff_ret = _ff_coord({"floor_return_temp_entity": "sensor.ret"}, {"sensor.ret": _ff_at("27.5", unit="°C")})
+    _ff_ret_live = _ff_ret._floor_return_temp
+    _ff_ret.hass.states.set("sensor.ret", _ff_at("27.5", 2880, True, "°C"))
+    _sl_asyncio.run(_ff_ret._update_current_state())
+finally:
+    _ep_dt.freeze(None)
+R.check(
+    "a floor return two days old clears the held value the payload and the room history take; a live one is read",
+    _ff_ret_live == 27.5 and _ff_ret._floor_return_temp is None, f"{_ff_ret_live!r} -> {_ff_ret._floor_return_temp!r}",
+)
+
+# --- D1-s2-78: the cut-off's defrost exemption
+_FF_DEFROST = {
+    "on, two days old": ("binary_sensor.d", _ff_at("on", 2880), None),
+    "on, stamped ahead": ("binary_sensor.d", _ff_at("on", -60), None),
+    "a status word": ("sensor.d", _ff_at("heating"), None),
+    "unavailable": ("binary_sensor.d", FakeState("unavailable"), None),
+    "on": ("binary_sensor.d", _ff_at("on"), "defrost"),
+    "off": ("binary_sensor.d", _ff_at("off"), None),
+}
+_ff_tank, _ff_ec.tank_reason = _ff_ec.tank_reason, lambda inp: None
+_ep_dt.freeze(_FR_NOW)
+try:
+    _ff_def = {name: _ff_ec._plant_exempt(_qs_NS(config={"heat_pump_defrost_entity": e}, hass=FakeHass({e: st})))
+               for name, (e, st, _) in _FF_DEFROST.items()}
+    _ff_def["none configured"] = _ff_ec._plant_exempt(_qs_NS(config={}, hass=FakeHass({})))
+finally:
+    _ep_dt.freeze(None)
+    _ff_ec.tank_reason = _ff_tank
+R.check(
+    "only a live defrost flag exempts the pump from the early cut-off (D1-s2-78)",
+    _ff_def == {**{n: want for n, (_, _, want) in _FF_DEFROST.items()}, "none configured": None}, repr(_ff_def),
+)
+
+# --- the plan's age across a clock set back, and the away floor's numbers
+def _ff_stale_after(back_min):
+    """Minutes until a plan solved ``back_min`` ahead of the clock reads stale, one cycle's read run first."""
+    c = _SlCoord(FakeHass({}), _SlEntry(data={"tibber_token": "x", "weather_entity": "weather.home"}))
+    c._last_optimization = _FR_NOW + _sl_td(minutes=back_min)
+    _sl_asyncio.run(c._update_current_state())
+    for minute in range(0, 3000, 10):
+        _ep_dt.freeze(_FR_NOW + _sl_td(minutes=minute))
+        if c._plan_is_stale():
+            break
+    _ep_dt.freeze(_FR_NOW)
+    return minute
+
+
+_ep_dt.freeze(_FR_NOW)
+try:
+    _ff_back = {b: _ff_stale_after(b) for b in (0, 1, 60, 1440)}
+    _ff_past = _ff_not_ahead(_FR_NOW - _sl_td(minutes=30), _FR_NOW)
+    _ff_same = _FR_NOW + _sl_td(0)
+finally:
+    _ep_dt.freeze(None)
+R.check(
+    "a clock set back by 1 min, 1 h or a day makes the plan stale no later than a steady clock does",
+    _ff_back == dict.fromkeys((0, 1, 60, 1440), 100), repr(_ff_back),
+)
+R.check(
+    "null: a stamp in the past, at the clock, or absent is kept",
+    _ff_past == _FR_NOW - _sl_td(minutes=30) and _ff_not_ahead(_ff_same, _FR_NOW) is _ff_same
+    and _ff_not_ahead(None, _FR_NOW) is None, repr(_ff_past),
+)
+
+
+def _ff_fold(configured, target, recovering=False):
+    """The floor published and the configured one beside it, both read from an entry that stores these figures."""
+    away = _ff_aw.config_from_mapping({"away_temperature": target}).away_temperature
+    state = _ff_aw.AwayState(active=True, target_temperature=away, setback_temperature=away, recovery_active=recovering)
+    got = _ff_co._fold_away(state, _FfOptCfg.from_mapping({"min_temperature": configured}))
+    return got.get("min_temperature"), got.get("configured_min_temperature")
+
+
+_FF_NO, _FF_DEF = (None, None), (_ff_aw.DEFAULT_AWAY_TEMPERATURE, 20.0)
+_ff_folds = {
+    "bool target": _ff_fold(20.0, True), "nan target": _ff_fold(20.0, float("nan")), "no target": _ff_fold(20.0, None),
+    "bool floor": _ff_fold(True, 10.0), "nan floor": _ff_fold(float("nan"), 10.0), "same": _ff_fold(16.0, 16.0),
+    "target above": _ff_fold(16.0, 18.0), "recovering": _ff_fold(20.0, 16.0, recovering=True),
+}
+R.check(
+    "a stored away target or lowest temperature that is no number, a boolean included, reads as its default where the "
+    "entry is parsed, so the plan and the published floor never hold 1 degree (D7-s3-05); a setback publishes both floors",
+    _ff_folds == {**dict.fromkeys(("bool target", "nan target", "no target"), _FF_DEF),
+                  **dict.fromkeys(("bool floor", "nan floor"), (10.0, _in_const.DEFAULT_MIN_TEMP)),
+                  **dict.fromkeys(("same", "target above", "recovering"), _FF_NO)}
+    and _ff_fold(20.0, 15.0) == _ff_fold(20, 15) == (15.0, 20.0), repr(_ff_folds),
+)
+
+# --- D5-s4-07: a night window that ends at midnight
+_FF_TWO = "10:00-11:00, 20:00-24:00"
+_ff_day = {h: _qw_mod.next_gchv_window(datetime(2026, 6, 3, h, 30, tzinfo=UTC), _FF_TWO) for h in range(24)}
+_ff_2130 = datetime(2026, 6, 3, 21, 30, tzinfo=UTC)
+R.check(
+    "the evening window ending at 24:00 is the pump's from 11:00 to midnight, the morning one's otherwise",
+    _ff_day == {h: (20.0, 24.0) if h >= 11 else (10.0, 11.0) for h in range(24)}
+    and _qw_mod.next_gchv_window(_ff_2130, "10:00-11:00, 20:00-00:00") == (20.0, 24.0), repr(_ff_day),
+)
+_ff_win = {s: _qw_mod.next_gchv_window(_ff_2130, s) for s in (
+    "20:00-24:00", "10:00-11:00, 20:00-23:00", "22:00-06:00")}
+R.check(
+    "null: a single window, one ending before midnight and one across it keep their answers",
+    _ff_win == {"20:00-24:00": (20.0, 24.0),
+                "10:00-11:00, 20:00-23:00": (20.0, 23.0), "22:00-06:00": (22.0, 6.0)},
+    repr(_ff_win),
+)
+_ff_mon = datetime(2026, 6, 1, 12, 0, tzinfo=UTC)
+_ff_whole = [_qw_mod.next_gchv_window(_ff_mon, s) for s in ("Mo 00:00-24:00, Tu-Su 22:00-06:00", "00:00-24:00")]
+_ff_fits = [_qw_mod.gchv_fits_pump(s) for s in ("00:00-24:00", "20:00-24:00", "22:00-06:00")]
+R.check(
+    "a whole day is no window the registers hold: the next one that is stands, and a row of it alone is not enforced",
+    _ff_whole == [(22.0, 6.0), None] and _ff_fits == [False, True, True], f"{_ff_whole} {_ff_fits}",
+)
+
+# --- D6-s11-07: a draw measures the silent ceiling only while the pump is silent and running
+_FF_SILENT = {_in_const.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: "switch.silent", _in_const.CONF_POWER_ENTITY: "sensor.kw",
+              _in_const.CONF_SILENT_MODE_FRACTION: 0.9}
+_FF_HZ = {k: v for k, v in _FF_SILENT.items() if k != _in_const.CONF_POWER_ENTITY} | {
+    _in_const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz", _in_const.CONF_COMPRESSOR_FREQ_MAX_HZ: 100.0}
+
+
+def _ff_cap(kw, flag="on", age=1.0, config=_FF_SILENT, polled=False):
+    """The silent cap of a 4 kW pump, its draw ``kw`` (or Hz) and its silent flag ``flag`` stamped ``age`` min ago."""
+    hass = FakeHass({"sensor.kw": _ff_at(str(kw), unit="kW"), "sensor.hz": _ff_at(str(kw), unit="Hz"),
+                     **({} if flag is None else {"switch.silent": _ff_at(flag, age, polled)})})
+    return round(_qw_mod.silent_cap_kw(config, hass.states.get, 4.0, reader=_InReader(hass, config, now=lambda: _FR_NOW)), 6)
+
+
+_ff_caps = {
+    "not silent": [_ff_cap(kw, "off") for kw in (0.02, 1.0, 2.6, 4.0)],
+    "flag unread": [_ff_cap(2.6, None), _ff_cap(2.6, "unavailable"), _ff_cap(2.6, "on", 31, polled=True), _ff_cap(2.6, "on", -60)],
+    "flag pushed on once": [_ff_cap(2.6, "on", 31), _ff_cap(2.6, "on", 420), _ff_cap(2.6, "off", 420)],
+    "silent, standby": [_ff_cap(0.0), _ff_cap(0.02)],
+    "silent, running": [_ff_cap(2.6), _ff_cap(1.0), _ff_cap(4.0)],
+    "at 0.6 kW, half the minimum, and under it": [_ff_cap(kw, config={**_FF_SILENT, "heat_pump_min_power": 1.2}) for kw in (0.6, 0.59)],
+    "by frequency": [_ff_cap(70, config=_FF_HZ), _ff_cap(70, "off", config=_FF_HZ), _ff_cap(0, config=_FF_HZ)],
+}
+R.check(
+    "a pump outside silent mode, one whose silent flag is unread and one on standby leave the configured 0.9 x 4 kW; "
+    "a silent running pump's draw is the ceiling, floored at 0.6",
+    _ff_caps == {"not silent": [3.6] * 4, "flag unread": [3.6] * 4, "flag pushed on once": [2.6, 2.6, 3.6], "silent, standby": [3.6] * 2,
+                 "silent, running": [2.6, 2.4, 4.0], "at 0.6 kW, half the minimum, and under it": [2.4, 3.6], "by frequency": [2.8, 3.6, 3.6]}, repr(_ff_caps),
+)
+_ff_snap = _qw_mod.state_snapshot(_FF_SILENT, FakeHass({"switch.silent": FakeState("on")}).states.get)
+R.check("the what-if's snapshot carries the silent flag the ceiling reads", "switch.silent" in _ff_snap, repr(sorted(_ff_snap)))
+
+# --- actuation-feedback r2: with no measurement the pump is not known to be off
+
+
+def _ff_heat(kw=None, hz=None, commanded=0.0, rate=3.0, ceiling=None, first=()):
+    """Active per 20-minute step of a tank rising ``rate`` degC/h, after the steps ``first`` rise with the meter at 0."""
+    det, temp, out = ExternalHeatDetector(ExternalHeatConfig(enabled=True)), 45.0, []
+    for i, (r, meter, on) in enumerate([*((r, 0.0, None) for r in first), *[(rate, kw, hz)] * 4]):
+        temp += r / 3.0
+        out.append(det.update(ExternalHeatObservation(
+            now=_FR_NOW + _sl_td(minutes=20 * i), dhw_temp=temp, commanded_power_kw=commanded, measured_power_kw=meter,
+            compressor_on=on, dhw_max_rise_c_per_h=ceiling)).active)
+    return out
+
+
+R.check(
+    "meter unread and nothing commanded, a warming tank teaches no external heat; a meter at 0 still counts it",
+    _ff_heat() == [False] * 4 and _ff_heat(kw=0.0) == [False, False, True, True], f"{_ff_heat()} {_ff_heat(kw=0.0)}",
+)
+R.check(
+    "the frequency sensor answers where no meter does, the meter wins over it, and a commanded draw reads as running",
+    _ff_heat(hz=False) == [False, False, True, True] and _ff_heat(hz=True) == [False] * 4
+    and _ff_heat(kw=0.0, hz=True) == [False, False, True, True] and _ff_heat(kw=3.0, hz=False) == [False] * 4
+    and _ff_heat(commanded=3.0) == [False] * 4, "",
+)
+_ff_idle = [ExternalHeatObservation(now=_FR_NOW, measured_power_kw=m, compressor_on=on, commanded_power_kw=c).pump_idle(0.2)
+            for m, on, c in ((0.2, None, 3.0), (0.21, False, 0.0), (None, True, 0.0), (None, False, 3.0),
+                             (None, None, 0.21), (None, None, 0.2), (None, None, 0.0))]
+R.check(
+    "pump_idle: a meter at the idle draw is off and above it on, then the frequency class, then a commanded draw is on; "
+    "nothing measured and nothing commanded is unknown",
+    _ff_idle == [True, False, False, True, False, None, None], repr(_ff_idle),
+)
+R.check(
+    "a rise past what the pump can deliver is evidence with the pump unknown, and a slower one is not",
+    _ff_heat(rate=20.0, ceiling=8.0) == [False, False, True, True] and _ff_heat(rate=9.0, ceiling=8.0) == [False] * 4, "",
+)
+_ff_hold, _ff_drop = _ff_heat(first=(3.0,) * 3), _ff_heat(first=(3.0,) * 3, rate=0.0)
+R.check(
+    "an unknown pump is no evidence against a fire either: a rise holds it, and a tank that stops warming, or one a running pump warms, releases it",
+    _ff_hold == [False, False, True, True, True, True, True]
+    and _ff_drop == _ff_heat(kw=3.0, first=(3.0,) * 3) == [False, False, True, True, False, False, False],
+    f"{_ff_hold} {_ff_drop}",
+)
+_ep_dt.freeze(_FR_NOW)
+try:
+    _ff_seen = {}
+    for _ff_hz in ("0", "60", "unavailable", None):
+        _ff_c = _SlCoord(FakeHass({} if _ff_hz is None else {"sensor.hz": _ff_at(_ff_hz)}), _SlEntry(data={
+            "tibber_token": "x", **({} if _ff_hz is None else {_in_const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz"})}))
+        _ff_obs = []
+        _ff_c._external_heat.update = lambda obs, real=_ff_c._external_heat.update, out=_ff_obs: out.append(obs) or real(obs)
+        _ff_c._update_external_heat_detection()
+        _ff_seen[_ff_hz] = _ff_obs[0].compressor_on
+finally:
+    _ep_dt.freeze(None)
+R.check(
+    "the coordinator hands the detector the frequency sensor's class: 0 Hz off, 60 Hz on, else unknown",
+    _ff_seen == {"0": False, "60": True, "unavailable": None, None: None}, repr(_ff_seen),
+)
+
+# --- the horizon's step times are walked for Open-Meteo only
+def _ff_forecast(client):
+    """The horizon with ``client`` as Open-Meteo, and the step-time walks the overlay asked for."""
+    c = _SlCoord(FakeHass({}), _SlEntry(data={"tibber_token": "x", "weather_entity": "weather.home"}))
+    c._prices = [{"starts_at": (_FR_NOW + _sl_td(hours=h)).isoformat(), "total": 1.0} for h in range(24)]
+    c._open_meteo = client
+    walks, real = [], _ff_om.utc_step_starts
+    _ff_om.utc_step_starts = lambda *a: walks.append(a[1]) or real(*a)
+    try:
+        return c._forecast_arrays(_FR_NOW), walks
+    finally:
+        _ff_om.utc_step_starts = real
+
+
+class _FfSky(_SlSky):
+    available = True
+
+    def humidity_for(self, start, step):
+        return 71.0
+
+    def snowfall_for(self, start, step):
+        return 0.5
+
+
+_ep_dt.freeze(_FR_NOW)
+try:
+    _ff_bare, _ff_bare_walks = _ff_forecast(None)
+    _ff_sky, _ff_sky_walks = _ff_forecast(_FfSky(100.0))
+    _ff_silent, _ff_silent_walks = _ff_forecast(_SlSky(None))
+finally:
+    _ep_dt.freeze(None)
+R.check(
+    "without Open-Meteo, or before its first answer, no step time is worked out for the overlay; with it humidity and snowfall are overlaid",
+    _ff_bare_walks == _ff_silent_walks == [] and len(_ff_bare.prices) > 0 and not _ff_bare.snowfall.any()
+    and _ff_sky_walks == [len(_ff_sky.prices)] and set(_ff_sky.humidity) == {71.0} and set(_ff_sky.snowfall) == {0.5},
+    f"{_ff_bare_walks} {_ff_sky_walks} {set(_ff_sky.humidity)}",
+)
+
+# --- #4490: the peak guard's meter event reads its state under the reader's rules
+
+
+def _ff_event(state, **config):
+    """The kW the peak tracker folds from one meter event carrying ``state``, or ``None`` when it is refused."""
+    c = _SlCoord(FakeHass({}), _SlEntry(data={
+        "tibber_token": "x", "peak_tariff_enabled": True, "peak_tariff_price_per_kw": 50.0, **config}))
+    folded = []
+    c._peak_tracker.observe = lambda now, kw, tariff, dt_hours=None: folded.append(kw)
+    c._spawn = lambda coro: coro.close()
+    c._on_power_event(_qs_NS(data={"new_state": state}))
+    return folded[0] if folded else None
+
+
+_FF_HOUSE, _FF_PUMP = {"house_power_entity": "sensor.house"}, {_in_const.CONF_POWER_ENTITY: "sensor.hp"}
+_ep_dt.freeze(_FR_NOW)
+try:
+    _ff_events = {
+        "live": _ff_event(_ff_at("3000", unit="W"), **_FF_HOUSE), "pump only": _ff_event(_ff_at("3", unit="kW"), **_FF_PUMP),
+        "exporting": _ff_event(_ff_at("-2", unit="kW"), **_FF_HOUSE), "stopped": _ff_event(_ff_at("3", 180, True, "kW"), **_FF_HOUSE),
+        "ahead": _ff_event(_ff_at("3", -60, unit="kW"), **_FF_HOUSE), "watchdog off": _ff_event(
+            _ff_at("3", 180, True, "kW"), staleness_watchdog_enabled=False, **_FF_HOUSE),
+    }
+finally:
+    _ep_dt.freeze(None)
+R.check(
+    "a meter event stamped ahead or three hours old on a polling meter is no reading; a live one folds, signed (#4490)",
+    _ff_events == {"live": 3.0, "pump only": 3.0, "exporting": -2.0, "stopped": None, "ahead": None, "watchdog off": 3.0},
+    repr(_ff_events),
+)
+
+# --- D12 matrix: the group's inputs lost, live and unconfigured on each supported setup
+_FF_SETUPS = {
+    "no hot water, one zone": {"dhw_enabled": False}, "separate tanks, one zone": {"dhw_enabled": True, "buffer_tank_volume": 300.0},
+    "separate tanks, two zones": {"dhw_enabled": True, "buffer_tank_volume": 300.0, "two_zone_mode": "on"},
+    "combi tank": {"dhw_enabled": True, "buffer_tank_volume": 300.0, "dhw_combi_tank_enabled": True,
+                   "dhw_combi_tank_type": "internal_coil", "mixing_valve_mode": "smart_read"},
+    "hybrid": {"dhw_enabled": True, "hybrid_source_enabled": True}, "several rooms": {"room_temperature_entities": ["sensor.a", "sensor.b"]},
+}
+_FF_BASE_KEYS = {_in_const.CONF_FLOOR_RETURN_TEMP_ENTITY: "sensor.ret", _in_const.CONF_DHW_INLET_ENTITY: "sensor.inlet",
+                 _in_const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz"}
+_ff_rows = {}
+_ep_dt.freeze(_FR_NOW)
+try:
+    for _ff_name, _ff_setup in _FF_SETUPS.items():
+        _ff_room = {"sensor.a": _ff_at("21", unit="°C"), "sensor.b": _ff_at("20", unit="°C")}
+        _ff_row = []
+        for _ff_keys, _ff_states in (
+            (_FF_BASE_KEYS, {e: FakeState("unavailable") for e in _FF_BASE_KEYS.values()}),
+            (_FF_BASE_KEYS, {"sensor.ret": _ff_at("27", unit="°C"), "sensor.inlet": _ff_at("8", unit="°C"), "sensor.hz": _ff_at("50")}),
+            ({}, {}),
+        ):
+            _ff_d = _ff_coord({**_ff_setup, **_ff_keys}, {**_ff_room, **_ff_states})._build_data_dict()
+            _ff_row.append((_ff_d["problem_inputs"], _ff_d["floor_return_temperature"]))
+        _ff_rows[_ff_name] = _ff_row
+finally:
+    _ep_dt.freeze(None)
+R.check(
+    "on each supported setup lost inputs are named and hold no value, live ones are read, and with none configured nothing is said",
+    all(row == [(sorted(_FF_BASE_KEYS.values()), None), ([], 27.0), ([], None)] for row in _ff_rows.values()), repr(_ff_rows),
+)
+
+
+R.section("R12-SEAM-actuation-lifecycle: an unreadable record is told once, and a fee notice goes with its fee")
+import asyncio as _al_asyncio  # noqa: E402
+import json as _al_json  # noqa: E402
+import logging as _al_logging  # noqa: E402
+from types import SimpleNamespace  # noqa: E402
+from unittest import mock as _al_mock  # noqa: E402
+
+from harness import FakeEntry  # noqa: E402
+from homeassistant.helpers import storage as _al_disk  # noqa: E402
+from plants import _LC_DATA  # noqa: E402
+
+from heatpump_optimizer import coordinator as _al_cm  # noqa: E402
+from heatpump_optimizer import duty_switch as _al_ds  # noqa: E402
+from heatpump_optimizer import room_record as _al_rr  # noqa: E402
+from heatpump_optimizer.store import QuarantiningStore as _AlStore  # noqa: E402
+
+_AlCoord = _al_cm.HeatPumpOptimizerCoordinator
+_AL_T0 = datetime(2026, 1, 10, 6, 0, tzinfo=UTC)
+
+
+def _al_logged(run):
+    """(``run()``, the package's log records of it as (level, text))."""
+    seen, tap, log = [], _al_logging.Handler(), _al_logging.getLogger("heatpump_optimizer")
+    tap.emit = lambda record: seen.append((record.levelno, record.getMessage()))
+    log.addHandler(tap)
+    try:
+        return run(), seen
+    finally:
+        log.removeHandler(tap)
+
+
+def _al_fees(coord):
+    coord._prices, coord._known_prices_for = [1], lambda starts: [1.0] * len(starts)
+    prices = coord._price_series(8, _AL_T0, 0)[0]
+    return prices.tolist(), sorted(i[1] for i in getattr(coord.hass, "issues", []) if i[1].startswith("grid_fee"))
+
+
+def _al_fee_case(before, after):
+    """The planning prices and the fee notices under ``before``, then under ``after`` on the reloaded entry."""
+    first = _AlCoord(FakeHass({"sensor.fee": FakeState("0.1")}), FakeEntry(data={**_LC_DATA, **before}))
+    was = _al_fees(first)
+    then = _AlCoord(first.hass, FakeEntry(data={**_LC_DATA, **after}))
+    return was, _al_fees(then)
+
+
+_AL_BAD = {"grid_fee_mode": "rules", "grid_fee_rules": "= 25", "grid_fee_fixed": -1.0}
+for _al_name, _al_after, _al_left, _al_price in (
+    ("the mode set to none", {**_AL_BAD, "grid_fee_mode": "none"}, [], 1.0),
+    ("no rule and no fixed fee", {"grid_fee_mode": "rules", "grid_fee_rules": "", "grid_fee_fixed": 0.0}, [], 1.0),
+    ("control: a plausible fee", {"grid_fee_mode": "rules", "grid_fee_rules": "= 0.25"}, [], 1.25),
+    ("control: the same fee", _AL_BAD, ["grid_fee_magnitude", "grid_fee_sign"], 25.0),
+):
+    _al_was, _al_now = _al_fee_case(_AL_BAD, _al_after)
+    R.check(f"the grid fee's notices follow the stored fee: {_al_name} (#3796)",
+            _al_was[1] == ["grid_fee_magnitude", "grid_fee_sign"] and _al_now == ([_al_price] * 8, _al_left),
+            f"{_al_was} -> {_al_now}")
+_al_reads = []
+with _al_mock.patch.object(_al_cm, "_grid_fee_entity_value", lambda *_a: _al_reads.append(1) or 0.1):
+    _al_none = _al_fee_case({"grid_fee_mode": "none"}, {"grid_fee_mode": "none"})
+    _al_none_reads = len(_al_reads)
+    _al_ent = _al_fee_case({"grid_fee_mode": "none"}, {"grid_fee_mode": "entity", "grid_fee_entity": "sensor.fee"})
+R.check("an inactive fee layer reads no fee entity; control: the entity mode reads it once a series",
+        _al_none_reads == 0 and len(_al_reads) == 1 and _al_ent[1][0] == [1.1] * 8, f"{_al_none_reads} {_al_reads}")
+
+
+def _al_store_runs(kind, passes=5):
+    """(loads, WARNINGs naming the store, loaded, document intact) of ``passes`` passes on one stored document."""
+    key, out = f"al_{kind}", {}
+    for name, make in (("duty", "duty_switch"), ("room", "room_history")):
+        hass, store_key = FakeHass({}), f"{key}_{make}"
+        store = _AlStore(hass, 1, store_key)
+        body = _al_json.dumps({})
+        _al_disk._DISK[store_key], _al_disk._VERSIONS[store_key] = body, 2 if kind == "newer" else 1
+        loads, real = [], store.async_load
+
+        async def load(real=real, loads=loads):
+            loads.append(1)
+            return await real()
+        store.async_load = load
+        if name == "duty":
+            rec = _al_ds.record_for(_AlCoord(hass, FakeEntry(entry_id=key, data=_LC_DATA)))
+            rec.store, rec.dirty = store, True  # a save is owed
+            note = lambda rec=rec: _al_ds.note_pass(rec, _AL_T0, _al_ds.SwitchContext())  # noqa: E731
+        else:
+            rec = SimpleNamespace(store=store, loaded=False, history=None)
+
+            async def note(rec=rec):  # as ``async_note_cycle`` calls it
+                if not rec.loaded:
+                    await _al_rr._load(rec, _AL_T0)
+
+        async def run(note=note):
+            for _ in range(passes):
+                try:
+                    await note()
+                except Exception:  # noqa: BLE001 - counted by the loaded flag
+                    pass
+        broken = _al_mock.patch.object(_al_disk.Store, "async_load", side_effect=OSError("disk"))
+        with broken if kind == "raises" else _al_mock.patch.dict({}):
+            _none, recs = _al_logged(lambda: _al_asyncio.run(run()))
+        out[name] = (len(loads), len([t for lvl, t in recs if lvl >= _al_logging.WARNING and store_key in t]),
+                     bool(rec.loaded), _al_disk._DISK[store_key] == body)
+    return out
+
+
+_al_newer, _al_raises, _al_well = (_al_store_runs(k) for k in ("newer", "raises", "well"))
+R.check("a duty-switch record a newer release wrote, or one that cannot be read, is read and told once, and the "
+        "learner starts from nothing without touching the file; null: a healthy one is read once and told of never "
+        "(#4485)",
+        _al_newer["duty"] == (1, 1, True, True) and _al_raises["duty"] == (1, 1, True, True)
+        and _al_well["duty"][:3] == (1, 0, True), f"{_al_newer} {_al_raises} {_al_well}")
+R.check("the room history, which reads again each cycle, tells its unreadable version once too",
+        _al_newer["room"] == (5, 1, False, True) and _al_well["room"][:3] == (1, 0, True), f"{_al_newer} {_al_well}")
+
+
+_al_snap = {}
+for _al_kind in ("newer", "well"):
+    _al_rec = _al_ds.record_for(_AlCoord(FakeHass({}), FakeEntry(entry_id=f"al_snap_{_al_kind}", data=_LC_DATA)))
+    _al_disk._DISK[_al_rec.store._key], _al_disk._VERSIONS[_al_rec.store._key] = "{}", 2 if _al_kind == "newer" else 1
+    _al_asyncio.run(_al_ds.async_load(_al_rec))
+    _al_snap[_al_kind] = _al_rec.loaded, _al_ds.learned_payload(_al_rec) is None
+R.check("the weekly snapshot takes no learner that stands in for an unread record; null: it takes one that was read",
+        _al_snap == {"newer": (True, True), "well": (True, False)}, str(_al_snap))
+
+
+def _al_told(versions):
+    """The WARNINGs of one store read once at each stored version, on one Home Assistant run."""
+    store = _AlStore(FakeHass({}), 1, "al_told_duty_switch")
+
+    async def run():
+        for version in versions:
+            _al_disk._DISK["al_told_duty_switch"], _al_disk._VERSIONS["al_told_duty_switch"] = "{}", version
+            try:
+                await store.async_load()
+            except Exception:  # noqa: BLE001 - the version it does not read
+                pass
+    return len([t for lvl, t in _al_logged(lambda: _al_asyncio.run(run()))[1] if lvl >= _al_logging.WARNING])
+
+
+R.check("a version told once is told again after a read that landed; null: not while it stands",
+        (_al_told((2, 2, 1, 2)), _al_told((2, 2, 2)), _al_told((1, 1))) == (2, 1, 0),
+        f"{_al_told((2, 2, 1, 2))} {_al_told((2, 2, 2))} {_al_told((1, 1))}")
 
 sys.exit(R.close("FEATURE CHECKS (inputs)"))

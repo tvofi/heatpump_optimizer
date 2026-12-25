@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow.async_step_setup_overview RETURN_DEL f3b0391a",
+  "killed_by": "tests/features_surface.py",
+  "old": "        return await _setup_overview_form(self, self._data, last_step=True)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1. Run with only the leading batch sections of that script."
+}

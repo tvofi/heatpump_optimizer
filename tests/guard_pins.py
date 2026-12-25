@@ -2117,9 +2117,10 @@ def _crp_plan_views(n, **kw):
         dhw_temp_trajectory=[50.0] * (n + 1),
     )
     base.update(kw)
-    return published_plan.plan_views(
-        OptimizationResult(**base), active=(False, False), params=ThermalParameters(), dt_hours=0.25,
-        dhw_accuracy=AccuracyTracker(), source_field={}, cooling=False)
+    result = OptimizationResult(**base)
+    held = published_plan.plan_horizon(
+        result, params=ThermalParameters(), dt_hours=0.25, dhw_accuracy=AccuracyTracker(), source_field={}, cooling=False)
+    return published_plan.plan_views(held, result, active=(False, False), dt_hours=0.25)
 
 
 def _crp_pin_4498461f():

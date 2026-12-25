@@ -54,8 +54,8 @@ from .thermal_model import (
     ThermalParameters,
     ThermalState,
     WeatherSeries,
-    _mean_humidity,
-    _step_humidity,
+    mean_humidity,
+    step_humidity,
     dhw_coil_draw_reduction,
     dhw_draw_scale,
     dhw_added_power_kw,
@@ -463,7 +463,7 @@ class DhwPlanner:
         p = self.model.params
         cop_dhw = max(
             self.model.marginal_cop(
-                float(np.mean(outdoor_temps)), "dhw", dhw_setpoint, _mean_humidity(humidity)),
+                float(np.mean(outdoor_temps)), "dhw", dhw_setpoint, mean_humidity(humidity)),
             1e-3,
         )
         store = p.dhw_store
@@ -732,7 +732,7 @@ class DhwPlanner:
                 nxt = m + 1
                 cop = max(
                     self.model.marginal_cop(
-                        float(outdoor_temps[nxt]), "dhw", need, _step_humidity(humidity, nxt)),
+                        float(outdoor_temps[nxt]), "dhw", need, step_humidity(humidity, nxt)),
                     0.5,
                 )
                 rise = dhw_heat_kw(params, cop, need, p_dhw_run, p_dhw_run + _exo_at(self._beside_kw, nxt)) * dt / c_dhw
@@ -1326,7 +1326,7 @@ class DhwPlanner:
                 max(
                     1.0,
                     self.model.marginal_cop(
-                        float(outdoor_temps[i]), "dhw", float(tank_temps[i]), _step_humidity(humidity, i)),
+                        float(outdoor_temps[i]), "dhw", float(tank_temps[i]), step_humidity(humidity, i)),
                 )
                 for i in range(len(outdoor_temps))
             ]
@@ -1727,7 +1727,7 @@ class DhwPlanner:
                 cop_j = max(
                     self.model.marginal_cop(
                         float(outdoor_temps[j]), "dhw", store_temp=float(temps[j]),
-                        humidity=_step_humidity(humidity, j),
+                        humidity=step_humidity(humidity, j),
                     ),
                     0.5,
                 )
@@ -1743,7 +1743,7 @@ class DhwPlanner:
                 cop_room = max(
                     cop_j,
                     self.model.marginal_cop(
-                        float(outdoor_temps[j]), "dhw", float(temps[j]), _step_humidity(humidity, j)),
+                        float(outdoor_temps[j]), "dhw", float(temps[j]), step_humidity(humidity, j)),
                 )
                 room_kw = dhw_added_power_kw(
                     params, float(temps[j]), plan[j], float(room_c[j_local]) * c_dhw / (dt * cop_room), cop_room,
@@ -1837,7 +1837,7 @@ class DhwPlanner:
 
         for i in range(len(plan)):
             cop = max(
-                self.model.marginal_cop(float(outdoor_temps[i]), "dhw", temp, _step_humidity(humidity, i)),
+                self.model.marginal_cop(float(outdoor_temps[i]), "dhw", temp, step_humidity(humidity, i)),
                 0.1,
             )
             # Headroom in kW electrical: how much may be delivered this step
@@ -2126,7 +2126,7 @@ class DhwPlanner:
                 cop = max(
                     1.0,
                     self.model.marginal_cop(
-                        float(outdoor_temps[j]), "dhw", float(requirement[k]), _step_humidity(humidity, j)),
+                        float(outdoor_temps[j]), "dhw", float(requirement[k]), step_humidity(humidity, j)),
                 )
                 beside = _exo_at(self._beside_kw, j)
                 full, now = (dhw_heat_kw(params, cop, float(temps[j]), q, q + beside)
