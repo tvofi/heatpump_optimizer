@@ -86,7 +86,7 @@ SOLVE_SHARE = 0.6
 #: A slow machine is no longer slow once every what-if takes under this share of the interval, so one near the limit does not flap.
 FITS_AGAIN = 0.75
 
-#: The wait before a single solve that ran out of the interval is tried again.
+#: The wait before a single solve that ran out of the interval is tried again, and how long a measured time counts.
 RETRY_PAUSE_S = 24.0 * 3600.0
 
 #: Fenced steps: what each runs and its log line if skipped.
@@ -174,8 +174,8 @@ class SolveGate:
     asked: Any = None
     #: The admitted what-if; a paced one stays until its last solve.
     turn: Turn | None = None
-    #: Each what-if's measured seconds, the whole limit for one that ran out of it.
-    took: dict[str, float] = field(default_factory=dict)
+    #: Each what-if's measured seconds, the whole limit for one that ran out of it, and when.
+    took: dict[str, tuple[float, float]] = field(default_factory=dict)
     #: The what-ifs with a single solve that ran out of the interval: when, and the time it had.
     cut: dict[str, tuple[float, float]] = field(default_factory=dict)
     #: The current main solve's one background what-if has been spent.
@@ -334,8 +334,9 @@ async def what_if_time(gate: SolveGate, interval_min: float) -> AsyncIterator[Ca
 
 
 def _slow(gate: SolveGate) -> bool:
-    """Whether a whole what-if does not fit the interval, by the last main solve's time or by the what-ifs' own."""
-    longest = max(gate.took.values(), default=0.0)
+    """Whether a whole what-if does not fit the interval, by the last main solve's time or by the what-ifs' own of the last day."""
+    now = time.monotonic()
+    longest = max((took for took, at in gate.took.values() if now - at < RETRY_PAUSE_S), default=0.0)
     return (SOLVE_SHARE * STEADY_SOLVES * gate.solve_s >= gate.limit_s
             or longest >= (FITS_AGAIN if gate.slow else 1.0) * gate.limit_s)
 
@@ -347,7 +348,7 @@ def _note_ran(gate: SolveGate) -> None:
         return
     gate.turn = None
     if turn.seconds > 0.0:
-        gate.took[turn.name] = turn.seconds
+        gate.took[turn.name] = turn.seconds, time.monotonic()
         gate.cut.pop(turn.name, None)
 
 
@@ -355,9 +356,10 @@ def _note_cut(gate: SolveGate) -> None:
     """Book the admitted what-if as longer than the interval; a paced one had it all for one solve, which waits."""
     if (turn := gate.turn) is None:
         return
-    gate.took[turn.name] = gate.limit_s
+    now = time.monotonic()
+    gate.took[turn.name] = gate.limit_s, now
     if turn.paced:
-        gate.cut[turn.name], gate.turn = (time.monotonic(), gate.limit_s), None
+        gate.cut[turn.name], gate.turn = (now, gate.limit_s), None
 
 
 def why_not(gate: SolveGate, name: str, solves: int = STEADY_SOLVES) -> str | None:

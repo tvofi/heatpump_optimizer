@@ -10701,7 +10701,7 @@ try:
             await _asyncio.Event().wait()
 
     _sm_long.during = _sm_hangs
-    _sm_long.gate.slow, _sm_long.gate.took["fuse"] = True, 1e9
+    _sm_long.gate.slow, _sm_long.gate.took["fuse"] = True, (1e9, 0.0)
     _sm_cut = _sm_long.run(6, limit_min=0.001)
     _sm_status = _np_gate.tile_status(_sm_long.gate, True, "power_cap_75", 3)
     _sm_long.at += _np_gate.RETRY_PAUSE_S
@@ -10709,6 +10709,23 @@ try:
     R.check("a single solve that outlasts the interval is started once and not again for a day; the degree tiles still come, and the tile says why",
             sum(r == ["solve"] for r in _sm_cut) <= 1 and sum(map(len, _sm_cut)) <= 3 and _sm_retry in ([["solve"]], [[]])
             and _sm_status in ("unfinished", "solve_too_long"), f"{_sm_cut} {_sm_retry} {_sm_status}")
+
+    # One degree solve cut off on a machine that is fast enough: a busy hour, not a slow machine.
+    _sm_busy = _SmHouse("sm_busy", 5.0, 6.0)
+
+    async def _sm_hang(_what):
+        await _asyncio.Event().wait()
+
+    _sm_busy.during = _sm_hang
+    _sm_busy.run(1, limit_min=0.001)
+    _sm_busy.during, _sm_booked = None, dict(_sm_busy.gate.took)
+    _sm_busy.gate.took.update({n: (900.0, at) for n, (_s, at) in _sm_booked.items()})  # the interval, which the check cut short
+    _sm_after_busy = _sm_busy.run(1), _sm_busy.gate.slow
+    _sm_busy.at += 24 * 3600.0
+    _sm_next_day = _sm_busy.run(1), _sm_busy.gate.slow
+    R.check("one what-if cut off by a busy hour paces the machine for a day, no longer: then every what-if runs whole again",
+            list(_sm_booked) == ["target_minus_1"] and _sm_after_busy == ([["reference"]], True) and _sm_next_day[1] is False and _sm_next_day[0] != [["reference"]],
+            f"{_sm_after_busy} {_sm_next_day}")
 
     # The fuse advice, three solves, before the tiles.
     _sm_fuse = _SmHouse("sm_fuse", 540.0, 660.0, {"main_fuse_amperes": 25})
@@ -10768,7 +10785,8 @@ R.check("a tile is due after six hours, under another key, where its stamp is ah
 
 
 def _sm_slow_at(solve_s, took, slow=False):
-    gate = _np_gate.SolveGate(solve_s=solve_s, limit_s=900.0, slow=slow, took=took)
+    now = _np_gate.time.monotonic()
+    gate = _np_gate.SolveGate(solve_s=solve_s, limit_s=900.0, slow=slow, took={k: (v, now) for k, v in took.items()})
     return _np_gate._slow(gate), _np_gate.why_not(gate, "x"), _np_gate.why_not(gate, "x", 0)
 
 
