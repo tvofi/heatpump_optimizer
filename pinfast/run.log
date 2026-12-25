@@ -134,3 +134,4 @@
 06:16:05 harmless comment under tests/features_model.py: LIVES 181s
 06:16:05 KILLED custom_components/heatpump_optimizer/learner_progress.py:268 RETURN_DEL by tests/features_model.py (169s): each group with a ratio has its own row: its count, frozen by what holds it back, waiting where it is cold; the lower floor is off
 06:16:43 crash only custom_components/heatpump_optimizer/optimizer.py:2190 GUARD_OFF under tests/features_model.py: IndexError: list index out of range
+06:17:55 KILLED custom_components/heatpump_optimizer/optimizer.py:2898 GUARD_OFF by tests/features_model.py (2s): R11-D12-no-indoor-learners row 11: at rooms partial no room lead promise is filed; an indoor install, a no-list install and a whole list file every bucket; the 
