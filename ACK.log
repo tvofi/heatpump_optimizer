@@ -1,0 +1,1 @@
+ack 1 1798189162 NOTE RESULT.md names EVERY expected script, one line each. A script with no line means the result is `VERDICT: INCOMPLETE`: never PASS or FAIL, and never declared final, while one is missing.
