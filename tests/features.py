@@ -1493,7 +1493,7 @@ def _f15_fence_site(name):
     frozen on the rig's own NOW: unfrozen, its price rows are months stale
     and the solve-side sites never run."""
     _, _, coord = _r9f13_make(f"f15_fence_{name}")
-
+    solve_gate.gate_for(coord).landed = True  # the first plan's cycle adds no what-if, so its two fences need a later one
     async def _boom(*_a, **_k):
         raise TypeError(f"F1.5 fence fault {name}")
 
