@@ -98,3 +98,4 @@
 1798243069 HB waits for done-mut
 1798243082 CKPT final checks running snapshot 2b03badb9831
 1798243087 HB alive
+1798243087 HB waits for done-gate4
