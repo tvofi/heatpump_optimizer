@@ -13,7 +13,7 @@ wave-script: Show the agreement lane refusing each shape it exists to refuse rc=
 wave-script: Check the bug-class register against the rounds in the tree rc=0 (1 s, logs/005.log)
 closure no-copies rc=0 (9 s, logs/006.log)
 policy_lint rc=0 (67 s, logs/007.log)
-structure: NOT RUN
+structure rc=0 (126 s, logs/008.log)
 class_ratchet: NOT RUN
 run.sh: NOT RUN
 features: NOT RUN
