@@ -11198,7 +11198,12 @@ from heatpump_optimizer.lockstep import run_together as _wl_together  # noqa: E4
 
 def _wl_house(run_in_order, outlet, outdoor, slab, phase):
     """A two-floor house under a low supply ceiling: its plan, its work against the limit, and how each start ran."""
-    ran, h = [], np.arange(48) / 4
+    ran, spent, h, descend = [], [], np.arange(48) / 4, _dsp_om._multi_start_minimize
+
+    def descended(*args, **kwargs):
+        res = descend(*args, **kwargs)
+        spent.append(res.evaluations)
+        return res
 
     def noted(work, count):
         def start(index, law, shared):
@@ -11209,13 +11214,13 @@ def _wl_house(run_in_order, outlet, outdoor, slab, phase):
     opt = _DspOpt(
         _DspTM(_DspTP(two_zone_enabled=True, dhw_enabled=True, pump_max_outlet_c=outlet, heat_loss_coefficient=0.25)),
         _DspCfg(horizon_hours=12, time_step_minutes=15, target_temp=21.0, min_temp=20.0, max_temp=23.0))
-    with _sa_mk.patch.object(_dsp_om, "run_in_order", noted):
+    with _sa_mk.patch.object(_dsp_om, "run_in_order", noted), _sa_mk.patch.object(_dsp_om, "_multi_start_minimize", descended):
         res = opt.optimize(inputs=solve_inputs(
             initial_state=_UnState(room_temperature=20.5, slab_temperature=slab, upper_floor_temperature=20.5,
                                        lower_floor_temperature=20.5, buffer_tank_temperature=30.0, dhw_temperature=45.0),
             prices=1.2 + 0.8 * np.sin(2 * np.pi * (h - phase) / 12), outdoor_temps=np.full(48, outdoor), wind_speeds=np.zeros(48),
             precipitation=np.zeros(48), solar_radiation=np.zeros(48), start_time=datetime(2026, 1, 15)))
-    return np.asarray(res.power_schedule).tobytes(), opt._evaluations, ran
+    return np.asarray(res.power_schedule).tobytes(), sum(spent), ran
 
 
 def _wl_alone(work, count):

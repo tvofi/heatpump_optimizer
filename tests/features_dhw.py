@@ -997,9 +997,9 @@ def _lim_late(late=True, floor=19.5, ceiling=22.0, limits=None, descends=True, p
     real, arms = _lim_om._latest_charges, _lim_om._shipped_arm
 
     def counted(o, *a):
-        before = o._evaluations
-        out = real(o, *a)
-        built.append(o._evaluations - before)
+        with _lim_mock.patch.object(_lim_om, "_joint_walk", wraps=_lim_om._joint_walk) as walks:
+            out = real(o, *a)
+        built.append(walks.call_count)
         return out
 
     with _lim_mock.patch.object(_lim_om, "_latest_charges", counted), _lim_mock.patch.object(_lim_om, "_shipped_arm", arms if late else lambda *a: arms(*a[:3])), \

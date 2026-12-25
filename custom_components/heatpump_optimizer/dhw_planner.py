@@ -605,8 +605,7 @@ class DhwPlanner:
             ramp = self._dhw_plan_temps(
                 _legionella_charge(n_steps, p_dhw_run, off),
                 float(initial_state.dhw_temperature), outdoor_temps, draw_rates, dt, humidity, exo_kw)
-            hot = np.where(ramp[1:] >= params.dhw_legionella_temp - 1e-6)[0]
-            reach_step = int(hot[0]) if hot.size else n_steps
+            reach_step = int(np.argmax(np.append(ramp[1:] >= params.dhw_legionella_temp - 1e-6, True)))  # n_steps where none is
             off = _off_for_a_cycle(
                 off, _hold_steps(params.dhw_store, dt), float(initial_state.dhw_temperature) >= params.dhw_legionella_temp - 0.5)
             if deadline_step < n_steps:

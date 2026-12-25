@@ -65,7 +65,7 @@ from .const import (
 )
 from .batchmath import row_sums
 from .zone_groups import sum_groups
-from .dhw_charges import ChargeRuns, PlanLimits, padded as _padded, run_levels
+from .dhw_charges import ChargeRuns, PlanLimits, beside_series, padded as _padded, run_levels
 from .dhw_planner import DhwPlanner, hot_water_breach_cost, hot_water_gaps, owed_gaps, shortfall_price
 from .drift import utc_step_starts
 from .ledger import savings_pct
@@ -264,7 +264,6 @@ def _descend(
         free_batch=partial(pair[1], held=False),
         **({"move_starts": partial(_with_group_continuation, opt, 0, pair, bounds, args=(dhw_plan,))}
            if opt.model.params.nzone_active else {}))
-    opt._evaluations += res.evaluations
     return res
 
 
@@ -1981,7 +1980,8 @@ def _combi_flux_exchange(
     fastest = _cycle_flux(opt, h, space_power, draw_rates, p_max)
     levels = DhwPlanner(opt.model, opt.config, opt._pv_surplus, opt._price_known)
     levels.limits = planner.limits
-    space_net, best = None, walked(dhw_power)
+    space_net: Any = None
+    best = walked(dhw_power)
     for _ in range(_COMBI_EXCHANGE_ROUNDS):
         space_net = net_under(dhw_power, space_net)
         plan = build(levels, space_net)
@@ -1991,20 +1991,22 @@ def _combi_flux_exchange(
             best = min(walked(dhw_power), best, key=lambda taken: taken[0])
         if settled:
             break
+    if space_net is None:
+        return dhw_power
     if store.limited:
         if best[1] is not dhw_power:
             dhw_power = best[1]
             space_net = net_under(dhw_power, space_net)
         _arm_state(opt, best[2])
-        if opt._combi_dhw_fraction is None and space_net is not None:  # the entry plan, taken: no build of the exchange was its own
+        if opt._combi_dhw_fraction is None:  # the entry plan, taken: no build of the exchange was its own
             opt._combi_dhw_fraction = heat_energy.combi_dhw_fraction(draw_rates, space_net, h.dt)
-    if planner.charge_runs is None or space_net is None:
+    if planner.charge_runs is None:
         return dhw_power
     committed = build(planner, space_net)
 
     def short(schedule: np.ndarray, net: np.ndarray) -> float:
         """How far the store falls under the requirement at worst, K."""
-        sized = planner.beside(space_power if model.params.cop_partload_derate else None)
+        sized = planner.beside(beside_series(model.params.cop_partload_derate, space_power, h.n_steps))
         gaps = sized._dhw_shortfall(
             None, schedule, float(h.initial_state.dhw_temperature), h.outdoor_temps, draw_rates,
             h.dt, h.humidity, np.asarray(opt._dhw_requirement), set(), net)[1]
@@ -2126,11 +2128,11 @@ def _charged_before(
     p, need = opt.model.params, np.asarray(opt._dhw_requirement)
     store, least = p.dhw_store, p.min_electrical_power
     heating = cold or p.pump_max_outlet_c is not None and bool(need[k] <= store.charge_max_temp)
-    for j in range(k, -1, -1):
+    for j in np.flatnonzero(head[:k + 1] > _SERVED_K)[::-1]:
         side = 0 if heating and (cold or left[0, j] > 0.0) else 1
         here = float(tank[j]), float(legs[1, j]), float(legs[0, j])
         free = min(float(left[side, j] - legs[side, j]), float(limits.top_kw[j]) - sum(here[1:]))
-        if free <= 1e-3 or head[j] <= _SERVED_K:
+        if free <= 1e-3:
             continue
         fits, start = min(free, _power_for(opt, h, j, float(head[j]), *here)), max(least - sum(here[1:]), 0.0)
         if fits >= start:
@@ -2163,7 +2165,6 @@ def _latest_charges(opt: HeatPumpOptimizer, h: _Horizon, limits: PlanLimits, dra
     left = np.stack([np.where(limits.heat_held, 0.0, limits.heat_kw), np.where(limits.hot_shut | limits.hot_held, 0.0, limits.top_kw)])
     need, lost = np.asarray(opt._dhw_requirement), np.zeros(n, dtype=bool)
     for _ in range(3 * n):  # a bound on the work: a day that is served takes a tenth to a third of it
-        opt._evaluations += 1
         walk = _joint_walk(opt, h, draw_rates, *legs, trail)
         tank, colder = walk[4], np.maximum(limits.rooms_min_c - _rooms(opt, h, walk, *legs, draw_rates), 0.0)
         cold = np.any(colder > _SERVED_K, axis=0)
@@ -3886,8 +3887,6 @@ class HeatPumpOptimizer:
     #: A zone group's linear floor price, as a fraction of its own: 1.0, but for
     #: the run that moves the starts (``_with_group_continuation``).
     _floor_l1_scale = 1.0
-    #: Objective evaluations the current ``optimize``'s descents have taken.
-    _evaluations = 0
 
     def __init__(
         self,
@@ -4896,7 +4895,7 @@ class HeatPumpOptimizer:
         # channel left ``None`` stays fully automatic and costs nothing.
         space_pins = self._normalise_pins(space_pins, n_steps)
         dhw_pins = self._normalise_pins(dhw_pins, n_steps)
-        self._dhw_requirement, self._evaluations = None, 0
+        self._dhw_requirement = None
         released_space: set[int] = set()
         released_dhw: set[int] = set()
 
