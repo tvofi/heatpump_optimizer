@@ -3227,7 +3227,45 @@ def _emit(checks: Checks) -> int:
     return 1 if checks.failures() else 0
 
 
+def _hang_report() -> None:
+    import faulthandler
+    import traceback
+
+    def chain(coro, out):
+        while coro is not None and len(out) < 40:
+            frame = getattr(coro, "cr_frame", None) or getattr(coro, "ag_frame", None) or getattr(coro, "gi_frame", None)
+            if frame is not None:
+                out.append(f"      {frame.f_code.co_filename}:{frame.f_lineno} {frame.f_code.co_qualname}")
+            else:
+                out.append(f"      waits on {coro!r}"[:400])
+            coro = getattr(coro, "cr_await", None) or getattr(coro, "ag_await", None) or getattr(coro, "gi_yieldfrom", None)
+        return out
+
+    def report() -> None:
+        for wait in (240.0, 60.0, 600.0):
+            time.sleep(wait)
+            print("HANG REPORT: threads", file=sys.stderr, flush=True)
+            faulthandler.dump_traceback(all_threads=True)
+            try:
+                import gc
+                loops = [o for o in gc.get_objects() if isinstance(o, asyncio.AbstractEventLoop) and o.is_running()]
+                for loop in loops:
+                    for task in asyncio.all_tasks(loop):
+                        print(f"HANG REPORT: task {task.get_name()} done={task.done()} cancelling={task.cancelling()}", file=sys.stderr)
+                        print("\n".join(chain(task.get_coro(), [])), file=sys.stderr, flush=True)
+            except Exception:  # noqa: BLE001
+                traceback.print_exc()
+            try:
+                print("HANG REPORT: home-assistant.log", file=sys.stderr)
+                print("\n".join((Path(IN_CONFIG) / LOG_NAME).read_text(errors="replace").splitlines()[-60:]), file=sys.stderr, flush=True)
+            except OSError as err:
+                print(err, file=sys.stderr, flush=True)
+
+    threading.Thread(target=report, name="hang-report", daemon=True).start()
+
+
 def _run_inside(args: argparse.Namespace) -> int:
+    _hang_report()
     import asyncio
 
     seed = json.loads(Path(IN_SEED).read_text())
@@ -3561,7 +3599,13 @@ def _docker(
 ):
     command = docker_command(image, config, driver, budget, extra, caps)
     print("$ " + " ".join(command), flush=True)
-    return subprocess.run(command, capture_output=True, text=True, timeout=timeout)
+    try:
+        return subprocess.run(command, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired as err:
+        for name, got in (("stdout", err.stdout), ("stderr", err.stderr)):
+            got = got.decode(errors="replace") if isinstance(got, bytes) else got or ""
+            print(f"TIMED OUT {' '.join(extra or [])} {name}:\n" + got[-60000:], flush=True)
+        raise
 
 
 def _markers(completed) -> list[str]:
@@ -3794,7 +3838,34 @@ def _report(
     return 0
 
 
+def _hb_loop(args: argparse.Namespace, rounds: int) -> int:
+    """Only the third container, up to ``rounds`` times, stopping at the first that gives no result."""
+    for i in range(rounds):
+        tmp = Path(tempfile.mkdtemp(prefix="nightly-ha-hb-"))
+        config, driver = _stage(tmp, two_zone_dhw=True)
+        start = time.monotonic()
+        try:
+            got = _docker(args.image, config, driver, args.plan_budget, args.timeout,
+                          extra=["--heartbeat-only"], caps=("SYS_PTRACE",))
+        except subprocess.TimeoutExpired:
+            print(f"ROUND {i + 1}: HANG, no result after {args.timeout:g} s", flush=True)
+            return 3
+        marked = sum(line.startswith(MARKER) for line in got.stdout.splitlines())
+        took = time.monotonic() - start
+        print(f"ROUND {i + 1}: ended rc={got.returncode} results={marked} after {took:.0f} s", flush=True)
+        for line in got.stdout.splitlines():
+            if line.startswith(("  ok", "  FAIL")):
+                print("   ", line[:300], flush=True)
+        if marked != 1 or took > 235:
+            print(got.stderr[-60000:], flush=True)
+        shutil.rmtree(tmp, ignore_errors=True)
+    print(f"{rounds} rounds, no hang", flush=True)
+    return 0
+
+
 def _run_outside(args: argparse.Namespace) -> int:
+    if os.environ.get("HPO_HB_ROUNDS"):
+        return _hb_loop(args, int(os.environ["HPO_HB_ROUNDS"]))
     checks = Checks()
     # mkdtemp and rmtree(ignore_errors), not TemporaryDirectory: Home Assistant
     # runs as root in the container and leaves root-owned files (blueprints,
