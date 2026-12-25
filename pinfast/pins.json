@@ -19,6 +19,11 @@
     "old": "    if coord._pipeline.hub.fail() == SOLVE_FAILURE_ISSUE_COUNT:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to a failed check, at which the run was ended."
   },
+  "custom_components/heatpump_optimizer/dhw_start.py:charge_lasts GUARD_OFF 927676a9": {
+    "killed_by": "tests/features.py",
+    "old": "    if tank_c is None or read is False:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/dhw_start.py:without_run CMP_BOUND f1e859ab": {
     "killed_by": "tests/features_plan.py",
     "old": "    end = next((k for k in range(i, len(dhw)) if not dhw[k] > 0.0), len(dhw))",
