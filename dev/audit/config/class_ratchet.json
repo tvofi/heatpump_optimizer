@@ -1790,7 +1790,7 @@
     }
    ],
    "gate_self_test": true,
-   "count": 19
+   "count": 20
   },
   "P2": {
    "issue": 3744,
