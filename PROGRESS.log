@@ -9,3 +9,4 @@
 1798185585 HALT ended the run 10724
 1798185588 CKPT d12 cycle still running (heartbeat) snapshot f08841aaf113
 1798185589 DONE STOPPED: These houses were built without a switch every real one has: the result will not be counted. Publish nothing more than you have, then claim the next job from the queue.
+1798185600 CKPT d12 cycle finished; extracting results for RESULT.md snapshot 24cd94e2f0d3
