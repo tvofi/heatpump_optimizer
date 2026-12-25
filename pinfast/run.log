@@ -30,3 +30,7 @@
 02:26:34 PASS a run that hits its limit is no kill and no survivor 
 02:26:34 PASS no working copy is left behind 
 02:26:34 SELF-TEST PASS
+02:27:18 21 site(s), 35 drivers, 22 of them traced first; 4 workers; harmless edit at custom_components/heatpump_optimizer/dhw_charges.py:36
+02:28:21 unchanged tests/config_flow_steps.py: rc=0 failed=0 63s traced
+02:29:08 unchanged tests/edge.py: rc=0 failed=0 46s traced
+02:29:36 unchanged tests/backtest.py: rc=0 failed=0 138s traced
