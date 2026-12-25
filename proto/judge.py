@@ -10,9 +10,9 @@ if listing:
     out = []
     for k, v in D.items():
         a = [x["number"] for x in v["today"] if x["rule"] == "today"][0]
-        if any(x["number"] > a + max(0.02, 0.001 * abs(a)) or x["missed"] > v["today"][0]["missed"] + 0.05 for r in ("stop", "hold", "rail", "told") for x in v.get(r, [])): out.append(list(k))
+        if any(x["number"] > a + max(0.02, 0.001 * abs(a)) or x["missed"] > v["today"][0]["missed"] + 0.05 for r in ("stop", "hold", "part1", "rail", "told") for x in v.get(r, [])): out.append(list(k))
     print(json.dumps(out)); sys.exit()
-for rule in ("stop", "hold", "rail", "told"):
+for rule in ("stop", "hold", "part1", "rail", "told"):
     c = collections.Counter()
     for k, v in sorted(D.items()):
         a, b = [x["number"] for x in v["today"]], [x["number"] for x in v.get(rule, [])]

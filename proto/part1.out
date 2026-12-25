@@ -1,0 +1,85 @@
+# proto/part1.sh and extra.sh with section 2's rule. Played in stages on one machine: the plays a rule change could not reach were kept from the stage before (design.md, Not run).
+# default curve range, every row Part 1 changes
+cases 494, rows 247; the new stop acts in 166; starts a day there: mean 0.6, most 3
+today's own stop acts in 0; peak over the top higher by more than 0.05 K: 0, lower: 77; hours under the minimum more: 0; hot water missed more: 0; heat pump starts more/fewer: 3/4, sum +2
+  1 zone(s)                                rows  111  better   33  same  189  worse    0
+  2 zone(s)                                rows  136  better   90  same  182  worse    0
+  all                                      rows  247  better  123  same  371  worse    0
+  climate shoulder                         rows   57  better   25  same   89  worse    0
+  climate summer_cool                      rows   49  better   35  same   63  worse    0
+  climate summer_warm                      rows   44  better   53  same   35  worse    0
+  climate winter_cold                      rows   50  better    0  same  100  worse    0
+  climate winter_mild                      rows   47  better   10  same   84  worse    0
+  compressor auto                          rows   17  better    6  same   28  worse    0
+  compressor modulating                    rows   19  better    8  same   30  worse    0
+  compressor not set                       rows  192  better   94  same  290  worse    0
+  compressor on_off                        rows   19  better   15  same   23  worse    0
+  curve: nothing to write to               rows  224  better  105  same  343  worse    0
+  curve: offset                            rows    4  better    2  same    6  worse    0
+  curve: persistent                        rows   19  better   16  same   22  worse    0
+  duty control                             rows   18  better    4  same   32  worse    0
+  duty not set                             rows  192  better   94  same  290  worse    0
+  duty observe                             rows   18  better    5  same   31  worse    0
+  duty off                                 rows   19  better   20  same   18  worse    0
+  emitters as planned                      rows  247  better   75  same  172  worse    0
+  emitters real                            rows  247  better   48  same  199  worse    0
+  fire: none                               rows  105  better   10  same  200  worse    0
+  fire: own tank                           rows  142  better  113  same  171  worse    0
+  hot water: coil in the wood tank         rows   21  better   19  same   23  worse    0
+  hot water: own tank                      rows  226  better  104  same  348  worse    0
+  layout single_tank_valve                 rows  158  better   50  same  266  worse    0
+  layout two_tank_4way                     rows   80  better   73  same   87  worse    0
+  layout valve_upper_direct_slab           rows    9  better    0  same   18  worse    0
+  night target                             rows   55  better   29  same   81  worse    0
+  one target all day                       rows  192  better   94  same  290  worse    0
+  start tank 50                            rows  124  better   54  same  194  worse    0
+  start tank 65                            rows  123  better   69  same  177  worse    0
+  valve 3-way                              rows  247  better   51  same  196  worse    0
+  valve 4-way                              rows  247  better   72  same  175  worse    0
+  valve mode manual                        rows  209  better  106  same  312  worse    0
+  valve mode smart_read                    rows   19  better    7  same   31  worse    0
+  valve mode smart_write                   rows   19  better   10  same   28  worse    0
+# curve range from 0, every fourth row
+cases 124, rows 62; the new stop acts in 34; starts a day there: mean 3.1, most 6
+today's own stop acts in 68; peak over the top higher by more than 0.05 K: 0, lower: 15; hours under the minimum more: 0; hot water missed more: 0; heat pump starts more/fewer: 0/0, sum +0
+  1 zone(s)                                rows   30  better    8  same   52  worse    0
+  2 zone(s)                                rows   32  better   15  same   49  worse    0
+  all                                      rows   62  better   23  same  101  worse    0
+  climate shoulder                         rows   15  better    5  same   25  worse    0
+  climate summer_cool                      rows   13  better    5  same   21  worse    0
+  climate summer_warm                      rows   10  better   11  same    9  worse    0
+  climate winter_cold                      rows   15  better    0  same   30  worse    0
+  climate winter_mild                      rows    9  better    2  same   16  worse    0
+  compressor auto                          rows    6  better    2  same   10  worse    0
+  compressor modulating                    rows    5  better    0  same   10  worse    0
+  compressor not set                       rows   48  better   20  same   76  worse    0
+  compressor on_off                        rows    3  better    1  same    5  worse    0
+  curve: nothing to write to               rows   56  better   22  same   90  worse    0
+  curve: offset                            rows    1  better    0  same    2  worse    0
+  curve: persistent                        rows    5  better    1  same    9  worse    0
+  duty control                             rows    8  better    1  same   15  worse    0
+  duty not set                             rows   48  better   20  same   76  worse    0
+  duty observe                             rows    3  better    0  same    6  worse    0
+  duty off                                 rows    3  better    2  same    4  worse    0
+  emitters as planned                      rows   62  better   17  same   45  worse    0
+  emitters real                            rows   62  better    6  same   56  worse    0
+  fire: none                               rows   28  better    7  same   49  worse    0
+  fire: own tank                           rows   34  better   16  same   52  worse    0
+  hot water: coil in the wood tank         rows    5  better    3  same    7  worse    0
+  hot water: own tank                      rows   57  better   20  same   94  worse    0
+  layout single_tank_valve                 rows   39  better   11  same   67  worse    0
+  layout two_tank_4way                     rows   21  better   11  same   31  worse    0
+  layout valve_upper_direct_slab           rows    2  better    1  same    3  worse    0
+  night target                             rows   14  better    3  same   25  worse    0
+  one target all day                       rows   48  better   20  same   76  worse    0
+  start tank 50                            rows   32  better   15  same   49  worse    0
+  start tank 65                            rows   30  better    8  same   52  worse    0
+  valve 3-way                              rows   62  better    5  same   57  worse    0
+  valve 4-way                              rows   62  better   18  same   44  worse    0
+  valve mode manual                        rows   52  better   20  same   84  worse    0
+  valve mode smart_read                    rows    7  better    1  same   13  worse    0
+  valve mode smart_write                   rows    3  better    2  same    4  worse    0
+# the two rows the first form made worse, solved again with section 2's rule
+part1 cases solved again: {'better': 1, 'HOT WATER MISSED MORE': 0, 'not worse': 1}
+# the review's four rows, range from 0, both starts and valves, four solves a side
+part1 cases solved again: {'not worse': 13, 'HOT WATER MISSED MORE': 0, 'better': 3}
