@@ -1,18 +1,29 @@
-A started anti-legionella cycle now runs until it is confirmed, and a missing tank reading no longer counts as a hot tank. Owner item R12-OWNER-DISINFECTION-CYCLE, with part 2 added by the orchestrator's note of 25 December. It stands on batch C at 45ac0e077e and lands behind it.
+A started anti-legionella cycle now runs until it is confirmed, and a missing tank reading no longer counts as a hot tank. Owner item R12-OWNER-DISINFECTION-CYCLE, with part 2 (the missing reading) and the slab piping added by the orchestrator's notes of 25 December. One head holds all of it; an earlier handoff at a2db412a lacked the piping and had the two faults named below. It stands on main at 638ef80fdb (11.1.0), which holds batch C.
 
 **The fault.** The cycle was planned at the pump's full charge rate and the duty ended when that planned time ended, whatever the tank read. A slow climb near the top, a tank that loses about 1 K an hour and a house that wants heat at the same time kept the tank a few degrees short. On a step shared with heating, the arbiter also split the pump by the plan's share. The attempt was recorded as short and tried again a day later.
 
 **What changed, by point of the brief**
 
-1. *Held until confirmed.* `LegionellaGuard.holding` is the one answer. It ends on the credit, on the 12 h bound or on `cycle_interrupt`: a mode other than auto or economy, a hot-water block pressed after the start, a manual pin that takes hot water off the step, a latched fault, a pump mode without hot water, an *Off* window. If the tank has not climbed for an hour, the held duty becomes Heating + DHW, so the house gets heat beside it.
+1. *Held until confirmed.* `LegionellaGuard.holding` is the one answer. It ends on the credit, on the 12 h bound or on `cycle_interrupt`: a mode other than auto or economy, a hot-water block pressed after the start, a latched fault, a pump mode without hot water, an *Off* window. If the tank has not climbed for an hour, the held duty becomes Heating + DHW, so the house gets heat beside it.
 2. *Planned climb.* `tank_top.TopClimb` learns the rate over the last 10 K below the target. With nothing learned the plan uses half the full rate, at most 10 K/h. With the full rate learned the plan is byte-identical to the base.
 3. *Sensor step.* The credit thresholds are unchanged. A sensor that has shown only whole degrees may cut the decimals, so with hold-verified credit the cycle is aimed 1 K higher.
-4. *Restart.* The start, peak, held minutes and learned rate are stored; a cycle younger than the bound resumes.
-5. *Never confirmed.* `last_cycle` is now only a confirmed completion; `counted_from` is where the countdown starts. **How the two are told apart:** they cannot be from an old record, because the installation's stamp and a real completion were written alike. So no record from before this change counts as confirmed. **What the user sees after the update:** the countdown keeps its date and nothing runs earlier; the attribute `dhw_legionella_last_confirmed` is empty until the next confirmed cycle, at most one interval later; if the interval has already passed, the notice says "not confirmed yet".
+4. *Restart.* The start, peak, held minutes and learned rate are stored; a cycle younger than the bound resumes at once. Held minutes count only between readings that follow each other: a gap longer than five minutes, a stop or a silent sensor, starts the 20 minutes over.
+5. *Never confirmed.* `last_cycle` is now only a confirmed completion; `counted_from` is where the countdown starts. **How the two are told apart:** they cannot be from an old record, because the installation's stamp and a real completion were written alike. So no record from before this change counts as confirmed, a really confirmed one included: it reads the same after the update until the next confirmed cycle. **What the user sees after the update:** the countdown keeps its date and nothing runs earlier; the attribute `dhw_legionella_last_confirmed` is empty until the next confirmed cycle, at most one interval later; if the interval has already passed, the notice says "not confirmed yet".
 6. *Notices.* The cause is named: the pump stopped, the cycle was ended early, the bound passed, or the pump's own program went off. Each proposes only what fits. A dismissed overdue notice returns after another whole interval; a restart alone does not bring it back.
-7. *The pump's own program.* Switching off by itself is told in that same notice, and it is not switched on again because of it.
+7. *The pump's own program.* Once it has read on in a cycle and goes off by itself, that is told in the same notice and it is not switched on again in that cycle. A write the pump never let read on keeps its one retry.
 
 **Credit between two solves.** The tank is read once a minute (`watch_tank`), without a solve per reading; the credit asks for one refresh.
+
+**Corrected after the early review of a2db412a.** (1) Six held minutes, a stop of 1, 3 or 72 hours and one hot reading credited a cycle, because up to 90 minutes of any gap counted as held. (2) In control mode the pump's own program was switched on again right after the pump had switched it off, against the notice's own words. Both have checks that fail on a2db412a.
+
+**A slab fed straight from a combi store** (`ThermalParameters.combi_slab_unvalved`: a combi store with the layout `valve_upper_direct_slab`, whatever its kind or limit). The slab takes the heat about as fast as the pump adds it, so the store tops out below the temperature. A cycle there is credited by a reading only, as everywhere. It ends once the store has not climbed for an hour, and its notice has its own text, which exists once: the temperature is out of reach with this piping, why, that nothing the program controls sits on that circuit, and what helps (the pump's own program, or closing the floor circuit by hand while a cycle runs). *Proposed spacing:* the next try comes one whole interval later, not a day. Closed loop over 32 h with a slab that draws all the time:
+
+| house | confirmed | tries, day retry and 12 h bound | tries here | heat of the held hours | here |
+|---|---|---|---|---|---|
+| coil store, limit 50 | never | 2 | 1 | 132.0 kWh | 48.5 kWh |
+| coil store, limit 52 | never | 2 | 1 | 132.0 kWh | 48.5 kWh |
+| tank-in-tank store, limit 55 | never | 2 | 1 | 132.0 kWh | 48.5 kWh |
+| null: same piping, small draw | after 84 min, both | 1 | 1 | 8.1 kWh | 8.1 kWh |
 
 **Part 2.** `tank_memory.tank_levels` owns both tank levels: reading, plan, last real reading cooled for the time passed, then an assumed level that needs heat (hot water: the minimum; buffer: its room's temperature). Kept and assumed levels are published as `None` and reach neither the credit nor a learner. The buffer follows the same rule.
 
@@ -44,21 +55,34 @@ The 1.4 h goal is met in every row but the very slow top. There the pump heats w
 
 **Older checks that pinned what this replaces.** Each keeps its subject; none is removed. The boost checks of `features.py`, `features_dhw.py` and `guard_pins.py` closed a cycle by letting the plan move on, and now close it at the bound, by an interrupt or without a sensor. "No tank sensor publishes the model default" and the empty-buffer check now expect an unpublished, assumed level. Planner rigs whose subject is not the climb (`manual_plan.py`, `_lg_band`, one priced plan) get a learned full rate and give the base's plans again. `cycle_lane.py`'s one-zone hot-water case gets a tank sensor at 55 °C, the level it was recorded at (2 solves, 675 yields, as on the base).
 
-**Limits, stated.** With no tank sensor nothing can confirm a cycle, so it still ends with the plan's window. Switching the pump's supply off outside the optimizer is not read as the user's hand: the next pass writes it as before. A hot-water block pressed before a cycle is still released when a cycle falls due, the existing rule.
+**Limits, stated.** With the disinfection cycle switched off nothing reads the tank every minute, so no hold is confirmed until it is switched on again. A hot-water slot the manual plan holds off does not stop a due or held cycle: the plan releases it, as on the base, and the README says the anti-legionella clock overrides manual slots. The slab rows' plant constants are the harness's own, not a measured house. A sensor stuck at a hot value reads as a hot tank until the input's own age limit refuses it, as before. With no tank sensor nothing can confirm a cycle, so it still ends with the plan's window. Switching the pump's supply off outside the optimizer is not read as the user's hand: the next pass writes it as before. A hot-water block pressed before a cycle is still released when a cycle falls due, the existing rule.
 
 **For the merge with `r12-d-combi-repairs`.** `dhw_legionella_overdue` is reworded here in all six languages, and 870f57cb adds a sentence to the same text: no cycle is planned where off windows leave the pump no unbroken stretch long enough, shorten them. That planner rule is not on this base, so the sentence is not in this diff: here it would claim what the program does not do yet. The two edits touch the same line and conflict. Keep both: this wording, with that sentence after "a separate notice says what ended the last one." in `dhw_legionella_overdue`, and before "The cycle is planned and tried again" in `dhw_legionella_overdue_never`.
 
+The four seams the round-1 verdict names against that branch, answered for whoever merges them:
+
+1. `tank_top.reach_step_at_top` reads `off` as "the pump stands still": give it the plain Off steps, and the widened ones (`_off_for_a_cycle`) to the placement only.
+2. A started cycle rules. Where no stretch fits, none is booked, so none starts; one already held goes on although nothing is booked, and an Off window ends it when it begins (`cut_off`), with the cycle still due.
+3. One rate for both bounds: `tank_top.climb_rate`. The run-up's bound and the 20-minute hold are counted from the slower climb over the last 10 K, not from the full-rate ramp.
+4. The sentence goes into both overdue texts, as said above.
+
 ## Head
 
-a2db412a06f6ca7734ce9496287de4fcd8237732, base 45ac0e077e73bd0add8dd58543e7636a575f5288 (batch C).
+ab74c9769146569775889830a8326953e2caa528, base 638ef80fdb1f990188cb8d0341f410251e81b5bf (main, 11.1.0, batch C included).
 
 ## Mutation proof
 
-`python3 tools/audit/seat/mutant_run.py --probe --diff 45ac0e077e73bd0add8dd58543e7636a575f5288...HEAD --mutant 'custom_components/heatpump_optimizer/coordinator.py:3953 LINE_REVERT' --cmd 'env PYTHONPATH=tests/hastub python3 tests/features_dhw.py'`
+`python3 tools/audit/seat/mutant_run.py --probe --diff 638ef80fdb1f990188cb8d0341f410251e81b5bf...HEAD --mutant 'custom_components/heatpump_optimizer/coordinator.py:3953 LINE_REVERT' --cmd 'env PYTHONPATH=tests/hastub python3 tests/features_dhw.py'`
 
 `PROOF custom_components/heatpump_optimizer/coordinator.py:3953 LINE_REVERT: killed by tests/features_dhw.py, which the diff changed; green on the head and on an inert edit`
 
-By hand, `LegionellaGuard.holding` answering `False` turns 8 of 119 checks of `tests/features_dhw.py` red: the closed loop with all three conditions and with each one alone, "held to the bound", "stalled duty", "a restart mid-hold resumes the boost, its peak and the held minutes", and "the minute reading follows a cycle that stopped being held and asks one refresh". The unedited copy passes all 119.
+By hand, `LegionellaGuard.holding` answering `False` turned 8 of 119 checks of `tests/features_dhw.py` red on a2db412a: the closed loop with all three conditions and with each one alone, "held to the bound", "stalled duty", "a restart mid-hold resumes the boost, its peak and the held minutes", and "the minute reading follows a cycle that stopped being held and asks one refresh". The unedited copy passed all 119.
+
+The two review faults fail first on a2db412a's production code, with this head's checks:
+
+- `FAIL R12: a gap of five minutes between readings is held, one second more starts the hold over`
+- `FAIL R12: a stop keeps the held minutes ...`: rows for 1, 3 and 72 hours, each credited there and not here
+- `FAIL R12: a programme seen on and then off by itself is not written on again ...`: control mode, 2 writes there and 1 here
 
 ## Null control
 
@@ -66,14 +90,15 @@ The base credits none of the rows with a slow top, a leaky tank and a cold house
 
 ## Figures
 
-- matrix rows: `python3 dev/audit/harnesses/disinfection_cycle.py --hours 6` (combi and the 15-minute row `--hours 4`, coil `--hours 2`); the base with `--tree` on a checkout of 45ac0e077e
+- matrix rows: `python3 dev/audit/harnesses/disinfection_cycle.py --hours 6` (combi and the 15-minute row `--hours 4`, coil `--hours 2`); the base with `--tree` on a checkout of 638ef80fdb
 - identical plans with the full rate learned: `python3 dev/audit/harnesses/disinfection_cycle.py --null-plan`, the base with `--tree`
+- slab house rows: `python3 dev/audit/harnesses/disinfection_cycle.py --only slab`; their "day retry and 12 h bound" columns are the same harness on a2db412a with `--tree`
 - plan after a restart: `python3 dev/audit/harnesses/disinfection_cycle.py --restart`, the base with `--tree`
-- unpinned mutation sites 495 at the base, 491 here, 0 added by this diff: `python3 tests/mutation_table.py --pin-killed --base 45ac0e077e73bd0add8dd58543e7636a575f5288 --scripts tests/features_dhw.py`
-- architecture score, neutral: `python3 tools/audit/archscore/score.py --diff 45ac0e077e73bd0add8dd58543e7636a575f5288`
-- four structure rows down, none up: `python3 tests/structure.py`
-- scoped gate, every named script green on this code but two: `tests/stress.py` and `tests/harness_headers.py` need the exclusive lease and are left to CI. The scope: `python3 tests/closure.py select --diff 45ac0e077e73bd0add8dd58543e7636a575f5288 --workdir <dir>`
-- goldens: `GOLDEN_MODE=drift GOLDEN_REF=45ac0e077e73bd0add8dd58543e7636a575f5288 python3 tests/golden.py`. Two are claimed for value (the due cycle starts its climb earlier), six gain one attribute.
+- unpinned mutation sites: 474 at the base, 470 here, 0 added by this diff: `python3 tests/mutation_table.py --pin-killed --base 638ef80fdb1f990188cb8d0341f410251e81b5bf --scripts tests/features_dhw.py`
+- architecture score, neutral: `python3 tools/audit/archscore/score.py --diff 638ef80fdb1f990188cb8d0341f410251e81b5bf`
+- structure rows down, none up: `python3 tests/structure.py`
+- scoped gate, every named script green on this code but two: `tests/stress.py` and `tests/harness_headers.py` need the exclusive lease and are left to CI. The scope: `python3 tests/closure.py select --diff 638ef80fdb1f990188cb8d0341f410251e81b5bf --workdir <dir>`
+- goldens: `GOLDEN_MODE=drift GOLDEN_REF=638ef80fdb1f990188cb8d0341f410251e81b5bf python3 tests/golden.py`. Two are claimed for value (the due cycle starts its climb earlier), six gain one attribute.
 
 ## Red checks
 
