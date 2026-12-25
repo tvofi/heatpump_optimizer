@@ -3,3 +3,4 @@
 1798168192 HB alive
 1798168202 INBOX acked through 1
 1798168467 CKPT STOP received from orchestrator: settled elsewhere; finishing and ending snapshot 7d5b81fb53f8
+1798168691 DONE pinfast c-79676ccd-last INCOMPLETE: 73 of 78 sites killed and pinned, 5 open; result ref ciproxy/pinfast-c-79676ccd-last at fd1ada8c
