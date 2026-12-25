@@ -1,0 +1,10 @@
+VERDICT: INCOMPLETE
+# ciproxy-d2-vecgrow: which metric of the architecture score does not end on batch D's tree
+
+Question: which metric of the architecture score does not end on batch D's tree (decision: does the repair go into the score tool, or does batch D's code cause it).
+TOOL = main 381da76e (the null tree; the measuring tool for every cell). D = handoff-wip/r12-batch-d-checks 4a44a6f3.
+Cells per metric, in order: null (TREE=TOOL), D (TREE=D), DC15 (TREE=D, ARCHSCORE_ABLATE=C15).
+A row per cell, pushed as the cell ends. rc 124 = timed out at 900 s; a memory end shows as rc 137/139 or MemoryError.
+
+Rows (metric | tree | ablate | rc | wall | peak RSS | value, or the last line of the error):
+
