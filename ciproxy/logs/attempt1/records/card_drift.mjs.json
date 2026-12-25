@@ -1,0 +1,14 @@
+{
+ "script": "tests/card_drift.mjs",
+ "rc": 1,
+ "seconds": 0.1,
+ "files": [
+  "tests/card_drift.mjs",
+  "tests/card_rig.mjs",
+  "tests/dom_stub.mjs"
+ ],
+ "spawned": [],
+ "how": "strace",
+ "stdout_tail": "",
+ "stderr_tail": "FAIL: plan payload <plan payload> not found -- run tests/plan_view.py first\n"
+}

@@ -1,0 +1,4 @@
+tests/plan_view.py
+tests/card.mjs
+tests/card_drift.mjs
+tests/md_tables.mjs

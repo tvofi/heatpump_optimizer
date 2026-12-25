@@ -1,0 +1,18 @@
+{
+ "script": "tests/card_drift.mjs",
+ "rc": 0,
+ "seconds": 6.3,
+ "files": [
+  ".gitignore",
+  "VERSION",
+  "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+  "tests/card_drift.mjs",
+  "tests/card_rig.mjs",
+  "tests/dom_stub.mjs",
+  "tests/golden/card_claimed_drift.txt"
+ ],
+ "spawned": [],
+ "how": "strace",
+ "stdout_tail": " heatpump-optimizer-card  v11.1.0 \n heatpump-optimizer-card  v11.1.0 \ncard_drift: origin/main = 638ef80fdb1f, tree = 32ae616ba0b6, 50 states\n  identical  no_plan\n  identical  no_plan_expanded\n  identical  plan_inline\n  identical  plan_inline_sv\n  identical  plan_short_window\n  identical  custom_title_currency\n  identical  hidden_series\n  identical  score_open\n  identical  expanded_plan\n  identical  what_if_off\n  identical  expanded_zoomed\n  identical  draft_dirty_menu_open\n  identical  draft_mid_drag\n  identical  whatif_edited\n  identical  whatif_weekly\n  identical  override_active\n  identical  shared_steps\n  identical  shared_steps_hover\n  identical  tooltip_hover\n  identical  coarse_pointer\n  identical  reduced_motion\n  identical  setup_single_buffer\n  identical  setup_two_tank\n  identical  setup_coil\n  identical  advisor_page\n  identical  savings_page\n  identical  savings_empty\n  identical  health_page\n  identical  setup_not_published\n  identical  advisor_empty\n  identical  layout_editing_dragged\n  identical  layout_editing_tidy\n  identical  picker_open_filtered\n  identical  wood_alert\n  identical  wood_lane\n  identical  wood_whatif\n  identical  away_toggle\n  identical  away_return\n  identical  away_status\n  identical  boost_off\n  identical  boost_running\n  identical  boost_expiring\n  identical  boost_no_dhw\n  identical  boost_running_sv\n  identical  editor_schema\n  identical  history_panned\n  identical  history_deep_panned\n  identical  history_no_power\n  identical  history_unavailable\n  identical  history_pending\n\ncard_drift: identical in all 50 states\n",
+ "stderr_tail": ""
+}

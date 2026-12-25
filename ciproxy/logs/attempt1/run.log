@@ -1,0 +1,25 @@
+== strace install
+strace rc=0
+== host_probe
+host_probe: 20.569 s for the fixed work (checksum 173938904679337691)
+host_probe rc=0
+== derive
+1798211215
+SCRIPT tests/card.mjs
+SCRIPT tests/card_drift.mjs
+SCRIPT tests/md_tables.mjs
+  heavy slot: taken slot=0 label=derive-17442 expires_at=2026-12-25T15:36:55.887167+00:00
+lane plan: 3 lane(s) for 3 script(s), bound 4
+  lane 1 (172.5s recorded): tests/card.mjs
+  lane 2 (5.2s recorded): tests/card_drift.mjs
+  lane 3 (0.2s recorded): tests/md_tables.mjs
+  [15:06:55] record tests/card.mjs 
+  [15:06:55] record tests/card_drift.mjs 
+  [15:06:55] record tests/md_tables.mjs 
+  [15:06:57] done   tests/md_tables.mjs (exit 0)
+  [15:06:57] done   tests/card_drift.mjs (exit 1)
+  [15:06:57] done   tests/card.mjs (exit 1)
+
+recorded into ciproxy/d1m; tests/closures.json left untouched (--record-only)
+derive rc=0
+derive seconds=2
