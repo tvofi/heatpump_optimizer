@@ -5,7 +5,7 @@ target=33c99700d5764e059b58e93a7dda4eccb2647d99
 main=659aa761a9d82437857193287e2270798c9fe431
 tree=3e9a65a09ee81cd9faec487215b4c78c65cb9784
 
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/class_ratchet.py: NOT RUN
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/class_ratchet.py rc=0 (103 s, logs/000.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/doc_claims.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/entities.py: NOT RUN
 python3 tests/closure.py selftest: NOT RUN
