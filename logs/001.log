@@ -1,13 +1,3 @@
--- the card-version banner vs what a stamp writes (D5-s1-03)
-  ok   the bundled card carries a version (anchor)
-  ok   every simulated stamp rewrites the card version (share == 1.0)
-  ok   the banner section still shows an example version (anchor)
-  ok   the doc no longer says the banner lags the integration version
-  ok   re-inserting the pre-fix banner claim fires the scan (null control)
-
--- the curve-bias learner against a weekly bound (D6-s2-03)
-  ok   one cycle folds a full residual into the bias
-  ok   a settled fold tracks a changed residual by more than 0.5 K per cycle
   ok   no reader doc bounds the curve-bias learner by a weekly amount
   ok   the corpus still documents the heat-curve correction (anchor)
   ok   re-adding the weekly bound fires the scan (null control)
@@ -388,6 +378,16 @@
   ok   a page with no block is red (anchor)
   ok   one flipped cell is red (null control)
   ok   a production gate flipped moves the generated block (null control)
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
 No weather forecast available — using current conditions. Predictive optimization will be limited.
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
