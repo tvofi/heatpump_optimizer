@@ -58,3 +58,4 @@
 1798220900 HB alive
 1798220901 HB waits for done-head4
 1798221173 HB waits for done-head4
+1798221404 CKPT DONE: head 4/6 of 3a502952 published to ciproxy/job-d12-dis-head-3a502952-p4 at 5b16559a, VERDICT: DIFFERENT (rc 2, 10078 s, COMPLETE) snapshot 996b9c3df6ed
