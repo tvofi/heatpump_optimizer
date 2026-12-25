@@ -1739,4 +1739,130 @@ def _r12_running():
 _r12_table("R12: no held cycle is not a running one", _r12_running, ((), False))
 
 
+# --- R12: a combi store the slab draws straight from --------------------------
+import json as _r12_json  # noqa: E402
+from pathlib import Path as _R12Path  # noqa: E402
+
+_R12_PIPED = dict(dhw_combi_tank_enabled=True, buffer_tank_volume=300.0, mixing_valve_mode="manual",
+                  two_zone_enabled=True, topology_layout_override="valve_upper_direct_slab")
+_R12_PLANTS = {
+    "slab": _R12_PIPED,
+    "combi, other layout": {**_R12_PIPED, "topology_layout_override": "single_tank_valve"},
+    "layout, no combi": {**_R12_PIPED, "dhw_combi_tank_enabled": False},
+}
+
+
+def _r12_piped(plant, entry_id, hass=None, config=None):
+    rig = _R12Rig(entry_id, hass, config)
+    rig.params = _dh_replace(rig.params, **_R12_PLANTS[plant])
+    return rig
+
+
+_r12_table("R12: only a combi store with the slab past the valve is unvalved on the store",
+           lambda plant: _r12_piped(plant, "r12_which").params.combi_slab_unvalved,
+           (("slab",), True), (("combi, other layout",), False), (("layout, no combi",), False))
+
+
+def _r12_stall(plant, minutes):
+    """(held, duty, followed, notice, hours it names) ``minutes`` after the last new peak."""
+    rig = _r12_piped(plant, f"r12_stall_{plant}_{minutes}").start(50.0)
+    rig.at(0.5, 51.0)
+    rig.at(0.5 + minutes / 60.0, 51.0)
+    found = [i[2] for i in getattr(rig.hass, "issues", []) if i[1] == "dhw_legionella_unreachable"]
+    said = (found[0]["translation_key"], found[0]["translation_placeholders"]) if found else (None, {})
+    return (rig.guard.holding, rig.guard.cycle_duty, rig.guard.boost_active, said[0], said[1].get("hours"),
+            rig.guard.last_cycle)
+
+
+_r12_table(
+    "R12: with the slab unvalved on the store a cycle ends once stalled, credits nothing and says the piping; "
+    "elsewhere it holds as both",
+    _r12_stall,
+    (("slab", 59), (True, "dhw", True, None, None, None)),
+    (("slab", 60), (False, None, False, "dhw_legionella_unreachable_slab", "1.5", None)),
+    (("combi, other layout", 60), (True, "both", True, None, None, None)),
+    (("layout, no combi", 60), (True, "both", True, None, None, None)),
+)
+
+
+def _r12_ended(plant, how):
+    """(notice, credited, attempt stamped) of one cycle closed ``how``."""
+    config = {_DH_ENTITY: _DH_SWITCH} if how == "programme_off" else {}
+    rig = _r12_piped(plant, f"r12_end_{plant}_{how}", config=config).start(50.0)
+    if how == "bound":
+        for hour in range(1, 12):
+            rig.at(hour - 0.1, 50.0 + hour * 0.5)
+        rig.at(12.01, 56.5)
+    elif how == "reached":
+        _asyncio.run(rig.guard.async_track(59.0))
+        rig.at(0.5, 59.0)
+    elif how == "programme_off":
+        for state in ("on", "off"):
+            rig.service.states[_DH_SWITCH] = state
+            _asyncio.run(rig.guard.async_observe(53.0, _DhReader(rig.service)))
+        rig.at(0.5, 53.0)
+        rig.at(1.6, 53.0)
+    else:
+        rig.why = how
+        rig.at(0.5, 53.0)
+    return rig.notice(), rig.guard.last_cycle is not None, rig.guard.attempt is not None
+
+
+_r12_table(
+    "R12: unvalved, only a stopped or timed-out charge says the piping; a reached one says nothing",
+    _r12_ended,
+    (("slab", "bound"), (_R12_KEY + "slab", False, True)),
+    (("slab", "reached"), (None, True, False)),
+    (("slab", "programme_off"), (_R12_KEY + "programme_off", False, True)),
+    (("slab", "hand"), (None, False, True)),
+    (("slab", "cut_off"), (_R12_KEY + "moved", False, False)),
+    (("combi, other layout", "bound"), (_R12_KEY + "bound", False, True)),
+    (("layout, no combi", "bound"), (_R12_KEY + "bound", False, True)),
+)
+
+
+def _r12_spacing(plant, how, after_h, restart=False):
+    """Hours left to the next cycle ``after_h`` after a cycle that fell short."""
+    hass = FakeHass()
+    name = f"r12_space_{plant}_{how}_{after_h}_{restart}"
+    rig = _r12_piped(plant, name, hass)
+    rig.guard.counted_from = _R12_T0 - timedelta(days=8)
+    rig.start(50.0)
+    if how == "hand":
+        rig.why = "hand"
+    rig.at(2.0, 50.0)
+    if how == "stall" and rig.guard.boost_active:
+        rig.at(12.0, 50.0)
+    if restart:
+        second = _r12_piped(plant, name, hass)
+        _asyncio.run(second.guard.async_load())
+        rig = second
+    _dh_dt.freeze(rig.guard.attempt + timedelta(hours=after_h))
+    return rig.guard.due_in_hours()
+
+
+_r12_table(
+    "R12: after a charge the slab took, the next try is a whole interval on, not a day; a restart keeps it",
+    _r12_spacing,
+    (("slab", "stall", 24.0), 144.0),
+    (("slab", "stall", 167.9), 0.1),
+    (("slab", "stall", 168.0), 0.0),
+    (("slab", "stall", 24.0, True), 144.0),
+    (("slab", "hand", 24.0), 0.0),
+    (("combi, other layout", "stall", 24.0), 0.0),
+    (("layout, no combi", "stall", 24.0), 0.0),
+)
+
+
+def _r12_slab_words(path):
+    words = _r12_json.loads(path.read_text(encoding="utf-8"))["issues"]["dhw_legionella_unreachable_slab"]
+    return bool(words["title"]) and all("{%s}" % k in words["description"] for k in ("hours", "reached", "target"))
+
+
+_R12_PKG = _R12Path(_dh_leg_mod.__file__).parent
+_r12_table("R12: the piping notice is worded in every language", _r12_slab_words,
+           *(((_R12_PKG / "strings.json",), True),),
+           *(((_R12_PKG / "translations" / f"{lang}.json",), True) for lang in ("en", "sv", "de", "fi", "nb", "da")))
+
+
 sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))

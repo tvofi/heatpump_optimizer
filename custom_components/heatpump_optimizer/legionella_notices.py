@@ -1,20 +1,25 @@
 """The disinfection cycle's repair notices that need none of the guard's state.
 
-The off-step warning, the charge-limit warning, and the two notices for a
-cycle that was not confirmed. The guard decides when; this says what.
+The off-step warning, the charge-limit warning, the two notices for a cycle
+that was not confirmed, and the two for a switch that did not take a write. The
+guard decides when; this says what.
 """
 from __future__ import annotations
 
 from dataclasses import replace
+from datetime import datetime
 from typing import Any
 
 from homeassistant.core import HomeAssistant
+from homeassistant.util import dt as dt_util
 
 from .const import (
     DEFAULT_DHW_LEGIONELLA_TEMP,
     DEFAULT_DHW_SETPOINT,
     DHW_LEGIONELLA_BOOST_MAX_HOURS,
 )
+from .disinfection import DisinfectionSwitch
+from .drift import utc_elapsed_seconds
 from .entry_config import EntryConfig
 from .issues import clear_issue, set_issue
 from .pump_arbiter import cycle_write
@@ -150,6 +155,7 @@ def ceiling(
 def unreachable(
     hass: HomeAssistant, entry_id: str, shown: bool,
     peak: float, target: float, cause: str, entity_id: str | None,
+    started: datetime | None = None,
 ) -> None:
     """Tell the user the disinfection cycle is not reaching temperature.
 
@@ -157,6 +163,10 @@ def unreachable(
     the tank is being disinfected weekly and it is not. Persistent, because
     the fact survives a restart in the store; not ``shown`` under ``off_step``.
     """
+    # The piping notice names how long this cycle ran, the bound one the bound.
+    hours = DHW_LEGIONELLA_BOOST_MAX_HOURS
+    if cause == "slab" and started is not None:
+        hours = round(utc_elapsed_seconds(dt_util.now(), started) / 3600.0, 1)
     set_issue(
         hass,
         "dhw_legionella_unreachable",
@@ -166,11 +176,46 @@ def unreachable(
         placeholders={
             "reached": f"{peak:.1f}",
             "target": f"{target:.0f}",
-            "hours": f"{DHW_LEGIONELLA_BOOST_MAX_HOURS:.0f}",
+            "hours": f"{hours:g}",
             "entity_id": str(entity_id),
         },
         entry_id=entry_id,
     )
+
+
+def reverted(hass: HomeAssistant, entry_id: str, switch: DisinfectionSwitch, raised: bool) -> bool:
+    """Say so once the pump reverted the ON or refused the bound's last write.
+
+    Cleared when an ON holds or control stops; ``raised`` is the state last
+    said, the one now said is returned.
+    """
+    refused = switch.controlling and switch.unhonoured
+    if refused == raised or not (refused or switch.memo is True or not switch.controlling):
+        return raised
+    set_issue(
+        hass,
+        "dhw_disinfection_reverted",
+        refused,
+        placeholders={"entity_id": str(switch.entity_id)},
+        entry_id=entry_id,
+    )
+    return refused
+
+
+def write_failed(hass: HomeAssistant, entry_id: str, switch: DisinfectionSwitch, raised: bool) -> bool:
+    """Say that a write to the switch raised; returns whether it stands."""
+    if switch.failed == raised:
+        return raised
+    # Not persistent: the write is retried every cycle, and the notice
+    # goes with the first one that lands.
+    set_issue(
+        hass,
+        "dhw_disinfection_write_failed",
+        switch.failed,
+        placeholders={"entity_id": str(switch.failed_entity)},
+        entry_id=entry_id,
+    )
+    return switch.failed
 
 
 def unverified(hass: HomeAssistant, entry_id: str, target: float) -> None:

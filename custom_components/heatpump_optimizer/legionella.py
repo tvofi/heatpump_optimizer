@@ -17,7 +17,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from datetime import datetime, timedelta
-from typing import TYPE_CHECKING, Any, Awaitable, Callable, NamedTuple
+from typing import TYPE_CHECKING, Any, Awaitable, Callable, NamedTuple, cast
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
@@ -143,6 +143,7 @@ class CycleRecord(NamedTuple):
     latched: bool = False
     attempt: datetime | None = None
     attempt_peak: float | None = None
+    attempt_whole: bool = False
 
 
 def read_record(stored: dict[str, Any]) -> CycleRecord:
@@ -168,6 +169,7 @@ def read_record(stored: dict[str, Any]) -> CycleRecord:
         latched=stored.get("disinfection_latched") is True,
         attempt=attempt,
         attempt_peak=None if attempt is None else typed_number(stored.get("last_attempt_peak")),
+        attempt_whole=attempt is not None and stored.get("last_attempt_whole") is True,
     )
 
 
@@ -196,6 +198,8 @@ def stored_form(record: CycleRecord) -> dict[str, Any]:
         payload["last_attempt"] = record.attempt.isoformat()
         if record.attempt_peak is not None:
             payload["last_attempt_peak"] = round(float(record.attempt_peak), 2)
+        if record.attempt_whole:
+            payload["last_attempt_whole"] = True
     return payload
 
 
@@ -311,6 +315,8 @@ class LegionellaGuard:
         #: instead of landing on the first step of every single plan.
         self.attempt: datetime | None = None
         self.attempt_peak: float | None = None
+        #: That attempt spaces the next by the whole interval (slab unvalved).
+        self.attempt_whole = False
         #: The (disinfection temp, charge limit, interval) the ceiling notice
         #: was last raised for, so it is only rewritten when the pair changes.
         self.ceiling_notice: tuple[float, float, float] | None = None
@@ -377,6 +383,7 @@ class LegionellaGuard:
         # that pins a boost on every plan.
         if record.attempt is not None:
             self.attempt, self.attempt_peak = record.attempt, record.attempt_peak
+            self.attempt_whole = record.attempt_whole
         self.hold_minutes = self._saved_hold = record.hold_minutes
         self.hold_last = record.hold_last
         self.top_climb.restore(record.top_climb)
@@ -395,7 +402,7 @@ class LegionellaGuard:
             hold_minutes=self.hold_minutes, hold_last=self.hold_last,
             top_climb=self.top_climb.rate, overdue_periods=self.overdue_periods,
             owned=tuple(self.disinfect.owned), latched=self.switch_latched,
-            attempt=self.attempt, attempt_peak=self.attempt_peak,
+            attempt=self.attempt, attempt_peak=self.attempt_peak, attempt_whole=self.attempt_whole,
         )
 
     async def async_save(self) -> None:
@@ -479,7 +486,8 @@ class LegionellaGuard:
         A boost opens on a commanded step. With a probe it then holds until the
         observer credits it, an interrupt ends it or the bound passes
         (``DHW_LEGIONELLA_BOOST_MAX_HOURS``), whether or not the plan still
-        commands it; with none it closes when the plan moves on.
+        commands it; with none it closes when the plan moves on. With the slab
+        unvalved on the store, a stall ends it too.
         """
         params = self._params()
         if not params.legionella_cycle_active:
@@ -508,7 +516,10 @@ class LegionellaGuard:
         why = self._interrupted(started)
         expired = utc_elapsed_seconds(now, started) >= DHW_LEGIONELLA_BOOST_MAX_HOURS * 3600.0
         credited = self._credited(started)
-        if not (credited or expired or why) and (commanded or (self._has_probe() and params.dhw_enabled)):
+        unvalved = self._params().combi_slab_unvalved
+        cycle = cast(RunningCycle, self.cycle)
+        over = expired or cycle.given_up(unvalved, self._has_probe(), now)
+        if not (credited or over or why) and (commanded or (self._has_probe() and params.dhw_enabled)):
             await self._drive_switch(True)
             if opened:
                 await self.async_save()
@@ -520,8 +531,8 @@ class LegionellaGuard:
                 "completing; recording what it achieved",
                 DHW_LEGIONELLA_BOOST_MAX_HOURS,
             )
-        self.switch_latched = self.switch_latched or expired or (credited and commanded)
-        cause = self.cycle.cause(why, expired, now) if self.cycle else "moved"
+        self.switch_latched = self.switch_latched or over or (credited and commanded)
+        cause = cycle.cause(why, over, now, unvalved)
         # A controlled switch whose ON does not hold at the close (refused,
         # reverted, or the mode made no hot water) is read BEFORE the close
         # resets it: no hardware shortfall.
@@ -563,7 +574,7 @@ class LegionellaGuard:
         if verdict.refused:
             self._refused_since = started
         if verdict.stamp:
-            self.attempt = now
+            self.attempt, self.attempt_whole = now, verdict.notice == "slab"
         if verdict.set_peak:
             self.attempt_peak = verdict.peak
         if verdict.drop_hold:
@@ -573,7 +584,7 @@ class LegionellaGuard:
         if verdict.notice == "unverified":
             legionella_notices.unverified(self.hass, self.entry_id, target)
         elif verdict.notice and verdict.peak is not None:
-            self.raise_unreachable_issue(float(verdict.peak), target, verdict.notice)
+            self.raise_unreachable_issue(float(verdict.peak), target, verdict.notice, started)
 
     async def _drive_switch(self, on: bool) -> None:
         """Put the pump's disinfection switch in the boost's state.
@@ -616,30 +627,9 @@ class LegionellaGuard:
                 translation_placeholders={"entity_id": entity_id},
                 entry_id=self.entry_id,
             )
-        # Raised once the device reverted the ON or refused the bound's last
-        # write; cleared when an ON holds or control stops.
-        refused = switch.controlling and switch.unhonoured
-        if refused != self.reverted_notice and (refused or switch.memo is True or not switch.controlling):
-            self.reverted_notice = refused
-            set_issue(
-                self.hass,
-                "dhw_disinfection_reverted",
-                refused,
-                placeholders={"entity_id": str(switch.entity_id)},
-                entry_id=self.entry_id,
-            )
-        if switch.failed == self.write_failed_notice:
-            return
-        self.write_failed_notice = switch.failed
-        # Not persistent: the write is retried every cycle, and the notice
-        # goes with the first one that lands.
-        set_issue(
-            self.hass,
-            "dhw_disinfection_write_failed",
-            switch.failed,
-            placeholders={"entity_id": str(switch.failed_entity)},
-            entry_id=self.entry_id,
-        )
+        self.reverted_notice = legionella_notices.reverted(self.hass, self.entry_id, switch, self.reverted_notice)
+        self.write_failed_notice = legionella_notices.write_failed(
+            self.hass, self.entry_id, switch, self.write_failed_notice)
 
     async def async_release_switch(self) -> None:
         """On unload: turn off every switch this integration owns, unread.
@@ -700,6 +690,7 @@ class LegionellaGuard:
             and params.legionella_cycle_active
             and params.dhw_enabled
             and self._interrupted(started) is None
+            and not (self.cycle is not None and self.cycle.given_up(params.combi_slab_unvalved, True, dt_util.now()))
         )
 
     @property
@@ -761,12 +752,12 @@ class LegionellaGuard:
             self.hass, self.entry_id, self._params(), self.ceiling_notice)
 
     def raise_unreachable_issue(
-        self, peak: float, target: float, cause: str = "stopped"
+        self, peak: float, target: float, cause: str = "stopped", started: datetime | None = None
     ) -> None:
         """Say the cycle is not reaching temperature, unless ``off_step`` speaks for it."""
         legionella_notices.unreachable(
             self.hass, self.entry_id, self.off_step.signature is None,
-            peak, target, cause, self.disinfect.entity_id)
+            peak, target, cause, self.disinfect.entity_id, started)
 
     def clear_unreachable_issue(self) -> None:
         """Take the notice down once a cycle actually reaches temperature."""
@@ -787,7 +778,8 @@ class LegionellaGuard:
         attempt leaves the cycle due again ``DHW_LEGIONELLA_RETRY_HOURS``
         later, never later than the completion itself makes it. With no tank
         probe a retry learns nothing a later one would not, and the attempt
-        spaces the next by the whole interval, as a completion would.
+        spaces the next by the whole interval, as a completion would; so does
+        one that stopped or ran out of time with the slab unvalved on the store.
         """
         last = self.anchor
         attempt = self._pending_attempt()
@@ -812,7 +804,8 @@ class LegionellaGuard:
     def _retry_hours(self) -> float:
         """How long after an attempt the cycle is due again (``hours_since``)."""
         interval_h = max(0.0, float(self._params().dhw_legionella_interval_days) * 24.0)
-        return min(interval_h, DHW_LEGIONELLA_RETRY_HOURS) if self._has_probe() else interval_h
+        whole = not self._has_probe() or (self.attempt_whole and self._params().combi_slab_unvalved)
+        return interval_h if whole else min(interval_h, DHW_LEGIONELLA_RETRY_HOURS)
 
     def view(self) -> LegionellaView:
         """The published attributes: the last confirmed cycle and the switch's."""

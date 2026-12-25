@@ -49,14 +49,20 @@ class RunningCycle:
         """No new peak for ``STALL_MINUTES``."""
         return self.peak_at is not None and utc_elapsed_seconds(now, self.peak_at) >= STALL_MINUTES * 60.0
 
-    def cause(self, why: str | None, expired: bool, now: datetime) -> str:
+    def given_up(self, unvalved: bool, probe: bool, now: datetime) -> bool:
+        """With the slab unvalved on the store a stalled cycle is over: more hours only heat the floor."""
+        return unvalved and probe and self.flat(now)
+
+    def cause(self, why: str | None, over: bool, now: datetime, unvalved: bool) -> str:
         """What ended an uncredited boost: the notice's text is chosen by it."""
         if why is not None:
             return "hand" if why == "hand" else "moved"
         if self.programme_went_off:
             return "programme_off"
-        if not expired:
+        if not over:
             return "moved"
+        if unvalved:
+            return "slab"
         return "stopped" if self.flat(now) else "bound"
 
 

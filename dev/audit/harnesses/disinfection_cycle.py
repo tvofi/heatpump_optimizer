@@ -5,6 +5,8 @@
 Metric: per row of plant x configuration, each minute of --hours: the first minute the boost is active and the minute the
 cycle is credited, the minutes of hot-water and space duty, the tank peak, the lowest and mean room temperature, and a
 digest of the planned actions at each solve; ``on`` marks a combi store (C) or a wood coil (W), ``s`` is wall seconds.
+The slab rows run 32 h on a combi store the slab draws from unvalved (``on`` S), solved every 8 h and re-cut from
+that plan each quarter hour: the minute of the credit, the tries (boosts opened) and the pump's heat into the store while a cycle was held.
 Second metric (--restart): per stored state of the tank reading, the level the first plan uses, the level published and
 the hot water planned over 3 h and 24 h.
 Null control: the rows named NULL (full rate in mild weather; cycle not due), and "reading 40" under --restart.
@@ -104,6 +106,48 @@ def run(row, H):
     return name,dict(on="".join(c for c,x in (("C",pp.combi_tank_active),("W",pp.dhw_coil_active)) if x),first=first,credited=cred,hot_min=hotm,space_min=spm,peak=round(peak,1),room_min=round(rmin,2),room_avg=round(rsum/(H*60),2),plan=hashlib.sha1(json.dumps(acts).encode()).hexdigest()[:8],s=round(time.time()-t0))
 
 
+#: A store plant: the pump charges the combi store and the slab draws UA_slab x (store - slab) from it all the time.
+PIPED={"dhw_combi_tank_enabled":True,"buffer_tank_volume":300.0,"mixing_valve_mode":"manual","two_zone_mode":"on","topology_layout":"valve_upper_direct_slab",**FREE}
+SLAB_HOURS,HP_KW,SLAB_KWH_PER_K,SLAB_ROOM_KW_PER_K=32,6.0,3.0,0.6
+SLAB_ROWS=[ # name, extra config, UA_slab kW/K
+ ("slab on combi store, coil, limit 50",{"dhw_setpoint":50.0},0.3),
+ ("slab on combi store, coil, limit 52",{"dhw_setpoint":52.0},0.3),
+ ("slab on tank-in-tank, limit 55",{"dhw_combi_tank_type":"tank_in_tank","dhw_setpoint":55.0},0.3),
+ ("NULL slab on combi store, small draw",{"dhw_setpoint":52.0},0.03),
+]
+def run_slab(row, H):
+    """``SLAB_HOURS`` of one row whatever --hours; ``heat_kwh`` is the pump's heat into the store while a cycle is held."""
+    from plants import _r9f13_make,_R9F13_NOW as N0
+    from harness import FakeState
+    from homeassistant.util import dt
+    from heatpump_optimizer import pump_arbiter
+    name,extra,ua=row; dt.freeze(N0); hass,entry,co=_r9f13_make("sl",{"dhw_enabled":True,"dhw_temp_entity":"sensor.tank",**PIPED,**extra}); g=co._legionella
+    for w in co._weather_forecast: w["temperature"]=-5.0
+    S=lambda e,v:hass.states.set(e,FakeState(v)); S("sensor.outdoor","-5.0"); S("sensor.indoor","21.0")
+    T,Ts,cred,tries,kwh,peak=45.0,30.0,None,0,0.0,45.0
+    async def go():
+        nonlocal T,Ts,cred,tries,kwh,peak
+        g.last_cycle=N0-timedelta(days=8); old=g.last_cycle; g.attempt=None; was=held=False
+        for m in range(SLAB_HOURS*60):
+            t=N0+timedelta(minutes=m); dt.freeze(t); S("sensor.tank",f"{T:.1f}")
+            if m%480==0: await co._async_update_data()
+            elif m%15==0: co._cut_action(); await co._async_step_tail()
+            else:
+                await g.async_sample()
+                if held and not g.holding and g.boost_active: await g.follower.async_follow(); co._cut_action()
+            held=g.holding; tries+=g.boost_active and not was; was=g.boost_active
+            if cred is None and g.last_cycle!=old: cred=m
+            duty=pump_arbiter._step_duty(co,co.arbiter_inputs(),t)
+            q_hp=HP_KW if duty in("dhw","space","both") and T<63.0 else 0.0
+            q=max(0.0,ua*(T-Ts)); cap=co._ctx._thermal_params.dhw_store.capacity_kwh_per_c
+            T+=(q_hp-q)/cap/60-.2/60; Ts+=(q-SLAB_ROOM_KW_PER_K*(Ts-21.0))/SLAB_KWH_PER_K/60; peak=max(peak,T); kwh+=q_hp/60 if held else 0.0
+    t0=time.time()
+    try: asyncio.run(go())
+    except Exception as e: return name,{"ERR":repr(e)[:200]}
+    pp=co._ctx._thermal_params
+    return name,dict(on="".join(c for c,x in (("C",pp.combi_tank_active),("S",pp.slab_fed_direct)) if x),credited=cred,tries=tries,heat_kwh=round(kwh,1),peak=round(peak,1),s=round(time.time()-t0))
+
+
 def restart(kind):
     from datetime import timedelta
     from plants import _r9f13_make,_R9F13_NOW as N
@@ -137,8 +181,10 @@ def main() -> int:
         return 0
     rows = [r for r in ROWS if not args.only or any(o in r[0] for o in args.only.split(","))]
     with ProcessPoolExecutor(args.jobs, initializer=enter, initargs=(tree,)) as p:
-        for n, r in p.map(run, rows, repeat(args.hours)):
-            print(f"{n:48s}", json.dumps(r), flush=True)
+        slab = [r for r in SLAB_ROWS if not args.only or any(o in r[0] for o in args.only.split(","))]
+        for each, chosen in ((run, rows), (run_slab, slab)):
+            for n, r in p.map(each, chosen, repeat(args.hours)):
+                print(f"{n:48s}", json.dumps(r), flush=True)
     return 0
 
 
