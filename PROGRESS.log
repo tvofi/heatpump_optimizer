@@ -3,3 +3,4 @@
 1798168120 INBOX acked through 1
 1798168133 HALT ended the run 19983
 1798168138 DONE STOPPED: This job is withdrawn (the head changes). After publishing, claim the next job from the queue (allowed here although after a STOP; the seat is healthy).
+1798168147 DONE stopped by STOP; run exited at 03:08 without publishing RESULT.md; no result ref on origin; no next job claimed
