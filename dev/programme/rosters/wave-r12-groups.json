@@ -13045,6 +13045,29 @@
     "stage": "in-progress",
     "note": "overlap admitted (R12-TEXT-docs-setup, R12-TEXT-comments-production, R12-TEXT-verify-comments): An outside report is fixed first; the text and docs groups that share its files are ordered after it."
    }
+  },
+  {
+   "group": "R12-OWNER-COMBI-LAYERED",
+   "lane": "IN",
+   "source": "user",
+   "size": "XL",
+   "kind": "defect",
+   "severity": "high",
+   "wave": 12,
+   "after": [],
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "files": [
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "custom_components/heatpump_optimizer/config_flow.py"
+   ],
+   "brief": "Owner group (tvofi, 25 December), production, above the cap, design first. Seam: physical model, combi store. Decision: whether a combi store is modelled as two zones, and which combi code is deleted by it. Design at design/r12-owner-combi-layered; design review on opus; the build is a round-12 group after R12-SEAM-solver-tank-credit, which ships first for the mixed node and gets no further combi rules; the small direct-draw group carry and h8 move here. Data and candidate: the designer job design-r12-owner-combi-layered. Solutions simple and general, no rule for one row.",
+   "resume": {
+    "stage": "design",
+    "note": "design job queued on opus 2026-12-25; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments): owner group 25 December: combi store as two zones, design first"
+   }
   }
  ]
 }
