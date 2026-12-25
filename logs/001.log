@@ -1,0 +1,296 @@
+
+=== architecture score calibration (R9-EG-A1) ===
+  ok   weights.json is the frozen file
+  ok   weights.sha256 names the frozen file
+  ok   arch-score gate: an admissible change passes without a section
+  ok   arch-score gate: a rise with no section fails
+  ok   arch-score gate: a rise explained on its own line passes
+  ok   arch-score gate: a section naming another metric fails
+  ok   arch-score gate: a line naming the metric with no reason fails
+  ok   arch-score gate: an explanation under another heading fails
+  ok   arch-score gate: a metric whose name prefixes another is not explained by it
+  ok   arch-score gate: two rises need two explanations
+  ok   the plant is real: git archive drops the export-ignore'd module (control)
+  ok   score.tree_of extracts the module the head's .gitattributes marks export-ignore
+  ok   a symlink under custom_components/ is refused by name, not skipped (plant 5)
+  ok   the gate turns that refusal into a named FAIL and rc 1, not a traceback
+  ok   arch-score.yml: a head edit to tests/structure.py is not what the gate loads (the #2068 plant)
+  ok   the #2068 plant's base worktree lands in its own RUNNER_TEMP, not the caller's
+  ok   and a base with no gate.py is the adoption: the head's copy runs once (null control)
+  ok   hub census: a rebind onto a collaborator's attribute reads 1 site(s), and 0 with C15 and C16 off
+  ok   hub census: a rebind through a local the hub is rebound to reads 1 site(s), and 0 with C15 and C16 off
+  ok   hub census: a zero-argument reader method reads 1 site(s), and 0 with C15 and C16 off
+  ok   hub census: a package function's returned value reads 1 site(s), and 0 with C15 and C16 off
+  ok   hub census: a zero-argument lambda reader handed to a constructor reads 1 site(s), and 0 with C15 and C16 off
+  ok   hub census: an event callback handed to Home Assistant reads 1 site(s), and 0 with C15 and C16 off
+  ok   hub census: null: a reader returning a collaborator, not a hub reads 0 site(s), and 0 with C15 and C16 off
+  ok   hub census: null: a callback handed to a package function reads 0 site(s), and 0 with C15 and C16 off
+  ok   hub census: a callback a package function returns into a Home Assistant subscription (C16b) reads 1 site(s), and 0 with C15 and C16 off
+  ok   private_cross_module reads each constant spelling of a private name once (D7-s1-05)
+  ok   private_cross_module's null: a public or computed name, or another object's, is no crossing
+  ok   the parameter guard counts what a function takes out of its own packed arguments (D7-s1-05)
+  ok   the parameter guard's null: a pack handed on whole, or another object's keys, adds none
+  ok   one declaration written twice is two copies, its nested calls inside them (D7-s1-06)
+  ok   a nested call copied inside two different declarations is still two copies (null)
+  ok   card_rule_copies: the rule's owner alone is no copy
+  ok   card_rule_copies: the rule respelled inline at a second site reads both sites
+  ok   card_rule_copies: a rule whose owner is a top-level expression-bodied arrow reads both sites
+  ok   card_clone_copies: the 20-token window cannot see that respelling (why C24 exists)
+  ok   card_rule_copies null: a test of one value against other strings reads nothing
+  ok   card_rule_copies null: a chain over two values reads nothing
+  ok   card_rule_copies null: a statement with no chain reads nothing
+  ok   card_rule_copies: a template rule's owner alone is no copy
+  ok   card_rule_copies: a template rule respelled inline at a second site reads both sites
+  ok   card_rule_copies null: an unrelated template of one value reads nothing
+  ok   card_rule_copies null: the same template over two values reads nothing
+  ok   card_rule_copies null: markup drawn again reads nothing
+  ok   unread_private_globals seen: module tuple never loaded == 1
+  ok   unread_private_globals hole: module list self-loading via .append == 1
+  ok   unread_private_globals hole: module list via unbound list.append == 1
+  ok   unread_private_globals hole: module dict self-loading via subscript store == 1
+  ok   unread_private_globals hole: class-body staticmethod registry == 1
+  ok   unread_private_globals hole: class-body self-loading list registry == 1
+  ok   unread_private_globals null: module list read by a call == 0
+  ok   unread_private_globals null: module list read via returning pop() == 0
+  ok   unread_private_globals null: class attribute read via self == 0
+  ok   unread_private_globals null: HA entity class attr _attr_device_class == 0
+  ok   unread_private_globals hole: non-HA _attr_keep_alive in class body == 1
+  ok   unread_private_globals hole: _attr_device_class at module scope == 1
+  ok   unread_private_globals null: class-body typed scalar default written on self == 0
+  ok   unread_private_globals null: class-body typed negative scalar default written on self == 0
+  ok   unread_private_globals null: class-body typed class default written on arg == 0
+  ok   unread_private_globals null: class-body typed class default with constant args/kwargs == 0
+  ok   unread_private_globals hole: class-body typed class default with lambda arg == 1
+  ok   unread_private_globals hole: class-body typed class default with lambda kwarg == 1
+  ok   unread_private_globals hole: class-body typed scalar never written as instance attr == 1
+  ok   unread_private_globals hole: class-body typed keepalive tuple even when self._keep written == 1
+  ok   unread_private_globals hole: class-body typed staticmethod even when self._keep written == 1
+  ok   unread_private_globals hole: class-body typed self-loading list even when self._keep written == 1
+  ok   unread_private_globals hole: class-body untyped Assign even when self._keep written == 1
+  ok   unread_private_globals hole: class-body typed call to function even when self._keep written == 1
+  ok   unread_private_globals null: class-body typed bare annotation written on self == 0
+  ok   unread_private_globals hole: class-body typed bare annotation never written == 1
+  ok   unread_private_globals hole: module-level AnnAssign even if attr written in fn == 1
+  ok   hub_solve_writes seen: direct helper call == 1
+  ok   hub_solve_writes D7-k1-13: async_add_executor_job == 1
+  ok   hub_solve_writes D7-k1-13: run_in_executor == 1
+  ok   hub_solve_writes D7-k1-13: functools.partial call == 1
+  ok   hub_solve_writes D7-k1-13: nested def == 1
+  ok   hub_solve_writes D7-k1-14: constructed in place == 1
+  ok   hub_solve_writes D7-k1-14: local holder inline == 1
+  ok   hub_solve_writes D7-k1-14: local holder variable == 1
+  ok   hub_solve_writes D7-k1-14: element of a list loop == 1
+  ok   hub_solve_writes D7-k1-14: dict value subscript == 1
+  ok   hub_solve_writes D7-k1-14 null: container mutation is not a hub write == 0
+  ok   hub_solve_writes D7-k1-15 seen: return helper == 1
+  ok   hub_solve_writes D7-k1-15: contextmanager yield == 1
+  ok   hub_solve_writes D7-k1-15: asynccontextmanager yield == 1
+  ok   hub_solve_writes D7-k1-15: contextmanager yield from == 1
+  ok   hub_solve_writes D7-k1-16 seen: event by reference == 1
+  ok   hub_solve_writes D7-k1-16: event wrapped in lambda == 1
+  ok   hub_solve_writes D7-k1-16: event wrapped in nested def == 1
+  ok   hub_solve_writes D7-k1-16: event via getattr == 1
+  ok   hub_solve_writes D7-k1-16: event via local alias == 1
+  ok   hub_solve_writes D7-k1-16 null: unrelated lambda == 0
+  ok   untyped_payload_keys seen: return d == 1
+  ok   untyped_payload_keys seen: data |= view == 1
+  ok   untyped_payload_keys D7-k1-18: d.copy() == 1
+  ok   untyped_payload_keys D7-k1-18: copy.deepcopy(d) == 1
+  ok   untyped_payload_keys D7-k1-18: MappingProxyType(d) == 1
+  ok   untyped_payload_keys D7-k1-18: dict of pairs == 1
+  ok   untyped_payload_keys D7-k1-18: data = data | view == 1
+  ok   untyped_payload_keys D7-k1-18: tuple-bound view == 1
+  ok   untyped_payload_keys D7-k1-18: walrus view == 1
+  ok   untyped_payload_keys D7-k1-18: unfollowed expr fails closed into dynamic_key_sites
+  ok   untyped_payload_keys seen: bare Any == 1
+  ok   untyped_payload_keys seen: module alias == 1
+  ok   untyped_payload_keys seen null: typed int == 0
+  ok   untyped_payload_keys D7-k1-19: import alias Any == 1
+  ok   untyped_payload_keys D7-k1-19: typing_extensions Any alias == 1
+  ok   untyped_payload_keys D7-k1-19: builtins object alias == 1
+  ok   untyped_payload_keys D7-k1-19: package re-export of import alias == 1
+  ok   untyped_payload_keys D7-k1-19: if-nested alias == 1
+  ok   untyped_payload_keys D7-k1-19: tuple-bound alias == 1
+  ok   untyped_payload_keys D7-k1-26: _publish_uncycled helper == 1
+  ok   untyped_payload_keys D7-k1-26: async_set_updated_data == 1
+  ok   untyped_payload_keys D7-k1-26: direct self.data store == 1
+  ok   untyped_payload_keys D7-k1-26 null: typed off-cycle publish == 0
+  ok   family_splits null: unsplit across six catalogues == 0
+  ok   family_splits D7-k1-20: split in sv.json == 1
+  ok   family_splits D7-k1-20: split in de.json == 1
+  ok   family_splits D7-k1-20: split in fi.json == 1
+  ok   family_splits D7-k1-20: split in nb.json == 1
+  ok   family_splits D7-k1-20: split in da.json == 1
+  ok   family_orphan_overrides seen: literal dict == 1
+  ok   family_orphan_overrides D7-k1-21: **dict.fromkeys spread == 1
+  ok   family_orphan_overrides D7-k1-21: MappingProxyType == 1
+  ok   family_orphan_overrides D7-k1-21: dict of pairs == 1
+  ok   family_orphan_overrides D7-k1-21: dict union == 1
+  ok   family_splits.overrides D7-k1-21: unreadable spelling #0 raises ValueError
+  ok   family_splits.overrides D7-k1-21: unreadable spelling #1 raises ValueError
+  ok   unused_boundary_imports seen: unread import homeassistant == 1
+  ok   unused_boundary_imports D7-k1-22: discarded import_module == 1
+  ok   unused_boundary_imports D7-k1-22: discarded import_module name= == 1
+  ok   unused_boundary_imports D7-k1-22: discarded import_module const == 1
+  ok   unused_boundary_imports D7-k1-22: unread bound import_module == 1
+  ok   unused_boundary_imports D7-k1-22 null: used bound import_module == 0
+  ok   unused_boundary_imports D7-k1-23: string constant outside annotation == 1
+  ok   unused_boundary_imports D7-k1-23: dict key string outside annotation == 1
+  ok   unused_boundary_imports D7-k1-23 null: arg string annotation == 0
+  ok   unused_boundary_imports D7-k1-23 null: subscript string annotation == 0
+  ok   unused_boundary_imports D7-k1-23 null: AnnAssign string annotation == 0
+  ok   card_dead_definitions seen: normal dead member == ['_u']
+  ok   card_dead_definitions seen: getter == ['m']
+  ok   card_dead_definitions seen: static method == ['s']
+  ok   card_dead_definitions seen: top-level const == ['M7']
+  ok   card_dead_definitions D7-k1-24: recursive member == ['_u']
+  ok   card_dead_definitions D7-k1-24: self-rescheduling member == ['_t']
+  ok   card_dead_definitions D7-k1-24: recursive top-level function == ['f']
+  ok   card_dead_definitions D7-k1-24: recursive top-level arrow == ['g']
+  ok   card_dead_definitions D7-k1-24 null: called outside body == []
+  ok   card_dead_definitions D7-k1-25: ES2022 private method == ['#p']
+  ok   card_dead_definitions D7-k1-25: private method distinct from live public == ['#p', 'pub']
+  ok   card_dead_definitions D7-k1-25: class-field arrow == ['_a']
+  ok   card_dead_definitions D7-k1-25: class-field single-arg arrow == ['_a']
+  ok   card_dead_definitions D7-k1-25: class-field function == ['_f']
+  ok   card_dead_definitions D7-k1-25: method after semicolon-less field == ['_m']
+  ok   card_dead_definitions D7-k1-25 null: used private method == []
+  ok   bindings: the grammar's binding fields are each sampled or listed as binding no value
+  ok   bindings: node_bindings yields the name each of them binds
+  ok   bindings: an import binds its local name
+  ok   bindings: every leaf of a nested, starred target is yielded
+  ok   hub_solve_writes corpus: every container program over a hub reads 1
+  ok   hub_solve_writes corpus null: no container program over a plain object reads a site
+  ok   hub_solve_writes corpus: every callable program over a hub reads 1
+  ok   hub_solve_writes corpus null: no callable program over a plain object reads a site
+  ok   hub_solve_writes corpus: every binding program over a hub reads 1
+  ok   hub_solve_writes corpus null: no binding program over a plain object reads a site
+  ok   hub_solve_writes corpus: every yielded hub reads 1
+  ok   event_roots corpus: every adapted callback is a root
+  ok   event_roots corpus null: adapting another method roots nothing here
+  ok   hub_solve_writes a nested def's parameter shadows an outer hub == 0
+  ok   hub_solve_writes a nested def nobody calls with the hub == 0
+  ok   hub_solve_writes a context manager's return value reaches nobody == 0
+  ok   hub_solve_writes a deep copy is not the hub == 0
+  ok   hub_solve_writes replacing an item is no hub write == 0
+  ok   hub_solve_writes a copied container is not the hub == 0
+  ok   hub_solve_writes the default of get is handed back == 1
+  ok   hub_solve_writes the default of next is handed back == 1
+  ok   hub_solve_writes a surplus argument lands in *args == 1
+  ok   hub_solve_writes a surplus keyword lands in **kwargs == 1
+  ok   hub_solve_writes an awaited helper returns the hub == 1
+  ok   hub_solve_writes an unbound mutator writes a hub's own container == 1
+  ok   event_roots null: a lambda's own parameter is not the outer name it shadows
+  ok   event_roots null: a wrapper object discarded or kept is no subscription
+  ok   hub_solve_writes reach table: each way a hub reaches a parameter reads as its row says
+  ok   hub_solve_writes reach table null: no way reads a site for a plain object
+  ok   ABOUT.md prints the reach table
+  ok   hub_solve_writes reach table: each library caller that draws an item hands it on
+  ok   hub_solve_writes a collaborator is handed on as an item of a tuple, and its method by name == 1
+  ok   hub_solve_writes a caller may hand a key function's defaulted parameter the item == 1
+  ok   hub_solve_writes a caller may hand a predicate's defaulted parameter the item == 1
+  ok   hub_solve_writes a caller may hand any parameter any hub it was given == 1
+  ok   hub_solve_writes a caller may hand on an argument before the callable == 1
+  ok   hub_solve_writes a caller may hand on an argument before a callable keyword == 1
+  ok   hub_solve_writes a part of a hub handed over is written as the hub's == 1
+  ok   hub_solve_writes a part of a hub before the callable == 1
+  ok   hub_solve_writes an annotated part of a hub before the callable == 1
+  ok   hub_solve_writes a number read off a hub is no part of it == 0
+  ok   hub_solve_writes an annotated number read off a hub is no part of it == 0
+  ok   hub_solve_writes a part of a hub only a method sets == 1
+  ok   hub_solve_writes an object built on a hub is not the hub == 0
+  ok   hub_solve_writes a callable two objects deep == 1
+  ok   hub_solve_writes a hub two objects deep == 1
+  ok   hub_solve_writes a hub three objects deep == 1
+  ok   hub_solve_writes a hub in one class under two objects of another == 1
+  ok   hub_solve_writes a method of an object three deep writes the hub it holds == 1
+  ok   hub_solve_writes a bound method three objects deep keeps its object == 1
+  ok   hub_solve_writes a hub two namespaces deep == 1
+  ok   hub_solve_writes a hub stored on an object one attribute deep == 1
+  ok   hub_solve_writes a hub stored on an object two attributes deep is residue == 0
+  ok   hub_solve_writes an attribute no object of the chain holds == 0
+  ok   hub_solve_writes two objects of a class in one container == 1
+  ok   hub_solve_writes a wrapper three objects deep calls what it holds == 1
+  ok   hub_solve_writes an object built on itself in a recursive call ends == 1
+  ok   hub_solve_writes an object built on a container of itself ends == 1
+  ok   hub_solve_writes a namespace built on itself ends == 1
+  ok   hub_solve_writes a bound method built on itself ends == 1
+  ok   hub_solve_writes a partial built on itself ends == 1
+  ok   hub_solve_writes callables that hand each other on end == 1
+  ok   hub_solve_writes a sort key is not put into what it sorts == 0
+  ok   hub_solve_writes a container keeps a callable put into it == 1
+  ok   hub_solve_writes a lambda's body is not what it is given == 0
+  ok   hub_solve_writes a callback given a callable and no hub writes none == 0
+  ok   hub_solve_writes a callable in a parameter annotated a number is not called == 0
+  ok   hub_solve_writes a part of a hub before a callable that takes a number == 1
+  ok   hub_solve_writes a hub in a call in a container == 1
+  ok   hub_solve_writes a callable in a container held first == 1
+  ok   hub_solve_writes a callable returns a container of hubs == 1
+  ok   hub_solve_writes a method beside the callable returns the hub == 1
+  ok   hub_solve_writes a method's own object is not what it is handed == 0
+  ok   hub_solve_writes an argument a partial has bound is not handed == 0
+  ok   hub_solve_writes a hub before a callable of any arguments == 1
+  ok   hub_solve_writes a copy handed over is not the hub == 0
+  ok   hub_solve_writes a shallow copy hands over what it holds == 1
+  ok   hub_solve_writes a package call hands over its value, not its arguments == 0
+  ok   hub_solve_writes a partial binds in order == 0
+  ok   hub_solve_writes a callable's result reaches another through a third == 1
+  ok   hub_solve_writes a callable's own result is given back to it == 1
+  ok   hub_solve_writes a callable object calls what it was built with == 1
+  ok   hub_solve_writes a caller reached through a call is read by its method == 1
+  ok   hub_solve_writes a fold's initial value may be a package object == 1
+  ok   hub_solve_writes a caller may hand on a hub before the callable's splat == 1
+  ok   hub_solve_writes a caller may hand on an item of a container before the callable == 1
+  ok   hub_solve_writes a callable in a splat is folded over == 1
+  ok   hub_solve_writes a fold in a splat hands back its result == 1
+  ok   hub_solve_writes a walk down a hub's own chain ends == 1
+  ok   hub_solve_writes the coordinator in a parameter annotated a number == 1
+  ok   hub_solve_writes the default of getattr is handed back == 1
+  ok   hub_solve_writes a fold hands on an item of a hub's own container == 1
+  ok   common.joined: two objects of a class are one that holds both
+  ok   common.joined: so are the items of a container
+  ok   common.joined: an object and a container of one stay apart
+  ok   common.joined: a value beside them is kept
+  ok   common.joined: objects of two classes stay apart
+  ok   Engine._grow: a name holds one object per class, and grows until it holds both
+  ok   hub_solve_writes ways in: every ast.expr class is a callee or never a callable
+  ok   hub_solve_writes ways in: ast.Call passes by its two fields and by nothing else
+  ok   hub_solve_writes ways in: every parameter kind has a signature
+  ok   hub_solve_writes ways in: every callee by argument form over a hub reads 1
+  ok   hub_solve_writes ways in null: no callee by argument form over a plain object reads a site
+  ok   hub_solve_writes ways in: every parameter kind by argument form Python accepts over a hub reads 1
+  ok   hub_solve_writes ways in null: no parameter kind by argument form Python accepts over a plain object reads a site
+  ok   hub_solve_writes ways in: every place of the callable by place of the hub in a call of outside code over a hub reads 1
+  ok   hub_solve_writes ways in null: no place of the callable by place of the hub in a call of outside code over a plain object reads a site
+  ok   hub_solve_writes ways in: a callback calls what it is handed by every callee class
+  ok   hub_solve_writes ways in: every value a callback calls by its place in a call of outside code over a hub reads 1
+  ok   hub_solve_writes ways in null: no value a callback calls by its place in a call of outside code over a plain object reads a site
+  ok   hub_solve_writes ways in null: a callback handed a plain object in the callable's place calls nothing
+  ok   hub_solve_writes ways in: every outside name and every pair of its parameters hands a hub on, and no plain object
+  ok   hub_solve_writes ways in: every binary operator is planted
+  ok   hub_solve_writes ways in: no special method Python calls by syntax is followed, as ABOUT.md says
+  ok   hub_solve_writes ways in: every special method is planted, or handed nothing a program holds
+  ok   untyped_payload_keys corpus: every ast.expr class is sampled or never a dict
+  ok   untyped_payload_keys corpus: no dict-valued expression reads as an empty dict
+  ok   untyped_payload_keys: a followed expression reads its key and no dynamic site
+  ok   untyped_payload_keys corpus: every binding form reads the key or a dynamic site
+  ok   untyped_payload_keys corpus: every write into the payload dict reads its key
+  ok   untyped_payload_keys corpus: every off-cycle store to coordinator.data is a producer
+  ok   untyped_payload_keys: a parameter's own keys are its callers', so a spread of one is a dynamic site
+  ok   untyped_payload_keys: two names for one dict read each other's keys, in a cycle
+  ok   family_splits.overrides corpus: every unreadable table is refused
+  ok   family_splits.overrides corpus null: a readable table is read, beside a module that reads it
+  ok   family_splits.overrides null: a const.py with no table declares none
+  ok   family_splits.overrides corpus: a table another module writes is refused
+  ok   unused_boundary_imports corpus: every dropped dynamic import is charged
+  ok   unused_boundary_imports corpus null: a dynamic import that is read is not
+  ok   unread_private_globals corpus: every filled, unread keep-alive counts once
+  ok   unread_private_globals corpus null: one reader clears every one of them
+
+=== architecture score calibration (R9-EG-A1) ===
+
+=== architecture score calibration (R9-EG-A1) ===
+
+=== architecture score calibration (R9-EG-A1) ===
+
+=== architecture score calibration (R9-EG-A1) ===
