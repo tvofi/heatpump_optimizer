@@ -2,3 +2,4 @@
 1798206909 CKPT setup: claimed ciproxy-4922 part a, checking out 95d25817 snapshot b349ca441596
 1798206917 HB alive
 1798206921 INBOX acked through 1
+1798207042 CKPT fetch of pull/4922/head and main running; result ref renamed per NOTE to ciproxy/clp-4922-95d25817-a snapshot 4896c3113d0e
