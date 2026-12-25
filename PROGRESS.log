@@ -159,3 +159,4 @@
 1798225711 CKPT selftest step throwaway-git-helper rc=1 snapshot 6660313c3ee7
 1798225782 HB waits for done-selftests
 1798225966 CKPT selftest step merge-train rc=0 snapshot 0560fa790e71
+1798225973 CKPT selftest step head-readiness rc=0 snapshot 162959d27e6a
