@@ -6,3 +6,4 @@
 1798169799 CKPT heartbeat: times.sh still running snapshot 3556b1a2f7a6
 1798169808 HB alive
 1798170076 CKPT heartbeat: times.sh still running snapshot 060697b9a0a6
+1798170233 CKPT result published: ciproxy/job-d12-times-58c359c2 (VERDICT: PASS) snapshot 14c1d0155252
