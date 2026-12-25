@@ -4,3 +4,4 @@
 1798168910 INBOX acked through 2
 1798169276 HB alive
 1798169462 CKPT 79 rows of sites, 82 mutants killed, pushed; structure and mutation_table running snapshot 5c6214ae98e0
+1798169665 HB waiting on structure.py and features_plan.py at both ends
