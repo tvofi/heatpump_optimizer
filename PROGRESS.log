@@ -4,3 +4,5 @@
 1798203444 HB waits for done-d2t
 1798203718 HB waits for done-d2t
 1798203859 CKPT STOP received; publishing what is there and ending snapshot 667806bffb2c
+1798203863 DONE STOPPED: Replaced by newer test boxes: publish what you have and end.
+1798203864 DONE stopped: d2-late-b473372f-tests replaced by newer boxes; partial result
