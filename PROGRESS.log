@@ -4,3 +4,5 @@
 1798206062 HB waits for done-emitter-first
 1798206339 HALT ended the run 30483
 1798206340 CKPT STOP received (Replaced by rows9); ending runs and publishing as they stand snapshot 21c8a8546706
+1798206342 DONE STOPPED: Replaced by rows9: published numbers are kept; end now.
+1798206344 DONE STOP: rows9 replaced this box; first job stopped, claimed nothing more
