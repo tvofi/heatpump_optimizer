@@ -2,3 +2,4 @@
 1798171586 CKPT init done; unshallow fetch running snapshot 8c17dacde0be
 1798171601 CKPT entities.py started detached at caff9e3d snapshot ee29d36bfa99
 1798171882 CKPT heartbeat: entities.py still running snapshot a71f760722a0
+1798171888 INBOX acked through 1
