@@ -13,3 +13,5 @@
 1798204564 HB alive
 1798204565 HB waits for done-ciproxy-third
 1798204810 INBOX acked through 1
+1798204816 HALT ended the run 21237
+1798204819 DONE STOPPED: The design changed: your published rows are kept; end now.
