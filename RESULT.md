@@ -35,7 +35,7 @@ self-test budget-raise-gate rc=0 (3 s, logs/026.log)
 self-test machinery-ratchet rc=0 (6 s, logs/027.log)
 self-test codeql-leg-scope rc=0 (0 s, logs/028.log)
 self-test merge-fast-path rc=0 (0 s, logs/029.log)
-self-test p3-move-ledger-and: NOT RUN
+self-test p3-move-ledger-and rc=0 (0 s, logs/030.log)
 self-test temp-or-machine-path: NOT RUN
 self-test bare-array-expansion: NOT RUN
 self-test push-names-the-host: NOT RUN
