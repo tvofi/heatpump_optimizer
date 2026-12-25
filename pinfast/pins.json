@@ -34,6 +34,11 @@
     "old": "        if shipped.dhw_breach_cost > 0.0 and (again or not served):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:_settlement_schedule GUARD_OFF e6d82b51": {
+    "killed_by": "tests/edge.py",
+    "old": "    if p.two_zone_enabled:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/edge.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:_store_short RETURN_DEL 72145021": {
     "killed_by": "tests/features_model.py",
     "old": "    return shortfall_price(prices) * (short[0] if temps.ndim == 1 else np.array(short))",

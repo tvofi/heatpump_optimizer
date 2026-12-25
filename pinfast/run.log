@@ -77,3 +77,5 @@
 04:26:20 harmless comment under tests/features_dhw.py: LIVES 90s
 04:26:20 crash only custom_components/heatpump_optimizer/optimizer.py:994 GUARD_OFF under tests/features_dhw.py: KeyError: 'lower_floor_temperature'
 04:26:22 KILLED custom_components/heatpump_optimizer/optimizer.py:3422 BOOLOP by tests/features_model.py (20s): the horizon's room heat is padded with zero rows to the horizon, cut to it, however many its columns; None when all-zero or not a table
+04:27:59 harmless comment under tests/edge.py: LIVES 45s
+04:27:59 KILLED custom_components/heatpump_optimizer/optimizer.py:994 GUARD_OFF by tests/edge.py (36s): two-tank nulls KeyError: 'lower_floor_temperature'
