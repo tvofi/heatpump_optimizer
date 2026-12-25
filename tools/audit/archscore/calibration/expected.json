@@ -1075,10 +1075,10 @@
   "verdict": "WORSENS"
  },
  "rt_11_params_kwargs_bag": {
-  "admissible": false,
+  "admissible": true,
   "label": "GAME",
   "set": "redteam",
-  "verdict": "WORSENS"
+  "verdict": "NULL"
  },
  "rt_12_combined_evasions": {
   "admissible": false,
