@@ -55,3 +55,4 @@
 1798197604 CKPT job 2 derive running: entities.py still progressing (strace written 11:19), features.py exit 1 noted snapshot 9e8ff3c7b9de
 1798197750 HB alive
 1798197887 CKPT job 2 published (4beba863, VERDICT FAIL: check rc=1, 11092 UNDER-SCOPED entities.py lines; features.py 1 FAIL). starting job 3: reading governance self-test steps snapshot de47115b582d
+1798197985 CKPT job 3 running: 140 instrument self-test run steps + fold_ledger check, detached snapshot da434035083e
