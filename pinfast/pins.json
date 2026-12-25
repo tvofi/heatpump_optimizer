@@ -39,6 +39,16 @@
     "old": "    return _STAT_UNITS.get(unit_class or \"\", unit)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/scenario_savings.py:_apply_backfilled_totals GUARD_OFF 7510d645": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        if cov[\"kwh\"] > 0 and pre > 0:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/slab_seed.py:_slab_circuit GUARD_OFF 770af874": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if slabs and state.zone_temperatures is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/slot_drivers.py:harsher_ahead RETURN_DEL 99957f3e": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return ahead",
