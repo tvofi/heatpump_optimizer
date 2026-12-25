@@ -47,11 +47,17 @@
   "seconds": 47.9,
   "harmless": "not needed"
  },
+ "tests/features_actuation.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 82.1,
+  "harmless": "not needed"
+ },
  "tests/features_cycle.py": {
   "rc": 0,
   "failed": 0,
   "seconds": 1.2,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/features_dhw.py": {
   "rc": 0,
@@ -99,7 +105,7 @@
   "rc": 0,
   "failed": 0,
   "seconds": 2.6,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/solar_alignment.py": {
   "rc": 0,

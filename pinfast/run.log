@@ -53,3 +53,8 @@
 01:24:42 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
 01:24:42 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
 01:25:05 unchanged tests/typing_ruler.py: rc=0 failed=0 24s traced
+01:25:32 unchanged tests/features_actuation.py: rc=0 failed=0 82s traced
+01:25:51 harmless comment under tests/plan_view.py: LIVES 2s
+01:25:51 crash only custom_components/heatpump_optimizer/plan_slots.py:33 CLAMP_DROP under tests/plan_view.py: ValueError: could not broadcast input array from shape (0,) into shape (8,)
+01:25:53 harmless comment under tests/features_cycle.py: LIVES 1s
+01:25:53 KILLED custom_components/heatpump_optimizer/plan_slots.py:33 CLAMP_DROP by tests/features_cycle.py (1s): #4398: a cycle runs the hand-back exactly once, from its actuation where that ran and from the finally where the plan overlay raised before it
