@@ -197,3 +197,4 @@
 1798226903 CKPT selftest step selftest-scope rc=0 snapshot 32ed225c2d3a
 1798227145 HB waits for done-selftests
 1798227171 CKPT selftest step selftest-scope-mutants rc=0 snapshot 6178f24d8094
+1798227418 HB waits for done-selftests
