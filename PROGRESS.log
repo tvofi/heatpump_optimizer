@@ -14,3 +14,4 @@
 1798166423 HB alive
 1798167114 HB alive
 1798167120 INBOX acked through 3
+1798167197 CKPT CMD 3 STOP received; pinfast shard 2/3 still running, letting script publish snapshot 1e6226066353
