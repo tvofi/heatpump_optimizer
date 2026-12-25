@@ -60,3 +60,10 @@
 05:44:31 KILLED custom_components/heatpump_optimizer/zone_solver.py:387 GUARD_OFF by tests/debug_collect.py (2s): one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no collector registered
 05:44:34 harmless comment under tests/plan_view.py: LIVES 4s
 05:44:34 KILLED custom_components/heatpump_optimizer/optimizer.py:1435 RETURN_DEL by tests/plan_view.py (2s): - next_slot_start does not follow the plan's own first slot: {('opens', True): None, ('opens', False): None, ('late', True): None, ('late', False): None, ('open
+05:45:16 harmless comment under tests/guard_pins.py: LIVES 22s
+05:45:16 KILLED custom_components/heatpump_optimizer/away.py:404 GUARD_OFF by tests/guard_pins.py (24s): R11-D3-PINS-fabric b2837799 900 s meter spacing is weighted; R11-D3-PINS-fabric 25fb4eaf factor-0 window never guards; R11-D3-PINS-actuation srr-holiday rails r
+05:45:16 KILLED custom_components/heatpump_optimizer/dhw_charges.py:376 GUARD_OFF by tests/guard_pins.py (23s): R11-D3-PINS-solver 7da9151a off-pinned lead window bought ahead; R11-D3-PINS-solver 84eb14f4 lead window holds the charge; R11-D3-PINS-solver 50ae2543 1e-6 kWh 
+05:45:16 KILLED custom_components/heatpump_optimizer/drift.py:108 BOOLOP by tests/guard_pins.py (22s): R11-SEAM-cycle-reporting-p2 ac6bedc7 active override publishes manual_plan; R11-D3-PINS-inputs 349b2e11 stale wood probe warns once; R11-D3-PINS-inputs 8ab42c4a
+05:45:17 KILLED custom_components/heatpump_optimizer/lockstep.py:107 GUARD_OFF by tests/guard_pins.py (21s): R11-D3-PINS-solver runs side by side share a batch and nothing else
+05:45:20 harmless comment under tests/manual_plan.py: LIVES 26s
+05:45:20 KILLED custom_components/heatpump_optimizer/manual_plan.py:299 BOOLOP by tests/manual_plan.py (25s): fixed_mode_manual_pins: comfort and boost honour space pinned off above floor without stale release; fixed_mode_manual_pins: comfort serves each setup's pinned 

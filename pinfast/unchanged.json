@@ -93,13 +93,13 @@
   "rc": 0,
   "failed": 0,
   "seconds": 27.7,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/manual_plan.py": {
   "rc": 0,
   "failed": 0,
   "seconds": 27.3,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/open_meteo.py": {
   "rc": 0,
