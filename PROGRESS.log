@@ -7,3 +7,4 @@
 1798189504 HB alive
 1798189519 CKPT heartbeat: entities still running snapshot 1daf7ec4705b
 1798189994 CKPT heartbeat: entities still running snapshot 4f380143fb3e
+1798190046 CKPT RESULT published: refs/heads/ciproxy/batch-tools-99585f95-entities-again at 74c68781, VERDICT: PASS snapshot b86210369caf
