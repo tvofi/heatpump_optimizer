@@ -3,5 +3,15 @@
     "killed_by": "tests/debug_collect.py",
     "old": "            if not isinstance(self.answer, _Stopped):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/lockstep.py:_turned BOOLOP be324d14": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    return any(not isinstance(outcome, Exception) and outcome[1] for outcome in ran)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return any(not isinstance(outcome, Exception) or outcome[1] for outcome in ran)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/lockstep.py:run_in_order BOOLOP 7e6f8883": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    overtaken = [i for i in range(count) if _turned(ran[:i]) and not _turned(ran[i:i + 1])]",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`overtaken = [i for i in range(count) if _turned(ran[:i]) or not _turned(ran[i:i + 1])]`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
   }
 }
