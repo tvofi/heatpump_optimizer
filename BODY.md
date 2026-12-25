@@ -1,10 +1,12 @@
 R12-MOVE-M4-OPTIONS-SCHEMA: an options row states its unit, what emptying it stores, and its section, once. Findings D4-s2-01, D17-s1-05, D4-s2-05. Design `design/r12-move-m4-options-schema` at 843b3cb9, approved at 12c389e1.
 
-stacked on d04e95af87a3d2eb7ca056c58bd5ca99b8766216 (batch D's final head, which holds `r12-batch-d-next` c74c9d8a) and f756df06684dc4f863a6d11abd25bf814259e587 (`handoff/r12-fix-nzone-config-flow`, handed off first, so merged here). This branch was cut from 72bbd506, an ancestor of the first.
+stacked on 8846b9404fddc30afd8907abf46436edc0d83bc1 (batch D's final head d04e95af plus two repaired checks in `tests/entities.py`; it holds `r12-batch-d-next` c74c9d8a) and f756df06684dc4f863a6d11abd25bf814259e587 (`handoff/r12-fix-nzone-config-flow`, handed off first, so merged here). This branch was cut from 72bbd506, an ancestor of the first.
 
 The zone editor's merge, 47939a4a1d, had three conflicts, each "keep both": the module map in `docs/architecture.md` (the older of two `zone_learning.py` lines goes), the two new sections of `tests/features_surface.py`, and the `config_flow` claim, which now carries both groups' reasons on one line. `tests/golden/config_flow.json` merged by git and reproduces exactly: `python3 tests/golden.py --only config_flow`. Nothing of the zone-group editor was changed. The merge of d04e95af, b264afde0d, had one conflict, two new functions at one place in `tests/config_flow_steps.py`: both stay.
 
-Runs, by head. At b264afde0d: `tests/config_flow_steps.py`, `tests/golden.py --only config_flow`, `tests/structure.py`, `tests/entities.py`. At 47939a4a1d, one stack delta earlier (`lockstep.py` typing and tests): `tests/features.py`, `features_surface.py`, `features_inputs.py`, `features_model.py`, `features_actuation.py`, `doc_claims.py`, `assistant.py`, `card.mjs`, `class_ratchet.py`, `env_drift.py`, the whole `golden.py` and the other scripts whose closure reads this diff's files, exit 0 but those under `## Red checks`. Left to CI: `stress.py`, `harness_headers.py`, and the scripts only the zone editor's files reach.
+One stale ledger row of the stack's is deleted here, because the predictor refuses the handoff on it: the second pin of `if np.isfinite(score):` in `optimizer.py`, a line that file now holds once.
+
+Runs, by head. At this head: `tests/entities.py`. At b264afde0d, that row and those two checks earlier: `tests/config_flow_steps.py`, `tests/golden.py --only config_flow`, `tests/structure.py`. At 47939a4a1d, one stack delta earlier (`lockstep.py` typing and tests): `tests/features.py`, `features_surface.py`, `features_inputs.py`, `features_model.py`, `features_actuation.py`, `doc_claims.py`, `assistant.py`, `card.mjs`, `class_ratchet.py`, `env_drift.py`, the whole `golden.py` and the other scripts whose closure reads this diff's files, exit 0 but those under `## Red checks`. Left to CI: `stress.py`, `harness_headers.py`, and the scripts only the zone editor's files reach.
 
 What changes for a user:
 
@@ -30,7 +32,7 @@ Not done: the three pages were not rendered in Home Assistant's own frontend, wh
 
 ## Head
 
-`b264afde0dcb14965eab1c27b1928f94aedc5894`
+`d17db3d162aca297407e80ec221eeeb51ec05486`
 
 ## Mutation proof
 
@@ -80,13 +82,10 @@ Architecture score: dS +5.7470 WORSENS
 - `tests/features_plan.py`: two checks of the combi store's exchange. The same two fail on the bare stack head d04e95af. They are the check itself; no cheaper detector.
 - `tests/typing_ruler.py`: one `no-any-return` in `optimizer.py`, which this diff does not touch; the script is red on the bare stack head d04e95af too. The cheaper detector is that script itself.
 - `tests/structure.py`: no row is over its budget; it asks for two improvements to be recorded, `class_excess_loc` and `module_excess_loc`. The bare stack head asks for the same two by the same amounts, so batch D records them: recorded here as well, the ledger driver would add both deltas.
-- `tests/entities.py`, three checks, none on a line of this diff:
-  - "the unpinned total may only fall": the total is over `max_unpinned_sites` with the sites of the two branches this one sits on. This diff's own are pinned (`## Unpinned sites`).
-  - "run.sh leases a FULL or stress run itself": it expects `tests/structure.py` to need no slot. The stack's closures commit cf0348b4 recorded that script at 145.1 s, past the 69 s limit; `gate_lock.needs_lease` answers "slot" on the bare stack head too.
-  - "every getattr/hasattr probe names what production or upstream defines": `nfev` at `optimizer.py:1730`, a line of the stack's. Read from the check's own output, not run on the bare stack head.
-  The cheaper detector for each is the check itself.
+- `tests/entities.py`, "the unpinned total may only fall": the total is over `max_unpinned_sites` with the sites of the two branches this one sits on. This diff's own are pinned (`## Unpinned sites`). The cheaper detector exists: `prepr.sh` step 6d.
 - `budget-raise-gate`: `tests/features_frozen_budgets.json` rises against main in the stack this branch sits on, and `git diff d04e95af HEAD -- tests/features_frozen_budgets.json` is empty. This group raises no budget, so its justification belongs to the pull request that carries the raise. No cheaper detector is owed: the gate is the detector.
 - The red history between main and this head was not read here; it is read once per head before the merge.
+- `tests / mutation` at d17db3d162ac: red by construction on the 1047 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
 
 ## Forward-carry
 
