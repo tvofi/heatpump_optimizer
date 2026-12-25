@@ -3,3 +3,4 @@
 1798188354 CKPT read verdict and code; design: one git_reader in the gate, callers hand over none of their own snapshot 20a82b3dd1ab
 1798188682 HB alive
 1798188745 CKPT repair committed d185ec319b; harness 1/4 base, 2/4 round1, 4/4 head; mutants next snapshot 6d82057675e9
+1798188872 HB 19 of 19 gate and tick mutants killed; train mutants and entities running
