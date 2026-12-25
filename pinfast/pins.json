@@ -89,6 +89,11 @@
     "old": "        if self.measured_power_kw is not None:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=10."
   },
+  "custom_components/heatpump_optimizer/heat_curve.py:_write_persistent_target GUARD_OFF 487e1420": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "        if not await _saved_ahead(hass, entry, state, prior, still):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=3."
+  },
   "custom_components/heatpump_optimizer/heat_curve.py:publish_ecl110_topics BOOLOP 0f31b682": {
     "killed_by": "tests/features_actuation.py",
     "old": "    if set_topic and sent:",
@@ -148,6 +153,11 @@
     "killed_by": "tests/features_dhw.py",
     "old": "        if (switch.dump(), self.switch_latched) != self._switch_saved:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=16."
+  },
+  "custom_components/heatpump_optimizer/off_restore.py:_armed_of GUARD_OFF d2cce420": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "        if isinstance(stored, Mapping):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=7."
   },
   "custom_components/heatpump_optimizer/off_restore.py:_restore_baseline BOOLOP c40c9780": {
     "killed_by": "tests/features_cycle.py",
