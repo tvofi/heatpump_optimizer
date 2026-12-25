@@ -7111,7 +7111,7 @@
    "git": []
   },
   "dev-controls": {
-   "run_sha": "d0db75f504de9e26113bda6b8027bb5c03c549d1043c78a235460730cd72107c",
+   "run_sha": "2430da91ecbe5cb1f525800eeb582c9990d32b428906d4d43f9a9649690744f9",
    "files": [
     ".github/workflows/governance.yml",
     "dev/audit/harnesses/git_auto_maintenance_race.sh",
@@ -8655,7 +8655,7 @@
    "git": []
   },
   "mutant-driver-anchors": {
-   "run_sha": "1cb4fcca0d040bd52e34704c4f343c0b81986ba95c160aa457d17c626316672f",
+   "run_sha": "5800aeb814497fe3b76803f84a6960c7a6211c6c42779099279957bc370c7373",
    "files": [
     "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
     "tests/card.mjs",
@@ -13515,7 +13515,7 @@
    "git": []
   },
   "seat-controls": {
-   "run_sha": "8f48d1c33ad863cf0bb84cfdc750da1d56e797f76fd681e0d2620dd4dd00ecad",
+   "run_sha": "cfb6a0db1d145d2e3b32eb24aab5864718acede02b16d084fc35460f98f11312",
    "files": [
     ".claude/hooks/pre-bash.sh",
     ".claude/settings.json",
@@ -14337,6 +14337,7 @@
    ],
    "probes": [
     ".",
+    "<unknown>",
     "dev/audit/harnesses/h.mjs",
     "dev/audit/harnesses/merge_train.py",
     "dev/audit/harnesses/new.py",
@@ -14346,6 +14347,7 @@
     "dev/audit/harnesses/x.py",
     "dev/audit/harnesses/zz_planted.py",
     "dev/audit/rca/d.py",
+    "dev/audit/rca/d.sh",
     "dev/audit/rounds/round10/D1/s3/probe.py",
     "dev/audit/rounds/round9/D1/x.py",
     "tools"
