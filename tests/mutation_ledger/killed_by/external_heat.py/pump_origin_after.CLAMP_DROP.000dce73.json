@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/external_heat.py:pump_origin_after CLAMP_DROP 000dce73",
-  "killed_by": "tests/features_inputs.py",
-  "old": "    return min(max(prev_kwh + coupling_kw * dt_h, 0.0), e)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return (max(prev_kwh + coupling_kw * dt_h, 0.0))`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
-}

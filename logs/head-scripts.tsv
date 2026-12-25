@@ -1,0 +1,10 @@
+tests/config_flow_steps.py 0
+tests/entities.py 1
+tests/features.py 1
+tests/features_surface.py 0
+tests/features_inputs.py 0
+tests/guard_pins.py 0
+tests/env_drift.py --all 0
+tests/structure.py 0
+tests/class_ratchet.py 0
+tests/doc_claims.py 0

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/heat_energy.py:HeatEnergyMeter._fold_dhw_step CMP_BOUND c6789ccb",
-  "killed_by": "tests/features_inputs.py",
-  "old": "            self._unseen |= heat_kwh > last and self.dwell.unseen_within(last_at, at)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`self._unseen |= heat_kwh >= last and self.dwell.unseen_within(last_at, at)`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
-}
