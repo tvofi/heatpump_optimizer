@@ -41,7 +41,7 @@ class _Coord:
     def __init__(self, **kw):
         self.accuracy = type("A", (), {"samples": []})()
         self.solve_failures = 0
-        self.prices = ()
+        self.price_rows = 0
         self.optimization_running = False
         self.data = None
         self.integration_version = None
@@ -919,7 +919,12 @@ from homeassistant.helpers import entity_registry as er  # noqa: E402
 from heatpump_optimizer import const as const_mod  # noqa: E402
 from heatpump_optimizer import replay_doc  # noqa: E402
 from heatpump_optimizer.const import PRICE_SOURCE_ENTITY  # noqa: E402
-from heatpump_optimizer.coordinator import CoordinatorDiagnostics  # noqa: E402
+from heatpump_optimizer.coordinator import CoordinatorDiagnostics, HeatPumpOptimizerCoordinator  # noqa: E402
+
+_price_rows = [HeatPumpOptimizerCoordinator.price_rows.fget(types.SimpleNamespace(_prices=held))
+               for held in ([{"total": 1.0}] * 3, [], None)]
+R.check("the coordinator's price_rows counts the price rows it holds, none before the first fetch",
+        _price_rows == [3, 0, 0], str(_price_rows))
 
 _export_spec = importlib.util.spec_from_file_location(
     "hpo_export_under_test", Path("tools/replay/export.py"))
