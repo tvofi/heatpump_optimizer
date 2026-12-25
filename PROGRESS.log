@@ -8,3 +8,4 @@
 1798190024 HB alive
 1798190415 CKPT prepr running on the committed head snapshot 97b366b3916e
 1798190889 HB alive
+1798191473 HB DONE c670e34a0278830c6de5d57fa1c1915388de4830 on handoff/eval-coverage-read; body at handoff-wip/eval-coverage-read-body, refused only for main's own unrecorded inherited_excess_loc 811->810; re-run body_push once gov-metrics or gov-merge-classes lands
