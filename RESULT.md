@@ -9,3 +9,4 @@ features_surface rc=1 seconds=0
 features_inputs rc=1 seconds=0
 block_duty rc=1 seconds=0
 manual_plan rc=1 seconds=0
+entities rc=1 seconds=0
