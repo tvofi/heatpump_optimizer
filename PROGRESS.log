@@ -34,3 +34,4 @@
 1798157287 CKPT PARTS 3 AND 4 CODE HANDED OFF: handoff/r12-fix-m5-card-split-p3 cbadac2fc5996efdd3164457599e8bbb5400b5a4, -p4 864e26b620368160eaa3585f768915d70fc1ac4c; bodies follow
 1798157495 HB alive
 1798157501 INBOX acked through 5
+1798157864 CKPT DONE 864e26b620368160eaa3585f768915d70fc1ac4c (part 4, the last; p1 234636260883dc03469743ed51e9451873fd8252, p2 c9ce21c9a8745225539c72ad1bcdb2ba7b359a2c, p3 cbadac2fc5996efdd3164457599e8bbb5400b5a4). Bodies on handoff-wip/r12-fix-m5-card-split-pN-body: body_push refuses the stack against main for batch D's ledger pin. Batch D has moved to 875ce0a3 (nightly driver only), not merged here snapshot af2faed66051
