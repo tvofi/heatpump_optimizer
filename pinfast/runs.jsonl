@@ -96,3 +96,6 @@
 {"site": "custom_components/heatpump_optimizer/dhw_charges.py:435 GUARD_OFF", "driver": "tests/features_surface.py", "seconds": 192.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/dhw_charges.py:46 CONST", "driver": "tests/config_flow_steps.py", "seconds": 56.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/fabric_learning.py:487 GUARD_OFF", "driver": "tests/features_model.py", "seconds": 253.3, "verdict": "killed", "detail": "one group's configured loss doubled: at full evidence every group keeps the loss it measured", "rc": 1, "failed": 1, "ended_early": true}
+{"site": "custom_components/heatpump_optimizer/dhw_charges.py:445 RETURN_DEL", "driver": "tests/features_inputs.py", "seconds": 112.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_charges.py:435 GUARD_OFF", "driver": "tests/features_inputs.py", "seconds": 90.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_charges.py:46 CONST", "driver": "tests/features_inputs.py", "seconds": 92.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}

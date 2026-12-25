@@ -120,3 +120,4 @@
 06:09:56 KILLED custom_components/heatpump_optimizer/optimizer.py:3422 GUARD_OFF by tests/features_surface.py (205s): fired masonry heater plans strictly less pump electricity than release-removed; payload view exists only when configured; baseline excludes room source (D4); no
 06:18:22 harmless comment under tests/features_model.py: LIVES 253s
 06:18:22 KILLED custom_components/heatpump_optimizer/fabric_learning.py:487 GUARD_OFF by tests/features_model.py (253s): one group's configured loss doubled: at full evidence every group keeps the loss it measured
+06:20:43 ended: STOP from the inbox
