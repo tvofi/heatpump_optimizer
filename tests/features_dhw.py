@@ -981,4 +981,45 @@ _nf_steps = [_nf_newton(residual) for residual in (_nf_nan, _nf_inf, -_nf_inf)]
 R.check("a non-finite residual yields no Newton step", _nf_steps == [None] * 3, str(_nf_steps))
 R.check("... null control: a finite residual yields one", _nf_newton(0.1) is not None, str(_nf_newton(0.1)))
 
+R.section("Joint gains fold: the hours never sampled in the dark follow the mean the sampled hours hold")
+
+from heatpump_optimizer import fabric_learning as _jg  # noqa: E402
+from heatpump_optimizer.const import INTERNAL_GAINS_MAX_FACTOR as _JG_FACTOR  # noqa: E402
+
+
+def _jg_run(gains, days):
+    """(hourly gains after ``days``, those never sampled, the mean of ``gains`` as held, the sampled mean learned).
+
+    The plant is this function's own one-node house at the declared loss: the residual is the gain it has and the
+    learner does not, less the loss the learner's scale gets wrong. Hours 9 to 14 are never dark."""
+    p = ThermalParameters()
+    base, capacity = _jg.house_loss_terms(p)
+    moments, scale, profile = _jg.JointGainsMoments(), 1.0, None
+    for i in range(days * 24):
+        hour, delta_t = i % 24, 20.0 + 5.0 * float(np.sin(2.0 * np.pi * i / 120.0))
+        if 9 <= hour < 15:
+            continue
+        told = p.internal_gains if profile is None else profile[hour]
+        residual = (gains[hour] - told - base * (1.0 - scale) * delta_t) / capacity
+        step = _jg.fold_joint_heat_loss_and_gains(
+            moments, scale, profile, p, datetime(2026, 1, 5, tzinfo=UTC) + timedelta(hours=i), residual, delta_t, 1.0)
+        if step is not None:
+            scale, profile = step
+    weight = moments.solve()[2]
+    held = np.clip(gains, 0.0, _JG_FACTOR * p.internal_gains)
+    learned = np.array(profile)
+    return (learned, learned[weight == 0.0], float(np.average(held, weights=weight)),
+            float(np.average(learned, weights=weight)))
+
+
+for _jg_name, _jg_gains in (("an evening above the ceiling", [1.4 if 17 <= h < 23 else 0.2 for h in range(24)]),
+                            ("a night below zero", [-0.4 if h < 6 else 0.5 for h in range(24)])):
+    _jg_got = _jg_run(_jg_gains, 360)
+    R.check(f"{_jg_name}: after 360 days the hours never sampled, which all started alike, sit within 0.01 kW of the "
+            f"mean the fold solved for, and have not run off to a clip bound",
+            float(np.abs(_jg_got[1] - _jg_got[2]).max()) < 0.01,
+            f"solved {_jg_got[2]:.4f}, unsampled {np.round(_jg_got[1], 4).tolist()}")
+    R.check("... and the learned mean of the sampled hours is that solved mean",
+            abs(_jg_got[3] - _jg_got[2]) < 1e-3, f"solved {_jg_got[2]:.4f}, sampled {_jg_got[3]:.4f}")
+
 sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))
