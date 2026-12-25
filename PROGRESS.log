@@ -63,3 +63,5 @@
 1798220970 CKPT selftest step app-verdict-poster rc=0 snapshot e022ff7db7d8
 1798221076 HB alive
 1798221078 HB waits for done-selftests
+1798221349 CKPT selftest step verdict-bus rc=0 snapshot 6ec0f8fa9573
+1798221350 HB waits for done-selftests
