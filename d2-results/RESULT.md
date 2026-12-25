@@ -4,7 +4,7 @@ target=4a44a6f34277cbe03b5208247b718418bf136c6e
 main=771c3df73733c612609bb6238f1ded5aebdfcc47
 tree=02fd895ef18f3266208eb8c1257d942f22d8514c
 scripts (name rc seconds):
-features_dhw NOT RUN
+features_dhw rc=1 seconds=400
 features_model NOT RUN
 features_plan NOT RUN
 features_actuation NOT RUN
@@ -17,3 +17,7 @@ entities NOT RUN
 features NOT RUN
 structure NOT RUN
 --- FAIL/ERROR/Traceback lines, with 3 lines after ---
+features_dhw: 103:Traceback (most recent call last):
+features_dhw: 104-  File "/home/user/heatpump_optimizer/tests/features_dhw.py", line 1136, in <module>
+features_dhw: 105-    _lim_due = [_lim_held([51.0, need, 51.0], [6.0, 6.0, 6.0], [[55.0, 56.0, 57.0, 57.5], [55.0, 55.0, 55.0, 55.0]])[0] for need in (60.0, 57.0)]
+features_dhw: 106-                ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
