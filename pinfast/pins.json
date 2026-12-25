@@ -143,5 +143,35 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "        return self.two_zone_enabled and not self.nzone_active",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/thermal_model.py:_combi_effectiveness RETURN_DEL 6fbb4c48": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return min(1.0, eps) if eps >= COMBI_DHW_EFFECTIVENESS_FLOOR else COMBI_DHW_EFFECTIVENESS_FLOOR",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/thermal_model.py:combi_dhw_net_series RETURN_DEL e921fa6c": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return series",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:_band_edges RETURN_DEL 9e367e8b": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return low, high",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:_zone_fields.kept RETURN_DEL 02521714": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return float(value if inside == asked else inside + shift)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:schedule_targets RETURN_DEL 29299458": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return {name: value for name, value in targets.items() if value is not None}",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:zone_caps RETURN_DEL 72ff2d38": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return caps",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }
