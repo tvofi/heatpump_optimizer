@@ -174,6 +174,11 @@
     "old": "        return self._store_key in _NEWER_ON_DISK or self._store_key in _UNREAD",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.dhw_everyday_max_c CLAMP_DROP ee48a4aa": {
+    "killed_by": "tests/features_dhw.py",
+    "old": "        return max(self.dhw_max_temp, min(70.0, inlet + (self.dhw_min_temp - inlet) / _combi_effectiveness(self)))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return (self.dhw_max_temp)`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=2. Each of the 2 sites under this anchor was killed."
+  },
   "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.pump_heat_stop_c CLAMP_DROP a8e96910": {
     "killed_by": "tests/features_dhw.py",
     "old": "        stop = max(self.dhw_everyday_max_c, flow_c)",
