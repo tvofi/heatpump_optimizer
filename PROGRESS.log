@@ -7,3 +7,4 @@
 1798217682 CKPT selftests: publishing; 149 run steps planned snapshot e58e7376f667
 1798217689 CKPT selftest step scope rc=0 snapshot 1d4224474f2a
 1798217701 CKPT selftest step strace rc=0 snapshot 324abc3c2f63
+1798217707 CKPT selftest step launch rc=0 snapshot f83858662d7d
