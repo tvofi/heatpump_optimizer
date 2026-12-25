@@ -1,3 +1,4 @@
 beat-job-rows rc=1 seconds=71
 throwaway-git-selftest rc=0 seconds=0
 throwaway-git-check rc=0 seconds=0
+ci-shards rc=0 seconds=0

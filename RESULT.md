@@ -7,7 +7,7 @@ Planned commands (rc or NOT RUN):
   beat-job-rows rc=1 seconds=71
   throwaway-git-selftest rc=0 seconds=0
   throwaway-git-check rc=0 seconds=0
-  ci-shards NOT RUN
+  ci-shards rc=0 seconds=0
   prepr-selftest NOT RUN
   doc-claims NOT RUN
   reach-root NOT RUN
