@@ -42,7 +42,7 @@ PROGRAM_STEP_UNITS = 14.0
 #: The evaluations a run may take however little is left: more where hot water is being served.
 _LEAST_EVALUATIONS, _LEAST_SERVING = 2, 40
 
-#: The worker's deadline as the rule expects it, seconds (``coordinator.PROCESS_REPLY_TIMEOUT_S``).
+#: The worker's deadline, seconds, which ``coordinator.PROCESS_REPLY_TIMEOUT_S`` derives.
 DEADLINE_S = 1800.0
 #: The first budget of a machine whose speed and need are unknown, and the least one, units.
 FIRST_UNITS, LEAST_UNITS = 75000.0, 18750.0

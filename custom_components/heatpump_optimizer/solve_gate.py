@@ -251,6 +251,14 @@ _QUICK_SOLVE_S = 60.0
 _BACKGROUND_SHARE = 0.8
 
 
+def _worker_free_until(gate: SolveGate) -> float:
+    """When a main solve next needs the worker, on the monotonic clock: this entry's cycle, or another's that comes before it.
+    One solving now waits for the worker already; one whose cycle has passed solves no more (a fixed mode, an entry let go)."""
+    now = time.monotonic()
+    others = [now if other.solving else other.due for other in list(_GATES.values()) if other is not gate]
+    return min([gate.due or now, *(due for due in others if due is not None and due >= now)])
+
+
 def background_room(gate: SolveGate, solves: int) -> Room | None:
     """The room for a background job of ``solves`` solves, or None where it may not start now."""
     if gate.background_taken:
@@ -259,7 +267,7 @@ def background_room(gate: SolveGate, solves: int) -> Room | None:
     whole_s = pace.need / pace.speed if pace.need > 0.0 and pace.speed > 0.0 else 0.0 if pace == work.Pace() else math.inf
     if whole_s < _QUICK_SOLVE_S:
         return Room()
-    left_s = min((other.due for other in list(_GATES.values()) if other.due is not None), default=0.0) - time.monotonic()
+    left_s = _worker_free_until(gate) - time.monotonic()
     if solves * whole_s <= left_s:
         return Room(None, left_s)
     units = pace.speed * _BACKGROUND_SHARE * left_s / solves

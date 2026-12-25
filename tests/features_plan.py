@@ -5332,8 +5332,8 @@ def _uf_coord(flat=False):
 
 
 _uf_wd.unload_mid_solve(R, _uf_coord)
-_uf_wd.shortened_solves(R, _uf_coord)
-_uf_wd.pace_kept(R, _uf_coord)
+_uf_plan = _uf_wd.shortened_solves(R, _uf_coord)
+_uf_wd.pace_kept(R, _uf_coord, _uf_plan)
 
 # ForecastArrays.series() folded the two field-by-field ForecastSeries builds:
 # the scheduled build and the what-if hand their solves the horizon's own series.
@@ -13412,6 +13412,14 @@ R.check(
     and _wk_gate.admit_background(_wk_g, 2) is None and _wk_gate.gate_for(_wk_other) is not _wk_g,
     f"{_wk_g}",
 )
+_wk_idle = []
+for _wk_due, _wk_solving in ((-100.0, False), (-100.0, True), (2000.0, False)):
+    _wk_owner, _wk_g = _wk_gate_of(_wk_slow)
+    _wk_gate.gate_for(_wk_other).due, _wk_gate.gate_for(_wk_other).solving = _wk_time.monotonic() + _wk_due, _wk_solving
+    _wk_g.solving = True
+    _wk_idle.append(_wk_gate.background_room(_wk_g, 1) is not None)
+R.check("an entry that solves no more holds up nobody's background, nor one due later; one that is waiting for the worker does",
+        _wk_idle == [True, False, True], f"{_wk_idle}")
 with _wk_gate.answering_within(_wk_gate.Room(20000.0, 100.0)):
     _wk_inside = (_wk_gate.background_budget(), _wk_gate.reply_timeout())
 with _wk_gate.answering_within(_wk_gate.Room()):

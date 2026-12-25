@@ -293,7 +293,7 @@ from . import issues, setpoint_check
 from . import quiet_windows
 from . import room_record, rooms, slab_keep, slab_seed
 from . import price_tiles
-from . import solve_gate, whatif
+from . import solve_gate, whatif, work
 from .pump_mode import FULL_CAPABILITY, ModeCapability
 from .pump_signals import PumpSignals, resistive_carve_out
 from .manual_plan import (
@@ -828,7 +828,7 @@ WORKER_FALLBACK_CAP = 3
 # spread measured on one install over three days was a median of 18 s and a maximum
 # of 426 s, while the hang this bounds ran for about 55 minutes with one core
 # busy. A module global read at call time, so a test can shorten it.
-PROCESS_REPLY_TIMEOUT_S = 1800.0
+PROCESS_REPLY_TIMEOUT_S = work.DEADLINE_S
 # How long the stop path waits for ``_PROCESS_LOCK`` after killing the worker,
 # and how long a timed-out reply's reap waits for the killed child. The swap
 # is only bookkeeping, and neither a read the kill did not break nor a child
