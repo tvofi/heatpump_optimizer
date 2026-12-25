@@ -127,7 +127,7 @@ Every row has its check in the sections this change adds, except the one or two 
 
 ## Architecture score
 
-`python3 tools/audit/archscore/score.py --diff 2a8916addd914e0c37f925dba6213fc30d3e0ad0 HEAD` prints `Architecture score: dS -0.0006 WORSENS (inadmissible: coord_footprint 2471->2472)`. The one is the `if not worker_stopping(...)` in `log_latch.async_call_held`, counted because its owner argument is the coordinator. Payments considered:
+`python3 tools/audit/archscore/score.py --diff 32ae616ba0b6417f140332b352d3b14cf1afbd12 HEAD` prints `Architecture score: dS -0.0006 WORSENS (inadmissible: coord_footprint 2482->2483)`. The one is the `if not worker_stopping(...)` in `log_latch.async_call_held`, counted because its owner argument is the coordinator. Payments considered:
 
 - Passing the condition to `log_held` in place of the branch: it would clear the latch, so a failed replay would read as recovered.
 - Dropping the explicit `return None` beside it: moves the number and improves nothing.
@@ -144,6 +144,8 @@ This change's own sites are pinned to the script that kills them, and three surv
 ## Red checks
 
 - `tests/stress.py`: one check, a scenario over its own recorded cost, on this box alone. The stack base fails the same three scenarios here: winter/tariff+cycle at a median 250.8x its reference against this head's 264.2x, budget 207.3x; winter/tariff+pv+cycle 264.1x against 267.3x, budget 212.0x; and light_new/winter at 59.4x, budget 55.0x. No solver file is changed, the solves are bit-identical, and the check that compares CPU with a baseline beside it reads 0.955x here. The head's run was taken before the gains repair. The slow solves are part 2 of this group.
+
+The packet check advises, and does not refuse, that seven class counts in `dev/audit/config/class_ratchet.json` now read below their record (N-order-coupling, N-record-before-send, N-restore-race, N-silent-zero, N-solve-recompute, N-swallowed-failure, P1). They are not re-recorded here: I have not split them between batch D1 and this part.
 
 The red history between main and this head was not read here: in this box the body lint prints `skip red-history ... UNCHECKED`.
 
