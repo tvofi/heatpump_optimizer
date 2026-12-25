@@ -7,3 +7,4 @@
 1798158899 CKPT judging harness rebuilt with rows drawn at random; baseline running snapshot 0fc01541135e
 1798158909 HB alive
 1798159514 HB alive
+1798159871 CKPT third cause found and cured in the harness: the pump reaches its own stop before the kWh are in, one start more than main's even with one plan; full seen set running snapshot 84152c13c0a5
