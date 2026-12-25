@@ -20,3 +20,4 @@
 1798213896 HB alive
 1798214055 HB waits for done-ciproxy-d1m-clos-a
 1798214216 CKPT result pushed to ciproxy/d1m-clos-a: tests/entities.py rc=0 snapshot 200032d266cc
+1798214225 DONE ciproxy-d1m-clos-a: entities.py recorded rc=0, VERDICT: PART-PASS pushed to ciproxy/d1m-clos-a
