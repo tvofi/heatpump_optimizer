@@ -101,7 +101,9 @@
     "tests/features_surface.py": "NameError: name 'room' is not defined"
    },
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/features.py"
+   ],
    "why": "",
    "table_says": "killed by tests/features_actuation.py",
    "not_run": [
@@ -118,7 +120,6 @@
     "tests/doc_claims.py",
     "tests/entities.py",
     "tests/env_drift.py",
-    "tests/features.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
