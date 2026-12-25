@@ -17,3 +17,4 @@
 1798241175 HB alive
 1798241235 HB waits for done-mut
 1798241248 CKPT tests, 57 golden plans, D12 matrix done; two mutants re-run snapshot 08d768a6d4b6
+1798241252 HB waits for done-mut
