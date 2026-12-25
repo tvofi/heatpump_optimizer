@@ -383,6 +383,7 @@ def self_test() -> int:
         ("a named dev/ script with no self-test is no subject (null)", None, "", {**names_d, d: "pass\n"}),
         ("a named dev/ script that only passes the word on is no subject (null)", None, "",
          {**names_d, d: "run(['a.py', '--self-test'])\nif '--self-test' + x: pass\n"}),
+        ("a named dev/ script that does not parse is refused, not passed over", f"UNWIRED {d}", "", {**names_d, d: "--self-test (\n"}),
         ("a named dev/ script that declares the option is refused", f"UNWIRED {d}", "", {**names_d, d: "p.add_argument('--self-test')\n"}),
         ("a named dev/ shell script that tests for the word is refused", f"UNWIRED {ds}", "",
          {ds: '[ "$1" = --self-test ] && exit 0\n', "tools/pr/u.py": f"P = '{ds}'\n"}),
