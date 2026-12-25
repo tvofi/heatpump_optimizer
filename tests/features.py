@@ -74688,8 +74688,7 @@ _R9P5_AXES = {
 _R9P5_MEASURED = {"drift": (0.1,)}  # a reading bias, not a declared quantity
 # Non-told step params (room_temp is in _R9P5_MEASURED; house expands to house_*).
 _R9P5_STEP_NON_TOLD = {"self", "now", "room_temp", "price", "price_horizon", "learner_samples", "max_power_kw", "plan_power_kw", "house"}
-# The fit estimates UA and the zone mass (they only seed it); a told quantity names its width, or none where
-# the sweep below adopts within the bar without one.
+# The fit estimates UA and the zone mass (they only seed it); a told quantity names its width, or none where the sweep below holds the bar without one.
 _R9P5_ROLES = {
     "house_ua": None, "house_capacity": None, "house_gains": "SLAB_INTERCEPT_PRIOR_SD_KW",
     "house_slab_mass": "SLAB_PAIR_PRIOR_LOG_SD", "house_slab_transfer": "SLAB_PAIR_PRIOR_LOG_SD",
