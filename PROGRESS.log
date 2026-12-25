@@ -4,3 +4,4 @@
 1798203287 HB waits for done-unshallow
 1798203560 CKPT detached at b473372f; starting d2_late run.sh tables snapshot 1bf4980fa853
 1798203571 HB waits for done-d2late
+1798203844 HB waits for done-d2late
