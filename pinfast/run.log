@@ -35,3 +35,6 @@
 02:02:06 unchanged tests/open_meteo.py: rc=0 failed=0 0s
 02:02:06 KILLED custom_components/heatpump_optimizer/open_meteo.py:327 CMP_BOUND by tests/open_meteo.py (1s): an attempt stamped ahead of the clock refreshes at once; null: age 0 waits, until the minimum interval
 02:02:06 KILLED custom_components/heatpump_optimizer/open_meteo.py:327 CMP_BOUND by tests/open_meteo.py (1s): an attempt stamped ahead of the clock refreshes at once; null: age 0 waits, until the minimum interval
+02:02:38 unchanged tests/guard_pins.py: rc=0 failed=0 13s
+02:02:38 KILLED custom_components/heatpump_optimizer/fd_gradient.py:32 GUARD_OFF by tests/guard_pins.py (20s): R11-D3-PINS-solver 1e3d6835 GIL yield between starts; R11-D3-PINS-solver b53efc64 first-ranked start wins a tie; R11-D3-PINS-solver 92e6a72a all solves failed r
+02:02:38 KILLED custom_components/heatpump_optimizer/sysid.py:2784 BOOLOP by tests/guard_pins.py (19s): R11-D3-PINS-fabric 104db258 mean price 1e-6 is not quiet; R11-D3-PINS-fabric 8daaf4fc 15 % spread is quiet; R11-D3-PINS-fabric 3cfe3977 1.0 kWh is quiet
