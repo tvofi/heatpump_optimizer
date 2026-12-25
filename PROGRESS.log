@@ -28,3 +28,4 @@
 1798232003 HB waits for done-r2
 1798232187 CKPT gate done 20:45, stress/doc_claims/finite_boundary red; structure paid; rerunning alone snapshot aade300184f3
 1798232193 INBOX acked through 1
+1798232223 HB waits for done-r3
