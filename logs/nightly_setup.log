@@ -1,0 +1,10 @@
+== apt update
+update rc=0
+== try libturbojpeg0
+not available: libturbojpeg0
+== try libturbojpeg0-dev
+installed libturbojpeg0-dev
+turbojpeg loads from libturbojpeg.so.0
+== nightly run (rerun)
+nightly_ha.py rc=0
+== done
