@@ -111,3 +111,4 @@
 05:55:30 KILLED custom_components/heatpump_optimizer/thermal_model.py:2355 CMP_BOUND by tests/features_dhw.py (87s): a combi store's plan that fills the store to its limit pays for no heat the full store refuses
 05:57:04 harmless comment under tests/features_surface.py: LIVES 100s
 05:57:04 crash only custom_components/heatpump_optimizer/fabric_learning.py:580 GUARD_OFF under tests/features_surface.py: TypeError: Value after * must be an iterable, not NoneType
+05:58:33 KILLED custom_components/heatpump_optimizer/duty_switch.py:666 RETURN_DEL by tests/features_inputs.py (56s): the weekly snapshot takes no learner that stands in for an unread record; null: it takes one that was read
