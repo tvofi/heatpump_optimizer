@@ -59,6 +59,11 @@
     "old": "        if self.hub.result is not None:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/solve_pipeline.py:SolvePipeline._plan_and_commit GUARD_OFF 1a0799c1": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "        if self.reads.released():",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=4."
+  },
   "custom_components/heatpump_optimizer/solve_pipeline.py:SolvePipeline.cut GUARD_OFF 7d565290": {
     "killed_by": "tests/plan_view.py",
     "old": "        if self.hub.result is not None:",
