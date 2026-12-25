@@ -42,3 +42,12 @@
 {"site": "custom_components/heatpump_optimizer/dhw_charges.py:46 CONST", "driver": "tests/config_flow_steps.py", "seconds": 40.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/zone_solver.py:378 GUARD_OFF", "driver": "tests/config_flow_steps.py", "seconds": 43.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/zone_solver.py:302 GUARD_OFF", "driver": "tests/config_flow_steps.py", "seconds": 51.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:414 GUARD_OFF", "driver": "tests/config_flow_steps.py", "seconds": 44.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/sysid.py:455 BOOLOP", "driver": "tests/features_actuation.py", "seconds": 84.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:91 CLAMP_DROP", "driver": "tests/features_actuation.py", "seconds": 82.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:116 CLAMP_DROP", "driver": "tests/features_actuation.py", "seconds": 81.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:116 CLAMP_DROP", "driver": "tests/features_actuation.py", "seconds": 80.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:127 GUARD_OFF", "driver": "tests/features_actuation.py", "seconds": 82.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_charges.py:410 CMP_BOUND", "driver": "tests/features_dhw.py", "seconds": 83.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_charges.py:46 CONST", "driver": "tests/features_surface.py", "seconds": 85.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/thermal_model.py:698 CLAMP_DROP", "driver": "tests/features_surface.py", "seconds": 89.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
