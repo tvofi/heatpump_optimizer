@@ -2,3 +2,4 @@
 1798203276 HB alive
 1798203278 CKPT fetched probe refs, unshallow running; next detach at b473372f snapshot d80d6740da2b
 1798203287 HB waits for done-unshallow
+1798203560 CKPT detached at b473372f; starting d2_late run.sh tables snapshot 1bf4980fa853
