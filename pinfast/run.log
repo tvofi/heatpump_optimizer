@@ -66,3 +66,4 @@
 04:05:18 unchanged tests/features.py: rc=1 failed=1 786s -- AttributeError: 'types.SimpleNamespace' object has no attribute 'zone_shift_c'
 04:05:34 harmless comment under tests/features.py: LIVES 775s
 04:16:29 time limit custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND under tests/features_model.py
+04:22:55 time limit custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND under tests/features_surface.py
