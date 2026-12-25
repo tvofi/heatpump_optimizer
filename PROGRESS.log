@@ -2,3 +2,4 @@
 1798178418 HB alive
 1798178534 CKPT checked out 55f9bb03; starting policy_lint_mutants detached snapshot 33d56822134b
 1798178786 DONE finished: result is final
+1798178795 CKPT DONE: published ciproxy/batch-tools-55f9bb03-mutants 1eb49b30 VERDICT: PASS snapshot 166f1956f33d
