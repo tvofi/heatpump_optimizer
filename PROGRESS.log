@@ -4,3 +4,4 @@
 1798169292 CKPT re-run features_plan without -I so PYTHONPATH=tests/hastub applies snapshot 8a8db60ae365
 1798169572 CKPT features_plan running, waiting snapshot 542aa5851953
 1798169851 CKPT features_plan running, waiting snapshot d29b56eab31c
+1798170129 CKPT features_plan running, waiting snapshot fa3d4e15a2aa
