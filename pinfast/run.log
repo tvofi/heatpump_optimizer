@@ -70,3 +70,5 @@
 03:23:56 harmless comment under tests/features_inputs.py: LIVES 80s
 03:23:56 KILLED custom_components/heatpump_optimizer/external_heat.py:417 GUARD_OFF by tests/features_inputs.py (81s): row 9: an inferred fire held active and then fading carries one no-mix line per update, never a pile; an unknown pump is no evidence against a fire either: a ri
 03:23:56 crash only custom_components/heatpump_optimizer/room_history.py:312 GUARD_OFF under tests/features_inputs.py: ValueError: cannot reshape array of size 0 into shape (0,newaxis)
+03:24:40 harmless comment under tests/features_actuation.py: LIVES 95s
+03:24:40 KILLED custom_components/heatpump_optimizer/off_restore.py:462 GUARD_OFF by tests/features_actuation.py (91s): D16-s3-03: a circulation pump whose entity was cleared from the settings is returned to its prior state, and commanded afresh once configured again
