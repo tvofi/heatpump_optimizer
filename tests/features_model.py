@@ -11451,16 +11451,16 @@ def _sf_seeded(ratio, two_zone=True):
 
 
 def _sf_draw(derate):
-    """(heat a 1 kW draw gives at a COP of 3, the draw back from that heat) for a plant with ``derate`` at part load."""
+    """(heat a 2 kW draw gives at a COP of 3, the draw back from that heat) for a plant with ``derate`` at part load."""
     house = _sf_sid.HousePlant.of_params(_la_tm.ThermalParameters(cop_partload_derate=derate))
-    heat = house.delivered_heat(3.0, 1.0)
+    heat = house.delivered_heat(3.0, 2.0)
     return round(heat, 6), round(house.power_for_heat(3.0, heat), 6)
 
 
-_sf_draws = [_sf_draw(0.0), _sf_draw(0.3), (_sf_sid.HousePlant(ua=0.2).delivered_heat(3.0, 1.0), _sf_sid.HousePlant(ua=0.2).power_for_heat(3.0, 3.0))]
+_sf_draws = [_sf_draw(0.0), _sf_draw(0.3), (_sf_sid.HousePlant(ua=0.2).delivered_heat(3.0, 2.0), _sf_sid.HousePlant(ua=0.2).power_for_heat(3.0, 6.0))]
 R.check("... an experiment's heat and draw are each other's inverse on the plant's own part-load law; null control, without a derate, or on a "
-        "house named by its loss alone, heat is the COP times the draw", _sf_draws[0] == _sf_draws[2] == (3.0, 1.0) and _sf_draws[1][0] < 3.0
-        and _sf_draws[1][1] == 1.0, f"{_sf_draws}")
+        "house named by its loss alone, heat is the COP times the draw", _sf_draws[0] == _sf_draws[2] == (6.0, 2.0) and _sf_draws[1][0] < 6.0
+        and _sf_draws[1][1] == 2.0, f"{_sf_draws}")
 _sf_seeds = [_sf_seeded(0.5), _sf_seeded(1.8), _sf_seeded(1.0), _sf_seeded(1.0, two_zone=False)]
 R.check("... a fit is seeded at the loss the house runs on, the learned split in it, and lands on the configured loss its scale multiplies whatever the seed",
         abs(_sf_seeds[0][0] - 1.0) > 0.1 and abs(_sf_seeds[1][0] - 1.0) > 0.1 and [s[0] for s in _sf_seeds[2:]] == [1.0, 1.0]
