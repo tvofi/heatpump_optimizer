@@ -1,3 +1,4 @@
 1798179535 INIT r12-ciproxy-job-d12-other-ff48499e-p1
 1798179665 HB alive
 1798179669 CKPT setup: identity set, unshallow and ref fetch running in background (bgqec01rs) snapshot 51933b47e561
+1798179700 CKPT d12 part 1/5 run started detached (log $HOME/d12-p1.log) snapshot d7bcdb908c16
