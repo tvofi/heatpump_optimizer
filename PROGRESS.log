@@ -13,3 +13,4 @@
 1798229082 HB waits for done-d1
 1798229166 CKPT published INCOMPLETE stage=warmup-main snapshot 5fddf99335c9
 1798229177 CKPT published INCOMPLETE stage=warmup-main snapshot c70617aed1ef
+1798229208 CKPT restarted driver once after finding a duplicate launch (stopped by PID); clean relaunch snapshot 0ec6d558ffb0
