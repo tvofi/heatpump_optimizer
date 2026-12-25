@@ -21,3 +21,5 @@
 1798221128 HB waits for done-t
 1798221204 CKPT features traces fixed, rerun snapshot 6efe9da539c5
 1798221404 HB waits for done-f
+1798221677 HB alive
+1798221678 HB waits for done-f
