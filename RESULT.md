@@ -14,6 +14,7 @@ part b: 9c748657f7 PASS (at ba761dca merged with main): tests/entities.py whole,
 part c: GitHub job 159769092747 PASS (fast 3/4 on the merge commit of 459a8346): features and env_drift among its scripts.
 part d: 712ce1c213 PASS (at 663c82dd, shard 4/6): 10 scripts rc=0, run.sh rc=0; tests/layout.py, scoped out there, ran green in GitHub fast 2/4 job 159769092803.
 part e: ab88be88 PASS (at 459a8346): instrument self-tests; GitHub job 159768326956 green on the merge commit of 459a8346.
+part f: 8a25e2f711 PASS (at ba761dca merged with main): closures, a full recording, the closure check without --partial and no-copies, each rc=0.
 part g: 203927bdbe PASS (at 663c82dd, shard 5/6): 15 scripts rc=0, run.sh rc=0.
 part h: 271b56490b PASS (at f2d49502, shard 6/6): run.sh rc=0.
 part i: ab88be88 PASS (at 459a8346): instrument self-tests, the same box and GitHub job as part e, one sweep.
