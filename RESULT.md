@@ -1,0 +1,28 @@
+VERDICT: INCOMPLETE
+head=d0608f6a78aa0d12cc005fe601b4fa17eeb3a5b7
+target=d0608f6a78aa0d12cc005fe601b4fa17eeb3a5b7
+main=638ef80fdb1f990188cb8d0341f410251e81b5bf
+tree=5e113dd9801d3e33656f6b8a70be9ce15b9380e0
+
+Planned commands (in run order), each with its rc or NOT RUN:
+tests/plan_view.py rc=0 seconds=3
+tests/card_browser.mjs NOT RUN
+tests/card.mjs NOT RUN
+tests/card_drift.mjs NOT RUN
+tests/frontend.py NOT RUN
+tests/layout.py NOT RUN
+tests/md_tables.mjs NOT RUN
+tests/assistant.py NOT RUN
+tests/boost_duration.py NOT RUN
+tests/debug_collect.py NOT RUN
+tests/deployment_shape.py NOT RUN
+tests/ha_contract.py NOT RUN
+tests/manual_plan.py NOT RUN
+tests/open_meteo.py NOT RUN
+tests/solar_alignment.py NOT RUN
+tests/validate.py NOT RUN
+tests/wood_advisor.py NOT RUN
+
+Per-script results:
+tests/plan_view.py rc=0 seconds=3
+
