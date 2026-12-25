@@ -5,3 +5,9 @@
 {"site": "custom_components/heatpump_optimizer/optimizer.py:6535 CLAMP_DROP", "driver": "tests/guard_pins.py", "seconds": 28.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/thermal_model.py:658 GUARD_OFF", "driver": "tests/plan_view.py", "seconds": 6.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/thermal_model.py:421 GUARD_OFF", "driver": "tests/guard_pins.py", "seconds": 29.8, "verdict": "killed", "detail": "a wood-coil install captions the hot-water tank", "rc": 1, "failed": 1, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/thermal_model.py:3205 GUARD_OFF", "driver": "tests/guard_pins.py", "seconds": 31.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/topology.py:939 GUARD_OFF", "driver": "tests/guard_pins.py", "seconds": 32.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/valve_store.py:381 GUARD_OFF", "driver": "tests/guard_pins.py", "seconds": 31.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/valve_store.py:1023 CMP_BOUND", "driver": "tests/guard_pins.py", "seconds": 25.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/valve_store.py:1023 CMP_BOUND", "driver": "tests/guard_pins.py", "seconds": 26.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/valve_store.py:1027 GUARD_OFF", "driver": "tests/guard_pins.py", "seconds": 29.9, "verdict": "killed", "detail": "R11-D3-mutant-survivors 4f3bbbac unbacked tanks deliver nothing", "rc": 1, "failed": 1, "ended_early": false}
