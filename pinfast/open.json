@@ -150,6 +150,8 @@
     "tests/config_flow_steps.py",
     "tests/debug_collect.py",
     "tests/edge.py",
+    "tests/features_actuation.py",
+    "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/guard_pins.py",
@@ -178,9 +180,7 @@
     "tests/doc_claims.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
     "tests/features_plan.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
@@ -246,7 +246,9 @@
    "site": "custom_components/heatpump_optimizer/valve_store.py:941 CLAMP_DROP",
    "anchor": "custom_components/heatpump_optimizer/valve_store.py:_wood_share_vec CLAMP_DROP 351c0e21",
    "new": "span = (flow_set - floor_temp)",
-   "passed": [],
+   "passed": [
+    "tests/features_model.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -274,7 +276,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
@@ -296,6 +297,7 @@
    "anchor": "custom_components/heatpump_optimizer/valve_store.py:valve_two_zone_delivery CMP_BOUND 549bb130",
    "new": "elif available < 0.0:",
    "passed": [
+    "tests/features_model.py",
     "tests/guard_pins.py"
    ],
    "crash": {},
@@ -325,7 +327,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
@@ -346,10 +347,12 @@
    "anchor": "custom_components/heatpump_optimizer/valve_store.py:_stores_backing GUARD_OFF 7465cdec",
    "new": "if False:",
    "passed": [
+    "tests/features_dhw.py",
     "tests/guard_pins.py"
    ],
    "crash": {
-    "tests/features_model.py": "TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'"
+    "tests/features_model.py": "TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'",
+    "tests/features_surface.py": "TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'"
    },
    "timed_out": [],
    "cannot_judge": [
@@ -375,10 +378,8 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
