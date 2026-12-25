@@ -110,6 +110,8 @@ def _owned_params(params):
 
 
 from plants import (  # noqa: E402 -- R11-ARBITER-PLANT: the shared fixture plants
+    _cg_rounds,
+    _cg_settled,
     _CPD_CAP, _run_supply, plan_views_of, solved_slice,
     _CP_COORD_DATA,
     _CP_LEAKY,
@@ -12684,38 +12686,16 @@ _cg_real_build = _cg_dp.DhwPlanner._build_dhw_requirements
 _cg_real_x = _optmod._combi_flux_exchange
 
 
-def _cg_rounds(moving):
-    """The plans of each exchange of a solve, the one it entered with first, and what each missed. Every round builds here, one that asks again too."""
-    runs, misses, breach = [], [], _optmod._walked_breach
-
-    def build(self, *a, **k):
-        plan, req = _cg_real_build(self, *a, **k)
-        if runs and k.get("tank_exo_kw") is not None:
-            plan = _ct_replace(plan, schedule=plan.schedule + 1e-3 * len(runs[-1])) if moving else plan
-            runs[-1].append(np.array(plan.schedule))
-        return plan, req
-
-    def exchange(opt, h, planner, space, dhw, *a, **k):
-        runs.append([np.array(dhw)])
-        misses.append([])
-        with _r9f13_mock.patch.object(_optmod, "_walked_breach", lambda *b: misses[-1].append(breach(*b)) or misses[-1][-1]):
-            return _cg_real_x(opt, h, planner, space, dhw, *a, **k)
-    with _r9f13_mock.patch.object(_cg_dp.DhwPlanner, "_build_dhw_requirements", build), _r9f13_mock.patch.multiple(
-            _optmod, _combi_flux_exchange=exchange, known_build=lambda make, *a, **k: make(*a, **k)):
-        _ct_solve()
-    return runs, misses
-
-
-def _cg_settled(plans):
-    """The first build that repeats the plan before it, 0 where none does."""
-    return next((i for i in range(1, len(plans)) if np.allclose(plans[i], plans[i - 1], atol=1e-4)), 0)
-
-
-# The converging arm runs under a raised cap, so its rounds end because the plan stopped moving, not because the cap ran out.
+# The converging arm runs under a raised cap, so its rounds end because the
+# plan stopped moving, never because the cap ran out: on this fixture the
+# first exchange settles on its fourth build (R11-VALVE-REFERENCE's curve).
 _cg_round_cap = _optmod._COMBI_EXCHANGE_ROUNDS
-with _r9f13_mock.patch.object(_optmod, "_COMBI_EXCHANGE_ROUNDS", 16):
-    _cg_still, _cg_miss = _cg_rounds(False) if _ct_p is not None else ([], [])
-_cg_moving = _cg_rounds(True)[0] if _ct_p is not None else []
+_optmod._COMBI_EXCHANGE_ROUNDS = 16
+try:
+    _cg_still, _cg_miss = _cg_rounds(_ct_solve, False) if _ct_p is not None else ([], [])
+finally:
+    _optmod._COMBI_EXCHANGE_ROUNDS = _cg_round_cap
+_cg_moving = _cg_rounds(_ct_solve, True)[0] if _ct_p is not None else []
 R.check(
     # A store at the user's limit takes a little off a step or two each round, always the same way, and never repeats a plan.
     "combi flux exchange: the rounds end at the first build that repeats the plan before it, under a raised cap too, and where "
@@ -84221,7 +84201,7 @@ class _EcCoord(_PaCoord):
         self._current_state = _PaNS(
             dhw_temperature=50.0, lower_floor_temperature=21.0, outdoor_temperature=2.0)
         self.entry = FakeEntry_ec(entry_id=f"ec{next(_PA_IDS)}")
-        self.opt = _PaNS(zones=(), zone_bands=(), get_comfort_temp=lambda hour, when=None: 21.0)
+        self.opt = _PaNS(zones=(), zone_bands=(), zone_shift_c=0.0, away_until=None, get_comfort_temp=lambda hour, when=None: 21.0)
 
     def arm(self, at=None):
         _pa_aio.run(_ec.arm(_ec.state_for(self), self.arbiter_inputs,
@@ -92841,7 +92821,7 @@ R.check(
     f"{_ds_off_plan}",
 )
 # A later write of another slot, while the pump is off, costs the stop its off time.
-_ds_censor = _ds_gate(hook=(630, lambda c, now: setattr(c.params, "dhw_setpoint", 50.0)))
+_ds_censor = _ds_gate(hook=(630, lambda c, now: vars(c.params).update(dhw_setpoint=50.0, dhw_everyday_max_c=50.0)))
 R.check(
     "through the arbiter, a set-point written between the stop and the restart censors the off time; "
     "null control, the same install with no such write keeps it",
