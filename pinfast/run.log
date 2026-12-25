@@ -69,3 +69,4 @@
 02:40:40 KILLED custom_components/heatpump_optimizer/zone_solver.py:461 RETURN_DEL by tests/typing_ruler.py (31s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 02:47:04 harmless comment under tests/features_dhw.py: LIVES 83s
 02:47:04 KILLED custom_components/heatpump_optimizer/thermal_model.py:698 CLAMP_DROP by tests/features_dhw.py (86s): the pump's space heat stops a combi store at the user's limit, or at the pump's outlet or the buffer's maximum where that is lower; other heat passes the limit 
+02:54:12 12 site(s) not killed by the first drivers; the rest of the table's drivers follow
