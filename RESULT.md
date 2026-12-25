@@ -90,7 +90,7 @@ self-test ci-predictor rc=0 (179 s, logs/081.log)
 self-test prepr rc=0 (0 s, logs/082.log)
 self-test open-pr rc=0 (0 s, logs/083.log)
 self-test pr-args rc=0 (0 s, logs/084.log)
-self-test beatd: NOT RUN
+self-test beatd rc=0 (0 s, logs/085.log)
 self-test update-pr: NOT RUN
 self-test selftest-scope: NOT RUN
 self-test selftest-scope-mutants: NOT RUN
