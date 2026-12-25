@@ -84201,7 +84201,7 @@ class _EcCoord(_PaCoord):
         self._current_state = _PaNS(
             dhw_temperature=50.0, lower_floor_temperature=21.0, outdoor_temperature=2.0)
         self.entry = FakeEntry_ec(entry_id=f"ec{next(_PA_IDS)}")
-        self.opt = _PaNS(zones=(), zone_bands=(), get_comfort_temp=lambda hour, when=None: 21.0)
+        self.opt = _PaNS(zones=(), zone_bands=(), zone_shift_c=0.0, get_comfort_temp=lambda hour, when=None: 21.0)
 
     def arm(self, at=None):
         _pa_aio.run(_ec.arm(_ec.state_for(self), self.arbiter_inputs,
