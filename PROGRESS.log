@@ -1,3 +1,4 @@
 1798204700 INIT r12-ciproxy-d2-abl-leak
 1798204708 HB alive
 1798204708 CKPT INIT: checked out ref setup, starting d2 ablation leak snapshot 20b51b3b7520
+1798204723 HB waits for done-ciproxy-d2-abl-leak
