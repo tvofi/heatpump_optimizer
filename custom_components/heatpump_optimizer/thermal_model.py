@@ -922,7 +922,15 @@ class ThermalParameters:
         pair ran the tank to ~58 °C with no cycle due. A cycle goes above it
         only around the step it runs, to ``dhw_cycle_temp``.
         """
-        return min(70.0, self.dhw_setpoint)
+        return min(70.0, self.dhw_tank_setpoint)
+
+    @property
+    def dhw_tank_setpoint(self) -> float:
+        """The set-point as a tank temperature: hotter than at the tap behind an exchanger."""
+        if self.dhw_effectiveness == 1.0:
+            return self.dhw_setpoint
+        inlet = self.dhw_inlet_reference
+        return min(self.buffer_max_temp, inlet + (self.dhw_setpoint - inlet) / self.dhw_effectiveness)
 
     @property
     def dhw_hard_max_temp(self) -> float:
@@ -932,7 +940,7 @@ class ThermalParameters:
         bounded without the everyday limit capping a cycle at the set-point.
         """
         top = self.dhw_cycle_temp
-        return min(70.0, self.dhw_setpoint if top is None else top)
+        return min(70.0, self.dhw_tank_setpoint if top is None else top)
 
     @property
     def dhw_disinfection_temp(self) -> float | None:
@@ -1176,38 +1184,31 @@ class ThermalParameters:
         # the same reason they are: one place, every loader.
         values["dhw_day_windows"] = parse_day_overrides(config)
 
-        values = combi_zones(values, bool(
-            values["dhw_combi_tank_enabled"] and values["dhw_enabled"] and not values["dhw_wood_coil_enabled"]))
+        if config.get("combi_store") and values["dhw_enabled"]:
+            values.update(coil_shares(float(config.get("combi_dhw_effectiveness", 1.0)), values["dhw_tank_volume"], values["buffer_tank_volume"]))
         params = cls(**values)
         space_k, dhw_k = charge_offset_priors(bool(config.get(const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY)), params)
         return replace(params, charge_offset_space_k=space_k, charge_offset_dhw_k=dhw_k)
 
-def combi_zones(values: Mapping[str, Any], combi: bool) -> dict[str, Any]:
-    """``values`` with a combi store split into its two zones, else as they are.
+def coil_shares(eps: float, upper_l: float, lower_l: float) -> dict[str, float]:
+    """One coil of effectiveness ``eps`` through two tanks in series, shared by their volumes; 1.0 is an ordinary tank."""
+    share = upper_l / (upper_l + lower_l)
+    rest = 1.0 - min(1.0, max(0.1, eps))
+    return {"dhw_effectiveness": 1.0 - rest ** share, "dhw_preheat_effectiveness": 1.0 - rest ** (1.0 - share) if rest else 0.0}
 
-    One volume: the share above the heating return is the hot-water tank, the
-    rest the buffer tank, both cooling at the whole store's rate. The exchanger's
-    effectiveness is shared between them by the same split. Apply once, to
-    configured values.
-    """
-    out = dict(values)
-    if not combi:
+
+def store_as_two_tanks(config: Mapping[str, Any]) -> dict[str, Any]:
+    """Entry migration, once: a combi store's one volume as the two tanks it is planned as."""
+    out = dict(config)
+    if not out.pop("dhw_combi_tank_enabled", False):
         return out
-    volume = out["buffer_tank_volume"] + out["combi_potable_volume_l"]
+    volume = out["buffer_tank_volume"] + out.pop("combi_potable_volume_l")
+    kind = out.pop("dhw_combi_tank_type", None)
     share = const.COMBI_UPPER_SHARE
-    eps = float(out["combi_dhw_effectiveness"])
-    eps = min(1.0, eps) if eps >= 0.1 else 0.1
-    rate = out["buffer_cooling_rate"]
-    if rate <= 0.0:
-        rate = default_buffer_cooling_rate(volume)
-    out.update(
-        dhw_tank_volume=share * volume, buffer_tank_volume=(1.0 - share) * volume,
-        dhw_cooling_rate=rate, buffer_cooling_rate=rate,
-        # ``dhw_max_temp`` is this set-point capped at 70: the buffer's limit caps both.
-        dhw_setpoint=min(out["dhw_setpoint"], out["buffer_max_temp"]),
-        dhw_effectiveness=1.0 - (1.0 - eps) ** share,
-        dhw_preheat_effectiveness=1.0 - (1.0 - eps) ** (1.0 - share),
-    )
+    out.update(combi_store="tank_in_tank" if kind == "tank_in_tank" else "layered", dhw_tank_volume=share * volume, buffer_tank_volume=(1 - share) * volume)
+    if not out.get("buffer_cooling_rate"):
+        out["buffer_cooling_rate"] = default_buffer_cooling_rate(volume)
+    out["dhw_cooling_rate"] = out["buffer_cooling_rate"]
     return out
 
 
@@ -1940,7 +1941,7 @@ def dhw_step_target_c(params: ThermalParameters, cycle: bool, grid: Any = None) 
     """
     target = params.dhw_cycle_temp if cycle else None
     value, limit = (
-        (params.dhw_setpoint, params.dhw_max_temp) if target is None
+        (params.dhw_tank_setpoint, params.dhw_max_temp) if target is None
         else (target, params.dhw_hard_max_temp)
     )
     if grid is None:
