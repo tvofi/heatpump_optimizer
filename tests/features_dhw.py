@@ -2301,6 +2301,7 @@ _r12_table(
     "R12: stalled is no reading more than 1.0 K above the lowest since the last climb for an hour",
     _r12_ever_stalled,
     (((0, 50.0), (30, 51.0), (60, 51.0)), True),
+    (((0, 50.0), (30, 50.0 + 1.0 + 1e-9), (60, 51.0)), True),
     (((0, 50.0), (30, 51.1), (60, 51.1)), False),
     (((0, 50.0), (10, 45.0), (30, 46.0), (60, 46.0)), True),
     (((0, 50.0), (10, 45.0), (30, 46.1), (60, 46.1)), False),

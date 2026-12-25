@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/running_cycle.py:RunningCycle.note_peak CMP_BOUND a007a516",
-  "killed_by": "tests/features_dhw.py",
-  "old": "        elif tank_c < self._low or tank_c <= self._high - STALL_DRAW_K + 1e-9:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`elif tank_c <= self._low or tank_c <= self._high - STALL_DRAW_K + 1e-9:`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
-}
