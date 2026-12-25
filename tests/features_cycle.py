@@ -1361,6 +1361,201 @@ _br_table("a gradient's rows are told levels close round their roots; a row whos
           _bd_bracket, ((_bd_probes[:2], 2), (True, [(True, True), (True, False)])), (([[3.0, 1.0, 2.0], [9.0, 8.0, 7.0]], 1), (True, [(True, True), (True, False)])),
           (([[3.0, 1.0, 2.0], [0.3, 0.1, 0.2]], 1), (True, [(True, True), (False, True)])), ((_bd_probes[:2], 6), (True, [(False, False)] * 2)))
 
+R.section("Batch D: what an interval's prices settle, and what the ledger books of them")
+
+_ba_month = _R9F13_NOW.strftime("%Y-%m")
+_ba_nan = float("nan")
+
+
+def _ba_lines(ledger, *names):
+    """The month's lines of ``names`` that were booked, as (kWh, money)."""
+    lines = ledger.months.get(_ba_month, {}).get("lines", {})
+    return {name: (_br_round(lines[name]["kwh"]), _br_round(lines[name]["sek"])) for name in names if name in lines}
+
+
+# A stretch and its price.
+def _ba_priced(surplus=None, spot=(1.0, 2.0, 1.5), **ask):
+    """An hour of two halves at a spot of 1 and 2, a fee of 0.25 and scenario prices of 3 and 4, priced."""
+    halves = tuple(_br_ledger.Piece(0.5, spot[i], 0.25, 3.0 + i, surplus) for i in (0, 1))
+    return _br_ledger.SettledPart(_R9F13_NOW, 1.0, spot[2], 0.25, 3.5, halves).priced(**ask)
+
+
+_br_table("a part is priced at its own mean with the fee on top, stretch by stretch only where a surplus was read, and at no number where its price is unknown",
+          lambda case: _ba_priced(**case),
+          (({},), ((1.0, 1.75, None),)), (({"fee": False},), ((1.0, 1.5, None),)), (({"scenario": True},), ((1.0, 3.75, None),)),
+          (({"surplus": 0.0},), ((0.5, 1.25, 0.0), (0.5, 2.25, 0.0))), (({"spot": (None, None, None)},), ((1.0, _ba_nan, None),)),
+          (({"surplus": 2.0, "spot": (None, 2.0, None)},), ((0.5, _ba_nan, 2.0), (0.5, 2.25, 2.0))))
+_br_table("a constant draw pays each stretch by that stretch's own surplus, and has no covered share where no surplus was read",
+          lambda triples: _br_ledger.drawn(triples, 1.0, 2.0),
+          ((((0.5, 2.0, 1.0), (0.5, 4.0, 0.0)),), (2.75, 0.25)), ((((0.5, 2.0, None), (0.5, 4.0, None)),), (3.0, None)))
+_br_table("a mean is weighed by the hours; equal values are the mean themselves, over no time too, and an unknown one leaves it unknown",
+          _br_ledger._mean_of, (([1.0, 3.0], [0.25, 0.75]), 2.5), (([0.1, 0.1], [0.0, 0.0]), 0.1), (([None, 3.0], [0.5, 0.5]), None))
+
+
+# The price rows of an interval.
+def _ba_reads(*spots):
+    """Price sources that know ``spots`` now, no fee, and a scenario price of the spot plus 1."""
+    return _br_ledger.PriceReads(lambda starts: list(spots), lambda start, end: None, lambda spot, when: spot + 1.0)
+
+
+def _ba_rows(spot, reads, steps=True):
+    pending = {"when": 0, "spot_price": 7.0, "scenario_price": 8.0, "price_steps": [(0, spot, 0.5, None, 0.2)] if steps else []}
+    return _br_ledger._rows_of(pending, reads)
+
+
+_br_table("a price unknown when the plan was made is looked up once more; a known one stands, and a snapshot without price rows is its own one row",
+          _ba_rows, ((None, _ba_reads(2.0)), [(0, 2.0, 0.5, 3.0, 0.2)]), ((1.0, _ba_reads(2.0)), [(0, 1.0, 0.5, None, 0.2)]),
+          ((None, _ba_reads()), [(0, None, 0.5, None, 0.2)]), ((None, None), [(0, None, 0.5, None, 0.2)]), ((1.0, None, False), [(0, 7.0, 0.0, 8.0, None)]))
+
+
+def _ba_parts(hours, second=3.0):
+    """The parts of ``hours`` from now, at a spot of 1 for a quarter and ``second`` from there on: hours, spot and pieces."""
+    pending = {"when": _R9F13_NOW, "price_steps": [(_br_min(15 * i), spot, 0.5, None, None) for i, spot in enumerate((1.0, second))]}
+    return [(part.hours, part.spot, len(part.pieces)) for part in _br_ledger.interval_parts(pending, hours)]
+
+
+_br_table("a price holds from its own quarter's start until the next; one part has the interval's own hours to the last bit, and an unknown price a part of its own",
+          _ba_parts, ((0.25,), [(0.25, 1.0, 1)]), ((0.5,), [(0.5, 2.0, 2)]), ((0.285, 1.0), [(0.285, 1.0, 2)]),
+          ((0.5, None), [(0.25, 1.0, 1), (0.25, None, 1)]))
+
+
+def _ba_paid(*parts):
+    parts = [_br_ledger.SettledPart(_R9F13_NOW, hours, spot, fee, None) for hours, spot, fee in parts]
+    return _br_ledger.interval_paid_price({}, parts, 2.0)
+
+
+_br_table("an interval's paid price is its parts' by the hours, fee included, and there is none where one part's spot or fee is unknown",
+          _ba_paid, (((0.25, 1.0, 0.5), (0.75, 3.0, 0.5)), 3.0), (((0.25, 1.0, 0.5), (0.75, None, 0.5)), None), (((0.25, 1.0, None),), None))
+
+
+# What a settled interval books.
+def _ba_settled(dt=0.5, before=False, **terms):
+    ledger = _br_ledger.MonthlyLedger()
+    if before:
+        ledger.add(_R9F13_NOW, "savings_baseline", kwh=1.0, sek=1.0)
+    booked = ledger.add_savings_settlement(_R9F13_NOW, baseline_kw=4.0, actual_kwh=1.0, spot=2.0, dt=dt, planned_kw=3.0,
+                                           terms=_br_ledger.SettleTerms(**terms))
+    return booked, _ba_lines(ledger, "savings_actual", *_br_ledger.SAVINGS_WOOD_FREE_LINES)
+
+
+_ba_plan, _ba_actual = _br_ledger.SAVINGS_WOOD_FREE_LINES
+_br_table("an interval no wood heated books its plan and its meter a second time, and one without a length still books its metered energy",
+          lambda case: _ba_settled(**case),
+          (({},), (True, {"savings_actual": (1.0, 2.0)})), (({"dt": 0.0},), (True, {"savings_actual": (1.0, 2.0)})),
+          (({"wood_free": True},), (True, {"savings_actual": (1.0, 2.0), _ba_plan: (1.5, 3.0), _ba_actual: (1.0, 2.0)})))
+
+
+def _ba_account(before):
+    """Whether the month says its fuel is accounted for, once an interval settled."""
+    ledger = _br_ledger.MonthlyLedger()
+    if before:
+        ledger.add(_R9F13_NOW, "savings_baseline", kwh=1.0, sek=1.0)
+    settled = ledger.observe_spot_and_settle_savings(_R9F13_NOW, 2.0, {"baseline_kw": 4.0, "power": 3.0}, 1.0, 0.5)
+    return settled, ledger.meta_mean(_ba_month, _br_ledger.FUEL_ACCOUNT_META)
+
+
+_br_table("a month accounts for its fuel from its first settled interval on; one whose savings began without it never does",
+          _ba_account, ((False,), (True, 1.0)), ((True,), (True, None)))
+
+
+def _ba_old(basis):
+    """Whether a stored month booked at ``basis`` is withheld as one of an older reference."""
+    ledger = _br_ledger.MonthlyLedger()
+    ledger.add(_R9F13_NOW, "savings_baseline", kwh=1.0, sek=1.0)
+    ledger._entry(_R9F13_NOW, "meta", _br_ledger.REFERENCE_BASIS_META, {"sum": basis, "count": 1})
+    return _br_ledger.build_savings_row(ledger, _ba_month, _br_min(60 * 24 * 40))["old_basis"]
+
+
+# The basis is a figure in the users' stores: this row moves only with a new one.
+_br_table("a stored month of the sixth reference states its saving, and one of any other is of an old basis",
+          _ba_old, ((6.0,), False), ((5.0,), True), ((7.0,), True))
+
+
+def _ba_memo(share):
+    ledger = _br_ledger.MonthlyLedger()
+    _br_ledger.book_priced(ledger, _R9F13_NOW, "savings_actual", 2.0, (1.5, share), 0.4)
+    return _ba_lines(ledger, "savings_actual", "savings_actual" + _br_ledger.COVERED_SUFFIX)
+
+
+_br_table("a line's covered energy is noted beside it at the export price, and nothing is noted where the sun covered none",
+          _ba_memo, ((0.5,), {"savings_actual": (2.0, 3.0), "savings_actual_covered": (1.0, 0.4)}), ((0.0,), {"savings_actual": (2.0, 3.0)}),
+          ((None,), {"savings_actual": (2.0, 3.0)}))
+
+_ba_rod = _br_ledger.RESISTIVE_LINES[0]
+
+
+def _ba_booked(surplus, spot=1.0, fee=0.5, rod=_ba_rod):
+    """2 kWh drawn at 2 kW, half a kWh of it hot water and half a kWh the rod's: the fee, rod and surplus lines, and the costs told."""
+    ledger = _br_ledger.MonthlyLedger()
+    part = _br_ledger.SettledPart(_R9F13_NOW, 1.0, spot, fee, None, (_br_ledger.Piece(1.0, spot, fee, None, surplus),))
+    costs = _br_ledger.book_metered(ledger, part, _br_ledger.Metered(2.0, 0.5, 0.25, (rod, 0.5 if rod else 0.0), 2.0), 1.0,
+                                    {"pv_export_price": None if surplus is None else 0.4})
+    return _ba_lines(ledger, "grid_fee", rod, _br_ledger.SURPLUS_LINE), {name: _br_round(cost) for name, cost in costs.items()}
+
+
+_ba_all = lambda space, dhw, total: {"space_cost": space, "dhw_cost": dhw, "total_cost": total}
+_br_table("metered energy books the fee on what was bought, the rod on its line and the sun's share at the export price, and an unpriced interval tells no cost",
+          _ba_booked,
+          ((None,), ({"grid_fee": (2.0, 1.0), _ba_rod: (0.5, 0.5)}, _ba_all(2.25, 0.75, 3.0))),
+          ((0.0,), ({"grid_fee": (2.0, 1.0), _ba_rod: (0.5, 0.5)}, _ba_all(2.25, 0.75, 3.0))),
+          ((1.0,), ({"grid_fee": (1.0, 0.5), _ba_rod: (0.5, 0.35), "surplus_covered": (1.0, 0.4)}, _ba_all(1.425, 0.475, 1.9))),
+          ((2.0,), ({_ba_rod: (0.5, 0.2), "surplus_covered": (2.0, 0.8)}, _ba_all(0.6, 0.2, 0.8))),
+          ((1.0, None), ({"grid_fee": (1.0, 0.5)}, {})), ((None, 1.0, 0.0, ""), ({}, _ba_all(1.5, 0.5, 2.0))))
+_br_table("hours the sun covered whole are the sun's alone, hours it covered in part are shared, and hours it covered nothing of are none of its",
+          lambda covered: _br_reasons(2.0, 0.0, _br_ledger.REASON_SOLAR_SURPLUS, covered),
+          ((1.0,), [("solar_surplus", 2.0)]), ((0.75,), [("scheduled", 0.5), ("solar_surplus", 1.5)]), ((0.0,), [("scheduled", 2.0)]))
+
+R.section("Batch D: a plan's price step by step, and the scenario's covered energy")
+
+
+# Three steps at 1, 2 and 3, the heat 1, 0 and 2 kW, the hot water 1 kW in the first two.
+def _ba_plan_of(surplus=(1.0, 5.0)):
+    return SimpleNamespace(prices=[1.0, 2.0, 3.0], power_schedule=[1.0, 0.0, 2.0], dhw_power_schedule=[1.0, 1.0], pv_surplus=list(surplus),
+                           pv_export_price=0.5, combi_dhw_fraction=None, dhw_heating_cost="kept")
+
+
+_br_table("a series is cut to the plan's steps, a short one is zero past its end, and none is zero all through",
+          lambda values, n: _br_slots._aligned(values, n).tolist(),
+          (([1.0, 2.0], 3), [1.0, 2.0, 0.0]), (([1.0, 2.0, 3.0], 2), [1.0, 2.0]), (([], 2), [0.0, 0.0]), ((None, 2), [0.0, 0.0]))
+_br_table("the sun's share of a step is of both channels' draw together, never over the whole, and nothing past the surplus series",
+          lambda surplus: _br_slots.solar_share(_ba_plan_of(surplus)), (((1.0, 5.0),), [0.5, 1.0, 0.0]), (((),), [0.0, 0.0, 0.0]))
+_br_table("a plan carries the export price to the card only where it has a surplus",
+          lambda surplus, price: _br_slots.price_basis(SimpleNamespace(pv_surplus=surplus, pv_export_price=price)),
+          (([1.0], 0.12344), {"pv_export_price": 0.1234}), (([], 0.12344), {}), ((None, 0.12344), {}))
+_br_table("a covered kWh costs the export price and a bought one the market's; without a surplus the prices are the market's",
+          lambda surplus, space: _br_slots.paid_prices(_ba_plan_of(surplus), space),
+          (((1.0, 5.0), None), [0.75, 0.5, 3.0]), (((1.0, 5.0), [0.0, 0.0, 0.0]), [0.5, 0.5, 3.0]), (((), None), [1.0, 2.0, 3.0]))
+_br_table("a schedule costs its power times its price times the step's hours", _br_slots.spend, (([1.0, 2.0], [3.0, 4.0], 0.5), 5.5), (([], [], 0.5), 0.0))
+_br_table("the hot water's cost is its own draw at the prices paid; without a surplus it is the planner's",
+          lambda surplus: _br_slots.restate_dhw_cost(_ba_plan_of(surplus), 0.5).dhw_heating_cost, (((1.0, 5.0),), 0.625), (((),), "kept"))
+
+
+# Two hours at a rate of 1 and 3, each line 4 kWh before them.
+def _ba_filled(before=(4.0, 4.0, 4.0), covered=(0.0, 0.0), metered=1.0):
+    ledger = _br_ledger.MonthlyLedger()
+    _br_saved._apply_backfilled_totals(ledger, _R9F13_NOW, _ba_month, [(1.0, metered, 1.0), (3.0, metered, 1.0)], 2.0, before,
+                                       [dict(zip(("kwh", "sek"), covered))] * 3)
+    return list(_ba_lines(ledger, _br_saved.SCENARIO_BASELINE_LINE, _br_saved.SCENARIO_ACTUAL_LINE, _br_saved.SCENARIO_COMFORT_LINE).values())
+
+
+_br_table("a filled-in line pays the hours' rates for what was bought and keeps the covered part's money; a line of nothing is booked but for the comfort's",
+          lambda case: _ba_filled(**case),
+          (({},), [(4.0, 8.0)] * 3), (({"covered": (2.0, 1.0)},), [(4.0, 5.0)] * 3), (({"covered": (6.0, 1.0)},), [(4.0, 1.0)] * 3),
+          (({"covered": (0.0, 1.0)},), [(4.0, 8.0)] * 3), (({"before": (4.0, 0.0, 0.0), "covered": (2.0, 1.0)},), [(4.0, 5.0), (0.0, 0.0)]),
+          (({"covered": (2.0, 1.0), "metered": 0.0},), [(4.0, 5.0), (0.0, 0.0), (4.0, 5.0)]))
+
+
+def _ba_left(live_hours, live):
+    """What stays of the baseline's 3 covered kWh at 1.5 in all, with ``live`` kWh at 0.5 in all booked live."""
+    ledger = _br_ledger.MonthlyLedger()
+    ledger.add(_R9F13_NOW, "savings_baseline" + _br_ledger.COVERED_SUFFIX, kwh=3.0, sek=1.5)
+    ledger.add(_R9F13_NOW, _br_saved.SCENARIO_BASELINE_LINE + _br_ledger.COVERED_SUFFIX, kwh=live, sek=0.5)
+    return _br_saved._pre_covered(ledger, _ba_month, live_hours)[0]
+
+
+_br_table("the covered energy left to fill in is what live booking does not hold, never under none, and all of it where nothing was booked live",
+          _ba_left, ((1.0, 1.0), {"kwh": 2.0, "sek": 1.0}), ((1.0, 4.0), {"kwh": 0.0, "sek": 1.0}), ((0.0, 1.0), {"kwh": 3.0, "sek": 1.5}))
+
 R.section("D1-s1-02: the harness runs on_unload callbacks in Home Assistant's order")
 
 # Home Assistant's order (``ConfigEntry._async_process_on_unload``): last
