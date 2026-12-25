@@ -2101,10 +2101,12 @@ def _hot_water_better(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, incu
     """Whether ``candidate`` ranks below ``incumbent``, each ``(score, space, hot water, requirement)``: the score plus
     the priced shortfall of its published tank walk, at both legs' level, the tank the planner sizes for. At a derate
     ``_better_objective`` prices the hot water at its own draw, so a shared step's loss never outbids comfort."""
-    def total(score: float, *plan: Any) -> float:
-        return score + _walked_breach(opt, h, draw_rates, *plan)
+    return _hot_water_total(opt, h, draw_rates, *candidate) < _hot_water_total(opt, h, draw_rates, *incumbent) - 1e-9
 
-    return total(*candidate) < total(*incumbent) - 1e-9
+
+def _hot_water_total(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, score: float, *plan: Any) -> float:
+    """``score`` plus the priced shortfall of the ``(space, hot water, requirement)`` it belongs to: the rank ``_hot_water_better`` gives it."""
+    return score + _walked_breach(opt, h, draw_rates, *plan)
 
 
 def _walk_inputs(opt: HeatPumpOptimizer, space: np.ndarray, dhw: np.ndarray, p_max: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -2131,11 +2133,14 @@ def _coopt_due(arm: str, wood: np.ndarray | None) -> bool:
 
 def _self_priced_rounds(
     opt: HeatPumpOptimizer, h: _Horizon, planner: DhwPlanner, space_of: Callable[..., Any],
-    p_max: float, plan: tuple[np.ndarray, np.ndarray, str], ban: Any,
+    p_max: float, plan: tuple[np.ndarray, np.ndarray, str], ban: Any, objective: Callable[..., float],
 ) -> SimpleNamespace:
-    """Descended-arm self-pricing rounds on a coil; ships last round (or unchanged schedule) with requirement set."""
+    """Descended-arm self-pricing rounds on a coil; ships the self-priced plan that ranks lowest (or an unchanged schedule), its
+    requirement set. A round starts its space solve from the one before, so a later one can end in a dearer plan. So each
+    round's space plan, the entry's too, is ranked against the last beside the hot water built at its own walk's coil read,
+    where that read stands with it (``_hot_water_total``). A tie ships the last."""
     space, dhw, status = plan
-    walked, score = _walk_inputs(opt, space, dhw, p_max), None
+    walked, score, priced = _walk_inputs(opt, space, dhw, p_max), None, list[SimpleNamespace]()
     for step in range(_DESCENDED_PRICING_ROUNDS + 3):
         headroom = duty_legs.space_headroom(p_max, dhw, opt._space_avail, _duty_floor(opt))
         assert (wt := planner._dhw_coil_wood_forecast(h, walked[2], walked[1])) is not None
@@ -2146,6 +2151,12 @@ def _self_priced_rounds(
             dhw = built.schedule
             break
         dhw = built.schedule
+        if step < _DESCENDED_PRICING_ROUNDS:
+            own = _walk_inputs(opt, space, dhw, p_max)
+            assert (wt_own := planner._dhw_coil_wood_forecast(h, own[2], own[1])) is not None
+            if np.allclose(wt_own, wt, atol=1e-2):
+                priced.append(SimpleNamespace(score=None, plan=(space, dhw, status), requirement=requirement, draws=built.draw_rates,
+                                              walked=own, avail=opt._space_avail))
         space, status, score = space_of(dhw, space) if step < _DESCENDED_PRICING_ROUNDS else (space, status, None)
         prior, walked = walked, _walk_inputs(opt, space, dhw, p_max)
         assert (wt_after := planner._dhw_coil_wood_forecast(h, walked[2], walked[1])) is not None
@@ -2154,9 +2165,16 @@ def _self_priced_rounds(
             break
     else:
         _LOGGER.debug("Descended hot water unconverged: W moved %.6f", np.max(np.abs(np.r_[walked[1:]] - np.r_[prior[1:]])))
-    opt._dhw_requirement = requirement
-    return SimpleNamespace(score=score, plan=(space, dhw, status), requirement=requirement,
-                           draws=built.draw_rates, walked=walked, avail=opt._space_avail)
+    last = SimpleNamespace(score=score, plan=(space, dhw, status), requirement=requirement, draws=built.draw_rates,
+                           walked=walked, avail=opt._space_avail)
+
+    def rank(ran: SimpleNamespace) -> float:
+        scored = float(objective(*ran.plan[:2], None, ran.avail)) if ran.score is None else ran.score
+        return _hot_water_total(opt, h, ran.draws, scored, *ran.plan[:2], ran.requirement)
+    if priced and rank(lowest := min(priced, key=rank)) < rank(last) - 1e-9:
+        last = lowest
+    opt._space_avail, opt._dhw_requirement = last.avail, last.requirement
+    return last
 
 
 def _self_priced_descent(
@@ -2164,7 +2182,7 @@ def _self_priced_descent(
     objective: Callable[..., float], p_max: float, plan: tuple[np.ndarray, np.ndarray, str],
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, str]:
     """A descended arm's self-priced walk on a coil, never withdrawn: loop A, switch candidate at W, loop B."""
-    kept = _self_priced_rounds(opt, h, planner, space_of, p_max, plan, None)
+    kept = _self_priced_rounds(opt, h, planner, space_of, p_max, plan, None, objective)
     moved = _avoid_priced_switches(
         opt, h, planner, space_of, objective, p_max, kept.plan,
         wood_temps=planner._dhw_coil_wood_forecast(h, kept.walked[2], kept.walked[1]),
@@ -2172,7 +2190,7 @@ def _self_priced_descent(
     if moved is not kept.plan:
         assert (stops := _priced_stops(opt)) is not None
         ban = duty_legs.switch_ban(kept.walked[0], stops, _duty_floor(opt), _leg_rule(opt))
-        cand = _self_priced_rounds(opt, h, planner, space_of, p_max, moved, ban)
+        cand = _self_priced_rounds(opt, h, planner, space_of, p_max, moved, ban, objective)
         kept_score = float(objective(*kept.plan[:2], None, kept.avail)) if kept.score is None else kept.score
         cand_score = float(objective(*cand.plan[:2], None, cand.avail)) if cand.score is None else cand.score
         if _hot_water_better(opt, h, cand.draws, (kept_score, *kept.plan[:2], kept.requirement),

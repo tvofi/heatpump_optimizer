@@ -7619,7 +7619,7 @@ R.check("off-arm byte-identity on a coil: _co_optimize and the all-off loop run 
         f"co_arms {_cr_off_co}; t6_co {_cr_t6_co}; off demands {len(_cr_off_demands)}")
 
 
-# The descended arms on a coil ship their own last self-priced round too (R11-ZERO-POWER-BUILDS-T3, design
+# The descended arms on a coil ship a self-priced round of their own too, the last unless an earlier ranks lower (R11-ZERO-POWER-BUILDS-T3, design
 # 5b13f25a). The entry solve seeds _self_priced_rounds, the priced-switch candidate builds at loop A's coil read,
 # and an adopted candidate re-prices with its ban held. Each row ranks the descended arm ahead of the all-off
 # arm, so the descended arm ships. At 448d4ad113 the P1 pair was _co_optimize's or the entry build (1.1728 K
@@ -7845,33 +7845,37 @@ _cr_sr_sp = np.array([5.0 - 1e-3, 5.0, 1.0, 5.0])
 _cr_sr_seen: list[list[float]] = []
 with _sa_mk.patch.object(_wf_mod.duty_legs, "space_headroom", lambda *a: np.full(4, 5.0)), \
         _sa_mk.patch.object(_wf_mod, "_walk_inputs", lambda o, s, d, pm: (s, np.asarray(d, float), s)), \
+        _sa_mk.patch.object(_wf_mod, "_hot_water_total", lambda o, h, d, score, *p: score), \
         _sa_mk.patch.object(_wf_mod, "_dhw_build", lambda p, h, pm, **k: (
             _cr_sr_seen.append(np.asarray(k["space_demand"], float).tolist())
             or SimpleNamespace(schedule=_cr_sr_dhw, draw_rates=None), "r_pin")):
     _wf_mod._self_priced_rounds(_cr_sr_opt, _cr_sr_h, SimpleNamespace(_dhw_coil_wood_forecast=lambda *a: np.zeros(4)),
-                                lambda d, s: (s, "ok", 0.0), 6.0, (_cr_sr_sp, _cr_sr_dhw, "ok"), None)
+                                lambda d, s: (s, "ok", 0.0), 6.0, (_cr_sr_sp, _cr_sr_dhw, "ok"), None, lambda *a: 0.0)
 _cr_sr_calls: list[int] = []
 _cr_sr_wt_calls: list[int] = []
 _cr_sr_fb_builds: list[int] = []
 _cr_sr_fb_spaces: list[int] = []
 with _sa_mk.patch.object(_wf_mod.duty_legs, "space_headroom", lambda *a: np.full(4, 6.0)), \
         _sa_mk.patch.object(_wf_mod, "_walk_inputs", lambda o, s, d, pm: (s, np.asarray(d, float), s)), \
+        _sa_mk.patch.object(_wf_mod, "_hot_water_total", lambda o, h, d, score, *p: score), \
         _sa_mk.patch.object(_wf_mod, "_dhw_build", lambda p, h, pm, **k: (
             _cr_sr_calls.append(len(_cr_sr_calls))
             or SimpleNamespace(schedule=np.full(4, 1.0 + 1e-5 * len(_cr_sr_calls)), draw_rates=None), "r_conv")):
     _wf_mod._self_priced_rounds(_cr_sr_opt, _cr_sr_h, SimpleNamespace(_dhw_coil_wood_forecast=lambda *a: np.zeros(4)),
-                                lambda d, s: (s, "ok", 0.0), 6.0, (np.zeros(4), np.zeros(4), "ok"), None)
+                                lambda d, s: (s, "ok", 0.0), 6.0, (np.zeros(4), np.zeros(4), "ok"), None, lambda *a: 0.0)
 with _sa_mk.patch.object(_wf_mod.duty_legs, "space_headroom", lambda *a: np.full(4, 6.0)), \
         _sa_mk.patch.object(_wf_mod, "_walk_inputs", lambda o, s, d, pm: (s, np.asarray(d, float), s)), \
+        _sa_mk.patch.object(_wf_mod, "_hot_water_total", lambda o, h, d, score, *p: score), \
         _sa_mk.patch.object(_wf_mod, "_dhw_build", lambda p, h, pm, **k: (
             _cr_sr_wt_calls.append(len(_cr_sr_wt_calls))
             or SimpleNamespace(schedule=np.full(4, 1.0 + 1e-5 * len(_cr_sr_wt_calls)), draw_rates=None), "r_wt")):
     _wf_mod._self_priced_rounds(
         _cr_sr_opt, _cr_sr_h,
         SimpleNamespace(_dhw_coil_wood_forecast=lambda h, s, d: np.full(4, 0.5 if float(d[0]) >= 1.0 + 2e-5 - 1e-9 else 0.0)),
-        lambda d, s: (s, "ok", 0.0), 6.0, (np.zeros(4), np.zeros(4), "ok"), None)
+        lambda d, s: (s, "ok", 0.0), 6.0, (np.zeros(4), np.zeros(4), "ok"), None, lambda *a: 0.0)
 with _sa_mk.patch.object(_wf_mod.duty_legs, "space_headroom", lambda *a: np.full(4, 6.0)), \
         _sa_mk.patch.object(_wf_mod, "_walk_inputs", lambda o, s, d, pm: (s, np.asarray(d, float), s)), \
+        _sa_mk.patch.object(_wf_mod, "_hot_water_total", lambda o, h, d, score, *p: score), \
         _sa_mk.patch.object(_wf_mod, "_dhw_build", lambda p, h, pm, **k: (
             _cr_sr_fb_builds.append(len(_cr_sr_fb_builds))
             or SimpleNamespace(schedule=np.full(4, 1.0 if len(_cr_sr_fb_builds) % 2 else 2.0), draw_rates=None), "r_fb")):
@@ -7879,12 +7883,51 @@ with _sa_mk.patch.object(_wf_mod.duty_legs, "space_headroom", lambda *a: np.full
         _cr_sr_opt, _cr_sr_h,
         SimpleNamespace(_dhw_coil_wood_forecast=lambda *a: np.full(4, float(min(len(_cr_sr_fb_builds), 6)))),
         lambda d, s: _cr_sr_fb_spaces.append(len(_cr_sr_fb_spaces)) or (s, "ok", 9.9),
-        6.0, (np.zeros(4), np.zeros(4), "ok"), None)
+        6.0, (np.zeros(4), np.zeros(4), "ok"), None, lambda *a: 0.0)
 R.check("_self_priced_rounds pins space_demand at dhw > 1e-6 and space >= headroom - 1e-3, and breaks on W convergence",
         _cr_sr_seen == [[6.0, 5.0, 1.0, 5.0]] and len(_cr_sr_calls) == 2 and len(_cr_sr_wt_calls) == 3
         and len(_cr_sr_fb_builds) == 7 and len(_cr_sr_fb_spaces) == 6 and _cr_sr_fb_out.score is None,
         f"demands {_cr_sr_seen}; conv calls {len(_cr_sr_calls)}; wt {len(_cr_sr_wt_calls)}; "
         f"fb {len(_cr_sr_fb_builds)}/{len(_cr_sr_fb_spaces)} score={_cr_sr_fb_out.score}")
+
+
+def _cr_rank(scores, settled=True, miss=0.0):
+    """``_self_priced_rounds`` on stub solves: round k's space plan is all k's (the entry's all 0's) and scores ``scores[k]``, build k's
+    hot water all k's. What ships, as ``(space, hot water, requirement, space availability)``, and the state it leaves."""
+    opt = SimpleNamespace(**{**vars(_cr_sr_opt), "_space_avail": "avail 0"})
+    builds, solves = [], []
+
+    def build(p, h, pm, **k):
+        builds.append(1)
+        return SimpleNamespace(schedule=np.full(4, float(min(len(builds), len(scores)))), draw_rates=None), f"req {len(builds)}"
+
+    def solve(d, s):
+        solves.append(1)
+        opt._space_avail = f"avail {len(solves)}"
+        k = min(len(solves), len(scores) - 1)
+        return np.full(4, float(k)), "ok", scores[k]
+    with _sa_mk.patch.object(_wf_mod.duty_legs, "space_headroom", lambda *a: np.full(4, 50.0)), \
+            _sa_mk.patch.object(_wf_mod, "_walk_inputs", lambda o, s, d, pm: (s, d, s)), \
+            _sa_mk.patch.object(_wf_mod, "_dhw_build", build), \
+            _sa_mk.patch.object(_wf_mod, "_walked_breach", lambda o, h, d, s, w, req: miss if s[0] == 1.0 else 0.0):
+        got = _wf_mod._self_priced_rounds(
+            opt, _cr_sr_h, SimpleNamespace(_dhw_coil_wood_forecast=lambda h, s, d: np.full(4, 0.0 if settled else float(s[0] + 10 * d[0]))),
+            solve, 6.0, (np.zeros(4), np.full(4, 9.0), "ok"), None, lambda s, d, exo, avail: scores[int(s[0])])
+    return (float(got.plan[0][0]), float(got.plan[1][0]), got.requirement, got.avail), (opt._dhw_requirement, opt._space_avail)
+
+
+_cr_rk = {
+    "an earlier round is cheaper": (_cr_rank((9.0, 5.0, 7.0)), (1.0, 2.0, "req 2", "avail 1")),
+    "the entry's space plan is": (_cr_rank((3.0, 5.0, 7.0)), (0.0, 1.0, "req 1", "avail 0")),
+    "the last is": (_cr_rank((9.0, 7.0, 5.0)), (2.0, 3.0, "req 4", "avail 3")),
+    "a tie": (_cr_rank((9.0, 5.0, 5.0)), (2.0, 3.0, "req 4", "avail 3")),
+    "the cheaper round misses hot water": (_cr_rank((9.0, 5.0, 7.0), miss=4.0), (2.0, 3.0, "req 4", "avail 3")),
+}
+R.check("the rounds of a coil plan ship the lowest of their space plans, each beside the hot water built at its own coil read, missed hot "
+        "water priced in, and leave its requirement and availability; a tie ships the last",
+        all(got == (want, want[2:]) for got, want in _cr_rk.values()), repr(_cr_rk))
+R.check("a round's plan whose coil read moves under the hot water built for it is not self-priced and never ships",
+        _cr_rank((3.0, 5.0, 7.0), settled=False)[0][0] == 2.0, repr(_cr_rank((3.0, 5.0, 7.0), settled=False)))
 
 # The candidate pass builds at the coil read it is handed, else at the zero-power forecast (the no-coil and
 # all-off paths), on the switch fixture above.
