@@ -9,6 +9,16 @@
     "old": "        if self._pv_surplus is None or not np.any(self._pv_surplus > 1e-6):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:_one_blas_thread RETURN_DEL 131af54c": {
+    "killed_by": "tests/plan_view.py",
+    "old": "    return contextlib.nullcontext() if _blas_threads is None else _blas_threads.limit(limits=1)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/plan_view.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_served_arm RETURN_DEL a7ecc46b": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    return shipped",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=8."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:_thermostat_held_state BOOLOP 1077dea6": {
     "killed_by": "tests/guard_pins.py",
     "old": "    if not (model.params.several_zones and len(weather.outdoor_temps)):",
