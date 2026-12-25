@@ -113,3 +113,4 @@
 05:46:16 KILLED custom_components/heatpump_optimizer/optimizer.py:5902 GUARD_OFF by tests/features_dhw.py (69s): a combi store's plan that fills the store to its limit pays for no heat the full store refuses
 05:46:18 crash only custom_components/heatpump_optimizer/thermal_model.py:2358 RETURN_DEL under tests/features_dhw.py: TypeError: '>=' not supported between instances of 'NoneType' and 'float'
 05:46:37 KILLED custom_components/heatpump_optimizer/thermal_model.py:2358 RETURN_DEL by tests/typing_ruler.py (18s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+05:47:50 crash only custom_components/heatpump_optimizer/batchmath.py:74 CLAMP_DROP under tests/features_actuation.py: ValueError: cannot reshape array of size 1 into shape (2,96)
