@@ -691,7 +691,8 @@ class ThermalParameters:
     @property
     def combi_store_limited(self) -> bool:
         """Whether a combi store is held at the user's limit and filled for the tap. Not where a circuit takes its water straight,
-        around the valve: nothing can close that circuit, so what is charged for the tap heats its rooms over their maximum."""
+        around the valve: nothing can close that circuit, so what is charged for the tap heats its rooms over their maximum.
+        The hot-water set-point limits what is charged for the tap only: heating may store hotter for a circuit that needs it, up to its own limit."""
         return self.dhw_combi_tank_enabled and self.combi_tank_active and not zone_bypasses_valve(self)
 
     def pump_heat_stop_c(self, flow_c: float) -> float | None:
