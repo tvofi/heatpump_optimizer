@@ -19,3 +19,4 @@
 1798201843 CKPT loop_calls 12017-12562 against v11.1.0's record, retained 30-69 B, P11 19, dS -0.0570 before the last move; big suites running snapshot 9f3064f81761
 1798202387 HB alive
 1798202996 HB alive
+1798202997 CKPT mutants driving; dS positive on every row but noise; plans identical in every matrix row so far snapshot a266089d8674
