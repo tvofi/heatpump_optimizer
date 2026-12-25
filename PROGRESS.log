@@ -5,3 +5,4 @@
 1798170710 CKPT merged main; merged-tree=ed4a793edf3ef5ab8a82fd1d75dd71ef2c3288eb; setting up venv-ci snapshot 4261c6af4e8f
 1798170727 CKPT tests running detached (venv-ci + 4 scripts) snapshot 008b9f9f0ef8
 1798170949 HB alive
+1798171017 CKPT RESULT published and read back (VERDICT: PASS) snapshot fc61c7c31884
