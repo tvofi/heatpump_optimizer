@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/issued_forecasts.py:_encode_cols BOOLOP e125a5c7",
+  "killed_by": "tests/debug_collect.py",
+  "old": "        if key != \"snowfall\" or any(c != TRACE_GAP and float(c) > 0.0 for c in cells):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if key != \"snowfall\" or any(c != TRACE_GAP or float(c) > 0.0 for c in cells):`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=9."
+}
