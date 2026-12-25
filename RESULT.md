@@ -3,12 +3,12 @@
 head=2dd2457ef404e99734d8e8520c008e2f644f97ae
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
 tree=1d05b6e11c41625567cc429f7e09a26b5edccd8f
-VERDICT: INCOMPLETE
+VERDICT: PASS
 
 ## Parts
 
-part a: INCOMPLETE: class_ratchet without rc 0; doc_claims without rc 0; harness_headers rc=0 (cardbatch-a077656d-short 54cbc71880) (class_ratchet and doc_claims at this head, harness_headers at a077656d). structure and no-copies with the fast shards, policy_lint with policy-docs.
-part b: INCOMPLETE (at this head): entities without rc 0.
+part a: PASS: class_ratchet rc=0 (cardbatch-2dd2457e-three cb8f718d64); doc_claims rc=0 (cardbatch-2dd2457e-three cb8f718d64); harness_headers rc=0 (cardbatch-a077656d-short 54cbc71880) (class_ratchet and doc_claims at this head, harness_headers at a077656d). structure and no-copies with the fast shards, policy_lint with policy-docs.
+part b: PASS (at this head): entities rc=0 (cardbatch-2dd2457e-three cb8f718d64).
 part c: PASS (carried from eb4b1b79): features and env_drift, GitHub job 159932715372 (fast 3/4).
 part d: PASS (carried from eb4b1b79): GitHub jobs 159932715327 (fast 1/4), 159932715356 (fast 2/4), 159932715295 (fast 4/4).
 part e: PASS (carried from eb4b1b79): instrument self-tests, GitHub job 159932229198.
