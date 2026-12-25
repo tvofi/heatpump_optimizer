@@ -36,7 +36,7 @@ experiment with noise margin against the 0.8 C abort bound; the fit is
 whatever production ran at _finish, reached through step() alone. Seeds:
 20260913 + draw, the wave's family.
 
-COMMAND (from the repository root, < 90 s):
+COMMAND (from the repository root):
     PYTHONPATH=tests/hastub python3 tools/audit/round4/D7/sysid_estimator_frontier.py
 
 PERTURBATION (either, from the same tree):

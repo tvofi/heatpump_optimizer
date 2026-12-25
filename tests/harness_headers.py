@@ -251,21 +251,51 @@ def printed_from(stdout: str) -> dict[str, str]:
 # so a spinning cheap harness dies in a minute, not in eight. Every bound stays
 # under the wall cap, so a spinning child dies on CPU first. CPU_HEADROOM reds,
 # with the figure, a harness whose ordinary work costs more than half its bound
-# -- for the frontier 240 s, 2.48x its runner cost -- on the pull request that
-# grows it, before the kernel kills one that prints nothing.
+# on the pull request that grows it, before the kernel kills one that prints
+# nothing.
 CPU_LIMIT_S = 60
 CPU_LIMIT_OVERRIDES_S = {
     "dev/audit/rounds/round4/D7/sysid_estimator_frontier.py": 480,
 }
 WALL_LIMIT_S = 900
 CPU_HEADROOM = 0.5
+# Absolute CPU seconds measure the machine (the frontier: 96.8 on the CI runner,
+# up to 352.5 elsewhere, for the same RESULT values), so a harness with recorded
+# readings is graded instead by its CPU over CPU_REFERENCE's, run just before and
+# just after it in the same pinned environment. The limit is CPU_RATIO_MARGIN
+# times the LOWEST reading; every reading must pass it, twice the lowest may not.
+# PROVISIONAL: these three are from one machine class (x86-64 Linux cloud box).
+# Re-record from the CI runner and an arm64 Mac; each graded run prints its ratio.
+CPU_REFERENCE_READINGS = {
+    "dev/audit/rounds/round4/D7/sysid_estimator_frontier.py": (24.48, 21.69, 20.23),
+}
+CPU_RATIO_MARGIN = 1.5
+# Small-array numpy and interpreter work, about 8 CPU-s on the box above.
+# Changing it re-records every reading.
+CPU_REFERENCE = """
+import numpy as np
+a = np.linspace(0.1, 1.0, 48)
+m = np.eye(6) * 0.5 + 0.01
+v = np.ones(6)
+acc = 0.0
+for i in range(450_000):
+    b = np.clip(a * 1.01 - 0.3, 0.0, 1.0)
+    acc += float(b.sum()) + float(np.dot(a, b))
+    v = np.linalg.solve(m, v) * 0.5 + 0.1
+    for k in range(100):
+        acc += k * 1e-9
+print(acc)
+"""
 # closure.py's record() sets this to "1": the run is recorded, not graded (stress.py
 # keys its timing verdicts on it too; closure.py's selftest pins both spellings).
 RECORDING_ENV = "HPO_CLOSURE_RECORDING"
 
 
-def headroom_verdict(cpu: float, bound: int, env) -> tuple[bool, bool]:
-    """``(graded, ok)`` for a harness's CPU cost against CPU_HEADROOM of its bound.
+def headroom_verdict(cpu: float, bound: int, env, recorded: float | None = None,
+                     reference: float = 0.0) -> tuple[bool, bool]:
+    """``(graded, ok)`` for a harness's CPU cost: with a ``recorded`` ratio, ``cpu``
+    over the ``reference`` run's against CPU_RATIO_MARGIN times it; otherwise
+    against CPU_HEADROOM of the bound.
 
     A closure recording runs the harnesses under strace, which bills their CPU at a
     runner-dependent multiple (the frontier: 166 to 310 CPU-s on one head), and it
@@ -276,7 +306,10 @@ def headroom_verdict(cpu: float, bound: int, env) -> tuple[bool, bool]:
     """
     if env.get(RECORDING_ENV) == "1":
         return False, True
-    return True, cpu <= bound * CPU_HEADROOM
+    if recorded is None:
+        return True, cpu <= bound * CPU_HEADROOM
+    # A reference that spent nothing grades nothing: refuse.
+    return True, reference > 0 and cpu / reference <= CPU_RATIO_MARGIN * recorded
 
 
 # RLIMIT_CPU sums the CPU of every thread, so a BLAS pool of N threads spends the
@@ -316,13 +349,35 @@ def run_bounded(cmd: list[str], env: dict[str, str], cpu_s: int, wall_s: int):
     return p.returncode, p.stdout, p.stderr, _children_cpu_s() - before
 
 
+def recorded_ratio(rel: str) -> float | None:
+    """The ratio a harness is graded against: the lowest recorded reading."""
+    readings = CPU_REFERENCE_READINGS.get(rel)
+    return min(readings) if readings else None
+
+
+def reference_cpu(env: dict[str, str]) -> float:
+    """CPU seconds of one CPU_REFERENCE run, bounded and pinned as a harness is."""
+    rc, _, stderr, cpu = run_bounded(
+        [sys.executable, "-c", CPU_REFERENCE], env, CPU_LIMIT_S, WALL_LIMIT_S
+    )
+    R.check("the CPU reference run exits 0", rc == 0,
+            f"rc={rc} cpu={cpu:.1f}s stderr={stderr[-300:]}")
+    return cpu if rc == 0 else 0.0
+
+
 def run_harness(rel: str) -> str:
     env = dict(os.environ)
     env["PYTHONPATH"] = "tests/hastub:custom_components:tests"
     bound = CPU_LIMIT_OVERRIDES_S.get(rel, CPU_LIMIT_S)
+    recorded = recorded_ratio(rel)
+    # A recording grades nothing, so it pays for no reference runs.
+    referenced = recorded is not None and os.environ.get(RECORDING_ENV) != "1"
+    before = reference_cpu(env) if referenced else 0.0
     rc, stdout, stderr, cpu = run_bounded(
         [sys.executable, rel], env, bound, WALL_LIMIT_S
     )
+    after = reference_cpu(env) if referenced else 0.0
+    reference = (before + after) / 2 if before and after else 0.0
     # A child the kernel kills on RLIMIT_CPU prints nothing of its own (run
     # 37108891698: `rc=-24 stderr=`), so the bound names itself and the CPU the
     # child had spent; every child's cost is printed, killed or not.
@@ -337,10 +392,18 @@ def run_harness(rel: str) -> str:
     # The bound is a hang detector, so a harness doing its ordinary work must
     # sit far below it; this reds on the cost, with the number, before the
     # kernel kills on it without one.
-    graded, ok = headroom_verdict(cpu, bound, os.environ)
+    graded, ok = headroom_verdict(cpu, bound, os.environ, recorded, reference)
     if not graded:
         print(f"  {rel}: headroom not graded under {RECORDING_ENV}=1 (a recording); "
               "the fast lane grades it")
+    elif recorded is not None:
+        ratio = cpu / reference if reference else float("inf")
+        figures = (f"ratio={ratio:.3f} (cpu={cpu:.1f}s over a reference of "
+                   f"{before:.1f}s before and {after:.1f}s after) against "
+                   f"{CPU_RATIO_MARGIN * recorded:.3f} "
+                   f"({CPU_RATIO_MARGIN}x the recorded {recorded:.3f})")
+        print(f"  {rel}: {figures}")
+        R.check(f"{rel} costs at most {CPU_RATIO_MARGIN}x its recorded CPU ratio", ok, figures)
     else:
         R.check(
             f"{rel} costs at most {CPU_HEADROOM:.0%} of its CPU bound",
@@ -1197,6 +1260,11 @@ def main() -> int:
         f"bounds={CPU_LIMIT_OVERRIDES_S!r} not executed: "
         f"{sorted(set(CPU_LIMIT_OVERRIDES_S) - set(EXECUTE))!r}",
     )
+    R.check(
+        "every recorded CPU ratio names an executed harness",
+        set(CPU_REFERENCE_READINGS) <= set(EXECUTE),
+        f"not executed: {sorted(set(CPU_REFERENCE_READINGS) - set(EXECUTE))!r}",
+    )
     for rel in EXECUTE:
         path = ROOT / rel
         R.check(f"{rel} exists", path.is_file(), rel)
@@ -1278,6 +1346,27 @@ def main() -> int:
         found = misplaced_markers(Path(td))
         R.check("an indented or commented marker is refused by file name; prose and a marker are not",
                 found == bad, repr(found))
+    # The ratio grade, on planted figures against the frontier's readings.
+    frontier = "dev/audit/rounds/round4/D7/sysid_estimator_frontier.py"
+    readings = CPU_REFERENCE_READINGS[frontier]
+    low, high = min(readings), max(readings)
+    recorded = recorded_ratio(frontier)
+
+    def at(ratio: float, reference: float = 8.0, env=None) -> tuple[bool, bool]:
+        return headroom_verdict(ratio * reference, 480, env or {}, recorded, reference)
+
+    R.check("a doubled CPU ratio is refused", at(2 * low) == (True, False), str(at(2 * low)))
+    R.check("the recorded ratio and the highest reading pass (null controls)",
+            at(low) == at(high) == (True, True), f"{low} {high}: {at(low)} {at(high)}")
+    R.check("the ratio limit is CPU_RATIO_MARGIN times the recorded ratio, 1.5",
+            at(1.49 * low) == (True, True) and at(1.51 * low) == (True, False),
+            f"margin={CPU_RATIO_MARGIN} {at(1.49 * low)} {at(1.51 * low)}")
+    R.check("a slower machine at the recorded ratio passes past half its bound",
+            at(low, 300.0 / low) == (True, True), str(at(low, 300.0 / low)))
+    R.check("a reference that spent nothing refuses, and a recording still grades nothing",
+            headroom_verdict(1.0, 480, {}, low, 0.0) == (True, False)
+            and at(2 * low, env=rec) == (False, True),
+            f"{headroom_verdict(1.0, 480, {}, low, 0.0)} {at(2 * low, env=rec)}")
     clean, detail = dirty_registers()
     R.check(
         "the executed harnesses leave their committed output byte-identical",
