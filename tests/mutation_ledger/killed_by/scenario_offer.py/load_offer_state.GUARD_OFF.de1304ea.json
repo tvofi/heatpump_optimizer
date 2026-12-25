@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:load_offer_state GUARD_OFF de1304ea",
-  "killed_by": "tests/features_surface.py",
-  "old": "    if hass.data.get(_CACHE_KEY) is before:  # else a save during the read is newer",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # else a save during the read is newer`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
-}

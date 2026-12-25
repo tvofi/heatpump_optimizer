@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:_backfill_single_month CLAMP_DROP ca3065a1",
-  "killed_by": "tests/features_surface.py",
-  "old": "    cov_hours = min(settled_pre, float(len(covered)))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`cov_hours = (settled_pre)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}

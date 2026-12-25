@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/defrost.py:DefrostDerate.from_dict._grid_of BOOLOP 12ee8bcf",
-  "killed_by": "tests/features_model.py",
-  "old": "            if [isinstance(row, list) and len(row) for row in rows] != [n_h] * n_t:",
-  "reason": "BOOLOP (`if [isinstance(row, list) or len(row) for row in rows] != [n_h] * n_t:`) fails tests/features_model.py's check '#4486: a v1 record whose factors grid is unreadable logs one WARNING and claims no factor kept', driven through the whole script; green on the unedited tree."
-}

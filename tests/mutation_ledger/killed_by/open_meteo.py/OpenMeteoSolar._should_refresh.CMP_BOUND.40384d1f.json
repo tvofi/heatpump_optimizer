@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/open_meteo.py:OpenMeteoSolar._should_refresh CMP_BOUND 40384d1f",
-  "killed_by": "tests/open_meteo.py",
-  "old": "        return not timedelta(0) <= age < timedelta(minutes=OPEN_METEO_MIN_REFRESH_MINUTES)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return not timedelta(0) < age < timedelta(minutes=OPEN_METEO_MIN_REFRESH_MINUTES)`) took tests/open_meteo.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
-}
