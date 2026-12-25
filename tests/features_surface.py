@@ -13233,7 +13233,7 @@ def _why_plan(cost, temps, energy=0.0):
                           {"house": (np.asarray(temps, dtype=float), np.full(4, 18.0))})
 
 
-def _why_judge(without, kept=_why_plan(1.0, [19, 17.0, 19, 19], 5.0), space=(0.0, 2.0, 2.0, 0.0)):
+def _why_judge(without, kept=_why_plan(1.0, [25, 17.0, 19, 19], 5.0), space=(0.0, 2.0, 2.0, 0.0)):
     seen = []
     out = _why.judge_runs(lambda s, d: seen.append(s) or without, kept, np.array(space), None, _why_ends_start, 0.25)
     return out, seen

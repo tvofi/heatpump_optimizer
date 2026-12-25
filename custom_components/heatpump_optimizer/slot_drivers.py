@@ -167,8 +167,7 @@ def _first_run(heats: list[bool]) -> range | None:
 def _missed_floor(zone: str, kept: PlanScore, without: PlanScore, times: Sequence[datetime], dt_hours: float) -> WhyNowFloor:
     """Where the run's absence leaves ``zone`` furthest further under its minimum."""
     (with_c, floor), (without_c, _) = kept.held[zone], without.held[zone]
-    n = min(len(times), len(floor), len(with_c))
-    short = np.maximum(floor[:n] - without_c[:n], 0.0) - np.maximum(floor[:n] - with_c[:n], 0.0)
+    short = floor - without_c - np.maximum(floor - with_c, 0.0)
     k = int(np.argmax(short))
     return {"zone": zone, "limit_c": round(float(floor[k]), 1), "without_c": round(float(without_c[k]), 1),
             "at": utc_shift(times[k], timedelta(hours=dt_hours)).isoformat()}
