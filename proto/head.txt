@@ -1,0 +1,63 @@
+"""The learners of the elapsed interval, and the one document they are kept in.
+
+``ThermalLearning`` owns what the thermal-learning store saves of a learner, its
+load, save and rollback, and the order the interval's learners run in. It reads the
+cycle through :class:`LearningPorts` and never holds the coordinator.
+"""
+from __future__ import annotations
+
+@dataclass(frozen=True)
+class LearningPorts:
+    """What the learners read of the cycle, and the few effects that are not theirs."""
+
+    params: Callable[[], ThermalParameters]
+    config: Callable[[], Any]
+    comfort_floor_c: Callable[[datetime], float]
+    state: Callable[[], ThermalState]
+    model: Callable[[], ThermalModel]
+    publish: Callable[..., None]
+    frozen: Callable[..., str | None]
+    freezes: Callable[[], FreezeRecord]
+    signals: Callable[[], PumpSignals]
+    measured_power: Callable[[], float | None]
+    immersion_active: Callable[[], bool]
+    draw_distorted: Callable[[], bool]
+    commanded_split: Callable[[], tuple[float, float]]
+    commanded_power: Callable[[], float]
+    space_power: Callable[[], float | None]
+    action: Callable[[], Any]
+    draw: Callable[[], draw_range.DrawRange]
+    defrost_window: Callable[[], DefrostWindow]
+    weather: Callable[[], tuple[float, float]]
+    target_c: Callable[[], float]
+    external_heat: Callable[[], Any]
+    planned_slab: Callable[[], float | None]
+    rooms_whole_since: Callable[[bool], Any]
+    advance_rooms: Callable[[bool], None]
+    room_sources: Callable[[], Any]
+    room_report: Callable[[], Any]
+    off_loop: Callable[..., Awaitable[Any]]
+    interval_closed: Callable[..., Awaitable[None]]
+    interval_learned: Callable[[], Awaitable[None]]
+    cop_watch: Callable[[float | None], None]
+    refresh_corrections: Callable[[], None]
+    memory: Callable[[], dict[str, Any]]
+    load_memory: Callable[[Mapping[str, Any]], None]
+    held_by: Any
+
+
+#FREE#
+
+
+class ThermalLearning:
+    """The house, buffer, COP, aperture, gains, capacity, curve and flow learners."""
+
+    def __init__(self, hass: HomeAssistant, entry_id: str, meter: heat_energy.HeatEnergyMeter, ports: LearningPorts) -> None:
+        self._ports, self._meter = ports, meter
+#INIT#
+
+    def _longest_h(self) -> float:
+        """The longest gap that is still one cycle here, hours."""
+        return longest_sample_hours(self._ports.config().optimization_interval, HOUSE_LOSS_MAX_SAMPLE_HOURS)
+
+#METHODS#
