@@ -154,15 +154,18 @@
    "anchor": "custom_components/heatpump_optimizer/lockstep.py:_Lane.stop GUARD_OFF 51e4b225",
    "new": "if False:",
    "passed": [
-    "tests/debug_collect.py"
+    "tests/debug_collect.py",
+    "tests/plan_view.py"
    ],
    "crash": {},
-   "timed_out": [],
+   "timed_out": [
+    "tests/guard_pins.py"
+   ],
    "cannot_judge": [
     "tests/entities.py"
    ],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "SKIP-TIMED-OUT",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
@@ -186,11 +189,9 @@
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
-    "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
     "tests/optimality.py",
-    "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
@@ -203,7 +204,9 @@
    "site": "custom_components/heatpump_optimizer/sysid.py:1971 BOOLOP",
    "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.seed_from_plant BOOLOP e97d9aed",
    "new": "if plant.nzone_active or plant.several_zones:",
-   "passed": [],
+   "passed": [
+    "tests/features_actuation.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -225,7 +228,6 @@
     "tests/doc_claims.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
@@ -396,6 +398,7 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:_band_edges GUARD_OFF e2c6c032",
    "new": "if False:",
    "passed": [
+    "tests/features_actuation.py",
     "tests/features_cycle.py"
    ],
    "crash": {},
@@ -421,7 +424,6 @@
     "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
@@ -446,6 +448,7 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:own_figures BOOLOP f3860c14",
    "new": "if widen_by or low is not None:",
    "passed": [
+    "tests/features_actuation.py",
     "tests/features_cycle.py"
    ],
    "crash": {},
@@ -471,7 +474,6 @@
     "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
@@ -496,6 +498,7 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:own_figures GUARD_OFF abb390ec",
    "new": "if False:",
    "passed": [
+    "tests/features_actuation.py",
     "tests/features_cycle.py"
    ],
    "crash": {},
@@ -521,7 +524,6 @@
     "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
