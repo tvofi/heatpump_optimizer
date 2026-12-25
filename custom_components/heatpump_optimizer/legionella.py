@@ -17,7 +17,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from dataclasses import replace
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any, Awaitable, Callable
 
 from homeassistant.core import HomeAssistant
@@ -33,7 +33,7 @@ from .const import (
     DHW_LEGIONELLA_HOLD_MINUTES,
     DOMAIN,
 )
-from .drift import stored_instant
+from .drift import not_ahead, stored_instant, utc_shift
 from .disinfection import DisinfectionSwitch
 from .entry_config import EntryConfig
 from .payload import REASON_LEGIONELLA, CurrentAction
@@ -164,6 +164,23 @@ class FollowerCycle:
         async with lock:
             if not self.followed:
                 await self.async_follow()
+
+
+async def _async_reanchor(guard: LegionellaGuard) -> None:
+    """Bring a stamp ahead of the clock back to now, as the store's load does,
+    so a set-back restarts the countdown once instead of holding it at zero.
+
+    A pending attempt keeps its distance from the completion before it.
+    """
+    now = dt_util.now()
+    pending = guard._pending_attempt()
+    last, attempt = not_ahead(guard.last_cycle, now), not_ahead(guard.attempt, now)
+    if (last, attempt) == (guard.last_cycle, guard.attempt):
+        return
+    if pending is not None and guard.last_cycle is not None and last != guard.last_cycle:
+        last = utc_shift(now, timedelta(seconds=-utc_elapsed_seconds(pending, guard.last_cycle)))
+    guard.last_cycle, guard.attempt = last, attempt
+    await guard.async_save()
 
 
 class LegionellaGuard:
@@ -445,13 +462,13 @@ class LegionellaGuard:
                 self.attempt_peak = max(peak, self.attempt_peak or peak)
             return
 
+        self.attempt = now
+        self.attempt_peak = peak if self._has_probe() else None
         if not self._has_probe():
             # No way to verify, ever: an ATTEMPT, never a completion. It
             # spaces ``hours_since`` exactly as a completion would, so claiming
             # success would buy nothing and hide that the cycle is unverified.
             self.hold_minutes = 0.0
-            self.attempt = now
-            self.attempt_peak = None
             _LOGGER.warning(
                 "DHW anti-legionella cycle commanded but cannot be verified: "
                 "no tank temperature sensor is configured, so nothing confirms "
@@ -464,8 +481,6 @@ class LegionellaGuard:
 
         if peak is None:
             # A silent probe: nothing claimed, the retry still spaced.
-            self.attempt = now
-            self.attempt_peak = None
             _LOGGER.warning(
                 "DHW anti-legionella cycle ran with no usable tank reading; "
                 "it cannot be confirmed and will be retried within a day"
@@ -473,8 +488,6 @@ class LegionellaGuard:
             await self.async_save()
             return
 
-        self.attempt = now
-        self.attempt_peak = float(peak)
         if peak >= target - 1.0:
             # At temperature but never credited (under free disinfection, a
             # hold too short): retried, and no unreachable notice.
@@ -585,6 +598,7 @@ class LegionellaGuard:
 
     async def async_observe(self, dhw_temp: float | None, reader: Any) -> float | None:
         """One cycle: the observer on a reading, kept for the step tail's follower; ``hours_since``."""
+        await _async_reanchor(self)
         if dhw_temp is not None:
             await self.async_track(dhw_temp)
         self.disinfect.observe(reader)

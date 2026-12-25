@@ -6428,4 +6428,85 @@ _sb_got = [_sb_mode(a) for a in (-1.0, 0.0, _sb_limit, _sb_limit + 1, None)]
 R.check("a negative age is expired; 0 and the limit are the last good mode, past it expired, None as before",
         _sb_got == ["expired", "last_good", "last_good", "expired", "last_good"], str(_sb_got))
 
+
+R.section("a clock set back past a disinfection stamp: the guard re-anchors it once")
+import asyncio as _sb_asyncio  # noqa: E402
+import json as _sb_json  # noqa: E402
+from homeassistant.helpers import storage as _sb_storage  # noqa: E402
+
+
+def _sb_guard(last, attempt=None, days=8):
+    """The guard after ``days`` of hourly cycles, with these stamps as offsets from the clock."""
+    _wp_dt.freeze(_SB_T0 - timedelta(days=30))  # the load's own first save, told apart from a re-anchor's
+    c = _t2_coord(**{_in_const.CONF_DHW_TANK_VOLUME: 180.0, _in_const.CONF_DHW_TEMP_ENTITY: "sensor.tank"})
+    c._thermal_params.dhw_legionella_enabled = True
+    c._thermal_params.dhw_legionella_interval_days = 7.0
+    g = c._legionella
+    saves, save = [], g.async_save
+
+    async def counted():
+        saves.append(1)
+        await save()
+
+    reader = _InReader(FakeHass({}), {}, now=_wp_dt.now)
+    seen = []
+
+    async def run():
+        await g.async_load()
+        g.async_save = counted
+        g.last_cycle = _SB_T0 + last
+        g.attempt = None if attempt is None else _SB_T0 + attempt
+        for hour in range(days * 24 + 1):
+            _wp_dt.freeze(_SB_T0 + timedelta(hours=hour))
+            seen.append(await g.async_observe(None, reader))
+
+    try:
+        _sb_asyncio.run(run())
+        stored = _sb_json.loads(_sb_storage._DISK.get(g.store._key, "{}"))
+        return _SbNs(seen=seen, due=g.due_in_hours(), last=g.last_cycle, attempt=g.attempt,
+                     stored=stored.get("last_cycle"), saves=len(saves))
+    finally:
+        _wp_dt.freeze(None)
+        _sb_storage._DISK.clear()
+
+
+_sb_g = _sb_guard(timedelta(days=400))
+R.check("a completion stamped 400 days ahead counts from the first cycle and falls due after one interval",
+        _sb_g.seen[0] == 0.0 and _sb_g.seen[-1] == 192.0 and _sb_g.due == -24.0,
+        f"hours_since {_sb_g.seen[0]} .. {_sb_g.seen[-1]}, due in {_sb_g.due}")
+R.check("and the re-anchored stamp is saved, once",
+        _sb_g.saves == 1 and _sb_g.stored is not None and datetime.fromisoformat(_sb_g.stored) == _SB_T0, f"{_sb_g.stored}")
+_sb_g = _sb_guard(timedelta(days=-1))
+R.check("null: a stamp in the past counts as it did, and is not rewritten",
+        _sb_g.seen[0] == 24.0 and _sb_g.seen[-1] == 216.0 and _sb_g.last == _SB_T0 - timedelta(days=1) and _sb_g.saves == 0,
+        f"{_sb_g.seen[0]} .. {_sb_g.seen[-1]} {_sb_g.last}")
+_sb_g = _sb_guard(timedelta(days=390), timedelta(days=400), days=1)
+R.check("completion and a newer attempt both ahead: the attempt stays pending, its retry a day away",
+        _sb_g.seen[0] == 144.0 and _sb_g.seen[-1] == 168.0 and _sb_g.attempt == _SB_T0
+        and _sb_g.last == _SB_T0 - timedelta(days=10), f"{_sb_g.seen[0]} .. {_sb_g.seen[-1]} {_sb_g.last}")
+_sb_g = _sb_guard(timedelta(days=-10), timedelta(days=400), days=1)
+R.check("an attempt alone ahead is re-anchored; the completion behind the clock stays",
+        _sb_g.attempt == _SB_T0 and _sb_g.last == _SB_T0 - timedelta(days=10) and _sb_g.seen[-1] == 168.0,
+        f"{_sb_g.attempt} {_sb_g.last} {_sb_g.seen[-1]}")
+
+def _sb_short(probe):
+    """What a commanded boost that closed short records."""
+    _wp_dt.freeze(_SB_T0)
+    extra = {_in_const.CONF_DHW_TEMP_ENTITY: "sensor.tank"} if probe else {}
+    c = _t2_coord(**{_in_const.CONF_DHW_TANK_VOLUME: 180.0}, **extra)
+    c._thermal_params.dhw_legionella_enabled = True
+    g = c._legionella
+    g.boost_active, g.boost_started, g.boost_peak = True, _SB_T0 - timedelta(hours=1), 50.0
+    try:
+        _sb_asyncio.run(g.async_track_cycle(None))
+        return g.attempt, g.attempt_peak
+    finally:
+        _wp_dt.freeze(None)
+        _sb_storage._DISK.clear()
+
+
+_sb_got = [_sb_short(True), _sb_short(False)]
+R.check("a boost closed short is an attempt at now, with its peak only where a probe read it",
+        _sb_got == [(_SB_T0, 50.0), (_SB_T0, None)], str(_sb_got))
+
 sys.exit(R.close("FEATURE CHECKS (inputs)"))
