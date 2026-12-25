@@ -6,3 +6,5 @@
 1798166135 CKPT outage harness over the 73 D12 rows snapshot 74c1b88de5ff
 1798166371 HB alive
 1798166871 CKPT hand mutants snapshot 9ffb5d10eb7d
+1798167103 HB alive
+1798167104 CKPT tests committed; pin drive and scope running snapshot c259c710da90
