@@ -63,8 +63,8 @@ arms are opt-in by `--record-self-tests` (prepr's 6d passes it):
 - CLASS RATCHET: `tests/class_ratchet.py`'s enumerators whose read scope the
   diff touches, and all of them on some diffs (`class_ratchet_select`).
 - SELF-TEST READS: a changed file's own `--self-test`, recorded by
-  `closure._exec_record` and graded as its host's record by `closure.check`,
-  for each gate script whose source runs that self-test and whose closure lists
+  `closure._exec_record` and graded as its host's record by `closure.check`.
+  It runs for each gate script whose source runs that self-test and whose closure lists
   the file (0.5 s to 29 s a file,
   measured; dev/audit/rca/R10-RCA-CLOSURE-ARGV.md).
 

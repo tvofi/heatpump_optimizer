@@ -16,7 +16,7 @@ and tools/replay (the debug-bundle instruments D15 judged):
                              return non-None (a reason / a bool) (D10-s1-02).
   C1 sentinel zero           a dict entry whose key names a measurement (ending in _ms,
                              _kwh, _s, _n or count, or exactly `n_`) published as the literal 0 next to a
-                             not-run/failed status, which a consumer folds as a real
+                             not-run/failed status. A consumer folds it as a real
                              measurement (D15-s3-01). Starting with `n_` is not enough.
   C2 no evidence passes      `if <v> is not None:` whose body rejects (continue / return
                              None|False) with no else: a missing value skips the check and
