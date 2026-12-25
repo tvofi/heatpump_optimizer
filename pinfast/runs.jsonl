@@ -64,3 +64,5 @@
 {"site": "custom_components/heatpump_optimizer/early_cutoff.py:341 GUARD_OFF", "driver": "tests/features_inputs.py", "seconds": 85.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/early_cutoff.py:328 CMP_BOUND", "driver": "tests/config_flow_steps.py", "seconds": 73.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/early_cutoff.py:341 GUARD_OFF", "driver": "tests/config_flow_steps.py", "seconds": 70.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/early_cutoff.py:328 CMP_BOUND", "driver": "tests/features_surface.py", "seconds": 166.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/early_cutoff.py:326 GUARD_OFF", "driver": "tests/cycle_lane.py", "seconds": 313.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
