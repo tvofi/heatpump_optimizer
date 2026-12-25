@@ -4,7 +4,7 @@ planned: tests/structure.py tests/class_ratchet.py tests/doc_claims.py tests/mut
 --- commands (name rc=<n> seconds=<n>; NOT RUN = not reached)
 structure rc=0 seconds=145
 class_ratchet rc=0 seconds=71
-doc_claims NOT RUN
+doc_claims rc=0 seconds=319
 mutation_table NOT RUN
 env_drift NOT RUN
 comment_ratchet NOT RUN
