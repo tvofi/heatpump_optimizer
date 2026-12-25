@@ -11483,7 +11483,7 @@
     "last_step": null,
     "next_step": "dispatch designer.md",
     "pr": null,
-    "note": "Parts handed off: p2 c9ce21c9 (handoff/r12-fix-m5-card-split-p2), p3 cbadac2f (-p3), p4 864e26b6 (-p4), each on the one before; p1 has a merge verdict at 23463626; reviews of p2, p3, p4 queued or running. Merge verdicts: part 2 c9ce21c9 (79cab46b), part 3 cbadac2f (5171d90b); part 4 864e26b6 blocked, repair fix-r12-m5-card-split-r2; parts 2 to 4 join the card batch after part 4."
+    "note": "Parts handed off: p2 c9ce21c9 (handoff/r12-fix-m5-card-split-p2), p3 cbadac2f (-p3), p4 864e26b6 (-p4), each on the one before; p1 has a merge verdict at 23463626; reviews of p2, p3, p4 queued or running. Merge verdicts: part 2 c9ce21c9 (79cab46b), part 3 cbadac2f (5171d90b); part 4 864e26b6 blocked, repair fix-r12-m5-card-split-r2; parts 2 to 4 join the card batch after part 4. Part 4 repair d552bf0d has its merge verdict (a8a05a55): parts 2 to 4 now join the card batch."
    },
    "prework": {
     "4480": "no STATUS line",
