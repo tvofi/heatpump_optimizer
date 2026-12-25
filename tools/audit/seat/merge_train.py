@@ -1168,7 +1168,10 @@ def classify_cmd(t: "Train", sha: str, pr, on_main: bool, stage: "str | None" = 
 # rule) is the PR's finding; one the diff cannot reach is main's, inherited and
 # still unowed. CI-4 (owner 2026-11-21): the reading needs no merge-base job,
 # which a cancelled main push run never concluded; a scope that cannot be read
-# (FULL, git unable to diff) counts every red.
+# (FULL, git unable to diff) counts every red. A reached red is main's too when
+# the same step is red in the latest SELFTESTS job on main that did conclude
+# (`main_selftest_job`, D13-s2-01); with no such job, or one that cannot be
+# read, it stays the PR's, so no reading waits on a job of main.
 SELFTESTS = "governance / instrument-self-tests"
 #: The push-only step: SELFTEST_TRACE (strace) is set on a push to main alone,
 #: so its red is main's read-set table, never a pull request's diff.
@@ -1176,6 +1179,9 @@ SELFTESTS_PUSH_ONLY = frozenset({"Refuse a self-test read set the committed tabl
 #: A commit's SELFTESTS check runs alone, one page: a main commit carries over
 #: 100 check runs, so an unfiltered first page can miss the job.
 SELFTESTS_RUNS = "check-runs?check_name=governance%20%2F%20instrument-self-tests&per_page=100"
+#: main's newest pushes, one page: how far back `main_selftest_job` looks for a
+#: concluded job. 45 pushes in a row held none on 2026-12-24.
+MAIN_PUSHES = "actions/workflows/ci.yml/runs?branch=main&event=push&per_page=50"
 
 
 #: A step or job conclusion that is red: review_packet.RED, the repository's one
@@ -1247,6 +1253,22 @@ def selftest_job(runs) -> "dict | None":
     return max(mine, key=lambda r: int(r["id"])) if mine else None
 
 
+def main_selftest_job(pushes, runs_at) -> "dict | None":
+    """The latest SELFTESTS job on main that concluded success or a step-read
+    red: over <pushes>, main's pushed commits newest first, the first whose
+    check runs (`runs_at(sha)`, None unreadable) hold one. A cancelled, skipped
+    or running job graded no step and is walked past; an unreadable commit ends
+    the walk with None, so an older red is never read over a newer job."""
+    for sha in pushes:
+        runs = runs_at(sha)
+        if runs is None:
+            return None
+        job = selftest_job([r for r in runs if _job_conclusion(r) in {"success"} | SELFTESTS_STEP_READ])
+        if job:
+            return job
+    return None
+
+
 def _red_steps(steps) -> "set[str]":
     return {s.get("name") for s in steps if s.get("conclusion") in RED_CONCLUSIONS}
 
@@ -1296,14 +1318,17 @@ def _job_conclusion(job: dict) -> str:
     return job.get("conclusion") if job.get("status") == "completed" else str(job.get("status"))
 
 
-def introduced_at(head_runs, scope, job_steps) -> "tuple[list[str] | None, str]":
+def introduced_at(head_runs, scope, job_steps, main_job) -> "tuple[list[str] | None, str]":
     """(introduced names, how read) from the head's check runs; `scope()` reads
     the gated step names the diff's scope leaves out (None: every red counts) and
     `job_steps(job id)` one job's steps (None unreadable), each called only when
-    the head's latest SELFTESTS job is red. Names None: that job has not
+    the head's latest SELFTESTS job is red. `main_job()` is main's latest
+    concluded one (`main_selftest_job`), read only when a reached step is red: a
+    step red there too is main's and leaves the names; None, or a job whose steps
+    cannot be read, clears nothing. Names None: the head's job has not
     concluded (a wait). No run, or a clean conclusion, is ([], ...) at no read.
     A job concluding timed_out adds JOB_TIMED_OUT unless the step it cancelled
-    is out of scope. Any head input with no reading (unreadable, a job-level
+    is out of scope: the steps after it are unread, whatever main reads. Any head input with no reading (unreadable, a job-level
     cancelled, a red job with no red step) raises ValueError: fail closed,
     never an empty list."""
     hj = selftest_job(head_runs)
@@ -1323,12 +1348,16 @@ def introduced_at(head_runs, scope, job_steps) -> "tuple[list[str] | None, str]"
         raise ValueError(f"the head's {SELFTESTS} job {hj['id']} concluded {hc} with no red step")
     unreached = scope()
     names = introduced_reds(hs, unreached)
+    mj = main_job() if names else None
+    shared = sorted(set(names) & _red_steps((job_steps(mj["id"]) if mj else None) or ()))
+    names = [n for n in names if n not in shared]
     hung = {x.get("name") for x in hs if x.get("conclusion") == "cancelled"}
     if hc == "timed_out" and not (hung and hung <= set(unreached or ())):
         names.insert(0, JOB_TIMED_OUT)
     return names, (f"head job {hj['id']} {hc} scope "
                    + (f"leaves {len(unreached)} step(s) out" if unreached is not None
-                      else "unread: every head red counts"))
+                      else "unread: every head red counts")
+                   + (f"; red on main too (job {mj['id']}): {', '.join(shared)}" if shared else ""))
 
 
 def introduced_cmd(t: "Train", head: str, base: "str | None") -> "tuple[int, str]":
@@ -3111,14 +3140,22 @@ class Train:
                     f"after the verdict. Re-verdict at the live head {h[:8]}: the delta is {delta}",
                     cls=STALE_VERDICT_CARRY)
 
-    def _job_steps(self, job: int) -> "list[dict] | None":
-        """One read of an Actions job's steps (introduced_at's job-step read); None when unreadable."""
-        code, raw = self.run(["gh", "api", f"repos/{self.repo}/actions/jobs/{job}", "--jq", ".steps"])
+    def _api_list(self, path: str, jq: str) -> "list[dict] | None":
+        """The JSON list <jq> selects from one `gh api` read of the repository's <path>; None when it is not one."""
+        code, raw = self.run(["gh", "api", f"repos/{self.repo}/{path}", "--jq", jq])
         try:
-            steps = json.loads(raw) if code == 0 else None
+            got = json.loads(raw) if code == 0 else None
         except ValueError:
             return None
-        return steps if isinstance(steps, list) else None
+        return got if isinstance(got, list) else None
+
+    def _job_steps(self, job: int) -> "list[dict] | None":
+        """One read of an Actions job's steps (introduced_at's job-step read); None when unreadable."""
+        return self._api_list(f"actions/jobs/{job}", ".steps")
+
+    def _selftest_runs(self, sha: str) -> "list[dict] | None":
+        """The SELFTESTS check runs at <sha>, one filtered page; None when unreadable."""
+        return self._api_list(f"commits/{sha}/{SELFTESTS_RUNS}", ".check_runs")
 
     def introduced(self, head: str, head_runs=None, base: "str | None" = None) -> "tuple[list[str] | None, str]":
         """introduced_at at <head>, scoped by the diff against <base>, read only
@@ -3149,8 +3186,12 @@ class Train:
                 out = git("merge-base", "origin/main", head)
                 at[0] = out.strip() if out and is_sha(out.strip()) else None
             return selftest_unreached(git, at[0], head, tree[0]) if at[0] else None
+
+        def main_job():
+            pushes = self._api_list(MAIN_PUSHES, "[.workflow_runs[].head_sha]")
+            return main_selftest_job(pushes or [], self._selftest_runs)
         try:
-            names, how = introduced_at(runs, scope, self._job_steps)
+            names, how = introduced_at(runs, scope, self._job_steps, main_job)
         except ValueError as e:
             raise Stop("selftests", f"{e}: an introduced red cannot be ruled out (fail closed)")
         return names, f"against {at[0] or '-'}{' merged as ' + tree[0][:12] if tree[0] else ''}: {how}"
@@ -8326,6 +8367,7 @@ def _self_test() -> int:
     _queue_self_test(check)
     _stale_verdict_self_test(check)
     _introduced_self_test(check)
+    _inherited_step_self_test(check)
     _moved_head_readmit_self_test(check)
     _undefined_names_self_test(check)
     _blast_self_test(check, real_blast_live)
@@ -9024,6 +9066,97 @@ def _introduced_self_test(check) -> None:
         except Stop as s_:
             closed = s_.step == "selftests"
         check(f"fail closed: {why} is a Stop (rc 2), never a clean read", closed)
+
+
+def _inherited_step_self_test(check) -> None:
+    """D13-s2-01: a SELFTESTS step the diff's scope reaches and red at the head is
+    inherited when the same step is red in main's latest concluded job, and
+    INTRODUCED on every other reading of main. Driven through `introduced` and
+    `classify --pr`; an ordinary required check is read as before."""
+    H, B = "1" * 40, "2" * 40
+    M = [c * 40 for c in "abcd"]  # main's pushes, newest first
+    wf, table = selftest_scope_fixture()
+    red = [{"name": "census", "conclusion": "failure"}, {"name": "render", "conclusion": "success"}]
+    both = [{"name": "census", "conclusion": "failure"}, {"name": "render", "conclusion": "failure"}]
+    other = [{"name": "census", "conclusion": "success"}, {"name": "render", "conclusion": "failure"}]
+
+    def job(i, concl="failure"):
+        return {"name": SELFTESTS, "id": i, "status": "completed" if concl else "in_progress", "conclusion": concl}
+
+    def world(main, jobs, head=red, head_concl="failure", diff="M\ttools/census.py\n", listed=True):
+        """<main>: the SELFTESTS runs at each of main's pushes, None an unreadable listing."""
+        calls: list = []
+
+        def run(argv, cwd=ROOT, stdin=None):
+            a = " ".join(argv)
+            calls.append(a)
+            if argv[:2] == ["git", "merge-base"]:
+                return 0, B + "\n"
+            if argv[:2] == ["git", "diff"]:
+                return 0, diff
+            if argv[:2] == ["git", "show"]:
+                return 0, (wf if argv[2].endswith(".yml") else table)
+            if "/rulesets" in a:
+                return gh_read.fake_ruleset(argv, "7", "fast")
+            if "actions/workflows/ci.yml/runs?branch=main&event=push" in a:
+                return (0, json.dumps(M[:len(main)])) if listed else (1, "HTTP 502")
+            if f"commits/{H}/check-runs" in a:
+                return 0, "\n".join(json.dumps(r) for r in (job(11, head_concl), {
+                    "name": "fast", "id": 5, "status": "completed", "conclusion": "success"}))
+            for x, runs in zip(M, main):
+                if f"commits/{x}/check-runs?check_name=" in a:
+                    return (1, "HTTP 502") if runs is None else (0, runs if isinstance(runs, str) else json.dumps(runs))
+            m = re.search(r"actions/jobs/(\d+)", a)
+            if m:
+                st = {11: head, **jobs}.get(int(m.group(1)))
+                return (1, "HTTP 404") if st is None else (0, json.dumps(st))
+            return 1, "unexpected"
+        return Train("o/r", Path(tempfile.gettempdir()), None, "", (), 1, run=run, sleep=lambda s: None), calls
+
+    def names(*a, **k):
+        t, calls = world(*a, **k)
+        rc, out = introduced_cmd(t, H, None)
+        return rc, [x[len("INTRODUCED "):] for x in out.splitlines() if x.startswith("INTRODUCED ")], out, calls
+
+    t, _ = world([[job(21)]], {21: red})
+    rc, got, out, calls = names([[job(21)]], {21: red})
+    check("D13-s2-01: a reached step red at the head and at the same step of main's latest concluded job is "
+          "inherited (introduced rc 0, classify --pr GREEN), the summary naming the step and main's job",
+          rc == 0 and got == [] and classify_cmd(t, H, 7, False)[0] == 0 and "red on main too (job 21): census" in out)
+    check("D13-s2-01 cost: one listing, one check-run read per push walked, two job-step reads",
+          sum("ci.yml/runs?" in c for c in calls) == 1 and sum("check-runs?check_name=" in c for c in calls) == 1
+          and sum("actions/jobs/" in c for c in calls) == 2)
+    check("D13-s2-01: of two reached reds only the one main shares is inherited",
+          names([[job(21)]], {21: red}, head=both, diff="M\ttools/census.py\nM\ttools/render.py\n")[1] == ["render"])
+    for why, a, k in (
+            ("green on main", ([[job(21, "success")]], {21: [dict(x, conclusion="success") for x in red]}), {}),
+            ("red on main at another step", ([[job(21)]], {21: other}), {}),
+            ("no push of main listed", ([], {}), {}),
+            ("the listing of main's pushes unreadable", ([[job(21)]], {21: red}), {"listed": False}),
+            ("no concluded job on main (cancelled, skipped, running, none)",
+             ([[job(21, "cancelled")], [job(22, "skipped")], [job(23, None)], []], {21: red, 22: red, 23: red}), {}),
+            ("main's concluded job unreadable", ([[job(21)]], {}), {}),
+            ("a newer push's check runs unreadable: an older red is not read past it",
+             ([None, [job(22)]], {22: red}), {}),
+            ("a newer push's check runs no JSON", (["<html>", [job(22)]], {22: red}), {}),
+            ("a newer push's check runs no list", (["{}", [job(22)]], {22: red}), {}),
+            ("main's latest concluded job green, an older one red",
+             ([[job(21, "success")], [job(22)]], {21: [], 22: red}), {})):
+        check(f"D13-s2-01 null: {why} stays INTRODUCED", names(*a, **k)[1] == ["census"])
+    check("D13-s2-01: a cancelled, a skipped and a running job on main are walked past to the one that concluded",
+          names([[job(21, "cancelled")], [job(22, "skipped")], [job(23, None)], [job(24)]], {24: red})[0] == 0)
+    check("D13-s2-01: the latest concluded job of one push is read (highest id), a re-run in flight walked past",
+          names([[job(21, "success"), job(22), job(23, None)]], {21: [], 22: red})[0] == 0)
+    hang = [{"name": "census", "conclusion": "cancelled"}, {"name": "render", "conclusion": "skipped"}]
+    check("D13-s2-01: a head timeout stays INTRODUCED over a step main shares, the steps after it being unread",
+          names([[job(21, "timed_out")]], {21: hang}, head=hang, head_concl="timed_out")[1] == [JOB_TIMED_OUT])
+    for why, a, k in (("a green head", ([[job(21)]], {21: red}), {"head_concl": "success"}),
+                      ("a red the diff does not reach", ([[job(21)]], {21: red}), {"diff": "M\ttools/hang.py\n"})):
+        rc, _, _, calls = names(*a, **k)
+        check(f"D13-s2-01 cost: {why} reads nothing of main", rc == 0 and not any("ci.yml/runs?" in c for c in calls))
+    import head_ready as hr
+    check("D13-s2-01 null: an ordinary check red at the head and on main is inherited, as before",
+          hr.class_red("fast", "failure", {"fast": "red"}) == hr.INHERITED)
 
 
 def _stale_verdict_self_test(check) -> None:
