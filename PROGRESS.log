@@ -3,3 +3,4 @@
 1798204360 CKPT setup: checked out e0c7baf4 detached, unshallowed snapshot e681110696d3
 1798204368 CKPT setup done: head e0c7baf4 checked out; starting d2_late run tables snapshot 0830fc64189b
 1798204379 HB waits for done-d2tables
+1798204653 HB alive
