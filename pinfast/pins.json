@@ -29,6 +29,11 @@
     "old": "    return max(peak_c, tank_c) if peak_c is not None and peak_c - CHARGE_FALL_K < tank_c < top_c else None",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return max(peak_c, tank_c) if peak_c is not None and peak_c - CHARGE_FALL_K <= tank_c < top_c else None`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2. Each of the 2 sites under this anchor was killed."
   },
+  "custom_components/heatpump_optimizer/dhw_start.py:charge_lasts GUARD_OFF 927676a9": {
+    "killed_by": "tests/features.py",
+    "old": "    if tank_c is None or read is False:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/dhw_start.py:charge_lasts GUARD_OFF 96f773a0": {
     "killed_by": "tests/features_actuation.py",
     "old": "    if read or (below_c is not None and tank_c < below_c):",
