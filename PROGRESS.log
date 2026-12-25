@@ -1,3 +1,4 @@
 1798189408 INIT r12-ciproxy-cardbatch-2dd2457e-three
 1798189417 CKPT setup started: unshallow, checkout 2dd2457e, merge 88b4b398 snapshot 91a0047a8793
 1798189539 HB alive
+1798189625 CKPT driver started detached: class_ratchet, doc_claims, entities; publishes RESULT.md after each snapshot e0ac4e4ebf7c
