@@ -2,3 +2,4 @@
 1798192578 HB alive
 1798192578 CKPT setup: comms init, starting checkout and fetch snapshot 5df908e8b676
 1798192715 CKPT checkout of harness 30b6b8b2 done, starting side.sh main 0/6 snapshot 138ba1a17c15
+1798192732 CKPT side.sh main 0/6 started detached (log $HOME/side-run.log) snapshot 8328630f8553
