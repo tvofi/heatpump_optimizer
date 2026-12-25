@@ -7,3 +7,4 @@
 1798161857 CKPT run.sh part d still running snapshot 6a11ea63733a
 1798162135 CKPT run.sh part d still running snapshot 6cc8c822f2ec
 1798162412 CKPT run.sh part d still running snapshot 1c7931e32811
+1798162480 DONE batch C part d: run.sh shard 4/6 rc=0; VERDICT NOT RUN (layout.py scoped out, direct run rc=0)
