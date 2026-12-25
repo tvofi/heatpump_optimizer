@@ -96,7 +96,7 @@ expected scripts:
 088-Show-the-mandate-guard-mutation-harness-pinning-its-own-plants rc=0 seconds=0
 089-Show-the-roster-library-refusing-its-own-fixtures rc=0 seconds=4
 090-Show-the-roster-sync-reconciler-refusing-its-own-fixtures rc=0 seconds=2
-091-Show-the-twin-run-reader-refusing-its-own-fixtures NOT RUN YET
+091-Show-the-twin-run-reader-refusing-its-own-fixtures rc=0 seconds=0
 092-Show-the-seat-venv-recipe-refusing-its-own-fixtures NOT RUN YET
 093-Show-the-gh-call-log-shim-refusing-its-own-fixtures NOT RUN YET
 094-Show-the-cloud-setup-profile-refusing-its-own-fixtures NOT RUN YET
