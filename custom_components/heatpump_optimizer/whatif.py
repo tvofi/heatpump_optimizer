@@ -291,24 +291,35 @@ class WhatIfSnapshot:
     mold_floors: np.ndarray | None
     space_blocked: bool
     dhw_blocked: bool
+    #: The configured comfort target, which no away setback lowers, °C.
+    configured_c: float
+    #: The target of the solve a background ask moves its own from; None for the card, whose ask is the target itself.
+    moved_from_c: float | None
 
     def capped_mold_floors(self, target_cap: float) -> np.ndarray | None:
         return None if self.mold_floors is None else np.asarray(np.minimum(self.mold_floors, float(target_cap)))
+
+    def mold_cap_c(self, overrides: Mapping[str, Any]) -> float:
+        """Where the ask caps its mold floor, °C: at the configured target like the live plan, at the
+        target it asks for, or as far from the configured one as a degree tile moved its solve's."""
+        if (asked := overrides.get("target_temp")) is None:
+            return self.configured_c
+        return float(asked) if self.moved_from_c is None else self.configured_c + float(asked) - self.moved_from_c
 
 
 def build_snapshot(
     config: Any, opt_config: Any, outdoor: np.ndarray, get_state: Callable[[str], Any],
     source: dict[str, Any] | None, draw: Any, lift: Any, margins: Any,
-    rh_room: tuple[float | None, float | None],
+    mold: tuple[float | None, float | None, float | None],
     flags: tuple[bool, bool, bool, bool, bool],
 ) -> WhatIfSnapshot:
-    """Assemble one call's ``WhatIfSnapshot`` from values read on the loop (#4479)."""
+    """Assemble one call's ``WhatIfSnapshot`` from values read on the loop (#4479); ``mold``: humidity, room, ``moved_from_c``."""
     cfg = dict(config)
-    mf = mold_floors_for(outdoor, rh_room[0], rh_room[1], config.thermal_bridge_frsi) if config.mold_guard_enabled else None
+    mf = mold_floors_for(outdoor, mold[0], mold[1], config.thermal_bridge_frsi) if config.mold_guard_enabled else None
     optimizer_active, space_blocked, dhw_blocked, solved_charge, solved_running = flags
     return WhatIfSnapshot(
         cfg, opt_config.dt_hours, opt_config.horizon_hours, optimizer_active, state_snapshot(cfg, get_state),
         source, solved_charge, solved_running, copy.deepcopy(draw), lift, margins, mf,
-        space_blocked, dhw_blocked,
+        space_blocked, dhw_blocked, config.target_temperature, mold[2],
     )
 

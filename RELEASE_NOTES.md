@@ -1,3 +1,47 @@
+## v11.1.1
+
+**The plan is shown and acted on as soon as it is ready after a restart.**
+
+**Do first:** nothing is required.
+
+**Fixed:** after a restart the card could show "Fallback: pump's own curve" for half an hour or more although a plan was ready. The plan now shows and acts as soon as it is ready, the extra price calculations wait their turn, and a calculation that fails says so again instead of giving a plan without heating.
+
+### Integration changes
+
+- #4922 A finished plan is published and acted on at once after a restart; the extra price calculations no longer hold it back; a failed calculation is reported as failed.
+
+## v11.1.0
+
+**A dashboard card that states what it knows, the process view as a card of its own, and fixes to away recovery, cost and savings figures, learning and hot-water planning.**
+
+**Do first:** nothing is required. No setting is renamed or removed. If a card or the card picker looks unchanged after the update, reload the browser without its cache.
+
+**New card:** the process view can now be placed on a dashboard, as the card type `custom:heatpump-optimizer-process-card` ("Heat Pump Optimizer Process Card" in the picker). It is optional, has no controls, and like the view on the Setup tab it is BETA.
+
+**Away with a return time:** the house stays set back longer and can be cooler at the return than before. It is planned to be at the minimum temperature an hour before the return.
+
+**Changed sensors:** choosing another outdoor, supply, buffer, hot-water or wood tank sensor empties what was learned from the old one; a restart or an unavailable sensor empties nothing. Measurement experiments now recalculate at least every 30 minutes, whatever *Recalculate every* says.
+
+**Restart and reload:** unloading now waits for a command that is still on its way before the pump is handed back, so a slow switch can make a reload take longer.
+
+**Known issue:** a combi tank can still plan too little hot water when it is cold. The repair comes in the next releases.
+
+### Integration changes
+
+- #4919 This merge holds the changes below.
+  - Away, manual plan and failed solves: heat for a return is bought in the cheap hours before it; a pinned step that could not run and a shortened expiry are said; a failed plan never replaces one that solved.
+  - Cost and savings: a settled interval is priced quarter by quarter and booked in its own month; a kWh taken from a solar surplus costs the export compensation it gave up, in the bill lines, the savings, the plan cost and the summary text; the savings percentage is unknown when the thermostat cost is 0.01 or less, and is no longer clipped.
+  - Hot water: where the integration commands the pump's duty, the plan no longer books a heating draw that no leg ran; while away, no hot-water draws are planned, and the legionella cycle stays; a hot-water block runs at 0.8 of nameplate or at the pump's minimum, whichever is higher.
+  - Learning: heat loss and internal gains are fitted per hour of day, and each sample limit follows the update interval.
+  - Inputs and clock: after the clock is set back, the external-heat fade and the early cut-off's hold no longer outlast their windows.
+  - Unload and reload: every write in flight lands, the entry's other work ends, and only then is the pump handed back.
+  - Groundwork for any number of heating zones. No form writes it yet, so nothing changes.
+- #4920 The dashboard card states what it knows: the what-if money range has its signs, a missing minimum prints nothing instead of 0.0 °C, yesterday's replay compares cost and promise over the same intervals and says how much of the day was measured, a failed history request is retried, and the card editor does not save a refused value. In the process view the valves show which ways are open, each in the colour of its pipe, and water is no longer drawn running backwards through the hot-water coil or out of a mixing valve's inlet. The process view can be placed on a dashboard as its own card.
+
+### CI, governance, and tooling
+
+- #4862 Six blind spots of the architecture score are closed.
+
 ## v11.0.9
 
 **Price and grid-fee handling, setup forms that check what they store, repair notices that say what happened, and corrected texts.**

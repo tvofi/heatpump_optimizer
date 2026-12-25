@@ -752,6 +752,12 @@ def test_brief_privacy_and_caps():
     )
 
 
+async def _first_pages(flow, answers, token):
+    """The first page, then the Tibber source's own page (#4424)."""
+    await flow.async_step_user(answers)
+    return await flow.async_step_price_tibber({const.CONF_TIBBER_TOKEN: token})
+
+
 async def test_hand_edit_equality_and_staging():
     R.section("4. Hand-edit equality, atomic refusal, staging slot, setup, services, privacy")
     from homeassistant.config_entries import ConfigEntryState
@@ -1007,11 +1013,7 @@ async def test_hand_edit_equality_and_staging():
     h_setup = FakeHass()
     setup_flow = config_flow.HeatPumpOptimizerConfigFlow()
     setup_flow.hass = h_setup
-    await setup_flow.async_step_user({
-        "name": "New House",
-        c.CONF_TIBBER_TOKEN: "tok",
-        c.CONF_WEATHER_ENTITY: "weather.home",
-    })
+    await _first_pages(setup_flow, {"name": "New House", c.CONF_WEATHER_ENTITY: "weather.home"}, "tok")
     finish_menu = await setup_flow.async_step_user_sensors({})
     R.check("finish_setup offers assistant_setup", "assistant_setup" in (finish_menu.get("menu_options") or {}))
     await setup_flow.async_step_assistant_setup(None)
@@ -1249,7 +1251,7 @@ async def test_edge_branches_and_errors() -> None:
     h_s = FakeHass()
     f_s = config_flow.HeatPumpOptimizerConfigFlow()
     f_s.hass = h_s
-    await f_s.async_step_user({"name": "S", c.CONF_TIBBER_TOKEN: "t", c.CONF_WEATHER_ENTITY: "w.h"})
+    await _first_pages(f_s, {"name": "S", c.CONF_WEATHER_ENTITY: "w.h"}, "t")
     await f_s.async_step_user_sensors({})
     s_empty = await f_s.async_step_assistant_setup({assistant.ANSWER_FIELD: ""})
     s_bad = await f_s.async_step_assistant_setup({assistant.ANSWER_FIELD: "{bad"})
@@ -1386,7 +1388,7 @@ async def test_edge_branches_and_errors() -> None:
 
     f_mix = config_flow.HeatPumpOptimizerConfigFlow()
     f_mix.hass = FakeHass()
-    await f_mix.async_step_user({"name": "M", c.CONF_TIBBER_TOKEN: "t", c.CONF_WEATHER_ENTITY: "w.h"})
+    await _first_pages(f_mix, {"name": "M", c.CONF_WEATHER_ENTITY: "w.h"}, "t")
     await f_mix.async_step_user_sensors({})
     setup_form_res = await f_mix.async_step_assistant_setup(None)
     setup_mixed_res = await f_mix.async_step_assistant_setup({assistant.ANSWER_FIELD: _answer_json(("two_zone", True, "ok"), (c.CONF_TARGET_TEMP, 21.0, "R2"))})
@@ -1655,7 +1657,7 @@ async def test_ai_task_transport() -> None:
     R.check("floor: options page keeps part 2's single field", _field_keys(page) == {assistant.ANSWER_FIELD}, str(_field_keys(page)))
     setup = config_flow.HeatPumpOptimizerConfigFlow()
     setup.hass = hass
-    await setup.async_step_user({"name": "New House", c.CONF_TIBBER_TOKEN: "tok", c.CONF_WEATHER_ENTITY: "weather.home"})
+    await _first_pages(setup, {"name": "New House", c.CONF_WEATHER_ENTITY: "weather.home"}, "tok")
     menu = await setup.async_step_user_sensors({})
     R.check("floor: finish_setup has no ai_task option", "assistant_setup_ai_task" not in menu["menu_options"]
             and "assistant_setup" in menu["menu_options"])
@@ -1685,7 +1687,7 @@ async def test_ai_task_transport() -> None:
 
     setup = config_flow.HeatPumpOptimizerConfigFlow()
     setup.hass = hass
-    await setup.async_step_user({"name": "New House", c.CONF_TIBBER_TOKEN: "tok", c.CONF_WEATHER_ENTITY: "weather.home"})
+    await _first_pages(setup, {"name": "New House", c.CONF_WEATHER_ENTITY: "weather.home"}, "tok")
     menu = await setup.async_step_user_sensors({})
     R.check("typed: finish_setup offers the ai_task option after assistant_setup",
             list(menu["menu_options"])[:3] == ["quick_setup", "assistant_setup", "assistant_setup_ai_task"], str(list(menu["menu_options"])))
@@ -1727,7 +1729,7 @@ async def test_ai_task_transport() -> None:
         R.check(f"presence: {label} hides the field", _field_keys(pg) == {assistant.ANSWER_FIELD})
         s2 = config_flow.HeatPumpOptimizerConfigFlow()
         s2.hass = h
-        await s2.async_step_user({"name": "N", c.CONF_TIBBER_TOKEN: "t", c.CONF_WEATHER_ENTITY: "weather.home"})
+        await _first_pages(s2, {"name": "N", c.CONF_WEATHER_ENTITY: "weather.home"}, "t")
         R.check(f"presence: {label} hides the menu option", "assistant_setup_ai_task" not in (await s2.async_step_user_sensors({}))["menu_options"])
     hass, entry, flow, calls = _mk(stub={GOOD: 1})
     await flow.async_step_assistant(None)
@@ -1752,7 +1754,7 @@ async def test_ai_task_transport() -> None:
     hass, entry, flow, calls = _mk(stub={GOOD: 1})
     s3 = config_flow.HeatPumpOptimizerConfigFlow()
     s3.hass = hass
-    await s3.async_step_user({"name": "N", c.CONF_TIBBER_TOKEN: "t", c.CONF_WEATHER_ENTITY: "weather.home"})
+    await _first_pages(s3, {"name": "N", c.CONF_WEATHER_ENTITY: "weather.home"}, "t")
     await s3.async_step_user_sensors({})
     await s3.async_step_assistant_setup_ai_task(None)
     hass.states._states.pop(GOOD)
@@ -1975,7 +1977,7 @@ async def test_ai_task_transport() -> None:
         h, e, f, cl = _mk(stub={GOOD: 1})
         s = config_flow.HeatPumpOptimizerConfigFlow()
         s.hass = h
-        await s.async_step_user({"name": "N", c.CONF_TIBBER_TOKEN: "t", c.CONF_WEATHER_ENTITY: "weather.home"})
+        await _first_pages(s, {"name": "N", c.CONF_WEATHER_ENTITY: "weather.home"}, "t")
         await s.async_step_user_sensors({})
         return await s.async_step_assistant_setup_ai_task({assistant.NOTES_FIELD: "", assistant.AI_TASK_FIELD: GOOD})
     out = await _setup_submit(_raise(HomeAssistantError("boom")))

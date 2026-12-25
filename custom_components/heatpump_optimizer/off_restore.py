@@ -66,8 +66,9 @@ write whose arm the restore refused (its key in flight) simply ends.
 **Restore.** One write per armed consumer, bypassing the consumer's own write
 policy (its latch, its rate guard), and counted. A failure is latched and
 keeps the consumer armed, so the next off or unload tries again; it never
-raises into the caller. Home Assistant stopping changes nothing: the target
-integration may already be gone, which is a failure like any other.
+raises into the caller. A Home Assistant stop runs no unload and restores
+nothing: the armed set stays on disk, and the first off or unload after the
+next start restores it.
 """
 from __future__ import annotations
 
@@ -83,7 +84,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.event import async_call_later
 
 from . import entry_tasks
-from .const import DOMAIN, MODE_OFF
+from .const import DOMAIN, MODE_OFF, finite_float
 from .inputs import delivers_to
 from .log_latch import log_held
 from .store import QuarantiningStore, load_mapping, save_held
@@ -117,9 +118,8 @@ class Restorer:
     the write proceeds rather than waiting for a person to act. That entry is
     kept until a restore drops it, so the optimizer's own write is never
     captured as the baseline. ``unread_value``, when given, is what an entry
-    with no baseline restores: an unreadable first reading's under
-    ``write_unread``, or one an earlier release armed before the consumer
-    captured baselines; None restores nothing there. ``is_entity``: True when
+    an earlier release armed with no baseline restores; that entry is kept
+    too, never replaced by a reading. None restores nothing there. ``is_entity``: True when
     the target is an HA entity (services skip it while unavailable per
     :func:`inputs.delivers_to`, so it stays armed); False for MQTT topics.
     """
@@ -128,7 +128,7 @@ class Restorer:
     write: Callable[[HomeAssistant, str, float], Awaitable[Any]]
     neutral: float | None = None
     baseline_of: Callable[[HomeAssistant, str], float | None] | None = None
-    restored: Callable[[Any, str, float], None] | None = None
+    restored: Restored | None = None
     write_unread: bool = False
     unread_value: float | None = None
     is_entity: bool = True
@@ -136,6 +136,8 @@ class Restorer:
 
 Factory = Callable[[Any], "Restorer | None"]
 Writer = Callable[[HomeAssistant, str, float], Awaitable[Any]]
+#: ``restored(entry, entity_id, value)``: told each restore write that succeeded.
+Restored = Callable[[Any, str, float], None]
 #: ``release(hass, entry, config, reason)``: hand a consumer's entities back;
 #: True once nothing is owed, False keeps the key armed for the next cycle.
 Release = Callable[[HomeAssistant, Any, Any, str], Awaitable[bool]]
@@ -143,8 +145,8 @@ Release = Callable[[HomeAssistant, Any, Any, str], Awaitable[bool]]
 #: Consumer key -> its factory. Filled at import by each consumer module.
 _CONSUMERS: dict[str, Factory] = {}
 #: Consumer key -> the write that restores a baseline entry once its factory
-#: answers None (rule R: the entity was cleared from the config).
-_WRITERS: dict[str, Writer] = {}
+#: answers None (rule R: the entity was cleared from the config), and who is told.
+_WRITERS: dict[str, tuple[Writer, Restored | None]] = {}
 #: Consumer key -> its release function, for a consumer registered with one.
 _RELEASES: dict[str, Release] = {}
 #: Every registered key in registration order, the order restores run in ->
@@ -169,10 +171,12 @@ class LetGo:
 
 
 def register_consumer(
-    key: str, factory: Factory, write: Writer | None = None, *, stale: bool = False, cooling: bool = False,
+    key: str, factory: Factory, write: Writer | None = None, *, restored: Restored | None = None,
+    stale: bool = False, cooling: bool = False,
 ) -> None:
     """Make ``key`` restorable: ``factory(config)`` is its restorer, or None unconfigured.
 
+    ``write`` restores a baseline once the entity is cleared from the config, and tells ``restored``.
     ``stale``: restored on a stale plan too, for an entity whose command is cut from the plan.
     ``cooling``: restored while the pump's mode reads cooling, for an entity of the space circuit.
     """
@@ -180,7 +184,7 @@ def register_consumer(
     _STALE[key] = stale
     _COOLING_RESTORES[key] = cooling
     if write is not None:
-        _WRITERS[key] = write
+        _WRITERS[key] = (write, restored)
 
 
 def register_release(key: str, release: Release, *, keeps: Callable[[Any], bool] | None = None) -> None:
@@ -238,9 +242,7 @@ async def _armed_record(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry
     async with held.lock:
         if not held.loaded:
             raw = await load_mapping(held.store, "off-restore store") or {}
-            armed = raw.get("armed")
-            if isinstance(armed, Mapping):
-                held.armed = {str(k): _entry_of(v) for k, v in armed.items()}
+            held.armed = _armed_of(entry, raw)
             deferred = raw.get("deferred")
             if isinstance(deferred, list):
                 held.deferred = {str(k) for k in deferred}
@@ -251,13 +253,26 @@ async def _armed_record(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry
     return held
 
 
-def _entry_of(raw: Any) -> Any:
-    """One stored armed entry: a baseline mapping, a bare number, or None."""
-    if isinstance(raw, Mapping):
-        entity_id, value = raw.get("entity_id"), raw.get("value")
-        if isinstance(entity_id, str) and isinstance(value, (int, float)):
-            return {"entity_id": entity_id, "value": float(value)}
-    return float(raw) if isinstance(raw, (int, float)) else None
+def _armed_of(owner: Any, raw: Mapping[str, Any]) -> dict[str, Any]:
+    """The stored armed set, less every entry that holds no usable value.
+
+    An entry is a baseline mapping, a bare number, or None for a neutral one.
+    Anything else is dropped, never read as None: a None entry can restore a
+    fixed value, which switched on a pump that was off (D1-s2-08). Each one
+    dropped is logged once per ``owner``.
+    """
+    armed = raw.get("armed")
+    entries: dict[str, Any] = {}
+    for key, stored in armed.items() if isinstance(armed, Mapping) else ():
+        if isinstance(stored, Mapping):
+            entity_id, value = stored.get("entity_id"), finite_float(stored.get("value"))
+            if isinstance(entity_id, str) and value is not None:
+                entries[str(key)] = {"entity_id": entity_id, "value": value}
+        elif stored is None or finite_float(stored) is not None:
+            entries[str(key)] = finite_float(stored)
+        log_held(owner, f"off_restore_unusable_{key}", str(key) not in entries,
+                 "The value stored to restore for %s is unusable (%r): nothing is restored", key, stored)
+    return entries
 
 
 async def _save(held: _Held) -> None:
@@ -396,13 +411,16 @@ async def _arm_restorer(
     if key in held.armed:
         current = held.armed[key]
         if not isinstance(current, dict):
-            if current is not None or restorer.neutral is not None or restorer.write_unread:
+            if (current is not None or restorer.neutral is not None or restorer.write_unread
+                    or restorer.unread_value is not None):
                 return True  # #3299's entry, unchanged
             # A neutral entry under a baseline restorer: replaced below, never written.
         elif restorer.neutral is None and current["entity_id"] == restorer.entity_id:
             return True
         elif not await _restore_baseline(hass, entry, held, key, restorer, "rearm"):
             return False  # latched, still armed: nothing to save
+        else:  # saved before the new entity is read, or a restart restores the old one again (D16-s3-04)
+            await _save(held)
     baseline = None if restorer.neutral is not None else _captured(hass, entry, key, restorer, baseline_c)
     if baseline is None and restorer.neutral is None and not restorer.write_unread:
         return False
@@ -433,13 +451,17 @@ async def _restore_baseline(
     A write that raises or answers False is a failure, latched and still armed.
     """
     entity_id, value = held.armed[key]["entity_id"], held.armed[key]["value"]
-    write = restorer.write if restorer is not None else _WRITERS.get(key)
+    # ``_land`` tells a restorer's own ``restored``; a cleared key's is told here.
+    write, restored = (restorer.write, None) if restorer is not None else _WRITERS.get(key, (None, None))
     if write is None:
         _LOGGER.warning("No writer left for %s: %s keeps the optimizer's value; set it to %s by hand",
                         key, entity_id, value)
         held.armed.pop(key)
         return False
-    return await _land(hass, entry, held, key, restorer, entity_id, value, reason, write, True)
+    landed = await _land(hass, entry, held, key, restorer, entity_id, value, reason, write, True)
+    if landed and restored is not None:
+        restored(entry, entity_id, value)
+    return landed
 
 
 async def _land(
@@ -678,9 +700,7 @@ async def async_forget(hass: HomeAssistant, entry_id: str) -> None:
     """
     store = _store(hass, entry_id)
     raw = await load_mapping(store, "off-restore store") or {}
-    armed = raw.get("armed")
-    for key, current in (armed.items() if isinstance(armed, Mapping) else ()):
-        current = _entry_of(current)
+    for key, current in _armed_of(store, raw).items():
         if isinstance(current, dict):
             _LOGGER.warning("Removed with %s still displaced by %s: set it to %s by hand",
                             current["entity_id"], key, current["value"])
