@@ -1,2 +1,3 @@
 1798197154 INIT r12-ciproxy-hf1111-029d31f4-checks
 1798197162 CKPT INIT: setup for hotfix checks at 029d31f4 snapshot b7c11e67d4d9
+1798197528 CKPT setup done: head 029d31f4 pinned, main 638ef80f; running checks snapshot 6aa478d9ce1a
