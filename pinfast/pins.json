@@ -64,6 +64,11 @@
     "old": "            self, state, (pump_heat_kw, max(0.0, external_heat_kw), buffer_exo_kw),",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`self, state, (pump_heat_kw, (0.0), buffer_exo_kw),`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
   },
+  "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.simulate_trajectory GUARD_OFF 82c090bd": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        if self.params.nzone_active:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.several_zones CMP_BOUND efe78b9e": {
     "killed_by": "tests/features_surface.py",
     "old": "        return len(self.zone_groups) > 1 if self.nzone_active else self.two_zone_enabled",

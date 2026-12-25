@@ -194,56 +194,6 @@
    ]
   },
   {
-   "site": "custom_components/heatpump_optimizer/thermal_model.py:3917 GUARD_OFF",
-   "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.simulate_trajectory GUARD_OFF 82c090bd",
-   "new": "if False:",
-   "passed": [
-    "tests/block_duty.py",
-    "tests/config_flow_steps.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
-    "tests/guard_pins.py",
-    "tests/manual_plan.py",
-    "tests/plan_view.py",
-    "tests/validate.py"
-   ],
-   "crash": {},
-   "timed_out": [],
-   "cannot_judge": [
-    "tests/entities.py"
-   ],
-   "why": "",
-   "table_says": "undecided",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/backtest.py",
-    "tests/boost_drift_replay.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/cycle_lane.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/edge.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_plan.py",
-    "tests/features_surface.py",
-    "tests/finite_boundary.py",
-    "tests/harness_headers.py",
-    "tests/optimality.py",
-    "tests/solar_alignment.py",
-    "tests/stress.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py",
-    "tests/wood_advisor.py"
-   ]
-  },
-  {
    "site": "custom_components/heatpump_optimizer/thermal_model.py:4064 RETURN_DEL",
    "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.simulate_trajectory_batch RETURN_DEL 0fb26e2a",
    "new": "pass",
@@ -350,7 +300,10 @@
    "anchor": "custom_components/heatpump_optimizer/valve_store.py:_wood_share_vec CLAMP_DROP f37ca9ce",
    "new": "m = (margin)",
    "passed": [
-    "tests/features_model.py"
+    "tests/edge.py",
+    "tests/features_dhw.py",
+    "tests/features_model.py",
+    "tests/features_surface.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -372,15 +325,12 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -399,7 +349,11 @@
    "site": "custom_components/heatpump_optimizer/valve_store.py:988 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/valve_store.py:valve_two_zone_delivery GUARD_OFF e5fbc671",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/features_dhw.py",
+    "tests/features_model.py",
+    "tests/features_surface.py"
+   ],
    "crash": {
     "tests/guard_pins.py": "TypeError: unsupported operand type(s) for *: 'NoneType' and 'float'"
    },
@@ -427,11 +381,8 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
