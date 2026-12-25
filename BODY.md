@@ -96,9 +96,9 @@ Each is the base's and was read there too, or is named in the batch's own body:
 
 - `tests/structure.py`: `module_excess_loc` 19939 against 19930, the same at the base.
 - `tests/harness_headers.py`: 3 of 119, the pin of `dev/audit/harnesses/duty_switch_seeded_descent.py` and two printed results of a round 4 harness, the three part 2's body names. `prepr.sh` reads the first as `inline walks`.
-- `budget-raise-gate`: the batch raises a cap in `tests/features_frozen_budgets.json`, and it is red until tvofi approves at the head. This group raises none. No cheaper detector exists: it waits for a person.
+- `budget-raise-gate`: the batch raises a cap in `tests/features_frozen_budgets.json`, and it is red until tvofi approves at the head. This group raises none. The body lint refuses this body for the same cap, since the reasons stand in the batch's body. No cheaper detector exists: it waits for a person.
 - `prepr.sh`, no version edit: the batch carries main's 11.0.8 stamp. This group touches no version.
-- `governance / wave-script`, AGREEMENT UNMERGED, and `prepr.sh`, merged tree: main at `0e6d4a5b3d` conflicts with the base in the card file alone, and with this head in the same file alone. The base is the one the orchestrator named, so main is not merged here.
+- `governance / wave-script`, AGREEMENT UNMERGED, and `prepr.sh`, merged tree: main at `771c3df737` conflicts with the base in the card file alone, and with this head in the same file alone. The base is the one the orchestrator named, so main is not merged here.
 - `prepr.sh`, carry: it reads the round 11 roster. `python3 tools/audit/carry_audit.py --roster-ref origin/handoff/audit-r12-roster check` routes 3 of 3.
 - `tests/doc_claims.py`: two long comment sentences in `zone_groups.py`, which this group does not touch. It compares with the merge base, and fails in a full clone; the review of `c621c322a8` read it as passing in a shallow one.
 - `ledger` and `mutation`: the stale pin on `_multi_start_minimize` in `optimizer.py`, and the unpinned sites of the Python lines below this group.
