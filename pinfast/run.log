@@ -72,3 +72,4 @@
 03:45:27 crash only custom_components/heatpump_optimizer/sysid.py:232 GUARD_OFF under tests/features_model.py: TypeError: 'NoneType' object is not iterable
 03:45:27 KILLED custom_components/heatpump_optimizer/zone_solver.py:312 GUARD_OFF by tests/features_model.py (25s): two zones: upper-only room heat leaves the slab settlement cap where None leaves it; lower or both lower it
 03:45:27 KILLED custom_components/heatpump_optimizer/zone_solver.py:500 CLAMP_DROP by tests/features_model.py (29s): flat-price 1z unvalved (winter): savings ≈ 0 and accounting closes
+03:49:29 9 site(s) not killed by the first drivers; the rest of the table's drivers follow

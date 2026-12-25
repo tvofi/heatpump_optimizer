@@ -349,17 +349,22 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:zone_caps CLAMP_DROP fb8ae324",
    "new": "caps[zone.slab] = (own + max(0.0, need) / zone.slab_transfer)",
    "passed": [
+    "tests/backtest.py",
     "tests/block_duty.py",
     "tests/config_flow_steps.py",
     "tests/debug_collect.py",
+    "tests/edge.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
+    "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_surface.py",
+    "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
-    "tests/plan_view.py"
+    "tests/plan_view.py",
+    "tests/validate.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -371,26 +376,21 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
-    "tests/backtest.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
     "tests/cycle_lane.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_dhw.py",
     "tests/features_plan.py",
-    "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/optimality.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
     "tests/typing_ruler.py",
-    "tests/validate.py",
     "tests/wood_advisor.py"
    ]
   },
@@ -399,8 +399,13 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:thermostat_demand_kw CLAMP_DROP ef1206c8",
    "new": "goal = own + (0.0) / zone.slab_transfer + 2.0 * (own - air[k])",
    "passed": [
+    "tests/backtest.py",
+    "tests/edge.py",
     "tests/features_actuation.py",
-    "tests/features_surface.py"
+    "tests/features_dhw.py",
+    "tests/features_model.py",
+    "tests/features_surface.py",
+    "tests/validate.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -412,7 +417,6 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
-    "tests/backtest.py",
     "tests/block_duty.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
@@ -422,13 +426,10 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
@@ -440,7 +441,6 @@
     "tests/stress.py",
     "tests/structure.py",
     "tests/typing_ruler.py",
-    "tests/validate.py",
     "tests/wood_advisor.py"
    ]
   }
