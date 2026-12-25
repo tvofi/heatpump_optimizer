@@ -32,3 +32,4 @@ browser rc=1 seconds=1
     | }
     | 
     | Node.js v22.24.0
+class_ratchet rc=0 seconds=106
