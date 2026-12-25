@@ -1,0 +1,162 @@
+## config-flow ea9f52cb: 973 added lines, 2 not in D1
+   tests/structure_budgets.json 2
+       "class_excess_loc": 16030,
+       "module_excess_loc": 21167,
+## inputs e586a2f4: 473 added lines, 20 not in D1
+   custom_components/heatpump_optimizer/coordinator.py 5
+       configured = finite_float(data.get("min_temperature"))
+       target = finite_float(view.get("away_target_temperature"))
+       if configured is None or target is None or target >= configured:
+       "min_temperature": target,
+       "configured_min_temperature": configured,
+   tests/features.py 1
+       """The window's cap on a 3 kW pump whose silent switch reads ``switch`` and whose meter reads ``power`` kW."""
+   tests/features_frozen_budgets.json 1
+       "lines": 106184,
+   tests/features_inputs.py 10
+       from heatpump_optimizer import coordinator as _ff_co  # noqa: E402
+       def _ff_fold(configured, target, **view):
+   tests/structure_budgets.json 3
+       "class_excess_loc": 16143,
+       "module_excess_loc": 21291,
+## act-life 33b5aef4: 803 added lines, 5 not in D1
+   tests/features.py 1
+       c.entry.entry_id = "t5_pumps_" + "_".join(config)  # its own off-restore record
+   tests/structure_budgets.json 4
+       "class_excess_loc": 15621,
+       "max_class_loc": 6858,
+## money d95f382e: 50 added lines, 3 not in D1
+   tests/structure_budgets.json 3
+       "class_excess_loc": 15619,
+       "module_excess_loc": 20250,
+## m2p5 9d94d8cf: 354 added lines, 8 not in D1
+   custom_components/heatpump_optimizer/published_plan.py 6
+       def two(values: list[Any]) -> list[float]:
+       return [0.0 if v is None else round(float(v), 2) for v in values]
+       prices, space, dhw = two(h["price"]), two(h["space_power"]), two(h["dhw_power"])
+       "slots": plan_slots(result.timestamps, own, prices, dt_hours, reasons=reasons, other_powers=other),
+       "total_cost": round(sum(p * pr for p, pr in zip(own, prices)) * dt_hours, 2),
+       space_plan = cast(SpacePlan, view(space, dhw, result.space_reasons, active[0]))
+   tests/features.py 1
+       from harness import FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, minutes_ago, with_config, with_rows, horizon as _rows_horizon
+   tests/features_model.py 1
+       from harness import FakeEntry, FakeHass, FakeState, Results, with_rows
+## M3 6f7ec1d1: 656 added lines, 31 not in D1
+   custom_components/heatpump_optimizer/thermal_model.py 3
+       params.charge_offset_space_k, params.charge_offset_dhw_k = charge_offset_priors(
+       bool(config.get(const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY)), params)
+       return params
+   custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js 5
+       // moved since; `follow` re-reads an untouched one. `clamped` is the minimum
+       // that had to be lowered to fit the slider, said out loud: the user's own,
+       // or the stored one, which stays stored until the slider is moved.
+       const storedMin = this.host.plan.attr("dhw_min_temperature", null);
+       let clamped = draft.dhwMin === this.base.dhwMin && storedMin > ceiling ? storedMin : null;
+   docs/dashboard-card.md 1
+       note; the saved value itself changes only if you move the slider.
+   tests/features_model.py 20
+       # -- M3 P4: the scalar peak charge and its batch twin ask one guard and one excess rule ---------
+       from heatpump_optimizer import tariff as _bt_tar  # noqa: E402
+   tests/structure_budgets.json 2
+       "inherited_excess_loc": 846,
+       "recorded_at": "4230235afbe0edc4e69dd97d00a50e8d09b10683",
+## class-close b8a0b437: 3375 added lines, 35 not in D1
+   custom_components/heatpump_optimizer/thermal_model.py 3
+       params.charge_offset_space_k, params.charge_offset_dhw_k = charge_offset_priors(
+       bool(config.get(const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY)), params)
+       return params
+   custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js 5
+       // moved since; `follow` re-reads an untouched one. `clamped` is the minimum
+       // that had to be lowered to fit the slider, said out loud: the user's own,
+       // or the stored one, which stays stored until the slider is moved.
+       const storedMin = this.host.plan.attr("dhw_min_temperature", null);
+       let clamped = draft.dhwMin === this.base.dhwMin && storedMin > ceiling ? storedMin : null;
+   docs/dashboard-card.md 1
+       note; the saved value itself changes only if you move the slider.
+   tests/features_frozen_budgets.json 1
+       "lines": 106161,
+   tests/features_model.py 20
+       # -- M3 P4: the scalar peak charge and its batch twin ask one guard and one excess rule ---------
+       from heatpump_optimizer import tariff as _bt_tar  # noqa: E402
+   tests/structure_budgets.json 5
+       "class_excess_loc": 15605,
+       "inherited_excess_loc": 766,
+## learner2 f988e0f2: 1425 added lines, 11 not in D1
+   custom_components/heatpump_optimizer/zone_groups.py 4
+       the evidence is ``void``); otherwise the total is re-expressed as one zone,
+       the ratios kept -- the law blends toward the configuration at partial
+       zones and a ratio its own zone's share, so a store of K ratios holds K + 1
+       evidence, where round 1 did its damage; between them a chain of edits
+   custom_components/heatpump_optimizer/zone_learning.py 3
+       def replay_model(owner: Any, model: ThermalModel, interval: Any) -> ThermalModel:
+       """``model``'s copy for a replay of ``owner``'s ``interval``: with zone groups, its heat split by who called."""
+       model = copy.deepcopy(model)
+   tests/features_frozen_budgets.json 1
+       "lines": 106166,
+   tests/structure_budgets.json 3
+       "class_excess_loc": 15620,
+       "max_class_loc": 6825,
+## m2p4 7b2942ed: 400 added lines, 2 not in D1
+   tests/structure_budgets.json 2
+       "module_excess_loc": 20241,
+       "recorded_at": "4230235afbe0edc4e69dd97d00a50e8d09b10683",
+## own 4b13bf22: 12 added lines, 0 not in D1
+## own2 c3b59449e6: 854 added lines, 0 not in D1
+## own3 7b1cefbaad: 5 added lines, 1 not in D1
+   tests/features_model.py 1
+       R.section("R12-MOVE-M3-DUPLICATION: the peak charge and its batch twin ask one guard and one excess rule")
+## own4 6f65e3a7d8: 9 added lines, 0 not in D1
+## own5 66f87cfed2: 124 added lines, 2 not in D1
+   tests/features_surface.py 2
+       lambda *now: (lambda got: got and (got[0][1], got[1]))(_bl_fl.reanchor_zones((1.0, 40), {"r": (1.5, 30)}, (0.2, [0.1]), now, False)),
+       ((0.2, [0.1]), None), ((0.2, [0.01]), (40, {"r": (1.0, 0)})))
+## own6 c2353cc210: 12 added lines, 0 not in D1
+## lines D1 adds or drops against main that no member adds or drops
+   custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js added 9 dropped 7
+      + // moved since; `follow` re-reads an untouched one. Either is said out loud:
+      + // `lowered` is the user's own minimum brought down to the slider's limit,
+      + // `heldBack` the stored one, which stays stored until the slider is moved.
+      + let lowered = null;
+      + lowered = draft.dhwMin;
+      + const heldBack = saved > ceiling && draft.dhwMin === this.base.dhwMin;
+      + heldBack || lowered
+      + ? `<div class="wi-hint wi-warn">${L(heldBack ? "whatif.clamped_warning" : "whatif.clamped_draft", {
+      - // item warns about. Silently reducing someone's hot water minimum deserves
+      - // saying so out loud. `clamped` is a draft lowered here; `saved` is judged
+      - // on its own, because `currentDhwMin` seeds the draft already clamped.
+      - clamped = draft.dhwMin;
+      - saved > ceiling || clamped
+      - ? `<div class="wi-hint wi-warn">${L(saved > ceiling ? "whatif.clamped_warning" : "whatif.clamped_draft", {
+      - a: fmtTemp(saved > ceiling ? saved : clamped),
+   docs/dashboard-card.md added 2 dropped 2
+      + note; the saved value itself changes only if you move the slider. A value you
+      + chose that the cap has since dropped below is lowered with a note as well.
+      - change the setpoint, and a saved value above it, or one you chose that the cap
+      - has since dropped below, is lowered with a visible note rather than silently.
+   tests/card.mjs added 2 dropped 2
+      + /A minimum of 50&nbsp;°C/.test(saved) && /47&nbsp;°C/.test(saved), saved);
+      + /A minimum of 50&nbsp;°C/.test(both), both);
+      - /Your saved minimum of 50&nbsp;°C/.test(saved) && /47&nbsp;°C/.test(saved), saved);
+      - /Your saved minimum of 50&nbsp;°C/.test(both), both);
+   tests/closures_recorded/tests/features_surface.py.json added 1 dropped 1
+      + "seconds": 367.9
+      - "seconds": 46.8
+   tests/features_frozen_budgets.json added 1 dropped 0
+      + "lines": 106159,
+   tests/mutation_survivors.json added 2 dropped 106
+      + "owner": "R12-LEDGERED-SURVIVORS",
+      + "owner": "R12-NZONE-CYCLE-SURFACE",
+      - "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_min_cost CLAMP_DROP 16576d0c": {
+      - "head": "a470a20d6e0c089c218e64158ead83295ee5750f",
+      - "old": "            headroom = np.clip(p_total_max - demand, 0.0, None)",
+      - "owner": "debt:D3-s1",
+      - "run": "47725304194"
+      - "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_min_cost CMP_BOUND 97b4d8d0": {
+      - "head": "86974a4c673bfc89c69f19b8ea3255309448ddfa",
+      - "old": "            if not np.any(premium > 1e-9):",
+   tests/structure_budgets.json added 5 dropped 0
+      + "class_excess_loc": 15602,
+      + "inherited_excess_loc": 768,
+      + "max_class_loc": 6823,
+      + "module_excess_loc": 20075,
+      + "recorded_at": "4c8394524d74a8aa1228baface554ea3921ca99e",
