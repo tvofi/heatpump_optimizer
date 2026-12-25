@@ -129,7 +129,7 @@ expected scripts:
 121-Show-the-survivor-list-check-tools-audit-seat-survivor-list-py-refusin rc=0 seconds=0
 122-Show-the-mutant-router-tools-audit-seat-mutant-router-py-refusing-its- rc=0 seconds=0
 123-Show-the-CI-probe-instrument-tools-audit-seat-ci-probe-py-refusing-its rc=0 seconds=2
-124-Show-the-code-scanning-wait-tools-ci-codescan-wait-py-driving-alert-li NOT RUN YET
+124-Show-the-code-scanning-wait-tools-ci-codescan-wait-py-driving-alert-li rc=0 seconds=0
 125-Show-the-CI-predictor-tools-pr-ci-predict-py-predicting-pr-contract-s- NOT RUN YET
 126-Show-the-local-alert-lister-tools-pr-local-alerts-py-refusing-its-own- NOT RUN YET
 127-Show-the-alert-lister-s-mutants-each-refused-by-its-self-test NOT RUN YET
