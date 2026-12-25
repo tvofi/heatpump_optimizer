@@ -71,7 +71,7 @@ expected scripts:
 063-Show-the-mutant-driver-killing-sparing-and-restoring-its-own-fixtures rc=0 seconds=38
 064-Show-the-handoff-push-refusing-its-own-fixtures rc=0 seconds=2
 065-Show-the-handover-prompt-refusing-its-own-fixtures rc=0 seconds=0
-066-Show-the-PR-merger-refusing-its-own-fixtures NOT RUN YET
+066-Show-the-PR-merger-refusing-its-own-fixtures rc=0 seconds=24
 067-Show-the-moved-path-reader-refusing-its-own-fixtures NOT RUN YET
 068-Show-the-plan-table-refusing-its-own-fixtures NOT RUN YET
 069-Show-the-gantt-drift-reader-refusing-its-own-fixtures NOT RUN YET
