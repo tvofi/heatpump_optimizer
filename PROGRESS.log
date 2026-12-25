@@ -3,3 +3,4 @@
 1798234049 HB waits for done-batchf
 1798234322 HB waits for done-batchf
 1798234553 CKPT RED at once: batchf gate 1/4 arch_score.py rc=1 (tests/arch_score.py, calibration case B4a_inplace_write_shared_dict perturb script CalledProcessError); remaining rc=0; VERDICT: FAIL snapshot 2145f1261686
+1798234557 DONE batchf 1/4 RESULT published: VERDICT FAIL; only non-zero rc is tests/arch_score.py rc=1 (logs/008.log); see ref ciproxy/batchf-0bb87ad2-gate-1of4
