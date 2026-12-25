@@ -78,6 +78,7 @@
 # instrument refusals with their outcome, workflow run lines.
 /tools/audit/seat/session_yield.py        @tvofi
 /dev/audit/harnesses/README.md            @tvofi
+/dev/audit/harnesses/mutant_guard.py      @tvofi
 /.github/CODEOWNERS                       @tvofi
 # The ratchet caps (`*_budgets.json`) carry no owner (decision 0013 as amended
 # 2026-09-24): a raise is the owner's, a routine edit is not, and a path pattern

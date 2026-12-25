@@ -2015,15 +2015,6 @@ jobs:
         with:
           python-version: "3.13"
 
-      # Both run before the restore step, so each reads this tree's own imports
-      # (check_scopes.py loads roster_lib.py, which the restore replaces). The
-      # ledger cap only warns here: two green pull requests can spend it together.
-      - name: Check the live finder scopes
-        run: python3 -I tools/audit/check_scopes.py --repo . --ref HEAD --warn-cap
-
-      - name: Refuse an unguarded in-place writer or an unselected driver
-        run: python3 -I dev/audit/harnesses/mutant_guard.py --check
-
       # Pinned as `policy-docs` is (decision 0013). The wave scripts this
       # drives are the graded artifacts and stay the pull request's -- which
       # is why `web-fix-wave.js`, `audit-find.js` and `audit-verify.js` keep
@@ -2144,6 +2135,19 @@ jobs:
           set -euo pipefail
           python3 -I tools/audit/fold_ledger.py --self-test
           python3 -I tools/audit/fold_ledger.py check
+
+      # Last, after every pinned grader (decision 0013), with the head's tree put
+      # back so check_scopes.py imports the head's roster_lib.py. A failed
+      # earlier step skips both, in a job already red. The ledger cap only warns
+      # here: two green pull requests can spend it together.
+      - name: Check the live finder scopes
+        run: |
+          set -euo pipefail
+          git reset -q --hard HEAD
+          python3 -I tools/audit/check_scopes.py --repo . --ref HEAD --warn-cap
+
+      - name: Refuse an unguarded in-place writer or an unselected driver
+        run: python3 -I dev/audit/harnesses/mutant_guard.py --check
 
   # The loop around the corpus, rather than the corpus itself: is every merge
   # dispositioned, what is costing seats time, and which rules have outlived
