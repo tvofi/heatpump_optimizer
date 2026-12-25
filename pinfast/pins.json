@@ -34,6 +34,11 @@
     "old": "        if elapsed < 0.0:  # the clock was set back: the fade starts again, and never outlasts its window",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # the clock was set back: the fade starts again, and never outlasts its window`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/fabric_learning.py:fold_joint_heat_loss_and_gains CLAMP_DROP 0e2e6870": {
+    "killed_by": "tests/features_model.py",
+    "old": "    new_profile = np.clip(old + HOUSE_LOSS_ALPHA * (target - old), 0.0, g_hi)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`new_profile = (old + HOUSE_LOSS_ALPHA * (target - old))`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/fabric_learning.py:loss_residual_rejected GUARD_OFF 07ea7eb6": {
     "killed_by": "tests/features_surface.py",
     "old": "    if abs(residual) <= HOUSE_LOSS_MAX_RESIDUAL:",
