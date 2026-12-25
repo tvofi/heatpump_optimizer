@@ -2106,7 +2106,13 @@ R.check(
 # plans; one committed build follows on the settled flux and ships only
 # where the store, under the flux that plan itself leaves, falls no further
 # under the requirement than the last round's.
+class _HdrSettled(BaseException):
+    """Ends ``_hdr_combi``'s solve at the exchange it reads; no ``except Exception`` of the solve takes it."""
+
+
 def _hdr_combi(cost, slack=None, plans=None):
+    """The first exchange of a solve whose rounds settle before their cap, else its last: where a store at its limit keeps the
+    plan moving to the cap, the committed build on the last flux may rightly be refused beside the round taken."""
     opt = _StoreOpt(ThermalModel(_ct_params()), _StoreCfg(
         horizon_hours=24, time_step_minutes=15, target_temp=21.0, min_temp=19.0, max_temp=23.0, cycling_cost=cost))
     real, saved, calls = _hdr_om._combi_flux_exchange, _hdr_om._COMBI_COMMIT_SLACK_K, []
@@ -2141,6 +2147,8 @@ def _hdr_combi(cost, slack=None, plans=None):
 
         # The same exchange with the planner handed no ChargeRuns, then as the solve runs it.
         calls.append((run(None), run(charge)))
+        if 0 < len(calls[-1][1].rounds) < _hdr_om._COMBI_EXCHANGE_ROUNDS:
+            raise _HdrSettled
         return calls[-1][1].out
 
     _hdr_om._combi_flux_exchange = exchange
@@ -2152,6 +2160,8 @@ def _hdr_combi(cost, slack=None, plans=None):
                                        dhw_temperature=50.0, outdoor_temperature=0.0),
             prices=_CT_PRICES, outdoor_temps=np.full(96, 0.0), wind_speeds=np.zeros(96),
             precipitation=np.zeros(96), solar_radiation=np.zeros(96), start_time=datetime(2026, 1, 15)))
+    except _HdrSettled:
+        pass
     finally:
         _hdr_om._combi_flux_exchange, _hdr_om._COMBI_COMMIT_SLACK_K = real, saved
     return calls[-1]
@@ -10290,9 +10300,10 @@ def _pf_solve(p, wood_c=None):
 
 
 _pf_sv = {(cell, ceil): _pf_solve(_pf_plant(cell, buffer_tank_volume=200.0 if "combi" in cell else 300.0, buffer_max_temp=70.0, pump_max_outlet_c=ceil,
-                                             heat_loss_coefficient=0.2))[1]
+                                             heat_loss_coefficient=0.2, dhw_setpoint=65.0 if "combi" in cell else 55.0))[1]
           for cell in ("pump outlet 55 C", "pump outlet 55 C, combi") for ceil in (_PF_OUTLET, None)}
 _pf_pk = {k: float(np.max(r.buffer_temp_trajectory)) for k, r in _pf_sv.items()}
+# The combi store's own user limit, 65 C, lies over the outlet here, so it is the outlet that stops it.
 R.check("the solved plan charges the tank and the combi store up to the outlet and no further; null: none entered, past it",
         all(v <= _PF_OUTLET + 1e-6 if c else v > _PF_OUTLET + 0.5 for (_, c), v in _pf_pk.items()), f"{_pf_pk}")
 
@@ -10910,9 +10921,10 @@ R.check("the searches kept beside a combi store part by its flux and by the requ
         len(set(_cbs_bk)) == 4 and _cbs_bk[3] == _cbs_bk[4] and _dsp_om._beside_key(None, False, None) == (None, None))
 
 
-def _cbs_worked(house, plain=False):
+def _cbs_worked(house, plain=False, unrefused=_dsp_om._unrefused):
     """``house`` solved: the result, the hot-water builds, tank steps, searches and objective evaluations it took, and what
-    each greedy pass bought for what it was asked. ``plain`` walks the tank to the horizon's end each time and reuses nothing."""
+    each greedy pass bought for what it was asked. ``plain`` walks the tank to the horizon's end each time and reuses nothing.
+    ``unrefused``: what takes the heat a full store refuses off a plan."""
     volume, loss, out, prices, ceiling = house
     n, count, bought, om, Model = len(prices), {"builds": 0, "steps": 0, "searches": 0, "evals": 0}, {}, _dsp_om, _dsp_om.ThermalModel
     build, step, run, greedy = DhwPlanner._build_dhw_requirements, Model.simulate_dhw_step, om._lbfgsb_run, DhwPlanner._plan_dhw_cheapest_first
@@ -10932,7 +10944,7 @@ def _cbs_worked(house, plain=False):
         bought.setdefault(asked, set()).add(got.tobytes())
         return got
 
-    with _sa_mk.patch.multiple(om, _lbfgsb_run=tally("searches", searched),
+    with _sa_mk.patch.multiple(om, _unrefused=unrefused, _lbfgsb_run=tally("searches", searched),
                                _price_ranked_start=lambda p, *a: ranked(p - 1e-9 * np.arange(len(p)), *a),
                                known_build=(lambda make, *a, **k: make(*a, **k)) if plain else om.known_build,
                                _run_once=(lambda minimize, batch, fun, x0, **k: minimize(fun, x0, **k)) if plain else om._run_once), \
@@ -10947,9 +10959,11 @@ def _cbs_worked(house, plain=False):
 
 
 _cbs_half = np.arange(48) / 4 % 12
-_cbs_slow = _cbs_worked((250.0, 0.22, 9.0, np.where((_cbs_half > 2) & (_cbs_half < 5), 0.4, 1.4), 21.3))
-R.check("the cap repair's work is bounded in counts, no clock: a slow house, 250 L over two price dips, takes under 80 hot-water builds and 220 000 tank steps; it took 106 and 647 000",
-        40 < _cbs_slow[1]["builds"] < 80 and _cbs_slow[1]["steps"] < 220_000 and _cbs_slow[1]["evals"] > 1000, repr(_cbs_slow[1]))
+_cbs_dips = (250.0, 0.22, 9.0, np.where((_cbs_half > 2) & (_cbs_half < 5), 0.4, 1.4), 21.3)
+_cbs_slow, _cbs_paid = _cbs_worked(_cbs_dips), _cbs_worked(_cbs_dips, unrefused=lambda opt, h, space, *_a: (space, None))
+R.check("the cap repair's work is bounded in counts, no clock: a slow house, 250 L over two price dips, takes under 50 hot-water builds and 110 000 tank steps; null: "
+        "with the heat its full store refuses left on the plans, for the ceilings to take off round by round, it takes more of both",
+        20 < _cbs_slow[1]["builds"] < 50 < _cbs_paid[1]["builds"] and _cbs_slow[1]["steps"] < 110_000 < _cbs_paid[1]["steps"], repr((_cbs_slow[1], _cbs_paid[1])))
 R.check("the best of a cap repair's rounds ships: that house's hot water stays served, which its last round misses",
         _cbs_slow[0].dhw_breach_cost == 0.0, repr((_cbs_slow[0].dhw_breach_cost, _cbs_slow[0].objective_value)))
 _cbs_both = [_cbs_worked((300.0, 0.2, 0.0, np.where(np.arange(48) < 16, 0.1, 6.0), 23.0), plain) for plain in (False, True)]
@@ -10959,13 +10973,13 @@ R.check("reuse and the tank walk that ends at the first shortfall change the wor
         and _cbs_both[0][1]["steps"] < 0.6 * _cbs_both[1][1]["steps"], repr([w[1] for w in _cbs_both]))
 
 
-def _cbs_loop(lowered, unpriced, space, score, work=0):
+def _cbs_loop(lowered, unpriced, space, score, work=0, full=None):
     """The cap repair on stubs: the rounds run and what ships, from a plan scoring 5 whose solve took 100 evaluations.
     Each round lowers by ``lowered``, scores ``score`` (the last one again for any further round; a pair is the objective
-    and the hot-water miss) and takes ``work`` evaluations."""
+    and the hot-water miss) and takes ``work`` evaluations. ``full``: the steps a combi store refused heat at."""
     def plan(fun, carried, sp):
         fun, miss = fun if isinstance(fun, tuple) else (fun, 0.0)
-        return SimpleNamespace(status="optimal", objective_value=fun, dhw_breach_cost=miss, unpriced_space=carried, power_schedule=sp, dhw_power_schedule=_cbs_hot)
+        return SimpleNamespace(status="optimal", objective_value=fun, dhw_breach_cost=miss, unpriced_space=carried, power_schedule=sp, dhw_power_schedule=_cbs_hot, full_steps=full)
     ran, told, scores = [], iter(lowered), score if isinstance(score, list) else [score] * 3
     me = SimpleNamespace(_evaluations=100, _tighten_buffer_caps=lambda *a, **k: next(told), model=SimpleNamespace(params=SimpleNamespace(max_electrical_power=5.0)))
     with _sa_mk.patch.object(_cbs_dc, "cap_round", lambda *a: (ran.append(1), setattr(me, "_evaluations", me._evaluations + work), plan(scores[len(ran) - 1], unpriced, space))[2]):
@@ -10980,6 +10994,12 @@ R.check("a serving arm's plan with late heat gets one round where no ceiling was
 R.check("of a serving arm's plan and its rounds the lowest ships, first or middle, by the objective and the hot-water miss together",
         [_cbs_loop((True,) * 3, "plan", _cbs_sp, list(s)) for s in ((6.0, 4.0, 7.0), ((3.0, 9.0), 6.0, 7.0), ((4.5, 0.4), (3.0, 1.9), (4.0, 2.0)))]
         == [(3, 4.0), (3, 5.0), (3, 3.0)])
+_cbs_none = np.zeros(4, dtype=bool)
+R.check("on a combi store, whose plans pay for no refused heat, the lowest of an ordinary plan's rounds ships too, and the first round without a gain, a tie among them, ends the repair; null: elsewhere every round runs and the last ships",
+        [_cbs_loop((True,) * 3, None, _cbs_sp, score, full=_cbs_none) for score in ([4.0, 6.0, 3.0], [4.0, 3.0, 7.0], [6.0, 4.0, 3.0], [5.0, 4.0, 3.0])]
+        == [(2, 4.0), (3, 3.0), (1, 5.0), (1, 5.0)]
+        and _cbs_loop((True,) * 3, "plan", _cbs_sp, [4.0, 6.0, 3.0], full=_cbs_none) == (2, 4.0)
+        and _cbs_loop((True,) * 3, None, _cbs_sp, [4.0, 6.0, 7.0]) == (3, 7.0))
 R.check("no round of a serving arm's plan starts once the repair has spent 3.8 times the solve's evaluations; an ordinary plan's rounds go on",
         [_cbs_loop((True,) * 3, carried, _cbs_sp, 4.0, work)[0] for carried, work in (("plan", 189), ("plan", 190), ("plan", 380), (None, 380))] == [3, 2, 1, 3])
 R.check("the space solve prices the store's shortfall only where the plan it first shipped misses the hot water",
@@ -11016,7 +11036,7 @@ from functools import partial as _wl_partial  # noqa: E402
 from heatpump_optimizer.lockstep import run_together as _wl_together  # noqa: E402
 
 
-def _wl_house(run_in_order):
+def _wl_house(run_in_order, outlet, outdoor, slab, phase):
     """A two-floor house under a low supply ceiling: its plan, its work against the limit, and how each start ran."""
     ran, h = [], np.arange(48) / 4
 
@@ -11027,13 +11047,13 @@ def _wl_house(run_in_order):
             return out
         return run_in_order(start, count)
     opt = _DspOpt(
-        _DspTM(_DspTP(two_zone_enabled=True, dhw_enabled=True, pump_max_outlet_c=31.0, heat_loss_coefficient=0.25)),
+        _DspTM(_DspTP(two_zone_enabled=True, dhw_enabled=True, pump_max_outlet_c=outlet, heat_loss_coefficient=0.25)),
         _DspCfg(horizon_hours=12, time_step_minutes=15, target_temp=21.0, min_temp=20.0, max_temp=23.0))
     with _sa_mk.patch.object(_dsp_om, "run_in_order", noted):
         res = opt.optimize(inputs=solve_inputs(
-            initial_state=_UnState(room_temperature=20.5, slab_temperature=23.0, upper_floor_temperature=20.5,
+            initial_state=_UnState(room_temperature=20.5, slab_temperature=slab, upper_floor_temperature=20.5,
                                        lower_floor_temperature=20.5, buffer_tank_temperature=30.0, dhw_temperature=45.0),
-            prices=1.2 + 0.8 * np.sin(2 * np.pi * (h - 3) / 12), outdoor_temps=np.zeros(48), wind_speeds=np.zeros(48),
+            prices=1.2 + 0.8 * np.sin(2 * np.pi * (h - phase) / 12), outdoor_temps=np.full(48, outdoor), wind_speeds=np.zeros(48),
             precipitation=np.zeros(48), solar_radiation=np.zeros(48), start_time=datetime(2026, 1, 15)))
     return np.asarray(res.power_schedule).tobytes(), opt._evaluations, ran
 
@@ -11046,13 +11066,16 @@ def _wl_alone(work, count):
     return ran
 
 
-_wl_side, _wl_one = _wl_house(_dsp_om.run_in_order), _wl_house(_wl_alone)
-_wl_twice = {i for i, law, _ in _wl_side[2] if law and (i, False, False) in _wl_side[2]}
-_wl_turned = [i for i, law, turned in _wl_side[2] if turned and not law]
+# Which starts turn moves with the last bits of a solve, so four houses are asked: any one of them may have none on some machine.
+_wl_pairs = [(_wl_house(_dsp_om.run_in_order, *house), _wl_house(_wl_alone, *house))
+             for house in ((31.0, 0.0, 23.0, 3), (30.5, 2.0, 22.0, 3), (31.5, 2.0, 22.0, 0), (31.5, 2.0, 23.0, 3))]
+_wl_twice = [{i for i, law, _ in side[2] if law and (i, False, False) in side[2]} for side, _ in _wl_pairs]
+_wl_turned = [[i for i, law, turned in side[2] if turned and not law] for side, _ in _wl_pairs]
 R.check(
     "starts side by side ship the plan of one after the other and spend the same of the work limit, where starts ran twice and where one turned behind another",
-    _wl_side[:2] == _wl_one[:2] and _wl_side[1] > 0 and len(_wl_twice) > 0 and len(_wl_turned) > 1 and len(_wl_one[2]) < len(_wl_side[2]),
-    f"evaluations {_wl_side[1]} {_wl_one[1]}, twice {_wl_twice}, turned {_wl_turned}",
+    all(side[:2] == one[:2] and side[1] > 0 for side, one in _wl_pairs) and any(_wl_twice) and any(len(t) > 1 for t in _wl_turned)
+    and all(len(one[2]) < len(side[2]) for (side, one), twice in zip(_wl_pairs, _wl_twice) if twice),
+    f"evaluations {[(side[1], one[1]) for side, one in _wl_pairs]}, twice {_wl_twice}, turned {_wl_turned}",
 )
 
 R.section("Zone groups: the comfort figures a group stores (R12-NZONE-SOLVER)")

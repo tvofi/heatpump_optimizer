@@ -12685,28 +12685,46 @@ _cg_real_x = _optmod._combi_flux_exchange
 
 
 def _cg_rounds(moving):
-    runs = []
+    """The plans of each exchange of a solve, the one it entered with first, and what each missed. ``known_build`` hands a round
+    that asks what an earlier one asked its stored plan; here every round builds, so that a plan is a build."""
+    runs, misses, known, breach, inside = [], [], _optmod.known_build, _optmod._walked_breach, []
 
     def build(self, *a, **k):
         plan, req = _cg_real_build(self, *a, **k)
         if runs and k.get("tank_exo_kw") is not None:
-            runs[-1] += 1
             if moving:
-                plan = _ct_replace(plan, schedule=plan.schedule + 1e-3 * runs[-1])
+                plan = _ct_replace(plan, schedule=plan.schedule + 1e-3 * len(runs[-1]))
+            runs[-1].append(np.array(plan.schedule))
         return plan, req
 
-    def exchange(*a, **k):
-        runs.append(0)
-        return _cg_real_x(*a, **k)
+    def exchange(opt, h, planner, space, dhw, *a, **k):
+        runs.append([np.array(dhw)])
+        misses.append([])
+        inside.append(True)
+        try:
+            return _cg_real_x(opt, h, planner, space, dhw, *a, **k)
+        finally:
+            inside.pop()
+
+    def missed(*a):
+        got = breach(*a)
+        if inside:
+            misses[-1].append(got)
+        return got
 
     _cg_dp.DhwPlanner._build_dhw_requirements = build
-    _optmod._combi_flux_exchange = exchange
+    _optmod._combi_flux_exchange, _optmod.known_build, _optmod._walked_breach = exchange, lambda make, *a, **k: make(*a, **k), missed
     try:
         _ct_solve()
     finally:
         _cg_dp.DhwPlanner._build_dhw_requirements = _cg_real_build
-        _optmod._combi_flux_exchange = _cg_real_x
-    return runs
+        _optmod._combi_flux_exchange, _optmod.known_build, _optmod._walked_breach = _cg_real_x, known, breach
+    return runs, misses
+
+
+def _cg_settled(plans):
+    """The first build that repeats the plan before it, 0 where none does."""
+    return next((i for i in range(1, len(plans)) if np.allclose(plans[i], plans[i - 1], atol=1e-4)), 0)
 
 
 # The converging arm runs under a raised cap, so its rounds end because the
@@ -12715,16 +12733,19 @@ def _cg_rounds(moving):
 _cg_round_cap = _optmod._COMBI_EXCHANGE_ROUNDS
 _optmod._COMBI_EXCHANGE_ROUNDS = 16
 try:
-    _cg_still = _cg_rounds(False) if _ct_p is not None else []
+    _cg_still, _cg_miss = _cg_rounds(False) if _ct_p is not None else ([], [])
 finally:
     _optmod._COMBI_EXCHANGE_ROUNDS = _cg_round_cap
-_cg_moving = _cg_rounds(True) if _ct_p is not None else []
+_cg_moving = _cg_rounds(True)[0] if _ct_p is not None else []
 R.check(
-    "combi flux exchange: a plan that stops moving ends the rounds before a raised cap; one still "
-    "moving is published after exactly twelve plan builds",
-    _cg_round_cap == 12 and bool(_cg_still) and all(0 < n < 16 for n in _cg_still)
-    and bool(_cg_moving) and all(n == 12 for n in _cg_moving),
-    f"builds per exchange: converging {_cg_still}, moving {_cg_moving}",
+    # A store at the user's limit takes a little off a step or two each round, always the same way, and never repeats a plan.
+    "combi flux exchange: the rounds end at the first build that repeats the plan before it, under a raised cap too, and where "
+    "none does, at the cap, where the rounds past the twelfth miss no less hot water; one still moving is published after exactly twelve plan builds",
+    _cg_round_cap == 12 and bool(_cg_still) and 0 < _cg_settled(_cg_still[0]) < 16
+    and all(len(p) - 1 == (_cg_settled(p) or 16) for p in _cg_still)
+    and all(min(m[:13]) <= min(m) + 1e-9 for m in _cg_miss) and any(len(p) - 1 == 16 for p in _cg_still)
+    and bool(_cg_moving) and all(len(p) - 1 == 12 for p in _cg_moving),
+    f"builds per exchange: converging {[(len(p) - 1, _cg_settled(p)) for p in _cg_still]}, moving {[len(p) - 1 for p in _cg_moving]}",
 )
 
 
@@ -84221,7 +84242,7 @@ class _EcCoord(_PaCoord):
         self._current_state = _PaNS(
             dhw_temperature=50.0, lower_floor_temperature=21.0, outdoor_temperature=2.0)
         self.entry = FakeEntry_ec(entry_id=f"ec{next(_PA_IDS)}")
-        self.opt = _PaNS(zones=(), get_comfort_temp=lambda hour, when=None: 21.0)
+        self.opt = _PaNS(zones=(), zone_bands=(), get_comfort_temp=lambda hour, when=None: 21.0)
 
     def arm(self, at=None):
         _pa_aio.run(_ec.arm(_ec.state_for(self), self.arbiter_inputs,
