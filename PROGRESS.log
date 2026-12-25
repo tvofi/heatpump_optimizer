@@ -18,3 +18,4 @@
 1798190818 HB alive
 1798191429 HB alive
 1798192037 HB alive
+1798192049 CKPT FINDING for batch D: tools/audit/archscore vector.measure at 4a44a6f342 grows past 5 GB and never ends (main 88b4b39842: 115 s, 739 MB), so tests/arch_score_head.py is killed there; it does so without this group's change. Full run: 790+ of 1976 pairs, none worse snapshot 06ecba2b0775
