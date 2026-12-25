@@ -5,10 +5,17 @@
    "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:<module> CONST 2bfb2861",
    "new": "WALK_STEPS = 16",
    "passed": [
+    "tests/assistant.py",
+    "tests/boost_duration.py",
     "tests/debug_collect.py",
     "tests/features_cycle.py",
+    "tests/features_model.py",
+    "tests/features_surface.py",
     "tests/guard_pins.py",
-    "tests/manual_plan.py"
+    "tests/manual_plan.py",
+    "tests/plan_view.py",
+    "tests/solar_alignment.py",
+    "tests/wood_advisor.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -19,11 +26,9 @@
    "table_says": "undecided",
    "not_run": [
     "tests/arch_score_head.py",
-    "tests/assistant.py",
     "tests/backtest.py",
     "tests/block_duty.py",
     "tests/boost_drift_replay.py",
-    "tests/boost_duration.py",
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
@@ -35,19 +40,14 @@
     "tests/features_actuation.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/optimality.py",
-    "tests/plan_view.py",
-    "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
     "tests/typing_ruler.py",
-    "tests/validate.py",
-    "tests/wood_advisor.py"
+    "tests/validate.py"
    ]
   },
   {
@@ -795,7 +795,9 @@
    "site": "custom_components/heatpump_optimizer/dhw_charges.py:445 RETURN_DEL",
    "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:descend_quietened RETURN_DEL 5c606683",
    "new": "pass",
-   "passed": [],
+   "passed": [
+    "tests/typing_ruler.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -835,7 +837,6 @@
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/validate.py",
     "tests/wood_advisor.py"
    ]
