@@ -9,5 +9,6 @@ Scripts run.sh itself skips in this mode are recorded rc=skip with its reason; t
 tests/guard_pins.py|0|20
 tests/debug_collect.py|0|3
 tests/finite_boundary.py|0|203
+tests/class_ratchet.py|0|107
 
 
