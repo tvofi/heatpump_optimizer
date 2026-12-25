@@ -17,3 +17,4 @@
 1798220162 HB waits for done-ciproxy-d2-abl-bld5rows
 1798220224 HB alive
 1798220471 INBOX acked through 1
+1798220481 DONE finished: D2 build 5 rows published, VERDICT INCOMPLETE rc-not-captured
