@@ -1320,3 +1320,51 @@ def _m47_try(call):
         return call()
     except Exception as err:  # noqa: BLE001 - a raise is a delivered outcome
         return f"raised {type(err).__name__}: {err}"
+
+
+# The small helpers of the table checks that more than one seam script reads; written here, not moved.
+def _bb_say(ask, *args):
+    """What ``ask`` answers, or the name of what stopped it: a changed line fails its check, never the script."""
+    try:
+        return ask(*args)
+    except Exception as err:  # noqa: BLE001 - a stop is an answer here, and never the right one
+        return f"stopped: {type(err).__name__}: {err}"
+
+
+def _bb_table(results, name, ask, *rows):
+    """One check over ``(arguments, wanted)`` rows; the rows that read otherwise are its detail."""
+    wrong = [(args, got, want) for args, want in rows for got in (_bb_say(ask, *args),) if repr(got) != repr(want)]
+    results.check(name, not wrong, repr(wrong)[:300])
+
+
+class _BbSwap:
+    """``owner``'s attributes swapped for the width of a ``with``."""
+
+    def __init__(self, owner, **fields):
+        self.owner, self.fields = owner, fields
+
+    def __enter__(self):
+        self.real = {name: getattr(self.owner, name) for name in self.fields}
+        for name, value in self.fields.items():
+            setattr(self.owner, name, value)
+
+    def __exit__(self, *_exc):
+        for name, value in self.real.items():
+            setattr(self.owner, name, value)
+
+
+def _bb_at_noon(ask):
+    """``ask()`` with the clock at ``_R9F13_NOW``; a coroutine is run to its end."""
+    _r11ar_dt.freeze(_R9F13_NOW)
+    try:
+        got = ask()
+        return _pa_aio.run(got) if _pa_aio.iscoroutine(got) else got
+    finally:
+        _r11ar_dt.freeze(None)
+
+
+def _bb_later(value):
+    """A coroutine function that answers ``value`` whatever it is asked."""
+    async def answer(*_args, **_kw):
+        return value
+    return answer

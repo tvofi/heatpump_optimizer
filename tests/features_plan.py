@@ -12038,4 +12038,99 @@ R.check(
     f"{_nz_past} {_nz_gained}",
 )
 
+R.section("Batch D: what one room reading may cut, and what keeps the pump on")
+
+from plants import _BbSwap, _R9F13_NOW, _bb_at_noon, _bb_table  # noqa: E402
+
+from heatpump_optimizer import const as _bb_const  # noqa: E402
+from heatpump_optimizer import early_cutoff as _bb_cut  # noqa: E402
+
+_bb_ns = SimpleNamespace
+
+
+# The thermometer it listens to.
+def _bb_armed(*rooms, released=False):
+    """The thermometers listened to over the cycles, and those let go."""
+    heard, gone = [], []
+    held = _bb_cut.CutoffState()
+
+    def track(_hass, entities, _changed):
+        heard.extend(entities)
+        return lambda: gone.extend(entities)
+
+    async def cycles():
+        for room in rooms:
+            inp = _bb_ns(hass=None, entry_released=released, params=_bb_ns(), config={
+                _bb_const.CONF_INDOOR_TEMP_ENTITY: room, _bb_const.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.p"})
+            await _bb_cut.arm(held, lambda inp=inp: inp, None, lambda _drop: None, _R9F13_NOW, entry=None, spawn=None)
+
+    with _BbSwap(_bb_cut, async_track_state_change_event=track):
+        _bb_at_noon(cycles)
+    return heard, gone
+
+
+_bb_table(R, "the cut-off listens to the room thermometer in force: another one is taken up and the old one let go, the same one stays",
+          _bb_armed, (("sensor.a", "sensor.a"), (["sensor.a"], [])), (("sensor.a", "sensor.b"), (["sensor.a", "sensor.b"], ["sensor.a"])),
+          (("sensor.a", None), (["sensor.a"], ["sensor.a"])))
+_bb_table(R, "the thermometer is the first group's own, and the indoor one where that group has none or there are no groups",
+          lambda *sensors: _bb_cut._thermometer(_bb_ns(params=_bb_ns(zone_groups=[_bb_ns(sensor_entity=s) for s in sensors])), _bb_ns(indoor_temp_entity="sensor.in")),
+          ((), "sensor.in"), (("sensor.a", "sensor.b"), "sensor.a"), ((None, "sensor.b"), "sensor.in"))
+
+
+# The temperature it cuts at.
+def _bb_defrost(ok, flag, tank=None):
+    with _BbSwap(_bb_cut, entry_reader=lambda *_args, **_kw: _bb_ns(read_bool=lambda _key: _bb_ns(ok=ok, flag=flag)), tank_reason=lambda _inp: tank):
+        return _bb_cut._plant_exempt(_bb_ns(hass=None, config={}))
+
+
+_bb_table(R, "a defrost keeps the pump on where its flag is up and usable; else a cold tank does, or nothing",
+          _bb_defrost, ((True, True, "tank_cold"), "defrost"), ((True, False), None), ((False, True), None), ((False, False), None), ((True, False, "tank_cold"), "tank_cold"))
+
+
+def _bb_aims(*targets):
+    """An optimizer configuration whose zone groups are held to ``targets``, °C."""
+    own = tuple(_bb_ns(get_comfort_temp=lambda _hour, when, target=target: target) for target in targets)
+    return _bb_ns(zones=own, get_comfort_temp=lambda _hour, when: 21.0)
+
+
+def _bb_limit(planned, targets=()):
+    """The temperature the pump is cut over, the plan ending the step at ``planned`` in the room and a degree more in the first group."""
+    plan = _bb_ns(room_temp_trajectory=[25.0, planned, 25.0], sensor_trajectory=lambda _two: [25.0, planned + 1.0, 25.0])
+    with _BbSwap(_bb_cut, zone_configs=lambda config: config.zones, plan_step_index=lambda *_args: 0):
+        return _bb_cut.threshold(_bb_ns(opt_config=_bb_aims(*targets), plan=plan), _R9F13_NOW)
+
+
+_bb_table(R, "the pump is cut half a degree over the target or the plan's end of the step, the higher, in the first group where there are groups",
+          _bb_limit, ((22.0,), 22.5), ((20.5,), 21.5), ((22.0, (21.0, 19.0)), 23.5), ((19.0, (21.0, 23.0)), 21.5))
+
+
+def _bb_cold(house, air, lower=10.0):
+    """Whether a cut over 21.5 °C would leave another zone cold, the groups held to 21 and 19 °C."""
+    targets = (21.0, 19.0) if house == "groups" else ()
+    with _BbSwap(_bb_cut, zone_configs=lambda config: config.zones), \
+            _BbSwap(_bb_cut.pump_schedule, floor_rails=lambda _params, state, floors: list(zip(state.air, floors))):
+        return _bb_cut._other_zone_cold(_bb_ns(opt_config=_bb_aims(*targets), params=_bb_ns(two_zone_enabled=house == "floors"),
+                                               state=_bb_ns(air=air, lower_floor_temperature=lower)), 21.5, _R9F13_NOW)
+
+
+_bb_table(R, "a cut is held by another group under its own target or a lower floor under the house's, not by one at it, nor by the first group",
+          _bb_cold, (("groups", (15.0, 19.0)), False), (("groups", (15.0, 18.9)), True), (("groups", (22.0, 19.1)), False),
+          (("floors", None, 21.0), False), (("floors", None, 20.9), True), (("one room", None, 10.0), False))
+
+
+def _bb_reading(room, guard=None, cold=False):
+    """The cuts one reading makes over a limit of 21.5 °C, and what held it."""
+    held = _bb_cut.CutoffState(room="sensor.a")
+    wiring = _bb_ns(inputs=lambda: _bb_ns(hass=None, entry_released=False, entry=None, config={}), boosts=None, entry=None,
+                    frost_off=lambda: False, spawn=lambda *_args, **_kw: None)
+    with _BbSwap(_bb_cut, _reading=lambda *_args: room, _exempt=lambda *_args: None, threshold=lambda *_args: 21.5, _cycle_guard=lambda *_args: guard,
+                 _other_zone_cold=lambda *_args: cold, switch_supply=lambda *_args: None), _BbSwap(_bb_cut.fault_hold, consult=lambda *_args: False):
+        _bb_at_noon(lambda: _bb_cut.on_room_event(held, wiring, None))
+    return held.count, held.last_held
+
+
+_bb_table(R, "a reading over the limit cuts the pump, one at it or none does not, and a cut that is held says the first reason",
+          _bb_reading, ((22.0,), (1, None)), ((21.5,), (0, None)), ((None,), (0, None)), ((22.0, "min_on", True), (0, "min_on")),
+          ((22.0, "min_on"), (0, "min_on")), ((22.0, None, True), (0, "zone_cold")))
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
