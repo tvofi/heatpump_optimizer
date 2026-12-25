@@ -36,3 +36,4 @@
 1798168887 CKPT published after rolling.py (SLOW=1) rc=0 snapshot 45eed4e09c8b
 1798168897 CKPT published after plan_view.py rc=0 snapshot 49f3e2c28adc
 1798168905 CKPT published after frontend.py rc=0 snapshot 5a49009ae6db
+1798169114 CKPT published after card.mjs rc=0 snapshot 4f76485d358a
