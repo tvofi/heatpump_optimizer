@@ -6927,6 +6927,42 @@ R.check(
 )
 
 
+# The level rule of the gains holds whatever zones the house has: each layout fits its own loss base and capacity.
+from dataclasses import replace as _r12_replace  # noqa: E402
+from heatpump_optimizer import zone_groups as _r12_zg  # noqa: E402
+
+_r12_layouts = {
+    "one zone": _r12_p,
+    "two zones": _r12_replace(_r12_p, two_zone_enabled=True),
+    "three zone groups": _r12_replace(_r12_p, zone_groups=tuple(
+        _r12_zg.ZoneGroupSpec(f"g{i}", f"g{i}", thermal_mass_kwh_per_k=2.0) for i in range(3))),
+}
+for _r12_name, _r12_lp in _r12_layouts.items():
+    _r12_bu, _r12_cap = _r12_fl.house_loss_terms(_r12_lp)
+    _r12_lown, _r12_rng = _R12Owner(), np.random.default_rng(7)
+    _r12_eps = _r12_rng.normal(0.0, 0.05, 1201)
+    _r12_lsc, _r12_lpr = 1.0, None
+    for _r12_k in range(1200):
+        _r12_dT = 20.0 + 6.0 * float(np.sin(2.0 * np.pi * _r12_k / 48.0))
+        _r12_h = _r12_k % 24
+        _r12_g_cur = _r12_lpr[_r12_h] if _r12_lpr is not None else _r12_lp.internal_gains
+        _r12_resid = (((0.30 - _r12_g_cur) - _r12_bu * (1.25 - _r12_lsc) * _r12_dT) * _r12_dt / _r12_cap
+                      + float(_r12_eps[_r12_k + 1] - _r12_eps[_r12_k])
+                      + _r12_bu * _r12_lsc * float(_r12_eps[_r12_k]) * _r12_dt / _r12_cap)
+        _r12_out = _r12_fl.fold_joint_heat_loss_and_gains(
+            _r12_fl.joint_gains_moments(_r12_lown), _r12_lsc, _r12_lpr, _r12_lp, _r12_t0 + timedelta(hours=_r12_h),
+            _r12_resid, _r12_dT + float(_r12_eps[_r12_k]), _r12_dt)
+        if _r12_out is not None:
+            _r12_lsc, _r12_lpr = _r12_out
+    _r12_fit = _r12_fl.joint_gains_moments(_r12_lown).solve()
+    _r12_seen = _r12_fit[2] > 0.0
+    _r12_gap = float(np.mean(np.array(_r12_lpr)[~_r12_seen]) - np.mean(np.array(_r12_lpr)[_r12_seen]))
+    R.check(
+        f"{_r12_name}: a never-sampled hour of the gains sits within 0.01 kW of the sampled hours' mean",
+        abs(_r12_gap) < 0.01 and (~_r12_seen).any(), f"gap={_r12_gap:.4f} unsampled={int((~_r12_seen).sum())}",
+    )
+
+
 # #4699: _held_equilibrium returns positive steady-state hold power for slab plants with zero 1-step room response.
 _r12_slab_p = _R12TP(
     heat_loss_coefficient=0.20, room_thermal_mass=6.0, slab_thermal_mass=12.0,
