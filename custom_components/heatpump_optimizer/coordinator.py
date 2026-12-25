@@ -5497,8 +5497,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             await _best_effort_cycle_step(
                 self._async_watch_learning_drift, "Snapshot heartbeat skipped: %s")
 
-            _schedule_next_cycle(self, await solve_gate.async_what_if(solve_gate.gate_for(self), extras, functools.partial(_publish_uncycled, self), _best_effort_cycle_step, _interval_in_force(self)))
+            # Before the what-if, whose time comes off the wait: the next cycle is due one interval from here either way.
             self._next_optimization = utc_shift(dt_util.now(), timedelta(minutes=_interval_in_force(self)))
+            _schedule_next_cycle(self, await solve_gate.async_what_if(solve_gate.gate_for(self), extras, functools.partial(_publish_uncycled, self), _best_effort_cycle_step, _interval_in_force(self)))
 
             return await _with_sensor_advisor(self, self._build_data_dict())
         except (UpdateFailed, ConfigEntryAuthFailed):
@@ -8117,7 +8118,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             and (dt_util.as_utc(now) - dt_util.as_utc(self._fuse_advisor_at)
             ).total_seconds() < 7 * 24 * 3600.0
             and self._fuse_advisor.get("month") == month_key(now)
-        ) or not solve_gate.admit_background(solve_gate.gate_for(self)):  # D9-s1-02
+        ) or not await solve_gate.admit_background(solve_gate.gate_for(self), price_tiles.STEADY_SOLVES):  # D9-s1-02
             return
 
         candidate_kw = self.effective_config.fuse_kw_at(smaller)
@@ -9692,10 +9693,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             price_tiles.book(self).clear()
             return
         specs = price_tiles.specs(record.config, record.params.max_electrical_power)
-        if not solve_gate.admit_background(solve_gate.gate_for(self)) or (
-                spec := price_tiles.take(price_tiles.rotation(self), specs, dt_util.now())) is None:
+        gate = solve_gate.gate_for(self)
+        if gate.background_taken or (spec := price_tiles.take(price_tiles.rotation(self), specs, dt_util.now())) is None:
             return
         name, overrides = spec
+        if not await solve_gate.admit_background(gate, price_tiles.solves(name)):
+            return
         try:
             answer = await self.async_simulate(
                 dict(overrides), limited=False, base=price_tiles.tile_base(record, overrides), steady="power_cap_kw" in overrides
@@ -9725,7 +9728,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "monthly_report": (
                 reports[max(reports)] if reports else None
             ),
-            "price_tiles": price_tiles.published(price_tiles.book(self), dt_util.now().date()),
+            "price_tiles": price_tiles.published(price_tiles.book(self), dt_util.now().date(), functools.partial(
+                solve_gate.why_not, solve_gate.gate_for(self)) if _ctx_of(self)._config.price_tiles_enabled else None),
             "last_diagnosis": self._last_diagnosis,
         }
 

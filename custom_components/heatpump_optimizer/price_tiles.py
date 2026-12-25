@@ -92,6 +92,14 @@ STEADY_REFRESH_HOURS = 6.0
 #: The tiles, in rotation order.
 TILE_NAMES = ("target_minus_1", "target_plus_1", "power_cap_75")
 
+#: The solves of a what-if with a steady figure: its own and the held pair (``whatif.steady_pair``).
+STEADY_SOLVES = 3
+
+
+def solves(name: str) -> int:
+    """How many solves one refresh of tile ``name`` takes: the cap tile's steady pair on top of its own."""
+    return STEADY_SOLVES if name == "power_cap_75" else 1
+
 
 class TileDay(TypedDict):
     """One local day of a tile's samples: their sum and how many."""
@@ -304,9 +312,13 @@ def record(
     }
 
 
-def published(tiles: Mapping[str, Mapping[str, Any]], today: date) -> dict[str, PriceTile]:
+def published(
+    tiles: Mapping[str, Mapping[str, Any]], today: date, why_not: Callable[[int], str | None] | None = None,
+) -> dict[str, PriceTile]:
     """Each tile as the sensor publishes it: the horizon mean as its monthly
-    figure, how many days that mean covers, and no per-day book."""
+    figure, how many days that mean covers, and no per-day book. A tile whose
+    solves do not fit this machine (``why_not``, by their number) says so under
+    ``held``, beside the figure it still has or alone."""
     out: dict[str, PriceTile] = {}
     for name, tile in tiles.items():
         days = _within(list(tile.get("days") or []), today)
@@ -315,6 +327,9 @@ def published(tiles: Mapping[str, Mapping[str, Any]], today: date) -> dict[str, 
         mean = sum(d["sum"] / d["count"] for d in days) / len(days)
         view = {k: v for k, v in tile.items() if k != "days"}
         out[name] = cast(PriceTile, {**view, "monthly_cost_delta": round(mean, 2), "horizon_days": len(days)})
+    for name in TILE_NAMES if why_not is not None else ():
+        if (reason := why_not(solves(name))) is not None:
+            out[name] = cast(PriceTile, {**out.get(name, {}), "held": reason})
     return out
 
 

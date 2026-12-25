@@ -380,6 +380,8 @@ class PriceTile(TypedDict, total=False):
     horizon_days: int
     min_room_temperature: float | None
     computed_at: str
+    #: Why this machine gives the tile no new figure (``solve_gate.why_not``); absent where it does.
+    held: str
 
 
 class FreqMapBucket(TypedDict):

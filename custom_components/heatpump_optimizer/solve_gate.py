@@ -19,6 +19,13 @@ and not where a refresh is waiting, and it stops when the next cycle is due or
 a refresh is asked for. The debug collection's finalize self-test is exempt:
 it runs once per finalize, never per cycle, and exists to answer.
 
+WHAT DOES NOT FIT. A what-if still running when the next cycle is due is
+remembered by how many solves it takes, and it and any dearer one wait
+``RETRY_PAUSE_S``: started again every cycle it used the whole interval for
+nothing. One the last main solve's own time says cannot fit is not started at
+all. ``why_not`` names which, for the price tiles to publish. One a refresh
+request ended says nothing about its length and is tried after the next solve.
+
 THE USER'S SLOT. One user what-if solving and the newest one waiting: an ask
 overtaken by a newer one while it waits is answered from the held answer,
 unsolved (D9-s1-03), so a burst of K asks solves at most two.
@@ -54,6 +61,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 from weakref import WeakKeyDictionary
 
+from . import issues
 from .const import DOMAIN, MODE_AUTO, MODE_ECONOMY
 from .payload import Payload
 
@@ -63,6 +71,17 @@ _LOGGER = logging.getLogger(__name__)
 #: neither a worker fault nor a solve failure (D1-s1-01).
 WORKER_STOPPING = f"{DOMAIN}_worker_stopping"
 
+
+#: The wait before a what-if that did not finish within one interval is tried again: a day, so
+#: a machine too slow for it spends at most one interval a day on each size of what-if.
+RETRY_PAUSE_S = 24.0 * 3600.0
+
+#: The least share of the main solve's time one solve of a what-if takes. Measured 0.79 to 3.8
+#: over one and two zones, with and without hot water (dev/audit/harnesses/r12_whatif_fit.py).
+SOLVE_SHARE = 0.75
+
+#: The repair raised where no plan is out two intervals after a start.
+ISSUE_UNPLANNED = "no_plan_after_start"
 
 #: Fenced steps: what each runs and its log line if skipped.
 type Steps = tuple[tuple[Callable[[], Any], str], ...]
@@ -84,6 +103,19 @@ class SolveGate:
     what_if: asyncio.Timeout | None = None
     #: A plan has been published since this start.
     landed: bool = False
+    #: The no-plan repair is up.
+    unplanned: bool = False
+    #: When the main solve in flight began, and how long the last one that landed a plan took (monotonic seconds).
+    began: float = 0.0
+    solve_s: float = 0.0
+    #: The time the last cycle gave its what-if; 0 before the first.
+    limit_s: float = 0.0
+    #: How many solves the admitted what-if takes; 0 once a refresh request ends it.
+    trying: int = 0
+    #: What-ifs that ran out of time, by how many solves they take: when, and the time they had.
+    unfinished: dict[int, tuple[float, float]] = field(default_factory=dict)
+    #: Publishes what the cycle knows, before an admitted what-if holds it.
+    ahead: Callable[[], Awaitable[None]] | None = field(default=None, repr=False)
     #: The current main solve's one background what-if has been spent.
     background_taken: bool = False
     #: The last refresh's solve answer: None ran, else its reason code.
@@ -145,6 +177,7 @@ def absorb_request(gate: SolveGate, refreshing: bool) -> bool:
     if gate.solving or refreshing:
         if gate.what_if is not None and not gate.what_if.expired():  # true from the moment it runs out
             gate.what_if.reschedule(0.0)
+            gate.trying = 0
         gate.trailing = True
         return True
     return False
@@ -158,6 +191,7 @@ def begin_solve(gate: SolveGate, mode: str = "") -> bool:
     if absorb_request(gate, False):
         return False
     gate.solving = True
+    gate.began = time.monotonic()
     gate.entry_mode = mode
     gate.background_taken = False
     gate.extras = ()
@@ -179,6 +213,8 @@ def worker_stopping(hass: Any) -> bool:
 def end_solve(gate: SolveGate, mode: str) -> None:
     """End the main solve; a request made during it is dropped where a fixed ``mode`` superseded it (D1-s1-02)."""
     gate.solving = False
+    if gate.extras:  # it landed a plan
+        gate.solve_s = time.monotonic() - gate.began
     if mode_superseded(gate, mode):
         gate.trailing = False
 
@@ -194,6 +230,8 @@ async def async_publish_solved(
     """
     gate = gate_for(coord)
     extras, gate.extras = gate.extras, ()
+    if gate.unplanned and (extras or coord.mode not in (MODE_AUTO, MODE_ECONOMY)):
+        gate.unplanned = not issues.clear_issue(coord.hass, ISSUE_UNPLANNED, gate.entry_id)
     if not extras:
         return ()
     seen = (coord.data or {}).get("sensor_advisor")  # ranked again at the cycle's end
@@ -208,30 +246,38 @@ async def async_what_if(
 ) -> float:
     """Run the one background what-if a cycle may add, among ``extras``; the seconds it took off the wait for the next cycle.
 
-    The cycle publishes what it knows first. The what-if ends unfinished, its
-    job stopped, when the next cycle is due or a refresh is asked for.
+    An admitted one publishes what the cycle knows first (``admit_background``).
+    It ends unfinished, its job stopped, when the next cycle is due or a
+    refresh is asked for; only the first says that it does not fit.
     """
     if not extras or gate.trailing:
         return 0.0
     began = time.monotonic()
-    await publish()
+    gate.limit_s, gate.trying, gate.ahead = 60.0 * interval_min, 0, publish
     try:
-        async with asyncio.timeout(60.0 * interval_min) as gate.what_if:
+        async with asyncio.timeout(gate.limit_s) as gate.what_if:
             for run, skipped in extras:
                 await step(run, skipped)
+        for solves in [n for n in gate.unfinished if n <= gate.trying]:
+            del gate.unfinished[solves]
     except TimeoutError:
+        if gate.trying:
+            gate.unfinished[gate.trying] = (time.monotonic(), gate.limit_s)
         _LOGGER.debug("The background what-if gave way to the next cycle")
     finally:
-        gate.what_if = None
-    return time.monotonic() - began
+        gate.what_if = gate.ahead = None
+    return time.monotonic() - began if gate.background_taken else 0.0
 
 
 async def async_warn_unplanned(coord: Any, minutes: float, _now: Any) -> None:
-    """Say so in the log where no plan is out ``minutes`` after a start: a long first solve is silent otherwise."""
+    """Say so, in the log and as a repair, where no plan is out ``minutes`` after a start: a long first solve is silent otherwise."""
     gate = gate_for(coord)
     if not gate.landed and coord.mode in (MODE_AUTO, MODE_ECONOMY):
         _LOGGER.warning("No heating plan %g minutes after the start; the first optimization %s", minutes,
                         "is still running" if gate.solving else "has not finished")
+        issues.set_issue(coord.hass, ISSUE_UNPLANNED, True, entry_id=gate.entry_id,
+                         placeholders={"name": coord.entry.title, "minutes": f"{minutes:g}"})
+        gate.unplanned = True
 
 
 def take_trailing(gate: SolveGate) -> bool:
@@ -240,14 +286,36 @@ def take_trailing(gate: SolveGate) -> bool:
     return trailing
 
 
-def admit_background(gate: SolveGate) -> bool:
-    """Whether a background what-if may run: once per main solve.
+def _cut_off(gate: SolveGate, solves: int) -> float | None:
+    """When a what-if of ``solves`` solves, or a cheaper one, last ran out of at least the time there is now."""
+    return max((at for n, (at, had) in gate.unfinished.items() if n <= solves and had >= gate.limit_s), default=None)
 
-    Asked before the caller chooses its work, so a denied price tile moves no rotation.
+
+def why_not(gate: SolveGate, solves: int) -> str | None:
+    """Why a what-if of ``solves`` solves gives no figure on this machine; None where nothing says it does not fit.
+
+    ``"solve_too_long"``: the last main solve's time says it cannot.
+    ``"unfinished"``: it ran out of time, and stands until one like it finishes.
     """
-    if gate.background_taken:
+    if SOLVE_SHARE * solves * gate.solve_s >= gate.limit_s > 0.0:
+        return "solve_too_long"
+    return None if _cut_off(gate, solves) is None else "unfinished"
+
+
+async def admit_background(gate: SolveGate, solves: int) -> bool:
+    """Whether a background what-if of ``solves`` solves may run now: once per main solve, and only where it may fit.
+
+    One that does not fit leaves the budget to a cheaper one. An admitted one
+    first publishes what the cycle knows, since the cycle's end now waits for it.
+    """
+    if gate.background_taken or why_not(gate, solves) == "solve_too_long":
         return False
-    gate.background_taken = True
+    cut = _cut_off(gate, solves)
+    if cut is not None and time.monotonic() - cut < RETRY_PAUSE_S:
+        return False
+    gate.background_taken, gate.trying = True, solves
+    if gate.ahead is not None:
+        await gate.ahead()
     return True
 
 
