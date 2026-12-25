@@ -21,3 +21,4 @@
 1798238999 HB alive
 1798239147 CKPT NON-ZERO RC: self-test self-tests-outside-seat rc=1; run continues snapshot 8bcc13c832fa
 1798239238 HB waits for done-batchf-selftests
+1798239511 HB waits for done-batchf-selftests
