@@ -5,6 +5,7 @@
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_at_exo GUARD_OFF 39546177",
    "new": "if False:",
    "passed": [
+    "tests/features_model.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
     "tests/plan_view.py"
@@ -36,7 +37,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
@@ -352,7 +352,10 @@
    "site": "custom_components/heatpump_optimizer/optimizer.py:2193 CLAMP_DROP",
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_held_at_limit CLAMP_DROP fcf75983",
    "new": "cop = (opt.model.marginal_cop(float(h.outdoor_temps[k]), \"dhw\", float(tank[k]), step_humidity(h.humidity, k)))",
-   "passed": [],
+   "passed": [
+    "tests/features_dhw.py",
+    "tests/features_inputs.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -378,8 +381,6 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
@@ -700,7 +701,9 @@
    "anchor": "custom_components/heatpump_optimizer/published_plan.py:plan_horizon BOOLOP f367e620",
    "new": "\"heat_pump_on\": [i < len(result.power_schedule) or plan_step_runs(result, i) for i in range(n)],",
    "passed": [
+    "tests/config_flow_steps.py",
     "tests/features_cycle.py",
+    "tests/features_surface.py",
     "tests/guard_pins.py",
     "tests/plan_view.py"
    ],
@@ -719,7 +722,6 @@
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
@@ -732,7 +734,6 @@
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
