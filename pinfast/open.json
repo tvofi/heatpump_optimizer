@@ -5,6 +5,8 @@
    "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._async_learn_house_heat_loss GUARD_OFF 83fc8027",
    "new": "if False:",
    "passed": [
+    "tests/features_actuation.py",
+    "tests/features_inputs.py",
     "tests/guard_pins.py"
    ],
    "crash": {},
@@ -28,10 +30,8 @@
     "tests/doc_claims.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
@@ -51,6 +51,9 @@
    "new": "hi = (n_steps)",
    "passed": [
     "tests/block_duty.py",
+    "tests/features_actuation.py",
+    "tests/features_inputs.py",
+    "tests/features_surface.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
     "tests/plan_view.py"
@@ -77,13 +80,10 @@
     "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/optimality.py",
@@ -99,7 +99,9 @@
    "site": "custom_components/heatpump_optimizer/dhw_charges.py:297 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:_StoreProgram.plan GUARD_OFF 433166cf",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/features_surface.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -129,7 +131,6 @@
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -150,6 +151,9 @@
    "new": "if False:",
    "passed": [
     "tests/block_duty.py",
+    "tests/features_actuation.py",
+    "tests/features_inputs.py",
+    "tests/features_surface.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
     "tests/plan_view.py"
@@ -176,13 +180,10 @@
     "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/optimality.py",
@@ -198,7 +199,9 @@
    "site": "custom_components/heatpump_optimizer/duty_switch.py:802 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/duty_switch.py:_kept_minutes GUARD_OFF 01ab5619",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/features_actuation.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -220,7 +223,6 @@
     "tests/doc_claims.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
@@ -286,7 +288,9 @@
    "site": "custom_components/heatpump_optimizer/fabric_learning.py:411 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:restored_gains_profile GUARD_OFF 2cc20d44",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/features_surface.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -314,7 +318,6 @@
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -465,7 +468,9 @@
    "site": "custom_components/heatpump_optimizer/zone_learning.py:55 CLAMP_DROP",
    "anchor": "custom_components/heatpump_optimizer/zone_learning.py:clipped CLAMP_DROP f2825adb",
    "new": "return float((ratio))",
-   "passed": [],
+   "passed": [
+    "tests/features_surface.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -493,7 +498,6 @@
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
