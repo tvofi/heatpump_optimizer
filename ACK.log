@@ -1,0 +1,1 @@
+ack 1 1798197648 NOTE Run every python test script with PYTHONPATH=tests/hastub (export it in the same shell as the command; one box lost its run to ModuleNotFoundError: homeassistant). If a script already died that way, run it again.
