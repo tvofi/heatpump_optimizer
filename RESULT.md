@@ -7,7 +7,7 @@ state=partial
 written=1
 survivors=0
 
-7 site(s): 0 killed, 7 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 41 min on 4 workers.
+7 site(s): 0 killed, 7 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 45 min on 4 workers.
 
 OPEN custom_components/heatpump_optimizer/climate.py:165 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 16 
 OPEN custom_components/heatpump_optimizer/climate.py:173 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 16 
@@ -17,5 +17,5 @@ OPEN custom_components/heatpump_optimizer/climate.py:185 RETURN_DEL -- table's o
 OPEN custom_components/heatpump_optimizer/switch.py:95 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 15 
 OPEN custom_components/heatpump_optimizer/switch.py:100 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 15 
 
-still running: base tests/entities.py for 11 min; null tests/entities.py for 11 min; custom_components/heatpump_optimizer/climate.py:185 RETURN_DEL tests/entities.py for 11 min; custom_components/heatpump_optimizer/switch.py:100 RETURN_DEL tests/entities.py for 10 min
+still running: base tests/entities.py for 15 min; null tests/entities.py for 15 min; custom_components/heatpump_optimizer/climate.py:185 RETURN_DEL tests/entities.py for 15 min; custom_components/heatpump_optimizer/switch.py:100 RETURN_DEL tests/entities.py for 14 min
 VERDICT: INCOMPLETE
