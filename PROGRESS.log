@@ -6,3 +6,4 @@
 1798193848 CKPT NOTE acted: run is setsid nohup with rc written to side-run.log; checked liveness snapshot e656a212f6e4
 1798194454 HB alive
 1798195064 HB alive
+1798195223 CKPT heartbeat: side.sh run still in progress snapshot 24e099c82e3a
