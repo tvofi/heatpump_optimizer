@@ -72,13 +72,14 @@ import math
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
+from functools import partial
 from typing import Any, TypedDict, cast
 from weakref import WeakKeyDictionary
 
 from .const import finite_float
 from .drift import stored_instant, utc_elapsed_seconds
 from .payload import PriceTile
-from .solve_gate import STEADY_SOLVES
+from .solve_gate import STEADY_SOLVES, SolveGate, Turn, admit_background, held_back, under_way
 
 #: The owner's horizon (#2257 item 6): "a 30-day rolling average".
 HORIZON_DAYS = 30
@@ -191,6 +192,18 @@ def due(
     if name != going:
         turn.begun[name] = (now, key)
     return name, dict(specs)[name]
+
+
+def begin(gate: SolveGate, owner: Any, specs: list[tuple[str, dict[str, float]]], now: datetime) -> Turn | None:
+    """The turn of ``owner``'s next tile, its spec pinned as ``spec``; None where none is due or the cycle's what-if is taken."""
+    if gate.background_taken:
+        return None
+    turns = rotation(owner)
+    spec = due(turns, book(owner), specs, gate.asked, now, under_way(gate), partial(held_back, gate)) if gate.slow else take(turns, specs, now)
+    if spec is None or (turn := admit_background(gate, spec[0], solves(spec[0]))) is None:
+        return None
+    turn.pin("spec", lambda: spec)
+    return turn
 
 
 def per_month(delta: float, horizon_hours: float) -> float:

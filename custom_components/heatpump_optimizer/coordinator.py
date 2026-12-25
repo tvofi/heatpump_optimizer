@@ -5499,7 +5499,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
             # Before the what-if, whose time comes off the wait: the next cycle is due one interval from here either way.
             self._next_optimization = utc_shift(dt_util.now(), timedelta(minutes=_interval_in_force(self)))
-            _schedule_next_cycle(self, await solve_gate.async_what_if(solve_gate.gate_for(self), extras, functools.partial(_publish_uncycled, self), _best_effort_cycle_step, _interval_in_force(self)))
+            async with solve_gate.what_if_time(solve_gate.gate_for(self), _interval_in_force(self)) as spent:
+                for run, skipped in () if solve_gate.gate_for(self).trailing else extras:
+                    await _best_effort_cycle_step(run, skipped)
+            _schedule_next_cycle(self, spent())
 
             return await _with_sensor_advisor(self, self._build_data_dict())
         except (UpdateFailed, ConfigEntryAuthFailed):
@@ -7391,8 +7394,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "price_ratio": round(ratio, 3) if ratio is not None else None,
             },
         }
-    def _build_data_dict(self) -> Payload:
-        """Everything the entities read, assembled from the domain views."""
+    def _build_data_dict(self, kept: Payload | None = None) -> Payload:
+        """Everything the entities read, assembled from the domain views; on ``kept``, a published payload, only the plan's and the thermometers' part."""
         result = self._optimization_result
 
         data: Payload = {
@@ -7411,7 +7414,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # back empty.
             "weather_forecast_stale_hours": self.weather_stale_hours(),
         }
-        for view in (
+        if kept:
+            data = {**kept, **data, **self._thermal_view()}
+        for view in () if kept else (
             self._thermal_view,
             self._dhw_view,
             self._learning_view,
@@ -7425,34 +7430,35 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             data = {**data, **view()}
         ctx, cooling = _ctx_of(self), pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None
         data["heat_pump_power_series"], data["house_power_series"] = _power_windows(self)
-        data = {
-            **data, **rooms.published(rooms.readings_of(self), rooms.lift_of(self)), **_fold_away(self._away_state, ctx._opt_config),
-            **_energy_totals_view(self._energy_totals), **wood_fuel_price(ctx._config),
-            **hybrid_source.coordinator_payload(
-                ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: _live_reader(self),
-                thermal_params=ctx._thermal_params, result=result, cooling=cooling, dt_hours=ctx._opt_config.dt_hours),
-        }
-        # The date the lifetime accumulators started: a number that answers
-        # to no stated period reads as "very high", and this is the since.
-        if self._energy_totals_since is None:
-            self._energy_totals_since = dt_util.now().date().isoformat()
-        data["energy_totals_counting_since"] = self._energy_totals_since
-        data["dhw_advisor"] = self._dhw_setpoint_sweep(data.get("recent_kwh_price"))
-        # Which of the battery's stores stand on a thermometer. Labelled
-        # here rather than inside the view because this is where the
-        # reading map is already assembled (#282).
-        data["battery"] = battery_view.label_measured(self._battery_view(), data.get("reading_ok") or {})
-        # T6: narrative, scores, starts, receipts, tiles and the last
-        # diagnosis — one additive block, present even while everything in
-        # it is gated off (it reads as empty/inert).
-        data["insight"], data["freq_control"], data["currency"] = self._insight_view(), self._freq_view(), self.currency
-        data["wood_fuel"] = wood_fuel_from_parts(
-            ctx._config, external_heat=self._external_heat, opt_config=ctx._opt_config, thermal_params=ctx._thermal_params,
-            current_state=ctx._current_state, result=result,
-            local_tz=dt_util.DEFAULT_TIME_ZONE, partload_at=partload_factor,
-        )
-        if (room_view := room_source.view(room_source.states_for(self), ctx._config)) is not None:
-            data["room_sources"] = room_view
+        if not kept:
+            data = {
+                **data, **rooms.published(rooms.readings_of(self), rooms.lift_of(self)), **_fold_away(self._away_state, ctx._opt_config),
+                **_energy_totals_view(self._energy_totals), **wood_fuel_price(ctx._config),
+                **hybrid_source.coordinator_payload(
+                    ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: _live_reader(self),
+                    thermal_params=ctx._thermal_params, result=result, cooling=cooling, dt_hours=ctx._opt_config.dt_hours),
+            }
+            # The date the lifetime accumulators started: a number that answers
+            # to no stated period reads as "very high", and this is the since.
+            if self._energy_totals_since is None:
+                self._energy_totals_since = dt_util.now().date().isoformat()
+            data["energy_totals_counting_since"] = self._energy_totals_since
+            data["dhw_advisor"] = self._dhw_setpoint_sweep(data.get("recent_kwh_price"))
+            # Which of the battery's stores stand on a thermometer. Labelled
+            # here rather than inside the view because this is where the
+            # reading map is already assembled (#282).
+            data["battery"] = battery_view.label_measured(self._battery_view(), data.get("reading_ok") or {})
+            # T6: narrative, scores, starts, receipts, tiles and the last
+            # diagnosis — one additive block, present even while everything in
+            # it is gated off (it reads as empty/inert).
+            data["insight"], data["freq_control"], data["currency"] = self._insight_view(), self._freq_view(), self.currency
+            data["wood_fuel"] = wood_fuel_from_parts(
+                ctx._config, external_heat=self._external_heat, opt_config=ctx._opt_config, thermal_params=ctx._thermal_params,
+                current_state=ctx._current_state, result=result,
+                local_tz=dt_util.DEFAULT_TIME_ZONE, partload_at=partload_factor,
+            )
+            if (room_view := room_source.view(room_source.states_for(self), ctx._config)) is not None:
+                data["room_sources"] = room_view
         # Only surface the manual-plan key while an override is actually active,
         # so a plan-free solve (the golden fixtures included) is byte-for-byte
         # unchanged from before this feature existed.
@@ -8096,10 +8102,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if fuse is None:
             return
         amps = ctx._config.main_fuse_amperes
-        smaller = max(
-            (a for a in FUSE_LADDER_A if a < amps), default=None
-        )
-        if smaller is None:
+        if (smaller := max((a for a in FUSE_LADDER_A if a < amps), default=None)) is None:
             return
         if self._fuse_advisor_at is None:
             if (loaded := await _stored_fuse_advisor(self._ledger_store)) is not None:
@@ -8114,18 +8117,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             )
             return
         now = dt_util.now()
-        if (
-            self._fuse_advisor_at is not None
-            and (dt_util.as_utc(now) - dt_util.as_utc(self._fuse_advisor_at)
-            ).total_seconds() < 7 * 24 * 3600.0
-            and self._fuse_advisor.get("month") == month_key(now)
-        ) or (turn := await solve_gate.admit_background(solve_gate.gate_for(self), "fuse")) is None:  # D9-s1-02
+        if whatif.fuse_advice_stands(
+                self._fuse_advisor, self._fuse_advisor_at and dt_util.as_utc(self._fuse_advisor_at), dt_util.as_utc(now), month_key(now)) or (turn := solve_gate.admit_background(solve_gate.gate_for(self), "fuse")) is None:  # D9-s1-02
             return
 
         candidate_kw = self.effective_config.fuse_kw_at(smaller)
         cap_kw = turn.pin("cap_kw", lambda: max(0.0, candidate_kw - float(self._baseline_house_load(1)[0])))
         simulated = await self.async_simulate(  # the background path (#1753)
-            {"power_cap_kw": cap_kw}, limited=False, base=turn.pin("base", lambda: record), steady=True, turn=turn
+            {"power_cap_kw": cap_kw}, limited=False, base=turn.pin("base", lambda: record), steady=True
         )
         if turn.owed:
             return
@@ -8143,23 +8142,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 }
             return
         self._fuse_advisor_at = now
-        breach = float(simulated.get("power_cap_breach_c") or 0.0)
-        # Blame the cap only for extra cold vs the uncapped baseline.
-        base_cold = simulated.get("baseline_min_room_temperature")
-        sim_cold = simulated.get("min_room_temperature")
-        if breach > 0.0 and base_cold is not None and sim_cold is not None:
-            breach = max(0.0, min(breach, float(base_cold) - float(sim_cold)))
-        peak = float(simulated.get("projected_peak_kw") or 0.0)
-        self._fuse_advisor = {
-            "month": month_key(now),
-            "current_fuse_a": int(amps),
-            "candidate_fuse_a": int(smaller),
-            "candidate_kw": round(candidate_kw, 2),
-            "feasible": breach <= 0.05,
-            "comfort_shortfall_c": round(breach, 2),
-            "worst_margin_kw": round(candidate_kw - peak, 2),
-            "cost_delta_sek_month": simulated.get(whatif.STEADY_KEY),
-        }
+        self._fuse_advisor = whatif.fuse_advice(simulated, month_key(now), amps, smaller, candidate_kw)
+
     def _outage_recovery_active(self, now: datetime) -> bool:
         return (
             self._outage_recovery_until is not None
@@ -9696,25 +9680,19 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             price_tiles.book(self).clear()
             return
         specs = price_tiles.specs(record.config, record.params.max_electrical_power)
-        gate, turns = solve_gate.gate_for(self), price_tiles.rotation(self)
-        if gate.background_taken or (spec := price_tiles.due(
-                turns, price_tiles.book(self), specs, gate.asked, dt_util.now(), solve_gate.under_way(gate), functools.partial(solve_gate.held_back, gate),
-        ) if gate.slow else price_tiles.take(turns, specs, dt_util.now())) is None or (
-                turn := await solve_gate.admit_background(gate, spec[0], price_tiles.solves(spec[0]))) is None:
+        if (turn := price_tiles.begin(solve_gate.gate_for(self), self, specs, dt_util.now())) is None:
             return
-        name, overrides = turn.pin("spec", lambda: spec)
+        name, overrides = turn.pinned("spec")
         base = turn.pin("base", lambda: price_tiles.tile_base(record, overrides))
         try:
             answer = await self.async_simulate(
-                dict(overrides), limited=False, base=base, steady="power_cap_kw" in overrides, turn=turn
+                dict(overrides), limited=False, base=base, steady="power_cap_kw" in overrides
             )
         except Exception as err:  # noqa: BLE001 - tiles are decoration
             _LOGGER.debug("Price tile %s failed: %s", name, err)
             return
-        # An error answer carries no figure, so the tile records nothing; nor does one with a solve to go.
-        if turn.owed:
-            return
-        price_tiles.record(price_tiles.book(self), name, overrides, answer, dt_util.now())
+        if not turn.owed:  # an error answer carries no figure, so it records nothing
+            price_tiles.record(price_tiles.book(self), name, overrides, answer, dt_util.now())
 
     def _insight_view(self) -> Insight:
         """Everything T6 publishes, in one additive block."""
@@ -10093,7 +10071,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         limited: bool = True,
         base: SolveRecord | None = None,
         steady: bool = False,
-        turn: solve_gate.Turn | None = None,
     ) -> dict[str, Any]:
         """Price a hypothetical comfort choice against the current forecast.
 
@@ -10119,9 +10096,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         solves, off the loop and outside the #783 streak, never a seed and
         never the plan (``whatif.steady_pair``).
 
-        ``turn`` is a background caller's (``solve_gate.Turn``): its solves run
-        through it, on the inputs it read first, and where one is left for a
-        later interval (``turn.owed``) the answer is not to be used.
+        A background caller's solves run through its ``solve_gate.Turn``, on the
+        inputs it read first; with one still ``owed`` the answer is none yet.
         """
         held = whatif.state_for(self)
         if limited and (kept := whatif.limited_answer(held, dt_util.now())) is not None:
@@ -10129,8 +10105,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         async with solve_gate.user_slot(solve_gate.gate_for(self), limited) as admitted:
             if not admitted:  # D9-s1-03: a newer ask overtook this one while it waited
                 return {**held.answer, "rate_limited": True}
+            if base is not None:  # the cycle's end waits for this one: what the cycle knows goes out first
+                await _publish_uncycled(self)
             ctx = getattr(self, "_ctx", self)
-            part = turn or solve_gate.Turn()
+            part = solve_gate.turn_for(solve_gate.gate_for(self), base)
             now = part.pin("now", dt_util.now)
             result = part.pin("result", lambda: self._optimization_result)
             if result is None:
@@ -10166,7 +10144,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 if part.paced and not steady:  # a degree tile: the thermostat's side alone
                     held_delta = await _await_off_loop(self.hass, whatif.reference_cost, scratch, inputs) - result.baseline_cost
                     return {"monthly_held_cost_delta": round(price_tiles.per_month(held_delta, snap.horizon_hours), 2)}
-                simulated = await part.run(lambda: _await_optimize(self.hass, scratch, inputs))
+                simulated = await part.solved(lambda: _await_optimize(self.hass, scratch, inputs))
                 # A schedule change is priced by the thermostat's day energy on both
                 # sides, at this instant on these arrays; anything else by the pair.
                 days = whatif.schedule_days(*await _await_off_loop(self.hass, whatif.reference_days, _scratch({})[:2], (scratch, inputs))) if steady else None  # D9-s1-04
@@ -10175,7 +10153,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 return {"error": str(err), "rate_limited": False}
 
             async def _held_solve(job: tuple[HeatPumpOptimizer, SolveInputs]) -> Any:
-                return await part.run(lambda: _await_off_loop(self.hass, optimize_in_process, *job))
+                return await part.solved(lambda: _await_off_loop(self.hass, optimize_in_process, *job))
 
             horizon_hours, dt_hours = snap.horizon_hours, snap.dt_hours
             pair = await whatif.steady_pair(

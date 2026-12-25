@@ -10593,14 +10593,17 @@ class _SmHouse:
                 await self.extra("reference")
             return fn(*args)
 
-        async def publish():
+        async def publish(_coord, _data=None):
             self.published += 1
 
         with mock.patch.object(_np_cm, "_await_optimize", solve), mock.patch.object(_np_cm, "_await_off_loop", off_loop), \
+                mock.patch.object(_np_cm, "_publish_uncycled", publish), \
                 mock.patch.object(_np_gate, "time", SimpleNamespace(monotonic=lambda: self.at)):
             await self.co.async_run_optimization()
             extras, self.gate.extras = self.gate.extras, ()
-            await _np_gate.async_what_if(self.gate, extras, publish, _np_cm._best_effort_cycle_step, limit_min)
+            async with _np_gate.what_if_time(self.gate, limit_min):
+                for run, skipped in extras:
+                    await _np_cm._best_effort_cycle_step(run, skipped)
         self.at += 900.0
         return self.solves[-1]
 
@@ -10810,7 +10813,7 @@ async def _sm_next():
     _np_gate.gate_for(co).landed, seen, real = True, [], _np_cm._await_optimize
 
     async def tile(_record):
-        await _np_gate.admit_background(_np_gate.gate_for(co), "t")
+        await _np_cm._publish_uncycled(co)
         seen.append(co.data["next_optimization"])
         _sa_dt.freeze(_NP_NOW + timedelta(seconds=2))
         await _asyncio.sleep(2.0)
@@ -10827,6 +10830,39 @@ finally:
     _sa_dt.freeze(None)
 R.check("the published next update is the cycle's own due time during and after a what-if, not a full interval after it",
         _sm_n[0] == _sm_n[1] == _NP_NOW + timedelta(minutes=15) and 897.0 < _sm_n[2] <= 898.0, str(_sm_n))
+
+
+async def _sm_payloads():
+    """A later cycle's two publications: the landed plan's, and the cycle's end beside a full build of that moment."""
+    _hass, _entry, co = _np_make("sm_payloads", {"dhw_tank_volume": 200.0})
+    co.data = {**await co._async_update_data(), "why_now": "stale", "manual_plan": "stale", "first_solve_pending_since": _NP_NOW}
+    seen = []
+
+    async def act():
+        seen.append(dict(co.data))
+
+    co._apply_action = act
+    co._ctx._current_state.outdoor_temperature += 4.0
+    end = await co._async_update_data()
+    full = await _np_cm._with_sensor_advisor(co, co._build_data_dict())
+    return seen[0], end, full
+
+
+_sa_dt.freeze(_NP_NOW)
+try:
+    _sm_early, _sm_end, _sm_full = _asyncio.run(_sm_payloads())
+finally:
+    _sa_dt.freeze(None)
+_sm_slice = {"predicted_cost", "baseline_cost", "predicted_savings", "savings_percentage", "optimization_status", "space_plan", "dhw_plan", "schedule",
+             "dhw_schedule", "current_action", "last_optimization", "heat_pump_power_series", "indoor_temperature", "outdoor_temperature", "reading_ok"}
+_sm_wrong = sorted(k for k in _sm_end if _sm_end[k] != _sm_full[k])
+R.check("the cycle's end publishes every key as a full build of that moment gives it",
+        _sm_wrong == [] and set(_sm_end) == set(_sm_full) and len(_sm_full) > 100, f"{_sm_wrong} {set(_sm_end) ^ set(_sm_full)}")
+R.check("the publication ahead of the write holds the new plan and the readings, every key an entity reads, and no key of the plan before",
+        [k for k in sorted(_sm_slice & set(_sm_full)) if _sm_early[k] != _sm_full[k]] == [] and len(_sm_slice & set(_sm_full)) >= 12
+        and set(_sm_full) - set(_sm_early) == set() and _sm_early.get("why_now") != "stale" and "manual_plan" not in _sm_early
+        and "first_solve_pending_since" not in _sm_early,
+        f"{[k for k in sorted(_sm_slice & set(_sm_full)) if _sm_early[k] != _sm_full[k]]} {set(_sm_full) - set(_sm_early)}")
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
 
