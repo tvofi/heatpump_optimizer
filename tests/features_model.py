@@ -11694,7 +11694,8 @@ R.check("D6-s1-88, driven: the last command of every experiment kind stands half
         f"{ {k: (len(v[0]), v[0][-1:], v[1]) for k, v in _xi_kinds.items()} }")
 _xi_30 = _xi_live(30, "finish")
 R.check("... null control, at 30 min nothing shortens", _xi_30[0] == {30.0} and _xi_30[1] == 0 and _xi_30[4] == 30.0, f"{_xi_30}")
-# -- M3 P4: the scalar peak charge and its batch twin ask one guard and one excess rule ---------
+R.section("R12-MOVE-M3-DUPLICATION: the peak charge and its batch twin ask one guard and one excess rule")
+
 from heatpump_optimizer import tariff as _bt_tar  # noqa: E402
 
 _bt_plans = np.array([[1.0, 6.0, 2.0, 5.0], [0.5, 0.5, 0.5, 0.5], [7.0, 1.0, 4.0, 3.0]])
