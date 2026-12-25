@@ -22,3 +22,4 @@
 1798195088 HB alive
 1798195157 CKPT pushed result after tests/golden.py: INCOMPLETE snapshot 095a5c042ad3
 1798195363 CKPT heartbeat: driver still running snapshot 843826fd348c
+1798195547 CKPT pushed result after tests/env_drift.py: INCOMPLETE snapshot b0222232234d
