@@ -2,3 +2,4 @@
 1798179665 HB alive
 1798179669 CKPT setup: identity set, unshallow and ref fetch running in background (bgqec01rs) snapshot 51933b47e561
 1798179700 CKPT d12 part 1/5 run started detached (log $HOME/d12-p1.log) snapshot d7bcdb908c16
+1798180252 CKPT heartbeat: d12 part 1/5 still running snapshot 11cb9e430fbf
