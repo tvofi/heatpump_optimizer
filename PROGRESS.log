@@ -13,3 +13,4 @@
 1798235674 HB waits for done-ciproxy-gate-1of4
 1798235947 HB waits for done-ciproxy-gate-1of4
 1798236220 HB waits for done-ciproxy-gate-1of4
+1798236260 CKPT gate 1/4 finished: VERDICT: FAIL, features_surface.py rc=1, typing_ruler.py rc=1; RESULT.md published on ciproxy/d2-1a1ffae6-gate-1of4 snapshot c9a237caac76
