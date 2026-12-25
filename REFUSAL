@@ -1,0 +1,12 @@
+  ERROR   [pr-body] /root/BODY_r4.md: the diff raises 5 cap(s) (tests/cycle_budgets.json: heavy_old/shoulder.loop_calls: 8709 -> 21313 (a cap went up); tests/cycle_budgets.json: winter/1z/dhw.loop_calls: 8716 -> 21343 (a cap went up); tests/cycle_budgets.json: winter/1z/space.loop_calls: 8621 -> 21007 (a cap went up); tests/cycle_budgets.json: winter/2z/dhw.loop_calls: 9071 -> 22397 (a cap went up); tests/cycle_budgets.json: winter/cycle.loop_calls: 9071 -> 22397 (a cap went up)) and the body has no `## Raise justification` section, which a mandated raise owes -- budget_raise_gate.py refuses this body at merge time, so it is refused here: a raise's body carries `## Raise justification` with a `Payments tried: <what>` line and an `Architecture score: dS <n> <IMPROVES|NULL|WORSENS>` line inside it, before the next `#` or `##` heading.
+  ERROR   [pr-body] /root/BODY_r4.md: check `budget-raise-gate` is red and `## Red checks` does not name it. Name the failure and answer it: the cheaper detector and its standing cost, or the finding that none exists.
+REFUSE pr-body: ERROR   [pr-body] /root/BODY_r4.md: check `budget-raise-gate` is red and `## Red checks` does not name it. Name the failure and answer it: the cheaper detector and its standing cost, or the finding that none exists. (2 error line(s) in all) -- 5 budget raise(s), budget-raise-gate red until tvofi approves at the head: tests/cycle_budgets.json: heavy_old/shoulder.loop_calls: 8709 -> 21313 (a cap went up)
+carry ok: CARRY-AUDIT: 0 finding item(s): 0 routed, 0 unrouted, 0 bad destination(s), at origin/handoff/audit-r11-roster 15aa12f44c
+preflight ok
+figures ok: FIGURES: 18 resolved, 0 not verified, 0 refused
+figure blocks ok: figure_block verify: 0 stored block marker(s) refused
+ref_privacy ok: ref_privacy --check at HEAD: 37 file(s) with a push site, 14 guarded, 4242 line(s) added since 638ef80fdb1f judged, 0 refused
+ref_privacy (body) ok: no host identity in the body
+body_push: the pr-body lint refuses this body (above), as open_pr.sh's prepr step 7 would; repair it and push again
+body_push: REFUSED BODY-LINT
+exit 1
