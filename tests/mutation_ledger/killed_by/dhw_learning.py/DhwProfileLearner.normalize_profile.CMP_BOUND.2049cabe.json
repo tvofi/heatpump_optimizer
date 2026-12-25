@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_learning.py:DhwProfileLearner.normalize_profile CMP_BOUND 2049cabe",
+  "killed_by": "tests/features_model.py",
+  "old": "                low, high = (mid, high) if np.mean(np.clip(raw * mid, lo, hi)) < 1.0 else (low, mid)",
+  "reason": "1 of 1 mutants under this anchor turned a check of the ledgered-survivors span red, the script run from its first line through that span: `a peaky profile scaled to mean 1 lands on it, not one rounding above, where a scale does; every one is within 1e-12`."
+}

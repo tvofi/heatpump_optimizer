@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_schedule.py:_normalize CMP_BOUND c73643dc",
+  "old": "    if len(merged) == 1 and merged[0][0] <= 0.0 and merged[0][1] >= 24.0:",
+  "reason": "Equivalent (CMP_BOUND). _split_wrapping ends every window at 24.0 at most, and the grammar starts none before 0.0, so the test asks whether the one window is (0.0, 24.0). That is FULL_DAY, equal to the list returned below.",
+  "verdict": "equivalent"
+}

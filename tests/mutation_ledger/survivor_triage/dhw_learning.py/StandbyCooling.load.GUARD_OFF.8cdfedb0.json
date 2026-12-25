@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_learning.py:StandbyCooling.load GUARD_OFF 8cdfedb0",
+  "old": "        if rate is None:",
+  "reason": "Equivalent (GUARD_OFF). float(None) raises TypeError inside the try, before anything is assigned, and the handler returns. Only a debug log line differs.",
+  "verdict": "equivalent"
+}

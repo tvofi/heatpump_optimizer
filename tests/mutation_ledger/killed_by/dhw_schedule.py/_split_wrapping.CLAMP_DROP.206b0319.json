@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_schedule.py:_split_wrapping CLAMP_DROP 206b0319",
+  "killed_by": "tests/features_dhw.py",
+  "old": "            flat.append((start, min(end, 24.0)))",
+  "reason": "1 of 1 mutants under this anchor turned a check of the ledgered-survivors span red, the script run from its first line through that span: `a window reaching past the day's end stops at 24:00`."
+}

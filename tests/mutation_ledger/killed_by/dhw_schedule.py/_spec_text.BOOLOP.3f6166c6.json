@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_schedule.py:_spec_text BOOLOP 3f6166c6",
+  "killed_by": "tests/features_dhw.py",
+  "old": "            if isinstance(item, (list, tuple)) and len(item) == 2:",
+  "reason": "1 of 1 mutants under this anchor turned a check of the ledgered-survivors span red, the script run from its first line through that span: `each malformed spec is refused for its own reason, a triple in a list too; null: a pair is read`."
+}

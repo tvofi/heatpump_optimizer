@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/price_model.py:PriceShapeModel.sigma CMP_BOUND 718a13c2",
+  "old": "        if var <= 0.0:",
+  "reason": "Equivalent (CMP_BOUND). At a variance of 0 the return below multiplies the finite level by sqrt(0), which is 0.",
+  "verdict": "equivalent"
+}

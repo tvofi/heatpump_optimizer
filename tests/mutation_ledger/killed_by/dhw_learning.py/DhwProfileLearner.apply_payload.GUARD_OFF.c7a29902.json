@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_learning.py:DhwProfileLearner.apply_payload GUARD_OFF c7a29902",
+  "killed_by": "tests/features_model.py",
+  "old": "        if isinstance(hourly, list) and len(hourly) == 24:",
+  "reason": "1 of 1 mutants under this anchor turned a check of the ledgered-survivors span red, the script run from its first line through that span: `a snapshot without 24 hours leaves the draw pattern and publishes none; null: one with them restores and publishes it`."
+}

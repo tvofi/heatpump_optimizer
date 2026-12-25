@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_learning.py:DhwProfileLearner.async_learn_dynamics CMP_BOUND 34516705",
+  "killed_by": "tests/features_model.py",
+  "old": "        if dt_h <= 0.02 or dt_h > DHW_COOLING_MAX_SAMPLE_HOURS:",
+  "reason": "2 of 2 mutants under this anchor turned a check of the ledgered-survivors span red, the script run from its first line through that span: `an interval over 72 s and up to 6 h teaches the draw pattern; null: 72 s and past 6 h teach nothing`."
+}
