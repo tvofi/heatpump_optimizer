@@ -12,3 +12,4 @@
 1798203511 HB alive
 1798203633 CKPT FINDINGS for R12-GOV-selftest-seat (carry audit reads the r11 roster, so they are routed here): r10_hotfix_train_policy_mandate_mutants.py 1 of 8 mutants not as required at base and head; prepare_baseline.sh --strip-self-test runs in no CI step; r10_slot_floor_twins.py disagreeing_probes=10 from an AttributeError snapshot 1ba867e99f82
 1798204116 HB alive
+1798204561 CKPT HANDOFF p1 handoff/gov-scan-coverage fedb7f04fae3213cbeea0944badaad4ff467c5d8; p2 WIP handoff-wip/gov-scan-coverage-p2 e183b398607836c465d61c6213a35104054e0928 snapshot 8594376d1ff4
