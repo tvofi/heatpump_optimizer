@@ -5611,9 +5611,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         did not happen and raises ``HomeAssistantError`` not success (#294).
         """
         ctx = getattr(self, "_ctx", self)
+        gate = solve_gate.gate_for(self)
         _LOGGER.info("Running heat pump optimization (predictive MPC)")
 
-        if not solve_gate.begin_solve(solve_gate.gate_for(self), self._mode):
+        if not solve_gate.begin_solve(gate, self._mode):
             # #1754: a re-run is recorded; the in-flight solve's finally honours it.
             _LOGGER.debug("An optimization is already in flight; recording a re-run")
             return None
@@ -5645,7 +5646,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             await self._resolve_away()
             # #1754: the override the pins come from, by identity (release write).
             pinned_override = self._manual_override
-            record: SolveRecord = solve_gate.paced(solve_gate.gate_for(self), self._solve_record(solve_now, horizon), _interval_in_force(self))
+            record: SolveRecord = solve_gate.paced(gate, self._solve_record(solve_now, horizon), _interval_in_force(self))
             limits = record.inputs.limits
             # A suppressed channel's comfort floor is deliberately left UNMET
             # rather than quietly relaxed: the plan then shows the shortfall
@@ -5675,7 +5676,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             if self._entry_released:
                 _LOGGER.debug("Solve finished after shutdown; discarding it")
                 return "shutdown"
-            if solve_gate.mode_superseded(solve_gate.gate_for(self), self._mode):
+            if solve_gate.mode_superseded(gate, self._mode):
                 # D1-s1-02: a fixed mode set during the await outranks this plan.
                 boost.adopt_plan(self, self._fixed_mode_action())
                 return None
@@ -5691,8 +5692,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
             _record_manual_release(result, pinned_override)
 
-            solve_gate.solve_finished(solve_gate.gate_for(self), result)
-            issues.note_shortened(self.hass, self.entry.entry_id, solve_gate.gate_for(self).shortened)
+            solve_gate.solve_finished(gate, result)
+            issues.note_shortened(self.hass, self.entry.entry_id, gate.shortened)
             self._optimization_result = replace(result, solve_band=record.band.as_dict())
             self._record_issued_forecast(solve_now, horizon, weather_meta)
             self._last_optimization = dt_util.now()
@@ -5732,9 +5733,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
             _LOGGER.info(
                 "Optimization complete: savings=%s%%, cost=%.2f, status=%s, dhw_enabled=%s, starts=%d, peak=%.1f kW",
-                result.savings_percentage,
-                result.predicted_cost,
-                result.status,
+                result.savings_percentage, result.predicted_cost, result.status,
                 ctx._thermal_params.dhw_enabled,
                 result.compressor_starts,
                 result.projected_peak_kw,
@@ -5744,18 +5743,18 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         except Exception as err:
             if solve_gate.worker_stopping(self.hass):
                 return "shutdown"  # the stop killed the worker; not a solve failure
-            solve_gate.solve_failed(solve_gate.gate_for(self), err, self._optimization_result is not None)
+            solve_gate.solve_failed(gate, err, self._optimization_result)
             _note_solve_failure(self, err)
             return "solve_failed"
         finally:
-            rerun = solve_gate.end_solve(solve_gate.gate_for(self))
+            rerun = solve_gate.end_solve(gate)
             if not self._entry_released:
                 self.async_update_listeners()
                 # #1754: a request during the solve re-runs it ONCE; skipped once the
                 # entry is released, dropped where a fixed mode superseded it (D1-s1-02).
-                if rerun and not solve_gate.mode_superseded(solve_gate.gate_for(self), self._mode):
+                if rerun and not solve_gate.mode_superseded(gate, self._mode):
                     await self.async_run_optimization()
-                await boost.keep_pace(self)
+                await boost.keep_pace(self.hass, self.entry.entry_id, gate)
     async def async_set_mode(self, mode: str, *, refresh: bool = True) -> None:
         """Set the operation mode, once a startup load has landed (R6)."""
         await self._accuracy_store.async_wait_for_read()

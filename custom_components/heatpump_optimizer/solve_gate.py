@@ -95,6 +95,8 @@ class SolveGate:
     worker_fallbacks: int = 0
     #: What this entry's solves took, and how many were killed (``work``).
     pace: work.Pace = work.Pace()
+    #: The pace this entry's store holds (``boost.keep_pace``).
+    pace_saved: work.Pace = work.Pace()
     #: Why the shortened solve now due is withheld, or "" (``work.refusal``).
     refused: str = ""
     #: A plan landed after the last main solve that failed.
@@ -214,10 +216,10 @@ def solve_finished(gate: SolveGate, result: Any) -> None:
     gate.shortened, gate.recovered = gate.shortened + 1 if result.work_dropped else 0, True
 
 
-def solve_failed(gate: SolveGate, error: BaseException, has_plan: bool) -> None:
+def solve_failed(gate: SolveGate, error: BaseException, plan: Any) -> None:
     """The main solve raised ``error``. Only the worker's own deadline counts as a kill.
 
-    With no plan to stand on, the shortened solve is due at once and not at the next cycle: once, as a
+    With no ``plan`` to stand on, the shortened solve is due at once and not at the next cycle: once, as a
     killed shortened one waits its turn, and in no house that is refused.
     """
     gate.recovered = False
@@ -225,7 +227,7 @@ def solve_failed(gate: SolveGate, error: BaseException, has_plan: bool) -> None:
         return
     was = gate.record.inputs.limits.work_budget
     gate.pace = work.after_timeout(gate.pace, was)
-    if not has_plan and was is None and not work.refusal(gate.record.params, gate.record.config, gate.record.inputs):
+    if plan is None and was is None and not work.refusal(gate.record.params, gate.record.config, gate.record.inputs):
         gate.rerun = True
 
 

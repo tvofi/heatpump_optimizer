@@ -525,25 +525,25 @@ def pace_kept(R, make_coord, plan) -> None:
     async def _keep(*paces):
         for pace in paces:
             _gate.gate_for(coord).pace = pace
-            await _boost.keep_pace(coord)
+            await _boost.keep_pace(coord.hass, coord.entry.entry_id, _gate.gate_for(coord))
 
     slow = _work.Pace(150000.0, 30.0, 2, 0, 5)
     saved = _boost._pace_store
     try:
-        _boost._pace_store = lambda _coord: _Store()
+        _boost._pace_store = lambda _hass, _entry_id: _Store()
         _asyncio.run(_keep(_work.Pace(150000.0, 300.0), _work.Pace(149000.0, 290.0)))
         never = list(written)
         _asyncio.run(_keep(slow, slow, _work.Pace(150000.0, 300.0), _work.Pace(150000.0, 310.0)))
         again = {}
         for name, held in (("slow", dict(written[0])), ("nothing", None), ("part", {"kills": 3})):
-            _boost._pace_store = lambda _coord, held=held: _Store(held)
+            _boost._pace_store = lambda _hass, _entry_id, held=held: _Store(held)
             fresh = make_coord(False)
-            _asyncio.run(_boost.restore_pace(fresh))
+            _asyncio.run(_boost.restore_pace(fresh.hass, fresh.entry.entry_id, _gate.gate_for(fresh)))
             again[name] = _gate.gate_for(fresh).pace
-        _boost._pace_store = lambda _coord: _Store(dict(written[0]))
+        _boost._pace_store = lambda _hass, _entry_id: _Store(dict(written[0]))
         running = make_coord(False)
         _gate.gate_for(running).pace = _work.Pace(1.0, 1.0)
-        _asyncio.run(_boost.restore_pace(running))
+        _asyncio.run(_boost.restore_pace(running.hass, running.entry.entry_id, _gate.gate_for(running)))
     finally:
         _boost._pace_store = saved
     R.check(
@@ -578,7 +578,7 @@ def pace_kept(R, make_coord, plan) -> None:
     wired._optimization_result = plan
     kept = (_boost._pace_store, mod.issues.note_shortened, _boost.away_mode.restore_override, _boost.restore, _boost.restore_room_source)
     try:
-        _boost._pace_store = lambda _coord: _Store(slow._asdict())
+        _boost._pace_store = lambda _hass, _entry_id: _Store(slow._asdict())
         mod.issues.note_shortened = lambda _hass, _entry, in_a_row: counts.append(in_a_row)
         _boost.away_mode.restore_override = _boost.restore = _boost.restore_room_source = _nothing
         _slow_cycles(wired, mod, ["ok", "kill", "ok", "ok"])

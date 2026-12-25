@@ -16211,7 +16211,7 @@ async def _src_previous_run():
     await coord._dhw_learner.async_save_draws()
     await coord._async_save_manual_plan()
     await _fr_ds.async_save_record(_fr_ds.record_for(coord))
-    await _src_boost._pace_store(coord).async_save({"need": 150000.0, "speed": 30.0, "kills": 1, "row": 0, "waited": 2})
+    await _src_boost._pace_store(coord.hass, coord.entry.entry_id).async_save({"need": 150000.0, "speed": 30.0, "kills": 1, "row": 0, "waited": 2})
 
 
 def _src_restart(disk, *, race, refresh=True, only=None):
