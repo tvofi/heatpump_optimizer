@@ -473,6 +473,7 @@ Text in parentheses before or after a quote says what it answers or binds.
 - 2026-12-25: "At round end, same as last round"
 - 2026-12-25: "Archives of past work history should not be classified as dead"
 - 2026-12-25: "Also look for dead documents that should be cleaned up"
+  (answered by the later ruling below on the first 2).
 - 2026-12-25, on hung cloud test seats: "Stop them, you may always do that when
   you need."
 - 2026-12-24: "Remember that the planner architect can plan refactorings and
@@ -504,8 +505,6 @@ Text in parentheses before or after a quote says what it answers or binds.
   investigation of the AI assistant functionality, so that it makes full use of
   all useful available data to enable the user to set an optimal configuration
   for their install, in general, absolutely not only tied to combi tanks"
-  (orchestrator's reading: nothing of the assistant is built before he has
-  decided on the report).
 - 2026-12-25: "Also, you have many seats ongoing (not a problem per se), please
   make sure their tasks are not overlapping or redundant"
   (orchestrator's reading: before a job is published its files and its question
@@ -514,20 +513,22 @@ Text in parentheses before or after a quote says what it answers or binds.
 - 2026-12-25 (`R12-OWNER-NIGHT-MINIMUM`): "If the planner allows the same colder
   temperature today at night for everyone and that is intended, make that offset
   configurable."
+- 2026-12-25 (`R12-OWNER-NIGHT-MINIMUM`): "This depends on your settings. ...
+  It should only behave that way if configured that way"
 - 2026-12-25, answers to seven numbered questions: "1. Yes. 2. Yes. 3. Yes, it
   can also suggest figures based on sensor data, if possible and truly helpful.
   4. Yes, in those conditions. 5. Go by your recommendation. 6. Yes. 7. Show me
-  the list first." What they decide, by number: (1) a new group
-  `R12-OWNER-ASSISTANT-GUIDE`, part 1 (a weekly set-up check in the house and a
-  page of outcomes, no model); (2) part 2 (the model turns the user's words into
-  set-up answers and explains findings); (3) it may suggest figures from sensor
-  data only where truly helpful, and part 3 (trying values for price against
-  comfort) only if the ten-house test and the time on a small computer hold;
-  (4) the policy texts of `R12-CLASS-CLOSE-GOV` (simplicity, model routing), the
-  round playbook, the merge method and the Cursor removal may merge after an
-  approving review without tvofi reading them first, under mandate 7995383668;
-  (6) tank in tank ships as an option once the design is approved; (7) dead
-  documents: the list first, nothing deleted before.
+  the list first." What they decide, by number: (1) the assistant's first step
+  (a set-up check in the house and a page of outcomes, no model) is built this
+  round, in a new group `R12-OWNER-ASSISTANT-GUIDE`; (2) the program may read
+  its own sensors' history once a week, inside the house; (3) the assistant may
+  also suggest figures from sensor data where possible and truly helpful;
+  (4) trying values for price against comfort only if the ten-house test and the
+  time on a small computer hold; (5) tank in tank ships as an option once the
+  combi design is approved; (6) the policy texts of `R12-CLASS-CLOSE-GOV`
+  (simplicity, model routing), the round playbook and the merge method may merge
+  after an approving review without tvofi reading them first, under mandate
+  7995383668; (7) dead documents: the list first, nothing deleted before.
 - 2026-12-25 (`R12-OWNER-ASSISTANT-GUIDE`): "Have the AI do things where it is
   truly helpful. Anything that can be made mechanically should be mechanical. I
   would, however, want it to be able to point out likely misconfigurations, such
@@ -547,6 +548,14 @@ Text in parentheses before or after a quote says what it answers or binds.
 - 2026-12-25: "Changed my mind on the cursor rules, they stay. Both antigravity’s
   and cursors general rules should be generated mechanically from the canonical
   Claude rules, and only platform specific details are added by that platform"
+- 2026-12-25: "I expect you to file issues on them wired to the group that
+  closes them as per the rule" (orchestrator's reading: a fault found in released
+  code gets its issue, named under the group that closes it, in the same turn as
+  its owner).
+- 2026-12-25: "prioritize cloud runs, local runs and ci based on the existing
+  priority rules and your sound judgement"
+- 2026-12-25, night order renewed: "While I'm away, you make sound decisions
+  yourself in my place, based on the recommendations"
 
 ## Superseded, spent or expired
 
