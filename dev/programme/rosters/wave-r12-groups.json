@@ -1873,7 +1873,7 @@
     "branch": "handoff/r12-fix-actuation-feedback-p1",
     "commit": "d3cb080479f2160a16a0ce7a7cdfcaa0eff27a13",
     "last_step": null,
-    "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then designer after the plan review and the owner's approval",
+    "next_step": "Place (coordinator, 2026-12-25): cycle-mean-draw ea7c31a7 is in batch F ac02a021 (rebased).",
     "note": "Scope is part 1 only (coordinator, 2026-12-25 06:26Z): handoff/r12-fix-actuation-feedback-p1 at d3cb080479f2160a16a0ce7a7cdfcaa0eff27a13 (merge verdict 19:49Z, 24 December) lands in batch E. Part 2 (the power loop) stops in round 12 and is a round 13 carry; today\u2019s pump rule stays. #4402, #4403 and #4747 stay open. Groups ordered after this one wait for part 1 only. Part 1b (mean draw of the cycle): handoff/r12-fix-cycle-mean-draw a038757e1c262a0cbced0b0100c359b290150371. Verdict audit 25 December, batch E body source: d3cb0804 probe/pre-actuation-feedback-p1-d3cb0804-local: merge unless said. Fix review 2026-12-25: merge for ea7c31a7c2 (probe/pre-cycle-mean-draw-ea7c31a7-local bbcb9d6fb2), joins batch E; two open notes carried to R12-CLASS-CLOSE-PRODUCT."
    },
    "prework": {
@@ -6752,9 +6752,6 @@
     4927
    ],
    "fixes": [
-    4926,
-    4927,
-    4928,
     4929,
     4930,
     4931
@@ -6923,7 +6920,8 @@
     "Issues for the released defects in the carry of 25 December: (a) is #4926 (tank heat loss edit ignored), (b) is #4927 (house, upper and lower heat loss edit taken back), (c) is #4928 (window area, solar gain, orientation multiplied by the old share); (d), the statistics reader, has no issue and stays a carry. Correction to that carry: the heat loss law is deliberate since #86 (_reanchor_heat_loss), so the repair weighs 'an edit restarts the learning' against that decision, keeps the regression test of #86 green, and makes the options page and the action set_thermal_parameters give the same result.",
     "Part 2 owns when price tiles and the fuse adviser may run on a slow machine (admission, repetition, tile text); keep the measure of slowness in one function so the fallback's Pace can replace it. A cap at or above what the pump can draw is no cap, so the steady pair solves once (probe/diag-r12-d1-speed 8e9bc8a0b5): build that after part 2 lands, same file.",
     "Part 4: #4929 (radiator loop return judged by the floor limit) and #4930 (floor return notice raised during a hot-water run), released in v11.2.0; build owner fix-r12-class-close-product-p4; the issues' Done-when lists are its checks and its body closes both (if the outside learn-freeze repair already covers the hot-water case, the closing line goes there).",
-    "Carries with no live group, routed here 2026-12-25 (read the verdict for the text):\n- v/4864 (R11-CARRY-MACHINERY-CHECK): tools/audit/seat/review_packet.py unread_state() builds its path from git() output not stripped.\n- probe/rev-4857-bd646d54 (R11-OWNER-COOLING-AUTORETURN): raw tank-minimum comparisons remain in supply_hold.tank_reason and boost._dhw_floor.\n- probe/rev-4857-bd646d54 (R11-SEAM-cycle-reporting): the local-time conversion of the return instant in away.comfort_lookup is unpinned.\n- probe/pre-4879-211b9612 (R12-SEAM-PLAN-BREACH-SURFACE): the release_modes note."
+    "Carries with no live group, routed here 2026-12-25 (read the verdict for the text):\n- v/4864 (R11-CARRY-MACHINERY-CHECK): tools/audit/seat/review_packet.py unread_state() builds its path from git() output not stripped.\n- probe/rev-4857-bd646d54 (R11-OWNER-COOLING-AUTORETURN): raw tank-minimum comparisons remain in supply_hold.tank_reason and boost._dhw_floor.\n- probe/rev-4857-bd646d54 (R11-SEAM-cycle-reporting): the local-time conversion of the return instant in away.comfort_lookup is unpinned.\n- probe/pre-4879-211b9612 (R12-SEAM-PLAN-BREACH-SURFACE): the release_modes note.",
+    "Part 3 1e6d966831: fix review merge (probe/pre-class-close-product-p3-1e6d9668-local 77c0aca299); it is in batch G 501571c2; its two note carries stay with this group."
    ],
    "wave": 12,
    "resume": {
@@ -8984,7 +8982,7 @@
     "branch": null,
     "commit": null,
     "last_step": null,
-    "next_step": "dispatch when its after edges have merged (revision 5)",
+    "next_step": "Place (coordinator, 2026-12-25): part 2 8e5be100 goes in the next tools batch, with c15-memo f407f540 if its review says merge.",
     "note": "revision 4: catch-up finder pass | move-finding #4700 from R12-SEAM-money-settlement (issues) | set-files files [\u2019tests/mutation_survivors.json\u2019, \u2019tests/mutation_budgets.json\u2019, \u2019tests/mutation_table.py\u2019] -> [\u2019tests/mutation_survivors.json\u2019, \u2019tests/mutation_budgets.json\u2019, \u2019tests/mutation_table.py\u2019, \u2019custom_components/heatpump_optimizer/scenario_savings.py\u2019, \u2019custom_components/heatpump_optimizer/scenario_offer.py\u2019, \u2019custom_components/heatpump_optimizer/room_source.py\u2019, \u2019tests/features_surface.py\u2019, \u2019tests/features_inputs.py\u2019] 2026-12-25: fix review merge at f4eb135aaa (part 1) (verdict e504777e0a); next tools batch, the selftest-seat group first. 2026-12-25: part 2 blocked at 24e881b964 (verdict cb53801f29, a test copies a production formula); repair claimed on sonnet. Part 3 after batches D2 and E. 2026-12-25: part 2 repaired at 8e5be10004; delta review queued. 2026-12-25: fix review merge of part 2 at 8e5be100 (verdict f28c23b9); joins the next tools batch after the one now closed (d731a13c)."
    }
   },
@@ -11498,7 +11496,7 @@
     "branch": "handoff/r12-move-m4-options-schema-r3",
     "commit": "d802c2075ef75e6b29db94c840bf29dded2b6eac",
     "last_step": null,
-    "next_step": "dispatch designer.md",
+    "next_step": "Place (coordinator, 2026-12-25): d802c207 goes behind the zone setup flow 3c0fa556, after D2 and combi part 0.",
     "pr": null,
     "note": "plan source: plan/r12 revision 11 (post-baseline); overlap admitted (R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-TEXT-docs-setup, R12-TEXT-comments-production, R12-NZONE-CONFIG-FLOW, R12-MOVE-M3-DUPLICATION, R12-SEAM-money-tariff-F, R12-SEAM-learners-admission-F, R12-SEAM-entry-config-F, R12-SEAM-services-repairs-F, R12-TEXT-act-wrong-first): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) 2026-12-25: refresh onto config-flow 8ddde99a handed off, handoff/r12-move-m4-options-schema-r2 3fa3a388d7; no review yet, it is refreshed once more on config-flow r3. 2026-12-25: delta review merge at d802c2075e (probe/pre-m4-options-schema-d802c207-local 1fa65edd); joins the batch its queue order names."
    },
@@ -12778,7 +12776,7 @@
     "branch": "handoff/r12-move-m6-solve-frame",
     "commit": "161aeadf7ce5f0a3d7fcedcfa6d4fe70f1da3dac",
     "last_step": null,
-    "next_step": "dispatch designer.md",
+    "next_step": "Place (coordinator, 2026-12-25): 161aeadf goes in batch E, after D2.",
     "pr": null,
     "note": "plan r12 revision 4; overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): plan revision 4 approved at 45dd8548; put to tvofi 2026-12-24, no answer within 5 minutes, recommendation taken under the ruling of 2026-11-15, logged by the orchestrator. With it: D10-s1-01 closed as kept (the optimization-interval setting stays); the two stricter merge rules of #4611 wait until after the round Merge verdict at 161aeadf (f1ce647a); stacked on D at 8846b940, joins after batch D. Joins batch E (coordinator, 02:14Z). Verdict audit 25 December, batch E body source: 161aeadf probe/pre-m6-solve-frame-161aeadf-local: merge unless said."
    },
@@ -12808,7 +12806,8 @@
     "stage": "handoff",
     "note": "overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): Owner group ahead of the text groups; they are ordered after behaviour changes Head 45a2f8b85663cc80a5a7d1a8ba4c2da4e7e5eed3 counts as merge and joins batch E: decided by the orchestrator in the owner\u2019s place, 2026-12-25 (review probe/pre-power-switch-on-stop-df511d10-local blocked only on the owner\u2019s confirmation; the owner answered yes on 24 December to the switch being turned back on at a stop). The D12 rows that cost at most 0.07 for a 15 minute stop and 1.67 for 8 hours are accepted and are named in the body with their numbers; no comfort or hot water is lost. The owner is to be told; taken out before a release if they say otherwise. Verdict audit 25 December, batch E body source: 45a2f8b8 reads blocked owner-confirmation: the body of E names it and it opens to merge only after tvofi\u2019s answer: merge unless said. As relayed by the coordinator: tvofi, 2026-12-25 about 08:33Z, \"Yes, the power switch cost is still OK\" (asked with: at most 0.07 for a 15-minute stop, 1.67 for eight hours, 21 of 73 setups dearer at a two-hour outage). The block owner-confirmation at 45a2f8b856 is lifted: the group counts as reviewed, joins batch E, and batch E no longer waits for the owner.",
     "branch": "handoff/r12-owner-power-switch-on-stop",
-    "commit": "45a2f8b85663cc80a5a7d1a8ba4c2da4e7e5eed3"
+    "commit": "45a2f8b85663cc80a5a7d1a8ba4c2da4e7e5eed3",
+    "next_step": "Place (coordinator, 2026-12-25): 45a2f8b8 is in batch F ac02a021 (rebased)."
    }
   },
   {
@@ -12956,7 +12955,7 @@
     "stage": "handoff",
     "branch": "handoff/r12-owner-card-modules",
     "commit": "390da1ca9183a6c5db13dda9c4fc7b7735fc7f17",
-    "next_step": "design job design-r12-owner-card-modules (the design starts now; the build waits for the three groups in after)",
+    "next_step": "Place (coordinator, 2026-12-25): 390da1ca goes behind the second card batch (card docs c530e75d), after D2.",
     "note": "overlap admitted (R12-TEXT-docs-mechanics, R12-NZONE-CARD-DOCS, R12-TEXT-comments-tests, R12-TEXT-card, R12-TEXT-verify-card): Plan deviation: added on the owner order 2026-12-25 00:26Z; owner tier; no edge to R12-NZONE-CARD-DOCS. Fixer queued 25 December stacked on c621c322a8 without waiting for the card-docs merge verdict (orchestrator: the open finding there is a test reach, no card code; the two fixers touch different files); it merges the repaired head before its handoff. Merge verdict at 390da1ca9183a6c5db13dda9c4fc7b7735fc7f17 (probe/pre-owner-card-modules-390da1ca-local): follows on the second card batch, behind D1."
    },
    "carry": [
@@ -13113,7 +13112,8 @@
     "Evidence from the published export of the one known live combi installation (attachment of #3529, 5 to 8 December): the combi option is switched OFF there; the user plans the one layered tank as two ordinary tanks, hot water 380 l on a top probe (median 48.2 C) and buffer 125 l on a bottom probe (median 27.4 C), no mixing valve, no hot-water windows, one floor circuit, on/off pump of at most 3.5 kW. This is the first candidate, already chosen by a user in practice. Reviewer 2 (ad0b3d92c76b) measures that split against combi on, on a layered plant, and gives the result to the designer. Binding: that running configuration keeps working unchanged, and a user who already has the two-tank set-up is never forced into another option.",
     "Second requirement from the orchestrator: in winter, with a small group fed straight from the store, hot water is missed (100 to 134 K*h) while the pump has 54 to 69 of 144 kWh to spare. The tap must be served with the idle pump as far as no room passes its maximum, decided by the solver\u2019s one objective and no constant (pricing the missed water alone sent the bath to 34-42 C). A layered store alone does not solve it. Release line (25 December): no stamp carries the zone set-up flow (R12-NZONE-CONFIG-FLOW) before this is solved.",
     "First measurement (one start, one day, no null yet; synthetic store): on a layered store that fits a live install, v11.2.0 planning it as two ordinary tanks (split volume, one probe each) keeps every room in band and hot water whole; with the combi option on the rooms fall 3.7 K under their minimum, 30.6 K*h, because the plan books nearly all heat as hot water, the arbiter turns that label into hot-water mode, and a pump with its own hot-water probe finds the top hot and stands still (46 kWh of planned heat refused). So the design needs two zones AND a label that says which zone the heat goes to. New FIRST question for the note: a PART 0, small and released ahead of the rest, that stops the released code from leaving rooms cold on a layered store with a pump mode entity; candidates: the hot-water step falls back to space heating when the top is already warm, or the option plans as two ordinary tanks. No special case per house; null: mixed stores and two ordinary tanks unchanged. A table over four starts, two climates and three layerings follows from reviewer 2 (ad0b3d92c76b).",
-    "Measured on a live install, published export (derived figures only): in hot-water mode with the top probe above set-point minus the pump\u2019s own hysteresis (4.0 K), the real pump stood still 400 of 454 minutes, 43 were the end of a charge begun lower, and it never heated the rooms; every charge in that mode began at or under that line. So part 0 has a physical criterion, the pump\u2019s own start line: a hot-water step commanded while the top is above it moves no heat."
+    "Measured on a live install, published export (derived figures only): in hot-water mode with the top probe above set-point minus the pump\u2019s own hysteresis (4.0 K), the real pump stood still 400 of 454 minutes, 43 were the end of a charge begun lower, and it never heated the rooms; every charge in that mode began at or under that line. So part 0 has a physical criterion, the pump\u2019s own start line: a hot-water step commanded while the top is above it moves no heat.",
+    "From handoff of the special-case audit judge (audit/r12-special-cases-judge): the COMBI list goes to the review of the combi store rebuild."
    ]
   },
   {
@@ -13354,6 +13354,57 @@
    "carry": [
     "tvofi, 25 December, verbatim, on the button that asks the model for tuning proposals: \"Yes, remove the button once the setup check replaces it\". In R12-OWNER-ASSISTANT-GUIDE: part 1 (set-up check and page of outcomes) and the removal of the button with everything that serves only it (prompt building, parse of the reply, service field, texts in six languages, docs, tests) land in ONE release, never the removal first; the design lists what goes and what the free-text part still uses; archscore before and after. A release line tells users what replaces it. Part 0 is only the 200-character fault, and only if the free text survives."
    ]
+  },
+  {
+   "lane": "IN",
+   "source": "user",
+   "wave": 12,
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "kind": "move",
+   "severity": "medium",
+   "group": "R12-MOVE-M8-LEARNER-STATE",
+   "size": "L",
+   "after": [
+    "R12-OWNER-CIRCULATION-PLANNING"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/coordinator.py"
+   ],
+   "brief": "Move M8, the learner state: design d412c22068 (design/r12-move-m8-learner-state), design review approve 0bd8ef38b2. Held on the merge of R12-OWNER-CIRCULATION-PLANNING and on simplify part P06 (no roster row yet). Opus: it cuts state shared by all learners.",
+   "resume": {
+    "stage": "not-started",
+    "note": "overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): Coordinator 25 December: the group has verdicts and issues and had no row."
+   },
+   "carry": [
+    "Ruling on M8-DR4 (coordinator, 2026-12-25): \"M8 starts on the merge of R12-OWNER-CIRCULATION-PLANNING; the edge is added. The move is scripted, so waiting costs a re-run, going first would make the other branch redo 21 functions by hand.\" M8-DR8 and M8-DR9 (the boundary check lets plain containers be changed): probe/design-review-r12-move-m8-d412c220-local 0bd8ef38b2."
+   ]
+  },
+  {
+   "lane": "IN",
+   "source": "user",
+   "wave": 12,
+   "issues": [],
+   "fixes": [
+    4926,
+    4927,
+    4928
+   ],
+   "findings": [],
+   "kind": "defect",
+   "severity": "medium",
+   "group": "R12-OWNER-LEARNED-EDITS",
+   "size": "M",
+   "after": [],
+   "files": [
+    "custom_components/heatpump_optimizer/dhw_learning.py"
+   ],
+   "brief": "Part 1 is #4926 (the issue is the spec; test first; dhw_learning.py and tests; starts now). Parts for #4927 and #4928 wait on R12-MOVE-M8-LEARNER-STATE and R12-OWNER-EMITTER-CONDUCTANCE.",
+   "resume": {
+    "stage": "in-progress",
+    "note": "overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): Coordinator 25 December: the group has verdicts and issues and had no row."
+   }
   }
  ]
 }
