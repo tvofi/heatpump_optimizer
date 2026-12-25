@@ -6,7 +6,7 @@ tree=ce69c976187bdd7b7645e6c7735f288183ff939c
 Planned commands (rc or NOT RUN):
   beat-job-rows rc=1 seconds=71
   throwaway-git-selftest rc=0 seconds=0
-  throwaway-git-check NOT RUN
+  throwaway-git-check rc=0 seconds=0
   ci-shards NOT RUN
   prepr-selftest NOT RUN
   doc-claims NOT RUN
