@@ -1,0 +1,15 @@
+lane plan: 4 lane(s) for 45 script(s), bound 4
+  lane 1 (1998.0s recorded): tests/entities.py, tests/edge.py, tests/validate.py, tests/debug_collect.py, tests/open_meteo.py
+  lane 2 (1997.9s recorded): tests/features.py, tests/dst_checks.py, tests/cycle_lane.py, tests/structure.py, tests/arch_score_head.py, tests/class_ratchet.py, tests/features_actuation.py, tests/assistant.py, tests/features_cycle.py, tests/golden.py, tests/typing_ruler.py, tests/frontend.py
+  lane 3 (1997.9s recorded): tests/stress.py, tests/boost_drift_replay.py, tests/optimality.py, tests/harness_headers.py, tests/features_model.py, tests/backtest.py, tests/features_inputs.py, tests/block_duty.py, tests/manual_plan.py, tests/deployment_shape.py, tests/boost_duration.py, tests/solar_alignment.py, tests/ha_contract.py
+  lane 4 (1997.9s recorded): tests/features_plan.py, tests/doc_claims.py, tests/arch_score.py, tests/plan_view.py, tests/card.mjs, tests/card_drift.mjs, tests/finite_boundary.py, tests/config_flow_steps.py, tests/features_surface.py, tests/layout.py, tests/guard_pins.py, tests/features_dhw.py, tests/wood_advisor.py, tests/env_drift.py, tests/md_tables.mjs
+  heavy slot: taken slot=1 label=derive-30707 expires_at=2026-12-25T09:03:03.648150+00:00
+lane plan: 4 lane(s) for 45 script(s), bound 4
+  lane 1 (1998.0s recorded): tests/entities.py, tests/edge.py, tests/validate.py, tests/debug_collect.py, tests/open_meteo.py
+  lane 2 (1997.9s recorded): tests/features.py, tests/dst_checks.py, tests/cycle_lane.py, tests/structure.py, tests/arch_score_head.py, tests/class_ratchet.py, tests/features_actuation.py, tests/assistant.py, tests/features_cycle.py, tests/golden.py, tests/typing_ruler.py, tests/frontend.py
+  lane 3 (1997.9s recorded): tests/stress.py, tests/boost_drift_replay.py, tests/optimality.py, tests/harness_headers.py, tests/features_model.py, tests/backtest.py, tests/features_inputs.py, tests/block_duty.py, tests/manual_plan.py, tests/deployment_shape.py, tests/boost_duration.py, tests/solar_alignment.py, tests/ha_contract.py
+  lane 4 (1997.9s recorded): tests/features_plan.py, tests/doc_claims.py, tests/arch_score.py, tests/plan_view.py, tests/card.mjs, tests/card_drift.mjs, tests/finite_boundary.py, tests/config_flow_steps.py, tests/features_surface.py, tests/layout.py, tests/guard_pins.py, tests/features_dhw.py, tests/wood_advisor.py, tests/env_drift.py, tests/md_tables.mjs
+  [08:33:03] record tests/features.py 
+  [08:33:03] record tests/entities.py 
+  [08:33:03] record tests/features_plan.py 
+  [08:33:03] record tests/stress.py 
