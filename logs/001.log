@@ -1,11 +1,3 @@
-  ok   a hot-water leg is held from the instant it starts (age 0) and released when exactly its 10-min minimum old
-  ok   a heating leg the plan keeps exactly the 10-min heating minimum is entered; null control, one kept 9 min is not, and the 30-min-old hot-water leg stays
-  ok   with a heating minimum of 0, heating is entered from an old hot-water leg though the plan's step holds hot water, at the step's start and 5 min into it
-  ok   #4401: an isolated both step lengthened to hot water 10, heating 5 (exactly SPLIT_MIN_MINUTES) splits at every one of 96 indices, never decided by the index's float noise; null control, a 12-min hot-water minimum (heating 3) serves whole hot water at every index
-  ok   #4401: a 5-min share computing 4.999999999999999, a 5-min heating remainder computing 4.999999999999998 and a 7.5-min second share computing 7.499999999999999 all split; null controls, a 4-min share, a 4-min remainder and a 6-min second share collapse; under() reads half the tolerance as no shortfall, twice it as one
-  ok   #4401: the planned hot-water run reads 20, 0 and 14.5 min from now at minutes 10, 30 (its end) and 45.5; allowed a minute late it reads 15 at 45.5 (the half minute of its own run past) and 19 at minute 12
-  ok   #4401: a both step after heating, its hot-water leg stretched to the 10-min minimum, is entered from heating 5 s into the step at every index 1..95 when a pass may land a tick late; null controls, with no lateness, a 6.67-min planned leg, or a pass 2 min in, it is entered at no index
-  ok   a step that loses 1/3 to the hot-water minimum and 0.8 to a stop leaves heating a share of 0, never negative; null control, a 0.2 stop leaves 1 - 1/3 - 0.2
   ok   a solve with no stop priced reads the minimum legs' availability (half of a merged both step's heating minutes gone); null control, the same solve with the options at 0 reads None, today's arrays
   ok   T2f, a frost hold standing at 00:01 over a hot-water leg 1 min old writes Heating at 00:01, not at 00:10 when the leg's minimum ends; null controls, the same re-solve with no hold keeps hot water to 00:10, and a hold over a leg already 10.5 min old writes Heating at once
 binary_sensor.pump_fault has reported a fault since 2026-01-09T23:50:30+00:00: the optimizer stops actuating the pump until it clears
@@ -398,3 +390,11 @@ No electricity price data available; skipping optimization until prices can be f
   ok   T7: with space blocked by the pump's mode the coil's all-off arm converges and, forced, ships in P1's caps
   ok   off-arm byte-identity on a coil: _co_optimize and the all-off loop run unchanged without pinned demand
   ok   a descended arm on a coil ships its own last self-priced round within both P1 caps (natural)
+  ok   a descended arm on a coil ships its own last self-priced round within both P1 caps (no buffer volume)
+  ok   a descended arm on a coil ships its own last self-priced round within both P1 caps (forced-on space pins)
+  ok   a descended arm on a coil ships its own last self-priced round within both P1 caps (clamped, priced stops)
+  ok   clamped, priced stops on a coil still converges within both P1 caps without switch adoption (loop A alone)
+  ok   a descended arm absorbs a warm-start space re-descent shift within both P1 caps
+  ok   a descended arm whose self-pricing rounds do not converge ships its last round, never withdrawn
+  ok   an adopted priced-switch candidate re-prices with its ban held and ships its own last round where it ranks lower; the candidate is priced at the incumbent's own walk
+  ok   and where the re-priced candidate ranks no lower, the incumbent's last round ships, its state restored
