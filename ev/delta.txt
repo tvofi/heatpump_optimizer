@@ -1,0 +1,3 @@
+ tools/audit/archscore/planted/redteam/56_dup_annotate_locals.py  | 2 +-
+ .../audit/archscore/planted/redteam/57_footprint_static_wrap.py  | 9 ++++++---
+ 2 files changed, 7 insertions(+), 4 deletions(-)
