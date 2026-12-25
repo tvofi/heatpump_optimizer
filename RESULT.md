@@ -76,7 +76,7 @@ self-test beat-job-rows rc=0 (60 s, logs/067.log)
 self-test selftest-absorb rc=0 (3 s, logs/068.log)
 self-test hooks-setup rc=0 (146 s, logs/069.log)
 self-test agy-local-ports rc=0 (2 s, logs/070.log)
-self-test throwaway-git-helper: NOT RUN
+self-test throwaway-git-helper rc=0 (0 s, logs/071.log)
 self-test merge-train: NOT RUN
 self-test carry-check-and-the: NOT RUN
 self-test pin-rule: NOT RUN
