@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_schedule.py:PlannedStop.flow RETURN_DEL e9b2f029",
+  "killed_by": "tests/features_model.py",
+  "old": "        return None if flow.all() else flow",
+  "reason": "Measured by the fixer on the span \"keeps the heat in the tank where the pump stands\" of tests/features_model.py, run alone on a mutated copy: RETURN_DEL (`pass`) took it from no failed check to at least one."
+}

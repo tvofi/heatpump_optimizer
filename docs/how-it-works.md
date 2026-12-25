@@ -728,7 +728,8 @@ Everything here is inert until configured or until evidence exists:
   the heat stays in the tank. It is forced on whenever any room is within 0.3 °C
   of the floor the plan currently holds (your minimum, or a lower away or
   holiday setback while one applies), or it is freezing outside. While it stands
-  behind such a tank, the learners that read the rooms wait.
+  behind such a tank, the learners that read the rooms wait, and the plan is made
+  with the water still for the hours it expects the pump to stand.
 
 ### Sharing the compressor
 

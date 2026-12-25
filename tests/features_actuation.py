@@ -7824,7 +7824,8 @@ _tp_plain = _tp_of("plain")
 _tp_two = _tp_of("two", two_zone_mode="on", lower_floor_temp_entity="sensor.lower", states={"sensor.lower": FakeState("23.5", unit="°C")})
 R.check("behind a proven tank the solve is told the stop: the zones that are read, no store without a fire, the buffer's ceiling",
         _tp_plain is not None and (_tp_plain.zones, _tp_plain.fired, _tp_plain.ceiling_c) == (("room_temp_trajectory",), None, 70.0)
-        and _tp_two is not None and _tp_two.zones == ("upper_temp_trajectory", "lower_temp_trajectory"), f"{_tp_plain} {_tp_two}")
+        and _tp_two is not None and _tp_two.zones == ("upper_temp_trajectory", "lower_temp_trajectory")
+        and _tp_of("two_lost", two_zone_mode="on").zones == ("upper_temp_trajectory",), f"{_tp_plain} {_tp_two}")
 _tp_same |= {"no pump": _tp_of("nopump", space_circulation_pump_entity=None), "outdoor lost": _tp_of("lost", states={"sensor.outdoor": FakeState("unavailable")}),
              "rooms lost": _tp_of("rooms", states={"sensor.indoor": FakeState("unavailable")})}
 R.check("null control: a solve in every row that stays as today is told nothing", set(_tp_same.values()) == {None}, f"{_tp_same}")

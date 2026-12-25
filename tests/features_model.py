@@ -11858,8 +11858,9 @@ R.check("the plan's own rooms say where the pump stands: from the top of the ban
         and _sf_flow(h={"temp_max_bounds": np.array([25.0] * 3 + [24.0] * 5)}) == [1.0] * 3 + [0.0] * 5, str(_sf_flow()))
 R.check("null control: a plan whose rooms never reach the top has no stand, and no second solve",
         _sf_flow(room_temp_trajectory=[23.9] * 9) is None)
-R.check("a target later in the day ends a stand now, and a listed room's own does too",
+R.check("a target later in the day, or early in the next, ends a stand now, and a listed room's own does too",
         _sf_flow(h={"comfort_targets": _sf_late}) == [0.0] * 5 + [1.0] * 3
+        and _sf_flow(h={"comfort_targets": np.array([23.0] + [21.5] * 7)}) == [0.0] * 5 + [1.0] * 3
         and _sf_flow(_sf_replace(_sf_stop, asked_c=22.5)) == [0.0] * 5 + [1.0] * 3, str(_sf_flow(h={"comfort_targets": _sf_late})))
 R.check("a fire's store is the plan's own: the wood tank where it models one, else the one tank that holds all its heat",
         [_sf_ps.PlannedStop.fired_track(p) for p in (_sf_params(True, wood_tank_configured=True), _sf_params(wood_tank_configured=True), _sf_params())]
@@ -11877,9 +11878,14 @@ R.check("frost, a floor and a hot fired store end it in the plan as they do in t
         and _sf_flow(_sf_replace(_sf_stop, fired="wood_temp_trajectory")) == [0.0] * 8)
 
 
+_sf_repaired = []
+
+
 def _sf_solve(flow_of, **limits):
     p = _sf_params()
     opt = _sf_opt.HeatPumpOptimizer(ThermalModel(p), _sf_opt.OptimizationConfig(horizon_hours=6.0, time_step_minutes=15))
+    repair = opt._repair_throttled_buffer_caps
+    opt._repair_throttled_buffer_caps = lambda weather, *a: (_sf_repaired.append(weather.space_flow), repair(weather, *a))[1]
     prices = np.where(np.arange(24) % 12 < 6, 0.5, 2.0)
     return opt.optimize(inputs=_sf_opt.SolveInputs(
         state=_sf_state(p), start_time=_sf_t0, flow_of=flow_of, limits=_sf_opt.SolveLimits(**limits),
@@ -11901,10 +11907,21 @@ R.check("the plan is asked once where the pump stands, on the plan made without 
         and _sf_told.buffer_temp_trajectory[-1] > _sf_today.buffer_temp_trajectory[-1] + 1.0
         and _sf_told.room_temp_trajectory[-1] < _sf_today.room_temp_trajectory[-1],
         str((_sf_calls, _sf_told.buffer_temp_trajectory[-1], _sf_today.buffer_temp_trajectory[-1])))
+R.check("the full tank's repair walks the plan with the water still too; null control: today's without a stand",
+        _sf_repaired[0] is None and _sf_repaired[1] is not None and not _sf_repaired[1].any(), str(_sf_repaired))
 R.check("null control: a plan with no stand in it ships as it was, and one pinned by hand is not asked",
         _sf_solve(lambda h, plan: None).power_schedule == _sf_today.power_schedule
         and _sf_solve(_sf_stand, space_pins=np.full(24, np.nan)).manual_pins_active
         and _sf_solve(_sf_stand, dhw_pins=np.full(24, np.nan)).manual_pins_active and len(_sf_asked) == _sf_calls)
+
+from heatpump_optimizer import manual_plan as _sf_mp
+
+_sf_pins, _sf_freed = np.array([0.0, 1.0, np.nan, 0.0]), set()
+_sf_mp.abandon_forced_off("space", _sf_pins, _sf_freed, 3)
+_sf_none = set()
+_sf_mp.abandon_forced_off("hot water", None, _sf_none, 3)
+R.check("a channel that no repair makes safe loses its forced-off pins alone, and one without pins has none to lose",
+        _sf_freed == {0, 3} and _sf_none == set() and [str(v) for v in _sf_pins.tolist()] == ["nan", "1.0", "nan", "nan"], str((_sf_pins, _sf_freed)))
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
 

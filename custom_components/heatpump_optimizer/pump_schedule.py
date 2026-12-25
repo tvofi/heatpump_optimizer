@@ -15,10 +15,11 @@ Two pumps, two very different risk profiles:
   driven, whenever any zone sits close to its comfort floor, and whenever
   it is freezing outside. It switches off only in slots that are provably
   idle AND warm; when in doubt, it runs. The pump is a loss-trimming
-  follower of the plan, never something the optimizer reasons about.
+  follower of the plan, never something the optimizer chooses.
   Behind a proven tank (:func:`tank_between`) one stop is added to that,
   and none removed: :func:`tank_stop` holds the pump while the rooms are
-  warm, planned heat or not, and the heat stays in the tank.
+  warm, planned heat or not, and the heat stays in the tank. The plan is
+  told where that stop will hold it (:meth:`PlannedStop.flow`).
 
 Every decision is a pure function; ``circulation`` actuates only on
 transitions, and only for entities the user explicitly configured.
