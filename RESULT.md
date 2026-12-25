@@ -80,7 +80,7 @@ self-test throwaway-git-helper rc=0 (0 s, logs/071.log)
 self-test merge-train rc=0 (78 s, logs/072.log)
 self-test carry-check-and-the rc=0 (0 s, logs/073.log)
 self-test pin-rule rc=0 (0 s, logs/074.log)
-self-test ci-prelude: NOT RUN
+self-test ci-prelude rc=0 (0 s, logs/075.log)
 self-test ci-shards: NOT RUN
 self-test gantt-and-verdict-audit: NOT RUN
 self-test survivor-list: NOT RUN
