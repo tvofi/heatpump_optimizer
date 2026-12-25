@@ -13,3 +13,6 @@
 1798206870 HB waits for done-ciproxy-d2-abl-cycle1
 1798207143 HB waits for done-ciproxy-d2-abl-cycle1
 1798207371 HB alive
+1798207419 HALT ended the run 13243
+1798207420 HALT ciproxy/d2-abl-cycle1 stays as the box published it, ee2975efecaf
+1798207420 DONE STOPPED: First push the cyc-*.jsonl and whatever d2_late/out holds to your result ref, then end now.
