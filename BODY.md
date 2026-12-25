@@ -1,6 +1,6 @@
-**Three card groups on batch C: the card states what it knows, the process view stands as a card of its own, and an open valve way has its pipe's colour.** R12-SEAM-card-visual-F, R12-OWNER-PROCESS-FLOW-CARD and R12-PROCESS-VALVE-COLOUR. tvofi approved the design on 2026-12-25.
+**Four card groups on batch C: the card states what it knows, the process view stands as a card of its own, and an open valve way has its pipe's colour.** R12-SEAM-card-visual-F, R12-OWNER-PROCESS-FLOW-CARD, R12-PROCESS-VALVE-COLOUR and part 1 of R12-MOVE-M5-CARD-SPLIT, which changes nothing a user sees. tvofi approved the design on 2026-12-25.
 
-One merge onto batch C at 5ea352d5243b89cec7eb167b090b9b2e8453c80e, then main at v11.0.8, then batch C's last line at 2d960d090165f03f968d9f9980b2b1939ec28733, no other commit. In the first merge every line it adds or removes against batch C is a line of the reviewed branch dec1f2eb21c85b3a0a2b6d2068c3b9f2385d73b4 against its own base f1745e2e51, in all 53 files, compared by script. Two conflicts were solved by hand: `tests/features_surface.py` got a section at its end from each side, both are kept; in the card file the version line stands beside the new card's two names, and reads 11.0.8. The first part of the card's split into modules is not in here.
+One merge onto batch C at 5ea352d5243b89cec7eb167b090b9b2e8453c80e, then main at v11.0.8, then batch C's last line at 2d960d090165f03f968d9f9980b2b1939ec28733, then the three commits of R12-MOVE-M5-CARD-SPLIT part 1. In the first merge every line it adds or removes against batch C is a line of the reviewed branch dec1f2eb21c85b3a0a2b6d2068c3b9f2385d73b4 against its own base f1745e2e51, in all 53 files, compared by script. Two conflicts were solved by hand: `tests/features_surface.py` got a section at its end from each side, both are kept; in the card file the version line stands beside the new card's two names, and reads 11.0.8. The first part of the card's split into modules is not in here.
 
 stacked on 2d960d090165f03f968d9f9980b2b1939ec28733 (batch C).
 
@@ -72,6 +72,14 @@ What changes for the user, in the Setup tab's Process view and in the process ca
 A filled way is never drawn pale: a way is open only where its pipe is drawn moving.
 
 
+### R12-MOVE-M5-CARD-SPLIT part 1
+
+**The card reads a published value and an entity's state in one place each.** Design `d7b6d60b4246`, reviewed at `234636260883dc03469743ed51e9451873fd8252`; its own body is `handoff-wip/r12-fix-m5-card-split-p1-body` at `339e3561dfe4`. A user sees no change.
+
+- Seven owners stand at the top of the card file: `isUnset`, `readNumber`, `hasNoState`, `stateNumber`, `planState`, `setupTopology` and `inputProblemAttrs`. Their hand-written copies are gone.
+- Its branch stands on batch D, and a merge would bring seven of batch D's groups here. So its own three commits are taken instead: `66417391a7c5`, `60783008d5db` and `234636260883`. Every changed line of the card and of `tests/card.mjs` equals the reviewed one, compared by script.
+- `tests/ci_budgets.json` records two lower counts, `card_clone_copies` 87 (108) and `card_rule_copies` 39 (72). `tests/ci_ratchet.py` measures both at this head; no row is above its budget.
+
 ## Behaviour per setup
 
 Of the process view and its card:
@@ -87,7 +95,7 @@ Of the process view and its card:
 
 ## Head
 
-`0a77906484a6c2c2a39196e42933ec50d8b266b9`, one merge base with batch C, 2d960d090165f03f968d9f9980b2b1939ec28733, and one with main, dc1c212439389e7d4ab7e29e49026b847fb2b64c. The groups' own heads, each with a review: ef96c477829c, d6aa05d97bb9, dec1f2eb21c8. Their figures below were taken there unless a line names this head.
+`465dacbe4cae704274de1877fcc5067626e21b25`, one merge base with batch C, 2d960d090165f03f968d9f9980b2b1939ec28733, and one with main, dc1c212439389e7d4ab7e29e49026b847fb2b64c. The groups' own heads, each with a review: 234636260883 (three commits taken over), ef96c477829c, d6aa05d97bb9, dec1f2eb21c8. Their figures below were taken there unless a line names this head.
 
 ## Mutation proof
 
@@ -203,6 +211,28 @@ Base 5f4e25bbdb, then head.
 ## Red checks
 
 pending-ci: gate. At this head the cloud record and the pins are ordered and not read yet. The first group's `tests / fast` red at b9de86c4 was the merged stack's: the unpinned total and one log-flood owner, both older than batch C's final head.
+
+**Batch B's commits lie under this head.** Each red on them is named and answered in its own body (#4918), and quoted here; "this head" in a line means batch B's.
+
+Every check that failed on a commit between main and this head, answered by name. Most ran on commits of the contained pull requests, the last on this one at `663c82dd84f4ed1196b5969c27a4129339192082`. The bodies of #4910, #4858, #4809, #4912, #4914, #4909 and batch A's give the job numbers and the longer readings.
+- `arch-score / arch-score`, at `1a9285d3` and `b1ba6677b1`: the bodies then had no line for `coord_footprint`. Answered under `## Architecture score`; no code change. The cheaper detector exists: `tools/audit/archscore/gate.py` with the body, minutes.
+- `governance / instrument-self-tests`, at `b779d7ff06`: `tools/audit/product_reads.py --self-test` wanted `price_model`, which got its first `log_held` site in #4809, in `HOLD_MODULES`. It is listed at this head. That self-test is the cheaper detector, it exists, seconds.
+- `governance / policy-docs`, at `8dfa1a74cb`, `f69199b5b8` and `663c82dd`: the job runs the base's copy of `tools/policy/field_coverage.mjs`, which refuses #4858's new budget rows until #4858's copy is on main. Nothing on a branch can turn it green, and it can be red here for that reason. The cheaper detector exists: this head's own copy of that program, which `graders-head-copy` runs.
+- `governance / wave-script`, at `c0d43e053a`, `1959104b`, `81a35b0c` and `c70ca3d1`: `UNRECORDED-BARRIER: N-instrument-locator`. It came from main with #4870 and #4904 repaired it; this head holds #4904. At `ffe2a716c7` its agreement step failed on a pin commit that lacked main's newer files; both agreement programs read ok there when run by hand. The cheaper detectors exist: `fold_ledger.py check` and the two agreement programs, seconds.
+- `tests / closures`: `UNDER-SCOPED` at `28028f372e` and at `f57c2603`, repaired by `closures-autofix`; `COPY-CLAIMED` at `e3bcf5b88e`, repaired by a rename. `closure.py no-copies` passes here. The cheaper detectors exist: `closure.py no-copies`, seconds, and `./tests/derive_closures.sh --single <script>`.
+- `tests / fast (3.14, 1/4)`, at `8b2ac2127f`: `tests/entities.py` on two owner and log-flood rows of #4809, fixed at `eb0e37a0bf`. At `459a8346896673f7eb0c73476d1fce1da76ff1b0`, "run.sh leases a FULL or stress run itself". The check's example of a script that needs no slot was `tests/structure.py`. With #4858's counters that script takes 129 s on GitHub's runner, against 34 s on main, and the closures job recorded 145.1 s; the limit is 69 s. So `tests/gate_lock.py` gives it a slot, which is right, and the example is now `tests/open_meteo.py`, 0.3 s. `tests/entities.py` is the cheaper detector in both cases; it exists.
+- `tests / fast (3.14, 2/4)`: at `c93e0369` the #4479 census in `tests/features_plan.py`, repaired by #4909 and green here, 13 of 13; at `8f4b36f271` a learner missing from a census in `tests/entities.py`, registered since; at `0b5224e682` a line count in `tests/features_frozen_budgets.json`, re-recorded since. The two scripts are the cheaper detectors; they exist.
+- `tests / fast (3.14, 3/4)`: the class ratchet, N-stale-step-actuation 31 over 30, whose enumerator #4873 repaired, and N-silent-zero 53 over 52, repaired by a log line; `tests/doc_claims.py` on an untyped parameter, typed since; `tests/features.py` at `8b2ac2127f`, two clock checks fixed at `eb0e37a0bf`. The cheaper detectors exist: `tests/class_ratchet.py`, about a minute, and `tests/doc_claims.py`.
+- `tests / fast (3.14, 4/4)`, at `ad1ea5dc9a`: the class ratchet, N-swallowed-failure 56 over 54, inherited from main and repaired there in `0c3dbf01`, which this head holds. `tests/class_ratchet.py` is the cheaper detector; it exists.
+- `tests / mutation`: added sites without a ledger row at the heads named in the items' bodies, and at `663c82dd84f4ed1196b5969c27a4129339192082` one, `climate.py:175`. It has its row at this head. The cheaper detector exists: `tools/pr/ci_predict.py --only mutation`, about a minute.
+- `tests / mutation-autofix`, at `9a8f8189` and `ad1ea5dc`: added sites a seat had still to answer; each has a row now. No cheaper detector exists than the measurement itself.
+- `tests / nightly-ha`, floor and stable, at `663c82dd84f4ed1196b5969c27a4129339192082`. `a4:failed`, `a4:unavailable`, `a4:buttons` and `a4:no_stale`: after the price source failed, 52 entities stayed available.
+  - Cause: the check, not the product. It got past the last good prices by serving a curve that had ended. Since `24dbb3def6` (#4489) such an answer is refused and the good prices stay, so the failure after it was rightly bridged. #4809's own runs did not start this job.
+  - Repair, in `tests/nightly_ha.py`: the source stays broken until the published prices have run out on Home Assistant's clock, and the ended curve is a check of its own, `a4:ended_refused`. A cheaper detector did not exist and does now: `tests/entities.py` walks a4 over the real price fetch, with a bridge that never ends as its control. It is red on the old walk.
+  - The other two of the six: `run:exit_status` repeats that the container ended with 1 because of a4. `log:no_integration_traceback`, on stable alone, is the test's own stack sampler that crashed (`RuntimeError: Unhandled frame owner -85`, from `RemoteUnwinder`). The scan counts a traceback when the package's name stands in the 40 lines after it. It can come again, and its log decides each time.
+- `tests / nightly-status`, at `663c82dd`, `0437a8e4`, `8fefed0c`, `f57c2603`, `b1ba6677` and `08e01e51`: it reports a failed nightly lane of main, not these changes, and is not a required check. No cheaper detector exists in a pull request.
+- `tests / replay`: at `a12036a4` `install-away.json: cycle_cost`, 0.2724 over 0.2503, where the loop was not slower but the ruler on that runner faster, 0.23 % more Python calls by count; the same row at `459a8346896673f7eb0c73476d1fce1da76ff1b0`, 0.2539 over 0.2503, 1 of 232 checks; at #4809's round 3 `synthetic-dhw-only.json: cycle_cost`, 2.3292 over 2.2742, on a runner that measures 2.2607 without that change. The cheaper detector exists for the first: the call count in `dev/audit/harnesses/r11_replay_loop_span.py`. None exists for the runner's own spread.
+- `tests / typing`: at `24dbb3def6` one `no-any-return`, fixed at `8b2ac2127f`; at `d78ba59519` one mypy error of #4842, gone since. The cheaper detector exists: `tests/typing_ruler.py --mypy`, about 14 s.
 
 ## Unpinned sites
 
