@@ -285,7 +285,6 @@ class ThermalParameters:
             if not np.isfinite(value) or value < POSITIVE_PARAM_FLOOR:
                 value = POSITIVE_PARAM_FLOOR
             setattr(self, name, value)
-        # After the floors above, which are the figures ``in_house`` splits.
         self.zone_groups = tuple(replace(
             g, thermal_mass_kwh_per_k=max(g.thermal_mass_kwh_per_k, THERMAL_MASS_FLOOR),
             slab_mass_kwh_per_k=max(g.slab_mass_kwh_per_k, THERMAL_MASS_FLOOR) if g.emitter_kind == "slab" else 0.0,

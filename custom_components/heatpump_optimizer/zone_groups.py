@@ -352,7 +352,8 @@ def in_house(groups: tuple[ZoneGroupSpec, ...], p: ThermalParameters) -> tuple[Z
     floor area, and its one inter-zone conductance over the pairs of zones by the
     product of their areas, so two zones get exactly the two-floor model's.
 
-    Groups that state their own figures are returned as they are.
+    Read once ``p`` has floored its own figures. Groups that state theirs are
+    returned as they are.
     """
     if not all(group.from_house for group in groups):
         return groups
