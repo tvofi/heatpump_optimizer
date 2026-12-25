@@ -1,3 +1,4 @@
 1798220886 INIT r12-ciproxy-d2-abl-bld9null
 1798221008 CKPT unshallow fetch and detached checkout started snapshot 9e73aa245436
 1798221030 HB waits for done-unshallow
+1798221316 CKPT checkout 807b05c verified; starting detached abl run snapshot 702f3d442a9d
