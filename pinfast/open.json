@@ -54,7 +54,9 @@
    "site": "custom_components/heatpump_optimizer/dhw_charges.py:394 CMP_BOUND",
    "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:cap_round CMP_BOUND 88a6bb74",
    "new": "return plan if plan.dhw_breach_cost < 0.0 or spent() else better(plan, solve())",
-   "passed": [],
+   "passed": [
+    "tests/features_dhw.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -80,7 +82,6 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
@@ -103,7 +104,9 @@
    "site": "custom_components/heatpump_optimizer/dhw_charges.py:411 CMP_BOUND",
    "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:repair_caps.spent CMP_BOUND 0adfe7b3",
    "new": "return evaluations() - first > CAP_REPAIR_WORK * first",
-   "passed": [],
+   "passed": [
+    "tests/features_dhw.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -129,7 +132,6 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
@@ -433,7 +435,9 @@
    "site": "custom_components/heatpump_optimizer/optimizer.py:2188 CLAMP_DROP",
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_held_at_limit CLAMP_DROP adc266b8",
    "new": "high = tank[1:] - (limit)",
-   "passed": [],
+   "passed": [
+    "tests/features_dhw.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -459,7 +463,6 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
@@ -483,13 +486,15 @@
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_held_at_limit GUARD_OFF 9580a368",
    "new": "if False:",
    "passed": [],
-   "crash": {},
+   "crash": {
+    "tests/features_dhw.py": "IndexError: list index out of range"
+   },
    "timed_out": [],
    "cannot_judge": [
     "tests/entities.py"
    ],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/features_dhw.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
@@ -508,7 +513,6 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
@@ -935,55 +939,6 @@
    "site": "custom_components/heatpump_optimizer/thermal_model.py:705 CLAMP_DROP",
    "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.buffer_store_max_c CLAMP_DROP 888f1bc1",
    "new": "return (self.buffer_charge_max_c) if combi else self.buffer_charge_max_c",
-   "passed": [],
-   "crash": {},
-   "timed_out": [],
-   "cannot_judge": [
-    "tests/entities.py"
-   ],
-   "why": "",
-   "table_says": "undecided",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/backtest.py",
-    "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
-    "tests/cycle_lane.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/edge.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/features_surface.py",
-    "tests/finite_boundary.py",
-    "tests/guard_pins.py",
-    "tests/harness_headers.py",
-    "tests/manual_plan.py",
-    "tests/optimality.py",
-    "tests/plan_view.py",
-    "tests/solar_alignment.py",
-    "tests/stress.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py",
-    "tests/validate.py",
-    "tests/wood_advisor.py"
-   ]
-  },
-  {
-   "site": "custom_components/heatpump_optimizer/thermal_model.py:2188 CLAMP_DROP",
-   "anchor": "custom_components/heatpump_optimizer/thermal_model.py:_combi_effectiveness CLAMP_DROP 6fbb4c48",
-   "new": "return (1.0) if eps >= COMBI_DHW_EFFECTIVENESS_FLOOR else COMBI_DHW_EFFECTIVENESS_FLOOR",
    "passed": [],
    "crash": {},
    "timed_out": [],
