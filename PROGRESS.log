@@ -49,3 +49,4 @@
 1798241533 HB waits for done-body
 1798241668 HB alive
 1798241745 HB waits for done-body
+1798241751 CKPT DONE a31ceba5b731e121c7322976317357964c9d0419 body ac41b2d8. floor_return_implausible during a known hot-water run: NO, not covered, slab_seed.judge raises it on the level alone. arch_score.py did not finish here (50 min), left to CI. snapshot e429be18fad2
