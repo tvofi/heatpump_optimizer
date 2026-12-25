@@ -79,3 +79,4 @@
 04:26:22 KILLED custom_components/heatpump_optimizer/optimizer.py:3422 BOOLOP by tests/features_model.py (20s): the horizon's room heat is padded with zero rows to the horizon, cut to it, however many its columns; None when all-zero or not a table
 04:27:59 harmless comment under tests/edge.py: LIVES 45s
 04:27:59 KILLED custom_components/heatpump_optimizer/optimizer.py:994 GUARD_OFF by tests/edge.py (36s): two-tank nulls KeyError: 'lower_floor_temperature'
+04:33:58 KILLED custom_components/heatpump_optimizer/optimizer.py:6184 GUARD_OFF by tests/features_model.py (36s): flat-price 1z valved: the settlement prices a tank charge at the COP of each kelvin it spans

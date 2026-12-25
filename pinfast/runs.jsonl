@@ -90,3 +90,8 @@
 {"site": "custom_components/heatpump_optimizer/optimizer.py:1353 CONST", "driver": "tests/edge.py", "seconds": 45.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/optimizer.py:3857 BOOLOP", "driver": "tests/features_surface.py", "seconds": 127.9, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/optimizer.py:3712 GUARD_OFF", "driver": "tests/config_flow_steps.py", "seconds": 47.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:3857 BOOLOP", "driver": "tests/config_flow_steps.py", "seconds": 48.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:1353 CONST", "driver": "tests/backtest.py", "seconds": 102.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:5890 GUARD_OFF", "driver": "tests/features_surface.py", "seconds": 129.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:3712 GUARD_OFF", "driver": "tests/features_actuation.py", "seconds": 103.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:6184 GUARD_OFF", "driver": "tests/features_model.py", "seconds": 36.4, "verdict": "killed", "detail": "flat-price 1z valved: the settlement prices a tank charge at the COP of each kelvin it spans", "rc": 1, "failed": 1, "ended_early": true}
