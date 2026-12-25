@@ -121,3 +121,5 @@
 06:11:33 KILLED custom_components/heatpump_optimizer/optimizer.py:1336 GUARD_OFF by tests/features_model.py (4s): the reference thermostat buys a buffer's loss above its room only: half a kelvin up costs 0.5 UA, below it nothing
 06:11:34 KILLED custom_components/heatpump_optimizer/optimizer.py:1303 GUARD_OFF by tests/features_model.py (26s): two-floor held state: steady where one circuit is capped or idle
 06:13:19 crash only custom_components/heatpump_optimizer/learner_progress.py:277 GUARD_OFF under tests/features_model.py: KeyError: 'zone_g1'
+06:13:34 KILLED custom_components/heatpump_optimizer/optimizer.py:3422 CMP_BOUND by tests/features_model.py (16s): the horizon's room heat is padded with zero rows to the horizon, cut to it, however many its columns; None when all-zero or not a table
+06:13:59 KILLED custom_components/heatpump_optimizer/optimizer.py:6184 GUARD_OFF by tests/features_model.py (25s): flat-price 1z valved: the settlement prices a tank charge at the COP of each kelvin it spans

@@ -104,6 +104,11 @@
     "old": "        return np.array(targets), np.array(lows), np.array(highs), (comfort, molds, lifts)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._deferred_energy_cost GUARD_OFF 46ca8087": {
+    "killed_by": "tests/features_model.py",
+    "old": "        if mixing_valve.buffer_modelled(p.several_zones, p.mixing_valve_mode):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._optimize_with_dhw.arm_through GUARD_OFF 55894dc1": {
     "killed_by": "tests/features_dhw.py",
     "old": "                if np.any(full):",
@@ -128,6 +133,11 @@
     "killed_by": "tests/features_model.py",
     "old": "    if isinstance(target, tuple) or model.params.several_zones:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_horizon_weather CMP_BOUND 6ed25668": {
+    "killed_by": "tests/features_model.py",
+    "old": "        if rk.ndim == 2 and np.any((rk := rk[:n_steps]) > 0.0):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if rk.ndim == 2 and np.any((rk := rk[:n_steps]) >= 0.0):`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
   },
   "custom_components/heatpump_optimizer/optimizer.py:_level_held_state.held_at BOOLOP 1b4f8e62": {
     "killed_by": "tests/guard_pins.py",
