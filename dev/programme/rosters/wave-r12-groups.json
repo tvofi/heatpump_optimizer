@@ -9407,7 +9407,7 @@
     "commit": "82b033b48a44e8c6d75f972cd185942fea66e6a0",
     "last_step": null,
     "next_step": "dispatch when its after edges have merged (revision 7)",
-    "note": "revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room)"
+    "note": "revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room) Merge verdict at c530e75d38cab4a3b7cd340d8b4005b6c9069296 (probe/pre-nzone-card-docs-c530e75d-local). Coordinator, 25 December: with M5 parts 2 to 4 it is its own second card batch, stacked on batch D\u2019s final head and opened right behind D, not waiting for E; R12-OWNER-CARD-MODULES follows on it. Only a part that reads something batch E alone brings goes with E."
    }
   },
   {
@@ -10950,7 +10950,7 @@
     "last_step": null,
     "next_step": "dispatch fixer.md; merge after #4887",
     "pr": null,
-    "note": "plan source: plan/r12 plan move 2026-12-23, late finding; overlap admitted (R12-TEXT-comments-tooling): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2)"
+    "note": "plan source: plan/r12 plan move 2026-12-23, late finding; overlap admitted (R12-TEXT-comments-tooling): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) Merge verdict at 35456b78f33bf9b38ccff489d4f4340f9d4c042f (probe/pre-gov-inherited-red-35456b78-local): joins the tools batch, no pull request of its own; body on handoff-wip/gov-inherited-red-body."
    },
    "gates_finders": false,
    "prework": {}
