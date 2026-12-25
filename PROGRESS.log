@@ -3,3 +3,4 @@
 1798208032 HB alive
 1798208048 CKPT checked out adef6f2; probe ref fetched; reading CI env before the detached abl run snapshot 79289a7e8ae2
 1798208063 CKPT abl run started detached (d2_late/run.sh abl python3 S 2 main piping pipejoff); waiting snapshot 1afdf23936eb
+1798208071 HB waits for done-abl-slab
