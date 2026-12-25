@@ -1,3 +1,4 @@
 1798233506 INIT r12-ciproxy-d2-1a1ffae6-gate-3of4
 1798233514 HB alive
 1798233638 CKPT unshallow fetch running in background; whole.py and wait_for.sh fetched snapshot a858f7a71eb2
+1798233673 CKPT gate 3/4 run started detached, log in home snapshot 1ce36a301b1b
