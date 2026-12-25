@@ -1,0 +1,161 @@
+diff --git a/tools/audit/seat/ci_priority.py b/tools/audit/seat/ci_priority.py
+index e172287714..94f4c4af4f 100644
+--- a/tools/audit/seat/ci_priority.py
++++ b/tools/audit/seat/ci_priority.py
+@@ -194,6 +194,21 @@ def _self_test() -> int:
+     check("a dropped never_cancel floor member is refused", refused({"never_cancel": ["main-push"]}, "never_cancel"))
+     check("a dropped never_pause floor member is refused", refused({"never_pause": ["main-push", "cp-hotfix"]}, "never_pause"))
+     check("a reordered order that demotes main-push is refused", refused({"order": ["cp-hotfix", "main-push", "tier1", "instrument"]}, "order"))
++    whole = ("not an object", "missing", "unreadable", "gh api")
++    def why(call):
++        try:
++            call()
++        except (SettingError, SystemExit) as e:
++            return str(e)
++        return ""
++    check("a setting that is no object is refused", whole[0] in why(lambda: check_setting([])))
++    check("a wrong type is refused", "wrong type" in why(lambda: check_setting({**S, "order": 3})))
++    check("a missing knob is refused", whole[1] in why(lambda: check_setting({k: v for k, v in S.items() if k != "order"})))
++    check("an order of other tiers is refused", "exactly" in why(lambda: check_setting({**S, "order": ["main-push"]})))
++    check("another tiebreak set is refused", "tiebreak: must name" in why(lambda: check_setting({**S, "tiebreak": []})))
++    check("an unknown tier in a floor is refused", "unknown tier" in why(lambda: check_setting({**S, "never_pause": [*S["never_pause"], "zz"]})))
++    check("a non-positive savings floor is refused", "positive" in why(lambda: check_setting({**S, "major_savings_h": 0})))
++    check("an unreadable setting file is refused", whole[2] in why(lambda: load_setting("/nonexistent/setting.json")))
+     qroster = {"groups": [{"group": "CPG", "resume": {"branch": "fix/cp"}, "class": "instrument"},
+                           {"group": "LOW", "resume": {"branch": "fix/low"}, "class": "instrument"}]}
+     qruns = [{"id": 1, "head_branch": "fix/cp", "created_at": "2026-11-11T20:00:00Z"},
+diff --git a/tools/audit/seat/mutant_run.py b/tools/audit/seat/mutant_run.py
+index 70bafca3f7..8720a5dfc7 100644
+--- a/tools/audit/seat/mutant_run.py
++++ b/tools/audit/seat/mutant_run.py
+@@ -630,20 +630,36 @@ def gone_names(rel: str, base_line: str, head_src: str, rev_root: Path) -> list[
+     return out
+ 
+ 
++def _shape(text: str) -> str | None:
++    """The file's code: its ast without docstrings, positions or comments. None where it does not parse."""
++    try:
++        tree = ast.parse(text)
++    except (SyntaxError, ValueError):
++        return None
++    for n in ast.walk(tree):
++        if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and ast.get_docstring(n) is not None:
++            n.body = n.body[1:] or [ast.Pass()]
++    return ast.dump(tree)
++
++
+ def _revert_mutants(rel: str, src: str, lines: list[str], pairs: dict[int, str], skip: set[int], rev_root: Path) -> list[tuple]:
+     """LINE_REVERT: each 1:1-modified line restored to its base text, so the fix itself is a candidate
+     mutant. A comment-, whitespace- or docstring-only change draws none; a revert whose base text names
+     a module attribute the head no longer defines is HAND-OWED (text None), never run."""
+     out = []
++    head = _shape(src)
+     for n, old in sorted(pairs.items()):
+-        if n in skip or n > len(lines) or _code(old) == _code(lines[n - 1].rstrip("\r\n")):
++        if n in skip or n > len(lines):
++            continue
++        raw = lines[n - 1]
++        text = "".join(lines[: n - 1]) + old + raw[len(raw.rstrip("\r\n")):] + "".join(lines[n:])
++        shape = _shape(text)
++        if shape is not None and shape == head:
+             continue
+         gone = gone_names(rel, old, src, rev_root)
+         if gone:
+             out.append((rel, n, "LINE_REVERT", None, old.strip() + "  [HAND-OWED: names " + ", ".join(gone) + ", gone at the head]"))
+             continue
+-        raw = lines[n - 1]
+-        text = "".join(lines[: n - 1]) + old + raw[len(raw.rstrip("\r\n")):] + "".join(lines[n:])
+         try:
+             compile(text, rel, "exec")
+         except (SyntaxError, ValueError):
+diff --git a/tools/audit/seat/orchestrator_tick.py b/tools/audit/seat/orchestrator_tick.py
+index 75adb1f9eb..e792e606b8 100644
+--- a/tools/audit/seat/orchestrator_tick.py
++++ b/tools/audit/seat/orchestrator_tick.py
+@@ -6253,7 +6253,7 @@ def main() -> int:
+              roster_ref=a.roster_ref, roster_path=a.roster_path,
+              mandate_id=a.mandate_id,
+              mandate_since_days=a.mandate_since_days,
+-             stall_hours=a.stall_hours, behind_max=a.behind_max,
++             stall_hours=a.stall_hours, grace_hours=a.grace_hours, behind_max=a.behind_max,
+              carry_last=a.carry_last, fired_log=a.fired_log, payload_dir=a.payload_dir)
+     rep = t.run(only)
+     print(json.dumps(rep, indent=1) if a.json else render(rep))
+diff --git a/tools/audit/seat/selftest_wiring.py b/tools/audit/seat/selftest_wiring.py
+index 8ed7020284..7f345ec78b 100644
+--- a/tools/audit/seat/selftest_wiring.py
++++ b/tools/audit/seat/selftest_wiring.py
+@@ -37,6 +37,7 @@ scripts: an instrument with no entry at all is outside it.
+ """
+ from __future__ import annotations
+ 
++import ast
+ import contextlib
+ import io
+ import re
+@@ -51,6 +52,9 @@ SELF_TEST_RE = re.compile(r"--self-test|self-test\)")
+ RUN_RE = re.compile(r"^(?P<indent>\s*)(?:-\s+)?run:\s*(?P<rest>.*)$")
+ COMMENT_RE = re.compile(r"(?:^|(?<=\s))#.*$")
+ INDEX = f"{SEAT}/INSTRUMENTS.md"
++CODE = (".py", ".sh", ".mjs")
++CONTROL_RE = re.compile(r"self_?test|_mutants\.|_drive\.")
++DEV_RE = re.compile(r"\bdev/[\w./-]+\.(?:py|sh|mjs)\b")
+ ENTRIES = f"{SEAT}/instruments"
+ INDEX_RE = re.compile(
+     r"^- \[`(?P<name>[^`]+)`[^\]]*\]\((?P<target>instruments/[^)]+\.md)\) — ",
+@@ -70,6 +74,39 @@ def self_testing(root: Path) -> list[str]:
+     return out
+ 
+ 
++def code_text(p: Path) -> str:
++    """A file's text without comments; a Python file's string constants and names without docstrings."""
++    text = p.read_text(errors="replace")
++    if p.suffix != ".py":
++        mark = r"(?:^|(?<=\s))//.*$" if p.suffix == ".mjs" else r"(?:^|(?<=\s))#.*$"
++        return re.sub(mark, "", text, flags=re.M)
++    try:
++        tree = ast.parse(text)
++    except SyntaxError:
++        return text
++    for n in ast.walk(tree):
++        if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and ast.get_docstring(n) is not None:
++            n.body = n.body[1:] or [ast.Pass()]
++    return ast.unparse(tree)
++
++
++def controls(root: Path) -> tuple[list[str], list[str]]:
++    """(executed dev/ scripts with a self-test, control files under tools/ with no self-test spelling that nothing loads)."""
++    code = {p.relative_to(root).as_posix(): code_text(p) for p in sorted((root / TOOLS).rglob("*"))
++            if p.is_file() and p.suffix in CODE and "__pycache__" not in p.parts}
++    dev = sorted({m for t in code.values() for m in DEV_RE.findall(t)
++                  if (root / m).is_file() and SELF_TEST_RE.search((root / m).read_text(errors="replace"))})
++    bare = []
++    for f in code:
++        name, stem = Path(f).name, Path(f).stem
++        if not CONTROL_RE.search(name) or SELF_TEST_RE.search((root / f).read_text(errors="replace")):
++            continue
++        load = re.compile(rf"\bimport {stem}\b|\bfrom {stem}\b|\b(?:python3|bash|sh|node)\b[^\n]*\b{re.escape(name)}\b")
++        if not any(g != f and (load.search(t) or g.endswith(".py") and re.search(rf"\b{re.escape(name)}\b", t)) for g, t in code.items()):
++            bare.append(f)
++    return dev, bare
++
++
+ def run_lines(workflow: str) -> list[str]:
+     """Every line of every `run:` value, comments removed."""
+     out: list[str] = []
+diff --git a/tools/ci/selftest_scope.py b/tools/ci/selftest_scope.py
+index fa96729ad3..5ecdb9c5dc 100644
+--- a/tools/ci/selftest_scope.py
++++ b/tools/ci/selftest_scope.py
+@@ -1315,6 +1315,11 @@ def self_test(wrapper: Path = ROOT / WRAPPER, workflow: Path = ROOT / WORKFLOW)
+         passed, failed = passed + ok, failed + (not ok)
+         print(f"  {'ok  ' if ok else 'FAIL'} {name}")
+ 
++    with tempfile.TemporaryDirectory() as d:
++        p = Path(d, "s.sh"); p.write_text("false\ntrue\n")
++        env = {k: v for k, v in os.environ.items() if k != "SELFTEST_TRACE"}
++        ck("the untraced wrapper stops at a step's first failing command", subprocess.run(["bash", str(wrapper), str(p)], env=env).returncode != 0)
++
+     wf = (
+         "jobs:\n"
+         f"  {JOB}:\n"
