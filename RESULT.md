@@ -138,7 +138,7 @@ expected scripts:
 130-Show-the-supervised-beat-refusing-its-own-fixtures rc=1 seconds=0
 131-Show-the-PR-updater-delivery-row-sh-s-and-pr-args-sh-s-self-tests-refu rc=1 seconds=0
 132-Show-the-self-test-scope-tools-ci-selftest-scope-py-refusing-its-own-f rc=0 seconds=15
-133-Show-the-self-test-scope-refusing-each-mutant-of-its-trace-rules NOT RUN YET
+133-Show-the-self-test-scope-refusing-each-mutant-of-its-trace-rules rc=0 seconds=41
 134-Refuse-a-self-test-read-set-the-committed-table-misses NOT RUN YET
 135-Refuse-a-detached-self-test-whose-status-no-step-read NOT RUN YET
 
