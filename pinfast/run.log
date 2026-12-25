@@ -54,3 +54,4 @@
 02:06:53 unchanged tests/features_model.py: rc=0 failed=0 106s
 02:06:53 KILLED custom_components/heatpump_optimizer/coordinator.py:1181 CMP_BOUND by tests/features_model.py (100s): ... nine minutes and 1.5 h themselves are samples, a zero-length gap replays nothing
 02:06:53 KILLED custom_components/heatpump_optimizer/coordinator.py:1181 CMP_BOUND by tests/features_model.py (101s): ... nine minutes and 1.5 h themselves are samples, a zero-length gap replays nothing
+02:07:23 crash only custom_components/heatpump_optimizer/coordinator.py:8192 GUARD_OFF under tests/features_model.py: NameError: name 'reading' is not defined
