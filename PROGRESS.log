@@ -5,3 +5,4 @@
 1798239258 CKPT production repair committed; install-away replay of main and head running side by side; tests being written snapshot 70203665f389
 1798239522 HB alive
 1798239616 HB waits for done-away-n
+1798239951 HB waits for done-lane
