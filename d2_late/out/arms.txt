@@ -1,0 +1,122 @@
+== 125
+solve
+  off []                                 0 evaluations   0.33 s | price 1366.79 + 0, at main's warmth 568.42 | bill 45.38 kWh 35.2 missed 0.00 room 20.9..23.9 over 7.12
+  both []                               82 evaluations   1.38 s | price 1366.96 + 0, at main's warmth 568.59 | bill 46.86 kWh 36.6 missed 0.00 room 20.9..23.9 over 7.12
+  ships (the late plan)                 45 evaluations   0.28 s | price 94.29 + 0, at main's warmth 58.42 | bill 43.11 kWh 27.9 missed 0.00 room 20.7..23.1 over 0.72
+  as late as what it serves: True
+  late held, descent False              45 evaluations   0.28 s | price 94.29 + 0, at main's warmth 58.42 | bill 43.11 kWh 27.9 missed 0.00 room 20.7..23.1 over 0.72
+  late held, descent True               45 evaluations   0.30 s | price 94.29 + 0, at main's warmth 58.42 | bill 43.11 kWh 27.9 missed 0.00 room 20.7..23.1 over 0.72
+== 173
+solve
+  off []                                 0 evaluations   0.26 s | price 238.60 + 0, at main's warmth 70.24 | bill 28.74 kWh 21.8 missed 0.00 room 21.0..23.3 over 3.35
+  both []                               35 evaluations   0.42 s | price 238.60 + 0, at main's warmth 70.24 | bill 28.74 kWh 21.8 missed 0.00 room 21.0..23.3 over 3.35
+  ships (the late plan)                 40 evaluations   0.27 s | price 34.14 + 0, at main's warmth 34.14 | bill 27.72 kWh 17.6 missed 0.00 room 21.0..23.0 over 0.00
+  as late as what it serves: True
+  late held, descent False              40 evaluations   0.31 s | price 34.14 + 0, at main's warmth 34.14 | bill 27.72 kWh 17.6 missed 0.00 room 21.0..23.0 over 0.00
+  late held, descent True               40 evaluations   0.33 s | price 34.14 + 0, at main's warmth 34.14 | bill 27.72 kWh 17.6 missed 0.00 room 21.0..23.0 over 0.00
+== 177
+solve
+  off []                                 0 evaluations   0.28 s | price 31843.33 + 0, at main's warmth 14215.10 | bill 9.63 kWh 10.3 missed 0.01 room 21.0..27.4 over 86.00
+  both []                               42 evaluations   0.57 s | price 31843.33 + 0, at main's warmth 14215.10 | bill 9.63 kWh 10.3 missed 0.01 room 21.0..27.4 over 86.00
+  ships (the late plan)                 23 evaluations   0.27 s | price 30147.10 + 0, at main's warmth 13429.26 | bill 9.97 kWh 8.7 missed 0.00 room 21.0..27.3 over 82.88
+  as late as what it serves: True
+  late held, descent False              23 evaluations   0.28 s | price 30147.10 + 0, at main's warmth 13429.26 | bill 9.97 kWh 8.7 missed 0.01 room 21.0..27.3 over 82.88
+  late held, descent True               23 evaluations   0.32 s | price 30147.10 + 0, at main's warmth 13429.26 | bill 9.97 kWh 8.7 missed 0.01 room 21.0..27.3 over 82.88
+== 621
+solve
+  off []                                 0 evaluations   0.16 s | price 32077.19 + 0, at main's warmth 14326.72 | bill 14.69 kWh 11.3 missed 0.00 room 21.0..27.4 over 86.40
+  both []                               30 evaluations   0.31 s | price 32077.19 + 0, at main's warmth 14326.72 | bill 14.69 kWh 11.3 missed 0.00 room 21.0..27.4 over 86.40
+  ships (the late plan)                 24 evaluations   0.13 s | price 32008.61 + 0, at main's warmth 14294.95 | bill 14.75 kWh 9.6 missed 0.00 room 21.0..27.4 over 86.27
+  as late as what it serves: True
+  late held, descent False              24 evaluations   0.13 s | price 32008.61 + 0, at main's warmth 14294.95 | bill 14.75 kWh 9.6 missed 0.00 room 21.0..27.4 over 86.27
+  late held, descent True               24 evaluations   0.14 s | price 32008.61 + 0, at main's warmth 14294.95 | bill 14.75 kWh 9.6 missed 0.00 room 21.0..27.4 over 86.27
+== 685
+solve
+  off []                                 0 evaluations   0.30 s | price 1052.31 + 0, at main's warmth 331.04 | bill 35.49 kWh 25.5 missed 0.00 room 21.0..23.8 over 10.89
+  both []                               69 evaluations   0.84 s | price 1052.31 + 0, at main's warmth 331.04 | bill 35.49 kWh 25.5 missed 0.00 room 21.0..23.8 over 10.89
+  ships (the late plan)                 38 evaluations   0.22 s | price 423.98 + 0, at main's warmth 123.09 | bill 34.54 kWh 21.9 missed 0.00 room 21.0..23.4 over 5.55
+  as late as what it serves: True
+  late held, descent False              38 evaluations   0.22 s | price 423.98 + 0, at main's warmth 123.09 | bill 34.54 kWh 21.9 missed 0.00 room 21.0..23.4 over 5.55
+  late held, descent True               38 evaluations   0.24 s | price 423.98 + 0, at main's warmth 123.09 | bill 34.54 kWh 21.9 missed 0.00 room 21.0..23.4 over 5.55
+== 693
+solve
+  off []                                 0 evaluations   0.37 s | price 230.35 + 0, at main's warmth 64.57 | bill 23.81 kWh 16.7 missed 0.00 room 21.0..23.3 over 3.30
+  both []                               34 evaluations   0.54 s | price 230.35 + 0, at main's warmth 64.57 | bill 23.81 kWh 16.7 missed 0.00 room 21.0..23.3 over 3.30
+  ships (the late plan)                 38 evaluations   0.23 s | price 85.81 + 0, at main's warmth 35.76 | bill 24.20 kWh 15.0 missed 0.00 room 21.0..23.1 over 1.14
+  as late as what it serves: True
+  late held, descent False              38 evaluations   0.24 s | price 85.81 + 0, at main's warmth 35.76 | bill 24.20 kWh 15.0 missed 0.00 room 21.0..23.1 over 1.14
+  late held, descent True               38 evaluations   0.26 s | price 85.81 + 0, at main's warmth 35.76 | bill 24.20 kWh 15.0 missed 0.00 room 21.0..23.1 over 1.14
+== 287
+solve
+  off []                                 0 evaluations   0.55 s | price 876.11 + 0, at main's warmth 356.82 | bill 44.60 kWh 33.0 missed 0.00 room 20.9..23.7 over 5.37
+  both []                              299 evaluations   2.98 s | price 874.51 + 0, at main's warmth 356.29 | bill 46.15 kWh 35.0 missed 0.00 room 20.9..23.7 over 5.36
+  ships (the late plan)                 44 evaluations   0.34 s | price 56.46 + 0, at main's warmth 56.46 | bill 50.26 kWh 26.4 missed 0.02 room 20.5..22.8 over 0.00
+  as late as what it serves: True
+  late held, descent False              44 evaluations   0.36 s | price 56.46 + 0, at main's warmth 56.46 | bill 50.26 kWh 26.4 missed 0.02 room 20.5..22.8 over 0.00
+  late held, descent True               44 evaluations   0.38 s | price 56.46 + 0, at main's warmth 56.46 | bill 50.26 kWh 26.4 missed 0.02 room 20.5..22.8 over 0.00
+== h24
+solve
+  off []                                 0 evaluations   0.44 s | price 1023.78 + 0, at main's warmth 418.70 | bill 51.65 kWh 51.1 missed 0.00 room 20.9..22.1 over 6.63
+  both []                              764 evaluations   4.89 s | price 203.59 + 3607, at main's warmth 3710.69 | bill 43.72 kWh 46.8 missed 0.38 room 20.8..21.7 over 1.54
+  ships (the late plan)                 70 evaluations   0.35 s | price 66.22 + 0, at main's warmth 65.55 | bill 46.29 kWh 44.1 missed 0.00 room 20.6..21.3 over 0.02
+  as late as what it serves: True
+  late held, descent False              70 evaluations   0.35 s | price 66.22 + 0, at main's warmth 65.55 | bill 46.29 kWh 44.1 missed 0.00 room 20.6..21.3 over 0.02
+  late held, descent True               70 evaluations   0.37 s | price 66.22 + 0, at main's warmth 65.55 | bill 46.29 kWh 44.1 missed 0.00 room 20.6..21.3 over 0.02
+== h30
+solve
+  off []                                 0 evaluations   0.99 s | price 1655.43 + 77770, at main's warmth 78666.77 | bill 384.59 kWh 79.8 missed 2.81 room 20.9..22.4 over 7.34
+  both []                              506 evaluations   3.75 s | price 1552.36 + 116915, at main's warmth 117726.52 | bill 315.98 kWh 66.5 missed 4.19 room 20.9..22.4 over 7.22
+  both ['again', 'serve']               71 evaluations   0.81 s | price 1586.53 + 0, at main's warmth 827.85 | bill 340.40 kWh 70.9 missed 0.00 room 20.9..22.4 over 7.34
+  ships (the late plan)                121 evaluations   0.40 s | price 318.69 + 0, at main's warmth 318.69 | bill 284.35 kWh 50.1 missed 0.00 room 20.6..21.4 over 0.00
+  as late as what it serves: True
+  late held, descent False             121 evaluations   0.43 s | price 318.69 + 0, at main's warmth 318.69 | bill 284.35 kWh 50.1 missed 0.00 room 20.6..21.4 over 0.00
+  late held, descent True              121 evaluations   0.44 s | price 318.69 + 0, at main's warmth 318.69 | bill 284.35 kWh 50.1 missed 0.00 room 20.6..21.4 over 0.00
+== c0
+solve
+  off []                                 0 evaluations   0.24 s | price 288.23 + 18832, at main's warmth 18958.07 | bill 34.57 kWh 33.7 missed 1.88 room 20.9..21.6 over 2.05
+  both []                              667 evaluations   2.38 s | price 243.00 + 11926, at main's warmth 12034.03 | bill 33.06 kWh 30.4 missed 1.19 room 20.9..21.6 over 1.77
+  both ['again', 'serve']               84 evaluations   0.57 s | price 287.82 + 0, at main's warmth 122.12 | bill 28.73 kWh 28.5 missed 0.00 room 20.9..21.6 over 2.08
+  ships (the late plan)                 24 evaluations   0.08 s | price 37.40 + 0, at main's warmth 37.40 | bill 29.25 kWh 21.3 missed 0.00 room 20.6..21.0 over 0.00
+  as late as what it serves: True
+  late held, descent False              24 evaluations   0.08 s | price 37.40 + 0, at main's warmth 37.40 | bill 29.25 kWh 21.3 missed 0.00 room 20.6..21.0 over 0.00
+  late held, descent True               24 evaluations   0.09 s | price 37.40 + 0, at main's warmth 37.40 | bill 29.25 kWh 21.3 missed 0.00 room 20.6..21.0 over 0.00
+== c5
+solve
+  off []                                 0 evaluations   0.23 s | price 359.78 + 52731, at main's warmth 52927.88 | bill 107.87 kWh 33.7 missed 1.88 room 20.9..21.6 over 2.05
+  both []                              490 evaluations   1.91 s | price 304.55 + 56355, at main's warmth 56531.05 | bill 106.75 kWh 30.0 missed 2.01 room 20.9..21.6 over 1.70
+  both ['again', 'serve']               92 evaluations   0.44 s | price 415.64 + 0, at main's warmth 241.64 | bill 144.31 kWh 39.2 missed 0.00 room 20.9..21.7 over 2.13
+  ships (the late plan)                 24 evaluations   0.05 s | price 117.97 + 0, at main's warmth 117.97 | bill 111.80 kWh 21.3 missed 0.00 room 20.6..21.0 over 0.00
+  as late as what it serves: True
+  late held, descent False              24 evaluations   0.05 s | price 117.97 + 0, at main's warmth 117.97 | bill 111.80 kWh 21.3 missed 0.00 room 20.6..21.0 over 0.00
+  late held, descent True               24 evaluations   0.05 s | price 117.97 + 0, at main's warmth 117.97 | bill 111.80 kWh 21.3 missed 0.00 room 20.6..21.0 over 0.00
+== c8
+solve
+  off []                                 0 evaluations   0.22 s | price 128.06 + 52731, at main's warmth 52849.26 | bill 107.87 kWh 33.7 missed 1.88 room 20.9..21.6 over 0.19
+  both []                              314 evaluations   2.04 s | price 127.58 + 52731, at main's warmth 52848.78 | bill 107.39 kWh 30.7 missed 1.88 room 20.9..21.6 over 0.19
+  both ['again', 'serve']              109 evaluations   1.06 s | price 105.12 + 0, at main's warmth 95.47 | bill 84.65 kWh 28.8 missed 0.00 room 20.9..21.6 over 0.20
+  ships                                 24 evaluations   0.06 s | price 105.12 + 0, at main's warmth 95.47 | bill 84.65 kWh 28.8 missed 0.00 room 20.9..21.6 over 0.20
+  as late as what it serves: True
+  late held, descent False              24 evaluations   0.06 s | price 117.97 + 0, at main's warmth 117.97 | bill 111.80 kWh 21.3 missed 0.00 room 20.6..21.0 over 0.00
+  late held, descent True               24 evaluations   0.07 s | price 117.97 + 0, at main's warmth 117.97 | bill 111.80 kWh 21.3 missed 0.00 room 20.6..21.0 over 0.00
+solve
+  both ['serve']                       141 evaluations   0.77 s | price 106.78 + 0, at main's warmth 96.90 | bill 85.99 kWh 29.0 missed 0.00 room 20.9..21.6 over 0.20
+  ships                                 24 evaluations   0.06 s | price 106.78 + 0, at main's warmth 96.90 | bill 85.99 kWh 29.0 missed 0.00 room 20.9..21.6 over 0.20
+  as late as what it serves: True
+  late held, descent False              24 evaluations   0.06 s | price 117.97 + 0, at main's warmth 117.97 | bill 111.80 kWh 21.3 missed 0.00 room 20.6..21.0 over 0.00
+  late held, descent True               24 evaluations   0.06 s | price 117.97 + 0, at main's warmth 117.97 | bill 111.80 kWh 21.3 missed 0.00 room 20.6..21.0 over 0.00
+== c15
+solve
+  off []                                 0 evaluations   0.12 s | price 334.47 + 0, at main's warmth 171.28 | bill 81.13 kWh 28.4 missed 0.00 room 20.9..21.6 over 2.06
+  both []                              237 evaluations   1.26 s | price 259.26 + 0, at main's warmth 144.33 | bill 82.91 kWh 25.8 missed 0.00 room 20.8..21.5 over 1.55
+  ships (the late plan)                 24 evaluations   0.08 s | price 117.93 + 0, at main's warmth 117.93 | bill 111.44 kWh 21.2 missed 0.00 room 20.6..21.0 over 0.00
+  as late as what it serves: True
+  late held, descent False              24 evaluations   0.08 s | price 117.93 + 0, at main's warmth 117.93 | bill 111.44 kWh 21.2 missed 0.00 room 20.6..21.0 over 0.00
+  late held, descent True               24 evaluations   0.09 s | price 117.93 + 0, at main's warmth 117.93 | bill 111.44 kWh 21.2 missed 0.00 room 20.6..21.0 over 0.00
+== c17
+solve
+  off []                                 0 evaluations   0.12 s | price 172.51 + 0, at main's warmth 113.15 | bill 81.13 kWh 28.4 missed 0.00 room 20.9..21.6 over 0.92
+  both []                              440 evaluations   1.21 s | price 172.76 + 0, at main's warmth 113.27 | bill 81.17 kWh 26.7 missed 0.00 room 20.9..21.6 over 0.92
+  ships                                 24 evaluations   0.05 s | price 172.51 + 0, at main's warmth 113.15 | bill 81.13 kWh 28.4 missed 0.00 room 20.9..21.6 over 0.92
+  as late as what it serves: True
+  late held, descent False              24 evaluations   0.05 s | price 117.93 + 0, at main's warmth 117.93 | bill 111.44 kWh 21.2 missed 0.00 room 20.6..21.0 over 0.00
+  late held, descent True               24 evaluations   0.06 s | price 117.93 + 0, at main's warmth 117.93 | bill 111.44 kWh 21.2 missed 0.00 room 20.6..21.0 over 0.00
