@@ -34,9 +34,19 @@
     "old": "    return config if until is None else config.in_force_at(until - timedelta(days=1))",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/zone_solver.py:binding_view.bound RETURN_DEL b98136a4": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return picked",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/zone_solver.py:named_tracks RETURN_DEL 75a36b8d": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return named",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:ua_mean RETURN_DEL a9540009": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return sum(ua * own for ua, own in zip(losses, target)) / sum(losses)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }
