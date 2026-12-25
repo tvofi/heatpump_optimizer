@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/slab_seed.py:_slab_circuit BOOLOP 770af874",
+  "killed_by": "tests/features_surface.py",
+  "old": "    if slabs and state.zone_temperatures is not None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if slabs or state.zone_temperatures is not None:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

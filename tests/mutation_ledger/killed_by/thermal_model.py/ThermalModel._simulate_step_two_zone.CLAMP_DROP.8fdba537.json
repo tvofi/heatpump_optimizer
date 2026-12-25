@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel._simulate_step_two_zone CLAMP_DROP 8fdba537",
+  "killed_by": "tests/features_model.py",
+  "old": "            self, state, (pump_heat_kw, max(0.0, external_heat_kw), buffer_exo_kw),",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`self, state, (pump_heat_kw, (0.0), buffer_exo_kw),`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+}

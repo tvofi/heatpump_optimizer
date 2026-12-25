@@ -627,6 +627,13 @@ R.check(
     and _ms_jan.get("kwh") == round(16 / 60, 3),
     repr((_ms_jan, _ms_c._ledger.months)),
 )
+for _ms_spot, _ms_paid, _ms_what in (
+        (1.0, 1.0, "a price known at capture is what the interval pays, whatever is quoted at settlement"),
+        (None, 4.0, "null control: the same interval without a price at capture pays that quote")):
+    _ms_c = _ms_coord()
+    _ms_c._prices = [{"total": 4.0, "starts_at": _ms_at(1, 10, hour).isoformat()} for hour in (10, 11)]
+    _ms_settle(_ms_pending(_ms_t, [(_ms_t, _ms_spot, 0.0, None)]), 0.5, coord=_ms_c)
+    R.check(_ms_what, _ms_close(_ms_line(_ms_c, "spot")["sek"], _ms_paid), repr(_ms_line(_ms_c, "spot")))
 _ms_c = _ms_coord()
 _ms_c._prices = [{"total": 4.0, "starts_at": _ms_at(1, 10, 11).isoformat()}]
 _ms_settle(_ms_pending(_ms_t, [(_ms_t, 1.0, 0.0, None), (_ms_at(1, 10, 11), None, 0.0, None)]), 0.5, coord=_ms_c)
@@ -675,6 +682,13 @@ R.check(
     all(_ms_whole.get(n) == v for n, v in _ms_four.items() if not n.startswith("reason:"))
     and _ms_whole.get("surplus_covered") == (1.25, 0.625),
     f"whole {_ms_whole} quarters {_ms_four}",
+)
+
+_ms_lit, _ms_part = _ms_quarters([(_ms_surplus_rows([2.0]), 0.25)]), _ms_quarters([(_ms_surplus_rows([1.0]), 0.25)])
+R.check(
+    "a quarter the sun covers whole buys nothing and books no grid fee; half covered it pays the fee on the other half",
+    "grid_fee" not in _ms_lit and _ms_lit.get("surplus_covered") == (0.5, 0.25) and _ms_part.get("grid_fee", (0, 0))[0] == 0.25,
+    f"covered {_ms_lit} half {_ms_part}",
 )
 
 R.section("R12: the operation score grades when the pump ran, never what the sun covered")

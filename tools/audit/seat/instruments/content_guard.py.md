@@ -2,7 +2,8 @@
 
 - `content_guard.py` — reads what a push publishes: every blob and message its
   commits hold and the remote does not, a line a later commit takes out
-  included, for branches and tags alike. What the remote holds is what
+  included, for branches and tags alike, and the name of each file a commit
+  adds, whatever the file holds. What the remote holds is what
   `git ls-remote --heads` says its branches are at now, so a branch deleted or
   rebuilt there vouches for nothing it no longer holds. Refuses a line that names a host or holds a credential;
   `--strict` adds addresses and unread archives. Callers:
@@ -18,7 +19,9 @@
   prints `push guard: NOT INSTALLED` where the clone keeps a hook of its own.
   When: nothing to run by hand; after `pre-push: refused`, rebuild the commits
   without the line and push again. A commit on top still publishes the first.
-  Refusal: `CONTENT <class> <path> <n>`, never the text. What it cannot stop:
+  Refusal: `CONTENT <class> <path> <n>`, never the text; from the hook also
+  `REF-NAME <class> (name withheld)` for the name of a ref it would write: push
+  to another name. A deletion is let through. What it cannot stop:
   `git push --no-verify`, a commit made through the GitHub API, a fork, and a
   push from a checkout without the guard while the clone's `origin/main` has
   none either (the hook says `nothing was judged`; otherwise main's copy judges).
