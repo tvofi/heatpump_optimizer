@@ -4,6 +4,11 @@
     "old": "        return np.array(targets), np.array(lows), np.array(highs), (comfort, molds, lifts)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._deferred_energy_cost BOOLOP f81490de": {
+    "killed_by": "tests/features_model.py",
+    "old": "            if store == \"buffer\" and not p.buffer_is_store:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if store == \"buffer\" or not p.buffer_is_store:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._derive_hold_schedule CMP_BOUND a7854039": {
     "killed_by": "tests/guard_pins.py",
     "old": "        if floors.ndim > 1:",

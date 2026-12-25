@@ -73,3 +73,4 @@
 04:42:47 crash only custom_components/heatpump_optimizer/optimizer.py:2190 GUARD_OFF under tests/features_inputs.py: IndexError: list index out of range
 04:44:34 harmless comment under tests/features_dhw.py: LIVES 103s
 04:44:34 crash only custom_components/heatpump_optimizer/optimizer.py:2190 GUARD_OFF under tests/features_dhw.py: IndexError: list index out of range
+04:45:10 KILLED custom_components/heatpump_optimizer/optimizer.py:6195 BOOLOP by tests/features_model.py (36s): flat-price 1z valved: the settlement credits no fixed tank charge more than it cost (-10, 0, 7 C; 1, 2, 4 steps)
