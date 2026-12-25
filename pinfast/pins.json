@@ -4,6 +4,11 @@
     "old": "        dhw = {**{n: min(v, floor) for n, v in floors.items()},",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`dhw = {**{n: (v) for n, v in floors.items()},`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
   },
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._close_fabric_interval CMP_BOUND 5f7c6cd3": {
+    "killed_by": "tests/features_model.py",
+    "old": "        if dt_h < HOUSE_LOSS_MIN_SAMPLE_HOURS or dt_h > _longest_h(self):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if dt_h <= HOUSE_LOSS_MIN_SAMPLE_HOURS or dt_h > _longest_h(self):`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended. Each of the 2 sites under this anchor was killed."
+  },
   "custom_components/heatpump_optimizer/coordinator.py:_apply_split GUARD_OFF 8bbb9fec": {
     "killed_by": "tests/features_model.py",
     "old": "    if math.isfinite(split.ratio):",
@@ -44,6 +49,11 @@
     "old": "    if not 0.0 < dt_h <= max_sample_h:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if not 0.0 <= dt_h <= max_sample_h:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
   },
+  "custom_components/heatpump_optimizer/fabric_learning.py:JointGainsMoments.solve CMP_BOUND 8c595160": {
+    "killed_by": "tests/features_model.py",
+    "old": "        per = np.divide(1.0, n, out=np.zeros(24), where=n > 0.0)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`per = np.divide(1.0, n, out=np.zeros(24), where=n >= 0.0)`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/fd_gradient.py:run_once GUARD_OFF 0c0e8c1f": {
     "killed_by": "tests/guard_pins.py",
     "old": "    if batch is None:",
@@ -68,5 +78,10 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "    return max((d for d in (10.0, 15.0, 30.0) if d <= configured_min), default=configured_min)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_learning.py:fold_splits GUARD_OFF 309ca1e6": {
+    "killed_by": "tests/features_model.py",
+    "old": "        if step is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
   }
 }

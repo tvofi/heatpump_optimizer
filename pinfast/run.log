@@ -59,3 +59,10 @@
 02:07:21 KILLED custom_components/heatpump_optimizer/duty_switch.py:799 GUARD_OFF by tests/features_actuation.py (103s): a sweep night on a tank below its start temperature serves hot water on every pass: no level is held and no row kept, the passes are still the sweep's (the wind
 02:08:48 KILLED custom_components/heatpump_optimizer/sysid.py:1746 RETURN_DEL by tests/features_actuation.py (104s): [CE] 2's precondition: a probe-first arm that cannot learn the top hands the next press to the fit -- on a flat price the armed probe stands down at its first n
 02:09:25 KILLED custom_components/heatpump_optimizer/coordinator.py:1296 GUARD_OFF by tests/features_model.py (2s): R11-D12-no-indoor-lower-floor: two zones and a lower-floor sensor learn the ratio with an indoor entity, a list or not, and freeze not_configured without one, a
+02:10:02 crash only custom_components/heatpump_optimizer/fabric_learning.py:396 GUARD_OFF under tests/features_model.py: NameError: name 'fit' is not defined
+02:10:03 KILLED custom_components/heatpump_optimizer/zone_learning.py:79 GUARD_OFF by tests/features_model.py (2s): R11-D12-no-indoor-lower-floor: two zones and a lower-floor sensor learn the ratio with an indoor entity, a list or not, and freeze not_configured without one, a
+02:10:12 unchanged tests/features_model.py: rc=0 failed=0 178s
+02:10:12 KILLED custom_components/heatpump_optimizer/fabric_learning.py:346 CMP_BOUND by tests/features_model.py (37s): #4667: fold_joint_heat_loss_and_gains recovers both true UA scale (1.25) and genuine internal gains (0.80 kW)
+02:10:13 KILLED custom_components/heatpump_optimizer/coordinator.py:5247 CMP_BOUND by tests/features_model.py (172s): ... nine minutes and 1.5 h themselves are samples, a zero-length gap replays nothing
+02:10:23 KILLED custom_components/heatpump_optimizer/coordinator.py:5247 CMP_BOUND by tests/features_model.py (161s): ... nine minutes and 1.5 h themselves are samples, a zero-length gap replays nothing
+02:10:23 2 site(s) not killed by the first drivers; the rest of the table's drivers follow
