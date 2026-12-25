@@ -6,3 +6,4 @@
 1798220346 CKPT object table alone: main reads 4 for 0, D2 no end; worklist order alone: no help; trying accumulating call nodes snapshot b98922b3cd75
 1798220571 HB tuning the call-node fixpoint
 1798220799 HB alive
+1798221109 CKPT cause found: propagate reads a forwarder (_await_off_loop) once for all its callers, so each job is handed every other job's arguments; trying a visit per callable handed snapshot ae65bb4fcb64
