@@ -58,3 +58,7 @@
 19:17:17 unchanged tests/features_plan.py: rc=0 failed=0 952s
 19:17:38 harmless comment under tests/features_plan.py: LIVES 952s
 19:17:38 KILLED custom_components/heatpump_optimizer/dhw_start.py:100 CMP_BOUND by tests/features_plan.py (957s): a dropped run is zero from the step served to its end, and a later run stays
+19:40:52 unchanged tests/features.py: rc=0 failed=0 1459s
+19:41:06 harmless comment under tests/features.py: LIVES 1430s
+19:41:06 KILLED custom_components/heatpump_optimizer/coordinator.py:677 GUARD_OFF by tests/features.py (4s): D1-s4-02: a returned plan whose status starts 'failed' is a failed solve -- refused, counted, and never published
+19:41:06 KILLED custom_components/heatpump_optimizer/coordinator.py:7813 GUARD_OFF by tests/features.py (1038s): UX-5 the price tile and the card's what-if both price the active setback
