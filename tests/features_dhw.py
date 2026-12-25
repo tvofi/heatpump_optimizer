@@ -341,6 +341,24 @@ R.check(
 )
 
 
+def _dh_plan_from():
+    """The coordinator hands its guard the start of the plan in force."""
+    coord = _dh_coord()
+    none = coord._legionella._plan_from()
+    coord._optimization_result = SimpleNamespace(timestamps=[])
+    empty = coord._legionella._plan_from()
+    start = datetime(2026, 3, 2, 12, 0, tzinfo=UTC)
+    coord._optimization_result = SimpleNamespace(timestamps=[start, start + timedelta(minutes=15)])
+    return none, empty, coord._legionella._plan_from() == start
+
+
+R.check(
+    "R12: the guard reads where the plan in force starts from the coordinator",
+    _dh_plan_from() == (None, None, True),
+    f"{_dh_plan_from()}",
+)
+
+
 # R11: a started boost is held open, with a probe, until the observer credits
 # it or the bound closes it, though the plan has stopped commanding it.
 def _dh_run(probe, steps, control=False, memo=True):
@@ -910,6 +928,8 @@ class _R12Rig:
         self.action = {"dhw_reason": _DH_LEG}
         self.why = None
         self.tank = 50.0
+        #: The start of the grid of the plan in force, ``None`` for unknown.
+        self.planned = None
         self.params = ThermalParameters(dhw_enabled=True, dhw_legionella_enabled=True,
                                         dhw_legionella_temp=60.0, dhw_setpoint=52.0)
         self.service = _DhService()
@@ -917,7 +937,8 @@ class _R12Rig:
         self.guard = _dh_leg_mod.LegionellaGuard(
             self.hass, entry_id, lambda: self.params, self.config, action=lambda: self.action,
             disinfect=_dh_dis.DisinfectionSwitch(self.config, self.service, self.service.read_state),
-            dhw_blocked=lambda: False, interrupted=lambda since: self.why, read_tank=lambda: self.tank)
+            dhw_blocked=lambda: False, interrupted=lambda since: self.why, read_tank=lambda: self.tank,
+            plan_from=lambda: self.planned)
 
     def at(self, hours, temp=None, reason=None):
         """One follow at ``hours`` from T0, the plan having moved on unless ``reason``."""
@@ -932,6 +953,46 @@ class _R12Rig:
     def notice(self, issue="dhw_legionella_unreachable"):
         found = [i[2] for i in getattr(self.hass, "issues", []) if i[1] == issue]
         return found[0]["translation_key"] if found else None
+
+
+def _r12_stale_plan():
+    """Credit lands in a step the plan leaves idle; the same plan then says disinfection again."""
+    rig = _R12Rig("r12_stale_plan")
+    rig.guard.last_cycle = _R12_T0 - timedelta(hours=160)
+    rig.planned = _R12_T0
+    rig.start()
+    rig.at(0.25, 56.0, _DH_LEG)
+    _dh_dt.freeze(_R12_T0 + timedelta(hours=0.5))
+    _asyncio.run(rig.guard.async_track(61.0))
+    rig.at(0.5, 61.0)
+    out = {"credited": (rig.guard.last_cycle, rig.guard.boost_active)}
+    rig.at(0.75, 59.0, _DH_LEG)
+    out["same plan"] = rig.guard.boost_active
+    rig.at(13.0, 55.0)
+    out["said"] = (rig.notice(), rig.notice("dhw_legionella_unverified"), rig.guard.attempt)
+    rig.at(13.5, 55.0)
+    for name, since in (("made before", _R12_T0 + timedelta(minutes=29)),
+                        ("made at", _R12_T0 + timedelta(minutes=30)),
+                        ("made after", _R12_T0 + timedelta(hours=14))):
+        rig.planned = since
+        rig.at(14.0, 50.0, _DH_LEG)
+        out[name] = rig.guard.boost_active
+        rig.guard.cycle = None
+    return out
+
+
+_r12_stale = _r12_stale_plan()
+R.check(
+    "R12: a cycle just credited is not opened again by the plan made before the credit",
+    _r12_stale["credited"] == (_R12_T0 + timedelta(minutes=30), False)
+    and not _r12_stale["same plan"] and _r12_stale["said"] == (None, None, None),
+    f"{_r12_stale}",
+)
+R.check(
+    "R12: a plan whose grid starts at the credit or later still opens the cycle",
+    not _r12_stale["made before"] and _r12_stale["made at"] and _r12_stale["made after"],
+    f"{_r12_stale}",
+)
 
 
 def _r12_causes():

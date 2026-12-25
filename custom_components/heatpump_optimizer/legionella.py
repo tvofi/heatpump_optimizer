@@ -49,6 +49,7 @@ from .thermal_model import ThermalParameters
 
 if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerConfigEntry
+    from .optimizer import OptimizationResult
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -261,6 +262,11 @@ def held_after(
     return minutes, now
 
 
+def grid_start(plan: OptimizationResult | None) -> datetime | None:
+    """Where a plan's grid starts: it was made at that instant or after it."""
+    return plan.timestamps[0] if plan is not None and plan.timestamps else None
+
+
 class LegionellaGuard:
     """The disinfection cycle's state, its ceilings and its repair notices."""
 
@@ -277,12 +283,15 @@ class LegionellaGuard:
         interrupted: Callable[[datetime], str | None] = lambda started: None,
         read_tank: Callable[[], float | None] = lambda: None,
         publish: Callable[..., None] = lambda **params: None,
+        plan_from: Callable[[], datetime | None] = lambda: None,
     ) -> None:
         #: What ends a cycle begun at a given time, ``cycle_interrupt``.
         self._interrupted = interrupted
         self._read_tank = read_tank
         #: Writes the learned parameters the planner reads.
         self._publish = publish
+        #: When the grid of the plan in force starts, ``None`` for unknown.
+        self._plan_from = plan_from
         self.hass = hass
         self.entry_id = entry_id
         #: Reads the coordinator's published parameters, never holds a snapshot.
@@ -560,9 +569,15 @@ class LegionellaGuard:
         await self.async_save()
 
     def _may_open(self, commanded: bool, now: datetime) -> bool:
-        """Whether the plan's command opens a boost: not latched, refused or interrupted."""
-        return (commanded and not self.switch_latched and self._refused_since is None
-                and self._interrupted(now) is None)
+        """Whether the plan's command opens a boost: not latched, refused or
+        interrupted, and not from a plan made before the last credit, which
+        asks for a cycle already done."""
+        if not commanded or self.switch_latched or self._refused_since is not None:
+            return False
+        since = self._plan_from()
+        if since is not None and self.last_cycle is not None and utc_elapsed_seconds(since, self.last_cycle) < 0:
+            return False
+        return self._interrupted(now) is None
 
     def _open(self, started: datetime, now: datetime, programme_on: bool = False,
               programme_off: bool = False) -> None:

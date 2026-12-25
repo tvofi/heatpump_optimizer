@@ -329,7 +329,7 @@ from .grid_fee import (
 )
 from .dhw_draws import labels_for
 from .dhw_learning import DhwProfileLearner
-from .legionella import LegionellaGuard, cycle_interrupt, watch_tank
+from .legionella import LegionellaGuard, cycle_interrupt, watch_tank, grid_start
 from .disinfection import DisinfectionSwitch
 from .curve_learning import CurveLearner, worst_zone_margin_k
 from .currency import adopted_currency, feed_currency, figure_currency, resolve_currency
@@ -3608,7 +3608,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             ctx._config,
             action=lambda: {} if self._mode == MODE_OFF else planned(),  # off writes nothing
             disinfect=_disinfection_switch(hass, entry, ctx._config),
-            dhw_blocked=lambda: self._pump_signals.makes_no_dhw, publish=functools.partial(_publish_params, self),
+            dhw_blocked=lambda: self._pump_signals.makes_no_dhw, publish=functools.partial(_publish_params, self), plan_from=lambda: grid_start(self._optimization_result),
             interrupted=lambda since: cycle_interrupt(since, self._mode, entry, boost.held_for(self), self._current_action, self._pump_signals, self.effective_config.quiet_off_windows), read_tank=lambda: entry_reader(hass, _ctx_of(self)._config, now=dt_util.utcnow).read(CONF_DHW_TEMP_ENTITY).ok_value,
         )
 
