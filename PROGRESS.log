@@ -4,3 +4,4 @@
 1798237428 HB waits for done-fetch-never
 1798237744 CKPT turbojpeg loaded; nightly_ha stable arm (HA 2026.12.3 from PyPI latest, py3.13) started detached snapshot b549cd324057
 1798237756 HB waits for done-nightly-ha
+1798237766 HB waits for done-never-extract
