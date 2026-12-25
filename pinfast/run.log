@@ -56,3 +56,4 @@
 02:19:58 KILLED custom_components/heatpump_optimizer/flow_lift.py:269 CMP_BOUND by tests/features_model.py (34s): CouplingShare.advance_wood: a second reading at the same instant is no rate (no division by a zero interval), and a 90-minute gap anchors none; null: a 45-minut
 02:20:30 KILLED custom_components/heatpump_optimizer/flow_lift.py:269 CMP_BOUND by tests/features_model.py (34s): CouplingShare.advance_wood: a rate within COUPLING_ANCHOR_MAX_H, None on the first reading, past the horizon, or on a missing reading; the horizon itself is ins
 02:22:02 KILLED custom_components/heatpump_optimizer/fabric_learning.py:405 CLAMP_DROP by tests/features_model.py (175s): ... gains fitted below zero pull the hours toward zero and no lower, the unseen ones with the level
+02:22:38 KILLED custom_components/heatpump_optimizer/optimizer.py:4333 CMP_BOUND by tests/features_model.py (160s): a step is shared only with more than 1e-6 kW of hot water in it
