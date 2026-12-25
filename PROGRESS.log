@@ -7,3 +7,4 @@
 1798218488 HB alive
 1798219076 CKPT pins ported; one left (published-only judgement) snapshot a1ba3bd6058d
 1798219095 HB alive
+1798219156 CKPT committed; scoped suite running detached; pruning ledger rows snapshot 091b255177a3
