@@ -26,3 +26,4 @@
 1798216098 HB alive
 1798216310 HB waits for done-ciproxy-no_store
 1798216583 HB waits for done-ciproxy-no_store
+1798216689 CKPT DONE K=no_store ref=refs/heads/handoff-wip/r12-emitter-rows9-no_store commit=6f822b8e5f1149b52133228cbdd2b8dc01e277ac head=e021d40db9b083eacf6692c7922e33576301e0d2 status=done 335 runs failures=0 snapshot b92337417718
