@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/duty_switch.py:note_charge CMP_BOUND 75c927d0",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        read = asked if tank is None or below_c is None else tank < (top_c if rec.charge else below_c)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`read = asked if tank is None or below_c is None else tank <= (top_c if rec.charge else below_c)`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
+}
