@@ -8657,6 +8657,7 @@
   "mutant-driver-anchors": {
    "run_sha": "5800aeb814497fe3b76803f84a6960c7a6211c6c42779099279957bc370c7373",
    "files": [
+    ".gitignore",
     "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
     "tests/card.mjs",
     "tools/audit/carry_audit.py",
@@ -8665,14 +8666,17 @@
     "tools/audit/seat/roster_sync.py",
     "tools/audit/seat/topic_grammar.py"
    ],
-   "probes": [
+   "probes": [],
+   "dirs": [
     ".",
-    "tools",
+    "custom_components",
+    "custom_components/heatpump_optimizer",
+    "custom_components/heatpump_optimizer/www",
+    "tests",
     "tools/audit",
     "tools/audit/seat"
    ],
-   "dirs": [],
-   "index": false,
+   "index": true,
    "objects": false,
    "git": []
   },
