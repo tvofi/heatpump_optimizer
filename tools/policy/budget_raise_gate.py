@@ -1607,6 +1607,16 @@ def _carry_arms() -> list[tuple[str, object, object]]:
             # The real output with rc 1, so only the rc is there to refuse on.
             arm(f"a failing {name} is no carry", False, shifted,
                 runner=lambda *g: (1, git(*g)[1]) if fails(g) else git(*g))
+        arm("the approved head itself, with no git to ask", True, a, runner=lambda *g: (128, ""))
+        for name, has, want in (("absent objects are fetched, each by its sha", 1, [a, shifted]),
+                                ("objects at hand are not fetched", 0, [])):
+            asked: list = []
+
+            def fetching(*g):
+                if g[0] == "fetch":
+                    asked.append(g[-1])
+                return (has, "") if g[0] in ("cat-file", "fetch") else git(*g)
+            out.append((f"carry: {name}", (carries(shifted, runner=fetching), asked), (True, want)))
         arm("a merge base that does not read as a 40-hex commit is no carry", False, shifted,
             runner=lambda *g: (0, git(*g)[1][:12]) if g[:2] == ("merge-base", "main") else git(*g))
 
@@ -1823,6 +1833,18 @@ def _end_to_end() -> list[tuple[str, object, object]]:
         def approved(sha: str) -> dict:
             return {"user": own, "state": "APPROVED", "commit_id": sha}
 
+        # A merge of a main that moved elsewhere, over the approved raise.
+        other_main = branch("other-main", {"A.md": "a2\n"})
+        git("checkout", "-q", "-B", "carried", raise_)
+        git("merge", "-q", "--no-ff", "-m", "Merge main", other_main)
+        carried = git("rev-parse", "HEAD").strip()
+        edited = commit({"A.md": "a3\n"}, "edited")
+        git("checkout", "-q", "main")
+        for name, sha, want in (("whose own diff is unchanged passes", carried, 0),
+                                ("with one more edit is refused", edited, 1)):
+            rc_, text, _ = run(sha, [[approved(raise_)]], argv=["--base", other_main, "--head", sha, "--pr", "7"])
+            out.append((f"e2e: a raise approved at an earlier head {name}",
+                        (rc_, "carried: " in text), (want, want == 0)))
         rc_, text, calls = run(routine)
         out.append(("e2e: a routine edit exits 0 (null control)", rc_, 0))
         out.append(("e2e: ... reads no reviews", calls, []))
