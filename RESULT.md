@@ -62,7 +62,7 @@ expected scripts:
 054-Show-the-post-merge-record-line-refusing-its-own-fixtures rc=0 seconds=0
 055-Show-the-post-merge-bookkeeping-refusing-its-own-fixtures rc=0 seconds=5
 056-Show-the-roster-queue-runner-refusing-its-own-fixtures rc=0 seconds=3
-057-Show-the-owed-line-reader-refusing-a-stale-board-and-a-lapsed-acknowle NOT RUN YET
+057-Show-the-owed-line-reader-refusing-a-stale-board-and-a-lapsed-acknowle rc=0 seconds=0
 058-Show-the-topic-grammar-refusing-a-bare-number-and-a-prefix-as-family-m NOT RUN YET
 059-Show-the-detached-launcher-refusing-its-own-fixtures NOT RUN YET
 060-Show-the-delivery-row-writer-refusing-its-own-fixtures NOT RUN YET
