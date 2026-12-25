@@ -5,3 +5,4 @@
 1798165089 CKPT driver started: env_drift --all, golden, run.sh scripts; node resolves to a refusal shim snapshot 41e498f51f5b
 1798165446 CKPT published after env_drift --all rc=0 snapshot 0f3ee3d3e294
 1798165550 HB alive
+1798165650 CKPT published after golden rc=0 snapshot 6f9e55ad2795
