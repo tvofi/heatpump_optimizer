@@ -3,3 +3,5 @@
 1798201320 HB alive
 1798201322 HB waits for done-dhw
 1798201567 INBOX acked through 1
+1798201573 HALT ended the run 19728
+1798201576 DONE STOPPED: Superseded by a newer commit; end now.
