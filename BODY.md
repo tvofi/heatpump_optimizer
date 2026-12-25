@@ -14,6 +14,8 @@ For a trimmed round it applies 0018's amendment (card E12-TRIM-COVERAGE, option 
 
 **What it does not see.** A `not_reached` item that names no file, or a bare name several files share, is never carried. A file written as a plain word, with no slash and no extension (`the moved module`), is read as prose, and a bare `README.md` is read as the one at the root. If a seat narrows its own universe to the trim, the cells it dropped are not in the report; the line then says `fewer cells than the sweep's`. No round-12 report is on main yet, so round 12 reads `unread` and the carry is proven on planted reports and on the real tree's file set.
 
+**Main's own unrecorded row.** In a git checkout of this head merged with main `638ef80fdb`, `tests/structure.py` passes. On an export of that tree, which is what the review packet reads, it exits 2: one budget improved and not yet recorded (`inherited_excess_loc`, 810 against 811). An export of main alone exits 2 with the same message. This diff touches no budget, and the row is main's to record.
+
 Alternatives: parsing the summaries at read time was dropped, since 15 of the 48 summaries of the credited dimensions hold no table at all. Crediting by file alone, without the step, would credit cells the sweep left. Only stripping the two punctuation forms the review named was dropped, because `src/*.py`, `b/src/moved.py` or `src/{a,moved}.py` would still be overlooked.
 
 No production file changes; every install behaves as on main.
