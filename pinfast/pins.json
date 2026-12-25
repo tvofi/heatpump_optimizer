@@ -14,9 +14,54 @@
     "old": "    rate = [1.0 / max(cop_at(float(t)), 1e-3) for t in range(first, math.floor(high) + 2)]",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`rate = [1.0 / (cop_at(float(t))) for t in range(first, math.floor(high) + 2)]`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/lockstep.py:run_in_order BOOLOP 4cabda1a": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        if part.start and part:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if part.start or part:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/lockstep.py:run_together GUARD_OFF 6498dedf": {
     "killed_by": "tests/guard_pins.py",
     "old": "    if len(works) == 1:  # nothing to share: no thread",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # nothing to share: no thread`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._derive_hold_schedule CMP_BOUND a7854039": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        if floors.ndim > 1:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if floors.ndim >= 1:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=3."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._zone_walk GUARD_OFF 9769eff9": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        if not self.model.params.nzone_active:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=17."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_store_short GUARD_OFF 46ec5e1f": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    if requirement is None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=17."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_terminal_row_cost.row_cost GUARD_OFF cfc76a37": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        if buffer_per_cop is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/published_plan.py:dhw_plan_info CMP_BOUND a381f1ee": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    params, in_window, heats = model.params, plan.in_window, schedule > 0.1",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`params, in_window, heats = model.params, plan.in_window, schedule >= 0.1`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=4."
+  },
+  "custom_components/heatpump_optimizer/pump_schedule.py:floor_rails GUARD_OFF 89ec0634": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    if params.two_floors:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=6."
+  },
+  "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.seed_from_plant BOOLOP 069266fc": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        self._two_zone_plant = replace(plant) if plant is not None and (plant.two_zone_enabled or plant.several_zones) else None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`self._two_zone_plant = replace(plant) if plant is not None or (plant.two_zone_enabled or plant.several_zones) else None`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=16."
+  },
+  "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.two_floors BOOLOP b6bf8e3b": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        return self.two_zone_enabled and not self.nzone_active",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return self.two_zone_enabled or not self.nzone_active`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }
