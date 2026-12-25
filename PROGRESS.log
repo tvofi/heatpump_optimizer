@@ -1,3 +1,4 @@
 1798230679 INIT r12-fix-r12-owner-circulation-planning-r2
 1798230682 HB alive
 1798230682 HB waits for done-fetch
+1798230852 CKPT verdict read, tracing row 7 snapshot fff083ce1b9d
