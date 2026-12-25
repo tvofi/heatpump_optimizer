@@ -6,27 +6,28 @@
     python3 tools/merge/ledger_merge.py --resolve tests/closures.json   after a refused merge
     python3 tools/merge/ledger_merge.py --replay 2026-09-10   the evidence below
 
-Every fix pull request re-records ``tests/mutation_budgets.json``,
-``tests/structure_budgets.json`` and ``tests/closures.json``, so any two
-branches in flight collide there in a line merge even when they recorded
-different keys. ``--replay`` re-runs every branch-side merge since a date
-twice, without and with this driver, and counts the ledger conflicts; from
-2026-09-10 to 2026-09-24 that is 60 without it and 0 with it. Where the plain
-text merge resolved cleanly the driver writes the same JSON value, and the
-same bytes except that raw non-ASCII is written escaped, as the writers do.
+Fix pull requests re-record ``tests/mutation_budgets.json``,
+``tests/structure_budgets.json`` and ``tests/closures.json``, so two branches
+in flight collide there in a line merge even when they recorded different
+keys. ``--replay`` re-runs every branch-side merge since a date twice, without
+and with this driver, and counts the conflicts in the files LEDGERS names.
+From 2026-09-10 to 2026-09-24 that is 60 without it and 0 with it. Where the
+plain text merge resolved cleanly the driver writes the same JSON value. The
+bytes differ in three ways only: raw non-ASCII is written escaped outside RAW,
+``tests/closures.json`` is written in its LAYOUT, and the file ends in a
+newline.
 
 The driver parses base, ours and theirs and merges three ways per key:
 
   * a key one side changed takes that side; a key both sides changed to the
     same value takes it;
-  * a dict both sides changed recurses while it is a table (the top level and
-    the maps under it: ``survivor_triage``, ``killed_by``, ``closures``,
-    ``recorded``). One level down it is a record -- a disposition, one
-    script's timing -- and a record both sides rewrote differently refuses,
-    because a field-wise mix of two verdicts is neither. Two exceptions: a
-    record carrying an ``at`` timestamp (``last_measured.*``) is one
-    measurement, so the later ``at`` wins whole; and a record of numbers only
-    (``recorded.*``: seconds, rc) merges field by field under the number rule;
+  * a dict both sides changed recurses while it is a table: the top level and
+    the maps under it, such as ``closures`` and ``_rca``. One level down it is
+    a record, and a record both sides rewrote differently refuses, because a
+    field-wise mix of two verdicts is neither. Two exceptions: a record
+    carrying an ``at`` timestamp (``last_measured.*``) is one measurement, so
+    the later ``at`` wins whole; and a record of numbers only merges field by
+    field under the number rule;
   * a list of strings both sides changed is merged as a set (the closures and
     ``survivor_lines``): base, plus what either side added, less what either
     removed;
@@ -41,11 +42,12 @@ The driver parses base, ours and theirs and merges three ways per key:
   * ``recorded_at`` both sides changed takes whichever SHA descends from the
     other;
   * in a disposition map (``survivor_triage``, ``killed_by``) a row is first
-    given one key on all three sides by what it is -- file, operator and
-    pinned ``old`` text -- so a re-key (#1577's content anchors, or a line
-    shift) is not read as a deletion plus an addition, and a branch's own
-    rows and edits survive it (``_rekey``); run
-    ``tests/mutation_table.py --normalize`` afterwards;
+    given one key on all three sides by what it is: file, operator and pinned
+    ``old`` text. So a re-key (#1577's content anchors, or a line shift) is
+    not read as a deletion plus an addition, and a branch's own rows and edits
+    survive it (``_rekey``). The routed ledgers no longer hold such a map: the
+    dispositions are one file each under ``tests/mutation_ledger/``. The rule
+    serves a branch cut before that move;
   * a top-level key the writer retired (``unpinned_sites``, derived since
     #1577) is dropped when one side deleted it;
   * a prose string one side only appended to (``reason``) takes the other
@@ -83,6 +85,7 @@ import io
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -154,6 +157,8 @@ FORMATS = (
     {"indent": 1},
     {"indent": 2},
 )
+#: Git's empty tree: as an attribute source it holds no .gitattributes.
+EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
@@ -337,8 +342,9 @@ def merge3(base, ours, theirs, *, numbers: str, path: str = "",
             return max(ours, theirs)
         if not all(isinstance(v, int) for v in (base, ours, theirs)):
             # A fraction is a cap (``max_survivor_fraction``), not a count:
-            # summing two raises would loosen it past what either side chose,
-            # and no gate compares a cap with its base. Take the stricter.
+            # summing two raises would loosen it past what either side chose.
+            # Take the stricter; tools/policy/budget_raise_gate.py compares
+            # the result with the merge base.
             notes.append(f"{where}: took the lower cap of {ours} and {theirs}")
             return min(ours, theirs)
         if _is_num(base):
@@ -369,7 +375,9 @@ def merge3(base, ours, theirs, *, numbers: str, path: str = "",
 
 
 def _format(text: str):
-    """The FORMATS entry ``text`` round-trips under, or None."""
+    """The FORMATS entry ``text`` round-trips under, with or without its final newline, or None.
+
+    The merge always writes the newline, so a side that lost it is repaired, not refused."""
     try:
         value = json.loads(text)
     except ValueError:
@@ -379,7 +387,8 @@ def _format(text: str):
         # in the same shape; the merge writes it back escaped, as the writer
         # would (14 of the 16 historical ledger refusals were only this).
         for ascii_only in (True, False):
-            if json.dumps(value, ensure_ascii=ascii_only, **fmt) + "\n" == text:
+            dumped = json.dumps(value, ensure_ascii=ascii_only, **fmt)
+            if text in (dumped, dumped + "\n"):
                 return fmt
     return None
 
@@ -546,6 +555,40 @@ def _dump(value, fmt=FORMATS[1]) -> str:
     return json.dumps(value, **fmt) + "\n"
 
 
+def _merge_register(text: str, ends: tuple) -> tuple:
+    """(exit, merged text) of a real ``git merge``, through this driver, of the register ``text``.
+
+    ``ends`` is what the file ends with at the base, on this branch and on the incoming one. Each
+    branch appends one ``_rca`` entry."""
+    rel = "dev/audit/config/bugclasses.json"
+    sys.path.insert(0, os.path.join(ROOT, "tests"))
+    from throwaway_git import throwaway_git_init
+    with tempfile.TemporaryDirectory() as tmp:
+        env = throwaway_git_init(tmp, "-q", "-b", "main")
+        git = lambda *a: subprocess.run(["git", "-C", tmp, *a], capture_output=True, text=True, env=env)
+        path = os.path.join(tmp, rel)
+        os.makedirs(os.path.dirname(path))
+
+        def commit(end: str, name: str = "") -> None:
+            value = json.loads(text)
+            if name:
+                value["_rca"][name] = {"status": name}
+            with open(path, "w") as f:
+                f.write(json.dumps(value, indent=2, ensure_ascii=False) + end)
+            git("add", "-A"), git("commit", "-qm", name or "base")
+
+        with open(os.path.join(tmp, ".gitattributes"), "w") as f:
+            f.write(f"{rel} merge={DRIVER_NAME}\n")
+        driver = f"{shlex.quote(sys.executable)} {shlex.quote(os.path.abspath(__file__))} --merge %O %A %B %L %P"
+        git("config", f"merge.{DRIVER_NAME}.driver", driver)
+        commit(ends[0])
+        git("checkout", "-qb", "incoming"), commit(ends[2], "Z-theirs")
+        git("checkout", "-q", "main"), commit(ends[1], "Z-ours")
+        rc = git("merge", "-q", "--no-edit", "incoming").returncode
+        with open(path) as f:
+            return rc, f.read()
+
+
 def self_test() -> int:
     ok = True
 
@@ -667,8 +710,8 @@ def self_test() -> int:
             check("closures: --resolve refuses a path with no conflict to finish",
                   resolve("tests/closures.json", repo=r) == 1)
 
-    # structure_budgets.json: both sides re-recorded, so every count and
-    # recorded_at differ. Counts take base plus both deltas.
+    # structure_budgets.json: both sides moved one count and recorded_at, and
+    # neither moved the other count. A count both moved takes base plus both deltas.
     sb = {"coordinator_loc": 9150, "dead_methods": 0, "recorded_at": "A"}
     so = dict(sb, coordinator_loc=9170, recorded_at="B")
     st = dict(sb, coordinator_loc=9050, dead_methods=0, recorded_at="C")
@@ -801,9 +844,9 @@ def self_test() -> int:
     check("re-keyed ledger: when both sides moved a row, the anchored key wins",
           set(got_a) == {P + "a.py:f GUARD_OFF 1234abcd", P + "a.py:40 CONST"})
 
-    # Only a change of key form is a re-key (review of #1593, round 2). The
-    # same pinned text under two anchors is two rows: `return None` added in
-    # f on one side and in g on the other must not merge into one.
+    # A re-key is a change of key form, or a line key moved from a base row's.
+    # The same pinned text under two anchors is two rows: `return None` added
+    # in f on one side and in g on the other must not merge into one.
     def rows(b, o, t, *, strict=False):
         try:
             return json.loads(merge_text(*(_dump({"killed_by": x}, FORMATS[2])
@@ -956,6 +999,14 @@ def self_test() -> int:
                 return subprocess.CompletedProcess(a, 0, "h p1 p2 Merge main\n", "")
             return subprocess.CompletedProcess(a, rc, f"t\n{next(iter(LEDGERS))}\n", "usage")
         return git
+    asked = []
+    with contextlib.redirect_stdout(io.StringIO()):
+        replay("x", git=lambda *a: asked.append(a) or fake_git(1)(*a))
+    check("replay: the column without the driver reads a tree that routes no ledger",
+          [a[0] for a in asked[1:]] == [f"--attr-source={EMPTY_TREE}", "--attr-source=HEAD"])
+    check("replay: EMPTY_TREE is git's own empty tree",
+          subprocess.run(["git", "hash-object", "-t", "tree", "--stdin"], input="", capture_output=True,
+                         text=True).stdout.strip() == EMPTY_TREE)
     printed = {}
     for rc in (129, 1):
         printed[rc] = io.StringIO()
@@ -992,6 +1043,23 @@ def self_test() -> int:
     check("bugclasses refuses: a class both sides added an instance to (equal counts, both wrong)",
           refused(lambda: merge_text(_dump(gb, FORMATS[2]), _dump(go2, FORMATS[2]),
                                      _dump(gt2, FORMATS[2]), LEDGERS[reg])))
+    # D5-s6-01: a real `git merge` of the committed register, ended as either
+    # writer has left it. Each branch appends one _rca entry.
+    with open(os.path.join(ROOT, reg)) as f:
+        committed = f.read()
+    for name, ends in (("no final newline", ("", "", "")), ("a final newline (null control)", ("\n",) * 3),
+                       ("only this branch's final newline gone", ("\n", "", "\n")),
+                       ("only the incoming final newline gone", ("\n", "\n", ""))):
+        rc, text = _merge_register(committed.rstrip("\n"), ends)
+        both = rc == 0 and {"Z-ours", "Z-theirs"} <= set(json.loads(text)["_rca"])
+        check(f"bugclasses: git merges two _rca entries into the committed register, {name}",
+              both and text.endswith("}\n"))
+    for rel in sorted(set(LEDGERS) - set(_TABLE_ARMS)):
+        with open(os.path.join(ROOT, rel)) as f:
+            check(f"{rel}: the committed file is in a format the driver merges", _format(f.read()) is not None)
+    check("a ledger whose writer escapes non-ASCII is in a format the driver merges",
+          _format(_dump({"a": "\u00e9"})) is not None)
+    check("refuses: two final newlines are not a writer's format", _format(_dump(gb) + "\n") is None)
     # The D6 register arm's own cases: it has no entry point of its own, so
     # this is where CI and tests/entities.py run them.
     with contextlib.redirect_stdout(io.StringIO()) as d6_out:
@@ -1009,10 +1077,10 @@ def self_test() -> int:
 
 
 def replay(since: str, repo: str = ROOT, git=None) -> int:
-    """Re-merge every non-PR merge commit since ``since``; count ledger conflicts.
+    """Re-merge every non-PR merge commit since ``since``; count the conflicts in each LEDGERS file.
 
-    Each merge runs under its first parent's ``.gitattributes`` and then under
-    this tree's. The driver must be installed; without it the two columns are
+    A conflict in a LEDGER_DIRS file is not counted. Each merge runs with no
+    ``.gitattributes`` and then under this tree's. The driver must be installed; without it the two columns are
     equal. ``merge-tree`` exits 0 (clean) or 1 (conflicted); anything else --
     129 for ``--attr-source`` on a git older than 2.40 -- is a refusal, never
     a zero.
@@ -1025,9 +1093,9 @@ def replay(since: str, repo: str = ROOT, git=None) -> int:
     before = {f: 0 for f in LEDGERS}
     after = {f: 0 for f in LEDGERS}
     for h, p1, p2, _ in merges:
-        # Without: the attributes the merge had (its first parent's, which
-        # route no ledger here). With: this tree's.
-        for counts, pre in ((before, [f"--attr-source={p1}"]), (after, ["--attr-source=HEAD"])):
+        # Without: the empty tree, which routes no file. With: this tree's
+        # .gitattributes. A first parent's would route the ledgers here too.
+        for counts, pre in ((before, [f"--attr-source={EMPTY_TREE}"]), (after, ["--attr-source=HEAD"])):
             r = git(*pre, "merge-tree", "--write-tree", "--name-only",
                     "--no-messages", p1, p2)
             if r.returncode not in (0, 1):
