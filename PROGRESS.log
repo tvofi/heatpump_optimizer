@@ -6,3 +6,4 @@
 1798190819 HB alive
 1798190932 CKPT heartbeat: batch D1 running snapshot 638254c46b76
 1798191215 CKPT heartbeat: D1 at item 7-8; card tests 1-2 red, under investigation snapshot 20095f728e39
+1798191283 CKPT D1 items 1-2 red: plan payload missing at run time (plan_view.py is item 6); re-check after the runner snapshot 50f8c7880403
