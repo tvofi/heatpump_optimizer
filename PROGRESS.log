@@ -19,3 +19,4 @@
 1798222757 HB waits for done-self2
 1798223129 CKPT full self-test: 1 of 615 red, rt_11 recorded WORSENS now NULL: its 3 extra sites were false reads from the leak; trying a narrower split snapshot 0e4a51a9cf25
 1798223344 HB alive
+1798223950 HB alive
