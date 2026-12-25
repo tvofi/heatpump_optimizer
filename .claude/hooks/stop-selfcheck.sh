@@ -207,6 +207,11 @@ if [ "${1:-}" = "--self-test" ]; then
     mkdir -p "$T/tools/policy"; mv "$LINT" "$T/tools/policy/policy_lint.mjs"
     e2e 2 "$T" '{}' "END TO END: a red linter at tools/policy/ exits 2"
 
+    # A project dir that is gone must not fall back to the red corpus in the cwd.
+    SELF=$(cd "$(dirname -- "$0")" && pwd)/$(basename -- "$0")
+    (cd "$T" && CLAUDE_PROJECT_DIR="$T/absent" bash "$SELF" >/dev/null 2>&1 <<<'{}')
+    st $? 0 "END TO END: a project dir that does not exist fails OPEN"
+
     # Two boxes that cannot answer, each with that same red corpus.
     N=$(mktemp -d); for b in bash cat git python3 grep head sed cut dirname; do ln -s "$(command -v "$b")" "$N/$b"; done
     PATH="$N" CLAUDE_PROJECT_DIR="$T" bash "$0" >/dev/null 2>&1 <<<'{}'

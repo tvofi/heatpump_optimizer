@@ -223,6 +223,8 @@ if [ "$SELF_TEST" = 1 ]; then
     R="$D/r"
     e2e 2 "{\"tool_input\":{\"file_path\":\"$D/r/VERSION\"}}" "END TO END: VERSION on a detached HEAD exits 2"
     e2e 2 "{\"tool_input\":{\"file_path\":\"$D/link/VERSION\"}}" "END TO END: VERSION through a symlink exits 2"
+    R="$D/absent"; cd "$D/r"
+    e2e 0 "{\"tool_input\":{\"file_path\":\"$R/VERSION\"}}" "END TO END: a project dir that does not exist fails OPEN"
   else
     fail=$((fail+1)); printf '  FAIL END TO END: no scratch repository could be built\n'
   fi

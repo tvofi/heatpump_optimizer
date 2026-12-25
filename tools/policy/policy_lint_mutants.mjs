@@ -289,16 +289,17 @@ function mutateRecordShadow(src) {
 
 // `{ wrote }` (the captured writes), `{ threw }` or `{ skip }`; console, the
 // write and `process.exit` are each restored however the drive ends.
-async function driveRecord(modUrl) {
+async function driveRecord(modUrl, findings = []) {
   const mod = await import(modUrl)
   const writes = []
+  const said = []
   const real = { write: fs.writeFileSync, log: console.log, exit: process.exit }
   fs.writeFileSync = (file, data) => { writes.push({ file: String(file), data: String(data) }) }
-  console.log = () => {}
+  console.log = (...a) => { said.push(a.join(' ')) }
   process.exit = (code) => { throw Object.assign(new Error(`process.exit(${code})`), { exitCode: code }) }
   try {
-    mod.cmdRecord([], {})
-    return { wrote: writes, ledger: mod.KNOWN_BAD_FILE }
+    mod.cmdRecord(findings, {})
+    return { wrote: writes, said, ledger: mod.KNOWN_BAD_FILE }
   } catch (e) {
     if (e && e.exitCode === 2) return { skip: 'no merge base with origin/main here, so the reseed refuses before its write' }
     return { threw: String(e && e.message || e).split('\n')[0].slice(0, 140) }
@@ -348,6 +349,41 @@ async function recordKnownBadArm() {
   }
 }
 
+// The reseed's warning that the next run refuses what it just wrote: printed
+// for a planted finding, silent for none, and gone with its loop.
+const WARN_ANCHOR = '  for (const f of ledgerGrowth(doc)) console.log('
+const PLANTED = [{ severity: 'error', check: 'no-gh', where: 'probe.md:1', message: 'planted by the record arm' }]
+
+function growthWarnings(r) {
+  return (r.said ?? []).filter((l) => l.includes('the next run REFUSES this [ledger-growth]') && l.includes(PLANTED[0].message)).length
+}
+
+async function recordGrowthArm() {
+  const row = (verdict, why) => ({ lane: 'record', name: 'reseed-growth-warning', verdict, why })
+  const planted = await driveRecord(pathToFileURL(TARGET).href + '?growth-planted', PLANTED)
+  if (planted.skip) return row('SKIP', planted.skip)
+  const clean = await driveRecord(pathToFileURL(TARGET).href + '?growth-clean')
+  if (growthWarnings(planted) !== 1 || clean.threw || clean.said.some((l) => l.includes('REFUSES'))) {
+    return { fail: "MUTANTS: the reseed's growth warning failed its control -- " +
+      `${growthWarnings(planted)} line(s) for one planted finding, want 1, and ` +
+      `${clean.threw ?? clean.said.filter((l) => l.includes('REFUSES')).length} for none, want 0.` }
+  }
+  const src = fs.readFileSync(TARGET, 'utf8')
+  const n = src.split(WARN_ANCHOR).length - 1
+  if (n !== 1) return row('CRASH', `the anchor ${JSON.stringify(WARN_ANCHOR.trim())} appears ${n} time(s) in ${ENTRY}, expected exactly 1; nothing was mutated`)
+  const mutant = mutantName(ENTRY, 'reseedGrowthWarning')
+  try {
+    fs.writeFileSync(path.join(HERE, mutant), src.replace(WARN_ANCHOR, WARN_ANCHOR.replace('ledgerGrowth(doc)', '[]')))
+    const r = await driveRecord(pathToFileURL(path.join(HERE, mutant)).href, PLANTED)
+    if (r.threw) return row('CRASH', `the reseed threw: ${r.threw}`)
+    return growthWarnings(r) === 0
+      ? row('PIN', 'one line for a planted finding, none for a clean reseed, and none once the loop is emptied')
+      : row('ACCEPTED', 'the reseed still printed the warning with its loop emptied')
+  } finally {
+    fs.rmSync(path.join(HERE, mutant), { force: true })
+  }
+}
+
 async function main() {
   // A CHECKS class with no arm is emptied by nothing; refuse it before any run.
   const armed = new Set(jobs().map((j) => j.name))
@@ -389,6 +425,9 @@ async function main() {
   const record = await recordKnownBadArm()
   if (record.fail) { console.log(record.fail); return 1 }
   rows.push(record)
+  const growth = await recordGrowthArm()
+  if (growth.fail) { console.log(growth.fail); return 1 }
+  rows.push(growth)
 
   // A CHECK THE CLONE CANNOT EXERCISE IS NOT A CHECK THAT SURVIVED ITS DELETION.
   // In a clone with no `origin/main` the acceptance says so out loud and skips
