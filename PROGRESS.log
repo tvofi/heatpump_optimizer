@@ -5,3 +5,4 @@
 1798222360 CKPT plan, verdict and live roster read; inventory running snapshot 9ba5d820a8a1
 1798222431 HB waits for done-inventory
 1798222556 CKPT inventory done; new rows and optimization arms next snapshot e37d1fde0508
+1798222576 HB waits for done-scouts
