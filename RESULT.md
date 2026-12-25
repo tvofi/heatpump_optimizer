@@ -7,7 +7,7 @@ state=partial
 written=13
 survivors=0
 
-22 site(s): 13 killed, 9 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 34 min on 4 workers.
+22 site(s): 13 killed, 9 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 38 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/optimizer.py:405 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/optimizer.py:413 CLAMP_DROP -- killed by tests/features_model.py: the combi flux a published plan is scored on is derated at space + hot water, one and two zones; at derate 0 the level is not read
@@ -27,10 +27,10 @@ OPEN custom_components/heatpump_optimizer/optimizer.py:1072 BOOLOP -- table's ow
 OPEN custom_components/heatpump_optimizer/optimizer.py:1095 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 20 
 OPEN custom_components/heatpump_optimizer/optimizer.py:2050 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 30 
 OPEN custom_components/heatpump_optimizer/optimizer.py:2190 GUARD_OFF -- table's own verdict: killed by tests/features_model.py; crash: {'tests/features_model.py': 'IndexError: list index out of range', 'tests/features_inputs.py': 'IndexError: list index out of range', 'tests/features_dhw.py': 'IndexError: list index out of range'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 30 
-OPEN custom_components/heatpump_optimizer/optimizer.py:2208 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 32 
-OPEN custom_components/heatpump_optimizer/optimizer.py:2909 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 32 
-OPEN custom_components/heatpump_optimizer/optimizer.py:5902 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 31 
-OPEN custom_components/heatpump_optimizer/published_plan.py:195 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 27 
+OPEN custom_components/heatpump_optimizer/optimizer.py:2208 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 30 
+OPEN custom_components/heatpump_optimizer/optimizer.py:2909 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 25 
+OPEN custom_components/heatpump_optimizer/optimizer.py:5902 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 30 
+OPEN custom_components/heatpump_optimizer/published_plan.py:195 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 26 
 
-still running: custom_components/heatpump_optimizer/optimizer.py:2909 GUARD_OFF tests/features_surface.py for 2 min; custom_components/heatpump_optimizer/optimizer.py:5902 GUARD_OFF tests/features_model.py for 1 min; custom_components/heatpump_optimizer/published_plan.py:195 CMP_BOUND tests/features_model.py for 0 min; custom_components/heatpump_optimizer/optimizer.py:2208 CMP_BOUND tests/features_inputs.py for 0 min
+still running: custom_components/heatpump_optimizer/optimizer.py:5902 GUARD_OFF tests/features_surface.py for 2 min; custom_components/heatpump_optimizer/published_plan.py:195 CMP_BOUND tests/features_dhw.py for 1 min; custom_components/heatpump_optimizer/published_plan.py:195 CMP_BOUND tests/validate.py for 1 min; custom_components/heatpump_optimizer/optimizer.py:5902 GUARD_OFF tests/features_actuation.py for 0 min
 VERDICT: INCOMPLETE
