@@ -59,3 +59,8 @@
 04:14:42 KILLED custom_components/heatpump_optimizer/optimizer.py:1139 GUARD_OFF by tests/guard_pins.py (16s): R11-MUTPIN-optimizer d9b2b8a5 hold candidate 1e-9 better is not adopted
 04:14:42 KILLED custom_components/heatpump_optimizer/optimizer.py:5023 GUARD_OFF by tests/guard_pins.py (14s): R11-D3-PINS-solver 68ef00f4 manual plan repaired at most three rounds; R11-D3-PINS-solver c40e66fc charge ceiling floored at the flow reference; R11-D3-PINS-sol
 04:14:44 KILLED custom_components/heatpump_optimizer/optimizer.py:5384 CMP_BOUND by tests/guard_pins.py (15s): R11-MUTPIN-optimizer 60d71c27 short floors hold their last
+04:16:55 harmless comment under tests/typing_ruler.py: LIVES 27s
+04:16:55 KILLED custom_components/heatpump_optimizer/optimizer.py:899 RETURN_DEL by tests/typing_ruler.py (27s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+04:16:55 KILLED custom_components/heatpump_optimizer/optimizer.py:1748 RETURN_DEL by tests/typing_ruler.py (28s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+04:16:55 KILLED custom_components/heatpump_optimizer/optimizer.py:3638 RETURN_DEL by tests/typing_ruler.py (27s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+04:16:55 KILLED custom_components/heatpump_optimizer/published_plan.py:164 RETURN_DEL by tests/typing_ruler.py (27s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
