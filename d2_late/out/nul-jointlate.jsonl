@@ -72,3 +72,4 @@
 {"row": "one 12 55 wave", "v": 2, "cpu": 2.72, "evals": 680, "bill": 30.395, "over": 0.0, "under": 0.0, "missed": 0.0, "price": 56.354, "hold": 0}
 {"row": "one 7 50 flat", "v": 0, "cpu": 3.61, "evals": 772, "bill": 44.326, "over": 0.0, "under": 0.0, "missed": 0.115, "price": 71.848, "hold": 0}
 {"row": "one 7 50 flat", "v": 1, "cpu": 4.0, "evals": 1075, "bill": 44.264, "over": 0.0, "under": 0.0, "missed": 0.124, "price": 71.787, "hold": 0}
+{"row": "one 7 50 flat", "v": 2, "cpu": 3.58, "evals": 731, "bill": 44.417, "over": 0.0, "under": 0.0, "missed": 0.115, "price": 71.94, "hold": 0}
