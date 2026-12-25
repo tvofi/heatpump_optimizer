@@ -7,7 +7,7 @@ state=partial
 written=13
 survivors=0
 
-24 site(s): 14 killed, 10 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 12 min on 4 workers.
+24 site(s): 15 killed, 9 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 13 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/const.py:1621 BOOLOP -- killed by tests/config_flow_steps.py: a boolean or NaN step or base snaps nothing; null: text and numpy scalars never did, a number does
 pinned   custom_components/heatpump_optimizer/coordinator.py:1280 GUARD_OFF -- killed by tests/guard_pins.py: R11-MUTPIN-coordinator 16fff8db a NaN lower-floor residual is not oversized
@@ -17,6 +17,7 @@ pinned   custom_components/heatpump_optimizer/dhw_charges.py:140 CLAMP_DROP -- k
 pinned   custom_components/heatpump_optimizer/dhw_charges.py:161 CMP_BOUND -- killed by tests/features_surface.py: a 4 kW pump's hot-water run is at or over its floor at every minimum, so the commit never gives up on it; the run is 0.8 of nameplate or the
 pinned   custom_components/heatpump_optimizer/external_heat.py:602 GUARD_OFF -- killed by tests/features_inputs.py: external heat: a clock set back 60 minutes restarts the fade at full confidence, never above it, and it ends one window later (D1-s2-10); nu
 pinned   custom_components/heatpump_optimizer/fabric_learning.py:109 GUARD_OFF -- killed by tests/features_surface.py: 7-day house scale folds inside the null arm's band of truth while release-removed folds below it
+pinned   custom_components/heatpump_optimizer/fabric_learning.py:330 CMP_BOUND -- killed by tests/features_model.py: ... the first interval, one after a gap and one at the same instant lend no earlier dT and are not folded; one 2.1 h after a two-hour sample
 pinned   custom_components/heatpump_optimizer/scenario_offer.py:621 GUARD_OFF -- killed by tests/features_surface.py: a backfill on a disabled install writes, saves and refreshes nothing
 pinned   custom_components/heatpump_optimizer/sysid.py:1486 CMP_BOUND -- killed by tests/features_actuation.py: an experiment stamped a day ahead of the clock is no run, so the probe and the fit may arm; null: a run under the new clock, an hour ago or 
 pinned   custom_components/heatpump_optimizer/sysid.py:1486 CMP_BOUND -- killed by tests/features_actuation.py: null: on a steady clock the probe waits at 1 and 6.9 days and arms at 7, the fit at its minimum of 30
@@ -27,12 +28,11 @@ OPEN custom_components/heatpump_optimizer/duty_legs.py:429 GUARD_OFF -- table's 
 OPEN custom_components/heatpump_optimizer/duty_switch.py:804 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/duty_switch.py:804 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/fabric_learning.py:330 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
-OPEN custom_components/heatpump_optimizer/fabric_learning.py:330 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/fabric_learning.py:405 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/flow_lift.py:269 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/flow_lift.py:269 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/optimizer.py:4333 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 30 
 OPEN custom_components/heatpump_optimizer/optimizer.py:4333 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 30 
 
-still running: custom_components/heatpump_optimizer/fabric_learning.py:330 CMP_BOUND tests/features_model.py for 3 min; custom_components/heatpump_optimizer/fabric_learning.py:330 CMP_BOUND tests/features_model.py for 2 min; custom_components/heatpump_optimizer/fabric_learning.py:405 CLAMP_DROP tests/features_model.py for 0 min; custom_components/heatpump_optimizer/duty_legs.py:429 GUARD_OFF tests/validate.py for 0 min
+still running: custom_components/heatpump_optimizer/fabric_learning.py:330 CMP_BOUND tests/features_model.py for 3 min; custom_components/heatpump_optimizer/fabric_learning.py:405 CLAMP_DROP tests/features_model.py for 1 min; custom_components/heatpump_optimizer/duty_legs.py:429 GUARD_OFF tests/validate.py for 1 min; custom_components/heatpump_optimizer/flow_lift.py:269 CMP_BOUND tests/features_model.py for 0 min
 VERDICT: INCOMPLETE
