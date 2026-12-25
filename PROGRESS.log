@@ -5,3 +5,4 @@
 1798220193 HB alive
 1798220346 CKPT object table alone: main reads 4 for 0, D2 no end; worklist order alone: no help; trying accumulating call nodes snapshot b98922b3cd75
 1798220571 HB tuning the call-node fixpoint
+1798220799 HB alive
