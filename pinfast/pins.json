@@ -1,1 +1,12 @@
-{}
+{
+  "custom_components/heatpump_optimizer/duty_switch.py:run_open GUARD_OFF d14ad449": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "    if rec.dhw_run is None or rec.dhw_run[0] != step:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/duty_switch.py:solve_fields BOOLOP 901accae": {
+    "killed_by": "tests/debug_collect.py",
+    "old": "    held_open = rec.dhw_run is not None and rec.dhw_run[1]",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`held_open = rec.dhw_run is not None or rec.dhw_run[1]`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=11."
+  }
+}

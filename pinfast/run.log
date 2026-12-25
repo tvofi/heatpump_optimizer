@@ -52,3 +52,8 @@
 10:22:54 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
 10:22:59 unchanged tests/manual_plan.py: rc=0 failed=0 18s traced
 10:23:20 unchanged tests/typing_ruler.py: rc=0 failed=0 27s traced
+10:23:54 unchanged tests/features_actuation.py: rc=0 failed=0 96s traced
+10:23:56 harmless comment under tests/features_cycle.py: LIVES 1s
+10:23:56 KILLED custom_components/heatpump_optimizer/duty_switch.py:883 GUARD_OFF by tests/features_cycle.py (1s): #4398 (D16-k1-1): a cycle failing in its reads under the update-failure hold, the plan stale, returns the supply switch to on and the frequency and valve to the
+10:24:00 harmless comment under tests/debug_collect.py: LIVES 2s
+10:24:00 KILLED custom_components/heatpump_optimizer/duty_switch.py:923 BOOLOP by tests/debug_collect.py (2s): one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no collector registered
