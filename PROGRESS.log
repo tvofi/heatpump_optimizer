@@ -7,3 +7,4 @@
 1798181104 CKPT heartbeat: spread half 0/2 still running snapshot 004c79625b56
 1798181595 HB alive
 1798181638 CKPT spread half 0/2 done rc=0, SPREAD END 356 356; half 1/2 running snapshot 0dfb61aad328
+1798181723 CKPT half 1/2 status check in progress snapshot dd96548dda34
