@@ -5,3 +5,4 @@
 1798197776 INBOX acked through 1
 1798197847 DONE STOPPED: Superseded by boxes at f2af59f1: publish what you have (early warning only), then end.
 1798197848 CKPT STOP received; ending per addendum snapshot 9d444236367b
+1798197855 DONE STOPPED: entities run ended by orchestrator STOP; result as published
