@@ -144,7 +144,7 @@ Every site the diff adds or edits was mutated on a copy of the tree and the two 
 
 None from this change. `tests/mutation_table.py` counts 1139 unpinned places at batch D, 1139 after Part 1 and 1139 here. Each new place has a row under `tests/mutation_ledger/`, measured on the new section run alone; one, `if TYPE_CHECKING:` in `circulation.py`, is triaged as equivalent. Seven rows went with the lines that left the coordinator and `solve_bands`.
 
-The check measures against main, so it also counts what batch D adds. These 676 places are batch D's, each left to batch D's own pull request:
+The check measures against main, so it also counts what batch D adds. These 647 places are batch D's, each left to batch D's own pull request:
 
 <details><summary>batch D's places</summary>
 
@@ -353,8 +353,8 @@ The check measures against main, so it also counts what batch D adds. These 676 
 - custom_components/heatpump_optimizer/lockstep.py:208 RETURN_DEL: batch D's, dispositioned there
 - custom_components/heatpump_optimizer/lockstep.py:213 BOOLOP: batch D's, dispositioned there
 - custom_components/heatpump_optimizer/lockstep.py:213 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/manual_plan.py:299 BOOLOP: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/manual_plan.py:299 CMP_BOUND: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/manual_plan.py:322 BOOLOP: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/manual_plan.py:322 CMP_BOUND: batch D's, dispositioned there
 - custom_components/heatpump_optimizer/notifier.py:131 GUARD_OFF: batch D's, dispositioned there
 - custom_components/heatpump_optimizer/off_restore.py:269 GUARD_OFF: batch D's, dispositioned there
 - custom_components/heatpump_optimizer/off_restore.py:271 BOOLOP: batch D's, dispositioned there
@@ -434,58 +434,58 @@ The check measures against main, so it also counts what batch D adds. These 676 
 - custom_components/heatpump_optimizer/optimizer.py:2212 RETURN_DEL: batch D's, dispositioned there
 - custom_components/heatpump_optimizer/optimizer.py:2898 GUARD_OFF: batch D's, dispositioned there
 - custom_components/heatpump_optimizer/optimizer.py:2909 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3422 BOOLOP: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3422 CMP_BOUND: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3422 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3423 CLAMP_DROP: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3584 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3587 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3638 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3674 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3682 CLAMP_DROP: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3683 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3695 CMP_BOUND: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3695 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3697 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3712 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3716 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3857 BOOLOP: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3857 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3859 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3866 CLAMP_DROP*2: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:4133 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:4181 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:5023 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:5025 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:5044 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:5054 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:5128 CLAMP_DROP: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:5193 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:5268 CMP_BOUND: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:5268 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:5305 CMP_BOUND: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:5318 CMP_BOUND: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:5384 CMP_BOUND: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:5507 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:5598 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:5603 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:5773 CMP_BOUND: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:5773 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:5881 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:5888 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:5890 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:5902 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:5904 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:6184 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:6188 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:6195 BOOLOP: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:6195 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:6197 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:6199 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:6332 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:6421 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:6425 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:6427 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3425 BOOLOP: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3425 CMP_BOUND: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3425 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3426 CLAMP_DROP: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3587 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3590 RETURN_DEL: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3641 RETURN_DEL: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3677 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3685 CLAMP_DROP: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3686 RETURN_DEL: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3698 CMP_BOUND: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3698 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3700 RETURN_DEL: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3715 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3719 RETURN_DEL: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3860 BOOLOP: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3860 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3862 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3869 CLAMP_DROP*2: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:4136 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:4184 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:5015 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:5017 RETURN_DEL: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:5036 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:5046 RETURN_DEL: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:5120 CLAMP_DROP: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:5185 RETURN_DEL: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:5260 CMP_BOUND: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:5260 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:5297 CMP_BOUND: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:5310 CMP_BOUND: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:5376 CMP_BOUND: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:5499 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:5590 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:5595 RETURN_DEL: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:5765 CMP_BOUND: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:5765 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:5873 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:5880 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:5882 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:5894 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:5896 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:6176 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:6180 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:6187 BOOLOP: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:6187 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:6189 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:6191 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:6324 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:6413 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:6417 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:6419 GUARD_OFF: batch D's, dispositioned there
 - custom_components/heatpump_optimizer/plan_rows.py:21 RETURN_DEL: batch D's, dispositioned there
 - custom_components/heatpump_optimizer/plan_rows.py:30 GUARD_OFF: batch D's, dispositioned there
 - custom_components/heatpump_optimizer/plan_rows.py:44 GUARD_OFF: batch D's, dispositioned there
@@ -523,12 +523,12 @@ The check measures against main, so it also counts what batch D adds. These 676 
 - custom_components/heatpump_optimizer/pump_arbiter.py:2066 RETURN_DEL: batch D's, dispositioned there
 - custom_components/heatpump_optimizer/pump_arbiter.py:2265 RETURN_DEL: batch D's, dispositioned there
 - custom_components/heatpump_optimizer/pump_arbiter.py:2286 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/pump_schedule.py:115 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/pump_schedule.py:117 CMP_BOUND: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/pump_schedule.py:120 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/pump_schedule.py:122 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/pump_schedule.py:154 CMP_BOUND: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/pump_schedule.py:154 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/pump_schedule.py:118 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/pump_schedule.py:120 CMP_BOUND: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/pump_schedule.py:123 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/pump_schedule.py:125 RETURN_DEL: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/pump_schedule.py:157 CMP_BOUND: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/pump_schedule.py:157 GUARD_OFF: batch D's, dispositioned there
 - custom_components/heatpump_optimizer/quick_setup.py:202 GUARD_OFF: batch D's, dispositioned there
 - custom_components/heatpump_optimizer/quick_setup.py:204 GUARD_OFF: batch D's, dispositioned there
 - custom_components/heatpump_optimizer/quick_setup.py:208 RETURN_DEL: batch D's, dispositioned there
@@ -874,10 +874,10 @@ None of these comes from this change. Each is red on the base too, except where 
 - `tests/mutation_table.py`: the ledger held one row for a line of `entity.py` that batch D rewrote. The last commit deletes it.
 - `budget-raise-gate`: the spans that batch D takes out of `tests/features_frozen_budgets.json`. This change does not touch that file. The gate is the detector, and it is cheap; batch D's own review answers it.
 - `tests/stress.py`: 2 of 136 red at this head, "the probed scenarios' memory peaks" and "shoulder: cheaper than holding the setpoint" (4.76 against 3.96). Both are red at ece754ae17f0 too, the second with the same figures, where 4 more are red that compare the head with its base. None is new here.
-- This head does not merge cleanly with main at 381da76e7ea9: `optimizer.py` (`_lowest_arm`), the card, `docs/dashboard-card.md`, `features_plan.py`, `features_surface.py` and the claims file. ece754ae17f0 conflicts in the same six files and no line of Part 2 is in a conflict: it is batch D against main, and batch D2 is being rebuilt there. Not merged here.
+- `governance / wave-script` at 0d93479e41e9: red by the conflict with main, on which CI runs nothing. This head does not merge cleanly with main at 381da76e7ea9: `optimizer.py` (`_lowest_arm`), the card, `docs/dashboard-card.md`, `features_plan.py`, `features_surface.py` and the claims file. ece754ae17f0 conflicts in the same six files and no line of Part 2 is in a conflict: it is batch D against main, and batch D2 is being rebuilt there. Not merged here.
 - `tests/typing_ruler.py` was red once from Part 2, one argument type, and is fixed; the detector is that script, 32 s.
 - Not run: `card_browser.mjs` (no card file changes), and the red history of the commits, which is read once before the merge.
-- `tests / mutation` at ece754ae17f0: red by construction on the 647 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
+- `tests / mutation` at 0d93479e41e9: red by construction on the 647 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
 
 ## Forward-carry
 
