@@ -62,3 +62,9 @@
 05:17:39 KILLED custom_components/heatpump_optimizer/zone_solver.py:486 RETURN_DEL by tests/debug_collect.py (17s): one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no collector registered
 05:17:49 harmless comment under tests/block_duty.py: LIVES 14s
 05:17:49 KILLED custom_components/heatpump_optimizer/thermal_model.py:959 RETURN_DEL by tests/block_duty.py (14s): a combi store at or under the potable limit runs no cycle: a booked or held step writes the everyday set-point, unless the cycle is forced (#3398's predicate, r
+05:17:55 harmless comment under tests/guard_pins.py: LIVES 16s
+05:17:55 crash only custom_components/heatpump_optimizer/disinfection.py:273 RETURN_DEL under tests/guard_pins.py: TypeError: 'NoneType' object is not iterable
+05:18:02 KILLED custom_components/heatpump_optimizer/heat_price.py:49 RETURN_DEL by tests/guard_pins.py (13s): R11-D3-PINS-solver 1721e50b released hot-water step reported; R11-MUTPIN-optimizer 1a5e5be6 zero house COP priced finitely; R11-MUTPIN-optimizer a8295e2d zero b
+05:18:03 KILLED custom_components/heatpump_optimizer/heat_price.py:61 RETURN_DEL by tests/guard_pins.py (13s): R11-D3-PINS-solver 1721e50b released hot-water step reported; R11-MUTPIN-optimizer ac159d7b 0.1 kW floor blocks are not planned hours; R11-MUTPIN-optimizer 2489
+05:18:18 KILLED custom_components/heatpump_optimizer/lockstep.py:125 GUARD_OFF by tests/guard_pins.py (15s): R11-D3-PINS-solver 1e3d6835 GIL yield between starts
+05:18:22 KILLED custom_components/heatpump_optimizer/lockstep.py:162 GUARD_OFF by tests/guard_pins.py (14s): R11-D3-PINS-solver runs side by side leave no thread behind

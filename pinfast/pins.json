@@ -1,4 +1,24 @@
 {
+  "custom_components/heatpump_optimizer/heat_price.py:_per_cop_curve RETURN_DEL 9fe847cb": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    return at",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/heat_price.py:tank_span_per_cop RETURN_DEL 9c97892c": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    return at(end_c) - at(start_c)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=3."
+  },
+  "custom_components/heatpump_optimizer/lockstep.py:_drive GUARD_OFF 331f662a": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "                if left:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/lockstep.py:run_together GUARD_OFF 738e7791": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        if isinstance(lane.outcome, BaseException) and not isinstance(lane.outcome, Exception):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/off_restore.py:_restore_baseline BOOLOP c40c9780": {
     "killed_by": "tests/features_cycle.py",
     "old": "    if landed and restored is not None:",
