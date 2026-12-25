@@ -3,8 +3,8 @@ entities rc=143
 head=d0608f6a78aa0d12cc005fe601b4fa17eeb3a5b7
 target=d0608f6a78aa0d12cc005fe601b4fa17eeb3a5b7
 main=638ef80fdb1f990188cb8d0341f410251e81b5bf
-tree=c3d924181e4a16cf93caefe665cf0a1a527f37ae
-entities rc=143 seconds=1400
+tree=27d3f457dd5b76fb24f1085df95f2cc0dc91f9a0
+entities rc=143 seconds=1410
 --- FAIL lines of entities (with 3 lines after):
 --- last 40 lines of entities:
     |   ok   the ref-driven pair skips by the gate's own rule, not a vacuous run (#1211)
