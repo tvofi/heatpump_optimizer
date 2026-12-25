@@ -4,7 +4,7 @@ VERDICT: INCOMPLETE
 
 head=c93f434dcd28eb1648255c480ecb4f4058f163a7
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
-ran=116 planned=147
+ran=117 planned=147
 
 ## Commands (name rc seconds)
 class_ratchet rc=0 seconds=66
@@ -123,7 +123,7 @@ st108-Show-the-offline-spy-refusing-its-own-fi rc=0 seconds=1
 st109-Show-the-Antigravity-local-ports-refusin rc=0 seconds=2
 st110-Refuse-a-throwaway-git-repository-built rc=0 seconds=0
 st111-Show-the-merge-train-refusing-its-own-fi rc=0 seconds=77
-st112-Show-the-head-readiness-table-answering NOT RUN
+st112-Show-the-head-readiness-table-answering rc=0 seconds=0
 st113-Show-the-carry-check-and-the-queue-pre-f NOT RUN
 st114-Show-the-train-launcher-refusing-its-own NOT RUN
 st115-Show-the-figure-check-refusing-its-own-f NOT RUN
