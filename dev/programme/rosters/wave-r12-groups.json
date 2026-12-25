@@ -13108,12 +13108,17 @@
    "files": [
     "custom_components/heatpump_optimizer/thermal_model.py",
     "custom_components/heatpump_optimizer/optimizer.py",
-    "custom_components/heatpump_optimizer/config_flow.py"
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/valve_store.py",
+    "custom_components/heatpump_optimizer/zone_physics.py",
+    "custom_components/heatpump_optimizer/dhw_charges.py",
+    "custom_components/heatpump_optimizer/dhw_planner.py",
+    "custom_components/heatpump_optimizer/coordinator.py"
    ],
    "brief": "Owner group (tvofi, 25 December), production, above the cap, design first. Seam: physical model, combi store. Decision: whether a combi store is modelled as two zones, and which combi code is deleted by it. Design at design/r12-owner-combi-layered; design review on opus; the build is a round-12 group after R12-SEAM-solver-tank-credit, which ships first for the mixed node and gets no further combi rules; the small direct-draw group carry and h8 move here. Data and candidate: the designer job design-r12-owner-combi-layered. Solutions simple and general, no rule for one row.",
    "resume": {
     "stage": "design",
-    "note": "design job queued on opus 2026-12-25; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments): owner group 25 December: combi store as two zones, design first"
+    "note": "design job queued on opus 2026-12-25; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments): owner group 25 December: combi store as two zones, design first | set-files files ['custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/config_flow.py'] -> ['custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/valve_store.py', 'custom_components/heatpump_optimizer/zone_physics.py', 'custom_components/heatpump_optimizer/dhw_charges.py', 'custom_components/heatpump_optimizer/dhw_planner.py', 'custom_components/heatpump_optimizer/coordinator.py']; hot_files [] -> ['optimizer.py', 'thermal_model.py', 'valve_store.py', 'coordinator.py'] (cite origin/plan/r12-simplify@0a305e1fa3)"
    },
    "carry": [
     "FROM tvofi, 25 December, verbatim: \"It is key that bankaifans install remains at least as good as today, since it is the one known live installation. Under the generality rule it should also work for any combination of a common combi tank setup and other piping and heat pumps.\" So: 1. Acceptance: that setup (coil store, single_tank_valve, smart_write, one probe high up, on_off pump with a high running floor) is not worse than v11.2.0 on a layered plant that matches its CSV. Reviewer 2 (agent ad0b3d92c76b) builds that plant and harness; you use it instead of one of your own. 2. The matrix covers coil, tank-in-tank and fresh-water station, with and without wood or solar heat, floor heating, radiators, one and several circuits, valve or none, one or two probes, modulating and on/off pumps, and a pump without a diverter that charges the whole tank. 3. Existing installs move over without a new question; what cannot be known from one probe is learned, or asked once with a safe default. 4. History: one mixed node since the option was first built (1743a1392fb, 2026-11-08); it is a known limit, no regression.",
@@ -13122,6 +13127,12 @@
     "First measurement (one start, one day, no null yet; synthetic store): on a layered store that fits a live install, v11.2.0 planning it as two ordinary tanks (split volume, one probe each) keeps every room in band and hot water whole; with the combi option on the rooms fall 3.7 K under their minimum, 30.6 K*h, because the plan books nearly all heat as hot water, the arbiter turns that label into hot-water mode, and a pump with its own hot-water probe finds the top hot and stands still (46 kWh of planned heat refused). So the design needs two zones AND a label that says which zone the heat goes to. New FIRST question for the note: a PART 0, small and released ahead of the rest, that stops the released code from leaving rooms cold on a layered store with a pump mode entity; candidates: the hot-water step falls back to space heating when the top is already warm, or the option plans as two ordinary tanks. No special case per house; null: mixed stores and two ordinary tanks unchanged. A table over four starts, two climates and three layerings follows from reviewer 2 (ad0b3d92c76b).",
     "Measured on a live install, published export (derived figures only): in hot-water mode with the top probe above set-point minus the pump\u2019s own hysteresis (4.0 K), the real pump stood still 400 of 454 minutes, 43 were the end of a charge begun lower, and it never heated the rooms; every charge in that mode began at or under that line. So part 0 has a physical criterion, the pump\u2019s own start line: a hot-water step commanded while the top is above it moves no heat.",
     "From handoff of the special-case audit judge (audit/r12-special-cases-judge): the COMBI list goes to the review of the combi store rebuild."
+   ],
+   "hot_files": [
+    "optimizer.py",
+    "thermal_model.py",
+    "valve_store.py",
+    "coordinator.py"
    ]
   },
   {
@@ -13318,7 +13329,11 @@
    "lane": "IN",
    "source": "user",
    "wave": 12,
-   "after": [],
+   "after": [
+    "R12-SEAM-solver-objective",
+    "R12-SEAM-solver-tank-credit",
+    "R12-NZONE-SOLVER"
+   ],
    "issues": [],
    "fixes": [],
    "findings": [],
@@ -13329,19 +13344,35 @@
    "files": [
     "custom_components/heatpump_optimizer/optimizer.py",
     "custom_components/heatpump_optimizer/config_flow.py",
-    "custom_components/heatpump_optimizer/const.py"
+    "custom_components/heatpump_optimizer/const.py",
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/da.json",
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "custom_components/heatpump_optimizer/translations/fi.json",
+    "custom_components/heatpump_optimizer/translations/nb.json",
+    "custom_components/heatpump_optimizer/translations/sv.json"
    ],
    "brief": "tvofi, 25 December: \"If the planner allows the same colder temperature today at night for everyone and that is intended, make that offset configurable.\" One number setting, how much colder than the minimum the house may get at night (K, default 0.5 = today, 0 = the daytime minimum, 0 to 3); no migration; the constant in get_temp_bounds is read in one place. A night comfort temperature under that limit gets a plain message. Fixer sonnet, reviewer opus; based on D2.",
    "resume": {
     "stage": "in-progress",
-    "note": "overlap admitted (R12-TEXT-docs-setup, R12-TEXT-comments-production, R12-TEXT-verify-comments): An owner group of 25 December; the text and docs groups that share its files are ordered after it."
-   }
+    "note": "overlap admitted (R12-TEXT-docs-setup, R12-TEXT-comments-production, R12-TEXT-verify-comments): An owner group of 25 December; the text and docs groups that share its files are ordered after it. | set-files files ['custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/const.py'] -> ['custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/const.py', 'custom_components/heatpump_optimizer/strings.json', 'custom_components/heatpump_optimizer/translations/da.json', 'custom_components/heatpump_optimizer/translations/de.json', 'custom_components/heatpump_optimizer/translations/en.json', 'custom_components/heatpump_optimizer/translations/fi.json', 'custom_components/heatpump_optimizer/translations/nb.json', 'custom_components/heatpump_optimizer/translations/sv.json']; hot_files [] -> ['optimizer.py', 'config_flow.py', 'const.py', 'strings.json'] (cite origin/plan/r12-simplify@0a305e1fa3)"
+   },
+   "hot_files": [
+    "optimizer.py",
+    "config_flow.py",
+    "const.py",
+    "strings.json"
+   ]
   },
   {
    "lane": "IN",
    "source": "user",
    "wave": 12,
-   "after": [],
+   "after": [
+    "R12-NZONE-CONFIG-FLOW",
+    "R12-MOVE-M4-OPTIONS-SCHEMA"
+   ],
    "issues": [],
    "fixes": [],
    "findings": [],
@@ -13352,15 +13383,28 @@
    "files": [
     "custom_components/heatpump_optimizer/assistant.py",
     "custom_components/heatpump_optimizer/assistant_flow.py",
-    "custom_components/heatpump_optimizer/config_flow.py"
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/da.json",
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "custom_components/heatpump_optimizer/translations/fi.json",
+    "custom_components/heatpump_optimizer/translations/nb.json",
+    "custom_components/heatpump_optimizer/translations/sv.json"
    ],
    "brief": "Owner group, tvofi 25 December, design first (opus), all this round. Part 1: a weekly set-up check of the sensors' history inside the house that says what does not fit, and a page of outcomes, both without a model. Part 2: the model turns the user's words into set-up answers, explains findings, and suggests figures from sensor data only where truly helpful. Part 3: trying values for price against comfort, only if the ten-house test and the time on a small computer hold. Shares files with R12-CLASS-CLOSE-PRODUCT's assistant faults, R12-NZONE-CONFIG-FLOW and R12-MOVE-M4; goes before the text groups.",
    "resume": {
     "stage": "in-progress",
-    "note": "overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-comments-production, R12-TEXT-verify-comments): An owner group of 25 December; the text and docs groups that share its files are ordered after it."
+    "note": "overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-comments-production, R12-TEXT-verify-comments): An owner group of 25 December; the text and docs groups that share its files are ordered after it. | set-files files ['custom_components/heatpump_optimizer/assistant.py', 'custom_components/heatpump_optimizer/assistant_flow.py', 'custom_components/heatpump_optimizer/config_flow.py'] -> ['custom_components/heatpump_optimizer/assistant.py', 'custom_components/heatpump_optimizer/assistant_flow.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/strings.json', 'custom_components/heatpump_optimizer/translations/da.json', 'custom_components/heatpump_optimizer/translations/de.json', 'custom_components/heatpump_optimizer/translations/en.json', 'custom_components/heatpump_optimizer/translations/fi.json', 'custom_components/heatpump_optimizer/translations/nb.json', 'custom_components/heatpump_optimizer/translations/sv.json']; hot_files [] -> ['assistant.py', 'assistant_flow.py', 'config_flow.py', 'strings.json'] (cite origin/plan/r12-simplify@0a305e1fa3)"
    },
    "carry": [
     "tvofi, 25 December, verbatim, on the button that asks the model for tuning proposals: \"Yes, remove the button once the setup check replaces it\". In R12-OWNER-ASSISTANT-GUIDE: part 1 (set-up check and page of outcomes) and the removal of the button with everything that serves only it (prompt building, parse of the reply, service field, texts in six languages, docs, tests) land in ONE release, never the removal first; the design lists what goes and what the free-text part still uses; archscore before and after. A release line tells users what replaces it. Part 0 is only the 200-character fault, and only if the free text survives."
+   ],
+   "hot_files": [
+    "assistant.py",
+    "assistant_flow.py",
+    "config_flow.py",
+    "strings.json"
    ]
   },
   {
@@ -14094,8 +14138,8 @@
    "wave": 12,
    "resume": {
     "stage": "in-progress",
-    "branch": null,
-    "commit": null,
+    "branch": "handoff/r12-simplify-p01",
+    "commit": "8ce175257bdc10b1edb7c1b06876b5679939e7e1",
     "last_step": null,
     "next_step": null,
     "pr": null,
