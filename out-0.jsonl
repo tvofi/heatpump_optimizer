@@ -1,0 +1,24 @@
+{"baseline": "features_dhw.py", "rc": 1, "bad": ["FAIL the batch walks a combi store to the same limit as the scalar step, one zone, two and zone groups: over the user's only for small radiators in the cold  [{('one zone', 45.0, -15.0, 45.0): (44.236, 44.236), ('one zone', 15.0, 0.0, 45.0): (45.0, 45.0), ('tw", "TypeError: _lim_refused.<locals>.<lambda>() got an unexpected keyword argument 'limits'"], "s": 452}
+{"baseline": "guard_pins.py", "rc": 1, "bad": ["AttributeError: 'types.SimpleNamespace' object has no attribute 'dhw_everyday_max_c'"], "s": 2}
+{"baseline": "features_surface.py", "rc": 1, "bad": ["raise OSError(\"disk full\")", "OSError: disk full", "AttributeError: 'types.SimpleNamespace' object has no attribute 'dhw_everyday_max_c'"], "s": 8}
+{"baseline": "features_inputs.py", "rc": 1, "bad": ["AttributeError: 'types.SimpleNamespace' object has no attribute 'dhw_everyday_max_c'"], "s": 73}
+{"baseline": "features_cycle.py", "rc": 0, "bad": ["Error fetching weather forecast: Service call requested response data but did not match any entities. Plans continue on the last forecast, marked stale.", "Error fetching weather forecast: Service call requested response data but did not match any entities. Plans continue on the last forecast, marked stale."], "s": 3}
+{"baseline": "features_actuation.py", "rc": 1, "bad": ["AttributeError: 'types.SimpleNamespace' object has no attribute 'dhw_everyday_max_c'"], "s": 4}
+{"baseline": "features_plan.py", "rc": 1, "bad": ["AttributeError: 'types.SimpleNamespace' object has no attribute 'dhw_everyday_max_c'"], "s": 3}
+{"baseline": "features.py", "rc": 1, "bad": ["ok   a store loaded at a newer major version with no migration raises NotImplementedError", "ok   a store saved at a newer major version than the code's raises UnsupportedStorageVersionError, with or without a migration", "ok   a zero-UA install yields a finite flow setpoint, not ZeroDivisionError"], "s": 1281}
+{"mutant": "shut: the mode is not asked", "result": "SURVIVES", "scripts": ["features_cycle.py"]}
+{"mutant": "shut: the walks' need is not cut", "result": "SURVIVES", "scripts": ["features_cycle.py"]}
+{"mutant": "plant: heating ships over the pump", "result": "SURVIVES", "scripts": ["features_cycle.py"]}
+{"mutant": "flux: the cycle may charge at every step", "result": "SURVIVES", "scripts": ["features_cycle.py"]}
+{"mutant": "served: the block's 0.8 stands", "result": "SURVIVES", "scripts": ["features_cycle.py"]}
+{"mutant": "booked: a cycle's heating stays heating", "result": "SURVIVES", "scripts": ["features_cycle.py"]}
+{"mutant": "need: the pump's heat stops at the everyday limit", "result": "SURVIVES", "scripts": ["features_cycle.py"]}
+{"mutant": "ready: a full store is asked for more", "result": "SURVIVES", "scripts": ["features_cycle.py"]}
+{"mutant": "hold: none on a combi store", "result": "SURVIVES", "scripts": ["features_cycle.py"]}
+{"mutant": "rating: no room for what the heating takes", "result": "SURVIVES", "scripts": ["features_cycle.py"]}
+{"mutant": "series: a step at the rating reads no flux", "result": "SURVIVES", "scripts": ["features_cycle.py"]}
+{"mutant": "limit: a cycle where the rating is the limit", "result": "SURVIVES", "scripts": ["features_cycle.py"]}
+{"mutant": "everyday: the pump stores to the user's limit", "result": "SURVIVES", "scripts": ["features_cycle.py"]}
+{"mutant": "repair: a combi store runs every round", "result": "SURVIVES", "scripts": ["features_cycle.py"]}
+{"mutant": "commit: the winner alone where a start costs", "result": "SURVIVES", "scripts": ["features_cycle.py"]}
+{"done": 15}
