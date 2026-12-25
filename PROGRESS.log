@@ -62,3 +62,4 @@
 1798237977 HB waits for done-bp
 1798238094 CKPT handoff/r12-simplify-p14 at 9ecadb1852c25da6b06ab7c5cf6a746e781c3259; body_push REFUSED PREDICTOR (UNMERGED: the base d802c2075e itself conflicts with main ab7f45c2 in 12 files, 16 with this group); body kept at handoff-wip/r12-simplify-p14-body caf1725f. Question: does the base take main first, or shall this group merge main? Not merged here: the 12 are other groups' lines snapshot aae7ffca2d62
 1798238099 HB waits for never-reply
+1798238175 HB alive
