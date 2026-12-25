@@ -1,3 +1,4 @@
 1798170335 INIT r12-ciproxy-batchc-56c57cc7-closures
 1798170344 CKPT init done; fetching history and checking out head snapshot 484216f942f0
 1798170467 CKPT history fetch running in background snapshot c0a7f2aa7fe9
+1798170593 CKPT merged main; writing feature list and running closures record snapshot a3c47bcbe3da
