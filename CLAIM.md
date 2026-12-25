@@ -18,6 +18,7 @@ Starting the driver in the background and ending your turn is the one mistake th
 Start the long command in the background so that its LAST act is `touch $HOME/done-<name>`, then call
 `bash $HOME/wait_for.sh $HOME/done-<name>` in the foreground, again and again, until it prints DONE. Give the command a timeout of 295000 ms: each call lasts at most 270 s and prints
 WAITING otherwise. After about every second WAITING append your heartbeat.
+**It also reads your inbox.** `NOTE <text>` is guidance: follow it, then call it again. `STOP <text>` means end now: it ends the runs you started and publishes RESULT.md as it stands with `VERDICT: INCOMPLETE (stopped)`; you start nothing more, claim nothing more and end your session.
 **Wake loop, every seat, always (owner order, 25 December): never let more than 4.5 minutes pass between two steps of yours.** With other work, work; with none, this wait is your wake loop, also when you wait for a reply (name a file that never appears). It replaces any shorter waiting time a brief names. A step that would take longer runs detached. Do not hand the wait to a subagent. Get the script with:
 `git fetch -q origin refs/heads/dispatch/q12-claim && git show FETCH_HEAD:wait_for.sh > $HOME/wait_for.sh`
 

@@ -16,7 +16,11 @@ for f in $(git ls-tree --name-only "$Q"); do
   if git push -q origin "--force-with-lease=refs/heads/claim/q12/$n:" "$c:refs/heads/claim/q12/$n" 2>/dev/null; then
     # the body lint's red-history walk stays out of the boxes (boxlint.sh says why); a claim never fails on it
     box=$(git fetch -q origin refs/heads/dispatch/q12-claim && git show FETCH_HEAD:boxlint.sh | bash 2>/dev/null) || box="boxlint: did not run; put GITHUB_TOKEN= GH_TOKEN= in front of every policy_lint.mjs --pr-body call"
-    echo "CLAIMED $n -- your full brief follows"; echo; git show "$Q:$f"; printf '\n%s\n' "$box"; printf '\nLAST STEP (binding): after your result is published and DONE is posted, run `bash $HOME/seat_comms.sh done finished`, stop every Monitor and background task, then end.\n'; exit 0
+    # the seat comms as they are published now, whatever version the brief was written with (2026-12-25: STOP reaches the box)
+    now=$(git ls-remote origin refs/heads/dispatch/comms-r12 2>/dev/null | cut -f1); b=$(git show "$Q:$f")
+    was=$(printf '%s\n' "$b" | sed -nE 's/.*git show ([0-9a-f]{40}):ADDENDUM\.md.*/\1/p' | head -1)
+    [ "${#now}" != 40 ] || [ -z "$was" ] || b=$(printf '%s\n' "$b" | sed "s/$was/$now/g")
+    echo "CLAIMED $n -- your full brief follows"; echo; printf '%s\n' "$b"; printf '\n%s\n' "$box"; printf '\nLAST STEP (binding): after your result is published and DONE is posted, run `bash $HOME/seat_comms.sh done finished`, stop every Monitor and background task, then end.\n'; exit 0
   fi
 done
 echo "NO-JOB"
