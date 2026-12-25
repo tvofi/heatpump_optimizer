@@ -32,6 +32,7 @@ pool: run.sh default order, 47 invocations less tests/entities.py and tests/stre
   config_flow_steps rc=0 seconds=35
   assistant rc=0 seconds=4
   cycle_lane rc=0 seconds=128
+  structure rc=2 seconds=127
 
 == FAIL lines (each with the 3 lines after it)
 
@@ -118,4 +119,45 @@ pool: run.sh default order, 47 invocations less tests/entities.py and tests/stre
     |   ok   recover owns again only a switch that reads on, and that once; one still unread stays lost
     | 
     | 1 of 81 FEATURE CHECKS (DHW SEAM) FAILED
+[structure]
+    |   ok   dead_nested_functions 0 <= 0 [PR-local row: main at merge base 6f2a57ea021b; the table says 0]
+    |   ok   dead_top_level_symbols 0 <= 0
+    |   ok   duplication_copies 1 <= 1
+    |   ok   functions_cc_over_15 24 <= 24
+    |   ok   functions_cc_over_25 6 <= 6
+    |   ok   import_cycle_modules 0 <= 0
+    |   ok   in_function_copies 0 <= 0
+    |   ok   inherited_excess_loc 768 <= 825 [PR-local row: main at merge base 6f2a57ea021b; the table says 769]
+    |   ok   max_cc 44 <= 44
+    |   ok   max_class_loc 6823 <= 6823
+    |   ok   max_method_loc 333 <= 333
+    |   ok   methods_over_150 11 <= 11
+    |   ok   methods_over_200 6 <= 6
+    |   gain module_excess_loc 19924 (budget 19930, -6; not yet recorded -- see below)
+    |   ok   name_kept_members 35 <= 35
+    |   ok   seam_cut_total 402 <= 402
+    |   ok   unloaded_package_imports 0 <= 0
+    | 
+    | ########## 2 metric(s) IMPROVED and not yet recorded ##########
+    |   metric                                 budget     measured      delta
+    |   class_excess_loc                        15460        15458         -2  BETTER (lower is better)
+    |   module_excess_loc                       19930        19924         -6  BETTER (lower is better)
+    | 
+    |   You made the tree better here, so write it down. The ratchet only
+    |   guards numbers that are recorded: for everything in the gap between
+    |   a budget and a better tree the gate is not loose, it is ABSENT, and
+    |   the improvement can be given back without anything failing (#350).
+    |   This belongs in the PR that earned it -- that is the only PR that can
+    |   say what moved and why.
+    | 
+    |   Run this, and commit the result with this change:
+    | 
+    |       python3 tests/structure.py --record
+    | 
+    |   Then say in the COMMIT message which rows moved and why -- the
+    |   history of main keeps a commit message, never a PR body.
+    | 
+    | 2 STRUCTURE BUDGET(S) IMPROVED AND NOT YET RECORDED
+    | Nothing here is a violation. Run the command above, commit the
+    | table with this change, and say in the commit which rows moved.
 VERDICT: INCOMPLETE
