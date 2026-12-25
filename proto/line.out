@@ -1,0 +1,16 @@
+measured house at the first value, 4-way valve, outlet 4 K under the store
+outdoor  10, store 45, curve 27.0: rooms over          -> drop  | shift  +0.0 K, drop sample 4.0 K | revision 2 gave shift +14.0 K
+outdoor  10, store 45, curve 27.0: rooms under         -> shift | shift +14.0 K, drop sample 0.0 K | revision 2 gave shift +14.0 K
+outdoor  10, store 45, curve 27.0: rooms one each side -> None  | shift  +0.0 K, drop sample 0.0 K | revision 2 gave shift +14.0 K
+outdoor  10, store 45, curve 27.0: rooms at it         -> None  | shift  +0.0 K, drop sample 0.0 K | revision 2 gave shift +14.0 K
+outdoor  10, store 45, curve 27.0: rooms one unread    -> None  | shift  +0.0 K, drop sample 0.0 K | revision 2 gave shift +14.0 K
+outdoor   5, store 55, curve 30.0: rooms over          -> drop  | shift  +0.0 K, drop sample 4.0 K | revision 2 gave shift +21.0 K
+outdoor   5, store 55, curve 30.0: rooms under         -> shift | shift +21.0 K, drop sample 0.0 K | revision 2 gave shift +21.0 K
+outdoor   5, store 55, curve 30.0: rooms one each side -> None  | shift  +0.0 K, drop sample 0.0 K | revision 2 gave shift +21.0 K
+outdoor   5, store 55, curve 30.0: rooms at it         -> None  | shift  +0.0 K, drop sample 0.0 K | revision 2 gave shift +21.0 K
+outdoor   5, store 55, curve 30.0: rooms one unread    -> None  | shift  +0.0 K, drop sample 0.0 K | revision 2 gave shift +21.0 K
+outdoor  -5, store 60, curve 36.1: rooms over          -> drop  | shift  +0.0 K, drop sample 4.0 K | revision 2 gave shift +19.9 K
+outdoor  -5, store 60, curve 36.1: rooms under         -> shift | shift +19.9 K, drop sample 0.0 K | revision 2 gave shift +19.9 K
+outdoor  -5, store 60, curve 36.1: rooms one each side -> None  | shift  +0.0 K, drop sample 0.0 K | revision 2 gave shift +19.9 K
+outdoor  -5, store 60, curve 36.1: rooms at it         -> None  | shift  +0.0 K, drop sample 0.0 K | revision 2 gave shift +19.9 K
+outdoor  -5, store 60, curve 36.1: rooms one unread    -> None  | shift  +0.0 K, drop sample 0.0 K | revision 2 gave shift +19.9 K
