@@ -3,3 +3,4 @@
 1798182503 CKPT start: INIT, claimed ciproxy-muts-m2-p3-7c0516c9; resolving head and BASE snapshot a97773b0f23f
 1798182693 CKPT head 7c0516c9 checked out detached; BASE 628118b0 (in head ancestry, no merge); mutation_table.py --max 0 started detached snapshot 6f64c4738e5f
 1798182713 CKPT mutation_table.py finished rc=1 in 6s: REFUSED 942 unpinned vs 912 at base, 30 added; publishing RESULT snapshot e5807148269c
+1798182747 CKPT RESULT published and read back: ciproxy/muts-m2-p3-7c0516c9 VERDICT FAIL snapshot c1cbdcc645d6
