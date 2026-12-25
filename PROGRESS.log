@@ -16,3 +16,4 @@
 1798216944 CKPT structure paid by moving the pin release to manual_plan; decisive plays at half snapshot 89d01d2a9155
 1798216950 HB waits for done-struct
 1798217036 HB alive
+1798217193 HB waits for done-final
