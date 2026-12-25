@@ -13232,6 +13232,46 @@
     "stage": "not-started",
     "note": "added 2026-12-25; overlap admitted (R12-TEXT-tests-readme, R12-TEXT-verify-dev): owner group 25 December: stale and dead documents"
    }
+  },
+  {
+   "group": "R12-OWNER-ROUND-PLAYBOOK",
+   "lane": "IN",
+   "kind": "instrument",
+   "class": "process",
+   "severity": "medium",
+   "size": "M",
+   "wave": 12,
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "after": [
+    "R12-OWNER-MERGE-METHODS",
+    "R12-CLASS-CLOSE-GOV"
+   ],
+   "files": [
+    "dev/audit/README.md"
+   ],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "high",
+   "model": {
+    "fixer": "opus",
+    "rca": null,
+    "record": "sonnet",
+    "reviewer": "opus",
+    "runner": "haiku"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "architect_note": "",
+   "source": "user",
+   "brief": "Owner group (tvofi, 25 December): does the general round playbook need an update before round 13. Model: opus because it judges which rules a whole round runs on. Scope: dev/audit/README.md, the sections \"Running a round: the playbook\" and \"Round start\" only; it is policy, so tvofi reads the text before it merges, and it obeys the policy budgets (cut spent text, do not raise).\n\nRequirement, verbatim (tvofi, 25 December): \"Please make sure the playbook is stateless and applicable on any future round\". For the text: no round number, date, version, issue or pull request number, target figure, one-time order of a person or group name as a condition; the round is N and N-1; every changing value is read from its one home (roster, objective.json, the architect\u2019s contract, RULINGS.md, the state directory) by a named command. What belongs to one round leaves the playbook: open items to their live owner or the next round\u2019s roster, spent ones deleted, history stays in git. Provenance of a rule is cited by decision record, not by a date in the text.\n\nContent: (1) phase 9 names the merge method R12-OWNER-MERGE-METHODS decides, with the batch builder instrument; (2) phase 13 and the closure criteria: the present tracking issue in place of the retired one, this round\u2019s version soak and catalog items out, closeout.py and a closeout group cut at the plan, origin at most 4 branches (written without numbers as above); (3) the sections Round 10\u2019s final shape, Production share and Round 11\u2019s opening plan carries: each line is spent, still open (to its live owner) or a standing rule; (4) round start re-measures the architecture score with the recalibrated tool and takes the target from its one home; (5) by pointer only, never a second copy: the measure of worse over the generality matrix, no deferral between rounds, cloud tests as stand-in, model routing, the checks before a batch head is named.\n\nControls: a check in brief_lint\u2019s playbook arm that refuses a round number, version, date or issue number inside the playbook section, shown red on today\u2019s text and green on the new one (planned tooling as part of this owner order); the arm green; the dry walk of the first four phases done twice by fresh haiku seats that follow the text alone, once as round 13 and once as an invented round 20, with the same steps as result and a list of where each gets stuck.",
+   "resume": {
+    "stage": "not-started",
+    "note": "added 2026-12-25; overlap admitted (R12-TEXT-dev-docs): owner group 25 December: stateless round playbook"
+   }
   }
  ]
 }
