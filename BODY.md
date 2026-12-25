@@ -6,7 +6,7 @@ The zone editor's merge, 47939a4a1d, had three conflicts, each "keep both": the 
 
 One stale ledger row of the stack's is deleted here, because the predictor refuses the handoff on it: the second pin of `if np.isfinite(score):` in `optimizer.py`, a line that file now holds once.
 
-Runs, by head. At d17db3d162, one `tests/structure_budgets.json` record earlier: `tests/entities.py`. At b264afde0d, that row and those two checks earlier: `tests/config_flow_steps.py`, `tests/golden.py --only config_flow`, `tests/structure.py`. At 47939a4a1d, one stack delta earlier (`lockstep.py` typing and tests): `tests/features.py`, `features_surface.py`, `features_inputs.py`, `features_model.py`, `features_actuation.py`, `doc_claims.py`, `assistant.py`, `card.mjs`, `class_ratchet.py`, `env_drift.py`, the whole `golden.py` and the other scripts whose closure reads this diff's files, exit 0 but those under `## Red checks`. Left to CI: `stress.py`, `harness_headers.py`, and the scripts only the zone editor's files reach.
+Runs. On this code: `tests/entities.py`, `tests/features.py`, `tests/doc_claims.py`, `tests/assistant.py`, `tests/config_flow_steps.py`, `tests/structure.py`, `tests/golden.py --only config_flow` and the other scripts whose closure reads the repaired file, exit 0 but those under `## Red checks`. The whole `tests/golden.py` ran at 47939a4a1d. Left to CI: `stress.py`, `harness_headers.py`, and the scripts only the zone editor's files reach.
 
 What changes for a user:
 
@@ -17,6 +17,15 @@ What changes for a user:
   - The slots: four under the wood furnace, two under the hybrid source, three under a water set-point, three under each of the two room heat sources.
 - **Seven fields move to a heading that fits** (D4-s2-05): frost hold (2), the flow meters (4) and the heavy-day switch (1) get sections of their own, named in all six languages. "Compressor frequency and flow" becomes "Compressor frequency".
 - **D4-s2-01** was already delivered by R12-SEAM-config-flow-input: at HUF, 0 of 11 money fields lack the unit at both ends. This group makes the unit part of the row (`_money` returns the widget) and adds the check that refuses the next one.
+
+Review round 1 (the block on 99d720b1, `probe/pre-m4-options-schema-b264afde-local` 8e2e4282): the hot water times nobody saved printed empty in "All settings as text" while the optimizer planned on the default times.
+
+- Cause: the times' row became a suggestion, and `settings_index._raw` skipped every suggestion, because an entity slot's is a probe's guess.
+- Repair: `_raw` reads what the page pre-fills, a default or a suggestion, and skips the suggestion of an entity slot alone. One reader serves the settings text, the find page and the assistant's brief (`git grep -n "settings_index.index(\|index(pages" -- custom_components` lists its two callers), so all three are repaired.
+- Three checks in `options_all_settings`: a setting nobody saved prints its fallback, emptied times print empty, a probe's guess in an empty slot stays out (this one stood already).
+- Behaviour change beside it: four thermal rows (compressor modulation, whether the COP map includes defrost, COP learning, the two-zone mode) printed empty before this group too, and now print their default, as `docs/configuration.md` promises. That is note 2 of the verdict.
+- Compared by a scratch driver over 136 setups and 32136 listed values, against d04e95af with the zone editor merged: those four rows differ and nothing else.
+- Note 3: the claim said no default moves. It now says that 16 text fields suggest their value where they defaulted to it.
 
 Two departures from the design. The hot-water pair keeps plain defaults and drops any emptied value, where the note had tuples: `tools/audit/enumerate.py d12-cells` reads that literal, and `tests/card.mjs` crashed on the tuple. The section "Compressor frequency and flow" is renamed, since its flow fields left.
 
@@ -32,7 +41,7 @@ Not done: the three pages were not rendered in Home Assistant's own frontend, wh
 
 ## Head
 
-`99d720b1808f03bb801301f85f063b1918d61bc1`
+`8f922529e1557cceec99caef8fa1745f39ccca1a`
 
 ## Mutation proof
 
@@ -52,6 +61,8 @@ By hand, each condition of the new rule, reds pasted:
 
 The drawn mutants of the diff all die but one, `CONF_SCENARIO_OFFSET LINE_REVERT`: its old line spells the same range by hand, so it is equivalent.
 
+- the settings list, each arm of its reader dropped: `FAIL a setting nobody saved prints the value its page pre-fills`, `FAIL a slot showing a probe suggestion reads empty`, `FAIL a stored empty value reads the pre-filled default, as an unset key does`
+
 ## Null control
 
 The new checks run on the unmodified production code of 72bbd506: 19 fail, among them one per kind of switch in each direction (wood furnace, hybrid source, water set-point, room heat source). The checks that must hold at both ends do: untouched pages keep every value, thermal numbers are kept, a switch turned off alone keeps its slots.
@@ -65,7 +76,7 @@ The new checks run on the unmodified production code of 72bbd506: 19 fail, among
 
 ## Unpinned sites
 
-None of this diff's: `python3 tests/mutation_table.py --base db95a7dd --pin-killed --scripts tests/config_flow_steps.py` pinned its three added sites, 0 left. Seven rows naming lines this diff rewrote are deleted. The other sites `prepr.sh` counts against main are the stack's. `CONF_SCENARIO_OFFSET LINE_REVERT` is an equivalent mutant.
+None of this diff's: `python3 tests/mutation_table.py --base db95a7dd --pin-killed --scripts tests/config_flow_steps.py` pinned its three added sites, and the same with `--base 99d720b1` the three of the repair; 0 left. Nine rows naming lines this diff rewrote are deleted. The other sites `prepr.sh` counts against main are the stack's. `CONF_SCENARIO_OFFSET LINE_REVERT` is an equivalent mutant.
 
 ## Raise justification
 
@@ -84,7 +95,7 @@ Architecture score: dS +5.7470 WORSENS
 - `tests/entities.py`, "the unpinned total may only fall": the total is over `max_unpinned_sites` with the sites of the two branches this one sits on. This diff's own are pinned (`## Unpinned sites`). The cheaper detector exists: `prepr.sh` step 6d.
 - `budget-raise-gate`: `tests/features_frozen_budgets.json` rises against main in the stack this branch sits on, and `git diff d04e95af HEAD -- tests/features_frozen_budgets.json` is empty. This group raises no budget, so its justification belongs to the pull request that carries the raise. No cheaper detector is owed: the gate is the detector.
 - The red history between main and this head was not read here; it is read once per head before the merge.
-- `tests / mutation` at 99d720b1808f: red by construction on the 1047 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
+- `tests / mutation` at 8f922529e155: red by construction on the 1047 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
 
 ## Forward-carry
 
