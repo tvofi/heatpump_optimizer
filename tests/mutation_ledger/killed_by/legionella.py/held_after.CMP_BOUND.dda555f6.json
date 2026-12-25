@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/legionella.py:held_after CMP_BOUND dda555f6",
+  "killed_by": "tests/features_dhw.py",
+  "old": "        return (0.0 if reading_c < target_c - 1.5 else minutes), None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return (0.0 if reading_c <= target_c - 1.5 else minutes), None`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
+}
