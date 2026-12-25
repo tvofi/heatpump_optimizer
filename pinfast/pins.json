@@ -28,5 +28,10 @@
     "killed_by": "tests/entities.py",
     "old": "        return mode if mode in self._attr_preset_modes else None",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/entities.py from rc=0 failed=0 to rc=1 failed=4."
+  },
+  "custom_components/heatpump_optimizer/switch.py:OptimizerEnableSwitch.extra_state_attributes RETURN_DEL fc97300a": {
+    "killed_by": "tests/entities.py",
+    "old": "        return {}",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/entities.py from rc=0 failed=0 to rc=1 failed=2."
   }
 }

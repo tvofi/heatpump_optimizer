@@ -46,3 +46,4 @@
 02:40:13 KILLED custom_components/heatpump_optimizer/climate.py:177 RETURN_DEL by tests/entities.py (1754s): hvac_action reports IDLE while auto but the compressor is not running; hvac_action reports IDLE in a system-identification off phase over an eco step; hvac_acti
 02:40:13 KILLED custom_components/heatpump_optimizer/climate.py:185 RETURN_DEL by tests/entities.py (1733s): preset_mode reports a real preset unchanged; preset_mode falls back to auto with no coordinator data; every entity action publishes its own result at once, whil
 02:40:13 crash only custom_components/heatpump_optimizer/switch.py:95 GUARD_OFF under tests/entities.py: KeyError: 'mode'
+02:41:18 KILLED custom_components/heatpump_optimizer/switch.py:100 RETURN_DEL by tests/entities.py (1752s): and its extra attributes degrade to empty rather than raising
