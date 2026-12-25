@@ -1,62 +1,80 @@
-Design review: revise a3d9d10caa2e18605823f542bdff3ef0694996d9: one timeout can leave a machine that finishes today on shortened plans for good, 291 installs miss hot water they do not miss today, and the matrix lacks D12 rows and an independent plant
+Design review: revise a951c0ef3532f40bca8d3c2140b8b07d481f6523: admitted houses come out worse than today at half-hour cycles, all 120 extra matrix rows were played on the wrong house, and a refused house gets fewer full plans than it does today
 
-Read at the note's own base (49013a0abf50 merged with 858965462243, clean merge) and against its stored rows in `proto/out/`. Four solves were run with the spike. The full tables and the independent-plant walk were not rerun. The counted unit, a solver without a clock, the drop order and `work_budget=None` as today's path are sound: keep them.
+Measured at the note's base 6664c6cbdda3 with `spike.patch` and `cure.patch`, in the note's own plant (`proto/cycles.py`, `loop.py` at 853350e6, rows at 48ec9c61). Control: `matrix row 4` gives the stored 16.1799 and 16.4631 exactly, and the refusals split the 1185 rows into 375 and 810 as the note says. The budget, the lift, the drop order and the linprog charge are sound: keep them.
+
+## The six points of the verdict on a3d9d10c
+
+| point | state now |
+|---|---|
+| 1, a machine that finishes is kept on short plans | **Resolved for admitted houses.** Played by this review at half-hour cycles, a full solve of 1500 s with spread 1.36, today against the rule on one kill pattern: 9 of 10 rows the same, 1 dearer (`install 876`, 25.17 to 25.97, noise 0.02 from one null run). The refused houses have a new fault of the same kind: point 3 below |
+| 2, missed hot water | **Resolved for the reported miss**: recomputed, 22 of 24 rows to 0. A forecast miss remains: point 4 below |
+| 3, D12 rows missing | **Not resolved**: points 1 and 2 below |
+| 4, no independent plant | **Resolved**: the plant is not `ThermalModel`, and runs a closed loop |
+| 5, no what-if would ever run | **Resolved**: a job asks for its own number of solves, and the tile says why it waits |
+| 6, `linprog` outside the meter | **Resolved**: charged, with its share measured |
 
 ## Revise points
 
-1. **architecture-unsound. A machine that finishes today can be kept on a shortened plan** (design.md, "Setting the budget", third and fourth bullets). The next budget is speed times 1200 s, rounded down to a power of two, and it is lifted only when a budgeted solve drops nothing. A full solve that takes 1200 to 1800 s finishes today, but the rule's budget is then always below its need, so something is dropped every time and the lift never comes.
-   - Computed from `mnone.jsonl`: the budget is below the full need on 432 of 432 installs at 1300 s, 309 at 1100 s, 138 at 900 s and 73 at 700 s.
-   - One kill is enough to enter this state. The note's own spread between runs (1.36) kills a solve that normally takes 1324 s or more now and then; so does a loaded box. Today the next cycle solves in full and the plan is kept (stale limit 90 min).
-   - Size of the loss: stored rows with a budget of 0.46 to 0.92 of the need are up to 17 to 21 % dearer in the objective (houses 24 and 21 at 41000), and 40 % in cell 15 at 18750.
-   - It breaks the order that a smaller budget applies only where the full solve would not have finished. The 432-row table hides it, because it takes the pump alone as "before" on every row.
-   - Even a budget above the need cuts: house 6 at 1.04 times its need drops a repair (0.5 % dearer), and at 75000 ten of the 38 rows whose need fits still move, up to 2.9 times over. Once a capped descent is recorded, as the note asks, those rows count as "dropped" too and lift even later.
-   - Fix wanted: the lift is decided by whether the full solve is expected to finish within the timeout, not by an empty `dropped`. The entry's last full spend is known on any machine that has ever finished; where it is not, retry the full solve on a stated schedule from the first kill. Say what one isolated kill costs, and add the row "full solve takes 700 to 1800 s, killed once" with today's behaviour as its "before", plus a multi-cycle test of it.
+1. **harness. All 120 rows of `extra.json` were played on the default house** (design.md section 5, the axis table; `proto/cycles.py`, `play1`). Their config is wrapped twice (`w["config"]["config"]`), while `problem()` and `House` read `w["config"]`, so every setting is ignored.
+   - The stored rows show it: "minimal", "two tank + valve smart_write" and "minimal + tanks 120/120/60 L", each with pins, all give 37.4734. The 35 stored plays of admitted extras hold 22 different results.
+   - So the rows for power tariff, start price, grid fee, pins, quiet hours, away, two days, own solar and pump off its model show one house, not the layouts they name. The count of 112 holds repeats.
+   - Unwrapped, 23 of the 93 admitted extras are combi stores and are refused, so 375 and 810 are wrong as well.
+   - Fix wanted: unwrap the config, make the harness fail on a config it cannot read, replay the extras, and correct every count that uses them.
    Carry: R12-OWNER-SLOW-DEVICE-FALLBACK
 
-2. **product-tradeoff-regression. 291 of 432 installs miss hot water that they do not miss today** (design.md, "One strict breach"). Recomputed: 291, up to 2280 priced (two tank, tanks 750/750/300 L). The owner's decision of 25 December already covers it: missed hot water is never bought with money, and a worse row blocks or the feature stays off there. That today's full plan misses as much does not help, because on these machines the note's own "before" is the pump alone. Six of the 12 pair rows with a baseline do the same.
-   - Fix wanted: either the shortened plan serves what the pump alone serves (find why a 50 C start misses 0.4 K for two quarters, since the same fault sits in the full plan), or the feature hands back to the pump on those installs, by name. If neither is possible, only a quoted ruling lets it pass.
-   - `decision: owner`, open: whether a miss the full plan also has may ship under a budget. No ruling is on record here, so the written rule stands.
+2. **product-tradeoff-regression. Admitted houses come out worse than today** (design.md section 4, "0 of 112 worse"). Minimum budget (18750) against the pump alone, solved every half hour:
+
+   | admitted row | pump alone | short plan | what got worse |
+   |---|---|---|---|
+   | two tank, 3000/3000/1500 L, pins, shoulder | 3447.59 | 46307.47 | over the top 21.5 to 83.7 K h; the full plan gives 46312.66 |
+   | the same tanks, own solar, shoulder | 3447.59 | 75644.23 | over the top 21.5 to 106.4 K h |
+   | the same tanks, learned tight and pump better, winter cold | 42.88 | 1845.41 | over the top 0 to 10.4 K h |
+   | the same tanks, quiet hours, winter mild | 815.54 | 816.03 | end heat; comfort is equal |
+   | two tank, own solar, winter mild | 23.93 | 37.63 | over the top 0 to 0.25 K h, bill 21.05 to 22.24 |
+   | no valve, two zones, own tank, start price, winter cold | 68.31 | 89.85 | over the top 0 to 0.66 K h |
+   | the default house, quiet hours, winter cold, winter typical | 60.17 | 106.40 | cold 0 to 0.56 K h; the full plan gives 106.02 |
+   | the default house, power tariff, shoulder | 14.44 | 14.50 | starts 0 to 5, bill 0 to 0.95 |
+
+   - The first six use the unwrapped config; the last two are what the file as it stands plays. None falls under one of the five refusals. The null run was made for the quiet-hours house only (0.03); the other rows are held to the note's floor of 0.02 or 0.1 % of the bill.
+   - A 2 h cadence is not a safe stand-in. At 2 h, `install 836` and `install 908` were also worse (+24.60 and +692.80); at half an hour both are better (36.95 against 76.52, 148.85 against 269.47). They are not held against the design, but the note's rows at 1 h and 2 h can be wrong the other way too.
+   - In the quiet-hours row the harness lets the pump alone run through the quiet hours. If the product also keeps them when no plan is in force, repair the baseline and show it; if not, the row stands under the owner's one number.
+   - Fix wanted: find what these rows share and refuse it by name, or cure it. Then play every admitted row at half-hour cycles before approval, not in the fixer's hands: 263 of the 375 had not been played, and the losses above came out of the 33 unwrapped extras and about 50 other rows this review played.
    Carry: R12-OWNER-SLOW-DEVICE-FALLBACK
 
-3. **class-open. The setup matrix lacks supported rows** (design.md, "Every install combination").
-   - Second heat source: "the fixer's rows; not in a table here". It enters the objective (`priced_source`, `end_price` in `optimizer.py`), so it needs before and after numbers now.
-   - PV, tariff, start cost and fuse cap: compared with the full plan only (54 stress setups), never with the "before" the note uses elsewhere.
-   - Zone groups: `matrix.py` returns no pump-alone walk for them, so 12 of the 24 pair rows have no "before".
-   - Climate, price shape and house size are D12 axes. Every one of the 432 rows is one day of -2 C plus or minus 4, one two-level price and no sun. The note names neither `check_scopes.py --population` nor `enumerate.py d12-cells --pairs`.
-   - Only the minimum budget was walked over the 432. The first budget after a kill (75000) and the speed-derived ones, which most slow machines would run on, were not.
-   - Fix wanted: those rows with numbers, or each axis named with the reason it cannot change what a budget does. `d12_no_worse/` on `handoff-wip/r12-d12-no-worse` already carries a row set to start from.
+3. **architecture-unsound. A refused house gets fewer full plans than today** (design.md section 4, "only after four kills running on the schedule above"). The section says such a house stays as today; today it tries a full solve every cycle.
+   - After five kills in a row the wait is 48 cycles, a whole day (`WAITS[3]` in `proto/pace.py`). The schedule counts shortened plans, and a refused house has none, so read literally it never tries again. The figures below count cycles, the kinder reading.
+   - A week, mean of 50 draws, spread 1.36:
+
+   | a full solve takes | full plans, today | full plans, the rule | hours without a plan |
+   |---|---|---|---|
+   | 1700 s | 200 | 145 | 11.4 to 54.3 |
+   | 1800 s | 170 | 79 | 20.7 to 98.6 |
+   | 2000 s | 113 | 22 | 48.5 to 143.6 |
+
+   - In the plant, one day at 2000 s on a day when the wait starts (192 of 200 drawn days): 8 of 9 refused rows worse. Examples: `install 310` 52.73 to 57.96, `matrix row 61` 93.76 to 110.14, `install 274` 2.12 to 8.58, `matrix row 64` 10966 to 22092.
+   - Fix wanted: under a refusal the full solve is tried every cycle, always. Add the refused machine that finishes sometimes to `pace.py` and to the test list.
    Carry: R12-OWNER-SLOW-DEVICE-FALLBACK
 
-4. **harness. No walk in an independent plant** (design.md, "Parts and evidence", last row: "owed by the fixer"). The order asks for it per row before design approval. Both the plan and the "pump alone" schedule come from the optimizer's own model (`_compute_baseline_power` and `_baseline_dhw_economics`, walked in `ThermalModel`), over one open-loop day, so neither the comparison nor its noise is independent. `d12_no_worse/` also walks in `ThermalModel` and does not close this alone.
-   - Fix wanted: a plant that is not `ThermalModel`, several cycles in closed loop, before and after per row: the one number, hours under the minimum, overshoot, starts, hot water, and the null control's noise.
-   Carry: R12-OWNER-SLOW-DEVICE-FALLBACK
-
-5. **architecture-unsound. On the slow machine that was measured, no background what-if would ever run** (design.md, "Background what-ifs", first bullet). It is admitted only if four times the main solve's time fits before the next cycle. At the default 30 minutes with a 526 s main solve, 1274 s are left and 2104 s are asked for. So the daily tile never refreshes and the fuse adviser never runs, in silence. An ordinary tile is one solve; only the cap tile and the adviser are steady (`coordinator.py`, `_maybe_refresh_price_tile`).
-   - Fix wanted: ask for the job's own number of solves, and say what the user sees when even that never fits.
-   Carry: R12-OWNER-SLOW-DEVICE-FALLBACK
-
-6. **class-open. One solver site is outside the meter** (design.md, "Sibling sites": "Every scipy run passes `_lbfgsb_run`: one cap, one charge"). `dhw_planner.py:1495` calls `linprog` in `_plan_dhw_min_cost` on every hot-water build. The spike neither charges nor caps it. Measured on two combi rows at the minimum budget: 31 and 49 calls, 0.07 of 0.84 s and 0.14 of 1.18 s of the solve, so 8 to 12 %, and that share does not shrink with the budget.
-   - Fix wanted: charge it, or name it as uncharged with this measurement and correct the sentence.
+4. **harness. With weather 2 K colder than forecast, the cured plan still misses hot water that the pump alone does not** (design.md section 4, "The miss is 0"). The note's own `cells_cure.jsonl` has it in `after_cold`: 22 of 24 rows, for example 5765 priced against 0 (8270 before the cure). The note does not say so. That walk is open loop, and new solves may repair it, but the closed loop gives plan and plant the same weather, so nothing shows that they do.
+   - Fix wanted: state the figure, and play own-tank rows in the closed loop with a forecast error. Missed hot water is a hard line in the owner's rule.
    Carry: R12-OWNER-SLOW-DEVICE-FALLBACK
 
 ## Notes for the fixer
 
-- `ProcessWorkerTimeout` is also raised when a job cannot be sent or a reply frame stalls (`worker_pipe.py:80` and `:113`). Those say nothing about solve length and must not reach `after_timeout`; nor should a user's what-if.
+- A plan is let go after three optimisation intervals, at least 90 min (`coordinator.py:805`), and the interval runs from 10 to 120 min. The waits count cycles, so 48 of them are 8 hours or 4 days. Test both ends.
   Carry: R12-OWNER-SLOW-DEVICE-FALLBACK
-- One worker and one lock serve all config entries, while `SolveGate` is per entry. A background job sized to its own entry's next cycle can still delay another entry's solve.
+- `refusal.py` asks for `dhw_wood_coil_active`, which does not exist; the property is `dhw_coil_active` (`thermal_model.py:361`). It also works out the need at a fixed 21 C, not at the house's target.
   Carry: R12-OWNER-SLOW-DEVICE-FALLBACK
-- The minimum spends up to 87950 units over the 432 (the note's 80388 is the 51 rows), more than the 75000 before it. For such combi stores the step from the first budget to the minimum gains little; test two kills in a row there.
-  Carry: R12-OWNER-SLOW-DEVICE-FALLBACK
-- `matrix.py` keeps the objective of the last `_solve_objectives` call. Show that it is the same function for both plans being scored.
-  Carry: R12-OWNER-SLOW-DEVICE-FALLBACK
-- The solve-frame note (`design/r12-move-m6-solve-frame`) does not mention the meter it is said to carry. Tell that group before part 1 lands.
-  Carry: R12-MOVE-M6-SOLVE-FRAME
-- The broken merge of `_multi_start_minimize` (`descents`, removed by lockstep) is real at this base and is not this group's fault.
-  Carry: R12-SEAM-solver-tank-credit
+- `extra.json` belongs to the shared `d12_no_worse` set. Any other group that played it has the fault of point 1.
+  Carry: R12-OWNER-CIRCULATION-PLANNING
 
 ## Checked and in order
 
-- Recomputed from the stored rows and equal to the note: 291 rows, 18 rows with a dearer number than the pump alone, p95 10.0 %, hours under the minimum 732 to 568, starts 2269 to 2019.
-- Seam: one new pure module, no write into another module's state. None of the 46 other `design/*` refs searched claims `admit_background`, `SolveLimits` or the worker timeout.
-- No card view changes, so no previews are due.
+- Null control: the 51 stored houses are equal in plan, cost and objective with and without the spike.
+- 22 install rows the note never played, at 2 h cycles: 20 better, none short of hot water, and the 2 worse ones clear at half an hour.
+- Seam: one new pure module, and the solver reads no clock. Of the design notes searched (solve-frame, solve-pipeline, solver-objective, nzone-solver, circulation-planning), none claims the budget or `admit_background`.
+- Sibling sites: `linprog` has one call, both `SolveLimits` builders are named, and `minimize` is reached only through `_scoped_minimize` and `fd_gradient.py`.
+- No card layout is drawn anew beyond one line of tile text; its preview is due with part 2.
+- `decision: owner`: none open.
+- Not done: the product suites, the 75000 budget on the rows of point 2, and a second kill pattern.
 - Token count: not reported by this harness.
