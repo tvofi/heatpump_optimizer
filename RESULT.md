@@ -1,4 +1,3 @@
-VERDICT: INCOMPLETE
 head=029d31f42abf533b9e386fbc9485aee5531f3cd5
 target=ciproxy/hf1111-029d31f4-features-rest
 main=638ef80fdb1f990188cb8d0341f410251e81b5bf
@@ -14,3 +13,4 @@ Planned commands (rc or NOT RUN):
 
 FAIL lines (each with the 3 lines after it):
 Last 40 lines of each script that ended with rc other than 0:
+VERDICT: INCOMPLETE (stopped 2026-12-25T11:25:02Z: Superseded by boxes at f2af59f1: publish what you have (early warning only), then end.)
