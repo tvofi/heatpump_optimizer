@@ -1,0 +1,17 @@
+{
+"install 685 two_tank_4way/zones=True/wood=True/dhw=combi external_station/buffer=large/valve=True": "OPEN: main short of hot water; over half of the head's extra store heat is asked for by nobody",
+"install 125 no_valve/zones=False/wood=True/dhw=combi external_station/buffer=large/valve=True": "OPEN: main short of hot water; over half of the head's extra store heat is asked for by nobody",
+"install 831 valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=absent/valve=True": "WORSE: over both days",
+"install 841 valve_upper_direct_slab/zones=True/wood=False/dhw=combi tank_in_tank/buffer=probe only/valve=True": "WORSE: over both days",
+"install 847 valve_upper_direct_slab/zones=True/wood=False/dhw=combi external_station/buffer=absent/valve=True": "WORSE: over both days",
+"install 857 valve_upper_direct_slab/zones=True/wood=False/dhw=combi custom/buffer=probe only/valve=True": "WORSE: over both days",
+"install 833 valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=probe only/valve=True": "WORSE: over both days",
+"table cell 0": "OPEN: main short of hot water; over half of the head's extra store heat is asked for by nobody",
+"table house 9": "WORSE: the day after is dearer (first day LEANS)",
+"table house 15": "OPEN: main short of hot water; over half of the head's extra store heat is asked for by nobody",
+"install 223 no_valve/zones=True/wood=True/dhw=combi tank_in_tank/buffer=absent/valve=True": "equal",
+"install 503 two_tank_4way/zones=False/wood=False/dhw=combi tank_in_tank/buffer=absent/valve=True": "equal",
+"install 901 valve_upper_direct_slab/zones=True/wood=True/dhw=combi tank_in_tank/buffer=large/valve=True": "WORSE: on the first day, and over both by the head's yardstick",
+"install 217 no_valve/zones=True/wood=True/dhw=combi internal_coil/buffer=probe only/valve=True": "WORSE: over both days",
+"install 173 no_valve/zones=True/wood=False/dhw=combi tank_in_tank/buffer=large/valve=True": "OPEN: main short of hot water; over half of the head's extra store heat is asked for by nobody"
+}
