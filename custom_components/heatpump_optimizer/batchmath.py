@@ -66,3 +66,11 @@ def row_sums(rows: np.ndarray) -> np.ndarray:
         total = total + rows[:, j]
     result: np.ndarray = 0.0 + total
     return result
+
+
+def rounded_hinge(over: np.ndarray, width: float) -> np.ndarray:
+    """``max(0, over)``, its corner a parabola of ``width`` where one is given; elementwise."""
+    if width <= 0.0:
+        return np.asarray(np.maximum(0, over))
+    bend = np.clip(over + 0.5 * width, 0.0, width)
+    return np.asarray(bend * bend / (2.0 * width) + np.maximum(0.0, over - 0.5 * width))

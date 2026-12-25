@@ -190,7 +190,6 @@ def _flow_curve_values(config: Mapping[str, Any], cop_flow_carnot: bool) -> dict
 class ThermalParameters:
     """Parameters for the two-zone thermal model with DHW."""
 
-    # --- Legacy single-zone parameters (kept for backward compat) ---
     room_thermal_mass: float = DEFAULT_HOUSE_THERMAL_MASS
     slab_thermal_mass: float = DEFAULT_SLAB_THERMAL_MASS
     heat_loss_coefficient: float = DEFAULT_HOUSE_HEAT_LOSS_COEFFICIENT
@@ -222,6 +221,7 @@ class ThermalParameters:
     # which is *correct* for a system with no valve: whatever the pump makes
     # goes straight to the emitters. This is an added branch, not a fix.
     mixing_valve_mode: str = MIXING_VALVE_MODE_NONE
+    valve_write_configured: bool = False
     # Indoor temperature the valve regulates to. 0.0 means "not configured",
     # and the comfort ceiling below is used instead — which is also what the
     # dumb-valve recommendation says to set a real valve to.
@@ -275,8 +275,8 @@ class ThermalParameters:
 
         # Neither of these is a divisor -- 0 does not produce inf/NaN, it
         # produces a house with no windows or two zones with no coupling,
-        # which is not a real building. The service schema has rejected 0
-        # here since _positive() existed; this closes the gap for the two
+        # which is not a real building. The service schema rejects 0
+        # here, as the options pages do; this closes the gap for the two
         # paths that never go through it: a value stored before validation
         # existed, and one carried forward across a restart (D6-03, #274).
         # NOT a restored snapshot -- snapshots.py stores learner payloads,
@@ -492,7 +492,6 @@ class ThermalParameters:
     # volume at runtime still produces a sensible prior.
     buffer_cooling_rate: float = 0.0  # °C/h
 
-    # Solar gain parameters
     window_area: float = DEFAULT_WINDOW_AREA  # m²
     solar_orientation_factor: float = DEFAULT_SOLAR_ORIENTATION_FACTOR
     solar_heat_gain_coefficient: float = DEFAULT_SOLAR_HEAT_GAIN_COEFF
@@ -508,7 +507,6 @@ class ThermalParameters:
     # simulation needs is derived from it and the tank's thermal mass.
     dhw_cooling_rate: float = DEFAULT_DHW_COOLING_RATE  # °C/h
 
-    # DHW demand windows (time frames where hot water must be available)
     dhw_schedule_enabled: bool = DEFAULT_DHW_SCHEDULE_ENABLED
     dhw_windows: list[Window] = field(default_factory=list)
     #: The seven-day window structure when the configured spec carries day
@@ -528,7 +526,6 @@ class ThermalParameters:
     dhw_holiday_windows: list[Window] | None = None
     dhw_idle_min_temp: float = DEFAULT_DHW_IDLE_MIN_TEMP  # °C outside windows
 
-    # Anti-legionella cycle
     dhw_legionella_enabled: bool = DEFAULT_DHW_LEGIONELLA_ENABLED
     dhw_legionella_temp: float = DEFAULT_DHW_LEGIONELLA_TEMP  # °C
     dhw_legionella_interval_days: float = DEFAULT_DHW_LEGIONELLA_INTERVAL_DAYS
@@ -571,12 +568,10 @@ class ThermalParameters:
     wind_sensitivity: float = DEFAULT_WIND_SENSITIVITY  # fraction per m/s
     rain_heat_loss_multiplier: float = DEFAULT_RAIN_HEAT_LOSS_MULTIPLIER  # multiplier
 
-    # ECL110 displace / PID approximation
     ecl110_displace_min: float = DEFAULT_ECL110_DISPLACE_MIN
     ecl110_displace_max: float = DEFAULT_ECL110_DISPLACE_MAX
     ecl110_pid_time_constant_hours: float = DEFAULT_ECL110_PID_TIME_CONSTANT
 
-    # Heat pump parameters
     cop_nominal: float = DEFAULT_HEAT_PUMP_COP_NOMINAL
     cop_reference_temp: float = 7.0  # °C
     max_electrical_power: float = DEFAULT_HEAT_PUMP_MAX_POWER  # kW
@@ -607,10 +602,8 @@ class ThermalParameters:
     # Internal gains (kW) - baseline heat from occupancy, appliances, etc.
     internal_gains: float = 0.3
 
-    # Whether to use the enhanced two-zone model
     two_zone_enabled: bool = False
 
-    # Whether DHW optimization is enabled
     dhw_enabled: bool = False
 
     # Learned/adjustable DHW usage profile (hourly multipliers, avg ~= 1.0)
@@ -642,11 +635,15 @@ class ThermalParameters:
     def zone_heat_losses(self) -> tuple[float, ...]:
         """Each zone group's loss after the learned redistribution, kW/°C: its
         share of the house's configured loss, before the learned scale."""
+        return tuple(base * ratio for base, ratio in zip(self.zone_loss_bases, self.zone_loss_ratios))
+
+    @property
+    def zone_loss_bases(self) -> tuple[float, ...]:
+        """Each zone group's share of the house's configured loss, kW/°C: what its learned ratio multiplies."""
         house = (self.upper_floor_heat_loss + self.lower_floor_heat_loss if self.two_zone_enabled
                  else self.heat_loss_coefficient)
         shares = sum(g.ua_share for g in self.zone_groups)
-        return tuple(
-            house * g.ua_share / shares * ratio for g, ratio in zip(self.zone_groups, self.zone_loss_ratios))
+        return tuple(house * g.ua_share / shares for g in self.zone_groups)
 
     @property
     def house_heat_loss_base(self) -> float:
@@ -894,12 +891,10 @@ class ThermalParameters:
         temp. A greywater recovery unit pre-warms the incoming water with
         drain heat, which scales the whole chain down by its effectiveness.
         """
-        # Average draw rate in liters per hour
         liters_per_hour = self.dhw_daily_consumption / 24.0
         # Heat needed: mass * Cp * delta_T
         delta_t = self.dhw_setpoint - self.dhw_inlet_reference  # °C rise
         recovery = float(np.clip(self.greywater_recovery, 0.0, 0.9))
-        # Power = volume_flow * Cp * delta_T
         return (
             liters_per_hour * WATER_SPECIFIC_HEAT * max(delta_t, 0.0)
             * (1.0 - recovery)
@@ -1004,12 +999,10 @@ class ThermalParameters:
         # ``const``, resolved by name so the table stays readable and a missing
         # constant raises rather than silently substituting a default.
         table = {
-            # Single-zone / legacy
             "room_thermal_mass": "HOUSE_THERMAL_MASS",
             "slab_thermal_mass": "SLAB_THERMAL_MASS",
             "heat_loss_coefficient": "HOUSE_HEAT_LOSS_COEFFICIENT",
             "slab_heat_transfer": "SLAB_HEAT_TRANSFER",
-            # Two-zone
             "upper_floor_thermal_mass": "UPPER_FLOOR_THERMAL_MASS",
             "lower_floor_thermal_mass": "LOWER_FLOOR_THERMAL_MASS",
             "upper_floor_heat_loss": "UPPER_FLOOR_HEAT_LOSS",
@@ -1020,12 +1013,10 @@ class ThermalParameters:
             # Buffer tank
             "buffer_tank_volume": "BUFFER_TANK_VOLUME",
             "buffer_tank_heat_loss": "BUFFER_TANK_LOSS",
-            # Solar gain
             "window_area": "WINDOW_AREA",
             "solar_orientation_factor": "SOLAR_ORIENTATION_FACTOR",
             "solar_heat_gain_coefficient": "SOLAR_HEAT_GAIN_COEFF",
             "solar_upper_fraction": "SOLAR_UPPER_FRACTION",
-            # Hot water
             "dhw_tank_volume": "DHW_TANK_VOLUME",
             "dhw_setpoint": "DHW_SETPOINT",
             "dhw_min_temp": "DHW_MIN_TEMP",
@@ -1042,18 +1033,14 @@ class ThermalParameters:
             "tank_room_temp": "TANK_ROOM_TEMP",
             "greywater_recovery": "GREYWATER_RECOVERY",
             "dhw_legionella_min_interval_days": "DHW_LEGIONELLA_MIN_INTERVAL_DAYS",
-            # Learned corrections
             "buffer_cooling_rate": "BUFFER_COOLING_RATE",
             "house_heat_loss_scale": "HOUSE_HEAT_LOSS_SCALE",
             "lower_floor_loss_ratio": "LOWER_FLOOR_LOSS_RATIO",
-            # Weather sensitivity
             "wind_sensitivity": "WIND_SENSITIVITY",
             "rain_heat_loss_multiplier": "RAIN_HEAT_LOSS_MULTIPLIER",
-            # ECL110 heat curve control
             "ecl110_displace_min": "ECL110_DISPLACE_MIN",
             "ecl110_displace_max": "ECL110_DISPLACE_MAX",
             "ecl110_pid_time_constant_hours": "ECL110_PID_TIME_CONSTANT",
-            # Heat pump
             "cop_nominal": "HEAT_PUMP_COP_NOMINAL",
             "max_electrical_power": "HEAT_PUMP_MAX_POWER",
             "min_electrical_power": "HEAT_PUMP_MIN_POWER",
@@ -1107,6 +1094,7 @@ class ThermalParameters:
         values["mixing_valve_mode"] = (
             mode if mode in mixing_valve.MODES else mixing_valve.MODE_NONE
         )
+        values["valve_write_configured"] = bool(config.get(const.CONF_MIXING_VALVE_WRITE_ENTITY))
         values["mixing_valve_target"] = parsed.mixing_valve_target
         values["buffer_max_temp"] = parsed.buffer_max_temperature
         values["comfort_ceiling"] = parsed.max_temperature
@@ -1157,9 +1145,6 @@ class ThermalParameters:
             values[key] = config.get(key) if config.get(key) in allowed else None
         values["pump_max_outlet_c"] = parsed.heat_pump_max_outlet_temp
         values["flow_heat_c"] = configured_flow_heat_c(config)
-        values["charge_offset_space_k"], values["charge_offset_dhw_k"] = charge_offset_priors(
-            bool(config.get(const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY)),
-            bool(config.get(const.CONF_DHW_COMBI_TANK_ENABLED, False)), values["pump_max_outlet_c"])
         values["dhw_enabled"] = dhw_enabled_from_config(config)
 
         # Demand windows: fall back to the default schedule when the stored
@@ -1188,7 +1173,10 @@ class ThermalParameters:
         # the same reason they are: one place, every loader.
         values["dhw_day_windows"] = parse_day_overrides(config)
 
-        return cls(**values)
+        params = cls(**values)
+        params.charge_offset_space_k, params.charge_offset_dhw_k = charge_offset_priors(
+            bool(config.get(const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY)), params)
+        return params
 
 #: The fields only one topology reads. On two zones every reader takes the
 #: floors' masses and losses instead of the whole house's (D17-s1-03,
@@ -2600,7 +2588,6 @@ DHW_HOURLY_DRAW_PATTERN: list[float] = [
     0.8, 0.7, 0.6, 0.6, 0.8, 1.5,   # 12-17: afternoon
     2.0, 2.2, 1.8, 1.2, 0.8, 0.4,   # 18-23: evening peak
 ]
-# Normalize so average = 1.0
 _DHW_SUM = sum(DHW_HOURLY_DRAW_PATTERN)
 DHW_HOURLY_DRAW_PATTERN = [x * 24.0 / _DHW_SUM for x in DHW_HOURLY_DRAW_PATTERN]
 
@@ -2706,12 +2693,12 @@ def dhw_draw_scale(dhw_temp: float, inlet_temp: float) -> float:
     return min(1.0, max(0.0, dhw_temp - inlet_temp) / span)
 
 
-def _step_humidity(humidity: np.ndarray | None, i: int) -> float | None:
+def step_humidity(humidity: np.ndarray | None, i: int) -> float | None:
     """Step ``i``'s forecast humidity; None falls back to the ambient (#1520)."""
     return None if humidity is None else float(humidity[i])
 
 
-def _mean_humidity(humidity: np.ndarray | None) -> float | None:
+def mean_humidity(humidity: np.ndarray | None) -> float | None:
     """The humidity a horizon-mean outdoor valuation prices at (#1520)."""
     return None if humidity is None else float(np.nanmean(humidity))
 
@@ -2775,102 +2762,6 @@ def learner_newton_step(
     # region keeps noise even and, with it, bounds one sample's move.
     updated = float((1.0 - alpha) * current + alpha * target)
     return target, updated
-
-
-def heat_loss_anchor_pair(
-    stored: tuple[float, float],
-    live: tuple[float, float | None],
-    ratio: float,
-    *,
-    void: bool,
-    step: float,
-) -> tuple[tuple[float, float], tuple[float, float]] | None:
-    """The ``(then, now)`` nameplates ``reanchor_heat_loss`` re-expresses against.
-
-    ``stored`` and ``live`` are the ``(zone total, lower nameplate)`` anchors
-    as saved and as configured now (lower 0 or ``None``: one zone, or a store
-    from before the lower anchor). The ratio multiplies the nameplate split,
-    so it is re-anchored only when that split moves past ``step`` (or the
-    evidence is ``void``); otherwise the total is re-expressed as one zone,
-    the ratio kept -- the law blends toward the nameplate at partial
-    confidence, so re-anchoring an unmoved split would pull the lower zone
-    off its measurement. ``None``: below ``step`` everywhere, or a total not
-    positive on either side (a store with no anchor), keep the store.
-    """
-    (total_then, lower_then), (total_now, lower_now) = stored, live
-    if min(total_then, total_now) <= 1e-9:
-        return None
-    upper = (total_then - lower_then * ratio, total_now - (lower_now or 0.0) * ratio)
-    if lower_now and lower_then > 1e-9 and min(upper) > 1e-9:
-        then, now = (upper[0], lower_then), (upper[1], lower_now)
-        if void or abs(now[1] * then[0] / (now[0] * then[1]) - 1.0) > step:
-            return then, now
-    if not void and abs(total_now / total_then - 1.0) <= step:
-        return None
-    return (total_then, 0.0), (total_now, 0.0)
-
-
-def reanchor_heat_loss(
-    then: tuple[float, float],
-    now: tuple[float, float],
-    scale: float,
-    ratio: float,
-    confidence: tuple[float, float],
-    *,
-    scale_bounds: tuple[float, float],
-    ratio_bounds: tuple[float, float],
-) -> tuple[float, float, bool, bool]:
-    """The learned ``(scale, ratio)`` re-expressed against new nameplates, and which reset.
-
-    ``then`` and ``now`` are the ``(upper, lower)`` nameplate UA the learners
-    were fitted against and the UA configured now (lower 0 for one zone);
-    ``confidence`` is each learner's ``house_loss_confidence``. The scale
-    owns the level of both zones and the ratio the lower zone's share, so a
-    store holds two measurements: the zone total ``scale * (U + L * ratio)``
-    and the lower zone ``scale * L * ratio``. The law, from the recorded
-    decisions (issue #86), held on both at once (#2239):
-
-    ``U_eff' = (1 - phi) * nameplate_new + phi * measured_UA``
-
-    on the zone total with the scale's phi, and on the lower zone with the
-    ratio's, whose prior is the lower nameplate at the new scale (ratio 1).
-    Path-independent only at the ends of the confidence range: every zone
-    keeps its measurement at convergence and its configuration at zero
-    evidence, where round 1 did its damage; between them a chain of edits
-    blends toward each intermediate nameplate and lands elsewhere than the
-    one edit (the #86 law's own property). The pair solves a quadratic in
-    the scale with one non-negative root, which is 1 at zero scale confidence.
-    Re-expressing the scale alone handed the lower zone's learned share to
-    the upper one, the total kept and the split wrong.
-
-    Clamp means reset, on either learner: a value outside its bounds cannot
-    be expressed against the new nameplates, so its evidence is void and the
-    pair is solved again at that learner's zero confidence. A scale outside
-    ``scale_bounds`` lands at 1 and flags the third element; a ratio outside
-    ``ratio_bounds`` lands at 1 and flags the fourth. Keeping the other
-    learner solved beside the inexpressible one kept that one's share: the
-    upper zone held a reset ratio's, the lower zone a reset scale's.
-    """
-    (u_then, l_then), (u_now, l_now) = then, now
-    a, b = confidence
-    total = scale * (u_then + l_then * ratio)
-    lower = scale * l_then * ratio
-    quad = u_now + (1.0 - b) * l_now
-    lin = b * lower - (1.0 - a) * (u_now + (1.0 - b) * l_now) - a * total
-    const = -(1.0 - a) * b * lower
-    root = math.sqrt(lin * lin - 4.0 * quad * const)
-    # The cancellation-free form of the same root on either sign of ``lin``.
-    new_scale = (root - lin) / (2.0 * quad) if lin <= 0 else -2.0 * const / (lin + root)
-    bounds = {"scale_bounds": scale_bounds, "ratio_bounds": ratio_bounds}
-    if a and not scale_bounds[0] <= new_scale <= scale_bounds[1]:
-        again = reanchor_heat_loss(then, now, scale, ratio, (0.0, b), **bounds)
-        return again[0], again[1], True, again[3]
-    if l_now <= 0:
-        return new_scale, ratio, False, False
-    new_ratio = (1.0 - b) + b * lower / (l_now * new_scale)
-    if b and not ratio_bounds[0] <= new_ratio <= ratio_bounds[1]:
-        return (*reanchor_heat_loss(then, now, scale, ratio, (a, 0.0), **bounds)[:3], True)
-    return new_scale, new_ratio, False, False
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -3185,7 +3076,6 @@ class ThermalModel:
         # The configured coefficient is a nameplate estimate; the learned scale
         # corrects it towards what this house actually does.
         base_u = base_u * p.house_heat_loss_scale
-        # Wind-enhanced convective loss
         wind_factor = 1.0 + p.wind_sensitivity * wind_speed
         u_wind = base_u * wind_factor
 
@@ -4095,7 +3985,6 @@ class ThermalModel:
         two_tank, coupled = throttled and two_tank_active(p, initial_state), tanks_coupled(p)  # coupled: asked once per batch
         gains_clock = step_hours if p.internal_gains_profile is not None else None
         lifts = lift is not None and source_lifts(p, throttled, two_tank)
-        # Configuration constants hoisted out of the step (uniform per batch).
         C_buf = buffer_capacity(p)
         rad_fraction = p.radiator_power_fraction
         area_ratio = p.upper_floor_area_ratio
@@ -4324,7 +4213,7 @@ class ThermalModel:
 
         for i in range(n_steps):
             sp_i, dw_i = float(space_power_schedule[i]), float(dhw_power_schedule[i])
-            draw_i, hum_i = float(dhw_draw_rates[i]), _step_humidity(humidity, i)
+            draw_i, hum_i = float(dhw_draw_rates[i]), step_humidity(humidity, i)
             # Both legs of a two-leg step run at the compressor's one level (#4656).
             level = sp_i + dw_i
             dhw_level = dw_i if dhw_alone else level
@@ -4335,7 +4224,7 @@ class ThermalModel:
                 state, sp_i, outdoor_temps[i], wind_speeds[i], precipitation[i], solar_radiation[i], dt_hours,
                 ext_kw[i], targets[i],
                 hum_i, float(hours[i]) if gains_hours_matter else None, buffer_exo_kw=exo_i, source=lift[i],
-                room_heat_kw=None if room_kw is None else (float(room_kw[i, 0]), float(room_kw[i, 1])),
+                room_heat_kw=None if room_kw is None else tuple(room_kw[i].tolist()),
                 level_kw=level, limits=limits)
             source_kw[i] = self._step_source_kw
 
@@ -4350,7 +4239,6 @@ class ThermalModel:
             if store is not None:
                 new_dhw = state.buffer_tank_temperature
             else:
-                # DHW simulation (runs in parallel with space heating)
                 new_dhw = self.simulate_dhw_step(
                     dhw_temp=state.dhw_temperature,
                     dhw_power_thermal=dhw_charge_kw(self, state.dhw_temperature, dw_i, outdoor_temps[i], hum_i, dhw_level),
@@ -4438,10 +4326,8 @@ class ThermalModel:
         if return_temp is None:
             return state
 
-        # Return temp is typically close to slab temp
         estimated_slab = return_temp + 1.0
 
-        # Weighted merge with model prediction
         merged_slab = 0.7 * estimated_slab + 0.3 * state.slab_temperature
 
         state.slab_temperature = merged_slab
