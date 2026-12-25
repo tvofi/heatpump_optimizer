@@ -35,4 +35,4 @@ OPEN custom_components/heatpump_optimizer/optimizer.py:6266 GUARD_OFF -- table's
 still running: base tests/finite_boundary.py for 1 min; base tests/features_model.py for 1 min; base tests/backtest.py for 1 min; base tests/edge.py for 0 min
 
 ENDED: the script was ended from outside
-VERDICT: INCOMPLETE
+VERDICT: INCOMPLETE (stopped 2026-12-25T03:09:09Z: This job is withdrawn (the head changes). After publishing, claim the next job from the queue (allowed here although after a STOP; the seat is healthy).)
