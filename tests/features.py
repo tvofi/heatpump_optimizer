@@ -41756,9 +41756,11 @@ def _lg_whole_tail_repair(
 _lg_saved_repair = _LgPlanner._repair_dhw_floor
 try:
     _LgPlanner._repair_dhw_floor = _lg_whole_tail_repair
+    _fl_dc.hold_to_the_hour = lambda plan, *a: plan
     _lg_mut_peaks = {s: float(_lg_band(float(s))[2].max()) for s in _LG_BAND}
 finally:
     _LgPlanner._repair_dhw_floor = _lg_saved_repair
+    _fl_dc.hold_to_the_hour = _fl_hold
 # The bars are the shipped repair's OWN peaks, read the same run: the check
 # above pins those at 60.00 for every charge limit, so "short" is
 # ``mutant < shipped - 0.05`` and "more than the observer's 1 °C bar short" is
@@ -41963,6 +41965,7 @@ R.check(
 )
 try:
     _LgPlanner._repair_dhw_floor = _lg_whole_tail_repair
+    _fl_dc.hold_to_the_hour = lambda plan, *a: plan
     _lg_e2e_mut = {
         k: _lg_e2e(h, s, p, w)
         for k, (h, s, p, w) in (
@@ -41972,6 +41975,7 @@ try:
     }
 finally:
     _LgPlanner._repair_dhw_floor = _lg_saved_repair
+    _fl_dc.hold_to_the_hour = _fl_hold
 R.check(
     "the whole-tail bound puts the demand-window breach back (mutation "
     "check)",
