@@ -123,7 +123,7 @@ def hermetic_caps(scopes, tree, units):
 
     A cap bounds a sum over all the files a seat holds, so two pull requests each under it merge
     over it, a red no diff owns (dev/audit/rca/instrument-selftest-main-red.md); --self-test pins
-    the checker on this copy, and the committed cap is the default run's, at the round's baseline."""
+    the checker on this copy, and the committed cap is the default run's: at the round's baseline, and in CI under --warn-cap."""
     out = copy.deepcopy(scopes)
     for dim, d in out.items():
         if not dim.startswith("_") and "ledger" in d:
