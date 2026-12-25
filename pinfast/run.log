@@ -101,3 +101,5 @@
 01:43:50 KILLED custom_components/heatpump_optimizer/thermal_model.py:270 CLAMP_DROP by tests/features_surface.py (82s): a group's masses take the floor every other mass takes, and a direct group no slab
 01:43:52 KILLED custom_components/heatpump_optimizer/valve_store.py:630 BOOLOP by tests/features_model.py (2s): hybrid source in the kernel, single- and two-zone: zero capacity is the source off bit for bit; an uncapped source books heat and warms the house; the batch twi
 01:44:06 KILLED custom_components/heatpump_optimizer/valve_store.py:818 GUARD_OFF by tests/features_model.py (14s): no valve: the house meter is not read (the pump's heat is the emitters')
+01:46:48 KILLED custom_components/heatpump_optimizer/thermal_model.py:3693 GUARD_OFF by tests/features_surface.py (68s): each of the 384 setups: a schedule alone, stepped or run whole, is its row of a batch of nine, bit for bit
+01:46:49 crash only custom_components/heatpump_optimizer/thermal_model.py:4059 GUARD_OFF under tests/features_surface.py: KeyError: 'zone_air'
