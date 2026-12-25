@@ -22,3 +22,4 @@
 1798238460 HB alive
 1798238546 HB waits for done-never-gate4-report
 1798238587 DONE finished: result is final
+1798238614 DONE gate 4/4 finished VERDICT: FAIL; only non-zero rc: tests/harness_headers.py rc=1 (1 of 119 header checks: executed harnesses left D6 claims.json/claims.md modified)
