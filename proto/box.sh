@@ -1,10 +1,10 @@
 #!/bin/bash
 # box.sh <first|second|third>: every row of rows.py for one start, on a box of its own; then the rows of a low thermometer, and ten days (first only).
-# box.sh <no_cold|no_store>: every row, first start, with a rule left out. Run from the repository's root at the design head.
+# box.sh <no_cold|no_store|half30|half70>: every row, first start, with a rule left out or another limit. Run from the repository's root at the design head.
 # Keeps refs/heads/handoff-wip/r12-emitter-rows9-<which> up to date; a second run goes on from there.
 set -uo pipefail
 which=$1; at=0.0; out=
-case $which in first) ;; second) at=0.2;; third) at=0.4;; no_cold) out="NO_COLD_RULE=1";; no_store) out="NO_STORE_RULE=1";; *) echo "BOX-FAIL which"; exit 2;; esac
+case $which in first) ;; second) at=0.2;; third) at=0.4;; no_cold) out="NO_COLD_RULE=1";; no_store) out="NO_STORE_RULE=1";; half30) out="HALF=.3";; half70) out="HALF=.7";; *) echo "BOX-FAIL which"; exit 2;; esac
 ref=refs/heads/handoff-wip/r12-emitter-rows9-$which; o=$HOME/emitter-rows9; mkdir -p "$o"; head=$(git rev-parse HEAD)
 export PYTHONPATH=tests/hastub:tests:custom_components:proto OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 STARTS=$at
 if git fetch -q --no-write-fetch-head origin "+$ref:$ref" 2>/dev/null && [ "$(git show "$ref:head")" = "$head" ]; then

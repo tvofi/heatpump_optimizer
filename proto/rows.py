@@ -1,5 +1,5 @@
 """Before and after, closed loop, at the product's 15 minutes: its solver against an own plant (one-minute steps, own emitters, own valve).
-env: BIAS (0) K the thermometers read wrong; DAYS (3); STARTS (0,.2,.4). To leave a rule out: NO_STORE_RULE, NO_COLD_RULE (=1).
+env: BIAS (0) K the thermometers read wrong; DAYS (3); STARTS (0,.2,.4). To leave a rule out: NO_STORE_RULE, NO_COLD_RULE (=1); HALF (.5) another limit for the store rule.
 limits.jsonl holds revision 4's runs at other limits. box.sh runs everything, one start per box. The rules tried and dropped (a range, a trial step, a question, two positions at 2fd88b5e; the pump-on against the pump-off windows at 18e749c4) are in this file there.
 usage: rows.py <row> <today|evidence|let_in|forced|fixed=0.3> <start offset K>   one run, one json line on stdout
        rows.py all <file.jsonl> [row ...]                       every run still missing from the file, one process per core
@@ -16,6 +16,7 @@ STARTS = tuple(map(float, os.environ.get("STARTS", "0,.2,.4").split(",")))  # K 
 KNOWN = ("rad", "floor")
 COLD = os.environ.get("NO_COLD_RULE") is None  # it counts and moves only while a floor behind the valve is cold
 STORE = os.environ.get("NO_STORE_RULE") is None  # it rises only where the store is what holds the heat back
+HALF = float(os.environ.get("HALF", ".5"))  # K per K
 # ua: true emitters upstairs and down, kW/K (radiators at 30 K, output as excess^1.3). kinds: upstairs, downstairs; a floor has its own slab
 M = dict(ua=(.09, .24), loss=(.10, .08), kw=5., cop=4., tank=500.)
 L = dict(ua=(.35, .35), loss=(.10, .08), kw=3., cop=3.5, tank=500.)
@@ -58,7 +59,7 @@ ROWS = {
  "large_trv21_all": {**L, "trv": 21., "all": True}, "large_heat_low_trv21_all": {**L, "read": .85, "trv": 21., "all": True}, "large_cold_trv21_all": {**L, "colder": 5., "trv": 21., "all": True},
  "large_flow_write_trv21_all": {**L, "mode": "smart_write", "trv": 21., "all": True}, "large_trv22_all": {**L, "trv": 22., "all": True}, "large_heat_low_trv20_all": {**L, "read": .85, "trv": 20., "all": True}, "large_trv20_all": {**L, "trv": 20., "all": True}, "one_floor_trv21_all": one(.45, "floor", trv=21., all=True), "measured_trv21_all": {**M, "trv": 21., "all": True},
  "large_4way_trv21_all": {**L, "drop": 4., "trv": 21., "all": True}, "large_stop_trv21_all": {**L, "stop": "off", "trv": 21., "all": True}, "floor_rad_strong_trv21": {**L, "kinds": ("floor", "rad"), "trv": 21.},
- # the minimum set to 19 (the form's default) and to 21: the rule asks for a room at the minimum, and never over 20.0
+ # the minimum set to 19 (the form's default) and to 21: a floor is cold when it reads under it
  "measured_min19": {**M, "minimum": 19.}, "large_min19": {**L, "minimum": 19.}, "large_min19_trv21_all": {**L, "minimum": 19., "trv": 21., "all": True}, "large_min21_trv21_all": {**L, "minimum": 21., "trv": 21., "all": True}, "one_rad_mid_min21_trv21": one(.30, "rad", minimum=21., trv=21., **BIG),
  "middling": dict(ua=(.20, .30), loss=(.10, .08), kw=5., cop=4., tank=500.),
  # the emitter question never answered: the model has radiators above and floor heating below, the house has not
@@ -120,7 +121,7 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
             t = np.array(vs.two_zone_uas(base) if s.two else (0., vs.valve_ua(base)))
             f = np.array(first(base) if s.two else (0., first(base, kind)[0]))
             s.ua = np.array([[a ** (1 - g) * b ** g if a > 0 else 0. for a, b in zip(t, f)] for g in s.GRID])
-            s.ll = np.zeros(11); s.n = 0; s.i = 0; s.w = None; s.why = "collecting"; s.moved = None; s.drawn = 2.5; s.day = []; s.follow = 0.; s.written = False
+            s.ll = np.zeros(11); s.n = 0; s.i = 0; s.w = None; s.why = "collecting"; s.moved = None; s.drawn = 2.5; s.day = []; s.follow = 0.; s.at_move = None; s.most = 0.; s.written = False
         def read(s, h, heat, tank, mix, up, slab_room):
             """Every 5 min: hour, the pump's heat (kW), tank, outlet, the two zones' thermometers (0.5 K steps)."""
             p = s.p
@@ -142,12 +143,12 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
             Where the plan itself sets the valve, it is the plan that holds the heat back."""
             q = {round(12 * h): (a, b) for h, a, b in s.day}; D = np.array([(q[k][0] - q[k - 12][0], q[k][1] - q[k - 12][1]) for k in q if k - 12 in q]).reshape(-1, 2)
             s.follow = float((D[:, 0] * D[:, 1]).sum() / max(1e-9, (D[:, 0] ** 2).sum()))
-            return s.written or s.follow >= .5
+            return s.written or s.follow >= HALF
         def judge(s, h):
             j = int(s.ll.argmax())
             if s.n < 3 or s.ll[j] - s.ll[s.i] <= 3: return
-            if s.rules and STORE and j > s.i and not s.store_limits(): s.why = "store_not_the_limit"; return
-            s.i = j; s.why = "moved"; s.moved = s.moved if s.moved is not None else h
+            if s.rules and STORE and j > s.i and not s.store_limits(): s.why = "store_not_the_limit"; s.most = max(s.most, s.follow); return
+            s.i = j; s.why = "moved"; s.at_move = s.follow if s.at_move is None else s.at_move; s.moved = s.moved if s.moved is not None else h
         def params(s):
             u = s.ua[s.i]; return s.p if s.i == 0 else with_ua(s.p, *(u if s.two else (u[1],)))
 
@@ -233,7 +234,7 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
         held = (6. * (up + lo - 42) + slabs + (.2326 * (hw - 52) if r.get("dhw") else 0.)) / float(m0.compute_cop(To)) + C * (Tb - 35) / float(m0.marginal_cop(To, "buffer", Tb))
         bill = cost - cheap * held
         return dict(row=name, variant=variant, start=offset, number=round(bill + comfort, 2), bill=round(bill, 2), under=round(under, 2), over=round(sum(max(0., max(x) - 23.) for x in track) / 4, 2), hottest=round(max(max(x) for x in track), 2), starts=int(starts),
-                    hot=round(hw_min, 1) if r.get("dhw") else None, position=ev.i / 10 if ev else 0., moved=moved, windows=ev.n if ev else 0, why=ev.why if ev else stays(r) or "today", follow=round(ev.follow, 2) if ev else None)
+                    hot=round(hw_min, 1) if r.get("dhw") else None, position=ev.i / 10 if ev else 0., moved=moved, windows=ev.n if ev else 0, why=ev.why if ev else stays(r) or "today", follow_at_move=None if not ev or ev.at_move is None else round(ev.at_move, 2), follow_most_while_held=round(ev.most, 2) if ev else None)
 
 def table(path):
     R = {}
