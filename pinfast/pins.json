@@ -1,13 +1,33 @@
 {
+  "custom_components/heatpump_optimizer/ledger.py:MonthlyLedger.add_savings_settlement GUARD_OFF 4c00792e": {
+    "killed_by": "tests/features_surface.py",
+    "old": "            if terms.wood_free:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
+  },
   "custom_components/heatpump_optimizer/ledger.py:SettledPart.priced.of RETURN_DEL 0cf09d4a": {
     "killed_by": "tests/typing_ruler.py",
     "old": "            return float(price + added) if fee else float(price)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/ledger.py:book_metered GUARD_OFF 223e1a17": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if share and part.spot is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/ledger.py:explain_metered GUARD_OFF 350e906f": {
+    "killed_by": "tests/features_surface.py",
+    "old": "            if covered < 1.0:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=7."
+  },
   "custom_components/heatpump_optimizer/plan_slots.py:_aligned CLAMP_DROP 493e2e63": {
     "killed_by": "tests/features_cycle.py",
     "old": "    m = 0 if values is None else min(n, len(values))",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`m = 0 if values is None else (n)`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/process_plant.py:_add_pipes BOOLOP 400391be": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        if is_zone_place(dst) and fed[src] > 1:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if is_zone_place(dst) or fed[src] > 1:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
   },
   "custom_components/heatpump_optimizer/process_plant.py:_room_host RETURN_DEL ac5b1cc0": {
     "killed_by": "tests/typing_ruler.py",
