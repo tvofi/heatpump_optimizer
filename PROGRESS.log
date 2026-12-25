@@ -10,3 +10,4 @@
 1798208891 HB waits for done-abl-slab
 1798208914 CKPT abl run finished exit=0; scanning outputs for host paths before publish snapshot a12365540528
 1798208922 HB waits for never-appears-scout
+1798208994 HB waits for never-appears-extract
