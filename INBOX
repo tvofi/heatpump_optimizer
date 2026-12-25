@@ -1,1 +1,2 @@
 1 1798240363 NOTE Coordinator: only tests/arch_score.py and tests/arch_score_head.py of your plan can still decide anything; tests/entities.py repeats another box. After arch_score_head.py has its rc, publish what you have and end.
+2 1798241176 STOP Stop now and end: the remaining rows hang on the batch tree.
