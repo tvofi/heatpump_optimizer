@@ -30,3 +30,4 @@
 1798186970 CKPT heartbeat: entities re-run still in progress snapshot f6e8f63783ce
 1798187248 CKPT heartbeat: entities re-run still in progress snapshot acbe2b40074e
 1798187432 CKPT re-run finished; checking result summary before final publish check snapshot 4297505d62bb
+1798187452 DONE entities.py NOT RUN twice (OOM kill rc 137); RESULT published with VERDICT: NOT RUN
