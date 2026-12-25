@@ -3,3 +3,4 @@
 1798173992 CKPT brief read; starting git unshallow and checkout f212c4b1 snapshot 515ad75a940f
 1798174200 CKPT checkout f212c4b1 done; building HA 2026.12.3 venv, patch, stable hang run detached snapshot d4239a205514
 1798174216 CKPT script venv step used python3.13, HA 2026.12.3 needs >=3.14.2; building venv on python3.14 by the script's own steps snapshot 79f126ec9454
+1798174462 CKPT stable arm published (bb8a3d83); running floor arm 2025.6.0 detached snapshot 83a8f618a7b0
