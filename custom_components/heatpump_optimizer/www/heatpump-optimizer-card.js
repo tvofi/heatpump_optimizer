@@ -524,6 +524,7 @@ const STRINGS = {
     "series.quiet_silent": "Silent window",
     "series.quiet_off": "Off window",
     "tooltip.actioned": "Actioned",
+    "tooltip.zones_left": "Further zones",
     "series.outdoor": "Outdoor temperature",
     "series.dhw_temp": "DHW tank temperature",
     "series.house_temp": "House temperature",
@@ -1687,6 +1688,7 @@ const STRINGS = {
     "series.quiet_silent": "Tyst fönster",
     "series.quiet_off": "Av-fönster",
     "tooltip.actioned": "Utfört",
+    "tooltip.zones_left": "Fler zoner",
     "series.outdoor": "Utetemperatur",
     "series.dhw_temp": "Varmvattentankens temperatur",
     "series.house_temp": "Innetemperatur",
@@ -2790,6 +2792,7 @@ const STRINGS = {
     "series.quiet_silent": "Ruhefenster",
     "series.quiet_off": "Aus-Fenster",
     "tooltip.actioned": "Umgesetzt",
+    "tooltip.zones_left": "Weitere Zonen",
     "series.outdoor": "Außentemperatur",
     "series.dhw_temp": "Temperatur Warmwasserspeicher",
     "series.house_temp": "Haustemperatur",
@@ -3071,7 +3074,7 @@ const STRINGS = {
     "setup.box_lower_floor_radiators": "Untergeschoss (Heizkörper)",
     "setup.zone_measured": "{t} °C, gemessen",
     "setup.zone_modelled": "{t} °C, aus dem Modell",
-    "setup.zone_held": "Ziel {target} °C, mindestens {min} °C",
+    "setup.zone_held": "Ziel {target} °C, min. {min} °C",
     "setup.zone_unheated": "Diese Zone wird nicht beheizt.",
     "setup.unavailable": "nicht verfügbar",
     "setup.source_weather": "Wettervorhersage",
@@ -3725,6 +3728,7 @@ const STRINGS = {
     "series.quiet_silent": "Hiljainen jakso",
     "series.quiet_off": "Pois-jakso",
     "tooltip.actioned": "Toteutettu",
+    "tooltip.zones_left": "Muita vyöhykkeitä",
     "series.outdoor": "Ulkolämpötila",
     "series.dhw_temp": "Käyttövesivaraajan lämpötila",
     "series.house_temp": "Talon lämpötila",
@@ -4653,6 +4657,7 @@ const STRINGS = {
     "series.quiet_silent": "Stille vindu",
     "series.quiet_off": "Av-vindu",
     "tooltip.actioned": "Utført",
+    "tooltip.zones_left": "Flere soner",
     "series.outdoor": "Utetemperatur",
     "series.dhw_temp": "Temperatur i varmtvannsberederen",
     "series.house_temp": "Husets temperatur",
@@ -5581,6 +5586,7 @@ const STRINGS = {
     "series.quiet_silent": "Lydløst vindue",
     "series.quiet_off": "Slukket vindue",
     "tooltip.actioned": "Gennemført",
+    "tooltip.zones_left": "Flere zoner",
     "series.outdoor": "Udetemperatur",
     "series.dhw_temp": "Temperatur i varmtvandsbeholder",
     "series.house_temp": "Husets temperatur",
@@ -8965,7 +8971,7 @@ function setupSvgHtml(topo, ctx) {
         <path class="${divider.cls}" d="${divider.d}" />
         ${badge}
         <text class="setup-title" x="${b.x + SETUP_PAD}"
-          y="${b.y + 17}">${esc(b.title)}</text>
+          y="${b.y + 17}">${esc(b.place.startsWith(ZONE_PLACE) ? ellipsize(b.title, inner, 13, true) : b.title)}</text>
         ${rows.join("")}${ports}
       </g>`);
     const attached = pipesByBox.get(b.place);
@@ -13337,6 +13343,10 @@ function sharedSpanBands(
 // time, asks `tooltipRows` what is there, and writes the crosshair and the
 // tooltip box; everything about WHAT is said lives here (PR 3 of #136).
 
+// The most zone groups a tooltip lists: more would run past the dialog's foot.
+// The rest are counted, and the setup page has each one's temperature.
+const TOOLTIP_ZONES_MAX = 8;
+
 /** The tooltip's rows at time `t`: one per named trace of every visible
  * series, then each series' expected-error band as a single ± row. `snapT`
  * is the first trace's nearest sample, which the crosshair snaps to; null
@@ -13354,9 +13364,11 @@ function tooltipRows(series, t, { seriesUnit, isLowerModelled, actionMode }) {
     // Iterated per FIELD rather than per line: v5.2.0 lets holes break one
     // field into several segments, and one row per segment would report
     // the same trace two or three times over.
+    const named = extraFields(s);
+    const left = named.filter((line) => line.name).length - TOOLTIP_ZONES_MAX;
     const traces = [
       { field: s.field, primary: true, labelKey: s.labelKey },
-    ].concat(extraFields(s));
+    ].concat(left > 0 ? named.slice(0, -left) : named);
     // A band's two edges are collapsed into the single ± figure they
     // actually carry, rather than reported as two absolute temperatures.
     const bandFields = s.band ? [s.band.lo, s.band.hi] : [];
@@ -13377,6 +13389,7 @@ function tooltipRows(series, t, { seriesUnit, isLowerModelled, actionMode }) {
         priceKnown: best.priceKnown,
       });
     }
+    if (left > 0) rows.push({ color: s.color, label: L("tooltip.zones_left"), dashed: true, mode: String(left), t });
     // ... and then the band, as one row, right under the line it brackets.
     for (const row of bandRow(s, t, seriesUnit(s))) rows.push(row);
   }
@@ -20789,7 +20802,7 @@ function processPumpRunning(part, flows, net) {
 
 /** Human label for a part. */
 function processTitle(part, zoneIdx, plant) {
-  if (part.group) return part.group.label;
+  if (part.group) return ellipsize(part.group.label, 100, 13, true); // a zone's part, less its margins
   if (part.kind === "zone") {
     const two = plant.parts.filter((p) => p.kind === "zone").length > 1;
     return L(two ? (zoneIdx ? "process.zone_lower" : "process.zone_upper") : "process.zone_one");

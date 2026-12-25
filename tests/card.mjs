@@ -19559,6 +19559,10 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
   check("zone groups: the tooltip reads each group's own planned value at the pointer",
     three.zones.every((r) => tips.some((t) => t.label === r.label && t.dashed
       && t.value === three.zone_forecast[r.group_id][plan.space_plan.forecast.findIndex((p) => fn("parseStamp")(p) === at.t)])), JSON.stringify(tips));
+  const listed = (z) => { const c = card(z); return fn("tooltipRows")(c._buildSeries().series, at.t, { seriesUnit: () => "", isLowerModelled: () => false }).rows.filter((t) => t.dashed && t.label !== "Hot water, expected error"); };
+  check("zone groups: a tooltip lists eight zones at most and counts the rest; a house of five has no such line (null control)",
+    listed(byK(32)).length === 9 && listed(byK(32))[8].mode === "24" && fn("tooltipHtml")(listed(byK(32)), "").includes("Further zones: ")
+    && listed(byK(5)).length === 5 && !listed(byK(5)).some((t) => t.label === "Further zones"), JSON.stringify(listed(byK(32)).map((t) => t.label)));
   const short = extras(card(three, null, { series: { ...three.zone_forecast, g1: three.zone_forecast.g1.slice(1) } })).map((g) => g[0]);
   check("zone groups: a series that is not one value per forecast row is not drawn, and its neighbours are",
     short.join() === "zone_g0,zone_g2", short.join());
@@ -19617,6 +19621,14 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
   const evil = `<img src=x onerror="1">`;
   const named = ["setup", "health", "plan"].map((page) => html(card(three, page, { zones: three.zones.map((r) => ({ ...r, label: evil })) })));
   check("zone groups: a name someone typed is text on every page", named.every((t) => !t.includes("<img")) && named[0].includes("&lt;img") && named[1].includes("&lt;img"));
+
+  const longName = "Workshop behind the old stable, ground floor";
+  const wide = { ...three, zones: three.zones.map((r) => ({ ...r, label: longName })) };
+  const cut = boxTitles(html(card(wide, "setup"))).filter((t) => t.endsWith("…"));
+  const cutPart = fn("processTitle")(fn("withZoneGroups")(wide.setup_topology, wide.zones).plant.parts.find((p) => p.group), 0, {});
+  check("zone groups: a long name is cut to its box, on both drawings, and the box's own name keeps it whole",
+    cut.length === 3 && cut.every((t) => fn("setupTextW")(t, 13, true) <= 168) && cutPart.endsWith("…") && fn("setupTextW")(cutPart, 13, true) <= 100
+    && html(card(wide, "setup")).includes(`<title>${longName}, `), `${cut} | ${cutPart}`);
 
   // The process view: the parts come in the order they are piped, so each is matched by its id.
   const flowWrong = cases.map((z) => {

@@ -134,6 +134,10 @@ NOT_A_TEST = {
     # install cells features_surface.py imports and card.mjs runs for JSON.
     # Measured through the closure of each script reading it.
     "plant_cells.py",
+    # The zone groups' fixture and its contract with the producer
+    # (R12-NZONE-CARD-DOCS): plan_view.py and features_surface.py import it.
+    # Measured through the closure of each script reading it.
+    "zone_rows.py",
     # The case runner and recorder (R11-CI-CASE-SELECT): a gate file below,
     # never a test of its own; tests/entities.py runs its self-test.
     "case_select.py",
