@@ -61,3 +61,72 @@
   ok   dev/audit/rounds/round4/D6/claims.py RESULT ha_importers_unnamed matches header
   ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py exists
   ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py header names at least one EXPECTED RESULT
+  dev/audit/rounds/round4/D7/sysid_estimator_frontier.py: cpu=173.7s of the 480s bound
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py exits 0
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py costs at most 50% of its CPU bound
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT gatepass_plants matches header
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT draws_per_cell matches header
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT fitted_typical_s001 matches header
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT within10_typical_s001 matches header
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT fitted_heavy_s001 matches header
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT within10_heavy_s001 matches header
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT interval_refused_typical_s005 matches header
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT interval_refused_heavy_s005 matches header
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT shipped_presets_armed matches header
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT shipped_presets_gate_named matches header
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT unridged_fitted_typical_s001 matches header
+  ok   dev/audit/rounds/round4/D9/h2_cycle.py exists
+  ok   dev/audit/rounds/round4/D9/h2_cycle.py header names at least one EXPECTED RESULT
+  dev/audit/rounds/round4/D9/h2_cycle.py: cpu=5.5s of the 60s bound
+  ok   dev/audit/rounds/round4/D9/h2_cycle.py exits 0
+  ok   dev/audit/rounds/round4/D9/h2_cycle.py costs at most 50% of its CPU bound
+  ok   dev/audit/rounds/round4/D9/h2_cycle.py RESULT msm_entries_per_cycle matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py exists
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py header names at least one EXPECTED RESULT
+  dev/audit/rounds/round4/D9/h7_memory_gate.py: cpu=5.5s of the 60s bound
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py exits 0
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py costs at most 50% of its CPU bound
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT scenarios_recorded matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT memory_budget_factor matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT detection_target matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT min_attrib_rss_multiple_required_to_fail matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT max_attrib_rss_multiple_required_to_fail matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT scenarios_where_2x_attrib_rss_fails matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT min_traced_multiple_required_to_fail matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT max_traced_multiple_required_to_fail matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT scenarios_where_2x_traced_fails matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT scenarios_memory_probed matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT scenarios_never_memory_probed matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT attrib_leader_label matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT attrib_fail_threshold_mb matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT traced_fail_threshold_mb matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT clean_attrib_rule_fires matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT inject2x_attrib_rule_fires matches header
+  ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py exists
+  ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py header names at least one EXPECTED RESULT
+  dev/audit/rounds/round4/D9/h9_batch_cost_loop.py: cpu=10.5s of the 60s bound
+  ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py exits 0
+  ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py costs at most 50% of its CPU bound
+  ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py RESULT cost_terms_batch_calls_per_gradient matches header
+  ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py RESULT batch_rows_per_gradient matches header
+  ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py RESULT null_control_batched_calls_per_gradient_delta matches header
+  ok   an idle child past the CPU limit is not killed by it
+  ok   a spinning child is killed at the CPU limit
+  ok   an idle child past the wall cap reports 124
+  ok   a bounded child runs with every BLAS pool pinned to one thread
+  ok   a recorded run does not grade the CPU headroom (closure.py's flag)
+  ok   an unrecorded run past half its bound still fails the headroom (null control)
+  ok   and an unrecorded run within it passes
+  ok   the executed harnesses leave their committed output byte-identical
+  ok   tests/harness.py from a foreign cwd finds its catalogues and its own tree's package
+  ok   tests/harness.py from a foreign cwd resolves a module the cwd's tests/ also holds to its own tests/
+  ok   tests/harness.py's sys.path inserts are exactly its own tests/ and custom_components/, absolute
+  ok   harness contract refuses planted numpy+process_time script without pins/RESULT/thread_factor
+  ok   harness contract refuses a harness missing one pin or importing numpy before pins
+  ok   harness contract refuses comment-only thread_factor/RESULT
+  ok   harness contract passes loop-pinned, individually-pinned, and pure-helper scripts (null controls)
+  ok   harness contract refuses stale exemptions and new defect keys on grandfathered files
+  ok   harness contract passes a partial copy with no git that lacks an exempted file
+  ok   harness contract refuses a missing exempted file, and an empty corpus, in a checkout
+
+ALL 119 HARNESS HEADER CHECKS PASSED

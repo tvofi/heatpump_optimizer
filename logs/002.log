@@ -1,0 +1,400 @@
+  ..   hb:positive_control| stall >= 204 ms; loop thread:
+  ..   hb:positive_control|   File "./tests/entities.py", line 23388, in <module>
+  ..   hb:positive_control|   File "./tests/entities.py", line 23373, in _hb_spy_run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "./tests/nightly_ha.py", line 2135, in _hb_spin
+  ..   hb:positive_control| sampler rc=0:
+  ..   hb:positive_control| Thread 1 (idle)
+  ..   hb:positive_control| stall >= 203 ms; loop thread:
+  ..   hb:positive_control|   File "./tests/entities.py", line 23388, in <module>
+  ..   hb:positive_control|   File "./tests/entities.py", line 23373, in _hb_spy_run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "./tests/nightly_ha.py", line 2135, in _hb_spin
+  ..   hb:positive_control| sampler rc=0:
+  ..   hb:positive_control| Thread 1 (idle)
+  ..   hb:positive_control| stall >= 203 ms; loop thread:
+  ..   hb:positive_control|   File "./tests/entities.py", line 23388, in <module>
+  ..   hb:positive_control|   File "./tests/entities.py", line 23373, in _hb_spy_run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "./tests/nightly_ha.py", line 2135, in _hb_spin
+  ..   hb:positive_control| sampler rc=0:
+  ..   hb:positive_control| Thread 1 (idle)
+  FAIL hb:positive_control  [a 600 ms spin read as 600.3 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
+  ok   hb:positive_control survives one hung py-spy sample: a fresh spin answers on try 2, the hang cut at the sample's timeout with the spin held across it
+  ok   and a try whose sample misses the spin, or names it at rc!=0, is retried, not accepted
+  ok   the control rests between tries: two tries with a 1 s rest take at least the rest plus both spins
+  ok   the control survives two hung samples, answering on try 3: HB_CONTROL_TRIES is at least 3
+  ok   null control: py-spy that never answers, or never names the spin, still fails hb:positive_control after the last try
+  ok   the real heartbeat boot runs the retried control
+  ok   the control's retry is bounded: each sample cut short of the old 30 s, each spin held at most one sample's timeout, under the hang bound
+  ok   the real lane cuts the sampler at SAMPLE_TIMEOUT_S, and the whole control, every try hung, is bounded under 22 s
+  ok   the stall sampler is the interpreter's own unwinder where it ships one, staged or not; else the staged py-spy, nonblocking; else none
+  ok   a task-port refusal is a printed skip on darwin only: linux and any other exception still fail, and a bad sample is still judged by the arm
+  ok   the stdlib sample of a real spinning process reads as the spin to the control, and of the same process outside it does not
+  ok   the heartbeat container may ptrace itself for py-spy; the A3-A13 one may not
+  ok   the real heartbeat run is staged with py-spy and launched with SYS_PTRACE
+  ok   every heartbeat scenario dwells before it settles, and py-spy never pauses the loop
+  ok   the host's py-spy is staged executable beside the driver, and none is staged without one
+  ok   a third run's checks reach the one merged marker
+
+-- Nightly leftover A6/A11/A12/A13
+  ok   the nightly demands A6/A11/A12/A13 checks by name
+  ok   A6/A11/A12/A13 are not merged with A4
+  ok   a6:list  [corrupt payload dropped]
+  FAIL a6:list  [raised=True applied=False]
+  FAIL a6:list  [raised=False applied=True]
+  ok   a6:loaded  [entry loaded after corrupt stores]
+  FAIL a6:loaded  [entry down after corrupt stores]
+  ok   a6:list fails a raise or an applied corrupt payload, and a6:loaded fails a down entry
+  ok   A6 stages four corrupt stores, not a carried anecdote
+  ok   a11:invalid  [service raised]
+  FAIL a11:invalid  [service no-op]
+  ok   a11:invalid fails a silent no-op and passes a raise
+  ok   a12:migrates  [after=7 expected=7]
+  FAIL a12:migrates  [after=1 expected=7]
+  ok   a12:migrates fails an unstamped older version and passes the current stamp
+  ok   A12 seeds an older schema version than CONFIG_ENTRY_VERSION
+  ok   a13:currency  [coordinator='EUR' instance='EUR']
+  FAIL a13:currency  [coordinator='SEK' instance='EUR']
+  ok   a13:currency fails a hardcoded SEK on an EUR instance
+  ok   A13's instance currency is not the SEK fallback
+  ok   write_corrupt_stores emits one HA store file per A6 case
+  ok   A6 writes corrupt stores at boot; A11 runs before A8 unload
+  ok   A12 and A13 run on the loaded entry, not after A8 unload
+  ok   the nightly demands the blocking positive control by name
+  ok   the blocking positive control is not A4 and not #587
+  ok   a real report inside the probe window satisfies the positive control
+  ok   an empty probe window fails the positive control and keeps the pin green
+  ok   a leading-phrase reword inside the window fails the positive control
+  ok   a report before the window fails the pin and not the control by itself
+  ok   a report after END stays in the pin half
+  ok   an unwindowed second stream stays in the pin (a3e log must not hide)
+  ok   A4's UpdateFailed traceback is not log:no_integration_traceback
+  ok   HeatPumpOptimizerConfigEntry is bound eagerly on the package
+  ok   the entry alias is parametrised over the coordinator for the checker
+  ok   the runtime entry alias stays bare, so get_type_hints resolves it
+  ok   no coordinator import executes at package import
+  ok   the imported package binds the alias to the ConfigEntry class
+  ok   get_type_hints resolves all three entry points' annotations
+  ok   _async_lazy offloads import_module itself, not a wrapper
+  ok   the blocking probe runs a relative import attributed to __init__.py
+  ok   the orchestrator pre-flight refuses an undeclared closing keyword
+  ok   the pre-flight refuses a conclusion echoed after ';'
+  ok   and it refuses the four commonest reference forms, not only #N
+  ok   and passes a declared one, so it is not simply always-red
+  ok   one closing keyword naming several issues refuses, since GitHub closes only the first
+  ok   and a second reference in a LATER clause is not refused (the scope's own null control)
+  ok   and two keywords pass, so it is not simply always-red
+  ok   a transcript pasted in a fenced block refuses, backticks or not
+  ok   while the same shape quoted inline in prose stays advisory
+  ok   the pre-flight names a policy file main moved and this branch did not touch
+  ok   and reports a policy file it authored as authored, not as stale
+  ok   and does not mention a policy file only this branch touched
+  ok   and stays silent on a branch that authors a policy edit (null control)
+  ok   and on a checkout level with origin/main (second null control)
+  ok   the mirror-age proxy is silent on a fresh fetch of a day-old tip
+  ok   and fires where the ref itself has not moved in this clone for a day
+  ok   and says it could not compare where policy_lint.mjs predates the mode
+  ok   and compares in the moved layout, policy_lint.mjs under tools/policy/
+  ok   repairs.py is imported so the dynamically loaded platform is classified
+  ok   setpoint_check.evaluate is the consistency detector
+  ok   the documentation link is the one the manifest publishes
+  ok   a repair notice raised through the helper carries the documentation link
+  ok   an explicit documentation link is not overwritten
+  ok   a hand-run QA script does not drag the whole suite in
+  ok   but changing how the closures are derived still runs everything
+  ok   changing the portable node recorder invalidates every closure
+  ok   node recording works without strace
+  ok   the portable node recorder sees repo files the script opened
+closure: updated 1 closure(s) in /tmp/tmpn2syl5yz/closures.json
+  tests/card.mjs                4 files
+  ok   a Darwin node re-record unions instead of replacing
+  ok   the gate's own workflow is a gate file
+  ok   hassfest.yml is not a gate file, and is classified
+  ok   validate.yml is not a gate file, and is classified
+  ok   codeql.yml is not a gate file, and is classified
+  ok   pr-contract.yml is not a gate file, and is classified
+  ok   budget-raise-gate.yml is not a gate file, and is classified
+  ok   marketplace.yml is not a gate file, and is classified
+  ok   governance.yml is read by the gate, so it is scoped rather than inert or full
+  ok   release.yml is read by the gate, so it is scoped rather than inert or full
+  ok   no directory prefix in GATE_FILES can swallow a non-gate workflow
+  ok   tools/ci/gate.py's REQUIRED union equals required-contexts.json's gate_required, and contexts is gate alone (P2b)
+  ok   forgery: exactly one job, ci.yml's `gate`, can report `gate`; no workflow grants checks: write or statuses: write; and every workflow declares read-only or empty top-level permissions
+  ok   the CI umbrella: DESIGN-P2's triggers with labeled and merge_group, a run-name equal to prelude.title, one run per group except push attempt 1 (CI-main, cancel-in-progress false; owner 2026-12-22, revisiting 2026-11-25 CI-5 retirement) and a non-bot synchronize's first attempt (CI-pr-<number>, cancelling in progress, #3885 L1), every unit called by its stem exactly when the prelude's workset names it, and a `gate` no event can skip, judging on the prelude's outputs (U0c)
+  ok   gate-sweep.yml: on CI's completion but a push's or a merge queue's (#3885 U3), no concurrency, main's program on the trigger's run id alone, its outcome read from the output's word (SWEEP-DONE / SKIP / SWEEP done, RATE-LIMITED and anything else red), never from the exit code (U0c)
+  ok   pages.yml: the build checks out one commit and the release step fetches its one tag (#3885 U2)
+  ok   pages.yml: the release step's tag pipeline reads its listing to the end under pipefail (run 45663211757)
+  ok   a stand-in on PATH wins in a bash -c under a BASH_ENV that re-prepends a toolchain (#2835)
+  ok   the lane-skip decision's self-test passes, teeth included
+  ok   lane_skip.py is a gate file and never selectable
+  ok   lane_skip runs on a planted defect inside a selected closure and skips only on the identical base
+  ok   a change to a non-gate workflow costs the gate its readers, never FULL
+  ok   and no non-gate workflow forces the FULL suite, whatever else it does
+  ok   marketplace.yml runs CI's own hassfest and validate units weekly and on dispatch, read-only, a red never hidden (#2965 C5)
+  ok   the closure recorder unions a traced child's repo reads into the record (R9 D14-s5-01, #4573)
+  ok   the recorder files a traced Python child's INERT reads apart from the closure (R9-F10.9d): LICENSE is in inert_reads and in no file list
+closure: updated 1 closure(s) in /tmp/closure-inert-wyux_v9f/closures.json
+  tests/layout.py               3 files
+  ok   inert_reads: the audit-hook record files LICENSE, the fold writes and clears per script, a --partial merge writes it, and check refuses a table missing it (R9-F10.9d)
+  ok   a docs-only change still costs the closures check nothing
+  ok   a changed recorded inert read re-derives every script that reads it
+  ok   a NEW file under a recorded inert-read tree re-derives its reader (#2109)
+  ok   a new tree inside the discovery breadth selects its reader
+  ok   prose outside every recorded reach still skips (the bound's other edge)
+  ok   an inert file no recording reaches still skips (null control)
+  ok   a root-level inert read does not select scripts for root siblings
+  ok   a read of a file INERT names exactly selects only on that file, never its directory
+  ok   a quality_scale.yaml edit selects this script, not a skip (#951)
+  ok   manufactured case: table presence outranks INERT regardless of which file it is
+  ok   no file is both INERT and inside a recorded closure
+  ok   a gate file re-derives everything, as it does for selection
+  ok   a file in no recorded closure re-derives everything, wherever it lives
+  ok   an empty diff re-derives everything rather than nothing
+  ok   a failed same-repo PR closures job may autofix
+  ok   autofix does not run on a push to main
+  ok   autofix does not run on a fork PR
+  ok   autofix does not run when closures passed
+  ok   autofix does not loop on its own commit
+  ok   UNDER-SCOPED recordings merge into the committed closure
+  ok   a recording that matches the committed list is not an autofix
+  ok   a failed recording OF the under-scoped script reddens, not skips
+closures-autofix: left out 1 failed recording(s) of script(s) the check did not name: tests/frontend.py
+  ok   a failed recording of an UNRELATED script no longer blocks the repair; its own truncated trace is left out of the merge
+  ok   a failed recording of a driven child refuses its driver's repair; the same pair recorded cleanly repairs
+  ok   an INERT READS under-approximation is merged by the bot; its script's own failed recording still refuses
+  ok   a failed recording with nothing under-scoped stays quiet
+closures-autofix: dropped 1 recorded path(s) this tree does not have: tests/replay/only-on-main.json
+  ok   a recording naming a path the autofix tree lacks still repairs the under-scoped script (#1569)
+  ok   and a recorded directory is kept for NOT A FILE, not dropped (#365, #1569)
+  ok   a pinned classifier that disagrees with the closures job's UNDER-SCOPED reddens (#1846)
+  ok   a closures check that failed without UNDER-SCOPED reddens naming the owed manual repair (#1864 INERT READS)
+  ok   and stays quiet only when the closures check passed, or no check.txt exists
+  ok   unreadable recordings do not rewrite closures.json
+  ok   a driven child's recording repairs its driver's closure (R9-F10.9)
+  ok   a merge that still fails check is restored, not pushed: the table and its recordings
+  ok   a GITHUB_TOKEN autofix push must retrigger Tests
+  ok   a PAT autofix push must not also dispatch
+  ok   no retrigger when autofix did not push
+  ok   claims autofix may run after a closures autofix commit
+  ok   a closures autofix that attempted a repair and failed reddens its job
+  ok   a merge that changed no bytes between a failing and a passing check reddens
+  ok   the ordinary closures autofix no-ops stay quiet
+  ok   an unrecognised status or job reddens rather than passing by default
+  ok   every status claims-autofix can return stays quiet
+  ok   every status the two apply functions return is classified here
+  ok   the closures job tees its check to check.txt beside the recordings
+  ok   closure-scope also runs on the workflow_dispatch arm (a1)
+  ok   the dispatch diff is derived in-job and fails closed to full
+  ok   the nightly-ha decision stays a pull-request decision on dispatch
+  ok   the docs-only fast lane covers the dispatch arm's skip case
+  ok   the dispatch arm's scoped derivation goes through the lane runner
+  ok   closures recording refuses non-Linux hosts and empty scoped script lists
+  ok   and losing either guard's exit fails that guard's own rows and no other (null control)
+  ok   the closures job's limit clears its longest projected re-record
+  ok   the closures job's FULL arm is lane-planned over the derived script set
+  ok   a regrown lane line escapes no guard form: '( rec tests/stress.py ) &'
+  ok   a regrown lane line escapes no guard form: 'HASTUB_TZ=Europe/Stockholm rec tests/dst_checks.py'
+  ok   closures-autofix reports its status to a human
+  ok   closures-autofix reports even when the repair step failed or was skipped
+  ok   closures-autofix reports after it has pushed, not before
+  ok   claims-autofix reports its status to a human
+  ok   claims-autofix reports even when the repair step failed or was skipped
+  ok   claims-autofix reports after it has pushed, not before
+  ok   mutation-autofix reports its status to a human
+  ok   mutation-autofix reports even when the repair step failed or was skipped
+  ok   mutation-autofix reports after it has pushed, not before
+  ok   closures-autofix dispatches the one umbrella, ci.yml (-f pr -f base), from its own step after the approve step, only where no held CI run at the pushed SHA was approved (CI-1)
+  ok   claims-autofix dispatches the one umbrella, ci.yml (-f pr -f base), from its own step after the approve step, only where no held CI run at the pushed SHA was approved (CI-1)
+  ok   mutation-autofix dispatches the one umbrella, ci.yml (-f pr -f base), from its own step after the approve step, only where no held CI run at the pushed SHA was approved (CI-1)
+  ok   codeql.yml is a callee: workflow_call alone, no schedule and no other trigger
+  ok   dependabot_contract.mjs reads .github/dependabot.yml's entries as YAML does
+  ok   every ecosystem .github/dependabot.yml configures maps to manifests in dependabot_contract.mjs
+  ok   codeql.yml's analyze cap is per leg: python clears the measured worst case, the others stay at 45
+  ok   codeql.yml carries the D-5 extracted-files check, on push, after the analysis
+  ok   codeql.yml ignores only files the JS parser refuses (each pattern matches, none parses)
+  ok   codeql.yml: every run ignores tests/features.py, and no other Python path outside a pull request's leg
+  ok   codeql.yml: tests/ and dev/ are ignored on a pull request's python leg only (pull_request, or a dispatch with pr); a full run ignores workflow scripts and tests/features.py alone
+  ok   codeql.yml: a skipped leg uploads main's analysis of its category; every leg analyzes or uploads
+  ok   codeql.yml has no scope job and no cancel-superseded job (the prelude and ci.yml own them)
+  ok   codeql.yml grants nothing at top level and scopes security-events: write to job analyze
+  ok   ci.yml's prelude restores codeql_scope.py and tests/closure.py, and a batch/ proof restores them from its merge base with main
+  ok   both nightly-ha arms check out, then run the shared composite action on their matrix image
+  ok   nightly-ha installs the dependencies its host-side driver imports
+  ok   nightly-ha installs the py-spy the A15 heartbeat stages (#1758)
+  ok   nightly-ha re-asks the floor-names snapshot in the floor's own image
+  ok   both nightly-ha matrices run exactly the floor and the latest stable, and the floor arm's tag is the one hacs.json declares, read by the action
+  ok   a typing pin behind the latest stable Home Assistant is refused by the stable arm, and an unresolved stable version never reddens it
+  ok   a change to a subprocess-driven script re-derives its driver and itself
+  ok   the recorder measures the table as a dependency, never the instrument
+  ok   a closures.json change runs the scripts whose entry moved, either way
+  ok   a closures.json change is measured against the merge base's table, not HEAD's
+  ok   the NOT RUN block lists what did not run, and only that (R9-F10.9)
+  ok   a diff inside one closure re-derives one entry, not eighteen
+  ok   a scoped re-derive pulls in the producer of anything it selects
+  ok   and lists the producer before the consumer that reads its output (#1146)
+  ok   the files the workflow reads carry the plan the predicate made
+  ok   a one-script re-derive is refused unless it says it is partial
+  ok   and is accepted when it does
+  ok   but a partial check still fails on a closure that under-approximates
+  ok   a selectable script with no closure forces the full re-derivation
+  ok   VERSION holds a plain X.Y.Z release number
+  ok   manifest.json carries the release version
+  ok   RELEASE_NOTES.md opens with this release
+  ok   the drift claim file is stamped for this release
+  ok   the card declares a valid CARD_VERSION
+  ok   CARD_VERSION does not run ahead of VERSION
+  ok   the D6 register records the live VERSION (the stamp re-records it)
+  ok   a claim file stamped for another release is rejected
+  ok   an unstamped claim file is rejected, prose mention and all
+  ok   a claims-for: value that is not a version is rejected, tree and all
+  ok   a claims-for: value that is not a version is named as malformed
+  ok   a claim file stamped for this release is accepted
+  ok   the stamp parses as a declaration, not as a claimed scenario
+  ok   a claim list identical to the baseline's is refused as inherited
+  ok   an inherited claim list names the ref it was inherited from
+  ok   claiming nothing, or claiming something else, is not inheritance
+  ok   a claim map carries every line a scenario has, not just the last
+  ok   a fresh claim added beside an inherited line is not an inherited list
+  ok   and the inherited-claims autofix leaves it alone
+  ok   the #996 arm separates a stale claim this branch wrote from one it inherited line for line
+  ok   a baseline with no claim file cannot have written any of them
+  ok   the fail-fast message names the class, the judge of record, the decision tree and the retry loop it forbids
+  ok   the fail-fast message hands the seat the shape claim the #996 grammar decision landed at its reopen threshold
+  ok   a stale shape claim gets its own message, not the per-fixture runner-conditional tree
+  ok   the fail-fast message shows the instance marker only inside prose, never at column 0
+  ok   main() wires the fail-fast arm: it asks the discriminator and prints the named signature
+  ok   one shape claim holds on every recorded host reading of the parked classifier arm: macOS, cloud and both runner readings
+  ok   the same readings under the cloud's per-fixture claim list are not green on every host (the #996 dilemma; the null of the check above)
+  ok   a drift outside the claimed shape is refused: a value leaf, the reverse pair, another reason pair, another leaf path, a move inside the to-set, a non-string from
+  ok   an explicit from-set excuses only its own values: the cloud reading's scheduled -> idle_coasting leaf stays unclaimed under a cheap_price claim
+  ok   an unchanged tree with the shape claim present matches nothing, so the claim reads stale (null control)
+  ok   a may-drift fixture moving in the shape is evidence the shape occurred on this host: the claim is live, and the fixture stays may-drift
+  ok   a shape line that does not parse to one direction over named leaves refuses the run (fail closed)
+  ok   a `*` inside a key path matches within that key and never crosses a '.'
+  ok   `[*]` is one index: space_reasons[*] matches space_reasons[12] and neither space_reasons_x[0] nor space_reasons[0].k
+  ok   a shape line with a token after its to-set is refused, not read up to the to-set
+  ok   main() refuses a malformed shape line before any capture, in both the --claims-only and the capture paths
+  ok   the counter reads a fixture thread: two recorded instances, and quotes, indented pastes or mid-line mentions record none
+  ok   the re-open verdict is silent below the threshold and fires the owner's line at three and beyond
+  ok   the counter's CLI reads a fixture thread: exit 0 with the count at two, exit 2 and the re-open line at three
+  ok   a solver-only three-dot can move a solver golden and not a card state, and the card the reverse
+  ok   a solver-only branch that leaves main's card claims exactly as found is not refused for them
+  ok   null control: a branch that CAN move a card state is still refused an inherited card list
+  ok   a solver-only branch that DELETED main's card claims is refused
+  ok   a solver-only branch with an inherited SOLVER list is still refused
+  ok   a three-dot that can move neither keeps the record-PR rule and message
+  ok   a release stamp that empties a baseline claim it did not write passes
+  ok   a claim deletion with VERSION unchanged, moving backwards, or unreadable at the baseline is refused
+  ok   a VERSION bump that ADDS a claim, or deletes only some, is refused
+  ok   a VERSION bump whose solver claims-for is not the new VERSION is refused
+  ok   a VERSION bump whose card claims-for is not the new VERSION is refused
+  ok   a stamp-shaped commit with two parents (a pull request's merge ref, or its merge into main) or none (a graft root) is refused
+  ok   a stamp is recognised only on main's ref inside Actions, and outside Actions as before
+  ok   a VERSION bump that also touches a file stamp.py never writes is refused
+  ok   inherited claim lines are dropped and may-drift is kept
+  ok   a rewritten reason is not an inherited-claims autofix
+  ok   an empty list is not an inherited-claims autofix
+  ok   both inherited claim files are emptied in one apply
+  ok   two branches' notes both survive a claim-file merge
+  ok   a merged claim file keeps its stamp, its header and its may-drift lines
+  ok   a comment-only merge claims nothing it was not given
+  ok   claims both sides added on different scenarios are both kept
+  ok   a scenario both sides rewrote is refused, not unioned
+  ok   a claim one side deleted and the other left alone stays deleted
+  ok   a claim one side deleted and the other rewrote is refused
+  ok   a claim main deleted and this branch left alone stays deleted
+  ok   a claim both sides added identically resolves, kept once
+  ok   claims both sides changed under different claims-for stamps are refused
+  ok   a branch's claims merge over a release stamp that emptied the list
+  ok   the release stamp merges alike from either side
+  ok   a claim the branch edited against the stamp's deletion is still refused
+  ok   a stamped side holding only post-stamp claims merges per scenario (#4555)
+  ok   the branch's side stamped with only post-stamp claims merges alike (#4555)
+  ok   a stamped side retaining a base claim keeps the different-stamps refusal
+  ok   conflicting post-stamp edits to one new scenario stay refused (#4555)
+  ok   stamps both sides moved apart are refused though one side is empty
+  ok   a side that removed the stamp is not a release stamp
+  ok   claims both sides changed under one stamp both bumped resolve per scenario
+  ok   the inherited-claims guard cannot catch a unioned claim list
+  ok   a claim list only one side touched is carried, not refused
+  ok   merging a file with itself returns it byte-identical
+  ok   a may-drift line added on one side survives the merge
+  ok   a may-drift line one side suspended stays suspended through the merge
+  ok   a may-drift line this branch suspended beside a reworded neighbour stays suspended
+  ok   a may-drift line main suspended beside a reworded neighbour stays suspended
+  ok   a may-drift line deleted against rewritten is refused and named
+  ok   a may-drift line rewritten both ways is refused and named
+  ok   a stamp this branch bumped beside an adjacent note is the one stamp kept
+  ok   a stamp main bumped beside an adjacent note is the one stamp kept
+  ok   a stamp both sides bumped differently is refused and named
+  ok   git resolves a real two-branch note conflict through the driver
+  ok   and it leaves a conflict for a scenario both sides rewrote
+  ok   git resolves claims both sides added on different scenarios
+  ok   the merge verification passes the file the merge actually produced
+  ok   the merge verification catches a lost stamp, a lost may-drift line, a smuggled claim and surviving markers
+  ok   the merge verification catches a suspended may-drift line put back
+  ok   .gitattributes routes both claim files to the merge driver
+  ok   a .gitattributes that routes only one claim file is refused
+  ok   tools/merge/ledger_merge.py --self-test passes
+  ok   orchestrator_tick.py --self-test passes (it reads roster_lib's closed set)
+  ok   tools/audit/seat/ci_priority.py --self-test passes
+  ok   tools/audit/seat/ci_pause.py --self-test passes
+  ok   tools/pr/cancel_superseded.py --self-test passes
+  ok   #493-shaped roster-only still scopes card_drift and env_drift out
+  ok   roster-only #493 with copied card claims is refused
+  ok   empty claims on a roster-only three-dot pass
+  ok   a claim-bearing change that touches solver fixtures is not a record-PR violation
+  ok   a claim-bearing change that touches the card is not a record-PR violation
+  ok   a claim-bearing change to the capture code is not a record-PR violation
+  ok   a test file that is NOT a capture source still cannot justify a claim
+  ok   run.sh always runs env_drift.py --claims-only through run_always
+  ok   run_always never consults in_scope
+  ok   a roster-only three-dot that leaves the baseline's card claims alone passes
+  ok   a roster-only three-dot that DELETES the baseline's card claims is refused
+  ok   the merge-tree checkout's list is the baseline's, so without CLAIM_HEAD the inherited check fires
+  ok   CLAIM_HEAD reads the branch's own empty list, so a no-drift branch over a claiming main passes
+  ok   CLAIM_HEAD pointing at an edited file that kept the list still fires the inherited check (the real-defect arm)
+  ok   CLAIM_HEAD pointing at a byte-identical file is the no-claim state (R9-F10.8)
+  ok   a claim-untouching branch whose head and fork agree passes though ref moved
+  ok   check_claims_hygiene passes a release stamp and refuses the same deletion without the VERSION bump
+  ok   check_claims_hygiene refuses the same stamp forged as a merged pull request
+  ok   check_claims_hygiene refuses the same one-parent stamp on a branch dispatch
+  ok   the autofix refuses a three-dot that moves nothing claimable, and writes nothing
+  ok   the autofix still empties an inherited card list on a branch that moved the card
+  ok   the autofix leaves an inherited CARD list alone on a branch that moved only solver files, and writes nothing
+  ok   a branch that only merged a claiming main passes claims hygiene
+  ok   the autofix leaves a claim file the branch never edited byte-identical
+  ok   an untouched claim file is not an inherited-claims rewrite
+  ok   lines a branch inherited excuse no drift and go stale for nobody
+  ok   a claim line written beside an inherited one is the branch's own
+  DRIFT wood_coil: 1 leaves moved vs 05cf87876da450726da716cc79ca62f5df0e645c
+         wood_coil.v: 1 vs 2
+  ok   a carried claim line does not excuse a moved fixture
+  ok   main() judges drift and staleness with excusing_claims, not the raw file
+  CLAIMED wood_coil: 1 leaves moved (F6.4: another lane's claim; this lane moves it too)
+         wood_coil.v: 1 vs 2
+  ok   a claim line the branch wrote excuses its moved fixture
+  ok   the autofix judges an untouched file against the fork point, not main's tip
+  ok   a branch that edited the claim file and kept main's list is still inherited
+  ok   a stale claim is not judged on a branch that moves nothing claimable
+  ok   and it IS judged on a branch that moved a fixture (null control)
+  ok   check_claims_hygiene accepts empty claims on a roster-only three-dot
+  ok   an unanswerable three-dot still judges staleness, rather than quietly passing
+  ok   a comparison ref with no merge base is refused, not read as no claim owed
+  ok   and the same fixture still answers an ordinary comparison (null control)
