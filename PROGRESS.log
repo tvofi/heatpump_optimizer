@@ -31,3 +31,6 @@
 1798242539 HB alive
 1798242542 HB waits for done-entities-probe
 1798242815 HB waits for done-entities-probe
+1798242954 HALT ended the run 20487
+1798242957 DONE STOPPED: Head replaced and GitHub runs the closures job there: end now.
+1798242958 DONE stopped by orchestrator STOP (head replaced); closures recording not finished, no verdict
