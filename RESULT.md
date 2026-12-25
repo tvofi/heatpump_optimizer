@@ -11,7 +11,7 @@ tests/card.mjs rc=0 seconds=202
 tests/card_drift.mjs rc=0 seconds=4
 tests/frontend.py rc=0 seconds=0
 tests/layout.py rc=0 seconds=12
-tests/md_tables.mjs NOT RUN
+tests/md_tables.mjs rc=0 seconds=0
 tests/assistant.py NOT RUN
 tests/boost_duration.py NOT RUN
 tests/debug_collect.py NOT RUN
@@ -30,4 +30,5 @@ tests/card.mjs rc=0 seconds=202
 tests/card_drift.mjs rc=0 seconds=4
 tests/frontend.py rc=0 seconds=0
 tests/layout.py rc=0 seconds=12
+tests/md_tables.mjs rc=0 seconds=0
 
