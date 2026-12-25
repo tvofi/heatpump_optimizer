@@ -22,3 +22,4 @@
 1798172824 HB alive
 1798173005 HB tracing the one row that leans worse; section 5 wording aligned next
 1798173030 CKPT stop needs no room under target; two-zone cases replaying snapshot 208caeb383a8
+1798173326 CKPT stop compares with the day's highest target; all standing cases replaying snapshot 8f094e130e6c
