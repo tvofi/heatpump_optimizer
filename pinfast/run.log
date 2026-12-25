@@ -40,3 +40,18 @@
 04:12:09 unchanged tests/features_model.py: rc=0 failed=0 200s traced
 04:12:15 unchanged tests/validate.py: rc=0 failed=0 33s traced
 04:12:16 unchanged tests/block_duty.py: rc=0 failed=0 18s traced
+04:12:27 unchanged tests/guard_pins.py: rc=0 failed=0 18s traced
+04:12:31 unchanged tests/assistant.py: rc=0 failed=0 5s traced
+04:12:35 unchanged tests/deployment_shape.py: rc=0 failed=0 4s traced
+04:12:35 unchanged tests/manual_plan.py: rc=0 failed=0 20s traced
+04:12:37 unchanged tests/debug_collect.py: rc=0 failed=0 3s traced
+04:12:38 unchanged tests/plan_view.py: rc=0 failed=0 3s traced
+04:12:39 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
+04:12:39 unchanged tests/features_cycle.py: rc=0 failed=0 1s traced
+04:12:40 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
+04:12:40 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
+04:13:08 unchanged tests/typing_ruler.py: rc=0 failed=0 28s traced
+04:13:44 unchanged tests/features_actuation.py: rc=0 failed=0 96s traced
+04:13:45 unchanged tests/features_dhw.py: rc=0 failed=0 89s traced
+04:13:55 harmless comment under tests/plan_view.py: LIVES 3s
+04:13:55 crash only custom_components/heatpump_optimizer/optimizer.py:5023 GUARD_OFF under tests/plan_view.py: KeyError: 'slab'
