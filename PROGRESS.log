@@ -2,3 +2,4 @@
 1798173979 CKPT claimed ciproxy-batchc-f212c4b1-hang-stable-1; starting setup snapshot e24f73ab611e
 1798174194 HB alive
 1798174233 CKPT HA 2026.12.3 venv built at ~/.cache/hpo/nightly-ha-2026.12.3 (python 3.14.7); starting patch + hang run snapshot 7f42048922a4
+1798174523 CKPT hang run in progress (heartbeat) snapshot 5f0103f712c6
