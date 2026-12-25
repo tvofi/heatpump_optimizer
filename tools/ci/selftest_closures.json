@@ -5921,6 +5921,20 @@
     "show"
    ]
   },
+  "d11lib": {
+   "run_sha": "185b7909cace870c42ba9e311e8695006ab81771175ba325e7313cafeda55103",
+   "files": [
+    "tools/audit/round4/D11/d11lib.py"
+   ],
+   "probes": [
+    ".",
+    "no-such-ref"
+   ],
+   "dirs": [],
+   "index": false,
+   "objects": false,
+   "git": []
+  },
   "day-chart": {
    "run_sha": "baf2fd4638f92c6a5b8d925f01b49a3d02568db7ee93785ddb86c60126ce82a4",
    "files": [
@@ -7130,6 +7144,35 @@
    "objects": false,
    "git": []
   },
+  "dora-keys": {
+   "run_sha": "392fab1917a2c0d50e4bea82a5a3f729a9b7975d3abb9947656c6f8c62d9f80b",
+   "files": [
+    "dev/audit/rounds/round4/D11/dora_keys.py",
+    "tests/layout.json",
+    "tests/layout.py",
+    "tests/throwaway_git.py",
+    "tools/audit/round4/D11/d11lib.py"
+   ],
+   "probes": [
+    ".",
+    "dev",
+    "dev/audit",
+    "dev/audit/rounds",
+    "dev/audit/rounds/round4",
+    "dev/audit/rounds/round4/D11",
+    "dev/audit/rounds/round4/D11/d11lib.py",
+    "dev/governance/config/cfr_exclusions.json",
+    "tests",
+    "tools/audit/round4/D11"
+   ],
+   "dirs": [
+    "tests",
+    "tools/audit/round4/D11"
+   ],
+   "index": false,
+   "objects": false,
+   "git": []
+  },
   "failure-log-reader": {
    "run_sha": "79b967aa875bee34c43b9c4194bda86510bdb0f9e98c3df4174bb87462f8852b",
    "files": [
@@ -7783,6 +7826,28 @@
     "."
    ],
    "dirs": [],
+   "index": false,
+   "objects": false,
+   "git": []
+  },
+  "governance-cost": {
+   "run_sha": "ad3a7fa24d7028a3ef06d039940f94ca48c2069c6e5e07c5e4afe7b5846c6ef6",
+   "files": [
+    "tests/throwaway_git.py",
+    "tools/audit/round4/**"
+   ],
+   "probes": [
+    ".",
+    "tests",
+    "tools",
+    "tools/audit",
+    "tools/audit/round4",
+    "tools/audit/round4/D11"
+   ],
+   "dirs": [
+    "tests",
+    "tools/audit/round4/D11"
+   ],
    "index": false,
    "objects": false,
    "git": []

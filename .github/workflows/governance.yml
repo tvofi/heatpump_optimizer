@@ -947,6 +947,33 @@ jobs:
           python3 -I tools/audit/seat/flow_metrics.py --self-test | tee "$RUNNER_TEMP/flow-metrics-self-test.txt"
           grep -Eq '^flow_metrics self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/flow-metrics-self-test.txt"
 
+      # D13's three instruments (R12-GOV-metrics), each over a stub `gh` and a
+      # throwaway repository: a rate over nothing, over a listing the API cut
+      # short or over a read that failed prints n/a, never 0. No network.
+      - name: Show the shared readers paging to the window and raising on a failed read
+        id: d11lib
+        if: ${{ !cancelled() && steps.scope.outputs.d11lib == 'true' }}
+        run: |
+          set -o pipefail
+          python3 -I tools/audit/round4/D11/d11lib.py --self-test | tee "$RUNNER_TEMP/d11lib-self-test.txt"
+          grep -Eq '^d11lib self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/d11lib-self-test.txt"
+
+      - name: Show the change-failure rates counting measured merges only
+        id: dora-keys
+        if: ${{ !cancelled() && steps.scope.outputs.dora-keys == 'true' }}
+        run: |
+          set -o pipefail
+          python3 -I dev/audit/rounds/round4/D11/dora_keys.py --self-test | tee "$RUNNER_TEMP/dora-keys-self-test.txt"
+          grep -Eq '^dora_keys self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/dora-keys-self-test.txt"
+
+      - name: Show the governance cost counting each execution once on its three surfaces
+        id: governance-cost
+        if: ${{ !cancelled() && steps.scope.outputs.governance-cost == 'true' }}
+        run: |
+          set -o pipefail
+          python3 -I tools/audit/round4/D11/governance_cost.py --self-test | tee "$RUNNER_TEMP/governance-cost-self-test.txt"
+          grep -Eq '^governance_cost self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/governance-cost-self-test.txt"
+
       # The body-only PATCH (R10-FLOW-BODY-PATCH): a moved head refuses before
       # any write, a body the contract refuses is never sent, --dry-run prints
       # the request, and a mutant of each of the head, contract and read-back

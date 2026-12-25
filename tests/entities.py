@@ -36955,18 +36955,55 @@ for _wf in sorted(Path(".github/workflows").glob("*.y*ml")):
 _GOV_FILES = [_GOV_WF, ".github/workflows/pr-contract.yml",
               ".github/workflows/budget-raise-gate.yml",
               ".github/workflows/gate-sweep.yml"]
-_GOV_FILE_JOBS: "set[str]" = set()
+# ci.yml's own jobs, each sorted by hand (#4517): its governance ones, which seed
+# the pin below, and every other. ci.yml stays out of _GOV_FILES, whose readers
+# (here and agreement_py.py governance_jobs) take every job of a file. The second
+# list holds the callers `pr-contract` and `budget-raise-gate`, whose own files'
+# jobs are in GOV, so sharing a name with GOV is no error there.
+_GOV_CI_JOBS = ["sweep-self"]
+_NOT_GOV_CI = ["prelude", "cancel-superseded", "tests", "codeql", "governance",
+               "hassfest", "validate", "kernel-points", "arch-score",
+               "budget-raise-gate", "pr-contract", "gate"]
+
+
+_CI_SORTED = _GOV_CI_JOBS + _NOT_GOV_CI
+
+
+def _ci_jobs_unsorted(defined: "set[str]", listed: "list[str]" = _CI_SORTED) -> "list[str]":
+    """The names not listed exactly once, or listed and not defined."""
+    return sorted(j for j in defined | set(listed)
+                  if listed.count(j) != 1 or j not in defined)
+
+
+_CI_JOB_IDS = _workflow_job_ids(Path(".github/workflows/ci.yml").read_text())
+R.check(
+    "every job of ci.yml is sorted once, governance or not, and every sorted "
+    "name is a job (#4517)",
+    _CI_JOB_IDS and not _ci_jobs_unsorted(_CI_JOB_IDS),
+    f"in neither _GOV_CI_JOBS nor _NOT_GOV_CI, in both, or no job of ci.yml: "
+    f"{_ci_jobs_unsorted(_CI_JOB_IDS)} -- an unsorted job is counted as gate "
+    "seconds by governance_cost.py and nothing says so, as `sweep-self` was",
+)
+R.check(
+    "and the sort names an added job, a dropped one and one listed twice",
+    _ci_jobs_unsorted(set(_CI_SORTED) | {"planted"}) == ["planted"]
+    and _ci_jobs_unsorted(set(_CI_SORTED) - {"gate"}) == ["gate"]
+    and _ci_jobs_unsorted(set(_CI_SORTED), _CI_SORTED + ["gate"]) == ["gate"],
+    "each is a set of names the check above must refuse",
+)
+_GOV_FILE_JOBS: "set[str]" = set(_GOV_CI_JOBS)
 for _f in _GOV_FILES:
     _GOV_FILE_JOBS |= _workflow_job_ids(Path(_f).read_text())
 R.check(
     "the governance-cost GOV set names only jobs the workflow files define, "
-    "and every job of every governance workflow file",
+    "and every job of every governance workflow file and of _GOV_CI_JOBS",
     _ALL_JOB_IDS
     and _GOV_FILE_JOBS
     and _GOV_MOD.GOV <= _ALL_JOB_IDS
     and _GOV_FILE_JOBS <= _GOV_MOD.GOV,
     f"GOV={sorted(_GOV_MOD.GOV)}; defined jobs={sorted(_ALL_JOB_IDS)}; "
-    f"governance workflow jobs={sorted(_GOV_FILE_JOBS)} (from {_GOV_FILES}) -- "
+    f"governance workflow jobs={sorted(_GOV_FILE_JOBS)} (from {_GOV_FILES} "
+    f"and _GOV_CI_JOBS) -- "
     "a GOV member with no job measures nothing (the renamed `record-status`), "
     "and a job of one of these files outside GOV is counted as gate seconds "
     "(#1241; D11-s1-72 widened this from governance.yml alone to every "
