@@ -8,7 +8,7 @@ features_inputs rc=0 seconds=50
 features_surface rc=0 seconds=113
 features_plan rc=0 seconds=980
 features_model rc=0 seconds=167
-features_actuation NOT RUN
+features_actuation rc=0 seconds=106
 manual_plan NOT RUN
 golden NOT RUN
 guard_pins NOT RUN
