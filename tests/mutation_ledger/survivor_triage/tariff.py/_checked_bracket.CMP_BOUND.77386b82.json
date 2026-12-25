@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/tariff.py:_checked_bracket CMP_BOUND 77386b82",
+  "old": "            np.where(surplus(above) < -2e-6, above, np.inf))",
+  "reason": "Equivalent in every answer (`np.where(surplus(above) <= -2e-6, above, np.inf))`): The weights sum to at least 1 or lie within one of it, so the sum less the whole count is a multiple of 2^-53, and the float nearest the bound is not one: the two sides are never equal. Measured by running the changed function beside the real one on 400 batches (2 to 39 windows, 1 to 11 rows, every count, apart, tied and with an empty row): no answer differs in a bit.",
+  "verdict": "equivalent"
+}

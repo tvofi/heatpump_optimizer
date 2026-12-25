@@ -110,6 +110,8 @@ def _owned_params(params):
 
 
 from plants import (  # noqa: E402 -- R11-ARBITER-PLANT: the shared fixture plants
+    _cg_rounds,
+    _cg_settled,
     _CPD_CAP, _run_supply, plan_views_of, solved_slice,
     _CP_COORD_DATA,
     _CP_LEAKY,
@@ -12126,7 +12128,7 @@ R.check(
     and abs(_ct_s.ua_kw_per_c / _CT_UA_KW - 1.0) < 1e-12
     and _ct_p.buffer_store_volume == 544.0
     and _ct_s.rating_max_temp == min(_ct_p.dhw_hard_max_temp, _ct_p.buffer_max_temp)
-    and _ct_s.charge_max_temp == min(_ct_p.dhw_max_temp, _ct_p.buffer_max_temp),
+    and _ct_s.charge_max_temp == min(max(_ct_p.dhw_max_temp, _ct_s.store_temp_for_tap(_ct_p.dhw_min_temp)), _ct_p.buffer_max_temp),
     f"store {_ct_s}",
 )
 _ct_so = _ct_store(_ct_off)
@@ -12613,10 +12615,10 @@ R.check(
     f"net {_cg_net}",
 )
 
-# A tap minimum whose store floor sits above the charge limit: eps 0.6 puts a
-# 45 C tap at a 68.3 C store, above the 55 C limit, and the hold horizon still
-# coasts the kelvin above the floor.
-_cg_steep = _ct_params(eps=0.6, dhw_min_temp=45.0)
+# A tap minimum whose store floor sits above any charge limit: eps 0.55 puts a
+# 45 C tap at a 73.6 C store, above the 70 C no charge passes, and the hold
+# horizon still coasts the kelvin above the floor.
+_cg_steep = _ct_params(eps=0.55, dhw_min_temp=45.0)
 if _cg_steep is not None:
     _cg_floor = _ct_store(_cg_steep).store_temp_for_tap(45.0)
     _cg_hold = ThermalModel(_cg_steep).dhw_hold_hours()
@@ -12684,47 +12686,25 @@ _cg_real_build = _cg_dp.DhwPlanner._build_dhw_requirements
 _cg_real_x = _optmod._combi_flux_exchange
 
 
-def _cg_rounds(moving):
-    runs = []
-
-    def build(self, *a, **k):
-        plan, req = _cg_real_build(self, *a, **k)
-        if runs and k.get("tank_exo_kw") is not None:
-            runs[-1] += 1
-            if moving:
-                plan = _ct_replace(plan, schedule=plan.schedule + 1e-3 * runs[-1])
-        return plan, req
-
-    def exchange(*a, **k):
-        runs.append(0)
-        return _cg_real_x(*a, **k)
-
-    _cg_dp.DhwPlanner._build_dhw_requirements = build
-    _optmod._combi_flux_exchange = exchange
-    try:
-        _ct_solve()
-    finally:
-        _cg_dp.DhwPlanner._build_dhw_requirements = _cg_real_build
-        _optmod._combi_flux_exchange = _cg_real_x
-    return runs
-
-
 # The converging arm runs under a raised cap, so its rounds end because the
 # plan stopped moving, never because the cap ran out: on this fixture the
 # first exchange settles on its fourth build (R11-VALVE-REFERENCE's curve).
 _cg_round_cap = _optmod._COMBI_EXCHANGE_ROUNDS
 _optmod._COMBI_EXCHANGE_ROUNDS = 16
 try:
-    _cg_still = _cg_rounds(False) if _ct_p is not None else []
+    _cg_still, _cg_miss = _cg_rounds(_ct_solve, False) if _ct_p is not None else ([], [])
 finally:
     _optmod._COMBI_EXCHANGE_ROUNDS = _cg_round_cap
-_cg_moving = _cg_rounds(True) if _ct_p is not None else []
+_cg_moving = _cg_rounds(_ct_solve, True)[0] if _ct_p is not None else []
 R.check(
-    "combi flux exchange: a plan that stops moving ends the rounds before a raised cap; one still "
-    "moving is published after exactly twelve plan builds",
-    _cg_round_cap == 12 and bool(_cg_still) and all(0 < n < 16 for n in _cg_still)
-    and bool(_cg_moving) and all(n == 12 for n in _cg_moving),
-    f"builds per exchange: converging {_cg_still}, moving {_cg_moving}",
+    # A store at the user's limit takes a little off a step or two each round, always the same way, and never repeats a plan.
+    "combi flux exchange: the rounds end at the first build that repeats the plan before it, under a raised cap too, and where "
+    "none does, at the cap, where the rounds past the twelfth miss no less hot water; one still moving is published after exactly twelve plan builds",
+    _cg_round_cap == 12 and bool(_cg_still) and 0 < _cg_settled(_cg_still[0]) < 16
+    and all(len(p) - 1 == (_cg_settled(p) or 16) for p in _cg_still)
+    and all(min(m[:13]) <= min(m) + 1e-9 for m in _cg_miss) and any(len(p) - 1 == 16 for p in _cg_still)
+    and bool(_cg_moving) and all(len(p) - 1 == 12 for p in _cg_moving),
+    f"builds per exchange: converging {[(len(p) - 1, _cg_settled(p)) for p in _cg_still]}, moving {[len(p) - 1 for p in _cg_moving]}",
 )
 
 
@@ -20951,8 +20931,7 @@ _SAFE = dict(
     plan_heat_now=False,
     plan_heat_next=False,
     curve_driven=False,
-    zone_temps=[21.0],
-    floor_temp=19.0,
+    rails=[(21.0, 19.0)],
     outdoor_temp=5.0,
 )
 R.check(
@@ -20963,7 +20942,7 @@ for name, mutation in (
     ("heat planned now", {"plan_heat_now": True}),
     ("heat planned next step", {"plan_heat_next": True}),
     ("heat curve driven", {"curve_driven": True}),
-    ("a zone near its floor", {"zone_temps": [19.2]}),
+    ("a zone near its floor", {"rails": [(19.2, 19.0)]}),
     ("freezing outside", {"outdoor_temp": -1.0}),
     ("outdoor unknown", {"outdoor_temp": None}),
 ):
@@ -66033,7 +66012,7 @@ def _pa_boost_level(duties, kw, how=None, power_meter=False, entity_max=60, opti
     attrs = {"min": 25} if entity_max is None else {"min": 25, "max": entity_max}
     coord.hass.states.set("number.water_set", FakeState("40", attributes=attrs))
     coord._optimization_result.power_schedule = [kw if c == "s" else 0.0 for c in duties]
-    coord._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_cycle_temp=None,
+    coord._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, dhw_cycle_temp=None,
                                   min_electrical_power=0.4, max_electrical_power=2.0)
     extra = {"space_setpoint_unit": unit}
     if option is not None:
@@ -66160,7 +66139,7 @@ def _fcap_coord(kw=1.0, how=None, attrs=None, option=None, sensor=None, low_sens
     coord = _PaCoord(_PA_TUYA, duties="ss")
     coord.hass.states.set("number.water_set", FakeState("40", attributes=attrs or {"min": 25, "max": 70}))
     coord._optimization_result.power_schedule = [kw, kw]
-    coord._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_cycle_temp=None,
+    coord._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, dhw_cycle_temp=None,
                                   min_electrical_power=0.4, max_electrical_power=2.0)
     extra = {"space_setpoint_unit": unit}
     if option is not None:
@@ -66224,7 +66203,7 @@ def _fl_ceiling_coord(option):
     coord = _PaCoord(_PA_TUYA, duties="ss")
     coord.hass.states.set("number.water_set", FakeState("40", attributes={"min": 25, "max": 60}))
     coord._optimization_result.power_schedule = [2.0, 2.0]
-    coord._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_cycle_temp=None,
+    coord._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, dhw_cycle_temp=None,
                                   min_electrical_power=0.4, max_electrical_power=2.0)
     extra = {"space_setpoint_unit": "flow", "flow_heat_c": 70}
     if option is not None:
@@ -80575,10 +80554,10 @@ R.check(
     f"{_r11awg_tb}",
 )
 R.check(
-    "D16-s2-01 (note 10b) null control: with no tick queued the cycle writes the action cut at the solve (step 0's "
-    "displace 2); the tick is what carries the newer step",
-    _r11ar_ok(_r11awg_tbn, lambda r: r[2].get("displace_value") == 2.0
-              and "2" in str(_r11awb_vals(r[1])[0].get("mqtt:ecl110/displace/set"))),
+    "D16-s2-01 (note 10b): with no tick queued the cycle's own tail cuts again and writes the newer step (displace "
+    "9), not the action cut at the solve; 10c's experiment is the null control",
+    _r11ar_ok(_r11awg_tbn, lambda r: r[2].get("displace_value") == 9.0
+              and "9" in str(_r11awb_vals(r[1])[0].get("mqtt:ecl110/displace/set"))),
     f"{_r11awg_tbn}",
 )
 
@@ -84218,11 +84197,11 @@ class _EcCoord(_PaCoord):
         self._optimization_result = _ec_plan(duties, planned)
         self._current_action = {"heat_pump_on": True}
         self._thermal_params = _PaNS(
-            dhw_enabled=True, dhw_store=_PaNS(store_temp_for_tap=float), dhw_min_temp=40.0, two_zone_enabled=False, dhw_setpoint=48.0, dhw_max_temp=48.0)
+            dhw_enabled=True, dhw_store=_PaNS(store_temp_for_tap=float), dhw_min_temp=40.0, two_zone_enabled=False, dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0)
         self._current_state = _PaNS(
             dhw_temperature=50.0, lower_floor_temperature=21.0, outdoor_temperature=2.0)
         self.entry = FakeEntry_ec(entry_id=f"ec{next(_PA_IDS)}")
-        self.opt = _PaNS(get_comfort_temp=lambda hour, when=None: 21.0)
+        self.opt = _PaNS(zones=(), zone_bands=(), zone_shift_c=0.0, away_until=None, get_comfort_temp=lambda hour, when=None: 21.0)
 
     def arm(self, at=None):
         _pa_aio.run(_ec.arm(_ec.state_for(self), self.arbiter_inputs,
@@ -84733,7 +84712,7 @@ R.check(
 # 275 two-zone cold lower floor: the cut is blocked when a second zone is below target.
 _ec_zone = _EcCoord()
 _ec_zone._thermal_params = _PaNS(
-    dhw_enabled=True, dhw_store=_PaNS(store_temp_for_tap=float), dhw_min_temp=40.0, two_zone_enabled=True, dhw_setpoint=48.0, dhw_max_temp=48.0)
+    dhw_enabled=True, dhw_store=_PaNS(store_temp_for_tap=float), dhw_min_temp=40.0, two_zone_enabled=True, dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0)
 _ec_zone._current_state = _PaNS(
     dhw_temperature=50.0, lower_floor_temperature=18.0, outdoor_temperature=2.0)
 _ec_zone.arm()
@@ -84744,15 +84723,15 @@ R.check(
     f"{_ec_zone.offs()} {getattr(_ec.state_for(_ec_zone), 'last_held', None)}",
 )
 
-# 275 CMP_BOUND: _second_zone_cold at the exact lower == limit - MARGIN_K boundary.
+# 275 CMP_BOUND: _other_zone_cold at the exact lower == limit - MARGIN_K boundary.
 _ec_sz = _EcCoord()
 _ec_sz._thermal_params = _PaNS(
-    dhw_enabled=True, dhw_store=_PaNS(store_temp_for_tap=float), dhw_min_temp=40.0, two_zone_enabled=True, dhw_setpoint=48.0, dhw_max_temp=48.0)
+    dhw_enabled=True, dhw_store=_PaNS(store_temp_for_tap=float), dhw_min_temp=40.0, two_zone_enabled=True, dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0)
 _ec_sz._current_state = _PaNS(
     dhw_temperature=50.0, lower_floor_temperature=21.0, outdoor_temperature=2.0)
 R.check(
-    "_second_zone_cold is False at the exact target-margin boundary (strict <)",
-    _ec._second_zone_cold(_ec_sz.arbiter_inputs(), 21.5) is False,
+    "_other_zone_cold is False at the exact target-margin boundary (strict <)",
+    _ec._other_zone_cold(_ec_sz.arbiter_inputs(), 21.5, NOW) is False,
     "lower 21.0, limit 21.5, margin 0.5 -> boundary equality",
 )
 
@@ -85020,7 +84999,7 @@ def _df_dhw_command(entity, state, instance, setpoint_c):
         hass=hass, config=EntryConfig.from_mapping({"dhw_setpoint_entity": entity}),
         mode="auto", plan=None, plan_stale=False, entry_released=False,
         state=_DfNS(outdoor_temperature=2.0), thermal=None,
-        params=_DfNS(dhw_setpoint=setpoint_c, dhw_max_temp=setpoint_c), action={}, measured_power_kw=None,
+        params=_DfNS(dhw_setpoint=setpoint_c, dhw_max_temp=setpoint_c, dhw_everyday_max_c=setpoint_c), action={}, measured_power_kw=None,
         disinfecting=False,
     )
     return _df_pa.desired(None, inp, "dhw", _DF_T0).dhw_setpoint
@@ -91651,7 +91630,7 @@ def _fz_cut(fault_since, frost=False):
         state=SimpleNamespace(dhw_temperature=50.0, lower_floor_temperature=21.0),
         thermal=None, params=SimpleNamespace(dhw_enabled=False, two_zone_enabled=False),
         action={"heat_pump_on": True}, measured_power_kw=None, disinfecting=False, entry=entry,
-        opt_config=SimpleNamespace(get_comfort_temp=lambda hour, when=None: 21.0))
+        opt_config=SimpleNamespace(zones=(), zone_bands=(), zone_shift_c=0.0, away_until=None, get_comfort_temp=lambda hour, when=None: 21.0))
     _sa_dt.freeze(_PA_T0)
     _asyncio.run(_sa_ec.arm(held, lambda: inp, _sa_boost.BoostState(), lambda _f: None, _PA_T0, entry=entry, spawn=lambda coro, **_k: inp.hass.async_create_task(coro), frost_off=lambda: frost))
     _sa_dt.freeze(_PA_T0 + timedelta(minutes=12))
@@ -92552,7 +92531,7 @@ class _DsArb:
             timestamps=[_DS_T0, _DS_T0 + timedelta(minutes=15)], power_schedule=[1.0, 1.5],
             dhw_power_schedule=[1.0, 0.0], optimal_setpoints=[21.0, 21.0])
         self.params = SimpleNamespace(
-            dhw_setpoint=48.0, dhw_max_temp=60.0, dhw_cycle_temp=None, min_electrical_power=1.0,
+            dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, dhw_cycle_temp=None, min_electrical_power=1.0,
             max_electrical_power=5.0)
         # A FakeEntry, weak-referenceable as a real entry is: off_restore keys its record on it.
         self.entry = _DsFakeEntry(entry_id=entry_id or f"ds{id(self)}")
@@ -92842,7 +92821,7 @@ R.check(
     f"{_ds_off_plan}",
 )
 # A later write of another slot, while the pump is off, costs the stop its off time.
-_ds_censor = _ds_gate(hook=(630, lambda c, now: setattr(c.params, "dhw_setpoint", 50.0)))
+_ds_censor = _ds_gate(hook=(630, lambda c, now: vars(c.params).update(dhw_setpoint=50.0, dhw_everyday_max_c=50.0)))
 R.check(
     "through the arbiter, a set-point written between the stop and the restart censors the off time; "
     "null control, the same install with no such write keeps it",
@@ -93589,7 +93568,7 @@ class _CpArb:
             timestamps=[_CP_T0], power_schedule=list(power_schedule),
             dhw_power_schedule=[0.0], optimal_setpoints=[21.0],
         )
-        self._thermal_params = _CpNS(dhw_setpoint=48.0, dhw_max_temp=48.0, min_electrical_power=1.0, max_electrical_power=5.0)
+        self._thermal_params = _CpNS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, min_electrical_power=1.0, max_electrical_power=5.0)
         self._thermal_model = _CpNS(params=self._thermal_params, curve_flow_temp=lambda _o: 34.2)
         self.entry = _pa_entry(entry_id=f"cp{id(self)}")
 

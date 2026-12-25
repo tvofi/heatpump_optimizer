@@ -30,6 +30,7 @@ from .thermal_model import dhw_heat_kw, dhw_heat_per_cop_kw, dhw_power_kw
 
 if TYPE_CHECKING:
     from .dhw_planner import DhwPlanner, _DhwPlanContext
+    from .optimizer import OptimizationResult
 
 
 #: How far under a floor a tank may read and still hold it, K: the planners'
@@ -394,16 +395,17 @@ def cap_round(
 
 
 def repair_caps(
-    result: Any, rounds: int, tighten: Callable[..., bool], starts_of: Callable[[Any], tuple[np.ndarray, np.ndarray]],
+    result: OptimizationResult, rounds: int, tighten: Callable[..., bool], starts_of: Callable[[Any], tuple[np.ndarray, np.ndarray]],
     solve: Callable[..., Any], better: Callable[[Any, Any], Any], evaluations: Callable[[], int],
-) -> Any:
+) -> OptimizationResult:
     """``result``, or what ships of up to ``rounds`` re-solves after ``tighten`` lowered its ceilings (``cap_round``).
 
     A plan the serving arm made that heats on after its last charge gets one round without a lowered ceiling, and of
-    such a plan's rounds the best ships: a later one can miss hot water an earlier one served. No such round, nor its
-    ordinary arms, starts once the repair has spent ``CAP_REPAIR_WORK``.
+    such a plan's rounds the best ships: a later one can miss hot water an earlier one served. So it does on a combi
+    store, no plan of which pays for heat the full store refuses (``full_steps``), and there the first round that brings
+    no gain is the last: nothing has to be made sound. Elsewhere the last ships, whose ceilings hold. No such round, nor its ordinary arms, starts once the repair has spent ``CAP_REPAIR_WORK``.
     """
-    best, first = result, evaluations()
+    best, first, sound = result, evaluations(), result.full_steps is not None
 
     def spent() -> bool:
         return evaluations() - first >= CAP_REPAIR_WORK * first
@@ -415,7 +417,10 @@ def repair_caps(
                 repaired or not served or off_after_charges(result.power_schedule, result.dhw_power_schedule) is None):
             break
         result = cap_round(solve, starts_of(result), result.unpriced_space, better, spent)
-        best = better(result, best) if served else result
+        gained = better(best, result) is result
+        best = better(result, best) if served or sound else result
+        if sound and not gained:
+            break
     return best
 
 

@@ -29,9 +29,8 @@ a package function is reached from wherever that function is, so it is not a roo
 unless that function passes it ON without calling it: hands it to code outside the package, at any
 depth of package calls, or returns it (``def wrap(cb): return cb``, or a closure over it) into a call
 that hands the result on -- ``subscribe(wrap(self._cb))`` (``_passes_on``, ``_consumed``, counter C16b;
-#2311 round-1 review F1, attempt 20b). A returned reference whose result is discarded, or bound to a
-name and handed on later, is not a root: the first because nothing subscribes it (the null control in
-``tests/arch_score.py``), the second because the census does not follow a local.
+#2311 round-1 review F1, attempt 20b). A returned reference whose result is discarded is
+not a root, because nothing subscribes it (the null control in ``tests/arch_score.py``).
 
 Precision, stated: a method reference handed to ANY non-package call is a root, including one that
 never calls it (``_LOGGER.debug("%r", self.method)``): the census over-counts such a method's writes
@@ -130,37 +129,70 @@ def _consumed(pkg: C.Pkg, mod: str, call: ast.Call, parent: dict[int, ast.AST], 
     return how == "out" or (how == "returned" and _consumed(pkg, mod, up, parent, _depth + 1))
 
 
+def _callbacks(eng: C.Engine, roles, env: dict, mod: str, cls, seen: frozenset = frozenset()) -> set[str]:
+    """The coordinator methods that calling a value with ``roles`` runs: a bound method, whatever holds it (a
+    ``partial``, a container, a wrapper object's attribute), and each one a lambda or nested ``def`` names."""
+    out: set[str] = set()
+    for r in roles:
+        if r[0] in ("part", "elem"):
+            out |= _callbacks(eng, [r[1]], env, mod, cls, seen)
+        elif r[0] == "inst":
+            out |= _callbacks(eng, [x for _attr, x in r[2]], env, mod, cls, seen)
+        elif r[0] == "fn" and r[2] == C.COORD:
+            out.add(r[1])
+        elif r[0] == "def" and r[1] not in seen:
+            node = eng.defs[r[1]][0]
+            inner = eng._child_env(node, env, mod, cls, {})
+            for n in C.walk(node):
+                if isinstance(n, (ast.Attribute, ast.Name, ast.Call)) and isinstance(getattr(n, "ctx", ast.Load()), ast.Load):
+                    out |= _callbacks(eng, eng.ev(n, inner, mod, cls), inner, mod, cls, seen | {r[1]})
+    return out
+
+
 def event_roots(pkg: C.Pkg) -> list[str]:
-    """Coordinator methods referenced, not called, as an argument of a call that does not resolve to a
-    package function: what the package hands to Home Assistant to call back."""
+    """Coordinator methods a coordinator method hands to a call that does not resolve to a package function:
+    what the package hands to Home Assistant to call back. The engine says what an argument holds, so the
+    spelling between the method and the call -- an alias, ``getattr``, a lambda, a nested ``def``, a wrapper
+    object, a container -- is no way around it."""
     if not EVENT_ROOTS or pkg.coord_key not in pkg.classes:
         return []
+    eng = C.engine(pkg, indirect=True)
     methods = pkg.classes[pkg.coord_key].methods
     out: set[str] = set()
     for fn in pkg.funcs.values():
-        if fn.cls != pkg.coord_key:
+        if fn.cls != pkg.coord_key or fn.kind != "method" or not fn.params:
             continue
         parent = {id(c): n for n in C.walk(fn.node) for c in ast.iter_child_nodes(n)}
-        for n in C.walk(fn.node):
+        for n, env in eng.scoped(fn, eng._local_env(fn.node, eng.seed_env(fn), fn.cls, fn.mod)):
             if not isinstance(n, ast.Call):
                 continue
             callee = pkg.resolve_expr_static(fn.mod, n.func)
+            if callee and callee[0] == "class":  # its constructor may subscribe what it is handed
+                init = pkg.member(callee[1], "__init__")
+                callee, skip = ("func", init), 1
+            else:
+                skip = 0
             target = pkg.funcs.get(callee[1]) if callee and callee[0] == "func" else None
-            if callee and callee[0] in ("func", "class") and (target is None or not PASS_ON):
+            if callee and callee[0] == "func" and (target is None or not PASS_ON):
                 continue
-            for pos, a in [*enumerate(n.args), *((k.arg, k.value) for k in n.keywords)]:
-                if not (isinstance(a, ast.Attribute) and isinstance(a.value, ast.Name) and a.value.id == fn.params[0]
-                        and a.attr in methods and fn.kind == "method"):
+            for pos, a in [*enumerate(n.args, skip), *((k.arg, k.value) for k in n.keywords)]:
+                if isinstance(a, ast.Attribute) and isinstance(a.value, ast.Name) and a.value.id == fn.params[0]:
+                    hits = {methods[a.attr]} if a.attr in methods else set()
+                elif not PASS_ON and isinstance(a, ast.Call) and pkg.resolve_expr_static(fn.mod, a.func):
+                    hits = set()
+                else:
+                    hits = _callbacks(eng, eng.ev(a, env, fn.mod, fn.cls), env, fn.mod, fn.cls)
+                if not hits:
                     continue
                 if target is None:
-                    out.add(methods[a.attr])
+                    out |= hits
                     continue
                 # a package function: a root only if it passes the reference on uncalled (C16b): hands it
                 # out itself, or returns it into a call that does
                 name = _param_at(target, pos)
                 how = _passes_on(pkg, target.qual, name) if name else None
                 if how == "out" or (how == "returned" and _consumed(pkg, fn.mod, n, parent)):
-                    out.add(methods[a.attr])
+                    out |= hits
     return sorted(out)
 
 
@@ -187,7 +219,7 @@ def _sites(eng: C.Engine, root_qual: str) -> set[tuple]:
 def measure(root: Path) -> dict:
     t0 = time.perf_counter()
     pkg = C.load(str(root))
-    eng = C.engine(pkg)
+    eng = C.engine(pkg, indirect=True)
     per_root = {}
     allsites: set[tuple] = set()
     for q in roots(pkg):

@@ -2425,7 +2425,7 @@ def _ec_cut_at(arm_at, switch_since, reading_at):
     """Arm at ``arm_at``, read 22.5 degC at ``reading_at``: (turn_off count, why held)."""
     held = _ec.CutoffState()
     hass, inp = _ec_world(arm_at - timedelta(minutes=5), switch_since)
-    cfg = SimpleNamespace(get_comfort_temp=lambda hour, when=None: 21.0)
+    cfg = SimpleNamespace(zones=(), zone_bands=(), zone_shift_c=0.0, away_until=None, get_comfort_temp=lambda hour, when=None: 21.0)
     dt_util.freeze(arm_at)
     inp = replace(inp, opt_config=cfg)
     asyncio.run(_ec.arm(held, lambda: inp, _EcBoost(), lambda _f: None, dt_util.now(), entry=FakeEntry(), spawn=lambda coro, **_k: hass.async_create_task(coro)))

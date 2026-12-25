@@ -83,7 +83,7 @@ def main() -> int:
             self._current_action = {"mode": "eco"}
             self._optimization_result = plan(400)
             self._thermal_model = NS(params=NS(min_electrical_power=0.4), curve_flow_temp=lambda _o: 34.2)
-            self._thermal_params = NS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_cycle_temp=None)
+            self._thermal_params = NS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, dhw_cycle_temp=None)
             self._current_state = NS(outdoor_temperature=0.0)
             self.entry = harness.FakeEntry(entry_id=entry_id)
 

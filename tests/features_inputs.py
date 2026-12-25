@@ -56,6 +56,20 @@ from heatpump_optimizer.thermal_model import ThermalModel, ThermalState
 R = Results("Feature modules: the inputs seam")
 
 
+def _og_put(base, value, declared, step):
+    """What the field's grid makes of ``value``, or the name of what stopped it."""
+    try:
+        return _br_cf._on_grid(base, value, declared, step, round)
+    except Exception as err:  # noqa: BLE001 - a stop is an answer here, and never the right one
+        return type(err).__name__
+
+
+_og_cases = [((0.0, 1.3, 2.0, 0.5), 1.5), ((0.0, 1.3, 1.3, 0.5), 1.3), ((None, 1.3, 2.0, 0.5), 1.3), ((0.0, 1.3, 2.0, None), 1.3),
+             ((0.0, 1.3, 2.0, 0.0), 1.3), ((0.0, 1.3, 2.0, -0.5), 1.3), ((0.0, 1.3, 2.0, "any"), 1.3)]
+_og_wrong = [(case, got, want) for case, want in _og_cases if (got := _og_put(*case)) != want]
+R.check("a figure off its field's grid is moved to it; one that is the declared value, or has no grid, stays", not _og_wrong, repr(_og_wrong))
+
+
 R.section("R11-SEAM-combi-split: hot water counted by use on a combi store, the fraction and the forecast")
 # The owner is heat_energy (combi_dhw_fraction, recount_dhw); the forecast
 # reads it in DhwPlanner._baseline_dhw_economics, the solve carries it on
@@ -175,7 +189,7 @@ def _cr_traced(fail_at=None):
     """The exchange's day with every hot-water build's settled space flux captured;
     ``fail_at``: the build count at which ``_dhw_build`` raises, after ``build``
     has recorded that round's fraction."""
-    seen = {"nets": [], "draws": None, "dt": None}
+    seen = {"nets": [], "draws": None, "dt": None, "arms": []}
     build, exchange = _cr_om._dhw_build, _cr_om._combi_flux_exchange
 
     def traced_build(by, h, p_max, **kw):
@@ -187,8 +201,10 @@ def _cr_traced(fail_at=None):
         return build(by, h, p_max, **kw)
 
     def traced_exchange(opt, h, planner, space_power, dhw_power, draw_rates, p_max):
-        seen["draws"] = np.array(draw_rates, dtype=float)
-        return exchange(opt, h, planner, space_power, dhw_power, draw_rates, p_max)
+        seen["draws"], before = np.array(draw_rates, dtype=float), len(seen["nets"])
+        plan = exchange(opt, h, planner, space_power, dhw_power, draw_rates, p_max)
+        seen["arms"].append((plan, seen["nets"][before:]))
+        return plan
 
     _cr_om._dhw_build, _cr_om._combi_flux_exchange = traced_build, traced_exchange
     try:
@@ -198,17 +214,19 @@ def _cr_traced(fail_at=None):
 
 
 _cr_tr, _cr_seen = _cr_traced()
-_cr_settled = heat_energy.combi_dhw_fraction(_cr_seen["draws"], _cr_seen["nets"][-1], _cr_seen["dt"])
-_cr_first = heat_energy.combi_dhw_fraction(_cr_seen["draws"], _cr_seen["nets"][0], _cr_seen["dt"])
-_cr_flipped = heat_energy.combi_dhw_fraction(_cr_seen["draws"], -_cr_seen["nets"][-1], _cr_seen["dt"])
+# The solve exchanges for several arms and ships one of them, seldom the last.
+_cr_own = next((nets for plan, nets in _cr_seen["arms"] if nets and np.array_equal(plan, _cr_tr.dhw_power_schedule)), _cr_seen["nets"])
+_cr_settled = heat_energy.combi_dhw_fraction(_cr_seen["draws"], _cr_own[-1], _cr_seen["dt"])
+_cr_first = heat_energy.combi_dhw_fraction(_cr_seen["draws"], _cr_own[0], _cr_seen["dt"])
+_cr_flipped = heat_energy.combi_dhw_fraction(_cr_seen["draws"], -_cr_own[-1], _cr_seen["dt"])
 R.check(
     "combi recount (solve): the published fraction is heat_energy's rule over the space flux "
-    "the last hot-water build was handed, the settled one, bitwise -- and that day's first "
+    "the shipped plan's last hot-water build was handed, the settled one, bitwise -- and that plan's first "
     "round and its sign-flipped flux each give another fraction, so the pin tells them apart",
-    len(_cr_seen["nets"]) >= 2
+    len(_cr_own) >= 2
     and _cr_tr.combi_dhw_fraction == _cr_settled
     and _cr_first != _cr_settled and _cr_flipped != _cr_settled,
-    f"builds={len(_cr_seen['nets'])} published={_cr_tr.combi_dhw_fraction} "
+    f"builds={len(_cr_own)} published={_cr_tr.combi_dhw_fraction} "
     f"settled={_cr_settled} first={_cr_first} flipped={_cr_flipped}",
 )
 _cr_fail, _cr_fail_seen = _cr_traced(fail_at=2)
@@ -2419,7 +2437,7 @@ def _ep_row(duty_state, dhw_enabled, options=_EP_OPTS, config_key=True, served="
     """``desired``'s (mode, hot-water set-point, space set-point) for a ``served`` pass, the role reading
     ``duty_state``; ``mode_entity`` False configures no mode select, ``flow`` a flow-unit space set-point."""
     now = _ep_dt.utcnow()
-    params = SimpleNamespace(dhw_setpoint=48.0, dhw_max_temp=60.0, dhw_cycle_temp=None, min_electrical_power=1.0,
+    params = SimpleNamespace(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, dhw_cycle_temp=None, min_electrical_power=1.0,
                              max_electrical_power=5.0)
     if dhw_enabled is not None:  # None: a params object that does not say
         params.dhw_enabled = dhw_enabled

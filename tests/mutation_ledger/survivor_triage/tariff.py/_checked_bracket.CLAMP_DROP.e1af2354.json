@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/tariff.py:_checked_bracket CLAMP_DROP e1af2354",
+  "old": "    root += 64.0 * step * float(sums[cell]) / max(float(sums[cell] - sums[cell + 1]), 1e-12)",
+  "reason": "Equivalent in every answer (`root += 64.0 * step * float(sums[cell]) / (float(sums[cell] - sums[cell + 1]))`): The cell is the last level that reads over the count, so its reading is above 0 and the next one's is not: their difference is never 0, and the bound only keeps a very small one from throwing the root far off, which costs readings. The levels told only spare readings: an end is used only where the weights read clear of the count there, whatever led to it, and every midpoint past it takes that side with or without a reading. Measured by running the changed function beside the real one on 400 batches (2 to 39 windows, 1 to 11 rows, every count, apart, tied and with an empty row): no answer differs in a bit.",
+  "verdict": "equivalent"
+}

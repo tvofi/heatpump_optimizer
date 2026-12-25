@@ -66,6 +66,100 @@ from heatpump_optimizer.thermal_model import ThermalModel as _CmTM, ThermalParam
 
 R = Results("Feature modules: the model seam")
 
+R.section("Batch C: an experiment's steps, a write's marks and a group's floors")
+
+# First in this script on purpose: with one of these rules broken the sections
+# below stop on a None or a shape before a check speaks.
+from dataclasses import replace as _br_replace
+from heatpump_optimizer import inputs as _br_inputs
+from heatpump_optimizer import off_restore as _br_restore
+from heatpump_optimizer import sysid as _br_sysid
+from heatpump_optimizer import thermal_model as _br_tm
+import asyncio as _asyncio
+from plants import (  # the shared fixture plants, not local copies
+    _BrSwap,
+    _R9F13_NOW,
+    _br_answer,
+    _br_cfg,
+    _br_min,
+    _br_rads,
+    _br_slab,
+    _br_tables,
+)
+
+_br_table = _br_tables(R)
+
+_br_table("an experiment asks for the longest part of its half hour that is no longer than the set interval, and only while it runs",
+          _br_sysid.experiment_interval, ((60.0, _br_sysid.PHASE_STEP), 30.0), ((20.0, _br_sysid.PHASE_STEP), 15.0),
+          ((15.0, _br_sysid.PHASE_SETTLING), 15.0), ((5.0, _br_sysid.PHASE_STEP), 5.0), ((60.0, "idle"), 60.0))
+
+
+def _br_levels(*hours):
+    """The power a sweep of 1 and 2 kW commands at each hour elapsed, its first command at the first of them."""
+    held = SimpleNamespace(_sweep=((0, 1.0), (1, 2.0)), kind=_br_sysid.KIND_SWEEP, _first_command=None, config=_br_cfg, _levels_held=set())
+    with _BrSwap(_br_sysid, _hour_price_refusal=lambda *_args: None):
+        return [(_br_sysid._sweep_level(held, _R9F13_NOW, hour, 1.0, None), held._step_power)[1] for hour in hours]
+
+
+_br_table("a sweep holds each level for a cycle from its first command, and its last one after that",
+          _br_levels, ((7.0, 7.3, 7.5, 9.0), [1.0, 1.0, 2.0, 2.0]))
+
+
+def _br_probe_begins(left):
+    """How long a probe steps at most with ``left`` cheap cycles ahead, h; its reason where it is called off."""
+    asked, told = [], []
+    held = SimpleNamespace(_baseline_temp=21.0, kind=_br_sysid.KIND_PROBE, config=_br_replace(_br_cfg, step_hours=4.0),
+                           _two_zone_plant=False, abort=told.append)
+    house = SimpleNamespace(delivered_heat=lambda cop, kw: cop * kw)
+    with _BrSwap(_br_sysid, cheap_night_cycles=lambda *_args: left,
+                 probe_step_hours=lambda *args: asked.append(args[-1].step_hours) or 1.0):
+        _br_sysid._begin_bounded(held, _R9F13_NOW, 0.0, 5.0, 3.0, house, None)
+    return asked + told
+
+
+_br_table("a probe steps no longer than the cheap night left or its own setting, and is called off a cycle short of the least",
+          _br_probe_begins, ((_br_sysid.PROBE_MIN_CYCLES,), [_br_sysid.PROBE_MIN_CYCLES * _br_sysid.CYCLE_HOURS]), ((99,), [4.0]),
+          ((_br_sysid.PROBE_MIN_CYCLES - 1,), [_br_sysid.TOO_FEW_HOURS_REASONS[_br_sysid.KIND_PROBE]]))
+
+
+def _br_starts(kind, ok, refusal):
+    held = SimpleNamespace(kind=kind, config=_br_cfg, last_run=None, held="before", conditions_met=lambda *_args: (ok, "met" if ok else "no"))
+    with _BrSwap(_br_sysid, _sweep_start_refusal=lambda *_args: refusal):
+        return _br_sysid._may_start(held, _R9F13_NOW, 0.0, 1.0, None, 0), held.held
+
+
+_br_table("a probe or a sweep waits where too little of the night is left; a fit does not, nor is one asked whose conditions are not met",
+          _br_starts, ((_br_sysid.KIND_SWEEP, True, "late"), ((False, "late"), "late")), ((_br_sysid.KIND_SWEEP, True, None), ((True, "met"), None)),
+          ((_br_sysid.KIND_FIT, True, "late"), ((True, "met"), None)), ((_br_sysid.KIND_SWEEP, False, "late"), ((False, "no"), None)))
+_br_table("a finished run says how long it ran at what power, or how many of its levels it held",
+          lambda kind: _br_sysid._run_reason(SimpleNamespace(
+              kind=kind, phase_started=_br_min(-90), _step_power=2.5, _levels_held={0, 1}, _step_hours=1.5), _R9F13_NOW),
+          ((_br_sysid.KIND_PROBE,), "ceiling probe ran 1.5 h at 2.50 kW"),
+          ((_br_sysid.KIND_SWEEP,), "power-response sweep held 2 of 3 levels; per-level yield in the draw diagnostics"))
+
+
+async def _br_writers():
+    """Whether a key is marked: under two writers, once the inner is done, and once both are."""
+    held, seen = SimpleNamespace(writing={}), []
+    with _BrSwap(_br_restore, _armed_record=lambda *_args: _br_answer(held)):
+        async with _br_restore.writing(None, None, "k"):
+            async with _br_restore.writing(None, None, "k"):
+                seen.append("k" in held.writing)
+            seen.append("k" in held.writing)
+    return [*seen, "k" in held.writing]
+
+
+_br_table("a key stays marked as written until its last writer is done, and not after",
+          lambda: _asyncio.run(_br_writers()), ((), [True, True, False]))
+_br_table("a reading's age runs from its stamp, and is not known without one",
+          lambda stamp: _br_inputs.state_age(SimpleNamespace(last_reported=stamp, last_updated=stamp, last_changed=stamp), _R9F13_NOW),
+          ((_br_min(-10),), timedelta(minutes=10)), ((None,), None))
+_br_table("a group's masses are held off zero, a radiator has no slab, and a loss ratio missing for one group is 1 for all",
+          lambda ratios: (lambda p: ([(g.thermal_mass_kwh_per_k > 0.0, g.slab_mass_kwh_per_k > 0.0) for g in p.zone_groups], p.zone_loss_ratios))(
+              _br_tm.ThermalParameters(zone_loss_ratios=ratios, zone_groups=(
+                  _br_replace(_br_slab, thermal_mass_kwh_per_k=0.0, slab_mass_kwh_per_k=0.0), _br_replace(_br_rads, thermal_mass_kwh_per_k=0.0)))),
+          (((1.4,),), ([(True, True), (True, False)], (1.0, 1.0))), (((1.4, 0.8),), ([(True, True), (True, False)], (1.4, 0.8))))
+
 R.section("a user performance map prices COP (R11-OUTSIDE-COP-SOURCE, #4002)")
 
 # Outdoor -7, 2, 7 °C; supply 35 and 55 °C. The (-7, 35) node is 2.0.
@@ -1702,6 +1796,7 @@ _TR_DRIVERS = {
             _tr_tm_model(r), _tr_combi[r], _tr_combi[r].rating_max_temp, 3.0, 0.0, -5.0, dt_hours=0.25), "more"),
     ("thermal_model", "combi_space_net_kw"): (
         lambda r: _tr_tm.combi_space_net_kw(_tr_combi[r], [50.0, 50.0], [0.0], 0.25)[0], "more"),
+    ("thermal_model", "_space_net_kw"): (lambda r: _tr_tm._space_net_kw(_tr_combi[r], 50.0, 50.0, 0.0, 0.25), "more"),
     ("valve_store", "combi_net_floored_kw"): (
         lambda r: _tr_vs.combi_net_floored_kw(_tr_combi[r], 45.0, -100.0, 0.25), "less"),
     ("valve_store", "single_valve_rates"): (
@@ -1892,6 +1987,7 @@ _TR_FOLLOWS = {
     ("thermal_model", "ThermalParameters.buffer_room_temp"),
     ("thermal_model", "combi_dhw_net_kw"),
     ("thermal_model", "combi_space_net_kw"),
+    ("thermal_model", "_space_net_kw"),
     ("valve_store", "combi_net_floored_kw"),
     ("valve_store", "single_valve_rates"),
     ("valve_store", "valve_charge_demand"),
@@ -1944,7 +2040,7 @@ for _tr_path in sorted(_TR_PKG.glob("*.py")):
     _tr_bwalk(ast.parse(_tr_path.read_text()), ())
 _tr_buf_readers -= {("thermal_model", "dhw_store_of"), ("coordinator", "_live_sensor_fields"), _TR_LOSS_LAW}
 R.check("the probe-following readers are the AST's readers of buffer_room_temp, plus the combi store that is the buffer",
-        _tr_buf_readers | {("thermal_model", "combi_space_net_kw"), ("thermal_model", "combi_dhw_net_kw"),
+        _tr_buf_readers | {("thermal_model", "combi_space_net_kw"), ("thermal_model", "_space_net_kw"), ("thermal_model", "combi_dhw_net_kw"),
                            ("valve_store", "combi_net_floored_kw")} == _TR_FOLLOWS,
         f"{sorted(_tr_buf_readers ^ _TR_FOLLOWS)}")
 _tr_stores = [(_tr_tm.dhw_store_of(_tr_params(_TR_PROBE8, **f)).ambient_c) for f in
@@ -7735,7 +7831,9 @@ for _tz_on in (False, True):
                 initial_state=_hm_tm.ThermalState(room_temperature=21.0, buffer_tank_temperature=45.0, dhw_temperature=45.0),
                 prices=_lx_prices, outdoor_temps=np.full(96, -8.0), start_time=_lx_start))
         _lx_sp, _lx_dw = np.asarray(_lx_r.power_schedule), np.asarray(_lx_r.dhw_power_schedule)
-        _lx_pub = [c for c in _lx_calls if np.array_equal(c[0][2], _lx_dw)][-1]
+        # One hot-water plan can stand beside several space plans in a solve; the published pair's own call is meant.
+        _lx_same = [c for c in _lx_calls if np.array_equal(c[0][2], _lx_dw)]
+        _lx_pub = next((c for c in _lx_same if np.array_equal(_lx_want(_lx_m, c[0], _lx_sp), c[1])), _lx_same[-1])
         _lx_got[_tz_on, _d] = tuple(
             np.array_equal(_lx_want(_lx_m, _lx_pub[0], _sp), _lx_pub[1]) for _sp in (_lx_sp, _lx_sp - 1.0, 0.0 * _lx_sp))
 R.check(
@@ -9037,7 +9135,19 @@ R.check("D2-s2-04: the pump never charges the buffer past its outlet, one zone o
 R.check("D2-s2-04: the batch twin walks the same buffer and books the same refusal, bit for bit", not _pf_bad, f"{_pf_bad}")
 R.check("D2-s2-04 null: with no outlet entered the tank passes 55 C, bit for bit the walk of one it never reaches",
         all(np.array_equal(w[None][i], w[200.0][i]) for w in _pf_rows.values() for i in (0, 1))
-        and all(float(w[None][0].max()) > _PF_OUTLET + 1.0 for w in _pf_rows.values()))
+        and all(float(w[None][0].max()) > _PF_OUTLET + 1.0 for k, w in _pf_rows.items() if k[1] != "combi"))
+_pf_user = {}
+for _pf_z in (False, True):
+    for _pf_top in (50.0, 60.0):
+        _pf_m = _pf_tm.ThermalModel(_pf_plant("pump outlet 55 C", two_zone_enabled=_pf_z, buffer_max_temp=70.0, pump_max_outlet_c=None,
+                                              dhw_enabled=True, dhw_combi_tank_enabled=True, dhw_setpoint=_pf_top,
+                                              dhw_min_temp=45.0, dhw_inlet_temp=10.0, combi_dhw_effectiveness=0.85))
+        _pf_user[_pf_z, _pf_top] = round(float(np.max(_pf_m.simulate_trajectory(
+            _pf_state(40.0), np.full(_PF_N, 4.0), _pf_tm.WeatherSeries(outdoor_temps=np.full(_PF_N, 0.0)))[4])), 6)
+R.check("a combi store with no outlet entered is charged by the pump to the user's hot-water limit, or to what 45 °C at the "
+        "tap takes of it where that is higher, and no further",
+        _pf_user == {(z, top): max(top, round(10.0 + (45.0 - 10.0) / 0.85, 6)) for z in (False, True) for top in (50.0, 60.0)},
+        f"{_pf_user}")
 _pf_fire = {}
 for _pf_z in (False, True):
     _pf_m = _pf_tm.ThermalModel(_pf_plant("pump outlet 55 C", two_zone_enabled=_pf_z, buffer_max_temp=70.0))
@@ -9090,7 +9200,7 @@ _pf_tc = {
     "over the outlet, held by the pump": ((70.0, 55.0, 0.0, 3.0, 56.0), (-4.0, 2.0)),
 }
 _pf_tg = {k: tuple(map(float, _pf_vs.tank_charge_rate(
-    replace(_pf_plant("pump outlet 55 C"), buffer_max_temp=a, pump_max_outlet_c=b), dT, kw, t, 0.5, 0.25)))
+    replace(_pf_plant("pump outlet 55 C"), buffer_max_temp=a, pump_max_outlet_c=b), dT, kw, t, 0.5, 0.25, 30.0)))
     for k, ((a, b, dT, kw, t), _) in _pf_tc.items()}
 R.check("D2-s2-04: the tank's rate and its refused heat at, under and over each ceiling",
         _pf_tg == {k: want for k, (_, want) in _pf_tc.items()}, f"{_pf_tg}")
@@ -9099,7 +9209,7 @@ _pf_zp, _pf_zs = _pf_plant("pump outlet 55 C, combi"), _pf_plant("pump outlet 55
 R.check("the outlet bound and the tank's: 0 kW over the outlet, a finite figure on a zero step",
         _pf_tm.outlet_bounded_kw(_pf_zp, _pf_zs, 3.0, 60.0, 0.25) == 0.0
         and _pf_tm.outlet_bounded_kw(_pf_zp, _pf_zs, 3.0, 55.0, 0.0) == 0.0
-        and float(_pf_vs.tank_charge_rate(_pf_zp, 0.0, 0.0, _pf_zp.buffer_max_temp, 0.5, 0.0)[0]) == 0.0)
+        and float(_pf_vs.tank_charge_rate(_pf_zp, 0.0, 0.0, _pf_zp.buffer_max_temp, 0.5, 0.0, 30.0)[0]) == 0.0)
 # What the thermostat holds and the emitters' most read that ceiling.
 _pf_hot = {ceil: _pf_tm.ThermalModel(_pf_plant("pump outlet 55 C", two_zone_enabled=True, buffer_max_temp=70.0,
                                                pump_max_outlet_c=ceil, mixing_valve_target=30.0)) for ceil in (35.0, None)}

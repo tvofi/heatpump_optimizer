@@ -64,6 +64,173 @@ from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
 
 R = Results("Feature modules: the actuation seam")
 
+R.section("Batch D: what the arbiter reads back, holds and returns")
+
+from plants import _BrSwap, _R9F13_NOW, _br_at_noon, _bb_later, _br_tables  # noqa: E402
+
+from heatpump_optimizer import pump_arbiter as _bb_arb  # noqa: E402
+
+_br_table = _br_tables(R)
+_bb_ns = SimpleNamespace
+
+
+# The band and the flow it reads.
+def _bb_band(stamp=None, low=0.5, high=3.0, mode="space"):
+    hub = lambda low, high: _bb_ns(min_electrical_power=low, max_electrical_power=high)
+    return _bb_arb._band_kw(_bb_ns(plan=_bb_ns(solve_band=stamp), params=hub(low, high), thermal=_bb_ns(params=hub(0.75, 4.0)), action={"mode": mode, "power": 1.0}))
+
+
+_bb_stamp = {"planned_min_kw": 1.0, "planned_max_kw": 2.0}
+_br_table("a step's power is read on the band its plan was solved on, an experiment's or an unstamped one's on the house's, else the model's",
+          lambda case: _bb_band(**case), (({"stamp": _bb_stamp},), (1.0, 2.0)), (({},), (0.5, 3.0)), (({"low": None, "high": None},), (0.75, 4.0)),
+          (({"high": None},), (0.5, 4.0)), (({"stamp": _bb_stamp, "mode": "system_identification"},), (0.5, 3.0)))
+
+
+def _bb_inlet(readings, returns=False):
+    skipped = _bb_arb.flow_anchor.RETURN_SKIPPED_RUNG
+    reader = _bb_ns(read=lambda key: _bb_ns(ok=readings.get(key) is not None, value=readings.get(key)))
+    with _BrSwap(_bb_arb, _reader=lambda *_args: reader, _return_unit=lambda _config: returns):
+        return _bb_arb._flow_inlet_c(_bb_ns(hass=None, config={}), (skipped, "b", "c"))
+
+
+_bb_first = _bb_arb.flow_anchor.RETURN_SKIPPED_RUNG
+_br_table("the water's temperature is the first usable reading in their order, without the one a return target skips; none is none",
+          _bb_inlet, (({_bb_first: 30.0, "b": 31.0},), 30.0), (({"b": 31.0, "c": 32.0},), 31.0), (({_bb_first: 30.0, "b": 31.0}, True), 31.0), (({},), None))
+
+
+class _BbOwner:
+    """A coordinator, as the arbiter's side table keys on it."""
+
+
+def _bb_owner(**fields):
+    """A coordinator whose record holds ``fields``."""
+    owner = _BbOwner()
+    owner.hass = owner.entry = None
+    owner.arbiter_inputs = lambda: _bb_ns(hass=None, config={}, entry_id="e")
+    for name, value in fields.items():
+        setattr(_bb_arb.state_for(owner), name, value)
+    return owner
+
+
+def _bb_commanded(written):
+    owner = _bb_owner(written=written)
+    with _BrSwap(_bb_arb, _flow_command=lambda inp, state: (inp.entry_id, state.written)):
+        return _bb_arb.flow_command(owner)
+
+
+_br_table("the flow in force is read off the coordinator's own inputs and its own record", _bb_commanded, (({"space_setpoint": 1},), ("e", {"space_setpoint": 1})), (({},), ("e", {})))
+
+
+# A write that does not hold.
+def _bb_unheld(passes, reads="off"):
+    """The warnings after ``passes`` passes that each wrote ``auto`` a minute before, and whether it is still on record."""
+    told, owner = [], _bb_owner()
+    held = _bb_arb.state_for(owner)
+    with _BrSwap(_bb_arb, _settled=lambda *_args: True, _send_again=lambda *_args: None, _observed=lambda *_args: reads, _clamp_cut=lambda *_args: False,
+                 _differs=lambda _slot, seen, value: seen != value, _slot_entity=lambda *_args: "select.m", _not_held=lambda *_args: told.append(1)):
+        for _pass in range(passes):
+            held.written["mode"] = ("auto", _R9F13_NOW - timedelta(minutes=1))
+            _bb_arb.hold(owner, _R9F13_NOW)
+    return len(told), "mode" in held.written
+
+
+_br_table("a write the pump does not hold is sent again at once, and warned about from the second time in a row on",
+          _bb_unheld, ((1,), (0, False)), ((2,), (1, False)), ((3,), (2, False)), ((3, "auto"), (0, True)))
+
+
+# Its own values, kept and given back.
+def _bb_kept_own(armed):
+    held = _bb_arb.state_for(_bb_owner())
+    with _BrSwap(_bb_arb, _observed=lambda *_args: True), _BrSwap(_bb_arb.off_restore, async_arm=_bb_later(armed)):
+        return _br_at_noon(lambda: _bb_arb._held_back(_bb_ns(hass=None, config={}), None, held, "silent", "switch.s", _R9F13_NOW)), held.night_before
+
+
+_br_table("a switch is written once its restore is armed, with what it read kept for the return; until then it waits and nothing is kept",
+          _bb_kept_own, ((True,), (False, {"silent": True})), ((False,), (True, {})))
+
+
+def _bb_returned(*refused):
+    """Whether every own value was given back, and those still owed."""
+    owner = _bb_owner(night_before={"silent": True, "night_start_hour": 22})
+
+    async def write(_coord, _inp, slot, *_args, **_kw):
+        return slot not in refused
+
+    with _BrSwap(_bb_arb, _write=write):
+        return _br_at_noon(lambda: _bb_arb._return_own(owner, None, _R9F13_NOW)), sorted(_bb_arb.state_for(owner).night_before)
+
+
+_br_table("every value of the pump's own is given back in turn, and one it does not take stays owed with those after it",
+          _bb_returned, ((), (True, [])), (("night_start_hour",), (False, ["night_start_hour"])), (("silent",), (False, ["night_start_hour", "silent"])))
+
+
+def _bb_night(kept, windows):
+    """How often a pass gives the night registers their own values back."""
+    given = []
+    owner = _bb_owner(night_before=kept)
+
+    async def back(*_args):
+        given.append(1)
+
+    with _BrSwap(_bb_arb, _return_own=back, _persist=_bb_later(None), EntryConfig=_bb_ns(from_mapping=lambda _config: _bb_ns(quiet_silent_windows=windows))), \
+            _BrSwap(_bb_arb.quiet_windows, gchv_schedule_ready=lambda *_args: False):
+        _br_at_noon(lambda: _bb_arb._write_night_schedule(owner, _bb_ns(config={}, hass=_bb_ns(states=_bb_ns(get=None))), _R9F13_NOW))
+    return len(given)
+
+
+_br_table("the night registers get their own values back where the silent windows were cleared, and only what was kept",
+          _bb_night, (({"night_start_hour": 22}, ""), 1), (({"night_start_hour": 22}, "22:00-06:00"), 0), (({}, ""), 0), (({}, "22:00-06:00"), 0))
+
+
+# One step's writers.
+def _bb_writers(running=(True,), owes=(), released_after=None):
+    """The writers run, ``running`` telling after each pass whether its step still runs, and whether a write is owed."""
+    ran, steps = [], list(running)
+
+    def writer(name):
+        async def write():
+            ran.append(name)
+            return name in owes
+        return write
+
+    with _BrSwap(_bb_arb, recut_late=lambda *_args: None, in_step=lambda *_args: steps.pop(0)):
+        owed = _br_at_noon(lambda: _bb_arb.run_writers(
+            _bb_ns(step_cut=None), lambda: _bb_ns(entry_released=len(ran) == released_after), None, [writer("a"), writer("b")]))
+    return "".join(ran), owed
+
+
+_br_table("a step's writers run once, once more where their step ended meanwhile, and stop at a released entry; what is owed or late is told",
+          lambda case: _bb_writers(**case), (({},), ("ab", False)), (({"owes": "a"},), ("ab", True)), (({"running": (False, True)},), ("abab", False)),
+          (({"running": (False, False)},), ("abab", True)), (({"released_after": 0},), ("", False)), (({"released_after": 1},), ("a", False)))
+
+
+# The hand-back.
+def _bb_baseline(disinfecting):
+    asked = []
+    inp = _bb_arb.ArbiterInputs(**{**dict.fromkeys(("hass", "plan", "state", "thermal", "params", "measured_power_kw")), "config": {}, "mode": "auto",
+                                   "plan_stale": False, "entry_released": False, "disinfecting": disinfecting, "action": {"dhw_reason": "legionella", "power": 1.0}})
+    row = _bb_arb.PumpCommand("auto", 45.0, 30.0, True)
+    with _BrSwap(_bb_arb, desired=lambda _coord, inp, duty, _now: asked.append((inp.disinfecting, inp.action, duty)) or row):
+        got = _bb_arb.baseline_row(None, inp, _R9F13_NOW)
+    return (got.mode, got.dhw_setpoint, got.space_setpoint, got.silent), asked
+
+
+_bb_plain_row = (("auto", 45.0, None, None), [(False, {"power": 1.0}, None)])
+_br_table("the pump is handed back on the row of no duty, without a cycle's hold and without the two values it has of its own",
+          _bb_baseline, ((True,), _bb_plain_row), ((False,), _bb_plain_row))
+
+
+def _bb_released(row=True, own=True):
+    """Whether the hand-back is done, and which records it leaves."""
+    owner = _bb_owner(written={"mode": ("auto", _R9F13_NOW), "space_setpoint": (30.0, _R9F13_NOW)})
+    with _BrSwap(_bb_arb, _load=_bb_later(None), _pump_off=lambda *_args: False, baseline_row=lambda *_args: None, _command=_bb_later(row), _return_own=_bb_later(own)):
+        done = _br_at_noon(lambda: _bb_arb._release_row(None, _bb_ns(runtime_data=owner), None, "off"))
+    return done, sorted(_bb_arb.state_for(owner).written)
+
+
+_br_table("a hand-back is done once the pump took the row and its own values, and forgets the row then only",
+          _bb_released, ((), (True, ["space_setpoint"])), ((True, False), (False, ["mode", "space_setpoint"])), ((False, True), (False, ["mode", "space_setpoint"])))
+
 R.section("R11-OWNER-COOLING-AUTORETURN: a cooling mode returned to heating with no cooling circuit")
 # Each check's null control is the option off or the guard's own case; the
 # select's ``select_option`` sets its state (``ack``) or leaves it, the lag of
@@ -1243,7 +1410,7 @@ class _SwCoord:
             "heat_pump_mode_entity": "select.sw_mode", "dhw_setpoint_entity": "number.sw_dhw",
         })
         self._current_action = {"mode": "eco", "power": 2.0}
-        self._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_max_temp=48.0, min_electrical_power=1.0,
+        self._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, min_electrical_power=1.0,
                                      max_electrical_power=4.0)
         self._optimization_result = _PaNS(
             timestamps=[_SW_T0 + timedelta(minutes=15 * i) for i in range(48)], power_schedule=[2.0] * 48,
@@ -6192,6 +6359,365 @@ R.check("a ledger read that lands after the unload starts no backfill; control: 
         _lc_got[1] == [] and _lc_got[2][2:] == ["backfill"], str(_lc_got))
 
 
+from collections import Counter  # noqa: E402
+import json as _json  # noqa: E402
+# D16-s2-01: the write half itself crosses a quarter. Step 0, 1 and 2 differ in displace, valve and frequency.
+from dataclasses import replace as _wh_replace  # noqa: E402
+from heatpump_optimizer import heat_curve as _wh_hc, off_restore as _wh_or  # noqa: E402
+from heatpump_optimizer.const import MODE_COMFORT as _WH_COMFORT  # noqa: E402
+from plants import _r11ar_key  # noqa: E402
+
+_WH_D, _WH_V, _WH_F = [2.0, 9.0, 5.0, 5.0], [20.0, 18.0, 19.0, 19.0], {2.0: 40.0, 9.0: 60.0, 5.0: 50.0}
+_WH_TAIL = ("mqtt:ecl110/displace/set", "mqtt:ecl110/command", "number.offset", "number.freq", "number.valve")
+
+
+def _wh_want(step):
+    return dict(zip(_WH_TAIL, (_WH_D[step],) * 3 + (_WH_F[_WH_D[step]], _WH_V[step])))
+
+
+def _wh_value(service, data):
+    v = (data or {}).get("value", (data or {}).get("payload"))
+    if isinstance(v, str) and v.startswith("{"):
+        v = _json.loads(v)["command"]["displace"]
+    return {"turn_on": 1.0, "turn_off": 0.0}.get(service, None if v is None else float(v))
+
+
+async def _wh_run(at=None, arm=None, *, minute=15, jumps=None, release=None, unload=False, off=False, case=None,
+                  returns=False, ticks=0, start=(14, 50), **config):
+    """One write half from minute 14:50 of step 0, then the minute tick to ``ticks``.
+
+    The clock passes the quarter while the device takes the cycle's ``at``-th call, or while the ``arm``-th
+    restore is saved; ``jumps`` maps a call to the minute it lasts to, the tick running beside it. ``returns``
+    plans step 0's values again from step 2, the pump off in step 1. Returns
+    ([minute, output, value] per send, the sends of the cycle, the outputs sent after the release).
+    """
+    hass = _r11ar_hass()
+    c = _r11ar_coord(hass, FakeEntry(data={**_r11ar_config(), **config}, entry_id=f"wh_{next(_R11AR_IDS)}"))
+    c._mode, held = _PA_AUTO, _ca_pa.state_for(c)
+    on = [True, not (off or returns)] + [not off] * 2
+    d, v = (s[:2] + s[:1] * 2 if returns else s for s in (_WH_D, _WH_V))
+    plan = _wh_replace(_r11ar_plan("ssss"), displace_schedule=d, valve_target_schedule=v,
+                       heat_pump_on_schedule=on, power_schedule=[1.5 if o else 0.0 for o in on])
+    c._freq_map.recommend = lambda *_a, **_k: _WH_F.get((c._current_action or {}).get("displace_value"), 40.0)
+    sent, after, down, n, inner, real_arm = [], [], [], Counter(), hass.services.async_call, _wh_or.async_arm
+
+    def _minute():
+        return (_ca_dt.now() - _R11AR_T0).total_seconds() / 60
+
+    async def _tick():
+        if held.wiring is not None and not c._entry_released:
+            await _ca_pa.supply_tick(held, held.wiring)
+
+    async def _call(domain, service, data=None, **kw):
+        n["call"] += 1
+        i, row = n["call"], len(sent)
+        sent.append((_minute(), _r11ar_key(data), _wh_value(service, data)))
+        if c._entry_released and _asyncio.current_task() not in down:
+            after.append(_r11ar_key(data))
+        if i == at:
+            _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=minute, seconds=1))
+        while _minute() < (jumps or {}).get(i, 0):
+            _ca_dt.freeze((_ca_dt.now() + timedelta(minutes=1)).replace(second=1, microsecond=0))
+            await _tick()
+        if i == release and unload:
+            down.append(_asyncio.create_task(c.async_shutdown()))
+            for _ in range(50):
+                await _asyncio.sleep(0)
+        elif i == release:
+            c._entry_released = True
+        out = await inner(domain, service, data, **kw)
+        if jumps:  # an output stands from the instant its call returned
+            sent[row] = (_minute(), *sent[row][1:])
+            _r11ar_settle(hass)
+        return out
+
+    async def _arm(*args, **kw):
+        n["arm"] += 1
+        if n["arm"] == arm:
+            _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=15, seconds=1))
+        return await real_arm(*args, **kw)
+
+    hass.services.async_call, _wh_or.async_arm = _call, _arm
+    try:
+        _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=14, seconds=50))
+        c._optimization_result = plan
+        c._last_optimization = _ca_dt.now() - timedelta(hours=9 if case == "stale" else 0)
+        c._cut_action()
+        if case == "experiment":
+            _ca_boost.adopt_plan(c, {**c._current_action, "mode": "system_identification"})
+        elif case == "comfort":
+            c._mode = _WH_COMFORT
+        held.supply = (_R11AR_T0, True)
+        _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=start[0], seconds=start[1]))
+        await c._actuate_plan()
+        cycle = list(sent)
+        if down:
+            await _asyncio.wait_for(down[0], 10)
+        _r11ar_settle(hass)
+        while (m := int(_minute()) + 1) < ticks:
+            _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=m, seconds=1))
+            c._last_optimization = _ca_dt.now()
+            await _tick()
+            _r11ar_settle(hass)
+    finally:
+        _wh_or.async_arm = real_arm
+    return sent, cycle, after
+
+
+def _wh_stale(cycle):
+    """The outputs sent in step 1 with step 0's value."""
+    return [k for m, k, v in cycle if m >= 15 and k in _WH_TAIL and v == _wh_want(0)[k]]
+
+
+def _wh_first(sent, key, value):
+    return next((round(m) for m, k, v in sent if (k, v) == (key, value)), None)
+
+
+_wh_never, _wh_before = _as(_wh_run, ticks=30), _as(_wh_run, start=(15, 1), ticks=30)
+_wh_calls = [(k, v) for _m, k, v in _wh_never[1]]
+R.check(
+    "D16-s2-01 null: with no quarter during the write half, or one before it, the cycle sends its ten calls once, "
+    "each output on the one step's value",
+    [[(k, v) for _m, k, v in r[1] if k in _WH_TAIL] for r in (_wh_never, _wh_before)]
+    == [[(k, 3.0 if (k, s) == ("number.offset", 1) else v) for k, v in _wh_want(s).items()] for s in (0, 1)]
+    and [len(r[1]) for r in (_wh_never, _wh_before)] == [10, 10],
+    f"{_wh_never[1]} {_wh_before[1]}",
+)
+R.check("null: the tick that retries the frequency each minute repeats no topic: one send in each step",
+        Counter(k for _m, k, _v in _wh_never[0])["mqtt:ecl110/displace/set"] == 2, f"{_wh_never[0]}")
+_wh_one = _as(_wh_run, 1, ticks=30)
+R.check("D16-s2-01: a quarter that begins during the cycle's first call leaves no output on the ended step's value",
+        _wh_stale(_wh_one[1]) == [], f"{_wh_one[1]}")
+R.check("D16-s2-01: ... and the frequency of the new step goes out in it, not five minutes behind a stale one",
+        _wh_first(_wh_one[0], "number.freq", 60.0) == 15, f"{_wh_one[0]}")
+_wh_each = {(w, i): _wh_stale(_as(_wh_run, **{w: i})[1]) for w, count in (("at", 10), ("arm", 8)) for i in range(1, count + 1)}
+R.check("D16-s2-01: the same in each of the cycle's ten calls, and while any of its restores is saved",
+        not any(_wh_each.values()), str({k: v for k, v in _wh_each.items() if v}))
+_wh_twice = {i: Counter(k for _m, k, _v in _as(_wh_run, i)[1]) for i in range(1, 11)}
+R.check("D16-s2-01: a second pass corrects the writers ahead of the boundary, and one boundary owes no third",
+        [_wh_twice[i]["mqtt:ecl110/displace/set"] for i in range(1, 11)] == [1] * 4 + [2] * 6,
+        str(_wh_twice))
+_wh_off = _as(_wh_run, 4, off=True, ticks=30)
+R.check("an off of the step that begins during the supply switch's own call is sent in that step (found in design)",
+        _wh_first(_wh_off[0], "switch.hp", 0.0) == 16, f"{_wh_off[0]}")
+
+#: Two quarters begin inside one write half, in call i and in call j. Each cell counts output-minutes 16 to 44 with a
+#: topic, the frequency or the valve on another step's value, before run_writers. The offset is slewed, so not counted.
+_WH_CELLS = {
+    5: {6: 22, 7: 36, 8: 32, 9: 46, 10: 60, 11: 64},
+    6: {7: 36, 8: 32, 9: 46, 10: 60, 11: 64, 12: 50},
+    7: {8: 32, 9: 46, 10: 60, 11: 64, 12: 50, 13: 36},
+    8: {9: 46, 10: 60, 11: 64, 12: 50, 13: 36},
+    9: {10: 60, 11: 64, 12: 50, 13: 36, 14: 32},
+    10: {11: 64, 12: 50, 13: 36, 14: 32},
+}
+
+
+def _wh_wrong(i, j):
+    sent = _as(_wh_run, jumps={i: 15, j: 30}, ticks=60)[0]
+    total = 0
+    for key in set(_WH_TAIL) - {"number.offset"}:
+        for m in range(16, 45):
+            stood = [v for at, k, v in sent if k == key and round(at, 1) <= m]
+            total += bool(stood) and stood[-1] != _wh_want(m // 15)[key]
+    return total
+
+
+_wh_two = {(i, j): (_wh_wrong(i, j), was) for i, row in _WH_CELLS.items() for j, was in row.items()}
+R.check("D16-s2-01: with a boundary in each pass no pair of calls leaves an output wrong for longer than before",
+        len(_wh_two) == 32 and all(now <= was for now, was in _wh_two.values()),
+        str({k: v for k, v in _wh_two.items() if v[0] > v[1]}))
+R.check("D16-s2-01: ... and over the 32 pairs the wrong output-minutes fall below the 1516 they were",
+        sum(now for now, _was in _wh_two.values()) < 1516 == sum(was for _now, was in _wh_two.values()),
+        str(sum(now for now, _was in _wh_two.values())))
+
+_WH_ALL = {**_wh_want(0), "switch.hp": 1.0}
+
+
+def _wh_back(call, **setup):
+    """Outputs not on step 0's value at the end of step 2, which plans it again, where ``call`` of the run lasts to minute 30."""
+    stood = {k: v for _m, k, v in _as(_wh_run, returns=True, jumps={call: 30}, ticks=45, **setup)[0]}
+    return {k: stood[k] for k, v in _WH_ALL.items() if k in stood and stood[k] != v}
+
+
+_WH_ARMS = {"both topics": {}, "set topic": {"ecl110_command_topic": ""}, "JSON topic": {"ecl110_displace_set_topic": ""},
+            "topics, no entity": {"heat_curve_displace_entity": None}}
+_wh_backs = {(name, i): _wh_back(i, **setup) for name, setup in _WH_ARMS.items()
+             for i in (99, *range(10, 13 if setup else 21))}
+R.check("a value that returns: a call that lasts through the step between leaves no output on that step's value, whichever "
+        "of the tick's calls it is and whichever arms are configured; null: no slow call",
+        not any(_wh_backs.values()), str({k: v for k, v in _wh_backs.items() if v}))
+
+
+async def _wh_refused(landed):
+    """Displaces 2, 9, 2, 2 at boundaries where the 9 reaches the first topic only, or both: what the first topic took."""
+    hass = FakeHass({})
+    c, real = _rb_coord(ecl110_displace_set_topic="ecl/set", ecl110_command_topic="ecl/cmd"), hass.services.async_call
+
+    async def _call(domain, service, data=None, **kw):
+        if data["topic"] == "ecl/cmd" and '"displace": 9' in data["payload"] and not landed:
+            raise RuntimeError("broker")
+        return await real(domain, service, data, **kw)
+    c.hass, hass.services.async_call = hass, _call
+    for value in (2.0, 9.0, 2.0, 2.0):
+        await c.async_publish_ecl110_command(value, True, boundary=True)
+    return [d["payload"] for _d, _s, d in hass.services.calls if d["topic"] == "ecl/set"]
+
+
+R.check("a displace one topic refused is not in force on the other: the value before it is sent again when it returns, "
+        "and once; null: the same where both took it",
+        [_as(_wh_refused, landed) for landed in (False, True)] == [["2", "9", "2"]] * 2,
+        str([_as(_wh_refused, landed) for landed in (False, True)]))
+
+_wh_rel = {(i, at): _as(_wh_run, at, release=i)[2] for i in range(1, 11) for at in (i, None)}
+R.check("a release in any call, at a boundary or not, is followed by no send of the tail",
+        not any(set(v) & {*_WH_TAIL, "switch.vvc"} for v in _wh_rel.values()), str(_wh_rel))
+_wh_down = {(i, at): _as(_wh_run, at, release=i, unload=True)[2] for i in range(1, 11) for at in (i, None)}
+R.check("an unload begun in any call, at a boundary or not, is followed by no send at all but its own hand-back",
+        not any(_wh_down.values()), str(_wh_down))
+
+_wh_gate = {case: [[(k, v) for _m, k, v in _as(_wh_run, at, case=case)[1]] for at in (None, *range(1, 11))]
+            for case in ("experiment", "comfort", "stale")}
+R.check("null: during an experiment, in a mode with no plan and on a stale plan a boundary re-cuts nothing: the calls "
+        "are those of a cycle inside one step",
+        all(runs[0] and all(r == runs[0] for r in runs) for runs in _wh_gate.values()), str(_wh_gate))
+
+#: D12: the re-cut asks the plan, not the plant, and an output not configured is sent nothing in either pass.
+_WH_SETUPS = {
+    "two zones": {"two_zone_enabled": True}, "one zone": {"two_zone_enabled": False},
+    "no hot water": {"dhw_enabled": False}, "no heat meter": {"heat_meter_power_entity": None},
+    "observe": {"freq_control_mode": "observe"}, "no switch": {"heat_pump_switch_entity": None},
+    "no frequency": {"compressor_freq_entity": None}, "no valve": {"mixing_valve_mode": "none"},
+    "no curve entity": {"heat_curve_displace_entity": None}, "no topics": {"ecl110_displace_set_topic": "", "ecl110_command_topic": ""},
+}
+_wh_setups = {}
+for _wh_name, _wh_cfg in _WH_SETUPS.items():
+    _wh_null = [k for _m, k, _v in _as(_wh_run, **_wh_cfg)[1]]
+    _wh_got = [_as(_wh_run, at, **_wh_cfg)[1] for at in range(1, len(_wh_null) + 1)]
+    _wh_setups[_wh_name] = (sum(len(_wh_stale(r)) for r in _wh_got), {k for r in _wh_got for _m, k, _v in r} - set(_wh_null))
+R.check("D16-s2-01 over the setups: no stale send in any call, and none to an output the setup does not have",
+        all(v == (0, set()) for v in _wh_setups.values()), str(_wh_setups))
+
+
+async def _wh_answers():
+    c = _r11ar_coord(_r11ar_hass(), FakeEntry(data=_r11ar_config(), entry_id=f"wh_{next(_R11AR_IDS)}"))
+    c._mode, c._optimization_result = _PA_AUTO, _r11ar_plan("ssss")
+    _ca_dt.freeze(_R11AR_T0)
+    c._last_optimization = _ca_dt.now()
+    c._cut_action()
+    answers = [await c._legionella.follower.async_follow(), await c.async_publish_current_action()]
+    sent = len(c.hass.services.calls)
+    return [*answers, await c._async_drive_pumps()], sent
+
+
+R.check("the follower, the topics and the pumps answer nothing, so only the frequency and the valve can owe a write",
+        _as(_wh_answers)[0] == [None] * 3, str(_as(_wh_answers)))
+R.check("a publish outside the tail (a mode change, the peak guard) asks no step and is sent on both topics",
+        _as(_wh_answers)[1] == 2, str(_as(_wh_answers)))
+
+
+async def _wh_held():
+    data = {**_r11ar_config(), "compressor_freq_entity": None}  # with one the plan writes the power itself
+    c = _r11ar_coord(_r11ar_hass(), FakeEntry(data=data, entry_id=f"wh_{next(_R11AR_IDS)}"))
+    c._mode, c._optimization_result = _PA_AUTO, _r11ar_plan("ssss")
+    _ca_dt.freeze(_R11AR_T0)
+    c._last_optimization = _ca_dt.now()
+    before = _ca_pa.flow_command(c)
+    c._cut_action()
+    await c._actuate_plan()
+    sent = [d["value"] for _d, _s, d in c.hass.services.calls if _r11ar_key(d) == "number.water_set"]
+    return before, sent, getattr(_ca_pa.flow_command(c), "written_c", None)
+
+
+R.check("the held flow set-point is the one the cycle sent; null: before a write there is none",
+        (lambda before, sent, held: before is None and sent == [held])(*_as(_wh_held)), str(_as(_wh_held)))
+
+
+async def _wh_ahead(ends):
+    """The persistent arm: the step ends while its record, written ahead, is saved, or does not."""
+    hass, running, stored = _r11ar_hass(), [True], []
+    entry = FakeEntry(data={**_r11ar_config(), "heat_curve_target_kind": "persistent"}, entry_id=f"wh_{next(_R11AR_IDS)}")
+    real = _wh_or.async_save_state
+
+    async def _save(*args):
+        running[0] = not ends
+        await real(*args)
+        stored[:] = sorted(_wh_or.consumer_state(entry, _wh_hc.CONSUMER))
+    with _lc_mock.patch.object(_wh_or, "async_save_state", _save):
+        out = await _wh_hc.write_persistent(hass, entry, EntryConfig.from_mapping(entry.data), 2, lambda: running[0])
+    return out, len(hass.services.calls), sorted(set(stored) - {"day", "misses", "previous", "written_at"}), _wh_hc.state_for(entry).send_failed
+
+
+R.check("a persistent curve write whose step ends while its record is saved sends nothing, stores the record before it "
+        "again and stays owed; null: with the step running it is sent and recorded",
+        (_as(_wh_ahead, True), _as(_wh_ahead, False))
+        == ((False, 0, ["entity_id"], True), (True, 1, ["count", "entity_id", "written"], False)),
+        f"{_as(_wh_ahead, True)} {_as(_wh_ahead, False)}")
+
+
+async def _wh_raised(prior):
+    """The record after a call that never reached the entity, and how often it was saved."""
+    hass, saves = _r11ar_hass(), []
+    entry = FakeEntry(data={**_r11ar_config(), "heat_curve_target_kind": "persistent"}, entry_id=f"wh_{next(_R11AR_IDS)}")
+    state = await _wh_or.async_consumer_state(hass, entry, _wh_hc.CONSUMER)
+    state.update(prior, entity_id="number.offset")
+
+    async def _save(*_a):
+        saves.append(state["misses"])
+
+    async def _send(*_a):
+        return False
+    with _lc_mock.patch.object(_wh_or, "async_save_state", _save), _lc_mock.patch.object(_wh_hc, "_send", _send):
+        return await _wh_hc.write_persistent(hass, entry, EntryConfig.from_mapping(entry.data), 2), saves
+
+
+R.check("a persistent write that never reached the entity is no miss: the count before it is saved again",
+        [_as(_wh_raised, prior) for prior in ({"misses": 1}, {})] == [(False, [0, 1]), (False, [0, 0])],
+        str([_as(_wh_raised, prior) for prior in ({"misses": 1}, {})]))
+
+
+async def _wh_topics(asks):
+    """Both topics where the step runs for the first ``asks`` questions."""
+    hass, left = FakeHass({}), iter([True] * asks)
+    out = await _wh_hc.publish_ecl110_topics(hass, "ecl/set", "ecl/cmd", 0, False, 1, {}, lambda: next(left, False))
+    return out, [data["topic"] for _d, _s, data in hass.services.calls]
+
+
+R.check("a displace whose step ends between its two topics is not taken as sent; null: inside the step it is, on both",
+        [_as(_wh_topics, n) for n in (0, 1, 2)] == [(False, []), (False, ["ecl/set"]), (True, ["ecl/set", "ecl/cmd"])],
+        str([_as(_wh_topics, n) for n in (0, 1, 2)]))
+
+
+async def _wh_loop(answers, lasts=()):
+    """``run_writers`` over writers that answer ``answers``; the n-th write lasts to minute ``lasts[n]``."""
+    held, ran, cuts = _ca_pa.ArbiterState(), [], []
+    inp = SimpleNamespace(entry_released=False, mode=_PA_AUTO, plan_stale=False, plan=_r11ar_plan("ssssssss"), action={})
+
+    def _recut():
+        cuts.append(len(ran))
+        _ca_pa.stamp_step(held, _ca_dt.now())
+
+    def _writer(answer):
+        async def _write():
+            if len(ran) < len(lasts):
+                _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=lasts[len(ran)]))
+            ran.append(answer)
+            return answer
+        return _write
+    _ca_dt.freeze(_R11AR_T0)
+    _ca_pa.stamp_step(held, _ca_dt.now())
+    return await _ca_pa.run_writers(held, lambda: inp, _recut, [_writer(a) for a in answers]), len(ran), cuts
+
+
+_wh_loops = [_as(_wh_loop, *args) for args in (
+    ((None, None),), ((True, None),), ((None, True),), ((None, None), (16,)), ((None, None), (1, 16)),
+    ((None, None), (16, 16, 31)), ((None, None), (16, 31, 46, 61)))]
+R.check("run_writers: a writer's owed write is answered whichever writer owes it; the step a write outlasts is cut before "
+        "the next writer; the writers run twice at most, and a second pass that outlasts its step is owed to the tick",
+        _wh_loops == [(False, 2, []), (True, 2, []), (True, 2, []), (False, 4, [1]), (False, 4, [2]),
+                      (True, 4, [1, 3]), (True, 4, [1, 2, 3])], str(_wh_loops))
+
+
 async def _lc_steady():
     """The steady what-if's answer to a timeout and to a failure in its reference days."""
     _hass, _entry, coord, _landed = await _lc_setup()
@@ -6210,6 +6736,286 @@ async def _lc_steady():
 
 R.check("a steady what-if whose reference days time out or fail answers with the error",
         _lc_run(_lc_steady()) == ["late", "broken"], str(_lc_run(_lc_steady())))
+
+# R12-NZONE-CYCLE-SURFACE part 1: the comfort rails and the early cut-off hold every zone group to its own floor.
+from dataclasses import replace as _zr_replace  # noqa: E402
+from unittest import mock as _zr_mock  # noqa: E402
+
+from heatpump_optimizer import coordinator as _zr_cm  # noqa: E402
+from heatpump_optimizer import early_cutoff as _zr_ec  # noqa: E402
+from heatpump_optimizer import zone_groups as _zr_zg  # noqa: E402
+from heatpump_optimizer.away import AwayState as _ZrAway  # noqa: E402
+
+_ZR_NOW = datetime(2026, 1, 15, 12, 5, tzinfo=UTC)  # a Thursday
+_ZR_WARM = (21.5, 21.5, 14.5)
+_ZR_MARGIN = _zr_cm.pump_schedule.SPACE_PUMP_FLOOR_MARGIN_C
+#: A floor-heated group on the house's figures, a radiator group with a lower band, and a store.
+_ZR_THREE = (
+    _zr_zg.ZoneGroupSpec("a", "Ground floor", emitter_share=0.6, emitter_kind="slab", slab_mass_kwh_per_k=6.0, slab_transfer_kw_per_k=1.0),
+    _zr_zg.ZoneGroupSpec("b", "Bedrooms", emitter_share=0.4, comfort_day_c=19.0, comfort_night_c=18.0, comfort_min_c=17.0, comfort_max_c=22.0),
+    _zr_zg.ZoneGroupSpec("c", "Store", emitter_share=0.0, comfort_day_c=14.0, comfort_night_c=14.0, comfort_min_c=5.0, comfort_max_c=20.0))
+
+
+def _zr_coord(groups, zones=None, room=21.5, **more):
+    """A cycle's coordinator at noon with ``groups`` at the temperatures ``zones``; the pump on for an hour."""
+    data = {"tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.indoor", "target_temperature": 21.0,
+            "min_temperature": 19.0, "dhw_enabled": False, "heat_pump_switch_entity": "switch.hp", "room_temperature_entities": ["sensor.r"],
+            "house_heat_loss_coefficient": 0.2, **({"zone_groups": _zr_zg.serialize_zone_groups(groups)} if groups else {}), **more}
+    coord = _zr_cm.HeatPumpOptimizerCoordinator(FakeHass({
+        "switch.hp": FakeState("on", last_updated=_ZR_NOW - timedelta(hours=1))}), FakeEntry(entry_id=f"zr{next(_R11AR_IDS)}", data=data))
+    state = coord._ctx._current_state
+    state.room_temperature, state.outdoor_temperature, state.zone_temperatures = room, 5.0, zones
+    return coord
+
+
+def _zr_pump(coord):
+    """Whether an idle plan's rails keep the space pump on."""
+    seen = []
+
+    async def _command(_hass, _entry, _config, channel, on, _reason):
+        seen.append(on)
+    coord._current_action = {"heat_pump_on": False}
+    with _zr_mock.patch.object(_zr_cm, "_space_pump_to_drive", lambda _c: "switch.space"), \
+            _zr_mock.patch.object(_zr_cm.circulation, "command", _command), \
+            _zr_mock.patch.object(_zr_cm.pump_schedule, "plan_commands_heat", lambda *_a: (False, False)):
+        _asyncio.run(coord._async_drive_pumps())
+    return seen == [True]
+
+
+def _zr_pin(coord):
+    """Whether safety releases a pin that holds space heating off in comfort mode."""
+    out = []
+    coord._mode, judged = "comfort", SimpleNamespace(judge_now=lambda *a: out.append(_ZrPlan.judge_now(held, *a)))
+    held = SimpleNamespace(channel_pins=lambda channel, _starts, _step: [False] if channel == "space" else None)
+    coord._manual_override = judged
+    with _zr_mock.patch.object(_zr_cm, "apply_fixed_pin", lambda row, *_a: row), \
+            _zr_mock.patch.object(coord, "_get_current_price", lambda: 1.0):
+        coord._fixed_mode_action()
+    return bool(held.released_space)
+
+
+def _zr_planned(coord, plan=21.0):
+    """``coord`` on a plan that heats and expects ``plan``: the first group's figure where there are groups."""
+    t0, steps = _ZR_NOW - timedelta(minutes=5), range(8)
+    coord._optimization_result = SimpleNamespace(
+        timestamps=[t0 + timedelta(minutes=15 * i) for i in steps], power_schedule=[1.5 for _ in steps], dhw_power_schedule=[0.0 for _ in steps],
+        room_temp_trajectory=[25.0 if coord._ctx._thermal_params.zone_groups else plan] * 9, sensor_trajectory=lambda _two: [plan] * 9)
+    return coord
+
+
+def _zr_cut(coord, room, plan=21.0):
+    """What one reading of the indoor thermometer does: ``cut``, or the reason the pump is held on."""
+    _zr_planned(coord, plan)
+    held = _zr_ec.CutoffState(cycle_end=_ZR_NOW + timedelta(minutes=25))
+    with _zr_mock.patch.object(_zr_ec, "_exempt", lambda *_a: None):
+        _zr_ec.on_room_event(held, _zr_ec.CutoffInputs(
+            coord.arbiter_inputs, _ca_boost.held_for(coord), coord.entry, lambda coro, **_k: coro.close()),
+            SimpleNamespace(data={"new_state": FakeState(str(room), unit="°C")}))
+    return "cut" if held.cut_this_cycle else held.last_held
+
+
+from heatpump_optimizer.manual_plan import ManualOverride as _ZrPlan  # noqa: E402
+def _zr_named(call):
+    """What ``call`` returns, or the name of what it raises."""
+    try:
+        return call()
+    except Exception as err:  # noqa: BLE001 - the name is the result
+        return type(err).__name__
+
+
+_ca_dt.freeze(_ZR_NOW)
+_zr_figures = [[_zr_named(call) for call in (
+    lambda: [floor for _air, floor in c._floor_rails(_ZR_NOW)], lambda: round(c._space_demand_kw(), 6),
+    lambda: _zr_ec.threshold(c.arbiter_inputs(), _ZR_NOW))] for c in (_zr_planned(_zr_coord(())), _zr_planned(_zr_coord(_ZR_THREE, _ZR_WARM)))]
+_zr_figures.append(_zr_named(lambda: _zr_ec._planned_room(None, _ZR_NOW, True)))
+R.check("a house without groups and one with three each have a floor for every heated zone, a standing loss and a cut-off threshold",
+        _zr_figures == [[[19.0], 3.3, 21.5], [[19.0, 17.0], 3.3, 21.5], []], str(_zr_figures))
+_zr_rails = {name: (coord._guard_floor_hold(), _zr_pump(coord), _zr_pin(coord)) for name, coord in (
+    (name, _zr_coord(groups, zones)) for name, groups, zones in (
+        ("all warm", _ZR_THREE, _ZR_WARM), ("the second under its own floor", _ZR_THREE, (21.5, 16.5, 14.5)),
+        ("the second over its own floor, under the house's", _ZR_THREE, (21.5, 18.0, 14.5)),
+        ("the second at its own floor", _ZR_THREE, (21.5, 17.0, 14.5)), ("the second 0.3 over it", _ZR_THREE, (21.5, 17.0 + _ZR_MARGIN, 14.5)),
+        ("the store at 3", _ZR_THREE, (21.5, 21.5, 3.0)), ("the first under the house's floor", _ZR_THREE, (18.5, 21.5, 14.5))))}
+R.check("with three groups the power guard, the space pump and a comfort pin each see the group under its own floor; "
+        "a cold store no emitter heats asks for nothing",
+        _zr_rails == {"all warm": (False,) * 3, "the second under its own floor": (True,) * 3,
+                      "the second over its own floor, under the house's": (False,) * 3, "the store at 3": (False,) * 3,
+                      "the second at its own floor": (False, True, False), "the second 0.3 over it": (False,) * 3, "the first under the house's floor": (True,) * 3}, str(_zr_rails))
+_zr_roomed = tuple(_zr_replace(g, rooms=(f"sensor.{g.group_id}1", f"sensor.{g.group_id}2")) for g in _ZR_THREE)
+
+
+def _zr_room(**temps):
+    """(space pump, power guard) with every group warm and the listed rooms at ``temps``, None unread."""
+    coord = _zr_coord(_zr_roomed, _ZR_WARM)
+    _zr_cm.rooms.record(coord, [_zr_cm.rooms.RoomReading(f"sensor.{name}", c, problem=None if c else "stale") for name, c in temps.items()])
+    return _zr_pump(coord), coord._guard_floor_hold()
+
+
+_zr_listed = {name: _zr_room(**temps) for name, temps in (
+    ("under its group's floor", {"b1": 16.5, "b2": 21.0}), ("over its group's floor, under the house's", {"b1": 18.0}),
+    ("a store's room", {"c1": 3.0}), ("in no group", {"x": 10.0}), ("unread", {"b1": None}), ("under the house's, in the first group", {"a2": 18.0}))}
+R.check("a listed room is held to its own group's floor by the space pump alone; one in no group, or in a store, to none",
+        _zr_listed == {"under its group's floor": (True, False), "over its group's floor, under the house's": (False, False), "a store's room": (False, False),
+                       "in no group": (False, False), "unread": (False, False), "under the house's, in the first group": (True, False)}, str(_zr_listed))
+_zr_one = _zr_zg.ZoneGroupSpec("a", "House")
+_zr_same = {room: [(c._guard_floor_hold(), _zr_pump(c), _zr_pin(c), _zr_cut(c, 21.6), _zr_cut(c, 21.4)) for c in (
+    _zr_coord((), room=room), _zr_coord((_zr_one,), (room,), room=room))] for room in (18.9, 19.0, 19.2, 21.5)}
+R.check("null control: one group on the house's figures is the house without groups, for the rails and the cut",
+        all(none == one for none, one in _zr_same.values()) and [v[0][0] for v in _zr_same.values()] == [True, False, False, False]
+        and [v[0][3:] for v in _zr_same.values()] == [("cut", None)] * 4, str(_zr_same))
+_zr_two = {(room, low): (c._guard_floor_hold(), _zr_cut(c, 22.0)) for room, low in ((21.5, 21.5), (21.5, 18.5), (18.5, 21.5), (21.5, 20.0))
+           for c in [_zr_coord((), room=room, two_zone_mode="on")]
+           for _set in [setattr(c._ctx._current_state, "upper_floor_temperature", room), setattr(c._ctx._current_state, "lower_floor_temperature", low)][:1]}
+R.check("null control: two floors without groups keep the house's one floor and the lower floor's own hold",
+        _zr_two == {(21.5, 21.5): (False, "cut"), (21.5, 18.5): (True, "zone_cold"), (18.5, 21.5): (True, "cut"),
+                    (21.5, 20.0): (False, "zone_cold")}, str(_zr_two))
+
+_zr_away = _zr_coord(_ZR_THREE, _ZR_WARM)
+_zr_floors = []
+for _zr_state in (_ZrAway(), _ZrAway(active=True, hours_until_return=48.0, target_temperature=16.0, setback_temperature=16.0)):
+    _zr_away._away_state = _zr_state
+    _zr_floors.append([floor for _air, floor in _zr_away._floor_rails(_ZR_NOW)])
+R.check("each heated group's rail is its own floor, and away lowers it to the away target, never raises it",
+        _zr_floors == [[19.0, 17.0], [16.0, 16.0]], str(_zr_floors))
+
+_zr_first_cold = tuple(_zr_replace(g, emitter_share=e) for g, e in zip(_ZR_THREE, (0.0, 0.5, 0.5)))
+_zr_cuts = {name: _zr_cut(_zr_coord(groups, zones), room) for name, groups, zones, room in (
+    ("all warm", _ZR_THREE, _ZR_WARM, 21.6), ("not past the first group's target", _ZR_THREE, _ZR_WARM, 21.4),
+    ("the second under its own target", _ZR_THREE, (21.5, 18.9, 14.5), 21.6), ("the second at its own target", _ZR_THREE, (21.5, 19.0, 14.5), 21.6),
+    ("the store under its target", _ZR_THREE, (21.5, 21.5, 3.0), 21.6),
+    ("the first without emitter, the second cold", _zr_first_cold, (21.5, 18.0, 14.5), 21.6),
+    ("the first itself cold", _ZR_THREE, (18.0, 21.5, 14.5), 21.6),
+    ("the first on its own target", (_zr_replace(_ZR_THREE[1], group_id="a"), *_ZR_THREE[2:]), (19.5, 14.5), 21.1))}
+R.check("the cut listens to the first group's target; any other heated group under its own target holds it, a store does not",
+        _zr_cuts == {"all warm": "cut", "not past the first group's target": None, "the second under its own target": "zone_cold",
+                     "the second at its own target": "cut", "the store under its target": "cut",
+                     "the first without emitter, the second cold": "zone_cold", "the first itself cold": "cut",
+                     "the first on its own target": None}
+        and _zr_cut(_zr_coord((_zr_replace(_ZR_THREE[1], group_id="a"),), (19.5,)), 19.6, plan=19.0) == "cut"
+        and _zr_ec._planned_room(None, _ZR_NOW, True) == [], str(_zr_cuts))
+_ZR_CELLAR = (_zr_replace(_ZR_THREE[1], group_id="a", label="Cellar", comfort_day_c=16.0, comfort_night_c=16.0, comfort_min_c=12.0, sensor_entity="sensor.cellar"),
+              _zr_replace(_ZR_THREE[0], group_id="b", label="Living room"))
+
+
+def _zr_heard(coord, *readings, then=()):
+    """The thermometers a cycle's cut-off listens to, and what each of ``readings``, ``(entity, room)``, does on a record of
+    its own; with ``then``, what it listens to once these are the groups."""
+    out = []
+    for entity, room in readings or (("none", 0.0),):
+        held, coord.hass.state_listeners = _zr_ec.CutoffState(), []
+        _zr_planned(coord, 15.0)
+        for groups in ((), then) if then else ((),):
+            if groups:
+                coord._ctx._thermal_params.zone_groups = groups
+            _asyncio.run(_zr_ec.arm(held, coord.arbiter_inputs, _ca_boost.held_for(coord), lambda _f: None, _ZR_NOW, entry=coord.entry, spawn=lambda coro, **_k: coro.close()))
+        with _zr_mock.patch.object(_zr_ec, "_exempt", lambda *_a: None):
+            for ids, action in list(coord.hass.state_listeners):
+                if entity in ids:
+                    action(SimpleNamespace(data={"new_state": FakeState(str(room), unit="°C") if entity.startswith("sensor.") else FakeState(
+                        "heat", attributes={"current_temperature": room, "temperature": 21.0})}))
+        out.append("cut" if held.cut_this_cycle else held.last_held)
+    return [ids for ids, _action in coord.hass.state_listeners], out
+
+
+_zr_bare, _zr_lone = (_zr_replace(_ZR_CELLAR[0], sensor_entity=None), _ZR_CELLAR[1]), {"indoor_temp_entity": None}
+_zr_ears = [
+    _zr_heard(_zr_coord(_ZR_CELLAR, (15.9, 21.5)), ("sensor.cellar", 16.6), ("sensor.cellar", 13.0), ("sensor.indoor", 21.2)),
+    _zr_heard(_zr_coord(_zr_bare, (15.9, 21.5)), ("sensor.indoor", 16.6)),
+    _zr_heard(_zr_coord(_ZR_CELLAR, (15.9, 21.5), **_zr_lone), ("sensor.cellar", 16.6)),
+    _zr_heard(_zr_coord(_zr_bare, (15.9, 21.5), **_zr_lone)), _zr_heard(_zr_coord(()), ("sensor.indoor", 21.6))]
+R.check("the cut-off listens to the first group's own thermometer, with or without an indoor one, and to the indoor one where that group has none or there are no groups",
+        _zr_ears == [([["sensor.cellar"]], ["cut", None, None]), ([["sensor.indoor"]], ["cut"]), ([["sensor.cellar"]], ["cut"]), ([], [None]),
+                     ([["sensor.indoor"]], ["cut"])], str(_zr_ears))
+_zr_stats = [_zr_coord((_zr_replace(_ZR_CELLAR[0], sensor_entity="climate.cellar"), _ZR_CELLAR[1]), (15.9, 21.5)) for _ in range(2)]
+_zr_stats[1].hass.config = SimpleNamespace(units=SimpleNamespace(temperature_unit="°F"))
+_zr_stat = [_zr_heard(c, *(("climate.cellar", at) for at in temps)) for c, temps in zip(_zr_stats, ((16.6, 13.0, None, 99.0), (61.9, 55.4)))]
+R.check("a first group on a thermostat is cut by the thermostat's own temperature as by a sensor's, in the instance's unit, and not without one",
+        _zr_stat == [([["climate.cellar"]], ["cut", None, None, None]), ([["climate.cellar"]], ["cut", None])], str(_zr_stat))
+_zr_moved = _zr_heard(_zr_coord(_ZR_CELLAR, (15.9, 21.5)), ("sensor.cellar", 16.6), then=(_zr_replace(_ZR_CELLAR[0], sensor_entity="sensor.cellar2"), _ZR_CELLAR[1]))
+R.check("a first group on another thermometer drops the old one at the next cycle", _zr_moved == ([["sensor.cellar2"]], [None]), str(_zr_moved))
+_zr_far = {"room_temp_trajectory": [20.0], "upper_temp_trajectory": [20.5], "lower_temp_trajectory": [19.5]}  # with groups, the first two
+_zr_low = []
+for _zr_groups, _zr_temps in ((_ZR_THREE, {"a": [20.5], "b": [18.2, 18.4], "c": [3.0]}), (_ZR_THREE, {"a": [20.5], "b": [20.2], "c": [3.0]}), (_ZR_THREE[::2], {"a": [20.5], "c": [19.5]}), ((), {})):
+    _zr_far["zone_temps"], _zr_params = _zr_temps, _zr_coord(_zr_groups)._ctx._thermal_params
+    _zr_low.append(_zr_cm._sim_coldest(SimpleNamespace(**_zr_far), *[_zr_params][:_zr_cm._sim_coldest.__code__.co_argcount - 1]))
+R.check("a what-if's coldest figure is the coldest of the heated groups, never the unheated store, and without groups of both floors and the room",
+        _zr_low == [18.2, 20.2, 20.5, 19.5], str(_zr_low))
+_zr_floor_cfg = {"two_zone_mode": "on", "upper_floor_heat_loss": 0.12, "lower_floor_heat_loss": 0.18}
+_zr_house = [_zr_coord(groups, zones, **more) for groups, zones, more in (
+    ((), None, {}), ((_zr_one,), (21.5,), {}), ((), None, _zr_floor_cfg), (_ZR_THREE, _ZR_WARM, _zr_floor_cfg))]
+_zr_kw = [round(c._space_demand_kw(), 6) for c in _zr_house]
+R.check("the standing loss is the whole house's: its one figure, its two floors' or its groups', which take the floors' sum",
+        _zr_kw == [3.3, 3.3, 4.95, 4.95], str(_zr_kw))
+
+
+def _zr_flow(coord):
+    """(refused a flow target for the valve, the supply's fold past its valve gate) of ``coord``."""
+    held, past = {}, []
+    with _zr_mock.patch.object(_zr_cm, "log_held", lambda _c, key, on, *_a: held.setdefault(key, on) or True), \
+            _zr_mock.patch.object(_zr_cm, "_space_let_go", lambda _c: False), _zr_mock.patch.object(_zr_cm, "_cop_fold_blocked", lambda _c: False), \
+            _zr_mock.patch.object(_zr_cm, "_store_admitted", lambda *_a: False), _zr_mock.patch.object(_zr_cm, "_space_evidence", lambda *_a, **_k: None), \
+            _zr_mock.patch.object(_zr_cm.heat_energy, "meter_of", lambda _c: SimpleNamespace(attribution=lambda _s: SimpleNamespace(space=1.0, dhw=0.0))), \
+            _zr_mock.patch.object(coord, "_learning_frozen", lambda *_a, **_k: past.append(True) or "held"):
+        _asyncio.run(coord._command_valve_target())
+        coord._flow_bias.last_supply_c = 35.0
+        _zr_cm._fold_flow_lift(coord, (2.0, 0.0))
+    return held.get("valve_flow_needs_two_zone"), past == [True]
+
+
+_ZR_VALVE = {"mixing_valve_mode": "smart_write", "mixing_valve_write_entity": "number.valve", "mixing_valve_write_target_kind": "flow"}
+_zr_flows = [_zr_flow(_zr_coord(groups, zones, **{**_ZR_VALVE, **more})) for groups, zones, more in (
+    ((), None, {}), ((_zr_one,), (21.5,), {}), ((), None, _zr_floor_cfg), (_ZR_THREE[:2], (21.5, 21.5), {}),
+    ((), None, {"mixing_valve_write_target_kind": "indoor"}), ((), None, {"mixing_valve_mode": "none"}))]
+R.check("a valve takes a flow target, and its supply teaches the curve, from two zones on: two floors or two groups, not one group",
+        _zr_flows == [(True, False), (True, False), (False, True), (False, True), (False, False), (None, True)], str(_zr_flows))
+_zr_kinds = [(p.two_floors, p.several_zones, p.nzone_active) for p in (_zr_coord(g, **m)._ctx._thermal_params for g, m in (
+    ((), {}), ((), _zr_floor_cfg), ((_zr_one,), {}), ((_zr_one,), _zr_floor_cfg), (_ZR_THREE, _zr_floor_cfg)))]
+R.check("a house runs its two floors only while it stores no groups",
+        _zr_kinds == [(False, False, False), (True, True, False), (False, False, True), (False, False, True), (False, True, True)], str(_zr_kinds))
+
+
+async def _zr_reset(coord):
+    """The settings a factory reset would write for ``coord``."""
+    kept = []
+
+    async def _rewrite(_coord, _voided, settings):
+        kept.append(settings)
+        return False
+    with _zr_mock.patch.object(_zr_cm, "_async_rewrite_entry", _rewrite):
+        await _zr_cm.async_factory_reset(coord, _zr_cm.FACTORY_RESET_SCOPES[0])
+    return kept[0]
+
+
+_zr_modes = [{**d, **o}.get("two_zone_mode") for d, o in (_asyncio.run(_zr_reset(c)) for c in _zr_house)]
+R.check("a factory reset of a house of groups keeps its two floors, from which the groups' losses are taken",
+        _zr_modes == ["off", "off", "on", "on"], str(_zr_modes))
+_ca_dt.freeze(None)
+
+
+async def _zr_solved(_hass, _optimizer, inputs):
+    """A plan that heats from its first step, in place of the solve."""
+    return _r11ar_plan("ssssssss", inputs.start_time)
+
+
+async def _zr_calls(groups):
+    """Every entity a call reached through a cycle, a cut, a reload's unload and the end of its grace; the groups that ran."""
+    with _zr_mock.patch.object(_zr_cm, "_await_optimize", _zr_solved):
+        hass, entry, coord, _landed = await _lc_setup(zone_groups=_zr_zg.serialize_zone_groups(groups))
+        await coord._async_update_data()
+    await _rb_or.async_arm(hass, entry, coord.effective_config, _ca_pa.ROW)
+    await _lc_cut(hass, entry, coord)
+    await _lc_unload(hass, entry, final=False)
+    await _rb_or.async_expire(hass, entry)
+    named = [(call[2] or {}).get("entity_id") for call in hass.services.calls]
+    return {e for one in named for e in (one if isinstance(one, list) else [one])}, coord._ctx._thermal_params.zone_groups
+
+
+_zr_slots = tuple(_zr_replace(g, actuation_slot=_zr_zg.ZoneActuationSlot((f"climate.{g.group_id}",), (f"valve.{g.group_id}",), "climate"))
+                  for g in _ZR_THREE)
+(_zr_reached, _zr_stored), (_zr_plain, _) = _lc_run(_zr_calls(_zr_slots)), _lc_run(_zr_calls(_ZR_THREE))
+R.check("a house whose groups store thermostats and valves writes to the heat pump alone, through a cycle, a cut, an unload and its grace",
+        _zr_stored == _zr_slots and "switch.hp" in _zr_reached and not {e for e in _zr_reached if e and e.startswith(("climate.", "valve."))}
+        and _zr_reached == _zr_plain, str(_zr_reached))
 
 R.section("R12-SEAM-actuation-release-F: what a let-go writes, and what it does not")
 
@@ -6378,7 +7184,8 @@ def _rf_rooms_on(temps, zones=1, problem=None, floor=20.0):
         try:
             await coord._update_current_state()
             _rf_rooms.record(coord, [_rf_rooms.RoomReading(f"sensor.r{i}", t, problem=problem) for i, t in enumerate(temps)])
-            coord._delivered_floor = lambda _now: floor
+            coord._floor_rails = lambda _now, listed=(): _zr_cm.pump_schedule.floor_rails(
+                coord._ctx._thermal_params, coord._ctx._current_state, (floor,), listed)
             await coord._async_drive_pumps()
         finally:
             _ca_dt.freeze(None)

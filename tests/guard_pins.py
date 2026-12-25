@@ -448,7 +448,7 @@ def _gchv_night_mode_pins() -> dict[str, bool]:
                 params=NS(min_electrical_power=0.4),
                 curve_flow_temp=lambda _o: 34.2,
             )
-            self._thermal_params = NS(dhw_setpoint=48.0, dhw_max_temp=48.0)
+            self._thermal_params = NS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0)
             self._current_state = NS(outdoor_temperature=2.0)
             self.entry = FakeEntry(entry_id=f"gp{next(ids)}")
             self.hass.states.set(flag, FakeState("off"))
@@ -7317,7 +7317,7 @@ def _mpc_floor_hold(tank_c):
     host = SimpleNamespace(
         _thermal_params=ThermalParameters(dhw_enabled=True, dhw_min_temp=45.0, two_zone_enabled=False),
         _current_state=SimpleNamespace(dhw_temperature=tank_c, room_temperature=21.0),
-        _delivered_floor=lambda now: 19.0)
+        _floor_rails=lambda now: [(21.0, 19.0)])
     return _MPC._guard_floor_hold(host)
 
 
@@ -7431,7 +7431,7 @@ def _mpc_room_leads(step_minutes, trajectory, two_zone=False):
         # A configured indoor sensor: learner_room_unread answers None, so no partial-room freeze withholds a lead.
         _config={coordinator_mod.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor"},
         _opt_config=SimpleNamespace(time_step_minutes=step_minutes),
-        _thermal_params=SimpleNamespace(two_zone_enabled=two_zone),
+        _thermal_params=SimpleNamespace(two_floors=two_zone),
         _file_dhw_lead_predictions=lambda result, when, dt_h: None,
         _accuracy=SimpleNamespace(draw=None, note_promise=lambda *a: None,
                                   note_lead_prediction=lambda when, lead, v: filed.append((lead, v))))
@@ -7459,7 +7459,7 @@ def _mpc_next_room(step_minutes, interval_minutes, trajectory):
     host = SimpleNamespace(_mode=coordinator_mod.MODE_AUTO, _optimization_result=result, _sysid=coordinator_mod.SystemIdentification(),
                            _config=SimpleNamespace(optimization_interval=interval_minutes),
                            _opt_config=SimpleNamespace(time_step_minutes=step_minutes),
-                           _thermal_params=SimpleNamespace(two_zone_enabled=False))
+                           _thermal_params=SimpleNamespace(two_floors=False))
     with mock.patch.object(coordinator_mod.boost, "space_boost_active", lambda coord: False):
         return _MPC._predicted_next_room_temp(host)
 

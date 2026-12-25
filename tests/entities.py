@@ -4521,7 +4521,7 @@ def _p2_registry(sources):
                      "publishes the spec text and the per-window stats; no instant",
                  "coordinator.py::HeatPumpOptimizerCoordinator.configured_dhw_windows":
                      "formats the configured spec for display; no instant",
-                 "optimizer.py::_dhw_resolved_publish":
+                 "published_plan.py::_resolved_windows":
                      "formats the resolved day spec for the card; no instant",
              }),
         # D7-s3-04 (R11-SEAM-kernel-step): the heat that warms a litre of
@@ -5137,7 +5137,7 @@ _FW_DISPOSITIONS = {
         "publishes the per-window stats; no instant",
     "coordinator.py::HeatPumpOptimizerCoordinator.configured_dhw_windows -> format_windows":
         "formats the configured spec for display; no instant",
-    "optimizer.py::_dhw_resolved_publish -> format_resolved_day_spec":
+    "published_plan.py::_resolved_windows -> format_resolved_day_spec":
         "formats the resolved day spec for the card; no instant",
 }
 
@@ -5708,6 +5708,8 @@ P6_UPSTREAM_PROBES = {
     "TEMPERATURE_DELTA",
     # HomeAssistant core and EntityRegistry Entry attributes probed by scenario_offer.
     "config_entries", "is_running", "entity_category", "config_entry_id",
+    # scipy's OptimizeResult: the evaluations a run used, read by the solver's work limit.
+    "nfev",
 }
 #: Home Assistant's own climate presets (climate/const.py PRESET_*), which the
 #: climate component translates and icons itself.
@@ -16157,20 +16159,10 @@ _FAM_ROWS = [
     for _plat, _ents in _ENTITY_STRINGS.items()
     for _key in _ents
 ]
-_FAM_SV_TAIL = str.maketrans({"å": "z\u0001", "ä": "z\u0002", "ö": "z\u0003"})
-_FAM_NO_TAIL = str.maketrans({"æ": "z\u0001", "ø": "z\u0002", "å": "z\u0003"})
-_FAM_COLLATION = {
-    "en": lambda _n: _n.casefold(),
-    "sv": lambda _n: _n.casefold().translate(_FAM_SV_TAIL),
-    # DIN 5007-1, the order HA's de frontend gives: an umlaut sorts as its
-    # base vowel (casefold already folds ß to ss).
-    "de": lambda _n: _n.casefold().translate(str.maketrans("äöü", "aou")),
-    # The Finnish alphabet ends z, å, ä, ö (as Swedish); Norwegian and Danish
-    # end z, æ, ø, å.
-    "fi": lambda _n: _n.casefold().translate(_FAM_SV_TAIL),
-    "nb": lambda _n: _n.casefold().translate(_FAM_NO_TAIL),
-    "da": lambda _n: _n.casefold().translate(_FAM_NO_TAIL),
-}
+_ARCH_AUDIT_DIR = str(Path(__file__).resolve().parent.parent / "tools" / "audit")
+if _ARCH_AUDIT_DIR not in sys.path:
+    sys.path.insert(0, _ARCH_AUDIT_DIR)
+from archscore.metrics.family_splits import COLLATION as _FAM_COLLATION  # noqa: E402
 R.check(
     "every shipped language has a collation for the family check",
     set(_FAM_COLLATION) == set(SHIPPED_LANGS),
@@ -19998,7 +19990,7 @@ def _gl_auto_lease() -> tuple[bool, str]:
         seconds, rolling = Path(td) / "c.run", Path(td) / "d.run"
         scoped.write_text("tests/entities.py\n")
         stress.write_text("tests/entities.py\ntests/stress.py\n")
-        seconds.write_text("tests/structure.py\n")
+        seconds.write_text("tests/open_meteo.py\n")
         rolling.write_text("tests/rolling.py\n")
         need = [_gate_lock.needs_lease(s)
                 for s in ("", str(stress), str(scoped), str(seconds), str(rolling))]

@@ -72,7 +72,7 @@ class Pump:
                         "compressor_freq_sensor": "sensor.freq",
                         "mode_leg_heat_min_minutes": heat, "mode_leg_dhw_min_minutes": dhw}
         self.plan = plan
-        self.params = SimpleNamespace(dhw_setpoint=48.0, dhw_max_temp=60.0, dhw_cycle_temp=None,
+        self.params = SimpleNamespace(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, dhw_cycle_temp=None,
                                       min_electrical_power=1.0, max_electrical_power=5.0)
         self.entry = FakeEntry(entry_id=f"ml{id(self)}")
         self.attached = False

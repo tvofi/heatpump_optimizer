@@ -194,14 +194,14 @@ def dhw_heat_cap_kw(full_kw: Any, temp_c: Any, offset_k: float, ceiling_c: float
 
 
 def tank_charge_rate(
-    p: ThermalParameters, dT_buf: Any, pump_kw: Any, T_buf: Any, c_buf: float, dt_hours: float,
+    p: ThermalParameters, dT_buf: Any, pump_kw: Any, T_buf: Any, c_buf: float, dt_hours: float, flow_c: float,
     crossed_kw: Any = None,
 ) -> tuple[Any, Any]:
     """The valved tank's rate under its two ceilings, K/h, and the heat they
     refuse, kW: the one clamp of every throttled step, scalar or batch.
 
     All heat stops at ``buffer_max_temp``. The pump's part, ``pump_kw``, also
-    stops at its maximum outlet; what warms the tank without it (a wood fire, a
+    stops at ``pump_heat_stop_c``, ``flow_c`` the water the valve mixes this step; what warms the tank without it (a wood fire, a
     combi store's hot-water side) does not. Of the pump's heat,
     ``crossed_kw`` has left ``dT_buf`` for a joined wood tank and is not this
     tank's to refuse. Only the charging direction is
@@ -209,9 +209,10 @@ def tank_charge_rate(
     never deleted."""
     per_hour = max(dt_hours, 1e-6)
     dT_cap = np.maximum(0.0, p.buffer_max_temp - T_buf) / per_hour
-    if p.pump_max_outlet_c is not None:
+    stop = p.pump_heat_stop_c(flow_c)
+    if stop is not None:
         kept_kw = pump_kw if crossed_kw is None else pump_kw - crossed_kw
-        dT_cap = np.minimum(dT_cap, np.maximum(dT_buf - kept_kw / c_buf, (p.pump_max_outlet_c - T_buf) / per_hour))
+        dT_cap = np.minimum(dT_cap, np.maximum(dT_buf - kept_kw / c_buf, (stop - T_buf) / per_hour))
     return np.minimum(dT_buf, dT_cap), np.maximum(0.0, dT_buf - dT_cap) * c_buf
 
 
@@ -344,7 +345,7 @@ def single_valve_rates(
     when colder), the draw is bounded by the energy the tank holds above
     the slab, and the ``buffer_max_temp`` clamp books what it refuses.
     ``pump_kw`` is the pump's part of ``thermal_power`` (all of it when not
-    given), which its maximum outlet limits too (:func:`tank_charge_rate`).
+    given), which its own limit stops too (:func:`tank_charge_rate`).
     """
     ua = valve_ua(p)
     c_buf = buffer_capacity(p)
@@ -368,7 +369,7 @@ def single_valve_rates(
         )
     dT_buf = (thermal_power - q_slab - q_buf_loss) / c_buf
     dT_buf, refused = tank_charge_rate(
-        p, dT_buf, thermal_power if pump_kw is None else pump_kw, T_buf, c_buf, dt_hours)
+        p, dT_buf, thermal_power if pump_kw is None else pump_kw, T_buf, c_buf, dt_hours, flow_set)
     # Off, the slab gets the store's draw exactly as before the source existed.
     q_emitted = q_slab + source_kw if lifted else q_slab
     return q_emitted, dT_buf, refused, source_kw

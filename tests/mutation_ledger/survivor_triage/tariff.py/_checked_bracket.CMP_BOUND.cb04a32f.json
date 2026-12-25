@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/tariff.py:_checked_bracket CMP_BOUND cb04a32f",
+  "old": "        cell = min(max(int(np.count_nonzero(sums > 0)) - 1, 0), 63)",
+  "reason": "Equivalent in every answer (`cell = min(max(int(np.count_nonzero(sums >= 0)) - 1, 0), 63)`): A level that reads exactly the count moves the grid by one cell. The levels told only spare readings: an end is used only where the weights read clear of the count there, whatever led to it, and every midpoint past it takes that side with or without a reading. Measured by running the changed function beside the real one on 400 batches (2 to 39 windows, 1 to 11 rows, every count, apart, tied and with an empty row): no answer differs in a bit.",
+  "verdict": "equivalent"
+}
