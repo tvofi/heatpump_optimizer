@@ -55,6 +55,167 @@ from heatpump_optimizer.thermal_model import ThermalModel, ThermalState
 
 R = Results("Feature modules: the inputs seam")
 
+import asyncio
+from types import SimpleNamespace
+
+from heatpump_optimizer import quick_setup as _ba_qs
+
+
+def _ba_say(ask, *args):
+    """What ``ask`` answers, a coroutine run to its end, or the name of what stopped it."""
+    try:
+        got = ask(*args)
+        return asyncio.run(got) if asyncio.iscoroutine(got) else got
+    except Exception as err:  # noqa: BLE001 - a stop is an answer here, and never the right one
+        return f"stopped: {type(err).__name__}: {err}"
+
+
+def _ba_table(name, ask, *rows):
+    """One check over ``(arguments, wanted)`` rows; the rows that read otherwise are its detail."""
+    wrong = [(args, got, want) for args, want in rows for got in (_ba_say(ask, *args),) if repr(got) != repr(want)]
+    R.check(name, not wrong, repr(wrong)[:300])
+
+
+def _ba_later(answer):
+    """A coroutine function that answers what ``answer`` does."""
+    async def later(*args, **kwargs):
+        return answer(*args, **kwargs)
+    return later
+
+
+R.section("Batch D: what an answer of the quick setup writes over a stored house")
+
+_ba_volume, _ba_wood = _br_const.CONF_BUFFER_TANK_VOLUME, _br_const.CONF_WOOD_TANK_VOLUME
+_ba_top, _ba_bottom = _ba_qs.WOOD_PROBES
+_ba_hot = {_br_const.CONF_DHW_ENABLED: True}
+_ba_wooden = {**_ba_hot, _ba_wood: 750.0, _ba_top: "sensor.top"}
+
+
+def _ba_changed(current, **answers):
+    return _ba_qs.changed_answers({**_ba_qs.suggested_answers(current), _ba_top: current.get(_ba_top), **answers}, current)
+
+
+_ba_table("a tank's answer is written where it differs from the stored house, as a store or the small default; the same answer writes nothing",
+          lambda current, field, answer: _ba_changed(current, **{field: answer}),
+          ((_ba_hot, "dhw_tank", False), {"dhw_enabled": False}), ((_ba_hot, "dhw_tank", True), {}),
+          ((_ba_hot, "buffer_tank", True), {_ba_volume: 500.0}), (({**_ba_hot, _ba_volume: 750.0}, "buffer_tank", True), {}),
+          (({**_ba_hot, _ba_volume: 750.0}, "buffer_tank", False), {_ba_volume: _br_const.DEFAULT_BUFFER_TANK_VOLUME}))
+_ba_table("a no to the wood tank clears what is stored of it, a yes keeps it or gives it the default volume, and a probe left out is cleared alone",
+          lambda current, answers: _ba_changed(current, **answers),
+          ((_ba_wooden, {"wood_buffer_tank": False}), {_ba_wood: None, _ba_top: None}), ((_ba_wooden, {"wood_buffer_tank": True}), {}),
+          ((_ba_hot, {"wood_buffer_tank": True}), {_ba_wood: _br_const.DEFAULT_WOOD_TANK_VOLUME}), ((_ba_hot, {"wood_buffer_tank": False}), {}),
+          ((_ba_wooden, {"wood_buffer_tank": True, _ba_top: None}), {_ba_top: None}))
+
+
+def _ba_reanswered(submitted, current=_ba_wooden):
+    """None for a submit that writes nothing, else whether the hot water's flag is derived, and the changed answers."""
+    got = _ba_qs.reanswer(submitted, current, _br_cf._QUESTIONNAIRE_DEFAULTS, lambda one, other: one == other)
+    return got and ("dhw_enabled" in got[0], got[1])
+
+
+_ba_table("a page sent back as shown writes nothing; a changed answer is written, the hot water's only where it is the one changed",
+          _ba_reanswered, (({},), None), (({"dhw_tank": True, _ba_top: "sensor.top"},), None),
+          (({"dhw_tank": False, _ba_top: "sensor.top"},), (True, {"dhw_enabled": False})), (({"buffer_tank": True, _ba_top: "sensor.top"},), (False, {_ba_volume: 500.0})),
+          (({"heated_area_m2": 91.0},), (False, {})), (({"dhw_tank": True},), (False, {_ba_top: None})))
+
+R.section("Batch D: which page a flow shows next, and what an option page saves")
+
+_ba_token, _ba_price, _ba_source = _br_const.CONF_TIBBER_TOKEN, _br_const.CONF_PRICE_ENTITY, _br_const.CONF_PRICE_SOURCE
+
+
+def _ba_flow(stored=None):
+    """A setup flow, of a stored entry where ``stored`` is its data."""
+    flow = _br_cf.HeatPumpOptimizerConfigFlow()
+    flow.hass = FakeHass()
+    flow._reconfigure_entry = None if stored is None else SimpleNamespace(data=stored, options={"b": 2})
+    return flow
+
+
+def _ba_keys(schema):
+    return [str(getattr(key, "schema", key)) for key in schema.schema]
+
+
+_ba_table("the first screens' fields are the weather, both price sources and the sensors, and none of the building's",
+          lambda key: key in _ba_keys(_br_cf._first_screen_schema(FakeHass())), ((_br_const.CONF_WEATHER_ENTITY,), True), ((_ba_token,), True),
+          ((_ba_price,), True), ((_br_const.CONF_INDOOR_TEMP_ENTITY,), True), ((_br_const.CONF_HEATED_AREA,), False))
+
+
+async def _ba_after_user(source):
+    page = await _ba_flow().async_step_user({"name": "House", _ba_source: source})
+    return page["step_id"], _ba_keys(page["data_schema"])
+
+
+_ba_table("the page after the first is the chosen price source's own, and asks for that source's field",
+          _ba_after_user, (("tibber",), ("price_tibber", [_ba_token])), ((_br_const.PRICE_SOURCE_ENTITY,), ("price_sensor", [_ba_price])))
+_ba_table("a flow over a stored entry has that entry's answers, and a fresh one none",
+          lambda stored: _ba_flow(stored)._reconfigured, (({"a": 1, "b": 1},), {"a": 1, "b": 2}), ((None,), {}))
+
+
+async def _ba_priced(submit, error, stored=None):
+    """The fields and the refusal a price page shows, or the answers it hands on."""
+    flow, real = _ba_flow(stored), _br_cf.scenario_offer.after_user_step
+    flow._first_screen = {"name": "House"}
+    _br_cf.scenario_offer.after_user_step = _ba_later(lambda _flow, answers: answers)
+    try:
+        page = await flow._price_page("price_tibber", _ba_token, _ba_price, submit, error)
+    finally:
+        _br_cf.scenario_offer.after_user_step = real
+    return (_ba_keys(page["data_schema"]), page["errors"]) if "errors" in page else page
+
+
+_ba_table("a price page goes on once its answer is accepted, comes back with a refusal, and shows the other source's field only where that one is stored",
+          _ba_priced, ((None, None), ([_ba_token], {})), (({_ba_token: "t"}, None), {"name": "House", _ba_token: "t"}),
+          (({_ba_token: "t"}, "cannot_connect"), ([_ba_token], {_ba_token: "cannot_connect"})),
+          ((None, None, {_ba_price: "sensor.p"}), ([_ba_token, _ba_price], {})), ((None, None, {_ba_token: "t"}), ([_ba_token], {})))
+
+
+async def _ba_overview(step, flow):
+    """What the overview page is asked to show, and whether as the last one."""
+    real = _br_cf._setup_overview_form
+    _br_cf._setup_overview_form = _ba_later(lambda _flow, data, last_step=None: (data, last_step))
+    try:
+        return await step(flow, None)
+    finally:
+        _br_cf._setup_overview_form = real
+
+
+_ba_options = _br_cf.HeatPumpOptimizerOptionsFlow
+_ba_table("the overview shows the setup's answers as its last page, and the stored house among the options",
+          _ba_overview, ((_br_cf.HeatPumpOptimizerConfigFlow.async_step_setup_overview, SimpleNamespace(_data={"a": 1})), ({"a": 1}, True)),
+          ((_ba_options.async_step_setup_overview, SimpleNamespace(_current={"a": 1})), ({"a": 1}, None)))
+_ba_table("an option page says its own figures from the stored house, and one without figures says none",
+          lambda figures: _br_cf._registry_step("grid", figures)(SimpleNamespace(
+              hass="hass", _current={"a": 1}, _shown=lambda current: {**current, "shown": True},
+              _page=_ba_later(lambda step, submit, placeholders: (step, submit, placeholders))), {"x": 1}),
+          ((None,), ("grid", {"x": 1}, None)), ((lambda hass, shown: (hass, shown),), ("grid", {"x": 1}, ("hass", {"a": 1, "shown": True}))))
+
+
+def _ba_quick(submit):
+    """Where a submit of the quick setup over a house with hot water ends."""
+    return _ba_options.async_step_quick_setup(SimpleNamespace(
+        _current=_ba_hot, _save=lambda options: ("closed", options), _parent_menu=_ba_later(lambda step: ("menu", step)),
+        _save_or_menu=_ba_later(lambda written, answered: ("saved", written.get(_br_const.CONF_AFTER_SAVE), answered))), submit)
+
+
+_ba_close = {_br_const.CONF_AFTER_SAVE: _br_const.AFTER_SAVE_CLOSE}
+_ba_table("a changed quick setup is saved with the choice of what comes after; an unchanged one saves nothing and closes or goes back as chosen",
+          _ba_quick, (({"dhw_tank": False, **_ba_close},), ("saved", _br_const.AFTER_SAVE_CLOSE, {"dhw_enabled": False})),
+          (({"dhw_tank": False},), ("saved", None, {"dhw_enabled": False})), (({"dhw_tank": True, **_ba_close},), ("closed", {})),
+          (({"dhw_tank": True},), ("menu", "quick_setup")))
+_ba_table("a figure is the same setting whatever type a form gives it, and a switch is never the same as a number",
+          _br_cf._same_setting, ((21.0, 21), True), (("a", "a"), True), (("21", 21), True), ((21.0, 22), False), ((True, True), True), ((True, 1), False))
+_ba_grid = next(iter(_br_cf.grid_fee.SWEDEN_CATALOG))
+_ba_table("a grid company's rules are written when it is chosen; one that was chosen already leaves the typed rules alone",
+          lambda chosen, stored: _br_cf._apply_dso_catalog({_br_const.CONF_DSO_PRODUCT: chosen, _br_const.CONF_GRID_FEE_RULES: "typed"}, {}, stored)[
+              _br_const.CONF_GRID_FEE_RULES] == "typed",
+          ((_ba_grid, {}), False), ((_ba_grid, {_br_const.CONF_DSO_PRODUCT: _ba_grid}), True), (("none", {}), True))
+_ba_table("a transfer fee under zero is refused on its own field, and one at zero is taken",
+          lambda rules: _ba_options._grid_fee_errors(SimpleNamespace(hass=FakeHass()), {_br_const.CONF_GRID_FEE_RULES: rules}, {}),
+          (("= -0.1",), {_br_const.CONF_GRID_FEE_RULES: "grid_fee_rules_negative"}), (("= 0",), {}), (("",), {}))
+_ba_table("a page shows the stored house with the currency the running entry took, and none before it runs",
+          lambda running: _ba_options._shown(SimpleNamespace(_entry=SimpleNamespace(runtime_data=running)), {"a": 1}),
+          ((SimpleNamespace(currency="NOK"),), {"a": 1, _br_cf.ADOPTED_KEY: "NOK"}), ((None,), {"a": 1, _br_cf.ADOPTED_KEY: None}))
+
 
 def _og_put(base, value, declared, step):
     """What the field's grid makes of ``value``, or the name of what stopped it."""
