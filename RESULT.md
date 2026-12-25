@@ -98,7 +98,7 @@ expected scripts:
 090-Show-the-roster-sync-reconciler-refusing-its-own-fixtures rc=0 seconds=2
 091-Show-the-twin-run-reader-refusing-its-own-fixtures rc=0 seconds=0
 092-Show-the-seat-venv-recipe-refusing-its-own-fixtures rc=0 seconds=1
-093-Show-the-gh-call-log-shim-refusing-its-own-fixtures NOT RUN YET
+093-Show-the-gh-call-log-shim-refusing-its-own-fixtures rc=0 seconds=9
 094-Show-the-cloud-setup-profile-refusing-its-own-fixtures NOT RUN YET
 095-Show-the-state-doc-writer-refusing-its-own-fixtures NOT RUN YET
 096-Show-the-outside-contributor-contract-tools-pr-outside-py-refusing-its NOT RUN YET
