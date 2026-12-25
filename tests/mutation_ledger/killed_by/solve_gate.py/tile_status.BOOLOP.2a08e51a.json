@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/solve_gate.py:tile_status BOOLOP 2a08e51a",
+  "killed_by": "tests/features_plan.py",
+  "old": "    if not (enabled and gate.slow):",
+  "reason": "Recorded by the R12-CLASS-CLOSE-PRODUCT part 2 fixer (tests/features_plan.py, its header and the R12-CLASS-CLOSE-PRODUCT section, to the first red): BOOLOP (`if not (enabled or gate.slow):`) took it from rc=0 to rc=1."
+}

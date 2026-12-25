@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/whatif.py:fuse_advice_stands RETURN_DEL a04f3c24",
+  "killed_by": "tests/features_plan.py",
+  "old": "    return at is not None and (at.year, at.month) == (now.year, now.month) and utc_elapsed_seconds(now, at) < days * 24 * 3600.0",
+  "reason": "Recorded by the R12-CLASS-CLOSE-PRODUCT part 2 fixer (tests/features_plan.py, its header and the R12-CLASS-CLOSE-PRODUCT section, to the first red): RETURN_DEL (`pass`) took it from rc=0 to rc=1."
+}

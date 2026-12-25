@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._maybe_run_fuse_advisor BOOLOP 4bb3ec66",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "        if whatif.fuse_advice_stands(self._fuse_advisor, self._fuse_advisor_at and dt_util.as_local(self._fuse_advisor_at), dt_util.as_local(now)) or (turn := solve_gate.admit_background(solve_gate.gate_for(self), \"fuse\")) is None:  # D9-s1-02",
+  "reason": "Recorded by the R12-CLASS-CLOSE-PRODUCT part 2 fixer (tests/typing_ruler.py, --mypy): BOOLOP (`if whatif.fuse_advice_stands(self._fuse_advisor, self._fuse_advisor_at or dt_util.as_local(self._fuse_advisor_at), dt_util.as_local(now)) or (turn := solve_gate.admit_background(solve_gate.gate_for(self), \"fuse\")) is None:  # D9-s1-02`) took it from rc=0 to rc=1."
+}

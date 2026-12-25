@@ -842,6 +842,9 @@ the savings page's empty text all read "Waiting for the first plan." When there 
 to do: the plan is already as cheap as your settings allow." While
 the monthly savings sensor is unavailable, the savings page says that.
 
+On a device too slow to calculate the price of a degree after every plan, the row says
+when its figure was calculated, or that it is being calculated.
+
 **More advice, once turned on** offers the price of a degree (while its tiles are off), wood-stove timing,
 fuse size and compressor frequency. These advisors are off by default, so the card never
 reads their advice. A row goes once its advisor is there (for the fuse size,
