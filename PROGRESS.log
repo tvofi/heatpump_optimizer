@@ -1,3 +1,4 @@
 1798204778 INIT r12-ciproxy-d2-abl-late
 1798204783 CKPT checked out c158aae3 detached; reading d2_late/run.sh abl branch snapshot 668b13970dc6
 1798204793 HB waits for done-ciproxy-abl
+1798205066 HB waits for done-ciproxy-abl
