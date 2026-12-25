@@ -27,7 +27,7 @@ expected scripts:
 019-Show-the-loop-ledger-reading-unread-on-an-empty-or-partial-ledger-and- rc=0 seconds=29
 020-Show-field-coverage-refusing-each-shape-it-exists-to-refuse rc=0 seconds=21
 021-Show-the-product-page-s-day-generator-holding-its-planner-invariants rc=0 seconds=0
-022-Show-the-comment-poster-refusing-every-body-it-cannot-vouch-for NOT RUN YET
+022-Show-the-comment-poster-refusing-every-body-it-cannot-vouch-for rc=0 seconds=0
 023-Show-the-record-predicate-sweep-refusing-its-own-perturbations NOT RUN YET
 024-Show-the-push-script-s-decisions-refusing-their-own-fixtures NOT RUN YET
 025-Show-the-App-push-refusing-its-own-fixtures NOT RUN YET
