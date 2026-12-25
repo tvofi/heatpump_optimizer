@@ -29,3 +29,4 @@
 1798187012 HB alive
 1798187321 CKPT entities finishing, handoff next snapshot 282edab03470
 1798187484 HB DONE head 91bcdd3a88a37f43c74eae47fb61e79e91e60de4 at handoff/gov-merge-classes, body 8a8a9f3f8239119ef2ccffc92d991d42a435cbf3. Two owner questions in the body: exempt merge classes (D13-s1-04) and the ruleset switch-off (#4645). handoff-wip/gov-merge-classes-body is a stale refused body, superseded
+1798187487 DONE finished
