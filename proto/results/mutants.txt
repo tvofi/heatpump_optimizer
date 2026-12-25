@@ -1,0 +1,6 @@
+killed   statesOf returns nothing | 0 failed []
+killed   storedPositions ignores the store | 6 failed ['FAIL  a published position moves the box it names']
+SURVIVED send swallows the refusal | 0 failed []
+SURVIVED laneHit gives a time off the lanes | 0 failed []
+killed   pressedDraft does not read the fields | 19 failed ['FAIL  it sends every setting that was changed']
+SURVIVED pressedDraft lets the press travel | 0 failed []

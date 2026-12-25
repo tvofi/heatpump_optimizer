@@ -1,0 +1,40 @@
+# k6.py
+== cuts_fine.txt 24035
+fcaf976167 6 11 modules 1 lines 637 2.7% without strings 637 ['layout-editor']
+0f2e930cbd 6 6 modules 1 lines 776 3.2% without strings 776 ['setup-page']
+a68c4768dc 2 16 modules 2 lines 6164 25.6% without strings 248 ['idle-why', 'strings']
+31b63d0796 40 137 modules 7 lines 9013 37.5% without strings 3097 ['advisor', 'card', 'config', 'editor', 'plan-source', 'setup-page', 'strings']
+954510d617 42 188 modules 11 lines 12658 52.7% without strings 6742 ['assistant', 'boost', 'card', 'chart', 'editor', 'frame', 'manual-plan', 'savings', 'setup-drawing', 'strings', 'style']
+MEDIAN modules 2 lines 6164 25.6% w/o strings 3.2%
+NULL shuffled: lines median 32.3% 5%..95% 15.1% 42.7% modules 7.0 3 7
+== cuts_coarse.txt 24035
+fcaf976167 6 11 modules 1 lines 870 3.6% without strings 870 ['layout']
+0f2e930cbd 6 6 modules 1 lines 776 3.2% without strings 776 ['setup-page']
+a68c4768dc 2 16 modules 2 lines 6164 25.6% without strings 248 ['idle-why', 'strings']
+31b63d0796 40 137 modules 7 lines 9013 37.5% without strings 3097 ['advisor', 'card', 'config', 'editor', 'plan-source', 'setup-page', 'strings']
+954510d617 42 188 modules 11 lines 12658 52.7% without strings 6742 ['assistant', 'boost', 'card', 'chart', 'editor', 'frame', 'manual-plan', 'savings', 'setup-drawing', 'strings', 'style']
+MEDIAN modules 2 lines 6164 25.6% w/o strings 3.6%
+NULL shuffled: lines median 33.6% 5%..95% 18.2% 45.6% modules 6.0 2 7
+# post.py
+POST HOC without strings: real 776 shuffled median 870 5..95 471 1518 share of shuffles at or below real 0.2625
+lines up to the heading that names the owner: median 388 90% 6417
+# head.py
+distance to a heading if each cut had one: median 101 90% 603 53
+# k4.py seams/cuts_fine.txt
+branches 330 distinct cards 38
+pairs 703 both changed the card 36 conflict single 7 conflict split 7 hunks 83 77 split only [] single only 0
+r12-fix-cycle-mean-draw | r12-card-batch | 7 -> 7 {'what-if': 1, 'strings': 6}
+r12-fix-cycle-mean-draw | r12-process-valve-colour | 7 -> 7 {'what-if': 1, 'strings': 6}
+r12-fix-cycle-mean-draw | r12-fix-card-visual-f | 7 -> 7 {'what-if': 1, 'strings': 6}
+r12-card-batch | r12-fix-m5-card-split-p4 | 18 -> 18 {'values': 1, 'setup-page': 3, 'what-if': 4, 'process-view': 1, 'dialog': 1, 'lanes': 1, 'strings': 6, 'legend': 1}
+r12-card-batch | r12-fix-m5-card-split-p2 | 15 -> 13 {'setup-page': 2, 'what-if': 2, 'dialog': 1, 'lanes': 1, 'strings': 6, 'legend': 1}
+r12-card-batch | r12-fix-m5-card-split-p3 | 18 -> 16 {'setup-page': 3, 'what-if': 4, 'dialog': 1, 'lanes': 1, 'strings': 6, 'legend': 1}
+r12-card-batch | r12-fix-m5-card-split-p1 | 11 -> 9 {'what-if': 2, 'strings': 6, 'identity': 1}
+# k4.py seams/cuts_coarse.txt
+branches 330 distinct cards 38
+# surface.py fine
+landing cut: public 317 0.613 reach median 28 max 87 cycles []
+after moves: 82 statements; public 252 0.487 reach median 26 max 97 cycles []
+# surface.py coarse
+landing cut: public 275 0.532 reach median 33 max 112 cycles []
+after moves: 82 statements; public 208 0.402 reach median 30 max 112 cycles []
