@@ -9,3 +9,4 @@
 1798213475 HB waits for done-whole
 1798213748 HB waits for done-whole
 1798214021 HB waits for done-whole
+1798214147 CKPT DONE ciproxy-cov-4922-95d25817: record on ref ciproxy/cov-4922-95d25817 (head 95d25817). coverage-ratchet passed (COVERAGE RATCHET PASSED). VERDICT PART-PASS: plan held only @coverage and coverage-ratchet as briefed; golden and entities exited 1 inside the measuring step, recorded as-is. snapshot 888ce5690264
