@@ -759,7 +759,8 @@ def _quiet_get(mapping: dict):
     def get_state(entity_id):
         if not isinstance(entity_id, str):
             raise TypeError(entity_id)
-        return mapping.get(entity_id)
+        # The pump is in silent mode: a draw measures the ceiling only then.
+        return mapping.get(entity_id, _PowerState("on", None) if entity_id == "switch.n" else None)
     return get_state
 
 
@@ -834,7 +835,7 @@ def test_quiet_window_arms(R: Results) -> None:
     out_of_range = {
         raw: call(
             _qw.silent_cap_kw,
-            {CONF_POWER_ENTITY: "sensor.hp", CONF_SILENT_MODE_FRACTION: 0.7},
+            {CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: "switch.n", CONF_POWER_ENTITY: "sensor.hp", CONF_SILENT_MODE_FRACTION: 0.7},
             _quiet_get({"sensor.hp": _PowerState(raw, "kW")}),
             5.0,
         )
@@ -847,7 +848,7 @@ def test_quiet_window_arms(R: Results) -> None:
     )
     at_plate = call(
         _qw.measured_ceiling_kw,
-        {CONF_POWER_ENTITY: "sensor.hp"},
+        {CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: "switch.n", CONF_POWER_ENTITY: "sensor.hp"},
         _quiet_get({"sensor.hp": _PowerState("5", "kW")}),
         5.0,
     )
@@ -858,7 +859,7 @@ def test_quiet_window_arms(R: Results) -> None:
     )
     hz_over = call(
         _qw.measured_ceiling_kw,
-        {CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz", CONF_COMPRESSOR_FREQ_MAX_HZ: 100.0},
+        {CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: "switch.n", CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz", CONF_COMPRESSOR_FREQ_MAX_HZ: 100.0},
         _quiet_get({"sensor.hz": _PowerState("150", None)}),
         5.0,
     )
@@ -869,17 +870,17 @@ def test_quiet_window_arms(R: Results) -> None:
     )
     R.check(
         "no state callable and a non-positive nameplate measure nothing",
-        _qw.measured_ceiling_kw({CONF_POWER_ENTITY: "sensor.hp"}, None, 5.0) is None
+        _qw.measured_ceiling_kw({CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: "switch.n", CONF_POWER_ENTITY: "sensor.hp"}, None, 5.0) is None
         and call(
             _qw.measured_ceiling_kw,
-            {CONF_POWER_ENTITY: "sensor.hp"},
+            {CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: "switch.n", CONF_POWER_ENTITY: "sensor.hp"},
             _quiet_get({"sensor.hp": _PowerState("3500", "W")}),
             0.0,
         ) is None,
     )
     odd_id = call(
         _qw.measured_ceiling_kw,
-        {CONF_POWER_ENTITY: 12},
+        {CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: "switch.n", CONF_POWER_ENTITY: 12},
         _quiet_get({}),
         5.0,
     )
@@ -891,6 +892,7 @@ def test_quiet_window_arms(R: Results) -> None:
     hz_zero = call(
         _qw.measured_ceiling_kw,
         {
+            CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: "switch.n",
             CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz",
             CONF_COMPRESSOR_FREQ_MAX_HZ: 120.0,
         },
@@ -906,7 +908,7 @@ def test_quiet_window_arms(R: Results) -> None:
     _hz_number.attributes = {"min": 0.0, "max": 0.0}
     hz_ceiling = call(
         _qw.measured_ceiling_kw,
-        {CONF_COMPRESSOR_FREQ_ENTITY: "number.hz"},
+        {CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: "switch.n", CONF_COMPRESSOR_FREQ_ENTITY: "number.hz"},
         _quiet_get({"number.hz": _hz_number}),
         5.0,
     )
@@ -922,7 +924,7 @@ def test_quiet_window_arms(R: Results) -> None:
         and _qw.silent_cap_kw({CONF_SILENT_MODE_FRACTION: 1.0}, None, 5.0) is None,
     )
     floored = _qw.silent_cap_kw(
-        {CONF_POWER_ENTITY: "sensor.hp", CONF_SILENT_MODE_FRACTION: 0.3},
+        {CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: "switch.n", CONF_POWER_ENTITY: "sensor.hp", CONF_SILENT_MODE_FRACTION: 0.9},
         _quiet_get({"sensor.hp": _PowerState("1000", "W")}),
         5.0,
     )
@@ -1809,8 +1811,8 @@ def test_first_solve_marker(R: Results) -> None:
         f"keys: {[k for k in keys if k in light]}",
     )
     R.check(
-        "marker bound equals the coordinator's update interval and is positive",
-        bound == coord.update_interval.total_seconds() and bound > 0,
+        "marker bound is the update interval and the longest a solve may take",
+        bound == coord.update_interval.total_seconds() + 1800.0,
         f"bound={bound}",
     )
     R.check(

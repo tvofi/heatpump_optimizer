@@ -275,8 +275,8 @@ class ThermalParameters:
 
         # Neither of these is a divisor -- 0 does not produce inf/NaN, it
         # produces a house with no windows or two zones with no coupling,
-        # which is not a real building. The service schema has rejected 0
-        # here since _positive() existed; this closes the gap for the two
+        # which is not a real building. The service schema rejects 0
+        # here, as the options pages do; this closes the gap for the two
         # paths that never go through it: a value stored before validation
         # existed, and one carried forward across a restart (D6-03, #274).
         # NOT a restored snapshot -- snapshots.py stores learner payloads,
@@ -642,11 +642,15 @@ class ThermalParameters:
     def zone_heat_losses(self) -> tuple[float, ...]:
         """Each zone group's loss after the learned redistribution, kW/°C: its
         share of the house's configured loss, before the learned scale."""
+        return tuple(base * ratio for base, ratio in zip(self.zone_loss_bases, self.zone_loss_ratios))
+
+    @property
+    def zone_loss_bases(self) -> tuple[float, ...]:
+        """Each zone group's share of the house's configured loss, kW/°C: what its learned ratio multiplies."""
         house = (self.upper_floor_heat_loss + self.lower_floor_heat_loss if self.two_zone_enabled
                  else self.heat_loss_coefficient)
         shares = sum(g.ua_share for g in self.zone_groups)
-        return tuple(
-            house * g.ua_share / shares * ratio for g, ratio in zip(self.zone_groups, self.zone_loss_ratios))
+        return tuple(house * g.ua_share / shares for g in self.zone_groups)
 
     @property
     def house_heat_loss_base(self) -> float:
@@ -1157,9 +1161,6 @@ class ThermalParameters:
             values[key] = config.get(key) if config.get(key) in allowed else None
         values["pump_max_outlet_c"] = parsed.heat_pump_max_outlet_temp
         values["flow_heat_c"] = configured_flow_heat_c(config)
-        values["charge_offset_space_k"], values["charge_offset_dhw_k"] = charge_offset_priors(
-            bool(config.get(const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY)),
-            bool(config.get(const.CONF_DHW_COMBI_TANK_ENABLED, False)), values["pump_max_outlet_c"])
         values["dhw_enabled"] = dhw_enabled_from_config(config)
 
         # Demand windows: fall back to the default schedule when the stored
@@ -1188,7 +1189,9 @@ class ThermalParameters:
         # the same reason they are: one place, every loader.
         values["dhw_day_windows"] = parse_day_overrides(config)
 
-        return cls(**values)
+        params = cls(**values)
+        space_k, dhw_k = charge_offset_priors(bool(config.get(const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY)), params)
+        return replace(params, charge_offset_space_k=space_k, charge_offset_dhw_k=dhw_k)
 
 #: The fields only one topology reads. On two zones every reader takes the
 #: floors' masses and losses instead of the whole house's (D17-s1-03,
@@ -2706,12 +2709,12 @@ def dhw_draw_scale(dhw_temp: float, inlet_temp: float) -> float:
     return min(1.0, max(0.0, dhw_temp - inlet_temp) / span)
 
 
-def _step_humidity(humidity: np.ndarray | None, i: int) -> float | None:
+def step_humidity(humidity: np.ndarray | None, i: int) -> float | None:
     """Step ``i``'s forecast humidity; None falls back to the ambient (#1520)."""
     return None if humidity is None else float(humidity[i])
 
 
-def _mean_humidity(humidity: np.ndarray | None) -> float | None:
+def mean_humidity(humidity: np.ndarray | None) -> float | None:
     """The humidity a horizon-mean outdoor valuation prices at (#1520)."""
     return None if humidity is None else float(np.nanmean(humidity))
 
@@ -2775,102 +2778,6 @@ def learner_newton_step(
     # region keeps noise even and, with it, bounds one sample's move.
     updated = float((1.0 - alpha) * current + alpha * target)
     return target, updated
-
-
-def heat_loss_anchor_pair(
-    stored: tuple[float, float],
-    live: tuple[float, float | None],
-    ratio: float,
-    *,
-    void: bool,
-    step: float,
-) -> tuple[tuple[float, float], tuple[float, float]] | None:
-    """The ``(then, now)`` nameplates ``reanchor_heat_loss`` re-expresses against.
-
-    ``stored`` and ``live`` are the ``(zone total, lower nameplate)`` anchors
-    as saved and as configured now (lower 0 or ``None``: one zone, or a store
-    from before the lower anchor). The ratio multiplies the nameplate split,
-    so it is re-anchored only when that split moves past ``step`` (or the
-    evidence is ``void``); otherwise the total is re-expressed as one zone,
-    the ratio kept -- the law blends toward the nameplate at partial
-    confidence, so re-anchoring an unmoved split would pull the lower zone
-    off its measurement. ``None``: below ``step`` everywhere, or a total not
-    positive on either side (a store with no anchor), keep the store.
-    """
-    (total_then, lower_then), (total_now, lower_now) = stored, live
-    if min(total_then, total_now) <= 1e-9:
-        return None
-    upper = (total_then - lower_then * ratio, total_now - (lower_now or 0.0) * ratio)
-    if lower_now and lower_then > 1e-9 and min(upper) > 1e-9:
-        then, now = (upper[0], lower_then), (upper[1], lower_now)
-        if void or abs(now[1] * then[0] / (now[0] * then[1]) - 1.0) > step:
-            return then, now
-    if not void and abs(total_now / total_then - 1.0) <= step:
-        return None
-    return (total_then, 0.0), (total_now, 0.0)
-
-
-def reanchor_heat_loss(
-    then: tuple[float, float],
-    now: tuple[float, float],
-    scale: float,
-    ratio: float,
-    confidence: tuple[float, float],
-    *,
-    scale_bounds: tuple[float, float],
-    ratio_bounds: tuple[float, float],
-) -> tuple[float, float, bool, bool]:
-    """The learned ``(scale, ratio)`` re-expressed against new nameplates, and which reset.
-
-    ``then`` and ``now`` are the ``(upper, lower)`` nameplate UA the learners
-    were fitted against and the UA configured now (lower 0 for one zone);
-    ``confidence`` is each learner's ``house_loss_confidence``. The scale
-    owns the level of both zones and the ratio the lower zone's share, so a
-    store holds two measurements: the zone total ``scale * (U + L * ratio)``
-    and the lower zone ``scale * L * ratio``. The law, from the recorded
-    decisions (issue #86), held on both at once (#2239):
-
-    ``U_eff' = (1 - phi) * nameplate_new + phi * measured_UA``
-
-    on the zone total with the scale's phi, and on the lower zone with the
-    ratio's, whose prior is the lower nameplate at the new scale (ratio 1).
-    Path-independent only at the ends of the confidence range: every zone
-    keeps its measurement at convergence and its configuration at zero
-    evidence, where round 1 did its damage; between them a chain of edits
-    blends toward each intermediate nameplate and lands elsewhere than the
-    one edit (the #86 law's own property). The pair solves a quadratic in
-    the scale with one non-negative root, which is 1 at zero scale confidence.
-    Re-expressing the scale alone handed the lower zone's learned share to
-    the upper one, the total kept and the split wrong.
-
-    Clamp means reset, on either learner: a value outside its bounds cannot
-    be expressed against the new nameplates, so its evidence is void and the
-    pair is solved again at that learner's zero confidence. A scale outside
-    ``scale_bounds`` lands at 1 and flags the third element; a ratio outside
-    ``ratio_bounds`` lands at 1 and flags the fourth. Keeping the other
-    learner solved beside the inexpressible one kept that one's share: the
-    upper zone held a reset ratio's, the lower zone a reset scale's.
-    """
-    (u_then, l_then), (u_now, l_now) = then, now
-    a, b = confidence
-    total = scale * (u_then + l_then * ratio)
-    lower = scale * l_then * ratio
-    quad = u_now + (1.0 - b) * l_now
-    lin = b * lower - (1.0 - a) * (u_now + (1.0 - b) * l_now) - a * total
-    const = -(1.0 - a) * b * lower
-    root = math.sqrt(lin * lin - 4.0 * quad * const)
-    # The cancellation-free form of the same root on either sign of ``lin``.
-    new_scale = (root - lin) / (2.0 * quad) if lin <= 0 else -2.0 * const / (lin + root)
-    bounds = {"scale_bounds": scale_bounds, "ratio_bounds": ratio_bounds}
-    if a and not scale_bounds[0] <= new_scale <= scale_bounds[1]:
-        again = reanchor_heat_loss(then, now, scale, ratio, (0.0, b), **bounds)
-        return again[0], again[1], True, again[3]
-    if l_now <= 0:
-        return new_scale, ratio, False, False
-    new_ratio = (1.0 - b) + b * lower / (l_now * new_scale)
-    if b and not ratio_bounds[0] <= new_ratio <= ratio_bounds[1]:
-        return (*reanchor_heat_loss(then, now, scale, ratio, (a, 0.0), **bounds)[:3], True)
-    return new_scale, new_ratio, False, False
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -4324,7 +4231,7 @@ class ThermalModel:
 
         for i in range(n_steps):
             sp_i, dw_i = float(space_power_schedule[i]), float(dhw_power_schedule[i])
-            draw_i, hum_i = float(dhw_draw_rates[i]), _step_humidity(humidity, i)
+            draw_i, hum_i = float(dhw_draw_rates[i]), step_humidity(humidity, i)
             # Both legs of a two-leg step run at the compressor's one level (#4656).
             level = sp_i + dw_i
             dhw_level = dw_i if dhw_alone else level

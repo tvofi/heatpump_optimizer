@@ -65,14 +65,11 @@
 # about one release's diff, it does not expire with the stamp and is not part
 # of the inherited-claims comparison.
 #
-# claims-for: 11.0.9
+# claims-for: 11.2.0
 #
-# v11.0.9: Price handling, setup checks, repair notices and corrected texts. The stamp empties the list; the
+# v11.2.0: Held devices are handed back when the optimizer lets go, setup pages keep your answers, and sensors that stop working are reported. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
-summer_dhw_only  # A: savings_percentage 5.881915->13.965207, predicted_savings 0.138044->0.327752, deferred_energy_cost 1.375384->1.185675; C: dhw_heating_cost 0.833493->0.833564
-valve_storage_flat_prices  # A: savings_percentage 19.427001->16.196762, predicted_savings 20.886603->17.413668, deferred_energy_cost -2.671827->0.801108; B: space_reasons cheap_price 73->68, preheat_weather 0->5
-valve_storage_low_target  # A: savings_percentage 45.47343->45.957524, predicted_savings 58.157361->58.776483, deferred_energy_cost 26.052591->25.433468
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
 # (option (a)): the move's margin is inside the noise band (objective rel
 # -1.2171e-03, deterministic on one box), so which runner sees it move is the
@@ -882,6 +879,13 @@ valve_storage_low_target  # A: savings_percentage 45.47343->45.957524, predicted
 # exactly these two fixtures move, ADD-ONLY: the buffer and hot-water parts of
 # coord_all_features, the hot-water part of coord_dhw, on both plan sensors.
 # The other captures draw no tank with a volume and are byte-identical.
+
+# R12-SEAM-config-flow-input (#4416, #4422, #4424, #4435, #4442): config_flow
+# alone moves. The first page's token and price sensor go to two pages of their
+# own (ADD price_tibber, price_sensor); buffer_tank_volume moves from zones to
+# thermal, and wizard and compressor fields change order; four money fields gain
+# a unit; the pre-fill's first form loses after_save; Quick setup's hot water
+# suggestion follows the model (true -> false with no hot water). No default moves.
 # R12-SEAM-money-settlement: measured with env_drift.py --all against b78926586b
 # and 9f4fa043ef. Reason A, stored-heat settlement: a warmer start is debited
 # only for the excess heat the plan gave up, and the buffer gap is priced at the
@@ -891,3 +895,9 @@ valve_storage_low_target  # A: savings_percentage 45.47343->45.957524, predicted
 # valve_upper_direct_slab, wood_coil, wood_two_tank and wood_two_tank_smart_write
 # move savings_percentage, predicted_savings and deferred_energy_cost (A;
 # shoulder also dhw_heating_cost, C) and no judged key, so they take no claim.
+
+# R12-SEAM-card-visual-F: ADD-ONLY, base -> head, two leaves on each of the six
+# coordinator captures: sensors.model_status heat_loss.observable and
+# sensors.optimization_status control_connected, the two predicates the card
+# reads instead of guessing from slots. The committed files gain exactly those
+# leaves; every other leaf, and every plan and solver fixture, is untouched.

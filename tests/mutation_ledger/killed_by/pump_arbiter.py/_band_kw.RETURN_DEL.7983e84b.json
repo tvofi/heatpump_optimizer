@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_band_kw RETURN_DEL 7983e84b",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return own_min if p_min is None else p_min, own_max if p_max is None else p_max",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1. Run with only the leading batch sections of that script."
+}

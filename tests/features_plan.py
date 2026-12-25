@@ -37,7 +37,7 @@ from types import SimpleNamespace
 import numpy as np
 from homeassistant.util import dt as _sa_dt
 
-from harness import FakeEntry as _DsFakeEntry, FakeHass, FakeState, Results, UTC
+from harness import FakeEntry as _DsFakeEntry, FakeHass, FakeState, Results, UTC, with_rows
 from plants import _run_supply  # noqa: E402
 from profiles import house as _un_house, prices as _un_prices, solve_inputs, weather as _un_weather
 
@@ -71,6 +71,8 @@ from plants import (  # the shared fixture plants, not local copies
     _BrSwap,
     _R9F13_NOW,
     _br_answer,
+    _br_at_noon,
+    _br_coord,
     _br_min,
     _br_probe,
     _br_start,
@@ -82,29 +84,12 @@ from plants import (  # the shared fixture plants, not local copies
 _br_table = _br_tables(R)
 
 
-def _br_coord(name, extra=None, **fields):
-    coord = _r9f13_make(f"br_{name}", extra)[2]
-    for field, value in fields.items():
-        setattr(coord, field, value)
-    return coord
-
-
-def _br_at_noon(ask):
-    """``ask()`` with the clock at ``_R9F13_NOW``; a coroutine is run to its end."""
-    _fh_dt.freeze(_R9F13_NOW)
-    try:
-        got = ask()
-        return _asyncio.run(got) if _asyncio.iscoroutine(got) else got
-    finally:
-        _fh_dt.freeze(None)
-
-
 # The slab between two readings.
 def _br_slab_now(hours):
     coord = _br_coord(f"slab_{hours}", _measured_power=1.0)
 
-    async def replay(_coord, _prior, _kw, _at, dt_h, _label, _heat):
-        return _br_replace(_br_start, slab_temperature=30.0 + dt_h)
+    async def replay(_coord, since, _label, _heat):
+        return _br_replace(_br_start, slab_temperature=30.0 + since.dt_h)
 
     with _BrSwap(_br_co, _replay_interval=replay, _open_loop_plan_value=lambda *_args: "the plan's"):
         return _br_at_noon(lambda: _br_co._propagated_slab(
@@ -122,11 +107,11 @@ def _br_taught(probe=True, frozen=None, fold=True, clean=True, was=None, off=0.4
     coord = _br_coord("taught")
     coord._ctx._thermal_params.two_zone_enabled = probe
     coord._ctx = _br_replace(coord._ctx, _current_state=_br_replace(_br_start, lower_floor_temperature=20.0 + off))
-    coord._splits["lower"] = _br_zl.Split(1.0, 0) if was is None else was
+    coord._splits[_br_zl.LOWER] = _br_zl.Split(1.0, 0) if was is None else was
     coord._learner_freezes = SimpleNamespace(note_freeze=lambda *args: notes.append(args))
     coord._async_save_thermal_learning = lambda: _br_answer(saves.append(1))
     began = _br_replace(_br_start, lower_floor_temperature=21.0, outdoor_temperature=out)
-    span = SimpleNamespace(state=began, dt_h=0.5, power=1.0, start=_br_min(-30))
+    span = SimpleNamespace(state=began, dt_h=0.5, power=1.0, start=_br_min(-30), end=_R9F13_NOW)
     zones = _br_zl.split_zones(_br_two, _br_probe) if probe else ()
     with _BrSwap(_br_co, _replay_gate=lambda *_args: (None, clean, frozen, fold),
                  _replay_fabric=lambda *_args: _br_answer(_br_replace(_br_start, lower_floor_temperature=20.0) if predicted else None),
@@ -134,7 +119,7 @@ def _br_taught(probe=True, frozen=None, fold=True, clean=True, was=None, off=0.4
             _BrSwap(_br_co.zone_learning, split_zones=lambda *_args: zones), \
             _BrSwap(coord, _learning_frozen=lambda *_args, **_kw: None):
         answer = _br_at_noon(lambda: _br_co._async_learn_splits(coord, span))
-    held = coord._splits["lower"]
+    held = coord._splits[_br_zl.LOWER]
     way = "warmer than expected: less loss" if held.ratio < 1.0 else "cooler than expected: more loss" if held.ratio > 1.0 else "as it was"
     return answer, held.samples, way, len(saves), notes
 
@@ -155,8 +140,8 @@ _br_table("the lower floor's loss follows its own temperature, and only an inter
 
 def _br_applied(ratio):
     coord = _br_coord("applied")
-    _br_co._apply_split(coord, "lower", _br_zl.Split(ratio, 3))
-    held = coord._splits["lower"]
+    _br_co._apply_split(coord, _br_zl.LOWER, _br_zl.Split(ratio, 3))
+    held = coord._splits[_br_zl.LOWER]
     return held.ratio, held.samples, _br_co._ctx_of(coord)._thermal_params.lower_floor_loss_ratio
 
 
@@ -167,7 +152,7 @@ _br_table("a learned ratio is held and planned with inside its bounds, and one t
 
 def _br_learned(samples):
     coord = _br_coord("learned")
-    coord._splits["lower"] = _br_zl.Split(1.2, samples)
+    coord._splits[_br_zl.LOWER] = _br_zl.Split(1.2, samples)
     view = _br_at_noon(lambda: coord._learning_view())
     return view["lower_floor_loss_ratio"], view["lower_floor_loss_samples"], view["lower_floor_loss_learned"]
 
@@ -222,6 +207,55 @@ _br_table("away lowers the hot water's floors to the holiday's, and never raises
               _BrConfig(), SimpleNamespace(dhw_min_temp=least, dhw_idle_min_temp=idle),
               _br_away.AwayState(active=active, dhw_min_temperature=40.0))[1][k] for k in ("dhw_min_temp", "dhw_idle_min_temp")],
           ((True, 50.0, 45.0), [40.0, 40.0]), ((True, 35.0, 45.0), [35.0, 40.0]), ((False, 50.0, 45.0), [50.0, 45.0]))
+
+R.section("Batch D: what one room reading may cut, and what keeps the pump on")
+
+from plants import _BrSwap, _R9F13_NOW, _br_at_noon  # noqa: E402
+
+from heatpump_optimizer import early_cutoff as _bb_cut  # noqa: E402
+
+_bb_ns = SimpleNamespace
+
+
+# The temperature it cuts at.
+def _bb_defrost(ok, flag, tank=None):
+    with _BrSwap(_bb_cut, entry_reader=lambda *_args, **_kw: _bb_ns(read_bool=lambda _key: _bb_ns(ok=ok, flag=flag)), tank_reason=lambda _inp: tank):
+        return _bb_cut._plant_exempt(_bb_ns(hass=None, config={}))
+
+
+_br_table("a defrost keeps the pump on where its flag is up and usable; else a cold tank does, or nothing",
+          _bb_defrost, ((True, True, "tank_cold"), "defrost"), ((True, False), None), ((False, True), None), ((False, False), None), ((True, False, "tank_cold"), "tank_cold"))
+
+
+R.section("Batch D: the peak charge and its batch twin ask one guard and one excess rule")
+
+from heatpump_optimizer import tariff as _bt_tar  # noqa: E402
+
+_bt_plans = np.array([[1.0, 6.0, 2.0, 5.0], [0.5, 0.5, 0.5, 0.5], [7.0, 1.0, 4.0, 3.0]])
+_bt_base = np.array([0.5, 0.5, 1.0, 0.0])
+
+
+def _bt_bill(price, threshold):
+    return _bt_tar.PeakBilling(price_per_kw=price, threshold_kw=threshold, window_minutes=60, dt_hours=1.0,
+                               peaks_averaged=2, window_factors=np.array([1.0, 0.5, 1.0, 1.0]))
+
+
+def _bt_read(bill):
+    """``(each row's scalar charge, the batch's, whether the guard answers, whether the scalar has an excess)``."""
+    return ([_bt_tar.peak_cost_smooth(row, _bt_base, bill) for row in _bt_plans],
+            _bt_tar.peak_cost_batch(_bt_plans, _bt_base, bill).tolist(), _bt_tar._bills_nothing(bill),
+            _bt_tar._peak_excess(_bt_plans[0], _bt_base, bill) is None)
+
+
+_bt_off = {(p, t): _bt_read(_bt_bill(p, t)) for p, t in ((0.0, 2.0), (-5.0, 2.0), (40.0, float("inf")), (40.0, float("nan")))}
+R.check("a tariff with no price, a negative one or no finite threshold bills nothing, plan by plan and in the batch",
+        all(v == ([0.0] * 3, [0.0] * 3, True, True) for v in _bt_off.values()), f"{_bt_off}")
+_bt_on = _bt_read(_bt_bill(40.0, 2.0))
+R.check("a priced tariff bills the windows over the threshold at their hour's factor, bit for bit alike in the batch",
+        _bt_on[0] == _bt_on[1] and _bt_on[2:] == (False, False) and _bt_on[0][1] == 0.0 and min(_bt_on[0][0], _bt_on[0][2]) > 0.0
+        and np.allclose(_bt_tar._billed_excess(_bt_plans[0] + _bt_base, _bt_bill(40.0, 2.0), None), [0.0, 1.25, 1.0, 3.0], atol=0.2),
+        f"{_bt_on} {_bt_tar._billed_excess(_bt_plans[0] + _bt_base, _bt_bill(40.0, 2.0), None)}")
+
 
 R.section("minimum heating and hot-water mode legs (R11-OWNER-MODE-LEGS, #3859)")
 # The fixtures, rebuilt from the duty-switch sections of tests/features.py: the
@@ -5349,12 +5383,13 @@ class _ClTap(_cl_logging.Handler):
 
 
 _cl_tap = _ClTap()
-for _cl_log in (_cl_store._LOGGER, _cl_pump._LOGGER):
+_cl_latch_log = _cl_logging.getLogger("heatpump_optimizer.log_latch")  # the store's warnings are latched
+for _cl_log in (_cl_latch_log, _cl_pump._LOGGER):
     _cl_log.addHandler(_cl_tap)
 
 
 class _ClStore:
-    key = "heatpump_optimizer_x"
+    key = _store_key = "heatpump_optimizer_x"
     _issue_hass = _cl_hass
 
 
@@ -5397,7 +5432,7 @@ try:
     finally:
         _cl_pump._observed, _cl_pump._slot_entity, _cl_pump._differs, _cl_pump._clamp_cut = _cl_saved_pump
 finally:
-    for _cl_log in (_cl_store._LOGGER, _cl_pump._LOGGER):
+    for _cl_log in (_cl_latch_log, _cl_pump._LOGGER):
         _cl_log.removeHandler(_cl_tap)
 _cl_repairs = [(i[1], i[2].get("translation_key"), i[2].get("translation_placeholders")) for i in _cl_hass.issues]
 R.check(
@@ -6836,9 +6871,9 @@ R.check(
 )
 # Through the published payload, so the caller's cooling read is what is pinned.
 _hp_c._optimization_result = _hp_dr
-_hp_heat = _hp_c._build_data_dict()
+_hp_heat = with_rows(_hp_c._build_data_dict())
 _hp_c._pump_signals = _hp_replace(_hp_c._pump_signals, mode=_hp_mode.capability("cooling"))
-_hp_cool = _hp_c._build_data_dict()
+_hp_cool = with_rows(_hp_c._build_data_dict())
 R.check(
     "while the pump's mode reads cooling, no published row carries a heat price; heating mode does (#4167)",
     _hp_mode.capability("cooling").cooling
@@ -9257,9 +9292,11 @@ _R12SC_QUIET = {
 #: Three more series only ``issued_forecasts`` records: the raw rain and sun, and
 #: the grid fee already inside ``prices``. The solve reads ``precipitation``,
 #: ``solar_radiation`` and ``prices`` instead, and a move of those re-solves.
+#: And the target a degree tile moves its own from: the live half asks for no target.
 _R12SC_UNREAD = {
     "snapshot.dt_hours", "snapshot.horizon_hours", "horizon.snowfall", "state.dhw_charge_under_way",
     "horizon.raw_precipitation", "horizon.raw_solar_radiation", "horizon.grid_fee",
+    "snapshot.moved_from_c",
 }
 
 
@@ -9329,6 +9366,7 @@ async def _r12sc_key_census():
             "source": lambda v: _source(3.0, 0.5),
             "draw": lambda v: _r12sc_drawn(params, 0.6),
             "lift": lambda v: _r12sc_dc.replace(v, lift_c=0.3),
+            "configured_c": lambda v: v - 10.0,  # under this house's floors, or the cap could not be seen to move
         }
 
         async def _off_loop(_hass, fn, *args):
@@ -9340,8 +9378,8 @@ async def _r12sc_key_census():
         async def _shadow(*_a, **_k):
             return plan
 
-        def _capture(c, horizon):
-            snap = _r12sc_dc.replace(real_capture(c, horizon), **base)
+        def _capture(c, horizon, record=None):
+            snap = _r12sc_dc.replace(real_capture(c, horizon, record), **base)
             return _r12sc_dc.replace(snap, **{
                 f: snap_moves.get(f, lambda v, f=f: _r12sc_moved(v, f))(getattr(snap, f)) for f in moves.get("snapshot", ())})
 
@@ -9495,7 +9533,7 @@ async def _r12sc_offloop_copies():
         st = _r12sc_TS(room_temperature=21.0, slab_temperature=26.0, outdoor_temperature=-5.0, buffer_tank_temperature=40.0)
         now = _r12sc_dt(2026, 12, 15, 12, 0, tzinfo=_sa_dt.DEFAULT_TIME_ZONE)
         iv = _r12sc_cm.FabricInterval(st, now - _r12sc_td(minutes=15), now, 0.25, 1.2)
-        await _r12sc_cm._replay_interval(coord, st, 1.2, iv.start, 0.25, "test", None)
+        await _r12sc_cm._replay_interval(coord, iv, "test", None)
         await _r12sc_cm._hybrid_replayed(coord, iv, object(), None)
         est = _r12sc_cm._recovery_off_loop(hass, coord._thermal_model, st)
         await est(21.0)
@@ -9666,6 +9704,80 @@ R.check(
     "at home it moves the one schedule, and the cap tile's record is the solve's own",
     _mt_got == {"home": ([[20.0, 20.0], [22.0, 22.0]], True), "return in 6 h": ([[15.0, 20.0], [17.0, 22.0]], True)},
     f"{_mt_got}",
+)
+
+R.section("R12-CLASS-CLOSE-PRODUCT: the mold floor a what-if holds while the house is away")
+from unittest import mock as _wm_mock  # noqa: E402
+
+from harness import FakeEntry as _WmEntry, FakeHass as _WmHass, FakeState as _WmState  # noqa: E402
+from plants import _LC_DATA as _WM_DATA  # noqa: E402
+from heatpump_optimizer import solve_gate as _wm_gate  # noqa: E402
+
+_WM_STATES = {
+    "home": None,
+    "away": _MtAway(active=True, target_temperature=16.0),
+    "back in 6 h": _MtAway(active=True, target_temperature=16.0, return_time=_MT_T0 + _mt_td(hours=6), hours_until_return=6.0),
+}
+
+
+def _wm_house(state, more={}):
+    """A house at 21 °C with 80 % humidity and -5 °C outside, target 21 °C, in ``state``; and its live solve's record."""
+    hass = _WmHass()
+    for entity, value in (("sensor.indoor", "21.0"), ("sensor.outdoor", "-5.0")):
+        hass.states.set(entity, _WmState(value))
+    hass.states.set("sensor.rh", _WmState("80", last_updated=_MT_T0))
+    c = _mt_coord.HeatPumpOptimizerCoordinator(hass, _WmEntry(data={
+        **_WM_DATA, "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
+        "indoor_humidity_entity": "sensor.rh", "mold_guard_enabled": True, "price_tiles_enabled": True,
+        "main_fuse_amperes": 20, **more}))
+    c._prices = [{"starts_at": (_MT_T0 + _mt_td(hours=h)).isoformat(), "total": 0.5} for h in range(24)]
+    c._ctx.publish(c, _mt_replace(c._ctx._current_state, room_temperature=21.0, outdoor_temperature=-5.0))
+    if state is not None:
+        c._away_state = state
+    return c, c._solve_record(_mt_coord.plan_step_start(_MT_T0), c._forecast_arrays(_MT_T0))
+
+
+async def _wm_floors(state, more={}):
+    """The mold floor each solve is handed, °C: the live plan, two card asks, the degree tiles, the cap tile and the fuse advisor."""
+    c, record = _wm_house(state, more)
+    c._optimization_result, handed = object(), [record.inputs]
+
+    async def _keep(_hass, _optimizer, inputs):
+        handed.append(inputs)
+        raise RuntimeError("the inputs are the measurement")
+    with _wm_mock.patch.object(_mt_coord, "_await_optimize", _keep), \
+            _wm_mock.patch.object(_wm_gate, "admit_background", lambda _gate: True):
+        for ask in ({"power_cap_kw": 9.0}, {"target_temp": 18.0}):
+            await c.async_simulate(ask, limited=False)
+        for turn in range(3):
+            _mt_tiles.rotation(c).cursor, _mt_tiles.rotation(c).steady_taken = turn, _MT_T0 - _mt_td(days=1)
+            await c._maybe_refresh_price_tile(record)
+        await c._maybe_run_fuse_advisor(record)
+    return [None if (f := i.limits.min_temp_floors) is None else round(float(np.max(f)), 2) for i in handed]
+
+
+_mt_coord.dt_util.freeze(_MT_T0)
+try:
+    _wm_got = {name: _mt_aio.run(_wm_floors(state)) for name, state in _WM_STATES.items()}
+    _wm_off = _mt_aio.run(_wm_floors(_WM_STATES["away"], {"mold_guard_enabled": False}))
+    _wm_record = _wm_house(None)[1]
+    _wm_bill = {t: _mt_coord.optimize_in_process(_mt_coord.HeatPumpOptimizer(_wm_record.optimizer().model, _mt_replace(
+        _wm_record.config, target_temp=t, comfort_temp_day=t, comfort_temp_night=t)), _wm_record.inputs).baseline_cost
+        for t in (15.0, 16.0, 17.0, 20.0, 21.0, 22.0)}
+finally:
+    _mt_coord.dt_util.freeze(None)
+R.check(
+    "away or home, a what-if holds the live plan's mold floor: a card ask caps it at the target it asks for, a degree "
+    "tile a degree from the configured one, and the cap tile and the fuse advisor at the configured one",
+    _wm_got == dict.fromkeys(_WM_STATES, [21.0, 21.0, 18.0, 20.0, 22.0, 21.0, 21.0]),
+    f"live, card cap, card 18, tile -1, tile +1, cap tile, advisor: {_wm_got}",
+)
+R.check("with the mold guard off no what-if made while away holds a mold floor", _wm_off == [None] * 7, f"{_wm_off}")
+_wm_step = {t: [round(_wm_bill[t + d] - _wm_bill[t], 6) for d in (-1.0, 1.0)] for t in (16.0, 21.0)}
+R.check(
+    "a degree tile's money, the thermostat's bill for a degree, is the same at the setback as at the target the guard holds",
+    np.allclose(_wm_step[16.0], _wm_step[21.0], atol=1e-3) and _wm_step[21.0][0] < -0.1 and _wm_step[21.0][1] > 0.1,
+    f"one degree down and up, at 16 and at 21: {_wm_step}",
 )
 
 R.section("R12: what a kWh costs at a draw (pv.paid_price)")
@@ -10343,7 +10455,7 @@ _pub_want = {
 _pub_before = repr((_pub_res, _pub_act))
 _pub_first, _pub_again = (solved_slice(_pub_res, _pub_act, **_pub_args) for _ in range(2))
 R.check("a two-zone plan with hot water is published as these exact rows, slots and totals",
-        _pub_first == _pub_want, str({k: _pub_first.get(k) for k in _pub_want if _pub_first.get(k) != _pub_want[k]}))
+        {k: v for k, v in _pub_first.items() if k != "horizon"} == _pub_want, str({k: _pub_first.get(k) for k in _pub_want if _pub_first.get(k) != _pub_want[k]}))
 R.check("the solver's numpy leaves are published as plain numbers and lists",
         repr(_pub_first["predictive_info"]) == repr(_pub_want["predictive_info"]), repr(_pub_first["predictive_info"]))
 R.check("one plan published twice gives equal slices and changes neither the plan nor the action",
@@ -10370,17 +10482,57 @@ _pub_live, _pub_cool = (plan_views_of(_pub_coord, _pub_res, {"power": 1.0, "heat
 _pub_bare = solved_slice(_pub_res, **{**_pub_args, "source_field": {}})
 R.check("the coordinator hands over its own step, plant, tank record, running action and cooling mode",
         _pub_live == {k: _pub_bare[k] for k in _pub_live}
-        and [r["heat_price"] for v in _pub_cool.values() for r in v["forecast"]] == [None] * 6,
+        and [r["heat_price"] for v in _pub_cool.values() for r in v["forecast"]] == [None] * 6
+        and "heat_source_price" not in _pub_bare["horizon"] and "heat_source_price" not in _pub_bare["space_plan"]["forecast"][0],
         str({k: v for k, v in _pub_live.items() if v != _pub_bare[k]}))
 _pub_none = _pub.unsolved_payload({})
 R.check("a payload with no solve carries a solved one's keys, why_now aside, each inert but the running action's hot water",
-        set(_pub_none) == set(_pub_want) - {"why_now"} and _pub_none == {
+        set(_pub_none) == set(_pub_want) - {"why_now", "schedule", "dhw_schedule"} | {"horizon"} and _pub_none == {
             **dict.fromkeys(("predicted_cost", "baseline_cost", "predicted_savings", "savings_percentage", "deferred_energy_cost")),
             **dict.fromkeys(("solve_time_ms", "dhw_heating_cost", "projected_peak_kw", "projected_peak_cost",
                              "compressor_starts", "pv_self_consumed_kwh"), 0),
-            "optimization_status": "not_run", "dhw_heating_active": False, "dhw_schedule": [], "schedule": [],
+            "optimization_status": "not_run", "dhw_heating_active": False, "horizon": {},
             "plan_price_known": [], "predictive_info": {}, "space_plan": {}, "dhw_plan": {}}
         and _pub.unsolved_payload(_pub_act) == {**_pub_none, "dhw_heating_active": True}, str(_pub_none))
+
+# D9-s2-01: the payload held every planned step four times over. The shipped rows are the four projections of one horizon.
+from heatpump_optimizer import plan_rows as _pub_draw  # noqa: E402
+from heatpump_optimizer.payload import PlanHorizon as _PubHorizon  # noqa: E402
+
+_pub_day = _t2_coord()
+_pub_day._optimization_result = _hp_dr
+_pub_held = _pub_day._build_data_dict()
+_pub_size = len(json.dumps(_pub_held, default=str, separators=(",", ":")))
+_pub_bare_plans = [{k: v for k, v in _pub_held[p].items() if k != "slots"} for p in ("space_plan", "dhw_plan")]
+_pub_text = json.dumps([_pub_held.get("horizon"), *_pub_bare_plans])
+R.check("D9-s2-01: a solved payload at the default horizon is under 50,000 bytes and carries each planned step's time once",
+        len(_hp_dr.timestamps) == 96 and _pub_size < 50_000
+        and {_pub_text.count(f'"{t.isoformat()}"') for t in _hp_dr.timestamps} == {1}, f"{_pub_size} bytes")
+R.check("D9-s2-01: the horizon's columns are the declared ones and each is as long as the plan",
+        set(_pub_first["horizon"]) == set(_PubHorizon.__annotations__)
+        and {len(v) for v in _pub_first["horizon"].values() if isinstance(v, list)} == {3}, str(_pub_first["horizon"]))
+R.check("D9-s2-01: a plan with no hot water publishes no hot-water schedule row, and 0.0 kW in the schedule",
+        (lambda d: d["dhw_schedule"] == [] and [r["dhw_power"] for r in d["schedule"]] == [0.0] * 3
+         and [r["dhw_power"] for r in d["dhw_plan"]["forecast"]] == [None] * 3)(
+            solved_slice(_pub_with(_pub_res, dhw_power_schedule=[], dhw_temp_trajectory=[]), **_pub_args)), "")
+R.check("D9-s2-01: a hot-water plan with no tank temperature publishes every schedule row, at 0.0 degrees",
+        [r["dhw_temp"] for r in solved_slice(_pub_with(_pub_res, dhw_temp_trajectory=[]), **_pub_args)["dhw_schedule"]] == [0.0] * 3, "")
+_pub_cut = {name: len(solved_slice(_pub_with(_pub_res, **{name: list(vals)}), **_pub_args)["schedule"]) for name, vals in (
+    ("power_schedule", [1.0]), ("optimal_setpoints", [20.0]), ("prices", [1.0]), ("room_temp_trajectory", [20.0, 21.0]),
+    ("solar_gain_trajectory", [0.1]), ("displace_schedule", [0.5]))}
+_pub_cut["zones"] = len(solved_slice(_pub_with(
+    _pub_res, upper_temp_trajectory=[1.0, 2.0], lower_temp_trajectory=[1.0, 2.0]), **_pub_args)["schedule"])
+R.check("D9-s2-01: the schedule ends with its shortest series, and a plan shorter than its steps raises nowhere",
+        _pub_cut == {"power_schedule": 1, "optimal_setpoints": 1, "prices": 1, "room_temp_trajectory": 1,
+                     "solar_gain_trajectory": 1, "displace_schedule": 3, "zones": 1}, str(_pub_cut))
+from heatpump_optimizer.diagnostics import _plan_summary as _pub_summary  # noqa: E402
+
+R.check("D9-s2-01: the diagnostics count the plan's steps for each channel, and none before a plan",
+        [[_pub_summary(d, _pub_t[0])[c]["steps"] for c in ("space", "dhw")] for d in (_pub_held, _pub_none, {})]
+        == [[96, 96], [0, 0], [0, 0]], "")
+R.check("D9-s2-01: before a plan the four row lists are empty",
+        [rows(_pub_draw.horizon_of(d)) for d in (None, {}, _pub_none) for rows in (
+            _pub_draw.schedule_rows, _pub_draw.dhw_schedule_rows, _pub_draw.space_forecast, _pub_draw.dhw_forecast)] == [[]] * 12, "")
 
 
 def _pub_loads(module):
@@ -10401,6 +10553,163 @@ R.check("loading the published plan loads neither Home Assistant, the coordinato
         " loading the solver is seen by the same reading",
         _pub_loaded == [] and {"scipy", "heatpump_optimizer.optimizer"} <= set(_pub_control)
         and "homeassistant" in _pub_loads("accuracy"), f"{_pub_loaded} {_pub_control}")
+
+R.section("R12 hotfix: a finished plan is published before anything else solves")
+
+from plants import _R9F13_NOW as _NP_NOW, _r9f13_make as _np_make  # noqa: E402
+from heatpump_optimizer import coordinator as _np_cm, solve_gate as _np_gate  # noqa: E402
+
+
+async def _np_drive(first=False, ask=None, limit_min=None, waits=True, entity=None):
+    """One cycle of the real coordinator, its what-if three seconds long, and what happened in which order.
+
+    ``first``: no cycle has landed a plan since the start. ``ask``: a refresh is
+    requested during the ``solve`` or the what-if (``tile``). ``limit_min``: the interval.
+    ``entity``: what an entity's listener does with a published plan.
+    """
+    _hass, entry, co = _np_make("np", {"price_tiles_enabled": True, "optimization_interval": 15})
+    seen, gate, real_solve, later = [], _np_gate.gate_for(co), _np_cm._await_optimize, []
+    entry.async_create_background_task = lambda _h, coro, name, **_k: (later.append(name), coro.close())
+
+    def note(what):
+        seen.append((what, (co.data or {}).get("optimization_status")))
+
+    async def solve(*args):
+        note("solve")
+        if ask == "solve" and len(seen) < 4:
+            await co.async_request_refresh()
+        return await real_solve(*args)
+
+    async def tile(_record):
+        note("tile")
+        if ask == "tile":
+            await co.async_request_refresh()
+        if waits:
+            await _asyncio.sleep(3.0)
+
+    async def act():
+        note("act")
+
+    co._maybe_refresh_price_tile, co._apply_action = tile, act
+    gate.landed = not first
+    if entity:
+        co.async_update_listeners = lambda: entity(co)
+    if limit_min:
+        co._sysid.interval_in_force = lambda *_a: limit_min
+    _np_cm._await_optimize, ended = solve, "returned"
+    try:
+        await _asyncio.wait_for(co._async_update_data(), 20.0)
+    except TimeoutError:
+        ended = "held back"
+    finally:
+        _np_cm._await_optimize = real_solve
+    return seen, ended, later, co.update_interval.total_seconds()
+
+
+def _np_run(**how):
+    _sa_dt.freeze(_NP_NOW)
+    try:
+        return _asyncio.run(_np_drive(**how))
+    finally:
+        _sa_dt.freeze(None)
+
+
+_np_first = _np_run(first=True)
+R.check("the first cycle after a start publishes its plan before the pump is written, and adds no what-if",
+        _np_first[0] == [("solve", None), ("act", "optimal")] and _np_first[1] == "returned", str(_np_first))
+_np_later = _np_run(waits=False)
+R.check("a later cycle publishes its plan first too, then runs one what-if; the next cycle is due one interval on",
+        _np_later[0] == [("solve", None), ("act", "optimal"), ("tile", "optimal")] and _np_later[2] == []
+        and 890.0 < _np_later[3] <= 900.0, str(_np_later))
+_np_asked = _np_run(ask="solve")
+R.check("a refresh asked for during the solve is one cycle of its own after the plan is out: no second solve inside this "
+        "one, and no what-if before it (#1754)",
+        [k for k, _s in _np_asked[0]] == ["solve", "act"] and len(_np_asked[2]) == 1, str(_np_asked))
+_np_gives = _np_run(ask="tile")
+R.check("a refresh asked for during the what-if ends it, and follows",
+        _np_gives[1] == "returned" and len(_np_gives[2]) == 1, str(_np_gives))
+_np_due = _np_run(limit_min=0.02)
+R.check("a what-if ends when the next cycle is due, which then waits no further interval",
+        _np_due[1:] == ("returned", [], 1.0), str(_np_due))
+
+
+async def _np_same_turn():
+    """Requests made while the what-if runs, twice in a row, and in the loop turn in which its limit runs out."""
+    out = []
+    for limit_s, asks in ((60.0, 2), (0.0, 1)):
+        gate, loop, asked = _np_gate.SolveGate(), _asyncio.get_running_loop(), []
+        began = loop.time()
+        try:
+            async with _asyncio.timeout(limit_s) as gate.what_if:
+                ask = lambda: asked.extend(_np_gate.absorb_request(gate, True) for _ in range(asks))  # noqa: E731, B023
+                while limit_s == 0.0 and not gate.what_if.expired():
+                    loop.call_soon(lambda: gate.what_if.expired() and not asked and ask())  # noqa: B023
+                    await _asyncio.sleep(0)
+                if limit_s:
+                    ask()
+                await _asyncio.Event().wait()
+        except TimeoutError:
+            pass
+        out.append((asked, gate.trailing, loop.time() - began < 5.0))
+    return out
+
+
+_np_turns = _asyncio.run(_np_same_turn())
+R.check("requests in a row end the what-if at once, not at its limit, and one made as that runs out is taken like any other",
+        _np_turns == [([True, True], True, True), ([True], True, True)], str(_np_turns))
+
+
+async def _np_unsolved():
+    """A cycle that solved nothing: what it hands on and publishes, and whether a plan counts as out."""
+    co, sent = _np_make("np_unsolved")[2], []
+
+    async def step(_run, skipped):
+        sent.append(skipped)
+
+    return await _np_gate.async_publish_solved(co, dict, None, step), sent, _np_gate.gate_for(co).landed
+
+
+_np_none = _asyncio.run(_np_unsolved())
+R.check("a cycle that solved nothing publishes nothing early, and no plan counts as out", _np_none == ((), [], False), str(_np_none))
+
+
+def _np_breaks(co):
+    if co.data and not co.optimization_running:
+        raise RuntimeError("an entity's own fault")
+
+
+_np_broken = _np_run(first=True, entity=_np_breaks)
+R.check("an entity that raises on the published plan does not keep the pump from its write",
+        [k for k, _s in _np_broken[0]] == ["solve", "act"] and _np_broken[1] == "returned", str(_np_broken))
+
+
+def _np_late(landed, solving, mode="auto"):
+    """The warning two intervals after a start: what it says."""
+    _hass, _entry, co = _np_make("np_late")
+    gate, said = _np_gate.gate_for(co), []
+    co._mode, gate.landed, gate.solving = mode, landed, solving
+    real, _np_gate._LOGGER = _np_gate._LOGGER, SimpleNamespace(warning=lambda msg, *a: said.append(msg % a))
+    try:
+        _asyncio.run(_np_gate.async_warn_unplanned(gate, lambda: co.mode, 30.0, _NP_NOW))
+    finally:
+        _np_gate._LOGGER = real
+    return said
+
+
+async def _np_light():
+    _hass, _entry, co = _np_make("np_light")
+    co._skip_solve_once = True
+    return (await co._async_update_data())["first_solve_pending_bound_s"], [t[0] for t in getattr(co.hass, "timers", [])]
+
+
+_np_said = [_np_late(False, True), _np_late(False, False), _np_late(True, True), _np_late(False, True, "off")]
+R.check("no plan two intervals after a start is said once in the log, and whether the solve still runs; a published plan or "
+        "a mode without plans says nothing",
+        "still running" in str(_np_said[0]) and "has not finished" in str(_np_said[1]) and _np_said[2:] == [[], []], str(_np_said))
+_np_mark = _asyncio.run(_np_light())
+_np_every = _np_make("np_every")[2].update_interval.total_seconds()
+R.check("the card may say 'calculating the first plan' for as long as a first solve can run, and a start arms the warning",
+        _np_mark[0] == _np_every + _np_cm.PROCESS_REPLY_TIMEOUT_S and 2.0 * _np_every in _np_mark[1], f"{_np_mark} {_np_every}")
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
 

@@ -19,9 +19,9 @@
 #
 # The state names are the ones `node tests/card_drift.mjs --list` prints.
 #
-# claims-for: 11.0.9
+# claims-for: 11.2.0
 #
-# v11.0.9: Price handling, setup checks, repair notices and corrected texts. The stamp empties the list; the
+# v11.2.0: Held devices are handed back when the optimizer lets go, setup pages keep your answers, and sensors that stop working are reported. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 
@@ -877,4 +877,17 @@
 # pass): the Process view's stylesheet is rewritten. All 49 states injecting
 # <style> move on the .pv-* rules only: with main's .pv-* block put back in the
 # head's card every state is identical. editor_schema is byte-identical.
-savings_page # R12-SEAM-money-settlement: receipt.covers adds one sentence, solar-surplus kWh count at the export compensation
+
+# R12-SEAM-card-visual-F: all 49 states injecting <style> move on the stylesheet:
+# the legend's chip rules lose a dead ha-card prefix, and the buttons' own row,
+# the tooltip's wrapping, the Setup hover border and the Setup type tokens are
+# new. 45 states also draw the zoom buttons in a row of their own, because the
+# test DOM's chart is too narrow to hold them clear of the "now" label. The
+# rest is named per state. editor_schema is byte-identical.
+
+# R12-OWNER-PROCESS-FLOW-CARD: a valve of the Process view fills its open ways,
+# so .pv-valve.flowing replaces .pv-valve.active-a and .active-b in the shared
+# stylesheet. All 49 states injecting <style> move on that rule only: with the
+# two old rules put back every state is identical. The rule fills an open way in
+# the neutral grey of a pipe without a temperature; a known one's colour stands
+# in the drawing. No state opens the Process view; tests/card.mjs pins its drawing.

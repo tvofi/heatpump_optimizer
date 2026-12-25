@@ -480,7 +480,7 @@ be added later from the options pages.
 </picture>
 
 <details>
-<summary><b>The setup flow</b> — two required screens, then a menu (diagram source)</summary>
+<summary><b>The setup flow</b> — the opening screens, then a menu (diagram source)</summary>
 
 ```mermaid
 flowchart TD
@@ -511,9 +511,9 @@ flowchart TD
 
 </details>
 
-**1 · Basics.** A name, your price source — a Tibber token (it is validated
-before the flow continues; a price entity needs no token) or a price entity
-such as Nord Pool — and your weather entity. Those are the only required
+**1 · Basics.** A name, your price source and your weather entity; the next
+page asks for that source's own field, a Tibber token (it is validated before
+the flow continues) or a price entity such as Nord Pool. Those are the only required
 answers in the whole flow.
 
 **2 · Optional sensors.** Indoor and outdoor temperature sensors, a switch
@@ -526,7 +526,7 @@ offer on (off by default) and a device qualifies; Quick setup reads them in any
 case, in step 3.
 
 **3 · The finish menu: Quick setup, AI setup assistant, Continue setup or Finish setup now.** After
-those two screens the flow asks **Finish setup now?** — four choices when you add an entry, all of
+those screens the flow asks **Finish setup now?** — four choices when you add an entry, all of
 which end with a working install. **Quick setup (recommended)** asks one page of
 questions about the house, reads the heat pump's entities automatically and
 returns to this menu; **AI setup assistant** exports a redacted setup brief
@@ -1082,6 +1082,8 @@ what_if: true
 
 Every option, the keyboard and pointer interactions, and the editing limits are
 documented in [docs/dashboard-card.md](./docs/dashboard-card.md).
+The process view can also be placed on a dashboard as
+[its own card](./docs/dashboard-card.md#the-process-view-as-its-own-card).
 
 ## Troubleshooting
 

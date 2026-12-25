@@ -101,6 +101,9 @@ class AccuracySample:
     #: stays so a post-drift recommendation can exclude override rows from
     #: its evidence rather than guessing at windows.
     boost_space: bool = False
+    #: The interval's length, hours, ending at ``when``: what the replay sets
+    #: beside its cost. None on a sample stored without one.
+    interval_h: float | None = None
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -116,6 +119,7 @@ class AccuracySample:
             "solar_radiation": self.solar_radiation,
             "cop_residual": self.cop_residual,
             "boost_space": self.boost_space,
+            "interval_h": self.interval_h,
         }
 
     @classmethod
@@ -136,8 +140,10 @@ class AccuracySample:
             value = finite_float(data.get(key))
             return value if value is not None and value >= lo else None
 
+        length = num("interval_h")
         return cls(
             when=when,
+            interval_h=length if length is not None and length > 0 else None,
             predicted_power_kw=num("predicted_power_kw", 0.0),  # a plan draws no negative power
             actual_power_kw=num("actual_power_kw"),
             predicted_temp=num("predicted_temp"),
@@ -242,7 +248,7 @@ class AccuracyTracker:
         start = stored_instant(promise["start"])
         if start is None:
             return None
-        return {"day": day, **promise, "measured": measured_since(self.samples, start)}
+        return {"day": day, **promise, "measured": measured_since(self.samples, start, promise)}
 
     # -- lead-time error (T5 #16) --------------------------------------------
 
@@ -587,12 +593,17 @@ def plan_promise(
     }
 
 
-def measured_since(samples: Iterable[AccuracySample], start: datetime) -> dict[str, Any]:
+def measured_since(
+    samples: Iterable[AccuracySample], start: datetime, promise: dict[str, Any]
+) -> dict[str, Any]:
     """What the samples measured over PROMISE_SPAN_H from ``start``.
 
     ``t`` is hours since ``start``; ``room`` the measured indoor temperature;
-    ``cost`` the cumulative measured cost, or None without a power meter
-    (no sample carries one). A sample settles the interval ending at its
+    ``cost`` the cumulative measured cost, None at an unpriced sample, or None
+    altogether without a power meter (no sample carries one). ``h`` is each
+    interval's length, ``hours`` the time whose cost was measured and
+    ``promised`` the promise's cost over exactly those intervals; both are
+    None when a priced sample has no length. A sample settles the interval ending at its
     ``when``, so it belongs to the span when ``start < when <= end``. An
     interval the accuracy record skipped (an open window, external heat) is
     missing from both lines.
@@ -600,15 +611,36 @@ def measured_since(samples: Iterable[AccuracySample], start: datetime) -> dict[s
     end = utc_shift(start, timedelta(hours=PROMISE_SPAN_H))
     span = [s for s in samples if start < s.when <= end]
     hours = [round(utc_elapsed_seconds(s.when, start) / 3600.0, 3) for s in span]
-    costs = [s.actual_cost for s in span]
-    spent = None
-    if any(c is not None for c in costs):
-        spent = [round(float(v), 3) for v in np.cumsum([c or 0.0 for c in costs])]
+    spent, hours_priced, promised = _measured_cost(span, hours, promise)
     return {
         "t": hours,
         "room": [None if s.actual_temp is None else round(s.actual_temp, 2) for s in span],
         "cost": spent,
+        "h": [None if s.interval_h is None else round(s.interval_h, 3) for s in span],
+        "hours": hours_priced,
+        "promised": promised,
     }
+
+
+def _measured_cost(
+    span: list[AccuracySample], ends: list[float], promise: dict[str, Any]
+) -> tuple[list[float | None] | None, float | None, float | None]:
+    """``measured_since``'s cost, hours and promised over ``span``.
+
+    ``ends`` are the samples' hours since the promise began.
+    """
+    costs = [s.actual_cost for s in span]
+    if all(c is None for c in costs):
+        return None, None, None
+    total = np.cumsum([c or 0.0 for c in costs])
+    spent = [None if c is None else round(float(v), 3) for c, v in zip(costs, total)]
+    priced = [(t, s.interval_h) for t, s in zip(ends, span) if s.actual_cost is not None]
+    if any(h is None for _, h in priced):
+        return spent, None, None
+    end, length = np.array(priced, dtype=float).T
+    grid = np.arange(len(promise["cost"])) * promise["step_minutes"] / 60.0
+    over = np.interp(end, grid, promise["cost"]) - np.interp(end - length, grid, promise["cost"])
+    return spent, round(float(length.sum()), 3), round(float(over.sum()), 3)
 
 
 def _stored_promises(raw: Any) -> dict[str, dict[str, Any]]:

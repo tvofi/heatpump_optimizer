@@ -453,9 +453,23 @@ async def submit(flow, step, answers):
         return {"type": "abort", "reason": err.reason}
 
 
+#: The price source's page, and the fields it asks for (#4424).
+PRICE_PAGES = ("price_tibber", "price_sensor")
+PRICE_FIELDS = (const.CONF_TIBBER_TOKEN, const.CONF_PRICE_ENTITY)
+
+
+async def submit_user(flow, creds, step="user"):
+    """The first page, then the price page it opens, each posting its own fields."""
+    result = await submit(flow, step, {k: v for k, v in creds.items() if k not in PRICE_FIELDS})
+    if result.get("step_id") not in PRICE_PAGES:
+        return result
+    shown = schema_keys(result)
+    return await submit(flow, result["step_id"], {k: v for k, v in creds.items() if k in shown})
+
+
 async def submit_first_screen(flow, creds, sensors=None):
-    """Credentials screen, then optional sensors (#198)."""
-    result = await submit(flow, "user", creds)
+    """Credentials screens, then optional sensors (#198)."""
+    result = await submit_user(flow, creds)
     if shows(result, "user_sensors"):
         result = await submit(flow, "user_sensors", sensors if sensors is not None else USER_SENSORS)
     return result
@@ -465,7 +479,7 @@ async def submit_reconfigure(flow, answers):
     """Reconfigure through credentials and optional sensors."""
     creds = {k: answers[k] for k in answers if k in FIRST_SCREEN}
     sensors = {k: v for k, v in answers.items() if k not in FIRST_SCREEN}
-    result = await submit(flow, "reconfigure", creds)
+    result = await submit_user(flow, creds, "reconfigure")
     if shows(result, "user_sensors"):
         result = await submit(flow, "user_sensors", sensors)
     return result
@@ -482,6 +496,7 @@ def use_good_token():
 # The tail a credentials-screen recovery walks, and an options page's save-and-close.
 USER_FINISH = (("user_sensors", USER_SENSORS), ("setup_overview", {}))
 SETUP_FINISH = (("setup_overview", {}),)
+TOKEN_PAGE = {const.CONF_TIBBER_TOKEN: FIRST_SCREEN[const.CONF_TIBBER_TOKEN]}
 DHW_FINISH = (("weather_sensitivity", WEATHER_ANSWERS), ("setup_overview", {}))
 SAVE_CLOSE = {const.CONF_AFTER_SAVE: const.AFTER_SAVE_CLOSE}
 
@@ -507,10 +522,11 @@ async def recover(flow, step, fixed, rest=()):
 
 
 async def recover_reconfigure(flow, answers):
-    """``recover`` for a reconfigure flow: the credentials screen, then the sensors."""
+    """``recover`` for a reconfigure flow refused on its token: that page, then the sensors."""
     creds = {k: v for k, v in answers.items() if k in FIRST_SCREEN}
     sensors = {k: v for k, v in answers.items() if k not in FIRST_SCREEN}
-    return await recover(flow, "reconfigure", creds, (("user_sensors", sensors),))
+    own = {k: v for k, v in creds.items() if k == const.CONF_TIBBER_TOKEN}
+    return await recover(flow, "price_tibber", own, (("user_sensors", sensors),))
 
 
 # ---------------------------------------------------------------------------
@@ -596,6 +612,8 @@ class Ledger:
         print(f"RESULT flow_checks_covered={total_ok}/{total} checks")
         for step in (
             "user",
+            "price_tibber",
+            "price_sensor",
             "user_sensors",
             "finish_setup",
             "quick_setup",
@@ -725,12 +743,12 @@ async def user_error_branches():
     config_flow.async_get_clientsession = lambda hass, verify_ssl=True: FakeSession(
         [(401, None)]
     )
-    result = await submit(refused, "user", FIRST_SCREEN)
+    result = await submit_user(refused, FIRST_SCREEN)
     check(
         "user",
         "error",
-        "a 401 re-shows the first screen with invalid_tibber_token",
-        shows(result, "user")
+        "a 401 re-shows the Tibber page with invalid_tibber_token",
+        shows(result, "price_tibber")
         and result.get("errors", {}).get(const.CONF_TIBBER_TOKEN)
         == "invalid_tibber_token",
         str(result.get("errors")),
@@ -743,7 +761,7 @@ async def user_error_branches():
         str(sorted(refused._data)),
     )
     use_good_token()
-    await recover(refused, "user", FIRST_SCREEN, USER_FINISH)
+    await recover(refused, "price_tibber", TOKEN_PAGE, USER_FINISH)
 
     # cannot_connect: the POST raises. A network failure must NOT call the
     # token invalid -- that message sends the user to retype a correct
@@ -752,18 +770,18 @@ async def user_error_branches():
     config_flow.async_get_clientsession = lambda hass, verify_ssl=True: FakeSession(
         [OSError("router rebooting")]
     )
-    result = await submit(unreachable, "user", FIRST_SCREEN)
+    result = await submit_user(unreachable, FIRST_SCREEN)
     check(
         "user",
         "error",
         "a connect failure shows cannot_connect, not invalid_tibber_token",
-        shows(result, "user")
+        shows(result, "price_tibber")
         and result.get("errors", {}).get(const.CONF_TIBBER_TOKEN)
         == "cannot_connect",
         str(result.get("errors")),
     )
     use_good_token()
-    await recover(unreachable, "user", FIRST_SCREEN, USER_FINISH)
+    await recover(unreachable, "price_tibber", TOKEN_PAGE, USER_FINISH)
 
     # The fourth status class (#304): neither 200 nor 401/403. A server
     # fault is the API failing, not the token being wrong, so it belongs
@@ -773,12 +791,12 @@ async def user_error_branches():
     config_flow.async_get_clientsession = lambda hass, verify_ssl=True: FakeSession(
         [(500, None)]
     )
-    result = await submit(server_fault, "user", FIRST_SCREEN)
+    result = await submit_user(server_fault, FIRST_SCREEN)
     check(
         "user",
         "error",
         "an HTTP 500 is cannot_connect, not invalid_tibber_token",
-        shows(result, "user")
+        shows(result, "price_tibber")
         and result.get("errors", {}).get(const.CONF_TIBBER_TOKEN) == "cannot_connect",
         str(result.get("errors")),
     )
@@ -790,29 +808,29 @@ async def user_error_branches():
         str(sorted(server_fault._data)),
     )
     use_good_token()
-    await recover(server_fault, "user", FIRST_SCREEN, USER_FINISH)
+    await recover(server_fault, "price_tibber", TOKEN_PAGE, USER_FINISH)
 
     # The errors payload Tibber answers a bad token with, on HTTP 200.
     errors_payload = fresh_flow()
     config_flow.async_get_clientsession = lambda hass, verify_ssl=True: FakeSession(
         [(200, {"errors": [{"message": "bad token"}]})]
     )
-    result = await submit(errors_payload, "user", FIRST_SCREEN)
+    result = await submit_user(errors_payload, FIRST_SCREEN)
     check(
         "user",
         "error",
         "an errors payload on HTTP 200 is an invalid token too",
-        shows(result, "user")
+        shows(result, "price_tibber")
         and result.get("errors", {}).get(const.CONF_TIBBER_TOKEN)
         == "invalid_tibber_token",
         str(result.get("errors")),
     )
     use_good_token()
-    await recover(errors_payload, "user", FIRST_SCREEN, USER_FINISH)
+    await recover(errors_payload, "price_tibber", TOKEN_PAGE, USER_FINISH)
 
-    # Weather stays Required. The token is Optional in the schema: Tibber
-    # still needs one, but that is a handler error so an entity price
-    # source can skip it (#701).
+    # Weather is Required on the first page; the price source's own field is
+    # Required on the next one, and only the field of the chosen source shows
+    # there on a fresh setup (#4424, D4-k2-A4).
     form = await fresh_flow().async_step_user(None)
     try:
         form["data_schema"]({"name": "x", "weather_entity": "weather.home"})
@@ -820,7 +838,7 @@ async def user_error_branches():
     except vol.Invalid:
         token_schema_rejected = True
     try:
-        form["data_schema"]({"name": "x", "tibber_token": "t"})
+        form["data_schema"]({"name": "x"})
         weather_rejected = False
     except vol.Invalid:
         weather_rejected = True
@@ -832,26 +850,24 @@ async def user_error_branches():
         f"token={token_schema_rejected} weather={weather_rejected}",
     )
     missing_token_flow = fresh_flow()
-    missing_token = await submit(
+    missing_token = await submit_user(
         missing_token_flow,
-        "user",
         {"name": "x", "weather_entity": "weather.home"},
     )
     check(
         "user",
         "error",
         "Tibber without a token is tibber_token_required",
-        shows(missing_token, "user")
+        shows(missing_token, "price_tibber")
         and missing_token.get("errors", {}).get(const.CONF_TIBBER_TOKEN)
         == "tibber_token_required",
         str(missing_token.get("errors")),
     )
     use_good_token()
-    await recover(missing_token_flow, "user", FIRST_SCREEN, USER_FINISH)
+    await recover(missing_token_flow, "price_tibber", TOKEN_PAGE, USER_FINISH)
     missing_entity_flow = fresh_flow()
-    missing_entity = await submit(
+    missing_entity = await submit_user(
         missing_entity_flow,
-        "user",
         {
             "name": "x",
             const.CONF_WEATHER_ENTITY: "weather.home",
@@ -862,25 +878,16 @@ async def user_error_branches():
         "user",
         "error",
         "an entity source without a price sensor is price_entity_required",
-        shows(missing_entity, "user")
+        shows(missing_entity, "price_sensor")
         and missing_entity.get("errors", {}).get(const.CONF_PRICE_ENTITY)
         == "price_entity_required",
         str(missing_entity.get("errors")),
     )
     await recover(
-        missing_entity_flow,
-        "user",
-        {
-            "name": "x",
-            const.CONF_WEATHER_ENTITY: "weather.home",
-            const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY,
-            const.CONF_PRICE_ENTITY: "sensor.nordpool",
-        },
-        USER_FINISH,
+        missing_entity_flow, "price_sensor", {const.CONF_PRICE_ENTITY: "sensor.nordpool"}, USER_FINISH
     )
-    entity_ok = await submit(
+    entity_ok = await submit_user(
         fresh_flow(price_hass()),
-        "user",
         {
             "name": "x",
             const.CONF_WEATHER_ENTITY: "weather.home",
@@ -1698,11 +1705,7 @@ async def options_entry_data():
     real = install_session(config_flow, FakeSession([TIBBER_VIEWER_OK]))
     try:
         flow = fresh_flow()
-        await submit(
-            flow,
-            "user",
-            {**FULL_FIRST_SCREEN, const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor_a"},
-        )
+        await submit_user(flow, {**FULL_FIRST_SCREEN, const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor_a"})
         await submit(flow, "temperature", TEMPERATURE_ANSWERS)
         await submit(flow, "building_describe", QUESTIONNAIRE_ANSWERS)
         await submit(flow, "building_extras", EXTRAS_ANSWERS)
@@ -1778,20 +1781,20 @@ async def price_entity_is_read_before_it_is_saved():
     }
     for entity_id, key in _UNREADABLE_PRICE_ENTITIES:
         flow = fresh_flow(hass)
-        result = await submit(flow, "user", {**base, const.CONF_PRICE_ENTITY: entity_id})
+        result = await submit_user(flow, {**base, const.CONF_PRICE_ENTITY: entity_id})
         check(
-            "user",
+            "price_sensor",
             "error",
             f"an unreadable price entity ({entity_id}) is {key}",
-            shows(result, "user")
+            shows(result, "price_sensor")
             and result.get("errors", {}).get(const.CONF_PRICE_ENTITY) == key,
             f"type={result.get('type')} step={result.get('step_id')} errors={result.get('errors')}",
         )
-        await recover(flow, "user", {**base, const.CONF_PRICE_ENTITY: "sensor.prices_ok"}, USER_FINISH)
+        await recover(flow, "price_sensor", {const.CONF_PRICE_ENTITY: "sensor.prices_ok"}, USER_FINISH)
     # Null control: the readable series moves on to the sensors page.
-    result = await submit(fresh_flow(hass), "user", {**base, const.CONF_PRICE_ENTITY: "sensor.prices_ok"})
+    result = await submit_user(fresh_flow(hass), {**base, const.CONF_PRICE_ENTITY: "sensor.prices_ok"})
     check(
-        "user",
+        "price_sensor",
         "happy",
         "a readable price entity moves on to user_sensors",
         shows(result, "user_sensors") and not result.get("errors"),
@@ -1876,8 +1879,8 @@ async def reconfigure_keeps_a_price_entity_that_is_down():
     R.section("reconfigure: the price entity in force is not re-read")
     for entity_id, source, step in (
         ("sensor.price_dead", const.PRICE_SOURCE_ENTITY, "user_sensors"),
-        ("sensor.indoor_temp", const.PRICE_SOURCE_ENTITY, "user"),
-        ("sensor.price_dead", const.PRICE_SOURCE_TIBBER, "user"),
+        ("sensor.indoor_temp", const.PRICE_SOURCE_ENTITY, "price_sensor"),
+        ("sensor.price_dead", const.PRICE_SOURCE_TIBBER, "price_sensor"),
     ):
         hass = price_hass()
         entry = FakeEntry(data={const.CONF_PRICE_SOURCE: source, const.CONF_WEATHER_ENTITY: "weather.home"},
@@ -1886,11 +1889,11 @@ async def reconfigure_keeps_a_price_entity_that_is_down():
         flow = fresh_flow(hass)
         flow.context = {"source": "reconfigure", "entry_id": "R"}
         answers = {"name": "x", const.CONF_WEATHER_ENTITY: "weather.home", const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY}
-        result = await flow.async_step_reconfigure({**answers, const.CONF_PRICE_ENTITY: entity_id})
+        result = await submit_user(flow, {**answers, const.CONF_PRICE_ENTITY: entity_id}, "reconfigure")
         R.check(f"reconfigure from {source} with {entity_id} shows {step}", result.get("step_id") == step,
                 f"{result.get('step_id')} {result.get('errors')}")
         if result.get("errors"):
-            await recover(flow, "user", {**answers, const.CONF_PRICE_ENTITY: "sensor.prices_ok"}, USER_FINISH)
+            await recover(flow, "price_sensor", {const.CONF_PRICE_ENTITY: "sensor.prices_ok"}, USER_FINISH)
 
 
 async def options_room_list():
@@ -4987,6 +4990,33 @@ async def residual_statement_branches():
         "entities_metering",
         {const.CONF_COMPRESSOR_FREQ_ENTITY: "number.freq", const.CONF_FREQ_CONTROL_MODE: "control", **SAVE_CLOSE},
     )
+    # #4417: an inverted or empty compressor Hz range leaves FrequencyMap
+    # nothing to learn (span <= 0), so it is refused on the min field with
+    # nothing saved. A min submitted alone is judged against the stored max,
+    # and an ordered range saves.
+    for answers, stored in (
+        ({const.CONF_COMPRESSOR_FREQ_MIN_HZ: 250, const.CONF_COMPRESSOR_FREQ_MAX_HZ: 1}, {}),
+        ({const.CONF_COMPRESSOR_FREQ_MIN_HZ: 60, const.CONF_COMPRESSOR_FREQ_MAX_HZ: 60}, {}),
+        ({const.CONF_COMPRESSOR_FREQ_MIN_HZ: 90}, {const.CONF_COMPRESSOR_FREQ_MAX_HZ: 80.0}),
+    ):
+        flow, entry, _ = fresh_options(stored)
+        await flow.async_step_entities_metering(None)
+        result = await submit(flow, "entities_metering", answers)
+        check(
+            "opt_entities_metering",
+            "error",
+            f"compressor Hz range {answers} over {stored} is refused on the min field (#4417)",
+            shows(result, "entities_metering")
+            and result.get("errors", {}).get(const.CONF_COMPRESSOR_FREQ_MIN_HZ)
+            == "freq_min_not_below_max"
+            and dict(entry.options) == stored,
+            f"type={result.get('type')} errors={result.get('errors')} options={entry.options!r}",
+        )
+        await recover(
+            flow,
+            "entities_metering",
+            {const.CONF_COMPRESSOR_FREQ_MIN_HZ: 30, const.CONF_COMPRESSOR_FREQ_MAX_HZ: 110, **SAVE_CLOSE},
+        )
     # R11-OWNER-FLOW-METER-HEAT (b): a flow sensor is measured heat only with
     # both of the heat pump's water probes, so saving one without them is
     # refused (``flow_meter.needs_probes``); with both stored it saves.
@@ -5117,6 +5147,37 @@ async def residual_statement_branches():
         f"rules={entry.options.get(const.CONF_GRID_FEE_RULES)!r} "
         f"mode={entry.options.get(const.CONF_GRID_FEE_MODE)!r}",
     )
+
+    # D17-s1-01: the catalog writes when the product changes, never when the
+    # page is saved again with the product already in force.
+    edits = {
+        const.CONF_GRID_FEE_RULES: "06:00-08:00 = 0.5",
+        const.CONF_GRID_FEE_MODE: config_flow.grid_fee.MODE_ENTITY,
+        const.CONF_PEAK_TARIFF_PRICE: 33.0,
+        const.CONF_PEAK_TARIFF_HOURS: "07:00-20:00",
+    }
+    products = list(config_flow.grid_fee.SWEDEN_CATALOG)
+    resaves = [(p, p) for p in products] + [(p, "none") for p in products]
+    changes = [(was, p) for p in products for was in (None, "none", "retired_dso_2020", *products) if was != p]
+    for name, pairs, kept in (
+        ("a page saved again with the product in force, or with none, keeps the user's edits", resaves, True),
+        ("a newly chosen DSO product writes over the earlier edits", changes, False),
+    ):
+        wrong = []
+        for was, now in pairs:
+            stored = {**edits, const.CONF_GRID_FEE_ENTITY: "sensor.fee"}
+            if was is not None:
+                stored[const.CONF_DSO_PRODUCT] = was
+            flow, entry, hass = fresh_options(stored)
+            hass.states.set("sensor.fee", FakeState("0.2"))
+            page = {k: v for k, v in stored.items() if k.startswith("grid_fee")}
+            # A refused submit first: it must not make the new product the one in force.
+            refused = await submit(flow, "grid_fees", {**page, const.CONF_GRID_FEE_RULES: "bad", const.CONF_DSO_PRODUCT: now})
+            result = await submit(flow, "grid_fees", {**page, const.CONF_DSO_PRODUCT: now})
+            same = [k for k, v in edits.items() if entry.options.get(k) == v]
+            if not refused.get("errors") or not shows_menu(result, "menu_grid") or len(same) != (len(edits) if kept else 0):
+                wrong.append((was, now, same, result.get("errors")))
+        check("opt_grid_fees", "happy", name, pairs and not wrong, f"{wrong!r}")
 
 
 # ---------------------------------------------------------------------------
@@ -6182,6 +6243,7 @@ async def reconfigure_flow():
     flow, entry, _, _ = rc_setup()
     result = await flow.async_step_reconfigure(None)
     suggested = rc_suggested(result)
+    token_form = await submit(flow, "user", {k: v for k, v in suggested.items() if v is not None})
     sensors_form = await flow.async_step_user_sensors(None)
     sensors_suggested = rc_suggested(sensors_form)
     check(
@@ -6190,7 +6252,7 @@ async def reconfigure_flow():
         "reconfigure reopens the first screen, prefilled with this entry's answers",
         shows(result, "user")
         and suggested.get(config_flow.CONF_NAME) == "Annex pump"
-        and suggested.get(const.CONF_TIBBER_TOKEN) == "stale-token"
+        and rc_suggested(token_form) == {const.CONF_TIBBER_TOKEN: "stale-token"}
         and sensors_suggested.get(const.CONF_INDOOR_TEMP_ENTITY) == "sensor.annex_indoor",
         f"{result.get('type')}/{result.get('step_id')} suggested={suggested} "
         f"sensors={sensors_suggested}",
@@ -6204,7 +6266,7 @@ async def reconfigure_flow():
         "reconfigure",
         "error",
         "a refused token mid-reconfigure shows invalid_tibber_token, changing nothing",
-        shows(result, "user")
+        shows(result, "price_tibber")
         and result.get("errors", {}).get(const.CONF_TIBBER_TOKEN) == "invalid_tibber_token"
         and entry.data == dict(RC_ENTRY_DATA)
         and not hass.config_entries.updated,
@@ -6221,7 +6283,7 @@ async def reconfigure_flow():
         "reconfigure",
         "error",
         "an unreachable Tibber is cannot_connect mid-reconfigure too",
-        shows(result, "user")
+        shows(result, "price_tibber")
         and result.get("errors", {}).get(const.CONF_TIBBER_TOKEN) == "cannot_connect"
         and not hass.config_entries.updated,
         str(result.get("errors")),
@@ -6390,7 +6452,7 @@ async def self_check():
     try:
         real = install_session(config_flow, FakeSession([(401, None)]))
         refused = fresh_flow()
-        result = await submit(refused, "user", FIRST_SCREEN)
+        result = await submit_user(refused, FIRST_SCREEN)
         caught = result.get("errors", {}).get(const.CONF_TIBBER_TOKEN) != "invalid_tibber_token"
         outcomes.append(
             (
@@ -6670,7 +6732,7 @@ def _token_mask(schema) -> tuple:
 async def token_surfaces_agree():
     """E1: three surfaces, one secret; disagreement is the defect."""
     R.section("E1: setup, reauth and options share one token mask")
-    user = await fresh_flow().async_step_user(None)
+    user = await fresh_flow().async_step_price_tibber(None)
 
     hass = FakeHass()
     entry = FakeEntry(
@@ -6690,7 +6752,7 @@ async def token_surfaces_agree():
     options = await opt_flow.async_step_entities(None)
 
     masks = {
-        "user": _token_mask(user.get("data_schema")),
+        "price_tibber": _token_mask(user.get("data_schema")),
         "reauth_confirm": _token_mask(reauth.get("data_schema")),
     }
     password = ("TextSelector", repr(selector.TextSelectorType.PASSWORD))
@@ -7198,6 +7260,98 @@ async def absent_fallbacks_are_proven():
         "every listed fallback is the value the form shows while the key is absent",
         all(config_flow._same_setting(candidates[k], v) for k, v in config_flow._ABSENT_FALLBACKS.items()),
         str({k: (v, candidates.get(k)) for k, v in config_flow._ABSENT_FALLBACKS.items() if candidates.get(k) != v}),
+    )
+
+
+# The step every config-flow page renders from a fresh flow but these: the
+# reconfigure screen needs a loaded entry (reconfigure_flow walks it).
+_PAIR_CENSUS_UNRENDERED = {("config", "reconfigure")}
+# The rule that enumerates the ordered pairs (#4417, D4-k2-A2): two
+# NumberSelector keys on one page differing only by one of these swaps.
+_PAIR_SWAPS = (
+    ("_min_", "_max_"), ("_min", "_max"), ("min_", "max_"), ("start", "end"),
+    ("night", "day"), ("low", "high"), ("floor", "ceiling"),
+)
+# Not ("lower", "upper"): it pairs the two zones' floors, not a range.
+
+
+def _pair_partner(key, names):
+    for low, high in _PAIR_SWAPS:
+        other = key.replace(low, high)
+        if low in key and other != key and other in names:
+            return other
+    return None
+
+
+def _post_with(schema, overrides):
+    """``_untouched_post`` with ``overrides`` placed wherever their key nests."""
+    out = _untouched_post(schema)
+
+    def place(node, inner):
+        for marker, value in inner.schema.items():
+            key = str(getattr(marker, "schema", marker))
+            sub = _nested_schema(value)
+            if sub is not None:
+                place(node.setdefault(key, {}), sub)
+            elif key in overrides:
+                node[key] = overrides[key]
+    place(out, schema)
+    return out
+
+
+async def ordered_pairs_refuse_inversion():
+    """P2 census (#4417): every ordered NumberSelector pair on every page of
+    both flows refuses an inverted in-range submit with an error key. The low
+    member is posted at the highest value both selectors admit, the high one at
+    the lowest, through the page's own schema first, so the selector cannot be
+    what refuses it. Preconditions asserted: every step renders except the
+    named ones, and the swap rule finds pairs on both flows."""
+    seen, accepted, unrendered = set(), [], set()
+    for tag, cls in (("config", config_flow.HeatPumpOptimizerConfigFlow),
+                     ("options", config_flow.HeatPumpOptimizerOptionsFlow)):
+        for step in sorted(n[len("async_step_"):] for n in dir(cls) if n.startswith("async_step_")):
+            flow = fresh_flow() if tag == "config" else fresh_options()[0]
+            try:
+                shown = await getattr(flow, f"async_step_{step}")(None)
+            except (AssertionError, AbortFlow, KeyError):
+                unrendered.add((tag, step))
+                continue
+            schema = shown.get("data_schema") if isinstance(shown, dict) else None
+            nums = {str(getattr(m, "schema", m)): v for m, v in _presented_fields(schema)
+                    if type(v).__name__ == "NumberSelector"}
+            for low, sel in nums.items():
+                high = _pair_partner(low, nums)
+                if high is None:
+                    continue
+                top = min(sel.config.get("max", 1e9), nums[high].config.get("max", 1e9))
+                bottom = max(sel.config.get("min", -1e9), nums[high].config.get("min", -1e9))
+                if top <= bottom:
+                    continue
+                seen.add((tag, step, low, high))
+                flow = fresh_flow() if tag == "config" else fresh_options()[0]
+                shown = await getattr(flow, f"async_step_{step}")(None)
+                posted = shown["data_schema"](_post_with(shown["data_schema"], {low: top, high: bottom}))
+                result = await getattr(flow, f"async_step_{step}")(posted)
+                if not (shows(result, step) and result.get("errors")):
+                    accepted.append(f"{tag}/{step} {low}={top} {high}={bottom}")
+                elif tag == "options":
+                    # One submit finishes an options page; the config pages'
+                    # codes are recovered by the walks that reach them.
+                    await recover(flow, step, {**shown["data_schema"](_untouched_post(shown["data_schema"])),
+                                               **SAVE_CLOSE})
+    check(
+        "_census",
+        "happy",
+        "ordered-pair census: its preconditions hold (every step renders but the named, pairs on both flows)",
+        unrendered == _PAIR_CENSUS_UNRENDERED and {t for t, *_ in seen} == {"config", "options"},
+        f"unrendered={sorted(unrendered)} pairs={sorted(seen)}",
+    )
+    check(
+        "_census",
+        "happy",
+        "ordered-pair census: every name-swapped NumberSelector pair refuses an inverted in-range submit",
+        not accepted,
+        f"pairs={len(seen)} accepted={accepted}",
     )
 
 
@@ -9326,7 +9480,7 @@ async def r9_f5_text_and_menu_findings():
     offers it again (#1685 N-menu). D10-s2-01 -- the climate entity offers
     presets no catalogue translates and no icon translation covers.
     """
-    from heatpump_optimizer import modbus_prefill  # noqa: PLC0415
+    from heatpump_optimizer import device_prefill, modbus_prefill, name_match  # noqa: PLC0415
 
     catalogues = _shipped_catalogues()
     icons = json.loads(
@@ -9345,6 +9499,16 @@ async def r9_f5_text_and_menu_findings():
         | set(modbus_prefill._plant({}, {}))
         | (set(modbus_prefill._NAMED) - {"unit_capacity"})
     )
+    # What setup can reach: it reads a device, and no source gives a device the
+    # package's register roles, so those fields are the options page's alone (#4448).
+    roles = {role for table, *_ in device_prefill._SOURCES.values() for role, _scale in table.values()}
+    reachable = {
+        field
+        for role in roles | set(name_match.ROLE_FILTERS)
+        for field in modbus_prefill.infer({role: ("sensor.x", "5", 1.0)}, {})
+    }
+    check("device_prefill", "happy", "setup's pre-fill reaches some of the options page's fields, not all (its own reach)",
+          bool(reachable) and bool(universe - reachable), f"{sorted(reachable)}")
     error_codes = (
         "prefill_device_unreadable",
         "flow_target_needs_two_zone",
@@ -9354,7 +9518,7 @@ async def r9_f5_text_and_menu_findings():
     for name, catalog in catalogues.items():
         config_step = catalog["config"]["step"]["device_prefill"]
         options_step = catalog["options"]["step"]["modbus_prefill"]
-        missing_labels = sorted(k for k in universe if not (config_step.get("data") or {}).get(k))
+        missing_labels = sorted(k for k in reachable if not (config_step.get("data") or {}).get(k))
         check(
             "device_prefill", "happy",
             f"every field the pre-fill can render is labelled where the frontend looks, in {name}",
@@ -9362,7 +9526,7 @@ async def r9_f5_text_and_menu_findings():
             f"{len(missing_labels)} unlabelled: {missing_labels}",
         )
         missing_descs = sorted(
-            k for k in universe if not (config_step.get("data_description") or {}).get(k)
+            k for k in reachable if not (config_step.get("data_description") or {}).get(k)
         )
         check(
             "device_prefill", "happy",
@@ -9382,9 +9546,9 @@ async def r9_f5_text_and_menu_findings():
         )
         check(
             "device_prefill", "happy",
-            f"and each label is a copy of the options pre-fill page's, in {name}",
-            not (set(universe) - set(config_step.get("data") or {})) and not divergent,
-            f"{len(set(universe) - set(config_step.get('data') or {}))} absent, divergent={divergent}",
+            f"and the labels are the reachable fields' alone, copies of the options pre-fill page's, in {name}",
+            set(config_step.get("data") or {}) == {*reachable, config_flow._PREFILL_DEVICE} and not divergent,
+            f"differs={sorted(set(config_step.get('data') or {}) ^ {*reachable, config_flow._PREFILL_DEVICE})}, divergent={divergent}",
         )
         # Null control: the same walk over the options twin, which ships the
         # nine texts, shows the walk goes green on a complete page.
@@ -9955,7 +10119,7 @@ async def seam_config_one_place():
             if saved_options:
                 entry.options = {const.CONF_INDOOR_TEMP_ENTITY: "sensor.running_indoor"}
             running = {**entry.data, **entry.options}[const.CONF_INDOOR_TEMP_ENTITY]
-            sensors_form = await submit(flow, "reconfigure", creds)
+            sensors_form = await submit_user(flow, creds, "reconfigure")
             prefilled = rc_suggested(sensors_form).get(const.CONF_INDOOR_TEMP_ENTITY)
             sensors = {
                 k: v for k, v in RC_ENTRY_DATA.items()
@@ -10102,17 +10266,20 @@ def stored_options_of_the_wrong_type() -> None:
         R.check(f"R11-LATE-P1-OPTIONS: {label} reads a wrong-typed stored option as its default",
                 ok, "; ".join(got))
 
-    # The options flow's effective-value reader, through its two cross-field checks.
-    # Each pair is a check and a key it reads: _power_errors never reads the derate.
-    for check_fn, key in (
-        (config_flow._power_errors, const.CONF_HEAT_PUMP_MIN_POWER),
-        (config_flow._power_errors, const.CONF_HEAT_PUMP_MAX_POWER),
-        (config_flow._partload_errors, const.CONF_HEAT_PUMP_MIN_POWER),
-        (config_flow._partload_errors, const.CONF_HEAT_PUMP_MAX_POWER),
-        (config_flow._partload_errors, const.CONF_HEAT_PUMP_COP_PARTLOAD_DERATE),
+    # The options flow's effective-value reader, through its three cross-field checks.
+    # Each row is a check and a key it reads: _power_errors never reads the derate.
+    for name, key in (
+        ("_power_errors", const.CONF_HEAT_PUMP_MIN_POWER),
+        ("_power_errors", const.CONF_HEAT_PUMP_MAX_POWER),
+        ("_partload_errors", const.CONF_HEAT_PUMP_MIN_POWER),
+        ("_partload_errors", const.CONF_HEAT_PUMP_MAX_POWER),
+        ("_partload_errors", const.CONF_HEAT_PUMP_COP_PARTLOAD_DERATE),
+        ("_freq_range_errors", const.CONF_COMPRESSOR_FREQ_MIN_HZ),
+        ("_freq_range_errors", const.CONF_COMPRESSOR_FREQ_MAX_HZ),
     ):
+        check_fn = getattr(config_flow, name)
         same(lambda v: check_fn({}, {key: v}), check_fn({}, {}),
-             f"config_flow.{check_fn.__name__} on stored {key}")
+             f"config_flow.{name} on stored {key}")
     R.check("R11-LATE-P1-OPTIONS: null -- a well-typed stored floor above the ceiling is still refused",
             config_flow._power_errors({}, {const.CONF_HEAT_PUMP_MIN_POWER: 99.0,
                                            const.CONF_HEAT_PUMP_MAX_POWER: 1.0})
@@ -10145,16 +10312,17 @@ def stored_options_of_the_wrong_type() -> None:
 
     # The measured quiet-window ceiling, off a compressor-frequency reading.
     def states(entity_id):
-        return FakeState("60") if entity_id == "sensor.hz" else None
+        return {"sensor.hz": FakeState("60"), "switch.silent": FakeState("on")}.get(entity_id)
+    silent = {const.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: "switch.silent", const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz"}
     for key in (const.CONF_COMPRESSOR_FREQ_MIN_HZ, const.CONF_COMPRESSOR_FREQ_MAX_HZ):
         def ceiling(v, key=key):
             return quiet_windows.measured_ceiling_kw(
-                {key: v, const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz"}, states, 9.0)
+                {key: v, **silent}, states, 9.0)
         same(ceiling, quiet_windows.measured_ceiling_kw(
-            {const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz"}, states, 9.0),
+            silent, states, 9.0),
              f"quiet_windows.measured_ceiling_kw on stored {key}")
     hz = quiet_windows.measured_ceiling_kw(
-        {const.CONF_COMPRESSOR_FREQ_MAX_HZ: 120.0, const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz"},
+        {const.CONF_COMPRESSOR_FREQ_MAX_HZ: 120.0, **silent},
         states, 9.0)
     R.check("R11-LATE-P1-OPTIONS: null -- a well-typed stored max Hz scales the ceiling",
             hz is not None and abs(hz - 4.5) < 1e-9, f"{hz!r}")
@@ -10894,7 +11062,7 @@ async def scenario_savings_flow_checks():
     ha_storage._DISK.clear()
     hass = FakeHass()
     flow = fresh_flow(hass)
-    r_user = await submit(flow, "user", {**FIRST_SCREEN, const.CONF_SCENARIO_SAVINGS_ENABLED: False})
+    r_user = await submit_user(flow, {**FIRST_SCREEN, const.CONF_SCENARIO_SAVINGS_ENABLED: False})
     r_sens = await submit(flow, "user_sensors", USER_SENSORS)
     check(
         "scenario_setup",
@@ -10939,7 +11107,7 @@ async def scenario_savings_flow_checks():
         hass_c.states.set("sensor.feed", FakeState("0.5", attributes={"unit_of_measurement": f"{feed}/kWh", "raw_today": rows}))
         hass_c.states.set("sensor.scen", FakeState("0.4", attributes={"unit_of_measurement": f"{declared}/kWh", "raw_today": rows}))
         flow_c = fresh_flow(hass_c)
-        r_c = await submit(flow_c, "user", {
+        r_c = await submit_user(flow_c, {
             "name": "Heat Pump Optimizer", const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY,
             const.CONF_PRICE_ENTITY: "sensor.feed", const.CONF_WEATHER_ENTITY: "weather.home",
             const.CONF_SCENARIO_SAVINGS_ENABLED: True})
@@ -10967,7 +11135,7 @@ async def scenario_savings_flow_checks():
     ha_storage._DISK.clear()
     hass2 = FakeHass()
     flow2 = fresh_flow(hass2)
-    r2_u = await submit(flow2, "user", {**FIRST_SCREEN, const.CONF_SCENARIO_SAVINGS_ENABLED: True})
+    r2_u = await submit_user(flow2, {**FIRST_SCREEN, const.CONF_SCENARIO_SAVINGS_ENABLED: True})
     check("scenario_setup", "happy", "ticked user step opens scenario_savings", shows(r2_u, "scenario_savings"), str(r2_u.get("step_id")))
     r2_s = await submit(
         flow2,
@@ -11112,7 +11280,7 @@ async def scenario_savings_flow_checks():
     rc_flow = config_flow.HeatPumpOptimizerConfigFlow()
     rc_flow.hass = FakeHass()
     rc_flow._reconfigure_entry = entry_rc
-    rc_u = await submit(rc_flow, "user", {const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_TIBBER, const.CONF_TIBBER_TOKEN: "tok", const.CONF_WEATHER_ENTITY: "weather.home"})
+    rc_u = await submit_user(rc_flow, {const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_TIBBER, const.CONF_TIBBER_TOKEN: "tok", const.CONF_WEATHER_ENTITY: "weather.home"})
     check("scenario_setup", "happy", "reconfigure skips user scenario checkbox cleanly", shows(rc_u, "user_sensors"), repr(rc_u))
 
     # EntryConfig N13 & N17
@@ -11448,6 +11616,300 @@ async def page_texts_get_their_values():
     R.check("null control: a page registered without values opens, and its text gets none", not got["building"], repr(got))
 
 
+def _shown_values(result):
+    """What a form posts untouched: each field's default, else its suggestion."""
+    return {
+        str(getattr(marker, "schema", marker)): schema_default(result, str(getattr(marker, "schema", marker)))
+        for marker, _widget in _presented_fields(result["data_schema"])
+        if schema_default(result, str(getattr(marker, "schema", marker))) not in (_NO_DEFAULT, None)
+    }
+
+
+def _another_value(key, shown, widget):
+    """A value ``widget`` accepts that is not the ``shown`` one."""
+    if isinstance(widget, selector.NumberSelector):
+        step, top = widget.config["step"], widget.config["max"]
+        step = 0.01 if step == "any" else step
+        return shown + step if shown + step <= top else shown - step
+    return not shown if isinstance(shown, bool) else "05:30-07:00"
+
+
+#: The wizard pages ``_wizard_fields`` renders past the first screens.
+_HELD_PAGES = ("temperature", "building_extras", "thermal", "zones", "dhw", "weather_sensitivity")
+
+
+async def wizard_pages_keep_held_answers():
+    """#4447, class R12-N12-flow-discards-input: a wizard page presents what the
+    wizard holds, so submitting it untouched keeps every earlier answer."""
+    R.section("config: every wizard page keeps the answers already given (#4447)")
+    seen = {}
+    for step in _HELD_PAGES:
+        empty = await getattr(fresh_flow(), f"async_step_{step}")(None)
+        widgets = {str(getattr(m, "schema", m)): w for m, w in _presented_fields(empty["data_schema"])}
+        shipped = {k: v for k, v in _shown_values(empty).items() if k not in ("two_zone", const.CONF_DHW_ENABLED)}
+        held = {k: _another_value(k, v, widgets[k]) for k, v in shipped.items()}
+        flow = fresh_flow(data=held)
+        page = await getattr(flow, f"async_step_{step}")(None)
+        shown = _shown_values(page)
+        await submit(flow, step, shown)
+        lost = {k: (v, flow._data.get(k)) for k, v in held.items() if flow._data.get(k) != v}
+        check(step, "happy", f"{step}: an untouched submit keeps every held answer", held and not lost, f"lost {lost}")
+        check(step, "happy", f"null control, {step}: with nothing held the page shows the shipped values",
+              all(held[k] != v for k, v in shipped.items()), f"{shipped}")
+        order = [r.key for r in (*config_flow._SETUP_FIELDS, *config_flow._OPTION_FIELDS)]
+        keys = [k for k in widgets if k in shipped]
+        check(step, "happy", f"{step}: fields come in the options pages' order (#4422)",
+              keys == sorted(keys, key=order.index), f"{keys}")
+        seen[step] = set(widgets)
+    asked = await fresh_flow().async_step_dhw(None)
+    check("dhw", "happy", "never answered, the hot water question suggests no",
+          schema_default(asked, const.CONF_DHW_ENABLED) is False, str(schema_default(asked, const.CONF_DHW_ENABLED)))
+    check("thermal", "happy", "the buffer tank is asked beside the heating system, not on the zones page (#4422)",
+          const.CONF_BUFFER_TANK_VOLUME in seen["thermal"] - seen["zones"], str(sorted(seen["zones"])))
+    for step, bad, code in (
+        ("temperature", {**TEMPERATURE_ANSWERS, const.CONF_MIN_TEMP: 22.0, const.CONF_DAY_START_HOUR: 5}, const.CONF_DAY_START_HOUR),
+        ("dhw", {**DHW_SCREEN_ANSWERS, const.CONF_DHW_ENABLED: True, const.CONF_DHW_WINDOWS: "nonsense",
+                 const.CONF_DHW_TANK_VOLUME: 210.0}, const.CONF_DHW_TANK_VOLUME),
+    ):
+        flow = fresh_flow()
+        refused = await submit(flow, step, bad)
+        shown = _shown_values(refused)
+        check(step, "error", f"{step}: a refused page shows the submit as typed",
+              refused.get("errors") and shown[code] == bad[code]
+              and shown.get(const.CONF_DHW_ENABLED) == bad.get(const.CONF_DHW_ENABLED), f"{shown}")
+        rest = ((*DHW_FINISH,) if step == "dhw" else (
+            ("building_describe", QUESTIONNAIRE_ANSWERS), ("building_extras", EXTRAS_ANSWERS), ("dhw", DHW_SCREEN_ANSWERS), *DHW_FINISH))
+        await recover(flow, step, TEMPERATURE_ANSWERS if step == "temperature" else DHW_SCREEN_ANSWERS, rest)
+    rows = [r for r in config_flow._OPTION_FIELDS if r.step == "entities_metering"]
+    freq = [i for i, r in enumerate(rows) if "freq" in r.key]
+    check("opt_entities_metering", "happy", "the compressor frequency fields sit together (#4422)",
+          len(freq) == 5 and freq == list(range(freq[0], freq[0] + 5)), str([r.key for r in rows]))
+
+
+async def _quick_setup_edit(stored, change, close, clear=()):
+    """The Quick setup page over ``stored``, submitted as shown but for ``change``
+    and the ``clear``-ed fields: what it suggested, and the config left in force."""
+    hass = FakeHass()
+    entry = FakeEntry(data={const.CONF_WEATHER_ENTITY: "weather.home"}, options=dict(stored), entry_id="qs")
+    hass.config_entries.entries.append(entry)
+    flow = options_over(entry, hass)
+    shown = _shown_values(await flow.async_step_quick_setup(None))
+    posted = {k: v for k, v in {**shown, **change, const.CONF_AFTER_SAVE: close}.items() if k not in clear}
+    result = await submit(flow, "quick_setup", posted)
+    options = result.get("data") if close == const.AFTER_SAVE_CLOSE else entry.options
+    return shown, {**entry.data, **options}
+
+
+async def quick_setup_takes_every_answer():
+    """#4442: Configure's Quick setup suggests what the model runs, stores a
+    changed answer in either direction, and writes nothing for the others."""
+    R.section("quick setup on Configure: every answer is taken, no unasked one stored (#4442)")
+    from heatpump_optimizer import wood_fuel  # noqa: PLC0415
+
+    qs, dhw = config_flow.quick_setup, const.CONF_DHW_ENABLED
+    top, bottom, wood = const.CONF_WOOD_TANK_TOP_ENTITY, const.CONF_WOOD_TANK_BOTTOM_ENTITY, const.CONF_WOOD_TANK_VOLUME
+    area, furnace = {const.CONF_HEATED_AREA: 200.0}, {qs.FIELD_WOOD_FURNACE: True}
+    zones = {const.CONF_UPPER_FLOOR_THERMAL_MASS: 3.0, const.CONF_LOWER_FLOOR_THERMAL_MASS: 8.0}
+    tank = {const.CONF_DHW_TANK_VOLUME: 200.0}
+    probes, zoned = {top: "sensor.t", bottom: "sensor.b"}, const.CONF_TWO_ZONE_MODE
+    # name: stored, changed answers, cleared fields, suggestion expected, keys expected after
+    cases = {
+        "never answered, no hot water, area": ({}, area, (), {qs.FIELD_DHW_TANK: False}, {dhw: None}),
+        "never answered, no hot water, wood furnace alone": (
+            {}, furnace, (), {qs.FIELD_DHW_TANK: False}, {dhw: None, const.CONF_WOOD_FURNACE_ENABLED: True, wood: None}),
+        "a furnace running on its tank probe, never answered, area": (
+            {top: "sensor.t"}, area, (), {qs.FIELD_WOOD_FURNACE: True}, {const.CONF_WOOD_FURNACE_ENABLED: None, top: "sensor.t"}),
+        "a furnace running on its tank probe, no": (
+            {top: "sensor.t"}, {qs.FIELD_WOOD_FURNACE: False}, (), {}, {const.CONF_WOOD_FURNACE_ENABLED: False}),
+        "a furnace stored off beside a probe, area": (
+            {top: "sensor.t", const.CONF_WOOD_FURNACE_ENABLED: False}, area, (), {qs.FIELD_WOOD_FURNACE: False},
+            {const.CONF_WOOD_FURNACE_ENABLED: False}),
+        "never answered, hot water yes": ({}, {qs.FIELD_DHW_TANK: True}, (), {}, {dhw: True}),
+        "hot water by its tank, area": (tank, area, (), {qs.FIELD_DHW_TANK: True}, {dhw: None}),
+        "hot water by its tank, no": (tank, {qs.FIELD_DHW_TANK: False}, (), {}, {dhw: False}),
+        "hot water stored off, area": ({dhw: False}, area, (), {qs.FIELD_DHW_TANK: False}, {dhw: False}),
+        "auto on two zones, hot water": (
+            zones, {qs.FIELD_DHW_TANK: True}, (), {qs.FIELD_TWO_ZONE: True}, {zoned: const.TWO_ZONE_MODE_ON}),
+        "auto on one zone, hot water": (
+            {}, {qs.FIELD_DHW_TANK: True}, (), {qs.FIELD_TWO_ZONE: False}, {zoned: const.TWO_ZONE_MODE_OFF}),
+        "one probe cleared": ({**probes, wood: 800.0}, {}, (top,), {}, {top: None, bottom: "sensor.b", wood: 800.0}),
+        "both probes cleared, volume held": ({**probes, wood: 800.0}, {}, (top, bottom), {}, {top: None, bottom: None, wood: 800.0}),
+        "both probes cleared, no volume": (
+            probes, {}, (top, bottom), {qs.FIELD_WOOD_BUFFER_TANK: True}, {top: None, bottom: None, wood: const.DEFAULT_WOOD_TANK_VOLUME}),
+        "null control, untouched": (
+            {**tank, **zones, **probes, wood: 800.0}, {}, (), {}, {dhw: None, zoned: None, wood: 800.0, top: "sensor.t",
+                                                                  const.CONF_WOOD_FURNACE_ENABLED: None}),
+    }
+    for name, (stored, change, clear, suggested, after) in cases.items():
+        for close in (const.AFTER_SAVE_CLOSE, const.AFTER_SAVE_MENU):
+            shown, now = await _quick_setup_edit(stored, change, close, clear)
+            runs = config_flow.dhw_enabled_from_config(now)
+            wants = {**stored, **change}.get(qs.FIELD_DHW_TANK, config_flow.dhw_enabled_from_config(stored))
+            check("opt_quick_setup", "happy", f"{name}, {close}",
+                  all(shown[k] is v for k, v in suggested.items())
+                  and {k: now.get(k) for k in after} == after and runs is wants
+                  and wood_fuel.wood_furnace_on(now) is change.get(qs.FIELD_WOOD_FURNACE, shown[qs.FIELD_WOOD_FURNACE])
+                  and qs.suggested_answers(now) == {**{f: shown[f] for f in qs.FIELD_QUESTIONS}, **{
+                      f: v for f, v in change.items() if f in qs.FIELD_QUESTIONS}},
+                  f"shown={shown} after={ {k: now.get(k) for k in after} } hot water={runs}")
+    # A bare post answers no question, so a probe it leaves out is not cleared (#1273).
+    flow, entry, _hass = fresh_options(pre_options={**probes, wood: 800.0})
+    before = dict(entry.options)
+    await submit(flow, "quick_setup", {const.CONF_AFTER_SAVE: const.AFTER_SAVE_MENU})
+    check("opt_quick_setup", "happy", "a bare post clears no probe", entry.options == before, f"{entry.options}")
+
+
+async def price_pages_ask_their_own_field():
+    """#4424: the source's own field is required where it is asked, and on
+    Reconfigure the other source's stored value can be kept or removed."""
+    R.section("config: each price source asks its own field on its own page (#4424)")
+    token, sensor, source = const.CONF_TIBBER_TOKEN, const.CONF_PRICE_ENTITY, const.CONF_PRICE_SOURCE
+    first = {"name": "x", const.CONF_WEATHER_ENTITY: "weather.home"}
+    pages = {const.PRICE_SOURCE_TIBBER: ("price_tibber", token), const.PRICE_SOURCE_ENTITY: ("price_sensor", sensor)}
+    held = {token: "tok", sensor: "sensor.prices_ok"}
+    real = install_session(config_flow, FakeSession([TIBBER_VIEWER_OK]))
+    try:
+        user = await fresh_flow().async_step_user(None)
+        check("user", "happy", "the first page asks neither source's field",
+              not {token, sensor} & schema_keys(user), str(sorted(schema_keys(user))))
+        for chosen, (step, own) in pages.items():
+            page = await submit(fresh_flow(price_hass()), "user", {**first, source: chosen})
+            markers = {str(getattr(m, "schema", m)): type(m) for m in page["data_schema"].schema}
+            check(step, "happy", f"a fresh {chosen} setup asks {own} alone, marked required",
+                  shows(page, step) and markers == {own: vol.Required} and not page.get("errors"), f"{markers}")
+        arms = [(old, new) for old in pages for new in pages if (old, new) != (const.PRICE_SOURCE_TIBBER,) * 2]
+        for old, new in arms:
+            step, own = pages[new]
+            other = sensor if own == token else token
+            for clear in (False, True):
+                use_good_token()
+                hass = price_hass()
+                stored = {**first, source: old, **held}
+                entry = FakeEntry(data=stored, entry_id="R", unique_id=config_flow.entry_identity(stored))
+                hass.config_entries.entries.append(entry)
+                flow = fresh_flow(hass)
+                flow.context = {"source": "reconfigure", "entry_id": "R"}
+                page = await submit(flow, "reconfigure", {**first, source: new})
+                shown = rc_suggested(page)
+                kept = {own: held[own], **({} if clear else {other: held[other]})}
+                done = await submit(flow, step, kept)
+                if shows(done, "user_sensors"):
+                    done = await submit(flow, "user_sensors", {})
+                now = {**entry.data, **entry.options}
+                fresh = config_flow.entry_identity({**first, source: new, own: held[own]})
+                check(step, "happy", f"{old} to {new}, the other source's {other} {'cleared' if clear else 'left'}",
+                      shown == held and done.get("reason") == "reconfigure_successful"
+                      and {k: now.get(k) for k in held} == {**dict.fromkeys(held), **kept}
+                      and (entry.unique_id == fresh) is clear,
+                      f"shown={shown} done={done} now={now}")
+        hass = price_hass()
+        entry = FakeEntry(data={**first, source: const.PRICE_SOURCE_ENTITY, **held}, entry_id="R")
+        hass.config_entries.entries.append(entry)
+        flow = fresh_flow(hass)
+        flow.context = {"source": "reconfigure", "entry_id": "R"}
+        await submit(flow, "reconfigure", {**first, source: const.PRICE_SOURCE_ENTITY})
+        refused = await submit(flow, "price_sensor", {sensor: "sensor.indoor_temp"})
+        check("price_sensor", "error", "a refused page shows the submit as typed, a cleared token blank",
+              refused.get("errors") == {sensor: "price_entity_no_series"}
+              and rc_suggested(refused) == {sensor: "sensor.indoor_temp", token: None}, f"{rc_suggested(refused)}")
+        await recover(flow, "price_sensor", {sensor: "sensor.prices_ok"}, USER_FINISH)
+    finally:
+        config_flow.async_get_clientsession = real
+
+
+async def saved_choices_rewrite_nothing():
+    """#4440 and #4435: a DSO product writes its row when it is chosen, not on
+    every save, and the pre-fill's first form asks no choice it drops."""
+    R.section("options: a stored DSO product keeps later edits; the pre-fill asks no dropped choice (#4440, #4435)")
+    product = "ellevio_villa_effekt_2026"
+    row = config_flow.grid_fee.apply_catalog(product)
+    edited = {k: v for k, v in row.items() if k != const.CONF_DSO_PRODUCT}
+    edited[const.CONF_GRID_FEE_RULES] = "= 0.11"
+    base = {**GRID_FEES_ANSWERS, const.CONF_DSO_PRODUCT: product}
+    flow, entry, _hass = fresh_options(pre_options={**row, const.CONF_DSO_PRODUCT: product})
+    await submit(flow, "grid_fees", {**base, const.CONF_GRID_FEE_RULES: edited[const.CONF_GRID_FEE_RULES]})
+    check("opt_grid_fees", "happy", "an edit under an unchanged product is kept",
+          entry.options.get(const.CONF_GRID_FEE_RULES) == edited[const.CONF_GRID_FEE_RULES], f"{entry.options}")
+    flow, entry, _hass = fresh_options()
+    await submit(flow, "grid_fees", {**base, const.CONF_GRID_FEE_RULES: edited[const.CONF_GRID_FEE_RULES]})
+    check("opt_grid_fees", "happy", "null control: a newly chosen product writes its row over a typed rule",
+          entry.options.get(const.CONF_GRID_FEE_RULES) == row[const.CONF_GRID_FEE_RULES] != "= 0.11", f"{entry.options}")
+    # The way to a newer row of the same product, as the field's help says.
+    flow, entry, _hass = fresh_options(pre_options={**edited, const.CONF_DSO_PRODUCT: product})
+    await submit(flow, "grid_fees", {**base, const.CONF_GRID_FEE_RULES: "= 0.11", const.CONF_DSO_PRODUCT: const.DEFAULT_DSO_PRODUCT})
+    between = entry.options.get(const.CONF_GRID_FEE_RULES)
+    await submit(flow, "grid_fees", {**base, const.CONF_GRID_FEE_RULES: "= 0.11"})
+    check("opt_grid_fees", "happy", "none, saved, then the product again writes the product's row anew",
+          between == "= 0.11" and entry.options.get(const.CONF_GRID_FEE_RULES) == row[const.CONF_GRID_FEE_RULES],
+          f"between={between!r} {entry.options}")
+    flow, entry, _hass = fresh_options()
+    page = await flow.async_step_modbus_prefill(None)
+    after = {str(getattr(m, "schema", m)) for m in page["data_schema"].schema}
+    check("opt_modbus_prefill", "happy", "the pre-fill's first form asks no after-saving choice",
+          const.CONF_AFTER_SAVE not in after and const.CONF_PREFILL_OFFER in after, f"{sorted(after)}")
+
+
+async def overview_lists_every_assigned_entity():
+    """#4449, class N12-incomplete-enumeration: the review names every entity
+    an options page can assign, drawn as a slot or listed after the drawing."""
+    R.section("overview: every assigned entity is on the review (#4449)")
+    pickers = {}
+    for row in config_flow._OPTION_FIELDS:
+        if isinstance(row.widget, (selector.EntitySelector, config_flow._EntityByHass)):
+            pickers.setdefault(row.key, isinstance(row.widget, selector.EntitySelector) and bool(row.widget.config.get("multiple")))
+    assigned = {key: [f"sensor.zz_{key}"] if many else f"sensor.zz_{key}" for key, many in pickers.items()}
+    flow, _entry, hass = fresh_options(pre_options={**assigned, const.CONF_WOOD_FURNACE_ENABLED: True})
+    text = (await flow.async_step_setup_overview(None))["description_placeholders"]["setup_summary"]
+    missing = [key for key in assigned if f"sensor.zz_{key}" not in text]
+    check("opt_setup_overview", "happy", "every entity picker's value is on the review",
+          len(assigned) > 40 and not missing, f"{len(assigned)} assigned, missing {missing}")
+    review = await fresh_flow(data=dict(BASE_ENTRY_DATA)).async_step_setup_overview(None)
+    check("setup_overview", "happy", "setup's review is the wizard's last step", review.get("last_step") is True, f"{review}")
+    fault = const.CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES
+    labels = {"component.heatpump_optimizer.options.step.entities_pump.data." + fault: "Fault text label"}
+    real = config_flow.settings_index.async_get_translations
+
+    async def _labels(_hass, _lang, _category, _domains):
+        return labels
+
+    config_flow.settings_index.async_get_translations = _labels
+    try:
+        for lang, heading in (("en", "Also assigned"), *((code, config_flow.topology._TRANSLATIONS[code]["Also assigned"])
+                                                         for code in config_flow.topology._TRANSLATIONS)):
+            flow, _entry, hass = fresh_options(pre_options={fault: ["sensor.text_a", "sensor.text_b"]})
+            hass.config.language = lang
+            text = (await flow.async_step_setup_overview(None))["description_placeholders"]["setup_summary"]
+            check("opt_setup_overview", "happy", f"the fault texts are listed under their label, in {lang}",
+                  f"{heading}\n  * Fault text label: sensor.text_a, sensor.text_b" in text, text)
+    finally:
+        config_flow.settings_index.async_get_translations = real
+    flow, entry, hass = fresh_options()
+    text = (await flow.async_step_setup_overview(None))["description_placeholders"]["setup_summary"]
+    drawn = config_flow.topology.render_text_summary(
+        config_flow.topology.describe_setup({**entry.data, **entry.options}, hass.config.language))
+    check("opt_setup_overview", "happy", "null control: with nothing undrawn the review is the drawing alone",
+          text == drawn and "Also assigned" not in text, text)
+
+
+async def money_fields_take_the_currency():
+    """#4416: a money field carries its currency, and a maximum in its scale."""
+    R.section("options: every money field is in the instance's currency (#4416)")
+    fields = {
+        const.CONF_PRICE_SURCHARGE: ("entities", 2, "/kWh"), const.CONF_PV_EXPORT_PRICE: ("solar_pv", 10, "/kWh"),
+        const.CONF_PEAK_TARIFF_PRICE: ("grid", 500, "/kW"), const.CONF_CYCLING_COST: ("tuning", 10, ""),
+    }
+    for currency in ("SEK", "EUR", "HUF"):
+        for key, (step, top, per) in fields.items():
+            flow, _entry, hass = fresh_options()
+            hass.config.currency = currency
+            page = await getattr(flow, f"async_step_{step}")(None)
+            config = next(w.config for m, w in _presented_fields(page["data_schema"]) if str(getattr(m, "schema", m)) == key)
+            scale = config_flow.money_scale(currency)
+            check(f"opt_{step}", "happy", f"{key} in {currency}: its unit and a maximum of {top} x {scale:g}",
+                  config["max"] == top * scale and config["unit_of_measurement"] == f"{currency}{per}"
+                  and (scale > 1) is (currency == "HUF"), f"{config}")
+
+
 async def main() -> int:
     if "--self-check" in sys.argv:
         return await self_check()
@@ -11492,6 +11954,7 @@ async def main() -> int:
     await reconfigure_flow()
     await absent_fallbacks_are_proven()
     await untouched_option_pages_do_not_reload()
+    await ordered_pairs_refuse_inversion()
     await nightly_a5_resubmits_fit_every_page()
     await nightly_a5_after_migration_fits_every_page()
     await comfort_stored_weekend_survives_untouched_save()
@@ -11503,6 +11966,12 @@ async def main() -> int:
     await prefill_source_without_a_suggestion()
     await device_prefill_windows_switch_hot_water_on()
     await quick_setup_tank_answers_are_kept()
+    await wizard_pages_keep_held_answers()
+    await quick_setup_takes_every_answer()
+    await price_pages_ask_their_own_field()
+    await saved_choices_rewrite_nothing()
+    await overview_lists_every_assigned_entity()
+    await money_fields_take_the_currency()
     await every_price_source_is_read_before_it_is_saved()
     await frequency_control_on_an_on_off_compressor_is_refused()
     await refused_fields_are_named()

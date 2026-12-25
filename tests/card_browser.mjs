@@ -142,6 +142,11 @@ function gridStates(plan) {
     }
     return st;
   };
+  const emptyDay = () => {
+    const st = scheduleStates();
+    st[DEFAULT_SPACE].attributes.day_end_hour = 0;
+    return st;
+  };
   const wi = { what_if: true };
   const statStates = () => ({
     "sensor.heat_pump_optimizer_predicted_savings": { state: "12.34", attributes: { unit_of_measurement: "SEK" } },
@@ -263,9 +268,11 @@ function gridStates(plan) {
     S("menu_right_edge_dhw", { states: planStates(plan), config: wi, steps: [["cardClick"], ["menuAt", "dhw", 0.97]] }),
     S("pin_ok", { states: planStates(plan), config: wi, service: "ok", steps: [["cardClick"], ["dragDhw"], ["clickSel", ".wi-pin"]] }),
     S("pin_fail", { states: planStates(plan), config: wi, service: "fail", steps: [["cardClick"], ["dragDhw"], ["clickSel", ".wi-pin"]] }),
-    S("save_confirm", { states: scheduleStates(), config: wi, service: "ok", steps: [["cardClick"], ["clickSel", ".wi-save"]] }),
-    S("save_ok", { states: scheduleStates(), config: wi, service: "ok", steps: [["cardClick"], ["clickSel", ".wi-save"], ["clickSel", ".wi-save"]] }),
-    S("save_fail", { states: scheduleStates(), config: wi, service: "fail", steps: [["cardClick"], ["clickSel", ".wi-save"], ["clickSel", ".wi-save"]] }),
+    S("save_confirm", { states: scheduleStates(), config: wi, service: "ok", steps: [["cardClick"], ["setValue", ".wi-day-end", "21:00"], ["clickSel", ".wi-save"]] }),
+    S("save_ok", { states: scheduleStates(), config: wi, service: "ok", steps: [["cardClick"], ["setValue", ".wi-day-end", "21:00"], ["clickSel", ".wi-save"], ["clickSel", ".wi-save"]] }),
+    S("save_fail", { states: scheduleStates(), config: wi, service: "fail", steps: [["cardClick"], ["setValue", ".wi-day-end", "21:00"], ["clickSel", ".wi-save"], ["clickSel", ".wi-save"]] }),
+    S("save_nothing", { states: scheduleStates(), config: wi, service: "ok", steps: [["cardClick"], ["clickSel", ".wi-save"]] }),
+    S("day_empty", { states: emptyDay(), config: wi, steps: [["cardClick"]] }),
     S("dhw_clamped", { states: clamped(), config: wi, steps: [["cardClick"], ["lowerCeiling", 50]] }),
     S("no_plan", { states: {} }),
     S("no_plan_expanded", { states: {}, steps: [["open"]] }),
@@ -1504,10 +1511,149 @@ async function processMatrix({ browser, check, plan, out }) {
     fontBad.length === 0, fontBad.slice(0, 5).join(" | "));
 }
 
+/** The documented example plant with its sensors, for the process card: two tanks, a wood boiler, two floors.
+ * `hot` charges hot water, `still` stops both pumps. */
+function processCardStates(plan, { hot = false, still = false } = {}) {
+  const topo = JSON.parse(execFileSync("python3", ["-c",
+    "import json,sys;sys.path[:0]=['tests','tests/hastub','custom_components'];"
+    + "from heatpump_optimizer.topology import describe_setup;print(json.dumps(describe_setup(json.loads(sys.argv[1]))))",
+    JSON.stringify({ topology_layout: "two_tank_4way", two_zone_mode: "on", mixing_valve_mode: "manual", wood_furnace_enabled: true,
+      wood_tank_top_entity: "sensor.w", buffer_tank_volume: 300.0, dhw_enabled: true, tank_coupling: "joined", pump_inlet: "joining_pipe",
+      dhw_wood_coil_enabled: true })], { cwd: repo, encoding: "utf8" }));
+  const run = still ? "off" : "on";
+  const values = { heat_pump_switch_entity: [run], space_circulation_pump_entity: [run], external_heat_entity: ["off"],
+    heat_pump_power_entity: [still ? "0" : "2.1", "kW"], heat_pump_thermal_power_entity: [still ? "0" : "7.4", "kW"],
+    house_flow_meter_entity: [still ? "0" : "11.2", "L/min"], outdoor_temp_entity: ["-2.4", "°C"], indoor_temp_entity: ["21.2", "°C"],
+    lower_floor_temp_entity: ["20.6", "°C"], heat_pump_supply_temp_entity: [hot ? "56" : "42.5", "°C"], heat_pump_return_temp_entity: ["35", "°C"],
+    house_supply_temp_entity: ["36", "°C"], house_return_temp_entity: ["30.5", "°C"], valve_outlet_temp_entity: ["36", "°C"],
+    buffer_tank_temp_entity: ["48", "°C"], wood_tank_top_entity: ["58", "°C"], wood_tank_bottom_entity: ["35", "°C"], dhw_temp_entity: ["48", "°C"] };
+  const st = planStates(plan);
+  for (const [key, [state, unit]] of Object.entries(values)) st[`sensor.example_${key}`] = { state, attributes: unit ? { unit_of_measurement: unit } : {} };
+  Object.assign(st[DEFAULT_SPACE].attributes, { dhw_heating_active: hot, dhw_setpoint: 55,
+    setup_topology: { ...topo, slots: topo.slots.map((x) => ({ ...x, entity: x.key in values ? `sensor.example_${x.key}` : null })) } });
+  return st;
+}
+
+/** The process card on a page: narrow, a section and a whole panel wide, in both themes, on and off screen. */
+async function processCard({ browser, check, plan }) {
+  const states = processCardStates(plan);
+  const [fonts, hints, spills, fills] = [[], [], [], []];
+  let unstyled = null;
+  const mount = async (theme, vw, w, motion = "reduce") => {
+    const page = await browser.newPage({ viewport: { width: vw, height: 900 }, colorScheme: theme, reducedMotion: motion });
+    await page.addScriptTag({ path: CARD_SRC });
+    await page.evaluate(([css, st, dark, width]) => {
+      const style = document.createElement("style");
+      style.textContent = `html{${css}}body{margin:0;font-family:"Liberation Sans",Arial,sans-serif}ha-card{display:block;background:var(--card-background-color)}`;
+      document.head.appendChild(style);
+      const box = document.body.appendChild(document.createElement("div"));
+      box.style.width = `${width}px`;
+      const card = document.createElement("heatpump-optimizer-process-card");
+      card.setConfig({});
+      card.hass = { states: st, language: "en", themes: { darkMode: dark } };
+      window.__card = box.appendChild(card);
+    }, [THEMES[theme], states, theme === "dark", w]);
+    await page.waitForTimeout(60);
+    return page;
+  };
+  const measure = (page) => page.evaluate(() => {
+    const root = window.__card.shadowRoot;
+    const svg = root.querySelector(".pv-svg");
+    const canvas = root.querySelector(".pv-canvas");
+    const card = root.querySelector("ha-card");
+    const hint = root.querySelector(".pv-scroll-hint");
+    const lum = (c) => c.match(/[\d.]+/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; })
+      .reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const over = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    const styles = (sel) => [...root.querySelectorAll(sel)].map((e) => getComputedStyle(e));
+    const [open, shut] = [styles(".pv-valve.flowing"), styles(".pv-valve:not(.flowing)")];
+    const scale = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+    return { font: Math.min(...[...svg.querySelectorAll("text")].map((t) => parseFloat(getComputedStyle(t).fontSize))) * scale,
+      scrolls: canvas.scrollWidth > canvas.clientWidth + 1, hint: !hint.hidden, spill: card.scrollWidth - card.clientWidth,
+      fill: Math.min(...open.flatMap((o) => shut.map((c) => over(lum(o.fill), lum(c.fill))))),
+      outline: Math.min(...[...open, ...shut].map((v) => over(lum(v.stroke), lum(shut[0].fill)))) };
+  });
+  for (const theme of ["light", "dark"]) {
+    for (const [vw, w] of [[375, 359], [1280, 480], [1280, 1240]]) {
+      const page = await mount(theme, vw, w);
+      const m = await measure(page);
+      const tag = `${theme} ${w} px in ${vw}: ${JSON.stringify(m)}`;
+      if (m.font < 8) fonts.push(tag);
+      if (m.hint !== m.scrolls || m.scrolls !== (w < 840)) hints.push(tag);
+      if (m.spill > 0) spills.push(tag);
+      if (!(m.fill >= 3 && m.outline >= 4.5)) fills.push(tag);
+      if (w === 480 && !unstyled) {
+        await page.evaluate(() => { window.__card.shadowRoot.querySelectorAll("style")[1].remove(); });
+        unstyled = await measure(page);
+      }
+      await page.close();
+    }
+  }
+  check("process card browser: the drawing stays readable (text 8 px or more) at phone, section and panel width", !fonts.length, fonts.join(" | "));
+  check("process card browser null control: with the shared stylesheet alone a section-wide card shrinks its text under that", unstyled.font < 8, JSON.stringify(unstyled));
+  check("process card browser: it scrolls sideways, with the hint, exactly where it is narrower than the drawing", !hints.length, hints.join(" | "));
+  check("process card browser: nothing but the drawing scrolls sideways", !spills.length, spills.join(" | "));
+  check("process card browser: an open way stands out from a closed one by lightness alone (3:1), and both have a dark outline (4.5:1), in both themes", !fills.length, fills.join(" | "));
+
+  // Off screen and with reduced motion the dashes stand still.
+  const page = await mount("light", 1280, 1240, "no-preference");
+  const motion = async (p) => p.evaluate(() => getComputedStyle(window.__card.shadowRoot.querySelector(".pv-dots")).animationName);
+  const seen = await motion(page);
+  await page.evaluate(() => { document.body.appendChild(document.createElement("div")).style.height = "4000px"; window.scrollTo(0, 3500); });
+  await page.waitForTimeout(200);
+  const away = await motion(page);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(200);
+  const back = await motion(page);
+  const still = await mount("light", 1280, 1240, "reduce");
+  const reduced = await motion(still);
+  await still.close();
+  check("process card browser: the dashes move on screen, stop off screen, move again on return, and never with reduced motion",
+    [seen, away, back, reduced].join() === "pv-flow,none,pv-flow,none", [seen, away, back, reduced].join());
+
+  // One refresh, against the main card's; and a page left alone when nothing shown moved.
+  const cost = await page.evaluate(async (st) => {
+    const main = document.createElement("heatpump-optimizer-card");
+    document.body.appendChild(main);
+    main.setConfig({});
+    main.hass = { states: st, language: "en" };
+    const id = "sensor.example_buffer_tank_temp_entity";
+    const time = (card, moved) => {
+      const runs = [];
+      for (let i = 0; i < 40; i++) {
+        const now = { ...st, [id]: { ...st[id], state: String(moved ? 40 + (i % 9) : 48) },
+          [moved ? "sensor.heat_pump_optimizer_plan_space_heating" : "sensor.other"]: moved
+            ? { ...st["sensor.heat_pump_optimizer_plan_space_heating"], last_updated: String(i) } : { state: String(i), attributes: {} } };
+        const t = performance.now();
+        card.hass = { states: now, language: "en" };
+        card.getBoundingClientRect();
+        runs.push(performance.now() - t);
+      }
+      return Number(runs.sort((a, b) => a - b)[20].toFixed(2));
+    };
+    const card = window.__card;
+    card.hass = { states: st, language: "en" };
+    let writes = 0;
+    const watch = new MutationObserver((list) => { writes += list.length; });
+    watch.observe(card.shadowRoot, { subtree: true, childList: true, attributes: true });
+    const idle = time(card, false);
+    await new Promise((r) => setTimeout(r));
+    const idleWrites = writes;
+    const moved = time(card, true);
+    await new Promise((r) => setTimeout(r));
+    return { idleWrites, movedWrites: writes, card_idle_ms: idle, card_moved_ms: moved, main_idle_ms: time(main, false), main_moved_ms: time(main, true) };
+  }, states);
+  console.log(`  process card refresh, median of 40: ${JSON.stringify(cost)}`);
+  check("process card browser: an update that moves nothing it shows leaves the page alone, one that does redraws it",
+    cost.idleWrites === 0 && cost.movedWrites > 0, JSON.stringify(cost));
+  await page.close();
+}
+
 async function cardPages({ browser, check, plan, out }) {
   const FROZEN = Date.parse(plan.dhw_plan.forecast[0].t) + 6 * HOUR;
   const states = pageStates(plan);
   const healthStates = healthPageStates(states, FROZEN);
+  const processStates = [{}, { hot: true }, { still: true }].map((o) => processCardStates(plan, o));
   const shots = [];
   for (const theme of ["light", "dark"]) {
     const ctx = await browser.newContext({ viewport: { width: 1100, height: 860 }, deviceScaleFactor: 1,
@@ -1518,7 +1664,8 @@ async function cardPages({ browser, check, plan, out }) {
       // "plan-why" is the Plan page with the pointer on the dearest idle
       // space-heating step, so the "likely because" hover (R9-UX-1) is
       // documented from the code rather than from a hand capture.
-      for (const view of ["tile", "plan", "plan-why", "setup", "savings", "advisor", "health"]) {
+      for (const view of ["tile", "plan", "plan-why", "setup", "savings", "advisor", "health", "process-card", "process-valves"]) {
+        const ownCard = view.startsWith("process-");
         // The dialog is sized to the viewport and scrolls inside; at 860 px the
         // Health page clipped its first-plan checklist after one item
         // (R10-USER-DOCS-VERIFY), so that page is taken tall enough to show all
@@ -1526,20 +1673,43 @@ async function cardPages({ browser, check, plan, out }) {
         await page.setViewportSize({ width: 1100, height: view === "health" ? HEALTH_VIEWPORT_H : 860 });
         await page.goto("about:blank");
         await page.addScriptTag({ path: CARD_SRC });
-        await page.evaluate(([themeCss, st, dark, view]) => {
+        await page.evaluate(([themeCss, st, dark, view, process]) => {
           const style = document.createElement("style");
           style.textContent = `html{${themeCss};background:var(--primary-background-color)}` +
             `body{margin:0;padding:16px;font-family:"Liberation Sans",Arial,sans-serif;color:var(--primary-text-color)}` +
             `ha-card{display:block;background:var(--card-background-color);border-radius:12px;` +
             `border:1px solid var(--divider-color)}heatpump-optimizer-card{display:block;width:900px}`;
           document.head.appendChild(style);
-          const card = document.createElement("heatpump-optimizer-card");
+          const card = document.createElement(process ? "heatpump-optimizer-process-card" : "heatpump-optimizer-card");
           document.body.appendChild(card);
           card.setConfig({ type: "custom:heatpump-optimizer-card" });
           card.hass = { states: st, language: "en", themes: { darkMode: dark } };
-          if (view !== "tile") { card._onCardClick({}); card.dialog.page = view === "plan-why" ? "plan" : view; card._render(); }
+          if (process) {
+            // Home Assistant's own ha-card paints the surface, and this page, unlike its, is in quirks mode.
+            card.style.cssText = "width:auto;height:auto";
+            card.shadowRoot.querySelector("ha-card").style.cssText = "height:auto;background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:12px";
+          }
+          if (view === "process-valves") {
+            // Each close-up is the drawing itself, its viewBox set on one valve.
+            const root = card.shadowRoot;
+            const shelf = document.createElement("div");
+            shelf.style.cssText = "display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:4px 0 12px";
+            for (const [i, id, words] of [[0, "diverter", "Diverter, heating"], [1, "diverter", "Diverter, charging hot water"],
+              [0, "mixing_valve", "4-way valve, part-way open"], [2, "mixing_valve", "4-way valve, pumps stopped"]]) {
+              card.hass = { states: process[i], language: "en", themes: { darkMode: dark } };
+              const b = root.querySelector(`[data-part="${id}"] .pv-valve`).parentNode.getBBox();
+              const svg = root.querySelector(".pv-svg").cloneNode(true);
+              svg.setAttribute("viewBox", `${b.x + b.width / 2 - 56} ${b.y + b.height / 2 - 40} 112 84`);
+              for (const k of ["width", "height"]) svg.removeAttribute(k);
+              svg.style.cssText = "width:100%;min-width:0;height:auto";
+              const fig = shelf.appendChild(document.createElement("div"));
+              fig.append(svg, words);
+              fig.style.cssText = "text-align:center;font-size:13px;color:var(--hpo-text)";
+            }
+            root.querySelector(".pv-body").replaceChildren(shelf);
+          } else if (!process && view !== "tile") { card._onCardClick({}); card.dialog.page = view === "plan-why" ? "plan" : view; card._render(); }
           window.__card = card;
-        }, [THEMES[theme], view === "health" ? healthStates : states, theme === "dark", view]);
+        }, [THEMES[theme], ownCard ? processStates[0] : view === "health" ? healthStates : states, theme === "dark", view, ownCard ? processStates : null]);
         await page.waitForTimeout(250);
         // Opening a page focuses its tab; a picture of the page should not
         // show a focus ring on a tab the reader did not press.
@@ -1572,7 +1742,7 @@ async function cardPages({ browser, check, plan, out }) {
           check(`R9-UX-1 the idle-step hover explains the step and stays inside the chart (${theme})`,
             box && box.why && box.inside, JSON.stringify(box));
         }
-        const target = view === "tile" ? page.locator("heatpump-optimizer-card")
+        const target = ownCard ? page.locator("heatpump-optimizer-process-card") : view === "tile" ? page.locator("heatpump-optimizer-card")
           : page.locator("heatpump-optimizer-card dialog[open]");
         const shot = await target.screenshot({ type: "png" });
         const name = `${view}-${theme}.png`;
@@ -1588,8 +1758,8 @@ async function cardPages({ browser, check, plan, out }) {
     }
   }
   const pics = shots.filter((s) => !s.probe);
-  check("U5 page-screenshot mode takes the tile, all five pages and the idle-step hover in both themes",
-    pics.length === 14 && shots.every((s) => s.ok),
+  check("U5 page-screenshot mode takes the tile, all five pages, the idle-step hover, the process card and its valves in both themes",
+    pics.length === 18 && shots.every((s) => s.ok),
     shots.filter((s) => !s.ok).map((s) => `${s.name} ${s.bytes} bytes`).join(", "));
   const taken = Object.fromEntries(pics.map((s) => [s.name, s.figure]));
   if (out) {
@@ -1634,7 +1804,7 @@ async function pageStructure(page, view) {
     };
     walk(tile ? root : root.querySelector("dialog[open]"));
     return out.join(" ");
-  }, view === "tile");
+  }, view === "tile" || view.startsWith("process-"));
   return createHash("sha256").update(shape).digest("hex").slice(0, 16);
 }
 
@@ -1653,6 +1823,156 @@ function figureDrift(taken, recorded) {
     }
   }
   return out;
+}
+
+// ---- the dialog's keyboard route (R12: D6-s1-94, D6-s1-95, lead 16) ---------
+// One page per viewport, re-mounted per case. Escape, focus and the legend row
+// need a real <dialog>, real focus and real layout.
+async function dialogKeyboard({ browser, check, plan }) {
+  const states = pageStates(plan);
+  const ctx = await browser.newContext({ viewport: { width: 1100, height: 860 }, timezoneId: "UTC" });
+  await ctx.clock.setFixedTime(Date.parse(plan.dhw_plan.forecast[0].t) + 6 * HOUR);
+  const page = await ctx.newPage();
+  const settle = () => page.waitForTimeout(80);
+  const mount = async (view = "plan", width = 1100, height = 860) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("about:blank");
+    await page.addScriptTag({ path: CARD_SRC });
+    await page.evaluate(([st, view]) => {
+      const card = document.createElement("heatpump-optimizer-card");
+      card.style.display = "block";
+      document.body.appendChild(card);
+      card.setConfig({ type: "custom:heatpump-optimizer-card" });
+      card.hass = { states: st, language: "en", user: { is_admin: true },
+        callService: async () => { if (window.__reject) throw new Error("refused"); } };
+      card.dialog.open();
+      card.dialog.page = view;
+      card._render();
+      window.__card = card;
+    }, [states, view]);
+    await settle();
+  };
+  const at = () => page.evaluate(() => {
+    const root = window.__card.shadowRoot;
+    const f = root.activeElement;
+    return { view: !!root.querySelector("dialog[open]"), menu: !!root.querySelector(".slot-menu"),
+      picker: !!root.querySelector(".setup-picker"),
+      focus: f ? `${f.getAttribute("class") || f.tagName}#${f.dataset.key || f.dataset.channel || ""}` : "nothing" };
+  });
+  const press = async (key) => { await page.keyboard.press(key); await settle(); return at(); };
+
+  for (const how of ["tap", "right-click", "Enter"]) {
+    await mount();
+    const p = await page.evaluate(() => {
+      const root = window.__card.shadowRoot;
+      const svg = root.querySelector("dialog[open] .chartwrap svg");
+      svg.scrollIntoView({ block: "center" });
+      const mid = (r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+      const slot = [...svg.querySelectorAll(".slot-hit")].find((h) => {
+        const m = mid(h.getBoundingClientRect());
+        return root.elementFromPoint(m.x, m.y) === h;
+      });
+      const channel = slot.dataset.channel;
+      const lane = svg.querySelector(`.lane[data-channel="${channel}"]`).getBoundingClientRect();
+      let empty = null;
+      for (let x = lane.left + 20; x < lane.right - 20 && !empty; x += 7) {
+        const e = root.elementFromPoint(x, mid(lane).y);
+        if (e && e.classList.contains("lane")) empty = { x, y: mid(lane).y };
+      }
+      return { channel, empty, slot: mid(slot.getBoundingClientRect()) };
+    });
+    if (how === "tap") await page.mouse.click(p.empty.x, p.empty.y);
+    else if (how === "right-click") await page.mouse.click(p.slot.x, p.slot.y, { button: "right" });
+    else {
+      await page.locator(`dialog[open] .slot-hit[data-channel="${p.channel}"]`).first().focus();
+      await page.keyboard.press("Enter");
+    }
+    await settle();
+    const before = await at();
+    const first = await press("Escape");
+    const second = await press("Escape");
+    check(`D6-s1-94 one Escape closes the slot menu (${how}) and leaves the view open, the next closes it`,
+      before.menu && !first.menu && first.view && !second.view, JSON.stringify({ before, first, second }));
+    check(`D6-s1-94 and focus goes back to where the menu came from (${how})`,
+      new RegExp(`^(slot-hit|lane)\\b.*#${p.channel}$`).test(first.focus), JSON.stringify(first));
+  }
+  await mount();
+  check("D6-s1-94 null: with no menu, Escape closes the view", !(await press("Escape")).view);
+
+  for (const how of ["click", "keyboard"]) {
+    await mount("setup");
+    const row = page.locator(".setup-hit[data-key]").first();
+    const key = await row.getAttribute("data-key");
+    if (how === "click") await row.click();
+    else { await row.focus(); await page.keyboard.press("Enter"); }
+    await settle();
+    const before = await at();
+    if (how === "keyboard") {
+      check("lead 16: a picker opened from the keyboard holds focus on its list",
+        before.focus.startsWith("sp-select"), JSON.stringify(before));
+    }
+    const first = await press("Escape");
+    const second = await press("Escape");
+    check(`D6-s1-94 one Escape closes the picker opened by ${how} and leaves the view open, the next closes it`,
+      before.picker && !first.picker && first.view && first.focus === `setup-hit#${key}` && !second.view,
+      JSON.stringify({ before, first, second }));
+  }
+
+  for (const reject of [true, false]) {
+    await mount("setup", 1100, 500);
+    const row = page.locator(".setup-hit[data-key]").first();
+    const key = await row.getAttribute("data-key");
+    await row.click();
+    await page.evaluate((r) => { window.__reject = r; }, reject);
+    await page.locator(".sp-save").click();
+    await settle();
+    const after = await at();
+    check(reject ? "lead 16: a rejected assign leaves focus on the picker's list"
+      : "lead 16 null: a successful assign puts focus on the assigned row",
+      reject ? after.picker && after.focus.startsWith("sp-select")
+        : !after.picker && after.focus === `setup-hit#${key}`, JSON.stringify(after));
+  }
+  await mount("setup", 1100, 400);
+  const kept = await page.evaluate(() => {
+    const body = () => window.__card.shadowRoot.querySelector(".dlg-body");
+    body().scrollTop = 120;
+    const set = body().scrollTop;
+    window.__card._render();
+    return { set, after: body().scrollTop };
+  });
+  check("lead 16 null: a rebuild keeps the dialog's scroll position",
+    kept.set > 0 && kept.after === kept.set, JSON.stringify(kept));
+
+  const legend = () => page.evaluate(() => {
+    const chips = [...window.__card.shadowRoot.querySelectorAll("dialog[open] .legend-chips .chip")];
+    const boxes = chips.map((c) => c.getBoundingClientRect());
+    return { n: chips.length, rows: new Set(boxes.map((b) => Math.round(b.top))).size,
+      tallest: Math.max(...boxes.map((b) => b.height)) };
+  });
+  await mount("plan", 1280, 800);
+  const wide = await legend();
+  check("D6-s1-95 null: the legend still wraps to two rows at 1280 px", wide.rows === 2, JSON.stringify(wide));
+  await mount("plan", 375, 812);
+  const phone = await legend();
+  check("D6-s1-95 the legend is one row of unsquashed chips at 375 px",
+    phone.n > 1 && phone.rows === 1 && phone.tallest <= 44, JSON.stringify(phone));
+  const hidden = [];
+  await page.locator("dialog .close").focus();
+  for (let i = 0; i < 30 && hidden.length < phone.n; i++) {
+    await page.keyboard.press("Tab");
+    const seen = await page.evaluate(() => {
+      const f = window.__card.shadowRoot.activeElement;
+      if (!f || !f.classList.contains("chip")) return null;
+      const b = f.getBoundingClientRect();
+      const row = f.parentNode.getBoundingClientRect();
+      return { key: f.dataset.key,
+        cut: Math.max(0, row.left - b.left) + Math.max(0, b.right - row.right) };
+    });
+    if (seen) hidden.push(seen);
+  }
+  check("D6-s1-95 every legend chip that takes keyboard focus is scrolled fully into view, the last included",
+    hidden.length === phone.n && hidden.every((h) => h.cut < 1), JSON.stringify(hidden));
+  await ctx.close();
 }
 
 // ---- the in-page instrument (serialised into the page) ---------------------
@@ -2032,7 +2352,11 @@ function instrument() {
       }
       else if (op === "page") { c.dialog.page = a1; c._render(); }
       else if (op === "clickSel") { const el = root().querySelector(a1); if (el) el.click(); else missed.push(`${op} ${a1}`); await sleep(60); }
-      else if (op === "lowerCeiling") {
+      else if (op === "setValue") {
+        const el = root().querySelector(a1);
+        if (!el) { missed.push(`${op} ${a1}`); continue; }
+        el.value = a2; el.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
+      } else if (op === "lowerCeiling") {
         const st = JSON.parse(JSON.stringify(c.hass.states));
         for (const e of Object.values(st)) if (e.attributes && "dhw_min_temperature_max" in e.attributes) e.attributes.dhw_min_temperature_max = a1;
         c.hass = { ...c.hass, states: st };
@@ -2390,6 +2714,228 @@ const states = {
   "sensor.tank": { state: "47.5", attributes: { unit_of_measurement: "°C" } },
   "sensor.outside": { state: "unavailable", attributes: {} },
 };
+
+// ---- R12-SEAM-card-visual-F: the chart's buttons, tooltip, ports and hover ----
+async function drawingAndControls({ browser, check, plan, states, setupStates }) {
+  const FROZEN = Date.parse(plan.dhw_plan.forecast[0].t) + 6 * HOUR;
+  const open = async (vw, vh, touch, st, dark = false) => {
+    const ctx = await browser.newContext({ viewport: { width: vw, height: vh }, isMobile: touch, hasTouch: touch });
+    await ctx.clock.setFixedTime(FROZEN);
+    const page = await ctx.newPage();
+    page.on("pageerror", (err) => console.log(`  page error: ${err.message}`));
+    await page.setContent('<!doctype html><meta name="viewport" content="width=device-width"><body style="margin:8px">');
+    await page.addScriptTag({ path: CARD_SRC });
+    await page.evaluate(([s, dk]) => {
+      const c = document.createElement("heatpump-optimizer-card");
+      document.body.appendChild(c);
+      c.setConfig({ type: "custom:heatpump-optimizer-card" });
+      window.__hass = (language) => ({ states: s, language, locale: { language },
+        themes: { darkMode: dk }, callApi: () => new Promise(() => {}), callService: async () => ({}) });
+      c.hass = window.__hass("en");
+      window.__card = c;
+    }, [st, dark]);
+    return { ctx, page };
+  };
+  const frames = (page) => page.evaluate(async () => {
+    for (let i = 0; i < 3; i++) await new Promise((r) => requestAnimationFrame(r));
+  });
+
+  // Row 25: the tooltip never covers its own crosshair, and wraps labels only.
+  {
+    const { ctx, page } = await open(375, 812, false, states);
+    await page.evaluate(() => window.__card.dialog.open());
+    await frames(page);
+    const t = await page.evaluate(() => {
+      const c = window.__card;
+      const wrap = c.shadowRoot.querySelector("dialog .chartwrap");
+      const svg = wrap.querySelector("svg");
+      const { plotL, plotR } = c._plot;
+      const out = { covered: [], outside: [], split: [], widths: [], foot: 0, n: 0 };
+      for (let i = 0; i < 15; i++) {
+        const s = svg.getBoundingClientRect();
+        const vb = plotL + ((i + 0.5) / 15) * (plotR - plotL);
+        svg.dispatchEvent(new MouseEvent("mousemove", { clientX: s.left + (vb / 900) * s.width, bubbles: true }));
+        const tt = wrap.querySelector(".tooltip");
+        if (tt.hidden) continue;
+        out.n += 1;
+        const x = s.left + (Number(svg.querySelector(".crosshair").getAttribute("x1")) / 900) * s.width;
+        const r = tt.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+        out.widths.push(Math.round(r.width));
+        out.foot = Math.max(out.foot, Math.round(r.bottom - w.bottom));
+        if (r.left < x - 0.5 && r.right > x + 0.5) out.covered.push(i);
+        if (r.left < w.left - 0.5 || r.right > w.right + 0.5 || r.top < w.top - 0.5) out.outside.push(i);
+        for (const row of tt.querySelectorAll(".tt-row")) {
+          // The value and its unit are whatever follows the label's colon.
+          const nodes = [];
+          const walk = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+          for (let n = walk.nextNode(); n; n = walk.nextNode()) nodes.push(n);
+          const text = nodes.map((n) => n.data).join("");
+          const from = text.lastIndexOf(": ") + 2;
+          const at = (off) => { let o = off; for (const n of nodes) { if (o <= n.length) return [n, o]; o -= n.length; } };
+          const range = document.createRange();
+          range.setStart(...at(from));
+          range.setEnd(...at(text.length));
+          const lines = new Set([...range.getClientRects()].filter((q) => q.width > 0).map((q) => Math.round(q.top)));
+          if (lines.size > 1) out.split.push(text);
+        }
+      }
+      return out;
+    });
+    const widths = `box ${Math.min(...t.widths)}-${Math.max(...t.widths)} px, ${t.n} positions, foot past the chart block ${t.foot} px`;
+    check(`the tooltip never covers the crosshair it describes (${widths})`,
+      t.n >= 12 && !t.covered.length && !t.outside.length, `covered at ${t.covered}; outside at ${t.outside}`);
+    check("a tooltip value stays on one line with its unit", !t.split.length, [...new Set(t.split)].join(" | "));
+    await ctx.close();
+  }
+
+  // Row 26: the zoom and reset buttons never sit over the "now" label.
+  const counted = { touch: { meet: [], still: [], rows: [] }, mouse: { meet: [], still: [], rows: [] } };
+  for (const [vw, vh, touch] of [[375, 812, true], [812, 375, true], [768, 1024, true], [768, 1024, false], [1280, 800, false]]) {
+    const { ctx, page } = await open(vw, vh, touch, states);
+    const places = vw === 1280 ? ["dialog"] : ["tile", "dialog"];
+    for (const where of places) {
+      if (where === "dialog") { await page.evaluate(() => window.__card.dialog.open()); await frames(page); }
+      const r = await page.evaluate((where) => {
+        const c = window.__card;
+        const root = () => c.shadowRoot.querySelector(where === "dialog" ? "dialog" : "ha-card");
+        const meets = (a, b) => b.left < a.right && b.right > a.left && b.top < a.bottom && b.bottom > a.top;
+        const out = { meet: 0, seen: 0, lo: 1, hi: 0, row: false, buttons: 0 };
+        for (const language of ["en", "sv", "de", "fi", "nb", "da"]) {
+          c.view.range = null;
+          c.hass = window.__hass(language);
+          const now = Date.now(), span = c.view.limits.maxSpan;
+          for (let i = 0; i < 20; i++) {
+            c.view.range = { start: now - ((i + 0.5) / 20) * span, span };
+            c._sig = null;
+            c._render();
+            const label = root().querySelector("text.now-label");
+            const buttons = [...root().querySelectorAll(".viewctl button")];
+            if (!label) continue;
+            const l = label.getBoundingClientRect();
+            const s = label.ownerSVGElement.getBoundingClientRect();
+            const f = (l.left - s.left) / s.width;
+            out.seen += 1; out.lo = Math.min(out.lo, f); out.hi = Math.max(out.hi, f);
+            out.buttons = buttons.length;
+            out.row = !!root().querySelector(".viewctl.row");
+            if (buttons.some((b) => meets(l, b.getBoundingClientRect()))) out.meet += 1;
+          }
+        }
+        c.view.range = null;
+        return out;
+      }, where);
+      const at = `${vw}x${vh} ${touch ? "touch" : "mouse"} ${where}`;
+      const bucket = counted[touch ? "touch" : "mouse"];
+      if (!(r.seen >= 100 && r.hi - r.lo > 0.5 && r.buttons === 3)) bucket.still.push(`${at}: seen ${r.seen}, ${r.lo.toFixed(2)}-${r.hi.toFixed(2)}`);
+      if (r.meet) bucket.meet.push(`${at}: ${r.meet} of ${r.seen}`);
+      if (vw === 1280) {
+        check("null: the 1280x800 mouse dialog keeps the buttons over the chart and they meet nothing",
+          !r.row && r.meet === 0 && r.hi - r.lo > 0.5, JSON.stringify(r));
+      }
+    }
+    await ctx.close();
+  }
+  for (const [kind, b] of Object.entries(counted)) {
+    check(`the "now" label moved across the plot under every ${kind} size`, !b.still.length, b.still.join("; "));
+    check(`no chart button meets the "now" label (${kind}, 20 pans, six languages)`, !b.meet.length, b.meet.join("; "));
+  }
+
+  // Row 27: hovering a setup control keeps its text at 4.5:1.
+  const setupPage = async (page) => {
+    await page.evaluate(() => {
+      const c = window.__card;
+      c.dialog.open();
+      c.dialog.page = "setup";
+      c._sig = null;
+      c._render();
+    });
+    await frames(page);
+  };
+  for (const [name, dark, theme] of [
+    ["light", false, "--primary-text-color:#212121;--secondary-text-color:#727272;--primary-color:#03a9f4;--card-background-color:#fff"],
+    ["dark", true, "--primary-text-color:#e1e1e1;--secondary-text-color:#9b9b9b;--primary-color:#03a9f4;--card-background-color:#1c1c1c"],
+  ]) {
+    const { ctx, page } = await open(1280, 900, false, setupStates(qaTopologies().base), dark);
+    await page.addStyleTag({ content: `body{${theme}}` });
+    await setupPage(page);
+    await page.locator(".setup-fold-hit").first().click();
+    const at = await page.evaluate(() => {
+      const root = window.__card.shadowRoot.querySelector("dialog");
+      const chip = root.querySelector(".setup-chip-hit");
+      const emptyText = root.querySelector("text.setup-slot.empty");
+      let slot = emptyText;
+      while (slot && !(slot.classList && slot.classList.contains("setup-hit"))) slot = slot.nextElementSibling;
+      chip.setAttribute("data-probe", "chip");
+      slot.setAttribute("data-probe", "slot");
+      emptyText.setAttribute("data-probe-text", "slot");
+      chip.parentNode.querySelector(".setup-chip-page").setAttribute("data-probe-text", "chip");
+      return [chip.getAttribute("data-probe"), slot.getAttribute("data-probe")];
+    });
+    const ratios = {};
+    for (const probe of at) {
+      await page.locator(`[data-probe="${probe}"]`).hover();
+      ratios[probe] = await page.evaluate((p) => {
+        const root = window.__card.shadowRoot;
+        const rgb = (s) => (s.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+        const lum = (c) => c.map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+          .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+        const hit = root.querySelector(`[data-probe="${p}"]`);
+        const text = root.querySelector(`[data-probe-text="${p}"]`);
+        let bg = rgb(getComputedStyle(text.closest("g").querySelector(".setup-box")).fill);
+        // What the hover paints under the text, composited onto the card.
+        const layers = p === "chip" ? [hit, hit.nextElementSibling] : [hit];
+        for (const el of layers) {
+          const cs = getComputedStyle(el);
+          if (cs.fill === "none" || cs.fill === "transparent" || cs.fill === "rgba(0, 0, 0, 0)") continue;
+          const a = Number(cs.fillOpacity) * Number((cs.fill.match(/[\d.]+/g) || [])[3] ?? 1);
+          bg = rgb(cs.fill).map((v, i) => a * v + (1 - a) * bg[i]);
+        }
+        const [a, b] = [lum(rgb(getComputedStyle(text).fill)), lum(bg)];
+        return +((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toFixed(2);
+      }, probe);
+    }
+    check(`hovered Configure page name and empty slot keep 4.5:1 (${name})`,
+      ratios.chip >= 4.5 && ratios.slot >= 4.5, JSON.stringify(ratios));
+    await ctx.close();
+  }
+
+  // Row 22: the layout editor's ports take a finger where their neighbours allow.
+  {
+    const topos = qaTopologies();
+    const { ctx, page } = await open(375, 812, true, setupStates(topos.base));
+    for (const [name, topo] of Object.entries(topos)) {
+      await page.evaluate((st) => {
+        const c = window.__card;
+        c.hass = { ...window.__hass("en"), states: st };
+      }, setupStates({ ...layoutCatalogTopo(), ...topo }));
+      await setupPage(page);
+      if (!await page.evaluate(() => !!window.__card.shadowRoot.querySelector(".layout-port-hit"))) {
+        await page.evaluate(() => window.__card.shadowRoot.querySelector(".layout-bar .layout-edit-toggle")
+          .dispatchEvent(new MouseEvent("click", { bubbles: true })));
+        await frames(page);
+      }
+      const p = await page.evaluate(() => {
+        const ports = [...window.__card.shadowRoot.querySelectorAll(".layout-port-hit")].map((el) => ({
+          el, place: el.dataset.place, x: +el.getAttribute("cx"), y: +el.getAttribute("cy"), r: +el.getAttribute("r") }));
+        const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+        const pairs = (rOf) => ports.reduce((n, a, i) =>
+          n + ports.slice(i + 1).filter((b) => gap(a, b) < rOf(a) + rOf(b) - 0.01).length, 0);
+        let small = 0, least = Infinity, most = 0;
+        for (const a of ports) {
+          const d = a.el.getBoundingClientRect().width;
+          least = Math.min(least, d); most = Math.max(most, d);
+          const room = Math.min(...ports.filter((b) => b.place !== a.place).map((b) => gap(a, b) / 2));
+          const unit = d / (2 * a.r);
+          if (d < Math.min(44, 2 * room * unit) - 0.5) small += 1;
+        }
+        return { n: ports.length, small, least: +least.toFixed(1), most: +most.toFixed(1),
+          overlaps: pairs((q) => q.r), at16: pairs(() => 16) };
+      });
+      check(`${name}: each port is 44 px or half way to another box's port, with no new overlap (${p.least}-${p.most} px, ${p.overlaps} overlapping)`,
+        p.n > 8 && !p.small && p.overlaps <= p.at16, JSON.stringify(p));
+    }
+    await ctx.close();
+  }
+}
 
 const browser = await chromium.launch();
 try {
@@ -3574,6 +4120,9 @@ try {
   // perceptible only (1.3:1), never 3:1 — that would drown the series.
   const graphicStates = {
     ...states,
+    // A live indoor reading, so the corner "now" temperature is drawn.
+    "sensor.heat_pump_optimizer_indoor_temperature_optimizer": { state: "21.3",
+      attributes: { unit_of_measurement: "°C", device_class: "temperature" } },
     [SPACE_ID]: {
       ...states[SPACE_ID],
       attributes: {
@@ -3656,6 +4205,8 @@ try {
       return {
         now: against(root.querySelector("line.now"), "stroke", 3),
         nowLabel: against(root.querySelector("text.now-label"), "fill", 4.5),
+        estLabel: against(root.querySelector("text.estimated-label"), "fill", 4.5),
+        nowTemp: against(root.querySelector("text.now-temp"), "fill", 4.5),
         estimatedEdge: against(root.querySelector("line.estimated-edge"), "stroke", 3),
         gridV: against(root.querySelector("line.grid.grid-v"), "stroke", 1.3),
         gridH: against(root.querySelector("line.grid.grid-h"), "stroke", 1.3),
@@ -3682,6 +4233,16 @@ try {
     check(`C4 every .series[data-key] clears 3:1 (${label})`,
       !g.series.missing && g.series.ok,
       g.series.missing ? "no .series[data-key]" : `worst ${g.series.ratio}:1`);
+  }
+
+  // A community dark theme that reports darkMode false keeps the light plot
+  // panel, so the three chart labels must keep the ink that pairs with it:
+  // the theme's own text colour reads 1.31:1 there.
+  {
+    const g = await graphicsOf(HA_DARK, false);
+    const bad = ["nowLabel", "estLabel", "nowTemp"].filter((k) => g[k].missing || !g[k].ok);
+    check("chart labels clear 4.5:1 on a dark theme that reports darkMode false", !bad.length,
+      bad.map((k) => `${k} ${g[k].ratio}:1`).join(", "));
   }
 
   // --- R8 D4-01 (#1522): keyboard reading order ---------------------------
@@ -3978,6 +4539,13 @@ try {
   await tileRows({ browser, check, plan, cardSrc: readFileSync(CARD_SRC, "utf8") });
   await cardCollapse({ browser, check, plan, out: process.env.HPO_NL_OUT });
   await processMatrix({ browser, check, plan, out: process.env.HPO_PROCESS_MATRIX_OUT });
+  await dialogKeyboard({ browser, check, plan });
+  await drawingAndControls({ browser, check, plan, states, setupStates: (topo) => {
+    const st = { ...planStates(plan), ...setupSensorStates() };
+    st[SPACE_ID].attributes.setup_topology = topo;
+    return st;
+  } });
+  await processCard({ browser, check, plan });
 } finally {
   await browser.close();
 }
