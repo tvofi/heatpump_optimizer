@@ -262,6 +262,7 @@ def _drive_checks(ck):
     ck("run(): the unplanted run is green, a plant is killed with its FAIL, a stale anchor is ERR",
        ran == [("null", 0, 0), ("kill", 1, 1), ("stale", "ERR", 0)])
     ck("run(): the file is restored", restored)
+    ck("modified(): answers with git's status text", isinstance(modified(), str))
     for label, want in [("clean kill", 0), ("survivor", 1), ("null green", 0), ("null red", 1), ("unknown", 2), ("dirty", "refusing")]:
         ck(f"main(): {label} exits {want}", exits[label] == want)
 
