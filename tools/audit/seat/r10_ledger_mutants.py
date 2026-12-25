@@ -21,6 +21,7 @@ print rc=0 fails=0 each. `--self-test` runs no plant and pins the sweep's
 preconditions: every anchor occurs exactly once, every plant changes its text,
 and every Python mutant parses.
 """
+import ast
 import re
 import subprocess
 import sys
@@ -167,6 +168,10 @@ def self_test():
                 ok = False
             ck(f"{name}: the mutant parses", ok)
     ck("every plant's target has an owner self-test", all(t in OWNER for t, _, _ in PLANTS.values()))
+    src = Path(__file__).read_text()
+    ck("main keeps its guard and selector (#4635, #4636), and an unarmed copy is seen (planted)",
+       not mutant_guard.defects(ast.parse(src))
+       and "guard" in mutant_guard.defects(ast.parse(src.replace("mutant_guard.arm(", "str("))))
     print(f"r10_ledger_mutants self-test: {passed + failed} checks, {failed} failed")
     return 1 if failed else 0
 

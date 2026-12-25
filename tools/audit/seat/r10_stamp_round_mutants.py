@@ -29,6 +29,7 @@ d=0 is patch and minor behaving exactly as before. `--self-test` does not run
 the plants and pins the preconditions instead: every anchor occurs exactly
 once in the target, and the grid comparison counts a planted difference.
 """
+import ast
 import importlib.util
 import subprocess
 import sys
@@ -121,6 +122,10 @@ def self_test():
     planted[0] = planted[0] + "x"
     ck("the grid comparison counts a planted difference, and none without one",
        differ(rows, planted) == 1 and differ(rows, rows) == 0)
+    src = Path(__file__).read_text()
+    ck("main keeps its guard and selector (#4635, #4636), and an unarmed copy is seen (planted)",
+       not mutant_guard.defects(ast.parse(src))
+       and "guard" in mutant_guard.defects(ast.parse(src.replace("mutant_guard.arm(", "str("))))
     print(f"r10_stamp_round_mutants self-test: {passed + failed} checks, {failed} failed")
     return 1 if failed else 0
 

@@ -365,6 +365,13 @@ def self_test() -> int:
             rc, out = 0, type(err).__name__
         check("--check refuses both lines holding a form feed, U+2028 or a non-UTF-8 byte",
               rc == 1 and "REFUSE tools/x.py:1:" in out and "REFUSE tools/x.py:2:" in out)
+        try:
+            hits(Path(repo), "x", "no-such-ref")
+            refusal = ""
+        except SystemExit as err:
+            refusal = str(err)
+        check("a git grep that fails is refused with git's own words, never read as no hit",
+              refusal.startswith("tmp_paths: git grep failed: fatal:"))
         rc, out = cli("dev/audit/waves/w5/x.sh", plant)
         check("--check does not refuse a wave record, rc 0 (null control)", rc == 0 and "REFUSE" not in out)
         rc, out = cli("tools/x.py", "S = 1\n")

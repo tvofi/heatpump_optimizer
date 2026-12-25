@@ -29,6 +29,7 @@ Null control: `--null` runs both self-tests with no plant, which must print
 rc=0 fails=0. `--self-test` does not run the plants: it pins that every
 anchor occurs exactly once in its target and that each planted text compiles.
 """
+import ast
 import subprocess
 import sys
 from pathlib import Path
@@ -107,7 +108,12 @@ def self_test():
             ok = False
         failed += not ok
         print(f"  {'ok  ' if ok else 'FAIL'} {name}: its anchor occurs exactly once and the plant compiles")
-    print(f"r10_mandate_guard_mutants self-test: {len(PLANTS)} checks, {failed} failed")
+    src = Path(__file__).read_text()
+    ok = (not mutant_guard.defects(ast.parse(src))
+          and "guard" in mutant_guard.defects(ast.parse(src.replace("mutant_guard.arm(", "str("))))
+    failed += not ok
+    print(f"  {'ok  ' if ok else 'FAIL'} main keeps its guard and selector (#4635, #4636), and an unarmed copy is seen (planted)")
+    print(f"r10_mandate_guard_mutants self-test: {len(PLANTS) + 1} checks, {failed} failed")
     return 1 if failed else 0
 
 

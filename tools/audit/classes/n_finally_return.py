@@ -261,6 +261,22 @@ def tree_seams():
     return n_files, seams
 
 
+def planted_tree(bodies):
+    """tree_seams() over a throwaway tree holding `bodies` (name: source)."""
+    global ROOT
+    was = ROOT
+    with tempfile.TemporaryDirectory() as tmp:
+        for name, body in bodies.items():
+            with open(os.path.join(tmp, name), "w", encoding="utf-8") as fh:
+                fh.write(body)
+        ROOT = tmp
+        try:
+            with contextlib.chdir(tmp):
+                return tree_seams()
+        finally:
+            ROOT = was
+
+
 def reintroduced():
     """(seams of coordinator.py with a `return` planted in its first finally, where it was planted)."""
     target = "custom_components/heatpump_optimizer/coordinator.py"
@@ -281,6 +297,11 @@ def main():
         sys.exit(ratchet.main(["--controls", "N-finally-return"]))
     clean = scan_source(CLEAN, "<clean>") + js_seams(JS_CLEAN, "<clean js>")
     if "--null" in sys.argv:
+        # The walk and its tally too: two planted files, one of them holding one jump.
+        read, found = planted_tree({"clean.py": CLEAN,
+                                    "jump.py": "for i in x:\n    try:\n        pass\n    finally:\n        break\n"})
+        if (read, len(found)) != (2, 1):
+            raise SystemExit(f"planted tree: {read} files read and {len(found)} seams, not 2 and 1")
         print(f"RESULT seams={len(clean)} seams")
         return
     if "--reintroduce" in sys.argv:
@@ -291,13 +312,7 @@ def main():
         print(f"RESULT seams={len(lines)} seams (of {len(JS_JUMPS.strip().splitlines())} planted)")
         return
     if "--broken" in sys.argv:
-        global ROOT
-        with tempfile.TemporaryDirectory() as tmp:
-            with open(os.path.join(tmp, "broken.py"), "w", encoding="utf-8") as fh:
-                fh.write("def (:\n")
-            ROOT = tmp
-            with contextlib.chdir(tmp):
-                tree_seams()
+        planted_tree({"broken.py": "def (:\n"})
         return
     t0 = time.process_time(); th0 = time.thread_time()
     n_files, seams = tree_seams()

@@ -1945,7 +1945,7 @@ def self_test() -> int:
         guarded = {**reg, "tools/new.sh": (GUARDED, "planted")}
         rc, out = cli({"tools/new.sh": site}, registry=guarded)
         ok("--check reads the committed file and refuses one registered guarded that calls no guard, rc 1",
-           rc == 1 and "calls no ref_privacy guard" in out, out)
+           rc == 1 and "calls no ref_privacy guard" in out and ", 1 guarded," in out, out)
         rc, out = cli({"rec.log": leak})
         ok("--check refuses a line the commit adds that names a home, rc 1", rc == 1 and "rec.log:1: host-path" in out, out)
         rc, out = cli({f"-Users-{fake_name}-proj/x.log": "ok\n"})
