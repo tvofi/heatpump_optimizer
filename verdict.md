@@ -1,89 +1,73 @@
-Design review: revise ec8d7e98cc9ee82b690ce8cece00167c3b328334: architecture-unsound, harness and class-open: 17 of 36 rows are worse than today by the owner's one number, the frost look-ahead makes rows worse, and "tank between" is read from a key that does not prove a tank
+Design review: revise 853350e6f2b362047bb14d9a3379c612daa2a6e6: product-tradeoff-regression and class-open: Part 1 makes three combi-store rows worse than today by the note's own rule, and it makes houses worse whose curve range starts at 0, where today's pump does stop
 
-Reviewed: `design.md` and `proto/` at ec8d7e98cc9ee82b690ce8cece00167c3b328334. Base: dc1c212439389e7d4ab7e29e49026b847fb2b64c (v11.0.8). Paths are under `custom_components/heatpump_optimizer/` unless they start with `proto/`, `tests/`, `tools/` or `d12_no_worse/`.
+Second round. Reviewed: `design.md` and `proto/` at 853350e6f2b362047bb14d9a3379c612daa2a6e6. Base: dc1c212439389e7d4ab7e29e49026b847fb2b64c (v11.0.8). Paths are under `custom_components/heatpump_optimizer/` unless they start with `proto/`.
 
-**The note's figures stand on that base.** `bash proto/run.sh` prints `plant.out`, `rail.out` and `count.out` line for line, and `pump.out` except its wall-clock column. The defect is real: the plan draws 24 to 40 kWh in hours when the rail stops the water.
+Two points are left, both in Part 1's table (section 2). Each has a small fix. The idea, the owner module and the order of the parts are sound.
 
-**What is sound.** `pump_schedule.py` as the one owner, a flow number per step that is absent by default, never a learner sample from the command, the refusal of the emitter note's rail, and the curve rule behind a proven tank. Against a pump that a driven curve keeps on, the design is better in 36 of 36 rows (point 1). That is the owner's case.
+## The five earlier points
+
+| Point | State |
+|---|---|
+| 1. One number, recount, order of the parts | Method resolved: the number is the admission measure, the parts are ordered, and the lost hot rows are explained. The result does not hold for combi stores: point 1 below |
+| 2. Frost look-ahead, unread zone | Resolved: both as today |
+| 3. "Tank between" from the layout | Resolved: `buffer_is_store` and a stored volume. See the quick-setup note |
+| 4. 4-way valve told apart, law, emitter group | Resolved: law on the stores' bottoms, told apart by the outlet or the stored layout, else as today by name; carry ocp-4 has its test. The emitter design is still at the head the note read, f92d238c |
+| 5. D12 rows in the closed loop, planted control | Resolved in the method: 441 rows from the no-worse harness, the rows without a mask are counted, and the planted pump that stands all day comes out worse in 17 cases. Every row is still owed by the fixer |
+
+**The figures on the base.** `proto/driven.py` prints `driven.out` line for line. I did not rerun the note's two samples; I played a third with `proto/loop.py` unchanged (every 4th row, tanks 65 and 50: 111 rows, 222 cases, some of them shared with the note's). Its overall picture is the same: better 83, same 135, over the limit 4, more hot water missed 1.
 
 ## Revise
 
-1. **harness: the list of setups that stay as today must be recounted, and as written it admits none.** The owner ruled on 25 December, after this note: a row is judged by one number, the bill plus the comfort terms with the product's own weights, end heat priced by what it costs to make again. Section 7's admission rule and section 9's second question use five separate measures. I recounted with `proto/plant.py` unchanged in its physics, room temperatures read every 15 min, the terms of `_comfort_terms_batch` (`optimizer.py:3770`) with the config `proto/pump.py` builds (weight 5, floor 20/19.5, target 21/19.5), end heat at the cheap quarter and the plant's COP. Tolerance: 0.02 or 0.1 % of the number. Null control, today against itself: 0 by construction, since pairs share their draws.
+1. **product-tradeoff-regression: Part 1 is worse than today in combi-store rows** (`design.md` "In short", section 6 row "Combi store", section 7). The note reports one house that leans worse inside the noise. My sample has four cases over the limit and one with more missed hot water, all five with a combi store. Solved again, six solves a side, judged by `proto/judge.py`:
 
-   | Against | Rows worse (mean of 4 draws) | Worse in every draw | Better |
+   | Row, 3-way valve unless named | Today | Part 1 | Verdict |
    |---|---|---|---|
-   | Today's rule | **17 of 36** | 13 | 19 |
-   | Pump always on (curve driven) | **0 of 36** | 0 | 36 |
+   | install 119: one zone, combi, wood, tank 65, mild winter | 29.17 to 30.46 | 32.51 to 32.83 | **worse** |
+   | install 407: two zones, combi, no wood, tank 50, shoulder | 26.96 to 27.11 | 28.37 to 28.58 | **worse** |
+   | install 513: one zone, combi, no wood, tank 50, mild winter | 23.91 to 24.00 | 24.98 to 25.04 | **worse** |
+   | install 353: one zone, combi, wood, tank 50, 4-way, mild winter | 173.37 to 220.05 | 175.07 to 221.30 | leans worse |
+   | install 855: two zones, direct slab, combi, tank 50 | 11387 to 11557 | 3450 to 5284 | better; hot water inside today's spread |
 
-   | Kind of setup | Worse rows against today, change in the number |
-   |---|---|
-   | 3-way, one zone, radiators | cool +7.82 and +7.72, hot +0.41 and +0.71 |
-   | 3-way, one zone, floor | hot +0.06 and +0.55 |
-   | 3-way, two zones | cool +1.39, hot +0.18 and +3.08 |
-   | 4-way, one zone, radiators | cool +23.80 and +12.03, hot +0.61 and +1.02 |
-   | 4-way, one zone, floor | hot +0.03 and +0.43 |
-   | 4-way, two zones | hot +0.03 and +2.97 |
+   The ranges of the first three do not meet. In the first solve the loss is in the bill (+1.0 to +2.9), not in comfort. The kind the note sends to the fixer (one zone, combi, wood) is too narrow: rows 407 and 513 have no wood, and 407 has two zones.
 
-   Every one of the six kinds has a worse row, and every row that starts with a hot tank is worse than today. A list keyed by setup therefore keeps all of them as today. The large gains are real too (floor, mild: from -200 to -577), and come from cold hours that end. With end heat at the mean price the same 17 rows are worse. Limit: one day without re-planning, as in the note; the closed loop may change the count, not the rule.
-   Fix wanted: put this number in section 7 as the admission measure, with missed hot water and broken hard limits as separate refusals; recount the table; say what the list is keyed by, since the same setup wins or loses by whether the curve is driven and by how hot the tank starts; and order the parts so that the curve-driven case, which is clean here, does not wait for the rest. Say what is left of Part 1 if the closed loop confirms these rows, and find why the hot rows lose. Section 9's second question is then answered and goes.
+   | Store, my sample | Better | Same | Over the limit |
+   |---|---|---|---|
+   | Combi, 96 cases | 59 | 33 | 4 |
+   | All others, 126 cases | 24 | 102 | **0** |
+
+   Fix wanted: Part 1 leaves every combi store as today, by name in the matrix, and goes ahead for the rest. Or find why the bill rises there, change the rule, and show these four rows and the note's row 117 not worse. Combi stores also gain the most, so the cause is worth finding, but it need not hold up the rest. Correct "one house leans worse" in the summary.
    Carry: R12-OWNER-CIRCULATION-PLANNING
 
-2. **architecture-unsound: the frost look-ahead makes setups worse than today.** Section 4, first line, forces the pump on when the forecast goes below 0 °C within the stop and 12 h after. Today only the present outdoor reading does that (`pump_schedule.py:116`). No finding names the change, and the owner's ruling covers "below 0 °C the pump always runs", not a forecast. "Unless a line above says run" also switches off the live stop at the top of the band. Same plant, outdoor shifted to -2..6 °C, the same power plan on both sides, only this line added to today's rule (14 h window: 12 h and a 2 h stop):
+2. **class-open: a supported setup is missing, and Part 1 makes it worse: the curve range that starts at 0** (`design.md` "In short", section 2's last line). The note says the computed curve value is never zero, so today's pump never stops. That holds for the default range of -20 to 20. The form accepts a lower end from -30 to **0** (`config_flow.py:1829`). With 0, a step without heat gives a value of 0 once the smoothing has run out (`optimizer.py:6614-6634`), `curve_driven` is false (`coordinator.py:4652`), and today's pump does stop when idle and warm. Section 2's last line, "Nothing above: run", takes that stop away behind a proven tank.
 
-   | Row | One number, today -> look-ahead | Peak over 23 °C, K |
-   |---|---|---|
-   | 4-way, one zone, radiators, hot | 492 -> 2625 | 0.56 -> 2.24 |
-   | 4-way, one zone, radiators, mild (plan believes 3-way) | 1002 -> 2580 | 1.56 -> 2.20 |
-   | 4-way, two zones, hot (plan believes 4-way / 3-way) | 239 -> 393 / 255 -> 414 | 0.00 -> 0.63 |
-   | 3-way, one zone, radiators, hot | 161 -> 213 | 0 -> 0 |
+   Measured with the product's own curve value in place of the "today" rule. With the default range (6 rows) the pump is forced on in 96 of 96 steps, as the note says. With the lower end at 0 (17 rows): worse 5, better 5, same 7. Four of the five solved again, four solves a side:
 
-   15 of 36 rows are worse, 12 of them in every draw; 12 are better, all of them one-zone floor rows or one-zone mild rows, nearly all by fewer cold hours. The null rows, where the added line changes nothing, move by 0.00. This is the owner's reported harm, a hot tank overheating the rooms, on every day with a frosty night.
-   Fix wanted: keep today's line. If the power-cut risk needs more, bring it as a measured variant that passes point 1, for example a short exercise run before the frost. The next line, "any zone unread: run", also changes today's behaviour: `pump_schedule.py:120` skips an unread zone. Give it a before and after row or keep today's.
+   | Row, lower end at 0 | Today | Part 1 | Today's stop kept, plus the new stop |
+   |---|---|---|---|
+   | install 657: two zones, wood, coil | 1527 to 1538 | **3239** | 1000 |
+   | matrix row 35 | 285 to 298 | **536** | 224 |
+   | install 535: one zone, wood | 1.15 to 1.40 | **1.63 to 1.83** | 0.11 to 0.36 |
+   | install 45: one zone, wood coil | 14.34 to 14.39 | 14.42 to 14.50, leans worse | 14.39 to 14.45 |
+
+   In the first two the rooms go further over the top of the band (peak 1.96 to 2.57 K, and 0.91 to 1.18 K), which is the harm the owner reported.
+   Fix wanted: the last line becomes "as today" for a proven tank too, so that Part 1 can only add a stop, never remove one. For the default range this changes nothing. In the four rows above it is clearly better than today in three, and level within a few hundredths in the fourth. Add the matrix row "curve range starting at 0", with a play and a write test, and correct "never stops" and "always on is what today means".
    Carry: R12-OWNER-CIRCULATION-PLANNING
-
-3. **architecture-unsound: `topology_layout` does not prove that a tank stands between.** Section 4 says the layout is stored and needs no new question. It is derived (`thermal_model.py:382`): any throttling valve without a stored choice becomes `single_tank_valve`, whatever the tank. The only writer of the choice is the `apply_topology` service (`services.py:1180`), behind the card's editor; no setup form asks. Run on the base with `mixing_valve_mode: smart_read`:
-
-   | Tank volume | Layout | `buffer_is_store` |
-   |---|---|---|
-   | not entered (35 L, the default) | `single_tank_valve` | False |
-   | 500 L | `single_tank_valve` | True |
-
-   So a house with a mixing valve and only a small separator, or no tank, gets the "tank between" column: the pump may stand while the heat pump runs, in defrost, and while the curve is driven. Section 4 itself names the harm of that: the unit trips. The matrix has no such row, although the form accepts 10 to 1500 L (`config_flow.py:1748`).
-   Fix wanted: "tank between" is true only when `buffer_is_store` holds (throttling valve and at least 100 L, `const.py:1505`) and the volume was entered; everything else keeps the "no tank known" column. Add matrix rows for a valve with an unentered volume and with 10 to 95 L, each with a write test that the pump runs in every slot where the heat pump runs, defrosts or has its curve driven.
-   Carry: R12-OWNER-CIRCULATION-PLANNING
-
-4. **class-open: the 4-way valve is not told apart for most houses that have one, and its law meets the emitter group's unreconciled.** Section 5 says the stored layout tells it apart. `two_tank_4way` is valid only with two zones and a wood tank probe (`const.py:459-490`). Run on the base: stored `two_tank_4way` on a house without the probe, one zone or two, reads back as `single_tank_valve`. A one-zone house, one tank, or two tanks without a wood probe never gets the learned drop, and the matrix does not say so. Further:
-   - The corrected model the designer was given has the outlet above the set point follow the return, and the return follow the *bottoms* of both stores. The note uses "the store less a learned drop" without saying which store or which height, for joined, separate and unread tanks.
-   - The emitter design's Part 4 shifts the whole valve curve by outlet less curve, up to +25 K, at every step, when the outlet is 2 K or more under the tank. On a 4-way valve above its set point that is exactly return water, so the leak would be learned as a higher curve and counted again by the drop. The note's dividing line (room over the set point) stands only in this note: nothing in the emitter design has it, and no carry sends it there.
-   - The emitter design has moved since: f92d238c5cd84b27184c3f7f39cc93ee13f57b83, one commit after the 7c813fbe the note read. It keeps the direct slab at today's value in its Part 1 and still proposes the rail in its item oec-4.
-
-   Fix wanted: tell a 4-way valve apart by what the outlet learns with the pump on and the rooms over the set point, for every throttling layout, or by a stored setting; name the rows where neither exists and that they stay as today. State the law on the stores' bottoms. Send the dividing line to the emitter group as a carry with its test: one sample moves one of the two learners, never both. Re-read the emitter design at its new head.
-   Carry: R12-OWNER-CIRCULATION-PLANNING
-
-5. **harness: the evidence plan does not compare the D12 rows.** The owner's order asks for before and after per row of the D12 matrix. Section 7 plans one new closed loop over section 6's hand-written rows and does not name the harness made for the order, `d12_no_worse/` at 074f7451a9224e4fa01b7c2f98cfc05252ccf1c8. As it stands that harness cannot see this feature: 36 of its 73 matrix rows set the pump entity, none of its 1116 rows plays a pump mask, and its plants are the product's own model. A run of it would show no change and mean nothing.
-   Fix wanted: say how the two meet. The closed loop reads its rows from that harness (or the same enumerator), plays the mask in the independent plant, and prints which rows have no mask to play. The product's rows without the pump entity are the byte-identical null. Planted control: a mask that keeps the pump on in a hot row must come out worse. Add rows for frosty nights, hand-pinned plans, away and holiday floors, and the small tanks of point 3; none is in section 6.
-   Carry: R12-OWNER-CIRCULATION-PLANNING
-
-## Owner decisions
-
-- Below 0 °C outdoors the pump always runs: ruled by the owner on 25 December (yes; a setting at most later). Closed.
-  Carry: dismissed: ruled by the owner
-- Is more comfort at a higher cost worse: ruled the same day (one number, point 1). Closed once section 7 uses it.
-  Carry: R12-OWNER-CIRCULATION-PLANNING
 
 ## Notes for the fixer (not revise points)
 
-- The batch path carries no emitter factor at any of its three calls, not only in `_valve_two_zone_batch`: `two_zone_lift` (`thermal_model.py:4528`) and `single_valve_rates` (`thermal_model.py:4596`) are called without it too. The parity test needs one zone, a direct slab and a second source.
+- The closed loop's "today" is the constant "always runs". Let it use the product's own curve value and `space_pump_should_run`; point 2 stayed hidden because it does not. The loop's rule "today's other rules" also contains the new stop, so its label is not exact.
   Carry: R12-OWNER-CIRCULATION-PLANNING
-- Section 5 says the only stop listener is the worker's. `fault_log.py:320` and `room_record.py:66` have one each. The hand-back on stop must not depend on their order.
+- "A stored number is an answer" is not quite so: quick setup stores 500 L when the user says yes to a buffer tank (`quick_setup.py:87`). The question does ask for a tank "large enough to store heat", so a tank stands between; only its size is a guess. Name it in section 3 and in the matrix, with a write test.
   Carry: R12-OWNER-CIRCULATION-PLANNING
-- "At least 10 % better" on a score that can be zero or negative (export income) turns round. Use a margin in money, or of the absolute value.
+- Part 2 misses more hot water in 18 re-solved cases by `proto/judge.out`, not 14 as the note says twice. The refusal stands.
   Carry: R12-OWNER-CIRCULATION-PLANNING
-- Say what the mask does while heat is pinned by hand; the hold candidate it is modelled on steps aside for pins (`optimizer.py:4903-4912`).
+- `circulation.py` is also a hot file of R12-SEAM-cycle-lifecycle, whose design (3dfeec06) makes the pump's send wait for its call and gives the shutdown one wait. Section 9 does not name it. Go serial with it, and build the hand-back at Home Assistant's stop on that wait. `off_restore.py` says that a stop changes nothing, so that text moves too.
   Carry: R12-OWNER-CIRCULATION-PLANNING
-- The free choice of section 3 step 2 passed its margin in none of the 12 plans. Keep it last and unbuilt until a row wins by it.
+- The coordinator has `_delivered_floor` for the bottom of the band now, but nothing for the target or the top. Take both from the plan's own step, not from a second derivation.
   Carry: R12-OWNER-CIRCULATION-PLANNING
+- The note says `custom_components/` on main 78ae7f5d is the same as the base. It is not: 69 files differ. The pump's decision (`_async_drive_pumps`, `pump_schedule.py`, `circulation.py`) is unchanged, also at 4c839452, so nothing measured here depends on it.
+  Carry: dismissed: no effect on the design
 
-Hot files: `circulation.py` is also claimed by R12-SEAM-actuation-lifecycle and `optimizer.py` by R12-SEAM-solver-objective; the note names both and goes serial. No second owner found.
+No owner decision is open.
 
-Not checked: any product test suite, the closed loop, hot water, wood, combi, direct slab and second source in any plant, the learners, solve time on a small computer, and the churn of the four parts. The recount and the frost probe use the note's own plant, one day, four draws a row; their scripts are described here and not attached. No seat token count is reported by this harness.
+Not checked: any product test suite; the rows of the 441 that no sample played; a solve every hour; the fifth worse row of point 2 (install 167) in repeated solves; why the bill rises for combi stores; the learner table, the 24 h run and the hand-back in code; Part 3's telling apart in any plant. The plant is the note's own. The scripts for point 2 are described here and not attached. No seat token count is reported by this harness.
