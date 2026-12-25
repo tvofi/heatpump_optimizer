@@ -7,7 +7,7 @@ state=partial
 written=32
 survivors=0
 
-46 site(s): 35 killed, 11 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 34 min on 4 workers.
+46 site(s): 35 killed, 11 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 38 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/flow_meter.py:254 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/ledger.py:230 GUARD_OFF -- killed by tests/guard_pins.py: R11-SEAM-cycle-reporting-p2 ab918806 zero-energy interval books no ledger line
@@ -56,5 +56,5 @@ OPEN custom_components/heatpump_optimizer/zone_groups.py:464 CMP_BOUND -- table'
 OPEN custom_components/heatpump_optimizer/zone_physics.py:220 CLAMP_DROP -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': 'FloatingPointError AT THE MUTATED LINE, to be read: FloatingPointError: divide by zero encountered in divide'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 OPEN custom_components/heatpump_optimizer/zone_physics.py:276 GUARD_OFF -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': 'ValueError: operands could not be broadcast together with shapes (6,3) (6,2)'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 
-still running: base tests/features.py for 3 min; custom_components/heatpump_optimizer/ledger.py:1052 GUARD_OFF tests/features.py for 1 min; custom_components/heatpump_optimizer/slab_seed.py:128 BOOLOP tests/features.py for 0 min; custom_components/heatpump_optimizer/thermal_model.py:4059 GUARD_OFF tests/features.py for 0 min
+still running: base tests/features.py for 7 min; custom_components/heatpump_optimizer/ledger.py:1052 GUARD_OFF tests/features.py for 5 min; custom_components/heatpump_optimizer/slab_seed.py:128 BOOLOP tests/features.py for 5 min; custom_components/heatpump_optimizer/thermal_model.py:4059 GUARD_OFF tests/features.py for 4 min
 VERDICT: INCOMPLETE
