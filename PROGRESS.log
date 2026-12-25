@@ -1,3 +1,4 @@
 1798236166 INIT r12-ciproxy-batchf-0bb87ad2-archtrial
 1798236298 HB alive
 1798236300 CKPT setup: unshallow fetch and detached checkout of 0bb87ad2 running snapshot ad9c79a25ae8
+1798236326 CKPT arch_score.py and arch_score_head.py started detached snapshot 3493595d5807
