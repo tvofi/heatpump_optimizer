@@ -1,18 +1,18 @@
 {
  "a": {
-  "closure": "2027-01-03T03:44:00Z",
-  "critical_path_hours": 210.52,
-  "lead_time_p50_hours": 44.07,
-  "lead_time_p90_hours": 174.57,
-  "wall_hours": 228.73
+  "closure": "2027-01-05T16:57:00Z",
+  "critical_path_hours": 267.39,
+  "lead_time_p50_hours": 50.72,
+  "lead_time_p90_hours": 249.77,
+  "wall_hours": 289.95
  },
  "b": {
-  "closure": "2027-01-03T03:44:00Z",
-  "critical_path_hours": 210.52,
+  "closure": "2027-01-05T16:57:00Z",
+  "critical_path_hours": 267.39,
   "dropped": [
    "R12-OWNER-HOME-PATH"
   ],
-  "wall_hours": 228.73
+  "wall_hours": 289.95
  },
  "floor_cost": {
   "critical_path_hours": 0.0,
@@ -38,6 +38,7 @@
    "R12-MOVE-M4-OPTIONS-SCHEMA": 0.0,
    "R12-OWNER-PROCESS-FLOW-CARD": 0.0,
    "R12-SEAM-actuation-feedback": 0.0,
+   "R12-SEAM-actuation-feedback-P2": 0.0,
    "R12-SEAM-actuation-lifecycle": 0.0,
    "R12-SEAM-actuation-release-F": 0.0,
    "R12-SEAM-actuation-step": 0.0,
@@ -90,7 +91,7 @@
    "stamp_every": 3
   },
   "durations_blob": "d6ece5958f6b8f3e720ae3cf6faba16574294176",
-  "roster_blob": "589d3e3a3e80e0b1c37e7936445ea1c3b1439850",
+  "roster_blob": "cee869a88600fd237790287d0bb9f96f484fb52a",
   "roster_path": "dev/audit/rounds/round12/plan/r11/wave-r12-groups.json",
   "start": "2026-12-24T15:00:00Z"
  },
@@ -104,15 +105,23 @@
   "R12-MOVE-M4-OPTIONS-SCHEMA",
   "R12-MOVE-M5-CARD-SPLIT",
   "R12-MOVE-M6-SOLVE-FRAME",
+  "R12-MOVE-M7-STORE-SCHEMA",
+  "R12-MOVE-M8-LEARNER-STATE",
   "R12-NZONE-CARD-DOCS",
+  "R12-NZONE-COMBI-PLAN",
   "R12-NZONE-CONFIG-FLOW",
   "R12-NZONE-CYCLE-SURFACE",
   "R12-NZONE-LEARNER",
   "R12-NZONE-PHYSICS",
   "R12-NZONE-SCHEMA",
   "R12-NZONE-SOLVER",
+  "R12-ONE-ENGINE",
+  "R12-ONE-ENGINE-CPU",
+  "R12-OWNER-EMITTER-P2",
+  "R12-OWNER-EMITTER-P3",
   "R12-OWNER-PROCESS-FLOW-CARD",
   "R12-SEAM-actuation-feedback",
+  "R12-SEAM-actuation-feedback-P2",
   "R12-SEAM-actuation-lifecycle",
   "R12-SEAM-actuation-release-F",
   "R12-SEAM-actuation-step",
@@ -150,6 +159,7 @@
   "R12-SIMPLIFY-P10",
   "R12-SIMPLIFY-P11",
   "R12-SIMPLIFY-P12",
+  "R12-SIMPLIFY-P14",
   "R12-SIMPLIFY-P15",
   "R12-SIMPLIFY-P16",
   "R12-SIMPLIFY-P17",

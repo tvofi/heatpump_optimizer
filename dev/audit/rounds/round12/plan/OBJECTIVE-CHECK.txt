@@ -1,5 +1,5 @@
 projection record -> dev/audit/rounds/round12/plan/PROJECTION.json
-projection A: critical path 210.52 h, wall 228.73 h, closure 2027-01-03T03:44:00Z, lead time p50/p90 44.07/174.57 h
+projection A: critical path 267.39 h, wall 289.95 h, closure 2027-01-05T16:57:00Z, lead time p50/p90 50.72/249.77 h
 floor cost (A less B): critical path 0.0 h, wall 0.0 h, dropped 1
   rank-1 R12-ARCHSCORE-COUNTERS finishes 0.0 h later than on the floor
   rank-1 R12-CLASS-CLOSE-GOV finishes 0.0 h later than on the floor
@@ -22,6 +22,7 @@ floor cost (A less B): critical path 0.0 h, wall 0.0 h, dropped 1
   rank-1 R12-MOVE-M4-OPTIONS-SCHEMA finishes 0.0 h later than on the floor
   rank-1 R12-OWNER-PROCESS-FLOW-CARD finishes 0.0 h later than on the floor
   rank-1 R12-SEAM-actuation-feedback finishes 0.0 h later than on the floor
+  rank-1 R12-SEAM-actuation-feedback-P2 finishes 0.0 h later than on the floor
   rank-1 R12-SEAM-actuation-lifecycle finishes 0.0 h later than on the floor
   rank-1 R12-SEAM-actuation-release-F finishes 0.0 h later than on the floor
   rank-1 R12-SEAM-actuation-step finishes 0.0 h later than on the floor

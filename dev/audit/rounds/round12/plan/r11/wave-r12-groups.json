@@ -1797,18 +1797,13 @@
    "severity": "medium",
    "size": "L",
    "issues": [
-    4402,
-    4403,
     4404,
     4405,
     4654,
-    4728,
-    4747
+    4728
    ],
    "fixes": [],
    "findings": [
-    "D16-k2-1",
-    "D16-k2-2",
     "D16-k2-3",
     "D16-k2-8",
     "D2-k2-4",
@@ -3973,7 +3968,32 @@
     "R12-OWNER-PROCESS-FLOW-OVERHAUL",
     "R12-SEAM-card-visual",
     "R12-SEAM-card-visual-F",
-    "R12-OWNER-PROCESS-FLOW-CARD"
+    "R12-OWNER-PROCESS-FLOW-CARD",
+    "R12-OWNER-EMITTER-P2",
+    "R12-OWNER-EMITTER-P3",
+    "R12-ONE-ENGINE-CPU",
+    "R12-ONE-ENGINE",
+    "R12-SEAM-actuation-feedback-P2",
+    "R12-MOVE-M7-STORE-SCHEMA",
+    "R12-MOVE-M8-LEARNER-STATE",
+    "R12-NZONE-COMBI-PLAN",
+    "R12-SIMPLIFY-P01",
+    "R12-SIMPLIFY-P02",
+    "R12-SIMPLIFY-P03",
+    "R12-SIMPLIFY-P04",
+    "R12-SIMPLIFY-P05",
+    "R12-SIMPLIFY-P06",
+    "R12-SIMPLIFY-P07",
+    "R12-SIMPLIFY-P08",
+    "R12-SIMPLIFY-P09",
+    "R12-SIMPLIFY-P10",
+    "R12-SIMPLIFY-P11",
+    "R12-SIMPLIFY-P12",
+    "R12-SIMPLIFY-P14",
+    "R12-SIMPLIFY-P15",
+    "R12-SIMPLIFY-P16",
+    "R12-SIMPLIFY-P17",
+    "R12-SIMPLIFY-P09-SHORTFALL"
    ],
    "files": [
     "custom_components/heatpump_optimizer/translations/en.json",
@@ -4142,7 +4162,32 @@
     "R12-SEAM-modes-F",
     "R12-GOV-policy-dedup",
     "R12-GOV-merge-integrity",
-    "R12-GOV-record-contracts"
+    "R12-GOV-record-contracts",
+    "R12-OWNER-EMITTER-P2",
+    "R12-OWNER-EMITTER-P3",
+    "R12-ONE-ENGINE-CPU",
+    "R12-ONE-ENGINE",
+    "R12-SEAM-actuation-feedback-P2",
+    "R12-MOVE-M7-STORE-SCHEMA",
+    "R12-MOVE-M8-LEARNER-STATE",
+    "R12-NZONE-COMBI-PLAN",
+    "R12-SIMPLIFY-P01",
+    "R12-SIMPLIFY-P02",
+    "R12-SIMPLIFY-P03",
+    "R12-SIMPLIFY-P04",
+    "R12-SIMPLIFY-P05",
+    "R12-SIMPLIFY-P06",
+    "R12-SIMPLIFY-P07",
+    "R12-SIMPLIFY-P08",
+    "R12-SIMPLIFY-P09",
+    "R12-SIMPLIFY-P10",
+    "R12-SIMPLIFY-P11",
+    "R12-SIMPLIFY-P12",
+    "R12-SIMPLIFY-P14",
+    "R12-SIMPLIFY-P15",
+    "R12-SIMPLIFY-P16",
+    "R12-SIMPLIFY-P17",
+    "R12-SIMPLIFY-P09-SHORTFALL"
    ],
    "files": [
     "README.md",
@@ -4301,7 +4346,32 @@
     "R12-GOV-policy-dedup",
     "R12-TEXT-act-wrong-first",
     "R12-MOVE-M1-INPUT-BOUNDARY",
-    "R12-MOVE-M6-SOLVE-FRAME"
+    "R12-MOVE-M6-SOLVE-FRAME",
+    "R12-OWNER-EMITTER-P2",
+    "R12-OWNER-EMITTER-P3",
+    "R12-ONE-ENGINE-CPU",
+    "R12-ONE-ENGINE",
+    "R12-SEAM-actuation-feedback-P2",
+    "R12-MOVE-M7-STORE-SCHEMA",
+    "R12-MOVE-M8-LEARNER-STATE",
+    "R12-NZONE-COMBI-PLAN",
+    "R12-SIMPLIFY-P01",
+    "R12-SIMPLIFY-P02",
+    "R12-SIMPLIFY-P03",
+    "R12-SIMPLIFY-P04",
+    "R12-SIMPLIFY-P05",
+    "R12-SIMPLIFY-P06",
+    "R12-SIMPLIFY-P07",
+    "R12-SIMPLIFY-P08",
+    "R12-SIMPLIFY-P09",
+    "R12-SIMPLIFY-P10",
+    "R12-SIMPLIFY-P11",
+    "R12-SIMPLIFY-P12",
+    "R12-SIMPLIFY-P14",
+    "R12-SIMPLIFY-P15",
+    "R12-SIMPLIFY-P16",
+    "R12-SIMPLIFY-P17",
+    "R12-SIMPLIFY-P09-SHORTFALL"
    ],
    "files": [
     "docs/heat-curve.md",
@@ -4535,7 +4605,16 @@
     "R12-SIMPLIFY-P12",
     "R12-SIMPLIFY-P15",
     "R12-SIMPLIFY-P16",
-    "R12-SIMPLIFY-P17"
+    "R12-SIMPLIFY-P17",
+    "R12-OWNER-EMITTER-P2",
+    "R12-OWNER-EMITTER-P3",
+    "R12-ONE-ENGINE-CPU",
+    "R12-ONE-ENGINE",
+    "R12-SEAM-actuation-feedback-P2",
+    "R12-MOVE-M7-STORE-SCHEMA",
+    "R12-MOVE-M8-LEARNER-STATE",
+    "R12-NZONE-COMBI-PLAN",
+    "R12-SIMPLIFY-P14"
    ],
    "files": [
     "custom_components/heatpump_optimizer/optimizer.py",
@@ -6930,7 +7009,16 @@
     "R12-SIMPLIFY-P12",
     "R12-SIMPLIFY-P15",
     "R12-SIMPLIFY-P16",
-    "R12-SIMPLIFY-P17"
+    "R12-SIMPLIFY-P17",
+    "R12-OWNER-EMITTER-P2",
+    "R12-OWNER-EMITTER-P3",
+    "R12-ONE-ENGINE-CPU",
+    "R12-ONE-ENGINE",
+    "R12-SEAM-actuation-feedback-P2",
+    "R12-MOVE-M7-STORE-SCHEMA",
+    "R12-MOVE-M8-LEARNER-STATE",
+    "R12-NZONE-COMBI-PLAN",
+    "R12-SIMPLIFY-P14"
    ],
    "files": [],
    "brief": "Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). Holds the class roll-ups whose members span several groups: #4772 R12-N12-reset-scope, #4755 R12-N12-feature-ungated, #4753 R12-P8, #4751 R12-N-restore-race, #4750 R12-N-confounded-learner, #4749 R12-N12-scope-mismatch, #4746 R12-N-log-flood, #4745 R12-N-dead-input, #4743 R12-N-swallowed-failure, #4742 R12-N-no-expiry, #4736 R12-P1, #4734 R12-N-duplicated-rule, #4732 R12-P2; with round 11's handed class issue of the same class where one exists (#3762, #3784, #3748, #3757, #3787, #3744). It runs after every member group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518 on origin/main 7cb371d3e1) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). A member added by the finder phase is placed by R12-P3-REPLAN, which adds its group to this group's after edges. Revision 13: #4753 (R12-P8), #4734 (R12-N-duplicated-rule) and round 11's #3787 close in R12-CLASS-CLOSE-GOV instead. Revision 14: also closes #4761 (N-shared-config), #4767 (P7), #4740 (N-entity-metadata), #4763 and #3764 (N-stale-step-actuation).",
@@ -12089,7 +12177,32 @@
     "R12-RATCHET-LOCAL-ROWS",
     "R12-GOV-merge-integrity",
     "R12-GOV-record-contracts",
-    "R12-MOVE-M6-SOLVE-FRAME"
+    "R12-MOVE-M6-SOLVE-FRAME",
+    "R12-OWNER-EMITTER-P2",
+    "R12-OWNER-EMITTER-P3",
+    "R12-ONE-ENGINE-CPU",
+    "R12-ONE-ENGINE",
+    "R12-SEAM-actuation-feedback-P2",
+    "R12-MOVE-M7-STORE-SCHEMA",
+    "R12-MOVE-M8-LEARNER-STATE",
+    "R12-NZONE-COMBI-PLAN",
+    "R12-SIMPLIFY-P01",
+    "R12-SIMPLIFY-P02",
+    "R12-SIMPLIFY-P03",
+    "R12-SIMPLIFY-P04",
+    "R12-SIMPLIFY-P05",
+    "R12-SIMPLIFY-P06",
+    "R12-SIMPLIFY-P07",
+    "R12-SIMPLIFY-P08",
+    "R12-SIMPLIFY-P09",
+    "R12-SIMPLIFY-P10",
+    "R12-SIMPLIFY-P11",
+    "R12-SIMPLIFY-P12",
+    "R12-SIMPLIFY-P14",
+    "R12-SIMPLIFY-P15",
+    "R12-SIMPLIFY-P16",
+    "R12-SIMPLIFY-P17",
+    "R12-SIMPLIFY-P09-SHORTFALL"
    ],
    "files": [
     "tests/features.py",
@@ -12195,7 +12308,32 @@
     "R12-SEAM-plan-breach-surface",
     "R12-SEAM-entity-metadata",
     "R12-SEAM-climate-state",
-    "R12-SEAM-modes-F"
+    "R12-SEAM-modes-F",
+    "R12-OWNER-EMITTER-P2",
+    "R12-OWNER-EMITTER-P3",
+    "R12-ONE-ENGINE-CPU",
+    "R12-ONE-ENGINE",
+    "R12-SEAM-actuation-feedback-P2",
+    "R12-MOVE-M7-STORE-SCHEMA",
+    "R12-MOVE-M8-LEARNER-STATE",
+    "R12-NZONE-COMBI-PLAN",
+    "R12-SIMPLIFY-P01",
+    "R12-SIMPLIFY-P02",
+    "R12-SIMPLIFY-P03",
+    "R12-SIMPLIFY-P04",
+    "R12-SIMPLIFY-P05",
+    "R12-SIMPLIFY-P06",
+    "R12-SIMPLIFY-P07",
+    "R12-SIMPLIFY-P08",
+    "R12-SIMPLIFY-P09",
+    "R12-SIMPLIFY-P10",
+    "R12-SIMPLIFY-P11",
+    "R12-SIMPLIFY-P12",
+    "R12-SIMPLIFY-P14",
+    "R12-SIMPLIFY-P15",
+    "R12-SIMPLIFY-P16",
+    "R12-SIMPLIFY-P17",
+    "R12-SIMPLIFY-P09-SHORTFALL"
    ],
    "files": [
     "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
@@ -12713,7 +12851,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "The two solve paths share one frame for the steps before and after the solve; each path supplies only its solve. Shape, stop conditions and fitness functions: ADR-R12-053. Design first (designer.md, then design-review.md); the design prototypes the frame and measures the solve. No coordinator.py slot. Stop dates: R12-NZONE-SOLVER merged by 2026-12-29T00:00Z, design approved by 2026-12-29T12:00Z, handoff by 2026-12-30T18:00Z, merged by 2026-12-31T18:00Z. If one is missed, the group goes to round 13 and the `after` edges of the five groups that wait for it are dropped, without a new plan.",
+   "architect_note": "The two solve paths share one frame for the steps before and after the solve; each path supplies only its solve. Shape, stop conditions and fitness functions: ADR-R12-053. Design first (designer.md, then design-review.md); the design prototypes the frame and measures the solve. No coordinator.py slot. No stop date (tvofi, 2026-12-25); its five edges stay.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -12732,7 +12870,7 @@
    "files": [
     "custom_components/heatpump_optimizer/optimizer.py"
    ],
-   "brief": "R12-MOVE-M6-SOLVE-FRAME (plan/r12 revision 4). The two solve paths share one frame for the steps before and after the solve; each path supplies only its solve. Shape, stop conditions and fitness functions: ADR-R12-053. Design first (designer.md, then design-review.md); the design prototypes the frame and measures the solve. No coordinator.py slot. Stop dates: R12-NZONE-SOLVER merged by 2026-12-29T00:00Z, design approved by 2026-12-29T12:00Z, handoff by 2026-12-30T18:00Z, merged by 2026-12-31T18:00Z. If one is missed, the group goes to round 13 and the `after` edges of the five groups that wait for it are dropped, without a new plan.",
+   "brief": "R12-MOVE-M6-SOLVE-FRAME (plan/r12 revision 4). The two solve paths share one frame for the steps before and after the solve; each path supplies only its solve. Shape, stop conditions and fitness functions: ADR-R12-053. Design first (designer.md, then design-review.md); the design prototypes the frame and measures the solve. No coordinator.py slot. No stop date (tvofi, 2026-12-25); its five edges stay.",
    "source": "plan r12 revision 4",
    "carry": [],
    "wave": 12,
@@ -12783,7 +12921,7 @@
    "files": [
     "custom_components/heatpump_optimizer/dhw_learning.py"
    ],
-   "brief": "R12-SIMPLIFY-P01 (plan/r12 revision 16). Phantom hot-water draw. Removal group P01 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: a plain 30-minute settle, no falling test (a5 py4-17). It is a fault: up to 0.55 to 1.01 K of draw nobody drew in single cells. Patch: none, two edits. A user loses: nothing. Holds about 9 lines and 2 branches today, by the parts' counts. Waits for: main now. Proof: dhw_settle.py books 0.00 K, and the real draws in logs/learners stay equal. The parts' files are at audit/r12-special-cases-a5 b9253054dc77. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request.",
+   "brief": "R12-SIMPLIFY-P01 (plan/r12 revision 18). Phantom hot-water draw. Removal group P01 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: a plain 30-minute settle, no falling test (a5 py4-17). It is a fault: up to 0.55 to 1.01 K of draw nobody drew in single cells. Patch: none, two edits. A user loses: nothing. Holds about 9 lines and 2 branches today, by the parts' counts. Waits for: main now. Proof: dhw_settle.py books 0.00 K, and the real draws in logs/learners stay equal. The parts' files are at audit/r12-special-cases-a5 b9253054dc77. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request.",
    "source": "user",
    "wave": 12,
    "resume": {
@@ -12813,7 +12951,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "Zone records and learner. Removal group P02 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: the actuation-slot field (a2 G2); the neighbour gate, the ordering test, the pair threshold and its list, and a doubled filter (a6 G4). Leave the separability gate. Patch: a2 removal-G2.patch; the rest are one-line cuts. A user loses: nothing; it must merge before R12-NZONE-CONFIG-FLOW, or a stored list may hold the key. Holds about 52 lines and 13 branches today, by the parts' counts. Waits for: D1; and before the setup flow. The seat starts on the head of batch D1 (handoff-wip/r12-batch-d1, at 32ae616b when this was written); its branch holds those commits, so it cannot merge before them. R12-NZONE-CONFIG-FLOW waits for it.",
+   "architect_note": "Zone records and learner. Removal group P02 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: the actuation-slot field (a2 G2); the neighbour gate, the ordering test, the pair threshold and its list, and a doubled filter (a6 G4). Leave the separability gate. Patch: a2 removal-G2.patch; the rest are one-line cuts. A user loses: nothing; it must merge before R12-NZONE-CONFIG-FLOW, or a stored list may hold the key. Holds about 52 lines and 13 branches today, by the parts' counts. Waits for: D1; and before the setup flow. The seat starts on the head of batch D1 (handoff-wip/r12-batch-d1, at 32ae616b when this was written); its branch holds those commits, so it cannot merge before them. R12-NZONE-CONFIG-FLOW waits for it. Revision 18: the seat starts on the published head of batch D1, and the merge waits for the `after` edges. No stop date.",
    "effort": "medium",
    "model": {
     "fixer": "sonnet",
@@ -12829,7 +12967,7 @@
     "custom_components/heatpump_optimizer/zone_groups.py",
     "custom_components/heatpump_optimizer/zone_learning.py"
    ],
-   "brief": "R12-SIMPLIFY-P02 (plan/r12 revision 16). Zone records and learner. Removal group P02 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: the actuation-slot field (a2 G2); the neighbour gate, the ordering test, the pair threshold and its list, and a doubled filter (a6 G4). Leave the separability gate. Patch: a2 removal-G2.patch; the rest are one-line cuts. A user loses: nothing; it must merge before R12-NZONE-CONFIG-FLOW, or a stored list may hold the key. Holds about 52 lines and 13 branches today, by the parts' counts. Waits for: D1; and before the setup flow. The seat starts on the head of batch D1 (handoff-wip/r12-batch-d1, at 32ae616b when this was written); its branch holds those commits, so it cannot merge before them. R12-NZONE-CONFIG-FLOW waits for it. Proof: a6 eff_zone.py, eff_zone2.py and logs/zone_gate/heldout.py: no cell worse; a stored list with the key is refused by name. The parts' files are at audit/r12-special-cases-a2 a66cfac58b20, audit/r12-special-cases-a6 11ec408e461e. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request.",
+   "brief": "R12-SIMPLIFY-P02 (plan/r12 revision 18). Zone records and learner. Removal group P02 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: the actuation-slot field (a2 G2); the neighbour gate, the ordering test, the pair threshold and its list, and a doubled filter (a6 G4). Leave the separability gate. Patch: a2 removal-G2.patch; the rest are one-line cuts. A user loses: nothing; it must merge before R12-NZONE-CONFIG-FLOW, or a stored list may hold the key. Holds about 52 lines and 13 branches today, by the parts' counts. Waits for: D1; and before the setup flow. The seat starts on the head of batch D1 (handoff-wip/r12-batch-d1, at 32ae616b when this was written); its branch holds those commits, so it cannot merge before them. R12-NZONE-CONFIG-FLOW waits for it. Proof: a6 eff_zone.py, eff_zone2.py and logs/zone_gate/heldout.py: no cell worse; a stored list with the key is refused by name. The parts' files are at audit/r12-special-cases-a2 a66cfac58b20, audit/r12-special-cases-a6 11ec408e461e. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request. Revision 18: the seat starts on the published head of batch D1, and the merge waits for the `after` edges. No stop date.",
    "source": "user",
    "wave": 12,
    "resume": {
@@ -12861,7 +12999,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "Hot-water run. Removal group P03 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: F-049, 053, 076 to 078 and 041; one flag for \"a charge runs\", one start rule. Patch: missing: the single flag; a6 arms/fall, latch, meanq. A user loses: nothing seen; 0.03 kWh where a charge crosses a step. Holds about 27 lines and 13 branches today, by the parts' counts. Waits for: F. On the live roster it also waits for R12-OWNER-POWER-SWITCH-ON-STOP, which is in batch F and has no row here.",
+   "architect_note": "Hot-water run. Removal group P03 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: F-049, 053, 076 to 078 and 041; one flag for \"a charge runs\", one start rule. Patch: missing: the single flag; a6 arms/fall, latch, meanq. A user loses: nothing seen; 0.03 kWh where a charge crosses a step. Holds about 27 lines and 13 branches today, by the parts' counts. Waits for: F. On the live roster it also waits for R12-OWNER-POWER-SWITCH-ON-STOP, which is in batch F and has no row here. Revision 18: the seat starts on the published head of batch F, and the merge waits for the `after` edges. No stop date.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -12891,7 +13029,7 @@
     "custom_components/heatpump_optimizer/cycle_draw.py",
     "custom_components/heatpump_optimizer/pump_arbiter.py"
    ],
-   "brief": "R12-SIMPLIFY-P03 (plan/r12 revision 16). Hot-water run. Removal group P03 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: F-049, 053, 076 to 078 and 041; one flag for \"a charge runs\", one start rule. Patch: missing: the single flag; a6 arms/fall, latch, meanq. A user loses: nothing seen; 0.03 kWh where a charge crosses a step. Holds about 27 lines and 13 branches today, by the parts' counts. Waits for: F. On the live roster it also waits for R12-OWNER-POWER-SWITCH-ON-STOP, which is in batch F and has no row here. Proof: a6 eff_charge.py and its m4 drop arm: at most 68 wrong flags of 476, and at most 10 without the later_both cells. Each of the two writers passes only one of these. The parts' files are at audit/r12-special-cases-a6 11ec408e461e. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request.",
+   "brief": "R12-SIMPLIFY-P03 (plan/r12 revision 18). Hot-water run. Removal group P03 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: F-049, 053, 076 to 078 and 041; one flag for \"a charge runs\", one start rule. Patch: missing: the single flag; a6 arms/fall, latch, meanq. A user loses: nothing seen; 0.03 kWh where a charge crosses a step. Holds about 27 lines and 13 branches today, by the parts' counts. Waits for: F. On the live roster it also waits for R12-OWNER-POWER-SWITCH-ON-STOP, which is in batch F and has no row here. Proof: a6 eff_charge.py and its m4 drop arm: at most 68 wrong flags of 476, and at most 10 without the later_both cells. Each of the two writers passes only one of these. The parts' files are at audit/r12-special-cases-a6 11ec408e461e. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request. Revision 18: the seat starts on the published head of batch F, and the merge waits for the `after` edges. No stop date.",
    "source": "user",
    "wave": 12,
    "resume": {
@@ -12910,7 +13048,7 @@
    "kind": "refactor",
    "class": "production",
    "severity": "medium",
-   "size": "S",
+   "size": "M",
    "issues": [],
    "fixes": [],
    "findings": [],
@@ -12924,7 +13062,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "Arbiter. Removal group P04 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: the resend, the late re-cut, two idle arms and two None tests; the served duty is leased once on every path. Patch: a4 logs/e1; missing: the lease. A user loses: a set-point the pump reset while off is written up to a minute later. Holds about 40 lines and 20 branches today, by the parts' counts. Waits for: F, then P03. On the live roster it also waits for R12-OWNER-POWER-SWITCH-ON-STOP, which is in batch F and has no row here.",
+   "architect_note": "Arbiter. Removal group P04 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: the resend, the late re-cut, two idle arms and two None tests; the served duty is leased once on every path. Patch: a4 logs/e1; missing: the lease. A user loses: a set-point the pump reset while off is written up to a minute later. Holds about 40 lines and 20 branches today, by the parts' counts. Waits for: F, then P03. On the live roster it also waits for R12-OWNER-POWER-SWITCH-ON-STOP, which is in batch F and has no row here. Revision 18: the seat starts on the handoff of P03, and the merge waits for the `after` edges. No stop date. Revision 18: P13 (arms only tests reach: seven arms, two 'no task' arms, one overflow test, SOLVING_MODES for the literal pairs) is built here, in commits of its own, test doubles first. Both rows change the coordinator, so one pull request saves a slot and a review. Proof for that half: the behaviour scripts green with only the named pins changed.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -12951,9 +13089,13 @@
    ],
    "files": [
     "custom_components/heatpump_optimizer/pump_arbiter.py",
-    "custom_components/heatpump_optimizer/coordinator.py"
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/inputs.py",
+    "custom_components/heatpump_optimizer/freq_control.py",
+    "custom_components/heatpump_optimizer/entry_tasks.py",
+    "custom_components/heatpump_optimizer/solve_gate.py"
    ],
-   "brief": "R12-SIMPLIFY-P04 (plan/r12 revision 16). Arbiter. Removal group P04 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: the resend, the late re-cut, two idle arms and two None tests; the served duty is leased once on every path. Patch: a4 logs/e1; missing: the lease. A user loses: a set-point the pump reset while off is written up to a minute later. Holds about 40 lines and 20 branches today, by the parts' counts. Waits for: F, then P03. On the live roster it also waits for R12-OWNER-POWER-SWITCH-ON-STOP, which is in batch F and has no row here. Proof: the arbiter probes of a4, plus an Off after a frost hold. The parts' files are at audit/r12-special-cases-a4 f2d6261c5289. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request.",
+   "brief": "R12-SIMPLIFY-P04 (plan/r12 revision 18). Arbiter. Removal group P04 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: the resend, the late re-cut, two idle arms and two None tests; the served duty is leased once on every path. Patch: a4 logs/e1; missing: the lease. A user loses: a set-point the pump reset while off is written up to a minute later. Holds about 40 lines and 20 branches today, by the parts' counts. Waits for: F, then P03. On the live roster it also waits for R12-OWNER-POWER-SWITCH-ON-STOP, which is in batch F and has no row here. Proof: the arbiter probes of a4, plus an Off after a frost hold. The parts' files are at audit/r12-special-cases-a4 f2d6261c5289. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request. Revision 18: the seat starts on the handoff of P03, and the merge waits for the `after` edges. No stop date. Revision 18: P13 (arms only tests reach: seven arms, two 'no task' arms, one overflow test, SOLVING_MODES for the literal pairs) is built here, in commits of its own, test doubles first. Both rows change the coordinator, so one pull request saves a slot and a review. Proof for that half: the behaviour scripts green with only the named pins changed.",
    "source": "user",
    "wave": 12,
    "resume": {
@@ -12983,7 +13125,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "Stored data and worker pipe. Removal group P05 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: the reply size cap and two arms without a descriptor; the incomplete-row test becomes a filter where rows are read; draw rows ahead of the clock are dropped by their owner. Leave the zone_loss keys. Patch: a4 logs/e1; the filter in logs/stored_data. A user loses: nothing. Holds about 45 lines and 12 branches today, by the parts' counts. Waits for: D1. The seat starts on the head of batch D1 (handoff-wip/r12-batch-d1, at 32ae616b when this was written); its branch holds those commits, so it cannot merge before them.",
+   "architect_note": "Stored data and worker pipe. Removal group P05 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: the reply size cap and two arms without a descriptor; the incomplete-row test becomes a filter where rows are read; draw rows ahead of the clock are dropped by their owner. Leave the zone_loss keys. Patch: a4 logs/e1; the filter in logs/stored_data. A user loses: nothing. Holds about 45 lines and 12 branches today, by the parts' counts. Waits for: D1. The seat starts on the head of batch D1 (handoff-wip/r12-batch-d1, at 32ae616b when this was written); its branch holds those commits, so it cannot merge before them. Revision 18: the seat starts on the published head of batch D1, and the merge waits for the `after` edges. No stop date.",
    "effort": "medium",
    "model": {
     "fixer": "sonnet",
@@ -13000,7 +13142,7 @@
     "custom_components/heatpump_optimizer/worker_pipe.py",
     "custom_components/heatpump_optimizer/price_tiles.py"
    ],
-   "brief": "R12-SIMPLIFY-P05 (plan/r12 revision 16). Stored data and worker pipe. Removal group P05 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: the reply size cap and two arms without a descriptor; the incomplete-row test becomes a filter where rows are read; draw rows ahead of the clock are dropped by their owner. Leave the zone_loss keys. Patch: a4 logs/e1; the filter in logs/stored_data. A user loses: nothing. Holds about 45 lines and 12 branches today, by the parts' counts. Waits for: D1. The seat starts on the head of batch D1 (handoff-wip/r12-batch-d1, at 32ae616b when this was written); its branch holds those commits, so it cannot merge before them. Proof: the four damaged files in logs/stored_data: setup completes and the receipt stays. The parts' files are at audit/r12-special-cases-a4 f2d6261c5289. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request.",
+   "brief": "R12-SIMPLIFY-P05 (plan/r12 revision 18). Stored data and worker pipe. Removal group P05 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: the reply size cap and two arms without a descriptor; the incomplete-row test becomes a filter where rows are read; draw rows ahead of the clock are dropped by their owner. Leave the zone_loss keys. Patch: a4 logs/e1; the filter in logs/stored_data. A user loses: nothing. Holds about 45 lines and 12 branches today, by the parts' counts. Waits for: D1. The seat starts on the head of batch D1 (handoff-wip/r12-batch-d1, at 32ae616b when this was written); its branch holds those commits, so it cannot merge before them. Proof: the four damaged files in logs/stored_data: setup completes and the receipt stays. The parts' files are at audit/r12-special-cases-a4 f2d6261c5289. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request. Revision 18: the seat starts on the published head of batch D1, and the merge waits for the `after` edges. No stop date.",
    "source": "user",
    "wave": 12,
    "resume": {
@@ -13032,7 +13174,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "Experiment gate and cycle length. Removal group P06 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: three terms and the skip arm (a3 R1); the seed comes from the plant; one longest-cycle rule; predict over the interval in force. Patch: a3 exact/takeout.diff for the terms. A user loses: nothing; a 60-minute install gets its pairs back. Holds about 50 lines and 15 branches today, by the parts' counts. Waits for: D1 and P07.",
+   "architect_note": "Experiment gate and cycle length. Removal group P06 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: three terms and the skip arm (a3 R1); the seed comes from the plant; one longest-cycle rule; predict over the interval in force. Patch: a3 exact/takeout.diff for the terms. A user loses: nothing; a 60-minute install gets its pairs back. Holds about 50 lines and 15 branches today, by the parts' counts. Waits for: D1 and P07. Revision 18: the seat starts on the handoff of P07, on the head of batch D1, and the merge waits for the `after` edges. No stop date.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -13059,7 +13201,7 @@
     "custom_components/heatpump_optimizer/fabric_learning.py",
     "custom_components/heatpump_optimizer/coordinator.py"
    ],
-   "brief": "R12-SIMPLIFY-P06 (plan/r12 revision 16). Experiment gate and cycle length. Removal group P06 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: three terms and the skip arm (a3 R1); the seed comes from the plant; one longest-cycle rule; predict over the interval in force. Patch: a3 exact/takeout.diff for the terms. A user loses: nothing; a 60-minute install gets its pairs back. Holds about 50 lines and 15 branches today, by the parts' counts. Waits for: D1 and P07. Proof: a3 sysid/harness.py: no more than 27 of 512 fits over 10 % wrong, and 11 pairs on a 60-minute install turned into right ones. The parts' files are at audit/r12-special-cases-a3 a128625b6343. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request.",
+   "brief": "R12-SIMPLIFY-P06 (plan/r12 revision 18). Experiment gate and cycle length. Removal group P06 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: three terms and the skip arm (a3 R1); the seed comes from the plant; one longest-cycle rule; predict over the interval in force. Patch: a3 exact/takeout.diff for the terms. A user loses: nothing; a 60-minute install gets its pairs back. Holds about 50 lines and 15 branches today, by the parts' counts. Waits for: D1 and P07. Proof: a3 sysid/harness.py: no more than 27 of 512 fits over 10 % wrong, and 11 pairs on a 60-minute install turned into right ones. The parts' files are at audit/r12-special-cases-a3 a128625b6343. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request. Revision 18: the seat starts on the handoff of P07, on the head of batch D1, and the merge waits for the `after` edges. No stop date.",
    "source": "user",
    "wave": 12,
    "resume": {
@@ -13110,7 +13252,7 @@
     "custom_components/heatpump_optimizer/price_model.py",
     "custom_components/heatpump_optimizer/coordinator.py"
    ],
-   "brief": "R12-SIMPLIFY-P07 (plan/r12 revision 16). Grid fee and ledger. Removal group P07 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: a walk over minutes in place of the coverage helpers, first and last minute weighed by overlap; one answer for an unreadable fee; rounding arms, keeping the test for no value. Patch: a1 removal-small-guards.patch in part; missing: the walk. A user loses: nothing; the shown price and the plan agree when a fee cannot be read. Holds about 90 lines and 35 branches today, by the parts' counts. Waits for: main now. Proof: 2000 random intervals with second-level ends, both clock changes, difference under 1e-9. The parts' files are at audit/r12-special-cases-a1 47dd6768275d. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request.",
+   "brief": "R12-SIMPLIFY-P07 (plan/r12 revision 18). Grid fee and ledger. Removal group P07 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: a walk over minutes in place of the coverage helpers, first and last minute weighed by overlap; one answer for an unreadable fee; rounding arms, keeping the test for no value. Patch: a1 removal-small-guards.patch in part; missing: the walk. A user loses: nothing; the shown price and the plan agree when a fee cannot be read. Holds about 90 lines and 35 branches today, by the parts' counts. Waits for: main now. Proof: 2000 random intervals with second-level ends, both clock changes, difference under 1e-9. The parts' files are at audit/r12-special-cases-a1 47dd6768275d. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request.",
    "source": "user",
    "wave": 12,
    "resume": {
@@ -13142,7 +13284,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "Batch D solver. Removal group P08 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: the known build, the walk to the shortfall, the work limit, the start anchor, the second memo (W1), forms for old digits; one continuation. Patch: a7 apply_cuts.py for about a third. A user loses: nothing. Holds about 140 lines and 20 branches today, by the parts' counts. Waits for: D2. The seat starts on the head of batch D2 that the orchestrator names when it queues the job (4a44a6f3 on handoff-wip/r12-batch-d-checks at revision 16); its branch holds those commits, so it cannot merge before them. Latest start: a start by 2026-12-26T19:00Z costs the round nothing beyond P17. A start after 2026-12-28T10:00Z takes the shortfall reading behind it past the yardstick 2027-01-03T05:00Z, and the orchestrator puts that to tvofi.",
+   "architect_note": "Batch D solver. Removal group P08 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: the known build, the walk to the shortfall, the work limit, the start anchor, the second memo (W1), forms for old digits; one continuation. Patch: a7 apply_cuts.py for about a third. A user loses: nothing. Holds about 140 lines and 20 branches today, by the parts' counts. Waits for: D2. The seat starts on the head of batch D2 that the orchestrator names when it queues the job (4a44a6f3 on handoff-wip/r12-batch-d-checks at revision 16); its branch holds those commits, so it cannot merge before them. Revision 18: the seat starts on the published head of batch D2, and the merge waits for the `after` edges. No stop date.",
    "effort": "medium",
    "model": {
     "fixer": "sonnet",
@@ -13161,7 +13303,7 @@
     "custom_components/heatpump_optimizer/fd_gradient.py",
     "custom_components/heatpump_optimizer/dhw_planner.py"
    ],
-   "brief": "R12-SIMPLIFY-P08 (plan/r12 revision 17). Batch D solver. Removal group P08 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: the known build, the walk to the shortfall, the work limit, the start anchor, the second memo (W1), forms for old digits; one continuation. Patch: a7 apply_cuts.py for about a third. A user loses: nothing. Holds about 140 lines and 20 branches today, by the parts' counts. Waits for: D2. The seat starts on the head of batch D2 that the orchestrator names when it queues the job (4a44a6f3 on handoff-wip/r12-batch-d-checks at revision 16); its branch holds those commits, so it cannot merge before them. Latest start: a start by 2026-12-26T19:00Z costs the round nothing beyond P17. A start after 2026-12-28T10:00Z takes the shortfall reading behind it past the yardstick 2027-01-03T05:00Z, and the orchestrator puts that to tvofi. Proof: plans equal on the rows of a1 and a2 where the row says equal, else the judge's figures within the null. The parts' files are at audit/r12-special-cases-a7 c21b87c0123a, audit/r12-special-cases-a1 47dd6768275d, audit/r12-special-cases-a2 a66cfac58b20. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request.",
+   "brief": "R12-SIMPLIFY-P08 (plan/r12 revision 18). Batch D solver. Removal group P08 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: the known build, the walk to the shortfall, the work limit, the start anchor, the second memo (W1), forms for old digits; one continuation. Patch: a7 apply_cuts.py for about a third. A user loses: nothing. Holds about 140 lines and 20 branches today, by the parts' counts. Waits for: D2. The seat starts on the head of batch D2 that the orchestrator names when it queues the job (4a44a6f3 on handoff-wip/r12-batch-d-checks at revision 16); its branch holds those commits, so it cannot merge before them. Proof: plans equal on the rows of a1 and a2 where the row says equal, else the judge's figures within the null. The parts' files are at audit/r12-special-cases-a7 c21b87c0123a, audit/r12-special-cases-a1 47dd6768275d, audit/r12-special-cases-a2 a66cfac58b20. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request. Revision 18: the seat starts on the published head of batch D2, and the merge waits for the `after` edges. No stop date.",
    "source": "user",
    "wave": 12,
    "resume": {
@@ -13193,7 +13335,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "Solver leftovers. Removal group P09 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: M01, M03, M05b, M08, M11, M15, M22, the COP column cache and the zero sleep. The shortfall reading is R12-SIMPLIFY-P09-SHORTFALL. Leave run_once. Patch: the arms in a1 bench5.py spell each edit. A user loses: nothing. Holds about 95 lines and 17 branches today, by the parts' counts. Waits for: P08. The seat starts on the handoff head of P08; its branch holds those commits, so it cannot merge before them. It joins the lines of the shortfall reading in optimizer.py and dhw_planner.py if that merges first. Stop dates: seat started by 2026-12-28T06:00Z, handoff by 2026-12-29T02:00Z, merged by 2026-12-29T18:00Z. If one is missed, the group goes to round 13 the same day and its edges into R12-TEXT-comments-production and R12-CLASS-CLOSE-PRODUCT are dropped, without a new plan. Yardstick (coordinator, 2026-12-25): the closure may move, but if the replay with this group passes 2027-01-03T05:00Z the group goes to round 13 the same day, and its edges into R12-TEXT-comments-production and R12-CLASS-CLOSE-PRODUCT are dropped, without a new plan.",
+   "architect_note": "Solver leftovers. Removal group P09 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: M01, M03, M05b, M08, M11, M15, M22, the COP column cache and the zero sleep. The shortfall reading is R12-SIMPLIFY-P09-SHORTFALL. Leave run_once. Patch: the arms in a1 bench5.py spell each edit. A user loses: nothing. Holds about 95 lines and 17 branches today, by the parts' counts. Waits for: P08. The seat starts on the handoff head of P08; its branch holds those commits, so it cannot merge before them. It joins the lines of the shortfall reading in optimizer.py and dhw_planner.py if that merges first.",
    "effort": "medium",
    "model": {
     "fixer": "sonnet",
@@ -13213,7 +13355,7 @@
     "custom_components/heatpump_optimizer/duty_legs.py",
     "custom_components/heatpump_optimizer/dhw_charges.py"
    ],
-   "brief": "R12-SIMPLIFY-P09 (plan/r12 revision 17). Solver leftovers. Removal group P09 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: M01, M03, M05b, M08, M11, M15, M22, the COP column cache and the zero sleep. The shortfall reading is R12-SIMPLIFY-P09-SHORTFALL. Leave run_once. Patch: the arms in a1 bench5.py spell each edit. A user loses: nothing. Holds about 95 lines and 17 branches today, by the parts' counts. Waits for: P08. The seat starts on the handoff head of P08; its branch holds those commits, so it cannot merge before them. It joins the lines of the shortfall reading in optimizer.py and dhw_planner.py if that merges first. Stop dates: seat started by 2026-12-28T06:00Z, handoff by 2026-12-29T02:00Z, merged by 2026-12-29T18:00Z. If one is missed, the group goes to round 13 the same day and its edges into R12-TEXT-comments-production and R12-CLASS-CLOSE-PRODUCT are dropped, without a new plan. Yardstick (coordinator, 2026-12-25): the closure may move, but if the replay with this group passes 2027-01-03T05:00Z the group goes to round 13 the same day, and its edges into R12-TEXT-comments-production and R12-CLASS-CLOSE-PRODUCT are dropped, without a new plan. Proof: as P08, and a branched solve: at most 37 descents. The parts' files are at audit/r12-special-cases-a1 47dd6768275d, audit/r12-special-cases-a2 a66cfac58b20. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request.",
+   "brief": "R12-SIMPLIFY-P09 (plan/r12 revision 18). Solver leftovers. Removal group P09 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: M01, M03, M05b, M08, M11, M15, M22, the COP column cache and the zero sleep. The shortfall reading is R12-SIMPLIFY-P09-SHORTFALL. Leave run_once. Patch: the arms in a1 bench5.py spell each edit. A user loses: nothing. Holds about 95 lines and 17 branches today, by the parts' counts. Waits for: P08. The seat starts on the handoff head of P08; its branch holds those commits, so it cannot merge before them. It joins the lines of the shortfall reading in optimizer.py and dhw_planner.py if that merges first. Proof: as P08, and a branched solve: at most 37 descents. The parts' files are at audit/r12-special-cases-a1 47dd6768275d, audit/r12-special-cases-a2 a66cfac58b20. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request.",
    "source": "user",
    "wave": 12,
    "resume": {
@@ -13263,7 +13405,7 @@
     "custom_components/heatpump_optimizer/optimizer.py",
     "custom_components/heatpump_optimizer/dhw_planner.py"
    ],
-   "brief": "R12-SIMPLIFY-P09-SHORTFALL (plan/r12 revision 17). Shortfall reading. The part of removal group P09 of audit/r12-special-cases-judge b752a0e03207 that cannot wait (VERDICT.md, \"One question, one owner\": how short is the hot water). Shape and rules: ADR-R12-054. Goes: the three forms of the shortfall become dhw_planner.hot_water_gaps with SHORTFALL_K, given one path; _store_short and _dhw_shortfall_k call it or go; the published figure uses the same dead band. The separate walk stays an argument of that call, since M09 needs it. The combi part goes to the rebuild of the combi store. Patch: missing. A user loses: nothing; the shown shortfall agrees with the solver's. Waits for: P08. The seat starts on the handoff head of P08; its branch holds those commits, so it cannot merge before them. No stop date of its own: it stays in round 12 and keeps its edges into R12-TEXT-comments-production and R12-CLASS-CLOSE-PRODUCT when P09 leaves. Proof: plans equal on the rows of a1 and a2, else the judge's figures within the null; on the 216 solves with a part-load derate the published and the booked shortfall agree, where they differ in 62 today; none of the 138 solves without a derate moves. The parts' files are at audit/r12-special-cases-a1 47dd6768275d, audit/r12-special-cases-a2 a66cfac58b20. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request.",
+   "brief": "R12-SIMPLIFY-P09-SHORTFALL (plan/r12 revision 18). Shortfall reading. The part of removal group P09 of audit/r12-special-cases-judge b752a0e03207 that cannot wait (VERDICT.md, \"One question, one owner\": how short is the hot water). Shape and rules: ADR-R12-054. Goes: the three forms of the shortfall become dhw_planner.hot_water_gaps with SHORTFALL_K, given one path; _store_short and _dhw_shortfall_k call it or go; the published figure uses the same dead band. The separate walk stays an argument of that call, since M09 needs it. The combi part goes to the rebuild of the combi store. Patch: missing. A user loses: nothing; the shown shortfall agrees with the solver's. Waits for: P08. The seat starts on the handoff head of P08; its branch holds those commits, so it cannot merge before them. No stop date of its own: it stays in round 12 and keeps its edges into R12-TEXT-comments-production and R12-CLASS-CLOSE-PRODUCT when P09 leaves. Proof: plans equal on the rows of a1 and a2, else the judge's figures within the null; on the 216 solves with a part-load derate the published and the booked shortfall agree, where they differ in 62 today; none of the 138 solves without a derate moves. The parts' files are at audit/r12-special-cases-a1 47dd6768275d, audit/r12-special-cases-a2 a66cfac58b20. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request.",
    "source": "user",
    "wave": 12,
    "resume": {
@@ -13293,7 +13435,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "Peak tariff. Removal group P10 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: exact in the score, smooth in the descents; M30. Patch: a1 arm exact_score. A user loses: nothing certain, see the proof. Holds about 25 lines and 4 branches today, by the parts' counts. Waits for: D2.",
+   "architect_note": "Peak tariff. Removal group P10 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: exact in the score, smooth in the descents; M30. Patch: a1 arm exact_score. A user loses: nothing certain, see the proof. Holds about 25 lines and 4 branches today, by the parts' counts. Waits for: D2. Revision 18: the seat starts on the published head of batch D2, and the merge waits for the `after` edges. No stop date.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -13312,7 +13454,7 @@
    "files": [
     "custom_components/heatpump_optimizer/tariff.py"
    ],
-   "brief": "R12-SIMPLIFY-P10 (plan/r12 revision 16). Peak tariff. Removal group P10 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: exact in the score, smooth in the descents; M30. Patch: a1 arm exact_score. A user loses: nothing certain, see the proof. Holds about 25 lines and 4 branches today, by the parts' counts. Waits for: D2. Proof: the capacity-tariff rows and the rows with a peak of today, ten price draws, on the exact bill: mean under +0.5 %. If not, the tie blend stays and M32 is asked again. The parts' files are at audit/r12-special-cases-a1 47dd6768275d. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request.",
+   "brief": "R12-SIMPLIFY-P10 (plan/r12 revision 18). Peak tariff. Removal group P10 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: exact in the score, smooth in the descents; M30. Patch: a1 arm exact_score. A user loses: nothing certain, see the proof. Holds about 25 lines and 4 branches today, by the parts' counts. Waits for: D2. Proof: the capacity-tariff rows and the rows with a peak of today, ten price draws, on the exact bill: mean under +0.5 %. If not, the tie blend stays and M32 is asked again. The parts' files are at audit/r12-special-cases-a1 47dd6768275d. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request. Revision 18: the seat starts on the published head of batch D2, and the merge waits for the `after` edges. No stop date.",
    "source": "user",
    "wave": 12,
    "resume": {
@@ -13345,7 +13487,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "Plant model. Removal group P11 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: idle tests and defaults, one store law, the tank law, the buffer question as a property (a1 M14). Patch: a2 removal-G1.patch, removal-G3.patch, plus the fully-metered test and the scalar wood share. A user loses: nothing. Holds about 55 lines and 38 branches today, by the parts' counts. Waits for: D2. The seat starts on the head of batch D2 that the orchestrator names when it queues the job (4a44a6f3 on handoff-wip/r12-batch-d-checks at revision 16); its branch holds those commits, so it cannot merge before them. Stop dates: seat started by 2026-12-28T06:00Z, handoff by 2026-12-29T02:00Z, merged by 2026-12-29T18:00Z. If one is missed, the group goes to round 13 the same day and its edges into R12-TEXT-comments-production and R12-CLASS-CLOSE-PRODUCT are dropped, without a new plan. Yardstick (coordinator, 2026-12-25): the closure may move, but if the replay with this group passes 2027-01-03T05:00Z the group goes to round 13 the same day, and its edges into R12-TEXT-comments-production and R12-CLASS-CLOSE-PRODUCT are dropped, without a new plan.",
+   "architect_note": "Plant model. Removal group P11 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: idle tests and defaults, one store law, the tank law, the buffer question as a property (a1 M14). Patch: a2 removal-G1.patch, removal-G3.patch, plus the fully-metered test and the scalar wood share. A user loses: nothing. Holds about 55 lines and 38 branches today, by the parts' counts. Waits for: D2. The seat starts on the head of batch D2 that the orchestrator names when it queues the job (4a44a6f3 on handoff-wip/r12-batch-d-checks at revision 16); its branch holds those commits, so it cannot merge before them. Revision 18: the seat starts on the published head of batch D2, and the merge waits for the `after` edges. No stop date.",
    "effort": "medium",
    "model": {
     "fixer": "sonnet",
@@ -13370,7 +13512,7 @@
     "custom_components/heatpump_optimizer/process_plant.py",
     "custom_components/heatpump_optimizer/heat_curve.py"
    ],
-   "brief": "R12-SIMPLIFY-P11 (plan/r12 revision 17). Plant model. Removal group P11 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: idle tests and defaults, one store law, the tank law, the buffer question as a property (a1 M14). Patch: a2 removal-G1.patch, removal-G3.patch, plus the fully-metered test and the scalar wood share. A user loses: nothing. Holds about 55 lines and 38 branches today, by the parts' counts. Waits for: D2. The seat starts on the head of batch D2 that the orchestrator names when it queues the job (4a44a6f3 on handoff-wip/r12-batch-d-checks at revision 16); its branch holds those commits, so it cannot merge before them. Stop dates: seat started by 2026-12-28T06:00Z, handoff by 2026-12-29T02:00Z, merged by 2026-12-29T18:00Z. If one is missed, the group goes to round 13 the same day and its edges into R12-TEXT-comments-production and R12-CLASS-CLOSE-PRODUCT are dropped, without a new plan. Yardstick (coordinator, 2026-12-25): the closure may move, but if the replay with this group passes 2027-01-03T05:00Z the group goes to round 13 the same day, and its edges into R12-TEXT-comments-production and R12-CLASS-CLOSE-PRODUCT are dropped, without a new plan. Proof: plans equal on the rows of a1 and a2 where the row says equal, else the judge's figures within the null. The parts' files are at audit/r12-special-cases-a1 47dd6768275d, audit/r12-special-cases-a2 a66cfac58b20. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request.",
+   "brief": "R12-SIMPLIFY-P11 (plan/r12 revision 18). Plant model. Removal group P11 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: idle tests and defaults, one store law, the tank law, the buffer question as a property (a1 M14). Patch: a2 removal-G1.patch, removal-G3.patch, plus the fully-metered test and the scalar wood share. A user loses: nothing. Holds about 55 lines and 38 branches today, by the parts' counts. Waits for: D2. The seat starts on the head of batch D2 that the orchestrator names when it queues the job (4a44a6f3 on handoff-wip/r12-batch-d-checks at revision 16); its branch holds those commits, so it cannot merge before them. Proof: plans equal on the rows of a1 and a2 where the row says equal, else the judge's figures within the null. The parts' files are at audit/r12-special-cases-a1 47dd6768275d, audit/r12-special-cases-a2 a66cfac58b20. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request. Revision 18: the seat starts on the published head of batch D2, and the merge waits for the `after` edges. No stop date.",
    "source": "user",
    "wave": 12,
    "resume": {
@@ -13400,7 +13542,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "Power switch. Removal group P12 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: one rule for when a hold is over, one stop hook, one closing test, names carried by the registration. Patch: missing. A user loses: nothing; scenarios 8 and 9 of a6 come right. Holds about 36 lines and 9 branches today, by the parts' counts. Waits for: F. On the live roster it also waits for R12-OWNER-POWER-SWITCH-ON-STOP, which is in batch F and has no row here.",
+   "architect_note": "Power switch. Removal group P12 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: one rule for when a hold is over, one stop hook, one closing test, names carried by the registration. Patch: missing. A user loses: nothing; scenarios 8 and 9 of a6 come right. Holds about 36 lines and 9 branches today, by the parts' counts. Waits for: F. On the live roster it also waits for R12-OWNER-POWER-SWITCH-ON-STOP, which is in batch F and has no row here. Revision 18: the seat starts on the published head of batch F, and the merge waits for the `after` edges. No stop date.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -13427,7 +13569,7 @@
    "files": [
     "custom_components/heatpump_optimizer/off_restore.py"
    ],
-   "brief": "R12-SIMPLIFY-P12 (plan/r12 revision 16). Power switch. Removal group P12 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: one rule for when a hold is over, one stop hook, one closing test, names carried by the registration. Patch: missing. A user loses: nothing; scenarios 8 and 9 of a6 come right. Holds about 36 lines and 9 branches today, by the parts' counts. Waits for: F. On the live roster it also waits for R12-OWNER-POWER-SWITCH-ON-STOP, which is in batch F and has no row here. Proof: a6 eff_switch.py: 13 of 13 right. The parts' files are at audit/r12-special-cases-a6 11ec408e461e. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request.",
+   "brief": "R12-SIMPLIFY-P12 (plan/r12 revision 18). Power switch. Removal group P12 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: one rule for when a hold is over, one stop hook, one closing test, names carried by the registration. Patch: missing. A user loses: nothing; scenarios 8 and 9 of a6 come right. Holds about 36 lines and 9 branches today, by the parts' counts. Waits for: F. On the live roster it also waits for R12-OWNER-POWER-SWITCH-ON-STOP, which is in batch F and has no row here. Proof: a6 eff_switch.py: 13 of 13 right. The parts' files are at audit/r12-special-cases-a6 11ec408e461e. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request. Revision 18: the seat starts on the published head of batch F, and the merge waits for the `after` edges. No stop date.",
    "source": "user",
    "wave": 12,
    "resume": {
@@ -13459,7 +13601,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "Arms only tests reach. Removal group P13 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: seven arms, two \"no task\" arms, one overflow test, the solving-modes constant for the literal pairs. Patch: a4 logs/e1; test doubles first. A user loses: nothing. Holds about 45 lines and 25 branches today, by the parts' counts. Waits for: F, P04, P06. Stop dates: P04 and P06 merged by 2026-12-28T08:00Z, handoff by 2026-12-29T02:00Z, merged by 2026-12-29T18:00Z. If one is missed, the group goes to round 13 the same day and its edges into R12-TEXT-comments-production and R12-CLASS-CLOSE-PRODUCT are dropped, without a new plan. Deferred to round 13 on 2026-12-25: with it the round closes 16.7 h later, because P03 and P04 come before it and P04 merges 2026-12-28T14:20Z in the replay, after the first of these dates. On the live roster it also waits for R12-OWNER-POWER-SWITCH-ON-STOP, which is in batch F and has no row here.",
+   "architect_note": "Arms only tests reach. Removal group P13 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: seven arms, two \"no task\" arms, one overflow test, the solving-modes constant for the literal pairs. Patch: a4 logs/e1; test doubles first. A user loses: nothing. Holds about 45 lines and 25 branches today, by the parts' counts. Waits for: F, P04, P06.On the live roster it also waits for R12-OWNER-POWER-SWITCH-ON-STOP, which is in batch F and has no row here. Revision 18: the seat starts on the published head of batch F, and the merge waits for the `after` edges. No stop date.",
    "effort": "medium",
    "model": {
     "fixer": "sonnet",
@@ -13470,21 +13612,7 @@
    },
    "fixerModel": "sonnet",
    "reviewerModel": "opus",
-   "after": [
-    "R12-SEAM-actuation-lifecycle",
-    "R12-SEAM-actuation-release-F",
-    "R12-SEAM-inputs-freshness-F",
-    "R12-SEAM-config-flow-input",
-    "R12-NZONE-LEARNER",
-    "R12-SEAM-money-tariff-F",
-    "R12-MOVE-M3-DUPLICATION",
-    "R12-MOVE-M2-SOLVE-PIPELINE",
-    "R12-SEAM-actuation-feedback",
-    "R12-SEAM-structure-counters-F",
-    "R12-MOVE-M5-CARD-SPLIT",
-    "R12-SIMPLIFY-P04",
-    "R12-SIMPLIFY-P06"
-   ],
+   "after": [],
    "files": [
     "custom_components/heatpump_optimizer/coordinator.py",
     "custom_components/heatpump_optimizer/inputs.py",
@@ -13492,17 +13620,17 @@
     "custom_components/heatpump_optimizer/entry_tasks.py",
     "custom_components/heatpump_optimizer/solve_gate.py"
    ],
-   "brief": "R12-SIMPLIFY-P13 (plan/r12 revision 16). Arms only tests reach. Removal group P13 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: seven arms, two \"no task\" arms, one overflow test, the solving-modes constant for the literal pairs. Patch: a4 logs/e1; test doubles first. A user loses: nothing. Holds about 45 lines and 25 branches today, by the parts' counts. Waits for: F, P04, P06. Stop dates: P04 and P06 merged by 2026-12-28T08:00Z, handoff by 2026-12-29T02:00Z, merged by 2026-12-29T18:00Z. If one is missed, the group goes to round 13 the same day and its edges into R12-TEXT-comments-production and R12-CLASS-CLOSE-PRODUCT are dropped, without a new plan. Deferred to round 13 on 2026-12-25: with it the round closes 16.7 h later, because P03 and P04 come before it and P04 merges 2026-12-28T14:20Z in the replay, after the first of these dates. On the live roster it also waits for R12-OWNER-POWER-SWITCH-ON-STOP, which is in batch F and has no row here. Proof: the behaviour scripts green with only the named pins changed. The parts' files are at audit/r12-special-cases-a4 f2d6261c5289. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request.",
+   "brief": "R12-SIMPLIFY-P13 (plan/r12 revision 18). Arms only tests reach. Removal group P13 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: seven arms, two \"no task\" arms, one overflow test, the solving-modes constant for the literal pairs. Patch: a4 logs/e1; test doubles first. A user loses: nothing. Holds about 45 lines and 25 branches today, by the parts' counts. Waits for: F, P04, P06.On the live roster it also waits for R12-OWNER-POWER-SWITCH-ON-STOP, which is in batch F and has no row here. Proof: the behaviour scripts green with only the named pins changed. The parts' files are at audit/r12-special-cases-a4 f2d6261c5289. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request. Revision 18: the seat starts on the published head of batch F, and the merge waits for the `after` edges. No stop date. Revision 18: absorbed by R12-SIMPLIFY-P04.",
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "deferred",
+    "stage": "absorbed",
     "branch": null,
     "commit": null,
     "last_step": null,
-    "next_step": "move to the round-13 roster",
+    "next_step": "none",
     "pr": null,
-    "note": "Deferred to round 13 on 2026-12-25: with it the round closes 16.7 h later, because P03 and P04 come before it and P04 merges 2026-12-28T14:20Z in the replay, after the first of these dates."
+    "note": "absorbed into R12-SIMPLIFY-P04 (plan r12 revision 18): built there, in round 12"
    }
   },
   {
@@ -13524,7 +13652,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "Setup and services. Removal group P14 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: copies held once; the default of the debug button; an entity helper that keeps its inputs. Patch: a5 patches/P2, P5 and removals.patch in part. A user loses: the debug button can be used after a collection starts later. Holds about 170 lines and 38 branches today, by the parts' counts. Waits for: the setup flow. Deferred to round 13 on 2026-12-25 by the coordinator: R12-MOVE-M4-OPTIONS-SCHEMA keeps its place on the critical chain and merges after the stop dates this row had. The judge finds no loss in waiting. The seat starts from main once the setup flow and R12-MOVE-M4-OPTIONS-SCHEMA have merged.",
+   "architect_note": "Setup and services. Removal group P14 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: copies held once; the default of the debug button; an entity helper that keeps its inputs. Patch: a5 patches/P2, P5 and removals.patch in part. A user loses: the debug button can be used after a collection starts later. Holds about 170 lines and 38 branches today, by the parts' counts. Waits for: the setup flow. Revision 18: the seat starts on the published head of R12-MOVE-M4-OPTIONS-SCHEMA, and the merge waits for the `after` edges. No stop date.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -13556,17 +13684,17 @@
     "custom_components/heatpump_optimizer/open_meteo.py",
     "custom_components/heatpump_optimizer/__init__.py"
    ],
-   "brief": "R12-SIMPLIFY-P14 (plan/r12 revision 17). Setup and services. Removal group P14 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: copies held once; the default of the debug button; an entity helper that keeps its inputs. Patch: a5 patches/P2, P5 and removals.patch in part. A user loses: the debug button can be used after a collection starts later. Holds about 170 lines and 38 branches today, by the parts' counts. Waits for: the setup flow. Deferred to round 13 on 2026-12-25 by the coordinator: R12-MOVE-M4-OPTIONS-SCHEMA keeps its place on the critical chain and merges after the stop dates this row had. The judge finds no loss in waiting. The seat starts from main once the setup flow and R12-MOVE-M4-OPTIONS-SCHEMA have merged. Proof: the behaviour scripts green with only the named pins changed. The parts' files are at audit/r12-special-cases-a5 b9253054dc77. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request.",
+   "brief": "R12-SIMPLIFY-P14 (plan/r12 revision 18). Setup and services. Removal group P14 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: copies held once; the default of the debug button; an entity helper that keeps its inputs. Patch: a5 patches/P2, P5 and removals.patch in part. A user loses: the debug button can be used after a collection starts later. Holds about 170 lines and 38 branches today, by the parts' counts. Waits for: the setup flow. Proof: the behaviour scripts green with only the named pins changed. The parts' files are at audit/r12-special-cases-a5 b9253054dc77. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request. Revision 18: the seat starts on the published head of R12-MOVE-M4-OPTIONS-SCHEMA, and the merge waits for the `after` edges. No stop date.",
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "deferred",
+    "stage": "not-started",
     "branch": null,
     "commit": null,
     "last_step": null,
-    "next_step": "move to the round-13 roster",
+    "next_step": "dispatch fixer.md",
     "pr": null,
-    "note": "Deferred to round 13 on 2026-12-25 by the coordinator: R12-MOVE-M4-OPTIONS-SCHEMA keeps its place on the critical chain and merges after the stop dates this row had. The judge finds no loss in waiting."
+    "note": "plan r12 revision 18: back in round 12 by the order of 2026-12-25"
    }
   },
   {
@@ -13604,7 +13732,7 @@
     "custom_components/heatpump_optimizer/debugger.py",
     "custom_components/heatpump_optimizer/manual_plan.py"
    ],
-   "brief": "R12-SIMPLIFY-P15 (plan/r12 revision 16). Plan record. Removal group P15 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: encode once and validate with the reader; one tolerance; duty written once; a new check for the quiet-window floor (a5 py4-62, a3 Q-FLOOR). Patch: missing. A user loses: nothing. Holds about 75 lines and 40 branches today, by the parts' counts. Waits for: main now. Proof: the behaviour scripts green with only the named pins changed. The parts' files are at audit/r12-special-cases-a3 a128625b6343, audit/r12-special-cases-a5 b9253054dc77. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request.",
+   "brief": "R12-SIMPLIFY-P15 (plan/r12 revision 18). Plan record. Removal group P15 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: encode once and validate with the reader; one tolerance; duty written once; a new check for the quiet-window floor (a5 py4-62, a3 Q-FLOOR). Patch: missing. A user loses: nothing. Holds about 75 lines and 40 branches today, by the parts' counts. Waits for: main now. Proof: the behaviour scripts green with only the named pins changed. The parts' files are at audit/r12-special-cases-a3 a128625b6343, audit/r12-special-cases-a5 b9253054dc77. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request.",
    "source": "user",
    "wave": 12,
    "resume": {
@@ -13636,7 +13764,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "Card lists. Removal group P16 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: rows and texts held once; a stored day end of 0 read as 24 once. The card outside the process view, and two rows of the fuse advisor. Patch: missing. A user loses: nothing. Holds about 80 lines and 28 branches today, by the parts' counts. Waits for: F. On the live roster it also waits for R12-OWNER-POWER-SWITCH-ON-STOP, which is in batch F and has no row here.",
+   "architect_note": "Card lists. Removal group P16 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: rows and texts held once; a stored day end of 0 read as 24 once. The card outside the process view, and two rows of the fuse advisor. Patch: missing. A user loses: nothing. Holds about 80 lines and 28 branches today, by the parts' counts. Waits for: F. On the live roster it also waits for R12-OWNER-POWER-SWITCH-ON-STOP, which is in batch F and has no row here. Revision 18: the seat starts on the published head of batch F, and the merge waits for the `after` edges. No stop date.",
    "effort": "medium",
    "model": {
     "fixer": "sonnet",
@@ -13664,7 +13792,7 @@
     "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
     "custom_components/heatpump_optimizer/fuse_advisor.py"
    ],
-   "brief": "R12-SIMPLIFY-P16 (plan/r12 revision 16). Card lists. Removal group P16 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: rows and texts held once; a stored day end of 0 read as 24 once. The card outside the process view, and two rows of the fuse advisor. Patch: missing. A user loses: nothing. Holds about 80 lines and 28 branches today, by the parts' counts. Waits for: F. On the live roster it also waits for R12-OWNER-POWER-SWITCH-ON-STOP, which is in batch F and has no row here. Proof: the behaviour scripts green with only the named pins changed. The parts' files are at audit/r12-special-cases-a5 b9253054dc77. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request.",
+   "brief": "R12-SIMPLIFY-P16 (plan/r12 revision 18). Card lists. Removal group P16 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: rows and texts held once; a stored day end of 0 read as 24 once. The card outside the process view, and two rows of the fuse advisor. Patch: missing. A user loses: nothing. Holds about 80 lines and 28 branches today, by the parts' counts. Waits for: F. On the live roster it also waits for R12-OWNER-POWER-SWITCH-ON-STOP, which is in batch F and has no row here. Proof: the behaviour scripts green with only the named pins changed. The parts' files are at audit/r12-special-cases-a5 b9253054dc77. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request. Revision 18: the seat starts on the published head of batch F, and the merge waits for the `after` edges. No stop date.",
    "source": "user",
    "wave": 12,
    "resume": {
@@ -13696,7 +13824,7 @@
    "fixture": false,
    "owner_gate": "tvofi's word on pictures before and after",
    "rca": [],
-   "architect_note": "Process view. Removal group P17 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: dead parts, then the 133 routing parts, then one split rule and one shape rule, the backend's plan for both inlet answers, a pipe table for the 18 drawn rows. Patch: a5 removals.patch, routing_table_reduced.patch. A user loses: a frame round one pump and a figure that always reads 0.00. Holds about 630 lines and 190 branches today, by the parts' counts. Waits for: P16 and the owner's word on the pictures; last and alone in the card. It starts only when tvofi has seen pictures before and after. Yardstick (coordinator, 2026-12-25): the closure may move, but if the replay with this group passes 2027-01-03T05:00Z the group goes to round 13 the same day, and its edges into R12-TEXT-comments-production and R12-CLASS-CLOSE-PRODUCT are dropped, without a new plan. With the rest of the plan as it stands that is a merge after 2026-12-30T22:00Z, so the pictures need an answer by 2026-12-29T11:00Z.",
+   "architect_note": "Process view. Removal group P17 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: dead parts, then the 133 routing parts, then one split rule and one shape rule, the backend's plan for both inlet answers, a pipe table for the 18 drawn rows. Patch: a5 removals.patch, routing_table_reduced.patch. A user loses: a frame round one pump and a figure that always reads 0.00. Holds about 630 lines and 190 branches today, by the parts' counts. Waits for: P16 and the owner's word on the pictures; last and alone in the card. It starts only when tvofi has seen pictures before and after. With the rest of the plan as it stands that is a merge after 2026-12-30T22:00Z, so the pictures need an answer by 2026-12-29T11:00Z. Revision 18: the seat starts on the handoff of P16, and the merge waits for the `after` edges. No stop date.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -13708,24 +13836,13 @@
    "fixerModel": "opus",
    "reviewerModel": "opus",
    "after": [
-    "R12-SEAM-actuation-lifecycle",
-    "R12-SEAM-actuation-release-F",
-    "R12-SEAM-inputs-freshness-F",
-    "R12-SEAM-config-flow-input",
-    "R12-NZONE-LEARNER",
-    "R12-SEAM-money-tariff-F",
-    "R12-MOVE-M3-DUPLICATION",
-    "R12-MOVE-M2-SOLVE-PIPELINE",
-    "R12-SEAM-actuation-feedback",
-    "R12-SEAM-structure-counters-F",
-    "R12-MOVE-M5-CARD-SPLIT",
     "R12-SIMPLIFY-P16"
    ],
    "files": [
     "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
     "custom_components/heatpump_optimizer/process_plant.py"
    ],
-   "brief": "R12-SIMPLIFY-P17 (plan/r12 revision 17). Process view. Removal group P17 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: dead parts, then the 133 routing parts, then one split rule and one shape rule, the backend's plan for both inlet answers, a pipe table for the 18 drawn rows. Patch: a5 removals.patch, routing_table_reduced.patch. A user loses: a frame round one pump and a figure that always reads 0.00. Holds about 630 lines and 190 branches today, by the parts' counts. Waits for: P16 and the owner's word on the pictures; last and alone in the card. It starts only when tvofi has seen pictures before and after. Yardstick (coordinator, 2026-12-25): the closure may move, but if the replay with this group passes 2027-01-03T05:00Z the group goes to round 13 the same day, and its edges into R12-TEXT-comments-production and R12-CLASS-CLOSE-PRODUCT are dropped, without a new plan. With the rest of the plan as it stands that is a merge after 2026-12-30T22:00Z, so the pictures need an answer by 2026-12-29T11:00Z. Proof: the card's own drawing checks on 992 plants, then the pictures. The parts' files are at audit/r12-special-cases-a5 b9253054dc77. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request.",
+   "brief": "R12-SIMPLIFY-P17 (plan/r12 revision 18). Process view. Removal group P17 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: dead parts, then the 133 routing parts, then one split rule and one shape rule, the backend's plan for both inlet answers, a pipe table for the 18 drawn rows. Patch: a5 removals.patch, routing_table_reduced.patch. A user loses: a frame round one pump and a figure that always reads 0.00. Holds about 630 lines and 190 branches today, by the parts' counts. Waits for: P16 and the owner's word on the pictures; last and alone in the card. It starts only when tvofi has seen pictures before and after. With the rest of the plan as it stands that is a merge after 2026-12-30T22:00Z, so the pictures need an answer by 2026-12-29T11:00Z. Proof: the card's own drawing checks on 992 plants, then the pictures. The parts' files are at audit/r12-special-cases-a5 b9253054dc77. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request. Revision 18: the seat starts on the handoff of P16, and the merge waits for the `after` edges. No stop date.",
    "source": "user",
    "wave": 12,
    "resume": {
@@ -13763,26 +13880,455 @@
    }
   },
   {
-   "group": "R13-ONE-ENGINE",
-   "lane": "IN",
-   "source": "user",
-   "size": "XL",
-   "kind": "refactor",
-   "wave": 13,
-   "after": [],
+   "group": "R12-OWNER-EMITTER-P2",
+   "lane": "CORE",
+   "kind": "fix",
+   "class": "production",
+   "severity": "medium",
+   "size": "L",
    "issues": [],
    "fixes": [],
    "findings": [],
-   "files": [],
-   "brief": "One engine for every house (round 13; the judge's a2 G5 and a6 G5, 127 rows of decisions.tsv with group R13). One plant model takes a list of zones; one and two zones are lists of that kind. It needs batch D1, batch D2 and the setup flow merged. Condition: the CPU time comes down first. Measured by the judge: plans within -0.09 to +0.72 % of today's, comfort equal, CPU 1.19 to 1.97 times (part a2: 1.05 to 2.12), and the bar allows no loss of one percent without a gain. It moves every golden plan. Until then no new rule goes into only one of the engines. Nothing in round 12 waits for this row.",
+   "merged": {},
+   "classes": [],
+   "seam": "plant",
+   "hot_files": [
+    "thermal_model.py",
+    "valve_store.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "Part 2 of design/r12-owner-emitter-conductance (b6f41676ae, section 4): every zone has its own emitters and each floor with floor heating its own slab. The first thing it opens is the row of a wood fire with the product's own forecast of it; if it passes, the wood stay goes. Then the direct slab. Fan convectors are in the format, the law and the forms; the optional entity for the fan's state is built here too, not in a later part. Starts at the handoff of R12-OWNER-EMITTER-CONDUCTANCE (part 1, live roster), merges behind it and batch D2. The four combinations of the design's section 8 at constant heat: each floor's heat equals its share to 1e-9. Shape: ADR-R12-055.",
+   "effort": "high",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [
+    "R12-SEAM-solver-objective",
+    "R12-SEAM-solver-tank-credit",
+    "R12-NZONE-SOLVER"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/valve_store.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/topology.py",
+    "custom_components/heatpump_optimizer/presets.py",
+    "custom_components/heatpump_optimizer/quick_setup.py",
+    "custom_components/heatpump_optimizer/zone_answers.py",
+    "custom_components/heatpump_optimizer/zone_flow.py",
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+   ],
+   "brief": "R12-OWNER-EMITTER-P2 (plan/r12 revision 18). Part 2 of design/r12-owner-emitter-conductance (b6f41676ae, section 4): every zone has its own emitters and each floor with floor heating its own slab. The first thing it opens is the row of a wood fire with the product's own forecast of it; if it passes, the wood stay goes. Then the direct slab. Fan convectors are in the format, the law and the forms; the optional entity for the fan's state is built here too, not in a later part. Starts at the handoff of R12-OWNER-EMITTER-CONDUCTANCE (part 1, live roster), merges behind it and batch D2. The four combinations of the design's section 8 at constant heat: each floor's heat equals its share to 1e-9. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25.",
+   "source": "user",
+   "wave": 12,
    "resume": {
     "stage": "not-started",
     "branch": null,
     "commit": null,
     "last_step": null,
-    "next_step": "round 13 plan",
+    "next_step": "dispatch fixer.md",
     "pr": null,
-    "note": "plan r12 revision 16"
+    "note": "plan r12 revision 18"
+   }
+  },
+  {
+   "group": "R12-OWNER-EMITTER-P3",
+   "lane": "CORE",
+   "kind": "fix",
+   "class": "production",
+   "severity": "medium",
+   "size": "XL",
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "merged": {},
+   "classes": [],
+   "seam": "learners",
+   "hot_files": [
+    "coordinator.py",
+    "valve_store.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "Part 3 of design/r12-owner-emitter-conductance (section 6): the learner per zone. It replaces part 1's evidence and reads its stored position once. It is written into the owner that R12-MOVE-M8-LEARNER-STATE makes, so its state does not move twice. Part 4 (section 7) is in the same pull request, in commits of its own: the valve law reads its outlet sensor. Both parts ask the one function valve_sample_owner and both need the coordinator, so one pull request saves a coordinator slot and a review. Starts at the handoff of part 2 and of the learners' step. The total within 5 % after 1 day and each floor within 0.1 after 20 days on the design's own rows. One sample moves one learner: for each layout exactly the named learner changes, the other to the bit. Shape: ADR-R12-055.",
+   "effort": "high",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [
+    "R12-OWNER-EMITTER-P2",
+    "R12-MOVE-M8-LEARNER-STATE"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/emitter_learning.py",
+    "custom_components/heatpump_optimizer/valve_store.py",
+    "custom_components/heatpump_optimizer/sysid.py",
+    "custom_components/heatpump_optimizer/coordinator.py"
+   ],
+   "brief": "R12-OWNER-EMITTER-P3 (plan/r12 revision 18). Part 3 of design/r12-owner-emitter-conductance (section 6): the learner per zone. It replaces part 1's evidence and reads its stored position once. It is written into the owner that R12-MOVE-M8-LEARNER-STATE makes, so its state does not move twice. Part 4 (section 7) is in the same pull request, in commits of its own: the valve law reads its outlet sensor. Both parts ask the one function valve_sample_owner and both need the coordinator, so one pull request saves a coordinator slot and a review. Starts at the handoff of part 2 and of the learners' step. The total within 5 % after 1 day and each floor within 0.1 after 20 days on the design's own rows. One sample moves one learner: for each layout exactly the named learner changes, the other to the bit. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25.",
+   "source": "user",
+   "wave": 12,
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch fixer.md",
+    "pr": null,
+    "note": "plan r12 revision 18"
+   }
+  },
+  {
+   "group": "R12-ONE-ENGINE-CPU",
+   "lane": "CORE",
+   "kind": "refactor",
+   "class": "production",
+   "severity": "medium",
+   "size": "M",
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "merged": {},
+   "classes": [],
+   "seam": "plant",
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "The condition of one engine for every house: the zone engine's CPU comes down first. Measured by the judge (audit/r12-special-cases-judge b752a0e03207): 1.19 to 1.97 times today's, part a2 1.05 to 2.12. No plan bit changes. Starts now on the published head of batch D2. Done when the engine over one and two zones is within one percent of today's solve on the judge's engine_cpu rows, two arms on one box, the null beside. If it cannot get there, the figure goes to tvofi, with the cost of accepting it; R12-ONE-ENGINE then waits for that word and for nothing else. Shape: ADR-R12-055.",
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [
+    "R12-SEAM-solver-objective",
+    "R12-SEAM-solver-tank-credit",
+    "R12-NZONE-SOLVER"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/zone_physics.py",
+    "custom_components/heatpump_optimizer/zone_solver.py"
+   ],
+   "brief": "R12-ONE-ENGINE-CPU (plan/r12 revision 18). The condition of one engine for every house: the zone engine's CPU comes down first. Measured by the judge (audit/r12-special-cases-judge b752a0e03207): 1.19 to 1.97 times today's, part a2 1.05 to 2.12. No plan bit changes. Starts now on the published head of batch D2. Done when the engine over one and two zones is within one percent of today's solve on the judge's engine_cpu rows, two arms on one box, the null beside. If it cannot get there, the figure goes to tvofi, with the cost of accepting it; R12-ONE-ENGINE then waits for that word and for nothing else. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25.",
+   "source": "user",
+   "wave": 12,
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch fixer.md",
+    "pr": null,
+    "note": "plan r12 revision 18"
+   }
+  },
+  {
+   "group": "R12-ONE-ENGINE",
+   "lane": "CORE",
+   "kind": "refactor",
+   "class": "production",
+   "severity": "medium",
+   "size": "XL",
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "merged": {},
+   "classes": [],
+   "seam": "plant",
+   "hot_files": [
+    "coordinator.py",
+    "thermal_model.py",
+    "valve_store.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "One engine for every house: the judge's 127 merges (a2 G5, 105 rows; a6 G5, 22 rows; decisions.tsv, group R13). One plant model takes a list of zones; one and two zones are lists made by legacy_zone_groups, and the learners' lower floor becomes one zone of that list. One pull request, because the judge ties the learners' rows to the engine. Replaces R13-ONE-ENGINE. The learner's display rows (D1-141, 147 to 154) go first in the branch. Starts at the handoffs of emitter part 2, the CPU row and P11; merges behind them, emitter part 3, the setup flow and R12-OWNER-CIRCULATION-PLANNING (live roster). The order after the emitters is the owner's of 24 December: they land on today's one- and two-zone model first. Plans within the judge's -0.09 to +0.72 %, comfort equal, CPU as the CPU row left it; every golden that moves is claimed with its direction. Shape: ADR-R12-055.",
+   "effort": "high",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [
+    "R12-ONE-ENGINE-CPU",
+    "R12-OWNER-EMITTER-P3",
+    "R12-SIMPLIFY-P11",
+    "R12-NZONE-CONFIG-FLOW"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/zone_physics.py",
+    "custom_components/heatpump_optimizer/zone_groups.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/valve_store.py",
+    "custom_components/heatpump_optimizer/topology.py",
+    "custom_components/heatpump_optimizer/process_plant.py",
+    "custom_components/heatpump_optimizer/sysid.py",
+    "custom_components/heatpump_optimizer/learner_progress.py",
+    "custom_components/heatpump_optimizer/zone_learning.py",
+    "custom_components/heatpump_optimizer/inputs.py",
+    "custom_components/heatpump_optimizer/coordinator.py"
+   ],
+   "brief": "R12-ONE-ENGINE (plan/r12 revision 18). One engine for every house: the judge's 127 merges (a2 G5, 105 rows; a6 G5, 22 rows; decisions.tsv, group R13). One plant model takes a list of zones; one and two zones are lists made by legacy_zone_groups, and the learners' lower floor becomes one zone of that list. One pull request, because the judge ties the learners' rows to the engine. Replaces R13-ONE-ENGINE. The learner's display rows (D1-141, 147 to 154) go first in the branch. Starts at the handoffs of emitter part 2, the CPU row and P11; merges behind them, emitter part 3, the setup flow and R12-OWNER-CIRCULATION-PLANNING (live roster). The order after the emitters is the owner's of 24 December: they land on today's one- and two-zone model first. Plans within the judge's -0.09 to +0.72 %, comfort equal, CPU as the CPU row left it; every golden that moves is claimed with its direction. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25.",
+   "source": "user",
+   "wave": 12,
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch designer.md",
+    "pr": null,
+    "note": "plan r12 revision 18"
+   }
+  },
+  {
+   "group": "R12-SEAM-actuation-feedback-P2",
+   "lane": "CORE",
+   "kind": "fix",
+   "class": "production",
+   "severity": "medium",
+   "size": "L",
+   "issues": [
+    4402,
+    4403,
+    4747
+   ],
+   "fixes": [],
+   "findings": [
+    "D16-k2-1",
+    "D16-k2-2"
+   ],
+   "merged": {},
+   "classes": [],
+   "seam": "actuation",
+   "hot_files": [
+    "pump_arbiter.py",
+    "coordinator.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "Part 2 of R12-SEAM-actuation-feedback, the power loop. Four notes failed (last verdict 85c562af6c on 13fb915239): four of fourteen rows are worse when both arms run at the same six solve minutes. A fresh design seat starts from the cause, the open-loop target that puts the kWh in early, and not from the fourth note; it answers the verdict's five points and measures paired only. Takes part 1b's carries that need part 2 and the rows of part 1 that name it. The design seat starts now; the fixer at its approval and at the handoff of P04. No row worse where the paired mean is above zero by more than its own error. That reading touches the owner's words 'beyond the null control's noise', so tvofi is asked. Where the controlled temperature is not read there is no loop, by tvofi's decision of 25 December; #4747 is closed with that sentence for those installs. Shape: ADR-R12-055.",
+   "effort": "high",
+   "model": {
+    "fixer": "claude-fable-5-2",
+    "reviewer": "claude-fable-5-2",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "claude-fable-5-2",
+   "reviewerModel": "claude-fable-5-2",
+   "after": [
+    "R12-MOVE-M2-SOLVE-PIPELINE",
+    "R12-SEAM-actuation-feedback",
+    "R12-SEAM-structure-counters-F",
+    "R12-MOVE-M5-CARD-SPLIT",
+    "R12-SIMPLIFY-P04"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/pump_arbiter.py",
+    "custom_components/heatpump_optimizer/freq_control.py",
+    "custom_components/heatpump_optimizer/coordinator.py"
+   ],
+   "brief": "R12-SEAM-actuation-feedback-P2 (plan/r12 revision 18). Part 2 of R12-SEAM-actuation-feedback, the power loop. Four notes failed (last verdict 85c562af6c on 13fb915239): four of fourteen rows are worse when both arms run at the same six solve minutes. A fresh design seat starts from the cause, the open-loop target that puts the kWh in early, and not from the fourth note; it answers the verdict's five points and measures paired only. Takes part 1b's carries that need part 2 and the rows of part 1 that name it. The design seat starts now; the fixer at its approval and at the handoff of P04. No row worse where the paired mean is above zero by more than its own error. That reading touches the owner's words 'beyond the null control's noise', so tvofi is asked. Where the controlled temperature is not read there is no loop, by tvofi's decision of 25 December; #4747 is closed with that sentence for those installs. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25.",
+   "source": "user",
+   "wave": 12,
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch designer.md",
+    "pr": null,
+    "note": "plan r12 revision 18"
+   }
+  },
+  {
+   "group": "R12-MOVE-M7-STORE-SCHEMA",
+   "lane": "CORE",
+   "kind": "refactor",
+   "class": "production",
+   "severity": "low",
+   "size": "M",
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "merged": {},
+   "classes": [],
+   "seam": "store",
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "Version B of revision 15, first half: the store's schema, about 850 lines, moves to a module of its own, so that snapshots.py no longer reads the layer above it. Predicted +0.59. The second half stays refused, by the gate and not by the round: it raises the coordinator's footprint by 4. Starts at the handoff of P05. A move only: every stored file of the tests loads to the same bytes. Shape: ADR-R12-055.",
+   "effort": "medium",
+   "model": {
+    "fixer": "sonnet",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "sonnet",
+   "reviewerModel": "opus",
+   "after": [
+    "R12-SIMPLIFY-P05"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/store.py",
+    "custom_components/heatpump_optimizer/store_schema.py",
+    "custom_components/heatpump_optimizer/snapshots.py",
+    "custom_components/heatpump_optimizer/setpoint_check.py"
+   ],
+   "brief": "R12-MOVE-M7-STORE-SCHEMA (plan/r12 revision 18). Version B of revision 15, first half: the store's schema, about 850 lines, moves to a module of its own, so that snapshots.py no longer reads the layer above it. Predicted +0.59. The second half stays refused, by the gate and not by the round: it raises the coordinator's footprint by 4. Starts at the handoff of P05. A move only: every stored file of the tests loads to the same bytes. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25.",
+   "source": "user",
+   "wave": 12,
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch fixer.md",
+    "pr": null,
+    "note": "plan r12 revision 18"
+   }
+  },
+  {
+   "group": "R12-MOVE-M8-LEARNER-STATE",
+   "lane": "CORE",
+   "kind": "refactor",
+   "class": "production",
+   "severity": "low",
+   "size": "L",
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "merged": {},
+   "classes": [],
+   "seam": "learners",
+   "hot_files": [
+    "coordinator.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "Version B of revision 15, second move: the learners' state and order leave the coordinator for one owner (35 methods, 1,388 lines, 418 statements, counted and not prototyped). The names are those of design/r12-move-m2-solve-pipeline. With the store schema it was predicted at no more than +1.65. It goes before emitter part 3 and the engine, so both are written into the new owner once. The design seat starts now; the fixer at its approval and at the handoff of P06. A move only: goldens and stored state to the bit, coordinator footprint down. Shape: ADR-R12-055.",
+   "effort": "high",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [
+    "R12-SEAM-actuation-lifecycle",
+    "R12-SEAM-actuation-release-F",
+    "R12-SEAM-inputs-freshness-F",
+    "R12-SEAM-config-flow-input",
+    "R12-NZONE-LEARNER",
+    "R12-SEAM-money-tariff-F",
+    "R12-MOVE-M3-DUPLICATION",
+    "R12-SIMPLIFY-P06"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/learner_state.py"
+   ],
+   "brief": "R12-MOVE-M8-LEARNER-STATE (plan/r12 revision 18). Version B of revision 15, second move: the learners' state and order leave the coordinator for one owner (35 methods, 1,388 lines, 418 statements, counted and not prototyped). The names are those of design/r12-move-m2-solve-pipeline. With the store schema it was predicted at no more than +1.65. It goes before emitter part 3 and the engine, so both are written into the new owner once. The design seat starts now; the fixer at its approval and at the handoff of P06. A move only: goldens and stored state to the bit, coordinator footprint down. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25.",
+   "source": "user",
+   "wave": 12,
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch designer.md",
+    "pr": null,
+    "note": "plan r12 revision 18"
+   }
+  },
+  {
+   "group": "R12-NZONE-COMBI-PLAN",
+   "lane": "CORE",
+   "kind": "fix",
+   "class": "production",
+   "severity": "medium",
+   "size": "M",
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "merged": {},
+   "classes": [],
+   "seam": "solver",
+   "hot_files": [
+    "optimizer.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "A combi store with one small group fed straight from the store gets main's hot-water plan because of the piping condition. On mild days that leaves 49 to 83 K h unserved that the new plan would serve; in winter the new plan makes the direct group too warm. Both plans are judged by the solver's one objective, hot water and rooms over and under their limits at the product's own weights, and the better one ships. The piping condition goes. No switch on the share of the direct draw. Source: the coordinator's note of 2026-12-25; the rows are with the fixer of batch D2. Starts now on the published head of batch D2. No release lets a user store zone groups before it has merged: a rule for the stamp, not an edge of the setup flow. Shape: ADR-R12-055.",
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [
+    "R12-SEAM-solver-objective",
+    "R12-SEAM-solver-tank-credit",
+    "R12-NZONE-SOLVER"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "custom_components/heatpump_optimizer/dhw_planner.py",
+    "custom_components/heatpump_optimizer/dhw_charges.py"
+   ],
+   "brief": "R12-NZONE-COMBI-PLAN (plan/r12 revision 18). A combi store with one small group fed straight from the store gets main's hot-water plan because of the piping condition. On mild days that leaves 49 to 83 K h unserved that the new plan would serve; in winter the new plan makes the direct group too warm. Both plans are judged by the solver's one objective, hot water and rooms over and under their limits at the product's own weights, and the better one ships. The piping condition goes. No switch on the share of the direct draw. Source: the coordinator's note of 2026-12-25; the rows are with the fixer of batch D2. Starts now on the published head of batch D2. No release lets a user store zone groups before it has merged: a rule for the stamp, not an edge of the setup flow. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25.",
+   "source": "user",
+   "wave": 12,
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch fixer.md",
+    "pr": null,
+    "note": "plan r12 revision 18"
    }
   }
  ]
