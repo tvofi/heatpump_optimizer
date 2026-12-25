@@ -82,3 +82,4 @@
 01:48:03 crash only custom_components/heatpump_optimizer/valve_store.py:1270 RETURN_DEL under tests/features_surface.py: TypeError: cannot accumulate on a scalar
 01:48:35 crash only custom_components/heatpump_optimizer/zone_groups.py:417 RETURN_DEL under tests/features_surface.py: TypeError: '<=' not supported between instances of 'NoneType' and 'float'
 01:48:49 crash only custom_components/heatpump_optimizer/zone_groups.py:463 CLAMP_DROP under tests/features_surface.py: IndexError AT THE MUTATED LINE, to be read: IndexError: index 1 is out of bounds for axis 2 with size 1
+01:49:28 KILLED custom_components/heatpump_optimizer/zone_physics.py:130 GUARD_OFF by tests/features_surface.py (188s): the sub-steps are the tanks' draw plus the joined tanks' g x (1/C_buf + 1/C_wood), over the step

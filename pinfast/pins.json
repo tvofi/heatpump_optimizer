@@ -99,6 +99,11 @@
     "old": "        elif delivered <= 0.0:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`elif False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/zone_physics.py:nzone_substeps GUARD_OFF 99adaacb": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        if tanks_coupled(p):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/zone_physics.py:step_air_slab RETURN_DEL 4ce48fa8": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return new_air, (1.0 - ops.alpha) * slab + ops.alpha * new_air + ops.beta * emitter_kw",
