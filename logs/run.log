@@ -1,0 +1,14 @@
+head=32ae616ba0b6417f140332b352d3b14cf1afbd12 main=638ef80fdb1f990188cb8d0341f410251e81b5bf golden_ref=2a8916addd914e0c37f925dba6213fc30d3e0ad0
+host_probe: 21.220 s for the fixed work (checksum 173938904679337691)
+host_probe rc=0
+  heavy slot: taken slot=0 label=derive-21119 expires_at=2026-12-25T15:40:01.341526+00:00
+lane plan: 2 lane(s) for 2 script(s), bound 4
+  lane 1 (1436.8s recorded): tests/features.py
+  lane 2 (769.7s recorded): tests/features_plan.py
+  [15:10:01] record tests/features.py 
+  [15:10:01] record tests/features_plan.py 
+  [15:23:17] done   tests/features_plan.py (exit 0)
+  [15:30:07] done   tests/features.py (exit 0)
+
+recorded into <host>; tests/closures.json left untouched (--record-only)
+derive rc=0 seconds=1227
