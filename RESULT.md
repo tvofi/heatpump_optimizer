@@ -4,13 +4,14 @@ head=e3b938e01499be09e4bebc33bf644d9935a432bc
 main=771c3df73733c612609bb6238f1ded5aebdfcc47
 shard=1/5
 state=partial
-written=49
+written=50
 survivors=0
 
-72 site(s): 51 killed, 21 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 19 min on 4 workers.
+72 site(s): 52 killed, 20 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 19 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/arbiter_record.py:152 BOOLOP -- killed by tests/features_actuation.py: a switch is written once its restore is armed, with what it read kept for the return; until then it waits and nothing is kept; D16-s3-05: ev
 pinned   custom_components/heatpump_optimizer/arbiter_record.py:266 GUARD_OFF -- killed by tests/features_actuation.py: D16-s3-05 controls: a reload keeps the hold, an install with no window is never written, and the rest hand back
+pinned   custom_components/heatpump_optimizer/batchmath.py:74 CLAMP_DROP -- killed by tests/edge.py: two-tank nulls ValueError: cannot reshape array of size 1 into shape (2,96)
 pinned   custom_components/heatpump_optimizer/batchmath.py:76 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/dhw_charges.py:361 RETURN_DEL -- killed by tests/guard_pins.py: R11-D3-PINS-solver deb28126 0.1 kW steps not logged active; R11-D3-PINS-solver 4e5a67b9 0.1 kW steps not planned heating hours; R11-D3-PINS-
 pinned   custom_components/heatpump_optimizer/dhw_planner.py:714 GUARD_OFF -- killed by tests/features_dhw.py: a disinfection cycle that comes due takes a combi store with a limit of 50 C to 60 C and holds it there for the 20 minutes that credit it, w
@@ -60,7 +61,6 @@ pinned   custom_components/heatpump_optimizer/zone_solver.py:242 RETURN_DEL -- k
 pinned   custom_components/heatpump_optimizer/zone_solver.py:306 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/zone_solver.py:434 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/zone_solver.py:460 CLAMP_DROP -- killed by tests/validate.py: [2zone winter, no DHW] savings -1380.5725341837967% out of range
-OPEN custom_components/heatpump_optimizer/batchmath.py:74 CLAMP_DROP -- table's own verdict: killed by tests/features_actuation.py; crash: {'tests/features_actuation.py': 'ValueError: cannot reshape array of size 1 into shape (2,96)', 'tests/features_model.py': 'ValueError: cannot reshape array of size 1 into shape (2,96)', 'tests/validate.py': 'ValueError: cannot reshape array of size 1 into shape (2,96)', 'tests/features_dhw.py': 'ValueError: cannot reshape array of size 1 into shape (2,96)'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/comfort_floor.py:46 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 32 
 OPEN custom_components/heatpump_optimizer/dhw_charges.py:372 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 30 
 OPEN custom_components/heatpump_optimizer/dhw_charges.py:390 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
@@ -82,5 +82,5 @@ OPEN custom_components/heatpump_optimizer/thermal_model.py:2336 CMP_BOUND -- tab
 OPEN custom_components/heatpump_optimizer/zone_solver.py:170 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/zone_solver.py:519 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 
-still running: custom_components/heatpump_optimizer/dhw_charges.py:390 GUARD_OFF tests/features_model.py for 1 min; custom_components/heatpump_optimizer/dhw_charges.py:422 BOOLOP tests/features_model.py for 0 min; custom_components/heatpump_optimizer/dhw_charges.py:372 CLAMP_DROP tests/features_surface.py for 0 min; custom_components/heatpump_optimizer/batchmath.py:74 CLAMP_DROP tests/edge.py for 0 min
+still running: custom_components/heatpump_optimizer/dhw_charges.py:390 GUARD_OFF tests/features_model.py for 2 min; custom_components/heatpump_optimizer/dhw_charges.py:422 BOOLOP tests/features_model.py for 1 min; custom_components/heatpump_optimizer/dhw_charges.py:372 CLAMP_DROP tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/drift.py:108 RETURN_DEL tests/features_model.py for 0 min
 VERDICT: INCOMPLETE

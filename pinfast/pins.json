@@ -9,6 +9,11 @@
     "old": "    if \"silent\" in held.written:  # an earlier release wrote it and kept no own value: returned not silent",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # an earlier release wrote it and kept no own value: returned not silent`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
   },
+  "custom_components/heatpump_optimizer/batchmath.py:rounded_hinge CLAMP_DROP 7d6d6211": {
+    "killed_by": "tests/edge.py",
+    "old": "        return np.asarray(np.maximum(0, over))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return np.asarray((0))`) took tests/edge.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/batchmath.py:rounded_hinge RETURN_DEL b502ea4b": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return np.asarray(bend * bend / (2.0 * width) + np.maximum(0.0, over - 0.5 * width))",
