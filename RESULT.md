@@ -110,7 +110,7 @@ expected scripts:
 102-Show-the-offline-spy-refusing-its-own-fixtures rc=0 seconds=0
 103-Show-the-Antigravity-local-ports-refusing-unset-env-host-paths-and-inv rc=0 seconds=2
 104-Refuse-a-throwaway-git-repository-built-without-the-shared-helper rc=0 seconds=0
-105-Show-the-merge-train-refusing-its-own-fixtures NOT RUN YET
+105-Show-the-merge-train-refusing-its-own-fixtures rc=0 seconds=90
 106-Show-the-head-readiness-table-answering-its-own-fixtures NOT RUN YET
 107-Show-the-carry-check-and-the-queue-pre-flight-refusing-their-own-fixtu NOT RUN YET
 108-Show-the-train-launcher-refusing-its-own-fixtures NOT RUN YET
