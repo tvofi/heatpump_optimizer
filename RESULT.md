@@ -80,4 +80,4 @@ UNCHANGED RUN RED tests/typing_ruler.py: errors did not grow  [recorded 0, measu
 still running: custom_components/heatpump_optimizer/external_heat.py:188 CMP_BOUND tests/features_inputs.py for 0 min; custom_components/heatpump_optimizer/inputs.py:1508 GUARD_OFF tests/features_inputs.py for 0 min; custom_components/heatpump_optimizer/inputs.py:1575 RETURN_DEL tests/features_inputs.py for 0 min; null tests/features_inputs.py for 0 min
 
 ENDED: the script was ended from outside
-VERDICT: INCOMPLETE
+VERDICT: INCOMPLETE (stopped 2026-12-25T05:22:04Z: The pass moves to a repaired head: claim the next job from the queue (pinfast-d-a1980d59-q4 takes your place). Publish what you have first.)
