@@ -7,7 +7,7 @@ state=partial
 written=17
 survivors=0
 
-46 site(s): 17 killed, 29 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 12 min on 4 workers.
+46 site(s): 17 killed, 29 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 16 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/dhw_start.py:80 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/dhw_start.py:95 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -27,8 +27,8 @@ pinned   custom_components/heatpump_optimizer/pump_arbiter.py:1926 GUARD_OFF -- 
 pinned   custom_components/heatpump_optimizer/pump_arbiter.py:1930 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/pump_arbiter.py:1938 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 OPEN custom_components/heatpump_optimizer/dhw_start.py:80 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 32 
-OPEN custom_components/heatpump_optimizer/dhw_start.py:84 CONST -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 24 
-OPEN custom_components/heatpump_optimizer/dhw_start.py:91 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 31 
+OPEN custom_components/heatpump_optimizer/dhw_start.py:84 CONST -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 21 
+OPEN custom_components/heatpump_optimizer/dhw_start.py:91 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/dhw_start.py:93 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/dhw_start.py:93 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/dhw_start.py:93 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
@@ -39,10 +39,10 @@ OPEN custom_components/heatpump_optimizer/dhw_start.py:95 CMP_BOUND -- table's o
 OPEN custom_components/heatpump_optimizer/dhw_start.py:100 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/duty_switch.py:863 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 26 
 OPEN custom_components/heatpump_optimizer/duty_switch.py:863 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 26 
-OPEN custom_components/heatpump_optimizer/duty_switch.py:870 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 25 
-OPEN custom_components/heatpump_optimizer/duty_switch.py:880 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 26 
-OPEN custom_components/heatpump_optimizer/duty_switch.py:880 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 26 
-OPEN custom_components/heatpump_optimizer/duty_switch.py:882 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 26 
+OPEN custom_components/heatpump_optimizer/duty_switch.py:870 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 24 
+OPEN custom_components/heatpump_optimizer/duty_switch.py:880 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 25 
+OPEN custom_components/heatpump_optimizer/duty_switch.py:880 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 25 
+OPEN custom_components/heatpump_optimizer/duty_switch.py:882 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 25 
 OPEN custom_components/heatpump_optimizer/duty_switch.py:885 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 27 
 OPEN custom_components/heatpump_optimizer/duty_switch.py:885 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 27 
 OPEN custom_components/heatpump_optimizer/duty_switch.py:885 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 27 
@@ -56,5 +56,5 @@ OPEN custom_components/heatpump_optimizer/freq_control.py:280 RETURN_DEL -- tabl
 OPEN custom_components/heatpump_optimizer/pump_arbiter.py:1923 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 27 
 OPEN custom_components/heatpump_optimizer/pump_arbiter.py:1923 GUARD_OFF -- table's own verdict: killed by tests/guard_pins.py; crash: {'tests/guard_pins.py': 'TypeError: list indices must be integers or slices, not NoneType'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 27 
 
-still running: base tests/features.py for 9 min; null tests/features.py for 9 min; custom_components/heatpump_optimizer/dhw_start.py:91 GUARD_OFF tests/features_inputs.py for 1 min; custom_components/heatpump_optimizer/duty_switch.py:880 CMP_BOUND tests/features_inputs.py for 0 min
+still running: base tests/features.py for 13 min; null tests/features.py for 13 min; custom_components/heatpump_optimizer/duty_switch.py:863 BOOLOP tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/duty_switch.py:863 GUARD_OFF tests/features_surface.py for 1 min
 VERDICT: INCOMPLETE

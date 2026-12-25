@@ -58,8 +58,11 @@
     "tests/assistant.py",
     "tests/block_duty.py",
     "tests/boost_duration.py",
+    "tests/config_flow_steps.py",
     "tests/debug_collect.py",
     "tests/features_cycle.py",
+    "tests/features_inputs.py",
+    "tests/features_surface.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
     "tests/plan_view.py",
@@ -78,7 +81,6 @@
     "tests/backtest.py",
     "tests/boost_drift_replay.py",
     "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
@@ -87,10 +89,8 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/optimality.py",
@@ -107,6 +107,8 @@
    "passed": [
     "tests/block_duty.py",
     "tests/features_cycle.py",
+    "tests/features_inputs.py",
+    "tests/features_surface.py",
     "tests/guard_pins.py"
    ],
    "crash": {},
@@ -133,10 +135,8 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
@@ -638,6 +638,7 @@
    "new": "if False:",
    "passed": [
     "tests/block_duty.py",
+    "tests/config_flow_steps.py",
     "tests/features_cycle.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py"
@@ -655,7 +656,6 @@
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
@@ -684,6 +684,7 @@
    "passed": [
     "tests/block_duty.py",
     "tests/features_cycle.py",
+    "tests/features_inputs.py",
     "tests/guard_pins.py"
    ],
    "crash": {},
@@ -708,7 +709,6 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
@@ -729,6 +729,7 @@
    "passed": [
     "tests/block_duty.py",
     "tests/features_cycle.py",
+    "tests/features_inputs.py",
     "tests/guard_pins.py"
    ],
    "crash": {},
@@ -753,7 +754,6 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
@@ -773,6 +773,7 @@
    "new": "pass",
    "passed": [
     "tests/features_cycle.py",
+    "tests/features_inputs.py",
     "tests/guard_pins.py",
     "tests/typing_ruler.py"
    ],
@@ -799,7 +800,6 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
