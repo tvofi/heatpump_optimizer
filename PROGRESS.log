@@ -4,3 +4,4 @@
 1798184081 CKPT harness_headers run started detached snapshot be31bc0a7f70
 1798184290 CKPT harness_headers still running snapshot 9035147189de
 1798184301 CKPT harness run done; result publish done; awaiting extractor summary of log snapshot 51fa8a326228
+1798184309 CKPT waiting on extractor summary snapshot df911c83380f
