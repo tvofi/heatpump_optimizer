@@ -3718,6 +3718,14 @@ R.check(
 )
 
 
+_ifc_meta_col.record_solve(T0.replace(year=1970), _ifc_hzn(), price_source="tibber", step_minutes=15)
+R.check(
+    "a horizon the reader refuses, as an unset clock's year, is not recorded and raises nothing into the solve",
+    len(_ifc_meta_col.issued_forecasts) == 1,
+    str(_ifc_meta_col.issued_forecasts),
+)
+
+
 def _ifc_admit(**over):
     return admitted("debug", {"issued_forecasts": [{**_ifc_s1, **over}]})
 

@@ -833,8 +833,7 @@ class DebugCollector:
         return self.trace + ([trace_encode(self._block)] if self._block else [])
 
     @property
-    def _recording(self) -> bool:
-        """Neither closed nor finished: whether anything more may be collected."""
+    def _recording(self) -> bool:  # neither closed nor finished
         return not (self._closed or self.final)
 
     def record_forecast(self, row: dict[str, Any]) -> None:
@@ -848,11 +847,14 @@ class DebugCollector:
         weather_stale_h: float | None = None, weather_fabricated: bool = False,
     ) -> None:
         """Record the horizon one committed solve was made from."""
-        row = issued_forecasts.encode_horizon(
-            solve_now, horizon, price_source=price_source, step_minutes=step_minutes,
-            price_sources=const.PRICE_SOURCES, weather_stale_h=weather_stale_h,
-            weather_fabricated=weather_fabricated,
-        )
+        try:
+            row = issued_forecasts.encode_horizon(
+                solve_now, horizon, price_source=price_source, step_minutes=step_minutes,
+                price_sources=const.PRICE_SOURCES, weather_stale_h=weather_stale_h,
+                weather_fabricated=weather_fabricated,
+            )
+        except ValueError:  # a row the reader refuses (an unset clock's year) never fails the solve
+            return
         if row is not None:
             self.record_forecast(row)
 
