@@ -55,3 +55,6 @@
 04:09:43 unchanged tests/features_actuation.py: rc=0 failed=0 99s traced
 04:09:47 harmless comment under tests/plan_view.py: LIVES 3s
 04:09:47 crash only custom_components/heatpump_optimizer/optimizer.py:411 GUARD_OFF under tests/plan_view.py: IndexError: too many indices for array: array is 0-dimensional, but 1 were indexed
+04:10:23 harmless comment under tests/guard_pins.py: LIVES 17s
+04:10:23 KILLED custom_components/heatpump_optimizer/optimizer.py:411 GUARD_OFF by tests/guard_pins.py (17s): R11-D3-PINS-solver 68ef00f4 manual plan repaired at most three rounds; R11-D3-PINS-solver both solve paths commit every end; R11-D3-PINS-solver deb28126 0.1 kW 
+04:10:23 KILLED custom_components/heatpump_optimizer/optimizer.py:1842 GUARD_OFF by tests/guard_pins.py (18s): R11-D3-PINS-solver 92e6a72a all solves failed raises
