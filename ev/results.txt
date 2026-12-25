@@ -1,0 +1,45 @@
+Harness counts, base 3ed50685 (base) -> head c49d43d0 (head). Finders' harnesses, unmodified.
+claims.base: false_replan.py=5 statements of 5; false_ci_predict.py=4 statements of 4; false_gate_lock.py=1 statements of 1; false_guard_pins.py=8 statements of 8 rc=0
+claims.head: ValueError: substring not found rc=1
+led_plan_page.py.base: tools/audit/seat/plan_page.py units=104 false=8 C3=0 C4=0 C5=3; units=104 units; claims=96 units; true=88 units; false=8 units; unchecked=0 units; error=0 units; C3=0 units; C4=0 units; C5=3 units; dismissed=4 units rc=0
+led_plan_page.py.head: tools/audit/seat/plan_page.py units=104 false=0 C3=0 C4=0 C5=0; units=104 units; claims=85 units; true=85 units; false=0 units; unchecked=11 units; error=0 units; C3=0 units; C4=0 units; C5=0 units; dismissed=3 units rc=0
+led_plan_phases.py.base: tools/audit/seat/plan_phases.py units=26 false=4 C3=0 C4=0 C5=3; units=26 units; claims=23 units; true=19 units; false=4 units; unchecked=0 units; error=0 units; C3=0 units; C4=0 units; C5=3 units; dismissed=1 units rc=0
+led_plan_phases.py.head: tools/audit/seat/plan_phases.py units=26 false=0 C3=0 C4=0 C5=0; units=26 units; claims=16 units; true=16 units; false=0 units; unchecked=7 units; error=0 units; C3=0 units; C4=0 units; C5=0 units; dismissed=1 units rc=0
+porder.base: contradicted=6 texts; published_contradicted=1 sentences rc=0
+porder.head: AssertionError: are drawn above the group lanes rc=1
+stages.base: registered=18 words; dropped=18 words; null_wave_rc=0 rc; null_roster_rc=0 rc; wave_passes=13 words; roster_refuses=18 words rc=0
+stages.head: registered=18 words; dropped=18 words; null_wave_rc=0 rc; null_roster_rc=0 rc; wave_passes=13 words; roster_refuses=18 words rc=0
+stale_cloud_relay.sh.base: contradicted_sentences=8 sentences rc=0
+stale_cloud_relay.sh.head: contradicted_sentences=0 sentences rc=0
+stale_hooks_setup.py.base: contradicted_sentences=1 sentences rc=0
+stale_hooks_setup.py.head: contradicted_sentences=0 sentences rc=0
+stale_orchestrator_tick.py.base: contradicted_sentences=1 sentences rc=0
+stale_orchestrator_tick.py.head: contradicted_sentences=0 sentences rc=0
+stale_owner_only.py.base: contradicted_sentences=1 sentences rc=0
+stale_owner_only.py.head: contradicted_sentences=0 sentences rc=0
+stale_plan_page.py.base: contradicted_sentences=2 sentences rc=0
+stale_plan_page.py.head: contradicted_sentences=0 sentences rc=0
+stale_review_carry.py.base: contradicted_sentences=1 sentences rc=0
+stale_review_carry.py.head: contradicted_sentences=0 sentences rc=0
+stale_review_packet.py.base: contradicted_sentences=1 sentences rc=0
+stale_review_packet.py.head: contradicted_sentences=0 sentences rc=0
+stale_roster_lib.py.base: contradicted_sentences=2 sentences rc=0
+stale_roster_lib.py.head: contradicted_sentences=0 sentences rc=0
+stale_toolchain.py.base: contradicted_sentences=1 sentences rc=0
+stale_toolchain.py.head: contradicted_sentences=0 sentences rc=0
+
+D2/C1 plant (d2_probe.py):
+null ('RESULT seams=51 A=1 B=1 C1=2 C2=21 D2=25 D3=1', [])
+tools/replay
+  RESULT seams=58 A=1 B=1 C1=8 C2=21 D2=26 D3=1
+  ['SEAM C1  tools/replay/zz_plant.py:6 _t_c :: "solve_n": 0 beside a not-run status', 'SEAM C1  tools/replay/zz_plant.py:6 _t_c :: "x_ms": 0 beside a not-run status', 'SEAM C1  tools/replay/zz_plant.py:6 _t_c :: "k_count": 0 beside a not-run status', 'SEAM C1  tools/replay/zz_plant.py:6 _t_c :: "n_": 0 beside a not-run status', 'SEAM C1  tools/replay/zz_plant.py:6 _t_c :: "z_s": 0 beside a not-run status', 'SEAM C1  tools/replay/zz_plant.py:6 _t_c :: "e_kwh": 0 beside a not-run status', "SEAM D2  tools/replay/zz_plant.py:2 _t_a :: b.get('q') or {} -- an absent section reads as an empty clean one"]
+tools/plan
+  RESULT seams=51 A=1 B=1 C1=2 C2=21 D2=25 D3=1
+  []
+tools/audit/seat
+  RESULT seams=51 A=1 B=1 C1=2 C2=21 D2=25 D3=1
+  []
+
+Mutation, printed word back to "below":
+plan_page self-test: 170 checks, 1 failed
+FAIL groups and phases: the printed direction to the group lanes is the page's order (got: ['group lanes below'])
