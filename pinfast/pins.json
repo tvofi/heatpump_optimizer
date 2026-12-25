@@ -74,6 +74,11 @@
     "old": "            slab_mass_kwh_per_k=max(g.slab_mass_kwh_per_k, THERMAL_MASS_FLOOR) if g.emitter_kind == \"slab\" else 0.0,",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`slab_mass_kwh_per_k=(g.slab_mass_kwh_per_k) if g.emitter_kind == \"slab\" else 0.0,`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
   },
+  "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.house_heat_loss_base GUARD_OFF 34343cc8": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        if self.nzone_active:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.several_zones RETURN_DEL efe78b9e": {
     "killed_by": "tests/typing_ruler.py",
     "old": "        return len(self.zone_groups) > 1 if self.nzone_active else self.two_zone_enabled",
