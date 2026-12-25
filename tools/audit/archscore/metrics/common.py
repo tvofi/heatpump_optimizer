@@ -23,8 +23,8 @@ expression evaluates to, as far as the coordinator is concerned:
   ("def", id)             the same for a nested ``def`` or a lambda (``Engine.defs``)
   ("part", role, n)       a callable role whose first ``n`` positional arguments ``partial`` has bound
 
-Roles flow into callees through arguments (context-insensitive: a parameter's
-role set is the union over every analysed call site) and through local
+Roles flow into callees through arguments (a parameter's role set is the union
+over every analysed call site that hands the function the same callables) and through local
 aliases (flow-insensitive: ``x = self._a`` makes ``x`` an alias everywhere in
 that function). That is the whole abstraction; its blind spots are listed in
 new_metrics.md.
@@ -1763,47 +1763,53 @@ class Engine:
 
     def _propagate(self, roots):
         pkg = self.pkg
-        penv: dict[str, dict] = {}
+        #: One environment per function and the callables it was handed (``_handed_callables``).
+        envs: dict[str, dict[frozenset, dict]] = {}
         if roots is None:
             roots = {q: self.seed_env(fn) for q, fn in pkg.funcs.items()}
         else:
             roots = {q: {**self.seed_env(pkg.funcs[q]), **{k: frozenset(v) for k, v in e.items()}}
                      for q, e in roots.items()}
-        work = dict.fromkeys(roots)  # an ordered set: one visit answers every change made since the last
+        work = dict.fromkeys((q, EMPTY) for q in roots)  # an ordered set: one visit answers every change since the last
         for q, e in roots.items():
-            penv[q] = dict(e)
+            envs[q] = {EMPTY: dict(e)}
 
         def reach(role, bound) -> None:
             """Give the callable ``role`` what ``bound`` says of each parameter, and queue what that changed."""
             if role[0] == "def":
-                node, owner = self.defs[role[1]]
-                cq, tag = owner.qual, f"{role[1]}:"
-                if cq not in penv:
+                cq, tag = self.defs[role[1]][1].qual, f"{role[1]}:"
+                if cq not in envs:
                     return
+                into = envs[cq]
             else:
                 cq, tag = role[1], ""
-                node = pkg.funcs[cq].node
-            changed = cq not in penv
-            new = penv.setdefault(cq, self.seed_env(pkg.funcs[cq])) if changed else penv[cq]
-            if role[0] == "fn" and role[2] and pkg.funcs[cq].kind in ("method", "function") and pkg.funcs[cq].params:
-                self.received.add(cq)
-                changed |= self._grow(new, pkg.funcs[cq].params[0], role[2])
-            if not tag:
-                self.argued.setdefault(cq, set()).update(p for p, r in bound.items() if COORD in r)
-            for p, r in bound.items():
-                if tag:  # a value of no known type off a non-hub path is a number to a closure over the solve
-                    r = frozenset(x for x in r if _contained(x) or x[1][0] in HUBS)
-                changed |= self._grow(new, tag + p, r)
-            if changed:
-                work[cq] = None
+                ours, by = envs.setdefault(cq, {}), self._handed_callables(bound)
+                into = {by: ours.get(by)}
+                if into[by] is None:  # what its nested functions were handed is the same in each
+                    into[by] = ours[by] = {**self.seed_env(pkg.funcs[cq]), **{
+                        k: r for e in ours.values() for k, r in e.items() if ":" in k}}
+                    work[cq, by] = None
+            for by, new in into.items():
+                changed = False
+                if role[0] == "fn" and role[2] and pkg.funcs[cq].kind in ("method", "function") and pkg.funcs[cq].params:
+                    self.received.add(cq)
+                    changed |= self._grow(new, pkg.funcs[cq].params[0], role[2])
+                if not tag:
+                    self.argued.setdefault(cq, set()).update(p for p, r in bound.items() if COORD in r)
+                for p, r in bound.items():
+                    if tag:  # a value of no known type off a non-hub path is a number to a closure over the solve
+                        r = frozenset(x for x in r if _contained(x) or x[1][0] in HUBS)
+                    changed |= self._grow(new, tag + p, r)
+                if changed:
+                    work[cq, by] = None
 
         guard = 0
         while work and guard < 200000:
             guard += 1
-            q, _ = work.popitem()
+            (q, by), _ = work.popitem()
             fn = pkg.funcs[q]
             called_funcs = set()
-            for n, env in self.scoped(fn, self._local_env(fn.node, penv[q], fn.cls, fn.mod)):
+            for n, env in self.scoped(fn, self._local_env(fn.node, envs[q][by], fn.cls, fn.mod)):
                 if isinstance(n, ast.Call):
                     called_funcs.add(id(n.func))
                     cs = [(("fn", cq, selfroles), off) for cq, selfroles, off in self.callees(fn, n, env)]
@@ -1815,7 +1821,26 @@ class Engine:
                 elif id(n) not in called_funcs and isinstance(n, (ast.Attribute, ast.Name)):
                     for cq, selfroles in self.references(fn, n, env):
                         reach(("fn", cq, selfroles), {})
+        penv: dict[str, dict] = {}
+        for q, ours in envs.items():
+            penv[q] = {}
+            for env in ours.values():
+                for name, r in env.items():
+                    self._grow(penv[q], name, r)
         return penv, set(penv)
+
+    @staticmethod
+    def _handed_callables(bound: dict[str, frozenset]) -> frozenset:
+        """Which callables a call hands over. A function that forwards one with its arguments, ``run(fn, *args)``, is read
+        once per callable: read once for all its callers it would hand each callable the arguments of every other."""
+        out = set()
+        for p, roles in bound.items():
+            for r in roles:
+                while r[0] == "part":
+                    r = r[1]
+                if r[0] in _CALLABLE:
+                    out.add((p, r[:2]))
+        return frozenset(out)
 
     # -- write sites -------------------------------------------------------------
     def write_sites(self, fn: Fn, env: dict, own_params: frozenset = frozenset()) -> list[dict]:

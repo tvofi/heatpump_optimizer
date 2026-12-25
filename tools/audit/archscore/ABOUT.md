@@ -302,9 +302,14 @@ Each metric that follows a name reads one walker, `common.node_bindings`; `tests
 does not yield. The spellings each issue names are generated there as a product (`*_corpus`), each with its null.
 `hub_solve_writes` reads `Engine(indirect=True)`, which follows a callable or a hub held as a value;
 `shared_inplace_writes` and the payload census keep the narrower engine, which follows a callable where it is named.
+A package function that is handed a callable is read once per callable. Read once for all its callers, a forwarder
+(`run(fn, *args)`) handed each job the arguments of every other, and each call below multiplied that growing set until
+the metric no longer ended. A nested `def` handed a callable is still read once for all its callers.
 
 What stays open, by category:
 
+- **hub_solve_writes, read where there is none.** `cls(**values)` in a class method evaluates to the items of `values`, so a store
+  on the new object reads as one on a hub `values` holds.
 - **hub_solve_writes.** A hub stored on an object the path did not build: a coordinator attribute holding a
   container of hubs, a module-level container, or the package's own class kept there. A result computed outside the
   package from a callable it was handed (`await executor(self._get_cfg)`), a library adapter's included
