@@ -46,3 +46,4 @@
 02:12:34 KILLED custom_components/heatpump_optimizer/external_heat.py:602 GUARD_OFF by tests/features_inputs.py (51s): external heat: a clock set back 60 minutes restarts the fade at full confidence, never above it, and it ends one window later (D1-s2-10); null: 0, half, 30 and 
 02:12:59 tests/features_surface.py: this box's own unchanged run is needed for custom_components/heatpump_optimizer/dhw_charges.py:161 CMP_BOUND
 02:13:07 KILLED custom_components/heatpump_optimizer/dhw_charges.py:161 CMP_BOUND by tests/features_surface.py (107s): a 4 kW pump's hot-water run is at or over its floor at every minimum, so the commit never gives up on it; the run is 0.8 of nameplate or the minimum, whichever 
+02:13:52 KILLED custom_components/heatpump_optimizer/fabric_learning.py:109 GUARD_OFF by tests/features_surface.py (116s): 7-day house scale folds inside the null arm's band of truth while release-removed folds below it

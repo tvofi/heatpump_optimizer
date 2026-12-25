@@ -29,6 +29,11 @@
     "old": "        if elapsed < 0.0:  # the clock was set back: the fade starts again, and never outlasts its window",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # the clock was set back: the fade starts again, and never outlasts its window`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/fabric_learning.py:loss_residual_rejected GUARD_OFF 07ea7eb6": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if abs(residual) <= HOUSE_LOSS_MAX_RESIDUAL:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/sysid.py:_sweep_start_refusal RETURN_DEL 61291dcf": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return TOO_FEW_HOURS_REASONS[kind] if few else None",
