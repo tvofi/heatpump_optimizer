@@ -373,7 +373,7 @@
   "source": "manifest.json",
   "claim": "manifest version equals VERSION",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented='11.0.7' measured='11.0.7'",
+  "result": "documented='11.0.8' measured='11.0.8'",
   "verdict": "true",
   "truth": ""
  },
