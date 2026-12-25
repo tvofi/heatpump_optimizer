@@ -65,3 +65,5 @@
 {"site": "custom_components/heatpump_optimizer/dhw_charges.py:46 CONST", "driver": "tests/validate.py", "seconds": 25.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/dhw_charges.py:375 CMP_BOUND", "driver": "tests/features_surface.py", "seconds": 97.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/dhw_charges.py:375 CMP_BOUND", "driver": "tests/plan_view.py", "seconds": 2.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_charges.py:375 CMP_BOUND", "driver": "tests/block_duty.py", "seconds": 17.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND", "driver": "tests/features_model.py", "seconds": 671.2, "verdict": "timeout", "detail": "tests/features_model.py: timed out after 671s", "rc": 124, "failed": 0, "ended_early": false}

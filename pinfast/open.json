@@ -108,7 +108,8 @@
    "crash": {},
    "timed_out": [
     "tests/guard_pins.py",
-    "tests/manual_plan.py"
+    "tests/manual_plan.py",
+    "tests/features_model.py"
    ],
    "cannot_judge": [
     "tests/entities.py"
@@ -135,7 +136,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
@@ -205,6 +205,7 @@
    "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:walk_to_shortfall CMP_BOUND ef75e059",
    "new": "for i in np.flatnonzero(requirement[start:end] - temps[start + 1 : end + 1] >= SHORTFALL_K):",
    "passed": [
+    "tests/block_duty.py",
     "tests/features_model.py",
     "tests/features_surface.py",
     "tests/guard_pins.py",
@@ -222,7 +223,6 @@
     "tests/arch_score_head.py",
     "tests/assistant.py",
     "tests/backtest.py",
-    "tests/block_duty.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
