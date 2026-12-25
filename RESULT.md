@@ -5,9 +5,9 @@ target=e29a41435b10ac2f4ebd01133770ed630cb1550e
 main=659aa761a9d82437857193287e2270798c9fe431
 tree=a0cdbf3aa2e5ec6861e8fc58c93dac7505a8c728
 
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/env_drift.py --claims-only "$PINNED": NOT RUN
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/structure.py: NOT RUN
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/class_ratchet.py: NOT RUN
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/env_drift.py --claims-only "$PINNED" rc=0 (0 s, logs/000.log)
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/structure.py rc=0 (43 s, logs/001.log)
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/class_ratchet.py rc=0 (67 s, logs/002.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_plan.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_surface.py: NOT RUN
