@@ -34,7 +34,7 @@ from __future__ import annotations
 
 import logging
 import math
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import astuple, dataclass, field, replace
 from functools import partial
 from typing import Any, cast
@@ -2343,6 +2343,21 @@ def combi_dhw_net_series(
     return series
 
 
+def _combi_step_net_kw(
+    model: ThermalModel, store: DhwStore, step: Callable[..., ThermalState], temp: float, dhw_power_kw: float,
+    draw_nominal_kw: float, outdoor_temp: float, humidity: float | None, dt_hours: float, level_kw: float,
+) -> float:
+    """:func:`combi_dhw_net_kw` beside the space ``step`` of the same moment. A cycle's charge at
+    the rating is refused less what the emitters take beside it, so that step is walked once first."""
+    net_of = partial(
+        combi_dhw_net_kw, model, store, temp, dhw_power_kw, draw_nominal_kw, outdoor_temp, humidity, dt_hours=dt_hours, level_kw=level_kw)
+    net_kw = net_of()
+    if dhw_power_kw > 0.0 and store.rating_max_temp > store.charge_max_temp and net_of(space_kw=-np.inf) > net_kw:
+        after = step(buffer_exo_kw=net_kw).buffer_tank_temperature
+        return net_of(space_kw=_space_net_kw(store, temp, after, net_kw, dt_hours))
+    return net_kw
+
+
 def _space_net_kw(store: DhwStore, temp: float, after: float, dhw_net_kw: float, dt_hours: float) -> float:
     """:func:`combi_space_net_kw` over one step."""
     return store.capacity_kwh_per_c * (after - temp) / max(dt_hours, 1e-6) + store.ua_kw_per_c * (temp - store.ambient_c) - dhw_net_kw
@@ -4274,16 +4289,8 @@ class ThermalModel:
                 hum_i, float(hours[i]) if gains_hours_matter else None, source=lift[i],
                 room_heat_kw=None if room_kw is None else tuple(room_kw[i].tolist()),
                 level_kw=level, limits=limits)
-            exo_i = 0.0
-            if store is not None:
-                net_of = partial(
-                    combi_dhw_net_kw, self, store, before := state.buffer_tank_temperature, dw_i, draw_i, outdoor_temps[i], hum_i,
-                    dt_hours=dt_hours, level_kw=dhw_level)
-                exo_i = net_of()
-                # A cycle's charge at the rating is refused less what the emitters take beside it.
-                if dw_i > 0.0 and store.rating_max_temp > store.charge_max_temp and net_of(space_kw=-np.inf) > exo_i:
-                    exo_i = net_of(space_kw=_space_net_kw(
-                        store, before, step(buffer_exo_kw=exo_i).buffer_tank_temperature, exo_i, dt_hours))
+            exo_i = 0.0 if store is None else _combi_step_net_kw(
+                self, store, step, state.buffer_tank_temperature, dw_i, draw_i, outdoor_temps[i], hum_i, dt_hours, dhw_level)
             state = step(buffer_exo_kw=exo_i)
             source_kw[i] = self._step_source_kw
 
