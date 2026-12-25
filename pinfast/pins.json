@@ -9,6 +9,21 @@
     "old": "        for i in np.flatnonzero(refused > 1e-9 if full is None else full):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`for i in np.flatnonzero(refused >= 1e-9 if full is None else full):`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer.target RETURN_DEL 4c33477c": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return tuple(own.target_temp for own in zone_configs(self.config))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_emitter_need RETURN_DEL e799e1b5": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return _thermostat_demand_single(model, state, target, *weather, dt, k_slab)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_shipped_arm RETURN_DEL a7ecc46b": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    return shipped",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=8."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:_terminal_row_cost.row_cost CLAMP_DROP 5f2f207c": {
     "killed_by": "tests/guard_pins.py",
     "old": "            per_cop = deficit / max(cop_end, 1e-6) + buffer_per_cop(buffer_deficit)",
