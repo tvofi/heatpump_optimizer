@@ -1,0 +1,77 @@
+RULE 2026-12-25.7 | HOT WATER, the same bar for both trees: short when it misses more than the other by over main's null and more than 0.5 K*h in the day; whatever the size,
+a miss inside a use window beyond main's null, or over 2 K under what a window asks for as it opens. Per price, paired: worse when the mean is or two prices alone are; one alone is played twice more.
+A dearer row where MAIN is short is not worse on the first day unless the rooms' extra warmth is over a tenth of the hot water gained; the day after has its say in tally.py.
+ROWS 15 | not worse on the first day: {'equal': 2}
+NOISE on main, spread over the variants (median, 95th percentile, most): {'number': [7.224, 349.774, 520.098], 'cold': [0.0, 0.0, 0.0], 'hot': [0.12, 1.816, 2.76], 'water': [1.151, 38.708, 58.931], 'over': [0.0, 1.915, 6.385], 'starts': [1.0, 3.6, 5.0]}
+PLANNED OVER THE PUMP'S MAXIMUM, not delivered and not paid for: rows over 0.05 kWh on main and on the head: [5, 0] | most, kWh: [12.96, 0.0]
+STORE OVER THE USER'S LIMIT ALONE, more on the head than on main (the head's own stop for emitters and tap allows it above that): 0 []
+ROOMS COLDER THAN MAIN'S, any K*h more under the minimum or 0.1 K lower at the coldest:
+0
+STORE KEPT HOT FOR NOTHING, over half of the head's extra store heat above what taps (windows and run-up) or emitters ask in the step:
+9
+   install 125 no_valve/zones=False/wood=True/dhw=combi external_station/buffer=large/valve=T: K*h above what anything asks, main 186.3, head 274.1; the head's store holds 167.7 K*h more in all
+   install 173 no_valve/zones=True/wood=False/dhw=combi tank_in_tank/buffer=large/valve=True: K*h above what anything asks, main 307.6, head 320.0; the head's store holds 13.5 K*h more in all
+   install 217 no_valve/zones=True/wood=True/dhw=combi internal_coil/buffer=probe only/valve=: K*h above what anything asks, main 371.6, head 377.3; the head's store holds 5.7 K*h more in all
+   install 685 two_tank_4way/zones=True/wood=True/dhw=combi external_station/buffer=large/val: K*h above what anything asks, main 294.4, head 299.6; the head's store holds 6.7 K*h more in all
+   install 841 valve_upper_direct_slab/zones=True/wood=False/dhw=combi tank_in_tank/buffer=pr: K*h above what anything asks, main 50.1, head 173.0; the head's store holds 171.7 K*h more in all
+   install 847 valve_upper_direct_slab/zones=True/wood=False/dhw=combi external_station/buffe: K*h above what anything asks, main 77.4, head 170.5; the head's store holds 166.9 K*h more in all
+   install 857 valve_upper_direct_slab/zones=True/wood=False/dhw=combi custom/buffer=probe on: K*h above what anything asks, main 106.3, head 235.3; the head's store holds 190.3 K*h more in all
+   table cell 0: K*h above what anything asks, main 74.3, head 119.9; the head's store holds 51.3 K*h more in all
+   table house 15: K*h above what anything asks, main 199.5, head 352.6; the head's store holds 204.3 K*h more in all
+COMBI PLANS WITHOUT A STOP TEMPERATURE PER STEP (judged by the user's limit alone): 20
+HOT WATER WITH NO PUBLISHED REQUIREMENT (reads as never short): 0 []
+SECONDS {'main': 236, 'head': 176}
+PLANTS APART by more than 0.02 K for main's own plan: 3 [('install 685 two_tank_4way/zones=True/wood=True/dhw=combi external_station/buffer=large/valve=True', 15.0), ('install 847 valve_upper_direct_slab/zones=True/wood=False/dhw=combi external_station/buffer=absent/valve=True', 1.1), ('install 857 valve_upper_direct_slab/zones=True/wood=False/dhw=combi custom/buffer=probe only/valve=True', 0.42)]
+A PLAN'S OWN TREE DOES NOT GIVE BACK ITS PUBLISHED OBJECTIVE (0.01), any variant: 0 []
+
+INCOMPLETE: 0
+
+REFUSED: THE PLAN'S WALK IS NOT THE PUBLISHED ONE: 0
+
+NOT PLAYED: 0
+
+ONLY THE HEAD FAILS: 0
+
+ONLY MAIN FAILS: 0
+
+BOTH FAIL: 0
+
+HARD POINT WORSE: 0
+
+A HARD POINT IN ONE PRICE ALONE: 0
+
+WORSE: 7
+   install 217 no_valve/zones=True/wood=True/dhw=combi internal_coil/buffer=probe only/valve=True: WORSE: number +0.182 (14212.98 -> 14213.16; noise 0.007), bill 7.51 -> 7.69, hot 50.79 -> 50.79, water 0.39 -> 0.38, opening 1.38 -> 1.38, starts 7.50 -> 7.00
+        by the head's own yardstick: WORSE: number +0.182
+   install 831 valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=absent/valve=True: WORSE: number +66.204 (81.81 -> 148.01; noise 0.732), bill 65.13 -> 117.61, hot 0.00 -> 1.48, water 217.52 -> 170.42, window 194.75 -> 159.77, opening 27.83 -> 22.66, starts 4.00 -> 5.00, beyond 12.93 -> 0.00
+        by the head's own yardstick: WORSE: number +146.115
+   install 833 valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=probe only/valve=True: WORSE: number +2270.102 (94.02 -> 2364.12; noise 16.131), bill 30.02 -> 52.79, hot 2.78 -> 26.70, water 188.82 -> 122.38, window 176.52 -> 115.44, opening 24.86 -> 13.76, starts 3.00 -> 4.00, beyond 3.68 -> 0.00
+        by the head's own yardstick: WORSE: number +5519.557
+   install 841 valve_upper_direct_slab/zones=True/wood=False/dhw=combi tank_in_tank/buffer=probe only/valve=True: WORSE: number +12838.206 (311.23 -> 13149.43; noise 98.391), bill 16.46 -> 37.49, hot 8.41 -> 59.67, water 200.89 -> 123.89, window 187.98 -> 117.54, opening 27.11 -> 13.96, starts 6.00 -> 5.50
+        by the head's own yardstick: WORSE: number +28871.475
+   install 847 valve_upper_direct_slab/zones=True/wood=False/dhw=combi external_station/buffer=absent/valve=True: WORSE: number +11707.199 (187.01 -> 11894.21; noise 26.451), bill 23.46 -> 47.68, hot 5.99 -> 56.74, water 207.96 -> 134.38, window 194.11 -> 126.17, opening 29.42 -> 21.19, starts 9.50 -> 6.00
+        by the head's own yardstick: WORSE: number +26507.214
+   install 857 valve_upper_direct_slab/zones=True/wood=False/dhw=combi custom/buffer=probe only/valve=True: WORSE: number +46833.138 (28991.18 -> 75824.32; noise 520.098), bill 9.51 -> 24.09, hot 69.52 -> 118.39, water 181.85 -> 120.69, window 168.48 -> 114.97, opening 26.78 -> 15.77, starts 11.50 -> 2.00
+        by the head's own yardstick: WORSE: number +103601.457
+   install 901 valve_upper_direct_slab/zones=True/wood=True/dhw=combi tank_in_tank/buffer=large/valve=True: WORSE: number +0.112 (14322.02 -> 14322.13; noise 0.011), bill 9.99 -> 10.10, hot 51.03 -> 51.03, water 0.18 -> 0.15, window 0.00 -> 0.01, opening 0.41 -> 0.41, starts 7.00 -> 8.00
+        by the head's own yardstick: WORSE: number +0.112
+
+ROOMS WARMER BY MORE THAN A TENTH OF THE HOT WATER GAINED: 3
+   install 685 two_tank_4way/zones=True/wood=True/dhw=combi external_station/buffer=large/valve=True: WORSE: number +27.776 (285.02 -> 312.80; noise 1.445), bill 39.21 -> 35.44, hot 5.70 -> 6.06, water 1.08 -> 0.13, window 0.65 -> 0.00, opening 1.71 -> 0.42, over 14.95 -> 0.00, over_user 15.00 -> 0.00, starts 7.00 -> 6.00 | with heat above the limit credited +30.923 | THE WATER'S PRICE on the first day alone (judged over both days in the tally): -2.53 more money for 0.0 kWh more at the tap, which the pump makes for 0.00: 0.0 times; all main's heat and that made at the head's store temperatures costs 0.43 more: -5.9 times
+        by the head's own yardstick: WORSE: number +80.800
+   table cell 0: WORSE: number +37.422 (82.93 -> 120.35; noise 7.224), bill 31.46 -> 28.43, hot 1.32 -> 2.06, water 1.50 -> 0.00, window 0.53 -> 0.00, opening 3.87 -> 0.01, starts 3.00 -> 1.00, beyond 0.49 -> 0.00 | THE WATER'S PRICE on the first day alone (judged over both days in the tally): -3.48 more money for 0.0 kWh more at the tap, which the pump makes for 0.00: 0.0 times; all main's heat and that made at the head's store temperatures costs 2.19 more: -1.6 times
+        by the head's own yardstick: WORSE: number +106.216
+   table house 15: WORSE: number +396.449 (484.00 -> 880.45; noise 276.779), bill 234.58 -> 225.73, hot 5.50 -> 8.88, water 34.40 -> 0.33, window 32.66 -> 0.00, opening 3.49 -> 0.96, starts 3.00 -> 1.00, beyond 0.22 -> 0.00 | THE WATER'S PRICE on the first day alone (judged over both days in the tally): -3.12 more money for 0.2 kWh more at the tap, which the pump makes for 0.48: -6.5 times; all main's heat and that made at the head's store temperatures costs 46.94 more: -0.1 times
+        by the head's own yardstick: WORSE: number +907.463
+
+DEARER, BUT MAIN'S PLAN LEAVES HOT WATER SHORT: 2
+   install 125 no_valve/zones=False/wood=True/dhw=combi external_station/buffer=large/valve=True: WORSE: number +172.765 (397.16 -> 569.93; noise 15.360), bill 37.14 -> 45.38, hot 5.91 -> 7.13, water 77.90 -> 0.39, window 73.61 -> 0.00, opening 16.73 -> 0.86, starts 5.50 -> 6.00 | THE WATER'S PRICE on the first day alone (judged over both days in the tally): 5.37 more money for 1.7 kWh more at the tap, which the pump makes for 1.05: 5.1 times; all main's heat and that made at the head's store temperatures costs 6.98 more: 0.8 times
+        by the head's own yardstick: WORSE: number +390.502
+   install 173 no_valve/zones=True/wood=False/dhw=combi tank_in_tank/buffer=large/valve=True: WORSE: number +0.354 (70.27 -> 70.62; noise 0.042), bill 28.29 -> 28.73, hot 2.04 -> 2.04, water 1.22 -> 0.15, window 0.90 -> 0.00, opening 1.32 -> 0.52, starts 6.00 -> 6.00 | THE WATER'S PRICE on the first day alone (judged over both days in the tally): 0.34 more money for 0.0 kWh more at the tap, which the pump makes for 0.00: 999.0 times; all main's heat and that made at the head's store temperatures costs 0.28 more: 1.2 times
+        by the head's own yardstick: WORSE: number +0.378
+
+WORSE ON THE HEAD'S YARDSTICK ALONE: 0
+
+LEANS WORSE, WITHIN THE NOISE: 1
+   table house 9: LEANS: number +26.075 (1582.46 -> 1608.53; noise 66.959), bill 48.64 -> 42.98, hot 16.01 -> 16.14, water 46.10 -> 0.01, window 44.85 -> 0.00, opening 3.40 -> 0.05, starts 3.00 -> 2.00
+        by the head's own yardstick: LEANS: number +59.324
