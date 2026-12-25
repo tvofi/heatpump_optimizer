@@ -1,0 +1,74 @@
+  heavy slot: taken slot=0 label=derive-10521 expires_at=2026-12-25T14:27:48.456175+00:00
+lane plan: 4 lane(s) for 33 script(s), bound 4
+  lane 1 (910.8s recorded): tests/stress.py
+  lane 2 (808.9s recorded): tests/doc_claims.py, tests/structure.py, tests/arch_score_head.py, tests/edge.py, tests/features_inputs.py, tests/guard_pins.py, tests/assistant.py, tests/debug_collect.py, tests/solar_alignment.py, tests/env_drift.py
+  lane 3 (808.7s recorded): tests/boost_drift_replay.py, tests/harness_headers.py, tests/features_model.py, tests/config_flow_steps.py, tests/features_surface.py, tests/validate.py, tests/manual_plan.py, tests/plan_view.py, tests/boost_duration.py, tests/wood_advisor.py
+  lane 4 (808.8s recorded): tests/optimality.py, tests/cycle_lane.py, tests/finite_boundary.py, tests/backtest.py, tests/class_ratchet.py, tests/block_duty.py, tests/features_actuation.py, tests/features_dhw.py, tests/deployment_shape.py, tests/features_cycle.py, tests/golden.py, tests/typing_ruler.py
+  [13:57:48] record tests/doc_claims.py 
+  [13:57:48] record tests/optimality.py 
+  [13:57:48] record tests/stress.py 
+  [13:57:48] record tests/boost_drift_replay.py 
+  [14:05:39] done   tests/optimality.py (exit 0)
+  [14:05:39] record tests/cycle_lane.py 
+  [14:06:38] done   tests/boost_drift_replay.py (exit 0)
+  [14:06:38] record tests/harness_headers.py 
+  [14:07:52] done   tests/doc_claims.py (exit 0)
+  [14:07:52] record tests/structure.py 
+  [14:10:12] done   tests/cycle_lane.py (exit 0)
+  [14:10:12] record tests/finite_boundary.py 
+  [14:10:32] done   tests/harness_headers.py (exit 0)
+  [14:10:32] record tests/features_model.py 
+  [14:11:37] done   tests/structure.py (exit 0)
+  [14:11:37] record tests/arch_score_head.py 
+  [14:15:26] done   tests/finite_boundary.py (exit 0)
+  [14:15:26] record tests/backtest.py 
+  [14:15:28] done   tests/features_model.py (exit 0)
+  [14:15:28] record tests/config_flow_steps.py 
+  [14:16:04] done   tests/arch_score_head.py (exit 0)
+  [14:16:04] record tests/edge.py 
+  [14:17:40] done   tests/config_flow_steps.py (exit 0)
+  [14:17:40] record tests/features_surface.py 
+  [14:18:32] done   tests/edge.py (exit 0)
+  [14:18:32] record tests/features_inputs.py 
+  [14:19:27] done   tests/backtest.py (exit 0)
+  [14:19:27] record tests/class_ratchet.py 
+  [14:21:48] done   tests/features_inputs.py (exit 0)
+  [14:21:48] record tests/guard_pins.py 
+  [14:22:43] done   tests/guard_pins.py (exit 0)
+  [14:22:43] record tests/assistant.py 
+  [14:22:56] done   tests/assistant.py (exit 0)
+  [14:22:56] record tests/debug_collect.py 
+  [14:23:04] done   tests/debug_collect.py (exit 0)
+  [14:23:04] record tests/solar_alignment.py 
+  [14:23:05] done   tests/features_surface.py (exit 0)
+  [14:23:05] record tests/validate.py 
+  [14:23:09] done   tests/solar_alignment.py (exit 0)
+  [14:23:09] record tests/env_drift.py --cache-key 638ef80fdb1f990188cb8d0341f410251e81b5bf --all
+  [14:23:12] done   tests/env_drift.py (exit 0)
+  [14:24:24] done   tests/class_ratchet.py (exit 0)
+  [14:24:24] record tests/block_duty.py 
+  [14:24:31] done   tests/validate.py (exit 0)
+  [14:24:31] record tests/manual_plan.py 
+  [14:24:48] done   tests/block_duty.py (exit 0)
+  [14:24:48] record tests/features_actuation.py 
+  [14:24:59] done   tests/manual_plan.py (exit 0)
+  [14:24:59] record tests/plan_view.py 
+  [14:25:04] done   tests/plan_view.py (exit 0)
+  [14:25:04] record tests/boost_duration.py 
+  [14:25:05] done   tests/boost_duration.py (exit 0)
+  [14:25:05] record tests/wood_advisor.py 
+  [14:25:07] done   tests/wood_advisor.py (exit 0)
+  [14:26:36] done   tests/features_actuation.py (exit 0)
+  [14:26:36] record tests/features_dhw.py 
+  [14:26:45] done   tests/features_dhw.py (exit 0)
+  [14:26:45] record tests/deployment_shape.py 
+  [14:26:48] done   tests/deployment_shape.py (exit 0)
+  [14:26:48] record tests/features_cycle.py 
+  [14:26:50] done   tests/features_cycle.py (exit 0)
+  [14:26:50] record tests/golden.py --only __no_such_scenario__
+  [14:26:51] done   tests/golden.py (exit 0)
+  [14:26:51] record tests/typing_ruler.py 
+  [14:27:18] done   tests/typing_ruler.py (exit 0)
+  [14:29:21] done   tests/stress.py (exit 0)
+
+recorded into closure_part_c/out; tests/closures.json left untouched (--record-only)
