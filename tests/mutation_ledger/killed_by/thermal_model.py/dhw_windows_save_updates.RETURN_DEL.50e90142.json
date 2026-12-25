@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:dhw_windows_save_updates RETURN_DEL 50e90142",
-  "killed_by": "tests/config_flow_steps.py",
-  "old": "    return {const.CONF_DHW_ENABLED: True} if dhw_enabled_from_config({k: v for k, v in merged.items() if k != const.CONF_DHW_ENABLED}) else {}",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
-}
