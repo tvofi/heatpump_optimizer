@@ -17,7 +17,7 @@ expected scripts:
 009-Show-the-stable-tools-ref-promoting-only-a-machinery-green-commit-of-m rc=0 seconds=1
 010-Show-replay-draws-passing-gh-s-escape-flag-only-where-this-gh-has-it rc=0 seconds=0
 011-Show-the-round-metrics-reading-unread-on-an-empty-input-and-each-read- rc=0 seconds=53
-012-Show-the-token-ledger-keying-usage-per-seat-and-leaving-an-unledgered- NOT RUN YET
+012-Show-the-token-ledger-keying-usage-per-seat-and-leaving-an-unledgered- rc=0 seconds=27
 013-Show-the-session-reads-counting-rule-loads-refusals-with-their-outcome NOT RUN YET
 014-Show-planted-defect-recall-refusing-an-unsound-plant-and-reading-unrea NOT RUN YET
 015-Show-the-two-finder-overlap-estimate-counting-after-the-judge-and-read NOT RUN YET
