@@ -54,8 +54,15 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-OWNER-NIGHT-MINIMUM (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-OWNER-ASSISTANT-GUIDE (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-OWNER-LEARNED-EDITS (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-SIMPLIFY-P07 (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-SIMPLIFY-P14 (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-SIMPLIFY-P15 (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-SIMPLIFY-P01 (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-SIMPLIFY-P02 (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-SIMPLIFY-P05 (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-OWNER-ARCHSCORE-RECALIBRATION (stage review, branch `fix/r12-archscore-recalibration`): `git fetch origin fix/r12-archscore-recalibration && git worktree add --detach $SEAT/wt FETCH_HEAD`
 
-Ready next (after-edges satisfied; nothing open constrains them): R12-EVAL-COVERAGE, R12-EVAL-COVERAGE-READ, R12-EVAL-REGRET-INSTALLS-F, R12-GOV-inherited-red, R12-GOV-ledger-tools, R12-GOV-merge-classes, R12-GOV-selftest-policy, R12-LEDGERED-SURVIVORS, R12-MOVE-M2-SOLVE-PIPELINE, R12-MOVE-M5-CARD-SPLIT, R12-OUTSIDE-REPORT-LEARN-WHY, R12-OWNER-ASSISTANT-GUIDE, R12-OWNER-BATCH-BUILDER, R12-OWNER-CIRCULATION-PLANNING, R12-OWNER-COMBI-LAYERED, R12-OWNER-DISINFECTION-CYCLE, R12-OWNER-EMITTER-CONDUCTANCE, R12-OWNER-LEARNED-EDITS, R12-OWNER-NIGHT-MINIMUM, R12-OWNER-POWER-SWITCH-ON-STOP, R12-OWNER-SPECIAL-CASE-AUDIT, R12-SEAM-actuation-feedback, R12-SEAM-solver-objective, R12-SEAM-structure-counters-F, R12-SEAM-test-barriers, R12-SEAM-test-gates-F, R12-TEXT-tools-stable, R13-PREP-PER-ROOM-DESIGNS
+Ready next (after-edges satisfied; nothing open constrains them): R12-EVAL-COVERAGE, R12-EVAL-COVERAGE-READ, R12-EVAL-REGRET-INSTALLS-F, R12-GOV-inherited-red, R12-GOV-ledger-tools, R12-GOV-merge-classes, R12-GOV-selftest-policy, R12-LEDGERED-SURVIVORS, R12-MOVE-M2-SOLVE-PIPELINE, R12-MOVE-M5-CARD-SPLIT, R12-OUTSIDE-REPORT-LEARN-WHY, R12-OWNER-ARCHSCORE-RECALIBRATION, R12-OWNER-ASSISTANT-GUIDE, R12-OWNER-BATCH-BUILDER, R12-OWNER-CIRCULATION-PLANNING, R12-OWNER-COMBI-LAYERED, R12-OWNER-COMBI-LAYERED-P0, R12-OWNER-DISINFECTION-CYCLE, R12-OWNER-EMITTER-CONDUCTANCE, R12-OWNER-LEARNED-EDITS, R12-OWNER-NIGHT-MINIMUM, R12-OWNER-POWER-SWITCH-ON-STOP, R12-OWNER-SPECIAL-CASE-AUDIT, R12-SEAM-actuation-feedback, R12-SEAM-solver-objective, R12-SEAM-structure-counters-F, R12-SEAM-test-barriers, R12-SEAM-test-gates-F, R12-SIMPLIFY-P01, R12-SIMPLIFY-P02, R12-SIMPLIFY-P05, R12-SIMPLIFY-P07, R12-SIMPLIFY-P15, R12-TEXT-tools-stable, R13-PREP-PER-ROOM-DESIGNS
 
 ## Resume steps
 
