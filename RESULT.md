@@ -4,7 +4,7 @@ VERDICT: INCOMPLETE
 
 head=c93f434dcd28eb1648255c480ecb4f4058f163a7
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
-ran=104 planned=147
+ran=105 planned=147
 
 ## Commands (name rc seconds)
 class_ratchet rc=0 seconds=66
@@ -111,7 +111,7 @@ st096-Show-the-roster-sync-reconciler-refusing rc=0 seconds=2
 st097-Show-the-twin-run-reader-refusing-its-ow rc=0 seconds=0
 st098-Show-the-seat-venv-recipe-refusing-its-o rc=0 seconds=1
 st099-Show-the-gh-call-log-shim-refusing-its-o rc=0 seconds=6
-st100-Show-the-cloud-setup-profile-refusing-it NOT RUN
+st100-Show-the-cloud-setup-profile-refusing-it rc=0 seconds=0
 st101-Show-the-state-doc-writer-refusing-its-o NOT RUN
 st102-Show-the-outside-contributor-contract-to NOT RUN
 st103-Show-the-tick-loop-refusing-its-own-fixt NOT RUN
