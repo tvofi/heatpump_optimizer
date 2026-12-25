@@ -74,3 +74,5 @@
 04:44:34 harmless comment under tests/features_dhw.py: LIVES 103s
 04:44:34 crash only custom_components/heatpump_optimizer/optimizer.py:2190 GUARD_OFF under tests/features_dhw.py: IndexError: list index out of range
 04:45:10 KILLED custom_components/heatpump_optimizer/optimizer.py:6195 BOOLOP by tests/features_model.py (36s): flat-price 1z valved: the settlement credits no fixed tank charge more than it cost (-10, 0, 7 C; 1, 2, 4 steps)
+04:51:50 KILLED custom_components/heatpump_optimizer/optimizer.py:5902 GUARD_OFF by tests/features_dhw.py (83s): a combi store's plan that fills the store to its limit pays for no heat the full store refuses
+04:51:50 8 site(s) not killed by the first drivers; the rest of the table's drivers follow

@@ -14,6 +14,11 @@
     "old": "        if floors.ndim > 1:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if floors.ndim >= 1:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=3."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._optimize_with_dhw.arm_through GUARD_OFF d704abe0#2": {
+    "killed_by": "tests/features_dhw.py",
+    "old": "            if combi:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._solve_space RETURN_DEL a0c4ca66": {
     "killed_by": "tests/typing_ruler.py",
     "old": "            return guess, f\"failed ({e})\", float(objective(guess, dhw_plan))",
