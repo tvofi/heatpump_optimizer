@@ -1,3 +1,4 @@
 1798196307 INIT r12-ciproxy-batchd1-2a8916ad-stress
 1798196436 CKPT init done; unshallow+fetch of 2a8916ad and 638ef80f running snapshot 69c72e5fe03e
 1798196472 HB alive
+1798196475 CKPT stress.py started detached at 2a8916ad (11:01 UTC) snapshot af61be53c8b4
