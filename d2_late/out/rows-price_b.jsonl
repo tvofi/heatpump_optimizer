@@ -334,3 +334,4 @@
 {"row": "X 612", "v": 0, "cpu": 2.18, "evals": 446, "bill": 11.949, "over": 0.0, "under": 0.0, "missed": 0.139, "price": 4684.023}
 {"row": "X 612", "v": 1, "cpu": 1.86, "evals": 469, "bill": 11.836, "over": 0.0, "under": 0.0, "missed": 0.324, "price": 10894.952}
 {"row": "X 612", "v": 2, "cpu": 1.81, "evals": 434, "bill": 11.814, "over": 0.0, "under": 0.0, "missed": 0.244, "price": 8207.978}
+{"row": "X 628", "v": 0, "cpu": 2.14, "evals": 482, "bill": 73.473, "over": 0.0, "under": 0.0, "missed": 0.111, "price": 3638.147}
