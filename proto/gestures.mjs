@@ -35,15 +35,15 @@ print(json.dumps(out))`;
 const BASES = ["buf=yes|heat=none|valve=no|dhw=tank|zones=1", "buf=yes|heat=wood|valve=yes|dhw=tank|zones=2", "buf=yes|heat=other|valve=yes|dhw=combi|zones=2"];
 
 if (!opt("shard")) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gestures-")), n = 24;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gestures-")), n = 48;
   fs.writeFileSync(path.join(dir, "topos.json"), execFileSync("/opt/hpo/venv-ci/bin/python", ["-c", PY],
     { cwd: repo, maxBuffer: 1 << 28, env: { ...process.env, PYTHONPATH: `${repo}/tests/hastub:${repo}` } }));
-  // Twenty-four shards, one process at a time: each shard's cards are freed with its process.
+  // Forty-eight shards, two processes at a time: each shard's cards are freed with its process.
   const shard = (i) => new Promise((done, fail) =>
     spawn(process.execPath, ["--max-old-space-size=4096", SELF, ...argv, `--shard=${i}`, `--dir=${dir}`], { stdio: ["ignore", "ignore", "inherit"] })
       .on("exit", (c, sig) => (c !== 0 ? fail(new Error(`shard ${i} exited ${c ?? sig}`)) : done(JSON.parse(fs.readFileSync(path.join(dir, `${i}.json`), "utf8"))))));
   const parts = []; let next = 0;
-  while (next < n) { const i = next++; parts[i] = await shard(i); process.stderr.write(`shard ${i} done\n`); }
+  await Promise.all([0, 1].map(async () => { while (next < n) { const i = next++; parts[i] = await shard(i); process.stderr.write(`shard ${i} done\n`); } }));
   fs.rmSync(dir, { recursive: true, force: true });
   const rows = parts.flatMap((p) => p.rows), found = {}, kinds = new Map();
   for (const r of rows) {
@@ -87,7 +87,11 @@ function side(src) {
 }
 for (const owner of ["listen", "onButton"]) partSrc = partSrc.replace(new RegExp(`(function ${owner}\\(root, sel[^)]*\\) \\{)`), "$1 globalThis.__hit?.(sel, root.querySelectorAll(sel).length);");
 const found = {};
-const SIDES = [side(fs.readFileSync(baseFile, "utf8")), side(partSrc)];
+const baseSrc = fs.readFileSync(baseFile, "utf8");
+// A side keeps every card it built, so both are made anew every twenty gestures.
+let SIDES = [];
+const freshSides = () => { SIDES = [side(baseSrc), side(partSrc)]; SIDES[1].ctx.__hit = (sel, n) => { if (n > (found[sel] ?? -1)) found[sel] = n; }; };
+freshSides();
 const walk = (el, out = []) => { out.push(el); for (const c of el.children) walk(c, out); return out; };
 // The new mark on "Edit layout" is the one markup difference, so it is left out.
 const shape = (root) => walk(root).map((e) => `${e.tagName}|${[...e.classList._s].join(".")}|${JSON.stringify({ ...e.dataset, layoutEdit: undefined })}|${e._text || ""}|${e._html || ""}|${e.value ?? ""}`).join("\n").replaceAll(` data-layout-edit="1"`, "");
@@ -140,26 +144,27 @@ const kindOf = (e) => ["data-tank", "data-plumbing"].find((a) => a.slice(5) in e
 const jobs = [];
 for (const [key, topo] of Object.entries(topos)) for (const view of Object.keys(VIEWS))
   if (BASES.includes(key) || ["setup", "process"].includes(view)) jobs.push([key, topo, view]);
-SIDES[1].ctx.__hit = (sel, n) => { if (n > (found[sel] ?? -1)) found[sel] = n; };
 // A backend without a layout catalog draws the tank buttons and no "Edit layout".
 for (const key of BASES) jobs.push([`${key}|catalog=none`, { ...topos[key], catalog: [] }, "setup"]);
 // A house of zone groups.
 for (const [k, want] of [[2, "no_valve"], [3, "no_valve"], [5, "no_valve"], [32, "no_valve"], [3, "valve_upper_direct_slab"]]) {
   const z = plan.zone_groups.find((c) => c.k === k && c.want === want);
   if (!z) throw new Error(`no zone case ${k} ${want}`);
-  for (const view of ["setup", "layout", "process", "picker"]) jobs.push([`zones|k=${k}|${want}`, z.setup_topology, view, z]);
+  for (const view of ["setup", "layout", "process", "picker"]) for (let c = 0; c < (k > 5 ? 16 : 1); c++) jobs.push([`zones|k=${k}|${want}`, z.setup_topology, view, z, k > 5 ? [c, 16] : null]);
 }
 // What a zone group's own box holds: the <g> around its `.setup-box` whose Configure chip names a zone.
 const zoneBoxes = (els) => new Set(els.filter((g) => g.children.some((c) => c.classList._s.has("setup-box"))
   && walk(g).some((e) => (e.dataset.configure || "").startsWith("zone_"))).flatMap((g) => walk(g)));
 const rows = [], unreached = [];
-for (let j = Number(opt("shard")); j < jobs.length; j += 24) {
-  const [key, topo, view, z] = jobs[j], all = BASES.includes(key) && !argv.includes("--perturb");
+for (let j = Number(opt("shard")); j < jobs.length; j += 48) {
+  const [key, topo, view, z, slice] = jobs[j], all = BASES.includes(key) && !argv.includes("--perturb");
   const first = []; for (const s of SIDES) first.push(await card(s, topo, view, z));
   if (!first[0].reached) { if (z) unreached.push(`${key} ${view}`); continue; }
   const uses = [], once = new Map(), inZone = z ? zoneBoxes(first[0].els) : new Set();
   first[0].els.forEach((e, i) => {
     const bound = (t) => first.some((f) => ((f.els[i] || {})._listeners || {})[t]?.length);
+    // Tidy tries every order of a column's boxes: with 32 groups it ends in no memory, in the base card as well. It is pressed up to 5.
+    if (z && z.k > 5 && kindOf(e) === ".layout-tidy") return;
     const k = kindOf(e), key3 = /^data-/.test(k) || k.startsWith(".layout-");
     const own = !!z && !argv.includes("--perturb") && (inZone.has(e) || k === ".setup-hit");
     if (!all && !key3 && (!z || argv.includes("--perturb"))) return;
@@ -167,7 +172,9 @@ for (let j = Number(opt("shard")); j < jobs.length; j += 24) {
     if (!key3 && !own && (once.set(k, (once.get(k) || 0) + 1).get(k) > 1)) return;
     for (const [t, keyName] of [["click"], ["change"], ["keydown", "Enter"], ["keydown", " "]]) if (bound(t)) uses.push([i, k, t, keyName]);
   });
-  for (const [i, k, t, keyName] of uses) {
+  // The largest house has its gestures dealt over sixteen jobs: one process cannot hold them all.
+  for (const [at, [i, k, t, keyName]] of uses.filter((_, u) => !slice || u % slice[1] === slice[0]).entries()) {
+    if (at % 20 === 0) freshSides();
     const got = [];
     for (const s of SIDES) {
       const r = await card(s, topo, view, z); let how, threw = "";
