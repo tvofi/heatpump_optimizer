@@ -4,7 +4,7 @@ main=638ef80fdb1f990188cb8d0341f410251e81b5bf
 tree=e2cfec1e30c8ab35fb40959fc2643ef76cff8428
 
 ## Scripts
-class_ratchet NOT RUN
+class_ratchet rc=0 seconds=56
 doc_claims NOT RUN
 typing_ruler NOT RUN
 cycle_lane NOT RUN
@@ -12,5 +12,8 @@ structure NOT RUN
 mutation_table NOT RUN
 
 ## Per-log FAIL lines and summary
+### class_ratchet
+summary: RESULT classes=27 controls_run=24 void=1 failed=0
+
 ## Non-zero scripts with no real FAIL line: last 40 lines
 VERDICT-BASIS: all_ok=0
