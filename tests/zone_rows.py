@@ -134,9 +134,28 @@ def shape_faults(payload: ModuleType | SimpleNamespace, shown: Mapping[str, Any]
             faults.append(f"ZonesView.zones is {None if held is None else held.get('zones')}")
     if horizon and "zone_temps" in horizon and horizon["zone_temps"] not in _SERIES:
         faults.append(f"PlanHorizon.zone_temps is {horizon['zone_temps']}")
-    if shown and "zone_forecast" in shown:
-        series = shown["zone_forecast"]
-        if not isinstance(series, Mapping) or not series or any(
-                not isinstance(values, list) or len(values) != forecast for values in series.values()):
-            faults.append(f"zone_forecast is not one value per forecast row ({forecast}) under each group's id")
+    return faults + _shown_faults(shown or {}, forecast)
+
+
+def _shown_faults(shown: Mapping[str, Any], forecast: int) -> list[str]:
+    """How what the sensor shows differs from the fixture: its rows, and the series the card finds by a row's ``group_id``."""
+    if not any(name in shown for name in ATTRIBUTES):
+        return []
+    rows, series = (shown.get(name) for name in ATTRIBUTES)
+    if not isinstance(rows, list) or not rows or not all(isinstance(row, Mapping) for row in rows):
+        return ["zones is not a list of rows"]
+    faults = [f"row {i} differs in {wrong}" for i, row in enumerate(rows) if (wrong := sorted(
+        key for key in {*row, *ROW} if key not in row or key not in ROW or not _is_a(row[key], ROW[key])))]
+    ids = [row.get("group_id") for row in rows]
+    if not isinstance(series, Mapping) or list(series) != ids:
+        faults.append(f"zone_forecast is not keyed by the rows' group_id: {list(series or ())} for {ids}")
+    elif any(not isinstance(values, list) or len(values) != forecast for values in series.values()):
+        faults.append(f"zone_forecast is not one value per forecast row ({forecast})")
     return faults
+
+
+def _is_a(value: Any, kind: Any) -> bool:
+    """Whether ``value`` is of ``kind``; a flag is no number, and a whole number is one."""
+    if isinstance(value, bool):
+        return kind is bool
+    return isinstance(value, kind) or (isinstance(value, int) and isinstance(0.0, kind))

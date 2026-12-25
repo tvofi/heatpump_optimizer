@@ -19579,6 +19579,12 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
   check("zone groups: a chart panned into the past keeps the scale the groups' plan needs",
     three.zones.every((r) => scale.lines.some((l) => l.field === `${PLACE}${r.group_id}`)), scale.lines.map((l) => l.field).join());
 
+  // Rows in another order than the layout's: each still lands on its own group.
+  const turned = { zones: [...three.zones].reverse() };
+  check("zone groups: a row is matched by its id, whatever its place in the list",
+    JSON.stringify(extras(card(three, null, turned))) === JSON.stringify(extras(card(three)))
+    && ["setup", "health"].every((page) => html(card(three, page, turned)) === html(card(three, page))));
+
   // The setup drawing: a box per group, each piped as the layout says.
   const boxTitles = (text) => [...text.matchAll(/<text class="setup-title"[^>]*>([^<]*)</g)].map((m) => m[1]);
   const piped = (text) => [...text.matchAll(/data-edge="([^"]*)"/g)].map((m) => m[1].replace("&gt;", ">"));

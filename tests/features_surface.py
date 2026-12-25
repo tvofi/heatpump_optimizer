@@ -11298,20 +11298,39 @@ _zr_landed = hasattr(_zr_payload, "ZoneView")
 R.check("the plan sensor shows both attributes from the release that declares them, and neither before",
         all((name in _zr_attrs) is _zr_landed for name in _zr.ATTRIBUTES), f"landed={_zr_landed}: {sorted(_zr_attrs)}")
 _zr_good = _zr.attributes(_zr.groups(3), 4)
+_zr_series = _zr_good["zone_forecast"]
 _zr_planted = {
     "a renamed field": (_zr_contract({"target": float}), {}),
     "a field of another type": (_zr_contract({"temperature": str}), {}),
     "rows by id": (_zr_contract(held=dict[str, dict]), {}),
     "the rows under another name": (_zr_types.SimpleNamespace(ZonesView=_zr_contract().ZonesView), {}),
     "a series that is no list": (_zr_contract(series=dict[str, dict[str, float]]), {}),
-    "a series of rows": (_zr_contract(), {"zone_forecast": [{"id": "g0", "values": [1.0] * 4}]}),
-    "a series one step short": (_zr_contract(), {"zone_forecast": {"g0": [1.0] * 3}}),
+    **{name: (_zr_contract(), {**_zr_good, **shown}) for name, shown in {
+        "a series of rows": {"zone_forecast": [{"id": "g0", "values": [1.0] * 4}]},
+        "a series one step short": {"zone_forecast": {key: values[:3] for key, values in _zr_series.items()}},
+        "series by label": {"zone_forecast": {row["label"]: _zr_series[row["group_id"]] for row in _zr_good["zones"]}},
+        "series by place": {"zone_forecast": {f"zone_{key}": values for key, values in _zr_series.items()}},
+        "a series for some of the groups": {"zone_forecast": {"g0": _zr_series["g0"]}},
+        "shown rows by id": {"zones": {row["group_id"]: row for row in _zr_good["zones"]}},
+        "no rows shown": {"zones": []},
+        "rows that say id": {"zones": [{"id" if key == "group_id" else key: value for key, value in row.items()} for row in _zr_good["zones"]]},
+        "rows without a temperature": {"zones": [{key: value for key, value in row.items() if key != "temperature"} for row in _zr_good["zones"]]},
+        "rows with a field more": {"zones": [{**row, "ratio": 1.0} for row in _zr_good["zones"]]},
+        "a row without a reading": {"zones": [*_zr_good["zones"][:2], {**_zr_good["zones"][2], "temperature": None}]},
+        "a flag that is a word": {"zones": [{**row, "measured": "yes"} for row in _zr_good["zones"]]},
+        "a figure that is a flag": {"zones": [{**row, "target_c": True} for row in _zr_good["zones"]]},
+    }.items()},
+    "rows alone": (_zr_contract(), {"zones": _zr_good["zones"]}),
+    "series alone": (_zr_contract(), {"zone_forecast": _zr_series}),
 }
 _zr_red = {name: _zr.shape_faults(contract, shown, 4) for name, (contract, shown) in _zr_planted.items()}
 R.check("... red case: each planted difference is a fault, and the design's own shape is none (null control)",
-        all(_zr_red.values()) and not _zr.shape_faults(_zr_contract(), _zr_good, 4), f"{_zr_red}")
+        all(_zr_red.values()) and not _zr.shape_faults(_zr_contract(), _zr_good, 4),
+        f"passed: {[name for name, faults in _zr_red.items() if not faults]}; {_zr.shape_faults(_zr_contract(), _zr_good, 4)}")
+_zr_whole = {"zones": [{**row, "temperature": 21, "verdict": None} for row in _zr_good["zones"]], "zone_forecast": _zr_series}
+R.check("... null control: a whole number of degrees and a verdict not reached yet are no fault", not _zr.shape_faults(_zr_contract(), _zr_whole, 4))
 R.check("the fixture's rows hold every declared field with a value of its type, and its learner rows LearnerProgress's",
-        all(set(row) == set(_zr.ROW) and all(isinstance(row[key], kind) for key, kind in _zr.ROW.items()) for row in _zr_good["zones"])
+        all(set(row) == set(_zr.ROW) and all(_zr._is_a(row[key], kind) for key, kind in _zr.ROW.items()) for row in _zr_good["zones"])
         and all(set(p) <= set(_zr_payload.LearnerProgress.__annotations__) >= {"phase", "waiting_for"} for p in _zr.progress(_zr.groups(4)).values()))
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))
