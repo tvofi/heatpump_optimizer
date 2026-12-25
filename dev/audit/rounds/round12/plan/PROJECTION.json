@@ -1,18 +1,18 @@
 {
  "a": {
-  "closure": "2027-01-02T11:30:00Z",
+  "closure": "2027-01-03T03:44:00Z",
   "critical_path_hours": 210.52,
-  "lead_time_p50_hours": 39.02,
+  "lead_time_p50_hours": 44.07,
   "lead_time_p90_hours": 174.57,
-  "wall_hours": 212.5
+  "wall_hours": 228.73
  },
  "b": {
-  "closure": "2027-01-02T11:30:00Z",
+  "closure": "2027-01-03T03:44:00Z",
   "critical_path_hours": 210.52,
   "dropped": [
    "R12-OWNER-HOME-PATH"
   ],
-  "wall_hours": 212.5
+  "wall_hours": 228.73
  },
  "floor_cost": {
   "critical_path_hours": 0.0,
@@ -90,7 +90,7 @@
    "stamp_every": 3
   },
   "durations_blob": "d6ece5958f6b8f3e720ae3cf6faba16574294176",
-  "roster_blob": "93a86dd936153378a9f3ed3b4ef8cc4f8cfd1c0e",
+  "roster_blob": "ad383c046e72a0664db5265cf652931ad4eb8c60",
   "roster_path": "dev/audit/rounds/round12/plan/r11/wave-r12-groups.json",
   "start": "2026-12-24T15:00:00Z"
  },
@@ -137,6 +137,22 @@
   "R12-SEAM-store",
   "R12-SEAM-structure-counters",
   "R12-SEAM-test-barriers",
+  "R12-SIMPLIFY-P01",
+  "R12-SIMPLIFY-P02",
+  "R12-SIMPLIFY-P03",
+  "R12-SIMPLIFY-P04",
+  "R12-SIMPLIFY-P05",
+  "R12-SIMPLIFY-P06",
+  "R12-SIMPLIFY-P07",
+  "R12-SIMPLIFY-P08",
+  "R12-SIMPLIFY-P09",
+  "R12-SIMPLIFY-P10",
+  "R12-SIMPLIFY-P11",
+  "R12-SIMPLIFY-P12",
+  "R12-SIMPLIFY-P14",
+  "R12-SIMPLIFY-P15",
+  "R12-SIMPLIFY-P16",
+  "R12-SIMPLIFY-P17",
   "R12-TEXT-act-wrong-first",
   "R12-TEXT-card",
   "R12-TEXT-comments-production",

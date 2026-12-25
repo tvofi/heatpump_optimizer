@@ -1,6 +1,6 @@
 {
  "round": 12,
- "status": "revision 15: the owner's plan revision 4 of 2026-12-24",
+ "status": "revision 16: the removal groups of the special-cases judge, 2026-12-25",
  "decision_cards": "DECISION-CARDS.md (the eight deferrals)",
  "hot_files_narrowed": {
   "R12-SEAM-kernel-time": [
@@ -13220,7 +13220,23 @@
     "R12-SEAM-card-data",
     "R12-SEAM-card-visual-F",
     "R12-OWNER-PROCESS-FLOW-CARD",
-    "R12-MOVE-M6-SOLVE-FRAME"
+    "R12-MOVE-M6-SOLVE-FRAME",
+    "R12-SIMPLIFY-P01",
+    "R12-SIMPLIFY-P02",
+    "R12-SIMPLIFY-P03",
+    "R12-SIMPLIFY-P04",
+    "R12-SIMPLIFY-P05",
+    "R12-SIMPLIFY-P06",
+    "R12-SIMPLIFY-P07",
+    "R12-SIMPLIFY-P08",
+    "R12-SIMPLIFY-P09",
+    "R12-SIMPLIFY-P10",
+    "R12-SIMPLIFY-P11",
+    "R12-SIMPLIFY-P12",
+    "R12-SIMPLIFY-P14",
+    "R12-SIMPLIFY-P15",
+    "R12-SIMPLIFY-P16",
+    "R12-SIMPLIFY-P17"
    ],
    "architect_note": "Production comments that contradict code or name dead references, and sentences over 40 words, in the card and the package (4388 merged into 4387). After the behaviour groups touching the same files, by hot-file order. 4 issues, 92 finding ids, size L; class tags I5, N-comment-style. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 11 (post-baseline): carries D14-s1-05 from the round-12 register at this seam. Revision 13: carries D5-s2-02, D5-s2-06, D5-s2-07, D5-s2-08, D5-s2-10, D5-s2-11, D5-s2-12, D5-s3-03, D5-s3-05, D5-s3-07, D5-s3-10 from the round-12 D5 register.",
    "adr": "ADR-R12-018",
@@ -13852,7 +13868,23 @@
     "R12-SEAM-modes-F",
     "R12-TEXT-act-wrong-first",
     "R12-GOV-ledger-tools",
-    "R12-SEAM-solver-tank-credit"
+    "R12-SEAM-solver-tank-credit",
+    "R12-SIMPLIFY-P01",
+    "R12-SIMPLIFY-P02",
+    "R12-SIMPLIFY-P03",
+    "R12-SIMPLIFY-P04",
+    "R12-SIMPLIFY-P05",
+    "R12-SIMPLIFY-P06",
+    "R12-SIMPLIFY-P07",
+    "R12-SIMPLIFY-P08",
+    "R12-SIMPLIFY-P09",
+    "R12-SIMPLIFY-P10",
+    "R12-SIMPLIFY-P11",
+    "R12-SIMPLIFY-P12",
+    "R12-SIMPLIFY-P14",
+    "R12-SIMPLIFY-P15",
+    "R12-SIMPLIFY-P16",
+    "R12-SIMPLIFY-P17"
    ],
    "architect_note": "Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). Holds the class roll-ups whose members span several groups: #4772 R12-N12-reset-scope, #4755 R12-N12-feature-ungated, #4753 R12-P8, #4751 R12-N-restore-race, #4750 R12-N-confounded-learner, #4749 R12-N12-scope-mismatch, #4746 R12-N-log-flood, #4745 R12-N-dead-input, #4743 R12-N-swallowed-failure, #4742 R12-N-no-expiry, #4736 R12-P1, #4734 R12-N-duplicated-rule, #4732 R12-P2; with round 11's handed class issue of the same class where one exists (#3762, #3784, #3748, #3757, #3787, #3744). It runs after every member group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518 on origin/main 7cb371d3e1) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). A member added by the finder phase is placed by R12-P3-REPLAN, which adds its group to this group's after edges. Revision 13: #4753 (R12-P8), #4734 (R12-N-duplicated-rule) and round 11's #3787 close in R12-CLASS-CLOSE-GOV instead. Revision 14: also closes #4761 (N-shared-config), #4767 (P7), #4740 (N-entity-metadata), #4763 and #3764 (N-stale-step-actuation).",
    "adr": "ADR-R12-029",
@@ -14147,7 +14179,8 @@
    "after": [
     "R12-NZONE-SCHEMA",
     "R12-SEAM-config-flow-input",
-    "R12-SEAM-config-validation"
+    "R12-SEAM-config-validation",
+    "R12-SIMPLIFY-P02"
    ],
    "architect_note": "Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-032 approved shape; Stage-B-ready for Round 13 One zone per room). Add the options-flow and setup-wizard zone-group editor in config_flow.py (assigning rooms from CONF_ROOM_TEMPERATURE_ENTITIES to indexed zone groups with emitter kind and floor-area or heat-loss shares while keeping the single-zone and two-zone quick toggle seamless), extend the hpo-suggest/1 schema in assistant.py and assistant_flow.py, update strings.json and translations/da.json, translations/de.json, translations/en.json, translations/fi.json, translations/nb.json, and translations/sv.json, and re-record tests/golden/config_flow.json. Keep the Stage B actuation binding slot in ADR-R12-032 schema-reserved and hidden from the Stage A wizard forms unless zero UX noise, so Round 13 Stage B exposes per-room climate and valve bindings without migrating stored entries (zero tests/structure_budgets.json raises). Do not touch coordinator.py.",
    "adr": "ADR-R12-032",
@@ -15424,6 +15457,344 @@
     "R12-MOVE-M3-DUPLICATION"
    ],
    "hot_files": []
+  },
+  {
+   "group": "R12-SIMPLIFY-P01",
+   "merged": {},
+   "severity": "high",
+   "seam": "learners",
+   "architect_note": "Phantom hot-water draw. Removal group P01 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: a plain 30-minute settle, no falling test (a5 py4-17). It is a fault: up to 0.55 to 1.01 K of draw nobody drew in single cells. Patch: none, two edits. A user loses: nothing. Holds about 9 lines and 2 branches today, by the parts' counts. Waits for: main now.",
+   "adr": "ADR-R12-054",
+   "design_owed": false,
+   "prework": {},
+   "findings": [],
+   "issues": [],
+   "size": "S",
+   "after": [],
+   "hot_files": []
+  },
+  {
+   "group": "R12-SIMPLIFY-P02",
+   "merged": {},
+   "severity": "medium",
+   "seam": "zones",
+   "architect_note": "Zone records and learner. Removal group P02 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: the actuation-slot field (a2 G2); the neighbour gate, the ordering test, the pair threshold and its list, and a doubled filter (a6 G4). Leave the separability gate. Patch: a2 removal-G2.patch; the rest are one-line cuts. A user loses: nothing; it must merge before R12-NZONE-CONFIG-FLOW, or a stored list may hold the key. Holds about 52 lines and 13 branches today, by the parts' counts. Waits for: D1; and before the setup flow. The seat starts on the head of batch D1 (handoff-wip/r12-batch-d1, at 32ae616b when this was written); its branch holds those commits, so it cannot merge before them. R12-NZONE-CONFIG-FLOW waits for it.",
+   "adr": "ADR-R12-054",
+   "design_owed": false,
+   "prework": {},
+   "findings": [],
+   "issues": [],
+   "size": "S",
+   "after": [],
+   "hot_files": []
+  },
+  {
+   "group": "R12-SIMPLIFY-P03",
+   "merged": {},
+   "severity": "medium",
+   "seam": "actuation",
+   "architect_note": "Hot-water run. Removal group P03 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: F-049, 053, 076 to 078 and 041; one flag for \"a charge runs\", one start rule. Patch: missing: the single flag; a6 arms/fall, latch, meanq. A user loses: nothing seen; 0.03 kWh where a charge crosses a step. Holds about 27 lines and 13 branches today, by the parts' counts. Waits for: F. On the live roster it also waits for R12-OWNER-POWER-SWITCH-ON-STOP, which is in batch F and has no row here.",
+   "adr": "ADR-R12-054",
+   "design_owed": false,
+   "prework": {},
+   "findings": [],
+   "issues": [],
+   "size": "S",
+   "after": [
+    "R12-SEAM-actuation-lifecycle",
+    "R12-SEAM-actuation-release-F",
+    "R12-SEAM-inputs-freshness-F",
+    "R12-SEAM-config-flow-input",
+    "R12-NZONE-LEARNER",
+    "R12-SEAM-money-tariff-F",
+    "R12-MOVE-M3-DUPLICATION",
+    "R12-MOVE-M2-SOLVE-PIPELINE",
+    "R12-SEAM-actuation-feedback",
+    "R12-SEAM-structure-counters-F",
+    "R12-MOVE-M5-CARD-SPLIT"
+   ],
+   "hot_files": [
+    "pump_arbiter.py"
+   ]
+  },
+  {
+   "group": "R12-SIMPLIFY-P04",
+   "merged": {},
+   "severity": "medium",
+   "seam": "actuation",
+   "architect_note": "Arbiter. Removal group P04 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: the resend, the late re-cut, two idle arms and two None tests; the served duty is leased once on every path. Patch: a4 logs/e1; missing: the lease. A user loses: a set-point the pump reset while off is written up to a minute later. Holds about 40 lines and 20 branches today, by the parts' counts. Waits for: F, then P03. On the live roster it also waits for R12-OWNER-POWER-SWITCH-ON-STOP, which is in batch F and has no row here.",
+   "adr": "ADR-R12-054",
+   "design_owed": false,
+   "prework": {},
+   "findings": [],
+   "issues": [],
+   "size": "S",
+   "after": [
+    "R12-SEAM-actuation-lifecycle",
+    "R12-SEAM-actuation-release-F",
+    "R12-SEAM-inputs-freshness-F",
+    "R12-SEAM-config-flow-input",
+    "R12-NZONE-LEARNER",
+    "R12-SEAM-money-tariff-F",
+    "R12-MOVE-M3-DUPLICATION",
+    "R12-MOVE-M2-SOLVE-PIPELINE",
+    "R12-SEAM-actuation-feedback",
+    "R12-SEAM-structure-counters-F",
+    "R12-MOVE-M5-CARD-SPLIT",
+    "R12-SIMPLIFY-P03"
+   ],
+   "hot_files": [
+    "pump_arbiter.py",
+    "coordinator.py"
+   ]
+  },
+  {
+   "group": "R12-SIMPLIFY-P05",
+   "merged": {},
+   "severity": "medium",
+   "seam": "store",
+   "architect_note": "Stored data and worker pipe. Removal group P05 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: the reply size cap and two arms without a descriptor; the incomplete-row test becomes a filter where rows are read; draw rows ahead of the clock are dropped by their owner. Leave the zone_loss keys. Patch: a4 logs/e1; the filter in logs/stored_data. A user loses: nothing. Holds about 45 lines and 12 branches today, by the parts' counts. Waits for: D1. The seat starts on the head of batch D1 (handoff-wip/r12-batch-d1, at 32ae616b when this was written); its branch holds those commits, so it cannot merge before them.",
+   "adr": "ADR-R12-054",
+   "design_owed": false,
+   "prework": {},
+   "findings": [],
+   "issues": [],
+   "size": "S",
+   "after": [],
+   "hot_files": []
+  },
+  {
+   "group": "R12-SIMPLIFY-P06",
+   "merged": {},
+   "severity": "medium",
+   "seam": "learners",
+   "architect_note": "Experiment gate and cycle length. Removal group P06 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: three terms and the skip arm (a3 R1); the seed comes from the plant; one longest-cycle rule; predict over the interval in force. Patch: a3 exact/takeout.diff for the terms. A user loses: nothing; a 60-minute install gets its pairs back. Holds about 50 lines and 15 branches today, by the parts' counts. Waits for: D1 and P07.",
+   "adr": "ADR-R12-054",
+   "design_owed": false,
+   "prework": {},
+   "findings": [],
+   "issues": [],
+   "size": "M",
+   "after": [
+    "R12-SEAM-actuation-lifecycle",
+    "R12-SEAM-actuation-release-F",
+    "R12-SEAM-inputs-freshness-F",
+    "R12-SEAM-config-flow-input",
+    "R12-NZONE-LEARNER",
+    "R12-SEAM-money-tariff-F",
+    "R12-MOVE-M3-DUPLICATION",
+    "R12-SIMPLIFY-P07"
+   ],
+   "hot_files": [
+    "coordinator.py"
+   ]
+  },
+  {
+   "group": "R12-SIMPLIFY-P07",
+   "merged": {},
+   "severity": "medium",
+   "seam": "money",
+   "architect_note": "Grid fee and ledger. Removal group P07 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: a walk over minutes in place of the coverage helpers, first and last minute weighed by overlap; one answer for an unreadable fee; rounding arms, keeping the test for no value. Patch: a1 removal-small-guards.patch in part; missing: the walk. A user loses: nothing; the shown price and the plan agree when a fee cannot be read. Holds about 90 lines and 35 branches today, by the parts' counts. Waits for: main now.",
+   "adr": "ADR-R12-054",
+   "design_owed": false,
+   "prework": {},
+   "findings": [],
+   "issues": [],
+   "size": "M",
+   "after": [],
+   "hot_files": [
+    "coordinator.py"
+   ]
+  },
+  {
+   "group": "R12-SIMPLIFY-P08",
+   "merged": {},
+   "severity": "medium",
+   "seam": "solver",
+   "architect_note": "Batch D solver. Removal group P08 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: the known build, the walk to the shortfall, the work limit, the start anchor, the second memo (W1), forms for old digits; one continuation. Patch: a7 apply_cuts.py for about a third. A user loses: nothing. Holds about 140 lines and 20 branches today, by the parts' counts. Waits for: D2. The seat starts on the head of batch D2 (handoff-wip/r12-batch-d-checks, at 4a44a6f3 when this was written); its branch holds those commits, so it cannot merge before them.",
+   "adr": "ADR-R12-054",
+   "design_owed": false,
+   "prework": {},
+   "findings": [],
+   "issues": [],
+   "size": "M",
+   "after": [],
+   "hot_files": [
+    "optimizer.py"
+   ]
+  },
+  {
+   "group": "R12-SIMPLIFY-P09",
+   "merged": {},
+   "severity": "medium",
+   "seam": "solver",
+   "architect_note": "Solver leftovers. Removal group P09 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: M01, M03, M05b, M08, M11, M15, M22, the COP column cache and the zero sleep; one shortfall reading. Leave run_once. Patch: the arms in a1 bench5.py spell each edit. A user loses: nothing. Holds about 95 lines and 17 branches today, by the parts' counts. Waits for: P08. The seat starts on the handoff head of P08; its branch holds those commits, so it cannot merge before them.",
+   "adr": "ADR-R12-054",
+   "design_owed": false,
+   "prework": {},
+   "findings": [],
+   "issues": [],
+   "size": "M",
+   "after": [
+    "R12-SIMPLIFY-P08"
+   ],
+   "hot_files": [
+    "optimizer.py"
+   ]
+  },
+  {
+   "group": "R12-SIMPLIFY-P10",
+   "merged": {},
+   "severity": "medium",
+   "seam": "money",
+   "architect_note": "Peak tariff. Removal group P10 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: exact in the score, smooth in the descents; M30. Patch: a1 arm exact_score. A user loses: nothing certain, see the proof. Holds about 25 lines and 4 branches today, by the parts' counts. Waits for: D2.",
+   "adr": "ADR-R12-054",
+   "design_owed": false,
+   "prework": {},
+   "findings": [],
+   "issues": [],
+   "size": "S",
+   "after": [
+    "R12-SEAM-solver-objective",
+    "R12-SEAM-solver-tank-credit",
+    "R12-NZONE-SOLVER"
+   ],
+   "hot_files": []
+  },
+  {
+   "group": "R12-SIMPLIFY-P11",
+   "merged": {},
+   "severity": "medium",
+   "seam": "plant",
+   "architect_note": "Plant model. Removal group P11 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: idle tests and defaults, one store law, the tank law, the buffer question as a property (a1 M14). Patch: a2 removal-G1.patch, removal-G3.patch, plus the fully-metered test and the scalar wood share. A user loses: nothing. Holds about 55 lines and 38 branches today, by the parts' counts. Waits for: D2. The seat starts on the head of batch D2 (handoff-wip/r12-batch-d-checks, at 4a44a6f3 when this was written); its branch holds those commits, so it cannot merge before them. Stop dates: seat started by 2026-12-28T06:00Z, handoff by 2026-12-29T02:00Z, merged by 2026-12-29T18:00Z. If one is missed, the group goes to round 13 the same day and its edges into R12-TEXT-comments-production and R12-CLASS-CLOSE-PRODUCT are dropped, without a new plan.",
+   "adr": "ADR-R12-054",
+   "design_owed": false,
+   "prework": {},
+   "findings": [],
+   "issues": [],
+   "size": "M",
+   "after": [],
+   "hot_files": [
+    "thermal_model.py"
+   ]
+  },
+  {
+   "group": "R12-SIMPLIFY-P12",
+   "merged": {},
+   "severity": "medium",
+   "seam": "actuation",
+   "architect_note": "Power switch. Removal group P12 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: one rule for when a hold is over, one stop hook, one closing test, names carried by the registration. Patch: missing. A user loses: nothing; scenarios 8 and 9 of a6 come right. Holds about 36 lines and 9 branches today, by the parts' counts. Waits for: F. On the live roster it also waits for R12-OWNER-POWER-SWITCH-ON-STOP, which is in batch F and has no row here.",
+   "adr": "ADR-R12-054",
+   "design_owed": false,
+   "prework": {},
+   "findings": [],
+   "issues": [],
+   "size": "S",
+   "after": [
+    "R12-SEAM-actuation-lifecycle",
+    "R12-SEAM-actuation-release-F",
+    "R12-SEAM-inputs-freshness-F",
+    "R12-SEAM-config-flow-input",
+    "R12-NZONE-LEARNER",
+    "R12-SEAM-money-tariff-F",
+    "R12-MOVE-M3-DUPLICATION",
+    "R12-MOVE-M2-SOLVE-PIPELINE",
+    "R12-SEAM-actuation-feedback",
+    "R12-SEAM-structure-counters-F",
+    "R12-MOVE-M5-CARD-SPLIT"
+   ],
+   "hot_files": []
+  },
+  {
+   "group": "R12-SIMPLIFY-P14",
+   "merged": {},
+   "severity": "medium",
+   "seam": "config",
+   "architect_note": "Setup and services. Removal group P14 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: copies held once; the default of the debug button; an entity helper that keeps its inputs. Patch: a5 patches/P2, P5 and removals.patch in part. A user loses: the debug button can be used after a collection starts later. Holds about 170 lines and 38 branches today, by the parts' counts. Waits for: the setup flow. The seat starts on the head of the setup flow (handoff/r12-fix-nzone-config-flow-r3, at 3c0fa556 when this was written); its branch holds those commits, so it cannot merge before them. Stop dates: seat started by 2026-12-28T06:00Z, handoff by 2026-12-29T02:00Z, merged by 2026-12-29T18:00Z. If one is missed, the group goes to round 13 the same day and its edges into R12-TEXT-comments-production and R12-CLASS-CLOSE-PRODUCT are dropped, without a new plan.",
+   "adr": "ADR-R12-054",
+   "design_owed": false,
+   "prework": {},
+   "findings": [],
+   "issues": [],
+   "size": "M",
+   "after": [],
+   "hot_files": [
+    "config_flow.py"
+   ]
+  },
+  {
+   "group": "R12-SIMPLIFY-P15",
+   "merged": {},
+   "severity": "medium",
+   "seam": "plan record",
+   "architect_note": "Plan record. Removal group P15 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: encode once and validate with the reader; one tolerance; duty written once; a new check for the quiet-window floor (a5 py4-62, a3 Q-FLOOR). Patch: missing. A user loses: nothing. Holds about 75 lines and 40 branches today, by the parts' counts. Waits for: main now.",
+   "adr": "ADR-R12-054",
+   "design_owed": false,
+   "prework": {},
+   "findings": [],
+   "issues": [],
+   "size": "M",
+   "after": [],
+   "hot_files": []
+  },
+  {
+   "group": "R12-SIMPLIFY-P16",
+   "merged": {},
+   "severity": "medium",
+   "seam": "card",
+   "architect_note": "Card lists. Removal group P16 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: rows and texts held once; a stored day end of 0 read as 24 once. The card outside the process view, and two rows of the fuse advisor. Patch: missing. A user loses: nothing. Holds about 80 lines and 28 branches today, by the parts' counts. Waits for: F. On the live roster it also waits for R12-OWNER-POWER-SWITCH-ON-STOP, which is in batch F and has no row here.",
+   "adr": "ADR-R12-054",
+   "design_owed": false,
+   "prework": {},
+   "findings": [],
+   "issues": [],
+   "size": "M",
+   "after": [
+    "R12-SEAM-actuation-lifecycle",
+    "R12-SEAM-actuation-release-F",
+    "R12-SEAM-inputs-freshness-F",
+    "R12-SEAM-config-flow-input",
+    "R12-NZONE-LEARNER",
+    "R12-SEAM-money-tariff-F",
+    "R12-MOVE-M3-DUPLICATION",
+    "R12-MOVE-M2-SOLVE-PIPELINE",
+    "R12-SEAM-actuation-feedback",
+    "R12-SEAM-structure-counters-F",
+    "R12-MOVE-M5-CARD-SPLIT"
+   ],
+   "hot_files": [
+    "heatpump-optimizer-card.js"
+   ]
+  },
+  {
+   "group": "R12-SIMPLIFY-P17",
+   "merged": {},
+   "severity": "medium",
+   "seam": "card",
+   "architect_note": "Process view. Removal group P17 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: dead parts, then the 133 routing parts, then one split rule and one shape rule, the backend's plan for both inlet answers, a pipe table for the 18 drawn rows. Patch: a5 removals.patch, routing_table_reduced.patch. A user loses: a frame round one pump and a figure that always reads 0.00. Holds about 630 lines and 190 branches today, by the parts' counts. Waits for: P16 and the owner's word on the pictures; last and alone in the card. It starts only when tvofi has seen pictures before and after.",
+   "adr": "ADR-R12-054",
+   "design_owed": false,
+   "prework": {},
+   "findings": [],
+   "issues": [],
+   "size": "L",
+   "after": [
+    "R12-SEAM-actuation-lifecycle",
+    "R12-SEAM-actuation-release-F",
+    "R12-SEAM-inputs-freshness-F",
+    "R12-SEAM-config-flow-input",
+    "R12-NZONE-LEARNER",
+    "R12-SEAM-money-tariff-F",
+    "R12-MOVE-M3-DUPLICATION",
+    "R12-MOVE-M2-SOLVE-PIPELINE",
+    "R12-SEAM-actuation-feedback",
+    "R12-SEAM-structure-counters-F",
+    "R12-MOVE-M5-CARD-SPLIT",
+    "R12-SIMPLIFY-P16"
+   ],
+   "hot_files": [
+    "heatpump-optimizer-card.js"
+   ]
   }
  ],
  "moves": [
@@ -15961,6 +16332,134 @@
    "dS": 0.0,
    "dS_status": "a defect fix (#4897 merged, #4913 open); no scored change claimed",
    "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
+  },
+  {
+   "group": "R12-SIMPLIFY-P01",
+   "adr": "ADR-R12-054",
+   "metrics": {},
+   "dS": 0,
+   "dS_status": "not predicted: the judge took no architecture score; the fixer reads it before and after",
+   "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
+  },
+  {
+   "group": "R12-SIMPLIFY-P02",
+   "adr": "ADR-R12-054",
+   "metrics": {},
+   "dS": 0,
+   "dS_status": "not predicted: the judge took no architecture score; the fixer reads it before and after",
+   "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
+  },
+  {
+   "group": "R12-SIMPLIFY-P03",
+   "adr": "ADR-R12-054",
+   "metrics": {},
+   "dS": 0,
+   "dS_status": "not predicted: the judge took no architecture score; the fixer reads it before and after",
+   "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
+  },
+  {
+   "group": "R12-SIMPLIFY-P04",
+   "adr": "ADR-R12-054",
+   "metrics": {},
+   "dS": 0,
+   "dS_status": "not predicted: the judge took no architecture score; the fixer reads it before and after",
+   "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
+  },
+  {
+   "group": "R12-SIMPLIFY-P05",
+   "adr": "ADR-R12-054",
+   "metrics": {},
+   "dS": 0,
+   "dS_status": "not predicted: the judge took no architecture score; the fixer reads it before and after",
+   "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
+  },
+  {
+   "group": "R12-SIMPLIFY-P06",
+   "adr": "ADR-R12-054",
+   "metrics": {},
+   "dS": 0,
+   "dS_status": "not predicted: the judge took no architecture score; the fixer reads it before and after",
+   "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
+  },
+  {
+   "group": "R12-SIMPLIFY-P07",
+   "adr": "ADR-R12-054",
+   "metrics": {},
+   "dS": 0,
+   "dS_status": "not predicted: the judge took no architecture score; the fixer reads it before and after",
+   "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
+  },
+  {
+   "group": "R12-SIMPLIFY-P08",
+   "adr": "ADR-R12-054",
+   "metrics": {},
+   "dS": 0,
+   "dS_status": "not predicted: the judge took no architecture score; the fixer reads it before and after",
+   "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
+  },
+  {
+   "group": "R12-SIMPLIFY-P09",
+   "adr": "ADR-R12-054",
+   "metrics": {},
+   "dS": 0,
+   "dS_status": "not predicted: the judge took no architecture score; the fixer reads it before and after",
+   "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
+  },
+  {
+   "group": "R12-SIMPLIFY-P10",
+   "adr": "ADR-R12-054",
+   "metrics": {},
+   "dS": 0,
+   "dS_status": "not predicted: the judge took no architecture score; the fixer reads it before and after",
+   "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
+  },
+  {
+   "group": "R12-SIMPLIFY-P11",
+   "adr": "ADR-R12-054",
+   "metrics": {},
+   "dS": 0,
+   "dS_status": "not predicted: the judge took no architecture score; the fixer reads it before and after",
+   "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
+  },
+  {
+   "group": "R12-SIMPLIFY-P12",
+   "adr": "ADR-R12-054",
+   "metrics": {},
+   "dS": 0,
+   "dS_status": "not predicted: the judge took no architecture score; the fixer reads it before and after",
+   "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
+  },
+  {
+   "group": "R12-SIMPLIFY-P14",
+   "adr": "ADR-R12-054",
+   "metrics": {},
+   "dS": 0,
+   "dS_status": "not predicted: the judge took no architecture score; the fixer reads it before and after",
+   "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
+  },
+  {
+   "group": "R12-SIMPLIFY-P15",
+   "adr": "ADR-R12-054",
+   "metrics": {},
+   "dS": 0,
+   "dS_status": "not predicted: the judge took no architecture score; the fixer reads it before and after",
+   "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
+  },
+  {
+   "group": "R12-SIMPLIFY-P16",
+   "adr": "ADR-R12-054",
+   "metrics": {},
+   "dS": 0,
+   "dS_status": "not predicted: the judge took no architecture score; the fixer reads it before and after",
+   "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
+  },
+  {
+   "group": "R12-SIMPLIFY-P17",
+   "adr": "ADR-R12-054",
+   "metrics": {},
+   "dS": 0,
+   "dS_status": "not predicted: the judge took no architecture score; the fixer reads it before and after",
+   "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
   }
  ],
  "projected_dS": 27.04,
@@ -15987,7 +16486,7 @@
   },
   "pin": {
    "roster_path": "dev/audit/rounds/round12/plan/r11/wave-r12-groups.json",
-   "roster_blob": "93a86dd936153378a9f3ed3b4ef8cc4f8cfd1c0e",
+   "roster_blob": "ad383c046e72a0664db5265cf652931ad4eb8c60",
    "start": "2026-12-24T15:00:00Z",
    "durations_blob": "d6ece5958f6b8f3e720ae3cf6faba16574294176"
   },
@@ -17454,6 +17953,70 @@
    "R12-MOVE-M6-SOLVE-FRAME": {
     "rank": 2,
     "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-SIMPLIFY-P01": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-SIMPLIFY-P02": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-SIMPLIFY-P03": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-SIMPLIFY-P04": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-SIMPLIFY-P05": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-SIMPLIFY-P06": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-SIMPLIFY-P07": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-SIMPLIFY-P08": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-SIMPLIFY-P09": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-SIMPLIFY-P10": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-SIMPLIFY-P11": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-SIMPLIFY-P12": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-SIMPLIFY-P14": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-SIMPLIFY-P15": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-SIMPLIFY-P16": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-SIMPLIFY-P17": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
    }
   },
   "edges": [
@@ -18706,11 +19269,386 @@
     "from": "R12-TEXT-verify-strings",
     "to": "R12-SEAM-store",
     "adr": "ADR-R12-003"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-SIMPLIFY-P01",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-SIMPLIFY-P02",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-SIMPLIFY-P03",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-SIMPLIFY-P04",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-SIMPLIFY-P05",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-SIMPLIFY-P06",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-SIMPLIFY-P07",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-SIMPLIFY-P08",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-SIMPLIFY-P09",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-SIMPLIFY-P10",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-SIMPLIFY-P11",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-SIMPLIFY-P12",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-SIMPLIFY-P14",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-SIMPLIFY-P15",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-SIMPLIFY-P16",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-SIMPLIFY-P17",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-PRODUCT",
+    "to": "R12-SIMPLIFY-P01",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-PRODUCT",
+    "to": "R12-SIMPLIFY-P02",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-PRODUCT",
+    "to": "R12-SIMPLIFY-P03",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-PRODUCT",
+    "to": "R12-SIMPLIFY-P04",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-PRODUCT",
+    "to": "R12-SIMPLIFY-P05",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-PRODUCT",
+    "to": "R12-SIMPLIFY-P06",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-PRODUCT",
+    "to": "R12-SIMPLIFY-P07",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-PRODUCT",
+    "to": "R12-SIMPLIFY-P08",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-PRODUCT",
+    "to": "R12-SIMPLIFY-P09",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-PRODUCT",
+    "to": "R12-SIMPLIFY-P10",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-PRODUCT",
+    "to": "R12-SIMPLIFY-P11",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-PRODUCT",
+    "to": "R12-SIMPLIFY-P12",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-PRODUCT",
+    "to": "R12-SIMPLIFY-P14",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-PRODUCT",
+    "to": "R12-SIMPLIFY-P15",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-PRODUCT",
+    "to": "R12-SIMPLIFY-P16",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-PRODUCT",
+    "to": "R12-SIMPLIFY-P17",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-MOVE-M4-OPTIONS-SCHEMA",
+    "to": "R12-SIMPLIFY-P02",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-card",
+    "to": "R12-SIMPLIFY-P02",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-SIMPLIFY-P01",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-SIMPLIFY-P02",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-SIMPLIFY-P03",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-SIMPLIFY-P04",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-SIMPLIFY-P05",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-SIMPLIFY-P06",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-SIMPLIFY-P07",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-SIMPLIFY-P08",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-SIMPLIFY-P09",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-SIMPLIFY-P10",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-SIMPLIFY-P11",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-SIMPLIFY-P12",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-SIMPLIFY-P14",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-SIMPLIFY-P15",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-SIMPLIFY-P16",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-SIMPLIFY-P17",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-comments-tests",
+    "to": "R12-SIMPLIFY-P02",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-SIMPLIFY-P02",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-SIMPLIFY-P02",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-SIMPLIFY-P02",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-tests-readme",
+    "to": "R12-SIMPLIFY-P02",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-verify-card",
+    "to": "R12-SIMPLIFY-P02",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-SIMPLIFY-P01",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-SIMPLIFY-P02",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-SIMPLIFY-P03",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-SIMPLIFY-P04",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-SIMPLIFY-P05",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-SIMPLIFY-P06",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-SIMPLIFY-P07",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-SIMPLIFY-P08",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-SIMPLIFY-P09",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-SIMPLIFY-P10",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-SIMPLIFY-P11",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-SIMPLIFY-P12",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-SIMPLIFY-P14",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-SIMPLIFY-P15",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-SIMPLIFY-P16",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-SIMPLIFY-P17",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-verify-dev",
+    "to": "R12-SIMPLIFY-P02",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-verify-docs",
+    "to": "R12-SIMPLIFY-P02",
+    "adr": "ADR-R12-054"
+   },
+   {
+    "from": "R12-TEXT-verify-strings",
+    "to": "R12-SIMPLIFY-P02",
+    "adr": "ADR-R12-054"
    }
   ],
   "dispositions": {}
  },
- "revision": 15,
+ "revision": 16,
  "finder_phase": {
   "replan_group": "R12-P3-REPLAN",
   "reserve": {
