@@ -18,3 +18,4 @@
 1798207466 HALT ciproxy/d2-abl-cycle2 stays as the box published it, 3d101bc38062
 1798207466 DONE STOPPED: First push the cyc-*.jsonl and whatever d2_late/out holds to your result ref, then end now.
 1798207490 CKPT STOP honoured: stopped result pushed to ciproxy/d2-abl-cycle2 (VERDICT: INCOMPLETE (stopped)) snapshot e0c248f1bb81
+1798207494 DONE stopped: partial result published, no PASS
