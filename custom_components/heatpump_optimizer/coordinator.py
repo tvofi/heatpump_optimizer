@@ -3246,14 +3246,16 @@ def _space_pump_to_drive(coord: Any) -> str | None:
 
 def _space_facts(coord: Any, now: datetime) -> circulation.SpaceFacts:
     """This pass's facts for the space pump (``circulation.async_drive_space``)."""
-    ctx, health, listed, freezes = _ctx_of(coord), coord._input_health, rooms.readings_of(coord), _freeze_facts(coord)
-    live = health.live if health is not None else lambda _key: None
+    ctx, health, listed, freezes = _ctx_of(coord), coord._input_health or InputHealth(), rooms.readings_of(coord), _freeze_facts(coord)
+    config, params, state, read_rails = ctx._config, ctx._thermal_params, ctx._current_state, None
+    if pump_schedule.tank_between(params, config):
+        read_rails = coord._floor_rails(now, listed, pump_schedule.read_zones(state, health, listed, params.two_floors))
     return circulation.SpaceFacts(
-        now=now, result=coord._optimization_result, action=coord._current_action or {}, params=ctx._thermal_params,
-        opt_config=ctx._opt_config, state=ctx._current_state, away_state=coord._away_state, listed=listed, live=live,
-        holidays=away_mode.holiday_dates(coord.hass, ctx._config.holiday_calendar_entity, now),
-        rails_of=functools.partial(coord._floor_rails, now, listed), fired=freezes.external_heat,
-        outdoor_c=live(CONF_OUTDOOR_TEMP_ENTITY) if ctx._config.outdoor_temp_entity else forecast_outdoor_now(coord._weather_forecast, now),
+        now=now, result=coord._optimization_result, action=coord._current_action or {}, params=params, opt_config=ctx._opt_config,
+        away_state=coord._away_state, holidays=away_mode.holiday_dates(coord.hass, config.holiday_calendar_entity, now), listed=listed,
+        rails=coord._floor_rails(now, listed), read_rails=read_rails, outdoor_temp=state.outdoor_temperature,
+        outdoor_c=health.live(CONF_OUTDOOR_TEMP_ENTITY) if config.outdoor_temp_entity else forecast_outdoor_now(coord._weather_forecast, now),
+        fired_c=pump_schedule.fired_store_c(params, config, health, freezes.external_heat),
         overridden=coord._mode not in SOLVING_MODES or boost.space_boost_active(coord, now) or fault_hold.held(coord.entry)
         or freezes.hybrid_source)
 

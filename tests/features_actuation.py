@@ -7435,6 +7435,7 @@ from heatpump_optimizer import circulation as _ts_circ  # noqa: E402
 from heatpump_optimizer import coordinator as _ts_cm  # noqa: E402
 from heatpump_optimizer import off_restore as _ts_or  # noqa: E402
 from heatpump_optimizer import pump_schedule as _ts_ps  # noqa: E402
+from heatpump_optimizer.inputs import InputHealth as _TS_Health, InputReading as _TS_Reading  # noqa: E402
 from heatpump_optimizer.optimizer import OptimizationConfig as _TS_Cfg  # noqa: E402
 from heatpump_optimizer.rooms import RoomReading as _TS_Room  # noqa: E402
 from heatpump_optimizer.thermal_model import ThermalParameters as _TS_Params, ThermalState as _TS_State  # noqa: E402
@@ -7512,14 +7513,21 @@ _ts_tank = {
     "combi store": _ts_ps.tank_between(_ts_combi, _ts_entered), "zone groups": _ts_ps.tank_between(_ts_replace(_ts_p, zone_groups=(_ts_group,)), _ts_entered)}
 R.check("a tank is proven by a throttling valve and an entered volume of 100 L or more, never a combi store or zone groups",
         _ts_combi.combi_tank_active and _ts_tank == {k: k in ("valve and tank", "100 L") for k in _ts_tank}, f"{_ts_tank}")
-_ts_live = {"wood_tank_top_entity": 71.0, "buffer_tank_temp_entity": 55.0}.get
+
+
+def _ts_health(**read):
+    """The cycle's readings: each key at its value, or unavailable at None."""
+    return _TS_Health({k: _TS_Reading(k, f"sensor.{k}", v, problem=None if v is not None else "unavailable") for k, v in read.items()})
+
+
+_ts_live = _ts_health(wood_tank_top_entity=71.0, buffer_tank_temp_entity=55.0)
 _ts_wood = _ts_replace(_ts_p, wood_tank_configured=True)
 _ts_fired = {
     "no fire": _ts_ps.fired_store_c(_ts_p, {}, _ts_live, False), "fire into the buffer": _ts_ps.fired_store_c(_ts_p, {"wood_furnace_enabled": True}, _ts_live, False),
     "fire into its tank": _ts_ps.fired_store_c(_ts_wood, {"wood_furnace_enabled": True}, _ts_live, False),
     "outside source": _ts_ps.fired_store_c(_ts_p, {"wood_furnace_enabled": False, "external_heat_entity": "sensor.flue"}, _ts_live, False),
     "detected": _ts_ps.fired_store_c(_ts_p, {"wood_furnace_enabled": False}, _ts_live, True),
-    "unread": _ts_ps.fired_store_c(_ts_wood, {"wood_furnace_enabled": True}, {}.get, False)}
+    "unread": _ts_ps.fired_store_c(_ts_wood, {"wood_furnace_enabled": True}, _ts_health(wood_tank_top_entity=None), False)}
 R.check("the tank line reads the store that a fire or an outside source warms: the wood tank's top, else the buffer; with neither, none",
         _ts_fired == {"no fire": -_ts_math.inf, "fire into the buffer": 55.0, "fire into its tank": 71.0, "outside source": 55.0,
                       "detected": 55.0, "unread": None}, f"{_ts_fired}")
@@ -7528,7 +7536,7 @@ _ts_two = _ts_replace(_ts_p, two_zone_enabled=True)
 
 
 def _ts_zones(*read, params=_ts_two, listed=()):
-    seen = _ts_ps.read_zones(_ts_state, {k: 1.0 for k in read}.get, listed, params.two_floors)
+    seen = _ts_ps.read_zones(_ts_state, _ts_health(**dict.fromkeys(read, 1.0)), listed, params.two_floors)
     return [t for t, _floor in _ts_ps.floor_rails(params, seen, (20.0,), listed)]
 
 

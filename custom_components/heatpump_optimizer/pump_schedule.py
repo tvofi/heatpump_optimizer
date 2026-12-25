@@ -26,7 +26,7 @@ transitions, and only for entities the user explicitly configured.
 from __future__ import annotations
 
 import math
-from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import date, datetime
 from typing import Any
@@ -38,6 +38,7 @@ from .const import (
 from .dhw_schedule import Window, hour_in_windows, hours_until_next_window, windows_in_force
 from .drift import utc_elapsed_seconds
 from .entry_config import EntryConfig
+from .inputs import InputHealth
 from .rooms import RoomReading, measured_c, usable_c
 from .thermal_model import ThermalParameters, ThermalState, channel_heating_steps
 from .wood_fuel import wood_furnace_on
@@ -169,12 +170,12 @@ def tank_between(params: ThermalParameters, config: Mapping[str, Any]) -> bool:
 
 
 def read_zones(
-    state: ThermalState, live: Callable[[str], float | None], rooms: Sequence[RoomReading], two_floors: bool,
+    state: ThermalState, health: InputHealth, rooms: Sequence[RoomReading], two_floors: bool,
 ) -> ThermalState:
     """``state`` with every zone no thermometer reads this cycle at None, which :func:`floor_rails`
-    leaves out: a held or a planned temperature is no reason to stop a pump. ``live``: a key's reading, or None."""
-    house = live(CONF_INDOOR_TEMP_ENTITY) is not None or measured_c(rooms, two_floors) is not None
-    lower = live(CONF_LOWER_FLOOR_TEMP_ENTITY) is not None
+    leaves out: a held or a planned temperature is no reason to stop a pump."""
+    house = health.live(CONF_INDOOR_TEMP_ENTITY) is not None or measured_c(rooms, two_floors) is not None
+    lower = health.live(CONF_LOWER_FLOOR_TEMP_ENTITY) is not None
     unread: Any = None
     return replace(state, room_temperature=state.room_temperature if house else unread,
                    upper_floor_temperature=state.upper_floor_temperature if house else unread,
@@ -182,7 +183,7 @@ def read_zones(
 
 
 def fired_store_c(
-    params: ThermalParameters, config: Mapping[str, Any], live: Callable[[str], float | None], fired: bool,
+    params: ThermalParameters, config: Mapping[str, Any], health: InputHealth, fired: bool,
 ) -> float | None:
     """The top of the store that heat the optimizer does not command warms, °C, for :class:`TankHouse`.
 
@@ -190,7 +191,7 @@ def fired_store_c(
     where there is one, else the buffer. The heat pump stops itself, so no fire is no store."""
     if not (fired or wood_furnace_on(config) or EntryConfig.from_mapping(config).external_heat_entity):
         return -math.inf
-    return live(CONF_WOOD_TANK_TOP_ENTITY if params.wood_tank_configured else CONF_BUFFER_TANK_TEMP_ENTITY)
+    return health.live(CONF_WOOD_TANK_TOP_ENTITY if params.wood_tank_configured else CONF_BUFFER_TANK_TEMP_ENTITY)
 
 
 @dataclass(frozen=True)

@@ -28,10 +28,10 @@ so the restore reaches it with no coordinator.
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
 
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP
@@ -41,6 +41,10 @@ from . import away, off_restore, pump_schedule, rooms
 from .entry_config import EntryConfig
 from .inputs import delivers_to
 from .learning_freeze import PUMP_MIXED, PUMP_STILL
+
+if TYPE_CHECKING:
+    from .optimizer import OptimizationConfig, OptimizationResult
+    from .thermal_model import ThermalParameters
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -123,43 +127,41 @@ class SpaceFacts:
     """What one pass decides the space pump on, gathered by the coordinator."""
 
     now: datetime
-    result: Any
+    result: OptimizationResult | None
     action: Mapping[str, Any]
-    params: Any
-    opt_config: Any
-    state: Any
-    away_state: Any
+    params: ThermalParameters
+    opt_config: OptimizationConfig
+    away_state: away.AwayState
     holidays: frozenset[date]
     listed: Sequence[rooms.RoomReading]
-    #: the zones beside their floors now, or those of a state handed in (``pump_schedule.floor_rails``)
-    rails_of: Callable[..., list[tuple[float, float]]]
-    #: a configured reading's value this cycle, None unread (``InputHealth.live``)
-    live: Callable[[str], float | None]
+    #: the zones beside their floors (``pump_schedule.floor_rails``)
+    rails: Sequence[tuple[float, float]]
+    #: the same of the zones a thermometer reads; None where no tank is proven to stand between
+    read_rails: Sequence[tuple[float, float]] | None
+    #: the state's outdoor temperature, which today's rule reads, and the one read or forecast for now
+    outdoor_temp: float | None
     outdoor_c: float | None
+    #: the top of the store that outside heat warms (``pump_schedule.fired_store_c``)
+    fired_c: float | None
     #: boost, a fixed mode, a fault hold or a second source heating: the plan does not decide
     overridden: bool
-    #: outside heat is detected now
-    fired: bool
 
 
-def _house(config: Any, space: SpaceFacts) -> pump_schedule.TankHouse:
+def _house(space: SpaceFacts, read_rails: Sequence[tuple[float, float]]) -> pump_schedule.TankHouse:
     top_c, target_c = away.delivered_band(space.opt_config, space.away_state, space.now, space.holidays)
     return pump_schedule.TankHouse(
         allowed=not space.overridden and bool(space.result is not None and space.result.power_schedule),
-        rails=space.rails_of(pump_schedule.read_zones(space.state, space.live, space.listed, space.params.two_floors)),
-        top_c=top_c, target_c=max(target_c, rooms.highest_target_c(space.listed, top_c)), outdoor_c=space.outdoor_c,
-        fired_c=pump_schedule.fired_store_c(space.params, config, space.live, space.fired),
-        ceiling_c=space.params.buffer_max_temp)
+        rails=read_rails, top_c=top_c, target_c=max(target_c, rooms.highest_target_c(space.listed, top_c)), outdoor_c=space.outdoor_c,
+        fired_c=space.fired_c, ceiling_c=space.params.buffer_max_temp)
 
 
 async def async_drive_space(hass: HomeAssistant, entry: Any, config: Any, space: SpaceFacts) -> None:
     """The space pump's command: today's answer, less the stop a proven tank adds (``pump_schedule``)."""
     held = _standing(entry)
     on, reason = pump_schedule.space_pump_follows(
-        space.result, space.action, space.now, space.opt_config.dt_hours, space.rails_of(),
-        space.state.outdoor_temperature)
-    held.tank = pump_schedule.tank_stop(_house(config, space), held.tank, space.now) \
-        if pump_schedule.tank_between(space.params, config) else pump_schedule.TankStop()
+        space.result, space.action, space.now, space.opt_config.dt_hours, space.rails, space.outdoor_temp)
+    held.tank = pump_schedule.TankStop() if space.read_rails is None else pump_schedule.tank_stop(
+        _house(space, space.read_rails), held.tank, space.now)
     held.alone = on and held.tank.holds
     if held.alone:
         on, reason = False, "the rooms are warm; the heat stays in the tank"
