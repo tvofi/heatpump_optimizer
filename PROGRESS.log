@@ -6,3 +6,4 @@
 1798162116 CKPT floor arm attempt 1 ran without libturbojpeg (apt name miss); re-running floor arm 2025.6.0 after install snapshot 6202d74905ac
 1798162216 CKPT floor arm 2025.6.0 finished (a4 and blocking control ok; hb:positive_control, run:exit_status red; log:no_worker_exit red on rerun); stable arm 2026.12.3 started on py3.14 snapshot 56ffb38f1b4d
 1798162386 CKPT RESULT published to ciproxy/batchc-2d960d09-nightly-r3: floor 2025.6.0 a4+blocking ok (hb:positive_control, run:exit_status, log:no_worker_exit red); stable 2026.12.3 ALL 67 PASSED snapshot 4074b83451ed
+1798162390 DONE finished
