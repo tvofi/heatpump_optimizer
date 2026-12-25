@@ -31,3 +31,8 @@
 02:06:51 PASS no working copy is left behind 
 02:06:51 SELF-TEST PASS
 02:06:57 borrowed from ciproxy/pinfast-bases-5ea352d5: 28 drivers timed or traced, 11 unchanged runs, 28 harmless runs
+02:07:25 21 site(s), 35 drivers, 22 of them traced first; 4 workers; harmless edit at custom_components/heatpump_optimizer/accuracy.py:66
+02:07:55 unchanged tests/guard_pins.py: rc=0 failed=0 13s
+02:07:55 KILLED custom_components/heatpump_optimizer/coordinator.py:9327 CLAMP_DROP by tests/guard_pins.py (17s): R11-MUTPIN-coordinator 278a1cc1 the next-room read floors the step at 1 min; R11-MUTPIN-coordinator 30397d3b a short trajectory reads its last point
+02:07:55 KILLED custom_components/heatpump_optimizer/coordinator.py:9327 CLAMP_DROP by tests/guard_pins.py (16s): R11-MUTPIN-coordinator 278a1cc1 the next-room read floors the step at 1 min
+02:07:55 KILLED custom_components/heatpump_optimizer/optimizer.py:4333 BOOLOP by tests/guard_pins.py (13s): R11-D3-PINS-solver 3652dbb5 space at headroom tolerance edge is pinned
