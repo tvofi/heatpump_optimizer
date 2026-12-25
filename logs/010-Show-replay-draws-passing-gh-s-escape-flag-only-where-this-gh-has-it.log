@@ -1,0 +1,3 @@
+  ok   a gh that lists the flag: 'api|--allow-escape-sequences|repos/x/y/actions/jobs/1/logs|'
+  ok   a gh that predates the flag (null control): 'api|repos/x/y/actions/jobs/1/logs|'
+replay_draws self-test: 0 failed
