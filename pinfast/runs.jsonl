@@ -67,3 +67,4 @@
 {"site": "custom_components/heatpump_optimizer/pv.py:126 GUARD_OFF", "driver": "tests/doc_claims.py", "seconds": 391.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/pv.py:126 GUARD_OFF", "driver": "tests/env_drift.py", "seconds": 374.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND", "driver": "tests/doc_claims.py", "seconds": 453.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND", "driver": "tests/env_drift.py", "seconds": 383.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
