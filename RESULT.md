@@ -5,7 +5,7 @@ planned commands:
 features_surface rc=0 seconds=106  (python3 tests/features_surface.py)
 features_cycle rc=0 seconds=1  (python3 tests/features_cycle.py)
 features_model rc=0 seconds=154  (python3 tests/features_model.py)
-doc_claims NOT RUN  (python3 tests/doc_claims.py)
+doc_claims rc=0 seconds=280  (python3 tests/doc_claims.py)
 structure NOT RUN  (python3 tests/structure.py)
 typing_ruler NOT RUN  (python3 tests/typing_ruler.py)
 class_ratchet NOT RUN  (python3 tests/class_ratchet.py)
