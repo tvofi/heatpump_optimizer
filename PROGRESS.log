@@ -1,3 +1,4 @@
 1798197452 INIT r12-ciproxy-emitter-rows4-c9d2c1af-first
 1798197521 CKPT box.sh 1 started detached at c9d2c1af snapshot e5b662bb735a
 1798197530 CKPT heartbeat: box 1 running snapshot e580a0df96db
+1798197592 DONE STOPPED: Replaced by a newer row set: publish what you have, then end.
