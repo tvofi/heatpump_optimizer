@@ -19,3 +19,6 @@
 1798232503 HB waits for done-cycles
 1798232612 HB alive
 1798232740 INBOX acked through 1
+1798232747 HALT ended the run 520
+1798232747 HALT ciproxy/d2-abl-bld20-cycles stays as the box published it, 670c71db7bc9
+1798232747 DONE STOPPED: it measures the older head c7515960 and decides nothing now. End now.
