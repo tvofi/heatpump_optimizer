@@ -19,10 +19,25 @@
     "old": "    return now if stamp is not None and utc_elapsed_seconds(now, stamp) < 0.0 else stamp",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return now if stamp is not None or utc_elapsed_seconds(now, stamp) < 0.0 else stamp`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=3."
   },
+  "custom_components/heatpump_optimizer/heat_price.py:_per_cop_curve.at RETURN_DEL 9bd3a244": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        return total[i] + x * (rate[i] + 0.5 * x * (rate[i + 1] - rate[i]))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/learner_progress.py:_group_rows RETURN_DEL 23640190": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    return rows",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/lockstep.py:_Lane._run GUARD_OFF 6f90fa9b": {
     "killed_by": "tests/debug_collect.py",
     "old": "            if not isinstance(self.answer, _Stopped):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/lockstep.py:_evaluate GUARD_OFF eda66f8e": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        if len(lanes) == 1:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/lockstep.py:ranked_starts GUARD_OFF 8be52d9d": {
     "killed_by": "tests/debug_collect.py",
@@ -33,6 +48,46 @@
     "killed_by": "tests/debug_collect.py",
     "old": "    return ran",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._derive_hold_schedule CMP_BOUND a7854039": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        if floors.ndim > 1:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if floors.ndim >= 1:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=3."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._publish_breach_reports CLAMP_DROP afd5405c": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "            steps = min(planned.size, floors.size)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`steps = (planned.size)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer.target GUARD_OFF 9769eff9": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        if not self.model.params.nzone_active:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=25."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_terminal_row_cost.row_cost CLAMP_DROP 5f2f207c": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "            per_cop = deficit / max(cop_end, 1e-6) + buffer_per_cop(buffer_deficit)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`per_cop = deficit / (cop_end) + buffer_per_cop(buffer_deficit)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_thermostat_held_state GUARD_OFF 1077dea6": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    if not (model.params.several_zones and len(weather.outdoor_temps)):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/published_plan.py:dhw_plan_info CLAMP_DROP cddeab13": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "            float(max(plan.floor_temps[0], plan.ready_temps[0])) if n_steps else float(params.dhw_min_temp)),",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`float((plan.floor_temps[0])) if n_steps else float(params.dhw_min_temp)),`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/published_plan.py:plan_horizon.column BOOLOP 60e75c29": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        have = plain_types(list(values[offset:offset + n])) if values is not None and len(values) else []",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`have = plain_types(list(values[offset:offset + n])) if values is not None or len(values) else []`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.two_floors RETURN_DEL b6bf8e3b": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        return self.two_zone_enabled and not self.nzone_active",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=6."
   },
   "custom_components/heatpump_optimizer/thermal_model.py:_combi_effectiveness RETURN_DEL 6fbb4c48": {
     "killed_by": "tests/block_duty.py",
