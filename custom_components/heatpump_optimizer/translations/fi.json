@@ -2978,6 +2978,7 @@
           "preheat_weather": "Esilämmitys ennen kylmempää säätä",
           "pump_mode": "Lämpöpumpun tilan estämä",
           "room_floor": "Nostetaan lattiaa tavoitteensa alapuolella olevan huoneen vuoksi",
+          "later_floor": "Lämmitetään ennakkoon myöhempää vähimmäislämpötilaa varten",
           "scheduled": "Pidetään talo tavoitteessa",
           "solar_surplus": "Katettu aurinkoylijäämällä",
           "terminal_value": "Jätetään talo lämpimäksi",

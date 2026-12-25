@@ -95124,370 +95124,23 @@ R.check(
 
 
 # --- R10-WHY-NOW-WIDGET: per-slot drivers on the solver path ---------------
-# slot_drivers.space_drivers reads five signed pushes off the solve's own
-# inputs at each step and normalises them to percents of one push;
-# get_current_action carries step i's through why_now_at, at the one index it
-# already found. Driven through the production solve, never a re-derivation.
-from heatpump_optimizer import slot_drivers as _wn_sd  # noqa: E402
-from heatpump_optimizer import away as _wn_away  # noqa: E402
-from heatpump_optimizer.optimizer import (  # noqa: E402
-    HeatPumpOptimizer as _WnOpt, OptimizationConfig as _WnCfg,
-    SolveInputs as _WnIn, ForecastSeries as _WnFc, SolveLimits as _WnLim,
-)
-from dataclasses import replace as _wn_replace  # noqa: E402
+# The drivers themselves are the plan's own judgement now (features_surface.py,
+# R12-OUTSIDE-REPORT-LEARN-WHY); the comfort bounds' checks stay here.
+from heatpump_optimizer.optimizer import HeatPumpOptimizer as _WnOpt, OptimizationConfig as _WnCfg  # noqa: E402
 
 _wn_t0 = datetime(2026, 1, 15, 12, 0, tzinfo=timezone.utc)
 
-
-def _wn_solve(prices, limits=None, outdoor=None, room=21.0):
-    opt = _WnOpt(ThermalModel(ThermalParameters()), _WnCfg(
-        horizon_hours=24, time_step_minutes=15,
-        target_temp=21.0, min_temp=19.0, max_temp=23.0))
-    out = np.full(96, -5.0) if outdoor is None else np.asarray(outdoor, float)
-    res = opt.optimize(inputs=_WnIn(
-        state=ThermalState(room_temperature=room, slab_temperature=25.0,
-                           outdoor_temperature=float(out[0])),
-        start_time=_wn_t0,
-        forecast=_WnFc(prices=np.asarray(prices, float), outdoor_temps=out),
-        limits=limits or _WnLim()))
-    return opt, res
-
-
-def _wn_weights(why):
-    return {d["code"]: d["weight"] for d in (why or {}).get("drivers", [])}
-
-
-_wn_cheap = np.full(96, 2.0)
-_wn_cheap[0] = 0.5
-_wn_opt, _wn_res = _wn_solve(_wn_cheap)
-_wn_act = _wn_opt.get_current_action(_wn_res, _wn_t0)
-_wn_why = _wn_act.get("why_now")
-R.check(
-    "R10-WHY-NOW-WIDGET: the cheapest step, mid-band, flat weather: price_rank leads and pushes to run",
-    isinstance(_wn_why, dict)
-    and _wn_why["drivers"][0]["code"] == "price_rank"
-    and _wn_why["drivers"][0]["direction"] == "run"
-    and _wn_res.space_drivers["price_rank"][0] > 0
-    and _wn_why["t"] == _wn_res.timestamps[0].isoformat(),
-    f"{_wn_why}",
-)
-R.check(
-    "R10-WHY-NOW-WIDGET: one weight per step per code, magnitudes summing to 100 or all 0; a solve with no "
-    "room lift publishes every code but room_lift (R11-OUTSIDE-ROOMS-3B)",
-    set(_wn_res.space_drivers) == set(_wn_sd.DRIVER_CODES) - {"room_lift"}
-    and all(len(v) == len(_wn_res.timestamps) for v in _wn_res.space_drivers.values())
-    and all(
-        abs(sum(abs(_wn_res.space_drivers[c][i]) for c in _wn_res.space_drivers) - 100.0) < 0.3
-        or all(_wn_res.space_drivers[c][i] == 0.0 for c in _wn_res.space_drivers)
-        for i in range(len(_wn_res.timestamps))
-    ),
-    f"{ {c: v[:3] for c, v in _wn_res.space_drivers.items()} }",
-)
-R.check(
-    "R10-WHY-NOW-WIDGET: drivers are sorted by magnitude, largest first",
-    [abs(d["weight"]) for d in _wn_why["drivers"]]
-    == sorted((abs(d["weight"]) for d in _wn_why["drivers"]), reverse=True),
-    f"{_wn_why}",
-)
-
-# Null control: flat prices, mid-band, hlf and solar flat over the window --
-# every push is 0, so every weight is 0 and every row neutral.
-_wn_fopt, _wn_flat = _wn_solve(np.full(96, 1.0))
-_wn_fwhy = _wn_fopt.get_current_action(_wn_flat, _wn_t0).get("why_now")
-R.check(
-    "R10-WHY-NOW-WIDGET null control: flat prices, mid-band, flat weather read all-neutral at 0",
-    _wn_fwhy is not None
-    and all(d["weight"] == 0.0 and d["direction"] == "neutral" for d in _wn_fwhy["drivers"]),
-    f"{_wn_fwhy}",
-)
-
-# Invariant (1): the drivers are read after the solve, never written back.
-_wn_real = _wn_sd.space_drivers
-_wn_sd.space_drivers = lambda *_a, **_k: {}
-try:
-    _wn_popt, _wn_patched = _wn_solve(_wn_cheap)
-finally:
-    _wn_sd.space_drivers = _wn_real
-R.check(
-    "R10-WHY-NOW-WIDGET: the plan is byte-identical with the drivers emptied; no why_now then",
-    _wn_patched.power_schedule == _wn_res.power_schedule
-    and _wn_patched.space_drivers == {}
-    and "why_now" not in _wn_popt.get_current_action(_wn_patched, _wn_t0),
-    "the drivers must never feed the solve",
-)
-
-# Perturbations: an away drop of 3 C pushes to idle and takes price_rank's
-# share; a mold floor above the comfort floor moves mold_guard off 0.
-_wn_aopt, _wn_away_res = _wn_solve(_wn_cheap, _WnLim(away_floor_drop_c=3.0))
-_wn_aw = _wn_weights(_wn_aopt.get_current_action(_wn_away_res, _wn_t0).get("why_now"))
-_wn_base_w = _wn_weights(_wn_why)
-R.check(
-    "R10-WHY-NOW-WIDGET perturbation: away_floor_drop_c=3 reads away negative, price_rank's share moves",
-    _wn_base_w.get("away") == 0.0 and _wn_aw.get("away", 0.0) < 0
-    and _wn_aw.get("price_rank") != _wn_base_w.get("price_rank"),
-    f"base {_wn_base_w} away {_wn_aw}",
-)
-_wn_mopt, _wn_mold = _wn_solve(_wn_cheap, _WnLim(min_temp_floors=np.full(96, 20.5)))
-_wn_mw = _wn_weights(_wn_mopt.get_current_action(_wn_mold, _wn_t0).get("why_now"))
-R.check(
-    "R10-WHY-NOW-WIDGET perturbation: a mold floor above the comfort floor moves mold_guard 0 -> positive",
-    _wn_base_w.get("mold_guard") == 0.0 and _wn_mw.get("mold_guard", 0.0) > 0,
-    f"base {_wn_base_w} mold {_wn_mw}",
-)
-_wn_lopt, _wn_low = _wn_solve(_wn_cheap, _WnLim(min_temp_floors=np.full(96, 15.0)))
-R.check(
-    "R10-WHY-NOW-WIDGET control: a mold floor below the comfort floor pushes nothing (mold_guard 0, never negative)",
-    all(w == 0.0 for w in _wn_low.space_drivers["mold_guard"]),
-    f"{_wn_low.space_drivers['mold_guard'][:4]}",
-)
-_wn_cold_ahead = np.concatenate([np.full(8, -5.0), np.full(88, -15.0)])
-_wn_copt, _wn_cold = _wn_solve(np.full(96, 1.0), outdoor=_wn_cold_ahead)
-R.check(
-    "R10-WHY-NOW-WIDGET perturbation: a cold spell ahead pushes the step now to run (forecast > 0)",
-    _wn_cold.space_drivers["forecast"][0] > 0,
-    f"{_wn_cold.space_drivers['forecast'][:4]}",
-)
-_wn_ropt, _wn_coldroom = _wn_solve(np.full(96, 1.0), room=19.5)
-R.check(
-    "R10-WHY-NOW-WIDGET perturbation: a room below mid-band pushes comfort_floor to run",
-    _wn_coldroom.space_drivers["comfort_floor"][0] > 0,
-    f"{_wn_coldroom.space_drivers['comfort_floor'][:4]}",
-)
-
-# why_now_at's None branch: no drivers, an index past them, an unknown price.
-_wn_none_cases = [
-    _wn_sd.why_now_at(_wn_replace(_wn_res, space_drivers={}), 0),
-    _wn_sd.why_now_at(_wn_res, len(_wn_res.timestamps)),
-    _wn_sd.why_now_at(_wn_replace(_wn_res, price_known=[False] * len(_wn_res.timestamps)), 0),
-]
-R.check(
-    "R10-WHY-NOW-WIDGET: why_now_at is None with no drivers, past them, or on an unknown price",
-    _wn_none_cases == [None, None, None]
-    and _wn_sd.why_now_at(_wn_res, 0) is not None,
-    f"{_wn_none_cases}",
-)
-R.check(
-    "R10-WHY-NOW-WIDGET: |weight| under 0.5 is neutral, the sign gives run or idle",
-    [_wn_sd._direction(w) for w in (0.4, -0.4, 0.5, -0.5)]
-    == ["neutral", "neutral", "run", "idle"],
-    "direction thresholds",
-)
-
-# The away drop is solve_bands' arithmetic: configured floor less the setback
-# target, None while away is off or recovering.
-_wn_cfg = _WnCfg(min_temp=19.0)
-_wn_states = [
-    _wn_away.AwayState(active=True, target_temperature=16.0),
-    _wn_away.AwayState(active=True, target_temperature=16.0, recovery_active=True),
-    _wn_away.AwayState(active=False, target_temperature=16.0),
-    _wn_away.AwayState(active=True, target_temperature=20.0),
-]
-_wn_drops = [_wn_away.floor_drop_c(_wn_cfg, st) for st in _wn_states] + [
-    _wn_away.floor_drop_c(_wn_cfg, None)]
-R.check(
-    "R10-WHY-NOW-WIDGET: away.floor_drop_c is 3 active, None recovering or off, 0 above the floor",
-    _wn_drops == [3.0, None, None, 0.0, None]
-    and _wn_away.solve_bands(_wn_cfg, ThermalParameters(), _wn_states[0])[0]["min_temp"]
-    == _wn_cfg.min_temp - _wn_drops[0],
-    f"{_wn_drops}",
-)
-# The holiday profile's later day start leaves 08:00 on the night floor.
-_wn_hday = datetime(2026, 12, 25, 8, 0)
-_wn_hcfg = _WnCfg(min_temp=19.0, day_start_hour=6, holiday_day_start_hour=10,
-                  holiday_dates=frozenset({_wn_hday.date()}))
-_wn_hdrops = _wn_sd.away_floor_drops(
-    _wn_hcfg, np.array([8.0, 8.0]), [_wn_hday, _wn_hday + timedelta(days=1)], None)
-R.check(
-    "R10-WHY-NOW-WIDGET: a holiday step on the night floor reads the 0.5 C drop; a working day none",
-    _wn_hdrops is not None and list(_wn_hdrops) == [0.5, 0.0]
-    and _wn_sd.away_floor_drops(_WnCfg(), np.array([8.0]), [_wn_hday], None) is None,
-    f"{_wn_hdrops}",
-)
-_wn_hoff = _wn_sd.away_floor_drops(
-    _wn_hcfg, np.array([8.0]), [_wn_hday + timedelta(days=1)], None)
-R.check(
-    "R10-WHY-NOW-WIDGET: a holiday calendar with no step on a holiday and no setback reads None, not zeros",
-    _wn_hoff is None,
-    f"{_wn_hoff}",
-)
-
-# The pushes at their bounds, on a hand-built horizon whose every input is
-# stated: the price rank's short horizons, the forecast's window, scale,
-# solar divisor and clip, and the comfort band's floor and clips.
-_wn_pp = [list(_wn_sd._price_push(np.array(p, float))) for p in ([], [1.0], [1.0, 2.0])]
-R.check(
-    "R10-WHY-NOW-WIDGET: the price rank is empty for no step, 0 for one, +1/-1 for two",
-    _wn_pp == [[], [0.0], [1.0, -1.0]],
-    f"{_wn_pp}",
-)
-
-
-def _wn_h(n, dt=1.0, outdoor=None, sun=None, floor=20.0, ceiling=22.0, drops=None):
-    return SimpleNamespace(
-        n_steps=n, dt=dt, prices=np.ones(n),
-        outdoor_temps=np.zeros(n) if outdoor is None else np.asarray(outdoor, float),
-        heat_loss_factors=np.zeros(n),
-        solar_gains=np.zeros(n) if sun is None else np.asarray(sun, float),
-        temp_min_bounds=np.full(n, floor), temp_max_bounds=np.full(n, ceiling),
-        comfort_floors=None, mold_floors=None,
-        away_floor_drops=None if drops is None else np.full(n, drops), room_lifts=None)
-
-
-# Window 0..8 h: four steps at 0 C, four at -4 C -> mean -2 C, a 2 C swing
-# over the 10 C scale = 0.2 (a 16 h window reads 0.3, a 20 C scale 0.1).
-_wn_fb = _wn_sd._forecast_push(_wn_h(24, outdoor=[0.0] * 4 + [-4.0] * 20), 5.0)[0]
-# A 26.25 C swing reads 2.625 before the clip, 1.0 after it.
-_wn_fa = _wn_sd._forecast_push(_wn_h(24, outdoor=[0.0] + [-30.0] * 23), 5.0)[0]
-# Solar 0 now, 0.35 kW mean ahead, p_max 0.5 kW: divided by the 1 kW floor,
-# -0.35 (by p_max itself, -0.7).
-_wn_fs = _wn_sd._forecast_push(_wn_h(24, sun=[0.0] + [0.4] * 23), 0.5)[0]
-R.check(
-    "R10-WHY-NOW-WIDGET: forecast push reads 0.2 on an 8 h window at 10 C, clips at 1, divides solar by >= 1 kW",
-    abs(_wn_fb - 0.2) < 1e-9 and _wn_fa == 1.0 and abs(_wn_fs + 0.35) < 1e-9,
-    f"{_wn_fb} {_wn_fa} {_wn_fs}",
-)
-
-
-def _wn_cw(room, **kw):
-    w = _wn_sd.space_drivers(_wn_h(2, **kw), np.full(2, room), 5.0)
-    return w["comfort_floor"][0], w["away"][0]
-
-
-_wn_bands = [
-    # 0.4 C band: the half-band floors at 0.5 -> 0.5 vs -0.5 (at 1.0: 75/-25).
-    _wn_cw(20.25, floor=20.0, ceiling=20.4, drops=0.25),
-    # room 4 half-bands under mid-band clips to 1 vs -0.5 (unclipped 88.9/-11.1).
-    _wn_cw(17.0, drops=0.5),
-    # a 3 C drop on a 1 C half-band clips to -1 vs 0.5 (unclipped 14.3/-85.7).
-    _wn_cw(20.5, drops=3.0),
-]
-R.check(
-    "R10-WHY-NOW-WIDGET: the comfort half-band floors at 0.5 C, and comfort and away clip at one half-band",
-    _wn_bands == [(50.0, -50.0), (66.7, -33.3), (33.3, -66.7)],
-    f"{_wn_bands}",
-)
-
-# The other side of each bound (diff mutants at 9cde30560): a 12 h step
-# floors the forecast window at one step (0, where two steps read 0.5); a
-# warm spell ahead clips at -1 (unclipped -2.6); a room far above the band
-# clips comfort at -1 (unclipped -80/-20); step_reasons one past the last
-# reason reads None, never an IndexError.
-_wn_f12 = _wn_sd._forecast_push(_wn_h(2, dt=12.0, outdoor=[0.0, -10.0]), 5.0)[0]
-_wn_fw = _wn_sd._forecast_push(_wn_h(24, outdoor=[0.0] + [30.0] * 23), 5.0)[0]
-_wn_hot = _wn_cw(26.0, drops=0.5)
-try:
-    _wn_end = _wn_sd.step_reasons(_wn_res, len(_wn_res.space_reasons))
-except Exception as exc:  # noqa: BLE001 -- the bound under test is what raised
-    _wn_end = f"raised {type(exc).__name__}"
-R.check(
-    "R10-WHY-NOW-WIDGET: the forecast window floors at one step and clips at -1; comfort clips at -1; step_reasons past the end is None",
-    _wn_f12 == 0.0 and _wn_fw == -1.0 and _wn_hot == (-66.7, -33.3)
-    and isinstance(_wn_end, dict) and _wn_end.get("space_reason") is None
-    and "why_now" not in _wn_end,
-    f"{_wn_f12} {_wn_fw} {_wn_hot} {_wn_end}",
-)
-
-
-def _wn_at(res, i):
-    try:
-        return _wn_sd.why_now_at(res, i)
-    except Exception as exc:  # noqa: BLE001 -- the bound under test is what raised
-        return f"raised {type(exc).__name__}"
-
-
-_wn_n = len(_wn_res.timestamps)
-_wn_bounds = [
-    # drivers one step short of the prices: the last step has none.
-    _wn_at(_wn_replace(_wn_res, space_drivers={
-        c: v[:-1] for c, v in _wn_res.space_drivers.items()}), _wn_n - 1),
-    # prices one step short of the drivers: the last step's price is unknown.
-    _wn_at(_wn_replace(_wn_res, prices=list(_wn_res.prices)[:-1]), _wn_n - 1),
-    # a NaN price with no price_known list at all.
-    _wn_at(_wn_replace(_wn_res, prices=[float("nan")] + list(_wn_res.prices)[1:],
-                       price_known=[]), 0),
-    # price_known one step short: the last step is not known.
-    _wn_at(_wn_replace(_wn_res, price_known=[True] * (_wn_n - 1)), _wn_n - 1),
-]
-R.check(
-    "R10-WHY-NOW-WIDGET: why_now_at is None at each list's own end and on a NaN price, never an IndexError",
-    _wn_bounds == [None, None, None, None]
-    and _wn_at(_wn_res, _wn_n - 1) is not None,
-    f"{_wn_bounds}",
-)
-
-# The payload carries the action's why_now, and nothing when it has none.
-_wn_with = solved_slice(_wn_res, _wn_act)
-_wn_without = solved_slice(_wn_res, {k: v for k, v in _wn_act.items() if k != "why_now"})
-R.check(
-    "R10-WHY-NOW-WIDGET: solved_payload copies why_now, and leaves the key absent without one",
-    _wn_with.get("why_now") == _wn_why and "why_now" not in _wn_without,
-    f"{sorted(_wn_with)[:3]} / {'why_now' in _wn_without}",
-)
-
-
-# Fix review of #3274, mutant C: rows are ordered by magnitude at EVERY step,
-# not only at the cheap-first step 0 (which has no negative weight). The
-# precondition asserts the solves hold a step where an idle push outweighs a
-# run push, so a sort by signed weight would list them the other way round.
-_wn_spiky = np.where(np.arange(96) % 8 < 2, 3.0, 0.8)
-_wn_sopt, _wn_sres = _wn_solve(_wn_spiky, room=21.8)
-_wn_steps = [
-    _wn_sd.why_now_at(r, i)
-    for r in (_wn_res, _wn_flat, _wn_away_res, _wn_mold, _wn_sres)
-    for i in range(len(r.timestamps))
-]
-_wn_steps = [w for w in _wn_steps if w is not None]
-_wn_mags = [[abs(d["weight"]) for d in w["drivers"]] for w in _wn_steps]
-_wn_crossed = sum(
-    1 for w in _wn_steps
-    if any(a["weight"] < 0 < b["weight"] and abs(a["weight"]) > b["weight"]
-           for a in w["drivers"] for b in w["drivers"])
-)
-R.check(
-    "R10-WHY-NOW-WIDGET: at every step the rows run largest magnitude first, an idle push ahead of a smaller run push",
-    _wn_crossed > 0 and all(m == sorted(m, reverse=True) for m in _wn_mags),
-    f"{_wn_crossed} step(s) with an idle push over a run push, of {len(_wn_steps)}",
-)
-
-# Mutant D: the coordinator wires the away setback's drop into the solve.
-# Null control: away inactive reads None, the byte-inert default.
-from harness import FakeEntry as _WnEntry  # noqa: E402
-from heatpump_optimizer.plan_step import plan_step_start as _wn_pss  # noqa: E402
-_wn_coord = Coord(FakeHass(), _WnEntry(data={"tibber_token": "x", "weather_entity": "weather.home"}))
-
-
-def _wn_drop(state):
-    _wn_coord._away_state = state
-    now = _wn_pss(_wn_t0)
-    return _wn_coord._solve_record(now, _wn_coord._forecast_arrays(now)).inputs.limits.away_floor_drop_c
-
-
-_wn_rec_away = _wn_drop(_wn_away.AwayState(active=True, target_temperature=16.0))
-_wn_rec_home = _wn_drop(_wn_away.AwayState())
-_wn_want = _wn_away.floor_drop_c(
-    getattr(_wn_coord, "_ctx", _wn_coord)._opt_config,
-    _wn_away.AwayState(active=True, target_temperature=16.0))
-R.check(
-    "R10-WHY-NOW-WIDGET: _solve_record hands the solve away.floor_drop_c while away, None at home",
-    _wn_want is not None and _wn_want > 0
-    and _wn_rec_away == _wn_want and _wn_rec_home is None,
-    f"away {_wn_rec_away} (want {_wn_want}), home {_wn_rec_home}",
-)
-
-# Mutant E: the comfort floor _build_comfort_bounds returns for the drivers
-# carries the T5 confidence margins, and never the mold guard's raise.
+# Mutant E: the floor _build_comfort_bounds holds carries the T5 confidence
+# margins, raised by the mold guard where that is higher.
 _wn_bopt = _WnOpt(ThermalModel(ThermalParameters()), _WnCfg(
     horizon_hours=6, time_step_minutes=15, target_temp=21.0, min_temp=19.0, max_temp=23.0))
 _wn_bh = np.array([(12.0 + 0.25 * i) % 24.0 for i in range(24)])
-_, _wn_b0, _, (_wn_cf0, _, _) = _wn_bopt._build_comfort_bounds(_wn_bh, 24, None, None)
-_, _wn_bm, _, (_wn_cfm, _wn_mfm, _) = _wn_bopt._build_comfort_bounds(
-    _wn_bh, 24, np.full(24, 0.4), np.full(24, 20.0))
+_wn_b0 = _wn_bopt._build_comfort_bounds(_wn_bh, 24, None, None)[1]
+_wn_bc, _wn_bm = (_wn_bopt._build_comfort_bounds(_wn_bh, 24, np.full(24, 0.4), f)[1] for f in (None, np.full(24, 20.0)))
 R.check(
-    "R10-WHY-NOW-WIDGET: the drivers' comfort floor is the margined floor, below the mold floor's raise",
-    np.allclose(_wn_cf0, _wn_b0)
-    and np.allclose(_wn_cfm, _wn_b0 + 0.4)
-    and np.allclose(_wn_mfm, 20.0) and np.allclose(_wn_bm, np.maximum(_wn_b0 + 0.4, 20.0)),
-    f"floor {_wn_b0[:2]} margined {_wn_cfm[:2]} mold {_wn_mfm[:2]} bound {_wn_bm[:2]}",
+    "R10-WHY-NOW-WIDGET: the held floor is the margined floor, and the mold floor where that is higher",
+    np.allclose(_wn_bc, _wn_b0 + 0.4) and np.allclose(_wn_bm, np.maximum(_wn_b0 + 0.4, 20.0)),
+    f"floor {_wn_b0[:2]} margined {_wn_bc[:2]} bound {_wn_bm[:2]}",
 )
 
 # The class of the fix review's block: every caller of _build_comfort_bounds
@@ -105722,11 +105375,10 @@ R.section("#3616 R11-OUTSIDE-ROOMS-3B: the room lift on the solve's record, the 
 
 # design/R11-OUTSIDE-ROOMS-3B: the lift reaches the solve folded into
 # min_temp_margins. The solve records the part of the floor it held that the
-# lift raised (_Horizon.room_lifts), labels a step only that part holds
-# room_floor, and splits the why-now comfort push into a comfort row and a
-# room_lift row. The 4-step case is the note's: floor 19.5, a 0.5 K lift on
+# lift raised (_Horizon.room_lifts) and labels a step only that part holds
+# room_floor. The 4-step case is the note's: floor 19.5, a 0.5 K lift on
 # steps 1-3, next temperatures 19.6 / 19.95 / 20.0 / 21.0, every step heating.
-from heatpump_optimizer import narrative as _r3_nar, slot_drivers as _r3_sd  # noqa: E402
+from heatpump_optimizer import narrative as _r3_nar  # noqa: E402
 from heatpump_optimizer import comfort_floor as _r3_cf, optimizer as _r3_opt, payload as _r3_pay  # noqa: E402
 
 _R3_LIFT = np.array([0.0, 0.5, 0.5, 0.5])
@@ -105793,48 +105445,7 @@ R.check(
 )
 
 
-def _r3_h(lifts, n=4, ceiling=23.0):
-    lift = None if lifts is None else np.asarray(lifts, float)
-    held = 19.5 + (np.zeros(n) if lift is None else lift)
-    return SimpleNamespace(
-        n_steps=n, dt=0.25, prices=np.arange(n, dtype=float), outdoor_temps=np.zeros(n),
-        heat_loss_factors=np.ones(n), solar_gains=np.zeros(n),
-        temp_min_bounds=held, temp_max_bounds=np.full(n, ceiling), comfort_floors=held,
-        mold_floors=None, away_floor_drops=None, room_lifts=lift)
-
-
-# Invariant (ii): where nothing clips, the comfort push plus the room-lift
-# push is today's comfort push (the same horizon with room_lifts None).
-_R3_DROOM = np.array([20.5, 20.5, 22.0, 21.0])
-_r3_push = _r3_sd.space_pushes(_r3_h(_R3_LIFT), _R3_DROOM, 5.0)
-_r3_push0 = _r3_sd.space_pushes(SimpleNamespace(**dict(vars(_r3_h(_R3_LIFT)), room_lifts=None)), _R3_DROOM, 5.0)
-_r3_drv = _r3_sd.space_drivers(_r3_h(_R3_LIFT), _R3_DROOM, 5.0)
-R.check(
-    "R11-OUTSIDE-ROOMS-3B: with a lift the drivers carry a room_lift row after comfort_floor, its push the "
-    "lift over the half band (0.5 / 1.5 on steps 1-3), and comfort plus room_lift equals today's comfort push "
-    "where nothing clips; null control, step 0 (no lift) has a zero room_lift push and today's comfort push",
-    tuple(_r3_drv) == ("price_rank", "comfort_floor", "room_lift", "mold_guard", "away", "forecast")
-    and tuple(_r3_drv) == _r3_sd.DRIVER_CODES
-    and np.allclose(_r3_push["room_lift"], [0.0, 1 / 3, 1 / 3, 1 / 3])
-    and np.allclose(_r3_push["comfort_floor"] + _r3_push["room_lift"], _r3_push0["comfort_floor"])
-    and _r3_push["comfort_floor"][0] == _r3_push0["comfort_floor"][0] and _r3_drv["room_lift"][1] > 0.0,
-    f"push={ {k: np.round(v, 4).tolist() for k, v in _r3_push.items()} } today={_r3_push0['comfort_floor']}",
-)
-
-# The clip bounds: a lift wider than the half band saturates at 1, and the
-# comfort push against the unlifted floor clips at 1 too.
-_r3_wide = _r3_sd.space_pushes(_r3_h([3.0] * 4, ceiling=23.5), np.full(4, 19.0), 5.0)
-R.check(
-    "R11-OUTSIDE-ROOMS-3B: a 3 K lift under a 0.5 K half band reads a room_lift push of 1 (clipped), the "
-    "comfort push against the unlifted floor 1 (clipped); null control, the lift is 6 half bands unclipped",
-    np.allclose(_r3_wide["room_lift"], 1.0) and np.allclose(_r3_wide["comfort_floor"], 1.0),
-    f"{ {k: v.tolist() for k, v in _r3_wide.items()} }",
-)
-
-# Null control (i): no lift on the record is today's five rows; a zero lift
-# is the same push table with a zero sixth row, so the five weights match.
-_r3_d_none = _r3_sd.space_drivers(_r3_h(None), _R3_DROOM, 5.0)
-_r3_d_zero = _r3_sd.space_drivers(_r3_h(np.zeros(4)), _R3_DROOM, 5.0)
+# Null control (i): no lift, or one the band clips away, is the base unlifted.
 _r3_fl_zero = _rm.floor_limits(_rm.HeldLift(0.0, "climate.a", None, 0.1), _rl_base, _rl_cfg, _RM_NOW, _RL_N)
 _r3_fl_none = _rm.floor_limits(None, None, _rl_cfg, _RM_NOW, _RL_N)
 # A held 0.5 K lift over a base that already fills the 0.5 K day band and the
@@ -105842,15 +105453,12 @@ _r3_fl_none = _rm.floor_limits(None, None, _rl_cfg, _RM_NOW, _RL_N)
 _r3_full = np.full(_RL_N, 1.0)
 _r3_fl_clipped = _rm.floor_limits(_rm.HeldLift(0.5, "climate.a", None, 1.1), _r3_full, _rl_cfg, _RM_NOW, _RL_N)
 R.check(
-    "R11-OUTSIDE-ROOMS-3B null control: room_lifts None gives the five pre-3B codes and the room_lift row is "
-    "absent; a zero lift array gives the same five weights byte-equal and a 0.0 room_lift; floor_limits with "
-    "a zero or absent held lift, or a 0.5 K lift the band clips to zero at every step, hands back the base and no room lifts",
-    tuple(_r3_d_none) == ("price_rank", "comfort_floor", "mold_guard", "away", "forecast")
-    and all(_r3_d_none[c] == _r3_d_zero[c] for c in _r3_d_none) and _r3_d_zero["room_lift"] == [0.0] * 4
-    and _r3_fl_zero["min_temp_margins"] is _rl_base and _r3_fl_zero["room_lifts"] is None
+    "R11-OUTSIDE-ROOMS-3B null control: floor_limits with a zero or absent held lift, or a 0.5 K lift the band "
+    "clips to zero at every step, hands back the base and no room lifts",
+    _r3_fl_zero["min_temp_margins"] is _rl_base and _r3_fl_zero["room_lifts"] is None
     and _r3_fl_none == {"min_temp_margins": None, "room_lifts": None}
     and _r3_fl_clipped["min_temp_margins"] is _r3_full and _r3_fl_clipped["room_lifts"] is None,
-    f"none={_r3_d_none} zero={_r3_d_zero} fl={_r3_fl_zero['room_lifts']}",
+    f"fl={_r3_fl_zero['room_lifts']}",
 )
 
 # floor_limits: one computation, the margins half equal to P2's lifted array, the
@@ -105892,28 +105500,28 @@ R.check(
     "None without the input; the held floor is clipped to the ceiling less 0.5 (22.5) and raised to the mold floor, "
     "and with no adjustment at all is the configured band unclipped (22.8 under 23.0); null control, the held "
     "floor is the same array with and without room_lifts, and a zero margin clips the 22.8 floor to 22.5",
-    np.allclose(_r3_cb_fl[2], [0.5, 0.5]) and np.allclose(_r3_cb_mold[2], [0.0, 0.5])
-    and np.allclose(_r3_cb_clip[2], [0.0, 0.5]) and _r3_cb_none[2] is None
-    and np.array_equal(_r3_cb_min, _r3_cb_none_min) and bool(np.all(_r3_cb_mold[2] >= 0.0))
+    np.allclose(_r3_cb_fl, [0.5, 0.5]) and np.allclose(_r3_cb_mold, [0.0, 0.5])
+    and np.allclose(_r3_cb_clip, [0.0, 0.5]) and _r3_cb_none is None
+    and np.array_equal(_r3_cb_min, _r3_cb_none_min) and bool(np.all(_r3_cb_mold >= 0.0))
     and np.allclose(_r3_cb_clip_min, [22.5, 19.0]) and np.allclose(_r3_cb_mold_min, [22.0, 19.0])
     and np.allclose(_r3_tight_none, [22.8, 22.3]) and np.allclose(_r3_tight_zero, [22.5, 22.3]),
-    f"{_r3_cb_fl[2]} {_r3_cb_mold[2]} {_r3_cb_clip[2]} {_r3_cb_none[2]} clip={_r3_cb_clip_min} "
+    f"{_r3_cb_fl} {_r3_cb_mold} {_r3_cb_clip} {_r3_cb_none} clip={_r3_cb_clip_min} "
     f"tight={_r3_tight_none} {_r3_tight_zero}",
 )
 # The margins less the lift are clipped at zero, so a lift the margins do not
 # carry is not attributed to the room (the residual review/3838 fc7ae551 found).
-_r3_cb_short = _cb_opt._build_comfort_bounds(_cb_hours, 2, np.array([0.2, 0.0]), None, room_lifts=_r3_cb_lift)[3][2]
-_r3_cb_bare = _cb_opt._build_comfort_bounds(_cb_hours, 2, None, None, room_lifts=_r3_cb_lift)[3][2]
+_r3_cb_short = _cb_opt._build_comfort_bounds(_cb_hours, 2, np.array([0.2, 0.0]), None, room_lifts=_r3_cb_lift)[3]
+_r3_cb_bare = _cb_opt._build_comfort_bounds(_cb_hours, 2, None, None, room_lifts=_r3_cb_lift)[3]
 # A lift array longer than the horizon is cut to it, as the margins are.
 _r3_cb_long = _cb_opt._build_comfort_bounds(
-    _cb_hours, 2, _r3_cb_lift, None, room_lifts=np.array([0.5, 0.5, 0.5]))[3][2]
+    _cb_hours, 2, _r3_cb_lift, None, room_lifts=np.array([0.5, 0.5, 0.5]))[3]
 R.check(
     "R11-OUTSIDE-ROOMS-3B: the room lifts never exceed the margins that carry them (0.2 and 0 of a 0.5 K lift "
     "over margins 0.2 and 0; 0 with no margins), and a lift longer than the horizon is cut to it; null "
     "control, margins carrying the whole lift attribute 0.5",
     np.allclose(_r3_cb_short, [0.2, 0.0]) and np.allclose(_r3_cb_bare, [0.0, 0.0])
-    and np.allclose(_r3_cb_long, [0.5, 0.5]) and np.allclose(_r3_cb_fl[2], [0.5, 0.5]),
-    f"short={_r3_cb_short} bare={_r3_cb_bare} long={_r3_cb_long} full={_r3_cb_fl[2]}",
+    and np.allclose(_r3_cb_long, [0.5, 0.5]) and np.allclose(_r3_cb_fl, [0.5, 0.5]),
+    f"short={_r3_cb_short} bare={_r3_cb_bare} long={_r3_cb_long} full={_r3_cb_fl}",
 )
 # The margins are fitted to the horizon before the floor is raised: a forecast
 # shorter than the horizon pads with zeros and a negative margin lowers nothing.

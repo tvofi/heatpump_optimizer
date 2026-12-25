@@ -4167,15 +4167,20 @@ def _mf_state(hours, **over):
         "return_time": _MF_T0 + timedelta(hours=hours), "hours_until_return": float(hours), **over})
 
 
-def _mf_solve(house, bands):
-    """kWh in the first 2 h (priced 10x), and the room at the 14:00 return."""
+def _mf_plan(house, bands):
+    """The house's parameters and its day's plan: 0 °C out, the first 2 h priced 10x."""
     params = ThermalParameters.from_config({"heat_pump_max_power": 5.0, **house})
     price = np.ones(96)
     price[:8] = 10.0
     start = ThermalState(room_temperature=18.6, slab_temperature=19.6, outdoor_temperature=0.0,
                          upper_floor_temperature=18.6, lower_floor_temperature=18.6, dhw_temperature=50.0)
-    plan = _mf_opt.HeatPumpOptimizer(ThermalModel(params), replace(_MF_BASE, **bands)).optimize(
+    return params, _mf_opt.HeatPumpOptimizer(ThermalModel(params), replace(_MF_BASE, **bands)).optimize(
         inputs=_mf_inputs(initial_state=start, prices=price, outdoor_temps=np.zeros(96), start_time=_MF_T0))
+
+
+def _mf_solve(house, bands):
+    """kWh in the first 2 h (priced 10x), and the room at the 14:00 return."""
+    params, plan = _mf_plan(house, bands)
     rooms = plan.sensor_trajectory(params.two_zone_enabled)
     return float(np.sum(plan.power_schedule[:8])) * 0.25, float(rooms[24])
 
@@ -4219,16 +4224,16 @@ _mf_edges = {
 }
 _mf_edge_rows = {
     k: ((b := _mf_away.solve_bands(_MF_BASE, _MF_DHW, st))[0]["min_temp"], "away_until" in b[0], b[1]["dhw_min_temp"],
-        _mf_away.floor_drop_c(_MF_BASE, st))
+        _mf_away.setback_floor_c(_MF_BASE, st))
     for k, st in _mf_edges.items()
 }
 R.check(
     "a return the plan cannot see, or that has passed, keeps one band; hot water returns with recovery",
     _mf_edge_rows == {
-        "home": (19.0, False, 45.0, None), "away, no return": (16.0, False, 20.0, 3.0),
-        "return past the plan": (16.0, False, 20.0, 3.0), "past the plan, recovering": (19.0, False, 45.0, None),
-        "margin reached": (19.0, False, 45.0, None), "half an hour to the margin": (19.0, True, 45.0, 3.0), "return passed": (19.0, False, 45.0, None),
-        "at the plan's end": (19.0, True, 45.0, 3.0), "in the plan, not recovering": (19.0, True, 20.0, 3.0)},
+        "home": (19.0, False, 45.0, None), "away, no return": (16.0, False, 20.0, 16.0),
+        "return past the plan": (16.0, False, 20.0, 16.0), "past the plan, recovering": (19.0, False, 45.0, None),
+        "margin reached": (19.0, False, 45.0, None), "half an hour to the margin": (19.0, True, 45.0, 16.0), "return passed": (19.0, False, 45.0, None),
+        "at the plan's end": (19.0, True, 45.0, 16.0), "in the plan, not recovering": (19.0, True, 20.0, 16.0)},
     f"{_mf_edge_rows}",
 )
 R.check(
@@ -4242,28 +4247,27 @@ R.check(
     [_mf_wide.in_force_at(_MF_T0 + timedelta(hours=h)).get_temp_bounds(12.0)[0] for h in (0, 6)] == [15.0, 17.5],
     f"{_mf_wide.away_band} then {_mf_wide.min_temp}",
 )
-_mf_times = [_MF_T0 + timedelta(hours=h) for h in (0, 4, 5, 6)]
-_mf_drops = _mf_sd.away_floor_drops(_mf_cfg, np.array([8.0, 12.0, 13.0, 14.0]), _mf_times, 3.0)
 _mf_rail = [
     _mf_away.delivered_floor_c(_MF_BASE, st, _MF_T0, frozenset(), 0.0, lambda _o: None)
     for st in (_mf_state(6), _mf_state(1.0), _mf_away.AwayState())]
 R.check(
-    "the why-now away drop and the rails' floor follow the same setback",
-    list(_mf_drops) == [3.0, 3.0, 0.0, 0.0] and _mf_rail == [16.0, 19.0, 19.0]
+    "the rails' floor and the what-if's bands follow the same setback",
+    _mf_rail == [16.0, 19.0, 19.0]
     and [_mf_coord._whatif_banded(st) for st in (
         _mf_state(6), _mf_state(-2), _mf_state(0), _mf_state(6, hours_until_return=None), _mf_away.AwayState())]
     == [True, False, False, False, False],
-    f"drops {_mf_drops}, rails {_mf_rail}",
+    f"rails {_mf_rail}",
 )
-_mf_day = _MF_T0.replace(hour=8)
-_mf_hol = replace(_mf_cfg, day_start_hour=6, holiday_day_start_hour=10, holiday_dates=frozenset({_mf_day.date()}))
-_mf_hol_drops = [
-    _mf_sd.away_floor_drops(cfg, np.array([8.0]), [_mf_day], drop).tolist()
-    for cfg, drop in ((replace(_mf_hol, away_until=None), None), (_mf_hol, 0.4), (_mf_cfg, 0.4))]
+_mf_why = {}
+for _mf_name, _mf_st in (("return in the plan", _mf_state(6)), ("no return", _mf_edges["away, no return"])):
+    _, _mf_day = _mf_plan(_MF_HOUSES["space only"], _mf_away.solve_bands(_MF_BASE, _MF_DHW, _mf_st)[0])
+    _mf_run = _mf_day.run_why[_mf_sd.SPACE]
+    _mf_why[_mf_name] = _mf_sd.why_now_at(_mf_day, _mf_run.steps.start)["channels"][0]["floor"]
 R.check(
-    "a holiday step on the night floor adds its 0.5 C to the setback's own drop, set back or not",
-    np.allclose(_mf_hol_drops, [[0.5], [0.9], [0.4]]),
-    f"{_mf_hol_drops}",
+    "why now names the minimum the plan holds while away: the setback's own with no return, the configured one after it with one",
+    _mf_why["no return"]["limit_c"] == 16.0 and _mf_why["return in the plan"]["limit_c"] == 19.0
+    and datetime.fromisoformat(_mf_why["return in the plan"]["at"]) > _MF_T0 + timedelta(hours=5),
+    f"{_mf_why}",
 )
 _mf_resolved = [asyncio.run(_mf_away.resolve(
     _mf_away.AwayConfig(away_temperature=15.5, presence_entity="calendar.away"), now=_MF_T0, presence_raw=raw,

@@ -618,6 +618,7 @@ const STRINGS = {
     "reasons.room_floor": "Lifting the floor for a room below its target",
     "reasons.cheap_price": "Cheapest hours",
     "reasons.preheat_weather": "Pre-heating before colder weather",
+    "reasons.later_floor": "Heating ahead of a later minimum temperature",
     "reasons.scheduled": "Keeping the house at target",
     "reasons.terminal_value": "Leaving the house warm past the horizon",
     "reasons.solar_surplus": "Using solar surplus",
@@ -824,6 +825,7 @@ const STRINGS = {
 
     // expiry prose
     "time.tomorrow": "{time} tomorrow",
+    "time.today": "{time}",
     "time.on_weekday": "{time} on {weekday}",
 
     // setup page
@@ -1109,31 +1111,33 @@ const STRINGS = {
     "fold.hint": "Click to show or hide the details.",
     "whynow.title": "Why now",
     "whynow.metric":
-      "The reasons weighing on this hour's plan. Each row is one reason: the arrow shows whether it pushes the heat pump to run or to idle, and the percentage is its share of the total push this hour. A high share means that reason pushes hardest; the plan weighs the whole day's hours together, so the heat pump can still do the opposite this hour. No data means the optimizer has no plan for this hour yet, for example before the first solve or while the price forecast is missing.",
+      "What the plan would gain or lose without the run going on now. The optimizer takes this run out, plays the rest of the plan again and compares: ↑ means the plan is worse off without the run on that point, ↓ means it would save there. The percentage is that point's share of all the differences. No data means there is no plan for this hour yet, for example before the first solve or while the price forecast is missing.",
     "whynow.no_data": "No data",
     "whynow.all_neutral": "No effect now from any reason.",
     "whynow.dir_run": "pushes toward running",
     "whynow.dir_idle": "pushes toward idle",
     "whynow.dir_neutral": "no effect now",
     "whynow.weight": "{sign}{w}%",
-    "whynow.driver_price_rank": "Price rank",
-    "whynow.explain_price_rank":
-      "How cheap this slot is against the rest of the plan: the cheapest slot pushes fully toward running, the most expensive toward idle.",
-    "whynow.driver_comfort_floor": "Comfort floor",
-    "whynow.explain_comfort_floor":
-      "How far the room is from the middle of its comfort band, above the comfort floor: below the middle pushes toward running, above it toward idle.",
-    "whynow.driver_room_lift": "Room lift",
-    "whynow.explain_room_lift":
-      "How far a room below its target lifts the comfort floor in this slot; it only ever pushes toward running.",
-    "whynow.driver_mold_guard": "Mold guard",
-    "whynow.explain_mold_guard":
-      "How far the mold guard lifts the lowest allowed temperature above the comfort minimum in this slot; it only ever pushes toward running.",
-    "whynow.driver_away": "Away",
-    "whynow.explain_away":
-      "How far away mode or the holiday schedule lowers the lowest allowed temperature; it only ever pushes toward idle.",
-    "whynow.driver_forecast": "Forecast",
-    "whynow.explain_forecast":
-      "This slot's weather against the next 8 hours: colder, windier or wetter ahead pushes toward running now, more sun ahead toward idle.",
+    "whynow.later_floor": "Heating now so {zone} stays above {limit} °C at {when}.",
+    "whynow.later_floor_short": "Heating now so {zone} falls less far below {limit} °C at {when}.",
+    "whynow.without": "Without this run {zone} would be at {without} °C at {when}, and its minimum is {limit} °C.",
+    "whynow.zone_house": "the house",
+    "whynow.zone_upper": "the upper floor",
+    "whynow.zone_lower": "the lower floor",
+    "whynow.zone_hot_water": "the hot water",
+    "whynow.driver_energy": "Energy cost",
+    "whynow.explain_energy":
+      "What the run's electricity and fuel cost. It normally pushes toward idle; it pushes toward running only when the price is below zero.",
+    "whynow.driver_grid": "Starts and peaks",
+    "whynow.explain_grid": "What the run adds in compressor starts and in the power fee.",
+    "whynow.driver_end_heat": "Heat left at the end",
+    "whynow.explain_end_heat": "What it would cost to make the stored heat again after the plan ends.",
+    "whynow.driver_comfort": "Closeness to the target",
+    "whynow.explain_comfort": "How much further the rooms would be from their target temperature.",
+    "whynow.driver_ceiling": "Too warm",
+    "whynow.explain_ceiling": "How much the run heats above the highest allowed temperature.",
+    "whynow.driver_floor": "Minimum temperature",
+    "whynow.explain_floor": "How far below its lowest allowed temperature this part would fall later in the plan.",
     // The tile row and the header's status pill (R9-UI-3, #1791).
     "tiles.price_now": "Price now",
     "tiles.planned": "Planned heating",
@@ -1739,6 +1743,7 @@ const STRINGS = {
     "reasons.room_floor": "Lyfter golvet för ett rum under sin måltemperatur",
     "reasons.cheap_price": "Billigaste timmarna",
     "reasons.preheat_weather": "Förvärmer inför kallare väder",
+    "reasons.later_floor": "Värmer i förväg för en senare lägstatemperatur",
     "reasons.scheduled": "Håller huset på önskad temperatur",
     "reasons.terminal_value": "Lämnar huset varmt bortom horisonten",
     "reasons.solar_surplus": "Använder solöverskott",
@@ -1937,6 +1942,7 @@ const STRINGS = {
       "{edited}&nbsp;{currency}, uppskattat)",
 
     "time.tomorrow": "{time} i morgon",
+    "time.today": "{time}",
     "time.on_weekday": "{time} på {weekday}",
 
     "setup.not_published":
@@ -2204,31 +2210,34 @@ const STRINGS = {
     "fold.hint": "Klicka för att visa eller dölja detaljerna.",
     "whynow.title": "Varför nu",
     "whynow.metric":
-      "Skälen som väger på den här timmens plan. Varje rad är ett skäl: pilen visar om det driver värmepumpen att gå eller vila, och procenten är dess andel av den totala påverkan den här timmen. Hög andel betyder att skälet driver hårdast; planen väger hela dygnets timmar mot varandra, så värmepumpen kan ändå göra tvärtom den här timmen. Ingen data betyder att optimeraren ännu inte har någon plan för timmen, till exempel före första beräkningen eller när prisprognosen saknas.",
+      "Vad planen skulle vinna eller förlora utan körningen som pågår nu. Optimeraren tar bort körningen, spelar upp resten av planen igen och jämför: ↑ betyder att planen blir sämre på den punkten utan körningen, ↓ att den skulle spara där. Procenten är punktens andel av alla skillnader. Ingen data betyder att det ännu inte finns någon plan för timmen, till exempel före första beräkningen eller när prisprognosen saknas.",
     "whynow.no_data": "Ingen data",
     "whynow.all_neutral": "Ingen påverkan nu från något skäl.",
     "whynow.dir_run": "driver mot drift",
     "whynow.dir_idle": "driver mot vila",
     "whynow.dir_neutral": "ingen påverkan nu",
     "whynow.weight": "{sign}{w} %",
-    "whynow.driver_price_rank": "Prisrang",
-    "whynow.explain_price_rank":
-      "Hur billig luckan är mot resten av planen: den billigaste luckan driver helt mot drift, den dyraste mot vila.",
-    "whynow.driver_comfort_floor": "Komfortgolv",
-    "whynow.explain_comfort_floor":
-      "Hur långt rummet ligger från mitten av sitt komfortintervall, ovanför komfortgolvet: under mitten driver mot drift, över mot vila.",
-    "whynow.driver_room_lift": "Rumslyft",
-    "whynow.explain_room_lift":
-      "Hur mycket ett rum under sin måltemperatur lyfter komfortgolvet i luckan; det driver bara mot drift.",
-    "whynow.driver_mold_guard": "Mögelskydd",
-    "whynow.explain_mold_guard":
-      "Hur mycket mögelskyddet lyfter den lägsta tillåtna temperaturen över komfortminimum i luckan; det driver bara mot drift.",
-    "whynow.driver_away": "Bortaläge",
-    "whynow.explain_away":
-      "Hur mycket bortaläget eller helgschemat sänker den lägsta tillåtna temperaturen; det driver bara mot vila.",
-    "whynow.driver_forecast": "Prognos",
-    "whynow.explain_forecast":
-      "Luckans väder mot de kommande 8 timmarna: kallare, blåsigare eller blötare framöver driver mot drift nu, mer sol framöver mot vila.",
+    "whynow.later_floor": "Värmer nu för att {zone} ska hålla sig över {limit} °C kl. {when}.",
+    "whynow.later_floor_short": "Värmer nu för att {zone} inte ska falla lika långt under {limit} °C kl. {when}.",
+    "whynow.without":
+      "Utan den här körningen skulle {zone} ligga på {without} °C kl. {when}, och lägsta tillåtna är {limit} °C.",
+    "whynow.zone_house": "huset",
+    "whynow.zone_upper": "övre plan",
+    "whynow.zone_lower": "nedre plan",
+    "whynow.zone_hot_water": "varmvattnet",
+    "whynow.driver_energy": "Energikostnad",
+    "whynow.explain_energy":
+      "Vad körningens el och bränsle kostar. Det driver normalt mot vila; bara när priset är under noll driver det mot drift.",
+    "whynow.driver_grid": "Starter och effekttoppar",
+    "whynow.explain_grid": "Vad körningen lägger till i kompressorstarter och effektavgift.",
+    "whynow.driver_end_heat": "Värme kvar vid slutet",
+    "whynow.explain_end_heat": "Vad det skulle kosta att göra den lagrade värmen igen efter planens slut.",
+    "whynow.driver_comfort": "Närhet till målet",
+    "whynow.explain_comfort": "Hur mycket längre från sin måltemperatur rummen skulle hamna.",
+    "whynow.driver_ceiling": "För varmt",
+    "whynow.explain_ceiling": "Hur mycket körningen värmer över den högsta tillåtna temperaturen.",
+    "whynow.driver_floor": "Lägsta temperatur",
+    "whynow.explain_floor": "Hur långt under sin lägsta tillåtna temperatur den här delen skulle falla senare i planen.",
     // The tile row and the header's status pill (R9-UI-3, #1791).
     "tiles.price_now": "Pris nu",
     "tiles.planned": "Planerad uppvärmning",
@@ -2801,6 +2810,7 @@ const STRINGS = {
     "reasons.room_floor": "Untergrenze für einen Raum unter seiner Zieltemperatur anheben",
     "reasons.cheap_price": "Günstigste Stunden",
     "reasons.preheat_weather": "Vorheizen vor kälterem Wetter",
+    "reasons.later_floor": "Heizt voraus für eine spätere Mindesttemperatur",
     "reasons.scheduled": "Haus auf Zieltemperatur halten",
     "reasons.terminal_value": "Haus über den Planungshorizont hinaus warm halten",
     "reasons.solar_surplus": "Solarüberschuss nutzen",
@@ -2946,6 +2956,7 @@ const STRINGS = {
     "stats.delta_detail": "{verdict} als der gespeicherte Plan ({planned} → {edited}&nbsp;{currency}, geschätzt)",
     "stats.delta_detail_same": "gleich wie der gespeicherte Plan ({planned} → {edited}&nbsp;{currency}, geschätzt)",
     "time.tomorrow": "{time} morgen",
+    "time.today": "{time}",
     "time.on_weekday": "{time} am {weekday}",
     "setup.not_published": "Die Anlagenbeschreibung wurde noch nicht veröffentlicht. Sie erscheint mit den Plan-Sensoren, nachdem die Integration geladen ist.",
     "setup.editing_hint": "Zieh ein Kästchen, um es zu verschieben, zieh einen Anschluss, um zwei Kästchen zu verbinden, oder klicke auf eine Leitung, um sie zu entfernen. Nur eine Zeichnung, die einem unterstützten Aufbau entspricht, kann gespeichert werden.",
@@ -3131,31 +3142,34 @@ const STRINGS = {
     "fold.hint": "Klicken, um die Details ein- oder auszublenden.",
     "whynow.title": "Warum jetzt",
     "whynow.metric":
-      "Die Gründe, die den Plan dieser Stunde bestimmen. Jede Zeile ist ein Grund: Der Pfeil zeigt, ob er die Wärmepumpe zum Laufen oder zum Pausieren drängt, und der Prozentwert ist sein Anteil am gesamten Einfluss in dieser Stunde. Ein hoher Anteil bedeutet, dass dieser Grund am stärksten drängt; der Plan wägt alle Stunden des Tages gegeneinander ab, daher kann die Wärmepumpe in dieser Stunde trotzdem das Gegenteil tun. Keine Daten bedeutet, dass der Optimierer für diese Stunde noch keinen Plan hat, zum Beispiel vor der ersten Berechnung oder solange die Preisprognose fehlt.",
+      "Was der Plan ohne den gerade laufenden Lauf gewinnen oder verlieren würde. Der Optimierer nimmt diesen Lauf heraus, spielt den Rest des Plans noch einmal durch und vergleicht: ↑ bedeutet, dass der Plan in diesem Punkt ohne den Lauf schlechter wäre, ↓, dass er dort sparen würde. Der Prozentwert ist der Anteil dieses Punktes an allen Unterschieden. Keine Daten bedeutet, dass es für diese Stunde noch keinen Plan gibt, zum Beispiel vor der ersten Berechnung oder solange die Preisprognose fehlt.",
     "whynow.no_data": "Keine Daten",
     "whynow.all_neutral": "Derzeit wirkt kein Grund.",
     "whynow.dir_run": "drängt zum Laufen",
     "whynow.dir_idle": "drängt zum Pausieren",
     "whynow.dir_neutral": "derzeit ohne Einfluss",
     "whynow.weight": "{sign}{w} %",
-    "whynow.driver_price_rank": "Preisrang",
-    "whynow.explain_price_rank":
-      "Wie günstig dieses Zeitfenster im Vergleich zum Rest des Plans ist: Das günstigste Zeitfenster drängt voll zum Laufen, das teuerste zum Pausieren.",
-    "whynow.driver_comfort_floor": "Komfortuntergrenze",
-    "whynow.explain_comfort_floor":
-      "Wie weit der Raum von der Mitte seines Komfortbereichs entfernt ist, oberhalb der Komfortuntergrenze: Unterhalb der Mitte drängt es zum Laufen, darüber zum Pausieren.",
-    "whynow.driver_room_lift": "Raumanhebung",
-    "whynow.explain_room_lift":
-      "Wie weit ein Raum unter seiner Zieltemperatur die Komfortuntergrenze in diesem Zeitfenster anhebt; sie drängt immer nur zum Laufen.",
-    "whynow.driver_mold_guard": "Schimmelschutz",
-    "whynow.explain_mold_guard":
-      "Wie weit der Schimmelschutz die niedrigste zulässige Temperatur in diesem Zeitfenster über das Komfortminimum anhebt; er drängt immer nur zum Laufen.",
-    "whynow.driver_away": "Abwesenheit",
-    "whynow.explain_away":
-      "Wie weit der Abwesenheitsmodus oder das Feiertagsprofil die niedrigste zulässige Temperatur absenkt; er drängt immer nur zum Pausieren.",
-    "whynow.driver_forecast": "Prognose",
-    "whynow.explain_forecast":
-      "Das Wetter dieses Zeitfensters im Vergleich zu den nächsten 8 Stunden: Kälter, windiger oder nasser in Zukunft drängt jetzt zum Laufen, mehr Sonne in Zukunft zum Pausieren.",
+    "whynow.later_floor": "Heizt jetzt, damit {zone} um {when} über {limit} °C bleibt.",
+    "whynow.later_floor_short": "Heizt jetzt, damit {zone} um {when} weniger weit unter {limit} °C fällt.",
+    "whynow.without": "Ohne diesen Lauf läge {zone} um {when} bei {without} °C, und das Minimum ist {limit} °C.",
+    "whynow.zone_house": "das Haus",
+    "whynow.zone_upper": "das Obergeschoss",
+    "whynow.zone_lower": "das Untergeschoss",
+    "whynow.zone_hot_water": "das Warmwasser",
+    "whynow.driver_energy": "Energiekosten",
+    "whynow.explain_energy":
+      "Was Strom und Brennstoff des Laufs kosten. Das drängt normalerweise zum Pausieren; nur bei einem Preis unter null drängt es zum Laufen.",
+    "whynow.driver_grid": "Starts und Lastspitzen",
+    "whynow.explain_grid": "Was der Lauf an Verdichterstarts und Leistungsentgelt hinzufügt.",
+    "whynow.driver_end_heat": "Wärme am Planende",
+    "whynow.explain_end_heat": "Was es kosten würde, die gespeicherte Wärme nach dem Planende neu zu erzeugen.",
+    "whynow.driver_comfort": "Nähe zum Ziel",
+    "whynow.explain_comfort": "Wie viel weiter die Räume von ihrer Zieltemperatur entfernt wären.",
+    "whynow.driver_ceiling": "Zu warm",
+    "whynow.explain_ceiling": "Wie weit der Lauf über die höchste zulässige Temperatur heizt.",
+    "whynow.driver_floor": "Mindesttemperatur",
+    "whynow.explain_floor":
+      "Wie weit dieser Teil später im Plan unter seine niedrigste zulässige Temperatur fallen würde.",
     "tiles.price_now": "Preis jetzt",
     "tiles.planned": "Geplante Heizung",
     "tiles.planned_title": "Strom, den der aktuelle Plan über seinen Horizont zum Heizen verbraucht.",
@@ -3713,6 +3727,7 @@ const STRINGS = {
     "reasons.room_floor": "Nostetaan lattiaa huoneelle, joka on tavoitteensa alapuolella",
     "reasons.cheap_price": "Halvimmat tunnit",
     "reasons.preheat_weather": "Esilämmitys ennen kylmenevää säätä",
+    "reasons.later_floor": "Lämmitetään ennakkoon myöhempää vähimmäislämpötilaa varten",
     "reasons.scheduled": "Pidetään talo tavoitelämpötilassa",
     "reasons.terminal_value": "Jätetään talo lämpimäksi ennustejakson yli",
     "reasons.solar_surplus": "Käytetään aurinkoylijäämää",
@@ -3858,6 +3873,7 @@ const STRINGS = {
     "stats.delta_detail": "{verdict} kuin tallennettu suunnitelma ({planned} → {edited}&nbsp;{currency}, arvio)",
     "stats.delta_detail_same": "sama kuin tallennettu suunnitelma ({planned} → {edited}&nbsp;{currency}, arvio)",
     "time.tomorrow": "huomenna klo {time}",
+    "time.today": "klo {time}",
     "time.on_weekday": "{weekday} klo {time}",
     "setup.not_published": "Asennuksen kuvausta ei ole vielä julkaistu. Se tulee näkyviin suunnitelma-antureiden kanssa, kun integraatio on latautunut.",
     "setup.editing_hint": "Siirrä laatikkoa vetämällä, yhdistä kaksi laatikkoa vetämällä porttia tai poista putki napsauttamalla sitä. Vain tuettua asettelua vastaava piirros voidaan tallentaa.",
@@ -4042,25 +4058,35 @@ const STRINGS = {
     "fold.narrative_total": "{kwh} kWh · {cost} yhteensä",
     "fold.hint": "Näytä tai piilota tiedot napsauttamalla.",
     "whynow.title": "Miksi nyt",
-    "whynow.metric": "Syyt, jotka vaikuttavat tämän tunnin suunnitelmaan. Jokainen rivi on yksi syy: nuoli näyttää, työntääkö se lämpöpumppua käymään vai lepäämään, ja prosenttiosuus on sen osuus tämän tunnin kokonaistyönnöstä. Suuri osuus tarkoittaa, että syy työntää voimakkaimmin; suunnitelma punnitsee koko vuorokauden tunnit yhdessä, joten lämpöpumppu voi silti tehdä tällä tunnilla päinvastoin. Ei tietoja tarkoittaa, ettei optimoijalla ole vielä suunnitelmaa tälle tunnille, esimerkiksi ennen ensimmäistä ratkaisua tai kun hintaennuste puuttuu.",
+    "whynow.metric":
+      "Mitä suunnitelma voittaisi tai häviäisi ilman nyt käynnissä olevaa käyntijaksoa. Optimoija poistaa jakson, laskee muun suunnitelman uudelleen ja vertaa: ↑ tarkoittaa, että suunnitelma olisi tässä kohdassa huonompi ilman jaksoa, ↓ että se säästäisi siinä. Prosentti on kohdan osuus kaikista eroista. Ei tietoja tarkoittaa, ettei tälle tunnille ole vielä suunnitelmaa, esimerkiksi ennen ensimmäistä ratkaisua tai kun hintaennuste puuttuu.",
     "whynow.no_data": "Ei tietoja",
     "whynow.all_neutral": "Mikään syy ei vaikuta nyt.",
     "whynow.dir_run": "työntää käymään",
     "whynow.dir_idle": "työntää lepäämään",
     "whynow.dir_neutral": "ei vaikutusta nyt",
     "whynow.weight": "{sign}{w} %",
-    "whynow.driver_price_rank": "Hintajärjestys",
-    "whynow.explain_price_rank": "Kuinka halpa tämä jakso on suunnitelman muihin nähden: halvin jakso työntää täysin käymään, kallein lepäämään.",
-    "whynow.driver_comfort_floor": "Mukavuuden alaraja",
-    "whynow.explain_comfort_floor": "Kuinka kaukana huone on mukavuusalueensa keskikohdasta mukavuuden alarajan yläpuolella: keskikohdan alapuolella työntää käymään, yläpuolella lepäämään.",
-    "whynow.driver_room_lift": "Huoneen nosto",
-    "whynow.explain_room_lift": "Kuinka paljon tavoitteensa alapuolella oleva huone nostaa mukavuuden alarajaa tässä jaksossa; se työntää aina vain käymään.",
-    "whynow.driver_mold_guard": "Homesuoja",
-    "whynow.explain_mold_guard": "Kuinka paljon homesuoja nostaa alinta sallittua lämpötilaa mukavuuden vähimmäisrajan yläpuolelle tässä jaksossa; se työntää aina vain käymään.",
-    "whynow.driver_away": "Poissa",
-    "whynow.explain_away": "Kuinka paljon poissaolotila tai lomaaikataulu laskee alinta sallittua lämpötilaa; se työntää aina vain lepäämään.",
-    "whynow.driver_forecast": "Ennuste",
-    "whynow.explain_forecast": "Tämän jakson sää verrattuna seuraaviin 8 tuntiin: kylmempi, tuulisempi tai märempi edessä työntää nyt käymään, enemmän aurinkoa edessä lepäämään.",
+    "whynow.later_floor": "Lämmitetään nyt, jotta {zone} pysyy yli {limit} °C:n lämpötilassa ({when}).",
+    "whynow.later_floor_short": "Lämmitetään nyt, jotta {zone} putoaa vähemmän alle {limit} °C:n ({when}).",
+    "whynow.without": "Ilman tätä jaksoa {zone} olisi {without} °C:ssa ({when}), ja alaraja on {limit} °C.",
+    "whynow.zone_house": "talo",
+    "whynow.zone_upper": "yläkerta",
+    "whynow.zone_lower": "alakerta",
+    "whynow.zone_hot_water": "käyttövesi",
+    "whynow.driver_energy": "Energian hinta",
+    "whynow.explain_energy":
+      "Mitä jakson sähkö ja polttoaine maksavat. Se työntää yleensä lepäämään; käymään se työntää vain, kun hinta on alle nollan.",
+    "whynow.driver_grid": "Käynnistykset ja tehohuiput",
+    "whynow.explain_grid": "Mitä jakso lisää kompressorin käynnistyksiin ja tehomaksuun.",
+    "whynow.driver_end_heat": "Lämpöä jäljellä lopussa",
+    "whynow.explain_end_heat": "Mitä varastoidun lämmön tekeminen uudelleen maksaisi suunnitelman päätyttyä.",
+    "whynow.driver_comfort": "Läheisyys tavoitteeseen",
+    "whynow.explain_comfort": "Kuinka paljon kauempana huoneet olisivat tavoitelämpötilastaan.",
+    "whynow.driver_ceiling": "Liian lämmin",
+    "whynow.explain_ceiling": "Kuinka paljon jakso lämmittää yli korkeimman sallitun lämpötilan.",
+    "whynow.driver_floor": "Vähimmäislämpötila",
+    "whynow.explain_floor":
+      "Kuinka paljon alle alimman sallitun lämpötilansa tämä osa putoaisi myöhemmin suunnitelmassa.",
     "tiles.price_now": "Hinta nyt",
     "tiles.planned": "Suunniteltu lämmitys",
     "tiles.planned_title": "Sähkö, jota nykyinen suunnitelma käyttää lämmitykseen aikajänteellään.",
@@ -4618,6 +4644,7 @@ const STRINGS = {
     "reasons.room_floor": "Løfter gulvet for et rom under sin måltemperatur",
     "reasons.cheap_price": "Billigste timer",
     "reasons.preheat_weather": "Forvarmer før kaldere vær",
+    "reasons.later_floor": "Varmer i forkant av en senere minstetemperatur",
     "reasons.scheduled": "Holder huset på ønsket temperatur",
     "reasons.terminal_value": "Lar huset være varmt forbi horisonten",
     "reasons.solar_surplus": "Bruker solenergioverskudd",
@@ -4763,6 +4790,7 @@ const STRINGS = {
     "stats.delta_detail": "{verdict} sammenlignet med den lagrede planen ({planned} → {edited}&nbsp;{currency}, anslått)",
     "stats.delta_detail_same": "uendret sammenlignet med den lagrede planen ({planned} → {edited}&nbsp;{currency}, anslått)",
     "time.tomorrow": "{time} i morgen",
+    "time.today": "{time}",
     "time.on_weekday": "{time} på {weekday}",
     "setup.not_published": "Anleggsbeskrivelsen er ikke publisert ennå. Den vises sammen med plansensorene etter at integrasjonen er lastet.",
     "setup.editing_hint": "Dra en boks for å flytte den, dra i en port for å koble sammen to bokser, eller klikk på et rør for å fjerne det. Bare en tegning som tilsvarer en støttet layout kan lagres.",
@@ -4947,25 +4975,35 @@ const STRINGS = {
     "fold.narrative_total": "{kwh} kWh · {cost} totalt",
     "fold.hint": "Klikk for å vise eller skjule detaljene.",
     "whynow.title": "Hvorfor nå",
-    "whynow.metric": "Årsakene som veier på denne timens plan. Hver rad er én årsak: pilen viser om den presser varmepumpen til å gå eller hvile, og prosenten er dens andel av den totale påvirkningen denne timen. En høy andel betyr at årsaken presser hardest; planen veier hele døgnets timer mot hverandre, så varmepumpen kan likevel gjøre det motsatte denne timen. Ingen data betyr at optimalisatoren ennå ikke har noen plan for denne timen, for eksempel før første beregning eller når prisprognosen mangler.",
+    "whynow.metric":
+      "Hva planen ville vinne eller tape uten kjøringen som pågår nå. Optimalisatoren tar ut kjøringen, spiller resten av planen på nytt og sammenligner: ↑ betyr at planen blir dårligere på det punktet uten kjøringen, ↓ at den ville spare der. Prosenten er punktets andel av alle forskjellene. Ingen data betyr at det ennå ikke finnes noen plan for denne timen, for eksempel før første beregning eller når prisprognosen mangler.",
     "whynow.no_data": "Ingen data",
     "whynow.all_neutral": "Ingen påvirkning nå fra noen årsak.",
     "whynow.dir_run": "presser mot drift",
     "whynow.dir_idle": "presser mot hvile",
     "whynow.dir_neutral": "ingen påvirkning nå",
     "whynow.weight": "{sign}{w} %",
-    "whynow.driver_price_rank": "Prisrangering",
-    "whynow.explain_price_rank": "Hvor billig denne perioden er mot resten av planen: den billigste perioden presser helt mot drift, den dyreste mot hvile.",
-    "whynow.driver_comfort_floor": "Komfortgrense",
-    "whynow.explain_comfort_floor": "Hvor langt rommet ligger fra midten av komfortområdet, over komfortgrensen: under midten presser mot drift, over midten mot hvile.",
-    "whynow.driver_room_lift": "Romløft",
-    "whynow.explain_room_lift": "Hvor mye et rom under måltemperaturen løfter komfortgrensen i denne perioden; det presser bare mot drift.",
-    "whynow.driver_mold_guard": "Muggvern",
-    "whynow.explain_mold_guard": "Hvor mye muggvernet løfter den laveste tillatte temperaturen over komfortminimum i denne perioden; det presser bare mot drift.",
-    "whynow.driver_away": "Borte",
-    "whynow.explain_away": "Hvor mye bortemodus eller feriekalenderen senker den laveste tillatte temperaturen; det presser bare mot hvile.",
-    "whynow.driver_forecast": "Prognose",
-    "whynow.explain_forecast": "Været i denne perioden mot de neste 8 timene: kaldere, mer vind eller mer nedbør fremover presser mot drift nå, mer sol fremover mot hvile.",
+    "whynow.later_floor": "Varmer nå for at {zone} skal holde seg over {limit} °C kl. {when}.",
+    "whynow.later_floor_short": "Varmer nå for at {zone} skal falle mindre under {limit} °C kl. {when}.",
+    "whynow.without":
+      "Uten denne kjøringen ville {zone} ligget på {without} °C kl. {when}, og laveste tillatte er {limit} °C.",
+    "whynow.zone_house": "huset",
+    "whynow.zone_upper": "øvre etasje",
+    "whynow.zone_lower": "nedre etasje",
+    "whynow.zone_hot_water": "varmtvannet",
+    "whynow.driver_energy": "Energikostnad",
+    "whynow.explain_energy":
+      "Hva strømmen og brenselet til kjøringen koster. Det presser vanligvis mot hvile; bare når prisen er under null presser det mot drift.",
+    "whynow.driver_grid": "Starter og effekttopper",
+    "whynow.explain_grid": "Hva kjøringen legger til i kompressorstarter og effektledd.",
+    "whynow.driver_end_heat": "Varme igjen ved slutten",
+    "whynow.explain_end_heat": "Hva det ville koste å lage den lagrede varmen på nytt etter at planen er slutt.",
+    "whynow.driver_comfort": "Nærhet til målet",
+    "whynow.explain_comfort": "Hvor mye lenger unna måltemperaturen rommene ville vært.",
+    "whynow.driver_ceiling": "For varmt",
+    "whynow.explain_ceiling": "Hvor mye kjøringen varmer over den høyeste tillatte temperaturen.",
+    "whynow.driver_floor": "Minstetemperatur",
+    "whynow.explain_floor": "Hvor langt under sin laveste tillatte temperatur denne delen ville falle senere i planen.",
     "tiles.price_now": "Pris nå",
     "tiles.planned": "Planlagt oppvarming",
     "tiles.planned_title": "Strøm som gjeldende plan bruker til oppvarming over horisonten sin.",
@@ -5523,6 +5561,7 @@ const STRINGS = {
     "reasons.room_floor": "Hæver bunden for et rum under sit mål",
     "reasons.cheap_price": "Billigste timer",
     "reasons.preheat_weather": "Forvarmer inden koldere vejr",
+    "reasons.later_floor": "Varmer på forhånd til en senere mindstetemperatur",
     "reasons.scheduled": "Holder huset på målet",
     "reasons.terminal_value": "Efterlader huset varmt ud over horisonten",
     "reasons.solar_surplus": "Bruger solcelleoverskud",
@@ -5668,6 +5707,7 @@ const STRINGS = {
     "stats.delta_detail": "{verdict} end den gemte plan ({planned} → {edited}&nbsp;{currency}, estimeret)",
     "stats.delta_detail_same": "det samme som den gemte plan ({planned} → {edited}&nbsp;{currency}, estimeret)",
     "time.tomorrow": "{time} i morgen",
+    "time.today": "{time}",
     "time.on_weekday": "{time} på {weekday}",
     "setup.not_published": "Beskrivelsen af opsætningen er endnu ikke udgivet. Den vises sammen med plansensorerne, når integrationen er indlæst.",
     "setup.editing_hint": "Træk en boks for at flytte den, træk en port for at forbinde to bokse, eller klik på et rør for at fjerne det. Kun en tegning, der svarer til et understøttet layout, kan gemmes.",
@@ -5852,25 +5892,35 @@ const STRINGS = {
     "fold.narrative_total": "{kwh} kWh · {cost} i alt",
     "fold.hint": "Klik for at vise eller skjule detaljerne.",
     "whynow.title": "Hvorfor nu",
-    "whynow.metric": "De årsager, der vejer på denne times plan. Hver række er én årsag: pilen viser, om den skubber varmepumpen til at køre eller til at hvile, og procenten er dens andel af det samlede skub i denne time. En høj andel betyder, at årsagen skubber hårdest; planen afvejer hele dagens timer samlet, så varmepumpen stadig kan gøre det modsatte i denne time. Ingen data betyder, at optimeringen endnu ikke har nogen plan for denne time, for eksempel før den første beregning, eller mens prisprognosen mangler.",
+    "whynow.metric":
+      "Hvad planen ville vinde eller tabe uden den kørsel, der er i gang nu. Optimeringen tager kørslen ud, afspiller resten af planen igen og sammenligner: ↑ betyder, at planen er dårligere stillet på det punkt uden kørslen, ↓ at den ville spare der. Procenten er punktets andel af alle forskelle. Ingen data betyder, at der endnu ikke er nogen plan for denne time, for eksempel før den første beregning, eller mens prisprognosen mangler.",
     "whynow.no_data": "Ingen data",
     "whynow.all_neutral": "Ingen af årsagerne har effekt nu.",
     "whynow.dir_run": "skubber mod at køre",
     "whynow.dir_idle": "skubber mod at hvile",
     "whynow.dir_neutral": "ingen effekt nu",
     "whynow.weight": "{sign}{w} %",
-    "whynow.driver_price_rank": "Prisrang",
-    "whynow.explain_price_rank": "Hvor billigt dette tidsrum er i forhold til resten af planen: det billigste tidsrum skubber helt mod at køre, det dyreste mod at hvile.",
-    "whynow.driver_comfort_floor": "Komfortbund",
-    "whynow.explain_comfort_floor": "Hvor langt rummet er fra midten af sit komfortbånd, over komfortbunden: under midten skubber mod at køre, over den mod at hvile.",
-    "whynow.driver_room_lift": "Rumløft",
-    "whynow.explain_room_lift": "Hvor meget et rum under sit mål løfter komfortbunden i dette tidsrum; det skubber kun mod at køre.",
-    "whynow.driver_mold_guard": "Skimmelbeskyttelse",
-    "whynow.explain_mold_guard": "Hvor meget skimmelbeskyttelsen løfter den laveste tilladte temperatur over komfortminimummet i dette tidsrum; det skubber kun mod at køre.",
-    "whynow.driver_away": "Ude",
-    "whynow.explain_away": "Hvor meget fraværstilstanden eller ferieskemaet sænker den laveste tilladte temperatur; det skubber kun mod at hvile.",
-    "whynow.driver_forecast": "Prognose",
-    "whynow.explain_forecast": "Dette tidsrums vejr i forhold til de næste 8 timer: koldere, blæsende eller vådere vejr forude skubber mod at køre nu, mere sol forude mod at hvile.",
+    "whynow.later_floor": "Varmer nu, så {zone} bliver over {limit} °C kl. {when}.",
+    "whynow.later_floor_short": "Varmer nu, så {zone} falder mindre under {limit} °C kl. {when}.",
+    "whynow.without":
+      "Uden denne kørsel ville {zone} være {without} °C kl. {when}, og det laveste tilladte er {limit} °C.",
+    "whynow.zone_house": "huset",
+    "whynow.zone_upper": "øverste etage",
+    "whynow.zone_lower": "underetagen",
+    "whynow.zone_hot_water": "det varme vand",
+    "whynow.driver_energy": "Energipris",
+    "whynow.explain_energy":
+      "Hvad kørslens strøm og brændsel koster. Det skubber normalt mod at hvile; kun når prisen er under nul, skubber det mod at køre.",
+    "whynow.driver_grid": "Starter og effektspidser",
+    "whynow.explain_grid": "Hvad kørslen lægger til i kompressorstarter og effektbetaling.",
+    "whynow.driver_end_heat": "Varme tilbage til sidst",
+    "whynow.explain_end_heat": "Hvad det ville koste at lave den lagrede varme igen, efter at planen slutter.",
+    "whynow.driver_comfort": "Nærhed til målet",
+    "whynow.explain_comfort": "Hvor meget længere rummene ville være fra deres måltemperatur.",
+    "whynow.driver_ceiling": "For varmt",
+    "whynow.explain_ceiling": "Hvor meget kørslen varmer over den højeste tilladte temperatur.",
+    "whynow.driver_floor": "Mindstetemperatur",
+    "whynow.explain_floor": "Hvor langt under sin laveste tilladte temperatur denne del ville falde senere i planen.",
     "tiles.price_now": "Pris nu",
     "tiles.planned": "Planlagt opvarmning",
     "tiles.planned_title": "Elektricitet, som den nuværende plan bruger til opvarmning over sin horisont.",
@@ -7147,6 +7197,7 @@ const REASON_LABELS = {
   room_floor: "reasons.room_floor",
   cheap_price: "reasons.cheap_price",
   preheat_weather: "reasons.preheat_weather",
+  later_floor: "reasons.later_floor",
   scheduled: "reasons.scheduled",
   terminal_value: "reasons.terminal_value",
   solar_surplus: "reasons.solar_surplus",
@@ -7711,8 +7762,11 @@ function clampNum(v, lo, hi) {
  * Dates are formatted in ACTIVE_LANG, not the browser locale: this string is
  * embedded in prose translated per hass.language, and a browser set to
  * another language would otherwise yield "Låst till 17:00 på Friday".
+ *
+ * `todayKey` words a same-day time for a sentence whose language needs its
+ * clock word there; the other days' strings already carry it.
  */
-function fmtExpiry(when) {
+function fmtExpiry(when, todayKey) {
   const time = when.toLocaleTimeString(ACTIVE_LANG, {
     hour: "2-digit",
     minute: "2-digit",
@@ -7722,7 +7776,7 @@ function fmtExpiry(when) {
     when.getFullYear() === today.getFullYear() &&
     when.getMonth() === today.getMonth() &&
     when.getDate() === today.getDate();
-  if (sameDay) return time;
+  if (sameDay) return todayKey ? L(todayKey, { time }) : time;
   const tomorrow = new Date(today);
   tomorrow.setDate(tomorrow.getDate() + 1);
   const isTomorrow =
@@ -14317,40 +14371,55 @@ function breakdownRow({ key, label, valueText, muted = false, barPct = null, sub
   );
 }
 
-/** The "Why now" block (R10-WHY-NOW-WIDGET): the current step's drivers as
- * the space-plan sensor publishes them in `why_now`, one row each with its
- * direction mark and signed share of the push; one line when every driver
- * is neutral, the no-data line when the attribute is absent. Derives
- * nothing: the weights and directions are the solver's. */
+/** The "Why now" block (R10-WHY-NOW-WIDGET), from the space-plan sensor's
+ * `why_now` alone: each circuit's reason, what its run is for, and one row per
+ * term of the plan's objective with what the plan loses (↑) or saves (↓)
+ * without the run. A circuit not running has its reason and no rows. Derives
+ * nothing: the figures are the solver's. */
 function whyNowParts(plan) {
   const why = plan.attrRaw("why_now", null);
-  const drivers = knownCodes(why && why.drivers, "whynow.driver_");
+  const channels = why && Array.isArray(why.channels) ? why.channels : [];
   const mark = { run: "↑", idle: "↓" };
   const weightOf = (d) => Math.round(Number(d.weight) || 0);
   const valueOf = (d) => `${mark[d.direction] || "·"} ${L("whynow.weight", {
     sign: weightOf(d) > 0 ? "+" : weightOf(d) < 0 ? "−" : "", w: Math.abs(weightOf(d)) })}`;
-  // The folded line: the driver pushing hardest, else what the rows would say.
-  const lead = drivers.filter((d) => mark[d.direction])
-    .reduce((a, d) => (!a || Math.abs(weightOf(d)) > Math.abs(weightOf(a)) ? d : a), null);
-  const summary = !drivers.length ? L("whynow.no_data")
-    : lead ? `${L(`whynow.driver_${lead.code}`)} ${valueOf(lead)}` : L("whynow.all_neutral");
-  const rows = !drivers.length
-    ? `<div class="sb-text">${esc(L("whynow.no_data"))}</div>`
-    : drivers.every((d) => d.direction === "neutral")
-      ? `<div class="sb-text">${esc(L("whynow.all_neutral"))}</div>`
-      : drivers.map((d) => {
-        const label = L(`whynow.driver_${d.code}`);
-        const valueText = valueOf(d);
-        const dir = L(`whynow.dir_${mark[d.direction] ? d.direction : "neutral"}`);
-        return breakdownRow({
-          key: d.code, label, valueText, muted: d.direction === "neutral",
-          barPct: Math.abs(weightOf(d)), sub: [["sb-text", dir]],
-          title: `${label}: ${dir}, ${valueText}\n${L(`whynow.explain_${d.code}`)}\n${L("whynow.metric")}`,
-        });
-      }).join("");
+  const zone = (z) => L(`whynow.zone_${z}`);
+  const floorText = (key, f) => L(key, { zone: zone(f.zone), limit: fmtTemp(Number(f.limit_c)),
+    without: fmtTemp(Number(f.without_c)), when: fmtExpiry(new Date(f.at), "time.today") });
+  // The plan itself can miss the minimum (a pump too small for the day): then
+  // the run only makes the miss smaller, and the sentence says so.
+  const reasonOf = (ch) => (ch.reason === "later_floor" && ch.floor
+    ? floorText(Number(ch.floor.with_c) < Number(ch.floor.limit_c) ? "whynow.later_floor_short" : "whynow.later_floor", ch.floor)
+    : IDLE_SUB_LINE[ch.reason]
+      ? `${L(ch.channel === "space" ? "why.space_off" : "why.dhw_off")}: ${L(IDLE_SUB_LINE[ch.reason])}`
+      : L(REASON_LABELS[ch.reason] || "whynow.no_data"));
+  const text = (s) => `<div class="sb-text">${esc(s)}</div>`;
+  const row = (d) => {
+    const label = d.zone ? `${L(`whynow.driver_${d.code}`)}: ${zone(d.zone)}` : L(`whynow.driver_${d.code}`);
+    const dir = L(`whynow.dir_${mark[d.direction] ? d.direction : "neutral"}`);
+    return breakdownRow({
+      key: d.zone ? `${d.code}_${d.zone}` : d.code, label, valueText: valueOf(d), muted: d.direction === "neutral",
+      barPct: Math.abs(weightOf(d)), sub: [["sb-text", dir]],
+      title: `${label}: ${dir}, ${valueOf(d)}\n${L(`whynow.explain_${d.code}`)}\n${L("whynow.metric")}`,
+    });
+  };
+  const section = (ch) => {
+    const drivers = knownCodes(ch.drivers, "whynow.driver_");
+    return [
+      channels.length > 1 ? `<div class="sb-head"><span class="sb-name">${
+        esc(L(ch.channel === "space" ? "errors.diag_space" : "errors.diag_dhw"))}</span></div>` : "",
+      text(reasonOf(ch)),
+      ch.floor ? text(floorText("whynow.without", ch.floor)) : "",
+      ...(drivers.length && drivers.every((d) => d.direction === "neutral")
+        ? [text(L("whynow.all_neutral"))] : drivers.map(row)),
+    ].join("");
+  };
+  // The folded line: the circuit that runs, space heating first.
+  const lead = channels.find((ch) => ch.drivers) || channels[0];
   return {
-    summary,
-    body: `<div class="score-breakdown why-now" data-block="why-now" title="${esc(L("whynow.metric"))}">${rows}</div>`,
+    summary: lead ? reasonOf(lead) : L("whynow.no_data"),
+    body: `<div class="score-breakdown why-now" data-block="why-now" title="${esc(L("whynow.metric"))}">${
+      channels.length ? channels.map(section).join("") : text(L("whynow.no_data"))}</div>`,
   };
 }
 

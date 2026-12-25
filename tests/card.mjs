@@ -15594,9 +15594,9 @@ check("without an indoor reading the corner now label is absent",
 
 // --- R10-WHY-NOW-WIDGET: the "Why now" block ---------------------------------
 // Rendered from the space-plan sensor's `why_now` attribute alone, after the
-// headline narrative: one row per driver with its mark and signed share, one
-// line when every driver is neutral, the no-data line when it is absent. The
-// block and every row carry the metric in plain words as their hover.
+// headline narrative. Each circuit has its reason, what its run is for, and a
+// row per term of the objective with its mark and signed share. A circuit at
+// rest has its reason alone; without the attribute there is the no-data line.
 {
   const stats = {
     "sensor.heat_pump_optimizer_optimization_score": {
@@ -15604,6 +15604,7 @@ check("without an indoor reading the corner now label is absent",
     "sensor.heat_pump_optimizer_plan_narrative": {
       state: "cheap_price", attributes: { lines: ["Most heating is placed in the cheapest hours."], language: "en" } },
   };
+  const whyLangsAll = () => Object.keys(fn("STRINGS"));
   const withWhy = (why, lang) => {
     const st = { ...mkStates(DEFAULT_SPACE, DEFAULT_DHW, true), ...stats };
     if (why !== undefined) st[DEFAULT_SPACE] = { ...st[DEFAULT_SPACE], attributes: { ...st[DEFAULT_SPACE].attributes, why_now: why } };
@@ -15615,67 +15616,94 @@ check("without an indoor reading the corner now label is absent",
     const dump = unfolded(c);
     return (dump.match(/<div class="hl-fold[^"]*" data-fold-block="whynow">[\s\S]*?<\/div><\/div>\s*<\/div>/) || dump.match(/<div class="hl-fold[^"]*" data-fold-block="whynow">[\s\S]{0,4000}/) || [""])[0];
   };
-  const why = { t: "2026-01-15T12:00:00+00:00", drivers: [
-    { code: "price_rank", direction: "run", weight: 57.1 },
-    { code: "away", direction: "idle", weight: -42.9 },
-    { code: "mold_guard", direction: "neutral", weight: 0.0 },
-    { code: "not_a_code", direction: "run", weight: 99 },
+  const at = new Date(Date.now() + 24 * 3600 * 1000).toISOString();
+  const floorAt = { zone: "upper", limit_c: 18, with_c: 18.4, without_c: 17.2, at };
+  const run = { channel: "space", reason: "later_floor", floor: floorAt, drivers: [
+    { code: "floor", zone: "upper", direction: "run", weight: 90.4, cost: 1427.9 },
+    { code: "energy", zone: "", direction: "idle", weight: -9.6, cost: -28.7 },
+    { code: "grid", zone: "", direction: "neutral", weight: 0.0, cost: 0 },
+    { code: "not_a_code", zone: "", direction: "run", weight: 99, cost: 1 },
   ] };
+  const t = "2026-01-15T12:00:00+00:00";
+  const why = { t, channels: [run] };
   const fed = withWhy(why);
   const EN = fn("STRINGS.en");
-  check("why-now: a row per known driver, with its mark and signed share, in the published order",
-    /data-part="price_rank"[\s\S]*sb-val">↑ \+57%<[\s\S]*data-part="away"[\s\S]*sb-val">↓ −43%<[\s\S]*data-part="mold_guard"[\s\S]*sb-na">· 0%</.test(fed)
+  const when = fn("fmtExpiry")(new Date(at));
+  check("why-now: a run for a later minimum says so with the zone, its minimum and the time, and what would happen without it",
+    fed.includes(`hl-fold-sum">Heating now so the upper floor stays above 18 °C at ${when}.<`)
+    && fed.includes(`<div class="sb-text">Without this run the upper floor would be at 17.2 °C at ${when}, and its minimum is 18 °C.</div>`), fed.slice(0, 900));
+  check("why-now: a row per known term, the minimum's with its zone, each with its mark and signed share, in the published order",
+    /data-part="floor_upper"[\s\S]*Minimum temperature: the upper floor[\s\S]*sb-val">↑ \+90%<[\s\S]*data-part="energy"[\s\S]*sb-val">↓ −10%<[\s\S]*data-part="grid"[\s\S]*sb-na">· 0%</.test(fed)
     && !/not_a_code/.test(fed), fed);
   check("why-now: the block and each row carry the plain-words metric as their hover",
     fed.includes(`title="${fn("esc")(EN["whynow.metric"])}"`)
-    && fed.includes(fn("esc")(`Price rank: pushes toward running, ↑ +57%\n${EN["whynow.explain_price_rank"]}\n${EN["whynow.metric"]}`)), fed.slice(0, 600));
+    && fed.includes(fn("esc")(`Energy cost: pushes toward idle, ↓ −10%\n${EN["whynow.explain_energy"]}\n${EN["whynow.metric"]}`)), fed.slice(0, 600));
   check("why-now: each row names its direction in words: toward running, toward idle, no effect now",
-    /data-part="price_rank"[\s\S]*?sb-text">pushes toward running</.test(fed)
-    && /data-part="away"[\s\S]*?sb-text">pushes toward idle</.test(fed)
-    && /data-part="mold_guard"[\s\S]*?sb-text">no effect now</.test(fed), fed);
-  // R11-OUTSIDE-ROOMS-3B: a solve whose record carries a room lift publishes a
-  // sixth driver, room_lift; a solve without one publishes the five above.
-  const lifted = withWhy({ t: why.t, drivers: [
-    { code: "comfort_floor", direction: "run", weight: 30.0 },
-    { code: "room_lift", direction: "run", weight: 25.0 },
-    { code: "price_rank", direction: "idle", weight: -45.0 }] });
-  check("why-now: a room_lift driver renders its own row with its label and explanation; null control, the five-driver feed names no room lift",
-    /data-part="comfort_floor"[\s\S]*sb-val">↑ \+30%<[\s\S]*data-part="room_lift"[\s\S]*sb-val">↑ \+25%</.test(lifted)
-    && lifted.includes(fn("esc")(`Room lift: pushes toward running, ↑ +25%\n${EN["whynow.explain_room_lift"]}`))
-    && !/room_lift|Room lift/.test(fed), lifted);
+    /data-part="floor_upper"[\s\S]*?sb-text">pushes toward running</.test(fed)
+    && /data-part="energy"[\s\S]*?sb-text">pushes toward idle</.test(fed)
+    && /data-part="grid"[\s\S]*?sb-text">no effect now</.test(fed), fed);
+  const cheap = withWhy({ t, channels: [{ ...run, reason: "cheap_price" }] });
+  check("why-now: a run in a cheap hour keeps price as its reason, the zone it is also for one line below",
+    cheap.includes(`hl-fold-sum">${EN["reasons.cheap_price"]}<`) && !/Heating now so/.test(cheap) && /Without this run the upper floor/.test(cheap), cheap.slice(0, 900));
+  const mix = withWhy({ t, channels: [
+    { channel: "space", reason: "idle_dearer" },
+    { channel: "hot_water", reason: "dhw_ready", floor: { ...floorAt, zone: "hot_water", limit_c: 48.5 }, drivers: [
+      { code: "floor", zone: "hot_water", direction: "run", weight: 100, cost: 9 }] }] });
+  check("why-now: with two circuits each has its heading; the running one leads the folded line, the resting one gives its reason and no rows",
+    mix.includes(`hl-fold-sum">${EN["reasons.dhw_ready"]}<`)
+    && mix.includes(`<div class="sb-text">${EN["why.space_off"]}: ${EN["why.sub_dearer"]}</div>`)
+    && mix.includes(`sb-name">${EN["errors.diag_space"]}<`) && mix.includes(`sb-name">${EN["errors.diag_dhw"]}<`)
+    && /its minimum is 48\.5 °C/.test(mix) && (mix.match(/data-part=/g) || []).length === 1 && !fed.includes(`sb-name">${EN["errors.diag_space"]}<`), mix);
+  const dhwOff = withWhy({ t, channels: [{ channel: "hot_water", reason: "idle_coasting" }] });
+  const odd = withWhy({ t, channels: [{ channel: "space", reason: "a_code_of_tomorrow" }] });
+  check("why-now: resting hot water says so by name; a reason this card has no words for is no data, never the raw code",
+    dhwOff.includes(`hl-fold-sum">${EN["why.dhw_off"]}: ${EN["why.sub_coasting"]}<`)
+    && odd.includes(`hl-fold-sum">${EN["whynow.no_data"]}<`) && !/a_code_of_tomorrow/.test(odd), dhwOff.slice(0, 500));
+  const missed = { ...floorAt, with_c: 13.4, without_c: 11.1 };
+  const under = withWhy({ t, channels: [{ ...run, floor: missed }] });
+  check("why-now: a minimum the plan itself misses is not promised: the run only makes it fall less far below",
+    under.includes(`hl-fold-sum">Heating now so the upper floor falls less far below 18 °C at ${when}.<`)
+    && !/stays above/.test(under) && under.includes("Without this run the upper floor would be at 11.1 °C"), under.slice(0, 900));
+  // A minimum tomorrow and one today, in each language: the time carries its clock word once.
+  const today = new RealDate(FROZEN); today.setHours(23, 59, 0, 0);
+  const tomorrow = new RealDate(FROZEN + 24 * 3600 * 1000).toISOString();
+  const clocked = whyLangsAll().map((lang) => [lang, withWhy({ t, channels: [{ ...run, floor: { ...floorAt, at: tomorrow } }] }, lang)
+    + withWhy({ t, channels: [{ ...run, floor: { ...missed, at: tomorrow } }] }, lang),
+    withWhy({ t, channels: [{ ...run, floor: { ...floorAt, at: today.toISOString() } }] }, lang)]);
+  check("why-now: in no language is the clock word doubled, and a Finnish time today carries its own",
+    clocked.every(([, a, b]) => !/\b(kello|klo|kl\.|um)\b[^.<\d]{0,14}?\b(huomenna|klo|i morgon|i morgen|morgen|kello|kl\.)\b/i.test(a + b))
+    && clocked.filter(([l]) => l === "fi").every(([, a, b]) => a.includes("(huomenna klo ") && b.includes("(klo ")), clocked.map(([l, a, b]) => `${l}: ${a.match(/hl-fold-sum">[^<]*/)} ${b.match(/hl-fold-sum">[^<]*/)}`).join(" | "));
+  const bare = withWhy({ t, channels: [{ channel: "space", reason: "later_floor" }] });
+  check("why-now: a later minimum with no account keeps the short reason",
+    bare.includes(`hl-fold-sum">${EN["reasons.later_floor"]}<`), bare.slice(0, 500));
+  // The card and the Plan Narrative sensor name this reason; a plan can miss that minimum, so neither may promise it.
+  const labelled = [["en", "strings.json"], ...Object.keys(fn("STRINGS")).map((l) => [l, `translations/${l}.json`])].map(([l, f]) =>
+    [f, JSON.parse(fs.readFileSync(`custom_components/heatpump_optimizer/${f}`, "utf8")).entity.sensor.plan_narrative.state.later_floor, fn(`STRINGS.${l}`)["reasons.later_floor"]]);
+  check("why-now: the sensor's later-floor label is the card's, in every language",
+    labelled.every(([, sensor, card]) => sensor === card), labelled.filter(([, a, b]) => a !== b).map((r) => r.join(": ")).join(" | "));
   const absent = withWhy(undefined);
-  check("why-now: no why_now attribute renders the no-data line and no rows",
-    absent.includes(`<div class="sb-text">${EN["whynow.no_data"]}</div>`) && !/sb-row/.test(absent), absent);
-  const neutral = withWhy({ t: why.t, drivers: [
-    { code: "price_rank", direction: "neutral", weight: 0 }, { code: "forecast", direction: "neutral", weight: 0 }] });
-  check("why-now: every driver neutral renders the one all-neutral line",
+  const older = withWhy({ t, drivers: [{ code: "price_rank", direction: "run", weight: 57.1 }] });
+  check("why-now: no why_now attribute, or one from before this card, renders the no-data line and no rows",
+    [absent, older].every((d) => d.includes(`<div class="sb-text">${EN["whynow.no_data"]}</div>`) && !/sb-row/.test(d)), absent);
+  const neutral = withWhy({ t, channels: [{ channel: "space", reason: "scheduled", drivers: [
+    { code: "energy", zone: "", direction: "neutral", weight: 0 }, { code: "grid", zone: "", direction: "neutral", weight: 0 }] }] });
+  check("why-now: every row neutral renders the one all-neutral line",
     neutral.includes(`<div class="sb-text">${EN["whynow.all_neutral"]}</div>`) && !/sb-row/.test(neutral), neutral);
-  const sv = withWhy(why, "sv-SE");
-  const SV = fn("STRINGS.sv");
-  check("why-now: Swedish words, hover and percent spacing",
-    sv.includes(SV["whynow.title"]) && sv.includes("↑ +57 %") && sv.includes(fn("esc")(SV["whynow.metric"]))
-    && sv.includes("Prisrang") && sv.includes("Bortaläge") && sv.includes("driver mot drift") && sv.includes("driver mot vila"), sv.slice(0, 600));
-  const de = withWhy(why, "de-DE");
-  const DE = fn("STRINGS.de");
-  check("why-now: German words, hover and percent spacing",
-    de.includes(DE["whynow.title"]) && de.includes("↑ +57 %") && de.includes(fn("esc")(DE["whynow.metric"]))
-    && de.includes("Preisrang") && de.includes("Abwesenheit") && de.includes("drängt zum Laufen") && de.includes("drängt zum Pausieren"), de.slice(0, 600));
+  const whyLangs = Object.keys(fn("STRINGS"));
+  const said = whyLangs.map((lang) => {
+    const S = fn(`STRINGS.${lang}`), out = withWhy(why, lang);
+    return out.includes(S["whynow.title"]) && out.includes(S["whynow.zone_upper"]) && out.includes("18 °C") && out.includes("17") && !/\{\w+\}/.test(out)
+      && out.includes(S["whynow.driver_energy"]) && out.includes(S["whynow.dir_run"]) && out.includes(fn("esc")(S["whynow.metric"]));
+  });
+  check("why-now: every card language says the zone, the minimum and the rows in its own words, with no gap left in a sentence",
+    whyLangs.length === 6 && said.every(Boolean), `${whyLangs}: ${said}`);
   build(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true)); // leave the module back in English
   const whyKeys = (lang) => Object.keys(fn(`STRINGS.${lang}`)).filter((k) => k.startsWith("whynow.")).sort();
-  const whyLangs = Object.keys(fn("STRINGS"));
-  check("why-now: every en string has its twin in every card language, and every driver code has a label and an explanation",
+  check("why-now: every en string has its twin in every card language, and every term and zone the solver publishes has its words",
     whyLangs.every((lang) => JSON.stringify(whyKeys("en")) === JSON.stringify(whyKeys(lang)))
-    && ["price_rank", "comfort_floor", "room_lift", "mold_guard", "away", "forecast"].every((c) => EN[`whynow.driver_${c}`] && EN[`whynow.explain_${c}`])
-    // The roster brief's wording, verbatim (R10-WHY-NOW-WIDGET carry 1), and
-    // the room lift's (R11-OUTSIDE-ROOMS-3B), in slot_drivers.DRIVER_CODES order.
-    && ["Price rank", "Comfort floor", "Room lift", "Mold guard", "Away", "Forecast"].join() === ["price_rank", "comfort_floor", "room_lift", "mold_guard", "away", "forecast"].map((c) => EN[`whynow.driver_${c}`]).join()
-    && ["Prisrang", "Komfortgolv", "Rumslyft", "Mögelskydd", "Bortaläge", "Prognos"].join() === ["price_rank", "comfort_floor", "room_lift", "mold_guard", "away", "forecast"].map((c) => fn("STRINGS.sv")[`whynow.driver_${c}`]).join()
-    && ["Preisrang", "Komfortuntergrenze", "Raumanhebung", "Schimmelschutz", "Abwesenheit", "Prognose"].join() === ["price_rank", "comfort_floor", "room_lift", "mold_guard", "away", "forecast"].map((c) => fn("STRINGS.de")[`whynow.driver_${c}`]).join()
-    && EN["whynow.metric"].startsWith("The reasons weighing on this hour's plan.") && fn("STRINGS.sv")["whynow.metric"].startsWith("Skälen som väger på den här timmens plan.")
-    // The rows are pushes on the plan, not the decision: the text may not
-    // claim a share decides the hour (fix review of #3274, finding 1).
-    && !/decides the hour/.test(EN["whynow.metric"]) && EN["whynow.metric"].includes("can still do the opposite")
-    && fn("STRINGS.sv")["whynow.metric"].includes("ändå göra tvärtom"),
+    && ["energy", "grid", "end_heat", "comfort", "ceiling", "floor"].every((c) => EN[`whynow.driver_${c}`] && EN[`whynow.explain_${c}`])
+    && ["house", "upper", "lower", "hot_water"].every((z) => EN[`whynow.zone_${z}`])
+    && whyKeys("en").filter((k) => k.startsWith("whynow.driver_")).length === 6,
     whyLangs.map((lang) => `${lang}: ${whyKeys(lang)}`).join(" | "));
 }
 
@@ -15693,10 +15721,9 @@ check("without an indoor reading the corner now label is absent",
   const lines = ["pre-heating 4.0 kWh before colder weather (1.22 SEK)",
     "charging the tank while electricity is cheap: 1.3 kWh (0.44 SEK)",
     "idle for 23.0 h"];
-  const why = { t: "2026-01-15T12:00:00+00:00", drivers: [
-    { code: "away", direction: "idle", weight: -42.9 },
-    { code: "price_rank", direction: "run", weight: 57.1 },
-  ] };
+  const why = { t: "2026-01-15T12:00:00+00:00", channels: [{ channel: "space", reason: "cheap_price", drivers: [
+    { code: "comfort", zone: "", direction: "run", weight: 57.1, cost: 4 },
+    { code: "energy", zone: "", direction: "idle", weight: -42.9, cost: -3 }] }] };
   const states = (narr, whyNow, lang = "en") => {
     const st = { ...mkStates(DEFAULT_SPACE, DEFAULT_DHW, true),
       "sensor.heat_pump_optimizer_optimization_score": {
@@ -15721,8 +15748,8 @@ check("without an indoor reading the corner now label is absent",
     !/class="hl-narrative"/.test(shut) && !/data-block="why-now"/.test(shut));
   check("collapse: the narrative summary is the rows' kWh and cost total, visible while folded",
     /data-fold="narrative"[^>]*>[\s\S]*?hl-fold-sum">5\.3 kWh · 1\.66 SEK in total</.test(shut), shut.slice(0, 0));
-  check("collapse: the why-now summary is its strongest driver, visible while folded",
-    /data-fold="whynow"[^>]*>[\s\S]*?hl-fold-sum">Price rank ↑ \+57%</.test(shut));
+  check("collapse: the why-now summary is the running circuit's reason, visible while folded",
+    shut.includes(`hl-fold-sum">${fn("STRINGS.en")["reasons.cheap_price"]}<`));
   let stopped = 0, cardOpened = false;
   card._onCardClick = () => { cardOpened = true; };
   head("narrative").dispatchEvent({ type: "click", stopPropagation() { stopped++; } });
@@ -15735,7 +15762,7 @@ check("without an indoor reading the corner now label is absent",
     card.shadowRoot.activeElement === head("narrative"));
   head("whynow").dispatchEvent({ type: "click", stopPropagation() {} });
   check("collapse: the why-now fold opens to its rows",
-    /data-fold="whynow" aria-expanded="true"/.test(dump()) && /data-block="why-now"[\s\S]*data-part="price_rank"/.test(dump()));
+    /data-fold="whynow" aria-expanded="true"/.test(dump()) && /data-block="why-now"[\s\S]*data-part="energy"/.test(dump()));
   head("narrative").dispatchEvent({ type: "click", stopPropagation() {} });
   check("collapse: a second click folds it again",
     /data-fold="narrative" aria-expanded="false"/.test(dump()) && !/class="hl-narrative"/.test(dump()));
