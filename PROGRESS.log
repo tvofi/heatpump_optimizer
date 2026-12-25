@@ -29,3 +29,4 @@
 1798191239 CKPT batch D1 still running (extra/job3) snapshot 6c632088bdf7
 1798191246 CKPT batch D1 still running (extra/job3) snapshot 60aff509b7d2
 1798191256 CKPT batch D1 still running; reading state snapshot 72dde1c686a6
+1798191336 CKPT batch D1 published: job3 PASS (SAME); job1 and job2 FAIL recorded; extra FAIL; refs restored snapshot 8363fa8476f9
