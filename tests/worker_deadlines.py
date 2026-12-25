@@ -406,6 +406,29 @@ def shortened_solves(R, make_coord):
         "five kills in a row: one shortened solve, then the minimum until one finishes, and never the killed size again",
         five == [None, None, 65536.0, least, least, least, least, None], f"{five}",
     )
+    slow = _slow_cycles(_fresh(), mod, ["ok", "kill", "ok", "kill", "ok"], seconds=5000.0)
+    R.check("a shortened solve that is killed too is followed by the minimum, never by its own size", slow == [None, None, 32768.0, 32768.0, least], f"{slow}")
+    asked_now = _fresh()
+    asked_now._optimization_result, asked_now.last_update_success = None, True
+
+    async def _pressed(outcomes):
+        async def _refresh():
+            _gate.gate_for(asked_now).reason = await asked_now.async_run_optimization()
+        asked_now.async_refresh, played = _refresh, iter(outcomes)
+
+        async def _answers(_hass, _optimizer, inputs):
+            if next(played) == "kill":
+                mod._raise_update_failed("process_worker_timeout", "killed", mod.worker_pipe.SolveDeadline("slow"), minutes="30")
+            return plan
+        saved, mod._await_optimize = mod._await_optimize, _answers
+        try:
+            return await _gate.async_optimize_now(asked_now)
+        finally:
+            mod._await_optimize = saved
+
+    told = [_asyncio.run(_pressed(["kill", "ok"])), _asyncio.run(_pressed(["kill"]))]
+    R.check("Optimize Now reports no failure where the shortened solve that followed the killed one left a plan, and does where none did",
+            told == [None, "solve_failed"], f"{told}")
     # Kills and finishes in turn, then five kills: what a refused house's full solve does today it does still.
     mixed = ["ok", "kill", "ok", "kill", "kill", "ok", *kills5, "ok", "ok"]
     flat, free = _fresh(True), _fresh()
@@ -561,7 +584,7 @@ def pace_kept(R, make_coord, plan) -> None:
         (_boost._pace_store, mod.issues.note_shortened, _boost.away_mode.restore_override, _boost.restore, _boost.restore_room_source) = kept
     R.check(
         "a cycle stores the pace a kill leaves and tells the notice how many shortened plans came in a row; the session restore reads it",
-        [w["kills"] for w in written] == [1, 1, 0] and counts == [0, 0, 1, 0] and _gate.gate_for(after).pace == slow, f"{written} {counts}",
+        [w["kills"] for w in written] == [1, 1, 0] and counts == [0, 1, 0] and _gate.gate_for(after).pace == slow, f"{written} {counts}",
     )
 
     stopping = _Hass()
@@ -993,7 +1016,7 @@ def run(R, _parent: int) -> None:
         R.check(
             "a worker pipe at fd >= 1024 answers in time and still times out as a timeout",
             _wt_hi_warm is None and _wt_hi_fd >= 1024 and _wt_hi_ok is None
-            and _wt_timeout_cls is not None and type(_wt_hi_err) is _wt_timeout_cls,
+            and _wt_timeout_cls is not None and type(_wt_hi_err) is _pipe.SolveDeadline,
             f"warm raised {_wt_hi_warm!r}; stdout fd={_wt_hi_fd}; fast job raised {_wt_hi_ok!r}; slow job raised {_wt_hi_err!r}",
         )
         _coord.PROCESS_REPLY_TIMEOUT_S = _wt_saved[0]

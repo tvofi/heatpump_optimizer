@@ -85,13 +85,22 @@ def broken(
     if worker is None:
         return ProcessWorkerUnavailable(f"process worker cannot start: {error}")
     try:
-        code: int | None = worker.wait(timeout=_ENDING_S)
+        code: int | None = worker.wait(timeout=0.0 if isinstance(error, ValueError) else _ENDING_S)  # a refused frame: it runs on
     except subprocess.TimeoutExpired:
         code = None
     reap_killed(worker, wait_s)  # a no-op on a child already reaped
     if code == -signal.SIGKILL and not (cancelled is not None and cancelled.is_set()):
         return ProcessWorkerTimeout("the operating system killed the process worker, most likely for its memory")
     return ProcessWorkerUnavailable(f"process worker exited rc={code}: {error}")
+
+
+def time_left(answer_by: float, most_s: float) -> float:
+    """How long a job may take that must have answered at ``answer_by`` on the monotonic clock, at most ``most_s``.
+    Asked once the worker is this job's: what it waited for the worker is gone. None left raises, and nothing is sent."""
+    left_s = min(answer_by - time.monotonic(), most_s)
+    if left_s <= 0.0:
+        raise ProcessWorkerTimeout("the job's time was over before the process worker was free")
+    return left_s
 
 
 def reply_ready(stream: Any, timeout_s: float) -> bool:

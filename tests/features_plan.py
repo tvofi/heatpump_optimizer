@@ -13156,8 +13156,9 @@ for _hh_start, _hh_clamped, _hh_cost, _hh_low in ((50.0, False, 0.0, 0.6), (46.0
 
 _hh_pinned = _hh_solve(50.0, False, pins=np.where(np.arange(96) == 23, 0.0, np.nan))[1]
 _hh_warm_start = _hh_solve(50.0, False, hysteresis=5.0)[1]
-R.check("the hour stays empty where a pin forces it off, and where the pump would not start on so warm a tank",
-        _hh_pinned[23] == 0.0 and _hh_warm_start[23] == 0.0, f"{_hh_pinned[17:27]} {_hh_warm_start[17:27]}")
+_hh_elsewhere = _hh_solve(50.0, False, pins=np.where(np.arange(96) == 40, 0.0, np.nan))[1]
+R.check("the hour stays empty where a pin forces it off, not where one forces another step off, and where the pump would not start on so warm a tank",
+        _hh_pinned[23] == 0.0 and _hh_warm_start[23] == 0.0 and _hh_elsewhere[23] > 0.0, f"{_hh_pinned[17:27]} {_hh_warm_start[17:27]}")
 
 _HH_NEED, _HH_TOP = np.r_[np.full(5, 40.0), 55.0, np.full(2, 40.0)], np.full(8, 55.0)
 _HH_PLAN = np.array([0.0, 0.0, 2.5, 0.0, 0.0, 0.0, 0.0, 0.0])  # 45 C, 4 K a kWh, 0.2 K lost a step: 55.0 at its end, 54.2 at the hour
@@ -13307,6 +13308,30 @@ R.check(
     f"{_wk_served} {_wk_held.unspent}",
 )
 
+# The hot-water side is charged too: a walked step a quarter of a unit, a linear program one unit a step.
+from heatpump_optimizer import dhw_planner as _wk_dp  # noqa: E402
+_wk_programs, _wk_linprog, _wk_charge, _wk_charges = [], _wk_dp.linprog, _wk.Work.charge, []
+_wk_dp.linprog = lambda *a, **k: _wk_programs.append(1) or _wk_linprog(*a, **k)
+_wk.Work.charge = lambda self, units: _wk_charges.append(units) or _wk_charge(self, units)
+try:
+    _wk_plan_walks = _wk_dp.DhwPlanner(_DspTM(_wk_case()[0]), _wk_case()[1], None, None)
+    _wk_cold, _wk_zero, _wk_temps = np.full(96, -2.0), np.zeros(96), np.full(97, 50.0)
+    _wk_one = []
+    for _wk_walk in (lambda: _wk_plan_walks._dhw_plan_temps(_wk_zero, 50.0, _wk_cold, _wk_zero, 0.25),
+                     lambda: _wk_plan_walks._dhw_extend_temps(_wk_temps, 40, _wk_zero, _wk_cold, _wk_zero, 0.25, None, None),
+                     lambda: _wk_plan_walks._clamp_dhw_to_capacity(_wk_zero, 50.0, _wk_cold, _wk_zero, 0.25, np.full(96, 55.0))):
+        _wk_charges.clear()
+        _wk_walk()
+        _wk_one.append(sum(_wk_charges))
+    _wk_charges.clear()
+    _wk_programs.clear()
+    _wk_solve(_wk_case(config={"cycling_cost": 0.5}), _wk.LEAST_UNITS)
+finally:
+    _wk_dp.linprog, _wk.Work.charge = _wk_linprog, _wk_charge
+R.check("the tank's walks, its linear programs and its priced charge program are charged to the solve",
+        _wk_one == [24.0, 14.0, 24.0] and _wk_programs and _wk_charges.count(96) == len(_wk_programs)
+        and _wk_charges.count(_wk.PROGRAM_STEP_UNITS) >= 96, f"{_wk_one} {len(_wk_programs)} {_wk_charges.count(96)}")
+
 _WK_LEVEL = 1.0
 _WK_FOUR = {**_wk_cells.TWO_TANK, "wood_furnace_enabled": True}
 _WK_STORE = {"topology_layout": "single_tank_valve", "buffer_tank_volume": 500.0, "buffer_tank_temp_entity": "sensor.b", "mixing_valve_mode": "manual"}
@@ -13435,13 +13460,13 @@ for _wk_due, _wk_solving in ((-100.0, False), (-100.0, True), (2000.0, False)):
 R.check("an entry that solves no more holds up nobody's background, nor one due later; one that is waiting for the worker does",
         _wk_idle == [True, False, True], f"{_wk_idle}")
 with _wk_gate.answering_within(_wk_gate.Room(20000.0, 100.0)):
-    _wk_inside = (_wk_gate.background_budget(), _wk_gate.reply_timeout())
+    _wk_inside = (_wk_gate.background_budget(), _wk_gate.answer_by() - _wk_time.monotonic())
 with _wk_gate.answering_within(_wk_gate.Room()):
-    _wk_free = (_wk_gate.background_budget(), _wk_gate.reply_timeout())
+    _wk_free = (_wk_gate.background_budget(), _wk_gate.answer_by())
 R.check(
     "a background job's solves share its budget and its seconds; any other job has neither",
     _wk_inside[0] == 20000.0 and 99.0 < _wk_inside[1] <= 100.0 and _wk_free == (None, np.inf)
-    and (_wk_gate.background_budget(), _wk_gate.reply_timeout()) == (None, np.inf),
+    and (_wk_gate.background_budget(), _wk_gate.answer_by()) == (None, np.inf),
     f"{_wk_inside} {_wk_free}",
 )
 

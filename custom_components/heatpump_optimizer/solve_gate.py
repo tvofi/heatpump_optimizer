@@ -104,6 +104,8 @@ class SolveGate:
     pace: work.Pace = work.Pace()
     #: Why the shortened solve now due is withheld, or "" (``work.refusal``).
     refused: str = ""
+    #: The last main solve that ended failed.
+    failed: bool = False
     #: Shortened plans in a row.
     shortened: int = 0
     #: The record of the main solve in flight, as it was sent.
@@ -219,7 +221,7 @@ def _under(record: Any, budget: float) -> Any:
 def solve_finished(gate: SolveGate, result: Any) -> None:
     """The main solve ended with ``result``: what it spent sets the pace of the next."""
     gate.pace = work.after_solve(gate.pace, result.work_budget, result.work_spent, result.solve_time_ms / 1000.0)
-    gate.shortened = gate.shortened + 1 if result.work_dropped else 0
+    gate.shortened, gate.failed = gate.shortened + 1 if result.work_dropped else 0, False
 
 
 def solve_failed(gate: SolveGate, error: BaseException, has_plan: bool) -> None:
@@ -228,6 +230,7 @@ def solve_failed(gate: SolveGate, error: BaseException, has_plan: bool) -> None:
     With no plan to stand on, the shortened solve is due at once and not at the next cycle: once, as a
     killed shortened one waits its turn, and in no house that is refused.
     """
+    gate.failed = True
     if gate.record is None or not isinstance(error.__cause__, SolveDeadline):
         return
     was = gate.record.inputs.limits.work_budget
@@ -304,10 +307,10 @@ def background_budget() -> float | None:
     return None if held is None else held[0].budget
 
 
-def reply_timeout() -> float:
-    """How long the job this task submits now may take: what is left of its room, seconds; any other job's has no bound of its own."""
+def answer_by() -> float:
+    """When the job this task submits now must have answered, on the monotonic clock; any other job's has no such end."""
     held = _ROOM.get()
-    return math.inf if held is None else max(1.0, held[1] - time.monotonic())
+    return math.inf if held is None else held[1]
 
 
 @asynccontextmanager
@@ -361,8 +364,8 @@ async def async_optimize_now(coord: Any) -> str | None:
     if coord.mode not in (MODE_AUTO, MODE_ECONOMY):
         gate.reason = await coord.async_run_optimization()
     await coord.async_refresh()
-    if coord.last_update_success:
-        return gate.reason
+    if coord.last_update_success:  # a failed solve another one followed at once left a plan
+        return gate.reason if gate.failed or gate.reason != "solve_failed" else None
     return _fetch_failure(coord.last_exception) or gate.reason or "refresh_failed"
 
 

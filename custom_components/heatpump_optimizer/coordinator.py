@@ -1952,7 +1952,7 @@ def async_register_worker_shutdown(hass: HomeAssistant, entry: HeatPumpOptimizer
     )
 
 
-def _run_in_process(fn: Callable[..., Any], args: tuple[Any, ...], cancelled: threading.Event | None = None, reply_s: float = math.inf) -> Any:
+def _run_in_process(fn: Callable[..., Any], args: tuple[Any, ...], cancelled: threading.Event | None = None, answer_by: float = math.inf) -> Any:
     """Run ``fn(*args)`` in the process worker. ``fn`` must be picklable.
 
     The translating try opens at the SPAWN, not after it (D1-s2-55): a
@@ -1982,13 +1982,14 @@ def _run_in_process(fn: Callable[..., Any], args: tuple[Any, ...], cancelled: th
             stdin, stdout = worker.stdin, worker.stdout
             if stdin is None or stdout is None:
                 raise ProcessWorkerUnavailable("process worker pipes missing")
+            reply_s = worker_pipe.time_left(answer_by, PROCESS_REPLY_TIMEOUT_S)
             with _JOB_LOCK:
                 if cancelled is not None and cancelled.is_set():
                     raise ProcessWorkerUnavailable("job cancelled before it reached the worker")
                 _JOB_IN_WORKER = None if cancelled is None else (cancelled, worker)
             try:
                 worker_pipe.send_job(stdin, job)
-                status, payload = worker_pipe.read_reply(stdout, min(reply_s, PROCESS_REPLY_TIMEOUT_S))
+                status, payload = worker_pipe.read_reply(stdout, reply_s)
             except ProcessWorkerTimeout:
                 _PROCESS_WORKER = None
                 worker_pipe.reap_killed(worker, _SHUTDOWN_LOCK_TIMEOUT_S)
@@ -2029,7 +2030,7 @@ async def _await_process(hass: HomeAssistant, fn: Callable[..., Any], *args: Any
     """
     cancelled = threading.Event()
     try:
-        return await hass.async_add_executor_job(_run_in_process, fn, args, cancelled, solve_gate.reply_timeout())
+        return await hass.async_add_executor_job(_run_in_process, fn, args, cancelled, solve_gate.answer_by())
     except asyncio.CancelledError:
         with _JOB_LOCK:
             cancelled.set()
@@ -5692,6 +5693,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             _record_manual_release(result, pinned_override)
 
             solve_gate.solve_finished(solve_gate.gate_for(self), result)
+            issues.note_shortened(self.hass, self.entry, solve_gate.gate_for(self).shortened)
             self._optimization_result = replace(result, solve_band=record.band.as_dict())
             self._record_issued_forecast(solve_now, horizon, weather_meta)
             self._last_optimization = dt_util.now()
@@ -5750,13 +5752,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         finally:
             rerun = solve_gate.end_solve(solve_gate.gate_for(self))
             if not self._entry_released:
-                await boost.keep_pace(self)
-                issues.note_shortened(self.hass, self.entry, solve_gate.gate_for(self).shortened)
                 self.async_update_listeners()
                 # #1754: a request during the solve re-runs it ONCE; skipped once the
                 # entry is released, dropped where a fixed mode superseded it (D1-s1-02).
                 if rerun and not solve_gate.mode_superseded(solve_gate.gate_for(self), self._mode):
                     await self.async_run_optimization()
+                await boost.keep_pace(self)
     async def async_set_mode(self, mode: str, *, refresh: bool = True) -> None:
         """Set the operation mode, once a startup load has landed (R6)."""
         await self._accuracy_store.async_wait_for_read()

@@ -174,7 +174,7 @@ class Pace(NamedTuple):
     speed: float = 0.0
     #: Full solves killed since a full one last finished.
     kills: int = 0
-    #: Solves killed in a row, whatever their budget.
+    #: Solves killed in a row; a shortened one counts twice, as only the minimum is surely smaller.
     row: int = 0
     #: Shortened plans since the last kill of a full solve.
     waited: int = 0
@@ -209,7 +209,7 @@ def budget(pace: Pace, minutes: float, refused: str) -> float | None:
         return None
     if pace.row > 1:
         return LEAST_UNITS
-    if pace.row:  # never the killed size again
+    if pace.row:
         return max(LEAST_UNITS, min(pace.need / 2.0 if pace.need else FIRST_UNITS, _paced(pace)))
     if not pace.kills or (pace.kills <= _TRUSTED_KILLS and _fits(pace)):
         return None
@@ -228,7 +228,7 @@ def after_timeout(pace: Pace, was: float | None) -> Pace:
     """``pace`` once the worker was killed at its deadline in a solve under the budget ``was``."""
     if was is None:
         return pace._replace(kills=pace.kills + 1, row=pace.row + 1, waited=0)
-    return pace._replace(row=pace.row + 1)
+    return pace._replace(row=pace.row + 2)
 
 
 #: Heat a day must need, and need beyond what house and tank already hold, for a plan to have work to do, kWh.
