@@ -1,1 +1,22 @@
-{}
+{
+  "custom_components/heatpump_optimizer/sysid.py:HousePlant.of_params BOOLOP 5e0fa996": {
+    "killed_by": "tests/features_model.py",
+    "old": "        if p.several_zones and p.nzone_active:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if p.several_zones or p.nzone_active:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
+  "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.seed_from_plant BOOLOP e97d9aed": {
+    "killed_by": "tests/features_model.py",
+    "old": "        if plant.nzone_active and plant.several_zones:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if plant.nzone_active or plant.several_zones:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
+  "custom_components/heatpump_optimizer/sysid.py:_held_groups GUARD_OFF 86f5d373": {
+    "killed_by": "tests/features_model.py",
+    "old": "    if valved:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:zone_caps GUARD_OFF a9e98952": {
+    "killed_by": "tests/features_model.py",
+    "old": "        if room is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  }
+}

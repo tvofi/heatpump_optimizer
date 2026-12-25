@@ -55,3 +55,8 @@
 03:29:09 unchanged tests/features_dhw.py: rc=0 failed=0 86s traced
 03:33:03 publication failed (1 of 1): Command '['git', 'push', '-q', 'origin', 'a5e9f5119ea69ea4c1dc6159113e6c89db45e5d4:refs/heads/ciproxy/pinfast-d-553583e7-zz1']' timed out after 300 seconds
 03:42:09 publication failed (1 of 1): Command '['git', 'push', '-q', 'origin', 'e099f90ffe04998bd3bb3739699f9326a917f04b:refs/heads/ciproxy/pinfast-d-553583e7-zz1']' timed out after 300 seconds
+03:49:45 harmless comment under tests/features_model.py: LIVES 197s
+03:49:45 KILLED custom_components/heatpump_optimizer/sysid.py:293 GUARD_OFF by tests/features_model.py (193s): the state an experiment starts from stands still under its own hold heat, for 1 to 8 uneven groups, with and without a valve
+03:49:45 KILLED custom_components/heatpump_optimizer/sysid.py:455 BOOLOP by tests/features_model.py (175s): ... and a house of one group is sized as the one zone it is
+03:49:45 KILLED custom_components/heatpump_optimizer/sysid.py:1971 BOOLOP by tests/features_model.py (177s): the fit is refused by name on several groups; a probe is not, and one group is fitted as one zone
+03:49:45 KILLED custom_components/heatpump_optimizer/zone_solver.py:418 GUARD_OFF by tests/features_model.py (17s): the terminal cost prices less unstored heat once room heat lowers its settlement caps
