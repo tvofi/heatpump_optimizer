@@ -49,6 +49,11 @@
     "old": "    return ran",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=5."
   },
+  "custom_components/heatpump_optimizer/manual_plan.py:ManualOverride.judge_now BOOLOP 1b02a0b3": {
+    "killed_by": "tests/manual_plan.py",
+    "old": "        cold_room = space == PIN_OFF and (not rails or any(t < floor for t, floor in rails))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`cold_room = space == PIN_OFF or (not rails or any(t < floor for t, floor in rails))`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=4."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._derive_hold_schedule CMP_BOUND a7854039": {
     "killed_by": "tests/guard_pins.py",
     "old": "        if floors.ndim > 1:",

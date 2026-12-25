@@ -87,3 +87,5 @@
 05:20:42 crash only custom_components/heatpump_optimizer/topology.py:1269 RETURN_DEL under tests/guard_pins.py: TypeError: 'NoneType' object is not iterable
 05:20:44 KILLED custom_components/heatpump_optimizer/published_plan.py:207 CLAMP_DROP by tests/guard_pins.py (13s): R11-D3-PINS-solver a66e1077 required now is the ready level in a window; R11-MUTPIN-optimizer 8d062eb9 demand window requires the ready target
 05:20:47 KILLED custom_components/heatpump_optimizer/thermal_model.py:632 RETURN_DEL by tests/guard_pins.py (13s): R11-D3-PINS-actuation srr-holiday rails read the holiday setback floor; R11-D3-PINS-actuation srr-away rails read the away setback floor; R11-D3-PINS-actuation 
+05:21:12 harmless comment under tests/manual_plan.py: LIVES 14s
+05:21:12 KILLED custom_components/heatpump_optimizer/manual_plan.py:299 BOOLOP by tests/manual_plan.py (15s): fixed_mode_manual_pins: comfort and boost honour space pinned off above floor without stale release; fixed_mode_manual_pins: comfort serves each setup's pinned 
