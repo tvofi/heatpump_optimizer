@@ -4,11 +4,11 @@ VERDICT: INCOMPLETE
 
 head=c93f434dcd28eb1648255c480ecb4f4058f163a7
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
-ran=1 planned=147
+ran=2 planned=147
 
 ## Commands (name rc seconds)
 class_ratchet rc=0 seconds=66
-doc_claims NOT RUN
+doc_claims rc=0 seconds=288
 policy_lint NOT RUN
 structure NOT RUN
 closures_derive NOT RUN
