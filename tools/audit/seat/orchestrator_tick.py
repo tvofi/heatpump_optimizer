@@ -4162,6 +4162,24 @@ def self_test() -> int:
             ])
             total, failed = total + a, failed + f
 
+        # The same line through the tick's own reader, over a real merge whose
+        # driver writes to stderr. origin moved after this clone last fetched it,
+        # so the tick must fetch it: against the old one the merge reads as edited.
+        with tempfile.TemporaryDirectory() as d:
+            shas = mt.noisy_driver_merge(d, {CODEOWNERS: "/tools/ @tvofi\n"}, stale=True)
+            for name, want in (("merged", False), ("edited", True)):
+                head = shas[name]
+                t = tick(prs=[pr_obj(50, head)], runs_at={head: [run_obj("tests")]}, checkout=d,
+                         reviews={50: [dict(rv_old[0], commit_id=shas["approved"])]})
+                t._git = None  # the real runner
+                t._files = {50: ["tools/audit/seat/x.py"]}
+                t.owner_reviews("PRS", [pr_obj(50, head)])
+                lines = [x["text"] for x in t.findings if "stale" in x["text"]]
+                a, f = check(f"owner review, real git with a driver on stderr: {name}", [
+                    (f"stale {'flagged' if want else 'not flagged'}", len(lines) == int(want)),
+                    ("the driver did write", "noisy driver" in shas["stderr"])])
+                total, failed = total + a, failed + f
+
         # ---- mandate expiry warning ----
         if gate_ok:
             man_soon = dict(MAN, body=mandate_body(

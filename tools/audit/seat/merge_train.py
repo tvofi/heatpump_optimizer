@@ -1870,6 +1870,43 @@ JUSTIFIED_BODY = ("## Summary\n\nRaise.\n\n## Raise justification\n\n- Payments 
                   "- Architecture score: dS +0.4 IMPROVES\n")
 
 
+def noisy_driver_merge(d, files: "dict | None" = None, stale: bool = False) -> dict:
+    """A repository at <d>, its own `origin`, holding one pull request whose
+    clean merge of main ran a merge driver that writes to stderr, as this
+    repository's drivers do: {"approved", "merged", "edited" (a branch commit on
+    top of the merge), "stderr" (what the driver wrote)}. <stale>: the clone's
+    origin/main is still the fork point. For a self-test that runs a program's
+    own git runner, which `carry_fixture` cannot; the tick's uses it too."""
+    from throwaway_git import throwaway_git_init
+    env = throwaway_git_init(d, "-q", "-b", "main")
+
+    def git(*a, err: bool = False) -> str:
+        r = subprocess.run(["git", *a], cwd=d, env=env, capture_output=True, text=True, check=True)
+        return r.stderr if err else r.stdout.strip()
+
+    def commit(first: str, last: str, msg: str, more: "dict | None" = None) -> str:
+        for f, text in {**(more or {}), "ledger": "\n".join([first, *"abcdefgh", last, ""])}.items():
+            (Path(d) / f).parent.mkdir(parents=True, exist_ok=True)
+            (Path(d) / f).write_text(text)
+        git("add", "-A")
+        git("commit", "-qm", msg)
+        return git("rev-parse", "HEAD")
+
+    git("config", "merge.noisy.driver", "echo noisy driver: resolved >&2; git merge-file %A %O %B")
+    git("remote", "add", "origin", str(d))
+    fork = commit("1", "1", "fork", {".gitattributes": "ledger merge=noisy\n", **(files or {})})
+    git("checkout", "-qb", "pr")
+    out = {"approved": commit("2", "1", "the pull request")}
+    git("checkout", "-q", "main")
+    commit("1", "3", "main moves")
+    git("checkout", "-q", "pr")
+    out["stderr"] = git("merge", "-q", "--no-ff", "-m", "Merge main", "main", err=True)
+    out["merged"] = git("rev-parse", "HEAD")
+    out["edited"] = commit("2", "4", "one more line")
+    git("update-ref", "refs/remotes/origin/main", fork if stale else "main")
+    return out
+
+
 def carry_fixture(world: dict, argv: list[str]) -> "tuple[int, str] | None":
     """A stubbed `run`'s answer to approval_carries' git reads for an approval
     at world["carried"], a commit whose own diff the head left unchanged. None:
@@ -7240,6 +7277,17 @@ def _self_test() -> int:
     asked.clear()
     check("_carries_to: an approval at the head carries and reads nothing",
           ask("d" * 40)[0] is True and asked == [])
+    with tempfile.TemporaryDirectory() as d:
+        shas = noisy_driver_merge(d)
+        t = Train("o/r", Path(d), None, "", (), 1, log=lambda s: None,
+                  run=lambda argv, **kw: Train._run(argv, **{**kw, "cwd": d}))
+        t.root = Path(d)  # no reader is handed over: the one the train makes for itself is under test
+        ask = t._carries_to(shas["merged"])
+        check("_carries_to, the train's real reader over a real merge whose driver writes to stderr: the clean merge "
+              "of main carries (null controls: the driver did write, and a branch commit on top does not carry)",
+              ask(shas["approved"]) == (True, f"the pull request's own diff is unchanged since {shas['approved'][:12]}")
+              and "noisy driver" in shas["stderr"]
+              and t._carries_to(shas["edited"])(shas["approved"])[0] is False)
     # STEP 5'S APPROVAL, POSTED (R10-TRAIN-UPGRADE, triage P84): under a --mandate
     # naming one comment id in force for policy merging, a policy head with no
     # owner approval at it gets one, citing that id; policy_gate, unchanged,
