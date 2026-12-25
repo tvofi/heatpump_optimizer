@@ -5917,7 +5917,7 @@ class HeatPumpOptimizer:
                     self, h, planner, space_of, objective, p_max, (space, dhw, status), arm, entry_wood)) is None:
                 return None
             space, dhw, heat, status = published
-            combi, end, full = self.model.params.dhw_store.combi, [], None
+            combi, end, full = self.model.params.dhw_store.combi, list[ThermalState](), None
             if combi:
                 held = _held_at_limit(self, h, dhw_draw_rates, heat, dhw)
                 if not np.array_equal(held, dhw):
