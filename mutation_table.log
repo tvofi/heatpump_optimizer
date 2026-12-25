@@ -1,0 +1,51 @@
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:680 GUARD_OFF: if coord._pipeline.hub.fail() == SOLVE_FAILURE_ISSUE_COUNT:
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:5681 RETURN_DEL: return await self._pipeline.run_solve()
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:7923 CMP_BOUND: smaller = max((a for a in FUSE_LADDER_A if a < amps), default=None)
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:7924 GUARD_OFF: if self._fuse_kw() is None or smaller is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/fuse_advisor.py:43 BOOLOP: if self.at is None and (loaded := await ask.stored()) is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/fuse_advisor.py:43 GUARD_OFF: if self.at is None and (loaded := await ask.stored()) is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/fuse_advisor.py:45 GUARD_OFF: if blocked is not None:  # a suppressed channel is not evidence about th
+    ADDED UNPINNED custom_components/heatpump_optimizer/fuse_advisor.py:50 CMP_BOUND: fresh = (self.at is not None and utc_elapsed_seconds(ask.now, self.at) <
+    ADDED UNPINNED custom_components/heatpump_optimizer/fuse_advisor.py:52 GUARD_OFF: if fresh or not ask.may_solve():  # D9-s1-02
+    ADDED UNPINNED custom_components/heatpump_optimizer/fuse_advisor.py:54 CLAMP_DROP: cap_kw = max(0.0, ask.candidate_kw - ask.baseline_kw())
+    ADDED UNPINNED custom_components/heatpump_optimizer/fuse_advisor.py:56 GUARD_OFF: if "error" in answer or (answer.get("overrides") or {}).get("power_cap_k
+    ADDED UNPINNED custom_components/heatpump_optimizer/fuse_advisor.py:59 GUARD_OFF: if "candidate_kw" not in self.verdict:
+    ADDED UNPINNED custom_components/heatpump_optimizer/fuse_advisor.py:66 CLAMP_DROP*2: breach = max(0.0, min(breach, float(base_cold) - float(sim_cold)))  # on
+    ADDED UNPINNED custom_components/heatpump_optimizer/solve_pipeline.py:22 GUARD_OFF: if TYPE_CHECKING:
+    ADDED UNPINNED custom_components/heatpump_optimizer/solve_pipeline.py:47 RETURN_DEL: return self.failures
+    ADDED UNPINNED custom_components/heatpump_optimizer/solve_pipeline.py:108 GUARD_OFF: if self.hub.result is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/solve_pipeline.py:117 GUARD_OFF: if self.hub.result is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/solve_pipeline.py:124 GUARD_OFF: if not solve_gate.begin_solve(self.reads.gate(), self.reads.mode()):
+    ADDED UNPINNED custom_components/heatpump_optimizer/solve_pipeline.py:130 RETURN_DEL: return await self._plan_and_commit()
+    ADDED UNPINNED custom_components/heatpump_optimizer/solve_pipeline.py:132 GUARD_OFF: if self.reads.stopping():
+    ADDED UNPINNED custom_components/heatpump_optimizer/solve_pipeline.py:138 GUARD_OFF: if not self.reads.released():
+    ADDED UNPINNED custom_components/heatpump_optimizer/solve_pipeline.py:142 BOOLOP: if rerun and not solve_gate.mode_superseded(self.reads.gate(), self.read
+    ADDED UNPINNED custom_components/heatpump_optimizer/solve_pipeline.py:142 GUARD_OFF: if rerun and not solve_gate.mode_superseded(self.reads.gate(), self.read
+    ADDED UNPINNED custom_components/heatpump_optimizer/solve_pipeline.py:163 GUARD_OFF: if self.reads.released():
+    ADDED UNPINNED custom_components/heatpump_optimizer/solve_pipeline.py:166 GUARD_OFF: if solve_gate.mode_superseded(self.reads.gate(), self.reads.mode()):
+    ADDED UNPINNED custom_components/heatpump_optimizer/solve_pipeline.py:169 GUARD_OFF: if str(result.status).startswith("failed"):  # #1644: a blown solve come
+    ADDED UNPINNED custom_components/heatpump_optimizer/solve_record.py:18 GUARD_OFF: if TYPE_CHECKING:
+    ADDED UNPINNED custom_components/heatpump_optimizer/solve_record.py:86 CLAMP_DROP: return None if fuse_kw is None else np.clip(fuse_kw - house_kw, 0.0, Non
+    ADDED UNPINNED custom_components/heatpump_optimizer/solve_record.py:86 RETURN_DEL: return None if fuse_kw is None else np.clip(fuse_kw - house_kw, 0.0, Non
+MUTATION TABLE REFUSED -- 942 unpinned site(s) against 912 at the ratchet base 628118b0f55aeca4bc53e89644f365f8d2ff31d3, 30 of them added by this diff. A new guard, clamp, removable return, doubled constant or comparison bound left the tree without a recorded disposition; record it under killed_by or survivor_triage and the count falls back. `python3 tests/mutation_table.py --pin-killed --base 628118b0f55aeca4bc53e89644f365f8d2ff31d3` records every one a driver kills.
+    custom_components/heatpump_optimizer/__init__.py:157 GUARD_OFF: if payload is None or stamped_at is None:
+    custom_components/heatpump_optimizer/__init__.py:166 CMP_BOUND: if age_min > interval_minutes:
+    custom_components/heatpump_optimizer/accuracy.py:124 GUARD_OFF: if not raw:
+    custom_components/heatpump_optimizer/accuracy.py:161 CONST: LEAD_SIGMA_ALPHA = 0.05
+    custom_components/heatpump_optimizer/accuracy.py:253 GUARD_OFF: if not np.isfinite(predicted_temp):
+    custom_components/heatpump_optimizer/accuracy.py:276 GUARD_OFF: if not np.isfinite(actual_temp):
+    custom_components/heatpump_optimizer/accuracy.py:284 GUARD_OFF: if not np.isfinite(predicted):
+    custom_components/heatpump_optimizer/accuracy.py:290 CMP_BOUND: if age_h <= window:
+    custom_components/heatpump_optimizer/accuracy.py:344 CMP_BOUND: or distance < best[0] - 1e-12
+    custom_components/heatpump_optimizer/accuracy.py:345 CMP_BOUND: or (abs(distance - best[0]) <= 1e-12 and lead > best[2])
+    custom_components/heatpump_optimizer/accuracy.py:345 CMP_BOUND: or (abs(distance - best[0]) <= 1e-12 and lead > best[2])
+    custom_components/heatpump_optimizer/accuracy.py:386 CMP_BOUND: usable = pred > 0.05
+    custom_components/heatpump_optimizer/accuracy.py:394 GUARD_OFF: if pred.size == 0:
+    custom_components/heatpump_optimizer/accuracy.py:398 CMP_BOUND: if abs(total_act) < 1e-6:
+    custom_components/heatpump_optimizer/accuracy.py:439 CMP_BOUND: if self.lead_counts.get(lead, 0) > 0
+    custom_components/heatpump_optimizer/accuracy.py:651 CMP_BOUND: if sample.predicted_power_kw <= 0.05 or sample.actual_power_kw <= 0.05:
+    custom_components/heatpump_optimizer/accuracy.py:651 CMP_BOUND: if sample.predicted_power_kw <= 0.05 or sample.actual_power_kw <= 0.05:
+    custom_components/heatpump_optimizer/accuracy.py:801 CONST: PAIR_MAX_H = 2.0
+    custom_components/heatpump_optimizer/accuracy.py:807 CMP_BOUND: return 0.05 <= elapsed_h <= longest_h
+    custom_components/heatpump_optimizer/accuracy.py:807 CMP_BOUND: return 0.05 <= elapsed_h <= longest_h
+rc=1
