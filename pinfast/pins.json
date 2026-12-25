@@ -14,10 +14,20 @@
     "old": "    if held := pending.get(\"price_steps\"):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=4."
   },
+  "custom_components/heatpump_optimizer/narrative.py:group_by_reason BOOLOP d921dbfc": {
+    "killed_by": "tests/features_model.py",
+    "old": "        if reason == REASON_SOLAR_SURPLUS and covered is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if reason == REASON_SOLAR_SURPLUS or covered is not None:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:classify_space_steps GUARD_OFF 9081deb3": {
     "killed_by": "tests/guard_pins.py",
     "old": "        if sunny[i]:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/plan_slots.py:restate_dhw_cost GUARD_OFF 213717ed": {
+    "killed_by": "tests/features_model.py",
+    "old": "    if result.combi_dhw_fraction is None and result.pv_surplus and result.dhw_power_schedule:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
   },
   "custom_components/heatpump_optimizer/process_plant.py:_add_pipes GUARD_OFF 400391be": {
     "killed_by": "tests/features_surface.py",
@@ -38,6 +48,11 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "    return validate_scenario_input(flow.hass, cleaned, current, adopted_currency(getattr(flow, \"_entry\", None)))",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/slot_drivers.py:<module> CONST c3d3c7b9": {
+    "killed_by": "tests/features_surface.py",
+    "old": "PREHEAT_MIN_ROOM_RISE_C = 0.01",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`PREHEAT_MIN_ROOM_RISE_C = 0.02`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
   },
   "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.nzone_active RETURN_DEL 1121f1e9": {
     "killed_by": "tests/typing_ruler.py",

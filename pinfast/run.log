@@ -88,3 +88,9 @@
 01:34:30 crash only custom_components/heatpump_optimizer/zone_physics.py:276 GUARD_OFF under tests/features_surface.py: ValueError: operands could not be broadcast together with shapes (6,3) (6,2)
 01:34:39 crash only custom_components/heatpump_optimizer/zone_physics.py:220 CLAMP_DROP under tests/features_surface.py: FloatingPointError AT THE MUTATED LINE, to be read: FloatingPointError: divide by zero encountered in divide
 01:35:47 crash only custom_components/heatpump_optimizer/coordinator.py:9134 BOOLOP under tests/features_inputs.py: TypeError: unsupported operand type(s) for *: 'float' and 'NoneType'
+01:38:47 harmless comment under tests/features_model.py: LIVES 159s
+01:38:47 crash only custom_components/heatpump_optimizer/coordinator.py:9134 BOOLOP under tests/features_model.py: TypeError: unsupported operand type(s) for *: 'float' and 'NoneType'
+01:38:47 KILLED custom_components/heatpump_optimizer/narrative.py:232 BOOLOP by tests/features_model.py (128s): D6-s6-05 the narrative books only the covered kWh as solar, at the export price; the rest is scheduled
+01:38:59 KILLED custom_components/heatpump_optimizer/plan_slots.py:84 GUARD_OFF by tests/features_model.py (132s): #4707 the hot-water heating cost is the hot-water plan's own total under partial surplus
+01:39:02 KILLED custom_components/heatpump_optimizer/slot_drivers.py:47 CONST by tests/features_surface.py (84s): a step stores heat only above 0.01 K of rise
+01:39:13 crash only custom_components/heatpump_optimizer/coordinator.py:9134 BOOLOP under tests/features_surface.py: TypeError: unsupported operand type(s) for *: 'NoneType' and 'float'
