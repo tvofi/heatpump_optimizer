@@ -1,0 +1,13 @@
+  heavy slot: taken slot=0 label=derive-6807 expires_at=2026-12-25T09:20:00.347197+00:00
+lane plan: 3 lane(s) for 3 script(s), bound 4
+  lane 1 (769.7s recorded): tests/features_plan.py
+  lane 2 (115.8s recorded): tests/features_model.py
+  lane 3 (46.8s recorded): tests/features_surface.py
+  [08:50:00] record tests/features_model.py 
+  [08:50:00] record tests/features_surface.py 
+  [08:50:00] record tests/features_plan.py 
+  [08:52:02] done   tests/features_surface.py (exit 0)
+  [08:52:57] done   tests/features_model.py (exit 0)
+  [09:03:41] done   tests/features_plan.py (exit 0)
+
+recorded into <host>; tests/closures.json left untouched (--record-only)
