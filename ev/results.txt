@@ -1,0 +1,14 @@
+$ carry_e2e.py tools/audit/seat
+src/same.py                                   coverage D1 1.000 (1 steps; carried from the sweep: D1.M1 1)
+src/moved.py                                  coverage D1 0.000 (1 steps; below 1: D1.M1 0/1)
+src/moved.py and src/same.py                  coverage D1 0.000 (1 steps; below 1: D1.M1 0/1)
+src/same.py and src/moved.py.                 coverage D1 1.000 (1 steps; carried from the sweep: D1.M1 1)
+src/same.py, read with ./src/moved.py         coverage D1 1.000 (1 steps; carried from the sweep: D1.M1 1)
+src/same.py (see src/moved.py.)               coverage D1 1.000 (1 steps; carried from the sweep: D1.M1 1)
+$ mutants.py . <scratch>
+inert => 88 cases, failed: []
+report line reverted => 88 cases, failed: ["report: coverage prints once, with the round's window and never per week"]
+any for all => 88 cases, failed: []
+closure at the sweep => 88 cases, failed: []
+last row for fullest => 88 cases, failed: []
+candidate fix => 88 cases, failed: []
