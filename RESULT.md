@@ -9,7 +9,7 @@ doc_claims rc=0 seconds=264
 typing_ruler rc=0 seconds=15
 cycle_lane rc=0 seconds=138
 structure rc=0 seconds=121
-mutation_table NOT RUN
+mutation_table rc=0 seconds=3
 
 ## Per-log FAIL lines and summary
 ### class_ratchet
@@ -27,5 +27,8 @@ summary: ALL 25 checks PASSED
 ### structure
 summary: ########## monster methods: top 10 of 11 over 150 LOC ##########
 
+### mutation_table
+summary: MUTATION TABLE PASSED (empty pool)
+
 ## Non-zero scripts with no real FAIL line: last 40 lines
-VERDICT-BASIS: all_ok=0
+VERDICT-BASIS: all_ok=1
