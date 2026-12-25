@@ -6,3 +6,4 @@
 1798197228 HB alive
 1798197448 CKPT heartbeat: stress run at checkout c298fec7, still running snapshot 590a23dc760c
 1798197595 DONE finished: result is final
+1798197618 CKPT result published: stress.py rc=1, 1 of 136 failed (3 budget-factor scenarios); RESULT e50095a6 snapshot 13cd24601818
