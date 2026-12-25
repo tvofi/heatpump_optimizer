@@ -19,6 +19,11 @@
     "old": "    return weight * quadratic + weight * linear * breach_price, pull * weight * near",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/zone_solver.py:shortfall_kw RETURN_DEL 5c5e2a63": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return short",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/zone_solver.py:stored_heat_kwh.capped RETURN_DEL 07077b0a": {
     "killed_by": "tests/typing_ruler.py",
     "old": "        return value if cap is None else min(value, cap)",
