@@ -14,6 +14,6 @@ guard_pins rc=0 seconds=14  (python3 tests/guard_pins.py)
 golden rc=0 seconds=344  (python3 tests/golden.py)
 plan_view rc=0 seconds=2  (python3 tests/plan_view.py)
 card rc=0 seconds=202  (node tests/card.mjs)
-fold_ledger NOT RUN  (python3 -I tools/audit/fold_ledger.py check)
+fold_ledger rc=0 seconds=1  (python3 -I tools/audit/fold_ledger.py check)
 
-VERDICT: INCOMPLETE
+VERDICT: PASS
