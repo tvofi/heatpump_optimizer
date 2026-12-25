@@ -2,3 +2,4 @@
 1798172679 HB alive
 1798172683 CKPT INIT done; comms loop started; full-history fetch running in background snapshot 8102acd06707
 1798172720 CKPT venv build (HA 2026.12.3) started detached; checkout 771c3df7 ok snapshot 8ba73f4d546b
+1798172743 CKPT venv ok (HA 2026.12.3); probe patch applied to tests/nightly_ha.py; starting detached hang run snapshot 5a7e29853fbd
