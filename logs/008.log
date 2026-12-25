@@ -27,3 +27,21 @@
   ok   a tighter-than-configured house is not overheated
 
 -- Self-learning in the loop
+  ok   the learner takes samples
+  ok   the learned correction moves towards the real error
+  ok   and does not overshoot it
+  ok   the correction converges rather than oscillating
+  ok   learning reduces the comfort breach it exists to fix
+  ok   a correct model is not corrupted by the learner
+
+-- Retention over the long run
+  ok   the retention section measured a live learner
+  ok   the lead-error maps stay at their bucket count, not one key per float
+  ok   the pending-promise list stays under its hard cap
+  ok   the accuracy sample ring keeps its documented size
+  ok   the COP baseline stays within its temperature-bucket count
+  ok   the capacity envelope stays within its bucket count
+  ok   a step-response experiment does not accumulate samples across runs
+  ok   the thermal model retains no simulation side-channels
+
+ALL 33 ROLLING CHECKS PASSED
