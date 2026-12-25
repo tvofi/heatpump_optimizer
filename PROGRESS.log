@@ -2,3 +2,4 @@
 1798161788 HB alive
 1798161788 CKPT INIT: fetched brief, comms and wait scripts; starting checkout of 2d960d09 snapshot 1e3f01dac828
 1798161966 CKPT checked out 2d960d09 detached; reading nightly_ha_local.sh snapshot e92e7cff2fd3
+1798161980 CKPT floor arm 2025.6.0 started detached (timeout 3600) snapshot 256c9d0f4bcf
