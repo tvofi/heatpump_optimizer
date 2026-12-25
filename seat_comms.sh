@@ -14,8 +14,9 @@
 #   seat_comms.sh loop [secs=600]     hb every <secs>, inbox every 2 minutes, until done (run under Monitor: each
 #                                     CMD line is an event). On STOP it does `halt` and ends
 #   seat_comms.sh peek                the same commands, once each, for wait_for.sh: acks nothing, has a cursor of its own
-#   seat_comms.sh halt [text]         a cloud test (topic ciproxy-* or main-*) that was told STOP: ends the detached runs, publishes
-#                                     RESULT.md as it stands with VERDICT: INCOMPLETE (stopped), then `done`. Any other topic: nothing
+#   seat_comms.sh halt [text]         a cloud test (topic ciproxy-* or main-*) that was told STOP: ends the detached runs, then `done`.
+#                                     A result ref that has a commit is not touched; where there is none, RESULT.md with VERDICT:
+#                                     INCOMPLETE (stopped). Any other topic: nothing
 #   seat_comms.sh done [text]         the final line; stops a loop
 # Orchestrator side:
 #   seat_comms.sh send <topic> <STOP|RESUME|SKIP <what>|NOTE <text>>
@@ -117,19 +118,22 @@ halt() {
   _stopped "$why" || _line "HALT RESULT.md was not published"
   done_ "STOPPED: $why"
 }
-_stopped() { # RESULT.md on the topic's result ref, as it stands, with the one verdict line INCOMPLETE; a final verdict stays
+_stopped() { # what a stopped box leaves. Its result ref never moves once it has a commit (2026-12-25: a STOP put "Nothing was published" over a
+  # whole result that lay in a folder of its own). Only where nothing was published: RESULT.md with VERDICT: INCOMPLETE (stopped)
   local t=${SEAT_TOPIC#[rR]*-} ref tip r= try b tr c l
   case $t in ciproxy-*) ref=ciproxy/${t#ciproxy-} ;; *) ref=ciproxy/$t ;; esac
   for try in 1 2 3 4 5; do
-    tip=$(_tip "refs/heads/$ref"); [ -z "$tip" ] || { _g fetch -q --no-write-fetch-head origin "$tip"; r=$(_g show "$tip:RESULT.md" 2>/dev/null || true); }
-    ! grep -qE '^VERDICT: (PASS|FAIL|INCOMPLETE \(stopped)' <<< "$r" || return 0
+    tip=$(_g ls-remote origin "refs/heads/$ref") || { sleep "$try"; continue; }; tip=${tip%%[!0-9a-f]*}  # unread is not "nothing there"
     for l in "$HOME/RESULT.md" "$COMMS_REPO/RESULT.md"; do  # a record the box had not published yet
-      [ -s "$l" ] && [ "$(stat -c %Y "$l" 2>/dev/null || stat -f %m "$l")" -gt "$( [ -n "$tip" ] && _g log -1 --format=%ct "$tip" || echo 0)" ] && r=$(cat "$l"); done
+      [ -s "$l" ] && [ "$(stat -c %Y "$l" 2>/dev/null || stat -f %m "$l")" -gt "$( [ -n "$tip" ] && { _g fetch -q --no-write-fetch-head origin "$tip"; _g log -1 --format=%ct "$tip"; } || echo 0)" ] && r=$(cat "$l"); done
+    if [ -n "$tip" ]; then
+      [ -z "$r" ] || printf '%s\n' "$r" > "$T/RESULT-at-stop.md"
+      _line "HALT $ref stays as the box published it, ${tip:0:12}${r:+; its newer unpublished record is RESULT-at-stop.md here}"; return 0; fi
     [ -n "$r" ] || r="# $t"$'\n\n'"Nothing was published before the stop."
     b=$({ grep -v '^VERDICT:' <<< "$r"; printf 'VERDICT: INCOMPLETE (stopped %s: %s)\n' "$(date -u +%FT%TZ)" "$1"; } | _g hash-object -w --stdin)
-    tr=$({ [ -z "$tip" ] || _g ls-tree "$tip" | grep -v '\tRESULT.md$' | grep -v "$(printf '\t')RESULT.md\$" || true; printf '100644 blob %s\tRESULT.md\n' "$b"; } | _g mktree)
-    c=$(_g -c user.name=$SEAT_NAME -c user.email=$SEAT_EMAIL commit-tree "$tr" ${tip:+-p "$tip"} -m "stopped: $t")
-    if _g push -q origin "$c:refs/heads/$ref" 2>/dev/null; then return 0; fi
+    tr=$(printf '100644 blob %s\tRESULT.md\n' "$b" | _g mktree)
+    c=$(_g -c user.name=$SEAT_NAME -c user.email=$SEAT_EMAIL commit-tree "$tr" -m "stopped: $t")
+    if _g push -q "--force-with-lease=refs/heads/$ref:" origin "$c:refs/heads/$ref" 2>/dev/null; then return 0; fi  # only while the ref is not there
     sleep "$try"
   done
   return 4
@@ -260,7 +264,24 @@ self_test() {
   out=$(C perl -e 'alarm 60; exec @ARGV' bash "$SELF" loop 600) || true; git -C "$R/seat5" fetch -q origin refs/heads/ciproxy/y
   t "loop: STOP ends the detached run and says done to wait_for.sh" 'echo "$out" | grep -q "^CMD 1 STOP it is over" && ! pgrep -f "sleep 77.25" >/dev/null && [ -e $H5/done-y ]'
   t "null: a process that is no run of the box stays" 'pgrep -f "sleep 78.5" >/dev/null'; kill $(pgrep -f "sleep 78.5") 2>/dev/null || true
-  t "the record is published as it stood, with one verdict line, beside its other files" '[ "$(git -C $R/seat5 show FETCH_HEAD:RESULT.md | grep -c ^VERDICT)" = 1 ] && git -C $R/seat5 show FETCH_HEAD:RESULT.md | grep -q "^VERDICT: INCOMPLETE (stopped .*it is over)" && git -C $R/seat5 show FETCH_HEAD:RESULT.md | grep -q "step one rc=0" && git -C $R/seat5 cat-file -e FETCH_HEAD:keep.txt'
+  t "a published record stays as the box left it, to the commit" '[ "$(git -C $R/seat5 log -1 --format=%s FETCH_HEAD)" = r ] && git -C $R/seat5 show FETCH_HEAD:RESULT.md | grep -q "^VERDICT: PART-PASS one"'
+  for k in folder none local; do
+    mk seat7$k; H7="$R/home7$k"; mkdir -p "$H7"; K() { (cd "$R/seat7$k" && HOME="$H7" ROUND=11 COMMS_HALT_S=5 COMMS_POLL_S=1 "$@"); }
+    K bash "$SELF" init ciproxy-$k >/dev/null; was=
+    if [ $k != none ]; then
+      rb=$(printf 'VERDICT: PASS\n' | git -C "$R/seat7$k" hash-object -w --stdin); rt=$(printf '100644 blob %s\tRESULT.md\n' "$rb" | git -C "$R/seat7$k" mktree); rt=$(printf '040000 tree %s\tout-1\n' "$rt" | git -C "$R/seat7$k" mktree)
+      was=$(git -C "$R/seat7$k" -c user.name=t -c user.email=t@e commit-tree "$rt" -m whole); git -C "$R/seat7$k" push -q origin "$was:refs/heads/ciproxy/$k"; fi
+    [ $k != local ] || { sleep 1.2; printf 'later words\nVERDICT: PASS\n' > "$H7/RESULT.md"; }
+    O_ send ciproxy-$k STOP enough >/dev/null; K perl -e 'alarm 60; exec @ARGV' bash "$SELF" loop 600 >/dev/null || true
+    now=$(git -C "$R/seat7$k" ls-remote origin "refs/heads/ciproxy/$k" | cut -f1); git -C "$R/seat7$k" fetch -q origin "refs/heads/handoff-wip/r11-ciproxy-$k-comms"
+    log=$(git -C "$R/seat7$k" show FETCH_HEAD:PROGRESS.log); kept=$(git -C "$R/seat7$k" show FETCH_HEAD:RESULT-at-stop.md 2>/dev/null || true)
+    case $k in
+      folder) t "a whole result in a folder of its own: the ref does not move, the log names it" '[ "$now" = "$was" ] && grep -q "HALT ciproxy/folder stays as the box published it, ${was:0:12}\$" <<< "$log" && [ -z "$kept" ]' ;;
+      local) t "a newer record the box had not published: the ref does not move, the record is on the comms ref" '[ "$now" = "$was" ] && grep -q "^later words" <<< "$kept"' ;;
+      none) git -C "$R/seat7$k" fetch -q origin refs/heads/ciproxy/none; t "null: nothing was published: INCOMPLETE (stopped) says so" 'git -C $R/seat7none show FETCH_HEAD:RESULT.md | grep -q "^VERDICT: INCOMPLETE (stopped .*enough)"' ;;
+    esac
+  done
+  git -C "$R/seat5" fetch -q origin refs/heads/ciproxy/y
   t "the beat has ended with an ack" 'git -C $R/seat5 fetch -q origin refs/heads/handoff-wip/r11-ciproxy-y-comms && git -C $R/seat5 show FETCH_HEAD:PROGRESS.log | tail -1 | grep -q "DONE STOPPED: it is over" && git -C $R/seat5 show FETCH_HEAD:ACK.log | tail -1 | grep -q "STOP it is over"'
   mk seat6; H6="$R/home6"; mkdir -p "$H6"; F() { (cd "$R/seat6" && HOME="$H6" ROUND=11 COMMS_HALT_S=5 COMMS_POLL_S=1 "$@"); }
   F bash "$SELF" init fz >/dev/null; O_ send fz STOP >/dev/null; out=$(F perl -e 'alarm 30; exec @ARGV' bash "$SELF" loop 600) || true
