@@ -115,3 +115,6 @@
 05:51:22 time limit custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND under tests/guard_pins.py
 05:53:43 harmless comment under tests/finite_boundary.py: LIVES 108s
 05:53:43 KILLED custom_components/heatpump_optimizer/store.py:1337 GUARD_OFF by tests/finite_boundary.py (110s): a downgraded store keeps the newer release's document through its load and the next save, so reinstalling that release finds it intact; a bumped store, and one 
+05:54:08 harmless comment under tests/features_model.py: LIVES 114s
+05:54:08 KILLED custom_components/heatpump_optimizer/batchmath.py:76 CLAMP_DROP by tests/features_model.py (125s): a rounded corner is the hinge outside its width, w/8 above it at the bound, its slope continuous; width 0 is the hinge bit for bit
+05:54:09 crash only custom_components/heatpump_optimizer/dhw_charges.py:394 RETURN_DEL under tests/features_model.py: AttributeError: 'NoneType' object has no attribute 'status'
