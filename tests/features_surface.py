@@ -588,6 +588,19 @@ _br_table("an hour with its own fit moves to it, one without moves with the leve
           (({"gain": 0.2},), (1.0, 0.2, 0.2)), (({"gain": 0.2, "taken": False},), None),
           (({"gain": 1e6},), _br_say(_br_folded, _br_most)), (({"gain": -5.0},), _br_say(_br_folded, 0.0)),
           (({"gain": 0.0, "held": _br_ragged},), (1.0, _br_round(0.5 * (1.0 - _br_fabric.HOUSE_LOSS_ALPHA)), 0.0)))
+
+
+def _br_vast(size):
+    """What eight days of half hours fold to, the readings' differences ``size`` on one day and twice that on the next."""
+    moments, got, at = _br_fabric.JointGainsMoments(), None, _R9F13_NOW.replace(hour=0)
+    for step in range(384):
+        got = _br_fabric.fold_joint_heat_loss_and_gains(moments, 1.0, None, _br_plain, at + timedelta(minutes=30 * step), 0.0, size * (1 + step // 48 % 2), 0.5)
+    return got if got is None else all(_br_np.isfinite([got[0], *got[1]]))
+
+
+_br_table("a fit that is no number teaches neither the loss nor the gains", lambda case: _br_folded(**case),
+          (({"gain": float("nan")},), None), (({"gain": float("inf")},), None), (({"gain": 0.2, "ua": float("nan")},), None))
+_br_table("eight days of readings are a fit, and differences too vast to square are none", _br_vast, ((10.0,), True), ((1e160,), None))
 _br_table("stored gains come back hour for hour, none below zero; without a whole day's the held ones stay",
           _br_fabric.restored_gains_profile, ((None, [1.0]), [1.0]), (([0.1] * 23, [1.0]), [1.0]), (([0.1] * 23 + ["x"], [1.0]), None),
           (([0.1] * 23 + [-0.1], None), [0.1] * 23 + [0.0]))
