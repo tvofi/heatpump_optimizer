@@ -165,3 +165,4 @@
 1798226054 HB waits for done-selftests
 1798226075 CKPT selftest step train-launcher rc=0 snapshot 3d6492319179
 1798226082 CKPT selftest step figure-check rc=0 snapshot ef195de7ded9
+1798226089 CKPT selftest step figure-census rc=0 snapshot eec91043cd44
