@@ -2915,7 +2915,7 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "branch": "fix/r12-seam-structure-counters-r2",
     "commit": "e8c1e84abcb5dd7bb73fc7a2a66c9b796768006d",
     "last_step": null,
