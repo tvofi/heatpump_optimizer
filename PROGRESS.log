@@ -3,3 +3,4 @@
 1798192759 CKPT setup done: unshallowed, harness 30b6b8b checked out, head 88b4b39 present snapshot 139e55553cc9
 1798192783 CKPT side.sh started detached: main 2/6 on 88b4b398, log at $HOME/side-main-2.log snapshot 7a94242c45a2
 1798193062 CKPT heartbeat: side.sh running snapshot 3eb9edbdea5b
+1798193362 HB alive
