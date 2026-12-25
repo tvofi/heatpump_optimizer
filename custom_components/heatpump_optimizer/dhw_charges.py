@@ -502,3 +502,83 @@ def commit_charges(
         fits(np.where((plan > 0.0) & (plan < floor), floor, plan)),
     )
     return min((c for c in proposed if isinstance(c, np.ndarray)), key=cost, default=plan)
+
+
+def ship_charges(
+    planner: DhwPlanner, plan: np.ndarray, store: tuple[_DhwPlanContext, float, np.ndarray],
+    limits: tuple[np.ndarray, np.ndarray], forced_off: np.ndarray | None, start_below: np.ndarray | None,
+    space_demand: np.ndarray | None, charge_running: bool = True,
+) -> np.ndarray:
+    """The planner's finished ``plan`` committed (:func:`commit_charges`) and held to the hour (:func:`hold_to_the_hour`).
+
+    Not held on a combi store, whose plan is the serving arm's: that arm prices its own misses, and a charge moved
+    under it missed hot water in 2 of 47 houses."""
+    plan = commit_charges(planner, plan, store, limits, forced_off, start_below, space_demand, charge_running)
+    if planner.model.params.combi_tank_active:
+        return plan
+    ctx, ceiling = store[0], np.asarray(limits[1], dtype=float)
+    held_kw = min(ctx.p_dhw_max, planner.model.params.min_electrical_power) if planner.config.clamp_planned_levels else 0.0
+    return hold_to_the_hour(
+        plan, partial(planner._ctx_temps, *store), np.minimum(np.asarray(limits[0], dtype=float), ceiling), ceiling,
+        max(ctx.min_run_power, held_kw), forced_off, start_below)
+
+
+#: Missed steps one plan makes room for (:func:`hold_to_the_hour`); a plan short of more has another cause.
+_HELD_HOURS = 8
+#: Halvings that size the charge before a missed step, of at most the run power: under 1 W.
+_ROOM_HALVINGS = 13
+
+
+def _charge_before(
+    plan: np.ndarray, walk: Callable[[np.ndarray], np.ndarray], hour: int, ceiling_c: float, lowest_kw: float,
+) -> np.ndarray | None:
+    """``plan`` with a step at ``lowest_kw`` at ``hour`` and the last charge before it as large as still leaves the tank
+    at most at ``ceiling_c`` after that step; ``None`` where there is no charge before or even none leaves room."""
+    charges = np.flatnonzero(plan[:hour] > 0.0)
+    if not charges.size:
+        return None
+    before = int(charges[-1])
+
+    def with_charge(level: float) -> np.ndarray:
+        trial = plan.copy()
+        trial[before], trial[hour] = level, lowest_kw
+        return trial
+
+    def fits(level: float) -> bool:
+        return bool(walk(with_charge(level))[hour + 1] <= ceiling_c)
+
+    low, high = min(lowest_kw, float(plan[before])), float(plan[before])
+    if not fits(low):
+        return with_charge(0.0) if fits(0.0) else None
+    for _ in range(_ROOM_HALVINGS):
+        middle = (low + high) / 2.0
+        low, high = (middle, high) if fits(middle) else (low, middle)
+    return with_charge(low)
+
+
+def hold_to_the_hour(
+    plan: np.ndarray, walk: Callable[[np.ndarray], np.ndarray], need: np.ndarray, ceiling: np.ndarray,
+    lowest_kw: float, forced_off: np.ndarray | None, start_below: np.ndarray | None,
+) -> np.ndarray:
+    """``plan`` with room made for a whole step at ``lowest_kw`` where the tank misses ``need``.
+
+    A tank filled to its ceiling ahead of the hour cools under it, and the top-up that would hold it is
+    less than the pump's lowest level, which no stage may place in a full tank. So the charge before gives
+    up what one lowest step at the missed hour puts back. Kept only where no step ends further under its
+    need and the gaps together shrink, in a step neither forced off nor too warm for the pump to start in.
+    """
+    if lowest_kw <= 0.0:
+        return plan
+    short = np.maximum(need - np.asarray(walk(plan))[1:], 0.0)
+    for hour in np.flatnonzero(short > SHORTFALL_K)[:_HELD_HOURS]:
+        closed = plan[hour] > 0.0 or (forced_off is not None and bool(forced_off[hour]))
+        trial = None if closed or short[hour] <= SHORTFALL_K else _charge_before(
+            plan, walk, int(hour), float(ceiling[hour]), lowest_kw)
+        if trial is None:
+            continue
+        temps = np.asarray(walk(trial))
+        left = np.maximum(need - temps[1:], 0.0)
+        startable = start_below is None or temps[hour] <= start_below[hour]
+        if startable and np.all(left <= short + 1e-3) and float(np.sum(left)) < float(np.sum(short)) - 1e-3:
+            plan, short = trial, left
+    return plan
