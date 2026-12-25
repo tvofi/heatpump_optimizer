@@ -49,3 +49,4 @@
 02:13:52 KILLED custom_components/heatpump_optimizer/fabric_learning.py:109 GUARD_OFF by tests/features_surface.py (116s): 7-day house scale folds inside the null arm's band of truth while release-removed folds below it
 02:14:32 KILLED custom_components/heatpump_optimizer/scenario_offer.py:621 GUARD_OFF by tests/features_surface.py (118s): a backfill on a disabled install writes, saves and refreshes nothing
 02:14:48 unchanged tests/features_surface.py: rc=0 failed=0 109s
+02:16:34 KILLED custom_components/heatpump_optimizer/sysid.py:1486 CMP_BOUND by tests/features_actuation.py (121s): an experiment stamped a day ahead of the clock is no run, so the probe and the fit may arm; null: a run under the new clock, an hour ago or now, waits although 
