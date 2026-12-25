@@ -144,3 +144,4 @@
 1798224378 CKPT selftest step cloud-setup-profile rc=0 snapshot 4447f8d875e8
 1798224418 HB waits for done-selftests
 1798224424 CKPT selftest step state-doc-writer rc=0 snapshot 7dd64c4d4ec7
+1798224438 CKPT selftest step outside-contract rc=0 snapshot 018a3629a3cb
