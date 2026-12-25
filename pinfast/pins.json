@@ -54,6 +54,11 @@
     "old": "    return ahead",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.simulate_trajectory RETURN_DEL 8b312ad5": {
+    "killed_by": "tests/features_surface.py",
+    "old": "            return cast(Tracks, first_row(rows))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.several_zones RETURN_DEL efe78b9e": {
     "killed_by": "tests/typing_ruler.py",
     "old": "        return len(self.zone_groups) > 1 if self.nzone_active else self.two_zone_enabled",
@@ -68,6 +73,16 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "    return _nzone_pump_heat(model, power, power if level_kw is None else level_kw, weather), weather",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/topology.py:_zone_places GUARD_OFF fabdd886": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if zone_groups:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/valve_store.py:_nzone_top_equilibrium CLAMP_DROP 26ad4447": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    top = np.minimum([top_k for _, top_k, _ in circuits], p.buffer_charge_max_c)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`top = ([top_k for _, top_k, _ in circuits])`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
   },
   "custom_components/heatpump_optimizer/valve_store.py:_nzone_top_equilibrium RETURN_DEL 05c26025": {
     "killed_by": "tests/typing_ruler.py",
