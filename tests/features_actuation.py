@@ -7800,6 +7800,8 @@ R.check("a learner of the room is refused while the pump stands, ahead of an ope
         _ts_answers == ["space_pump_still", "space_pump_still", "ventilation", None, None], f"{_ts_answers}")
 
 R.section("R12-OWNER-CIRCULATION-PLANNING: the solve is handed the tank stop where the pump may be held")
+from heatpump_optimizer import manual_plan as _tp_mp, optimizer as _tp_opt
+from heatpump_optimizer.thermal_model import ThermalModel as _TP_Model
 
 
 _tp_horizon = _ts_cm.ForecastArrays(*(np.full(96, x) for x in (1.0, 5.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 80.0)))
@@ -7839,5 +7841,93 @@ _tp_held = _ts_coord("told_held")[1]
 _ca_run(_ts_pass(_tp_held))
 R.check("a stop that holds now is where the plan's own begins", _tp_stop(_tp_held).was == _ts_circ._standing(_tp_held.entry).tank
         and _tp_stop(_tp_held).was.holds)
+
+def _tp_plan(**over):
+    return SimpleNamespace(**{**dict(
+        room_temp_trajectory=[24.0] * 5 + [22.0] * 4, upper_temp_trajectory=[24.0] * 9, lower_temp_trajectory=[23.0] * 9,
+        buffer_temp_trajectory=[80.0] * 9, wood_temp_trajectory=[60.0] * 9), **over})
+
+
+_tp_t0 = datetime(2026, 5, 10, 12, 0, tzinfo=UTC)
+_tp_h = SimpleNamespace(
+    n_steps=8, dt=0.25, timestamps=[_tp_t0 + timedelta(minutes=15 * i) for i in range(8)], comfort_targets=np.full(8, 21.5),
+    temp_min_bounds=np.full(8, 20.0), temp_max_bounds=np.full(8, 24.0), outdoor_temps=np.full(8, 5.0))
+_tp_stop = _ts_ps.PlannedStop(_ts_ps.TankStop(), ("room_temp_trajectory",), None, -_ts_math.inf, 70.0)
+
+
+def _tp_flow(stop=_tp_stop, h=None, **plan):
+    got = stop.flow(SimpleNamespace(**{**vars(_tp_h), **(h or {})}), _tp_plan(**plan))
+    return None if got is None else got.tolist()
+
+
+_tp_late = np.array([21.5] * 7 + [23.0])
+R.check("the plan's own rooms say where the pump stands: from the top of the band, over the day's highest target",
+        _tp_flow() == [0.0] * 8 and _tp_flow(room_temp_trajectory=[24.0] * 3 + [21.4] * 6) == [0.0] * 3 + [1.0] * 5
+        and _tp_flow(h={"temp_max_bounds": np.array([25.0] * 3 + [24.0] * 5)}) == [1.0] * 3 + [0.0] * 5, str(_tp_flow()))
+R.check("null control: a plan whose rooms never reach the top has no stand, and no second solve",
+        _tp_flow(room_temp_trajectory=[23.9] * 9) is None)
+R.check("a target later in the day, or early in the next, ends a stand now, and a listed room's own does too",
+        _tp_flow(h={"comfort_targets": _tp_late}) == [0.0] * 5 + [1.0] * 3
+        and _tp_flow(h={"comfort_targets": np.array([23.0] + [21.5] * 7)}) == [0.0] * 5 + [1.0] * 3
+        and _tp_flow(_ts_replace(_tp_stop, asked_c=22.5)) == [0.0] * 5 + [1.0] * 3, str(_tp_flow(h={"comfort_targets": _tp_late})))
+R.check("a fire's store is the plan's own: the wood tank where it models one, else the one tank that holds all its heat",
+        [_ts_ps.PlannedStop.fired_track(p) for p in (_ts_replace(_ts_p, two_zone_enabled=True, wood_tank_configured=True), _ts_replace(_ts_p, wood_tank_configured=True), _ts_p)]
+        == ["wood_temp_trajectory", "buffer_temp_trajectory", "buffer_temp_trajectory"])
+_tp_two = _ts_replace(_tp_stop, zones=("upper_temp_trajectory", "lower_temp_trajectory"))
+R.check("with two floors the coldest frees the pump; a floor no thermometer reads is not asked",
+        _tp_flow(_tp_two, lower_temp_trajectory=[23.0] * 2 + [21.0] * 7) == [0.0] * 2 + [1.0] * 6
+        and _tp_flow(_ts_replace(_tp_stop, zones=("upper_temp_trajectory",)), lower_temp_trajectory=[19.0] * 9) == [0.0] * 8)
+R.check("a stop that holds as the plan begins goes on in it, below the top too",
+        _tp_flow(_ts_replace(_tp_stop, was=_ts_ps.TankStop(True, _tp_t0)), room_temp_trajectory=[22.5] * 9) == [0.0] * 8)
+R.check("frost, a floor and a hot fired store end it in the plan as they do in the house; an unmodelled store never lets it begin",
+        [_tp_flow(h={"outdoor_temps": np.full(8, -1.0)}), _tp_flow(h={"temp_min_bounds": np.full(8, 23.8)}),
+         _tp_flow(_ts_replace(_tp_stop, fired="buffer_temp_trajectory")),
+         _tp_flow(_ts_replace(_tp_stop, fired="wood_temp_trajectory"), wood_temp_trajectory=[])] == [None] * 4
+        and _tp_flow(_ts_replace(_tp_stop, fired="wood_temp_trajectory")) == [0.0] * 8)
+
+
+_tp_repaired = []
+
+
+def _tp_solve(flow_of, **limits):
+    p = _ts_replace(_ts_p, mixing_valve_target=21.0)
+    opt = _tp_opt.HeatPumpOptimizer(_TP_Model(p), _tp_opt.OptimizationConfig(horizon_hours=6.0, time_step_minutes=15))
+    repair = opt._repair_throttled_buffer_caps
+    opt._repair_throttled_buffer_caps = lambda weather, *a: (_tp_repaired.append(weather.space_flow), repair(weather, *a))[1]
+    prices = np.where(np.arange(24) % 12 < 6, 0.5, 2.0)
+    return opt.optimize(inputs=_tp_opt.SolveInputs(
+        state=_TS_State(room_temperature=20.0, slab_temperature=21.0, buffer_tank_temperature=55.0,
+                        outdoor_temperature=8.0, dhw_temperature=50.0), start_time=_tp_t0, flow_of=flow_of, limits=_tp_opt.SolveLimits(**limits),
+        forecast=_tp_opt.ForecastSeries(prices=prices, outdoor_temps=np.full(24, 5.0))))
+
+
+_tp_asked = []
+
+
+def _tp_stand(h, plan):
+    _tp_asked.append((h.space_flow, list(plan.power_schedule)))
+    return np.zeros(h.n_steps)
+
+
+_tp_today, _tp_told = _tp_solve(None), _tp_solve(_tp_stand)
+_tp_calls = len(_tp_asked)
+R.check("the plan is asked once where the pump stands, on the plan made without a stand, and is made again with it",
+        _tp_calls == 1 and _tp_asked[0] == (None, _tp_today.power_schedule)
+        and _tp_told.buffer_temp_trajectory[-1] > _tp_today.buffer_temp_trajectory[-1] + 1.0
+        and _tp_told.room_temp_trajectory[-1] < _tp_today.room_temp_trajectory[-1],
+        str((_tp_calls, _tp_told.buffer_temp_trajectory[-1], _tp_today.buffer_temp_trajectory[-1])))
+R.check("the full tank's repair walks the plan with the water still too; null control: today's without a stand",
+        _tp_repaired[0] is None and _tp_repaired[1] is not None and not _tp_repaired[1].any(), str(_tp_repaired))
+R.check("null control: a plan with no stand in it ships as it was, and one pinned by hand is not asked",
+        _tp_solve(lambda h, plan: None).power_schedule == _tp_today.power_schedule
+        and _tp_solve(_tp_stand, space_pins=np.full(24, np.nan)).manual_pins_active
+        and _tp_solve(_tp_stand, dhw_pins=np.full(24, np.nan)).manual_pins_active and len(_tp_asked) == _tp_calls)
+
+_tp_pins, _tp_freed = np.array([0.0, 1.0, np.nan, 0.0]), set()
+_tp_mp.abandon_forced_off("space", _tp_pins, _tp_freed, 3)
+_tp_none = set()
+_tp_mp.abandon_forced_off("hot water", None, _tp_none, 3)
+R.check("a channel that no repair makes safe loses its forced-off pins alone, and one without pins has none to lose",
+        _tp_freed == {0, 3} and _tp_none == set() and [str(v) for v in _tp_pins.tolist()] == ["nan", "1.0", "nan", "nan"], str((_tp_pins, _tp_freed)))
 
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

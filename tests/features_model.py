@@ -11776,10 +11776,6 @@ R.check("the reason stands behind the inputs' own faults and ahead of an open wi
                      "after an unread input": "stale:k", "after a defrost": "defrosting", "the store answers its own": "hybrid_source"}, f"{_sp_rank}")
 
 R.section("R12-OWNER-CIRCULATION-PLANNING: the plan's model keeps the heat in the tank where the pump stands")
-from dataclasses import replace as _sf_replace
-from datetime import timedelta as _sf_td, timezone as _sf_tz
-
-from heatpump_optimizer import optimizer as _sf_opt, pump_schedule as _sf_ps
 
 
 def _sf_params(two_zone=False, **over):
@@ -11832,96 +11828,6 @@ R.check("a stand is the same to the last bit in the batch, the step by step and 
 R.check("null control: a flow that never stands is the plant without one, bit for bit", _sf_null == [], str(_sf_null))
 R.check("while the pump stands the tank keeps its heat and the floor gets none, the direct slab and the second source's too",
         _sf_held == [], str(_sf_held))
-
-
-def _sf_plan(**over):
-    return SimpleNamespace(**{**dict(
-        room_temp_trajectory=[24.0] * 5 + [22.0] * 4, upper_temp_trajectory=[24.0] * 9, lower_temp_trajectory=[23.0] * 9,
-        buffer_temp_trajectory=[80.0] * 9, wood_temp_trajectory=[60.0] * 9), **over})
-
-
-_sf_t0 = datetime(2026, 5, 10, 12, 0, tzinfo=_sf_tz.utc)
-_sf_h = SimpleNamespace(
-    n_steps=8, dt=0.25, timestamps=[_sf_t0 + _sf_td(minutes=15 * i) for i in range(8)], comfort_targets=np.full(8, 21.5),
-    temp_min_bounds=np.full(8, 20.0), temp_max_bounds=np.full(8, 24.0), outdoor_temps=np.full(8, 5.0))
-_sf_stop = _sf_ps.PlannedStop(_sf_ps.TankStop(), ("room_temp_trajectory",), None, -math.inf, 70.0)
-
-
-def _sf_flow(stop=_sf_stop, h=None, **plan):
-    got = stop.flow(SimpleNamespace(**{**vars(_sf_h), **(h or {})}), _sf_plan(**plan))
-    return None if got is None else got.tolist()
-
-
-_sf_late = np.array([21.5] * 7 + [23.0])
-R.check("the plan's own rooms say where the pump stands: from the top of the band, over the day's highest target",
-        _sf_flow() == [0.0] * 8 and _sf_flow(room_temp_trajectory=[24.0] * 3 + [21.4] * 6) == [0.0] * 3 + [1.0] * 5
-        and _sf_flow(h={"temp_max_bounds": np.array([25.0] * 3 + [24.0] * 5)}) == [1.0] * 3 + [0.0] * 5, str(_sf_flow()))
-R.check("null control: a plan whose rooms never reach the top has no stand, and no second solve",
-        _sf_flow(room_temp_trajectory=[23.9] * 9) is None)
-R.check("a target later in the day, or early in the next, ends a stand now, and a listed room's own does too",
-        _sf_flow(h={"comfort_targets": _sf_late}) == [0.0] * 5 + [1.0] * 3
-        and _sf_flow(h={"comfort_targets": np.array([23.0] + [21.5] * 7)}) == [0.0] * 5 + [1.0] * 3
-        and _sf_flow(_sf_replace(_sf_stop, asked_c=22.5)) == [0.0] * 5 + [1.0] * 3, str(_sf_flow(h={"comfort_targets": _sf_late})))
-R.check("a fire's store is the plan's own: the wood tank where it models one, else the one tank that holds all its heat",
-        [_sf_ps.PlannedStop.fired_track(p) for p in (_sf_params(True, wood_tank_configured=True), _sf_params(wood_tank_configured=True), _sf_params())]
-        == ["wood_temp_trajectory", "buffer_temp_trajectory", "buffer_temp_trajectory"])
-_sf_two = _sf_replace(_sf_stop, zones=("upper_temp_trajectory", "lower_temp_trajectory"))
-R.check("with two floors the coldest frees the pump; a floor no thermometer reads is not asked",
-        _sf_flow(_sf_two, lower_temp_trajectory=[23.0] * 2 + [21.0] * 7) == [0.0] * 2 + [1.0] * 6
-        and _sf_flow(_sf_replace(_sf_stop, zones=("upper_temp_trajectory",)), lower_temp_trajectory=[19.0] * 9) == [0.0] * 8)
-R.check("a stop that holds as the plan begins goes on in it, below the top too",
-        _sf_flow(_sf_replace(_sf_stop, was=_sf_ps.TankStop(True, _sf_t0)), room_temp_trajectory=[22.5] * 9) == [0.0] * 8)
-R.check("frost, a floor and a hot fired store end it in the plan as they do in the house; an unmodelled store never lets it begin",
-        [_sf_flow(h={"outdoor_temps": np.full(8, -1.0)}), _sf_flow(h={"temp_min_bounds": np.full(8, 23.8)}),
-         _sf_flow(_sf_replace(_sf_stop, fired="buffer_temp_trajectory")),
-         _sf_flow(_sf_replace(_sf_stop, fired="wood_temp_trajectory"), wood_temp_trajectory=[])] == [None] * 4
-        and _sf_flow(_sf_replace(_sf_stop, fired="wood_temp_trajectory")) == [0.0] * 8)
-
-
-_sf_repaired = []
-
-
-def _sf_solve(flow_of, **limits):
-    p = _sf_params()
-    opt = _sf_opt.HeatPumpOptimizer(ThermalModel(p), _sf_opt.OptimizationConfig(horizon_hours=6.0, time_step_minutes=15))
-    repair = opt._repair_throttled_buffer_caps
-    opt._repair_throttled_buffer_caps = lambda weather, *a: (_sf_repaired.append(weather.space_flow), repair(weather, *a))[1]
-    prices = np.where(np.arange(24) % 12 < 6, 0.5, 2.0)
-    return opt.optimize(inputs=_sf_opt.SolveInputs(
-        state=_sf_state(p), start_time=_sf_t0, flow_of=flow_of, limits=_sf_opt.SolveLimits(**limits),
-        forecast=_sf_opt.ForecastSeries(prices=prices, outdoor_temps=np.full(24, 5.0))))
-
-
-_sf_asked = []
-
-
-def _sf_stand(h, plan):
-    _sf_asked.append((h.space_flow, list(plan.power_schedule)))
-    return np.zeros(h.n_steps)
-
-
-_sf_today, _sf_told = _sf_solve(None), _sf_solve(_sf_stand)
-_sf_calls = len(_sf_asked)
-R.check("the plan is asked once where the pump stands, on the plan made without a stand, and is made again with it",
-        _sf_calls == 1 and _sf_asked[0] == (None, _sf_today.power_schedule)
-        and _sf_told.buffer_temp_trajectory[-1] > _sf_today.buffer_temp_trajectory[-1] + 1.0
-        and _sf_told.room_temp_trajectory[-1] < _sf_today.room_temp_trajectory[-1],
-        str((_sf_calls, _sf_told.buffer_temp_trajectory[-1], _sf_today.buffer_temp_trajectory[-1])))
-R.check("the full tank's repair walks the plan with the water still too; null control: today's without a stand",
-        _sf_repaired[0] is None and _sf_repaired[1] is not None and not _sf_repaired[1].any(), str(_sf_repaired))
-R.check("null control: a plan with no stand in it ships as it was, and one pinned by hand is not asked",
-        _sf_solve(lambda h, plan: None).power_schedule == _sf_today.power_schedule
-        and _sf_solve(_sf_stand, space_pins=np.full(24, np.nan)).manual_pins_active
-        and _sf_solve(_sf_stand, dhw_pins=np.full(24, np.nan)).manual_pins_active and len(_sf_asked) == _sf_calls)
-
-from heatpump_optimizer import manual_plan as _sf_mp
-
-_sf_pins, _sf_freed = np.array([0.0, 1.0, np.nan, 0.0]), set()
-_sf_mp.abandon_forced_off("space", _sf_pins, _sf_freed, 3)
-_sf_none = set()
-_sf_mp.abandon_forced_off("hot water", None, _sf_none, 3)
-R.check("a channel that no repair makes safe loses its forced-off pins alone, and one without pins has none to lose",
-        _sf_freed == {0, 3} and _sf_none == set() and [str(v) for v in _sf_pins.tolist()] == ["nan", "1.0", "nan", "nan"], str((_sf_pins, _sf_freed)))
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
 
