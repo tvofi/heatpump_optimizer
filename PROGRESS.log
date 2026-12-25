@@ -27,3 +27,4 @@
 1798206802 HB alive
 1798206809 HB waits for done-plan
 1798207060 HB waits for done-plan
+1798207184 CKPT RETURN handoff/r12-move-m4-options-schema-r3 at d802c2075ef75e6b29db94c840bf29dded2b6eac; no conflicts; body refused by the predictor (stack conflicts with main 638ef80f), kept at handoff-wip/r12-move-m4-options-schema-r3-body a4e8f225 snapshot 7eb49c63bd0f
