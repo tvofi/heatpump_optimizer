@@ -27,3 +27,4 @@ ran tests/class_ratchet.py exit=0 wall=113s
 ran tests/golden.py exit=1 wall=176s
 ran tests/frontend.py exit=0 wall=1s
 ran tests/features.py exit=0 wall=1429s
+ran tests/boost_drift_replay.py exit=0 wall=278s
