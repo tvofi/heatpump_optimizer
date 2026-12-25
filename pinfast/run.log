@@ -75,3 +75,4 @@
 03:25:42 KILLED custom_components/heatpump_optimizer/batchmath.py:73 GUARD_OFF by tests/features_actuation.py (86s): recovery with the return in the plan buys less at the 10x price than one band for the whole plan, and the room is at the configured floor at the return, on each
 03:26:08 harmless comment under tests/features_surface.py: LIVES 99s
 03:26:08 KILLED custom_components/heatpump_optimizer/fabric_learning.py:182 GUARD_OFF by tests/features_surface.py (103s): rooms that call apart: every ratio within 0.05 and the level within 0.04 after four days, on radiators, slabs and both; eight groups: every ratio within 0.05 af
+03:31:25 KILLED custom_components/heatpump_optimizer/drift.py:108 CMP_BOUND by tests/features_inputs.py (82s): null: a stamp in the past, at the clock, or absent is kept

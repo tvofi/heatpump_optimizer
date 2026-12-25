@@ -1,57 +1,6 @@
 {
  "open": [
   {
-   "site": "custom_components/heatpump_optimizer/drift.py:108 CMP_BOUND",
-   "anchor": "custom_components/heatpump_optimizer/drift.py:not_ahead CMP_BOUND aa37dfd4",
-   "new": "return now if stamp is not None and utc_elapsed_seconds(now, stamp) <= 0.0 else stamp",
-   "passed": [
-    "tests/block_duty.py",
-    "tests/config_flow_steps.py",
-    "tests/features_cycle.py",
-    "tests/features_model.py",
-    "tests/finite_boundary.py",
-    "tests/guard_pins.py",
-    "tests/manual_plan.py",
-    "tests/solar_alignment.py"
-   ],
-   "crash": {},
-   "timed_out": [],
-   "cannot_judge": [
-    "tests/entities.py"
-   ],
-   "why": "",
-   "table_says": "undecided",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/backtest.py",
-    "tests/boost_drift_replay.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/cycle_lane.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/edge.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
-    "tests/features_plan.py",
-    "tests/features_surface.py",
-    "tests/harness_headers.py",
-    "tests/open_meteo.py",
-    "tests/optimality.py",
-    "tests/plan_view.py",
-    "tests/stress.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py",
-    "tests/validate.py",
-    "tests/wood_advisor.py"
-   ]
-  },
-  {
    "site": "custom_components/heatpump_optimizer/learner_progress.py:263 RETURN_DEL",
    "anchor": "custom_components/heatpump_optimizer/learner_progress.py:_colder RETURN_DEL c96fe348",
    "new": "pass",
