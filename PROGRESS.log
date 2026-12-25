@@ -18,3 +18,5 @@
 1798209387 HB waits for done-third
 1798209412 HB alive
 1798209657 INBOX acked through 1
+1798209662 HALT ended the run 21606
+1798209665 DONE STOPPED: Superseded by rows9 at e021d40d: push what you have to your ref, then end.
