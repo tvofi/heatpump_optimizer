@@ -16,3 +16,4 @@
 1798156101 HB random installs at the new head running
 1798156454 CKPT checks at the new head; writing the verdict snapshot 21dff8c8c0e1
 1798156574 INBOX acked through 4
+1798156821 CKPT at 7c0516c9: delta is one budget row snapshot 854dc1198922
