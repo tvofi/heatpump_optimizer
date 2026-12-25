@@ -1843,6 +1843,27 @@ def _mts_pin_plateau_topk():
             and tariff_mod._plateau_aware_topk_sum_batch(few[None, :], 2).tolist() == [3.0])
 
 
+def _mts_pin_descent_topk():
+    """A descent's peak charge has a slope in a window under the peak by more than the tie band; the scored one has none."""
+    base, n = np.zeros(8), 8
+    plan = np.array([4.0, 3.9, 3.8, 1.0, 4.1, 3.9, 1.0, 1.0])
+    lower = plan.copy()
+    lower[1] -= 0.01
+    for distinct in (False, True):
+        bill = tariff_mod.PeakBilling(
+            threshold_kw=2.0, price_per_kw=10.0, peaks_averaged=1, window_minutes=60, dt_hours=1.0,
+            distinct_days=distinct, window_days=np.repeat([1, 2], n // 2))
+        drop = {}
+        for hinge in (None, tariff_mod.DESCENT_HINGE_KW):
+            pair = [tariff_mod.peak_cost_smooth(x, base, bill, hinge) for x in (plan, lower)]
+            if tariff_mod.peak_cost_batch(np.stack([plan, lower]), base, bill, hinge).tolist() != pair:
+                return False
+            drop[hinge] = pair[0] - pair[1]
+        if drop[None] != 0.0 or not drop[tariff_mod.DESCENT_HINGE_KW] > 1e-4:
+            return False
+    return True
+
+
 def _mts_pin_envelope_flag():
     """#4653: neither a disabled capacity curve nor an unmeasured power folds an envelope point."""
     def env(enabled, power):
@@ -1867,6 +1888,7 @@ def _money_tariff_seam_pins() -> dict[str, bool]:
         "logistic, row and tie-blend kernels": _money_safe(_mts_pin_kernels),
         "window thresholds on today": _money_safe(_mts_pin_window_thresholds),
         "plateau-aware top-k": _money_safe(_mts_pin_plateau_topk),
+        "a descent's peak slopes under the highest window": _money_safe(_mts_pin_descent_topk),
         "capacity envelope guard": _money_safe(_mts_pin_envelope_flag),
     }
 
@@ -5023,6 +5045,77 @@ def _pin_3067ff76():
     return _svf_restart(1e5, 99998.0) == "best" and _svf_restart(1e5, 99997.9) == "polished"
 
 
+def _ends_optimizer(cycling_cost, clamp=False):
+    import heatpump_optimizer.optimizer as om
+    params = om.ThermalParameters()
+    params.min_electrical_power, params.max_electrical_power, params.dhw_enabled = 1.0, 4.0, False
+    return om, om.HeatPumpOptimizer(om.ThermalModel(params), om.OptimizationConfig(
+        horizon_hours=8, time_step_minutes=60, target_temp=21.0, min_temp=18.0, max_temp=24.0,
+        cycling_cost=cycling_cost, clamp_planned_levels=clamp))
+
+
+def _pin_ends_kept():
+    """_multi_start_minimize: every descent's end, best first, one row for two that ended alike."""
+    import heatpump_optimizer.optimizer as om
+    # Two wells: 1.0 is the deeper, and only a low-ranked start, not the last, reaches it. Two starts end in one
+    # bound-pinned point, and one ends where the score is not finite.
+    def cost(x, *a):
+        return float("nan") if x[0] == 4.0 else float(np.minimum((x[0] - 1.0) ** 2, (x[0] - 3.0) ** 2 + 0.1))
+    ends = {0.1: np.array([1.0]), 0.0: np.array([3.0]), 3.0: np.array([3.0]), 2.9: np.array([3.0]), 2.5: np.array([4.0])}
+    with mock.patch.object(om._Descents, "run", lambda self, x0: SimpleNamespace(x=ends[float(x0[0])])):
+        res = om._multi_start_minimize(cost, [np.array([v]) for v in (3.0, 2.9, 2.5, 0.1, 0.0)], [(0.0, 4.0)])
+    return res.x.tolist() == [1.0] and res.ends.tolist() == [[1.0], [3.0]]
+
+
+def _pin_ends_committed():
+    """_commit_runs: the end that is cheapest once starts are priced ships, though another led; the re-solves stay two."""
+    om, opt = _ends_optimizer(1.0)
+    led, wins = np.array([2.0, 2.0, 0, 0, 0, 0, 0, 0]), np.array([0, 0, 0, 0, 2.0, 2.0, 0, 0])
+    others = [np.roll(led, s) for s in (1, 2, 3, 5, 6)]
+    def batch(m, *a, **k):
+        return np.sum((np.atleast_2d(m) - wins) ** 2, axis=1)
+    scope = ([(0.0, 4.0)] * 8, lambda x, *a, **k: float(batch(x)[0]), batch, None)
+    h, solved, run = SimpleNamespace(prices=np.ones(8), dt=1.0, compressor_running=False), [], om._lbfgsb_run
+    def spy(obj, bat, x0, *a, **k):
+        solved.append(np.asarray(x0).tolist())
+        return run(obj, bat, x0, *a, **k)
+    with mock.patch.object(om, "_lbfgsb_run", spy), mock.patch.object(om, "_run_plans", lambda o, h, x, *a: [x]):
+        alone = om._commit_runs(opt, h, scope, [led], None, 50)[0]
+        solved.clear()
+        ships = om._commit_runs(opt, h, scope, [np.array([led, *others, wins])], None, 50)[0]
+        with mock.patch.object(om, "_best_runs", side_effect=ValueError):
+            fallback = om._commit_runs(opt, h, scope, [np.array([led, wins])], None, 50)[0]
+    return (alone > 0).tolist() == (led > 0).tolist() == (fallback > 0).tolist() and np.allclose(ships, wins) and len(solved) == om._RESOLVED_CANDIDATES + 1
+
+
+def _pin_ends_reach_commit():
+    """Both solve paths hand the stage every end where a start costs, and the winner alone where none does."""
+    from profiles import solve_inputs
+    x, ends = np.array([9.0, 1.0]), np.array([[9.0, 1.0], [1.0, 9.0]])
+    res, room = SimpleNamespace(x=x, ends=ends), np.array([4.0, 4.0])
+    for cost, shape in ((1.0, (2, 2)), (0.0, (2,))):
+        om, opt = _ends_optimizer(cost, clamp=bool(cost))
+        scope, held = ([(0.0, 4.0)] * 2, lambda *a, **k: 0.0, lambda *a, **k: 0.0, None), []
+        with mock.patch.object(om, "_multi_start_minimize", lambda f, starts, bounds, *a, **k: held.append((bounds[0][1], max(map(np.max, starts)))) or res), mock.patch.object(om, "_priced_stops", lambda o: (1.0, 1.0)):
+            plans = om._relaxed_plans(opt, lambda s: (room / 2, ([(0.0, 2.0)] * 2, *scope[1:])), scope, room, [x], x)[1]
+        # (bound, highest start) of each descent: the second one starts inside its own room.
+        if held != ([(4.0, 9.0), (2.0, 2.0)] if cost else [(4.0, 9.0)]):
+            return False
+        if [p.shape for p in plans] != [shape] * (2 if cost else 1) or plans[0].max() != 4.0 or plans[-1].max() != (2.0 if cost else 4.0):
+            return False
+        seen, commit = [], om._commit_runs
+        def spy(o, h, scope, relaxed, *a):
+            seen.append(np.ndim(relaxed[0]))
+            return commit(o, h, scope, relaxed, *a)
+        with mock.patch.object(om, "_commit_runs", spy):
+            opt.optimize(inputs=solve_inputs(
+                initial_state=om.ThermalState(room_temperature=20.0, slab_temperature=21.0, outdoor_temperature=0.0),
+                prices=np.linspace(1.0, 2.0, 8), outdoor_temps=np.zeros(8), start_time=datetime(2026, 1, 10, tzinfo=UTC)))
+        if not seen or set(seen) != {len(shape)}:
+            return False
+    return True
+
+
 def _pin_9aa50bd3():
     """_multi_start_minimize: starts that all score NaN refuse as 'no usable starting point' before any solve (9aa50bd3)."""
     import heatpump_optimizer.optimizer as om
@@ -5071,6 +5164,9 @@ def _solver_pins_F() -> dict[str, bool]:
         "ef7b85a5 restart scale floor at a zero prior": _pin_ef7b85a5,
         "3067ff76 restart keep threshold is strict": _pin_3067ff76,
         "9aa50bd3 no usable starting point": _pin_9aa50bd3,
+        "a multi-start keeps every end": _pin_ends_kept,
+        "the cheapest end with its starts priced ships": _pin_ends_committed,
+        "both solve paths commit every end": _pin_ends_reach_commit,
         "1e3d6835 GIL yield between starts": _pin_1e3d6835,
         "b53efc64 first-ranked start wins a tie": _pin_b53efc64,
         "92e6a72a all solves failed raises": _pin_92e6a72a,
@@ -8424,6 +8520,8 @@ def main() -> int:
         R.check(f"R12-SEAM-money-tariff {name}", ok)
     for name, ok in {**_r12_kernel_time_pins(), **_instant_lookup_pins()}.items():
         R.check(f"R12-SEAM-kernel-time {name}", ok)
+    for name, ok in _scenario_entity_pins().items():
+        R.check(f"R12-MUTATION scenario_offer {name}", ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -8657,6 +8755,41 @@ def _cop_observed_refusal_pins() -> dict[str, bool]:
         "healthy heat (observed COP 3.0) is accepted and reaches health watch": (
             r_ok == [None] and s_ok == 1.0 and h_ok == 1
         ),
+    }
+
+
+def _scenario_entity_pins() -> dict[str, bool]:
+    """Which stored price entity a scenario's form checks and its live price reads."""
+    from heatpump_optimizer import const as c, scenario_offer
+    from heatpump_optimizer.entry_config import EntryConfig
+
+    off = {
+        c.CONF_SCENARIO_SAVINGS_ENABLED: False, c.CONF_SCENARIO_SOURCE: c.SCENARIO_SOURCE_TEMPLATE,
+        c.CONF_SCENARIO_TEMPLATE: c.SCENARIO_TEMPLATE_ENTITY, c.CONF_SCENARIO_ENTITY: "sensor.gone",
+        c.CONF_SCENARIO_CURRENCY_FACTOR: 1.0,
+    }
+    on = {**off, c.CONF_SCENARIO_SAVINGS_ENABLED: True}
+
+    def refused(stored: dict) -> dict[str, str]:
+        return scenario_offer.validate_scenario_input(FakeHass({}), {c.CONF_SCENARIO_SAVINGS_ENABLED: True}, stored)
+
+    def asked(cfg: dict) -> list:
+        """The entity ids the live price asks Home Assistant for."""
+        hass, seen = FakeHass({}), []
+        real = hass.states.get
+        hass.states.get = lambda ent_id: (seen.append(ent_id), real(ent_id))[1]
+        scenario_offer.entry_live_scenario_state(
+            hass, EntryConfig.from_mapping(cfg), "SEK", 1.0, datetime(2026, 12, 1, 12, tzinfo=UTC), owner=None)
+        return seen
+
+    return {
+        "switching the scenario on over a stored entity that is gone is refused": (
+            refused(off) == {c.CONF_SCENARIO_ENTITY: "price_entity_empty"}),
+        "control: a scenario already on keeps its stored entity": refused(on) == {},
+        "an entity scenario with no entity asks for no state": asked({**on, c.CONF_SCENARIO_ENTITY: None}) == [],
+        "a flat scenario does not read the entity stored beside it": asked(
+            {**on, c.CONF_SCENARIO_TEMPLATE: c.SCENARIO_TEMPLATE_FLAT, c.CONF_SCENARIO_FLAT_PRICE: 1.0}) == [],
+        "control: an entity scenario reads its entity": asked(on) == ["sensor.gone"],
     }
 
 

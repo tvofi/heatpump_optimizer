@@ -731,7 +731,8 @@ case "$*" in
   *"^{tree}") if [ -f "$STUB/tree-differs" ]; then echo 4444; else echo 3333; fi ;;
   *"fetch -q origin main") ;;
   *"rev-parse --verify --quiet refs/remotes/origin/main^{commit}") ;;  # content_guard.py: main is there, and
-  *"rev-list --objects "*|*"cat-file --batch") ;;                       # the commits hold no blob main lacks
+  *"rev-list --objects "*|*"cat-file --batch") ;;                       # the commits hold no blob main lacks,
+  *"rev-list --stdin"|*"diff-tree --stdin "*) ;;                        # and add no file name to judge
   *"rev-list --first-parent refs/remotes/origin/main")
     printf '7777777777777777777777777777777777777777\n'; [ -f "$STUB/p2-off-main" ] || printf '%s\n' "$P2_STUB" ;;
   *"merge-tree --write-tree $P1_STUB $P2_STUB")

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:beside_series RETURN_DEL f9c029c4",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "    return np.pad(drawn, (0, n_steps - drawn.size))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+}
