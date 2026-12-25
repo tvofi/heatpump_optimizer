@@ -5,3 +5,4 @@
 1798184846 CKPT d1 bits still running snapshot 9bb40a4c6e06
 1798184856 CKPT d1 result published; awaiting extractor readback snapshot 2bc323f3953f
 1798184865 CKPT waiting on extractor readback of d1 result snapshot bb41cb90ef75
+1798184882 CKPT d1 result published and read back: SAME, VERDICT PASS snapshot 05889d30b597
