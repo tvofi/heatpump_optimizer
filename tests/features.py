@@ -12685,40 +12685,24 @@ _cg_real_x = _optmod._combi_flux_exchange
 
 
 def _cg_rounds(moving):
-    """The plans of each exchange of a solve, the one it entered with first, and what each missed. ``known_build`` hands a round
-    that asks what an earlier one asked its stored plan; here every round builds, so that a plan is a build."""
-    runs, misses, known, breach, inside = [], [], _optmod.known_build, _optmod._walked_breach, []
+    """The plans of each exchange of a solve, the one it entered with first, and what each missed. Every round builds here, one that asks again too."""
+    runs, misses, breach = [], [], _optmod._walked_breach
 
     def build(self, *a, **k):
         plan, req = _cg_real_build(self, *a, **k)
         if runs and k.get("tank_exo_kw") is not None:
-            if moving:
-                plan = _ct_replace(plan, schedule=plan.schedule + 1e-3 * len(runs[-1]))
+            plan = _ct_replace(plan, schedule=plan.schedule + 1e-3 * len(runs[-1])) if moving else plan
             runs[-1].append(np.array(plan.schedule))
         return plan, req
 
     def exchange(opt, h, planner, space, dhw, *a, **k):
         runs.append([np.array(dhw)])
         misses.append([])
-        inside.append(True)
-        try:
+        with _r9f13_mock.patch.object(_optmod, "_walked_breach", lambda *b: misses[-1].append(breach(*b)) or misses[-1][-1]):
             return _cg_real_x(opt, h, planner, space, dhw, *a, **k)
-        finally:
-            inside.pop()
-
-    def missed(*a):
-        got = breach(*a)
-        if inside:
-            misses[-1].append(got)
-        return got
-
-    _cg_dp.DhwPlanner._build_dhw_requirements = build
-    _optmod._combi_flux_exchange, _optmod.known_build, _optmod._walked_breach = exchange, lambda make, *a, **k: make(*a, **k), missed
-    try:
+    with _r9f13_mock.patch.object(_cg_dp.DhwPlanner, "_build_dhw_requirements", build), _r9f13_mock.patch.multiple(
+            _optmod, _combi_flux_exchange=exchange, known_build=lambda make, *a, **k: make(*a, **k)):
         _ct_solve()
-    finally:
-        _cg_dp.DhwPlanner._build_dhw_requirements = _cg_real_build
-        _optmod._combi_flux_exchange, _optmod.known_build, _optmod._walked_breach = _cg_real_x, known, breach
     return runs, misses
 
 
@@ -12727,15 +12711,10 @@ def _cg_settled(plans):
     return next((i for i in range(1, len(plans)) if np.allclose(plans[i], plans[i - 1], atol=1e-4)), 0)
 
 
-# The converging arm runs under a raised cap, so its rounds end because the
-# plan stopped moving, never because the cap ran out: on this fixture the
-# first exchange settles on its fourth build (R11-VALVE-REFERENCE's curve).
+# The converging arm runs under a raised cap, so its rounds end because the plan stopped moving, not because the cap ran out.
 _cg_round_cap = _optmod._COMBI_EXCHANGE_ROUNDS
-_optmod._COMBI_EXCHANGE_ROUNDS = 16
-try:
+with _r9f13_mock.patch.object(_optmod, "_COMBI_EXCHANGE_ROUNDS", 16):
     _cg_still, _cg_miss = _cg_rounds(False) if _ct_p is not None else ([], [])
-finally:
-    _optmod._COMBI_EXCHANGE_ROUNDS = _cg_round_cap
 _cg_moving = _cg_rounds(True)[0] if _ct_p is not None else []
 R.check(
     # A store at the user's limit takes a little off a step or two each round, always the same way, and never repeats a plan.
