@@ -49,6 +49,16 @@
     "old": "            return self.measured_power_kw <= idle_kw",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return self.measured_power_kw < idle_kw`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/fabric_learning.py:house_loss_terms GUARD_OFF 514d0ec2": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if params.nzone_active:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/fabric_learning.py:reanchor_zones GUARD_OFF df5223b5": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if scale_reset:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/heat_curve.py:publish_ecl110_topics BOOLOP 0f31b682": {
     "killed_by": "tests/features_actuation.py",
     "old": "    if set_topic and sent:",

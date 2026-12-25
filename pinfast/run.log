@@ -127,3 +127,6 @@
 06:02:57 KILLED custom_components/heatpump_optimizer/thermal_model.py:2357 RETURN_DEL by tests/features_dhw.py (113s): a disinfection cycle that comes due takes a combi store with a limit of 50 C to 60 C and holds it there for the 20 minutes that credit it, while the heating dra
 06:05:45 harmless comment under tests/backtest.py: LIVES 118s
 06:05:45 KILLED custom_components/heatpump_optimizer/optimizer.py:1365 CONST by tests/backtest.py (80s): storage pays where the spread is wide, beyond any arm asymmetry
+06:07:30 harmless comment under tests/features_surface.py: LIVES 138s
+06:07:30 KILLED custom_components/heatpump_optimizer/fabric_learning.py:167 GUARD_OFF by tests/features_surface.py (135s): two floors stated as two groups that report calling learn the lower floor's own ratio to 0.06, off by 1.15 and right
+06:07:30 KILLED custom_components/heatpump_optimizer/fabric_learning.py:596 GUARD_OFF by tests/features_surface.py (142s): fabric: the re-anchor is None below its gate, zeroes evidence a later basis voids, and resets with the count
