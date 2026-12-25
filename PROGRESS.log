@@ -2,3 +2,5 @@
 1798206052 HB alive
 1798206052 CKPT started proto/box.sh first (detached) at 2f3b91b2 snapshot 8aefdffa43ae
 1798206062 HB waits for done-emitter-first
+1798206339 HALT ended the run 30483
+1798206340 CKPT STOP received (Replaced by rows9); ending runs and publishing as they stand snapshot 21c8a8546706
