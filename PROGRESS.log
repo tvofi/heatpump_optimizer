@@ -25,3 +25,4 @@
 1798180033 CKPT heartbeat: job still running snapshot 1356726ae9e9
 1798180312 CKPT heartbeat: job still running snapshot d086a409db4b
 1798180447 INBOX acked through 1
+1798180456 DONE STOPPED: Batch C is merged. Publish what you have, then claim the next job from the queue.
