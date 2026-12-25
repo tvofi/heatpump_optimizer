@@ -37,7 +37,8 @@
    },
    "timed_out": [],
    "cannot_judge": [
-    "tests/entities.py"
+    "tests/entities.py",
+    "tests/stress.py"
    ],
    "why": "",
    "table_says": "killed by tests/features_surface.py",
@@ -46,7 +47,6 @@
     "tests/class_ratchet.py",
     "tests/deployment_shape.py",
     "tests/harness_headers.py",
-    "tests/stress.py",
     "tests/structure.py",
     "tests/typing_ruler.py"
    ]

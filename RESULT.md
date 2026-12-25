@@ -7,7 +7,7 @@ state=partial
 written=14
 survivors=0
 
-16 site(s): 14 killed, 2 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 160 min on 4 workers.
+16 site(s): 14 killed, 2 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 161 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/coordinator.py:9363 CMP_BOUND -- killed by tests/guard_pins.py: R11-SEAM-cycle-reporting-p2 ab918806 zero-energy interval books no ledger line
 pinned   custom_components/heatpump_optimizer/currency.py:95 RETURN_DEL -- killed by tests/features_surface.py: SEK instance, EUR feed unavailable: options page units stays EUR; SEK instance, EUR feed unavailable: fee page placeholder stays EUR; SEK in
@@ -23,12 +23,10 @@ pinned   custom_components/heatpump_optimizer/scenario_savings.py:598 CMP_BOUND 
 pinned   custom_components/heatpump_optimizer/scenario_savings.py:631 CMP_BOUND -- killed by tests/features_surface.py: with no live hours the covered memo is all pre-cutoff
 pinned   custom_components/heatpump_optimizer/slot_drivers.py:54 CMP_BOUND -- killed by tests/features_surface.py: a step stores heat only above 0.01 K of rise
 pinned   custom_components/heatpump_optimizer/slot_drivers.py:95 CLAMP_DROP -- killed by tests/features_surface.py: harsher weather ahead is a rise over the larger of this step's need and the horizon's mean, warm steps needing 0
-OPEN custom_components/heatpump_optimizer/ledger.py:1047 BOOLOP -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': "TypeError: '<' not supported between instances of 'NoneType' and 'float'"}; time limit: none; cannot judge: ['tests/entities.py']; not run: 7 
+OPEN custom_components/heatpump_optimizer/ledger.py:1047 BOOLOP -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': "TypeError: '<' not supported between instances of 'NoneType' and 'float'"}; time limit: none; cannot judge: ['tests/entities.py', 'tests/stress.py']; not run: 6 
 OPEN custom_components/heatpump_optimizer/pv.py:126 GUARD_OFF -- table's own verdict: killed by tests/features_inputs.py; crash: {'tests/features_inputs.py': "TypeError: 'NoneType' object is not subscriptable", 'tests/features_surface.py': "TypeError: 'NoneType' object is not subscriptable", 'tests/features_model.py': "TypeError: 'NoneType' object is not subscriptable", 'tests/features_dhw.py': "TypeError: 'NoneType' object is not subscriptable", 'tests/features.py': "TypeError: 'NoneType' object is not subscriptable", 'tests/features_plan.py': "TypeError: 'NoneType' object is not subscriptable", 'tests/boost_drift_replay.py': "TypeError: 'NoneType' object is not subscriptable"}; time limit: none; cannot judge: ['tests/entities.py']; not run: 7 
 UNCHANGED RUN RED tests/entities.py: a3:roster  [1 registered, 84 in the committed collect() roster; missing=['binary_sensor.heat_pump_optimizer_away_mode', 'binary_sensor.heat_pump_optimizer_external_heat_source', 'binary_sensor.heat_pu
 UNCHANGED RUN RED tests/stress.py: every scenario's solve costs what it should, in CPU, for this machine  [shoulder/tariff+pv+cycle used 11683 ms of CPU = 421x the 27.8 ms reference measured beside it (budget 387x)]; no scenario exceed
-
-still running: null tests/stress.py for 16 min
 
 ENDED: --minutes 150 are over; each open site lists the drivers not run
 VERDICT: INCOMPLETE

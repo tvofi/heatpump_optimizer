@@ -92,3 +92,5 @@
 23:40:14 unchanged tests/entities.py: rc=1 failed=2 1814s -- a3:roster  [1 registered, 84 in the committed collect() roster; missing=['binary_sensor.heat_pump_optimizer_away_mode', 'binary_sensor.heat_pump_optimizer_external_heat_source', 'binary_sensor.heat_pump_optimizer_input_problem', 'binary_sensor.heat_pump_optimizer_mold_floor_breach', 'binary_sensor.h
 23:40:17 harmless comment under tests/entities.py: LIVES 1817s
 00:13:56 unchanged tests/stress.py: rc=1 failed=5 1017s -- every scenario's solve costs what it should, in CPU, for this machine  [shoulder/tariff+pv+cycle used 11683 ms of CPU = 421x the 27.8 ms reference measured beside it (budget 387x)]; no scenario exceeds its own recorded cost by the budget factor  [winter/tariff+cycle at 323.8x its reference vs its ow
+00:30:13 harmless comment under tests/stress.py: LIVES 977s
+00:30:21 ended: --minutes 150 are over; each open site lists the drivers not run
