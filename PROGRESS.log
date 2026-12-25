@@ -33,3 +33,6 @@
 1798238179 HB alive
 1798238181 HB waits for done-whole
 1798238323 DONE STOP received: head replaced; RESULT.md published as it stands (VERDICT: INCOMPLETE (stopped))
+1798238324 HALT ended the run 30069
+1798238325 HALT ciproxy/4924-e29a4143-whole stays as the box published it, 7f0622758563
+1798238325 DONE STOPPED: the head you test was replaced. A result you have published stays as it is; push what is not published yet as VERDICT: INCOMPLETE, post done finished, stop every Monitor and background task, and end
