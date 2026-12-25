@@ -13,3 +13,4 @@
 1798186599 CKPT heartbeat: d12 front run still going, head solving rows snapshot f96e6c7ddb66
 1798186877 CKPT heartbeat: d12 front run still going, head solving rows snapshot 804ba17c21a7
 1798187157 CKPT heartbeat: head solve still running (pid 1186, 40 min), no rerun snapshot 5e403d851b03
+1798187211 DONE d12 front rows published: VERDICT PASS (rc 0), ref ciproxy/job-d12-front-4a44a6f3 at 08830c7
