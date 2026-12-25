@@ -2,3 +2,4 @@
 1798200625 CKPT checked out 0e46c2a5, starting d2_late/run.sh tables snapshot 4e5c1bfaac12
 1798200639 HB waits for done-tables
 1798200912 HB waits for done-tables
+1798200995 CKPT DONE: ciproxy-d2-late-0e46c2a5-tables published, VERDICT PASS, rc 0 snapshot ef3961479bef
