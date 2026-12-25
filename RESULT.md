@@ -93,7 +93,7 @@ expected scripts:
 085-Show-the-roster-ops-mutation-harness-pinning-its-own-plants rc=0 seconds=5
 086-Show-the-stamp-round-close-mutation-harness-pinning-its-own-plants rc=0 seconds=0
 087-Show-the-ledger-mutation-harness-pinning-its-own-plants rc=0 seconds=2
-088-Show-the-mandate-guard-mutation-harness-pinning-its-own-plants NOT RUN YET
+088-Show-the-mandate-guard-mutation-harness-pinning-its-own-plants rc=0 seconds=0
 089-Show-the-roster-library-refusing-its-own-fixtures NOT RUN YET
 090-Show-the-roster-sync-reconciler-refusing-its-own-fixtures NOT RUN YET
 091-Show-the-twin-run-reader-refusing-its-own-fixtures NOT RUN YET
