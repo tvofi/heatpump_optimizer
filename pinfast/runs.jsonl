@@ -29,3 +29,4 @@
 {"site": "custom_components/heatpump_optimizer/zone_solver.py:515 GUARD_OFF", "driver": "tests/features_surface.py", "seconds": 77.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/zone_solver.py:460 CLAMP_DROP", "driver": "tests/features_actuation.py", "seconds": 78.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/zone_solver.py:515 GUARD_OFF", "driver": "tests/features_actuation.py", "seconds": 78.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/thermal_model.py:705 CLAMP_DROP", "driver": "tests/features_dhw.py", "seconds": 78.3, "verdict": "killed", "detail": "null control: a separate hot-water tank leaves the buffer its own maximum", "rc": 1, "failed": 1, "ended_early": false}
