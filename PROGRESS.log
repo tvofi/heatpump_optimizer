@@ -155,3 +155,4 @@
 1798225509 HB waits for done-selftests
 1798225682 CKPT selftest step hooks-setup rc=0 snapshot 83d387fc27a2
 1798225690 CKPT selftest step offline-spy rc=0 snapshot e9ddb1e350b7
+1798225703 CKPT selftest step agy-local-ports rc=0 snapshot 6db841d1998f
