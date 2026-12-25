@@ -134,3 +134,4 @@
 1798224252 CKPT selftest step roster-editor rc=0 snapshot f58567fb681a
 1798224263 CKPT selftest step roster-ops-mutation-harness rc=0 snapshot deba854659a8
 1798224270 CKPT selftest step stamp-round-close-mutation rc=0 snapshot ab033601a4b6
+1798224279 CKPT selftest step ledger-mutation-harness rc=0 snapshot 3c7ea9f37ad6
