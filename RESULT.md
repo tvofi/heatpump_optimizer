@@ -202,4 +202,5 @@ self-test unread: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/finite_boundary.py: NOT RUN
 
 NOTE the plan names no closures, no coverage, no mutation: ask another record or GitHub for these
+The script was ended from outside; what is marked NOT RUN did not run.
 VERDICT: INCOMPLETE
