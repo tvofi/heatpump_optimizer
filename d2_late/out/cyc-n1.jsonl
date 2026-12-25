@@ -1,0 +1,128 @@
+{"row": "one -15 50 plain", "v": 0, "cpu": 4.22, "evals": 797, "bill": 137.097, "over": 0.0, "under": 0.0, "missed": 114.464, "price": 1407083.28, "hold": 0}
+{"row": "one -15 50 plain", "v": 1, "cpu": 3.58, "evals": 720, "bill": 137.097, "over": 0.0, "under": 0.0, "missed": 114.464, "price": 1407082.972, "hold": 0}
+{"row": "one -15 50 off at night", "v": 0, "cpu": 0.75, "evals": 148, "bill": 82.788, "over": 0.0, "under": 7.77, "missed": 157.488, "price": 1839464.323, "hold": 0}
+{"row": "one -15 50 off at night", "v": 1, "cpu": 0.84, "evals": 148, "bill": 82.788, "over": 0.0, "under": 7.77, "missed": 157.488, "price": 1839463.921, "hold": 0}
+{"row": "one -15 50 held 2 to 6", "v": 0, "cpu": 8.46, "evals": 1573, "bill": 137.097, "over": 0.0, "under": 0.0, "missed": 114.464, "price": 1407083.28, "hold": 0}
+{"row": "one -15 50 held 2 to 6", "v": 1, "cpu": 7.62, "evals": 1565, "bill": 137.097, "over": 0.0, "under": 0.0, "missed": 114.464, "price": 1407082.972, "hold": 0}
+{"row": "one -15 50 hot, off from 0:30", "v": 0, "cpu": 2.8, "evals": 554, "bill": 87.905, "over": 0.0, "under": 1.576, "missed": 151.942, "price": 1747507.998, "hold": 0}
+{"row": "one -15 50 hot, off from 0:30", "v": 1, "cpu": 3.04, "evals": 603, "bill": 88.097, "over": 0.0, "under": 1.576, "missed": 151.942, "price": 1747507.651, "hold": 0}
+{"row": "one -15 55 plain", "v": 0, "cpu": 3.7, "evals": 657, "bill": 137.097, "over": 0.0, "under": 0.0, "missed": 124.317, "price": 1448563.0, "hold": 0}
+{"row": "one -15 55 plain", "v": 1, "cpu": 3.41, "evals": 576, "bill": 137.097, "over": 0.0, "under": 0.0, "missed": 124.317, "price": 1448562.683, "hold": 0}
+{"row": "one -15 55 off at night", "v": 0, "cpu": 0.7, "evals": 148, "bill": 82.788, "over": 0.0, "under": 7.855, "missed": 162.67, "price": 1865401.135, "hold": 0}
+{"row": "one -15 55 off at night", "v": 1, "cpu": 0.73, "evals": 148, "bill": 82.788, "over": 0.0, "under": 7.855, "missed": 162.67, "price": 1865400.727, "hold": 0}
+{"row": "one -15 55 held 2 to 6", "v": 0, "cpu": 7.52, "evals": 1488, "bill": 137.097, "over": 0.0, "under": 0.0, "missed": 124.317, "price": 1448563.0, "hold": 0}
+{"row": "one -15 55 held 2 to 6", "v": 1, "cpu": 7.54, "evals": 1412, "bill": 137.097, "over": 0.0, "under": 0.0, "missed": 124.317, "price": 1448562.683, "hold": 0}
+{"row": "one -15 55 hot, off from 0:30", "v": 0, "cpu": 3.22, "evals": 657, "bill": 88.069, "over": 0.0, "under": 1.622, "missed": 155.808, "price": 1773237.769, "hold": 0}
+{"row": "one -15 55 hot, off from 0:30", "v": 1, "cpu": 2.93, "evals": 680, "bill": 88.032, "over": 0.0, "under": 1.622, "missed": 155.808, "price": 1773237.374, "hold": 0}
+{"row": "one -7 50 plain", "v": 0, "cpu": 9.91, "evals": 1971, "bill": 102.572, "over": 0.0, "under": 0.0, "missed": 0.002, "price": 64560.096, "hold": 0}
+{"row": "one -7 50 plain", "v": 1, "cpu": 9.68, "evals": 2054, "bill": 102.572, "over": 0.0, "under": 0.0, "missed": 0.002, "price": 64560.082, "hold": 0}
+{"row": "one -7 50 off at night", "v": 0, "cpu": 3.72, "evals": 655, "bill": 67.047, "over": 0.0, "under": 0.0, "missed": 61.246, "price": 760102.774, "hold": 0}
+{"row": "one -7 50 off at night", "v": 1, "cpu": 4.01, "evals": 712, "bill": 67.086, "over": 0.0, "under": 0.0, "missed": 61.245, "price": 760102.646, "hold": 0}
+{"row": "one -7 50 held 2 to 6", "v": 0, "cpu": 13.66, "evals": 2674, "bill": 102.572, "over": 0.0, "under": 0.0, "missed": 0.002, "price": 64560.096, "hold": 0}
+{"row": "one -7 50 held 2 to 6", "v": 1, "cpu": 14.29, "evals": 2759, "bill": 102.572, "over": 0.0, "under": 0.0, "missed": 0.002, "price": 64560.082, "hold": 0}
+{"row": "one -7 50 hot, off from 0:30", "v": 0, "cpu": 2.41, "evals": 395, "bill": 72.911, "over": 0.0, "under": 0.0, "missed": 56.449, "price": 668274.981, "hold": 0}
+{"row": "one -7 50 hot, off from 0:30", "v": 1, "cpu": 2.32, "evals": 356, "bill": 72.911, "over": 0.0, "under": 0.0, "missed": 56.449, "price": 668274.835, "hold": 0}
+{"row": "one -7 55 plain", "v": 0, "cpu": 17.06, "evals": 3024, "bill": 108.106, "over": 0.0, "under": 0.0, "missed": 0.007, "price": 28452.941, "hold": 0}
+{"row": "one -7 55 plain", "v": 1, "cpu": 11.31, "evals": 1879, "bill": 107.928, "over": 0.0, "under": 0.0, "missed": 0.007, "price": 28452.681, "hold": 0}
+{"row": "one -7 55 off at night", "v": 0, "cpu": 4.14, "evals": 817, "bill": 71.365, "over": 0.0, "under": 0.0, "missed": 65.194, "price": 772258.202, "hold": 0}
+{"row": "one -7 55 off at night", "v": 1, "cpu": 3.99, "evals": 819, "bill": 71.305, "over": 0.0, "under": 0.0, "missed": 65.194, "price": 772257.974, "hold": 0}
+{"row": "one -7 55 held 2 to 6", "v": 0, "cpu": 21.18, "evals": 3769, "bill": 108.106, "over": 0.0, "under": 0.0, "missed": 0.007, "price": 28452.941, "hold": 0}
+{"row": "one -7 55 held 2 to 6", "v": 1, "cpu": 15.58, "evals": 2670, "bill": 107.928, "over": 0.0, "under": 0.0, "missed": 0.007, "price": 28452.681, "hold": 0}
+{"row": "one -7 55 hot, off from 0:30", "v": 0, "cpu": 2.5, "evals": 436, "bill": 74.335, "over": 0.0, "under": 0.0, "missed": 58.336, "price": 681437.348, "hold": 0}
+{"row": "one -7 55 hot, off from 0:30", "v": 1, "cpu": 2.44, "evals": 397, "bill": 74.335, "over": 0.0, "under": 0.0, "missed": 58.336, "price": 681437.199, "hold": 0}
+{"row": "one 2 50 plain", "v": 0, "cpu": 4.65, "evals": 627, "bill": 47.858, "over": 0.0, "under": 0.0, "missed": 0.002, "price": 23612.817, "hold": 0}
+{"row": "one 2 50 plain", "v": 1, "cpu": 4.37, "evals": 631, "bill": 47.858, "over": 0.0, "under": 0.0, "missed": 0.002, "price": 23612.812, "hold": 0}
+{"row": "one 2 50 off at night", "v": 0, "cpu": 3.65, "evals": 489, "bill": 37.312, "over": 0.0, "under": 0.0, "missed": 28.747, "price": 396121.58, "hold": 0}
+{"row": "one 2 50 off at night", "v": 1, "cpu": 4.3, "evals": 563, "bill": 37.312, "over": 0.0, "under": 0.0, "missed": 28.747, "price": 396121.493, "hold": 0}
+{"row": "one 2 50 held 2 to 6", "v": 0, "cpu": 8.79, "evals": 1170, "bill": 47.858, "over": 0.0, "under": 0.0, "missed": 0.002, "price": 23612.817, "hold": 0}
+{"row": "one 2 50 held 2 to 6", "v": 1, "cpu": 9.45, "evals": 1263, "bill": 47.858, "over": 0.0, "under": 0.0, "missed": 0.002, "price": 23612.812, "hold": 0}
+{"row": "one 2 50 hot, off from 0:30", "v": 0, "cpu": 3.64, "evals": 599, "bill": 38.689, "over": 0.0, "under": 0.0, "missed": 23.376, "price": 282151.323, "hold": 0}
+{"row": "one 2 50 hot, off from 0:30", "v": 1, "cpu": 3.41, "evals": 636, "bill": 38.689, "over": 0.0, "under": 0.0, "missed": 23.376, "price": 282151.261, "hold": 0}
+{"row": "one 2 55 plain", "v": 0, "cpu": 9.81, "evals": 1697, "bill": 62.162, "over": 0.0, "under": 0.0, "missed": 0.13, "price": 17830.984, "hold": 0}
+{"row": "one 2 55 plain", "v": 1, "cpu": 10.06, "evals": 1683, "bill": 62.542, "over": 0.0, "under": 0.0, "missed": 0.115, "price": 17659.219, "hold": 0}
+{"row": "one 2 55 off at night", "v": 0, "cpu": 3.05, "evals": 511, "bill": 39.271, "over": 0.0, "under": 0.0, "missed": 32.715, "price": 408446.476, "hold": 0}
+{"row": "one 2 55 off at night", "v": 1, "cpu": 3.23, "evals": 567, "bill": 39.271, "over": 0.0, "under": 0.0, "missed": 32.715, "price": 408446.387, "hold": 0}
+{"row": "one 2 55 held 2 to 6", "v": 0, "cpu": 13.51, "evals": 2224, "bill": 62.162, "over": 0.0, "under": 0.0, "missed": 0.13, "price": 17830.984, "hold": 0}
+{"row": "one 2 55 held 2 to 6", "v": 1, "cpu": 14.03, "evals": 2334, "bill": 62.542, "over": 0.0, "under": 0.0, "missed": 0.115, "price": 17659.219, "hold": 0}
+{"row": "one 2 55 hot, off from 0:30", "v": 0, "cpu": 3.88, "evals": 567, "bill": 40.537, "over": 0.0, "under": 0.0, "missed": 24.376, "price": 293354.411, "hold": 0}
+{"row": "one 2 55 hot, off from 0:30", "v": 1, "cpu": 3.75, "evals": 463, "bill": 40.537, "over": 0.0, "under": 0.0, "missed": 24.376, "price": 293354.347, "hold": 0}
+{"row": "one 10 50 plain", "v": 0, "cpu": 2.48, "evals": 480, "bill": 29.018, "over": 0.0, "under": 0.0, "missed": 0.0, "price": 8863.971, "hold": 0}
+{"row": "one 10 50 plain", "v": 1, "cpu": 2.88, "evals": 512, "bill": 29.493, "over": 0.0, "under": 0.0, "missed": 0.0, "price": 8846.034, "hold": 0}
+{"row": "one 10 50 off at night", "v": 0, "cpu": 2.68, "evals": 391, "bill": 22.004, "over": 0.0, "under": 0.0, "missed": 16.637, "price": 260489.938, "hold": 0}
+{"row": "one 10 50 off at night", "v": 1, "cpu": 2.82, "evals": 441, "bill": 22.004, "over": 0.0, "under": 0.0, "missed": 16.637, "price": 260489.881, "hold": 0}
+{"row": "one 10 50 held 2 to 6", "v": 0, "cpu": 5.33, "evals": 1014, "bill": 29.018, "over": 0.0, "under": 0.0, "missed": 0.0, "price": 8863.971, "hold": 0}
+{"row": "one 10 50 held 2 to 6", "v": 1, "cpu": 6.39, "evals": 1174, "bill": 29.493, "over": 0.0, "under": 0.0, "missed": 0.0, "price": 8846.034, "hold": 0}
+{"row": "one 10 50 hot, off from 0:30", "v": 0, "cpu": 2.98, "evals": 645, "bill": 23.69, "over": 0.0, "under": 0.0, "missed": 14.055, "price": 168261.116, "hold": 0}
+{"row": "one 10 50 hot, off from 0:30", "v": 1, "cpu": 3.09, "evals": 564, "bill": 23.69, "over": 0.0, "under": 0.0, "missed": 14.055, "price": 168261.08, "hold": 0}
+{"row": "one 10 55 plain", "v": 0, "cpu": 2.89, "evals": 540, "bill": 29.867, "over": 0.0, "under": 0.0, "missed": 0.0, "price": 8880.725, "hold": 0}
+{"row": "one 10 55 plain", "v": 1, "cpu": 2.69, "evals": 519, "bill": 30.488, "over": 0.0, "under": 0.0, "missed": 0.0, "price": 8862.667, "hold": 0}
+{"row": "one 10 55 off at night", "v": 0, "cpu": 2.73, "evals": 501, "bill": 23.34, "over": 0.0, "under": 0.0, "missed": 17.5, "price": 209838.552, "hold": 0}
+{"row": "one 10 55 off at night", "v": 1, "cpu": 2.94, "evals": 488, "bill": 23.34, "over": 0.0, "under": 0.0, "missed": 17.5, "price": 209838.506, "hold": 0}
+{"row": "one 10 55 held 2 to 6", "v": 0, "cpu": 6.59, "evals": 1125, "bill": 29.867, "over": 0.0, "under": 0.0, "missed": 0.0, "price": 8880.725, "hold": 0}
+{"row": "one 10 55 held 2 to 6", "v": 1, "cpu": 5.96, "evals": 1017, "bill": 30.488, "over": 0.0, "under": 0.0, "missed": 0.0, "price": 8862.667, "hold": 0}
+{"row": "one 10 55 hot, off from 0:30", "v": 0, "cpu": 2.94, "evals": 456, "bill": 24.533, "over": 0.0, "under": 0.0, "missed": 14.9, "price": 177732.648, "hold": 0}
+{"row": "one 10 55 hot, off from 0:30", "v": 1, "cpu": 2.22, "evals": 392, "bill": 24.533, "over": 0.0, "under": 0.0, "missed": 14.9, "price": 177732.609, "hold": 0}
+{"row": "two -15 50 plain", "v": 0, "cpu": 14.86, "evals": 2468, "bill": 131.019, "over": 0.0, "under": 0.0, "missed": 1.375, "price": 140490.967, "hold": 0}
+{"row": "two -15 50 plain", "v": 1, "cpu": 15.41, "evals": 2822, "bill": 131.019, "over": 0.0, "under": 0.0, "missed": 1.375, "price": 140490.937, "hold": 0}
+{"row": "two -15 50 off at night", "v": 0, "cpu": 4.36, "evals": 1006, "bill": 82.788, "over": 0.0, "under": 0.0, "missed": 99.106, "price": 1184212.306, "hold": 0}
+{"row": "two -15 50 off at night", "v": 1, "cpu": 3.81, "evals": 882, "bill": 82.788, "over": 0.0, "under": 0.0, "missed": 99.106, "price": 1184212.047, "hold": 0}
+{"row": "two -15 50 held 2 to 6", "v": 0, "cpu": 22.34, "evals": 3706, "bill": 131.019, "over": 0.0, "under": 0.0, "missed": 1.375, "price": 140490.967, "hold": 0}
+{"row": "two -15 50 held 2 to 6", "v": 1, "cpu": 22.04, "evals": 3941, "bill": 131.019, "over": 0.0, "under": 0.0, "missed": 1.375, "price": 140490.937, "hold": 0}
+{"row": "two -15 50 hot, off from 0:30", "v": 0, "cpu": 6.4, "evals": 1057, "bill": 85.736, "over": 0.0, "under": 0.0, "missed": 77.768, "price": 890330.219, "hold": 0}
+{"row": "two -15 50 hot, off from 0:30", "v": 1, "cpu": 5.66, "evals": 990, "bill": 85.736, "over": 0.0, "under": 0.0, "missed": 77.768, "price": 890330.024, "hold": 0}
+{"row": "two -15 55 plain", "v": 0, "cpu": 6.16, "evals": 962, "bill": 132.9, "over": 0.0, "under": 0.0, "missed": 9.391, "price": 161402.82, "hold": 0}
+{"row": "two -15 55 plain", "v": 1, "cpu": 5.89, "evals": 890, "bill": 132.883, "over": 0.0, "under": 0.0, "missed": 9.391, "price": 161402.772, "hold": 0}
+{"row": "two -15 55 off at night", "v": 0, "cpu": 4.8, "evals": 965, "bill": 82.788, "over": 0.0, "under": 0.0, "missed": 105.908, "price": 1228274.31, "hold": 0}
+{"row": "two -15 55 off at night", "v": 1, "cpu": 4.67, "evals": 990, "bill": 82.788, "over": 0.0, "under": 0.0, "missed": 105.908, "price": 1228274.041, "hold": 0}
+{"row": "two -15 55 held 2 to 6", "v": 0, "cpu": 12.52, "evals": 2139, "bill": 132.9, "over": 0.0, "under": 0.0, "missed": 9.391, "price": 161402.82, "hold": 0}
+{"row": "two -15 55 held 2 to 6", "v": 1, "cpu": 12.65, "evals": 2194, "bill": 132.883, "over": 0.0, "under": 0.0, "missed": 9.391, "price": 161402.772, "hold": 0}
+{"row": "two -15 55 hot, off from 0:30", "v": 0, "cpu": 4.66, "evals": 873, "bill": 85.831, "over": 0.0, "under": 0.0, "missed": 80.8, "price": 924400.1, "hold": 0}
+{"row": "two -15 55 hot, off from 0:30", "v": 1, "cpu": 4.14, "evals": 799, "bill": 85.831, "over": 0.0, "under": 0.0, "missed": 80.8, "price": 924399.898, "hold": 0}
+{"row": "two -7 50 plain", "v": 0, "cpu": 6.27, "evals": 924, "bill": 68.135, "over": 0.0, "under": 0.0, "missed": 0.002, "price": 34296.867, "hold": 0}
+{"row": "two -7 50 plain", "v": 1, "cpu": 5.55, "evals": 825, "bill": 68.135, "over": 0.0, "under": 0.0, "missed": 0.002, "price": 34296.86, "hold": 0}
+{"row": "two -7 50 off at night", "v": 0, "cpu": 5.51, "evals": 758, "bill": 51.99, "over": 0.0, "under": 0.0, "missed": 49.408, "price": 627454.346, "hold": 0}
+{"row": "two -7 50 off at night", "v": 1, "cpu": 5.37, "evals": 726, "bill": 51.99, "over": 0.0, "under": 0.0, "missed": 49.408, "price": 627454.209, "hold": 0}
+{"row": "two -7 50 held 2 to 6", "v": 0, "cpu": 13.45, "evals": 2015, "bill": 68.135, "over": 0.0, "under": 0.0, "missed": 0.002, "price": 34296.867, "hold": 0}
+{"row": "two -7 50 held 2 to 6", "v": 1, "cpu": 11.89, "evals": 1842, "bill": 68.135, "over": 0.0, "under": 0.0, "missed": 0.002, "price": 34296.86, "hold": 0}
+{"row": "two -7 50 hot, off from 0:30", "v": 0, "cpu": 5.74, "evals": 826, "bill": 51.926, "over": 0.0, "under": 0.0, "missed": 41.221, "price": 475889.72, "hold": 0}
+{"row": "two -7 50 hot, off from 0:30", "v": 1, "cpu": 6.51, "evals": 890, "bill": 51.926, "over": 0.0, "under": 0.0, "missed": 41.221, "price": 475889.616, "hold": 0}
+{"row": "two -7 55 plain", "v": 0, "cpu": 5.57, "evals": 830, "bill": 80.59, "over": 0.0, "under": 0.0, "missed": 0.202, "price": 19529.26, "hold": 0}
+{"row": "two -7 55 plain", "v": 1, "cpu": 6.14, "evals": 863, "bill": 80.649, "over": 0.0, "under": 0.0, "missed": 0.21, "price": 19775.458, "hold": 0}
+{"row": "two -7 55 off at night", "v": 0, "cpu": 5.09, "evals": 762, "bill": 54.496, "over": 0.0, "under": 0.0, "missed": 53.56, "price": 641846.352, "hold": 0}
+{"row": "two -7 55 off at night", "v": 1, "cpu": 5.75, "evals": 780, "bill": 52.263, "over": 0.0, "under": 0.0, "missed": 53.559, "price": 641846.135, "hold": 0}
+{"row": "two -7 55 held 2 to 6", "v": 0, "cpu": 13.56, "evals": 1876, "bill": 80.59, "over": 0.0, "under": 0.0, "missed": 0.202, "price": 19529.26, "hold": 0}
+{"row": "two -7 55 held 2 to 6", "v": 1, "cpu": 15.18, "evals": 1955, "bill": 80.649, "over": 0.0, "under": 0.0, "missed": 0.21, "price": 19775.458, "hold": 0}
+{"row": "two -7 55 hot, off from 0:30", "v": 0, "cpu": 6.86, "evals": 841, "bill": 54.311, "over": 0.0, "under": 0.0, "missed": 42.551, "price": 490787.175, "hold": 0}
+{"row": "two -7 55 hot, off from 0:30", "v": 1, "cpu": 5.9, "evals": 742, "bill": 54.311, "over": 0.0, "under": 0.0, "missed": 42.551, "price": 490787.067, "hold": 0}
+{"row": "two 2 50 plain", "v": 0, "cpu": 4.09, "evals": 578, "bill": 37.337, "over": 0.0, "under": 0.0, "missed": 0.543, "price": 63135.208, "hold": 0}
+{"row": "two 2 50 plain", "v": 1, "cpu": 4.23, "evals": 570, "bill": 37.337, "over": 0.0, "under": 0.0, "missed": 0.543, "price": 63135.194, "hold": 0}
+{"row": "two 2 50 off at night", "v": 0, "cpu": 3.64, "evals": 484, "bill": 29.461, "over": 0.0, "under": 0.0, "missed": 24.181, "price": 344997.632, "hold": 0}
+{"row": "two 2 50 off at night", "v": 1, "cpu": 4.5, "evals": 527, "bill": 29.811, "over": 0.0, "under": 0.0, "missed": 24.181, "price": 293874.358, "hold": 0}
+{"row": "two 2 50 held 2 to 6", "v": 0, "cpu": 9.95, "evals": 1219, "bill": 37.337, "over": 0.0, "under": 0.0, "missed": 0.543, "price": 63135.208, "hold": 0}
+{"row": "two 2 50 held 2 to 6", "v": 1, "cpu": 10.33, "evals": 1205, "bill": 37.337, "over": 0.0, "under": 0.0, "missed": 0.543, "price": 63135.194, "hold": 0}
+{"row": "two 2 50 hot, off from 0:30", "v": 0, "cpu": 4.36, "evals": 529, "bill": 31.055, "over": 0.0, "under": 0.0, "missed": 20.315, "price": 237412.686, "hold": 0}
+{"row": "two 2 50 hot, off from 0:30", "v": 1, "cpu": 4.77, "evals": 576, "bill": 31.055, "over": 0.0, "under": 0.0, "missed": 20.315, "price": 237412.634, "hold": 0}
+{"row": "two 2 55 plain", "v": 0, "cpu": 4.92, "evals": 611, "bill": 38.718, "over": 0.0, "under": 0.0, "missed": 0.002, "price": 13301.234, "hold": 0}
+{"row": "two 2 55 plain", "v": 1, "cpu": 4.41, "evals": 544, "bill": 38.718, "over": 0.0, "under": 0.0, "missed": 0.002, "price": 13301.231, "hold": 0}
+{"row": "two 2 55 off at night", "v": 0, "cpu": 3.45, "evals": 478, "bill": 31.003, "over": 0.0, "under": 0.0, "missed": 25.439, "price": 306965.206, "hold": 0}
+{"row": "two 2 55 off at night", "v": 1, "cpu": 3.72, "evals": 470, "bill": 31.003, "over": 0.0, "under": 0.0, "missed": 25.439, "price": 306965.139, "hold": 0}
+{"row": "two 2 55 held 2 to 6", "v": 0, "cpu": 8.7, "evals": 1164, "bill": 38.718, "over": 0.0, "under": 0.0, "missed": 0.002, "price": 13301.234, "hold": 0}
+{"row": "two 2 55 held 2 to 6", "v": 1, "cpu": 9.5, "evals": 1120, "bill": 38.718, "over": 0.0, "under": 0.0, "missed": 0.002, "price": 13301.231, "hold": 0}
+{"row": "two 2 55 hot, off from 0:30", "v": 0, "cpu": 4.63, "evals": 605, "bill": 32.26, "over": 0.0, "under": 0.0, "missed": 21.226, "price": 247608.468, "hold": 0}
+{"row": "two 2 55 hot, off from 0:30", "v": 1, "cpu": 5.15, "evals": 590, "bill": 32.26, "over": 0.0, "under": 0.0, "missed": 21.226, "price": 247608.413, "hold": 0}
+{"row": "two 10 50 plain", "v": 0, "cpu": 4.52, "evals": 701, "bill": 29.338, "over": 0.0, "under": 0.0, "missed": 0.0, "price": 6569.117, "hold": 0}
+{"row": "two 10 50 plain", "v": 1, "cpu": 5.01, "evals": 577, "bill": 29.338, "over": 0.0, "under": 0.0, "missed": 0.0, "price": 6569.116, "hold": 0}
+{"row": "two 10 50 off at night", "v": 0, "cpu": 4.96, "evals": 605, "bill": 20.179, "over": 0.0, "under": 0.0, "missed": 16.625, "price": 192905.649, "hold": 0}
+{"row": "two 10 50 off at night", "v": 1, "cpu": 4.06, "evals": 531, "bill": 20.179, "over": 0.0, "under": 0.0, "missed": 16.625, "price": 192905.607, "hold": 0}
+{"row": "two 10 50 held 2 to 6", "v": 0, "cpu": 9.56, "evals": 1290, "bill": 29.338, "over": 0.0, "under": 0.0, "missed": 0.0, "price": 6569.117, "hold": 0}
+{"row": "two 10 50 held 2 to 6", "v": 1, "cpu": 8.85, "evals": 1193, "bill": 29.338, "over": 0.0, "under": 0.0, "missed": 0.0, "price": 6569.116, "hold": 0}
+{"row": "two 10 50 hot, off from 0:30", "v": 0, "cpu": 3.04, "evals": 386, "bill": 20.056, "over": 0.0, "under": 0.0, "missed": 6.949, "price": 83863.529, "hold": 0}
+{"row": "two 10 50 hot, off from 0:30", "v": 1, "cpu": 3.51, "evals": 490, "bill": 20.056, "over": 0.0, "under": 0.0, "missed": 6.949, "price": 83863.511, "hold": 0}
+{"row": "two 10 55 plain", "v": 0, "cpu": 3.9, "evals": 597, "bill": 23.727, "over": 0.0, "under": 0.0, "missed": 0.003, "price": 6563.51, "hold": 0}
+{"row": "two 10 55 plain", "v": 1, "cpu": 3.22, "evals": 589, "bill": 23.395, "over": 0.0, "under": 0.0, "missed": 0.003, "price": 6545.036, "hold": 0}
+{"row": "two 10 55 off at night", "v": 0, "cpu": 3.43, "evals": 484, "bill": 18.852, "over": 0.0, "under": 0.0, "missed": 17.487, "price": 204728.005, "hold": 0}
+{"row": "two 10 55 off at night", "v": 1, "cpu": 4.0, "evals": 525, "bill": 18.852, "over": 0.0, "under": 0.0, "missed": 17.487, "price": 204727.961, "hold": 0}
+{"row": "two 10 55 held 2 to 6", "v": 0, "cpu": 8.99, "evals": 1233, "bill": 23.727, "over": 0.0, "under": 0.0, "missed": 0.003, "price": 6563.51, "hold": 0}
+{"row": "two 10 55 held 2 to 6", "v": 1, "cpu": 8.45, "evals": 1148, "bill": 23.395, "over": 0.0, "under": 0.0, "missed": 0.003, "price": 6545.036, "hold": 0}
+{"row": "two 10 55 hot, off from 0:30", "v": 0, "cpu": 3.9, "evals": 505, "bill": 20.602, "over": 0.0, "under": 0.0, "missed": 7.785, "price": 93219.875, "hold": 0}
+{"row": "two 10 55 hot, off from 0:30", "v": 1, "cpu": 4.04, "evals": 549, "bill": 20.602, "over": 0.0, "under": 0.0, "missed": 7.785, "price": 93219.855, "hold": 0}
