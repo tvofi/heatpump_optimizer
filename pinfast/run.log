@@ -152,3 +152,4 @@
 02:27:05 KILLED custom_components/heatpump_optimizer/optimizer.py:4333 CMP_BOUND by tests/features_model.py (111s): a step is shared only with more than 1e-6 kW of hot water in it
 02:28:27 KILLED custom_components/heatpump_optimizer/sysid.py:1191 GUARD_OFF by tests/features_model.py (121s): a ramp that explains the whole path widens the interval by its 0.1; one whose fit has no finite cost adds nothing
 02:36:03 crash only custom_components/heatpump_optimizer/zone_physics.py:216 GUARD_OFF under tests/features_model.py: TypeError: cannot unpack non-iterable NoneType object
+02:37:01 crash only custom_components/heatpump_optimizer/valve_store.py:1262 GUARD_OFF under tests/features_surface.py: TypeError: cannot accumulate on a scalar
