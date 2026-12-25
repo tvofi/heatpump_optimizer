@@ -34,6 +34,11 @@
     "old": "            if owned not in self.lost:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/drift.py:not_ahead RETURN_DEL aa37dfd4": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    return now if stamp is not None and utc_elapsed_seconds(now, stamp) < 0.0 else stamp",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/entry_config.py:_known_zones RETURN_DEL e59cbfa0": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return parsed | dict.fromkeys(gone, const.ROOM_SOURCE_ZONE_BOTH)",
@@ -78,6 +83,11 @@
     "killed_by": "tests/features_model.py",
     "old": "    return \"colder\" if zone - state.outdoor_temperature < HOUSE_LOSS_MIN_DELTA else None",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return \"colder\" if zone - state.outdoor_temperature <= HOUSE_LOSS_MIN_DELTA else None`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
+  "custom_components/heatpump_optimizer/learner_progress.py:learner_progress_view CMP_BOUND 02428a5e": {
+    "killed_by": "tests/features_model.py",
+    "old": "            lambda n: n >= SOLAR_APERTURE_MIN_SAMPLES, solar_aperture_walked,",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`lambda n: n > SOLAR_APERTURE_MIN_SAMPLES, solar_aperture_walked,`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
   },
   "custom_components/heatpump_optimizer/lockstep.py:_Lane.ask RETURN_DEL b4dcdc7e": {
     "killed_by": "tests/typing_ruler.py",
