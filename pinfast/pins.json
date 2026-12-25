@@ -59,6 +59,11 @@
     "old": "    return floors if two_zone else floors[:1], floors, floors[:1], floors[1:]",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/valve_store.py:_nzone_top_equilibrium CMP_BOUND 26d74d34": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if np.any((ua > 0.0) & (zones.node(air, slab) >= top)):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if np.any((ua >= 0.0) & (zones.node(air, slab) >= top)):`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2. Each of the 2 sites under this anchor was killed."
+  },
   "custom_components/heatpump_optimizer/valve_store.py:_zone_balance RETURN_DEL c8356856": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return own[..., None] * np.eye(own.shape[-1]) - zones.conductance, series",
