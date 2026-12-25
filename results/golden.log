@@ -1,0 +1,10 @@
+=== Golden characterization ===
+
+  GOLDEN_MODE=drift (unset, defaulting to drift)   GOLDEN_REF=origin/main (unset, defaulting to the fork point)
+
+  /opt/hpo/venv-ci/bin/python3 tests/env_drift.py --all origin/main
+
+CANNOT COMPARE: git diff --no-renames --name-only origin/main...HEAD exited 128: fatal: origin/main...HEAD: no merge base
+'origin/main' resolves, but the three-dot comparison against HEAD could
+not be computed, so no statement about claims can be made from it.
+A shallow clone is the usual cause: git fetch --unshallow origin.

@@ -10,7 +10,7 @@ features_plan rc=0 seconds=980
 features_model rc=0 seconds=167
 features_actuation rc=0 seconds=106
 manual_plan rc=0 seconds=17
-golden NOT RUN
+golden rc=1 seconds=0
 guard_pins NOT RUN
 rolling NOT RUN
 optimality NOT RUN
