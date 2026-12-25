@@ -31591,7 +31591,7 @@ def _predictive_mk(_s):
 _ENUM_SENSORS = {
     "optimization_mode": (
         sensor.OptimizationModeSensor,
-        const.OPTIMIZATION_MODE_STATES,
+        const.OPERATION_MODES,
         lambda s: FakeCoordinator({"mode": s}),
     ),
     "heat_pump_action": (
@@ -31705,8 +31705,8 @@ R.check(
 # the narrative's IS the template table, which is also what renders it.
 R.check(
     "the mode options are OPERATION_MODES with no reserved 'unknown' fallback",
-    set(const.OPTIMIZATION_MODE_STATES) == set(const.OPERATION_MODES),
-    repr(const.OPTIMIZATION_MODE_STATES),
+    sensor.OptimizationModeSensor._attr_options == list(const.OPERATION_MODES),
+    repr(sensor.OptimizationModeSensor._attr_options),
 )
 
 # HEAT_PUMP_ACTION_STATES is the one option list with no production constant

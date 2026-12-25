@@ -12034,4 +12034,60 @@ R.check('setup says in words that the zone stored as "both" gets another id at t
         str((_ze_told, _ze_quiet)))
 
 
+# -- one owner per rule (R12-SIMPLIFY-P14) -------------------------------------
+from heatpump_optimizer import const as _p14_c, draw_range as _p14_dr, drift as _p14_drift  # noqa: E402
+from heatpump_optimizer import entity as _p14_ent, entry_config as _p14_ec, heat_curve as _p14_hc  # noqa: E402
+from heatpump_optimizer.inputs import newly_read as _p14_newly  # noqa: E402
+
+
+def _p14_reads(config):
+    return bool(config.get("on"))
+
+
+_p14_new = [_p14_newly("e", view, now, _p14_reads) for view, now in (
+    ({"e": "s.b", "on": True}, {"e": "s.a", "on": True}),
+    ({"e": "s.a", "on": True}, {"e": "s.a"}),
+    ({"e": "s.b"}, {"e": "s.a"}),
+    ({"e": "s.a", "on": True}, {"e": "s.a", "on": True}),
+    ({"e": "s.a"}, {"e": "s.a"}),
+    ({"e": "s.a"}, {"e": "s.a", "on": True}),
+)]
+R.check(
+    "a source is read when it is chosen and when a save switches it on; null: not while it is in force, nor while unread",
+    _p14_new == [True, True, True, False, False, False], f"{_p14_new}",
+)
+_p14_same = [_p14_c.same_setting(a, b) for a, b in (
+    (1.0, 1.0 + 1e-10), ("1.0", 1), (0.0, 5e-10), ([1], [1]), (None, None),
+    (1.0, 1.0 + 1e-8), ("07", "7"), (0.0, 2e-9), ("x", 1), (1, "x"), (None, 0), (True, False), (True, 1), (10**400, 1))]
+R.check(
+    "same_setting takes a number for its text and its rounded copy; null: two texts, a bool, None and a non-number differ",
+    _p14_same == [True] * 5 + [False] * 9, f"{_p14_same}",
+)
+_p14_slots = {slot: _p14_hc.commanded({slot: "x/y"}) for slot in _p14_ent.ECL110_TOPIC_SLOTS}
+_p14_shown = [_p14_ent.published_displace({"ecl110_displace": 2.0, "ecl110_effective_displace": 1.5}, cfg, *key)
+              for cfg in ({_p14_c.CONF_ECL110_COMMAND_TOPIC: "x/y"}, {_p14_c.CONF_ECL110_STATE_TOPIC: "x/y"})
+              for key in ((), ("ecl110_effective_displace",))]
+R.check(
+    "each heat-curve output alone commands the displace, and both displacements show; null: the state topic does neither",
+    _p14_slots == {slot: slot != _p14_c.CONF_ECL110_STATE_TOPIC for slot in _p14_slots} and len(_p14_slots) == 4
+    and _p14_shown == [2.0, 1.5, None, None],
+    f"{_p14_slots} {_p14_shown}",
+)
+_p14_fix = _p14_ec.stored_repairs({
+    "pump_duty_mode": ["x"], "scenario_source": None, "dhw_setpoint": "50", "target_temperature": True,
+    "scenario_template": "no such template", "dhw_min_temperature": 41, "name": 7})
+R.check(
+    "one repair names a choice that is no text and a number that is none; null: text in a choice, a number and a key with no parse stay",
+    _p14_fix == {"pump_duty_mode": _p14_c.DEFAULT_PUMP_DUTY_MODE, "scenario_source": None, "dhw_setpoint": 50.0,
+                 "target_temperature": _p14_c.DEFAULT_TARGET_TEMP},
+    f"{_p14_fix}",
+)
+_p14_floor = [_p14_dr._stored_floor({"floor_kw": raw}, 1.0, 5)[0]
+              for raw in (2.5, 1.0, True, "2.5", float("nan"), float("inf"), 10**400, None)]
+_p14_floats = [_p14_drift._finite_floats(raw) for raw in ([1, 2.5], [], [1, True], [1, float("nan")], [10**400], ["1"], None)]
+R.check(
+    "a stored floor and a stored drift reference take finite numbers only; null: 2.5 and [1, 2.5] are read",
+    _p14_floor == [2.5] + [None] * 7 and _p14_floats == [[1.0, 2.5], []] + [None] * 5, f"{_p14_floor} {_p14_floats}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (surface)"))
