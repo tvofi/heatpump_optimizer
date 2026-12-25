@@ -1,0 +1,3 @@
+{"row": "T c0", "v": 0, "cpu": 3.37, "evals": 775, "bill": 29.246, "over": 0.0, "under": 0.008, "missed": 0.0, "miss": 0.0, "price": 37.4}
+{"row": "T c0", "v": 1, "cpu": 3.04, "evals": 809, "bill": 29.246, "over": 0.0, "under": 0.008, "missed": 0.0, "miss": 0.0, "price": 37.4}
+{"row": "T c1", "v": 0, "cpu": 2.36, "evals": 654, "bill": 29.246, "over": 0.0, "under": 0.008, "missed": 0.0, "miss": 0.0, "price": 37.4}
