@@ -21,3 +21,4 @@
 1798181326 HB alive
 1798181935 HB alive
 1798182268 HB DONE 390da1ca9183a6c5db13dda9c4fc7b7735fc7f17 on handoff/r12-owner-card-modules (c530e75d38 merged). body_push refused on the base's two reds (main 771c3df73733 conflicts in the card file; stale pin _multi_start_minimize 8be52d9d#2), so the body is at handoff-wip/r12-owner-card-modules-body 245bf6db62b9. Finding: Tidy never finishes from 7 zone groups up, base card too, carried to R12-NZONE-CYCLE-SURFACE
+1798182272 DONE finished
