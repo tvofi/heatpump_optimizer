@@ -1,3 +1,4 @@
 1798204794 INIT r12-audit-r12-special-cases-a3
 1798204807 HB alive
 1798204853 CKPT census 362 items; sysid, accuracy, pv, charges and draw diffs read snapshot 99ca40803269
+1798204890 HB waits for done-fetch
