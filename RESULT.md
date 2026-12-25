@@ -6,7 +6,7 @@ main=659aa761a9d82437857193287e2270798c9fe431
 tree=e1f1190ec4e6c3d5f3765ee6df28afd206274698
 
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/structure.py rc=0 (158 s, logs/000.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_plan.py: NOT RUN to its end yet: running for 3 min, last line: ok   the all-off arm ships, with its own state, only where it scores lower than every descended arm by more than the 1e-9 tie margin; a tie ships the descended 
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_plan.py: NOT RUN to its end yet: running for 6 min, last line: ok   part 2: the hot-water solve path publishes the source's kW schedule and its fuel (#4001)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_actuation.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/block_duty.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/wood_advisor.py: NOT RUN
