@@ -5727,12 +5727,12 @@
     "E12-N-COVERAGE-READ"
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "handoff",
     "branch": null,
-    "commit": null,
+    "commit": "a6e7e8371fcc3b5970d6455da8b58fd449b2c28d",
     "last_step": null,
     "next_step": "build at round 12's start",
-    "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator) 2026-12-25: claimed, job fix-eval-coverage-read (claim/q12/fix-eval-coverage-read)."
+    "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator) 2026-12-25: claimed, job fix-eval-coverage-read (claim/q12/fix-eval-coverage-read). Fix review 2026-12-25: merge at a6e7e8371fcc (probe/pre-eval-coverage-read-a6e7e837-local 2dac3929), handoff/eval-coverage-read-r2; no batch named yet."
    }
   },
   {
@@ -11011,13 +11011,13 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "handoff",
     "branch": null,
-    "commit": null,
+    "commit": "98cee42b4de2b675a8c938daabc259512ce17c38",
     "last_step": null,
     "next_step": "dispatch fixer.md; merge after #4889",
     "pr": null,
-    "note": "plan source: plan/r12 plan move 2026-12-23, late finding"
+    "note": "plan source: plan/r12 plan move 2026-12-23, late finding Fix review 2026-12-25: merge at 98cee42b4de2 (probe/pre-gov-merge-classes-98cee42b-local 8afa7a84), handoff/gov-merge-classes-r2; no batch named yet."
    },
    "gates_finders": false,
    "prework": {}
