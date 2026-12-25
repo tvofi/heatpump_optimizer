@@ -1,6 +1,6 @@
 A house can be split into zone groups from setup and from Configure, and the AI setup assistant can propose them. The shape is ADR-R12-032; no design round was owed.
 
-stacked on 8846b9404fddc30afd8907abf46436edc0d83bc1 (`handoff-wip/r12-batch-d-solver`), merged into the first round's head f756df06684d. Batch D's final head is merged later, and `tests/golden/claimed_drift.txt` conflicts with main today: both conflicting scenarios are the batches', and no line of it is this group's.
+stacked on 8846b9404fddc30afd8907abf46436edc0d83bc1 (`handoff-wip/r12-batch-d-solver`), merged into the first round's head f756df06684d. Batch D's final head is merged later, and main with it. Main at 638ef80fdb (v11.1.0) conflicts with this stack in the card file, `docs/dashboard-card.md`, `tests/features_surface.py` and `tests/golden/claimed_drift.txt`. It is not merged here: the stack is batch D's to bring up to main, and the claims in conflict are the batches'. Everything below was read without v11.1.0.
 
 **Release rule.** No release may let a user store zones before the zone solver (R12-NZONE-SOLVER, in batch D) is in it. Nothing in this diff enforces that: the editor, the wizard and the assistant all store zones as soon as they ship. This group lands after batch D and never before it (ncf-4).
 
@@ -331,9 +331,9 @@ This branch raises nothing, and nothing here asks for or claims a raise. The one
 
 Payments tried: none is owed by this diff; it lowers class_excess_loc, inherited_excess_loc and module_excess_loc.
 
-The score below is the whole stack's beside main, as the lint measures it. It worsens, and batch D carries all of it: `score.py --diff` from the merge base reads +9.1620 WORSENS, inadmissible for shared_inplace_writes 0->1, on 8846b9404f alone and on this head alike. Beside batch D this branch reads +0.0000 NULL.
+The score below is the whole stack's beside main, as the lint measures it. It worsens, and batch D carries all of it: `score.py --diff` from the merge base 2d960d0901 reads +2.3443 WORSENS on 8846b9404f alone and on this head alike. Beside batch D this branch reads +0.0000 NULL.
 
-Architecture score: dS +5.7470 WORSENS
+Architecture score: dS +2.3443 WORSENS
 
 ## Approval
 
