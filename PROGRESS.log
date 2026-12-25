@@ -8,3 +8,4 @@
 1798186754 CKPT cycle finished; extractor summarising log and out-0 snapshot b1acdc344624
 1798186760 CKPT heartbeat: awaiting extractor summary snapshot 2aac87d8549e
 1798186846 CKPT result published and read back from origin snapshot a676ac0d0a97
+1798186850 DONE finished: VERDICT PASS, rc 0, result ref pushed
