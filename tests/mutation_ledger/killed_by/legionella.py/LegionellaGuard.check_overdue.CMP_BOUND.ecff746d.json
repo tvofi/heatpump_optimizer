@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard.check_overdue CMP_BOUND ecff746d",
+  "killed_by": "tests/features_dhw.py",
+  "old": "        if periods > self.overdue_periods:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if periods >= self.overdue_periods:`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
+}
