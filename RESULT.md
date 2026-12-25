@@ -15,7 +15,7 @@ PLANNED (every command, rc or NOT RUN):
   typing_ruler rc=0
   wood_advisor rc=0
   solar_alignment rc=0
-  assistant NOT RUN
+  assistant rc=0
   debug_collect NOT RUN
   deployment_shape NOT RUN
   plan_view NOT RUN
@@ -33,6 +33,7 @@ golden rc=0 seconds=328
 typing_ruler rc=0 seconds=21
 wood_advisor rc=0 seconds=0
 solar_alignment rc=0 seconds=1
+assistant rc=0 seconds=3
 FAIL LINES:
 --- cycle_lane (rc=1) ---
     | FAILED 5 of 25 checks

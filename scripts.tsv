@@ -9,3 +9,4 @@ golden rc=0 seconds=328
 typing_ruler rc=0 seconds=21
 wood_advisor rc=0 seconds=0
 solar_alignment rc=0 seconds=1
+assistant rc=0 seconds=3
