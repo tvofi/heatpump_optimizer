@@ -33,7 +33,7 @@
   "rc": 0,
   "failed": 0,
   "seconds": 3.5,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/deployment_shape.py": {
   "rc": 0,
@@ -57,6 +57,12 @@
   "rc": 0,
   "failed": 0,
   "seconds": 2.3,
+  "harmless": "not needed"
+ },
+ "tests/features_dhw.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 149.6,
   "harmless": "not needed"
  },
  "tests/features_inputs.py": {
@@ -105,7 +111,7 @@
   "rc": 0,
   "failed": 0,
   "seconds": 3.8,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/solar_alignment.py": {
   "rc": 0,

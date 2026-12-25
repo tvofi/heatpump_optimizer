@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_one_blas_thread RETURN_DEL 131af54c",
+  "killed_by": "tests/plan_view.py",
+  "old": "    return contextlib.nullcontext() if _blas_threads is None else _blas_threads.limit(limits=1)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/plan_view.py from rc=0 failed=0 to rc=1 failed=2."
+}

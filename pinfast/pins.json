@@ -1,1 +1,22 @@
-{}
+{
+  "custom_components/heatpump_optimizer/lockstep.py:_Lane._run GUARD_OFF 6f90fa9b": {
+    "killed_by": "tests/debug_collect.py",
+    "old": "            if not isinstance(self.answer, _Stopped):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/lockstep.py:ranked_starts GUARD_OFF 8be52d9d": {
+    "killed_by": "tests/debug_collect.py",
+    "old": "        if np.isfinite(score):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_one_blas_thread RETURN_DEL 131af54c": {
+    "killed_by": "tests/plan_view.py",
+    "old": "    return contextlib.nullcontext() if _blas_threads is None else _blas_threads.limit(limits=1)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/plan_view.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:named_tracks GUARD_OFF dc786800": {
+    "killed_by": "tests/debug_collect.py",
+    "old": "    if not p.nzone_active:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=5."
+  }
+}

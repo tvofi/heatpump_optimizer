@@ -53,3 +53,10 @@
 05:42:16 unchanged tests/open_meteo.py: rc=0 failed=0 0s traced
 05:42:57 unchanged tests/typing_ruler.py: rc=0 failed=0 42s traced
 05:43:14 unchanged tests/features_actuation.py: rc=0 failed=0 130s traced
+05:44:25 unchanged tests/features_dhw.py: rc=0 failed=0 150s traced
+05:44:31 harmless comment under tests/debug_collect.py: LIVES 3s
+05:44:31 KILLED custom_components/heatpump_optimizer/lockstep.py:57 GUARD_OFF by tests/debug_collect.py (3s): one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no collector registered
+05:44:31 KILLED custom_components/heatpump_optimizer/lockstep.py:176 GUARD_OFF by tests/debug_collect.py (2s): one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no collector registered
+05:44:31 KILLED custom_components/heatpump_optimizer/zone_solver.py:387 GUARD_OFF by tests/debug_collect.py (2s): one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no collector registered
+05:44:34 harmless comment under tests/plan_view.py: LIVES 4s
+05:44:34 KILLED custom_components/heatpump_optimizer/optimizer.py:1435 RETURN_DEL by tests/plan_view.py (2s): - next_slot_start does not follow the plan's own first slot: {('opens', True): None, ('opens', False): None, ('late', True): None, ('late', False): None, ('open
