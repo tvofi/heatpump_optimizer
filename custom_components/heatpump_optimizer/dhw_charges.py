@@ -402,8 +402,8 @@ def repair_caps(
 
     A plan the serving arm made that heats on after its last charge gets one round without a lowered ceiling, and of
     such a plan's rounds the best ships: a later one can miss hot water an earlier one served. So it does on a combi
-    store, no plan of which pays for heat the full store refuses (``full_steps``); elsewhere the last, whose ceilings
-    hold. No such round, nor its ordinary arms, starts once the repair has spent ``CAP_REPAIR_WORK``.
+    store, no plan of which pays for heat the full store refuses (``full_steps``), and there the first round that brings
+    no gain is the last: nothing has to be made sound. Elsewhere the last ships, whose ceilings hold. No such round, nor its ordinary arms, starts once the repair has spent ``CAP_REPAIR_WORK``.
     """
     best, first, sound = result, evaluations(), result.full_steps is not None
 
@@ -417,7 +417,10 @@ def repair_caps(
                 repaired or not served or off_after_charges(result.power_schedule, result.dhw_power_schedule) is None):
             break
         result = cap_round(solve, starts_of(result), result.unpriced_space, better, spent)
+        gained = better(best, result) is result
         best = better(result, best) if served or sound else result
+        if sound and not gained:
+            break
     return best
 
 
