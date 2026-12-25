@@ -15,3 +15,4 @@
 1798211759 CKPT d1m: golden rc=0 snapshot 73c5d362b924
 1798211767 CKPT d1m: card rc=1 snapshot 58e138254c57
 1798211774 CKPT d1m: card_drift rc=1 snapshot 7749e3b80b22
+1798211827 HB waits for done-ciproxy-d1m-checks
