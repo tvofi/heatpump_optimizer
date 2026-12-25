@@ -289,4 +289,4 @@ node tests/card_drift.mjs rc=1 (0 s, logs/003.log)
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/entities.py rc=-9: FAIL a3:roster  [1 registered, 84 in the committed collect() roster; missing=['binary_sensor.heat_pump_optimizer_away_mode', 'binary_sensor.heat_pump_optimizer_external_heat_source', 'binary_sensor.heat_pump_optimizer_input_prob
 REASON: node tests/card_drift.mjs rc=1: FAIL: plan payload /tmp/plandata-456ec4289a59.json not found -- run tests/plan_view.py first
-VERDICT: INCOMPLETE
+VERDICT: FAIL
