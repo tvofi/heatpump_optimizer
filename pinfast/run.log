@@ -92,3 +92,4 @@
 02:10:16 KILLED custom_components/heatpump_optimizer/valve_store.py:381 GUARD_OFF by tests/features_surface.py (193s): three groups draw at most each circuit's own conductance over its own zone at the curve; a group with no emitter may stand hotter than the flow: only a fed one 
 02:11:14 KILLED custom_components/heatpump_optimizer/thermal_model.py:3205 GUARD_OFF by tests/features_surface.py (190s): three groups' flow target is their curve in calm air, and the plain house's where a circuit goes around the valve
 02:11:37 KILLED custom_components/heatpump_optimizer/valve_store.py:635 GUARD_OFF by tests/features_surface.py (173s): groups lay the plant out: two tanks behind a valve, one without a wood tank, none without a valve, and a group around the valve keeps the wood tank from being i
+02:20:12 crash only custom_components/heatpump_optimizer/valve_store.py:1273 CLAMP_DROP under tests/features_model.py: TypeError: cannot accumulate on a scalar

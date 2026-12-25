@@ -102,6 +102,7 @@
    "anchor": "custom_components/heatpump_optimizer/valve_store.py:_wood_share_vec CMP_BOUND 5ab630c7",
    "new": "r2 = (~r1) & (hp_temp >= flow_set)",
    "passed": [
+    "tests/features_dhw.py",
     "tests/features_model.py",
     "tests/features_surface.py"
    ],
@@ -130,7 +131,6 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_plan.py",
     "tests/finite_boundary.py",
@@ -152,6 +152,7 @@
    "anchor": "custom_components/heatpump_optimizer/valve_store.py:valve_two_zone_delivery CMP_BOUND 01f70545",
    "new": "if drawn >= delivered > 0.0:",
    "passed": [
+    "tests/edge.py",
     "tests/features_dhw.py",
     "tests/features_model.py",
     "tests/guard_pins.py"
@@ -176,7 +177,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -302,7 +302,9 @@
    "site": "custom_components/heatpump_optimizer/valve_store.py:1272 CLAMP_DROP",
    "anchor": "custom_components/heatpump_optimizer/valve_store.py:nzone_valve_delivery CLAMP_DROP 2696adec",
    "new": "inlet = np.where(zones.bypasses_valve, T_buf[:, None], (supply)[:, None])",
-   "passed": [],
+   "passed": [
+    "tests/features_model.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -330,7 +332,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
@@ -352,13 +353,15 @@
    "anchor": "custom_components/heatpump_optimizer/valve_store.py:nzone_valve_delivery CLAMP_DROP fd6b2735",
    "new": "q = (0.0) * emitter_factor",
    "passed": [],
-   "crash": {},
+   "crash": {
+    "tests/features_model.py": "TypeError: cannot accumulate on a scalar"
+   },
    "timed_out": [],
    "cannot_judge": [
     "tests/entities.py"
    ],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/features_model.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
@@ -379,7 +382,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
