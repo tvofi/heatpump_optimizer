@@ -4,7 +4,10 @@
    "site": "custom_components/heatpump_optimizer/dhw_start.py:80 CMP_BOUND",
    "anchor": "custom_components/heatpump_optimizer/dhw_start.py:charge_open CMP_BOUND b7d5b496",
    "new": "return was_open or under_way or tank_c is None or start_below_c is None or tank_c <= start_below_c",
-   "passed": [],
+   "passed": [
+    "tests/block_duty.py",
+    "tests/features_cycle.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -16,7 +19,6 @@
     "tests/arch_score_head.py",
     "tests/assistant.py",
     "tests/backtest.py",
-    "tests/block_duty.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
@@ -29,7 +31,6 @@
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
-    "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
@@ -102,7 +103,9 @@
    "site": "custom_components/heatpump_optimizer/dhw_start.py:84 CONST",
    "anchor": "custom_components/heatpump_optimizer/dhw_start.py:<module> CONST 56bc27ca",
    "new": "CHARGE_FALL_K = 2.0",
-   "passed": [],
+   "passed": [
+    "tests/block_duty.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -114,7 +117,6 @@
     "tests/arch_score_head.py",
     "tests/assistant.py",
     "tests/backtest.py",
-    "tests/block_duty.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
@@ -734,7 +736,10 @@
    "site": "custom_components/heatpump_optimizer/duty_switch.py:863 BOOLOP",
    "anchor": "custom_components/heatpump_optimizer/duty_switch.py:_class_charge BOOLOP fda4489b",
    "new": "if off or running is False or (mode.known or not mode.dhw):",
-   "passed": [],
+   "passed": [
+    "tests/features_cycle.py",
+    "tests/guard_pins.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -757,14 +762,12 @@
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
-    "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
-    "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
     "tests/plan_view.py",
@@ -778,7 +781,10 @@
    "site": "custom_components/heatpump_optimizer/duty_switch.py:863 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/duty_switch.py:_class_charge GUARD_OFF fda4489b",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/features_cycle.py",
+    "tests/guard_pins.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -801,14 +807,12 @@
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
-    "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
-    "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
     "tests/plan_view.py",
@@ -866,7 +870,10 @@
    "site": "custom_components/heatpump_optimizer/duty_switch.py:870 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/duty_switch.py:drop_run GUARD_OFF b4e14de1",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/features_cycle.py",
+    "tests/guard_pins.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -889,14 +896,12 @@
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
-    "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
-    "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
     "tests/plan_view.py",
@@ -910,7 +915,10 @@
    "site": "custom_components/heatpump_optimizer/duty_switch.py:880 CMP_BOUND",
    "anchor": "custom_components/heatpump_optimizer/duty_switch.py:run_open CMP_BOUND f7b6fc67",
    "new": "if not dhw_kw >= 0.0:",
-   "passed": [],
+   "passed": [
+    "tests/features_cycle.py",
+    "tests/guard_pins.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -933,14 +941,12 @@
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
-    "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
-    "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
     "tests/plan_view.py",
@@ -954,7 +960,10 @@
    "site": "custom_components/heatpump_optimizer/duty_switch.py:880 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/duty_switch.py:run_open GUARD_OFF f7b6fc67",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/features_cycle.py",
+    "tests/guard_pins.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -977,14 +986,12 @@
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
-    "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
-    "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
     "tests/plan_view.py",
@@ -1218,50 +1225,6 @@
    ]
   },
   {
-   "site": "custom_components/heatpump_optimizer/duty_switch.py:892 BOOLOP",
-   "anchor": "custom_components/heatpump_optimizer/duty_switch.py:forget_closed BOOLOP 80c58fa8",
-   "new": "rec.dhw_run = rec.dhw_run if rec.dhw_run or rec.dhw_run[1] else None",
-   "passed": [],
-   "crash": {},
-   "timed_out": [],
-   "cannot_judge": [
-    "tests/entities.py"
-   ],
-   "why": "",
-   "table_says": "undecided",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
-    "tests/cycle_lane.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/features_surface.py",
-    "tests/finite_boundary.py",
-    "tests/guard_pins.py",
-    "tests/harness_headers.py",
-    "tests/manual_plan.py",
-    "tests/plan_view.py",
-    "tests/solar_alignment.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py",
-    "tests/wood_advisor.py"
-   ]
-  },
-  {
    "site": "custom_components/heatpump_optimizer/duty_switch.py:904 BOOLOP",
    "anchor": "custom_components/heatpump_optimizer/duty_switch.py:_charge_kept BOOLOP 8cef2070",
    "new": "served = told is True or (signals.mode.dhw or not signals.mode_observed)",
@@ -1398,7 +1361,9 @@
    "site": "custom_components/heatpump_optimizer/duty_switch.py:924 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/duty_switch.py:solve_fields GUARD_OFF 47ff6853",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/debug_collect.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -1415,7 +1380,6 @@
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
-    "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/env_drift.py",
@@ -1442,7 +1406,9 @@
    "site": "custom_components/heatpump_optimizer/duty_switch.py:930 BOOLOP",
    "anchor": "custom_components/heatpump_optimizer/duty_switch.py:solve_fields BOOLOP 3a527f7b",
    "new": "if observed is None or rec.charge is not None:",
-   "passed": [],
+   "passed": [
+    "tests/debug_collect.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -1459,7 +1425,6 @@
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
-    "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/env_drift.py",
@@ -1486,7 +1451,9 @@
    "site": "custom_components/heatpump_optimizer/duty_switch.py:930 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/duty_switch.py:solve_fields GUARD_OFF 3a527f7b",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/debug_collect.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -1503,7 +1470,6 @@
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
-    "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/env_drift.py",

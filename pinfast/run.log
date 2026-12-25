@@ -57,3 +57,6 @@
 10:23:56 KILLED custom_components/heatpump_optimizer/duty_switch.py:883 GUARD_OFF by tests/features_cycle.py (1s): #4398 (D16-k1-1): a cycle failing in its reads under the update-failure hold, the plan stale, returns the supply switch to on and the frequency and valve to the
 10:24:00 harmless comment under tests/debug_collect.py: LIVES 2s
 10:24:00 KILLED custom_components/heatpump_optimizer/duty_switch.py:923 BOOLOP by tests/debug_collect.py (2s): one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no collector registered
+10:24:41 harmless comment under tests/guard_pins.py: LIVES 12s
+10:24:41 crash only custom_components/heatpump_optimizer/duty_switch.py:892 BOOLOP under tests/guard_pins.py: TypeError AT THE MUTATED LINE, to be read: TypeError: 'NoneType' object is not subscriptable
+10:24:42 KILLED custom_components/heatpump_optimizer/duty_switch.py:892 BOOLOP by tests/features_cycle.py (1s): #4398: a cycle runs the hand-back exactly once, from its actuation where that ran and from the finally where the plan overlay raised before it

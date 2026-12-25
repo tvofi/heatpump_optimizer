@@ -1,4 +1,9 @@
 {
+  "custom_components/heatpump_optimizer/duty_switch.py:forget_closed BOOLOP 80c58fa8": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "    rec.dhw_run = rec.dhw_run if rec.dhw_run and rec.dhw_run[1] else None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`rec.dhw_run = rec.dhw_run if rec.dhw_run or rec.dhw_run[1] else None`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/duty_switch.py:run_open GUARD_OFF d14ad449": {
     "killed_by": "tests/features_cycle.py",
     "old": "    if rec.dhw_run is None or rec.dhw_run[0] != step:",
