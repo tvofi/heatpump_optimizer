@@ -13006,7 +13006,7 @@
    "brief": "OWNER order, 2026-12-25 (production): audit prior work landed in this round for special case handling complexity; such a function has to significantly improve some aspect and have a solid rationale against the objective function to be allowed. Seven audit parts (A1 to A7), one judge, then removal groups per module.",
    "resume": {
     "stage": "in-progress",
-    "note": "audit in seven parts, one judge, then removal groups per module; removals land before R12-TEXT-comments-production and R12-CLASS-CLOSE-PRODUCT closes"
+    "note": "audit in seven parts, one judge, then removal groups per module; removals land before R12-TEXT-comments-production and R12-CLASS-CLOSE-PRODUCT closes Part A1 returned (47dd676827: 225 keep, 109 merge, 31 remove, 18 unproven; all wait for the judge). Its M08, headroom mapped through the part-load derate (D2-s2-05: 798.80 against 97.48 on winter_single_dhw at derate 0.3), is urgent among the removals: it goes to the first removal group."
    }
   }
  ]
