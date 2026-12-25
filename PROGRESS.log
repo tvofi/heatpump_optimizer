@@ -1,3 +1,4 @@
 1798226382 INIT r12-ciproxy-d2-abl-bld18-low
 1798226509 HB alive
 1798226509 CKPT checked out a1a8e3fd, archives present; starting d2_late/late.sh low detached snapshot 284f79ab36b2
+1798226523 HB waits for done-late
