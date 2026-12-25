@@ -6,6 +6,7 @@
    "new": "was_open = was_open and 0.0 < utc_elapsed_seconds(step, was) <= PLAN_STEP_MINUTES * 60.0",
    "passed": [
     "tests/block_duty.py",
+    "tests/boost_drift_replay.py",
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
@@ -21,7 +22,6 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
-    "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",

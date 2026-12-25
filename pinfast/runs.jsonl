@@ -143,3 +143,4 @@
 {"site": "custom_components/heatpump_optimizer/dhw_start.py:100 CMP_BOUND", "driver": "tests/features_plan.py", "seconds": 1085.8, "verdict": "killed", "detail": "a dropped run is zero from the step served to its end, and a later run stays", "rc": 1, "failed": 1, "ended_early": true}
 {"site": "custom_components/heatpump_optimizer/freq_control.py:277 GUARD_OFF", "driver": "tests/optimality.py", "seconds": 336.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/duty_switch.py:885 CMP_BOUND", "driver": "tests/features_plan.py", "seconds": 1065.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/duty_switch.py:885 CMP_BOUND", "driver": "tests/boost_drift_replay.py", "seconds": 304.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
