@@ -19,6 +19,11 @@
     "old": "    return parsed | dict.fromkeys(gone, const.ROOM_SOURCE_ZONE_BOTH)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/external_heat.py:ExternalHeatObservation.pump_idle GUARD_OFF 54b230de": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "        if self.compressor_on is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/fabric_learning.py:reanchor_zones RETURN_DEL c7b1e0b9": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return (new_scale, scale_samples), dict(zip(splits, zip(new_ratios, samples)))",
@@ -28,6 +33,11 @@
     "killed_by": "tests/guard_pins.py",
     "old": "    rate = [1.0 / max(cop_at(float(t)), 1e-3) for t in range(first, math.floor(high) + 2)]",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`rate = [1.0 / (cop_at(float(t))) for t in range(first, math.floor(high) + 2)]`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/inputs.py:record_secondary GUARD_OFF 532999d5": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if hybrid:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=2."
   },
   "custom_components/heatpump_optimizer/lockstep.py:_Lane.ask RETURN_DEL b4dcdc7e": {
     "killed_by": "tests/typing_ruler.py",
@@ -113,6 +123,16 @@
     "killed_by": "tests/guard_pins.py",
     "old": "    if params.two_floors:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=6."
+  },
+  "custom_components/heatpump_optimizer/quiet_windows.py:_runs_silent BOOLOP 93ba3ba9": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    return bool(limited.flag) and (limited.ok or limited.quiet)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return bool(limited.flag) or (limited.ok or limited.quiet)`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/quiet_windows.py:measured_ceiling_kw GUARD_OFF ae9e7d76": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if not _runs_silent(r):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/sensor.py:PredictedIndoorTempSensor._waiting_for RETURN_DEL bc4a4ca1": {
     "killed_by": "tests/typing_ruler.py",

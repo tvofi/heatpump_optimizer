@@ -94,3 +94,8 @@
 05:40:32 KILLED custom_components/heatpump_optimizer/zone_solver.py:460 CLAMP_DROP by tests/validate.py (21s): [2zone winter, no DHW] savings -1380.5725341837967% out of range
 05:40:48 harmless comment under tests/edge.py: LIVES 26s
 05:40:48 KILLED custom_components/heatpump_optimizer/optimizer.py:3712 GUARD_OFF by tests/edge.py (27s): [room lift named] room_floor 0 with the lift, 0 on the margins alone, 0 unlifted; plan equal True
+05:41:53 harmless comment under tests/features_inputs.py: LIVES 41s
+05:41:53 KILLED custom_components/heatpump_optimizer/external_heat.py:186 GUARD_OFF by tests/features_inputs.py (40s): the frequency sensor answers where no meter does, the meter wins over it, and a commanded draw reads as running; pump_idle: a meter at the idle draw is off and 
+05:41:53 KILLED custom_components/heatpump_optimizer/inputs.py:1593 GUARD_OFF by tests/features_inputs.py (41s): each unavailable secondary input is a published problem, the first dead forecast entity and the boiler's flag with it (D6-s4-01/unavailable-input-pill); each of
+05:41:53 KILLED custom_components/heatpump_optimizer/quiet_windows.py:408 BOOLOP by tests/features_inputs.py (41s): a pump outside silent mode, one whose silent flag is unread and one on standby leave the configured 0.9 x 4 kW; a silent running pump's draw is the ceiling, flo
+05:42:10 KILLED custom_components/heatpump_optimizer/quiet_windows.py:436 GUARD_OFF by tests/features_inputs.py (41s): a pump outside silent mode, one whose silent flag is unread and one on standby leave the configured 0.9 x 4 kW; a silent running pump's draw is the ceiling, flo
