@@ -1,2 +1,3 @@
 1798180949 INIT r12-ciproxy-job-d12-cycle-main771c-p0
 1798180957 CKPT setup: fetching history and checking out harness snapshot b8e813be986b
+1798181157 CKPT history fetched; fetching main and handoff-wip ref snapshot 456ce37eca08
