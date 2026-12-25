@@ -4,3 +4,4 @@
 1798191768 CKPT retry fixture written snapshot ebf103f1c173
 1798191844 CKPT mutation sweep started snapshot f4d595676ed2
 1798192128 CKPT sweep read: 40 of 66 killed offline; closing the rest snapshot 060e1f650aef
+1798192143 HB alive
