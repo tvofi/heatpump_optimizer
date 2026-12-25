@@ -39,3 +39,4 @@
 1798214947 HB alive
 1798215556 HB alive
 1798216228 HB alive
+1798216243 CKPT The code head is pushed but not handed off: main moved to v11.1.1, so batch D1's new tip is merged in and the checks run again; five closures are being recorded snapshot 704c41ebbe51
