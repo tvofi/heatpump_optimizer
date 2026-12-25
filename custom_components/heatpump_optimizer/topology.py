@@ -940,10 +940,11 @@ def _zone_places(
 ) -> tuple[list[str], list[str], list[str], list[str]]:
     """The zones' places: the ones this house has, every one a layout draws,
     those behind its valve, and those a layout with a way around the valve feeds
-    there. The groups by their own answer, else the upper and the lower floor."""
+    there. A group's slab is what goes around, whichever layout is in force, so
+    each layout has its own drawing; else the upper and the lower floor."""
     if zone_groups:
         places = [zone_place(group.group_id) for group in zone_groups]
-        around = [zone_place(group.group_id) for group in zone_groups if group.bypasses_valve]
+        around = [zone_place(group.group_id) for group in zone_groups if group.emitter_kind == "slab"]
         return places, places, [place for place in places if place not in around], around
     floors = ["upper_zone", "lower_zone"]
     return floors if two_zone else floors[:1], floors, floors[:1], floors[1:]
@@ -973,7 +974,7 @@ def layout_edges(
 
     ``zone_groups`` are drawn in place of the floors where a house has them,
     each at its own ``zone_place``. A layout that feeds one floor around the
-    valve feeds the groups that bypass it that way.
+    valve feeds the underfloor groups that way.
     """
     drawn, every, valved, around = _zone_places(two_zone, zone_groups)
     edges: list[tuple[str, str]] = [("heat_pump", "buffer_tank")]

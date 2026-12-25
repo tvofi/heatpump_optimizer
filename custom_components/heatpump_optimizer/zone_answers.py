@@ -1,8 +1,9 @@
 """The zone editor's answers, and the zone groups they describe.
 
 A household knows a zone's rooms, its floor area, what heats it and how warm it
-should be. ``ZoneAnswer`` is that, and ``build_groups`` derives the rest of each
-``ZoneGroupSpec`` from the house's own model. The setup assistant answers the
+should be. ``ZoneAnswer`` is that, and it is all ``build_groups`` stores: the rest
+of each ``ZoneGroupSpec`` is the house's, read whenever the entry is, so a later
+change to the house reaches every zone. The setup assistant answers the
 same questions with rooms by number, so no entity id leaves the installation.
 
 Pure: no Home Assistant import and no state.
@@ -13,20 +14,10 @@ import re
 import unicodedata
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
-from itertools import combinations
 from typing import TYPE_CHECKING, Any, Final, NamedTuple
 
 from .const import (
-    CONF_COMFORT_TEMP_DAY,
-    CONF_COMFORT_TEMP_NIGHT,
-    CONF_MAX_TEMP,
-    CONF_MIN_TEMP,
-    DEFAULT_COMFORT_TEMP_DAY,
-    DEFAULT_COMFORT_TEMP_NIGHT,
-    DEFAULT_MAX_TEMP,
-    DEFAULT_MIN_TEMP,
     ROOM_SOURCE_ZONE_BOTH,
-    finite_float,
 )
 from .entry_config import EntryConfig
 from .zone_groups import (
@@ -120,36 +111,6 @@ def _slug(label: str, taken: set[str]) -> str:
     return next(name for name in names if name not in taken)
 
 
-def _comfort(answer: ZoneAnswer, before: ZoneGroupSpec | None, config: Mapping[str, Any]) -> dict[str, Any]:
-    """A zone's four comfort temperatures: the house's own band, moved to its target.
-
-    A zone without an emitter keeps the house's own highest temperature. Its
-    neighbours warm it whatever its target, so a lower one has the plan let the
-    heated rooms go cold to cool it.
-    """
-    day = answer.day_c
-    night = day if answer.night_c is None else answer.night_c
-    if day is None or night is None:
-        return dict.fromkeys(("comfort_day_c", "comfort_night_c", "comfort_min_c", "comfort_max_c"))
-    heated = answer.emitter != EMITTER_NONE
-    if before is not None and (before.comfort_day_c, before.comfort_night_c, before.emitter_share > 0.0) == (day, night, heated):
-        return {}
-
-    def house(key: str, default: float) -> float:
-        value = finite_float(config.get(key))
-        return default if value is None else value
-
-    below = house(CONF_COMFORT_TEMP_NIGHT, DEFAULT_COMFORT_TEMP_NIGHT) - house(CONF_MIN_TEMP, DEFAULT_MIN_TEMP)
-    top = house(CONF_MAX_TEMP, DEFAULT_MAX_TEMP)
-    above = top - house(CONF_COMFORT_TEMP_DAY, DEFAULT_COMFORT_TEMP_DAY)
-    return {
-        "comfort_day_c": day,
-        "comfort_night_c": night,
-        "comfort_min_c": min(day, night) - max(0.0, below),
-        "comfort_max_c": max(day, night) + max(0.0, above) if heated else max(day, night, top),
-    }
-
-
 def _ids(answers: Sequence[ZoneAnswer], stored: Mapping[str, ZoneGroupSpec]) -> list[str]:
     """Each answer's group id: the stored one it edits, else a new one from its label.
 
@@ -166,44 +127,6 @@ def _ids(answers: Sequence[ZoneAnswer], stored: Mapping[str, ZoneGroupSpec]) -> 
     return ids
 
 
-def _adjacency(ids: Sequence[str], answers: Sequence[ZoneAnswer], conductance: float) -> dict[str, tuple[tuple[str, float], ...]]:
-    """The house's one inter-zone conductance over the pairs of zones, by the
-    product of their areas: two zones get exactly the two-floor model's."""
-    weights = {
-        (one, other): a.area_m2 * b.area_m2
-        for (one, a), (other, b) in combinations(zip(ids, answers, strict=True), 2)
-    }
-    total = sum(weights.values())
-    return {
-        group_id: tuple(
-            (other, conductance * weight / total) for (one, other), weight in weights.items() if one == group_id
-        )
-        for group_id in ids
-    }
-
-
-def _air_mass(house: ThermalParameters) -> float:
-    if house.two_zone_enabled:
-        return house.upper_floor_thermal_mass + house.lower_floor_thermal_mass
-    return house.room_thermal_mass
-
-
-def _emitter(answer: ZoneAnswer, slab_area: float, house: ThermalParameters) -> dict[str, Any]:
-    """The fields that say what heats the zone; the house's slab is split over the slab zones."""
-    loss = answer.area_m2 * answer.loss_factor
-    if answer.emitter != "slab":
-        return {
-            "emitter_kind": "direct", "emitter_share": 0.0 if answer.emitter == EMITTER_NONE else loss,
-            "slab_mass_kwh_per_k": 0.0, "slab_transfer_kw_per_k": 0.0,
-        }
-    part = answer.area_m2 / slab_area
-    return {
-        "emitter_kind": "slab", "emitter_share": loss,
-        "slab_mass_kwh_per_k": house.slab_thermal_mass * part,
-        "slab_transfer_kw_per_k": house.slab_heat_transfer * part,
-    }
-
-
 def _solar_share(answer: ZoneAnswer, before: ZoneGroupSpec | None) -> float:
     """The zone's sun, by floor area unless something stored another share."""
     if before is None or before.solar_share == before.area_share:
@@ -216,15 +139,13 @@ def build_groups(
 ) -> list[dict[str, Any]]:
     """``answers`` as the list ``CONF_ZONE_GROUPS`` stores, or ``ValueError``.
 
-    The house's air mass and slab are split by floor area and its heat by heat
-    loss. What no answer covers (the actuation slot, a zone's own sensor, its
-    exposure) stays as stored.
+    Only what was answered: the house's masses, slab and band are not copied
+    (``ZoneGroupSpec.from_house``), and its heat is split by heat loss. What no
+    answer covers (the actuation slot, a zone's own sensor, its exposure) stays
+    as stored.
     """
     stored = {group.group_id: group for group in stored_groups(config)}
     ids = _ids(answers, stored)
-    adjacency = _adjacency(ids, answers, house.inter_zone_transfer)
-    area = sum(answer.area_m2 for answer in answers)
-    slab_area = sum(answer.area_m2 for answer in answers if answer.emitter == "slab")
     befores = [stored.get(answer.group_id or "") for answer in answers]
     groups = [
         replace(
@@ -232,14 +153,16 @@ def build_groups(
             group_id=group_id,
             label=answer.label.strip(),
             rooms=answer.rooms,
-            thermal_mass_kwh_per_k=_air_mass(house) * answer.area_m2 / area,
             ua_share=answer.area_m2 * answer.loss_factor,
             area_share=answer.area_m2,
             solar_share=_solar_share(answer, before),
-            adjacency=adjacency[group_id],
-            bypasses_valve=False,  # the plant's, read with the entry
-            **_emitter(answer, slab_area, house),
-            **_comfort(answer, before, config),
+            emitter_kind="slab" if answer.emitter == "slab" else "direct",
+            emitter_share=0.0 if answer.emitter == EMITTER_NONE else answer.area_m2 * answer.loss_factor,
+            comfort_day_c=answer.day_c,
+            comfort_night_c=answer.night_c,
+            comfort_min_c=None,
+            comfort_max_c=None,
+            from_house=True,
         )
         for group_id, answer, before in zip(ids, answers, befores, strict=True)
     ]
