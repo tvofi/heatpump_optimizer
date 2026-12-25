@@ -23,3 +23,4 @@
 1798232747 HALT ciproxy/d2-abl-bld20-cycles stays as the box published it, 670c71db7bc9
 1798232747 DONE STOPPED: it measures the older head c7515960 and decides nothing now. End now.
 1798232844 DONE finished: cycles run stopped by orchestrator, VERDICT INCOMPLETE (stopped), partial output pushed
+1798232873 DONE finished: cycles run stopped by orchestrator, VERDICT INCOMPLETE (stopped), result pushed
