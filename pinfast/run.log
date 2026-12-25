@@ -90,3 +90,7 @@
 05:50:14 KILLED custom_components/heatpump_optimizer/quiet_windows.py:340 RETURN_DEL by tests/typing_ruler.py (31s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 05:50:24 KILLED custom_components/heatpump_optimizer/sysid.py:305 RETURN_DEL by tests/typing_ruler.py (30s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 05:50:40 KILLED custom_components/heatpump_optimizer/thermal_model.py:698 RETURN_DEL by tests/typing_ruler.py (31s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+05:50:43 KILLED custom_components/heatpump_optimizer/thermal_model.py:959 RETURN_DEL by tests/typing_ruler.py (31s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+05:50:56 KILLED custom_components/heatpump_optimizer/zone_solver.py:83 RETURN_DEL by tests/typing_ruler.py (32s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+05:51:13 KILLED custom_components/heatpump_optimizer/zone_solver.py:202 RETURN_DEL by tests/typing_ruler.py (33s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+05:51:15 KILLED custom_components/heatpump_optimizer/zone_solver.py:317 RETURN_DEL by tests/typing_ruler.py (33s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
