@@ -7,7 +7,7 @@ tree=3e9a65a09ee81cd9faec487215b4c78c65cb9784
 
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/class_ratchet.py rc=0 (103 s, logs/000.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/doc_claims.py rc=0 (417 s, logs/001.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/entities.py: NOT RUN to its end yet: running for 18 min, last line: ci-ratchet: not counted: 3 row(s) carried by another lane's artifact (a child that inherited HPO_CI_METRICS)
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/entities.py: NOT RUN to its end yet: running for 21 min, last line: ok   derive_closures.sh writes its own metrics row and hands its child none
 python3 tests/closure.py selftest: NOT RUN
 self-test launch: NOT RUN
 self-test app-push: NOT RUN
