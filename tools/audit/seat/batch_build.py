@@ -3,8 +3,8 @@
 
     batch_build.py plan  [--base REF] [--roster-ref REF | --roster FILE] [--member SHA[=NAME]]... [--json OUT]
     batch_build.py build --plan FILE
-    batch_build.py check (--plan FILE | --base REF --member SHA[=NAME]...) [--head REF] [--body FILE]
-                         [--whole FILE] [--box-plan OUT]
+    batch_build.py check (--plan FILE | --base REF --member SHA[=NAME]...) [--head REF] [--main REF] [--join ITEM]...
+                         [--body FILE] [--whole FILE] [--box-plan OUT]
     batch_build.py --self-test
 
 `plan` reads the roster and the verdict refs, takes every head whose newest verdict is a merge and that is neither
@@ -14,7 +14,8 @@ prints the largest set that joins without a conflict, then what each head left o
 `build` makes one merge commit per member in the checkout. It stops at the first conflict, prints a packet and
 resolves nothing; the seat commits its resolution and runs the same command again. What is done is read from
 ancestry, so there is no state file. `check` reads the joined head back. A merge is compared with the same merge
-done by machine, so an edit made inside a merge commit is listed like a repair commit is.
+done by machine, so an edit made inside a merge commit is listed like a repair commit is. `--join` names the item
+the joined head was reviewed as: only its verdict clears a commit that stands on a member.
 
 Exit: 0 done; 1 refused, each reason on a REFUSE line; 2 unreadable or misused; 3 `build` stopped at a conflict.
 """
@@ -269,16 +270,46 @@ def body_ref(group: dict | None, item: str, listing: str) -> str:
     return f"{name} at {refs[name][:12]}" if name in refs else ""
 
 
+def own_branch(ref: str, item: str) -> bool:
+    return re.fullmatch(rf"(?:.+-)?{re.escape(item)}(?:-r\d+)?", ref.rsplit("/", 1)[-1]) is not None
+
+
+def successor(repo, group: dict | None, held: Verdict, verdicts: list[Verdict]) -> tuple[str, str]:
+    """(why the head the group's roster row records replaces this reviewed one, a note where that is open)."""
+    resume = (group or {}).get("resume") or {}
+    now, branch = resume.get("commit") or "", resume.get("branch") or ""
+    if not SHA.fullmatch(now) or now == held.sha:
+        return "", ""
+    if topic_grammar.PART.fullmatch(held.item) and not own_branch(branch, held.item):
+        return "", ""  # the row records one part; this is another
+    said = f"the roster records {now[:12]} for {group['group']}"
+    if missing(repo, [now]):
+        return "", f"{said}, which could not be read"
+    if contains(repo, now, held.sha):
+        return f"superseded by {now[:12]}, the head the roster records for {group['group']}", ""
+    if later := next((v for v in verdicts if v.sha == now and v.when > held.when), None):
+        return f"{said}, judged later by {later.ref.removeprefix('refs/heads/')}", ""
+    return "", "" if contains(repo, held.sha, now) else said
+
+
 def discover(repo, base: str, roster: dict, verdicts: list[Verdict], listing: str,
              batch_refs: list[str]) -> tuple[list[Member], list[tuple[str, str]]]:
     """(candidates, left out with the reason): one head per reviewed item, its newest verdict deciding."""
     refs = refs_of(listing)
     batches = [(r, s) for r, s in refs if (r in batch_refs if batch_refs else BATCH_REF.fullmatch(r))]
-    gone = fetch_missing(repo, [s for _, s in batches] + [v.sha for v in verdicts if v.word == "merge"])
+    recorded = [c for g in roster.get("groups", []) if SHA.fullmatch(c := (g.get("resume") or {}).get("commit") or "")]
+    gone = fetch_missing(repo, [s for _, s in batches] + [v.sha for v in verdicts if v.word == "merge"] + recorded)
     left = [(f"batch {r}", "its head could not be read, so what it holds is unknown") for r, s in batches if s in gone]
     newest: dict[str, Verdict] = {}
     for v in sorted(verdicts, key=lambda v: (v.when, v.word == "blocked")):
         newest[v.item] = v
+
+    def is_batch(ref: str, tip: str, v: Verdict) -> bool:
+        """An item's own branch may say "batch" in its name; it is one when it brings another item's reviewed head."""
+        return ref in batch_refs or not own_branch(ref, v.item) or any(
+            w.word == "merge" and w.item != v.item and w.sha not in gone and contains(repo, tip, w.sha)
+            and not contains(repo, v.sha, w.sha) for w in verdicts)
+
     found, taken = [], set()
     for v in newest.values():
         if v.word != "merge" or v.sha in taken:
@@ -291,7 +322,8 @@ def discover(repo, base: str, roster: dict, verdicts: list[Verdict], listing: st
             continue
         elif held is None:
             left.append((where, why))
-        elif (home := next((r for r, s in batches if s not in gone and contains(repo, s, v.sha)), None)):
+        elif (home := next((r for r, s in batches if s not in gone and contains(repo, s, v.sha)
+                             and is_batch(r, s, v)), None)):
             left.append((where, f"in batch {home.removeprefix('refs/heads/')}"))
         else:
             g = group_of(roster, v.item, v.sha)
@@ -299,9 +331,13 @@ def discover(repo, base: str, roster: dict, verdicts: list[Verdict], listing: st
             if g and not roster_lib.is_open(g):
                 left.append((where, f"{g['group']} is {stage}"))
                 continue
+            replaced, note = successor(repo, g, held, verdicts)
+            if replaced:
+                left.append((where, replaced))
+                continue
             taken.add(v.sha)
             found.append(Member(v.item, v.sha, held.ref, held.commit, held.line, (g or {}).get("group", ""),
-                                body_ref(g, v.item, listing), notes=[] if g else ["no roster group found"]))
+                                body_ref(g, v.item, listing), notes=[n for n in ("" if g else "no roster group found", note) if n]))
     rank = {g.get("group"): i for i, g in enumerate(roster.get("groups", []))}
     return sorted(found, key=lambda m: (rank.get(m.group, len(rank)), m.name)), left
 
@@ -367,16 +403,18 @@ def ordered(members: list[Member], before: dict) -> list[Member]:
 
 
 def largest(order: list[str], forbidden, needs: dict, inside: dict) -> list[str]:
-    """The largest choice from `order` that completes no forbidden set and meets every need; of equal ones the
-    first in the order. `inside[x]`: the candidates whose heads come with x."""
+    """The choice from `order` that brings in the most heads, completes no forbidden set and meets every need; of equal
+    ones the first in the order. `inside[x]`: the candidates whose heads come with x."""
     best: list[str] = []
+    most = 0
+    rest = [frozenset().union(order[i:], *(inside[m] for m in order[i:])) for i in range(len(order) + 1)]
 
     def go(i: int, chosen: list[str], have: frozenset) -> None:
-        nonlocal best
-        if len(chosen) + len(order) - i <= len(best):
+        nonlocal best, most
+        if len(have | rest[i]) <= most:
             return
         if i == len(order):
-            best = chosen
+            best, most = chosen, len(have)
             return
         m = order[i]
         now = have | {m} | inside[m]
@@ -631,9 +669,39 @@ def jobs(repo, base: str) -> tuple[list[str], list[str]]:
     return report, [*WHOLE, f"ha-start :: tools/audit/seat/nightly_ha_local.sh {floor}"]
 
 
+def readers(repo, base: str, head: str, main: str, members: list[Member], commits: list[dict],
+            verdicts: list[Verdict], join) -> tuple[dict, dict, list[str]]:
+    """({commit: the verdict that judged it}, {commit: {item: verdict that holds it and does not say so}}, the `join`
+    items without a verdict here), over the batch's own commits.
+
+    A verdict judges its item's change. So it covers what lies under its head, but not a commit that stands on a
+    member or on another item's reviewed head: that one is the join, and a lane cut from the batch holds it unread.
+    History cannot tell such a lane from the joined head, so the caller names the join's own item."""
+    inside = {c["sha"] for c in commits} - {m.sha for m in members}
+    reviewed = sorted((v for v in verdicts if v.sha in inside and v.word == "merge" and not v.fault
+                       and ruling(verdicts, v.sha)[0]), key=lambda v: v.when)
+    lines = {v.sha for v in reviewed}
+    below = {s: set(out(repo, "rev-list", s, f"^{base}", f"^{main}").split()) for s in lines}
+    lines |= {m.sha for m in members if not contains(repo, base, m.sha)}
+    above = {s: set(out(repo, "rev-list", "--ancestry-path", f"{s}..{head}").split()) for s in lines}
+    by, over = {}, {}
+    for c in (c["sha"] for c in commits):
+        holds = [v for v in reviewed if c in below[v.sha]]
+        stands = {s for s in lines if c in above[s]}
+
+        def judges(v: Verdict) -> bool:
+            return v.item in join or all(any(w.sha == s and w.item == v.item for w in reviewed) for s in stands)
+
+        by[c] = next((v for v in holds if judges(v)), None)
+        over[c] = {v.item: v for v in holds}
+    return by, over, [i for i in join if i not in {v.item for v in reviewed}]
+
+
 def check(repo, base: str, head: str, main: str, members: list[Member], verdicts: list[Verdict], *,
-          body: str | None = None, whole: str | None = None, box_plan: str | None = None) -> int:
+          join=(), body: str | None = None, whole: str | None = None, box_plan: str | None = None) -> int:
     need_drivers(repo)
+    if head != base and contains(repo, main, head):
+        raise Unavailable(f"{main[:12]} holds the head, so none of its commits would be read: give --main {base[:12]}")
     refused = []
     for m in members:
         held, why = ruling(verdicts, m.sha)
@@ -645,10 +713,9 @@ def check(repo, base: str, head: str, main: str, members: list[Member], verdicts
             refused.append(f"{m.name} {m.sha[:12]}: not in the head")
     commits = own_commits(repo, base, head, members, main)
     print(f"HEAD {head} base {base[:12]} members={len(members)} own commits={len(commits)}")
-    # A merge verdict on one of the batch's own commits covers what that commit holds. A member's own does not: it
-    # judged the member's change, not the batch the member was cut from.
-    inside = {c["sha"] for c in commits} - {m.sha for m in members}
-    reviewed = [v for v in verdicts if v.sha in inside and ruling(verdicts, v.sha)[0] == v]
+    judged_by, unlisted, unknown = readers(repo, base, head, main, members, commits, verdicts, join)
+    refused += [f"--join {item}: no merge verdict of that item is on a commit of this head" for item in unknown]
+    withheld: dict[str, Verdict] = {}
     for c in commits:
         if not c["files"]:
             if len(c["parents"]) == 2:
@@ -658,12 +725,18 @@ def check(repo, base: str, head: str, main: str, members: list[Member], verdicts
                 and not any(MARKER.search(blobs(repo, [f"{p}:{f}"]).get(f"{p}:{f}", "")) for p in c["parents"])]
         if left:
             refused.append(f"{c['sha'][:12]}: conflict markers committed in {' '.join(left)}")
-        by = next((v for v in reviewed if contains(repo, v.sha, c["sha"])), None)
+        by, over = judged_by[c["sha"]], unlisted[c["sha"]]
+        if not by:
+            withheld |= over
         state = (f"REVIEWED by {by.ref.removeprefix('refs/heads/')}" if by else
-                 f"NEEDS-REVIEW unless {c['under']}'s verdict judged it" if c["under"] else "NEEDS-REVIEW")
+                 f"NEEDS-REVIEW unless {c['under']}'s verdict judged it" if c["under"] else
+                 f"NEEDS-REVIEW unless {' or '.join(over)}'s verdict judged the join" if over else "NEEDS-REVIEW")
         what = "repair" if len(c["parents"]) < 2 else "resolved by hand" if c["conflicts"] else "edited in a clean merge"
         extra = f"; outside the conflict: {some(c['beyond'])}" if c["conflicts"] and c["beyond"] else ""
         print(f"{state} {c['sha'][:12]} {what}: {some(c['files'])}{extra} | {c['subject']}")
+    for item, v in withheld.items():
+        print(f"UNLISTED {item} {v.sha[:12]} {v.ref.removeprefix('refs/heads/')}: a head missing from the member list, "
+              f"or the verdict on the join; if it is that, --join {item}")
     for line in budget_rows(repo, base, head, members):
         print(f"BUDGET {line}")
     ledger = out(repo, "diff", "--no-renames", "--name-status", base, head, "--", "tests/mutation_ledger").splitlines()
@@ -694,15 +767,33 @@ def check(repo, base: str, head: str, main: str, members: list[Member], verdicts
 
 # --- command line ----------------------------------------------------------------------------------------------------
 
-def read_roster(repo, a) -> dict:
+def read_roster(repo, a) -> tuple[dict, str, str]:
+    """(the roster, where it was read, its path), the place printed: an old round's answers like a current one."""
     if a.roster:
-        return roster_lib.load_roster_file(a.roster)
-    return roster_lib.show_roster(str(repo), roster_lib.reader_ref(str(repo), a.roster_ref))
+        roster, where, path = roster_lib.load_roster_file(a.roster), a.roster, ""
+    else:
+        ref = roster_lib.reader_ref(str(repo), a.roster_ref)
+        path = roster_lib.roster_path(str(repo), ref)
+        roster, where = roster_lib.show_roster(str(repo), ref, path), f"{ref}:{path}"
+    print(f"ROSTER {where}")
+    return roster, where, path
+
+
+def later_round(path: str, listing: str) -> str:
+    """The roster branch on origin of a round after the one `path` names; "" when there is none."""
+    refs, n, found = {r for r, _ in refs_of(listing)}, roster_lib.roster_round(path), ""
+    while f"refs/heads/{(branch := roster_lib.round_branch(path.replace(f'wave-r{n}-', f'wave-r{n + 1}-')))}" in refs:
+        found, n, path = branch, n + 1, path.replace(f"wave-r{n}-", f"wave-r{n + 1}-")
+    return found
 
 
 def plan_cmd(repo, a, listing: str, verdicts: list[Verdict]) -> int:
     need_drivers(repo)
-    base, roster = commit_of(repo, a.base), read_roster(repo, a)
+    base, (roster, where, path) = commit_of(repo, a.base), read_roster(repo, a)
+    chosen = a.roster or a.roster_ref
+    if not chosen and (newer := later_round(path, listing)):
+        print(f"REFUSE {where} is an older round's roster: fetch {newer}, then give --roster-ref origin/{newer}")
+        return 1
     left: list[tuple[str, str]] = []
     if a.member:
         members, refused = named(repo, base, a.member, verdicts, roster, listing)
@@ -711,6 +802,12 @@ def plan_cmd(repo, a, listing: str, verdicts: list[Verdict]) -> int:
             return 1
     else:
         members, left = discover(repo, base, roster, verdicts, listing, a.batch_ref)
+    if members and not any(m.group for m in members):
+        said = f"no candidate has a group in {where}, so no `after` edge was read"
+        if not chosen:
+            print(f"REFUSE {said}: name the round's roster with --roster-ref")
+            return 1
+        print(f"NOTE {said}")
     needs, waits = edges(repo, base, members, roster)
     if a.member:
         for m in members:
@@ -759,6 +856,8 @@ def main(argv: list[str]) -> int:
     ch.add_argument("--plan")
     ch.add_argument("--head", default="HEAD")
     ch.add_argument("--main", default="origin/main")
+    ch.add_argument("--join", action="append", default=[], metavar="ITEM",
+                    help="the item the joined head was reviewed as, e.g. batch-b of probe/pre-batch-b-<sha8>")
     for o in ("--body", "--whole", "--box-plan"):
         ch.add_argument(o)
     a = p.parse_args(argv)
@@ -778,7 +877,7 @@ def main(argv: list[str]) -> int:
             p.error("check takes --plan, or --base with --member")
         base = commit_of(repo, a.base or plan["base"])
         if a.member:
-            members, refused = named(repo, base, a.member, verdicts, read_roster(repo, a), listing)
+            members, refused = named(repo, base, a.member, verdicts, read_roster(repo, a)[0], listing)
             if refused:
                 print("\n".join(f"REFUSE {r}" for r in refused))
                 return 1
@@ -786,7 +885,7 @@ def main(argv: list[str]) -> int:
             members = [Member(**m) for m in plan["members"]]
         text = {k: Path(v).read_text() if v else None for k, v in (("body", a.body), ("whole", a.whole))}
         return check(repo, base, commit_of(repo, a.head), commit_of(repo, a.main), members, verdicts,
-                     box_plan=a.box_plan, **text)
+                     join=a.join, box_plan=a.box_plan, **text)
     except (Unavailable, roster_lib.RosterNotFound, OSError) as e:
         print(f"batch_build: {e}", file=sys.stderr)
         return 2

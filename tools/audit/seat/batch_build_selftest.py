@@ -201,6 +201,7 @@ def discover_cases(lab: Lab, t) -> None:
     t("a part finds its group inside the id", by["dpart-p1"].group == "R1-DPART-LONG-NAME")
     t("a body is the item's last round, and a part never takes another part's",
       by["dfree"].body.startswith("handoff-body/x-dfree-r2 at ") and by["dpart-p1"].body == "")
+    successor_cases(lab, t)
     needs, waits = bb.edges(lab.repo, lab.base, found, roster)
     t("edges: an open group with no candidate head is waited for", waits[h["waits"]] == ["R1-DOPEN (in-progress)"])
     t("edges: an open group with a candidate head is an order", needs[h["behind"]] == {h["waits"]} and not waits[h["behind"]])
@@ -218,6 +219,43 @@ def discover_cases(lab: Lab, t) -> None:
           and "open `after`: R1-DOPEN (in-progress)" in text)
         rc, text = said(bb.main, ["plan", *at, "--member", f"{h['new']}=n", "--member", h["free"]])
         t("plan --member: an unreviewed or blocked head refuses the plan", rc == 1 and "REFUSE n " in text and "MEMBER" not in text)
+
+
+def successor_cases(lab: Lab, t) -> None:
+    """A head the roster has moved on from, and a branch whose own name says batch."""
+    old = lab.head("eold", {"eold.txt": "1\n"})
+    lab.merge_ok("eold", old)
+    lab.merge_ok("eold-p1", old)
+    nxt, apart = lab.head("enext", {"enext.txt": "1\n"}, at=old), lab.head("eapart", {"eapart.txt": "1\n"})
+    before = lab.git("rev-parse", f"{old}^")
+
+    def go(item, commit, branch=""):
+        vs = [v for v in lab.verdicts() if v.item == item or v.sha == commit]
+        found, left = bb.discover(lab.repo, before, {"groups": [group("R1-EOLD", "in-progress", commit, branch=branch)]}, vs, lab.listing(), [])
+        return [m for m in found if m.name == item], dict(left)
+
+    where = f"eold {old[:12]}"
+    t("discover: a head under its group's recorded one is superseded", go("eold", nxt) == ([], {where: f"superseded by {nxt[:12]}, the head the roster records for R1-EOLD"}))
+    t("discover: null, the recorded head itself, and one that already holds it", all(
+        len(go("eold", c)[0]) == 1 and not go("eold", c)[0][0].notes for c in (old, before)))
+    got = go("eold", apart)[0]
+    t("discover: a recorded head apart from it is a note", len(got) == 1 and got[0].notes == [f"the roster records {apart[:12]} for R1-EOLD"])
+    t("discover: so is one nobody can read", go("eold", "3" * 40)[0][0].notes == ["the roster records 333333333333 for R1-EOLD, which could not be read"])
+    t("discover: a part is not superseded by another part's head, but by its own", len(go("eold-p1", nxt, "handoff/x-eold-p2")[0]) == 1
+      and not go("eold-p1", nxt, "handoff/x-eold-p1")[0])
+    lab.verdict("verdict/78", f"Fix review: blocked {apart} class-open: x")
+    t("discover: a recorded head judged later supersedes, related or not", go("eold", apart)[1].get(where, "").endswith("judged later by verdict/78"))
+    own = lab.head("r1-ebatch-tool", {"ebatch.txt": "1\n"})
+    lab.merge_ok("ebatch-tool", own)
+    more = lab.head("ebatch-tool-r2", {"ebatch.txt": "2\n"}, at=own)
+    names = lambda: [m.name for m in bb.discover(lab.repo, lab.base, {}, lab.verdicts(), lab.listing(), [])[0]]
+    t("discover: an item's own branch is no batch, whatever its name", "ebatch-tool" in names() and more)
+    lab.git("checkout", "-q", "--detach", more)
+    lab.git("merge", "-q", "--no-ff", "-m", "Merge eold", old)
+    lab.git("push", "-q", "-f", "origin", "HEAD:refs/heads/handoff/ebatch-tool-r2")
+    t("discover: it is one when it holds another item's reviewed head", "ebatch-tool" not in names())
+    for n in ("r1-ebatch-tool", "ebatch-tool-r2"):
+        lab.git("push", "-q", "origin", f":refs/heads/handoff/{n}")
 
 
 def propose_cases(lab: Lab, t) -> None:
@@ -266,6 +304,11 @@ def propose_cases(lab: Lab, t) -> None:
     t("a head that holds a colliding one brings it in", names == ["one", "host", "far"] and not left and got[0].inside == "host")
     names, left, got = go(["one", "two"], keep=True)
     t("keep: nobody is left out and the collision is a note", names == ["one", "two"] and got[1].notes == ["collides with one: a.txt"])
+    sets, inside = [frozenset(x) for x in ("xh", "yh", "ab", "bc", "ac")], {k: frozenset() for k in "abcxy"} | {"h": frozenset("abc")}
+    free = {k: set() for k in "abcxyh"}
+    t("the largest set counts the members a head brings in, not the heads merged", bb.largest(list("abcxyh"), sets, free, inside)[-1] == "h")
+    t("null: with one more head beside it, the heads win", bb.largest(list("abcxyzwh"), [*sets, frozenset("zh"), frozenset("wh")], free | {"z": set(), "w": set()},
+      inside | {"z": frozenset(), "w": frozenset()}) == list("axyzw"))
     lab.one, lab.two, lab.far, lab.host, lab.newer = one, two, far, host, newer
 
 
@@ -339,6 +382,8 @@ def command_cases(lab: Lab, t, plan: dict) -> dict:
     repo, built = lab.repo, lab.git("rev-parse", "HEAD")
     rosters = "dev/programme/rosters/wave-r1-groups.json"
     tip = lab.head("roster", {rosters: json.dumps({"groups": [group("R1-ONE", "handoff", lab.one)]})})
+    late = "dev/programme/rosters/wave-r2-groups.json"
+    newer = lab.head("roster2", {late: json.dumps({"groups": [group("R2-ONE", "handoff", lab.one)]})}, at=tip)
     lab.git("push", "-q", "origin", f"{lab.base}:refs/heads/main")
     lab.git("fetch", "-q", "origin")
     at = ["--repo", str(repo)]
@@ -351,6 +396,27 @@ def command_cases(lab: Lab, t, plan: dict) -> dict:
         t("plan: origin/main is the base, the roster is read from its ref, the plan is written", rc == 0
           and (got["base"], got["batch"], [m["sha"] for m in got["members"]]) == (lab.base, "batch Y", [lab.one, lab.two, lab.far])
           and got["members"][0]["group"] == "R1-ONE")
+        t("plan: the roster ref and file read are printed", text.startswith(f"ROSTER {tip}:{rosters}\n"))
+        lab.git("push", "-q", "-f", "origin", f"{tip}:refs/heads/main")
+        lab.git("fetch", "-q", "origin")
+        with contextlib.redirect_stderr(io.StringIO()):
+            base = ["plan", *at, "--base", lab.base]
+            rc, text = said(bb.main, [*base, "--member", lab.one])
+            t("plan: null, without --roster-ref a roster that knows a candidate is read", rc == 0 and f"ROSTER origin/main:{rosters}" in text and "MEMBER" in text)
+            rc, text = said(bb.main, [*base, "--member", lab.two])
+            t("plan: one that knows no candidate refuses and asks for --roster-ref", rc == 1 and "MEMBER" not in text
+              and "REFUSE no candidate has a group in" in text and "--roster-ref" in text)
+            rc, text = said(bb.main, [*base, "--roster-ref", tip, "--member", lab.two])
+            t("plan: a roster the caller named is read all the same, and that is said", rc == 0 and "NOTE no candidate has a group in" in text and "MEMBER" in text)
+            lab.git("push", "-q", "origin", f"{tip}:refs/heads/handoff/audit-r2-roster")
+            rc, text = said(bb.main, [*base, "--member", lab.one])
+            t("plan: an older round's roster is refused though it knows a candidate, the newer ref named", rc == 1
+              and "REFUSE" in text and "--roster-ref origin/handoff/audit-r2-roster" in text and "MEMBER" not in text)
+            rc, text = said(bb.main, [*base, "--roster-ref", newer, "--member", lab.one])
+            t("plan: null, the newer one named is read", rc == 0 and f"ROSTER {newer}:{late}" in text and "REFUSE" not in text)
+        lab.git("push", "-q", "origin", ":refs/heads/handoff/audit-r2-roster")
+        lab.git("push", "-q", "-f", "origin", f"{lab.base}:refs/heads/main")
+        lab.git("fetch", "-q", "origin")
         rc, text = said(bb.main, ["plan", *at, "--roster-ref", tip, "--member", lab.base])
         t("plan --member: a head without a verdict refuses, the base included", rc == 1 and "no verdict names this head" in text)
         lab.merge_ok("inbase", lab.base)
@@ -371,8 +437,9 @@ def command_cases(lab: Lab, t, plan: dict) -> dict:
             bb.main, ["check", *at, "--roster-ref", tip, "--base", lab.base, "--member", lab.base])[1])
         rc, text = said(bb.main, ["check", *at, "--roster-ref", tip, "--base", lab.base, *ones, "--head", lab.one, "--main", lab.base])
         t("check: members on the command line, another head", rc == 1 and f"two {lab.two[:12]}: not in the head" in text and "one: not" not in text)
+        t("check: --join reaches the reading", "REFUSE --join nobody" in said(bb.main, ["check", *at, "--plan", file, "--join", "nobody"])[1])
         rc, text = said(bb.main, ["check", *at, "--roster-ref", tip, "--base", lab.base, "--member", lab.gone])
-        t("check: a named member without a verdict refuses at once", rc == 1 and text.startswith("REFUSE") and "HEAD" not in text)
+        t("check: a named member without a verdict refuses at once", rc == 1 and "\nREFUSE" in text and "HEAD" not in text)
         (Path(d) / "body").write_text("nothing\n")
         rc, text = said(bb.main, ["check", *at, "--plan", file, "--body", f"{d}/body"])
         t("check --body: one refusal each for head and verdict", rc == 1 and text.count("the body does not name") == 6)
@@ -417,8 +484,44 @@ def check_cases(lab: Lab, t, plan: dict) -> None:
     text = go(fix)[1]
     t("check: a repair commit is listed alone", f"NEEDS-REVIEW {fix[:12]} repair: c.txt" in text)
     lab.verdict(f"probe/pre-x-batch-{fix[:8]}", f"Fix review: merge {fix}")
+    rc, text = go(fix, join=["x-batch"])
+    t("check: the verdict on the join covers what it holds", rc == 0 and "NEEDS-REVIEW" not in text and "UNLISTED" not in text
+      and text.count("REVIEWED by probe/pre-x-batch") == 2)
     text = go(fix)[1]
-    t("check: a verdict on the batch's own commit covers what it holds", "NEEDS-REVIEW" not in text and text.count("REVIEWED by probe/pre-x-batch") == 2)
+    t("check: a reviewed head nobody listed clears nothing that stands on a member, and is named", "REVIEWED by" not in text
+      and text.count("NEEDS-REVIEW unless x-batch's verdict judged the join") == 2 and f"UNLISTED x-batch {fix[:12]} probe/pre-x-batch-" in text)
+    top = lab.commit("lane on the batch", {"lane.txt": "l\n"})
+    lab.merge_ok("lane", top)
+    text = go(top, join=["x-batch"])[1]
+    t("check: beside the verdict on the join a lane's own clears only itself, never by silence", text.count("REVIEWED by probe/pre-x-batch") == 2
+      and f"NEEDS-REVIEW unless lane's verdict judged the join {top[:12]} repair: lane.txt" in text and text.count("UNLISTED") == 1)
+    rc, text = go(fix, join=["nobody"])
+    t("check: --join with an item no verdict in the head carries refuses", rc == 1 and "REFUSE --join nobody" in text)
+    lab.verdict(f"probe/pre-x-batch-{fix[:8]}-local2", f"Fix review: blocked {fix} class-open: again")
+    text = go(fix, join=["x-batch"])[1]
+    t("check: a join whose verdict is blocked again clears nothing", "REVIEWED by" not in text and "NEEDS-REVIEW" in text)
+    lab.merge_ok("twin", fix)
+    lab.merge_ok("x-batch", fix)
+    t("check: of two items on one commit the one named as the join clears", "NEEDS-REVIEW" not in go(fix, join=["twin"])[1])
+    side = lab.head("side", {"side.txt": "1\n"})
+    lab.merge_ok("side", side)
+    lab.git("checkout", "-q", "--detach", lab.one)
+    lab.git("merge", "-q", "--no-ff", "-m", "Merge side", side)
+    beside = lab.git("rev-parse", "HEAD")
+    text = go(beside, [bb.Member("one", lab.one)])[1]
+    t("check: null, a reviewed head that stands on no member clears its own commits", f"REVIEWED by probe/pre-side-{side[:8]}-local {side[:12]}" in text
+      and "NEEDS-REVIEW" not in text and "UNLISTED" not in text)
+    lab.git("checkout", "-q", "--detach", side)
+    over = lab.commit("over side", {"over.txt": "1\n"})
+    lab.merge_ok("over", over)
+    text = go(over, [])[1]
+    t("check: nor does a verdict clear what stands on another item's reviewed head", f"REVIEWED by probe/pre-side-{side[:8]}-local {side[:12]}" in text
+      and f"NEEDS-REVIEW unless over's verdict judged the join {over[:12]}" in text)
+    lab.verdict(f"probe/pre-side-r2-{over[:8]}", f"Fix review: merge {over}")
+    t("check: null, the item's own next round does", "NEEDS-REVIEW" not in go(over, [])[1])
+    t("check: a member the base holds is under everything and withholds nothing", "NEEDS-REVIEW" not in go(over, [bb.Member("root", lab.base)])[1])
+    t("check: a head that main holds is refused, with the way to read it", "--main" in refuses(
+        bb.check, repo, lab.base, fix, fix, [], lab.verdicts()))
     lab.git("checkout", "-q", "--detach", lab.one)
     bb.run(repo, "merge", "--no-commit", "--no-ff", lab.far)
     sly = lab.commit("quiet edit", {"b.txt": edit(5, "SLY")})
@@ -466,14 +569,14 @@ def job_cases(lab: Lab, t) -> None:
     lab.git("checkout", "-q", head)
     whole = 'X = 1\nREQUIRED = {"wave": r"^@wave$", "suite": r"tests/run\\.sh"}\n'
     with tempfile.TemporaryDirectory() as d:
-        rc, text = said(bb.check, lab.repo, lab.base, head, head, [], [], whole=whole, box_plan=f"{d}/plan")
+        rc, text = said(bb.check, lab.repo, lab.base, head, lab.base, [], [], whole=whole, box_plan=f"{d}/plan")
         lines = (Path(d) / "plan").read_text().splitlines()
     t("jobs: numbered from 1", "JOB 1 fold_ledger" in text and "not held against" not in text)
     t("jobs: the selected scripts by box, one not selected left out", rc == 0 and "SCRIPTS mode=scoped 2 scripts" in text
       and "BOX suite 1/2: tests/a.py\n" in text and "BOX suite 2/2: tests/b.py\n" in text)
-    rc, text = said(bb.check, lab.repo, lab.base, head, head, [], [], whole=whole.replace("}", ', "moon": "moon"}'))
+    rc, text = said(bb.check, lab.repo, lab.base, head, lab.base, [], [], whole=whole.replace("}", ', "moon": "moon"}'))
     t("jobs: a required step the plan lacks refuses", rc == 1 and "REFUSE the box plan lacks moon" in text)
-    t("jobs: without the box script's table that is said", "JOBS not held against" in said(bb.check, lab.repo, lab.base, head, head, [], [])[1])
+    t("jobs: without the box script's table that is said", "JOBS not held against" in said(bb.check, lab.repo, lab.base, head, lab.base, [], [])[1])
     t("jobs: one real start of Home Assistant, the last job", [x for x in lines if "nightly_ha_local" in x] == lines[-1:] and lines[-1].endswith(" 2025.6.0"))
     t("jobs: the box script's required steps are held against the plan", bb.required_missing(whole, ["@wave"]) == ["suite"]
       and bb.required_missing(whole, lines) == [])
