@@ -207,20 +207,22 @@ def _calls(nodes) -> list[ast.Call]:
 def defects(tree: ast.Module) -> list[str]:
     """Which of `guard` and `selection` one module has."""
     modules, names = set(), {}
-    funcs: dict[str, list] = {}
+    funcs: dict[str, list] = {}  # what a bare `x()` may call
+    methods: dict[str, list] = {}  # what `self.x()` may call
+    of_class = {id(f) for c in ast.walk(tree) if isinstance(c, ast.ClassDef) for f in c.body}
     for n in ast.walk(tree):
         if isinstance(n, ast.Import):
             modules |= {a.asname or a.name for a in n.names if a.name == "mutant_guard"}
         elif isinstance(n, ast.ImportFrom) and n.module == "mutant_guard":
             names.update({a.asname or a.name: a.name for a in n.names})
         elif isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            funcs.setdefault(n.name, []).append(n)
+            (methods if id(n) in of_class else funcs).setdefault(n.name, []).append(n)
     used = {names.get(fn) if not on else fn if on in modules else None for on, fn in map(_called, _calls([tree]))}
     armed = bool(used & {"arm", "guarded"})
 
     def writes(call: ast.Call) -> bool:
         on, fn = _called(call)
-        helpers = funcs.get(fn, []) if on in ("", "self") else []
+        helpers = funcs.get(fn, []) if not on else methods.get(fn, []) if on == "self" else []
         return _writes(call) or any(_writes(c) for h in helpers for c in _calls(h.body))
 
     out = []
@@ -371,6 +373,11 @@ def _rule_checks(check, repo: Path, init) -> None:
         refused(label, {h + "w.py": f"try:\n    pass\nfinally:\n    {body}\n"}, h + "w.py: guard")
     passes("a finally that appends or reads", {h + "w.py": "try:\n    pass\nfinally:\n    open(a, 'a')\n    open(b)\n"})
     refused("a restore through a helper", {h + "w.py": helper}, h + "w.py: guard")
+    method = "class C:\n    def put(self):\n        path.write_text(original)\n    def go(self):\n        try:\n            pass\n" \
+             "        finally:\n            self.put()\n"
+    refused("a restore through a method", {h + "w.py": method}, h + "w.py: guard")
+    passes("a method call that only shares a local function's name",
+           {h + "w.py": "def other():\n    def put():\n        p.write_text(t)\ntry:\n    pass\nfinally:\n    self.put()\n"})
     refused("a guard named only in a comment", {h + "w.py": "# mutant_guard.arm\n" + writer}, h + "w.py: guard")
     refused("an unselected driver", {h + "w.py": unselected}, h + "w.py: selection")
     refused("an unparsable file", {h + "w.py": "def (:\n"}, h + "w.py: cannot parse")
