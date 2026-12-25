@@ -560,7 +560,7 @@ def reanchor_zone_losses(
     on the total with the scale's phi, and on each zone with its ratio's, whose
     prior is the zone's configured loss at the new scale (ratio 1). Every zone
     keeps its measurement at convergence and its configuration at zero
-    evidence, where round 1 did its damage; between them a chain of edits
+    evidence, where round 1 did its damage. Between them a chain of edits
     blends toward each intermediate configuration and lands elsewhere than the
     one edit (the #86 law's own property). The set solves one quadratic in the
     scale with one non-negative root, which is 1 at zero scale confidence.

@@ -11763,6 +11763,11 @@ _ze_small = _ze_bands(_ze_saved_in(_ze_base, [_ze_za.ZoneAnswer("A", area_m2=1.0
 R.check("a heated zone of a share under one has its own target day and night and the ceiling of a heated zone; a comfort that says neither is a heated one's, held to the house's own bounds",
         _ze_small[1:] == (17.0 + _ze_c.DEFAULT_MAX_TEMP - _ze_c.DEFAULT_COMFORT_TEMP_DAY, 17.0, 17.0) and _ze_zs.ZoneComfort("a").heated and not _ze_zs.ZoneComfort("a").from_house,
         str(_ze_small))
+_ze_owls = [_ze_zs.with_house_band(_ZeOC(), _ze_zs.ZoneComfort("a", day_c=day, night_c=night, heated=heated, from_house=True))
+            for day, night in ((24.0, 19.0), (19.0, 24.0)) for heated in (True, False)]
+R.check("a zone's band holds both its targets, whichever is the warmer, with an emitter and without",
+        [z.max_c for z in _ze_owls] == [24.0 + _ZeOC().max_temp - _ZeOC().comfort_temp_day, 24.0] * 2
+        and len({z.min_c for z in _ze_owls}) == 1 and _ze_owls[0].min_c <= 19.0, str(_ze_owls))
 _ze_fabric = _ZeTP.from_config(_ze_saved_in(_ze_base, _ZE_FOUR)).zone_groups
 R.check("only the underfloor zones have a part of the house's slab",
         [(g.slab_mass_kwh_per_k > 0.0, g.slab_transfer_kw_per_k > 0.0) for g in _ze_fabric]

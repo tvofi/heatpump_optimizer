@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_groups.py:_check_group CMP_BOUND d4e88eea",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        if not group.from_house and (value > 0.0) is not slab:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if not group.from_house and (value >= 0.0) is not slab:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=5."
+}
