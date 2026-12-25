@@ -167,7 +167,8 @@ def _house(config: EntryConfig, space: SpaceFacts) -> pump_schedule.TankHouse:
         rails=pump_schedule.floor_rails(params, pump_schedule.read_zones(space.state, health, listed, params.two_floors), floors, listed),
         top_c=top_c, target_c=max(target_c, rooms.highest_target_c(listed, top_c)),
         outdoor_c=health.live(CONF_OUTDOOR_TEMP_ENTITY) if config.outdoor_temp_entity else space.forecast_c,
-        fired_c=pump_schedule.fired_store_c(params, config, health, space.external_heat), ceiling_c=params.buffer_max_temp)
+        fired_c=pump_schedule.fired_store_c(params, config, health, space.external_heat), ceiling_c=params.buffer_max_temp,
+        pays=space.result is not None and space.result.pump_stands)
 
 
 async def async_drive_space(hass: HomeAssistant, entry: Any, config: Any, space: SpaceFacts) -> None:

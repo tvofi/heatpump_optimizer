@@ -19,7 +19,8 @@ Two pumps, two very different risk profiles:
   Behind a proven tank (:func:`tank_between`) one stop is added to that,
   and none removed: :func:`tank_stop` holds the pump while the rooms are
   warm, planned heat or not, and the heat stays in the tank. The plan is
-  told where that stop will hold it (:meth:`PlannedStop.flow`).
+  told where that stop will hold it (:meth:`PlannedStop.flow`), and the
+  stop holds only while the plan in force is lower with it than without.
 
 Every decision is a pure function; ``circulation`` actuates only on
 transitions, and only for entities the user explicitly configured.
@@ -214,6 +215,8 @@ class TankHouse:
     fired_c: float | None
     #: the buffer's ceiling, °C
     ceiling_c: float
+    #: the plan in force is lower with the stand than without (``OptimizationResult.pump_stands``)
+    pays: bool
 
 
 @dataclass(frozen=True)
@@ -243,7 +246,9 @@ def tank_stop(house: TankHouse, was: TankStop, now: datetime) -> TankStop:
     """The stop a proven tank adds to today's answer; it never starts the pump.
 
     It begins with the warmest zone at the top of its band and every zone over
-    the day's highest target. It holds while every zone is over that target.
+    the day's highest target. It holds while every zone is over that target
+    and the plan finds that the stand pays (``TankHouse.pays``): heat held back
+    that saves no bought heat only comes out later, into a day as warm.
     :func:`_may_stand` ends it at once. Its other changes wait
     :data:`STOP_WAIT_S`. A stand of :data:`STAND_MAX_S` is broken for
     :data:`EXERCISE_S`. A clock set back leaves the age unknowable: no wait."""
@@ -253,7 +258,7 @@ def tank_stop(house: TankHouse, was: TankStop, now: datetime) -> TankStop:
     age_s = math.inf if was.since is None else utc_elapsed_seconds(now, was.since)
     if age_s < 0.0:
         age_s = math.inf
-    wanted = _rooms_warm(house, begun)
+    wanted = house.pays and _rooms_warm(house, begun)
     if was.exercising:
         return was if wanted and age_s < EXERCISE_S else TankStop(wanted, now)
     if wanted and was.holds:
@@ -263,7 +268,7 @@ def tank_stop(house: TankHouse, was: TankStop, now: datetime) -> TankStop:
 
 @dataclass(frozen=True)
 class PlannedStop:
-    """The tank stop as a plan meets it, for a house whose pump it may hold now (``circulation.planned_stop``)."""
+    """The tank stop as a plan meets it, for a house whose pump it may hold now (``circulation.planned_flow_of``)."""
 
     #: the stop that holds as the plan begins
     was: TankStop
@@ -292,7 +297,8 @@ class PlannedStop:
         for i, when in enumerate(h.timestamps):
             held = tank_stop(TankHouse(
                 allowed=True, rails=[(track[zone][i], h.temp_min_bounds[i]) for zone in self.zones], top_c=h.temp_max_bounds[i],
-                target_c=goals[i], outdoor_c=h.outdoor_temps[i], fired_c=fired[i], ceiling_c=self.ceiling_c), held, when)
+                target_c=goals[i], outdoor_c=h.outdoor_temps[i], fired_c=fired[i], ceiling_c=self.ceiling_c,
+                pays=True), held, when)  # the solve ranks the day with this stand against the day without
             flow[i] = 0.0 if held.holds else 1.0
         return None if flow.all() else flow
 

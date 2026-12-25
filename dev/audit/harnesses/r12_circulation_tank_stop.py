@@ -14,8 +14,8 @@ hot water, time under the minimum and the peak stand alone.
 
 ROWS is d12_no_worse/rows.json at 80b110546be2e613db59dfa0233fe80ed6cfb04c. Run it
 from the repository root, one process per K.
-Rules: ``today``; ``stop``, the product's, its plan told where the water stands; ``part1``,
-the same stop and a plan that is not told; ``null``, today on a price moved by a
+Rules: ``today``; ``stop``, the product's, its plan told where the water stands, and the
+pump standing only where that plan is the lower; ``part1``, the stop whatever the plan finds, and a plan that is not told; ``null``, today on a price moved by a
 millionth; planted, each worse somewhere: ``early`` (0.2 K under the top),
 ``first`` (back at the hour's target for the warmest zone, any hot tank ends
 it), ``off`` (stands all day). The plant's hot-water tank refills through the wood tank's
@@ -130,7 +130,7 @@ class Stopper:
         zones = ("upper", "lower") if plant.two else ("room",)
         fired = PS.PlannedStop.fired_store(p) if plant.wood_on else None
         return PS.PlannedStop(s.stop, zones, fired, -math.inf, plant.top_max).flow
-    def holds(s, plant, out, lo, hi, hour_goal, goal, now):
+    def holds(s, plant, out, lo, hi, hour_goal, goal, now, pays):
         if s.rule in ("today", "null"): return False
         if s.rule == "off": return out >= 0
         if s.rule == "first":
@@ -139,7 +139,7 @@ class Stopper:
             if h != s.held and (s.since >= 30 or ends): s.held, s.since = h, 0
             return s.held
         house = PS.TankHouse(True, [(t, lo) for t in plant.T], hi - (0.2 if s.rule == "early" else 0.0), goal, out,
-                             plant.S[-1][0] if plant.wood_on else -math.inf, plant.top_max)
+                             plant.S[-1][0] if plant.wood_on else -math.inf, plant.top_max, pays)
         s.stop = PS.tank_stop(house, s.stop, now); return s.stop.holds
 
 
@@ -167,7 +167,7 @@ def play(name, w, rule, four_way, real_em, seed, tank, extra=(), hours=24, step_
         hp += int(q_el + q_d > .05 and not was); was = q_el + q_d > .05
         for m in range(15):
             a = PS.space_pump_should_run(plan_heat_now=bool(heats[k]), plan_heat_next=bool(heats[min(k + 1, 95)]), curve_driven=was or abs(curve[k]) > 0.01, rails=[(t, lo) for t in s.T], outdoor_temp=out)[0]
-            want = a and not stopper.holds(s, out, lo, hi, hour_goal, goal, now + timedelta(minutes=m))
+            want = a and not stopper.holds(s, out, lo, hi, hour_goal, goal, now + timedelta(minutes=m), rule != "stop" or r.pump_stands)
             starts += int(want and not on); on = want; stand = 0 if on else stand + 1; longest = max(longest, stand)
             s.step(on, q_el, q_d, out, float(wx[3][i]), i / 4 % 24 + m / 60, float(vt[k]) if vt is not None else set_t, 1 / 60); still += (not on) / 60
         bill += DT * (q_el + q_d) * px[i]; trace.append(list(s.T)); peak = max(peak, max(s.T) - hi); under += DT * (min(s.T) < lo - 0.05); cold += DT * max(0.0, lo - min(s.T))
@@ -197,7 +197,7 @@ def run(a):
     with open(a.out, "w") as out:
         for q, row, w, tank, four in todo[k::n]:
             for rule in rules:
-                try: got = play(row, w, rule, four, (q + four) % 2 == 0 and not a.plan_emitters, 1 + four, tank, extra, a.hours, a.step, not a.no_exercise, not a.no_coil)
+                try: got = play(row, w, rule, four, (q + four) % 2 == 0 and not a.plan_emitters, a.seed or 1 + four, tank, extra, a.hours, a.step, not a.no_exercise, not a.no_coil)
                 except Exception as e: got = dict(rule=rule, four=four, tank=tank, error=f"{type(e).__name__}: {e}"[:200])
                 out.write(json.dumps(dict(row=row, climate=w["climate"], **got)) + "\n"); out.flush()
 
@@ -243,6 +243,6 @@ if __name__ == "__main__":
     for x in ("rows", "part", "out"): q.add_argument(x)
     q.add_argument("--rules", default="today,stop"); q.add_argument("--tanks", default="50,65"); q.add_argument("--every", type=int, default=1); q.add_argument("--row", default="")
     q.add_argument("--dmin", type=float); q.add_argument("--fire", action="store_true"); q.add_argument("--only"); q.add_argument("--hours", type=int, default=24)
-    q.add_argument("--step", type=float, default=STEP_H); q.add_argument("--no-exercise", action="store_true"); q.add_argument("--no-coil", action="store_true"); q.add_argument("--plan-emitters", action="store_true")
+    q.add_argument("--step", type=float, default=STEP_H); q.add_argument("--seed", type=int, help="the plant's draw; without it 1 behind the 3-way valve and 2 behind the 4-way"); q.add_argument("--no-exercise", action="store_true"); q.add_argument("--no-coil", action="store_true"); q.add_argument("--plan-emitters", action="store_true")
     for x in ("judge", "list"): sub.add_parser(x).add_argument("files", nargs="+")
     A = P.parse_args(); run(A) if A.do == "play" else judge(A.files) if A.do == "judge" else listed(A.files)

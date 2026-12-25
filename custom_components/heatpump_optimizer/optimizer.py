@@ -2788,6 +2788,8 @@ class OptimizationResult:
     # The walk's hot-water shortfall, money (``hot_water_breach_cost``): ranked beside
     # ``objective_value`` by ``_better_objective``, never in it; zero off a hot-water solve.
     dhw_breach_cost: float = 0.0
+    #: The tank stop of the space pump is in this plan, which ranked under the same day with the pump running.
+    pump_stands: bool = False
     # The space plan the ordinary arms shipped where ``_served_arm`` replaced it: the cap repair's start
     # (``dhw_charges.cap_round``). ``None`` where they made this plan.
     unpriced_space: np.ndarray | None = None
@@ -4859,11 +4861,17 @@ class HeatPumpOptimizer:
                     result = _solve()
 
         # Where the plan's own rooms make the space pump stand, the house is planned once more
-        # with the water still. A hand-pinned day keeps the plan its pins made.
+        # with the water still, and the lower of the two ships: a stand that saves nothing is not made
+        # (``pump_stands``). A hand-pinned day keeps the plan its pins made.
         if inputs.flow_of and space_pins is None and dhw_pins is None and (
                 space_flow := inputs.flow_of(horizon, result)) is not None:
-            weather = replace(weather, space_flow=space_flow)
-            result = _solve((np.asarray(result.power_schedule, dtype=float),))
+            running, left = result, _arm_state(self)
+            result = _better_objective(running, _solve((np.asarray(running.power_schedule, dtype=float),)))
+            if result is running:
+                space_flow = None
+                _arm_state(self, left)
+            else:
+                weather = replace(weather, space_flow=space_flow)
 
         # --- The hold candidate: can a commanded valve wait for the peak? ---
         #
@@ -4907,6 +4915,7 @@ class HeatPumpOptimizer:
                 prices, step_hours, valve_targets, _solve,
             )
 
+        result.pump_stands = space_flow is not None
         result.manual_pins_active = space_pins is not None or dhw_pins is not None
         result.manual_released_space = sorted(released_space)
         result.manual_released_dhw = sorted(released_dhw)
