@@ -11440,7 +11440,7 @@
     "last_step": null,
     "next_step": "dispatch designer.md",
     "pr": null,
-    "note": "plan source: plan/r12 revision 11 (post-baseline); overlap admitted (R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-TEXT-docs-setup, R12-TEXT-comments-production, R12-NZONE-CONFIG-FLOW, R12-MOVE-M3-DUPLICATION, R12-SEAM-money-tariff-F, R12-SEAM-learners-admission-F, R12-SEAM-entry-config-F, R12-SEAM-services-repairs-F, R12-TEXT-act-wrong-first): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2)"
+    "note": "plan source: plan/r12 revision 11 (post-baseline); overlap admitted (R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-TEXT-docs-setup, R12-TEXT-comments-production, R12-NZONE-CONFIG-FLOW, R12-MOVE-M3-DUPLICATION, R12-SEAM-money-tariff-F, R12-SEAM-learners-admission-F, R12-SEAM-entry-config-F, R12-SEAM-services-repairs-F, R12-TEXT-act-wrong-first): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) 2026-12-25: refresh onto config-flow 8ddde99a handed off, handoff/r12-move-m4-options-schema-r2 3fa3a388d7; no review yet, it is refreshed once more on config-flow r3."
    },
    "prework": {
     "4480": "no STATUS line",
