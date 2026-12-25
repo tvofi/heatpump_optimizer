@@ -3,3 +3,4 @@
 1798197283 CKPT setup: unshallow and detach at pinned head running snapshot c3b2e979c8a5
 1798197612 CKPT started six scripts detached, results publish after each snapshot 81bb3fd9373c
 1798197648 INBOX acked through 1
+1798197759 CKPT NOTE acknowledged: driver sets PYTHONPATH=tests/hastub for every script snapshot 7d40d6ee0168
