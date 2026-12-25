@@ -64934,8 +64934,8 @@ R.check(
 # taught as usage on the settle interval; a fix that drops every
 # charge-affected interval instead loses the real draw. "dip" recovers; "draw"
 # is the same fall that stays down: it must keep what main booked. "edge" dips
-# on the interval ending exactly DHW_CHARGE_SETTLE_HOURS after the heated
-# sample, still inside the window. "space": a compressor start for SPACE
+# on the interval ending exactly 30 min (twice DHW_CHARGE_SETTLE_HOURS) after
+# the charge's end, still inside the window. "space": a compressor start for SPACE
 # heating never sets the plan's DHW flag, the learner's only heating input,
 # so the dip is learned exactly as on main -- the null control.
 def _chg_seq(temps, charged=True, start_hm=(8, 0), heated_at=(1,), saturday=False, step_min=5):
@@ -64982,10 +64982,10 @@ def _chg_seq(temps, charged=True, start_hm=(8, 0), heated_at=(1,), saturday=Fals
 
 
 _chg_dip = _chg_seq((50.0, 50.0, 48.0, 47.0, 48.5, 50.0, 50.0))
-_chg_draw = _chg_seq((50.0, 50.0, 48.0, 47.0, 47.0, 47.0, 47.0))
-_chg_edge = _chg_seq((50.0, 50.0, 50.0, 50.0, 48.0, 49.5, 50.0, 50.0))
+_chg_draw = _chg_seq((50.0, 50.0, 48.0) + (47.0,) * 7)
+_chg_edge = _chg_seq((50.0,) * 8 + (48.0, 49.5, 50.0, 50.0))
 _chg_space = _chg_seq((50.0, 50.0, 48.0, 47.0, 48.5, 50.0, 50.0), charged=False)
-_chg_space_draw = _chg_seq((50.0, 50.0, 48.0, 47.0, 47.0, 47.0, 47.0), charged=False)
+_chg_space_draw = _chg_seq((50.0, 50.0, 48.0) + (47.0,) * 7, charged=False)
 # The recovery crosses midnight: the rise in the tick that opens the next
 # day's occurrence still reaches the dip in the day it closes, and a later
 # rise takes nothing from the new day (a closed occurrence is final).
@@ -65005,12 +65005,12 @@ _chg_heated_rise = _chg_seq(
 )
 # A 3 K settle drop that recovers only 1 K: the usage learner still learns
 # the 2 K left, at the interval's own length, once the charge closes.
-_chg_partial = _chg_seq((50.0, 50.0, 50.0, 47.0, 48.0, 48.0, 48.0))
+_chg_partial = _chg_seq((50.0, 50.0, 50.0, 47.0) + (48.0,) * 6)
 # "draw", then a later 1 K rise after the charge has closed: a closed charge
 # takes nothing back.
 # The same partial recovery on a Saturday teaches the weekend day type.
-_chg_partial_sat = _chg_seq((50.0, 50.0, 50.0, 47.0, 48.0, 48.0, 48.0), saturday=True)
-_chg_late = _chg_seq((50.0, 50.0, 48.0, 47.0, 47.0, 47.0, 47.0, 48.0))
+_chg_partial_sat = _chg_seq((50.0, 50.0, 50.0, 47.0) + (48.0,) * 6, saturday=True)
+_chg_late = _chg_seq((50.0, 50.0, 48.0) + (47.0,) * 7 + (48.0,))
 _chg_reheat_ctl = _chg_seq((50.0, 47.0, 47.0, 47.0, 47.0, 47.0, 47.0), heated_at=(2,))
 # The learner runs once per coordinator refresh, optimization_interval: 30 min
 # by default, 10-120 min. At those cadences the interval ENDING at the first
