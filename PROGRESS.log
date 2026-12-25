@@ -1,3 +1,4 @@
 1798187212 INIT r12-ciproxy-batch-tools-99585f95-scope-closures-selftests
 1798187215 CKPT INIT and first heartbeat: claimed haiku queue job, batch tools 99585f95 snapshot d6b7eb81eef6
 1798187346 HB alive
+1798187857 CKPT job 1: precheck detached snapshot c7191b877128
