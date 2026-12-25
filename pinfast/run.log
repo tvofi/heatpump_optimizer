@@ -121,3 +121,4 @@
 05:51:14 crash only custom_components/heatpump_optimizer/batchmath.py:74 CLAMP_DROP under tests/validate.py: ValueError: cannot reshape array of size 1 into shape (2,96)
 05:51:16 crash only custom_components/heatpump_optimizer/batchmath.py:74 CLAMP_DROP under tests/features_dhw.py: ValueError: cannot reshape array of size 1 into shape (2,96)
 05:51:34 KILLED custom_components/heatpump_optimizer/batchmath.py:74 CLAMP_DROP by tests/edge.py (19s): two-tank nulls ValueError: cannot reshape array of size 1 into shape (2,96)
+05:54:20 KILLED custom_components/heatpump_optimizer/heat_price.py:60 CLAMP_DROP by tests/features_model.py (20s): flat-price 1z valved: the settlement prices a tank charge at the COP of each kelvin it spans

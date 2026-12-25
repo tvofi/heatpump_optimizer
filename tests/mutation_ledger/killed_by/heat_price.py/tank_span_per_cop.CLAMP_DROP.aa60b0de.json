@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/heat_price.py:tank_span_per_cop CLAMP_DROP aa60b0de",
+  "killed_by": "tests/features_model.py",
+  "old": "    at = _per_cop_curve(cop_at, min(start_c, end_c), max(start_c, end_c))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`at = _per_cop_curve(cop_at, (start_c), max(start_c, end_c))`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended. Each of the 2 sites under this anchor was killed."
+}

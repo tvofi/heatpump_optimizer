@@ -55,10 +55,15 @@
    "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:walk_to_shortfall CLAMP_DROP 4341319b",
    "new": "end = (start + WALK_STEPS)",
    "passed": [
+    "tests/block_duty.py",
+    "tests/features_actuation.py",
     "tests/features_dhw.py",
+    "tests/features_inputs.py",
     "tests/features_model.py",
+    "tests/features_surface.py",
     "tests/guard_pins.py",
-    "tests/manual_plan.py"
+    "tests/manual_plan.py",
+    "tests/plan_view.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -71,7 +76,6 @@
     "tests/arch_score_head.py",
     "tests/assistant.py",
     "tests/backtest.py",
-    "tests/block_duty.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
@@ -83,15 +87,11 @@
     "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_inputs.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/optimality.py",
-    "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
@@ -105,7 +105,10 @@
    "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:cap_round GUARD_OFF 6172e408",
    "new": "if False:",
    "passed": [
-    "tests/features_dhw.py"
+    "tests/features_dhw.py",
+    "tests/features_inputs.py",
+    "tests/features_model.py",
+    "tests/features_surface.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -132,10 +135,7 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -155,7 +155,9 @@
    "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:repair_caps BOOLOP f8c84c06",
    "new": "if sound or not gained:",
    "passed": [
-    "tests/features_dhw.py"
+    "tests/features_dhw.py",
+    "tests/features_model.py",
+    "tests/features_surface.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -183,9 +185,7 @@
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -205,6 +205,7 @@
    "anchor": "custom_components/heatpump_optimizer/drift.py:not_ahead RETURN_DEL aa37dfd4",
    "new": "pass",
    "passed": [
+    "tests/features_model.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
     "tests/typing_ruler.py"
@@ -236,7 +237,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
@@ -247,56 +247,6 @@
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
-    "tests/validate.py",
-    "tests/wood_advisor.py"
-   ]
-  },
-  {
-   "site": "custom_components/heatpump_optimizer/heat_price.py:60 CLAMP_DROP",
-   "anchor": "custom_components/heatpump_optimizer/heat_price.py:tank_span_per_cop CLAMP_DROP aa60b0de",
-   "new": "at = _per_cop_curve(cop_at, (start_c), max(start_c, end_c))",
-   "passed": [
-    "tests/features_actuation.py",
-    "tests/features_surface.py",
-    "tests/guard_pins.py"
-   ],
-   "crash": {},
-   "timed_out": [],
-   "cannot_judge": [
-    "tests/entities.py"
-   ],
-   "why": "",
-   "table_says": "undecided",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/backtest.py",
-    "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
-    "tests/cycle_lane.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/edge.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/finite_boundary.py",
-    "tests/harness_headers.py",
-    "tests/manual_plan.py",
-    "tests/optimality.py",
-    "tests/plan_view.py",
-    "tests/solar_alignment.py",
-    "tests/stress.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/validate.py",
     "tests/wood_advisor.py"
    ]
