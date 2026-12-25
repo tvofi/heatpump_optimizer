@@ -13,3 +13,4 @@
 1798241777 HB waits for done-ciproxy-4924
 1798242051 HB waits for done-ciproxy-4924
 1798242179 CKPT DONE: whole run finished, all 13 plan commands rc=0, last line VERDICT: PART-PASS 4924-33c99700-rest-a (plan lacks run.sh, structure, class_ratchet, policy_lint, no-copies, fold_ledger, @wave, @selftests). No line with rc other than 0. snapshot d20cc9218ad0
+1798242184 DONE finished
