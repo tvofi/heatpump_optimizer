@@ -18,3 +18,5 @@
 1798174939 CKPT pinfast running, waiting snapshot 2d5051d95aef
 1798175217 CKPT pinfast running, waiting snapshot 40f2ec996588
 1798175425 DONE pinfast STOPPED by orchestrator; RESULT.md published as it stands
+1798175481 HALT ended the run 16460 (killed)
+1798175486 DONE STOPPED: Your sites are taken over at a newer head. Publish what you have, then claim the next job from the queue.
