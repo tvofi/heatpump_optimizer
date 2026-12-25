@@ -1,3 +1,4 @@
 1798174580 INIT r12-ciproxy-job-d12-cycle-0b8e18b7-both1
 1798174700 HB alive
 1798174705 CKPT harness checked out; part N=2 started detached snapshot 716999d1547d
+1798175010 CKPT part 2 of 0..5 running detached; waiting on done-p2 snapshot 1e0f360fa4dc
