@@ -34,3 +34,4 @@
 1798210243 INBOX acked through 2
 1798210247 HB left: reachability and test notes of 13 store/inputs/coordinator take-outs; census 348 of 348 judged, 18 arbiter/lifecycle take-outs done. Publishing with what is there at 15:10 UTC at the latest
 1798210253 HB waits for done-e2-final
+1798210424 CKPT returned audit/r12-special-cases-a4 f2d6261c528908164879d06767307c5918257a9a snapshot c205a88c46aa
