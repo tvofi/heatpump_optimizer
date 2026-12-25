@@ -9363,7 +9363,9 @@
     "R12-NZONE-SCHEMA",
     "R12-SEAM-config-flow-input",
     "R12-SEAM-config-validation",
-    "R12-NZONE-SOLVER"
+    "R12-NZONE-SOLVER",
+    "R12-SIMPLIFY-P02",
+    "R12-OWNER-COMBI-LAYERED-P0"
    ],
    "files": [
     "custom_components/heatpump_optimizer/config_flow.py",
@@ -13093,7 +13095,13 @@
    "kind": "defect",
    "severity": "high",
    "wave": 12,
-   "after": [],
+   "after": [
+    "R12-SEAM-solver-objective",
+    "R12-SEAM-solver-tank-credit",
+    "R12-NZONE-SOLVER",
+    "R12-SIMPLIFY-P08",
+    "R12-OWNER-COMBI-LAYERED-P0"
+   ],
    "issues": [],
    "fixes": [],
    "findings": [],
