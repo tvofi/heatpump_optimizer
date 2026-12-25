@@ -1,3 +1,4 @@
 1798200226 INIT r12-fix-r12-owner-batch-builder
 1798200230 HB alive
 1798200271 HB INIT base main 638ef80f. Question: which ref holds batch_tree_check.py (5ca0af74), whole.py and the join findings of batches B, C, D, D1, tools? 5ca0af74 does not resolve on origin
+1798200460 CKPT discovery: merge-tree replays the 29 member merges of B, C, D1, tools; still looking for batch_tree_check.py 5ca0af74 and whole.py snapshot 9be2e24c82cd
