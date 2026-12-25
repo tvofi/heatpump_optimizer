@@ -6206,6 +6206,22 @@
       "doc": [
         "dev/audit/rca/R12-FRICTION-prepr-closures.md"
       ]
+    },
+    "R12-no-plan-held-back": {
+      "class": null,
+      "level": "instance-or-process",
+      "subject": "v11.1.1 (#4922): a finished plan was not published while an extra price solve (since v4.0.0) or a re-run asked for during the solve (since v6.7.12) ran in the same refresh",
+      "trigger": "defect reached releases",
+      "date": "2026-12-25",
+      "status": "done",
+      "parts_missing": [],
+      "process_state": "(c) the real Home Assistant lane, the checks of #1754 and the barriers of N-dropped-refresh and N-unbudgeted-background ran and were green; each measured whether work was done, none the time from a finished solve to its publication",
+      "countermeasure": "group A17 (pub:*) of tests/nightly_ha.py: a slowed solver, refreshes requested during solves and the price tiles on, each finished solve timed to its published plan in real Home Assistant",
+      "landed": null,
+      "in_tree_home": "dev/audit/rca/R12-no-plan-held-back.md",
+      "doc": [
+        "dev/audit/rca/R12-no-plan-held-back.md"
+      ]
     }
   },
   "N-registry-leak": {

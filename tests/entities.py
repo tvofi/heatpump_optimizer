@@ -23915,6 +23915,52 @@ R.check(
     f"markers={_nightly._markers(_hb_merged)}",
 )
 
+# A17 (v11.1.1): from a finished solve to a published plan. The arms run in real
+# Home Assistant only; what runs here is the judgement, on the event orders the
+# defect and its repair leave.
+R.section("Nightly A17 a finished solve is published")
+R.check(
+    "the nightly demands the publication checks by name",
+    set(_nightly.PUB_INSIDE) <= set(_nightly.INSIDE_CHECKS)
+    and set(_nightly.PUB_INSIDE) == {
+        "pub:quiet", "pub:exercised", "pub:before_next_solve", "pub:before_extra_solve", "pub:in_time",
+    },
+    f"PUB_INSIDE={_nightly.PUB_INSIDE}",
+)
+
+
+def _pub_failures(busy: str, quiet: str = "s1 d1 p1", step: float = 0.1) -> set:
+    """The failed checks on two orders of events: s/r/d/p solve, request, solved, published; x an extra solve."""
+    kinds = {"s": "solve", "r": "request", "d": "solved", "p": "published", "x": "extra"}
+    events, now = {}, 0.0
+    for arm, text in (("quiet", quiet), ("busy", busy)):
+        events[arm] = []
+        for word in text.split():
+            # A solve, main or extra, takes PUB_SOLVE_S before what follows it.
+            events[arm].append((now, kinds[word[0]], int(word[1:] or 0)))
+            now += _nightly.PUB_SOLVE_S if word[0] in "sx" else step
+    checks = _nightly.Checks()
+    _nightly.check_pub(checks, events["quiet"], events["busy"])
+    return set(checks.failures()) if set(checks.results) == set(_nightly.PUB_INSIDE) else {"roster"}
+
+
+_pub_orders = {
+    "published first": (("s1 r1 d1 p1 s2 r2 d2 p2 s3 d3 p3 x0",), set()),
+    "held by the next solve": (("s1 r1 d1 s2 r2 d2 s3 d3 p3 x0",), {"pub:before_next_solve", "pub:in_time"}),
+    "held by an extra solve": (("s1 r1 d1 p1 s2 r2 d2 p2 s3 d3 x0 p3",), {"pub:before_extra_solve", "pub:in_time"}),
+    "held by neither, only late": (
+        ("s1 r1 d1 p1 s2 r2 d2 p2 s3 d3 p3 x0", "s1 d1 p1", _nightly.PUB_BOUND_S + 0.1), {"pub:quiet", "pub:in_time"}),
+    "no request landed": (("s1 d1 p1 s2 d2 p2 s3 d3 p3 x0",), {"pub:exercised"}),
+    "no extra solve ran": (("s1 r1 d1 p1 s2 r2 d2 p2 s3 d3 p3",), {"pub:exercised"}),
+    "nothing ran": (("", ""), set(_nightly.PUB_INSIDE)),
+}
+_pub_got = {name: _pub_failures(*args) for name, (args, _) in _pub_orders.items()}
+R.check(
+    "A17 names what held a finished plan, and refuses a run that did not exercise it",
+    all(_pub_got[name] == want for name, (_, want) in _pub_orders.items()),
+    f"failed checks per order: {_pub_got}",
+)
+
 # Leftover #533 after #751: A6/A11/A12/A13. Sibling #754 owns the
 # leftover A5/A8/A14 nightly production reds; those pins live there.
 R.section("Nightly leftover A6/A11/A12/A13")
