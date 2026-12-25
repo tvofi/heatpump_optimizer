@@ -67,3 +67,4 @@
 01:36:53 KILLED custom_components/heatpump_optimizer/thermal_model.py:2116 RETURN_DEL by tests/typing_ruler.py (55s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 01:37:18 KILLED custom_components/heatpump_optimizer/valve_store.py:98 RETURN_DEL by tests/typing_ruler.py (54s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 01:37:25 KILLED custom_components/heatpump_optimizer/valve_store.py:1234 RETURN_DEL by tests/typing_ruler.py (54s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+01:38:05 KILLED custom_components/heatpump_optimizer/zone_physics.py:112 RETURN_DEL by tests/typing_ruler.py (48s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
