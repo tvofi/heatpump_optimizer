@@ -1002,7 +1002,7 @@ def _lim_late(late=True, floor=19.5, ceiling=22.0, limits=None, descends=True, p
         built.append(o._evaluations - before)
         return out
 
-    with _lim_mock.patch.object(_lim_om, "_latest_charges", counted), _lim_mock.patch.object(_lim_om, "_shipped_arm", arms if late else lambda *a: arms(*a[:4])), \
+    with _lim_mock.patch.object(_lim_om, "_latest_charges", counted), _lim_mock.patch.object(_lim_om, "_shipped_arm", arms if late else lambda *a: arms(*a[:3])), \
             _lim_mock.patch.object(_lim_om, "_scoped_minimize", _lim_om._scoped_minimize if descends else _lim_boom):
         r = opt.optimize(inputs=SolveInputs(
             state=ThermalState(room_temperature=21.0, slab_temperature=22.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0, dhw_temperature=30.0, buffer_tank_temperature=30.0,
@@ -1050,7 +1050,7 @@ def _lim_asked(limits=None, since=24.0, outdoor=5.0, start=30.0, **house):
     model = ThermalModel(ThermalParameters(**{**_aw_base, **_aw_setups["combi store"], "max_electrical_power": 6.0, "min_electrical_power": 1.0, "heat_loss_coefficient": 0.15, **house}))
     opt, got = HeatPumpOptimizer(model, OptimizationConfig(min_temp=19.5, max_temp=23.0, target_temp=21.0)), []
 
-    def stop(o, through, branch, serve_from, late):
+    def stop(o, through, branch, late):
         if since > 100.0:  # the exchange places a cycle beside the heating's own draw; the entry plan knows none
             _lim_om._combi_flux_exchange(o, late.args[1], _lim_pl.DhwPlanner(o.model, o.config, limits=o._limits), np.zeros(96), np.zeros(96), late.args[3], 6.0)
         got.extend([*late.args, np.asarray(o._dhw_requirement)])
@@ -1359,8 +1359,8 @@ def _rdy_day(limit=55.0, combi=True, tap_l=200.0, least=1.0):
         self._space_avail = None
         return zero, "optimal", float(objective(zero, dhw))
 
-    def ship(o, through, branch, serve_from, late=None):
-        return _rdy_ship(o, lambda arm, serve=None, again=False, **more: (served.append(again) if serve is not None else None, through(arm, serve, again, **more))[1], branch, serve_from, late)
+    def ship(o, through, branch, late=None):
+        return _rdy_ship(o, lambda arm, serve=None, again=False, **more: (served.append(again) if serve is not None else None, through(arm, serve, again, **more))[1], branch, late)
     _rdy_ship = _lim_om._shipped_arm
     with _lim_mock.patch.object(HeatPumpOptimizer, "_solve_space", no_heat), _lim_mock.patch.object(_lim_om, "_shipped_arm", ship):
         res = opt.optimize(inputs=solve_inputs(

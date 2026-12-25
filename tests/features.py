@@ -12680,7 +12680,7 @@ R.check(
 )
 
 # The flux exchange's rounds: a plan that stops moving stops the rounds, and a
-# plan still moving at the cap is published after twelve DHW plan builds (the
+# plan still moving at the cap is published after four DHW plan builds (the
 # cap prices the exchange on a Pi-class host).
 _cg_real_build = _cg_dp.DhwPlanner._build_dhw_requirements
 _cg_real_x = _optmod._combi_flux_exchange
@@ -12699,11 +12699,11 @@ _cg_moving = _cg_rounds(_ct_solve, True)[0] if _ct_p is not None else []
 R.check(
     # A store at the user's limit takes a little off a step or two each round, always the same way, and never repeats a plan.
     "combi flux exchange: the rounds end at the first build that repeats the plan before it, under a raised cap too, and where "
-    "none does, at the cap, where the rounds past the twelfth miss no less hot water; one still moving is published after exactly twelve plan builds",
-    _cg_round_cap == 12 and bool(_cg_still) and 0 < _cg_settled(_cg_still[0]) < 16
+    "none does, at the cap, where the rounds past the fourth miss no less hot water; one still moving is published after exactly four plan builds",
+    _cg_round_cap == 4 and bool(_cg_still) and 0 < _cg_settled(_cg_still[0]) < 16
     and all(len(p) - 1 == (_cg_settled(p) or 16) for p in _cg_still)
-    and all(min(m[:13]) <= min(m) + 1e-9 for m in _cg_miss) and any(len(p) - 1 == 16 for p in _cg_still)
-    and bool(_cg_moving) and all(len(p) - 1 == 12 for p in _cg_moving),
+    and all(min(m[:5]) <= min(m) + 1e-9 for m in _cg_miss) and any(len(p) - 1 == 16 for p in _cg_still)
+    and bool(_cg_moving) and all(len(p) - 1 == 4 for p in _cg_moving),
     f"builds per exchange: converging {[(len(p) - 1, _cg_settled(p)) for p in _cg_still]}, moving {[len(p) - 1 for p in _cg_moving]}",
 )
 
@@ -38629,7 +38629,7 @@ _ss_prices = np.array([1.0, 2.0, 3.0])
 _ss_init = np.array([3.0, 3.0, 3.0])
 _ss_obj = lambda x, dhw=None: float(np.sum(x))
 _ss_batch = lambda M, dhw=None: np.sum(M, axis=1)
-_ss_h = _SsNS(power_caps=None, power_caps_extra=None, space_pins=None, extra_starts=None, serve_from=None)
+_ss_h = _SsNS(power_caps=None, power_caps_extra=None, space_pins=None, extra_starts=None)
 
 
 class _SsRes:
@@ -38682,7 +38682,7 @@ _ss_space_cap, _, _ = _ss_run(
     [2.0, 0.0, 2.0],
     h=_SsNS(
         power_caps=np.array([3.0, 3.0, 3.0]),
-        power_caps_extra=None, space_pins=None, extra_starts=None, serve_from=None,
+        power_caps_extra=None, space_pins=None, extra_starts=None,
     ), warm=_ss_init,
 )
 R.check(
@@ -38697,7 +38697,7 @@ _ss_extra, _, _ = _ss_run(
     h=_SsNS(
         power_caps=None,
         power_caps_extra=np.array([5.0, 5.0, 5.0]),
-        space_pins=None, extra_starts=None, serve_from=None,
+        space_pins=None, extra_starts=None,
     ), warm=_ss_init,
 )
 R.check(
@@ -38736,7 +38736,7 @@ R.check(
 
 _ss_pin_h = _SsNS(
     power_caps=None, power_caps_extra=None,
-    space_pins=np.array([1.0, np.nan, 0.0]), extra_starts=None, serve_from=None,
+    space_pins=np.array([1.0, np.nan, 0.0]), extra_starts=None,
 )
 _ss_pin, _, _ = _ss_run([0.0, 0.0, 2.0], warm=[1.0, 1.0, 1.0], h=_ss_pin_h)
 _ss_on = _ss_opt._pin_on_power(_ss_pmax)
