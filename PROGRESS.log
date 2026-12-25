@@ -10,3 +10,4 @@
 1798179617 HB alive
 1798179703 HALT ended the run 10540
 1798179708 DONE STOPPED: What you have left is covered elsewhere. Publish what you have, then claim the next job from the queue.
+1798179716 DONE DONE ciproxy/pinfast-d-e3b938e0-q5 VERDICT INCOMPLETE (stopped by orchestrator STOP); no further claims
