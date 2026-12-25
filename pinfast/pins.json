@@ -4,6 +4,11 @@
     "old": "    return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._record_accuracy GUARD_OFF 2f5a3350": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "            if pairs_interval(elapsed, _longest_h(self, PAIR_MAX_H)):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/coordinator.py:_async_learn_splits RETURN_DEL 8e23dd8c": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return clean",
