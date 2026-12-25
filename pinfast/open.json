@@ -360,7 +360,8 @@
    ],
    "crash": {
     "tests/features_model.py": "AttributeError: 'NoneType' object has no attribute 'status'",
-    "tests/features_inputs.py": "AttributeError: 'NoneType' object has no attribute 'status'"
+    "tests/features_inputs.py": "AttributeError: 'NoneType' object has no attribute 'status'",
+    "tests/features_dhw.py": "AttributeError: 'NoneType' object has no attribute 'status'"
    },
    "timed_out": [],
    "cannot_judge": [
@@ -386,7 +387,6 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
     "tests/features_plan.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
@@ -406,6 +406,7 @@
    "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:repair_caps.spent CMP_BOUND 0adfe7b3",
    "new": "return evaluations() - first > CAP_REPAIR_WORK * first",
    "passed": [
+    "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_surface.py"
@@ -435,7 +436,6 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
     "tests/features_plan.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
