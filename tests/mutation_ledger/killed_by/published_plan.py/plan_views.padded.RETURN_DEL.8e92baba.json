@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/published_plan.py:plan_views.padded RETURN_DEL 8e92baba",
-  "killed_by": "tests/plan_view.py",
-  "old": "        return kept + [fill] * (n - len(kept))",
-  "reason": "Recorded by the R12-CLASS-CLOSE-PRODUCT part 2 fixer (tests/plan_view.py, whole script): RETURN_DEL (`pass`) took it from rc=0 to rc=1."
-}
