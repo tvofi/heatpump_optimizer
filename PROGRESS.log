@@ -7,3 +7,4 @@
 1798235650 HB waits for done-fp
 1798235752 HB waits for done-mfull
 1798236021 HB waits for done-replay
+1798236302 CKPT condition 5 fails: partial pre-write publication, attributed by mutant; install-away replay running snapshot f868efc6ffee
