@@ -14,6 +14,7 @@
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_inputs.py",
+    "tests/features_model.py",
     "tests/features_surface.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
@@ -39,7 +40,6 @@
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_dhw.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
@@ -55,7 +55,8 @@
    "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:cap_round CMP_BOUND 88a6bb74",
    "new": "return plan if plan.dhw_breach_cost < 0.0 or spent() else better(plan, solve())",
    "passed": [
-    "tests/features_dhw.py"
+    "tests/features_dhw.py",
+    "tests/features_model.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -83,7 +84,6 @@
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
@@ -105,7 +105,8 @@
    "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:repair_caps.spent CMP_BOUND 0adfe7b3",
    "new": "return evaluations() - first > CAP_REPAIR_WORK * first",
    "passed": [
-    "tests/features_dhw.py"
+    "tests/features_dhw.py",
+    "tests/features_model.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -133,7 +134,6 @@
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
@@ -200,6 +200,7 @@
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_relaxed_plans.descend RETURN_DEL 155ddaeb",
    "new": "pass",
    "passed": [
+    "tests/features_model.py",
     "tests/typing_ruler.py"
    ],
    "crash": {},
@@ -229,7 +230,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
@@ -764,6 +764,7 @@
     "tests/boost_duration.py",
     "tests/config_flow_steps.py",
     "tests/debug_collect.py",
+    "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_inputs.py",
     "tests/features_surface.py",
@@ -792,7 +793,6 @@
     "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_dhw.py",
     "tests/features_model.py",
     "tests/features_plan.py",
