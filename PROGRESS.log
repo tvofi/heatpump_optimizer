@@ -2,3 +2,4 @@
 1798229415 HB alive
 1798229420 INBOX acked through 1
 1798229430 CKPT NOTE applied: skip batch_build_selftest and the two read-set/detached-status steps; fetched head ac80e01d snapshot 2c2f402b5e87
+1798229534 HB waits for done-ciproxy-tb17
