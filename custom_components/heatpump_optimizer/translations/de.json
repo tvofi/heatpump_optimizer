@@ -71,6 +71,7 @@
         "data": {
           "target_temperature": "Zieltemperatur innen",
           "min_temperature": "Niedrigste zulässige Temperatur",
+          "night_min_offset": "Zulässige nächtliche Absenkung unter das Minimum",
           "max_temperature": "Höchste zulässige Temperatur",
           "comfort_temp_day": "Komforttemperatur tagsüber",
           "comfort_temp_night": "Komforttemperatur nachts",
@@ -79,7 +80,8 @@
         },
         "data_description": {
           "target_temperature": "Die Referenztemperatur des Hauses: Die Thermostat-Entität (Climate) zeigt sie an und stellt sie ein. Der Plan selbst strebt die Komforttemperaturen für Tag und Nacht weiter unten an und weicht nur davon ab, um teure Stunden zu vermeiden. Sie muss zwischen der niedrigsten und der höchsten zulässigen Temperatur liegen.",
-          "min_temperature": "Die niedrigste Temperatur, auf die der Plan das Haus am Tag abkühlen lässt; nachts liegt die Grenze 0,5 K tiefer. Der Optimierungsmodus Sparbetrieb senkt sie um weitere 1,5 K, ein erkanntes offenes Fenster um 1 K, wenn „Heizung bei offenem Fenster drosseln“ eingeschaltet ist, nie unter 15 °C. Eine stark bepreiste Grenze statt einer harten Bedingung – eine harte Bedingung würde bei einem kalten Morgen, den die Pumpe nicht durchheizen kann, gar keinen Plan übrig lassen –, doch eine Unterschreitung kostet weit mehr als der eingesparte Strom (bei Preisen, die um ein paar Größenordnungen über den realen liegen), sodass der Plan darüber bleibt. Ein größerer Abstand zu den Komforttemperaturen bedeutet mehr Sparpotenzial.",
+          "min_temperature": "Die niedrigste Temperatur, auf die der Plan das Haus am Tag abkühlen lässt; nachts liegt die Grenze um die zulässige Nachtabsenkung tiefer (0,5 K, wenn nicht geändert). Der Optimierungsmodus Sparbetrieb senkt sie um weitere 1,5 K, ein erkanntes offenes Fenster um 1 K, wenn „Heizung bei offenem Fenster drosseln“ eingeschaltet ist, nie unter 15 °C. Eine stark bepreiste Grenze statt einer harten Bedingung – eine harte Bedingung würde bei einem kalten Morgen, den die Pumpe nicht durchheizen kann, gar keinen Plan übrig lassen –, doch eine Unterschreitung kostet weit mehr als der eingesparte Strom (bei Preisen, die um ein paar Größenordnungen über den realen liegen), sodass der Plan darüber bleibt. Ein größerer Abstand zu den Komforttemperaturen bedeutet mehr Sparpotenzial.",
+          "night_min_offset": "Wie viel kälter als die niedrigste zulässige Temperatur das Haus nachts werden darf. Die Komforttemperatur der Nacht ist das Ziel des Plans; dies ist, wie weit er absinken darf. 0 hält das Minimum auch nachts.",
           "max_temperature": "Die höchste Temperatur, auf die der Plan das Haus in günstigen Stunden vorheizt. Gleich bepreist wie das Minimum und bei allen realen Preisen genauso verbindlich. Eine Grenze, nie ein Ziel: Der Plan strebt die Komforttemperaturen für Tag und Nacht an und nähert sich diesem Wert nur, wenn günstige Stunden das Speichern von Wärme lohnend machen. Wärme, die das Haus kostenlos erhält, kann er nicht zurückhalten, daher kann ein sonniger Raum im Sommer trotzdem darüber steigen.",
           "comfort_temp_day": "Bevorzugte Temperatur während der Wachzeiten.",
           "comfort_temp_night": "Bevorzugte Temperatur über Nacht. Ein bis zwei Grad weniger sparen Geld und verbessern meist den Schlaf.",
@@ -452,6 +454,7 @@
       "min_above_target": "Die Mindesttemperatur liegt über der Zieltemperatur.",
       "max_below_target": "Die Höchsttemperatur liegt unter der Zieltemperatur.",
       "night_above_day": "Die Nachttemperatur liegt über der Tagestemperatur.",
+      "night_below_limit": "Die Nachttemperatur liegt unter dem, worauf das Haus nachts abkühlen darf.",
       "day_window_empty": "Der Tag würde zu oder vor seinem Beginn enden und ließe überhaupt keinen Tageszeitraum übrig.",
       "comfort_outside_band": "Die Komforttemperaturen für Tag und Nacht müssen innerhalb des Komfortbereichs liegen",
       "min_power_above_max": "Die Mindestleistung der Wärmepumpe liegt über ihrer maximalen Leistung.",
@@ -543,6 +546,9 @@
     },
     "comfort_band_night_above_day": {
       "message": "Eine nächtliche Komforttemperatur von {night} °C liegt über der Tagestemperatur von {day} °C. Widersprüche insgesamt: {count}."
+    },
+    "comfort_band_night_below_limit": {
+      "message": "Eine Komforttemperatur der Nacht von {night} °C liegt unter den {limit} °C, auf die das Haus nachts abkühlen darf. Widersprüche insgesamt: {count}."
     },
     "comfort_band_day_window_empty": {
       "message": "Der Heiztag würde um {start}:00 beginnen und um {end}:00 enden, sodass kein Tageszeitraum bleibt. Widersprüche insgesamt: {count}."
@@ -952,11 +958,13 @@
             "data": {
               "max_temperature": "Höchste akzeptable Temperatur",
               "min_temperature": "Niedrigste akzeptable Temperatur",
+              "night_min_offset": "Zulässige nächtliche Absenkung unter das Minimum",
               "target_temperature": "Zieltemperatur innen"
             },
             "data_description": {
               "max_temperature": "Die höchste Temperatur, auf die der Plan das Haus in günstigen Stunden vorheizt. Wird wie das Minimum bepreist und ist bei jedem realen Preis ebenso fest. Eine Grenze, nie ein Ziel: Der Plan strebt die Komforttemperaturen für Tag und Nacht an und nähert sich diesem Wert nur, wenn günstige Stunden das Speichern von Wärme lohnend machen. Kostenlose Wärmegewinne des Hauses kann er nicht zurückhalten, daher kann ein sonniger Sommerraum trotzdem darüber steigen.",
-              "min_temperature": "Die niedrigste Temperatur, auf die der Plan das Haus am Tag abkühlen lässt; nachts liegt die Grenze 0,5 K tiefer. Der Optimierungsmodus Sparbetrieb senkt sie um weitere 1,5 K, ein erkanntes offenes Fenster um 1 K, wenn „Heizung bei offenem Fenster drosseln“ eingeschaltet ist, nie unter 15 °C. Eine stark bepreiste Grenze statt einer harten Bedingung – eine harte würde bei einem kalten Morgen, den die Pumpe nicht durchheizen kann, gar keinen Plan übrig lassen –, aber ihre Unterschreitung kostet weit mehr als der gesparte Strom, bei Preisen, die um ein paar Größenordnungen über realen liegen, daher hält der Plan sie ein. Ein größerer Abstand zu den Komforttemperaturen bedeutet mehr Sparspielraum.",
+              "min_temperature": "Die niedrigste Temperatur, auf die der Plan das Haus am Tag abkühlen lässt; nachts liegt die Grenze um die zulässige Nachtabsenkung tiefer (0,5 K, wenn nicht geändert). Der Optimierungsmodus Sparbetrieb senkt sie um weitere 1,5 K, ein erkanntes offenes Fenster um 1 K, wenn „Heizung bei offenem Fenster drosseln“ eingeschaltet ist, nie unter 15 °C. Eine stark bepreiste Grenze statt einer harten Bedingung – eine harte würde bei einem kalten Morgen, den die Pumpe nicht durchheizen kann, gar keinen Plan übrig lassen –, aber ihre Unterschreitung kostet weit mehr als der gesparte Strom, bei Preisen, die um ein paar Größenordnungen über realen liegen, daher hält der Plan sie ein. Ein größerer Abstand zu den Komforttemperaturen bedeutet mehr Sparspielraum.",
+              "night_min_offset": "Wie viel kälter als die niedrigste zulässige Temperatur das Haus nachts werden darf. Die Komforttemperatur der Nacht ist das Ziel des Plans; dies ist, wie weit er absinken darf. 0 hält das Minimum auch nachts.",
               "target_temperature": "Die Referenztemperatur des Hauses: Die Thermostat-Entität (Climate) zeigt sie an und stellt sie ein. Der Plan selbst strebt die Komforttemperaturen für Tag und Nacht weiter unten an und weicht nur davon ab, um teure Stunden zu vermeiden. Sie muss zwischen der niedrigsten und der höchsten akzeptablen Temperatur liegen."
             }
           },
@@ -2210,6 +2218,7 @@
       "min_above_target": "Die Mindesttemperatur liegt über der Zieltemperatur.",
       "max_below_target": "Die Höchsttemperatur liegt unter der Zieltemperatur.",
       "night_above_day": "Die Nachttemperatur liegt über der Tagestemperatur.",
+      "night_below_limit": "Die Nachttemperatur liegt unter dem, worauf das Haus nachts abkühlen darf.",
       "day_window_empty": "Der Tag würde bei oder vor seinem Beginn enden und ließe überhaupt keinen Tageszeitraum übrig.",
       "comfort_outside_band": "Die Komfort-Temperaturen für Tag und Nacht müssen innerhalb des Komfortbereichs liegen",
       "partload_derate_above_limit": "Dieser COP-Verlust ist für das Leistungsband zu steil: Die abgegebene Wärme würde sinken, wenn die Leistung Richtung Maximum steigt. Halte ihn unter Band / (Band + maximale Leistung), wobei Band die maximale minus die minimale Leistung ist: unter 0,44 bei einer 1-5-kW-Pumpe, unter 0,17 bei einer 4-5-kW-Pumpe.",
@@ -2632,6 +2641,10 @@
     "comfort_band_contradiction_night_above_day": {
       "title": "Deine Komforttemperaturen widersprechen sich",
       "description": "Eine nächtliche Komforttemperatur von {night} °C liegt über der Tagestemperatur von {day} °C. Widersprüche insgesamt: {count}. Bis Version 5.1.7 reichte der Temperaturregler der Thermostatkarte ein Grad über die wärmste zulässige Temperatur hinaus und speicherte, was er bekam, sodass ein einziger Tipp auf die oberste Stufe einen Zielwert über der Obergrenze ablegen konnte. Nichts ist kaputt – der Optimierer bepreist diese Grenzen, statt sie zu erzwingen, der Plan läuft also weiter, nur in dauerhafter leichter Verletzung eines Bereichs, den er nie erfüllen kann. Auch wurde nichts für dich geändert: Welcher der beiden Werte falsch ist, musst du entscheiden. Korrigiere sie in den Temperaturoptionen, dann verschwindet dieser Hinweis im nächsten Zyklus."
+    },
+    "comfort_band_contradiction_night_below_limit": {
+      "title": "Deine Komforttemperaturen widersprechen sich",
+      "description": "Eine Komforttemperatur der Nacht von {night} °C liegt unter den {limit} °C, auf die das Haus nachts abkühlen darf. Widersprüche insgesamt: {count}. Auch wurde nichts für dich geändert: Welcher der beiden Werte falsch ist, musst du entscheiden. Korrigiere sie in den Temperaturoptionen, dann verschwindet dieser Hinweis im nächsten Zyklus."
     },
     "comfort_band_contradiction_day_window_empty": {
       "title": "Deine Komforttemperaturen widersprechen sich",

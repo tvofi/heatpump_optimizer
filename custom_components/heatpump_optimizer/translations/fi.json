@@ -71,6 +71,7 @@
         "data": {
           "target_temperature": "Tavoitesisälämpötila",
           "min_temperature": "Alin hyväksyttävä lämpötila",
+          "night_min_offset": "Sallittu yöaikainen alitus vähimmäislämpötilasta",
           "max_temperature": "Ylin hyväksyttävä lämpötila",
           "comfort_temp_day": "Päivän mukavuuslämpötila",
           "comfort_temp_night": "Yön mukavuuslämpötila",
@@ -79,7 +80,8 @@
         },
         "data_description": {
           "target_temperature": "Talon vertailulämpötila: termostaatti-entiteetti (climate) näyttää ja asettaa sen. Suunnitelma itse tavoittelee alla olevia päivän ja yön mukavuuslämpötiloja ja poikkeaa niistä vain välttääkseen kalliit tunnit. Sen on oltava alimman ja ylimmän hyväksyttävän lämpötilan välissä.",
-          "min_temperature": "Alin lämpötila, johon suunnitelma päästää talon päivällä; yöllä raja on 0,5 K alempana. Säästö-optimointitila laskee sitä vielä 1,5 K, ja havaittu avoin ikkuna 1 K, kun Kevennä lämmitystä ikkunan ollessa auki on päällä, mutta ei koskaan alle 15 °C:n. Kyseessä on voimakkaasti hinnoiteltu raja eikä ehdoton rajoite — ehdoton raja jättäisi kylmän aamun, jota pumppu ei pysty lämmittämään, kokonaan ilman suunnitelmaa — mutta sen alittaminen maksaa paljon enemmän kuin säästetty sähkö, jopa pari kertaluokkaa todellisia hintoja korkeammilla hinnoilla, joten suunnitelma pysyy sen yläpuolella. Mitä suurempi ero mukavuuslämpötiloihin, sitä enemmän on säästövaraa.",
+          "min_temperature": "Alin lämpötila, johon suunnitelma päästää talon päivällä; yöllä raja on sallitun yöalituksen verran alempana (0,5 K, ellei muuteta). Säästö-optimointitila laskee sitä vielä 1,5 K, ja havaittu avoin ikkuna 1 K, kun Kevennä lämmitystä ikkunan ollessa auki on päällä, mutta ei koskaan alle 15 °C:n. Kyseessä on voimakkaasti hinnoiteltu raja eikä ehdoton rajoite — ehdoton raja jättäisi kylmän aamun, jota pumppu ei pysty lämmittämään, kokonaan ilman suunnitelmaa — mutta sen alittaminen maksaa paljon enemmän kuin säästetty sähkö, jopa pari kertaluokkaa todellisia hintoja korkeammilla hinnoilla, joten suunnitelma pysyy sen yläpuolella. Mitä suurempi ero mukavuuslämpötiloihin, sitä enemmän on säästövaraa.",
+          "night_min_offset": "Kuinka paljon alinta hyväksyttävää lämpötilaa kylmemmäksi talo saa yöllä jäähtyä. Yön mukavuuslämpötila on suunnitelman tavoite; tämä on se, kuinka alas se saa laskea. 0 pitää vähimmäislämpötilan myös yöllä.",
           "max_temperature": "Korkein lämpötila, johon suunnitelma esilämmittää talon edullisina tunteina. Hinnoiteltu samalla tavalla kuin alaraja, ja yhtä jämäkkä kaikilla todellisilla hinnoilla. Raja, ei tavoite: suunnitelma tavoittelee päivän ja yön mukavuuslämpötiloja ja lähestyy tätä vain, kun edulliset tunnit tekevät lämmön varastoinnista kannattavaa. Se ei pysty pidättelemään lämpöä, jota talo saa ilmaiseksi, joten aurinkoinen kesähuone voi silti ylittää rajan.",
           "comfort_temp_day": "Toivottu lämpötila valveillaoloaikana.",
           "comfort_temp_night": "Toivottu lämpötila yöllä. Asettamalla tämän asteen tai kaksi alemmaksi säästät rahaa ja yleensä nukut paremmin.",
@@ -452,6 +454,7 @@
       "min_above_target": "Alin lämpötila on tavoitelämpötilan yläpuolella.",
       "max_below_target": "Ylin lämpötila on tavoitelämpötilan alapuolella.",
       "night_above_day": "Yölämpötila on päivälämpötilan yläpuolella.",
+      "night_below_limit": "Yölämpötila on alempi kuin se, mihin talo saa yöllä jäähtyä.",
       "day_window_empty": "Päivä päättyisi viimeistään silloin, kun se alkaa, eikä päiväjaksoa jäisi lainkaan.",
       "comfort_outside_band": "Päivän ja yön mukavuuslämpötilojen on oltava mukavuusalueen sisällä",
       "min_power_above_max": "Lämpöpumpun vähimmäisteho on suurempi kuin sen enimmäisteho.",
@@ -543,6 +546,9 @@
     },
     "comfort_band_night_above_day": {
       "message": "Yöajan mukavuuslämpötila {night} °C on yli päiväajan {day} °C:n. Ristiriitoja yhteensä: {count}."
+    },
+    "comfort_band_night_below_limit": {
+      "message": "Yön mukavuuslämpötila {night} °C on alempi kuin {limit} °C, johon talo saa yöllä jäähtyä. Ristiriitoja yhteensä: {count}."
     },
     "comfort_band_day_window_empty": {
       "message": "Lämmityspäivä alkaisi klo {start}:00 ja päättyisi klo {end}:00, jolloin päiväjaksoa ei jäisi lainkaan. Ristiriitoja yhteensä: {count}."
@@ -952,11 +958,13 @@
             "data": {
               "max_temperature": "Ylin hyväksyttävä lämpötila",
               "min_temperature": "Alin hyväksyttävä lämpötila",
+              "night_min_offset": "Sallittu yöaikainen alitus vähimmäislämpötilasta",
               "target_temperature": "Tavoitesisälämpötila"
             },
             "data_description": {
               "max_temperature": "Korkein lämpötila, johon suunnitelma esilämmittää talon edullisina tunteina. Hinnoiteltu samalla tavalla kuin alaraja, ja yhtä jämäkkä kaikilla todellisilla hinnoilla. Raja, ei tavoite: suunnitelma tavoittelee päivän ja yön mukavuuslämpötiloja ja lähestyy tätä vain, kun edulliset tunnit tekevät lämmön varastoinnista kannattavaa. Se ei pysty pidättelemään lämpöä, jota talo saa ilmaiseksi, joten aurinkoinen kesähuone voi silti ylittää rajan.",
-              "min_temperature": "Alin lämpötila, johon suunnitelma päästää talon päivällä; yöllä raja on 0,5 K alempana. Säästö-optimointitila laskee sitä vielä 1,5 K, ja havaittu avoin ikkuna 1 K, kun Kevennä lämmitystä ikkunan ollessa auki on päällä, mutta ei koskaan alle 15 °C:n. Kyseessä on voimakkaasti hinnoiteltu raja eikä ehdoton rajoite — ehdoton raja jättäisi kylmän aamun, jota pumppu ei pysty lämmittämään, kokonaan ilman suunnitelmaa — mutta sen alittaminen maksaa paljon enemmän kuin säästetty sähkö, jopa pari kertaluokkaa todellisia hintoja korkeammilla hinnoilla, joten suunnitelma pysyy sen yläpuolella. Mitä suurempi ero mukavuuslämpötiloihin, sitä enemmän on säästövaraa.",
+              "min_temperature": "Alin lämpötila, johon suunnitelma päästää talon päivällä; yöllä raja on sallitun yöalituksen verran alempana (0,5 K, ellei muuteta). Säästö-optimointitila laskee sitä vielä 1,5 K, ja havaittu avoin ikkuna 1 K, kun Kevennä lämmitystä ikkunan ollessa auki on päällä, mutta ei koskaan alle 15 °C:n. Kyseessä on voimakkaasti hinnoiteltu raja eikä ehdoton rajoite — ehdoton raja jättäisi kylmän aamun, jota pumppu ei pysty lämmittämään, kokonaan ilman suunnitelmaa — mutta sen alittaminen maksaa paljon enemmän kuin säästetty sähkö, jopa pari kertaluokkaa todellisia hintoja korkeammilla hinnoilla, joten suunnitelma pysyy sen yläpuolella. Mitä suurempi ero mukavuuslämpötiloihin, sitä enemmän on säästövaraa.",
+              "night_min_offset": "Kuinka paljon alinta hyväksyttävää lämpötilaa kylmemmäksi talo saa yöllä jäähtyä. Yön mukavuuslämpötila on suunnitelman tavoite; tämä on se, kuinka alas se saa laskea. 0 pitää vähimmäislämpötilan myös yöllä.",
               "target_temperature": "Talon vertailulämpötila: termostaatti-entiteetti (climate) näyttää ja asettaa sen. Suunnitelma itse tavoittelee alla olevia päivän ja yön mukavuuslämpötiloja ja poikkeaa niistä vain välttääkseen kalliit tunnit. Sen on oltava alimman ja ylimmän hyväksyttävän lämpötilan välissä."
             }
           },
@@ -2210,6 +2218,7 @@
       "min_above_target": "Alin lämpötila on tavoitelämpötilan yläpuolella.",
       "max_below_target": "Ylin lämpötila on tavoitelämpötilan alapuolella.",
       "night_above_day": "Yölämpötila on päivälämpötilan yläpuolella.",
+      "night_below_limit": "Yölämpötila on alempi kuin se, mihin talo saa yöllä jäähtyä.",
       "day_window_empty": "Päivä päättyisi viimeistään silloin, kun se alkaa, eikä päiväjaksoa jäisi lainkaan.",
       "comfort_outside_band": "Päivän ja yön mukavuuslämpötilojen on oltava mukavuusalueen sisällä",
       "partload_derate_above_limit": "Tämä COP-menetys on liian jyrkkä tehoalueelle: tuotettu lämpö putoaisi tehon noustessa kohti enimmäistä. Pidä se alle arvon alue / (alue + enimmäisteho), jossa alue on enimmäis- miinus vähimmäisteho: alle 0,44 1–5 kW:n pumpulle, alle 0,17 4–5 kW:n pumpulle.",
@@ -2632,6 +2641,10 @@
     "comfort_band_contradiction_night_above_day": {
       "title": "Mukavuuslämpötilasi ovat ristiriidassa keskenään",
       "description": "Yöajan mukavuuslämpötila {night} °C on yli päiväajan {day} °C:n. Ristiriitoja yhteensä: {count}. Versioon 5.1.7 asti termostaattikortin lämpötilan liukusäädin meni yhden asteen ylimmän hyväksyttävän lämpötilan yli ja tallensi minkä tahansa sille annetun arvon, joten yksi napautus sen ylimmällä lovella saattoi tallentaa tavoitteen kattoa korkeammaksi. Mikään ei ole rikki — optimoija hinnoittelee nämä rajat sen sijaan, että pakottaisi ne, joten suunnitelma jatkaa toimintaansa, vain pysyvästi hieman rikkoen rajaa, jota se ei voi koskaan täyttää. Mitään ei ole muutettu puolestasi: kumpi kahdesta luvusta on väärä, on sinun päätettävissäsi. Korjaa ne lämpötila-asetuksissa, niin tämä ilmoitus poistuu seuraavalla kierroksella."
+    },
+    "comfort_band_contradiction_night_below_limit": {
+      "title": "Mukavuuslämpötilasi ovat ristiriidassa keskenään",
+      "description": "Yön mukavuuslämpötila {night} °C on alempi kuin {limit} °C, johon talo saa yöllä jäähtyä. Ristiriitoja yhteensä: {count}. Mitään ei ole muutettu puolestasi: kumpi kahdesta luvusta on väärä, on sinun päätettävissäsi. Korjaa ne lämpötila-asetuksissa, niin tämä ilmoitus poistuu seuraavalla kierroksella."
     },
     "comfort_band_contradiction_day_window_empty": {
       "title": "Mukavuuslämpötilasi ovat ristiriidassa keskenään",

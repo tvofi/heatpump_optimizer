@@ -1504,8 +1504,13 @@ async def temperature_error_branches():
         ),
         (
             "comfort_outside_band (night)",
-            {const.CONF_COMFORT_TEMP_NIGHT: 18.0},
+            {const.CONF_COMFORT_TEMP_NIGHT: 18.5},
             {const.CONF_COMFORT_TEMP_NIGHT: "comfort_outside_band"},
+        ),
+        (
+            "night_below_limit",
+            {const.CONF_COMFORT_TEMP_NIGHT: 18.0},
+            {const.CONF_COMFORT_TEMP_NIGHT: "night_below_limit"},
         ),
     ]
     for name, override, expected in probes:
@@ -1559,8 +1564,11 @@ def comfort_band_edges():
         ("night on the minimum passes", {c.CONF_COMFORT_TEMP_NIGHT: 19.0}, []),
         ("day on the maximum passes", {c.CONF_COMFORT_TEMP_DAY: 23.0}, []),
         ("night below a minimum at the selector top refused",
-         {**at_top, c.CONF_COMFORT_TEMP_NIGHT: top - 1},
+         {**at_top, c.CONF_COMFORT_TEMP_NIGHT: top - 0.5},
          [(c.CONF_COMFORT_TEMP_NIGHT, "comfort_outside_band")]),
+        ("night below the night limit refused",
+         {**at_top, c.CONF_COMFORT_TEMP_NIGHT: top - 1},
+         [(c.CONF_COMFORT_TEMP_NIGHT, "night_below_limit")]),
         ("night below a minimum above the selector top exempt", above_top, []),
         ("weekend night equal to weekend day passes",
          {c.CONF_COMFORT_TEMP_DAY_WEEKEND: 21.0, c.CONF_COMFORT_TEMP_NIGHT_WEEKEND: 21.0}, []),
@@ -1577,8 +1585,12 @@ def comfort_band_edges():
          [(c.CONF_COMFORT_TEMP_NIGHT_WEEKEND, "comfort_outside_band")]),
         ("weekend night below a minimum at the selector top refused",
          {**at_top, c.CONF_COMFORT_TEMP_DAY_WEEKEND: top,
-          c.CONF_COMFORT_TEMP_NIGHT_WEEKEND: top - 1},
+          c.CONF_COMFORT_TEMP_NIGHT_WEEKEND: top - 0.5},
          [(c.CONF_COMFORT_TEMP_NIGHT_WEEKEND, "comfort_outside_band")]),
+        ("weekend night below the night limit refused",
+         {**at_top, c.CONF_COMFORT_TEMP_DAY_WEEKEND: top,
+          c.CONF_COMFORT_TEMP_NIGHT_WEEKEND: top - 1},
+         [(c.CONF_COMFORT_TEMP_NIGHT_WEEKEND, "night_below_limit")]),
         ("weekend night below a minimum above the selector top exempt",
          {**above_top, c.CONF_COMFORT_TEMP_DAY_WEEKEND: top + 1,
           c.CONF_COMFORT_TEMP_NIGHT_WEEKEND: top}, []),
@@ -1587,6 +1599,26 @@ def comfort_band_edges():
         got = [(v.field, v.code) for v in comfort_band.violations(candidate, {})]
         R.check(f"comfort band edge: {name}", got == expected,
                 f"got {got}, want {expected}")
+
+
+async def night_min_offset_field():
+    R.section("comfort: the night minimum offset field")
+    for step, kind, form in (
+        ("temperature", "setup temperature step",
+         await fresh_flow(data={**FULL_FIRST_SCREEN}).async_step_temperature(None)),
+        ("opt_comfort", "options comfort page", await bare_options().async_step_comfort(None)),
+    ):
+        widgets = {str(getattr(m, "schema", m)): w for m, w in _presented_fields(form["data_schema"])}
+        widget = widgets.get(const.CONF_NIGHT_MIN_OFFSET)
+        config = getattr(widget, "config", {})
+        check(
+            step,
+            "happy",
+            f"the {kind} offers night_min_offset as a number from 0 to 3 in 0.1 steps",
+            isinstance(widget, selector.NumberSelector)
+            and (config.get("min"), config.get("max"), config.get("step")) == (0, 3, 0.1),
+            f"got {type(widget).__name__} {config}",
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -3941,7 +3973,7 @@ async def options_comfort_holiday_setback():
     # The weekend pair is everyday comfort and keeps the floor.
     flow, entry, _ = fresh_options()
     result = await submit(flow, "comfort", {
-        **raised, const.CONF_COMFORT_TEMP_DAY_WEEKEND: 21.0, const.CONF_COMFORT_TEMP_NIGHT_WEEKEND: 18.0,
+        **raised, const.CONF_COMFORT_TEMP_DAY_WEEKEND: 21.0, const.CONF_COMFORT_TEMP_NIGHT_WEEKEND: 19.0,
         const.CONF_DAY_START_HOUR_WEEKEND: 8, const.CONF_DAY_END_HOUR_WEEKEND: 23,
     })
     check(
@@ -3952,6 +3984,22 @@ async def options_comfort_holiday_setback():
         and (result.get("errors") or {}).get(const.CONF_COMFORT_TEMP_NIGHT_WEEKEND) == "comfort_outside_band",
         str(result.get("errors")),
     )
+
+    # Further down, under the night limit, the refusal names the limit.
+    flow, entry, _ = fresh_options()
+    result = await submit(flow, "comfort", {
+        **raised, const.CONF_COMFORT_TEMP_DAY_WEEKEND: 21.0, const.CONF_COMFORT_TEMP_NIGHT_WEEKEND: 18.0,
+        const.CONF_DAY_START_HOUR_WEEKEND: 8, const.CONF_DAY_END_HOUR_WEEKEND: 23,
+    })
+    check(
+        "opt_comfort",
+        "error",
+        "a weekend night below the night limit is refused as such, on the weekend night",
+        shows(result, "comfort")
+        and (result.get("errors") or {}).get(const.CONF_COMFORT_TEMP_NIGHT_WEEKEND) == "night_below_limit",
+        str(result.get("errors")),
+    )
+    await recover(flow, "comfort", raised)
 
     # On the floor itself the weekend pair saves (the edge is inclusive).
     flow, entry, _ = fresh_options()
@@ -11932,6 +11980,7 @@ async def main() -> int:
     await walk_expert()
     await temperature_error_branches()
     comfort_band_edges()
+    await night_min_offset_field()
     await reauth_round_trip()
     await seam_config_one_place()
     await page_save_table()

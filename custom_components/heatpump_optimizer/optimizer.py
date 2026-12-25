@@ -59,6 +59,7 @@ from scipy.optimize import minimize
 from . import heat_price, mixing_valve, pv, slot_drivers
 from .const import (
     DEFAULT_CYCLING_COST,
+    DEFAULT_NIGHT_MIN_OFFSET,
     DEFAULT_PRICE_RISK_LAMBDA,
     DEFAULT_TANK_ROOM_TEMP, ECONOMY_ABSOLUTE_FLOOR, HYBRID_SOURCE,
     PUMP_DUTY_MODES, WOOD_TANK_MAX_TEMP,
@@ -3057,6 +3058,7 @@ class OptimizationConfig:
 
     target_temp: float = 21.0
     min_temp: float = 19.0
+    night_min_offset: float = DEFAULT_NIGHT_MIN_OFFSET  # K under min_temp at night
     max_temp: float = 23.0
     comfort_temp_day: float = 21.0
     comfort_temp_night: float = 19.5
@@ -3188,6 +3190,7 @@ class OptimizationConfig:
         return cls(
             target_temp=cfg.target_temperature,
             min_temp=cfg.min_temperature,
+            night_min_offset=cfg.night_min_offset,
             max_temp=cfg.max_temperature,
             comfort_temp_day=cfg.comfort_temp_day,
             comfort_temp_night=cfg.comfort_temp_night,
@@ -3248,9 +3251,10 @@ class OptimizationConfig:
         """Get temperature bounds for a given hour; a holiday setback below the floor wins."""
         _day, _night, start, end = self._comfort_pair(when)
         day = start <= hour < end
-        floor = self.min_temp if day else self.min_temp - 0.5
+        under = 0.0 if day else self.night_min_offset
+        floor = self.min_temp - under
         if not day and self.unwidened_min_temp is not None:  # widened night floor stops at 15 C (#4430)
-            floor = max(floor, min(ECONOMY_ABSOLUTE_FLOOR, self.unwidened_min_temp - 0.5))
+            floor = max(floor, min(ECONOMY_ABSOLUTE_FLOOR, self.unwidened_min_temp - under))
         return (floor if (setback := self.holiday_setback(hour, when)) is None else min(floor, setback), self.max_temp)
 
     def holiday_setback(self, hour: float, when: datetime | None) -> float | None:

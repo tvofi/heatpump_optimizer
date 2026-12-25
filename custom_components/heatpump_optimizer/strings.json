@@ -71,6 +71,7 @@
         "data": {
           "target_temperature": "Target indoor temperature",
           "min_temperature": "Coldest acceptable temperature",
+          "night_min_offset": "Allowed drop below the minimum at night",
           "max_temperature": "Warmest acceptable temperature",
           "comfort_temp_day": "Daytime comfort temperature",
           "comfort_temp_night": "Night-time comfort temperature",
@@ -79,7 +80,8 @@
         },
         "data_description": {
           "target_temperature": "The house's reference temperature: the thermostat (climate) entity shows and sets it. The plan itself aims for the daytime and night-time comfort temperatures below and only drifts away from them to avoid expensive hours. It has to sit between the coldest and warmest acceptable temperatures.",
-          "min_temperature": "The coldest the plan will take the house in the daytime; at night the limit is 0.5 K lower. The Economy optimization mode lowers it by a further 1.5 K, and a detected open window by 1 K when Ease heating while a window is open is on, never below 15 °C. A strongly priced bound rather than a hard constraint — a hard one would leave a cold morning the pump cannot heat through with no plan at all — but breaching it costs far more than the electricity saved, at prices a couple of orders of magnitude beyond real ones, so the plan holds above it. A wider gap to the comfort temperatures means more room to save.",
+          "min_temperature": "The coldest the plan will take the house in the daytime; at night the limit is lower by the allowed night-time drop (0.5 K unless changed). The Economy optimization mode lowers it by a further 1.5 K, and a detected open window by 1 K when Ease heating while a window is open is on, never below 15 °C. A strongly priced bound rather than a hard constraint — a hard one would leave a cold morning the pump cannot heat through with no plan at all — but breaching it costs far more than the electricity saved, at prices a couple of orders of magnitude beyond real ones, so the plan holds above it. A wider gap to the comfort temperatures means more room to save.",
+          "night_min_offset": "How much colder than the coldest acceptable temperature the house may get at night. The night-time comfort temperature is what the plan aims for; this is how far it may fall. 0 keeps the minimum at night too.",
           "max_temperature": "The warmest the plan will pre-heat the house to during cheap hours. Priced the same way as the minimum, and just as firm at any real price. A limit, never a target: the plan aims for the daytime and night-time comfort temperatures and only comes near this when cheap hours make storing heat worth it. It cannot hold back heat the house gets for free, so a sunny summer room may still drift above it.",
           "comfort_temp_day": "Preferred temperature during waking hours.",
           "comfort_temp_night": "Preferred temperature overnight. Setting this a degree or two lower saves money and usually improves sleep.",
@@ -452,6 +454,7 @@
       "min_above_target": "The minimum temperature is above the target temperature.",
       "max_below_target": "The maximum temperature is below the target temperature.",
       "night_above_day": "The night temperature is above the day temperature.",
+      "night_below_limit": "The night temperature is below what the house may fall to at night.",
       "day_window_empty": "The day would end at or before it starts, leaving no daytime period at all.",
       "comfort_outside_band": "Day and night comfort temperatures must sit inside the comfort band",
       "min_power_above_max": "The heat pump's minimum power is above its maximum power.",
@@ -543,6 +546,9 @@
     },
     "comfort_band_night_above_day": {
       "message": "A night-time comfort temperature of {night} °C is above the {day} °C daytime one. Contradictions in total: {count}."
+    },
+    "comfort_band_night_below_limit": {
+      "message": "A night-time comfort temperature of {night} °C is below the {limit} °C the house may fall to at night. Contradictions in total: {count}."
     },
     "comfort_band_day_window_empty": {
       "message": "The heating day would start at {start}:00 and end at {end}:00, leaving no daytime period at all. Contradictions in total: {count}."
@@ -952,11 +958,13 @@
             "data": {
               "max_temperature": "Warmest acceptable temperature",
               "min_temperature": "Coldest acceptable temperature",
+              "night_min_offset": "Allowed drop below the minimum at night",
               "target_temperature": "Target indoor temperature"
             },
             "data_description": {
               "max_temperature": "The warmest the plan will pre-heat the house to during cheap hours. Priced the same way as the minimum, and just as firm at any real price. A limit, never a target: the plan aims for the daytime and night-time comfort temperatures and only comes near this when cheap hours make storing heat worth it. It cannot hold back heat the house gets for free, so a sunny summer room may still drift above it.",
-              "min_temperature": "The coldest the plan will take the house in the daytime; at night the limit is 0.5 K lower. The Economy optimization mode lowers it by a further 1.5 K, and a detected open window by 1 K when Ease heating while a window is open is on, never below 15 °C. A strongly priced bound rather than a hard constraint — a hard one would leave a cold morning the pump cannot heat through with no plan at all — but breaching it costs far more than the electricity saved, at prices a couple of orders of magnitude beyond real ones, so the plan holds above it. A wider gap to the comfort temperatures means more room to save.",
+              "min_temperature": "The coldest the plan will take the house in the daytime; at night the limit is lower by the allowed night-time drop (0.5 K unless changed). The Economy optimization mode lowers it by a further 1.5 K, and a detected open window by 1 K when Ease heating while a window is open is on, never below 15 °C. A strongly priced bound rather than a hard constraint — a hard one would leave a cold morning the pump cannot heat through with no plan at all — but breaching it costs far more than the electricity saved, at prices a couple of orders of magnitude beyond real ones, so the plan holds above it. A wider gap to the comfort temperatures means more room to save.",
+              "night_min_offset": "How much colder than the coldest acceptable temperature the house may get at night. The night-time comfort temperature is what the plan aims for; this is how far it may fall. 0 keeps the minimum at night too.",
               "target_temperature": "The house's reference temperature: the thermostat (climate) entity shows and sets it. The plan itself aims for the daytime and night-time comfort temperatures below and only drifts away from them to avoid expensive hours. It has to sit between the coldest and warmest acceptable temperatures."
             }
           },
@@ -2210,6 +2218,7 @@
       "min_above_target": "The minimum temperature is above the target temperature.",
       "max_below_target": "The maximum temperature is below the target temperature.",
       "night_above_day": "The night temperature is above the day temperature.",
+      "night_below_limit": "The night temperature is below what the house may fall to at night.",
       "day_window_empty": "The day would end at or before it starts, leaving no daytime period at all.",
       "comfort_outside_band": "Day and night comfort temperatures must sit inside the comfort band",
       "partload_derate_above_limit": "This COP loss is too steep for the power band: delivered heat would fall as power rises towards maximum. Keep it below band / (band + maximum power), where band is maximum minus minimum power: below 0.44 for a 1-5 kW pump, below 0.17 for a 4-5 kW one.",
@@ -2632,6 +2641,10 @@
     "comfort_band_contradiction_night_above_day": {
       "title": "Your comfort temperatures contradict each other",
       "description": "A night-time comfort temperature of {night} °C is above the {day} °C daytime one. Contradictions in total: {count}. Until version 5.1.7 the thermostat card's temperature slider ran one degree past the warmest acceptable temperature and saved whatever it was given, so a single tap on its top notch could store a target above the ceiling. Nothing is broken — the optimizer prices these bounds rather than enforcing them, so the plan keeps running, just in permanent slight violation of a band it can never satisfy. Nothing has been changed for you either: which of the two numbers is the wrong one is yours to say. Correct them under the temperature options and this notice clears on the next cycle."
+    },
+    "comfort_band_contradiction_night_below_limit": {
+      "title": "Your comfort temperatures contradict each other",
+      "description": "A night-time comfort temperature of {night} °C is below the {limit} °C the house may fall to at night. Contradictions in total: {count}. Nothing has been changed for you: which of the two numbers is the wrong one is yours to say. Correct them under the temperature options and this notice clears on the next cycle."
     },
     "comfort_band_contradiction_day_window_empty": {
       "title": "Your comfort temperatures contradict each other",
