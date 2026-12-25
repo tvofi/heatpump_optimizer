@@ -129,7 +129,7 @@ from .thermal_model import (
 )
 from .valve_store import (
     HELD_BISECTIONS, SecondSource, buffer_loss_kw, cap_deferred_cost, end_price, fuel_cost, fuel_report, priced_source,
-    settled_floors, source_planned_sek, valve_charge_demand, valve_hold_temperature, valve_top_draw, valve_top_equilibrium,
+    settled_floors, source_planned_sek, valve_charge_demand, valve_hold_temperature, valve_top_draw, valve_top_equilibrium, zone_bypasses_valve,
 )
 from .tariff import (
     CapacityTariff,
@@ -2045,8 +2045,10 @@ def _served_arm(opt: HeatPumpOptimizer, through: Callable[..., Any], entry: tupl
     the hot water draws from and its solve does not see the requirement. So where ``shipped`` misses it, an arm
     from the ``entry`` state and ``shipped``'s space plan prices the shortfall there and competes; where a miss is
     left, one that solves ``again`` beside the exchanged hot water, whose planner misreads the shared store.
+    None runs where a circuit drinks the store's water around the valve: what holds such a store hot goes into its floor.
     A ``served`` plan came from the first of them, which is not run twice."""
-    for again in (False, True) if opt.model.params.combi_tank_active else ():
+    p = opt.model.params
+    for again in (False, True) if p.combi_tank_active and not zone_bypasses_valve(p) else ():
         if shipped.dhw_breach_cost > 0.0 and (again or not served):
             _arm_state(opt, entry)
             shipped = _better_objective(shipped, through(_BOTH, serve=shipped.space, again=again))
@@ -5331,13 +5333,22 @@ class HeatPumpOptimizer:
         valve_targets: np.ndarray | None,
         solve: Callable[..., OptimizationResult],
     ) -> OptimizationResult:
-        """Re-solve after lowering ceilings where the tank clamp refused heat (``dhw_charges.repair_caps``)."""
-        return repair_caps(
+        """Re-solve after lowering ceilings where the tank clamp refused heat (``dhw_charges.repair_caps``). The plan that
+        ships need not be the last one solved, so it brings back the state its own solve left (``_arm_state``)."""
+        left = {id(result): (result, _arm_state(self))}  # the plan beside its state, so that no other takes its id
+
+        def solved(*args: Any, **more: Any) -> OptimizationResult:
+            plan = solve(*args, **more)
+            left[id(plan)] = plan, _arm_state(self)
+            return plan
+        shipped = repair_caps(
             result, _SAFETY_REPAIR_ROUNDS, partial(
                 self._tighten_buffer_caps, weather, initial_state, power_caps=power_caps, dt=dt, valve_targets=valve_targets, step_hours=step_hours),
             lambda plan: _cap_tighten_starts(
                 np.asarray(plan.power_schedule, dtype=float), power_caps, prices, dt, self.model.params.max_electrical_power),
-            solve, _better_objective, lambda: self._evaluations)
+            solved, _better_objective, lambda: self._evaluations)
+        _arm_state(self, left.get(id(shipped), (None, None))[1])
+        return shipped
 
     def _safety_release_steps(
         self,

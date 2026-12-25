@@ -1000,7 +1000,7 @@ class DhwPlanner:
                 np.clip(
                     dhw_min_temp + needed_delta + params.dhw_ready_margin_c,
                     dhw_min_temp,
-                    dhw_setpoint,
+                    max(dhw_setpoint, params.dhw_everyday_max_c),
                 )
             )
             # The tank must be ready by the END of the step before the window.

@@ -2481,6 +2481,30 @@ def _nh_demand(indoor, rooms, two_zone=False):
     return seen
 
 
+from unittest import mock as _nh_mock  # noqa: E402
+
+
+def _nh_tank_demand(tank, **house):
+    """Whether a hot-water write with the tank at ``tank`` counts as demand."""
+    seen, real, params = [], _nh_pa.duty_switch.note_mode_write, ThermalParameters(dhw_enabled=True, dhw_setpoint=50.0, dhw_min_temp=45.0, buffer_tank_volume=300.0,
+                                                                                   mixing_valve_mode="manual", dhw_legionella_enabled=False, **house)
+    inp = SimpleNamespace(plan=_nh_plan([21.0] * 8, start=_NH_NOW - timedelta(minutes=15)), params=params, action={}, disinfecting=False, hass=FakeHass({}), config={},
+                          state=SimpleNamespace(dhw_temperature=tank), room_c=lambda: None)
+    held = _nh_pa.ArbiterState()
+    held.written["mode"] = (_nh_pa.pump_mode.MODE_DHW, _NH_NOW)
+    _nh_pa.duty_switch.note_mode_write = lambda learner, now, old, mode, ctx: seen.append(ctx.target_demand)
+    try:
+        with _nh_mock.patch.object(_nh_pa, "_switch_context", lambda *a: _nh_pa.duty_switch.SwitchContext()):
+            _nh_pa._report_write(None, None, held, inp, "mode", None, _NH_NOW, _nh_pa.PumpCommand(mode=_nh_pa.pump_mode.MODE_DHW, dhw_setpoint=50.0, space_setpoint=30.0))
+    finally:
+        _nh_pa.duty_switch.note_mode_write = real
+    return seen
+
+
+_nh_tank = [_nh_tank_demand(t, dhw_combi_tank_enabled=c) for c, t in ((True, 50.5), (True, 51.5), (False, 49.5), (False, 50.5))]
+R.check("a hot-water write is demand while the tank reads under the target written: 51.2 C in a combi store with a limit of 50 C; null: a tank of its own is judged by its limit",
+        _nh_tank == [[True], [False], [True], [False]], repr(_nh_tank))
+
 _nh_demands = {
     "indoor 21": _nh_demand(21.0, None), "indoor 23": _nh_demand(23.0, None),
     "absent, quorum cold": _nh_demand(None, _NH_ROOMS_COLD), "absent, quorum warm": _nh_demand(None, _NH_ROOMS_WARM),

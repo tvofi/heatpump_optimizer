@@ -25,6 +25,7 @@ from harness import FakeEntry, FakeHass, FakeState, Results, UTC, with_config
 
 from heatpump_optimizer import away as _dh_away
 from heatpump_optimizer import disinfection as _dh_dis
+from heatpump_optimizer import inputs as _lim_in
 from heatpump_optimizer import legionella as _dh_leg_mod
 from heatpump_optimizer import pump_mode as _dh_pm
 from heatpump_optimizer.const import (
@@ -821,6 +822,37 @@ R.check(
     59.9 < _lim_ripe[1] < 60.05 and _lim_ripe[4] >= 3 and _lim_tap[4] == 0, f"store to {_lim_ripe[1]:.2f} C, {_lim_ripe[4]} readings in a row at 59.5 C",
 )
 
+_lim_ripe55 = _lim_refused(np.ones(96), 55.0, 45.0, dhw_legionella_enabled=True, dhw_legionella_temp=60.0, dhw_combi_legionella_force=True)
+R.check(
+    "so does one that comes due in a combi store with a limit of 55 C, where the readiness before a window is capped under that limit",
+    59.9 < _lim_ripe55[1] < 60.05 and _lim_ripe55[4] >= 3 and _lim_flat[4] == 0, f"store to {_lim_ripe55[1]:.2f} C, {_lim_ripe55[4]} readings in a row at 59.5 C",
+)
+
+
+def _lim_written(limit, tap, disinfection=None, step=1.0, high=None, **over):
+    """What an entity of ``step`` degrees is written on an ordinary step and on a cycle's."""
+    p = ThermalParameters(**{**_aw_base, **_aw_setups["combi store"], "dhw_setpoint": limit, "dhw_min_temp": tap, "dhw_combi_legionella_force": True,
+                             "dhw_legionella_enabled": disinfection is not None, "dhw_legionella_temp": disinfection or 60.0, **over})
+    grid = _lim_in.SetpointGrid("°C", step, None, high)
+    return tuple(dhw_step_target_c(p, cycle, grid) for cycle in (False, True))
+
+
+_lim_wrote = {
+    "the tap takes 51.2": [_lim_written(50.0, 45.0, step=s) for s in (0.5, 1.0, 5.0)],
+    "the entity ends at 52": [_lim_written(50.0, 45.0, step=s, high=52.0) for s in (1.0, 5.0)],
+    "the limit is higher": [_lim_written(57.0, 45.0, step=s) for s in (0.5, 5.0)],
+    "a cycle under the tap's need": [_lim_written(50.0, 50.0, 55.0, step=s) for s in (1.0, 5.0)],
+    "a cycle over it": [_lim_written(50.0, 45.0, 60.0), _lim_written(50.0, 45.0, 58.0, step=5.0)],
+    "a tank of its own": [_lim_written(52.0, 45.0, step=5.0, dhw_combi_tank_enabled=False)],
+}
+R.check(
+    "where the tap takes more of a combi store than the user's limit the written set-point is that need rounded up onto the entity's step, inside its range, "
+    "and a cycle never writes less than an ordinary step; null: the user's own limit is rounded down",
+    _lim_wrote == {"the tap takes 51.2": [(51.5, 51.5), (52.0, 52.0), (55.0, 55.0)], "the entity ends at 52": [(52.0, 52.0), (50.0, 50.0)],
+                   "the limit is higher": [(57.0, 57.0), (55.0, 55.0)], "a cycle under the tap's need": [(58.0, 58.0), (60.0, 60.0)],
+                   "a cycle over it": [(52.0, 60.0), (55.0, 55.0)], "a tank of its own": [(50.0, 50.0)]}, repr(_lim_wrote),
+)
+
 
 def _lim_charged(start, power, steps, **over):
     """A combi store at ``start`` under ``steps`` steps of hot-water charge and no space heat, the emitters drawing on it: its walk, and the space side's flux
@@ -1270,6 +1302,9 @@ R.check(
     and _lim_om.hot_water_breach_cost(np.array([0.0, _rdy_top]), np.array([50.0, 50.0, _rdy_top - 0.27]), _rdy_prices) > 500.0,
     repr((_rdy_top, _rdy_at, _rdy_asked(55.0, least=6.0))),
 )
+_rdy_low = _rdy_day(limit=50.0)
+R.check("a combi store whose limit lies under what the tap takes of it is asked before a window for that need, never for the limit",
+        51.1 < _rdy_low[2] < 51.25, repr(_rdy_low[2]))
 R.check("null: a tank of its own is asked for its limit as before", _rdy_asked(55.0, combi=False)[0] == 55.0, repr(_rdy_asked(55.0, combi=False)))
 
 sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))

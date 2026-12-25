@@ -10673,9 +10673,9 @@ def _cbs_solve(ceiling, prices, outlet, cell="pump outlet 55 C, combi", rounds=N
     return res, sum(priced)
 
 
-def _cbs_arm(combi, miss, served, first=False):
+def _cbs_arm(combi, miss, served, first=False, open_slab=False):
     """``_served_arm`` on stub arms: what ships, the state it leaves, the state the serving arm entered with."""
-    opt = SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(combi_tank_active=combi)),
+    opt = SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(combi_tank_active=combi, nzone_active=False, two_zone_enabled=True, slab_fed_direct=open_slab)),
                           _space_avail=0, _dhw_requirement=0, _combi_dhw_fraction=0)
     met = []
 
@@ -10694,6 +10694,7 @@ R.check("a serving arm runs from the entry state and the shipped plan on a combi
         and _cbs_arm(True, 9.5, (0.5, 0.0)) == ("served True", "served True", [("both", "plan", False, _cbs_e), ("both", "plan False", True, _cbs_e)])
         and _cbs_arm(True, 0.5, (9.0, 9.0)) == ("first", "first", [("both", "plan", x, _cbs_e) for x in (False, True)])
         and _cbs_arm(True, 0.0, (0.0, 0.0)) == ("first", 0, []) and _cbs_arm(False, 1.5, (0.0, 0.0)) == ("first", 0, []))
+R.check("no serving arm runs where a circuit drinks the store's water around the valve, whatever the plan misses", _cbs_arm(True, 9.5, (0.0, 0.0), open_slab=True) == ("first", 0, []))
 R.check("a plan the serving arm already made runs only the arm that solves again, and none where it serves",
         _cbs_arm(True, 9.5, (0.0, 0.0), True) == ("served True", "served True", [("both", "plan", True, _cbs_e)])
         and _cbs_arm(True, 0.0, (0.0, 0.0), True) == ("first", 0, []))
@@ -10748,7 +10749,7 @@ R.check("the continuation moves every two-floor start over corners 0.1 K wide, l
 
 def _cbs_ship(serve_from):
     """``_shipped_arm`` where every arm leaves a miss: each arm run, as ``(starts from, solves again)``, and the ordinary plan carried."""
-    ran, opt = [], SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(combi_tank_active=True)),
+    ran, opt = [], SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(combi_tank_active=True, nzone_active=False, two_zone_enabled=False)),
                                    _space_avail=0, _dhw_requirement=0, _combi_dhw_fraction=0)
 
     def through(arm, serve=None, again=False):
@@ -10981,7 +10982,7 @@ def _cbs_loop(lowered, unpriced, space, score, work=0, full=None):
         fun, miss = fun if isinstance(fun, tuple) else (fun, 0.0)
         return SimpleNamespace(status="optimal", objective_value=fun, dhw_breach_cost=miss, unpriced_space=carried, power_schedule=sp, dhw_power_schedule=_cbs_hot, full_steps=full)
     ran, told, scores = [], iter(lowered), score if isinstance(score, list) else [score] * 3
-    me = SimpleNamespace(_evaluations=100, _tighten_buffer_caps=lambda *a, **k: next(told), model=SimpleNamespace(params=SimpleNamespace(max_electrical_power=5.0)))
+    me = SimpleNamespace(_evaluations=100, _space_avail=None, _dhw_requirement=None, _combi_dhw_fraction=None, _tighten_buffer_caps=lambda *a, **k: next(told), model=SimpleNamespace(params=SimpleNamespace(max_electrical_power=5.0)))
     with _sa_mk.patch.object(_cbs_dc, "cap_round", lambda *a: (ran.append(1), setattr(me, "_evaluations", me._evaluations + work), plan(scores[len(ran) - 1], unpriced, space))[2]):
         got = _PfOpt._repair_throttled_buffer_caps(me, None, None, plan(5.0, unpriced, space), np.full(4, 5.0), 0.25, np.ones(4), None, None, None)
     return len(ran), got.objective_value
@@ -10994,6 +10995,28 @@ R.check("a serving arm's plan with late heat gets one round where no ceiling was
 R.check("of a serving arm's plan and its rounds the lowest ships, first or middle, by the objective and the hot-water miss together",
         [_cbs_loop((True,) * 3, "plan", _cbs_sp, list(s)) for s in ((6.0, 4.0, 7.0), ((3.0, 9.0), 6.0, 7.0), ((4.5, 0.4), (3.0, 1.9), (4.0, 2.0)))]
         == [(3, 4.0), (3, 5.0), (3, 3.0)])
+
+
+def _cbs_left(scores):
+    """The cap repair on a combi store with stub solves scoring ``scores``: what ships, and whose requirement is left on the optimizer."""
+    def plan(score):
+        return SimpleNamespace(status="optimal", objective_value=score, dhw_breach_cost=0.0, unpriced_space=None, power_schedule=_cbs_sp, dhw_power_schedule=_cbs_hot,
+                               full_steps=np.zeros(4, dtype=bool))
+    told = iter(scores)
+    me = SimpleNamespace(_evaluations=100, _space_avail=None, _dhw_requirement=5.0, _combi_dhw_fraction=None, _tighten_buffer_caps=lambda *a, **k: True,
+                         model=SimpleNamespace(params=SimpleNamespace(max_electrical_power=5.0)))
+
+    def solve(*a, **k):
+        me._dhw_requirement = next(told)
+        return plan(me._dhw_requirement)
+    with _sa_mk.patch.object(_cbs_dc, "cap_round", lambda run, *a: run()):
+        got = _PfOpt._repair_throttled_buffer_caps(me, None, None, plan(5.0), np.full(4, 5.0), 0.25, np.ones(4), None, None, solve)
+    return got.objective_value, me._dhw_requirement
+
+
+_cbs_kept = [_cbs_left(s) for s in ((4.0, 6.0), (6.0,), (4.0, 3.0, 2.0))]
+R.check("the plan the cap repair ships brings its own hot-water requirement back, not the last round's: an earlier round, the plan it began with, and the last",
+        _cbs_kept == [(4.0, 4.0), (5.0, 5.0), (2.0, 2.0)], repr(_cbs_kept))
 _cbs_none = np.zeros(4, dtype=bool)
 R.check("on a combi store, whose plans pay for no refused heat, the lowest of an ordinary plan's rounds ships too, and the first round without a gain, a tie among them, ends the repair; null: elsewhere every round runs and the last ships",
         [_cbs_loop((True,) * 3, None, _cbs_sp, score, full=_cbs_none) for score in ([4.0, 6.0, 3.0], [4.0, 3.0, 7.0], [6.0, 4.0, 3.0], [5.0, 4.0, 3.0])]
