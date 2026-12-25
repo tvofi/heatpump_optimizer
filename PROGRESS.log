@@ -8,3 +8,4 @@
 1798201193 CKPT plan and check replay B, C, D1, tools; self-test next snapshot e852288d8fbb
 1798201258 CKPT self-test 67 of 67; real build of the tools batch reproduces its two stops; registering snapshot de336af74130
 1798201442 HB alive
+1798201985 CKPT 105 checks; two defects found by them repaired; mutant round 2 snapshot a4a782d23461
