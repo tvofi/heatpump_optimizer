@@ -13519,6 +13519,61 @@
     "pr": null,
     "note": "started on the owner's order of 2026-12-25; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-MOVE-M8-LEARNER-STATE): Plan revision 21 (0a305e1fa3): row added with its edges."
    }
+  },
+  {
+   "group": "R12-SIMPLIFY-P08",
+   "lane": "CORE",
+   "kind": "refactor",
+   "class": "production",
+   "severity": "medium",
+   "size": "M",
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "merged": {},
+   "classes": [],
+   "seam": "solver",
+   "hot_files": [
+    "optimizer.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "Batch D solver. Removal group P08 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: the known build, the walk to the shortfall, the work limit, the start anchor, the second memo (W1), forms for old digits; one continuation. Patch: a7 apply_cuts.py for about a third. A user loses: nothing. Holds about 140 lines and 20 branches today, by the parts' counts. Waits for: D2. The seat starts on the head of batch D2 that the orchestrator names when it queues the job (4a44a6f3 on handoff-wip/r12-batch-d-checks at revision 16); its branch holds those commits, so it cannot merge before them. Revision 18: the seat starts on the published head of batch D2, and the merge waits for the `after` edges. No stop date. Revision 19: the three groups of D2 are now its `after` edges. CAP_REPAIR_WORK and the spent count in repair_caps (dhw_charges.py, C4b) go here; what is left of repair_caps is R12-OWNER-COMBI-LAYERED's to decide.",
+   "effort": "medium",
+   "model": {
+    "fixer": "sonnet",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "sonnet",
+   "reviewerModel": "opus",
+   "after": [
+    "R12-SEAM-solver-objective",
+    "R12-SEAM-solver-tank-credit",
+    "R12-NZONE-SOLVER"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "custom_components/heatpump_optimizer/dhw_charges.py",
+    "custom_components/heatpump_optimizer/zone_solver.py",
+    "custom_components/heatpump_optimizer/fd_gradient.py",
+    "custom_components/heatpump_optimizer/dhw_planner.py"
+   ],
+   "brief": "R12-SIMPLIFY-P08 (plan/r12 revision 18). Batch D solver. Removal group P08 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: the known build, the walk to the shortfall, the work limit, the start anchor, the second memo (W1), forms for old digits; one continuation. Patch: a7 apply_cuts.py for about a third. A user loses: nothing. Holds about 140 lines and 20 branches today, by the parts' counts. Waits for: D2. The seat starts on the head of batch D2 that the orchestrator names when it queues the job (4a44a6f3 on handoff-wip/r12-batch-d-checks at revision 16); its branch holds those commits, so it cannot merge before them. Proof: plans equal on the rows of a1 and a2 where the row says equal, else the judge's figures within the null. The parts' files are at audit/r12-special-cases-a7 c21b87c0123a, audit/r12-special-cases-a1 47dd6768275d, audit/r12-special-cases-a2 a66cfac58b20. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request. Revision 18: the seat starts on the published head of batch D2, and the merge waits for the `after` edges. No stop date. Revision 19: the three groups of D2 are now its `after` edges. CAP_REPAIR_WORK and the spent count in repair_caps (dhw_charges.py, C4b) go here; what is left of repair_caps is R12-OWNER-COMBI-LAYERED's to decide.",
+   "source": "user",
+   "wave": 12,
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch fixer.md",
+    "pr": null,
+    "note": "plan r12 revision 17; overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): Plan revision 21 (0a305e1fa3): row added with its edges."
+   }
   }
  ]
 }
