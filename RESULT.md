@@ -11,9 +11,9 @@ doc_claims rc=0 (402 s, logs/002.log)
 features_plan rc=0 (925 s, logs/003.log)
 config_flow_steps rc=0 (45 s, logs/004.log)
 features_surface rc=0 (104 s, logs/005.log)
-typing_ruler: NOT RUN
-self-test launch: NOT RUN
-self-test policy-lint-mutants: NOT RUN
+typing_ruler rc=0 (34 s, logs/006.log)
+self-test launch rc=0 (0 s, logs/007.log)
+self-test policy-lint-mutants: NOT RUN to its end yet: running for 3 min, last line: no output yet
 self-test fragment-check: NOT RUN
 self-test lane-skip-decision: NOT RUN
 self-test probe-bridge: NOT RUN
