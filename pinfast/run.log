@@ -71,3 +71,6 @@
 04:31:41 harmless comment under tests/features_dhw.py: LIVES 73s
 04:31:41 KILLED custom_components/heatpump_optimizer/optimizer.py:2211 CLAMP_DROP by tests/features_dhw.py (44s): small radiators that need 47.8 C water keep the rooms as warm under a hot-water limit of 40, 45 or 50 C as without one (0.37, 0.26 and 0.10 kelvin-hours a day u
 04:31:49 KILLED custom_components/heatpump_optimizer/optimizer.py:2211 CLAMP_DROP by tests/features_dhw.py (73s): a combi store's plan that fills the store to its limit pays for no heat the full store refuses; the heat a full combi store refuses comes off the plan at the st
+04:34:08 harmless comment under tests/features_model.py: LIVES 176s
+04:34:08 crash only custom_components/heatpump_optimizer/optimizer.py:3422 GUARD_OFF under tests/features_model.py: AttributeError: 'NoneType' object has no attribute 'tolist'
+04:34:08 KILLED custom_components/heatpump_optimizer/optimizer.py:3857 GUARD_OFF by tests/features_model.py (29s): flat-price 2z unvalved: a warmer start still held at the end is not debited
