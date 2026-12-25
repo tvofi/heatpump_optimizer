@@ -17,7 +17,7 @@ mean outdoors is 15 °C or more. It has one heated room: zones, valves, a buffer
 and a second heat source are not in it, and each adds heat to both arms alike.
 
 One number per run: the bill, plus the comfort terms with the product's weights
-(``optimizer._COMFORT_FLOOR_L1``, ``_COMFORT_PULL``, ``comfort_weight``), less
+(``optimizer._COMFORT_FLOOR_L1``, ``_COMFORT_PULL_SINGLE_ZONE``, ``comfort_weight``), less
 the stores' end heat at what it costs to make again. Hot water is not bought
 with money: the hours a tap runs below the row's minimum are counted apart, and
 ``nothing_missed`` counts the dearer rows where the pump left off missed neither
@@ -119,7 +119,7 @@ class House:
             bill += price * power * DT_H
             below, above = max(0.0, self.low - room), max(0.0, room - self.high)
             step = 10.0 * (below ** 2 + above ** 2) + product._COMFORT_FLOOR_L1 * (below + above)
-            step += product._COMFORT_PULL * (room - self.target) ** 2
+            step += product._COMFORT_PULL_SINGLE_ZONE * (room - self.target) ** 2
             comfort += self.weight * step * DT_H / gm.DT  # the product's terms are per 15-minute step
             cold += DT_H * (tank < self.tank_min and self.draw[int(hour)] > 0.0)
             under += DT_H * (below > 0.0)
