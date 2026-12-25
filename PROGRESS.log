@@ -23,3 +23,4 @@
 1798217018 HB waits for done-head-0
 1798217290 HB waits for done-head-0
 1798217432 CKPT DONE job-d12-dis-head-3a502952-p0: RESULT published to ciproxy/job-d12-dis-head-3a502952-p0 at 79dc5dd, VERDICT DIFFERENT (rc 2) snapshot 9689ead8f6ab
+1798217435 DONE finished
