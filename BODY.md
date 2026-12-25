@@ -54,13 +54,14 @@ Departures from the note:
 - A push job with no step at all reads `unknown` where `r10_rca_flush_dispatch.py` read a loss, so the 916 minutes in `r10-rca-flush-dispatch.md` no longer reproduce.
 - `ledger.py` imports `topic_grammar` inside `handoff_level`, not at the top: `ci_predict.py` takes a script that reads `ledger.py` and `merge_train.py` as text for one that runs them, and predicted a missing closure entry the re-measured closure of `tests/doc_claims.py` does not have.
 - `dev/audit/harnesses/record_api_calls.sh` refused every window at the base, because its stub named no merge commit. It counts again.
+- `tests/structure_budgets.json` records `inherited_excess_loc` 810 where it held 811, a cap going down. Main alone measures 810, and without the row the review packet refuses every branch. The two lines are the ones R12-GOV-selftest-policy carries.
 - Carry 0's review refs are gone from origin, so `posted_verdicts.py` feeds the bench the posted verdict comments. It reads `retire the chains`: train median 112.9 min, chain 59.7 min with 2 wrong merges, ending 16 December.
 
 No integration code, card, entity or setup is touched. No version, release-notes or claim file is touched. Of the listed text findings, #4538 describes the D13 brief (verdicts read from comments only, the per-workflow failure rate) and #4382 the header of `governance_cost.py`, which is rewritten here; the brief is policy and stays with its text group.
 
 ## Head
 
-`c6026ad58fd8ca56d7b639e1f501930a723e0e7f`, on `origin/main` `771c3df73733c612609bb6238f1ded5aebdfcc47`.
+`0b9a0378c120e69ecc099ca3176f8d4b13307643`, on `origin/main` `771c3df73733c612609bb6238f1ded5aebdfcc47`.
 
 ## Mutation proof
 
@@ -104,10 +105,10 @@ The finders' harnesses at the base, then here. Where the head's new reads stop a
 - `python3 tools/audit/round4/D11/d11lib.py --self-test`: 12; `python3 dev/audit/rounds/round4/D11/dora_keys.py --self-test`: 19; `python3 tools/audit/round4/D11/governance_cost.py --self-test`: 19; `python3 tools/audit/seat/flow_metrics.py --self-test`: 21; none failed
 - `python3 dev/audit/harnesses/r12_d14_gh_inputs.py --self-test`: 63; `python3 dev/audit/harnesses/r12_early_red_replay.py --self-test`: 14; none failed
 - `python3 tests/harness_headers.py`: 118 of 119; the one red is `sysid_estimator_frontier.py`, 265.7 s of processor time against a 240 s cap on a loaded box, a file this does not touch
-- `python3 tests/structure.py`: passed, no budget moved. `python3 tools/audit/archscore/score.py --diff origin/main`: `Architecture score: dS +0.0000 NULL`
+- `python3 tests/structure.py`: passed; in a `git archive` export, main alone and this head merged with main each exited 2 on the unrecorded gain before the row was recorded, with every metric equal, and the head passes with it. `python3 tools/audit/archscore/score.py --diff origin/main`: `Architecture score: dS +0.0000 NULL`
 - `python3 tests/entities.py`: all 3341 checks passed at `cc18b8cd65`
 - scope: `python3 tests/closure.py select` prints `MODE: FULL`, because `tools/ci/selftest_closures.json` changes; the scripts not named here are left to CI
-- the self-tests above ran at `cc18b8cd65`; after it the head moves one import in `ledger.py` (its self-test re-run, 135 checks) and one pipe in the relay's self-test (re-run, 601), and changes comments, one path in `tests/entities.py` and `dev/audit/harnesses/record_api_calls.sh`, which then counted 4 calls over `v11.0.8..origin/main` and 0 over an empty window
+- the self-tests above ran at `cc18b8cd65`; after it the head records that one budget row, moves one import in `ledger.py` (its self-test re-run, 135 checks) and one pipe in the relay's self-test (re-run, 601), and changes comments, one path in `tests/entities.py` and `dev/audit/harnesses/record_api_calls.sh`, which then counted 4 calls over `v11.0.8..origin/main` and 0 over an empty window
 - the friction readings: `node tools/policy/policy_lint.mjs --stats --since v11.0.0` over 107 merges
 - `python3 tests/comment_ratchet.py`: 2227 long units at both ends; `python3 tests/doc_claims.py`, the script that reads it, passes under `tests/derive_closures.sh --single`, and its closure re-measured the same
 - the red history was not read here
