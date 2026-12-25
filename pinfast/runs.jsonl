@@ -117,3 +117,5 @@
 {"site": "custom_components/heatpump_optimizer/thermal_model.py:870 GUARD_OFF", "driver": "tests/features_cycle.py", "seconds": 1.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/thermal_model.py:870 GUARD_OFF", "driver": "tests/features_actuation.py", "seconds": 86.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/thermal_model.py:870 GUARD_OFF", "driver": "tests/features_dhw.py", "seconds": 8.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:1563 BOOLOP", "driver": "tests/backtest.py", "seconds": 94.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/thermal_model.py:870 GUARD_OFF", "driver": "tests/finite_boundary.py", "seconds": 153.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}

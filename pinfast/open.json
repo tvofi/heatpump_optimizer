@@ -553,6 +553,7 @@
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_lbfgsb_run BOOLOP 3aae828b",
    "new": "_scoped_minimize, batch_objective if jac or memo is not None else None, fun, x0, args=args, jac=jac, method=\"L-BFGS-B\", bounds=bounds,",
    "passed": [
+    "tests/backtest.py",
     "tests/block_duty.py",
     "tests/config_flow_steps.py",
     "tests/debug_collect.py",
@@ -577,7 +578,6 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
-    "tests/backtest.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
@@ -658,6 +658,7 @@
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_surface.py",
+    "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
     "tests/plan_view.py",
@@ -684,7 +685,6 @@
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_plan.py",
-    "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/optimality.py",
     "tests/stress.py",
