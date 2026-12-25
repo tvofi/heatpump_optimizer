@@ -30,3 +30,4 @@
 1798155198 HB alive
 1798155802 HB alive
 1798155881 CKPT PART 2 HANDED OFF: code handoff/r12-fix-m5-card-split-p2 c9ce21c9a8745225539c72ad1bcdb2ba7b359a2c; body handoff-wip/r12-fix-m5-card-split-p2-body 2c9d22d8 (body_push refuses the stack against main: batch D's ledger pin); probes handoff-wip/r12-fix-m5-card-split-p2-probes. Parts 3 and 4 are built, their gate runs snapshot 6c15372d30e6
+1798156891 HB alive
