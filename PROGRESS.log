@@ -14,3 +14,4 @@
 1798227045 HB reopened: inbox note 1 (two groups) not in 2fa0bd735f; adding them, a new head follows
 1798227133 HB two late groups priced
 1798227266 HB DONE 4391a3f63fdefault
+1798227269 HB DONE 4391a3f63f31d53d13461a1f25530e224d25d88d plan/r12-simplify revision 19 (the line before this one carries a mistyped head; 2fa0bd735f is superseded): closes 2027-01-03T21:07Z cap 3, 01-05T23:54Z cap 2 (target 01-04T05:19Z), playbook and cleanup in. The live row R12-CLOSEOUT-CLEANUP names R13-PREP-PER-ROOM-DESIGNS in after: replan.py refuses the live roster until it is out. R12-OWNER-ROUND-PLAYBOOK is not on the live roster at ea37124733
