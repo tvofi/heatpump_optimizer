@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_with_continuation RETURN_DEL db09f604",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "    return sorted(moved, key=pair[0])[:_CONTINUATION_KEPT]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+}
