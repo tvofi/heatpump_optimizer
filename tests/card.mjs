@@ -19530,6 +19530,59 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     touched === "outer" && edits.length === 0 && fire(field, "change").kept === "" && edits.length === 1, `${touched} ${edits.length}`);
 }
 
+// R12-MOVE-M5-CARD-SPLIT, part 3: a schedule draft and the service call that writes it have one owner each.
+{
+  const owner = (name) => { try { return fn(name); } catch (_) { return () => `${name} is not defined`; } };
+  const once = {
+    "whether a service call can be made": [/typeof [\w.]+\.callService [!=]== "function"/g, 1],
+    "the spellings of a daily selector": [/=== "everyday"/g, 1],
+    "dropping the row a button names": [/\.splice\(index, 1\)/g, 1],
+    "a draft window without a time": [/hourOf\(w\.start, null\) === null \|\| hourOf\(w\.end, null\) === null/g, 1],
+    "the reason in a failed call's line": [/\berr(?:or)?: serviceFailureText\(/g, 0],
+  };
+  for (const [what, [rule, want]] of Object.entries(once)) {
+    const sites = cardSrc.match(rule) || [];
+    check(`the card writes the rule for ${what} in its owner alone`, sites.length === want, `${sites.length} places`);
+  }
+  const words = [undefined, "", "All", " everyday ", "daily", "Weekends", "weekend", "weekdays", "Mo-We"].map((w) => String(owner("dayWord")(w))).join(" ");
+  check("dayWord: every spelling of daily and of weekend reads as one word, any other selector as itself",
+    words === "daily daily daily daily daily weekend weekend weekdays mo-we", words);
+  const quiet = (action, start = "22:00", end = "05:00") => ({ days: "daily", start, end, action });
+  const spec = fn("formatWindows"), rows = [quiet("silent"), quiet("off", "01:00", "02:00")];
+  const split = owner("quietSpecs")({ quietWindows: rows }), none = owner("quietSpecs")({});
+  check("quietSpecs: each row lands in its own action's spec, and a draft without quiet rows has two empty ones",
+    split.silent === spec([rows[0]]) && split.off === spec([rows[1]]) && split.silent !== split.off && none.silent === "" && none.off === "",
+    JSON.stringify([split, none]));
+  const hot = { days: "daily", start: "06:00", end: "08:00" };
+  const problem = (dhw, silent) => String(owner("windowProblemText")({ dhwWindows: dhw, quietWindows: silent }));
+  const problems = [
+    [[hot], undefined], [[hot], [quiet("silent")]],
+    [[{ ...hot, start: "" }], []], [[{ ...hot, end: "" }], []], [[hot], [quiet("silent", "")]], [[hot], [quiet("off", "22:00", "")]],
+    [[hot], [quiet("off", "06:30", "07:00")]]].map(([d, q]) => problem(d, q));
+  const untimed = fn("L")("errors.invalid_window_time", { window: "" }).slice(0, 12);
+  check("windowProblemText: a sound draft has no problem; a hot-water or quiet row without a start or an end has, and so has an overlap",
+    problems[0] === "" && problems[1] === "" && problems.slice(2, 6).every((t) => t.startsWith(untimed))
+    && problems[6] !== "" && !problems[6].startsWith(untimed) && !/not defined/.test(problems.join()), JSON.stringify(problems));
+  const read = owner("windowRows")("06:00-08:30, 17:00-24:00");
+  check("windowRows: a spec reads as editor rows, the day's end as midnight",
+    JSON.stringify(read) === JSON.stringify([{ days: "daily", start: "06:00", end: "08:30" }, { days: "daily", start: "17:00", end: "00:00" }]), JSON.stringify(read));
+  const can = [undefined, null, {}, { callService: "soon" }, { callService() {} }].map((h) => String(owner("canCall")(h))).join(" ");
+  check("canCall: only a connection with a service function takes a call", can === "false false false false true", can);
+  const lines = ["errors.could_not_save", "advisor.apply_failed", "setup.assistant_err"].map((key) => String(owner("failedCall")(null, key, { message: "the fuse blew" })));
+  check("failedCall: the reason stands in the line, whichever name the line gives its place",
+    lines.every((t) => /the fuse blew/.test(t) && !/[{}]/.test(t)) && new Set(lines).size === 3, lines.join(" | "));
+  const panel = fn("WhatIfPanel").prototype, steps = [], kept = { dhwWindows: ["a", "b", "c"], quietWindows: ["q"], woodSlots: ["w"] };
+  const drop = (index, key) => panel.removeRow && panel.removeRow.call(
+    { draft: () => { steps.push("draft"); return kept; }, host: { renderForced: () => steps.push("render") } },
+    { currentTarget: { getAttribute: () => index }, stopPropagation: () => steps.push("inside") }, () => steps.push("edits"), key);
+  drop("1", "dhwWindows");
+  const order = steps.join();
+  drop("x", "quietWindows");
+  check("removeRow: the open fields are read first, then the one named row goes; no row, nothing goes",
+    order === "inside,edits,draft,render" && JSON.stringify(kept) === JSON.stringify({ dhwWindows: ["a", "c"], quietWindows: ["q"], woodSlots: ["w"] }),
+    `${order} ${JSON.stringify(kept)}`);
+}
+
 console.log(fails ? `\n${fails} CARD CHECK(S) FAILED` : "\nALL CARD CHECKS PASSED");
 process.exit(fails?1:0);
 
