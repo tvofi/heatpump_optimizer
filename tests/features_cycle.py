@@ -1361,6 +1361,178 @@ _br_table("a gradient's rows are told levels close round their roots; a row whos
           _bd_bracket, ((_bd_probes[:2], 2), (True, [(True, True), (True, False)])), (([[3.0, 1.0, 2.0], [9.0, 8.0, 7.0]], 1), (True, [(True, True), (True, False)])),
           (([[3.0, 1.0, 2.0], [0.3, 0.1, 0.2]], 1), (True, [(True, True), (False, True)])), ((_bd_probes[:2], 6), (True, [(False, False)] * 2)))
 
+R.section("Batch D: what a plan's step is for, what the rooms ask, and what the tank refuses")
+
+from heatpump_optimizer import room_source as _bd_source
+from heatpump_optimizer import rooms as _bd_rooms
+
+_bd_bits = lambda flags: "".join("x" if flag else "." for flag in flags)
+
+# Why a step heats.
+_br_table("a step stores heat where the room ends it more than a hundredth of a degree warmer", lambda temps, n: _bd_bits(_br_drivers.stores_heat(temps, n)),
+          (([20.0, 20.005, 20.1, 20.0], 4), ".x.."), (([0.0, 0.01, 0.03], 2), ".x"))
+
+
+def _bd_ahead(outdoor, factors=(), targets=20.0):
+    n = 8 if outdoor is None else len(outdoor)
+    return _bd_bits(_br_drivers.harsher_ahead(_br_np.array(factors), None if outdoor is None else _br_np.array(outdoor, dtype=float),
+                                              None if targets is None else _br_np.full(n, targets), n, 1.0))
+
+
+_br_table("a step runs ahead of harsher weather for the twelve hours before it, where the need grows by over a tenth of the larger of now and the mean",
+          _bd_ahead, (([0.0] * 13 + [-5.0] + [0.0] * 6,), "." + "x" * 12 + "." * 7), (([30.0] * 6,), "......"),
+          (([-20.0] * 3 + [60.0] * 3 + [19.0, 18.0],), "...xxx.."), (([0.0] * 4, (1.0, 1.5)), "x..."), (([0.0] * 4, (1.0,)), "...."),
+          (([0.0] * 4, (1.0, 1.0, 1.0, 1.0, 9.0)), "...."), ((None,), "........"), (([0.0] * 4, (), None), "...."))
+
+
+def _bd_drops(drops):
+    with _BrSwap(_br_drivers, zone_configs=lambda _config: (_BrConfig(), _BrConfig()), zone_away_drops=lambda _config, _drop: drops):
+        got = _br_drivers.away_floor_drops(SimpleNamespace(zones=("s", "r")), _br_np.zeros(2), [_br_min(0), _br_min(15)], 2.0)
+    return None if got is None else got.tolist()
+
+
+_br_table("away takes off each group's own floor, a row a group; with nothing taken off there is no row", _bd_drops,
+          (((2.0, 1.0),), [[2.0, 2.0], [1.0, 1.0]]), (((None, None),), None))
+
+
+# A room source's heat.
+def _bd_weights(zone, **params):
+    return tuple(_br_round(w) for w in _bd_source._zone_weights(zone, SimpleNamespace(**params)))
+
+
+_bd_flat, _bd_floors_of = {}, lambda ratio: {"two_zone_enabled": True, "upper_floor_area_ratio": ratio}
+_br_table("a source heats the zone it names, and by floor area every zone where it names both or one the house has not",
+          lambda zone, params: _bd_weights(zone, **params),
+          (("both", _bd_flat), (0.5, 0.5)), (("upper", _bd_floors_of(0.6)), (1.0, 0.0)), (("lower", _bd_floors_of(0.6)), (0.0, 1.0)),
+          (("both", _bd_floors_of(0.6)), (0.6, 0.4)), (("attic", _bd_floors_of(0.6)), (0.6, 0.4)), (("both", _bd_floors_of(1.5)), (1.0, 0.0)),
+          (("both", _bd_floors_of(-0.5)), (0.0, 1.0)), (("r", {"zone_groups": _bd_house.zone_groups}), (0.0, 1.0)),
+          (("lower", {"zone_groups": _bd_house.zone_groups[:1]}), (1.0,)), (("lower", {"zone_groups": _bd_house.zone_groups}), (0.0, 1.0)))
+_br_table("of two floors the house's residual reads the upper one's part of a source; one zone's and groups' read all of it",
+          lambda two, groups: _bd_source._residual_weight((0.25, 0.75), SimpleNamespace(two_zone_enabled=two, zone_groups=groups)),
+          ((True, ()), 0.25), ((False, ()), 1.0), ((True, _bd_house.zone_groups), 1.0), ((False, _bd_house.zone_groups), 1.0))
+
+
+def _bd_slot(kw, slot="a", weights=(0.6, 0.4), unknown=False):
+    return SimpleNamespace(slot=slot, zone="both", coeff_learned=True), _bd_source.SlotState(mean_kw=kw, mean_excess_k=10.0, unknown=unknown), weights
+
+
+def _bd_given(*rows):
+    with _BrSwap(_bd_source, _active_weighted=lambda *_args: rows):
+        got = _bd_source.interval_kw({}, None)
+    return None if got is None else [_br_round(kw) for kw in got]
+
+
+_br_table("an interval's source heat is summed a zone at a time over the sources that gave any, and none is none",
+          _bd_given, ((_bd_slot(2.0), _bd_slot(1.0, "b", (1.0, 0.0))), [2.2, 0.8]), ((_bd_slot(2.0), _bd_slot(0.0, "b")), [1.2, 0.8]), ((_bd_slot(0.0),), None), ((), None))
+
+
+def _bd_slots(**states):
+    with _BrSwap(_bd_source, specs=lambda _config: [_bd_slot(0.0, slot)[0] for slot in ("a", "b")], learned_spec=lambda spec, _st: spec):
+        return [spec.slot for spec, _st, _w in _bd_source._active_weighted({}, states, None)]
+
+
+_br_table("a source counts where its state is held and known", _bd_slots, ((), []))
+R.check("a source without a state, and one whose state is unknown, count for nothing",
+        [_br_say(_bd_slots, **states) for states in ({"a": _bd_slot(1.0)[1]}, {"a": _bd_slot(1.0, unknown=True)[1], "b": _bd_slot(1.0)[1]})] == [["a"], ["b"]])
+
+
+def _bd_coefficient(*kws):
+    rows = [_bd_slot(kw, slot) for kw, slot in zip(kws, "abc")]
+    states = {spec.slot: st for spec, st, _w in rows}
+    with _BrSwap(_bd_source, _active_weighted=lambda *_args: rows, learned_spec=lambda _spec, _st: SimpleNamespace(surface_coeff=0.01)):
+        slot = _bd_source.fold_coefficient(states, None, None, 0.1, 5.0, 0.5)
+    return slot, [st.coeff_samples for st in states.values()]
+
+
+_br_table("a surface coefficient is learned only while one source alone gives off heat", _bd_coefficient,
+          ((1.0,), ("a", [1])), ((0.0, 1.0), ("b", [0, 1])), ((1.0, 1.0), (None, [0, 0])), ((0.0,), (None, [0])))
+
+
+# What the rooms lift the floor by.
+def _bd_lifted(lift, anchor, bands, margins=0.0):
+    """The lift per hour: ``bands`` holds each hour's room under its target, K, None on a holiday."""
+    steps = list(range(len(bands)))
+    with _BrSwap(_bd_rooms, _comfort_at=lambda _config, k: (bands[k] is None, 20.0 + (bands[k] or 5.0), 20.0)):
+        return [_br_round(v) for v in _bd_rooms._lift_series(
+            _bd_rooms.HeldLift(lift, "climate.a", None, anchor), _br_np.full(len(bands), margins), SimpleNamespace(dt_hours=1.0), steps)]
+
+
+_br_table("the floor rises from the house's own margin by a quarter of a degree an hour to the lift, never past the target nor on a holiday",
+          _bd_lifted, ((1.0, 0.5, [2.0] * 4), [0.5, 0.75, 1.0, 1.0]), ((1.0, -1.0, [2.0] * 3), [0.0, 0.25, 0.5]), ((1.0, 0.5, [0.25, None, 2.0]), [0.25, 0.0, 1.0]),
+          ((1.0, 2.0, [0.5, 2.0], 1.0), [0.0, 1.0]))
+
+
+def _bd_limits(series, zones, base=None):
+    with _BrSwap(_bd_rooms, _lift_series=lambda held, *_args: _br_np.array(series[held.entity_id or "house"]), zone_configs=lambda _config: ("s", "r")):
+        got = _bd_rooms.floor_limits(_bd_rooms.HeldLift(0.5, groups=(_bd_rooms.HeldLift(0.5, "s"), _bd_rooms.HeldLift(0.2, "r")) if zones else ()),
+                                     base, SimpleNamespace(zones=zones, dt_hours=0.25), _R9F13_NOW, 2)
+    return {key: None if value is None else _br_np.asarray(value).tolist() for key, value in got.items()}
+
+
+_br_table("a lift goes to the solve as the house's or a row a group, and one that lifts no step leaves its limits as they were",
+          _bd_limits, (({"house": [0.5, 0.25]}, ()), {"min_temp_margins": [0.5, 0.25], "room_lifts": [0.5, 0.25]}),
+          (({"house": [0.0, 0.0]}, ()), {"min_temp_margins": None, "room_lifts": None}),
+          (({"s": [0.5, 0.0], "r": [0.0, 0.0]}, ("s", "r")), {"min_temp_margins": None, "room_lifts": None, "zone_lifts": [[0.5, 0.0], [0.0, 0.0]]}),
+          (({"s": [0.0, 0.0], "r": [0.0, 0.0]}, ("s", "r")), {"min_temp_margins": None, "room_lifts": None}))
+
+
+def _bd_resolved(*groups):
+    with _BrSwap(_bd_rooms, _resolve_groups=lambda *_args: groups):
+        got = _bd_rooms.resolve([], None, None, SimpleNamespace(zones=("s", "r")), 21.0, _R9F13_NOW)
+    return got.lift_c, got.entity_id, got.gate, got.groups is groups
+
+
+_br_table("with groups the house's lift is the largest of theirs, an open one before a gated one, and holds them all", _bd_resolved,
+          ((_bd_rooms.HeldLift(0.0, None, "quorum"), _bd_rooms.HeldLift(0.4, "climate.c")), (0.4, "climate.c", None, True)),
+          ((_bd_rooms.HeldLift(0.0, None, "quorum"), _bd_rooms.HeldLift(0.0)), (0.0, None, None, True)))
+
+
+def _bd_before(previous):
+    """What each group is told it held before."""
+    told = []
+    config = SimpleNamespace(zones=(SimpleNamespace(rooms=()), SimpleNamespace(rooms=())))
+    with _BrSwap(_bd_rooms, zone_configs=lambda _config: (_BrConfig(), _BrConfig()), resolve=lambda _rooms, held, *_args: told.append(held)):
+        _bd_rooms._resolve_groups([], previous, None, config, _R9F13_NOW, None)
+    return told
+
+
+_br_table("a group keeps the lift it held itself; before the first one it held none", _bd_before,
+          ((None,), [None, None]), ((_bd_rooms.HeldLift(0.5),), [None, None]), ((_bd_rooms.HeldLift(0.5, groups=("s's", "r's")),), ["s's", "r's"]))
+
+
+# The tank's two ceilings, and the warmest house a plant holds.
+def _bd_charged(rate, pump_kw, tank_c, stop=None, crossed=None):
+    got = _br_vs.tank_charge_rate(SimpleNamespace(buffer_max_temp=60.0, pump_heat_stop_c=lambda _flow: stop), rate, pump_kw, tank_c, 0.5, 1.0, 40.0, crossed)
+    return [_br_round(v) for v in got]
+
+
+_br_table("a tank takes all heat up to its own limit and the pump's up to the pump's; what it refuses is booked, and one over a limit cools as it would",
+          _bd_charged, ((10.0, 5.0, 50.0), [10.0, 0.0]), ((10.0, 5.0, 55.0), [5.0, 2.5]), ((10.0, 5.0, 50.0, 50.0), [0.0, 5.0]), ((10.0, 5.0, 50.0, 55.0), [5.0, 2.5]),
+          ((10.0, 2.5, 50.0, 50.0), [5.0, 2.5]), ((10.0, 5.0, 50.0, 50.0, 5.0), [10.0, 0.0]), ((8.0, 5.0, 55.0, 50.0), [-2.0, 5.0]), ((10.0, 5.0, 58.0, 70.0), [2.0, 4.0]),
+          ((-1.0, 0.0, 65.0), [-1.0, 0.0]))
+_br_table("a pump's heat reaches the wood tank only where both tanks are modelled and joined", _br_vs.wood_coupled,
+          ((_br_joined,), True), ((_br_replace(_br_joined, tank_coupling=None),), False), ((_br_floors,), False), ((None,), False))
+
+
+def _bd_settled(params, outdoor=-5.0, rated=8.0):
+    """The room, 0.01 K, of the warmest steady house that is no warmer than 21 °C, and whether its loss is what it gets."""
+    model = _br_tm.ThermalModel(params)
+    made = {}
+
+    def keeps(held, kw):
+        made[_br_round(held.room_temperature)] = kw
+        return held.room_temperature <= 21.0
+
+    held = _br_vs.settled_floors(model, _br_start, (outdoor, 0.0, 0.0, 0.0), rated, keeps)
+    return round(held.room_temperature, 2)
+
+
+_bd_bare = {"mixing_valve_mode": "none"}
+_br_table("the warmest house a plant keeps at 21 °C is one at 21 °C: two floors and groups, behind a valve and without one",
+          _bd_settled, ((_br_floors,), 21.0), ((_br_replace(_br_floors, **_bd_bare),), 21.0), ((_br_house,), 21.0), ((_br_replace(_br_house, **_bd_bare),), 21.0))
+_br_table("a circuit that would have to draw from water colder than its zone ends the settled state at the curve's top",
+          lambda sun: _br_vs.valve_top_equilibrium(_br_model, _br_start, -5.0, 0.0, 0.0, sun) is None, ((0.0,), False), ((1e5,), True))
+
 R.section("D1-s1-02: the harness runs on_unload callbacks in Home Assistant's order")
 
 # Home Assistant's order (``ConfigEntry._async_process_on_unload``): last

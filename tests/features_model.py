@@ -7735,7 +7735,9 @@ for _tz_on in (False, True):
                 initial_state=_hm_tm.ThermalState(room_temperature=21.0, buffer_tank_temperature=45.0, dhw_temperature=45.0),
                 prices=_lx_prices, outdoor_temps=np.full(96, -8.0), start_time=_lx_start))
         _lx_sp, _lx_dw = np.asarray(_lx_r.power_schedule), np.asarray(_lx_r.dhw_power_schedule)
-        _lx_pub = [c for c in _lx_calls if np.array_equal(c[0][2], _lx_dw)][-1]
+        # One hot-water plan can stand beside several space plans in a solve; the published pair's own call is meant.
+        _lx_same = [c for c in _lx_calls if np.array_equal(c[0][2], _lx_dw)]
+        _lx_pub = next((c for c in _lx_same if np.array_equal(_lx_want(_lx_m, c[0], _lx_sp), c[1])), _lx_same[-1])
         _lx_got[_tz_on, _d] = tuple(
             np.array_equal(_lx_want(_lx_m, _lx_pub[0], _sp), _lx_pub[1]) for _sp in (_lx_sp, _lx_sp - 1.0, 0.0 * _lx_sp))
 R.check(
@@ -9037,7 +9039,16 @@ R.check("D2-s2-04: the pump never charges the buffer past its outlet, one zone o
 R.check("D2-s2-04: the batch twin walks the same buffer and books the same refusal, bit for bit", not _pf_bad, f"{_pf_bad}")
 R.check("D2-s2-04 null: with no outlet entered the tank passes 55 C, bit for bit the walk of one it never reaches",
         all(np.array_equal(w[None][i], w[200.0][i]) for w in _pf_rows.values() for i in (0, 1))
-        and all(float(w[None][0].max()) > _PF_OUTLET + 1.0 for w in _pf_rows.values()))
+        and all(float(w[None][0].max()) > _PF_OUTLET + 1.0 for k, w in _pf_rows.items() if k[1] != "combi"))
+_pf_user = {}
+for _pf_z in (False, True):
+    for _pf_top in (50.0, 60.0):
+        _pf_m = _pf_tm.ThermalModel(_pf_plant("pump outlet 55 C", two_zone_enabled=_pf_z, buffer_max_temp=70.0, pump_max_outlet_c=None,
+                                              dhw_enabled=True, dhw_combi_tank_enabled=True, dhw_setpoint=_pf_top))
+        _pf_user[_pf_z, _pf_top] = round(float(np.max(_pf_m.simulate_trajectory(
+            _pf_state(40.0), np.full(_PF_N, 4.0), _pf_tm.WeatherSeries(outdoor_temps=np.full(_PF_N, 0.0)))[4])), 6)
+R.check("a combi store with no outlet entered is charged by the pump to the user's hot-water limit and no further",
+        _pf_user == {(z, top): top for z in (False, True) for top in (50.0, 60.0)}, f"{_pf_user}")
 _pf_fire = {}
 for _pf_z in (False, True):
     _pf_m = _pf_tm.ThermalModel(_pf_plant("pump outlet 55 C", two_zone_enabled=_pf_z, buffer_max_temp=70.0))
