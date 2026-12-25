@@ -9,9 +9,13 @@ Command (repository root): PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r
 Null control: the ``steady`` cells, where no hot water is planned or made, count 0; the same tree twice moves 0 rows.
 Plan and pump are fixed per cell: what the solver does with the flag is not in here.
 """
+import os
+
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    os.environ.setdefault(_v, "1")
+
 import itertools
 import multiprocessing as mp
-import os
 import re
 import sys
 from types import SimpleNamespace as NS
