@@ -116,12 +116,14 @@ def curve_supply_temp(
     scale, so the curve tracks the house the model has learned rather than the
     one it was configured with.
 
+    On the nameplate emitters: the evidence moves neither the pump's fallback nor its bias.
+
     ``None`` for an unusable input rather than a number: a non-finite outdoor
     temperature must produce no sample, not a sample the clamp then absorbs.
     """
     if not np.isfinite(outdoor_temp) or not np.isfinite(indoor_target):
         return None
-    curve = float(model.flow_target_for_indoor(indoor_target, outdoor_temp))
+    curve = float(model.flow_target_for_indoor(indoor_target, outdoor_temp, nameplate=True))
     return curve if np.isfinite(curve) else None
 
 

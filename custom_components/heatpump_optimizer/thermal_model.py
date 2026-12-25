@@ -44,6 +44,7 @@ import numpy as np
 from . import const
 from . import cop_law
 from . import mixing_valve
+from .emitters import emitter_circuits, emitter_setup
 from .valve_store import (
     MeteredStep, SecondSource, SourceStep, buffer_capacity, buffer_loss_kw, combi_net_floored_kw, dhw_coil_debit,
     direct_excess_kw, direct_limits, floor_weighted_room, metered_step, single_valve_rates,
@@ -237,6 +238,17 @@ class ThermalParameters:
     # emitter UA out of the nameplate output so the throttled branch reproduces
     # today's delivery at the design point rather than inventing a new balance.
     emitter_design_delta_t: float = 15.0  # K
+    #: How far the house's tank moved its emitters from that nameplate figure (0) to the one sized
+    #: on its loss (1): ``emitter_evidence`` learns it, ``emitters.emitter_circuits`` spends it.
+    emitter_evidence: float = 0.0
+    #: The emitter answers as given; None: never answered, and no default stands in.
+    upper_floor_emitter: str | None = None
+    lower_floor_emitter: str | None = None
+    #: A wood furnace, and a second source on the flow or in a room, as set up.
+    wood_furnace: bool = False
+    second_source: bool = False
+    #: The plan's flow target is what the valve is written with.
+    valve_flow_written: bool = False
 
     def __post_init__(self) -> None:
         # Every construction path — ``from_config``, snapshots, tests — runs
@@ -1108,9 +1120,7 @@ class ThermalParameters:
         # an unknown string would silently fall through to the unthrottled
         # branch and the user would see no valve behaviour with no explanation.
         mode = config.get(const.CONF_MIXING_VALVE_MODE, mixing_valve.MODE_NONE)
-        values["mixing_valve_mode"] = (
-            mode if mode in mixing_valve.MODES else mixing_valve.MODE_NONE
-        )
+        values["mixing_valve_mode"] = mode if mode in mixing_valve.MODES else mixing_valve.MODE_NONE
         values["mixing_valve_target"] = parsed.mixing_valve_target
         values["buffer_max_temp"] = parsed.buffer_max_temperature
         values["comfort_ceiling"] = parsed.max_temperature
@@ -1130,33 +1140,19 @@ class ThermalParameters:
         values["wood_tank_configured"] = _on and bool(
             config.get(const.CONF_WOOD_TANK_TOP_ENTITY)
             or config.get(const.CONF_WOOD_TANK_BOTTOM_ENTITY))
-        if not _on:
-            values["wood_tank_volume"] = 0.0
-            values["dhw_wood_coil_enabled"] = False
-        else:
-            values["wood_tank_volume"] = parsed.wood_tank_volume
-            values["dhw_wood_coil_enabled"] = bool(config.get(
-                const.CONF_DHW_WOOD_COIL_ENABLED, const.DEFAULT_DHW_WOOD_COIL_ENABLED))
+        values["wood_tank_volume"] = parsed.wood_tank_volume if _on else 0.0
+        values["dhw_wood_coil_enabled"] = _on and bool(config.get(
+            const.CONF_DHW_WOOD_COIL_ENABLED, const.DEFAULT_DHW_WOOD_COIL_ENABLED))
         # The stored layout choice (v3.16.0). An unknown string is dropped
         # here rather than carried: the property would refuse it anyway,
         # and carrying it would make diagnostics show a key that does
         # nothing.
-        stored_layout = config.get(const.CONF_TOPOLOGY_LAYOUT)
-        values["topology_layout_override"] = (
-            str(stored_layout)
-            if stored_layout
-            and str(stored_layout)
-            in (
-                const.TOPOLOGY_NO_VALVE,
-                const.TOPOLOGY_SINGLE_TANK_VALVE,
-                const.TOPOLOGY_TWO_TANK_4WAY,
-                const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB,
-            )
-            else None
-        )
-
+        layout = str(config.get(const.CONF_TOPOLOGY_LAYOUT))
+        values["topology_layout_override"] = layout if layout in (
+            TOPOLOGY_NO_VALVE, TOPOLOGY_SINGLE_TANK_VALVE, TOPOLOGY_TWO_TANK_4WAY, TOPOLOGY_VALVE_UPPER_DIRECT_SLAB) else None
         values["two_zone_enabled"] = two_zone_from_config(config)
         values["zone_groups"] = parsed.zone_groups
+        values.update(emitter_setup(config))
         for key, allowed in PLUMBING_ANSWERS.items():
             values[key] = config.get(key) if config.get(key) in allowed else None
         values["pump_max_outlet_c"] = parsed.heat_pump_max_outlet_temp
@@ -2421,15 +2417,15 @@ def heat_per_cop_kw(params: ThermalParameters, electrical_power: Any, cop: Any =
 
 
 def pump_heat_now_kw(
-    model: ThermalModel, measured_kw: float | None, outdoor_c: float, power_kw: float | None,
+    model: ThermalModel, measured_kw: float | None, outdoor_c: float, power_kw: float | None, tank_c: float | None = None,
 ) -> float | None:
     """The pump's heat now, kW: the meter's where one reads it, else the
-    model's at the measured draw; None with neither."""
+    model's at the measured draw, into ``tank_c`` where given; None with neither."""
     if measured_kw is not None:
         return measured_kw
     if power_kw is None:
         return None
-    cop = model.compute_cop(outdoor_c, humidity=model.params.ambient_humidity)
+    cop = model.compute_cop(outdoor_c, humidity=model.params.ambient_humidity, flow_temp=tank_c)
     return float(delivered_heat_kw(model.params, cop, power_kw))
 
 
@@ -3105,24 +3101,20 @@ class ThermalModel:
 
         return u_wind
 
-    def flow_target_for_indoor(self, indoor_target: float, outdoor_temp: float) -> float:
+    def flow_target_for_indoor(self, indoor_target: float, outdoor_temp: float, *, nameplate: bool = False) -> float:
         """The flow temperature the valve curve implies for `indoor_target` (#398): the plant's
-        own behind a valve feeding the slab, at zero wind; else `flow_setpoint` on the house's loss."""
-        p = self.params
+        own behind a valve, at zero wind; else `flow_setpoint` on the house's loss.
+        ``nameplate``: whatever the emitters' evidence says."""
+        p = replace(self.params, emitter_evidence=0.0) if nameplate and self.params.emitter_evidence else self.params
         if p.nzone_active and p.mixing_valve_mode in mixing_valve.THROTTLING_MODES and not zone_bypasses_valve(p):
             return nzone_flow_set(p, zone_loss(self, [0.0], [0.0]), [outdoor_temp], [indoor_target])[0]
-        if p.mixing_valve_mode in mixing_valve.THROTTLING_MODES and not p.slab_fed_direct:
+        if p.mixing_valve_mode in mixing_valve.THROTTLING_MODES and not p.nzone_active:
             u, u_lower = self._zone_loss(0.0, 0.0) if p.two_zone_enabled else (
                 self.effective_heat_loss_coefficient(p.heat_loss_coefficient), 0.0)
             return valve_flow_set(p, indoor_target, outdoor_temp, u, valve_ua(p), u_lower)
-        heat_loss = self.effective_heat_loss_coefficient(p.house_heat_loss_base)
-        design_power = p.max_electrical_power * p.cop_nominal_floored
         return mixing_valve.flow_setpoint(
-            target_temp=indoor_target,
-            outdoor_temp=outdoor_temp,
-            heat_loss_coefficient=heat_loss,
-            emitter_ua=design_power / p.emitter_design_delta_t_floored,
-        )
+            target_temp=indoor_target, outdoor_temp=outdoor_temp,
+            heat_loss_coefficient=self.effective_heat_loss_coefficient(p.house_heat_loss_base), emitter_ua=valve_ua(p))
 
     def compute_solar_gain(self, solar_radiation: float) -> float:
         """Compute total solar heat gain in kW from solar radiation (W/m²).
@@ -3757,7 +3749,8 @@ class ThermalModel:
                 # branch of `_simulate_step_two_zone` builds, so the count
                 # matches the stiffness the step actually integrates.
                 ua = valve_ua(p) if ua_valve is None else ua_valve
-                ua_rad, ua_floor = p.radiator_power_fraction * ua, (1.0 - p.radiator_power_fraction) * ua
+                share = emitter_circuits(p).radiator_share
+                ua_rad, ua_floor = share * ua, (1.0 - share) * ua
                 buf_row = ua / (buffer_capacity(p) if c_buf is None else c_buf)
             worst = max(
                 (u_upper + p.inter_zone_transfer + ua_rad)
