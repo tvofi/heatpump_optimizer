@@ -6332,6 +6332,7 @@ for _rs_name, _rs_got, _rs_want in (
     ("a direct floor plant may share one sensor", _rs_run(), False),
     ("a direct two-zone floor plant may share one sensor", _rs_run(two_zone_enabled=True), False),
     ("a buffer store", _rs_run(**_RS_STORE), True),
+    ("a buffer store of exactly the smallest volume that counts", _rs_run(buffer_tank_volume=_rsc.BUFFER_STORE_MIN_VOLUME), True),
     ("a mixing valve", _rs_run(**_RS_VALVE), True),
     ("hot water", _rs_run(**_RS_DHW), True),
     ("null control: two sensors on a plant with all three", _rs_run(floor="sensor.floor", **_RS_STORE, **_RS_VALVE, **_RS_DHW), False),
