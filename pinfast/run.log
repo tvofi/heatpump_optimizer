@@ -109,3 +109,4 @@
 11:02:31 KILLED custom_components/heatpump_optimizer/duty_switch.py:930 GUARD_OFF by tests/features_actuation.py (107s): the solve's charge flag on an open run nothing reads as charging is True only on a running class in a mode that serves hot water, so the plan never holds the ru
 11:06:04 crash only custom_components/heatpump_optimizer/freq_control.py:277 GUARD_OFF under tests/features.py: TypeError: 'NoneType' object is not subscriptable
 11:08:08 KILLED custom_components/heatpump_optimizer/dhw_start.py:91 GUARD_OFF by tests/features.py (760s): D16-s1-02: a space step with no Heating option writes the tank set-point at tank 20 + hysteresis 5 = 25, below the gate value
+11:23:11 unchanged tests/features_plan.py: rc=0 failed=0 1016s
