@@ -71,3 +71,5 @@
 10:28:50 KILLED custom_components/heatpump_optimizer/duty_switch.py:865 RETURN_DEL by tests/typing_ruler.py (34s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 10:29:15 KILLED custom_components/heatpump_optimizer/duty_switch.py:887 RETURN_DEL by tests/typing_ruler.py (25s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 10:29:40 KILLED custom_components/heatpump_optimizer/duty_switch.py:905 RETURN_DEL by tests/typing_ruler.py (25s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+10:30:05 KILLED custom_components/heatpump_optimizer/pump_arbiter.py:1130 RETURN_DEL by tests/typing_ruler.py (25s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+10:30:10 KILLED custom_components/heatpump_optimizer/pump_arbiter.py:1135 RETURN_DEL by tests/typing_ruler.py (25s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
