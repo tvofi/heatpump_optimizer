@@ -1,0 +1,2 @@
+g3_narrow_mild_valve500 ship best_s 14.4 median_s 15.7 spread_s 1.4 objective ['57.5477652']
+g3_narrow_mild_valve500 no_lanes best_s 19.7 median_s 20.9 spread_s 3.9 objective ['57.5477652']

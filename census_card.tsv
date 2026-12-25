@@ -1,0 +1,2 @@
+kind	where	text	line	lines	state
+cond:ConditionalExpression	WhatIfPanel.html	draft.dhwMin === this.base.dhwMin && storedMin > ceiling	17448	1	new

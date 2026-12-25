@@ -1,0 +1,228 @@
+arm	row	obj_ship	obj_arm	null_spread	d_obj%	cost_ship	cost_arm	sav_ship	sav_arm	missKh_ship	missKh_arm	margin_ship	margin_arm	tank_ship	tank_arm	rows_ratio	hits
+combi_repair_as_tank	c_cycle_a	92.865	83.361	0.114	-10.23	53.25	39.94	-15.79	-6.22	0.93	1.29	2.04	2.04	60.0/60.0	60.0/60.0	1.00	repair_caps=1;cap_round=1
+combi_repair_as_tank	c_cycle_b	73.677	74.379	11.270	+0.95	33.98	34.53	-6.47	-6.93	1.67	1.68	2.14	2.14	60.0/60.0	60.0/60.0	1.10	repair_caps=1;cap_round=0
+combi_repair_as_tank	c_extreme_cold_max60	233.014	233.014	0.016	+0.00	206.70	206.70	23.91	23.91	175.15	175.15	0.46	0.46	38.4/38.4	38.4/38.4	0.67	repair_caps=1;cap_round=0
+combi_repair_as_tank	c_flat_mild_max50	75.806	75.572	0.002	-0.31	57.99	55.42	-11.22	-8.77	0.00	3.17	1.75	1.75	51.2/51.2	51.2/51.2	1.96	repair_caps=1;cap_round=3
+combi_repair_as_tank	c_narrow_mild_max50	85.845	86.591	3.963	+0.87	68.71	67.39	-4.56	-3.34	0.14	0.23	1.63	1.63	51.2/51.2	51.2/51.2	1.27	repair_caps=1;cap_round=3
+combi_repair_as_tank	c_over_limit	77.145	88.058	0.274	+14.15	34.37	49.24	-0.72	-9.88	0.89	0.89	2.04	2.04	55.0/55.0	55.0/55.0	0.22	repair_caps=1;cap_round=0
+combi_repair_as_tank	c_shoulder_max55	43.166	42.527	4.436	-1.48	25.51	24.05	-3.18	-1.72	0.00	0.15	1.88	1.88	55.0/55.0	55.0/55.0	1.88	repair_caps=1;cap_round=3
+combi_repair_as_tank	c_sine_0C_504l	21.882	21.864	0.044	-0.08	8.57	8.49	-1.53	-1.44	0.01	0.03	1.93	1.93	55.0/55.0	55.0/55.0	1.00	repair_caps=1;cap_round=1
+combi_repair_as_tank	c_typ_0C_cycledue_6kw	71.150	70.152	0.196	-1.40	59.11	56.37	-3.20	-1.37	9.89	11.43	0.65	0.65	55.0/55.0	55.0/55.0	1.72	repair_caps=1;cap_round=3
+combi_repair_as_tank	c_typ_0C_cycledue_max55	81.432	81.432	3.815	+0.00	65.59	65.59	-9.96	-9.96	21.28	21.28	1.84	1.84	56.4/56.4	56.4/56.4	1.00	repair_caps=1;cap_round=0
+combi_repair_as_tank	c_typ_0C_max55	64.545	64.227	1.749	-0.49	52.75	51.55	4.00	4.71	0.00	0.22	1.66	1.66	55.0/55.0	55.0/55.0	1.71	repair_caps=1;cap_round=2
+combi_repair_as_tank	c_typ_0C_max55_6kw	74.927	75.376	8.319	+0.60	58.41	58.83	-2.07	-2.41	0.00	0.16	1.64	1.64	55.0/55.0	55.0/55.0	1.72	repair_caps=1;cap_round=3
+combi_repair_as_tank	c_typ_m15_max40_smallrad	607.195	607.195	0.014	+0.00	156.78	156.78	11.16	11.16	0.86	0.86	-0.43	-0.43	47.5/47.5	47.5/47.5	1.00	repair_caps=1;cap_round=0
+combi_repair_as_tank	c_typ_mild_nobuffer_max60	36.766	36.766	0.098	+0.00	21.73	21.73	25.82	25.82	0.00	0.00	0.45	0.45	60.0/70.0	60.0/70.0	1.00	repair_caps=1;cap_round=0
+exchange20	c_extreme_cold_max60	233.006	233.006	0.016	+0.00	206.70	206.70	23.90	23.90	175.34	175.34	0.46	0.46	38.4/38.4	38.4/38.4	1.00	_combi_flux_exchange(reads _COMBI_EXCHANGE_ROUNDS)=14
+exchange20	c_flat_mild_max50	75.807	74.279	0.002	-2.02	57.44	56.94	-10.78	-10.13	0.00	0.01	1.75	1.75	51.2/51.2	51.2/51.2	0.50	_combi_flux_exchange(reads _COMBI_EXCHANGE_ROUNDS)=4
+exchange20	c_narrow_mild_max50	87.827	88.183	3.963	+0.41	71.88	72.06	-7.65	-7.83	0.01	0.01	1.75	1.75	51.2/51.2	51.2/51.2	1.14	_combi_flux_exchange(reads _COMBI_EXCHANGE_ROUNDS)=7
+exchange20	c_shoulder_max55	45.383	45.383	4.436	+0.00	26.16	26.16	-3.83	-3.83	0.00	0.00	1.98	1.98	55.0/55.0	55.0/55.0	1.00	_combi_flux_exchange(reads _COMBI_EXCHANGE_ROUNDS)=12
+exchange20	c_sine_0C_504l	21.904	21.904	0.044	+0.00	8.57	8.57	-1.53	-1.53	0.01	0.01	1.93	1.93	55.0/55.0	55.0/55.0	1.00	_combi_flux_exchange(reads _COMBI_EXCHANGE_ROUNDS)=13
+exchange20	c_typ_0C_cycledue_6kw	71.052	71.052	0.196	+0.00	58.97	58.97	-3.06	-3.06	9.89	9.89	0.64	0.64	55.0/55.0	55.0/55.0	1.00	_combi_flux_exchange(reads _COMBI_EXCHANGE_ROUNDS)=14
+exchange20	c_typ_0C_cycledue_max55	83.339	83.339	3.815	+0.00	66.82	66.82	-10.66	-10.66	18.33	18.33	1.93	1.93	56.4/56.4	56.4/56.4	1.00	_combi_flux_exchange(reads _COMBI_EXCHANGE_ROUNDS)=8
+exchange20	c_typ_0C_max55	65.419	65.419	1.749	+0.00	52.84	52.84	3.91	3.91	0.00	0.00	1.74	1.74	55.0/55.0	55.0/55.0	1.00	_combi_flux_exchange(reads _COMBI_EXCHANGE_ROUNDS)=12
+exchange20	c_typ_0C_max55_6kw	79.087	79.087	8.319	+0.00	58.86	58.86	-2.38	-2.38	0.00	0.00	2.23	2.23	55.0/55.0	55.0/55.0	1.00	_combi_flux_exchange(reads _COMBI_EXCHANGE_ROUNDS)=13
+exchange20	c_typ_m15_max40_smallrad	607.188	607.188	0.014	+0.00	156.76	156.76	11.18	11.18	0.86	0.86	-0.43	-0.43	47.4/47.4	47.4/47.4	1.00	_combi_flux_exchange(reads _COMBI_EXCHANGE_ROUNDS)=8
+exchange20	c_typ_mild_nobuffer_max60	36.717	36.717	0.098	+0.00	22.03	22.03	25.71	25.71	0.00	0.00	0.49	0.49	60.0/70.0	60.0/70.0	1.00	_combi_flux_exchange(reads _COMBI_EXCHANGE_ROUNDS)=0
+exchange4	c_cycle_a	92.865	83.361	0.114	-10.23	53.25	39.94	-15.79	-6.22	0.93	1.29	2.04	2.04	60.0/60.0	60.0/60.0	1.54	_combi_flux_exchange(reads _COMBI_EXCHANGE_ROUNDS)=16
+exchange4	c_cycle_b	73.677	73.171	11.270	-0.69	33.98	33.60	-6.47	-6.15	1.67	1.67	2.14	2.14	60.0/60.0	60.0/60.0	0.94	_combi_flux_exchange(reads _COMBI_EXCHANGE_ROUNDS)=10
+exchange4	c_extreme_cold_max60	233.014	233.014	0.016	+0.00	206.70	206.70	23.91	23.91	175.15	175.15	0.46	0.46	38.4/38.4	38.4/38.4	1.00	_combi_flux_exchange(reads _COMBI_EXCHANGE_ROUNDS)=14
+exchange4	c_flat_mild_max50	75.806	75.806	0.002	+0.00	57.99	58.03	-11.22	-11.25	0.00	0.00	1.75	1.75	51.2/51.2	51.2/51.2	0.82	_combi_flux_exchange(reads _COMBI_EXCHANGE_ROUNDS)=9
+exchange4	c_narrow_mild_max50	85.845	85.949	3.963	+0.12	68.71	68.44	-4.56	-4.38	0.14	0.10	1.63	1.63	51.2/51.2	51.2/51.2	0.75	_combi_flux_exchange(reads _COMBI_EXCHANGE_ROUNDS)=7
+exchange4	c_over_limit	77.145	80.273	0.274	+4.05	34.37	36.88	-0.72	-1.98	0.89	0.89	2.04	2.04	55.0/55.0	55.0/55.0	0.87	_combi_flux_exchange(reads _COMBI_EXCHANGE_ROUNDS)=12
+exchange4	c_shoulder_max55	43.166	75.481	4.436	+74.86	25.51	25.40	-3.18	-3.08	0.00	0.00	1.88	1.99	55.0/55.0	55.0/55.0	1.29	_combi_flux_exchange(reads _COMBI_EXCHANGE_ROUNDS)=13
+exchange4	c_sine_0C_504l	21.882	18.760	0.044	-14.27	8.57	8.33	-1.53	-1.28	0.01	0.00	1.93	1.93	55.0/55.0	55.0/55.0	1.27	_combi_flux_exchange(reads _COMBI_EXCHANGE_ROUNDS)=13
+exchange4	c_typ_0C_cycledue_6kw	71.150	71.031	0.196	-0.17	59.11	58.96	-3.20	-3.05	9.89	9.89	0.65	0.65	55.0/55.0	55.0/55.0	1.03	_combi_flux_exchange(reads _COMBI_EXCHANGE_ROUNDS)=14
+exchange4	c_typ_0C_cycledue_max55	81.432	62.840	3.815	-22.83	65.59	50.71	-9.96	5.67	21.28	25.22	1.84	1.82	56.4/56.4	55.0/55.0	1.89	_combi_flux_exchange(reads _COMBI_EXCHANGE_ROUNDS)=14
+exchange4	c_typ_0C_max55	64.545	64.558	1.749	+0.02	52.75	52.71	4.00	4.04	0.00	0.00	1.66	1.66	55.0/55.0	55.0/55.0	0.92	_combi_flux_exchange(reads _COMBI_EXCHANGE_ROUNDS)=12
+exchange4	c_typ_0C_max55_6kw	74.927	78.453	8.319	+4.71	58.41	57.17	-2.07	-0.85	0.00	0.01	1.64	2.23	55.0/55.0	55.0/55.0	0.89	_combi_flux_exchange(reads _COMBI_EXCHANGE_ROUNDS)=13
+exchange4	c_typ_m15_max40_smallrad	607.195	607.195	0.014	+0.00	156.78	156.78	11.16	11.16	0.86	0.86	-0.43	-0.43	47.5/47.5	47.5/47.5	1.00	_combi_flux_exchange(reads _COMBI_EXCHANGE_ROUNDS)=8
+exchange4	c_typ_mild_nobuffer_max60	36.766	36.766	0.098	+0.00	21.73	21.73	25.82	25.82	0.00	0.00	0.45	0.45	60.0/70.0	60.0/70.0	1.00	_combi_flux_exchange(reads _COMBI_EXCHANGE_ROUNDS)=0
+floors_use_group	t_extreme_cold_valve750	128.339	128.442	0.016	+0.08	66.29	65.86	149.78	149.65	0.00	0.00	-0.00	0.00	0.0/36.6	0.0/36.6	1.32	_with_continuation=1
+floors_use_group	t_flat_mild	41.499	41.491	0.035	-0.02	35.12	35.22	8.23	8.09	0.00	0.00	0.55	0.87	0.0/35.0	0.0/35.0	1.30	_with_continuation=1
+floors_use_group	t_narrow_mild_valve750	71.138	71.138	0.001	+0.00	29.66	29.50	14.24	14.27	0.00	0.00	0.48	0.46	0.0/33.3	0.0/33.3	1.41	_with_continuation=1
+floors_use_group	t_shoulder	6.886	6.880	0.013	-0.08	5.37	5.30	8.28	8.24	0.00	0.00	3.08	3.02	0.0/35.0	0.0/35.0	1.25	_with_continuation=1
+floors_use_group	t_typ_cold	77.415	77.721	0.024	+0.40	57.49	58.09	63.83	63.39	0.00	0.00	0.00	-0.00	0.0/35.0	0.0/35.0	1.11	_with_continuation=1
+floors_use_group	t_typ_cold_captariff	130.754	129.971	1.074	-0.60	82.84	85.74	36.04	32.95	0.00	0.00	-0.01	-0.00	0.0/35.0	0.0/35.0	1.57	_with_continuation=1
+groups_use_corner	g2_direct_typ_cold	62.369	61.708	0.340	-1.06	53.65	52.67	36.75	37.60	0.00	0.00	0.00	-0.00	0.0/35.0	0.0/35.0	0.78	_with_group_continuation=1
+groups_use_corner	g2_slab_flat_mild	37.099	37.026	0.016	-0.20	23.96	23.86	6.04	6.10	0.00	0.00	0.00	0.00	0.0/35.0	0.0/35.0	0.89	_with_group_continuation=1
+groups_use_corner	g3_narrow_mild_valve500	57.620	57.005	0.168	-1.07	25.10	24.59	10.95	11.47	0.00	0.00	0.00	-0.00	0.0/32.1	0.0/34.0	0.82	_with_group_continuation=1
+groups_use_corner	g4_shoulder	27.761	27.726	0.053	-0.13	0.53	0.53	3.75	3.75	0.00	0.00	-0.00	-0.00	0.0/35.0	0.0/35.0	0.83	_with_group_continuation=1
+level_reference	g2_direct_typ_cold	62.369	62.369	0.340	+0.00	53.65	53.65	36.75	37.05	0.00	0.00	0.00	0.00	0.0/35.0	0.0/35.0	1.00	_thermostat_held_state=2
+level_reference	g2_slab_flat_mild	37.099	37.099	0.016	+0.00	23.96	23.96	6.04	7.01	0.00	0.00	0.00	0.00	0.0/35.0	0.0/35.0	1.00	_thermostat_held_state=2
+level_reference	g3_narrow_mild_valve500	57.620	57.620	0.168	+0.00	25.10	25.10	10.95	10.55	0.00	0.00	0.00	0.00	0.0/32.1	0.0/32.1	1.00	_thermostat_held_state=2
+level_reference	g4_shoulder	27.761	27.761	0.053	+0.00	0.53	0.53	3.75	4.70	0.00	0.00	-0.00	-0.00	0.0/35.0	0.0/35.0	1.00	_thermostat_held_state=2
+level_reference	t_extreme_cold_valve750	128.339	128.339	0.016	+0.00	66.29	66.29	149.78	153.32	0.00	0.00	-0.00	-0.00	0.0/36.6	0.0/36.6	1.00	_thermostat_held_state=2
+level_reference	t_flat_mild	41.499	41.499	0.035	+0.00	35.12	35.12	8.23	7.93	0.00	0.00	0.55	0.55	0.0/35.0	0.0/35.0	1.00	_thermostat_held_state=2
+level_reference	t_narrow_mild_valve750	71.138	71.138	0.001	+0.00	29.66	29.66	14.24	14.27	0.00	0.00	0.48	0.48	0.0/33.3	0.0/33.3	1.00	_thermostat_held_state=2
+level_reference	t_shoulder	6.886	6.886	0.013	+0.00	5.37	5.37	8.28	8.08	0.00	0.00	3.08	3.08	0.0/35.0	0.0/35.0	1.00	_thermostat_held_state=2
+level_reference	t_typ_cold	77.415	77.415	0.024	+0.00	57.49	57.49	63.83	63.93	0.00	0.00	0.00	0.00	0.0/35.0	0.0/35.0	1.00	_thermostat_held_state=2
+level_reference	t_typ_cold_captariff	130.754	130.754	1.074	+0.00	82.84	82.84	36.04	36.15	0.00	0.00	-0.01	-0.01	0.0/35.0	0.0/35.0	1.00	_thermostat_held_state=2
+no_corner_rounding	t_extreme_cold_valve750	128.339	128.931	0.016	+0.46	66.29	66.40	149.78	149.00	0.00	0.00	-0.00	0.00	0.0/36.6	0.0/35.9	0.98	_with_continuation=1
+no_corner_rounding	t_flat_mild	41.499	41.504	0.035	+0.01	35.12	35.18	8.23	8.21	0.00	0.00	0.55	0.62	0.0/35.0	0.0/35.0	1.05	_with_continuation=1
+no_corner_rounding	t_narrow_mild_valve750	71.138	71.139	0.001	+0.00	29.66	29.47	14.24	14.27	0.00	0.00	0.48	0.46	0.0/33.3	0.0/33.3	1.06	_with_continuation=1
+no_corner_rounding	t_shoulder	6.886	6.882	0.013	-0.06	5.37	5.38	8.28	8.27	0.00	0.00	3.08	3.07	0.0/35.0	0.0/35.0	1.04	_with_continuation=1
+no_corner_rounding	t_typ_cold	77.415	78.073	0.024	+0.85	57.49	58.58	63.83	62.93	0.00	0.00	0.00	0.00	0.0/35.0	0.0/35.0	0.89	_with_continuation=1
+no_corner_rounding	t_typ_cold_captariff	130.754	131.193	1.074	+0.34	82.84	81.63	36.04	37.56	0.00	0.00	-0.01	-0.00	0.0/35.0	0.0/35.0	1.09	_with_continuation=1
+no_cycle_room	c_cycle_a	92.865	90.334	0.114	-2.73	53.25	46.74	-15.79	-13.03	0.93	8.15	2.04	2.04	60.0/60.0	57.8/57.8	0.63	_combi_step_net_kw=5472;combi_dhw_net_kw=5088
+no_cycle_room	c_cycle_b	73.677	81.278	11.270	+10.32	33.98	41.49	-6.47	-14.06	1.67	3.75	2.14	2.14	60.0/60.0	58.2/58.2	0.24	_combi_step_net_kw=4224;combi_dhw_net_kw=3744
+no_cycle_room	c_extreme_cold_max60	233.014	233.014	0.016	+0.00	206.70	206.70	23.91	23.91	175.15	175.15	0.46	0.46	38.4/38.4	38.4/38.4	1.00	_combi_step_net_kw=21312;combi_dhw_net_kw=21120
+no_cycle_room	c_flat_mild_max50	75.806	75.806	0.002	+0.00	57.99	57.99	-11.22	-11.22	0.00	0.00	1.75	1.75	51.2/51.2	51.2/51.2	1.00	_combi_step_net_kw=10656;combi_dhw_net_kw=9792
+no_cycle_room	c_narrow_mild_max50	85.845	85.845	3.963	+0.00	68.71	68.71	-4.56	-4.56	0.14	0.14	1.63	1.63	51.2/51.2	51.2/51.2	1.00	_combi_step_net_kw=16224;combi_dhw_net_kw=14208
+no_cycle_room	c_over_limit	77.145	77.145	0.274	+0.00	34.37	34.37	-0.72	-0.72	0.89	0.89	2.04	2.04	55.0/55.0	55.0/55.0	1.00	_combi_step_net_kw=14304;combi_dhw_net_kw=12672
+no_cycle_room	c_shoulder_max55	43.166	43.166	4.436	+0.00	25.51	25.51	-3.18	-3.18	0.00	0.00	1.88	1.88	55.0/55.0	55.0/55.0	1.00	_combi_step_net_kw=15456;combi_dhw_net_kw=13056
+no_cycle_room	c_sine_0C_504l	21.882	21.882	0.044	+0.00	8.57	8.57	-1.53	-1.53	0.01	0.01	1.93	1.93	55.0/55.0	55.0/55.0	1.00	_combi_step_net_kw=15552;combi_dhw_net_kw=14496
+no_cycle_room	c_typ_0C_cycledue_6kw	71.150	71.140	0.196	-0.01	59.11	59.11	-3.20	-3.20	9.89	9.88	0.65	0.65	55.0/55.0	55.0/55.0	1.00	_combi_step_net_kw=14976;combi_dhw_net_kw=13536
+no_cycle_room	c_typ_0C_cycledue_max55	81.432	81.432	3.815	+0.00	65.59	65.59	-9.96	-9.96	21.28	21.28	1.84	1.84	56.4/56.4	56.4/56.4	1.00	_combi_step_net_kw=11904;combi_dhw_net_kw=8256
+no_cycle_room	c_typ_0C_max55	64.545	64.545	1.749	+0.00	52.75	52.75	4.00	4.00	0.00	0.00	1.66	1.66	55.0/55.0	55.0/55.0	1.00	_combi_step_net_kw=14016;combi_dhw_net_kw=11712
+no_cycle_room	c_typ_0C_max55_6kw	74.927	74.927	8.319	+0.00	58.41	58.41	-2.07	-2.07	0.00	0.00	1.64	1.64	55.0/55.0	55.0/55.0	1.00	_combi_step_net_kw=15552;combi_dhw_net_kw=13248
+no_cycle_room	c_typ_m15_max40_smallrad	607.195	607.195	0.014	+0.00	156.78	156.78	11.16	11.16	0.86	0.86	-0.43	-0.43	47.5/47.5	47.5/47.5	1.00	_combi_step_net_kw=6528;combi_dhw_net_kw=6144
+no_cycle_room	c_typ_mild_nobuffer_max60	36.766	36.766	0.098	+0.00	21.73	21.73	25.82	25.82	0.00	0.00	0.45	0.45	60.0/70.0	60.0/70.0	1.00	_combi_step_net_kw=0;combi_dhw_net_kw=0
+no_group_continuation	g2_direct_typ_cold	62.369	63.068	0.340	+1.12	53.65	53.83	36.75	36.15	0.00	0.00	0.00	0.00	0.0/35.0	0.0/35.0	0.77	_with_group_continuation=1
+no_group_continuation	g2_slab_flat_mild	37.099	37.102	0.016	+0.01	23.96	24.01	6.04	5.95	0.00	0.00	0.00	0.00	0.0/35.0	0.0/35.0	1.07	_with_group_continuation=1
+no_group_continuation	g3_narrow_mild_valve500	57.620	58.272	0.168	+1.13	25.10	25.56	10.95	10.48	0.00	0.00	0.00	-0.00	0.0/32.1	0.0/32.8	0.78	_with_group_continuation=1
+no_group_continuation	g4_shoulder	27.761	27.908	0.053	+0.53	0.53	0.53	3.75	3.77	0.00	0.00	-0.00	-0.00	0.0/35.0	0.0/35.0	0.66	_with_group_continuation=1
+no_held_at_limit	c_cycle_a	92.865	92.865	0.114	+0.00	53.25	53.25	-15.79	-15.79	0.93	0.93	2.04	2.04	60.0/60.0	60.0/60.0	1.00	_held_at_limit=20
+no_held_at_limit	c_cycle_b	73.677	73.677	11.270	+0.00	33.98	33.98	-6.47	-6.47	1.67	1.67	2.14	2.14	60.0/60.0	60.0/60.0	1.00	_held_at_limit=20
+no_held_at_limit	c_extreme_cold_max60	233.014	233.014	0.016	+0.00	206.70	206.70	23.91	23.91	175.15	175.15	0.46	0.46	38.4/38.4	38.4/38.4	1.00	_held_at_limit=28
+no_held_at_limit	c_flat_mild_max50	75.806	75.893	0.002	+0.11	57.99	58.07	-11.22	-11.30	0.00	0.00	1.75	1.75	51.2/51.2	51.4/51.4	1.03	_held_at_limit=18
+no_held_at_limit	c_narrow_mild_max50	85.845	87.224	3.963	+1.61	68.71	72.35	-4.56	-8.13	0.14	0.00	1.63	1.63	51.2/51.2	53.0/53.0	1.20	_held_at_limit=24
+no_held_at_limit	c_over_limit	77.145	77.441	0.274	+0.38	34.37	34.68	-0.72	-1.08	0.89	0.89	2.04	2.04	55.0/55.0	58.3/58.3	0.98	_held_at_limit=24
+no_held_at_limit	c_shoulder_max55	43.166	43.700	4.436	+1.24	25.51	26.14	-3.18	-3.81	0.00	0.00	1.88	1.88	55.0/55.0	60.0/60.0	0.80	_held_at_limit=24
+no_held_at_limit	c_sine_0C_504l	21.882	21.931	0.044	+0.22	8.57	8.62	-1.53	-1.58	0.01	0.01	1.93	1.93	55.0/55.0	55.2/55.2	1.11	_held_at_limit=26
+no_held_at_limit	c_typ_0C_cycledue_6kw	71.150	71.750	0.196	+0.84	59.11	59.75	-3.20	-3.84	9.89	9.87	0.65	0.73	55.0/55.0	57.7/57.7	0.92	_held_at_limit=28
+no_held_at_limit	c_typ_0C_cycledue_max55	81.432	81.484	3.815	+0.06	65.59	65.67	-9.96	-10.03	21.28	22.55	1.84	1.84	56.4/56.4	56.5/56.5	1.07	_held_at_limit=16
+no_held_at_limit	c_typ_0C_max55	64.545	64.509	1.749	-0.06	52.75	52.71	4.00	4.04	0.00	0.00	1.66	1.66	55.0/55.0	55.3/55.3	0.86	_held_at_limit=24
+no_held_at_limit	c_typ_0C_max55_6kw	74.927	74.697	8.319	-0.31	58.41	58.18	-2.07	-1.84	0.00	0.00	1.64	1.64	55.0/55.0	56.0/56.0	0.87	_held_at_limit=26
+no_held_at_limit	c_typ_m15_max40_smallrad	607.195	607.195	0.014	+0.00	156.78	156.78	11.16	11.16	0.86	0.86	-0.43	-0.43	47.5/47.5	47.5/47.5	1.00	_held_at_limit=16
+no_held_at_limit	c_typ_mild_nobuffer_max60	36.766	36.766	0.098	+0.00	21.73	21.73	25.82	25.82	0.00	0.00	0.45	0.45	60.0/70.0	60.0/70.0	1.00	_held_at_limit=0
+no_quieten	c_cycle_a	92.865	92.865	0.114	+0.00	53.25	53.25	-15.79	-15.79	0.93	0.93	2.04	2.04	60.0/60.0	60.0/60.0	0.99	off_after_charges=3
+no_quieten	c_cycle_b	73.677	73.677	11.270	+0.00	33.98	33.98	-6.47	-6.47	1.67	1.67	2.14	2.14	60.0/60.0	60.0/60.0	0.92	off_after_charges=3
+no_quieten	c_extreme_cold_max60	233.014	233.014	0.016	+0.00	206.70	206.70	23.91	23.91	175.15	175.15	0.46	0.46	38.4/38.4	38.4/38.4	0.67	off_after_charges=1
+no_quieten	c_flat_mild_max50	75.806	75.806	0.002	+0.00	57.99	57.99	-11.22	-11.22	0.00	0.00	1.75	1.75	51.2/51.2	51.2/51.2	0.93	off_after_charges=3
+no_quieten	c_narrow_mild_max50	85.845	85.854	3.963	+0.01	68.71	70.73	-4.56	-6.58	0.14	0.10	1.63	1.63	51.2/51.2	51.2/51.2	0.98	off_after_charges=1
+no_quieten	c_over_limit	77.145	88.058	0.274	+14.15	34.37	49.24	-0.72	-9.88	0.89	0.89	2.04	2.04	55.0/55.0	55.0/55.0	0.22	off_after_charges=1
+no_quieten	c_shoulder_max55	43.166	43.166	4.436	+0.00	25.51	25.51	-3.18	-3.18	0.00	0.00	1.88	1.88	55.0/55.0	55.0/55.0	0.85	off_after_charges=3
+no_quieten	c_sine_0C_504l	21.882	21.859	0.044	-0.11	8.57	8.55	-1.53	-1.50	0.01	0.01	1.93	1.93	55.0/55.0	55.0/55.0	0.81	off_after_charges=1
+no_quieten	c_typ_0C_cycledue_6kw	71.150	71.150	0.196	+0.00	59.11	59.11	-3.20	-3.20	9.89	9.89	0.65	0.65	55.0/55.0	55.0/55.0	0.93	off_after_charges=3
+no_quieten	c_typ_0C_cycledue_max55	81.432	81.432	3.815	+0.00	65.59	65.59	-9.96	-9.96	21.28	21.28	1.84	1.84	56.4/56.4	56.4/56.4	1.00	off_after_charges=0
+no_quieten	c_typ_0C_max55	64.545	64.545	1.749	+0.00	52.75	52.75	4.00	4.00	0.00	0.00	1.66	1.66	55.0/55.0	55.0/55.0	0.85	off_after_charges=3
+no_quieten	c_typ_0C_max55_6kw	74.927	74.927	8.319	+0.00	58.41	58.41	-2.07	-2.07	0.00	0.00	1.64	1.64	55.0/55.0	55.0/55.0	0.90	off_after_charges=3
+no_quieten	c_typ_m15_max40_smallrad	607.195	607.195	0.014	+0.00	156.78	156.78	11.16	11.16	0.86	0.86	-0.43	-0.43	47.5/47.5	47.5/47.5	1.00	off_after_charges=0
+no_quieten	c_typ_mild_nobuffer_max60	36.766	36.766	0.098	+0.00	21.73	21.73	25.82	25.82	0.00	0.00	0.45	0.45	60.0/70.0	60.0/70.0	1.00	off_after_charges=0
+no_serving	c_extreme_cold_max60	233.014	218.034	0.016	-6.43	206.70	187.59	23.91	38.82	175.15	185.42	0.46	0.46	38.4/38.4	38.2/38.2	0.34	_served_arm=1;_store_short=167
+no_serving	c_flat_mild_max50	75.806	72.325	0.002	-4.59	57.99	58.44	-11.22	-11.66	0.00	65.89	1.75	1.18	51.2/51.2	51.2/51.2	1.14	_served_arm=4;_store_short=1251
+no_serving	c_narrow_mild_max50	85.845	90.099	3.963	+4.95	68.71	70.65	-4.56	-8.57	0.14	48.84	1.63	1.28	51.2/51.2	49.8/49.8	0.51	_served_arm=2;_store_short=460
+no_serving	c_shoulder_max55	43.166	109.348	4.436	+153.32	25.51	30.46	-3.18	-8.14	0.00	11.96	1.88	2.00	55.0/55.0	53.8/53.8	0.15	_served_arm=1;_store_short=129
+no_serving	c_sine_0C_504l	21.882	23.366	0.044	+6.78	8.57	9.76	-1.53	-2.71	0.01	11.56	1.93	1.93	55.0/55.0	55.0/55.0	0.73	_served_arm=3;_store_short=559
+no_serving	c_typ_0C_cycledue_6kw	71.150	93.395	0.196	+31.27	59.11	71.49	-3.20	-15.18	9.89	38.03	0.65	2.23	55.0/55.0	54.3/54.3	0.41	_served_arm=1;_store_short=294
+no_serving	c_typ_0C_cycledue_max55	81.432	96.684	3.815	+18.73	65.59	81.04	-9.96	-24.45	21.28	34.00	1.84	1.93	56.4/56.4	55.0/55.0	0.30	_served_arm=1;_store_short=238
+no_serving	c_typ_0C_max55	64.545	87.001	1.749	+34.79	52.75	70.48	4.00	-14.33	0.00	16.17	1.66	1.93	55.0/55.0	54.6/54.6	0.35	_served_arm=2;_store_short=575
+no_serving	c_typ_0C_max55_6kw	74.927	90.328	8.319	+20.56	58.41	73.30	-2.07	-16.57	0.00	9.39	1.64	1.84	55.0/55.0	55.0/55.0	0.90	_served_arm=5;_store_short=1295
+no_serving	c_typ_m15_max40_smallrad	607.195	607.195	0.014	+0.00	156.78	156.78	11.16	11.16	0.86	0.86	-0.43	-0.43	47.5/47.5	47.5/47.5	0.90	_served_arm=2;_store_short=394
+no_serving	c_typ_mild_nobuffer_max60	36.766	36.766	0.098	+0.00	21.73	21.73	25.82	25.82	0.00	0.00	0.45	0.45	60.0/70.0	60.0/70.0	1.00	_served_arm=1;_store_short=375
+no_space_stop	c_extreme_cold_max60	233.014	233.014	0.016	+0.00	206.70	206.70	23.91	23.91	175.15	175.15	0.46	0.46	38.4/38.4	38.4/38.4	1.00	pump_heat_stop_c=100608;buffer_store_max_c=0
+no_space_stop	c_flat_mild_max50	75.806	74.963	0.002	-1.11	57.99	57.71	-11.22	-10.81	0.00	0.00	1.75	1.75	51.2/51.2	69.7/69.7	0.47	pump_heat_stop_c=66948;buffer_store_max_c=62
+no_space_stop	c_narrow_mild_max50	85.845	89.950	3.963	+4.78	68.71	71.57	-4.56	-7.52	0.14	0.00	1.63	1.63	51.2/51.2	61.1/61.1	0.54	pump_heat_stop_c=98791;buffer_store_max_c=6
+no_space_stop	c_shoulder_max55	43.166	75.145	4.436	+74.08	25.51	27.01	-3.18	-3.97	0.00	0.00	1.88	1.89	55.0/55.0	69.2/69.2	1.01	pump_heat_stop_c=143242;buffer_store_max_c=140
+no_space_stop	c_sine_0C_504l	21.882	18.494	0.044	-15.48	8.57	7.95	-1.53	-0.90	0.01	0.01	1.93	1.93	55.0/55.0	70.0/70.0	0.76	pump_heat_stop_c=109198;buffer_store_max_c=119
+no_space_stop	c_typ_0C_cycledue_6kw	71.150	63.208	0.196	-11.16	59.11	51.06	-3.20	5.11	9.89	9.86	0.65	0.81	55.0/55.0	70.0/70.0	1.27	pump_heat_stop_c=383909;buffer_store_max_c=175
+no_space_stop	c_typ_0C_cycledue_max55	81.432	81.622	3.815	+0.23	65.59	65.77	-9.96	-10.04	21.28	20.80	1.84	1.86	56.4/56.4	56.4/56.4	0.67	pump_heat_stop_c=106842;buffer_store_max_c=92
+no_space_stop	c_typ_0C_max55	64.545	60.529	1.749	-6.22	52.75	49.10	4.00	7.47	0.00	0.00	1.66	1.28	55.0/55.0	70.0/70.0	0.21	pump_heat_stop_c=62653;buffer_store_max_c=70
+no_space_stop	c_typ_0C_max55_6kw	74.927	75.081	8.319	+0.21	58.41	64.90	-2.07	-6.89	0.00	0.01	1.64	1.11	55.0/55.0	68.6/68.6	0.20	pump_heat_stop_c=40175;buffer_store_max_c=0
+no_space_stop	c_typ_m15_max40_smallrad	607.195	607.195	0.014	+0.00	156.78	156.78	11.16	11.16	0.86	0.86	-0.43	-0.43	47.5/47.5	47.5/47.5	0.85	pump_heat_stop_c=58368;buffer_store_max_c=0
+no_space_stop	c_typ_mild_nobuffer_max60	36.766	36.766	0.098	+0.00	21.73	21.73	25.82	25.82	0.00	0.00	0.45	0.45	60.0/70.0	60.0/70.0	1.00	pump_heat_stop_c=181920;buffer_store_max_c=0
+no_start_anchor	g2_direct_typ_cold	62.369	62.300	0.340	-0.11	53.65	53.64	36.75	36.80	0.00	0.00	0.00	-0.00	0.0/35.0	0.0/35.0	1.01	_start_anchor=1
+no_start_anchor	g2_slab_flat_mild	37.099	37.091	0.016	-0.02	23.96	23.93	6.04	6.06	0.00	0.00	0.00	-0.00	0.0/35.0	0.0/35.0	1.02	_start_anchor=1
+no_start_anchor	g3_narrow_mild_valve500	57.620	57.654	0.168	+0.06	25.10	25.21	10.95	10.88	0.00	0.00	0.00	0.00	0.0/32.1	0.0/32.1	0.91	_start_anchor=1
+no_start_anchor	g4_shoulder	27.761	27.766	0.053	+0.02	0.53	0.53	3.75	3.76	0.00	0.00	-0.00	0.00	0.0/35.0	0.0/35.0	1.05	_start_anchor=1
+no_start_anchor	t_extreme_cold_valve750	128.339	128.333	0.016	-0.00	66.29	66.27	149.78	149.78	0.00	0.00	-0.00	-0.00	0.0/36.6	0.0/36.7	0.96	_start_anchor=1
+no_start_anchor	t_flat_mild	41.499	41.488	0.035	-0.03	35.12	35.24	8.23	8.11	0.00	0.00	0.55	0.77	0.0/35.0	0.0/35.0	0.94	_start_anchor=1
+no_start_anchor	t_narrow_mild_valve750	71.138	71.138	0.001	+0.00	29.66	29.62	14.24	14.25	0.00	0.00	0.48	0.47	0.0/33.3	0.0/33.3	1.05	_start_anchor=1
+no_start_anchor	t_shoulder	6.886	6.882	0.013	-0.05	5.37	5.37	8.28	8.28	0.00	0.00	3.08	3.09	0.0/35.0	0.0/35.0	0.98	_start_anchor=1
+no_start_anchor	t_typ_cold	77.415	77.413	0.024	-0.00	57.49	57.64	63.83	63.78	0.00	0.00	0.00	0.00	0.0/35.0	0.0/35.0	1.00	_start_anchor=1
+no_start_anchor	t_typ_cold_captariff	130.754	131.735	1.074	+0.75	82.84	84.67	36.04	34.10	0.00	0.00	-0.01	-0.00	0.0/35.0	0.0/35.0	0.97	_start_anchor=1
+no_tap_need	c_extreme_cold_max60	233.014	233.014	0.016	+0.00	206.70	206.70	23.91	23.91	175.15	175.15	0.46	0.46	38.4/38.4	38.4/38.4	1.00	dhw_everyday_max_c=137357
+no_tap_need	c_flat_mild_max50	75.806	74.850	0.002	-1.26	57.99	55.32	-11.22	-8.66	0.00	10.59	1.75	1.75	51.2/51.2	50.0/50.0	1.11	dhw_everyday_max_c=203425
+no_tap_need	c_narrow_mild_max50	85.845	85.880	3.963	+0.04	68.71	70.89	-4.56	-6.64	0.14	10.59	1.63	1.63	51.2/51.2	50.0/50.0	1.48	dhw_everyday_max_c=272765
+no_tap_need	c_shoulder_max55	43.166	43.166	4.436	+0.00	25.51	25.51	-3.18	-3.18	0.00	0.00	1.88	1.88	55.0/55.0	55.0/55.0	1.00	dhw_everyday_max_c=260483
+no_tap_need	c_sine_0C_504l	21.882	21.882	0.044	+0.00	8.57	8.57	-1.53	-1.53	0.01	0.01	1.93	1.93	55.0/55.0	55.0/55.0	1.00	dhw_everyday_max_c=234432
+no_tap_need	c_typ_0C_cycledue_6kw	71.150	71.150	0.196	+0.00	59.11	59.11	-3.20	-3.20	9.89	9.89	0.65	0.65	55.0/55.0	55.0/55.0	1.00	dhw_everyday_max_c=334252
+no_tap_need	c_typ_0C_cycledue_max55	81.432	81.432	3.815	+0.00	65.59	65.59	-9.96	-9.96	21.28	21.28	1.84	1.84	56.4/56.4	56.4/56.4	1.00	dhw_everyday_max_c=139902
+no_tap_need	c_typ_0C_max55	64.545	64.545	1.749	+0.00	52.75	52.75	4.00	4.00	0.00	0.00	1.66	1.66	55.0/55.0	55.0/55.0	1.00	dhw_everyday_max_c=250764
+no_tap_need	c_typ_0C_max55_6kw	74.927	74.927	8.319	+0.00	58.41	58.41	-2.07	-2.07	0.00	0.00	1.64	1.64	55.0/55.0	55.0/55.0	1.00	dhw_everyday_max_c=321190
+no_tap_need	c_typ_m15_max40_smallrad	607.195	607.195	0.014	+0.00	156.78	156.78	11.16	11.16	0.86	0.86	-0.43	-0.43	47.5/47.5	47.5/47.5	1.00	dhw_everyday_max_c=113743
+no_tap_need	c_typ_mild_nobuffer_max60	36.766	36.766	0.098	+0.00	21.73	21.73	25.82	25.82	0.00	0.00	0.45	0.45	60.0/70.0	60.0/70.0	1.00	dhw_everyday_max_c=4
+no_unrefused	c_extreme_cold_max60	233.014	233.014	0.016	+0.00	206.70	206.70	23.91	23.91	175.15	175.15	0.46	0.46	38.4/38.4	38.4/38.4	1.00	_unrefused=14
+no_unrefused	c_flat_mild_max50	75.806	90.232	0.002	+19.03	57.99	69.72	-11.22	-23.07	0.00	0.00	1.75	1.75	51.2/51.2	51.2/51.2	0.50	_unrefused=4
+no_unrefused	c_narrow_mild_max50	85.845	112.256	3.963	+30.77	68.71	95.04	-4.56	-30.89	0.14	0.00	1.63	1.63	51.2/51.2	51.2/51.2	0.67	_unrefused=6
+no_unrefused	c_shoulder_max55	43.166	56.598	4.436	+31.12	25.51	32.22	-3.18	-9.89	0.00	0.00	1.88	1.88	55.0/55.0	55.0/55.0	0.69	_unrefused=8
+no_unrefused	c_sine_0C_504l	21.882	21.665	0.044	-0.99	8.57	10.27	-1.53	-3.23	0.01	0.00	1.93	1.93	55.0/55.0	55.0/55.0	1.13	_unrefused=13
+no_unrefused	c_typ_0C_cycledue_6kw	71.150	101.138	0.196	+42.15	59.11	86.33	-3.20	-30.80	9.89	9.86	0.65	1.32	55.0/55.0	55.0/55.0	1.10	_unrefused=14
+no_unrefused	c_typ_0C_cycledue_max55	81.432	82.318	3.815	+1.09	65.59	66.23	-9.96	-10.12	21.28	20.48	1.84	1.92	56.4/56.4	56.4/56.4	0.93	_unrefused=8
+no_unrefused	c_typ_0C_max55	64.545	76.678	1.749	+18.80	52.75	58.67	4.00	-2.51	0.00	0.00	1.66	1.93	55.0/55.0	55.0/55.0	0.55	_unrefused=7
+no_unrefused	c_typ_0C_max55_6kw	74.927	98.163	8.319	+31.01	58.41	76.33	-2.07	-20.42	0.00	0.00	1.64	2.23	55.0/55.0	55.0/55.0	0.57	_unrefused=7
+no_unrefused	c_typ_m15_max40_smallrad	607.195	607.195	0.014	+0.00	156.78	156.78	11.16	11.16	0.86	0.86	-0.43	-0.43	47.5/47.5	47.5/47.5	0.99	_unrefused=8
+no_unrefused	c_typ_mild_nobuffer_max60	36.766	36.766	0.098	+0.00	21.73	21.73	25.82	25.82	0.00	0.00	0.45	0.45	60.0/70.0	60.0/70.0	1.00	_unrefused=0
+no_work_limit	c_extreme_cold_max60	233.006	233.006	0.016	+0.00	206.70	206.70	23.90	23.90	175.34	175.34	0.46	0.46	38.4/38.4	38.4/38.4	1.00	repair_caps(reads CAP_REPAIR_WORK)=1;cap_round=1
+no_work_limit	c_flat_mild_max50	75.807	75.807	0.002	+0.00	57.44	57.44	-10.78	-10.78	0.00	0.00	1.75	1.75	51.2/51.2	51.2/51.2	1.00	repair_caps(reads CAP_REPAIR_WORK)=1;cap_round=1
+no_work_limit	c_narrow_mild_max50	87.827	87.827	3.963	+0.00	71.88	71.88	-7.65	-7.65	0.01	0.01	1.75	1.75	51.2/51.2	51.2/51.2	1.00	repair_caps(reads CAP_REPAIR_WORK)=1;cap_round=1
+no_work_limit	c_shoulder_max55	45.383	45.383	4.436	+0.00	26.16	26.16	-3.83	-3.83	0.00	0.00	1.98	1.98	55.0/55.0	55.0/55.0	1.00	repair_caps(reads CAP_REPAIR_WORK)=1;cap_round=1
+no_work_limit	c_sine_0C_504l	21.904	21.904	0.044	+0.00	8.57	8.57	-1.53	-1.53	0.01	0.01	1.93	1.93	55.0/55.0	55.0/55.0	1.00	repair_caps(reads CAP_REPAIR_WORK)=1;cap_round=1
+no_work_limit	c_typ_0C_cycledue_6kw	71.052	71.052	0.196	+0.00	58.97	58.97	-3.06	-3.06	9.89	9.89	0.64	0.64	55.0/55.0	55.0/55.0	1.00	repair_caps(reads CAP_REPAIR_WORK)=1;cap_round=1
+no_work_limit	c_typ_0C_cycledue_max55	83.339	83.339	3.815	+0.00	66.82	66.82	-10.66	-10.66	18.33	18.33	1.93	1.93	56.4/56.4	56.4/56.4	1.00	repair_caps(reads CAP_REPAIR_WORK)=1;cap_round=0
+no_work_limit	c_typ_0C_max55	65.419	65.419	1.749	+0.00	52.84	52.84	3.91	3.91	0.00	0.00	1.74	1.74	55.0/55.0	55.0/55.0	1.00	repair_caps(reads CAP_REPAIR_WORK)=1;cap_round=1
+no_work_limit	c_typ_0C_max55_6kw	79.087	79.087	8.319	+0.00	58.86	58.86	-2.38	-2.38	0.00	0.00	2.23	2.23	55.0/55.0	55.0/55.0	1.00	repair_caps(reads CAP_REPAIR_WORK)=1;cap_round=1
+no_work_limit	c_typ_m15_max40_smallrad	607.188	607.188	0.014	+0.00	156.76	156.76	11.18	11.18	0.86	0.86	-0.43	-0.43	47.4/47.4	47.4/47.4	1.00	repair_caps(reads CAP_REPAIR_WORK)=1;cap_round=0
+no_work_limit	c_typ_mild_nobuffer_max60	36.717	36.717	0.098	+0.00	22.03	22.03	25.71	25.71	0.00	0.00	0.49	0.49	60.0/70.0	60.0/70.0	1.00	repair_caps(reads CAP_REPAIR_WORK)=1;cap_round=0
+planted	c_extreme_cold_max60	233.006	233.006	0.016	+0.00	206.70	206.70	23.90	23.90	175.34	175.34	0.46	0.46	38.4/38.4	38.4/38.4	1.00	_multi_start_minimize=18;planted_branch=0
+planted	c_flat_mild_max50	75.807	75.807	0.002	+0.00	57.44	57.44	-10.78	-10.78	0.00	0.00	1.75	1.75	51.2/51.2	51.2/51.2	1.00	_multi_start_minimize=11;planted_branch=0
+planted	c_narrow_mild_max50	87.827	87.827	3.963	+0.00	71.88	71.88	-7.65	-7.65	0.01	0.01	1.75	1.75	51.2/51.2	51.2/51.2	1.00	_multi_start_minimize=6;planted_branch=0
+planted	c_shoulder_max55	45.383	45.383	4.436	+0.00	26.16	26.16	-3.83	-3.83	0.00	0.00	1.98	1.98	55.0/55.0	55.0/55.0	1.00	_multi_start_minimize=14;planted_branch=0
+planted	c_sine_0C_504l	21.904	21.904	0.044	+0.00	8.57	8.57	-1.53	-1.53	0.01	0.01	1.93	1.93	55.0/55.0	55.0/55.0	1.00	_multi_start_minimize=16;planted_branch=0
+planted	c_typ_0C_cycledue_6kw	71.052	71.052	0.196	+0.00	58.97	58.97	-3.06	-3.06	9.89	9.89	0.64	0.64	55.0/55.0	55.0/55.0	1.00	_multi_start_minimize=18;planted_branch=0
+planted	c_typ_0C_cycledue_max55	83.339	83.339	3.815	+0.00	66.82	66.82	-10.66	-10.66	18.33	18.33	1.93	1.93	56.4/56.4	56.4/56.4	1.00	_multi_start_minimize=8;planted_branch=0
+planted	c_typ_0C_max55	65.419	65.419	1.749	+0.00	52.84	52.84	3.91	3.91	0.00	0.00	1.74	1.74	55.0/55.0	55.0/55.0	1.00	_multi_start_minimize=14;planted_branch=0
+planted	c_typ_0C_max55_6kw	79.087	79.087	8.319	+0.00	58.86	58.86	-2.38	-2.38	0.00	0.00	2.23	2.23	55.0/55.0	55.0/55.0	1.00	_multi_start_minimize=16;planted_branch=0
+planted	c_typ_m15_max40_smallrad	607.188	607.188	0.014	+0.00	156.76	156.76	11.18	11.18	0.86	0.86	-0.43	-0.43	47.4/47.4	47.4/47.4	1.00	_multi_start_minimize=8;planted_branch=0
+planted	c_typ_mild_nobuffer_max60	36.717	36.717	0.098	+0.00	22.03	22.03	25.71	25.71	0.00	0.00	0.49	0.49	60.0/70.0	60.0/70.0	1.00	_multi_start_minimize=1;planted_branch=0
+planted	o_shoulder	5.707	5.707	0.048	+0.00	4.41	4.41	6.24	6.24	0.00	0.00	3.66	3.66	0.0/0.0	0.0/0.0	1.00	_multi_start_minimize=1;planted_branch=1
+planted	o_typ_cold	60.104	60.104	0.000	+0.00	23.28	23.28	57.42	57.42	0.00	0.00	0.48	0.48	0.0/0.0	0.0/0.0	1.00	_multi_start_minimize=1;planted_branch=1
+planted	s_typ_0C_max55	37.279	37.279	0.000	+0.00	15.47	15.47	28.15	28.15	0.08	0.08	1.19	1.19	55.0/67.3	55.0/67.3	1.00	_multi_start_minimize=2;planted_branch=2
+planted	t_shoulder	6.886	6.886	0.013	+0.00	5.37	5.37	8.28	8.28	0.00	0.00	3.08	3.08	0.0/35.0	0.0/35.0	1.00	_multi_start_minimize=1;planted_branch=1
+planted	t_typ_cold	77.415	77.415	0.024	+0.00	57.49	57.49	63.83	63.83	0.00	0.00	0.00	0.00	0.0/35.0	0.0/35.0	1.00	_multi_start_minimize=1;planted_branch=1
+small_tank_span	g3_narrow_mild_valve500	57.620	57.620	0.168	+0.00	25.10	25.10	10.95	10.95	0.00	0.00	0.00	0.00	0.0/32.1	0.0/32.1	1.00	_deferred_energy_cost=4
+small_tank_span	t_extreme_cold_valve750	128.339	128.339	0.016	+0.00	66.29	66.29	149.78	149.78	0.00	0.00	-0.00	-0.00	0.0/36.6	0.0/36.6	1.00	_deferred_energy_cost=4
+small_tank_span	t_narrow_mild_valve750	71.138	71.138	0.001	+0.00	29.66	29.66	14.24	14.24	0.00	0.00	0.48	0.48	0.0/33.3	0.0/33.3	1.00	_deferred_energy_cost=4
+small_tank_span	t_typ_cold_smalltank	77.254	77.254	0.018	+0.00	51.46	51.46	59.75	59.75	0.00	0.00	0.00	0.00	0.0/35.7	0.0/35.7	1.00	_deferred_energy_cost=4
+space_stop_no_flow	c_extreme_cold_max60	233.014	233.014	0.016	+0.00	206.70	206.70	23.91	23.91	175.15	175.15	0.46	0.46	38.4/38.4	38.4/38.4	1.00	pump_heat_stop_c=100608
+space_stop_no_flow	c_flat_mild_max50	75.806	75.806	0.002	+0.00	57.99	57.99	-11.22	-11.22	0.00	0.00	1.75	1.75	51.2/51.2	51.2/51.2	1.00	pump_heat_stop_c=165696
+space_stop_no_flow	c_narrow_mild_max50	85.845	85.845	3.963	+0.00	68.71	68.71	-4.56	-4.56	0.14	0.14	1.63	1.63	51.2/51.2	51.2/51.2	1.00	pump_heat_stop_c=100704
+space_stop_no_flow	c_shoulder_max55	43.166	43.166	4.436	+0.00	25.51	25.51	-3.18	-3.18	0.00	0.00	1.88	1.88	55.0/55.0	55.0/55.0	1.00	pump_heat_stop_c=220038
+space_stop_no_flow	c_sine_0C_504l	21.882	21.882	0.044	+0.00	8.57	8.57	-1.53	-1.53	0.01	0.01	1.93	1.93	55.0/55.0	55.0/55.0	1.00	pump_heat_stop_c=193728
+space_stop_no_flow	c_typ_0C_cycledue_6kw	71.150	71.150	0.196	+0.00	59.11	59.11	-3.20	-3.20	9.89	9.89	0.65	0.65	55.0/55.0	55.0/55.0	1.00	pump_heat_stop_c=288864
+space_stop_no_flow	c_typ_0C_cycledue_max55	81.432	81.432	3.815	+0.00	65.59	65.59	-9.96	-9.96	21.28	21.28	1.84	1.84	56.4/56.4	56.4/56.4	1.00	pump_heat_stop_c=116160
+space_stop_no_flow	c_typ_0C_max55	64.545	64.545	1.749	+0.00	52.75	52.75	4.00	4.00	0.00	0.00	1.66	1.66	55.0/55.0	55.0/55.0	1.00	pump_heat_stop_c=215616
+space_stop_no_flow	c_typ_0C_max55_6kw	74.927	74.927	8.319	+0.00	58.41	58.41	-2.07	-2.07	0.00	0.00	1.64	1.64	55.0/55.0	55.0/55.0	1.00	pump_heat_stop_c=277735
+space_stop_no_flow	c_typ_m15_max40_smallrad	607.195	1269.681	0.014	+109.11	156.78	145.35	11.16	109.10	0.86	0.86	-0.43	-0.65	47.5/47.5	40.0/40.0	2.65	pump_heat_stop_c=191232
+space_stop_no_flow	c_typ_mild_nobuffer_max60	36.766	36.766	0.098	+0.00	21.73	21.73	25.82	25.82	0.00	0.00	0.45	0.45	60.0/70.0	60.0/70.0	1.00	pump_heat_stop_c=181920
+tank_cap_cop	g3_narrow_mild_valve500	57.620	61.650	0.168	+6.99	25.10	40.96	10.95	8.59	0.00	0.00	0.00	0.00	0.0/32.1	0.0/48.8	1.03	tank_refill_per_cop=1
+tank_cap_cop	t_extreme_cold_valve750	128.339	135.885	0.016	+5.88	66.29	66.30	149.78	149.77	0.00	0.00	-0.00	-0.00	0.0/36.6	0.0/36.6	0.95	tank_refill_per_cop=1
+tank_cap_cop	t_narrow_mild_valve750	71.138	74.849	0.001	+5.22	29.66	47.33	14.24	13.10	0.00	0.00	0.48	0.35	0.0/33.3	0.0/45.8	1.01	tank_refill_per_cop=1
+tank_cap_cop	t_typ_cold_smalltank	77.254	77.254	0.018	+0.00	51.46	51.46	59.75	59.75	0.00	0.00	0.00	0.00	0.0/35.7	0.0/35.7	1.00	tank_refill_per_cop=0
+tank_repair_best	o_shoulder	5.707	5.707	0.048	+0.00	4.41	4.41	6.24	6.24	0.00	0.00	3.66	3.66	0.0/0.0	0.0/0.0	1.00	repair_caps=0
+tank_repair_best	o_typ_cold	60.104	60.104	0.000	+0.00	23.28	23.28	57.42	57.42	0.00	0.00	0.48	0.48	0.0/0.0	0.0/0.0	1.00	repair_caps=0
+tank_repair_best	s_shoulder_max55	21.659	21.659	0.001	+0.00	9.73	9.73	8.85	8.85	0.01	0.01	1.45	1.45	55.0/55.9	55.0/55.9	1.00	repair_caps=1
+tank_repair_best	s_sine_0C_504l	10.445	10.445	0.001	+0.00	2.77	2.77	2.38	2.38	0.01	0.01	1.00	1.00	55.0/44.1	55.0/44.1	1.00	repair_caps=1
+tank_repair_best	s_typ_0C_max55	37.279	37.279	0.000	+0.00	15.47	15.47	28.15	28.15	0.08	0.08	1.19	1.19	55.0/67.3	55.0/67.3	1.00	repair_caps=1
+work_limit_1p5	c_extreme_cold_max60	233.006	233.006	0.016	+0.00	206.70	206.70	23.90	23.90	175.34	175.34	0.46	0.46	38.4/38.4	38.4/38.4	1.00	repair_caps(reads CAP_REPAIR_WORK)=1
+work_limit_1p5	c_flat_mild_max50	75.807	75.807	0.002	+0.00	57.44	57.44	-10.78	-10.78	0.00	0.00	1.75	1.75	51.2/51.2	51.2/51.2	1.00	repair_caps(reads CAP_REPAIR_WORK)=1
+work_limit_1p5	c_narrow_mild_max50	87.827	87.827	3.963	+0.00	71.88	71.88	-7.65	-7.65	0.01	0.01	1.75	1.75	51.2/51.2	51.2/51.2	1.00	repair_caps(reads CAP_REPAIR_WORK)=1
+work_limit_1p5	c_shoulder_max55	45.383	45.383	4.436	+0.00	26.16	26.16	-3.83	-3.83	0.00	0.00	1.98	1.98	55.0/55.0	55.0/55.0	1.00	repair_caps(reads CAP_REPAIR_WORK)=1
+work_limit_1p5	c_sine_0C_504l	21.904	21.904	0.044	+0.00	8.57	8.57	-1.53	-1.53	0.01	0.01	1.93	1.93	55.0/55.0	55.0/55.0	1.00	repair_caps(reads CAP_REPAIR_WORK)=1
+work_limit_1p5	c_typ_0C_cycledue_6kw	71.052	71.052	0.196	+0.00	58.97	58.97	-3.06	-3.06	9.89	9.89	0.64	0.64	55.0/55.0	55.0/55.0	1.00	repair_caps(reads CAP_REPAIR_WORK)=1
+work_limit_1p5	c_typ_0C_cycledue_max55	83.339	83.339	3.815	+0.00	66.82	66.82	-10.66	-10.66	18.33	18.33	1.93	1.93	56.4/56.4	56.4/56.4	1.00	repair_caps(reads CAP_REPAIR_WORK)=1
+work_limit_1p5	c_typ_0C_max55	65.419	65.419	1.749	+0.00	52.84	52.84	3.91	3.91	0.00	0.00	1.74	1.74	55.0/55.0	55.0/55.0	1.00	repair_caps(reads CAP_REPAIR_WORK)=1
+work_limit_1p5	c_typ_0C_max55_6kw	79.087	79.087	8.319	+0.00	58.86	58.86	-2.38	-2.38	0.00	0.00	2.23	2.23	55.0/55.0	55.0/55.0	1.00	repair_caps(reads CAP_REPAIR_WORK)=1
+work_limit_1p5	c_typ_m15_max40_smallrad	607.188	607.188	0.014	+0.00	156.76	156.76	11.18	11.18	0.86	0.86	-0.43	-0.43	47.4/47.4	47.4/47.4	1.00	repair_caps(reads CAP_REPAIR_WORK)=1
+work_limit_1p5	c_typ_mild_nobuffer_max60	36.717	36.717	0.098	+0.00	22.03	22.03	25.71	25.71	0.00	0.00	0.49	0.49	60.0/70.0	60.0/70.0	1.00	repair_caps(reads CAP_REPAIR_WORK)=1

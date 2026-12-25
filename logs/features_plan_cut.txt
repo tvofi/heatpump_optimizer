@@ -1,0 +1,27 @@
+== cut
+  FAIL a house of one zone keeps its starts and its reference schedule as they are  [[((), "stopped: AttributeError: 'HeatPumpOptimizer' object has no attribute '_start_anchor'", (True, True))]]
+Error commanding compressor frequency: number.set_value failed
+    raise RuntimeError("number.set_value failed")
+RuntimeError: number.set_value failed
+Error publishing ECL110 direct displace MQTT command: device timeout (injected once)
+    raise RuntimeError("device timeout (injected once)")
+RuntimeError: device timeout (injected once)
+    raise ValueError("cannot reshape array of size 0 into shape (0,newaxis)")
+ValueError: cannot reshape array of size 0 into shape (0,newaxis)
+Error fetching heatpump_optimizer data: Error updating data; technical detail: r12sc: stop before solve
+Error fetching heatpump_optimizer data: Error updating data; technical detail: r12sc: stop before solve
+  FAIL where a two-floor reference opens moves the published saving and no start or step of the plan (hot water False)  [57.58461263185099 58.53418812692963]
+  FAIL where a two-floor reference opens moves the published saving and no start or step of the plan (hot water True)  [67.4476329251016 68.31146395601098]
+AttributeError: 'HeatPumpOptimizer' object has no attribute '_start_anchor'
+== cut3
+Error commanding compressor frequency: number.set_value failed
+    raise RuntimeError("number.set_value failed")
+RuntimeError: number.set_value failed
+Error publishing ECL110 direct displace MQTT command: device timeout (injected once)
+    raise RuntimeError("device timeout (injected once)")
+RuntimeError: device timeout (injected once)
+    raise ValueError("cannot reshape array of size 0 into shape (0,newaxis)")
+ValueError: cannot reshape array of size 0 into shape (0,newaxis)
+Error fetching heatpump_optimizer data: Error updating data; technical detail: r12sc: stop before solve
+Error fetching heatpump_optimizer data: Error updating data; technical detail: r12sc: stop before solve
+ALL 687 FEATURE CHECKS (PLAN SEAM) PASSED

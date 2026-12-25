@@ -1,0 +1,3 @@
+s_typ_0C_max55 ship best_s 1.0 median_s 1.0 spread_s 0.1 objective ['37.2789048']
+s_typ_0C_max55 no_lanes best_s 1.2 median_s 1.2 spread_s 0.1 objective ['37.2789048']
+s_typ_0C_max55 no_bracket best_s 1.0 median_s 1.1 spread_s 0.1 objective ['37.2789048']

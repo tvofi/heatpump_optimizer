@@ -1,0 +1,3 @@
+t_typ_cold_captariff ship best_s 4.2 median_s 4.5 spread_s 1.7 objective ['131.135501']
+t_typ_cold_captariff no_lanes best_s 4.1 median_s 4.6 spread_s 0.9 objective ['131.135501']
+t_typ_cold_captariff no_bracket best_s 4.7 median_s 5.8 spread_s 2.1 objective ['131.135501']

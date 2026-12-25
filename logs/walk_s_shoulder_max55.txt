@@ -1,0 +1,6 @@
+s_shoulder_max55 ship 21.6585649 4.0 -
+s_shoulder_max55 whole_walk 21.6585649 4.6 walk_to_shortfall(reads WALK_STEPS)=16
+s_shoulder_max55 ship 21.6585649 4.0 -
+s_shoulder_max55 whole_walk 21.6585649 3.8 walk_to_shortfall(reads WALK_STEPS)=16
+s_shoulder_max55 ship 21.6585649 3.5 -
+s_shoulder_max55 whole_walk 21.6585649 3.5 walk_to_shortfall(reads WALK_STEPS)=16

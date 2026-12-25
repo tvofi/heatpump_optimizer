@@ -1,0 +1,2 @@
+c_flat_mild_max50 ship best_s 14.7 median_s 16.4 spread_s 1.8 objective ['75.8070583']
+c_flat_mild_max50 no_lanes best_s 19.0 median_s 19.1 spread_s 2.3 objective ['75.8070583']

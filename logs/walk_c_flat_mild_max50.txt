@@ -1,0 +1,6 @@
+c_flat_mild_max50 ship 75.8070583 27.9 -
+c_flat_mild_max50 whole_walk 75.8070583 14.8 walk_to_shortfall(reads WALK_STEPS)=999
+c_flat_mild_max50 ship 75.8070583 15.2 -
+c_flat_mild_max50 whole_walk 75.8070583 14.4 walk_to_shortfall(reads WALK_STEPS)=999
+c_flat_mild_max50 ship 75.8070583 14.2 -
+c_flat_mild_max50 whole_walk 75.8070583 14.2 walk_to_shortfall(reads WALK_STEPS)=999
