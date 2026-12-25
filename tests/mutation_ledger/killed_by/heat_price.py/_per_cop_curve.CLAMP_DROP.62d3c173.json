@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/heat_price.py:_per_cop_curve CLAMP_DROP 62d3c173",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    rate = [1.0 / max(cop_at(float(t)), 1e-3) for t in range(first, math.floor(high) + 2)]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`rate = [1.0 / (cop_at(float(t))) for t in range(first, math.floor(high) + 2)]`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

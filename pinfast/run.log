@@ -71,3 +71,8 @@
 05:18:46 KILLED custom_components/heatpump_optimizer/zone_solver.py:382 RETURN_DEL by tests/debug_collect.py (24s): one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no collector registered
 05:18:46 harmless comment under tests/block_duty.py: LIVES 18s
 05:18:46 crash only custom_components/heatpump_optimizer/entry_config.py:187 RETURN_DEL under tests/block_duty.py: TypeError: heatpump_optimizer.entry_config.EntryConfig() argument after ** must be a mapping, not NoneType
+05:19:21 harmless comment under tests/guard_pins.py: LIVES 21s
+05:19:21 KILLED custom_components/heatpump_optimizer/dhw_charges.py:361 RETURN_DEL by tests/guard_pins.py (19s): R11-D3-PINS-solver deb28126 0.1 kW steps not logged active; R11-D3-PINS-solver 4e5a67b9 0.1 kW steps not planned heating hours; R11-D3-PINS-solver ed5e3ec5 0.1 
+05:19:21 KILLED custom_components/heatpump_optimizer/disinfection.py:243 GUARD_OFF by tests/guard_pins.py (18s): R12-SEAM-kernel-time disinfection release boundary
+05:19:21 crash only custom_components/heatpump_optimizer/entry_config.py:187 RETURN_DEL under tests/guard_pins.py: TypeError: heatpump_optimizer.entry_config.EntryConfig() argument after ** must be a mapping, not NoneType
+05:19:21 KILLED custom_components/heatpump_optimizer/heat_price.py:39 CLAMP_DROP by tests/guard_pins.py (17s): R11-MUTPIN-optimizer a8295e2d zero buffer COP priced finitely
