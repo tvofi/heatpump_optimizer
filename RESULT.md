@@ -7,7 +7,7 @@ state=partial
 written=15
 survivors=0
 
-18 site(s): 17 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 140 min on 4 workers.
+18 site(s): 17 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 144 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/config_flow.py:3388 BOOLOP -- killed by tests/typing_ruler.py: errors did not grow; by_code[arg-type] did not grow; by_code[misc] did not grow
 pinned   custom_components/heatpump_optimizer/coordinator.py:2830 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -30,5 +30,5 @@ OPEN custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND -- table's own ver
 UNCHANGED RUN RED tests/entities.py: a3:roster  [1 registered, 84 in the committed collect() roster; missing=['binary_sensor.heat_pump_optimizer_away_mode', 'binary_sensor.heat_pump_optimizer_external_heat_source', 'binary_sensor.heat_pu
 UNCHANGED RUN RED tests/stress.py: every scenario's solve costs what it should, in CPU, for this machine  [shoulder/tariff+pv+cycle used 9895 ms of CPU = 428x the 23.1 ms reference measured beside it (budget 387x)]; no scenario exceeds
 
-still running: null tests/stress.py for 3 min
+still running: null tests/stress.py for 7 min
 VERDICT: INCOMPLETE
