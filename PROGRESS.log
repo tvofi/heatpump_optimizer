@@ -5,3 +5,4 @@
 1798162748 CKPT moved to c21accca as told snapshot bb36742e6703
 1798163153 CKPT blocker reproduced on real HA: climate target; mutants running snapshot a94894ee7af7
 1798163162 HB alive
+1798163442 CKPT mutants all killed; D12 matrix running snapshot 76642155d9b0
