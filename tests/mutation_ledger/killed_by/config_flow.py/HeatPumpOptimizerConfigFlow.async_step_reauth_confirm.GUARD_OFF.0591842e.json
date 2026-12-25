@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow.async_step_reauth_confirm GUARD_OFF 0591842e",
-  "killed_by": "tests/typing_ruler.py",
-  "old": "            if not (error := await tibber_token_error(self.hass, user_input[CONF_TIBBER_TOKEN])):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
-}
