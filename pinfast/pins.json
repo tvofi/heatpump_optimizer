@@ -1,8 +1,18 @@
 {
+  "custom_components/heatpump_optimizer/arbiter_record.py:ArbiterState.own_space_write RETURN_DEL 4b2b4a6e": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "        return record[0] if record is not None else self.dropped.get(\"space_setpoint\")",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/away.py:delivered_floors_c RETURN_DEL b7e5653b": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return tuple(delivered_floor_c(own, state, when, holidays, outdoor_c, mold_series) for own in zone_configs(banded))",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/batchmath.py:rounded_hinge GUARD_OFF 655e7c24": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "    if width <= 0.0:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=3."
   },
   "custom_components/heatpump_optimizer/dhw_charges.py:known_build GUARD_OFF 4abdd647": {
     "killed_by": "tests/guard_pins.py",
@@ -38,6 +48,11 @@
     "killed_by": "tests/features_inputs.py",
     "old": "            return self.measured_power_kw <= idle_kw",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return self.measured_power_kw < idle_kw`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/heat_curve.py:publish_ecl110_topics BOOLOP 0f31b682": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "    if set_topic and sent:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if set_topic or sent:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
   },
   "custom_components/heatpump_optimizer/heat_curve.py:write_persistent RETURN_DEL 0f3b5a83": {
     "killed_by": "tests/typing_ruler.py",
@@ -83,6 +98,11 @@
     "killed_by": "tests/manual_plan.py",
     "old": "        cold_room = space == PIN_OFF and (not rails or any(t < floor for t, floor in rails))",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`cold_room = space == PIN_OFF and (not rails or any(t <= floor for t, floor in rails))`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/off_restore.py:_armed_of GUARD_OFF d2cce420": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "        if isinstance(stored, Mapping):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=7."
   },
   "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._safety_release_steps CMP_BOUND 60a72813": {
     "killed_by": "tests/guard_pins.py",
