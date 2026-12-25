@@ -2240,11 +2240,9 @@ B
   expect "null control: a handoff ref with no body ref is never owed" $?
   # A topic whose return is a seat or state ref owes no pull request (topic_grammar.py's owes_pr); one
   # beside such a family does.
-  o3=(); for t in audit-r12-find-x audit-r12-plan-late prepr-r12-x audit-r11-land-x r10-prepr-cap \
-    audit-r10-roster-land-2 audit-r11-register att1-r2; do
-    o3+=("$o1:refs/heads/handoff/$t" "$o1:refs/heads/handoff-body/$t")
-  done
-  git -C "$W/seat" push -q origin "${o3[@]}"
+  o3="audit-r12-find-x audit-r12-plan-late prepr-r12-x audit-r11-land-x r10-prepr-cap audit-r10-roster-land-2 audit-r11-register att1-r2"
+  # shellcheck disable=SC2046,SC2086  # split into one refspec each, no name holds a space
+  git -C "$W/seat" push -q origin $(printf "$o1:refs/heads/handoff/%s " $o3) $(printf "$o1:refs/heads/handoff-body/%s " $o3)
   out=$(run orphans --min-age-h 0)
   ! outhas -q "^ORPHAN \(audit-r12-find-x\|audit-r12-plan-late\|prepr-r12-x\) " && outhas -q "^orphans: .* no-pr-owed=3 "
   expect "a topic whose return is a seat or state ref is no ORPHAN, on its own count" $?
@@ -2258,11 +2256,8 @@ B
   out=$(HPO_BUS_MERGED="printf fix/att1\\t1\\n" run orphans --min-age-h 0)
   outhas -q "^ORPHAN att1-r2 $o1 " && ! outhas -q "^ATTEMPT "
   expect "null control: an attempt whose base merged before its tip stays ORPHAN" $?
-  o3=(); for t in audit-r12-find-x audit-r12-plan-late prepr-r12-x audit-r11-land-x r10-prepr-cap \
-    audit-r10-roster-land-2 audit-r11-register att1-r2; do
-    o3+=(":refs/heads/handoff/$t" ":refs/heads/handoff-body/$t")
-  done
-  git -C "$W/seat" push -q origin "${o3[@]}"
+  # shellcheck disable=SC2046,SC2086
+  git -C "$W/seat" push -q origin $(printf ":refs/heads/handoff/%s " $o3) $(printf ":refs/heads/handoff-body/%s " $o3)
   # An update: the pull request is behind the ref, at a de-prefixed name so the
   # exact-name arm does not discharge it.
   u1=$(mkc "$mb" orph-upd-pr)
