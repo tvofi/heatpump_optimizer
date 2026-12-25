@@ -1,3 +1,7 @@
 1798160575 INIT r12-desrev-r12-gov-selftest-policy-23be7dd2
 1798160594 HB alive
 1798160822 CKPT hook sweeps re-run at base and spike snapshot 03c80f577185
+1798161018 CKPT extra hook guards probed snapshot 63ad2581cf0a
+1798161023 CKPT extra hook guards probed snapshot 666525b28089
+1798161198 HB alive
+1798161323 CKPT extra hook guards probed; heartbeat loop restarted snapshot a007fd6674b2
