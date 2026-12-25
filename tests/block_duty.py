@@ -943,6 +943,14 @@ def main() -> int:
     )
     quiet = switch_mod.BlockSpaceSwitch(_Coord(warm), entry)
     check("a block with no floor publishes no attribute", lambda: quiet.extra_state_attributes is None)
+
+    def switch_says(data):
+        return switch_mod.OptimizerEnableSwitch.extra_state_attributes.fget(
+            SimpleNamespace(coordinator=SimpleNamespace(data=data, mode="economy")))
+
+    check("the optimizer switch names the mode and the last solve's status, and nothing before the first refresh",
+          lambda: switch_says({"optimization_status": "optimal"}) == {"mode": "economy", "optimization_status": "optimal"}
+          and switch_says(None) == {})
     press = _Coord(warm)
     press_sw = switch_mod.BlockSpaceSwitch(press, entry)
     asyncio.run(press_sw.async_turn_on())
