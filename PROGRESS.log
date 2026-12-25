@@ -24,3 +24,4 @@
 1798232070 HB alive
 1798232282 HB waits for done-ciproxy-tb17
 1798232436 CKPT tb17 step doc-claims rc=0 published snapshot d449c5352943
+1798232505 CKPT tb17 step reach-root rc=1 published snapshot 079a516776a6
