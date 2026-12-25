@@ -116,7 +116,8 @@ def _bb_space_kw(metered, planned):
                    _ctx=_bb_ns(_thermal_params=_bb_ns(dhw_store=_bb_ns(capacity_kwh_per_c=None))))
     meter = _bb_ns(slab_space_split=lambda *_args: _bb_ns(space=2.0, dhw=0.0, served=0.5))
     with _BrSwap(_br_co, _longest_h=lambda _coord: 1.5), _BrSwap(_br_co.heat_energy, meter_of=lambda _coord: meter), \
-            _BrSwap(_br_co.draw_range, space_draw_kw=lambda *_args, **_kw: metered):
+            _BrSwap(_br_co.draw_range, space_draw_kw=lambda *_args, **_kw: metered), \
+            _BrSwap(_br_co.cycle_draw, mean_kw=lambda _coord, reading_kw: reading_kw):
         got = _br_at_noon(lambda: _br_co._space_interval(coord, "opening", _br_min(-30), planned=planned))
     return None if got is None else got.power
 
