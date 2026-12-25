@@ -1,0 +1,19 @@
+Never send push notifications. No tool footer, trailer or session link in any commit, body or comment. Pin identity: `git config user.name hpo-fixer && git config user.email 70032254+tvofi@users.noreply.github.com`. If python3 is older than 3.12 or lacks numpy, start each Bash call with `eval "$(bash .claude/hooks/session-start.sh --env-lines)"`. No Bash call blocks longer than 240 s: run long commands in the background and wait with a Monitor, re-armed on expiry. Owner ruling 2026-12-23: prepr.sh, open_pr.sh, update_pr.sh and handoff_push.sh always run SCOPED: `export PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1` in the calling shell before each, and check its log says the code steps were skipped. Never set PREPR_FULL. The gate runs with GATE_SCOPE=auto. Never end your turn before your brief's return ref is pushed. Never work around a hook; never edit .claude/settings.json.
+
+Comms (owner ruling): `git fetch origin cb841675c324d4c231eabb7ad5134e326f97adbf && git show cb841675c324d4c231eabb7ad5134e326f97adbf:ADDENDUM.md` and follow it with the topic named on the last line: a heartbeat every 10 minutes and an inbox you obey. It never overrides the brief.
+
+---
+
+# main-47d1ccda-j: tests/finite_boundary.py on main 47d1ccda (release candidate)
+
+tvofi/heatpump_optimizer. Read-only: no pull request, no branch push except the one result ref. `git fetch --unshallow --tags origin; git fetch origin main`; detached checkout of 47d1ccda4ec6353cfe235dab2b845db5c85165de (merge nothing). Set up as `.github/workflows/ci.yml` does.
+Run tests/finite_boundary.py alone, in the background (nohup, log, marker) with a progress heartbeat every 10 minutes; if it has a case-group selector, split its groups over processes. A FAIL: say whether it is also red at tag v11.0.5.
+If your session nears its limit, publish what finished and name what did not run; never write FAIL for a step that did not run.
+Publish RESULT.md to refs/heads/ciproxy/main-47d1ccda-j: `head=47d1ccda4ec6353cfe235dab2b845db5c85165de`, `tree=<sha>`, `main=47d1ccda4ec6353cfe235dab2b845db5c85165de`, the command and rc, every FAIL line, then a line beginning exactly `VERDICT: PASS` or `VERDICT: FAIL`. Then end.
+
+
+A review's evidence: exactly one file, ev/HEAD.txt, holding the full head SHA its verdict names; no other ev/ file may differ from it only by case (the bus refuses both faults). Every finding item of the verdict, notes included, carries a line 'Carry: <group>', 'Carry: #<issue>' or 'Carry: dismissed: <reason of two words or more>' ('Carry: none' is refused).
+
+End of the job: after your return ref is pushed, cancel all monitors and background commands and end the session.
+
+Comms topic `main-47d1ccda-j`
