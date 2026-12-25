@@ -11,3 +11,4 @@
 1798191216 CKPT heartbeat: test run in progress snapshot 1f928eb61cc5
 1798191496 CKPT heartbeat: test run in progress snapshot 6aad73533bf2
 1798191776 CKPT heartbeat: entities.py and features.py still running snapshot 7028d233b01d
+1798191898 DONE finished: d2 combi tests all ran, VERDICT FAIL published
