@@ -284,6 +284,11 @@
     "old": "    return {name: value for name, value in targets.items() if value is not None}",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/zone_solver.py:stored_heat_kwh GUARD_OFF d0eadd82": {
+    "killed_by": "tests/features_plan.py",
+    "old": "        if zone.slab is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_plan.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/zone_solver.py:thermostat_demand_kw RETURN_DEL 5da28076": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return total",

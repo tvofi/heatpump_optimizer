@@ -4,10 +4,10 @@ head=e3b938e01499be09e4bebc33bf644d9935a432bc
 main=771c3df73733c612609bb6238f1ded5aebdfcc47
 shard=2/5
 state=partial
-written=59
+written=60
 survivors=0
 
-72 site(s): 60 killed, 12 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 42 min on 4 workers.
+72 site(s): 61 killed, 11 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 45 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/arbiter_record.py:151 GUARD_OFF -- killed by tests/features_actuation.py: a switch is written once its restore is armed, with what it read kept for the return; until then it waits and nothing is kept; ruling B: sta
 pinned   custom_components/heatpump_optimizer/away.py:451 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -66,11 +66,12 @@ pinned   custom_components/heatpump_optimizer/zone_learning.py:392 GUARD_OFF -- 
 pinned   custom_components/heatpump_optimizer/zone_solver.py:59 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/zone_solver.py:94 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/zone_solver.py:187 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+pinned   custom_components/heatpump_optimizer/zone_solver.py:378 GUARD_OFF -- killed by tests/features_plan.py: a house of groups books what each group's air and slab gains: 3 kWh a kelvin of the one's air, 4 of its slab, 2 of the other's air
 pinned   custom_components/heatpump_optimizer/zone_solver.py:421 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/zone_solver.py:461 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/zone_solver.py:500 CLAMP_DROP -- killed by tests/features_model.py: flat-price 1z unvalved (winter): savings ≈ 0 and accounting closes
 OPEN custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND -- table's own verdict: SKIP-TIMED-OUT; crash: none; time limit: ['tests/features_dhw.py', 'tests/guard_pins.py', 'tests/manual_plan.py', 'tests/features_model.py', 'tests/features_surface.py', 'tests/plan_view.py']; cannot judge: ['tests/entities.py']; not run: 28 
-OPEN custom_components/heatpump_optimizer/dhw_charges.py:394 RETURN_DEL -- table's own verdict: killed by tests/features_model.py; crash: {'tests/features_model.py': "AttributeError: 'NoneType' object has no attribute 'status'", 'tests/features_inputs.py': "AttributeError: 'NoneType' object has no attribute 'status'", 'tests/features_dhw.py': "AttributeError: 'NoneType' object has no attribute 'status'"}; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
+OPEN custom_components/heatpump_optimizer/dhw_charges.py:394 RETURN_DEL -- table's own verdict: killed by tests/features_model.py; crash: {'tests/features_model.py': "AttributeError: 'NoneType' object has no attribute 'status'", 'tests/features_inputs.py': "AttributeError: 'NoneType' object has no attribute 'status'", 'tests/features_dhw.py': "AttributeError: 'NoneType' object has no attribute 'status'", 'tests/features_plan.py': "AttributeError: 'NoneType' object has no attribute 'status'"}; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
 OPEN custom_components/heatpump_optimizer/dhw_charges.py:414 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 25 
 OPEN custom_components/heatpump_optimizer/dhw_charges.py:434 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 30 
 OPEN custom_components/heatpump_optimizer/optimizer.py:414 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
@@ -80,7 +81,6 @@ OPEN custom_components/heatpump_optimizer/sensor.py:1037 RETURN_DEL -- table's o
 OPEN custom_components/heatpump_optimizer/thermal_model.py:956 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 19 
 OPEN custom_components/heatpump_optimizer/thermal_model.py:2363 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 30 
 OPEN custom_components/heatpump_optimizer/zone_solver.py:304 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
-OPEN custom_components/heatpump_optimizer/zone_solver.py:378 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 
-still running: base tests/features_plan.py for 9 min; null tests/features_plan.py for 8 min; custom_components/heatpump_optimizer/dhw_charges.py:414 GUARD_OFF tests/features_plan.py for 3 min; custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND tests/block_duty.py for 0 min
+still running: custom_components/heatpump_optimizer/dhw_charges.py:414 GUARD_OFF tests/features_plan.py for 6 min; custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND tests/block_duty.py for 4 min; custom_components/heatpump_optimizer/dhw_charges.py:434 CMP_BOUND tests/features_plan.py for 1 min; base tests/features.py for 0 min
 VERDICT: INCOMPLETE

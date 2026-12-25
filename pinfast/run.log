@@ -132,3 +132,7 @@
 06:05:58 KILLED custom_components/heatpump_optimizer/zone_solver.py:500 CLAMP_DROP by tests/features_model.py (23s): flat-price 1z unvalved (winter): savings ≈ 0 and accounting closes
 06:09:15 time limit custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND under tests/features_surface.py
 06:14:15 time limit custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND under tests/plan_view.py
+06:17:18 unchanged tests/features_plan.py: rc=0 failed=0 673s
+06:17:47 harmless comment under tests/features_plan.py: LIVES 670s
+06:17:47 crash only custom_components/heatpump_optimizer/dhw_charges.py:394 RETURN_DEL under tests/features_plan.py: AttributeError: 'NoneType' object has no attribute 'status'
+06:17:48 KILLED custom_components/heatpump_optimizer/zone_solver.py:378 GUARD_OFF by tests/features_plan.py (1s): a house of groups books what each group's air and slab gains: 3 kWh a kelvin of the one's air, 4 of its slab, 2 of the other's air
