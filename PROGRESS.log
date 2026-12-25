@@ -31,3 +31,4 @@
 1798232689 HALT ciproxy/tb17-selftests stays as the box published it, 9505493979a8
 1798232689 DONE STOPPED: superseded: the whole box at the new head is running. End now.
 1798232695 CKPT STOP received: second pass at b938b862 not completed; first pass published VERDICT FAIL snapshot 898f8e40e6db
+1798232699 DONE stopped by orchestrator; first-pass result published, second pass incomplete
