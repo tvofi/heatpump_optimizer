@@ -130,10 +130,9 @@ FUEL_LINE_PREFIX = "savings_fuel_"
 #: Counterfactual scenario ledger lines skipped by receipts and monthly summaries (N4).
 SCENARIO_LINE_PREFIX = "scenario_"
 
-#: Stamped on a month whose first savings booking carried a wood house's
-#: snapshot: its wood line covers the month. A wood house's month without it
-#: or ``FUEL_ACCOUNT_META`` was booked before the fuel line existed and states
-#: no saving.
+#: Read in stored months only, never written: the source's fuel line covers
+#: the month. A month with the source and neither its mark nor
+#: ``FUEL_ACCOUNT_META`` was booked before that line and states no saving.
 FUEL_BASIS_META = "fuel_basis"
 HYBRID_FUEL_BASIS_META = "hybrid_fuel_basis"
 
@@ -150,10 +149,6 @@ COVERED_SUFFIX = "_covered"
 #: Per source, the settled hours it heated with no estimable fuel figure:
 #: the source's name plus this suffix. A month holding any states no saving.
 UNPRICED_META_SUFFIX = "_unpriced_hours"
-
-
-def _has_hybrid_snapshot(pending: Mapping[str, Any]) -> bool:
-    return pending.get("hybrid_basis") is True or HYBRID_SOURCE in (pending.get("fuel") or {})
 
 
 def hybrid_month(month: Mapping[str, Any], hybrid_configured: bool = False) -> bool:
@@ -217,22 +212,20 @@ class SettledPart(NamedTuple):
     spot: float | None
     fee: float | None
     scenario_price: float | None
-    pieces: tuple[Piece, ...] = ()
+    pieces: tuple[Piece, ...]
 
     def priced(self, *, scenario: bool = False, fee: bool = True) -> Triples:
         """The spot or scenario price (plus the fee) over the pieces, for ``drawn``.
 
-        NaN where unknown; without a surplus, the part's own mean in one stretch.
+        NaN where unknown.
         """
-        def of(at: "SettledPart | Piece") -> float:
+        def of(at: Piece) -> float:
             price = at.scenario_price if scenario else at.spot
             added = at.fee if fee else 0.0
             if price is None or added is None:
                 return float("nan")
             return float(price + added) if fee else float(price)
 
-        if all(p.surplus is None for p in self.pieces):
-            return ((self.hours, of(self), None),)
         return tuple((p.hours, of(p), p.surplus) for p in self.pieces)
 
 
@@ -304,10 +297,9 @@ def _refilled(row: PriceRow, reads: PriceReads) -> PriceRow:
 
 
 def _mean_of(values: Sequence[float | None], hours: Sequence[float]) -> float | None:
-    """The hours-weighted mean; equal values are returned as they are."""
-    first = values[0]
-    if first is None or all(v == first for v in values):
-        return first
+    """The hours-weighted mean, ``None`` where the values are unknown."""
+    if values[0] is None:
+        return None
     return sum(cast(float, v) * h for v, h in zip(values, hours)) / sum(hours)
 
 
@@ -324,7 +316,7 @@ def _rows_of(pending: Mapping[str, Any], reads: PriceReads | None) -> list[Price
     if held := pending.get("price_steps"):
         return [_refilled(row, reads) if reads else row for row in held]
     return [(pending["when"], pending.get("spot_price"),
-             pending["grid_fee"] if "grid_fee" in pending else 0.0, pending.get("scenario_price"),
+             pending.get("grid_fee", 0.0), pending.get("scenario_price"),
              pending.get("pv_surplus_kw"))]
 
 
@@ -353,10 +345,18 @@ def interval_parts(
         values = [finite_float(v) for v in row[1:]]
         key = (month_key(when), *(v is None for v in values[:3]))
         groups.setdefault(key, []).append((when, Piece((hi - lo) / 3600.0, *values)))
-    parts = [_part_of(pieces) for pieces in groups.values()]
-    if len(parts) == 1:
-        parts = [parts[0]._replace(hours=elapsed_hours)]
-    return parts
+    return [_part_of(pieces) for pieces in groups.values()]
+
+
+def snapshot_price(pending: Mapping[str, Any], price: float | None, pieces_key: str) -> tuple[float, Triples]:
+    """``price`` plus the snapshot's fee, and the stretches it is booked over: ``pieces_key``'s, else one.
+
+    An absent ``"grid_fee"`` key is no fee. One that cannot be read, like a
+    price that cannot, is NaN, which books nothing (#4487).
+    """
+    unknown = float("nan")
+    total = finite_float(price, unknown) + finite_float(pending.get("grid_fee", 0.0), unknown)
+    return total, pending.get(pieces_key) or ((1.0, total, pending.get("pv_surplus_kw")),)
 
 
 def interval_paid_price(
@@ -620,22 +620,17 @@ class MonthlyLedger:
         are priced at spot plus the interval's per-kWh grid fee, PV-covered
         kWh at the export price. A thermostat
         that drew other kWh would have paid the fee on those, and the bill the
-        row is set against carries the fee line (#2255 item 5). An absent
-        ``"grid_fee"`` key prices at spot alone; an explicit ``None`` or
-        non-finite value refuses settlement (#4487).
+        row is set against carries the fee line (#2255 item 5). An
+        interval whose fee cannot be read is not settled (``snapshot_price``).
         """
         if dt > 0:
             self.observe_meta_mean(when, SETTLED_HOURS_META, dt)
         self.observe_meta_mean(when, SPOT_PRICE_META, spot)
-        fee_per_kwh = finite_float(pending["grid_fee"], float("nan")) if "grid_fee" in pending else 0.0
+        price, over = snapshot_price(pending, spot, "paid_pieces")
         first = "savings_baseline" not in self.months.get(month_key(when), {}).get("lines", {})
-        surplus = pending.get("pv_surplus_kw")
-        terms = SettleTerms(
-            pending.get("paid_pieces") or ((1.0, spot + fee_per_kwh, surplus),),
-            pending.get("pv_export_price"), pending.get("wood_heated") is False,
-        )
+        terms = SettleTerms(over, pending.get("pv_export_price"), pending.get("wood_heated") is False)
         settled = self.add_savings_settlement(
-            when, actual_kwh=actual_kwh, spot=spot + fee_per_kwh, dt=dt,
+            when, actual_kwh=actual_kwh, spot=price, dt=dt,
             planned_kw=pending.get("power"), terms=terms,
             **{key: pending.get(key) for key in SETTLEMENT_KEYS},
         )
@@ -643,10 +638,6 @@ class MonthlyLedger:
             self._book_fuel(when, pending.get("fuel") or {}, dt)
             if first:
                 self._entry(when, "meta", FUEL_ACCOUNT_META, {"sum": 1.0, "count": 1})
-            if first and pending.get("wood_heated") is not None:
-                self._entry(when, "meta", FUEL_BASIS_META, {"sum": 1.0, "count": 1})
-            if first and _has_hybrid_snapshot(pending):
-                self._entry(when, "meta", HYBRID_FUEL_BASIS_META, {"sum": 1.0, "count": 1})
         return settled
 
     def add_savings_settlement(
@@ -901,7 +892,7 @@ def book_metered(
             metered_kwh - dhw, dhw, space_reason=pending.get("space_reason"),
             dhw_reason=pending.get("dhw_reason"), covered=covered):
         ledger.add(when, f"reason:{reason}", kwh=kwh, sek=kwh * at_spot)
-    bought = energy * (1.0 - share) if share else energy
+    bought = energy * (1.0 - share)
     if part.fee is not None and part.fee != 0.0 and bought > 0:
         # Covered: what is paid over the spot line, as fee and cover vary together.
         fee_sek = energy * (price - at_spot) if share and part.spot is not None else bought * part.fee
