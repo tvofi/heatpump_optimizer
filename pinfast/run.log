@@ -112,3 +112,4 @@
 05:49:57 KILLED custom_components/heatpump_optimizer/fabric_learning.py:186 RETURN_DEL by tests/features_surface.py (79s): rooms that call apart: every ratio within 0.05 and the level within 0.04 after four days, on radiators, slabs and both; eight groups: every ratio within 0.05 af
 05:50:05 KILLED custom_components/heatpump_optimizer/duty_switch.py:666 BOOLOP by tests/features_inputs.py (43s): the weekly snapshot takes no learner that stands in for an unread record; null: it takes one that was read
 05:50:09 KILLED custom_components/heatpump_optimizer/fd_gradient.py:37 GUARD_OFF by tests/features_surface.py (83s): a descent is run once for one objective, start and bound arguments, each caller with an answer of its own; without a batch each time
+05:51:22 time limit custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND under tests/guard_pins.py

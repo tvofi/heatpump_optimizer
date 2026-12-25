@@ -57,7 +57,8 @@
    "passed": [],
    "crash": {},
    "timed_out": [
-    "tests/features_dhw.py"
+    "tests/features_dhw.py",
+    "tests/guard_pins.py"
    ],
    "cannot_judge": [
     "tests/entities.py"
@@ -87,7 +88,6 @@
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
-    "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
     "tests/optimality.py",
