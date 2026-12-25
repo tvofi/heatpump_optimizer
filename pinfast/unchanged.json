@@ -1,1 +1,50 @@
-{}
+{
+ "tests/backtest.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 122.3,
+  "harmless": "not needed"
+ },
+ "tests/block_duty.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 15.0,
+  "harmless": "not needed"
+ },
+ "tests/config_flow_steps.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 49.0,
+  "harmless": "not needed"
+ },
+ "tests/edge.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 36.8,
+  "harmless": "not needed"
+ },
+ "tests/features_surface.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 87.2,
+  "harmless": "not needed"
+ },
+ "tests/finite_boundary.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 174.6,
+  "harmless": "not needed"
+ },
+ "tests/guard_pins.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 18.2,
+  "harmless": "not needed"
+ },
+ "tests/validate.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 27.2,
+  "harmless": "not needed"
+ }
+}
