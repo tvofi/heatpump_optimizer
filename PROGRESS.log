@@ -1,3 +1,4 @@
 1798213728 INIT r12-ciproxy-d1m-selftests
 1798213958 HB alive
 1798213960 CKPT driver started: instrument self-tests detached, publishing after each script snapshot 04aa91c9a2d5
+1798213971 HB waits for done-d1m
