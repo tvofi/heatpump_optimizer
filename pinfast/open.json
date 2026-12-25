@@ -110,7 +110,8 @@
     "tests/guard_pins.py",
     "tests/manual_plan.py",
     "tests/features_model.py",
-    "tests/features_surface.py"
+    "tests/features_surface.py",
+    "tests/plan_view.py"
    ],
    "cannot_judge": [
     "tests/entities.py"
@@ -141,7 +142,6 @@
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/optimality.py",
-    "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
@@ -355,10 +355,12 @@
    "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:cap_round RETURN_DEL 88a6bb74",
    "new": "pass",
    "passed": [
+    "tests/features_surface.py",
     "tests/typing_ruler.py"
    ],
    "crash": {
-    "tests/features_model.py": "AttributeError: 'NoneType' object has no attribute 'status'"
+    "tests/features_model.py": "AttributeError: 'NoneType' object has no attribute 'status'",
+    "tests/features_inputs.py": "AttributeError: 'NoneType' object has no attribute 'status'"
    },
    "timed_out": [],
    "cannot_judge": [
@@ -385,9 +387,7 @@
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -406,7 +406,9 @@
    "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:repair_caps.spent CMP_BOUND 0adfe7b3",
    "new": "return evaluations() - first > CAP_REPAIR_WORK * first",
    "passed": [
-    "tests/features_model.py"
+    "tests/features_inputs.py",
+    "tests/features_model.py",
+    "tests/features_surface.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -434,9 +436,7 @@
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -456,6 +456,7 @@
    "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:repair_caps GUARD_OFF 6a4957ac",
    "new": "if False:",
    "passed": [
+    "tests/features_model.py",
     "tests/guard_pins.py"
    ],
    "crash": {},
@@ -485,7 +486,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
