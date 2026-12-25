@@ -463,6 +463,7 @@
       "scenario_entity_not_price": "Den valda entiteten tillhandahåller inte hypotetiska scenariopriser.",
       "scenario_currency_mismatch": "Scenarioentitetens valuta skiljer sig från prisflödets valuta — ange en valutaomräkningsfaktor skild från 1.0.",
       "scenario_invalid_number": "Ange ett giltigt tal: {refused_fields}.",
+      "assistant_notes_too_long": "Beskrivningen är för lång för att skickas. Korta den och skicka in igen.",
       "assistant_bad_format": "Svaret kunde inte tolkas som ett hpo-suggest/1 JSON-objekt. Klistra in assistentens JSON-svar och försök igen, eller lämna fältet tomt för att gå tillbaka.",
       "assistant_too_many": "Svaret innehåller fler än 12 poster. Be assistenten om högst 12 inställningar och klistra in igen.",
       "assistant_ai_task_unavailable": "Ingen AI Task-entitet som kan generera data är tillgänglig. Välj en annan entitet eller använd kopiera-och-klistra-assistenten.",

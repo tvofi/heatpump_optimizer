@@ -463,6 +463,7 @@
       "scenario_entity_not_price": "Die ausgewählte Entität liefert keine hypothetischen Szenariopreise.",
       "scenario_currency_mismatch": "Die Währung der Szenario-Entität weicht von der Preisfeed-Währung ab — setze einen Umrechnungsfaktor ungleich 1.0.",
       "scenario_invalid_number": "Gib eine gültige Zahl ein: {refused_fields}.",
+      "assistant_notes_too_long": "Die Beschreibung ist zu lang zum Senden. Kürzen Sie sie und senden Sie erneut.",
       "assistant_bad_format": "Die Antwort konnte nicht als hpo-suggest/1 JSON-Objekt gelesen werden. Fügen Sie die JSON-Antwort erneut ein oder lassen Sie das Feld leer, um zurückzugehen.",
       "assistant_too_many": "Die Antwort enthält mehr als 12 Einträge. Bitten Sie den Assistenten um höchstens 12 Einstellungen und fügen Sie diese erneut ein.",
       "assistant_ai_task_unavailable": "Es ist keine AI-Task-Entität verfügbar, die Daten erzeugen kann. Wählen Sie eine andere Entität oder nutzen Sie den Kopieren-und-Einfügen-Assistenten.",
