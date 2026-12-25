@@ -79,3 +79,10 @@
 05:38:55 KILLED custom_components/heatpump_optimizer/optimizer.py:400 RETURN_DEL by tests/typing_ruler.py (19s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 05:38:58 KILLED custom_components/heatpump_optimizer/optimizer.py:3697 RETURN_DEL by tests/typing_ruler.py (19s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 05:38:58 KILLED custom_components/heatpump_optimizer/optimizer.py:1112 RETURN_DEL by tests/typing_ruler.py (20s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+05:39:12 KILLED custom_components/heatpump_optimizer/optimizer.py:5193 RETURN_DEL by tests/typing_ruler.py (20s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+05:39:15 KILLED custom_components/heatpump_optimizer/published_plan.py:101 RETURN_DEL by tests/typing_ruler.py (20s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+05:39:17 KILLED custom_components/heatpump_optimizer/store.py:1358 RETURN_DEL by tests/typing_ruler.py (19s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+05:39:18 KILLED custom_components/heatpump_optimizer/sensor.py:2029 RETURN_DEL by tests/typing_ruler.py (21s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+05:39:31 KILLED custom_components/heatpump_optimizer/thermal_model.py:705 RETURN_DEL by tests/typing_ruler.py (19s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+05:39:34 KILLED custom_components/heatpump_optimizer/topology.py:1269 RETURN_DEL by tests/typing_ruler.py (19s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+05:39:36 KILLED custom_components/heatpump_optimizer/zone_solver.py:141 RETURN_DEL by tests/typing_ruler.py (19s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
