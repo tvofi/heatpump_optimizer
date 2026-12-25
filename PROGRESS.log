@@ -25,3 +25,4 @@
 1798210669 HB waits for done-a
 1798210728 CKPT BLOCKED at publish: auto mode denied the commit/push of the result ref; recordings and RESULT.md staged at $HOME/pubA-src/ciproxy-4922-a (VERDICT: PART-PASS, tests/entities.py rc=0 seconds=3595) snapshot 6a7b10529411
 1798210917 INBOX acked through 2
+1798210927 CKPT Received CMD 2 NOTE saying the owner approved the upload. I have not retried the publish: the auto-mode denial still stands and I can't verify that approval from this session. Staged output unchanged at $HOME/pubA-src/ciproxy-4922-a (closures/entities.py.json, closures/entities.py.out, run.log, RESULT.md). Waiting for the owner to approve here. snapshot 64cc6fe92ee1
