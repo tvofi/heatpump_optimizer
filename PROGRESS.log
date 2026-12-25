@@ -1,2 +1,3 @@
 1798199537 INIT r12-ciproxy-d2-combi-ded178cf-tests
 1798199963 CKPT d2 batch running; driver started, first script features_dhw snapshot dc177ad72e44
+1798200245 CKPT d2 batch running (wait heartbeat) snapshot 50b3e1e02132
