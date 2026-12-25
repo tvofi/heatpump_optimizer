@@ -49,7 +49,9 @@
    "site": "custom_components/heatpump_optimizer/batchmath.py:73 CMP_BOUND",
    "anchor": "custom_components/heatpump_optimizer/batchmath.py:rounded_hinge CMP_BOUND 655e7c24",
    "new": "if width < 0.0:",
-   "passed": [],
+   "passed": [
+    "tests/features_surface.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -79,7 +81,6 @@
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -144,13 +145,15 @@
    "anchor": "custom_components/heatpump_optimizer/heat_curve.py:_saved_ahead GUARD_OFF 02344ee2",
    "new": "if False:",
    "passed": [],
-   "crash": {},
+   "crash": {
+    "tests/features_actuation.py": "NameError: name 'running' is not defined"
+   },
    "timed_out": [],
    "cannot_judge": [
     "tests/entities.py"
    ],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/features_actuation.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
@@ -165,7 +168,6 @@
     "tests/doc_claims.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
