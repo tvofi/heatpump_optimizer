@@ -7,3 +7,5 @@
 {"site": "custom_components/heatpump_optimizer/coordinator.py:7813 GUARD_OFF", "driver": "tests/guard_pins.py", "seconds": 14.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/coordinator.py:5708 BOOLOP", "driver": "tests/manual_plan.py", "seconds": 20.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/coordinator.py:7813 GUARD_OFF", "driver": "tests/features_inputs.py", "seconds": 76.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/coordinator.py:5708 BOOLOP", "driver": "tests/features_model.py", "seconds": 163.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/coordinator.py:5708 BOOLOP", "driver": "tests/features_actuation.py", "seconds": 146.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}

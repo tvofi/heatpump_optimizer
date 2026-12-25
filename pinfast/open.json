@@ -49,7 +49,9 @@
    "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._update_current_state BOOLOP d105971b",
    "new": "if solved_at is not None or not_ahead(solved_at, now) is now:",
    "passed": [
+    "tests/features_actuation.py",
     "tests/features_inputs.py",
+    "tests/features_model.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
     "tests/solar_alignment.py"
@@ -75,10 +77,8 @@
     "tests/doc_claims.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
