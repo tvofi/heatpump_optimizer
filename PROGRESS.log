@@ -7,3 +7,5 @@
 1798170908 CKPT heartbeat: combi run still going snapshot ea3705b06031
 1798171018 HB alive
 1798171025 INBOX acked through 1
+1798171031 HALT ended the run 18528
+1798171034 DONE STOPPED: The solver changes once more for combi houses: this measurement is superseded. After publishing what you have, claim the next job from the queue.
