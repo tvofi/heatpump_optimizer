@@ -2178,7 +2178,7 @@ def _held_at_limit(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, space: 
     first step over the limit, as the ones after it start cooler for it."""
     p = opt.model.params
     limit, top = p.dhw_store.charge_max_temp, p.dhw_store.rating_max_temp
-    cycle = np.flatnonzero(np.asarray(opt._dhw_requirement, dtype=float) >= top - 1e-6) if top > limit else ()
+    cycle: Any = np.flatnonzero(np.asarray(opt._dhw_requirement, dtype=float) >= top - 1e-6) if top > limit else ()
     first, dhw = int(cycle[-1]) + 1 if len(cycle) else 0, dhw.copy()
     weather = WeatherSeries.from_horizon(h)
     for _ in range(dhw.size):
