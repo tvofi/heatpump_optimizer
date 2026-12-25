@@ -4,12 +4,13 @@ head=5ea352d5243b89cec7eb167b090b9b2e8453c80e
 main=459a8346896673f7eb0c73476d1fce1da76ff1b0
 shard=1/4
 state=partial
-written=17
+written=18
 survivors=0
 
-48 site(s): 18 killed, 29 open, 0 crash only, 0 timed out, 1 skipped, 0 survived every driver. 9 min on 4 workers.
+48 site(s): 19 killed, 28 open, 0 crash only, 0 timed out, 1 skipped, 0 survived every driver. 10 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/boost.py:132 CLAMP_DROP -- killed by tests/boost_duration.py: remedy A's tail: 12 h at 2 h (unchanged), 14.43 h at 3 h, 16.16 h at 4 h, 20.32 h at 8 h, past it and for an unknown sum; a live four-hour b
+pinned   custom_components/heatpump_optimizer/config_flow.py:2605 GUARD_OFF -- killed by tests/config_flow_steps.py: a computed value kept while its source changes is stored; kept with its source unchanged it stays unstored; the same location over a working
 pinned   custom_components/heatpump_optimizer/coordinator.py:892 CMP_BOUND -- killed by tests/guard_pins.py: R11-D3-PINS-inputs 845155d3 gap of exactly OUTAGE_GAP_MINUTES is no outage
 pinned   custom_components/heatpump_optimizer/coordinator.py:1282 GUARD_OFF -- killed by tests/guard_pins.py: R11-MUTPIN-coordinator 16fff8db a NaN lower-floor residual is not oversized
 pinned   custom_components/heatpump_optimizer/coordinator.py:7466 GUARD_OFF -- killed by tests/guard_pins.py: R11-SEAM-cycle-reporting-p2 ac6bedc7 active override publishes manual_plan
@@ -28,7 +29,6 @@ pinned   custom_components/heatpump_optimizer/optimizer.py:749 RETURN_DEL -- kil
 pinned   custom_components/heatpump_optimizer/valve_store.py:158 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/zone_learning.py:72 GUARD_OFF -- killed by tests/guard_pins.py: R11-MUTPIN-coordinator 16fff8db a NaN lower-floor residual is not oversized
 OPEN custom_components/heatpump_optimizer/accuracy.py:801 CONST -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 31 
-OPEN custom_components/heatpump_optimizer/config_flow.py:2605 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 21 
 OPEN custom_components/heatpump_optimizer/coordinator.py:1097 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/coordinator.py:1278 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/coordinator.py:7190 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 26 
@@ -55,8 +55,8 @@ OPEN custom_components/heatpump_optimizer/sysid.py:1730 GUARD_OFF -- table's own
 OPEN custom_components/heatpump_optimizer/sysid.py:2784 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
 OPEN custom_components/heatpump_optimizer/sysid.py:2784 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
 OPEN custom_components/heatpump_optimizer/thermal_model.py:870 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 31 
-OPEN custom_components/heatpump_optimizer/zone_learning.py:49 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 24 
+OPEN custom_components/heatpump_optimizer/zone_learning.py:49 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 23 
 SKIPPED custom_components/heatpump_optimizer/duty_legs.py:43 CONST -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 SKIP-UNPARSEABLE
 
-still running: custom_components/heatpump_optimizer/dhw_charges.py:190 GUARD_OFF tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/zone_learning.py:49 GUARD_OFF tests/config_flow_steps.py for 0 min; custom_components/heatpump_optimizer/duty_legs.py:85 CMP_BOUND tests/features_surface.py for 0 min; null tests/config_flow_steps.py for 0 min
+still running: custom_components/heatpump_optimizer/duty_legs.py:85 CMP_BOUND tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/fabric_learning.py:314 CLAMP_DROP tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/scenario_offer.py:625 GUARD_OFF tests/features_surface.py for 0 min; null tests/features_surface.py for 0 min
 VERDICT: INCOMPLETE

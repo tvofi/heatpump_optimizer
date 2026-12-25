@@ -4,6 +4,11 @@
     "old": "    return max(floor, SPACE_SETTLE_TAIL + _SETTLE_TAU * math.log(boosted / _BOOST_WINDOW))",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return (floor)`) took tests/boost_duration.py from rc=0 failed=0 to rc=1 failed=3."
   },
+  "custom_components/heatpump_optimizer/config_flow.py:_same_setting GUARD_OFF 9b4db6ea": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "    if (mixed := isinstance(stored, bool) != isinstance(posted, bool)) or stored == posted:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=24."
+  },
   "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._build_data_dict GUARD_OFF b244e313": {
     "killed_by": "tests/guard_pins.py",
     "old": "        if not result:",
