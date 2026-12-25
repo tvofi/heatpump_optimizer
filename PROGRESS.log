@@ -5,3 +5,4 @@
 1798198056 CKPT setup: venv HA 2026.12.3 installed; no docker daemon; scout locating non-docker runner mode snapshot 8f3f0484a795
 1798198125 CKPT nightly_ha lane started detached (local wrapper, no docker daemon) snapshot af3868ff7ce4
 1798198351 CKPT nightly_ha run1 rc=1 (scipy/threadpoolctl missing: wrapper uv TLS UnknownIssuer); installed via pip, re-running snapshot bcfc4b24c533
+1798198471 CKPT DONE: nightly_ha PASS (67/67) on f2af59f1; RESULT.md on ciproxy/hf1111-f2af59f1-nightly ec698fa3 snapshot c0940d70921c
