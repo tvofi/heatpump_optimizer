@@ -6,3 +6,4 @@
 1798190148 HB alive
 1798190181 CKPT heartbeat: driver still running snapshot 1b64f25dc6d9
 1798190458 CKPT heartbeat: class_ratchet rc=0, doc_claims rc=0 published; entities running snapshot cb74047e7860
+1798190736 CKPT heartbeat: entities still running snapshot c449dc12c612
