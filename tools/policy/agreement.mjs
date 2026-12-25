@@ -451,14 +451,7 @@ const PAIRS = [
         'stamp.py pr_from_subject': (s) => m[s].stamp,
         'delivery_status.py subject_number': (s) => m[s].delivery_status,
         'policy_lint.mjs resolvePrFromCommit (gap recovery)': (s) => (pl.resolvePrFromCommit(s, []) || {}).pr || null,
-        'policy_lint.mjs enumerateMerges (offline subject mode)': Object.assign(
-          (s) => (pl.enumerateMerges([{ sha: 'x', subject: s }], null).prs[0] || {}).pr || null,
-          // ACCEPTED ASYMMETRY (F11.1 forward-carry): the
-          // offline mode reads the squash `(#N)` shape only. Its zero is the
-          // could-not-enumerate signal (`enumSkipLine`); widening it would change
-          // what that zero means. The merge-commit shape must therefore answer
-          // null HERE: an answer means the asymmetry is stale and is refused.
-          { narrow: MERGE_SHAPE, why: 'offline subject mode reads the squash shape only (enumSkipLine)' }),
+        'policy_lint.mjs enumerateMerges (offline subject mode)': (s) => (pl.enumerateMerges([{ sha: 'x', subject: s }], null).prs[0] || {}).pr || null,
       }
     },
   },
@@ -485,7 +478,7 @@ const PAIRS = [
     async readers() {
       const out = py('governance_jobs')
       const gov = new Set(out.gov); const pin = new Set(out.pin)
-      return { 'governance_cost.py GOV': (j) => gov.has(j), "tests/entities.py _GOV_FILES (+ the 'briefs' null control)": (j) => pin.has(j) }
+      return { 'governance_cost.py GOV': (j) => gov.has(j), "tests/entities.py _GOV_FILES and _GOV_CI_JOBS (+ the 'briefs' null control)": (j) => pin.has(j) }
     },
   },
   {

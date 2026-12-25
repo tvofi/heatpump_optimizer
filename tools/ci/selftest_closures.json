@@ -5924,6 +5924,20 @@
     "show"
    ]
   },
+  "d11lib": {
+   "run_sha": "185b7909cace870c42ba9e311e8695006ab81771175ba325e7313cafeda55103",
+   "files": [
+    "tools/audit/round4/D11/d11lib.py"
+   ],
+   "probes": [
+    ".",
+    "no-such-ref"
+   ],
+   "dirs": [],
+   "index": false,
+   "objects": false,
+   "git": []
+  },
   "day-chart": {
    "run_sha": "baf2fd4638f92c6a5b8d925f01b49a3d02568db7ee93785ddb86c60126ce82a4",
    "files": [
@@ -7133,6 +7147,35 @@
    "objects": false,
    "git": []
   },
+  "dora-keys": {
+   "run_sha": "392fab1917a2c0d50e4bea82a5a3f729a9b7975d3abb9947656c6f8c62d9f80b",
+   "files": [
+    "dev/audit/rounds/round4/D11/dora_keys.py",
+    "tests/layout.json",
+    "tests/layout.py",
+    "tests/throwaway_git.py",
+    "tools/audit/round4/D11/d11lib.py"
+   ],
+   "probes": [
+    ".",
+    "dev",
+    "dev/audit",
+    "dev/audit/rounds",
+    "dev/audit/rounds/round4",
+    "dev/audit/rounds/round4/D11",
+    "dev/audit/rounds/round4/D11/d11lib.py",
+    "dev/governance/config/cfr_exclusions.json",
+    "tests",
+    "tools/audit/round4/D11"
+   ],
+   "dirs": [
+    "tests",
+    "tools/audit/round4/D11"
+   ],
+   "index": false,
+   "objects": false,
+   "git": []
+  },
   "failure-log-reader": {
    "run_sha": "79b967aa875bee34c43b9c4194bda86510bdb0f9e98c3df4174bb87462f8852b",
    "files": [
@@ -7836,6 +7879,28 @@
     "."
    ],
    "dirs": [],
+   "index": false,
+   "objects": false,
+   "git": []
+  },
+  "governance-cost": {
+   "run_sha": "ad3a7fa24d7028a3ef06d039940f94ca48c2069c6e5e07c5e4afe7b5846c6ef6",
+   "files": [
+    "tests/throwaway_git.py",
+    "tools/audit/round4/**"
+   ],
+   "probes": [
+    ".",
+    "tests",
+    "tools",
+    "tools/audit",
+    "tools/audit/round4",
+    "tools/audit/round4/D11"
+   ],
+   "dirs": [
+    "tests",
+    "tools/audit/round4/D11"
+   ],
    "index": false,
    "objects": false,
    "git": []
@@ -8666,6 +8731,7 @@
     "tools/audit/seat/merge_train.py",
     "tools/audit/seat/open_pr.sh",
     "tools/audit/seat/pr_args.sh",
+    "tools/audit/seat/topic_grammar.py",
     "tools/pr/app_approve.sh"
    ],
    "probes": [
@@ -16281,6 +16347,80 @@
     "merge-base",
     "show"
    ]
+  },
+  "d14-gh-inputs": {
+   "run_sha": "e90969ed965115de5f429faeb7faaba9b4bad1119c65c8ecd659d6eb14d91c67",
+   "files": [
+    ".claude/workflows/web-fix-wave.js",
+    "dev/audit/harnesses/livehead_cancels.py",
+    "dev/audit/harnesses/r10_rca_flush_dispatch.py",
+    "dev/audit/harnesses/r12_d14_gh_inputs.py",
+    "dev/governance/config/cfr_exclusions.json",
+    "tests/throwaway_git.py",
+    "tools/audit/repo_root.py",
+    "tools/audit/seat/gh_read.py",
+    "tools/audit/seat/ledger.py",
+    "tools/audit/seat/merge_train.py",
+    "tools/audit/seat/topic_grammar.py"
+   ],
+   "probes": [
+    ".",
+    "config",
+    "custom_components/heatpump_optimizer/manifest.json",
+    "dev",
+    "dev/audit",
+    "dev/audit/harnesses",
+    "objects",
+    "refs",
+    "tests",
+    "tools",
+    "tools/audit",
+    "tools/audit/seat",
+    "tools/policy/policy_lint.mjs"
+   ],
+   "dirs": [
+    "tools/audit/seat"
+   ],
+   "index": false,
+   "objects": false,
+   "git": []
+  },
+  "early-red-replay": {
+   "run_sha": "5115687d20665d4557df9e56b5fac0e34a0f1063fe5f8929026a9d6d078bd180",
+   "files": [
+    ".claude/workflows/web-fix-wave.js",
+    "dev/audit/harnesses/livehead_cancels.py",
+    "dev/audit/harnesses/r10_rca_flush_dispatch.py",
+    "dev/audit/harnesses/r12_d14_gh_inputs.py",
+    "dev/audit/harnesses/r12_early_red_replay.py",
+    "dev/governance/config/cfr_exclusions.json",
+    "tests/throwaway_git.py",
+    "tools/audit/seat/gh_read.py",
+    "tools/audit/seat/ledger.py",
+    "tools/audit/seat/merge_train.py",
+    "tools/audit/seat/review_strength.py",
+    "tools/audit/seat/roster_lib.py",
+    "tools/audit/seat/topic_grammar.py",
+    "tools/policy/fixtures/required-contexts.json"
+   ],
+   "probes": [
+    ".",
+    "custom_components/heatpump_optimizer/manifest.json",
+    "dev",
+    "dev/audit",
+    "dev/audit/harnesses",
+    "tests",
+    "tools",
+    "tools/audit",
+    "tools/audit/seat",
+    "tools/policy/policy_lint.mjs"
+   ],
+   "dirs": [
+    "tools/audit/seat"
+   ],
+   "index": false,
+   "objects": false,
+   "git": []
   }
  }
 }

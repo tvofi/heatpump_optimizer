@@ -24,6 +24,9 @@
 #   - the body's first line is a verdict in `fix-review.md`'s grammar:
 #     exactly `Fix review: merge <40-hex>`, or `Fix review: blocked <40-hex>
 #     <class>: <why>`. This is a verdict poster, not a general App voice;
+#   - a `blocked` verdict's class is a word the wave script teaches
+#     (`policy_lint.mjs --verdict-class`; an alias is refused, naming its taught
+#     word), unless HPO_VERDICT_RELAYED=1: bus.sh posts after the seat has gone;
 #   - the pull request is open, and for a `merge` verdict its live head is
 #     the verdict's SHA or a head the verdict carries to -- read before the
 #     mint and again just before the POST (`fix-review.md` step 12). A carry is
@@ -112,6 +115,16 @@ post() {
   if [[ $first =~ ^Fix\ review:\ merge\ ([0-9a-f]{40})$ ]]; then kind=merge; sha=${BASH_REMATCH[1]}
   elif [[ $first =~ ^Fix\ review:\ blocked\ ([0-9a-f]{40})\ [a-z-]+:\ .+$ ]]; then kind=blocked; sha=${BASH_REMATCH[1]}
   else die "the first line is not a verdict ('Fix review: merge <40-hex>' or 'Fix review: blocked <40-hex> <class>: <why>'): '$first'"
+  fi
+  if [ "$kind" = blocked ] && [ "${HPO_VERDICT_RELAYED:-}" != 1 ]; then
+    local cls why rc
+    read -r _ _ _ _ cls _ <<<"$first"
+    why=$(node "$_root/tools/policy/policy_lint.mjs" --verdict-class "${cls%:}" 2>&1); rc=$?
+    case $rc in
+      0) ;;
+      1) die "${why##*$'\n'}" ;;
+      *) die "policy_lint.mjs --verdict-class failed (rc $rc), so the class word '${cls%:}' is unchecked: ${why##*$'\n'}" ;;
+    esac
   fi
   local want=""; [ "$kind" = merge ] && want=$sha
   check_pr "$repo" "$pr" "$want"
@@ -399,6 +412,32 @@ st "$(grep -c "head moved: .*does not carry: .*no branch tip of origin" "$W/fork
 st "$(calls forkpin curl)" 0 "and nothing was minted or posted"
 st "$(grep -c '^carry:' "$W/ok/posted.body")" 0 "an unmoved head posts with no carry line (null control)"
 st "$(grep -c 'CARRY' "$W/ok/out")" 0 "and prints none"
+
+# The class word (#4511), asked of the real policy_lint.mjs --verdict-class.
+mkcase untaught "$SHA" "Fix review: blocked $SHA zz-word: x"
+run untaught o/r 7 "$W/untaught/seat/verdict.md"; st $? 1 "REFUSE: a blocked verdict whose class word is taught nowhere"
+st "$(grep '^app_comment: REFUSE: ' "$W/untaught/err" | grep -F 'zz-word' | grep -cF 'seat-refused')" 1 "naming the word and the taught list"
+st "$(wc -l < "$W/untaught/log" | tr -d ' ')" 0 "  before any gh, openssl or curl call"
+mkcase alias "$SHA" "Fix review: blocked $SHA test-gap: x"
+run alias o/r 7 "$W/alias/seat/verdict.md"; st $? 1 "REFUSE: a blocked verdict whose class word is an alias"
+st "$(grep '^app_comment: REFUSE: ' "$W/alias/err" | grep -cF 'write `mutation-vacuous`')" 1 "naming the taught word"
+mkdir "$W/badnode"; printf '#!/bin/sh\necho planted crash >&2; exit 3\n' > "$W/badnode/node"; chmod +x "$W/badnode/node"
+mkcase nolint "$SHA" "$BLOCKED"
+PATH="$W/badnode:$PATH" run nolint o/r 7 "$W/nolint/seat/verdict.md"; st $? 1 "REFUSE: the word check itself fails"
+st "$(grep '^app_comment: REFUSE: ' "$W/nolint/err" | grep -cF 'policy_lint.mjs --verdict-class failed (rc 3)')" 1 "naming the tool"
+mkcase relayed "$SHA" "Fix review: blocked $SHA zz-word: x"
+HPO_VERDICT_RELAYED=1 run relayed o/r 7 "$W/relayed/seat/verdict.md"; st $? 0 "a relayed verdict posts with the word as written: its seat has gone"
+mkcase relayedmoved "$OTHER" "$MERGE"
+HPO_VERDICT_RELAYED=1 run relayedmoved o/r 7 "$W/relayedmoved/seat/verdict.md"; st $? 1 "  and a relayed merge at a moved head is still refused"
+taught=$(awk '/^const VERDICT_CLASSES = \[/ { on = 1 } on; on && /^\]/ { exit }' "$_root/.claude/workflows/web-fix-wave.js" \
+         | grep -v '^ *//' | grep -o "'[a-z][a-z0-9-]*'" | tr -d "'")
+bad=""; k=0
+for c in $taught; do
+  k=$((k + 1)); mkcase taught "$SHA" "Fix review: blocked $SHA $c: x"
+  run taught --dry-run o/r 7 "$W/taught/seat/verdict.md" || bad="$bad $c"
+done
+st "$bad" "" "every taught class word passes (null control)"
+st "$([ "$k" -ge 31 ] && echo yes)" yes "  over the whole list the wave script teaches ($k words)"
 
 echo "app_comment self-test: $N checks, $FAILS failed"
 [ "$FAILS" -eq 0 ]

@@ -47,16 +47,20 @@
 # `orphans` is the handoff family's level-triggered obligation, which `watch`
 # only ever reports once. A `handoff/<t>` whose `handoff-body/<t>` ref exists
 # owed a pull request -- `open_pr.sh` fetches both and fails without the body --
-# and is reported in one of three states. IN FLIGHT: its tip is younger than
-# --min-age-h hours (default 2), a lane's own push, silently counted, never a
-# line. STRANDED: no `fix/<t>` or `fix/<t>-pr` head carries the tip, and
-# `ledger.py landed` -- the one classifier, which the relay's level shares --
-# finds neither its commits inside `main` and the live `fix/*` heads (merges
+# unless topic_grammar.py's `owes_pr` names its topic a seat's or a state ref's
+# return (counted `no-pr-owed`), and is reported in one of four states. IN
+# FLIGHT: its tip is younger than --min-age-h hours (default 2), a lane's own
+# push, silently counted, never a line. STRANDED: no `fix/<t>` or `fix/<t>-pr`
+# head carries the tip, and `ledger.py landed` -- the one classifier, which the
+# relay's level shares -- finds neither its commits inside `main` and the live `fix/*` heads (merges
 # with no resolution of their own aside) nor its change on main. SUPERSEDED:
 # flagged by that ancestry test, but main carries the change: the patch applies
 # to main reversed and not forward, or every file it touches is on main
 # (`covered`) -- a recovery rewrote the commit, or another pull request landed
-# the patch, so the ref needs pruning, not an opener. Each STRANDED
+# the patch, so the ref needs pruning, not an opener. ATTEMPT: a further attempt
+# (`<base>-r<N>`) whose base's pull request merged at or after its tip, printed
+# `ATTEMPT <topic> <tip> base=<base>`: delivery is not proven either way, so it
+# is neither stranded nor silent, and the ledger keeps it owed. Each STRANDED
 # line names the repair it needs, never works it: `opener` (no pull request:
 # `open_pr.sh`), `update` (its pull request's head is behind the ref:
 # `update_pr.sh`) or `review` (a pull request that diverged from the ref, a
@@ -64,7 +68,7 @@
 # drops the superseded arm, so a ref it would spare reads as stranded. It
 # fetches the three ref families over the git protocol -- no token, no REST --
 # and writes no ref, opens no pull request and edits no roster; the run is red
-# (rc 1) only for a STRANDED ref, never a superseded one.
+# (rc 1) only for a STRANDED ref, never a superseded one or an attempt.
 #
 # push-verdict REFUSES, AND PUSHES NOTHING, unless the first line is in
 # `fix-review.md`'s grammar (the regex is `app_comment.sh`'s), the verdict
@@ -80,7 +84,9 @@
 # finding items name no valid `Carry:` (carry_audit.py, the train pre-flight's
 # parser, over the verdict as its one comment, at origin/main and the round's
 # roster branch as last fetched: P40, P207), and a `mutation-vacuous` verdict omitting a survivor
-# the evidence's driver output reports (survivor_list.py). The push runs with a 500 MB
+# the evidence's driver output reports (survivor_list.py), and a `blocked` verdict whose class word
+# the wave script does not teach, naming the taught word of an alias (policy_lint.mjs --verdict-class;
+# HPO_VERDICT_RELAYED=1, cloud_relay.sh's, lifts this one check). The push runs with a 500 MB
 # http.postBuffer: a ~30 MB evidence/ once failed HTTP 400 at git's 1 MB (#2563).
 #
 # NONCE VISIBILITY. The record lives in `$S` — `$HPO_BUS_STATE` else
@@ -357,12 +363,23 @@ case_collision() { # dir
 }
 
 push_verdict() { # pr verdict-file evidence-dir -> proposes the verdict on review/<pr>
-  local pr=${1:-} v=${2:-} ev=${3:-} first hsha t gd tree why
+  local pr=${1:-} v=${2:-} ev=${3:-} first hsha t gd tree why cls rc
   numeric "$pr" || die "push-verdict: the pull request '$pr' is not a number"
   [ -f "$v" ] || die "push-verdict: no verdict file at '$v'"
   first=$(head -n 1 "$v")
   hsha=$(verdict_sha "$first") \
     || die "push-verdict: the first line is outside fix-review.md's grammar: '$first'"
+  # The class word (#4511). An alias is refused too: survivor_list.py below reads the literal
+  # `mutation-vacuous:`. A relayed verdict's seat has gone and cannot repost, so its word stands.
+  if [[ $first == "Fix review: blocked "* ]] && [ "${HPO_VERDICT_RELAYED:-}" != 1 ]; then
+    read -r _ _ _ _ cls _ <<< "$first"
+    why=$(node "$ROOT/tools/policy/policy_lint.mjs" --verdict-class "${cls%:}" 2>&1); rc=$?
+    case $rc in
+      0) ;;
+      1) die "push-verdict: ${why##*$'\n'}" ;;
+      *) die "push-verdict: policy_lint.mjs --verdict-class failed (rc $rc), so the class word '${cls%:}' is unchecked: ${why##*$'\n'}" ;;
+    esac
+  fi
   [ -n "$(verdict_nonce "$v")" ] \
     || die "push-verdict: no 'bus-nonce: <32 hex>' line; the dispatcher's brief gives it (bus.sh dispatch)"
   [ -n "$ev" ] && [ -d "$ev" ] || die "push-verdict: no evidence directory (a verdict cites one; fix-review.md)"
@@ -694,7 +711,7 @@ except Exception: pass' 2>/dev/null || true)
   # "already posted" on a verdict that may not have landed; read the PR.
   printf '%s %s\n' "$pr" "$c" >> "$S/posted"
   printf '%s %s\n' "$pr" "$sig" >> "$S/posted-signed"
-  if ! "$POSTER" "$REPO" "$pr" "$body" >"$body.log" 2>&1; then
+  if ! HPO_VERDICT_RELAYED=1 "$POSTER" "$REPO" "$pr" "$body" >"$body.log" 2>&1; then  # posted after its seat: the word was push-verdict's to refuse
     grep -vx "$pr $c" "$S/posted" > "$S/posted.new"; mv "$S/posted.new" "$S/posted"
     grep -vxF -- "$pr $sig" "$S/posted-signed" > "$S/posted-signed.new"; mv "$S/posted-signed.new" "$S/posted-signed"
     printf 'BUS refused %s %s: the poster refused (%s): %s\n' "$pr" "$c" "$POSTER" "$(tail -n 1 "$body.log")"; return 1
@@ -1220,7 +1237,7 @@ watch() {
 orphans() { # [--min-age-h N] [--no-body] [--no-ancestry] [--no-content] [--exclude-topic T]... -> one ORPHAN line each, rc 1 when any stranded
   local ns=refs/hpo-orphans LF=$'\n' min_age=2 no_body=0 no_ancestry=0 no_content=0 excl=$'\n'
   local t ref tip main fix_nl fix_heads bodies_nl landed_nl why hit arms
-  local reported=0 superseded=0 nb=0 named=0 anc=0 young=0 mrg=0 mt merged_nl
+  local reported=0 superseded=0 nb=0 nopr=0 named=0 anc=0 young=0 mrg=0 att=0 mt merged_nl topics_nl own
   local ct now age_s age_t word dn H bt
   while [ $# -gt 0 ]; do
     case $1 in
@@ -1260,6 +1277,10 @@ orphans() { # [--min-age-h N] [--no-body] [--no-ancestry] [--no-content] [--excl
   landed_nl=$LF"$(git for-each-ref --format='%(objectname)' "$ns/handoff/" \
     | python3 -I "$ROOT/tools/audit/seat/ledger.py" landed ${arms[@]+"${arms[@]}"} "$main" $fix_heads)"$LF \
     || die "orphans: ledger.py landed could not classify the handoff tips"
+  # `<topic> <owes|returns> <attempt base or ->` per handoff topic, the topic grammar's answer.
+  topics_nl=$LF"$(git for-each-ref --format='%(refname:lstrip=3)' "$ns/handoff/" \
+    | python3 -I "$ROOT/tools/audit/seat/topic_grammar.py" topics)"$LF \
+    || die "orphans: topic_grammar.py could not read the topics"
   # MERGED, the level's last arm (R10-LEDGER-RESIDUE, #2721): a pull request of the topic merged at or
   # after the tip's commit time delivered it, and main has since moved the files on, which no ref test
   # sees. The listing is the relay's (`gh pr list --state merged`; $HPO_BUS_MERGED stubs it, printing
@@ -1282,6 +1303,9 @@ orphans() { # [--min-age-h N] [--no-body] [--no-ancestry] [--no-content] [--excl
     if [ "$no_body" != 1 ]; then
       case $bodies_nl in *"$LF$ns/handoff-body/$t$LF"*) ;; *) nb=$((nb + 1)); continue ;; esac
     fi
+    # NO PULL REQUEST: a topic whose return is a seat or state ref owes none (topic_grammar.py's owes_pr).
+    own=${topics_nl#*"$LF$t "}; own=${own%%"$LF"*}
+    case $own in returns*) nopr=$((nopr + 1)); continue ;; esac  # mut:nopr
     # DISCHARGED, name half: the exact branch names (`fix/<t>` or `fix/<t>-pr`),
     # at a head that carries the tip. A name alone is no discharge: a pull
     # request behind its own newer handoff read as delivered for hours (#2411,
@@ -1322,6 +1346,14 @@ orphans() { # [--min-age-h N] [--no-body] [--no-ancestry] [--no-content] [--excl
       printf 'SUPERSEDED %s %s %s.%sh\n' "$t" "$tip" "$((age_t / 10))" "$((age_t % 10))"
       superseded=$((superseded + 1)); continue
     fi
+    # ATTEMPT: the pull request of the topic this is a further attempt at merged at or after the tip.
+    # That may have spent the attempt, or the attempt may still be owed (#4083 was), so it is named
+    # on every run and counted apart from the stranded.
+    mt=${merged_nl#*"$LF${own#* } "}
+    if [ "$mt" != "$merged_nl" ] && [ "${mt%%"$LF"*}" -ge "$ct" ]; then
+      printf 'ATTEMPT %s %s base=%s\n' "$t" "$tip" "${own#* }"
+      att=$((att + 1)); continue
+    fi
     # The repair word, from the topic's own branch names (exact and de-prefixed,
     # `open_pr.sh`'s two spellings): a head strictly behind the ref needs
     # `update_pr.sh`; a head neither containing nor contained needs a human.
@@ -1344,8 +1376,8 @@ orphans() { # [--min-age-h N] [--no-body] [--no-ancestry] [--no-content] [--excl
   done <<EOF
 $(git for-each-ref --format='%(refname) %(objectname)' "$ns/handoff/")
 EOF
-  printf 'orphans: %s stranded, %s superseded; skipped no-body=%s named=%s ancestor=%s young=%s merged-pr=%s; %s main %s\n' \
-    "$reported" "$superseded" "$nb" "$named" "$anc" "$young" "$mrg" "$REMOTE" "${main:0:7}"
+  printf 'orphans: %s stranded, %s superseded; skipped no-body=%s named=%s ancestor=%s young=%s merged-pr=%s no-pr-owed=%s attempt=%s; %s main %s\n' \
+    "$reported" "$superseded" "$nb" "$named" "$anc" "$young" "$mrg" "$nopr" "$att" "$REMOTE" "${main:0:7}"
   [ "$reported" = 0 ]
 }
 
@@ -1397,7 +1429,7 @@ self_test() {
   cat > "$W/poster" <<'P'
 #!/bin/bash
 printf '%s %s %s\n' "$1" "$2" "$3" >> "$BUS_TEST_CALLS"
-cp "$3" "$BUS_TEST_LAST"
+cp "$3" "$BUS_TEST_LAST"; printf '%s\n' "${HPO_VERDICT_RELAYED:-}" > "$BUS_TEST_LAST.relayed"
 # BUS_TEST_POSTER_GATE: hold inside the poster, lock held, until the gate file exists (a barrier).
 if [ -n "${BUS_TEST_POSTER_GATE:-}" ]; then
   : > "$BUS_TEST_POSTER_GATE.in"
@@ -1865,6 +1897,7 @@ bus-nonce: $N1b" ] && [ "$(grep -c " $N1b " "$W/state/dispatched")" = 2 ] \
   outhas -q "^BUS posted 7 $v2 Fix review: blocked $h2" && [ "$(calls)" = 2 ] \
     && [ "$(tip verdict/7^)" = "$tt" ]
   expect "a later round fast-forwards the verdict ref and is posted" $?
+  [ "$(cat "$W/last.relayed")" = 1 ]; expect "confirm hands the poster HPO_VERDICT_RELAYED=1: its seat has gone (#4511)" $?
   ! git -C "$W/origin.git" log -1 --format=%B "$v2" | grep -q "^bus-model:"
   expect "null control: a verdict whose dispatch recorded no model names none (never a guess)" $?
   ! outhas -q "^BUS train-add" && [ ! -s "$W/train-argv" ]
@@ -2205,6 +2238,26 @@ B
   out=$(run orphans --min-age-h 0)
   ! outhas -q "^ORPHAN nb1 " && outhas -q "no-body="
   expect "null control: a handoff ref with no body ref is never owed" $?
+  # A topic whose return is a seat or state ref owes no pull request (topic_grammar.py's owes_pr); one
+  # beside such a family does.
+  o3="audit-r12-find-x audit-r12-plan-late prepr-r12-x audit-r11-land-x r10-prepr-cap audit-r10-roster-land-2 audit-r11-register att1-r2"
+  # shellcheck disable=SC2046,SC2086  # split into one refspec each, no name holds a space
+  git -C "$W/seat" push -q origin $(printf "$o1:refs/heads/handoff/%s " $o3) $(printf "$o1:refs/heads/handoff-body/%s " $o3)
+  out=$(run orphans --min-age-h 0)
+  ! outhas -q "^ORPHAN \(audit-r12-find-x\|audit-r12-plan-late\|prepr-r12-x\) " && outhas -q "^orphans: .* no-pr-owed=3 "
+  expect "a topic whose return is a seat or state ref is no ORPHAN, on its own count" $?
+  outhas -q "^ORPHAN audit-r11-land-x " && outhas -q "^ORPHAN r10-prepr-cap " && outhas -q "^ORPHAN orph1 " \
+    && outhas -q "^ORPHAN audit-r10-roster-land-2 " && outhas -q "^ORPHAN audit-r11-register "
+  expect "null control: a topic beside a return family, and a plain one, stay ORPHAN" $?
+  # An attempt whose base's pull request merged after its tip: named, never counted, never silent (#4083).
+  out=$(HPO_BUS_MERGED="printf fix/att1\\t$mrg_after\\n" run orphans --min-age-h 0)
+  outhas -qx "ATTEMPT att1-r2 $o1 base=att1" && ! outhas -q "^ORPHAN att1-r2 " && outhas -q "^orphans: 5 stranded, .* attempt=1;"
+  expect "an attempt whose base merged after its tip is ATTEMPT, not stranded" $?
+  out=$(HPO_BUS_MERGED="printf fix/att1\\t1\\n" run orphans --min-age-h 0)
+  outhas -q "^ORPHAN att1-r2 $o1 " && ! outhas -q "^ATTEMPT "
+  expect "null control: an attempt whose base merged before its tip stays ORPHAN" $?
+  # shellcheck disable=SC2046,SC2086
+  git -C "$W/seat" push -q origin $(printf ":refs/heads/handoff/%s " $o3) $(printf ":refs/heads/handoff-body/%s " $o3)
   # An update: the pull request is behind the ref, at a de-prefixed name so the
   # exact-name arm does not discharge it.
   u1=$(mkc "$mb" orph-upd-pr)
@@ -2320,6 +2373,10 @@ B
   outhas -q "REFUSE: orphans: ledger.py landed could not classify" && [ $rc != 0 ] \
     && ! outhas -q "^ORPHAN "
   expect "null control: a classifier that fails refuses orphans, never an all-ORPHAN list" $?
+  printf '#!/bin/sh\ncase "$*" in *topic_grammar.py\ topics*) exit 3 ;; esac\nexec "%s" "$@"\n' "$rp" > "$W/pyfail/python3"
+  out=$(PATH=$W/pyfail:$PATH run orphans --min-age-h 0); rc=$?
+  outhas -q "REFUSE: orphans: topic_grammar.py could not read the topics" && [ $rc != 0 ] && ! outhas -q "^ORPHAN "
+  expect "null control: an unread topic list refuses orphans" $?
   # Null control: a remote that cannot answer still refuses, never a clean zero.
   out=$(HPO_BUS_REMOTE=$W/nowhere.git run orphans --min-age-h 0); rc=$?
   [ $rc != 0 ] && outhas -q "could not fetch the refs of" && ! outhas -q "^orphans: "
@@ -2511,6 +2568,35 @@ B
   out=$(vm "mutation-vacuous: custom_components/x/a.py:12 and custom_components/x/a.py:40 live"); rc=$?
   [ $rc = 0 ] && [ "$(tip review/7)" != "$r7" ]
   expect "and proposes the mutation-vacuous verdict once it lists both survivors" $?
+  # THE CLASS WORD (#4511), asked of policy_lint.mjs --verdict-class before review/<pr> moves.
+  r7=$(tip review/7)
+  out=$(vm "zz-word: x"); rc=$?
+  [ $rc != 0 ] && [ "$(tip review/7)" = "$r7" ] && outhas -q "^bus: REFUSE: push-verdict: .*zz-word.*seat-refused"
+  expect "push-verdict refuses the untaught word zz-word with the taught list, and review/7 does not move" $?
+  out=$(vm "test-gap: custom_components/x/a.py:12 lives"); rc=$?
+  [ $rc != 0 ] && [ "$(tip review/7)" = "$r7" ] && outhas -q "^bus: REFUSE: push-verdict: .*test-gap.*write .mutation-vacuous"
+  expect "push-verdict refuses the alias test-gap, naming mutation-vacuous, and review/7 does not move" $?
+  mkdir -p "$W/badnode"; printf '#!/bin/sh\necho planted crash >&2; exit 3\n' > "$W/badnode/node"; chmod +x "$W/badnode/node"
+  out=$(PATH="$W/badnode:$PATH"; vm "harness: x"); rc=$?
+  [ $rc != 0 ] && [ "$(tip review/7)" = "$r7" ] && outhas -q "policy_lint.mjs --verdict-class failed (rc 3).*planted crash"
+  expect "push-verdict refuses when the word check itself fails, naming the tool" $?
+  out=$(HPO_VERDICT_RELAYED=1 vm "mutation-vacuous: custom_components/x/a.py:12 lives"); rc=$?
+  [ $rc != 0 ] && outhas -q "UNLISTED custom_components/x/a.py:40"
+  expect "HPO_VERDICT_RELAYED=1 lifts no survivor refusal" $?
+  out=$(HPO_VERDICT_RELAYED=1; export HPO_VERDICT_RELAYED; vm "zz-word without a colon"; vg "A defect in x is left in place, not blocking."
+        seat push-verdict 7 "$W/stale.md" "$W/ev2"; seat push-verdict 7 "$W/nononce.md" "$W/ev1"; seat push-verdict 7 "$W/vm.md" "$W/evnone")
+  [ "$(tip review/7)" = "$r7" ] && outhas -q "outside fix-review.md's grammar" && outhas -q "no valid Carry:" \
+    && outhas -q "was dispatched at head" && outhas -q "no 'bus-nonce:" && [ "$(grep -c '^bus: REFUSE: ' <<< "$out")" = 5 ]
+  expect "nor the grammar's, the carry's, the nonce's or the evidence's, and review/7 does not move" $?
+  out=$(HPO_VERDICT_RELAYED=1 vm "zz-word: x"); rc=$?
+  [ $rc = 0 ] && [ "$(tip review/7)" != "$r7" ]
+  expect "a relayed verdict (HPO_VERDICT_RELAYED=1) proposes zz-word as written: its seat has gone" $?
+  miss=; k=0
+  for c in $(awk '/^const VERDICT_CLASSES = \[/ { on = 1 } on; on && /^\]/ { exit }' "$ROOT/.claude/workflows/web-fix-wave.js" \
+             | grep -v '^ *//' | grep -o "'[a-z][a-z0-9-]*'" | tr -d "'"); do
+    k=$((k + 1)); vm "$c: a.py:12 custom_components/x/a.py:12 custom_components/x/a.py:40" > "$W/taught.out" || miss="$miss $c"
+  done
+  [ -z "$miss" ] && [ "$k" -ge 31 ]; expect "null control: every one of the $k taught words proposes (refused:${miss:- none})" $?
   GIT_TRACE2_EVENT=$W/tr2 GIT_TRACE2_CONFIG_PARAMS=http.postBuffer seat push-verdict 7 "$W/merge-clean.md" "$W/ev1" >/dev/null 2>&1
   grep -q '"param":"http.postbuffer","value":"524288000"' "$W/tr2"
   expect "the verdict push runs with a 500 MB http.postBuffer (#2563's HTTP 400)" $?

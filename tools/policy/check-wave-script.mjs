@@ -22,6 +22,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { spawnSync } from 'node:child_process'
 import { at, listDir } from './counts.mjs'
 
 // Role contracts and dimension briefs (R9-RO-5). `listDir('tools/audit/briefs')`
@@ -791,6 +792,30 @@ await block('group 14 -- the two readers of a blocked verdict deliver one class'
   }
   t(`all ${Object.keys(aliases ?? {}).length} VERDICT_ALIASES entries fold identically in statsHistogram and parseVerdict`,
     aliases != null && aliasDrift.length === 0, J(aliasDrift))
+  // #4511: the word a poster asks about before it posts. An alias folds on read
+  // and is refused here, naming its taught word; `constructor` is a word only a
+  // lookup that reads the prototype would accept.
+  const ask = (...a) => {
+    const r = spawnSync('node', [path.join(here, 'policy_lint.mjs'), '--verdict-class', ...a], { encoding: 'utf8' })
+    return { rc: r.status, last: `${r.stdout}${r.stderr}`.trim().split('\n').pop() }
+  }
+  const WANT_ALIASES = {
+    bug: 'code-defect', 'seat-stopped': 'seat-refused',
+    'mutation-survivor': 'mutation-vacuous', 'mutation-survivors': 'mutation-vacuous', 'mutant-survives': 'mutation-vacuous',
+    'test-gap': 'mutation-vacuous', 'tests-gap': 'mutation-vacuous',
+  }
+  t('#4511: the seven measured spellings fold to their taught words',
+    Object.entries(WANT_ALIASES).every(([k, v]) => aliases?.[k] === v), J(aliases))
+  const refusedTaught = words.filter((w) => ask(w).rc !== 0)
+  t(`--verdict-class passes each of the ${words.length} taught words, code-defect and seat-refused included`,
+    words.includes('code-defect') && words.includes('seat-refused') && refusedTaught.length === 0, J(refusedTaught))
+  const aliasAsk = Object.entries({ ...aliases, ...WANT_ALIASES }).map(([w, canon]) => ({ w, canon, ...ask(w) }))
+    .filter((r) => r.rc !== 1 || !r.last.includes(`write \`${r.canon}\``))
+  t('--verdict-class refuses every alias with rc 1 and names its taught word', aliasAsk.length === 0, J(aliasAsk))
+  const otherAsk = ['zz-word', 'constructor', 'Harness', 'harness ', 'harness:', '-', '--since', '--list'].map((w) => ({ w, ...ask(w) }))
+    .filter((r) => r.rc !== 1 || !words.every((w) => r.last.includes(w)))
+  t('--verdict-class refuses any other word with rc 1 and prints the taught list', otherAsk.length === 0, J(otherAsk))
+  t('--verdict-class without a word is a failed call (rc 2), not a refused word', ask().rc === 2 && ask('').rc === 2, J([ask(), ask('')]))
   // THE ARM THAT SAYS THE COMPARISON CAN FAIL. Every row above is now a taught
   // word or declared alias, so agreement is what the check prints whether or not
   // it is comparing anything. An invented word is NOT taught and NOT aliased,

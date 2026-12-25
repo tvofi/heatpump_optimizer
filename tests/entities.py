@@ -37431,18 +37431,55 @@ for _wf in sorted(Path(".github/workflows").glob("*.y*ml")):
 _GOV_FILES = [_GOV_WF, ".github/workflows/pr-contract.yml",
               ".github/workflows/budget-raise-gate.yml",
               ".github/workflows/gate-sweep.yml"]
-_GOV_FILE_JOBS: "set[str]" = set()
+# ci.yml's own jobs, each sorted by hand (#4517): its governance ones, which seed
+# the pin below, and every other. ci.yml stays out of _GOV_FILES, whose readers
+# (here and agreement_py.py governance_jobs) take every job of a file. The second
+# list holds the callers `pr-contract` and `budget-raise-gate`, whose own files'
+# jobs are in GOV, so sharing a name with GOV is no error there.
+_GOV_CI_JOBS = ["sweep-self"]
+_NOT_GOV_CI = ["prelude", "cancel-superseded", "tests", "codeql", "governance",
+               "hassfest", "validate", "kernel-points", "arch-score",
+               "budget-raise-gate", "pr-contract", "gate"]
+
+
+_CI_SORTED = _GOV_CI_JOBS + _NOT_GOV_CI
+
+
+def _ci_jobs_unsorted(defined: "set[str]", listed: "list[str]" = _CI_SORTED) -> "list[str]":
+    """The names not listed exactly once, or listed and not defined."""
+    return sorted(j for j in defined | set(listed)
+                  if listed.count(j) != 1 or j not in defined)
+
+
+_CI_JOB_IDS = _workflow_job_ids(Path(".github/workflows/ci.yml").read_text())
+R.check(
+    "every job of ci.yml is sorted once, governance or not, and every sorted "
+    "name is a job (#4517)",
+    _CI_JOB_IDS and not _ci_jobs_unsorted(_CI_JOB_IDS),
+    f"in neither _GOV_CI_JOBS nor _NOT_GOV_CI, in both, or no job of ci.yml: "
+    f"{_ci_jobs_unsorted(_CI_JOB_IDS)} -- an unsorted job is counted as gate "
+    "seconds by governance_cost.py and nothing says so, as `sweep-self` was",
+)
+R.check(
+    "and the sort names an added job, a dropped one and one listed twice",
+    _ci_jobs_unsorted(set(_CI_SORTED) | {"planted"}) == ["planted"]
+    and _ci_jobs_unsorted(set(_CI_SORTED) - {"gate"}) == ["gate"]
+    and _ci_jobs_unsorted(set(_CI_SORTED), _CI_SORTED + ["gate"]) == ["gate"],
+    "each is a set of names the check above must refuse",
+)
+_GOV_FILE_JOBS: "set[str]" = set(_GOV_CI_JOBS)
 for _f in _GOV_FILES:
     _GOV_FILE_JOBS |= _workflow_job_ids(Path(_f).read_text())
 R.check(
     "the governance-cost GOV set names only jobs the workflow files define, "
-    "and every job of every governance workflow file",
+    "and every job of every governance workflow file and of _GOV_CI_JOBS",
     _ALL_JOB_IDS
     and _GOV_FILE_JOBS
     and _GOV_MOD.GOV <= _ALL_JOB_IDS
     and _GOV_FILE_JOBS <= _GOV_MOD.GOV,
     f"GOV={sorted(_GOV_MOD.GOV)}; defined jobs={sorted(_ALL_JOB_IDS)}; "
-    f"governance workflow jobs={sorted(_GOV_FILE_JOBS)} (from {_GOV_FILES}) -- "
+    f"governance workflow jobs={sorted(_GOV_FILE_JOBS)} (from {_GOV_FILES} "
+    f"and _GOV_CI_JOBS) -- "
     "a GOV member with no job measures nothing (the renamed `record-status`), "
     "and a job of one of these files outside GOV is counted as gate seconds "
     "(#1241; D11-s1-72 widened this from governance.yml alone to every "
@@ -39662,6 +39699,152 @@ R.check(
     f"moved={(_STATS_CLASS.get('moved') or '')[:300]!r}; "
     f"full={(_STATS_CLASS.get('full') or '')[:300]!r}",
 )
+# FAILED ENUMERATION, PER MODE (#4507). A window whose commits exist and whose
+# commit-to-PR map died is a count, never a population. Each mode is driven as a
+# process over a stub `curl`, in a clone holding three merges, the last of the
+# record class. The map is dead once, and works once as the null control. The dead
+# arm reads no pull request, judges no disposition and stores nothing, neither in
+# the known-bad file nor in the window cache; the tree checks still set `--record`'s
+# exit. The reseed that can read its window stores the merges it judged, and one
+# given no window reads none.
+def _enum_modes():
+    from concurrent.futures import ThreadPoolExecutor
+    with tempfile.TemporaryDirectory() as tmp:
+        repo, bin_ = Path(tmp) / "r", Path(tmp) / "bin"
+        root = Path(__file__).resolve().parents[1]
+        genv = throwaway_git_clone(root, repo, "-q", "--shared")
+        git = lambda *a, cwd=repo: subprocess.run(
+            ["git", *a], cwd=cwd, env=genv, capture_output=True, text=True,
+            check=True).stdout
+        for rel in git("ls-files", "-m", "tools/policy", ".claude/workflows",
+                       cwd=root).split():
+            (repo / rel).write_bytes((root / rel).read_bytes())
+        since = git("rev-parse", "HEAD").strip()
+        for n in (900001, 900002):
+            git("commit", "-q", "--allow-empty", "-m",
+                f"Merge pull request #{n} from o/b{n}")
+        row = repo / "dev/programme/delivery/900003.md"
+        row.parent.mkdir(parents=True, exist_ok=True)
+        row.write_text("x\n")
+        git("add", "-f", str(row))
+        git("commit", "-q", "-m", "Merge pull request #900003 from o/b900003")
+        (Path(tmp) / "map").write_text("".join(
+            f"{sha} {n}\n" for sha, n in zip(
+                git("rev-list", "--reverse", f"{since}..HEAD").split(),
+                (900001, 900002, 900003))))
+        git("remote", "set-url", "origin", "https://github.com/o/r.git")
+        git("update-ref", "refs/remotes/origin/main", "HEAD")
+        bin_.mkdir()
+        (bin_ / "curl").write_text(
+            "#!/bin/sh\nfor u; do :; done\ncat > /dev/null\n"
+            'echo "$u" >> "$ASKED"\ncase "$u" in\n'
+            "  */commits/*/pulls) [ \"$MAP\" = ok ] || { printf '\\n502'; exit 0; }\n"
+            "    s=${u%/pulls}; s=${s##*/}; n=$(sed -n \"s/^$s //p\" \"$NUMBERS\")\n"
+            "    printf '[{\"number\":%s}]\\n200' $n ;;\n"
+            "  */comments*|*/reviews*) printf '[]\\n200' ;;\n"
+            "  *) printf '{\"title\":\"fix: x\",\"body\":\"\"}\\n200' ;;\nesac\n")
+        (bin_ / "curl").chmod(0o755)
+        env = {**os.environ, "PATH": f"{bin_}:{os.environ['PATH']}",
+               "GITHUB_TOKEN": "stub",
+               "NUMBERS": str(Path(tmp) / "map")}
+        lint = "tools/policy/policy_lint.mjs"
+
+        cache = lambda mode, state: Path(tmp) / f"cache{mode}-{state}"
+
+        def run(mode, state, window=("--since", since)):
+            log = Path(tmp) / f"asked{mode}-{state}"
+            log.write_text("")
+            out = subprocess.run(["node", lint, mode, *window, "--window-cache",
+                                  str(cache(mode, state))], cwd=repo,
+                                 capture_output=True, text=True,
+                                 env={**env, "MAP": state, "ASKED": str(log)})
+            per_pr = [u for u in log.read_text().split() if "/commits/" not in u]
+            return out.returncode, out.stdout, len(per_pr)
+
+        todo = [(m, s) for m in ("record", "stats", "sunset") for s in ("dead", "ok")]
+        todo.append(("record-known-bad", "dead"))
+        with ThreadPoolExecutor(4) as pool:
+            got = dict(zip(todo, pool.map(lambda k: run(f"--{k[0]}", k[1]), todo)))
+        known = "dev/governance/config/policy_known_bad.json"
+        unwritten = bool(git("ls-files", known)) and not git("diff", "--stat", "--", known)
+        uncached = not any(cache(f"--{m}", s).exists() for m, s in todo if s == "dead")
+        stored = lambda: [e["count"] for e in json.loads((repo / known).read_text())["entries"]
+                          if e["key"].startswith("record|")]
+        # One file named: the reseed reads the window and lints that file alone.
+        got["record-known-bad", "ok"] = run("--record-known-bad", "ok", ("--since", since, "CLAUDE.md"))
+        reseeded = stored()
+        git("checkout", "-q", "--", known)
+        got["record-known-bad", "windowless"] = run("--record-known-bad", "windowless", ("CLAUDE.md",))
+        reseeds = reseeded, stored()
+        plan = repo / _layout_locate("dev/programme/plan-2026-09-open-issues.md")
+        plan.write_text(plan.read_text() + "\n| a | b |\n|---|---|\n| 1 | 2 |\n\n| 3 | 4 |\n")
+        got["split", "dead"] = run("--record", "dead")
+        wave = repo / _layout_locate(".claude/workflows/web-fix-wave.js")
+        text = wave.read_text()
+        grammar = []
+        for name in ("VERDICT_CLASSES", "VERDICT_ALIASES"):
+            wave.write_text(text.replace(name, name + "_GONE"))
+            grammar.append(subprocess.run(
+                ["node", lint, "--verdict-class", "zz-word"], cwd=repo,
+                capture_output=True, text=True).returncode)
+        wave.write_text(text)
+        return got, unwritten, uncached, reseeds, grammar
+
+
+_ENUM, _ENUM_UNWRITTEN, _ENUM_UNCACHED, _ENUM_RESEEDS, _ENUM_GRAMMAR = _enum_modes()
+R.check(
+    "a window whose commit-to-PR map died is counted and never judged: no mode "
+    "reads a pull request over it, --record says n/a, the reseed stores nothing",
+    all("UNCHECKED this run" in _ENUM[k][1] and _ENUM[k][2] == 0
+        for k in _ENUM if k[1] == "dead")
+    and _ENUM["record", "dead"][0] == 0
+    and "RECORD: n/a (HTTP 502" in _ENUM["record", "dead"][1]
+    and "RECORD_ENUM: subject (HTTP 502" in _ENUM["record", "dead"][1]
+    and "3 merge(s) read from subjects, not judged" in _ENUM["record", "dead"][1]
+    and "the tree alone; no merge was judged" in _ENUM["record", "dead"][1]
+    and "RECORD_CLASS:" not in _ENUM["record", "dead"][1]
+    and "KNOWN-BAD:" not in _ENUM["record", "dead"][1]
+    and all("served by" not in _ENUM[m, "dead"][1].replace("not served by", "")
+            and "not served by" in _ENUM[m, "dead"][1]
+            for m in ("record", "stats", "sunset"))
+    and _ENUM_UNCACHED
+    and "no friction data (HTTP 502" in _ENUM["sunset", "dead"][1]
+    and _ENUM["record-known-bad", "dead"][0] == 2 and _ENUM_UNWRITTEN,
+    f"{ {k: (v[0], v[2], v[1][-300:]) for k, v in _ENUM.items() if k[1] == 'dead'} }",
+)
+R.check(
+    "null control: the same window with the map working is judged and read, and a "
+    "split table reddens --record even when no merge could be judged",
+    _ENUM["record", "ok"][0] == 1
+    and re.search(r"^RECORD_ENUM: api$", _ENUM["record", "ok"][1], re.M)
+    and "RECORD: 3 merged pull request(s)" in _ENUM["record", "ok"][1]
+    and "RECORD_CLASS: 1 record-class merge(s)" in _ENUM["record", "ok"][1]
+    and "KNOWN-BAD: " in _ENUM["record", "ok"][1]
+    and "over 3 merged pull request(s)" in _ENUM["record", "ok"][1]
+    and " over block classes [" in _ENUM["stats", "ok"][1]
+    and "; 2 without a disposition" in _ENUM["record", "ok"][1]
+    and _ENUM["stats", "ok"][2] > 0 and "retries=0" in _ENUM["stats", "ok"][1]
+    and "retries=1" in _ENUM["stats", "dead"][1]
+    and _ENUM["sunset", "ok"][2] > 0
+    and "no friction data" not in _ENUM["sunset", "ok"][1]
+    and _ENUM["split", "dead"][0] == 1,
+    f"{ {k: (v[0], v[2], v[1][-300:]) for k, v in _ENUM.items()} }",
+)
+R.check(
+    "a reseed over a window it can read stores the merges it judged, and one "
+    "given no window asks for none and stores none",
+    _ENUM["record-known-bad", "ok"][0] == 0
+    and _ENUM["record-known-bad", "windowless"][0] == 0
+    and _ENUM_RESEEDS == ([3], []),
+    f"merges stored with a window, then without: {_ENUM_RESEEDS}; "
+    f"{ {k: (v[0], v[1][-300:]) for k, v in _ENUM.items() if k[0] == 'record-known-bad'} }",
+)
+R.check(
+    "a class word asked of a wave script whose word list or alias map cannot be "
+    "read is a failed call (rc 2), never a refused word",
+    _ENUM_GRAMMAR == [2, 2],
+    f"rc without VERDICT_CLASSES, then without VERDICT_ALIASES: {_ENUM_GRAMMAR}",
+)
 # ONE CONTRACT, ONE FRICTION KEY, WHICHEVER PATH NAMES IT (#2221, D13-s2-51).
 # `frictionKey` looked its id up in an index built from the corpus's canonical
 # spellings without canonicalising the id, so a seat naming a moved policy file
@@ -39671,7 +39854,7 @@ R.check(
 # `--corpus-filter` and `--normalize-friction-keys` modes, with
 # tests/layout.py's `canon` (the twin `counts.mjs:canon` agrees with): each
 # moved file and its canonical spelling must reach one key, and that key is
-# the canonical path. The corpus must hold a moved file, or the check is empty.
+# the live path a disposer opens (#4512). The corpus must hold a moved file, or the check is empty.
 _FK_PL = "tools/policy/policy_lint.mjs"
 _FK_CORPUS = subprocess.run(
     ["node", _FK_PL, "--corpus-filter"], input="\n".join(_TWP_TRACKED) + "\n",
@@ -39681,10 +39864,10 @@ _FK_IDS = sorted({x for pair in _FK_MOVED for x in pair} | {"not-a-policy-file.m
 _FK_KEY = dict(line.split("\t", 1) for line in subprocess.run(
     ["node", _FK_PL, "--normalize-friction-keys"], input="\n".join(_FK_IDS) + "\n",
     capture_output=True, text=True).stdout.splitlines() if "\t" in line)
-_FK_SPLIT = [f for f, c in _FK_MOVED if _FK_KEY.get(f) != _FK_KEY.get(c) or _FK_KEY.get(c) != c]
+_FK_SPLIT = [f for f, c in _FK_MOVED if _FK_KEY.get(f) != _FK_KEY.get(c) or _FK_KEY.get(c) != f]
 R.check(
     "a moved policy file named at its live path and at its canonical spelling "
-    "reaches one friction key, the canonical path (#2221)",
+    "reaches one friction key, the live path (#2221, #4512)",
     len(_FK_MOVED) > 0 and _FK_SPLIT == [],
     f"moved corpus files={len(_FK_MOVED)}; split={_FK_SPLIT[:5]} "
     f"({len(_FK_SPLIT)}) -- e.g. "
@@ -50755,6 +50938,10 @@ R.check(
 # on the GITHUB_TOKEN bucket, with every other check green (the reviewer's
 # mutants M1-yaml and Y1). Both spellings of the `.claude` / `tools` arm count.
 # This reads the job text, so it pins the artifact the runner executes.
+# `--record` and `--sunset` name `window.json` in every event. The histogram
+# takes its file name from the window step, because the weekly window is another
+# window and two in one file evict each other (#4605); which name it takes in
+# which event is executed by the "which window each reader takes" check below.
 import re as _re_wc
 _WC_JOB = _workflow_job(
     Path(".github/workflows/governance.yml").read_text(), "record")
@@ -50772,22 +50959,24 @@ R.check(
     "--sunset once per `.claude`/`tools` arm). A pattern that matched nothing "
     "would make the next check vacuously true",
 )
-_WC_FILES = {tuple(f) for v in _WC_SEEN.values() for f in v}
+_WC_FILES = {k: {tuple(f) for f in v} for k, v in _WC_SEEN.items()}
 R.check(
-    "every record-job invocation of --record, --stats and --sunset passes the same --window-cache file",
-    bool(_WC_SEEN) and _WC_FILES == {('"$RUNNER_TEMP/window.json"',)},
-    f"distinct --window-cache arguments per invocation: {sorted(_WC_FILES)}. "
-    "An invocation without it walks the window itself (834 calls against 370 "
-    "in `record_api_calls.sh`); two different files would share nothing",
+    "--record and --sunset name window.json, and --stats the window step's file, in every record-job invocation",
+    _WC_FILES == {"record": {('"$RUNNER_TEMP/window.json"',)},
+                  "sunset": {('"$RUNNER_TEMP/window.json"',)},
+                  "stats": {('"$RUNNER_TEMP/$CACHE"',)}},
+    f"--window-cache arguments per mode: {_WC_FILES}. An invocation without it "
+    "walks the window itself (834 calls against 370 in `record_api_calls.sh`), "
+    "and `--sunset` over another file than `--record`'s shares nothing with it",
 )
 
 # R10-RECORD-API-O1 (dev/audit/rca/ratelimit-recur.md section 5): the two
 # O(window) readers of the GITHUB_TOKEN bucket on every push to main, measured
 # and bounded where the runner reads them. Three properties, each read from the
 # artifact that runs: Nightly's enumerate step prints its own spend (M0's pair,
-# carry 2); the record job's push arm reads `--record` alone, the histogram,
-# filer and sunset running on the weekly schedule, a dispatch and the stamp
-# (decision O-1, carry 1), decided by the window step's own shell, executed
+# carry 2); the record job's push arm reads `--record` alone, the histogram
+# and sunset running on the weekly schedule, a dispatch and the stamp, the
+# filer on the first two (decision O-1, carry 1; #4605), decided by the window step's own shell, executed
 # here; and the burst replay counts demand as record + enumerate + rest.
 import subprocess as _sp_o1
 import tempfile as _tf_o1
@@ -50839,7 +51028,7 @@ R.check(
 )
 
 
-def _o1_window(event: str, rev: str, root: str) -> dict:
+def _o1_window(event: str, rev: str, root: str, check: bool = True) -> dict:
     step = next(s for s in _O1_RSTEPS if s.startswith("name: Choose the window"))
     body = step.split("run: |\n", 1)[1]
     script = "\n".join(l[10:] for l in body.splitlines() if l.startswith("          ") or not l.strip())
@@ -50847,9 +51036,48 @@ def _o1_window(event: str, rev: str, root: str) -> dict:
     out.write_text("")
     env = throwaway_git_env()
     _sp_o1.run(["git", "checkout", "-q", "--detach", rev], cwd=root, check=True, env=env)
-    _sp_o1.run([*_GHA_RUN, script], cwd=root, check=True, capture_output=True,
+    _sp_o1.run([*_GHA_RUN, script], cwd=root, check=check, capture_output=True,
                env={**env, "EVENT": event, "GITHUB_OUTPUT": str(out)})
     return dict(l.split("=", 1) for l in out.read_text().splitlines() if "=" in l)
+
+
+def _o1_readers(outputs: dict, home: str) -> "list[tuple]":
+    """Every window reader the job runs under these window-step outputs, as
+    (tool, mode, since, cache file), by running the steps' own shell with a
+    `node` that only logs its arguments. `home` is where the tools live."""
+    def fill(text: str) -> str:
+        return _re.sub(r"\$\{\{ steps\.window\.outputs\.(\w+) \}\}",
+                       lambda m: outputs.get(m.group(1), ""), text)
+
+    seen = []
+    with _tf_o1.TemporaryDirectory() as td:
+        log, bindir = Path(td, "log"), Path(td, "bin")
+        bindir.mkdir()
+        (bindir / "node").write_text('#!/bin/bash\n(IFS=$\'\\t\'; echo "$*") >> "$NODE_LOG"\n')
+        (bindir / "node").chmod(0o755)
+        Path(td, "T").mkdir()
+        Path(td, home).mkdir(parents=True)
+        for tool in ("policy_lint.mjs", "friction_issues.mjs"):
+            Path(td, home, tool).write_text("")
+        for step in _O1_RSTEPS:
+            if "--window-cache" not in step and "--stats-file" not in step:
+                continue
+            if not _gh_eval(_o1_if(step) or "True", {f"steps.window.outputs.{k}": outputs.get(k, "")
+                                                    for k in _re.findall(r"steps\.window\.outputs\.(\w+)", _o1_if(step))}):
+                continue
+            env = {k: fill(v) for k, v in _re.findall(r"^          (\w+): (.*)$", step, _re.M)}
+            run = step.split("\n        run: ", 1)[1]
+            if run.startswith("|\n"):
+                run = "\n".join(l[10:] for l in run.splitlines()[1:] if l.startswith("          "))
+            else:
+                run = run.splitlines()[0]
+            log.write_text("")
+            _sp_o1.run([*_GHA_RUN, fill(run)], cwd=td, check=True, capture_output=True,
+                       env=_stub_path_env(bindir, **{**env, "RUNNER_TEMP": "T", "NODE_LOG": str(log)}))
+            for argv in (l.split("\t") for l in log.read_text().splitlines()):
+                got = {k: argv[argv.index(k) + 1] if k in argv else "" for k in ("--since", "--window-cache")}
+                seen.append((argv[0], argv[1], got["--since"], got["--window-cache"]))
+    return seen
 
 
 with _tf_o1.TemporaryDirectory() as _o1_td:
@@ -50859,6 +51087,16 @@ with _tf_o1.TemporaryDirectory() as _o1_td:
         return _sp_o1.run(["git", *a], cwd=_o1_td, check=True, env=_o1_env,
                           capture_output=True, text=True).stdout.strip()
 
+    # `--window` runs on the real clock: a commit from January is before the
+    # weekly start on any day, and every later one here is inside the week.
+    _o1_env["GIT_COMMITTER_DATE"] = "2026-01-01T07:00:00Z"
+    _o1_git("commit", "-q", "--allow-empty", "-m", "root")
+    _o1_git("commit", "-q", "--allow-empty", "-m", "the last one before the week")
+    del _o1_env["GIT_COMMITTER_DATE"]
+    _o1_week = _o1_git("rev-parse", "HEAD")
+    _o1_tool = Path(_o1_td, "tools/policy/friction_issues.mjs")
+    _o1_tool.parent.mkdir(parents=True)
+    _o1_tool.write_bytes(Path("tools/policy/friction_issues.mjs").read_bytes())
     Path(_o1_td, "VERSION").write_text("1.0.0\n")
     _o1_git("add", "VERSION"); _o1_git("commit", "-q", "-m", "release 1.0.0"); _o1_git("tag", "v1.0.0")
     _o1_git("commit", "-q", "--allow-empty", "-m", "a merge's work")
@@ -50868,6 +51106,8 @@ with _tf_o1.TemporaryDirectory() as _o1_td:
     _o1_stamp = _o1_git("rev-parse", "HEAD")
     _O1_SEEN = {(ev, which): _o1_window(ev, rev, _o1_td) for ev in ("push", "schedule", "workflow_dispatch")
                 for which, rev in (("plain", _o1_plain), ("stamp", _o1_stamp))}
+    _o1_tool.write_text("process.exit(1)\n")
+    _O1_NOWEEK = _o1_window("schedule", _o1_plain, _o1_td, check=False)
 _O1_WANT = {
     ("push", "plain"): ("false", "v1.0.0"), ("push", "stamp"): ("true", "v1.0.0"),
     ("schedule", "plain"): ("true", "v1.0.0"), ("schedule", "stamp"): ("true", "v1.0.1"),
@@ -50881,6 +51121,42 @@ R.check(
     "ordinary push reads --record alone (O-1); the stamp's own push reports the "
     "release it closes, so its window is the tag before the stamp, never the "
     "empty one its own tag opens",
+)
+R.check(
+    "a week that cannot be computed is an empty window, never the release's, and the disposition check still runs",
+    _O1_NOWEEK == {"since": "v1.0.0", "report": "true", "weekly": "true",
+                   "stats_cache": "window-week.json", "stats_since": ""},
+    f"window step outputs with a failing `--window`: {_O1_NOWEEK}. The filer refuses an "
+    "empty `--since`, so the lane reddens there; a failed window step would skip the "
+    "disposition check, and the release window would file over the wrong measurement",
+)
+# Which window each reader takes, per event. The weekly window belongs to the
+# histogram and the filer alone, and only where the filer runs. `--sunset` keeps
+# the window and the file `--record` wrote before it, so it can print `served by`
+# for the commit-to-PR map. `readWindowCache` in `policy_lint.mjs` serves a file
+# only for the window that wrote it last.
+_O1_HOMES = ("tools/policy", ".claude/workflows")
+_O1_READS = {(k, h): _o1_readers(v, h) for k, v in _O1_SEEN.items() for h in _O1_HOMES}
+
+
+def _o1_reads_want(event: str, which: str, home: str) -> "list[tuple]":
+    since, (lint, filer) = _O1_WANT[(event, which)][1], (f"{home}/policy_lint.mjs", f"{home}/friction_issues.mjs")
+    record, sunset = ((lint, m, since, "T/window.json") for m in ("--record", "--sunset"))
+    if event != "push":
+        return [record, (lint, "--stats", _o1_week, "T/window-week.json"),
+                (filer, "--stats-file", _o1_week, ""), sunset]
+    return [record, (lint, "--stats", since, "T/window.json"), sunset] if which == "stamp" else [record]
+
+
+_O1_READS_BAD = {k: v for k, v in _O1_READS.items() if v != _o1_reads_want(*k[0], k[1])}
+R.check(
+    "which window each reader takes: the week for the histogram and the filer on the schedule and a dispatch, "
+    "the release for --record, --sunset and the stamp's histogram, and no filer on a push",
+    len(_O1_READS) == 12 and not _O1_READS_BAD,
+    f"(tool, mode, since, cache) differs from the rule at {_O1_READS_BAD}; the week starts at {_o1_week}. "
+    "A release window holds too few merges for an id that recurs across releases to "
+    "reach the threshold (#4605), and window-week.json reaching --record or --sunset, "
+    "or window.json the weekly histogram, evicts the walk the other two share",
 )
 with _tf_o1.TemporaryDirectory() as _o1_td:
     _o1_env = throwaway_git_init(_o1_td, "-q", "-b", "main")
