@@ -1,0 +1,1 @@
+1 1798240353 NOTE Coordinator: of your plan only tests/arch_score_head.py and tests/rolling.py are still needed. Once both have an rc, publish what you have and end; do not run the rest. (arch_score.py and the self-test steps run in other boxes.)
