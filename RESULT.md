@@ -12,7 +12,7 @@ scope: each script run whole, one at a time, PYTHONPATH=tests/hastub, homeassist
 - tests/features_surface.py: head rc=0, base rc=-, 82s
 - tests/features_inputs.py: head rc=0, base rc=-, 42s
 - tests/guard_pins.py: head rc=0, base rc=-, 12s
-- tests/env_drift.py --all: NOT RUN
+- tests/env_drift.py --all: head rc=1, base rc=0, 306s
 - tests/structure.py: NOT RUN
 - tests/class_ratchet.py: NOT RUN
 - tests/doc_claims.py: NOT RUN
@@ -62,6 +62,27 @@ last 40 lines:
     | 
     | 1 of 3342 ENTITY CHECKS FAILED
 
+### tests/env_drift.py --all (head rc=1)
+FAIL lines:
+last 40 lines:
+    | INHERITED CLAIMS: tests/golden/card_claimed_drift.txt claims exactly
+    | what origin/main already claims -- the same 1 scenario(s),
+    | with the same reasons:
+    |   savings_page
+    | This branch edited the file and kept that list, so the list was
+    | written for the baseline's diff and carried forward, not written
+    | for this one; whatever it excuses here, it excuses by accident.
+    | (The 'claims-for:' stamp cannot catch this: it only expires
+    | claims when VERSION changes, and a merge at an unchanged version
+    | inherits a matching stamp too.) Rewrite the list for THIS diff --
+    | delete what this change does not move, and give what it does move
+    | a reason that describes this change. An empty list is the right
+    | answer for a change that moves nothing; if this branch claims
+    | nothing, restoring the baseline's bytes is the other: a file merged
+    | in and never edited claims nothing and passes.
+
 ## Red scripts at base 57ec0ec: FAIL lines with the 3 lines after
 ### tests/entities.py (base rc=1)
+
+### tests/env_drift.py --all (base rc=0)
 
