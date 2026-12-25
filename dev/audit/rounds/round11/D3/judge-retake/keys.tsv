@@ -1,0 +1,32 @@
+coordinator.py|constant	fafb0d2c15e72efb	D3-g01	coordinator.py:822	SOLVE_FAILURE_ISSUE_COUNT = 3 -> SOLVE_FAILURE_ISSUE_COUNT = 6
+coordinator.py|guard	ab918806fc8b4af6	D3-g01	coordinator.py:10331	if energy <= 0: -> if False:
+coordinator.py|boundary	37e0face2a901e71	D3-g01	coordinator.py:7419	value = solar[i] if i < len(solar) else 0.0 -> value = solar[i] if i <= len(solar) else 0.0
+coordinator.py|clamp	473508040d23cc21	D3-g02	coordinator.py:4528	idx = int(max(0.0, since0 / 3600.0 / dt_hours)) -> idx = int((0.0))
+defrost.py|constant	3b9eddc7ba9a7488	D3-g12	defrost.py:124	DERATE_ALPHA = 0.05 -> DERATE_ALPHA = 0.1
+defrost.py|boundary	d1197dfed14a6927	D3-g12	defrost.py:313	if inferred < measured: -> if inferred <= measured:
+defrost.py|guard	3e3fbb5fcbbe9bcc	D3-g12	defrost.py:566	if instance.migrated: -> if False:
+defrost.py|clamp	681130c48add1573	D3-g13	defrost.py:804	seconds_on += max(0.0, open_for) if open_for is not None else 0.0 -> seconds_on += (0.0) if open_for is not None else 0.0
+dhw_planner.py|boundary	df4de55e12588fdf	D3-g13	dhw_planner.py:2055	weak = np.where((plan > 1e-6) & (plan < min_run_power))[0] -> weak = np.where((plan >= 1e-6) & (plan < min_run_power))[0]
+dhw_planner.py|clamp	3685cdbd27c1680f	D3-g14	dhw_planner.py:2076	jointly_raised: np.ndarray = np.clip(joint, 0.0, p_dhw_max) -> jointly_raised: np.ndarray = (joint)
+dhw_planner.py|guard	b25e80c59b31c20d	D3-g14	dhw_planner.py:1184	if dhw_pins is not None: -> if False:
+flow_lift.py|constant	2aa0f17a216035ee	D3-g18	flow_lift.py:51	FLOW_BIAS_MIN_SAMPLES = 5 -> FLOW_BIAS_MIN_SAMPLES = 10
+grid_fee.py|guard	9297f123a6265555	D3-g18	grid_fee.py:483	if not product_id or product_id == DSO_PRODUCT_NONE: -> if False:
+grid_fee.py|boundary	b5f0a73275608684	D3-g19	grid_fee.py:360	and abs(float(entity_value)) > worst -> and abs(float(entity_value)) >= worst
+optimizer.py|constant	eee37674711fa45f	D3-g19	optimizer.py:2006	PRICE_MEAN_GUESS_EPS = 1e-3 -> PRICE_MEAN_GUESS_EPS = 0.002e-3
+optimizer.py|guard	be95c184bf4746ff	D3-g19	optimizer.py:4211	if n == 0: -> if False:
+optimizer.py|boundary	e53563e772b70dbc	D3-g19	optimizer.py:4229	solar_peak_mask = solar_radiation > 200.0 -> solar_peak_mask = solar_radiation >= 200.0
+optimizer.py|clamp	7f048d7823b17826	D3-g19	optimizer.py:4250	solar_fraction = min(future_solar_6_12h / max(typical_heat_loss * 6, 0.1), 1.0) -> solar_fraction = min(future_solar_6_12h / (typical_heat_loss * 6), 1.0)
+price_model.py|constant	0ea7620ce058c489	D3-g29	price_model.py:66	SHAPE_ALPHA = 0.12 -> SHAPE_ALPHA = 0.24
+price_model.py|guard	b9b6cf1d15a84248	D3-g30	price_model.py:337	if not day_types or not np.isfinite(level) or level <= 0.0: -> if False:
+price_model.py|boundary	a5c9796d35117839	D3-g30	price_model.py:342	if self.days[idx] < SHAPE_CONFIDENCE_DAYS: -> if self.days[idx] <= SHAPE_CONFIDENCE_DAYS:
+price_model.py|clamp	3a064c11321daba7	D3-g31	price_model.py:417	round(float(np.sqrt(max(0.0, v))), 4) -> round(float(np.sqrt((0.0))), 4)
+sysid.py|constant	88732fcb7c604858	D3-g32	sysid.py:549	FAST_MODE_SETTLE_TAUS = 3.0 -> FAST_MODE_SETTLE_TAUS = 6.0
+sysid.py|guard	0d5a6ef5041b90f9	D3-g32	sysid.py:1606	if fits(q, bound): -> if False:
+sysid.py|clamp	80cb9a8152f72e57	D3-g32	sysid.py:2411	gains_kw = float(np.clip(gains_kw, 0.0, 2.0)) -> gains_kw = float((gains_kw))
+sysid.py|boundary	822c0c6477ed703e	D3-g33	sysid.py:1708	or self._baseline_temp is None or not 1e-3 < dt <= 2.0 -> or self._baseline_temp is None or not 1e-3 <= dt <= 2.0
+tariff.py|boundary	246043395831f540	D3-g39	tariff.py:128	if not self.enabled or self.peaks_averaged <= 0: -> if not self.enabled or self.peaks_averaged < 0:
+tariff.py|guard	de935c38786265e7	D3-g39	tariff.py:437	if not math.isfinite(tracker._window_factor): -> if False:
+thermal_model.py|clamp	43b54266f12bfb21	D3-g41	thermal_model.py:4453	cop: float | np.ndarray = p.cop_nominal * min(factor, 1.5) * p.cop_scale -> cop: float | np.ndarray = p.cop_nominal * (factor) * p.cop_scale
+thermal_model.py|guard	dfe094233a9164e0	D3-g41	thermal_model.py:4455	if derate is not None: -> if False:
+tariff.py|clamp	5f094dbca9a593e9	D3-g40	tariff.py:750	scale = max(tau * peak, 1e-9) -> scale = (tau * peak)
+thermal_model.py|boundary	3d4899a05eb126c3	D3-g44	thermal_model.py:940	if total <= 1e-6: -> if total < 1e-6:

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/cop_law.py:law_moved RETURN_DEL 93649e47",
+  "killed_by": "tests/structure.py",
+  "old": "    return bool(stored.get(ANCHOR_KEY) != law_anchor(cop_map))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/structure.py from rc=0 failed=0 to rc=1 failed=1."
+}

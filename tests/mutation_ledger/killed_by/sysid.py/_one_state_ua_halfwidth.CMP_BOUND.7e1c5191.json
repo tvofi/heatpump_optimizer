@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:_one_state_ua_halfwidth CMP_BOUND 7e1c5191",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if not np.isfinite(var_ua) or var_ua < 0.0:",
+  "reason": "Recorded by `mutant_run.py --spec` (R11-MUTPIN-sysid): CMP_BOUND (`var_ua <= 0.0`) fails the `R11-MUTPIN-sysid 7e1c5191` check of tests/guard_pins.py, which requires a zero UA variance (s_noise 0) to give a 0.0 half-width (mutant inf); NULL mutant survived."
+}

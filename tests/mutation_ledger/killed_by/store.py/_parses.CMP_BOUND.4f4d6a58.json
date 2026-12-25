@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/store.py:_parses CMP_BOUND 4f4d6a58",
+  "killed_by": "tests/finite_boundary.py",
+  "old": "        return isinstance(value, str) and len(value) >= size and bool(parse(value))",
+  "reason": "Recorded by `mutation_table.py --drain`: CMP_BOUND (`return isinstance(value, str) and len(value) > size and bool(parse(value))`) took tests/finite_boundary.py from rc=0 failed=0 to rc=1 failed=6."
+}

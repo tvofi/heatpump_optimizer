@@ -1,0 +1,1 @@
+{"kind": "CMP_BOUND", "file": "custom_components/heatpump_optimizer/sysid.py", "line": 1708, "old": "            or self._baseline_temp is None or not 1e-3 < dt <= 2.0", "new": "            or self._baseline_temp is None or not 1e-3 <= dt <= 2.0", "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification._unadoptable CMP_BOUND 9330e956"}

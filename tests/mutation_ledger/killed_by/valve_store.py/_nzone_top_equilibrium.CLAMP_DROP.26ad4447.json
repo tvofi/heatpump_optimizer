@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_nzone_top_equilibrium CLAMP_DROP 26ad4447",
+  "killed_by": "tests/features_surface.py",
+  "old": "    top = np.minimum([top_k for _, top_k, _ in circuits], p.buffer_charge_max_c)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`top = ([top_k for _, top_k, _ in circuits])`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
+}

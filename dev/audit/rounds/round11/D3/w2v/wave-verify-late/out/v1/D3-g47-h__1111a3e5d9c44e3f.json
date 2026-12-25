@@ -1,0 +1,11 @@
+{
+ "rc": 0,
+ "stdout": "INPUTS tried 720 exactly-1e-9 hits (-20.0, 7.93870519098195e-08)\nRESULT floor_e_eq_1e-9_base=-100.0 mutant=-194.0555820506525\n",
+ "stderr": "",
+ "key": "1111a3e5d9c44e3f",
+ "box": "D3-g47-h",
+ "probe": "dev/audit/rounds/round11/D3/s1/wave/D3-g47-h/probes/probe_1111a3e5d9c44e3f.py",
+ "wall_s": 0.4,
+ "load1_start": 0.87646484375,
+ "load1_end": 0.88671875
+}

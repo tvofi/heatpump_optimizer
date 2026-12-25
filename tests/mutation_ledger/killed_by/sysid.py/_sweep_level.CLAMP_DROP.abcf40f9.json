@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:_sweep_level CLAMP_DROP abcf40f9",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    index = min(int((elapsed - experiment._first_command) / CYCLE_HOURS + 0.25), len(levels) - 1)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`index = (int((elapsed - experiment._first_command) / CYCLE_HOURS + 0.25))`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
+}

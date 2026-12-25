@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/hybrid_source.py:freeze_fields BOOLOP a311354f",
+  "killed_by": "tests/features_model.py",
+  "old": "        \"hybrid_owns_dhw\": reason is None and bool(config.get(CONF_HYBRID_SOURCE_OWNS_DHW)),",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`\"hybrid_owns_dhw\": reason is None or bool(config.get(CONF_HYBRID_SOURCE_OWNS_DHW)),`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=2."
+}
