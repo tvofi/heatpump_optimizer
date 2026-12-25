@@ -1,0 +1,23 @@
+base | charge changed 0/46 | energy_changed 0 | dhw_kwh_total 27.24 | flag_wrong 172/476 false_yes 171 wrong_excl_later_both 10 | drop changed 0/84 | energy_changed 0 | dhw_kwh_total 29.44
+base2 | charge changed 0/46 | energy_changed 0 | dhw_kwh_total 27.24 | flag_wrong 172/476 false_yes 171 wrong_excl_later_both 10 | drop changed 0/84 | energy_changed 0 | dhw_kwh_total 29.44
+fall | charge changed 1/46 | energy_changed 0 | dhw_kwh_total 27.24 | flag_wrong 177/476 false_yes 176 wrong_excl_later_both 15 | drop changed 0/84 | energy_changed 0 | dhw_kwh_total 29.44
+     charge base: gap_no_pass     unsettled dhw_kwh=0.83 space_kwh=0.17 tank_end=43.9 dhw_starts=1 writes=[(0, 'DHW (Hot Water)'), (115, 'Heating + DHW')] flag_w
+     charge fall : gap_no_pass     unsettled dhw_kwh=0.83 space_kwh=0.17 tank_end=43.9 dhw_starts=1 writes=[(0, 'DHW (Hot Water)'), (115, 'Heating + DHW')] flag_w
+latch | charge changed 4/46 | energy_changed 4 | dhw_kwh_total 27.12 | flag_wrong 170/476 false_yes 169 wrong_excl_later_both 8 | drop changed 0/84 | energy_changed 0 | dhw_kwh_total 29.44
+     charge base: crosses_start   unsettled dhw_kwh=0.50 space_kwh=1.97 tank_end=46.9 dhw_starts=1 writes=[(0, 'Heating'), (45, 'DHW (Hot Water)'), (100, 'Heatin
+     charge latch : crosses_start   unsettled dhw_kwh=0.47 space_kwh=1.71 tank_end=46.7 dhw_starts=1 writes=[(0, 'Heating'), (34, 'DHW (Hot Water)'), (100, 'Heatin
+     charge base: crosses_start   follows   dhw_kwh=0.50 space_kwh=1.97 tank_end=46.9 dhw_starts=1 writes=[(0, 'Heating'), (45, 'DHW (Hot Water)'), (100, 'Heatin
+     charge latch : crosses_start   follows   dhw_kwh=0.47 space_kwh=1.71 tank_end=46.7 dhw_starts=1 writes=[(0, 'Heating'), (34, 'DHW (Hot Water)'), (100, 'Heatin
+     charge base: crosses_start_both unsettled dhw_kwh=0.50 space_kwh=1.97 tank_end=46.9 dhw_starts=1 writes=[(0, 'Heating + DHW'), (45, 'DHW (Hot Water)'), (100
+     charge latch : crosses_start_both unsettled dhw_kwh=0.47 space_kwh=1.71 tank_end=46.7 dhw_starts=1 writes=[(0, 'Heating + DHW'), (34, 'DHW (Hot Water)'), (100
+     charge base: crosses_start_both follows   dhw_kwh=0.50 space_kwh=1.97 tank_end=46.9 dhw_starts=1 writes=[(0, 'Heating + DHW'), (45, 'DHW (Hot Water)'), (100
+     charge latch : crosses_start_both follows   dhw_kwh=0.47 space_kwh=1.71 tank_end=46.7 dhw_starts=1 writes=[(0, 'Heating + DHW'), (34, 'DHW (Hot Water)'), (100
+gap | charge changed 0/46 | energy_changed 0 | dhw_kwh_total 27.24 | flag_wrong 172/476 false_yes 171 wrong_excl_later_both 10 | drop changed 0/84 | energy_changed 0 | dhw_kwh_total 29.44
+kept | charge changed 20/46 | energy_changed 0 | dhw_kwh_total 27.24 | flag_wrong 68/476 false_yes 64 wrong_excl_later_both 40 | drop changed 0/84 | energy_changed 0 | dhw_kwh_total 29.44
+     charge base: underway_both   unsettled dhw_kwh=0.77 space_kwh=0.16 tank_end=48.0 dhw_starts=0 writes=[(15, 'DHW (Hot Water)'), (25, 'Heating')] flag_wrong=0
+     charge kept : underway_both   unsettled dhw_kwh=0.77 space_kwh=0.16 tank_end=48.0 dhw_starts=0 writes=[(15, 'DHW (Hot Water)'), (25, 'Heating')] flag_wrong=1
+     charge base: underway_both   follows   dhw_kwh=0.77 space_kwh=0.16 tank_end=48.0 dhw_starts=0 writes=[(15, 'DHW (Hot Water)'), (25, 'Heating')] flag_wrong=0
+     charge kept : underway_both   follows   dhw_kwh=0.77 space_kwh=0.16 tank_end=48.0 dhw_starts=0 writes=[(15, 'DHW (Hot Water)'), (25, 'Heating')] flag_wrong=1
+     charge base: underway_dhw    unsettled dhw_kwh=0.77 space_kwh=0.16 tank_end=48.0 dhw_starts=0 writes=[(15, 'DHW (Hot Water)'), (25, 'Heating')] flag_wrong=0
+     charge kept : underway_dhw    unsettled dhw_kwh=0.77 space_kwh=0.16 tank_end=48.0 dhw_starts=0 writes=[(15, 'DHW (Hot Water)'), (25, 'Heating')] flag_wrong=1
+planted | charge changed 0/46 | energy_changed 0 | dhw_kwh_total 27.24 | flag_wrong 172/476 false_yes 171 wrong_excl_later_both 10 | drop changed 0/84 | energy_changed 0 | dhw_kwh_total 29.44

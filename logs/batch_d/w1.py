@@ -10,6 +10,12 @@ for n, spec in list(ab.ALL.items()):
     ab.ALL[n + "+stop"] = (kind, price, wx, {**extra, "_stop": True})
 
 
+for n, spec in list(ab.ALL.items()):
+    kind, price, wx, extra = spec
+    if extra.get("_stop") and kind in ("combi", "separate"):
+        ab.ALL[n.replace("+stop", "+stopnv")] = (kind, price, wx, {**extra, "mixing_valve_mode": "none", "valve_write_configured": False})
+
+
 def build(spec, jitter, seed=12345):
     kind, price, wx, extra = spec
     extra = dict(extra)

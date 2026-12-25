@@ -29,7 +29,7 @@ def composite(e, gates):
     return held_back
 
 what = sys.argv[1]
-if what in ("zone", "zone2", "hard"):
+if what in ("zone", "zone2", "hard", "heldout"):
     sys.path.insert(0, TOOLS); sys.path.insert(0, "<box>/wf")
     import eff_zone as e
     gates = [g for g in os.environ.get("GATES", "").split(",") if g]
@@ -40,7 +40,7 @@ if what in ("zone", "zone2", "hard"):
     elif what == "zone2":
         import eff_zone2; eff_zone2.main()
     else:
-        import hard; hard.main()
+        import importlib; importlib.import_module(what).main()
 else:
     sys.argv = [what]
     sys.path.insert(0, os.path.dirname(what))

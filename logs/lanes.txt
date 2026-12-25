@@ -1,0 +1,25 @@
+row arm seconds objective, three runs, one job at a time
+1 c_flat_mild_max50 ship 13.4 75.8070583
+1 c_flat_mild_max50 no_lanes 16.1 75.8070583
+1 g3_narrow_mild_valve500 ship 12.7 57.5477652
+1 g3_narrow_mild_valve500 no_lanes 19.5 57.5477652
+1 t_extreme_cold_valve750 ship 4.8 128.332215
+1 t_extreme_cold_valve750 no_lanes 4.6 128.332215
+1 o_typ_cold ship 0.1 60.1042785
+1 o_typ_cold no_lanes 0.1 60.1042785
+2 c_flat_mild_max50 ship 13.8 75.8070583
+2 c_flat_mild_max50 no_lanes 16.2 75.8070583
+2 g3_narrow_mild_valve500 ship 12.5 57.5477652
+2 g3_narrow_mild_valve500 no_lanes 17.4 57.5477652
+2 t_extreme_cold_valve750 ship 4.7 128.332215
+2 t_extreme_cold_valve750 no_lanes 4.6 128.332215
+2 o_typ_cold ship 0.1 60.1042785
+2 o_typ_cold no_lanes 0.1 60.1042785
+3 c_flat_mild_max50 ship 13.7 75.8070583
+3 c_flat_mild_max50 no_lanes 16.5 75.8070583
+3 g3_narrow_mild_valve500 ship 13.9 57.5477652
+3 g3_narrow_mild_valve500 no_lanes 21.4 57.5477652
+3 t_extreme_cold_valve750 ship 5.9 128.332215
+3 t_extreme_cold_valve750 no_lanes 7.8 128.332215
+3 o_typ_cold ship 0.1 60.1042785
+3 o_typ_cold no_lanes 0.1 60.1042785

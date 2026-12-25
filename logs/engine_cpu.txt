@@ -1,0 +1,8 @@
+row                                plan cost_base      cost  dcost%   dcold    dhot    ddhw  traj_K cpu_x
+grp1_winter_single_dhw             same    61.664    61.607   -0.09    0.00    0.00    0.00   0.071  1.97
+grp2_winter_two_zone_dhw           diff    86.048    86.660    0.71   -0.00    0.00    0.00   0.343  1.32
+grp2_shoulder_two_zone             diff    13.220    13.215   -0.03    0.00    0.00    0.00   0.200  1.40
+grp2_valve_storage                 diff    68.379    68.856    0.70    0.00    0.00    0.00   0.556  1.64
+grp2_valve_upper_direct_slab       diff    67.029    67.510    0.72   -0.00    0.00    0.00   0.846  1.46
+grp2_wood_two_tank                 diff    58.048    58.368    0.55    0.00    0.00    0.00   0.290  1.19
+RESULT pairs=6

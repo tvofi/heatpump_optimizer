@@ -1,0 +1,32 @@
+ARM exact_score
+  winter_two_zone_dhw+tariff         n=4 exact total % -1.47 [-1.89 -0.98] first draw: obj 254.2->256.9 cost 97.3->103.8 end 20.0->16.2 peak 138.7->133.6 roomKh 0.00->0.00
+  winter_two_zone_dhw+tariff_cycle   n=4 exact total % -0.14 [-0.29 -0.03] first draw: obj 251.8->254.0 cost 100.5->100.0 end 18.3->18.3 peak 131.3->131.5 roomKh 0.00->0.00
+  winter_single_dhw+tariff           n=4 exact total % -1.34 [-2.53 -0.29] first draw: obj 178.5->178.6 cost 38.6->37.4 end 35.0->33.3 peak 98.3->98.3 roomKh 0.20->0.37
+  winter_single_dhw+tariff_cycle     n=4 exact total % -0.10 [-0.30 +0.02] first draw: obj 190.4->190.3 cost 35.4->35.4 end 34.4->34.4 peak 107.3->107.3 roomKh 0.29->0.29
+  shoulder_two_zone+tariff           n=4 exact total % +0.05 [-0.14 +0.34] first draw: obj 53.6->54.3 cost 7.0->7.5 end 6.7->6.1 peak 43.2->43.2 roomKh 0.00->0.00
+  shoulder_two_zone+tariff_cycle     n=4 exact total % -0.03 [-0.21 +0.10] first draw: obj 55.2->55.6 cost 7.6->8.0 end 6.5->6.1 peak 39.9->39.9 roomKh 0.00->0.00
+  extreme_prices+tariff              n=4 exact total % -1.06 [-1.90 -0.23] first draw: obj 220.7->223.2 cost 63.5->62.8 end 40.1->40.4 peak 109.1->109.1 roomKh 0.20->0.25
+  extreme_prices+tariff_cycle        n=4 exact total % -0.08 [-0.32 +0.06] first draw: obj 222.6->224.7 cost 63.3->64.0 end 40.0->39.4 peak 107.3->107.3 roomKh 0.27->0.20
+  winter_two_zone_dhw+today          n=4 exact total % +1.10 [+0.09 +1.95] first draw: obj 106.9->107.7 cost 87.6->89.2 end 16.8->16.2 peak 0.0->0.0 roomKh 0.00->0.00
+  winter_single_dhw+today            n=4 exact total % +3.58 [+1.99 +6.30] first draw: obj 75.9->78.2 cost 30.7->49.9 end 36.2->21.2 peak 0.0->0.0 roomKh 0.40->0.00
+  extreme_prices+today               n=4 exact total % +1.13 [-0.31 +2.82] first draw: obj 106.8->106.7 cost 57.9->61.5 end 38.5->34.6 peak 0.0->0.0 roomKh 0.22->0.00
+  capacity_tariff                    n=4 exact total % +3.39 [+0.54 +6.63] first draw: obj 73.0->74.3 cost 39.0->43.0 end 27.0->24.3 peak 0.0->0.0 roomKh 0.00->0.00
+  capacity_tariff_15min              n=4 exact total % -0.14 [-0.64 +0.89] first draw: obj 73.2->73.1 cost 29.5->34.0 end 35.5->30.6 peak 0.0->0.0 roomKh 0.18->0.21
+  tariff_plus_two_zone               n=4 exact total % +0.60 [-0.76 +1.48] first draw: obj 93.5->93.3 cost 82.3->72.7 end 10.1->18.9 peak 0.0->0.0 roomKh 0.00->0.00
+  mean of rows +0.392 median -0.053 worst +3.58 best -1.47
+ARM descent_plateau
+  winter_two_zone_dhw+tariff         n=4 exact total % +0.00 [+0.00 +0.00] first draw: obj 254.2->254.2 cost 97.3->97.3 end 20.0->20.0 peak 138.7->138.7 roomKh 0.00->0.00
+  winter_two_zone_dhw+tariff_cycle   n=4 exact total % +2.40 [+0.77 +4.57] first draw: obj 251.8->255.0 cost 100.5->103.6 end 18.3->16.4 peak 131.3->131.9 roomKh 0.00->0.00
+  winter_single_dhw+tariff           n=4 exact total % +0.00 [+0.00 +0.00] first draw: obj 178.5->178.5 cost 38.6->38.6 end 35.0->35.0 peak 98.3->98.3 roomKh 0.20->0.20
+  winter_single_dhw+tariff_cycle     n=4 exact total % +0.57 [-0.01 +1.06] first draw: obj 190.4->187.9 cost 35.4->42.5 end 34.4->29.2 peak 107.3->107.3 roomKh 0.29->0.00
+  shoulder_two_zone+tariff           n=4 exact total % +0.00 [+0.00 +0.00] first draw: obj 53.6->53.6 cost 7.0->7.0 end 6.7->6.7 peak 43.2->43.2 roomKh 0.00->0.00
+  shoulder_two_zone+tariff_cycle     n=4 exact total % +0.09 [-2.06 +2.41] first draw: obj 55.2->55.9 cost 7.6->6.9 end 6.5->7.4 peak 39.9->39.9 roomKh 0.00->0.00
+  extreme_prices+tariff              n=4 exact total % +0.00 [+0.00 +0.00] first draw: obj 220.7->220.7 cost 63.5->63.5 end 40.1->40.1 peak 109.1->109.1 roomKh 0.20->0.20
+  extreme_prices+tariff_cycle        n=4 exact total % +0.89 [+0.43 +1.65] first draw: obj 222.6->223.4 cost 63.3->64.0 end 40.0->41.3 peak 107.3->107.3 roomKh 0.27->0.26
+  winter_two_zone_dhw+today          n=4 exact total % +0.00 [+0.00 +0.00] first draw: obj 106.9->106.9 cost 87.6->87.6 end 16.8->16.8 peak 0.0->0.0 roomKh 0.00->0.00
+  winter_single_dhw+today            n=4 exact total % +0.00 [+0.00 +0.00] first draw: obj 75.9->75.9 cost 30.7->30.7 end 36.2->36.2 peak 0.0->0.0 roomKh 0.40->0.40
+  extreme_prices+today               n=4 exact total % +0.00 [+0.00 +0.00] first draw: obj 106.8->106.8 cost 57.9->57.9 end 38.5->38.5 peak 0.0->0.0 roomKh 0.22->0.22
+  capacity_tariff                    n=4 exact total % +0.00 [+0.00 +0.00] first draw: obj 73.0->73.0 cost 39.0->39.0 end 27.0->27.0 peak 0.0->0.0 roomKh 0.00->0.00
+  capacity_tariff_15min              n=4 exact total % +0.00 [+0.00 +0.00] first draw: obj 73.2->73.2 cost 29.5->29.5 end 35.5->35.5 peak 0.0->0.0 roomKh 0.18->0.18
+  tariff_plus_two_zone               n=4 exact total % +0.00 [+0.00 +0.00] first draw: obj 93.5->93.5 cost 82.3->82.3 end 10.1->10.1 peak 0.0->0.0 roomKh 0.00->0.00
+  mean of rows +0.282 median +0.000 worst +2.40 best +0.00

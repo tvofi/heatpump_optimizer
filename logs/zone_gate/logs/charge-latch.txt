@@ -1,0 +1,46 @@
+RESULT left_heating    unsettled dhw_kwh=0.00 space_kwh=1.60 tank_end=45.0 dhw_starts=0 writes=[(15, 'Heating')] flag_wrong=0/6 false_yes=0
+RESULT left_heating    follows   dhw_kwh=0.00 space_kwh=1.60 tank_end=45.0 dhw_starts=0 writes=[(15, 'Heating')] flag_wrong=0/6 false_yes=0
+RESULT left_dhw        unsettled dhw_kwh=0.00 space_kwh=1.60 tank_end=45.0 dhw_starts=0 writes=[(15, 'Heating')] flag_wrong=0/6 false_yes=0
+RESULT left_dhw        follows   dhw_kwh=0.00 space_kwh=1.60 tank_end=45.0 dhw_starts=0 writes=[(15, 'Heating')] flag_wrong=0/6 false_yes=0
+RESULT left_both       unsettled dhw_kwh=0.00 space_kwh=1.60 tank_end=45.0 dhw_starts=0 writes=[(15, 'Heating')] flag_wrong=0/6 false_yes=0
+RESULT left_both       follows   dhw_kwh=0.00 space_kwh=1.60 tank_end=45.0 dhw_starts=0 writes=[(15, 'Heating')] flag_wrong=0/6 false_yes=0
+RESULT after_charge    unsettled dhw_kwh=0.57 space_kwh=1.89 tank_end=43.7 dhw_starts=1 writes=[(0, 'DHW (Hot Water)'), (195, 'Heating')] flag_wrong=0/17 false_yes=0
+RESULT after_charge    follows   dhw_kwh=0.57 space_kwh=1.89 tank_end=43.7 dhw_starts=1 writes=[(0, 'DHW (Hot Water)'), (195, 'Heating')] flag_wrong=0/17 false_yes=0
+RESULT interrupted     unsettled dhw_kwh=0.50 space_kwh=1.96 tank_end=45.4 dhw_starts=1 writes=[(0, 'DHW (Hot Water)'), (15, 'Heating')] flag_wrong=0/6 false_yes=0
+RESULT interrupted     follows   dhw_kwh=0.50 space_kwh=1.96 tank_end=45.4 dhw_starts=1 writes=[(0, 'DHW (Hot Water)'), (15, 'Heating')] flag_wrong=0/6 false_yes=0
+RESULT heating_in_both unsettled dhw_kwh=0.00 space_kwh=2.03 tank_end=45.0 dhw_starts=0 writes=[(0, 'Heating + DHW')] flag_wrong=0/6 false_yes=0
+RESULT heating_in_both follows   dhw_kwh=0.00 space_kwh=2.03 tank_end=45.0 dhw_starts=0 writes=[(0, 'Heating + DHW')] flag_wrong=0/6 false_yes=0
+RESULT underway_both   unsettled dhw_kwh=0.77 space_kwh=0.16 tank_end=48.0 dhw_starts=0 writes=[(15, 'DHW (Hot Water)'), (25, 'Heating')] flag_wrong=0/3 false_yes=0
+RESULT underway_both   follows   dhw_kwh=0.77 space_kwh=0.16 tank_end=48.0 dhw_starts=0 writes=[(15, 'DHW (Hot Water)'), (25, 'Heating')] flag_wrong=0/3 false_yes=0
+RESULT underway_dhw    unsettled dhw_kwh=0.77 space_kwh=0.16 tank_end=48.0 dhw_starts=0 writes=[(15, 'DHW (Hot Water)'), (25, 'Heating')] flag_wrong=0/3 false_yes=0
+RESULT underway_dhw    follows   dhw_kwh=0.77 space_kwh=0.16 tank_end=48.0 dhw_starts=0 writes=[(15, 'DHW (Hot Water)'), (25, 'Heating')] flag_wrong=0/3 false_yes=0
+RESULT restart_both    unsettled dhw_kwh=0.03 space_kwh=0.50 tank_end=44.0 dhw_starts=0 writes=[(0, 'Heating')] flag_wrong=0/2 false_yes=0
+RESULT restart_both    follows   dhw_kwh=0.03 space_kwh=0.50 tank_end=44.0 dhw_starts=0 writes=[(0, 'Heating')] flag_wrong=0/2 false_yes=0
+RESULT restart_dhw     unsettled dhw_kwh=0.03 space_kwh=0.50 tank_end=44.0 dhw_starts=0 writes=[(0, 'Heating')] flag_wrong=0/2 false_yes=0
+RESULT restart_dhw     follows   dhw_kwh=0.37 space_kwh=0.15 tank_end=47.6 dhw_starts=0 writes=[(0, 'DHW (Hot Water)'), (10, 'Heating')] flag_wrong=0/2 false_yes=0
+RESULT no_probe        unsettled dhw_kwh=1.10 space_kwh=0.00 tank_end=48.0 dhw_starts=1 writes=[(15, 'DHW (Hot Water)')] flag_wrong=2/6 false_yes=2
+RESULT no_probe        follows   dhw_kwh=1.10 space_kwh=0.00 tank_end=48.0 dhw_starts=1 writes=[(15, 'DHW (Hot Water)')] flag_wrong=0/6 false_yes=0
+RESULT null_cold       unsettled dhw_kwh=1.10 space_kwh=0.21 tank_end=48.0 dhw_starts=1 writes=[(15, 'DHW (Hot Water)'), (70, 'Heating')] flag_wrong=0/6 false_yes=0
+RESULT null_cold       follows   dhw_kwh=1.10 space_kwh=0.21 tank_end=48.0 dhw_starts=1 writes=[(15, 'DHW (Hot Water)'), (70, 'Heating')] flag_wrong=0/6 false_yes=0
+RESULT later_both_2h   unsettled dhw_kwh=0.80 space_kwh=3.42 tank_end=48.0 dhw_starts=2 writes=[(0, 'DHW (Hot Water)'), (10, 'Heating + DHW'), (135, 'DHW (Hot Water)'), (190, 'Heating + DHW')] flag_wrong=11/13 false_yes=11
+RESULT later_both_2h   follows   dhw_kwh=0.80 space_kwh=3.42 tank_end=48.0 dhw_starts=2 writes=[(0, 'DHW (Hot Water)'), (10, 'Heating + DHW'), (135, 'DHW (Hot Water)'), (190, 'Heating + DHW')] flag_wrong=10/13 false_yes=10
+RESULT later_both_5h   unsettled dhw_kwh=0.83 space_kwh=8.05 tank_end=47.9 dhw_starts=2 writes=[(0, 'DHW (Hot Water)'), (10, 'Heating + DHW'), (315, 'DHW (Hot Water)'), (370, 'Heating + DHW')] flag_wrong=21/25 false_yes=21
+RESULT later_both_5h   follows   dhw_kwh=0.83 space_kwh=8.05 tank_end=47.9 dhw_starts=2 writes=[(0, 'DHW (Hot Water)'), (10, 'Heating + DHW'), (315, 'DHW (Hot Water)'), (370, 'Heating + DHW')] flag_wrong=22/25 false_yes=22
+RESULT later_heating_5h unsettled dhw_kwh=0.83 space_kwh=8.05 tank_end=47.9 dhw_starts=2 writes=[(0, 'DHW (Hot Water)'), (10, 'Heating'), (315, 'DHW (Hot Water)'), (370, 'Heating')] flag_wrong=0/25 false_yes=0
+RESULT later_heating_5h follows   dhw_kwh=0.83 space_kwh=8.05 tank_end=47.9 dhw_starts=2 writes=[(0, 'DHW (Hot Water)'), (10, 'Heating'), (315, 'DHW (Hot Water)'), (370, 'Heating')] flag_wrong=0/25 false_yes=0
+RESULT shower_in_charge unsettled dhw_kwh=0.93 space_kwh=0.17 tank_end=48.0 dhw_starts=1 writes=[(0, 'DHW (Hot Water)'), (115, 'Heating + DHW')] flag_wrong=0/8 false_yes=0
+RESULT shower_in_charge follows   dhw_kwh=0.93 space_kwh=0.17 tank_end=48.0 dhw_starts=1 writes=[(0, 'DHW (Hot Water)'), (115, 'Heating + DHW')] flag_wrong=1/8 false_yes=1
+RESULT shower_heating  unsettled dhw_kwh=0.93 space_kwh=0.17 tank_end=48.0 dhw_starts=1 writes=[(0, 'DHW (Hot Water)'), (115, 'Heating')] flag_wrong=0/8 false_yes=0
+RESULT shower_heating  follows   dhw_kwh=0.93 space_kwh=0.17 tank_end=48.0 dhw_starts=1 writes=[(0, 'DHW (Hot Water)'), (115, 'Heating')] flag_wrong=0/8 false_yes=0
+RESULT crosses_start   unsettled dhw_kwh=0.47 space_kwh=1.71 tank_end=46.7 dhw_starts=1 writes=[(0, 'Heating'), (34, 'DHW (Hot Water)'), (100, 'Heating')] flag_wrong=1/8 false_yes=0
+RESULT crosses_start   follows   dhw_kwh=0.47 space_kwh=1.71 tank_end=46.7 dhw_starts=1 writes=[(0, 'Heating'), (34, 'DHW (Hot Water)'), (100, 'Heating')] flag_wrong=0/8 false_yes=0
+RESULT crosses_start_both unsettled dhw_kwh=0.47 space_kwh=1.71 tank_end=46.7 dhw_starts=1 writes=[(0, 'Heating + DHW'), (34, 'DHW (Hot Water)'), (100, 'Heating + DHW')] flag_wrong=0/8 false_yes=0
+RESULT crosses_start_both follows   dhw_kwh=0.47 space_kwh=1.71 tank_end=46.7 dhw_starts=1 writes=[(0, 'Heating + DHW'), (34, 'DHW (Hot Water)'), (100, 'Heating + DHW')] flag_wrong=1/8 false_yes=1
+RESULT later_both_fall unsettled dhw_kwh=1.20 space_kwh=6.52 tank_end=46.9 dhw_starts=2 writes=[(0, 'DHW (Hot Water)'), (10, 'Heating + DHW'), (255, 'DHW (Hot Water)'), (340, 'Heating + DHW')] flag_wrong=17/23 false_yes=17
+RESULT later_both_fall follows   dhw_kwh=1.20 space_kwh=6.52 tank_end=46.9 dhw_starts=2 writes=[(0, 'DHW (Hot Water)'), (10, 'Heating + DHW'), (255, 'DHW (Hot Water)'), (340, 'Heating + DHW')] flag_wrong=18/23 false_yes=18
+RESULT later_both_fall_long unsettled dhw_kwh=1.23 space_kwh=11.92 tank_end=47.4 dhw_starts=2 writes=[(0, 'DHW (Hot Water)'), (10, 'Heating + DHW'), (465, 'DHW (Hot Water)'), (550, 'Heating + DHW')] flag_wrong=31/37 false_yes=31
+RESULT later_both_fall_long follows   dhw_kwh=1.23 space_kwh=11.92 tank_end=47.4 dhw_starts=2 writes=[(0, 'DHW (Hot Water)'), (10, 'Heating + DHW'), (465, 'DHW (Hot Water)'), (550, 'Heating + DHW')] flag_wrong=32/37 false_yes=32
+RESULT gap_no_pass     unsettled dhw_kwh=0.83 space_kwh=0.17 tank_end=43.9 dhw_starts=1 writes=[(0, 'DHW (Hot Water)'), (115, 'Heating + DHW')] flag_wrong=2/8 false_yes=2
+RESULT gap_no_pass     follows   dhw_kwh=0.83 space_kwh=0.17 tank_end=43.9 dhw_starts=1 writes=[(0, 'DHW (Hot Water)'), (115, 'Heating + DHW')] flag_wrong=1/8 false_yes=1
+RESULT steady          unsettled dhw_kwh=0.00 space_kwh=2.38 tank_end=46.0 dhw_starts=0 writes=[(0, 'Heating')] flag_wrong=0/6 false_yes=0
+RESULT steady          follows   dhw_kwh=0.00 space_kwh=2.38 tank_end=46.0 dhw_starts=0 writes=[(0, 'Heating')] flag_wrong=0/6 false_yes=0

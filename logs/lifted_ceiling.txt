@@ -1,0 +1,5 @@
+ARM no_free_batch
+  winter_two_zone_no_dhw+out35           moved 2/4 obj% +0.00 [-0.44 +0.44] energy+end% -0.12 [-0.81 +0.32] gapK 0.00->0.00 dhwKh 0.000->0.000 roomKh 0.000->0.000
+  shoulder_two_zone+out35                moved 4/4 obj% -0.00 [-0.02 +0.01] energy+end% -0.02 [-0.04 -0.00] gapK 20.04->20.04 dhwKh 68.937->68.937 roomKh 0.000->0.000
+  winter_two_zone_no_dhw+out40           moved 2/4 obj% +0.34 [+0.00 +0.73] energy+end% +0.31 [+0.00 +0.76] gapK 0.00->0.00 dhwKh 0.000->0.000 roomKh 0.000->0.000
+  rows 30 mean of rows obj% +0.011 median +0.000
