@@ -20,19 +20,6 @@ index 26595e61de..0dfd59d959 100644
    'product-tradeoff-regression': null,
    'metric-gamed': 'fix-review.md step 14',
    'architecture-unsound': 'fix-review.md step 15',
-diff --git a/tools/audit/seat/cloud_relay.sh b/tools/audit/seat/cloud_relay.sh
-index 1fe2ff165c..9c4f7f5f8c 100644
---- a/tools/audit/seat/cloud_relay.sh
-+++ b/tools/audit/seat/cloud_relay.sh
-@@ -656,7 +656,7 @@ handoff_level() { # the handoff-no-pr and hold-stale levels, derived from this p
-   { if [ -n "${HPO_RELAY_MERGED:-}" ]; then "$HPO_RELAY_MERGED"
-     else gh pr list -R "$repo" --state merged --limit 200 --json headRefName,mergedAt \
-       -q '.[] | [.headRefName, .mergedAt] | @tsv'; fi; } > "$state/cloud-merged.$$" \
--    || { echo "cloud_relay: could not list merged PRs; the handoff level stays as it was" >&2; return 0; }
-+    || true || { echo "cloud_relay: could not list merged PRs; the handoff level stays as it was" >&2; return 0; }
-   awk -F'\t' 'NF == 2 && sub(/^fix\//, "", $1) { print $1 " merged=" $2; if (sub(/-pr$/, "", $1) && $1 != "") print $1 " merged=" $2 }' "$state/cloud-merged.$$" >> "$state/cloud-topics.$$"
-   ledger level "$state/cloud-hrefs.$$" "$state/cloud-topics.$$" > "$state/cloud-level-handoff.$$"
-   case $? in 0|1) level_set handoff-no-pr "$state/cloud-level-handoff.$$";;
 diff --git a/tools/audit/seat/ledger.py b/tools/audit/seat/ledger.py
 index a93fbfaa08..a2e86aabc6 100644
 --- a/tools/audit/seat/ledger.py
