@@ -1,2 +1,3 @@
 1798174539 INIT r12-design-r12-owner-slow-device-fallback-r3
 1798174543 HB alive
+1798174955 CKPT harness unwrapped: 352 admitted rows (263 install, 70 extra, 19 matrix); all played at 0.5 h now, 4 processes in this box, no cloud box needed snapshot ecc33faee05a
