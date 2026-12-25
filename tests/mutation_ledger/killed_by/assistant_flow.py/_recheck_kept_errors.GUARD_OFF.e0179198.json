@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/assistant_flow.py:_recheck_kept_errors GUARD_OFF e0179198",
-  "killed_by": "tests/assistant.py",
-  "old": "    if not recheck.refused:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=11."
-}
