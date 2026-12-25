@@ -4,7 +4,7 @@ VERDICT: INCOMPLETE
 
 head=c93f434dcd28eb1648255c480ecb4f4058f163a7
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
-ran=81 planned=147
+ran=82 planned=147
 
 ## Commands (name rc seconds)
 class_ratchet rc=0 seconds=66
@@ -88,7 +88,7 @@ st073-Show-the-moved-path-reader-refusing-its rc=0 seconds=0
 st074-Show-the-plan-table-refusing-its-own-fix rc=0 seconds=0
 st075-Show-the-gantt-drift-reader-refusing-its rc=0 seconds=0
 st076-Show-the-plan-page-refusing-its-own-fixt rc=0 seconds=1
-st077-Show-the-dispatch-cap-refusing-its-own-f NOT RUN
+st077-Show-the-dispatch-cap-refusing-its-own-f rc=0 seconds=0
 st078-Show-the-CI-priority-rule-and-the-train NOT RUN
 st079-Show-the-open-driver-refusing-its-own-fi NOT RUN
 st080-Show-the-seat-generation-token-and-sessi NOT RUN
