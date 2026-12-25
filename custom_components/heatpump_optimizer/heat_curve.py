@@ -675,7 +675,7 @@ async def _write_persistent_target(
 
 
 async def _saved_ahead(
-    hass: Any, entry: Any, state: dict[str, Any], prior: dict[str, Any], still: Callable[[], bool]
+    hass: Any, entry: HeatPumpOptimizerConfigEntry, state: dict[str, Any], prior: dict[str, Any], still: Callable[[], bool]
 ) -> bool:
     """Save the record written ahead of its send; False, with ``prior`` put back, once the step ended meanwhile."""
     await off_restore.async_save_state(hass, entry)

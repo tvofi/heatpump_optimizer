@@ -90,7 +90,7 @@ def figure_currency(hass: Any, feed: str | None, adopted: str | None = None) -> 
 ADOPTED_KEY = "_adopted_currency"
 
 
-def adopted_currency(entry: Any) -> str | None:
+def adopted_currency(entry: object) -> str | None:
     """The code ``entry``'s loaded coordinator publishes, or ``None`` unloaded."""
     return getattr(getattr(entry, "runtime_data", None), "currency", None)
 
