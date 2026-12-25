@@ -3,3 +3,4 @@
 1798174953 CKPT start: claimed combi part 1, fetching refs and harness
 1798175119 CKPT setup done: harness checked out at 91d79c7, head 0b8e18b7 present snapshot 08f556e29667
 1798175135 CKPT combi run part 1/5 started detached (ROWS=combi.json) snapshot f7100b19e585
+1798175417 CKPT waiting on combi run, part 1/5 snapshot 1af75e4ae29e
