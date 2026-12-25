@@ -3,7 +3,7 @@ head=9a52198ad6fd68dbfe49eabdbe04ffbf050d1048
 origin/main=771c3df73733c612609bb6238f1ded5aebdfcc47
 planned commands:
 features_surface rc=0 seconds=106  (python3 tests/features_surface.py)
-features_cycle NOT RUN  (python3 tests/features_cycle.py)
+features_cycle rc=0 seconds=1  (python3 tests/features_cycle.py)
 features_model NOT RUN  (python3 tests/features_model.py)
 doc_claims NOT RUN  (python3 tests/doc_claims.py)
 structure NOT RUN  (python3 tests/structure.py)
