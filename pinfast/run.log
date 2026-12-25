@@ -72,3 +72,4 @@
 01:29:01 crash only custom_components/heatpump_optimizer/ledger.py:230 GUARD_OFF under tests/features_surface.py: TypeError: unsupported operand type(s) for +: 'NoneType' and 'float'
 01:29:01 KILLED custom_components/heatpump_optimizer/ledger.py:324 GUARD_OFF by tests/features_surface.py (87s): a price step inside the interval weighs each price by its own minutes; quarter prices and a fee step each fold at their own minutes; the DST night is cut in rea
 01:29:12 KILLED custom_components/heatpump_optimizer/ledger.py:230 GUARD_OFF by tests/guard_pins.py (11s): R11-SEAM-cycle-reporting-p2 ab918806 zero-energy interval books no ledger line
+01:29:54 KILLED custom_components/heatpump_optimizer/process_plant.py:220 GUARD_OFF by tests/features_surface.py (75s): a room's own source is drawn in the group it names, in the second zone where it names the lower floor, else in the first
