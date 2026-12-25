@@ -14,7 +14,7 @@ self-test app-push rc=0 (65 s, logs/005.log)
 self-test ci-predictor rc=0 (281 s, logs/006.log)
 self-test ci-prelude rc=0 (0 s, logs/007.log)
 self-test cloud-relay rc=0 (255 s, logs/008.log)
-self-test critical-path-and-flow: NOT RUN
+self-test critical-path-and-flow rc=0 (2 s, logs/009.log)
 self-test mutant-router: NOT RUN
 self-test prepr: NOT RUN
 self-test push-script-decisions: NOT RUN
