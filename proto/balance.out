@@ -1,0 +1,8 @@
+steady at -6 C: flow 39.8, upper floor 19.67, lower floor 23.10
+steady at -2 C: flow 37.3, upper floor 19.87, lower floor 22.91
+steady at +2 C: flow 34.7, upper floor 20.09, lower floor 22.71
+72 h, valve curve +0 K, store cold until hour 0: under 20 C 23.6 Kh, over 23 C 0.0 Kh, hottest floor 22.86
+72 h, valve curve +1 K, store cold until hour 0: under 20 C 4.6 Kh, over 23 C 5.8 Kh, hottest floor 23.42
+72 h, valve curve +2 K, store cold until hour 0: under 20 C 0.1 Kh, over 23 C 23.6 Kh, hottest floor 23.97
+72 h, valve curve +0 K, store cold until hour 6: under 20 C 44.2 Kh, over 23 C 0.0 Kh, hottest floor 22.74
+72 h, valve curve +0 K, store cold until hour 18: under 20 C 89.4 Kh, over 23 C 0.0 Kh, hottest floor 22.40
