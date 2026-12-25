@@ -29,7 +29,7 @@ expected scripts:
 021-Show-the-product-page-s-day-generator-holding-its-planner-invariants rc=0 seconds=0
 022-Show-the-comment-poster-refusing-every-body-it-cannot-vouch-for rc=0 seconds=0
 023-Show-the-record-predicate-sweep-refusing-its-own-perturbations rc=0 seconds=0
-024-Show-the-push-script-s-decisions-refusing-their-own-fixtures NOT RUN YET
+024-Show-the-push-script-s-decisions-refusing-their-own-fixtures rc=0 seconds=1
 025-Show-the-App-push-refusing-its-own-fixtures NOT RUN YET
 026-Show-the-App-approval-refusing-its-own-fixtures NOT RUN YET
 027-Show-the-merge-main-bot-refusing-its-own-fixtures NOT RUN YET
