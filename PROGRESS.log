@@ -1,3 +1,4 @@
 1798168004 INIT r12-fix-r12-owner-disinfection-cycle
 1798168124 HB alive
 1798168164 HB read the guard; mapping planner and arbiter
+1798168280 CKPT design: one hold in the guard, plan and arbiter read it snapshot 39acf984499a
