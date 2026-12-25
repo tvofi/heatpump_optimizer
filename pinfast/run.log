@@ -61,3 +61,4 @@
 04:14:27 KILLED custom_components/heatpump_optimizer/optimizer.py:3866 CLAMP_DROP by tests/guard_pins.py (14s): R11-D3-PINS-solver 68ef00f4 manual plan repaired at most three rounds; R11-D3-PINS-solver both solve paths commit every end; R11-D3-PINS-solver deb28126 0.1 kW 
 04:14:28 KILLED custom_components/heatpump_optimizer/optimizer.py:3866 CLAMP_DROP by tests/guard_pins.py (14s): R11-D3-PINS-solver 68ef00f4 manual plan repaired at most three rounds; R11-D3-PINS-solver both solve paths commit every end; R11-D3-PINS-solver deb28126 0.1 kW 
 04:14:46 KILLED custom_components/heatpump_optimizer/optimizer.py:5773 GUARD_OFF by tests/guard_pins.py (18s): R11-MUTPIN-optimizer 45535842 1e-6 kW surplus publishes no series
+04:15:03 KILLED custom_components/heatpump_optimizer/published_plan.py:144 GUARD_OFF by tests/guard_pins.py (17s): R11-SEAM-cycle-reporting-p2 3304e65b zero-step result publishes empty plans
