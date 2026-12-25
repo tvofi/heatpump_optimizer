@@ -4,6 +4,11 @@
     "old": "        if mixing_valve.buffer_modelled(p.several_zones, p.mixing_valve_mode):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._optimize_with_dhw.arm_through GUARD_OFF 332982be": {
+    "killed_by": "tests/features_dhw.py",
+    "old": "                if not np.array_equal(held, dhw):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._pv_surplus_list CMP_BOUND df43b236": {
     "killed_by": "tests/guard_pins.py",
     "old": "        if self._pv_surplus is None or not np.any(self._pv_surplus > 1e-6):",
