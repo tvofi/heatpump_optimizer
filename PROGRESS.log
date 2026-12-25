@@ -1,3 +1,4 @@
 1798170257 INIT r12-ciproxy-batchc-56c57cc7-features-model
 1798170275 HB alive
 1798170275 CKPT comms initialised; starting checkout at 56c57cc7 and main merge snapshot 7aed8ba12a30
+1798170493 CKPT venv-ci setup and tests/features_model.py started detached snapshot b1b8191b1522
