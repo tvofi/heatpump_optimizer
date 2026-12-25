@@ -105,3 +105,22 @@
   whole-solve CPU: median 0.783x of the baseline beside this run over 50 of 50 covered scenarios, on work the counts vouch for; factor 1.414x
   ok   the whole-solve CPU channel judged every covered scenario (R10 D9-s3-01)
   ok   the sweep's solves did not get slower per unit of counted work, median over the covered scenarios (R10 D9-s3-01)
+  ok   production calls were captured on this tree and the baseline
+  production calls: 20 of 20 family members judged against 659aa761a9d82437857193287e2270798c9fe431 (659aa761a9d8) in 106 s; re-planned: []; new on this branch: []
+  ok   the production-call meter counted every scenario on both trees
+  FAIL no scenario's production calls grew past what its work counts vouch for, on an unchanged plan (round 9)  [summer/2z/space/valve-direct-slab: 373066 production calls against the baseline's 429807 = 0.868x on work the counts vouch at 0.530x, over the 1.05x allowance (thermal_model.py +73400, valve_store.py +29233, zone_solver.py +17216); summer/2z/space/wood-two-tank: 356163 production calls against the baseline's 432054 = 0.824x on work the counts vouch at 0.733x, over the 1.05x allowance (zone_solver.py +16803, thermal_model.py +14351, valve_store.py +4876); interpreter work outside the named seams -- a per-row loop, an uncached property, a repeated pass -- moves no evaluation or simulate count and sits under the 3.0x CPU factor, so this is the only channel that sees it]
+  ok   the production-call check covers at least 15 of 20 families
+  warm production calls: 20 of 20 family members judged; re-planned: []; new on this branch: []
+  ok   the warm production-call meter counted every scenario on both trees
+  FAIL no warm scenario's production calls grew past what its work counts vouch for  [summer/2z/space/valve-direct-slab: 392562 production calls against the baseline's 429614 = 0.914x on work the counts vouch at 0.558x, over the 1.05x allowance (thermal_model.py +78373, valve_store.py +31507, zone_solver.py +17304); summer/2z/space/wood-two-tank: 380835 production calls against the baseline's 431845 = 0.882x on work the counts vouch at 0.799x, over the 1.05x allowance (zone_solver.py +16891, thermal_model.py +13289, valve_store.py +4344)]
+  ok   the warm production-call check covers at least 15 of 20 families
+  ok   no warm scenario's solver evaluations grew past SCENARIO_WORK_FACTOR
+  FAIL no warm scenario's simulate steps grew past SCENARIO_WORK_FACTOR  [summer/2z/dhw stepped the simulation 145663 step-equivalents against the baseline's 80536 = 1.81x, over the 1.80x factor, on an unchanged plan (objective 10599.64082); summer/2z/dhw/pin-off stepped the simulation 144223 step-equivalents against the baseline's 79768 = 1.81x, over the 1.80x factor, on an unchanged plan (objective 10599.64082)]
+  ok   the warm solver-work check covers at least 15 of 20 families
+  ok   the solver-work check still covers most of the sweep
+  ok   the solver-work floor is a literal, not an environment override
+  ok   the room history at 32 rooms by 672 rows stores under 0.5 MB at indent 2 and holds under 8 MB
+  ok   its report costs less than one reference solve
+
+-- Memory (D9-04)
+  empty-probe baseline (same imports, no scenario): 124.5 MiB of RSS, subtracted from every probe below
