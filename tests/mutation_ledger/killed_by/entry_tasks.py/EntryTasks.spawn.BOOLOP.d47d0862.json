@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/entry_tasks.py:EntryTasks.spawn BOOLOP d47d0862",
-  "killed_by": "tests/features_actuation.py",
-  "old": "        if self._ended or (self.refused and stop):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if self._ended or (self.refused or stop):`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=4."
-}
