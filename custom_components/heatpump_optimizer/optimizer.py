@@ -2134,6 +2134,35 @@ def _rooms(opt: HeatPumpOptimizer, h: _Horizon, walk: Any, space: np.ndarray, dh
 _SERVED_K = 0.005
 
 
+def _charged_before(
+    opt: HeatPumpOptimizer, h: _Horizon, limits: PlanLimits, k: int, legs: np.ndarray, left: np.ndarray, tank: np.ndarray,
+    head: np.ndarray, lacks: float, cold: bool,
+) -> bool:
+    """Put the ``lacks`` kelvin step ``k`` is short of into ``legs``, at the latest step that has power ``left`` and room
+    ``head`` in the store; False where none has. ``cold``: a room asks, so heating brings it."""
+    p, need = opt.model.params, np.asarray(opt._dhw_requirement)
+    store, least = p.dhw_store, p.min_electrical_power
+    heating = cold or p.pump_max_outlet_c is not None and bool(need[k] <= store.charge_max_temp)
+    for j in range(k, -1, -1):
+        side = 0 if heating and (cold or left[0, j] > 0.0) else 1
+        here = float(tank[j]), float(legs[1, j]), float(legs[0, j])
+        free = min(float(left[side, j] - legs[side, j]), float(limits.top_kw[j]) - sum(here[1:]))
+        if free <= 1e-3 or head[j] <= _SERVED_K:
+            continue
+        fits, start = min(free, _power_for(opt, h, j, float(head[j]), *here)), max(least - sum(here[1:]), 0.0)
+        if fits >= start:
+            legs[side, j] += min(max(_power_for(opt, h, j, lacks, *here), start), fits)
+            return True
+        if j < k and start <= free and left[side, j + 1] > 0.0:  # a start brings more than fits: the step after it brings that much less
+            rise, then = float(head[j]) * start / fits, legs[:, j + 1]
+            less = _power_for(opt, h, j + 1, rise - lacks, float(tank[j + 1]), float(then[1]), float(then[0]))
+            if rise <= max(store.charge_max_temp, float(need[j])) - tank[j + 1] and less <= then[side] and float(then.sum()) - less >= least:
+                legs[side, j] += start
+                then[side] -= less
+                return True
+    return False
+
+
 def _latest_charges(opt: HeatPumpOptimizer, h: _Horizon, limits: PlanLimits, draw_rates: Any) -> tuple[np.ndarray, np.ndarray]:
     """Space and hot-water plans that charge a combi store as late as what is asked of it and the rooms' minimum allow, and heat for nothing else.
 
@@ -2161,26 +2190,7 @@ def _latest_charges(opt: HeatPumpOptimizer, h: _Horizon, limits: PlanLimits, dra
         k = int(short[0])
         head = np.minimum.accumulate((np.maximum(store.charge_max_temp, need[:k + 1]) - tank[1:k + 2])[::-1])[::-1]  # each step's, under every later limit
         lacks = max(float(need[k] - tank[k + 1]), float(masses @ colder[:, k]) / store.capacity_kwh_per_c)
-        heating = bool(cold[k]) or p.pump_max_outlet_c is not None and bool(need[k] <= store.charge_max_temp)
-        for j in range(k, -1, -1):
-            side = 0 if heating and (cold[k] or left[0, j] > 0.0) else 1
-            here = float(tank[j]), float(legs[1, j]), float(legs[0, j])
-            free = min(float(left[side, j] - legs[side, j]), float(limits.top_kw[j]) - sum(here[1:]))
-            if free <= 1e-3 or head[j] <= _SERVED_K:
-                continue
-            fits, start = min(free, _power_for(opt, h, j, float(head[j]), *here)), max(least - sum(here[1:]), 0.0)
-            if fits >= start:
-                legs[side, j] += min(max(_power_for(opt, h, j, lacks, *here), start), fits)
-                break
-            if j < k and start <= free and left[side, j + 1] > 0.0:  # a start brings more than fits: the step after it brings that much less
-                rise, then = float(head[j]) * start / fits, legs[:, j + 1]
-                less = _power_for(opt, h, j + 1, rise - lacks, float(tank[j + 1]), float(then[1]), float(then[0]))
-                if rise <= max(store.charge_max_temp, float(need[j])) - tank[j + 1] and less <= then[side] and float(then.sum()) - less >= least:
-                    legs[side, j] += start
-                    then[side] -= less
-                    break
-        else:
-            lost[k] = True
+        lost[k] = not _charged_before(opt, h, limits, k, legs, left, tank, head, lacks, bool(cold[k]))
     return legs[0], legs[1]
 
 
