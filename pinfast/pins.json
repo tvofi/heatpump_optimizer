@@ -134,6 +134,11 @@
     "old": "    return (inp.action or {}).get(\"dhw_reason\") == REASON_LEGIONELLA or bool(inp.disinfecting)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/pump_arbiter.py:_effective GUARD_OFF 5da6b436": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "    if i is None or _disinfection_step(inp) or held.active(boost.CHANNEL_DHW, now) or held.active(boost.CHANNEL_SPACE, now) or i >= len(dhw):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/pump_arbiter.py:_effective GUARD_OFF 7c7908c7": {
     "killed_by": "tests/block_duty.py",
     "old": "    if duty_switch.run_open(rec, inp.plan.timestamps[i], dhw[i], tank, below):",
