@@ -3,3 +3,4 @@
 1798233118 CKPT refs read, measurement for F3 present; reproducing F1 and F2 snapshot 59a18212da4e
 1798233196 HB waits for done-all-main
 1798233281 HB waits for done-all-why
+1798233374 HB waits for done-f3
