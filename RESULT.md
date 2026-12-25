@@ -18,7 +18,7 @@ OPEN custom_components/heatpump_optimizer/away.py:407 RETURN_DEL -- table's own 
 OPEN custom_components/heatpump_optimizer/batchmath.py:73 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/comfort_floor.py:15 CONST -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/dhw_charges.py:359 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
-OPEN custom_components/heatpump_optimizer/dhw_charges.py:379 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py', 'tests/typing_ruler.py']; not run: 33 
+OPEN custom_components/heatpump_optimizer/dhw_charges.py:379 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py', 'tests/typing_ruler.py']; not run: 32 
 OPEN custom_components/heatpump_optimizer/dhw_charges.py:394 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/dhw_charges.py:411 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/dhw_charges.py:438 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py', 'tests/typing_ruler.py']; not run: 33 
@@ -79,5 +79,7 @@ OPEN custom_components/heatpump_optimizer/zone_solver.py:378 GUARD_OFF -- table'
 OPEN custom_components/heatpump_optimizer/zone_solver.py:461 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py', 'tests/typing_ruler.py']; not run: 33 
 UNCHANGED RUN RED tests/typing_ruler.py: errors did not grow  [recorded 0, measured 1 (+1)]; by_code[misc] did not grow  [recorded 0, measured 1 (+1)]; the pinned census passed under HPO_TYPING_PYTHON  [/opt/hpo/venv-ha/bin/python exited 1; 
 
-still running: custom_components/heatpump_optimizer/dhw_charges.py:379 RETURN_DEL tests/guard_pins.py for 0 min; custom_components/heatpump_optimizer/arbiter_record.py:176 RETURN_DEL tests/block_duty.py for 0 min; null tests/guard_pins.py for 0 min; custom_components/heatpump_optimizer/entry_config.py:186 BOOLOP tests/guard_pins.py for 0 min
+still running: custom_components/heatpump_optimizer/arbiter_record.py:176 RETURN_DEL tests/block_duty.py for 0 min; null tests/guard_pins.py for 0 min; custom_components/heatpump_optimizer/heat_price.py:71 RETURN_DEL tests/guard_pins.py for 0 min; custom_components/heatpump_optimizer/learner_progress.py:268 RETURN_DEL tests/guard_pins.py for 0 min
+
+ENDED: the script was ended from outside
 VERDICT: INCOMPLETE
