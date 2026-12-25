@@ -45,7 +45,7 @@
   "rc": 0,
   "failed": 0,
   "seconds": 42.7,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/features_actuation.py": {
   "rc": 0,

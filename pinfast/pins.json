@@ -99,6 +99,11 @@
     "old": "    if np.any((ua > 0.0) & (zones.node(air, slab) >= top)):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if np.any((ua >= 0.0) & (zones.node(air, slab) >= top)):`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2. Each of the 2 sites under this anchor was killed."
   },
+  "custom_components/heatpump_optimizer/valve_store.py:_stores_backing GUARD_OFF 7465cdec": {
+    "killed_by": "tests/edge.py",
+    "old": "    if T_wood is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/edge.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/valve_store.py:_zone_balance RETURN_DEL c8356856": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return own[..., None] * np.eye(own.shape[-1]) - zones.conductance, series",
