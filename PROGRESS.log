@@ -22,3 +22,4 @@
 1798192334 HB alive
 1798192963 HB body push running; it will be refused on the archscore hang and the round-12 roster
 1798193636 CKPT DONE head ea7c31a7c2b128e4dbf9ca697ad85f329abd8597 at handoff/r12-fix-cycle-mean-draw-r2; body refused, kept at handoff-wip/r12-fix-cycle-mean-draw-r2-body 9db48c102d: archscore of main does not finish on batch D; round-12 roster not read by the carry check. Question: is hub_solve_writes repaired on main first? snapshot b2c9192b6618
+1798193640 DONE finished ea7c31a7c2b128e4dbf9ca697ad85f329abd8597; body refused, kept at handoff-wip/r12-fix-cycle-mean-draw-r2-body (archscore hang inherited from batch D; round-12 carry not readable)
