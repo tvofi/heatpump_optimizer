@@ -12,3 +12,4 @@
 1798176611 CKPT ran tests/card.mjs rc=1 snapshot 193ccd5a832e
 1798176622 CKPT ran tests/plan_view.py rc=0 snapshot 0023f8a67bd5
 1798176681 CKPT ran tests/features_surface.py rc=0 snapshot 52e1a3912d7f
+1798176691 CKPT ran tests/features_cycle.py rc=0 snapshot a17ac6aee540
