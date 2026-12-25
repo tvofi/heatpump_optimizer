@@ -189,7 +189,7 @@ const normaliseStage = (raw) =>
 const VERDICT_CLASSES = [
   'mutation-vacuous', 'harness', 'null-control', 'claims', 'version',
   'head-moved', 'carry-missing', 'root-cause-unanswered', 'preflight-mismatch',
-  'class-open', 'conflict', 'other',
+  'class-open', 'conflict', 'other', 'code-defect', 'seat-refused',
   // #1475 (D13-05). A class a REVIEWER wrote and this vocabulary never taught:
   // round 7's window carries `Fix review: blocked <sha>
   // product-tradeoff-regression: <why>` at #1429 -- the window's only block
@@ -259,6 +259,8 @@ const VERDICT_CLAUSES = {
   'class-open': 'fix-review.md step 6',
   'conflict': null,
   'other': null,
+  'code-defect': null,
+  'seat-refused': null,
   'product-tradeoff-regression': null,
   'metric-gamed': 'fix-review.md step 14',
   'architecture-unsound': 'fix-review.md step 15',

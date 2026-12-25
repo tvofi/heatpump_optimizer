@@ -2067,10 +2067,10 @@ function mergedPRs(subjects) {
   const seen = new Set()
   const rows = []
   for (const s of subjects) {
-    const m = s.match(MERGE_SUBJECT_RE)
-    if (!m || seen.has(m[1])) continue
-    seen.add(m[1])
-    rows.push({ pr: m[1], subject: s })
+    const m = resolvePrFromCommit(s, [])
+    if (!m || seen.has(m.pr)) continue
+    seen.add(m.pr)
+    rows.push({ pr: m.pr, subject: s })
   }
   return rows
 }
@@ -2102,8 +2102,8 @@ function firstParentCommits(since) {
 // issue — without a network. `pullsBySha` present is API mode: the number
 // comes from the commit-to-PR map, and a commit with no entry is a stamp
 // (or any other first-parent that is not a pull request) and is skipped.
-// `pullsBySha` null is the offline fallback: the trailing `(#N)` of the
-// subject, the function `mergedPRs` already is. The two modes must print
+// `pullsBySha` null is the offline fallback: the subject's own number, in both
+// merge shapes, by the reader the gap recovery uses. The two modes must print
 // different words. A reader who cannot tell them apart is the same defect
 // as `MODE: SCOPED` against `MODE: FULL`.
 function enumerateMerges(commits, pullsBySha) {
@@ -2117,9 +2117,9 @@ function enumerateMerges(commits, pullsBySha) {
       if (raw == null || raw === '') continue
       pr = String(raw)
     } else {
-      const m = String(subject).match(MERGE_SUBJECT_RE)
+      const m = resolvePrFromCommit(subject, [])
       if (!m) continue
-      pr = m[1]
+      pr = m.pr
     }
     if (seen.has(pr)) continue
     seen.add(pr)
@@ -2130,10 +2130,15 @@ function enumerateMerges(commits, pullsBySha) {
 
 // A recovered number is only a claim until the pull request's own
 // merge_commit_sha equals the commit it was read from (record_row.py
-// `attribute_merge`). `get` is a parameter so the acceptance drives it offline.
-function confirmGapMerge(sha, pr, get = ghGet, slug = repoSlug()) {
+// `attribute_merge`). Three answers, because two of them were one (#4507): the
+// pull request merged at ANOTHER commit is a fact about this commit, which is no
+// merge of it; a pull request nobody could READ is no fact at all. `get` is a
+// parameter so the acceptance drives it offline.
+function attributeGapMerge(sha, pr, get = ghGet, slug = repoSlug()) {
   const res = get(`/repos/${slug}/pulls/${pr}`)
-  return Boolean(res.ok && res.data && res.data.merge_commit_sha === sha)
+  const merge = res.ok && res.data ? res.data.merge_commit_sha : null
+  if (!merge) return 'unread'
+  return merge === sha ? 'confirmed' : 'other-merge'
 }
 
 // Stamp commits (tools/release/stamp.py STAMP_SUBJECT_RE) are direct commits,
@@ -2142,12 +2147,17 @@ function confirmGapMerge(sha, pr, get = ghGet, slug = repoSlug()) {
 // instead of passing them to subject-gap confirmation and aborting the window.
 const STAMP_SUBJECT_RE = /^v\d+\.\d+\.\d+: stamp\b/
 
-// `get` and `slug` are parameters, as `confirmGapMerge`'s are, so the acceptance
+// `get` and `slug` are parameters, as `attributeGapMerge`'s are, so the acceptance
 // drives the enumeration (and its refusal) offline.
+//
+// A window with no commit asks nothing: `requireSince` proved its ref resolves,
+// so that zero is measured, with or without a GitHub remote.
 function fetchPullsBySha(commits, get = ghGet, slug = repoSlug()) {
+  if (!commits.length) return { ok: true, map: new Map(), gapShas: [], otherMerges: [] }
   if (!slug) return { ok: false, why: 'no github remote on origin' }
   const map = new Map()
   const gapShas = []
+  const otherMerges = []
   for (const { sha, subject } of commits) {
     const res = get(`/repos/${slug}/commits/${sha}/pulls`)
     if (!res.ok) return { ok: false, why: res.why }
@@ -2155,13 +2165,18 @@ function fetchPullsBySha(commits, get = ghGet, slug = repoSlug()) {
     if (!rows.length && STAMP_SUBJECT_RE.test(String(subject))) continue
     const resolved = resolvePrFromCommit(subject, rows)
     if (!resolved) continue
-    if (resolved.source === 'subject-gap' && !confirmGapMerge(sha, resolved.pr, get, slug)) {
-      return { ok: false, why: `merge commit ${sha.slice(0, 7)} names #${resolved.pr} in its subject, but that pull request's merge commit differs from it, or /pulls/${resolved.pr} could not be read (HTTP error or rate limit)` }
+    if (resolved.source === 'subject-gap') {
+      const cause = attributeGapMerge(sha, resolved.pr, get, slug)
+      if (cause === 'unread') return { ok: false, why: `commit ${sha.slice(0, 7)} names #${resolved.pr} in its subject, and /pulls/${resolved.pr} could not be read (HTTP error or rate limit) or names no merge commit` }
+      if (cause === 'other-merge') {
+        otherMerges.push(`${sha.slice(0, 7)} #${resolved.pr}`)
+        continue
+      }
+      gapShas.push(sha)
     }
     map.set(sha, resolved.pr)
-    if (resolved.source === 'subject-gap') gapShas.push(sha)
   }
-  return { ok: true, map, gapShas }
+  return { ok: true, map, gapShas, otherMerges }
 }
 
 // THE WINDOW CACHE (dev/audit/rca/install-ratelimit.md, M1). Governance's
@@ -2204,17 +2219,25 @@ function writeWindowCache(file, since, part) {
 // acceptance drives the cache with a counting stand-in, offline in every clone.
 function pullsByShaShared(commits, since, cacheFile, fetch = fetchPullsBySha) {
   const cached = readWindowCache(cacheFile, since).pullsBySha
-  if (cached) return { ok: true, map: new Map(cached.map), gapShas: cached.gapShas, fromCache: true }
+  if (cached) return { ok: true, map: new Map(cached.map), gapShas: cached.gapShas, otherMerges: cached.otherMerges ?? [], fromCache: true }
   const fetched = fetch(commits)
-  if (fetched.ok) writeWindowCache(cacheFile, since, { pullsBySha: { map: [...fetched.map], gapShas: fetched.gapShas } })
+  if (fetched.ok) writeWindowCache(cacheFile, since, { pullsBySha: { map: [...fetched.map], gapShas: fetched.gapShas, otherMerges: fetched.otherMerges } })
   return { ...fetched, fromCache: false }
 }
 
 function mergedPRsFromWindow(since, cacheFile = null) {
   const commits = firstParentCommits(since)
   const fetched = pullsByShaShared(commits, since, cacheFile)
-  if (fetched.ok) return { ...enumerateMerges(commits, fetched.map), why: null, gapShas: fetched.gapShas, fromCache: fetched.fromCache }
-  return { ...enumerateMerges(commits, null), why: fetched.why, gapShas: [], fromCache: false }
+  const read = commits.length ? null : 'nothing (no commit in the window, no API asked)'
+  if (fetched.ok) return { ...enumerateMerges(commits, fetched.map), why: null, gapShas: fetched.gapShas, otherMerges: fetched.otherMerges, read, fromCache: fetched.fromCache }
+  return { ...enumerateMerges(commits, null), why: fetched.why, gapShas: [], otherMerges: [], read, fromCache: false }
+}
+
+// The commits whose number came from the subject, and those skipped because the
+// pull request their subject names merged at another commit. One printer for both
+// modes; a skip is never silent.
+function gapLine({ gapShas, otherMerges }) {
+  return `GAP: ${gapShas.length} merge(s) recovered from the commit's own "Merge pull request #N" subject after /commits/<sha>/pulls answered []; ${otherMerges.length} commit(s) skipped, whose subject names a pull request that merged at another commit${otherMerges.length ? ` (${otherMerges.join(', ')})` : ''}`
 }
 
 // What a mode took from the window cache, one line per mode: `parts` is
@@ -2226,15 +2249,12 @@ function windowCacheLine(file, parts) {
 
 // THE LOUD HALF OF THE ENUMERATION GUARD (#957's dead-fetch discipline; the
 // in-file precedent is `required-contexts`' skip line). `mergedPRsFromWindow`
-// falls back to subject mode when `/commits/<sha>/pulls` will not answer, and
-// on this repository's merge commits the fallback's end-anchored `(#N)` matches
-// NOTHING -- every subject is `Merge pull request #N from ...`, which ends in a
-// branch name. The fallback's zero therefore means "no data", not "no merges":
-// measured at fdd30fa over v6.5.0..origin/main, 12 merged pull requests all
-// printed as `STATS: 0 merged pull request(s)` with no fetch-failure marker,
-// and friction_issues.mjs -- which refuses a histogram whose WINDOW fetch
-// failed but had no marker for an enumeration that never produced a window --
-// filed nothing, green (#1043 review, comment 5673472536, residual 2).
+// falls back to subject mode when `/commits/<sha>/pulls` will not answer. What the
+// fallback lists is a COUNT, never a population: no number in it was confirmed, so
+// no mode reads a pull request, a friction id or a disposition over it. Measured at
+// fdd30fa over v6.5.0..origin/main, before the marker: a dead fetch printed as
+// `STATS: 0 merged pull request(s)`, and friction_issues.mjs filed nothing, green
+// (#1043 review, comment 5673472536, residual 2).
 //
 // rc=0 STAYS acceptable on this path -- the stats step is deliberately
 // `|| true`, and this skip is a fetch failure rather than a measured clean
@@ -2244,7 +2264,7 @@ function windowCacheLine(file, parts) {
 // drives it offline, and listed in LOOP_CHECK_NAMES so emptying it is a
 // mutation the mutants lane refuses rather than a silent string change.
 export function enumSkipLine(why) {
-  return `  skip     merge-enumeration     the commit-to-PR map could not be fetched (${why}); the window's merged pull requests are UNCHECKED this run, not confirmed empty -- the subject fallback's zero over merge-commit subjects means "no data", not "no merges"`
+  return `  skip     merge-enumeration     the commit-to-PR map could not be fetched (${why}); the window's merged pull requests are UNCHECKED this run, not confirmed -- numbers read from subjects are unconfirmed and nothing was judged over them`
 }
 
 // The record's SEARCH REGION, and the reason it is not the whole file.
@@ -2718,18 +2738,16 @@ const FRICTION_UNLABELLED = '(unlabelled friction bullet)'
 // normalization is never a guess -- an id that resolves to nothing is left
 // exactly as typed rather than folded into something that looks close.
 //
-// Three steps, each with the thing it must NOT do:
+// Four steps, each with the thing it must NOT do:
 //   1. A `#fragment` names a section of a document, not a second document, so
 //      it is dropped: `CLAUDE.md#budgets` and `CLAUDE.md#rule-4` are CLAUDE.md.
 //   2. The id, then the id without a trailing `.md`, is looked up.
-//   3. Failing both, the longest `-`-delimited PREFIX that resolves is used --
-//      `steward-S10` and `fixer-step-5` are the steward skill and the fixer
-//      contract, because a suffix that is not itself a policy file is a section
-//      pointer. `fixer-dispatch` goes the same way, which the triage counted
-//      separately: a seat writing it named the fixer contract, the issue a
-//      disposer would open is that contract, and there is no evidence in the
-//      tree for any other reading. The rule is self-repairing -- add
-//      `.claude/rules/fixer-dispatch.md` and step 2 resolves it to itself.
+//   3. `<name>-step-<N>` is looked up as `<name>.md`: a step is a section of the
+//      contract, never the seat.
+//   4. Failing these, the longest `-`-delimited PREFIX that resolves is used --
+//      `steward-S10` is the steward skill, because a suffix that is not itself
+//      a policy file is a section pointer. `fixer-dispatch` stays verbatim: the
+//      bare `fixer` is a seat and is not claimed below.
 //      Prefixes are tried LONGEST FIRST and only against files that exist, so
 //      `defect-root-cause` resolves at step 2 and never walks down to
 //      `root-cause`, which is a different policy file; the two stay two keys.
@@ -2738,7 +2756,12 @@ const FRICTION_UNLABELLED = '(unlabelled friction bullet)'
 // is claimed by three, and merging three documents under one key is exactly the
 // silent merge this rule exists to refuse, so ambiguity is left unresolved and
 // the id stays verbatim.
-const BRIEF_FILE = /^tools\/audit\/briefs\//
+const BRIEF_FILE = /^dev\/governance\/(?:roles|dimensions)\//
+// Where a policy file is READ. `locate` answers the legacy spelling while a file
+// is still there, and `.claude/rules/` holds generated copies, so the spelling
+// asked about is denied and a moved or lifted file answers its destination
+// (#4512, D13-s2-04). Every other path answers itself.
+const livePath = (p) => locate(p, (q) => (q === p ? undefined : fs.statSync(path.join(ROOT, q), { throwIfNoEntry: false })))
 let POLICY_KEY_INDEX = null
 function policyKeyIndex(files = null) {
   const claims = new Map()
@@ -2747,7 +2770,10 @@ function policyKeyIndex(files = null) {
     if (!claims.has(cand)) claims.set(cand, new Set())
     claims.get(cand).add(p)
   }
-  for (const p of files ?? policyFiles()) {
+  for (const spelled of files ?? policyFiles()) {
+    // The key is the live path; the legacy spelling stays a candidate for it.
+    const p = livePath(spelled)
+    claim(spelled, p)
     claim(p, p)
     const skill = /^\.claude\/skills\/([^/]+)\/SKILL\.md$/.exec(p)
     if (skill) {
@@ -2761,7 +2787,7 @@ function policyKeyIndex(files = null) {
     claim(base, p)
     // A ROLE CONTRACT'S BARE NAME IS NOT CLAIMED, and this is the same
     // ambiguity guard as the `README` one below, not an exception to it.
-    // `tools/audit/briefs/*.md` are what CLAUDE.md calls "Role contracts --
+    // `dev/governance/roles/*.md` are what CLAUDE.md calls "Role contracts --
     // open the one you are", so `orchestrator` names a SEAT as readily as that
     // seat's contract, and a seat also writes the dispatch briefs it hands out.
     // Measured over `v6.5.1..origin/main` at c71c53c: the bare key
@@ -2778,11 +2804,10 @@ function policyKeyIndex(files = null) {
     // `<rule_id>`, and there is no field for a brief, which is why the two
     // subjects arrive under one shape.
     //
-    // So a briefs document resolves only from an id that names it as a FILE --
-    // `orchestrator.md`, or its repo-relative path -- and a bare or
-    // suffix-qualified role name stays verbatim. It costs `fixer-step-5`, which
-    // did name the contract; that is the price of a rule with no list in it,
-    // and a verbatim key blames nobody.
+    // So a role or dimension document resolves only from an id that names it as a
+    // FILE -- `orchestrator.md`, or its path -- or a numbered step of it,
+    // `fixer-step-5` (`frictionKey`), which no seat name spells. A bare or
+    // otherwise suffixed name stays verbatim, and a verbatim key blames nobody.
     //
     // `.claude/rules/` and `.claude/skills/` are NOT carved out, and the same
     // measurement is why: there is no "gate-scoping seat", and all three
@@ -2807,6 +2832,8 @@ function frictionKey(id) {
   if (POLICY_KEY_INDEX.has(bare)) return POLICY_KEY_INDEX.get(bare)
   const noExt = bare.replace(/\.md$/, '')
   if (POLICY_KEY_INDEX.has(noExt)) return POLICY_KEY_INDEX.get(noExt)
+  const step = /^(.+)-step-\d+$/.exec(noExt)
+  if (step && POLICY_KEY_INDEX.has(`${step[1]}.md`)) return POLICY_KEY_INDEX.get(`${step[1]}.md`)
   const parts = noExt.split('-')
   for (let n = parts.length - 1; n >= 1; n -= 1) {
     const stem = parts.slice(0, n).join('-')
@@ -3057,8 +3084,15 @@ export function statsHistogram(prs, fetched, classes) {
       // harness could not see either: it enumerates `Fix review:` FIRST LINES,
       // where the two extractions coincide by construction. Trim first, as the
       // wave does, and both directions close.
-      const first = String(body ?? '').trim().split('\n')[0]
-      if (!/^Fix review:/i.test(first)) continue
+      const lines = String(body ?? '').trim().split('\n')
+      const first = lines[0]
+      if (!/^Fix review:/i.test(first)) {
+        // A verdict further down is one the wave does not act on (#4509): reported
+        // with its line, never counted.
+        const low = lines.findIndex((l) => /^Fix review:/i.test(l))
+        if (low > 0) unclassified.push(`#${pr} (${origin}, line ${low + 1}): ${lines[low].slice(0, 70)}`)
+        continue
+      }
       const m = re == null ? null : re.exec(first)
       if (!m) {
         // A verdict that says "Fix review:" and then something the wave script
@@ -3128,12 +3162,22 @@ export function statsHistogram(prs, fetched, classes) {
 
 // A pull request's class is its title's conventional type, `type(scope)!:`,
 // lowercased -- `record: delivery rows` is `record`, the class the record beat
-// writes and delivery-status-tracking.md exempts from review. A title with no
+// writes and delivery-status-tracking.md exempts from review. A title that opens
+// with a roster group id (`R12-GOV-metrics: ...`) is `group` (#4510). A title with no
 // type and a pull request never fetched are classes of their own, not guesses.
 function prClass(f) {
   if (!f) return '(unfetched)'
+  if (/^R\d+-[A-Z0-9]/.test(String(f.title ?? ''))) return 'group'
   return /^([a-z]+)(?:\([^)]*\))?!?:/i.exec(String(f.title ?? ''))?.[1].toLowerCase() ?? '(untyped)'
 }
+
+// The D13 brief's four lanes over those classes. A class in none is `other`.
+const LANES = [
+  ['fix and feature', ['fix', 'feat', 'group']],
+  ['record and chore', ['record', 'chore']],
+  ['bot cycles', ['ci', 'build', 'deps']],
+]
+const laneOf = (cls) => LANES.find(([, members]) => members.includes(cls))?.[0] ?? 'other'
 
 // THE YIELD, UNDER THE RULE EACH NAME STATES (#1549, D13-s1-01). A merge whose
 // first verdict was `merge` and whose head then moved was reviewed again, so
@@ -3164,7 +3208,7 @@ export function statsEndpointLine(endpoints) {
     const cell = endpoints.get(origin)
     return `${path} (${origin}): ${cell ? cell.entries : 0}`
   })
-  return `STATS ENDPOINTS: parsable verdict(s) by the endpoint they arrived on -- ${rows.join('; ')}. Both endpoints are read, so a verdict posted as a review is counted rather than read as a merge that carried none.`
+  return `STATS ENDPOINTS: parsable verdict(s) by the endpoint they arrived on -- ${rows.join('; ')}. Both endpoints are read, so a verdict posted as a review is counted rather than read as a merge that carried none. Only a body's first line is counted; a \`Fix review:\` further down is reported below with its line.`
 }
 
 // The line `--stats` prints beside `STATS:` so the window's merge count and the
@@ -3188,13 +3232,18 @@ export function statsCoverageLine({ window: total, verdictPrs, noVerdict, unfetc
 
 // The coverage gap by class (#2220, D13-s1-01), pure over the same `coverage`:
 // per class, the merges carrying none of that class's window, most first.
+const coverageCell = ([k, { window: w, noVerdict: n }]) => {
+  const more = n.length > COVERAGE_LIST_CAP ? ` +${n.length - COVERAGE_LIST_CAP} more` : ''
+  return `${k} ${n.length} of ${w.length}${n.length ? ` (${n.slice(0, COVERAGE_LIST_CAP).map((p) => `#${p}`).join(' ')}${more})` : ''}`
+}
 export function statsCoverageClassLine({ byClass }) {
   const rows = [...byClass].sort((a, b) => b[1].noVerdict.length - a[1].noVerdict.length || a[0].localeCompare(b[0]))
-  const cell = ([k, { window: w, noVerdict: n }]) => {
-    const more = n.length > COVERAGE_LIST_CAP ? ` +${n.length - COVERAGE_LIST_CAP} more` : ''
-    return `${k} ${n.length} of ${w.length}${n.length ? ` (${n.slice(0, COVERAGE_LIST_CAP).map((p) => `#${p}`).join(' ')}${more})` : ''}`
-  }
-  return `STATS COVERAGE BY CLASS: merged pull request(s) carrying no parsable verdict, of each class's window, by the title's type -- ${rows.map(cell).join('; ')}`
+  return `STATS COVERAGE BY CLASS: merged pull request(s) carrying no parsable verdict, of each class's window, by the title's type -- ${rows.map(coverageCell).join('; ')}`
+}
+export function statsCoverageLaneLine({ byClass }) {
+  const lanes = new Map([...LANES.map(([name]) => name), 'other'].map((name) => [name, { window: [], noVerdict: [] }]))
+  for (const [cls, cell] of byClass) for (const part of ['window', 'noVerdict']) lanes.get(laneOf(cls))[part].push(...cell[part])
+  return `STATS COVERAGE BY LANE: the same merges under the D13 brief's lanes -- ${[...lanes].map(coverageCell).join('; ')}`
 }
 
 // Findings are severity `info`: the acceptance counts every finding by class, so
@@ -3445,8 +3494,23 @@ function repoSlug() {
 // that predicts one credential while the fetch uses another refuses a read it
 // had already announced as available. Defaulted, so every caller that predates
 // the parameter keeps exactly today's source and today's message.
-function ghGet(pathname, token = process.env.GITHUB_TOKEN) {
+//
+// ONE FAILED READ IN SEVERAL HUNDRED VOIDED A WINDOW (#4508), so a curl failure
+// or a 5xx is asked once more after a pause; a 4xx is an answer and is not. The
+// count prints on the STATS line, so a window that needed it says so.
+const GH_RETRY_PAUSE_MS = 2000
+let ghRetries = 0
+const pauseMs = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms)
+function ghGet(pathname, token = process.env.GITHUB_TOKEN, send = curlGet, pause = pauseMs) {
   if (!token) return { ok: false, why: 'GITHUB_TOKEN is not set' }
+  const first = send(pathname, token)
+  if (!first.transient) return first
+  ghRetries += 1
+  pause(GH_RETRY_PAUSE_MS)
+  return send(pathname, token)
+}
+
+function curlGet(pathname, token) {
   let raw
   try {
     raw = execFileSync('curl', ['-sS', '-w', '\n%{http_code}', '-K', '-', 'https://api.github.com' + pathname], {
@@ -3458,11 +3522,11 @@ function ghGet(pathname, token = process.env.GITHUB_TOKEN) {
       maxBuffer: 32 * 1024 * 1024,
     })
   } catch (e) {
-    return { ok: false, why: `curl failed (${String(e.message).slice(0, 120)})` }
+    return { ok: false, transient: true, why: `curl failed (${String(e.message).slice(0, 120)})` }
   }
   const cut = raw.lastIndexOf('\n')
   const code = raw.slice(cut + 1).trim()
-  if (code !== '200') return { ok: false, why: `HTTP ${code} from ${pathname}` }
+  if (code !== '200') return { ok: false, transient: /^5\d\d$/.test(code), why: `HTTP ${code} from ${pathname}` }
   try {
     return { ok: true, data: JSON.parse(raw.slice(0, cut)) }
   } catch {
@@ -3912,13 +3976,13 @@ const REQUIRED_ROT = {
       'would open "[policy] recurring friction: other"',
       // fixtures/policy-loop/friction-keys.json. Three spellings of one rule
       // over three pull requests collapse to one key at 3 distinct PRs...
-      'would open "[policy] recurring friction: .claude/rules/gate-scoping.md"',
+      'would open "[policy] recurring friction: dev/governance/rules/gate-scoping.md"',
       // ...a section-qualified spelling goes with its stem...
       'would open "[policy] recurring friction: .claude/skills/steward/SKILL.md"',
       // ...and the null control on that suffix rule: two ids that each resolve
       // in their own right stay two keys, at 3 apiece rather than one at 6.
-      'would open "[policy] recurring friction: .claude/rules/defect-root-cause.md"',
-      'would open "[policy] recurring friction: tools/audit/briefs/root-cause.md"',
+      'would open "[policy] recurring friction: dev/governance/rules/defect-root-cause.md"',
+      'would open "[policy] recurring friction: dev/governance/roles/root-cause.md"',
       // ...and the role-name carve-out, both directions. A BARE role name is
       // the seat, not the seat's contract -- it files under its own text...
       'would open "[policy] recurring friction: orchestrator"',
@@ -3937,13 +4001,13 @@ const REQUIRED_ROT = {
       'would open "[policy] recurring friction: steward-S10"',
       'would open "[policy] recurring friction: CLAUDE.md#budgets"',
       'would open "[policy] recurring friction: claim-files"',
-      'would open "[policy] recurring friction: .claude/rules/claim-files.md"',
+      'would open "[policy] recurring friction: dev/governance/rules/claim-files.md"',
       // ...and the contract is never filed for a dispatch's friction. The
       // fixture puts three bare `orchestrator` entries on three pull requests
       // beside ONE `orchestrator.md`, so without the carve-out this line is
       // exactly what the same window produces, at 4.
-      'would open "[policy] recurring friction: tools/audit/briefs/orchestrator.md"',
-      'would open "[policy] recurring friction: tools/audit/briefs/fixer.md"',
+      'would open "[policy] recurring friction: dev/governance/roles/orchestrator.md"',
+      'would open "[policy] recurring friction: dev/governance/roles/fixer.md"',
     ],
   },
   sunset: {
@@ -5379,13 +5443,14 @@ function assertAcceptance(derived) {
   }
   // The subject-gap number is CONFIRMED against the pull request's own merge
   // commit (record_row.py attribute_merge's rule): a subject naming a pull
-  // request whose merge commit differs is refused, not trusted.
+  // request that merged elsewhere is skipped and named, one nobody could read
+  // voids the window (#4507).
   pins += 3
   const gapSha = 'a'.repeat(40)
   const gapGet = (merge) => () => ({ ok: true, data: { merge_commit_sha: merge } })
-  if (confirmGapMerge(gapSha, '900', gapGet(gapSha)) !== true) gapFail.push('a subject-gap number whose pull request merge_commit_sha equals the sha was not confirmed')
-  if (confirmGapMerge(gapSha, '900', gapGet('b'.repeat(40))) !== false) gapFail.push('a subject-gap number whose pull request merged at a different commit was confirmed')
-  if (confirmGapMerge(gapSha, '900', () => ({ ok: false, why: 'HTTP 404' })) !== false) gapFail.push('a subject-gap number whose pull request could not be read was confirmed')
+  if (attributeGapMerge(gapSha, '900', gapGet(gapSha)) !== 'confirmed') gapFail.push('a subject-gap number whose pull request merge_commit_sha equals the sha was not confirmed')
+  if (attributeGapMerge(gapSha, '900', gapGet('b'.repeat(40))) !== 'other-merge') gapFail.push('a subject-gap number whose pull request merged at a different commit did not answer other-merge')
+  if (attributeGapMerge(gapSha, '900', () => ({ ok: false, why: 'HTTP 404' })) !== 'unread') gapFail.push('a subject-gap number whose pull request could not be read did not answer unread')
   // The ENUMERATION, not only the helper: `fetchPullsBySha` is where the
   // refusal lives, so deleting its guard must fail here.
   pins += 3
@@ -5396,7 +5461,29 @@ function assertAcceptance(derived) {
   const gapEnumOk = fetchPullsBySha(gapEnumCommits, gapEnumGet([], gapSha), 'o/r')
   if (!gapEnumOk.ok || gapEnumOk.map.get(gapSha) !== '900' || gapEnumOk.gapShas.join() !== gapSha) gapFail.push('an enumeration gap whose pull request merge_commit_sha equals the sha was not recovered and listed in gapShas')
   const gapEnumBad = fetchPullsBySha(gapEnumCommits, gapEnumGet([], 'b'.repeat(40)), 'o/r')
-  if (gapEnumBad.ok !== false || !/could not be read/.test(String(gapEnumBad.why))) gapFail.push('an enumeration gap whose pull request merged at a different commit was trusted, or its refusal does not name both causes')
+  if (!gapEnumBad.ok || gapEnumBad.map.size || gapEnumBad.gapShas.length || gapEnumBad.otherMerges.join() !== 'aaaaaaa #900') gapFail.push('an enumeration gap whose pull request merged at a different commit was trusted, voided the window, or went unnamed')
+  pins += 4
+  const gapEnumMixed = fetchPullsBySha([...gapEnumCommits, { sha: 'c'.repeat(40), subject: 'Merge pull request #901 from tvofi/c' }], (p) => (p.endsWith('/pulls') ? { ok: true, data: [] } : { ok: true, data: { merge_commit_sha: p.endsWith('/901') ? 'c'.repeat(40) : 'b'.repeat(40) } }), 'o/r')
+  if (!gapEnumMixed.ok || [...gapEnumMixed.map.values()].join() !== '901') gapFail.push('one commit naming a pull request merged elsewhere cost the window its other merges')
+  if (!gapLine(gapEnumMixed).startsWith('GAP: 1 merge(s)') || !gapLine(gapEnumMixed).includes('(aaaaaaa #900)')) gapFail.push('the GAP row does not name the skipped commit')
+  const gapEnumUnread = fetchPullsBySha(gapEnumCommits, gapEnumGet([], null), 'o/r')
+  if (gapEnumUnread.ok !== false || !/could not be read/.test(String(gapEnumUnread.why))) gapFail.push('an enumeration gap whose pull request could not be read did not void the window')
+  // An empty window asks nothing and needs no remote; one commit does (null control).
+  const gapEnumEmpty = fetchPullsBySha([], () => { throw new Error('asked') }, null)
+  if (!gapEnumEmpty.ok || gapEnumEmpty.map.size || fetchPullsBySha(gapEnumCommits, gapGet(gapSha), null).ok !== false) gapFail.push('an empty window was a failed enumeration, or a window with commits and no remote was not')
+  // One retry, on a transient answer only (#4508).
+  pins += 3
+  const retryRun = (answers) => {
+    let asked = 0
+    const before = ghRetries
+    const got = ghGet('/x', 'fixture', () => answers[asked++], () => {})
+    const counted = ghRetries - before
+    ghRetries = before
+    return `${got.ok} asked=${asked} retries=${counted}`
+  }
+  const flaky = { ok: false, transient: true, why: 'HTTP 504 from /x' }
+  const retryRows = [[[flaky, { ok: true }], 'true asked=2 retries=1'], [[flaky, flaky, { ok: true }], 'false asked=2 retries=1'], [[{ ok: false, transient: false, why: 'HTTP 404 from /x' }, { ok: true }], 'false asked=1 retries=0'], [[{ ok: true }], 'true asked=1 retries=0']]
+  for (const [answers, want] of retryRows) if (retryRun(answers) !== want) gapFail.push(`ghGet over ${JSON.stringify(answers)} read ${retryRun(answers)}, want ${want}`)
   // A stamp commit whose subject happens to end in `(#N)` (62a4f29c3d, v10.4.10)
   // is not a pull request merge; when /commits/<sha>/pulls answers [], skip it
   // instead of refusing the whole window (R11-FRICTION-RED-AT-REVIEW section 0).
@@ -5407,7 +5494,7 @@ function assertAcceptance(derived) {
   const gapEnumStampApi = fetchPullsBySha(stampCommit, gapEnumGet([{ number: 4291 }], 'b'.repeat(40)), 'o/r')
   if (!gapEnumStampApi.ok || gapEnumStampApi.map.get(gapSha) !== '4291' || gapEnumStampApi.gapShas.length !== 0) gapFail.push('a stamp-shaped subject with a real API row did not trust the API row')
   const gapEnumSquashBad = fetchPullsBySha([{ sha: gapSha, subject: 'fix: a squash (#900)' }], gapEnumGet([], 'b'.repeat(40)), 'o/r')
-  if (gapEnumSquashBad.ok !== false || !/could not be read/.test(String(gapEnumSquashBad.why))) gapFail.push('a non-stamp squash-shaped subject whose pull request merged at a different commit was trusted')
+  if (!gapEnumSquashBad.ok || gapEnumSquashBad.map.size || gapEnumSquashBad.otherMerges.length !== 1) gapFail.push('a non-stamp squash-shaped subject whose pull request merged at a different commit was trusted or not named')
   if (gapFail.length) {
     console.log(`\nFIXTURE VACUOUS: resolvePrFromCommit ${JSON.stringify(gapFail)}. Measured D13-s1-01: 52 of 253 window merges answered [] and were dropped rather than recovered.`)
     return 1
@@ -6708,6 +6795,35 @@ function assertAcceptance(derived) {
         rc = 1
       }
     }
+    pins += 5
+    // A verdict below the first line, the group and lane rows, and the live-path
+    // keys (#4509, #4510, #4512, D13-s2-04).
+    {
+      const bad = []
+      const line = `Fix review: merge ${'a'.repeat(40)}`
+      const hist = (rows) => statsHistogram(rows.map((_, i) => ({ pr: String(i + 1) })), new Map(rows.map(([title, body], i) => [String(i + 1), { title, body: '', comments: body ? [{ body }] : [] }])), loop.classes)
+      const low = hist([['fix: a', `Summary.\n\n${line}`], ['fix: b', line], ['fix: c', 'No verdict here.']])
+      if (low.verdicts.get('merge')?.entries !== 1 || low.unclassified.join('|') !== `#1 (issue comment, line 3): ${line.slice(0, 70)}`) bad.push(`a verdict on line 3 was counted or unreported: ${JSON.stringify(low.unclassified)}`)
+      const lanes = hist([['R12-X: y'], ['fix(R12-X): z'], ['R12: notes'], ['record: rows'], ['ci: absorb']])
+      if (!statsCoverageClassLine(lanes.coverage).includes('group 1 of 1 (#1)') || !statsCoverageClassLine(lanes.coverage).includes('(untyped) 1 of 1 (#3)')) bad.push(`group titles: ${statsCoverageClassLine(lanes.coverage)}`)
+      if (!statsCoverageLaneLine(lanes.coverage).endsWith('fix and feature 2 of 2 (#1 #2); record and chore 1 of 1 (#4); bot cycles 1 of 1 (#5); other 1 of 1 (#3)')) bad.push(`lanes: ${statsCoverageLaneLine(lanes.coverage)}`)
+      // Every contract and rule, under each spelling a body uses, files under the
+      // one tracked path; a bare role name and an ambiguous README file nowhere.
+      const governed = (dir) => execFileSync('git', ['ls-files', `dev/governance/${dir}`], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter((f) => f.endsWith('.md') && !f.endsWith('/README.md'))
+      const contracts = [...governed('roles'), ...governed('dimensions')]
+      const policy = new Set(policyFiles().map(livePath))
+      const misfiled = contracts.filter((f) => policy.has(f)).flatMap((f) => {
+        const base = path.posix.basename(f, '.md')
+        return [f, `${base}.md`, `${base}-step-5`, canon(f)].filter((id) => frictionKey(id) !== f).concat(frictionKey(base) === f ? [`bare ${base}`] : [])
+      })
+      const rules = governed('rules').filter((f) => policy.has(f)).flatMap((f) => [f, path.posix.basename(f), path.posix.basename(f, '.md'), canon(f)].filter((id) => frictionKey(id) !== f))
+      if (contracts.length < 18 || !contracts.some((f) => policy.has(f)) || misfiled.length || rules.length) bad.push(`misfiled friction ids: ${JSON.stringify([...misfiled, ...rules])}`)
+      if (frictionResolves('README') || frictionResolves('README.md') || frictionResolves('orchestrator') || !frictionResolves('fixer-step-5')) bad.push('README or a bare role name resolved, or a contract step did not')
+      if (bad.length) {
+        console.log(`\nFIXTURE VACUOUS: the stats readers ${JSON.stringify(bad)}`)
+        rc = 1
+      }
+    }
     pins += 1
     // THE DERIVED AND THE ROOT-CAUSE FAMILIES (#2436, #2437), driven over
     // synthetic histograms: three untaught words on one pull request each fire
@@ -7943,7 +8059,7 @@ function checkPrBody(bodyPath, { base = '', head = '', title = '', red = [], pat
   for (const e of frictionEntries(secs.get('Friction'))) {
     if (e.id && !frictionResolves(e.id)) {
       out.push({ severity: 'error', check: 'pr-body', where: bodyPath,
-        message: `\`## Friction\` id \`${e.id}\` names no policy file. Name one \`--normalize-friction-keys\` resolves: CLAUDE.md, a \`dev/governance/\` role or rule, a skill.` })
+        message: `\`## Friction\` id \`${e.id}\` names no policy file. Name one \`--normalize-friction-keys\` resolves: CLAUDE.md, a \`dev/governance/\` rule, a role as its file (\`fixer.md\`) or a step of it (\`fixer-step-5\`), never its bare name, or a skill.` })
       continue
     }
     if (e.id) continue
@@ -8156,7 +8272,7 @@ function cmdBudgets(files) {
     // A moved file's cap is keyed at its OLD path (`canon`), so the row prints
     // where the file lives and names the key: a reader grepping the live path
     // finds its cap here, which the budget file alone does not give them.
-    const live = locate(r.file)
+    const live = livePath(r.file)
     const key = live === r.file ? '' : `  key ${r.file}`
     console.log(live.padEnd(46), String(r.lines).padStart(5), cap.padStart(4), String(Math.round(r.bytes / 4)).padStart(8), tcap.padStart(5), (r.always ? '  yes' : '') + key)
   }
@@ -8418,16 +8534,15 @@ function cmdRecordDispositions(since, cacheFile) {
   requireToken('--record')
   const enumerated = mergedPRsFromWindow(since, cacheFile)
   const prs = enumerated.prs
-  console.log(`RECORD_ENUM: ${enumerated.mode}${enumerated.why ? ` (${enumerated.why})` : ''}`)
+  console.log(`RECORD_ENUM: ${enumerated.read ?? enumerated.mode}${enumerated.why ? ` (${enumerated.why})` : ''}`)
   console.log(windowCacheLine(cacheFile, [['commit-to-PR map', enumerated.fromCache]]))
   // The enumeration guard's loud half (#957 discipline -- see enumSkipLine).
-  // RECORD_ENUM alone states the MODE, not the confidence: a reader who stops
-  // at `TOTAL: 0 error(s)` sees a measured window, and the fallback's zero over
-  // merge commits measured nothing. The skip line says UNCHECKED out loud; the
-  // verdict lines below keep their semantics, so what a seat reads beside them
-  // is the marker, not a silent green.
+  // RECORD_ENUM alone states the MODE, not the confidence. After a failed
+  // enumeration no disposition is judged, and only the checks below that read the
+  // tree set the exit code.
+  const judged = !enumerated.why
   if (enumerated.why) console.log(enumSkipLine(enumerated.why))
-  console.log(`GAP: ${enumerated.gapShas.length} merge(s) recovered from the commit's own "Merge pull request #N" subject after /commits/<sha>/pulls answered []`)
+  console.log(gapLine(enumerated))
   // THE RECORD-CLASS PARTITION. The bar (`checkRecord`, unchanged) is applied
   // to the ordinary merges only; a record-class merge is listed, with its
   // number and title, and is not counted as `without a disposition`. The
@@ -8436,15 +8551,15 @@ function cmdRecordDispositions(since, cacheFile) {
   // own line in the same shape the pending list uses. `checkRecord` itself is
   // untouched -- the fixture acceptance still drives it over EVERY merge, and
   // the partition lives here, where the git evidence is.
-  const rcByPr = new Map(prs.map((p) => [p.pr, mergeRecordClass(p.sha)]))
+  const rcByPr = new Map(judged ? prs.map((p) => [p.pr, mergeRecordClass(p.sha)]) : [])
   const recordClass = prs.filter((p) => rcByPr.get(p.pr))
   const ordinary = prs.filter((p) => !rcByPr.get(p.pr))
   const { region, sectionFound } = recordRegionOverTree()
-  const all = sectionFound
+  const all = !judged ? [] : sectionFound
     ? checkRecord(ordinary, region)
     : [{ severity: 'error', check: 'record', where: DISPOSITION_FILES[0],
          message: `no \`## ${RECORD_SECTION}\` section, so the record has no region to read and every merge in the window would report as undispositioned. Restore the heading, or change RECORD_SECTION with it.` }]
-  const applied = applyKnownBad(all, RECORD_KEY)
+  const applied = judged ? applyKnownBad(all, RECORD_KEY) : { live: [] }
   // Counted and printed apart from the record findings: `all.length` is the
   // undispositioned-merge count and folding a different class into it would
   // make that sentence false.
@@ -8474,18 +8589,18 @@ function cmdRecordDispositions(since, cacheFile) {
     acc.items += s.items
     return acc
   }, { tables: 0, rows: 0, lists: 0, items: 0 })
-  console.log(`RECORD: ${prs.length} merged pull request(s) in ${since}..${mainRef()}; ${all.length} without a disposition in ${DISPOSITION_FILES.join(', ')} or ${ROW_DIR}/`)
+  console.log(!judged ? `RECORD: n/a (${enumerated.why}); ${prs.length} merge(s) read from subjects, not judged` : `RECORD: ${prs.length} merged pull request(s) in ${since}..${mainRef()}; ${all.length} without a disposition in ${DISPOSITION_FILES.join(', ')} or ${ROW_DIR}/`)
   for (const p of recordClass) {
     console.log(`  self-disposing (record-class)  #${p.pr}  ${mergeTitle(p.sha, p.subject).slice(0, 72)}`)
   }
-  console.log(`RECORD_CLASS: ${recordClass.length} record-class merge(s) self-disposing (record-class), listed above and not counted; ${ordinary.length} merge(s) under the disposition bar`)
+  if (judged) console.log(`RECORD_CLASS: ${recordClass.length} record-class merge(s) self-disposing (record-class), listed above and not counted; ${ordinary.length} merge(s) under the disposition bar`)
   console.log(`TABLES: ${split.length} split table(s) across ${DISPOSITION_FILES.length} disposition document(s)`)
   console.log(`CAPS: ${caps.length} stated cap(s) disagreeing with policy_budgets.json across ${DISPOSITION_FILES.length} disposition document(s)`)
   console.log(`RENDER: ${rCounts.tables} table(s), ${rCounts.rows} row(s), ${rCounts.lists} list(s), ${rCounts.items} item(s) across ${DISPOSITION_FILES.length} disposition document(s)`)
   printFindings([...applied.live, ...split, ...caps, ...rendered])
-  console.log(`\nKNOWN-BAD: ${applied.suppressed} of ${applied.total} recorded record-class defect(s) still present, in ${applied.occurrences} recorded occurrence(s)`)
+  if (judged) console.log(`\nKNOWN-BAD: ${applied.suppressed} of ${applied.total} recorded record-class defect(s) still present, in ${applied.occurrences} recorded occurrence(s)`)
   const errors = [...applied.live, ...split, ...caps, ...rendered].filter((f) => f.severity === 'error').length
-  console.log(`\nTOTAL: ${errors} error(s) over ${prs.length} merged pull request(s)`)
+  console.log(`\nTOTAL: ${errors} error(s) over ${judged ? `${prs.length} merged pull request(s)` : 'the tree alone; no merge was judged'}`)
   process.exit(errors > 0 ? 1 : 0)
 }
 
@@ -8514,12 +8629,12 @@ function cmdStats(since, cacheFile) {
   // window that could not be enumerated is a partial-window claim, the exact
   // shape fetchWindow's own any-failure abort exists to prevent.
   if (enumerated.why) console.log(enumSkipLine(enumerated.why))
-  console.log(`GAP: ${enumerated.gapShas.length} merge(s) recovered from the commit's own "Merge pull request #N" subject after /commits/<sha>/pulls answered []`)
+  console.log(gapLine(enumerated))
   const { fetched, fetchError, fromCache } = enumerated.why
     ? { fetched: new Map(), fetchError: enumerated.why, fromCache: false }
     : fetchWindowShared(prs, since, cacheFile)
   console.log(windowCacheLine(cacheFile, [['commit-to-PR map', enumerated.fromCache], ['per-PR reads', fromCache]]))
-  console.log(`STATS: ${prs.length} merged pull request(s) in ${since}..${mainRef()}; verdict grammar ${JSON.stringify(classes)}${blocks ? ` over block classes ${JSON.stringify(blocks)}` : ' (VERDICT_CLASSES unreadable)'} read from ${WAVE_SCRIPT}`)
+  console.log(`STATS: ${prs.length} merged pull request(s) in ${since}..${mainRef()}; verdict grammar ${JSON.stringify(classes)}${blocks ? ` over block classes ${JSON.stringify(blocks)}` : ' (VERDICT_CLASSES unreadable)'} read from ${WAVE_SCRIPT}; retries=${ghRetries}`)
   if (!fetchError) {
     const { verdicts, friction, rework, coverage, endpoints, rounds } = statsHistogram(prs, fetched, classes)
     // The coverage line, under `STATS:` and above the tables it describes
@@ -8529,6 +8644,7 @@ function cmdStats(since, cacheFile) {
     // row of a full window rather than as a gap in the table's population.
     console.log(statsCoverageLine(coverage))
     console.log(statsCoverageClassLine(coverage))
+    console.log(statsCoverageLaneLine(coverage))
     // ...and the endpoint census beside it (#1471, D13-01): the coverage line
     // says how many merges carried a verdict, this one says which of the two
     // endpoints they arrived on, so a reviews row at zero is read as "none were
@@ -8592,7 +8708,9 @@ function cmdSunset(since, cacheFile) {
   const prs = enumerated.prs
   if (enumerated.why) console.log(enumSkipLine(enumerated.why))
   const classes = verdictClasses()
-  const { fetched, fetchError, fromCache } = fetchWindowShared(prs, since, cacheFile)
+  const { fetched, fetchError, fromCache } = enumerated.why
+    ? { fetched: new Map(), fetchError: enumerated.why, fromCache: false }
+    : fetchWindowShared(prs, since, cacheFile)
   console.log(windowCacheLine(cacheFile, [['commit-to-PR map', enumerated.fromCache], ['per-PR reads', fromCache]]))
   const friction = fetchError || !classes ? null : statsHistogram(prs, fetched, classes).friction
   const fires = detectorFires(friction)
@@ -8649,6 +8767,15 @@ function main() {
   if (has('--hooks')) process.exit(cmdHooks(positional[0]))
   if (has('--pr-body')) process.exit(cmdPrBody(argv))
 
+  // The reseed's window is read before the lint, so one that cannot be read
+  // refuses at once and writes nothing.
+  const reseed = has('--record-known-bad') && since ? mergedPRsFromWindow(requireSince(since, '--record-known-bad')) : null
+  if (reseed?.why) {
+    console.log(enumSkipLine(reseed.why))
+    console.log(`refusing to record: ${KNOWN_BAD_FILE} would store an unread window as a measurement`)
+    process.exit(2)
+  }
+
   let findings = []
   for (const f of files) findings.push(...lintFileGuarded(f, derived))
   if (defaultRun) {
@@ -8663,7 +8790,7 @@ function main() {
     // the record class over a window it could not derive would write `0` into
     // the known-bad file as a MEASUREMENT. `requireSince` only refuses a ref
     // that was given, so the no-window reseed below is unaffected.
-    if (since) findings.push(...checkRecord(mergedPRsFromWindow(requireSince(since, '--record-known-bad')).prs, recordRegionOverTree().region))
+    if (reseed) findings.push(...checkRecord(reseed.prs, recordRegionOverTree().region))
     return cmdRecord(findings, { measuredRecord: !!since }), process.exit(0)
   }
 
@@ -8702,10 +8829,8 @@ function main() {
 // I4 carry-in (RCA, 2026-09-26): the merged-PR reader, exported so F11.4's
 // agreement lane imports it rather than re-parsing this file's source text or
 // loading it as a temp module. `resolvePrFromCommit` is the one place either
-// merge-commit shape is read; `enumerateMerges`'s own offline `subject` mode
-// (used only when the API is entirely unreachable) still reads the squash
-// shape alone -- deliberately not widened here, so F11.4 registers that
-// asymmetry rather than assuming the two modes agree on both shapes.
+// merge-commit shape is read, by the API mode's gap recovery and by
+// `enumerateMerges`'s offline `subject` mode alike.
 export { mergedPRsFromWindow, enumerateMerges, resolvePrFromCommit, rulePaths }
 
 export { CORPUS_CHECK_NAMES, LOOP_CHECK_NAMES, assertAcceptance, derivations, frictionEntries, frictionResolves, AUTOFIX_BOT_COMMITS, figureBlockProblems }

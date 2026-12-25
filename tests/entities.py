@@ -39186,6 +39186,92 @@ R.check(
     f"moved={(_STATS_CLASS.get('moved') or '')[:300]!r}; "
     f"full={(_STATS_CLASS.get('full') or '')[:300]!r}",
 )
+# FAILED ENUMERATION, PER MODE (#4507). A window whose commits exist and whose
+# commit-to-PR map died is a count, never a population: each mode is driven as a
+# process over a stub `curl` in a clone holding two merges, once with the map dead
+# and once working (the null control). The dead arm reads no pull request, judges
+# no disposition and stores nothing; the tree checks still set `--record`'s exit.
+def _enum_modes():
+    from concurrent.futures import ThreadPoolExecutor
+    with tempfile.TemporaryDirectory() as tmp:
+        repo, bin_ = Path(tmp) / "r", Path(tmp) / "bin"
+        root = Path(__file__).resolve().parents[1]
+        genv = throwaway_git_clone(root, repo, "-q", "--shared")
+        git = lambda *a, cwd=repo: subprocess.run(
+            ["git", *a], cwd=cwd, env=genv, capture_output=True, text=True,
+            check=True).stdout
+        for rel in git("ls-files", "-m", "tools/policy", ".claude/workflows",
+                       cwd=root).split():
+            (repo / rel).write_bytes((root / rel).read_bytes())
+        since = git("rev-parse", "HEAD").strip()
+        for n in (900001, 900002):
+            git("commit", "-q", "--allow-empty", "-m",
+                f"Merge pull request #{n} from o/b{n}")
+        git("remote", "set-url", "origin", "https://github.com/o/r.git")
+        git("update-ref", "refs/remotes/origin/main", "HEAD")
+        bin_.mkdir()
+        (bin_ / "curl").write_text(
+            "#!/bin/sh\nfor u; do :; done\ncat > /dev/null\n"
+            'echo "$u" >> "$ASKED"\ncase "$u" in\n'
+            "  */commits/*/pulls) [ \"$MAP\" = ok ] || { printf '\\n502'; exit 0; }\n"
+            "    s=${u%/pulls}; s=${s##*/}\n"
+            "    [ \"$s\" = \"$TIP\" ] && n=900002 || n=900001\n"
+            "    printf '[{\"number\":%s}]\\n200' $n ;;\n"
+            "  */comments*|*/reviews*) printf '[]\\n200' ;;\n"
+            "  *) printf '{\"title\":\"fix: x\",\"body\":\"\"}\\n200' ;;\nesac\n")
+        (bin_ / "curl").chmod(0o755)
+        env = {**os.environ, "PATH": f"{bin_}:{os.environ['PATH']}",
+               "GITHUB_TOKEN": "stub",
+               "TIP": git("rev-parse", "HEAD").strip()}
+        lint = _layout_locate(".claude/workflows/policy_lint.mjs")
+
+        def run(mode, state):
+            log = Path(tmp) / f"asked{mode}-{state}"
+            log.write_text("")
+            out = subprocess.run(["node", lint, mode, "--since", since], cwd=repo,
+                                 capture_output=True, text=True,
+                                 env={**env, "MAP": state, "ASKED": str(log)})
+            per_pr = [u for u in log.read_text().split() if "/commits/" not in u]
+            return out.returncode, out.stdout, len(per_pr)
+
+        todo = [(m, s) for m in ("record", "stats", "sunset") for s in ("dead", "ok")]
+        todo.append(("record-known-bad", "dead"))
+        with ThreadPoolExecutor(4) as pool:
+            got = dict(zip(todo, pool.map(lambda k: run(f"--{k[0]}", k[1]), todo)))
+        known = "dev/governance/config/policy_known_bad.json"
+        unwritten = bool(git("ls-files", known)) and not git("diff", "--stat", "--", known)
+        plan = repo / _layout_locate("dev/programme/plan-2026-09-open-issues.md")
+        plan.write_text(plan.read_text() + "\n| a | b |\n|---|---|\n| 1 | 2 |\n\n| 3 | 4 |\n")
+        got["split", "dead"] = run("--record", "dead")
+        return got, unwritten
+
+
+_ENUM, _ENUM_UNWRITTEN = _enum_modes()
+R.check(
+    "a window whose commit-to-PR map died is counted and never judged: no mode "
+    "reads a pull request over it, --record says n/a, the reseed stores nothing",
+    all("UNCHECKED this run" in _ENUM[k][1] and _ENUM[k][2] == 0
+        for k in _ENUM if k[1] == "dead")
+    and _ENUM["record", "dead"][0] == 0
+    and "RECORD: n/a (HTTP 502" in _ENUM["record", "dead"][1]
+    and "2 merge(s) read from subjects, not judged" in _ENUM["record", "dead"][1]
+    and "no friction data (HTTP 502" in _ENUM["sunset", "dead"][1]
+    and _ENUM["record-known-bad", "dead"][0] == 2 and _ENUM_UNWRITTEN,
+    f"{ {k: (v[0], v[2], v[1][-300:]) for k, v in _ENUM.items() if k[1] == 'dead'} }",
+)
+R.check(
+    "null control: the same window with the map working is judged and read, and a "
+    "split table reddens --record even when no merge could be judged",
+    _ENUM["record", "ok"][0] == 1
+    and "RECORD: 2 merged pull request(s)" in _ENUM["record", "ok"][1]
+    and "; 2 without a disposition" in _ENUM["record", "ok"][1]
+    and _ENUM["stats", "ok"][2] > 0 and "retries=0" in _ENUM["stats", "ok"][1]
+    and "retries=1" in _ENUM["stats", "dead"][1]
+    and _ENUM["sunset", "ok"][2] > 0
+    and "no friction data" not in _ENUM["sunset", "ok"][1]
+    and _ENUM["split", "dead"][0] == 1,
+    f"{ {k: (v[0], v[2], v[1][-300:]) for k, v in _ENUM.items()} }",
+)
 # ONE CONTRACT, ONE FRICTION KEY, WHICHEVER PATH NAMES IT (#2221, D13-s2-51).
 # `frictionKey` looked its id up in an index built from the corpus's canonical
 # spellings without canonicalising the id, so a seat naming a moved policy file
@@ -39195,7 +39281,7 @@ R.check(
 # `--corpus-filter` and `--normalize-friction-keys` modes, with
 # tests/layout.py's `canon` (the twin `counts.mjs:canon` agrees with): each
 # moved file and its canonical spelling must reach one key, and that key is
-# the canonical path. The corpus must hold a moved file, or the check is empty.
+# the live path a disposer opens (#4512). The corpus must hold a moved file, or the check is empty.
 _FK_PL = "tools/policy/policy_lint.mjs"
 _FK_CORPUS = subprocess.run(
     ["node", _FK_PL, "--corpus-filter"], input="\n".join(_TWP_TRACKED) + "\n",
@@ -39205,10 +39291,10 @@ _FK_IDS = sorted({x for pair in _FK_MOVED for x in pair} | {"not-a-policy-file.m
 _FK_KEY = dict(line.split("\t", 1) for line in subprocess.run(
     ["node", _FK_PL, "--normalize-friction-keys"], input="\n".join(_FK_IDS) + "\n",
     capture_output=True, text=True).stdout.splitlines() if "\t" in line)
-_FK_SPLIT = [f for f, c in _FK_MOVED if _FK_KEY.get(f) != _FK_KEY.get(c) or _FK_KEY.get(c) != c]
+_FK_SPLIT = [f for f, c in _FK_MOVED if _FK_KEY.get(f) != _FK_KEY.get(c) or _FK_KEY.get(c) != f]
 R.check(
     "a moved policy file named at its live path and at its canonical spelling "
-    "reaches one friction key, the canonical path (#2221)",
+    "reaches one friction key, the live path (#2221, #4512)",
     len(_FK_MOVED) > 0 and _FK_SPLIT == [],
     f"moved corpus files={len(_FK_MOVED)}; split={_FK_SPLIT[:5]} "
     f"({len(_FK_SPLIT)}) -- e.g. "
