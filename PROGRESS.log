@@ -3,3 +3,4 @@
 1798192837 CKPT side.sh main 3/6 started detached (80 min to 3 h) snapshot 84f69abe644c
 1798193117 CKPT heartbeat: side run in progress snapshot a72b13509d2c
 1798193243 CKPT published RESULT VERDICT: FAIL on ciproxy-job-d12-dis-main-88b4b398-p3 (run incomplete) snapshot 98f9699c4f01
+1798193248 DONE finished
