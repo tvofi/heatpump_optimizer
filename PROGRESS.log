@@ -1,2 +1,3 @@
 1798242525 INIT r12-ciproxy-d2-drift-1a1ffae6
 1798242543 CKPT drift runs A and B started detached snapshot 1a9b1c06203f
+1798242550 HB waits for done-d2drift
