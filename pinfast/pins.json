@@ -94,6 +94,11 @@
     "old": "        return np.array(targets), np.array(lows), np.array(highs), (comfort, molds, lifts)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._optimize_with_dhw.arm_through GUARD_OFF 55894dc1": {
+    "killed_by": "tests/features_dhw.py",
+    "old": "                if np.any(full):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._pv_surplus_list CMP_BOUND df43b236": {
     "killed_by": "tests/guard_pins.py",
     "old": "        if self._pv_surplus is None or not np.any(self._pv_surplus > 1e-6):",
@@ -168,6 +173,11 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "        return self._store_key in _NEWER_ON_DISK or self._store_key in _UNREAD",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.pump_heat_stop_c CLAMP_DROP a8e96910": {
+    "killed_by": "tests/features_dhw.py",
+    "old": "        stop = max(self.dhw_everyday_max_c, flow_c)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`stop = (self.dhw_everyday_max_c)`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=3."
   },
   "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.zone_heat_losses RETURN_DEL 278bf53d": {
     "killed_by": "tests/typing_ruler.py",
