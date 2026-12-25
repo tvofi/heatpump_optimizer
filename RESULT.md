@@ -1,0 +1,60 @@
+# RESULT: pinfast-c-5ea352d5-a2
+
+head=5ea352d5243b89cec7eb167b090b9b2e8453c80e
+main=459a8346896673f7eb0c73476d1fce1da76ff1b0
+shard=2/3
+state=partial
+written=0
+survivors=0
+
+46 site(s): 0 killed, 46 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 0 min on 0 workers.
+
+OPEN custom_components/heatpump_optimizer/coordinator.py:2827 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
+OPEN custom_components/heatpump_optimizer/ledger.py:232 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/ledger.py:698 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/ledger.py:911 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/ledger.py:1049 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/optimizer.py:6532 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/optimizer.py:6532 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/plan_slots.py:33 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/process_plant.py:222 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 31 
+OPEN custom_components/heatpump_optimizer/process_plant.py:222 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 31 
+OPEN custom_components/heatpump_optimizer/process_plant.py:356 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 31 
+OPEN custom_components/heatpump_optimizer/pv.py:175 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/scenario_savings.py:599 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
+OPEN custom_components/heatpump_optimizer/slab_seed.py:134 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
+OPEN custom_components/heatpump_optimizer/slot_drivers.py:99 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/thermal_model.py:273 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/thermal_model.py:410 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/thermal_model.py:639 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/thermal_model.py:2113 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/thermal_model.py:3619 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/thermal_model.py:3917 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/thermal_model.py:4064 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/topology.py:942 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 31 
+OPEN custom_components/heatpump_optimizer/topology.py:1046 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 31 
+OPEN custom_components/heatpump_optimizer/valve_store.py:98 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/valve_store.py:464 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/valve_store.py:637 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/valve_store.py:943 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/valve_store.py:988 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/valve_store.py:1034 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/valve_store.py:1034 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/valve_store.py:1122 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/valve_store.py:1203 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/valve_store.py:1232 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/valve_store.py:1271 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/valve_store.py:1278 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/zone_groups.py:54 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/zone_groups.py:380 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/zone_groups.py:434 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/zone_physics.py:123 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/zone_physics.py:135 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/zone_physics.py:135 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/zone_physics.py:221 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/zone_physics.py:252 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/zone_physics.py:252 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/zone_physics.py:278 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+
+still running: 
+VERDICT: INCOMPLETE
