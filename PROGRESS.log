@@ -1,3 +1,4 @@
 1798209376 INIT r12-ciproxy-clp-disinf-3a502952-a
 1798209511 HB alive
 1798209567 DONE STOPPED: The head of this group will change (structure.py breaches by one line on the joined tree): push what you have, then end.
+1798209589 DONE stopped: closures for tests/entities.py not recorded; STOP published INCOMPLETE RESULT.md
