@@ -6,7 +6,7 @@ features_cycle rc=0 seconds=9
 features_dhw rc=0 seconds=11
 features_inputs rc=0 seconds=50
 features_surface rc=0 seconds=113
-features_plan NOT RUN
+features_plan rc=0 seconds=980
 features_model NOT RUN
 features_actuation NOT RUN
 manual_plan NOT RUN
