@@ -2,3 +2,4 @@
 1798173581 CKPT unshallow fetch and detached checkout of 4ec6feb2 started snapshot e68571e543ad
 1798173609 CKPT heartbeat snapshot 1cfc4842a699
 1798173847 CKPT suites run: surface rc=1, cycle rc=0, model rc=1; first publish pushed 5f57624, later publishes rejected as non-fast-forward; awaiting failure extraction snapshot d9b9e3d5137c
+1798173922 CKPT RESULT published: VERDICT FAIL (surface AttributeError, model 1 FAIL line 658) snapshot 201ff2385beb
