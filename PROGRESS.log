@@ -1,2 +1,3 @@
 1798197150 INIT r12-ciproxy-hf1111-029d31f4-features-rest
 1798197159 HB alive
+1798197283 CKPT setup: unshallow and detach at pinned head running snapshot c3b2e979c8a5
