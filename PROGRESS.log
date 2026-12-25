@@ -14,3 +14,4 @@
 1798200519 HB alive
 1798200554 CKPT paced what-ifs built and tested; taking the base's new head and the loop_calls work snapshot 07a9f1f19aef
 1798201032 HB alive
+1798201159 CKPT loop_calls under the old limit on the first plant, P11 at 19; suites running snapshot 2be3b966a25e
