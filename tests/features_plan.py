@@ -10936,14 +10936,15 @@ def _cbs_loop(told, plans, first="optimal"):
     return len(ran), got.objective_value, me._dhw_requirement
 
 
-_cbs_ok = [("optimal", s) for s in (6.0, 4.0, 7.0)]
-R.check("the cap repair is one loop for every house: it solves again while a ceiling was lowered, three times at most, and the last plan ships, whose ceilings hold",
-        [_cbs_loop(told, _cbs_ok) for told in ((False,), (True, False), (True, True, True))] == [(0, 5.0, 5.0), (1, 6.0, 6.0), (3, 7.0, 7.0)],
-        repr([_cbs_loop(told, _cbs_ok) for told in ((False,), (True, False), (True, True, True))]))
+_cbs_ran = [_cbs_loop(told, [("optimal", s) for s in scores]) for told, scores in (
+    ((False,), ()), ((True, False), (4.0,)), ((True,) * 3, (4.0, 3.0, 2.0)), ((True,) * 3, (6.0,)), ((True,) * 3, (4.0, 6.0)))]
+R.check("the cap repair is one loop for every house: it solves again while a ceiling was lowered, three times at most, and a re-solve that ranks no lower "
+        "ends it, the plan before it shipping with its own hot-water requirement",
+        _cbs_ran == [(0, 5.0, 5.0), (1, 4.0, 4.0), (3, 2.0, 2.0), (1, 5.0, 5.0), (2, 4.0, 4.0)], repr(_cbs_ran))
 _cbs_bad = [_cbs_loop((True,) * 3, plans, first) for plans, first in (
-    ([("failed: x", 1.0)], "optimal"), ([_cbs_ok[0], ("failed: x", 1.0)], "optimal"), ([("failed: x", 1.0), _cbs_ok[1], _cbs_ok[2]], "failed: y"))]
-R.check("a re-solve that fails never replaces a solved plan: that one ships with its own hot-water requirement; null: a failed plan is replaced by what follows",
-        _cbs_bad == [(1, 5.0, 5.0), (2, 6.0, 6.0), (3, 7.0, 7.0)], repr(_cbs_bad))
+    ([("failed: x", 1.0)], "optimal"), ([("optimal", 4.0), ("failed: x", 1.0)], "optimal"), ([("optimal", s) for s in (7.0, 6.0, 5.5)], "failed: y"))]
+R.check("a re-solve that fails never replaces a solved plan, however low its score; null: a failed plan is replaced by what follows",
+        _cbs_bad == [(1, 5.0, 5.0), (2, 4.0, 4.0), (3, 5.5, 5.5)], repr(_cbs_bad))
 R.check("the space solve prices the store's shortfall only where the plan it first shipped misses the hot water",
         [n > 0 for _, n in _cbs_got] == [False] * 6 + [True] * 2, repr([n for _, n in _cbs_got]))
 _cbs_sep = _cbs_solve(23.0, (0.5, 1.5), 55.0, cell="pump outlet 55 C")
