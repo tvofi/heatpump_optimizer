@@ -59,7 +59,7 @@ self-test pr-merger rc=0 (20 s, logs/050.log)
 self-test moved-path-reader rc=0 (0 s, logs/051.log)
 self-test plan-page rc=0 (1 s, logs/052.log)
 self-test open-driver rc=0 (1 s, logs/053.log)
-self-test ref-pruner: NOT RUN
+self-test ref-pruner rc=0 (1 s, logs/054.log)
 self-test round-closeout: NOT RUN
 self-test record-row-generator: NOT RUN
 self-test review-packet: NOT RUN
