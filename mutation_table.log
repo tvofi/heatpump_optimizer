@@ -1,0 +1,33 @@
+    ADDED UNPINNED custom_components/heatpump_optimizer/cycle_draw.py:57 BOOLOP: if self._kw is not None and self._at is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/cycle_draw.py:57 GUARD_OFF: if self._kw is not None and self._at is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/cycle_draw.py:59 CMP_BOUND: if held_s > 0.0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/cycle_draw.py:59 GUARD_OFF: if held_s > 0.0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/cycle_draw.py:68 BOOLOP: heard = kw is not None and kw == self._kw
+    ADDED UNPINNED custom_components/heatpump_optimizer/cycle_draw.py:70 BOOLOP: self.closed = kw, self._mean_kw if heard and self._metered_s > 0.0 else 
+    ADDED UNPINNED custom_components/heatpump_optimizer/cycle_draw.py:70 CMP_BOUND: self.closed = kw, self._mean_kw if heard and self._metered_s > 0.0 else 
+    ADDED UNPINNED custom_components/heatpump_optimizer/cycle_draw.py:79 RETURN_DEL: return _DRAWS.get(coord) or _DRAWS.setdefault(coord, CycleDraw())
+    ADDED UNPINNED custom_components/heatpump_optimizer/cycle_draw.py:85 RETURN_DEL: return mean if closing_kw == reading_kw else reading_kw
+    ADDED UNPINNED custom_components/heatpump_optimizer/cycle_draw.py:91 GUARD_OFF: if draw.unsub is not None or not config.heat_pump_power_entity:
+    ADDED UNPINNED custom_components/heatpump_optimizer/cycle_draw.py:105 GUARD_OFF: if draw.unsub is not None:
+MUTATION TABLE REFUSED -- 1450 unpinned site(s) against 1440 at the ratchet base d04e95af87a3d2eb7ca056c58bd5ca99b8766216, 11 of them added by this diff. A new guard, clamp, removable return, doubled constant or comparison bound left the tree without a recorded disposition; record it under killed_by or survivor_triage and the count falls back. `python3 tests/mutation_table.py --pin-killed --base d04e95af87a3d2eb7ca056c58bd5ca99b8766216` records every one a driver kills.
+    custom_components/heatpump_optimizer/__init__.py:157 GUARD_OFF: if payload is None or stamped_at is None:
+    custom_components/heatpump_optimizer/__init__.py:166 CMP_BOUND: if age_min > interval_minutes:
+    custom_components/heatpump_optimizer/accuracy.py:124 GUARD_OFF: if not raw:
+    custom_components/heatpump_optimizer/accuracy.py:161 CONST: LEAD_SIGMA_ALPHA = 0.05
+    custom_components/heatpump_optimizer/accuracy.py:253 GUARD_OFF: if not np.isfinite(predicted_temp):
+    custom_components/heatpump_optimizer/accuracy.py:276 GUARD_OFF: if not np.isfinite(actual_temp):
+    custom_components/heatpump_optimizer/accuracy.py:284 GUARD_OFF: if not np.isfinite(predicted):
+    custom_components/heatpump_optimizer/accuracy.py:290 CMP_BOUND: if age_h <= window:
+    custom_components/heatpump_optimizer/accuracy.py:344 CMP_BOUND: or distance < best[0] - 1e-12
+    custom_components/heatpump_optimizer/accuracy.py:345 CMP_BOUND: or (abs(distance - best[0]) <= 1e-12 and lead > best[2])
+    custom_components/heatpump_optimizer/accuracy.py:345 CMP_BOUND: or (abs(distance - best[0]) <= 1e-12 and lead > best[2])
+    custom_components/heatpump_optimizer/accuracy.py:386 CMP_BOUND: usable = pred > 0.05
+    custom_components/heatpump_optimizer/accuracy.py:394 GUARD_OFF: if pred.size == 0:
+    custom_components/heatpump_optimizer/accuracy.py:398 CMP_BOUND: if abs(total_act) < 1e-6:
+    custom_components/heatpump_optimizer/accuracy.py:439 CMP_BOUND: if self.lead_counts.get(lead, 0) > 0
+    custom_components/heatpump_optimizer/accuracy.py:651 CMP_BOUND: if sample.predicted_power_kw <= 0.05 or sample.actual_power_kw <= 0.05:
+    custom_components/heatpump_optimizer/accuracy.py:651 CMP_BOUND: if sample.predicted_power_kw <= 0.05 or sample.actual_power_kw <= 0.05:
+    custom_components/heatpump_optimizer/accuracy.py:801 CONST: PAIR_MAX_H = 2.0
+    custom_components/heatpump_optimizer/accuracy.py:807 CMP_BOUND: return 0.05 <= elapsed_h <= longest_h
+    custom_components/heatpump_optimizer/accuracy.py:807 CMP_BOUND: return 0.05 <= elapsed_h <= longest_h
+rc=1
