@@ -14,3 +14,4 @@
 1798229211 HB waits for done-all
 1798229485 HB waits for done-all
 1798229773 CKPT STOPPED on CMD 1: round 3 unfinished, state and what is left in STATE.md of this snapshot; design/r13-per-room untouched at eb8931858b snapshot 15feb0d304ed
+1798229777 DONE stopped by order; unfinished, resume from the snapshot, read STATE.md first
