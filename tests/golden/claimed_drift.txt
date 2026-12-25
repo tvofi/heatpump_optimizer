@@ -65,22 +65,22 @@
 # about one release's diff, it does not expire with the stamp and is not part
 # of the inherited-claims comparison.
 #
-# claims-for: 11.0.8
+# claims-for: 11.0.9
 #
-# v11.0.8: Pump commands and state that match, comfort-floor warnings, learner input checks and joined tanks. The stamp empties the list; the
+# v11.0.9: Price handling, setup checks, repair notices and corrected texts. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 #
+summer_dhw_only  # A: savings_percentage 5.881915->13.965207, predicted_savings 0.138044->0.327752, deferred_energy_cost 1.375384->1.185675; C: dhw_heating_cost 0.833493->0.833564
+valve_storage_flat_prices  # A: savings_percentage 19.427001->16.196762, predicted_savings 20.886603->17.413668, deferred_energy_cost -2.671827->0.801108; B: space_reasons cheap_price 73->68, preheat_weather 0->5; deferred_energy_cost down (-2.672 -> -2.838): #4450; baseline_cost up (107.513 -> 107.701), tank no longer charged: R12-SEAM-solver-tank-credit
+valve_storage_flat_prices  # deferred_energy_cost down (-2.672 -> -2.838): #4450; baseline_cost up (107.513 -> 107.701), tank no longer charged: R12-SEAM-solver-tank-credit
+valve_storage_low_target  # A: savings_percentage 45.47343->45.957524, predicted_savings 58.157361->58.776483, deferred_energy_cost 26.052591->25.433468; baseline_cost up (127.893 -> 128.110): R12-SEAM-solver-tank-credit
 coord_all_features  # data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
 coord_dhw  # data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
 coord_grid_fee  # data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
 coord_minimal  # data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
 coord_pv_forecast_sensor  # data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
 coord_two_zone  # data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
-summer_dhw_only  # A: savings_percentage 5.881915->13.965207, predicted_savings 0.138044->0.327752, deferred_energy_cost 1.375384->1.185675; C: dhw_heating_cost 0.833493->0.833564
-valve_storage_flat_prices  # A: savings_percentage 19.427001->16.196762, predicted_savings 20.886603->17.413668, deferred_energy_cost -2.671827->0.801108; B: space_reasons cheap_price 73->68, preheat_weather 0->5; deferred_energy_cost down (-2.672 -> -2.838): #4450; baseline_cost up (107.513 -> 107.701), tank no longer charged: R12-SEAM-solver-tank-credit
-valve_storage_flat_prices  # deferred_energy_cost down (-2.672 -> -2.838): #4450; baseline_cost up (107.513 -> 107.701), tank no longer charged: R12-SEAM-solver-tank-credit
-valve_storage_low_target  # A: savings_percentage 45.47343->45.957524, predicted_savings 58.157361->58.776483, deferred_energy_cost 26.052591->25.433468; baseline_cost up (127.893 -> 128.110): R12-SEAM-solver-tank-credit
 config_flow  # the setup and options pages of R12-SEAM-config-flow-input, as listed above
 away_setback  # deferred_energy_cost down (30.540 -> 29.526): #4450
 cool_rainy_summer  # one slab temperature by 1e-6: #4450
