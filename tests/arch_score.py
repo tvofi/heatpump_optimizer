@@ -1427,11 +1427,16 @@ def ablation(jobs: int) -> dict[str, dict[str, dict]]:
 
 
 def flat_walk() -> None:
-    """``vector._walk`` stands in for ``ast.walk`` in a measurement: the same nodes in the same order."""
-    bad = [p.name for p in sorted((ROOT / "custom_components" / "heatpump_optimizer").glob("*.py"))
-           for tree in [ast.parse(p.read_text())]
-           if [id(n) for n in vector._walk(tree)] != [id(n) for n in vector.STDLIB_WALK(tree)]]
-    R.check("the flat walk yields ast.walk's nodes, in its order, over every module", not bad, f"{bad[:5]}")
+    """``vector._walk`` stands in for ``ast.walk`` in a measurement: the same nodes in the same order. Read on the
+    pinned package, so a change to the integration cannot move the result."""
+    import cases
+    with tempfile.TemporaryDirectory(prefix="archscore-walk-") as tmp:
+        mods = sorted((cases.extract_pin(Path(tmp)) / "custom_components" / "heatpump_optimizer").glob("*.py"))
+        bad = [p.name for p in mods
+               for tree in [ast.parse(p.read_text())]
+               if [id(n) for n in vector._walk(tree)] != [id(n) for n in vector.STDLIB_WALK(tree)]]
+    R.check("the flat walk yields ast.walk's nodes, in its order, over every module", mods and not bad,
+            f"{len(mods)} modules {bad[:5]}")
 
 
 def counter_switches() -> None:
