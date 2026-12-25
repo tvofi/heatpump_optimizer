@@ -1,3 +1,4 @@
 1798237290 INIT r12-ciproxy-batchf-ac02a021-nightly-stable
 1798237299 HB alive
 1798237303 CKPT INIT comms; setting up checkout of ac02a02 snapshot 6cb6c64a8a58
+1798237428 HB waits for done-fetch-never
