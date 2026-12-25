@@ -1,8 +1,8 @@
-# R11-RCA-CLASS-I2: a scope written by hand beside the reader it scopes
+# R11-RCA-CLASS-I2: a scope not derived from the reader it scopes
 
 **Class.** I2 (`bugclasses.json`, barriered). **Issue.** #3761. **Instances.** The five
 of round 11: D0-s3-01, D3-s2-01, D5-s2-07 and two seams of the round's sweep
-(`dev/audit/rounds/round11/D14/sweep-I2/sweep-I2.md`).
+(`dev/audit/rounds/round11/sweep-I2.md`).
 
 ## 1. Cause
 
@@ -14,8 +14,9 @@ of round 11: D0-s3-01, D3-s2-01, D5-s2-07 and two seams of the round's sweep
 | sweep, `text_ledger.py` (seat D5-s1) | the same plant target | the same reader | the same |
 | D3-s2-01 | file-level closures in `closure.py select` | the functions a script executes | 9 scripts selected for an edit none of them executes |
 
-The first four are one cause: the scope was a list or a position kept by hand, and
-nothing derived it from the program that reads it. The fifth is over-scope, the
+The first four are one cause: the scope was not derived from the program that reads
+it. The keep set came from the gate's closures and the literals in `tests/`, so a
+reader under `tools/` was not in it; the plant took a fixed position in the list. The fifth is over-scope, the
 direction the class already refuses a barrier for (`RCA-BULK-2.md` section 1).
 
 ## 2. Process state
@@ -37,8 +38,9 @@ over-scope family is left out by the refusal above.
 
 - `cost(countermeasure, recurring)`: 13.3 s for the enumerator, in each run of
   `tests/class_ratchet.py`.
-- `cost(defect)`: not measured in wall-clock. Each of the four stops an instrument
-  in a finder's tree, where the seat has no copy of the missing file.
+- `cost(defect)`: not measured in wall-clock. Two instances stop an instrument in a
+  finder's tree, where the seat has no copy of the missing file; two make a complete
+  ledger fail its own control.
 - `P(recurrence)`: four instances in one round.
 - An instance of a barriered class owes the barrier whatever the test reads
   (`defect-root-cause.md`); the test only picked its form, a counter in the gate and
