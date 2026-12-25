@@ -13150,7 +13150,8 @@ for _hh_start, _hh_clamped, _hh_cost, _hh_low in ((50.0, False, 0.0, 0.6), (46.0
     R.check(
         f"a 200 L tank from {_hh_start:.0f} C, levels {'held to the floor' if _hh_clamped else 'cycled'}, a start at {_hh_cost}: the hour it is asked "
         "to be full at is met, by a whole lowest level there",
-        _hh_res.dhw_breach_cost == 0.0 and _hh_over[24] >= -0.05 and _hh_plan[23] >= _hh_low - 1e-9,
+        _hh_res.dhw_breach_cost == 0.0 and _hh_over[24] >= -0.05 and _hh_plan[23] >= _hh_low - 1e-9
+        and max(_hh_res.dhw_temp_trajectory) <= 55.01,
         f"miss {_hh_res.dhw_breach_cost:.1f}, over {_hh_over[24]:.3f} K, plan {_hh_plan[17:27]}",
     )
 
@@ -13169,7 +13170,7 @@ def _hh_walk(plan):
 
 
 def _hh_run(plan=_HH_PLAN, need=_HH_NEED, lowest=0.6, may=lambda *_a: True, least=0.15):
-    return _hh_hold(plan, _hh_walk, need, _HH_TOP, lowest, least, may)
+    return _hh_hold(plan, _hh_walk, need, _HH_TOP, lowest, least, may, lambda plan: plan)
 
 
 _hh_got = _hh_run()
@@ -13187,12 +13188,22 @@ R.check(
     and len(_hh_asked) == 1 and np.allclose(_hh_asked[0], (0.6, 55.0, 5), atol=1e-2),
     f"{_hh_asked}",
 )
-# A later charge that filled the tank exactly before finds it 0.4 K warmer after the hour's own.
-_hh_later = np.r_[0.0, 0.0, 2.5, 0.0, 0.0, 0.0, 0.0, 0.3]
-_hh_brim = np.r_[np.full(7, 55.0), _hh_walk(_hh_later)[8]]
-R.check("nothing moves where the warmer tank would carry a later charge over its ceiling; the same plan is held where the ceiling has room",
-        _hh_hold(_hh_later, _hh_walk, _HH_NEED, _hh_brim, 0.6, 0.15, lambda *_a: True) is _hh_later
-        and _hh_hold(_hh_later, _hh_walk, _HH_NEED, _hh_brim + np.r_[np.zeros(7), 1.0], 0.6, 0.15, lambda *_a: True)[5] == 0.6, f"{_hh_brim}")
+def _hh_clamp(plan):
+    """The planner's own: no step ends over 55 C."""
+    plan, temp = np.array(plan, dtype=float), 45.0
+    for i in range(8):
+        lost = 0.2 if i >= 3 else 0.0
+        plan[i] = min(plan[i], max(0.0, (55.0 + lost - temp) / 4.0))
+        temp += 4.0 * plan[i] - lost
+    return plan
+
+
+# A top-up two steps on, once the tank had cooled: after the hour's own step only 0.1 kW of it fits. Hot water is planned at 0.15 or more.
+_hh_later = [_hh_hold(np.r_[0.0, 0.0, 2.5, 0.0, 0.0, 0.0, 0.0, 0.4], _hh_walk, _HH_NEED, _HH_TOP, 0.6, least, lambda *_a: True, _hh_clamp)
+             for least in (0.05, 0.15)]
+R.check("a later charge keeps what the warmer tank has room for, goes where that is under the least level, and no step ends over its ceiling",
+        all(np.isclose(p[5], 0.6) and _hh_walk(p).max() <= 55.001 for p in _hh_later) and np.isclose(_hh_later[0][7], 0.1, atol=1e-3)
+        and _hh_later[1][7] == 0.0, f"{_hh_later}")
 _hh_walks = []
 
 
@@ -13203,8 +13214,8 @@ def _hh_counted(plan):
 
 _hh_busy = np.r_[0.0, 0.0, 2.2, 0.0, 0.0, 0.2, 0.0, 0.0]
 R.check("an hour that already charges is left as it is, with no plan tried", _hh_hold(
-    _hh_busy, _hh_counted, _HH_NEED, _HH_TOP, 0.6, 0.15, lambda *_a: True) is _hh_busy and len(_hh_walks) == 1, f"{len(_hh_walks)}")
-_hh_low = _hh_hold(np.r_[0.0, 0.0, 0.3, np.zeros(5)], lambda p: _hh_walk(p) + 6.0, _HH_NEED, _HH_TOP, 0.6, 0.15, lambda *_a: True)
+    _hh_busy, _hh_counted, _HH_NEED, _HH_TOP, 0.6, 0.15, lambda *_a: True, lambda plan: plan) is _hh_busy and len(_hh_walks) == 1, f"{len(_hh_walks)}")
+_hh_low = _hh_hold(np.r_[0.0, 0.0, 0.3, np.zeros(5)], lambda p: _hh_walk(p) + 6.0, _HH_NEED, _HH_TOP, 0.6, 0.15, lambda *_a: True, lambda plan: plan)
 R.check("a small charge before the hour is never made larger: the hour gets its lowest step beside it",
         np.isclose(_hh_low[2], 0.3) and np.isclose(_hh_low[5], 0.6), f"{_hh_low}")
 _hh_steady = np.r_[np.full(2, 40.0), np.full(3, 54.0), 55.0, np.full(2, 40.0)]
@@ -13218,7 +13229,7 @@ def _hh_warm(plan):
 
 
 def _hh_fill(plan, least=0.15, warmer=0.0):
-    return _hh_hold(plan, lambda p: _hh_warm(p) + warmer, _HH_NEED, _HH_TOP, 0.6, least, lambda *_a: True)
+    return _hh_hold(plan, lambda p: _hh_warm(p) + warmer, _HH_NEED, _HH_TOP, 0.6, least, lambda *_a: True, lambda plan: plan)
 
 
 _hh_alone, _hh_gone, _hh_tiny = _hh_fill(np.zeros(8), warmer=0.5), _hh_fill(np.r_[0.0, 0.0, 0.3, np.zeros(5)], warmer=0.5), np.zeros(8)
@@ -13365,7 +13376,7 @@ try:
         _wk.begin(100.0)
         _wk_om._shipped_arm(SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(combi_tank_active=_wk_combi))), None, False, None)
     _wk_dc.commit_charges = lambda _planner, plan, *_a: plan
-    _wk_dc.hold_to_the_hour = lambda _p, _w, _n, _c, lowest, least, _may: (lowest, least)
+    _wk_dc.hold_to_the_hour = lambda _p, _w, _n, _c, lowest, least, _may, _clamp: (lowest, least)
     _wk_ship = []
     for _wk_combi, _wk_runs in ((True, None), (False, None), (False, object())):
         _wk_pl = SimpleNamespace(charge_runs=_wk_runs, _ctx_temps=len, model=SimpleNamespace(
