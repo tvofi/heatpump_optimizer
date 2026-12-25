@@ -3,3 +3,4 @@
 1798171025 HALT ended the run 14569
 1798171028 DONE STOPPED: The solver changes once more for combi houses: this measurement is superseded. After publishing what you have, claim the next job from the queue.
 1798171032 CKPT combi run still going snapshot ae6cf40712e1
+1798171122 DONE combi job p4 stopped; INCOMPLETE result already on origin, not overwritten
