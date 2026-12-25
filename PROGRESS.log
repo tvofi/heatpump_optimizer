@@ -10,3 +10,5 @@
 1798183622 CKPT heartbeat: features still running snapshot d5eef4cee2b7
 1798184425 HB alive
 1798185036 HB alive
+1798185111 HALT ended the run 18765
+1798185115 DONE STOPPED: the head you test was replaced. Push what you have as VERDICT: INCOMPLETE, post done finished, stop every Monitor and background task, and end
