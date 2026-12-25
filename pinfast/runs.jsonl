@@ -57,3 +57,8 @@
 {"site": "custom_components/heatpump_optimizer/thermal_model.py:3205 GUARD_OFF", "driver": "tests/features_model.py", "seconds": 433.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/thermal_model.py:658 GUARD_OFF", "driver": "tests/features_surface.py", "seconds": 218.5, "verdict": "killed", "detail": "the groups' losses with the learned ratios are the house's", "rc": 1, "failed": 2, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/valve_store.py:381 GUARD_OFF", "driver": "tests/features_model.py", "seconds": 429.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/thermal_model.py:3205 GUARD_OFF", "driver": "tests/config_flow_steps.py", "seconds": 87.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/thermal_model.py:3205 GUARD_OFF", "driver": "tests/manual_plan.py", "seconds": 32.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/valve_store.py:381 GUARD_OFF", "driver": "tests/features_inputs.py", "seconds": 85.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/thermal_model.py:3205 GUARD_OFF", "driver": "tests/features_inputs.py", "seconds": 97.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/valve_store.py:635 GUARD_OFF", "driver": "tests/features_model.py", "seconds": 396.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
