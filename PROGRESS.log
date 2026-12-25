@@ -2,3 +2,4 @@
 1798203773 HB alive
 1798203776 CKPT INIT: setup started snapshot dfb710e0a430
 1798203952 CKPT checkout at head 631e2c4d done; installing deps snapshot 7602d1fd9548
+1798203990 CKPT deps installed (libturbojpeg via libturbojpeg pkg; docker daemon absent -> venv path); launching nightly_ha 2026.12.3 detached snapshot 85c0a7fae4a2
