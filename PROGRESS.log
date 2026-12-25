@@ -9,3 +9,4 @@
 1798196758 CKPT heartbeat: trial still running, K=second snapshot 30b740e3d3c2
 1798197035 CKPT heartbeat: trial still running, K=second snapshot d59889d121d0
 1798197167 CKPT heartbeat: trial still running, K=second snapshot f4627c94d904
+1798197175 CKPT DONE r12-emitter-rows3-second head40=59dda0a36eaf1fe54cc8178682851fbcc4071891 status=done 60 runs no failures snapshot 6079908bc63a
