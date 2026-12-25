@@ -33,3 +33,4 @@ Rows (metric | tree | ablate | rc | wall | peak RSS | value, or the last line of
 - **layering** | tree=D | ablate=unset | rc=0 | wall=7s | peak_rss=329MB | {"_inlined_bases": 0, "layer_violations": 2, "unused_boundary_imports": 0, "private_cross_module": 2}
 - **layering** | tree=DC15 | ablate=C15 | rc=0 | wall=7s | peak_rss=329MB | {"_inlined_bases": 0, "layer_violations": 2, "unused_boundary_imports": 0, "private_cross_module": 2}
 - **literal_clone_copies** | tree=null | ablate=unset | rc=0 | wall=11s | peak_rss=322MB | {"_inlined_bases": 0, "literal_clone_copies": 88}
+- **literal_clone_copies** | tree=D | ablate=unset | rc=0 | wall=9s | peak_rss=332MB | {"_inlined_bases": 0, "literal_clone_copies": 88}
