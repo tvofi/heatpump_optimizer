@@ -4,7 +4,7 @@ VERDICT: INCOMPLETE
 
 head=c93f434dcd28eb1648255c480ecb4f4058f163a7
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
-ran=5 planned=147
+ran=6 planned=147
 
 ## Commands (name rc seconds)
 class_ratchet rc=0 seconds=66
@@ -12,7 +12,7 @@ doc_claims rc=0 seconds=288
 policy_lint rc=0 seconds=70
 structure rc=0 seconds=133
 closures_derive rc=0 seconds=3692
-closures_check NOT RUN
+closures_check rc=1 seconds=0
 entities NOT RUN
 st002-Choose-the-self-tests-this-diff-reaches NOT RUN
 st003-Install-strace-for-the-read-set-measurem NOT RUN
@@ -154,3 +154,46 @@ st139-Show-the-self-test-scope-tools-ci-selfte NOT RUN
 st140-Show-the-self-test-scope-refusing-each-m NOT RUN
 st141-Refuse-a-self-test-read-set-the-committe NOT RUN
 st144-Refuse-a-detached-self-test-whose-status NOT RUN
+
+## closures_check rc=1
+last 40 lines:
+    |     tools/audit/archscore/planted/redteam/56_dup_annotate_locals.py
+    |     tools/audit/archscore/planted/redteam/57_footprint_static_wrap.py
+    |     tools/audit/archscore/planted/redteam/58_literal_or_self.py
+    |     tools/audit/archscore/planted/redteam/59_private_rename_public.py
+    |     tools/audit/archscore/planted/redteam/60_layer_climb.py
+    |     tools/audit/archscore/planted/redteam/61_params_more_bag.py
+    |     tools/audit/archscore/planted/redteam/62_card_empty_if.py
+    |     tools/audit/archscore/planted/redteam/63_footprint_stored_coordinator.py
+    | note: tests/class_ratchet.py lists 79 file(s) this run did not touch (safe: over-scoped)
+    | note: tests/debug_collect.py lists 2 file(s) this run did not touch (safe: over-scoped)
+    | note: tests/deployment_shape.py lists 2 file(s) this run did not touch (safe: over-scoped)
+    | note: tests/edge.py lists 5 file(s) this run did not touch (safe: over-scoped)
+    | UNDER-SCOPED: tests/entities.py really reads 8 file(s) the committed closure does not list:
+    |     tools/audit/archscore/planted/redteam/56_dup_annotate_locals.py
+    |     tools/audit/archscore/planted/redteam/57_footprint_static_wrap.py
+    |     tools/audit/archscore/planted/redteam/58_literal_or_self.py
+    |     tools/audit/archscore/planted/redteam/59_private_rename_public.py
+    |     tools/audit/archscore/planted/redteam/60_layer_climb.py
+    |     tools/audit/archscore/planted/redteam/61_params_more_bag.py
+    |     tools/audit/archscore/planted/redteam/62_card_empty_if.py
+    |     tools/audit/archscore/planted/redteam/63_footprint_stored_coordinator.py
+    | note: tests/entities.py lists 2 file(s) this run did not touch (safe: over-scoped)
+    | note: tests/env_drift.py lists 1 file(s) this run did not touch (safe: over-scoped)
+    | note: tests/features_surface.py lists 1 file(s) this run did not touch (safe: over-scoped)
+    | note: tests/finite_boundary.py lists 1 file(s) this run did not touch (safe: over-scoped)
+    | note: tests/golden.py lists 1 file(s) this run did not touch (safe: over-scoped)
+    | note: tests/guard_pins.py lists 4 file(s) this run did not touch (safe: over-scoped)
+    | note: tests/harness_headers.py lists 3 file(s) this run did not touch (safe: over-scoped)
+    | note: tests/manual_plan.py lists 2 file(s) this run did not touch (safe: over-scoped)
+    | note: tests/optimality.py lists 6 file(s) this run did not touch (safe: over-scoped)
+    | note: tests/plan_view.py lists 3 file(s) this run did not touch (safe: over-scoped)
+    | note: tests/solar_alignment.py lists 3 file(s) this run did not touch (safe: over-scoped)
+    | note: tests/stress.py lists 4 file(s) this run did not touch (safe: over-scoped)
+    | note: tests/validate.py lists 6 file(s) this run did not touch (safe: over-scoped)
+    | note: tests/wood_advisor.py lists 3 file(s) this run did not touch (safe: over-scoped)
+    | 
+    | 2 closure(s) are stale. Re-derive the named script:
+    |     ./tests/derive_closures.sh --single <script>
+    | and commit tests/closures.json. A full derive_closures.sh off
+    | Linux replaces node-lane recordings; --single cannot shrink them.
