@@ -68,3 +68,5 @@
 02:49:14 time limit custom_components/heatpump_optimizer/lockstep.py:71 GUARD_OFF under tests/guard_pins.py
 02:49:45 harmless comment under tests/features_dhw.py: LIVES 86s
 02:49:45 crash only custom_components/heatpump_optimizer/dhw_charges.py:394 RETURN_DEL under tests/features_dhw.py: AttributeError: 'NoneType' object has no attribute 'status'
+02:50:53 harmless comment under tests/features_actuation.py: LIVES 90s
+02:50:53 KILLED custom_components/heatpump_optimizer/zone_solver.py:191 GUARD_OFF by tests/features_actuation.py (86s): a house without groups and one with three each have a floor for every heated zone, a standing loss and a cut-off threshold

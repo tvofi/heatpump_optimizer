@@ -14,6 +14,11 @@
     "old": "        return min(stop, self.pump_max_outlet_c or stop)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/zone_solver.py:_zone_fields GUARD_OFF 857ea87a": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "        if own is None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/zone_solver.py:comfort_terms RETURN_DEL 5f1cc552": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return weight * quadratic + weight * linear * breach_price, pull * weight * near",
