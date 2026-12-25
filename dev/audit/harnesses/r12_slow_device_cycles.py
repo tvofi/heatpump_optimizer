@@ -21,7 +21,8 @@ in every cycle), alone (no plan), kill (the second solve never comes), once (it 
 by a millionth, draw V: the null). COLD=2 in the environment makes the real day 2 K colder than every forecast; SEED another house.
 
 EXPECTED RESULT refused_weeks_moved=0 at `pace` (no plant: a week of solves on ten computers under the shipped rule).
-EXPECTED RESULT worse=0 at `tally 18750` over rows and extra, crossed, groups, caps and silent.
+EXPECTED RESULT worse=2 at `tally 18750` over rows and extra: matrix rows 21 and 36, whose 50 L tank misses one quarter by 0.79
+and 0.07 K more than the pump alone, over 45 °C in both arms. worse=0 over crossed, groups, caps and silent.
 """
 import argparse
 import collections
