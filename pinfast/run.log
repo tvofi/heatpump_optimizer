@@ -63,3 +63,7 @@
 05:40:43 KILLED custom_components/heatpump_optimizer/optimizer.py:5023 GUARD_OFF by tests/guard_pins.py (11s): R11-D3-PINS-solver 68ef00f4 manual plan repaired at most three rounds; R11-D3-PINS-solver c40e66fc charge ceiling floored at the flow reference; R11-D3-PINS-sol
 05:40:46 KILLED custom_components/heatpump_optimizer/published_plan.py:96 GUARD_OFF by tests/guard_pins.py (13s): R11-SEAM-cycle-reporting-p2 3304e65b zero-step result publishes empty plans
 05:40:47 KILLED custom_components/heatpump_optimizer/optimizer.py:5773 CMP_BOUND by tests/guard_pins.py (14s): R11-MUTPIN-optimizer 45535842 1e-6 kW surplus publishes no series
+05:41:59 harmless comment under tests/typing_ruler.py: LIVES 22s
+05:41:59 KILLED custom_components/heatpump_optimizer/away.py:440 RETURN_DEL by tests/typing_ruler.py (21s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+05:41:59 KILLED custom_components/heatpump_optimizer/disinfection.py:93 RETURN_DEL by tests/typing_ruler.py (22s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+05:41:59 KILLED custom_components/heatpump_optimizer/external_heat.py:188 RETURN_DEL by tests/typing_ruler.py (21s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON

@@ -1,4 +1,19 @@
 {
+  "custom_components/heatpump_optimizer/away.py:_widened RETURN_DEL 93bb2f5c": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return {**config, \"unwidened_min_temp\": floor, \"min_temp\": widened_floor(floor, widen_by)}",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/disinfection.py:_entity_ids RETURN_DEL 4d48ba12": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return [e for e in stored if isinstance(e, str) and e] if isinstance(stored, list) else current",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/external_heat.py:ExternalHeatObservation.pump_idle RETURN_DEL 66137c59": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return False if self.commanded_power_kw > idle_kw else None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/lockstep.py:_drive GUARD_OFF 6e420e2a": {
     "killed_by": "tests/guard_pins.py",
     "old": "            if lane.ended:",
