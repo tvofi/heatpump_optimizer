@@ -2,3 +2,5 @@
 1798173988 HB alive
 1798173988 CKPT started: checkout f212c4b1 and run tests/entities.py snapshot 97e91a8a83ae
 1798174220 CKPT entities driver started detached (venv-ci install, then tests/entities.py) snapshot 8877464f1cba
+1798174502 HB alive
+1798174502 CKPT heartbeat: entities run in progress snapshot 6f84f119093b
