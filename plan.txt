@@ -1,0 +1,4 @@
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/arch_score.py
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/arch_score_head.py
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/class_ratchet.py
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/entities.py
