@@ -1,7 +1,7 @@
 VERDICT: INCOMPLETE
 ciproxy-tb15-checks  head=d731a13c80846eefca38470371d63e41a70608d5  main=381da76e7e8f303993c2fafa6b79775b8ae1e422  tree=ddf829b35e9a858365e590d44a31c9b767fc2cd2
 planned: plan_view golden card card_drift archscore structure class_ratchet doc_claims harness_headers cycle_lane finite_boundary env_drift layout typing_ruler mutation_table policy_lint policy_lint_hooks agreement budget_raise_gate_selftest
-expected scripts: 19; ran: 10
+expected scripts: 19; ran: 11
 notes: policy_lint 'self-test' read as --hooks mode; archscore run as score.py --diff main head; budget_raise_gate at tools/policy/budget_raise_gate.py (brief path tools/audit/seat/ absent)
 notes: the stop-hook lint reported 6 citation errors in tools/audit/README.md (lines 292-299) on the checkout; this run edits nothing
 
@@ -16,7 +16,7 @@ class_ratchet	0	142
 doc_claims	0	693
 harness_headers	1	314
 cycle_lane	0	337
-finite_boundary ABSENT-OR-NOT-RUN
+finite_boundary	0	219
 env_drift ABSENT-OR-NOT-RUN
 layout ABSENT-OR-NOT-RUN
 typing_ruler ABSENT-OR-NOT-RUN
