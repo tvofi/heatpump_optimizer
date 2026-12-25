@@ -81724,8 +81724,8 @@ from heatpump_optimizer.accuracy import pairs_interval as _cg_pairs  # noqa: E40
 R.check(
     "a pending prediction pairs with the interval that closed from 3 minutes to "
     "2 hours old, both ends included; a re-run sooner or a gap longer pairs nothing",
-    _cg_pairs(0.05) and _cg_pairs(2.0) and _cg_pairs(1.0)
-    and not _cg_pairs(0.049) and not _cg_pairs(2.001),
+    _cg_pairs(0.05, 2.0) and _cg_pairs(2.0, 2.0) and _cg_pairs(1.0, 2.0)
+    and not _cg_pairs(0.049, 2.0) and not _cg_pairs(2.001, 2.0),
 )
 
 
