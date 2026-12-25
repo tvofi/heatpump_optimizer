@@ -7,7 +7,7 @@ features_dhw rc=0 seconds=11
 features_inputs rc=0 seconds=50
 features_surface rc=0 seconds=113
 features_plan rc=0 seconds=980
-features_model NOT RUN
+features_model rc=0 seconds=167
 features_actuation NOT RUN
 manual_plan NOT RUN
 golden NOT RUN
