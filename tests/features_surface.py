@@ -1639,7 +1639,7 @@ def _fh_cut(frost):
         hass=hass, config={"heat_pump_switch_entity": "switch.hp", "indoor_temp_entity": "sensor.room"},
         mode="auto", plan=None, plan_stale=False, entry_released=False,
         state=SimpleNamespace(outdoor_temperature=0.0), thermal=None, params=None, action={},
-        measured_power_kw=None, disinfecting=False)
+        measured_power_kw=None, disinfecting=False, opt_config=SimpleNamespace(zones=()))
     held = _fh_ec.CutoffState(cycle_end=_SA_T0 + timedelta(hours=1))
     wiring = _fh_ec.CutoffInputs(lambda: inp, _sh_none, _pa_entry(entry_id="fh-cut"), _spawn_on(inp.hass), lambda: frost)
     real_exempt, real_threshold = _fh_ec._exempt, _fh_ec.threshold
@@ -8933,9 +8933,9 @@ R.check("the two floors settle at the valve's top where the older solve puts the
         and _nz_vs.valve_top_equilibrium(_nz_new, _NzS(), 45.0, 0.0, 0.0, 900.0) is None)
 
 
-def _nz_apart_by(dt, valve):
-    """The largest room difference, K, over a day between the two floors' step and theirs as groups."""
-    old = _NzM(_NzP(two_zone_enabled=True, mixing_valve_mode=valve, buffer_tank_volume=500.0))
+def _nz_apart_by(dt, valve, floors=True, **house):
+    """The largest room difference, K, over a day between the house's own step, on two floors or as one zone, and its step as groups."""
+    old = _NzM(_NzP(two_zone_enabled=floors, mixing_valve_mode=valve, buffer_tank_volume=500.0, **house))
     new = _NzM(_nz_replace(old.params, zone_groups=_nz_zg.legacy_zone_groups(old.params)))
     n = round(24.0 / dt)
     weather = _NzW(outdoor_temps=np.full(n, -3.0), solar_radiation=np.full(n, 80.0))
@@ -8946,6 +8946,12 @@ def _nz_apart_by(dt, valve):
 _nz_conv = {v: (_nz_apart_by(0.25, v), _nz_apart_by(0.025, v)) for v in ("none", "manual")}
 R.check("two floors run as two groups end within 0.05 K of the older step, and a tenth of the step brings them ten times closer",
         all(c < 0.05 and f < 0.15 * c for c, f in _nz_conv.values()), f"{_nz_conv}")
+_nz_light_one = {"room_thermal_mass": 1.5, "slab_thermal_mass": 1.0, "slab_heat_transfer": 0.6, "heat_loss_coefficient": 0.15}
+_nz_conv1 = {(name, v): (_nz_apart_by(0.25, v, False, **house), _nz_apart_by(0.025, v, False, **house))
+             for name, house in (("the default house", {}), ("a light one", _nz_light_one)) for v in ("none", "manual")}
+R.check("one zone run as one group follows the older step without being it: within 0.05 K for the default house and within 0.4 K for "
+        "a light one, and a tenth of the step brings them ten times closer",
+        all(0.0 < c < (0.4 if name == "a light one" else 0.05) and f < 0.15 * c for (name, _v), (c, f) in _nz_conv1.items()), f"{_nz_conv1}")
 
 # Heat a circuit cannot pass at the hottest flow is refused, circuit by circuit.
 _nz_free_m = _nz_plant(3, "none", None, max_electrical_power=4.0)
