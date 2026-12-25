@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_learning.py:stored_splits RETURN_DEL 4d96fbd1",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return {g.group_id: split(g.group_id) for g in groups[1:]}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3. Run with only the leading batch sections of that script."
+}

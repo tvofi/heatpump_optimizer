@@ -124,7 +124,6 @@
   "dhw_mixed": {},
   "dhw_next_window_in_hours": 6.0,
   "dhw_plan": {},
-  "dhw_schedule": [],
   "dhw_schedule_enabled": true,
   "dhw_setpoint": 55.0,
   "dhw_temperature": 55.0,
@@ -213,6 +212,7 @@
    "space_blocked": false,
    "space_heat_available": true
   },
+  "horizon": {},
   "horizon_hours": 24.0,
   "house_heat_loss_effective": 0.15,
   "house_heat_loss_learned": false,
@@ -479,7 +479,6 @@
   "recent_kwh_price": null,
   "savings_months": [],
   "savings_percentage": null,
-  "schedule": [],
   "slab_temperature": 22.0,
   "snapshots": {
    "alarm": false,
