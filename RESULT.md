@@ -8,7 +8,7 @@ tree=e1f1190ec4e6c3d5f3765ee6df28afd206274698
 replay rc=1 (1875 s, logs/000.log)
 self-test launch rc=0 (0 s, logs/001.log)
 self-test policy-lint-mutants rc=0 (179 s, logs/002.log)
-self-test fragment-check: NOT RUN
+self-test fragment-check rc=0 (0 s, logs/003.log)
 self-test lane-skip-decision: NOT RUN
 self-test probe-bridge: NOT RUN
 self-test plan-public: NOT RUN
