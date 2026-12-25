@@ -6858,7 +6858,9 @@
     "The settlement's caps cut a two-floor house's end heat; only a strict expected failure in tests/physics_metamorphic.py holds it.",
     "The hot-water planner's walk of a combi store under the exchanged flux reads up to 6 K above the joint walk.",
     "solve_time_ms is stamped when the shipped sub-solve ended; repair rounds after it are not in the published figure.",
-    "The \"Optimization completed\" and \"Optimization complete\" log lines print the savings percentage with %s, at full float precision (batch C)."
+    "The \"Optimization completed\" and \"Optimization complete\" log lines print the savings percentage with %s, at full float precision (batch C).",
+    "D10-s1-03: unbuilt; carried from R12-SEAM-config-validation.",
+    "Answering no to a wood tank and picking a new probe in the same submit clears the volume and stores the probe, so the page reads yes again next time."
    ],
    "wave": 12,
    "resume": {
@@ -9021,7 +9023,8 @@
     "Moved from R12-NZONE-CYCLE-SURFACE: reading each group's thermometer.",
     "From R12-SEAM-test-barriers (7ed69ac4 does not build it): D3-s1-01 (high) is built in part 2 of this group.",
     "Owner order, 24 December: the per-group emitter learner uses the shared emitter code of R12-OWNER-EMITTER-CONDUCTANCE.",
-    "Owner order, 25 December: every feature must behave correctly in any supported combination of install: a combination matrix taken from the code and the forms (zones, emitter kinds, valves, stores, heat sources, actuators, heating and cooling, each optional sensor), a test per row or the named reason it stays as today, and the null control (byte-identical without the feature's inputs). A feature must never negatively affect ANY setup in the combination matrix of heating installs (dimension D12), always, for every feature. Compare before and after per row of the D12 matrix (check_scopes.py --population, enumerate.py d12-cells --pairs, tests/generality_matrix.py), in an independent plant: hours under the minimum, overshoot, cost with the store's end heat priced, starts, hot water. No row may get worse beyond the harness's measured noise; a worse row blocks, or the feature stays off there and behaves as today. Design review and fix review block on it."
+    "Owner order, 25 December: every feature must behave correctly in any supported combination of install: a combination matrix taken from the code and the forms (zones, emitter kinds, valves, stores, heat sources, actuators, heating and cooling, each optional sensor), a test per row or the named reason it stays as today, and the null control (byte-identical without the feature's inputs). A feature must never negatively affect ANY setup in the combination matrix of heating installs (dimension D12), always, for every feature. Compare before and after per row of the D12 matrix (check_scopes.py --population, enumerate.py d12-cells --pairs, tests/generality_matrix.py), in an independent plant: hours under the minimum, overshoot, cost with the store's end heat priced, starts, hot water. No row may get worse beyond the harness's measured noise; a worse row blocks, or the feature stays off there and behaves as today. Design review and fix review block on it.",
+    "dev/audit/harnesses/cop_dither_fabric.py, learner_inputs_swap.py and r10_heat_meter.py still use the names this group removes; no gate check runs them on those names."
    ],
    "wave": 12,
    "resume": {
@@ -9140,7 +9143,10 @@
    "files": [
     "custom_components/heatpump_optimizer/optimizer.py",
     "custom_components/heatpump_optimizer/rooms.py",
-    "custom_components/heatpump_optimizer/ledger.py"
+    "custom_components/heatpump_optimizer/ledger.py",
+    "custom_components/heatpump_optimizer/away.py",
+    "custom_components/heatpump_optimizer/whatif.py",
+    "custom_components/heatpump_optimizer/price_tiles.py"
    ],
    "brief": "Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-033; designer.md owed before fixer, pipelined behind R12-NZONE-PHYSICS umbrella design; Stage-B-ready for Round 13 One zone per room). Add a new pure zone-solver helper module under custom_components/heatpump_optimizer/ extracting vectorized [B, K, n] _comfort_terms_batch, _terminal_cost, _stored_thermal_energy, _thermostat_demand, _settlement_schedule, and generalized K-group zone_trajectories on OptimizationResult in optimizer.py, unblocking rooms.py comfort-floor lift (CONF_ROOM_LIFT_ENABLED) on multi-zone houses with per-group comfort targets and room-derived margins. the adjoint q-gradient helper and the group-heat QP allocator are not in scope and not owed (ADR-R12-033, amended 2026-12-24): whoever first needs one builds it with its caller. Preserve ledger.py REFERENCE_BASIS stability and bitwise parity for legacy K=1 and K=2 (null control: golden fixtures unchanged; zero tests/structure_budgets.json raises). Do not touch coordinator.py. After R12-SEAM-solver-tank-credit instead of R12-SEAM-money-settlement (ADR-R12-052): lift _terminal_cost's rows and the held-state functions from that merge, never from before it. The design's sentence that equal targets give today's held state exactly means that merge's held state. Re-read its section 6 against it before dispatch.",
    "source": "owner-ruling",
@@ -9158,7 +9164,7 @@
     "commit": "8c4cc0581d0bd9021b9b268486b02cac3d4bedee",
     "last_step": null,
     "next_step": "designer.md first (pipelined behind R12-NZONE-PHYSICS umbrella design), then design review and fixer when after edges have merged (revision 7)",
-    "note": "revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room)"
+    "note": "revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room) | set-files files ['custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/rooms.py', 'custom_components/heatpump_optimizer/ledger.py'] -> ['custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/rooms.py', 'custom_components/heatpump_optimizer/ledger.py', 'custom_components/heatpump_optimizer/away.py', 'custom_components/heatpump_optimizer/whatif.py', 'custom_components/heatpump_optimizer/price_tiles.py']"
    }
   },
   {
