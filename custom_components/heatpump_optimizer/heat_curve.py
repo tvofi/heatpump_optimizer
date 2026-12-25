@@ -124,7 +124,7 @@ def state_for(entry: Any) -> HeatCurveState:
     return held
 
 
-#: The heat-curve outputs: any one stored means the displace is commanded.
+#: The heat-curve outputs, the slots :func:`commanded` reads: an entity that asks which one is mapped takes these.
 COMMAND_SLOTS = (CONF_ECL110_DISPLACE_SET_TOPIC, CONF_ECL110_COMMAND_TOPIC, CONF_HEAT_CURVE_DISPLACE_ENTITY)
 
 
@@ -135,7 +135,7 @@ def commanded(config: Mapping[str, Any]) -> bool:
     integration, so nothing applies a learned curve bias either.
     """
     parsed = EntryConfig.from_mapping(config)
-    return any(getattr(parsed, slot) for slot in COMMAND_SLOTS)
+    return bool(parsed.ecl110_displace_set_topic or parsed.ecl110_command_topic or parsed.heat_curve_displace_entity)
 
 
 def _restorer(config: Any) -> off_restore.Restorer | None:
