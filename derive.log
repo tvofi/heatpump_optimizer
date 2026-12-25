@@ -1,0 +1,28 @@
+  heavy slot: taken slot=0 label=derive-31560 expires_at=2026-12-25T10:39:34.697417+00:00
+lane plan: 4 lane(s) for 10 script(s), bound 4
+  lane 1 (1882.2s recorded): tests/entities.py
+  lane 2 (1436.8s recorded): tests/features.py
+  lane 3 (977.0s recorded): tests/stress.py, tests/class_ratchet.py
+  lane 4 (946.5s recorded): tests/doc_claims.py, tests/cycle_lane.py, tests/harness_headers.py, tests/finite_boundary.py, tests/features_cycle.py, tests/rolling.py
+  [10:09:34] record tests/features.py 
+  [10:09:34] record tests/entities.py 
+  [10:09:34] record tests/doc_claims.py 
+  [10:09:34] record tests/stress.py 
+  [10:18:17] done   tests/doc_claims.py (exit 0)
+  [10:18:17] record tests/cycle_lane.py 
+  [10:22:38] done   tests/cycle_lane.py (exit 0)
+  [10:22:38] record tests/harness_headers.py 
+  [10:30:56] done   tests/harness_headers.py (exit 0)
+  [10:30:56] record tests/finite_boundary.py 
+  [10:39:50] done   tests/finite_boundary.py (exit 0)
+  [10:39:50] record tests/features_cycle.py 
+  [10:40:01] done   tests/features_cycle.py (exit 0)
+  [10:40:01] record tests/rolling.py 
+  [10:45:12] done   tests/stress.py (exit 0)
+  [10:45:12] record tests/class_ratchet.py 
+  [10:48:03] done   tests/class_ratchet.py (exit 0)
+  [10:50:46] done   tests/rolling.py (exit 0)
+  [10:52:43] done   tests/features.py (exit 1)
+  [11:23:48] done   tests/entities.py (exit 0)
+
+recorded into <host-path> tests/closures.json left untouched (--record-only)
