@@ -1,7 +1,7 @@
 head=32ae616ba0b6417f140332b352d3b14cf1afbd12
 main=638ef80fdb1f990188cb8d0341f410251e81b5bf
 doc_claims rc=0 seconds=405
-structure ABSENT-OR-NOT-RUN
+structure rc=0 seconds=185
 harness_headers ABSENT-OR-NOT-RUN
 env_drift ABSENT-OR-NOT-RUN
 golden ABSENT-OR-NOT-RUN
