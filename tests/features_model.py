@@ -11253,7 +11253,7 @@ def _xi_live(minutes, how, kind="fit", commands=None):
             frozen = how == "freeze" and sid.phase == _sw_sid.PHASE_STEP
             with _xi_mock.patch.object(_sw_sid, "hold_reason", (lambda *a, **k: "frozen") if frozen else _sw_sid.hold_reason):
                 data = await c._async_update_data()
-            ahead = c.update_interval.total_seconds() / 60.0
+            ahead = round(c.update_interval.total_seconds() / 60.0, 1)  # a what-if step's milliseconds come off the wait
             if commands is not None:
                 commands.extend((now, kw, ahead) for kw in given)
             running = sid.phase in (_sw_sid.PHASE_SETTLING, _sw_sid.PHASE_STEP, _sw_sid.PHASE_RELAX)
