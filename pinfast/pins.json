@@ -4,6 +4,11 @@
     "old": "    if key not in planner.builds:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=8."
   },
+  "custom_components/heatpump_optimizer/dhw_charges.py:repair_caps RETURN_DEL 9a247f7f": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return best",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/lockstep.py:_evaluate GUARD_OFF eda66f8e": {
     "killed_by": "tests/guard_pins.py",
     "old": "        if len(lanes) == 1:",
@@ -13,5 +18,20 @@
     "killed_by": "tests/guard_pins.py",
     "old": "        if part.start and part:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if part.start or part:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/lockstep.py:run_together RETURN_DEL a67d533a": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return [lane.outcome for lane in lanes]",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.zone_heat_losses RETURN_DEL 278bf53d": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return tuple(base * ratio for base, ratio in zip(self.zone_loss_bases, self.zone_loss_ratios))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:own_figures RETURN_DEL a8227ccf": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return out",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }
