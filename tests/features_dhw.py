@@ -956,4 +956,100 @@ _al_back = _al_sw.recover(), _al_sw.owned, _al_sw.lost
 R.check("recover owns again only a switch that reads on, and that once; one still unread stays lost",
         _al_back == (["switch.a", "switch.b", "switch.c"], ["switch.c", "switch.b"], ["switch.d"]), str(_al_back))
 
+# #4926: an edit of a setting a learner owns counts from the next start, and an
+# unchanged one keeps what was learned.
+from heatpump_optimizer.comfort_learning import ComfortLearner as _LeComfort
+from homeassistant.helpers import storage as _le_disk
+
+_LE_KEY = "dhw_cooling_rate"
+
+
+def _le_boot(entry_id, rate, *, tank=True):
+    data = {k: v for k, v in _DH_BASE.items() if tank or k != "dhw_temp_entity"}
+    coord = _DhCoord(FakeHass(), FakeEntry(entry_id=entry_id, data=data, options={_LE_KEY: rate}))
+    _asyncio.run(coord._dhw_learner.async_load_profile())
+    return coord
+
+
+def _le_used(coord):
+    """(the rate the model reads, the learner's sample count)."""
+    return (round(coord._ctx._thermal_params.dhw_cooling_rate, 3), coord._dhw_learner.standby.samples)
+
+
+def _le_learned(entry_id, samples, rate=0.5, learned=0.3, **kw):
+    coord = _le_boot(entry_id, rate, **kw)
+    coord._dhw_learner.standby.apply(learned)
+    coord._dhw_learner.standby.samples = samples
+    _asyncio.run(coord._dhw_learner.async_save_profile())
+    return coord
+
+
+for _le_n in (0, 1, 300):
+    _le_learned(f"le_edit{_le_n}", _le_n)
+    _le_got = _le_used(_le_boot(f"le_edit{_le_n}", 0.9))
+    R.check(f"an edited tank heat loss is what the model reads, {_le_n} samples stored (#4926)",
+            _le_got == (0.9, 0), str(_le_got))
+for _le_tank in (True, False):
+    _le_learned(f"le_same{_le_tank}", 300, tank=_le_tank)
+    _le_got = _le_used(_le_boot(f"le_same{_le_tank}", 0.5, tank=_le_tank))
+    R.check(f"an unchanged tank heat loss keeps the learned rate and count, tank sensor {_le_tank}",
+            _le_got == (0.3, 300), str(_le_got))
+
+# What is learned after an edit is the new setting's, and survives the next start.
+_le_learned("le_again", 300)
+_le_c = _le_boot("le_again", 0.9)
+_le_c._dhw_learner.standby.apply(0.7)
+_le_c._dhw_learner.standby.samples = 4
+_asyncio.run(_le_c._dhw_learner.async_save_profile())
+_le_got = _le_used(_le_boot("le_again", 0.9))
+R.check("a rate learned after an edit survives the next start", _le_got == (0.7, 4), str(_le_got))
+_le_got = _le_used(_le_boot("le_again", 0.5))
+R.check("putting the old value back is an edit too", _le_got == (0.5, 0), str(_le_got))
+
+# The action: reset, save, then the entry reloads with the same value in its options.
+_le_c = _le_learned("le_action", 300)
+_le_c._dhw_learner.standby.reset(0.9)
+_le_c._dhw_learner.standby.apply(0.8)
+_le_c._dhw_learner.standby.samples = 2
+_asyncio.run(_le_c._dhw_learner.async_save_profile())
+_le_got = _le_used(_le_boot("le_action", 0.9))
+R.check("what is learned after set_thermal_parameters survives its reload", _le_got == (0.8, 2), str(_le_got))
+
+
+def _le_old_store(entry_id, samples):
+    """A store as v11.2.0 wrote it: no record of the setting it started from."""
+    coord = _le_learned(entry_id, samples)
+    key = coord._dhw_learner.profile_store._key
+    doc = _al_json.loads(_le_disk._DISK[key])
+    doc.get("data", doc).pop("cooling_configured", None)
+    _le_disk._DISK[key] = _al_json.dumps(doc)
+
+
+_le_old_store("le_old0", 0)
+_le_got = _le_used(_le_boot("le_old0", 0.9))
+R.check("an older store with nothing learned gives way to the setting", _le_got == (0.9, 0), str(_le_got))
+_le_old_store("le_old", 300)
+_le_got = _le_used(_le_boot("le_old", 0.5))
+R.check("an older store keeps its learned rate", _le_got == (0.3, 300), str(_le_got))
+_le_got = _le_used(_le_boot("le_old", 0.9))
+R.check("an edit after the first start on an older store counts, with no sample between",
+        _le_got == (0.9, 0), str(_le_got))
+
+# The weekly snapshot: one taken before an edit does not bring the old rate back.
+_le_snap = _le_learned("le_snap", 300)._dhw_learner.payload()
+_le_c = _le_boot("le_snap", 0.9)
+_le_c._dhw_learner.apply_payload(_le_snap)
+R.check("restoring a snapshot from before an edit keeps the new setting",
+        _le_used(_le_c) == (0.9, 0), str(_le_used(_le_c)))
+_le_c = _le_boot("le_snap2", 0.5)
+_le_c._dhw_learner.apply_payload(_le_snap)
+R.check("restoring a snapshot of the same setting brings its rate back",
+        _le_used(_le_c)[0] == 0.3, str(_le_used(_le_c)))
+
+# The other options-page setting a learner keeps a value of: comfort weight.
+_le_doc = _LeComfort(configured_weight=5.0, learned_weight=7.0, overrides=3).as_dict()
+_le_got = [_LeComfort.from_dict(_le_doc, w).learned_weight for w in (5.0, 2.0)]
+R.check("comfort weight: an unchanged setting keeps the learned one, an edited one replaces it",
+        _le_got == [7.0, 2.0], str(_le_got))
+
 sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))

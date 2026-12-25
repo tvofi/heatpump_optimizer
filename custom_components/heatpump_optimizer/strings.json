@@ -214,7 +214,7 @@
           "dhw_setpoint": "An upper limit on charging, not a target. Before each hot water period the tank is brought to the temperature the expected hot water use needs, between Hot water temperature you need and this limit; it is filled higher than that only when storing extra cheap heat pays off. The anti-legionella cycle is the exception and can take the tank above this limit.",
           "dhw_tank_volume": "Litres. A larger tank stores more cheap electricity and can skip more expensive hours.",
           "dhw_daily_consumption": "Roughly how many litres of hot water your household uses per day. Used to work out how much to store before each period.",
-          "dhw_cooling_rate": "How fast the tank cools when nobody uses hot water, measured at 45 °C in a 20 °C room. This is only a starting point: the integration measures your tank's actual cooling and refines it automatically. A tank that holds heat well can be charged further ahead of time, so more of the heating lands in cheap hours.",
+          "dhw_cooling_rate": "How fast the tank cools when nobody uses hot water, measured at 45 °C in a 20 °C room. This is only a starting point: the integration measures your tank's actual cooling and refines it automatically. A tank that holds heat well can be charged further ahead of time, so more of the heating lands in cheap hours. Changing it restarts the learning from the new value.",
           "dhw_legionella_enabled": "Because the tank is now allowed to stay cool for long stretches, it is periodically heated to the temperature below. Whether to run this cycle follows local guidance; ask your installer.",
           "dhw_legionella_temperature": "The temperature each cycle heats the tank to. Take the value from local guidance or your installer.",
           "dhw_legionella_interval_days": "How often the disinfection heat-up runs. It is placed in the cheapest hour before each deadline.",
@@ -1756,7 +1756,7 @@
               "shower_flow_lpm": "Shower flow rate"
             },
             "data_description": {
-              "dhw_cooling_rate": "How fast the tank cools when nobody uses hot water, measured at 45 °C in a 20 °C room. This is only a starting point: the integration measures your tank's actual cooling and refines it automatically. A tank that holds heat well can be charged further ahead of time, so more of the heating lands in cheap hours.",
+              "dhw_cooling_rate": "How fast the tank cools when nobody uses hot water, measured at 45 °C in a 20 °C room. This is only a starting point: the integration measures your tank's actual cooling and refines it automatically. A tank that holds heat well can be charged further ahead of time, so more of the heating lands in cheap hours. Changing it restarts the learning from the new value.",
               "dhw_daily_consumption": "Roughly how many litres of hot water your household uses per day. Used to work out how much to store before each period.",
               "dhw_tank_volume": "Litres. A larger tank stores more cheap electricity and can skip more expensive hours.",
               "shower_flow_lpm": "Your shower head's flow. Only used to translate the tank's content into shower minutes on the DHW Mixed Water sensor."
@@ -2120,7 +2120,7 @@
           "ai_task_entity": "Instead of pasting, pick an AI Task entity to ask directly. Home Assistant sends the text shown here to the AI Task entity you choose; its provider, or your own local model, receives it and applies its own retention. Fill either this or the reply field, not both.",
           "after_save": "Saving writes through immediately; this chooses where the dialog goes next.",
           "dhw_daily_consumption": "Roughly how many litres of hot water your household uses per day. Used to work out how much to store before each period.",
-          "dhw_cooling_rate": "How fast the tank cools when nobody uses hot water, measured at 45 °C in a 20 °C room. This is only a starting point: the integration measures your tank's actual cooling and refines it automatically. A tank that holds heat well can be charged further ahead of time, so more of the heating lands in cheap hours.",
+          "dhw_cooling_rate": "How fast the tank cools when nobody uses hot water, measured at 45 °C in a 20 °C room. This is only a starting point: the integration measures your tank's actual cooling and refines it automatically. A tank that holds heat well can be charged further ahead of time, so more of the heating lands in cheap hours. Changing it restarts the learning from the new value.",
           "dhw_inlet_temp": "Yearly average temperature of the cold water refilling the tank. The Swedish default of 10 °C is right for most homes; change it only if you have measured yours.",
           "dhw_inlet_seasonal_amplitude": "How many degrees the incoming water swings around that average over the year — coldest in late February, warmest in late summer. Leave at 0 to treat it as constant.",
           "greywater_recovery_effectiveness": "If a drain water heat recovery unit pre-warms the incoming water, the fraction of drain heat it returns. 0 means none installed.",
