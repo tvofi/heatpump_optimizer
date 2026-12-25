@@ -1,3 +1,4 @@
 1798192565 INIT r12-ciproxy-job-d12-dis-main-88b4b398-p0
 1798192578 HB alive
 1798192578 CKPT setup: comms init, starting checkout and fetch snapshot 5df908e8b676
+1798192715 CKPT checkout of harness 30b6b8b2 done, starting side.sh main 0/6 snapshot 138ba1a17c15
