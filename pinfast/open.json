@@ -8,7 +8,8 @@
     "tests/config_flow_steps.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/manual_plan.py"
+    "tests/manual_plan.py",
+    "tests/optimality.py"
    ],
    "crash": {
     "tests/features_inputs.py": "TypeError: 'NoneType' object is not subscriptable",
@@ -41,7 +42,6 @@
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
-    "tests/optimality.py",
     "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
