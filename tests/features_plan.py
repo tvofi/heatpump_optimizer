@@ -11079,7 +11079,7 @@ def _cbs_loop(lowered, unpriced, space, score, work=0, full=None):
         fun, miss = fun if isinstance(fun, tuple) else (fun, 0.0)
         return SimpleNamespace(status="optimal", objective_value=fun, dhw_breach_cost=miss, unpriced_space=carried, power_schedule=sp, dhw_power_schedule=_cbs_hot, full_steps=full)
     ran, told, scores = [], iter(lowered), score if isinstance(score, list) else [score] * 3
-    me = SimpleNamespace(_evaluations=100, _tighten_buffer_caps=lambda *a, **k: next(told), model=SimpleNamespace(params=SimpleNamespace(max_electrical_power=5.0)))
+    me = SimpleNamespace(_evaluations=100, _dhw_requirement=None, _tighten_buffer_caps=lambda *a, **k: next(told), model=SimpleNamespace(params=SimpleNamespace(max_electrical_power=5.0)))
     with _sa_mk.patch.object(_cbs_dc, "cap_round", lambda *a: (ran.append(1), setattr(me, "_evaluations", me._evaluations + work), plan(scores[len(ran) - 1], unpriced, space))[2]):
         got = _PfOpt._repair_throttled_buffer_caps(me, None, None, plan(5.0, unpriced, space), np.full(4, 5.0), 0.25, np.ones(4), None, None, None)
     return len(ran), got.objective_value
@@ -11100,6 +11100,30 @@ R.check("on a combi store, whose plans pay for no refused heat, the lowest of an
         and _cbs_loop((True,) * 3, None, _cbs_sp, [4.0, 6.0, 7.0]) == (3, 7.0))
 R.check("no round of a serving arm's plan starts once the repair has spent 3.8 times the solve's evaluations; an ordinary plan's rounds go on",
         [_cbs_loop((True,) * 3, carried, _cbs_sp, 4.0, work)[0] for carried, work in (("plan", 189), ("plan", 190), ("plan", 380), (None, 380))] == [3, 2, 1, 3])
+
+
+def _cbs_refill(score, need=(40.0, 40.0, 40.0, 40.0, 40.0, 50.0, 50.0, 40.0), unpriced="plan", spent=0):
+    """``_refilled`` on a stub solve that scores ``score``: what ships, the starts it solved from, the state it leaves."""
+    opt = SimpleNamespace(_dhw_requirement=np.array(need), _space_avail="kept", _combi_dhw_fraction=1.0, _evaluations=100 + spent,
+                          config=SimpleNamespace(dt_hours=1.0), model=SimpleNamespace(params=SimpleNamespace(max_electrical_power=5.0)))
+    ran = []
+
+    def solve(starts, serve_from):
+        ran.append((starts[0].tolist(), serve_from is starts[0]))
+        opt._space_avail, opt._dhw_requirement = "new", "new need"
+        return SimpleNamespace(status="optimal", objective_value=score, dhw_breach_cost=1.0)
+    got = _dsp_om._refilled(opt, SimpleNamespace(status="optimal", objective_value=5.0, dhw_breach_cost=1.0, unpriced_space=unpriced,
+                                                 power_schedule=np.full(8, 2.0)), solve, 100)
+    return got.objective_value, ran, opt._space_avail
+
+
+_cbs_full = [([1.0, 1.0, 1.0, 5.0, 5.0, 1.0, 1.0, 1.0], True)]
+R.check("the serving arm solves once more from half its plan with full heat in the two hours before the hot-water need jumps up; the lower ships, and the plan kept leaves its own state",
+        _cbs_refill(4.0) == (4.0, _cbs_full, "new") and _cbs_refill(6.0) == (5.0, _cbs_full, "kept") and _cbs_refill(5.0) == (5.0, _cbs_full, "kept"),
+        repr((_cbs_refill(4.0), _cbs_refill(6.0))))
+R.check("null: no such solve for an ordinary plan, a need that never jumps up, or a repair whose work is spent",
+        [_cbs_refill(4.0, **k)[:2] for k in ({"unpriced": None}, {"need": np.arange(8.0, 0.0, -1.0)}, {"spent": 380})] == [(5.0, [])] * 3
+        and len(_cbs_refill(4.0, spent=379)[1]) == 1)
 R.check("the space solve prices the store's shortfall only where the plan it first shipped misses the hot water",
         [n > 0 for _, n in _cbs_got] == [False] * 6 + [True] * 2, repr([n for _, n in _cbs_got]))
 _cbs_cut = [_cbs_solve(*cell, rounds=4)[1] for cell in _cbs_cells[:3]]

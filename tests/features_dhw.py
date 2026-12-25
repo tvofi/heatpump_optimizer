@@ -847,6 +847,36 @@ _lim_drawn_tank = ThermalModel(ThermalParameters(**{**_aw_base, "dhw_legionella_
 R.check("a separate tank's charge reaches the cycle's 60 C beside a draw of 4 kW in the same step", abs(_lim_drawn_tank - 60.0) < 1e-9, repr(_lim_drawn_tank))
 
 
+def _lim_refill(prices, **house):
+    """One -8 C day of a combi store: the objective and the priced miss before and after the start that fills the store before
+    the hot-water windows, both of the same solve."""
+    params = ThermalParameters(
+        dhw_enabled=True, dhw_tank_volume=200.0, dhw_min_temp=40.0, dhw_windows=[(6.0, 9.0), (17.0, 22.0)], dhw_daily_consumption=150.0,
+        max_electrical_power=6.0, heat_loss_coefficient=0.2, **{**_aw_setups["combi store"], "dhw_setpoint": 55.0, **house})
+    seen, real = [], _lim_om._refilled
+
+    def refilled(opt, result, *a):
+        after = real(opt, result, *a)
+        seen.extend((p.objective_value, p.dhw_breach_cost) for p in (result, after))
+        return after
+    with _lim_mock.patch.object(_lim_om, "_refilled", refilled):
+        HeatPumpOptimizer(ThermalModel(params), OptimizationConfig()).optimize(inputs=SolveInputs(
+            state=ThermalState(room_temperature=21.0, slab_temperature=26.0, dhw_temperature=45.0, buffer_tank_temperature=45.0, outdoor_temperature=-8.0,
+                               dhw_hours_since_legionella=48.0),
+            forecast=ForecastSeries(prices=prices, outdoor_temps=np.full(96, -8.0), wind_speeds=np.zeros(96), precipitation=np.zeros(96), solar_radiation=np.zeros(96)),
+            start_time=datetime(2026, 1, 15, 6, 0)))
+    return seen
+
+
+_lim_night = np.where(np.arange(96) < 32, 0.8, 1.6)
+_lim_re = [_lim_refill(_lim_night, dhw_setpoint=65.0), _lim_refill(np.ones(96), two_zone_enabled=True), _lim_refill(_lim_night, pump_max_outlet_c=55.0)]
+R.check(
+    "a combi store's plan that holds the store warm between two windows gives way to one that lets it cool and fills it before the second: "
+    "of three houses none is dearer for it, missed hot water priced in, and at least one is cheaper by more than 5",
+    all(len(v) == 2 and sum(v[1]) <= sum(v[0]) + 1e-9 for v in _lim_re) and any(sum(v[0]) - sum(v[1]) > 5.0 for v in _lim_re), repr(_lim_re),
+)
+
+
 def _lim_held(needs, dhw, tanks, floor=0.6):
     """``_held_at_limit`` on walks that answer ``tanks`` one after the other, the last one again, under ``needs``, where a cycle goes to 60 C."""
     opt = HeatPumpOptimizer(ThermalModel(ThermalParameters(**{**_aw_base, **_aw_setups["combi store"], **_lim_cycle}, min_electrical_power=floor)), OptimizationConfig())

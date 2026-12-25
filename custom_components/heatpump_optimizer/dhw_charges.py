@@ -438,6 +438,25 @@ def off_after_charges(space: Any, charges: Any, lows: Any = 0.0) -> np.ndarray |
     return None if np.allclose(quiet, space, rtol=0.0, atol=1e-3) else quiet
 
 
+FILL_LEAD_HOURS = 2.0  #: hours of full space heat before a hot-water window in ``filled_before`` it
+
+
+def filled_before(space: Any, need: Any, top: float, dt: float) -> np.ndarray | None:
+    """Half of ``space``, but ``top`` in the ``FILL_LEAD_HOURS`` before each step the requirement ``need`` jumps up at.
+    ``None`` where it never does.
+
+    The solve that prices missed hot water goes down from the space plan it is given to the nearest plan no small
+    move improves, and one that lets a combi store cool between two windows and fills it just before the second is
+    far from one that holds it warm. This is the start that reaches the first kind.
+    """
+    opens = np.flatnonzero(np.diff(np.asarray(need, dtype=float)) > 1.0) + 1
+    if not len(opens):
+        return None
+    steps, lead = np.arange(len(space)), round(FILL_LEAD_HOURS / dt)
+    filling = np.any([(steps >= at - lead) & (steps < at) for at in opens], axis=0)
+    return np.where(filling, top, 0.5 * np.asarray(space, dtype=float))
+
+
 def descend_quietened(descend: Callable[[list[np.ndarray]], Any], starts: list[np.ndarray], charges: np.ndarray, lows: Any) -> Any:
     """``descend``'s result from ``starts``, or the lower one it finds from that result ``off_after_charges``."""
     res = descend(starts)

@@ -65,7 +65,7 @@ from .const import (
 )
 from .batchmath import row_sums
 from .zone_groups import sum_groups
-from .dhw_charges import ChargeRuns, descend_quietened, known_build, repair_caps
+from .dhw_charges import CAP_REPAIR_WORK, ChargeRuns, descend_quietened, filled_before, known_build, repair_caps
 from .dhw_planner import DhwPlanner, hot_water_breach_cost, hot_water_gaps, shortfall_price
 from .drift import utc_step_starts
 from .ledger import savings_pct
@@ -2080,6 +2080,20 @@ def _shipped_arm(opt: HeatPumpOptimizer, through: Callable[..., Any], branch: bo
     if shipped is not lowest:
         shipped.unpriced = lowest.space
     return shipped
+
+
+def _refilled(opt: HeatPumpOptimizer, result: OptimizationResult, solve: Callable[..., OptimizationResult], solved: int) -> OptimizationResult:
+    """``result``, or the lower plan the serving arm finds from it ``filled_before`` the windows: after every repair round,
+    so no plan is lost to it. Only where the serving arm made ``result`` and the repair, begun after ``solved``
+    evaluations, has work left (``CAP_REPAIR_WORK``)."""
+    if result.unpriced_space is None or opt._dhw_requirement is None or opt._evaluations - solved >= CAP_REPAIR_WORK * solved:
+        return result
+    kept = _arm_state(opt)
+    filled = filled_before(result.power_schedule, opt._dhw_requirement, opt.model.params.max_electrical_power, opt.config.dt_hours)
+    if filled is not None and (shipped := _better_objective(result, solve((filled,), serve_from=filled))) is not result:
+        return shipped
+    _arm_state(opt, kept)
+    return result
 
 
 def _walked_breach(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, space: Any, dhw: Any, requirement: Any) -> float:
@@ -5374,13 +5388,15 @@ class HeatPumpOptimizer:
         valve_targets: np.ndarray | None,
         solve: Callable[..., OptimizationResult],
     ) -> OptimizationResult:
-        """Re-solve after lowering ceilings where the tank clamp refused heat (``dhw_charges.repair_caps``)."""
-        return repair_caps(
+        """Re-solve after lowering ceilings where the tank clamp refused heat (``dhw_charges.repair_caps``), then from a store
+        filled before the windows (:func:`_refilled`)."""
+        solved = self._evaluations
+        return _refilled(self, repair_caps(
             result, _SAFETY_REPAIR_ROUNDS, partial(
                 self._tighten_buffer_caps, weather, initial_state, power_caps=power_caps, dt=dt, valve_targets=valve_targets, step_hours=step_hours),
             lambda plan: _cap_tighten_starts(
                 np.asarray(plan.power_schedule, dtype=float), power_caps, prices, dt, self.model.params.max_electrical_power),
-            solve, _better_objective, lambda: self._evaluations)
+            solve, _better_objective, lambda: self._evaluations), solve, solved)
 
     def _safety_release_steps(
         self,
