@@ -1,0 +1,3 @@
+
+[notice] A new release of pip is available: 26.2.1 -> 26.3.1
+[notice] To update, run: /home/user/heatpump_optimizer/.venv-typing/bin/python -m pip install --upgrade pip
