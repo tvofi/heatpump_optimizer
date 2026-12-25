@@ -82,7 +82,7 @@ expected scripts:
 074-Show-the-seat-generation-token-and-session-lock-refusing-their-own-fix rc=0 seconds=7
 075-Show-the-proof-watcher-refusing-its-own-fixtures rc=0 seconds=0
 076-Show-the-ref-pruner-refusing-its-own-fixtures rc=0 seconds=2
-077-Show-the-round-closeout-refusing-its-own-fixtures NOT RUN YET
+077-Show-the-round-closeout-refusing-its-own-fixtures rc=0 seconds=1
 078-Show-the-programme-pulse-refusing-its-own-fixtures NOT RUN YET
 079-Show-the-record-row-generator-refusing-its-own-fixtures NOT RUN YET
 080-Show-the-workflow-read-runner-refusing-its-own-fixtures NOT RUN YET
