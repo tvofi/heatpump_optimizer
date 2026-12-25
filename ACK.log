@@ -1,1 +1,2 @@
 ack 1 1798222039 NOTE The requester waits for partial results and none is on GitHub: push d2_late/out as it stands now to your result ref (RESULT.md ending VERDICT: INCOMPLETE; say what the first command printed and its rc), then push again after each finished arm. Do not stop or restart the running command.
+ack 2 1798222415 STOP the requester has read what it needs; publish nothing further and end.
