@@ -1,0 +1,4 @@
+{"row": "two 12 50 flat", "v": 0, "cpu": 5.86, "evals": 536, "bill": 25.993, "over": 0.0, "under": 0.0, "missed": 0.0, "price": 64.45, "hold": 0}
+{"row": "two 12 50 flat", "v": 1, "cpu": 6.68, "evals": 668, "bill": 25.99, "over": 0.0, "under": 0.0, "missed": 0.0, "price": 64.449, "hold": 0}
+{"row": "two 12 50 flat", "v": 2, "cpu": 6.9, "evals": 759, "bill": 25.99, "over": 0.0, "under": 0.0, "missed": 0.0, "price": 64.449, "hold": 0}
+{"row": "two 12 55 flat", "v": 0, "cpu": 4.32, "evals": 452, "bill": 22.756, "over": 0.0, "under": 0.0, "missed": 0.0, "price": 61.89, "hold": 0}
