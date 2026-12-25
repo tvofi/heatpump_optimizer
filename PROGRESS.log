@@ -12,3 +12,4 @@
 1798161501 HB alive
 1798161508 INBOX acked through 2
 1798161782 CKPT STOP received from orchestrator; pinfast run left to publish what it has snapshot da5c8e367390
+1798165067 DONE STOPPED by orchestrator (CMD 2); pinfast run still in progress at 02:17 UTC, published ref ciproxy/pinfast-cs1-5f298b3f-s2 at a8ae99f2c71260cbdfc05f16bbdc18c4d34dc36d; sites left open, not verdicted here
