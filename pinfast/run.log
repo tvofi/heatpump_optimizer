@@ -55,3 +55,5 @@
 02:06:53 KILLED custom_components/heatpump_optimizer/coordinator.py:1181 CMP_BOUND by tests/features_model.py (100s): ... nine minutes and 1.5 h themselves are samples, a zero-length gap replays nothing
 02:06:53 KILLED custom_components/heatpump_optimizer/coordinator.py:1181 CMP_BOUND by tests/features_model.py (101s): ... nine minutes and 1.5 h themselves are samples, a zero-length gap replays nothing
 02:07:23 crash only custom_components/heatpump_optimizer/coordinator.py:8192 GUARD_OFF under tests/features_model.py: NameError: name 'reading' is not defined
+02:08:09 KILLED custom_components/heatpump_optimizer/fabric_learning.py:308 CONST by tests/features_model.py (95s): ... in calm weather (2 K spread) too, on 0.1 degC readings and on 0.1 degC white noise, within the accepted 0.15 and under 0.05 (+0.58 for the noise before; the
+02:08:21 KILLED custom_components/heatpump_optimizer/fabric_learning.py:348 GUARD_OFF by tests/features_model.py (98s): ... 191 samples are too few and 192 are enough, 1.99 K^2 within the hours too little and 2.0 enough
