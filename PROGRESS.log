@@ -203,3 +203,4 @@
 1798227451 CKPT selftests finished: VERDICT FAIL snapshot c64f7bb3ba0f
 1798227465 HB waits for done-never-extract
 1798227554 CKPT selftests published: VERDICT FAIL (5 red; batch note corrected) snapshot c386dcd74260
+1798227557 DONE finished: VERDICT FAIL on ciproxy/tb15-selftests
