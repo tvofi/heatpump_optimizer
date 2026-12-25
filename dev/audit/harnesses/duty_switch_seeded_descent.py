@@ -21,8 +21,23 @@ import os
 import sys
 from unittest import mock
 
-os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
-sys.path[:0] = [os.path.join(os.path.dirname(__file__), "..", "..", "..", p) for p in ("tests", "custom_components")]
+
+def repo_root(start):
+    """The directory holding custom_components/heatpump_optimizer/manifest.json."""
+    from pathlib import Path
+    here = Path(start).resolve()
+    if here.is_file():
+        here = here.parent
+    marker = Path("custom_components") / "heatpump_optimizer" / "manifest.json"
+    for cand in (here, *here.parents):
+        if (cand / marker).is_file():
+            return cand
+    raise RuntimeError(f"no repository root above {start}")
+
+
+for _pin in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    os.environ.setdefault(_pin, "1")
+sys.path[:0] = [str(repo_root(__file__) / p) for p in ("tests", "custom_components")]
 
 import golden  # noqa: E402
 import numpy as np  # noqa: E402
@@ -35,24 +50,30 @@ DAYS = [(two, prices, weather)
         for two in (True, False)]
 
 
-def seeded(opt, rescope, scope, headroom, starts, dhw_plan, arm=om._BOTH, memo=None):
+def seeded(opt, rescope, scope, headroom, starts, dhw_plan, arm=om._BOTH, memo=None, quieten=False):
     """``_relaxed_plans`` with the unpriced descent of a cold solve started from two points."""
+    def descend(at, begin, descent):
+        if not quieten:
+            return om._descend(opt, at, begin, dhw_plan, descent, memo)
+        return om.descend_quietened(
+            lambda x: om._descend(opt, at, x, dhw_plan, descent, memo), begin, dhw_plan, om._lower_bound_start(at[0]))
+
     priced = opt.config.start_price > 0 and om._priced_stops(opt) is not None
     cold = len(starts) > 2
     relaxed = None
     if arm != om._UNPRICED or not priced or cold:
-        relaxed = om._descend(opt, scope, starts, dhw_plan, om._RELAXED, memo)
+        relaxed = descend(scope, starts, om._RELAXED)
     res, plans = None, []
     if arm != om._UNPRICED or not priced:
         res = relaxed
-        plans.append(np.clip(res.x, 0.0, headroom))
+        plans.append(np.clip(om._committed_ends(opt, res), 0.0, headroom))
     if arm != om._OPERAND and priced:
         room, free = rescope(None)
         free_starts = [np.minimum(x, room) for x in starts]
         if cold:
             free_starts = om._unique_starts([np.clip(relaxed.x, 0.0, room), free_starts[0]])
-        free_res = om._descend(opt, free, free_starts, dhw_plan, om._UNPRICED, memo)
-        plans.append(np.clip(free_res.x, 0.0, room))
+        free_res = descend(free, free_starts, om._UNPRICED)
+        plans.append(np.clip(om._committed_ends(opt, free_res), 0.0, room))
         res = free_res if res is None else res
     return res, plans
 

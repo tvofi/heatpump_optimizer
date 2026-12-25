@@ -4521,7 +4521,7 @@ def _p2_registry(sources):
                      "publishes the spec text and the per-window stats; no instant",
                  "coordinator.py::HeatPumpOptimizerCoordinator.configured_dhw_windows":
                      "formats the configured spec for display; no instant",
-                 "optimizer.py::_dhw_resolved_publish":
+                 "published_plan.py::_resolved_windows":
                      "formats the resolved day spec for the card; no instant",
              }),
         # D7-s3-04 (R11-SEAM-kernel-step): the heat that warms a litre of
@@ -5137,7 +5137,7 @@ _FW_DISPOSITIONS = {
         "publishes the per-window stats; no instant",
     "coordinator.py::HeatPumpOptimizerCoordinator.configured_dhw_windows -> format_windows":
         "formats the configured spec for display; no instant",
-    "optimizer.py::_dhw_resolved_publish -> format_resolved_day_spec":
+    "published_plan.py::_resolved_windows -> format_resolved_day_spec":
         "formats the resolved day spec for the card; no instant",
 }
 
