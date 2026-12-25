@@ -49,7 +49,7 @@ self-test review-strength-enumerator rc=0 (7 s, logs/040.log)
 self-test critical-path-and-flow rc=0 (1 s, logs/041.log)
 self-test body-patch rc=0 (43 s, logs/042.log)
 self-test regret-oracle rc=0 (51 s, logs/043.log)
-self-test self-tests-outside-seat: NOT RUN to its end yet: running for 9 min, last line: all passed
+self-test self-tests-outside-seat rc=0 (637 s, logs/044.log)
 self-test cloud-dispatcher: NOT RUN
 self-test cloud-relay: NOT RUN
 self-test obligations-ledger: NOT RUN
