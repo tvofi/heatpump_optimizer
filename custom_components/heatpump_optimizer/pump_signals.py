@@ -529,7 +529,8 @@ def read(
     still true, forever, so a mode entity that died while the pump was last
     seen cooling left space heating suppressed and the learners frozen with
     no recovery path a user could find. ``None`` means "not known", which is
-    treated as unbounded for callers that do not track it.
+    treated as unbounded for callers that do not track it. A negative age (the
+    read is stamped ahead of the clock) is unknowable, so expired.
 
     ``previous`` is last cycle's result, and only the electric-heat rising
     edge uses it -- see :func:`read_electric_heat`. Keyword-only and
@@ -568,7 +569,7 @@ def read(
         and mode_reading.problem in _UNREADABLE_PROBLEMS
         and (
             last_good_age_minutes is None
-            or last_good_age_minutes <= MODE_LAST_GOOD_MAX_AGE_MINUTES
+            or 0.0 <= last_good_age_minutes <= MODE_LAST_GOOD_MAX_AGE_MINUTES
         )
     ):
         capability = last_good

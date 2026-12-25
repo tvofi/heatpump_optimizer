@@ -51998,6 +51998,7 @@ _R11_CL_REGISTRY = {
     ('heat_energy.py', 'ModeDwell.unseen_within'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', '_after'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', '_hours'): ('non_parameter', _R11_CL_WHY["split"]),
+    ('heat_energy.py', '_set_back'): ('non_parameter', 'pure comparison of two clock instants; folds nothing into a learner'),
     ('heat_energy.py', 'attribution'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'close_after_h'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'close_span'): ('routed', (('heat_energy.py', 'span_heat'),), "closes the span through span_heat's hot-water refusal"),

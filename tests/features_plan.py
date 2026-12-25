@@ -10425,6 +10425,95 @@ _pf_re = _pf_ro.model.simulate_trajectory(_pf_rs, _pf_rk, _pf_rx)
 R.check("D2-s2-04: the ceiling repair cuts a refusing step to the power that just fills the tank to the outlet",
         _pf_rc and 0.0 < _pf_rk[0] < 5.0 and abs(float(_pf_re[4][-1]) - _PF_OUTLET) < 0.1, f"{_pf_rk} {float(_pf_re[4][-1])}")
 
+R.section("Away: a return time is read on the home's own clock")
+
+from zoneinfo import ZoneInfo as _az_zone  # noqa: E402
+
+from heatpump_optimizer import away as _az_away  # noqa: E402
+
+_az_opt = _DspCfg(comfort_temp_day=21.0, comfort_temp_night=19.5, day_start_hour=7, day_end_hour=22)
+_az_return = datetime(2026, 1, 14, 6, 30, tzinfo=UTC)
+
+
+def _az_target(zone):
+    """The comfort target at 06:30Z with the home in ``zone``; the stub's zone is restored."""
+    was = _sa_dt.DEFAULT_TIME_ZONE
+    _sa_dt.DEFAULT_TIME_ZONE = zone
+    try:
+        return _az_away.comfort_lookup(_az_opt, FakeHass(), None, _az_return)(_az_return)
+    finally:
+        _sa_dt.DEFAULT_TIME_ZONE = was
+
+
+_az_read = (_az_target(_az_zone("Europe/Stockholm")), _az_target(_sa_dt.DEFAULT_TIME_ZONE))
+R.check("a return at 06:30Z to a home in Stockholm, 07:30 there, gets the day comfort; in UTC it is still night",
+        _az_read == (21.0, 19.5), f"{_az_read}")
+
+R.section("D15-F4: the duty ledger's idle step is inside the pump-duty store's declaration")
+from datetime import datetime as _id_dt, timedelta as _id_td, timezone as _id_tz  # noqa: E402
+from types import SimpleNamespace as _id_ns  # noqa: E402
+
+from heatpump_optimizer import duty_ledger as _id_dl, store as _id_store  # noqa: E402
+from heatpump_optimizer.arbiter_record import ArbiterState as _id_State  # noqa: E402
+from heatpump_optimizer.plan_step import PLAN_STEP_MINUTES as _id_STEP  # noqa: E402
+
+
+def _id_off(duty):
+    """The paths off the declaration in a row ``duty_ledger.observe`` closed for a step planned ``duty``."""
+    held, inp = _id_State(), _id_ns(state=_id_ns(dhw_temperature=45.0), plan=object())
+    for n in range(2):
+        closed = _id_dl.observe(held, inp, duty, _id_dt(2026, 1, 5, 6, tzinfo=_id_tz.utc) + n * _id_td(minutes=_id_STEP),
+                                ran=False, dhw_mode=False, dhw_echo=False, start_below=None, faulted=False)
+    return closed["planned"], _id_store.off_domain("heatpump_optimizer_e_pump_duty", {"log": [closed]})
+
+
+_id_got = {duty: _id_off(duty) for duty in ("idle", "dhw", "space", "both", None, "cooling")}
+R.check("a closed row planned idle names no path off the store's declaration",
+        _id_got["idle"] == ("idle", []), f"{_id_got['idle']}")
+R.check("... null control: dhw, space, both and no plan are inside too, and an undeclared duty stays outside",
+        all(_id_got[d] == (d, []) for d in ("dhw", "space", "both", None))
+        and _id_got["cooling"] == ("cooling", ["log/0/planned"]), f"{_id_got}")
+
+R.section("A learner replay Home Assistant's stop broke is no fault")
+import asyncio as _rs_asyncio  # noqa: E402
+import logging as _rs_logging  # noqa: E402
+from datetime import datetime as _rs_dt, timedelta as _rs_td, timezone as _rs_tz  # noqa: E402
+from unittest import mock as _rs_mock  # noqa: E402
+
+from harness import FakeEntry as _rs_Entry  # noqa: E402
+
+from heatpump_optimizer import coordinator as _rs_cm, solve_gate as _rs_sg  # noqa: E402
+from heatpump_optimizer.worker_pipe import ProcessWorkerUnavailable as _rs_Unavailable  # noqa: E402
+
+
+def _rs_warnings(stopping):
+    """What ``_replay_interval`` answers, and the WARNING records, when the worker's pipe is closed under it."""
+    coord, records = Coord(FakeHass(), _rs_Entry(data={})), []
+    coord.hass.data[_rs_sg.WORKER_STOPPING] = stopping
+    start = _rs_dt(2026, 1, 5, 6, tzinfo=_rs_tz.utc)
+    interval = _rs_cm.FabricInterval(coord._ctx._current_state, start, start + _rs_td(minutes=30), 0.5, 1.0)
+
+    async def _dead(*_a):  # the worker, and without the mark the executor it degrades to
+        raise _rs_Unavailable("process worker exited rc=None: write to closed file")
+    coord.hass.async_add_executor_job = _dead
+
+    handler = _rs_logging.Handler(_rs_logging.WARNING)
+    handler.emit = lambda record: records.append(record.getMessage())
+    _rs_logging.getLogger("heatpump_optimizer").addHandler(handler)
+    try:
+        with _rs_mock.patch.object(_rs_cm, "_await_process", _dead):
+            got = [_rs_asyncio.run(_rs_cm._replay_interval(coord, interval, "House", None)) for _ in range(2)]
+    finally:
+        _rs_logging.getLogger("heatpump_optimizer").removeHandler(handler)
+    return got, records
+
+
+_rs_stop, _rs_run = _rs_warnings(True), _rs_warnings(False)
+R.check("with the stop's mark set a replay the closed pipe broke logs nothing", _rs_stop == ([None, None], []), f"{_rs_stop}")
+R.check("... null control: without the mark the same failure warns once over two replays",
+        _rs_run == ([None, None], ["House learning simulation failed: process worker exited rc=None: write to closed file"]),
+        f"{_rs_run}")
+
 R.section("R12-MOVE-M2: the solved half of the payload is built outside the coordinator")
 import os as _pub_os  # noqa: E402
 import subprocess as _pub_sub  # noqa: E402

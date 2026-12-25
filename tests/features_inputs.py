@@ -6641,4 +6641,225 @@ R.check("the meter is heard once however often it is attached, and a released en
         and not any("cycle_draw" in a.__module__ for a in _cd_left),
         f"{len(_cd_listening)} {len(_cd_twice)} {[a.__module__ for a in _cd_left]}")
 
+R.section("a clock set back mid span: the heat meter, the cycle's reads and the dwell")
+from types import SimpleNamespace as _SbNs  # noqa: E402
+from zoneinfo import ZoneInfo as _SbZone  # noqa: E402
+
+_SB_KW, _SB_ELEC_KW, _SB_T0 = 4.0, 1.25, datetime(2026, 2, 1, 12, 0, tzinfo=timezone.utc)
+
+
+def _sb_run(back_at=None, start=_SB_T0, zone=timezone.utc, back_h=1.0, cycles=16, unread=(), duty=None):
+    """Constant heat and power read every 30 min; from cycle ``back_at`` the clock reads ``back_h`` early."""
+    m, out = heat_energy.HeatEnergyMeter(), []
+    for k in range(cycles):
+        off = back_h if back_at is not None and k >= back_at else 0.0
+        at = (start + timedelta(hours=0.5 * k - off)).astimezone(zone)
+        heat = _SbNs(ok=k not in unread, value=100.0 + _SB_KW * 0.5 * k, entity_id="sensor.heat")
+        m.observe_cycle(at, replace(PumpSignals(), duty=duty), heat, 50.0 + _SB_ELEC_KW * 0.5 * k, 30.0, _CS_BOUNDS,
+                        _SbNs(max_electrical_power=10.0, cop_nominal_floored=3.0), sees_dhw=True)
+        e = m.closed
+        step = m.dhw_heat_step((0.0, 1.0))
+        row = _SbNs(span=None if e is None else (round(e.hours, 3), e.heat_kwh, e.elec_kwh), refusal=m.refusal,
+                    dhw=None if e is None else e.dhw_kwh, with_power=m.cycle_elec_kwh(3.0), no_power=m.cycle_elec_kwh(None),
+                    step=None if step is None else (step.dhw_kwh, step.hours), turned=m.span_turned)
+        ev = m.settle({"cop": True}, (2.0, 0.0), ("state", at))
+        row.plan = None if ev is None else ev.plan_kwh
+        out.append(row)
+    return out
+
+
+def _sb_kw(rows):
+    return [round(r.span[1] / r.span[0], 2) for r in rows if r.span]
+
+
+_sb_plain = _sb_run()
+_sb_close = next(i for i, r in enumerate(_sb_plain) if r.span)
+_sb_wrong = {b: (kw, [r.span for r in rows if r.span]) for b in range(2, 14)
+             if (kw := _sb_kw(rows := _sb_run(b))) and set(kw) != {_SB_KW}}
+R.check("a clock set back an hour, at any cycle, leaves every closed span at the pump's 4 kW",
+        not _sb_wrong, repr(dict(list(_sb_wrong.items())[:2])))
+_sb_back = _sb_run(_sb_close + 2)
+_sb_at = _sb_back[_sb_close + 2]
+R.check("the span open at the set-back is refused once, with no span closed, and the next one closes",
+        _sb_at.span is None and _sb_at.refusal == heat_energy.SPAN_REFUSED_LONG and _sb_at.turned
+        and [r.refusal for r in _sb_back if r.refusal] == [heat_energy.SPAN_REFUSED_LONG]
+        and len(_sb_kw(_sb_back[_sb_close + 3:])) >= 2, f"{_sb_at.span} {_sb_at.refusal} {_sb_kw(_sb_back)}")
+R.check("the reversed cycle books the electric counter's step, not negative power times hours",
+        _sb_at.with_power == _sb_at.no_power == _SB_ELEC_KW * 0.5, f"{_sb_at.with_power} {_sb_at.no_power}")
+R.check("the reversed cycle has no hot-water heat step, and the next cycle has one again",
+        _sb_at.step is None and _sb_back[_sb_close + 3].step == (_SB_KW * 0.5, 0.5),
+        f"{_sb_at.step} next {_sb_back[_sb_close + 3].step}")
+_sb_asked = _sb_back[_sb_close + 2].plan
+R.check("the reversed cycle adds no commanded energy to the refused span",
+        _sb_asked is not None and _sb_asked[0] == 2.0 * 0.5, repr(_sb_asked))
+R.check("every span closed after it carries the electric counter's figure from the same instants",
+        [r.span[2] for r in _sb_back[_sb_close + 3:] if r.span]
+        == [_SB_ELEC_KW * r.span[0] for r in _sb_back[_sb_close + 3:] if r.span],
+        str([r.span for r in _sb_back if r.span]))
+_sb_tap = _sb_run(_sb_close + 2, duty="dhw")[_sb_close + 3:]
+R.check("and the hot water of its own steps alone, none carried over from the refused span",
+        [r.dhw for r in _sb_tap if r.span] == [r.span[1] for r in _sb_tap if r.span]
+        and any(r.span for r in _sb_tap), str([(r.dhw, r.span) for r in _sb_tap if r.span]))
+_sb_bare = heat_energy.HeatEnergyMeter()
+for _sb_h in (1.0, 0.0):
+    _sb_bare.observe_counters(_SB_T0 + timedelta(hours=_sb_h), None, None, configured=False, cadence_h=0.5,
+                              bounds_h=_CS_BOUNDS, max_heat_kw=30.0)
+R.check("a set-back with no span open refuses nothing", _sb_bare.refusal is None, str(_sb_bare.refusal))
+_sb_gap = _sb_run(_sb_close + 2, unread=(_sb_close + 2,))
+R.check("unread at the set-back, the span is still refused and the next one opens on the new clock",
+        _sb_gap[_sb_close + 2].refusal == heat_energy.SPAN_REFUSED_LONG and set(_sb_kw(_sb_gap)) == {_SB_KW},
+        f"{_sb_gap[_sb_close + 2].refusal} {[r.span for r in _sb_gap if r.span]}")
+_sb_late = _sb_run(_sb_close + 4, unread=range(_sb_close + 2, _sb_close + 5))
+R.check("unread since before the set-back, the counters still drop the span: every closed span is at 4 kW",
+        _sb_late[_sb_close + 4].refusal == heat_energy.SPAN_REFUSED_LONG and set(_sb_kw(_sb_late)) == {_SB_KW}
+        and all(r.span[2] in (None, _SB_ELEC_KW * r.span[0]) for r in _sb_late if r.span),
+        f"{_sb_late[_sb_close + 4].refusal} {[r.span for r in _sb_late if r.span]}")
+_sb_hidden = _sb_run(_sb_close + 2, back_h=0.4)
+R.check("stated limit: a set-back under the cadence leaves the instants in order and is not seen",
+        not any(r.refusal for r in _sb_hidden), str([r.refusal for r in _sb_hidden]))
+_sb_st = _SbZone("Europe/Stockholm")
+_sb_dst = _sb_run(start=datetime(2026, 10, 25, 0, 0, tzinfo=timezone.utc), zone=_sb_st)
+R.check("null: the autumn DST wall clock going back is no set-back, and without one nothing changes",
+        _sb_dst == _sb_plain and not any(r.refusal for r in _sb_plain) and set(_sb_kw(_sb_plain)) == {_SB_KW},
+        f"{_sb_kw(_sb_dst)} {_sb_kw(_sb_plain)}")
+_sb_same = heat_energy.HeatEnergyMeter()
+for _sb_e in (50.0, 50.5):
+    _sb_same.observe_counters(_SB_T0, 100.0, _sb_e, configured=True, cadence_h=0.5,
+                              bounds_h=_CS_BOUNDS, max_heat_kw=30.0)
+R.check("two reads at one instant are no set-back: the span stays open and the power reading books 0 kWh",
+        _sb_same.refusal is None and not _sb_same.span_turned and _sb_same.cycle_elec_kwh(3.0) == 0.0,
+        f"{_sb_same.refusal} {_sb_same.cycle_elec_kwh(3.0)}")
+
+
+def _sb_dwell(*reads):
+    d = heat_energy.ModeDwell()
+    for mins, duty in reads:
+        d.observe(_SB_T0 + timedelta(minutes=mins), duty, None)
+    return d
+
+
+_sb_d = _sb_dwell((0, heat_energy.SPACE), (30, heat_energy.SPACE), (60, heat_energy.DHW),
+                  (90, heat_energy.DHW), (30, heat_energy.SPACE), (60, heat_energy.SPACE))
+_sb_got = _sb_d.shares(_SB_T0 + timedelta(minutes=30), _SB_T0 + timedelta(minutes=60))
+R.check("duty read before a set-back does not weigh the windows after it",
+        _sb_got == (0.5, 0.0) and all(s.start <= _SB_T0 + timedelta(minutes=60) for s in _sb_d.segments),
+        f"{_sb_got} {_sb_d.segments}")
+_sb_d = _sb_dwell((0, heat_energy.SPACE), (30, heat_energy.SPACE), (30, heat_energy.SPACE))
+_sb_got = _sb_d.shares(_SB_T0, _SB_T0 + timedelta(minutes=30))
+R.check("null: two duty reads at one instant keep the history", _sb_got == (0.5, 0.0), f"{_sb_got}")
+
+
+R.section("a clock set back: the last good pump mode's age is unknowable")
+from heatpump_optimizer import pump_signals as _sb_ps  # noqa: E402
+
+
+def _sb_mode(age):
+    cfg = {_in_const.CONF_HEAT_PUMP_MODE_ENTITY: "select.mode"}
+    got = _sb_ps.read(_InReader(FakeHass({}), cfg, now=lambda: _SB_T0), last_good=pump_mode.MODES["heat"],
+                      last_good_age_minutes=age)
+    return got.mode_source
+
+
+_sb_limit = _in_const.MODE_LAST_GOOD_MAX_AGE_MINUTES
+_sb_got = [_sb_mode(a) for a in (-1.0, 0.0, _sb_limit, _sb_limit + 1, None)]
+R.check("a negative age is expired; 0 and the limit are the last good mode, past it expired, None as before",
+        _sb_got == ["expired", "last_good", "last_good", "expired", "last_good"], str(_sb_got))
+
+
+R.section("a clock set back past a disinfection stamp: the guard re-anchors it once")
+import asyncio as _sb_asyncio  # noqa: E402
+import logging  # noqa: E402
+import json as _sb_json  # noqa: E402
+from homeassistant.helpers import storage as _sb_storage  # noqa: E402
+
+
+def _sb_guard(last, attempt=None, days=8):
+    """The guard after ``days`` of hourly cycles, with these stamps as offsets from the clock."""
+    _wp_dt.freeze(_SB_T0 - timedelta(days=30))  # the load's own first save, told apart from a re-anchor's
+    c = _t2_coord(**{_in_const.CONF_DHW_TANK_VOLUME: 180.0, _in_const.CONF_DHW_TEMP_ENTITY: "sensor.tank"})
+    c._thermal_params.dhw_legionella_enabled = True
+    c._thermal_params.dhw_legionella_interval_days = 7.0
+    g = c._legionella
+    saves, save = [], g.async_save
+
+    async def counted():
+        saves.append(1)
+        await save()
+
+    reader = _InReader(FakeHass({}), {}, now=_wp_dt.now)
+    seen = []
+
+    async def run():
+        await g.async_load()
+        g.async_save = counted
+        g.last_cycle = _SB_T0 + last
+        g.attempt = None if attempt is None else _SB_T0 + attempt
+        for hour in range(days * 24 + 1):
+            _wp_dt.freeze(_SB_T0 + timedelta(hours=hour))
+            seen.append(await g.async_observe(None, reader))
+
+    try:
+        _sb_asyncio.run(run())
+        stored = _sb_json.loads(_sb_storage._DISK.get(g.store._key, "{}"))
+        return _SbNs(seen=seen, due=g.due_in_hours(), last=g.last_cycle, attempt=g.attempt,
+                     stored=stored.get("last_cycle"), saves=len(saves))
+    finally:
+        _wp_dt.freeze(None)
+        _sb_storage._DISK.clear()
+
+
+_sb_g = _sb_guard(timedelta(days=400))
+R.check("a completion stamped 400 days ahead counts from the first cycle and falls due after one interval",
+        _sb_g.seen[0] == 0.0 and _sb_g.seen[-1] == 192.0 and _sb_g.due == -24.0,
+        f"hours_since {_sb_g.seen[0]} .. {_sb_g.seen[-1]}, due in {_sb_g.due}")
+R.check("and the re-anchored stamp is saved, once",
+        _sb_g.saves == 1 and _sb_g.stored is not None and datetime.fromisoformat(_sb_g.stored) == _SB_T0, f"{_sb_g.stored}")
+_sb_g = _sb_guard(timedelta(days=-1))
+R.check("null: a stamp in the past counts as it did, and is not rewritten",
+        _sb_g.seen[0] == 24.0 and _sb_g.seen[-1] == 216.0 and _sb_g.last == _SB_T0 - timedelta(days=1) and _sb_g.saves == 0,
+        f"{_sb_g.seen[0]} .. {_sb_g.seen[-1]} {_sb_g.last}")
+_sb_g = _sb_guard(timedelta(days=390), timedelta(days=400), days=1)
+R.check("completion and attempt both ahead both become now: the countdown restarts, due one interval later at the latest",
+        _sb_g.seen[0] == 0.0 and _sb_g.seen[-1] == 24.0 and _sb_g.attempt == _SB_T0 == _sb_g.last,
+        f"{_sb_g.seen[0]} .. {_sb_g.seen[-1]} {_sb_g.last} {_sb_g.attempt}")
+_sb_g = _sb_guard(timedelta(days=-10), timedelta(days=400), days=1)
+R.check("an attempt alone ahead is re-anchored; the completion behind the clock stays",
+        _sb_g.attempt == _SB_T0 and _sb_g.last == _SB_T0 - timedelta(days=10) and _sb_g.seen[-1] == 168.0,
+        f"{_sb_g.attempt} {_sb_g.last} {_sb_g.seen[-1]}")
+
+def _sb_short(probe, below=None, said=None):
+    """What a commanded boost that closed short records; ``below`` the target sets its peak, else 50.0."""
+    _wp_dt.freeze(_SB_T0)
+    extra = {_in_const.CONF_DHW_TEMP_ENTITY: "sensor.tank"} if probe else {}
+    c = _t2_coord(**{_in_const.CONF_DHW_TANK_VOLUME: 180.0}, **extra)
+    c._thermal_params.dhw_legionella_enabled = True
+    g = c._legionella
+    target = float(c._thermal_params.dhw_legionella_temp)
+    peak = 50.0 if below is None else None if below == "unread" else target - below
+    g.boost_active, g.boost_started, g.boost_peak = True, _SB_T0 - timedelta(hours=1), peak
+    told, log = [], logging.getLogger(type(g).__module__)
+    handler = logging.Handler()
+    handler.emit = told.append
+    log.addHandler(handler)
+    try:
+        _sb_asyncio.run(g.async_track_cycle(None))
+        if said is not None:
+            said.extend(r.getMessage() for r in told if r.levelno >= logging.WARNING)
+        return g.attempt, g.attempt_peak, sum(r.levelno >= logging.WARNING for r in told)
+    finally:
+        log.removeHandler(handler)
+        _wp_dt.freeze(None)
+        _sb_storage._DISK.clear()
+
+
+_sb_got = [_sb_short(True), _sb_short(False)]
+R.check("a boost closed short is an attempt at now, told once, with its peak only where a probe read it",
+        _sb_got == [(_SB_T0, 50.0, 1), (_SB_T0, None, 1)], str(_sb_got))
+_sb_why = []
+for _sb_below in ("unread", 1.0, 1.5):
+    _sb_short(True, _sb_below, _sb_why)
+R.check("a probe's close says why: unread, at temperature within 1 K of the target, else short of it",
+        [next((w for w in ("no usable tank reading", "could not be confirmed", "not being disinfected") if w in m), m)
+         for m in _sb_why] == ["no usable tank reading", "could not be confirmed", "not being disinfected"], str(_sb_why))
+
 sys.exit(R.close("FEATURE CHECKS (inputs)"))

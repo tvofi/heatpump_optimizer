@@ -6884,22 +6884,27 @@ R.check(
     _r12_pr is not None and abs(_r12_sc - 1.25) < 0.01 and abs(float(np.mean(_r12_pr)) - 0.80) < 0.02,
     f"scale={_r12_sc:.4f} gains={None if _r12_pr is None else round(float(np.mean(_r12_pr)), 4)}",
 )
-_r12_own_n = _R12Owner()
-_r12_rng = np.random.default_rng(7)
-_r12_eps = _r12_rng.normal(0.0, 0.05, 1201)
-_r12_scn, _r12_prn = 1.0, None
-for _r12_k in range(1200):
-    _r12_dT = 20.0 + 6.0 * float(np.sin(2.0 * np.pi * _r12_k / 48.0))  # the true one; the fold is handed the reading's
-    _r12_h = _r12_k % 24
-    _r12_g_cur = _r12_prn[_r12_h] if _r12_prn is not None else _r12_p.internal_gains
-    _r12_resid = ((0.30 - _r12_g_cur) - (_r12_ua_true - _r12_p.heat_loss_coefficient * _r12_scn) * _r12_dT) * _r12_dt / _r12_p.room_thermal_mass + float(_r12_eps[_r12_k + 1] - _r12_eps[_r12_k])
-    _r12_resid += _r12_p.heat_loss_coefficient * _r12_scn * float(_r12_eps[_r12_k]) * _r12_dt / _r12_p.room_thermal_mass
-    _r12_dT += float(_r12_eps[_r12_k])
-    _r12_out = _r12_fl.fold_joint_heat_loss_and_gains(
-        _r12_fl.joint_gains_moments(_r12_own_n), _r12_scn, _r12_prn, _r12_p, _r12_t0 + timedelta(hours=_r12_h), _r12_resid, _r12_dT, _r12_dt
-    )
-    if _r12_out is not None:
-        _r12_scn, _r12_prn = _r12_out
+def _r12_noisy(running):
+    """(owner, scale, profile) after 1200 noisy folds; ``running`` dates step k at hour k, else at hour k % 24."""
+    own, rng = _R12Owner(), np.random.default_rng(7)
+    eps = rng.normal(0.0, 0.05, 1201)
+    scn, prn = 1.0, None
+    for k in range(1200):
+        dT = 20.0 + 6.0 * float(np.sin(2.0 * np.pi * k / 48.0))  # the true one; the fold is handed the reading's
+        h = k % 24
+        g_cur = prn[h] if prn is not None else _r12_p.internal_gains
+        resid = ((0.30 - g_cur) - (_r12_ua_true - _r12_p.heat_loss_coefficient * scn) * dT) * _r12_dt / _r12_p.room_thermal_mass + float(eps[k + 1] - eps[k])
+        resid += _r12_p.heat_loss_coefficient * scn * float(eps[k]) * _r12_dt / _r12_p.room_thermal_mass
+        dT += float(eps[k])
+        out = _r12_fl.fold_joint_heat_loss_and_gains(
+            _r12_fl.joint_gains_moments(own), scn, prn, _r12_p, _r12_t0 + timedelta(hours=k if running else h), resid, dT, _r12_dt
+        )
+        if out is not None:
+            scn, prn = out
+    return own, scn, prn
+
+
+_r12_own_n, _r12_scn, _r12_prn = _r12_noisy(running=True)
 _r12_fl.reset_joint_gains_moments(_r12_own)
 R.check(
     "#4554: reset_joint_gains_moments drops the owner entry from _JOINT_MOMENTS",
@@ -6907,10 +6912,55 @@ R.check(
     f"own={_r12_own in _r12_fl._JOINT_MOMENTS} other={_r12_own_n in _r12_fl._JOINT_MOMENTS}",
 )
 R.check(
-    "#4668: fold_joint_heat_loss_and_gains stays near 0.30 kW under 0.05 C white reading noise without clip bias",
+    "#4668: fold_joint_heat_loss_and_gains stays within 0.08 kW of 0.30 under 0.05 C white reading noise, every hour sampled",
     _r12_prn is not None and abs(float(np.mean(_r12_prn)) - 0.30) < 0.08 and abs(_r12_scn - 1.25) < 0.05,
     f"scale={_r12_scn:.4f} gains={None if _r12_prn is None else round(float(np.mean(_r12_prn)), 4)}",
 )
+# Dated within one day, the clock wraps and hour 0 is never sampled.
+_r12_own_w, _, _r12_prw = _r12_noisy(running=False)
+_r12_wn = _r12_fl.joint_gains_moments(_r12_own_w).solve()[2]
+_r12_on, _r12_off = (float(np.mean(np.array(_r12_prw)[m])) for m in (_r12_wn > 0.0, _r12_wn == 0.0))
+R.check(
+    "#4668: a never-sampled hour sits within 0.01 kW of the sampled hours' mean",
+    abs(_r12_off - _r12_on) < 0.01,
+    f"sampled={_r12_on:.4f} unsampled={_r12_off:.4f}",
+)
+
+
+# The level rule of the gains holds whatever zones the house has: each layout fits its own loss base and capacity.
+from dataclasses import replace as _r12_replace  # noqa: E402
+from heatpump_optimizer import zone_groups as _r12_zg  # noqa: E402
+
+_r12_layouts = {
+    "one zone": _r12_p,
+    "two zones": _r12_replace(_r12_p, two_zone_enabled=True),
+    "three zone groups": _r12_replace(_r12_p, zone_groups=tuple(
+        _r12_zg.ZoneGroupSpec(f"g{i}", f"g{i}", thermal_mass_kwh_per_k=2.0) for i in range(3))),
+}
+for _r12_name, _r12_lp in _r12_layouts.items():
+    _r12_bu, _r12_cap = _r12_fl.house_loss_terms(_r12_lp)
+    _r12_lown, _r12_rng = _R12Owner(), np.random.default_rng(7)
+    _r12_eps = _r12_rng.normal(0.0, 0.05, 1201)
+    _r12_lsc, _r12_lpr = 1.0, None
+    for _r12_k in range(1200):
+        _r12_dT = 20.0 + 6.0 * float(np.sin(2.0 * np.pi * _r12_k / 48.0))
+        _r12_h = _r12_k % 24
+        _r12_g_cur = _r12_lpr[_r12_h] if _r12_lpr is not None else _r12_lp.internal_gains
+        _r12_resid = (((0.30 - _r12_g_cur) - _r12_bu * (1.25 - _r12_lsc) * _r12_dT) * _r12_dt / _r12_cap
+                      + float(_r12_eps[_r12_k + 1] - _r12_eps[_r12_k])
+                      + _r12_bu * _r12_lsc * float(_r12_eps[_r12_k]) * _r12_dt / _r12_cap)
+        _r12_out = _r12_fl.fold_joint_heat_loss_and_gains(
+            _r12_fl.joint_gains_moments(_r12_lown), _r12_lsc, _r12_lpr, _r12_lp, _r12_t0 + timedelta(hours=_r12_h),
+            _r12_resid, _r12_dT + float(_r12_eps[_r12_k]), _r12_dt)
+        if _r12_out is not None:
+            _r12_lsc, _r12_lpr = _r12_out
+    _r12_fit = _r12_fl.joint_gains_moments(_r12_lown).solve()
+    _r12_seen = _r12_fit[2] > 0.0
+    _r12_gap = float(np.mean(np.array(_r12_lpr)[~_r12_seen]) - np.mean(np.array(_r12_lpr)[_r12_seen]))
+    R.check(
+        f"{_r12_name}: a never-sampled hour of the gains sits within 0.01 kW of the sampled hours' mean",
+        abs(_r12_gap) < 0.01 and (~_r12_seen).any(), f"gap={_r12_gap:.4f} unsampled={int((~_r12_seen).sum())}",
+    )
 
 
 # #4699: _held_equilibrium returns positive steady-state hold power for slab plants with zero 1-step room response.
@@ -11782,6 +11832,72 @@ R.check("D6-s1-88, driven: the last command of every experiment kind stands half
 _xi_30 = _xi_live(30, "finish")
 R.check("... null control, at 30 min nothing shortens", _xi_30[0] == {30.0} and _xi_30[1] == 0 and _xi_30[4] == 30.0, f"{_xi_30}")
 
+
+R.section("D3-s1-01: a non-finite sample teaches neither the flow-curve bias nor a heat-loss learner")
+
+from heatpump_optimizer.flow_lift import FlowCurveBias as _nf_Bias  # noqa: E402
+from heatpump_optimizer.thermal_model import learner_newton_step as _nf_step  # noqa: E402
+
+
+def _nf_observe(measured, curve):
+    bias = _nf_Bias()
+    bias.observe(measured, curve)
+    return bias.bias_k, bias.samples
+
+
+def _nf_newton(residual):
+    return _nf_step(1.0, 0.2, 10.0, residual, 20.0, 0.5, trust_region=0.2, alpha=0.1)
+
+
+_nf_nan, _nf_inf = float("nan"), float("inf")
+_nf_taught = [_nf_observe(*pair) for pair in ((_nf_nan, 35.0), (40.0, _nf_nan), (-_nf_inf, 35.0), (40.0, _nf_inf))]
+R.check("a non-finite supply or curve temperature books no sample and leaves the bias at zero",
+        _nf_taught == [(0.0, 0)] * 4, str(_nf_taught))
+R.check("... null control: a finite pair is booked", _nf_observe(40.0, 35.0) == (5.0, 1), str(_nf_observe(40.0, 35.0)))
+_nf_steps = [_nf_newton(residual) for residual in (_nf_nan, _nf_inf, -_nf_inf)]
+R.check("a non-finite residual yields no Newton step", _nf_steps == [None] * 3, str(_nf_steps))
+R.check("... null control: a finite residual yields one", _nf_newton(0.1) is not None, str(_nf_newton(0.1)))
+
+R.section("Joint gains fold: the hours never sampled in the dark follow the mean the sampled hours hold")
+
+from heatpump_optimizer import fabric_learning as _jg  # noqa: E402
+from heatpump_optimizer.const import INTERNAL_GAINS_MAX_FACTOR as _JG_FACTOR  # noqa: E402
+
+
+def _jg_run(gains, days):
+    """(hourly gains after ``days``, those never sampled, the mean of ``gains`` as held, the sampled mean learned).
+
+    The plant is this function's own one-node house at the declared loss: the residual is the gain it has and the
+    learner does not, less the loss the learner's scale gets wrong. Hours 9 to 14 are never dark."""
+    p = ThermalParameters()
+    base, capacity = _jg.house_loss_terms(p)
+    moments, scale, profile = _jg.JointGainsMoments(), 1.0, None
+    for i in range(days * 24):
+        hour, delta_t = i % 24, 20.0 + 5.0 * float(np.sin(2.0 * np.pi * i / 120.0))
+        if 9 <= hour < 15:
+            continue
+        told = p.internal_gains if profile is None else profile[hour]
+        residual = (gains[hour] - told - base * (1.0 - scale) * delta_t) / capacity
+        step = _jg.fold_joint_heat_loss_and_gains(
+            moments, scale, profile, p, datetime(2026, 1, 5, tzinfo=UTC) + timedelta(hours=i), residual, delta_t, 1.0)
+        if step is not None:
+            scale, profile = step
+    weight = moments.solve()[2]
+    held = np.clip(gains, 0.0, _JG_FACTOR * p.internal_gains)
+    learned = np.array(profile)
+    return (learned, learned[weight == 0.0], float(np.average(held, weights=weight)),
+            float(np.average(learned, weights=weight)))
+
+
+for _jg_name, _jg_gains in (("an evening above the ceiling", [1.4 if 17 <= h < 23 else 0.2 for h in range(24)]),
+                            ("a night below zero", [-0.4 if h < 6 else 0.5 for h in range(24)])):
+    _jg_got = _jg_run(_jg_gains, 360)
+    R.check(f"{_jg_name}: after 360 days the hours never sampled, which all started alike, sit within 0.01 kW of the "
+            f"mean the fold solved for, and have not run off to a clip bound",
+            float(np.abs(_jg_got[1] - _jg_got[2]).max()) < 0.01,
+            f"solved {_jg_got[2]:.4f}, unsampled {np.round(_jg_got[1], 4).tolist()}")
+    R.check("... and the learned mean of the sampled hours is that solved mean",
+            abs(_jg_got[3] - _jg_got[2]) < 1e-3, f"solved {_jg_got[2]:.4f}, sampled {_jg_got[3]:.4f}")
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
 

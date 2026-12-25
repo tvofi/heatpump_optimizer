@@ -436,9 +436,10 @@ def fold_joint_heat_loss_and_gains(
     target_scale = float(np.clip(ua_hat / base_u, HOUSE_HEAT_LOSS_SCALE_MIN, HOUSE_HEAT_LOSS_SCALE_MAX))
     g_hi = _internal_gains_ceiling(params)
     old = np.array([g0] * 24 if profile is None else profile, dtype=float)
-    level = float(np.clip(np.average(g_hat, weights=weight), 0.0, g_hi))
+    held = np.clip(g_hat, 0.0, g_hi)
+    level = float(np.average(held, weights=weight))  # of what the hours hold, else the clipped part adds up each step
     # An hour never sampled in the dark keeps its shape and moves with the level.
-    target = np.where(weight > 0.0, np.clip(g_hat, 0.0, g_hi), old + level - float(np.average(old, weights=weight)))
+    target = np.where(weight > 0.0, held, old + level - float(np.average(old, weights=weight)))
     new_profile = np.clip(old + HOUSE_LOSS_ALPHA * (target - old), 0.0, g_hi)
     return float(scale + HOUSE_LOSS_ALPHA * (target_scale - scale)), [float(v) for v in new_profile]
 
