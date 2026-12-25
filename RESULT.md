@@ -7,7 +7,7 @@ state=partial
 written=29
 survivors=0
 
-45 site(s): 30 killed, 15 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 54 min on 4 workers.
+45 site(s): 30 killed, 15 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 58 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/diagnosis.py:71 GUARD_OFF -- killed by tests/features_surface.py: the diagnosis reads the first group, where the indoor sensor is, not the house's mean
 pinned   custom_components/heatpump_optimizer/ledger.py:303 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -41,9 +41,9 @@ pinned   custom_components/heatpump_optimizer/zone_physics.py:112 RETURN_DEL -- 
 pinned   custom_components/heatpump_optimizer/zone_physics.py:130 GUARD_OFF -- killed by tests/features_surface.py: the sub-steps are the tanks' draw plus the joined tanks' g x (1/C_buf + 1/C_wood), over the step
 OPEN custom_components/heatpump_optimizer/process_plant.py:222 CMP_BOUND -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': 'IndexError AT THE MUTATED LINE, to be read: IndexError: list index out of range'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 27 
 OPEN custom_components/heatpump_optimizer/valve_store.py:905 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 31 
-OPEN custom_components/heatpump_optimizer/valve_store.py:937 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
-OPEN custom_components/heatpump_optimizer/valve_store.py:1023 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
-OPEN custom_components/heatpump_optimizer/valve_store.py:1023 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
+OPEN custom_components/heatpump_optimizer/valve_store.py:937 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 32 
+OPEN custom_components/heatpump_optimizer/valve_store.py:1023 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 31 
+OPEN custom_components/heatpump_optimizer/valve_store.py:1023 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 31 
 OPEN custom_components/heatpump_optimizer/valve_store.py:1270 RETURN_DEL -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': 'TypeError: cannot accumulate on a scalar'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 32 
 OPEN custom_components/heatpump_optimizer/valve_store.py:1272 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/valve_store.py:1273 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
@@ -55,5 +55,5 @@ OPEN custom_components/heatpump_optimizer/zone_physics.py:216 GUARD_OFF -- table
 OPEN custom_components/heatpump_optimizer/zone_physics.py:246 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/zone_physics.py:273 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 
-still running: custom_components/heatpump_optimizer/valve_store.py:937 CMP_BOUND tests/features_model.py for 5 min; custom_components/heatpump_optimizer/valve_store.py:1023 CMP_BOUND tests/features_model.py for 5 min; custom_components/heatpump_optimizer/valve_store.py:1023 CMP_BOUND tests/features_model.py for 4 min; custom_components/heatpump_optimizer/valve_store.py:1272 CLAMP_DROP tests/features_model.py for 1 min
+still running: custom_components/heatpump_optimizer/valve_store.py:1272 CLAMP_DROP tests/features_model.py for 6 min; custom_components/heatpump_optimizer/valve_store.py:1023 CMP_BOUND tests/edge.py for 2 min; custom_components/heatpump_optimizer/valve_store.py:1023 CMP_BOUND tests/edge.py for 2 min; custom_components/heatpump_optimizer/valve_store.py:937 CMP_BOUND tests/features_dhw.py for 0 min
 VERDICT: INCOMPLETE

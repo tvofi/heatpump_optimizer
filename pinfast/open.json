@@ -101,7 +101,10 @@
    "site": "custom_components/heatpump_optimizer/valve_store.py:937 CMP_BOUND",
    "anchor": "custom_components/heatpump_optimizer/valve_store.py:_wood_share_vec CMP_BOUND 5ab630c7",
    "new": "r2 = (~r1) & (hp_temp >= flow_set)",
-   "passed": [],
+   "passed": [
+    "tests/features_model.py",
+    "tests/features_surface.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -129,9 +132,7 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -151,6 +152,8 @@
    "anchor": "custom_components/heatpump_optimizer/valve_store.py:valve_two_zone_delivery CMP_BOUND 01f70545",
    "new": "if drawn >= delivered > 0.0:",
    "passed": [
+    "tests/features_dhw.py",
+    "tests/features_model.py",
     "tests/guard_pins.py"
    ],
    "crash": {},
@@ -178,9 +181,7 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
@@ -201,6 +202,8 @@
    "anchor": "custom_components/heatpump_optimizer/valve_store.py:valve_two_zone_delivery CMP_BOUND 01f70545",
    "new": "if drawn > delivered >= 0.0:",
    "passed": [
+    "tests/features_dhw.py",
+    "tests/features_model.py",
     "tests/guard_pins.py"
    ],
    "crash": {},
@@ -228,9 +231,7 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
