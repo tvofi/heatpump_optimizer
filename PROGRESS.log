@@ -2,3 +2,4 @@
 1798169288 CKPT unshallow and refs fetched; claim read; comms initialised snapshot 26cd47d5ed91
 1798169297 HB alive
 1798169304 CKPT features.py started detached at 3f8ce4bf snapshot c3e9b56b02ac
+1798169854 CKPT waiting on features.py (heartbeat) snapshot a4851e538b00
