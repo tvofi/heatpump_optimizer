@@ -57,7 +57,7 @@
   "rc": 0,
   "failed": 0,
   "seconds": 2.2,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/features_dhw.py": {
   "rc": 0,
@@ -69,6 +69,12 @@
   "rc": 1,
   "failed": 1,
   "seconds": 95.1,
+  "harmless": "not needed"
+ },
+ "tests/features_model.py": {
+  "rc": 1,
+  "failed": 1,
+  "seconds": 252.1,
   "harmless": "not needed"
  },
  "tests/features_surface.py": {

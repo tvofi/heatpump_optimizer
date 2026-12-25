@@ -52,3 +52,6 @@
 02:33:55 unchanged tests/features_actuation.py: rc=0 failed=0 113s traced
 02:34:20 unchanged tests/typing_ruler.py: rc=0 failed=0 40s traced
 02:34:41 unchanged tests/features_dhw.py: rc=0 failed=0 104s traced
+02:36:06 unchanged tests/features_model.py: rc=1 failed=1 252s -- D2-s2-04 null: with no outlet entered the tank passes 55 C, bit for bit the walk of one it never reaches
+02:36:09 harmless comment under tests/features_cycle.py: LIVES 2s
+02:36:09 crash only custom_components/heatpump_optimizer/zone_solver.py:182 GUARD_OFF under tests/features_cycle.py: NameError: name 'value' is not defined. Did you mean: 'False'?
