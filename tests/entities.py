@@ -51939,7 +51939,7 @@ _R11_CL_REGISTRY = {
     ('driving_grade.py', 'fold'): ('non_parameter', 'daily driving-grade score aggregator; learns no model parameter'),
     ('duty_ledger.py', 'observe'): ('non_parameter', 'heat/DHW duty fraction counter for telemetry; learns no parameter'),
     ('duty_switch.py', '_persist'): ('non_parameter', _R11_CL_WHY["sink"]),
-    ('fabric_learning.py', 'fold_buffer_cooling'): ('guarded', ('BUFFER_COOLING_MIN_SAMPLE_HOURS', 'BUFFER_COOLING_MAX_SAMPLE_HOURS'), 'features_surface.py', 'fold_buffer_cooling'),
+    ('fabric_learning.py', 'fold_buffer_cooling'): ('guarded', ('BUFFER_COOLING_MIN_SAMPLE_HOURS', 'longest_h'), 'features_surface.py', 'fold_buffer_cooling'),
     ('fabric_learning.py', 'fold_house_heat_loss'): ('routed', (('thermal_model.py', 'learner_newton_step'),), 'one trust-region Newton step'),
     ('fabric_learning.py', 'fold_house_heat_loss_step'): ('routed', (('fabric_learning.py', 'fold_joint_heat_loss_and_gains'), ('fabric_learning.py', 'fold_house_heat_loss')), 'dispatches to joint (dT, z) OLS when enabled and ready, else the legacy gains and heat-loss folds'),
     ('fabric_learning.py', 'fold_internal_gains'): ('guarded', ('np.isfinite(y)', 'capacity <= 1e-06'), 'features.py', 'fold_internal_gains'),

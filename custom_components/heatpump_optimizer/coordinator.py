@@ -339,7 +339,7 @@ from .ledger import (
     book_metered,
     coverage_factor,
     freeze_month_report,
-    interval_paid_price,
+    interval_cost,
     interval_parts,
     month_key,
     price_steps,
@@ -1087,7 +1087,7 @@ async def _hybrid_replayed(coord: Any, interval: FabricInterval | None, step: An
     ))
 
 
-def _settlement_span(pending: dict[str, Any] | None, opening: Any, opening_at: datetime | None, longest_h: float = PAIR_MAX_H) -> FabricInterval | None:
+def _settlement_span(pending: dict[str, Any] | None, opening: Any, opening_at: datetime | None, longest_h: float) -> FabricInterval | None:
     """The settled interval the fabric gates did not close, from ``opening`` to now at ``pending``'s commanded
     space power (the settlement's own fallback); ``None`` without an opening or where the settlement pairs none."""
     now = dt_util.now()
@@ -5089,7 +5089,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         dt_h = utc_elapsed_seconds(now, previous_time) / 3600.0
         fold = fold_buffer_cooling(
             self._buffer_cooling_rate, previous_temp, buffer_temp, dt_h, self._buffer_cooling_bounds(),
-            getattr(self, "_ctx", self)._thermal_params.buffer_room_temp)
+            getattr(self, "_ctx", self)._thermal_params.buffer_room_temp, longest_h=_longest_h(self))
         if fold is None:
             return
         observed, rate = fold
@@ -8966,10 +8966,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         power_frozen = self._learning_frozen(CONF_POWER_ENTITY, evidence=learning_freeze.EXCLUDED_ROOM_EVIDENCE)  # read once: the defrost settlement below gates on it too
         # The meter read now closes the interval ``pending`` governed, so the
         # draw pairs with that interval's ask and set-point, not the next one's
-        # (#2262), within the window the accuracy pairing below trusts; a
-        # prediction recording no split is none, and a dwell that saw hot water moves only the approach's run clock.
-        if pending is not None and pending.get("split") is not None and pairs_interval(
-                _utc_age_seconds(now, pending["when"]) / 3600.0, _longest_h(self, PAIR_MAX_H)):
+        # (#2262); a prediction recording no split is none, and a dwell that saw hot water moves only the approach's run clock.
+        elapsed = 0.0 if pending is None else _utc_age_seconds(now, pending["when"]) / 3600.0
+        # Only pair up predictions with the interval they were actually
+        # about; a restart or a long gap makes the pairing meaningless.
+        if not pairs_interval(elapsed, _longest_h(self, PAIR_MAX_H)):
+            pending = None
+        if pending is not None and pending.get("split") is not None:
             # An unplanned charge is no running space sample (#3760): the pending split's own evidence.
             _fold_flow_lift(self, pending["split"])  # #1067: the closing interval's supply residual, on its split
             space_frozen = self._learning_frozen(CONF_POWER_ENTITY, sample=learning_freeze.Sample.SPACE_HEAT,
@@ -8997,65 +9000,51 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._dhw_accuracy.score_lead_predictions(now, dhw_now, window_hours=interval_h)
 
         if pending is not None:
-            elapsed = _utc_age_seconds(now, pending["when"]) / 3600.0
-            # Only pair up predictions with the interval they were actually
-            # about; a restart or a long gap makes the pairing meaningless.
-            if pairs_interval(elapsed, _longest_h(self, PAIR_MAX_H)):
-                parts = interval_parts(pending, elapsed, _price_reads(self))  # None: no price covered it (#2229)
-                price = interval_paid_price(pending, parts, pending.get("power") or 0.0)
-                paid = interval_paid_price(pending, parts, self._measured_power or 0.0)
-                sample = AccuracySample(
-                    when=now,
-                    predicted_power_kw=pending.get("power"),
-                    actual_power_kw=self._measured_power,
-                    predicted_temp=pending.get("predicted_temp"),
-                    actual_temp=actual_now,
-                    # #1935: the tag a post-drift recommendation excludes
-                    # override rows by, rather than guessing at windows.
-                    boost_space=boost.interval_boosted(pending, self),
-                    predicted_cost=(
-                        (pending.get("power") or 0.0) * elapsed * price
-                        if price is not None
-                        else None
-                    ),
-                    actual_cost=(
-                        self._measured_power * elapsed * paid
-                        if self._measured_power is not None and paid is not None
-                        else None
-                    ),
-                    outdoor_temp=pending.get("outdoor"),
-                    humidity=pending.get("humidity"),
-                    solar_radiation=pending.get("solar"),  # #2223, refit's gate
-                    interval_h=elapsed,
+            parts = interval_parts(pending, elapsed, _price_reads(self))  # None: no price covered it (#2229)
+            sample = AccuracySample(
+                when=now,
+                predicted_power_kw=pending.get("power"),
+                actual_power_kw=self._measured_power,
+                predicted_temp=pending.get("predicted_temp"),
+                actual_temp=actual_now,
+                # #1935: the tag a post-drift recommendation excludes
+                # override rows by, rather than guessing at windows.
+                boost_space=boost.interval_boosted(pending, self),
+                predicted_cost=interval_cost(pending, parts, pending.get("power") or 0.0, elapsed),
+                actual_cost=interval_cost(pending, parts, self._measured_power, elapsed),
+                outdoor_temp=pending.get("outdoor"),
+                humidity=pending.get("humidity"),
+                solar_radiation=pending.get("solar"),  # #2223, refit's gate
+                interval_h=elapsed,
+            )
+            # T4a: observed-minus-modelled COP rides on the sample, so
+            # the snapshots' accuracy tags and #12's history both see
+            # efficiency, not just temperature error.
+            # Only a COP folded on this interval (MeasuredCop.residual).
+            try:
+                sample.cop_residual = self._measured_cop.residual(
+                    pending["when"], sample.outdoor_temp, self._thermal_model
                 )
-                # T4a: observed-minus-modelled COP rides on the sample, so
-                # the snapshots' accuracy tags and #12's history both see
-                # efficiency, not just temperature error.
-                # Only a COP folded on this interval (MeasuredCop.residual).
-                try:
-                    sample.cop_residual = self._measured_cop.residual(
-                        pending["when"], sample.outdoor_temp, self._thermal_model
-                    )
-                except Exception:  # noqa: BLE001 - tag is best-effort
-                    _LOGGER.debug("COP residual tag skipped", exc_info=True)
-                # D7-03/D7-05: skip the accuracy sample when ``indoor_frozen``
-                # above is set — open window, external heat, pump fault, or
-                # an unusable indoor sensor. Energy below is still
-                # accumulated: it really was drawn.
-                unplanned = heat_energy.meter_of(self).pending_unplanned_charge(pending.get("split"), ctx._thermal_params.dhw_store.capacity_kwh_per_c)  # #3760: one verdict per interval
-                if _accuracy_freeze_allows_sample(indoor_frozen, unplanned):
-                    self._accuracy.record(sample)
-                self._accumulate_energy(sample, elapsed, pending)
+            except Exception:  # noqa: BLE001 - tag is best-effort
+                _LOGGER.debug("COP residual tag skipped", exc_info=True)
+            # D7-03/D7-05: skip the accuracy sample when ``indoor_frozen``
+            # above is set — open window, external heat, pump fault, or
+            # an unusable indoor sensor. Energy below is still
+            # accumulated: it really was drawn.
+            unplanned = heat_energy.meter_of(self).pending_unplanned_charge(pending.get("split"), ctx._thermal_params.dhw_store.capacity_kwh_per_c)  # #3760: one verdict per interval
+            if _accuracy_freeze_allows_sample(indoor_frozen, unplanned):
+                self._accuracy.record(sample)
+            self._accumulate_energy(sample, elapsed, pending)
 
-                # T6 #52: the settled triple the diagnosis button re-runs.
-                _settle_interval_diag(self, sample, pending, elapsed, now)
+            # T6 #52: the settled triple the diagnosis button re-runs.
+            _settle_interval_diag(self, sample, pending, elapsed, now)
 
-                # The defrost derate, from whichever estimator this install
-                # can support, while the learners are not frozen for some
-                # other reason — "defrosting" alone is exempted, because
-                # that interval is the derate's own evidence (#944).
-                if power_frozen in (None, "defrosting"):
-                    self._settle_defrost(sample, defrost_window, unplanned)
+            # The defrost derate, from whichever estimator this install
+            # can support, while the learners are not frozen for some
+            # other reason — "defrosting" alone is exempted, because
+            # that interval is the derate's own evidence (#944).
+            if power_frozen in (None, "defrosting"):
+                self._settle_defrost(sample, defrost_window, unplanned)
 
         self._pending_prediction = {
             "when": now,
@@ -9202,8 +9191,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         model with errors it never made.
         """
         ctx = getattr(self, "_ctx", self)
-        # An experiment's shorter interval pairs no temperature: the refit reads every pair at one length.
-        if self._mode not in SOLVING_MODES or _interval_in_force(self) != ctx._config.optimization_interval:
+        if self._mode not in SOLVING_MODES:
             return None
         # #1935: the channel overlay leaves ``_mode`` "auto" while it governs
         # the action, so the gate above cannot see it — the same
@@ -9213,7 +9201,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         result = self._optimization_result
         if result is None or not result.room_temp_trajectory:
             return None
-        steps = max(1, int(round(ctx._config.optimization_interval / max(ctx._opt_config.time_step_minutes, 1.0))))
+        steps = max(1, int(round(_interval_in_force(self) / max(ctx._opt_config.time_step_minutes, 1.0))))
         trajectory = result.sensor_trajectory(ctx._thermal_params.two_zone_enabled)
         idx = min(steps, len(trajectory) - 1)
         return float(trajectory[idx])

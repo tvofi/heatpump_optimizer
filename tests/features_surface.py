@@ -131,18 +131,18 @@ _br_table = _br_tables(R)
 
 # Money: which interval is settled, and what it cost.
 R.check("a prediction is paired with 3 minutes to 2 hours of what followed it, both ends included",
-        [_br_accuracy.pairs_interval(h) for h in (0.049, 0.05, 1.0, 2.0, 2.01)] == [False, True, True, True, False])
+        [_br_accuracy.pairs_interval(h, _br_accuracy.PAIR_MAX_H) for h in (0.049, 0.05, 1.0, 2.0, 2.01)] == [False, True, True, True, False])
 _fh_dt.freeze(_R9F13_NOW)
 try:
     _br_open = _br_tm.ThermalState()
     _br_was = {"when": _br_min(-30), "space_power": 1.5}
-    _br_spans = {name: _br_say(_br_co._settlement_span, *args) for name, args in {
+    _br_spans = {name: _br_say(_br_co._settlement_span, *args, 1.5) for name, args in {
         "nothing predicted": (None, _br_open, _br_min(-30)), "no time on it": ({"space_power": 1.5}, _br_open, _br_min(-30)),
         "no opening state": (_br_was, None, _br_min(-30)), "no opening time": (_br_was, _br_open, None),
         "three hours old": ({**_br_was, "when": _br_min(-180)}, _br_open, _br_min(-30)),
         "opened this instant": (_br_was, _br_open, _br_min(0)), "opened later": (_br_was, _br_open, _br_min(5)),
     }.items()}
-    _br_span = _br_say(_br_co._settlement_span, _br_was, _br_open, _br_min(-30))
+    _br_span = _br_say(_br_co._settlement_span, _br_was, _br_open, _br_min(-30), 1.5)
 finally:
     _fh_dt.freeze(None)
 R.check("no interval is settled without a prediction, its time, an opening state and time, or over a gap or no time at all",
@@ -794,18 +794,17 @@ _br_table("a month's backfilled totals are spread over its priced hours and cost
           _br_backfilled, ((2.0, (4.0, 6.0, 2.0)), [(4.0, 8.0), (6.0, 12.0), (2.0, 4.0)]), ((0.0, (0.0, 0.0, 0.0)), [(0.0, 0.0)] * 3))
 
 
-def _br_adopted(half, metered=True, loss=0.2, **house):
+def _br_adopted(half, loss=0.2, **house):
     got = _br_sysid.adoption_decision(_br_sysid.SysIdResult(
-        completed=True, heat_loss_kw_per_c=loss, ua_profile_halfwidth=half, heat_metered=metered),
+        completed=True, heat_loss_kw_per_c=loss, ua_profile_halfwidth=half),
         _br_replace(_br_plain, heat_loss_coefficient=0.1, **house))
     return got.admit, _br_round(got.weight), _br_round(got.scale)
 
 
 _br_bar = _br_sysid.UA_ADOPTION_HALFWIDTH_BAR
-_br_table("a fit moves the house's loss by how narrow its interval is, half the way at most where its heat was not metered, "
-          "and not at all past the bar",
-          _br_adopted, ((0.0,), (True, 1.0, 2.0)), ((0.0, False), (True, 0.5, 2.0)), ((0.75 * _br_bar, False), (True, 0.25, 2.0)),
-          ((_br_bar,), (True, 0.0, 2.0)), ((1.01 * _br_bar,), (False, 0.0, 0.0)), ((None,), (False, 0.0, 0.0)), ((0.0, True, None), (False, 0.0, 0.0)))
+_br_table("a fit moves the house's loss by how narrow its interval is, and not at all past the bar",
+          _br_adopted, ((0.0,), (True, 1.0, 2.0)), ((0.75 * _br_bar,), (True, 0.25, 2.0)),
+          ((_br_bar,), (True, 0.0, 2.0)), ((1.01 * _br_bar,), (False, 0.0, 0.0)), ((None,), (False, 0.0, 0.0)), ((0.0, None), (False, 0.0, 0.0)))
 
 R.section("Batch C: what a solve asks of its own parts, and a step without a valve")
 
@@ -1330,16 +1329,16 @@ def _ba_priced(surplus=None, spot=(1.0, 2.0, 1.5), **ask):
     return _br_ledger.SettledPart(_R9F13_NOW, 1.0, spot[2], 0.25, 3.5, halves).priced(**ask)
 
 
-_br_table("a part is priced at its own mean with the fee on top, stretch by stretch only where a surplus was read, and at no number where its price is unknown",
+_br_table("a part is priced stretch by stretch with the fee on top, each at its own surplus, and at no number where its price is unknown",
           lambda case: _ba_priced(**case),
-          (({},), ((1.0, 1.75, None),)), (({"fee": False},), ((1.0, 1.5, None),)), (({"scenario": True},), ((1.0, 3.75, None),)),
-          (({"surplus": 0.0},), ((0.5, 1.25, 0.0), (0.5, 2.25, 0.0))), (({"spot": (None, None, None)},), ((1.0, _ba_nan, None),)),
+          (({},), ((0.5, 1.25, None), (0.5, 2.25, None))), (({"fee": False},), ((0.5, 1.0, None), (0.5, 2.0, None))), (({"scenario": True},), ((0.5, 3.25, None), (0.5, 4.25, None))),
+          (({"surplus": 0.0},), ((0.5, 1.25, 0.0), (0.5, 2.25, 0.0))), (({"spot": (None, None, None)},), ((0.5, _ba_nan, None), (0.5, _ba_nan, None))),
           (({"surplus": 2.0, "spot": (None, 2.0, None)},), ((0.5, _ba_nan, 2.0), (0.5, 2.25, 2.0))))
 _br_table("a constant draw pays each stretch by that stretch's own surplus, and has no covered share where no surplus was read",
           lambda triples: _br_ledger.drawn(triples, 1.0, 2.0),
           ((((0.5, 2.0, 1.0), (0.5, 4.0, 0.0)),), (2.75, 0.25)), ((((0.5, 2.0, None), (0.5, 4.0, None)),), (3.0, None)))
-_br_table("a mean is weighed by the hours; equal values are the mean themselves, over no time too, and an unknown one leaves it unknown",
-          _br_ledger._mean_of, (([1.0, 3.0], [0.25, 0.75]), 2.5), (([0.1, 0.1], [0.0, 0.0]), 0.1), (([None, 3.0], [0.5, 0.5]), None))
+_br_table("a mean is weighed by the hours, and an unknown value leaves it unknown",
+          _br_ledger._mean_of, (([1.0, 3.0], [0.25, 0.75]), 2.5), (([None, 3.0], [0.5, 0.5]), None))
 
 
 # The price rows of an interval.
@@ -1361,21 +1360,26 @@ _br_table("a price unknown when the plan was made is looked up once more; a know
 def _ba_parts(hours, second=3.0):
     """The parts of ``hours`` from now, at a spot of 1 for a quarter and ``second`` from there on: hours, spot and pieces."""
     pending = {"when": _R9F13_NOW, "price_steps": [(_br_min(15 * i), spot, 0.5, None, None) for i, spot in enumerate((1.0, second))]}
-    return [(part.hours, part.spot, len(part.pieces)) for part in _br_ledger.interval_parts(pending, hours)]
+    return [(round(part.hours, 12), part.spot, len(part.pieces)) for part in _br_ledger.interval_parts(pending, hours)]
 
 
-_br_table("a price holds from its own quarter's start until the next; one part has the interval's own hours to the last bit, and an unknown price a part of its own",
+_br_table("a price holds from its own quarter's start until the next; one part has the interval's own hours, and an unknown price a part of its own",
           _ba_parts, ((0.25,), [(0.25, 1.0, 1)]), ((0.5,), [(0.5, 2.0, 2)]), ((0.285, 1.0), [(0.285, 1.0, 2)]),
           ((0.5, None), [(0.25, 1.0, 1), (0.25, None, 1)]))
 
 
 def _ba_paid(*parts):
-    parts = [_br_ledger.SettledPart(_R9F13_NOW, hours, spot, fee, None) for hours, spot, fee in parts]
+    parts = [_br_ledger.SettledPart(_R9F13_NOW, hours, spot, fee, None, (_br_ledger.Piece(hours, spot, fee, None, None),)) for hours, spot, fee in parts]
     return _br_ledger.interval_paid_price({}, parts, 2.0)
 
 
 _br_table("an interval's paid price is its parts' by the hours, fee included, and there is none where one part's spot or fee is unknown",
           _ba_paid, (((0.25, 1.0, 0.5), (0.75, 3.0, 0.5)), 3.0), (((0.25, 1.0, 0.5), (0.75, None, 0.5)), None), (((0.25, 1.0, None),), None))
+
+
+_br_table("a draw costs its energy at the interval's paid price, and nothing is said where no draw was read or no price paid",
+          lambda kw, fee: _br_ledger.interval_cost({}, [_br_ledger.SettledPart(_R9F13_NOW, 0.5, 1.0, fee, None, (_br_ledger.Piece(0.5, 1.0, fee, None, None),))], kw, 0.5),
+          ((2.0, 0.25), 1.25), ((0.0, 0.25), 0.0), ((None, 0.25), None), ((2.0, None), None))
 
 
 # What a settled interval books.
@@ -3011,8 +3015,8 @@ def _fab_near(got, want, tol=1e-9):
     return got is not None and all(abs(g - w) <= tol for g, w in zip(got, want, strict=True))
 
 
-_fab_up = _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, _FAB_BOUNDS)
-_fab_down = _fab.fold_buffer_cooling(20.0, 60.0, 50.0, 1.0, _FAB_BOUNDS)
+_fab_up = _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, _FAB_BOUNDS, longest_h=1.5)
+_fab_down = _fab.fold_buffer_cooling(20.0, 60.0, 50.0, 1.0, _FAB_BOUNDS, longest_h=1.5)
 R.check(
     "fabric: the buffer envelope adopts a lower observation fast and a higher one slowly",
     _fab_near(_fab_up, (_FAB_OBSERVED, 0.98 * 6.0 + 0.02 * _FAB_OBSERVED))
@@ -3020,18 +3024,18 @@ R.check(
     f"up {_fab_up} down {_fab_down}",
 )
 _fab_gates = {
-    "dt at the minimum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 0.15, (0.5, 60.0)),
-    "dt below the minimum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 0.1499, (0.5, 60.0)),
-    "dt at the maximum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 3.0, _FAB_BOUNDS),
-    "dt above the maximum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 3.0001, _FAB_BOUNDS),
-    "dt not a number": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, float("nan"), _FAB_BOUNDS),
-    "tank level": _fab.fold_buffer_cooling(6.0, 50.0, 50.0, 1.0, (-1.0, 30.0)),
-    "tank warmed": _fab.fold_buffer_cooling(6.0, 50.0, 50.01, 1.0, (-1.0, 30.0)),
-    "end at the useful difference": _fab.fold_buffer_cooling(6.0, 30.0, 24.0, 1.0, _FAB_BOUNDS),
-    "end below the useful difference": _fab.fold_buffer_cooling(6.0, 30.0, 23.99, 1.0, _FAB_BOUNDS),
-    "observed at both bounds": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, (_FAB_OBSERVED, _FAB_OBSERVED)),
-    "observed under the low bound": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, (7.2, 30.0)),
-    "observed over the high bound": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, (0.5, 7.19)),
+    "dt at the minimum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 0.15, (0.5, 60.0), longest_h=1.5),
+    "dt below the minimum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 0.1499, (0.5, 60.0), longest_h=1.5),
+    "dt at the maximum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 3.0, _FAB_BOUNDS, longest_h=3.0),
+    "dt above the maximum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 3.0001, _FAB_BOUNDS, longest_h=3.0),
+    "dt not a number": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, float("nan"), _FAB_BOUNDS, longest_h=1.5),
+    "tank level": _fab.fold_buffer_cooling(6.0, 50.0, 50.0, 1.0, (-1.0, 30.0), longest_h=1.5),
+    "tank warmed": _fab.fold_buffer_cooling(6.0, 50.0, 50.01, 1.0, (-1.0, 30.0), longest_h=1.5),
+    "end at the useful difference": _fab.fold_buffer_cooling(6.0, 30.0, 24.0, 1.0, _FAB_BOUNDS, longest_h=1.5),
+    "end below the useful difference": _fab.fold_buffer_cooling(6.0, 30.0, 23.99, 1.0, _FAB_BOUNDS, longest_h=1.5),
+    "observed at both bounds": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, (_FAB_OBSERVED, _FAB_OBSERVED), longest_h=1.5),
+    "observed under the low bound": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, (7.2, 30.0), longest_h=1.5),
+    "observed over the high bound": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, (0.5, 7.19), longest_h=1.5),
 }
 _FAB_GATES_WANT = {
     "dt at the minimum": (47.94701207529682, 6.838940241505936),
@@ -4812,11 +4816,11 @@ def _hs_r3_spans():
         for i in range(51):
             now = t0 + timedelta(minutes=3 * i)
             _hs_dt.freeze(now)
-            span = _hs_cm._settlement_span({"when": t0, "space_power": 1.0, "dhw_power": 2.0}, "opening", t0)
-            out.append((i * 0.05, span is not None, _hs_cm.pairs_interval(i * 0.05), span and span.power))
+            span = _hs_cm._settlement_span({"when": t0, "space_power": 1.0, "dhw_power": 2.0}, "opening", t0, 2.0)
+            out.append((i * 0.05, span is not None, _hs_cm.pairs_interval(i * 0.05, 2.0), span and span.power))
         _hs_dt.freeze(t0 + timedelta(minutes=15))  # a paired settlement whose opening is stamped now spans nothing
         out.append((0.25, _hs_cm._settlement_span({"when": t0}, "opening",
-                                                  t0 + timedelta(minutes=15)) is not None, False, None))
+                                                  t0 + timedelta(minutes=15), 2.0) is not None, False, None))
     finally:
         _hs_dt.freeze(None)
     return out

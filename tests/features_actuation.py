@@ -5726,7 +5726,7 @@ def _cb_probe(run_days, now_days=0.0, sampled_days=None):
     at = lambda d: _SW_T0 + timedelta(days=d)
     probe = SimpleNamespace(learned_max_kw=lambda now_s: None,
                             probe_since=lambda: None if sampled_days is None else at(sampled_days).timestamp())
-    return _sw_sid._probe_waits(probe, None if run_days is None else at(run_days), at(now_days).timestamp())
+    return _sw_sid._probe_waits(probe, None if run_days is None else at(run_days), at(now_days))
 
 
 def _cb_fit(run_days):
