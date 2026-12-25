@@ -7034,6 +7034,23 @@ async def _ps_one_give_up():
 _ps_check("a stop whose first try used the whole wait does not try again", _ps_one_give_up(), 1)
 
 
+async def _ps_at_deadline(late):
+    """A try made ``late`` seconds after the stop's deadline, the loop's clock frozen."""
+    hass, entry, calls = await _ps_held()
+    loop, now = _asyncio.get_running_loop(), 1000.0
+    _rb_or._RECORDS[entry].let_go_by = now - late
+    loop.time = lambda: now
+    try:
+        await _rb_or.async_let_go(hass, entry, entry.runtime_data._config, "stop")
+    finally:
+        del loop.time
+    return list(calls)
+
+
+_ps_check("a try at the very end of the wait writes nothing", _ps_at_deadline(0.0), [])
+_ps_check("null: a try a second before the end writes", _ps_at_deadline(-1.0), ["turn_on"])
+
+
 async def _ps_closed_off():
     hass, entry, calls = await _ps_held()
     hass.states.set("switch.hp", FakeState("unavailable"))
