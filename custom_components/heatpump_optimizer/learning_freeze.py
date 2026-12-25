@@ -35,6 +35,11 @@ REASON_HYBRID_STORE_CHARGE = "hybrid_store_charge"
 REASON_HYBRID_OWNS_DHW = "hybrid_owns_dhw"
 REASON_ROOM_SOURCE_UNMODELLED = "room_source_unmodelled"
 REASON_ROOM_SOURCE = "room_source"
+REASON_SPACE_PUMP_STILL = "space_pump_still"
+REASON_SPACE_PUMP_MIXED = "space_pump_mixed"
+#: ``Facts.space_pump``: the pump stood all through, or it changed or was not read
+PUMP_STILL = "still"
+PUMP_MIXED = "mixed"
 ROOM_HEAT_UNSEEN = "unseen"
 ROOM_HEAT_ACCOUNTED = "accounted"
 ROOM_HEAT_EXCLUDED = "excluded"
@@ -71,6 +76,12 @@ _ROOM_AIR_KINDS = frozenset(
 )
 #: Kinds an away period falsifies: the occupancy-borne ones.
 _AWAY_KINDS = frozenset({Sample.OCCUPANCY, Sample.COMFORT, Sample.TANK_DRAW})
+#: Kinds a standing space pump falsifies: each replays or scores heat the plan
+#: believes reached a room. The comfort and the occupancy kind go with them: a
+#: room warm with no water moving says nothing of the curve, nor that the
+#: resident is content with what the plan did (R12-OWNER-CIRCULATION-PLANNING).
+_PUMPED_KINDS = frozenset({Sample.ROOM_AIR, Sample.OCCUPANCY, Sample.COMFORT, Sample.SPACE_HEAT,
+                           Sample.METERED_SPACE_HEAT})
 
 
 @dataclass(frozen=True)
@@ -100,6 +111,8 @@ class Facts:
     room_source_releasing: bool = False
     #: ``room_source``: a probe is stale or unreadable, or a flag was on past 12 h
     room_source_unknown: bool = False
+    #: ``circulation.flow_of``: :data:`PUMP_STILL`, :data:`PUMP_MIXED`, or None: it ran, or no tank is proven to stand between
+    space_pump: str | None = None
 
 
 @dataclass(frozen=True)
@@ -153,6 +166,9 @@ _ADDITIVE: tuple[tuple[str, frozenset[Sample], Callable[[Facts, Evidence], bool]
     (REASON_AT_RUNNING_FLOOR, frozenset({Sample.CEILING}), lambda f, e: e.at_running_floor),
     (REASON_CHARGE_OPEN, frozenset({Sample.TANK_DRAW}), lambda f, e: e.charge_open),
     (REASON_ASK_IGNORED, frozenset({Sample.DELIVERED_RATIO}), lambda f, e: e.ask_ignored),
+    # ``_unpumped`` holds these two for every other kind; the ratio skips the shared reasons.
+    (REASON_SPACE_PUMP_STILL, frozenset({Sample.DELIVERED_RATIO}), lambda f, e: f.space_pump == PUMP_STILL),
+    (REASON_SPACE_PUMP_MIXED, frozenset({Sample.DELIVERED_RATIO}), lambda f, e: f.space_pump == PUMP_MIXED),
 )
 
 
@@ -175,8 +191,16 @@ def reason(
     )
 
 
+def _unpumped(facts: Facts, sample: Sample) -> str | None:
+    """Why the space pump refuses ``sample``. A store reads its own water, so it is refused only
+    over a change: a stand is as good a window for it as a run."""
+    if facts.space_pump == PUMP_MIXED and (sample in _PUMPED_KINDS or sample is Sample.STORE):
+        return REASON_SPACE_PUMP_MIXED
+    return REASON_SPACE_PUMP_STILL if facts.space_pump == PUMP_STILL and sample in _PUMPED_KINDS else None
+
+
 def _shared(facts: Facts, keys: tuple[str, ...], sample: Sample) -> str | None:
-    """The nine reasons every kind but the delivered ratio answers, in today's order."""
+    """The reasons every kind but the delivered ratio answers, in root-cause order."""
     if facts.external_heat:
         return REASON_EXTERNAL_HEAT
     # v5.3.0: the plant-wide freezes, from the heat pump's own signals.
@@ -219,6 +243,11 @@ def _shared(facts: Facts, keys: tuple[str, ...], sample: Sample) -> str | None:
         problem = facts.unusable.get(key)
         if problem is not None:
             return f"{problem}:{key}"
+    # Ahead of "ventilation", which the heat-loss learner looks past to feed
+    # the detector: a tripped detector fed the replay of heat that never
+    # reached the room would eat hours in which nothing was observed.
+    if (unpumped := _unpumped(facts, sample)) is not None:
+        return unpumped
     # #26: training on an open window teaches a phantom heat loss the
     # house does not have -- measured in degC-scale residuals, far above
     # any learning signal. A sample with no room air in it is untouched.

@@ -16,20 +16,40 @@ Two pumps, two very different risk profiles:
   it is freezing outside. It switches off only in slots that are provably
   idle AND warm; when in doubt, it runs. The pump is a loss-trimming
   follower of the plan, never something the optimizer reasons about.
+  Behind a proven tank (:func:`tank_between`) one stop is added to that,
+  and none removed: :func:`tank_stop` holds the pump while the rooms are
+  warm, planned heat or not, and the heat stays in the tank.
 
-Both decisions are pure functions; the coordinator actuates only on
+Every decision is a pure function; ``circulation`` actuates only on
 transitions, and only for entities the user explicitly configured.
 """
 from __future__ import annotations
 
-from collections.abc import Collection, Iterable, Sequence
+import math
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
+from dataclasses import dataclass, replace
 from datetime import date, datetime
 from typing import Any
 
-from .const import SPACE_PUMP_FLOOR_MARGIN_C
+from .const import (
+    CONF_BUFFER_TANK_TEMP_ENTITY, CONF_BUFFER_TANK_VOLUME, CONF_EXTERNAL_HEAT_ENTITY, CONF_INDOOR_TEMP_ENTITY,
+    CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_WOOD_TANK_TOP_ENTITY, SPACE_PUMP_FLOOR_MARGIN_C, finite_float,
+)
 from .dhw_schedule import Window, hour_in_windows, hours_until_next_window, windows_in_force
-from .rooms import RoomReading, usable_c
+from .drift import utc_elapsed_seconds
+from .rooms import RoomReading, measured_c, usable_c
+from .thermal_model import ThermalParameters, ThermalState, channel_heating_steps
+from .wood_fuel import wood_furnace_on
 from .zone_groups import zone_temperatures
+
+#: How far under the buffer's ceiling a store that a fire warms must stay for the pump to stand, K.
+TANK_LINE_MARGIN_K = 3.0
+#: The least time between two changes of the tank stop, s: a room at the top does not chatter the relay.
+STOP_WAIT_S = 30 * 60.0
+#: The longest one stand, s, and the run that then keeps the pump from seizing, s.
+STAND_MAX_S = 24 * 3600.0
+EXERCISE_S = 10 * 60.0
+
 
 def vvc_should_run_at(
     now: datetime, params: Any | None, lead_minutes: float, holidays: Collection[date] = (),
@@ -136,13 +156,128 @@ def space_pump_should_run(
     return False, "provably idle and warm; trimming pump losses"
 
 
+def tank_between(params: ThermalParameters, config: Mapping[str, Any]) -> bool:
+    """Whether a tank is proven to stand between the heat pump and the space pump.
+
+    A throttling valve and a volume worth planning around (``buffer_is_store``),
+    the volume an answer the entry stores, not the form's default. Never a combi
+    store, whose bill rose with a standing pump, nor zone groups, whose own
+    targets one house band does not answer for: both keep today's pump."""
+    return bool(params.buffer_is_store and CONF_BUFFER_TANK_VOLUME in config
+                and not params.combi_tank_active and not params.nzone_active)
+
+
+def read_zones(
+    state: ThermalState, live: Callable[[str], float | None], rooms: Sequence[RoomReading], two_floors: bool,
+) -> ThermalState:
+    """``state`` with every zone no thermometer reads this cycle at None, which :func:`floor_rails`
+    leaves out: a held or a planned temperature is no reason to stop a pump. ``live``: a key's reading, or None."""
+    house = live(CONF_INDOOR_TEMP_ENTITY) is not None or measured_c(rooms, two_floors) is not None
+    lower = live(CONF_LOWER_FLOOR_TEMP_ENTITY) is not None
+    unread: dict[str, Any] = {} if house else dict(room_temperature=None, upper_floor_temperature=None)
+    return replace(state, **unread, **({} if lower else {"lower_floor_temperature": None}))
+
+
+def fired_store_c(
+    params: ThermalParameters, config: Mapping[str, Any], live: Callable[[str], float | None], fired: bool,
+) -> float | None:
+    """The top of the store that heat the optimizer does not command warms, °C, for :class:`TankHouse`.
+
+    A wood furnace, an outside heat source or one detected now (``fired``) warms the wood tank
+    where there is one, else the buffer. The heat pump stops itself, so no fire is no store."""
+    if not (fired or wood_furnace_on(config) or config.get(CONF_EXTERNAL_HEAT_ENTITY)):
+        return -math.inf
+    return live(CONF_WOOD_TANK_TOP_ENTITY if params.wood_tank_configured else CONF_BUFFER_TANK_TEMP_ENTITY)
+
+
+@dataclass(frozen=True)
+class TankHouse:
+    """What :func:`tank_stop` decides on, for one instant."""
+
+    #: :func:`tank_between`, and nothing that overrides the plan in force
+    allowed: bool
+    #: each read zone beside its floor, °C (:func:`floor_rails`)
+    rails: Sequence[tuple[float, float]]
+    #: the band's top and the day's highest target, °C (``away.delivered_band``)
+    top_c: float
+    target_c: float
+    #: None: not read
+    outdoor_c: float | None
+    #: the store that heat we do not command warms, °C: None unread, ``-inf`` where there is none
+    fired_c: float | None
+    #: the buffer's ceiling, °C
+    ceiling_c: float
+
+
+@dataclass(frozen=True)
+class TankStop:
+    """Whether the tank stop holds the pump, and since when; ``exercising``: a long stand's run is on."""
+
+    holds: bool = False
+    since: datetime | None = None
+    exercising: bool = False
+
+
+def _may_stand(house: TankHouse) -> bool:
+    """No reason to end a stand at once."""
+    if not house.allowed or not house.rails or house.outdoor_c is None or house.fired_c is None:
+        return False
+    return (house.outdoor_c >= 0.0 and house.fired_c <= house.ceiling_c - TANK_LINE_MARGIN_K
+            and all(temp >= floor + SPACE_PUMP_FLOOR_MARGIN_C for temp, floor in house.rails))
+
+
+def tank_stop(house: TankHouse, was: TankStop, now: datetime) -> TankStop:
+    """The stop a proven tank adds to today's answer; it never starts the pump.
+
+    It begins with the warmest zone at the top of its band and every zone over
+    the day's highest target, and holds while every zone is over that target.
+    :func:`_may_stand` ends it at once; its other changes wait
+    :data:`STOP_WAIT_S`, and a stand of :data:`STAND_MAX_S` is broken for
+    :data:`EXERCISE_S`. A clock set back leaves the age unknowable: no wait."""
+    if not _may_stand(house):
+        return TankStop(False, now) if was.holds or was.exercising else was
+    temps = [temp for temp, _floor in house.rails]
+    age_s = None if was.since is None else utc_elapsed_seconds(now, was.since)
+    if age_s is not None and age_s < 0.0:
+        age_s = None
+    begun = was.holds or was.exercising
+    wanted = min(temps) > house.target_c and (begun or max(temps) >= house.top_c)
+    if was.exercising:
+        return TankStop(wanted, now) if not wanted or age_s is None or age_s >= EXERCISE_S else was
+    if wanted and was.holds:
+        return TankStop(False, now, exercising=True) if age_s is None or age_s >= STAND_MAX_S else was
+    if wanted == was.holds or (age_s is not None and age_s < STOP_WAIT_S):
+        return was
+    return TankStop(wanted, now)
+
+
+def space_pump_follows(
+    result: Any, action: Mapping[str, Any], now: datetime, dt_hours: float,
+    rails: Sequence[tuple[float, float]], outdoor_temp: float | None,
+) -> tuple[bool, str]:
+    """:func:`space_pump_should_run` at ``now`` on the plan in force and the action it was cut into."""
+    idx, schedule = 0, None
+    if result is not None and result.power_schedule:
+        schedule = channel_heating_steps(result.power_schedule, result.dhw_power_schedule)
+        if result.timestamps:
+            # #1299: the plan walks real instants, not wall clocks.
+            since0_h = utc_elapsed_seconds(now, result.timestamps[0]) / 3600.0
+            idx = int(max(0.0, since0_h / max(dt_hours, 1e-6)))
+    heat_now, heat_next = plan_commands_heat(schedule, idx)
+    return space_pump_should_run(
+        plan_heat_now=heat_now, plan_heat_next=heat_next,
+        curve_driven=bool(action.get("heat_pump_on")) or abs(finite_float(action.get("displace_value"), 0.0)) > 0.01,
+        rails=rails, outdoor_temp=outdoor_temp,
+    )
+
+
 def plan_commands_heat(
     space_heating: Sequence[bool] | None, step_index: int
 ) -> tuple[bool, bool]:
     """(heat now, heat next step) read from the plan's space-heating steps.
 
     ``space_heating`` is ``thermal_model.channel_heating_steps`` over the plan's
-    space and hot-water schedules, which the coordinator passes in: a space
+    space and hot-water schedules (:func:`space_pump_follows`): a space
     share on a step the plan runs no pump at commands no heat (D8-s1-01).
     """
     if not space_heating:
