@@ -6158,6 +6158,10 @@ function zoneTraces(plan, rows) {
     ...Object.fromEntries(traces.map((t) => [t.field, t.values[i]])) })) } : null;
 }
 
+/** Whether an entity id is a sensor's and ends in `suffix`. */
+const isSensorNamed = (id, suffix) =>
+  id.startsWith("sensor.") && id.endsWith(suffix);
+
 /** The line a failed service call shows, in the viewer's language
  * (D4-s3-01). Home Assistant formats a raised integration exception's
  * `message` from the English translations before it knows who is looking.
@@ -6761,32 +6765,24 @@ function targetMembers(data) {
   if (data && data.index !== undefined) return [Number(data.index)];
   return null;
 }
-const _coarsePointer = () => {
+/** Whether a media query holds; false where there is no browser to ask. */
+function mediaMatches(query) {
   try {
     return !!(
       typeof window !== "undefined" &&
       window.matchMedia &&
-      window.matchMedia("(pointer: coarse)").matches
+      window.matchMedia(query).matches
     );
   } catch (err) {
     return false;
   }
-};
+}
+const _coarsePointer = () => mediaMatches("(pointer: coarse)");
 // The card's only animation is a decorative fade on the zoom controls; a user
 // who asked the OS for reduced motion gets none of it. Read at render time
 // (the style block is rebuilt on every render), with a CSS media query as the
 // belt to this suspender for changes between renders.
-const _reducedMotion = () => {
-  try {
-    return !!(
-      typeof window !== "undefined" &&
-      window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    );
-  } catch (err) {
-    return false;
-  }
-};
+const _reducedMotion = () => mediaMatches("(prefers-reduced-motion: reduce)");
 const PLAN_STEP_MS = 15 * 60000;
 
 // The headline row's sensors, found by entity-id suffix. Unlike the plan
@@ -7971,6 +7967,9 @@ function clampNum(v, lo, hi) {
   return v < lo ? lo : v > hi ? hi : v;
 }
 
+/** Whether two dates fall on one calendar day, in the browser's zone. */
+const sameDay = (a, b) => a.toDateString() === b.toDateString();
+
 /** An expiry for prose.
  *
  * A pinned plan now lasts 20 hours from the moment it is applied, so the expiry
@@ -7988,22 +7987,26 @@ function fmtExpiry(when) {
     minute: "2-digit",
   });
   const today = new Date();
-  const sameDay =
-    when.getFullYear() === today.getFullYear() &&
-    when.getMonth() === today.getMonth() &&
-    when.getDate() === today.getDate();
-  if (sameDay) return time;
+  if (sameDay(when, today)) return time;
   const tomorrow = new Date(today);
   tomorrow.setDate(tomorrow.getDate() + 1);
-  const isTomorrow =
-    when.getFullYear() === tomorrow.getFullYear() &&
-    when.getMonth() === tomorrow.getMonth() &&
-    when.getDate() === tomorrow.getDate();
-  if (isTomorrow) return L("time.tomorrow", { time });
+  if (sameDay(when, tomorrow)) return L("time.tomorrow", { time });
   return L("time.on_weekday", {
     time,
     weekday: when.toLocaleDateString(ACTIVE_LANG, { weekday: "long" }),
   });
+}
+
+/** When a pinned plan ends, in words, or "" with no readable expiry. */
+function expiryText(stamp) {
+  const until = stamp ? new Date(stamp) : null;
+  return until && !Number.isNaN(until.getTime()) ? fmtExpiry(until) : "";
+}
+
+/** The "until ..." a pinned plan's messages end with, or "" with no expiry. */
+function untilSuffix(stamp) {
+  const expiry = expiryText(stamp);
+  return expiry ? L("slots.until_suffix", { expiry }) : "";
 }
 
 /** A temperature for prose: no trailing ".0" on whole degrees. */
@@ -11395,7 +11398,7 @@ class PlanSource {
     // `resolveEntity()` makes.
     for (const cand of candidates) {
       for (const id of Object.keys(states).sort()) {
-        if (!id.startsWith("sensor.") || !id.endsWith(cand)) continue;
+        if (!isSensorNamed(id, cand)) continue;
         this.statCache[suffix] = id;
         delete this.statMissAt[suffix];
         return states[id];
@@ -11563,7 +11566,7 @@ class HistorySource {
       if (!shapes[suffix]) return null;
       for (const form of forms) {
         for (const id of Object.keys(states).sort()) {
-          if (!id.startsWith("sensor.") || !id.endsWith(form)) continue;
+          if (!isSensorNamed(id, form)) continue;
           if (shapes[suffix](((states[id] || {}).attributes) || {})) return id;
         }
       }
@@ -12034,6 +12037,10 @@ function chartWidthPx(host, expanded) {
   return hostW > CARD_CHROME_PX ? hostW - CARD_CHROME_PX : 0;
 }
 
+/** The first element `sel` finds in a card's own markup, or null. */
+const inCard = (host, sel) =>
+  (host && host.shadowRoot ? host.shadowRoot.querySelector(sel) : null);
+
 /** The width the setup diagram is drawn at, in CSS px (D4-01).
  *
  * The row-target floor converts CSS px to viewBox units through the same
@@ -12045,8 +12052,7 @@ function chartWidthPx(host, expanded) {
  * width (the chart's #256 contract).
  */
 function setupWidthPx(host) {
-  const root = host && host.shadowRoot;
-  const svg = root && root.querySelector(".setup-svg");
+  const svg = inCard(host, ".setup-svg");
   if (svg && typeof svg.getBoundingClientRect === "function") {
     const r = svg.getBoundingClientRect();
     if (r && r.width) return r.width;
@@ -13220,21 +13226,20 @@ function pathPoint(p) {
   return `${p.x.toFixed(2)} ${p.y.toFixed(2)}`;
 }
 
+/** A polyline's segments, as pairs of points. */
+const layoutSegments = (pts) => pts.slice(1).map((p, i) => [pts[i], p]);
+
+/** Straight strokes through `pts`, as path data. */
+const straightLine = (pts) => `M ${pts.map(pathPoint).join(" L ")}`;
+
+/** Each value held until the next point's time, then stepped. */
 function steppedLine(pts) {
-  let d = `M ${pathPoint(pts[0])}`;
-  for (let i = 1; i < pts.length; i++) {
-    d += ` L ${pathPoint({ x: pts[i].x, y: pts[i - 1].y })}`;
-    d += ` L ${pathPoint(pts[i])}`;
-  }
-  return d;
+  return straightLine(pts.flatMap((p, i) =>
+    (i ? [{ x: p.x, y: pts[i - 1].y }, p] : [p])));
 }
 
 function smoothLine(pts) {
-  if (pts.length < 3) {
-    let d = `M ${pathPoint(pts[0])}`;
-    for (let i = 1; i < pts.length; i++) d += ` L ${pathPoint(pts[i])}`;
-    return d;
-  }
+  if (pts.length < 3) return straightLine(pts);
   let d = `M ${pathPoint(pts[0])}`;
   for (let i = 0; i < pts.length - 1; i++) {
     const p0 = pts[i - 1] || pts[i];
@@ -14424,10 +14429,9 @@ class BoostStrip {
 function statusPill(plan, now) {
   const manual = plan.manualOverride();
   if (manual) {
-    const until = manual.expires_at ? new Date(manual.expires_at) : null;
-    const known = !!until && !Number.isNaN(until.getTime());
+    const time = expiryText(manual.expires_at);
     return { key: "manual", tone: "accent", title: "",
-      text: known ? L("status.manual", { time: fmtExpiry(until) }) : L("status.manual_open") };
+      text: time ? L("status.manual", { time }) : L("status.manual_open") };
   }
   const usable = (st) => hasNoState(st) ? null : st;
   const space = usable(planState(plan, "space"));
@@ -15421,10 +15425,10 @@ function learnerPhase(p) {
   if (p.phase === "off") return null;
   if (p.phase === "frozen") {
     // Held by a boost, an open window or an unusable reading: only the boost has an end and a line of its own.
-    const until = p.frozen_until ? new Date(p.frozen_until) : null;
+    const until = expiryText(p.frozen_until);
     const boost = p.waiting_for === "boost_space";
     return { text: !boost ? L("health.learner_frozen_other")
-      : until && !isNaN(until) ? L("health.learner_frozen", { time: fmtExpiry(until) }) : L("health.learner_frozen_any"),
+      : until ? L("health.learner_frozen", { time: until }) : L("health.learner_frozen_any"),
       share: (pct || 0) / 100 };
   }
   if (p.phase === "waiting") {
@@ -16441,7 +16445,7 @@ class ExpandedDialog {
   }
 
   onDialogClick(ev) {
-    const dlg = this.host.shadowRoot && this.host.shadowRoot.querySelector("dialog");
+    const dlg = inCard(this.host, "dialog");
     if (!dlg) return;
     // A click on the dialog element itself is a click on the backdrop: the
     // content sits in child elements, so anything else has a deeper target.
@@ -16479,7 +16483,7 @@ class ExpandedDialog {
 
   /** Dismiss the dialog without re-rendering, for teardown paths. */
   closeQuietly() {
-    const dlg = this.host.shadowRoot && this.host.shadowRoot.querySelector("dialog");
+    const dlg = inCard(this.host, "dialog");
     this.expanded = false;
     if (dlg && dlg.open && typeof dlg.close === "function") {
       dlg.close(); // triggers onDialogClose, which is idempotent
@@ -16501,9 +16505,8 @@ class ExpandedDialog {
    * then has nothing to size itself from.
    */
   scaleFont() {
-    const root = this.host.shadowRoot;
-    if (!root || !this.expanded) return;
-    const dlg = root.querySelector("dialog");
+    if (!this.expanded) return;
+    const dlg = inCard(this.host, "dialog");
     if (!dlg || typeof dlg.getBoundingClientRect !== "function") return;
     const rect = dlg.getBoundingClientRect();
     const width = (rect && Number(rect.width)) || 0;
@@ -16758,8 +16761,7 @@ class ManualPlan {
   }
 
   updateDelta() {
-    const root = this.host.shadowRoot;
-    const box = root && root.querySelector(".wi-delta");
+    const box = inCard(this.host, ".wi-delta");
     if (box) box.innerHTML = this.deltaHtml();
   }
 
@@ -16782,11 +16784,7 @@ class ManualPlan {
   overrideHtml() {
     const info = this.host.plan.manualOverride();
     if (!info) return "";
-    const until = info.expires_at ? new Date(info.expires_at) : null;
-    const when =
-      until && !Number.isNaN(until.getTime())
-        ? L("slots.until_suffix", { expiry: fmtExpiry(until) })
-        : "";
+    const when = untilSuffix(info.expires_at);
     const note =
       this.pinNote(info, "released", "slots.released_one", "slots.released_other") +
       this.pinNote(info, "not_run", "slots.not_run_one", "slots.not_run_other");
@@ -16845,13 +16843,7 @@ class ManualPlan {
         const applied = Object.values(
           (response && response.response && response.response.applied) || {}
         )[0];
-        const until = applied && applied.expires_at
-          ? new Date(applied.expires_at)
-          : null;
-        const when =
-          until && !Number.isNaN(until.getTime())
-            ? L("slots.until_suffix", { expiry: fmtExpiry(until) })
-            : "";
+        const when = untilSuffix(applied && applied.expires_at);
         // Deliberately not a promise that these slots will run: the optimizer
         // releases a pin that would take the house or the tank below its
         // limits, and saying otherwise would be a lie the user acts on.
@@ -16897,7 +16889,7 @@ class ManualPlan {
   }
 
   slotResult(message, cls) {
-    const box = this.host.shadowRoot && this.host.shadowRoot.querySelector(".wi-pin-result");
+    const box = inCard(this.host, ".wi-pin-result");
     if (box) box.innerHTML = `<span class="${cls || ""}">${esc(message)}</span>`;
   }
 
@@ -18374,9 +18366,8 @@ class WhatIfPanel {
     // Each readout carries its own class. There are two `.wi-value` spans now,
     // so a lookup on the shared class would keep rewriting whichever came
     // first regardless of which slider actually moved.
-    const label = this.host.shadowRoot.querySelector(
-      isDhw ? ".wi-dhw-value" : ".wi-comfort-value"
-    );
+    const label = inCard(this.host,
+      isDhw ? ".wi-dhw-value" : ".wi-comfort-value");
     if (label) label.textContent = `${value.toFixed(1)}\u00a0°C`;
 
     // Debounce so a drag does not fire a solve per pixel. The coordinator
@@ -18392,8 +18383,8 @@ class WhatIfPanel {
     const draft = this.draft();
     const before = this.draftSignature();
 
-    const dayStart = root.querySelector(".wi-day-start");
-    const dayEnd = root.querySelector(".wi-day-end");
+    const dayStart = inCard(this.host, ".wi-day-start");
+    const dayEnd = inCard(this.host, ".wi-day-end");
     if (dayStart) draft.dayStart = hourOf(dayStart.value, draft.dayStart);
     // 00:00 ends the day. A stored 0 is shown as an empty field, which is no time.
     const end = dayEnd ? hourOf(dayEnd.value, null) : null;
@@ -18416,7 +18407,7 @@ class WhatIfPanel {
       })
     );
     // On the slider's own edit only: it rounds a stored fraction to its step.
-    const fracEl = root.querySelector(".wi-quiet-frac");
+    const fracEl = inCard(this.host, ".wi-quiet-frac");
     if (fracEl && ev && ev.currentTarget === fracEl) {
       const frac = Number(fracEl.value);
       if (Number.isFinite(frac)) draft.silentFraction = frac;
@@ -18503,9 +18494,8 @@ class WhatIfPanel {
     stop(ev);
     this.onSlotEdit(ev);
 
-    const root = this.host.shadowRoot;
-    const out = root && root.querySelector(".wi-result");
-    const button = root && root.querySelector(".wi-save");
+    const out = inCard(this.host, ".wi-result");
+    const button = inCard(this.host, ".wi-save");
     if (!out || !button) return;
 
     if (!canCall(this.host.hass)) {
@@ -18576,8 +18566,7 @@ class WhatIfPanel {
     clearTimeout(this.saveTimer);
     this.saveTimer = null;
     this.pendingSave = false;
-    const button =
-      this.host.shadowRoot && this.host.shadowRoot.querySelector(".wi-save");
+    const button = inCard(this.host, ".wi-save");
     if (button) {
       button.textContent = L("whatif.save_schedule");
       button.classList.remove("confirm");
@@ -18620,7 +18609,7 @@ class WhatIfPanel {
   }
 
   async run() {
-    const out = this.host.shadowRoot && this.host.shadowRoot.querySelector(".wi-result");
+    const out = inCard(this.host, ".wi-result");
     if (!out || !canCall(this.host.hass)) {
       return;
     }
@@ -19138,9 +19127,12 @@ function processNetwork(plant) {
   return { parts, junctions, segments: segs };
 }
 
+/** The published answers of a two-tank plant's coupling; undefined with one tank. */
+const tankCoupling = (plant) => (plant.templates || {}).coupling;
+
 /** Joined tanks: top U-pipe in U, and bottom U-pipe Ts in L (supporting Option B). */
 function processCouple(plant, parts, junctions, segs, add) {
-  const coupling = (plant.templates || {}).coupling;
+  const coupling = tankCoupling(plant);
   if (!coupling || coupling.tanks !== "joined") return;
   const stores = plant.parts.filter((p) => (processPlace(p, plant) || {}).store);
   const second = stores.find((p) => processPlace(p, plant).store === "secondary");
@@ -19255,7 +19247,7 @@ function processInsertManifolds(plant, parts, junctions, segs, add) {
     reroutePort(ref, `j_port_${pid}_${pname}`, side, PROCESS_LANE[side] || PROCESS_LANE.bottom);
   }
   // Paired-tee splits to hold junction degree <= 4 and avoid north/south mixing:
-  const isTwoTank = (plant.templates || {}).coupling != null;
+  const isTwoTank = tankCoupling(plant) != null;
   const mv = parts.get("mixing_valve");
   const isVuds = !isTwoTank && mv && hasSeg(segs, "j_buf_top", "lower_zone.in");
   const isShunt = !isTwoTank && mv && hasSeg(segs, "j_buf_top", "slab_shunt.a");
@@ -19366,7 +19358,7 @@ function processInsertManifolds(plant, parts, junctions, segs, add) {
 function processTagRouting(plant, parts, junctions, segs) {
   const L = PROCESS_LANE;
   const jById = byId(junctions);
-  const isTwoTank = (plant.templates || {}).coupling != null;
+  const isTwoTank = tankCoupling(plant) != null;
   const hasMv = parts.has("mixing_valve");
   const hasWood = parts.has("wood_tank");
   const hasBufStored = parts.has("buffer_tank") && parts.get("buffer_tank").presence !== "absent";
@@ -20235,7 +20227,7 @@ function processOrder(net, paths) {
 
 /** Proper orthogonal crossings away from shared junctions: later rank bridges earlier. */
 function processCrossings(net, paths, jpos) {
-  const pieces = (id) => (paths[id] || []).slice(1).map((p, i) => [paths[id][i], p]);
+  const pieces = (id) => layoutSegments(paths[id] || []);
   const order = processOrder(net, paths);
   const out = [];
   const jlist = Object.values(jpos);
@@ -20284,7 +20276,7 @@ function processRoundedPath(pts, radius) {
 function processBridgePaths(segId, pts, crossings, pad) {
   const hits = crossings.filter((c) => c.over === segId);
   if (!hits.length) return "";
-  const segs = pts.slice(1).map((p, i) => [pts[i], p]);
+  const segs = layoutSegments(pts);
   const out = [];
   for (const h of hits) {
     for (const [a, b] of segs) {
@@ -20301,7 +20293,7 @@ function processBridgePaths(segId, pts, crossings, pad) {
 function processChevron(pts, m) {
   if (Math.abs(m) < PROCESS_GRID.minFlowVis) return "";
   const size = PROCESS_STROKES.chevron;
-  const runs = pts.slice(1).map((b, i) => ({ a: pts[i], b, len: ptDist(pts[i], b) }));
+  const runs = layoutSegments(pts).map(([a, b]) => ({ a, b, len: ptDist(a, b) }));
   const longest = Math.max(size * 6, ...runs.map((run) => run.len));
   return runs.filter((run) => run.len === longest || run.len >= PROCESS_STROKES.chevronRun).map(({ a, b }) => {
     const turn = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI + (m < 0 ? 180 : 0);
@@ -20935,7 +20927,7 @@ function processViewHtml(topo, states, opts = {}) {
   const geom = processGeometry(plant, net);
   const tMax = processMaxTemp(topo);
   const svg = processSvgHtml(plant, net, geom, flows, read, { ...opts, topo, tMax });
-  const typical = ((plant.templates || {}).coupling || {}).typical || plant.parts.some((p) => p.typical);
+  const typical = (tankCoupling(plant) || {}).typical || plant.parts.some((p) => p.typical);
   const valves = processValveTexts(plant, net, flows);
   return `${opts.stats === false ? "" : processTilesHtml(plant, flows, read, opts)}`
     + `<p class="pv-scroll-hint" hidden>${esc(L("process.scroll_hint"))}</p>`
@@ -20987,7 +20979,7 @@ const PLUMBING_CHOICES = {
 /** The answers this plant offers, as the coordinator published them. */
 function plumbingAnswers(plant) {
   const out = {};
-  const coupling = (plant.templates || {}).coupling;
+  const coupling = tankCoupling(plant);
   if (coupling) {
     out.tank_coupling = { value: coupling.tanks, typical: !!coupling.typical };
     out.pump_inlet = { value: coupling.inlet || PLUMBING_CHOICES.pump_inlet[0], typical: !("inlet" in coupling) };
@@ -21000,7 +20992,7 @@ function plumbingAnswers(plant) {
 /** The plant with the unsaved answers drawn in; mirrors PR 1 Option B `pump_inlet` tees live before Save. */
 function plumbingDrawn(plant, draft) {
   if (!Object.keys(draft).length) return plant;
-  const coupling = (plant.templates || {}).coupling;
+  const coupling = tankCoupling(plant);
   const templates = { ...(plant.templates || {}) };
   let pipes = plant.pipes;
   let junctions = plant.junctions;
@@ -21213,10 +21205,8 @@ class SetupPage {
   pickerModel(slot) {
     const domains = slot.domains || [];
     const states = (this.host.hass && this.host.hass.states) || {};
-    const nameOf = (id) => {
-      const st = states[id];
-      return (st && st.attributes && st.attributes.friendly_name) || id;
-    };
+    const attrOf = (id, name) => ((states[id] || {}).attributes || {})[name];
+    const nameOf = (id) => attrOf(id, "friendly_name") || id;
     // A slot that wants a temperature says so; a matching device class is
     // ranked first so the probe the slot is for is near the top before a
     // single character is typed. Ranking only -- nothing is hidden by it,
@@ -21228,10 +21218,7 @@ class SetupPage {
     // no test touched and which would have gone quietly stale the first time
     // a slot was added.
     const want = slot.device_class || null;
-    const classOf = (id) => {
-      const st = states[id];
-      return (st && st.attributes && st.attributes.device_class) || "";
-    };
+    const classOf = (id) => attrOf(id, "device_class") || "";
     const all = Object.keys(states).filter((id) =>
       domains.includes(id.split(".")[0])
     );
@@ -21369,8 +21356,7 @@ class SetupPage {
   /** Disarm it and put the Assign button back the way it was. */
   disarmClear(picker) {
     this.cancelPendingClear();
-    const root = picker || (this.host.shadowRoot && this.host.shadowRoot.querySelector(
-      ".setup-picker"));
+    const root = picker || inCard(this.host, ".setup-picker");
     const save = root && root.querySelector(".sp-save");
     if (save) {
       save.textContent = L("setup.assign");
@@ -21527,7 +21513,7 @@ class SetupPage {
       this.note = failedCall(hass, "errors.could_not_save_layout", err);
     }
     this.host.render();
-    const note = this.host.shadowRoot && this.host.shadowRoot.querySelector(".setup-result");
+    const note = inCard(this.host, ".setup-result");
     if (note) note.textContent = this.note || "";
   }
 
@@ -21689,7 +21675,7 @@ class SetupPage {
           picked !== null ? picked
             : fromDom !== null ? fromDom
               : (slot && slot.entity) || "";
-        const note = this.host.shadowRoot.querySelector(".setup-result");
+        const note = inCard(this.host, ".setup-result");
         // Assigning nothing to a slot that HAS something is a deletion: it
         // writes the config entry and reloads the integration, and the user
         // usually got here believing they were fixing a slot rather than
@@ -21872,20 +21858,9 @@ function layoutSegCross(ax, ay, bx, by, cx, cy, dx, dy) {
 }
 
 function layoutPolylinesCross(ptsA, ptsB) {
-  for (let i = 1; i < ptsA.length; i++) {
-    for (let j = 1; j < ptsB.length; j++) {
-      const a0 = ptsA[i - 1];
-      const a1 = ptsA[i];
-      const b0 = ptsB[j - 1];
-      const b1 = ptsB[j];
-      if (
-        layoutSegCross(a0.x, a0.y, a1.x, a1.y, b0.x, b0.y, b1.x, b1.y)
-      ) {
-        return true;
-      }
-    }
-  }
-  return false;
+  return layoutSegments(ptsA).some(([a0, a1]) =>
+    layoutSegments(ptsB).some(([b0, b1]) =>
+      layoutSegCross(a0.x, a0.y, a1.x, a1.y, b0.x, b0.y, b1.x, b1.y)));
 }
 
 function layoutSegHitsRect(x1, y1, x2, y2, rx, ry, rw, rh) {
@@ -21907,22 +21882,13 @@ function layoutSegHitsRect(x1, y1, x2, y2, rx, ry, rw, rh) {
 }
 
 function layoutPolylineHitsRect(pts, box) {
-  for (let i = 1; i < pts.length; i++) {
-    const a = pts[i - 1];
-    const b = pts[i];
-    if (layoutSegHitsRect(a.x, a.y, b.x, b.y, box.x, box.y, box.w, box.h)) {
-      return true;
-    }
-  }
-  return false;
+  return layoutSegments(pts).some(([a, b]) =>
+    layoutSegHitsRect(a.x, a.y, b.x, b.y, box.x, box.y, box.w, box.h));
 }
 
 function layoutPolylineLength(pts) {
-  let len = 0;
-  for (let i = 1; i < pts.length; i++) {
-    len += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
-  }
-  return len;
+  return layoutSegments(pts).reduce(
+    (len, [a, b]) => len + Math.hypot(b.x - a.x, b.y - a.y), 0);
 }
 
 /** Weighted crossing cost for one box layout and edge list. */
@@ -22030,22 +21996,27 @@ class LayoutEditor {
 
   /** True while the layout editor is open. */
   editing() {
-    return !!(this.edit && this.edit.active);
+    return !!this.openEdit();
+  }
+
+  /** The edit in progress, or null while the editor is closed. */
+  openEdit() {
+    return this.edit && this.edit.active ? this.edit : null;
   }
 
   /** True when there is an edit worth writing: a change, and a layout to
    * name it. Either alone is not something to offer to save. */
   saveable() {
-    const ed = this.edit;
-    return !!(ed && ed.active && ed.match && ed.dirty);
+    const ed = this.openEdit();
+    return !!(ed && ed.match && ed.dirty);
   }
 
   /** True when there is something to take back: a change made since the
    * editor opened. An untouched drawing already IS the layout in use, so
    * Undo would do nothing and must not pretend otherwise. */
   undoable() {
-    const ed = this.edit;
-    return !!(ed && ed.active && ed.dirty && ed.baseline);
+    const ed = this.openEdit();
+    return !!(ed && ed.dirty && ed.baseline);
   }
 
   /** A position map copied down to its coordinate pairs. */
@@ -22314,7 +22285,7 @@ class LayoutEditor {
     const root = this.host.shadowRoot;
     if (!root) return;
     const topo = setupTopology(this.host.plan);
-    const canvas = root.querySelector(".setup-canvas");
+    const canvas = inCard(this.host, ".setup-canvas");
     if (canvas && topo && Array.isArray(topo.slots)) {
       // A keyboard move or connect redraws the canvas the same way a drag's
       // pointermove does, and `canvas.innerHTML =` below throws away
@@ -22324,10 +22295,8 @@ class LayoutEditor {
       // gone, but the place or edge name it stood for is not) and refocus
       // it once the new markup is in.
       const active = root.activeElement;
-      const focusedPlace =
-        active && canvas.contains(active) ? (active.dataset || {}).place : null;
-      const focusedEdge =
-        active && canvas.contains(active) ? (active.dataset || {}).edge : null;
+      const { place: focusedPlace, edge: focusedEdge } =
+        (active && canvas.contains(active) && active.dataset) || {};
       const drawn = this.host.setup.svg(topo, { editing: this.editing(), edit: this.edit });
       this.boxes = drawn.boxes;
       canvas.innerHTML = drawn.html;
@@ -22340,23 +22309,22 @@ class LayoutEditor {
       }
     }
     const ed = this.edit;
-    const verdict = root.querySelector(".layout-verdict");
+    const verdict = inCard(this.host, ".layout-verdict");
     if (verdict) {
       verdict.textContent = (ed && ed.verdict) || "";
       if (verdict.classList) {
         verdict.classList.toggle("match", !!(ed && ed.match));
       }
     }
-    const save = root.querySelector(".layout-save");
+    const save = inCard(this.host, ".layout-save");
     if (save) save.disabled = !this.saveable();
-    const undo = root.querySelector(".layout-undo");
+    const undo = inCard(this.host, ".layout-undo");
     if (undo) undo.disabled = !this.undoable();
   }
 
   /** Pointer client coordinates as viewBox units on the setup diagram. */
   point(ev) {
-    const root = this.host.shadowRoot;
-    const svg = root && root.querySelector(".setup-svg");
+    const svg = inCard(this.host, ".setup-svg");
     if (!svg || !svg.getBoundingClientRect || !ev) return null;
     const rect = svg.getBoundingClientRect();
     if (!rect || !rect.width) return null;
@@ -22381,8 +22349,8 @@ class LayoutEditor {
   }
 
   onDown(ev) {
-    const ed = this.edit;
-    if (!ed || !ed.active) return;
+    const ed = this.openEdit();
+    if (!ed) return;
     const pt = this.point(ev);
     if (!pt) return;
     // A new gesture cancels any click still owed from the last one. The click
@@ -22418,8 +22386,8 @@ class LayoutEditor {
   }
 
   onMove(ev) {
-    const ed = this.edit;
-    if (!ed || !ed.active || !ed.drag) return;
+    const ed = this.openEdit();
+    if (!ed || !ed.drag) return;
     const pt = this.point(ev);
     if (!pt) return;
     ed.drag.moved = true;
@@ -22439,8 +22407,8 @@ class LayoutEditor {
   }
 
   onUp(ev) {
-    const ed = this.edit;
-    if (!ed || !ed.active || !ed.drag) return;
+    const ed = this.openEdit();
+    if (!ed || !ed.drag) return;
     const drag = ed.drag;
     ed.drag = null;
     if (drag.kind === "edge") {
@@ -22461,8 +22429,8 @@ class LayoutEditor {
   }
 
   onClick(ev) {
-    const ed = this.edit;
-    if (!ed || !ed.active) return;
+    const ed = this.openEdit();
+    if (!ed) return;
     if (ed.suppressClick) {
       ed.suppressClick = false;
       stop(ev);
@@ -22487,8 +22455,8 @@ class LayoutEditor {
    * connecting anything.
    */
   onKeyDown(ev) {
-    const ed = this.edit;
-    if (!ed || !ed.active) return;
+    const ed = this.openEdit();
+    if (!ed) return;
     const target = ev.target;
     const data = (target && target.dataset) || {};
     if (data.edge) {
@@ -22608,8 +22576,8 @@ class LayoutEditor {
    * over in-column permutations (at most 72), not a heuristic.
    */
   tidy() {
-    const ed = this.edit;
-    if (!ed || !ed.active) return;
+    const ed = this.openEdit();
+    if (!ed) return;
     const arranged = layoutArrange(this.boxes, ed.edges);
     ed.positions = arranged;
     ed.dirty = true;
@@ -22627,7 +22595,7 @@ class LayoutEditor {
     const ed = this.edit;
     if (!this.saveable()) return;
     if (!canCall(this.host.hass)) return;
-    const note = this.host.shadowRoot.querySelector(".setup-result");
+    const note = inCard(this.host, ".setup-result");
     const label = ed.match.label;
     try {
       await this.host.hass.callService("heatpump_optimizer", "apply_topology", {

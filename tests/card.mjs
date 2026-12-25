@@ -19751,6 +19751,161 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     `${order} ${JSON.stringify(kept)}`);
 }
 
+// R12-MOVE-M5-CARD-SPLIT, part 4: a date, a line, the document and an open edit have one owner each.
+{
+  const owner = (name) => { try { return fn(name); } catch (_) { return () => `${name} is not defined`; } };
+  const once = {
+    "asking the browser a media question": /window\.matchMedia\(/g,
+    "two dates on one day": /\.toDateString\(\) === |\.getDate\(\) === \w+\.getDate\(\)/g,
+    "a readable expiry": /until && !(?:Number\.)?isNaN\(|!!until && /g,
+    "a polyline's segments": /\.slice\(1\)\.map\(\((?:p|b), i\) => /g,
+    "a two-tank plant's coupling": /templates \|\| \{\}\)\.coupling/g,
+    "a sensor found by its name": /startsWith\("sensor\."\) (?:&&|\|\|) !?\w+\.endsWith\(/g,
+    "an open edit": /!ed \|\| !ed\.active|ed && ed\.active|this\.edit && this\.edit\.active/g,
+  };
+  for (const [what, rule] of Object.entries(once)) {
+    const sites = cardSrc.match(rule) || [];
+    check(`the card writes the rule for ${what} once`, sites.length === 1, `${sites.length} places`);
+  }
+  const win = fn("window"), had = win.matchMedia, asked = [];
+  const media = [(q) => { asked.push(q); return { matches: true }; }, () => ({ matches: false }), () => { throw new Error("no"); }, undefined]
+    .map((matchMedia) => { win.matchMedia = matchMedia; return String(owner("mediaMatches")("(pointer: coarse)")); }).join(" ");
+  if (had === undefined) delete win.matchMedia; else win.matchMedia = had;
+  check("mediaMatches: the browser's answer, and false where it throws or cannot be asked",
+    media === "true false false false" && asked.join() === "(pointer: coarse)", `${media} ${asked.join()}`);
+  const at = (...a) => new Date(...a);
+  const days = [[at(2026, 0, 5, 0, 1), at(2026, 0, 5, 23, 59)], [at(2026, 0, 5), at(2026, 0, 6)], [at(2026, 0, 5), at(2026, 1, 5)], [at(2026, 0, 5), at(2025, 0, 5)]]
+    .map(([a, b]) => String(owner("sameDay")(a, b))).join(" ");
+  check("sameDay: the calendar day, not the hour, the month's day alone or the year's", days === "true false false false", days);
+  const soon = at(Date.now() + 36e5), words = fn("fmtExpiry")(soon);
+  const expiry = ["expiryText", "untilSuffix"].map((name) => [undefined, null, "", "soon", soon.toISOString()].map((v) => owner(name)(v)));
+  check("expiryText and untilSuffix: a readable stamp in words, and nothing for any other",
+    JSON.stringify(expiry[0]) === JSON.stringify(["", "", "", "", words]) && expiry[1].slice(0, 4).every((t) => t === "")
+    && expiry[1][4] === fn("L")("slots.until_suffix", { expiry: words }), JSON.stringify(expiry));
+  const found = [null, {}, { shadowRoot: { querySelector: (sel) => `the ${sel}` } }].map((host) => String(owner("inCard")(host, ".x"))).join("|");
+  check("inCard: the card's own element, and null before the card has a document", found === "null|null|the .x", found);
+  // The axis of that owner is read from the source, never from examples: every place (a method, a top-level function) that
+  // names a host's `shadowRoot`, and every place that builds markup. A place in neither list below is refused whatever it does,
+  // and a lookup of one element is refused in a listed place too. A card element's own `this.shadowRoot` is no host's.
+  const placesOf = (src) => {
+    const places = new Map(), elements = new Set(["HTMLElement"]);
+    let cls = "", name = "the file itself";
+    for (const line of src.replace(/\/\*[\s\S]*?\*\//g, "").split("\n")) {
+      if (/^\s*\/\//.test(line)) continue;
+      const top = /^class (\w+)(?: extends (\w+))?/.exec(line);
+      const own = /^(?:async )?(?:function\*? ?|const |let |var )(\w+)/.exec(line);
+      const member = cls && /^  (?:(?:async|static|get|set) )*([\w$#]+)(?:\(| = )/.exec(line);
+      if (top) {
+        cls = name = top[1];
+        if (elements.has(top[2])) elements.add(cls);
+      } else if (own) [cls, name] = ["", own[1]];
+      else if (member) name = `${cls}.${member[1]}`;
+      else if (/^[^\s})\]]/.test(line)) [cls, name] = ["", "the file itself"];
+      const text = elements.has(cls) ? line.replace(/\bthis\.shadowRoot\b/g, "this.ownRoot") : line;
+      places.set(name, `${places.get(name) || ""}${text}\n`);
+    }
+    return places;
+  };
+  const documentAxis = (src) => {
+    const readers = [], writers = [], lookups = [];
+    for (const [name, text] of placesOf(src)) {
+      // One spelling of a property: `a?.b`, `a["b"]` and a chain broken over lines all read `a.b`.
+      const code = text.replace(/\s+/g, " ").replace(/\?\.\s*(?=[[(])/g, "").replace(/\[\s*["'`](\w+)["'`]\s*\]/g, ".$1").replace(/\s*\??\.\s*(?=[A-Za-z_$])/g, ".");
+      if (/\b(?:innerHTML|outerHTML|insertAdjacentHTML|setHTMLUnsafe|createContextualFragment|createElement(?:NS)?)\b/.test(code)) writers.push(name);
+      if (!/shadowRoot/.test(code)) continue;
+      readers.push(name);
+      // The names that hold the root: declared, assigned, unpacked or looped over from it, or from a name that holds it.
+      const held = new Set(["shadowRoot"]);
+      const isHeld = () => `(?<![\\w$])(?:${[...held].join("|").replace(/\$/g, "\\$")})(?![\\w$])`;
+      for (const [, to] of code.matchAll(/\bshadowRoot\s*:\s*(\w+)/g)) held.add(to);
+      for (let size = 0; size !== held.size;) {
+        size = held.size;
+        const from = new RegExp(`${isHeld()}(?!\\.\\w)`);
+        for (const [, to, value] of code.matchAll(/([\w$]+)(?: = | of )((?:(?!, [\w$]+ = )[^;{])*)/g)) if (!/\w\(/.test(value) && from.test(value)) held.add(to);
+      }
+      if (name === "inCard") continue;
+      lookups.push(...(code.match(new RegExp(`${isHeld()}[)\\]\\s]*\\.(?:querySelector|getElementById)\\b`, "g")) || []).map(() => name));
+    }
+    return { readers: readers.sort(), writers: writers.sort(), lookups };
+  };
+  const readers = {
+    "BoostStrip._startTick": "hands the root to the tick",
+    "LaneEditor.attach": "the list of charts",
+    "LaneEditor.openMenu": "the root as the end of the walk to a chart's wrap",
+    "LaneEditor.refreshLanes": "the list of charts",
+    "LaneEditor.restoreFocus": "the list of charts",
+    "LayoutEditor.onDown": "the element under the pointer",
+    "LayoutEditor.refresh": "the element in focus",
+    "SetupPage.blurRow": "the element in focus",
+    "SetupPage.restoreFocus": "the list of rows",
+    "WhatIfPanel.onSlotEdit": "the list of rows",
+    "WhatIfPanel.onWoodEdit": "the list of rows",
+    chartWidthPx: "the list of charts",
+    geomOfChart: "the list of charts",
+    inCard: "the owner of the lookup of one element",
+  };
+  const writers = ["HeatpumpOptimizerCard._onPointerMove", "HeatpumpOptimizerCard._render", "HeatpumpOptimizerCard.getConfigElement",
+    "HeatpumpOptimizerCardEditor._upgrade", "HeatpumpOptimizerProcessCard._render", "HeatpumpOptimizerProcessCard.getConfigElement",
+    "LaneEditor.openMenu", "LaneEditor.refreshLanes", "LayoutEditor.refresh", "ManualPlan.slotResult", "ManualPlan.updateDelta",
+    "SetupPage.attach", "WhatIfPanel.run", "navigateTo"];
+  const apart = (got, want) => [...got.filter((n) => !want.includes(n)).map((n) => `unlisted ${n}`), ...want.filter((n) => !got.includes(n)).map((n) => `gone ${n}`)];
+  const refusals = (src) => {
+    const axis = documentAxis(src);
+    return { readers: apart(axis.readers, Object.keys(readers)), writers: apart(axis.writers, writers), lookups: axis.lookups };
+  };
+  const real = refusals(cardSrc);
+  check("every place that reads a host's document is listed", real.readers.length === 0, real.readers.join(", "));
+  check("every place that builds markup is listed", real.writers.length === 0, real.writers.join(", "));
+  check("one element of the card's own markup is looked up through inCard alone", real.lookups.length === 0, real.lookups.join(", "));
+  // The null control: each spelling planted in the shipped card, as a new method and inside a listed one.
+  const plant = (body, listed) => refusals(listed ? cardSrc.replace(/^  refreshLanes\(\) \{\n/m, (m) => `${m}    ${body}\n`)
+    : cardSrc.replace(/^class ManualPlan \{\n/m, (m) => `${m}  planted(host, wrap) {\n    ${body}\n  }\n`));
+  const lookupsOf = [
+    'const r = this.host.shadowRoot; return r && r.querySelector(".x");',
+    'const r = this.host.shadowRoot;\n    if (!r) return null;\n    return r.querySelector(".x");',
+    'return this.host.shadowRoot.querySelector(".x");', 'return this.host.shadowRoot?.querySelector(".x");',
+    'return this.host?.shadowRoot?.querySelector?.(".x");', 'return this.host["shadowRoot"]["querySelector"](".x");',
+    'return this.host.shadowRoot\n      .querySelector(".x");', 'const { shadowRoot } = this.host; return shadowRoot.querySelector(".x");',
+    'const r =\n      this.host.shadowRoot;\n    return r.querySelector(".x");', 'const { shadowRoot: r } = this.host; return r.querySelector(".x");', 'let r; r = this.host.shadowRoot; return r.querySelector(".x");',
+    'const { host } = this, r = host.shadowRoot; return r.querySelector(".x");', 'const r = this.host.shadowRoot, s = r; return s.querySelector(".x");',
+    'const r = wrap || this.host.shadowRoot; return r.querySelector(".x");', 'for (const r of [wrap, this.host.shadowRoot]) { r.querySelector(".x"); }',
+    'const all = wrap ? [wrap] : [this.host.shadowRoot];\n    for (const r of all) { r.querySelector(".x"); }',
+    'return (wrap || this.host.shadowRoot).querySelector(".x");', 'return this.host.shadowRoot.getElementById("x");', 'return this.shadowRoot.querySelector(".x");',
+  ];
+  const missed = lookupsOf.filter((body) => plant(body).readers.join() !== "unlisted ManualPlan.planted" || plant(body).lookups.join() !== "ManualPlan.planted"
+    || plant(body, true).lookups.join() !== "LaneEditor.refreshLanes");
+  check(`a planted lookup is refused in all ${lookupsOf.length} spellings, in a new place and in a listed one`, missed.length === 0, missed.join(" | "));
+  const building = ['wrap.innerHTML = "";', 'wrap["innerHTML"] = "";', 'wrap.outerHTML = "";', 'wrap.insertAdjacentHTML("beforeend", "");', 'document.createElement("i");', 'document.createElementNS("s", "g");'];
+  const unseen = building.filter((body) => plant(body).writers.join() !== "unlisted ManualPlan.planted");
+  check(`a new place that builds markup is refused in all ${building.length} spellings`, unseen.length === 0, unseen.join(" | "));
+  const handed = plant("return somewhere(this.host.shadowRoot);").readers.join();
+  check("a new place that only hands the document on is refused until it is listed", handed === "unlisted ManualPlan.planted", handed);
+  const free = ['return inCard(this.host, ".x");', 'return wrap.querySelector(".x");', "// host.shadowRoot.querySelector() and innerHTML, in words", '/* this.host.shadowRoot.querySelector(".x") */']
+    .filter((body) => [false, true].some((listed) => JSON.stringify(plant(body, listed)) !== JSON.stringify(real)));
+  check("the owner's call, an element at hand and a comment are not refused", free.length === 0, free.join(" | "));
+  const inside = plant('const first = chartSvgs(this.host.shadowRoot)[0]; first.querySelector(".lanes");', true).lookups.join();
+  check("an element found in the document is not the document: what is looked up inside it is free", inside === "", inside);
+  const pts = [{ x: 1, y: 2 }, { x: 3, y: 4 }, { x: 5, y: 6 }], pp = fn("pathPoint");
+  check("straightLine and steppedLine: every point is drawn, and a step holds the value before it",
+    owner("straightLine")(pts) === `M ${pts.map(pp).join(" L ")}`
+    && fn("steppedLine")(pts) === `M ${[pts[0], { x: 3, y: 2 }, pts[1], { x: 5, y: 4 }, pts[2]].map(pp).join(" L ")}`,
+    `${owner("straightLine")(pts)} | ${fn("steppedLine")(pts)}`);
+  const segs = JSON.stringify([[1, 2, 3], [1], []].map((l) => owner("layoutSegments")(l)));
+  check("layoutSegments: each neighbouring pair, and none for one point or no point", segs === "[[[1,2],[2,3]],[],[]]", segs);
+  const coupling = { tanks: "joined" };
+  check("tankCoupling: the plant's published answers, undefined with one tank",
+    owner("tankCoupling")({ templates: { coupling } }) === coupling && owner("tankCoupling")({ templates: {} }) === undefined && owner("tankCoupling")({}) === undefined);
+  const editor = fn("LayoutEditor").prototype;
+  const edits = [null, { active: false, match: 1, dirty: 1, baseline: 1 }, { active: true, match: 1, dirty: 1, baseline: 1 }].map((edit) => {
+    const on = Object.assign(Object.create(editor), { edit });
+    return [on.openEdit ? on.openEdit() === (edit && edit.active ? edit : null) : "no owner", on.editing(), on.saveable(), on.undoable()].join();
+  }).join(" ");
+  check("openEdit: the edit in progress, null while the editor is closed, and nothing to save or undo then",
+    edits === "true,false,false,false true,false,false,false true,true,true,true", edits);
+  const named = ["sensor.a_score", "switch.a_score", "sensor.a_scores"].map((id) => String(owner("isSensorNamed")(id, "_score"))).join(" ");
+  check("isSensorNamed: a sensor whose id ends in the suffix, no other domain and no other ending", named === "true false false", named);
+}
+
 console.log(fails ? `\n${fails} CARD CHECK(S) FAILED` : "\nALL CARD CHECKS PASSED");
 process.exit(fails?1:0);
 
