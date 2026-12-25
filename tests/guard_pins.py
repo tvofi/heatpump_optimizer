@@ -185,7 +185,6 @@ def _runup_stops_at_the_ordinary_floor() -> bool:
             solar_gains=np.zeros(n_steps),
             heat_loss_factors=np.ones(n_steps), forecast={}, t_start=0.0,
         ),
-        params=params,
         draw_rates=np.zeros(n_steps),
         floor_temps=floor_temps,
         p_dhw_run=3.0,
@@ -4806,7 +4805,7 @@ def _sve_due(tank, since, cheap, n=96, dt=0.25, p_run=4.0, **kw):
 def _sve_ceil(step, n=96, draw=None, floor=None, p_run=4.0, **kw):
     pl, p = _sve_planner(**kw)
     return pl._dhw_legionella_ceilings(
-        _sve_h(n, 48.0, 20.0), params=p, draw_rates=np.zeros(n) if draw is None else draw,
+        _sve_h(n, 48.0, 20.0), draw_rates=np.zeros(n) if draw is None else draw,
         floor_temps=np.full(n, 20.0) if floor is None else floor, p_dhw_run=p_run,
         legionella_due=True, legionella_hour=step * 0.25, legionella_step=step)
 

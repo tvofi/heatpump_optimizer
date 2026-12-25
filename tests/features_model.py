@@ -1921,7 +1921,7 @@ def _tr_runup(room):
     planner = _tr_dp.DhwPlanner(_CmTM(params), _tr_opt.OptimizationConfig(horizon_hours=24, time_step_minutes=15))
     horizon = SimpleNamespace(n_steps=96, dt=0.25, outdoor_temps=np.zeros(96), humidity=None)
     return planner._dhw_legionella_ceilings(
-        horizon, params=params, draw_rates=np.zeros(96), floor_temps=np.full(96, 40.0), p_dhw_run=2.0,
+        horizon, draw_rates=np.zeros(96), floor_temps=np.full(96, 40.0), p_dhw_run=2.0,
         legionella_due=True, legionella_hour=12.0, legionella_step=48).runup_temps[47]
 
 
@@ -5636,7 +5636,7 @@ def _tt_runup(ceiling):
     planner = _tr_dp.DhwPlanner(_CmTM(params), _tr_opt.OptimizationConfig(horizon_hours=24, time_step_minutes=15))
     horizon = SimpleNamespace(n_steps=96, dt=0.25, outdoor_temps=np.zeros(96), humidity=None)
     res = planner._dhw_legionella_ceilings(
-        horizon, params=params, draw_rates=np.zeros(96), floor_temps=np.full(96, 40.0), p_dhw_run=2.0,
+        horizon, draw_rates=np.zeros(96), floor_temps=np.full(96, 40.0), p_dhw_run=2.0,
         legionella_due=True, legionella_hour=12.0, legionella_step=48)
     return np.asarray(res.runup_temps[:48], dtype=float), float(res.max_temp[48])
 

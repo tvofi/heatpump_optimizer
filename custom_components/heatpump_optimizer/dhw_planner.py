@@ -695,7 +695,6 @@ class DhwPlanner:
         self,
         h: _Horizon,
         *,
-        params: ThermalParameters,
         draw_rates: np.ndarray,
         floor_temps: np.ndarray,
         p_dhw_run: float,
@@ -713,7 +712,7 @@ class DhwPlanner:
         """
         n_steps = h.n_steps
         dt = h.dt
-        store = params.dhw_store
+        store = self.model.params.dhw_store
         max_temp = np.full(max(n_steps, 0), float(store.charge_max_temp))
         lp_max_temp = max_temp
         # The run-up the cycle needs, as a per-step FLOOR. Folded into
@@ -756,7 +755,7 @@ class DhwPlanner:
             # ~37 °C. The repair stage does find the ramp from the cycle's
             # own requirement; this is belt and braces, and the shape the
             # linear program needs as its seed.
-            for m, need in self._cycle_run_up(h, params, legionella_step, boost_top, p_dhw_run, draw_rates, exo_kw):
+            for m, need in self._cycle_run_up(h, self.model.params, legionella_step, boost_top, p_dhw_run, draw_rates, exo_kw):
                 if need > everyday:
                     max_temp[m] = min(boost_top, need)
                 runup_temps[m] = need
@@ -883,7 +882,6 @@ class DhwPlanner:
         legionella_due, legionella_hour, legionella_step = due(ready_temps, off_steps, dhw_prices)
         plan = self._dhw_legionella_ceilings(
             h,
-            params=params,
             draw_rates=draw_rates,
             floor_temps=floor_temps,
             p_dhw_run=p_dhw_run,
