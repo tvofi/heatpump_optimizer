@@ -73,7 +73,8 @@ DHW_COOLING_MIN_DELTA = 5.0
 # heating-circuit water reaches the sensor zone as the valve swings to hot
 # water; observed live on a 600 l combi tank, 2026-11), and after a very
 # short charge that dip lands just after the plan slot ends. Intervals ending
-# this long after the last heated sample are still treated as heated.
+# within twice this long after the charge's end are still treated as heated, so
+# the tank has time to mix; an unflagged charge's heat is awaited this long.
 DHW_CHARGE_SETTLE_HOURS = 0.25
 # The deepest charge-start dip the recovery may take back per charge: the top
 # of the same observed 3-5 K, so an unheated rise after a charge (a device
@@ -101,9 +102,7 @@ class ChargeSettle:
     #: deferred usage observations: [previous_temp, temp_drop, dt_h, hour, weekend]
     pending: list[list[Any]] = field(default_factory=list)
 
-    def classify(
-        self, now: datetime, heating: bool, started_heated: bool, *, falling: bool = False
-    ) -> tuple[bool, bool]:
+    def classify(self, now: datetime, heating: bool, started_heated: bool) -> tuple[bool, bool]:
         """Stamp a heated interval; (heated interval, settling unheated interval).
 
         An interval is heated when it starts or ends on a heated sample. Only
@@ -112,9 +111,7 @@ class ChargeSettle:
         interval ending at the first heated sample holds the draw before it,
         which at a 10-120 min refresh is all of that draw. The settle window
         anchors on the end of the last heated interval (the charge's observed
-        end, not its last heated sample one cadence earlier), and a charge
-        whose dip is still falling beyond standby at the window edge stays
-        open for up to one further settle span (#4669).
+        end, not its last heated sample one cadence earlier).
         """
         heated_interval = started_heated or heating
         if heated_interval:
@@ -122,10 +119,7 @@ class ChargeSettle:
         if heated_interval or self.last_heated_time is None:
             return heated_interval, False
         elapsed_h = utc_elapsed_seconds(now, self.last_heated_time) / 3600.0
-        settling = elapsed_h <= DHW_CHARGE_SETTLE_HOURS or (
-            falling and self.open and elapsed_h <= 2.0 * DHW_CHARGE_SETTLE_HOURS
-        )
-        return False, settling
+        return False, elapsed_h <= 2.0 * DHW_CHARGE_SETTLE_HOURS
 
     def advance(
         self, heated_interval: bool, settling: bool, obs: list[Any]
@@ -156,17 +150,6 @@ class ChargeSettle:
     def quiet(self, heated_interval: bool, settling: bool) -> bool:
         """Whether an interval is past every charge's reach: unheated, not settling, no charge open."""
         return not (heated_interval or settling or self.open)
-
-
-def _is_falling(
-    now: datetime, dhw_temp: float, prev_temp: float | None, prev_time: datetime | None, standby_at: Any
-) -> bool:
-    """Whether the reading is still dropping beyond standby over a usable sample interval."""
-    if prev_temp is None or prev_time is None:
-        return False
-    dt_h = utc_elapsed_seconds(now, prev_time) / 3600.0
-    drop = prev_temp - dhw_temp
-    return 0.02 < dt_h <= DHW_COOLING_MAX_SAMPLE_HOURS and drop >= 0.15 and drop / dt_h - standby_at(prev_temp) > 0.05
 
 
 @dataclass(frozen=True)
@@ -652,7 +635,7 @@ class DhwProfileLearner:
         previous_temp = self.last_temp_sample
         previous_time = self.last_sample_time
         started_heated = self.heating_since_sample
-        heated_interval, settling = self.charge_settle.classify(now, heating, started_heated, falling=_is_falling(now, dhw_temp, previous_temp, previous_time, self.standby.at))
+        heated_interval, settling = self.charge_settle.classify(now, heating, started_heated)
 
         self.last_temp_sample = dhw_temp
         self.last_sample_time = now
