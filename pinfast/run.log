@@ -78,3 +78,5 @@
 01:45:04 harmless comment under tests/features_model.py: LIVES 138s
 01:45:04 crash only custom_components/heatpump_optimizer/pv.py:126 GUARD_OFF under tests/features_model.py: TypeError: 'NoneType' object is not subscriptable
 01:49:03 harmless comment under tests/boost_drift_replay.py: LIVES, from ciproxy/pinfast-bases-5ea352d5
+01:50:07 KILLED custom_components/heatpump_optimizer/scenario_savings.py:598 CMP_BOUND by tests/features_plan.py (780s): no covered hour and nothing to spread books zero energy without dividing
+01:50:14 crash only custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND under tests/features_plan.py: IndexError AT THE MUTATED LINE, to be read: IndexError: index 2 is out of bounds for axis 0 with size 2
