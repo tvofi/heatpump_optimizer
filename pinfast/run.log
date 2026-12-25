@@ -77,3 +77,7 @@
 05:18:47 KILLED custom_components/heatpump_optimizer/optimizer.py:5384 CMP_BOUND by tests/guard_pins.py (16s): R11-MUTPIN-optimizer 60d71c27 short floors hold their last
 05:18:50 KILLED custom_components/heatpump_optimizer/published_plan.py:96 GUARD_OFF by tests/guard_pins.py (13s): R11-SEAM-cycle-reporting-p2 3304e65b zero-step result publishes empty plans
 05:18:54 KILLED custom_components/heatpump_optimizer/published_plan.py:164 RETURN_DEL by tests/guard_pins.py (14s): R11-SEAM-cycle-reporting-p2 4498461f valve hold schedule in the space plan
+05:19:55 harmless comment under tests/edge.py: LIVES 33s
+05:19:55 KILLED custom_components/heatpump_optimizer/comfort_floor.py:46 RETURN_DEL by tests/edge.py (22s): room lift TypeError: cannot unpack non-iterable NoneType object; room lift named TypeError: cannot unpack non-iterable NoneType object
+05:19:55 KILLED custom_components/heatpump_optimizer/optimizer.py:994 GUARD_OFF by tests/edge.py (26s): two-tank nulls KeyError: 'lower_floor_temperature'
+05:19:55 KILLED custom_components/heatpump_optimizer/optimizer.py:3712 GUARD_OFF by tests/edge.py (34s): [room lift named] room_floor 0 with the lift, 0 on the margins alone, 0 unlifted; plan equal True

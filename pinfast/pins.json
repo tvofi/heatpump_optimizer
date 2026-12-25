@@ -1,4 +1,9 @@
 {
+  "custom_components/heatpump_optimizer/comfort_floor.py:raised_floor RETURN_DEL cf854e18": {
+    "killed_by": "tests/edge.py",
+    "old": "    return np.minimum(low, high - BAND_GAP_C), comfort, mold",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/edge.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/heat_price.py:_per_cop_curve RETURN_DEL 9fe847cb": {
     "killed_by": "tests/guard_pins.py",
     "old": "    return at",
@@ -44,6 +49,11 @@
     "old": "        if not self.model.params.nzone_active:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=17."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:_comfort_bounds GUARD_OFF 04e595d9": {
+    "killed_by": "tests/edge.py",
+    "old": "    if room_lifts is not None:  # the same arithmetic on the margins less the lift, clipped at 0",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # the same arithmetic on the margins less the lift, clipped at 0`) took tests/edge.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:_level_held_state RETURN_DEL 7cb5653d": {
     "killed_by": "tests/guard_pins.py",
     "old": "    return held",
@@ -53,6 +63,11 @@
     "killed_by": "tests/plan_view.py",
     "old": "        return own.run(starts[index]), law or own.batch is not batch",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/plan_view.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_settlement_schedule GUARD_OFF e6d82b51": {
+    "killed_by": "tests/edge.py",
+    "old": "    if p.two_zone_enabled:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/edge.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/optimizer.py:_taken_kw RETURN_DEL 539d2558": {
     "killed_by": "tests/guard_pins.py",
