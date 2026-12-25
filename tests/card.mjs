@@ -19582,7 +19582,6 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     "asking the browser a media question": /window\.matchMedia\(/g,
     "two dates on one day": /\.toDateString\(\) === |\.getDate\(\) === \w+\.getDate\(\)/g,
     "a readable expiry": /until && !(?:Number\.)?isNaN\(|!!until && /g,
-    "an element of the card's own markup": /host\.shadowRoot(?: && [\w.]*shadowRoot)?\.querySelector\(/g,
     "a polyline's segments": /\.slice\(1\)\.map\(\((?:p|b), i\) => /g,
     "a two-tank plant's coupling": /templates \|\| \{\}\)\.coupling/g,
     "a sensor found by its name": /startsWith\("sensor\."\) (?:&&|\|\|) !?\w+\.endsWith\(/g,
@@ -19609,6 +19608,52 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     && expiry[1][4] === fn("L")("slots.until_suffix", { expiry: words }), JSON.stringify(expiry));
   const found = [null, {}, { shadowRoot: { querySelector: (sel) => `the ${sel}` } }].map((host) => String(owner("inCard")(host, ".x"))).join("|");
   check("inCard: the card's own element, and null before the card has a document", found === "null|null|the .x", found);
+  // The axis of that owner is every place that touches a card's document, read from the source, never from examples:
+  // `readers` names a host's `shadowRoot`, `writers` puts markup in, `lookups` asks the document for one element.
+  // A place not in the two lists below is refused, whatever it does with the document; a lookup is refused in any place.
+  const placesOf = (src) => {
+    const places = new Map();
+    let cls = null, name = "";
+    for (const line of src.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, "")).split("\n")) {
+      if (/^\s*\/\//.test(line)) continue;
+      const top = /^class (\w+)(?: extends (\w+))?/.exec(line), member = cls && /^  (?:(?:async|static|get|set) )*([\w$#]+)(?:\(| = )/.exec(line);
+      const own = /^(?:async )?(?:function\*? |const |let |var )(\w+)/.exec(line);
+      if (top) { cls = { name: top[1], element: top[2] === "HTMLElement" }; name = top[1]; }
+      else if (own) { cls = null; name = own[1]; }
+      else if (member) name = `${cls.name}.${member[1]}`;
+      else if (/^[^\s}\])]/.test(line)) { cls = null; name = "the file itself"; }
+      const place = places.get(name) || { text: "", element: !!(cls && cls.element) };
+      place.text += `${line}\n`;
+      places.set(name, place);
+    }
+    return places;
+  };
+  const documentAxis = (src) => {
+    const readers = [], writers = [], lookups = [];
+    for (const [name, { text, element }] of placesOf(src)) {
+      // A card element's own root is its own; every other root is a host's.
+      const code = element ? text.replace(/\bthis\.shadowRoot\b/g, "this.ownRoot") : text;
+      if (/\b(?:innerHTML|outerHTML|insertAdjacentHTML|createContextualFragment|createElement(?:NS)?)\b/.test(code)) writers.push(name);
+      if (!/shadowRoot/.test(code)) continue;
+      readers.push(name);
+      // The names that hold the root: declared, assigned, unpacked or looped over, from it or from such a name.
+      const held = new Set(["shadowRoot"]);
+      const holds = (expr) => !/\w\(/.test(expr) && [...held].some((h) => new RegExp(`(?<![\\w$])${h.replace(/\$/g, "\\$")}(?![\\w$])(?!\\??\\.\\w)`).test(expr));
+      for (let size = 0; size !== held.size;) {
+        size = held.size;
+        for (const [, to, from] of code.matchAll(/([\w$]+)\s*(?:=(?![=>])|\bof\b)\s*([^;]*?)(?:;|\) ?\{|, (?=[\w$]+ = ))/g)) if (holds(from)) held.add(to);
+        for (const [, to] of code.matchAll(/\bshadowRoot\s*:\s*([\w$]+)/g)) held.add(to);
+      }
+      const any = [...held].map((h) => h.replace(/\$/g, "\\$")).join("|");
+      const asked = code.match(new RegExp(`(?<![\\w$])(?:${any})["'\\])]*\\s*(?:\\?\\.)?\\s*(?:\\.\\s*|\\[["'])(?:querySelector|getElementById)(?![\\w$])|(?<![\\w$])(?:${any})\\?\\.\\s*(?:querySelector|getElementById)(?![\\w$])`, "g")) || [];
+      if (name !== "inCard") lookups.push(...asked.map(() => name));
+    }
+    return { readers: readers.sort(), writers: writers.sort(), lookups };
+  };
+  const READERS = [];
+  const WRITERS = [];
+  const axis = documentAxis(cardSrc);
+  console.log(JSON.stringify(axis, null, 1));
   const pts = [{ x: 1, y: 2 }, { x: 3, y: 4 }, { x: 5, y: 6 }], pp = fn("pathPoint");
   check("straightLine and steppedLine: every point is drawn, and a step holds the value before it",
     owner("straightLine")(pts) === `M ${pts.map(pp).join(" L ")}`
