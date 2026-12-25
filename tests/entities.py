@@ -2933,7 +2933,7 @@ from heatpump_optimizer.coordinator import (
     COP_LEARNING_MAX_STEP,
     PLAN_STALE_FLOOR_MINUTES,
     SOLVE_FAILURE_ISSUE_COUNT,
-    house_loss_confidence,
+    house_loss_converged,
 )
 R.check(
     "facade symbols stay importable from heatpump_optimizer.coordinator",
@@ -2941,7 +2941,7 @@ R.check(
     and COP_LEARNING_MAX_STEP == coordinator_module.COP_LEARNING_MAX_STEP
     and PLAN_STALE_FLOOR_MINUTES == coordinator_module.PLAN_STALE_FLOOR_MINUTES
     and SOLVE_FAILURE_ISSUE_COUNT == coordinator_module.SOLVE_FAILURE_ISSUE_COUNT
-    and house_loss_confidence is coordinator_module.house_loss_confidence,
+    and house_loss_converged is coordinator_module.house_loss_converged,
 )
 # S2 of #193: zero-state series / headroom / plan math at existing
 # coordinator.py module level. Pins AST location (module FunctionDef,
@@ -5617,6 +5617,8 @@ _EC_RESIDUAL = {
                         "rebuilt only by set_thermal_params",
     "topology.py": "describe_setup and rank_sensor_gaps also describe the setup flow's answers",
     "process_plant.py": "describe_plant reads the same mapping describe_setup is handed",
+    "zone_learning.py": "swapped compares the outdoor sensor the thermal store recorded with the "
+                        "one in force, both as learner_entities keeps them, not the entry's mapping",
     "wood_fuel.py": "the wood readers also judge the options form's answers, and layer "
                     "the service's overrides on the mapping",
 }
@@ -49560,7 +49562,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
     "rollback per alarm, a malformed month closed so it is not retried)": {
         # One line per learner reset, on a load or a restore whose stored
         # anchors the coordinator hands in; the anchors it then saves gate the next.
-        ("fabric_learning.py", "reanchor_learned"): 2,
+        ("fabric_learning.py", "reanchor_zones"): 2,
         # One line per learner dropped at a load or a restore whose sensor was
         # swapped; the ids the next save writes gate the next.
         ("fabric_learning.py", "without_swapped"): 1, ("dhw_learning.py", "_other_tank"): 1,
@@ -51787,7 +51789,7 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._power_headroom'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._pv_forecast'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._pv_surplus_series'): ('non_parameter', _R11_CL_WHY["orch"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._reanchor_house_heat_loss_scale'): ('no_fold', 're-expresses the stored scale against the configured nameplate; folds no interval'),
+    ('coordinator.py', '_reanchor_heat_loss'): ('no_fold', 're-expresses the stored scale against the configured nameplate; folds no interval'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._record_accuracy'): ('guarded', ('_accuracy_freeze_allows_sample(indoor_frozen, unplanned)', 'pairs_interval', 'power_frozen in'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._run_system_identification'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._settle_defrost'): ('guarded', ('unplanned_charge=unplanned', 'in_frost_band', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
@@ -51829,10 +51831,11 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', '_replay_gate'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_settle_interval_diag'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.booked_dhw_share'),), 'books space power at the meter share booked_dhw_share leaves, none on an unplanned charge'),
     ('coordinator.py', '_space_evidence'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.unplanned_charge'),), "the freeze evidence is the meter's unplanned-charge verdict"),
+    ('coordinator.py', '_space_interval'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.slab_space_split'),), "the interval's draw is the meter's slab split of the commanded power; None without a usable reading, unless planned: then the commanded draw, for the slab carry alone, never a learner"),
     ('coordinator.py', 'async_adopt_heat_loss_refit'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'async_factory_reset'): ('no_fold', 'resets the learners; folds no interval'),
     ('coordinator.py', 'async_factory_reset.voided'): ('no_fold', 'stores the undo point, then resets the learners; folds no interval'),
-    ('coordinator.py', 'learner_progress_view'): ('non_parameter', 'read-only sensor progress view; learns no parameter'),
+    ('learner_progress.py', 'learner_progress_view'): ('non_parameter', 'read-only sensor progress view; learns no parameter'),
     ('curve_learning.py', 'CurveLearner._step_down'): ('learner', _R11_CL_WHY["learn"]),
     ('curve_learning.py', 'CurveLearner.from_dict'): ('no_fold', _R11_CL_WHY["restore"]),
     ('curve_learning.py', 'CurveLearner.observe'): ('learner', _R11_CL_WHY["learn"]),
@@ -52010,6 +52013,7 @@ _R11_CL_REGISTRY = {
     ('sysid.py', 'SystemIdentification.step'): ('non_parameter', _R11_CL_WHY["sysid"]),
     ('tariff.py', 'PeakTracker._keep_ranked'): ('non_parameter', _R11_CL_WHY["ledger"]),
     ('tariff.py', 'PeakTracker.observe'): ('non_parameter', 'billing peak-power tariff tracker; learns no physical parameter'),
+    ('zone_learning.py', 'GroupWatch.observe'): ('non_parameter', "keeps one cycle's thermometer readings and calls for the interval that ends later; fold_splits judges them"),
     ('zone_learning.py', 'fold_splits'): ('guarded', ('np.isfinite(residual)', 'loss_residual_rejected'), 'features_model.py', 'fold_splits'),
     ('thermal_model.py', 'learner_newton_step'): ('guarded', ('base_u <= 1e-06', 'np.isfinite(target)'), 'features.py', 'learner_newton_step'),
     ('thermal_model.py', 'learner_room_unread'): ('non_parameter', 'room-sensor availability predicate upstream of learners'),

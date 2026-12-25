@@ -9499,7 +9499,7 @@ async def _r12sc_offloop_copies():
         st = _r12sc_TS(room_temperature=21.0, slab_temperature=26.0, outdoor_temperature=-5.0, buffer_tank_temperature=40.0)
         now = _r12sc_dt(2026, 12, 15, 12, 0, tzinfo=_sa_dt.DEFAULT_TIME_ZONE)
         iv = _r12sc_cm.FabricInterval(st, now - _r12sc_td(minutes=15), now, 0.25, 1.2)
-        await _r12sc_cm._replay_interval(coord, st, 1.2, iv.start, 0.25, "test", None)
+        await _r12sc_cm._replay_interval(coord, iv, "test", None)
         await _r12sc_cm._hybrid_replayed(coord, iv, object(), None)
         est = _r12sc_cm._recovery_off_loop(hass, coord._thermal_model, st)
         await est(21.0)

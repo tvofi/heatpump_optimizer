@@ -41,7 +41,7 @@ import math
 import time
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
-from collections.abc import Callable, Collection, Mapping
+from collections.abc import Callable, Collection, Mapping, Sequence
 from typing import Any, Literal, NamedTuple
 from weakref import WeakKeyDictionary
 
@@ -83,7 +83,8 @@ from .drift import utc_instant
 from .entry_config import EntryConfig
 from .log_latch import log_held
 from .payload import InputProblem
-from .rooms import RoomReading
+from .rooms import RoomReading, usable_c
+from .zone_groups import ZoneGroupSpec
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -1544,6 +1545,17 @@ def read_room(reader: InputReader, entity_id: str) -> RoomReading:
 def read_rooms(reader: InputReader, entity_ids: Collection[str]) -> tuple[RoomReading, ...]:
     """:func:`read_room` over the configured list, in its order."""
     return tuple(read_room(reader, entity_id) for entity_id in entity_ids)
+
+
+def read_groups(reader: InputReader, groups: Sequence[ZoneGroupSpec], indoor_c: float | None) -> list[float | None]:
+    """Each zone group's own thermometer, None where it does not read or there is none.
+
+    The indoor thermometer, ``indoor_c``, stands for a first group without its own.
+    """
+    return [
+        usable_c(read_room(reader, group.sensor_entity)) if group.sensor_entity else None if i else indoor_c
+        for i, group in enumerate(groups)
+    ]
 
 
 def read_entity_state(reader: InputReader, key: str, entity_id: str) -> tuple[Any, str | None]:
