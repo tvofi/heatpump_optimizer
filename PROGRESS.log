@@ -25,3 +25,4 @@
 1798239783 HB waits for done-batchf-selftests
 1798240056 HB waits for done-batchf-selftests
 1798240243 CKPT DONE batchf selftests+replay head 0bb87ad2 VERDICT: FAIL. rc!=0: replay rc=1 (cycle_cost budget: install-away.json cpu_ratio 1137 over 1065, synthetic-dhw-only.json 2.763 over 2.708); self-tests-outside-seat rc=1 (D1/D2 mode=cells); instrument self-tests rc=1 (89 of 89 steps). Result on ciproxy/batchf-0bb87ad2-selftests-replay snapshot 6d54767f88f2
+1798240247 DONE finished
