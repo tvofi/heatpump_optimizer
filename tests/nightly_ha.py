@@ -1336,7 +1336,8 @@ def option_resubmit(step: str, current: dict) -> dict:
         else:
             out[row.key] = value
     out.update(nested)
-    out[const.CONF_AFTER_SAVE] = const.AFTER_SAVE_CLOSE
+    if step != "modbus_prefill":  # its first form saves nothing, so it asks no after-save choice (#4435)
+        out[const.CONF_AFTER_SAVE] = const.AFTER_SAVE_CLOSE
     return out
 
 
@@ -2475,12 +2476,10 @@ async def _async_duplicate_user_flow(hass, seed) -> str | None:
     )
     result = await hass.config_entries.flow.async_configure(
         _flow_id(result),
-        {
-            "name": "Duplicate",
-            "tibber_token": data["tibber_token"],
-            "weather_entity": data["weather_entity"],
-        },
+        {"name": "Duplicate", "weather_entity": data["weather_entity"]},
     )
+    result = await hass.config_entries.flow.async_configure(
+        _flow_id(result), {"tibber_token": data["tibber_token"]})
     sensors = a8_sensors_payload(data, cf._IDENTITY_ENTITY_KEYS)
     result = await hass.config_entries.flow.async_configure(_flow_id(result), sensors)
     return _flow_reason(result)

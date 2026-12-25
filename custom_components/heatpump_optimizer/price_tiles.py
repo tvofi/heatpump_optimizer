@@ -72,6 +72,7 @@ from weakref import WeakKeyDictionary
 from .const import finite_float
 from .drift import stored_instant, utc_elapsed_seconds
 from .payload import PriceTile
+from .zone_solver import schedule_targets
 
 #: The owner's horizon (#2257 item 6): "a 30-day rolling average".
 HORIZON_DAYS = 30
@@ -89,7 +90,6 @@ SHIFTED_KEY = "monthly_steady_cost_delta_shifted"
 #: the rotation took one every third solve.
 STEADY_REFRESH_HOURS = 6.0
 
-#: The tiles, in rotation order.
 TILE_NAMES = ("target_minus_1", "target_plus_1", "power_cap_75")
 
 
@@ -117,7 +117,6 @@ class Rotation:
     """One coordinator's tile rotation; not persisted, so a restart starts at
     the first tile and waits one clock before a steady refresh."""
 
-    #: The position of the next spec.
     cursor: int = 0
     #: When the steady tile last took its turn, or first came up for one.
     steady_taken: datetime | None = None
@@ -230,21 +229,14 @@ def specs(config: Any, max_kw: float) -> list[tuple[str, dict[str, float]]]:
     tiles move what the record's plan was solved with -- during an away
     setback the configured target would make "one degree lower" a raise
     against the setback plan, and the published trade would carry the wrong
-    sign.
+    sign. ``zone_shift_c`` moves the figures a zone group stores of its own by
+    the same degree; a house without groups has no such key.
     """
-    # Every comfort level the schedule has set: the target, day and night,
-    # and the weekend and holiday overrides that replace them on their days.
-    levels = {
-        "target_temp": config.target_temp, "comfort_temp_day": config.comfort_temp_day,
-        "comfort_temp_night": config.comfort_temp_night,
-        "comfort_temp_day_weekend": config.comfort_temp_day_weekend,
-        "comfort_temp_night_weekend": config.comfort_temp_night_weekend,
-        "holiday_comfort_day": config.holiday_comfort_day,
-        "holiday_comfort_night": config.holiday_comfort_night,
-    }
+    levels = schedule_targets(config)
 
     def degree(step: float) -> dict[str, float]:
-        return {key: round(float(v) + step, 1) for key, v in levels.items() if v is not None}
+        shift = {"zone_shift_c": step} if getattr(config, "zones", ()) else {}
+        return {key: round(float(v) + step, 1) for key, v in levels.items()} | shift
 
     return list(zip(TILE_NAMES, (
         degree(-1.0), degree(1.0), {"power_cap_kw": round(0.75 * max_kw, 2)})))

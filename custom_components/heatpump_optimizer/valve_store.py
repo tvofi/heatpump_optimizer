@@ -12,6 +12,7 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
+from functools import partial
 from typing import TYPE_CHECKING, Any, Callable, NamedTuple, cast
 
 import numpy as np
@@ -27,6 +28,11 @@ from .zone_groups import (
 
 if TYPE_CHECKING:
     from .thermal_model import DhwStore, ThermalModel, ThermalParameters, ThermalState
+
+#: Bisection steps for a held temperature or heat: 2**-40 of the span
+#: searched, far below any sensor's resolution.
+HELD_BISECTIONS = 40
+
 
 def buffer_capacity(p: ThermalParameters) -> float:
     """The buffer tank's heat capacity, kWh/K, as every step integrates it:
@@ -487,6 +493,69 @@ def valve_top_equilibrium(
     )
 
 
+def settled_floors(
+    model: "ThermalModel", state: ThermalState, weather0: tuple[float, float, float, float],
+    rated_kw: float, keeps: Callable[[ThermalState, float], bool],
+) -> ThermalState:
+    """The warmest steady state of a two-zone house, or of zone groups, that ``keeps`` accepts (ADR-R12-052).
+
+    One pump and a fixed split between the emitters hold the floors
+    apart, so a steady house is one number: the tank temperature behind a
+    valve, the pump's heat without, up to ``rated_kw``. Each is an equilibrium of the plant's own
+    rates (``_two_zone_rates``), and ``keeps(held, made_kw)`` says whether the
+    thermostat still asks for, and the pump still makes, the heat that holds
+    it. Both stop once as the house warms, so a bisection finds the last.
+    """
+    p = model.params
+    outdoor, wind, rain, solar = weather0
+    valved = mixing_valve.is_throttling(p.mixing_valve_mode)
+    circuits = _valve_draw_circuits(model, state, outdoor, wind, rain)
+    loss = model._zone_loss(wind, rain)
+
+    def feeds(level: float, x: np.ndarray) -> tuple[float, float]:
+        if not valved:
+            return p.radiator_power_fraction * level, (1.0 - p.radiator_power_fraction) * level
+        rad, floor = (ua * max(0.0, min(level, top) - zone)
+                      for (ua, top, _), zone in zip(circuits, (x[0], x[2])))
+        return rad, floor
+
+    def rates(level: float, x: np.ndarray) -> np.ndarray:
+        return np.array(model._two_zone_rates(x[0], x[1], x[2], outdoor, *feeds(level, x), loss, solar, None))
+
+    def floors_at(level: float) -> tuple[ThermalState, float]:
+        # Newton: the rates are affine but for the circuits that draw nothing,
+        # so each pass drops or adds one and the last is exact.
+        x = np.array([state.upper_floor_temperature, state.lower_floor_temperature, state.slab_temperature])
+        for _ in range(4):
+            here = rates(level, x)
+            x = x + np.linalg.solve(
+                np.column_stack([rates(level, x + e) - here for e in 1e-3 * np.eye(3)]), -1e-3 * here)
+        upper, lower, slab = map(float, x)
+        held = replace(
+            state, upper_floor_temperature=upper, lower_floor_temperature=lower, slab_temperature=slab,
+            room_temperature=upper * p.upper_floor_area_ratio + lower * (1.0 - p.upper_floor_area_ratio))
+        return held, sum(feeds(level, x))
+
+    steady = partial(_settled_groups, model, state, weather0, circuits if valved else None) if p.nzone_active else floors_at
+
+    def held_at(level: float) -> tuple[ThermalState, float]:
+        held, fed_kw = steady(level)
+        if not valved:
+            return held, level
+        held.buffer_tank_temperature = level
+        # A steady draw: the tank at its goal, charged over no finite step.
+        return held, valve_charge_demand(model, held, fed_kw, outdoor, wind, rain, math.inf)
+
+    if valved:
+        low, high = outdoor, max(min(top, p.buffer_charge_max_c) for _, top, _ in circuits)
+    else:
+        low, high = 0.0, rated_kw
+    for _ in range(HELD_BISECTIONS):
+        mid = 0.5 * (low + high)
+        low, high = (mid, high) if keeps(*held_at(mid)) else (low, mid)
+    return held_at(low)[0]
+
+
 def valve_charge_demand(
     model: "ThermalModel", state: ThermalState, need_kw: float,
     outdoor_temp: float, wind_speed: float, precipitation: float,
@@ -505,7 +574,7 @@ def valve_charge_demand(
     reaches no emitter, so a thermostat never buys it.
     """
     if need_kw <= 0.0:
-        return 0.0  # no demand: the pump idles and the tank coasts
+        return 0.0
     p = model.params
     circuits = _valve_draw_circuits(
         model, state, outdoor_temp, wind_speed, precipitation)
@@ -1213,6 +1282,45 @@ def nzone_flow_set(
     ]
 
 
+def _nzone_steady(
+    model: "ThermalModel", state: ThermalState, zone_loss_kw_k: np.ndarray, outdoor_temp: float, solar_radiation: float,
+    ua: np.ndarray, water: np.ndarray, fed_kw: Any = 0.0,
+) -> tuple[np.ndarray, np.ndarray]:
+    """The groups' air and slab where they settle with a circuit of ``ua`` to
+    ``water`` each and ``fed_kw`` straight into its emitter."""
+    p = model.params
+    zones = zone_arrays(p.zone_groups)
+    matrix, series = _zone_balance(zones, zone_loss_kw_k, ua)
+    air = np.linalg.solve(matrix, zone_loss_kw_k * outdoor_temp + series * water
+                          + zones.solar_share * model.compute_solar_gain(solar_radiation)
+                          + zones.area_share * p.internal_gains + fed_kw)
+    slab = np.where(zones.is_slab, (ua * water + zones.k_slab * air + fed_kw) / np.where(zones.is_slab, ua + zones.k_slab, 1.0),
+                    zone_temperatures(p, state)[1])
+    return air, slab
+
+
+def _settled_groups(
+    model: "ThermalModel", state: ThermalState, weather0: tuple[float, float, float, float],
+    circuits: list[tuple[float, float, float]] | None, level: float,
+) -> tuple[ThermalState, float]:
+    """``settled_floors``' steady state of the zone groups at ``level``, and the
+    heat their emitters get: a tank there behind ``circuits``, or that many kW shared out.
+    A circuit its group is warmer than draws nothing; each pass shuts or opens at least one."""
+    outdoor, wind, rain, solar = weather0
+    zones = zone_arrays(model.params.zone_groups)
+    steady = partial(_nzone_steady, model, state, zone_loss(model, [wind], [rain])[0], outdoor, solar)
+    if circuits is None:
+        return with_zone_temperatures(model.params, state, *steady(
+            np.zeros(len(zones.c_air)), np.zeros(len(zones.c_air)), zones.emitter_share * level)), level
+    ua, water = np.array([ua for ua, _, _ in circuits]), np.array([min(level, top) for _, top, _ in circuits])
+    open_ua = ua
+    for _ in circuits:
+        air, slab = steady(open_ua, water)
+        open_ua = np.where(water > zones.node(air, slab), ua, 0.0)
+    air, slab = steady(open_ua, water)
+    return with_zone_temperatures(model.params, state, air, slab), float(np.sum(open_ua * (water - zones.node(air, slab))))
+
+
 def _nzone_top_equilibrium(
     model: "ThermalModel", state: ThermalState, circuits: list[tuple[float, float, float]],
     outdoor_temp: float, zone_loss_kw_k: np.ndarray, solar_radiation: float,
@@ -1223,12 +1331,7 @@ def _nzone_top_equilibrium(
     zones = zone_arrays(p.zone_groups)
     ua = np.array([ua_k for ua_k, _, _ in circuits])
     top = np.minimum([top_k for _, top_k, _ in circuits], p.buffer_charge_max_c)
-    matrix, series = _zone_balance(zones, zone_loss_kw_k, ua)
-    air = np.linalg.solve(matrix, zone_loss_kw_k * outdoor_temp + series * top
-                          + zones.solar_share * model.compute_solar_gain(solar_radiation)
-                          + zones.area_share * p.internal_gains)
-    held = zone_temperatures(p, state)[1]
-    slab = np.where(zones.is_slab, (ua * top + zones.k_slab * air) / np.where(zones.is_slab, ua + zones.k_slab, 1.0), held)
+    air, slab = _nzone_steady(model, state, zone_loss_kw_k, outdoor_temp, solar_radiation, ua, top)
     if np.any((ua > 0.0) & (zones.node(air, slab) >= top)):
         return None
     return with_zone_temperatures(p, state, air, slab)

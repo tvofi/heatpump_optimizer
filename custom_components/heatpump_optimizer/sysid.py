@@ -56,7 +56,8 @@ from .thermal_model import (
     planned_draw_runs,
     power_for_heat_kw,
 )
-from .valve_store import floor_weighted_room
+from .valve_store import floor_weighted_room, valve_ua
+from .zone_groups import with_zone_temperatures, zone_arrays, zone_loss
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -225,8 +226,11 @@ def _held_equilibrium(model: ThermalModel, observed: float, outdoor: float) -> t
     throttling valve (R8-P5c) the tank is a hidden store too: wide open, each
     circuit draws its emitter UA times (tank - its zone), so the balance of the
     two zones, the slab and the tank is linear in (Q, T_lower, T_slab, T_tank).
+    Zone groups solve the same balance over every group (:func:`_held_groups`).
     """
     p = model.params
+    if p.nzone_active:
+        return _held_groups(model, observed, outdoor)
     k_slab = p.slab_heat_transfer_floored
     gains = p.internal_gains
     if not p.two_zone_enabled:
@@ -271,6 +275,34 @@ def _held_equilibrium(model: ThermalModel, observed: float, outdoor: float) -> t
         lower_floor_temperature=float(lower),
         buffer_tank_temperature=float(tank),
     ), float(q_hold)
+
+
+def _held_groups(model: ThermalModel, observed: float, outdoor: float) -> tuple[ThermalState, float]:
+    """:func:`_held_equilibrium` of zone groups, the first one's thermometer at ``observed``.
+
+    A slab passes on what its emitter gives it, so each group's air takes
+    ``share * Q``, or behind a wide-open valve ``draw * (tank - air)``. The groups'
+    air is then linear in one figure, ``Q`` or the tank, which ``observed`` fixes.
+    """
+    p, zones = model.params, zone_arrays(model.params.zone_groups)
+    loss = zone_loss(model, [0.0], [0.0])[0]
+    free = loss * outdoor + p.internal_gains * zones.area_share
+    balance = np.diag(loss + zones.conductance.sum(axis=1)) - zones.conductance
+    valved = is_throttling(p.mixing_valve_mode)
+    gives = zones.emitter_share
+    if valved:
+        ua = gives * valve_ua(p)
+        gives = ua / (1.0 + np.divide(ua, zones.k_slab, out=np.zeros_like(ua), where=zones.is_slab))
+        balance = balance + np.diag(gives)
+    rest, per_unit = np.linalg.solve(balance, np.stack([free, gives], axis=1)).T
+    driver = (observed - rest[0]) / per_unit[0]
+    air = rest + per_unit * driver
+    heat = gives * (driver - air) if valved else gives * driver
+    slab = air + np.divide(heat, zones.k_slab, out=np.zeros_like(air), where=zones.is_slab)
+    tank = driver if valved else ThermalState.buffer_tank_temperature
+    stood = p.buffer_tank_heat_loss_coefficient * (driver - p.buffer_room_temp) if valved else 0.0
+    state = ThermalState(outdoor_temperature=outdoor, buffer_tank_temperature=float(tank))
+    return with_zone_temperatures(p, state, air, slab), float(heat.sum() + stood)
 
 
 def _held_state(model: ThermalModel, observed: float, outdoor: float) -> ThermalState:
@@ -347,7 +379,7 @@ def _predict_step_excursion_plant(
     ``slab_heat_transfer``. The one-state exponential treats the same Q as
     landing in the room, so it cannot size this experiment (#779). The
     excursion is the sensor's, ``upper_floor_temperature``, which is the
-    room on one zone (#1524).
+    room on one zone (#1524), and of zone groups the hottest one's.
     """
     ua = plant.ua
     capacity = plant.capacity
@@ -365,14 +397,19 @@ def _predict_step_excursion_plant(
             ua, capacity, gains, slab_thermal_mass, slab_heat_transfer
         )
     state = _held_state(model, baseline, outdoor)
+    held = state.zone_temperatures or (baseline,)
+
+    def off() -> float:
+        return max(abs(now - was) for now, was in zip(state.zone_temperatures or (state.upper_floor_temperature,), held))
+
     peak = 0.0
     for q, remaining in ((step_thermal_kw, step_hours), (0.0, relax_hours)):
         while remaining > 1e-12:
             dt = min(dt_hours, remaining)
             state = _valve_drive(model, state, q, outdoor, dt)
-            peak = max(peak, abs(state.upper_floor_temperature - baseline))
+            peak = max(peak, off())
             remaining -= dt
-    return peak, abs(state.upper_floor_temperature - baseline)
+    return peak, off()
 
 
 @dataclass(frozen=True)
@@ -415,12 +452,13 @@ class HousePlant:
         fit -- the whole-house figures are a single-zone model's, which a
         two-zone install neither runs nor is offered."""
         two_zone = p.two_zone_enabled
+        if p.several_zones and p.nzone_active:
+            mass = sum(g.thermal_mass_kwh_per_k for g in p.zone_groups)
+        else:
+            mass = p.upper_floor_thermal_mass + p.lower_floor_thermal_mass if two_zone else p.room_thermal_mass
         return cls(
             ua=p.house_heat_loss_base * p.house_heat_loss_scale,
-            capacity=(
-                p.upper_floor_thermal_mass + p.lower_floor_thermal_mass
-                if two_zone else p.room_thermal_mass
-            ),
+            capacity=mass,
             gains=p.internal_gains,
             slab_mass=p.slab_thermal_mass,
             slab_transfer=p.slab_heat_transfer,
@@ -1376,6 +1414,7 @@ _ARM_CAUSE_TEXT = {
     "sweep_no_flow": "no metered flow set-point to sweep",
     "sweep_narrow": "the configured power band is too narrow to sweep",
     "slab_unconfigured": "slab constants not configured; the two-state slab fit cannot be seeded on this plant",
+    "zone_groups": "a fit reads one thermometer, and this house has several zone groups",
     "cannot_arm": "the experiment cannot be armed now",
     "disabled": "disabled",
 }
@@ -1926,9 +1965,11 @@ class SystemIdentification:
         """Seed an experiment of ``kind`` from ``plant``, or answer why its fit cannot run on it."""
         self._slab_pair = self._slab_prior = None
         self._slab_fit_used = False
-        self._two_zone_plant = replace(plant) if plant is not None and plant.two_zone_enabled else None
+        self._two_zone_plant = replace(plant) if plant is not None and (plant.two_zone_enabled or plant.several_zones) else None
         if plant is None or kind != KIND_FIT:
             return None
+        if plant.nzone_active and plant.several_zones:
+            return ArmCause("zone_groups")
         identifiable, why = slab_mode_identifiability(plant)
         if identifiable:
             # The fit may take the two-state form, seeded from the plant's own figures.

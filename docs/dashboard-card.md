@@ -628,8 +628,9 @@ temperature the tank may fall to inside a demand window. They are grouped becaus
 a lone temperature slider inside a section about scheduling reads as a stray
 control with no context. The hot water minimum is capped a few degrees below your
 setpoint so the tank keeps a band to work in — the cap moves on its own when you
-change the setpoint, and a saved value above it, or one you chose that the cap
-has since dropped below, is lowered with a visible note rather than silently.
+change the setpoint, and a saved value above it is shown lowered, with a visible
+note; the saved value itself changes only if you move the slider. A value you
+chose that the cap has since dropped below is lowered with a note as well.
 
 Each hot water window carries a day selector — *Every day*, *Weekdays* or
 *Weekend* — so a household whose mornings differ can say so from the card, in
@@ -650,7 +651,8 @@ Directly under those hot-water rows sits a **Silent windows** list. Each row
 is the same day selector, start, end and remove, plus an action: **Silent**
 or **Off**. Silent caps the compressor in those hours at the power-fraction
 slider that appears under the list whenever any row is Silent (the existing
-`silent_mode_power_fraction`, 0.6 to 1.0, pre-filled from the plan sensor).
+`silent_mode_power_fraction`, 0.6 to 1.0, pre-filled from the plan sensor; a
+lower stored value runs at 0.6 and is shown as 0.6).
 Off means the plan schedules no space heating and no hot water in the window;
 nothing extra is written, and those steps are ordinary idle. An Off row may
 not overlap a hot-water window on the same day; Silent may. Silent and Off
@@ -665,7 +667,11 @@ along the top of the panel, from the plan sensor's `quiet_actions`.
 Editing only builds a draft inside the card. Two buttons act on it: **Simulate
 these slots** prices the draft against the plan currently in force, and **Save
 as my schedule** writes it into the configuration through `apply_schedule`,
-after a confirming second press. On an install whose setup says it has no hot
+after a confirming second press. Both send only the settings you changed, so a
+save leaves every other stored value as it is, and with nothing changed it
+saves nothing. A day that ends at 00:00 is saved as hour 24; a stored end of 0,
+which gives no hour the day temperature, is shown as an empty field with a
+note. On an install whose setup says it has no hot
 water, the hot-water lane, the hot-water windows and the hot-water minimum are
 not shown, and neither button sends them.
 
