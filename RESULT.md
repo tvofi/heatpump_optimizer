@@ -40,7 +40,7 @@ expected scripts:
 032-Show-the-App-verdict-poster-refusing-its-own-fixtures rc=0 seconds=5
 033-Show-the-verdict-bus-refusing-its-own-fixtures rc=0 seconds=155
 034-Show-the-budget-raise-gate-refusing-its-own-fixtures rc=0 seconds=5
-035-Show-the-machinery-ratchet-refusing-its-own-fixtures NOT RUN YET
+035-Show-the-machinery-ratchet-refusing-its-own-fixtures rc=0 seconds=9
 036-Show-the-CodeQL-leg-scope-refusing-every-unsafe-skip NOT RUN YET
 037-Show-the-merge-fast-path-refusing-its-own-fixtures NOT RUN YET
 038-Show-the-P3-move-ledger-and-holdout-check-refusing-their-own-fixtures NOT RUN YET
