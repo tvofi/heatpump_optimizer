@@ -12,3 +12,4 @@
 1798228041 HB decision: the outdoor term (rows 15, 17) stays in: with all three out 28 of 512 fits are over 10 % wrong, bar 27; the COP term and the weight cap go
 1798228230 CKPT tests adapted; base merge has ledger reds snapshot 50ec29de6e96
 1798228257 HB waits for done-t_features_surface
+1798228448 CKPT sysid harness 27 of 512; static checks running snapshot 65fe8e311982
