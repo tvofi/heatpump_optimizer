@@ -1,0 +1,22 @@
+{
+ "script": "tests/env_drift.py",
+ "rc": 0,
+ "seconds": 0.6,
+ "files": [
+  "tests/env_drift.py"
+ ],
+ "inert_reads": [],
+ "spawned": [
+  "git rev-parse --verify --quiet origin/main^{commit}",
+  "git rev-parse 638ef80fdb1f990188cb8d0341f410251e81b5bf^{tree}",
+  "uname -p",
+  "git rev-parse 638ef80fdb1f990188cb8d0341f410251e81b5bf^{tree}"
+ ],
+ "how": "audithook+sys.modules+strace",
+ "argv": [
+  "tests/env_drift.py",
+  "--cache-key",
+  "origin/main",
+  "--all"
+ ]
+}
