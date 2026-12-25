@@ -24,3 +24,6 @@ ran tests/debug_collect.py exit=0 wall=2s
 ran tests/class_ratchet.py exit=0 wall=125s
 ran tests/deployment_shape.py exit=0 wall=4s
 ran tests/finite_boundary.py exit=0 wall=184s
+ran tests/golden.py exit=1 wall=148s
+ran tests/frontend.py exit=0 wall=0s
+ran tests/features.py exit=0 wall=1284s
