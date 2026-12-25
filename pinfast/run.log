@@ -67,3 +67,6 @@
 03:21:15 KILLED custom_components/heatpump_optimizer/price_tiles.py:239 RETURN_DEL by tests/typing_ruler.py (28s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 03:21:18 KILLED custom_components/heatpump_optimizer/quiet_windows.py:340 RETURN_DEL by tests/typing_ruler.py (28s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 03:21:33 KILLED custom_components/heatpump_optimizer/settings_index.py:216 RETURN_DEL by tests/typing_ruler.py (31s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+03:23:56 harmless comment under tests/features_inputs.py: LIVES 80s
+03:23:56 KILLED custom_components/heatpump_optimizer/external_heat.py:417 GUARD_OFF by tests/features_inputs.py (81s): row 9: an inferred fire held active and then fading carries one no-mix line per update, never a pile; an unknown pump is no evidence against a fire either: a ri
+03:23:56 crash only custom_components/heatpump_optimizer/room_history.py:312 GUARD_OFF under tests/features_inputs.py: ValueError: cannot reshape array of size 0 into shape (0,newaxis)
