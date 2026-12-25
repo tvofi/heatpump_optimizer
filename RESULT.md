@@ -13,13 +13,13 @@ config_flow_steps rc=0 (45 s, logs/004.log)
 features_surface rc=0 (104 s, logs/005.log)
 typing_ruler rc=0 (34 s, logs/006.log)
 self-test launch rc=0 (0 s, logs/007.log)
-self-test policy-lint-mutants: NOT RUN to its end yet: running for 3 min, last line: no output yet
-self-test fragment-check: NOT RUN
-self-test lane-skip-decision: NOT RUN
-self-test probe-bridge: NOT RUN
-self-test plan-public: NOT RUN
-self-test toolchain: NOT RUN
-self-test round-metrics: NOT RUN
+self-test policy-lint-mutants rc=0 (223 s, logs/008.log)
+self-test fragment-check rc=0 (0 s, logs/009.log)
+self-test lane-skip-decision rc=0 (0 s, logs/010.log)
+self-test probe-bridge rc=0 (0 s, logs/011.log)
+self-test plan-public rc=0 (1 s, logs/012.log)
+self-test toolchain rc=0 (1 s, logs/013.log)
+self-test round-metrics rc=0 (60 s, logs/014.log)
 self-test session-yield: NOT RUN
 self-test plant-recall: NOT RUN
 self-test owner-only-launcher: NOT RUN
