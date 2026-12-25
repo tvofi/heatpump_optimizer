@@ -4,7 +4,7 @@ VERDICT: INCOMPLETE
 
 head=c93f434dcd28eb1648255c480ecb4f4058f163a7
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
-ran=123 planned=147
+ran=124 planned=147
 
 ## Commands (name rc seconds)
 class_ratchet rc=0 seconds=66
@@ -130,7 +130,7 @@ st115-Show-the-figure-check-refusing-its-own-f rc=0 seconds=1
 st116-Show-the-figure-census-pinning-its-count rc=0 seconds=0
 st117-Show-the-pin-rule-refusing-every-probe-a rc=0 seconds=0
 st118-Show-the-GitHub-REST-client-tools-ci-gha rc=0 seconds=0
-st119-Show-the-CI-prelude-tools-ci-prelude-py NOT RUN
+st119-Show-the-CI-prelude-tools-ci-prelude-py rc=0 seconds=0
 st120-Show-the-fast-lane-shard-planner-tools-c NOT RUN
 st121-Show-the-gate-predicate-tools-ci-gate-py NOT RUN
 st122-Show-the-gate-sweep-tools-ci-sweep-py-re NOT RUN
