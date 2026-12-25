@@ -11,3 +11,4 @@
 1798191080 HB alive
 1798191323 CKPT body carries reworded; prepr rerun; entities.py still running snapshot 157a54fd834f
 1798191686 HB alive
+1798192278 CKPT BLOCKED: packet refuses main's unrecorded inherited_excess_loc 811->810; see handoff-wip/text-tools-stable BLOCKED.md snapshot 22842a015b0c
