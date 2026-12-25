@@ -1,3 +1,4 @@
 1798231955 INIT r12-review-r12-simplify-p02-a57488aa
 1798231967 HB alive
 1798232015 CKPT diff, body and rulings read; harnesses extracted snapshot e296aad887d4
+1798232288 HB waits for done-zones
