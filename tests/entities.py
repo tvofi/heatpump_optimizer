@@ -39224,9 +39224,9 @@ R.check(
     f"full={(_STATS_CLASS.get('full') or '')[:300]!r}",
 )
 # FAILED ENUMERATION, PER MODE (#4507). A window whose commits exist and whose
-# commit-to-PR map died is a count, never a population: each mode is driven as a
-# process over a stub `curl` in a clone holding two merges, once with the map dead
-# and once working (the null control). The dead arm reads no pull request, judges
+# commit-to-PR map died is a count, never a population. Each mode is driven as a
+# process over a stub `curl`, in a clone holding two merges. The map is dead once,
+# and works once as the null control. The dead arm reads no pull request, judges
 # no disposition and stores nothing; the tree checks still set `--record`'s exit.
 def _enum_modes():
     from concurrent.futures import ThreadPoolExecutor
@@ -39260,7 +39260,7 @@ def _enum_modes():
         env = {**os.environ, "PATH": f"{bin_}:{os.environ['PATH']}",
                "GITHUB_TOKEN": "stub",
                "TIP": git("rev-parse", "HEAD").strip()}
-        lint = _layout_locate(".claude/workflows/policy_lint.mjs")
+        lint = "tools/policy/policy_lint.mjs"
 
         def run(mode, state):
             log = Path(tmp) / f"asked{mode}-{state}"
@@ -50221,10 +50221,10 @@ R.check(
     "disposition check, and the release window would file over the wrong measurement",
 )
 # Which window each reader takes, per event. The weekly window belongs to the
-# histogram and the filer alone, and only where the filer runs; `--sunset` keeps
-# the window and the file `--record` wrote before it, which is what lets it
-# print `served by` for the commit-to-PR map: `readWindowCache` in
-# `policy_lint.mjs` serves a file only for the window that wrote it last.
+# histogram and the filer alone, and only where the filer runs. `--sunset` keeps
+# the window and the file `--record` wrote before it, so it can print `served by`
+# for the commit-to-PR map. `readWindowCache` in `policy_lint.mjs` serves a file
+# only for the window that wrote it last.
 _O1_HOMES = ("tools/policy", ".claude/workflows")
 _O1_READS = {(k, h): _o1_readers(v, h) for k, v in _O1_SEEN.items() for h in _O1_HOMES}
 

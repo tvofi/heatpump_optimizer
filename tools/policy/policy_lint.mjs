@@ -1946,7 +1946,7 @@ function checkDuplicates(files) {
 
 // A squash merge's subject ends `(#N)`. `main` no longer produces one -- it
 // takes a pull request as a merge commit, subject `Merge pull request #N from
-// <branch>`, per docs/decisions/0010-merge-commits-on-main.md -- so
+// <branch>`, per dev/governance/decisions/0010-merge-commits-on-main.md -- so
 // `resolvePrFromCommit` tries this pattern second, after the one below.
 // tools/release/stamp.py has a PR_RE for
 // the same job -- `\(#(\d+)\)`, unanchored -- and it is deliberately NOT reused
