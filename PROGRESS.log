@@ -34,3 +34,4 @@
 1798212933 HB alive
 1798213206 CKPT step b complete: all four legs finished; extracting logs for RESULT.md snapshot cdb868a7f91d
 1798213381 CKPT DONE: RESULT.md published to ciproxy/4921-00b4f850-equal-time; equal yes, no FAIL, VERDICT: PASS (coverage leg is a stand-in, see deviations) snapshot 84f5821044f1
+1798213385 DONE finished
