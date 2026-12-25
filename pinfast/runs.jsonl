@@ -82,3 +82,11 @@
 {"site": "custom_components/heatpump_optimizer/optimizer.py:1353 CONST", "driver": "tests/features_cycle.py", "seconds": 1.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/optimizer.py:994 GUARD_OFF", "driver": "tests/edge.py", "seconds": 35.6, "verdict": "killed", "detail": "two-tank nulls KeyError: 'lower_floor_temperature'", "rc": 1, "failed": 1, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/optimizer.py:1353 CONST", "driver": "tests/block_duty.py", "seconds": 18.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:3712 GUARD_OFF", "driver": "tests/features_model.py", "seconds": 207.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:3857 BOOLOP", "driver": "tests/features_model.py", "seconds": 209.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:1353 CONST", "driver": "tests/finite_boundary.py", "seconds": 175.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:5890 GUARD_OFF", "driver": "tests/features_model.py", "seconds": 206.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:3712 GUARD_OFF", "driver": "tests/features_surface.py", "seconds": 109.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:1353 CONST", "driver": "tests/edge.py", "seconds": 45.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:3857 BOOLOP", "driver": "tests/features_surface.py", "seconds": 127.9, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:3712 GUARD_OFF", "driver": "tests/config_flow_steps.py", "seconds": 47.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
