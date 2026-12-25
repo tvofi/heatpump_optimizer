@@ -93,7 +93,7 @@ The two patches together change the architecture score by 0.0000. No other group
 
 ## Also seen, not from this range
 
-- **A combi store is planned beyond the pump's maximum.** With `dhw_combi_tank_enabled` on a 750 l valved store and a 6 kW pump, the plan asks for 10.74 kW (heating 5.94, hot water 4.80), over the maximum in 37 of 96 steps, and reports `optimal`. The tank falls to 31.5 C against a floor of 45 C. The same store without the setting stays at 6.00 kW. v11.0.0, v11.1.0 and main at `771c3df7` give the same figures. Command: `python3 combi_peak.py`; logs `combi-peak*.log`.
+- **A combi store is planned beyond the pump's maximum.** With `dhw_combi_tank_enabled` on a 750 l valved store and a 6 kW pump, the plan asks for 10.74 kW (heating 5.94, hot water 4.80), over the maximum in 37 of 96 steps, and reports `optimal`. The tank falls to 31.5 C against a floor of 45 C. The same store without the setting stays at 6.00 kW. v11.0.0 and v11.1.0, which is also main at `638ef80f`, give the same figures. Command: `python3 combi_peak.py`; logs `combi-peak*.log`.
 - The golden row `flat_prices` publishes a saving of 20 %. Decision 0018 puts a saving on a flat price at zero. The cause was not examined.
 - `series_error`, the form's price check, reads the entity without the VAT, surcharge and currency the cycle uses.
 
