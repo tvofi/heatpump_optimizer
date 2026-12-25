@@ -454,7 +454,7 @@ def zone_anchor_pair(
     multiplies its zone's configured loss, so the ratios are re-anchored only
     when a known zone's loss moved past ``step`` against the first zone's (or
     the evidence is ``void``); otherwise the total is re-expressed as one zone,
-    the ratios kept -- the law blends toward the configuration at partial
+    the ratios kept. The law blends toward the configuration at partial
     confidence, so re-anchoring an unmoved split would pull a zone off its
     measurement. ``None``: below ``step`` everywhere, or a total not positive
     on either side (a store with no anchor), keep the store: a small edit the learner closes on its own.
@@ -495,7 +495,7 @@ def reanchor_zone_losses(
     ``then`` and ``now`` are the losses the learners were fitted against and
     those configured now, the first zone's apart; ``confidence`` is the scale's
     and each ratio's ``house_loss_confidence``. The scale owns the level of all
-    zones and a ratio its own zone's share, so a store of K ratios holds K + 1
+    zones and a ratio its own zone's share. So a store of K ratios holds K + 1
     measurements: the house total ``scale * (U + sum(L * ratio))`` and each
     zone's ``scale * L * ratio``. The law, from the recorded decisions (issue
     #86), held on all at once (#2239):
