@@ -5,7 +5,7 @@ main=638ef80fdb1f990188cb8d0341f410251e81b5bf
 tree=fde7f699c501217b55cf8637bdd6f82a3574079a
 
 planned commands:
-tests/optimality.py NOT RUN
+tests/optimality.py rc=0 seconds=228
 tests/edge.py NOT RUN
 tests/backtest.py NOT RUN
 tests/validate.py NOT RUN
