@@ -51,3 +51,4 @@
 1798220656 CKPT selftest step day-chart rc=0 snapshot 584302fab2a6
 1798220665 CKPT selftest step comment-poster rc=0 snapshot b5682159aa96
 1798220672 CKPT selftest step record-predicate-sweep rc=0 snapshot 57f97a3c8bc2
+1798220682 CKPT selftest step push-script-decisions rc=0 snapshot 946f45f1bb09
