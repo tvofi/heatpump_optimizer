@@ -4,14 +4,14 @@ VERDICT: INCOMPLETE
 
 head=c93f434dcd28eb1648255c480ecb4f4058f163a7
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
-ran=4 planned=147
+ran=5 planned=147
 
 ## Commands (name rc seconds)
 class_ratchet rc=0 seconds=66
 doc_claims rc=0 seconds=288
 policy_lint rc=0 seconds=70
 structure rc=0 seconds=133
-closures_derive NOT RUN
+closures_derive rc=0 seconds=3692
 closures_check NOT RUN
 entities NOT RUN
 st002-Choose-the-self-tests-this-diff-reaches NOT RUN
