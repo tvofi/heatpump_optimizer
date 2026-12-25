@@ -71,7 +71,7 @@ The rows are the 992 installs of `tests/plant_cells.py`: every install the D12 e
 
 ## Red checks
 
-Each of these reads the same on the base `a301a922ab9b`, measured there, and is batch D's:
+Each of these reads the same on `078bc90c8d48`, the base of part 2 without part 1's last commit, which changes the card and its test alone, measured there, and is batch D's:
 
 - `tests/entities.py`, 2 of 3356: "the unpinned total may only fall", 1431 unpinned sites against the recorded 779; and "P10: the fuse advisor's what-if prices its reference days in the process worker, never on the loop".
 - `tests/structure.py`: `module_excess_loc` 19939 against 19930.
