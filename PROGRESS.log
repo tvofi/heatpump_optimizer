@@ -11,3 +11,4 @@
 1798205917 HB waits for done-bench0
 1798206100 HB alive
 1798206136 CKPT first ablation batch read; second batch with three price draws running snapshot e20842e634e0
+1798206183 HB waits for done-tests
