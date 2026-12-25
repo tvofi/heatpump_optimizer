@@ -69,7 +69,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 // count for the rest. A check added to `CORPUS_CHECK_NAMES` or to
 // `LOOP_CHECK_NAMES` is mutated by this lane on the pull request that adds it,
 // with no edit here.
-import { CORPUS_CHECK_NAMES, LOOP_CHECK_NAMES } from './policy_lint.mjs'
+import { CORPUS_CHECK_NAMES, LOOP_CHECK_NAMES, CHECKS } from './policy_lint.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 // `ROOT` belongs to the entry-point control below alone: it starts the entry as
@@ -117,7 +117,7 @@ function mutateReturn(src, name, file) {
     return { error: `the anchor \`function ${name}(\` matched ${all.length} time(s) in ${file}, expected exactly 1; nothing was mutated` }
   }
   const text = src.replace(
-    new RegExp(`^((?:export )?function ${name}\\(([^)]*)\\) \\{)$`, 'm'),
+    new RegExp(`^((?:export )?function ${name}\\(([^)]*|.*)\\) \\{)$`, 'm'),
     (_m, sig) => `${sig}\n  return [] // MUTANT`,
   )
   if (text === src) {
@@ -349,6 +349,13 @@ async function recordKnownBadArm() {
 }
 
 async function main() {
+  // A CHECKS class with no arm is emptied by nothing; refuse it before any run.
+  const armed = new Set(jobs().map((j) => j.name))
+  const unarmed = CHECKS.filter((c) => !armed.has(c.fn ?? c.arm))
+  if (unarmed.length) {
+    for (const c of unarmed) console.log(`UNARMED ${c.name}`)
+    return 1
+  }
   sweep()
   const srcs = new Map()
   const sourceOf = (file) => {
