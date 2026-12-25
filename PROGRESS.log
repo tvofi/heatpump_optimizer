@@ -1,2 +1,3 @@
 1798185806 INIT r12-ciproxy-job-d12-d1-config-cold-4b13bf22-p1
 1798185809 CKPT setup: comms init, fetching commits snapshot 308a977563e3
+1798186070 CKPT d12 D1 cycle started detached (cycle.sh 1/2, cold.json) snapshot cae3308a8047
