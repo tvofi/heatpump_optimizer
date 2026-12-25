@@ -17,3 +17,4 @@
 1798165916 CKPT published after ha_contract.py rc=0 snapshot 38e21f3f2199
 1798165943 CKPT published after manual_plan.py rc=0 snapshot c3d8e0cbfd1c
 1798165952 CKPT published after open_meteo.py rc=0 snapshot 6d6c06fe472c
+1798165960 CKPT published after solar_alignment.py rc=0 snapshot bc7ff0771b8a
