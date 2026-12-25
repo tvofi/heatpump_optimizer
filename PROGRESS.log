@@ -61,3 +61,4 @@
 1798221473 HB alive
 1798222082 HB alive
 1798222691 HB alive
+1798222824 CKPT tests green on the plan seam (744); evidence at 100 of ~1100 lines; main v11.1.1 conflicts with base 4a44a6f3 itself in 6 files, with my change in coordinator, sensor, solve_gate, entities as well snapshot d9a1c20fe646
