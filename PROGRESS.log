@@ -1,3 +1,4 @@
 1798168028 INIT r12-design-r12-gov-metrics-recut
 1798168049 HB alive
 1798168100 CKPT read verdict, note and code; editing snapshot 9427636aea54
+1798168482 HB DONE 6b699c7187356e57c82cbe4f79aa35f7a84fc463 design/gov-metrics: verdict points 1-3 and the spike hunk. Not changed, per the brief's 'nothing else': the #3961 sentence and its open-list item, the note's 'Third version' line. pre-push content guard absent here, nothing judged by it; path scan of the diff clean.
