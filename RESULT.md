@@ -9,7 +9,7 @@ Planned commands (rc or NOT RUN):
   features_dhw rc=rc=0 seconds=seconds=7
   features_cycle rc=rc=0 seconds=seconds=1
   features_inputs rc=rc=0 seconds=seconds=45
-  features_surface NOT RUN
+  features_surface rc=rc=0 seconds=seconds=87
   finite_boundary NOT RUN
 
 FAIL lines (each with the 3 lines after it):
