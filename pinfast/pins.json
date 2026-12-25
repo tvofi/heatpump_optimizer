@@ -1,1 +1,32 @@
-{}
+{
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._detect_outage GUARD_OFF 0044282d": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "        if (reading := _outage_reading(last_tick_iso, now, ahead, 60.0 * _longest_h(self, OUTAGE_GAP_MINUTES / 60.0))) is None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._record_accuracy BOOLOP b13a7cf3": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "                        if self._measured_power is not None and paid is not None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if self._measured_power is not None or paid is not None`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:_settlement_span GUARD_OFF c040c064": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "    if not pending or \"when\" not in pending or opening is None or opening_at is None or not pairs_interval(_utc_age_seconds(now, pending[\"when\"]) / 3600.0, longest_h) or (dt_h := utc_elapsed_seconds(now, opening_at) / 3600.0) <= 0.0:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/dhw_charges.py:refill_premium CLAMP_DROP 164c2cae": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "    headroom = np.clip(p_total_max - demand, 0.0, None)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`headroom = (p_total_max - demand)`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/duty_legs.py:<module> CONST 4d75cf1e": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "_SERVED_ROUNDS = 3",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`_SERVED_ROUNDS = 6`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/duty_legs.py:serve_solved GUARD_OFF 28f95da4": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "        if served is space:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  }
+}

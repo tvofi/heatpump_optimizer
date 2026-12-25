@@ -51,3 +51,13 @@
 03:07:01 unchanged tests/features_cycle.py: rc=0 failed=0 2s traced
 03:07:02 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
 03:07:02 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
+03:07:26 unchanged tests/typing_ruler.py: rc=0 failed=0 25s traced
+03:08:08 unchanged tests/features_actuation.py: rc=0 failed=0 97s traced
+03:08:12 harmless comment under tests/features_cycle.py: LIVES 2s
+03:08:12 KILLED custom_components/heatpump_optimizer/coordinator.py:1097 GUARD_OFF by tests/features_cycle.py (2s): no interval is settled without a prediction, its time, an opening state and time, or over a gap or no time at all; the half hour a prediction governed is settle
+03:08:12 KILLED custom_components/heatpump_optimizer/coordinator.py:8192 GUARD_OFF by tests/features_cycle.py (2s): a gap in the heartbeat starts the staggered recovery; a short one, and none told, does not
+03:08:12 KILLED custom_components/heatpump_optimizer/coordinator.py:9134 BOOLOP by tests/features_cycle.py (2s): an interval no meter read has no actual cost; a metered one costs its energy at the interval's price
+03:08:12 KILLED custom_components/heatpump_optimizer/dhw_charges.py:128 CLAMP_DROP by tests/features_cycle.py (2s): a step pays the extra price of refilling at the cheapest hour within six that has room for it
+03:08:12 KILLED custom_components/heatpump_optimizer/duty_legs.py:415 CONST by tests/features_cycle.py (2s): a plan with unserved heating is solved again without it, at most three times, and one without is kept as it is
+03:08:12 KILLED custom_components/heatpump_optimizer/duty_legs.py:429 GUARD_OFF by tests/features_cycle.py (2s): a plan with unserved heating is solved again without it, at most three times, and one without is kept as it is
+03:08:12 KILLED custom_components/heatpump_optimizer/duty_switch.py:760 CMP_BOUND by tests/features_cycle.py (1s): a hot-water leg runs its minimum before the pump changes over and yields at that minute; a clock set back keeps nothing
