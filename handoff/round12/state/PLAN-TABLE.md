@@ -277,7 +277,7 @@ gantt
 | R12-OWNER-CARD-MODULES | CORE | 3 | handoff | - | opus/- | - | "do a feasibility study, and design and build it if feasible and truly more maintainable. |  |
 | R12-OWNER-DISINFECTION-CYCLE | CORE | 1 | handoff | - | opus/- | - | Owner order 2026-12-25 (tvofi): a started disinfection must finish. |  |
 | R13-PREP-PER-ROOM-DESIGNS | IN | 1 | design | - | -/- | - | Preparation for round 13, owner: tvofi (order of 2026-12-25). |  |
-| R12-OWNER-BATCH-BUILDER | C | 1 | in-progress | - | -/- | - | OWNER order (tvofi, 2026-12-25 ~11:55Z): where building a batch takes no judgement, a tracked mechanical tool does it. |  |
+| R12-OWNER-BATCH-BUILDER | C | 1 | review | - | -/- | - | OWNER order (tvofi, 2026-12-25 ~11:55Z): where building a batch takes no judgement, a tracked mechanical tool does it. |  |
 | R12-OWNER-SPECIAL-CASE-AUDIT | IN | 1 | in-progress | - | -/- | - | audit prior work landed in this round for special case handling complexity; such a function has to significantly improve some aspect and have a solid rationa... |  |
 
 ## ETA
