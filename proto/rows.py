@@ -20,6 +20,7 @@ SLABS = os.environ.get("ONE_SLAB") is None  # unset: the modelled slab has a war
 TRIAL = float(os.environ.get("TRIAL", "0"))  # h; 0: no trial. A circuit's first step goes to 0.5 at most and is kept only if its own floor answers (Evidence.answer): warmer by ANSWER K, by heat that came out of the store
 ANSWER = float(os.environ.get("ANSWER", "0.5"))  # K, one step of the thermometer
 OPEN = float(os.environ.get("OPEN", "0.5"))  # a position rises only where the outlet follows the tank by this much: K per K, hour to hour over the last day with a cold floor. A valve that throttles lets no more through however warm the store is. 0: without that rule
+MOVES = .5  # K per hour, the least the tank must move for that to be read
 PAIRS = os.environ.get("ONE_POSITION") is None  # unset: each circuit of two floors has a position of its own; set: one for both
 RULE = os.environ.get("NO_COLD_RULE") is None  # unset: a window counts only while a room behind the valve is cold (design.md 3.1)
 # ua: true emitters upstairs and down, kW/K (radiators at 30 K, output as excess^1.3). kinds: upstairs, downstairs; a floor has its own slab
@@ -83,6 +84,8 @@ ROWS = {
  # cool floors behind a valve curve set 8 K too hot, so that the valve stands open and the thermostats do the work
  "large_trv17_21_hot_valve": {**L, "trv": (17., 21.), "all": True, "curve": 8.}, "large_trv21_19_hot_valve": {**L, "trv": (21., 19.), "all": True, "curve": 8.}, "large_trv17_21_hot_valve_said": {**L, "trv": (17., 21.), "all": True, "curve": 8., "cool": (1, 0)},
  "large_trv17_21_flow_write": {**L, "trv": (17., 21.), "all": True, "mode": "smart_write"}, "large_trv17_21_flow_write_said": {**L, "trv": (17., 21.), "all": True, "mode": "smart_write", "cool": (1, 0)}, "large_trv17_21_4way": {**L, "trv": (17., 21.), "all": True, "drop": 4.}, "measured_night_trv21_all": {**M, "stop": "night", "trv": 21., "all": True},
+ "measured_coarse_outlet": {**M, "coarse": .5}, "measured_slow_outlet": {**M, "slow": 2.}, "measured_big_tank": {**M, "tank": 3000.}, "measured_4way_coarse_outlet": {**M, "drop": 4., "coarse": .5},
+ "large_trv17_21_coarse_outlet": {**L, "trv": (17., 21.), "all": True, "coarse": .5}, "large_trv17_21_slow_outlet": {**L, "trv": (17., 21.), "all": True, "slow": 2.}, "large_trv17_21_big_tank": {**L, "trv": (17., 21.), "all": True, "tank": 3000.}, "large_trv17_21_hot_valve_slow_outlet": {**L, "trv": (17., 21.), "all": True, "curve": 8., "slow": 2.},
  "measured_hot_valve": {**M, "curve": 8.}, "measured_trv21_hot_valve": {**M, "trv": 21., "all": True, "curve": 8.}, "large_hot_valve": {**L, "curve": 8.}, "large_trv21_hot_valve": {**L, "trv": 21., "all": True, "curve": 8.},
  # what else warms a floor: 8 K milder weather, 1 kW of sun on each floor, a stove of 2 kW upstairs in the evening; a shut thermostat, then the weak emitters
  "large_trv17_21_mild_sun": {**L, "trv": (17., 21.), "all": True, "mild": 8., "sun": 1.}, "large_trv17_21_sun": {**L, "trv": (17., 21.), "all": True, "sun": 1.}, "large_trv17_21_stove": {**L, "trv": (17., 21.), "all": True, "stove": 2.}, "large_trv17_21_colder": {**L, "trv": (17., 21.), "all": True, "mild": -6.},
@@ -180,7 +183,7 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
             if not fits or any(s.ll[k].max() - s.ll[k][j] > 3 for k in (0, 1)): s.why = "states_disagree"; return
             s.why = "agreed"
             q = {round(12 * t): (a, b) for t, a, b in s.lim if t > h - 24}; D = np.array([(q[k][0] - q[k - 12][0], q[k][1] - q[k - 12][1]) for k in q if k - 12 in q]).reshape(-1, 2)
-            s.share = float((D[:, 0] * D[:, 1]).sum() / max(1e-9, (D[:, 0] ** 2).sum())) if len(D) else 0.
+            s.share = float((D[:, 0] * D[:, 1]).sum() / max(1e-9, (D[:, 0] ** 2).sum())) if len(D) >= 3 and (D[:, 0] ** 2).mean() >= MOVES ** 2 else 0.  # a store that stands still shows nothing: today's value
             if s.guard and not s.written and tot[j] - tot[s.i] > 3 and sum(s.pos[j]) > sum(s.pos[s.i]) and s.share < OPEN: s.why = "valve_limits"; return
             if TRIAL and tot[j] - tot[s.i] > 3:
                 want = [0. if s.state[c] == "no_answer" else s.pos[j][c] if s.state[c] == "kept" else min(.5, s.pos[j][c]) for c in (0, 1)]
@@ -226,6 +229,11 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
                 m = (a + b) / 2; got = sum((out(i, m, min(21., setting(i) or 21.), 0) if shut else r["ua"][i] * 30 * (max(0., m - 21.) / 30) ** 1.3) if kind(i) == "rad" else u * ks / (u + ks) * (m - 21) for i, u in enumerate(r["ua"]) if u); a, b = (m, b) if got < need else (a, m)
             return a + 1. + r.get("curve", 0.)
         cost = under = 0.; starts = 0; on = False; hw_min = 99.; track = []; moved = None; water = []
+        shown = [None, 0.]
+        def seen(t, tank, outlet):  # the two thermometers on the store and behind the valve: 0.1 K, or in steps of `coarse`; `slow`: the outlet's reading is renewed every so many hours
+            g = r.get("coarse", .1)
+            if shown[0] is None or t - shown[0] >= r.get("slow", 0.) - 1e-6: shown[:] = [t, outlet]
+            return round(round(tank / g) * g, 2), round(round(shown[1] / g) * g, 2)
         for s in range(DAYS * 96):
             h = s / 4
             if s % (REPLAN * 4) == 0:
@@ -261,7 +269,7 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
                 if mnt == 0: track.append((round(up, 4), round(lo, 4)))
                 under += dt * max(0., low_t - min(up, lo))
                 if ev and "fire" in r and 17 <= h % 24 < 23: ev.w = None
-                elif ev and mnt % 5 == 0: ev.read(h + mnt / 60, r.get("read", 1.15) * q, round(Tb, 1), round(mix, 1), round(2 * (up + BIAS)) / 2, round(2 * ((up if "blind" in r else lo) + BIAS)) / 2, "blind" in r, float(ot[s]))
+                elif ev and mnt % 5 == 0: ev.read(h + mnt / 60, r.get("read", 1.15) * q, *seen(h + mnt / 60, Tb, mix), round(2 * (up + BIAS)) / 2, round(2 * ((up if "blind" in r else lo) + BIAS)) / 2, "blind" in r, float(ot[s]))
         # the one number: the bill, less the end heat at what it costs to make again, plus the solver's own comfort terms on the plant's true floors, per 15 min as the product does
         o = HeatPumpOptimizer(tm.ThermalModel(p0), cfg); t = np.array(track + [[up, lo]]); n = len(t) - 1; v = np.ones(n)
         comfort = float(np.sum(o._comfort_terms(t.mean(1), t[:, 0], t[:, 1], 21. * v, low_t * v, 23. * v, v)))
