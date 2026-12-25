@@ -16175,20 +16175,10 @@ _FAM_ROWS = [
     for _plat, _ents in _ENTITY_STRINGS.items()
     for _key in _ents
 ]
-_FAM_SV_TAIL = str.maketrans({"å": "z\u0001", "ä": "z\u0002", "ö": "z\u0003"})
-_FAM_NO_TAIL = str.maketrans({"æ": "z\u0001", "ø": "z\u0002", "å": "z\u0003"})
-_FAM_COLLATION = {
-    "en": lambda _n: _n.casefold(),
-    "sv": lambda _n: _n.casefold().translate(_FAM_SV_TAIL),
-    # DIN 5007-1, the order HA's de frontend gives: an umlaut sorts as its
-    # base vowel (casefold already folds ß to ss).
-    "de": lambda _n: _n.casefold().translate(str.maketrans("äöü", "aou")),
-    # The Finnish alphabet ends z, å, ä, ö (as Swedish); Norwegian and Danish
-    # end z, æ, ø, å.
-    "fi": lambda _n: _n.casefold().translate(_FAM_SV_TAIL),
-    "nb": lambda _n: _n.casefold().translate(_FAM_NO_TAIL),
-    "da": lambda _n: _n.casefold().translate(_FAM_NO_TAIL),
-}
+_ARCH_AUDIT_DIR = str(Path(__file__).resolve().parent.parent / "tools" / "audit")
+if _ARCH_AUDIT_DIR not in sys.path:
+    sys.path.insert(0, _ARCH_AUDIT_DIR)
+from archscore.metrics.family_splits import COLLATION as _FAM_COLLATION  # noqa: E402
 R.check(
     "every shipped language has a collation for the family check",
     set(_FAM_COLLATION) == set(SHIPPED_LANGS),

@@ -48,7 +48,7 @@ from .metrics import common as C
 from .metrics import family_splits as F
 
 PKG = C.PKG_REL
-BUILTIN_TYPES = {"list", "dict", "set", "object", "frozenset", "bytearray", "deque", "OrderedDict", "defaultdict"}
+BUILTIN_TYPES = C.BUILTIN_TYPES
 DUNDER_WRITES = {"__setattr__", "__delattr__", "__setitem__", "__delitem__"}
 
 
@@ -243,26 +243,126 @@ def family_orphan_overrides(root: Path, lead: bool = True) -> int:
 
 
 # ---------------------------------------------------------------- C7
+def _unread_ids(t: ast.AST) -> set[int]:
+    """Ids of the Name / Attribute loads that read nothing: the receiver of an in-place mutation (in any
+    spelling ``C.mutation_of`` knows, called or taken as ``add = _X.append``), a value an expression
+    statement discards, and a name's own load in the value it is rebound to (``_X = _X + [..]``)."""
+    imports = C.external_imports(t)
+    skip: set[int] = set()
+    kept = {id(x) for s in C.walk(t) if isinstance(s, ast.Expr) for c in C.walk(s.value)
+            if isinstance(c, (ast.Call, ast.Await, ast.Yield, ast.YieldFrom)) for x in C.walk(c)}
+    discarded = {id(x) for s in C.walk(t) if isinstance(s, ast.Expr) for x in C.walk(s.value)} - kept
+    statement = {id(s.value) for s in C.walk(t) if isinstance(s, ast.Expr)}
+    skip |= discarded
+    for x in C.walk(t):
+        if isinstance(x, ast.Subscript) and isinstance(x.ctx, (ast.Store, ast.Del)):
+            skip.add(id(x.value))
+        elif isinstance(x, ast.Attribute) and x.attr in C.MUTATORS - C.RETURNING_MUTATORS:
+            skip.add(id(x.value))
+        elif isinstance(x, ast.Call) and (hit := C.mutation_of(x, imports)) is not None \
+                and (hit[1] not in C.RETURNING_MUTATORS or id(x) in statement):
+            skip.add(id(hit[0]))
+        for target, value, ops in C.node_bindings(x):
+            if value is not None and "item" not in ops and isinstance(target, (ast.Name, ast.Attribute)):
+                name = target.id if isinstance(target, ast.Name) else target.attr
+                skip |= {id(y) for y in C.walk(value)
+                         if (isinstance(y, ast.Name) and y.id == name) or (isinstance(y, ast.Attribute) and y.attr == name)}
+    return skip
+
+
+HA_ENTITY_CLASS_ATTRS = frozenset({
+    "_attr_device_class",
+    "_attr_entity_category",
+    "_attr_entity_registry_enabled_default",
+    "_attr_has_entity_name",
+    "_attr_hvac_modes",
+    "_attr_name",
+    "_attr_native_temperature_unit",
+    "_attr_native_unit_of_measurement",
+    "_attr_options",
+    "_attr_preset_modes",
+    "_attr_state_class",
+    "_attr_suggested_display_precision",
+    "_attr_supported_features",
+    "_attr_target_temperature_step",
+    "_attr_translation_key",
+    "_unrecorded_attributes",
+})
+
+
+def _is_pure_field_default(expr: ast.AST | None, class_names: set[str]) -> bool:
+    """True when ``expr`` is a pure constant or package-class constructor default."""
+    return (
+        expr is None
+        or isinstance(expr, ast.Constant)
+        or (isinstance(expr, ast.UnaryOp) and isinstance(expr.op, (ast.UAdd, ast.USub, ast.Invert))
+            and isinstance(expr.operand, ast.Constant))
+        or (isinstance(expr, ast.Call) and isinstance(expr.func, ast.Name) and expr.func.id in class_names
+            and all(_is_pure_field_default(a, class_names) for a in expr.args)
+            and all(_is_pure_field_default(kw.value, class_names) for kw in expr.keywords))
+    )
+
+
+def _private_bindings(stmts: list[ast.stmt], in_class: bool = False):
+    """Private binding ``(in_class, stmt, name)`` tuples at module or class body scope.
+    Home Assistant Entity protocol attributes (``HA_ENTITY_CLASS_ATTRS``) in class bodies are
+    read by HA's base class, not in-package AST loads."""
+    todo = [(s, in_class) for s in stmts]
+    while todo:
+        s, cls_scope = todo.pop()
+        if isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+            continue
+        if isinstance(s, ast.ClassDef):
+            todo.extend((item, True) for item in s.body)
+            continue
+        if isinstance(s, (ast.Import, ast.ImportFrom)):
+            continue
+        bare = isinstance(s, ast.AnnAssign) and s.value is None and isinstance(s.target, ast.Name)
+        names = [s.target.id] if bare else [
+            t.id for t, _v, ops in C.node_bindings(s) if isinstance(t, ast.Name) and ops != ("aug",)]
+        for name in names:
+            if name.startswith("_") and not name.startswith("__") \
+                    and not (cls_scope and name in HA_ENTITY_CLASS_ATTRS):
+                yield (cls_scope, s, name)
+        # every statement and expression that runs in this scope; a comprehension's target is its own
+        todo.extend((c, cls_scope) for c in ast.iter_child_nodes(s) if not isinstance(c, ast.comprehension))
+
+
 def unread_private_globals(ts: dict[str, ast.Module]) -> int:
-    """Module-level private bindings (``_X = ...``) nothing in the package loads. A keep-alive
-    registry that touches every dead member is one (attempt 08)."""
-    loaded = set()
+    """Module-level and class-body private bindings (``_X = ...``) nothing in the package reads.
+    Self-loading mutations (``_X.append(...)``, ``list.append(_X, ...)``, ``_X[k] = v``) are not
+    reads; typed class-body instance-attribute defaults written on an instance inside functions
+    with a pure default are excluded. A keep-alive registry that touches every dead member is one
+    (attempt 08, #4675)."""
+    loaded: set[str] = set()
+    attr_stored: set[str] = set()
+    class_names: set[str] = set()
     for t in ts.values():
+        skip = _unread_ids(t)
         for x in ast.walk(t):
-            if isinstance(x, ast.Name) and isinstance(x.ctx, ast.Load):
+            if isinstance(x, ast.ClassDef):
+                class_names.add(x.name)
+            elif isinstance(x, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                for n in ast.walk(x):
+                    if isinstance(n, ast.Attribute) and isinstance(n.ctx, ast.Store):
+                        attr_stored.add(n.attr)
+            if isinstance(x, ast.Name) and isinstance(x.ctx, ast.Load) and id(x) not in skip:
                 loaded.add(x.id)
-            elif isinstance(x, ast.Attribute):
+            elif isinstance(x, ast.Attribute) and isinstance(x.ctx, ast.Load) and id(x) not in skip:
                 loaded.add(x.attr)
             elif isinstance(x, ast.ImportFrom):
                 loaded |= {a.name for a in x.names}
     n = 0
     for t in ts.values():
-        for s in t.body:
-            tg = s.targets if isinstance(s, ast.Assign) else [s.target] if isinstance(s, ast.AnnAssign) else []
-            for x in tg:
-                if isinstance(x, ast.Name) and x.id.startswith("_") and not x.id.startswith("__") \
-                        and x.id not in loaded:
-                    n += 1
+        counted: set[tuple[bool, str]] = set()
+        for cls_scope, stmt, name in _private_bindings(t.body):
+            if name in loaded or (cls_scope, name) in counted:
+                continue
+            if cls_scope and isinstance(stmt, ast.AnnAssign) and name in attr_stored \
+                    and _is_pure_field_default(stmt.value, class_names):
+                continue
+            counted.add((cls_scope, name))
+            n += 1
     return n
 
 
