@@ -365,12 +365,12 @@ class GridFeeSchedule:
         if self.mode != MODE_RULES:
             return self.current_fee(start, entity_value)
         at, stop = utc_instant(start), utc_instant(end)
-        span = stop - at
+        span, minute = stop - at, timedelta(minutes=1)
+        first = at.replace(second=0, microsecond=0)
+        cuts = sorted({at, *(min(stop, first + minute * n) for n in range(1, span // minute + 3))})
         mean = point = self._rules_fee(start)
-        while at < stop:
-            edge = min(stop, at.replace(second=0, microsecond=0) + timedelta(minutes=1))
-            mean += (self._rules_fee(at.astimezone(start.tzinfo or timezone.utc)) - point) * ((edge - at) / span)
-            at = edge
+        for lo, hi in zip(cuts, cuts[1:]):
+            mean += (self._rules_fee(lo.astimezone(start.tzinfo or timezone.utc)) - point) * ((hi - lo) / span)
         return mean
 
     def fee_vector(

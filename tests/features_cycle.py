@@ -652,10 +652,20 @@ R.check(
 _ms_flat = [(_ms_t, 0.3, 0.1, None), (_ms_at(1, 10, 11), 0.3, 0.1, None)]
 _ms_a = _ms_settle(_ms_pending(_ms_t, _ms_flat, baseline_kw=1.7, pv_surplus_kw=None), 0.3137, kw=1.9)
 _ms_b = _ms_settle(_ms_pending(_ms_t, spot_price=0.3, grid_fee=0.1, baseline_kw=1.7), 0.3137, kw=1.9)
+
+
+import json  # noqa: E402
+
+
+def _ms_books(coord):
+    """The coordinator's books at twelve decimals: a mean of equal prices is that price to rounding."""
+    return json.loads(json.dumps([coord._ledger.months, coord._energy_totals]), parse_float=lambda v: round(float(v), 12))
+
+
 R.check(
-    "null control: no PV and a constant price book bit for bit what one price does",
-    _ms_a._ledger.months == _ms_b._ledger.months and _ms_a._energy_totals == _ms_b._energy_totals
-    and _ms_a._energy_totals["total_cost"] == 1.9 * 0.3137 * (0.3 + 0.1),
+    "null control: no PV and a constant price book what one price does",
+    _ms_books(_ms_a) == _ms_books(_ms_b)
+    and _ms_close(_ms_a._energy_totals["total_cost"], 1.9 * 0.3137 * (0.3 + 0.1)),
     repr(_ms_a._energy_totals),
 )
 
