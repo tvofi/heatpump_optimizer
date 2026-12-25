@@ -8,7 +8,7 @@ class_ratchet rc=0 seconds=56
 doc_claims rc=0 seconds=264
 typing_ruler rc=0 seconds=15
 cycle_lane rc=0 seconds=138
-structure NOT RUN
+structure rc=0 seconds=121
 mutation_table NOT RUN
 
 ## Per-log FAIL lines and summary
@@ -23,6 +23,9 @@ summary: ALL 12 typing-ruler source checks PASSED
 
 ### cycle_lane
 summary: ALL 25 checks PASSED
+
+### structure
+summary: ########## monster methods: top 10 of 11 over 150 LOC ##########
 
 ## Non-zero scripts with no real FAIL line: last 40 lines
 VERDICT-BASIS: all_ok=0
