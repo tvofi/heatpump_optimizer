@@ -1250,7 +1250,7 @@ def _thermostat_demand(
 _COMFORT_FLOOR_L1 = 2.0
 
 #: The rounding of the bounds' corners in the run that moves a start, K.
-_CONTINUATION_WIDTH_K = 0.1
+_CONTINUATION_WIDTH_K = 0.05
 #: How many moved starts descend on the true objective, the lowest first.
 _CONTINUATION_KEPT = 2
 
@@ -1632,7 +1632,7 @@ def _with_continuation(
     rides the floor for hours, so a descent stops where some step's
     corner refuses the joint move that would pay, a different stop from
     each start. Every start is therefore first refined with the corners
-    rounded over ``_CONTINUATION_WIDTH_K`` (one L-BFGS-B run each in the
+    rounded over ``_CONTINUATION_WIDTH_K`` a zone (one L-BFGS-B run each in the
     multi-start's budget, side by side; one that raises is left out). The true objective descends from the lowest
     ``_CONTINUATION_KEPT`` and alone judges what ships: a moved start ends
     near its own score, so the rest cost a descent and win nothing.
@@ -1640,14 +1640,17 @@ def _with_continuation(
     if not opt.model.params.several_zones:
         return cands
     batch = partial(pair[1], held=False)
-    opt._breach_width_k = _CONTINUATION_WIDTH_K
+
+    def move(start: np.ndarray, shared: Any) -> np.ndarray:
+        return np.asarray(_lbfgsb_run(pair[0], shared(batch), start, bounds, args, maxiter).x, dtype=float)
+
+    opt._breach_width_k = _CONTINUATION_WIDTH_K * len(zone_table(opt.model.params))
     try:
         with _one_blas_thread():
-            runs_ended = run_together([
-                lambda shared, start=start: _lbfgsb_run(pair[0], shared(batch), start, bounds, args, maxiter) for start in cands])
+            ended = run_together([partial(move, start) for start in cands])
     finally:
         opt._breach_width_k = 0.0
-    moved = [np.asarray(res.x, dtype=float) for res in runs_ended if not isinstance(res, Exception)]
+    moved = [x for x in ended if not isinstance(x, Exception)]
     return sorted(moved, key=lambda x: float(pair[0](x, *args)))[:_CONTINUATION_KEPT]
 
 

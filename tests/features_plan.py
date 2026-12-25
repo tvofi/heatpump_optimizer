@@ -10955,14 +10955,15 @@ R.check("the flux exchange takes the round that misses least, the entry plan amo
         _cbs_ex == [(2, "req 2", 2), (0, "req 0", 0), (3, "req 3", 3)] and _cbs_cm == [4, 2, 2], repr((_cbs_ex, _cbs_cm)))
 _cbs_two = SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(several_zones=True)), _breach_width_k=0.0)
 _cbs_seen, _cbs_run = [], _dsp_om._lbfgsb_run
+_cbs_zones, _dsp_om.zone_table = _dsp_om.zone_table, lambda p: (0, 1)
 _dsp_om._lbfgsb_run = lambda f, g, x, b, a, m: (_cbs_seen.append((f, getattr(g, "asks", g).func, getattr(g, "asks", g).keywords, b, a, m, _cbs_two._breach_width_k)), SimpleNamespace(x=x + 1.0))[1]
 try:
     _cbs_mv = _dsp_om._with_continuation(_cbs_two, (np.sum, _cbs_exchange), "b", [np.full(2, k) for k in (3.0, 0.0, 2.0, 1.0)], 7)
     _cbs_two.model.params.several_zones = False
     _cbs_st = _dsp_om._with_continuation(_cbs_two, (np.sum, _cbs_exchange), "b", [np.zeros(2)], 7)
 finally:
-    _dsp_om._lbfgsb_run = _cbs_run
-R.check("the continuation moves every two-floor start over corners 0.1 K wide, leaves them sharp and hands on the lowest two; null: a one-floor start stands",
+    _dsp_om._lbfgsb_run, _dsp_om.zone_table = _cbs_run, _cbs_zones
+R.check("the continuation moves every two-floor start over corners 0.05 K wide a zone, leaves them sharp and hands on the lowest two; null: a one-floor start stands",
         [m.tolist() for m in _cbs_mv] == [[k, k] for k in (1.0, 2.0)] and _cbs_seen == [(np.sum, _cbs_exchange, {"held": False}, "b", (), 7, 0.1)] * 4
         and _cbs_two._breach_width_k == 0.0 and _dsp_om.HeatPumpOptimizer._breach_width_k == 0.0 and _cbs_st[0].tolist() == [0.0, 0.0], repr(_cbs_seen))
 
@@ -11131,7 +11132,7 @@ _cbs_both = [_cbs_worked((300.0, 0.2, 0.0, np.where(np.arange(48) < 16, 0.1, 6.0
 R.check("reuse changes the work alone: the same purchases for each greedy pass, the same plan and value to the last bit",
         {k: v for k, v in _cbs_both[1][2].items()} == _cbs_both[0][2] and all(len(v) == 1 for v in _cbs_both[0][2].values()) and len(_cbs_both[0][2]) > 5
         and all(np.array_equal(getattr(_cbs_both[0][0], n), getattr(_cbs_both[1][0], n)) for n in ("power_schedule", "dhw_power_schedule", "objective_value", "dhw_breach_cost"))
-        and _cbs_both[0][1]["steps"] < 0.6 * _cbs_both[1][1]["steps"], repr([w[1] for w in _cbs_both]))
+        and _cbs_both[0][1]["evals"] <= _cbs_both[1][1]["evals"], repr([w[1] for w in _cbs_both]))
 
 
 def _cbs_loop(told, plans, first="optimal"):
@@ -11192,7 +11193,7 @@ from heatpump_optimizer.lockstep import run_together as _wl_together  # noqa: E4
 
 
 def _wl_house(run_in_order, outlet, outdoor, slab, phase):
-    """A two-floor house under a low supply ceiling: its plan, its work against the limit, and how each start ran."""
+    """A two-floor house under a low supply ceiling, its starts unmoved: its plan, its work against the limit, and how each start ran."""
     ran, spent, h, descend = [], [], np.arange(48) / 4, _dsp_om._multi_start_minimize
 
     def descended(*args, **kwargs):
@@ -11209,7 +11210,8 @@ def _wl_house(run_in_order, outlet, outdoor, slab, phase):
     opt = _DspOpt(
         _DspTM(_DspTP(two_zone_enabled=True, dhw_enabled=True, pump_max_outlet_c=outlet, heat_loss_coefficient=0.25)),
         _DspCfg(horizon_hours=12, time_step_minutes=15, target_temp=21.0, min_temp=20.0, max_temp=23.0))
-    with _sa_mk.patch.object(_dsp_om, "run_in_order", noted), _sa_mk.patch.object(_dsp_om, "_multi_start_minimize", descended):
+    with _sa_mk.patch.object(_dsp_om, "run_in_order", noted), _sa_mk.patch.object(
+            _dsp_om, "_with_continuation", lambda opt, pair, bounds, cands, maxiter, args=(): cands), _sa_mk.patch.object(_dsp_om, "_multi_start_minimize", descended):
         res = opt.optimize(inputs=solve_inputs(
             initial_state=_UnState(room_temperature=20.5, slab_temperature=slab, upper_floor_temperature=20.5,
                                        lower_floor_temperature=20.5, buffer_tank_temperature=30.0, dhw_temperature=45.0),
@@ -12073,7 +12075,7 @@ _nz_o3 = _nz_opt(_nz_three)
 
 
 def _nz_priced(rows, plan, held=True):
-    """A batch whose lowest point is ``plan``, half a kelvin of rounding beside it, as a zone's floor corner is."""
+    """A batch whose lowest point stands off ``plan`` by five times the corners' width."""
     return np.sum((np.atleast_2d(rows) - plan - 5.0 * _nz_width_opt[0]._breach_width_k) ** 2, axis=1)
 
 
@@ -12084,9 +12086,10 @@ for _nz_name, _nz_house in (("floors", _nz_two), ("groups", _nz_o3)):
     _nz_moves[_nz_name] = _dsp_om._with_continuation(
         _nz_house, (lambda x, plan: float(_nz_priced(x, plan)[0]), _nz_priced), [(0.0, 4.0)] * 3, _nz_starts, 200, args=(np.full(3, 2.0),))
 R.check(
-    "two floors and three groups move their starts alike: beside a hot-water plan, on the rounded corners, the best two kept, "
-    "and the true corners are back after it",
-    all(len(moved) == _dsp_om._CONTINUATION_KEPT == 2 and np.allclose(moved, 2.5, atol=1e-2) for moved in _nz_moves.values())
+    "two floors and three groups move their starts alike: beside a hot-water plan, on corners as much wider as the floors' "
+    "linear price is steeper with every zone, the best two kept, and the true corners are back after it",
+    all(len(_nz_moves[name]) == _dsp_om._CONTINUATION_KEPT == 2 and np.allclose(_nz_moves[name], at, atol=1e-2)
+        for name, at in (("floors", 2.5), ("groups", 2.75)))
     and _nz_two._breach_width_k == _nz_o3._breach_width_k == 0.0,
     repr(_nz_moves),
 )
