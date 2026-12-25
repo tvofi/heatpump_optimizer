@@ -1,0 +1,6 @@
+  heavy slot: taken slot=0 label=derive-6337 expires_at=2026-12-25T15:34:05.443954+00:00
+  [15:04:05] record tests/entities.py 
+  [15:56:25] done   tests/entities.py (exit 0)
+
+recorded into <out>; tests/closures.json left untouched (--record-only)
+RC=0 SECONDS=3140
