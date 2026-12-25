@@ -2,3 +2,4 @@
 1798160214 CKPT setup done: merged tree 082f4f37, part a starting snapshot 6fd4e0ed2f4a
 1798160230 CKPT part a started (detached) snapshot d8a56c9de658
 1798160783 CKPT part a running snapshot 59ba97d6ef73
+1798161804 DONE part a FAIL: stress.py 4 of 136; re-run not run; result ref pushed
