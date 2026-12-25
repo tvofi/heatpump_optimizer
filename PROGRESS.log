@@ -4,3 +4,4 @@
 1798233861 CKPT started d2_late/late.sh low-a detached snapshot 7271b31569d4
 1798233868 HB waits for done-ciproxy-low-a
 1798234129 HB alive
+1798234140 HB waits for done-ciproxy-low-a
