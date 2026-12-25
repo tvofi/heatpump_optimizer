@@ -103,16 +103,16 @@ comment, dated when it was posted (1328 comments since 2026-11-14;
 `python3 dev/audit/rca/r12-friction-keys/posted_verdicts.py CLONE 2026-11-14T00:00:00Z` writes it). Over the 201 verdicts that have both, the comment
 is a median 0.8 min later than the ref.
 
-### Open for part p1's `--stats`
+### The six keys read with `--stats`
 
-#3313, #3314, #3369, #3637, #3706 and #3922 are read with `--stats` over `v11.0.0` to main once p1 is in, per 100
-`merge` verdicts against the round-11 figures above. **Not read yet.**
+`node tools/policy/policy_lint.mjs --stats --since v11.0.0` at `origin/main` `771c3df737`: 107 merged pull requests in
+four days, 112 `merge` verdicts. The round-11 rate is the later half (from 2026-12-03) of the round-11 records.
 
-| Issue | Key | Count per 100 `merge` verdicts | Round 11 | Disposition |
-|---|---|---|---|---|
-| #3313 | `class-open` | not read | see above | |
-| #3314 | `mutation-vacuous` | not read | see above | |
-| #3369 | `other (untaught)` | not read | see above | |
-| #3637 | `introduced-red` | not read | see above | |
-| #3706 | `fixer.md` | not read | see above | |
-| #3922 | `tests-red` | not read | see above | |
+| Issue | Key | Pull requests / entries | Per 100 `merge` verdicts | Round 11 | Disposition |
+|---|---|---|---|---|---|
+| #3313 | `class-open` | 3 / 3 | 2.7 | 16.3 | stays open: at the threshold; `dev/audit/rca/R12-FRICTION-CLASS-OPEN.md` |
+| #3314 | `mutation-vacuous` | 2 / 2 | 1.8 | 12.2 | close: below the threshold |
+| #3369 | `other (untaught)` | 6 / 6 | 5.4 | no rate recorded | stays open: over the threshold; `dev/audit/rca/R12-FRICTION-UNTAUGHT.md` |
+| #3637 | `introduced-red` | 0 / 0 | 0 | 2.4 | close: the word is taught and unused |
+| #3706 | `fixer.md` | 0 / 0 | 0 | no rate recorded | close, on weak evidence: the 107 bodies hold two friction entries in all, so a zero says little; a recurrence reopens it |
+| #3922 | `tests-red` | 0 / 0 | 0 | 1.7 | close: folded into `ci-red` (5 / 6) |
