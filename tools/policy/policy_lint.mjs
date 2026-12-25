@@ -5455,6 +5455,8 @@ function assertAcceptance(derived) {
   if (attributeGapMerge(gapSha, '900', gapGet(gapSha)) !== 'confirmed') gapFail.push('a subject-gap number whose pull request merge_commit_sha equals the sha was not confirmed')
   if (attributeGapMerge(gapSha, '900', gapGet('b'.repeat(40))) !== 'other-merge') gapFail.push('a subject-gap number whose pull request merged at a different commit did not answer other-merge')
   if (attributeGapMerge(gapSha, '900', () => ({ ok: false, why: 'HTTP 404' })) !== 'unread') gapFail.push('a subject-gap number whose pull request could not be read did not answer unread')
+  if (attributeGapMerge(gapSha, '900', () => ({ ok: true, data: null })) !== 'unread') gapFail.push('a pull request read as JSON null did not answer unread')
+  pins += 1
   // The ENUMERATION, not only the helper: `fetchPullsBySha` is where the
   // refusal lives, so deleting its guard must fail here.
   pins += 3
@@ -6832,6 +6834,9 @@ function assertAcceptance(derived) {
       const low = hist([['fix: a', `Summary.\n\n${line}`], ['fix: b', line], ['fix: c', 'No verdict here.']])
       if (low.verdicts.get('merge')?.entries !== 1 || low.unclassified.join('|') !== `#1 (issue comment, line 3): ${line.slice(0, 70)}`) bad.push(`a verdict on line 3 was counted or unreported: ${JSON.stringify(low.unclassified)}`)
       const lanes = hist([['R12-X: y'], ['fix(R12-X): z'], ['R12: notes'], ['record: rows'], ['ci: absorb']])
+      const capped = (n) => statsCoverageClassLine({ byClass: new Map([['x', { window: Array(12).fill('1'), noVerdict: Array(n).fill('1') }]]) })
+      if (!capped(COVERAGE_LIST_CAP + 1).endsWith(' #1 +1 more)') || capped(COVERAGE_LIST_CAP).includes('more')) bad.push(`a list past its cap does not say how many it leaves out: ${capped(COVERAGE_LIST_CAP + 1)}`)
+      if (livePath('.claude/rules/no-such-rule.md') !== '.claude/rules/no-such-rule.md') bad.push('a path that is nowhere does not answer itself')
       if (!statsCoverageClassLine(lanes.coverage).includes('group 1 of 1 (#1)') || !statsCoverageClassLine(lanes.coverage).includes('(untyped) 1 of 1 (#3)')) bad.push(`group titles: ${statsCoverageClassLine(lanes.coverage)}`)
       if (!statsCoverageLaneLine(lanes.coverage).endsWith('fix and feature 2 of 2 (#1 #2); record and chore 1 of 1 (#4); bot cycles 1 of 1 (#5); other 1 of 1 (#3)')) bad.push(`lanes: ${statsCoverageLaneLine(lanes.coverage)}`)
       // Every contract and rule, under each spelling a body uses, files under the
@@ -8599,7 +8604,7 @@ function cmdRecordDispositions(since, cacheFile) {
   const recordClass = prs.filter((p) => rcByPr.get(p.pr))
   const ordinary = prs.filter((p) => !rcByPr.get(p.pr))
   const { region, sectionFound } = recordRegionOverTree()
-  const all = !judged ? [] : sectionFound
+  const all = sectionFound
     ? checkRecord(ordinary, region)
     : [{ severity: 'error', check: 'record', where: DISPOSITION_FILES[0],
          message: `no \`## ${RECORD_SECTION}\` section, so the record has no region to read and every merge in the window would report as undispositioned. Restore the heading, or change RECORD_SECTION with it.` }]

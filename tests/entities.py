@@ -39225,9 +39225,12 @@ R.check(
 )
 # FAILED ENUMERATION, PER MODE (#4507). A window whose commits exist and whose
 # commit-to-PR map died is a count, never a population. Each mode is driven as a
-# process over a stub `curl`, in a clone holding two merges. The map is dead once,
-# and works once as the null control. The dead arm reads no pull request, judges
-# no disposition and stores nothing; the tree checks still set `--record`'s exit.
+# process over a stub `curl`, in a clone holding three merges, the last of the
+# record class. The map is dead once, and works once as the null control. The dead
+# arm reads no pull request, judges no disposition and stores nothing, neither in
+# the known-bad file nor in the window cache; the tree checks still set `--record`'s
+# exit. The reseed that can read its window stores the merges it judged, and one
+# given no window reads none.
 def _enum_modes():
     from concurrent.futures import ThreadPoolExecutor
     with tempfile.TemporaryDirectory() as tmp:
@@ -39244,6 +39247,15 @@ def _enum_modes():
         for n in (900001, 900002):
             git("commit", "-q", "--allow-empty", "-m",
                 f"Merge pull request #{n} from o/b{n}")
+        row = repo / "dev/programme/delivery/900003.md"
+        row.parent.mkdir(parents=True, exist_ok=True)
+        row.write_text("x\n")
+        git("add", "-f", str(row))
+        git("commit", "-q", "-m", "Merge pull request #900003 from o/b900003")
+        (Path(tmp) / "map").write_text("".join(
+            f"{sha} {n}\n" for sha, n in zip(
+                git("rev-list", "--reverse", f"{since}..HEAD").split(),
+                (900001, 900002, 900003))))
         git("remote", "set-url", "origin", "https://github.com/o/r.git")
         git("update-ref", "refs/remotes/origin/main", "HEAD")
         bin_.mkdir()
@@ -39251,21 +39263,23 @@ def _enum_modes():
             "#!/bin/sh\nfor u; do :; done\ncat > /dev/null\n"
             'echo "$u" >> "$ASKED"\ncase "$u" in\n'
             "  */commits/*/pulls) [ \"$MAP\" = ok ] || { printf '\\n502'; exit 0; }\n"
-            "    s=${u%/pulls}; s=${s##*/}\n"
-            "    [ \"$s\" = \"$TIP\" ] && n=900002 || n=900001\n"
+            "    s=${u%/pulls}; s=${s##*/}; n=$(sed -n \"s/^$s //p\" \"$NUMBERS\")\n"
             "    printf '[{\"number\":%s}]\\n200' $n ;;\n"
             "  */comments*|*/reviews*) printf '[]\\n200' ;;\n"
             "  *) printf '{\"title\":\"fix: x\",\"body\":\"\"}\\n200' ;;\nesac\n")
         (bin_ / "curl").chmod(0o755)
         env = {**os.environ, "PATH": f"{bin_}:{os.environ['PATH']}",
                "GITHUB_TOKEN": "stub",
-               "TIP": git("rev-parse", "HEAD").strip()}
+               "NUMBERS": str(Path(tmp) / "map")}
         lint = "tools/policy/policy_lint.mjs"
 
-        def run(mode, state):
+        cache = lambda mode, state: Path(tmp) / f"cache{mode}-{state}"
+
+        def run(mode, state, window=("--since", since)):
             log = Path(tmp) / f"asked{mode}-{state}"
             log.write_text("")
-            out = subprocess.run(["node", lint, mode, "--since", since], cwd=repo,
+            out = subprocess.run(["node", lint, mode, *window, "--window-cache",
+                                  str(cache(mode, state))], cwd=repo,
                                  capture_output=True, text=True,
                                  env={**env, "MAP": state, "ASKED": str(log)})
             per_pr = [u for u in log.read_text().split() if "/commits/" not in u]
@@ -39277,13 +39291,31 @@ def _enum_modes():
             got = dict(zip(todo, pool.map(lambda k: run(f"--{k[0]}", k[1]), todo)))
         known = "dev/governance/config/policy_known_bad.json"
         unwritten = bool(git("ls-files", known)) and not git("diff", "--stat", "--", known)
+        uncached = not any(cache(f"--{m}", s).exists() for m, s in todo if s == "dead")
+        stored = lambda: [e["count"] for e in json.loads((repo / known).read_text())["entries"]
+                          if e["key"].startswith("record|")]
+        # One file named: the reseed reads the window and lints that file alone.
+        got["record-known-bad", "ok"] = run("--record-known-bad", "ok", ("--since", since, "CLAUDE.md"))
+        reseeded = stored()
+        git("checkout", "-q", "--", known)
+        got["record-known-bad", "windowless"] = run("--record-known-bad", "windowless", ("CLAUDE.md",))
+        reseeds = reseeded, stored()
         plan = repo / _layout_locate("dev/programme/plan-2026-09-open-issues.md")
         plan.write_text(plan.read_text() + "\n| a | b |\n|---|---|\n| 1 | 2 |\n\n| 3 | 4 |\n")
         got["split", "dead"] = run("--record", "dead")
-        return got, unwritten
+        wave = repo / _layout_locate(".claude/workflows/web-fix-wave.js")
+        text = wave.read_text()
+        grammar = []
+        for name in ("VERDICT_CLASSES", "VERDICT_ALIASES"):
+            wave.write_text(text.replace(name, name + "_GONE"))
+            grammar.append(subprocess.run(
+                ["node", lint, "--verdict-class", "zz-word"], cwd=repo,
+                capture_output=True, text=True).returncode)
+        wave.write_text(text)
+        return got, unwritten, uncached, reseeds, grammar
 
 
-_ENUM, _ENUM_UNWRITTEN = _enum_modes()
+_ENUM, _ENUM_UNWRITTEN, _ENUM_UNCACHED, _ENUM_RESEEDS, _ENUM_GRAMMAR = _enum_modes()
 R.check(
     "a window whose commit-to-PR map died is counted and never judged: no mode "
     "reads a pull request over it, --record says n/a, the reseed stores nothing",
@@ -39291,7 +39323,15 @@ R.check(
         for k in _ENUM if k[1] == "dead")
     and _ENUM["record", "dead"][0] == 0
     and "RECORD: n/a (HTTP 502" in _ENUM["record", "dead"][1]
-    and "2 merge(s) read from subjects, not judged" in _ENUM["record", "dead"][1]
+    and "RECORD_ENUM: subject (HTTP 502" in _ENUM["record", "dead"][1]
+    and "3 merge(s) read from subjects, not judged" in _ENUM["record", "dead"][1]
+    and "the tree alone; no merge was judged" in _ENUM["record", "dead"][1]
+    and "RECORD_CLASS:" not in _ENUM["record", "dead"][1]
+    and "KNOWN-BAD:" not in _ENUM["record", "dead"][1]
+    and all("served by" not in _ENUM[m, "dead"][1].replace("not served by", "")
+            and "not served by" in _ENUM[m, "dead"][1]
+            for m in ("record", "stats", "sunset"))
+    and _ENUM_UNCACHED
     and "no friction data (HTTP 502" in _ENUM["sunset", "dead"][1]
     and _ENUM["record-known-bad", "dead"][0] == 2 and _ENUM_UNWRITTEN,
     f"{ {k: (v[0], v[2], v[1][-300:]) for k, v in _ENUM.items() if k[1] == 'dead'} }",
@@ -39300,7 +39340,12 @@ R.check(
     "null control: the same window with the map working is judged and read, and a "
     "split table reddens --record even when no merge could be judged",
     _ENUM["record", "ok"][0] == 1
-    and "RECORD: 2 merged pull request(s)" in _ENUM["record", "ok"][1]
+    and re.search(r"^RECORD_ENUM: api$", _ENUM["record", "ok"][1], re.M)
+    and "RECORD: 3 merged pull request(s)" in _ENUM["record", "ok"][1]
+    and "RECORD_CLASS: 1 record-class merge(s)" in _ENUM["record", "ok"][1]
+    and "KNOWN-BAD: " in _ENUM["record", "ok"][1]
+    and "over 3 merged pull request(s)" in _ENUM["record", "ok"][1]
+    and " over block classes [" in _ENUM["stats", "ok"][1]
     and "; 2 without a disposition" in _ENUM["record", "ok"][1]
     and _ENUM["stats", "ok"][2] > 0 and "retries=0" in _ENUM["stats", "ok"][1]
     and "retries=1" in _ENUM["stats", "dead"][1]
@@ -39308,6 +39353,21 @@ R.check(
     and "no friction data" not in _ENUM["sunset", "ok"][1]
     and _ENUM["split", "dead"][0] == 1,
     f"{ {k: (v[0], v[2], v[1][-300:]) for k, v in _ENUM.items()} }",
+)
+R.check(
+    "a reseed over a window it can read stores the merges it judged, and one "
+    "given no window asks for none and stores none",
+    _ENUM["record-known-bad", "ok"][0] == 0
+    and _ENUM["record-known-bad", "windowless"][0] == 0
+    and _ENUM_RESEEDS == ([3], []),
+    f"merges stored with a window, then without: {_ENUM_RESEEDS}; "
+    f"{ {k: (v[0], v[1][-300:]) for k, v in _ENUM.items() if k[0] == 'record-known-bad'} }",
+)
+R.check(
+    "a class word asked of a wave script whose word list or alias map cannot be "
+    "read is a failed call (rc 2), never a refused word",
+    _ENUM_GRAMMAR == [2, 2],
+    f"rc without VERDICT_CLASSES, then without VERDICT_ALIASES: {_ENUM_GRAMMAR}",
 )
 # ONE CONTRACT, ONE FRICTION KEY, WHICHEVER PATH NAMES IT (#2221, D13-s2-51).
 # `frictionKey` looked its id up in an index built from the corpus's canonical
