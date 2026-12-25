@@ -17,3 +17,4 @@ Rows (metric | tree | ablate | rc | wall | peak RSS | value, or the last line of
 - **shared_inplace_writes** | tree=null | ablate=unset | rc=0 | wall=13s | peak_rss=358MB | {"_inlined_bases": 0, "shared_inplace_writes": 2}
 - **shared_inplace_writes** | tree=D | ablate=unset | rc=0 | wall=11s | peak_rss=371MB | {"_inlined_bases": 0, "shared_inplace_writes": 2}
 - **shared_inplace_writes** | tree=DC15 | ablate=C15 | rc=0 | wall=11s | peak_rss=370MB | {"_inlined_bases": 0, "shared_inplace_writes": 2}
+- **footprint** | tree=null | ablate=unset | rc=0 | wall=12s | peak_rss=358MB | {"_inlined_bases": 0, "coord_footprint": 2455, "params_over_10": 7}
