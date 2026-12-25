@@ -11,3 +11,4 @@
 1798208914 CKPT abl run finished exit=0; scanning outputs for host paths before publish snapshot a12365540528
 1798208922 HB waits for never-appears-scout
 1798208994 HB waits for never-appears-extract
+1798209081 CKPT RESULT published to ciproxy/d2-abl-slab (0da86c5): VERDICT FAIL, abltab TypeError after exit 0 snapshot d081bfd4e6ce
