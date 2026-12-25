@@ -1,0 +1,138 @@
+== pip-install pinned CI deps
+02:42:17
+pip rc=0
+== derive_closures (record-only, whole)
+02:42:18
+lane plan: 4 lane(s) for 45 script(s), bound 4
+  lane 1 (1998.0s recorded): tests/entities.py, tests/edge.py, tests/validate.py, tests/debug_collect.py, tests/open_meteo.py
+  lane 2 (1997.9s recorded): tests/features.py, tests/dst_checks.py, tests/cycle_lane.py, tests/structure.py, tests/arch_score_head.py, tests/class_ratchet.py, tests/features_actuation.py, tests/assistant.py, tests/features_cycle.py, tests/golden.py, tests/typing_ruler.py, tests/frontend.py
+  lane 3 (1997.9s recorded): tests/stress.py, tests/boost_drift_replay.py, tests/optimality.py, tests/harness_headers.py, tests/features_model.py, tests/backtest.py, tests/features_inputs.py, tests/block_duty.py, tests/manual_plan.py, tests/deployment_shape.py, tests/boost_duration.py, tests/solar_alignment.py, tests/ha_contract.py
+  lane 4 (1997.9s recorded): tests/features_plan.py, tests/doc_claims.py, tests/arch_score.py, tests/plan_view.py, tests/card.mjs, tests/card_drift.mjs, tests/finite_boundary.py, tests/config_flow_steps.py, tests/features_surface.py, tests/layout.py, tests/guard_pins.py, tests/features_dhw.py, tests/wood_advisor.py, tests/env_drift.py, tests/md_tables.mjs
+  heavy slot: taken slot=0 label=derive-30351 expires_at=2026-12-25T03:12:18.564015+00:00
+lane plan: 4 lane(s) for 45 script(s), bound 4
+  lane 1 (1998.0s recorded): tests/entities.py, tests/edge.py, tests/validate.py, tests/debug_collect.py, tests/open_meteo.py
+  lane 2 (1997.9s recorded): tests/features.py, tests/dst_checks.py, tests/cycle_lane.py, tests/structure.py, tests/arch_score_head.py, tests/class_ratchet.py, tests/features_actuation.py, tests/assistant.py, tests/features_cycle.py, tests/golden.py, tests/typing_ruler.py, tests/frontend.py
+  lane 3 (1997.9s recorded): tests/stress.py, tests/boost_drift_replay.py, tests/optimality.py, tests/harness_headers.py, tests/features_model.py, tests/backtest.py, tests/features_inputs.py, tests/block_duty.py, tests/manual_plan.py, tests/deployment_shape.py, tests/boost_duration.py, tests/solar_alignment.py, tests/ha_contract.py
+  lane 4 (1997.9s recorded): tests/features_plan.py, tests/doc_claims.py, tests/arch_score.py, tests/plan_view.py, tests/card.mjs, tests/card_drift.mjs, tests/finite_boundary.py, tests/config_flow_steps.py, tests/features_surface.py, tests/layout.py, tests/guard_pins.py, tests/features_dhw.py, tests/wood_advisor.py, tests/env_drift.py, tests/md_tables.mjs
+  [02:42:18] record tests/features.py 
+  [02:42:18] record tests/entities.py 
+  [02:42:18] record tests/stress.py 
+  [02:42:18] record tests/features_plan.py 
+  [03:07:11] done   tests/features_plan.py (exit 0)
+  [03:07:11] record tests/doc_claims.py 
+  [03:09:14] done   tests/stress.py (exit 0)
+  [03:09:14] record tests/boost_drift_replay.py 
+  [03:15:34] done   tests/boost_drift_replay.py (exit 0)
+  [03:15:34] record tests/optimality.py 
+  [03:16:05] done   tests/features.py (exit 0)
+  [03:16:05] record tests/dst_checks.py 
+  [03:16:21] done   tests/doc_claims.py (exit 0)
+  [03:16:21] record tests/arch_score.py --smoke
+  [03:17:25] done   tests/dst_checks.py (exit 0)
+  [03:17:25] record tests/cycle_lane.py 
+  [03:21:02] done   tests/cycle_lane.py (exit 0)
+  [03:21:02] record tests/structure.py 
+  [03:21:06] done   tests/arch_score.py (exit 0)
+  [03:21:06] record tests/plan_view.py 
+  [03:21:10] done   tests/plan_view.py (exit 0)
+  [03:21:10] record tests/card.mjs 
+  [03:21:53] done   tests/optimality.py (exit 0)
+  [03:21:53] record tests/harness_headers.py 
+  [03:25:46] done   tests/card.mjs (exit 0)
+  [03:25:46] record tests/card_drift.mjs 
+  [03:25:56] done   tests/card_drift.mjs (exit 1)
+  [03:25:56] record tests/finite_boundary.py 
+  [03:26:14] done   tests/structure.py (exit 0)
+  [03:26:14] record tests/arch_score_head.py 
+  [03:28:01] done   tests/harness_headers.py (exit 0)
+  [03:28:01] record tests/features_model.py 
+  [03:29:12] done   tests/arch_score_head.py (exit 0)
+  [03:29:12] record tests/class_ratchet.py 
+  [03:30:20] done   tests/finite_boundary.py (exit 0)
+  [03:30:20] record tests/config_flow_steps.py 
+  [03:31:20] done   tests/config_flow_steps.py (exit 0)
+  [03:31:20] record tests/features_surface.py 
+  [03:32:32] done   tests/class_ratchet.py (exit 0)
+  [03:32:33] record tests/features_actuation.py 
+  [03:32:48] done   tests/features_model.py (exit 0)
+  [03:32:48] record tests/backtest.py 
+  [03:33:21] done   tests/features_surface.py (exit 0)
+  [03:33:21] record tests/layout.py 
+  [03:33:33] done   tests/layout.py (exit 0)
+  [03:33:33] record tests/guard_pins.py 
+  [03:33:54] done   tests/guard_pins.py (exit 0)
+  [03:33:54] record tests/features_dhw.py 
+  [03:34:05] done   tests/features_dhw.py (exit 0)
+  [03:34:05] record tests/wood_advisor.py 
+  [03:34:06] done   tests/wood_advisor.py (exit 0)
+  [03:34:06] record tests/env_drift.py --cache-key 79676ccdc0c1c6ec6f6a15619e385ca2af0e18e9 --all
+  [03:34:07] done   tests/env_drift.py (exit 0)
+  [03:34:07] record tests/md_tables.mjs 
+  [03:34:08] done   tests/md_tables.mjs (exit 0)
+  [03:34:28] done   tests/features_actuation.py (exit 0)
+  [03:34:28] record tests/assistant.py 
+  [03:34:33] done   tests/assistant.py (exit 0)
+  [03:34:33] record tests/features_cycle.py 
+  [03:34:36] done   tests/features_cycle.py (exit 0)
+  [03:34:36] record tests/golden.py --only __no_such_scenario__
+  [03:34:37] done   tests/golden.py (exit 0)
+  [03:34:37] record tests/typing_ruler.py 
+  [03:34:43] done   tests/backtest.py (exit 0)
+  [03:34:43] record tests/features_inputs.py 
+  [03:35:17] done   tests/typing_ruler.py (exit 0)
+  [03:35:17] record tests/frontend.py 
+  [03:35:18] done   tests/frontend.py (exit 0)
+  [03:36:01] done   tests/features_inputs.py (exit 0)
+  [03:36:01] record tests/block_duty.py 
+  [03:36:21] done   tests/block_duty.py (exit 0)
+  [03:36:21] record tests/manual_plan.py 
+  [03:36:44] done   tests/manual_plan.py (exit 0)
+  [03:36:44] record tests/deployment_shape.py 
+  [03:36:50] done   tests/deployment_shape.py (exit 0)
+  [03:36:50] record tests/boost_duration.py 
+  [03:36:52] done   tests/boost_duration.py (exit 0)
+  [03:36:52] record tests/solar_alignment.py 
+  [03:36:54] done   tests/solar_alignment.py (exit 0)
+  [03:36:54] record tests/ha_contract.py 
+  [03:36:55] done   tests/ha_contract.py (exit 0)
+  [03:44:40] done   tests/entities.py (exit 1)
+  [03:44:40] record tests/edge.py 
+  [03:45:42] done   tests/edge.py (exit 0)
+  [03:45:42] record tests/validate.py 
+  [03:46:27] done   tests/validate.py (exit 0)
+  [03:46:27] record tests/debug_collect.py 
+  [03:46:31] done   tests/debug_collect.py (exit 0)
+  [03:46:31] record tests/open_meteo.py 
+  [03:46:32] done   tests/open_meteo.py (exit 0)
+
+recorded into <host>/closures-run/records; tests/closures.json left untouched (--record-only)
+derive rc=0
+03:46:32
+== closure check (no --partial)
+note: tests/arch_score.py lists 1 file(s) this run did not touch (safe: over-scoped)
+note: tests/arch_score_head.py lists 1 file(s) this run did not touch (safe: over-scoped)
+note: tests/backtest.py lists 6 file(s) this run did not touch (safe: over-scoped)
+note: tests/block_duty.py lists 2 file(s) this run did not touch (safe: over-scoped)
+note: tests/boost_drift_replay.py lists 3 file(s) this run did not touch (safe: over-scoped)
+note: tests/card.mjs lists 2 file(s) this run did not touch (safe: over-scoped)
+note: tests/card_drift.mjs lists 8 file(s) this run did not touch (safe: over-scoped)
+note: tests/class_ratchet.py lists 63 file(s) this run did not touch (safe: over-scoped)
+note: tests/debug_collect.py lists 2 file(s) this run did not touch (safe: over-scoped)
+note: tests/deployment_shape.py lists 2 file(s) this run did not touch (safe: over-scoped)
+note: tests/edge.py lists 5 file(s) this run did not touch (safe: over-scoped)
+note: tests/entities.py lists 2 file(s) this run did not touch (safe: over-scoped)
+note: tests/env_drift.py lists 1 file(s) this run did not touch (safe: over-scoped)
+note: tests/features_surface.py lists 1 file(s) this run did not touch (safe: over-scoped)
+note: tests/finite_boundary.py lists 1 file(s) this run did not touch (safe: over-scoped)
+note: tests/golden.py lists 1 file(s) this run did not touch (safe: over-scoped)
+note: tests/guard_pins.py lists 4 file(s) this run did not touch (safe: over-scoped)
+note: tests/harness_headers.py lists 3 file(s) this run did not touch (safe: over-scoped)
+note: tests/manual_plan.py lists 2 file(s) this run did not touch (safe: over-scoped)
+note: tests/optimality.py lists 6 file(s) this run did not touch (safe: over-scoped)
+note: tests/plan_view.py lists 3 file(s) this run did not touch (safe: over-scoped)
+note: tests/solar_alignment.py lists 3 file(s) this run did not touch (safe: over-scoped)
+note: tests/stress.py lists 4 file(s) this run did not touch (safe: over-scoped)
+note: tests/validate.py lists 6 file(s) this run did not touch (safe: over-scoped)
+note: tests/wood_advisor.py lists 3 file(s) this run did not touch (safe: over-scoped)
+closure: committed closures cover every file this run touched
+check rc=0

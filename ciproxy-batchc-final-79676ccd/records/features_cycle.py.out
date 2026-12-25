@@ -1,0 +1,176 @@
+
+=== Feature modules: the cycle seam ===
+
+-- Batch C: what one interval settles, teaches and heats, each rule read by itself
+  ok   a prediction is paired with 3 minutes to 2 hours of what followed it, both ends included
+  ok   no interval is settled without a prediction, its time, an opening state and time, or over a gap or no time at all
+  ok   the half hour a prediction governed is settled whole, at the power the plan asked for
+  ok   an interval no meter read has no actual cost; a metered one costs its energy at the interval's price
+  ok   the lower floor learns a ratio of its own only where the house has two floors and that floor a thermometer
+  ok   a floor teaches its loss from 6 K over the outdoor air on, in the dark only
+  ok   a learned floor ratio stays between 0.3 and 3
+  ok   a room up to 1 K off its forecast teaches the heat loss, one further off either way does not
+  ok   an interval may be a quarter longer than the configured one, and the floor holds under that
+  ok   the joint fit needs 192 samples and an outdoor swing, and then reads the house's loss and its gains
+  ok   the joint fit folds an interval only after one that opened before it and no more than a cycle and a quarter back
+  ok   a leg is short of its minimum by more than the rounding error alone
+  ok   a step response refreshes every 10, 15 or 30 minutes, at most the configured interval; nothing else changes it
+  ok   a sweep's first level counts from its first command, the next follows a cycle later, and the last one stands
+  ok   a house whose groups changed starts their learned ratios again, and no group's air or slab weighs nothing
+  ok   a batch over a house of two groups gives each group its own air and slab, and heat warms the buffer they share
+  ok   one schedule of that house is the batch's row, to the last bit
+  ok   the settled house behind its valve holds a temperature for each group
+  ok   two floors behind a valve draw from the buffer's own capacity where none is handed in
+  ok   a stove's heat handed in per group stays in its group; handed in for other rooms it spreads by floor area
+  ok   a group whose emitter takes no share gets no heat and stops no other group's
+  ok   the house's air is its groups' by floor area and its slab its slabs'; a house without a slab has none
+  ok   the slab a stopped house starts from is its slab groups' where they have been stepped, else the house's own
+  ok   a floor that is not drawn stands on the first zone drawn, a lower one on the second where there is one
+  ok   the COP over the day at a tank temperature is asked once for each temperature and answers the same again
+
+-- Batch C: a limit is read at the limit itself and on both sides of it
+  ok   a month whose bought energy is under a millionth of a kWh bought none; from there on it has its energy and its price
+  ok   a solar reason explains the covered share alone, only where a cover was read, and an undrawn channel nothing
+  ok   the plan's story splits an hour of solar surplus by its cover, and leaves every other hour and every hour without a cover whole
+  ok   the surplus at an instant is its own quarter's, and none before the series, after it, without one or without panels
+  ok   the hot water's cost is restated only with a surplus, a hot-water plan and no combi store
+  ok   an interval teaches the house from nine minutes to an hour and a half long, both ends included
+  ok   a heartbeat gap is an outage past the limit, not at it, and one ahead of the clock always
+  ok   the wood tank's heat is followed over up to an hour, that hour included; no time, a clock set back or a longer gap starts again
+  ok   a coupled wood tank without a reading keeps what it held; one that is not coupled holds nothing of the pump's
+  ok   a fire's trace fades over its window; with the clock set back the fade starts again and is never over 1
+  ok   the supply teaches the charge's lead from 0 K to the highest supply, both included, and never from under the store
+  ok   the wood tank's rate is read over up to the longest gap, that gap included, and never over none
+  ok   a fit waits out its days from the last run, a run stamped now included, and not one stamped ahead
+  ok   an experiment's faster refresh stands for one of its own intervals after a command, from the command on, and not at its end
+  ok   a probe or a sweep is refused with a cycle too few of cheap night left, and not with just enough
+  ok   a hot-water leg runs its minimum before the pump changes over and yields at that minute; a clock set back keeps nothing
+  ok   the minutes the plan keeps a duty are counted to the next leg that ends it, idle time with it, over the steps
+  ok   a cut pump may start again when its off time is up, at that minute; a cut stamped ahead of the clock counts from now
+  ok   a step pays the extra price of refilling at the cheapest hour within six that has room for it
+  ok   a hot-water run takes four fifths of the pump, at least its minimum where that is under its top, and never none
+  ok   the space draw beside a charge counts where a derate reads it, never below zero, and as none past its end
+  ok   a step is solar from a surplus over nothing that covers half the draw, that half included
+  ok   the learned spread between the coupled tanks holds from its least offset on, the prior under it
+  ok   two floors draw what their circuits ask, at most what the tank holds over them, and nothing from one that holds none
+  ok   a number that is typed as one is read, a truth value and a text are not
+  ok   a forecast is fetched again after its least pause, at that minute, or after a clock set back, and not the instant it was asked
+  ok   a sample of the sun is taken from 0 to the highest plausible, both included
+  ok   a boost's settling grows with its length, from the floor it is given to the cap
+  ok   a drawing's zones are the house's groups, those past the valve apart; without groups its one or two floors
+
+-- Batch C: what the coordinator does with one interval, a rule at a time
+  ok   the slab is carried over an interval of up to an hour and a half, that one included, and read off the plan over none or a longer one
+  ok   the lower floor's loss follows its own temperature, and only an interval that may teach moves it
+  ok   a learned ratio is held and planned with inside its bounds, and one that is no number changes nothing
+  ok   the lower floor's ratio is called learned from its first sample on
+  ok   a half hour's defrosts are taken from a window of a quarter to three times its length, both ends included
+Update gap of 600 minutes reads as an outage; staggered recovery active for 2.0 h (hot water queued 45 min behind space heating)
+  ok   a gap in the heartbeat starts the staggered recovery; a short one, and none told, does not
+  ok   the next reading is compared with the plan at the end of the interval: at least one step on, and with none in an experiment's shorter interval or a mode that plans nothing
+  ok   away lowers the hot water's floors to the holiday's, and never raises one already under it
+
+-- Batch C: the house's figures, its tanks and a night's answer, each case by itself
+  ok   an hour with its own fit moves to it, one without moves with the level, and neither leaves the gains' bounds
+  ok   stored gains come back hour for hour, none below zero; without a whole day's the held ones stay
+  ok   a residual is measured upstairs in a house of two floors or of groups, else in its one room
+  ok   a house of groups loses what its groups lose, one of two floors what its floors do, any other its own figure
+  ok   the plant's layout follows its valve, its wood tank and how many zones it has, groups counted where there are any
+  ok   a circuit bypasses the valve where a group says so, or the lower floor's slab does in a house of two floors
+  ok   a source lifts one flow: behind a valve no circuit bypasses, and with no wood tank modelled beside two floors or groups
+  ok   a house whose groups lose more asks hotter water of its valve, and one whose rooms get heat of their own cooler
+  ok   a house of groups draws a circuit for each group, one round the valve at the tank's own temperature
+  ok   a step's measured heat stands for the pump's in a house of groups, and a second source never cools a tank
+  ok   a metered house's step is run again at the factor that passes the meter's heat, and once where it cannot
+  ok   the pump's heat into the wood tank is a figure where the tanks are joined and all three are read, else none
+  ok   a step is cut finer for a small wood tank, finer still where the pump's flow goes through it, and once without a valve or in no time
+  ok   a horizon's heat from outside the pump counts from zero up
+  ok   a charge's draw is what its heat over the COP takes, up to what the pump's outlet can put in the tank
+  ok   heating too short for a leg of its own beside hot water is not served, where the arbiter commands the legs
+  ok   a plan with unserved heating is solved again without it, at most three times, and one without is kept as it is
+  ok   a descent is run once for one objective, start and bound arguments, each caller with an answer of its own; without a batch each time
+  ok   a start warmer than held is credited up to what it displaces and what the end gives up; a colder one is charged whole
+  ok   a month's backfilled totals are spread over its priced hours and cost their rates; hours of nothing cost nothing
+  ok   a fit moves the house's loss by how narrow its interval is, half the way at most where its heat was not metered, and not at all past the bar
+
+-- Batch C: an experiment's steps, a write's marks and a group's floors
+  ok   an experiment asks for the longest part of its half hour that is no longer than the set interval, and only while it runs
+  ok   a sweep holds each level for a cycle from its first command, and its last one after that
+  ok   a probe steps no longer than the cheap night left or its own setting, and is called off a cycle short of the least
+  ok   a probe or a sweep waits where too little of the night is left; a fit does not, nor is one asked whose conditions are not met
+  ok   a finished run says how long it ran at what power, or how many of its levels it held
+  ok   a key stays marked as written until its last writer is done, and not after
+  ok   a reading's age runs from its stamp, and is not known without one
+  ok   a group's masses are held off zero, a radiator has no slab, and a loss ratio missing for one group is 1 for all
+
+-- Batch C: what a solve asks of its own parts, and a step without a valve
+  ok   an engaged solve plans the served heating as runs, and keeps it served where that fails; any other descends from it
+  ok   a run's answer is shared only where it takes its gradient from the batch and its objective is a solve's own
+  ok   hot water is planned again where it shares a step with heating at a part-load derate, both over a millionth of a kW
+  ok   a second source in series lifts what a cool tank leaves short of the curve, and nothing over a hot one
+  ok   the house's two floors are the first two groups, the only one twice
+  ok   without a valve a metered step's heat arrives whole, and a planned one's up to what the circuits can pass at their hottest
+  ok   a leg is short of its minimum by more than a millionth of a minute
+
+-- D1-s1-02: the harness runs on_unload callbacks in Home Assistant's order
+  ok   the harness's unload runs on_unload callbacks last-registered first and awaits a returned coroutine, as Home Assistant does (D1-s1-02)
+  ok   a setup raising ConfigEntryNotReady through the harness runs the attempt's on_unload callbacks, re-raises and leaves the entry SETUP_RETRY, as Home Assistant does (D1-s1-02)
+  ok   a setup raising ConfigEntryAuthFailed through the harness runs the attempt's on_unload callbacks, re-raises and leaves the entry SETUP_ERROR, as Home Assistant does (D1-s1-02)
+
+-- #4489: price reply covering no step at now fails instead of replacing held prices
+Price feed covers no step at now; planning on the last published prices
+  ok   stale price reply is rejected, bridges when covered, and raises when uncovered (#4489)
+
+-- #4663: live peak guard, _power_headroom, and peak_threshold_kw respect today_peak
+  ok   live guard, headroom, and peak_threshold_kw use 6.0 kW today and 4.5 kW otherwise (#4663)
+
+-- #4502: coordinator._fetch_tibber_prices forwards instance currency
+  ok   VND coordinator keeps unitless entity and Tibber prices above 1000 and latches dropped-row warnings (#4502)
+
+-- #4398: a cycle that fails in its reads still hands back a stale plan's writes (coordinator, off_restore)
+  ok   #4398 (D16-k1-1): a cycle failing in its reads under the update-failure hold, the plan stale, returns the supply switch to on and the frequency and valve to their pre-write readings 70 and 22, one write each
+  ok   #4398 (D16-k3-1): a cycle failing in its reads with UpdateFailed (the price latch), the plan stale, hands back the same three writes
+  ok   #4398 null control: the same failing cycle on a fresh plan (solved five minutes ago) writes nothing to the four entities and the supply stays off
+  ok   #4398 null control: the same failing cycle, the plan stale, on an entry already released (a reload or unload mid-cycle) writes nothing to the four entities: the instance that replaced it owns them
+No electricity price data available; skipping optimization until prices can be fetched
+No electricity price data available; skipping optimization until prices can be fetched
+  ok   #4398: a cycle runs the hand-back exactly once, from its actuation where that ran and from the finally where the plan overlay raised before it
+  ok   #4398: the hand-back answers True on a stale plan, which is what stops _apply_action writing it; null control: False on a fresh one
+  ok   #4398 with #4548: a failing cycle hands back, then follows the disinfection, both with its refresh handle still set, and clears it before take_trailing
+
+-- #4492: an unavailable weather entity at the first fetch fabricates nothing
+Error fetching weather forecast: Service call requested response data but did not match any entities. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   an unavailable weather entity at the first fetch fabricates nothing: the solve plans on the measured outdoor temperature, marked stale (#4492)
+Error fetching weather forecast: Service call requested response data but did not match any entities. Plans continue on the last forecast, marked stale.
+  ok   null control: an entity with a temperature still fabricates its constant trajectory under the same refusal, stale from birth (#4492)
+
+-- #4446: no-forecast solar sensor supplies only step 0, never night steps
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   without a forecast, the pyranometer fills step 0 only and later steps carry 0.0 (#4446)
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   null controls: forecast present keeps forecast solar and unset sensor stays 0.0 (#4446)
+
+-- R12: the coordinator books what each stretch cost
+  ok   spot, fee and total cost follow the price step
+  ok   a month boundary books each month its own kWh and price, the closed receipt holding its part
+  ok   a price known at capture is what the interval pays, whatever is quoted at settlement
+  ok   null control: the same interval without a price at capture pays that quote
+  ok   a price unpublished at capture is read at settlement
+  ok   an interval still unpriced takes its kWh and no cost
+  ok   null control: no PV and a constant price book bit for bit what one price does
+
+-- R12: each quarter is covered by its own surplus, never by their average
+  ok   one hour over surpluses 0, 1, 2, 3 kW books what its four quarters book
+  ok   a quarter the sun covers whole buys nothing and books no grid fee; half covered it pays the fee on the other half
+
+-- R12: the operation score grades when the pump ran, never what the sun covered
+  ok   a constant draw scores 0, with and without solar cover
+  ok   a draw moved to the cheap half scores the same with and without solar cover
+
+-- D3-s1-02: the fuse guard's wiring into the scheduled solve
+  ok   D3-s1-02: a house drawing more than the fuse leaves the pump 0 kW, never a negative ceiling
+  ok   D3-s1-02: a house below the fuse leaves the pump the rest, 5.06 less 2 kW
+  ok   D3-s1-02: with the guard off the same fuse and house set no ceiling
+
+ALL 129 FEATURE CHECKS (CYCLE SEAM) PASSED
