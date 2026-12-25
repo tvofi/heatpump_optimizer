@@ -1,55 +1,64 @@
-Design review: revise 708cb9a61ab0a32b6208b2892da1e0c33688f3ee: class-open, part C leaves three real repetitions the note calls none
+Design review: revise f2942c5db50f8fd42a06fb75de5b5837db387a0a: class-open, two rules part C gives one owner are still written by hand where its search does not look
 
-Group R12-OWNER-CARD-MODULES, first round. Part A's "no" is accepted and needs no further work. Part C's five owners are accepted as they stand; its claim that nothing real is left is not. "The card" is `custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js`; card lines are the study base's. That base was rebuilt here from `465dacbe` and `864e26b6`: two conflicts in the card, as the note says, and the result is part 4's card byte for byte.
+Group R12-OWNER-CARD-MODULES, second round. The rest of the note is accepted: with R7 answered there is nothing else to change, and the five edits it needs were tried here and pass. "The card" is `custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js`; card lines are the prototype's (`proto/fewer.py`, then `proto/meaning.py`, on the study base, rebuilt here from `465dacbe` and `d552bf0d`).
 
-## Part A: the no is carried
+## The first round's points
 
-- **Criteria before measuring: yes, as far as the refs show.** `b79fd714` adds `criteria.md` alone, at 00:36:49 UTC; the designer's log records the first measurements at 00:42:06; the file is unchanged at the head.
-- **K6 rerun here**: every figure of `proto/results/part-a.txt` comes back (25.6 % and 2 modules; shuffled 32.3 %, 15.1 to 42.7 %). The null control counts only the new side of a fix where the real count takes both; with both sides it reads 32.5 %, same range. The no does not hang on that.
-- **K5 and K6 both miss, on both cuts.** Either alone is a no under the rule fixed beforehand. The note says openly that the misses are narrow and that the dictionary decides K6. K5 was read from the recorded output, not rerun.
+| point | state |
+|---|---|
+| Part A's no | closed; the K4 row is corrected (R5) |
+| R1 a, b, c | done, read in the prototype's diff: `LayoutEditor.save` calls `applyTopology` and clears `edit` only on success; the three arms share `send`; `_signature` and `aiTaskEntities` use `statesOf` |
+| R2, the search by meaning | done for the review's four callers and seven readers, each with a reason that holds; **not complete, see R7** |
+| R3, R4 | both in the fixer's notes |
+| R6 | still open, see below |
 
-## Part C: the five owners
+## Revise point
 
-Judged one by one on the prototype's diff: each is better code, not only fewer repeats. `statesOf`, `storedPositions`: one expression, one name. `ManualPlan.send`: one owner of the refusal line. `laneHit`: the guard and the time are one answer. `pressedDraft`: keeps the rule that loses typed values when forgotten. In `onSaveSchedule` the draft is now taken before the two early returns; nothing between replaces it, so it is the same object. `proto/fewer.py` applies with no miss and `proto/census.py` gives 49 -> 40 blocks and 12 -> 12 rules, as stated.
-
-## Revise points
-
-R1. `class-open`, design.md, "Part C" ("written out today at the sites named and nowhere else") and proto/stays.md ("Real repetitions left ... 0"). The list was made from the counter's output, and the counter does not see these. The order asks for both numbers, the counter's and the real one.
-   a. **`LayoutEditor.save` (22334-22355) is a second copy of `SetupPage.applyTopology` (21245-21258)**, whose comment calls it "the tab's one write": same service, same success and refusal texts, same render, same status line. Fix: `save` calls it and clears `edit` in `onSaved`; the owner takes the label's text instead of its key.
-   b. **Three arms of the `.fact-act` handler** (15996, 16040, 16050: `apply_dhw`, `apply_valve`, `adopt_refit`/`restore_snapshot`) each write out the same call, note, and `advisor.apply_failed` refusal. Fix: one local sender beside `note`. This is the rule `ManualPlan.send` is given an owner for.
-   c. **`statesOf` misses two sites with its own rule**: `_signature` (23699, `this._hass.states || {}`) and `aiTaskEntities` (15733, `hass.states || {}`). Both go on with none, so the note's reason for the other readers does not cover them.
-   Tried here on top of `proto/fewer.py`: a, b and c together take 27 more lines out, and the counter stays at 40 and 12. So they are invisible to it, not cured by it. `tests/card.mjs` on all three together: exit 0, the same 2361 checks as the base, none different.
+R7. `class-open`, design.md ("by meaning one real repetition is left"; `RUNNING_KW`, "6 sites") and proto/stays.md. Neither names these sites, so they have neither an owner nor a reason.
+   a. **The running threshold.** `ManualPlan.draft` (16320) and `ManualPlan.costDelta` (16452) still pass a literal `0.05` as `runsFrom`'s threshold. It is the rule `RUNNING_KW` is made for: change the constant and the editor's own slots and its cost estimate keep the old limit while the tooltip, the shared bands and `typicalPower`, called one line above the second site, move. `proto/once.py` misses them because its pattern wants `>` or `=` before the number, so its count of 1 left is wrong. Fix: both pass `RUNNING_KW`, and the pattern finds the number wherever it stands as a threshold.
+   b. **The planning step.** `PLAN_STEP_MS` (6621) exists and is written out again in `forecastStepMs` (7633, `15 * 60 * 1000`), `runsFrom`'s default (7904, `15 * 60000`) and `idleWhyHtml` (13403, `900000`). Fix: all three name the constant, with a line in `proto/once.py`.
+   c. **A process-view temperature to one decimal.** `fmtTemp(Math.round(v * 10) / 10)` with °C stands in `processTempText` (20161) and in `processTilesHtml`'s `temp` (20540); the same reading is shown by both. Give it an owner, or a reason in stays.md.
+   Tried here, a and b on top of the prototype: `tests/card.mjs` exit 0 with the same 2368 checks as the base, `tests/card_drift.mjs` identical in 50 states, M5's render matrix 2095 cells and 0 different. c was not tried.
+   After this, state the number left as what the search found, not as a proof that none exist: a second reading found these.
    Carry: R12-OWNER-CARD-MODULES
 
-R2. `class-open`, design.md, "Sibling sites". Search the card by meaning and not from the counter's list, at least for the five rules and for "call a service, say the outcome, say the refusal", and give every site left a reason, as M5's `proto/rules.txt` does. The other callers to answer: `onSaveSchedule` (18304), the simulation (18383), the picker's `assign` (21450), `BoostStrip.press` (14144). They may well stay; the note must say why. The count "five more readers" of `hass.states` does not match the card either: 10774, 10881, 10931, 11158, 13718, 15969 and 21110 leave when it is missing, seven.
-   Carry: R12-OWNER-CARD-MODULES
+## Is each removal better code
 
-Stopping at 40 by the counter is right under the owner's clarification. The 16 blocks and 5 rules of proto/stays.md were read there and none is asked for.
+Yes. The whole diff was read. Every new owner names a rule or a value a reader would otherwise have to compare by eye; none is a wrapper made for the counter, and the sites left at 40 and 12 by the counter are left for good reasons. Stopping there is right under the owner's clarification.
 
-## The order: does the note survive it
+## Measured here
 
-Yes, with R3 below.
-- **Part A survives part 4's repair and R12-NZONE-CARD-DOCS.** The zone work adds texts in every language, so the dictionary that decides K6 grows, and neither change takes names out of public use on purpose. Nothing in the roster row waits for a build.
-- **Part C survives as a design, not as a patch.** `proto/fewer.py` stops at the first text that no longer matches, and the census runs again. That catches a moved site; it does not catch a **new** copy, since the counter missed three today. R2's search is what must be run again on the merged card.
+| probe | result |
+|---|---|
+| both scripts on the rebuilt base | no miss; 24 032 -> 23 973 lines |
+| `proto/once.py`, base and prototype | equal to `proto/results/once.txt` |
+| `proto/census.py` | 47 -> 40 copies (42 after part 1), 12 -> 12 rules |
+| `tests/card.mjs` on base, part 1 alone and both parts | exit 0; 2368 checks each, the same by name |
+| M5's `gestures.mjs`, base against prototype | 731 gestures, 0 different, 0 vacuous |
+| render matrix and `card_drift.mjs` | run on the prototype with a and b added, as above |
+
+Not rerun: `tests/card_browser.mjs`, `score.py`, the 30 mutants, the `--perturb` controls.
+
+## The order: the note survives it
+
+Measured, not argued: `proto/fewer.py` and `proto/meaning.py` both apply without a miss to the zone groups' card as it stands (`handoff/r12-nzone-card-docs` at `82b033b4`, which already holds M5's repaired part 4), and `proto/once.py` counts the same number of sites for every rule there as on the study base. R7 a's two sites are there too. The note's own step, reading that branch's diff by meaning, stays needed: it is what R7 shows the patterns cannot do.
+
+## Combination matrix and no setup worse
+
+The matrix covers the supported combinations on this base, each row byte-identical. No plan, payload, service argument or text changes, so no D12 row has an input that moves, and no plant comparison is owed. Zone groups beyond two are rightly named as a row owed on the merged card (R3); the fixer's pull request is not complete without it. No view is new or reshaped, so no preview is owed.
 
 ## Notes for the fixer
 
-R3. The setup matrix was run on a card without zone groups. After R12-NZONE-CARD-DOCS, `setupSvgHtml` (where `storedPositions` lands) also draws zone boxes: add rows for each supported number of zone groups to the render matrix, stored positions set and unset, and take the comparison base from the merged card.
+N1. `proto/meaning.py` removes `WHY_RUNNING_KW` and leaves its comment ("A step is running when it draws more than this ..") standing over `whyClock` (13370), which it does not describe. Delete it.
+   Carry: R12-OWNER-CARD-MODULES
+N2. `windowFieldsHtml` and `removeWindowHtml` land between the `WhatIfPanel` section's comment and its class (17538). Put them above that comment, with the other markup functions.
+   Carry: R12-OWNER-CARD-MODULES
+N3. The picker's `assign` took the status line's element before the call and wrote to it after the render; `showNote` looks it up afterwards. That is the better order, but it is a second order that moves, and the note says there is one. Say so in the pull request.
    Carry: R12-OWNER-CARD-MODULES
 
-R4. The three surviving wrong owners (`send`, `laneHit`, `pressedDraft`) need their checks in the same pull request, as the note says. A layout save that is refused, and one that succeeds, need the same once `save` calls `applyTopology`: `edit` stays open on a refusal.
+## Open decision
+
+R6. `decision: orchestrator`: the roster row still has no `after` edge to R12-NZONE-CARD-DOCS. Needed before a fixer is dispatched.
    Carry: R12-OWNER-CARD-MODULES
-
-R5. The K4 row states 37 pairs with 9 in conflict, and 7 and 7 on 45 modules. `proto/results/part-a.txt` records 36 pairs, 7 and 7 on 53 modules, and no result for 45. K4 holds on either; correct the row or record the run.
-   Carry: R12-OWNER-CARD-MODULES
-
-R6. `decision: orchestrator`. The roster row has no `after` edge to R12-NZONE-CARD-DOCS while the note and the review order put part C behind it: add the edge. One heading per subject in the card is a comment-only change the note offers to that group; take it or drop it.
-   Carry: R12-NZONE-CARD-DOCS
-
-## No setup worse
-
-Part C changes no plan, actuator write, payload or text, and R1's additions change none either, so the plant comparison per D12 row has nothing to move. The note's 2095 render cells and 731 gestures at 0 different are its own figures and were not rerun here.
-
-Not rerun: `tests/card_browser.mjs`, `tests/card_drift.mjs`, `score.py`, the joiner's tests, K4, both M5 probes. The notes of the newest open design refs were searched for the card's file name only: M5's, card-visual-f's and r12-nzone-physics-reconcile's name it.
 
 Seat token count: not reported by the harness.
