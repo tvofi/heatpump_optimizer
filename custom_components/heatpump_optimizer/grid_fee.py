@@ -12,9 +12,9 @@ Rules are configured as comma- or newline-separated lines of the form::
     Nov-Mar Mon-Fri 06:00-22:00 = 0.25
     Jul = 0.10
 
-A comma between digits is a decimal separator (``0,25`` is ``0.25``, as a
-Swedish keyboard writes it). So it never splits a rule; every other
-comma, ``;`` and a newline separate rules from each other.
+A newline and ``;`` always separate rules. A comma between digits is a
+decimal separator (``0,25`` is ``0.25``, as a Swedish keyboard writes it),
+so it never splits a rule; every other comma separates rules.
 
 Each part before the ``=`` is optional and narrows when the rate applies.
 A part is a month or month range (wrapping allowed, ``Nov-Mar``), a weekday
@@ -36,7 +36,7 @@ import math
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, time, timedelta, timezone
 from typing import Any
 
 import numpy as np
@@ -53,6 +53,7 @@ from .const import (
     CONF_PEAK_TARIFF_PRICE,
     CONF_PEAK_TARIFF_WEEKDAYS_ONLY,
     CONF_PEAK_TARIFF_WINDOW,
+    DEFAULT_GRID_FEE_MODE,
     DEFAULT_PEAK_TARIFF_OFFPEAK_FACTOR,
     DEFAULT_PEAK_TARIFF_WINDOW,
 )
@@ -60,6 +61,8 @@ from .currency import money_scale
 from .dhw_schedule import (
     DHWWindowError, Window, cyclic_span, hour_in_windows, parse_windows,
 )
+from .drift import utc_elapsed_seconds
+from .plan_step import PLAN_STEP_MINUTES
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -96,6 +99,15 @@ MODE_NONE = "none"
 MODE_RULES = "rules"
 MODE_ENTITY = "entity"
 MODES = (MODE_NONE, MODE_RULES, MODE_ENTITY)
+
+
+def _mode_of(config: Mapping[str, Any]) -> str:
+    return str(config.get(CONF_GRID_FEE_MODE, DEFAULT_GRID_FEE_MODE))
+
+
+def reads_entity(config: Mapping[str, Any]) -> bool:
+    """Whether the fee comes from the live entity."""
+    return _mode_of(config) == MODE_ENTITY
 
 #: The peak-tariff measurement windows the grid page offers, minutes as text.
 PEAK_WINDOW_OPTIONS = ("15", "60")
@@ -203,6 +215,57 @@ class FeeRule:
                 return False
         return True
 
+    def coverage(self, start: datetime, end: datetime) -> float:
+        """Fraction of ``[start, end)`` covered by this rule, exact at window edges (#4665)."""
+        tz = start.tzinfo or timezone.utc
+        cur, stop = (t.replace(tzinfo=t.tzinfo or tz).astimezone(timezone.utc) for t in (start, end))
+        total_s = utc_elapsed_seconds(stop, cur)
+        if total_s <= 0.0:
+            return 1.0 if self.applies(start) else 0.0
+        covered_s = 0.0
+        first = cur.astimezone(tz).date()
+        for n in range((stop.astimezone(tz).date() - first).days + 1):
+            day = first + timedelta(days=n)
+            midnight, following = (
+                datetime.combine(d, time(), tz).astimezone(timezone.utc) for d in (day, day + timedelta(days=1))
+            )
+            lo, hi = max(cur, midnight), min(stop, following)
+            if lo < hi and (self.months is None or day.month in self.months) and (
+                self.days is None or day.weekday() in self.days
+            ):
+                covered_s += _segment_covered_seconds(self.hours, lo, hi, tz)
+        return covered_s / total_s
+
+
+def _segment_covered_seconds(
+    hours: tuple[Window, ...] | None, start: datetime, end: datetime, tz: Any
+) -> float:
+    """Seconds of non-empty single-day UTC ``[start, end)`` inside ``hours``.
+
+    A segment whose first and last instants differ in UTC offset is halved
+    until the DST change falls between two halves.
+    """
+    local, last = start.astimezone(tz), (end - timedelta(microseconds=1)).astimezone(tz)
+    if local.utcoffset() == last.utcoffset():
+        return _day_covered_seconds(hours, local, utc_elapsed_seconds(end, start))
+    mid = start + (end - start) // 2
+    return _segment_covered_seconds(hours, start, mid, tz) + _segment_covered_seconds(hours, mid, end, tz)
+
+
+def _day_covered_seconds(
+    hours: tuple[Window, ...] | None, local: datetime, seg_s: float
+) -> float:
+    """Seconds of one constant-offset, single-day segment starting at ``local`` inside ``hours``."""
+    if hours is None:
+        return seg_s
+    h0 = local.hour + local.minute / 60.0 + local.second / 3600.0 + local.microsecond / 3_600_000_000.0
+    h1 = h0 + seg_s / 3600.0
+    hit_h = 0.0
+    for lo, hi in hours:
+        for s_lo, s_hi in (((lo, 24.0), (0.0, hi)) if hi < lo else ((lo, hi),)):
+            hit_h += max(0.0, min(h1, s_hi) - max(h0, s_lo))
+    return min(seg_s, hit_h * 3600.0)
+
 
 def _parse_rule(line: str) -> FeeRule:
     body, sep, rate_token = line.rpartition("=")
@@ -248,18 +311,19 @@ def _parse_rule(line: str) -> FeeRule:
 def parse_rules(spec: str | None) -> list[FeeRule]:
     """Parse a whole rule specification. Empty input is an empty list.
 
-    A comma with a digit on both sides is a decimal comma — the rate form
-    ``_parse_rule`` already converts — and never a separator (#929); every
-    other comma, ``;`` and a newline separate rules from each other.
+    A newline, CR or ``;`` always separates rules. Within one chunk, a comma
+    with a digit on both sides is a decimal comma (#929); every other comma
+    separates rules. Running the decimal-comma split per chunk prevents a rate
+    ending in a digit from joining a next line starting with a time (#4439).
     """
     if not spec:
         return []
-    raw = str(spec).replace(";", ",").replace("\n", ",")
     rules = []
-    for line in re.split(r"(?<!\d),|,(?!\d)", raw):
-        line = line.strip()
-        if line:
-            rules.append(_parse_rule(line))
+    for chunk in re.split(r"[\r\n;]", str(spec)):
+        for line in re.split(r"(?<!\d),|,(?!\d)", chunk):
+            line = line.strip()
+            if line:
+                rules.append(_parse_rule(line))
     return rules
 
 
@@ -304,7 +368,7 @@ class GridFeeSchedule:
         """
         from . import const
 
-        mode = str(config.get(const.CONF_GRID_FEE_MODE, const.DEFAULT_GRID_FEE_MODE))
+        mode = _mode_of(config)
         if mode not in MODES:
             mode = MODE_NONE
         fixed = 0.0
@@ -344,12 +408,21 @@ class GridFeeSchedule:
             )
         return 0.0
 
+    def interval_fee(
+        self, start: datetime, end: datetime, entity_value: float | None = None
+    ) -> float:
+        """Time-mean SEK/kWh fee over ``[start, end)`` (#4665)."""
+        if self.mode != MODE_RULES:
+            return self.current_fee(start, entity_value)
+        return self.fixed + sum(rule.rate * rule.coverage(start, end) for rule in self.rules)
+
     def fee_vector(
         self,
         step_starts: list[datetime],
         entity_value: float | None = None,
+        step_minutes: float = PLAN_STEP_MINUTES,
     ) -> np.ndarray:
-        """SEK/kWh per step of a grid.
+        """SEK/kWh per step of a grid, piecewise time-mean over each step (#4665).
 
         In entity mode the current value is held flat across the horizon:
         an entity reports now, not tomorrow, and holding flat is honest
@@ -360,8 +433,18 @@ class GridFeeSchedule:
             return np.zeros(n, dtype=float)
         if self.mode == MODE_ENTITY:
             return np.full(n, self.current_fee(step_starts[0], entity_value))
+        step = timedelta(minutes=step_minutes)
         return np.asarray(
-            [self.current_fee(when) for when in step_starts], dtype=float
+            [
+                self.interval_fee(
+                    when,
+                    when + step
+                    if when.tzinfo is None
+                    else (when.astimezone(timezone.utc) + step).astimezone(when.tzinfo),
+                )
+                for when in step_starts
+            ],
+            dtype=float,
         )
 
 

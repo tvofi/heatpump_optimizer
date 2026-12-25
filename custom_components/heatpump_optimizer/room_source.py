@@ -713,6 +713,19 @@ def dump(states: Mapping[str, SlotState], config: Mapping[str, Any] | EntryConfi
     return out
 
 
+def learned_payload(states: Mapping[str, SlotState]) -> dict[str, Any]:
+    """Each slot's learned pair for the weekly snapshot: never its stored heat, which is this hour's."""
+    return {slot: learned for slot, st in states.items() if (learned := _dump_learned(st))}
+
+
+def restore_learned(states: dict[str, SlotState], raw: Mapping[str, Any]) -> None:
+    """Every slot's learned pair as the snapshot ``raw`` held it; unlearned where it held none."""
+    for slot, st in states.items():
+        rec = raw.get(slot)
+        unlearned = replace(st, coeff_kw_per_k=None, coeff_samples=0, coeff_moments=None, tau_h=None, tau_samples=0)
+        states[slot] = replace(unlearned, **_restore_learned(rec)) if isinstance(rec, Mapping) else unlearned
+
+
 def _dump_learned(st: SlotState) -> dict[str, Any]:
     """The learned coefficient and decay time with their sample counts; empty while neither has folded."""
     out: dict[str, Any] = {}

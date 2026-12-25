@@ -364,9 +364,9 @@ cites any file but that script.
 | orchestrator | runs | merge_train.py | `tools/audit/seat/instruments/merge_train.py.md`: `queued PRs merge through` |
 | orchestrator | runs | heartbeat.sh --watch | `tools/audit/seat/instruments/heartbeat.sh.md`: `the owner schedules a cloud task` |
 | orchestrator | writes | relay hold list | `tools/audit/seat/cloud_relay.sh`: `only the orchestrator writes or edits it` |
-| cloud_dispatch.py | writes | dispatch ref | `tools/audit/seat/cloud_dispatch.py`: `"push", "-q", "origin", f"{commit}:refs/heads/{ref}"` |
+| cloud_dispatch.py | writes | dispatch ref | `tools/audit/seat/cloud_dispatch.py`: `_lease(ref, tip), "origin", f"{commit}:refs/heads/{ref}"` |
 | cloud_dispatch.py | runs | bus.sh | `tools/audit/seat/cloud_dispatch.py`: `str(HERE / "bus.sh"), "dispatch"` |
-| fixer, reviewer and design seats | writes | bus refs | `tools/audit/seat/body_push.sh`: `git push -q origin "$C:refs/heads/$REF"` |
+| fixer, reviewer and design seats | writes | bus refs | `tools/audit/seat/body_push.sh`: `origin "$C:refs/heads/$REF"` |
 | fixer, reviewer and design seats | runs | bus.sh | `dev/governance/roles/fix-review.md`: `bus.sh push-verdict <pr>` |
 | tick_loop.sh | runs | cloud_relay.sh pass | `tools/audit/seat/tick_loop.sh`: `bash "$relay" pass --confirm` |
 | tick_loop.sh | runs | orchestrator_tick.py | `tools/audit/seat/tick_loop.sh`: `python3 "$HERE/orchestrator_tick.py"` |

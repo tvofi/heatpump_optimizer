@@ -547,7 +547,7 @@ pr_args_self_test() (
   # topic_grammar.py, which roster_lib.py and handoff_push.sh load, and worktree_gc.sh, update_pr.sh's holder read: an arm naming one not listed fails
   # at its cp, never reads the tree.
   seat=$t/seat; mkdir "$seat" && (cd "$src" && cp -p delivery_row.sh gh_read.py handoff_push.sh open_pr.sh \
-    pr_args.sh pr_cap.py ref_privacy.py remerge_main.sh roster_lib.py toolchain.py topic_grammar.py update_pr.sh "$seat/" \
+    pr_args.sh pr_cap.py ref_privacy.py content_guard.py remerge_main.sh roster_lib.py toolchain.py topic_grammar.py update_pr.sh "$seat/" \
     && cp -p ../worktree_gc.sh "$seat/") \
     || { echo "pr_args self-test: no snapshot of the programs under test"; rm -rf "$t"; return 1; }
   # The pusher stubs the reap arms drive read this directory ($T is open_pr's topic).
@@ -607,7 +607,7 @@ open(os.environ.get("DRV_LOG", os.devnull), "a").write("%s %s\n" % (os.path.base
   # line), a fresh state root, the output in $t/out and the status in $t/rc.
   copyin() { # <mutant|->: copies of the scripts, less the named mutant's line
     local g
-    for g in open_pr.sh update_pr.sh handoff_push.sh remerge_main.sh delivery_row.sh pr_args.sh pr_cap.py ref_privacy.py gh_read.py topic_grammar.py toolchain.py; do
+    for g in open_pr.sh update_pr.sh handoff_push.sh remerge_main.sh delivery_row.sh pr_args.sh pr_cap.py ref_privacy.py content_guard.py gh_read.py topic_grammar.py toolchain.py; do
       if [ "$1" = - ]; then cp "$seat/$g" "$m/tools/audit/seat/$g"
       else grep -v "# mut:$1\$" "$seat/$g" > "$m/tools/audit/seat/$g"; fi
     done

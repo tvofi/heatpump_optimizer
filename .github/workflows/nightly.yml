@@ -1450,6 +1450,13 @@ jobs:
             -d @"$RUNNER_TEMP/merge.json" "$API/repos/$REPO/pulls/$NUM/merge") || code=000
           if [ "$code" = 200 ]; then
             say merged
+            BASIC=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+            echo "::add-mask::$BASIC"
+            git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $BASIC" \
+              fetch -q origin main || echo "::warning::fetch origin main before record_beat failed"
+            GH_TOKEN="$TOKEN" python3 -I tools/audit/seat/record_beat.py "$NUM" \
+              --repo "$REPO" --state-dir "$RUNNER_TEMP/record-beat" \
+              || echo "::warning::record_beat for #$NUM exited $?; owed on #3394"
           else
             echo "::warning::merging #$NUM at $HEAD returned HTTP $code; response follows"
             cat "$RUNNER_TEMP/merge-resp.json" || true

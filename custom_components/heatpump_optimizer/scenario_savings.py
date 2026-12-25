@@ -54,6 +54,12 @@ _SCENARIO_METAS = (
 )
 MIN_SCENARIO_COVERAGE = 0.5
 
+# The scenario rows are judged as published and again after the currency factor.
+# Each judgement holds its own latch, apart from the main feed's: under one key
+# the clean judgement would clear what the other raised, every cycle.
+_PUBLISHED_ROWS_LATCH = "implausible_scenario_price_rows"
+_CONVERTED_ROWS_LATCH = "implausible_scenario_price_rows_converted"
+
 
 class BackfillContext(NamedTuple):
     """Bundled configuration, fee schedule, model, and pricing parameters for D1 backfill."""
@@ -158,12 +164,16 @@ def _entity_price_check(
     unit_hint: str | None,
     feed_currency: str,
     cfg: EntryConfig,
+    owner: Any,
 ) -> tuple[list[dict[str, Any]] | None, str]:
     if not isinstance(attrs, dict) or not attrs:
         return None, "entity_unavailable"
     if cfg.scenario_source == c.SCENARIO_SOURCE_EXTERNAL and attrs.get("hypothetical") is False:
         return None, "entity_unavailable"
-    rows = prices_from_entity_attributes(dict(attrs), vat=1.0, surcharge=0.0)
+    rows = prices_from_entity_attributes(
+        dict(attrs), vat=1.0, surcharge=0.0, currency=feed_currency,
+        owner=owner, latch_key=_PUBLISHED_ROWS_LATCH,
+    )
     if isinstance(rows, PriceFailure) or not rows:
         return None, "entity_unavailable"
     ent_cur = declared_currency(unit_hint or attrs.get("unit_of_measurement"), attrs)
@@ -192,6 +202,8 @@ def _resolve_entity_price(
     vat: float,
     surcharge: float,
     now: datetime,
+    *,
+    owner: Any,
 ) -> tuple[float | None, str]:
     if entity_state is None:
         return None, "entity_unavailable"
@@ -200,12 +212,14 @@ def _resolve_entity_price(
     if raw_state in ("unknown", "unavailable", "") and not (isinstance(attrs, dict) and attrs):
         return None, "entity_unavailable"
     unit_hint = attrs.get("unit_of_measurement") if isinstance(attrs, dict) else None
-    rows, status = _entity_price_check(attrs, unit_hint, feed_currency, cfg)
+    rows, status = _entity_price_check(attrs, unit_hint, feed_currency, cfg, owner)
     if status != "ok" or rows is None:
         return None, status
     factor = float(cfg.scenario_currency_factor)
     scaled = [{**r, "total": float(r["total"]) * factor} for r in rows]
-    adjusted = apply_price_adjustments(scaled, vat, surcharge)
+    adjusted = apply_price_adjustments(
+        scaled, vat, surcharge, currency=feed_currency, owner=owner, latch_key=_CONVERTED_ROWS_LATCH,
+    )
     pairs = sorted(
         (
             (ts, float(r["total"]))
@@ -231,8 +245,14 @@ def resolve_live_price(
     vat: float,
     surcharge: float,
     now: datetime,
+    *,
+    owner: Any,
 ) -> tuple[float | None, str]:
-    """Resolve current counterfactual electricity price (before grid fee) and status."""
+    """Resolve current counterfactual electricity price (before grid fee) and status.
+
+    ``owner`` outlives the update cycle, as ``log_held`` requires, and carries
+    the two refused-row latches.
+    """
     if not cfg.scenario_savings_enabled:
         return None, "ok"
     if (
@@ -240,7 +260,7 @@ def resolve_live_price(
         and cfg.scenario_template != c.SCENARIO_TEMPLATE_ENTITY
     ):
         return _resolve_template_price(cfg, spot_price)
-    return _resolve_entity_price(cfg, feed_currency, entity_state, vat, surcharge, now)
+    return _resolve_entity_price(cfg, feed_currency, entity_state, vat, surcharge, now, owner=owner)
 
 
 def prepare_open_month(
@@ -312,7 +332,10 @@ def book_interval(
     ledger.observe_meta_mean(when, SCENARIO_ELIGIBLE_HOURS_META, float(dt))
     if scen_price is None:
         return
-    total_rate = scen_price + c.finite_float(pending.get("grid_fee"), 0.0)
+    fee = c.finite_float(pending["grid_fee"]) if "grid_fee" in pending else 0.0
+    if fee is None:
+        return
+    total_rate = scen_price + fee
     b_kwh = baseline_kw * dt
     ledger.add(when, SCENARIO_BASELINE_LINE, kwh=b_kwh, sek=b_kwh * total_rate)
     ledger.add(when, SCENARIO_ACTUAL_LINE, kwh=actual_kwh, sek=actual_kwh * total_rate)

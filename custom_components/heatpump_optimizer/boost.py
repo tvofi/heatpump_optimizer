@@ -645,6 +645,21 @@ def overlay(
     _zero_blocked(action, held, ecl_min)
 
 
+def blocks(held: BoostState, now: datetime) -> tuple[bool, bool]:
+    """The space and the hot-water block in force."""
+    return held.block_in_force(CHANNEL_SPACE, now), held.block_in_force(CHANNEL_DHW, now)
+
+
+def unblocked(held: BoostState, duty: str | None, now: datetime) -> str | None:
+    """``duty`` less a blocked one in force: ``None`` is the baseline's both, ``idle`` neither. No block leaves it."""
+    space_off, dhw_off = blocks(held, now)
+    if not space_off and not dhw_off:
+        return duty
+    space = duty in (None, "space", "both") and not space_off
+    dhw = duty in (None, "dhw", "both") and not dhw_off
+    return "both" if space and dhw else "space" if space else "dhw" if dhw else "idle"
+
+
 def _zero_blocked(action: CurrentAction, held: BoostState, ecl_min: float | None = None) -> None:
     """Zero a blocked duty in force on the action copy.
 
@@ -652,7 +667,7 @@ def _zero_blocked(action: CurrentAction, held: BoostState, ecl_min: float | None
     ``_apply_action`` commands the supply switch from that flag, and it
     skips OFF only when the pump's own mode blocks both channels or is
     cooling. Zeroing the flag here would switch the supply off for one
-    duty. The arbiter drops that duty and serves the idle row instead.
+    duty. The arbiter drops that duty and gates it off (``pump_arbiter._idle_row``).
 
     A full block (``BoostState.full_block``) leaves no duty, so that reason
     is gone: the action takes the Off row's ``heat_pump_on`` and mode too,
@@ -796,7 +811,7 @@ async def restore(coord: Any) -> None:
                 and dt_util.as_utc(parsed_block) > dt_util.as_utc(now)
             ):
                 _restore_block(held, channel, parsed_block, block, now)
-    held.ignore_extheat_block = bool(raw.get("ignore_extheat_block"))
+    held.ignore_extheat_block = raw.get("ignore_extheat_block") is True
     held.cool_off = raw.get("block_cool_off") is True
     _restore_settle(held, raw, now)
     if held.held_to_length:
@@ -881,7 +896,9 @@ def room_source_store(coord: Any) -> QuarantiningStore[dict[str, Any]]:
     if (store := _ROOM_STORES.get(coord)) is None:
         store = _ROOM_STORES[coord] = QuarantiningStore(
             coord.hass, room_source.ROOM_SOURCE_STORE_VERSION,
-            f"{DOMAIN}_{coord.entry.entry_id}_room_source", lead=None)
+            f"{DOMAIN}_{coord.entry.entry_id}_room_source",
+            naive_zone=dt_util.DEFAULT_TIME_ZONE,  # room_source.restore's zone, its reading clock's
+        )
     return store
 
 
@@ -904,8 +921,8 @@ async def persist_room_source(coord: Any, config: Mapping[str, Any], *, throttle
     data = room_source.dump(room_source.states_for(coord), config, now)
     if not data:
         return
-    await save_held(coord, _ROOM_SOURCE, lambda: room_source_store(coord).async_save(data))
-    _ROOM_SAVED_AT[coord] = now
+    if await save_held(coord, _ROOM_SOURCE, lambda: room_source_store(coord).async_save(data)):
+        _ROOM_SAVED_AT[coord] = now  # a failed save is due again next cycle
 
 
 async def restore_session(
@@ -1096,7 +1113,7 @@ def _dhw_floor(coord: Any, snap: Any, now: datetime, resume: bool = False) -> st
     if (
         temp is not None
         and floor is not None
-        and float(temp) <= float(floor) + (RESUME_TANK_K if resume else 0.0)
+        and float(temp) <= snap.params.dhw_store.store_temp_for_tap(float(floor)) + (RESUME_TANK_K if resume else 0.0)
         and _window_open(snap, now)
     ):
         return RELEASE_TANK

@@ -277,7 +277,7 @@ async def _dr3_season(two_zone: bool, mode_on: bool, deliver: bool):
         _flow_meter.observe_water(c._flow_bias, reader, c.effective_config, running=True,
                                   signals=c._pump_signals, meter=_heat_energy.meter_of(c),
                                   power_kw=2.5, cooling=False)
-        _fold_flow_lift(c, ts, c._commanded_split())
+        _fold_flow_lift(c, c._commanded_split())
         wl = _watch_lift(c, False)
         fr = reader.read(_c.CONF_FLOOR_RETURN_TEMP_ENTITY)
         vo = reader.read(_c.CONF_VALVE_OUTLET_TEMP_ENTITY)

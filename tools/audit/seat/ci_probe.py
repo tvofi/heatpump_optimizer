@@ -208,6 +208,10 @@ class Probe:
         why = ref_privacy.refusal(short, messages, emails=emails)
         if why:
             raise Refuse(f"the push would publish this host or a tool's attribution: {why}")
+        import content_guard  # here, so only a push reads it
+        held = content_guard.refusal(".", sha, strict=True)
+        if held:
+            raise Refuse("the commits hold what may not be published: " + "; ".join(held))
         self.budget()
         if self.dry:
             print(f"dry-run: git push {self.remote} {sha}:refs/heads/{short}")
@@ -602,6 +606,12 @@ def self_test() -> int:
             ck("push refuses a commit carrying a co-author trailer, before any API write",
                bool(why) and "co-author-trailer in the message of" in why and len(p.api.calls) == f0)
             cl = _git(work, "commit-tree", "HEAD^{tree}", "-p", head, "-m", "fix: x\n\nclean", env=env).strip()
+            (work / "run.log").write_text("at /" + "home/alice/x\n")
+            _git(work, "add", "run.log", env=env)
+            lk = _git(work, "commit-tree", _git(work, "write-tree", env=env).strip(), "-p", head, "-m", "fix: x", env=env).strip()
+            _git(work, "rm", "-q", "-f", "run.log", env=env)
+            why = refused(p.do_push, "ci-probe/lk", lk)
+            ck("push refuses a commit whose file names a host, before any API write", "CONTENT host-path run.log" in (why or "") and len(p.api.calls) == f0)
             ck("null: a clean commit above the same base lands", refused(p.do_push, "ci-probe/y", cl) is None)
             for bad in ("main", "probe/foo", "handoff/x", "ci-probe/", "ci-probe/../main", "refs/heads/main", "ci-probe", "xci-probe/a"):
                 ck(f"push refuses {bad}", refused(p.do_push, bad, head))

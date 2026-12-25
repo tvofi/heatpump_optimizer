@@ -970,6 +970,35 @@ def self_test(mutants: bool = True) -> int:
                   and _bare("rev-parse", tele) == tip_before and "tele-cs-1" not in _bare("show-ref"))
             (cloud_proj / "cs-leak.jsonl").unlink()
 
+            # The push itself is read, not only what this file validates: with that validator off, a home path in a row
+            # still stops there, on `cloud_dispatch`'s two readers together and on content_guard.py alone.
+            def _pushed_row(agent: str, content_only: bool = False) -> str:
+                """What publishing cs-1 with `agent` in its rows ends in: the refusal, or `landed`."""
+                real = {k: globals()[k] for k in ("validate_cloud_tsv", "_session_rows", "_sibling")}
+                def _load(name: str):
+                    mod = real["_sibling"](name)
+                    if content_only and name == "cloud_dispatch":
+                        mod.ref_privacy.refusal = lambda *x, **kw: None
+                    return mod
+                globals().update(validate_cloud_tsv=lambda text: [], _sibling=_load, _session_rows=lambda *x, **kw: [
+                    {**r, "agent": agent} for r in real["_session_rows"](*x, **kw)])
+                try:
+                    publish_cloud([cloud_proj], cloud_wt, session_id="cs-1")
+                    return "landed"
+                except Refusal as e:
+                    return str(e)
+                finally:
+                    globals().update(real)
+            home = "/" + "Users/alice/checkout"
+            leaks = [_pushed_row(home), _pushed_row(home, content_only=True)]
+            tip_leak = _bare("rev-parse", tele)
+            clean = _pushed_row("clean-agent", content_only=True)
+            check("the push refuses a row holding a home path, on the content read alone too, and lands a clean one",
+                  all(x.startswith(f"publish refused ({CLOUD_TELEMETRY_REF})") and home not in x for x in leaks)
+                  and tip_leak == tip_before and clean == "landed" and _bare("rev-parse", tele) != tip_before
+                  and "clean-agent" in _bare("show", f"{tele}:{kdir}/tokens.tsv"))
+            publish_cloud([cloud_proj], cloud_wt, session_id="cs-1")  # the real rows again, for the checks below
+
             # Host collects from cloud-telemetry without modifying host_wt refs
             host_refs_before = subprocess.run(["git", "-C", str(host_wt), "show-ref"], capture_output=True, text=True).stdout
             n_post, r_post, st_post = collect_with_status([proj], ct_out, cloud_repo=host_wt, cloud_yield_out=ct_yield)

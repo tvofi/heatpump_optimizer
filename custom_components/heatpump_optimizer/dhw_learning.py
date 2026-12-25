@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import logging
 import math
-from collections.abc import Awaitable, Callable, Collection
+from collections.abc import Awaitable, Callable, Collection, Mapping
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 from typing import Any
@@ -38,6 +38,7 @@ from .const import (
     DHW_DAYTYPE_BLEND_K,
     DOMAIN,
 )
+from .fabric_learning import sensor_changed
 from .dhw_schedule import hour_in_windows, windows_in_force
 from .dhw_draws import DrawStats, labels_for, window_label as draw_window_label
 from .heat_energy import SPAN_CLOSE_ALLOWANCE_H, HeatStep
@@ -101,24 +102,30 @@ class ChargeSettle:
     pending: list[list[Any]] = field(default_factory=list)
 
     def classify(
-        self, now: datetime, heating: bool, started_heated: bool
+        self, now: datetime, heating: bool, started_heated: bool, *, falling: bool = False
     ) -> tuple[bool, bool]:
-        """Stamp a heated sample; (heated interval, settling unheated interval).
+        """Stamp a heated interval; (heated interval, settling unheated interval).
 
         An interval is heated when it starts or ends on a heated sample. Only
         one that started heated, or is settling, can hold the charge-start
         dip: the plan's flag marks the charge no earlier than its slot, so an
         interval ending at the first heated sample holds the draw before it,
-        which at a 10-120 min refresh is all of that draw.
+        which at a 10-120 min refresh is all of that draw. The settle window
+        anchors on the end of the last heated interval (the charge's observed
+        end, not its last heated sample one cadence earlier), and a charge
+        whose dip is still falling beyond standby at the window edge stays
+        open for up to one further settle span (#4669).
         """
         heated_interval = started_heated or heating
-        if heating:
+        if heated_interval:
             self.last_heated_time = now
-        return heated_interval, not heated_interval and (
-            self.last_heated_time is not None
-            and utc_elapsed_seconds(now, self.last_heated_time) / 3600.0
-            <= DHW_CHARGE_SETTLE_HOURS
+        if heated_interval or self.last_heated_time is None:
+            return heated_interval, False
+        elapsed_h = utc_elapsed_seconds(now, self.last_heated_time) / 3600.0
+        settling = elapsed_h <= DHW_CHARGE_SETTLE_HOURS or (
+            falling and self.open and elapsed_h <= 2.0 * DHW_CHARGE_SETTLE_HOURS
         )
+        return False, settling
 
     def advance(
         self, heated_interval: bool, settling: bool, obs: list[Any]
@@ -149,6 +156,17 @@ class ChargeSettle:
     def quiet(self, heated_interval: bool, settling: bool) -> bool:
         """Whether an interval is past every charge's reach: unheated, not settling, no charge open."""
         return not (heated_interval or settling or self.open)
+
+
+def _is_falling(
+    now: datetime, dhw_temp: float, prev_temp: float | None, prev_time: datetime | None, standby_at: Any
+) -> bool:
+    """Whether the reading is still dropping beyond standby over a usable sample interval."""
+    if prev_temp is None or prev_time is None:
+        return False
+    dt_h = utc_elapsed_seconds(now, prev_time) / 3600.0
+    drop = prev_temp - dhw_temp
+    return 0.02 < dt_h <= DHW_COOLING_MAX_SAMPLE_HOURS and drop >= 0.15 and drop / dt_h - standby_at(prev_temp) > 0.05
 
 
 @dataclass(frozen=True)
@@ -364,6 +382,14 @@ class StandbyCooling:
         await self._save()
 
 
+def _other_tank(stored: Mapping[str, Any], tank_entity: str) -> bool:
+    """Whether ``stored`` was fitted on another tank sensor (``sensor_changed``)."""
+    other = sensor_changed(stored.get("tank_entity"), tank_entity)
+    if other:
+        _LOGGER.warning("Learned hot-water record not used: the tank sensor changed")
+    return other
+
+
 class DhwProfileLearner:
     """Usage profile, day-type profiles, draw statistics and, through
     ``standby`` (``StandbyCooling``), the cooling rate.
@@ -389,7 +415,11 @@ class DhwProfileLearner:
         heating_active: Callable[[], bool],
         external_heat_active: Callable[[], bool],
         holidays: Callable[[datetime], Collection[date]] = lambda _now: (),
+        tank_entity: str | None = None,
     ) -> None:
+        #: The tank sensor both stores are fitted on, saved with each: a
+        #: record of another one is not read (D2-s3-04).
+        self._tank_entity = tank_entity or ""
         self._params = params
         self._holidays = holidays
         self._publish = publish
@@ -469,6 +499,8 @@ class DhwProfileLearner:
         except Exception as err:
             _LOGGER.debug("Could not load learned DHW profile: %s", err)
             return
+        if _other_tank(stored, self._tank_entity):
+            return
 
         profile = stored.get("hourly_profile")
         if isinstance(profile, list) and len(profile) == 24:
@@ -486,6 +518,10 @@ class DhwProfileLearner:
         """
         await self.profile_store.async_wait_for_read()
 
+    def draws_payload(self) -> dict[str, Any]:
+        """The draw store's save shape, for the store and the weekly snapshot."""
+        return {**self.draw_stats.as_dict(), "tank_entity": self._tank_entity}
+
     def payload(self) -> dict[str, Any]:
         """The DHW profile store's exact save shape.
 
@@ -502,10 +538,13 @@ class DhwProfileLearner:
             "profile_weekend": self.profile_weekend,
             "profile_weekday_samples": self.daytype_samples[0],
             "profile_weekend_samples": self.daytype_samples[1],
+            "tank_entity": self._tank_entity,
         }
 
     def apply_payload(self, profile: dict[str, Any]) -> None:
         """Restore the profile half of a learner snapshot (#42 rollback)."""
+        if _other_tank(profile, self._tank_entity):
+            return
         hourly = profile.get("hourly_profile")
         if isinstance(hourly, list) and len(hourly) == 24:
             self.hourly_profile = self.normalize_profile(hourly)
@@ -542,8 +581,9 @@ class DhwProfileLearner:
                 self.daytype_samples[idx] = 0
 
     def apply_draws(self, draws: dict[str, Any]) -> None:
-        """Restore the draw-statistics half of a learner snapshot."""
-        self.draw_stats = DrawStats.from_dict(draws)
+        """Restore the draw statistics, from the store or a learner snapshot."""
+        if not _other_tank(draws, self._tank_entity):
+            self.draw_stats = DrawStats.from_dict(draws)
 
     async def async_save_profile(self) -> None:
         """Persist learned DHW profile to Home Assistant storage."""
@@ -560,11 +600,11 @@ class DhwProfileLearner:
         """Load the per-window draw statistics (#32)."""
         stored = await load_mapping(self.draws_store, "DHW draw statistics")
         if stored is not None:
-            self.draw_stats = DrawStats.from_dict(stored)
+            self.apply_draws(stored)
 
     async def async_save_draws(self) -> None:
         async def save() -> None:
-            await self.draws_store.async_save(self.draw_stats.as_dict())
+            await self.draws_store.async_save(self.draws_payload())
         await save_held(self.draws_store, "DHW draw statistics", save)
 
     def pattern_for(self, weekend: bool) -> list[float]:
@@ -612,7 +652,7 @@ class DhwProfileLearner:
         previous_temp = self.last_temp_sample
         previous_time = self.last_sample_time
         started_heated = self.heating_since_sample
-        heated_interval, settling = self.charge_settle.classify(now, heating, started_heated)
+        heated_interval, settling = self.charge_settle.classify(now, heating, started_heated, falling=_is_falling(now, dhw_temp, previous_temp, previous_time, self.standby.at))
 
         self.last_temp_sample = dhw_temp
         self.last_sample_time = now
@@ -636,9 +676,7 @@ class DhwProfileLearner:
 
         temp_drop = previous_temp - dhw_temp
         weekend = now.weekday() >= 5
-        recovered_k, due = self.charge_settle.advance(
-            heated_interval, settling, [previous_temp, temp_drop, dt_h, now.hour, weekend]
-        )
+        recovered_k, due = self.charge_settle.advance(heated_interval, settling, [previous_temp, temp_drop, dt_h, now.hour, weekend])
         if not heated_interval:
             await self.standby.async_learn(previous_temp, dhw_temp, dt_h)
         obs = Held(now, previous_temp, temp_drop, dt_h, self.standby.at(previous_temp) * dt_h)

@@ -456,6 +456,10 @@ def inline_scan() -> int:
     if seams:
         print("FAIL depth seams: " + "; ".join(seams[:12]))
         failed = True
+    c_bad = contract_scan()
+    if c_bad:
+        print("FAIL harness contract: " + "; ".join(c_bad[:12]))
+        failed = True
     tree = ast.parse(helper.read_text())
     fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "repo_root")
     returns = [n for n in ast.walk(fn) if isinstance(n, ast.Return)]
@@ -463,6 +467,551 @@ def inline_scan() -> int:
         print(f"FAIL repo_root returns={len(returns)}")
         failed = True
     return 1 if failed else 0
+
+
+# #4634 (dev/audit/README.md "The harness contract"): every Python harness under
+# dev/audit/harnesses/ and dev/audit/rounds/round*/ sets all five BLAS/thread
+# pins to "1" via setdefault before any numeric or production import, and every
+# script measuring CPU time or memory emits RESULT lines including thread_factor.
+# Frozen baseline files that predated this check are grandfathered per exact
+# defect key in LEGACY_CONTRACT_EXEMPT. Fixing or removing a file without
+# dropping its entry fails (stale exemption refusal), and no new file or new
+# defect class on an old file is exempted.
+THREAD_PINS = (
+    "OMP_NUM_THREADS",
+    "OPENBLAS_NUM_THREADS",
+    "MKL_NUM_THREADS",
+    "NUMEXPR_NUM_THREADS",
+    "VECLIB_MAXIMUM_THREADS",
+)
+NUMERIC_MODULES = frozenset({
+    "numpy", "scipy", "heatpump_optimizer", "custom_components",
+    "harness", "golden", "stress", "optimality", "profiles",
+    "backtest", "rolling",
+})
+TIMING_ATTRS = frozenset({
+    "process_time", "perf_counter", "tracemalloc", "ru_maxrss",
+    "process_time_ns", "perf_counter_ns",
+})
+_CONTRACT_PREFILTER = re.compile(
+    r"\b(?:" + "|".join(sorted(NUMERIC_MODULES | TIMING_ATTRS)) + r")\b"
+)
+LEGACY_CONTRACT_EXEMPT: dict[str, tuple[str, ...]] = {
+    'dev/audit/harnesses/boost_freeze_fold_walk.py': ('pin',),
+    'dev/audit/harnesses/boost_press_tail_walk.py': ('pin',),
+    'dev/audit/harnesses/ceiling_probe.py': ('pin',),
+    'dev/audit/harnesses/climate_native_alias_realcore.py': ('pin',),
+    'dev/audit/harnesses/codescan_1217_regex.py': ('thread_factor',),
+    'dev/audit/harnesses/cop_dither_fabric.py': ('pin',),
+    'dev/audit/harnesses/cop_duty_floor.py': ('pin', 'thread_factor'),
+    'dev/audit/harnesses/d15_bundle_reads.py': ('pin',),
+    'dev/audit/harnesses/d15_restart_gaps.py': ('pin',),
+    'dev/audit/harnesses/d15_trace_budget.py': ('pin',),
+    'dev/audit/harnesses/d1_s3_02_queued_apply.py': ('pin',),
+    'dev/audit/harnesses/d907_kernel_band.py': ('pin', 'thread_factor'),
+    'dev/audit/harnesses/dhw_approach_learned.py': ('pin',),
+    'dev/audit/harnesses/dhw_duty_entity.py': ('pin',),
+    'dev/audit/harnesses/dhw_echoed_mode.py': ('pin',),
+    'dev/audit/harnesses/dhw_entry_from_stop.py': ('pin',),
+    'dev/audit/harnesses/dhw_short_charge.py': ('pin',),
+    'dev/audit/harnesses/draw_map_linearity.py': ('pin',),
+    'dev/audit/harnesses/draw_map_rows.py': ('pin',),
+    'dev/audit/harnesses/draw_map_sweep.py': ('pin',),
+    'dev/audit/harnesses/draw_range_evidence.py': ('pin',),
+    'dev/audit/harnesses/early_cutoff_closed_loop.py': ('pin',),
+    'dev/audit/harnesses/ghcp_offset_record.py': ('pin',),
+    'dev/audit/harnesses/j5_gil.py': ('thread_factor',),
+    'dev/audit/harnesses/learner_inputs_swap.py': ('pin',),
+    'dev/audit/harnesses/mode_legs.py': ('pin',),
+    'dev/audit/harnesses/r10_2205_replay_cost_arms.py': ('pin',),
+    'dev/audit/harnesses/r10_advisor_degree.py': ('pin',),
+    'dev/audit/harnesses/r10_advisor_residue.py': ('pin',),
+    'dev/audit/harnesses/r10_advisor_steady_bracket.py': ('pin', 'thread_factor'),
+    'dev/audit/harnesses/r10_advisor_steady_carrier.py': ('pin',),
+    'dev/audit/harnesses/r10_advisor_steady_seams.py': ('pin', 'thread_factor'),
+    'dev/audit/harnesses/r10_away_presence_listener.py': ('pin',),
+    'dev/audit/harnesses/r10_band_census.py': ('pin',),
+    'dev/audit/harnesses/r10_buffer_store.py': ('pin', 'thread_factor'),
+    'dev/audit/harnesses/r10_channel_running_rule.py': ('pin',),
+    'dev/audit/harnesses/r10_combi_tank.py': ('pin', 'thread_factor'),
+    'dev/audit/harnesses/r10_configflow_pages.py': ('pin',),
+    'dev/audit/harnesses/r10_cop_gate.py': ('pin',),
+    'dev/audit/harnesses/r10_cop_gate_band.py': ('pin',),
+    'dev/audit/harnesses/r10_cop_gate_slab.py': ('pin',),
+    'dev/audit/harnesses/r10_cop_gate_top.py': ('pin',),
+    'dev/audit/harnesses/r10_cop_gate_vent.py': ('pin',),
+    'dev/audit/harnesses/r10_cop_partload.py': ('pin',),
+    'dev/audit/harnesses/r10_cop_partload_equiv.py': ('pin',),
+    'dev/audit/harnesses/r10_dead_rate_limit.py': ('pin',),
+    'dev/audit/harnesses/r10_demand_overbook.py': ('pin',),
+    'dev/audit/harnesses/r10_dhw_charge_settle_p90.py': ('pin',),
+    'dev/audit/harnesses/r10_dhw_lift_law_grid.py': ('pin',),
+    'dev/audit/harnesses/r10_dhw_start_hysteresis.py': ('pin',),
+    'dev/audit/harnesses/r10_diag_ages_export.py': ('pin',),
+    'dev/audit/harnesses/r10_disinfection_setpoint.py': ('pin',),
+    'dev/audit/harnesses/r10_fahrenheit_setpoints.py': ('pin',),
+    'dev/audit/harnesses/r10_i1_action_guards.py': ('pin',),
+    'dev/audit/harnesses/r10_i1_solve_cpu_2x.py': ('thread_factor',),
+    'dev/audit/harnesses/r10_learner_eta.py': ('pin',),
+    'dev/audit/harnesses/r10_legionella_completion.py': ('pin',),
+    'dev/audit/harnesses/r10_live_away_heating.py': ('pin',),
+    'dev/audit/harnesses/r10_livestate_manual_plan_load.py': ('pin',),
+    'dev/audit/harnesses/r10_livestate_restore_race.py': ('pin',),
+    'dev/audit/harnesses/r10_min_power_floor.py': ('pin',),
+    'dev/audit/harnesses/r10_month_last_window_billed.py': ('pin',),
+    'dev/audit/harnesses/r10_night_folds_alternatives.py': ('pin',),
+    'dev/audit/harnesses/r10_night_folds_learners.py': ('pin',),
+    'dev/audit/harnesses/r10_partload_pricing.py': ('pin',),
+    'dev/audit/harnesses/r10_partload_residue.py': ('pin', 'thread_factor'),
+    'dev/audit/harnesses/r10_ratio_anchor.py': ('pin',),
+    'dev/audit/harnesses/r10_rca_cop_unmeasured.py': ('pin',),
+    'dev/audit/harnesses/r10_rca_sav_estimate.py': ('pin',),
+    'dev/audit/harnesses/r10_rca_setpoint_latch.py': ('pin',),
+    'dev/audit/harnesses/r10_run_owner_probes.py': ('pin',),
+    'dev/audit/harnesses/r10_sav_actuation_phase.py': ('pin',),
+    'dev/audit/harnesses/r10_sav_baseline.py': ('pin',),
+    'dev/audit/harnesses/r10_sav_held_capacity_census.py': ('pin',),
+    'dev/audit/harnesses/r10_sav_held_install.py': ('pin',),
+    'dev/audit/harnesses/r10_sav_null_settled.py': ('pin',),
+    'dev/audit/harnesses/r10_sav_null_terms.py': ('pin',),
+    'dev/audit/harnesses/r10_sav_residual_attribution.py': ('pin',),
+    'dev/audit/harnesses/r10_sav_valuation_residue.py': ('pin',),
+    'dev/audit/harnesses/r10_sav_volume.py': ('pin',),
+    'dev/audit/harnesses/r10_sav_wood_reference.py': ('pin',),
+    'dev/audit/harnesses/r10_savings_upgrade_month.py': ('pin',),
+    'dev/audit/harnesses/r10_setpoint_boost.py': ('pin',),
+    'dev/audit/harnesses/r10_setpoint_power.py': ('pin',),
+    'dev/audit/harnesses/r10_solver_seed_or_stop.py': ('pin',),
+    'dev/audit/harnesses/r10_store_load_leads.py': ('pin',),
+    'dev/audit/harnesses/r10_store_races_census.py': ('pin',),
+    'dev/audit/harnesses/r10_stress_intern_fill.py': ('thread_factor',),
+    'dev/audit/harnesses/r10_trust_relative_bundle.py': ('pin',),
+    'dev/audit/harnesses/r10_two_zone_hhl_inert.py': ('pin',),
+    'dev/audit/harnesses/r10_vent_probe_companion.py': ('pin',),
+    'dev/audit/harnesses/r10_vent_sun_transient.py': ('pin',),
+    'dev/audit/harnesses/r10_water_setpoint_feedback.py': ('pin',),
+    'dev/audit/harnesses/r10_weekday_range_twins.py': ('pin',),
+    'dev/audit/harnesses/r11_actuation_lost_writes.py': ('pin',),
+    'dev/audit/harnesses/r11_actuation_ported.py': ('pin',),
+    'dev/audit/harnesses/r11_advisor_measures.py': ('pin',),
+    'dev/audit/harnesses/r11_carry_d0_continuation_sweep.py': ('pin',),
+    'dev/audit/harnesses/r11_cop_map.py': ('pin',),
+    'dev/audit/harnesses/r11_cop_source.py': ('pin',),
+    'dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py': ('pin',),
+    'dev/audit/harnesses/r11_d0_solver_basins.py': ('pin', 'thread_factor'),
+    'dev/audit/harnesses/r11_d12_clamped_floor.py': ('pin',),
+    'dev/audit/harnesses/r11_d12_idle_floor.py': ('pin',),
+    'dev/audit/harnesses/r11_dhw_seeds_sweep.py': ('pin', 'thread_factor'),
+    'dev/audit/harnesses/r11_dhw_unflagged_charge_heat.py': ('pin',),
+    'dev/audit/harnesses/r11_fabric_alpha_tie.py': ('pin',),
+    'dev/audit/harnesses/r11_flow_meter_house_nsub.py': ('pin', 'thread_factor'),
+    'dev/audit/harnesses/r11_full_draw_lift.py': ('pin',),
+    'dev/audit/harnesses/r11_honest_dhw_runs.py': ('pin', 'thread_factor'),
+    'dev/audit/harnesses/r11_honest_starts_runs.py': ('pin', 'thread_factor'),
+    'dev/audit/harnesses/r11_inputs_freshness_outdoor_companion.py': ('pin',),
+    'dev/audit/harnesses/r11_kernel_step_agree.py': ('pin',),
+    'dev/audit/harnesses/r11_monthly_savings_sensor.py': ('pin',),
+    'dev/audit/harnesses/r11_nightly_cold_rank_p2.py': ('pin',),
+    'dev/audit/harnesses/r11_no_indoor_learners.py': ('pin',),
+    'dev/audit/harnesses/r11_outside_3849_unlatched_price.py': ('pin',),
+    'dev/audit/harnesses/r11_outside_hybrid_source.py': ('pin',),
+    'dev/audit/harnesses/r11_outside_runs_residue.py': ('pin', 'thread_factor'),
+    'dev/audit/harnesses/r11_owner_fault_latch.py': ('pin',),
+    'dev/audit/harnesses/r11_owner_flow_meter_house.py': ('pin',),
+    'dev/audit/harnesses/r11_owner_scenario_savings.py': ('pin',),
+    'dev/audit/harnesses/r11_owner_step_kick.py': ('pin',),
+    'dev/audit/harnesses/r11_owner_wood_cost_saving.py': ('pin',),
+    'dev/audit/harnesses/r11_pickers_p3_slots.py': ('pin',),
+    'dev/audit/harnesses/r11_recut_dhw_step0_residual.py': ('pin',),
+    'dev/audit/harnesses/r11_seam_config_silent_prefill.py': ('pin',),
+    'dev/audit/harnesses/r11_seam_docs/carry1_valve_target.py': ('pin',),
+    'dev/audit/harnesses/r11_seam_docs/d5s1_texts.py': ('pin',),
+    'dev/audit/harnesses/r11_solve_cost_sweep.py': ('pin',),
+    'dev/audit/harnesses/r11_sysid_measured_heat.py': ('pin',),
+    'dev/audit/harnesses/r11_two_descent_arm_scan.py': ('pin',),
+    'dev/audit/harnesses/r11_two_zone_slab.py': ('pin',),
+    'dev/audit/harnesses/r11_wallclock_dst.py': ('pin',),
+    'dev/audit/harnesses/r9_dbg2_selftest_price.py': ('pin',),
+    'dev/audit/harnesses/r9_rc_blas_kernel_red_f21_p3.py': ('pin',),
+    'dev/audit/harnesses/room_lift_solve.py': ('pin',),
+    'dev/audit/harnesses/room_source_learned_coeff.py': ('pin',),
+    'dev/audit/harnesses/sav_reasons_booking.py': ('pin',),
+    'dev/audit/harnesses/scale_writer_seams.py': ('pin',),
+    'dev/audit/harnesses/silent_peer_waits.py': ('pin',),
+    'dev/audit/harnesses/solve_inputs_parity.py': ('pin',),
+    'dev/audit/harnesses/start_counter_edges.py': ('pin',),
+    'dev/audit/harnesses/sysid_told_keep.py': ('pin',),
+    'dev/audit/harnesses/twozone_lower_carry.py': ('pin', 'thread_factor'),
+    'dev/audit/harnesses/ux5_idle_codes.py': ('pin',),
+    'dev/audit/harnesses/ux5_idle_codes_sites.py': ('pin',),
+    'dev/audit/harnesses/wood_hp_tank_level.py': ('pin',),
+    'dev/audit/harnesses/wood_plant.py': ('pin',),
+    'dev/audit/rounds/round10/D1/v_m1_own.py': ('pin',),
+    'dev/audit/rounds/round10/D1/v_s2_bound_own.py': ('pin',),
+    'dev/audit/rounds/round10/D1/v_s2_price_own.py': ('pin',),
+    'dev/audit/rounds/round10/D1/v_s2_weather_own.py': ('pin',),
+    'dev/audit/rounds/round10/D1/v_s3_tibber_own.py': ('pin',),
+    'dev/audit/rounds/round10/D12/verify-harness/s3_climate_sweep.py': ('pin',),
+    'dev/audit/rounds/round10/D14/N-registry-leak/registry_leak.py': ('pin',),
+    'dev/audit/rounds/round10/D14/log_flood/probe.py': ('pin',),
+    'dev/audit/rounds/round10/D14/probe_n_no_expiry.py': ('pin',),
+    'dev/audit/rounds/round10/D14/sweep/future_clamp_seams.py': ('pin',),
+    'dev/audit/rounds/round10/D14/sweep-N-confounded-learner/enumerate.py': ('pin',),
+    'dev/audit/rounds/round10/D14/sweep-N-shared-config/probe_away_restore.py': ('pin',),
+    'dev/audit/rounds/round10/D14/sweep-N-silent-zero/weather_probe.py': ('pin',),
+    'dev/audit/rounds/round10/D14/sweep-N-staleness/probe.py': ('pin',),
+    'dev/audit/rounds/round10/D14/sweep-P1/probe_spot_head.py': ('pin',),
+    'dev/audit/rounds/round10/D14/sweep-P2/probes_p2.py': ('pin',),
+    'dev/audit/rounds/round10/D14/sweep-P8/p8_valve_probe.py': ('pin',),
+    'dev/audit/rounds/round10/D14/verify/v2_p10.py': ('pin', 'thread_factor'),
+    'dev/audit/rounds/round10/D15/s2/m6_monitor.py': ('pin',),
+    'dev/audit/rounds/round10/D15/verify/cov.py': ('pin',),
+    'dev/audit/rounds/round10/D15/verify/mine.py': ('pin',),
+    'dev/audit/rounds/round10/D7/arch2-s5/wizard_widgets.py': ('pin',),
+    'dev/audit/rounds/round10/D8/verify_indep_active_now.py': ('pin',),
+    'dev/audit/rounds/round10/catchup/arch-b/v2_s4_fabric.py': ('pin',),
+    'dev/audit/rounds/round10/catchup/arch-b/v2_s4_notifier_realha.py': ('pin',),
+    'dev/audit/rounds/round10/catchup/arch-s2/probe_coercion_reach.py': ('pin',),
+    'dev/audit/rounds/round10/catchup/arch-s2/probe_rerender.py': ('pin',),
+    'dev/audit/rounds/round10/catchup/arch-s6/cross.py': ('pin',),
+    'dev/audit/rounds/round10/catchup/arch-s6/realha_climate.py': ('pin',),
+    'dev/audit/rounds/round10/catchup/leads/l1_valve_unit.py': ('pin',),
+    'dev/audit/rounds/round10/catchup/leads/l2_bounded_climate.py': ('pin',),
+    'dev/audit/rounds/round10/catchup/leads/l3_restore_race.py': ('pin',),
+    'dev/audit/rounds/round10/catchup/leads/l4_legionella_config.py': ('pin',),
+    'dev/audit/rounds/round10/study-ident/collect_q1.py': ('pin',),
+    'dev/audit/rounds/round11/D0/s2/analyse.py': ('pin',),
+    'dev/audit/rounds/round11/D0/s3/d0s3_lib.py': ('pin', 'thread_factor'),
+    'dev/audit/rounds/round11/D1/s1/m1_lifecycle.py': ('thread_factor',),
+    'dev/audit/rounds/round11/D1/s1/m1_notready.py': ('thread_factor',),
+    'dev/audit/rounds/round11/D1/s1/m1_stop_midsolve.py': ('thread_factor',),
+    'dev/audit/rounds/round11/D1/s1/m4_race.py': ('thread_factor',),
+    'dev/audit/rounds/round11/D1/s2/boost_settle.py': ('pin',),
+    'dev/audit/rounds/round11/D1/s2/clock_save.py': ('pin',),
+    'dev/audit/rounds/round11/D1/s2/config_fuzz.py': ('pin',),
+    'dev/audit/rounds/round11/D1/s2/consumers.py': ('pin',),
+    'dev/audit/rounds/round11/D1/s2/d1s2_lib.py': ('thread_factor',),
+    'dev/audit/rounds/round11/D1/s2/hold_restore.py': ('pin',),
+    'dev/audit/rounds/round11/D1/s2/off_restore_race.py': ('pin',),
+    'dev/audit/rounds/round11/D1/s2/presence_dst.py': ('pin',),
+    'dev/audit/rounds/round11/D1/s2/pv_stale.py': ('pin',),
+    'dev/audit/rounds/round11/D1/s2/scratch/probe_cycle.py': ('thread_factor',),
+    'dev/audit/rounds/round11/D1/s2/staleness_unread.py': ('pin',),
+    'dev/audit/rounds/round11/D1/s2/upgrade_fuzz.py': ('pin',),
+    'dev/audit/rounds/round11/D12-survey-p3/axes_probe.py': ('pin',),
+    'dev/audit/rounds/round11/D12-survey-p3/clamped_caps_matrix.py': ('pin',),
+    'dev/audit/rounds/round11/D12-survey-p3/curve_learner_no_surface.py': ('pin',),
+    'dev/audit/rounds/round11/D12-survey-p3/lower_floor_no_indoor.py': ('pin',),
+    'dev/audit/rounds/round11/D12-survey-p3/lower_setpoint_emitter.py': ('pin',),
+    'dev/audit/rounds/round11/D12-survey-p3/peak_guard_lever.py': ('pin',),
+    'dev/audit/rounds/round11/D12-survey-p3/silent_cap_onoff.py': ('pin',),
+    'dev/audit/rounds/round11/D14/s3/name_sort.py': ('pin',),
+    'dev/audit/rounds/round11/D14/s3/p8_currency.py': ('pin',),
+    'dev/audit/rounds/round11/D14/s3/p8_surfaces.py': ('pin',),
+    'dev/audit/rounds/round11/D14/s3/registry_reload.py': ('pin',),
+    'dev/audit/rounds/round11/D14/s3/staleness_quiet.py': ('pin',),
+    'dev/audit/rounds/round11/D15/s2/m5_enumerate.py': ('pin',),
+    'dev/audit/rounds/round11/D17/s1/rig.py': ('thread_factor',),
+    'dev/audit/rounds/round11/D17/s3/blueprints_e2e.py': ('pin', 'thread_factor'),
+    'dev/audit/rounds/round11/D17/s3/entities_e2e.py': ('pin', 'thread_factor'),
+    'dev/audit/rounds/round11/D17/s3/f01_run_optimization.py': ('pin', 'thread_factor'),
+    'dev/audit/rounds/round11/D17/s3/f02_two_zone_inert.py': ('thread_factor',),
+    'dev/audit/rounds/round11/D17/s3/f03_restore_unevidenced.py': ('pin', 'thread_factor'),
+    'dev/audit/rounds/round11/D17/s3/services_e2e.py': ('pin', 'thread_factor'),
+    'dev/audit/rounds/round11/D2/s1/_common.py': ('pin',),
+    'dev/audit/rounds/round11/D2/s2/m2_capacity_envelope.py': ('pin',),
+    'dev/audit/rounds/round11/D2/s2/m2_cop_laws.py': ('pin',),
+    'dev/audit/rounds/round11/D2/s2/m2_priced_surface.py': ('pin',),
+    'dev/audit/rounds/round11/D2/s3/m3_objective.py': ('pin',),
+    'dev/audit/rounds/round11/D2/s3/m3_risk.py': ('pin',),
+    'dev/audit/rounds/round11/D2/s3/m3_savings.py': ('pin',),
+    'dev/audit/rounds/round11/D2/s3/m3_terminal.py': ('pin',),
+    'dev/audit/rounds/round11/D2/s3/m4_tariff.py': ('pin',),
+    'dev/audit/rounds/round11/D2/s3/m5_covariate.py': ('pin',),
+    'dev/audit/rounds/round11/D2/s3/m5_crosscov.py': ('pin',),
+    'dev/audit/rounds/round11/D2/s3/m5_drawrange.py': ('pin',),
+    'dev/audit/rounds/round11/D2/s3/m5_learners.py': ('pin',),
+    'dev/audit/rounds/round11/D2/s3/m5_powerest.py': ('pin',),
+    'dev/audit/rounds/round11/D2/s3/m5_sysid.py': ('pin',),
+    'dev/audit/rounds/round11/D2/s3/m5_tankfall.py': ('pin',),
+    'dev/audit/rounds/round11/D3/pins-actuation/port_probes.py': ('pin',),
+    'dev/audit/rounds/round11/D3/w2v/wave-verify-late/harness/v2_worker.py': ('pin',),
+    'dev/audit/rounds/round11/D6/s6/checks.py': ('pin',),
+    'dev/audit/rounds/round11/D7/s2/enum_m2.py': ('pin',),
+    'dev/audit/rounds/round11/D7/s2/enum_m3.py': ('pin',),
+    'dev/audit/rounds/round11/D9/s1/d9s1lib.py': ('pin',),
+    'dev/audit/rounds/round11/D9/s1/h_diagnose_refresh.py': ('thread_factor',),
+    'dev/audit/rounds/round11/D9/s1/h_gil_hold.py': ('thread_factor',),
+    'dev/audit/rounds/round11/D9/s1/h_sse_per_gradient.py': ('thread_factor',),
+    'dev/audit/rounds/round11/D9/s1/h_whatif_backlog.py': ('thread_factor',),
+    'dev/audit/rounds/round11/D9/s1/h_whatif_loop_block.py': ('thread_factor',),
+    'dev/audit/rounds/round11/sweep/N-solve-recompute/harness/probe.py': ('pin',),
+    'dev/audit/rounds/round11/sweep/N-staleness/harness/enumerate.py': ('pin',),
+    'dev/audit/rounds/round11/sweep/N-staleness/harness/probe.py': ('pin',),
+    # Split: fold_ledger.py reads a class id anywhere in a tests/ script as that class's
+    # barrier arm, and this entry only exempts a file in the class's sweep directory.
+    'dev/audit/rounds/round11/sweep/N-unbounded' '-retention/D14/retention/probe_price_days.py': ('pin',),
+    'dev/audit/rounds/round11/sweep/N-unbudgeted-background/D14/background/probe_burst.py': ('thread_factor',),
+    'dev/audit/rounds/round11/sweep/P1/D14/sweep-P1/p1_probes.py': ('pin',),
+    'dev/audit/rounds/round11/sweep/P11/D14/sweep-P11/p11_probes.py': ('pin',),
+    'dev/audit/rounds/round11/sweep/P3/D14/sweep-P3/probe_full_draw.py': ('pin',),
+    'dev/audit/rounds/round11/sweep/P4/D14/sweep-P4/enumerate.py': ('pin', 'thread_factor'),
+    'dev/audit/rounds/round11/sweep/P4/D14/sweep-P4/probe_offstart_sites.py': ('pin',),
+    'dev/audit/rounds/round11/sweep/P5/D14/sweep-P5/enumerate.py': ('pin', 'thread_factor'),
+    'dev/audit/rounds/round11/sweep/P5/D14/sweep-P5/probe_told.py': ('pin',),
+    'dev/audit/rounds/round3/D0/arms_decomposition.py': ('pin',),
+    'dev/audit/rounds/round3/D0/budget_slack.py': ('pin',),
+    'dev/audit/rounds/round3/D0/coopt_gate.py': ('pin',),
+    'dev/audit/rounds/round3/D0/dhw_relocate.py': ('pin',),
+    'dev/audit/rounds/round3/D0/mpc_realised.py': ('pin',),
+    'dev/audit/rounds/round3/D0/polish_race.py': ('pin',),
+    'dev/audit/rounds/round3/D0/price_seed_race.py': ('pin',),
+    'dev/audit/rounds/round3/D0/seed_race.py': ('pin',),
+    'dev/audit/rounds/round3/D1/lifecycle_realloop.py': ('pin',),
+    'dev/audit/rounds/round3/D1/stale_clock.py': ('pin',),
+    'dev/audit/rounds/round3/D1/store_fuzz.py': ('pin',),
+    'dev/audit/rounds/round3/D2/batch_parity.py': ('pin',),
+    'dev/audit/rounds/round3/D2/cop_monotonicity.py': ('pin',),
+    'dev/audit/rounds/round3/D2/cost_identity.py': ('pin',),
+    'dev/audit/rounds/round3/D2/dst_window_factors.py': ('pin',),
+    'dev/audit/rounds/round3/D2/sysid_bias.py': ('pin',),
+    'dev/audit/rounds/round3/D2/thermal_identities.py': ('pin',),
+    'dev/audit/rounds/round3/D2/window_size_sweep.py': ('pin',),
+    'dev/audit/rounds/round3/D9/h1_solve_work.py': ('pin',),
+    'dev/audit/rounds/round3/D9/h2_payload_bytes.py': ('pin',),
+    'dev/audit/rounds/round3/D9/h3_memory.py': ('pin', 'thread_factor'),
+    'dev/audit/rounds/round3/D9/h4_loop_thread.py': ('pin', 'thread_factor'),
+    'dev/audit/rounds/round3/D9/h5_multistart_grid.py': ('pin',),
+    'dev/audit/rounds/round4/D0/budget_knobs.py': ('pin',),
+    'dev/audit/rounds/round4/D0/ftol_gap.py': ('pin',),
+    'dev/audit/rounds/round4/D0/mpc_realised.py': ('pin',),
+    'dev/audit/rounds/round4/D0/nonfindings.py': ('pin',),
+    'dev/audit/rounds/round4/D0/outer_bound.py': ('pin',),
+    'dev/audit/rounds/round4/D12/cells.py': ('pin',),
+    'dev/audit/rounds/round4/D12/d12_own_01.py': ('pin',),
+    'dev/audit/rounds/round4/D12/d12lib.py': ('thread_factor',),
+    'dev/audit/rounds/round4/D12/services_cells.py': ('pin',),
+    'dev/audit/rounds/round4/D12/units.py': ('pin',),
+    'dev/audit/rounds/round4/D3/d3_own_common.py': ('thread_factor',),
+    'dev/audit/rounds/round4/D7/_sentinel_run.py': ('pin',),
+    'dev/audit/rounds/round4/D9/d9common.py': ('pin',),
+    'dev/audit/rounds/round4/D9/h1_grad_cost.py': ('thread_factor',),
+    'dev/audit/rounds/round4/D9/h2_cycle.py': ('thread_factor',),
+    'dev/audit/rounds/round4/D9/h4_retained.py': ('thread_factor',),
+    'dev/audit/rounds/round4/D9/h5_worker_footprint.py': ('thread_factor',),
+    'dev/audit/rounds/round4/D9/h8_leak_attrib.py': ('thread_factor',),
+    'dev/audit/rounds/round4/D9/h9_batch_cost_loop.py': ('thread_factor',),
+    'dev/audit/rounds/round4/D9/verify3_h9_profile.py': ('thread_factor',),
+    'dev/audit/rounds/round5/D1/seat-a/nonfinite_drill.py': ('pin',),
+    'dev/audit/rounds/round5/D1/seat-a/store_fuzz.py': ('pin',),
+    'dev/audit/rounds/round5/D2/seat-a/bounds_monotone.py': ('pin',),
+    'dev/audit/rounds/round5/D2/seat-a/conservation.py': ('pin',),
+    'dev/audit/rounds/round8/evidence/D1/s1_realloop.py': ('pin',),
+    'dev/audit/rounds/round9/D1/leads/cycle_fence.py': ('pin',),
+    'dev/audit/rounds/round9/D1/leads/gains_nan_probe.py': ('pin',),
+    'dev/audit/rounds/round9/D1/leads/indoor_silence.py': ('pin',),
+    'dev/audit/rounds/round9/D1/leads/manual_plan_expiry.py': ('pin',),
+    'dev/audit/rounds/round9/D1/leads/runtime_params_restart.py': ('pin',),
+    'dev/audit/rounds/round9/D1/leads/sentinel_temps.py': ('pin',),
+    'dev/audit/rounds/round9/D1/leads/startup_clobber.py': ('pin',),
+    'dev/audit/rounds/round9/D1/leads/stub_naive_clock.py': ('pin',),
+    'dev/audit/rounds/round9/D1/leads/stub_store_codec.py': ('pin',),
+    'dev/audit/rounds/round9/D1/leads/unload_coroutines.py': ('pin',),
+    'dev/audit/rounds/round9/D1/leads/worker_spawn.py': ('pin',),
+    'dev/audit/rounds/round9/D2/leads/dhw_sweep_outdoor.py': ('pin',),
+    'dev/audit/rounds/round9/D5/leads/dataflow_comments.py': ('pin',),
+    'dev/audit/rounds/round9/D8/s1/minpower.py': ('pin',),
+    'dev/audit/rounds/round9/D9/s1/comfort_rowloop.py': ('pin',),
+    'dev/audit/rounds/round9/D9/s1/dhw_loops.py': ('pin',),
+    'dev/audit/rounds/round9/D9/s1/dhw_min_run.py': ('pin',),
+    'dev/audit/rounds/round9/D9/s1/gil_hold.py': ('pin', 'thread_factor'),
+    'dev/audit/rounds/round9/D9/s1/grad_steps.py': ('pin',),
+    'dev/audit/rounds/round9/D9/s1/learner_payload.py': ('pin',),
+    'dev/audit/rounds/round9/D9/s1/loop_action.py': ('pin',),
+    'dev/audit/rounds/round9/D9/s1/scalar_objective.py': ('pin',),
+    'dev/audit/rounds/round9/D9/s1/solves_per_cycle.py': ('pin',),
+    'dev/audit/rounds/round9/D9/s1/sysid_loop.py': ('pin',),
+    'dev/audit/rounds/round9/D9/s1/worker_rss.py': ('pin',),
+    'dev/audit/rounds/round9/D9/s2/loop_work.py': ('thread_factor',),
+    'dev/audit/rounds/round9/D9/s2/payload.py': ('thread_factor',),
+    'dev/audit/rounds/round9/D9/s2/retained.py': ('thread_factor',),
+    'dev/audit/rounds/round9/D9/s2/solves_per_cycle.py': ('thread_factor',),
+    'dev/audit/rounds/round9/EG-B5/census_reach_planner.py': ('pin',),
+    'dev/audit/rounds/round9/EG-B5/golden_hashes.py': ('pin',),
+    'dev/audit/rounds/round9/F10/calls_allowance.py': ('pin',),
+    'dev/audit/rounds/round9/F10/f10_6/equiv_probe.py': ('pin',),
+    'dev/audit/rounds/round9/SW1/forced_off_equiv.py': ('pin',),
+    'dev/audit/rounds/round9/SW1/quiet_survivor_equiv.py': ('pin',),
+    'dev/audit/rounds/round9/rca/1747/b8_replan_blocked.py': ('pin',),
+    'dev/audit/rounds/round9/rca/1747/rca_census_reach.py': ('pin',),
+    'dev/audit/rounds/round9/rca/1747/rca_coil_trigger.py': ('pin',),
+    'dev/audit/rounds/round9/rca/1747/rca_suite_reach.py': ('pin',),
+}
+
+
+def _contract_paths(base: Path) -> list[Path]:
+    found: list[Path] = []
+    harnesses = base / "dev" / "audit" / "harnesses"
+    if harnesses.is_dir():
+        found.extend(harnesses.rglob("*.py"))
+    rounds = base / "dev" / "audit" / "rounds"
+    if rounds.is_dir():
+        for rnd in rounds.iterdir():
+            if rnd.is_dir() and rnd.name.startswith("round"):
+                found.extend(rnd.rglob("*.py"))
+    return sorted(
+        p for p in found
+        if p.is_file() and "__pycache__" not in p.parts and p.name != "__init__.py"
+    )
+
+
+def _docstring_ids(tree) -> set[int]:
+    import ast
+    ids: set[int] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            if (node.body and isinstance(node.body[0], ast.Expr)
+                    and isinstance(node.body[0].value, ast.Constant)
+                    and isinstance(node.body[0].value.value, str)):
+                ids.add(id(node.body[0].value))
+    return ids
+
+
+def _seq_strings(node, const_seqs: dict[str, list[str]]) -> list[str]:
+    import ast
+    if isinstance(node, (ast.Tuple, ast.List)):
+        return [e.value for e in node.elts
+                if isinstance(e, ast.Constant) and isinstance(e.value, str)]
+    if isinstance(node, ast.Name) and node.id in const_seqs:
+        return const_seqs[node.id]
+    return []
+
+
+def _scan_pin_stmt(stmt, pinned: set[str], const_seqs: dict[str, list[str]]) -> None:
+    import ast
+    if isinstance(stmt, ast.Assign) and len(stmt.targets) == 1 and isinstance(stmt.targets[0], ast.Name):
+        ss = _seq_strings(stmt.value, const_seqs)
+        if ss:
+            const_seqs[stmt.targets[0].id] = ss
+    elif isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call):
+        fn = stmt.value.func
+        args = stmt.value.args
+        if (isinstance(fn, ast.Attribute) and fn.attr == "setdefault"
+                and len(args) >= 2
+                and isinstance(args[0], ast.Constant) and args[0].value in THREAD_PINS
+                and isinstance(args[1], ast.Constant) and str(args[1].value) == "1"):
+            pinned.add(args[0].value)
+    elif isinstance(stmt, ast.For) and isinstance(stmt.target, ast.Name):
+        ss = [s for s in _seq_strings(stmt.iter, const_seqs) if s in THREAD_PINS]
+        if ss:
+            for inner in stmt.body:
+                if isinstance(inner, ast.Expr) and isinstance(inner.value, ast.Call):
+                    fn = inner.value.func
+                    args = inner.value.args
+                    if (isinstance(fn, ast.Attribute) and fn.attr == "setdefault"
+                            and len(args) >= 2
+                            and isinstance(args[0], ast.Name) and args[0].id == stmt.target.id
+                            and isinstance(args[1], ast.Constant) and str(args[1].value) == "1"):
+                        pinned.update(ss)
+
+
+def _numeric_mod_hits(node) -> list[str]:
+    import ast
+    if isinstance(node, ast.Import):
+        return [a.name.split(".")[0] for a in node.names
+                if a.name.split(".")[0] in NUMERIC_MODULES]
+    if isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+        head = node.module.split(".")[0]
+        return [head] if head in NUMERIC_MODULES else []
+    return []
+
+
+def contract_defects(text: str) -> tuple[str, ...]:
+    """Return sorted subset of ('pin', 'thread_factor', 'syntax') violated by Python harness source."""
+    if not _CONTRACT_PREFILTER.search(text):
+        return ()
+    import ast
+    import warnings
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", SyntaxWarning)
+            tree = ast.parse(text)
+    except SyntaxError:
+        return ("syntax",)
+    pinned: set[str] = set()
+    const_seqs: dict[str, list[str]] = {}
+    pin_bad = False
+    has_num = False
+    for stmt in tree.body:
+        _scan_pin_stmt(stmt, pinned, const_seqs)
+        if isinstance(stmt, (ast.Import, ast.ImportFrom)) and _numeric_mod_hits(stmt):
+            has_num = True
+            if not set(THREAD_PINS) <= pinned:
+                pin_bad = True
+            break
+    if not has_num:
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.Import, ast.ImportFrom)) and _numeric_mod_hits(node):
+                if not set(THREAD_PINS) <= pinned:
+                    pin_bad = True
+                break
+    has_timing = False
+    for node in ast.walk(tree):
+        if ((isinstance(node, ast.Name) and node.id in TIMING_ATTRS)
+                or (isinstance(node, ast.Attribute) and node.attr in TIMING_ATTRS)
+                or (isinstance(node, ast.Import)
+                    and any(a.name.split(".")[0] == "tracemalloc" for a in node.names))
+                or (isinstance(node, ast.ImportFrom)
+                    and node.module and node.module.split(".")[0] == "tracemalloc")):
+            has_timing = True
+            break
+    tf_bad = False
+    if has_timing:
+        docs = _docstring_ids(tree)
+        strs = [
+            n.value for n in ast.walk(tree)
+            if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docs
+        ]
+        if not (any("thread_factor" in s for s in strs)
+                and any(re.search(r"RESULT\s", s) for s in strs)):
+            tf_bad = True
+    out = []
+    if pin_bad:
+        out.append("pin")
+    if tf_bad:
+        out.append("thread_factor")
+    return tuple(out)
+
+
+def contract_scan(paths: list[Path] | None = None,
+                  exempt: dict[str, tuple[str, ...]] | None = None,
+                  root: Path | None = None) -> list[str]:
+    """Check thread-pin and timing thread_factor/RESULT obligations across Python harnesses."""
+    base = root if root is not None else ROOT
+    targets = _contract_paths(base) if paths is None else paths
+    # A copy with no git holds only part of the corpus, so a file it lacks is not stale there.
+    whole = paths is not None or (base / ".git").exists()
+    allow = LEGACY_CONTRACT_EXEMPT if exempt is None else exempt
+    bad: list[str] = []
+    seen: set[str] = set()
+    for path in targets:
+        rel = path.relative_to(base).as_posix()
+        seen.add(rel)
+        text = path.read_text(encoding="utf-8", errors="replace")
+        cur = set(contract_defects(text))
+        allowed = set(allow.get(rel, ()))
+        extra = sorted(cur - allowed)
+        stale = sorted(allowed - cur)
+        if extra:
+            bad.append(f"{rel}: unexempted {extra}")
+        if stale:
+            bad.append(f"{rel}: stale exemption {stale}")
+    if whole:
+        for rel in sorted(set(allow) - seen):
+            bad.append(f"{rel}: stale exemption (file missing)")
+        if not targets:
+            bad.append("empty corpus: no harness under dev/audit/harnesses or dev/audit/rounds")
+    return bad
 
 
 def check_repo_roots() -> None:
@@ -643,6 +1192,76 @@ def main() -> int:
             and sorted(got.get("added") or []) == sorted([str(ROOT / "custom_components"), str(ROOT / "tests")])
             and all(os.path.isabs(a) for a in got.get("added") or []),
             f"added={got.get('added')!r} {detail}")
+    # #4634 contract controls: planted defect, near-misses, valid forms, stale exemption.
+    plant_src = "import time, numpy as np\nt0 = time.process_time()\nnp.linalg.svd([[1.0]])\n"
+    miss_one = (
+        "import os\n"
+        + "".join(f'os.environ.setdefault("{k}", "1")\n' for k in THREAD_PINS[:-1])
+        + "import numpy as np\n"
+    )
+    late_pin = (
+        "import os, numpy as np\n"
+        + "".join(f'os.environ.setdefault("{k}", "1")\n' for k in THREAD_PINS)
+    )
+    comment_tf = (
+        "import os, time\n"
+        "# RESULT thread_factor=1.0\n"
+        "t = time.process_time()\n"
+    )
+    good_loop = (
+        "import os\n"
+        f"for _k in {THREAD_PINS!r}:\n"
+        '    os.environ.setdefault(_k, "1")\n'
+        "import time, numpy as np\n"
+        "t = time.process_time()\n"
+        'print(f"RESULT thread_factor=1.000 elapsed={t:.3f} s")\n'
+    )
+    good_ind = (
+        "import os\n"
+        + "".join(f'os.environ.setdefault("{k}", "1")\n' for k in THREAD_PINS)
+        + "import numpy as np\n"
+    )
+    pure_helper = "import json\ndef load(p):\n    return json.load(open(p))\n"
+    R.check("harness contract refuses planted numpy+process_time script without pins/RESULT/thread_factor",
+            contract_defects(plant_src) == ("pin", "thread_factor"), repr(contract_defects(plant_src)))
+    R.check("harness contract refuses a harness missing one pin or importing numpy before pins",
+            contract_defects(miss_one) == ("pin",) and contract_defects(late_pin) == ("pin",),
+            f"{contract_defects(miss_one)!r} / {contract_defects(late_pin)!r}")
+    R.check("harness contract refuses comment-only thread_factor/RESULT",
+            contract_defects(comment_tf) == ("thread_factor",), repr(contract_defects(comment_tf)))
+    R.check("harness contract passes loop-pinned, individually-pinned, and pure-helper scripts (null controls)",
+            contract_defects(good_loop) == ()
+            and contract_defects(good_ind) == ()
+            and contract_defects(pure_helper) == (),
+            f"{contract_defects(good_loop)!r} / {contract_defects(good_ind)!r} / {contract_defects(pure_helper)!r}")
+    with tempfile.TemporaryDirectory() as td:
+        p_ok = Path(td) / "ok.py"
+        p_ok.write_text(good_loop)
+        p_bad = Path(td) / "bad.py"
+        p_bad.write_text(plant_src)
+        stale = contract_scan([p_ok], {"ok.py": ("pin",), "gone.py": ("pin",)}, Path(td))
+        caught = contract_scan([p_bad], {"bad.py": ("pin",)}, Path(td))
+    R.check("harness contract refuses stale exemptions and new defect keys on grandfathered files",
+            any("stale exemption ['pin']" in x for x in stale)
+            and any("file missing" in x for x in stale)
+            and caught == ["bad.py: unexempted ['thread_factor']"],
+            f"stale={stale!r} caught={caught!r}")
+    with tempfile.TemporaryDirectory() as td:
+        part, empty = Path(td) / "part", Path(td) / "empty"
+        (part / "dev" / "audit" / "harnesses").mkdir(parents=True)
+        (part / "dev" / "audit" / "harnesses" / "ok.py").write_text(good_loop)
+        empty.mkdir()
+        (empty / ".git").mkdir()
+        copied = contract_scan(None, {"gone.py": ("pin",)}, part)
+        (part / ".git").mkdir()
+        checkout = contract_scan(None, {"gone.py": ("pin",)}, part)
+        bare = contract_scan(None, {}, empty)
+    R.check("harness contract passes a partial copy with no git that lacks an exempted file",
+            copied == [], repr(copied))
+    R.check("harness contract refuses a missing exempted file, and an empty corpus, in a checkout",
+            checkout == ["gone.py: stale exemption (file missing)"]
+            and len(bare) == 1 and bare[0].startswith("empty corpus"),
+            f"checkout={checkout!r} empty={bare!r}")
     return R.close("HARNESS HEADER CHECKS")
 
 

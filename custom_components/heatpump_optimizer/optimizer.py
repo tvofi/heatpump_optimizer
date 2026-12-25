@@ -135,7 +135,7 @@ from .tariff import (
     window_factors,
 )
 from .dhw_schedule import format_resolved_day_spec, weekdays_before_steps
-from . import duty_legs, heat_energy, runs
+from . import duty_legs, heat_energy, plan_breach, runs
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -240,6 +240,15 @@ def _descent_pair(
     return partial(objective, descent=descent), partial(objective_batch, descent=descent)
 
 
+def _committed_ends(opt: HeatPumpOptimizer, res: Any) -> np.ndarray:
+    """What the candidate stage commits of a multi-start: its winner, or every end where a start costs.
+
+    The ends are a row each, best first. The descents ran without the start cost, which is worth
+    more than they differ by, so their order, down to the CPU's rounding, is not the plans' order.
+    """
+    return np.asarray(res.ends if opt.config.start_price > 0 else res.x, dtype=float)
+
+
 def _relaxed_plans(
     opt: HeatPumpOptimizer, rescope: Callable[[np.ndarray | None], tuple[np.ndarray, _Scope]],
     scope: _Scope, headroom: np.ndarray, starts: list[np.ndarray], dhw_plan: np.ndarray,
@@ -257,21 +266,21 @@ def _relaxed_plans(
     the candidates of both. ``arm`` drops one descent where a stop is priced
     (R11-SEAM-solver-coopt); the result is then that descent's own.
     """
+    def descend(held_to: _Scope, begins: list[np.ndarray], descent: str) -> Any:
+        pair = _descent_pair(opt, held_to[1], held_to[2], descent)
+        return _multi_start_minimize(
+            pair[0], begins, held_to[0], args=(dhw_plan,), maxiter=300, batch_objective=pair[1],
+            free_batch=partial(pair[1], held=False))
+
     priced = opt.config.start_price > 0 and _priced_stops(opt) is not None
     res, plans = None, []
     if arm != _UNPRICED or not priced:
-        pair = _descent_pair(opt, scope[1], scope[2])
-        res = _multi_start_minimize(
-            pair[0], starts, scope[0], args=(dhw_plan,), maxiter=300, batch_objective=pair[1],
-            free_batch=partial(pair[1], held=False))
-        plans.append(np.clip(res.x, 0.0, headroom))
+        res = descend(scope, starts, _RELAXED)
+        plans.append(np.clip(_committed_ends(opt, res), 0.0, headroom))
     if arm != _OPERAND and priced:
         free_room, free = rescope(None)
-        pair = _descent_pair(opt, free[1], free[2], _UNPRICED)
-        free_res = _multi_start_minimize(
-            pair[0], [np.minimum(x, free_room) for x in starts], free[0], args=(dhw_plan,),
-            maxiter=300, batch_objective=pair[1], free_batch=partial(pair[1], held=False))
-        plans.append(np.clip(free_res.x, 0.0, free_room))
+        free_res = descend(free, [np.minimum(x, free_room) for x in starts], _UNPRICED)
+        plans.append(np.clip(_committed_ends(opt, free_res), 0.0, free_room))
         res = free_res if res is None else res
     return res, plans
 
@@ -664,13 +673,14 @@ def _resolved_runs(
 
 def _best_runs(
     opt: HeatPumpOptimizer, h: _Horizon, scope: _Scope, space: np.ndarray, dhw: np.ndarray | None,
-    first: np.ndarray, maxiter: int, rescope: Callable[[np.ndarray], _Scope] | None,
+    maxiter: int, rescope: Callable[[np.ndarray], _Scope] | None,
 ) -> tuple[float, np.ndarray, _Scope]:
-    """The lowest-scoring committed form of one relaxed plan: its score, the
-    plan and the scope it was scored in.
+    """The lowest-scoring committed form of one relaxed plan, or of a
+    descent's ends, a row each: its score, the plan and the scope it was
+    scored in.
 
-    ``first``, the plan's projection, and :func:`_run_plans`' candidates are
-    scored on the true objective, start term included, and the best
+    Every end's projection and :func:`_run_plans`' candidates are scored
+    together on the true objective, start term included, and the best
     :data:`_RESOLVED_CANDIDATES` have their levels re-solved inside their
     own runs (:func:`_resolved_runs`). ``rescope`` gives each candidate the
     scope of a solve started from it, and holds it to that bound: a priced
@@ -679,7 +689,8 @@ def _best_runs(
     """
     args = () if dhw is None else (dhw,)
     lo, hi, other, cycled = _stage_box(opt, scope[0], dhw)
-    plans = [first, *_run_plans(opt, h, space, other, lo, hi, cycled)]
+    plans = [x for end in np.atleast_2d(space) for x in (
+        _projection(opt, end, dhw, hi, cycled), *_run_plans(opt, h, end, other, lo, hi, cycled))]
     plans = [x for i, x in enumerate(plans) if not any(np.array_equal(x, y) for y in plans[:i])]
     if rescope is None:
         scoped = [(x, scope) for x in plans]
@@ -715,14 +726,10 @@ def _commit_runs(
     if not _engaged(opt):
         return relaxed[0], scope
     _, hi, _, cycled = _stage_box(opt, scope[0], dhw)
-    first = _projection(opt, relaxed[0], dhw, hi, cycled)
+    first = _projection(opt, np.atleast_2d(relaxed[0])[0], dhw, hi, cycled)
     try:
-        return min((
-            _best_runs(
-                opt, h, scope, space, dhw,
-                first if space is relaxed[0] else _projection(opt, space, dhw, hi, cycled), maxiter, rescope)
-            for space in relaxed
-        ), key=lambda c: c[0])[1:]
+        return min((_best_runs(opt, h, scope, space, dhw, maxiter, rescope) for space in relaxed),
+                   key=lambda c: c[0])[1:]
     except Exception as err:  # noqa: BLE001 - the stage is optional: the projection ships
         _LOGGER.debug("Committing runs failed, the projection ships: %s", err)
         return first, scope
@@ -1851,8 +1858,7 @@ def _multi_start_minimize(
     scored.sort(key=lambda item: item[0])
 
     descents = _Descents(memoized, batch_objective, free_batch, bounds, args, maxiter)
-    best = None
-    best_score = np.inf
+    ended: list[tuple[float, Any]] = []
     last_error: Exception | None = None
     for solve_index, (_, guess) in enumerate(scored):
         if solve_index:
@@ -1868,28 +1874,22 @@ def _multi_start_minimize(
         except Exception as err:  # pragma: no cover - solver blow-up
             last_error = err
             continue
-        # Polish EVERY solved candidate, here inside the loop (#1208, round
-        # 5 D0-02; owner override 2026-09-20, comment eb3540c1: the
-        # unbounded form). The restart used to run once, on the raw-best
-        # result after the loop, so a candidate whose own polish would have
-        # dropped below that result never got one: measured on the round-5
-        # grid, production shipped up to 1.40% above the best its own code
-        # reaches from the same candidates. The cross-candidate minimum below
-        # is what ships.
-        #
-        # The restart stops on its own convergence, not on the budget handed
-        # in here. Round 7 D9-02 (#1463) measured the polish at 0.4-0.6 of a
-        # main run and ~35% of the solve, refuting the "one short L-BFGS-B
-        # run per candidate" this comment used to claim, and priced every cut
-        # of it -- a maxiter cap, a cap at the main run's own nit, polishing
-        # only the best-scoring candidates, a looser polish ftol -- each of
-        # which moves the shipped plan. The cost is what the 1.40% is bought
-        # with; the stress gate's per-scenario CPU budgets police it.
+        # Polish EVERY solved candidate, unbounded (#1208, round 5 D0-02; owner
+        # override 2026-09-20, comment eb3540c1): polishing the raw-best end alone
+        # shipped up to 1.40% above the best its own code reaches from the same
+        # candidates. The restart stops on its own convergence and is ~35% of the
+        # solve. Round 7 D9-02 (#1463) priced every cut of it -- a maxiter cap, a cap
+        # at the main run's own nit, polishing only the best-scoring candidates, a
+        # looser polish ftol -- and each moves the shipped plan. The stress gate's
+        # per-scenario CPU budgets police the cost.
         score = float(memoized(res.x, *args))
-        if np.isfinite(score) and score < best_score:
-            best, best_score = res, score
-    if best is None:
+        if np.isfinite(score):
+            ended.append((score, res))
+    if not ended:
         raise last_error or ValueError("all starting points failed")
+    ended.sort(key=lambda end: end[0])
+    best = ended[0][1]
+    best.ends = np.array(_unique_starts([np.asarray(res.x, dtype=float) for _, res in ended]))
     return best
 
 
@@ -2919,6 +2919,8 @@ class OptimizationConfig:
     #: The averaged peaks fall on different days (#1512): a plan day
     #: contributes its highest window only.
     peak_distinct_days: bool = True
+    #: Today's already-billed (ordinal, kW) peak under distinct_days (#4663).
+    peak_today: tuple[int, float] | None = None
     #: Whole-house load excluding the heat pump, per step, in kW.
     baseline_load_kw: Any = None
 
@@ -4439,6 +4441,7 @@ class HeatPumpOptimizer:
             offset_steps=offset,
             window_factors=self._peak_window_factors(n_steps, dt, start_time, offset),
             **self._peak_day_kwargs(n_steps, dt, start_time, offset),
+            today_peak=cfg.peak_today,
         )
 
     def _peak_window_factors(
@@ -4939,10 +4942,14 @@ class HeatPumpOptimizer:
         existing_info = result.predictive_info if result.predictive_info else {}
         result.predictive_info = {**forecast_analysis, **existing_info}
 
-        self._publish_breach_reports(
+        room_gaps = self._publish_breach_reports(
             result, power_caps_extra, space_blocked, dhw_blocked, n_steps,
             temp_min_bounds, off_steps, quiet_actions,
         )
+        tank_gaps = None if self._dhw_requirement is None or not result.dhw_temp_trajectory else hot_water_gaps(
+            self._dhw_requirement, result.dhw_temp_trajectory)
+        plan_breach.publish_causes(result, room_gaps, tank_gaps, plan_breach.Limits(
+            power_caps_extra, limits.power_caps_reasons, limits.off_steps, self.model.params.max_electrical_power, _duty_floor(self)))
         return result
 
     def _warm_start_starts(self, n_steps: int) -> tuple[np.ndarray, ...] | None:
@@ -5122,18 +5129,14 @@ class HeatPumpOptimizer:
         temp_min_bounds: np.ndarray,
         off_steps: np.ndarray | None = None,
         quiet_actions: np.ndarray | None = None,
-    ) -> None:
-        """Publish the cap and mode-block breach figures onto ``result``.
+    ) -> np.ndarray | None:
+        """Publish the cap and mode-block breach figures onto ``result``; the room's per-step gaps, K, when judged.
 
-        Runs once, after the solve, so nothing here is in a per-solve hot
-        loop. Each key is added only when its cap or block is actually in
-        force, which is what leaves an ordinary install — and every golden
-        fixture — with byte-identical ``predictive_info``. A quiet Off
-        window (#1910) reports through the same space figure — its floor
-        shortfall is the price the plan knowingly paid for the window — and
-        carries the resolved per-step quiet actions beside it, for the plan
-        sensor to draw.
+        Runs once, after the solve. Each key is added only when its cap or block is in force,
+        so an ordinary install's ``predictive_info`` stays byte-identical. A quiet Off window
+        (#1910) reports through the same space figure and carries its per-step actions beside it.
         """
+        gaps = None
         if power_caps_extra is not None or space_blocked or _padded_mask(off_steps, n_steps) is not None:
             trajectory = np.asarray(
                 result.sensor_trajectory(self.model.params.two_zone_enabled),
@@ -5146,26 +5149,21 @@ class HeatPumpOptimizer:
             # would miss a breach at the horizon's edge.
             planned = trajectory[1:] if trajectory.size > n_steps else trajectory
             steps = min(planned.size, temp_min_bounds.size)
-            breach = float(np.max(temp_min_bounds[:steps] - planned[:steps], initial=0.0))
-            result.predictive_info["power_cap_breach_c"] = round(breach, 3)
+            gaps = temp_min_bounds[:steps] - planned[:steps]
+            result.predictive_info["power_cap_breach_c"] = round(float(np.max(gaps, initial=0.0)), 3)
 
-        # v5.3.0: the mode block, published rather than merely recorded.
-        # Added only when a channel is actually blocked, so an install with
-        # no mode entity — every golden fixture, and the overwhelming
-        # majority of installs — sees byte-identical predictive_info.
+        # The mode block, published only when a channel is actually blocked.
         if space_blocked:
             result.predictive_info["mode_blocked_space"] = True
         if dhw_blocked:
             result.predictive_info["mode_blocked_dhw"] = True
-            # The DHW analogue of ``power_cap_breach_c``, which is space-only:
-            # without it a hot-water block leaves no number anywhere saying
-            # how badly the tank fell short, and "the tank went cold and the
-            # plan never said so" is the same failure the space figure exists
-            # to prevent (``_dhw_shortfall_k``).
+            # The DHW analogue of ``power_cap_breach_c``, which is space-only;
+            # a cap or an Off window adds it in ``plan_breach.publish_causes``.
             shortfall = _dhw_shortfall_k(self._dhw_requirement, result.dhw_temp_trajectory)
             result.predictive_info["dhw_floor_breach_c"] = round(shortfall, 3)
 
         _publish_quiet_actions(result, quiet_actions, n_steps)
+        return gaps
 
     def _solve_space(
         self,
@@ -5361,7 +5359,7 @@ class HeatPumpOptimizer:
             cop_i = self.model.marginal_cop(
                 float(outdoor_temps[i]),
                 "buffer",
-                store_temp=self.model.params.buffer_max_temp,
+                store_temp=self.model.params.buffer_charge_max_c,
                 humidity=_step_humidity(humidity, int(i)),
             )
             allowed = float(schedule[i]) + added_power_for_heat_per_cop_kw(
@@ -5749,7 +5747,7 @@ class HeatPumpOptimizer:
             # The start-blind descent can out-rank the off plan (D0-s3-02).
             optimal_power = _commit_runs(
                 self, h, (bounds, objective, objective_batch, None),
-                [np.asarray(result.x, dtype=float), _lower_bound_start(bounds)], None, 200,
+                [_committed_ends(self, result), _lower_bound_start(bounds)], None, 200,
             )[0]
             status = _solver_status(result, descent, initial_power)
         except Exception as e:
@@ -6203,7 +6201,7 @@ class HeatPumpOptimizer:
         """The tank temperature the pump can still charge past, °C.
 
         The bound the solve actually operates under. The simulation's clamp
-        sits at ``buffer_max_temp``, but the tank only rises while the pump's
+        sits at ``buffer_charge_max_c``, but the tank only rises while the pump's
         thermal output at the tank's own flow temperature exceeds the house's
         standing draw plus the tank's standby loss — and the flow-derated COP
         falls as the tank warms, so in cold weather that balance closes below
@@ -6213,7 +6211,7 @@ class HeatPumpOptimizer:
         there (every mild-weather case, where this changes nothing).
         """
         p = self.model.params
-        hi = float(p.buffer_max_temp)
+        hi = float(p.buffer_charge_max_c)
         # Below the flow reference no derate applies and the tank is just the
         # hydronic loop; heat down there is always chargeable.
         lo = max(20.0, float(p.cop_flow_reference_temp))

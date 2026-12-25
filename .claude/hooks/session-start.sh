@@ -86,6 +86,13 @@ toolchain() { # the `toolchain:` line; a cloud seat is one with $HPO_PREFIX/venv
   echo "REFUSE -- the environment's variables are unset and no CLAUDE_ENV_FILE took them; start each Bash call with: eval \"\$(bash .claude/hooks/session-start.sh --env-lines)\""
 }
 
+push_guard() { # installs git's pre-push hook; a line only when it could not, as when the clone has a hook of its own
+  local why
+  [ -z "${HPO_SELFTEST_NO_GUARD:-}" ] && [ -f tools/audit/seat/content_guard.py ] || return 0
+  why=$(python3 -I tools/audit/seat/content_guard.py --install 2>&1 >/dev/null </dev/null) \
+    || printf 'push guard:     NOT INSTALLED -- %s; a push from this clone is not read\n' "$(printf '%s' "$why" | tail -1)"
+}
+
 report() {
   local shallow driver branch base behind merges tip
   shallow=$(git rev-parse --is-shallow-repository 2>/dev/null || echo unknown)
@@ -102,6 +109,9 @@ report() {
   if [ -z "$(git config --get merge.ledgermerge.driver 2>/dev/null)" ]; then
     python3 tools/merge/ledger_merge.py --install >/dev/null 2>&1
   fi
+  # The pre-push hook: a push typed by hand, in a cloud seat or here, is read before it leaves
+  # (tools/audit/seat/content_guard.py). Per-clone like the drivers, so no clone has it until this runs.
+  # push_guard says so when the clone keeps a hook of its own.
   base=$(git merge-base origin/main HEAD 2>/dev/null)
   behind=$(git rev-list --count HEAD..origin/main 2>/dev/null)
   merges=$(git rev-list --count --first-parent HEAD..origin/main 2>/dev/null)
@@ -119,6 +129,7 @@ report() {
   printf 'origin/main at: %s\n' \
     "${tip:-UNKNOWN -- origin/main does not resolve; git fetch origin main}"
   printf 'claim driver:   %s\n' "${driver:-MISSING -- python3 tests/env_drift.py --install-merge-driver}"
+  push_guard
   printf 'toolchain:      %s\n' "$(toolchain)"
 }
 
@@ -154,6 +165,9 @@ if [ "${1:-}" = "--self-test" ]; then
   # `GIT_TEST_DATE_NOW` is git's own pin, inherited by every `bash "$0"` below.
   # A caller's pin stands, so a test can drive a ticking clock through it.
   : "${GIT_TEST_DATE_NOW:=$(date +%s)}"; export GIT_TEST_DATE_NOW
+  # Every report below runs in this clone, whose hooks its linked worktrees share: the guard is installed in a throwaway one only.
+  export HPO_SELFTEST_NO_GUARD=1
+  own=$(git rev-parse --git-path hooks/pre-push); own_was=$(cksum "$own" 2>/dev/null)
   out=$(report)
   pass=0; fail=0
   st() { if printf '%s' "$out" | grep -E "$1" >/dev/null; then pass=$((pass+1)); printf '  ok   %s\n' "$2"
@@ -203,6 +217,17 @@ if [ "${1:-}" = "--self-test" ]; then
   else
     fail=$((fail+1)); printf '  FAIL %s\n' "the claimnotes merge driver is configured after a run"
   fi
+  # A clone whose pre-push hook is somebody else's gets no guard, and is told so.
+  . tests/throwaway_git.sh; T=$(mktemp -d); throwaway_git_init "$T" -q; mkdir -p "$T/tools/audit/seat"; cp tools/audit/seat/{content_guard,ref_privacy}.py "$T/tools/audit/seat/"
+  (cd "$T" && unset HPO_SELFTEST_NO_GUARD && report >/dev/null 2>&1)
+  if grep -q 'content_guard.py --install' "$T/.git/hooks/pre-push" 2>/dev/null; then pass=$((pass+1)); printf '  ok   %s\n' "the pre-push content guard is installed after a run"
+  else fail=$((fail+1)); printf '  FAIL %s\n' "the pre-push content guard is installed after a run"; fi
+  told() { (cd "$T" && unset HPO_SELFTEST_NO_GUARD && push_guard); }
+  if [ -z "$(told)" ] && [ -x "$T/.git/hooks/pre-push" ]; then pass=$((pass+1)); printf '  ok   %s\n' "a guard that installs says nothing (null control)"
+  else fail=$((fail+1)); printf '  FAIL %s\n' "a guard that installs says nothing (null control)"; fi
+  printf '#!/bin/sh\nexit 0\n' > "$T/.git/hooks/pre-push"
+  ans "$(told)" "push guard:     NOT INSTALLED -- content_guard: REFUSE: pre-push exists" "a pre-push hook of somebody else's is reported, with the installer's reason"
+  rm -rf "$T"
   # THE ROLE PACK (tools/policy/role_pack.py). Unset, the hook prints exactly
   # what it printed before the pack existed: the same run with the variable
   # set must be that output plus one `role pack:` line, and nothing else.
@@ -219,6 +244,8 @@ role pack:      " "set, the output is the unset output plus one role pack line"
   ans "$(python3 -I tools/policy/role_pack.py check fixer --pack "$P" 2>&1 | head -1)" "ok   fixer:" "the pack the line names checks clean as the fixer's"
   ans "$(HPO_SEAT_ROLE=planner bash "$0" </dev/null | tail -1)" "role pack:      REFUSE -- " "an unknown role prints a REFUSE line and still starts"
   ans "$(python3 -I tools/policy/role_pack.py --self-test 2>&1 | tail -1 | sed -n 's/^[1-9][0-9]* passed, \([0-9]*\) failed$/\1/p')" "0" "role_pack.py's self-test passes: every role clean, every rule's mutant refused"
+  if [ "$(cksum "$own" 2>/dev/null)" = "$own_was" ]; then pass=$((pass+1)); printf '  ok   %s\n' "this clone's own pre-push hook is as it was"
+  else fail=$((fail+1)); printf '  FAIL %s\n' "this clone's own pre-push hook is as it was"; fi
   printf '\n%s passed, %s failed\n' "$pass" "$fail"
   [ "$fail" -eq 0 ] || exit 2
   exit 0

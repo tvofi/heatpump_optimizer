@@ -1030,7 +1030,7 @@ _CR_SILENT_SEAMS = [  # D1-s3-07's seven, and the evidence fallbacks D1-s3-07's 
     ("coordinator.py", "of"), ("diagnostics.py", "_coordinator_snapshot"),
     ("diagnostics.py", "_never_breaks"), ("optimizer.py", "_lbfgsb_restart"),
     ("coordinator.py", "_stored_fuse_advisor"), ("coordinator.py", "_track_curve_comfort"),
-    ("coordinator.py", "_raise_cop_issue"), ("optimizer.py", "_solver_status"),
+    ("optimizer.py", "_solver_status"),
     ("config_flow.py", "_omit_unstored_computed"),
     ("config_flow.py", "_prefilled_values"), ("diagnosis.py", "attribute"),
 ]
@@ -3830,9 +3830,12 @@ R.check(
     "wording and the day's selector token (#1910, #3798)",
     _tk_got == _tk_want, f"got {_tk_got!r} want {_tk_want!r}",
 )
-# Its sibling row: the same off window over a hot-water window the call sets.
+# Its sibling row: the same off window over a hot-water window the call sets, on an entry
+# with hot water. Without it the entry keeps no windows, so there is nothing to overlap.
+_tk_stored, _tk_entry.options = _tk_entry.options, {**_tk_entry.options, "dhw_enabled": True}
 _tk_got = _tk_refusal("apply_schedule", {
     "dhw_windows": "We 06:00-08:30", "quiet_off_windows": "We 07:00-09:00"})
+_tk_entry.options = _tk_stored
 _tk_want = ("quiet_windows_overlap_hot_water",
             {"window": "07:00-09:00", "other": "06:00-08:30", "day": "We"})
 R.check(
@@ -4075,7 +4078,7 @@ try:
     for _t_wood, _t_call, _t_want in _t4453_cases:
         _t_entry = _CrEntry(data={**_t4453_base, "wood_furnace_enabled": _t_wood}, options={})
         _t_written = []
-        _t_hass = _CrNS(config_entries=_CrNS(
+        _t_hass = _CrNS(config=_CrNS(language="en"), config_entries=_CrNS(
             async_update_entry=lambda entry, options, _w=_t_written: _w.append(dict(options))))
         _cr_svc._loaded_entries = lambda hass, target_entry=None, _e=_t_entry: [_e]
         try:
@@ -4152,7 +4155,7 @@ for _t_data, _t_call in (
     (_t4453_two_tank, {}),
 ):
     _t_wrote = []
-    _t_hass = _CrNS(config_entries=_CrNS(async_update_entry=lambda e, options, _w=_t_wrote: _w.append(options)))
+    _t_hass = _CrNS(config=_CrNS(language="en"), config_entries=_CrNS(async_update_entry=lambda e, options, _w=_t_wrote: _w.append(options)))
     _cr_svc._loaded_entries = lambda hass, target_entry=None, _e=_CrEntry(data=_t_data, options={}): [_e]
     try:
         _cr_aio.run(_cr_svc.handle_apply_topology(_t_hass, _CrNS(data=_t_call)))
@@ -5679,7 +5682,7 @@ def _r11_scen_surface_accounting() -> None:
         _c.CONF_SCENARIO_ENTITY: "sensor.nw_se3",
         _c.CONF_SCENARIO_CURRENCY_FACTOR: 11.0,
     })
-    _p_ext, _st_ext = _ss.resolve_live_price(_cfg_ext, "SEK", 1.2, _ext_state, 1.25, 0.10, _now)
+    _p_ext, _st_ext = _ss.resolve_live_price(_cfg_ext, "SEK", 1.2, _ext_state, 1.25, 0.10, _now, owner=None)
     R.check(
         "R11-SCEN-1: external 15-min EUR/MWh normalizes first, applies currency_factor before VAT+surcharge",
         _st_ext == "ok" and _p_ext is not None and abs(_p_ext - (0.05 * 11.0 * 1.25 + 0.10)) < 1e-6,
@@ -5692,7 +5695,7 @@ def _r11_scen_surface_accounting() -> None:
         _c.CONF_SCENARIO_ENTITY: "sensor.nw_se3",
         _c.CONF_SCENARIO_CURRENCY_FACTOR: 1.0,
     })
-    _p_mm, _st_mm = _ss.resolve_live_price(_cfg_mismatch, "SEK", 1.2, _ext_state, 1.25, 0.0, _now)
+    _p_mm, _st_mm = _ss.resolve_live_price(_cfg_mismatch, "SEK", 1.2, _ext_state, 1.25, 0.0, _now, owner=None)
     R.check(
         "R11-SCEN-2: currency mismatch with currency_factor=1.0 returns currency_mismatch and None",
         _p_mm is None and _st_mm == "currency_mismatch",
@@ -5700,7 +5703,7 @@ def _r11_scen_surface_accounting() -> None:
     )
 
     _actual_state = FakeState("50.0", attributes={"unit_of_measurement": "EUR/MWh", "hypothetical": False, "today": _rows_15m})
-    _p_na, _st_na = _ss.resolve_live_price(_cfg_ext, "SEK", 1.2, _actual_state, 1.0, 0.0, _now)
+    _p_na, _st_na = _ss.resolve_live_price(_cfg_ext, "SEK", 1.2, _actual_state, 1.0, 0.0, _now, owner=None)
     R.check(
         "R11-SCEN-3: actual (hypothetical=False) external entity is rejected at runtime as entity_unavailable",
         _p_na is None and _st_na == "entity_unavailable",
@@ -6130,6 +6133,7 @@ _r11_scen_surface_lifecycle()
 def _r11_scen_coverage_and_mutants() -> None:
     """Exercise remaining branches and mutant sites across repairs, scenario_offer, scenario_savings."""
     import asyncio as _aio
+    import gc as _gc
     from dataclasses import replace as _replace
     import json as _json
     import math as _math
@@ -6265,6 +6269,7 @@ def _r11_scen_coverage_and_mutants() -> None:
         "SEK",
         1.0,
         _dt(2026, 12, 1, 12, 0, tzinfo=_tz.utc),
+        owner=None,
     )
 
     R.check(
@@ -6379,6 +6384,10 @@ def _r11_scen_coverage_and_mutants() -> None:
     ))
 
     # schedule_backfill + on_ledger_loaded + task cleanup
+    def _keyed_by(hass, entry_id: str) -> list[str]:
+        """The hass.data buckets holding state under ``entry_id``."""
+        return [key for key, held in hass.data.items() if isinstance(held, dict) and entry_id in held]
+
     async def _run_schedule() -> tuple[bool, int]:
         _h_sb = FakeHass()
         _saves: list[int] = []
@@ -6394,29 +6403,43 @@ def _r11_scen_coverage_and_mutants() -> None:
             _tasks_sb.append(t)
             return t
 
+        async def _refresh_sb() -> None:
+            _refs.append(1)
+
         _e_sb.async_create_background_task = _spawn_bg
         _e_sb.async_on_unload = _unload_sb.append
         _so.on_ledger_loaded(
-            _h_sb, _e_sb, _led_sb, lambda: _gf.GridFeeSchedule(), lambda: _saves.append(1)
-        )
-        _so.register_backfill_runtime(_h_sb, _e_sb, _ctx_bf.cfg, _oc_bf, _tm_bf, lambda res: res, lambda: _refs.append(1))
-        _so.on_ledger_loaded(
-            _h_sb, _e_sb, _led_sb, lambda: _gf.GridFeeSchedule(), lambda: _saves.append(1)
+            _h_sb, _e_sb, _led_sb, lambda: _gf.GridFeeSchedule(), lambda: _saves.append(1),
+            opt_config=_oc_bf, thermal_model=_tm_bf, refresh=_refresh_sb,
         )
         _so.on_ledger_loaded(
-            _h_sb, _e_sb, _led_sb, lambda: _gf.GridFeeSchedule(), lambda: _saves.append(1)
+            _h_sb, _e_sb, _led_sb, lambda: _gf.GridFeeSchedule(), lambda: _saves.append(1),
+            opt_config=_oc_bf, thermal_model=_tm_bf, refresh=_refresh_sb,
         )
-        for t in list(_tasks_sb):
+        for t in _tasks_sb:  # the backfill's own refresh joins it as it ends
             try:
                 await t
             except _aio.CancelledError:
                 pass
-        _clean_before_unload = (id(_h_sb), "e_sb") not in _so._BACKFILL_TASKS
-        for cb in _unload_sb:
-            cb()
-        return _clean_before_unload and "e_sb" not in _h_sb.data.get(_so._RUNTIME_KEY, {}), len(_saves)
+        _done_clean = _e_sb not in _so._BACKFILL_TASKS
+        # A superseded backfill's end leaves the row of the one that replaced it.
+        _newer = _aio.get_running_loop().create_future()
+        _so._BACKFILL_TASKS[_e_sb] = _newer
+        await _so.async_backfill_entry(
+            hass=_h_sb, entry=_e_sb, ledger=_led_sb, utc_now=_ts_now, on_save=lambda: None, on_refresh=lambda: None,
+            ctx=_ss.BackfillContext(cfg=_ECfg.from_mapping({}), schedule=_sched_bf, opt_config=_oc_bf, thermal_model=_tm_bf))
+        R.check("a superseded backfill leaves the newer one's row (#4469)", _so._BACKFILL_TASKS.pop(_e_sb, None) is _newer)
+        # #4469: the running task is the entry's own, and nothing of it is in hass.data.
+        return _done_clean and _unload_sb == [] and not _keyed_by(_h_sb, "e_sb") and _refs == [1], len(_saves)
 
     _task_cleaned, _save_count = _aio.run(_run_schedule())
+    # A backfill cancelled before it ran never clears itself; its row leaves with its entry.
+    _e_gone = FakeEntry(entry_id="e_gone")
+    _so._BACKFILL_TASKS[_e_gone] = _aio.Future(loop=_aio.new_event_loop())
+    del _e_gone
+    _gc.collect()
+    R.check("a backfill row does not outlive its entry (#4469)",
+            "e_gone" not in {e.entry_id for e in _so._BACKFILL_TASKS})
 
     # ConfigFlow + OptionsFlow scenario_savings + after_user_step + placeholder + pending
     _ha_storage._DISK.clear()
@@ -6424,7 +6447,7 @@ def _r11_scen_coverage_and_mutants() -> None:
     _er_fl = _er.async_get(_h_fl)
     _er_fl.add("sensor.nw_diag", unique_id="nw_diag", config_entry_id="nw", platform="nuclear_whatif", entity_category="diagnostic")
     _er_fl.add("sensor.nw_eur", unique_id="nw_eur", config_entry_id="nw", platform="nuclear_whatif")
-    _h_fl.states.set("sensor.nw_eur", FakeState("20", attributes={"unit_of_measurement": "EUR/MWh", "hypothetical": True}))
+    _h_fl.states.set("sensor.nw_eur", FakeState("20", attributes={"unit_of_measurement": "EUR/MWh", "hypothetical": True, "today": [{"start": "2026-12-01T00:00:00+00:00", "value": 20.0}]}))
 
     _h_fl.config.components.add("nuclear_whatif")
     _err_excl_sel = _so.validate_entity_selection(_h_fl, "sensor.nw_diag", _c.SCENARIO_SOURCE_EXTERNAL, "SEK", 1.0)
@@ -6432,7 +6455,7 @@ def _r11_scen_coverage_and_mutants() -> None:
     _sel_tpl_ent = _so.entity_selector(_h_fl, {_c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_TEMPLATE})
     _err_off_val = _so.validate_scenario_input(_h_fl, {_c.CONF_SCENARIO_SAVINGS_ENABLED: False}, {})
     _err_ext_ok = _so.validate_scenario_input(_h_fl, {_c.CONF_SCENARIO_SAVINGS_ENABLED: True, _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_EXTERNAL, _c.CONF_SCENARIO_ENTITY: "sensor.nw_eur", _c.CONF_SCENARIO_CURRENCY_FACTOR: 11.4}, {})
-    _pend_field = _so.pending_scenario_field(_h_fl, _ECfg.from_mapping({_c.CONF_SCENARIO_SAVINGS_ENABLED: True, _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_TEMPLATE, _c.CONF_SCENARIO_TEMPLATE: _c.SCENARIO_TEMPLATE_SCALED, _c.CONF_SCENARIO_SCALE: 1.0, _c.CONF_SCENARIO_OFFSET: 0.25}), 2.0, _ts_now)
+    _pend_field = _so.pending_scenario_field(_h_fl, _ECfg.from_mapping({_c.CONF_SCENARIO_SAVINGS_ENABLED: True, _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_TEMPLATE, _c.CONF_SCENARIO_TEMPLATE: _c.SCENARIO_TEMPLATE_SCALED, _c.CONF_SCENARIO_SCALE: 1.0, _c.CONF_SCENARIO_OFFSET: 0.25}), 2.0, _ts_now, owner=None)
 
     _cf_flow = _cf.HeatPumpOptimizerConfigFlow()
     _cf_flow.hass = _h_fl
@@ -6512,7 +6535,7 @@ def _r11_scen_coverage_and_mutants() -> None:
     _get_orig = _h_fl.states.get
     _h_fl.states.get = lambda eid, *a: (_reads_dis.append(eid), _get_orig(eid, *a))[1]
     try:
-        _pend_dis = _so.pending_scenario_field(_h_fl, _cfg_dis_ext, 2.0, _ts_now)
+        _pend_dis = _so.pending_scenario_field(_h_fl, _cfg_dis_ext, 2.0, _ts_now, owner=None)
     finally:
         del _h_fl.states.get
     _h_dis = FakeHass()
@@ -6521,21 +6544,22 @@ def _r11_scen_coverage_and_mutants() -> None:
     _e_dis = FakeEntry(entry_id="e_dis", data={"tibber_token": "t", "weather_entity": "weather.home"}, options={_c.CONF_SCENARIO_SAVINGS_ENABLED: False})
     _e_dis.async_on_unload = _unload_dis.append
     _e_dis.async_create_background_task = lambda _h, coro, name="": (_spawn_dis.append(name), coro.close())[1]
-    _so.register_backfill_runtime(_h_dis, _e_dis, _cfg_dis_ext, _oc_bf, _tm_bf, lambda res: res, lambda: None)
-    _rt_dis = dict(_h_dis.data.get(_so._RUNTIME_KEY, {}))
-    _unload_n_dis = len(_unload_dis)
-    # A runtime left registered under an enabled config must not start a backfill for an entry now disabled.
-    _so.register_backfill_runtime(_h_dis, _e_dis, _ctx_bf.cfg, _oc_bf, _tm_bf, lambda res: res, lambda: None)
     _led_dis = _led.MonthlyLedger()
     _led_dis.add(_ts_now, "savings_baseline", kwh=1.0, sek=1.0)
     _led_dis_before = _json.dumps(_led_dis.months, sort_keys=True, default=str)
-    _so.on_ledger_loaded(_h_dis, _e_dis, _led_dis, lambda: _gf.GridFeeSchedule(), lambda: None)
+
+    async def _never_refreshed() -> None:
+        _spawn_dis.append("refresh")
+
+    _so.on_ledger_loaded(
+        _h_dis, _e_dis, _led_dis, lambda: _gf.GridFeeSchedule(), lambda: None,
+        opt_config=_oc_bf, thermal_model=_tm_bf, refresh=_never_refreshed)
     R.check(
-        "R11-SCEN-OFF-1: offer declined reads zero scenario states, registers no backfill runtime and spawns no backfill",
+        "R11-SCEN-OFF-1: offer declined reads zero scenario states, holds nothing for the entry and spawns no backfill",
         _pend_dis == {} and _reads_dis == []
-        and _rt_dis == {} and _unload_n_dis == 0
+        and not _keyed_by(_h_dis, "e_dis") and _unload_dis == []
         and _spawn_dis == [] and _json.dumps(_led_dis.months, sort_keys=True, default=str) == _led_dis_before,
-        f"pend={_pend_dis!r} reads={_reads_dis!r} rt={sorted(_rt_dis)!r} unload={_unload_n_dis} spawn={_spawn_dis!r}",
+        f"pend={_pend_dis!r} reads={_reads_dis!r} held={_keyed_by(_h_dis, "e_dis")!r} unload={_unload_dis!r} spawn={_spawn_dis!r}",
     )
 
     # -- scenario_savings.py uncovered branches ------------------------------
@@ -6549,17 +6573,17 @@ def _r11_scen_coverage_and_mutants() -> None:
     _led_ss = _led.MonthlyLedger()
     _ss.clear_scenario_month(_led_ss, "1999-01")
 
-    _live_off = _ss.resolve_live_price(_cfg_off, "SEK", 1.0, None, 1.0, 0.0, _ts_now)
-    _live_sc_none = _ss.resolve_live_price(_cfg_scl, "SEK", None, None, 1.0, 0.0, _ts_now)
-    _live_sc_val = _ss.resolve_live_price(_cfg_scl, "SEK", 2.0, None, 1.0, 0.0, _ts_now)
+    _live_off = _ss.resolve_live_price(_cfg_off, "SEK", 1.0, None, 1.0, 0.0, _ts_now, owner=None)
+    _live_sc_none = _ss.resolve_live_price(_cfg_scl, "SEK", None, None, 1.0, 0.0, _ts_now, owner=None)
+    _live_sc_val = _ss.resolve_live_price(_cfg_scl, "SEK", 2.0, None, 1.0, 0.0, _ts_now, owner=None)
     _live_tpl_ent = _ss._resolve_template_price(_cfg_ent, 2.0)
-    _live_none_st = _ss.resolve_live_price(_cfg_ent, "SEK", 2.0, None, 1.0, 0.0, _ts_now)
-    _live_unavail = _ss.resolve_live_price(_cfg_ent, "SEK", 2.0, FakeState("unavailable", attributes={}), 1.0, 0.0, _ts_now)
-    _live_empty_attr = _ss.resolve_live_price(_cfg_ent, "SEK", 2.0, FakeState("10", attributes={}), 1.0, 0.0, _ts_now)
-    _live_bad_rows = _ss.resolve_live_price(_cfg_ent, "SEK", 2.0, FakeState("10", attributes={"today": [{"bad": 1}]}), 1.0, 0.0, _ts_now)
-    _live_bad_fac = _ss.resolve_live_price(_cfg_badf, "SEK", 2.0, FakeState("10", attributes={"today": [{"start": "2026-12-10T12:00:00+00:00", "value": 1.0}]}), 1.0, 0.0, _ts_now)
-    _live_bad_ts = _ss.resolve_live_price(_cfg_ent, "SEK", 2.0, FakeState("10", attributes={"today": [{"start": "not-iso", "value": 1.0}]}), 1.0, 0.0, _ts_now)
-    _live_oob = _ss.resolve_live_price(_cfg_ent, "SEK", 2.0, FakeState("10", attributes={"today": [{"start": "2020-01-01T00:00:00+00:00", "value": 1.0}]}), 1.0, 0.0, _ts_now)
+    _live_none_st = _ss.resolve_live_price(_cfg_ent, "SEK", 2.0, None, 1.0, 0.0, _ts_now, owner=None)
+    _live_unavail = _ss.resolve_live_price(_cfg_ent, "SEK", 2.0, FakeState("unavailable", attributes={}), 1.0, 0.0, _ts_now, owner=None)
+    _live_empty_attr = _ss.resolve_live_price(_cfg_ent, "SEK", 2.0, FakeState("10", attributes={}), 1.0, 0.0, _ts_now, owner=None)
+    _live_bad_rows = _ss.resolve_live_price(_cfg_ent, "SEK", 2.0, FakeState("10", attributes={"today": [{"bad": 1}]}), 1.0, 0.0, _ts_now, owner=None)
+    _live_bad_fac = _ss.resolve_live_price(_cfg_badf, "SEK", 2.0, FakeState("10", attributes={"today": [{"start": "2026-12-10T12:00:00+00:00", "value": 1.0}]}), 1.0, 0.0, _ts_now, owner=None)
+    _live_bad_ts = _ss.resolve_live_price(_cfg_ent, "SEK", 2.0, FakeState("10", attributes={"today": [{"start": "not-iso", "value": 1.0}]}), 1.0, 0.0, _ts_now, owner=None)
+    _live_oob = _ss.resolve_live_price(_cfg_ent, "SEK", 2.0, FakeState("10", attributes={"today": [{"start": "2020-01-01T00:00:00+00:00", "value": 1.0}]}), 1.0, 0.0, _ts_now, owner=None)
 
     # prepare_open_month + book_interval guards
     _led_open = _led.MonthlyLedger()
@@ -6716,7 +6740,7 @@ def _r11_scen_ext_placeholder_cov():
         _of_clean.hass = _h_clean
         _ph = {name: dict(_aio.run(flow.async_step_scenario_savings(None)).get("description_placeholders") or {})
                for name, flow in (("config", _cf_clean), ("options", _of_clean))}
-        _h_clean.states.set("sensor.nw_scen", FakeState("1.0", attributes={"hypothetical": True, "unit_of_measurement": "SEK/kWh"}))
+        _h_clean.states.set("sensor.nw_scen", FakeState("1.0", attributes={"hypothetical": True, "unit_of_measurement": "SEK/kWh", "today": [{"start": "2026-12-01T00:00:00+00:00", "value": 1.0}]}))
         _flow = _rep.ScenarioExternalOfferRepairFlow()
         _flow.hass = _h_clean
         _flow.data = None
@@ -6827,7 +6851,7 @@ def _r12_scen_seam_and_pins():
                 _h_g = FakeHass({"sensor.sc": FakeState("1.0", attributes={"unit_of_measurement": _u, "raw_today": _rows24})})
                 _cfg_g = _EC.from_mapping({_c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_EXTERNAL, _c.CONF_SCENARIO_CURRENCY_FACTOR: _f})
                 _v1 = _c.CONF_SCENARIO_CURRENCY_FACTOR in _so.validate_entity_selection(_h_g, "sensor.sc", _c.SCENARIO_SOURCE_TEMPLATE, "SEK", _f)
-                _v2 = _ss._entity_price_check({"unit_of_measurement": _u, "raw_today": _rows24}, None, "SEK", _cfg_g)[1] == "currency_mismatch"
+                _v2 = _ss._entity_price_check({"unit_of_measurement": _u, "raw_today": _rows24}, None, "SEK", _cfg_g, owner=None)[1] == "currency_mismatch"
                 _v3 = _ss._hourly_entity_status(_cfg_g, {"scenario_currency": _dc(_u, {})}, "SEK") == "currency_mismatch"
                 _vw = _mm_fn(_dc(_u, {}), "SEK", _f)
                 if not (_v1 == _v2 == _v3 == _vw):
@@ -6836,7 +6860,7 @@ def _r12_scen_seam_and_pins():
     _base_cfg_bf = _EC.from_mapping({_c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_EXTERNAL})
     for _bf in (0.0, -1.0, float("nan"), float("inf")):
         _cfg_bf_f = _replace(_base_cfg_bf, scenario_currency_factor=_bf)
-        _s1 = _ss._entity_price_check({"unit_of_measurement": "EUR/kWh", "raw_today": _rows24}, None, "SEK", _cfg_bf_f)[1]
+        _s1 = _ss._entity_price_check({"unit_of_measurement": "EUR/kWh", "raw_today": _rows24}, None, "SEK", _cfg_bf_f, owner=None)[1]
         _s2 = _ss._hourly_entity_status(_cfg_bf_f, {"scenario_currency": "EUR"}, "SEK")
         if _s1 != "entity_unavailable" or _s2 != "entity_unavailable":
             _bad_factors_ok = False
@@ -6877,18 +6901,18 @@ def _r12_scen_seam_and_pins():
     _ss.clear_scenario_month(_led_clr, "2026-10")
 
     # _entity_price_check, _resolve_template_price, _resolve_entity_price
-    _ep_none = _ss._entity_price_check(None, None, "SEK", _cfg_ext)
-    _ep_empty = _ss._entity_price_check({}, None, "SEK", _cfg_ext)
+    _ep_none = _ss._entity_price_check(None, None, "SEK", _cfg_ext, owner=None)
+    _ep_empty = _ss._entity_price_check({}, None, "SEK", _cfg_ext, owner=None)
     _tp_zero = _ss._resolve_template_price(_cfg_flat_z := _replace(_cfg_flat, scenario_flat_price=0.0), 1.0)
     _tp_neg = _ss._resolve_template_price(_replace(_cfg_flat, scenario_flat_price=-0.01), 1.0)
     _tp_nan = _ss._resolve_template_price(_replace(_cfg_flat, scenario_flat_price=float("nan")), 1.0)
     _st_unk_attrs = FakeState("unknown", attributes={"unit_of_measurement": "SEK/kWh", "today": [{"start": _now.isoformat(), "value": 2.0}]})
     _st_unk_empty = FakeState("unknown", attributes={})
     _st_bad_ts = FakeState("1.0", attributes={"unit_of_measurement": "SEK/kWh", "today": [{"start": "nope", "value": 2.0}]})
-    _re_none = _ss._resolve_entity_price(_cfg_ent, "SEK", None, 1.0, 0.0, _now)
-    _re_unk_e = _ss._resolve_entity_price(_cfg_ent, "SEK", _st_unk_empty, 1.0, 0.0, _now)
-    _re_unk_a = _ss._resolve_entity_price(_cfg_ent, "SEK", _st_unk_attrs, 1.0, 0.0, _now)
-    _re_badts = _ss._resolve_entity_price(_cfg_ent, "SEK", _st_bad_ts, 1.0, 0.0, _now)
+    _re_none = _ss._resolve_entity_price(_cfg_ent, "SEK", None, 1.0, 0.0, _now, owner=None)
+    _re_unk_e = _ss._resolve_entity_price(_cfg_ent, "SEK", _st_unk_empty, 1.0, 0.0, _now, owner=None)
+    _re_unk_a = _ss._resolve_entity_price(_cfg_ent, "SEK", _st_unk_attrs, 1.0, 0.0, _now, owner=None)
+    _re_badts = _ss._resolve_entity_price(_cfg_ent, "SEK", _st_bad_ts, 1.0, 0.0, _now, owner=None)
 
     # prepare_open_month + _prepare_booking_month + book_interval gates
     _led_po = _led.MonthlyLedger()
@@ -7194,7 +7218,7 @@ def _r12_scen_seam_and_pins():
     _of_offer_kept = _ha_storage._DISK.get(f"{_c.DOMAIN}_scenario_offer")
     _live_tpl_s = _so.entry_live_scenario_state(
         FakeHass({"sensor.alt": FakeState("3.0", attributes={"unit_of_measurement": "SEK/kWh", "today": [{"start": _now.isoformat(), "value": 3.0}]})}),
-        _cfg_ent, "SEK", 1.0, _now,
+        _cfg_ent, "SEK", 1.0, _now, owner=None,
     )
 
     R.check(
@@ -7870,7 +7894,7 @@ def _tc_apply(layout, extra, options=None):
                                      "wood_furnace_enabled": True, "wood_tank_top_entity": "sensor.wt"},
                 options=dict(options or {}))
     written = []
-    hass = _Ns(config_entries=_Ns(async_update_entry=lambda e, options: written.append(dict(options))))
+    hass = _Ns(config=_Ns(language="en"), config_entries=_Ns(async_update_entry=lambda e, options: written.append(dict(options))))
     saved = _svc._loaded_entries
     _svc._loaded_entries = lambda h, target_entry=None: [entry]
     try:
@@ -8047,6 +8071,306 @@ R.check(
     f"at={_kt_n_at!r} in={_kt_n_in!r}",
 )
 
+R.section("#4502: a refused scenario price row warns once while it lasts, not once per read")
+import logging as _spl_logging  # noqa: E402
+from heatpump_optimizer import log_latch as _spl_ll  # noqa: E402
+from heatpump_optimizer import scenario_offer as _spl_so  # noqa: E402
+from heatpump_optimizer.entry_config import EntryConfig as _spl_EC  # noqa: E402
+from heatpump_optimizer.ledger import MonthlyLedger as _spl_ML  # noqa: E402
+
+_SPL_T0 = datetime(2026, 12, 20, 0, 0, tzinfo=timezone.utc)
+
+
+class _SplOwner:
+    """A weak-referenceable stand-in for the config entry, which owns the latch."""
+
+
+class _SplCap(_spl_logging.Handler):
+    def __init__(self):
+        super().__init__(_spl_logging.INFO)
+        self.levels = []
+
+    def emit(self, record):
+        self.levels.append(record.levelname)
+
+
+def _spl_cycles(rows, factor=1.0, main_feed_held=False):
+    """Per cycle, the records the two scenario reads of one update write. ``rows`` holds each
+    cycle's hour-20 value; the current price is always the plausible 1.0 row's."""
+    hass, owner, cap, out, prices = FakeHass(), _SplOwner(), _SplCap(), [], []
+    cfg = _spl_EC.from_mapping({
+        "scenario_savings_enabled": True, "scenario_source": "external_integration",
+        "scenario_entity": "sensor.scenario", "scenario_currency_factor": factor,
+    })
+    if main_feed_held:
+        _spl_ll.log_held(owner, "implausible_price_rows", True, "main feed")
+    logger, level = _spl_ll._LOGGER, _spl_ll._LOGGER.level
+    logger.addHandler(cap)
+    logger.setLevel(_spl_logging.INFO)
+    try:
+        for i, value in enumerate(rows):
+            now = _SPL_T0 + timedelta(minutes=30 * i)
+            hass.states.set("sensor.scenario", FakeState("1", attributes={
+                "unit_of_measurement": "SEK/kWh",
+                "raw_today": [{"start": (_SPL_T0 + timedelta(hours=h)).isoformat(),
+                               "value": value if h == 20 else 1.0} for h in range(24)],
+            }))
+            cap.levels = []
+            prices.append(_spl_so.pending_scenario_field(hass, cfg, 1.0, now, owner=owner)["scenario_price"])
+            _spl_so.grid_view_bundle(hass, cfg, _spl_ML(), 1.0, now, owner=owner)
+            out.append(cap.levels)
+    finally:
+        logger.removeHandler(cap)
+        logger.setLevel(level)
+    return out, prices, "implausible_price_rows" in _spl_ll._HELD_CONDITIONS.get(owner, {})
+
+
+_SPL_SPELL = [["WARNING"], [], [], ["INFO"], [], ["WARNING"], []]
+# 5000 is refused as published; 900 only after the factor 10; 5000 at factor 0.001 would be plausible once converted.
+_spl_got = {
+    name: _spl_cycles([bad] * 3 + [1.0] * 2 + [bad] * 2, factor)
+    for name, bad, factor in (("published", 5000.0, 1.0), ("converted", 900.0, 10.0), ("published only", 5000.0, 0.001))
+}
+_spl_clean = _spl_cycles([1.0] * 7)
+_spl_main = _spl_cycles([1.0, 5000.0, 1.0], main_feed_held=True)
+R.check(
+    "a refused scenario price row logs one WARNING per spell over repeated cycles, then clears and re-arms (#4502)",
+    all(levels == _SPL_SPELL and prices == [factor] * 7
+        for (levels, prices, _), factor in zip(_spl_got.values(), (1.0, 10.0, 0.001))),
+    f"{_spl_got}",
+)
+R.check(
+    "null control: a clean scenario price series logs nothing, and the scenario never clears the main feed's latch",
+    _spl_clean[0] == [[]] * 7 and _spl_main[2]
+    and _spl_main[0] == [[], ["WARNING"], ["INFO"]],
+    f"clean={_spl_clean} main={_spl_main}",
+)
+
+R.section("D6-s6-01: a plan that must go under a floor says so on its sensor and in one notice per entry")
+
+# One whole coordinator cycle per case, on the verifier's house (v_fuse.py): -15 C, a 16 A x 3 fuse, the house drawing
+# ``house`` kW of its 11 kW. The sensors' attributes and the notice are read where Home Assistant reads them.
+from datetime import datetime as _pb_dt, timedelta as _pb_td, timezone as _pb_tz  # noqa: E402
+from unittest import mock as _pb_mock  # noqa: E402
+
+from harness import FakeEntry as _PbEntry, FakeHass as _PbHass, FakeState as _PbState  # noqa: E402
+from homeassistant.util import dt as _pb_util  # noqa: E402
+
+import heatpump_optimizer as _pb_package  # noqa: E402
+from heatpump_optimizer import sensor as _pb_sensor  # noqa: E402
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _PbCoordinator  # noqa: E402
+
+_PB_NOW = _pb_dt(2026, 2, 3, 5, 0, tzinfo=_pb_tz.utc)
+_PB_FUSE = {"main_fuse_amperes": 16, "main_fuse_phases": 3, "fuse_guard_enabled": True}
+_PB_MODES = ("Heating + DHW", "Heating", "DHW (Hot Water)", "Cooling", "Cooling + DHW")
+
+
+async def _pb_none():
+    return None
+
+
+def _pb_coord(config, hass=None, entry_id="one"):
+    c = _PbCoordinator(hass or _PbHass(), _PbEntry(entry_id=entry_id, data={
+        "tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.i",
+        "outdoor_temp_entity": "sensor.o", "house_power_entity": f"sensor.h_{entry_id}",
+        "heat_pump_power_entity": "sensor.p", **config}))
+    c.entry.title = f"House {entry_id}"
+    c._prices = [{"total": 1.0, "level": "NORMAL", "starts_at": (_PB_NOW + _pb_td(hours=k - 26)).isoformat()}
+                 for k in range(74)]
+    c._weather_forecast = [{"datetime": (_PB_NOW + _pb_td(hours=k)).isoformat(), "temperature": -15.0, "wind_speed": 2.0,
+                            "precipitation": 0.0, "humidity": 80.0} for k in range(48)]
+    c._fetch_tibber_prices = c._fetch_weather_forecast = c._fetch_solar_forecast = _pb_none
+    return c
+
+
+def _pb_cycle(c, house=10.9, mode="Heating + DHW"):
+    """One update cycle: per plan sensor its floor-breach attributes, and the notices ``{id: (text key, placeholders)}``."""
+    for ent, val, unit in (("sensor.i", 20.5, "°C"), ("sensor.o", -15.0, "°C"),
+                           (f"sensor.h_{c.entry.entry_id}", house, "kW"), ("sensor.p", 0.0, "kW")):
+        c.hass.states.set(ent, _PbState(str(val), unit=unit))
+    c.hass.states.set("select.mode", _PbState(mode, attributes={"options": list(_PB_MODES)}))
+    with _pb_mock.patch.object(_pb_util, "now", lambda *a, **k: _PB_NOW), \
+            _pb_mock.patch.object(_pb_util, "utcnow", lambda *a, **k: _PB_NOW):
+        c.data = asyncio.run(c._async_update_data())
+    attrs = [{k: v for k, v in cls(c, c.entry).extra_state_attributes.items() if k.startswith("floor_breach")}
+             for cls in (_pb_sensor.SpaceHeatingPlanSensor, _pb_sensor.DHWHeatingPlanSensor)]
+    return attrs[0], attrs[1], _pb_notices(c.hass)
+
+
+def _pb_notices(hass):
+    return {i[1]: (i[2]["translation_key"], i[2]["translation_placeholders"])
+            for i in getattr(hass, "issues", []) if i[1].startswith("plan_below_")}
+
+
+_pb_one = _pb_coord(_PB_FUSE)
+_pb_space, _pb_dhw, _pb_note = _pb_cycle(_pb_one)
+_pb_miss = _pb_one.data["predictive_info"]["power_cap_breach_c"]
+R.check(
+    "a fuse guard that starves the plan is on the space plan sensor, with its cause, and in one notice (D6-s6-01)",
+    _pb_space.get("floor_breach_causes") == ["idle_fuse"] and _pb_space["floor_breach_c"] > 5.0
+    and abs(_pb_space["floor_breach_c"] - _pb_miss) <= 0.005
+    and _pb_note == {"plan_below_comfort_floor_one": ("plan_below_comfort_floor_idle_fuse", {
+        "name": "House one", "shortfall": f"{_pb_space['floor_breach_c']:.1f}"})},
+    f"sensor {_pb_space}, the solve's own figure {_pb_miss:.2f}, notices {_pb_note}",
+)
+_pb_two = _pb_coord(_PB_FUSE, _pb_one.hass, "two")
+_pb_two_space, _, _pb_both = _pb_cycle(_pb_two, house=3.0)
+R.check(
+    "null control: a second entry whose guard holds every floor raises nothing and leaves the first one's notice",
+    _pb_two_space == {"floor_breach_c": 0.0, "floor_breach_causes": []} and _pb_both == _pb_note,
+    f"second entry {_pb_two_space}, notices {_pb_both}",
+)
+_pb_cycle(_pb_two, house=10.9)
+_pb_raised = _pb_notices(_pb_one.hass)
+_pb_two.entry.runtime_data = _pb_two
+asyncio.run(_pb_package.async_unload_entry(_pb_two.hass, _pb_two.entry))
+R.check(
+    "an entry that unloads clears its own notice and no other's",
+    sorted(_pb_raised) == ["plan_below_comfort_floor_one", "plan_below_comfort_floor_two"]
+    and _pb_notices(_pb_one.hass) == _pb_note, f"raised {sorted(_pb_raised)}, left {_pb_notices(_pb_one.hass)}",
+)
+_pb_off_space, _pb_off_dhw, _pb_off_note = _pb_cycle(_pb_coord({**_PB_FUSE, "fuse_guard_enabled": False}))
+R.check(
+    "null control: with the guard off neither the attribute nor the notice exists",
+    (_pb_off_space, _pb_off_dhw, _pb_off_note) == ({}, {}, {}), f"{_pb_off_space} {_pb_off_dhw} {_pb_off_note}",
+)
+_pb_h_space, _pb_h_dhw, _pb_h_note = _pb_cycle(_pb_coord({"dhw_enabled": True, "heat_pump_mode_entity": "select.mode"}), mode="Heating")
+R.check(
+    "a pump mode that makes no hot water is on the hot-water plan sensor and in its own notice, and names no room",
+    _pb_h_space == {} and _pb_h_dhw.get("floor_breach_causes") == ["pump_mode"] and _pb_h_dhw["floor_breach_c"] > 0.5
+    and {k: v[0] for k, v in _pb_h_note.items()} == {"plan_below_hot_water_floor_one": "plan_below_hot_water_floor_pump_mode"},
+    f"space {_pb_h_space}, hot water {_pb_h_dhw}, notices {_pb_h_note}",
+)
+_pb_q_space, _pb_q_dhw, _pb_q_note = _pb_cycle(_pb_coord({"dhw_enabled": True, "quiet_off_windows": "07:00-23:00"}))
+R.check(
+    "a quiet Off window long enough to cool the house and the tank is named on both sensors and in both notices",
+    _pb_q_space.get("floor_breach_causes") == ["quiet_off"] == _pb_q_dhw.get("floor_breach_causes")
+    and sorted(v[0] for v in _pb_q_note.values()) == ["plan_below_comfort_floor_quiet_off", "plan_below_hot_water_floor_quiet_off"],
+    f"space {_pb_q_space}, hot water {_pb_q_dhw}, notices {_pb_q_note}",
+)
+_pb_c_space, _pb_c_dhw, _pb_c_note = _pb_cycle(_pb_coord({**_PB_FUSE, "compressor_modulation": "on_off"}))
+R.check(
+    "an on/off compressor the fuse holds off is named as the fuse, not as a quiet window",
+    _pb_c_space.get("floor_breach_causes") == ["idle_fuse"], f"{_pb_c_space} {_pb_c_note}",
+)
+_pb_rec = _pb_cycle(_pb_one, house=3.0)
+R.check(
+    "a recovered plan clears the notice and its sensor reads 0",
+    _pb_rec == ({"floor_breach_c": 0.0, "floor_breach_causes": []}, {}, {}), f"{_pb_rec}",
+)
+
+# The last solve's figures outlive it: a mode that does not solve must publish none of them, on either surface.
+from heatpump_optimizer import const as _pb_const  # noqa: E402
+
+_pb_m = _pb_coord({**_PB_FUSE, "dhw_enabled": True})
+_pb_m_seen = {}
+for _pb_mode in _pb_const.OPERATION_MODES:
+    _pb_m._mode = "auto"
+    _pb_m_before = _pb_cycle(_pb_m)
+    with _pb_mock.patch.object(_pb_util, "now", lambda *a, **k: _PB_NOW), \
+            _pb_mock.patch.object(_pb_util, "utcnow", lambda *a, **k: _PB_NOW):
+        asyncio.run(_pb_m.async_set_mode(_pb_mode, refresh=False))
+    _pb_m_seen[_pb_mode] = (len(_pb_m_before[2]), [bool(x) for x in _pb_cycle(_pb_m)],
+                            "power_cap_breach_c" in _pb_m.data["predictive_info"])
+R.check(
+    "a mode that does not solve ends both notices and drops both sensors' figures; one that solves under the same limit keeps them",
+    _pb_m_seen == {m: (2, [m in ("auto", "economy")] * 3, True) for m in ("auto", "comfort", "economy", "off", "boost")},
+    f"mode: (notices before, [room figure, tank figure, notices] after, last solve still held) {_pb_m_seen}",
+)
+
+R.section("D6-s6-01: which limit a floor breach is put down to")
+
+import json as _fb_json  # noqa: E402
+import pathlib as _fb_pathlib  # noqa: E402
+
+from heatpump_optimizer import plan_breach as _fb  # noqa: E402
+
+
+def _fb_run(gaps, kw=(0.0,) * 4, *, tank=None, caps=None, reasons=None, off=None, floor=None, info=None):
+    res = SimpleNamespace(power_schedule=list(kw), dhw_power_schedule=None, predictive_info=dict(info or {}))
+    arr = lambda v: None if v is None else np.array(v)  # noqa: E731
+    _fb.publish_causes(res, arr(gaps), arr(tank), _fb.Limits(arr(caps), reasons, arr(off), 3.0, floor))
+    return res.predictive_info
+
+
+_FB_GAPS = [-1.0, 0.2, 0.9, 0.4]
+_FB_ROWS = {
+    "a cap the plan runs at, by its own reason": (
+        dict(kw=[0, 1, 1, 0], caps=[1.0] * 4, reasons=np.array(["idle_silent_mode"] * 4, dtype=object)), ["idle_silent_mode"]),
+    "a cap with no reasons is the fuse": (dict(kw=[0, 1, 1, 0], caps=[1.0] * 4), ["idle_fuse"]),
+    "a cap the plan stays under is not the cause": (dict(kw=[0, 0.5, 0.5, 0], caps=[1.0] * 4), None),
+    "a cap at nameplate holds nothing back": (dict(kw=[0, 3, 3, 0], caps=[3.0] * 4), None),
+    "a cap under what an on/off pump runs at": (dict(caps=[1.0] * 4, floor=1.5), ["idle_fuse"]),
+    "a cap an on/off pump can run under": (dict(caps=[2.0] * 4, floor=1.5), None),
+    "a cap that bound only before the breach": (dict(kw=[1, 0, 0, 0], caps=[1.0, 3, 3, 3]), None),
+    "a cap that bound only after the worst step": (dict(kw=[0, 0, 0, 1], caps=[3.0, 3, 3, 1]), None),
+    "a cap that bound only at the breach's first step": (dict(kw=[0, 1, 0, 0], caps=[3.0, 1, 3, 3]), ["idle_fuse"]),
+    "a cap that bound only at the worst step": (dict(kw=[0, 0, 1, 0], caps=[3.0, 3, 1, 3]), ["idle_fuse"]),
+    "a cap at what an on/off pump runs at lets it start": (dict(caps=[1.5] * 4, floor=1.5), None),
+    "a small cap the plan runs at": (dict(kw=[0, 0.5, 0.5, 0], caps=[0.5] * 4), ["idle_fuse"]),
+    "a small cap the plan stays under": (dict(kw=[0, 0.1, 0.1, 0], caps=[0.5] * 4), None),
+    "a cap 0.02 kW above the plan is run at": (dict(kw=[0, 0.98, 0.98, 0], caps=[1.0] * 4), ["idle_fuse"]),
+    "a cap 0.03 kW above the plan is not": (dict(kw=[0, 0.97, 0.97, 0], caps=[1.0] * 4), None),
+    "a cap 0.02 kW under nameplate is nameplate": (dict(kw=[0, 2.98, 2.98, 0], caps=[3.0 - 0.02] * 4), None),
+    "a cap 0.03 kW under nameplate is a cap": (dict(kw=[0, 2.97, 2.97, 0], caps=[2.97] * 4), ["idle_fuse"]),
+    "an Off step": (dict(off=[False, False, True, False]), ["quiet_off"]),
+    "an Off step and the fuse": (dict(kw=[0, 1, 0, 0], caps=[1.0] * 4, off=[False, False, True, False]), ["idle_fuse", "quiet_off"]),
+    "a short cap and a short Off mask end where they end": (dict(kw=[0] * 4, caps=[1.0], off=[True]), None),
+    "a mode block outranks the cap under it": (
+        dict(caps=[0.0] * 4, info={"mode_blocked_space": True}), ["pump_mode"]),
+}
+for _fb_name, (_fb_kw, _fb_want) in _FB_ROWS.items():
+    _fb_got = _fb_run(_FB_GAPS, **_fb_kw)
+    R.check(f"the cause of a breach: {_fb_name}", _fb_got.get("power_cap_breach_causes") == _fb_want, f"{_fb_got}")
+_fb_none = _fb_run([-1.0, 0.0, -0.2, 0.0], [1] * 4, caps=[1.0] * 4, tank=[-1.0] * 4)
+R.check("null control: a held floor adds nothing under a binding cap", _fb_none == {}, f"{_fb_none}")
+_fb_edge = _fb_run([0.6, 0.0, 0.9, 0.0], [1, 1, 0, 0], caps=[1.0, 1, 3, 3])
+R.check("a room exactly at its floor is not under it: the breach starts after that step", _fb_edge == {}, f"{_fb_edge}")
+_fb_cold = _fb_run([0.8, 0.9, 0.1, 0.0], [1, 0, 0, 0], caps=[1.0, 3, 3, 3])
+R.check("a room under its floor from the first step is judged from the first step",
+        _fb_cold.get("power_cap_breach_causes") == ["idle_fuse"], f"{_fb_cold}")
+_fb_tank = _fb_run(None, [1] * 4, caps=[1.0] * 4, tank=[-1.0, 0.3, 2.1234, 0.0])
+R.check("a cap that holds the tank under its requirement publishes the hot-water figure and its cause",
+        _fb_tank == {"dhw_floor_breach_c": 2.123, "dhw_floor_breach_causes": ["idle_fuse"]}, f"{_fb_tank}")
+_fb_kept = _fb_run(None, tank=[0.4] * 4, info={"mode_blocked_dhw": True, "dhw_floor_breach_c": 0.4})
+R.check("a figure the solve already published is not written twice", _fb_kept["dhw_floor_breach_c"] == 0.4
+        and _fb_kept["dhw_floor_breach_causes"] == ["pump_mode"], f"{_fb_kept}")
+
+
+def _fb_read(info, kind="space", mode="auto"):
+    return _fb.breach_of({"mode": mode, "predictive_info": info}, kind)
+
+
+R.check(
+    "a figure that is absent, or no number, is no breach; the hot-water one is not the room's",
+    _fb.breach_of(None, "space") is None and _fb_read(None) is None and _fb_read({}) is None
+    and _fb_read({"power_cap_breach_c": "2"}) is None and _fb_read({"power_cap_breach_c": True}) is None
+    and _fb_read({"power_cap_breach_c": 2.0}, "dhw") is None
+    and _fb_read({"power_cap_breach_c": 2.0}, mode=None) is None
+    and _fb_read({"power_cap_breach_c": 2.004}) == {"floor_breach_c": 2.0, "floor_breach_causes": []},
+)
+_fb_text = [_fb.notice({"floor_breach_c": c, "floor_breach_causes": w}, "space") for c, w in (
+    (0.5, ["idle_fuse"]), (0.51, ["idle_fuse"]), (0.51, []), (0.51, ["idle_fuse", "quiet_off"]))]
+R.check(
+    "a notice needs more than 0.5 K, names one known limit, and names none for none or several",
+    _fb_text == [None, "plan_below_comfort_floor_idle_fuse", "plan_below_comfort_floor", "plan_below_comfort_floor"]
+    and _fb.notice(None, "dhw") is None, f"{_fb_text}",
+)
+# Every cause the live solve can hand over has a text in the catalogue, or the notice would show a raw key.
+from heatpump_optimizer import payload as _fb_payload  # noqa: E402
+
+_fb_dir = _fb_pathlib.Path(_fb.__file__).parent
+_fb_causes = (_fb_payload.REASON_IDLE_FUSE, _fb_payload.REASON_IDLE_SILENT_MODE, _fb_payload.REASON_IDLE_CAPACITY,
+              _fb_payload.REASON_PUMP_MODE, _fb.CAUSE_QUIET_OFF)
+_fb_want_keys = {k + s for k in _fb.ISSUES.values() for s in ("", *(f"_{c}" for c in _fb_causes))}
+_fb_bad = {
+    p.name: sorted(_fb_want_keys ^ {k for k in issues if k.startswith("plan_below_")})
+    + [k for k in _fb_want_keys & set(issues) if not all(f in issues[k]["description"] for f in ("{name}", "{shortfall}"))]
+    for p in (_fb_dir / "strings.json", *sorted((_fb_dir / "translations").glob("*.json")))
+    for issues in (_fb_json.loads(p.read_text(encoding="utf-8"))["issues"],)}
+R.check("each cause has its notice, with both figures, in strings.json and all six languages",
+        len(_fb_bad) == 7 and not any(_fb_bad.values()), f"{_fb_bad}")
+
 # ---------------------------------------------------------------------------
 # #4480 (D1-k2-1): a stored record lacking a key its consumer indexes
 # ---------------------------------------------------------------------------
@@ -8154,5 +8478,837 @@ R.check("a stored wood tank volume or nominal COP of 0 is its default, and a vol
          _FlConfig.from_mapping({_FL_C.CONF_HEAT_PUMP_COP_NOMINAL: 0}).heat_pump_cop_nominal,
          _FlConfig.from_mapping({_FL_C.CONF_WOOD_TANK_VOLUME: 50}).wood_tank_volume)
         == (_FL_C.DEFAULT_WOOD_TANK_VOLUME, _FL_C.DEFAULT_HEAT_PUMP_COP_NOMINAL, 50.0))
+
+# --- D6-s4-01/cheap-hours-mean: the Driving grade's drivers split a day's
+# energy on that day's mean price, which is known only once the day is whole.
+# Four one-hour prices with the mean 3.0: 3 kWh bought at 1.0 save 6 against
+# the mean, and 1 kWh at 6.0 loses 3. So 3 of 12 are saved and the grade clips
+# to 100. The drivers are +200 and -100 in whatever order the hours came.
+import json as _dgs_json  # noqa: E402
+from heatpump_optimizer import driving_grade as _dgs  # noqa: E402
+from heatpump_optimizer.store import admitted as _dgs_admitted  # noqa: E402
+
+_DGS_HOURS = ((1.0, 3.0), (2.0, 0.0), (3.0, 0.0), (6.0, 1.0))
+
+
+def _dgs_admit(part):
+    return _dgs_admitted("ledger", {"score_day": part})
+
+
+def _dgs_grade(book):
+    drivers: dict[str, float] = {}
+    grade = _dgs.fold(drivers, None, book, book["spot_sum"] / book["spot_h"])
+    return grade, {row["code"]: round(row["points"], 6) for row in _dgs.published(drivers, grade)}
+
+
+def _dgs_day(hours, step=1.0, book=None):
+    for spot, kwh in hours:
+        for _ in range(round(1 / step)):
+            book = _dgs.tally(book or {"day": "2026-07-31"}, kwh * step, kwh * step * spot, spot, step)
+    return book
+
+
+_dgs_want = (100.0, {"cheap_hours": 200.0, "dear_hours": -100.0, "earlier_days": 0.0})
+_dgs_got = {
+    "dear last": _dgs_grade(_dgs_day(_DGS_HOURS)),
+    "dear first": _dgs_grade(_dgs_day(_DGS_HOURS[::-1])),
+    "quarters": _dgs_grade(_dgs_day(_DGS_HOURS, step=0.25)),
+}
+R.check("the Driving drivers split a day on the day's mean price, whatever order its prices came in",
+        all(got == _dgs_want for got in _dgs_got.values()), f"{_dgs_got}")
+_dgs_flat = _dgs_grade(_dgs_day([(spot, 1.0) for spot, _kwh in _DGS_HOURS]))
+R.check("null control: energy bought flat through the same prices grades 0 with both drivers at 0",
+        _dgs_flat == (0.0, {"cheap_hours": 0.0, "dear_hours": 0.0, "earlier_days": 0.0}), f"{_dgs_flat}")
+_dgs_at_mean = _dgs.day_drivers({"kwh": 2.0, "sek": 5.0, "bought": {"1.0": [1.0, 1.0], "3.0": [1.0, 4.0]}}, 3.0, 1.0)
+R.check("energy bought at exactly the day's mean price is on the dear side, what it paid over that price included",
+        _dgs_at_mean == {"cheap_hours": 2.0, "dear_hours": -1.0}, f"{_dgs_at_mean}")
+_dgs_absent = _dgs.day_drivers({"sek": -1.0, "bought": {"-1.0": [1.0, -1.0]}}, 1.0, 1.0)
+R.check("a book without its energy total reads it as 0, never as a kWh nobody bought",
+        _dgs_absent == {"cheap_hours": 2.0, "dear_hours": 0.0}, f"{_dgs_absent}")
+_dgs_paid = _dgs_grade(_dgs_day(((-1.0, 2.0), (2.0, 0.0), (5.0, 1.0))))
+R.check("a paid negative-price hour is bought below the day's mean, its signed SEK included",
+        _dgs_paid[1]["cheap_hours"] > 100.0 > 0.0 > _dgs_paid[1]["dear_hours"], f"{_dgs_paid}")
+
+# A restart mid-day: the book rides the store as JSON, and the day goes on.
+_dgs_half = _dgs.stored_book(_dgs_json.loads(_dgs_json.dumps(_dgs_day(_DGS_HOURS[:2]))), _dgs_admit)
+R.check("a day restarted half way splits as the unbroken day does",
+        _dgs_grade(_dgs_day(_DGS_HOURS[2:], book=_dgs_half)) == _dgs_want, f"{_dgs_half}")
+# The previous release's book kept no prices: only its split was stored, on the
+# running mean. The grade stands, and what no price accounts for is no driver's.
+_dgs_old = _dgs.stored_book({"day": "2026-07-31", "kwh": 3.0, "sek": 3.0, "spot_sum": 3.0, "spot_h": 2.0,
+                             "kwh_lo": 0.0, "sek_lo": 0.0, "free_streak": 0.0}, _dgs_admit)
+_dgs_up = _dgs_grade(_dgs_day(_DGS_HOURS[2:], book=_dgs_old))
+R.check("a day begun under the previous release keeps its grade, and reads its unpriced energy as earlier",
+        _dgs_up == (100.0, {"cheap_hours": 0.0, "dear_hours": -100.0, "earlier_days": 200.0}), f"{_dgs_up}")
+_dgs_cells = {"1.0": [0.5, 0.5]}
+_dgs_bad = {name: _dgs.stored_book({"day": "2026-07-31", "kwh": 3.0, "sek": 3.0, "bought": bad}, _dgs_admit)
+            for name, bad in {
+                "short": {**_dgs_cells, "2.0": [1.0]}, "text": {**_dgs_cells, "2.0": [1.0, "x"]},
+                "scalar": {**_dgs_cells, "2.0": 1.0}, "map": {**_dgs_cells, "2.0": {"0": 1.0, "1": 1.0}},
+                "price": {**_dgs_cells, "dear": [1.0, 1.0]}, "negative": {**_dgs_cells, "2.0": [-1.0, 1.0]},
+            }.items()}
+R.check("an unreadable price in the stored book costs that price alone",
+        all(book.get("bought") == _dgs_cells and book["kwh"] == 3.0 for book in _dgs_bad.values()), f"{_dgs_bad}")
+R.check("a stored book whose prices are no map keeps its energy and drops them",
+        all("bought" not in _dgs.stored_book({"day": "2026-07-31", "kwh": 3.0, "sek": 3.0, "bought": bad}, _dgs_admit)
+            for bad in ([1.0], "x", None, 1.0)))
+_dgs_first = _dgs_day(_DGS_HOURS[:1])
+_dgs_next = _dgs.tally(_dgs_first, 1.0, 1.0, 1.0, 1.0)
+R.check("tally books in a new book: the one it was given keeps its prices",
+        (_dgs_first["bought"], _dgs_next["bought"]) == ({"1.0": [3.0, 3.0]}, {"1.0": [4.0, 4.0]}), f"{_dgs_first}")
+
+# ---------------------------------------------------------------------------
+# R12-SEAM-services-repairs-F: notices across a reload, a refusal's cause, the
+# windows' one overlap rule, and the set-point entity's own maximum.
+# ---------------------------------------------------------------------------
+R.section("R12-SEAM-services-repairs-F: services and repairs")
+
+import ast as _sf_ast  # noqa: E402
+import json as _sf_json  # noqa: E402
+import logging as _sf_logging  # noqa: E402
+from datetime import datetime as _sf_dt, timedelta as _sf_td, timezone as _sf_tz  # noqa: E402
+from pathlib import Path as _sf_Path  # noqa: E402
+from types import SimpleNamespace as _SfNS  # noqa: E402
+from harness import FakeEntry as _SfEntry, FakeHass as _SfHass, FakeState as _SfState  # noqa: E402
+from plants import _LC_DATA as _SF_LC  # noqa: E402
+from homeassistant.exceptions import HomeAssistantError as _SfError, ServiceValidationError as _SfInvalid  # noqa: E402
+from heatpump_optimizer import config_flow as _sf_flow, issues as _sf_issues  # noqa: E402
+from heatpump_optimizer import repairs as _sf_repairs, services as _sf_svc  # noqa: E402
+from heatpump_optimizer import setpoint_check as _sf_sp, solve_gate as _sf_gate, topology as _sf_topo  # noqa: E402
+from heatpump_optimizer import coordinator as _sf_coordinator, heat_curve as _sf_curve  # noqa: E402
+from heatpump_optimizer import pump_arbiter as _sf_arb, wood_fuel as _sf_wood  # noqa: E402
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _SfCoord  # noqa: E402
+
+_SF_EN = _sf_json.loads((_sf_Path(_sf_svc.__file__).parent / "strings.json").read_text("utf-8"))
+
+
+def _sf_coord(states=None, entry_id="sf", hass=None, **data):
+    hass = hass or _SfHass(states or {})
+    if not hasattr(hass, "issues"):
+        hass.issues = []
+    return _SfCoord(hass, _SfEntry(data={**_SF_LC, **data}, entry_id=entry_id))
+
+
+def _sf_up(hass):
+    return sorted(i[1] for i in getattr(hass, "issues", []))
+
+
+def _sf_refusal(call):
+    """(translation key, placeholders, str) of what ``call`` raises, or None."""
+    try:
+        _fl_aio.run(call)
+    except (_SfError, _SfInvalid) as err:
+        return err.translation_key, dict(err.translation_placeholders or {}), str(err)
+    return None
+
+
+# -- D6-s6-03, D10-s2-02: a notice belongs to the entries that hold it --------------
+_SF_CHANGED = ("price_feed_stale", "pump_mode_unreadable", "dhw_legionella_off_step", "dhw_legionella_overdue",
+               "dhw_legionella_mode_blocked", "dhw_disinfection_write_failed", "pump_write_ignored", "pump_mode_cooling",
+               "pump_mode_cooling_kept")
+_sf_one = _sf_coord(entry_id="a")
+_sf_other = _sf_coord(entry_id="b", hass=_sf_one.hass)
+for _sf_id in _SF_CHANGED:
+    _sf_issues.set_issue(_sf_one.hass, _sf_id, True, entry_id="a")
+_sf_issues.set_issue(_sf_one.hass, "dhw_legionella_unreachable", True, persistent=True, entry_id="a")
+_sf_up_before = _sf_up(_sf_one.hass)
+_sf_other._release_registrations()
+_sf_up_other = _sf_up(_sf_one.hass)
+_sf_one._release_registrations()
+R.check(
+    "D6-s6-03: an entry's release clears each notice it holds that a restart would drop, and keeps the persistent "
+    "one; another entry's release clears none of them",
+    len(_sf_up_before) == 10 and _sf_up_other == _sf_up_before
+    and _sf_up(_sf_one.hass) == ["dhw_legionella_unreachable"],
+    f"{_sf_up_before} {_sf_up_other} {_sf_up(_sf_one.hass)}",
+)
+
+
+def _sf_shown(hass, issue_id="x"):
+    return [i[2]["translation_placeholders"].get("of") for i in getattr(hass, "issues", []) if i[1] == issue_id]
+
+
+_sf_h, _sf_seen = _SfHass({}), []
+for _sf_up_now, _sf_by in ((True, "a"), (True, "b"), (False, "b"), (False, "b"), (False, "a"), (True, "a"), (True, "b"), (False, None)):
+    _sf_issues.set_issue(_sf_h, "x", _sf_up_now, placeholders={"of": str(_sf_by)}, entry_id=_sf_by)
+    _sf_seen.append(_sf_shown(_sf_h))
+R.check(
+    "D10-s2-02: a clear drops one entry's hold: the notice stays while another holds it, showing that entry's "
+    "values, and goes with the last hold or a clear naming no entry",
+    _sf_seen == [["a"], ["b"], ["a"], ["a"], [], ["a"], ["b"], []], f"{_sf_seen}",
+)
+
+
+R.check(
+    "D10-s2-02: an arbiter pass raises its notices for the entry it runs for",
+    _sf_coord(entry_id="mine").arbiter_inputs().entry_id == "mine",
+)
+_sf_bare = _SfNS(issues=[])  # cannot key the holders' table
+_sf_issues.set_issue(_sf_bare, "x", True, entry_id="a")
+_sf_bare_up = _sf_shown(_sf_bare)
+_sf_issues.release(_sf_bare, "a")
+_sf_issues.clear_issue(_sf_bare, "x", "a")
+_sf_issues.set_issue(_sf_h, "x", True, placeholders={"of": "no entry"})
+_sf_issues.release(_sf_h, "a")
+R.check(
+    "D10-s2-02: a hass that keys no table still raises and clears, and a release leaves a notice raised for no entry",
+    _sf_bare_up == [None] and _sf_shown(_sf_bare) == [] and _sf_shown(_sf_h) == ["no entry"],
+    f"{_sf_bare_up} {_sf_shown(_sf_bare)} {_sf_shown(_sf_h)}",
+)
+#: Callee -> how many positional arguments name the entry; ``entry_id=`` always does.
+_SF_ATTRIBUTED = {"set_issue": 99, "create_issue": 4, "_create_issue": 4, "clear_issue": 3, "ConfigNotices": 1,
+                  "OffStepNotice": 2, "FloorReturnWatch": 2, "_audit_price_units": 3, "note_price_outage": 7,
+                  "_dhw": 5, "_dhw_start": 4, "_dhw_maximum": 5, "_space": 3, "_quiet": 3}
+#: The sites that speak for no single entry, and why.
+_SF_UNATTRIBUTED = {
+    "fault_hold.py::_move": "one domain-wide repair; the module keeps its own holders",
+    "fault_hold.py::_clear": "deleted once no entry holds",
+    "coordinator.py::_note_worker_fallback": "one domain-wide repair; _WORKER_FALLBACK_CAUSES keeps its holders",
+    "repairs.py::async_step_confirm": "a person's fix: every holder's, raised again where it stands",
+    "repairs.py::_apply_connect": "the domain's one scenario offer, answered",
+    "scenario_offer.py::*": "the domain's one scenario offer",
+    "store.py::*": "a stored file's version, named in the id",
+    "arbiter_record.py::load_record": "a notice no release raises any more",
+}
+
+
+def _sf_unattributed(sources):
+    """``file::function`` of each call raising or clearing a notice for no entry, and of each raw registry delete."""
+    found = set()
+    for name, text in sources.items():
+        if name == "issues.py":
+            continue
+        for fn in _sf_ast.walk(_sf_ast.parse(text)):
+            if not isinstance(fn, (_sf_ast.FunctionDef, _sf_ast.AsyncFunctionDef)):
+                continue
+            for call in _sf_ast.walk(fn):
+                callee = getattr(getattr(call, "func", None), "attr", getattr(getattr(call, "func", None), "id", ""))
+                if callee == "async_delete_issue" or callee in _SF_ATTRIBUTED and not (
+                        len(call.args) >= _SF_ATTRIBUTED[callee] or any(k.arg == "entry_id" for k in call.keywords)):
+                    found.add(f"{name}::{fn.name}")
+    return found
+
+
+_sf_sources = {f.name: f.read_text("utf-8") for f in _sf_Path(_sf_svc.__file__).parent.glob("*.py")}
+_sf_stray = _sf_unattributed(_sf_sources)
+_sf_excused = {site for site in _sf_stray if site in _SF_UNATTRIBUTED or f"{site.split('::')[0]}::*" in _SF_UNATTRIBUTED}
+_sf_planted = _sf_unattributed({"new.py": "def f(hass):\n    issues.clear_issue(hass, 'x')\n"
+                                          "def g(hass):\n    issues.clear_issue(hass, 'x', entry_id)\n"})
+R.check(
+    "D10-s2-02 census: every site that raises or clears a notice names its entry, or is excused with a reason; a "
+    "planted site without one is found",
+    _sf_stray - _sf_excused - {"coordinator.py::_clear_worker_fallback"} == set() and _sf_planted == {"new.py::f"},
+    f"{sorted(_sf_stray - _sf_excused)} planted {_sf_planted}",
+)
+
+
+def _sf_healthy_second(faulty):
+    """The notices ``faulty`` raises on entry a, and those left once a healthy entry b has judged the same."""
+    hass = _SfHass({"number.dhw": _SfState("40", attributes={"min": 30, "max": 55, "step": 1, "unit_of_measurement": "°C"}),
+                    "sensor.price": _SfState("1", attributes={"unit_of_measurement": "bananas"})})
+    for entry_id, data in (("a", faulty), ("b", {})):
+        coord = _sf_coord(entry_id=entry_id, hass=hass, **data)
+        _sf_coordinator._audit_price_units(hass, coord.effective_config, entry_id)
+        _sf_sp.evaluate(coord)
+        coord._audit_lower_floor_sensor()
+        coord._audit_comfort_band()
+        coord._audit_grid_fee(coord._grid_fee_schedule(), None)
+        if entry_id == "a":
+            raised = set(_sf_up(hass))
+    return raised, set(_sf_up(hass))
+
+
+_sf_pair = _sf_healthy_second(dict(
+    price_source="entity", price_entity="sensor.price", dhw_setpoint_entity="number.dhw", dhw_enabled=True,
+    dhw_tank_volume=200.0, dhw_legionella_enabled=True, dhw_legionella_temperature=60.0, two_zone_mode="on",
+    space_setpoint_entity="number.gone", target_temperature=29.0, max_temperature=23.0, mixing_valve_mode="manual",
+    mixing_valve_target=30.0, grid_fee_rules="00:00-24:00=-5", quiet_silent_windows="22:00-06:00"))
+R.check(
+    "D10-s2-02: a healthy second entry deletes none of the first one's notices",
+    len(_sf_pair[0]) >= 8 and _sf_pair[0] == _sf_pair[1], f"raised {sorted(_sf_pair[0])}, lost {sorted(_sf_pair[0] - _sf_pair[1])}",
+)
+
+
+# -- D6-s6-07: the dialog states the write; a maximum below the target has its own notice --
+_sf_said_max: dict = {}
+
+
+async def _sf_setpoint(top, pump="50", step=1, dhw=True, unit="°C", low=30):
+    attrs = {"min": low, "max": top, "step": step, "unit_of_measurement": unit}
+    written = []
+    coord = _sf_coord({"number.dhw": _SfState(pump, attributes=attrs)}, dhw_setpoint_entity="number.dhw",
+                      dhw_tank_volume=200.0, dhw_enabled=dhw, dhw_legionella_enabled=True,
+                      dhw_legionella_temperature=60.0)
+
+    async def set_value(call):
+        written.append(call.data["value"])
+        coord.hass.states.set("number.dhw", _SfState(str(call.data["value"]), attributes=attrs))
+    coord.hass.services.async_register("number", "set_value", set_value)
+    _sf_sp.evaluate(coord)
+    said = None
+    for issue in [i for i in coord.hass.issues if i[1] == _sf_sp.ISSUE_DHW]:
+        flow = await _sf_repairs.async_create_fix_flow(coord.hass, issue[1], issue[2]["data"])
+        flow.hass, flow.data = coord.hass, issue[2]["data"]
+        said = (await flow.async_step_init())["description_placeholders"]["target"]
+        if issue[2]["translation_placeholders"]["target"] != said:
+            said = "the notice and its dialog differ"
+        await flow.async_step_confirm({})
+    _sf_sp.evaluate(coord)
+    _sf_said_max.update({top: i[2]["translation_placeholders"] for i in coord.hass.issues if i[1] == _sf_sp.ISSUE_DHW_MAX})
+    return said, written, [i for i in _sf_up(coord.hass) if i in (_sf_sp.ISSUE_DHW, _sf_sp.ISSUE_DHW_MAX)]
+
+
+_SF_MAX = [_sf_sp.ISSUE_DHW_MAX]
+_sf_sweep = {top: _fl_aio.run(_sf_setpoint(top)) for top in (45, 50, 53, 55, 59, 60, 70)}
+R.check(
+    "D6-s6-07: over the entity's maximum the dialog states the value written, and a maximum under the "
+    "disinfection temperature keeps its own notice after the fix; at 60 and 70 °C there is none",
+    _sf_sweep == {45: (None, [], _SF_MAX), 50: (None, [], _SF_MAX), 53: ("53", [53.0], _SF_MAX),
+                  55: ("55", [55.0], _SF_MAX), 59: ("59", [59.0], _SF_MAX), 60: ("60", [60.0], []),
+                  70: ("60", [60.0], [])},
+    f"{_sf_sweep}",
+)
+R.check(
+    "D6-s6-07: the maximum's notice names the entity, its maximum and the configured temperature",
+    _sf_said_max.get(55) == {"entity": "number.dhw", "maximum": "55", "target": "60"}, f"{_sf_said_max}",
+)
+_sf_plants = {
+    "no hot water": _fl_aio.run(_sf_setpoint(55, pump="60", dhw=False)),
+    "0.5 step": _fl_aio.run(_sf_setpoint(57.5, step=0.5)),
+    "0.25 °C under, the write tolerance": _fl_aio.run(_sf_setpoint(59.75, step=0.25)),
+    "Fahrenheit, 140 max": _fl_aio.run(_sf_setpoint(140, pump="122", unit="°F", low=86)),
+    "Fahrenheit, 131 max": _fl_aio.run(_sf_setpoint(131, pump="122", unit="°F", low=86)),
+}
+R.check(
+    "D6-s6-07: the maximum's notice is silent without hot water, and is judged on the entity's own step and unit",
+    _sf_plants == {"no hot water": (None, [], []), "0.5 step": ("57.5", [57.5], _SF_MAX),
+                   "0.25 °C under, the write tolerance": ("59.75", [59.75], []),
+                   "Fahrenheit, 140 max": ("60", [140.0], []), "Fahrenheit, 131 max": ("55", [131.0], _SF_MAX)},
+    f"{_sf_plants}",
+)
+
+# -- D6-s11-04: a layout refusal speaks the setup page's words ------------------
+_SF_PLANTS = ({"two_zone_mode": "off"},
+              {"two_zone_mode": "on", "mixing_valve_mode": "manual", "buffer_tank_volume": 300.0},
+              {"two_zone_mode": "on", "upper_floor_emitter": "floor"},
+              {"two_zone_mode": "off", "mixing_valve_mode": "manual", "buffer_tank_volume": 300.0})
+
+
+def _sf_layout_words(language):
+    """(refusals, placeholders that differ from the setup page) over plants and layouts."""
+    seen = wrong = 0
+    for plant in _SF_PLANTS:
+        entry = _SfNS(data=dict(plant), options={}, entry_id="e", state=_sf_svc.ConfigEntryState.LOADED, domain="heatpump_optimizer")
+        hass = _SfNS(config=_SfNS(language=language), config_entries=_SfNS(
+            async_entries=lambda *a, _e=entry, **k: [_e], async_get_entry=lambda i, _e=entry: _e,
+            async_loaded_entries=lambda *a, _e=entry, **k: [_e], async_update_entry=lambda *a, **k: None))
+        page = {row["key"]: row for row in _sf_topo.describe_setup(dict(plant), language)["catalog"]}
+        calls = [{"layout": k} for k, layout in _sf_topo.LAYOUTS.items() if layout.selectable]
+        for data in [*calls, {"layout": "no_valve", "tank_coupling": "joined"}]:
+            got = _sf_refusal(_sf_svc.handle_apply_topology(hass, _SfNS(data={**data, "entry_id": "e"})))
+            if got is not None:
+                seen += 1
+                key = "two_tank_4way" if got[0] == "apply_topology_plumbing_layout" else data["layout"]
+                wrong += got[1]["layout"] != page[key]["label"] or got[1].get(
+                    "requirement", page[key]["requirement"]) != page[key]["requirement"]
+    return seen, wrong
+
+
+_sf_words = {code: _sf_layout_words(code) for code in ("en", "sv", "de", "fi", "nb", "da", "fr")}
+R.check(
+    "D6-s11-04: every apply_topology refusal names the layout and its requirement as the setup page does, "
+    "in each language, in an unknown one (English) and for a floor named by position",
+    all(seen > 8 and wrong == 0 for seen, wrong in _sf_words.values()), f"{_sf_words}",
+)
+
+# -- D6-s11-06: one overlap rule for every writer of a window spec --------------
+_SF_OFF = {"quiet_off_windows": "06:00-07:00"}
+_SF_HIT, _SF_CLEAR = "06:30-08:00", "09:00-10:00"
+
+
+def _sf_schedule_hass(options, **data):
+    saved = []
+    coord = _sf_coord(**{"dhw_tank_volume": 200.0, **data, **options})
+    entry = coord.entry
+    entry.runtime_data, entry.state, entry.domain = coord, _sf_svc.ConfigEntryState.LOADED, "heatpump_optimizer"
+    entry.data, entry.options = dict(entry.data), {}
+
+    async def store(params):
+        saved.append(params)
+    coord.async_update_thermal_params = store
+
+    async def simulate(overrides, steady=False):
+        saved.append(overrides)
+        return {}
+    coord.async_simulate = simulate
+    return _SfNS(entry=entry, saved=saved, hass=_SfNS(config=_SfNS(language="en"), config_entries=_SfNS(
+        async_get_entry=lambda i: entry, async_entries=lambda *a, **k: [entry],
+        async_loaded_entries=lambda *a, **k: [entry],
+        async_update_entry=lambda e, options, **k: saved.append(options))))
+
+
+def _sf_write(service, options, call, **data):
+    """The refusal's key, or ``stored``, for one window-writing action."""
+    at = _sf_schedule_hass(options, **data)
+    got = _sf_refusal({"set": _sf_svc.handle_set_thermal_params, "apply": _sf_svc.handle_apply_schedule,
+                       "what-if": _sf_svc.handle_simulate_plan}[service](at.hass, _SfNS(data=dict(call))))
+    return got[0] if got else ("stored" if at.saved else "nothing")
+
+
+_SF_REFUSED = "quiet_windows_overlap_hot_water"
+_sf_writes = {s: (
+    _sf_write(s, _SF_OFF, {"dhw_windows": _SF_HIT}, dhw_enabled=True),
+    _sf_write(s, _SF_OFF, {"dhw_windows": _SF_CLEAR}, dhw_enabled=True),
+    _sf_write(s, {}, {"dhw_windows": _SF_HIT}, dhw_enabled=True),
+    _sf_write(s, {"dhw_windows": _SF_HIT}, _SF_OFF, dhw_enabled=True),
+    # A contradiction stored earlier, sent again unchanged beside another field, or not named at all.
+    _sf_write(s, {**_SF_OFF, "dhw_windows": _SF_HIT}, {"dhw_windows": "6:30-08:00", "dhw_setpoint": 52}, dhw_enabled=True),
+    _sf_write(s, {**_SF_OFF, "dhw_windows": _SF_HIT}, {"dhw_setpoint": 52}, dhw_enabled=True),
+    # A day the off window does not hold.
+    _sf_write(s, {"quiet_off_windows": "weekend 06:00-07:00"}, {"dhw_windows": "weekdays 06:30-08:00"}, dhw_enabled=True),
+) for s in ("set", "apply", "what-if")}
+R.check(
+    "D6-s11-06: set_thermal_parameters, apply_schedule and simulate_plan refuse hot-water windows over a stored "
+    "off window, as they refuse the off window over stored hot-water windows; a clear window, no off window, a "
+    "contradiction the call leaves as it was and another weekday pass",
+    set(_sf_writes.values()) == {(_SF_REFUSED, "stored", "stored", _SF_REFUSED, "stored", "stored", "stored")},
+    f"{_sf_writes}",
+)
+R.check(
+    "D6-s11-06: an entry without hot water stores no windows, so apply_schedule judges none",
+    _sf_write("apply", _SF_OFF, {"dhw_windows": _SF_HIT}, dhw_enabled=False) == "nothing",
+)
+_sf_unset = {s: (_sf_write(s, {}, _SF_OFF, dhw_enabled=True), _sf_write(s, {}, _SF_OFF, dhw_enabled=False),
+                 _sf_write(s, {"dhw_windows": ""}, _SF_OFF, dhw_enabled=True)) for s in ("set", "apply", "what-if")}
+R.check(
+    "D6-s11-06: with no hot-water windows stored each action judges the default ones the plan uses; an install "
+    "without hot water, or with the windows cleared, has none",
+    set(_sf_unset.values()) == {(_SF_REFUSED, "stored", "stored")}, f"{_sf_unset}",
+)
+_sf_canon = _sf_schedule_hass({"dhw_windows": ""}, dhw_enabled=True)
+_fl_aio.run(_sf_svc.handle_set_thermal_params(_sf_canon.hass, _SfNS(data={"quiet_off_windows": "6:00-7:00"})))
+R.check(
+    "set_thermal_parameters stores an off window in the canonical form the plan reads back",
+    _sf_canon.saved == [{"quiet_off_windows": "06:00-07:00"}], f"{_sf_canon.saved}",
+)
+_sf_page = _sf_flow.HeatPumpOptimizerOptionsFlow._hot_water_errors
+_sf_page_got = [_fl_aio.run(_sf_page(None, {"dhw_windows": spec, **more}, stored)) for spec, more, stored in (
+    (_SF_HIT, {}, _SF_OFF), (_SF_CLEAR, {}, _SF_OFF), (_SF_HIT, {}, {}),
+    (_SF_HIT, {}, {**_SF_OFF, "dhw_windows": _SF_HIT}),
+    # An unreadable stored spec is no schedule, so any clashing one is a change.
+    (_SF_HIT, {}, {**_SF_OFF, "dhw_windows": "not a window"}),
+    # The per-weekday fields decide their day: one that clashes, one switched off, one that clears its day's clash.
+    (_SF_CLEAR, {"dhw_windows_wed": _SF_HIT}, _SF_OFF),
+    (_SF_CLEAR, {"dhw_windows_wed": _SF_HIT, "dhw_windows_by_day": False}, _SF_OFF),
+    ("We 06:30-08:00", {"dhw_windows_wed": _SF_CLEAR}, _SF_OFF))]
+_sf_prefill = [_sf_flow._prefill_errors({"dhw_windows": spec}, dict(_SF_OFF)) for spec in (_SF_HIT, _SF_CLEAR)]
+R.check(
+    "the Hot water page refuses an unreadable window on its own field, the ordinary and the holiday one",
+    [sorted(_fl_aio.run(_sf_page(None, {k: "not a window"}, {}))) for k in ("dhw_windows", "holiday_dhw_windows")]
+    == [["dhw_windows"], ["holiday_dhw_windows"]],
+)
+R.check(
+    "D6-s11-06: the Hot water page and the suggested-keys page refuse the same overlap, with a text of their own",
+    _sf_page_got == [{"dhw_windows": "dhw_windows_overlap_off"}, {}, {}, {},
+                     *[{"dhw_windows": "dhw_windows_overlap_off"}] * 2, {}, {}]
+    and _sf_prefill == [{"dhw_windows": "dhw_windows_overlap_off"}, {}]
+    and "dhw_windows_overlap_off" in _SF_EN["options"]["error"],
+    f"{_sf_page_got} {_sf_prefill}",
+)
+
+# An install without hot water has no hot-water windows to clash: never set up (nothing stored that
+# means a tank), switched off, or switched off over a schedule from when it had one.
+_SF_NO_TANK = {"never": {}, "off": {"dhw_enabled": False}, "stale": {"dhw_enabled": False, "dhw_windows": _SF_HIT}}
+_SF_NIGHT = {"quiet_off_windows": "02:00-03:00"}
+
+
+def _sf_posted(schema):
+    """What the frontend posts for a form: each shown default or suggestion, sections nested."""
+    out = {}
+    for marker, value in schema.schema.items():
+        inner = getattr(value, "schema", None)
+        default = getattr(marker, "default", None)
+        if isinstance(getattr(inner, "schema", None), dict):
+            out[str(marker)] = _sf_posted(inner)
+        elif callable(default):
+            out[str(marker)] = default()
+        elif (shown := (getattr(marker, "description", None) or {}).get("suggested_value")) is not None:
+            out[str(marker)] = shown
+    return out
+
+
+def _sf_hot_water_page(stored, **typed):
+    """The Hot water page through its real step: its error, or (hot water on, the windows stored)."""
+    async def run():
+        entry = _SfEntry(data=dict(_SF_LC), options=dict(stored), entry_id="sf-page")
+        hass = _SfHass({})
+        hass.config_entries.entries.append(entry)
+        flow = _sf_flow.HeatPumpOptimizerConfigFlow.async_get_options_flow(entry)
+        flow.hass = hass
+        posted = _sf_flow._flatten_section_input(_sf_posted((await flow.async_step_hot_water(None))["data_schema"]))
+        _sf_shown.append(posted.get("dhw_windows"))
+        got = await flow.async_step_hot_water({**posted, **typed})
+        after = {**entry.data, **entry.options}
+        if got.get("errors"):
+            return got["errors"]["dhw_windows"]
+        return (_sf_flow.dhw_enabled_from_config(after), after.get("dhw_windows"))
+    return _fl_aio.run(run())
+
+
+_sf_shown = []
+_SF_PAGE_NO = "dhw_windows_overlap_off"
+_sf_untouched = {(name, str(off.get("quiet_off_windows"))): (
+    _sf_hot_water_page({**stored, **off}), _sf_hot_water_page({**stored, **off}, dhw_min_temperature=31.0))
+    for name, stored in _SF_NO_TANK.items() for off in (_SF_OFF, _SF_NIGHT, {})}
+R.check(
+    "D6-s11-06: without hot water the Hot water page saves as it is shown, and with another field edited, "
+    "whatever off window is stored (06:00-07:00, the clear 02:00-03:00, none), and turns no hot water on",
+    all(cells == ((False, _SF_NO_TANK[name].get("dhw_windows")),) * 2 for (name, _), cells in _sf_untouched.items())
+    and set(_sf_shown) == {_sf_flow.DEFAULT_DHW_WINDOWS, _SF_HIT},
+    f"{_sf_untouched} {set(_sf_shown)}",
+)
+_sf_typed = {name: tuple(_sf_hot_water_page({**stored, **_SF_OFF}, dhw_windows=spec) for spec in ("06:15-08:00", _SF_CLEAR))
+             for name, stored in _SF_NO_TANK.items()}
+R.check(
+    "D6-s11-06: windows typed on the Hot water page turn hot water on, so without hot water a clash is refused "
+    "and a clear schedule is stored",
+    set(_sf_typed.values()) == {(_SF_PAGE_NO, (True, _SF_CLEAR))}, f"{_sf_typed}",
+)
+_sf_tank_page = [_sf_hot_water_page({"dhw_enabled": True, **_SF_OFF, **stored}, **typed) for stored, typed in (
+    ({"dhw_windows": _SF_CLEAR}, {}), ({"dhw_windows": _SF_CLEAR}, {"dhw_windows": _SF_HIT}), ({}, {}))]
+R.check(
+    "with hot water on the page's own clear windows save, a clash typed over them is refused, and the default "
+    "schedule already in force saves untouched",
+    _sf_tank_page == [(True, _SF_CLEAR), _SF_PAGE_NO, (True, _sf_flow.DEFAULT_DHW_WINDOWS)], f"{_sf_tank_page}",
+)
+_sf_suggested = {name: tuple(_sf_flow._prefill_errors({"dhw_windows": spec}, {**stored, **_SF_OFF}).get("dhw_windows")
+                             for spec in (_sf_flow.DEFAULT_DHW_WINDOWS, _SF_HIT, _SF_CLEAR))
+                 for name, stored in _SF_NO_TANK.items()}
+R.check(
+    "D6-s11-06: the suggested-keys page judges what it would store: the default windows are dropped on an install "
+    "never set up for hot water, and turn it on where it is switched off",
+    _sf_suggested == {"never": (None, _SF_PAGE_NO, None), "off": (_SF_PAGE_NO, _SF_PAGE_NO, None),
+                      "stale": (_SF_PAGE_NO, _SF_PAGE_NO, None)}, f"{_sf_suggested}",
+)
+_sf_no_tank = {(name, s): tuple(_sf_write(s, {**stored, **off}, call, dhw_tank_volume=None) for off, call in (
+    (_SF_OFF, {"dhw_windows": _SF_HIT}), (_SF_NIGHT, {"dhw_windows": _SF_HIT}), ({}, _SF_OFF),
+    ({}, {**_SF_OFF, "dhw_windows": _SF_HIT}))) for name, stored in _SF_NO_TANK.items() for s in ("set", "apply", "what-if")}
+_SF_NO_HW = "set_thermal_params_no_hot_water"
+R.check(
+    "D6-s11-06: without hot water no action refuses for an overlap, over an off window stored, clear or sent, or a "
+    "schedule left from when it had one: simulate_plan runs, apply_schedule keeps the off window alone, and "
+    "set_thermal_parameters refuses the windows for want of a tank",
+    all(cells == {"set": (_SF_NO_HW, _SF_NO_HW, "stored", _SF_NO_HW), "apply": ("nothing", "nothing", "stored", "stored"),
+                  "what-if": ("stored",) * 4}[s] for (_, s), cells in _sf_no_tank.items()), f"{_sf_no_tank}",
+)
+
+
+# -- D6-s11-09 and D6-s8-01/auth-as-solve-failure: a refusal names its own cause --
+def _sf_optimize(key, solve=None):
+    async def refresh():
+        gate.reason = solve
+    gate = _SfNS(reason=None)
+    coord = _SfNS(mode=_sf_gate.MODE_AUTO, async_refresh=refresh, last_update_success=key is None,
+                  last_exception=_SfNS(translation_key=key))
+    held = _sf_gate.gate_for
+    _sf_gate.gate_for = lambda c: gate
+    try:
+        return _fl_aio.run(_sf_gate.async_optimize_now(coord))
+    finally:
+        _sf_gate.gate_for = held
+
+
+_sf_reasons = {k: _sf_optimize(k) for k in (
+    None, "tibber_auth_failed", "tibber_fetch_failed", "tibber_fetch_failed_no_prices", "update_failed")}
+R.check(
+    "D6-s8-01: a refused sign-in is not a solve failure, nor is any refresh that failed before a solve",
+    _sf_reasons == {None: None, "tibber_auth_failed": "sign_in_refused", "tibber_fetch_failed": "no_prices",
+                    "tibber_fetch_failed_no_prices": "no_prices", "update_failed": "refresh_failed"},
+    f"{_sf_reasons}",
+)
+_sf_both = [_sf_optimize("update_failed", "solve_failed"), _sf_optimize("tibber_auth_failed", "solve_failed"),
+            _sf_optimize(None, "solve_failed")]
+R.check(
+    "D6-s8-01: a solve that failed inside a refresh that also failed is still the solve's failure",
+    _sf_both == ["solve_failed", "sign_in_refused", "solve_failed"], f"{_sf_both}",
+)
+_sf_said = {tuple(r): _sf_svc.not_run_error({f"e{n}": x for n, x in enumerate(r)}) for r in (
+    ["no_prices"], ["sign_in_refused"], ["solve_failed"], ["refresh_failed"], ["solve_failed", "solve_failed"],
+    ["no_prices", "solve_failed"], ["a reason with no text"])}
+R.check(
+    "D6-s11-09: run_optimization names a cause only when it is every listed entry's, and its fallback is the catalogue's text",
+    [e.translation_key.removeprefix("run_optimization_") for e in _sf_said.values()] == [
+        "no_prices", "sign_in_refused", "solve_failed", "refresh_failed", "solve_failed", "refresh_failed", "refresh_failed"]
+    and all(str(e) == _SF_EN["exceptions"][e.translation_key]["message"].format(**e.translation_placeholders)
+            for e in _sf_said.values()),
+    f"{[str(e) for e in _sf_said.values()]}",
+)
+_sf_whatif = [_sf_svc._simulate_refused({f"e{n}": {"error": c} for n, c in enumerate(codes)}).translation_key
+              for codes in (["no_plan"], ["no_prices", "no_prices"], ["no_plan", "boom"], ["no_prices", "no_plan"],
+                            ["wood_fuel_not_ready"], ["boom"], [""])]
+R.check(
+    "D6-s11-09: simulate_plan names a cause only when it is every listed entry's",
+    _sf_whatif == [f"simulate_plan_{k}" for k in (
+        "no_plan", "no_prices", "failed", "failed", "wood_fuel_not_ready", "failed", "failed")],
+    f"{_sf_whatif}",
+)
+
+
+def _sf_restore(unloads, snap):
+    async def unload(_entry_id):
+        return unloads
+
+    async def nothing(*_a, **_k):
+        return None
+    coord = _sf_coord()
+    coord.hass.config_entries = _SfNS(async_unload=unload, async_setup=nothing, async_update_entry=lambda *a, **k: None)
+    coord._snapshot_ring = _SfNS(undo_target=lambda: snap)
+    coord._async_save_snapshots = nothing
+    held = _sf_svc._manual_targets
+    _sf_svc._manual_targets = lambda hass, target: [("sf", coord)]
+    try:
+        return _sf_refusal(_sf_svc.handle_restore_snapshot(coord.hass, _SfNS(data={})))
+    finally:
+        _sf_svc._manual_targets = held
+
+
+_sf_undo = _sf_restore(False, {"before_reset": {"stores": {}, "data": {}, "options": {}}})
+_sf_none = _sf_restore(True, None)
+_sf_undone = _sf_restore(True, {"before_reset": {"stores": {}, "data": {}, "options": {}}})
+R.check(
+    "D6-s11-09: a reset's undo refused by the unload is not reported as no snapshot; no snapshot still is",
+    _sf_undo is not None and _sf_undo[0] == "restore_learned_snapshot_undo_refused"
+    and _sf_none is not None and _sf_none[0] == "restore_learned_snapshot_no_snapshot"
+    and all(got[2] == _SF_EN["exceptions"][got[0]]["message"].format(**got[1]) for got in (_sf_undo, _sf_none))
+    and _sf_undone is None,
+    f"{_sf_undo} {_sf_none} {_sf_undone}",
+)
+
+
+# -- D1-s3-79: a failure that lasts is logged once when it starts, and once when it ends --
+class _SfLines(_sf_logging.Handler):
+    def __init__(self):
+        super().__init__(_sf_logging.INFO)
+        self.lines = []
+
+    def emit(self, record):
+        self.lines.append((record.levelname, record.getMessage()))
+
+
+async def _sf_repeat(call, refusing, cycles=5):
+    """The ERROR lines of ``cycles`` failing calls, and the INFO line of the first one that lands."""
+    log, root = _SfLines(), _sf_logging.getLogger("heatpump_optimizer")
+    held, disabled = root.level, _sf_logging.root.manager.disable
+    _sf_logging.disable(_sf_logging.NOTSET)
+    root.setLevel(_sf_logging.INFO)
+    root.addHandler(log)
+    try:
+        for refusing[0] in [True] * cycles + [False] * 2:
+            await call()
+    finally:
+        root.removeHandler(log)
+        root.setLevel(held)
+        _sf_logging.disable(disabled)
+    return (sum(level == "ERROR" for level, _ in log.lines), sum(text.startswith("Resolved") for _, text in log.lines))
+
+
+def _sf_failing():
+    refusing, coord = [False], _sf_coord({"number.freq": _SfState("30", attributes={"min": 20.0, "max": 120.0}),
+                                          "switch.pump": _SfState("off")},
+                                         compressor_freq_entity="number.freq", freq_control_mode="control",
+                                         heat_pump_switch_entity="switch.pump")
+
+    async def refused(*_a, **_k):
+        if refusing[0]:
+            raise RuntimeError("refused")
+    coord.hass.services.async_call = refused
+    return refusing, coord
+
+
+async def _sf_log_counts():
+    counts = {}
+    for name, topics in (("ECL110 set topic", ("set", None)), ("ECL110 command topic", (None, "cmd"))):
+        refusing, coord = _sf_failing()
+        counts[name] = await _sf_repeat(
+            lambda c=coord, t=topics: _sf_curve.publish_ecl110_topics(c.hass, *t, 0, False, 1, {}), refusing)
+    refusing, coord = _sf_failing()
+    counts["supply switch"] = await _sf_repeat(lambda: _sf_arb.switch_supply(
+        coord.hass, coord.entry, coord.effective_config, "switch.pump", True, "test"), refusing)
+    refusing, driven = _sf_failing()
+    driven._freq_map.recommend = lambda *_a: 45.0
+
+    async def frequency():
+        driven._freq_last_write = None
+        driven._freq_watchdog.reset()
+        await driven._command_frequency()
+    counts["compressor frequency"] = await _sf_repeat(frequency, refusing)
+    return counts
+
+
+async def _sf_stand_down():
+    """The watchdog's notice after a commanded 45 Hz the entity never follows."""
+    coord = _sf_failing()[1]
+    coord._commanded_power = lambda: 2.0
+    coord._freq_last_write = None  # the boot stamp blocks the first five minutes
+    coord._freq_map.recommend = lambda *_a: 45.0
+    await coord._command_frequency()
+    coord.hass.states.set("number.freq", _SfState("90", attributes={"min": 20.0, "max": 120.0}))
+    for _ in range(6):
+        coord._observe_frequency()
+    return [(i[2].get("is_persistent"), i[2]["translation_placeholders"]) for i in coord.hass.issues if i[1] == "freq_watchdog"]
+
+
+_sf_stood = _fl_aio.run(_sf_stand_down())
+R.check(
+    "the frequency watchdog's stand-down raises one persistent notice naming the entity",
+    _sf_stood == [(True, {"entity": "number.freq"})], f"{_sf_stood}",
+)
+_sf_counts = _fl_aio.run(_sf_log_counts())
+R.check(
+    "D1-s3-79: an ECL110 publish, a supply write and a frequency write that fail five cycles running log one ERROR, "
+    "and one line when they land again",
+    len(_sf_counts) == 4 and set(_sf_counts.values()) == {(1, 1)}, f"{_sf_counts}",
+)
+
+
+def _sf_mode_expiry():
+    """(level, notice up) after each of four cycles: read, expired twice, read again."""
+    coord, log, root = _sf_coord(), _SfLines(), _sf_logging.getLogger("heatpump_optimizer")
+    seen, disabled = [], _sf_logging.root.manager.disable
+    _sf_logging.disable(_sf_logging.NOTSET)
+    root.addHandler(log)
+    try:
+        for source in ("sensor", "expired", "expired", "sensor"):
+            coord._pump_signals = _SfNS(mode_source=source)
+            coord._check_pump_mode_expired()
+            seen.append((sum(level == "WARNING" for level, _ in log.lines), "pump_mode_unreadable" in _sf_up(coord.hass)))
+    finally:
+        root.removeHandler(log)
+        _sf_logging.disable(disabled)
+    return seen
+
+
+_sf_expiry = _sf_mode_expiry()
+R.check(
+    "the unreadable-mode notice warns once when the reading expires, and goes without a warning when it returns",
+    _sf_expiry == [(0, False), (1, True), (1, True), (1, False)], f"{_sf_expiry}",
+)
+
+
+# -- D17-s3-05: a manual plan's hot-water slots need a tank, as a boost does --------
+def _sf_pin(slots, dhw):
+    at = _sf_schedule_hass({}, dhw_enabled=dhw)
+    pinned = []
+
+    async def pin(override):
+        pinned.append(override)
+        return {}
+    at.entry.runtime_data.async_apply_manual_plan = pin
+    got = _sf_refusal(_sf_svc.handle_apply_manual_plan(at.hass, _SfNS(data=slots)))
+    return got[0] if got else len(pinned)
+
+
+_sf_from = _sf_dt.now(_sf_tz.utc).replace(microsecond=0) + _sf_td(hours=1)
+_sf_slot = [{"start": _sf_from.isoformat(), "end": (_sf_from + _sf_td(hours=1)).isoformat()}]
+_sf_pins = [_sf_pin(slots, dhw) for slots, dhw in (
+    ({"dhw_slots": _sf_slot}, False), ({"dhw_slots": _sf_slot}, True), ({"space_slots": _sf_slot}, False),
+    ({"dhw_slots": [], "space_slots": _sf_slot}, False))]
+R.check(
+    "D17-s3-05: apply_manual_plan refuses hot-water slots on an entry without hot water; with a tank, or with space "
+    "slots or an empty hot-water list, the plan is pinned",
+    _sf_pins == ["manual_plan_no_hot_water", 1, 1, 1] and "manual_plan_no_hot_water" in _SF_EN["exceptions"],
+    f"{_sf_pins}",
+)
+
+
+# -- the unjudged leads -------------------------------------------------------------
+def _sf_mass_refused(value):
+    """The thermal-mass fields that refuse ``value``, each sent alone."""
+    refused = []
+    for field in ("house", "slab", "upper_floor", "lower_floor"):
+        try:
+            _sf_svc.SERVICE_SCHEMA_SET_THERMAL_PARAMS({f"{field}_thermal_mass": value})
+        except Exception:  # noqa: BLE001 - voluptuous's own Invalid
+            refused.append(field)
+    return refused
+
+
+_sf_masses = {value: len(_sf_mass_refused(value)) for value in (0.01, 0.099, 0.1, 200, 200.5)}
+R.check(
+    "lead 6: set_thermal_parameters refuses each thermal mass the model would raise to its own floor, and takes the floor",
+    _sf_masses == {0.01: 4, 0.099: 4, 0.1: 0, 200: 0, 200.5: 4}, f"{_sf_masses}",
+)
+R.check(
+    "lead 5 (does not reproduce): a what-if refuses a wood price or efficiency the options page would, on any fire",
+    [_sf_wood._wood_override_fuel({"wood_type": "birch", "wood_packing": next(iter(_sf_wood.WOOD_KWH_M3["birch"])),
+                                   "wood_price_sek_m3": price, "wood_furnace_efficiency": eff}, {}) is None
+     for price, eff in ((500, 500), (-5, 75), (500, 75))] == [True, True, False],
+)
+_SF_ROOM = {"room_source_a_kind": "stove", "room_source_a_surface_entity": "sensor.stove"}
+
+
+def _sf_assign(key, entity, options):
+    entry = _SfNS(entry_id="e", data={}, options=dict(options), runtime_data=None, unique_id=None, title="t")
+    saved = []
+    hass = _SfNS(states=_SfNS(get=lambda e: object()), config=_SfNS(language="en"), config_entries=_SfNS(
+        async_entries=lambda *a, **k: [entry], async_entry_for_domain_unique_id=lambda *a: None,
+        async_update_entry=lambda e, options, **k: saved.append(options)))
+    held = _sf_svc._loaded_entries
+    _sf_svc._loaded_entries = lambda h, t=None: [entry]
+    try:
+        got = _sf_refusal(_sf_svc.handle_assign_entity(hass, _SfNS(data={"key": key, "entity_id": entity})))
+    finally:
+        _sf_svc._loaded_entries = held
+    return got[:2] if got else len(saved)
+
+
+_sf_shared = {
+    "external heat on the stove's sensor": _sf_assign("external_heat_entity", "sensor.stove", _SF_ROOM),
+    "the stove's sensor on external heat's": _sf_assign(
+        "room_source_a_surface_entity", "sensor.x", {**_SF_ROOM, "external_heat_entity": "sensor.x"}),
+    "a sensor of its own": _sf_assign("external_heat_entity", "sensor.other", _SF_ROOM),
+    "no room heat source": _sf_assign("external_heat_entity", "sensor.stove", {}),
+    "clearing the slot": _sf_assign("external_heat_entity", "", {**_SF_ROOM, "external_heat_entity": "sensor.stove"}),
+    "another slot, the sharing already stored": _sf_assign(
+        "outdoor_temp_entity", "sensor.out", {**_SF_ROOM, "external_heat_entity": "sensor.stove"}),
+}
+R.check(
+    "assign_entity lead: a sensor the options page calls shared with a room heat source is refused, naming the slot "
+    "that holds it; its own sensor, no source, a clear and an unrelated slot are stored",
+    list(_sf_shared.values()) == [
+        ("assign_entity_shared", {"entity_id": "sensor.stove", "key": "room_source_a_surface_entity"}),
+        ("assign_entity_shared", {"entity_id": "sensor.x", "key": "external_heat_entity"}), 1, 1, 1, 1],
+    f"{_sf_shared}",
+)
+
+
+R.section("R12-TEXT-act-wrong-first: each device pre-fill text names the route its suggestion really has")
+# The routes are read from the two tables the resolver reads, and the field a
+# role fills from ``modbus_prefill.infer`` itself. A text that names a route
+# names every real one and no other.
+_PR_WORDS = {  # catalogue -> (a published definition, the entity's name)
+    "strings": ("published definition", "its name"),
+    "en": ("published definition", "its name"),
+    "da": ("offentliggjort definition", "navnet"),
+    "de": ("veröffentlichte Definition", "den Namen"),
+    "fi": ("julkaistusta määrittelystä", "nimestä"),
+    "nb": ("publisert definisjon", "navnet"),
+    "sv": ("publicerad definition", "namnet"),
+}
+_PR_TABLED = {role for table, _sig, _sep in _fl_dp._SOURCES.values() for role, _scale in table.values()}
+_PR_REAL = {
+    field: (role in _PR_TABLED, role in _nmp.ROLE_FILTERS)
+    for role in _PR_TABLED | set(_nmp.ROLE_FILTERS)
+    for field in _fl_mp.infer({role: ("sensor.x", "5", 1.0)}, {})
+}
+_PR_FILES = [_SP_PKG / "strings.json", *sorted((_SP_PKG / "translations").glob("*.json"))]
+R.check("every shipped catalogue has its two route phrases here", {p.stem for p in _PR_FILES} == set(_PR_WORDS))
+for _pr_p in _PR_FILES:
+    _pr_texts = _fl_json.loads(_pr_p.read_text(encoding="utf-8"))["config"]["step"]["device_prefill"]["data_description"]
+    _pr_named = {field: tuple(word in _pr_texts[field] for word in _PR_WORDS[_pr_p.stem]) for field in _PR_REAL}
+    _pr_wrong = {f: (named, _PR_REAL[f]) for f, named in _pr_named.items() if any(named) and named != _PR_REAL[f]}
+    R.check(f"{_pr_p.stem}: six device pre-fill texts name a route, each the real one",
+            not _pr_wrong and sum(any(named) for named in _pr_named.values()) == 6,
+            f"(definition, name) told vs real: {_pr_wrong}")
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))

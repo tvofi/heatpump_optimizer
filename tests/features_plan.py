@@ -1079,9 +1079,7 @@ from heatpump_optimizer import pump_arbiter as _rb_pa  # noqa: E402
 from heatpump_optimizer.const import CONF_ECL110_DISPLACE_SET_TOPIC as _rb_set_key  # noqa: E402
 
 
-def _rb_coord(states=None, **extra):
-    cfg = {"tibber_token": "x", "weather_entity": "weather.home", **extra}
-    return Coord(_rb_hass(dict(states or {})), _rb_entry(data=cfg))
+from plants import _rb_coord  # noqa: E402
 
 
 def _rb_freq(attrs=True, **extra):
@@ -1195,6 +1193,45 @@ R.check(
     "with no fault the same boundary value is sent once and then deduplicated",
     _rb_fh == {"fault": ["5", "6"], "no fault": ["5", "6"]},
     repr(_rb_fh),
+)
+
+# #4406 over that dedup: a boundary displace an arm failed to take was never in
+# force, so heat_curve.publish answers False and the next boundary re-sends it;
+# once taken, the third is deduplicated. Null controls: a boundary repeating the
+# cycle's value sends nothing, and with no failure the boundary value is sent once.
+_RB_HC_ENT = "number.hc_offset"
+
+
+def _rb_arm_seq(fail):
+    """(MQTT payloads, entity values) that landed when ``fail``'s arm raises once at the first boundary of three."""
+    hc = FakeState("0", unit="K", attributes={"step": 0.5, "min": -20.0, "max": 20.0})
+    c = _rb_coord({_RB_HC_ENT: hc}, **{_rb_set_key: "ecl110/displace/set", "heat_curve_displace_entity": _RB_HC_ENT})
+    real, armed = c.hass.services.async_call, {"on": False}
+
+    async def flaky(domain, service, data=None, **kw):
+        if armed["on"] and service == {"mqtt": "publish", "entity": "set_value"}[fail]:
+            armed["on"] = False
+            raise RuntimeError("device timeout (injected once)")
+        return await real(domain, service, data, **kw)
+
+    c.hass.services.async_call = flaky
+    _rb_asyncio.run(c.async_publish_ecl110_command(1.0, True))
+    _rb_asyncio.run(c.async_publish_ecl110_command(1.0, True, boundary=True))  # the cycle's own: deduplicated
+    armed["on"] = fail is not None
+    for _ in range(3):
+        _rb_asyncio.run(c.async_publish_ecl110_command(2.0, True, boundary=True))
+    calls = c.hass.services.calls
+    return ([d["payload"] for dom, svc, d in calls if (dom, svc) == ("mqtt", "publish")],
+            [d["value"] for _dom, svc, d in calls if svc == "set_value"])
+
+
+_rb_arm = {fail: _rb_arm_seq(fail) for fail in (None, "mqtt", "entity")}
+R.check(
+    "a boundary displace whose MQTT or entity arm raised is re-sent at the next boundary, the arm that took it "
+    "not rewritten; null control, with no failure the same boundary value is sent once and then deduplicated",
+    _rb_arm == {None: (["1", "2"], [1.0, 2.0]), "mqtt": (["1", "2"], [1.0, 2.0]),
+                "entity": (["1", "2", "2"], [1.0, 2.0])},
+    repr(_rb_arm),
 )
 
 # coordinator._cut_action: the re-cut (no optimizer) re-lays the boost overlay;
@@ -3833,20 +3870,20 @@ R.check(
     and len(_sco_off["store"][0]) >= 2,
     f"{_sco_off}",
 )
-# Each descent's relaxed plan is held in its own box, whatever x its
+# Each descent's relaxed plans are held in its own box, whatever ends its
 # multi-start returns: the operand's in the headroom, the unpriced one's in
 # the bound no stop cuts, each arm alone as in both. The multi-start is
-# stubbed to return an x below zero and past both boxes.
+# stubbed to return an end below zero and past both boxes.
 _sco_box_cfg = _sco_om.OptimizationConfig(cycling_cost=0.3)
 _sco_box_cfg.duty_switch_stop_probability, _sco_box_cfg.duty_switch_off_seconds = _SCO_PAIR, _SCO_OFF
 _sco_box_opt = _sco_om.HeatPumpOptimizer(_sco_om.ThermalModel(_sco_om.ThermalParameters()), _sco_box_cfg)
 _sco_box_scope = ([(0.0, 9.0)] * 3, lambda *a, **k: 0.0, lambda *a, **k: np.zeros(1), None)
 _sco_real_ms = _sco_om._multi_start_minimize
-_sco_om._multi_start_minimize = lambda *a, **k: SimpleNamespace(x=np.array([-0.5, 3.0, 0.75]))
+_sco_om._multi_start_minimize = lambda *a, **k: SimpleNamespace(x=np.zeros(3), ends=np.array([[-0.5, 3.0, 0.75]]))
 try:
-    _sco_box = {arm: [p.tolist() for p in _sco_om._relaxed_plans(
+    _sco_box = {arm: [end.tolist() for p in _sco_om._relaxed_plans(
         _sco_box_opt, lambda start: (np.array([1.0, 2.0, 0.5]), _sco_box_scope), _sco_box_scope,
-        np.full(3, 2.5), [np.zeros(3)], np.zeros(3), arm)[1]] for arm in ("both", "operand", "unpriced")}
+        np.full(3, 2.5), [np.zeros(3)], np.zeros(3), arm)[1] for end in p] for arm in ("both", "operand", "unpriced")}
 finally:
     _sco_om._multi_start_minimize = _sco_real_ms
 R.check(
@@ -4060,7 +4097,8 @@ _cc_fuse = _DsConfig.from_mapping({_cc_c.CONF_MAIN_FUSE_A: 9.13, _cc_c.CONF_MAIN
 _cc_holds(_cc_solve(np.clip(np.full(96, _cc_fuse), 0.0, None)), f"fuse-sourced ({_cc_fuse:.2f} kW, one phase)")
 _cc_env_host = SimpleNamespace(
     _config=SimpleNamespace(capacity_curve_enabled=True),
-    _thermal_params=SimpleNamespace(max_electrical_power=_CC_PMAX),
+    _thermal_params=SimpleNamespace(max_electrical_power=_CC_PMAX, charge_offset_space_k=0.0, pump_max_outlet_c=None),
+    _current_state=SimpleNamespace(buffer_tank_temperature=35.0),
     _capacity_envelope={b: (0.5, 10_000) for b in range(-20, 20)},
 )
 _cc_env_row = _cc_golden.make(param_overrides={"min_electrical_power": _CC_PMIN, "max_electrical_power": _CC_PMAX})
@@ -4167,13 +4205,16 @@ R.check(
 )
 
 # P1/P2: a partial window (the first 32 steps): hot water is re-bought outside
-# it and the tank reports no floor breach.
+# it, and the shortfall the window leaves in the tank is reported (D6-s6-01).
 _cc_part = np.where(np.arange(96) < 32, _CC_CAP, _CC_PMAX)
 _cc_p1 = _cc_solve(_cc_part)
+_cc_p1_short = float(np.max(np.asarray(_cc_p1.sc["optimizer"]._dhw_requirement)
+                            - np.asarray(_cc_p1.res.dhw_temp_trajectory)[1:]))
 R.check(
-    "clamped caps P1: a partial window plans hot water only outside it, nothing over the cap, no tank-floor breach",
+    "clamped caps P1: a partial window plans hot water only outside it, nothing over the cap, and reports the tank it leaves short",
     _cc_p1.over == 0 and _cc_p1.sub == 0 and float(_cc_p1.dhw[:32].sum()) == 0.0
-    and float(_cc_p1.dhw[32:].sum()) > 0.0 and _cc_p1.res.predictive_info.get("dhw_floor_breach_c") is None,
+    and float(_cc_p1.dhw[32:].sum()) > 0.0 and _cc_p1_short > 0.5
+    and _cc_p1.res.predictive_info.get("dhw_floor_breach_c") == round(_cc_p1_short, 3),
     f"over={_cc_p1.over} sub={_cc_p1.sub} dhw_in={float(_cc_p1.dhw[:32].sum()):.3f} "
     f"dhw_out={float(_cc_p1.dhw[32:].sum()):.3f} floor_breach={_cc_p1.res.predictive_info.get('dhw_floor_breach_c')}",
 )
@@ -4214,7 +4255,8 @@ R.check(
 )
 # A small nameplate (1.5 kW) with no floor handed in: the envelope keeps 0.6 of it, 0.9 kW.
 _cf_env_small = Coord._capacity_caps(SimpleNamespace(
-    _config=SimpleNamespace(capacity_curve_enabled=True), _thermal_params=SimpleNamespace(max_electrical_power=1.5),
+    _config=SimpleNamespace(capacity_curve_enabled=True), _current_state=_cc_env_host._current_state,
+    _thermal_params=SimpleNamespace(max_electrical_power=1.5, charge_offset_space_k=0.0, pump_max_outlet_c=None),
     _capacity_envelope=_cc_env_host._capacity_envelope), _cc_env_row["outdoor"], None, _cc_env_row["optimizer"].model)
 R.check(
     "clamped floor: with no floor handed in, a 1.5 kW nameplate's envelope is floored at 0.6 of it (0.9 kW)",
@@ -4844,10 +4886,10 @@ class _ClGateCoord:
 _cl_gated = {k: _asyncio.run(_cl_gate.async_optimize_now(_ClGateCoord(k))) for k in (
     "tibber_fetch_failed", "tibber_fetch_failed_no_homes", "tibber_fetch_failed_network", "update_failed", None)}
 R.check(
-    "every price failure class reads as no prices to Optimize now, any other failure as a failed solve (#3798)",
+    "every price failure class reads as no prices to Optimize now, any other failed refresh as one that names no cause (#3798, D6-s8-01)",
     _cl_gated == {"tibber_fetch_failed": "no_prices", "tibber_fetch_failed_no_homes": "no_prices",
-                  "tibber_fetch_failed_network": "no_prices", "update_failed": "solve_failed",
-                  None: "solve_failed"},
+                  "tibber_fetch_failed_network": "no_prices", "update_failed": "refresh_failed",
+                  None: "refresh_failed"},
     f"{_cl_gated}",
 )
 
@@ -4897,7 +4939,7 @@ try:
         hass = _cl_hass
 
         def arbiter_inputs(self):
-            return SimpleNamespace(config={})
+            return SimpleNamespace(config={}, hass=_cl_hass, entry_id="cl")
 
     _cl_pc = _ClPumpCoord()
     _cl_held = _cl_pump.state_for(_cl_pc)
@@ -7904,6 +7946,348 @@ R.check(
     f"dhw_px={_pvp_dhw_prices_hi[0]}/{_pvp_dhw_prices_lo[0]}",
 )
 
+R.section("#4439: a newline or ';' between grid-fee rules always separates them")
+from heatpump_optimizer import const as _rmt_const  # noqa: E402
+from heatpump_optimizer import grid_fee as _rmt_gf  # noqa: E402
+from heatpump_optimizer import price_model as _rmt_pm  # noqa: E402
+from heatpump_optimizer import tariff as _rmt_tf  # noqa: E402
+from heatpump_optimizer import coordinator as _rmt_cm  # noqa: E402
+
+_rmt_pairs = (
+    ("= 0.07", "06:00-22:00 = 0.25", (0.07, 0.25)),
+    ("= 0,23", "07:00-20:00 = 0,10", (0.23, 0.10)),
+    ("Jan = 0.1", "06:00-22:00 = 0.2", (0.1, 0.2)),
+    ("Nov-Mar = 0.05", "06:00-09:00 = 0.4", (0.05, 0.4)),
+)
+_rmt_seps = ("\n", "\r\n", "\r", ";", "; ", "\n\n")
+_rmt_bad = []
+for _rmt_a, _rmt_b, _rmt_want in _rmt_pairs:
+    for _rmt_sep in _rmt_seps:
+        _rmt_spec = _rmt_a + _rmt_sep + _rmt_b
+        try:
+            _rmt_got = tuple(round(r.rate, 9) for r in _rmt_gf.parse_rules(_rmt_spec))
+        except _rmt_gf.GridFeeError as _rmt_err:
+            _rmt_got = repr(_rmt_err)
+        _rmt_problem = _rmt_gf.spec_problem(_rmt_spec)
+        _rmt_fee = _rmt_gf.GridFeeSchedule.from_config({
+            _rmt_const.CONF_GRID_FEE_MODE: _rmt_gf.MODE_RULES,
+            _rmt_const.CONF_GRID_FEE_RULES: _rmt_spec,
+            _rmt_const.CONF_GRID_FEE_FIXED: 0.0,
+        }).current_fee(datetime(2026, 1, 15, 7, 0))
+        if _rmt_got != _rmt_want or _rmt_problem is not None or abs(_rmt_fee - sum(_rmt_want)) > 1e-9:
+            _rmt_bad.append((_rmt_spec, _rmt_got, _rmt_problem, _rmt_fee))
+R.check(
+    "a newline, CR or ';' between rules always separates them (#4439)",
+    not _rmt_bad,
+    f"{len(_rmt_bad)}/{len(_rmt_pairs) * len(_rmt_seps)} misparsed: {_rmt_bad[:3]!r}",
+)
+# Decimal comma inside a chunk stays intact; comma followed by space still splits.
+_rmt_dec = _rmt_gf.parse_rules("= 0,25, 06:00-22:00 = 0,10")
+R.check(
+    "decimal commas remain intact within each chunk (#4439 null control)",
+    tuple(round(r.rate, 9) for r in _rmt_dec) == (0.25, 0.10),
+    repr(_rmt_dec),
+)
+
+R.section("#4725: grid_fee.min_component tie between fixed and rules keeps fixed")
+_rmt_tie_rules = _rmt_gf.GridFeeSchedule(
+    mode=_rmt_gf.MODE_RULES, fixed=-0.10, rules=_rmt_gf.parse_rules("= -0.10")
+)
+_rmt_tie_lower = _rmt_gf.GridFeeSchedule(
+    mode=_rmt_gf.MODE_RULES, fixed=-0.10, rules=_rmt_gf.parse_rules("= -0.11")
+)
+_rmt_tie_ent = _rmt_gf.GridFeeSchedule(mode=_rmt_gf.MODE_ENTITY, fixed=-0.10)
+R.check(
+    "min_component keeps source 'fixed' on an exact tie with a negative rule or entity (#4725)",
+    _rmt_gf.min_component(_rmt_tie_rules) == (-0.10, "fixed")
+    and _rmt_gf.min_component(_rmt_tie_ent, entity_value=-0.10) == (-0.10, "fixed")
+    and _rmt_gf.min_component(_rmt_tie_lower) == (-0.11, "rules"),
+    f"{_rmt_gf.min_component(_rmt_tie_rules)} {_rmt_gf.min_component(_rmt_tie_lower)}",
+)
+
+R.section("#4665: rules-mode fee windows integrate piecewise across off-grid edges")
+from zoneinfo import ZoneInfo as _RmtZI  # noqa: E402
+
+_rmt_tz = _RmtZI("Europe/Stockholm")
+_rmt_mon = datetime(2026, 1, 12, 0, 0, tzinfo=_rmt_tz)
+_rmt_off_sched = _rmt_gf.GridFeeSchedule(
+    mode=_rmt_gf.MODE_RULES, fixed=0.0, rules=_rmt_gf.parse_rules("Mon-Fri 06:10-21:50 = 0.30")
+)
+_rmt_steps = [
+    (_rmt_mon.astimezone(UTC) + timedelta(minutes=15 * i)).astimezone(_rmt_tz)
+    for i in range(7 * 96)
+]
+_rmt_vec = _rmt_off_sched.fee_vector(_rmt_steps)
+def _rmt_mean_fee(start):
+    vals = []
+    for m in range(15):
+        t = (start.astimezone(UTC) + timedelta(minutes=m)).astimezone(_rmt_tz)
+        h = t.hour + t.minute / 60.0
+        vals.append(0.30 if (t.weekday() < 5 and (6 + 10 / 60.0) <= h < (21 + 50 / 60.0)) else 0.0)
+    return float(np.mean(vals))
+_rmt_want_vec = np.array([_rmt_mean_fee(s) for s in _rmt_steps])
+R.check(
+    "off-grid rules-mode fee window matches exact time-mean over every 15-min step (#4665)",
+    float(np.max(np.abs(_rmt_vec - _rmt_want_vec))) < 1e-12
+    and abs(_rmt_vec[24] - 0.10) < 1e-12
+    and abs(_rmt_vec[87] - 0.10) < 1e-12
+    and abs(_rmt_vec[25] - 0.30) < 1e-12,
+    f"max_dev={float(np.max(np.abs(_rmt_vec - _rmt_want_vec))):.4f} s24={_rmt_vec[24]:.4f} s87={_rmt_vec[87]:.4f}",
+)
+# Midnight crossing on Friday->Saturday and wrapping night rule.
+_rmt_wrap = _rmt_gf.GridFeeSchedule(
+    mode=_rmt_gf.MODE_RULES, fixed=0.0, rules=_rmt_gf.parse_rules("Mon-Fri 22:10-05:50 = 0.30")
+)
+_rmt_fri_mid = _rmt_wrap.interval_fee(
+    datetime(2026, 1, 16, 23, 50, tzinfo=_rmt_tz),
+    datetime(2026, 1, 17, 0, 10, tzinfo=_rmt_tz),
+)
+R.check(
+    "interval_fee splits across midnight and wrapping windows cleanly (#4665)",
+    abs(_rmt_fri_mid - 0.15) < 1e-12
+    and _rmt_gf.GridFeeSchedule(mode=_rmt_gf.MODE_NONE, fixed=1.0).interval_fee(
+        _rmt_steps[0], _rmt_steps[1]
+    ) == 0.0
+    and _rmt_gf.GridFeeSchedule(mode=_rmt_gf.MODE_ENTITY, fixed=0.1).interval_fee(
+        _rmt_steps[0], _rmt_steps[1], entity_value=0.25
+    ) == 0.35,
+    f"fri_mid={_rmt_fri_mid}",
+)
+# DST transitions in Europe/Stockholm (#4665): exact UTC real-time coverage.
+_rmt_sf_s = datetime(2026, 3, 29, 0, 50, tzinfo=UTC).astimezone(_rmt_tz)  # 01:50 CET
+_rmt_sf_e = datetime(2026, 3, 29, 1, 10, tzinfo=UTC).astimezone(_rmt_tz)  # 03:10 CEST
+_rmt_fb_s = datetime(2026, 10, 25, 0, 50, tzinfo=UTC).astimezone(_rmt_tz)  # 02:50 CEST
+_rmt_fb_e = datetime(2026, 10, 25, 1, 5, tzinfo=UTC).astimezone(_rmt_tz)   # 02:05 CET
+_rmt_fb3_s = datetime(2026, 10, 24, 23, 50, tzinfo=UTC).astimezone(_rmt_tz)  # 01:50 CEST
+_rmt_fb3_e = datetime(2026, 10, 25, 2, 10, tzinfo=UTC).astimezone(_rmt_tz)   # 03:10 CET
+_rmt_r_0203 = _rmt_gf.FeeRule(rate=1.0, hours=((2.0, 3.0),))
+_rmt_r_0304 = _rmt_gf.FeeRule(rate=1.0, hours=((3.0, 4.0),))
+_rmt_r_0230_04 = _rmt_gf.FeeRule(rate=1.0, hours=((2.5, 4.0),))
+_rmt_r_0230_0330 = _rmt_gf.FeeRule(rate=1.0, hours=((2.5, 3.5),))
+_rmt_dst_vals = (
+    _rmt_r_0304.coverage(_rmt_sf_s, _rmt_sf_e),
+    _rmt_r_0203.coverage(_rmt_sf_s, _rmt_sf_e),
+    _rmt_r_0230_04.coverage(_rmt_sf_s, _rmt_sf_e),
+    _rmt_r_0203.coverage(_rmt_fb_s, _rmt_fb_e),
+    _rmt_r_0230_0330.coverage(_rmt_fb_s, _rmt_fb_e),
+    _rmt_r_0203.coverage(_rmt_fb3_s, _rmt_fb3_e),
+    _rmt_r_0304.coverage(_rmt_fb3_s, _rmt_fb3_e),
+)
+_rmt_dst_want = (0.5, 0.0, 0.5, 1.0, 2.0 / 3.0, 120.0 / 140.0, 10.0 / 140.0)
+R.check(
+    "FeeRule.coverage matches exact UTC seconds across Europe/Stockholm DST transitions (#4665)",
+    all(abs(a - b) < 1e-12 for a, b in zip(_rmt_dst_vals, _rmt_dst_want)),
+    f"got={_rmt_dst_vals} want={_rmt_dst_want}",
+)
+
+R.section("#4663: distinct_days prices today's windows against max(k-th, today's billed peak)")
+_rmt_ct = _rmt_tf.CapacityTariff(
+    enabled=True, price_per_kw=60.0, peaks_averaged=3, window_minutes=60, distinct_days=True
+)
+_rmt_tr = _rmt_tf.PeakTracker()
+for _rmt_d, _rmt_kw in ((3, 5.0), (5, 4.5), (8, 4.0)):
+    _rmt_t0 = datetime(2026, 1, _rmt_d, 9, 0, tzinfo=_rmt_tz)
+    for _rmt_m in range(0, 61, 5):
+        _rmt_tr.observe(_rmt_t0 + timedelta(minutes=_rmt_m), _rmt_kw if _rmt_m < 60 else 0.5, _rmt_ct)
+_rmt_today = datetime(2026, 1, 14, 0, 0, tzinfo=_rmt_tz)
+for _rmt_m in range(0, 6 * 60, 5):
+    _rmt_tr.observe(_rmt_today.replace(hour=6) + timedelta(minutes=_rmt_m), 6.0 if _rmt_m < 60 else 1.0, _rmt_ct)
+_rmt_start = _rmt_today.replace(hour=12)
+_rmt_pw_today = np.full(48, 6.0)
+_rmt_base = np.full(48, 1.0)
+_rmt_thr = _rmt_tr.threshold_kw(_rmt_ct)
+_rmt_tp = _rmt_tr.today_peak(_rmt_ct, _rmt_start)
+_rmt_fields = _rmt_cm._tariff_fields(_rmt_ct, _rmt_thr, _rmt_tp)
+_rmt_opt = _DspOpt(_DspTP(), _DspCfg(**_rmt_fields, baseline_load_kw=_rmt_base.tolist()))
+_rmt_bill = _rmt_opt._peak_billing(48, 0.25, _rmt_start)
+_rmt_cost_today = _rmt_tf.peak_cost(_rmt_pw_today, _rmt_base, _rmt_bill)
+# Tomorrow's 6 kW peak is NOT shielded by today's 6 kW peak.
+_rmt_pw_2d = np.concatenate([np.full(48, 4.5), np.full(48, 5.0)])
+_rmt_bill_2d = _rmt_opt._peak_billing(96, 0.25, _rmt_start)
+_rmt_cost_2d = _rmt_tf.peak_cost(_rmt_pw_2d, np.full(96, 1.0), _rmt_bill_2d)
+_rmt_batch = _rmt_tf.peak_cost_batch(
+    np.vstack([_rmt_pw_2d, np.zeros(96)]), np.full(96, 1.0), _rmt_bill_2d
+)
+_rmt_smooth = _rmt_tf.peak_cost_smooth(_rmt_pw_2d, np.full(96, 1.0), _rmt_bill_2d)
+R.check(
+    "today's already-billed peak shields today only, leaving tomorrow at k-th peak (#4663)",
+    abs(_rmt_thr - 4.5) < 1e-9
+    and abs(_rmt_cost_today - 20.0) < 1e-9
+    and abs(_rmt_cost_2d - 30.0) < 1e-9
+    and _rmt_batch[0] == _rmt_smooth,
+    f"thr={_rmt_thr} today={_rmt_cost_today} 2d={_rmt_cost_2d} batch={_rmt_batch[0]} smooth={_rmt_smooth}",
+)
+# Also verify distinct_days=False ignores today_peak (null control).
+_rmt_ct_nd = _rmt_tf.CapacityTariff(
+    enabled=True, price_per_kw=60.0, peaks_averaged=3, window_minutes=60, distinct_days=False
+)
+R.check(
+    "distinct_days=False returns no today_peak override (#4663 null control)",
+    _rmt_tr.today_peak(_rmt_ct_nd, _rmt_start) is None,
+    repr(_rmt_tr.today_peak(_rmt_ct_nd, _rmt_start)),
+)
+
+R.section("#4659 & #4692: continuous top-k blend across tie band with shared kernels")
+_rmt_xs = np.array([5.6375, 5.6375, 5.6375, 5.6375, 4.0, 3.0, 2.0, 1.0])
+_rmt_ts = np.linspace(-2e-3, 2e-3, 4001)
+_rmt_rows = np.tile(_rmt_xs, (_rmt_ts.size, 1))
+_rmt_rows[:, 3] += _rmt_ts
+_rmt_bv = _rmt_tf._plateau_aware_topk_sum_batch(_rmt_rows, 3)
+_rmt_sv = np.array([_rmt_tf._plateau_aware_topk_sum(r, 3) for r in _rmt_rows])
+_rmt_max_jump = float(np.max(np.abs(np.diff(_rmt_bv))))
+_rmt_nan_row = np.array([5.0, float("nan"), 4.0, 3.0])
+R.check(
+    "plateau top-k blends continuously across _PEAK_TIE_BAND with scalar/batch parity (#4659)",
+    _rmt_max_jump < 1e-3
+    and np.array_equal(_rmt_bv, _rmt_sv)
+    and np.isnan(_rmt_tf._plateau_aware_topk_sum(_rmt_nan_row, 2))
+    and np.isnan(_rmt_tf._plateau_aware_topk_sum_batch(_rmt_nan_row[None, :], 2)[0]),
+    f"max_jump={_rmt_max_jump:.6f} eq={np.array_equal(_rmt_bv, _rmt_sv)}",
+)
+# Shared kernels from #4692 exist and preserve smooth top-k parity.
+_rmt_lw = _rmt_tf._logistic_weights(np.array([1.0, 2.0, 3.0]), 2.0, 0.5)
+_rmt_rp = _rmt_tf._rows_with_positive(np.array([[0.0, -1.0], [0.0, 0.1], [0.0, 0.0]]))
+R.check(
+    "shared _logistic_weights and _rows_with_positive match expected values (#4692)",
+    abs(float(_rmt_lw[1]) - 0.5) < 1e-12
+    and list(_rmt_rp) == [1]
+    and _rmt_tf._smooth_topk_sum_batch(_rmt_xs[None, :], 3, 0.05)[0] == _rmt_tf._smooth_topk_sum(_rmt_xs, 3, 0.05),
+    f"lw={_rmt_lw} rp={_rmt_rp}",
+)
+
+R.section("#4502: external price rows are bounded by market plausibility, not finiteness only")
+_rmt_t0 = datetime(2026, 3, 2, 6, 0, tzinfo=UTC)
+_rmt_e_rows = [{"start": (_rmt_t0 + timedelta(hours=h)).isoformat(), "value": 0.5} for h in range(4)]
+_rmt_e_rows[1] = {"start": _rmt_e_rows[1]["start"], "value": 1e300}
+_rmt_e_rows[2] = {"start": _rmt_e_rows[2]["start"], "value": -5.0}
+_rmt_parsed_e = _rmt_pm.prices_from_entity_attributes({"raw_today": _rmt_e_rows}, vat=1.0, surcharge=0.0)
+_rmt_parsed_t = _rmt_pm.prices_from_tibber_payload({
+    "data": {"viewer": {"homes": [{"currentSubscription": {"priceInfo": {"today": [
+        {"startsAt": _rmt_t0.isoformat(), "total": 1.2},
+        {"startsAt": (_rmt_t0 + timedelta(hours=1)).isoformat(), "total": 1e300},
+        {"startsAt": (_rmt_t0 + timedelta(hours=2)).isoformat(), "total": -1e5},
+    ]}}}]}}
+})
+_rmt_all_bad = _rmt_pm.prices_from_entity_attributes({"raw_today": [
+    {"start": _rmt_t0.isoformat(), "value": 1e300}
+]})
+_rmt_vnd = _rmt_pm.prices_from_entity_attributes(
+    {"unit_of_measurement": "VND/kWh", "raw_today": [{"start": _rmt_t0.isoformat(), "value": 3000.0}]},
+    vat=1.0, surcharge=0.0,
+)
+R.check(
+    "entity and Tibber ingress drop implausible prices, keep negative spot and VND (#4502)",
+    isinstance(_rmt_parsed_e, list) and [r["total"] for r in _rmt_parsed_e] == [0.5, -5.0, 0.5]
+    and isinstance(_rmt_parsed_t, list) and [r["total"] for r in _rmt_parsed_t] == [1.2]
+    and isinstance(_rmt_all_bad, str)
+    and isinstance(_rmt_vnd, list) and len(_rmt_vnd) == 1,
+    f"e={_rmt_parsed_e!r} t={_rmt_parsed_t!r} all_bad={_rmt_all_bad!r} vnd={_rmt_vnd!r}",
+)
+import asyncio as _rmt_asyncio  # noqa: E402
+from types import SimpleNamespace as _RmtNS  # noqa: E402
+
+_rmt_bool_kept = _rmt_pm._keep_plausible_rows(
+    [
+        {"total": True, "starts_at": _rmt_t0.isoformat()},
+        {"total": False, "starts_at": (_rmt_t0 + timedelta(hours=1)).isoformat()},
+        {"total": 1.5, "starts_at": (_rmt_t0 + timedelta(hours=2)).isoformat()},
+    ],
+    1000.0,
+)
+class _RmtResp:
+    def __init__(self, status, body):
+        self.status, self._body = status, body
+    async def __aenter__(self):
+        return self
+    async def __aexit__(self, *_a):
+        return False
+    async def json(self):
+        return self._body
+class _RmtSess:
+    def __init__(self, replies):
+        self._replies = list(replies)
+    def post(self, *_a, **_kw):
+        return _RmtResp(*self._replies.pop(0))
+_rmt_vnd_payload = {
+    "data": {"viewer": {"homes": [{"currentSubscription": {"priceInfo": {"today": [
+        {"startsAt": _rmt_t0.isoformat(), "total": 2500.0},
+        {"startsAt": (_rmt_t0 + timedelta(hours=1)).isoformat(), "total": 3000.0},
+    ]}}}]}}
+}
+_rmt_pull_tib_q = _rmt_asyncio.run(_rmt_pm.pull_prices(
+    _RmtSess([(200, _rmt_vnd_payload)]), {_rmt_const.CONF_TIBBER_TOKEN: "tok"}, currency="VND",
+))
+_rmt_pull_tib_h = _rmt_asyncio.run(_rmt_pm.pull_prices(
+    _RmtSess([(200, {"data": {"viewer": {"homes": [{"currentSubscription": {"priceInfo": {"today": []}}}]}}}), (200, _rmt_vnd_payload)]),
+    {_rmt_const.CONF_TIBBER_TOKEN: "tok"},
+    currency="VND",
+))
+_rmt_pull_ent = _rmt_asyncio.run(_rmt_pm.pull_prices(
+    None,
+    {_rmt_const.CONF_PRICE_SOURCE: _rmt_const.PRICE_SOURCE_ENTITY, _rmt_const.CONF_PRICE_ENTITY: "sensor.p"},
+    _RmtNS(state="2500", attributes={"raw_today": [{"start": _rmt_t0.isoformat(), "value": 2500.0}]}),
+    currency="VND",
+))
+R.check(
+    "_keep_plausible_rows rejects bool and pull_prices forwards currency (#4502)",
+    [r["total"] for r in _rmt_bool_kept] == [1.5]
+    and _rmt_pull_tib_q[0] == "ok" and [r["total"] for r in _rmt_pull_tib_q[1]] == [2500.0, 3000.0]
+    and _rmt_pull_tib_h[0] == "ok" and [r["total"] for r in _rmt_pull_tib_h[1]] == [2500.0, 3000.0]
+    and _rmt_pull_ent[0] == "ok" and [r["total"] for r in _rmt_pull_ent[1]] == [2500.0],
+    f"bool={_rmt_bool_kept!r} tib_q={_rmt_pull_tib_q!r} tib_h={_rmt_pull_tib_h!r} ent={_rmt_pull_ent!r}",
+)
+
+import logging as _rmt_logging  # noqa: E402
+
+
+class _RmtOwner:
+    pass
+
+
+class _RmtCap(_rmt_logging.Handler):
+    def __init__(self):
+        super().__init__(level=_rmt_logging.INFO)
+        self.records = []
+
+    def emit(self, record):
+        self.records.append((record.levelno, record.getMessage()))
+
+
+_rmt_owner = _RmtOwner()
+_rmt_bad_rows = [{"total": 1e300, "starts_at": _rmt_t0.isoformat()}, {"total": 1.5, "starts_at": (_rmt_t0 + timedelta(hours=1)).isoformat()}]
+_rmt_good_rows = [{"total": 1.5, "starts_at": _rmt_t0.isoformat()}]
+_rmt_log = _rmt_logging.getLogger("heatpump_optimizer.log_latch")
+_rmt_cap = _RmtCap()
+_rmt_prev_lvl = _rmt_log.level
+_rmt_log.addHandler(_rmt_cap)
+_rmt_log.setLevel(_rmt_logging.INFO)
+try:
+    _rmt_pm._keep_plausible_rows(_rmt_bad_rows, 1000.0, owner=_rmt_owner)
+    _rmt_pm._keep_plausible_rows(_rmt_bad_rows, 1000.0, owner=_rmt_owner)
+    _rmt_pm._keep_plausible_rows(_rmt_good_rows, 1000.0, owner=_rmt_owner)
+    _rmt_pm._keep_plausible_rows(_rmt_bad_rows, 1000.0, owner=_rmt_owner)
+    _rmt_q_bad = {"data": {"viewer": {"homes": [{"currentSubscription": {"priceInfo": {"today": [
+        {"startsAt": _rmt_t0.isoformat(), "total": 1e300},
+    ]}}}]}}}
+    _rmt_h_ok = {"data": {"viewer": {"homes": [{"currentSubscription": {"priceInfo": {"today": [
+        {"startsAt": _rmt_t0.isoformat(), "total": 1.5},
+    ]}}}]}}}
+    _rmt_qh_owner = _RmtOwner()
+    _rmt_qh_start = len(_rmt_cap.records)
+    _rmt_asyncio.run(_rmt_pm.pull_prices(_RmtSess([(200, _rmt_q_bad), (200, _rmt_h_ok)]), {_rmt_const.CONF_TIBBER_TOKEN: "tok"}, owner=_rmt_qh_owner))
+    _rmt_asyncio.run(_rmt_pm.pull_prices(_RmtSess([(200, _rmt_q_bad), (200, _rmt_h_ok)]), {_rmt_const.CONF_TIBBER_TOKEN: "tok"}, owner=_rmt_qh_owner))
+finally:
+    _rmt_log.setLevel(_rmt_prev_lvl)
+    _rmt_log.removeHandler(_rmt_cap)
+_rmt_direct_lvls = [lvl for lvl, _ in _rmt_cap.records[:_rmt_qh_start]]
+_rmt_qh_warns = [m for lvl, m in _rmt_cap.records[_rmt_qh_start:] if lvl == _rmt_logging.WARNING]
+R.check(
+    "_keep_plausible_rows latches repeated warnings through log_held and clears on recovery (#4502)",
+    _rmt_direct_lvls == [_rmt_logging.WARNING, _rmt_logging.INFO, _rmt_logging.WARNING]
+    and len(_rmt_qh_warns) == 1,
+    f"direct={_rmt_cap.records[:_rmt_qh_start]!r} qh_warns={_rmt_qh_warns!r}",
+)
+
 # --- R12-SEAM-solver-publish: #4361, #4362, #4441, #4657, #4660, #4661 ---
 R.section("R12-SEAM-solver-publish: published plan agrees with what it solved")
 from dataclasses import replace as _rsp_replace  # noqa: E402
@@ -8436,7 +8820,13 @@ _R12SC_QUIET = {
 #: What the live half never reads, so a move of it must keep the half: the wood
 #: stove's step, the monthly scaling, a snowfall series no solve is handed, and
 #: the charge flag the last scheduled solve's own (``solved_charge``) replaces.
-_R12SC_UNREAD = {"snapshot.dt_hours", "snapshot.horizon_hours", "horizon.snowfall", "state.dhw_charge_under_way"}
+#: Three more series only ``issued_forecasts`` records: the raw rain and sun, and
+#: the grid fee already inside ``prices``. The solve reads ``precipitation``,
+#: ``solar_radiation`` and ``prices`` instead, and a move of those re-solves.
+_R12SC_UNREAD = {
+    "snapshot.dt_hours", "snapshot.horizon_hours", "horizon.snowfall", "state.dhw_charge_under_way",
+    "horizon.raw_precipitation", "horizon.raw_solar_radiation", "horizon.grid_fee",
+}
 
 
 def _r12sc_moved(value, name):
@@ -8446,6 +8836,7 @@ def _r12sc_moved(value, name):
     if isinstance(value, (int, float)):
         return type(value)(value + 1) if np.isfinite(value) else 1.0
     if isinstance(value, np.ndarray):
+        assert value.size, f"{name} is empty, so no move of it could be seen"
         if value.dtype == bool:  # the last step's flag: all of them off is no_prices, no ask at all
             return np.append(value[:-1], not value[-1])
         return np.where(np.isfinite(value), value, 0.0) + 1.0
@@ -8521,7 +8912,7 @@ async def _r12sc_key_census():
                 f: snap_moves.get(f, lambda v, f=f: _r12sc_moved(v, f))(getattr(snap, f)) for f in moves.get("snapshot", ())})
 
         def _horizon(at):
-            got = real_horizon(at)
+            got = real_horizon(at)._replace(grid_fee=np.full(n, 0.2))  # this house has no fee: an empty series cannot move
             return got._replace(**{f: _r12sc_moved(getattr(got, f), f) for f in moves.get("horizon", ())})
 
         def _hubs(*a, **k):
@@ -8788,5 +9179,86 @@ R.check(
     f"outcomes={_r12sc_rp}",
 )
 
+R.section("R12-SEAM-plant-shape-F: the solved plan, its repair and the published store stop at the pump's outlet")
+from dataclasses import replace  # noqa: E402
+from datetime import datetime as _pf_dt  # noqa: E402
+import logging as _pf_log  # noqa: E402
+import plant_cells as _pf_pc  # noqa: E402
+from plant_cells import cell_plant as _pf_plant, cell_state as _pf_state  # noqa: E402
+from profiles import solve_inputs as _pf_inputs  # noqa: E402
+from heatpump_optimizer import battery as _pf_battery, thermal_model as _pf_tm  # noqa: E402
+from heatpump_optimizer.dhw_planner import DhwPlanner as _PfPlanner  # noqa: E402
+from heatpump_optimizer.optimizer import HeatPumpOptimizer as _PfOpt, OptimizationConfig as _PfCfg  # noqa: E402
+
+_PF_OUTLET = 55.0
+_pf_wp = _pf_plant("wood coil, 100 L wood tank", _pf_pc.TWO_TANK)
+_pf_model = _pf_tm.ThermalModel(_pf_wp)
+_pf_dp = _PfPlanner(_pf_model, _PfCfg())
+_pf_pl = [(float(_pf_dp._dhw_planner_draws(np.array([15.0]), np.array([55.0]), dt)[0]), _pf_model.apply_dhw_coil(_pf_state(45.0, 55.0), 15.0, t, dt))
+          for dt in (0.25, 1.0) for t in (25.0, 40.0, 55.0)]
+R.check("D2-s1-04: the planner credits what the walk's coil gives at the mixed-use temperature or above, never more below it",
+        all(plan >= walk - 1e-9 for plan, walk in _pf_pl)
+        and all(abs(_pf_pl[i][0] - _pf_pl[i][1]) < 1e-9 for i in (1, 2, 4, 5)), f"{_pf_pl}")
+
+# The plan's own ceilings read the same bound.
+_pf_cm = _pf_plant("pump outlet 55 C", buffer_max_temp=70.0)
+R.check("D2-s2-04: the charge ceiling is the lower of the rating and the outlet, the settlement never pays above it and the published store ends there",
+        (_pf_cm.buffer_charge_max_c, replace(_pf_cm, pump_max_outlet_c=None).buffer_charge_max_c,
+         replace(_pf_cm, pump_max_outlet_c=80.0).buffer_charge_max_c) == (55.0, 70.0, 70.0)
+        and _PfOpt(_pf_tm.ThermalModel(_pf_cm), _PfCfg())._buffer_charge_ceiling(15.0) <= _PF_OUTLET
+        and _PfOpt(_pf_tm.ThermalModel(replace(_pf_cm, pump_max_outlet_c=None)), _PfCfg())._buffer_charge_ceiling(15.0)
+        > _PF_OUTLET
+        and [next(x for x in _pf_battery.build(p, _pf_state(40.0), comfort_min=20.0, comfort_max=23.0, dhw_min=40.0, dhw_max=60.0,
+                                               cop=3.0).components if x.name == "buffer_tank").max_temperature
+             for p in (_pf_cm, replace(_pf_cm, pump_max_outlet_c=None))] == [55.0, 70.0])
+
+
+# The solved plan, end to end, on the combi cell, the tank cell and the small-tank coil cell.
+def _pf_solve(p, wood_c=None):
+    n = 48
+    opt = _PfOpt(_pf_tm.ThermalModel(p), _PfCfg(horizon_hours=12, time_step_minutes=15, target_temp=21.0, min_temp=20.7, max_temp=21.3))
+    return opt, opt.optimize(inputs=_pf_inputs(
+        initial_state=_pf_state(50.0, wood_c), prices=np.where(np.arange(n) < 16, 0.1, 6.0), outdoor_temps=np.full(n, 0.0),
+        wind_speeds=np.zeros(n), precipitation=np.zeros(n), solar_radiation=np.zeros(n), start_time=_pf_dt(2026, 1, 15)))
+
+
+_pf_sv = {(cell, ceil): _pf_solve(_pf_plant(cell, buffer_tank_volume=300.0, buffer_max_temp=70.0, pump_max_outlet_c=ceil,
+                                             heat_loss_coefficient=0.2))[1]
+          for cell in ("pump outlet 55 C", "pump outlet 55 C, combi") for ceil in (_PF_OUTLET, None)}
+_pf_pk = {k: float(np.max(r.buffer_temp_trajectory)) for k, r in _pf_sv.items()}
+R.check("the solved plan charges the tank and the combi store up to the outlet and no further; null: none entered, past it",
+        all(v <= _PF_OUTLET + 1e-6 if c else v > _PF_OUTLET + 0.5 for (_, c), v in _pf_pk.items()), f"{_pf_pk}")
+
+# The coil's re-plan against the solved wood walk runs: its pass logs and drops any error it meets.
+_pf_skips = []
+_pf_h = _pf_log.Handler()
+_pf_h.emit = lambda rec: _pf_skips.append(rec.getMessage())
+_pf_lg = _pf_log.getLogger("heatpump_optimizer.optimizer")
+_pf_lv = _pf_lg.level
+_pf_lg.addHandler(_pf_h)
+_pf_lg.setLevel(_pf_log.DEBUG)
+_pf_due = []
+_pf_pd_real = _PfPlanner._dhw_planner_draws
+_PfPlanner._dhw_planner_draws = lambda self, *a: (_pf_due.append(sys._getframe(1).f_code.co_name), _pf_pd_real(self, *a))[1]
+try:
+    _pf_solve(_pf_wp, 70.0)
+finally:
+    _PfPlanner._dhw_planner_draws = _pf_pd_real
+    _pf_lg.removeHandler(_pf_h)
+    _pf_lg.setLevel(_pf_lv)
+R.check("D2-s1-04: the coil cell's solve re-plans hot water at the bounded credit, no pass skipped",
+        "_co_optimize" in _pf_due and not [m for m in _pf_skips if "skipped" in m], f"{set(_pf_due)} {_pf_skips[-2:]}")
+# The repair cuts a refusing step to what still fills the tank to the outlet, at the COP of a tank there, not at the rating.
+_pf_rp = _pf_plant("pump outlet 55 C", buffer_tank_volume=300.0, buffer_max_temp=70.0)
+_pf_ro, _pf_rr = _pf_solve(_pf_rp)
+_pf_rs = replace(_pf_state(54.0), slab_temperature=45.0)
+_pf_rx = _pf_tm.WeatherSeries(outdoor_temps=np.zeros(1))
+_pf_rk = np.full(1, 5.0)
+_pf_rc = _pf_ro._tighten_buffer_caps(_pf_rx, _pf_rs, replace(_pf_rr, power_schedule=np.full(1, 5.0)), _pf_rk, 0.25)
+_pf_re = _pf_ro.model.simulate_trajectory(_pf_rs, _pf_rk, _pf_rx)
+R.check("D2-s2-04: the ceiling repair cuts a refusing step to the power that just fills the tank to the outlet",
+        _pf_rc and 0.0 < _pf_rk[0] < 5.0 and abs(float(_pf_re[4][-1]) - _PF_OUTLET) < 0.1, f"{_pf_rk} {float(_pf_re[4][-1])}")
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
+
 

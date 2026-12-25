@@ -359,7 +359,7 @@ def _sh_inputs(minute, *, dhw=False, cold=False, disinfecting=False, state="off"
         hass=hass, config={"heat_pump_switch_entity": "switch.hp"}, mode="auto", plan=plan,
         plan_stale=False, entry_released=False,
         state=SimpleNamespace(dhw_temperature=40.0 if cold == "edge" else 35.0 if cold else 50.0),
-        thermal=None, params=SimpleNamespace(dhw_min_temp=40.0) if nodhw else SimpleNamespace(dhw_enabled=True, dhw_min_temp=40.0),
+        thermal=None, params=SimpleNamespace(dhw_min_temp=40.0) if nodhw else SimpleNamespace(dhw_enabled=True, dhw_store=SimpleNamespace(store_temp_for_tap=float), dhw_min_temp=40.0),
         action={"heat_pump_on": True}, measured_power_kw=None, disinfecting=disinfecting)
 
 
@@ -1182,3 +1182,10 @@ def room_instant_trace(
         })
     return rows
 
+# The coordinator the plan and the actuation seam scripts both build on a few entity states.
+from harness import FakeEntry as _rb_entry, FakeHass as _rb_hass  # noqa: E402
+
+
+def _rb_coord(states=None, **extra):
+    cfg = {"tibber_token": "x", "weather_entity": "weather.home", **extra}
+    return Coord(_rb_hass(dict(states or {})), _rb_entry(data=cfg))

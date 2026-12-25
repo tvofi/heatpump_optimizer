@@ -13,8 +13,9 @@
   the numbered-noreply grammar (`unnumbered-email`; `--adopt-email` admits one
   outside author) (exit 3, the class named, the text not echoed); `--commits`
   reads what the push publishes first, `--over BASE` every commit REV adds over
-  BASE; `--check` refuses a tracked file with a push site its `PUSHERS`
-  registry does not name, and a `guarded` entry that calls no guard. When:
+  BASE; what the commits hold is read by `content_guard.py`; `--check` refuses a tracked file with a push site its `PUSHERS`
+  registry does not name, and a `guarded` entry that calls no guard, or
+  that neither reads what it publishes nor says why in `UNREAD`. When:
   before every push an instrument composes; a new pusher registers in `PUSHERS`
   in the same diff. Refusal: a push that would publish the host never runs.
   `--self-test` times ATTRIBUTION on cases walked out of each expression's own

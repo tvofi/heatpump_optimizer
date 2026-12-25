@@ -862,8 +862,9 @@ class ThermalView(PlanSettingsView, total=False):
     buffer_tank_temperature: float
     floor_return_temperature: float | None
     reading_ok: dict[str, bool]
-    solar_radiation: float
-    solar_heat_gain: float
+    #: ``None`` while a configured irradiance source yields no reading (#4491).
+    solar_radiation: float | None
+    solar_heat_gain: float | None
     solar_source: str
     solar_forecast: list[SolarForecastStep]
     solar_diagnostics: SolarDiagnostics | None
@@ -973,7 +974,7 @@ class GridView(TypedDict, total=False):
     price_known_steps: int
     price_prior: PricePrior
     contract_comparison: ContractComparison
-    current_grid_fee: float
+    current_grid_fee: float | None
     power_headroom: PowerHeadroom
     fuse_advisor: FuseAdvisor
     peak_guard_suppressing: bool

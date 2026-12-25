@@ -82,6 +82,8 @@ ROWS (the job table's `interval_s` in brackets):
                      the handoff tips (fetched to `refs/gantt/`) and the
                      overlay's `fire_ledger`; its GANTT-SLIP, GANTT-BASELINE and
                      GANTT-ACK-STALE lines.
+  origin-scan   [900]  origin_scan.py `scan`: its `ORIGIN-LEAK` and
+                       `ORIGIN-UNREAD` lines, one per ref on origin whose content names a host or holds a credential
   verdict-audit [1800] verdict_audit.py `--repo` (+ `fire_ledger`, `train_glob`,
                      `unheld_skip`); its UNHELD lines.
   pulse [300]        pulse.py into `S/beatd/pulse.txt`; its STOPPED and
@@ -215,7 +217,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 ROWS = ("tick-digest", "owed-check", "roster-drain", "postmerge-drain", "plan-beat", "gantt", "verdict-audit", "pulse",
         "cancel-sweep", "disk", "opener", "loop-cwd", "head-watch", "audit-dispatch", "outside-intake", "cp-owed", "churn", "bottleneck",
         "scorecard", "ci-attempt", "toolchain-promote", "darwin-selftest", "selftest-absorb",
-        "designer-owed", "pr-unowned", "carry-base-recheck")
+        "designer-owed", "pr-unowned", "carry-base-recheck", "origin-scan")
 #: roster-drain starts no op past this many seconds into a pass; the rest wait for the next pass. At
 #: most half the row's timeout_s in beatd.jobs.json (the self-test pins it), so an op started just
 #: before it has as long again (the orchestrator saw ~45 s an op through roster_queue's lint gate).
@@ -571,6 +573,15 @@ def verdict_audit(ctx: Ctx) -> None:
         return write_job(ctx, "verdict-audit",
                          [f"verdict-audit: UNREADABLE rc={rc}: {(err.strip().splitlines() or [''])[-1]}"])
     write_job(ctx, "verdict-audit", [ln for ln in out.splitlines() if ln.startswith("UNHELD ")])
+
+
+def origin_scan(ctx: Ctx) -> None:
+    """origin_scan.py: one line per ref that arrived on origin and publishes a host or a credential, whoever pushed it."""
+    rc, out, err = ctx.py("tools/audit/seat/origin_scan.py", "scan", "--state", str(ctx.state / "beatd"))
+    lines = [ln for ln in out.splitlines() if ln.startswith("ORIGIN-")]
+    if rc not in (0, 1, 2) or (rc and not lines):
+        lines = [f"ORIGIN-UNREAD all rc={rc}: {(err.strip().splitlines() or [''])[-1][:160]}"]
+    write_job(ctx, "origin-scan", lines)
 
 
 def pulse(ctx: Ctx) -> None:
@@ -1236,7 +1247,8 @@ RUN = {"tick-digest": tick_digest, "owed-check": owed_check, "roster-drain": ros
        "outside-intake": outside_intake, "cp-owed": cp_owed, "churn": churn, "bottleneck": bottleneck, "scorecard": scorecard,
        "ci-attempt": ci_attempt, "toolchain-promote": toolchain_promote,
        "darwin-selftest": darwin_selftest, "selftest-absorb": selftest_absorb,
-       "designer-owed": designer_owed, "pr-unowned": pr_unowned, "carry-base-recheck": carry_base_recheck}
+       "designer-owed": designer_owed, "pr-unowned": pr_unowned, "carry-base-recheck": carry_base_recheck,
+       "origin-scan": origin_scan}
 
 
 def main(argv: list[str]) -> int:

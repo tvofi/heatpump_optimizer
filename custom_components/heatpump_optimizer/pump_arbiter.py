@@ -39,7 +39,7 @@ own tank thermostat must not spend them. A disinfection cycle the
 integration holds on (``DisinfectionSwitch.memo``) turns a space-only step
 into Heating + DHW, so the planned anti-legionella run can make hot water,
 and so does a charge the pump runs itself where no hot water is planned.
-*Idle* writes no mode: see :func:`desired`. A both step is split by
+*Idle* writes no mode outside a space block: see :func:`_idle_row`. A both step is split by
 :func:`_share` into the legs of ``duty_legs.plan_legs``: by default DHW
 only for the step's hot-water share of its 15 minutes, then Heating, each
 through its own row above; a share under ``duty_legs.SPLIT_MIN_MINUTES`` goes
@@ -48,7 +48,8 @@ legs by ``duty_legs.leg_rule``, the rule the planner prices, and so do the
 minimum mode legs, which ``duty_switch.served_leg`` also holds at execution.
 A block drops its duty out of :func:`_planned_duty` and again out of
 whatever :func:`_share` and the hot-water lease return, so a blocked
-duty is served as idle and a lease expiry cannot hand it back. The
+duty is served as idle, gated off by :func:`_idle_row`, and a lease expiry
+cannot hand it back. The
 arbitration never writes the power switch; :func:`switch_supply` below is
 that switch's one writer, shared by the cycle's plan write, the step tick
 (:func:`supply_tick`) and the early cut-off (``early_cutoff.py``), so the
@@ -96,7 +97,8 @@ not only the last one written: a pump that has not yet shown the next
 write, one it is about to rewrite, or the first solve after a restart all
 read the pump before the record agrees (v6.6.12).
 
-**Rails.** Hot-water-only is leased: at most :data:`LEASE_MINUTES`, and
+**Rails.** Hot-water-only as a pass serves it, a both step's hot-water leg
+too, is leased (:func:`_leased`): at most :data:`LEASE_MINUTES`, and
 :data:`COLD_LEASE_MINUTES` below :data:`COLD_RAIL_C` outdoors, while the
 house is below the plan's room temperature for the step. A house at or
 above it needs no space heat, so the lease does not hand the pump's own
@@ -197,12 +199,13 @@ from .freq_control import defrost_interval
 from .modbus_prefill import night_mode_write_ids, package_prefix
 from .const import finite_float
 from .inputs import (
-    InputReader, SetpointGrid, delivers_to, parse_bool, read_dhw_running, read_setpoint, reads_back, reads_on, setpoint_grid,
+    InputReader, SetpointGrid, delivers_to, on_entity_grid, parse_bool, read_dhw_running, read_setpoint, reads_back, reads_on, setpoint_grid,
     setpoint_range_c, write_setpoint_c,
 )
 from .log_latch import log_held
 from .payload import REASON_LEGIONELLA, CurrentAction
-from .plan_step import PLAN_STEP_MINUTES, plan_step_index, plan_step_start
+from .runs import supply_settled, switch_age
+from .plan_step import PLAN_STEP_MINUTES, plan_step_index, plan_step_start, planned_value as _planned_room
 from .drift import utc_elapsed_seconds, utc_shift
 from .sysid import KIND_PROBE, KIND_SWEEP
 from .thermal_model import (
@@ -364,6 +367,11 @@ class ArbiterInputs:
     outdoor_c: float | None = None
     #: ``state.room_temperature`` is measured, not ``coordinator.house_level``'s stand-in.
     house_measured: bool = True
+
+    @property
+    def entry_id(self) -> str | None:
+        """The entry whose notices a pass raises (``issues.create_issue``)."""
+        return getattr(self.entry, "entry_id", None)
 
     def room_c(self) -> float | None:
         """The room the rails judge, °C; ``None`` is unknown, as a stand-in is (R11-D12-no-indoor-house)."""
@@ -534,15 +542,6 @@ def _space_limit_c(inp: ArbiterInputs) -> float | None:
     return out.limit_c
 
 
-def _planned_room(
-    result: Any, now: datetime, attr: str = "optimal_setpoints"
-) -> float | None:
-    """The plan series ``attr`` for the step covering ``now``, ``None`` outside the plan."""
-    i = plan_step_index(result, now)
-    points = list(getattr(result, attr, None) or [])
-    return points[i] if i is not None and i < len(points) else None
-
-
 def _space_target(
     inp: ArbiterInputs, result: Any, now: datetime, duty: str | None, *, boosted: bool,
     sweep_floor_c: float | None = None, settle: flow_anchor.Served | None = None,
@@ -558,13 +557,11 @@ def _space_target(
         return _flow_target(inp, duty, now, boosted=boosted, sweep_floor_c=sweep_floor_c, settle=settle)
     room = _planned_room(result, now)
     low = setpoint_range_c(inp.hass, entity)[0]
-    # An "indoor" entity that cannot hold the room target is a flow
-    # set-point declared as indoor: clamping 21 degC up to its minimum is the
-    # 25 degC this module must never write to a flow entity. Latched on
-    # ``hass``, which outlives the per-pass ``ArbiterInputs`` snapshot, as
-    # ``inputs._age_gate`` is, and cleared on every pass that reads a
-    # holdable minimum or a flow unit, so a fixed misdeclaration that recurs
-    # warns again.
+    # An "indoor" entity that cannot hold the room target is a flow set-point
+    # declared as indoor: clamping 21 degC up to its minimum is the 25 degC
+    # this module must never write to a flow entity. Latched on ``hass``, which
+    # outlives the pass, and cleared by a holdable minimum or a flow unit, so a
+    # misdeclaration that recurs warns again.
     misdeclared = room is not None and low is not None and low > room + SETPOINT_TOLERANCE
     if log_held(
         inp.hass, f"space_target_flow_declared:{entity}", misdeclared,
@@ -907,11 +904,9 @@ def _floor_on_c(inp: ArbiterInputs, inlet_c: float | None) -> float:
 def _feedback_on(inp: ArbiterInputs, duty: str | None, now: datetime, boosts: Any) -> bool:
     """Whether this pass's water target (the caller's water unit) is the loop's.
 
-    An Auto or Economy space-only step below the band top, on an install with a power meter
-    and the option on, outside a boost (``boosts``, the
-    coordinator's ``boost.BoostState``), an experiment and a defrost. Anywhere else the meter reads a draw that
-    is not this target's response (hot water, a reversed cycle), the step
-    wants the ceiling, or the level is not the plan's.
+    An Auto or Economy space-only step below the band top, on an install with a power meter and the option on,
+    outside a boost (``boosts``, the coordinator's ``boost.BoostState``), an experiment and a defrost. Elsewhere
+    the meter reads another draw (hot water, a reversed cycle), or the level is the ceiling or not the plan's.
     """
     cfg = EntryConfig.from_mapping(inp.config)
     if duty != "space" or inp.mode not in (MODE_AUTO, MODE_ECONOMY) or not (cfg.space_setpoint_power_feedback and cfg.heat_pump_power_entity):
@@ -1031,11 +1026,9 @@ def _setpoint_limits_c(inp: ArbiterInputs) -> tuple[float | None, float | None]:
     """The controller's ``(lower, upper)`` limit on the space set-point, °C.
 
     Each from its optional sensor (:data:`SETPOINT_LIMIT_KEYS`) and ``None``
-    where that is unset, unavailable, not a number or outside any water's
-    range. Neither key has an age limit (``const.INPUT_MAX_AGE_MINUTES``):
-    a limit is a setting, so its sensor reports when it changes and a
-    reading holds until the source is ``unavailable``. A pair that is not lower below upper is two sensors in
-    each other's slot, and neither is used.
+    where that is unset, unavailable, not a number or outside any water's range. Neither key has an age limit
+    (``const.INPUT_MAX_AGE_MINUTES``): a limit is a setting, so its sensor reports when it changes. A pair that
+    is not lower below upper is two sensors in each other's slot, and neither is used.
     """
     reader = _reader(inp.hass, inp.config)
     low, high = (
@@ -1051,15 +1044,12 @@ def _note_sent(held: ArbiterState, rec: FeedbackRun, out: float | None, base: fl
     """Send a loop target whenever it moves; remember it and what it replaces.
 
     ``_write`` skips a value within :data:`SETPOINT_TOLERANCE` of its record,
-    which keeps a held target silent. A loop move is smaller than that, and
-    skipped it would leave the controller on a value up to the tolerance
-    from the loop's: enough past the inlet to stop a running compressor
-    (:data:`FEEDBACK_DOWN_K`), or to stall the wind-down. So a target that
-    moves at all drops the record, and an equal one is still not sent. The
-    dropped record is the run's ``prev_c``, the bracket :func:`_cut_of`
-    reads, and ``held.dropped`` until a restore ends it: it is still the
-    arbiter's last write, which the off restore's own-write check reads
-    (:func:`_arm_space`) after the run that dropped it has ended.
+    and a loop move is smaller than that, yet enough past the inlet to stop a
+    running compressor (:data:`FEEDBACK_DOWN_K`) or to stall the wind-down. So
+    a target that moves at all drops the record, and an equal one is still not
+    sent. The dropped record is the run's ``prev_c``, the bracket
+    :func:`_cut_of` reads, and ``held.dropped`` until a restore ends it: the
+    arbiter's last write, which :func:`_arm_space` reads after the run ended.
     """
     recorded = held.written.get("space_setpoint")
     if out is None or (recorded is not None and recorded[0] == out):
@@ -1105,12 +1095,9 @@ def _clamp_cut(held: ArbiterState, slot: str, value: Any, observed: Any, at: dat
     today's target, or any other reading (a person, a revert to the
     controller's default), is ``hold``'s as before and starts the run over.
 
-    On the reporting install the two limits are smart-home interface inputs 10104
-    (parameter 979) and 10103 (parameter 87), which clamp register 10001
-    (#3372 comment 6756915104). Where their sensors are configured the loop
-    stays inside them (:func:`_setpoint_limits_c`) and no write is cut;
-    they are inferred from the readback here for an install that names
-    neither, and for a controller that publishes none.
+    The limits are interface inputs 10104 (parameter 979) and 10103 (parameter 87) on the reporting install,
+    clamping register 10001 (#3372 comment 6756915104). With their sensors configured the loop stays inside
+    them (:func:`_setpoint_limits_c`); here they are inferred for an install that names or publishes none.
     """
     if slot != "space_setpoint":
         return False
@@ -1149,21 +1136,15 @@ def _silent_target(coord: Any, inp: ArbiterInputs, now: datetime) -> bool | None
 
 
 def _dhw_write(inp: ArbiterInputs) -> float | None:
-    """The hot-water set-point this step holds, °C on the entity's step.
-
-    The step's target (:func:`_dhw_target`); ``None`` with no entity state
-    to write it to.
-    """
+    """This step's target (:func:`_dhw_target`), °C on the entity's step; ``None`` with no entity state to write it to."""
     return None if _grid(inp, "dhw_setpoint") is None else _dhw_target(inp)
 
 
 def _dhw_target(inp: ArbiterInputs) -> float:
     """This step's hot-water target, °C (``thermal_model.dhw_step_target_c``).
 
-    A cycle step is one the plan books hot water on for the cycle
-    (``dhw_reason`` legionella) or one on which the integration holds the
-    pump's disinfection switch on; the target is on the set-point entity's
-    grid, or with no entity the one the step holds before any.
+    A cycle step is one the plan books hot water on for the cycle (``dhw_reason`` legionella) or one on which
+    the integration holds the pump's disinfection switch on; the target is on the set-point entity's grid, if any.
     """
     cycle = (inp.action or {}).get("dhw_reason") == REASON_LEGIONELLA or inp.disinfecting
     return dhw_step_target_c(inp.params, cycle, _grid(inp, "dhw_setpoint"))
@@ -1185,8 +1166,7 @@ class CycleWrite:
 
 
 def cycle_write(hass: Any, config: Any, params: Any) -> CycleWrite | None:
-    """The hot-water write a disinfection cycle holds under ``params``.
-
+    """The hot-water write a disinfection cycle holds under ``params``;
     ``None`` where the arbiter writes no hot-water set-point: not in control
     (``pump_duty_mode``), no hot-water set-point entity with a state, or no
     cycle temperature (``dhw_cycle_temp``). ``written_c`` is
@@ -1211,7 +1191,7 @@ def desired(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime, *, 
         return PumpCommand(None, None, None)
     silent = _silent_target(coord, inp, now)
     duty = _disinfecting(inp, duty)
-    mode = _mode_for(inp, duty)
+    mode = _row_mode(coord, inp, duty, now)
     # A water set-point's state only: an indoor one maps no level, and a
     # caller may hand no coordinator for it.
     space = _hold_floor_c(inp) if frost else _space_target(
@@ -1220,11 +1200,42 @@ def desired(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime, *, 
         settle=_settle(state_for(coord) if _flow_unit(inp.config) else None, inp))
     if _flow_unit(inp.config) and not frost:
         space = _feedback(state_for(coord), inp, now, space, _feedback_on(inp, duty, now, boost.held_for(coord)))
+    if duty == "idle":
+        return _idle_row(coord, inp, now, PumpCommand(mode, dhw, space, silent))
     if duty == "space" and mode != pump_mode.MODE_HEAT:
         return PumpCommand(mode, _bounded(inp, "dhw_setpoint", _dhw_gate_c(inp), rounding="down"), space, silent)
     if duty == "dhw" and mode != pump_mode.MODE_DHW and not _flow_unit(inp.config):
         return PumpCommand(mode, dhw, None if space is None else _bounded(inp, "space_setpoint", 5.0, rounding="down"), silent)
     return PumpCommand(mode, dhw, space, silent)
+
+
+def _blocks(coord: Any, now: datetime) -> tuple[bool, bool]:
+    """The space and the hot-water block in force (``coord`` may be ``None``)."""
+    return (False, False) if coord is None else boost.blocks(boost.held_for(coord), now)
+
+
+def _row_mode(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> str | None:
+    """:func:`_mode_for`, but an idle step under a space block alone takes the hot-water mode, where there is a
+    tank: a block satisfied nothing, so the mode left may be Heating (#4458)."""
+    gated = duty == "idle" and getattr(inp.params, "dhw_enabled", False) and _blocks(coord, now) == (True, False)
+    return _mode_for(inp, "dhw" if gated else duty)
+
+
+def _idle_row(coord: Any, inp: ArbiterInputs, now: datetime, row: PumpCommand) -> PumpCommand:
+    """``row`` with the set-points that keep an idle step idle on a pump that runs through it.
+
+    The tank is gated as on a space step where a minimum run may hold the supply switch on in a mode serving hot
+    water (#4408), and under a block (#4458), but not over a disinfection hold or the pump's own charge. A
+    blocked space duty gates an indoor set-point; a water one is at its gate on every idle step.
+    """
+    reading = pump_mode.capability(getattr(_slot_state(inp, "mode"), "state", None))
+    space_off, dhw_off = _blocks(coord, now)
+    charges = row.mode is not None or dhw_off or bool (supply_on(inp) and reading.known and reading.dhw)
+    if charges and _disinfecting(inp, "space") == "space":
+        row = replace(row, dhw_setpoint=_bounded(inp, "dhw_setpoint", _dhw_gate_c(inp), rounding="down"))
+    if space_off and row.space_setpoint is not None and not _flow_unit(inp.config):
+        row = replace(row, space_setpoint=_bounded(inp, "space_setpoint", 5.0, rounding="down"))
+    return row
 
 
 def _boost_live(coord: Any, inp: ArbiterInputs, now: datetime) -> bool:
@@ -1268,8 +1279,7 @@ def pass_origin(inp: ArbiterInputs, duty: str | None, boost_on: bool, run: Feedb
 
 
 def _experiment_kind(inp: ArbiterInputs) -> str | None:
-    """The kind the experiment's action names (``sysid.KIND_*``; an action
-    naming none is the fit's), or ``None`` when the action is not the experiment's."""
+    """The kind the experiment's action names (``sysid.KIND_*``; none is the fit's), ``None`` for any other action."""
     action = inp.action or {}
     if action.get("mode") != "system_identification":
         return None
@@ -1279,12 +1289,10 @@ def _experiment_kind(inp: ArbiterInputs) -> str | None:
 def _hold_sweep(held: ArbiterState, inp: ArbiterInputs) -> None:
     """Through a power-response sweep, hold the floor its levels map on.
 
-    Read once, at the sweep's first pass, so every level maps to one
-    set-point however the water warms under it. Mapped on the inlet of each
-    pass, a level wrote a set-point a minute, and later levels collapsed onto
-    the ceiling (``dev/audit/harnesses/draw_map_sweep.py``, ``yield``). Any
-    pass whose action is not a sweep's forgets it, so a finished, aborted or
-    stood-down sweep leaves no set-point in force.
+    Read once, at the sweep's first pass, so every level maps to one set-point
+    however the water warms under it (``dev/audit/harnesses/draw_map_sweep.py``,
+    ``yield``). Any pass whose action is not a sweep's forgets it, so a sweep
+    that ended leaves no set-point in force.
     """
     if _experiment_kind(inp) != KIND_SWEEP:
         held.sweep_floor_c = None
@@ -1421,30 +1429,6 @@ def _sweep_tank_cold(inp: ArbiterInputs) -> bool:
     return _experiment_kind(inp) == KIND_SWEEP and tank is not None and below is not None and tank < below
 
 
-def _without_block(coord: Any, duty: str | None, now: datetime) -> str | None:
-    """Drop a blocked duty in force. No block leaves ``duty`` unchanged, including None."""
-    held = boost.held_for(coord)
-    space_off = held.block_in_force(boost.CHANNEL_SPACE, now)
-    dhw_off = held.block_in_force(boost.CHANNEL_DHW, now)
-    if not space_off and not dhw_off:
-        return duty
-    if duty == "idle":
-        return "idle"
-    # None is the baseline row: both duties. Idle is already neither.
-    if duty is None:
-        space, dhw = not space_off, not dhw_off
-    else:
-        space = duty in ("space", "both") and not space_off
-        dhw = duty in ("dhw", "both") and not dhw_off
-    if space and dhw:
-        return "both"
-    if space:
-        return "space"
-    if dhw:
-        return "dhw"
-    return "idle"
-
-
 def block_cold_lease(inp: ArbiterInputs, now: datetime, room_k: float = 0.0, outdoor_k: float = 0.0) -> bool:
     """Whether the cold rail would hand space heat back: outdoor below :data:`COLD_RAIL_C`
     and :func:`_below_plan`, without :func:`_leased`'s timer, so a block cannot keep space heat off on a missing reading.
@@ -1469,27 +1453,29 @@ def ran_kw(inp: ArbiterInputs) -> float:
     (``ArbiterInputs.measured_power_kw``), so half the modulation floor,
     raised over the learned idle draw of ``ArbiterInputs.draw``, is the right
     separator, and the plan's own running rule (which the duty above takes)
-    would count a standby draw as a run. One formula answered both until R9
-    D12-s2-01; the two names are what keeps them apart.
+    would count a standby draw as a run.
     """
     return draw_range.meter_on_kw(inp.draw, inp.thermal.params)
 
 
-def _leased(inp: ArbiterInputs, held: ArbiterState, duty: str | None, now: datetime) -> str | None:
-    """``duty``, or ``None`` once a hot-water-only stretch outlives its lease.
-
-    An idle step keeps whatever mode is on the pump, so it keeps counting. A
-    comfort or boost pin has no plan to lapse to; ``judge_now`` releases it.
-    """
-    if duty != "dhw" and (duty != "idle" or held.dhw_since is None):
+def _leased(inp: ArbiterInputs, held: ArbiterState, served: str | None, now: datetime) -> str | None:
+    """``served`` (a both step's hot-water leg counts), or ``None`` once a hot-water-only stretch :func:`_lapsed`.
+    An idle step keeps whatever mode is on the pump, so it keeps counting."""
+    if served != "dhw" and (served != "idle" or held.dhw_since is None):
         held.dhw_since = None
-        return duty
+        return served
     held.dhw_since = held.dhw_since or now
-    cold = float(inp.state.outdoor_temperature) < COLD_RAIL_C
-    cap = COLD_LEASE_MINUTES if cold else LEASE_MINUTES
-    if utc_elapsed_seconds(now, held.dhw_since) <= cap * 60.0:
-        return duty
-    return None if not manual_plan.space_held(inp.mode, inp.action) and _below_plan(inp, inp.plan, now) else duty
+    return None if _lapsed(inp, held, now) else served
+
+
+def _lapsed(inp: ArbiterInputs, held: ArbiterState, now: datetime) -> bool:
+    """Whether the hot-water-only stretch has outlived its lease with the room under the plan. A
+    comfort or boost pin has no plan to lapse to; ``judge_now`` releases it."""
+    if held.dhw_since is None:
+        return False
+    cap = COLD_LEASE_MINUTES if float(inp.state.outdoor_temperature) < COLD_RAIL_C else LEASE_MINUTES
+    return (utc_elapsed_seconds(now, held.dhw_since) > cap * 60.0
+            and not manual_plan.space_held(inp.mode, inp.action) and _below_plan(inp, inp.plan, now))
 
 
 def _differs(slot: str, observed: Any, value: Any) -> bool:
@@ -1529,24 +1515,45 @@ def hold(coord: Any, now: datetime) -> None:
     """Drop the record of every slot the pump does not hold, so it is rewritten.
 
     The first differing reading is rewritten at once; one that still differs
-    after that rewrite is warned about and retried every few minutes.
+    after that rewrite is warned about and retried every few minutes. Until the pump :func:`_settled` none is a miss.
     """
     held = state_for(coord)
     inp = coord.arbiter_inputs()
+    settled = _settled(inp, now)
+    _send_again(held, inp, settled, now)
     for slot, (value, at) in list(held.written.items()):
         observed = _observed(inp, slot)
-        if observed is None or utc_elapsed_seconds(now, at) < ECHO_GRACE_S:
+        if not settled or observed is None or utc_elapsed_seconds(now, at) < ECHO_GRACE_S:
             continue
         if not _differs(slot, observed, value) or _clamp_cut(held, slot, value, observed, at):
             held.misses.pop(slot, None)
+            _note_taken(held, slot, value)
             if held.retry.pop(slot, None) is not None and not held.retry:
-                issues.clear_issue(coord.hass, ISSUE_IGNORED)
+                issues.clear_issue(coord.hass, ISSUE_IGNORED, inp.entry_id)
             continue
         del held.written[slot]
         held.misses[slot] = held.misses.get(slot, 0) + 1
         if held.misses[slot] > 1:
             entity = _slot_entity(inp.config, slot)
-            _not_held(coord, held, slot, {"entity": str(entity), "observed": str(observed), "value": str(value)}, now)
+            _not_held(inp, held, slot, {"entity": str(entity), "observed": str(observed), "value": str(value)}, now)
+
+
+def _note_taken(held: ArbiterState, slot: str, value: Any) -> None:
+    """A space write sent as the pump woke is held: a later other reading is a person's edit (:func:`_edited`)."""
+    if slot == "space_setpoint" and held.space_waking:
+        held.space_before, held.space_waking = value, False
+
+
+def _send_again(held: ArbiterState, inp: ArbiterInputs, settled: bool, now: datetime) -> None:
+    """On a pump that wakes: drop, once and uncounted, each record from before the switch-on that reads otherwise."""
+    age = switch_age(supply_switch(inp), now) if supply_on(inp) and not settled else None
+    for slot, (value, at) in list(held.written.items()):
+        observed = _observed(inp, slot)
+        if age is not None and observed is not None and _differs(slot, observed, value) \
+                and utc_elapsed_seconds(now, at) > max(age.total_seconds(), ECHO_GRACE_S):
+            del held.written[slot]
+            if slot == "space_setpoint":
+                held.dropped[slot] = value  # still the arbiter's own last write (:func:`_arm_space`)
 
 
 def _edited(held: ArbiterState, observed: float, now: datetime) -> bool:
@@ -1568,15 +1575,16 @@ def _edited(held: ArbiterState, observed: float, now: datetime) -> bool:
         and not _cut_of(held.feedback, record[0], observed)
 
 
-def _not_held(coord: Any, held: ArbiterState, slot: str, seen: dict[str, str], now: datetime) -> None:
+def _not_held(inp: ArbiterInputs, held: ArbiterState, slot: str, seen: dict[str, str], now: datetime) -> None:
     """A rewrite did not hold either: warn, and send it again in a few minutes (#3798: ``seen`` fills the repair)."""
     held.retry[slot] = utc_shift(now, timedelta(minutes=RETRY_MINUTES))
     _LOGGER.warning("Pump duty: the pump does not hold a write, %s: %s (set by the optimizer: %s); retrying",
                     seen["entity"], seen["observed"], seen["value"])
     issues.create_issue(
-        coord.hass,
+        inp.hass,
         DOMAIN,
         ISSUE_IGNORED,
+        inp.entry_id,
         is_fixable=False,
         severity=ir.IssueSeverity.WARNING,
         translation_key=ISSUE_IGNORED,
@@ -1585,7 +1593,7 @@ def _not_held(coord: Any, held: ArbiterState, slot: str, seen: dict[str, str], n
 
 
 def _forget(held: ArbiterState) -> None:
-    """Let go of the pump: every record goes but the arbiter's own last space write.
+    """Let go of the pump: every record goes, the hot-water lease too, but the arbiter's own last space write.
 
     That value stays on ``held.dropped`` until a restore replaces it on the
     entity (:func:`_space_restored`): with no baseline armed, Off writes
@@ -1593,7 +1601,7 @@ def _forget(held: ArbiterState) -> None:
     arm after On must not capture it as the person's (:func:`_arm_space`).
     """
     own = _own_space_write(held)
-    held.written, held.misses, held.retry, held.space_before = {}, {}, {}, None
+    held.written, held.misses, held.retry, held.space_before, held.dhw_since = {}, {}, {}, None, None
     held.dropped = {} if own is None else {"space_setpoint": own}
 
 
@@ -1606,16 +1614,13 @@ def _own_space_write(held: ArbiterState) -> Any:
 
 
 def _service(slot: str, state: Any, value: Any) -> tuple[str, dict[str, Any]] | None:
-    """The service and its data that write ``value`` to ``slot``.
-
-    ``None`` for a set-point, which goes through ``inputs.write_setpoint_c``.
-    """
+    """The service and its data that write ``value`` to ``slot``; ``None`` for a set-point (``inputs.write_setpoint_c``)."""
     if slot == "mode":
         return "select_option", {"option": pump_mode.option_for(state, value)}
     if slot == "silent":
         return ("turn_on" if value else "turn_off"), {}
     if slot in _NIGHT_KEYS:
-        return "set_value", {"value": int(value)}
+        return "set_value", {"value": value}
     return None
 
 
@@ -1623,23 +1628,22 @@ async def _write(
     coord: Any, inp: ArbiterInputs, slot: str, value: Any, now: datetime, command: PumpCommand | None = None,
     *, release: bool = False, reason: str = "step",
 ) -> bool:
-    """Send one slot's value where it differs; False while a differing write is still owed.
-
-    ``release`` is the off restore's own write (:func:`_release_row`): it arms nothing.
-    A landed mode write is noted with ``reason`` (:func:`_report_write`).
-    """
+    """Send one slot's value if changed; False while still owed (``release`` arms nothing; ``reason`` feeds ``_report_write``)."""
     held = state_for(coord)
     entity = _slot_entity(inp.config, slot)
     state = inp.hass.states.get(entity) if entity else None
+    # A night register's value on its entity's step: the record is the value sent (#3783).
+    value = int(on_entity_grid(inp.hass, entity, value)) if entity and value is not None and slot in _NIGHT_KEYS else value
     recorded = held.written.get(slot)
-    if value is None or entity is None or not delivers_to(state) or (
-        recorded and not _differs(slot, recorded[0], value)
-    ):
+    if value is None or entity is None or (recorded and not _differs(slot, recorded[0], value)):
         return True
+    if not delivers_to(state):
+        return not release  # a step skips an unavailable entity; a release still owes it (D16-k3-2)
     if await _held_back(inp, coord.entry, held, slot, entity, now, release):
         return slot not in held.retry
     domain = entity.split(".", 1)[0]
     service = _service(slot, state, value)
+    key = f"arbiter_write:{slot}"
     try:
         if service is None:
             await write_setpoint_c(coord.hass, entity, value)
@@ -1648,9 +1652,10 @@ async def _write(
                 domain, service[0], {"entity_id": entity, **service[1]}, blocking=True,
             )
     except Exception as err:  # noqa: BLE001 - retried on the next tick
-        _LOGGER.warning("Pump duty: writing %s to %s failed: %s", value, entity, err)
+        log_held(coord.entry, key, True, "Pump duty: writing %s to %s failed: %s", value, entity, err)
         return False
-    held.written[slot] = (int(value) if slot in _NIGHT_KEYS else value, now)
+    log_held(coord.entry, key, False)
+    held.written[slot] = (value, now)
     _report_write(duty_switch.record_for(coord), boost.held_for(coord), held, inp, slot, recorded, now, command,
                   "release" if release else reason)
     await _persist(coord)
@@ -1721,14 +1726,13 @@ def _switch_context(boosts: Any, held: ArbiterState, inp: ArbiterInputs, now: da
 
 
 async def _adopt(inp: ArbiterInputs, entry: Any, held: ArbiterState, now: datetime) -> None:
-    """A space set-point a person set (:func:`_edited`) becomes the baseline off restores."""
+    """A space set-point a person set (:func:`_edited`), on a pump that has :func:`_settled`, becomes the baseline off restores."""
     entity = _entities(inp.config)["space_setpoint"]
     edit = _observed(inp, "space_setpoint")
-    if edit is None or not _edited(held, edit, now):
+    if edit is None or not _settled(inp, now) or not _edited(held, edit, now):
         return
-    # Off writes the baseline back, so it is one the entity takes: the edit
-    # inside the entity's own range, on its step (#3402's bound at adoption).
-    # A reading implies a state, so _bounded answers a number.
+    # Off writes the baseline back, so it is the edit inside the entity's own range, on its step
+    # (#3402's bound at adoption). A reading implies a state, so _bounded answers a number.
     baseline = cast(float, _bounded(inp, "space_setpoint", edit))
     if await off_restore.async_rebaseline(inp.hass, entry, CONSUMER, entity, baseline):
         _LOGGER.info("Pump duty: %s was set to %s by hand; turning the optimizer off restores %s",
@@ -1753,26 +1757,26 @@ async def _held_back(
 async def _arm_space(inp: ArbiterInputs, entry: Any, held: ArbiterState, entity: str, now: datetime) -> bool:
     """Arm the off restore before a space write; False holds the write.
 
-    The first arm captures the entity's reading as the baseline off restores
-    (:mod:`off_restore`), but never one equal to the arbiter's own last write
-    -- a record from before this restore existed: that number is the
-    optimizer's, not the person's. The baseline captured in its place is the
-    baseline row's own space target (:func:`_space_target` with no duty), the
-    value the arbiter holds when the plan is not in charge, and the write is
-    sent: holding it held every space write after an upgrade
-    (R10-HOTFIX-FLOW-SETPOINT-STUCK).
+    The first arm captures the entity's reading as the baseline off restores (:mod:`off_restore`), but
+    never the arbiter's own last write, from before this restore existed: the baseline row's space target
+    is captured in its place and the write is sent (R10-HOTFIX-FLOW-SETPOINT-STUCK). Nor a reading taken
+    before the pump :func:`_settled`, unless it has left the number read while off: the write waits, and
+    the reading's change or the next tick starts a pass.
     """
     armed = await off_restore.async_armed_entry(inp.hass, entry, CONSUMER)
+    first, settled = armed is None or armed["entity_id"] != entity, _settled(inp, now)
     reading = read_setpoint(inp.hass, entity)
+    awake = settled or (supply_on(inp) and held.space_off is not None and _differs("space_setpoint", reading, held.space_off))
+    if first and not awake:
+        return False
     last = _own_space_write(held)
-    own = (armed is None or armed["entity_id"] != entity) and last is not None \
-        and reading is not None and not _differs("space_setpoint", reading, last)
+    own = first and last is not None and reading is not None and not _differs("space_setpoint", reading, last)
     baseline = None
     if own:
         baseline = _space_target(inp, inp.plan, now, None, boosted=False)
         _LOGGER.info("Pump duty: %s reads %s, the optimizer's own last write; turning the "
                      "optimizer off restores %s instead", entity, reading, baseline)
-    held.space_before = reading
+    held.space_before, held.space_waking = reading if settled else None, not settled
     return await off_restore.async_arm(inp.hass, entry, inp.config, CONSUMER, baseline_c=baseline)
 
 
@@ -1789,10 +1793,8 @@ async def _command(
 async def _write_night_schedule(coord: Any, inp: ArbiterInputs, now: datetime) -> None:
     """Hold the GCHV night-mode start/end for the next silent window (#1913).
 
-    Off windows write nothing extra (D1). start==end is not a documented
-    disable, so a daytime pass still holds tonight's window rather than
-    emptying the registers. At most the four numbers, and only when the
-    window changes.
+    Off windows write nothing extra (D1). start==end is not a documented disable, so a daytime pass
+    still holds tonight's window. At most the four numbers, and only when the window changes.
     """
     held = state_for(coord)
     spec = EntryConfig.from_mapping(inp.config).quiet_silent_windows
@@ -1805,20 +1807,13 @@ async def _write_night_schedule(coord: Any, inp: ArbiterInputs, now: datetime) -
     nxt = quiet_windows.next_gchv_window(now, spec)
     if nxt is None:
         return
-    start_h, start_m = quiet_windows.wall_clock(nxt[0])
-    end_h, end_m = quiet_windows.wall_clock(nxt[1])
-    if (start_h, start_m) == (end_h, end_m):
+    start, end = quiet_windows.wall_clock(nxt[0]), quiet_windows.wall_clock(nxt[1])
+    if start == end:
         return
-    values = {
-        "night_start_hour": start_h,
-        "night_start_minute": start_m,
-        "night_end_hour": end_h,
-        "night_end_minute": end_m,
-    }
-    for slot in _NIGHT_SLOTS:
+    for slot, value in zip(_NIGHT_SLOTS, (*start, *end)):  # start hour, start minute, end hour, end minute
         if slot not in held.written and slot not in held.night_before and (before := _observed(inp, slot)) is not None:
             held.night_before[slot] = before  # the register's own value (D16-s3-01)
-        await _write(coord, inp, slot, values[slot], now)
+        await _write(coord, inp, slot, value, now)
 
 
 def _observe(held: ArbiterState, inp: ArbiterInputs, duty: str | None, now: datetime,
@@ -1829,7 +1824,8 @@ def _observe(held: ArbiterState, inp: ArbiterInputs, duty: str | None, now: date
     evidence = duty_ledger.dhw_evidence(pump_signals.read_duty(_reader(inp.hass, inp.config))[0],
                                         read_dhw_running(inp.hass, entities["dhw_setpoint"]), echo,
                                         reads_back(inp.hass, entities["mode"]))
-    return duty_ledger.observe(held, inp, duty, now, ran=None if power is None else float(power) >= ran_kw(inp),
+    planned = None if duty in ("dhw", "idle") and _lapsed(inp, held, now) else duty  # a lapsed lease is the baseline
+    return duty_ledger.observe(held, inp, planned, now, ran=None if power is None else float(power) >= ran_kw(inp),
                                dhw_mode=evidence, dhw_echo=echo, start_below=_dhw_start_below_c(inp),
                                faulted=faulted, frost=held.frost_holding)
 
@@ -1843,20 +1839,16 @@ async def _save_closed_row(held: ArbiterState, hass: Any, entry: HeatPumpOptimiz
 
 
 def _dhw_gate_c(inp: ArbiterInputs) -> float:
-    """The tank set-point a space step with no Heating option writes, °C: no
-    hotter than the tank plus its read start hysteresis, so a cold tank is not
-    asked to charge (D16-s1-02); :data:`DHW_GATE_C` with no tank reading."""
+    """The tank set-point that asks no charge, °C: no hotter than the tank plus its read start
+    hysteresis (D16-s1-02); :data:`DHW_GATE_C` with no tank reading."""
     tank = finite_float(getattr(inp.state, "dhw_temperature", None))
     hysteresis = finite_float(getattr(inp.state, "dhw_start_hysteresis_k", None)) or 0.0
     return DHW_GATE_C if tank is None else min(DHW_GATE_C, tank + hysteresis)
 
 
 def _dhw_start_below_c(inp: ArbiterInputs) -> float | None:
-    """The tank temperature below which the pump starts this step's charge, °C.
-
-    The step's target (:func:`_dhw_target`) less the pump's hot-water start
-    hysteresis (``thermal_model.dhw_start_below_c``); ``None`` with none read.
-    """
+    """The tank temperature under which the pump starts this step's charge, °C: :func:`_dhw_target` less the
+    pump's hot-water start hysteresis (``thermal_model.dhw_start_below_c``); ``None`` with none read."""
     hysteresis = getattr(inp.state, "dhw_start_hysteresis_k", None)
     return None if hysteresis is None else dhw_start_below_c(_dhw_target(inp), hysteresis)
 
@@ -1889,15 +1881,15 @@ async def _arbitrate(coord: Any, held: ArbiterState, inp: ArbiterInputs, mode: s
         if held.written or held.retry or held.space_before is not None:
             # A pending retry dies with control, and so does its warning.
             _forget(held)
-            issues.clear_issue(coord.hass, ISSUE_IGNORED)
+            issues.clear_issue(coord.hass, ISSUE_IGNORED, inp.entry_id)
             await _persist(coord)
         if inp.mode == MODE_OFF:
             return
-    duty = _step_duty(coord, held, inp, now)
+    duty = _step_duty(coord, inp, now)
     closed = _observe(held, inp, duty, now, faulted)
     await _save_closed_row(held, coord.hass, coord.entry, closed)
     await duty_switch.note_pass(duty_switch.record_for(coord), now, _switch_context(boost.held_for(coord), held, inp, now))
-    if mode != DUTY_CONTROL or _pump_off(inp, held) or _fault_stands(inp.hass, held, faulted):
+    if mode != DUTY_CONTROL or _pump_off(inp, held) or _fault_stands(inp, held, faulted):
         return
     await _adopt(inp, coord.entry, held, now)
     hold(coord, now)
@@ -1910,31 +1902,33 @@ async def _arbitrate(coord: Any, held: ArbiterState, inp: ArbiterInputs, mode: s
     await _write_night_schedule(coord, inp, now)
 
 
-def _fault_stands(hass: Any, held: ArbiterState, faulted: bool) -> bool:
+def _fault_stands(inp: ArbiterInputs, held: ArbiterState, faulted: bool) -> bool:
     """Whether a latched fault suspends this pass (:mod:`fault_hold`).
 
-    Nothing is compared or written: the space reading before the next write
-    is forgotten, as :func:`_pump_off` forgets it, and a pending retry dies
-    with its warning, so the pass after the clear writes the step's row and a
-    reset the fault left is never adopted as a person's edit.
+    Nothing is compared or written. As in :func:`_pump_off`, the space reading is forgotten, so a reset the
+    fault left is never adopted as a person's edit; a pending retry dies with its warning.
     """
     if faulted:
         held.space_before = None
         held.retry.clear()
-        issues.clear_issue(hass, ISSUE_IGNORED)
+        issues.clear_issue(inp.hass, ISSUE_IGNORED, inp.entry_id)
     return faulted
 
 
-def _step_duty(coord: Any, held: ArbiterState, inp: ArbiterInputs, now: datetime) -> str | None:
-    """The step's duty after the block and the hot-water lease (which it advances)."""
-    return _leased(inp, held, _without_block(coord, _planned_duty(coord, inp, now), now), now)
+def _step_duty(coord: Any, inp: ArbiterInputs, now: datetime) -> str | None:
+    """The step's duty after the block: what :func:`_served` splits and leases."""
+    return boost.unblocked(boost.held_for(coord), _planned_duty(coord, inp, now), now)
 
 
 def _served(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> str | None:
     """The duty this pass serves: a both step's share, its block dropped again; a frost
-    hold is space past any block (it protects the unit); a sweep's hot-water stand-down keeps ``duty`` (#3859)."""
-    return "space" if state_for(coord).frost_holding else _without_block(
-        coord, duty if _sweep_tank_cold(inp) else _share(coord, inp, duty, now), now)
+    hold is space past any block (it protects the unit); a sweep's hot-water stand-down keeps ``duty`` (#3859).
+    The hot-water lease runs on that served duty, its expiry blocked again."""
+    held, blocks = state_for(coord), boost.held_for(coord)
+    if held.frost_holding:
+        return _leased(inp, held, "space", now)
+    share = boost.unblocked(blocks, duty if _sweep_tank_cold(inp) else _share(coord, inp, duty, now), now)
+    return boost.unblocked(blocks, _leased(inp, held, share, now), now)
 
 
 async def _lead_mode(coord: Any, on: bool) -> None:
@@ -1942,8 +1936,8 @@ async def _lead_mode(coord: Any, on: bool) -> None:
 
     A pass writes nothing while the switch reads off (:func:`_pump_off`), so
     without this the pump starts in the last duty. Only the mode: the
-    set-points the pump reports while off are its own, and the pass after
-    the switch-on compares and writes them as before. A failed write is
+    set-points the pump reports while off are its own, and the pass the
+    switch-on itself starts (:func:`_listen`) compares and writes them. A failed write is
     logged by :func:`_write` and holds nothing: the switch follows at once.
     A mode the select reads unlike the record is written again.
     """
@@ -1955,12 +1949,12 @@ async def _lead_mode(coord: Any, on: bool) -> None:
         inp = coord.arbiter_inputs()
         if inp.entry_released or inp.mode == MODE_OFF or not _pump_off(inp, held) or fault_hold.held(coord.entry):
             return
-        duty = _step_duty(coord, held, inp, now)
+        served = _served(coord, inp, _step_duty(coord, inp, now), now)
         # A select moved while off drops the record; an unreadable one keeps it (D16-s2-03).
         observed, recorded = _observed(inp, "mode"), held.written.get("mode")
         if observed is not None and recorded is not None and _differs("mode", observed, recorded[0]):
             del held.written["mode"]
-        await _write(coord, inp, "mode", _mode_for(inp, _served(coord, inp, duty, now)), now, reason="lead")
+        await _write(coord, inp, "mode", _row_mode(coord, inp, served, now), now, reason="lead")
 
 
 def _share(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> str | None:
@@ -2001,22 +1995,17 @@ async def _send_supply(hass: Any, entity_id: str, on: float) -> None:
 
 
 async def switch_supply(hass: Any, entry: Any, config: Any, entity_id: str, on: bool, reason: str) -> None:
-    """Write the pump's power switch; a refused write is logged, never raised.
-
-    The one writer of that switch: the coordinator's cycle and the early
-    cut-off both call it, so neither re-spells the routing or the fence. An
-    off write arms the switch's restore first (:data:`SUPPLY`): off, unload
-    and a stale plan switch it back on. A write that landed is noted with
-    ``reason`` on the entry's arbiter record (:func:`duty_ledger.note_write`).
-    """
+    """Write the pump's power switch (one writer; off arms :data:`SUPPLY`; notes ``reason``); errors latched."""
+    key = f"supply_write:{entity_id}"
     try:
         if on or await off_restore.async_arm(hass, entry, config, SUPPLY):
             await _send_supply(hass, entity_id, on)
+            log_held(entry, key, False)
             coord = getattr(entry, "runtime_data", None)
             if coord is not None:
                 duty_ledger.note_write(state_for(coord), dt_util.now(), "supply", entity_id, bool(on), reason)
     except Exception as err:  # noqa: BLE001 -- the next cycle writes again
-        _LOGGER.error("Error toggling heat pump switch %s: %s", entity_id, err)
+        log_held(entry, key, True, "Error toggling heat pump switch %s: %s", entity_id, err, exc_info=err)
 
 
 async def write_supply(coord: Any, entity_id: str, on: bool, reason: str) -> None:
@@ -2042,13 +2031,9 @@ def cooling_mode(inp: ArbiterInputs, signals: Any = None) -> Any:
 
 
 def step_supply(inp: ArbiterInputs, boosts: Any, now: datetime) -> bool | None:
-    """The supply the plan commands for the step covering ``now``, or ``None``.
-
-    ``None`` wherever the cycle's own write does not come from the plan's
-    step: a non-plan mode, an experiment's override, a stale or missing plan,
-    or an instant outside it. A full block (``boosts``, the coordinator's
-    ``boost.BoostState``) is off, and a live boost on either channel is on,
-    as ``boost.overlay`` makes the action the cycle writes.
+    """The supply the plan commands for the step covering ``now``; ``None`` where the cycle's write is not the plan's:
+    a non-plan mode, an experiment's override, a stale or missing plan, or an instant outside it. A full block
+    (``boosts``, the coordinator's ``boost.BoostState``) is off, and a live boost on either channel is on.
     """
     if not _plan_speaks(inp):
         return None
@@ -2081,15 +2066,19 @@ def stamp_step(held: ArbiterState, now: datetime) -> None:
     held.step_cut = plan_step_start(now)
 
 
+def recut_late(held: ArbiterState, inputs: Callable[[], ArbiterInputs], recut: Callable[[], None], now: datetime) -> None:
+    """Cut the action again where a step began since the cut: the solve's own tail (the experiment, the
+    advisors) runs before the cycle writes, and step k-1's displace belongs to step k-1 (#4410)."""
+    if held.step_cut is not None and held.step_cut != plan_step_start(now) and step_gate(inputs(), now):
+        recut()
+
+
 def cycle_supply(inp: ArbiterInputs, boosts: Any, on: bool, now: datetime | None = None) -> bool:
     """The cycle's supply: the plan's command for the step it is written in.
 
-    The action is cut at the solve, and the experiment, the fuse advisor and
-    the price tile run before it is written, so a cycle can write a step late.
-    :func:`note_supply` stamps the write with the step it lands in, so the
-    step tick never corrected a stale ``on``: the switch then held the last
-    step's command for a whole step, as after a reload's cold solve. ``on``
-    stands wherever :func:`step_supply` does not speak.
+    A write ahead of the switch can cross a step boundary :func:`recut_late` did
+    not see, and :func:`note_supply` stamps the switch with the step it lands in.
+    ``on`` stands wherever :func:`step_supply` does not speak.
     """
     step = step_supply(inp, boosts, now or dt_util.now())
     return on if step is None else step
@@ -2138,9 +2127,8 @@ async def supply_tick(held: ArbiterState, wiring: SupplyWiring, now: datetime | 
     new step or a pending target), then the supply half (a switch configured).
     A tick that finds a tail holding the lock returns, so ticks never queue.
 
-    The cycle writes once per interval: without this a step change reached
-    the pump up to one interval late, and a step's duty verdict hung on the
-    cycle's phase against the step grid (#2492). Only a change, a held write
+    The cycle writes once per interval, so a step change would otherwise
+    reach the pump up to one interval late (#2492). Only a change, a held write
     or one the cooling gate refused (``cooling_asked``) is written: an early
     cut-off holds until the next cycle, as ``early_cutoff`` documents.
     """
@@ -2173,15 +2161,15 @@ async def _supply_half(held: ArbiterState, wiring: SupplyWiring, step: datetime,
 
 
 async def _step_writes(held: ArbiterState, wiring: SupplyWiring, now: datetime, **tail: Any) -> bool:
-    """Under ``tail_lock``: where :func:`step_gate` holds, re-cut a new step's
-    action and run the tail; stamp the step either way. False where the gate
-    (a mode, a stale plan, an experiment, a released entry) refused: Off and a
-    stale plan are the release's (D16-s2-01, D16-s2-02)."""
+    """Under ``tail_lock``: where :func:`step_gate` holds, re-cut a new step's action and run the tail;
+    stamp the step either way. False where the gate (a mode, a stale plan, an experiment, a released
+    entry) refused: Off and a stale plan are the release's (D16-s2-01, D16-s2-02)."""
     step, inp = plan_step_start(now), wiring.inputs()
     run = wiring.tail if not inp.entry_released and step_gate(inp, now) else None
     if run is not None and held.step_cut != step:
         wiring.recut()
-    held.step_cut, held.step_pending = step, bool(run is not None and await run(**tail))
+    held.step_cut = step
+    await held.run_tail(run, **tail)
     return run is not None
 
 
@@ -2233,6 +2221,13 @@ def supply_on(inp: ArbiterInputs) -> bool | None:
     return reads_on(getattr(supply_switch(inp), "state", None), entity)
 
 
+def _settled(inp: ArbiterInputs, now: datetime) -> bool:
+    """:func:`runs.supply_settled` of the supply switch; settled with none configured. Until then a set-point
+    reading may be the number the pump reports while off: no edit, no miss, and a baseline only by :func:`_arm_space`."""
+    configured = EntryConfig.from_mapping(inp.config).heat_pump_switch_entity
+    return not configured or supply_settled(supply_switch(inp), supply_on(inp), now)
+
+
 def _pump_off(inp: ArbiterInputs, held: ArbiterState) -> bool:
     """Whether the configured power switch reads off.
 
@@ -2240,10 +2235,12 @@ def _pump_off(inp: ArbiterInputs, held: ArbiterState) -> bool:
     degC), so nothing is compared or written until it is on again; then a
     reset that is still there is rewritten like any other difference, and
     never adopted as a person's edit: the space reading before the next
-    write is forgotten here (:func:`_edited`).
+    write is forgotten here (:func:`_edited`), and the hot-water lease with it.
     """
     off = supply_on(inp) is False
-    held.space_before = None if off else held.space_before
+    if off:
+        held.space_before = held.dhw_since = None
+        held.space_off = _observed(inp, "space_setpoint")
     return off
 
 
@@ -2278,11 +2275,9 @@ async def _release_row(_hass: Any, entry: Any, _config: Any, reason: str) -> boo
     night register's own value (``night_before``); True once every slot took it.
 
     While the power switch reads off the pump takes no write (:func:`_pump_off`),
-    so the row stays owed and the next cycle tries again; an unload has no next
-    cycle and writes regardless, but not into a latched fault (:mod:`fault_hold`),
-    on the restore run again after :func:`release` too: that row stays owed. Off
-    ends the hold, so its row is written. Takes no arbiter lock: a pass that
-    forgets the record between two of these writes drops only what is cleared here.
+    so the row stays owed and the next cycle tries again. An unload has no next cycle
+    and writes regardless, but not into a latched fault (:mod:`fault_hold`), also when run
+    again after :func:`release`. Takes no arbiter lock: what a pass forgets is cleared here.
     """
     coord = getattr(entry, "runtime_data", None)
     if coord is None or (reason == "unload" and fault_hold.unload_holds(coord.entry)):
@@ -2333,7 +2328,9 @@ def _listen(coord: Any) -> None:
         hass.async_create_task(apply(coord))
 
     held.unsubs.append(async_track_time_interval(hass, _tick, _TICK))
-    entities = [e for e in _entities(inp.config).values() if e]
+    # The supply switch too: its switch-on lands the row's set-points, not the next tick (#4411).
+    supply = EntryConfig.from_mapping(inp.config).heat_pump_switch_entity
+    entities = [e for e in dict.fromkeys((*_entities(inp.config).values(), supply)) if e]
     prefix = package_prefix(EntryConfig.from_mapping(inp.config).heat_pump_capacity_limited_entity)
     if prefix:
         entities.extend(night_mode_write_ids(prefix).values())

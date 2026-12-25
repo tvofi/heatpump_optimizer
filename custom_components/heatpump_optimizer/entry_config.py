@@ -15,6 +15,7 @@ schedule, the topology).
 """
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable, Container, Iterator, Mapping
 from dataclasses import dataclass, field, fields
 from types import MappingProxyType
@@ -24,6 +25,9 @@ from . import mixing_valve
 from . import const
 from .const import FREQ_MODE_CONTROL, FREQ_MODE_OBSERVE, finite_float
 from .plan_step import PLAN_STEP_MINUTES
+from .zone_groups import ZoneGroupSpec, validate_zone_groups_payload
+
+_LOGGER = logging.getLogger(__name__)
 
 Parse = Callable[[Any, Any], Any]
 
@@ -93,6 +97,33 @@ def _entities(value: Any, default: tuple[str, ...]) -> tuple[str, ...]:
     return tuple(str(item) for item in value if item) if isinstance(value, (list, tuple)) else ()
 
 
+def _read_zone_groups(value: Any) -> tuple[tuple[ZoneGroupSpec, ...], str]:
+    """The stored zone groups and why they are refused: () and "" where none is stored."""
+    if value in (None, [], ()):
+        return (), ""
+    try:
+        return validate_zone_groups_payload(value), ""
+    except ValueError as err:
+        return (), str(err)
+
+
+def _zone_groups(value: Any, default: tuple[ZoneGroupSpec, ...]) -> tuple[ZoneGroupSpec, ...]:
+    """The stored zone groups; () where none is stored, or where the list is refused.
+
+    () is the house its other settings describe, one zone or two floors. The
+    refused list stays in ``raw`` as stored, and setup names it
+    (``warn_refused_zone_groups``): a parse runs far more often than that.
+    """
+    return _read_zone_groups(value)[0]
+
+
+def warn_refused_zone_groups(stored: Mapping[str, Any]) -> None:
+    """Log why ``stored``'s zone groups are not used, if they are refused. Setup calls it once."""
+    reason = _read_zone_groups(stored.get(const.CONF_ZONE_GROUPS))[1]
+    if reason:
+        _LOGGER.warning("The stored zone groups are not used, the house is read from its other settings: %s", reason)
+
+
 def _spec(value: Any, default: str) -> str:
     """A window spec as text, "" where none is stored: blank is unset."""
     return str(value) if value else ""
@@ -157,6 +188,7 @@ class EntryConfig(Mapping[str, Any]):
     grid_fee_entity: str | None = _entity_slot()
     heat_pump_capacity_limited_entity: str | None = _entity_slot()
     heat_pump_defrost_entity: str | None = _entity_slot()
+    heat_pump_dhw_booster_entity: str | None = _entity_slot()
     heat_pump_energy_entity: str | None = _entity_slot()
     heat_pump_fault_entity: str | None = _entity_slot()
     heat_pump_mode_entity: str | None = _entity_slot()
@@ -192,6 +224,7 @@ class EntryConfig(Mapping[str, Any]):
     heat_pump_fault_text_entities: tuple[str, ...] = _key((), _entities)
     # User PV production forecast sensors (R11-OUTSIDE-SOLAR-FORECAST-SENSOR).
     pv_forecast_entities: tuple[str, ...] = _key((), _entities)
+    zone_groups: tuple[ZoneGroupSpec, ...] = _key((), _zone_groups)
 
     # Switches.
     capacity_curve_enabled: bool = _key(const.DEFAULT_CAPACITY_CURVE_ENABLED, _flag)
@@ -513,8 +546,7 @@ def _restore(raw: dict[str, Any], parsed: dict[str, Any]) -> EntryConfig:
 _WIRING: dict[str, str] = {
     "name": "the entry's name (Home Assistant's CONF_NAME), not a setting",
     const.CONF_COMPRESSOR_FREQ_SENSOR: "an entity assignment",
-    const.CONF_ROOM_TEMPERATURE_ENTITIES: "entity assignments: the room thermometers",
-    const.CONF_PV_FORECAST_ENTITIES: "entity assignments: PV production forecast sensors",
+    const.CONF_ZONE_GROUPS: "zone topology: which rooms, emitter and sensor each group is",
     const.CONF_PRICE_SOURCE: "the price source",
     const.CONF_TIBBER_TOKEN: "the price source's credential",
     const.CONF_SOLAR_FORECAST_SOURCE: "the solar feed, the price source's sibling: "
@@ -526,6 +558,9 @@ _WIRING: dict[str, str] = {
     const.CONF_DHW_COMBI_TANK_ENABLED: "tank plumbing: hot water drawn from the buffer store",
     const.CONF_DHW_COMBI_TANK_TYPE: "tank plumbing: the combi tank's construction",
     const.CONF_BUFFER_TANK_VOLUME: "tank plumbing: a combi store needs its buffer volume to stay active",
+    const.CONF_TANK_COUPLING: "tank plumbing: whether the two tanks are joined",
+    const.CONF_PUMP_INLET: "tank plumbing: where the pump draws from",
+    const.CONF_DHW_EXCHANGER: "tank plumbing: the separate hot-water tank's coil or jacket",
     const.CONF_WOOD_FURNACE_ENABLED: "furnace topology, written as the settings in force derive it",
     const.CONF_DHW_WOOD_COIL_ENABLED: "tank plumbing: a coil the furnace heats",
     const.CONF_ROOM_SOURCE_A_KIND: "what room source A's assigned entities are",
@@ -554,7 +589,7 @@ FACTORY_KEPT: Mapping[str, str] = MappingProxyType({
     **{
         key: "an entity assignment"
         for name, key in vars(const).items()
-        if name.startswith("CONF_") and isinstance(key, str) and key.endswith("_entity")
+        if name.startswith("CONF_") and isinstance(key, str) and key.endswith(("_entity", "_entities"))
     },
     **_WIRING,
 })
