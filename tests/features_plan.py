@@ -11012,6 +11012,23 @@ def _cbs_goes_on():
     return sum(x[2] is not None for x in ordinary), sum(x[2] is not None for x in handed), second
 
 
+def _cbs_cycle_need(combi):
+    """A cycle due on a combi store or a tank of its own: the steps after it asked for its temperature, and how many of them a plan pays for."""
+    opt = _PfOpt(_dsp_om.ThermalModel(_pf_plant("pump outlet 55 C, combi" if combi else "pump outlet 55 C", dhw_enabled=True, buffer_tank_volume=300.0, buffer_max_temp=70.0,
+                                               pump_max_outlet_c=65.0)), _PfCfg(horizon_hours=12, time_step_minutes=15, target_temp=21.0, min_temp=20.7))
+    opt.optimize(inputs=_pf_inputs(
+        initial_state=replace(_pf_state(50.0), dhw_hours_since_legionella=330.0), prices=np.where(np.arange(48) < 16, 0.5, 1.5), outdoor_temps=np.zeros(48),
+        wind_speeds=np.zeros(48), precipitation=np.zeros(48), solar_radiation=np.zeros(48), start_time=_pf_dt(2026, 1, 15)))
+    need, top = opt._dhw_requirement, float(opt.model.params.dhw_legionella_temp)
+    after = np.arange(need.size) > int(np.argmax(need.owed >= top - 1e-9))
+    return int(np.sum(np.asarray(need)[after] >= top - 1e-9)), int(np.sum(need.owed[after] >= top - 1e-9))
+
+
+_cbs_need = {combi: _cbs_cycle_need(combi) for combi in (True, False)}
+R.check("a plan pays for the hold a combi store's cycle is credited on as for the cycle; null: a tank of its own is asked for no hold",
+        _cbs_need[True][0] > 0 and _cbs_need[True][0] - _cbs_need[True][1] in (0,) and _cbs_need[False] in ((0, 0),), repr(_cbs_need))
+
+
 _cbs_on = _cbs_goes_on()
 R.check("a served solve starts from the plan it is to serve alone, where the cap repair hands the ordinary arms more starts; a second goes on from where the first stood, in one solve",
         _cbs_on[0] > 0 and not _cbs_on[1] and len(_cbs_on[2]) > 1 and not set(_cbs_on[2]) - {(1, True)}, repr(_cbs_on))

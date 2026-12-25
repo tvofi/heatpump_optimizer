@@ -160,7 +160,7 @@ def hot_water_gaps(requirement: Any, temps: Any) -> np.ndarray:
 
 class Requirement(np.ndarray):
     """What a build asks the tank to hold at the end of each step, degC. ``owed`` is that less a disinfection cycle's run-up:
-    the way to the cycle, which each build places by itself, so no plan pays for the way, only for the cycle it misses."""
+    the way to the cycle, which each build places by itself, so no plan pays for the way, only for the cycle it misses and its hold."""
 
     owed: np.ndarray
 
@@ -1204,6 +1204,7 @@ class DhwPlanner:
         max_lead_hours = self.model.dhw_hold_hours()
         owed = np.maximum(floor_temps, ready_temps)
         requirement = np.maximum(owed, runup_temps).view(Requirement)
+        owed[legionella_step:] = requirement[legionella_step:]  # the hold a cycle is credited on is the cycle
         requirement.owed = owed
 
         # Steps a manual plan forces off. The planners must know these up
