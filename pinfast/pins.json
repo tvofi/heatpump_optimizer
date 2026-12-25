@@ -79,6 +79,11 @@
     "old": "    if live_fee:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/learner_progress.py:_colder RETURN_DEL c96fe348": {
+    "killed_by": "tests/features_model.py",
+    "old": "    return \"colder\" if zone - state.outdoor_temperature < HOUSE_LOSS_MIN_DELTA else None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/learner_progress.py:learner_progress_view RETURN_DEL ffb059ac": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return {name: learner_progress(inputs, held.get(HELD_BY.get(name, name))) for name, inputs in learners.items()}",
