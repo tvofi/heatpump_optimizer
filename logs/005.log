@@ -48,3 +48,102 @@
   ok   DHW no-batch control (two_zone=False): the plan holds the comfort floor
   ok   DHW no-batch control (two_zone=False): one finite DHW entry per horizon step
   ok   DHW no-batch control (two_zone=False): every DHW step inside the model's own power bounds
+  ok   DHW-enabled batched-FD jac matches scipy's gradient path (two_zone=True)
+  ok   DHW base (two_zone=True): one finite schedule entry per horizon step
+  ok   DHW base (two_zone=True): every step inside the model's own power bounds
+  ok   DHW base (two_zone=True): the plan holds the comfort floor
+  ok   DHW base (two_zone=True): one finite DHW entry per horizon step
+  ok   DHW base (two_zone=True): every DHW step inside the model's own power bounds
+  ok   DHW no-batch control (two_zone=True): one finite schedule entry per horizon step
+  ok   DHW no-batch control (two_zone=True): every step inside the model's own power bounds
+  ok   DHW no-batch control (two_zone=True): the plan holds the comfort floor
+  ok   DHW no-batch control (two_zone=True): one finite DHW entry per horizon step
+  ok   DHW no-batch control (two_zone=True): every DHW step inside the model's own power bounds
+
+-- stop rule (ftol) on a DHW-enabled two-zone solve (#921)
+  ok   stop-rule production arm: one finite schedule entry per horizon step
+  ok   stop-rule production arm: every step inside the model's own power bounds
+  ok   stop-rule production arm: the plan holds the comfort floor
+  ok   stop-rule production arm: one finite DHW entry per horizon step
+  ok   stop-rule production arm: every DHW step inside the model's own power bounds
+  ok   stop-rule loosened arm: one finite schedule entry per horizon step
+  ok   stop-rule loosened arm: every step inside the model's own power bounds
+  ok   stop-rule loosened arm: the plan holds the comfort floor
+  ok   stop-rule loosened arm: one finite DHW entry per horizon step
+  ok   stop-rule loosened arm: every DHW step inside the model's own power bounds
+ stop-prod : obj  106.47  space   80.22  viol 0.000
+ stop-rule: obj  108.72  space   78.47  viol 0.000
+  ok   the production stop rule (ftol) buys a materially better plan
+
+-- solution quality on a zero-range bound (D9-01)
+  ok   zero-range pinned plan: one finite schedule entry per horizon step
+  ok   zero-range pinned plan: every step inside the model's own power bounds
+  ok   zero-range pinned plan: the plan holds the comfort floor
+ pinned    : cost   23.28  room 17.06-20.91  viol 0.000
+  ok   a pinned plan still meets the comfort floor
+  ok   the forced-off pin is honoured, or reported as safety-released
+  ok   no step is reported released that was never pinned
+ greedy    : cost   23.28  viol 0.000
+  ok   greedy does not rout the plan built with a fixed variable
+ cold candidates per seam call: [5]
+ warm candidates per seam call: [6]
+  ok   the handed-in plan is one extra candidate and the rest are unchanged (#1295)
+ warm      : obj  13.0174
+ no-warm   : obj  13.0174
+  ok   the handed-in plan is never beaten by the solve that hands it back (#1295)
+ width-null: obj 0.305809 vs fresh 0.305809
+  ok   a previous plan of the wrong width is dropped, not clipped (#1295 null)
+
+-- solve certificate over the energy-diverse cell grid (#1409)
+  ok   one|winter_typical|winter_cold: every candidate is refined (refined == candidates)
+ cert one|winter_typical|winter_cold obj 60.104278  re-polish +0.0000%  ladder +0.0000%  claimed=False
+  ok   one|winter_typical|winter_cold: no unclaimed gap above the bar (re-polish + ladder)
+  ok   one|winter_typical|winter_cold: a recorded claim still has a gap (not stale)
+  ok   two|winter_typical|winter_cold: every candidate is refined (refined == candidates)
+ cert two|winter_typical|winter_cold obj 78.096257  re-polish +0.0000%  ladder +0.0000%  claimed=False
+  ok   two|winter_typical|winter_cold: no unclaimed gap above the bar (re-polish + ladder)
+  ok   two|winter_typical|winter_cold: a recorded claim still has a gap (not stale)
+  ok   one|summer_negative|shoulder: every candidate is refined (refined == candidates)
+ cert one|summer_negative|shoulder obj  0.305809  re-polish +0.0057%  ladder +10.5539%  claimed=True
+  ok   one|summer_negative|shoulder: no unclaimed gap above the bar (re-polish + ladder)
+  ok   one|summer_negative|shoulder: a recorded claim still has a gap (not stale)
+  ok   one|shoulder|winter_cold: every candidate is refined (refined == candidates)
+ cert one|shoulder|winter_cold     obj 48.411316  re-polish +0.0000%  ladder +0.1218%  claimed=True
+  ok   one|shoulder|winter_cold: no unclaimed gap above the bar (re-polish + ladder)
+  ok   one|shoulder|winter_cold: a recorded claim still has a gap (not stale)
+  ok   one|winter_narrow|shoulder: every candidate is refined (refined == candidates)
+ cert one|winter_narrow|shoulder   obj 11.450713  re-polish +0.0000%  ladder +0.0000%  claimed=False
+  ok   one|winter_narrow|shoulder: no unclaimed gap above the bar (re-polish + ladder)
+  ok   one|winter_narrow|shoulder: a recorded claim still has a gap (not stale)
+  ok   the grid holds both a clean (null) and a claimed (gapped) cell
+ cert warm: cold 5->5 refined; warm 6->6 refined
+  ok   the warm start adds one candidate and refines it (refined == candidates)
+
+-- the two-zone continuation ships no worse plan than the plain multi-start (#3881)
+RESULT continuation_low_tank j_on=105.640213 j_off=105.640213 regression=+0.000000
+  ok   from a 35 C tank the two-zone continuation ships no plan worse than the same solve without it
+
+-- the DHW path's space multi-start brackets the thermostat and guess anchors (D0-s1-01)
+RESULT dhw_seed_gap[winter_typical] f_prod=87.776365 f_challenger=87.776365 gap=+0.000000 candidates=7 challenger_candidates=10
+  ok   DHW winter_typical: the first space multi-start reaches the plan its anchored seeds reach
+RESULT dhw_seed_gap[winter_moderate] f_prod=106.856303 f_challenger=106.856303 gap=+0.000000 candidates=7 challenger_candidates=10
+  ok   DHW winter_moderate: the first space multi-start reaches the plan its anchored seeds reach
+RESULT dhw_seed_gap[flat] f_prod=108.459112 f_challenger=108.459112 gap=+0.000000 candidates=7 challenger_candidates=10
+  ok   DHW flat: the first space multi-start reaches the plan its anchored seeds reach
+RESULT dhw_seed_gap[flat-48h] f_prod=166.536939 f_challenger=166.536939 gap=+0.000000 candidates=5 challenger_candidates=7
+  ok   DHW flat-48h: the first space multi-start reaches the plan its anchored seeds reach
+RESULT dhw_seed_gap[away-setback] f_prod=90.494591 f_challenger=90.494591 gap=+0.000000 candidates=5 challenger_candidates=7
+  ok   DHW away-setback: the first space multi-start reaches the plan its anchored seeds reach
+RESULT dhw_seed_gap[combi] f_prod=88.123771 f_challenger=88.123771 gap=+0.000000 candidates=5 challenger_candidates=7
+  ok   DHW combi: the first space multi-start reaches the plan its anchored seeds reach
+RESULT dhw_seed_gap[priced-stops] f_prod=88.607258 f_challenger=88.607258 gap=+0.000000 candidates=7 challenger_candidates=10
+  ok   DHW priced-stops: the first space multi-start reaches the plan its anchored seeds reach
+RESULT dhw_seed_gap[wood-coil] f_prod=103.291312 f_challenger=103.291312 gap=+0.000000 candidates=7 challenger_candidates=10
+  ok   DHW wood-coil: the first space multi-start reaches the plan its anchored seeds reach
+RESULT dhw_seed_gap[wood-coil-unsensed] f_prod=111.156625 f_challenger=111.156625 gap=+0.000000 candidates=7 challenger_candidates=10
+  ok   DHW wood-coil-unsensed: the first space multi-start reaches the plan its anchored seeds reach
+  ok   the DHW path's thermostat 0.35x seed is a two-zone start only
+  ok   the DHW path's guess 0.20x seed is a two-zone start only
+  ok   every start of the DHW path's space set lies inside the DHW charge's headroom
+
+ALL 97 OPTIMALITY CHECKS PASSED
