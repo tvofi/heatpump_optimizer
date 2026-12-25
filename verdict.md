@@ -1,4 +1,4 @@
-Design review: revise f2942c5db50f8fd42a06fb75de5b5837db387a0a: class-open, two rules part C gives one owner are still written by hand where its search does not look
+Design review: revise f2942c5db50f8fd42a06fb75de5b5837db387a0a: class-open, the running threshold and the planning step have an owner and are still written by hand at five sites the note does not name
 
 Group R12-OWNER-CARD-MODULES, second round. The rest of the note is accepted: with R7 answered there is nothing else to change, and the five edits it needs were tried here and pass. "The card" is `custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js`; card lines are the prototype's (`proto/fewer.py`, then `proto/meaning.py`, on the study base, rebuilt here from `465dacbe` and `d552bf0d`).
 
