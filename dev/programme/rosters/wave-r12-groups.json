@@ -7077,7 +7077,8 @@
     "Policy text for dev/governance/roles/fix-review.md and dev/governance/roles/designer.md: a solver or control change is simple and general, a special case without a general reason blocks, the handoff lists each added rule with its reason, an ablation and the architecture score at both ends; owner order of 2026-12-25; tvofi reads the text before it merges.",
     "Model routing as policy text in standing-dispatch.md and the audit playbook, with the queue check as a tracked instrument, so round 13 starts with three queues; tvofi reads the text before it merges.",
     "#4611: refused by the owner (tvofi, 25 December): neither of its two rules is built; closed as not planned. The item leaves this group; nothing of it is owed here.",
-    "dev/audit/harnesses/r10_heat_meter.py (from the #4923 carry audit): its stand-in coordinator is older than the zone learner and stops; repair it or retire the arms."
+    "dev/audit/harnesses/r10_heat_meter.py (from the #4923 carry audit): its stand-in coordinator is older than the zone learner and stops; repair it or retire the arms.",
+    "Permanent rule to write into the policy beside the simplicity text, designer.md and design-review.md, one place each, by reference: tvofi, 25 December, verbatim: \"the general rule from now on should be that the AI should only do things no reasonably simple mechanical check can do\". Design review blocks where a simple check would do, for every feature that calls a language model. Policy texts may merge after an approving review."
    ],
    "wave": 12,
    "resume": {
