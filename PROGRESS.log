@@ -1,2 +1,3 @@
 1798216734 INIT r12-fix-r12-outside-learn-freeze
 1798216743 HB alive
+1798217312 CKPT failing test written, fix applied snapshot dbe2216dad5a
