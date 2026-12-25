@@ -51,3 +51,4 @@
 1798208334 HB waits for done-ent4
 1798208608 HB waits for done-ent4
 1798208864 INBOX acked through 1
+1798208868 HB DONE head40 7e9b1872065ec69f87e831337e06ea628af5601c is final, part 1 of 2, body 94f3e449; entities 3356 passed. Part 2 (rest of design 2 A) waits for R12-GOV-ledger-tools and this part. Departures, 64 stale plants and carries are in the body
