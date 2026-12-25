@@ -8,5 +8,6 @@ Scripts run.sh itself skips in this mode are recorded rc=skip with its reason; t
 ## Commands and rc
 tests/guard_pins.py|0|20
 tests/debug_collect.py|0|3
+tests/finite_boundary.py|0|203
 
 
