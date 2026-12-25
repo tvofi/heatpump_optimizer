@@ -4,7 +4,7 @@ VERDICT: INCOMPLETE
 
 head=c93f434dcd28eb1648255c480ecb4f4058f163a7
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
-ran=10 planned=147
+ran=11 planned=147
 
 ## Commands (name rc seconds)
 class_ratchet rc=0 seconds=66
@@ -17,7 +17,7 @@ entities rc=1 seconds=1829
 st002-Choose-the-self-tests-this-diff-reaches rc=0 seconds=0
 st003-Install-strace-for-the-read-set-measurem rc=0 seconds=7
 st004-Start-the-five-slowest-self-tests-beside rc=0 seconds=0
-st005-Refuse-a-corpus-or-record-mode-check-tha NOT RUN
+st005-Refuse-a-corpus-or-record-mode-check-tha rc=0 seconds=215
 st006-Show-the-fragment-check-refusing-its-own NOT RUN
 st007-Show-the-lane-skip-decision-refusing-eve NOT RUN
 st008-Show-the-probe-bridge-deriving-the-refer NOT RUN
