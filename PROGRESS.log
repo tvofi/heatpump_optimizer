@@ -1,2 +1,3 @@
 1798181713 INIT r12-ciproxy-cardbatch-a077656d-entities
 1798181828 CKPT checked out a077656d, comms initialised snapshot 516571c8a300
+1798181849 CKPT entities.py started detached snapshot 46f587f416c6
