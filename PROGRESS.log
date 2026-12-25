@@ -2,3 +2,4 @@
 1798186979 CKPT job 1 of 2 starting: env_drift and closures on c2353cc2 snapshot 3d97df727dc2
 1798186998 HB alive
 1798187009 CKPT job 1 step 1: env_drift --all started detached snapshot 96230751cc82
+1798187446 CKPT job 1 step 1 done; step 2 closures recording started detached snapshot e1550a3385dd
