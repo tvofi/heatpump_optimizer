@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._tighten_buffer_caps CMP_BOUND a1de0604",
+  "killed_by": "tests/guard_pins.py",
+  "old": "                int(np.count_nonzero(refused > 1e-9 if full is None else full)),",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`int(np.count_nonzero(refused >= 1e-9 if full is None else full)),`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

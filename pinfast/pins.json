@@ -24,6 +24,36 @@
     "old": "        cold_room = space == PIN_OFF and (not rails or any(t < floor for t, floor in rails))",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`cold_room = space == PIN_OFF and (not rails or any(t <= floor for t, floor in rails))`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=2."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._safety_release_steps CMP_BOUND 60a72813": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "                    if i < len(floors)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if i <= len(floors)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._tighten_buffer_caps CMP_BOUND a1de0604": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "                int(np.count_nonzero(refused > 1e-9 if full is None else full)),",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`int(np.count_nonzero(refused >= 1e-9 if full is None else full)),`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_judged CMP_BOUND 5fbea848": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    if np.ndim(floors) > 1:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if np.ndim(floors) >= 1:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=19."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_terminal_row_cost.row_cost CLAMP_DROP 5f2f207c": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "            per_cop = deficit / max(cop_end, 1e-6) + buffer_per_cop(buffer_deficit)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`per_cop = deficit / (cop_end) + buffer_per_cop(buffer_deficit)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_thermostat_held_state GUARD_OFF 1077dea6": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    if not (model.params.several_zones and len(weather.outdoor_temps)):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/published_plan.py:plan_horizon.column BOOLOP 60e75c29": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        have = plain_types(list(values[offset:offset + n])) if values is not None and len(values) else []",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`have = plain_types(list(values[offset:offset + n])) if values is not None or len(values) else []`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/zone_solver.py:steady_loss_kw RETURN_DEL 263b53b7": {
     "killed_by": "tests/debug_collect.py",
     "old": "    return p.house_heat_loss_base * p.house_heat_loss_scale * (target - out_mean)",

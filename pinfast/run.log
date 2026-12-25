@@ -66,3 +66,12 @@
 05:47:04 KILLED custom_components/heatpump_optimizer/lockstep.py:213 BOOLOP by tests/guard_pins.py (15s): R11-D3-PINS-solver the law holds from the first refused end on; R11-D3-PINS-solver 92e6a72a all solves failed raises
 05:47:07 harmless comment under tests/manual_plan.py: LIVES 19s
 05:47:07 KILLED custom_components/heatpump_optimizer/manual_plan.py:299 CMP_BOUND by tests/manual_plan.py (18s): fixed_mode_manual_pins: comfort serves each setup's pinned step 0 (14 cells); fixed_mode_manual_pins: boost serves each setup's pinned step 0 (14 cells)
+05:47:20 KILLED custom_components/heatpump_optimizer/optimizer.py:3682 CLAMP_DROP by tests/guard_pins.py (17s): R11-MUTPIN-optimizer 1a5e5be6 zero house COP priced finitely
+05:47:21 KILLED custom_components/heatpump_optimizer/optimizer.py:1139 GUARD_OFF by tests/guard_pins.py (19s): R11-MUTPIN-optimizer d9b2b8a5 hold candidate 1e-9 better is not adopted
+05:47:21 harmless comment under tests/block_duty.py: LIVES 17s
+05:47:21 crash only custom_components/heatpump_optimizer/entry_config.py:186 BOOLOP under tests/block_duty.py: TypeError: heatpump_optimizer.entry_config.EntryConfig() got multiple values for keyword argument 'raw'
+05:47:22 crash only custom_components/heatpump_optimizer/entry_config.py:186 BOOLOP under tests/debug_collect.py: TypeError: heatpump_optimizer.entry_config.EntryConfig() got multiple values for keyword argument 'raw'
+05:47:24 KILLED custom_components/heatpump_optimizer/optimizer.py:3695 CMP_BOUND by tests/guard_pins.py (17s): R11-D3-PINS-solver ce686724 forced-on step at floor releases nothing; R11-D3-PINS-solver 8fd14c24 forced-off step near floor released; R11-D3-PINS-solver 856aa3
+05:47:33 KILLED custom_components/heatpump_optimizer/optimizer.py:5318 CMP_BOUND by tests/guard_pins.py (13s): R11-D3-PINS-solver bbcded8a tightened-step count logged
+05:47:38 KILLED custom_components/heatpump_optimizer/optimizer.py:5384 CMP_BOUND by tests/guard_pins.py (17s): R11-MUTPIN-optimizer 60d71c27 short floors hold their last
+05:47:42 KILLED custom_components/heatpump_optimizer/published_plan.py:100 BOOLOP by tests/guard_pins.py (18s): R11-SEAM-cycle-reporting-p2 4498461f valve hold schedule in the space plan

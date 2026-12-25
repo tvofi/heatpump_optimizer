@@ -15,7 +15,7 @@
   "rc": 0,
   "failed": 0,
   "seconds": 18.8,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/boost_duration.py": {
   "rc": 0,
