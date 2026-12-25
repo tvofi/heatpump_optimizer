@@ -9,3 +9,4 @@
 1798241606 CKPT pushed 9a1f74428cbc8a21d7f2953cc1b7abbb9cd88af1 snapshot 9d669da3bc5f
 1798241613 HB waits for done-bp
 1798241831 HB alive
+1798241854 DONE DONE 9a1f74428cbc8a21d7f2953cc1b7abbb9cd88af1 on handoff/r12-outside-why-now, body 3fdfb158b6; seven labels = card wording, check added to tests/card.mjs; scoped prepr rc=0
