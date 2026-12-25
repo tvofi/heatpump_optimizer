@@ -220,7 +220,7 @@ def dhw_plan_info(
 
 def solved_payload(
     result: OptimizationResult, current_action: CurrentAction, *, active: tuple[bool, bool], params: ThermalParameters,
-    dt_hours: float, dhw_accuracy: AccuracyTracker, source_field: SpaceForecastStep, cooling: bool,
+    dt_hours: float, dhw_accuracy: AccuracyTracker, source_field: SpaceForecastStep, cooling: bool, refused: str = "",
 ) -> SolvedSlice:
     """The solved half of the entity payload, as the assembler's slice.
 
@@ -239,6 +239,8 @@ def solved_payload(
         "deferred_energy_cost": result.deferred_energy_cost,
         "optimization_status": result.status,
         "solve_time_ms": result.solve_time_ms,
+        "plan_shortened": bool(result.work_dropped),
+        "plan_shortened_refused": refused or None,
         "dhw_heating_cost": result.dhw_heating_cost,
         "dhw_heating_active": current_action.get("dhw_heating_active", False),
         # Predictive info. Numpy scalars are converted to plain
@@ -262,7 +264,7 @@ def solved_payload(
     return data
 
 
-def unsolved_payload(current_action: CurrentAction) -> SolvedSlice:
+def unsolved_payload(current_action: CurrentAction, refused: str = "") -> SolvedSlice:
     """The not-run half: every solved key present and inert.
 
     The payload keys are frozen, so a solve that never ran publishes the
@@ -278,6 +280,8 @@ def unsolved_payload(current_action: CurrentAction) -> SolvedSlice:
         "deferred_energy_cost": None,
         "optimization_status": "not_run",
         "solve_time_ms": 0,
+        "plan_shortened": False,
+        "plan_shortened_refused": refused or None,
         "dhw_heating_cost": 0.0,
         "dhw_heating_active": current_action.get("dhw_heating_active", False),
         "predictive_info": {},

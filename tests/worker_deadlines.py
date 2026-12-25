@@ -21,11 +21,13 @@ import asyncio as _asyncio
 import logging as _logging
 import os as _os
 import sys
+from dataclasses import replace
 from pathlib import Path as _Path
 from types import SimpleNamespace
 
 from harness import FakeHass
 import harness as _harness
+import numpy as np
 
 _root = str(_Path(__file__).resolve().parent.parent)
 if _root not in sys.path:
@@ -309,6 +311,163 @@ def unload_mid_solve(R, make_coord) -> None:
         "an entry unload mid-solve reaps its job: the next job does not wait out the orphan",
         out["in_worker"] and out["refresh_cancelled"] and out["next_job_wall"] < bound_s,
         f"{out!r} (job {job_s} s, bound {bound_s} s)",
+    )
+
+
+def _slow_cycles(coord, mod, outcomes, minutes=30, seconds=1500.0):
+    """One main solve per outcome, the worker's answer played: "kill" its deadline, "stall" a stalled frame,
+    "raise" the solver's own error, "ok" a plan after ``seconds`` a full solve. Returns the budgets asked for."""
+    asked, full = [], 150000.0
+
+    async def _drive():
+        base = coord._optimization_result
+        for outcome in outcomes:
+            async def _played(_hass, _optimizer, inputs, outcome=outcome):
+                budget = inputs.limits.work_budget
+                asked.append(budget)
+                cause = {"kill": mod.worker_pipe.SolveDeadline("slow"), "stall": mod.ProcessWorkerTimeout("stalled")}.get(outcome)
+                if cause is not None:
+                    mod._raise_update_failed("process_worker_timeout", "killed", cause, minutes="30")
+                if outcome == "raise":
+                    raise ValueError("solver")
+                spent = full if budget is None else budget
+                return replace(base, status="optimal", work_budget=budget, work_spent=spent,
+                                work_dropped={} if budget is None else {"starts": 3}, solve_time_ms=seconds * 1000.0 * spent / full)
+
+            saved, mod._await_optimize = mod._await_optimize, _played
+            try:
+                await coord.async_run_optimization()
+            finally:
+                mod._await_optimize = saved
+
+    saved_interval, mod._interval_in_force = mod._interval_in_force, lambda _coord: float(minutes)
+    try:
+        _asyncio.run(_drive())
+    finally:
+        mod._interval_in_force = saved_interval
+    return asked
+
+
+def shortened_solves(R, make_coord) -> None:
+    """R12-OWNER-SLOW-DEVICE-FALLBACK: after a killed solve the next one gets a budget, on the coordinator's own route.
+
+    ``make_coord(flat)`` builds ``unload_mid_solve``'s coordinator; ``flat`` prices are a refused house's.
+    """
+    from heatpump_optimizer import solve_gate as _gate, work as _work
+
+    first, least = _work.FIRST_UNITS, _work.LEAST_UNITS
+    coord = make_coord(False)
+    mod = sys.modules[type(coord).__module__]
+
+    async def _in_line(fn, *args):
+        return fn(*args)
+
+    def _quiet(coord):
+        """Only the solve: what follows it asks for solves of its own."""
+        async def _none(*_a, **_k):
+            return None
+        coord.hass.async_add_executor_job = _in_line
+        for name in ("_maybe_run_fuse_advisor", "_maybe_refresh_price_tile", "_run_system_identification"):
+            setattr(coord, name, _none)
+        return coord
+
+    # The worker itself: a computer on which a solve of more than 75000 units never ends.
+    _quiet(coord)
+    mod._run_in_process(_os.getpid, ())
+    saved = (mod.PROCESS_REPLY_TIMEOUT_S, mod._warm_seeded)
+    mod.PROCESS_REPLY_TIMEOUT_S = 12.0
+    mod._warm_seeded = lambda _c, inner: _harness.TooSlowOptimizer(inner, first, 40.0)
+    try:
+        said = _asyncio.run(coord.async_run_optimization())
+    finally:
+        mod.PROCESS_REPLY_TIMEOUT_S, mod._warm_seeded = saved
+    plan, gate = coord._optimization_result, _gate.gate_for(coord)
+    R.check(
+        "a computer that never finishes a full solve gets a plan: with none in force the shortened one follows the killed one at once",
+        plan is not None and plan.work_budget == first and np.isfinite(plan.objective_value) and len(plan.power_schedule) == 96
+        and gate.pace.kills == 1 and gate.pace.row == 0 and coord._solve_failures == 0,
+        f"said {said}; budget {getattr(plan, 'work_budget', 'no plan')}; {gate.pace}; failures {coord._solve_failures}; "
+        f"{plan and (plan.objective_value, len(plan.power_schedule), plan.status)}",
+    )
+    if plan is None:
+        return
+
+    def _fresh(flat=False):
+        fresh = _quiet(make_coord(flat))
+        fresh._optimization_result = plan
+        return fresh
+
+    kills5 = ["kill"] * 5
+    one = _slow_cycles(_fresh(), mod, ["ok", "kill", "ok", "ok"])
+    R.check(
+        "a full solve known to fit, killed once: one shortened plan, by what this computer does in 1200 s, then the full one again",
+        one == [None, None, 65536.0, None], f"{one}",
+    )
+    five = _slow_cycles(_fresh(), mod, ["ok", *kills5, "ok", "ok"])
+    R.check(
+        "five kills in a row: one shortened solve, then the minimum until one finishes, and never the killed size again",
+        five == [None, None, 65536.0, least, least, least, least, None], f"{five}",
+    )
+    # Kills and finishes in turn, then five kills: what a refused house's full solve does today it does still.
+    mixed = ["ok", "kill", "ok", "kill", "kill", "ok", *kills5, "ok", "ok"]
+    flat, free = _fresh(True), _fresh()
+    flat_asked, free_asked = _slow_cycles(flat, mod, mixed), _slow_cycles(free, mod, mixed)
+    R.check(
+        "a refused house is solved in full every cycle, as often as today; the same history gets an admitted one a budget",
+        flat_asked == [None] * len(mixed) and any(b is not None for b in free_asked) and len(free_asked) == len(mixed),
+        f"refused {flat_asked}; admitted {free_asked}",
+    )
+    lost = _quiet(make_coord(True))
+    lost._optimization_result = None
+
+    async def _dies(_hass, _optimizer, inputs):
+        lost_asked.append(inputs.limits.work_budget)
+        mod._raise_update_failed("process_worker_timeout", "killed", mod.worker_pipe.SolveDeadline("slow"), minutes="30")
+
+    lost_asked, saved_await, mod._await_optimize = [], mod._await_optimize, _dies
+    try:
+        _asyncio.run(lost.async_run_optimization())
+    finally:
+        mod._await_optimize = saved_await
+    R.check(
+        "a refused house without a plan is not solved again at once: one full solve a cycle, as today", lost_asked == [None], f"{lost_asked}")
+    flat, free = _fresh(True), _fresh()
+    flat._optimization_result = free._optimization_result = replace(plan, work_budget=None, work_dropped={})
+    _slow_cycles(flat, mod, ["kill", "kill"])
+    _slow_cycles(free, mod, ["kill", "ok"])
+    published = (flat._build_data_dict(), free._build_data_dict())
+    R.check(
+        "the status says a plan was shortened, and by name why none is where one was due",
+        (published[0]["plan_shortened"], published[0]["plan_shortened_refused"]) == (False, "flat_prices")
+        and (published[1]["plan_shortened"], published[1]["plan_shortened_refused"]) == (True, None),
+        f"{[(p['plan_shortened'], p['plan_shortened_refused']) for p in published]}",
+    )
+    # A house refused while a shortened plan is in force keeps that plan, by the age limit every plan has, and its next solve is full.
+    turned = _fresh()
+    _slow_cycles(turned, mod, ["kill", "ok"], seconds=5000.0)
+    kept = turned._optimization_result
+    turned._prices = [{**row, "total": 0.8} for row in turned._prices]
+    then = _slow_cycles(turned, mod, ["kill"], seconds=5000.0)
+    R.check(
+        "a house refused while a shortened plan is in force keeps it, is solved in full next, and says why",
+        kept.work_budget == first and then == [None] and turned._optimization_result is kept
+        and turned._build_data_dict()["plan_shortened_refused"] == "flat_prices" and turned._build_data_dict()["plan_shortened"] is True,
+        f"{kept.work_budget} {then} {_gate.gate_for(turned).refused!r}",
+    )
+    # The full solve does not fit: the waits, as plans at the entry's own interval, and no gap the age limit would see.
+    waits = {}
+    for minutes in (10, 30, 120):
+        asked = _slow_cycles(_fresh(), mod, ["kill", *["ok"] * 13], minutes=minutes, seconds=5000.0)
+        waits[minutes] = asked.index(None, 1) - 1 if None in asked[1:] else None
+    R.check(
+        "a full solve that does not fit is tried again after two hours of shortened plans: 12 at 10 minutes, 4 at 30, 1 at 120",
+        waits == {10: 12, 30: 4, 120: 1}, f"{waits}",
+    )
+    spared = _fresh()
+    kept_asked = _slow_cycles(spared, mod, ["stall", "raise", "stall", "ok"])
+    R.check(
+        "a stalled reply and the solver's own error are no kills: the pace is untouched and every solve is full",
+        kept_asked == [None] * 4 and _gate.gate_for(spared).pace.kills == 0, f"{kept_asked} {_gate.gate_for(spared).pace}",
     )
 
 
