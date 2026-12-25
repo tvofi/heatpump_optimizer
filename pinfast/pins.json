@@ -4,10 +4,35 @@
     "old": "    if not derate or space_demand is None:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=14."
   },
+  "custom_components/heatpump_optimizer/dhw_charges.py:refill_premium RETURN_DEL df58fa19": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return (headroom, premium) if np.any(premium > 1e-9) else (None, None)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_min_cost CMP_BOUND 45a7fb20": {
     "killed_by": "tests/guard_pins.py",
     "old": "                                  out=np.ones(n_steps), where=over > 0)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`out=np.ones(n_steps), where=over >= 0)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/duty_legs.py:unserved_heating RETURN_DEL 129a43f1": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return unserved",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/duty_switch.py:served_leg RETURN_DEL 22c03f52": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return _kept_leg(rec, duty, now, rule, legs[i:], start, observed, late_min)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/fabric_learning.py:longest_sample_hours RETURN_DEL 1e6877e3": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return max(floor, 1.25 * interval_min / 60.0)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/fd_gradient.py:run_once RETURN_DEL 2ef8c463": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    return copy.deepcopy(done[key])",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
   },
   "custom_components/heatpump_optimizer/open_meteo.py:_parse_block CMP_BOUND ff4aa378": {
     "killed_by": "tests/open_meteo.py",
