@@ -19,3 +19,4 @@
 1798209417 HB waits for done-third
 1798209701 HALT ended the run 27641
 1798209703 DONE stopped by orchestrator STOP (superseded by rows9 at e021d40d), 317 runs published on handoff-wip/r12-emitter-rows7-third
+1798209704 DONE STOPPED: Superseded by rows9 at e021d40d: push what you have to your ref, then end.
