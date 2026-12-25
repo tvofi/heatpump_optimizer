@@ -3,3 +3,4 @@
 1798219589 HB waits for done-fetch
 1798219803 CKPT read the engine; baselines on main, v11.0.0 and D1 running snapshot 7d75a4e6ed61
 1798220193 HB alive
+1798220346 CKPT object table alone: main reads 4 for 0, D2 no end; worklist order alone: no help; trying accumulating call nodes snapshot b98922b3cd75
