@@ -11,3 +11,4 @@
 1798191311 HB alive
 1798191780 HB entities still running at the final head
 1798192328 HB entities still running at the final head
+1798192887 CKPT DONE handoff/gov-merge-classes-r2 98cee42b4de2b675a8c938daabc259512ce17c38, body 034d391453; merges clean with main 638ef80f, ratchets and self-tests green there snapshot 0b654b2dc73e
