@@ -59,3 +59,4 @@
 1798213344 HB alive
 1798213952 HB alive
 1798214071 HB DONE ece754ae17f00b46d90f04029485a7a207012a14 body 8bfe4d9896d4b45c8c3a8cec2d81246353a5e006. Ordered 24 h run: 1976 pairs, 0 worse. RULING NEEDED before merge: over 72 h 1 of 103 pairs worse (matrix row 7), 2 with more hot water missed (installs 8, 661). Batch D: archscore hub_solve_writes does not end on its tree
+1798214074 DONE finished
