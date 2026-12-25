@@ -75,3 +75,8 @@
 {"site": "custom_components/heatpump_optimizer/dhw_start.py:84 CONST", "driver": "tests/features_inputs.py", "seconds": 40.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/dhw_start.py:91 GUARD_OFF", "driver": "tests/features_surface.py", "seconds": 89.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/dhw_start.py:84 CONST", "driver": "tests/features_surface.py", "seconds": 90.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/duty_switch.py:863 BOOLOP", "driver": "tests/features_surface.py", "seconds": 94.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/duty_switch.py:863 GUARD_OFF", "driver": "tests/features_surface.py", "seconds": 101.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/duty_switch.py:870 GUARD_OFF", "driver": "tests/features_surface.py", "seconds": 100.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/duty_switch.py:880 CMP_BOUND", "driver": "tests/features_surface.py", "seconds": 100.9, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/duty_switch.py:880 GUARD_OFF", "driver": "tests/features_surface.py", "seconds": 106.9, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
