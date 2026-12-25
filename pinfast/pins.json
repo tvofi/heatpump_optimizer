@@ -4,6 +4,11 @@
     "old": "        steps = max(1, int(round(ctx._config.optimization_interval / max(ctx._opt_config.time_step_minutes, 1.0))))",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`steps = (1)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2. Each of the 2 sites under this anchor was killed."
   },
+  "custom_components/heatpump_optimizer/coordinator.py:_async_learn_splits GUARD_OFF b9dece69": {
+    "killed_by": "tests/features_model.py",
+    "old": "        if split.samples % 10 == 0:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/dhw_charges.py:run_levels CLAMP_DROP 3aacc8d6": {
     "killed_by": "tests/manual_plan.py",
     "old": "    run = max(0.1, p_max * 0.8, p_min if p_min <= p_max else 0.0)",
