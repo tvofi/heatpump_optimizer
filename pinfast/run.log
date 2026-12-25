@@ -54,3 +54,8 @@
 03:28:13 unchanged tests/typing_ruler.py: rc=0 failed=0 19s traced
 03:28:29 unchanged tests/features_actuation.py: rc=0 failed=0 58s traced
 03:28:40 unchanged tests/features_dhw.py: rc=0 failed=0 55s traced
+03:40:47 harmless comment under tests/features_model.py: LIVES 138s
+03:40:47 KILLED custom_components/heatpump_optimizer/sysid.py:293 GUARD_OFF by tests/features_model.py (148s): the state an experiment starts from stands still under its own hold heat, for 1 to 8 uneven groups, with and without a valve
+03:40:47 KILLED custom_components/heatpump_optimizer/sysid.py:455 BOOLOP by tests/features_model.py (137s): ... and a house of one group is sized as the one zone it is
+03:40:47 KILLED custom_components/heatpump_optimizer/sysid.py:1971 BOOLOP by tests/features_model.py (124s): the fit is refused by name on several groups; a probe is not, and one group is fitted as one zone
+03:40:47 KILLED custom_components/heatpump_optimizer/zone_solver.py:418 GUARD_OFF by tests/features_model.py (12s): the terminal cost prices less unstored heat once room heat lowers its settlement caps
