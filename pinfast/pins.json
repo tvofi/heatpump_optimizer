@@ -1,4 +1,9 @@
 {
+  "custom_components/heatpump_optimizer/lockstep.py:ranked_starts GUARD_OFF 510621f6": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    if not scored:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/lockstep.py:run_together BOOLOP 738e7791": {
     "killed_by": "tests/debug_collect.py",
     "old": "        if isinstance(lane.outcome, BaseException) and not isinstance(lane.outcome, Exception):",

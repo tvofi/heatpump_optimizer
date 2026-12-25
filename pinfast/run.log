@@ -57,3 +57,5 @@
 02:44:13 crash only custom_components/heatpump_optimizer/zone_solver.py:191 GUARD_OFF under tests/features_cycle.py: TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'
 02:44:16 harmless comment under tests/debug_collect.py: LIVES 2s
 02:44:16 KILLED custom_components/heatpump_optimizer/lockstep.py:162 BOOLOP by tests/debug_collect.py (2s): one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no collector registered
+02:44:46 harmless comment under tests/guard_pins.py: LIVES 16s
+02:44:46 KILLED custom_components/heatpump_optimizer/lockstep.py:178 GUARD_OFF by tests/guard_pins.py (15s): R11-D3-PINS-solver 9aa50bd3 no usable starting point
