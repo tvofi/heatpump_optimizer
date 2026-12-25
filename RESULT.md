@@ -4,10 +4,10 @@ head=5ea352d5243b89cec7eb167b090b9b2e8453c80e
 main=459a8346896673f7eb0c73476d1fce1da76ff1b0
 shard=2/3
 state=partial
-written=20
+written=21
 survivors=0
 
-46 site(s): 20 killed, 26 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 11 min on 4 workers.
+46 site(s): 22 killed, 24 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 11 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/ledger.py:232 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/ledger.py:698 GUARD_OFF -- killed by tests/features_surface.py: a month booked with wood reads the same row once wood is removed: its label, fuel, saving and calibration are its own record's; a month with
@@ -28,6 +28,8 @@ pinned   custom_components/heatpump_optimizer/zone_groups.py:380 RETURN_DEL -- k
 pinned   custom_components/heatpump_optimizer/zone_groups.py:434 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/zone_physics.py:135 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/zone_physics.py:221 GUARD_OFF -- killed by tests/features_surface.py: without a valve the one group half a kelvin under the hottest flow refuses its own excess and no other does; heat a meter read is refused no
+pinned   custom_components/heatpump_optimizer/zone_physics.py:252 CLAMP_DROP -- killed by tests/features_surface.py: a full tank takes no more: each stands at its ceiling and books what it refused
+pinned   custom_components/heatpump_optimizer/zone_physics.py:252 CLAMP_DROP -- killed by tests/features_surface.py: a wood fire under the tank's ceiling warms it by all the heat it does not give away
 pinned   custom_components/heatpump_optimizer/zone_physics.py:278 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 OPEN custom_components/heatpump_optimizer/coordinator.py:2827 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 26 
 OPEN custom_components/heatpump_optimizer/optimizer.py:6532 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 31 
@@ -53,8 +55,6 @@ OPEN custom_components/heatpump_optimizer/valve_store.py:1203 GUARD_OFF -- table
 OPEN custom_components/heatpump_optimizer/valve_store.py:1271 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/zone_physics.py:123 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/zone_physics.py:135 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
-OPEN custom_components/heatpump_optimizer/zone_physics.py:252 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
-OPEN custom_components/heatpump_optimizer/zone_physics.py:252 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 
-still running: custom_components/heatpump_optimizer/zone_physics.py:252 CLAMP_DROP tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/zone_physics.py:252 CLAMP_DROP tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/coordinator.py:2827 BOOLOP tests/features_actuation.py for 0 min; custom_components/heatpump_optimizer/slot_drivers.py:99 CLAMP_DROP tests/features_actuation.py for 0 min
+still running: custom_components/heatpump_optimizer/coordinator.py:2827 BOOLOP tests/features_actuation.py for 1 min; custom_components/heatpump_optimizer/slot_drivers.py:99 CLAMP_DROP tests/features_actuation.py for 1 min; custom_components/heatpump_optimizer/optimizer.py:6532 CLAMP_DROP tests/features_model.py for 1 min; custom_components/heatpump_optimizer/optimizer.py:6532 CLAMP_DROP tests/features_model.py for 0 min
 VERDICT: INCOMPLETE
