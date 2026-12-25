@@ -17,3 +17,4 @@
 1798179699 INBOX acked through 1
 1798179708 CKPT STOP received; letting driver publish RESULT.md as it stands snapshot 3d33b754d62c
 1798179708 HALT ended the run 32151
+1798179712 DONE STOPPED: What you have left is covered elsewhere. Publish what you have, then claim the next job from the queue.
