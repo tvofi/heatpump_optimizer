@@ -4143,6 +4143,7 @@ import numpy as np  # noqa: E402
 from heatpump_optimizer import away as _mf_away  # noqa: E402
 from heatpump_optimizer import coordinator as _mf_coord  # noqa: E402
 from heatpump_optimizer import optimizer as _mf_opt  # noqa: E402
+from heatpump_optimizer import slot_drivers as _mf_sd  # noqa: E402
 from heatpump_optimizer.optimizer import OptimizationConfig  # noqa: E402
 from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState  # noqa: E402
 from profiles import solve_inputs as _mf_inputs  # noqa: E402
@@ -4166,15 +4167,20 @@ def _mf_state(hours, **over):
         "return_time": _MF_T0 + timedelta(hours=hours), "hours_until_return": float(hours), **over})
 
 
-def _mf_solve(house, bands):
-    """kWh in the first 2 h (priced 10x), and the room at the 14:00 return."""
+def _mf_plan(house, bands):
+    """The house's parameters and its day's plan: 0 °C out, the first 2 h priced 10x."""
     params = ThermalParameters.from_config({"heat_pump_max_power": 5.0, **house})
     price = np.ones(96)
     price[:8] = 10.0
     start = ThermalState(room_temperature=18.6, slab_temperature=19.6, outdoor_temperature=0.0,
                          upper_floor_temperature=18.6, lower_floor_temperature=18.6, dhw_temperature=50.0)
-    plan = _mf_opt.HeatPumpOptimizer(ThermalModel(params), replace(_MF_BASE, **bands)).optimize(
+    return params, _mf_opt.HeatPumpOptimizer(ThermalModel(params), replace(_MF_BASE, **bands)).optimize(
         inputs=_mf_inputs(initial_state=start, prices=price, outdoor_temps=np.zeros(96), start_time=_MF_T0))
+
+
+def _mf_solve(house, bands):
+    """kWh in the first 2 h (priced 10x), and the room at the 14:00 return."""
+    params, plan = _mf_plan(house, bands)
     rooms = plan.sensor_trajectory(params.two_zone_enabled)
     return float(np.sum(plan.power_schedule[:8])) * 0.25, float(rooms[24])
 
@@ -4251,6 +4257,17 @@ R.check(
         _mf_state(6), _mf_state(-2), _mf_state(0), _mf_state(6, hours_until_return=None), _mf_away.AwayState())]
     == [True, False, False, False, False],
     f"rails {_mf_rail}",
+)
+_mf_why = {}
+for _mf_name, _mf_st in (("return in the plan", _mf_state(6)), ("no return", _mf_edges["away, no return"])):
+    _, _mf_day = _mf_plan(_MF_HOUSES["space only"], _mf_away.solve_bands(_MF_BASE, _MF_DHW, _mf_st)[0])
+    _mf_run = _mf_day.run_why[_mf_sd.SPACE]
+    _mf_why[_mf_name] = _mf_sd.why_now_at(_mf_day, _mf_run.steps.start)["channels"][0]["floor"]
+R.check(
+    "why now names the minimum the plan holds while away: the setback's own with no return, the configured one after it with one",
+    _mf_why["no return"]["limit_c"] == 16.0 and _mf_why["return in the plan"]["limit_c"] == 19.0
+    and datetime.fromisoformat(_mf_why["return in the plan"]["at"]) > _MF_T0 + timedelta(hours=5),
+    f"{_mf_why}",
 )
 _mf_resolved = [asyncio.run(_mf_away.resolve(
     _mf_away.AwayConfig(away_temperature=15.5, presence_entity="calendar.away"), now=_MF_T0, presence_raw=raw,

@@ -95124,7 +95124,7 @@ R.check(
 
 
 # --- R10-WHY-NOW-WIDGET: per-slot drivers on the solver path ---------------
-# The drivers themselves are the plan's own judgement now (features_plan.py,
+# The drivers themselves are the plan's own judgement now (features_surface.py,
 # R12-OUTSIDE-REPORT-LEARN-WHY); the comfort bounds' checks stay here.
 from heatpump_optimizer.optimizer import HeatPumpOptimizer as _WnOpt, OptimizationConfig as _WnCfg  # noqa: E402
 
