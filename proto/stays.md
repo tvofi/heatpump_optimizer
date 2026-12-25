@@ -2,7 +2,7 @@
 
 Two sites are a repetition when a change to one obliges the same change to the other. A site below is one where that is not so, or where an owner would make the code worse. It describes the card after `proto/fewer.py` and then `proto/meaning.py`, on the base `design.md` names. `proto/once.py` prints each rule's spellings, before and after.
 
-**Real repetitions left: 1.** The style rules `.health-row` and `.fact-inbox-row` in `cardStyleBlock` hold the same declarations. Joining them is one selector list, but it changes the style text, and `tests/card_drift.mjs` compares that text in every state: all 50 would move, and the proof that nothing else moved would be lost with them. It goes to the next change that touches the stylesheet.
+**Real repetitions left, of those the search found: 1.** A second reading found seven sites of three rules the first had missed, so this counts what was found and proves nothing about the rest. The style rules `.health-row` and `.fact-inbox-row` in `cardStyleBlock` hold the same declarations. Joining them is one selector list, but it changes the style text, and `tests/card_drift.mjs` compares that text in every state: all 50 would move, and the proof that nothing else moved would be lost with them. It goes to the next change that touches the stylesheet.
 
 ## 1. Found by meaning: the sites that stay
 
@@ -51,6 +51,10 @@ Two sites are a repetition when a change to one obliges the same change to the o
 | `hitSize` | `portRadius`, `renderChart` | half the target, held off by the neighbours; another drawing with another scale |
 | `clampNum` | `slotHitExtents`, `chartFontUnits`, `pickerLabelIds`, `SlotModel.move`, `resize`, `add`, `ViewWindow.apply`, `defaultWindow`, `promiseAt`, `processBridgePaths`, `portRadius`, the slot menu, the tooltip | the two ends can cross: a target gives way to its neighbour, a menu is wider than its window, a list is empty, a slot is longer than its bounds. The order of min and max then says who wins, and it is not the same at all of them |
 | `processPart` | the pump of one host; a tank with an exchanger; `buffer_tank` by its id | a second condition, not a kind |
+| `RUNNING_KW` | `PROCESS_GRID.vvcNominalKgS`, the step of the quiet-window slider | the same 0.05, as kg/s and as a share |
+| `PLAN_STEP_MS` | `HISTORY_RETRY_MS` and the other spans in minutes and hours | other lengths of time, none derived from the step |
+| `processDegrees` | `tempToCelsius` | rounds the number after converting its unit; the caller goes on calculating with it |
+| `processDegrees` | the set point in the hot-water tile, the end of the colour scale | a set value and a scale's end, written as they are |
 | `isEntityId` | `processNode` | a port's name with a dot in it |
 | `derivedStatId` | `planTwin` | takes the first suffix that fits, in another domain, and knows no older name |
 | confirming by a second press | `onSaveSchedule`, `assign` | they share `CONFIRM_LAPSE_MS`. One changes a button that stays in the page, the other a button the next render builds anew; the first is also called off by an edit |

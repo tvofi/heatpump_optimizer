@@ -5,11 +5,13 @@ SURVIVED away: the return time is the switch
 SURVIVED dayList takes anything
 SURVIVED goTo keeps the scroll
 SURVIVED metered ignores the unit
+SURVIVED processDegrees does not round
 SURVIVED removeWindowHtml names row 0
 SURVIVED showNote writes nothing
 SURVIVED statEntity derives from a plan sensor that is not there
 SURVIVED storeText lets a full browser throw
 SURVIVED storedText lets a refusing browser throw
+killed   PLAN_STEP_MS is an hour | FAIL  dragging a slot moves it
 killed   _shareLeft runs the other way | FAIL  boost: the bar starts at the share left
 killed   advisor send swallows the refusal | FAIL  a refused adopt says why
 killed   attrsOf is always empty | Node.js v22.24.0

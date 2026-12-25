@@ -455,6 +455,8 @@ sub('''  if (house !== null) {
 ''', '''  if (houseM !== null) {
     known(feed, houseM, "measured");
 ''')
+sub("fmtTemp(Math.round(v * 10) / 10)", "processDegrees(v)", 2)
+before('/** Formatted temperature text, or `"—"`. */', "/** A temperature as the process view writes it, to one decimal and without its unit. */\nconst processDegrees = (v) => fmtTemp(Math.round(v * 10) / 10);\n\n")
 step = "slot"
 sub("    const slot = (topo.slots || []).find((s) => s.key === key);\n", "    const slot = topoSlot(topo, key);\n")
 sub("((topo && topo.slots) || []).find((s) => s.key === key && s.entity) || key in ages", "(topoSlot(topo, key) || {}).entity || key in ages")
@@ -500,10 +502,15 @@ rx(r"\nconst RUNNING_KW = 0\.05;\n", "\n")
 sub("threshold = 0.05", "threshold = RUNNING_KW", 2)
 sub("if (p.v > 0.05 && sv !== undefined && sv > 0.05) {", "if (p.v > RUNNING_KW && sv !== undefined && sv > RUNNING_KW) {")
 sub("Row.value > 0.05)", "Row.value > RUNNING_KW)", 2)
+sub("spec.field, 0.05, PLAN_STEP_MS", "spec.field, RUNNING_KW, PLAN_STEP_MS", 2)
 before("const SlotModel = {\n", "@@SM@@")
 if step not in skip:
     i = max(s.rindex(x, 0, s.index("@@SM@@")) for x in ("\n/**", "\n// ----")); s = s.replace("@@SM@@", "")
     s = s[:i] + "\n/** Above this power, kW, a step counts as running. */\nconst RUNNING_KW = 0.05;\n" + s[i:]
+step = "planstep"  # the planning step; PLAN_STEP_MS is the owner
+sub("  return 15 * 60 * 1000;\n", "  return PLAN_STEP_MS;\n")
+sub("stepMs = 15 * 60000)", "stepMs = PLAN_STEP_MS)")
+sub("headTs[headI] - headTs[headI - 1] : 900000;", "headTs[headI] - headTs[headI - 1] : PLAN_STEP_MS;")
 step = "touches"   # a run and a stretch of time that share any moment
 sub("  /** Collapse per-step power into contiguous runs of \"on\". */", '''  /** Whether `run` and the time from `lo` to `hi` share a moment; ends that only meet share none. */
   touches: (run, lo, hi) => run.end > lo && run.start < hi,

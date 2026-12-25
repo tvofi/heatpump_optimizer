@@ -28,7 +28,9 @@ RULES = {
  "clampNum": r"Math\.min\([^;\n]*Math\.max\(|Math\.max\([^;\n]*Math\.min\(",
  "whyClock": r'hour: "2-digit"',
  "isDrawn": r"s\.visible && s\.hasData",
- "RUNNING_KW": r"[>=] 0\.05\b",
+ "RUNNING_KW": r"[<>=,(]\s*0\.05\b",  # compared, given as a default, or passed on
+ "PLAN_STEP_MS": r"\b15 \* 60(000| \* 1000)\b|\b900000\b",
+ "processDegrees": r"fmtTemp\(Math\.round\(",
  "touches": r"end <= \w[\w.]* \|\| \w+(\.\w+)*\.start >=|end > \w+ && \w+(\.\w+)*\.start < ",
  "pressedData": r"\(ev\.target \|\| \{\}\)\.dataset",
  "timeUnder": r"timeAtClientX\([^;]*geomOfChart\(",

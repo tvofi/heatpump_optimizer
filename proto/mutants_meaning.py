@@ -24,6 +24,8 @@ M = {
  "clampNum has no upper end": ("v < lo ? lo : v > hi ? hi : v", "v < lo ? lo : v"),
  "isDrawn ignores the legend": ("(s) => s.visible && s.hasData", "(s) => s.hasData"),
  "RUNNING_KW is 0": ("const RUNNING_KW = 0.05;", "const RUNNING_KW = 0;"),
+ "PLAN_STEP_MS is an hour": ("const PLAN_STEP_MS = 15 * 60000;", "const PLAN_STEP_MS = 60 * 60000;"),
+ "processDegrees does not round": ("const processDegrees = (v) => fmtTemp(Math.round(v * 10) / 10);", "const processDegrees = (v) => fmtTemp(v);"),
  "touches counts ends that only meet": ("run.end > lo && run.start < hi,", "run.end >= lo && run.start <= hi,"),
  "hitSize never grows": ("unitsPerPx > 0 ? Math.max(size, _targetMinPx() * unitsPerPx) : size", "size"),
  "_shareLeft runs the other way": ("(win.end - now) / (win.end - win.start), 0, 1", "(now - win.start) / (win.end - win.start), 0, 1"),
