@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_observe BOOLOP 03d4c01b",
-  "killed_by": "tests/features_actuation.py",
-  "old": "    planned = None if duty in (\"dhw\", \"idle\") and _lapsed(inp, held, now) else duty  # a lapsed lease is the baseline",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`planned = None if duty in (\"dhw\", \"idle\") or _lapsed(inp, held, now) else duty  # a lapsed lease is the baseline`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
-}
