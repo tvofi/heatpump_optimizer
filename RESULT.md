@@ -4,11 +4,12 @@ head=864789692a92710e1d7e80c06456803e7eb9661e
 main=771c3df73733c612609bb6238f1ded5aebdfcc47
 shard=2/5
 state=partial
-written=20
+written=21
 survivors=0
 
-67 site(s): 20 killed, 47 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 8 min on 4 workers.
+67 site(s): 21 killed, 46 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 8 min on 4 workers.
 
+pinned   custom_components/heatpump_optimizer/comfort_band.py:121 BOOLOP -- killed by tests/config_flow_steps.py: clearing solar_radiation_entity sticks once the manager validates the post; the same clear without the schema call clears solar_radiation_en
 pinned   custom_components/heatpump_optimizer/comfort_floor.py:46 RETURN_DEL -- killed by tests/edge.py: room lift TypeError: cannot unpack non-iterable NoneType object; room lift named TypeError: cannot unpack non-iterable NoneType object
 pinned   custom_components/heatpump_optimizer/heat_price.py:49 RETURN_DEL -- killed by tests/guard_pins.py: R11-D3-PINS-solver 1721e50b released hot-water step reported; R11-MUTPIN-optimizer 1a5e5be6 zero house COP priced finitely; R11-MUTPIN-optim
 pinned   custom_components/heatpump_optimizer/heat_price.py:61 RETURN_DEL -- killed by tests/guard_pins.py: R11-D3-PINS-solver 1721e50b released hot-water step reported; R11-MUTPIN-optimizer ac159d7b 0.1 kW floor blocks are not planned hours; R11-M
@@ -32,7 +33,6 @@ pinned   custom_components/heatpump_optimizer/zone_solver.py:486 RETURN_DEL -- k
 OPEN custom_components/heatpump_optimizer/arbiter_record.py:151 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 27 
 OPEN custom_components/heatpump_optimizer/away.py:451 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py', 'tests/typing_ruler.py']; not run: 28 
 OPEN custom_components/heatpump_optimizer/batchmath.py:76 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
-OPEN custom_components/heatpump_optimizer/comfort_band.py:121 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/dhw_charges.py:394 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py', 'tests/typing_ruler.py']; not run: 33 
 OPEN custom_components/heatpump_optimizer/dhw_charges.py:414 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
@@ -47,7 +47,7 @@ OPEN custom_components/heatpump_optimizer/fd_gradient.py:37 GUARD_OFF -- table's
 OPEN custom_components/heatpump_optimizer/heat_curve.py:296 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/inputs.py:1591 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 32 
 OPEN custom_components/heatpump_optimizer/learner_progress.py:263 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
-OPEN custom_components/heatpump_optimizer/learner_progress.py:338 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py', 'tests/typing_ruler.py']; not run: 24 
+OPEN custom_components/heatpump_optimizer/learner_progress.py:338 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py', 'tests/typing_ruler.py']; not run: 23 
 OPEN custom_components/heatpump_optimizer/off_restore.py:269 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/optimizer.py:400 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py', 'tests/typing_ruler.py']; not run: 33 
 OPEN custom_components/heatpump_optimizer/optimizer.py:1336 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
@@ -78,5 +78,5 @@ OPEN custom_components/heatpump_optimizer/zone_solver.py:528 RETURN_DEL -- table
 OPEN custom_components/heatpump_optimizer/zone_solver.py:540 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py', 'tests/typing_ruler.py']; not run: 33 
 UNCHANGED RUN RED tests/typing_ruler.py: errors did not grow  [recorded 0, measured 1 (+1)]; by_code[misc] did not grow  [recorded 0, measured 1 (+1)]; the pinned census passed under HPO_TYPING_PYTHON  [/opt/hpo/venv-ha/bin/python exited 1; 
 
-still running: custom_components/heatpump_optimizer/learner_progress.py:338 RETURN_DEL tests/config_flow_steps.py for 0 min; null tests/config_flow_steps.py for 0 min; custom_components/heatpump_optimizer/external_heat.py:184 GUARD_OFF tests/features_inputs.py for 0 min; custom_components/heatpump_optimizer/external_heat.py:460 RETURN_DEL tests/features_inputs.py for 0 min
+still running: custom_components/heatpump_optimizer/external_heat.py:184 GUARD_OFF tests/features_inputs.py for 1 min; custom_components/heatpump_optimizer/external_heat.py:460 RETURN_DEL tests/features_inputs.py for 1 min; custom_components/heatpump_optimizer/inputs.py:1591 GUARD_OFF tests/features_inputs.py for 0 min; custom_components/heatpump_optimizer/pump_schedule.py:132 CMP_BOUND tests/features_inputs.py for 0 min
 VERDICT: INCOMPLETE

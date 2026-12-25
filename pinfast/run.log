@@ -81,3 +81,5 @@
 05:19:55 KILLED custom_components/heatpump_optimizer/comfort_floor.py:46 RETURN_DEL by tests/edge.py (22s): room lift TypeError: cannot unpack non-iterable NoneType object; room lift named TypeError: cannot unpack non-iterable NoneType object
 05:19:55 KILLED custom_components/heatpump_optimizer/optimizer.py:994 GUARD_OFF by tests/edge.py (26s): two-tank nulls KeyError: 'lower_floor_temperature'
 05:19:55 KILLED custom_components/heatpump_optimizer/optimizer.py:3712 GUARD_OFF by tests/edge.py (34s): [room lift named] room_floor 0 with the lift, 0 on the margins alone, 0 unlifted; plan equal True
+05:20:13 harmless comment under tests/config_flow_steps.py: LIVES 31s
+05:20:13 KILLED custom_components/heatpump_optimizer/comfort_band.py:121 BOOLOP by tests/config_flow_steps.py (32s): clearing solar_radiation_entity sticks once the manager validates the post; the same clear without the schema call clears solar_radiation_entity (the old path);

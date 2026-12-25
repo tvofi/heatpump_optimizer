@@ -27,7 +27,7 @@
   "rc": 0,
   "failed": 0,
   "seconds": 48.7,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/debug_collect.py": {
   "rc": 0,
