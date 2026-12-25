@@ -454,6 +454,58 @@ tvofi at `2026-12-22T01:26Z` for `R12-DESIGN-REVIEW-READINESS` (design r3
   require `@tvofi` approving review under `main-protect` code-owner review.
 - 2026-12-22, as recorded (round 12 plan, "Target spread rule: option (c)"; ADR-R12-042): the 40% cap on one metric's share of the round's dS stays recorded as unmet; no weight is edited; a round-end proposal (`proposal-triage.md`) re-weighs the scored metrics.
 
+## Round 12 rulings, 2026-12-23 to 2026-12-25
+
+Text in parentheses before or after a quote says what it answers or binds.
+
+- 2026-12-25: "Do not defer work to round 13, even if it means delaying round
+  closure. That is always the rule. But try to optimize the plan first"
+- 2026-12-24: "I mean that a feature should never negatively affect any type of
+  setup in the combination matrix of heat system installs. This is always the
+  rule, for every feature (it is the generality dimension of the audit
+  programme)"
+- 2026-12-25: "When you do optimizations like this, be sure that the solutions
+  is simple, general and doesn't create unnecessary complexity by special case
+  handling, aligned with the audit generality dimension, the objective function
+  and the architecture dimension" (moves to policy with CLASS-CLOSE-GOV).
+- 2026-12-25: "Call all test scripts what they are actually named"
+- 2026-12-25: "Can you make sure to cleanup the tree to maximum 4 branches"
+- 2026-12-25: "At round end, same as last round"
+- 2026-12-25: "Archives of past work history should not be classified as dead"
+- 2026-12-25: "Also look for dead documents that should be cleaned up"
+- 2026-12-25: "Yes, remove the Cursor copy of the rules"
+- 2026-12-25, on hung cloud test seats: "Stop them, you may always do that when
+  you need."
+- 2026-12-24: "Remember that the planner architect can plan refactorings and
+  deduplications that are not related to bug fixes, the judge will have to take
+  that into account." (`architect-planner.md` step 6 states refactor groups
+  only where findings fall short of the target, and `judge.md` states neither.)
+- 2026-12-25, on making the designs of round 13's per-room zones now, with the
+  building left in round 13: "Yes, do as you recommend"
+- 2026-12-25, on the loop-call budget raise of v11.1.1: "Yes it is ok provided
+  the slow machine update fixes it"
+- 2026-12-25: "Please make sure the playbook is stateless and applicable on any
+  future round"
+- 2026-12-25: "It is key that bankaifans install remains at least as good as
+  today, since it is the one known live installation. Under the generality rule
+  it should also work for any combination of a common combi tank setup and other
+  piping and heat pumps."
+- 2026-12-25: "Is there such a thing as mixed combi tanks on the market? If there
+  is, i suggestion an option to setup whether you have a separated or mixed
+  combi tank. If you set separated, it behaves similarly or the same as two
+  tanks but is visualized correctly in the process flow tab."
+- 2026-12-25: "Agreed, and also ask whether it is a tank in tank, which would
+  behave like a tank with no difference between too and bottom (assumption)"
+- 2026-12-25: "Make sure to plan any docs and texts fixes in an optimal way
+  during the round, since some of our planned groups might change the behaviour
+  the docs describe."
+- Date not found: "At the end of the round, prior to round 13 baseline, i want a
+  deep opus study (3 seats, adversarial verification by one seat and judge then
+  fix and fix review) recalibrating the architecture score (also having the
+  objective function in mind) so that all the arms including the newest
+  additions are properly weighed in relation to how the code looks at round 12
+  end to support optimal fast convergence"
+
 ## Superseded, spent or expired
 
 - 2026-11-15, tvofi on the orchestrator's list: "Retire your candidates". Each
