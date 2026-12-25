@@ -83,3 +83,8 @@ budget_raise_gate_selftest	0	13
     |   REFUSED       stored-figure-block: Unexpected token 'p', "  pair rule-"... is not valid JSON
     | RESULT divergent=0 unregistered=0 dead=0 refused=7 seconds=8.7
     | AGREEMENT REFUSED: one concept, readers that disagree or a grammar written twice and unregistered
+
+== note added after the run (box, not a tree finding) ==
+agreement rc=1 is a fault of this seat's invocation: the driver fed agreement.mjs --py-json the stdout of agreement_py.py --run, which is readable text, not JSON, so all 7 REFUSED lines are a JSON parse error. It is not a readout of divergent readers (the log shows 0 divergent pairs in its first lines). Re-run needs the script's real JSON output; not re-run here.
+harness_headers rc=1 is not diagnosed: the failure is a single non-ok check reported as "1 of 119 HARNESS HEADER CHECKS FAILED", and the h9_batch_cost_loop check measured cpu=16.9s of a 60s bound. Full log is logs/harness_headers.log. Possible load-sensitivity, not confirmed.
+VERDICT stays FAIL: these two rc values are recorded as they are.
