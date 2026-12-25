@@ -1,35 +1,3 @@
-
-=== Feature modules: the plan seam ===
-
--- Batch C: what the coordinator does with one interval, a rule at a time
-  ok   the slab is carried over an interval of up to an hour and a half, that one included, and read off the plan over none or a longer one
-  ok   the lower floor's loss follows its own temperature, and only an interval that may teach moves it
-  ok   a learned ratio is held and planned with inside its bounds, and one that is no number changes nothing
-  ok   the lower floor's ratio is called learned from its first sample on
-  ok   a half hour's defrosts are taken from a window of a quarter to three times its length, both ends included
-Update gap of 600 minutes reads as an outage; staggered recovery active for 2.0 h (hot water queued 45 min behind space heating)
-  ok   a gap in the heartbeat starts the staggered recovery; a short one, and none told, does not
-  ok   the next reading is compared with the plan at the end of the interval: at least one step on, and with none in an experiment's shorter interval or a mode that plans nothing
-  ok   away lowers the hot water's floors to the holiday's, and never raises one already under it
-
--- Batch D: what one room reading may cut, and what keeps the pump on
-  ok   a defrost keeps the pump on where its flag is up and usable; else a cold tank does, or nothing
-
--- Batch D: the peak charge and its batch twin ask one guard and one excess rule
-  ok   a tariff with no price, a negative one or no finite threshold bills nothing, plan by plan and in the batch
-  ok   a priced tariff bills the windows over the threshold at their hour's factor, bit for bit alike in the batch
-
--- minimum heating and hot-water mode legs (R11-OWNER-MODE-LEGS, #3859)
-  ok   T1, a cycle pass inside a re-solved both step does not enter a hot-water leg the plan leaves 12 s later: one Heating write; with the options at 0 the cycle writes hot water and the tick Heating 12 s on; null control, the same plan adopted at 00:00 writes hot water at 00:00 and Heating at 00:10
-  ok   T1b, a re-solve's single duty is entered only if the plan keeps it for its minimum: hot water with 4 min left is not written (with the options at 0 it is, for a 4-min leg); null controls, 11 min left is written at once and left for Heating at the step's end, and 4 min followed by an idle step, which keeps the mode, is written
-  ok   T2, a hot-water leg younger than its minimum is not left: the re-solve at 00:01 switches to Heating at 00:10, not 00:01 (options at 0: 00:01); null controls, a leg already past its minimum and a space boost pressed at 00:01 switch at once
-  ok   T3, R1: a lone 6-min hot-water leg is lengthened to M = 10 (heating 5), and served whole hot water at M = 12 (heating 3 < SPLIT_MIN_MINUTES) and 15; null control, the same step after a hot-water step is unchanged at every M
-  ok   T4, R2: a 7-min heating leg between hot-water legs is served as hot water at N = 10; null controls, the next step serving space keeps the split, and N = 7 keeps it
-  ok   T5, the rule runs to a fixed point: R1's lengthening leaves a 5-min heating leg between hot-water legs, which R2 merges; controls, R1 alone stops at that leg and R2 alone (9 >= 8) merges nothing
-  ok   T6, an idle step continues the heating leg before it: (dhw, both with heating 5, idle, dhw) is not merged; null control, without the idle step it is
-  ok   T6d, R2 reads the plan's edges: a space-first heating leg in step 0 after the pump's hot-water leg, and one in the last step before its own hot-water leg, merge at N = 10; null controls, the pump in heating and N = 9 keep them
-  ok   T6e, a minimum leg that is not a finite number is 0 and one outside 0..LEG_MIN_MAX_MINUTES is clamped; the rule over a two-row batch equals it per row, and the rows differ, so the batch cannot pass by repeating one
-  ok   T6b, R2 merges a heating leg only with hot water on both sides: a 9-min heating leg at the plan's end, nothing to its right, is kept at N = 10, and so is a space-first 9-min heating leg after an idle step; null controls, a hot-water step after the first and in place of the idle step before the second merge each
   ok   T6c, idle steps between the pump's leg and step 2's 6-min hot-water leg are a stop, so M = 10 lengthens it whether the pump is in hot water or heating; null control, hot water in step 1 continues into it and it keeps 6
   ok   T7, 400 seeded random 12-step plans with M and N drawn from {5, 10, 12, 15}: no plan has a leg under its minimum; null control, the same plans under the rule with both minimums at 0 have such legs, so the generator reaches the case
   ok   T7b, a rule with both minimums 0 serves its plan without one run computation, and a heating or a hot-water minimum of 10 stops after the pass that changes nothing (2 runs, not the cap's 7); null control, each minimum runs the fixed point
@@ -348,3 +316,85 @@ No electricity price data available; skipping optimization until prices can be f
   ok   part 2: the plan's end state is replayed with the source's heat, and the savings reference is the pump alone: no reference path reads the source (#4001)
   ok   part 2: a step with no cost, or past the forecast, carries no source capacity and no cost; a capacity below zero is published as none, a cost below zero carries no capacity and no fuel; the terminal cap reads the last step's cost, and only where the source is on there (#4001)
   ok   part 2: the hot-water solve path publishes the source's kW schedule and its fuel (#4001)
+  ok   part 2 D12 matrix: on every layout, valve mode, tank volume and PV row a zero-capacity source is the solve without one bit for bit, and free fuel never plans more pump kWh (#4001)
+  ok   part 3b D12 rows (carry 17e604f4): on an on/off compressor, under the capacity tariff, with a combi store, a 10 or 35 L tank and a smart-read valve, a zero-capacity source is the solve without one bit for bit and free fuel never plans more pump kWh; with no valve the null holds (#4001)
+  ok   part 3b map-on fixture (carry 2b6ab7c0): the terminal refill follows the COP map, and one source price caps the low-COP map's refill while the high-COP map's stays its own (#4001)
+  ok   part 2: the hot-water planner reads no source (pricing pump hot water against it is part 5) (#4001)
+
+-- R11-OUTSIDE-HYBRID-SOURCE-P4 part 4 (#4001, Markus8510): planned fuel and refill cap
+  ok   part 4 failing test: pump forced off with dear boiler covering load cannot show positive saving (#4001)
+  ok   part 4: fuel_cost records hybrid == source_fuel_cost on both space-only and DHW paths (#4001)
+  ok   part 4 perturbation: doubling source_cost at fixed pump schedule doubles fuel_cost and drops saving by source_fuel_cost
+  ok   part 4 null: cost None, cap 0, and _start_gap_cost preserve mode-off savings and bit identity
+  ok   part 4 refill cap: cheap source_price caps deficit & surplus symmetrically, leaves dear, zero-gap (cop!=cop_buf), negative-spot and wood-only intact, caps the house's share alone beside the tank, and _settle_horizon applies end_price (#4001)
+  ok   part 4 settlement: a cheap unlimited source books no saving above the baseline bill on a cold or matched start, and the tank's end share is priced as without the source (fix review 22e34a8a)
+
+-- hot-water approach learned per install (R11-OUTSIDE-DHW-APPROACH-LEARNER, Bankaifan #3529)
+  ok   the fixture's charges, driven on the 1-min tick, keep the four passes within one tick of the series and tally the two short legs; the estimate is 10.75 within one tick and serves the hot-water leg it; null: no approach serves the configured 10
+  ok   the product-limit median of the design's table: the passes give 10.75 (the midpoint at survival 0.5), without 15.5 they give 7.0, one leg censored at 10.75 lifts it to 14.5, two passes beside three such legs give 10.75; survival reaching 0.5 exactly at the last pass reads the largest kept duration, 9
+  ok   once raised, legs cut at the learned minimum before the pass never undo the raise: appending legs censored at 10.75 past every pass's eviction holds the estimate at or above 10.75, as the design's sequence
+  ok   the gate's own control: the same run with the raised flag cleared at each step reaches 0 at the 10th append
+  ok   legs censored at the minimum served each time climb to the cap and stay there: a frozen supply that never passes reads as a long approach, bounded by one plan step
+  ok   eviction lowers by design: the 15.5 pass leaving the window drops the estimate from 15.0 to 10.75
+  ok   a leg censored below the minimum it was served is tallied, not kept, and leaves the estimate unchanged
+  ok   a fresh install never raises from censored evidence alone: three long legs without a pass read 0 and set no flag; null control, one pass among them raises
+  ok   a supply reporting every 5 min closes each charge at its first report above the tank: never before the 1-min close, at most 5 min after it
+  ok   a comparison of polling readings both stamped before entry is no close; one stamped after closes at the later stamp; an on-change source is current at the tick, so its report or the tank's fall closes there; an unknowable age or supply at the tank does not close
+  ok   the episode void set: the power-feedback loop keeps the episode, which closes passed; electric heat, defrost, a non-plan mode, supply off or a combi store drop it unbooked; void_cause still names feedback_loop
+  ok   no episode opens with supply at or above the tank, a reading absent, a combi store, a void cause, the hot-water minimum off (0 served), a store not loaded, or a re-send of hot water
+  ok   a hot-water write keeping a charge the pump started (the #3529 observed leg) opens no approach episode; the same write with the keep stamped at another pass opens one
+  ok   detaching the record drops an open approach episode uncounted, as it drops the switch episode
+  ok   a mode write leaving hot water books the open episode censored at its duration and closes it; one leaving at the entry's instant is tallied short of its minimum
+  ok   planner and arbiter read one latched approach: equal LegRules, the hot-water minimum raised to 10.75 and served as such; null controls, an empty record, a combi store and a minimum of 0 serve what they serve today
+  ok   the samples and the raised flag survive the store; a record without the key (every older one) reads empty, flag clear, and writes no key; a malformed or out-of-bound key (a 0-min or 1440.5-min leg, 11 samples) reads empty and keeps the directions; the bounds themselves (1440 min, 10 samples, tallies of 0 and 1e9) load
+  ok   the compressor-starts sensor publishes the estimate, the kept count and the short tally once a leg is booked; an install with none publishes no new key
+  ok   a source seen re-reporting reads as polling and one that reports on change does not; an unconfigured DHW probe reads no value and no polling
+  ok   the supply and the tank are read in °C through InputReader.read whatever their units: a supply in °F or K beside a tank in °C gives the same readings as all-°C
+  ok   each combi preset with its store active reads combi, so no episode opens and the latch is 0; the same preset with no buffer store reads as the reference
+
+-- the plan publishes each step's heat price: its price over the COP it planned (#4167)
+  ok   each published space COP is the first COP the simulator prices that step at, under every COP source, a valve, two zones and a humidity forecast (#4167)
+  ok   a humidity forecast moves the published space COP only through a learned defrost derate: with one it differs from the nameplate law, without one it equals it (#4201 verdict 56ec2387; null control)
+  ok   the COP source moves the published COP: map, learned scale and flow-priced valve each differ from the nameplate law (#4167 perturbation)
+  heat price sub-steps: n_sub=13, max |first - mean| COP=0.1542
+  ok   with sub-steps the published COP is the first sub-step's (#4167)
+  ok   the published hot-water COP is the planner's own profile at the published tank trajectory (#4167)
+  ok   no hot-water channel publishes no hot-water COP; a combi store publishes none either (#4167)
+  ok   a throttled plan without a tank trajectory publishes no space COP, never a guessed flow (#4167)
+  ok   a tank trajectory exactly one entry per step is enough for both channels' COPs (#4167)
+  ok   heat price: price over COP to 3 decimals, sign kept; None on a missing price, a non-finite or non-positive COP, and past either list (#4167)
+  ok   while the pump reads cooling every heat price is None (#4167)
+  ok   each space and hot-water forecast row carries price over that channel's planned COP (#4167)
+  ok   past a short price_known or pv_surplus list a row reads known and no surplus, never an error (#4167 views fold)
+  ok   without a hot-water channel the hot-water rows' heat price is None and the space rows' is valued (#4167)
+  ok   while the pump's mode reads cooling, no published row carries a heat price; heating mode does (#4167)
+  ok   a step priced from the learned prior carries a heat price, marked by its row's price_known (#4167)
+  ok   a step PV surplus covers carries the import price over its COP, not the export price (#4167)
+  ok   a negative price gives a negative heat price (#4167)
+  ok   a row's heat price divides the plan's unrounded price, not the row's rounded one (#4201 price_rounded_view)
+
+-- D12: the published COPs over every supported install crossed with each optional COP input (#4201)
+  ok   census precondition: every supported-install axis, control level and invariant either moves a ThermalParameters field and is crossed below, or moves none and so reaches no COP (#4201)
+  D12 heat-price matrix: 5 install axes -> 32 installs x 5 COP sources x 2 derates x 3 humidities = 960 cells
+  ok   in every cell each published space COP is the first COP the simulator prices that step at (#4201)
+  ok   D12 row: humidity (ambient or forecast, against absent) moves the space COP iff a learned derate is read (not under a map declaring defrost) (#4201)
+  ok   D12 row: a learned derate moves the space COP iff humidity is present and the law reads it (#4201)
+  ok   D12 row: each COP source moves the space COP from the nameplate law; the curve lift only off a valve, whose tank is the flow (#4201)
+  ok   D12 row: a throttling valve moves the space COP (#4201)
+  ok   D12 row: humidity moves the hot-water COP iff a learned derate is read (#4201)
+  ok   D12 row: a map or scale moves the hot-water COP; the curve lift does not, the tank is its flow (#4201)
+  ok   D12 row: null control: a buffer tank, wood, two zones or a hot-water tank never moves the space COP (#4201)
+  ok   D12 row: the planned tank temperature moves the space COP iff a throttling valve makes it the flow (#4201)
+  ok   D12 row: a hot-water tank publishes a hot-water COP on every install with one, none without (#4201)
+
+-- R11-MUTPIN-silent-mode: silent_mode.caps's first guard returns before the step walk
+  ok   on each bound of the first guard caps returns None before building the step grid
+
+-- R11-D0-COMBI-DHW-BREACH-PRICE: the score candidates rank on prices the walk's hot-water shortfall
+  ok   the hot-water breach price is the cost LP's slack price on each step's gap beyond SHORTFALL_K
+  ok   the cost LP's slack is priced by shortfall_price: free slack buys no hot water, the LP's price heats the tank
+  ok   dhw_floor_breach_c is the worst of hot_water_gaps, clipped at zero: 0.4 K under at worst, 0.0 when held
+  ok   combi store at 0 C: the published plan is the candidate least under its hot-water requirement (null: unpriced, the hold candidate further under it ships)
+  ok   no candidate under its hot-water requirement, the plan is byte-identical priced and unpriced (separate store, no buffer)
+  ok   no candidate under its hot-water requirement, the plan is byte-identical priced and unpriced (separate store, 750 l buffer behind a valve)
+  ok   no candidate under its hot-water requirement, the plan is byte-identical priced and unpriced (combi enabled, no buffer)
