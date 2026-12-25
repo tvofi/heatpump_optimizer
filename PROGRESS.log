@@ -3,3 +3,4 @@
 1798174955 CKPT harness unwrapped: 352 admitted rows (263 install, 70 extra, 19 matrix); all played at 0.5 h now, 4 processes in this box, no cloud box needed snapshot ecc33faee05a
 1798175149 HB alive
 1798175758 HB alive
+1798176289 CKPT 103 of 352 admitted rows played at 0.5 h: 11 worse, 8 of them one 3000/3000 L four-way store; rest running, about 75 min left in this box snapshot a0e2adb0b3a1
