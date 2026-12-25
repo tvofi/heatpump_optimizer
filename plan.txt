@@ -1,0 +1,13 @@
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/arch_score_head.py
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/validate.py
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/edge.py
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/backtest.py
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/boost_drift_replay.py
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/optimality.py
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/rolling.py
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/plan_view.py
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/frontend.py
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/harness_headers.py
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/card.mjs
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/setup_qa_render.mjs
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/card_drift.mjs "$PINNED"
