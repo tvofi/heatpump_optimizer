@@ -3196,13 +3196,18 @@ R.check(
     f"core-seam assignments: { {k: sorted(set(v)) for k, v in _s8_core_writers.items()} }",
 )
 
-# The premise, stated in production's own terms: with nothing sensing the
-# tank, the buffer or the lower floor, what gets published IS the dataclass
-# default. No magic numbers here -- they are read off `ThermalState()`.
+# With no tank sensor the level is unpublished and the solve starts from one
+# that needs heat. With no buffer or lower-floor sensor the stand-in is
+# published. No magic numbers here.
+_blind_params = _blind_coord._thermal_params
+_blind_need = _blind_params.dhw_store.store_temp_for_tap(_blind_params.dhw_min_temp)
 R.check(
-    "with no tank sensor the published tank temperature is the model default",
-    _blind["dhw_temperature"] == _DEFAULTS.dhw_temperature,
-    f'{_blind["dhw_temperature"]} vs default {_DEFAULTS.dhw_temperature}',
+    "with no tank sensor no tank temperature or mixed water is published, "
+    "and the assumed level is one that needs heat",
+    _blind["dhw_temperature"] is None and _blind["dhw_mixed"] == {}
+    and _blind_coord._current_state.dhw_temperature == _blind_need,
+    f'{_blind["dhw_temperature"]} {_blind["dhw_mixed"]} state '
+    f'{_blind_coord._current_state.dhw_temperature} vs {_blind_need}',
 )
 R.check(
     "with no buffer probe the published buffer temperature is the default too",
@@ -15539,7 +15544,8 @@ _PUBLISHED_ATTRS: dict[str, frozenset[str]] = {
         "dhw_cooling_rate", "dhw_cooling_rate_learned", "dhw_cooling_samples",
         "dhw_enabled", "dhw_heating_active", "dhw_hold_hours",
         "dhw_idle_min_temperature", "dhw_in_demand_window",
-        "dhw_legionella_due_in_hours", "dhw_min_temperature",
+        "dhw_legionella_due_in_hours", "dhw_legionella_last_confirmed",
+        "dhw_min_temperature",
         "dhw_next_window_in_hours", "dhw_required_temperature",
         "dhw_setpoint", "dhw_windows"
     }),
@@ -48466,7 +48472,8 @@ def _egb3_top(fn, names=("data", "out")):
 # How each merge source in a producer resolves: the one hand-written part, and it
 # is checked: an unlisted source fails, so a new spread cannot slip past.
 _egb3_resolve = {
-    "self._legionella.disinfect.view()": ("disinfection", "view"),
+    "self._legionella.view()": ("legionella", "view"),
+    "self.disinfect.view()": ("disinfection", "view"),
     "self._away_state.as_dict()": ("away", "as_dict"),
     "state.as_dict()": ("away", "as_dict"),
     "_fold_away(self._away_state, ctx._opt_config)": ("coordinator", "_fold_away"),

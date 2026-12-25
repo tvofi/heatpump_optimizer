@@ -2223,13 +2223,13 @@ R.check(
     "rise inputs=%r" % ([(o.buffer_temp, o.dhw_temp) for o in _r10bo_pobs],),
 )
 _r10bo_elv, _, _, _r10bo_ecoord = _r10bo_run(trajectory=())
-_r10bo_default = type(getattr(_r10bo_ecoord, "_ctx", _r10bo_ecoord)._current_state)(
-).buffer_tank_temperature
+_r10bo_need = getattr(_r10bo_ecoord, "_ctx", _r10bo_ecoord)._thermal_params.buffer_room_temp
 R.check(
     "R10-BUFFER-OPENLOOP: an empty buffer trajectory (no throttling valve) "
-    "leaves the level as it is, never fabricated",
-    _r10bo_elv == [_r10bo_default, _r10bo_default] == [40.0, 40.0],
-    "buffer levels=%r default=%r" % (_r10bo_elv, _r10bo_default),
+    "assumes a level that needs heat, unpublished",
+    _r10bo_elv == [_r10bo_need] * 2
+    and _r10bo_ecoord._build_data_dict()["buffer_tank_temperature"] is None,
+    "buffer levels=%r assumed=%r" % (_r10bo_elv, _r10bo_need),
 )
 # The DHW seed re-expressed through ``_seed_store`` (behaviour unchanged; the
 # R9 D12-s1-01 checks above are its end-to-end control): the seed reaches the
