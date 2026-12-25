@@ -1,3 +1,4 @@
 1798183151 INIT r12-ciproxy-nzone-config-flow-f756df06
 1798183268 HB alive
 1798183272 CKPT INIT: head f756df06 checked out, ten scripts started detached snapshot 225e564dd671
+1798183560 CKPT heartbeat: scripts running, config_flow_steps rc 0 snapshot 1a501ac2885b
