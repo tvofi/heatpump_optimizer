@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:direct_excess_kw CMP_BOUND 3101b355",
-  "old": "    over = heat_kw - (ua if ua * dt_hours <= mass else mass / dt_hours) * (room * (room > 0.0))",
-  "reason": "`room > 0.0` made `>=` differs only at room 0.0, where the product is 0.0 either way. `ua * dt_hours <= mass` made `<` differs only where they are equal, and mass / dt_hours is then ua, to the bit at the solver's steps (a quarter hour over a sub-step count that is a power of two) and within one rounding elsewhere.",
-  "verdict": "equivalent"
-}
