@@ -18,10 +18,20 @@
 # KEEP=<minutes>: how long the book of a run that drew more than booked outlives a step the plan has emptied; 0, not at all.
 # WHOLE=0: a solve within a step counts that step from the solve, not from the step's start, which the product's solver books from.
 # COUNT=open: `done` counts from the run's opening too, not from the last solve.
+# TAIL=<minutes>: a rest is ended, and a run booked again before its first booked end is opened, only for what the pump draws in that time
+#   at the run's own mean draw; 0, for any rest.
+# LONG=<steps>: in a run booked longer than this as it opens the tree's loop writes from the start, which spreads the heat over the run;
+#   the kWh and the tail still end it.
+# AHEAD=1: where the water, rising as it did over the last RISE minutes, would pass the target's ceiling before the kWh are in, the pump
+#   would reach its own stop first; from then on the tree's loop, which turns it down, writes until they are; 0, today's target all the way.
+# OVER=<K>: by how much it would pass the ceiling.
+# CEIL=<K>: that is looked for from this far under the ceiling on (99, always). LEARN=1: always, once the pump has stopped by itself in a run.
+# SELF=1: a pump that stopped by itself with less to go than half its shortest stretch is done.
 # PACE=0: a slow meter or return temperature does not suspend the rule (LIMIT_S).
 # METER=<m4_rate.py meter>, e.g. hold10: how the power meter reports.
 import os
 import sys
+from datetime import timedelta
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import m4_runs as runs  # noqa: E402
@@ -34,6 +44,17 @@ under = pa._feedback
 if "ENTITY_MIN" in os.environ:
     arms.BASE["entity_min"] = int(os.environ["ENTITY_MIN"])
 TRACE = os.environ.get("TRACE")
+
+
+def run_end(plan, now):
+    """The end of the booked run ``now`` is in."""
+    end = now
+    for at, kw in zip(plan.timestamps, plan.power_schedule):
+        if at + timedelta(minutes=m4.STEP_MIN) > now:
+            if not kw:
+                break
+            end = at + timedelta(minutes=m4.STEP_MIN)
+    return end
 
 
 class Pace:
@@ -63,6 +84,12 @@ class Pace:
 WHOLE = os.environ.get("WHOLE", "1") == "1"
 KEEP = int(os.environ.get("KEEP", "0"))
 COUNT = os.environ.get("COUNT", "solve")
+LONG = int(os.environ.get("LONG", "16"))
+AHEAD, RISE = os.environ.get("AHEAD", "1") == "1", float(os.environ.get("RISE", "5"))
+OVER = float(os.environ.get("OVER", "8"))
+CEIL, SELF = float(os.environ.get("CEIL", "8")), os.environ.get("SELF", "1") == "1"
+LEARN = os.environ.get("LEARN", "1") == "1"
+TAIL = float(os.environ.get("TAIL", "10"))
 LIMIT_S, PACE = 120.0, os.environ.get("PACE", "1") == "1"
 
 
@@ -89,6 +116,22 @@ def rest_kwh(plan, now):
     return out
 
 
+def hot(rec, inp, now, kw):
+    """Whether the water would pass the target's ceiling before the booked kWh are in, at the rise and the draw of now."""
+    inlet, seen = pa._flow_inlet_c(inp), rec.setdefault("water", [])
+    if not kw or inlet is None:
+        seen.clear()
+        return False
+    seen.append((now, inlet))
+    while (now - seen[0][0]).total_seconds() > RISE * 60 + 30:
+        seen.pop(0)
+    hours = (now - seen[0][0]).total_seconds() / 3600
+    if hours < RISE / 60 - 0.01:
+        return False
+    left = rec["booked"] - rec["b0"] + rest_kwh(inp.plan, now) - (rec["drawn"] - rec["d0"])
+    return inlet + (inlet - seen[0][1]) / hours * left / kw > pa._heat_ceiling_c(inp.config) + OVER
+
+
 def feedback(held, inp, now, base, on):
     out = under(held, inp, now, base, on)
     if ARM == "none":
@@ -106,30 +149,49 @@ def feedback(held, inp, now, base, on):
         if (now - rec["idle"]).total_seconds() >= KEEP * 60:
             held.__dict__["_done"] = None
         return out
+    last = held.__dict__.setdefault("_last", {"until": now, "kw": 0.0, "long": False})  # the run before: its booked end as it opened, its mean draw
+    held.__dict__["_tail"] = False
+    if rec is None and TAIL and now < last["until"] and pa._gate_c(inp) <= inp.state.room_temperature:
+        if rest_kwh(inp.plan, now) < TAIL / 60 * last["kw"]:  # a tail of that run, less than the pump draws in its shortest stretch
+            held.__dict__["_tail"], held.feedback = True, None
+            return pa._gate_c(inp)
     if rec is None:
-        rec = held.__dict__["_done"] = {"at": now, "drawn": 0.0, "booked": 0.0, "done": False, "kw": 0.0}
+        if now >= last["until"]:
+            last["until"] = run_end(inp.plan, now)
+            last["long"] = last["until"] - now > timedelta(minutes=LONG * m4.STEP_MIN)
+        rec = held.__dict__["_done"] = {"at": now, "drawn": 0.0, "booked": 0.0, "done": False, "kw": 0.0, "hours": 0.0, "loop": last["long"]}
     rec["idle"] = None
     hours = min((now - rec["at"]).total_seconds(), pa.FEEDBACK_WINDOW.total_seconds() if hasattr(pa, "FEEDBACK_WINDOW") else 180) / 3600
     kw = inp.measured_power_kw
     kw = 0.0 if kw is None or kw < pa.ran_kw(inp) else float(kw)
     rec["drawn"] += rec["kw"] * hours
+    rec["hours"] += hours if rec["kw"] else 0.0
     rec["booked"] += (pa._step_kw(inp.plan, now) if PLAIN else pa._step_kw(inp, now) or 0.0) * hours
     rec["at"], rec["kw"] = now, kw
+    if LEARN and rec["hours"] and not kw and not rec["done"]:
+        held.__dict__["_stopped"] = True  # the pump reached its own stop on this rule's target
     solve = held.__dict__.get("_solve"), getattr(inp.plan, "_solve", 0)  # a new plan has seen the room: its book starts empty
     if "d0" not in rec or solve[0] != solve[1] and COUNT == "solve":
         held.__dict__["_solve"], rec["d0"], rec["b0"] = solve[1], rec["drawn"], rec["booked"]
         if solve[0] != solve[1] and WHOLE:
             at = [t for t in inp.plan.timestamps if t <= now][-1]
             rec["b0"] -= (pa._step_kw(*((inp.plan,) if PLAIN else (inp,)), now) or 0.0) * (now - at).total_seconds() / 3600
+    if rec["hours"]:
+        last["kw"] = rec["drawn"] / rec["hours"]
+    least = TAIL / 60 * last["kw"]
     if rec["done"]:
-        rec["done"] = rec["booked"] < rec["drawn"]
+        rec["done"] = rec["booked"] < rec["drawn"] or bool(TAIL) and rec["booked"] + rest_kwh(inp.plan, now) - rec["drawn"] < least
     else:
         rec["done"] = rec["drawn"] - rec["d0"] >= rec["booked"] - rec["b0"] + rest_kwh(inp.plan, now)
+        if SELF and not kw and rec["hours"] and rec["booked"] - rec["b0"] + rest_kwh(inp.plan, now) - (rec["drawn"] - rec["d0"]) < least / 2:
+            rec["done"] = True  # it stopped by itself with less to go than its shortest stretch
     if TRACE:
         print(now.strftime("%H:%M"), {k: round(v, 2) if isinstance(v, float) else v for k, v in rec.items() if k != "at"}, out)
     rests = ARM == "done" or pa._gate_c(inp) <= inp.state.room_temperature  # what the gate can stop
     if ARM == "open" and rests:
-        held.feedback, out = None, base
+        rec["loop"] = rec.get("loop") or AHEAD and base is not None and (held.__dict__.get("_stopped") or base >= pa._heat_ceiling_c(inp.config) - CEIL) and hot(rec, inp, now, kw)
+        if not rec["loop"]:
+            held.feedback, out = None, base
     if not rec["done"] or not rests:
         return out
     held.feedback = None
