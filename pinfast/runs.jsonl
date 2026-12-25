@@ -158,3 +158,10 @@
 {"site": "custom_components/heatpump_optimizer/optimizer.py:6188 GUARD_OFF", "driver": "tests/block_duty.py", "seconds": 22.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/optimizer.py:6427 GUARD_OFF", "driver": "tests/features_actuation.py", "seconds": 119.9, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/optimizer.py:6188 GUARD_OFF", "driver": "tests/edge.py", "seconds": 57.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:6427 GUARD_OFF", "driver": "tests/features_inputs.py", "seconds": 85.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:6188 GUARD_OFF", "driver": "tests/features_dhw.py", "seconds": 111.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:6427 GUARD_OFF", "driver": "tests/block_duty.py", "seconds": 22.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:6427 GUARD_OFF", "driver": "tests/edge.py", "seconds": 57.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:6427 GUARD_OFF", "driver": "tests/features_dhw.py", "seconds": 114.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:6188 GUARD_OFF", "driver": "tests/backtest.py", "seconds": 180.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:6427 GUARD_OFF", "driver": "tests/backtest.py", "seconds": 192.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}

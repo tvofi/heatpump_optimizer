@@ -70,3 +70,4 @@
 04:43:12 KILLED custom_components/heatpump_optimizer/optimizer.py:3422 CMP_BOUND by tests/features_model.py (26s): the horizon's room heat is padded with zero rows to the horizon, cut to it, however many its columns; None when all-zero or not a table
 04:43:50 KILLED custom_components/heatpump_optimizer/optimizer.py:3859 GUARD_OFF by tests/features_model.py (38s): flat-price 2z unvalved: a warmer start still held at the end is not debited
 04:51:43 KILLED custom_components/heatpump_optimizer/published_plan.py:137 GUARD_OFF by tests/features_model.py (22s): hybrid sensor and plan chart price a step's pump heat at one COP, so they name the same cheaper source on a step where the derate flips it (step 0) and on an of
+05:03:58 12 site(s) not killed by the first drivers; the rest of the table's drivers follow
