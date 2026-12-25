@@ -109,3 +109,5 @@
 05:54:02 KILLED custom_components/heatpump_optimizer/thermal_model.py:959 CLAMP_DROP by tests/features_dhw.py (74s): the pump's space heat stops a combi store at the user's limit, or at the pump's outlet or the buffer's maximum where that is lower; other heat passes the limit 
 05:54:44 KILLED custom_components/heatpump_optimizer/thermal_model.py:1939 CLAMP_DROP by tests/features_dhw.py (90s): without a cycle a combi store stops, and the pump is asked to stop, at the user's limit or at what the tap minimum takes of the store where that is higher, neve
 05:55:30 KILLED custom_components/heatpump_optimizer/thermal_model.py:2355 CMP_BOUND by tests/features_dhw.py (87s): a combi store's plan that fills the store to its limit pays for no heat the full store refuses
+05:57:04 harmless comment under tests/features_surface.py: LIVES 100s
+05:57:04 crash only custom_components/heatpump_optimizer/fabric_learning.py:580 GUARD_OFF under tests/features_surface.py: TypeError: Value after * must be an iterable, not NoneType

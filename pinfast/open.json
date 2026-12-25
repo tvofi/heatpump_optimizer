@@ -4,7 +4,9 @@
    "site": "custom_components/heatpump_optimizer/batchmath.py:75 CLAMP_DROP",
    "anchor": "custom_components/heatpump_optimizer/batchmath.py:rounded_hinge CLAMP_DROP e7844da6",
    "new": "bend = (over + 0.5 * width)",
-   "passed": [],
+   "passed": [
+    "tests/features_surface.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -34,7 +36,6 @@
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -304,6 +305,7 @@
    "anchor": "custom_components/heatpump_optimizer/duty_switch.py:learned_payload RETURN_DEL c06313a5",
    "new": "pass",
    "passed": [
+    "tests/features_surface.py",
     "tests/typing_ruler.py"
    ],
    "crash": {},
@@ -333,7 +335,6 @@
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -349,13 +350,15 @@
    "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:reanchor_zones GUARD_OFF 4887f557",
    "new": "if False:",
    "passed": [],
-   "crash": {},
+   "crash": {
+    "tests/features_surface.py": "TypeError: Value after * must be an iterable, not NoneType"
+   },
    "timed_out": [],
    "cannot_judge": [
     "tests/entities.py"
    ],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/features_surface.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
@@ -376,7 +379,6 @@
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -393,6 +395,7 @@
    "anchor": "custom_components/heatpump_optimizer/heat_price.py:_per_cop_curve.at CLAMP_DROP 2a478082",
    "new": "i = (math.floor(temp) - first)",
    "passed": [
+    "tests/features_surface.py",
     "tests/guard_pins.py"
    ],
    "crash": {},
@@ -424,7 +427,6 @@
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
