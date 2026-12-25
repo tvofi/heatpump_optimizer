@@ -3,3 +3,4 @@
 1798163320 HB alive
 1798163483 CKPT checked out fcc82e02, merged main 4c839452; starting entities.py snapshot 22fb117008c5
 1798163499 CKPT entities.py running detached (started), PYTHONPATH=tests/hastub snapshot 9eb1946986cc
+1798163776 CKPT entities.py still running snapshot 5c2bacb8113f
