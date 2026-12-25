@@ -34,3 +34,21 @@
 02:28:21 unchanged tests/config_flow_steps.py: rc=0 failed=0 63s traced
 02:29:08 unchanged tests/edge.py: rc=0 failed=0 46s traced
 02:29:36 unchanged tests/backtest.py: rc=0 failed=0 138s traced
+02:31:23 unchanged tests/features_surface.py: rc=0 failed=0 135s traced
+02:32:00 unchanged tests/finite_boundary.py: rc=0 failed=0 281s traced
+02:32:03 unchanged tests/validate.py: rc=0 failed=0 40s traced
+02:32:24 unchanged tests/block_duty.py: rc=0 failed=0 25s traced
+02:32:53 unchanged tests/guard_pins.py: rc=0 failed=0 28s traced
+02:32:56 unchanged tests/features_inputs.py: rc=1 failed=1 95s -- combi recount (solve): the published fraction is heat_energy's rule over the space flux the last hot-water build was handed, the settled one, bitwise -- and that day's first round and its sign-flipped flux each give another fraction, so the pin tells them apart  [builds=115 published=0.5095538647619
+02:33:16 unchanged tests/manual_plan.py: rc=0 failed=0 23s traced
+02:33:21 unchanged tests/assistant.py: rc=0 failed=0 6s traced
+02:33:26 unchanged tests/deployment_shape.py: rc=0 failed=0 5s traced
+02:33:29 unchanged tests/debug_collect.py: rc=0 failed=0 3s traced
+02:33:34 unchanged tests/plan_view.py: rc=0 failed=0 4s traced
+02:33:36 unchanged tests/features_cycle.py: rc=0 failed=0 2s traced
+02:33:37 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
+02:33:38 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
+02:33:40 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
+02:33:55 unchanged tests/features_actuation.py: rc=0 failed=0 113s traced
+02:34:20 unchanged tests/typing_ruler.py: rc=0 failed=0 40s traced
+02:34:41 unchanged tests/features_dhw.py: rc=0 failed=0 104s traced
