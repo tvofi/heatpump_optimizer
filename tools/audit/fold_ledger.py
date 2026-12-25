@@ -35,18 +35,20 @@ cannot read the file itself. agreement.mjs's finding-class-id and
 finder-report-form pairs refuse a block that parts from the schema; `sync`
 after a hand edit of the schema is the repair.
 
-`check` runs in the wave-script lane of governance.yml (one pass, under a
-second) and refuses, printing one line each:
+`check` runs in the wave-script lane of governance.yml. It reads the register
+once and runs each cited detector's `--self-test` (UNCONTROLLED), so its time
+is mostly theirs. It refuses, printing one line each:
   UNPLACED/DOUBLE     an in-tree judge survivor (dev/audit/rounds/round*/JUDGE.json,
                       verdict verified or weakened) in no class, or in two;
   UNPARSED            an instance that is not `R<n> <id>`;
   STATUS              a status `_status` does not define, `open` with a
                       detector, `detector` without one, or `barriered`
                       without a barrier;
-  UNCONTROLLED        a `.py` under dev/audit/ that a `detector` cites whose
-                      `--self-test` (run under `python3 -I`, 60 s) does not
-                      exit 0 printing `RESULT self_test planted=<n> null=<n>`
-                      with planted at least 1 and null 0: a zero count does not
+  UNCONTROLLED        a `.py` under dev/audit/ that a `detector` names, however
+                      the text prefixes it, whose `--self-test` (run under
+                      `python3 -I`, 60 s) does not exit 0 printing exactly one
+                      `RESULT self_test planted=<n> null=<n>` line with planted
+                      at least 1 and null 0: a zero count does not
                       tell a clean tree from a dead program;
   DRIFT               rounds, per_round, total, max_per_round or trigger that
                       is not what the instances and status derive (derived, never
@@ -156,7 +158,9 @@ BLOCK_END = "// FINDING-SCHEMA:END"
 RULES_DIR = "dev/governance/rules"
 RULE_FILES = ("CLAUDE.md", "AGENTS.md")
 SELF_TEST_TIMEOUT_S = 60
-SELF_TEST_RESULT = re.compile(r"^RESULT self_test planted=(\d+) null=(\d+)$", re.M)
+SELF_TEST_RESULT = re.compile(r"RESULT self_test planted=(\d+) null=(\d+)")
+#: A detector's program wherever the text names it: `./`, `$PWD/`, `--tool=`.
+AUDIT_PROGRAM = re.compile(r"(?<![\w-])dev/audit/[\w./-]*?\.py(?![\w/-])")
 #: The statuses `_status` defines.
 STATUSES = ("open", "detector", "barriered", "prototype-only")
 LEADING_PR = re.compile(r"^#(\d+)\b")
@@ -352,10 +356,11 @@ def uncontrolled(root, path):
                            cwd=root, capture_output=True, text=True, timeout=SELF_TEST_TIMEOUT_S)
     except subprocess.TimeoutExpired:
         return f"ran over {SELF_TEST_TIMEOUT_S} s"
-    m = SELF_TEST_RESULT.search(r.stdout)
+    lines = [ln for ln in r.stdout.splitlines() if ln.startswith("RESULT self_test")]
+    m = SELF_TEST_RESULT.fullmatch(lines[0]) if len(lines) == 1 else None
     if r.returncode == 0 and m and int(m.group(1)) >= 1 and int(m.group(2)) == 0:
         return None
-    return f"gave rc {r.returncode} and {m.group(0) if m else 'no RESULT self_test line'}"
+    return f"gave rc {r.returncode} and {'; '.join(lines) or 'no RESULT self_test line'}"
 
 
 def check(root, ledger_path=None, judge_files=None):
@@ -406,10 +411,12 @@ def check(root, ledger_path=None, judge_files=None):
         for fld, tok in cited + [("rules", r) for r in e.get("rules", [])]:
             if not os.path.exists(os.path.join(root, tok)):
                 bad.append(f"MISSING-PATH: {cid}.{fld} cites {tok}, which is not at {root}")
-            elif fld == "detector" and tok.startswith("dev/audit/") and tok.endswith(".py"):
-                why = uncontrolled(root, tok)
-                if why:
-                    bad.append(f"UNCONTROLLED: {cid}.detector cites {tok}, whose --self-test {why}")
+        for prog in dict.fromkeys(AUDIT_PROGRAM.findall(e.get("detector") or "")):
+            if ("detector", prog) in cited and not os.path.exists(os.path.join(root, prog)):
+                continue  # MISSING-PATH has said it
+            why = uncontrolled(root, prog)
+            if why:
+                bad.append(f"UNCONTROLLED: {cid}.detector cites {prog}, whose --self-test {why}")
     bad += status_violations(led)
     bad += rule_records(root, led)
     arms = _test_scripts(root)
@@ -934,6 +941,22 @@ def self_test():
         SELF_TEST_TIMEOUT_S = real
     expect("a --self-test over the time limit is UNCONTROLLED, however it would have ended",
            rc == 1 and "UNCONTROLLED: P1.detector" in out and "ran over" in out)
+    two = says(1, 0).replace("    sys.exit(0)", "    print('RESULT self_test planted=0 null=3')\n    sys.exit(0)")
+    rc, out = run_tree(cites, [(stub, two)])
+    expect("a detector printing two RESULT self_test lines is UNCONTROLLED", rc == 1 and f"UNCONTROLLED: P1.detector cites {stub}" in out)
+
+    def naming(form):
+        return _settle({"P1": _entry(["R2 D1-01"], status="detector", detector=f"python3 {form} since <iso>"), "_rca": {}})
+
+    for form in (f"./{stub}", f"$PWD/{stub}", f"--tool={stub}"):
+        rc, out = run_tree(naming(form), [(stub, "")])
+        expect(f"a dead detector named as {form} is UNCONTROLLED", rc == 1 and f"UNCONTROLLED: P1.detector cites {stub}" in out)
+        rc, out = run_tree(naming(form))
+        expect(f"an absent detector named as {form} is UNCONTROLLED", rc == 1 and f"UNCONTROLLED: P1.detector cites {stub}" in out)
+    rc, out = run_tree(naming(stub))
+    expect("an absent detector in its plain form is MISSING-PATH, said once", "MISSING-PATH" in out and "UNCONTROLLED" not in out)
+    rc, out = run_tree(naming(f"./tests/dead.py {stub}c my{stub}"), [("tests/dead.py", ""), (stub + "c", "")])
+    expect("null control: a .py outside dev/audit/, a .pyc and another tree's name are not run", "UNCONTROLLED" not in out)
     # STATUS: the status and the fields it claims agree.
     for what, kw in (("open with a detector", {"status": "open", "detector": "a command"}),
                      ("detector without one", {"status": "detector"}),
