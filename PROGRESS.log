@@ -1,3 +1,4 @@
 1798237591 INIT r12-ciproxy-batchf-ac02a021-nightly-floor
 1798237720 HB alive
 1798237724 CKPT full history fetch running in background; detached checkout of ac02a02 pending snapshot e35e8a947128
+1798237792 CKPT history fetched; checkout at ac02a02 verified snapshot 1ffae02c17dc
