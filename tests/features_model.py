@@ -11791,5 +11791,29 @@ R.check("a non-finite, negative or over-large wood price is refused by the previ
 R.check("... null control: zero, a SEK price and the options page's largest in any currency are still taken",
         _wp_top == 50_000_000 and all(_wp_takes(v) for v in (0, 900, 10000, _wp_top)), f"{_wp_top}")
 
+R.section("Away: a return time is read on the home's own clock")
+
+from zoneinfo import ZoneInfo as _az_zone  # noqa: E402
+
+from heatpump_optimizer import away as _az_away  # noqa: E402
+
+_az_opt = _tr_opt.OptimizationConfig(comfort_temp_day=21.0, comfort_temp_night=19.5, day_start_hour=7, day_end_hour=22)
+_az_return = datetime(2026, 1, 14, 6, 30, tzinfo=UTC)
+
+
+def _az_target(zone):
+    """The comfort target at 06:30Z with the home in ``zone``; the stub's zone is restored."""
+    was = _tr_dt.DEFAULT_TIME_ZONE
+    _tr_dt.DEFAULT_TIME_ZONE = zone
+    try:
+        return _az_away.comfort_lookup(_az_opt, FakeHass(), None, _az_return)(_az_return)
+    finally:
+        _tr_dt.DEFAULT_TIME_ZONE = was
+
+
+_az_read = (_az_target(_az_zone("Europe/Stockholm")), _az_target(_tr_dt.DEFAULT_TIME_ZONE))
+R.check("a return at 06:30Z to a home in Stockholm, 07:30 there, gets the day comfort; in UTC it is still night",
+        _az_read == (21.0, 19.5), f"{_az_read}")
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
 
