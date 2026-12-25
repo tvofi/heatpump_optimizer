@@ -5732,7 +5732,7 @@
     "commit": "a6e7e8371fcc3b5970d6455da8b58fd449b2c28d",
     "last_step": null,
     "next_step": "build at round 12's start",
-    "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator) 2026-12-25: claimed, job fix-eval-coverage-read (claim/q12/fix-eval-coverage-read). Fix review 2026-12-25: merge at a6e7e8371fcc (probe/pre-eval-coverage-read-a6e7e837-local 2dac3929), handoff/eval-coverage-read-r2; no batch named yet."
+    "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator) 2026-12-25: claimed, job fix-eval-coverage-read (claim/q12/fix-eval-coverage-read). Fix review 2026-12-25: merge at a6e7e8371fcc (probe/pre-eval-coverage-read-a6e7e837-local 2dac3929), handoff/eval-coverage-read-r2; no batch named yet. Coordinator 2026-12-25: joins the tools batch."
    }
   },
   {
@@ -11017,7 +11017,7 @@
     "last_step": null,
     "next_step": "dispatch fixer.md; merge after #4889",
     "pr": null,
-    "note": "plan source: plan/r12 plan move 2026-12-23, late finding Fix review 2026-12-25: merge at 98cee42b4de2 (probe/pre-gov-merge-classes-98cee42b-local 8afa7a84), handoff/gov-merge-classes-r2; no batch named yet."
+    "note": "plan source: plan/r12 plan move 2026-12-23, late finding Fix review 2026-12-25: merge at 98cee42b4de2 (probe/pre-gov-merge-classes-98cee42b-local 8afa7a84), handoff/gov-merge-classes-r2; no batch named yet. Coordinator 2026-12-25: joins the tools batch."
    },
    "gates_finders": false,
    "prework": {}
@@ -12933,6 +12933,24 @@
    "carry": [
     "NOTE 2: a combi store whose slab hangs directly on it (2026-12-25, 05:25Z) Measured in an independent plant, planned again every half hour for 32 hours: in a combi store where the valve feeds the upper floor and the slab is fed directly from the store, two zones and limit 50, a due disinfection cycle never completes. The store tops out at 50.9 to 52.3 \u00b0C, on main and on batch D alike. With the pump's full 6 kW on hot water for six hours the store stood at 45.6 \u00b0C: the slab takes the heat faster than the pump can add it. Decided by the orchestrator in the owner's place, 2026-12-25: 1. Such a cycle is never credited, and never counted as done because it was planned. 2. The program says so where the reader looks for the cycle: 60 \u00b0C is out of reach in this piping, and why. The text names what helps: the pump's own disinfection programme, or closing the floor circuit by hand while it runs. 3. The program does not claim to hold the slab back: it has no actuator for that circuit in this piping. 4. How often a cycle that the plan's own walk cannot complete is tried again is yours to propose, with the heat each try costs (32 hours: 171 kWh against main's 145 in one house, part of it the tap minimum). Never a try every half hour. 5. Rows: the three houses above, plus one where the same piping does reach 60 \u00b0C, so that the message has a null control. Take it as a second part if it would delay the first."
    ]
+  },
+  {
+   "group": "R13-PREP-PER-ROOM-DESIGNS",
+   "lane": "IN",
+   "source": "user",
+   "size": "L",
+   "kind": "design",
+   "wave": 13,
+   "after": [],
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "files": [],
+   "brief": "Preparation for round 13, owner: tvofi (order of 2026-12-25). The three designs of round 13's \"One zone per room\" (R13-PER-ROOM-SOLVER-ALLOC, R13-PER-ROOM-ACTUATION-CLIMATE, R13-PER-ROOM-FLOW-CARD; ADR-R12-032 to 036) are made in round 12 on design/r13-per-room, each part with design review. No production code; the building stays in round 13; nothing in round 12 waits for this row.",
+   "resume": {
+    "stage": "design",
+    "note": "Queued 2026-12-25: design-r13-per-room."
+   }
   }
  ]
 }
