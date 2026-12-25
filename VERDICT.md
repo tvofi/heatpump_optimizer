@@ -1,35 +1,27 @@
-Fix review: merge fea8c79dcf64129c41f027abb0e9efe1a55b0ae7
+Fix review: merge bfaf0b2ea6ccdf432a0a68cfd57d4fe8470a619c
 
-bus-nonce: 7e748f7ba4d6194836f5046f155eb1e7
+bus-nonce: 34bc5fb7234b5c1abf645298bb4c93d9
 
-Delta only, against the block at 0dfab8833791a5e0c431bde246871562edd01acf (probe/pre-4862-r5-0dfab883): a merge of main 29be5a78490e575a46c17cc2798f3d868a6f12c8 (8bd50f1ff1) and one commit on it.
+pending-ci: gate
 
-## The block: cleared
-
-`dev/audit/config/scopes.json` is main's file byte for byte and has left the diff. `check_scopes.py --repo .` at this head: rc 0, every D5 seat is under its cap of 4500 (highest s2, 4489).
+Delta only, against the merge verdict at fea8c79dcf64129c41f027abb0e9efe1a55b0ae7: a merge of main 4c8394524d74a8aa1228baface554ea3921ca99e (8ac90ec13689cdc9dd9f2adb99d9c4f187c30f2d) and one commit on it. No production file.
 
 ## The merge
 
-`git show --remerge-diff` shows one hand change, taking main's `scopes.json`. The other 12 files keep their patch id against main, so the counter code is the code reviewed before.
+The pull request holds the same 12 files, and each keeps its patch id against main.
 
-## The new commit
+## The commit
 
-Three rows in `tests/arch_score.py` and one sentence in `ABOUT.md`; no counter code.
-
-- The namespace row answers the surviving mutant. With the `SimpleNamespace` role built without `common.built`, a hub two namespaces deep goes from 1 to 0, and so does one three deep. One namespace deep stays 1.
-- The other two rows read as they say: a store one attribute deep 1, two deep 0. All my programs read 0 with a plain object.
+- `tests/arch_score.py`: a clause that asked for `ast.Num` inside a loop over the ast module goes. I ran the loop with and without it. On Python 3.12.14 and 3.13.15 the old form stops with "dictionary changed size during iteration" at its first read, which is what the closures job met; read a second time in the same process it gives the same 27 classes as the new form. On 3.14.7 both give 29. So the clause left nothing out, and the check is as strict as before.
+- `tests/closure.py` and `tests/closures.json`: `tools/audit/archscore/ABOUT.md` is no longer inert and stands in the closure of `tests/arch_score.py`. That is right: the check "ABOUT.md prints the reach table" reads the file. It is the only Markdown file in that folder. A change to it now selects `tests/arch_score.py` alone, no tracked file is left unclassified, and a control under `tools/audit/seat/` is still inert.
 
 ## Not run
 
-`tests/arch_score.py` stored and whole, `tests/entities.py`, `check_scopes.py --self-test` (stopped at a time limit), the suites, the body's mutant sweeps. pending-ci: gate
+I ran `tests/arch_score.py --smoke` on Python 3.13: exit 0. When this was signed GitHub's checks on this head showed no red, with `tests / fast (3.14)` still running.
+
+Not run by me: `tests/arch_score.py` whole, `tests/closure.py` selftest and its check over a recording, `tests/entities.py`, the suites. `check_scopes.py` did not finish here within its limit; the governance job that runs it passed at 8ac90ec13689cdc9dd9f2adb99d9c4f187c30f2d, and this commit adds no file. pending-ci: gate
 
 ## Notes
 
-Note: any-depth: `ABOUT.md` now says a store through a name for the inner object is followed. One form is not: `k = _Keep(_Keep(None)); i = k.cb; i.cb = HUB; k.cb.cb.x = 1` reads 0. Read back through `i`, or with `i` named before it is put into `k`, it reads 1. It is the two-deep residue the same sentence names.
-Carry: dismissed: a narrow form of residue the sentence already names
-
-Note: harness: D5 seat s2 stands at 4489 of 4500 units, so a merge of main that adds a few files to it can turn `check_scopes.py` red. A new head needs that check again.
-Carry: dismissed: passes at this head, and the check is run on every head
-
-Note: code-owned: `expected.json` still moves `rt_11_params_kwargs_bag` from NULL to WORSENS, as disclosed in the body. Accepting it is the code owner's decision.
+Note: code-owned: `expected.json` still moves `rt_11_params_kwargs_bag` from NULL to WORSENS, as the body says. Accepting it is the code owner's decision.
 Carry: dismissed: disclosed in the body for the code owner

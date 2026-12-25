@@ -1,1 +1,0 @@
-ok D5 mode=cells seats=10 universe=1145 [s1:17f/0loc/0u, s2:626f/0loc/4489u, s3:65f/47073loc/3772u, s4:66f/71353loc/4376u, s5:103f/0loc/3926u, s6:116f/0loc/4058u, s7:1f/0loc/4462u, s8:34f/0loc/4048u, s9:69f/0loc/3880u, s10:65f/0loc/4019u]
