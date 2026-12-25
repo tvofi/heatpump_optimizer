@@ -20,3 +20,4 @@
 1798216775 INBOX acked through 1
 1798216851 CKPT NOTE received: rerun step 025 with PREPR_SKIP_CODE/PREPR_SKIP_CLOSURES unset NOT applied (conflicts with the brief's scoped-only ruling); recorded as pending owner confirmation snapshot fd8ef05b646f
 1798216858 HB waits for done-d1m
+1798216956 CKPT RESULT published to ciproxy/d1m-selftests; VERDICT: FAIL (025 app_push arm b; 000,128,134 need GitHub-only env or earlier-step state) snapshot 38f51f8d5dca
