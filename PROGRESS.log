@@ -4,3 +4,5 @@
 1798193146 CKPT heartbeat: box second still running snapshot 23aa77a1b010
 1798193972 CKPT heartbeat: box second still running snapshot 1c8ec7df344f
 1798194548 CKPT heartbeat: box second still running snapshot 1a2f2c34b973
+1798194552 DONE STOPPED: Superseded: a newer box does this work. Your published results are kept; end now.
+1798194552 INBOX acked through 1
