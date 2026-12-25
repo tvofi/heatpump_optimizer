@@ -2059,6 +2059,37 @@ def _r12_minutely(last):
 _r12_table("R12: readings every minute credit after twenty", _r12_minutely, ((19,), False), ((20,), True))
 
 
+def _r12_idle_hold(minutes, ticking=True, solving=False):
+    """(credited, cycle followed) after ``minutes`` of a 60 °C tank with no cycle open, through the timer."""
+    rig = _r12_free_rig(f"r12_idle_{minutes}_{ticking}_{solving}")
+    rig.tank = 60.0
+    ticks = []
+    real = _dh_leg_mod.async_track_time_interval
+    _dh_leg_mod.async_track_time_interval = lambda hass, tick, every: ticks.append(tick) or (lambda: None)
+
+    async def run():
+        _dh_leg_mod.watch_tank(rig.hass, FakeEntry(), rig.guard, _asyncio.Lock, None)
+        for minute in range(minutes + 1):
+            _dh_dt.freeze(_R12_T0 + timedelta(minutes=minute))
+            if solving and minute % 28 == 0:
+                await rig.guard.async_observe(60.0, _DhReader(rig.service))
+            if ticking:
+                await ticks[0](None)
+
+    try:
+        _asyncio.run(run())
+    finally:
+        _dh_leg_mod.async_track_time_interval = real
+    return rig.guard.last_cycle is not None, rig.guard.boost_active
+
+
+_r12_table("R12: with no cycle open the minute reading alone credits another heat source after twenty minutes",
+           _r12_idle_hold,
+           ((19,), (False, False)), ((20,), (True, False)),
+           ((19, True, True), (False, False)), ((20, True, True), (True, False)),
+           ((60, False, True), (False, False)))
+
+
 def _r12_saves(*seconds):
     """How often the record is written over a hot reading at each of ``seconds``."""
     guard = _r12_free_rig(f"r12_saves_{seconds}").guard

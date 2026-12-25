@@ -64,7 +64,7 @@ DHW_LEGIONELLA_RETRY_HOURS = 24.0
 #: The longest gap between readings across which the tank counts as held, a few
 #: reading intervals: a longer one proves nothing and starts the hold over.
 HOLD_GAP_MINUTES = 5.0
-#: How often the tank is read between solves while a cycle is followed.
+#: How often the tank is read between solves, a cycle running or not.
 SAMPLE_EVERY = timedelta(minutes=1)
 
 
