@@ -4,3 +4,4 @@
 1798194758 CKPT box_trial first started detached; heartbeat loop started snapshot c3598c954d00
 1798195040 CKPT heartbeat: box_trial first still running, waiting snapshot 8e4a8d160e68
 1798195335 CKPT heartbeat: box_trial first still running snapshot 6e6d67225fc9
+1798195363 HB alive
