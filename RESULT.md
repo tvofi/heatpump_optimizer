@@ -4,10 +4,10 @@ head=e3b938e01499be09e4bebc33bf644d9935a432bc
 main=771c3df73733c612609bb6238f1ded5aebdfcc47
 shard=2/5
 state=partial
-written=52
+written=56
 survivors=0
 
-72 site(s): 53 killed, 19 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 29 min on 4 workers.
+72 site(s): 57 killed, 15 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 29 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/arbiter_record.py:151 GUARD_OFF -- killed by tests/features_actuation.py: a switch is written once its restore is armed, with what it read kept for the return; until then it waits and nothing is kept; ruling B: sta
 pinned   custom_components/heatpump_optimizer/away.py:451 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -40,13 +40,17 @@ pinned   custom_components/heatpump_optimizer/optimizer.py:1842 GUARD_OFF -- kil
 pinned   custom_components/heatpump_optimizer/optimizer.py:2054 RETURN_DEL -- killed by tests/guard_pins.py: R11-D3-PINS-solver deb28126 0.1 kW steps not logged active; R11-D3-PINS-solver 4e5a67b9 0.1 kW steps not planned heating hours; R11-D3-PINS-
 pinned   custom_components/heatpump_optimizer/optimizer.py:2189 CMP_BOUND -- killed by tests/features_dhw.py: the hot-water charge is cut at each step over the limit in turn, by the heat over it, off under the pump's lowest draw, and not up to a disi
 pinned   custom_components/heatpump_optimizer/optimizer.py:2212 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+pinned   custom_components/heatpump_optimizer/optimizer.py:3422 BOOLOP -- killed by tests/features_model.py: the horizon's room heat is padded with zero rows to the horizon, cut to it, however many its columns; None when all-zero or not a table
 pinned   custom_components/heatpump_optimizer/optimizer.py:3683 RETURN_DEL -- killed by tests/guard_pins.py: R11-MUTPIN-optimizer a8295e2d zero buffer COP priced finitely
 pinned   custom_components/heatpump_optimizer/optimizer.py:3716 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/optimizer.py:5044 GUARD_OFF -- killed by tests/guard_pins.py: R11-D3-PINS-solver 68ef00f4 manual plan repaired at most three rounds; R11-D3-PINS-solver both solve paths commit every end; R11-D3-PINS-sol
 pinned   custom_components/heatpump_optimizer/optimizer.py:5128 CLAMP_DROP -- killed by tests/guard_pins.py: R11-D3-mutant-survivors dd84d80c an empty floor-bound set breaches by 0
 pinned   custom_components/heatpump_optimizer/optimizer.py:5603 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/optimizer.py:5890 GUARD_OFF -- killed by tests/features_dhw.py: with no disinfection cycle due neither side of the pump charges a combi store over the user's limit, hot water that would coast through an i
+pinned   custom_components/heatpump_optimizer/optimizer.py:6195 BOOLOP -- killed by tests/features_model.py: flat-price 1z valved: the settlement credits no fixed tank charge more than it cost (-10, 0, 7 C; 1, 2, 4 steps)
+pinned   custom_components/heatpump_optimizer/optimizer.py:6425 GUARD_OFF -- killed by tests/features_model.py: flat-price 1z valved (carnot=True): stored heat is credited near the COP it was charged at
 pinned   custom_components/heatpump_optimizer/plan_rows.py:21 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+pinned   custom_components/heatpump_optimizer/published_plan.py:137 GUARD_OFF -- killed by tests/features_model.py: hybrid sensor and plan chart price a step's pump heat at one COP, so they name the same cheaper source on a step where the derate flips it (
 pinned   custom_components/heatpump_optimizer/published_plan.py:144 GUARD_OFF -- killed by tests/guard_pins.py: R11-SEAM-cycle-reporting-p2 3304e65b zero-step result publishes empty plans
 pinned   custom_components/heatpump_optimizer/pump_schedule.py:100 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/quiet_windows.py:275 GUARD_OFF -- killed by tests/features_inputs.py: a whole day is no window the registers hold: the next one that is stands, and a row of it alone is not enforced
@@ -69,10 +73,6 @@ OPEN custom_components/heatpump_optimizer/dhw_charges.py:434 CMP_BOUND -- table'
 OPEN custom_components/heatpump_optimizer/optimizer.py:414 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/optimizer.py:2189 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 30 
 OPEN custom_components/heatpump_optimizer/optimizer.py:2189 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 32 
-OPEN custom_components/heatpump_optimizer/optimizer.py:3422 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
-OPEN custom_components/heatpump_optimizer/optimizer.py:6195 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
-OPEN custom_components/heatpump_optimizer/optimizer.py:6425 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
-OPEN custom_components/heatpump_optimizer/published_plan.py:137 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/sensor.py:1037 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 17 
 OPEN custom_components/heatpump_optimizer/sysid.py:1971 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/thermal_model.py:956 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
@@ -82,5 +82,5 @@ OPEN custom_components/heatpump_optimizer/zone_solver.py:304 RETURN_DEL -- table
 OPEN custom_components/heatpump_optimizer/zone_solver.py:378 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/zone_solver.py:500 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 
-still running: custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND tests/features_model.py for 5 min; custom_components/heatpump_optimizer/optimizer.py:2189 CMP_BOUND tests/features_surface.py for 0 min; custom_components/heatpump_optimizer/optimizer.py:3422 BOOLOP tests/features_model.py for 0 min; custom_components/heatpump_optimizer/optimizer.py:6195 BOOLOP tests/features_model.py for 0 min
+still running: custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND tests/features_model.py for 6 min; custom_components/heatpump_optimizer/optimizer.py:2189 CMP_BOUND tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/sysid.py:1971 BOOLOP tests/features_model.py for 0 min; custom_components/heatpump_optimizer/thermal_model.py:956 BOOLOP tests/features_model.py for 0 min
 VERDICT: INCOMPLETE

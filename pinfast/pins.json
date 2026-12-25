@@ -124,6 +124,11 @@
     "old": "        if not self.model.params.nzone_active:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=18."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._deferred_energy_cost BOOLOP f81490de": {
+    "killed_by": "tests/features_model.py",
+    "old": "            if store == \"buffer\" and not p.buffer_is_store:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if store == \"buffer\" or not p.buffer_is_store:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._optimize_with_dhw.arm_through GUARD_OFF 332982be": {
     "killed_by": "tests/features_dhw.py",
     "old": "                if not np.array_equal(held, dhw):",
@@ -133,6 +138,11 @@
     "killed_by": "tests/guard_pins.py",
     "old": "            steps = min(planned.size, floors.size)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`steps = (planned.size)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._stored_thermal_energy GUARD_OFF 46ca8087": {
+    "killed_by": "tests/features_model.py",
+    "old": "        if mixing_valve.buffer_modelled(p.several_zones, p.mixing_valve_mode):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
   },
   "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._zone_walk RETURN_DEL 26ed8b14": {
     "killed_by": "tests/typing_ruler.py",
@@ -148,6 +158,11 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "    return comfort_targets, temp_min_bounds, temp_max_bounds, (comfort_floors, mold_floors, lifts)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_horizon_weather BOOLOP 6ed25668": {
+    "killed_by": "tests/features_model.py",
+    "old": "        if rk.ndim == 2 and np.any((rk := rk[:n_steps]) > 0.0):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if rk.ndim == 2 or np.any((rk := rk[:n_steps]) > 0.0):`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
   },
   "custom_components/heatpump_optimizer/optimizer.py:_level_held_state RETURN_DEL 7cb5653d": {
     "killed_by": "tests/typing_ruler.py",
@@ -183,6 +198,11 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "    return held or {}",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/published_plan.py:plan_horizon GUARD_OFF 4b2952b8": {
+    "killed_by": "tests/features_model.py",
+    "old": "    if \"heat_source_price\" in source_field:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
   },
   "custom_components/heatpump_optimizer/published_plan.py:plan_views GUARD_OFF 5840daca": {
     "killed_by": "tests/guard_pins.py",
