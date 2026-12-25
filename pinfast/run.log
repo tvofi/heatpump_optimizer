@@ -70,3 +70,5 @@
 04:16:07 KILLED custom_components/heatpump_optimizer/optimizer.py:2171 RETURN_DEL by tests/typing_ruler.py (32s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 04:16:21 KILLED custom_components/heatpump_optimizer/optimizer.py:3716 RETURN_DEL by tests/typing_ruler.py (29s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 04:16:23 KILLED custom_components/heatpump_optimizer/optimizer.py:5603 RETURN_DEL by tests/typing_ruler.py (25s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+04:23:52 harmless comment under tests/features_model.py: LIVES 163s
+04:23:52 KILLED custom_components/heatpump_optimizer/optimizer.py:1741 GUARD_OFF by tests/features_model.py (81s): a summer solve with starts over the ceiling takes the evaluations, plan and objective it takes with no ceiling law, and more under the law throughout

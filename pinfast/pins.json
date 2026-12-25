@@ -44,6 +44,11 @@
     "old": "    if not (model.params.several_zones and len(weather.outdoor_temps)):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if not (model.params.several_zones or len(weather.outdoor_temps)):`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:_with_continuation GUARD_OFF 1df21783": {
+    "killed_by": "tests/features_model.py",
+    "old": "    if not params.several_zones:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/published_plan.py:plan_views GUARD_OFF 5840daca": {
     "killed_by": "tests/guard_pins.py",
     "old": "    if not h:",
