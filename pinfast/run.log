@@ -89,3 +89,4 @@
 01:58:28 KILLED custom_components/heatpump_optimizer/diagnosis.py:71 GUARD_OFF by tests/features_surface.py (205s): the diagnosis reads the first group, where the indoor sensor is, not the house's mean
 02:02:08 KILLED custom_components/heatpump_optimizer/thermal_model.py:271 CLAMP_DROP by tests/features_surface.py (218s): a group's masses take the floor every other mass takes, and a direct group no slab
 02:05:24 KILLED custom_components/heatpump_optimizer/thermal_model.py:658 GUARD_OFF by tests/features_surface.py (219s): the groups' losses with the learned ratios are the house's
+02:10:16 KILLED custom_components/heatpump_optimizer/valve_store.py:381 GUARD_OFF by tests/features_surface.py (193s): three groups draw at most each circuit's own conductance over its own zone at the curve; a group with no emitter may stand hotter than the flow: only a fed one 

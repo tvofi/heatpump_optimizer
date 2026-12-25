@@ -109,6 +109,11 @@
     "old": "    return with_zone_temperatures(p, state, air, slab)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/valve_store.py:_valve_draw_circuits GUARD_OFF fad4ad42": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if p.nzone_active:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
+  },
   "custom_components/heatpump_optimizer/valve_store.py:coupling_spread_k RETURN_DEL 061cf8e8": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return offset_k if offset_k >= CHARGE_OFFSET_MIN_K else COUPLING_SPREAD_PRIOR_K",
