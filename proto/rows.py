@@ -139,10 +139,10 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
                 s.ll -= .5 * (d - s.w[2]) ** 2 / ((.1 + .3 * d) ** 2 + (.25 * s.w[3]) ** 2); s.n += 1; s.drawn = d / el; s.w = None; s.judge(h)
             elif el >= 6: s.w = None
         def store_limits(s):
-            """The outlet follows the tank, hour to hour over the last day (least squares through zero, K per K): the valve stands open, so a warmer store reaches the rooms. Under a half it throttles or the water stands, and nothing the plan does to the store reaches anybody.
+            """The outlet follows the tank, hour to hour over the last day: the two change together and by like amounts (the sum of their products over the larger of the two sums of squares). The valve stands open, so a warmer store reaches the rooms. The larger, because an outlet that the weather moves beside a tank that stands still follows nothing. Under a half it throttles or the water stands, and nothing the plan does to the store reaches anybody.
             Where the plan itself sets the valve, it is the plan that holds the heat back."""
             q = {round(12 * h): (a, b) for h, a, b in s.day}; D = np.array([(q[k][0] - q[k - 12][0], q[k][1] - q[k - 12][1]) for k in q if k - 12 in q]).reshape(-1, 2)
-            s.follow = float((D[:, 0] * D[:, 1]).sum() / max(1e-9, (D[:, 0] ** 2).sum()))
+            s.follow = float((D[:, 0] * D[:, 1]).sum() / max(1e-9, *(D ** 2).sum(0)))
             return s.written or s.follow >= HALF
         def judge(s, h):
             j = int(s.ll.argmax())
