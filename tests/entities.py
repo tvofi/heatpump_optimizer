@@ -49994,7 +49994,7 @@ R.check(
     not _r12_owner_verdict(_r12_owners)
     # non-vacuity: the relays are found by the rule, the scenario path's among them
     and {"_keep_plausible_rows", "prices_from_entity_attributes", "apply_price_adjustments",
-         "_entity_price_check", "_resolve_entity_price", "resolve_live_price", "entry_live_scenario_state",
+         "_resolve_entity_price", "resolve_live_price", "entry_live_scenario_state",
          "pending_scenario_field", "grid_view_bundle", "pull_prices", "save_held"} <= set(_r12_owners[0])
     # null control: held() names its owner at every relay; each other planted caller is refused
     # and every allowed owner is in use, so the list holds no spare spelling

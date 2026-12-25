@@ -28,10 +28,11 @@ from .ledger import (
     build_savings_row,
     month_key,
     savings_pct,
+    snapshot_price,
 )
 from .payload import SavingsMonth
 from .plan_step import covering_index
-from .price_model import PriceFailure, apply_price_adjustments, prices_from_entity_attributes
+from .price_model import apply_price_adjustments, entity_rows
 from .thermal_model import ThermalModel, power_for_heat_kw
 
 if TYPE_CHECKING:
@@ -64,11 +65,9 @@ _SCENARIO_METAS = (
 )
 MIN_SCENARIO_COVERAGE = 0.5
 
-# The scenario rows are judged as published and again after the currency factor.
-# Each judgement holds its own latch, apart from the main feed's: under one key
-# the clean judgement would clear what the other raised, every cycle.
-_PUBLISHED_ROWS_LATCH = "implausible_scenario_price_rows"
-_CONVERTED_ROWS_LATCH = "implausible_scenario_price_rows_converted"
+# The scenario rows are judged once, in the feed's currency. The latch is apart
+# from the main feed's: under one key a clean feed would clear it every cycle.
+_ROWS_LATCH = "implausible_scenario_price_rows"
 
 
 class BackfillContext(NamedTuple):
@@ -174,17 +173,12 @@ def _entity_price_check(
     unit_hint: str | None,
     feed_currency: str,
     cfg: EntryConfig,
-    owner: Any,
 ) -> tuple[list[dict[str, Any]] | None, str]:
     if not isinstance(attrs, dict) or not attrs:
         return None, "entity_unavailable"
     if cfg.scenario_source == c.SCENARIO_SOURCE_EXTERNAL and attrs.get("hypothetical") is False:
         return None, "entity_unavailable"
-    rows = prices_from_entity_attributes(
-        dict(attrs), vat=1.0, surcharge=0.0, currency=feed_currency,
-        owner=owner, latch_key=_PUBLISHED_ROWS_LATCH,
-    )
-    if isinstance(rows, PriceFailure) or not rows:
+    if not (rows := entity_rows(attrs)):
         return None, "entity_unavailable"
     ent_cur = declared_currency(unit_hint or attrs.get("unit_of_measurement"), attrs)
     cur_status = _entity_currency_status(ent_cur, feed_currency, cfg.scenario_currency_factor)
@@ -222,13 +216,13 @@ def _resolve_entity_price(
     if raw_state in ("unknown", "unavailable", "") and not (isinstance(attrs, dict) and attrs):
         return None, "entity_unavailable"
     unit_hint = attrs.get("unit_of_measurement") if isinstance(attrs, dict) else None
-    rows, status = _entity_price_check(attrs, unit_hint, feed_currency, cfg, owner)
+    rows, status = _entity_price_check(attrs, unit_hint, feed_currency, cfg)
     if status != "ok" or rows is None:
         return None, status
     factor = float(cfg.scenario_currency_factor)
     scaled = [{**r, "total": float(r["total"]) * factor} for r in rows]
     adjusted = apply_price_adjustments(
-        scaled, vat, surcharge, currency=feed_currency, owner=owner, latch_key=_CONVERTED_ROWS_LATCH,
+        scaled, vat, surcharge, currency=feed_currency, owner=owner, latch_key=_ROWS_LATCH,
     )
     pairs = sorted(
         (
@@ -261,7 +255,7 @@ def resolve_live_price(
     """Resolve current counterfactual electricity price (before grid fee) and status.
 
     ``owner`` outlives the update cycle, as ``log_held`` requires, and carries
-    the two refused-row latches.
+    the refused-row latch.
     """
     if not cfg.scenario_savings_enabled:
         return None, "ok"
@@ -331,7 +325,6 @@ def book_interval(
 ) -> None:
     """Book counterfactual scenario interval alongside a settled primary interval."""
     baseline_kw = c.finite_float(pending.get("baseline_kw"))
-    scen_price = c.finite_float(pending.get("scenario_price"))
     if not cfg.scenario_savings_enabled or not primary_settled or baseline_kw is None:
         return
     if dt <= 0 or not math.isfinite(dt) or not math.isfinite(actual_kwh):
@@ -340,13 +333,10 @@ def book_interval(
     if not _prepare_booking_month(ledger, when, when_utc, scenario_basis(cfg), utc_now):
         return
     ledger.observe_meta_mean(when, SCENARIO_ELIGIBLE_HOURS_META, float(dt))
-    if scen_price is None:
-        return
-    fee = c.finite_float(pending["grid_fee"]) if "grid_fee" in pending else 0.0
-    if fee is None:
+    price, over = snapshot_price(pending, pending.get("scenario_price"), "scenario_pieces")
+    if not math.isfinite(price):
         return
     export = pending.get("pv_export_price")
-    over = pending.get("scenario_pieces") or ((1.0, scen_price + fee, pending.get("pv_surplus_kw")),)
     base = drawn(over, export, baseline_kw)
 
     book_priced(ledger, when, SCENARIO_BASELINE_LINE, baseline_kw * dt, base, export)
@@ -499,15 +489,6 @@ def _pre_cutoff_hours(m_start_utc: datetime, cutoff_utc: datetime) -> list[int]:
     return hours
 
 
-def _hourly_fee(schedule: GridFeeSchedule, fee_map: Mapping[int, float], ts: int, h_local: datetime) -> float | None:
-    if schedule.mode != MODE_ENTITY:
-        return schedule.current_fee(h_local)
-    raw_fee = fee_map.get(ts)
-    if raw_fee is None or not math.isfinite(float(raw_fee)):
-        return None
-    return schedule.fixed + float(raw_fee)
-
-
 def _hourly_bucket(hourly: Mapping[str, Any], key: str, ts: int) -> float | None:
     return c.finite_float((hourly.get(key) or {}).get(ts))
 
@@ -519,7 +500,7 @@ def _hourly_total_rate(
     h_local: datetime,
 ) -> float | None:
     cfg = ctx.cfg
-    fee_h = _hourly_fee(ctx.schedule, hourly.get("grid_fee") or {}, ts, h_local)
+    fee_h = ctx.schedule.current_fee(h_local, _hourly_bucket(hourly, "grid_fee", ts))
     if fee_h is None:
         return None
     needs_entity = (

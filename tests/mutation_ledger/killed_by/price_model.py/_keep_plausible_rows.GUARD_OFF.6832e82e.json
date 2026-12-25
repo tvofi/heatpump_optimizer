@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/price_model.py:_keep_plausible_rows GUARD_OFF 6832e82e",
+  "killed_by": "tests/features_cycle.py",
+  "old": "        if (mag := abs(entry[\"total\"])) > bound:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+}

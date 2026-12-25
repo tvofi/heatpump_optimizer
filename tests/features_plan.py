@@ -8543,18 +8543,20 @@ _rmt_r_0203 = _rmt_gf.FeeRule(rate=1.0, hours=((2.0, 3.0),))
 _rmt_r_0304 = _rmt_gf.FeeRule(rate=1.0, hours=((3.0, 4.0),))
 _rmt_r_0230_04 = _rmt_gf.FeeRule(rate=1.0, hours=((2.5, 4.0),))
 _rmt_r_0230_0330 = _rmt_gf.FeeRule(rate=1.0, hours=((2.5, 3.5),))
+def _rmt_cov(rule, start, end):
+    return _rmt_gf.GridFeeSchedule(mode=_rmt_gf.MODE_RULES, rules=[rule]).interval_fee(start, end)
 _rmt_dst_vals = (
-    _rmt_r_0304.coverage(_rmt_sf_s, _rmt_sf_e),
-    _rmt_r_0203.coverage(_rmt_sf_s, _rmt_sf_e),
-    _rmt_r_0230_04.coverage(_rmt_sf_s, _rmt_sf_e),
-    _rmt_r_0203.coverage(_rmt_fb_s, _rmt_fb_e),
-    _rmt_r_0230_0330.coverage(_rmt_fb_s, _rmt_fb_e),
-    _rmt_r_0203.coverage(_rmt_fb3_s, _rmt_fb3_e),
-    _rmt_r_0304.coverage(_rmt_fb3_s, _rmt_fb3_e),
+    _rmt_cov(_rmt_r_0304, _rmt_sf_s, _rmt_sf_e),
+    _rmt_cov(_rmt_r_0203, _rmt_sf_s, _rmt_sf_e),
+    _rmt_cov(_rmt_r_0230_04, _rmt_sf_s, _rmt_sf_e),
+    _rmt_cov(_rmt_r_0203, _rmt_fb_s, _rmt_fb_e),
+    _rmt_cov(_rmt_r_0230_0330, _rmt_fb_s, _rmt_fb_e),
+    _rmt_cov(_rmt_r_0203, _rmt_fb3_s, _rmt_fb3_e),
+    _rmt_cov(_rmt_r_0304, _rmt_fb3_s, _rmt_fb3_e),
 )
 _rmt_dst_want = (0.5, 0.0, 0.5, 1.0, 2.0 / 3.0, 120.0 / 140.0, 10.0 / 140.0)
 R.check(
-    "FeeRule.coverage matches exact UTC seconds across Europe/Stockholm DST transitions (#4665)",
+    "interval_fee matches exact UTC seconds across Europe/Stockholm DST transitions (#4665)",
     all(abs(a - b) < 1e-12 for a, b in zip(_rmt_dst_vals, _rmt_dst_want)),
     f"got={_rmt_dst_vals} want={_rmt_dst_want}",
 )
@@ -8665,14 +8667,9 @@ R.check(
 import asyncio as _rmt_asyncio  # noqa: E402
 from types import SimpleNamespace as _RmtNS  # noqa: E402
 
-_rmt_bool_kept = _rmt_pm._keep_plausible_rows(
-    [
-        {"total": True, "starts_at": _rmt_t0.isoformat()},
-        {"total": False, "starts_at": (_rmt_t0 + timedelta(hours=1)).isoformat()},
-        {"total": 1.5, "starts_at": (_rmt_t0 + timedelta(hours=2)).isoformat()},
-    ],
-    1000.0,
-)
+_rmt_bool_kept = _rmt_pm.prices_from_entity_attributes({"raw_today": [
+    {"value": v, "start": (_rmt_t0 + timedelta(hours=h)).isoformat()} for h, v in enumerate((True, False, 1.5))
+]})
 class _RmtResp:
     def __init__(self, status, body):
         self.status, self._body = status, body
@@ -8708,7 +8705,7 @@ _rmt_pull_ent = _rmt_asyncio.run(_rmt_pm.pull_prices(
     currency="VND",
 ))
 R.check(
-    "_keep_plausible_rows rejects bool and pull_prices forwards currency (#4502)",
+    "the price ingress rejects bool and pull_prices forwards currency (#4502)",
     [r["total"] for r in _rmt_bool_kept] == [1.5]
     and _rmt_pull_tib_q[0] == "ok" and [r["total"] for r in _rmt_pull_tib_q[1]] == [2500.0, 3000.0]
     and _rmt_pull_tib_h[0] == "ok" and [r["total"] for r in _rmt_pull_tib_h[1]] == [2500.0, 3000.0]

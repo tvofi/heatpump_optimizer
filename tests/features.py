@@ -18238,11 +18238,11 @@ _ent = _gf.GridFeeSchedule(mode=_gf.MODE_ENTITY, fixed=0.1)
 R.check(
     "entity mode holds the live value flat across the horizon",
     np.allclose(_ent.fee_vector([_winter_day, _july_noon], 0.4), 0.5)
-    and abs(_ent.current_fee(_winter_day, None) - 0.1) < 1e-9,
+    and _ent.current_fee(_winter_day, None) is None and np.allclose(_ent.fee_vector([_winter_day, _july_noon], None), 0.1),
 )
 R.check(
     "an entity value that arrives non-finite prices as absent, not as NaN",
-    abs(_ent.current_fee(_winter_day, float("nan")) - 0.1) < 1e-9,
+    _ent.current_fee(_winter_day, float("nan")) is None,
     f"{_ent.current_fee(_winter_day, float('nan'))}",
 )
 

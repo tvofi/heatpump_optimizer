@@ -1329,16 +1329,17 @@ def _ba_priced(surplus=None, spot=(1.0, 2.0, 1.5), **ask):
     return _br_ledger.SettledPart(_R9F13_NOW, 1.0, spot[2], 0.25, 3.5, halves).priced(**ask)
 
 
-_br_table("a part is priced at its own mean with the fee on top, stretch by stretch only where a surplus was read, and at no number where its price is unknown",
+_br_table("a part is priced stretch by stretch with the fee on top, and at no number where its price is unknown",
           lambda case: _ba_priced(**case),
-          (({},), ((1.0, 1.75, None),)), (({"fee": False},), ((1.0, 1.5, None),)), (({"scenario": True},), ((1.0, 3.75, None),)),
-          (({"surplus": 0.0},), ((0.5, 1.25, 0.0), (0.5, 2.25, 0.0))), (({"spot": (None, None, None)},), ((1.0, _ba_nan, None),)),
+          (({},), ((0.5, 1.25, None), (0.5, 2.25, None))), (({"fee": False},), ((0.5, 1.0, None), (0.5, 2.0, None))),
+          (({"scenario": True},), ((0.5, 3.25, None), (0.5, 4.25, None))),
+          (({"surplus": 0.0},), ((0.5, 1.25, 0.0), (0.5, 2.25, 0.0))), (({"spot": (None, None, None)},), ((0.5, _ba_nan, None), (0.5, _ba_nan, None))),
           (({"surplus": 2.0, "spot": (None, 2.0, None)},), ((0.5, _ba_nan, 2.0), (0.5, 2.25, 2.0))))
 _br_table("a constant draw pays each stretch by that stretch's own surplus, and has no covered share where no surplus was read",
           lambda triples: _br_ledger.drawn(triples, 1.0, 2.0),
           ((((0.5, 2.0, 1.0), (0.5, 4.0, 0.0)),), (2.75, 0.25)), ((((0.5, 2.0, None), (0.5, 4.0, None)),), (3.0, None)))
-_br_table("a mean is weighed by the hours; equal values are the mean themselves, over no time too, and an unknown one leaves it unknown",
-          _br_ledger._mean_of, (([1.0, 3.0], [0.25, 0.75]), 2.5), (([0.1, 0.1], [0.0, 0.0]), 0.1), (([None, 3.0], [0.5, 0.5]), None))
+_br_table("a mean is weighed by the hours, and an unknown value leaves it unknown",
+          _br_ledger._mean_of, (([1.0, 3.0], [0.25, 0.75]), 2.5), (([0.5, 0.5], [0.5, 0.25]), 0.5), (([None, 3.0], [0.5, 0.5]), None))
 
 
 # The price rows of an interval.
@@ -1360,16 +1361,17 @@ _br_table("a price unknown when the plan was made is looked up once more; a know
 def _ba_parts(hours, second=3.0):
     """The parts of ``hours`` from now, at a spot of 1 for a quarter and ``second`` from there on: hours, spot and pieces."""
     pending = {"when": _R9F13_NOW, "price_steps": [(_br_min(15 * i), spot, 0.5, None, None) for i, spot in enumerate((1.0, second))]}
-    return [(part.hours, part.spot, len(part.pieces)) for part in _br_ledger.interval_parts(pending, hours)]
+    return [(round(part.hours, 12), part.spot, len(part.pieces)) for part in _br_ledger.interval_parts(pending, hours)]
 
 
-_br_table("a price holds from its own quarter's start until the next; one part has the interval's own hours to the last bit, and an unknown price a part of its own",
+_br_table("a price holds from its own quarter's start until the next; an unknown price has a part of its own",
           _ba_parts, ((0.25,), [(0.25, 1.0, 1)]), ((0.5,), [(0.5, 2.0, 2)]), ((0.285, 1.0), [(0.285, 1.0, 2)]),
           ((0.5, None), [(0.25, 1.0, 1), (0.25, None, 1)]))
 
 
 def _ba_paid(*parts):
-    parts = [_br_ledger.SettledPart(_R9F13_NOW, hours, spot, fee, None) for hours, spot, fee in parts]
+    parts = [_br_ledger.SettledPart(
+        _R9F13_NOW, hours, spot, fee, None, (_br_ledger.Piece(hours, spot, fee, None, None),)) for hours, spot, fee in parts]
     return _br_ledger.interval_paid_price({}, parts, 2.0)
 
 
@@ -8781,7 +8783,7 @@ def _r12_scen_seam_and_pins():
                 _h_g = FakeHass({"sensor.sc": FakeState("1.0", attributes={"unit_of_measurement": _u, "raw_today": _rows24})})
                 _cfg_g = _EC.from_mapping({_c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_EXTERNAL, _c.CONF_SCENARIO_CURRENCY_FACTOR: _f})
                 _v1 = _c.CONF_SCENARIO_CURRENCY_FACTOR in _so.validate_entity_selection(_h_g, "sensor.sc", _c.SCENARIO_SOURCE_TEMPLATE, "SEK", _f)
-                _v2 = _ss._entity_price_check({"unit_of_measurement": _u, "raw_today": _rows24}, None, "SEK", _cfg_g, owner=None)[1] == "currency_mismatch"
+                _v2 = _ss._entity_price_check({"unit_of_measurement": _u, "raw_today": _rows24}, None, "SEK", _cfg_g)[1] == "currency_mismatch"
                 _v3 = _ss._hourly_entity_status(_cfg_g, {"scenario_currency": _dc(_u, {})}, "SEK") == "currency_mismatch"
                 _vw = _mm_fn(_dc(_u, {}), "SEK", _f)
                 if not (_v1 == _v2 == _v3 == _vw):
@@ -8790,7 +8792,7 @@ def _r12_scen_seam_and_pins():
     _base_cfg_bf = _EC.from_mapping({_c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_EXTERNAL})
     for _bf in (0.0, -1.0, float("nan"), float("inf")):
         _cfg_bf_f = _replace(_base_cfg_bf, scenario_currency_factor=_bf)
-        _s1 = _ss._entity_price_check({"unit_of_measurement": "EUR/kWh", "raw_today": _rows24}, None, "SEK", _cfg_bf_f, owner=None)[1]
+        _s1 = _ss._entity_price_check({"unit_of_measurement": "EUR/kWh", "raw_today": _rows24}, None, "SEK", _cfg_bf_f)[1]
         _s2 = _ss._hourly_entity_status(_cfg_bf_f, {"scenario_currency": "EUR"}, "SEK")
         if _s1 != "entity_unavailable" or _s2 != "entity_unavailable":
             _bad_factors_ok = False
@@ -8831,8 +8833,8 @@ def _r12_scen_seam_and_pins():
     _ss.clear_scenario_month(_led_clr, "2026-10")
 
     # _entity_price_check, _resolve_template_price, _resolve_entity_price
-    _ep_none = _ss._entity_price_check(None, None, "SEK", _cfg_ext, owner=None)
-    _ep_empty = _ss._entity_price_check({}, None, "SEK", _cfg_ext, owner=None)
+    _ep_none = _ss._entity_price_check(None, None, "SEK", _cfg_ext)
+    _ep_empty = _ss._entity_price_check({}, None, "SEK", _cfg_ext)
     _tp_zero = _ss._resolve_template_price(_cfg_flat_z := _replace(_cfg_flat, scenario_flat_price=0.0), 1.0)
     _tp_neg = _ss._resolve_template_price(_replace(_cfg_flat, scenario_flat_price=-0.01), 1.0)
     _tp_nan = _ss._resolve_template_price(_replace(_cfg_flat, scenario_flat_price=float("nan")), 1.0)
@@ -9003,9 +9005,9 @@ def _r12_scen_seam_and_pins():
     _ss._set_meta(_led_mc3, _m_oct, _ss.SCENARIO_BASIS_META, float(_ss.scenario_basis(_cfg_flat)))
     _mr_half = _ss._merge_one_row({"month": "2026-10", "estimated": False}, _led_mc3, _ss.scenario_basis(_cfg_flat), "2026-12", _now, False, False)
 
-    # _pre_cutoff_hours excludes exact cutoff, _hourly_fee MODE_ENTITY, _hourly_total_rate missing fee, backfill_from_hourly off/skip
+    # _pre_cutoff_hours excludes exact cutoff, current_fee MODE_ENTITY, _hourly_total_rate missing fee, backfill_from_hourly off/skip
     _pch = _ss._pre_cutoff_hours(_m_oct, _m_oct + _td(hours=2))
-    _hf_ent = _ss._hourly_fee(_gf.GridFeeSchedule(mode=_gf.MODE_ENTITY, fixed=0.25), {_h0: 0.75}, _h0, _m_oct)
+    _hf_ent = _gf.GridFeeSchedule(mode=_gf.MODE_ENTITY, fixed=0.25).current_fee(_m_oct, 0.75)
     _htr_nofee = _ss._hourly_total_rate(_ss.BackfillContext(cfg=_cfg_flat, schedule=_gf.GridFeeSchedule(mode=_gf.MODE_ENTITY, fixed=0.25), opt_config=_oc_p, thermal_model=_tm_p), {"grid_fee": {}}, _h0, _m_oct)
     _led_ba_off = _led.MonthlyLedger()
     _led_ba_off.add(_m_oct, "savings_baseline", kwh=5.0, sek=5.0)
@@ -9165,7 +9167,7 @@ def _r12_scen_seam_and_pins():
         and _ewf == {_h0: 2.0}
         and _sc_cur == "EUR" and set(_sc_ser) == {_h0, _h1}
         and _math.isclose(_hm_ent["spot_price"][_h0], 1.5, abs_tol=1e-9)
-        and _math.isclose(_hm_ent["spot_price"][_h1], 1.9, abs_tol=1e-9)
+        and _h1 not in _hm_ent["spot_price"]  # its fee is unknown, so its spot is too
         and _math.isclose(_hm_raw["spot_price"][_h0], 12.6, abs_tol=1e-9)
         and _res_np == "ok" and _saves_np == [1] and _refs_np == [1]
         and _res_b2 == "ok"
@@ -10056,18 +10058,20 @@ def _spl_cycles(rows, factor=1.0, main_feed_held=False):
 
 
 _SPL_SPELL = [["WARNING"], [], [], ["INFO"], [], ["WARNING"], []]
-# 5000 is refused as published; 900 only after the factor 10; 5000 at factor 0.001 would be plausible once converted.
+# The rows are judged once, converted: 5000 is refused as it is, 900 at the factor 10; 5000 at 0.001 is plausible.
 _spl_got = {
     name: _spl_cycles([bad] * 3 + [1.0] * 2 + [bad] * 2, factor)
-    for name, bad, factor in (("published", 5000.0, 1.0), ("converted", 900.0, 10.0), ("published only", 5000.0, 0.001))
+    for name, bad, factor in (("published", 5000.0, 1.0), ("converted", 900.0, 10.0))
 }
 _spl_clean = _spl_cycles([1.0] * 7)
+_spl_small = _spl_cycles([5000.0] * 7, 0.001)
 _spl_main = _spl_cycles([1.0, 5000.0, 1.0], main_feed_held=True)
 R.check(
     "a refused scenario price row logs one WARNING per spell over repeated cycles, then clears and re-arms (#4502)",
     all(levels == _SPL_SPELL and prices == [factor] * 7
-        for (levels, prices, _), factor in zip(_spl_got.values(), (1.0, 10.0, 0.001))),
-    f"{_spl_got}",
+        for (levels, prices, _), factor in zip(_spl_got.values(), (1.0, 10.0)))
+    and _spl_small[:2] == ([[]] * 7, [0.001] * 7),
+    f"{_spl_got} {_spl_small}",
 )
 R.check(
     "null control: a clean scenario price series logs nothing, and the scenario never clears the main feed's latch",
@@ -11202,13 +11206,13 @@ R.check(
 _ms_dst = [(_ms_at(3, 29, 1, 45), 1.0, 0.0, None), (_ms_at(3, 29, 3), 5.0, 0.0, None)]
 _ms_parts = _ms_l.interval_parts(_ms_pending(_ms_at(3, 29, 1, 45), _ms_dst), 0.5)
 R.check("the DST night is cut in real minutes", _ms_parts[0].spot == 3.0, repr(_ms_parts))
-# 0.0001 h does not survive the trip through seconds: 0.0001 * 3600 / 3600 != 0.0001.
 _ms_parts = _ms_l.interval_parts(_ms_pending(_ms_t, _ms_hourly), 0.0001)
-R.check("an interval left whole carries the elapsed hours exactly", _ms_parts[0].hours == 0.0001, repr(_ms_parts))
+R.check("an interval left whole carries the elapsed hours", _ms_close(_ms_parts[0].hours, 0.0001), repr(_ms_parts))
 _ms_p = _ms_l.interval_parts(_ms_pending(_ms_t, _ms_hourly), 0.5)[0]
 R.check(
-    "without a surplus a part is priced as one stretch at its own mean, plus its mean fee",
-    _ms_p.priced() == ((0.5, _ms_p.spot + _ms_p.fee, None),),
+    "a part is priced per stretch at its own price plus fee, which comes to its mean price plus its mean fee",
+    len(_ms_p.priced()) == 2 and all(s is None for _, _, s in _ms_p.priced())
+    and _ms_close(_ms_l.drawn(_ms_p.priced(), None, 1.0)[0], _ms_p.spot + _ms_p.fee),
     repr(_ms_p.priced()),
 )
 

@@ -2683,14 +2683,6 @@ def _grid_fee_entity_value(hass: HomeAssistant, config: Mapping[str, Any]) -> fl
     return reading_price(entry_reader(hass, EntryConfig.from_mapping(config), now=dt_util.utcnow).read(CONF_GRID_FEE_ENTITY))
 
 
-def _current_grid_fee_value(schedule: GridFeeSchedule, when: datetime, entity_value: float | None, until: datetime | None = None) -> float | None:
-    """Fee at ``when`` (its mean to ``until``), or ``None`` when ``MODE_ENTITY`` has no readable entity value (#4487)."""
-    if schedule.mode == MODE_ENTITY and entity_value is None:
-        return None
-    point = schedule.current_fee(when, entity_value)
-    return point if until is None else schedule.settled_fee(when, until, point, entity_value)
-
-
 def _price_reads(coord: Any) -> PriceReads:
     """The price reads ``ledger`` settles on: spots, fee over a span, scenario price."""
     return PriceReads(coord._known_prices_for, coord._current_grid_fee, lambda spot, at: scenario_offer.pending_scenario_field(
@@ -6611,9 +6603,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         mixing_valve.audit_target(self._config_notices, self.hass, ctx._thermal_params)
 
     def _current_grid_fee(self, when: datetime, until: datetime | None = None) -> float | None:
-        return _current_grid_fee_value(
-            self._grid_fee_schedule(), when,
-            _grid_fee_entity_value(self.hass, getattr(self, "_ctx", self)._config), until,
+        """The mean fee to ``until``, at ``when`` itself without one."""
+        return self._grid_fee_schedule().interval_fee(
+            when, until or when, _grid_fee_entity_value(self.hass, getattr(self, "_ctx", self)._config)
         )
 
     async def async_publish_ecl110_command(

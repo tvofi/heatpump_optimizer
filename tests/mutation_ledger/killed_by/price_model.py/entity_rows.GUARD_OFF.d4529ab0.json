@@ -1,6 +1,6 @@
 {
-  "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:book_interval GUARD_OFF f8cf1ab4",
+  "anchor": "custom_components/heatpump_optimizer/price_model.py:entity_rows GUARD_OFF d4529ab0",
   "killed_by": "tests/features_inputs.py",
-  "old": "    if fee is None:",
+  "old": "            if not isinstance(item, dict):",
   "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
 }
