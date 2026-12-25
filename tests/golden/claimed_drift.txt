@@ -65,9 +65,9 @@
 # about one release's diff, it does not expire with the stamp and is not part
 # of the inherited-claims comparison.
 #
-# claims-for: 11.1.0
+# claims-for: 11.2.0
 #
-# v11.1.0: A dashboard card that states what it knows, the process view as a card of its own, and fixes to away recovery, cost and savings figures, learning and hot-water planning. The stamp empties the list; the
+# v11.2.0: Held devices are handed back when the optimizer lets go, setup pages keep your answers, and sensors that stop working are reported. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
@@ -879,6 +879,13 @@
 # exactly these two fixtures move, ADD-ONLY: the buffer and hot-water parts of
 # coord_all_features, the hot-water part of coord_dhw, on both plan sensors.
 # The other captures draw no tank with a volume and are byte-identical.
+
+# R12-SEAM-config-flow-input (#4416, #4422, #4424, #4435, #4442): config_flow
+# alone moves. The first page's token and price sensor go to two pages of their
+# own (ADD price_tibber, price_sensor); buffer_tank_volume moves from zones to
+# thermal, and wizard and compressor fields change order; four money fields gain
+# a unit; the pre-fill's first form loses after_save; Quick setup's hot water
+# suggestion follows the model (true -> false with no hot water). No default moves.
 # R12-SEAM-money-settlement: measured with env_drift.py --all against b78926586b
 # and 9f4fa043ef. Reason A, stored-heat settlement: a warmer start is debited
 # only for the excess heat the plan gave up, and the buffer gap is priced at the

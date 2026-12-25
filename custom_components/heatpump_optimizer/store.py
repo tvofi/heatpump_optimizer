@@ -506,9 +506,9 @@ _CHARGE_SAMPLE = Domain("real", 0.0, FLOW_SUPPLY_MAX_C,
 _CYCLE_ROW = "a row with a cell outside its domain is dropped whole (debugger._repair)"
 _SNAPSHOT_ROW = "a snapshot with a cell outside its domain is dropped whole (debugger._repair)"
 _FORECAST_ROW = "an issued forecast row with a cell outside its domain is dropped whole (issued_forecasts.repair_row)"
-#: ``off_restore._entry_of``: a baseline is the entity beside its value.
+#: ``off_restore._armed_of``: a baseline is the entity beside its value.
 _COMMAND = "a manual plan is one user command: one unreadable field discards it whole"
-_ARMED = "an entity without its baseline value, or a value without its entity, reads as no baseline"
+_ARMED = "an entity without its baseline value, or a value without its entity, is dropped: nothing is restored"
 #: The longest span two datetimes bound, in hours: a duration summed from runs
 #: between stored instants is no longer, and a timedelta holds it with room
 #: for the next run to be added (``timedelta.max`` is ~270 times as long).
@@ -729,7 +729,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         # beside a readable attempt (``DhwLegionella.async_load``).
         "last_cycle": _AT0, "last_attempt_peak": _R,
         "last_attempt": _AT0._replace(whole="an unreadable attempt drops its peak with it"),
-        "disinfection_owned/#": _TEXT, "disinfection_latched": _FLAG,
+        "disinfection_owned/#": _TEXT, "disinfection_lost/#": _TEXT, "disinfection_latched": _FLAG,
     },
     "boost": {
         "dhw/until": _AT, "space/until": _AT, "space/since": _AT,
@@ -749,7 +749,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
     # off_restore.py: each armed consumer and the baseline its restore writes,
     # null for a consumer with a fixed neutral (the heat-curve offset: 0).
     # An armed entry is the entity beside its baseline (async_arm); a bare
-    # number is an earlier release's entry, which _entry_of still reads.
+    # number is an earlier release's entry, which _armed_of still reads.
     "off_restore": {
         "armed/~": _TEXT, "armed/*": Domain("real", null=True),
         "armed/*/entity_id": _TEXT._replace(whole=_ARMED), "armed/*/value": _R._replace(whole=_ARMED),
@@ -775,6 +775,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         )},
         # Each night register's reading before the first write, the off
         # restore's baseline for it (D16-s3-01).
+        "night_before/silent": _FLAG,
         **{f"night_before/night_{e}_hour": Domain("int", 0, 23) for e in ("start", "end")},
         **{f"night_before/night_{e}_minute": Domain("int", 0, 59) for e in ("start", "end")},
         # The duty ledger's closed rows (``duty_ledger.close``), each checked
@@ -1227,7 +1228,8 @@ class QuarantiningStore(Store[_StorePayload]):
                     # its window (#4481). A reader's save does not wait on its own load.
                     await save_held(self._issue_hass, f"the bounded {_where(self)}", lambda: self.async_save(data))
                 _log_off_domain(self, data)
-                log_held(self._issue_hass, f"store_unread_{self._store_key}", False)
+                for held in ("unread", "version"):
+                    log_held(self._issue_hass, f"store_{held}_{self._store_key}", False)
                 return data
             except _DOWNGRADE:
                 _NEWER_ON_DISK.add(self._store_key)
@@ -1296,9 +1298,15 @@ class QuarantiningStore(Store[_StorePayload]):
         raise NotImplementedError
 
     def _surface_version(self, key: str, detail: str, **numbers: str) -> None:
-        """A WARNING (``detail``) and a ``key`` repair from ``numbers``, never the prose (#3798)."""
+        """A WARNING (``detail``) and a ``key`` repair from ``numbers``, never the prose (#3798).
+
+        Latched on hass, as the unread one is: a loader that reads again each cycle warns once.
+        """
         where = _where(self)
-        _LOGGER.warning("%s: %s; no migration reads it, so its loader starts afresh", where, detail)
+        log_held(
+            self._issue_hass, f"store_version_{self._store_key}", True,
+            "%s: %s; no migration reads it, so its loader starts afresh", where, detail,
+        )
         create_issue(
             self._issue_hass, c.DOMAIN, f"store_version_{where}",
             is_fixable=False, severity=ir.IssueSeverity.WARNING,
@@ -1327,14 +1335,14 @@ class QuarantiningStore(Store[_StorePayload]):
         self._digest = None
         if asyncio.current_task() not in self._reads.tasks:
             await self.async_wait_for_read()
-        if self._kept():
+        if self.keeps_document():
             if self._store_key in _UNREAD:  # said already after a failed read; first here after a cancelled one
                 log_held(self._issue_hass, f"store_unread_{self._store_key}", True, _UNREAD[self._store_key])
             _LOGGER.debug("%s: a newer release's or an unread document is kept; not saved", self._store_key)
             return
         await super().async_save(data)
 
-    def _kept(self) -> bool:
+    def keeps_document(self) -> bool:
         """Whether the document on disk is one no save may replace: a newer release's, or one not read."""
         return self._store_key in _NEWER_ON_DISK or self._store_key in _UNREAD
 
@@ -1345,10 +1353,10 @@ class QuarantiningStore(Store[_StorePayload]):
         one unread it would keep defaults, so the reset is refused whole.
         """
         await self.async_wait_for_read()
-        if self._kept():
+        if self.keeps_document():
             _LOGGER.warning("%s: could not be read, so a factory reset would lose it and is refused; restart "
                             "Home Assistant, or delete the file to start over", self._store_key)
-        return not self._kept()
+        return not self.keeps_document()
 
     async def async_replace(self, data: Any) -> None:
         """Save ``data`` over a document no read landed on: a user's undo, whole and deliberate."""
@@ -1368,7 +1376,7 @@ class QuarantiningStore(Store[_StorePayload]):
         if digest == self._digest:
             return
         await self.async_save(data)
-        self._digest = None if self._kept() else digest
+        self._digest = None if self.keeps_document() else digest
 
     async def async_wait_for_read(self) -> None:
         """Return once the read in flight, if any, has landed.

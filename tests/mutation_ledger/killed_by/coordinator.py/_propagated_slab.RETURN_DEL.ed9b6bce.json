@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_propagated_slab RETURN_DEL ed9b6bce",
+  "killed_by": "tests/features_plan.py",
+  "old": "    return _open_loop_plan_value(coord._optimization_result, \"slab_temp_trajectory\", dt_util.now())",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1. Run with only the leading batch sections of that script."
+}

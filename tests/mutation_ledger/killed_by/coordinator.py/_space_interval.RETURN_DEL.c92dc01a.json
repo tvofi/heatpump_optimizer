@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_space_interval RETURN_DEL c92dc01a",
+  "killed_by": "tests/features_cycle.py",
+  "old": "    return FabricInterval(opening, opened_at, now, dt_h, kw)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1. Run with only the leading batch sections of that script."
+}

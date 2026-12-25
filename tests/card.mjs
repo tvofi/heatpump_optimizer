@@ -1148,10 +1148,9 @@ check("the simulator calls the right service",
   called && called.domain === "heatpump_optimizer" && called.service === "simulate_plan");
 check("the simulator sends the dragged temperature",
   called && called.data.target_temp === 19.5);
-check("the simulator sends the heating hours",
-  called && called.data.day_start_hour === 7 && called.data.day_end_hour === 22);
-check("the simulator sends the hot water windows",
-  called && called.data.dhw_windows === "06:00-08:30, 17:00-22:00");
+check("the simulator leaves out the settings the user has not changed",
+  called && JSON.stringify(called.data) === JSON.stringify({ comfort_temp_day: 19.5, target_temp: 19.5 }),
+  called && JSON.stringify(called.data));
 
 const resultText = whatIf.shadowRoot.querySelector(".wi-result").textContent;
 check("a cheaper answer is reported as a monthly saving",
@@ -1252,10 +1251,10 @@ check("#2257: a schedule estimate's money is the range between its two pricings 
     /The minimum you chose, 48&nbsp;°C/.test(lowered) && /45&nbsp;°C/.test(lowered) && !/saved/.test(lowered), lowered);
   const saved = note(50, 47);
   check("what-if clamp: a saved minimum above the ceiling is said, not lowered silently",
-    /Your saved minimum of 50&nbsp;°C/.test(saved) && /47&nbsp;°C/.test(saved), saved);
+    /A minimum of 50&nbsp;°C/.test(saved) && /47&nbsp;°C/.test(saved), saved);
   const both = note(50, 47, 48);
   check("what-if clamp: a saved minimum above the ceiling is the one quoted, whatever was dragged",
-    /Your saved minimum of 50&nbsp;°C/.test(both), both);
+    /A minimum of 50&nbsp;°C/.test(both), both);
   check("what-if clamp: a minimum at or under the ceiling has no note",
     note(42, 45) === "" && note(45, 45) === "" && note(null, 45) === "");
 }
@@ -1393,6 +1392,10 @@ saver._hass = mkHass(saver._hass.states, () => ({}));
 called = null;
 
 const saveRoot = saver.shadowRoot;
+saveRoot.querySelector(".wi-day-start").value = "06:00";
+saveRoot.querySelector(".wi-day-end").value = "21:00";
+saveRoot.querySelector(".wi-win-start").value = "05:00";
+Object.assign(saver.whatIf.draft(), { comfort: 20, dhwMin: 43 });
 check("the expanded card offers a save button",
   !!saveRoot.querySelector(".wi-save"));
 {
@@ -1425,7 +1428,7 @@ check("the first press says what saving will do",
 await saver.whatIf.onSaveSchedule({ stopPropagation: () => {} });
 check("the second press calls apply_schedule",
   called && called.domain === "heatpump_optimizer" && called.service === "apply_schedule");
-check("it sends the whole schedule, not a fragment",
+check("it sends every setting that was changed",
   called && ["day_start_hour", "day_end_hour", "dhw_windows", "comfort_temp_day",
              "target_temperature", "dhw_min_temperature"]
     .every((k) => called.data[k] !== undefined)
@@ -1439,6 +1442,7 @@ const armed = build(slotStates, { what_if: true });
 armed.dialog.open();
 armed._hass = mkHass(armed._hass.states, () => ({}));
 called = null;
+armed.shadowRoot.querySelector(".wi-day-end").value = "21:00";
 await armed.whatIf.onSaveSchedule({ stopPropagation: () => {} });
 check("the confirmation is armed", armed.whatIf.pendingSave === true);
 armed.shadowRoot.querySelector(".wi-day-start").value = "04:00";
@@ -1466,9 +1470,165 @@ await bad.whatIf.onSaveSchedule({ stopPropagation: () => {} });
 check("an empty comfort period is refused before it is saved",
   called === null && /no comfort period/i.test(bad.shadowRoot.querySelector(".wi-result").textContent));
 
+// 00:00 as the end of the comfort day is the end of the day, hour 24 on the
+// options page; the service refuses an end of 0 as that page does (D7-s3-03).
+const late = build(slotStates, { what_if: true });
+late.dialog.open();
+late._hass = mkHass(late._hass.states, () => ({}));
+called = null;
+late.shadowRoot.querySelector(".wi-day-end").value = "00:00";
+await late.whatIf.onSaveSchedule({ stopPropagation: () => {} });
+await late.whatIf.onSaveSchedule({ stopPropagation: () => {} });
+check("a day that ends at 00:00 is saved as hour 24",
+  called && called.service === "apply_schedule" && called.data.day_end_hour === 24);
+const whole = structuredClone(slotStates);
+Object.values(whole).forEach((s) => { if (s.attributes && "day_end_hour" in s.attributes) s.attributes.day_end_hour = 24; });
+const midnight = build(whole, { what_if: true });
+midnight.dialog.open();
+check("and a stored hour 24 is shown as 00:00, not 23:00",
+  /class="wi-day-end"[^>]*value="00:00"/.test(midnight.shadowRoot.innerHTML));
+
+// D7-s3-03: the services refuse numbers that older versions stored, so a stored
+// setting the user has not changed stays out of the call. Each row's calls are
+// judged by the services' own schemas, and the save's outcome is what the entry
+// then stores. The first row is the control: an ordinary entry.
+{
+  const pressSave = async (c) => {
+    await c.whatIf.onSaveSchedule({ stopPropagation() {} });
+    await c.whatIf.onSaveSchedule({ stopPropagation() {} });
+  };
+  const panel = (space, dhw = {}) => {
+    const st = structuredClone(slotStates);
+    Object.assign(st[DEFAULT_SPACE].attributes, space);
+    Object.assign(st[DEFAULT_DHW].attributes, dhw);
+    const c = build(st, { what_if: true });
+    c.dialog.open();
+    const calls = [];
+    c._hass = mkHass(st, () => ({}));
+    c._hass.callService = async (_domain, service, data) => {
+      calls.push({ service, data });
+      return { response: { results: { abc: simResult } } };
+    };
+    return { c, calls };
+  };
+  const changeStart = (c) => { c.shadowRoot.querySelector(".wi-day-start").value = "05:00"; };
+  const changeEnd = (c) => { c.shadowRoot.querySelector(".wi-day-end").value = "20:00"; };
+  const slideComfort = (c) => {
+    c.whatIf.onInput({ stopPropagation() {}, target: { value: "18.5" } });
+    clearTimeout(c.whatIf.timer);
+  };
+  const quietRow = { quiet_silent_windows_spec: "01:00-02:00" };
+  const rows = [
+    ["an ordinary entry", { comfort_temp_day: 21 }],
+    ["a silent fraction of 0.4 beside an off row",
+      { silent_mode_power_fraction: 0.4, quiet_off_windows_spec: "01:00-02:00" }],
+    ["a silent fraction of 0.4 beside a silent row", { silent_mode_power_fraction: 0.4, ...quietRow }],
+    ["a day comfort of 14 °C", { comfort_temp_day: 14 }],
+    ["a day end of 0", { day_end_hour: 0 }],
+    ["a day start and end of 0", { day_start_hour: 0, day_end_hour: 0 }],
+  ];
+  const edits = [
+    ["day_start_hour", 5, changeStart], ["day_end_hour", 20, changeEnd], ["comfort_temp_day", 18.5, slideComfort],
+  ];
+  const all = [];
+  for (const [name, space] of rows) {
+    const stored = { day_start_hour: 7, day_end_hour: 22, ...space };
+    for (const [key, value, edit] of edits) {
+      const { c, calls } = panel(space);
+      edit(c);
+      await c.whatIf.onApplySlots({ stopPropagation() {} });
+      await pressSave(c);
+      for (const call of calls) all.push({ name, stored, key, value, ...call });
+    }
+    const { c, calls } = panel(space);
+    await c.whatIf.onApplySlots({ stopPropagation() {} });
+    await pressSave(c);
+    check(`${name}: with nothing changed the what-if sends no setting and the save calls no service`,
+      calls.length === 1 && calls[0].service === "simulate_plan" && Object.keys(calls[0].data).length === 0
+      && c.shadowRoot.querySelector(".wi-result").textContent === vm.runInContext('L("whatif.nothing_changed")', ctx),
+      JSON.stringify(calls));
+  }
+  const judged = JSON.parse(execFileSync("python3", ["-c",
+    "import json,sys;sys.path[:0]=['tests/hastub','custom_components'];from heatpump_optimizer import services as s\n"
+    + "S={'simulate_plan':s.SERVICE_SCHEMA_SIMULATE_PLAN,'apply_schedule':s.SERVICE_SCHEMA_APPLY_SCHEDULE}\n"
+    + "def judge(c):\n"
+    + "    try: return {'taken':S[c['service']](c['data'])}\n"
+    + "    except s.vol.Invalid as err: return {'refused':str(err)}\n"
+    + "print(json.dumps([judge(c) for c in json.load(sys.stdin)]))"],
+  { cwd: path.join(testsDir, ".."), encoding: "utf8", input: JSON.stringify([
+    ...all, { service: "simulate_plan", data: { day_end_hour: 0 } },
+    { service: "apply_schedule", data: { comfort_temp_day: 14 } },
+    { service: "apply_schedule", data: { silent_mode_power_fraction: 0.4 } }]) }));
+  check("null control: the services refuse each of the three stored values when it is sent",
+    judged.slice(all.length).length === 3 && judged.slice(all.length).every((j) => j.refused),
+    JSON.stringify(judged.slice(all.length)));
+  for (const [name, space] of rows) {
+    const of = (service) => all.map((c, i) => ({ ...c, ...judged[i] })).filter((c) => c.name === name && c.service === service);
+    const sims = of("simulate_plan");
+    check(`${name}: the what-if of any one change is taken and prices only that change`,
+      sims.length === edits.length && sims.every((c) => c.taken && c.taken[c.key] === c.value
+        && Object.keys(c.taken).every((k) => k === c.key || (k === "target_temp" && c.key === "comfort_temp_day"))),
+      JSON.stringify(sims.map((c) => c.refused || c.taken)));
+    const saves = of("apply_schedule");
+    check(`${name}: the save of any one change is taken and leaves every other stored value as it was`,
+      saves.length === edits.length && saves.every((c) => {
+        const after = { ...c.stored, ...c.taken };
+        return c.taken && after[c.key] === c.value
+          && Object.keys(c.stored).every((k) => k === c.key || after[k] === c.stored[k]);
+      }),
+      JSON.stringify(saves.map((c) => c.refused || c.taken)));
+  }
+
+  // What the panel shows for a stored end of 0, and what picking 00:00 there does.
+  const zero = panel({ day_end_hour: 0 });
+  check("a stored day end of 0 is shown as an empty day period, not as 00:00",
+    /class="wi-day-end"[^>]*value=""/.test(zero.c.shadowRoot.innerHTML) && /wi-day-empty/.test(zero.c.shadowRoot.innerHTML)
+    && !/wi-day-empty/.test(midnight.shadowRoot.innerHTML));
+  zero.c.shadowRoot.querySelector(".wi-day-end").value = "00:00";
+  await pressSave(zero.c);
+  check("picking 00:00 over a stored day end of 0 saves hour 24",
+    zero.calls.length === 1 && zero.calls[0].data.day_end_hour === 24, JSON.stringify(zero.calls));
+
+  // The slider rounds a stored fraction to its own step: only its own edit counts.
+  const between = panel({ silent_mode_power_fraction: 0.62, ...quietRow });
+  const slider = between.c.shadowRoot.querySelector(".wi-quiet-frac");
+  slider.value = "0.6";
+  changeStart(between.c);
+  between.c.whatIf.onSlotEdit({ stopPropagation() {} });
+  check("a stored fraction between two slider steps is not sent with another change",
+    JSON.stringify(between.c.whatIf.overrides()) === '{"day_start_hour":5}', JSON.stringify(between.c.whatIf.overrides()));
+  between.c.whatIf.onSlotEdit({ stopPropagation() {}, currentTarget: slider });
+  check("and is sent when the slider itself is moved",
+    between.c.whatIf.overrides().silent_mode_power_fraction === 0.6);
+
+  // No quiet row, no published fraction: the first silent row takes the one on show.
+  const first = panel({});
+  first.c.whatIf.onAddQuietWindow({ stopPropagation() {} });
+  check("the first silent row is sent with the fraction shown beside it",
+    JSON.stringify(first.c.whatIf.overrides())
+      === '{"quiet_silent_windows":"22:00-06:00","silent_mode_power_fraction":1}', JSON.stringify(first.c.whatIf.overrides()));
+
+  // A refresh moves what the user has not touched and keeps what they have.
+  const live = panel({});
+  live.c.whatIf.draft().comfort = 19;
+  live.c._hass.states[DEFAULT_SPACE].attributes.day_end_hour = 20;
+  live.c.whatIf.html();
+  check("an unchanged field follows the stored value, a changed one is kept",
+    live.c.whatIf.draft().dayEnd === 20 && live.c.whatIf.draft().comfort === 19
+    && JSON.stringify(live.c.whatIf.overrides()) === '{"comfort_temp_day":19,"target_temp":19}',
+    JSON.stringify(live.c.whatIf.overrides()));
+
+  // A stored minimum over the ceiling is shown lowered, with a note, and not sent.
+  const high = panel({ dhw_setpoint: 52, dhw_min_temperature_max: 47, dhw_min_temperature: 50 });
+  const note = high.c.shadowRoot.innerHTML.match(/A minimum of 50[^<]*/);
+  check("a hot-water minimum over the ceiling is noted and stays stored",
+    note && /47/.test(note[0]) && Object.keys(high.c.whatIf.overrides()).length === 0, JSON.stringify(note));
+}
+
 const boom = build(slotStates, { what_if: true });
 boom.dialog.open();
 boom._hass = { states: boom._hass.states, callService: async () => { throw new Error("nope"); } };
+boom.shadowRoot.querySelector(".wi-day-end").value = "21:00";
 await boom.whatIf.onSaveSchedule({ stopPropagation: () => {} });
 await boom.whatIf.onSaveSchedule({ stopPropagation: () => {} });
 check("a failed save is reported, not swallowed",
@@ -2041,6 +2201,12 @@ for (const [name, topo, shown] of [
   k._hass = { ...mkHass(k._hass.states, () => ({})), user: { is_admin: true } };
   k._onCardClick({});
   const dump = collect(k.shadowRoot).join("\n");
+  // Every setting the panel shows is changed, so every one it may send is sent.
+  k.shadowRoot.querySelector(".wi-day-start").value = "06:00";
+  const win = k.shadowRoot.querySelector(".wi-win-start");
+  if (win) win.value = "05:00";
+  k.whatIf.onSlotEdit({ stopPropagation() {} });
+  Object.assign(k.whatIf.draft(), { comfort: 20, dhwMin: 43 });
   const sim = k.whatIf.overrides();
   called = null;
   k.whatIf.pendingSave = true;
@@ -10102,8 +10268,12 @@ const slotHit = (card, key) => {
   // is the same window to `parse_windows`; anything else is a different
   // schedule wearing the same label.
   check("and the window it prices is still the one the house runs",
-    sims.length === 1 && sims[0].data.dhw_windows === "20:00-00:00",
+    sims.length === 1 && !("dhw_windows" in sims[0].data),
     sims.length === 1 ? JSON.stringify(sims[0].data.dhw_windows) : "no call");
+  mid.whatIf.draft().dhwWindows.push({ days: "daily", start: "06:00", end: "08:00" });
+  check("and that window is sent beside a new one",
+    mid.whatIf.overrides().dhw_windows === "20:00-00:00, 06:00-08:00", mid.whatIf.overrides().dhw_windows);
+  mid.whatIf.draft().dhwWindows.pop();
 
   // A window that is genuinely not a time still stops the run — and now says
   // WHICH one, because a household with four windows given "one of them is
@@ -10427,8 +10597,13 @@ const slotHit = (card, key) => {
     /aria-label="Window 1 days"/.test(dump));
   called = null;
   await wk.whatIf.run();
-  check("simulating sends the weekly spec back in the integration's grammar",
-    called && called.data.dhw_windows === weekly, called && called.data.dhw_windows);
+  check("an unchanged weekly spec is not sent", called && !("dhw_windows" in called.data),
+    called && called.data.dhw_windows);
+  wk.whatIf.draft().dhwWindows[1].end = "10:00";
+  await wk.whatIf.run();
+  check("simulating sends a changed weekly spec in the integration's grammar",
+    called && called.data.dhw_windows === "weekdays 06:00-08:30, weekend 08:00-10:00", called && called.data.dhw_windows);
+  wk.whatIf.draft().dhwWindows[1].end = "09:30";
   // Changing a selector in the editor changes what is sent.
   const sel = wk.shadowRoot.querySelectorAll(".wi-win-days")[1];
   sel.value = "daily";
@@ -10459,8 +10634,12 @@ const slotHit = (card, key) => {
   custom.whatIf.onSlotEdit({ stopPropagation(){} });
   called = null;
   await custom.whatIf.run();
-  check("and sent back exactly as configured after a pass through the editors",
-    called && called.data.dhw_windows === listSpec, called && called.data.dhw_windows);
+  check("and is unchanged, so not sent, after a pass through the editors",
+    called && !("dhw_windows" in called.data), called && called.data.dhw_windows);
+  custom.whatIf.onAddWindow({ stopPropagation(){} });
+  await custom.whatIf.run();
+  check("and is sent exactly as configured beside a new window",
+    called && called.data.dhw_windows === `${listSpec}, 06:00-08:00`, called && called.data.dhw_windows);
   // The Swedish editor names the same three sets.
   const sv = new Card();
   sv.setConfig({ type: "custom:heatpump-optimizer-card", what_if: true });
@@ -10484,15 +10663,16 @@ const slotHit = (card, key) => {
   learned._onCardClick({});
   check("an empty spec defers to the learned windows the plan runs on",
     learned.whatIf.draft().dhwWindows.length === 1);
-  // A flat spec keeps sending the flat string: nothing changes for a flat install.
+  // A changed flat spec is sent as a flat string.
   const flat = build((() => { const t = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
     t[DEFAULT_DHW].attributes.dhw_windows_spec = "06:00-08:30, 17:00-22:00"; return t; })(), { what_if: true });
   flat._hass = mkHass(flat._hass.states);
   flat._onCardClick({});
   called = null;
+  flat.whatIf.draft().dhwWindows[0].end = "09:00";
   await flat.whatIf.run();
-  check("a flat schedule is sent back flat",
-    called && called.data.dhw_windows === "06:00-08:30, 17:00-22:00", called && called.data.dhw_windows);
+  check("a flat schedule is sent flat",
+    called && called.data.dhw_windows === "06:00-09:00, 17:00-22:00", called && called.data.dhw_windows);
 }
 
 // --- #1416: the window day selector offers specific weekdays -----------------
@@ -10604,11 +10784,14 @@ const slotHit = (card, key) => {
     qed.whatIf.draft().quietWindows.length === 2);
 
   called = null;
+  qed.whatIf.draft().quietWindows[0].start = "23:00";
+  qed.whatIf.draft().quietWindows[1].end = "15:30";
+  qed.whatIf.draft().silentFraction = 0.9;
   await qed.whatIf.run();
-  check("simulating sends both quiet specs and the fraction",
-    called && called.data.quiet_silent_windows === "22:00-06:00" &&
-    called.data.quiet_off_windows === "14:00-15:00" &&
-    called.data.silent_mode_power_fraction === 0.8,
+  check("simulating sends both changed quiet specs and the changed fraction",
+    called && called.data.quiet_silent_windows === "23:00-06:00" &&
+    called.data.quiet_off_windows === "14:00-15:30" &&
+    called.data.silent_mode_power_fraction === 0.9,
     called && JSON.stringify(called.data));
 
   const offOnly = (() => {
@@ -10723,10 +10906,12 @@ const slotHit = (card, key) => {
     allGone.silent_mode_power_fraction === 0.8,
     JSON.stringify(allGone));
 
-  const emptyQ = build(slotStates, { what_if: true });
+  const emptyQ = build(quietStates, { what_if: true });
   emptyQ._hass = mkHass(emptyQ._hass.states);
   emptyQ._onCardClick({});
-  emptyQ.whatIf.draft().quietWindows = [];
+  while (emptyQ.whatIf.draft().quietWindows.length) {
+    emptyQ.whatIf.onRemoveQuietWindow({ stopPropagation(){}, currentTarget: { getAttribute: () => "0" } });
+  }
   called = null;
   await emptyQ.whatIf.onApplySlots({ stopPropagation(){} });
   check("an empty quiet schedule is sent explicitly, matching a Python empty-spec write",

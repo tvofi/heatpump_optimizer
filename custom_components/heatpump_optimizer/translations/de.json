@@ -3,22 +3,42 @@
     "step": {
       "user": {
         "title": "Einrichtung des Wärmepumpen-Optimierers",
-        "description": "Wähle eine Preisquelle und eine Wettervorhersage. Ein Tibber-Token ist nur erforderlich, wenn die Preise von Tibber kommen. Optionale Sensoren folgen auf dem nächsten Bildschirm. Dies ist experimentelle Software und ein privates Hobbyprojekt, bereitgestellt wie besehen und ohne jegliche Gewährleistung; jede Nutzung erfolgt ganz auf eigenes Risiko.",
+        "description": "Wähle eine Preisquelle und eine Wettervorhersage. Die nächste Seite fragt nach dem Tibber-Token oder dem Preissensor, danach folgen die optionalen Sensoren. Dies ist experimentelle Software und ein privates Hobbyprojekt, bereitgestellt wie besehen und ohne jegliche Gewährleistung; jede Nutzung erfolgt ganz auf eigenes Risiko.",
         "data": {
           "name": "Name für diese Integration",
           "price_source": "Quelle für den Strompreis",
-          "tibber_token": "Tibber-API-Token",
-          "price_entity": "Preissensor (Nord Pool oder ähnlich)",
           "weather_entity": "Wettervorhersage",
           "scenario_savings_enabled": "Optionale Szenario-Einsparung konfigurieren"
         },
         "data_description": {
           "name": "Der Titel dieses Eintrags unter Geräte & Dienste. Entitätsanzeigenamen verwenden den Titel dieses Eintrags (Standard Heat Pump Optimizer, angezeigt als Wärmepumpen-Optimierer); verwenden Sie für mehrere Einträge unterschiedliche Titel (Home Assistant hängt _2 an die Entitäts-IDs eines zweiten Eintrags an).",
           "price_source": "Tibber verwendet dein API-Token. Entität liest einen Preissensor aus Home Assistant, z. B. Nord Pool.",
-          "tibber_token": "Wird verwendet, um deine stündlichen Strompreise abzufragen. Erstelle eines unter developer.tibber.com. Unverändert lassen, solange es sich nicht geändert hat. Nicht erforderlich, wenn die Preisquelle eine Entität ist.",
-          "price_entity": "Erforderlich, wenn die Preisquelle eine Entität ist. Typische Attribute sind raw_today und raw_tomorrow.",
           "weather_entity": "Woher die Vorhersage für Außentemperatur, Wind und Regen stammt. Der Optimierer plant 24 Stunden voraus, daher ist eine Vorhersage erforderlich.",
           "scenario_savings_enabled": "Optional: Nach der Ersteinrichtung gegen ein kontrafaktisches Strompreisszenario vergleichen."
+        }
+      },
+      "price_tibber": {
+        "title": "Preise von Tibber",
+        "description": "Deine Strompreise werden mit einem API-Token von Tibber gelesen.",
+        "data": {
+          "tibber_token": "Tibber-API-Token",
+          "price_entity": "Preissensor (Nord Pool oder ähnlich)"
+        },
+        "data_description": {
+          "tibber_token": "Wird verwendet, um deine stündlichen Strompreise abzufragen. Erstelle eines unter developer.tibber.com. Unverändert lassen, solange es sich nicht geändert hat.",
+          "price_entity": "Gespeichert, aber ungenutzt, solange die Preise von Tibber kommen. Lass ihn stehen, um ihn zu behalten; leere das Feld, um ihn zu entfernen."
+        }
+      },
+      "price_sensor": {
+        "title": "Preissensor",
+        "description": "Deine Strompreise werden von einem Preissensor in Home Assistant gelesen.",
+        "data": {
+          "price_entity": "Preissensor (Nord Pool oder ähnlich)",
+          "tibber_token": "Tibber-API-Token"
+        },
+        "data_description": {
+          "price_entity": "Der Sensor mit den Preisen für heute und morgen. Typische Attribute sind raw_today und raw_tomorrow.",
+          "tibber_token": "Gespeichert, aber ungenutzt, solange die Preise von einem Sensor kommen. Lass es stehen, um es zu behalten; leere das Feld, um es zu entfernen."
         }
       },
       "scenario_savings": {
@@ -122,7 +142,8 @@
           "heat_pump_min_power": "Mindestleistung der Wärmepumpe (kW)",
           "optimization_interval": "Neu berechnen alle",
           "price_weight": "Wie stark niedrige Preise angestrebt werden",
-          "comfort_weight": "Wie streng die Temperatur gehalten wird"
+          "comfort_weight": "Wie streng die Temperatur gehalten wird",
+          "buffer_tank_volume": "Größe des Pufferspeichers"
         },
         "data_description": {
           "house_thermal_mass": "Wie viel Wärme Raumluft, Einrichtung und leichte Bausubstanz pro Grad speichern – etwa 0,02 kWh/°C pro m² beheizter Fläche bei einem Holzhaus, 0,05 oder mehr bei Stein. In einem Haus mit Fußbodenheizung werden der schwere Boden und der beheizte Estrich separat unter „Thermische Masse des Estrichs“ erfasst, daher beschreibt dieser Wert allein nicht das ganze Gebäude. In einem Heizkörperhaus mit einer Zone wird der schwere Boden stattdessen zu diesem Wert addiert, weil der Heizkreis selbst fast keine Wärme speichert.",
@@ -134,7 +155,8 @@
           "heat_pump_min_power": "Niedrigste elektrische Leistungsaufnahme, bei der die Wärmepumpe laufen kann, ohne zu takten.",
           "optimization_interval": "Wie oft der Plan anhand aktueller Preise und aktuellen Wetters neu berechnet wird. Häufiger reagiert schneller, verursacht aber mehr Rechenaufwand.",
           "price_weight": "Höher bedeutet, dass der Optimierer stärker versucht, das Heizen in günstige Stunden zu verlegen, auf Kosten größerer Temperaturschwankungen.",
-          "comfort_weight": "Das Gegengewicht zur obigen Einstellung und der wirksamste Regler, den du hast. Er wird gegen den von dir erlaubten Bereich gemessen, ein breiterer Bereich macht den Optimierer also mutiger. Etwa 5 lässt das Haus innerhalb deines erlaubten Bereichs frei schwanken und bringt die größten Einsparungen; 10 hält es spürbar näher am Ziel; 20 oder mehr verhält sich fast wie ein gewöhnlicher Thermostat."
+          "comfort_weight": "Das Gegengewicht zur obigen Einstellung und der wirksamste Regler, den du hast. Er wird gegen den von dir erlaubten Bereich gemessen, ein breiterer Bereich macht den Optimierer also mutiger. Etwa 5 lässt das Haus innerhalb deines erlaubten Bereichs frei schwanken und bringt die größten Einsparungen; 10 hält es spürbar näher am Ziel; 20 oder mehr verhält sich fast wie ein gewöhnlicher Thermostat.",
+          "buffer_tank_volume": "Liter. Der Speicher zwischen Wärmepumpe und Heizkreisen. Der Optimierer plant ihn erst dann als Speicher für günstige Wärme ein, wenn in den Optionen ein drosselndes Mischventil eingerichtet ist und der Speicher mindestens 100 Liter fasst; andernfalls legt das Volumen nur die Größe des Speichers im Modell fest."
         }
       },
       "zones": {
@@ -148,7 +170,6 @@
           "inter_zone_heat_transfer": "Wärmeübertragung zwischen den Zonen (kW/°C)",
           "radiator_power_fraction": "Wärmeanteil für Heizkörper",
           "upper_floor_area_ratio": "Flächenanteil Obergeschoss",
-          "buffer_tank_volume": "Größe des Pufferspeichers",
           "window_area": "Fensterfläche zur Sonne",
           "solar_orientation_factor": "Sonnenausrichtungsfaktor",
           "solar_heat_gain_coefficient": "Wie viel Sonnenlicht die Fenster durchlassen",
@@ -162,7 +183,6 @@
           "inter_zone_heat_transfer": "Wie viel Wärme zwischen den beiden Etagen wandert. Höhere Werte bedeuten, dass das Heizen einer Etage auch die andere erwärmt, typisch bei offenem Treppenhaus.",
           "radiator_power_fraction": "Nur für Zwei-Zonen-Systeme. 0 bedeutet, dass die gesamte Wärme in den Estrich geht, 1, dass sie vollständig an die Heizkörper geht. 0,4 bedeutet 40 Prozent an die Heizkörper.",
           "upper_floor_area_ratio": "Anteil der Gesamtfläche, der im Obergeschoss liegt. 0,5 bedeutet, dass beide Etagen gleich groß sind.",
-          "buffer_tank_volume": "Liter. Der Speicher zwischen Wärmepumpe und Heizkreisen. Der Optimierer plant ihn erst dann als Speicher für günstige Wärme ein, wenn in den Optionen ein drosselndes Mischventil eingerichtet ist und der Speicher mindestens 100 Liter fasst; andernfalls legt das Volumen nur die Größe des Speichers im Modell fest.",
           "window_area": "Quadratmeter Verglasung mit direkter Sonneneinstrahlung. Dient zur Vorhersage kostenloser Solarwärme.",
           "solar_orientation_factor": "Wie gut die Fenster im Tagesverlauf zur Sonne ausgerichtet sind. 1,0 passt zu überwiegend nach Süden gerichteter Verglasung; senke den Wert für Fenster nach Osten oder Westen, die nur einen Teil des Tages Sonne bekommen.",
           "solar_heat_gain_coefficient": "0,6 ist typisch für moderne Dreifachverglasung. Höher bedeutet mehr kostenlose Wärme an sonnigen Tagen.",
@@ -366,14 +386,8 @@
           "prefill_device": "Wärmepumpen-Gerät",
           "dhw_setpoint": "Höchste Ladetemperatur des Speichers",
           "dhw_min_temperature": "Benötigte Warmwassertemperatur",
-          "dhw_windows": "Wann du Warmwasser brauchst",
           "dhw_legionella_temperature": "Temperatur der Legionellenschaltung",
-          "dhw_legionella_interval_days": "Intervall der Legionellenschaltung",
-          "silent_mode_windows": "Eigener Nachtmodus-Zeitplan der Pumpe",
-          "silent_mode_power_fraction": "Im Flüstermodus beibehaltene Leistung",
           "heat_pump_max_power": "Maximale Leistung der Wärmepumpe (kW)",
-          "space_setpoint_unit": "Was diese Sollwert-Entität erwartet",
-          "mixing_valve_write_target_kind": "Was die Steuerentität erwartet",
           "compressor_freq_sensor": "Sensor der Ist-Frequenz (für die Steuerung empfohlen)",
           "outdoor_temp_entity": "Außentemperatursensor",
           "dhw_temp_entity": "Temperatursensor Warmwasserspeicher",
@@ -387,14 +401,8 @@
           "prefill_device": "Das eigene Gerät der Pumpe. Seine Entitäten werden anhand der veröffentlichten Definitionen dieser Integration oder, wo nichts veröffentlicht ist, anhand ihrer Namen den Einstellungen zugeordnet – nicht aus einer Auslesung deines Geräts –, prüfe die Vorschläge daher, bevor du sie übernimmst. Lass es leer, um die Einrichtung ohne Vorausfüllung fortzusetzen.",
           "dhw_setpoint": "Vorgeschlagen aus der Entität des Geräts für den Warmwasser-Sollwert, erkannt über eine veröffentlichte Definition oder über den Namen, mit dem Wert, den die Entität anzeigt. Prüfe den Wert zuerst.",
           "dhw_min_temperature": "Vorgeschlagen aus der Entität des Geräts für den sparsamen Warmwasser-Sollwert, erkannt über den Namen, mit dem Wert, den die Entität anzeigt. Prüfe den Wert.",
-          "dhw_windows": "Gelesen aus den Start- und Stopp-Registern des Warmwasser-Zeitplans der Pumpe (02C8H, 02C9H), jeweils Stunde mal 256 plus Minute, nur solange dieser Zeitplan einen Tag gesetzt hat. Das Speichern eines Warmwasser-Zeitfensters hier schaltet die Warmwasserplanung ein, wie auch auf der Seite Warmwasser.",
           "dhw_legionella_temperature": "Vorgeschlagen aus der Entität des Geräts für den Legionellen-Sollwert, erkannt über den Namen, mit dem Wert, den die Entität anzeigt. Prüfe den Wert zuerst.",
-          "dhw_legionella_interval_days": "Sieben Tage geteilt durch die Anzahl der im Legionellen-Zeitplan der Pumpe (02CAH) gesetzten Tage, abgerundet.",
-          "silent_mode_windows": "Gelesen aus den Start- und Ende-Registern des Nachtmodus der Pumpe (0206H, 0207H), jeweils Stunde mal 256 plus Minute.",
-          "silent_mode_power_fraction": "Der Anteil der maximalen elektrischen Leistung der Wärmepumpe, mit dem sie im Flüstermodus-Zeitplan noch läuft. 1.0 begrenzt nichts. Der Regler endet an derselben Untergrenze wie die gemessene Leistungsgrenze, sodass dies den Plan zwar beschneiden, das Haus aber nie ohne Wärme lassen kann.",
           "heat_pump_max_power": "Vorgeschlagen aus der Entität des Geräts für die Nennleistung, erkannt über den Namen und als kW Wärme gelesen, geteilt durch den geltenden Nenn-COP. Prüfe den Wert.",
-          "space_setpoint_unit": "Wird als Vorlauf vorgeschlagen, wenn das Register für den Regelmodus der Pumpe (100DH) auf Wassertemperaturregelung steht.",
-          "mixing_valve_write_target_kind": "Wird bei Wassertemperaturregelung als Vorlauf vorgeschlagen, nur wenn das dafür erforderliche Zwei-Zonen-Modell der Gebäudeseite konfiguriert ist.",
           "compressor_freq_sensor": "Der Sensor des Geräts für die Verdichterfrequenz, erkannt über den Namen, wird nur vorgeschlagen, solange dieser Platz leer ist. Prüfe, ob er die tatsächliche Frequenz anzeigt.",
           "outdoor_temp_entity": "Der Außenlufttemperatursensor der Wärmepumpe, wird nur vorgeschlagen, solange dieser Platz leer ist.",
           "dhw_temp_entity": "Der Temperatursensor des Warmwasserspeichers der Wärmepumpe, wird nur vorgeschlagen, solange dieser Platz leer ist.",
@@ -1180,7 +1188,7 @@
             "data_description": {
               "dhw_wood_coil_enabled": "Der Kaltwasserzulauf des Warmwasserspeichers führt durch eine Rohrschlange im Holz-Pufferspeicher, sodass das Nachfüllwasser vorgewärmt ankommt, wenn dieser Speicher heiß ist. Wirkt nur, wenn der Holzspeicher als eigener Speicher modelliert ist.",
               "external_heat_decay_minutes": "Wie lange erkannte Fremdwärme nach dem Abklingen des Hinweises weiter als Beitrag angenommen wird. Länger hält den Plan nach dem Herunterbrennen eines Feuers weiter zurück.",
-              "external_heat_detection_enabled": "Erkennt, wenn sich die Speicher erwärmen, während die Wärmepumpe nicht läuft. Solange das geschieht, wird geplantes elektrisches Warmwasser zurückgehalten – dafür zu bezahlen, Wasser zu erhitzen, das schon kostenlos erhitzt wird, wäre der teuerste mögliche Fehler.",
+              "external_heat_detection_enabled": "Erkennt, wenn sich die Speicher erwärmen, während ein Leistungsmesser oder Frequenzsensor die Wärmepumpe als ausgeschaltet zeigt, oder schneller, als die Wärmepumpe sie erwärmen könnte. Solange das geschieht, wird geplantes elektrisches Warmwasser zurückgehalten – dafür zu bezahlen, Wasser zu erhitzen, das schon kostenlos erhitzt wird, wäre der teuerste mögliche Fehler.",
               "external_heat_entity": "Wenn du einen Abgasthermostat oder einen Ofenschalter hast, verwende ihn. Ihm wird mehr vertraut als der automatischen Erkennung, in beide Richtungen – er kann sagen, dass ein Feuer brennt, und auch, dass keines brennt. Einem Schalter oder Helfer-Umschalter wird vertraut, bis du ihn änderst. Einem Abgasfühler, der eine Temperatur meldet, wird eine Stunde nach seiner letzten Meldung vertraut: Ein Fühler, der mit leerer Batterie heiß anzeigt, würde die Heizung sonst unbegrenzt zurückhalten.",
               "external_heat_min_rise": "Erhöhe den Wert, wenn der Normalbetrieb ihn auslöst. Ein verpasstes Feuer kostet einen unnötigen Heizzyklus; fälschlich eines anzunehmen kann dich ohne Warmwasser lassen.",
               "valve_outlet_temp_entity": "Temperatur des gemischten Vorlaufs, der das Ventil verlässt, das Holz- und Wärmepumpenwasser mischt. Zusammen mit den Speichersensoren sagt sie dem Plan, wie viel der Heizung ein Feuer gerade abdeckt, sodass die elektrische Heizung um genau diesen Anteil zurückfahren kann, statt ganz oder gar nicht. Ohne Zwei-Speicher-Modell kommt die Wärmepumpenseite dieser Mischung vom Temperaturfühler des Pufferspeichers: fehlt er, rechnet der Plan einem Feuer nichts an, außer der Warmwasserfühler eines Kombispeichers liefert einen Wert.",
@@ -1848,7 +1856,7 @@
           "after_save": "Nach dem Speichern"
         },
         "data_description": {
-          "dso_product": "Eine datierte Tabelle nur für Schweden. Die Auswahl eines Produkts schreibt Netzentgeltregeln und Felder für den Spitzentarif, die du weiterhin bearbeiten kannst, stellt das Netzentgelt auf „Zeitabhängige Regeln“ und schaltet den Spitzentarif ein. Prüfe sie anhand deiner Rechnung: Ein Produkt schreibt seine Werte auch nach seinem Enddatum weiter. Ein Produkt, das die Tabelle nicht kennt, schreibt nichts.",
+          "dso_product": "Eine datierte Tabelle nur für Schweden. Die Auswahl eines Produkts schreibt Netzentgeltregeln und Felder für den Spitzentarif, die du weiterhin bearbeiten kannst, stellt das Netzentgelt auf „Zeitabhängige Regeln“ und schaltet den Spitzentarif ein. Prüfe sie anhand deiner Rechnung: Die Werte eines Produkts bleiben auch nach seinem Enddatum stehen. Sie werden geschrieben, wenn du das Produkt auswählst, spätere Änderungen bleiben also erhalten. Um eine neuere Zeile desselben Produkts zu übernehmen, wähle Keine, speichere und wähle das Produkt erneut aus. Ein Produkt, das die Tabelle nicht kennt, schreibt nichts.",
           "grid_fee_mode": "Das Entgelt, das dein Netzbetreiber pro übertragener kWh aufschlägt. Der Tibber-Preis enthält es nicht, und ein Preissensor nur, wenn du es dort selbst eingerechnet hast, sodass der Plan mit dieser Konfiguration den gesamten Grenzpreis sieht. „Zeitabhängige Regeln“ verwendet den Zeitplan unten; „Live-Sensor“ folgt einer Entität.",
           "grid_fee_fixed": "Ein pauschales Entgelt, das in jeder Stunde zusätzlich zu den zeitabhängigen Regeln oder dem Wert des Live-Sensors aufgeschlagen wird. Es gilt nur, wenn Netzentgelt auf „Zeitabhängige Regeln“ oder „Live-Sensor“ steht; bei „Keine“ wird es ignoriert. Entnimm es deiner Netzrechnung.",
           "grid_fee_rules": "Eine Regel pro Zeile, zum Beispiel „Nov-Mar Mon-Fri 06:00-22:00 = 0.25“. Monats-, Wochentags- und Zeitteil sind jeweils optional; überlappende Regeln addieren sich, was einem Grundentgelt plus einem Hochlastzuschlag entspricht. Ein Komma zwischen Ziffern ist ein Dezimaltrenner, „0,25“ wird also als 0.25 gelesen und trennt nie eine Regel.",
@@ -2176,6 +2184,7 @@
       "dhw_windows_overlap_off": "Ein Warmwasser-Zeitfenster überlappt eine deiner Auszeiten. Die Wärmepumpe bleibt dann aus, das Wasser würde also nicht erwärmt. Ändere das Zeitfenster oder zuerst die Auszeit.",
       "freq_control_needs_number": "Steuern schreibt die Frequenz über eine Number-Entität. Wähle eine aus oder belasse den Modus auf Beobachten: Ein Frequenzsensor allein kann nur beobachtet werden.",
       "freq_control_needs_modulating": "Der Kompressor ist als Ein/Aus angegeben, oder seine geplanten Stufen sind auf das begrenzt, was ein Ein/Aus-Kompressor fahren kann; es gibt also keine Frequenz zu steuern. Belasse den Frequenzmodus auf Beobachten oder gib den Kompressor in den Einstellungen zu Haus und Heizsystem als modulierend an.",
+      "freq_min_not_below_max": "Die niedrigste Kompressorfrequenz muss unter der höchsten liegen. Gib den kleineren Wert als niedrigste ein: Bei leerem oder vertauschtem Bereich lernt die Frequenzkarte nichts.",
       "flow_meter_needs_probes": "Ein Wasserdurchflusssensor braucht beide Vor- und Rücklauftemperaturfühler der Wärmepumpe am selben Wasser. Lege sie auf der Wärmepumpen-Seite fest oder entferne den Durchflusssensor.",
       "cop_entity_needs_power": "Ein COP-Sensor braucht den Leistungsmesser der Wärmepumpe oder einen Wärmemengenzähler, um seine Werte zu gewichten. Lege einen fest oder entferne den COP-Sensor.",
       "house_flow_meter_needs_probes": "Ein Durchflusssensor des Hauskreises braucht beide Vor- und Rücklauftemperaturfühler des Hauskreises am selben Wasser. Lege sie fest oder entferne den Durchflusssensor des Hauskreises.",
@@ -3398,7 +3407,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Leistungsanteil im Flüstermodus",
-          "description": "Der Anteil der elektrischen Nennleistung, den die Wärmepumpe innerhalb eines Ruhezeitraums beibehält, 0,6 bis 1,0 (ein kleinerer Wert wird auf 0,6 angehoben); eine gemessene Flüstermodus-Obergrenze, sofern die Pumpe eine liefert, tritt an ihre Stelle. 1,0 begrenzt nichts."
+          "description": "Der Anteil der elektrischen Nennleistung, den die Wärmepumpe innerhalb eines Ruhezeitraums beibehält, 0,6 bis 1,0 (ein kleinerer Wert wird abgelehnt); eine gemessene Flüstermodus-Obergrenze, sofern die Pumpe eine liefert, tritt an ihre Stelle. 1,0 begrenzt nichts."
         },
         "entry_id": {
           "name": "Konfigurationseintrag",
@@ -3484,7 +3493,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Leistungsanteil im Flüstermodus",
-          "description": "Der Anteil der elektrischen Nennleistung, den die Wärmepumpe innerhalb eines Ruhezeitraums beibehält, 0,6 bis 1,0 (ein kleinerer Wert wird auf 0,6 angehoben); eine gemessene Flüstermodus-Obergrenze, sofern die Pumpe eine liefert, tritt an ihre Stelle. 1,0 begrenzt nichts; lassen Sie das Feld weg, um mit dem gespeicherten Anteil zu rechnen."
+          "description": "Der Anteil der elektrischen Nennleistung, den die Wärmepumpe innerhalb eines Ruhezeitraums beibehält, 0,6 bis 1,0 (ein kleinerer Wert wird abgelehnt); eine gemessene Flüstermodus-Obergrenze, sofern die Pumpe eine liefert, tritt an ihre Stelle. 1,0 begrenzt nichts; lassen Sie das Feld weg, um mit dem gespeicherten Anteil zu rechnen."
         }
       }
     },
@@ -3586,7 +3595,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Leistungsanteil im Flüstermodus",
-          "description": "Der Anteil der elektrischen Nennleistung, den die Wärmepumpe innerhalb eines Ruhezeitraums beibehält, 0,6 bis 1,0 (ein kleinerer Wert wird auf 0,6 angehoben); eine gemessene Flüstermodus-Obergrenze, sofern die Pumpe eine liefert, tritt an ihre Stelle. 1,0 begrenzt nichts, und ihn zu senden ersetzt einen gespeicherten kleineren Anteil; lassen Sie das Feld weg, um den gespeicherten zu behalten."
+          "description": "Der Anteil der elektrischen Nennleistung, den die Wärmepumpe innerhalb eines Ruhezeitraums beibehält, 0,6 bis 1,0 (ein kleinerer Wert wird abgelehnt); eine gemessene Flüstermodus-Obergrenze, sofern die Pumpe eine liefert, tritt an ihre Stelle. 1,0 begrenzt nichts, und ihn zu senden ersetzt einen gespeicherten kleineren Anteil; lassen Sie das Feld weg, um den gespeicherten zu behalten."
         },
         "dhw_setpoint": {
           "name": "Warmwasser-Sollwert",

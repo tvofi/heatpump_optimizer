@@ -13,7 +13,7 @@ const CARD_TAG = "heatpump-optimizer-card";
 const EDITOR_TAG = "heatpump-optimizer-card-editor";
 const PROCESS_CARD_TAG = "heatpump-optimizer-process-card";
 const PROCESS_EDITOR_TAG = "heatpump-optimizer-process-card-editor";
-const CARD_VERSION = "11.1.0";
+const CARD_VERSION = "11.2.0";
 
 // Home Assistant's default --primary-color (#03a9f4) is 2.63:1 on a white
 // card — too light for text or for white label text on a filled button.
@@ -722,6 +722,8 @@ const STRINGS = {
     "whatif.day_to": "to",
     "whatif.day_end_aria": "Heating day ends",
     "whatif.setback_hint": "Outside these hours the night setback applies.",
+    "whatif.day_empty":
+      "The saved day ends at hour 0, so no hour gets the day temperature. Choose 00:00 to end the day at midnight.",
     "whatif.dhw_windows": "Hot water windows",
     "whatif.window_start_aria": "Window {n} start",
     "whatif.window_end_aria": "Window {n} end",
@@ -778,14 +780,14 @@ const STRINGS = {
       "{setpoint}&nbsp;°C setpoint, so the tank has room to work in " +
       "instead of chasing its target.",
     "whatif.clamped_warning":
-      "Your saved minimum of {a}&nbsp;°C is above that limit, so the " +
-      "slider shows {b}&nbsp;°C. Saving will store the lower value.",
+      "A minimum of {a}&nbsp;°C is above that limit, so the slider shows {b}&nbsp;°C. The saved value changes only if you move the slider.",
     "whatif.clamped_draft": "The minimum you chose, {a}&nbsp;°C, is above that limit, so the slider shows {b}&nbsp;°C.",
     "whatif.confirm_overwrite": "Confirm: overwrite my schedule",
     "whatif.confirm_hint":
-      "This replaces your configured heating hours, hot water windows and " +
-      "temperatures, and reloads the integration. Press again to confirm.",
+      "This replaces your configured schedule and temperatures where you changed them, and reloads the integration. Press again to confirm.",
     "whatif.saving": "Saving…",
+    "whatif.nothing_changed":
+      "You have changed nothing here, so there is nothing to save.",
     "whatif.saved_result":
       "Saved. The optimizer is reloading and will plan against the new " +
       "schedule.",
@@ -1837,6 +1839,8 @@ const STRINGS = {
     "whatif.day_to": "till",
     "whatif.day_end_aria": "Värmedagen slutar",
     "whatif.setback_hint": "Utanför dessa tider gäller nattsänkningen.",
+    "whatif.day_empty":
+      "Den sparade dagen slutar vid timme 0, så ingen timme får dagtemperaturen. Välj 00:00 för att avsluta dagen vid midnatt.",
     "whatif.dhw_windows": "Varmvattenfönster",
     "whatif.window_start_aria": "Fönster {n} start",
     "whatif.window_end_aria": "Fönster {n} slut",
@@ -1894,15 +1898,14 @@ const STRINGS = {
       "börvärdet {setpoint}&nbsp;°C, så att tanken har utrymme att " +
       "arbeta i i stället för att jaga sitt mål.",
     "whatif.clamped_warning":
-      "Ditt sparade minimum på {a}&nbsp;°C ligger över den gränsen, så " +
-      "reglaget visar {b}&nbsp;°C. Vid sparning lagras det lägre värdet.",
+      "Ett minimum på {a}&nbsp;°C ligger över den gränsen, så reglaget visar {b}&nbsp;°C. Det sparade värdet ändras bara om du flyttar reglaget.",
     "whatif.clamped_draft": "Minimumet du valde, {a}&nbsp;°C, ligger över den gränsen, så reglaget visar {b}&nbsp;°C.",
     "whatif.confirm_overwrite": "Bekräfta: skriv över mitt schema",
     "whatif.confirm_hint":
-      "Detta ersätter dina konfigurerade värmetider, varmvattenfönster " +
-      "och temperaturer, och laddar om integrationen. Tryck igen för att " +
-      "bekräfta.",
+      "Detta ersätter ditt konfigurerade schema och dina temperaturer där du ändrat dem, och laddar om integrationen. Tryck igen för att bekräfta.",
     "whatif.saving": "Sparar…",
+    "whatif.nothing_changed":
+      "Du har inte ändrat något här, så det finns inget att spara.",
     "whatif.saved_result":
       "Sparat. Optimeraren laddar om och kommer att planera efter det " +
       "nya schemat.",
@@ -2878,6 +2881,8 @@ const STRINGS = {
     "whatif.day_to": "bis",
     "whatif.day_end_aria": "Heiztag endet",
     "whatif.setback_hint": "Außerhalb dieser Zeiten gilt die Nachtabsenkung.",
+    "whatif.day_empty":
+      "Der gespeicherte Tag endet bei Stunde 0, daher gilt die Tagestemperatur in keiner Stunde. Wähle 00:00, damit der Tag um Mitternacht endet.",
     "whatif.dhw_windows": "Warmwasser-Zeitfenster",
     "whatif.window_start_aria": "Beginn Zeitfenster {n}",
     "whatif.window_end_aria": "Ende Zeitfenster {n}",
@@ -2920,11 +2925,15 @@ const STRINGS = {
     "whatif.dhw_min_aria": "Mindesttemperatur Warmwasser",
     "whatif.cap_no_setpoint": "Begrenzt auf {t}&nbsp;°C, weit genug unter dem Warmwasser-Sollwert, damit der Speicher Spielraum hat.",
     "whatif.cap_with_setpoint": "Begrenzt auf {t}&nbsp;°C: ein Band von {band}&nbsp;°C unter dem Sollwert von {setpoint}&nbsp;°C, damit der Speicher Spielraum hat, statt seinem Ziel hinterherzujagen.",
-    "whatif.clamped_warning": "Dein gespeichertes Minimum von {a}&nbsp;°C liegt über dieser Grenze, daher zeigt der Regler {b}&nbsp;°C. Beim Speichern wird der niedrigere Wert übernommen.",
+    "whatif.clamped_warning":
+      "Ein Minimum von {a}&nbsp;°C liegt über dieser Grenze, daher zeigt der Regler {b}&nbsp;°C. Der gespeicherte Wert ändert sich nur, wenn du den Regler bewegst.",
     "whatif.clamped_draft": "Das von dir gewählte Minimum von {a}&nbsp;°C liegt über dieser Grenze, daher zeigt der Regler {b}&nbsp;°C.",
     "whatif.confirm_overwrite": "Bestätigen: Zeitplan überschreiben",
-    "whatif.confirm_hint": "Dies ersetzt deine konfigurierten Heizzeiten, Warmwasser-Zeitfenster und Temperaturen und lädt die Integration neu. Zum Bestätigen erneut drücken.",
+    "whatif.confirm_hint":
+      "Dies ersetzt deinen konfigurierten Zeitplan und deine Temperaturen dort, wo du sie geändert hast, und lädt die Integration neu. Zum Bestätigen erneut drücken.",
     "whatif.saving": "Wird gespeichert …",
+    "whatif.nothing_changed":
+      "Du hast hier nichts geändert, es gibt also nichts zu speichern.",
     "whatif.saved_result": "Gespeichert. Der Optimierer lädt neu und plant nach dem neuen Zeitplan.",
     "whatif.simulating": "Kosten werden berechnet …",
     "whatif.same_cost": "<b>Etwa gleiche Kosten</b> wie der aktuelle Plan, {basis}.",
@@ -3787,6 +3796,8 @@ const STRINGS = {
     "whatif.day_to": "asti",
     "whatif.day_end_aria": "Lämmityspäivä päättyy",
     "whatif.setback_hint": "Näiden tuntien ulkopuolella käytetään yöpudotusta.",
+    "whatif.day_empty":
+      "Tallennettu päivä päättyy tuntiin 0, joten päivälämpötila ei ole käytössä minään tuntina. Valitse 00:00, jos päivän pitää päättyä keskiyöllä.",
     "whatif.dhw_windows": "Käyttövesijaksot",
     "whatif.window_start_aria": "Jakso {n} alkaa",
     "whatif.window_end_aria": "Jakso {n} päättyy",
@@ -3829,11 +3840,15 @@ const STRINGS = {
     "whatif.dhw_min_aria": "Käyttöveden vähimmäislämpötila",
     "whatif.cap_no_setpoint": "Rajattu arvoon {t}&nbsp;°C, riittävän kauas käyttöveden asetusarvon alapuolelle, jotta varaajalle jää toimintakaista.",
     "whatif.cap_with_setpoint": "Rajattu arvoon {t}&nbsp;°C: {band}&nbsp;°C:n kaista asetusarvon {setpoint}&nbsp;°C alapuolella, jotta varaajalla on liikkumavaraa sen sijaan, että se jahtaisi tavoitettaan.",
-    "whatif.clamped_warning": "Tallennettu vähimmäisarvosi {a}&nbsp;°C on tuon rajan yläpuolella, joten liukusäädin näyttää {b}&nbsp;°C. Tallennus tallentaa pienemmän arvon.",
+    "whatif.clamped_warning":
+      "Vähimmäislämpötila {a}&nbsp;°C ylittää tämän rajan, joten säädin näyttää {b}&nbsp;°C. Tallennettu arvo muuttuu vain, jos siirrät säädintä.",
     "whatif.clamped_draft": "Valitsemasi vähimmäisarvo {a}&nbsp;°C on tuon rajan yläpuolella, joten liukusäädin näyttää {b}&nbsp;°C.",
     "whatif.confirm_overwrite": "Vahvista: korvaa aikatauluni",
-    "whatif.confirm_hint": "Tämä korvaa määrittämäsi lämmitystunnit, käyttövesijaksot ja lämpötilat ja lataa integraation uudelleen. Vahvista painamalla uudelleen.",
+    "whatif.confirm_hint":
+      "Tämä korvaa määritetyn aikataulun ja lämpötilat niiltä osin kuin muutit niitä ja lataa integraation uudelleen. Vahvista painamalla uudelleen.",
     "whatif.saving": "Tallennetaan…",
+    "whatif.nothing_changed":
+      "Et ole muuttanut täällä mitään, joten tallennettavaa ei ole.",
     "whatif.saved_result": "Tallennettu. Optimoija latautuu uudelleen ja suunnittelee uuden aikataulun mukaan.",
     "whatif.simulating": "Lasketaan, mitä se maksaisi…",
     "whatif.same_cost": "<b>Suunnilleen sama kustannus</b> kuin nykyisessä suunnitelmassa, {basis}.",
@@ -4689,6 +4704,8 @@ const STRINGS = {
     "whatif.day_to": "til",
     "whatif.day_end_aria": "Oppvarmingsdagen slutter",
     "whatif.setback_hint": "Utenfor disse tidene gjelder nattsenkingen.",
+    "whatif.day_empty":
+      "Den lagrede dagen slutter ved time 0, så ingen time får dagtemperaturen. Velg 00:00 for å avslutte dagen ved midnatt.",
     "whatif.dhw_windows": "Varmtvannsvinduer",
     "whatif.window_start_aria": "Vindu {n} start",
     "whatif.window_end_aria": "Vindu {n} slutt",
@@ -4731,11 +4748,15 @@ const STRINGS = {
     "whatif.dhw_min_aria": "Minimum varmtvannstemperatur",
     "whatif.cap_no_setpoint": "Begrenset til {t}&nbsp;°C, langt nok under settpunktet for varmtvann til at beholderen får et bånd å arbeide i.",
     "whatif.cap_with_setpoint": "Begrenset til {t}&nbsp;°C: et bånd på {band}&nbsp;°C under settpunktet på {setpoint}&nbsp;°C, slik at beholderen har rom å arbeide i i stedet for å jage målet sitt.",
-    "whatif.clamped_warning": "Det lagrede minimumet ditt på {a}&nbsp;°C ligger over denne grensen, så glidebryteren viser {b}&nbsp;°C. Ved lagring lagres den lavere verdien.",
+    "whatif.clamped_warning":
+      "Et minimum på {a}&nbsp;°C ligger over den grensen, så glidebryteren viser {b}&nbsp;°C. Den lagrede verdien endres bare hvis du flytter glidebryteren.",
     "whatif.clamped_draft": "Minimumet du valgte, {a}&nbsp;°C, ligger over denne grensen, så glidebryteren viser {b}&nbsp;°C.",
     "whatif.confirm_overwrite": "Bekreft: overskriv timeplanen min",
-    "whatif.confirm_hint": "Dette erstatter de konfigurerte oppvarmingstidene, varmtvannsvinduene og temperaturene dine, og laster integrasjonen på nytt. Trykk igjen for å bekrefte.",
+    "whatif.confirm_hint":
+      "Dette erstatter den konfigurerte tidsplanen og temperaturene der du har endret dem, og laster integrasjonen på nytt. Trykk igjen for å bekrefte.",
     "whatif.saving": "Lagrer…",
+    "whatif.nothing_changed":
+      "Du har ikke endret noe her, så det er ingenting å lagre.",
     "whatif.saved_result": "Lagret. Optimalisereren laster på nytt og vil planlegge etter den nye timeplanen.",
     "whatif.simulating": "Regner ut hva det ville kostet…",
     "whatif.same_cost": "<b>Omtrent samme kostnad</b> som gjeldende plan, {basis}.",
@@ -5591,6 +5612,8 @@ const STRINGS = {
     "whatif.day_to": "til",
     "whatif.day_end_aria": "Opvarmningsdagen slutter",
     "whatif.setback_hint": "Uden for disse timer gælder natsænkning.",
+    "whatif.day_empty":
+      "Den gemte dag slutter ved time 0, så ingen time får dagtemperaturen. Vælg 00:00 for at afslutte dagen ved midnat.",
     "whatif.dhw_windows": "Vinduer for varmt brugsvand",
     "whatif.window_start_aria": "Vindue {n} start",
     "whatif.window_end_aria": "Vindue {n} slut",
@@ -5633,11 +5656,15 @@ const STRINGS = {
     "whatif.dhw_min_aria": "Minimumstemperatur for varmt brugsvand",
     "whatif.cap_no_setpoint": "Begrænset til {t}&nbsp;°C, langt nok under setpunktet for varmt brugsvand til, at beholderen har et bånd at arbejde i.",
     "whatif.cap_with_setpoint": "Begrænset til {t}&nbsp;°C: et bånd på {band}&nbsp;°C under setpunktet på {setpoint}&nbsp;°C, så beholderen har plads at arbejde i i stedet for at jage sit mål.",
-    "whatif.clamped_warning": "Dit gemte minimum på {a}&nbsp;°C ligger over denne grænse, så skyderen viser {b}&nbsp;°C. Gemning lagrer den lavere værdi.",
+    "whatif.clamped_warning":
+      "Et minimum på {a}&nbsp;°C ligger over den grænse, så skyderen viser {b}&nbsp;°C. Den gemte værdi ændres kun, hvis du flytter skyderen.",
     "whatif.clamped_draft": "Det minimum, du valgte, {a}&nbsp;°C, ligger over denne grænse, så skyderen viser {b}&nbsp;°C.",
     "whatif.confirm_overwrite": "Bekræft: overskriv min tidsplan",
-    "whatif.confirm_hint": "Dette erstatter dine konfigurerede opvarmningstimer, vinduer for varmt brugsvand og temperaturer og genindlæser integrationen. Tryk igen for at bekræfte.",
+    "whatif.confirm_hint":
+      "Dette erstatter din konfigurerede tidsplan og dine temperaturer dér, hvor du har ændret dem, og genindlæser integrationen. Tryk igen for at bekræfte.",
     "whatif.saving": "Gemmer…",
+    "whatif.nothing_changed":
+      "Du har ikke ændret noget her, så der er intet at gemme.",
     "whatif.saved_result": "Gemt. Optimeringen genindlæses og planlægger efter den nye tidsplan.",
     "whatif.simulating": "Regner ud, hvad det ville koste…",
     "whatif.same_cost": "<b>Omtrent samme omkostning</b> som den nuværende plan, {basis}.",
@@ -17570,6 +17597,8 @@ class WhatIfPanel {
     this.host = host;
     // The values the editor is showing; null until first asked for (`draft`).
     this.values = null;
+    // What those fields held when they were filled in (`changes`).
+    this.base = null;
     // The sliders' one shared debounce timer (see `attach`).
     this.timer = null;
     // The save confirmation: armed by the first press, lapses on its own.
@@ -17634,23 +17663,23 @@ class WhatIfPanel {
    */
   html() {
     if (!this.host.config.what_if) return "";
+    this.follow();
     const draft = this.draft();
     const windows = draft.dhwWindows;
     const noDhw = this.host.plan.hotWaterAbsent();
     const setpoint = this.host.plan.attr("dhw_setpoint", null);
     const ceiling = this.dhwMinCeiling();
-    // Re-clamp on every render rather than only when the draft is seeded: the
-    // setpoint is configurable and may have moved since, and a slider whose
-    // maximum was computed against a stale setpoint is precisely the bug this
-    // item warns about. Silently reducing someone's hot water minimum deserves
-    // saying so out loud. `clamped` is a draft lowered here; `saved` is judged
-    // on its own, because `currentDhwMin` seeds the draft already clamped.
+    // An edited minimum is re-clamped on every render, as the setpoint may have
+    // moved since; `follow` re-reads an untouched one. Either is said out loud:
+    // `lowered` is the user's own minimum brought down to the slider's limit,
+    // `heldBack` the stored one, which stays stored until the slider is moved.
     const saved = this.host.plan.attr("dhw_min_temperature", null);
-    let clamped = null;
+    let lowered = null;
     if (draft.dhwMin > ceiling) {
-      clamped = draft.dhwMin;
+      lowered = draft.dhwMin;
       draft.dhwMin = ceiling;
     }
+    const heldBack = saved > ceiling && draft.dhwMin === this.base.dhwMin;
     const windowHours = this.host.plan.attr(
       "manual_plan_window_hours",
       MANUAL_PLAN_WINDOW_FALLBACK_H
@@ -17677,10 +17706,11 @@ class WhatIfPanel {
             <label class="wi-field">
               <span>${esc(L("whatif.day_to"))}</span>
               <input type="time" class="wi-day-end" step="3600"
-                value="${hhmm(draft.dayEnd)}" aria-label="${esc(
+                value="${draft.dayEnd ? hhmm(draft.dayEnd % 24) : ""}" aria-label="${esc(
                   L("whatif.day_end_aria")
                 )}">
-            </label>
+            </label>${draft.dayEnd ? "" : `
+            <div class="wi-hint wi-warn wi-day-empty">${L("whatif.day_empty")}</div>`}
             <div class="wi-hint">${L("whatif.setback_hint")}</div>
           </div>
 
@@ -17773,9 +17803,9 @@ class WhatIfPanel {
             }
           </div>
           ${
-            saved > ceiling || clamped
-              ? `<div class="wi-hint wi-warn">${L(saved > ceiling ? "whatif.clamped_warning" : "whatif.clamped_draft", {
-                  a: fmtTemp(saved > ceiling ? saved : clamped),
+            heldBack || lowered
+              ? `<div class="wi-hint wi-warn">${L(heldBack ? "whatif.clamped_warning" : "whatif.clamped_draft", {
+                  a: fmtTemp(heldBack ? saved : lowered),
                   b: fmtTemp(draft.dhwMin),
                 })}</div>`
               : ""
@@ -17792,20 +17822,69 @@ class WhatIfPanel {
    */
   draft() {
     if (!this.values) {
-      this.values = {
-        comfort: this.currentComfortTemp(),
-        dhwMin: this.currentDhwMin(),
-        dayStart: this.host.plan.attr("day_start_hour", 7),
-        dayEnd: this.host.plan.attr("day_end_hour", 22),
-        // None on an install without hot water, so the save's and the
-        // simulation's window checks judge no window the panel does not show.
-        dhwWindows: this.host.plan.hotWaterAbsent() ? [] : this.currentDhwWindows(),
-        quietWindows: this.currentQuietWindows(),
-        silentFraction: this.currentSilentFraction(),
-        woodSlots: [],
-      };
+      this.values = this.stored();
+      this.base = this.stored();
     }
     return this.values;
+  }
+
+  /** The stored settings, as the editors show them. */
+  stored() {
+    return {
+      comfort: this.currentComfortTemp(),
+      dhwMin: this.currentDhwMin(),
+      dayStart: this.host.plan.attr("day_start_hour", 7),
+      dayEnd: this.host.plan.attr("day_end_hour", 22),
+      // None on an install without hot water, so the save's and the
+      // simulation's window checks judge no window the panel does not show.
+      dhwWindows: this.host.plan.hotWaterAbsent() ? [] : this.currentDhwWindows(),
+      quietWindows: this.currentQuietWindows(),
+      silentFraction: this.currentSilentFraction(),
+      woodSlots: [],
+    };
+  }
+
+  /** Let every field the user has not changed show what is stored now. It is
+   * not sent, so a stale one would show a setting the house does not run on. */
+  follow() {
+    const draft = this.draft();
+    const now = this.stored();
+    const base = this.stored();
+    for (const key of Object.keys(now)) {
+      if (JSON.stringify(draft[key]) !== JSON.stringify(this.base[key])) continue;
+      draft[key] = now[key];
+      this.base[key] = base[key];
+    }
+  }
+
+  /** Every setting of a draft, as the services name it. */
+  fields(values) {
+    return {
+      day_start_hour: values.dayStart,
+      day_end_hour: values.dayEnd,
+      comfort_temp_day: values.comfort,
+      ...this.hotWaterFields(values),
+      ...quietServiceFields(values),
+    };
+  }
+
+  /** The settings the user has changed. Both services keep the stored value of
+   * a field that is absent, and may refuse a stored one that is sent back. */
+  changes() {
+    const now = this.fields(this.draft());
+    const was = this.fields(this.base);
+    const out = Object.fromEntries(
+      Object.entries(now).filter(([key, value]) => value !== was[key])
+    );
+    // The integration publishes the fraction beside a quiet row only, so the
+    // first silent row is sent with the fraction shown beside it.
+    if (
+      out.quiet_silent_windows &&
+      this.host.plan.attr("silent_mode_power_fraction", null) === null
+    ) {
+      out.silent_mode_power_fraction = now.silent_mode_power_fraction;
+    }
+    return out;
   }
 
   woodSectionHtml() {
@@ -18127,7 +18206,9 @@ class WhatIfPanel {
     const dayStart = root.querySelector(".wi-day-start");
     const dayEnd = root.querySelector(".wi-day-end");
     if (dayStart) draft.dayStart = hourOf(dayStart.value, draft.dayStart);
-    if (dayEnd) draft.dayEnd = hourOf(dayEnd.value, draft.dayEnd);
+    // 00:00 ends the day. A stored 0 is shown as an empty field, which is no time.
+    const end = dayEnd ? hourOf(dayEnd.value, null) : null;
+    if (end !== null) draft.dayEnd = end || 24;
 
     draft.dhwWindows = [...root.querySelectorAll(".wi-window")].map((row) => ({
       days: (row.querySelector(".wi-win-days") || {}).value || "daily",
@@ -18145,8 +18226,9 @@ class WhatIfPanel {
             : "silent",
       })
     );
+    // On the slider's own edit only: it rounds a stored fraction to its step.
     const fracEl = root.querySelector(".wi-quiet-frac");
-    if (fracEl) {
+    if (fracEl && ev && ev.currentTarget === fracEl) {
       const frac = Number(fracEl.value);
       if (Number.isFinite(frac)) draft.silentFraction = frac;
     }
@@ -18162,19 +18244,7 @@ class WhatIfPanel {
 
   /** A comparable summary of the draft, for spotting real edits. */
   draftSignature() {
-    const d = this.draft();
-    const windowSig = (w) => `${w.days || "daily"} ${windowRange(w)}`;
-    return JSON.stringify([
-      d.comfort,
-      d.dhwMin,
-      d.dayStart,
-      d.dayEnd,
-      d.dhwWindows.map(windowSig),
-      (d.quietWindows || []).map(
-        (w) => `${windowSig(w)} ${w.action || "silent"}`
-      ),
-      d.silentFraction,
-    ]);
+    return JSON.stringify(this.fields(this.draft()));
   }
 
   onAddWindow(ev) {
@@ -18277,9 +18347,19 @@ class WhatIfPanel {
       out.textContent = quietOverlapText(clash);
       return;
     }
-    if (draft.dayStart === draft.dayEnd) {
+    const changes = this.changes();
+    if (
+      ("day_start_hour" in changes || "day_end_hour" in changes) &&
+      draft.dayStart === draft.dayEnd
+    ) {
       out.className = "wi-result dearer";
       out.textContent = L("errors.day_start_equals_end");
+      return;
+    }
+    if (!Object.keys(changes).length) {
+      this.cancelPendingSave();
+      out.className = "wi-result";
+      out.textContent = L("whatif.nothing_changed");
       return;
     }
 
@@ -18302,12 +18382,8 @@ class WhatIfPanel {
     button.disabled = true;
     try {
       await this.host.hass.callService("heatpump_optimizer", "apply_schedule", {
-        day_start_hour: draft.dayStart,
-        day_end_hour: draft.dayEnd,
-        ...this.hotWaterFields(draft),
-        ...quietServiceFields(draft),
-        comfort_temp_day: draft.comfort,
-        target_temperature: draft.comfort,
+        ...changes,
+        ...("comfort_temp_day" in changes && { target_temperature: changes.comfort_temp_day }),
       });
       out.className = "wi-result cheaper";
       out.textContent = L("whatif.saved_result");
@@ -18356,16 +18432,9 @@ class WhatIfPanel {
 
   /** Everything the draft changes, as service call arguments. */
   overrides() {
-    const draft = this.draft();
-    const out = {
-      target_temp: draft.comfort,
-      comfort_temp_day: draft.comfort,
-      day_start_hour: draft.dayStart,
-      day_end_hour: draft.dayEnd,
-      ...this.hotWaterFields(draft),
-      ...quietServiceFields(draft),
-    };
-    const slots = (draft.woodSlots || []).filter(
+    const out = this.changes();
+    if ("comfort_temp_day" in out) out.target_temp = out.comfort_temp_day;
+    const slots = (this.draft().woodSlots || []).filter(
       (s) => s.liters > 0 && s.start && s.end
     );
     if (slots.length) {

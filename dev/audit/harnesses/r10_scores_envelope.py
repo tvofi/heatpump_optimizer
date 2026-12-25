@@ -136,7 +136,11 @@ def publish(coord, params, scale, ratio, samples):
     coord._apply_house_heat_loss_scale(scale)
     # Through the learner's own adoption: a copy-on-write head publishes a new
     # snapshot there, so an edit of ``params`` would reach no reader.
-    coord._apply_lower_floor_loss_ratio(ratio)
+    if hasattr(coord, "_splits"):
+        from harness import set_lower_split
+        set_lower_split(coord, ratio)
+    else:
+        coord._apply_lower_floor_loss_ratio(ratio)
     coord._house_heat_loss_samples = samples
     view = coord._scores_view
     if "advice" in inspect.signature(view).parameters:

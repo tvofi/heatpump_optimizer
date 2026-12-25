@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_reanchor_heat_loss GUARD_OFF 990ffaa6",
+  "killed_by": "tests/features_cycle.py",
+  "old": "    if new is None:  # below the gate, or a store with no anchor, which the caller adopts on its next save",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # below the gate, or a store with no anchor, which the caller adopts on its next save`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1. Run with only the leading batch sections of that script."
+}

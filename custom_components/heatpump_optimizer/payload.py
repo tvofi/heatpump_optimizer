@@ -797,7 +797,6 @@ class DhwForecastStep(TypedDict, total=False):
 
 
 class SpacePlan(TypedDict, total=False):
-    forecast: list[SpaceForecastStep]
     slots: list[PlanSlot]
     total_energy_kwh: float
     total_cost: float
@@ -807,11 +806,40 @@ class SpacePlan(TypedDict, total=False):
 
 
 class DhwPlan(TypedDict, total=False):
-    forecast: list[DhwForecastStep]
     slots: list[PlanSlot]
     total_energy_kwh: float
     total_cost: float
     active_now: bool
+
+
+class PlanHorizon(TypedDict, total=False):
+    """The planned steps, once: a column per series; ``plan_rows`` projects the published rows."""
+
+    t: list[str]
+    price: list[float | None]
+    price_known: list[bool]
+    outdoor: list[float | None]
+    space_power: list[float | None]
+    dhw_power: list[float | None]
+    setpoint: list[float]
+    room: list[float | None]
+    upper: list[float | None]
+    lower: list[float | None]
+    solar_gain: list[float]
+    displace: list[float]
+    heat_pump_on: list[bool]
+    dhw_temp: list[float | None]
+    dhw_temp_lo: list[float | None]
+    dhw_temp_hi: list[float | None]
+    space_reason: list[str | None]
+    dhw_reason: list[str | None]
+    pv_surplus: list[float | None]
+    space_heat_price: list[float | None]
+    dhw_heat_price: list[float | None]
+    #: How many steps every scheduled series covers: the ``schedule`` rows' count.
+    schedule_steps: int
+    #: The hybrid second source's one cost per kWh of heat, when configured and priced.
+    heat_source_price: float | None
 
 
 class PlanViews(TypedDict, total=False):
@@ -1132,14 +1160,13 @@ class SolvedSlice(TypedDict, total=False):
     solve_time_ms: float
     dhw_heating_cost: float
     dhw_heating_active: bool
-    dhw_schedule: list[DhwScheduleStep]
     predictive_info: dict[str, object]
     projected_peak_kw: float
     projected_peak_cost: float
     compressor_starts: int
     pv_self_consumed_kwh: float
     plan_price_known: list[bool]
-    schedule: list[ScheduleStep]
+    horizon: PlanHorizon
     space_plan: SpacePlan
     dhw_plan: DhwPlan
     why_now: WhyNow

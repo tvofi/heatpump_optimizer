@@ -3,22 +3,42 @@
     "step": {
       "user": {
         "title": "Heat Pump Optimizer setup",
-        "description": "Choose a price source and a weather forecast. A Tibber token is required only when prices come from Tibber. Optional sensors come on the next screen. This is experimental software and a personal hobby project, provided as is with no warranty of any kind; any use is entirely at your own risk.",
+        "description": "Choose a price source and a weather forecast. The next page asks for the Tibber token or the price sensor, and the optional sensors come after that. This is experimental software and a personal hobby project, provided as is with no warranty of any kind; any use is entirely at your own risk.",
         "data": {
           "name": "Name for this integration",
           "price_source": "Electricity price source",
-          "tibber_token": "Tibber API token",
-          "price_entity": "Price sensor (Nord Pool or similar)",
           "weather_entity": "Weather forecast",
           "scenario_savings_enabled": "Configure optional scenario savings"
         },
         "data_description": {
           "name": "The title of this entry under Devices & services. Entity display names use this entry's title (default Heat Pump Optimizer); use distinct titles when adding multiple entries (Home Assistant appends _2 to a second entry's entity IDs).",
           "price_source": "Tibber uses your API token. Entity reads a Home Assistant price sensor such as Nord Pool.",
-          "tibber_token": "Used to read your hourly electricity prices. Create one at developer.tibber.com. Leave as-is unless it has changed. Not required when the price source is an entity.",
-          "price_entity": "Required when the price source is an entity. Typical attributes are raw_today and raw_tomorrow.",
           "weather_entity": "Where the outdoor temperature, wind and rain forecast comes from. The optimizer plans 24 hours ahead, so a forecast is required.",
           "scenario_savings_enabled": "Optional: compare against a counterfactual electricity price scenario after initial setup."
+        }
+      },
+      "price_tibber": {
+        "title": "Tibber prices",
+        "description": "Your electricity prices are read from Tibber with an API token.",
+        "data": {
+          "tibber_token": "Tibber API token",
+          "price_entity": "Price sensor (Nord Pool or similar)"
+        },
+        "data_description": {
+          "tibber_token": "Used to read your hourly electricity prices. Create one at developer.tibber.com. Leave as-is unless it has changed.",
+          "price_entity": "Stored, but not used while prices come from Tibber. Leave it to keep it for later; clearing it removes it."
+        }
+      },
+      "price_sensor": {
+        "title": "Price sensor",
+        "description": "Your electricity prices are read from a price sensor in Home Assistant.",
+        "data": {
+          "price_entity": "Price sensor (Nord Pool or similar)",
+          "tibber_token": "Tibber API token"
+        },
+        "data_description": {
+          "price_entity": "The sensor with today's and tomorrow's prices. Typical attributes are raw_today and raw_tomorrow.",
+          "tibber_token": "Stored, but not used while prices come from a sensor. Leave it to keep it for later; clearing it removes it."
         }
       },
       "scenario_savings": {
@@ -122,7 +142,8 @@
           "heat_pump_min_power": "Heat pump min power (kW)",
           "optimization_interval": "Recalculate every",
           "price_weight": "How hard to chase low prices",
-          "comfort_weight": "How strictly to hold the temperature"
+          "comfort_weight": "How strictly to hold the temperature",
+          "buffer_tank_volume": "Buffer tank size"
         },
         "data_description": {
           "house_thermal_mass": "How much heat the room air, furnishings and light fabric store per degree — roughly 0.02 kWh/°C per m² of heated area for a timber house, 0.05 or more for stone. In a floor-heated house the heavy floor and heated slab are counted separately under Slab floor thermal mass, so this figure alone is not the whole building. In a one-zone radiator house the heavy floor is added to this figure instead, because the radiator circuit itself holds almost no heat.",
@@ -134,7 +155,8 @@
           "heat_pump_min_power": "Lowest electrical input the pump can run at without cycling on and off.",
           "optimization_interval": "How often the plan is recalculated against fresh prices and weather. More often reacts quicker but does more work.",
           "price_weight": "Higher means the optimizer works harder to move heating into cheap hours, at the cost of letting the temperature swing more.",
-          "comfort_weight": "The counterweight to the setting above, and the most effective knob you have. It is measured against the range you allow, so widening that range makes the optimizer bolder. Around 5 lets the house drift freely inside your allowed range for the biggest savings; 10 keeps it noticeably closer to target; 20 or more behaves almost like an ordinary thermostat."
+          "comfort_weight": "The counterweight to the setting above, and the most effective knob you have. It is measured against the range you allow, so widening that range makes the optimizer bolder. Around 5 lets the house drift freely inside your allowed range for the biggest savings; 10 keeps it noticeably closer to target; 20 or more behaves almost like an ordinary thermostat.",
+          "buffer_tank_volume": "Litres. The tank between the heat pump and the heating circuits. The optimizer plans around it as a store of cheap heat only once a throttling mixing valve is set up in Options and the tank holds at least 100 litres; otherwise the volume only sizes the tank in the model."
         }
       },
       "zones": {
@@ -148,7 +170,6 @@
           "inter_zone_heat_transfer": "Inter-zone heat transfer (kW/°C)",
           "radiator_power_fraction": "Share of heat going to radiators",
           "upper_floor_area_ratio": "Upper floor area ratio",
-          "buffer_tank_volume": "Buffer tank size",
           "window_area": "Window area facing the sun",
           "solar_orientation_factor": "Solar orientation factor",
           "solar_heat_gain_coefficient": "How much sunlight the windows let through",
@@ -162,7 +183,6 @@
           "inter_zone_heat_transfer": "How much heat drifts between the two floors. Higher values mean heating one floor warms the other as well, typical for an open stairwell.",
           "radiator_power_fraction": "Two-zone systems only. 0 means all heat goes to the floor slab, 1 means all of it goes to the radiators. 0.4 means 40 percent to radiators.",
           "upper_floor_area_ratio": "Share of the total floor area that sits upstairs. 0.5 means the two floors are the same size.",
-          "buffer_tank_volume": "Litres. The tank between the heat pump and the heating circuits. The optimizer plans around it as a store of cheap heat only once a throttling mixing valve is set up in Options and the tank holds at least 100 litres; otherwise the volume only sizes the tank in the model.",
           "window_area": "Square metres of glazing that gets direct sun. Used to predict free solar heating.",
           "solar_orientation_factor": "How well the windows face the sun over a day. 1.0 suits mostly south-facing glazing; lower it for east or west facing windows that only catch part of the day.",
           "solar_heat_gain_coefficient": "0.6 is typical for modern triple glazing. Higher means more free heat on sunny days.",
@@ -366,14 +386,8 @@
           "prefill_device": "Heat pump device",
           "dhw_setpoint": "Highest tank temperature to charge to",
           "dhw_min_temperature": "Hot water temperature you need",
-          "dhw_windows": "When you need hot water",
           "dhw_legionella_temperature": "Anti-legionella temperature",
-          "dhw_legionella_interval_days": "Anti-legionella interval",
-          "silent_mode_windows": "Pump's own night-mode schedule",
-          "silent_mode_power_fraction": "Power kept in silent mode",
           "heat_pump_max_power": "Heat pump max power (kW)",
-          "space_setpoint_unit": "What that set-point entity expects",
-          "mixing_valve_write_target_kind": "What the control entity expects",
           "compressor_freq_sensor": "Actual frequency sensor (recommended for control)",
           "outdoor_temp_entity": "Outdoor temperature sensor",
           "dhw_temp_entity": "Hot water tank temperature sensor",
@@ -387,14 +401,8 @@
           "prefill_device": "The pump's own device. Its entities are mapped to settings by that integration's published definitions, or by their names where nothing is published - not from a reading of your unit - so check the suggestions before keeping them. Leave it empty to continue setup without the pre-fill.",
           "dhw_setpoint": "Suggested from the device's hot water set-point entity, matched by a published definition or by its name, with the value taken as that entity shows it. Check the value first.",
           "dhw_min_temperature": "Suggested from the device's economy hot water set-point entity, matched by its name, with the value taken as that entity shows it. Check the value.",
-          "dhw_windows": "Read from the pump's DHW schedule start and stop registers (02C8H, 02C9H), each hour times 256 plus minute, only while that schedule has a day set. Saving a hot water time frame here turns hot water planning on, as it does on the Hot water page.",
           "dhw_legionella_temperature": "Suggested from the device's anti-legionella set-point entity, matched by its name, with the value taken as that entity shows it. Check the value first.",
-          "dhw_legionella_interval_days": "Seven days divided by the number of days set in the pump's anti-legionella schedule (02CAH), rounded down.",
-          "silent_mode_windows": "Read from the pump's night mode start and end registers (0206H, 0207H), each hour times 256 plus minute.",
-          "silent_mode_power_fraction": "The share of the heat pump's maximum electrical power it still runs at inside the silent mode schedule. 1.0 caps nothing. The slider stops at the same floor as the measured capacity limit, so this can trim the plan but never leave the house without heat.",
           "heat_pump_max_power": "Suggested from the device's rated capacity entity, matched by its name and read as kW of heat, divided by the nominal COP in force. Check the value.",
-          "space_setpoint_unit": "Suggested as flow when the pump's control mode register (100DH) is water temperature control.",
-          "mixing_valve_write_target_kind": "Suggested as flow on water temperature control, only where the two-zone model the building page requires for it is configured.",
           "compressor_freq_sensor": "The device's compressor frequency sensor, matched by its name, suggested only while this slot is empty. Check that it reads the actual frequency.",
           "outdoor_temp_entity": "The heat pump's outdoor air temperature sensor, suggested only while this slot is empty.",
           "dhw_temp_entity": "The heat pump's hot water tank temperature sensor, suggested only while this slot is empty.",
@@ -1180,7 +1188,7 @@
             "data_description": {
               "dhw_wood_coil_enabled": "The hot water tank's cold-water inlet passes through a coil in the wood buffer tank, so refill water arrives preheated when that tank is hot. Only takes effect when the wood tank is modelled as its own store.",
               "external_heat_decay_minutes": "How long detected external heat is assumed to keep contributing after the evidence fades. Longer holds the plan back further after a fire burns down.",
-              "external_heat_detection_enabled": "Spots the tanks warming up when the heat pump is not running. While that is happening, planned electric hot water is held back — paying to heat water that is already being heated for free is the most expensive mistake available.",
+              "external_heat_detection_enabled": "Spots the tanks warming up while a power meter or a frequency sensor shows the heat pump off, or faster than the heat pump could warm them. While that is happening, planned electric hot water is held back — paying to heat water that is already being heated for free is the most expensive mistake available.",
               "external_heat_entity": "If you have a flue thermostat or a stove switch, use it. It is trusted over the automatic detection in both directions — it can say a fire is lit, and it can say one is not. A switch or a helper toggle stays trusted until you change it. A flue probe reporting a temperature is trusted for an hour after it last reported: a probe stuck reading hot on a flat battery would otherwise hold heating back indefinitely.",
               "external_heat_min_rise": "Raise this if normal operation triggers it. Missing a fire costs one unnecessary heating cycle; wrongly assuming one can leave you without hot water.",
               "valve_outlet_temp_entity": "Temperature of the blended flow leaving the valve that mixes wood and heat-pump water. With the tank sensors it tells the plan how much of the heating a fire is covering right now, so electric heat can stand down by that much instead of all-or-nothing. Without the two-tank model the heat-pump side of that mix comes from the buffer tank temperature sensor: if it is not set, a fire earns no credit unless a combi tank's hot water probe reads.",
@@ -1848,7 +1856,7 @@
           "after_save": "After saving"
         },
         "data_description": {
-          "dso_product": "A dated Sweden-only table. Selecting a product writes transfer-fee rules and peak-tariff fields you can still edit, switches the transfer fee to Time-of-use rules and turns the peak tariff on. Verify against your bill: a product keeps writing its values after its end date. A product the table does not know writes nothing.",
+          "dso_product": "A dated Sweden-only table. Selecting a product writes transfer-fee rules and peak-tariff fields you can still edit, switches the transfer fee to Time-of-use rules and turns the peak tariff on. Verify against your bill: a product's values stay in place after its end date. They are written when you choose the product, so later edits are kept. To take a newer row of the same product, choose None, save, and choose the product again. A product the table does not know writes nothing.",
           "grid_fee_mode": "The fee your grid company adds per kWh transferred. Tibber's price does not include it, and a price sensor includes it only if you added it there yourself, so with it configured the plan sees the whole marginal price. \"Time-of-use rules\" uses the schedule below; \"Live sensor\" follows an entity.",
           "grid_fee_fixed": "A flat fee added in every hour, on top of the time-of-use rules or the live sensor's value. It only applies when Grid transfer fee is Time-of-use rules or Live sensor; with None it is ignored. Take it from your grid invoice.",
           "grid_fee_rules": "One rule per line, for example \"Nov-Mar Mon-Fri 06:00-22:00 = 0.25\". Month, weekday and time parts are each optional; overlapping rules add together, which matches a base fee plus a high-load surcharge. A comma between digits is a decimal separator, so \"0,25\" reads as 0.25 and never splits a rule.",
@@ -2176,6 +2184,7 @@
       "dhw_windows_overlap_off": "A hot water time frame overlaps one of your quiet off windows. The heat pump is kept off then, so the water would not be heated. Change the time frame, or change the off window first.",
       "freq_control_needs_number": "Control writes the frequency through a number entity. Choose one, or keep the mode on observe: a frequency sensor alone can only be observed.",
       "freq_control_needs_modulating": "The compressor is declared on/off, or its planned levels are limited to what an on/off compressor can run, so it has no frequency to control. Keep the frequency mode on observe, or set Compressor runs below min power, under House and heating system, to modulating.",
+      "freq_min_not_below_max": "The lowest compressor frequency must be below the highest. Enter the lower value as the lowest: with the range empty or reversed, the frequency map learns nothing.",
       "flow_meter_needs_probes": "A water flow sensor needs both of the heat pump's supply and return temperature sensors, on the same water. Set them on the heat pump page, or clear the flow sensor.",
       "cop_entity_needs_power": "A COP sensor needs the heat pump power meter or a heat energy meter to weigh its readings. Set one, or clear the COP sensor.",
       "house_flow_meter_needs_probes": "A house circuit flow sensor needs both house supply and return temperature sensors, on the same water. Set them, or clear the house flow sensor.",
@@ -3398,7 +3407,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Silent power fraction",
-          "description": "The fraction of nameplate electrical power the heat pump keeps inside a silent window, 0.6 to 1.0 (a lower value is raised to 0.6); a measured silent-mode ceiling, where the pump exposes one, takes its place. 1.0 caps nothing."
+          "description": "The fraction of nameplate electrical power the heat pump keeps inside a silent window, 0.6 to 1.0 (a lower value is refused); a measured silent-mode ceiling, where the pump exposes one, takes its place. 1.0 caps nothing."
         },
         "entry_id": {
           "name": "Config entry",
@@ -3484,7 +3493,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Silent power fraction",
-          "description": "The fraction of nameplate electrical power the heat pump keeps inside a silent window, 0.6 to 1.0 (a lower value is raised to 0.6); a measured silent-mode ceiling, where the pump exposes one, takes its place. 1.0 caps nothing; leave the field out to price the stored fraction."
+          "description": "The fraction of nameplate electrical power the heat pump keeps inside a silent window, 0.6 to 1.0 (a lower value is refused); a measured silent-mode ceiling, where the pump exposes one, takes its place. 1.0 caps nothing; leave the field out to price the stored fraction."
         }
       }
     },
@@ -3586,7 +3595,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Silent power fraction",
-          "description": "The fraction of nameplate electrical power the heat pump keeps inside a silent window, 0.6 to 1.0 (a lower value is raised to 0.6); a measured silent-mode ceiling, where the pump exposes one, takes its place. 1.0 caps nothing, and sending it replaces a stored lower fraction; leave the field out to keep the stored one."
+          "description": "The fraction of nameplate electrical power the heat pump keeps inside a silent window, 0.6 to 1.0 (a lower value is refused); a measured silent-mode ceiling, where the pump exposes one, takes its place. 1.0 caps nothing, and sending it replaces a stored lower fraction; leave the field out to keep the stored one."
         },
         "dhw_setpoint": {
           "name": "Hot water setpoint",

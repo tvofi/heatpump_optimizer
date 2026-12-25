@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sensor.py:_next_slot_start BOOLOP ef96d1fd",
+  "killed_by": "tests/features_surface.py",
+  "old": "    opens = bool(slots) and horizon.get(\"t\", [])[:1] == [slots[0].get(\"start\")]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`opens = bool(slots) or horizon.get(\"t\", [])[:1] == [slots[0].get(\"start\")]`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1. Run with only the leading batch sections of that script."
+}

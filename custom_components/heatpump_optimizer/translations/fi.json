@@ -3,22 +3,42 @@
     "step": {
       "user": {
         "title": "Heat Pump Optimizer -asennus",
-        "description": "Valitse hintalähde ja sääennuste. Tibber-tunnus tarvitaan vain, jos hinnat haetaan Tibberistä. Valinnaiset anturit tulevat seuraavalla sivulla. Tämä on kokeellinen ohjelmisto ja henkilökohtainen harrastusprojekti, joka toimitetaan sellaisenaan ilman minkäänlaista takuuta; käyttö on täysin omalla vastuullasi.",
+        "description": "Valitse hintalähde ja sääennuste. Seuraava sivu kysyy Tibber-tunnuksen tai hinta-anturin, ja valinnaiset anturit tulevat sen jälkeen. Tämä on kokeellinen ohjelmisto ja henkilökohtainen harrastusprojekti, joka toimitetaan sellaisenaan ilman minkäänlaista takuuta; käyttö on täysin omalla vastuullasi.",
         "data": {
           "name": "Tämän integraation nimi",
           "price_source": "Sähkön hinnan lähde",
-          "tibber_token": "Tibberin API-tunnus",
-          "price_entity": "Hinta-anturi (Nord Pool tai vastaava)",
           "weather_entity": "Sääennuste",
           "scenario_savings_enabled": "Määritä valinnainen skenaariosäästö"
         },
         "data_description": {
           "name": "Tämän kohteen otsikko kohdassa Laitteet ja palvelut. Entiteettien näyttönimet käyttävät tämän kohteen otsikkoa (oletus Heat Pump Optimizer, näytetään nimellä Lämpöpumpun optimoija); käytä eri otsikoita useille kohteille (Home Assistant lisää _2 toisen kohteen entiteettitunnuksiin).",
           "price_source": "Tibber käyttää API-tunnustasi. Entiteetti lukee Home Assistantin hinta-anturia, kuten Nord Poolia.",
-          "tibber_token": "Käytetään tuntikohtaisten sähkön hintojesi lukemiseen. Luo tunnus osoitteessa developer.tibber.com. Jätä ennalleen, ellei se ole muuttunut. Ei tarvita, kun hintalähteenä on entiteetti.",
-          "price_entity": "Pakollinen, kun hintalähteenä on entiteetti. Tyypilliset attribuutit ovat raw_today ja raw_tomorrow.",
           "weather_entity": "Mistä ulkolämpötilan, tuulen ja sateen ennuste haetaan. Optimoija suunnittelee 24 tuntia eteenpäin, joten ennuste on pakollinen.",
           "scenario_savings_enabled": "Valinnainen: vertaa kontrafaktuaaliseen sähköhintaskenaarioon käyttöönoton jälkeen."
+        }
+      },
+      "price_tibber": {
+        "title": "Tibber-hinnat",
+        "description": "Sähkön hintasi luetaan Tibberistä API-tunnuksella.",
+        "data": {
+          "tibber_token": "Tibberin API-tunnus",
+          "price_entity": "Hinta-anturi (Nord Pool tai vastaava)"
+        },
+        "data_description": {
+          "tibber_token": "Käytetään tuntikohtaisten sähkön hintojesi lukemiseen. Luo tunnus osoitteessa developer.tibber.com. Jätä ennalleen, ellei se ole muuttunut.",
+          "price_entity": "Tallennettu, mutta ei käytössä, kun hinnat tulevat Tibberistä. Jätä se paikalleen, jos haluat säilyttää sen; kentän tyhjentäminen poistaa sen."
+        }
+      },
+      "price_sensor": {
+        "title": "Hinta-anturi",
+        "description": "Sähkön hintasi luetaan Home Assistantin hinta-anturista.",
+        "data": {
+          "price_entity": "Hinta-anturi (Nord Pool tai vastaava)",
+          "tibber_token": "Tibberin API-tunnus"
+        },
+        "data_description": {
+          "price_entity": "Anturi, jossa ovat tämän päivän ja huomisen hinnat. Tyypilliset attribuutit ovat raw_today ja raw_tomorrow.",
+          "tibber_token": "Tallennettu, mutta ei käytössä, kun hinnat tulevat anturista. Jätä se paikalleen, jos haluat säilyttää sen; kentän tyhjentäminen poistaa sen."
         }
       },
       "scenario_savings": {
@@ -122,7 +142,8 @@
           "heat_pump_min_power": "Lämpöpumpun vähimmäisteho (kW)",
           "optimization_interval": "Laske uudelleen",
           "price_weight": "Kuinka voimakkaasti tavoitellaan alhaisia hintoja",
-          "comfort_weight": "Kuinka tarkasti lämpötila pidetään"
+          "comfort_weight": "Kuinka tarkasti lämpötila pidetään",
+          "buffer_tank_volume": "Puskurivaraajan koko"
         },
         "data_description": {
           "house_thermal_mass": "Kuinka paljon lämpöä huoneilma, kalusteet ja kevyet rakenteet varaavat astetta kohti — noin 0,02 kWh/°C lämmitetyn pinta-alan neliömetriä (m²) kohti puutalossa, 0,05 tai enemmän kivitalossa. Lattialämmitteisessä talossa raskas lattia ja lämmitetty laatta lasketaan erikseen kohdassa Lattialaatan lämpömassa, joten tämä luku yksin ei kata koko rakennusta. Yksivyöhykkeisessä patteritalossa raskas lattia lisätään sen sijaan tähän lukuun, koska patteripiiri itse sisältää lähes olemattoman määrän lämpöä.",
@@ -134,7 +155,8 @@
           "heat_pump_min_power": "Pienin sähköteho, jolla pumppu voi toimia ilman jatkuvaa päälle- ja poiskytkeytymistä.",
           "optimization_interval": "Kuinka usein suunnitelma lasketaan uudelleen tuoreilla hinnoilla ja säällä. Useammin reagoi nopeammin, mutta tekee enemmän työtä.",
           "price_weight": "Suurempi arvo tarkoittaa, että optimoija yrittää kovemmin siirtää lämmitystä edullisiin tunteihin, mikä sallii lämpötilan vaihdella enemmän.",
-          "comfort_weight": "Yllä olevan asetuksen vastapaino ja tehokkain säätimesi. Sitä mitataan sallimaasi vaihteluväliin nähden, joten välin laajentaminen tekee optimoijasta rohkeamman. Noin 5 antaa talon ajelehtia vapaasti sallitulla välillä suurimpien säästöjen saamiseksi; 10 pitää sen selvästi lähempänä tavoitetta; 20 tai enemmän toimii lähes kuin tavallinen termostaatti."
+          "comfort_weight": "Yllä olevan asetuksen vastapaino ja tehokkain säätimesi. Sitä mitataan sallimaasi vaihteluväliin nähden, joten välin laajentaminen tekee optimoijasta rohkeamman. Noin 5 antaa talon ajelehtia vapaasti sallitulla välillä suurimpien säästöjen saamiseksi; 10 pitää sen selvästi lähempänä tavoitetta; 20 tai enemmän toimii lähes kuin tavallinen termostaatti.",
+          "buffer_tank_volume": "Litroina. Lämpöpumpun ja lämmityspiirien välinen varaaja. Optimoija suunnittelee sen halvan lämmön varastona vasta, kun asetuksissa on otettu käyttöön kuristava sekoitusventtiili ja varaaja on vähintään 100 litran kokoinen; muuten tilavuus vain mitoittaa varaajan mallissa."
         }
       },
       "zones": {
@@ -148,7 +170,6 @@
           "inter_zone_heat_transfer": "Vyöhykkeiden välinen lämmönsiirto (kW/°C)",
           "radiator_power_fraction": "Pattereille menevän lämmön osuus",
           "upper_floor_area_ratio": "Yläkerran pinta-alasuhde",
-          "buffer_tank_volume": "Puskurivaraajan koko",
           "window_area": "Aurinkoon päin olevien ikkunoiden pinta-ala",
           "solar_orientation_factor": "Aurinkosuuntakerroin",
           "solar_heat_gain_coefficient": "Kuinka paljon auringonvaloa ikkunat päästävät läpi",
@@ -162,7 +183,6 @@
           "inter_zone_heat_transfer": "Kuinka paljon lämpöä siirtyy kerrosten välillä. Suuremmat arvot tarkoittavat, että toisen kerroksen lämmittäminen lämmittää myös toista, mikä on tyypillistä avoimelle porrashuoneelle.",
           "radiator_power_fraction": "Vain kaksivyöhykejärjestelmille. 0 tarkoittaa, että kaikki lämpö menee lattialaattaan, 1 että kaikki menee pattereille. 0,4 tarkoittaa 40 prosenttia pattereille.",
           "upper_floor_area_ratio": "Yläkerrassa olevan kokonaislattiapinta-alan osuus. 0,5 tarkoittaa, että kerrokset ovat saman kokoiset.",
-          "buffer_tank_volume": "Litroina. Lämpöpumpun ja lämmityspiirien välinen varaaja. Optimoija suunnittelee sen halvan lämmön varastona vasta, kun asetuksissa on otettu käyttöön kuristava sekoitusventtiili ja varaaja on vähintään 100 litran kokoinen; muuten tilavuus vain mitoittaa varaajan mallissa.",
           "window_area": "Neliömetreinä se lasipinta-ala, johon aurinko paistaa suoraan. Käytetään ilmaisen aurinkolämmön ennustamiseen.",
           "solar_orientation_factor": "Kuinka hyvin ikkunat ovat auringon suunnassa vuorokauden aikana. 1,0 sopii enimmäkseen etelään päin oleville ikkunoille; pienennä sitä itään tai länteen päin oleville ikkunoille, jotka saavat aurinkoa vain osan päivästä.",
           "solar_heat_gain_coefficient": "0,6 on tyypillinen nykyaikaiselle kolminkertaiselle lasitukselle. Suurempi arvo tarkoittaa enemmän ilmaista lämpöä aurinkoisina päivinä.",
@@ -366,14 +386,8 @@
           "prefill_device": "Lämpöpumppulaite",
           "dhw_setpoint": "Korkein latauslämpötila varaajalle",
           "dhw_min_temperature": "Tarvitsemasi lämpimän veden lämpötila",
-          "dhw_windows": "Milloin tarvitset lämmintä vettä",
           "dhw_legionella_temperature": "Legionellakierron lämpötila",
-          "dhw_legionella_interval_days": "Legionellakierron väli",
-          "silent_mode_windows": "Pumpun oma yötilan aikataulu",
-          "silent_mode_power_fraction": "Äänettömässä tilassa säilytettävä teho",
           "heat_pump_max_power": "Lämpöpumpun enimmäisteho (kW)",
-          "space_setpoint_unit": "Mitä tuo asetusarvoentiteetti odottaa",
-          "mixing_valve_write_target_kind": "Mitä ohjausentiteetti odottaa",
           "compressor_freq_sensor": "Todellisen taajuuden anturi (suositus ohjaukseen)",
           "outdoor_temp_entity": "Ulkolämpötila-anturi",
           "dhw_temp_entity": "Käyttövesivaraajan lämpötila-anturi",
@@ -387,14 +401,8 @@
           "prefill_device": "Pumpun oma laite. Sen entiteetit yhdistetään asetuksiin kyseisen integraation julkaistujen määrittelyjen mukaan tai niiden nimien perusteella, kun mitään ei ole julkaistu - ei laitteesi lukemasta - joten tarkista ehdotukset ennen niiden säilyttämistä. Jätä tyhjäksi jatkaaksesi asennusta ilman esitäyttöä.",
           "dhw_setpoint": "Ehdotus laitteen käyttöveden asetusarvon entiteetistä, joka tunnistettiin julkaistusta määrittelystä tai nimestä; arvo otetaan sellaisena kuin entiteetti sen näyttää. Tarkista arvo ensin.",
           "dhw_min_temperature": "Ehdotus laitteen käyttöveden säästöasetusarvon entiteetistä, joka tunnistettiin nimestä; arvo otetaan sellaisena kuin entiteetti sen näyttää. Tarkista arvo.",
-          "dhw_windows": "Luettu pumpun käyttöveden aikataulun alku- ja loppurekistereistä (02C8H, 02C9H), kukin tunti kerrottuna 256:lla plus minuutit, vain kun kyseiselle aikataululle on asetettu päivä. Lämpimän veden aikajakson tallentaminen tähän ottaa lämpimän veden suunnittelun käyttöön, kuten Lämmin vesi -sivullakin.",
           "dhw_legionella_temperature": "Ehdotus laitteen legionellan asetusarvon entiteetistä, joka tunnistettiin nimestä; arvo otetaan sellaisena kuin entiteetti sen näyttää. Tarkista arvo ensin.",
-          "dhw_legionella_interval_days": "Seitsemän päivää jaettuna pumpun legionella-aikataulussa (02CAH) asetettujen päivien määrällä, pyöristettynä alaspäin.",
-          "silent_mode_windows": "Luettu pumpun yötilan alku- ja loppurekistereistä (0206H, 0207H), kukin tunti kerrottuna 256:lla plus minuutit.",
-          "silent_mode_power_fraction": "Osuus lämpöpumpun enimmäissähkötehosta, jolla se vielä toimii äänettömän tilan aikataulun aikana. 1,0 ei rajoita mitään. Liukusäädin pysähtyy samaan alarajaan kuin mitattu kapasiteettiraja, joten tämä voi karsia suunnitelmaa mutta ei koskaan jättää taloa ilman lämpöä.",
           "heat_pump_max_power": "Ehdotus laitteen nimelliskapasiteetin entiteetistä, joka tunnistettiin nimestä ja luetaan lämmön kW:na, jaettuna voimassa olevalla nimellis-COP:lla. Tarkista arvo.",
-          "space_setpoint_unit": "Ehdotetaan menoveden lämpötilaksi, kun pumpun ohjaustilan rekisteri (100DH) on vesilämpötilan ohjaus.",
-          "mixing_valve_write_target_kind": "Ehdotetaan menoveden lämpötilaksi vesilämpötilan ohjauksessa, vain jos rakennussivun sitä varten vaatima kaksivyöhykemalli on määritetty.",
           "compressor_freq_sensor": "Laitteen kompressorin taajuuden anturi, joka tunnistettiin nimestä; ehdotetaan vain, kun tämä paikka on tyhjä. Tarkista, että se näyttää todellisen taajuuden.",
           "outdoor_temp_entity": "Lämpöpumpun ulkoilman lämpötila-anturi, ehdotetaan vain, kun tämä paikka on tyhjä.",
           "dhw_temp_entity": "Lämpöpumpun käyttövesivaraajan lämpötila-anturi, ehdotetaan vain, kun tämä paikka on tyhjä.",
@@ -1180,7 +1188,7 @@
             "data_description": {
               "dhw_wood_coil_enabled": "Käyttövesivaraajan kylmävesisisääntulo kulkee puuvaraajan kierukan läpi, joten täyttövesi saapuu esilämmitettynä, kun varaaja on kuuma. Tulee voimaan vain, kun puuvaraaja mallinnetaan omana varastonaan.",
               "external_heat_decay_minutes": "Kuinka kauan havaitun ulkoisen lämmön oletetaan jatkavan vaikutustaan todisteiden hälvettyä. Pidempi aika pidättelee suunnitelmaa pidempään tulen palettua loppuun.",
-              "external_heat_detection_enabled": "Havaitsee varaajien lämpenemisen, kun lämpöpumppu ei käy. Sen aikana suunniteltu sähköinen lämmin vesi pidätetään — maksaminen veden lämmityksestä, jota jo lämmitetään ilmaiseksi, on kallein mahdollinen virhe.",
+              "external_heat_detection_enabled": "Havaitsee varaajien lämpenemisen, kun tehomittari tai taajuusanturi osoittaa, ettei lämpöpumppu käy, tai kun ne lämpenevät nopeammin kuin lämpöpumppu pystyisi lämmittämään. Sen aikana suunniteltu sähköinen lämmin vesi pidätetään — maksaminen veden lämmityksestä, jota jo lämmitetään ilmaiseksi, on kallein mahdollinen virhe.",
               "external_heat_entity": "Jos sinulla on savukaasutermostaatti tai kamiinan kytkin, käytä sitä. Siihen luotetaan automaattista tunnistusta enemmän molempiin suuntiin — se voi kertoa tulen palavan ja se voi kertoa, ettei se pala. Kytkimeen tai apukytkimeen luotetaan, kunnes muutat sitä. Lämpötilaa ilmoittavaan savukaasuanturiin luotetaan tunnin viimeisestä ilmoituksesta: tyhjään paristoon jumittunut kuumaa lukeva anturi pidättäisi muuten lämmitystä loputtomiin.",
               "external_heat_min_rise": "Nosta tätä, jos normaali toiminta laukaisee sen. Tulen ohittaminen maksaa yhden tarpeettoman lämmityskierron; sen virheellinen olettaminen voi jättää sinut ilman lämmintä vettä.",
               "valve_outlet_temp_entity": "Puun ja lämpöpumpun veden sekoittavasta venttiilistä poistuvan sekoitetun virran lämpötila. Varaajien anturien kanssa se kertoo suunnitelmalle, kuinka suuren osan lämmityksestä tuli juuri nyt kattaa, jolloin sähkölämpö voi vetäytyä sen verran kaikki tai ei mitään -periaatteen sijaan. Ilman kahden varaajan mallia sekoituksen lämpöpumppupuoli luetaan puskurivaraajan lämpötila-anturista: jos sitä ei ole asetettu, tuli ei saa hyvitystä, ellei yhdistelmävaraajan käyttövesianturi anna lukemaa.",
@@ -1848,7 +1856,7 @@
           "after_save": "Tallennuksen jälkeen"
         },
         "data_description": {
-          "dso_product": "Päivätty taulukko vain Ruotsille. Tuotteen valinta kirjoittaa siirtomaksusäännöt ja huipputariffikentät, joita voit yhä muokata, vaihtaa siirtomaksun tilaan Aikaperusteiset säännöt ja ottaa huipputariffin käyttöön. Varmista laskustasi: tuote kirjoittaa arvonsa edelleen päättymispäivänsä jälkeen. Tuote, jota taulukko ei tunne, ei kirjoita mitään.",
+          "dso_product": "Päivätty taulukko vain Ruotsille. Tuotteen valinta kirjoittaa siirtomaksusäännöt ja huipputariffikentät, joita voit yhä muokata, vaihtaa siirtomaksun tilaan Aikaperusteiset säännöt ja ottaa huipputariffin käyttöön. Varmista laskustasi: tuotteen arvot jäävät voimaan päättymispäivän jälkeen. Ne kirjoitetaan, kun valitset tuotteen, joten myöhemmät muutokset säilyvät. Jos haluat saman tuotteen uudemman rivin, valitse Ei mitään, tallenna ja valitse tuote uudelleen. Tuote, jota taulukko ei tunne, ei kirjoita mitään.",
           "grid_fee_mode": "Maksu, jonka verkkoyhtiösi lisää siirrettyä kWh:a kohti. Tibberin hinta ei sisällä sitä, ja hinta-anturi sisältää sen vain, jos olet lisännyt sen itse, joten kun se on määritetty, suunnitelma näkee koko rajahinnan. \"Aikaperusteiset säännöt\" käyttää alla olevaa aikataulua; \"Reaaliaikainen anturi\" seuraa entiteettiä.",
           "grid_fee_fixed": "Kiinteä maksu, joka lisätään joka tunnille aikaperusteisten sääntöjen tai reaaliaikaisen anturin arvon päälle. Se pätee vain, kun Verkon siirtomaksu on Aikaperusteiset säännöt tai Reaaliaikainen anturi; arvolla Ei mitään se ohitetaan. Ota se verkkolaskustasi.",
           "grid_fee_rules": "Yksi sääntö riviä kohti, esimerkiksi \"Nov-Mar Mon-Fri 06:00-22:00 = 0.25\". Kuukausi-, viikonpäivä- ja aikaosat ovat kukin valinnaisia; päällekkäiset säännöt lasketaan yhteen, mikä vastaa perusmaksua plus suuren kuorman lisämaksua. Numeroiden välinen pilkku on desimaalierotin, joten \"0,25\" luetaan 0.25:ksi eikä koskaan jaa sääntöä.",
@@ -2176,6 +2184,7 @@
       "dhw_windows_overlap_off": "Lämpimän veden aikajakso menee päällekkäin hiljaisen poiskytkentäjakson kanssa. Lämpöpumppu pidetään silloin pois päältä, joten vesi ei lämpenisi. Muuta aikajaksoa tai muuta ensin poiskytkentäjaksoa.",
       "freq_control_needs_number": "Ohjaus kirjoittaa taajuuden numeroentiteetin kautta. Valitse sellainen tai pidä tila arvossa Tarkkaile: pelkkää taajuusanturia voi vain tarkkailla.",
       "freq_control_needs_modulating": "Kompressori on ilmoitettu päälle/pois-tyyppiseksi, tai sen suunnitellut tasot on rajattu siihen, mitä päälle/pois-kompressori pystyy ajamaan, joten ohjattavaa taajuutta ei ole. Pidä taajuustila arvossa Tarkkaile tai ilmoita kompressori moduloivaksi talon ja lämmitysjärjestelmän asetuksissa.",
+      "freq_min_not_below_max": "Pienimmän kompressoritaajuuden on oltava suurinta pienempi. Anna pienempi arvo pienimmäksi: tyhjällä tai käänteisellä alueella taajuuskartta ei opi mitään.",
       "flow_meter_needs_probes": "Vesivirtausanturi tarvitsee sekä lämpöpumpun menoveden että paluuveden lämpötila-anturit samalle vedelle. Aseta ne lämpöpumppusivulla tai tyhjennä virtausanturi.",
       "cop_entity_needs_power": "COP-anturi tarvitsee lämpöpumpun tehomittarin tai lämpöenergiamittarin lukemiensa painottamiseen. Aseta jompikumpi tai tyhjennä COP-anturi.",
       "house_flow_meter_needs_probes": "Talon lämmityspiirin virtausanturi tarvitsee sekä talon lämmityspiirin menoveden että paluuveden lämpötila-anturit samalle vedelle. Aseta ne tai tyhjennä talon lämmityspiirin virtausanturi.",
@@ -3398,7 +3407,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Äänettömän tilan tehon osuus",
-          "description": "Osuus tyyppikilven sähkötehosta, jolla lämpöpumppu käy äänettömän jakson sisällä, 0,6–1,0 (pienempi arvo nostetaan arvoon 0,6); mitattu äänettömän tilan katto, jos pumppu tarjoaa sellaisen, korvaa tämän. 1,0 ei rajoita mitään."
+          "description": "Osuus tyyppikilven sähkötehosta, jolla lämpöpumppu käy äänettömän jakson sisällä, 0,6–1,0 (pienempi arvo hylätään); mitattu äänettömän tilan katto, jos pumppu tarjoaa sellaisen, korvaa tämän. 1,0 ei rajoita mitään."
         },
         "entry_id": {
           "name": "Määrityskohde",
@@ -3484,7 +3493,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Äänettömän tilan tehon osuus",
-          "description": "Osuus tyyppikilven sähkötehosta, jolla lämpöpumppu käy äänettömän jakson sisällä, 0,6–1,0 (pienempi arvo nostetaan arvoon 0,6); mitattu äänettömän tilan katto, jos pumppu tarjoaa sellaisen, korvaa tämän. 1,0 ei rajoita mitään; jätä kenttä pois hinnoitellaksesi tallennetun osuuden."
+          "description": "Osuus tyyppikilven sähkötehosta, jolla lämpöpumppu käy äänettömän jakson sisällä, 0,6–1,0 (pienempi arvo hylätään); mitattu äänettömän tilan katto, jos pumppu tarjoaa sellaisen, korvaa tämän. 1,0 ei rajoita mitään; jätä kenttä pois hinnoitellaksesi tallennetun osuuden."
         }
       }
     },
@@ -3586,7 +3595,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Äänettömän tilan tehon osuus",
-          "description": "Osuus tyyppikilven sähkötehosta, jolla lämpöpumppu käy äänettömän jakson sisällä, 0,6–1,0 (pienempi arvo nostetaan arvoon 0,6); mitattu äänettömän tilan katto, jos pumppu tarjoaa sellaisen, korvaa tämän. 1,0 ei rajoita mitään, ja sen lähettäminen korvaa tallennetun pienemmän osuuden; jätä kenttä pois säilyttääksesi tallennetun."
+          "description": "Osuus tyyppikilven sähkötehosta, jolla lämpöpumppu käy äänettömän jakson sisällä, 0,6–1,0 (pienempi arvo hylätään); mitattu äänettömän tilan katto, jos pumppu tarjoaa sellaisen, korvaa tämän. 1,0 ei rajoita mitään, ja sen lähettäminen korvaa tallennetun pienemmän osuuden; jätä kenttä pois säilyttääksesi tallennetun."
         },
         "dhw_setpoint": {
           "name": "Lämpimän veden asetusarvo",
