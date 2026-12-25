@@ -1,165 +1,3 @@
-  ok   the config flow carries the reconfigure step
-  ok   reconfigure reopens the first screen rather than a fresh wizard
-  ok   the reopened screens are prefilled with this entry's answers
-  ok   the reopened sensor step carries this entry's picks
-  ok   a slot this entry leaves empty is not invented
-  ok   re-submitting this entry's own identity updates it instead of aborting
-  ok   the entry reloads on the new answers
-  ok   a rename is written through, title and all
-  ok   a slot the user cleared is dropped, not silently kept
-  ok   and the entry's unique id follows the picks, as a delete-and-recreate would
-  ok   reconfiguring into another entry's plant is refused
-  ok   the reconfigure success abort has a string to show
-
--- Diagnostics (D10-12)
-  ok   the Tibber token never leaves the instance
-  ok   no precise coordinate leaves the instance, from data or from options
-  ok   the location is redacted whole, from data and from options, not coarsened
-  ok   the rounded-coordinate search ignores a clock reading that contains one
-  ok   a genuinely coarsened coordinate in the payload still fails the clock-free search
-  ok   a coordinate nested below the top level, inside a list, is redacted
-  ok   a coordinate that is not a number is redacted too (None stays None, as in Home Assistant)
-  ok   the installation name the user typed never leaves the instance
-  ok   the entity ids and the MQTT topic survive redaction
-  ok   the diagnostics config is the live config, with options laid over setup data
-  ok   the setup data is kept beside it, with the keys options override named
-  ok   an option equal to its setup value is not named as overriding it
-  ok   the setup data is redacted like the live config
-  ok   the payload is plain JSON and names the coordinator's state
-  ok   the learner summaries are present
-  ok   the coordinator snapshot carries the live counter values, not None placeholders
-  ok   the diagnostics view and the download report the mode a real coordinator was set to, for each of two modes
-  ok   a coordinator without the view reports None fields and no learner keys
-  ok   UX-7: the bundle carries the last diagnosis, the input states and the learning view
-  ok   UX-7: the plan summary counts steps and slots and carries the totals, not the series
-  ok   UX-7: no person, device tracker or calendar id leaves the instance, from the entry or an input problem
-  ok   every option picker admitting a person, device tracker or calendar is covered by PRIVATE_ENTITY_ID, and its key is redacted whatever entity it holds
-  ok   UX-7: the over-redaction control -- an ordinary sensor id survives beside them
-  ok   UX-7: a coordinator that has not published yet still downloads, with empty sections
-  ok   a learner without a callable summary is omitted; one that raises reports unavailable
-
--- Entity base classes (D10-08)
-  ok   entity.py exists and defines HeatPumpOptimizerEntity
-  ok   the shared base is a CoordinatorEntity declaring the plumbing exactly once
-  ok   the sensor platform imports the shared base from .entity
-  ok   the binary_sensor platform imports the shared base from .entity
-  ok   the button platform imports the shared base from .entity
-  ok   the climate platform imports the shared base from .entity
-  ok   the switch platform imports the shared base from .entity
-  ok   the datetime platform imports the shared base from .entity
-  ok   the binary_sensor and button bases take their identity from the one keyed initialiser (#4549)
-  ok   no CoordinatorEntity base classes remain in the platform files
-  ok   sensor.HeatPumpOptimizerSensorBase still exists and builds on the shared base
-  ok   binary_sensor._OptimizerBinarySensorBase still exists and builds on the shared base
-  ok   button._OptimizerButtonBase still exists and builds on the shared base
-  ok   climate.HeatPumpOptimizerClimate still exists and builds on the shared base
-  ok   switch.OptimizerEnableSwitch still exists and builds on the shared base
-  ok   datetime.AwayReturnDateTime still exists and builds on the shared base
-  ok   an entity from sensor keeps has_entity_name and the coordinator's device_info
-  ok   an entity from binary_sensor keeps has_entity_name and the coordinator's device_info
-  ok   an entity from climate keeps has_entity_name and the coordinator's device_info
-  ok   an entity from switch keeps has_entity_name and the coordinator's device_info
-  ok   an entity from button keeps has_entity_name and the coordinator's device_info
-  ok   an entity from datetime keeps has_entity_name and the coordinator's device_info
-
--- #284 singular schedule and plan states
-  ok   one DHW heating step is a period, not periods (#284)
-  ok   two DHW heating periods keep the plural (#284)
-  ok   one plan slot is a slot, not slots (#284)
-  ok   two plan slots keep the plural (#284)
-  ok   DHW Heating Schedule's period count is DHW Heating Plan's slot count (#1644)
-  ok   and a schedule with no plan dict has no period count: unknown, not a count from raw draws (#1644, D8-s1-01)
-
--- #558 D3 enumerated sensor states
-  ok   optimization_mode declares the enum device class
-  ok   optimization_mode declares exactly its measured states as options
-  ok   optimization_mode carries no unit of measurement
-  ok   optimization_mode carries no state class
-  ok   heat_pump_action declares the enum device class
-  ok   heat_pump_action declares exactly its measured states as options
-  ok   heat_pump_action carries no unit of measurement
-  ok   heat_pump_action carries no state class
-  ok   plan_narrative declares the enum device class
-  ok   plan_narrative declares exactly its measured states as options
-  ok   plan_narrative carries no unit of measurement
-  ok   plan_narrative carries no state class
-  ok   predictive_optimization_insight declares the enum device class
-  ok   predictive_optimization_insight declares exactly its measured states as options
-  ok   predictive_optimization_insight carries no unit of measurement
-  ok   predictive_optimization_insight carries no state class
-  ok   every declared state survives Home Assistant's own enum validation
-  ok   and an undeclared state raises, so the check above can fail
-  ok   a None native_value is unknown, not an enum violation
-  ok   the mode options are OPERATION_MODES with no reserved 'unknown' fallback
-  ok   the action options cover every mode its producers actually write
-  ok   and declares nothing beyond what its producers emit
-  ok   every optimizer REASON_ constant has a narrative template
-  ok   the hot-water witness: the dearest step is dhw_preheat, a later in-window step is dhw_window
-  ok   the hot-water claim detector reads every replaced sentence as a claim
-  ok   no dhw_preheat sentence claims a price and no dhw_window sentence claims the present, in any language
-  ok   no card dhw_preheat label claims a price and no dhw_window label claims the present, in any language
-  ok   the claim detector reads every replaced card label as a claim
-  ok   a first-step charge under way is kept on a tank above its start temperature, and dropped when none is under way
-  ok   no hysteresis help says a first-step charge only may be running
-  ok   the may-be-running detector reads the three replaced sentences
-  ok   every rain-multiplier description states the full and the zero rain rate effective_heat_loss_coefficient applies, in proportion between
-  ok   the rain-rate check refuses a text that names other rates
-  ok   the no-prices message's step count is the run's own minimum: one step short answers no_prices, that many does not
-  ok   every enum option is a legal Home Assistant translation key
-  ok   every enum option has an English and a translated state name in every language
-  ok   OptimizationStatusSensor stays bare: it embeds SciPy and exception text
-  ok   no icons.json state key falls outside its sensor's enum options (#558 D4)
-  ok   and the unbounded status strings really are unbounded
-
--- #558 D4 icon state translations
-  ok   every enum option has its own icon
-  ok   only the enum sensors carry a state section
-  ok   and no state icon merely repeats its own default
-  ok   and each state section actually distinguishes states
-  ok   production raises repair notices only through the helper that adds the docs link
-  ok   no bound coordinator method is handed to a thread (P12, #1529)
-  ok   the P12 barrier refuses the pre-fix diagnose hand-off and passes its nulls
-  ok   no live hub, thermal model or sysid experiment is handed to a thread or the process worker (#1736, #4565)
-  ok   the hub barrier refuses a live hub, model or sysid in every hand-off and passes its copies
-  ok   _async_update_data does not await between clearing _refresh_task and take_trailing (#4548)
-  ok   the refresh-window check catches an await after clearing _refresh_task and passes clearing after it
-  ok   the derived producer set covers the four D3 named by hand
-  ok   and the action options cover every mode the derived producers write
-  ok   which is the same answer the named scan gave, so neither is doing it alone
-
--- #558 D5 service translations
-  ok   every service and field is named and described in all three catalogues
-  ok   and services.yaml keeps structure only, not text
-  ok   the da service text is actually translated
-  ok   the de service text is actually translated
-  ok   the fi service text is actually translated
-  ok   the nb service text is actually translated
-  ok   the sv service text is actually translated
-  ok   the documented services are exactly the registered ones
-  ok   every translation string is a legal format string for hassfest
-
--- #558 D6 numeric schedule companion
-  ok   the deprecated sensor still publishes exactly what it shipped
-  ok   including the ungrammatical '1 steps', which is shipped and so is frozen
-  ok   the companion publishes the step count as an integer
-  ok   and separates no-data from an empty schedule, which the sentence cannot
-  ok   the two sensors describe the same schedule
-  ok   the companion records no long-term statistics
-  ok   and stays diagnostic, beside the sensor it replaces
-  ok   the deprecated sensor says so, and names its replacement
-  ok   and it is still registered, because removing it is the breaking change D6 was reshaped to avoid
-  ok   every job driving a history-reading script checks out the history
-  ok   the nightly reporter is wired into a job that runs on pull requests
-  ok   and passes it no argument that would pin its answer
-  ok   exactly six jobs in tests.yml override the workflow's read-only floor (cancel-superseded, `actions: write`, is ci.yml's since the umbrella)
-  ok   no nightly.yml job overrides that workflow's read-only floor
-  ok   and the nightly reporter's own widening is read-only
-  ok   the reporter watches exactly the lanes a pull request cannot see
-  ok   and the derivation drops a lane that also runs on push and adds one that runs on the schedule (null control)
-  ok   lanes=beat skips every heavy nightly lane and runs record-autofix; no input runs every lane
-  ok   nightly.yml declares the lanes choice input (all, beat) defaulting to all
-  ok   the reporter separates failed, passed, still-running and never-ran
-  ok   no run, a stale run and a run whose lanes were skipped are all ABSENT
   ok   an unrecognised job conclusion is reported, not waved through
   ok   a newer in-flight run annotates the verdict and does not become it
   ok   and every state says in the report that it blocks nothing
@@ -398,3 +236,165 @@ bare_array self-test: ok
   ok   the disposition refusal is report-only and cannot set the record job's conclusion (card C5, tvofi 2026-11-05)
   ok   the ruleset reader's answer moves when a rule it does not require moves
   ok   and it stays stable when nothing about the ruleset moved (null control)
+  ok   the template arm turns the acceptance red on a template that fails its own contract (and the real template keeps it green)
+  ok   `policy-docs` restores its graders from the base commit before it grades
+  ok   the release lane's grant is the owner-approved attestation grant and nothing more
+  ok   release.yml attests both the tag's tree and the integration ZIP with SHA-pinned actions and stages the ZIP's Sigstore bundle before publishing
+  ok   hacs.json names the release asset release.yml uploads, with zip_release
+  ok   the hacs.json asset reader refuses a filename release.yml does not upload
+  ok   the release ZIP holds the integration folder at its root, and its check refuses a hacs.json naming another file
+  ok   the release attests tree and ZIP before creating a draft carrying both the ZIP and its Sigstore bundle, and publishes only once both read back
+  ok   a mutant swapped into a worker tree within one mtime second runs as the mutant, and the baseline after its restore runs green, in both orders and through null_edit, the drive and verify_eight.py's worker swapping through it; a bare write of the same sequences reads the cached bytecode
+  ok   the reach tracer reads a clean run's row: an executed line is reached, one no process executed is never, and a SIGKILLed child's line counts
+  ok   and every way the row can be blind refuses the skip: a source read, a non-Python child (through subprocess or a bare os.posix_spawn), a Python child without the tracer's environment or its PYTHONPATH (started, never recorded), and a red run, which returns no row at all
+  ok   and a Popen child started through os.posix_spawn reads the same clean row
+  ok   and a forked child's executed line counts, the row still clean
+  ok   and no row, a red run's row or an instruction-less line drives the pair
+  ok   the coverage ratchet is wired into a job that runs on pull requests
+  ok   and no CI job passes either instrument --record
+  ok   the pull-request lane scopes to what the diff tested, the nightly does not
+  ok   and the scoped lane checks out the history its own diff needs
+  ok   the coverage floor sits at or below its ceiling
+  ok   the pragma cap is not slack: no exemption is pre-authorised
+  ok   both mutation caps are saturable fractions that hold their last measurement
+  ok   the nightly gate runs a lane only when its inputs moved, and fails open to running
+NIGHTLY RECORD sha=s ha=v ran=slow nightly-ha (stable)
+  mutation-nightly: RUN -- forced
+  mutation-ledger: RUN -- forced
+  slow: RUN -- forced
+  nightly-ha (stable): RUN -- forced
+  nightly-ha (floor): RUN -- forced
+NIGHTLY GATE mutation-nightly=run mutation-ledger=run slow=run nightly-ha (stable)=run nightly-ha (floor)=run mutation-ledger-plan=run mutation-ledger-push=run
+  ok   the nightly gate's closures, git reads, outputs and subcommands
+  ok   nightly-status reads a gate-skipped lane as satisfied only by its recorded green run
+  ok   every path a nightly lane's own jobs read runs that lane when it moves alone
+  ok   the gate's read derivation follows each rule it states, scanning each module once per tree
+  ok   the mutation budget defers on no lane the workflow already defines
+  ok   and it refuses the deferral, not the lane's name
+  ok   the kill rule finds a failure count buried under trailing output
+  ok   and reads no failure out of a clean run
+  ok   a structure run that only IMPROVED a metric is not a kill
+  ok   and a structure run that BREACHED a budget still is
+  ok   a status is a kill for no driver unless the output names a failing check
+  ok   the structure ratchet's unsettled-row rules hold in real repositories
+  ok   the structure ratchet refuses a non-finite or malformed cap by name
+  ok   every grader's copy of the barrier is the original, character for character
+  ok   the mutation table refuses a non-finite or malformed survivor cap
+  ok   the coverage ratchet refuses a non-finite or malformed floor or cap
+  ok   and main() runs it before comparing anything
+  ok   the stress budget table refuses a non-finite or malformed recorded cost
+  ok   and load_budget_table refuses such a table instead of returning it
+  ok   an env_drift refusal before capture is not a kill (#1521)
+  ok   and its drift verdict, its stale fixtures and a crash still are
+  ok   every driver's failing-check form reads as its count
+  ok   a driver printing no failing-check form the rule reads is reported
+  ok   any uncaught exception on a red run is a kill, whatever its class
+  ok   the null control is scored over every driver, never the first kill only
+  ok   the null control edits a whole-line comment and nothing else
+  ok   a comment line past sixty characters, by indent or by its own text, is still the null control; a pool with no comment line still refuses
+  ok   a run whose null control did not survive is refused
+  ok   the drift cache key takes exactly the tree variables a capture reads
+  ok   and the derivation sees a new read, a prefix read and nothing else
+  ok   a variable no capture reads leaves the key; one it reads moves it
+  ok   every operator fires on a module written to carry one of each
+  ok   and every mutant it generates leaves the module parseable
+  ok   the sole statement of a block is never deleted
+  ok   CMP_BOUND moves each ordering bound by one, one mutant per operator
+  ok   a comparison spanning more than one line yields no CMP_BOUND site (C7)
+  ok   and, priced and ruled in (tvofi 2026-10-02), it is in the ratcheted inventory
+  ok   --list counts a CMP_BOUND anchor unpinned until the ledger covers it
+  ok   EXCEPT_OFF mutates single-line headers (including bare except and non-trailing bare raise) and skips trailing sole bare raise (#4574)
+  ok   WHILE_OFF handles optimizer.py's walrus while header cleanly (dr-11)
+  ok   cap_problems refuses a cap that cannot fail, and passes a saturable one
+  ok   inventory() is deterministic and returns the full candidate set
+  ok   unpinned_sites counts a site unpinned until it carries a disposition
+  ok   ratchet_refusal refuses growth over the base count, and an unreadable base
+  ok   added_unpinned refuses a site traded in at an unchanged count, and keeps a re-indented or moved site the base's (#1646, #1748)
+  ok   added_unpinned charges a twin line to the def that gained it, not to the def that already had it (R9-RO-9a)
+  ok   added_keys gives a line with three comparison mutants one key carrying its multiplicity, and a single mutant a bare key (R9-RO-9a)
+  ok   the inventory sees elif, else-carrying, commented and numpy/math guard shapes, and not a multi-line test (R9 D14-s5-02)
+  ok   completeness_problems refuses a stale mark and an empty inventory
+  ok   a line shift keeps every disposition; an edit to the pinned text drops it
+  ok   the ledger's canonical form is enforced, and --normalize reaches it
+  ok   an anchor's ordinal counts identical lines within one def, and only there
+  ok   base_unpinned counts the base exactly, and ratchet_base leaves HEAD for its parent
+  ok   the mutation budget commits no unpinned-site count; the base supplies it
+  ok   the ledger pre-pass runs in the driver before the sampled pool (#1412)
+  ok   --pin-killed drives only the sites the diff added and records the measured kill
+  ok   two pins of one mutant are byte-identical whatever base measured them, and pins of different mutants differ (P-L)
+  ok   --pin-killed is wired: new sites from the base's own unpinned list, a pin only from a recorded kill run
+  ok   --pin-killed pins an anchor only when every site under it was killed, and exits 1 with any left
+  ok   --pin-killed refuses to write pins when HEAD moved under the run
+  ok   --pin-killed is scoped by default: under --scope changed its drivers are the scoped gate's selection
+  ok   mutation-autofix applies only a measured pin whose anchor, text and head this tree still has
+  ok   the row ledger: one path per anchor and ordinal, a clean layout passes, and a ref's rows are read
+  ok   the row ledger: a deleted row leaves the disk, and a misplaced or non-canonical row is refused
+  ok   the row ledger: --carry-rows refuses a row both sides changed differently, and carries one only the branch changed
+  ok   mutation's measure step grades a run by its own summary, not by the ledger diff
+  ok   mutation-autofix stays quiet exactly on a repair made or none owed
+  ok   mutation-autofix is red on an applied measurement that left a site alive, naming each; green on `0 left unpinned`; quiet on skip-head-moved
+  ok   the survivors are written by each pin shard, merged as a union, read by mutation-autofix and graded by its report step
+  ok   a pin drive whose baseline refused returns before its results are reported as survivors
+  ok   every status mutation-autofix's two functions return is classified
+  ok   mutation's measure step runs the base's tool, hidden, and grades by measurement()
+  ok   mutation-autofix runs only after a failed mutation lane on a same-repo pull request
+  ok   --drain drives whole drivable anchors under the cap, fixed per seed, moved by the seed
+  ok   --drain --shard K/N: the shards are disjoint whole-anchor slices whose union is the unsharded slice at N times the cap; the merge unions the survivors
+  FAIL the unpinned total may only fall: the recorded cap holds at this head and refuses growth  [(head passes, one more site, cap raised, cap removed) -> ['1001 unpinned site(s) against max_unpinned_sites=779: pin or triage the excess', True, True, True]]
+  ok   the drain plan deals whole anchors by their charged sweep under each shard's budget; a plan of another head or shard count is refused (the draw falls back to drain_pool)
+  ok   mutation-ledger-push applies a drained slice once, and on a moved main only the pins whose killer still reaches the mutated module
+  ok   mutation-ledger-push lands a drained slice on a main whose merges touched every killer's closure, and drops only the pins whose site or driver the head lost
+MUTATION LEDGER: changed -- nothing owed
+MUTATION LEDGER: skip-unchanged -- nothing owed
+MUTATION LEDGER: skip-nothing-killed -- nothing owed
+MUTATION LEDGER: skip-nothing-drivable -- nothing owed
+MUTATION LEDGER: (no status) -- a measured slice did not reach main
+MUTATION LEDGER: skip-no-measurement -- a measured slice did not reach main
+MUTATION LEDGER: skip-head-moved -- a measured slice did not reach main
+MUTATION LEDGER: skip-write-set -- a measured slice did not reach main
+MUTATION LEDGER: skip-push-refused -- a measured slice did not reach main
+MUTATION LEDGER: skip-fetch-failed -- a measured slice did not reach main
+MUTATION LEDGER: skip-apply-crashed -- a measured slice did not reach main
+MUTATION LEDGER: skip-commit-set -- a measured slice did not reach main
+MUTATION LEDGER: skip-no-writer -- a measured slice did not reach main
+MUTATION LEDGER: measured -- a measured slice did not reach main
+  ok   the ledger writer may only add killed_by rows, and its job reddens a slice that did not land
+  ok   --drain is wired: its slice from drain_pool, its pins written out, the ledger here untouched
+  ok   mutation-ledger measures without a write grant and mutation-ledger-push writes only rows
+  ok   a branch-ref dispatch reaches neither mutation-ledger nor mutation-ledger-push; main's schedule and dispatch reach both
+  ok   one schedule cron, nightly.yml's; required lanes share that run (#1930 (d))
+  ok   nightly-ha runs on schedule, on dispatch, and on a pull request whose diff touches its driver's reads, and on nothing else
+  ok   every file nightly-ha's driver stages from outside the package is a path whose change runs nightly-ha on the pull request
+  ok   the ledger writer's secrets are read by mutation-ledger-push alone, in the ledger environment
+  ok   mutation-ledger-push sends one row commit on main's tip, and its diff of the measured head fails closed
+  ok   --drain draws every unmeasured anchor before a recorded survivor on unchanged line text
+  ok   a night's survivors are recorded by anchor and line text, and leave once pinned or edited
+  ok   the ledger writer may also rewrite the survivor record in place, and nothing beside it
+  ok   the nightly drain reads the survivor record and the ledger push writes it
+  ok   every accepted gap and survivor row is owned and dated, graded offline on every lane and by date nightly
+  ok   the nightly writer keeps a routed row's owner and since, and dates a new row unowned
+  ok   the nightly routing step's live roster list is the newest round's live groups, red when unreadable or empty
+  ok   the --routing board read prints the summary, proposals and expiries, and exits 1 on a refusal and 2 on a bad date
+  ok   the nightly ledger push grades survivor routing on main after its report
+  ok   the ledger writer's token and auth header are masked before their first use
+  ok   a mutant is driven only by the scripts whose closure reaches its file
+  ok   the default driver list can reach tests/manual_plan.py's module (#1225)
+  ok   and the default list still drives nothing into a file no closure reaches
+  ok   the driver net is the recorded gate set minus named exclusions (#1211)
+  ok   the differential golden step is drivable as the gate drives it (#1211)
+  ok   the ref-driven pair skips by the gate's own rule, not a vacuous run (#1211)
+  ok   and ref-driven drivers get run.sh's own resolution (#1211)
+  ok   a survivor triaged equivalent is off the fraction; an unmarked one stays (#1217)
+  ok   survivor_gaps unpacks equivalent beside gaps (#1885)
+  ok   and only an `equivalent` verdict applies, pinned line text and all (#1217)
+  ok   a triage entry without a verdict, reason or line pin is refused (#1217)
+  ok   the recorded triage marks the D3-07 equivalent, verdict and reason (#1217)
+  ok   and every mark still names a mutant this tree generates, pin and all (#1217)
+  ok   both instruments are classified: NOT_A_TEST, and not on INERT
+  ok   the CI ratchet is classified: NOT_A_TEST, and not on INERT
+  ok   the host probe is classified: NOT_A_TEST, and not on INERT
+  ok   the host probe's work is the recorded work (one round's checksum)
+  ok   every heavy tests job runs the host probe once, named for the python it installs, with a reference the ratchet prices it by
+  ok   and the probe rule finds no step where none runs (ci-ratchet, its null control)
+  ok   the CI ratchet is wired into a push-to-main job that never --records
+  ok   the CI ratchet refuses a non-finite, mistyped or unknown budget row
