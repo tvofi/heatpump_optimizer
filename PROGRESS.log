@@ -5,3 +5,4 @@
 1798198549 CKPT part 0 committed; golden drift measured in the background snapshot ccbc8e749e9a
 1798198978 HB alive
 1798199143 CKPT part 1 solver half written; null control equal on 15 cells snapshot 596cbc32c710
+1798199478 CKPT part 1 wired; tests for budget, refusals, waits, background room written snapshot a6b8d7890d51
