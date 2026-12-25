@@ -12,3 +12,4 @@
 1798196000 HB alive
 1798196605 HB alive
 1798196903 CKPT entities finished; reading its result snapshot ab9ec5968ad9
+1798197139 CKPT DONE a6e7e8371fcc3b5970d6455da8b58fd449b2c28d on handoff/eval-coverage-read-r2; body on handoff-wip/eval-coverage-read-r2-body, body_push refused only for main's own unrecorded inherited_excess_loc row (main alone refuses too) snapshot 06c14a2dbaa3
