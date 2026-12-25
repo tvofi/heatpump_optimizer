@@ -65,3 +65,4 @@
 1798229263 CKPT pinning mutation sites snapshot 3c791ed192a8
 1798229268 HB waits for done-pin
 1798229539 HB waits for done-pin
+1798230239 CKPT DONE 8ce175257bdc10b1edb7c1b06876b5679939e7e1 handoff/r12-simplify-p01 + handoff-body pushed snapshot f80287e4b70e
