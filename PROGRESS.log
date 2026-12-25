@@ -16,3 +16,4 @@
 1798187515 CKPT whole plan running: run.sh then entities (heartbeat) snapshot e58e6b0a58f2
 1798187791 CKPT whole plan running: run.sh then entities (heartbeat) snapshot 1849e23cdb43
 1798187905 DONE record ref ciproxy/mtf-d6a13fef-r-gate: VERDICT PART-PASS (all 22 planned commands rc=0; plan lacks @selftests as briefed)
+1798187909 DONE finished
