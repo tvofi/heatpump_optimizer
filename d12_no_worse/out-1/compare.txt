@@ -1,0 +1,161 @@
+ROWS 116 | not worse: {'equal': 68, 'better': 4}
+NOISE on main, spread over the four variants (median, 95th percentile, most): {'number': [0.076, 27.112, 520.098], 'cold': [0.0, 0.0, 0.0], 'hot': [0.0, 0.494, 1.702], 'water': [0.045, 11.767, 87.655], 'over': [0.0, 3.16, 8.037], 'starts': [1.0, 3.0, 9.0]}
+STORE OVER ITS LIMIT, rows on main and on the head: [10, 0]
+SECONDS {'main': 1894, 'head': 3010}
+PLANTS APART by more than 0.02 K for main's own plan: 15 [('install 159 no_valve/zones=True/wood=False/dhw=combi internal_coil/buffer=absent/valve=True', 3.84), ('install 233 no_valve/zones=True/wood=True/dhw=combi external_station/buffer=probe only/valve=True', 5.5), ('install 277 single_tank_valve/zones=False/wood=False/dhw=combi internal_coil/buffer=large/valve=True', 6.31), ('install 287 single_tank_valve/zones=False/wood=False/dhw=combi external_station/buffer=absent/valve=True', 14.9), ('install 385 single_tank_valve/zones=True/wood=False/dhw=combi internal_coil/buffer=probe only/valve=True', 2.13), ('install 439 single_tank_valve/zones=True/wood=True/dhw=combi internal_coil/buffer=absent/valve=True', 3.84), ('install 557 two_tank_4way/zones=False/wood=True/dhw=combi internal_coil/buffer=large/valve=True', 6.31), ('install 567 two_tank_4way/zones=False/wood=True/dhw=combi external_station/buffer=absent/valve=True', 14.9), ('install 665 two_tank_4way/zones=True/wood=True/dhw=combi internal_coil/buffer=probe only/valve=True', 1.17), ('install 685 two_tank_4way/zones=True/wood=True/dhw=combi external_station/buffer=large/valve=True', 15.0), ('install 719 valve_upper_direct_slab/zones=False/wood=False/dhw=combi internal_coil/buffer=absent/valve=True', 7.24), ('install 847 valve_upper_direct_slab/zones=True/wood=False/dhw=combi external_station/buffer=absent/valve=True', 1.1), ('install 857 valve_upper_direct_slab/zones=True/wood=False/dhw=combi custom/buffer=probe only/valve=True', 0.42), ('install 911 valve_upper_direct_slab/zones=True/wood=True/dhw=combi custom/buffer=absent/valve=True', 0.77), ('table cell 16', 0.73)]
+A PLAN'S OWN PLANT DOES NOT GIVE BACK ITS PUBLISHED TEMPERATURES (0.02 K): 4 [('install 125 no_valve/zones=False/wood=True/dhw=combi external_station/buffer=large/valve=True', [0.0, 10.171]), ('install 405 single_tank_valve/zones=True/wood=False/dhw=combi external_station/buffer=large/valve=True', [0.0, 10.073]), ('install 685 two_tank_4way/zones=True/wood=True/dhw=combi external_station/buffer=large/valve=True', [0.0, 4.225]), ('table house 11', [20.331, 0.0])]
+A PLAN'S OWN TREE DOES NOT GIVE BACK ITS PUBLISHED OBJECTIVE (0.01): 0 []
+
+INCOMPLETE: 0
+
+NOT PLAYED: 0
+
+ONLY THE HEAD FAILS: 0
+
+HOT WATER SHORTER, ROOM COLDER OR STORE HOTTER THAN ITS LIMIT: 0
+
+WORSE: 4
+   install 297 single_tank_valve/zones=False/wood=False/dhw=combi custom/buffer=probe only/valve=True: WORSE: number +1.884 (15471.12 -> 15473.01; noise 0.000, 1.157), bill 10.87 -> 12.76, starts 7.00 -> 3.50
+        by the head's own yardstick: WORSE: number +1.884 (32694.03 -> 32695.91; noise 0.000, 1.157), bill 10.87 -> 12.76, starts 7.00 -> 3.50
+   install 341 single_tank_valve/zones=False/wood=True/dhw=combi tank_in_tank/buffer=large/valve=True: WORSE: number +3.277 (15581.49 -> 15584.77; noise 0.018, 0.185), bill 16.22 -> 19.49, water 0.07 -> 0.01, starts 6.00 -> 2.00
+        by the head's own yardstick: WORSE: number +3.277 (32916.28 -> 32919.56; noise 0.018, 0.185), bill 16.22 -> 19.49, water 0.07 -> 0.01, starts 6.00 -> 2.00
+   install 577 two_tank_4way/zones=False/wood=True/dhw=combi custom/buffer=probe only/valve=True: WORSE: number +1.884 (15471.12 -> 15473.01; noise 0.000, 1.157), bill 10.87 -> 12.76, starts 7.00 -> 3.50
+        by the head's own yardstick: WORSE: number +1.884 (32694.03 -> 32695.91; noise 0.000, 1.157), bill 10.87 -> 12.76, starts 7.00 -> 3.50
+   install 61 no_valve/zones=False/wood=False/dhw=combi tank_in_tank/buffer=large/valve=True: WORSE: number +3.277 (15581.49 -> 15584.77; noise 0.018, 0.185), bill 16.22 -> 19.49, water 0.07 -> 0.01, starts 6.00 -> 2.00
+        by the head's own yardstick: WORSE: number +3.277 (32916.28 -> 32919.56; noise 0.018, 0.185), bill 16.22 -> 19.49, water 0.07 -> 0.01, starts 6.00 -> 2.00
+
+DEARER, BUT MAIN'S PLAN LEAVES HOT WATER SHORT: 35
+   install 105 no_valve/zones=False/wood=True/dhw=combi internal_coil/buffer=probe only/valve=True: WORSE: number +43.394 (72.33 -> 115.72; noise 0.960, 1.553), bill 67.51 -> 106.34, water 139.23 -> 0.00, starts 2.00 -> 1.00
+        by the head's own yardstick: WORSE: number +42.076 (72.10 -> 114.18; noise 0.990, 2.888), bill 67.51 -> 106.34, water 139.23 -> 0.00, starts 2.00 -> 1.00
+   install 125 no_valve/zones=False/wood=True/dhw=combi external_station/buffer=large/valve=True: WORSE: number +176.224 (397.16 -> 573.39; noise 15.360, 9.306), bill 37.14 -> 45.60, hot 5.91 -> 7.15, water 77.90 -> 0.01
+        by the head's own yardstick: WORSE: number +398.306 (977.66 -> 1375.97; noise 35.580, 21.282), bill 37.14 -> 45.60, hot 5.91 -> 7.15, water 77.90 -> 0.01
+   install 159 no_valve/zones=True/wood=False/dhw=combi internal_coil/buffer=absent/valve=True: WORSE: number +34.563 (49.87 -> 84.43; noise 0.217, 3.092), bill 46.05 -> 75.05, water 145.22 -> 0.20, over 7.34 -> 0.00
+        by the head's own yardstick: WORSE: number +32.460 (50.14 -> 82.60; noise 0.233, 1.462), bill 46.05 -> 75.05, water 147.54 -> 0.01
+   install 169 no_valve/zones=True/wood=False/dhw=combi tank_in_tank/buffer=probe only/valve=True: WORSE: number +2.080 (22.78 -> 24.86; noise 0.593, 0.016), bill 15.91 -> 18.18, hot 0.07 -> 0.17, water 44.56 -> 0.01
+        by the head's own yardstick: WORSE: number +6.666 (25.06 -> 31.73; noise 0.462, 0.016), bill 15.91 -> 18.18, hot 0.07 -> 0.17, water 44.56 -> 0.01
+   install 189 no_valve/zones=True/wood=False/dhw=combi custom/buffer=large/valve=True: WORSE: number +53.767 (114.57 -> 168.34; noise 3.427, 4.441), bill 106.08 -> 150.16, water 152.96 -> 0.00, starts 3.00 -> 1.00
+        by the head's own yardstick: WORSE: number +51.290 (114.00 -> 165.29; noise 3.587, 4.097), bill 106.08 -> 150.16, water 152.96 -> 0.00, starts 3.00 -> 1.00
+   install 223 no_valve/zones=True/wood=True/dhw=combi tank_in_tank/buffer=absent/valve=True: WORSE: number +3.176 (14216.45 -> 14219.62; noise 0.004, 0.313), bill 10.98 -> 14.15, water 0.11 -> 0.03, starts 9.00 -> 3.00
+        by the head's own yardstick: WORSE: number +3.176 (31844.67 -> 31847.84; noise 0.004, 0.313), bill 10.98 -> 14.15, water 0.11 -> 0.03, starts 9.00 -> 3.00
+   install 233 no_valve/zones=True/wood=True/dhw=combi external_station/buffer=probe only/valve=True: WORSE: number +11.485 (41.26 -> 52.74; noise 1.801, 5.948), bill 37.66 -> 47.99, water 85.83 -> 0.53, over 7.67 -> 0.00, starts 6.00 -> 3.50
+        by the head's own yardstick: WORSE: number +10.600 (41.95 -> 52.55; noise 1.956, 5.867), bill 37.66 -> 47.99, water 85.65 -> 0.04, starts 6.00 -> 3.50
+   install 277 single_tank_valve/zones=False/wood=False/dhw=combi internal_coil/buffer=large/valve=True: WORSE: number +25.592 (64.94 -> 90.53; noise 0.661, 0.133), bill 61.59 -> 79.11, water 126.19 -> 0.01, over 7.36 -> 0.01, starts 6.00 -> 5.00
+        by the head's own yardstick: WORSE: number +22.083 (66.01 -> 88.10; noise 0.624, 0.133), bill 61.59 -> 79.11, water 126.26 -> 0.00, starts 6.00 -> 5.00
+   install 287 single_tank_valve/zones=False/wood=False/dhw=combi external_station/buffer=absent/valve=True: WORSE: number +294.463 (61.23 -> 355.70; noise 29.097, 24.415), bill 30.74 -> 45.44, hot 1.47 -> 5.36, water 143.60 -> 0.03, over 14.92 -> 0.00, starts 6.00 -> 7.00
+        by the head's own yardstick: WORSE: number +725.250 (148.89 -> 874.14; noise 84.752, 50.725), bill 30.74 -> 45.44, hot 1.47 -> 5.36, water 143.51 -> 0.01, starts 6.00 -> 7.00
+   install 351 single_tank_valve/zones=False/wood=True/dhw=combi custom/buffer=absent/valve=True: WORSE: number +84.561 (91.36 -> 175.92; noise 0.267, 1.222), bill 66.20 -> 165.99, water 185.17 -> 0.01, starts 5.00 -> 1.00
+        by the head's own yardstick: WORSE: number +84.712 (89.91 -> 174.62; noise 0.268, 1.221), bill 66.20 -> 165.99, water 185.17 -> 0.01, starts 5.00 -> 1.00
+   install 385 single_tank_valve/zones=True/wood=False/dhw=combi internal_coil/buffer=probe only/valve=True: WORSE: number +35.195 (77.39 -> 112.58; noise 0.555, 1.039), bill 72.81 -> 100.59, water 127.82 -> 0.01, over 1.93 -> 0.00, starts 2.00 -> 1.00
+        by the head's own yardstick: WORSE: number +33.206 (77.52 -> 110.72; noise 0.496, 1.036), bill 72.81 -> 100.59, water 127.82 -> 0.01, starts 2.00 -> 1.00
+   install 405 single_tank_valve/zones=True/wood=False/dhw=combi external_station/buffer=large/valve=True: WORSE: number +84.872 (240.19 -> 325.07; noise 1.527, 1.792), bill 36.62 -> 41.41, hot 5.16 -> 6.17, water 39.56 -> 0.02, starts 6.00 -> 5.00
+        by the head's own yardstick: WORSE: number +238.250 (780.94 -> 1019.19; noise 5.172, 5.544), bill 36.62 -> 41.41, hot 5.16 -> 6.17, water 39.56 -> 0.02, starts 6.00 -> 5.00
+   install 439 single_tank_valve/zones=True/wood=True/dhw=combi internal_coil/buffer=absent/valve=True: WORSE: number +34.563 (49.87 -> 84.43; noise 0.217, 3.092), bill 46.05 -> 75.05, water 145.22 -> 0.20, over 7.34 -> 0.00
+        by the head's own yardstick: WORSE: number +32.460 (50.14 -> 82.60; noise 0.233, 1.462), bill 46.05 -> 75.05, water 147.54 -> 0.01
+   install 449 single_tank_valve/zones=True/wood=True/dhw=combi tank_in_tank/buffer=probe only/valve=True: WORSE: number +2.080 (22.78 -> 24.86; noise 0.593, 0.016), bill 15.91 -> 18.18, hot 0.07 -> 0.17, water 44.56 -> 0.01
+        by the head's own yardstick: WORSE: number +6.666 (25.06 -> 31.73; noise 0.462, 0.016), bill 15.91 -> 18.18, hot 0.07 -> 0.17, water 44.56 -> 0.01
+   install 469 single_tank_valve/zones=True/wood=True/dhw=combi custom/buffer=large/valve=True: WORSE: number +53.767 (114.57 -> 168.34; noise 3.427, 4.441), bill 106.08 -> 150.16, water 152.96 -> 0.00, starts 3.00 -> 1.00
+        by the head's own yardstick: WORSE: number +51.290 (114.00 -> 165.29; noise 3.587, 4.097), bill 106.08 -> 150.16, water 152.96 -> 0.00, starts 3.00 -> 1.00
+   install 503 two_tank_4way/zones=False/wood=False/dhw=combi tank_in_tank/buffer=absent/valve=True: WORSE: number +4.425 (15476.02 -> 15480.44; noise 0.007, 0.208), bill 15.77 -> 20.19, water 0.09 -> 0.00, starts 8.00 -> 2.00
+        by the head's own yardstick: WORSE: number +4.425 (32698.92 -> 32703.35; noise 0.007, 0.208), bill 15.77 -> 20.19, water 0.09 -> 0.00, starts 8.00 -> 2.00
+   install 513 two_tank_4way/zones=False/wood=False/dhw=combi external_station/buffer=probe only/valve=True: WORSE: number +25.458 (41.56 -> 67.02; noise 0.673, 9.250), bill 38.37 -> 59.41, water 116.30 -> 0.00, starts 3.00 -> 1.00
+        by the head's own yardstick: WORSE: number +24.260 (41.34 -> 65.60; noise 0.628, 9.349), bill 38.37 -> 59.41, water 116.30 -> 0.00, starts 3.00 -> 1.00
+   install 557 two_tank_4way/zones=False/wood=True/dhw=combi internal_coil/buffer=large/valve=True: WORSE: number +25.592 (64.94 -> 90.53; noise 0.661, 0.133), bill 61.59 -> 79.11, water 126.19 -> 0.01, over 7.36 -> 0.01, starts 6.00 -> 5.00
+        by the head's own yardstick: WORSE: number +22.083 (66.01 -> 88.10; noise 0.624, 0.133), bill 61.59 -> 79.11, water 126.26 -> 0.00, starts 6.00 -> 5.00
+   install 567 two_tank_4way/zones=False/wood=True/dhw=combi external_station/buffer=absent/valve=True: WORSE: number +294.463 (61.23 -> 355.70; noise 29.097, 24.415), bill 30.74 -> 45.44, hot 1.47 -> 5.36, water 143.60 -> 0.03, over 14.92 -> 0.00, starts 6.00 -> 7.00
+        by the head's own yardstick: WORSE: number +725.250 (148.89 -> 874.14; noise 84.752, 50.725), bill 30.74 -> 45.44, hot 1.47 -> 5.36, water 143.51 -> 0.01, starts 6.00 -> 7.00
+   install 621 two_tank_4way/zones=True/wood=False/dhw=combi tank_in_tank/buffer=large/valve=True: WORSE: number +2.429 (14326.70 -> 14329.13; noise 0.026, 0.689), bill 14.67 -> 17.10, water 0.07 -> 0.01, starts 6.00 -> 2.50
+        by the head's own yardstick: WORSE: number +2.429 (32077.17 -> 32079.60; noise 0.026, 0.689), bill 14.67 -> 17.10, water 0.07 -> 0.01, starts 6.00 -> 2.50
+   install 631 two_tank_4way/zones=True/wood=False/dhw=combi custom/buffer=absent/valve=True: WORSE: number +74.472 (96.04 -> 170.51; noise 0.475, 10.629), bill 79.55 -> 157.45, water 185.73 -> 0.01, starts 4.00 -> 1.00
+        by the head's own yardstick: WORSE: number +73.551 (94.87 -> 168.42; noise 0.476, 12.510), bill 79.55 -> 157.45, water 185.73 -> 0.01, starts 4.00 -> 1.00
+   install 665 two_tank_4way/zones=True/wood=True/dhw=combi internal_coil/buffer=probe only/valve=True: WORSE: number +39.206 (73.82 -> 113.03; noise 0.807, 3.912), bill 69.04 -> 103.87, water 130.29 -> 0.00, over 1.41 -> 0.00, starts 2.00 -> 1.00
+        by the head's own yardstick: WORSE: number +38.119 (73.88 -> 112.00; noise 0.975, 5.576), bill 69.04 -> 103.87, water 129.75 -> 0.01, starts 2.00 -> 1.00
+   install 685 two_tank_4way/zones=True/wood=True/dhw=combi external_station/buffer=large/valve=True: WORSE: number +30.787 (281.88 -> 312.66; noise 0.105, 0.022), bill 39.21 -> 35.18, hot 5.70 -> 6.06, water 1.08 -> 0.01, over 14.95 -> 0.00, starts 7.00 -> 6.00
+        by the head's own yardstick: WORSE: number +80.758 (913.00 -> 993.75; noise 1.445, 0.022), bill 39.21 -> 35.18, hot 5.70 -> 6.06, water 1.08 -> 0.01, starts 7.00 -> 6.00
+   install 71 no_valve/zones=False/wood=False/dhw=combi custom/buffer=absent/valve=True: WORSE: number +84.561 (91.36 -> 175.92; noise 0.267, 1.222), bill 66.20 -> 165.99, water 185.17 -> 0.01, starts 5.00 -> 1.00
+        by the head's own yardstick: WORSE: number +84.712 (89.91 -> 174.62; noise 0.268, 1.221), bill 66.20 -> 165.99, water 185.17 -> 0.01, starts 5.00 -> 1.00
+   install 719 valve_upper_direct_slab/zones=False/wood=False/dhw=combi internal_coil/buffer=absent/valve=True: WORSE: number +37.336 (49.36 -> 86.70; noise 1.493, 16.565), bill 44.67 -> 82.54, water 138.86 -> 0.44, over 6.74 -> 0.00, starts 6.00 -> 5.00
+        by the head's own yardstick: WORSE: number +37.289 (49.13 -> 86.42; noise 1.462, 15.157), bill 44.67 -> 82.54, water 141.57 -> 0.01, over 0.13 -> 0.00, starts 6.00 -> 5.00
+   install 729 valve_upper_direct_slab/zones=False/wood=False/dhw=combi tank_in_tank/buffer=probe only/valve=True: WORSE: number +6.435 (22.48 -> 28.91; noise 0.262, 1.118), bill 15.80 -> 19.66, hot 0.07 -> 0.46, water 73.56 -> 0.02, starts 4.00 -> 5.00
+        by the head's own yardstick: WORSE: number +26.242 (24.48 -> 50.73; noise 3.207, 6.084), bill 15.80 -> 19.66, hot 0.07 -> 0.46, water 73.56 -> 0.02, starts 4.00 -> 5.00
+   install 749 valve_upper_direct_slab/zones=False/wood=False/dhw=combi custom/buffer=large/valve=True: WORSE: number +61.162 (113.69 -> 174.85; noise 0.058, 2.287), bill 96.39 -> 160.14, water 163.68 -> 0.01, starts 4.50 -> 1.50
+        by the head's own yardstick: WORSE: number +60.799 (112.26 -> 173.06; noise 0.083, 2.586), bill 96.39 -> 160.14, water 163.68 -> 0.01, starts 4.50 -> 1.50
+   install 783 valve_upper_direct_slab/zones=False/wood=True/dhw=combi tank_in_tank/buffer=absent/valve=True: WORSE: number +4.425 (15476.02 -> 15480.44; noise 0.007, 0.208), bill 15.77 -> 20.19, water 0.09 -> 0.00, starts 8.00 -> 2.00
+        by the head's own yardstick: WORSE: number +4.425 (32698.92 -> 32703.35; noise 0.007, 0.208), bill 15.77 -> 20.19, water 0.09 -> 0.00, starts 8.00 -> 2.00
+   install 793 valve_upper_direct_slab/zones=False/wood=True/dhw=combi external_station/buffer=probe only/valve=True: WORSE: number +25.458 (41.56 -> 67.02; noise 0.673, 9.250), bill 38.37 -> 59.41, water 116.30 -> 0.00, starts 3.00 -> 1.00
+        by the head's own yardstick: WORSE: number +24.260 (41.34 -> 65.60; noise 0.628, 9.349), bill 38.37 -> 59.41, water 116.30 -> 0.00, starts 3.00 -> 1.00
+   install 837 valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True: WORSE: number +31867.162 (182.18 -> 32049.34; noise 53.141, 3948.899), bill 53.02 -> 175.86, hot 4.40 -> 96.01, water 188.37 -> 11.78, starts 4.50 -> 1.00
+        by the head's own yardstick: WORSE: number +68232.072 (474.89 -> 68706.96; noise 157.890, 8317.174), bill 53.02 -> 175.86, hot 4.40 -> 96.01, water 188.37 -> 11.78, starts 4.50 -> 1.00
+   install 847 valve_upper_direct_slab/zones=True/wood=False/dhw=combi external_station/buffer=absent/valve=True: WORSE: number +43598.172 (187.01 -> 43785.18; noise 26.451, 185.885), bill 23.46 -> 148.06, hot 5.99 -> 106.37, water 207.96 -> 9.18, starts 9.50 -> 2.00
+        by the head's own yardstick: WORSE: number +95287.748 (645.40 -> 95933.15; noise 81.202, 897.945), bill 23.46 -> 148.06, hot 6.15 -> 107.94, water 207.83 -> 8.76, starts 9.50 -> 2.00
+   install 857 valve_upper_direct_slab/zones=True/wood=False/dhw=combi custom/buffer=probe only/valve=True: WORSE: number +68646.499 (28991.18 -> 97637.68; noise 520.098, 2170.687), bill 9.51 -> 64.11, hot 69.52 -> 134.00, water 181.85 -> 1.63, starts 11.50 -> 2.00
+        by the head's own yardstick: WORSE: number +141207.385 (63550.75 -> 204758.14; noise 1092.807, 4435.083), bill 9.51 -> 64.11, hot 69.75 -> 134.00, water 181.67 -> 1.63, starts 11.50 -> 2.00
+   install 901 valve_upper_direct_slab/zones=True/wood=True/dhw=combi tank_in_tank/buffer=large/valve=True: WORSE: number +1.488 (14322.02 -> 14323.51; noise 0.011, 0.632), bill 9.99 -> 11.48, water 0.18 -> 0.00, starts 7.00 -> 4.50
+        by the head's own yardstick: WORSE: number +1.488 (32072.49 -> 32073.98; noise 0.011, 0.632), bill 9.99 -> 11.48, water 0.18 -> 0.00, starts 7.00 -> 4.50
+   install 911 valve_upper_direct_slab/zones=True/wood=True/dhw=combi custom/buffer=absent/valve=True: WORSE: number +83.334 (89.19 -> 172.52; noise 1.217, 5.543), bill 72.40 -> 165.79, water 184.99 -> 0.00, starts 5.00 -> 2.00
+        by the head's own yardstick: WORSE: number +84.246 (88.05 -> 172.29; noise 1.258, 7.429), bill 72.40 -> 165.79, water 184.71 -> 0.02, starts 5.00 -> 2.00
+   table cell 1: WORSE: number +11.449 (73.81 -> 85.26; noise 9.990, 0.384), bill 31.38 -> 27.91, hot 1.12 -> 1.44, water 2.14 -> 0.00, starts 2.00 -> 1.00
+        by the head's own yardstick: WORSE: number +38.324 (149.79 -> 188.12; noise 27.632, 0.220), bill 31.38 -> 27.91, hot 1.12 -> 1.44, water 2.14 -> 0.00, starts 2.00 -> 1.00
+
+WORSE ON THE HEAD'S YARDSTICK ALONE: 0
+
+LEANS WORSE, WITHIN THE NOISE: 5
+   install 228 no_valve/zones=True/wood=True/dhw=combi tank_in_tank/buffer=large/valve=False: LEANS: number +0.157 (83.83 -> 83.99; noise 0.348, 0.525), bill 74.89 -> 73.96
+        by the head's own yardstick: LEANS: number +0.157 (83.83 -> 83.99; noise 0.348, 0.525), bill 74.89 -> 73.96
+   install 390 single_tank_valve/zones=True/wood=False/dhw=combi tank_in_tank/buffer=absent/valve=False: LEANS: number +0.245 (98.11 -> 98.36; noise 0.487, 0.360), bill 88.00 -> 88.73
+        by the head's own yardstick: LEANS: number +0.245 (98.11 -> 98.36; noise 0.487, 0.360), bill 88.00 -> 88.73
+   install 670 two_tank_4way/zones=True/wood=True/dhw=combi tank_in_tank/buffer=absent/valve=False: LEANS: number +0.245 (98.11 -> 98.36; noise 0.487, 0.360), bill 88.00 -> 88.73
+        by the head's own yardstick: LEANS: number +0.245 (98.11 -> 98.36; noise 0.487, 0.360), bill 88.00 -> 88.73
+   table cell 11: LEANS: number +6.577 (79.66 -> 86.24; noise 9.454, 1.090), bill 27.83 -> 28.14, hot 1.28 -> 1.40, water 0.15 -> 0.00, starts 3.00 -> 2.00
+        by the head's own yardstick: LEANS: number +17.748 (167.85 -> 185.60; noise 26.460, 3.216), bill 27.83 -> 28.14, hot 1.28 -> 1.40, water 0.15 -> 0.00, starts 3.00 -> 2.00
+   table house 6: LEANS: number +4.333 (1622.35 -> 1626.69; noise 255.141, 0.476), bill 47.69 -> 41.18, water 57.81 -> 0.01, starts 3.50 -> 1.00
+        by the head's own yardstick: LEANS: number +13.742 (3820.46 -> 3834.21; noise 547.591, 0.358), bill 47.69 -> 41.18, water 57.81 -> 0.01, starts 3.50 -> 1.00
+
+ONLY MAIN FAILS: 0
+
+BOTH FAIL: 0
+THE LISTED ROWS WITH THE END HEAT PAID FOR, the day after solved by main:
+  install 105 no_valve/zones=False/wood=True/dhw=combi internal_coil/buffer=probe only/valve=True: WORSE: +42.225 over the plan and the day after (noise 5.275); plan and day after, main (68.118, 67.1741, 63.0811), head (114.327, 65.6393, 58.754)
+  install 125 no_valve/zones=False/wood=True/dhw=combi external_station/buffer=large/valve=True: WORSE: +397.557 over the plan and the day after (noise 202.346); plan and day after, main (390.392, 3926.7424, 32.938), head (563.706, 4043.7745, 30.6172)
+  install 159 no_valve/zones=True/wood=False/dhw=combi internal_coil/buffer=absent/valve=True: WORSE: +30.375 over the plan and the day after (noise 0.736); plan and day after, main (48.133, 48.1223, 43.8042), head (77.744, 48.9371, 43.286)
+  install 169 no_valve/zones=True/wood=False/dhw=combi tank_in_tank/buffer=probe only/valve=True: WORSE: +8.285 over the plan and the day after (noise 0.927); plan and day after, main (21.292, 428.264, 13.6216), head (23.065, 435.2433, 13.6527)
+  install 189 no_valve/zones=True/wood=False/dhw=combi custom/buffer=large/valve=True: WORSE: +43.228 over the plan and the day after (noise 4.726); plan and day after, main (105.579, 107.4869, 98.2706), head (153.996, 105.2023, 94.2375)
+  install 223 no_valve/zones=True/wood=True/dhw=combi tank_in_tank/buffer=absent/valve=True: WORSE: +3.136 over the plan and the day after (noise 0.281); plan and day after, main (14216.447, 59668.3788, 7.2873), head (14219.6, 59668.4199, 7.3284)
+  install 228 no_valve/zones=True/wood=True/dhw=combi tank_in_tank/buffer=large/valve=False: equal: +0.517 over the plan and the day after (noise 2.889); plan and day after, main (77.744, 108.9187, 87.6753), head (75.174, 112.5053, 93.8568)
+  install 233 no_valve/zones=True/wood=True/dhw=combi external_station/buffer=probe only/valve=True: WORSE: +10.067 over the plan and the day after (noise 2.325); plan and day after, main (40.371, 39.8673, 34.5314), head (50.661, 38.6086, 32.7396)
+  install 277 single_tank_valve/zones=False/wood=False/dhw=combi internal_coil/buffer=large/valve=True: WORSE: +19.105 over the plan and the day after (noise 0.630); plan and day after, main (63.096, 54.8191, 50.4145), head (80.906, 56.2246, 40.8497)
+  install 287 single_tank_valve/zones=False/wood=False/dhw=combi external_station/buffer=absent/valve=True: WORSE: +1028.848 over the plan and the day after (noise 208.659); plan and day after, main (52.916, 2270.8877, 27.8864), head (354.372, 3142.2536, 28.5259)
+  install 297 single_tank_valve/zones=False/wood=False/dhw=combi custom/buffer=probe only/valve=True: WORSE: +1.886 over the plan and the day after (noise 0.280); plan and day after, main (15471.124, 69681.0932, 5.103), head (15473.145, 69681.0891, 5.0989)
+  install 341 single_tank_valve/zones=False/wood=True/dhw=combi tank_in_tank/buffer=large/valve=True: WORSE: +3.046 over the plan and the day after (noise 0.205); plan and day after, main (15581.503, 69919.8259, 6.2263), head (15584.772, 69919.6289, 6.0293)
+  install 351 single_tank_valve/zones=False/wood=True/dhw=combi custom/buffer=absent/valve=True: WORSE: +86.286 over the plan and the day after (noise 0.985); plan and day after, main (67.008, 97.3733, 68.3772), head (167.409, 83.1351, 64.9663)
+  install 385 single_tank_valve/zones=True/wood=False/dhw=combi internal_coil/buffer=probe only/valve=True: WORSE: +26.761 over the plan and the day after (noise 2.560); plan and day after, main (75.223, 72.568, 66.7272), head (104.14, 69.377, 62.7328)
+  install 390 single_tank_valve/zones=True/wood=False/dhw=combi tank_in_tank/buffer=absent/valve=False: equal: +0.096 over the plan and the day after (noise 0.982); plan and day after, main (92.214, 112.4003, 93.715), head (92.214, 112.4003, 93.715)
+  install 405 single_tank_valve/zones=True/wood=False/dhw=combi external_station/buffer=large/valve=True: equal: +45.511 over the plan and the day after (noise 182.943); plan and day after, main (233.96, 2079.7838, 29.475), head (321.512, 1952.7184, 27.4248)
+  install 439 single_tank_valve/zones=True/wood=True/dhw=combi internal_coil/buffer=absent/valve=True: WORSE: +30.375 over the plan and the day after (noise 0.736); plan and day after, main (48.133, 48.1223, 43.8042), head (77.744, 48.9371, 43.286)
+  install 449 single_tank_valve/zones=True/wood=True/dhw=combi tank_in_tank/buffer=probe only/valve=True: WORSE: +8.285 over the plan and the day after (noise 0.927); plan and day after, main (21.292, 428.264, 13.6216), head (23.065, 435.2433, 13.6527)
+  install 469 single_tank_valve/zones=True/wood=True/dhw=combi custom/buffer=large/valve=True: WORSE: +43.228 over the plan and the day after (noise 4.726); plan and day after, main (105.579, 107.4869, 98.2706), head (153.996, 105.2023, 94.2375)
+  install 503 two_tank_4way/zones=False/wood=False/dhw=combi tank_in_tank/buffer=absent/valve=True: WORSE: +4.274 over the plan and the day after (noise 0.193); plan and day after, main (15476.025, 69683.2769, 7.2866), head (15480.439, 69683.3179, 7.3277)
+  install 513 two_tank_4way/zones=False/wood=False/dhw=combi external_station/buffer=probe only/valve=True: WORSE: +19.818 over the plan and the day after (noise 7.849); plan and day after, main (38.894, 37.161, 32.8304), head (54.587, 37.3692, 31.8845)
+  install 557 two_tank_4way/zones=False/wood=True/dhw=combi internal_coil/buffer=large/valve=True: WORSE: +19.105 over the plan and the day after (noise 0.630); plan and day after, main (63.096, 54.8191, 50.4145), head (80.906, 56.2246, 40.8497)
+  install 567 two_tank_4way/zones=False/wood=True/dhw=combi external_station/buffer=absent/valve=True: WORSE: +1028.848 over the plan and the day after (noise 208.659); plan and day after, main (52.916, 2270.8877, 27.8864), head (354.372, 3142.2536, 28.5259)
+  install 577 two_tank_4way/zones=False/wood=True/dhw=combi custom/buffer=probe only/valve=True: WORSE: +1.886 over the plan and the day after (noise 0.280); plan and day after, main (15471.124, 69681.0932, 5.103), head (15473.145, 69681.0891, 5.0989)
+  install 61 no_valve/zones=False/wood=False/dhw=combi tank_in_tank/buffer=large/valve=True: WORSE: +3.046 over the plan and the day after (noise 0.205); plan and day after, main (15581.503, 69919.8259, 6.2263), head (15584.772, 69919.6289, 6.0293)
+  install 621 two_tank_4way/zones=True/wood=False/dhw=combi tank_in_tank/buffer=large/valve=True: WORSE: +2.380 over the plan and the day after (noise 0.188); plan and day after, main (14326.719, 59889.0747, 6.2257), head (14329.31, 59888.8776, 6.0285)
+  install 631 two_tank_4way/zones=True/wood=False/dhw=combi custom/buffer=absent/valve=True: WORSE: +69.190 over the plan and the day after (noise 13.932); plan and day after, main (81.383, 100.6341, 84.1102), head (158.716, 85.0689, 70.4317)
+  install 665 two_tank_4way/zones=True/wood=True/dhw=combi internal_coil/buffer=probe only/valve=True: WORSE: +32.218 over the plan and the day after (noise 8.841); plan and day after, main (70.886, 70.5796, 64.8113), head (111.418, 66.4838, 58.7633)
+  install 670 two_tank_4way/zones=True/wood=True/dhw=combi tank_in_tank/buffer=absent/valve=False: equal: +0.096 over the plan and the day after (noise 0.982); plan and day after, main (92.214, 112.4003, 93.715), head (92.214, 112.4003, 93.715)
+  install 685 two_tank_4way/zones=True/wood=True/dhw=combi external_station/buffer=large/valve=True: WORSE: +51.351 over the plan and the day after (noise 3.561); plan and day after, main (281.891, 1929.3278, 24.9899), head (307.401, 1953.3752, 28.3527)
+  install 71 no_valve/zones=False/wood=False/dhw=combi custom/buffer=absent/valve=True: WORSE: +86.286 over the plan and the day after (noise 0.985); plan and day after, main (67.008, 97.3733, 68.3772), head (167.409, 83.1351, 64.9663)
+  install 719 valve_upper_direct_slab/zones=False/wood=False/dhw=combi internal_coil/buffer=absent/valve=True: WORSE: +36.726 over the plan and the day after (noise 1.398); plan and day after, main (45.725, 48.7384, 44.5777), head (84.028, 48.1623, 42.1268)
+  install 729 valve_upper_direct_slab/zones=False/wood=False/dhw=combi tank_in_tank/buffer=probe only/valve=True: WORSE: +79.558 over the plan and the day after (noise 11.591); plan and day after, main (19.717, 831.6393, 16.7543), head (25.938, 896.7417, 16.1971)
+  install 749 valve_upper_direct_slab/zones=False/wood=False/dhw=combi custom/buffer=large/valve=True: WORSE: +56.595 over the plan and the day after (noise 3.082); plan and day after, main (97.166, 107.7501, 91.985), head (159.856, 100.5294, 91.2793)
+  install 783 valve_upper_direct_slab/zones=False/wood=True/dhw=combi tank_in_tank/buffer=absent/valve=True: WORSE: +4.274 over the plan and the day after (noise 0.193); plan and day after, main (15476.025, 69683.2769, 7.2866), head (15480.439, 69683.3179, 7.3277)
+  install 793 valve_upper_direct_slab/zones=False/wood=True/dhw=combi external_station/buffer=probe only/valve=True: WORSE: +19.818 over the plan and the day after (noise 7.849); plan and day after, main (38.894, 37.161, 32.8304), head (54.587, 37.3692, 31.8845)
+  install 837 valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True: WORSE: +126639.971 over the plan and the day after (noise 21931.276); plan and day after, main (182.949, 2482.3212, 35.3116), head (31810.678, 86659.6897, 31.8291)
+  install 847 valve_upper_direct_slab/zones=True/wood=False/dhw=combi external_station/buffer=absent/valve=True: WORSE: +219492.373 over the plan and the day after (noise 1185.107); plan and day after, main (186.735, 7150.5128, 20.8863), head (43700.155, 182504.6462, 18.8703)
+  install 857 valve_upper_direct_slab/zones=True/wood=False/dhw=combi custom/buffer=probe only/valve=True: WORSE: +361470.766 over the plan and the day after (noise 5499.538); plan and day after, main (29026.399, 146464.2065, 9.249), head (97503.107, 442429.3089, 8.2914)
+  install 901 valve_upper_direct_slab/zones=True/wood=True/dhw=combi tank_in_tank/buffer=large/valve=True: WORSE: +1.841 over the plan and the day after (noise 0.348); plan and day after, main (14322.027, 59889.0858, 6.2367), head (14323.582, 59889.2417, 6.3927)
+  install 911 valve_upper_direct_slab/zones=True/wood=True/dhw=combi custom/buffer=absent/valve=True: WORSE: +78.971 over the plan and the day after (noise 2.139); plan and day after, main (74.688, 97.0566, 79.2141), head (170.132, 81.2995, 66.1457)
+  table cell 1: WORSE: +83.387 over the plan and the day after (noise 7.012); plan and day after, main (68.944, 451.0974, 26.2128), head (82.556, 519.2277, 26.0659)
+  table cell 11: equal: +28.096 over the plan and the day after (noise 43.741); plan and day after, main (72.637, 486.6759, 26.5103), head (80.413, 521.7332, 26.4896)
+  table house 6: better: -9.887 over the plan and the day after (noise 3.098); plan and day after, main (1634.978, 5765.5003, 44.7655), head (1622.673, 5766.4144, 45.4519)
+THE LISTED ROWS WITH THE END HEAT PAID FOR, the day after solved by head:
