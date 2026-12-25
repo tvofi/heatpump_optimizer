@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._solve_record BOOLOP 859c8141",
-  "killed_by": "tests/features_actuation.py",
-  "old": "            start_time=solve_now, flow_of=circulation.planned_flow_of(self.entry, ctx._config, _space_pump_to_drive(self) and _space_facts(self, solve_now)),",
-  "reason": "Measured by the fixer on the span \"R12-OWNER-CIRCULATION-PLANNING\" of tests/features_actuation.py, run alone on a mutated copy: BOOLOP (`start_time=solve_now, flow_of=circulation.planned_flow_of(self.entry, ctx._config, _space_pump_to_drive(self) or _space_facts(self, solve_now)),`) took it from no failed check to a raise."
-}
