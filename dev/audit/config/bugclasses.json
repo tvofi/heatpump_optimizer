@@ -5416,7 +5416,7 @@
       "status": "proposed",
       "parts_missing": [],
       "process_state": "(c) every pull request ran the steps and they passed; a per-head run cannot measure a sum over the merge of two heads",
-      "countermeasure": "elimination: check_scopes.py --self-test reads hermetic caps and pins the cap at its boundary; owner_only_channel.py's SCOPES arm lifts the caps; the committed cap is read at the round's baseline only",
+      "countermeasure": "elimination: check_scopes.py --self-test reads hermetic caps and pins the cap at its boundary; owner_only_channel.py's SCOPES arm lifts the caps; the committed cap refuses at the round's baseline and only warns in wave-script",
       "landed": null,
       "in_tree_home": "dev/audit/rca/instrument-selftest-main-red.md",
       "doc": [
