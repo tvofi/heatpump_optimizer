@@ -49,6 +49,11 @@
     "old": "    return [(u, b, a) for u, a, b in rows] if len(rows) == 1 else rows",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/zone_solver.py:thermostat_demand_kw CLAMP_DROP b692b75b": {
+    "killed_by": "tests/validate.py",
+    "old": "        total = total + max(0.0, need)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`total = total + (0.0)`) took tests/validate.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/zone_solver.py:widened_floor RETURN_DEL 74e3d501": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return min(floor, max(ECONOMY_ABSOLUTE_FLOOR, floor - sum(widen_by)))",
