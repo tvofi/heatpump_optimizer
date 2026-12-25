@@ -6,3 +6,4 @@
 1798196931 CKPT heartbeat: box.sh first running snapshot f6bbf5a102e5
 1798197484 HALT ended the run 6436
 1798197487 DONE STOPPED: Replaced by a newer row set: publish what you have, then end.
+1798197499 DONE stopped by orchestrator STOP; box.sh first ended with 255 runs published on handoff-wip/r12-emitter-rows2-first
