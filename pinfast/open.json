@@ -53,7 +53,12 @@
    "site": "custom_components/heatpump_optimizer/dhw_charges.py:41 CONST",
    "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:<module> CONST 2bfb2861",
    "new": "WALK_STEPS = 16",
-   "passed": [],
+   "passed": [
+    "tests/debug_collect.py",
+    "tests/features_dhw.py",
+    "tests/guard_pins.py",
+    "tests/manual_plan.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -71,7 +76,6 @@
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
-    "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
@@ -79,15 +83,12 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
-    "tests/guard_pins.py",
     "tests/harness_headers.py",
-    "tests/manual_plan.py",
     "tests/optimality.py",
     "tests/plan_view.py",
     "tests/solar_alignment.py",
@@ -102,7 +103,11 @@
    "site": "custom_components/heatpump_optimizer/dhw_charges.py:375 CMP_BOUND",
    "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:walk_to_shortfall CMP_BOUND ef75e059",
    "new": "for i in np.flatnonzero(requirement[start:end] - temps[start + 1 : end + 1] >= SHORTFALL_K):",
-   "passed": [],
+   "passed": [
+    "tests/features_dhw.py",
+    "tests/guard_pins.py",
+    "tests/manual_plan.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -128,15 +133,12 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
-    "tests/guard_pins.py",
     "tests/harness_headers.py",
-    "tests/manual_plan.py",
     "tests/optimality.py",
     "tests/plan_view.py",
     "tests/solar_alignment.py",
@@ -151,7 +153,9 @@
    "site": "custom_components/heatpump_optimizer/dhw_charges.py:422 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:repair_caps GUARD_OFF f8c84c06",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/features_dhw.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -177,7 +181,6 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
@@ -200,7 +203,9 @@
    "site": "custom_components/heatpump_optimizer/dhw_charges.py:437 CMP_BOUND",
    "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:off_after_charges CMP_BOUND d755df30",
    "new": "quiet = np.where(np.arange(len(space)) >= served[-1], lows, space)",
-   "passed": [],
+   "passed": [
+    "tests/features_dhw.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -226,7 +231,6 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
@@ -249,7 +253,9 @@
    "site": "custom_components/heatpump_optimizer/dhw_charges.py:445 CLAMP_DROP",
    "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:descend_quietened CLAMP_DROP 5c606683",
    "new": "return res if quiet is None else (res)",
-   "passed": [],
+   "passed": [
+    "tests/features_dhw.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -275,7 +281,6 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
@@ -291,50 +296,6 @@
     "tests/structure.py",
     "tests/typing_ruler.py",
     "tests/validate.py",
-    "tests/wood_advisor.py"
-   ]
-  },
-  {
-   "site": "custom_components/heatpump_optimizer/disinfection.py:261 BOOLOP",
-   "anchor": "custom_components/heatpump_optimizer/disinfection.py:DisinfectionSwitch.recover BOOLOP d4f36218",
-   "new": "if self._readings[entity_id][0] or entity_id not in self.owned:",
-   "passed": [],
-   "crash": {},
-   "timed_out": [],
-   "cannot_judge": [
-    "tests/entities.py"
-   ],
-   "why": "",
-   "table_says": "undecided",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
-    "tests/cycle_lane.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/features_surface.py",
-    "tests/finite_boundary.py",
-    "tests/guard_pins.py",
-    "tests/harness_headers.py",
-    "tests/manual_plan.py",
-    "tests/plan_view.py",
-    "tests/solar_alignment.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/wood_advisor.py"
    ]
   },
@@ -523,51 +484,6 @@
    ]
   },
   {
-   "site": "custom_components/heatpump_optimizer/legionella.py:548 GUARD_OFF",
-   "anchor": "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard._drive_switch GUARD_OFF 3f0d0687",
-   "new": "if False:",
-   "passed": [
-    "tests/guard_pins.py"
-   ],
-   "crash": {},
-   "timed_out": [],
-   "cannot_judge": [
-    "tests/entities.py"
-   ],
-   "why": "",
-   "table_says": "undecided",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
-    "tests/cycle_lane.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/features_surface.py",
-    "tests/finite_boundary.py",
-    "tests/harness_headers.py",
-    "tests/manual_plan.py",
-    "tests/plan_view.py",
-    "tests/solar_alignment.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py",
-    "tests/wood_advisor.py"
-   ]
-  },
-  {
    "site": "custom_components/heatpump_optimizer/optimizer.py:1303 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_emitter_need GUARD_OFF 381263b4",
    "new": "if False:",
@@ -669,7 +585,9 @@
    "site": "custom_components/heatpump_optimizer/optimizer.py:2181 CMP_BOUND",
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_held_at_limit CMP_BOUND a0b5d943",
    "new": "cycle: Any = np.flatnonzero(np.asarray(opt._dhw_requirement, dtype=float) >= top - 1e-6) if top >= limit else ()",
-   "passed": [],
+   "passed": [
+    "tests/features_dhw.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -695,7 +613,6 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
@@ -718,7 +635,9 @@
    "site": "custom_components/heatpump_optimizer/optimizer.py:2181 CMP_BOUND",
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_held_at_limit CMP_BOUND a0b5d943",
    "new": "cycle: Any = np.flatnonzero(np.asarray(opt._dhw_requirement, dtype=float) > top - 1e-6) if top > limit else ()",
-   "passed": [],
+   "passed": [
+    "tests/features_dhw.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -744,7 +663,6 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
