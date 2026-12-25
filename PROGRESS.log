@@ -1,2 +1,3 @@
 1798233146 INIT r12-design-r13-per-room-r4
 1798233164 HB alive
+1798233255 CKPT resumed; spike rollout in C, checked against numpy; tables running snapshot 681f890afb1a
