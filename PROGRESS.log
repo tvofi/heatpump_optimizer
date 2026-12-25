@@ -38,3 +38,4 @@
 1798168905 CKPT published after frontend.py rc=0 snapshot 5a49009ae6db
 1798169114 CKPT published after card.mjs rc=0 snapshot 4f76485d358a
 1798169124 CKPT published after setup_qa_render.mjs rc=0 snapshot 1f323e7f7121
+1798169138 CKPT published after card_drift.mjs rc=0 snapshot 756485914e39
