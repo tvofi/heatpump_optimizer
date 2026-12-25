@@ -5,7 +5,7 @@ target=33c99700d5764e059b58e93a7dda4eccb2647d99
 main=659aa761a9d82437857193287e2270798c9fe431
 tree=3e9a65a09ee81cd9faec487215b4c78c65cb9784
 
-self-test steps: NOT RUN
+self-test steps: NOT RUN to its end yet: running for 3 min, last line: == open-pr
 
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 VERDICT: INCOMPLETE
