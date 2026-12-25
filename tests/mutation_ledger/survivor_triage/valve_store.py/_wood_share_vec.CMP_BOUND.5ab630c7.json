@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_wood_share_vec CMP_BOUND 5ab630c7",
-  "old": "    r2 = (~r1) & (hp_temp > flow_set)",
-  "reason": "Equivalent in every answer (`r2 = (~r1) & (hp_temp >= flow_set)`): The batch's twin of the scalar law: at a buffer exactly on the curve both formulas read 0 for a wood tank under it, so the row picks either.",
-  "verdict": "equivalent"
-}
