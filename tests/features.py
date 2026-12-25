@@ -94441,7 +94441,7 @@ R.check(
     f"view {_cpd_empty_view} arbiter {_cpd_top_nostamp} vs {_cpd_top_none} err {_cpd_nostamp_err}",
 )
 _cpd_status = _CpStatus.__new__(_CpStatus)
-_cpd_status._data = lambda: {"pump_max_power": _CPD_LEARNED}
+_cpd_status.coordinator, _cpd_status._data = _CpNS(effective_config={}), lambda: {"pump_max_power": _CPD_LEARNED}
 _cpd_attrs = _CpStatus.extra_state_attributes.fget(_cpd_status)
 _cpd_status._data = lambda: {}
 _cpd_attrs_none = _CpStatus.extra_state_attributes.fget(_cpd_status)
@@ -94506,7 +94506,7 @@ R.check(
 # #2808: the outcome is recorded. The bulky view stays unrecorded; a compact
 # outcome row beside it is recorded, so a refusal has a history.
 _cp_status = _CpStatus.__new__(_CpStatus)
-_cp_status._data = lambda: {"system_identification": _cp_none.as_dict()}
+_cp_status.coordinator, _cp_status._data = _CpNS(effective_config={}), lambda: {"system_identification": _cp_none.as_dict()}
 _cp_attrs = _CpStatus.extra_state_attributes.fget(_cp_status)
 R.check(
     "the recorded outcome names the kind, the phase, the refusal and the last press, "

@@ -9719,6 +9719,79 @@ R.check(
     f"kept={sorted(_a3_ret.promises)!r}",
 )
 
+R.section("R12-SEAM-card-visual-F: the replay sets measured cost against the promise for the same intervals")
+
+from heatpump_optimizer.accuracy import (  # noqa: E402
+    AccuracySample as _rp_Sample,
+    AccuracyTracker as _rp_Tracker,
+)
+
+_rp_mid = datetime(2026, 3, 15, 0, 0, tzinfo=UTC)
+#: A promise of 1.0 per hour in 15-minute steps, so a span's promise is its length.
+_rp_promise = {"start": _rp_mid.isoformat(), "step_minutes": 15.0,
+               "room": [21.0] * 97, "cost": [i / 4 for i in range(97)]}
+
+
+def _rp_measured(rows):
+    """``replay``'s measured block for ``(end hour, cost, length)`` rows."""
+    tracker = _rp_Tracker(promises={"2026-03-15": _rp_promise})
+    for hour, cost, length in rows:
+        tracker.record(_rp_Sample(when=_rp_mid + timedelta(hours=hour), actual_temp=20.5,
+                                  actual_cost=cost, interval_h=length))
+    return tracker.replay(_rp_mid + timedelta(days=1, hours=8))["measured"]
+
+
+_rp_two = _rp_measured([(0.25, 0.4, 0.25), (0.5, 0.4, 0.25)])
+R.check("replay: 2 of 96 samples publish their lengths, 0.5 h measured and 0.5 of the promise",
+        (_rp_two.get("h"), _rp_two.get("hours"), _rp_two.get("promised")) == ([0.25, 0.25], 0.5, 0.5), f"{_rp_two}")
+_rp_gap = _rp_measured([(1.0, 1.0, 1.0), (12.0, 1.0, 1.0)])
+R.check("replay: across a 10 h gap the promise is summed over the two intervals, not to the last hour",
+        (_rp_gap.get("hours"), _rp_gap.get("promised")) == (2.0, 2.0), f"{_rp_gap}")
+_rp_un = _rp_measured([(0.5, 1.0, 0.5), (1.0, None, 0.5), (1.5, 2.0, 0.5)])
+R.check("replay: an unpriced sample is None in the cost, and outside hours and promise",
+        (_rp_un["cost"], _rp_un.get("hours"), _rp_un.get("promised")) == ([1.0, None, 3.0], 1.0, 1.0), f"{_rp_un}")
+_rp_old = _rp_measured([(0.5, 1.0, None), (1.0, 1.0, 0.5)])
+R.check("replay: a priced sample without a length leaves no hours and no promise",
+        _rp_old["cost"] == [1.0, 2.0] and "promised" in _rp_old
+        and (_rp_old["hours"], _rp_old["promised"]) == (None, None), f"{_rp_old}")
+_rp_bare = _rp_measured([(0.5, 1.0, 0.5), (1.0, None, None)])
+R.check("replay null: an unpriced sample without a length does not withhold the promise",
+        (_rp_bare.get("hours"), _rp_bare.get("promised")) == (0.5, 0.5), f"{_rp_bare}")
+_rp_dry = _rp_measured([(0.5, None, 0.5), (1.0, None, 0.5)])
+R.check("replay: without a power meter there is no cost, no measured hours and no promise to compare",
+        (_rp_dry["cost"], _rp_dry["hours"], _rp_dry["promised"], _rp_dry["h"]) == (None, None, None, [0.5, 0.5]),
+        f"{_rp_dry}")
+_rp_fine = _rp_measured([(0.3337, 0.12345, 0.33372)])
+R.check("replay: cost, length and measured hours are published to three decimals",
+        (_rp_fine["cost"], _rp_fine["h"], _rp_fine["hours"]) == ([0.123], [0.334], 0.334), f"{_rp_fine}")
+_rp_stored = _rp_Sample(when=_rp_mid, actual_cost=1.0, interval_h=0.5).as_dict()
+_rp_prev = {k: v for k, v in _rp_stored.items() if k != "interval_h"}
+R.check("replay: a sample's length survives the store",
+        _rp_Sample.from_dict(_rp_stored).interval_h == 0.5)
+R.check("replay: a sample stored by the previous release loads, without a length",
+        _rp_Sample.from_dict(_rp_prev) is not None and _rp_Sample.from_dict(_rp_prev).interval_h is None
+        and _rp_Sample.from_dict(_rp_prev).actual_cost == 1.0)
+from heatpump_optimizer import store as _rp_store  # noqa: E402
+
+R.check("replay: the store admits a sample's length, and a null one",
+        [_rp_store.in_domain(_rp_store._ACCURACY["samples/#/interval_h"], v) for v in (0.5, None, 0.0, -1.0)]
+        == [True, True, False, False])
+_rp_bad = [_rp_Sample.from_dict({**_rp_stored, "interval_h": v}).interval_h
+           for v in (0.0, -0.5, float("nan"), float("inf"), "x", None)]
+R.check("replay: a stored length that is not finite and positive is dropped",
+        _rp_bad == [None] * 6, f"{_rp_bad}")
+
+from homeassistant.util import dt as _rp_dt  # noqa: E402
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _rp_Coord  # noqa: E402
+
+_rp_coord = _rp_Coord(FakeHass(), FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home"}))
+_rp_coord._pending_prediction = {"when": _rp_dt.now() - timedelta(minutes=30), "price": 1.0}
+_rp_coord._record_accuracy()
+R.check("replay: the coordinator's sample carries the length of the interval it settled",
+        [round(s.interval_h or 0.0, 2) for s in _rp_coord._accuracy.samples] == [0.5],
+        f"{[s.interval_h for s in _rp_coord._accuracy.samples]}")
+
+
 # --- R12-SEAM-learners-admission-F: one admission predicate, and learned state that names its sensor -------
 R.section("R12-SEAM-learners-admission-F: confounded and partial-window evidence at the admission seam")
 import asyncio as _la_aio  # noqa: E402
