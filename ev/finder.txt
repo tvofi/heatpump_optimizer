@@ -1,0 +1,4 @@
+day 21 eve cells 18 scale/gains/rmse base [0.0092 0.0751 0.111 ] head [0.009  0.0727 0.047 ] better 18 worse 0 worst -0.0146 seed range mean/max 0.0165 0.0321
+day 21 const cells 36 scale/gains/rmse base [0.0098 0.0561 0.0174] head [0.0098 0.0563 0.0138] better 12 worse 6 worst 0.0189 seed range mean/max 0.0166 0.0654
+day 60 eve cells 18 scale/gains/rmse base [0.0067 0.0558 0.187 ] head [0.0042 0.053  0.0415] better 18 worse 0 worst -0.1277 seed range mean/max 0.0121 0.0398
+day 60 const cells 36 scale/gains/rmse base [0.0038 0.0351 0.014 ] head [0.0038 0.0351 0.0097] better 14 worse 3 worst 0.0117 seed range mean/max 0.0084 0.0262

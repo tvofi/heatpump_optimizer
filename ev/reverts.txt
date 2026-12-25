@@ -1,0 +1,29 @@
+revert[heat_energy legionella pump_signals] features_inputs rc=1
+  FAIL a clock set back an hour, at any cycle, leaves every closed span at the pump's 4 kW  [{2: ([8.0, 4.0, 4.0, 4.0, 4.0, 4.0], [(1.0, 8.0, 2.5), (1.0, 4.0, 1.25), (1.0, 4.0, 1.25), (1.0, 4.0, 1.25), (1.0, 4.0, 1.25), (1.0, 4.0, 1.25)]), 3: ([4.0, 8.0, 4.0, 
+  FAIL the span open at the set-back is refused once, with no span closed, and the next one closes  [None None [4.0, 8.0, 4.0, 4.0, 4.0, 4.0]]
+  FAIL the reversed cycle books the electric counter's step, not negative power times hours  [-1.5 0.625]
+  FAIL the reversed cycle has no hot-water heat step, and the next cycle has one again  [(2.0, -0.5) next (2.0, 0.5)]
+  FAIL the reversed cycle adds no commanded energy to the refused span  [None]
+  FAIL every span closed after it carries the electric counter's figure from the same instants  [[(1.0, 4.0, 1.25), (1.0, 8.0, 2.5), (1.0, 4.0, 1.25), (1.0, 4.0, 1.25), (1.0, 4.0, 1.25), (1.0, 4.0, 1.25)]]
+  FAIL and the hot water of its own steps alone, none carried over from the refused span  [[(None, (1.0, 8.0, 2.5)), (4.0, (1.0, 4.0, 1.25)), (4.0, (1.0, 4.0, 1.25)), (4.0, (1.0, 4.0, 1.25)), (4.0, (1.0, 4.0, 1.25))]]
+  FAIL unread at the set-back, the span is still refused and the next one opens on the new clock  [None [(1.0, 4.0, 1.25), (1.0, 8.0, 2.5), (1.0, 4.0, 1.25), (1.0, 4.0, 1.25), (1.0, 4.0, 1.25), (1.0, 4.0, 1.25)]]
+  FAIL unread since before the set-back, the counters still drop the span: every closed span is at 4 kW  [None [(1.0, 4.0, 1.25), (1.5, 10.0, 3.125), (1.0, 4.0, 1.25), (1.0, 4.0, 1.25), (1.0, 4.0, 1.25), (1.0, 4.0, 1.25)]]
+  FAIL duty read before a set-back does not weigh the windows after it  [(0.0, 0.5) [Segment(start=datetime.datetime(2026, 2, 1, 12, 0, tzinfo=datetime.timezone.utc), duty='space'), Segment(start=datetime.datetime(2026, 2, 1, 12, 30, tzinfo=datetime.timezone.u
+  FAIL a negative age is expired; 0 and the limit are the last good mode, past it expired, None as before  [['last_good', 'last_good', 'last_good', 'expired', 'last_good']]
+  FAIL a completion stamped 400 days ahead counts from the first cycle and falls due after one interval  [hours_since 0.0 .. 0.0, due in 168.0]
+  FAIL and the re-anchored stamp is saved, once  [2026-01-02T12:00:00+00:00]
+  FAIL completion and attempt both ahead both become now: the countdown restarts, due one interval later at the latest  [0.0 .. 0.0 2027-02-26 12:00:00+00:00 2027-03-08 12:00:00+00:00]
+  FAIL an attempt alone ahead is re-anchored; the completion behind the clock stays  [2027-03-08 12:00:00+00:00 2026-01-22 12:00:00+00:00 0.0]
+15 of 312 FEATURE CHECKS (inputs) FAILED
+revert[services] features_surface rc=1
+  FAIL a non-finite, negative or over-large wood price is refused by the preview  [accepted ['inf', '-inf', 'nan', -0.01, 50000001, 1000000000000.0]]
+1 of 1322 FEATURE CHECKS (surface) FAILED
+revert[fabric_learning] features_model rc=1
+  FAIL #4668: a never-sampled hour sits within 0.01 kW of the sampled hours' mean  [sampled=0.3817 unsampled=0.0004]
+  FAIL an evening above the ceiling: after 360 days the hours never sampled, which all started alike, sit within 0.01 kW of the mean the fold solved for, and have not run off to a clip bound  [solved 0.4476, unsampled [0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9]]
+  FAIL a night below zero: after 360 days the hours never sampled, which all started alike, sit within 0.01 kW of the mean the fold solved for, and have not run off to a clip bound  [solved 0.3240, unsampled [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]]
+3 of 686 FEATURE CHECKS (MODEL SEAM) FAILED
+revert[log_latch store] features_plan rc=1
+  FAIL a closed row planned idle names no path off the store's declaration  [('idle', ['log/0/planned'])]
+  FAIL with the stop's mark set a replay the closed pipe broke logs nothing  [([None, None], ['House learning simulation failed: process worker exited rc=None: write to closed file'])]
+2 of 487 FEATURE CHECKS (PLAN SEAM) FAILED

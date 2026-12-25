@@ -1,0 +1,9 @@
+features_inputs rc=0 ALL 312 FEATURE CHECKS (inputs) PASSED
+features_surface rc=0 ALL 1322 FEATURE CHECKS (surface) PASSED
+features_model rc=0 ALL 686 FEATURE CHECKS (MODEL SEAM) PASSED
+features_dhw rc=0 ALL 81 FEATURE CHECKS (DHW SEAM) PASSED
+class_ratchet rc=0 RESULT classes=27 controls_run=24 void=1 failed=0
+structure rc=0 STRUCTURE RATCHET PASSED
+guard_pins rc=0 ALL 656 GUARD PIN CHECKS PASSED
+features_plan rc=0 ALL 487 FEATURE CHECKS (PLAN SEAM) PASSED
+entities rc=0 ALL 3357 ENTITY CHECKS PASSED
