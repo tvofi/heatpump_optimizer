@@ -3,3 +3,4 @@
 1798235529 INBOX acked through 1
 1798235552 CKPT plan and review read snapshot 59e2c04e8bf5
 1798235644 CKPT facts gathered: M8 cut holds _reanchor_heat_loss; layered design sent back; replay next snapshot f591f2f4748d
+1798235811 CKPT replay written: revision 21 closes 01-04T20:54Z at cap 3 snapshot e70aef5a2a4c
