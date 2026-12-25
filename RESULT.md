@@ -4,7 +4,7 @@ VERDICT: INCOMPLETE
 
 head=c93f434dcd28eb1648255c480ecb4f4058f163a7
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
-ran=132 planned=147
+ran=133 planned=147
 
 ## Commands (name rc seconds)
 class_ratchet rc=0 seconds=66
@@ -139,7 +139,7 @@ st124-Show-the-ruleset-cut-over-instrument-too rc=0 seconds=0
 st125-Show-the-sweep-driver-tools-audit-seat-s rc=0 seconds=0
 st126-Show-the-beat-s-Gantt-verdict-audit-owed rc=0 seconds=24
 st127-Show-the-survivor-list-check-tools-audit rc=0 seconds=0
-st128-Show-the-mutant-router-tools-audit-seat NOT RUN
+st128-Show-the-mutant-router-tools-audit-seat rc=0 seconds=0
 st129-Show-the-CI-probe-instrument-tools-audit NOT RUN
 st130-Show-the-code-scanning-wait-tools-ci-cod NOT RUN
 st131-Show-the-CI-predictor-tools-pr-ci-predic NOT RUN
