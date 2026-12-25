@@ -13,3 +13,4 @@
 1798167499 HB alive
 1798167505 INBOX acked through 3
 1798167818 DONE DONE ref ciproxy/pinfast-c-5ea352d5-again VERDICT INCOMPLETE: 10 of 12 sites killed and pinned, 2 open (pv.py:126 GUARD_OFF, pv.py:130 CMP_BOUND), run stopped by inbox STOP; UNCHANGED RUN RED tests/stress.py recorded as inherited
+1798167822 DONE finished
