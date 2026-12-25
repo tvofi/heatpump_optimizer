@@ -3,3 +3,4 @@
 1798207894 CKPT INIT done; PR head verified 95d25817; unshallow complete snapshot 35dc7e101fb9
 1798207954 HB waits for done-ciproxy4922d
 1798208088 CKPT plan_view payload produced; recording card.mjs and card_drift.mjs detached snapshot 60ee065e95e8
+1798208094 HB waits for done-ciproxy4922d
