@@ -120,7 +120,7 @@ from .flow_lift import FLOW_SUPPLY_MAX_C, charge_offset_priors, curve_supply_tem
 from .entry_config import EntryConfig
 from .const import finite_float, typed_number
 from .wood_fuel import wood_furnace_on
-from .zone_groups import ZoneGroupSpec, legacy_zone_groups, zone_loss
+from .zone_groups import ZoneGroupSpec, fed_around_valve, legacy_zone_groups, zone_loss
 from .zone_physics import (
     EULER_MONOTONE_MAX_RATIO, PumpHeat, first_row, house_tracks, simulate_nzone, step_implicit_nzone, step_legacy_two_zone,
 )
@@ -1140,7 +1140,18 @@ class ThermalParameters:
         )
 
         values["two_zone_enabled"] = two_zone_from_config(config)
-        values["zone_groups"] = parsed.zone_groups
+        # Read from the plant as it is now, never from the save: a layout, valve or
+        # wood tank changed since then would leave the plan on the old plumbing.
+        values["zone_groups"] = fed_around_valve(
+            parsed.zone_groups,
+            values["topology_layout_override"] == TOPOLOGY_VALVE_UPPER_DIRECT_SLAB
+            and topology_layout_valid(
+                TOPOLOGY_VALVE_UPPER_DIRECT_SLAB,
+                two_zone=len(parsed.zone_groups) > 1,
+                throttling=mixing_valve.is_throttling(values["mixing_valve_mode"]),
+                wood_probe=values["wood_tank_configured"],
+            ),
+        )
         for key, allowed in PLUMBING_ANSWERS.items():
             values[key] = config.get(key) if config.get(key) in allowed else None
         values["pump_max_outlet_c"] = parsed.heat_pump_max_outlet_temp
