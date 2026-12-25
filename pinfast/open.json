@@ -59,6 +59,7 @@
     "tests/cycle_lane.py",
     "tests/debug_collect.py",
     "tests/doc_claims.py",
+    "tests/env_drift.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
@@ -85,7 +86,6 @@
     "tests/class_ratchet.py",
     "tests/deployment_shape.py",
     "tests/entities.py",
-    "tests/env_drift.py",
     "tests/harness_headers.py",
     "tests/structure.py",
     "tests/typing_ruler.py"
@@ -104,6 +104,7 @@
     "tests/cycle_lane.py",
     "tests/debug_collect.py",
     "tests/doc_claims.py",
+    "tests/env_drift.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
@@ -131,7 +132,6 @@
     "tests/class_ratchet.py",
     "tests/deployment_shape.py",
     "tests/entities.py",
-    "tests/env_drift.py",
     "tests/harness_headers.py",
     "tests/structure.py",
     "tests/typing_ruler.py"
