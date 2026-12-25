@@ -245,3 +245,48 @@ reading the recorder: SQLite database /tmp/tmpi2qrw3ug/home-assistant_v2.db
   record: synthetic-dhw-only.json cpu_ratio=4.07 peak_kib=2814 loop_cpu_ratio=0.4455
   ok   synthetic-dhw-only.json: the replay ran to the end (cpu doubled)
   cpu doubled: cost {'cpu_ratio': 5.5317, 'peak_kib': 1989.2, 'loop_cpu_ratio': 1.3092, 'injected_ratio': 1.0, 'timed': 23, 'traced': 24, 'ref_ms': 28.27563600000005, 'loop_ref_ms': 79.5302539999998}
+  ok   synthetic-dhw-only.json: the replay ran to the end (memory doubled)
+  memory doubled: cost {'cpu_ratio': 2.8265, 'peak_kib': 3978.6, 'loop_cpu_ratio': 0.3008, 'timed': 23, 'traced': 24, 'ref_ms': 26.602475000000236, 'loop_ref_ms': 83.620303}
+  ok   synthetic-dhw-only.json: the replay ran to the end (loop doubled)
+  loop doubled: cost {'cpu_ratio': 3.6005, 'peak_kib': 1986.5, 'loop_cpu_ratio': 0.5958, 'injected_ratio': 1.0001, 'timed': 23, 'traced': 24, 'ref_ms': 27.779431999999993, 'loop_ref_ms': 83.41992200000004}
+  synthetic-dhw-only.json: CPU/loop ceiling spike (cpu_ratio 2.878 over its budget 2.708 | loop_cpu_ratio 0.3151 over its budget 0.1838); confirming with 1x re-measure
+  ok   synthetic-dhw-only.json: the replay ran to the end (confirmation)
+  48 cycles over 84 entities in 12.5 s; cost {'cpu_ratio': 2.7633, 'peak_kib': 1987.2, 'loop_cpu_ratio': 0.3085, 'timed': 23, 'traced': 24, 'ref_ms': 28.270930999999777, 'loop_ref_ms': 84.66814999999971}
+
+-- graded install-away.json
+  graded on the job's rulers: ref_ms 27.78 (class None), loop_ref_ms 83.62
+  ok   install-away.json: at least one cycle and one entity
+  ok   install-away.json: finite
+  ok   install-away.json: unit
+  ok   install-away.json: state_class
+  ok   install-away.json: no_default
+  ok   install-away.json: agreement
+  ok   install-away.json: cycle
+  ok   install-away.json: not_frozen
+  ok   install-away.json: away
+  FAIL install-away.json: cycle_cost  [2 offender(s): cpu_ratio 1137 over its budget 1065 | loop_cpu_ratio 0.4156 over its budget 0.2503]
+
+-- graded synthetic-dhw-only.json
+  graded on the job's rulers: ref_ms 27.78 (class ref28), loop_ref_ms 83.62
+  ok   synthetic-dhw-only.json: at least one cycle and one entity
+  ok   synthetic-dhw-only.json: finite
+  ok   synthetic-dhw-only.json: unit
+  ok   synthetic-dhw-only.json: state_class
+  ok   synthetic-dhw-only.json: no_default
+  ok   synthetic-dhw-only.json: agreement
+  ok   synthetic-dhw-only.json: cycle
+  ok   synthetic-dhw-only.json: not_frozen
+  ok   synthetic-dhw-only.json: away
+  FAIL synthetic-dhw-only.json: cycle_cost  [2 offender(s): cpu_ratio 2.763 over its budget 2.708 | loop_cpu_ratio 0.3124 over its budget 0.1838]
+  ok   synthetic-dhw-only.json: cycle_cost sees a doubled cycle cpu
+  ok   synthetic-dhw-only.json: the cpu arm doubles the whole span cpu_ratio times
+  ok   synthetic-dhw-only.json: cycle_cost sees a doubled cycle memory
+  ok   synthetic-dhw-only.json: cycle_cost sees a doubled cycle loop
+  ok   synthetic-dhw-only.json: the loop arm doubles the whole span loop_cpu_ratio times
+  ok   AWAY_COVERED names committed fixtures
+  ok   the doubled-cost arms are skipped on committed fixtures only, never all
+
+replay lane wall time 1875.3 s
+  ok   lane wall time within the pull-request replay job's headroom
+
+2 of 233 replay checks FAILED

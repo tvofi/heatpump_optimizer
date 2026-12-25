@@ -5,7 +5,7 @@ target=0bb87ad2d4b0f6d9bf26619873e17dd89f8e7f05
 main=659aa761a9d82437857193287e2270798c9fe431
 tree=e1f1190ec4e6c3d5f3765ee6df28afd206274698
 
-replay: NOT RUN to its end yet: running for 30 min, last line: cpu doubled: cost {'cpu_ratio': 5.5317, 'peak_kib': 1989.2, 'loop_cpu_ratio': 1.3092, 'injected_ratio': 1.0, 'timed': 23, 'traced': 24, 'ref_ms': 28.27563600000
+replay rc=1 (1875 s, logs/000.log)
 self-test launch: NOT RUN
 self-test policy-lint-mutants: NOT RUN
 self-test fragment-check: NOT RUN
@@ -96,5 +96,55 @@ self-test selftest-scope: NOT RUN
 self-test selftest-scope-mutants: NOT RUN
 self-test unread: NOT RUN
 
+    FAIL install-away.json: cycle_cost  [2 offender(s): cpu_ratio 1137 over its budget 1065 | loop_cpu_ratio 0.4156 over its budget 0.2503]
+    
+    -- graded synthetic-dhw-only.json
+    graded on the job's rulers: ref_ms 27.78 (class ref28), loop_ref_ms 83.62
+    FAIL synthetic-dhw-only.json: cycle_cost  [2 offender(s): cpu_ratio 2.763 over its budget 2.708 | loop_cpu_ratio 0.3124 over its budget 0.1838]
+    ok   synthetic-dhw-only.json: cycle_cost sees a doubled cycle cpu
+    ok   synthetic-dhw-only.json: the cpu arm doubles the whole span cpu_ratio times
+    ok   synthetic-dhw-only.json: cycle_cost sees a doubled cycle memory
+    the last lines:
+    |   ok   synthetic-dhw-only.json: the replay ran to the end (confirmation)
+    |   48 cycles over 84 entities in 12.5 s; cost {'cpu_ratio': 2.7633, 'peak_kib': 1987.2, 'loop_cpu_ratio': 0.3085, 'timed': 23, 'traced': 24, 'ref_ms': 28.270930999999777, 'loop_ref_ms': 84.66814999999971}
+    | 
+    | -- graded install-away.json
+    |   graded on the job's rulers: ref_ms 27.78 (class None), loop_ref_ms 83.62
+    |   ok   install-away.json: at least one cycle and one entity
+    |   ok   install-away.json: finite
+    |   ok   install-away.json: unit
+    |   ok   install-away.json: state_class
+    |   ok   install-away.json: no_default
+    |   ok   install-away.json: agreement
+    |   ok   install-away.json: cycle
+    |   ok   install-away.json: not_frozen
+    |   ok   install-away.json: away
+    |   FAIL install-away.json: cycle_cost  [2 offender(s): cpu_ratio 1137 over its budget 1065 | loop_cpu_ratio 0.4156 over its budget 0.2503]
+    | 
+    | -- graded synthetic-dhw-only.json
+    |   graded on the job's rulers: ref_ms 27.78 (class ref28), loop_ref_ms 83.62
+    |   ok   synthetic-dhw-only.json: at least one cycle and one entity
+    |   ok   synthetic-dhw-only.json: finite
+    |   ok   synthetic-dhw-only.json: unit
+    |   ok   synthetic-dhw-only.json: state_class
+    |   ok   synthetic-dhw-only.json: no_default
+    |   ok   synthetic-dhw-only.json: agreement
+    |   ok   synthetic-dhw-only.json: cycle
+    |   ok   synthetic-dhw-only.json: not_frozen
+    |   ok   synthetic-dhw-only.json: away
+    |   FAIL synthetic-dhw-only.json: cycle_cost  [2 offender(s): cpu_ratio 2.763 over its budget 2.708 | loop_cpu_ratio 0.3124 over its budget 0.1838]
+    |   ok   synthetic-dhw-only.json: cycle_cost sees a doubled cycle cpu
+    |   ok   synthetic-dhw-only.json: the cpu arm doubles the whole span cpu_ratio times
+    |   ok   synthetic-dhw-only.json: cycle_cost sees a doubled cycle memory
+    |   ok   synthetic-dhw-only.json: cycle_cost sees a doubled cycle loop
+    |   ok   synthetic-dhw-only.json: the loop arm doubles the whole span loop_cpu_ratio times
+    |   ok   AWAY_COVERED names committed fixtures
+    |   ok   the doubled-cost arms are skipped on committed fixtures only, never all
+    | 
+    | replay lane wall time 1875.3 s
+    |   ok   lane wall time within the pull-request replay job's headroom
+    | 
+    | 2 of 233 replay checks FAILED
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
+REASON: replay rc=1: FAIL install-away.json: cycle_cost  [2 offender(s): cpu_ratio 1137 over its budget 1065 | loop_cpu_ratio 0.4156 over its budget 0.2503]
 VERDICT: INCOMPLETE
