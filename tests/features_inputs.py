@@ -1230,6 +1230,30 @@ R.check(
     and _in_dcr({**_in_sw_cfg, _in_const.CONF_COMPRESSOR_MODULATION: "modulating"})
     and not _in_dcr({**_in_sw_cfg, _in_const.CONF_COMPRESSOR_MODULATION: "on_off"}),
 )
+# The quiet-window floor: a silent cap under what a clamped pump runs at is dropped, as that
+# would plan the window off; a modulating pump takes it, and a fraction of 1.0 caps nothing.
+from heatpump_optimizer import quiet_windows as _in_qw  # noqa: E402
+import datetime as _in_dt  # noqa: E402
+
+
+def _in_quiet_cap(fraction, modulation):
+    cfg = {**_in_sw_cfg, _in_const.CONF_QUIET_SILENT_WINDOWS: "00:00-23:59",
+           _in_const.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: "switch.silent",
+           _in_const.CONF_SILENT_MODE_FRACTION: fraction, _in_const.CONF_COMPRESSOR_MODULATION: modulation,
+           _in_const.CONF_HEAT_PUMP_MIN_POWER: 3.5, _in_const.CONF_HEAT_PUMP_MAX_POWER: 5.0}
+    caps = _in_qw.compose_with_silent(
+        None, cfg, None, _in_dt.datetime(2026, 1, 12, tzinfo=_in_dt.timezone.utc), 4, 0.25, 5.0).caps
+    return None if caps is None else [float(c) for c in caps]
+
+
+_in_quiet = {(f, m): _in_quiet_cap(f, m) for f in (0.3, 0.7, 1.0) for m in ("on_off", "modulating")}
+R.check(
+    "a quiet cap under an on/off pump's minimum power is dropped, one at it is kept, a modulating pump takes both",
+    _in_quiet == {(0.3, "on_off"): None, (0.3, "modulating"): [3.0] * 4,
+                  (0.7, "on_off"): [3.5] * 4, (0.7, "modulating"): [3.5] * 4,
+                  (1.0, "on_off"): None, (1.0, "modulating"): None},
+    str(_in_quiet),
+)
 # The clamp above is the plan's. It must not carry the unmetered freeze, which stops
 # every learner, onto the plainest install there is: one power switch, no meter.
 from heatpump_optimizer.thermal_model import learner_unmetered as _in_unmet  # noqa: E402
