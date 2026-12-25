@@ -52,3 +52,13 @@
 05:18:30 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
 05:18:30 unchanged tests/open_meteo.py: rc=0 failed=0 0s traced
 05:19:07 unchanged tests/features_actuation.py: rc=0 failed=0 71s traced
+05:19:13 unchanged tests/typing_ruler.py: rc=1 failed=1 19s -- errors did not grow  [recorded 0, measured 1 (+1)]; by_code[misc] did not grow  [recorded 0, measured 1 (+1)]; the pinned census passed under HPO_TYPING_PYTHON  [/opt/hpo/venv-ha/bin/python exited 1; its own output is above. A non-zero exit is the census growing, or guard 2 refusing an unpinned inte
+05:19:38 unchanged tests/features_dhw.py: rc=0 failed=0 81s traced
+05:19:40 harmless comment under tests/wood_advisor.py: LIVES 1s
+05:19:40 crash only custom_components/heatpump_optimizer/entry_config.py:474 RETURN_DEL under tests/wood_advisor.py: TypeError: argument of type 'NoneType' is not a container or iterable
+05:19:40 harmless comment under tests/features_cycle.py: LIVES 1s
+05:19:40 crash only custom_components/heatpump_optimizer/zone_solver.py:202 RETURN_DEL under tests/features_cycle.py: AttributeError: 'NoneType' object has no attribute 'zone_bands'
+05:19:42 harmless comment under tests/debug_collect.py: LIVES 2s
+05:19:42 KILLED custom_components/heatpump_optimizer/lockstep.py:57 GUARD_OFF by tests/debug_collect.py (2s): one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no collector registered
+05:19:42 KILLED custom_components/heatpump_optimizer/lockstep.py:176 GUARD_OFF by tests/debug_collect.py (2s): one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no collector registered
+05:19:42 KILLED custom_components/heatpump_optimizer/lockstep.py:199 RETURN_DEL by tests/debug_collect.py (2s): one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no collector registered
