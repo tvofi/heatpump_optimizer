@@ -228,4 +228,4 @@ REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_inputs.py 
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_dhw.py rc=1: FAIL a combi store's plan that fills the store to its limit pays for no heat the full store refuses  [0.000 kWh refused in 96 steps, store to 53.69 C]
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/doc_claims.py rc=1: FAIL every surface has its home, or a reasoned exemption that still names one  [repair 'combi_store_direct_slab' (Hot water can run short: the floor is piped straight to the tank): no home on README.md: no bold lead names its t
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/stress.py rc=1: FAIL no scenario's production calls grew past what its work counts vouch for, on an unchanged plan (round 9)  [summer/2z/space/valve-direct-slab: 373066 production calls against the baseline's 429807 = 0.868x on work the counts vou
-VERDICT: INCOMPLETE
+VERDICT: FAIL
