@@ -71,7 +71,7 @@
 # next branch restates its own footprint, claims included.
 #
 #
-summer_dhw_only  # A: savings_percentage 5.881915->13.965207, predicted_savings 0.138044->0.327752, deferred_energy_cost 1.375384->1.185675; C: dhw_heating_cost 0.833493->0.833564
+summer_dhw_only  # A: savings_percentage 5.881915->13.965207, predicted_savings 0.138044->0.327752, deferred_energy_cost 1.375384->1.185675; C: dhw_heating_cost 0.833493->0.833564; R12-OWNER-SLOW-DEVICE-FALLBACK part 0: the charge before an hour the full tank would miss is smaller and the hour itself is charged (dhw_heating_cost 0.833564->0.799662)
 valve_storage_flat_prices  # A: savings_percentage 19.427001->16.196762, predicted_savings 20.886603->17.413668, deferred_energy_cost -2.671827->0.801108; B: space_reasons cheap_price 73->68, preheat_weather 0->5; deferred_energy_cost down (-2.672 -> -2.838): #4450; baseline_cost up (107.513 -> 107.701), tank no longer charged: R12-SEAM-solver-tank-credit
 valve_storage_flat_prices  # deferred_energy_cost down (-2.672 -> -2.838): #4450; baseline_cost up (107.513 -> 107.701), tank no longer charged: R12-SEAM-solver-tank-credit
 valve_storage_low_target  # A: savings_percentage 45.47343->45.957524, predicted_savings 58.157361->58.776483, deferred_energy_cost 26.052591->25.433468; baseline_cost up (127.893 -> 128.110): R12-SEAM-solver-tank-credit
@@ -82,23 +82,36 @@ coord_minimal  # data/schedule and data/dhw_schedule (both []) leave, data/horiz
 coord_pv_forecast_sensor  # data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
 coord_two_zone  # data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
 config_flow  # the setup and options pages of R12-SEAM-config-flow-input, as listed above
-away_setback  # deferred_energy_cost down (30.540 -> 29.526): #4450
-cool_rainy_summer  # one slab temperature by 1e-6: #4450
-dhw_cold_tank  # deferred_energy_cost up (32.862 -> 32.877): #4450
-horizon_48h  # deferred_energy_cost up (32.608 -> 32.779): #4450
-start_above_band  # deferred_energy_cost up (44.883 -> 46.006): #4450
-everything_on  # baseline_cost down (137.182 -> 131.565): R12-SEAM-solver-tank-credit
+away_setback  # deferred_energy_cost down (30.540 -> 29.526): #4450; R12-OWNER-SLOW-DEVICE-FALLBACK part 0: the charge before an hour the full tank would miss is smaller and the hour itself is charged (deferred_energy_cost 29.526469->29.531699, dhw_heating_cost 8.779495->9.180463)
+cool_rainy_summer  # one slab temperature by 1e-6: #4450; R12-OWNER-SLOW-DEVICE-FALLBACK part 0: the charge before an hour the full tank would miss is smaller and the hour itself is charged (deferred_energy_cost 1.679925->1.679816, dhw_heating_cost 1.752989->1.784435)
+dhw_cold_tank  # deferred_energy_cost up (32.862 -> 32.877): #4450; R12-OWNER-SLOW-DEVICE-FALLBACK part 0: the charge before an hour the full tank would miss is smaller and the hour itself is charged (deferred_energy_cost 32.8772->32.878934, dhw_heating_cost 11.086102->11.483385)
+horizon_48h  # deferred_energy_cost up (32.608 -> 32.779): #4450; R12-OWNER-SLOW-DEVICE-FALLBACK part 0: the charge before an hour the full tank would miss is smaller and the hour itself is charged (compressor_starts 10->11, deferred_energy_cost 32.779436->32.640978, dhw_heating_cost 18.500262->18.837508)
+start_above_band  # deferred_energy_cost up (44.883 -> 46.006): #4450; R12-OWNER-SLOW-DEVICE-FALLBACK part 0: the charge before an hour the full tank would miss is smaller and the hour itself is charged (dhw_heating_cost 8.779495->9.180463)
+everything_on  # baseline_cost down (137.182 -> 131.565): R12-SEAM-solver-tank-credit; R12-OWNER-SLOW-DEVICE-FALLBACK part 0: the charge before an hour the full tank would miss is smaller and the hour itself is charged (compressor_starts 3->4, deferred_energy_cost 8.161102->7.568039, dhw_heating_cost 7.877176->8.401919)
 shoulder_two_zone  # baseline_cost down (23.546 -> 22.728): R12-SEAM-solver-tank-credit
-tariff_plus_two_zone  # baseline_cost down (153.879 -> 147.516): R12-SEAM-solver-tank-credit
+tariff_plus_two_zone  # baseline_cost down (153.879 -> 147.516): R12-SEAM-solver-tank-credit; R12-OWNER-SLOW-DEVICE-FALLBACK part 0: the charge before an hour the full tank would miss is smaller and the hour itself is charged (deferred_energy_cost 14.484182->15.111015, dhw_heating_cost 8.779495->9.180463)
 valve_storage  # baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit
 valve_storage_small_tank  # baseline_cost up (127.884 -> 128.183): R12-SEAM-solver-tank-credit
 valve_storage_smart_write  # baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit
 valve_upper_direct_slab  # baseline_cost down (126.301 -> 126.207): R12-SEAM-solver-tank-credit
-winter_two_zone_dhw  # baseline_cost down (153.879 -> 147.516): R12-SEAM-solver-tank-credit
+winter_two_zone_dhw  # baseline_cost down (153.879 -> 147.516): R12-SEAM-solver-tank-credit; R12-OWNER-SLOW-DEVICE-FALLBACK part 0: the charge before an hour the full tank would miss is smaller and the hour itself is charged (deferred_energy_cost 11.037708->11.275636, dhw_heating_cost 8.779495->9.180463)
 winter_two_zone_no_dhw  # baseline_cost down (139.048 -> 132.684): R12-SEAM-solver-tank-credit; the plan moves too, its starts refined over rounded comfort corners
-wood_coil  # baseline_cost down (144.082 -> 143.083): R12-SEAM-solver-tank-credit
+wood_coil  # baseline_cost down (144.082 -> 143.083): R12-SEAM-solver-tank-credit; R12-OWNER-SLOW-DEVICE-FALLBACK part 0: the charge before an hour the full tank would miss is smaller and the hour itself is charged
 wood_two_tank  # baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit
 wood_two_tank_smart_write  # baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit
+building_preset  # R12-OWNER-SLOW-DEVICE-FALLBACK part 0: the charge before an hour the full tank would miss is smaller and the hour itself is charged (dhw_heating_cost 8.779495->9.180463)
+capacity_tariff  # R12-OWNER-SLOW-DEVICE-FALLBACK part 0: the charge before an hour the full tank would miss is smaller and the hour itself is charged (deferred_energy_cost 27.016509->29.286837, dhw_heating_cost 8.779495->9.180463)
+cop_scale_learned  # R12-OWNER-SLOW-DEVICE-FALLBACK part 0: the charge before an hour the full tank would miss is smaller and the hour itself is charged (dhw_heating_cost 6.87089->7.248716)
+external_heat_active  # R12-OWNER-SLOW-DEVICE-FALLBACK part 0: the charge before an hour the full tank would miss is smaller and the hour itself is charged (dhw_heating_cost 7.521596->7.921533)
+legionella_due  # R12-OWNER-SLOW-DEVICE-FALLBACK part 0: the charge before an hour the full tank would miss is smaller and the hour itself is charged (dhw_heating_cost 8.484539->8.880053)
+legionella_due_low_setpoint  # R12-OWNER-SLOW-DEVICE-FALLBACK part 0: the charge before an hour the full tank would miss is smaller and the hour itself is charged (dhw_heating_cost 8.538314->8.913086)
+legionella_off  # R12-OWNER-SLOW-DEVICE-FALLBACK part 0: the charge before an hour the full tank would miss is smaller and the hour itself is charged (dhw_heating_cost 8.782673->9.210173)
+mild_windy_rain  # R12-OWNER-SLOW-DEVICE-FALLBACK part 0: the charge before an hour the full tank would miss is smaller and the hour itself is charged (compressor_starts 6->7, deferred_energy_cost 6.588149->6.588724, dhw_heating_cost 6.425305->6.85188)
+peak_masked  # R12-OWNER-SLOW-DEVICE-FALLBACK part 0: the charge before an hour the full tank would miss is smaller and the hour itself is charged (dhw_heating_cost 8.779495->9.180463)
+price_risk  # R12-OWNER-SLOW-DEVICE-FALLBACK part 0: the charge before an hour the full tank would miss is smaller and the hour itself is charged (dhw_heating_cost 9.331644->9.693844)
+start_below_band  # R12-OWNER-SLOW-DEVICE-FALLBACK part 0: the charge before an hour the full tank would miss is smaller and the hour itself is charged (deferred_energy_cost -13.579749->-13.580466)
+wide_band  # R12-OWNER-SLOW-DEVICE-FALLBACK part 0: the charge before an hour the full tank would miss is smaller and the hour itself is charged (dhw_heating_cost 8.779495->9.180463)
+winter_single_dhw  # R12-OWNER-SLOW-DEVICE-FALLBACK part 0: the charge before an hour the full tank would miss is smaller and the hour itself is charged (dhw_heating_cost 8.779495->9.180463)
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
 # (option (a)): the move's margin is inside the noise band (objective rel
 # -1.2171e-03, deterministic on one box), so which runner sees it move is the

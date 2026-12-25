@@ -33,7 +33,7 @@ from scipy.optimize import linprog
 from . import pv
 from .const import DHW_LEGIONELLA_HOLD_MINUTES, DHW_QUANTILE_MIN_EVENTS
 from .dhw_charges import (
-    SHORTFALL_K, ChargeRuns, walk_beside, beside_series, commit_charges, refill_premium, run_levels, walk_to_shortfall,
+    SHORTFALL_K, ChargeRuns, walk_beside, beside_series, refill_premium, run_levels, ship_charges, walk_to_shortfall,
     whole_charges)
 from .dhw_draws import window_label as draw_window_label
 from .dhw_schedule import (
@@ -1237,7 +1237,7 @@ class DhwPlanner:
             max_temp=max_temp,
             forced_off=forced_off,
         ), running)
-        schedule = commit_charges(self, schedule, tank, (requirement, max_temp), forced_off, start_below, space_demand, running)
+        schedule = ship_charges(self, schedule, tank, (requirement, max_temp), forced_off, start_below, space_demand, running)
         # Not re-clamped here: the repair clamps inside its own loop, sizing its room on the END of a
         # step as the clamp does, so a block placed to close a breach is never deleted by the clamp.
 

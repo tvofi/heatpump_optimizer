@@ -2352,10 +2352,12 @@ const editable = () => {
   drag._render();
   const was = drag.manual.draft().dhw.map((r) => ({ ...r }));
   fire(svgOf(drag), "pointerdown", evAt(was[j].start + 60000, pair));
-  fire(svgOf(drag), "pointermove", evAt(was[j].start + 60000 + HOUR, pair));
+  // One grid step: the plan's next slot may stand less than an hour away.
+  const step = 15 * 60000;
+  fire(svgOf(drag), "pointermove", evAt(was[j].start + 60000 + step, pair));
   const moved = drag.manual.draft().dhw;
   check("dragging a shared target moves the member under the press, not its first",
-    moved.some((r) => r.start === was[j].start + HOUR && r.end === was[j].end + HOUR) &&
+    moved.some((r) => r.start === was[j].start + step && r.end === was[j].end + step) &&
       moved.some((r) => r.start === was[i].start && r.end === was[i].end),
     JSON.stringify(moved.map((r) => [r.start, r.end])));
   fire(svgOf(drag), "pointerup", {});

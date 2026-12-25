@@ -13124,4 +13124,131 @@ R.check(
     f"{_nz_past} {_nz_gained}",
 )
 
+R.section("Part 0 of the slow-device group: a tank full before its hour gives up what the hour puts back")
+from heatpump_optimizer.dhw_charges import hold_to_the_hour as _hh_hold  # noqa: E402
+
+
+def _hh_solve(start_c, clamped, start_cost=0.0, pins=None, hysteresis=None):
+    """The design's row: a 200 L tank asked for 55 °C at 05:45, power dear from 05:00."""
+    params = _DspTP.from_config({"topology_layout": "no_valve", "dhw_enabled": True, "dhw_tank_volume": 200.0,
+                                 "dhw_temp_entity": "sensor.tank", "dhw_windows": "06:00-08:30, 17:00-22:00"})
+    opt = _UnOpt(_DspTM(params), _DspCfg(horizon_hours=24, time_step_minutes=15, target_temp=21.0, min_temp=20.0,
+                                         max_temp=23.5, clamp_planned_levels=clamped, cycling_cost=start_cost))
+    t = np.arange(96) / 4
+    dear = np.where((t < 5) | ((t > 12) & (t < 15)), 0.5, 1.5) + 0.1 * np.sin(t)
+    res = opt.optimize(inputs=solve_inputs(
+        initial_state=_UnState(room_temperature=21.0, dhw_temperature=start_c, dhw_start_hysteresis_k=hysteresis), prices=dear, dhw_pins=pins,
+        outdoor_temps=-2 + 4 * np.sin(2 * np.pi * (t - 9) / 24), start_time=datetime(2026, 1, 15)))
+    return res, np.asarray(res.dhw_power_schedule), np.asarray(res.dhw_temp_trajectory) - np.r_[0.0, opt._dhw_requirement]
+
+
+for _hh_start, _hh_clamped, _hh_cost, _hh_low in ((50.0, False, 0.0, 0.6), (46.0, True, 0.0, 1.0), (46.0, False, 0.5, 1.0)):
+    _hh_res, _hh_plan, _hh_over = _hh_solve(_hh_start, _hh_clamped, _hh_cost)
+    R.check(
+        f"a 200 L tank from {_hh_start:.0f} C, levels {'held to the floor' if _hh_clamped else 'cycled'}, a start at {_hh_cost}: the hour it is asked "
+        "to be full at is met, by a whole lowest level there",
+        _hh_res.dhw_breach_cost == 0.0 and _hh_over[24] >= -0.05 and _hh_plan[23] >= _hh_low - 1e-9
+        and max(_hh_res.dhw_temp_trajectory) <= 55.01,
+        f"miss {_hh_res.dhw_breach_cost:.1f}, over {_hh_over[24]:.3f} K, plan {_hh_plan[17:27]}",
+    )
+
+_hh_pinned = _hh_solve(50.0, False, pins=np.where(np.arange(96) == 23, 0.0, np.nan))[1]
+_hh_warm_start = _hh_solve(50.0, False, hysteresis=5.0)[1]
+_hh_elsewhere = _hh_solve(50.0, False, pins=np.where(np.arange(96) == 40, 0.0, np.nan))[1]
+R.check("the hour stays empty where a pin forces it off, not where one forces another step off, and where the pump would not start on so warm a tank",
+        _hh_pinned[23] == 0.0 and _hh_warm_start[23] == 0.0 and _hh_elsewhere[23] > 0.0, f"{_hh_pinned[17:27]} {_hh_warm_start[17:27]}")
+
+_HH_NEED, _HH_TOP = np.r_[np.full(5, 40.0), 55.0, np.full(2, 40.0)], np.full(8, 55.0)
+_HH_PLAN = np.array([0.0, 0.0, 2.5, 0.0, 0.0, 0.0, 0.0, 0.0])  # 45 C, 4 K a kWh, 0.2 K lost a step: 55.0 at its end, 54.2 at the hour
+
+
+def _hh_walk(plan):
+    return np.r_[45.0, 45.0 + np.cumsum(4.0 * plan - np.r_[0.0, 0.0, 0.0, np.full(5, 0.2)])]
+
+
+def _hh_run(plan=_HH_PLAN, need=_HH_NEED, lowest=0.6, may=lambda *_a: True, least=0.15):
+    return _hh_hold(plan, _hh_walk, need, _HH_TOP, lowest, least, may, lambda plan: plan)
+
+
+_hh_got = _hh_run()
+_hh_asked = []
+R.check(
+    "the charge before gives up exactly what the lowest level puts back, and the tank stands at its ceiling at the hour",
+    np.isclose(_hh_got[5], 0.6) and np.isclose(_hh_got[2], 2.05, atol=1e-3) and 54.99 < _hh_walk(_hh_got)[6] <= 55.0
+    and np.count_nonzero(_hh_got) == 2,
+    f"{_hh_got} {_hh_walk(_hh_got)}",
+)
+R.check(
+    "nothing moves where nothing is missed, and where the missed step may not be charged, asked on the new plan's own walk",
+    _hh_run(need=np.full(8, 40.0)) is _HH_PLAN
+    and _hh_run(may=lambda plan, temps, hour: _hh_asked.append((plan[hour], temps[hour + 1], hour))) is _HH_PLAN
+    and len(_hh_asked) == 1 and np.allclose(_hh_asked[0], (0.6, 55.0, 5), atol=1e-2),
+    f"{_hh_asked}",
+)
+def _hh_clamp(plan):
+    """The planner's own: no step ends over 55 C."""
+    plan, temp = np.array(plan, dtype=float), 45.0
+    for i in range(8):
+        lost = 0.2 if i >= 3 else 0.0
+        plan[i] = min(plan[i], max(0.0, (55.0 + lost - temp) / 4.0))
+        temp += 4.0 * plan[i] - lost
+    return plan
+
+
+# A top-up two steps on, once the tank had cooled: after the hour's own step only 0.1 kW of it fits. Hot water is planned at 0.15 or more.
+_hh_later = [_hh_hold(np.r_[0.0, 0.0, 2.5, 0.0, 0.0, 0.0, 0.0, 0.4], _hh_walk, _HH_NEED, _HH_TOP, 0.6, least, lambda *_a: True, _hh_clamp)
+             for least in (0.05, 0.15)]
+R.check("a later charge keeps what the warmer tank has room for, goes where that is under the least level, and no step ends over its ceiling",
+        all(np.isclose(p[5], 0.6) and _hh_walk(p).max() <= 55.001 for p in _hh_later) and np.isclose(_hh_later[0][7], 0.1, atol=1e-3)
+        and _hh_later[1][7] == 0.0, f"{_hh_later}")
+_hh_walks = []
+
+
+def _hh_counted(plan):
+    _hh_walks.append(np.array(plan))
+    return _hh_walk(plan)
+
+
+_hh_busy = np.r_[0.0, 0.0, 2.2, 0.0, 0.0, 0.2, 0.0, 0.0]
+R.check("an hour that already charges is left as it is, with no plan tried", _hh_hold(
+    _hh_busy, _hh_counted, _HH_NEED, _HH_TOP, 0.6, 0.15, lambda *_a: True, lambda plan: plan) is _hh_busy and len(_hh_walks) == 1, f"{len(_hh_walks)}")
+_hh_low = _hh_hold(np.r_[0.0, 0.0, 0.3, np.zeros(5)], lambda p: _hh_walk(p) + 6.0, _HH_NEED, _HH_TOP, 0.6, 0.15, lambda *_a: True, lambda plan: plan)
+R.check("a small charge before the hour is never made larger: the hour gets its lowest step beside it",
+        np.isclose(_hh_low[2], 0.3) and np.isclose(_hh_low[5], 0.6), f"{_hh_low}")
+_hh_steady = np.r_[np.full(2, 40.0), np.full(3, 54.0), 55.0, np.full(2, 40.0)]
+R.check("nothing moves where the smaller charge would leave another step shorter than before",
+        _hh_run(need=_hh_steady) is _HH_PLAN, f"{_hh_run(need=_hh_steady)}")
+
+
+def _hh_warm(plan):
+    """The same tank 8.0 K warmer: 52.4 C at the hour, where a lowest step of 2.4 K would not fit, or 52.7 with 0.3 K less of it."""
+    return _hh_walk(plan) + 8.0
+
+
+def _hh_fill(plan, least=0.15, warmer=0.0):
+    return _hh_hold(plan, lambda p: _hh_warm(p) + warmer, _HH_NEED, _HH_TOP, 0.6, least, lambda *_a: True, lambda plan: plan)
+
+
+_hh_alone, _hh_gone, _hh_tiny = _hh_fill(np.zeros(8), warmer=0.5), _hh_fill(np.r_[0.0, 0.0, 0.3, np.zeros(5)], warmer=0.5), np.zeros(8)
+R.check(
+    "a tank with too little room for a whole lowest step gets the part that fills it, a small charge before it gone; not where runs hold "
+    "the pump's floor, and not under the least level hot water is planned at",
+    np.isclose(_hh_alone[5], 0.525, atol=1e-3) and np.count_nonzero(_hh_alone) == 1 and np.isclose(_hh_gone[5], 0.525, atol=1e-3)
+    and _hh_gone[2] == 0.0 and _hh_fill(_hh_tiny, 1.0, 0.5) is _hh_tiny and _hh_fill(_hh_tiny, warmer=2.1) is _hh_tiny
+    and _hh_fill(_hh_tiny, warmer=1.9)[5] > 0.15,
+    f"{_hh_alone} {_hh_gone} {_hh_fill(_hh_tiny, warmer=2.1)} {_hh_fill(_hh_tiny, warmer=1.9)}",
+)
+
+
+def _sp_room(clamped: bool, hot_kw: float) -> float:
+    """The kW space heating may take beside ``hot_kw`` of planned hot water, in a step capped at 1.5 kW in all."""
+    opt = _UnOpt(_DspTM(_DspTP(min_electrical_power=1.0, max_electrical_power=5.0)), _DspCfg(clamp_planned_levels=clamped))
+    h = SimpleNamespace(power_caps=None, power_caps_extra=np.full(96, 1.5), space_pins=None)
+    return float(_dsp_om._space_scope(opt, h, None, np.full(96, hot_kw), 5.0, lambda *a: 0.0, lambda *a: np.zeros(1))[0][0])
+
+
+_sp_rooms = [round(_sp_room(*_a), 6) for _a in ((True, 0.7), (False, 0.7), (True, 1.2))]
+R.check("a power cap is lowered by the hot water that ships: planned under the pump's floor it ships at the floor, where levels are held to it",
+        _sp_rooms == [0.5, 0.8, 0.3], str(_sp_rooms))
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))

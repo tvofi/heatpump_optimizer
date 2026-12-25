@@ -17715,8 +17715,8 @@ R.check(
     np.array_equal(_coil_off_dhw, _coil_null_dhw)
     # 6.531307 before R8-P3 (#1530): the tank now pays the buffer's Carnot lift
     # under this valve, so the same plan buys more hot-water electricity.
-    and abs(float(np.sum(_coil_off_dhw) * _coil_dt) - 7.082905) < 1e-6,
-    f"off {float(np.sum(_coil_off_dhw)*_coil_dt):.6f} kWh vs HEAD 7.082905; "
+    and abs(float(np.sum(_coil_off_dhw) * _coil_dt) - 7.209834) < 1e-6,
+    f"off {float(np.sum(_coil_off_dhw)*_coil_dt):.6f} kWh vs HEAD 7.209834; "
     f"max|diff|={float(np.max(np.abs(_coil_off_dhw - _coil_null_dhw)))}",
 )
 
@@ -30787,11 +30787,15 @@ R.check(
 # check above genuinely depends on the repair, not on planner luck.
 _FlOpt = DhwPlanner
 _fl_orig = _FlOpt._repair_dhw_floor
+_fl_dc = sys.modules["heatpump_optimizer.dhw_charges"]
+_fl_hold = _fl_dc.hold_to_the_hour
 try:
     _FlOpt._repair_dhw_floor = lambda self, ctx, *, plan, **kw: plan
+    _fl_dc.hold_to_the_hour = lambda plan, *a: plan
     _fl_mutant = _fl_worst(_fl_opt)
 finally:
     _FlOpt._repair_dhw_floor = _fl_orig
+    _fl_dc.hold_to_the_hour = _fl_hold
 R.check(
     "neutering the floor repair reopens the breach (mutation check)",
     _fl_mutant > 0.5,
@@ -41750,9 +41754,11 @@ def _lg_whole_tail_repair(
 _lg_saved_repair = _LgPlanner._repair_dhw_floor
 try:
     _LgPlanner._repair_dhw_floor = _lg_whole_tail_repair
+    _fl_dc.hold_to_the_hour = lambda plan, *a: plan
     _lg_mut_peaks = {s: float(_lg_band(float(s))[2].max()) for s in _LG_BAND}
 finally:
     _LgPlanner._repair_dhw_floor = _lg_saved_repair
+    _fl_dc.hold_to_the_hour = _fl_hold
 # The bars are the shipped repair's OWN peaks, read the same run: the check
 # above pins those at 60.00 for every charge limit, so "short" is
 # ``mutant < shipped - 0.05`` and "more than the observer's 1 °C bar short" is
@@ -41957,6 +41963,7 @@ R.check(
 )
 try:
     _LgPlanner._repair_dhw_floor = _lg_whole_tail_repair
+    _fl_dc.hold_to_the_hour = lambda plan, *a: plan
     _lg_e2e_mut = {
         k: _lg_e2e(h, s, p, w)
         for k, (h, s, p, w) in (
@@ -41966,6 +41973,7 @@ try:
     }
 finally:
     _LgPlanner._repair_dhw_floor = _lg_saved_repair
+    _fl_dc.hold_to_the_hour = _fl_hold
 R.check(
     "the whole-tail bound puts the demand-window breach back (mutation "
     "check)",

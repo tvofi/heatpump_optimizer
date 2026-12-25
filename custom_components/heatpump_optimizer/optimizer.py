@@ -679,11 +679,11 @@ def _space_scope(
     if h.power_caps is not None:
         headroom = np.minimum(headroom, h.power_caps)
     if h.power_caps_extra is not None:
-        # power_caps bounds space heating alone, so during a DHW block
-        # space + DHW could still exceed an external *total* cap. The
-        # fuse guard's whole promise is that total draw stays under
-        # the limit, so subtract the block from the cap here too.
-        headroom = np.minimum(headroom, np.maximum(0.0, h.power_caps_extra - dhw_plan))
+        # An external cap bounds the total, so a DHW block comes off it at the level it ships at: on a
+        # clamped install the projection lifts one planned under the floor.
+        p = opt.model.params
+        shipped = project_planned_levels(dhw_plan, p.min_electrical_power, p_max) if opt.config.clamp_planned_levels else dhw_plan
+        headroom = np.minimum(headroom, np.maximum(0.0, h.power_caps_extra - shipped))
     # Manual space pins apply here just as in the DHW-free path. Forcing
     # a step on raises its lower bound, but only as far as the headroom
     # the DHW block left it — a slot the user pinned for both channels
