@@ -4,7 +4,7 @@ VERDICT: INCOMPLETE
 
 head=c93f434dcd28eb1648255c480ecb4f4058f163a7
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
-ran=45 planned=147
+ran=46 planned=147
 
 ## Commands (name rc seconds)
 class_ratchet rc=0 seconds=66
@@ -52,7 +52,7 @@ st036-Show-the-dependency-graph-census-refusin rc=0 seconds=0
 st037-Show-the-App-verdict-poster-refusing-its rc=0 seconds=4
 st038-Show-the-verdict-bus-refusing-its-own-fi rc=0 seconds=135
 st039-Show-the-budget-raise-gate-refusing-its rc=0 seconds=3
-st040-Show-the-machinery-ratchet-refusing-its NOT RUN
+st040-Show-the-machinery-ratchet-refusing-its rc=0 seconds=6
 st041-Show-the-CodeQL-leg-scope-refusing-every NOT RUN
 st042-Show-the-merge-fast-path-refusing-its-ow NOT RUN
 st043-Show-the-P3-move-ledger-and-holdout-chec NOT RUN
