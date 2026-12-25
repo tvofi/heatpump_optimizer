@@ -1,0 +1,1 @@
+1 1798220260 NOTE A merge waits on the App push step alone. Push refs/heads/ciproxy/d1m-selftests-rest NOW with whatever steps have ended, the App push one first (run it now if it has not run, with PREPR_SKIP_CODE and PREPR_SKIP_CLOSURES unset), RESULT.md ending VERDICT: INCOMPLETE; then push again after each further step.
