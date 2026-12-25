@@ -12,3 +12,4 @@
 1798184760 CKPT entities job DONE; verifying result rows via extractor snapshot 2dd847229dce
 1798184825 HB alive
 1798184831 DONE finished: result is final
+1798184902 DONE finished: entities job published, tests/entities.py rc=1, VERDICT: FAIL
