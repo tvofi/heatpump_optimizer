@@ -5579,7 +5579,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         room_heat_forecast = room_source.forecast(room_source.states_for(self), ctx._config, params, n, config.dt_hours, cooling=bool(self._pump_signals.mode.cooling))
         return SolveRecord(config, params, SolveInputs(
             **duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action, pump_signals.observed_duty(self._pump_signals.duty, self._pump_signals.duty_since, params.dhw_enabled)),
-            start_time=solve_now, flow_of=circulation.planned_flow_of(self.entry, ctx._config, _space_facts(self, solve_now) if _space_pump_to_drive(self) else None),
+            start_time=solve_now, planned_stop=circulation.planned_stop_of(self.entry, ctx._config, _space_facts(self, solve_now) if _space_pump_to_drive(self) else None),
             approach=draw_range.solve_approach(self._accuracy.draw, params, solve_now.timestamp()),
             forecast=horizon.series(self._external_heat_forecast(n), {WOOD_SOURCE: wood_fuel_sek_per_kwh(ctx._config)}, source, room_heat_forecast),
             limits=SolveLimits(

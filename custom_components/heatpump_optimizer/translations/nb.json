@@ -1232,7 +1232,7 @@
               "space_circulation_pump_entity": "Bryter for sirkulasjonspumpen til oppvarmingen (valgfritt)"
             },
             "data_description": {
-              "space_circulation_pump_entity": "En bryter som styrer sirkulasjonspumpen til oppvarmingen. Den settes på pause i tidsrom som beviselig er ledige og varme. Bak en shuntventil med en buffertank på 100 liter eller mer, som ikke også lager varmtvannet ditt, settes den også på pause mens rommene er varme, selv når varme er planlagt: fra toppen av komfortbåndet ditt til et rom er tilbake på dagens mål. Varmen blir da værende i tanken. Den går alltid når det er frost ute, eller når et rom er nær sin komfortgrense. Med sonegrupper settes den bare på pause i ledige tidsrom. Bruk et relé som slår seg på igjen etter et strømbrudd."
+              "space_circulation_pump_entity": "En bryter som styrer sirkulasjonspumpen til oppvarmingen. Den settes på pause i tidsrom som beviselig er ledige og varme. Bak en shuntventil med en buffertank på 100 liter eller mer, som ikke også lager varmtvannet ditt, settes den også på pause mens rommene er varme og planen blir bedre av det, selv når varme er planlagt: fra toppen av komfortbåndet ditt til et rom er tilbake på dagens mål. Varmen blir da værende i tanken. Den går alltid når det er frost ute, eller når et rom er nær sin komfortgrense. Med sonegrupper, eller med en vedtank i en annen oppstilling enn to tanker med 4-veisventil, settes den bare på pause i ledige tidsrom. Bruk et relé som slår seg på igjen etter et strømbrudd."
             }
           },
           "room_source": {

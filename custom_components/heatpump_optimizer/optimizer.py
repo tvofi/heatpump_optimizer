@@ -51,7 +51,7 @@ from datetime import date, datetime, timedelta
 from functools import partial
 from collections.abc import Mapping, Sequence
 from types import SimpleNamespace
-from typing import Any, Callable, Iterable, NamedTuple
+from typing import TYPE_CHECKING, Any, Callable, Iterable, NamedTuple
 
 import numpy as np
 from scipy.optimize import minimize
@@ -147,6 +147,9 @@ from .tariff import (
 from .dhw_schedule import weekdays_before_steps
 from . import duty_legs, heat_energy, plan_breach, runs
 from .lockstep import evaluations_in_order, ranked_starts, run_in_order
+
+if TYPE_CHECKING:
+    from .pump_schedule import PlannedStop
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -2788,6 +2791,8 @@ class OptimizationResult:
     # The walk's hot-water shortfall, money (``hot_water_breach_cost``): ranked beside
     # ``objective_value`` by ``_better_objective``, never in it; zero off a hot-water solve.
     dhw_breach_cost: float = 0.0
+    #: The tank stop of the space pump is in this plan, which ranked under the same day with the pump running.
+    pump_stands: bool = False
     # The space plan the ordinary arms shipped where ``_served_arm`` replaced it: the cap repair's start
     # (``dhw_charges.cap_round``). ``None`` where they made this plan.
     unpriced_space: np.ndarray | None = None
@@ -3387,8 +3392,8 @@ class SolveInputs:
     #: start, in the start term and in the published count alike.
     compressor_running: bool = False
     approach: runs.Approach | None = None  # a run's learned first steps, read as received draw
-    #: A solved plan's ``WeatherSeries.space_flow`` (``pump_schedule.PlannedStop.flow``), None where the pump never stands.
-    flow_of: Callable[[_Horizon, OptimizationResult], np.ndarray | None] | None = None
+    #: The space pump's tank stop as this plan meets it; None where the pump is never held.
+    planned_stop: PlannedStop | None = None
 
 
 def _horizon_weather(series: ForecastSeries, n_steps: int) -> WeatherSeries:
@@ -4859,11 +4864,18 @@ class HeatPumpOptimizer:
                     result = _solve()
 
         # Where the plan's own rooms make the space pump stand, the house is planned once more
-        # with the water still. A hand-pinned day keeps the plan its pins made.
-        if inputs.flow_of and space_pins is None and dhw_pins is None and (
-                space_flow := inputs.flow_of(horizon, result)) is not None:
-            weather = replace(weather, space_flow=space_flow)
-            result = _solve((np.asarray(result.power_schedule, dtype=float),))
+        # with the water still, and the lower of the two ships (``pump_stands``). A tie leaves the pump as it
+        # is now: nothing is saved by a change. A hand-pinned day keeps the plan its pins made.
+        stop = inputs.planned_stop
+        if stop and space_pins is None and dhw_pins is None and (space_flow := stop.flow(horizon, result)) is not None:
+            running, left = result, _arm_state(self)
+            still = _solve((np.asarray(running.power_schedule, dtype=float),))
+            result = _better_objective(still, running) if stop.was.begun else _better_objective(running, still)
+            if result is running:
+                space_flow = None
+                _arm_state(self, left)
+            else:
+                weather = replace(weather, space_flow=space_flow)
 
         # --- The hold candidate: can a commanded valve wait for the peak? ---
         #
@@ -4907,6 +4919,7 @@ class HeatPumpOptimizer:
                 prices, step_hours, valve_targets, _solve,
             )
 
+        result.pump_stands = space_flow is not None
         result.manual_pins_active = space_pins is not None or dhw_pins is not None
         result.manual_released_space = sorted(released_space)
         result.manual_released_dhw = sorted(released_dhw)

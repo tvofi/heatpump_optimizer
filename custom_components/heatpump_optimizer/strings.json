@@ -1232,7 +1232,7 @@
               "space_circulation_pump_entity": "Heating circulation pump switch (optional)"
             },
             "data_description": {
-              "space_circulation_pump_entity": "A switch controlling the heating circulation pump. It is paused in slots that are provably idle and warm. Behind a mixing valve with a buffer tank of 100 litres or more that does not also make your hot water, it is also paused while the rooms are warm, even when heat is planned: from the top of your comfort band until a room is back at the day's target. The heat then stays in the tank. It always runs when it is freezing outside or when any room is near its comfort floor. With zone groups it is only paused in idle slots. Use a relay that switches on again after a power cut."
+              "space_circulation_pump_entity": "A switch controlling the heating circulation pump. It is paused in slots that are provably idle and warm. Behind a mixing valve with a buffer tank of 100 litres or more that does not also make your hot water, it is also paused while the rooms are warm and the plan comes out better for it, even when heat is planned: from the top of your comfort band until a room is back at the day's target. The heat then stays in the tank. It always runs when it is freezing outside or when any room is near its comfort floor. With zone groups, or with a wood tank in any layout but two tanks with a 4-way valve, it is only paused in idle slots. Use a relay that switches on again after a power cut."
             }
           },
           "room_source": {

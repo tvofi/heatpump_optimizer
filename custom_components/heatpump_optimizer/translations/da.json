@@ -1232,7 +1232,7 @@
               "space_circulation_pump_entity": "Kontakt til varmekredsens cirkulationspumpe (valgfri)"
             },
             "data_description": {
-              "space_circulation_pump_entity": "En kontakt, der styrer varmekredsens cirkulationspumpe. Den pauses i trin, der beviseligt er hvilende og varme. Bag en blandeventil med en buffertank på 100 liter eller mere, som ikke også laver dit varme brugsvand, pauses den også, mens rummene er varme, selv når der er planlagt varme: fra toppen af dit komfortbånd, indtil et rum igen er nede på dagens mål. Varmen bliver så i tanken. Den kører altid, når det fryser udenfor, eller når et rum er tæt på sin komfortgrænse. Med zonegrupper pauses den kun i hvilende trin. Brug et relæ, der tænder igen efter et strømsvigt."
+              "space_circulation_pump_entity": "En kontakt, der styrer varmekredsens cirkulationspumpe. Den pauses i trin, der beviseligt er hvilende og varme. Bag en blandeventil med en buffertank på 100 liter eller mere, som ikke også laver dit varme brugsvand, pauses den også, mens rummene er varme, og planen bliver bedre af det, selv når der er planlagt varme: fra toppen af dit komfortbånd, indtil et rum igen er nede på dagens mål. Varmen bliver så i tanken. Den kører altid, når det fryser udenfor, eller når et rum er tæt på sin komfortgrænse. Med zonegrupper, eller med en brændetank i enhver anden opstilling end to tanke med 4-vejsventil, pauses den kun i hvilende trin. Brug et relæ, der tænder igen efter et strømsvigt."
             }
           },
           "room_source": {
