@@ -28,3 +28,4 @@
 1798204874 HB alive
 1798204879 INBOX acked through 6
 1798205411 CKPT one measured rule for slow (owner's simplicity order); 73 install rows identical to v11.1.1 before that change, re-run follows; dS +0.0332 measured before it; replay running snapshot 6c365b5373d4
+1798205487 HB alive
