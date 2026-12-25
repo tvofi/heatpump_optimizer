@@ -5,7 +5,7 @@ main=638ef80fdb1f990188cb8d0341f410251e81b5bf
 tree=f011a9de240ad6601bf2ca7e86de59c5adc91233
 PLANNED (every command, rc or NOT RUN):
   block_duty rc=0
-  boost_drift_replay NOT RUN
+  boost_drift_replay rc=0
   boost_duration NOT RUN
   manual_plan NOT RUN
   cycle_lane NOT RUN
@@ -23,4 +23,5 @@ PLANNED (every command, rc or NOT RUN):
   card_drift NOT RUN
 RESULTS:
 block_duty rc=0 seconds=16
+boost_drift_replay rc=0 seconds=252
 FAIL LINES:
