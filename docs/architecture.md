@@ -143,6 +143,9 @@ custom_components/heatpump_optimizer/
 │                         #   a relaxed plan ship, and the shortest run and pause
 ├── published_plan.py     # The solved half of the payload: the plan's horizon, slots and totals
 ├── plan_rows.py          # The horizon's steps as the row lists the plan sensors publish
+├── solve_pipeline.py     # One solve from horizon to action, and the buffer that alone writes what it leaves
+├── solve_record.py       # What one solve plans with, and the settings turned into its fields
+├── fuse_advisor.py       # The monthly fuse what-if: its verdict and when it was reached
 ├── plan_slots.py         # A channel's step schedule as the heating slots a plan publishes
 ├── slot_drivers.py       # Why each step runs or idles: five signed driver weights,
 │                         #   and the current step's "why now" for the card
