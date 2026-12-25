@@ -1,4 +1,9 @@
 {
+  "custom_components/heatpump_optimizer/coordinator.py:_current_grid_fee_value BOOLOP 21d160bd": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if schedule.mode == MODE_ENTITY and entity_value is None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if schedule.mode == MODE_ENTITY or entity_value is None:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=7."
+  },
   "custom_components/heatpump_optimizer/ledger.py:MonthlyLedger.add_savings_settlement GUARD_OFF 4c00792e": {
     "killed_by": "tests/features_surface.py",
     "old": "            if terms.wood_free:",
