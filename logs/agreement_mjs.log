@@ -1,0 +1,15 @@
+  pair rule-frontmatter-paths: 2 readers, 17 items, 0 divergent
+  pair finding-class-id: 3 readers, 97 items, 0 divergent
+  pair finder-report-form: 2 readers, 284 items, 0 divergent
+  pair merge-subject-pr: 4 readers, 2662 items, 0 divergent
+  merge-subject guard: 1947 first-parent commit(s) past 07a09406a, 101 merge call(s) in 13 file(s)
+  pair dead-member-liveness: 2 readers, 220 items, 0 divergent
+  pair governance-workflow-jobs: 2 readers, 58 items, 0 divergent
+  pair budget-raise: 2 readers, 88 items, 0 divergent
+  pair entity-names: 2 readers, 189 items, 0 divergent
+  pair attribution: 2 readers, 492 items, 0 divergent
+  pair raise-justification: 2 readers, 54 items, 0 divergent
+  pair stored-figure-block: 2 readers, 43 items, 0 divergent
+  discovery: 944 governance code files, 3396 distinct grammars, 54 shared by two or more files
+RESULT divergent=0 unregistered=0 dead=0 refused=0 seconds=17.2
+AGREEMENT ok
