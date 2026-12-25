@@ -1,8 +1,37 @@
-Fix review: merge 631e2c4d452d2c3500db743e45a32d53ae6a71c3
+Fix review: merge 95d258172f6954be06457e459bf3642b65434a26
 pending-ci: gate
-bus-nonce: 66339032309862cf6d9a984f7186b53f
+bus-nonce: 50865df9db8bce3d19aa7cc5242a7a1a
 
-Read at signing, at this head, nothing red by this change: `budget-raise-gate` waits for the owner's approving review of the five `loop_calls` rows; `nightly-status` reports last night's `mutation-ledger-push` on main and is not required; `gate` is red only because its run was still going. The full gate is still owed, the whole of `entities.py` with it. Two cloud boxes at this head passed: `class_ratchet`, `doc_claims`, `typing_ruler`, `cycle_lane`, `structure`, `mutation_table`, and `features_surface`, `features_actuation`, `features_model`, `manual_plan`, `boost_duration`, `block_duty`.
+Read at signing, at this head: `budget-raise-gate` waits for the owner's approving review of the five `loop_calls` rows; `nightly-status` reports last night's run on main and is not required; the test runs were still going, `replay` with the open red named below among them. The cloud box at this head passed.
+
+## Delta over 631e2c4d, whose verdict stands and is repeated below
+
+`tests/features.py` only, 16 lines: two checks that held the old order follow the new one, and one text with them. No product line.
+
+- Strength: a request during a refresh and one during a solve now set one mark, cleared between the two, so each is proven alone. The `UX-5` assertions are unchanged.
+- `UX-5` runs the price tile from the gate, not through `async_what_if`, so alone it does not see a cycle that drops it. The hotfix section of `features_plan.py` drives the whole cycle and does.
+- Run by me: the three changed checks and three of that section, cut out of their scripts, all green unmutated.
+
+| Mutant | `UX-5` | Request checks | `features_plan.py` |
+|---|---|---|---|
+| the solve hands on no tile | red | green | red |
+| `async_what_if` skips its steps | green | green | red |
+| the cycle hands `async_what_if` nothing | green | green | red |
+| a request in a solve is not absorbed | green | red | green |
+| a request in a refresh is not absorbed | green | red | green |
+| the trailing mark is never set | green | red | red |
+| a tile priced from the live state, not the solve's record | green | green | green |
+
+- The last mutant is an older gap: both states carry the same setback in this check, and its assertions are not changed here.
+Carry: R12-CLASS-CLOSE-PRODUCT
+- Two old comments and a debug line in `coordinator.async_run_optimization` still speak of a re-run that the solve's `finally` honours; it is a refresh after the cycle now.
+Carry: R12-CLASS-CLOSE-PRODUCT
+- The author reports the whole of `features.py` green on this tree, 6488 of 6488. Not run by me.
+
+## Open red, this change's own
+
+`tests / replay` at 631e2c4d, the same product code, check `cycle_cost`: work on the event loop per cycle over its limit in both recorded houses, 0.3077 against 0.2503 and 0.2213 against 0.1838; in the second the whole cycle too, 2.793 against 2.708. It fits the raised `loop_calls`: a cycle builds its payload more often. That cause is likely, not measured. It is a cost, not a fault in what the plan does, and the check is not a required one. The body names it as this branch's own red, no limit is raised, and the repair is bound to the group below. By the coordinator's ruling it does not hold this head; this verdict follows that and does not call the check green.
+Carry: R12-CLASS-CLOSE-PRODUCT
 
 ## Delta over a13c656f, whose verdict stands and is repeated below
 
