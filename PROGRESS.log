@@ -6,3 +6,4 @@
 1798198994 CKPT heartbeat: features.py still running snapshot a3f3b8a66aef
 1798199390 HB alive
 1798199792 CKPT RESULT published d1353999: features.py VERDICT FAIL (3 FAIL lines, crash at end) snapshot e2b26b2747eb
+1798199796 DONE finished: features.py FAIL rc=1, RESULT on ciproxy/hf1111-f2af59f1-features
