@@ -10,3 +10,4 @@
 1798240551 HB alive
 1798240698 HB waits for done-ciproxy-batchf-65b93716-claims-four
 1798240970 HB waits for done-ciproxy-batchf-65b93716-claims-four
+1798241068 CKPT batchf: non-zero rc: entities.py rc=-9 (killed, OOM); card_drift.mjs rc=1; VERDICT FAIL; reading RESULT.md snapshot 168d9c7627f0
