@@ -25,7 +25,7 @@ from . import mixing_valve
 from . import const
 from .const import FREQ_MODE_CONTROL, FREQ_MODE_OBSERVE, finite_float
 from .plan_step import PLAN_STEP_MINUTES
-from .zone_groups import ZoneGroupSpec, validate_zone_groups_payload
+from .zone_groups import ZoneGroupSpec, is_valid_group_id, validate_zone_groups_payload
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -165,8 +165,26 @@ def _rs_kind_slot() -> Any:
     return _key(const.ROOM_SOURCE_KIND_NONE, _OneOf(frozenset(const.ROOM_SOURCE_KINDS)))
 
 
+class _GroupIds:
+    """Every well-formed zone name: any group's id, the floors' names and ``both`` among them."""
+
+    def __contains__(self, value: object) -> bool:
+        return is_valid_group_id(value)
+
+
+_ZONE_NAME = _OneOf(_GroupIds())
+
+
 def _rs_zone_slot() -> Any:
-    return _key(const.ROOM_SOURCE_ZONE_BOTH, _OneOf(frozenset(const.ROOM_SOURCE_ZONES)))
+    return _key(const.ROOM_SOURCE_ZONE_BOTH, _ZONE_NAME)
+
+
+def _known_zones(parsed: dict[str, Any]) -> dict[str, Any]:
+    """``parsed`` with each room source on a zone the entry has: a name no stored group carries is ``both``."""
+    known = {*const.ROOM_SOURCE_ZONES, *(group.group_id for group in parsed.get("zone_groups", ()))}
+    gone = [f.name for f in fields(EntryConfig)
+            if f.metadata.get("parse") is _ZONE_NAME and parsed.get(f.name, f.default) not in known]
+    return parsed | dict.fromkeys(gone, const.ROOM_SOURCE_ZONE_BOTH)
 
 
 @dataclass(frozen=True, eq=False)
@@ -453,7 +471,7 @@ class EntryConfig(Mapping[str, Any]):
             for f in fields(cls)
             if f.metadata and f.name in merged
         }
-        return cls(raw=MappingProxyType(dict(merged)), **parsed)
+        return cls(raw=MappingProxyType(dict(merged)), **_known_zones(parsed))
 
     def fuse_kw_at(self, amps: float) -> float:
         """A main fuse of ``amps`` A: its continuous capacity, kW, over the configured phases."""

@@ -99,6 +99,15 @@ def utc_elapsed_seconds(newer: datetime, older: datetime) -> float:
     return (utc_instant(newer) - utc_instant(older)).total_seconds()
 
 
+def not_ahead(stamp: datetime | None, now: datetime) -> datetime | None:
+    """``stamp``, or ``now`` where it is ahead of it: the clock was set back since.
+
+    An age limit counted from the stamp then runs out after the limit, not
+    after the limit plus the step.
+    """
+    return now if stamp is not None and utc_elapsed_seconds(now, stamp) < 0.0 else stamp
+
+
 def utc_shift(when: datetime, delta: timedelta) -> datetime:
     """``when + delta`` as real elapsed time, returned in ``when``'s zone.
 
