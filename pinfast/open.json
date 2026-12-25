@@ -157,6 +157,7 @@
    "new": "was_open = was_open and 0.0 < utc_elapsed_seconds(step, was) <= PLAN_STEP_MINUTES * 60.0",
    "passed": [
     "tests/block_duty.py",
+    "tests/features_actuation.py",
     "tests/features_cycle.py"
    ],
    "crash": {},
@@ -179,7 +180,6 @@
     "tests/doc_claims.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
@@ -618,7 +618,8 @@
     "tests/block_duty.py"
    ],
    "crash": {
-    "tests/guard_pins.py": "TypeError: list indices must be integers or slices, not NoneType"
+    "tests/guard_pins.py": "TypeError: list indices must be integers or slices, not NoneType",
+    "tests/features_actuation.py": "TypeError: list indices must be integers or slices, not NoneType"
    },
    "timed_out": [],
    "cannot_judge": [
@@ -639,7 +640,6 @@
     "tests/doc_claims.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",

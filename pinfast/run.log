@@ -97,3 +97,4 @@
 10:49:50 KILLED custom_components/heatpump_optimizer/duty_switch.py:882 RETURN_DEL by tests/features_actuation.py (96s): a run is judged at its step's first read and that answer holds for the step, at any hot-water level; a step with no hot water forgets it
 10:49:52 KILLED custom_components/heatpump_optimizer/duty_switch.py:885 BOOLOP by tests/features_actuation.py (95s): a planned hot-water run opens on a tank under its start temperature, on either of those unread, or on a charge the pump, its climate or its class with a read-ba
 10:49:58 crash only custom_components/heatpump_optimizer/freq_control.py:277 GUARD_OFF under tests/features_actuation.py: TypeError: 'NoneType' object is not subscriptable
+10:50:09 crash only custom_components/heatpump_optimizer/pump_arbiter.py:1923 GUARD_OFF under tests/features_actuation.py: TypeError: list indices must be integers or slices, not NoneType
