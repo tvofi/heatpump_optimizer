@@ -7221,6 +7221,10 @@ def _self_test() -> int:
     rc, lines, calls = go({**POL, "reviews": [owner_review(C, NOW)], "mandate": mandate(NOW), "carried": C})
     check("policy_gate: an approval at another commit whose own diff is unchanged carries, and lands",
           rc == 0 and merged(calls))
+    rc, lines, calls = go({**POL, "reviews": [owner_review(C, NOW), dict(owner_review(H0, NOW), body="ok")],
+                           "mandate": mandate(NOW)})
+    check("policy_gate: a mandate cited only by an approval that does not carry is not this head's",
+          rc == 1 and "cites no mandate" in lines[-1] and not merged(calls))
     import types
     asked: list = []
 
