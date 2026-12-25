@@ -8,7 +8,8 @@ the restart. This module is that seam's one owner; a consumer registers a
 factory at import (:func:`register_consumer`) and calls :func:`async_arm`
 before each write. The coordinator calls :func:`async_mode_change` and
 :func:`async_cycle`, and its shutdown runs :func:`async_unload` once no write is
-in flight; ``__init__`` calls :func:`async_setup` and :func:`async_remove`. Everything is keyed on the
+in flight; ``__init__`` calls :func:`async_setup`, :func:`async_expire`, :func:`async_let_go`
+and :func:`async_forget`. Everything is keyed on the
 config entry, never the coordinator, so a consumer needs no coordinator to
 reach it and a restart's new coordinator finds the same persisted record. A second consumer -- the pump
 arbiter's space set-point (R10-ARBITER-OFF-RESTORE) -- registers its own
@@ -729,17 +730,6 @@ async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, 
         await async_restore(hass, entry, config, "unload", only=back)
 
 
-async def async_remove(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any) -> None:
-    """``async_remove_entry``: hand back what an unload deferred or could not, then drop the record.
-
-    The consumers have registered by now, also in a process that never loaded the entry.
-    """
-    await async_expire(hass, entry)
-    await _disarm_unwatched(hass, entry, config)
-    await async_let_go(hass, entry, config, "remove")
-    await async_forget(hass, entry.entry_id)
-
-
 async def async_let_go(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, reason: str) -> None:
     """Restore the ``stop=True`` keys as Home Assistant stops, or as the entry is removed; never raises.
 
@@ -748,6 +738,8 @@ async def async_let_go(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry,
     """
     held = await _armed_record(hass, entry)
     held.closing = True
+    if reason == "remove":  # no listener since the unload, or in this process at all
+        await _disarm_unwatched(hass, entry, config)
     if not any(_STOP_RESTORES.get(key) for key in held.armed.keys() | held.writing.keys()):
         return
     now = asyncio.get_running_loop().time()
