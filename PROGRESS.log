@@ -1,3 +1,4 @@
 1798195363 INIT r12-ciproxy-emitter-rows3-59dda0a3-second
 1798195373 CKPT trial driver started detached for K=second at 59dda0a3 snapshot e7bd040a327e
 1798195382 HB alive
+1798195927 CKPT heartbeat: trial still running, K=second snapshot 62e02d738d78
