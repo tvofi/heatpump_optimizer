@@ -1134,13 +1134,6 @@
     "run": "50417214843",
     "since": "2026-12-19"
   },
-  "custom_components/heatpump_optimizer/flow_lift.py:FlowCurveBias.observe GUARD_OFF 336a6ca0": {
-    "head": "86376ab448247b5e178948834d01d488c32c617a",
-    "old": "        if not np.isfinite(measured_supply) or not np.isfinite(curve_supply):",
-    "owner": "debt:D3-s1",
-    "run": "48909542871",
-    "since": "2026-12-12"
-  },
   "custom_components/heatpump_optimizer/freq_control.py:<module> CONST 5157d913": {
     "head": "734967f4b4c46e93318711bd9c53f6f3cd439a50",
     "old": "FREQ_MIN_SAMPLES = 5",
@@ -1751,13 +1744,6 @@
     "run": "50438599146",
     "since": "2026-12-19"
   },
-  "custom_components/heatpump_optimizer/pump_signals.py:read CMP_BOUND 3a326f30": {
-    "head": "fd64c3bec283a15e07e40ca1995738d8a547979f",
-    "old": "            or last_good_age_minutes <= MODE_LAST_GOOD_MAX_AGE_MINUTES",
-    "owner": "R12-LEDGERED-SURVIVORS",
-    "run": "50704142578",
-    "since": "2026-12-21"
-  },
   "custom_components/heatpump_optimizer/pump_signals.py:read GUARD_OFF 8ec63b0c": {
     "head": "94b29e25578a916950e934e108498efac0b157bb",
     "old": "    if freeze is not None:",
@@ -2204,13 +2190,6 @@
     "owner": "debt:D3-s1",
     "run": "49048856515",
     "since": "2026-12-13"
-  },
-  "custom_components/heatpump_optimizer/thermal_model.py:learner_newton_step GUARD_OFF b2765a37": {
-    "head": "11757d90eaa38d18827f3e1f5600f07c8e7fa150",
-    "old": "    if not np.isfinite(target):",
-    "owner": "debt:D3-s1",
-    "run": "49686986745",
-    "since": "2026-12-16"
   },
   "custom_components/heatpump_optimizer/thermal_model.py:mold_safe_room_floor CLAMP_DROP 0a63a064": {
     "head": "86376ab448247b5e178948834d01d488c32c617a",
