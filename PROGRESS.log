@@ -141,3 +141,4 @@
 1798224323 CKPT selftest step twin-run-reader rc=0 snapshot 5b46522dfccf
 1798224331 CKPT selftest step seat-venv-recipe rc=0 snapshot c48a5b2ee946
 1798224370 CKPT selftest step gh-call-log-shim rc=0 snapshot 304ca96d763b
+1798224378 CKPT selftest step cloud-setup-profile rc=0 snapshot 4447f8d875e8
