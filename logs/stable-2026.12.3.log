@@ -1,0 +1,5 @@
+<stdin>:23: DeprecationWarning: 'maxsplit' is passed as positional argument
+$ docker run --rm --add-host api.tibber.com:127.0.0.1 -e TZ=Europe/Stockholm -v /tmp/nightly-ha-ye5ftavb/config:/config -v /tmp/nightly-ha-ye5ftavb/opt:/opt/hpo:ro --entrypoint python3 local-2026.12.3 /opt/hpo/nightly_ha.py --inside --plan-budget 240.0
+$ docker run --rm --add-host api.tibber.com:127.0.0.1 -e TZ=Europe/Stockholm -v /tmp/nightly-ha-a3e-4i2m2o3f/config:/config -v /tmp/nightly-ha-a3e-4i2m2o3f/opt:/opt/hpo:ro --entrypoint python3 local-2026.12.3 /opt/hpo/nightly_ha.py --inside --plan-budget 240.0 --a3e-only
+$ docker run --rm --add-host api.tibber.com:127.0.0.1 -e TZ=Europe/Stockholm -v /tmp/nightly-ha-hb-noyl_lg5/config:/config -v /tmp/nightly-ha-hb-noyl_lg5/opt:/opt/hpo:ro --cap-add SYS_PTRACE --entrypoint python3 local-2026.12.3 /opt/hpo/nightly_ha.py --inside --plan-budget 240.0 --heartbeat-only
+  FAIL run:driver_reported  [no result after 1500.0s]
