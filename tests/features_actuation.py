@@ -7236,6 +7236,37 @@ _ps_check("null, setup: an off naming nobody is still owed, one warning",
           _ps_unwatched(None, None, "setup"), (True, 1))
 
 
+async def _ps_after_restart(steps):
+    """A stop the switch did not answer, the next start with the switch off, ``steps``, then a stop."""
+    hass, entry, calls = await _ps_held()
+    hass.states.set("switch.hp", FakeState("unavailable"))
+    await ha_stop_event(hass)
+    hass, entry, calls = await _ps_up(on=False, entry_id=entry.entry_id)
+    put = _ps_live(hass)
+    for value in steps:
+        put(value)
+        await _ps_spin()
+    calls.clear()
+    return await _ps_leave("stop", hass, entry, calls)
+
+
+_ps_check("after a restart: a dropout, back on, then off at the wall: left off",
+          _ps_after_restart(["unavailable", "on", "off"]), ([], "off", False))
+_ps_check("null, after a restart: a dropout alone: turned on", _ps_after_restart(["unavailable", "off"]), _PS_ON)
+
+
+async def _ps_unread_at_setup():
+    """Whether a failed unload's hold outlives a setup that finds the switch unavailable in a person's context."""
+    hass, entry, calls = await _ps_held()
+    _ps_live(hass)("unavailable", _ps_user())
+    await _rb_unload(_rb_integ, hass, entry)
+    await _rb_setup(_rb_integ, hass, entry)
+    return _PS_KEY in _rb_or.diagnostics(entry)["armed"]
+
+
+_ps_check("setup: an unavailable switch is no person's off", _ps_unread_at_setup(), True)
+
+
 async def _ps_fresh_process(ent, armed):
     """A removal where nothing of the integration but its package was ever imported, the record on disk."""
     hass, entry, calls = await _ps_held(ent=ent)
