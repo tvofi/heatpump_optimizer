@@ -17,21 +17,21 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-SEAM-actuation-lifecycle (stage handoff, branch `handoff/r12-fix-actuation-lifecycle`): `git fetch origin handoff/r12-fix-actuation-lifecycle && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-actuation-feedback (stage handoff, branch `handoff/r12-fix-actuation-feedback-p1`): `git fetch origin handoff/r12-fix-actuation-feedback-p1 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-config-flow-input (stage handoff): no branch pushed yet, so nothing to fetch
-- R12-SEAM-test-barriers (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-GOV-scan-coverage (stage handoff, branch `handoff/gov-scan-coverage`): `git fetch origin handoff/gov-scan-coverage && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-GOV-selftest-seat (stage handoff, branch `handoff/gov-selftest-seat`): `git fetch origin handoff/gov-selftest-seat && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-SEAM-test-barriers (stage handoff, branch `handoff/r12-seam-test-barriers-r4`): `git fetch origin handoff/r12-seam-test-barriers-r4 && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-GOV-scan-coverage (stage review, branch `handoff/gov-scan-coverage`): `git fetch origin handoff/gov-scan-coverage && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-GOV-selftest-seat (stage review, branch `handoff/gov-selftest-seat`): `git fetch origin handoff/gov-selftest-seat && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-GOV-selftest-policy (stage handoff, branch `handoff/r12-gov-selftest-policy`): `git fetch origin handoff/r12-gov-selftest-policy && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-GOV-metrics (stage design): no branch pushed yet, so nothing to fetch
-- R12-EVAL-COVERAGE (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-GOV-metrics (stage handoff, branch `handoff/gov-metrics-r2`): `git fetch origin handoff/gov-metrics-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-EVAL-COVERAGE (stage in-progress, branch `fix/r12-eval-coverage`): `git fetch origin fix/r12-eval-coverage && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-EVAL-COVERAGE-READ (stage handoff): no branch pushed yet, so nothing to fetch
 - R12-CLASS-CLOSE-PRODUCT (stage in-progress, branch `handoff/r12-class-close-product-p1`): `git fetch origin handoff/r12-class-close-product-p1 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-LEDGERED-SURVIVORS (stage review): no branch pushed yet, so nothing to fetch
 - R12-NZONE-LEARNER (stage handoff, branch `handoff/r12-fix-nzone-learner-p2`): `git fetch origin handoff/r12-fix-nzone-learner-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-NZONE-SOLVER (stage handoff, branch `handoff/r12-fix-nzone-solver`): `git fetch origin handoff/r12-fix-nzone-solver && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-NZONE-CYCLE-SURFACE (stage in-progress, branch `handoff-wip/r12-fix-nzone-cycle-surface-p1`): `git fetch origin handoff-wip/r12-fix-nzone-cycle-surface-p1 && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-NZONE-CYCLE-SURFACE (stage handoff, branch `handoff/r12-fix-nzone-cycle-surface-p2`): `git fetch origin handoff/r12-fix-nzone-cycle-surface-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-NZONE-CONFIG-FLOW (stage handoff, branch `handoff/r12-fix-nzone-config-flow-r3`): `git fetch origin handoff/r12-fix-nzone-config-flow-r3 && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-NZONE-CARD-DOCS (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-MOVE-M3-DUPLICATION (stage in-progress, branch `handoff/r12-fix-m3-duplication`): `git fetch origin handoff/r12-fix-m3-duplication && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-NZONE-CARD-DOCS (stage handoff, branch `handoff/r12-nzone-card-docs`): `git fetch origin handoff/r12-nzone-card-docs && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-MOVE-M3-DUPLICATION (stage handoff, branch `handoff/r12-fix-m3-duplication`): `git fetch origin handoff/r12-fix-m3-duplication && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-money-tariff-F (stage handoff, branch `handoff/r12-fix-money-tariff-f`): `git fetch origin handoff/r12-fix-money-tariff-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-test-gates-F (stage handoff, branch `handoff/r12-fix-test-gates-f`): `git fetch origin handoff/r12-fix-test-gates-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-EVAL-REGRET-INSTALLS-F (stage review, branch `handoff/r12-fix-eval-regret-installs-f`): `git fetch origin handoff/r12-fix-eval-regret-installs-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
@@ -42,7 +42,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-GOV-merge-classes (stage handoff): no branch pushed yet, so nothing to fetch
 - R12-TEXT-tools-stable (stage handoff, branch `handoff/text-tools-stable-r2`): `git fetch origin handoff/text-tools-stable-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-GOV-ledger-tools (stage handoff, branch `handoff/gov-ledger-tools`): `git fetch origin handoff/gov-ledger-tools && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-MOVE-M4-OPTIONS-SCHEMA (stage handoff, branch `handoff/r12-move-m4-options-schema`): `git fetch origin handoff/r12-move-m4-options-schema && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-MOVE-M4-OPTIONS-SCHEMA (stage handoff, branch `handoff/r12-move-m4-options-schema-r3`): `git fetch origin handoff/r12-move-m4-options-schema-r3 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-MOVE-M5-CARD-SPLIT (stage review, branch `handoff/r12-fix-m5-card-split-p4`): `git fetch origin handoff/r12-fix-m5-card-split-p4 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-MOVE-M2-SOLVE-PIPELINE (stage review, branch `handoff/r12-fix-m2-p3`): `git fetch origin handoff/r12-fix-m2-p3 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-solver-tank-credit (stage in-progress, branch `handoff/r12-fix-solver-tank-credit-r2`): `git fetch origin handoff/r12-fix-solver-tank-credit-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
