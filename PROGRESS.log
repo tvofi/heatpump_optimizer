@@ -1,3 +1,4 @@
 1798163372 INIT r12-ciproxy-batchc-2d960d09m-p-f
 1798163384 HB alive
 1798163384 CKPT init and setup: brief read, checkout next snapshot 060d5f0f3536
+1798163630 CKPT merged main into head, merged-tree 082f4f3 snapshot 217b27e08458
