@@ -11716,7 +11716,7 @@ _ze_again = _ze_build(_ze_za.answers_of({**_ze_base, _ze_c.CONF_ZONE_GROUPS: _ze
                       {**_ze_base, _ze_c.CONF_ZONE_GROUPS: _ze_own})[0]
 R.check("an unchanged target keeps the stored floor, and a stored share of the sun stays",
         (_ze_again["comfort_min_c"], _ze_again["solar_share"]) == (10.0, 7.0), str(_ze_again))
-_ze_cold_room = _ze_build([_ze_za.ZoneAnswer("A"), _ze_za.ZoneAnswer("B", emitter="none", day_c=12.0)], _ze_base)
+_ze_cold_room = _ze_build([_ze_za.ZoneAnswer("A", area_m2=1.0, loss_factor=0.5), _ze_za.ZoneAnswer("B", emitter="none", day_c=12.0)], _ze_base)
 _ze_cold_entry = {**_ze_base, _ze_c.CONF_ZONE_GROUPS: _ze_cold_room}
 _ze_now_heated = _ze_build([a._replace(emitter="direct") for a in _ze_za.answers_of(_ze_cold_entry)], _ze_cold_entry)
 _ze_ceilings = (_ze_cold_room[1]["comfort_max_c"], _ze_now_heated[1]["comfort_max_c"], _ze_build(
