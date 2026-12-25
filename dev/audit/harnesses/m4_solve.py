@@ -169,14 +169,16 @@ def series(job):
     plan, edges = [0.0] * len(log), [a * m4.STEP_MIN for a, _n in runs.RUNS] + [len(log)]
     for a, n in runs.RUNS:
         plan[a * m4.STEP_MIN:(a + n) * m4.STEP_MIN] = [level] * (n * m4.STEP_MIN)
-    house, least, most = House(), 0.0, 0.0
-    for (_n, kw, _q), p in zip(log, plan):
+    house, least, most, cold = House(), 0.0, 0.0, [0.0] * len(runs.RUNS)
+    for m, ((_n, kw, _q), p) in enumerate(zip(log, plan)):
         house.minute(kw - p)
+        i = max(0, sum(m >= e for e in edges[:-1]) - 1)
+        cold[i] = min(cold[i], house.room)
         least, most = min(least, house.room), max(most, house.room)
     out = []
     for i, (a, b) in enumerate(zip(edges, edges[1:])):
         out.append((round(sum(k for _n, k, _q in log[a:b]) / 60, 3), sum(n for n, _k, _q in log[a:b]), round(book.get(i, 0.0), 3), runs.RUNS[i][1] * level * STEP_H))
-    return "|".join(map(str, job)), {"runs": out, "least": round(least, 2), "most": round(most, 2), "cost": round(number(log, plan, "|".join(map(str, job))), 3), "flat": round(number(log, plan, "", True), 3), "top": PUMPS[pump][1]}
+    return "|".join(map(str, job)), {"runs": out, "least": round(least, 2), "most": round(most, 2), "cost": round(number(log, plan, "|".join(map(str, job))), 3), "flat": round(number(log, plan, "", True), 3), "top": PUMPS[pump][1], "cold": [round(x, 3) for x in cold], "steps": [n for _a, n in runs.RUNS]}
 
 
 def bar(row, base, ref):
