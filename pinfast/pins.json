@@ -74,6 +74,11 @@
     "old": "    if e is None or not wood_coupled(obs.plant):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=3."
   },
+  "custom_components/heatpump_optimizer/fabric_learning.py:JointGainsMoments.solve CMP_BOUND 57610fe3": {
+    "killed_by": "tests/features_model.py",
+    "old": "        if spread < JOINT_GAINS_MIN_DT_VAR:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if spread <= JOINT_GAINS_MIN_DT_VAR:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/fabric_learning.py:longest_sample_hours CLAMP_DROP 1e6877e3": {
     "killed_by": "tests/features_model.py",
     "old": "    return max(floor, 1.25 * interval_min / 60.0)",
@@ -83,6 +88,11 @@
     "killed_by": "tests/guard_pins.py",
     "old": "    if key not in done:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/flow_lift.py:ChargeOffset.observe GUARD_OFF d77633e3": {
+    "killed_by": "tests/features_model.py",
+    "old": "        if 0.0 <= lead <= FLOW_SUPPLY_MAX_C:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
   },
   "custom_components/heatpump_optimizer/open_meteo.py:_parse_block GUARD_OFF ff4aa378": {
     "killed_by": "tests/open_meteo.py",
