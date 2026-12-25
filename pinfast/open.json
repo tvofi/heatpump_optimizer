@@ -6,10 +6,12 @@
    "new": "PAUSE_S = 0.004",
    "passed": [
     "tests/assistant.py",
+    "tests/backtest.py",
     "tests/block_duty.py",
     "tests/boost_duration.py",
     "tests/config_flow_steps.py",
     "tests/debug_collect.py",
+    "tests/edge.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
@@ -33,13 +35,11 @@
    "table_says": "undecided",
    "not_run": [
     "tests/arch_score_head.py",
-    "tests/backtest.py",
     "tests/boost_drift_replay.py",
     "tests/class_ratchet.py",
     "tests/cycle_lane.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_plan.py",
@@ -55,8 +55,13 @@
    "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.pump_heat_stop_c BOOLOP 7bdc4857",
    "new": "if not (self.dhw_combi_tank_enabled or self.combi_tank_active):",
    "passed": [
+    "tests/config_flow_steps.py",
+    "tests/edge.py",
     "tests/features_cycle.py",
-    "tests/guard_pins.py"
+    "tests/features_model.py",
+    "tests/features_surface.py",
+    "tests/guard_pins.py",
+    "tests/validate.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -73,20 +78,16 @@
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
@@ -96,7 +97,6 @@
     "tests/stress.py",
     "tests/structure.py",
     "tests/typing_ruler.py",
-    "tests/validate.py",
     "tests/wood_advisor.py"
    ]
   },
@@ -705,11 +705,14 @@
     "tests/config_flow_steps.py",
     "tests/debug_collect.py",
     "tests/features_actuation.py",
+    "tests/features_dhw.py",
     "tests/features_inputs.py",
+    "tests/features_model.py",
     "tests/features_surface.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
-    "tests/plan_view.py"
+    "tests/plan_view.py",
+    "tests/validate.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -732,8 +735,6 @@
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
@@ -742,7 +743,6 @@
     "tests/stress.py",
     "tests/structure.py",
     "tests/typing_ruler.py",
-    "tests/validate.py",
     "tests/wood_advisor.py"
    ]
   },
@@ -756,10 +756,12 @@
     "tests/debug_collect.py",
     "tests/features_actuation.py",
     "tests/features_inputs.py",
+    "tests/features_model.py",
     "tests/features_surface.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
-    "tests/plan_view.py"
+    "tests/plan_view.py",
+    "tests/validate.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -783,7 +785,6 @@
     "tests/features.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
@@ -792,7 +793,6 @@
     "tests/stress.py",
     "tests/structure.py",
     "tests/typing_ruler.py",
-    "tests/validate.py",
     "tests/wood_advisor.py"
    ]
   },
