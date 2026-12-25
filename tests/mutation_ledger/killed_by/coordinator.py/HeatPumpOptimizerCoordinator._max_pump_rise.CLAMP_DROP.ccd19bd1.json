@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._max_pump_rise CLAMP_DROP ccd19bd1",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        thermal_kw = float(delivered_heat_kw(params, max(cop, 1.0), params.max_electrical_power))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`thermal_kw = float(delivered_heat_kw(params, (cop), params.max_electrical_power))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

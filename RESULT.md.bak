@@ -1,0 +1,87 @@
+VERDICT: PENDING
+head=a13c656f1c41012b3cc9d763137259ddbb361826
+target=ciproxy/hf1111-a13c656f-model-lane
+main=638ef80fdb1f990188cb8d0341f410251e81b5bf
+tree=435558403f435f6f2c8ca5f193d1c40850734eb3
+
+Planned commands (PYTHONPATH=tests/hastub exported for each):
+features_model rc=1 seconds=0
+cycle_lane rc=1 seconds=0
+doc_claims rc=0 seconds=370
+class_ratchet rc=0 seconds=93
+
+Scripts absent from the tree:
+
+FAIL lines (each with the 3 lines after it) and last 40 log lines of non-zero scripts:
+--- features_model (rc=1)
+    last 40 lines:
+    | Update gap of 151 minutes reads as an outage; staggered recovery active for 2.0 h (hot water queued 45 min behind space heating)
+    | Update gap of 113 minutes reads as an outage; staggered recovery active for 2.0 h (hot water queued 45 min behind space heating)
+    | Update gap of 91 minutes reads as an outage; staggered recovery active for 2.0 h (hot water queued 45 min behind space heating)
+    | Update gap of 91 minutes reads as an outage; staggered recovery active for 2.0 h (hot water queued 45 min behind space heating)
+    | Update gap of 115 minutes reads as an outage; staggered recovery active for 2.0 h (hot water queued 45 min behind space heating)
+    | Update gap of 240 minutes reads as an outage; staggered recovery active for 2.0 h (hot water queued 45 min behind space heating)
+    | Update gap of 240 minutes reads as an outage; staggered recovery active for 2.0 h (hot water queued 45 min behind space heating)
+    |   ok   ... a restart inside one long cycle is no outage: at 120 min a save up to 150 min old opens no recovery window; null controls, past 1.25 intervals, past 90 min at 72 min and under, and after four hours it does, and with recovery off none does
+    |   ok   ... a defrost window of an experiment's half-hour cycle, and the configured one that closes at its start, teach the derate; null control, a stub, a short window outside an experiment and one three intervals long do not
+    |   ok   #4666: a drift fit whose error is not finite widens nothing; null control, a fit that explains the night does
+    |   ok   the ECL110 state subscription asks for the configured quality of service
+    |   ok   D7-s2-01: a night whose heat was not metered is adopted at a weight of at most 0.5; null control, a metered one at 1.0, and a wide interval's own lower weight stands either way
+    |   ok   ... a fit is metered where every heating sample was, the relax's zero needing no meter; one estimated sample leaves it unmetered, a faint one too
+    |   ok   D3-s1-03: the told half-width of the #4564 night is 0.0266 unmetered and 0.0192 metered, within 5 %, which a COP prior or an outdoor prior halved or doubled leaves
+    |   ok   #4666: a drift whose F is exactly the 95 % bar widens nothing; null control, a hair above it, the whole intercept difference
+    | 
+    | -- D6-s1-88, D6-s11-10: an experiment runs on its own interval, never longer than the configured one
+    |   ok   D6-s1-88: at every interval from 10 to 120 min each of a sweep's five levels stands half an hour, the last one too, and it says five of five
+    |   ok   ... a second sweep counts its own levels, not the first one's: cut after two, it says two
+    |   ok   ... the interval in force is the longest of 10, 15 and 30 min not above the configured one, in the settle, the step and the relax alone; null control, armed, done, aborted and idle keep the configured one
+    |   ok   ... the command an experiment ended on stands one interval of it, a re-run inside that included; null control, from then on, before any command, and by a clock set back, the configured interval holds
+    |   ok   D6-s1-88: a probe commands the hours it was sized for, states them, and ends by the close of the cheap night at every interval; armed at 04:00 it waits and names the short night
+    |   ok   ... the start gate asks each kind for its own fewest cycles: two are left at 02:30, enough for both, and a probe that needed three would wait while the sweep starts
+    |   ok   ... a probe with exactly two cheap cycles left runs both
+    |   ok   ... and a probe whose cheap hours shrank during the settle ends with that reason, unmissed
+    |   ok   D6-s1-88, driven: at 120 min the coordinator updates every 30 min while the experiment runs and every 120 after it ends, is aborted or is frozen; the published next update, the cut-off's cycle end and the quiet credit all say so, the credits sum to the time elapsed, and no next-room temperature is filed for a shortened cycle
+    | heatpump_optimizer_xi_30_finish_slab_state: stored instant 2026-01-16T04:01:10+00:00 is ahead of the clock; bounded to 2026-01-15T21:00:00+00:00
+    | heatpump_optimizer_xi_30_finish_slab_state: stored instant 2026-01-16T02:00:50+00:00 is ahead of the clock; bounded to 2026-01-15T21:00:00+00:00
+    | heatpump_optimizer_xi_60_finish_slab_state: stored instant 2026-01-16T04:01:00+00:00 is ahead of the clock; bounded to 2026-01-15T21:00:00+00:00
+    | heatpump_optimizer_xi_60_finish_slab_state: stored instant 2026-01-16T02:00:40+00:00 is ahead of the clock; bounded to 2026-01-15T21:00:00+00:00
+    | heatpump_optimizer_xi_90_finish_slab_state: stored instant 2026-01-16T05:01:00+00:00 is ahead of the clock; bounded to 2026-01-15T21:00:00+00:00
+    | heatpump_optimizer_xi_90_finish_slab_state: stored instant 2026-01-16T03:00:40+00:00 is ahead of the clock; bounded to 2026-01-15T21:00:00+00:00
+    | heatpump_optimizer_xi_120_finish_slab_state: stored instant 2026-01-16T04:00:55+00:00 is ahead of the clock; bounded to 2026-01-15T21:00:00+00:00
+    | heatpump_optimizer_xi_120_finish_slab_state: stored instant 2026-01-16T04:00:55+00:00 is ahead of the clock; bounded to 2026-01-15T21:00:00+00:00
+    | heatpump_optimizer_xi_120_finish_slab_state: stored instant 2026-01-16T02:00:35+00:00 is ahead of the clock; bounded to 2026-01-15T21:00:00+00:00
+    |   ok   D6-s1-88, driven: the last command of every experiment kind stands half an hour like the others at 60, 90 and 120 min, so each commands as long as at 30 min, the null control, and none runs past the cheap night
+    | heatpump_optimizer_xi_30_finish_slab_state: stored instant 2026-01-16T02:00:50+00:00 is ahead of the clock; bounded to 2026-01-15T21:00:00+00:00
+    |   ok   ... null control, at 30 min nothing shortens
+    | 
+    | ALL 639 FEATURE CHECKS (MODEL SEAM) PASSED
+--- cycle_lane (rc=1)
+    last 40 lines:
+    | 
+    | === Stress and economics ===
+    | RESULT winter/1z/space solves=1 record=1 limit=1 ok
+    | RESULT winter/1z/space payload_b=88668 record=87349 limit=131024 ok
+    | RESULT winter/1z/space retained_b_per_cycle=272 record=87 limit=512 ok
+    | RESULT winter/1z/space yields=460 record=454 limit=302.7 ok
+    | RESULT winter/1z/space loop_calls=21007 record=21007 limit=31510 ok
+    | RESULT winter/1z/dhw solves=2 record=2 limit=2 ok
+    | RESULT winter/1z/dhw payload_b=91704 record=90590 limit=135885 ok
+    | RESULT winter/1z/dhw retained_b_per_cycle=233 record=56 limit=512 ok
+    | RESULT winter/1z/dhw yields=675 record=736 limit=490.7 ok
+    | RESULT winter/1z/dhw loop_calls=21343 record=21343 limit=32014 ok
+    | RESULT winter/2z/dhw solves=1 record=1 limit=1 ok
+    | RESULT winter/2z/dhw payload_b=95721 record=94345 limit=141518 ok
+    | RESULT winter/2z/dhw retained_b_per_cycle=248 record=38 limit=512 ok
+    | RESULT winter/2z/dhw yields=674 record=764 limit=509.3 ok
+    | RESULT winter/2z/dhw loop_calls=22397 record=22397 limit=33596 ok
+    | RESULT heavy_old/shoulder solves=1 record=1 limit=1 ok
+    | RESULT heavy_old/shoulder payload_b=91847 record=91236 limit=136854 ok
+    | RESULT heavy_old/shoulder retained_b_per_cycle=253 record=32 limit=512 ok
+    | RESULT heavy_old/shoulder yields=550 record=442 limit=294.7 ok
+    | RESULT heavy_old/shoulder loop_calls=21313 record=21313 limit=31970 ok
+    | RESULT winter/cycle solves=1 record=1 limit=1 ok
+    | RESULT winter/cycle payload_b=95721 record=94345 limit=141518 ok
+    | RESULT winter/cycle retained_b_per_cycle=232 record=62 limit=512 ok
+    | RESULT winter/cycle yields=674 record=764 limit=509.3 ok
+    | RESULT winter/cycle loop_calls=22397 record=22397 limit=33596 ok
+    | ALL 25 checks PASSED

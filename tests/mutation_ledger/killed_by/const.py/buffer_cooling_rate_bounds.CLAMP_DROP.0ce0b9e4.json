@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/const.py:buffer_cooling_rate_bounds CLAMP_DROP 0ce0b9e4",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    capacity = max(float(volume_litres), 1e-6) * WATER_SPECIFIC_HEAT",
-  "reason": "Run 50704142578's survivor. CLAMP_DROP (`capacity = float(volume_litres) * WATER_SPECIFIC_HEAT`) took tests/guard_pins.py from rc=0, 636 passed, to rc=1, 1 of 636 failed: `0ce0b9e4 buffer_cooling_rate_bounds never falls down to non-positive volume`."
-}
