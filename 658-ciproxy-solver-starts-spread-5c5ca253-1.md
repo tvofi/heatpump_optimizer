@@ -13,13 +13,13 @@ HOW TO RUN (binding, overrides any 'wait with sleep' wording below): the session
 A result with any NOT RUN step is never PASS: end with VERDICT: NOT RUN and the list. Run every command your brief names, by its command; do not choose a subset.
 ENVIRONMENT (binding): a test script run outside tests/run.sh needs `PYTHONPATH=tests/hastub`, as CI sets it, and nothing more; tests/run.sh needs none. Without it homeassistant is missing; with custom_components in it features.py fails the check `_bootstrap drops the package directory`, a red of the box alone. For a red suite publish every line that starts with FAIL with the 3 lines after it, never only the count. homeassistant is never installed. Set it in your script for every command; a step that failed with ModuleNotFoundError homeassistant is re-run, never reported as not run or red.
 
-# ciproxy-solver-starts-spread-4f2d7941-0: the spread measurement of the solver starts, half 0 of 2 (measurement only)
+# ciproxy-solver-starts-spread-5c5ca253-1: the spread measurement of the solver starts, half 1 of 2 (measurement only)
 
-tvofi/heatpump_optimizer. Read-only except your one result ref: no repair, no merge, no pull request. No tool footer, trailer or session link in any commit; `git config user.name hpo-fixer && git config user.email 70032254+tvofi@users.noreply.github.com`. Post your comms INIT line and one heartbeat first. `git fetch --unshallow --tags origin; git fetch origin main refs/heads/handoff-wip/r12-solver-starts-probe-1 refs/heads/handoff-wip/r12-batch-d-repairs`; detached checkout of 4f2d7941d4c172b39ee9576358beff6d27859968; `git cat-file -t` must say commit for 58c359c2c7e6d084a8fdeeeca18c93850b226031 and 5b9a4b709ac43af37751c6593fbeedeca2e23ab4 (else VERDICT: SETUP-REFUSED). Python with the CI packages.
+tvofi/heatpump_optimizer. Read-only except your one result ref: no repair, no merge, no pull request. No tool footer, trailer or session link in any commit; `git config user.name hpo-fixer && git config user.email 70032254+tvofi@users.noreply.github.com`. Post your comms INIT line and one heartbeat first. `git fetch --unshallow --tags origin; git fetch origin main refs/heads/handoff-wip/r12-solver-starts-probe-2 refs/heads/handoff-wip/r12-batch-d-repairs`; detached checkout of 5c5ca253cc6ee16f0650a45f248c16848a4db71e; `git cat-file -t` must say commit for 58c359c2c7e6d084a8fdeeeca18c93850b226031 and 7ce1e451fd8f17d1bcabe96d6e4c3aefaabcedae (else VERDICT: SETUP-REFUSED). Python with the CI packages.
 One command, detached (`setsid nohup`), its whole output to a file; it uses all cores:
-    bash spread_probe/run.sh 58c359c2c7e6d084a8fdeeeca18c93850b226031 5b9a4b709ac43af37751c6593fbeedeca2e23ab4 0/2 python3
+    bash spread_probe/run.sh 58c359c2c7e6d084a8fdeeeca18c93850b226031 7ce1e451fd8f17d1bcabe96d6e4c3aefaabcedae 1/2 python3
 Done when the output ends in `SPREAD END solves A B` with A equal to B. A line `incomplete [...]` that is not empty, or any `Error` line, is a failure.
-Publish to refs/heads/ciproxy/solver-starts-spread-4f2d7941-0: the whole output as a file, and RESULT.md with rc, seconds, the closing line, last line `VERDICT: PASS` or `VERDICT: FAIL` or `VERDICT: SETUP-REFUSED` (host paths replaced). Then end.
+Publish to refs/heads/ciproxy/solver-starts-spread-5c5ca253-1: the whole output as a file, and RESULT.md with rc, seconds, the closing line, last line `VERDICT: PASS` or `VERDICT: FAIL` or `VERDICT: SETUP-REFUSED` (host paths replaced). Then end.
 
 
 LAST STEP (binding): after your result is published and DONE is posted, run `bash $HOME/seat_comms.sh done finished`, stop every Monitor and background task, then end.
@@ -29,4 +29,4 @@ A review's evidence: exactly one file, ev/HEAD.txt, holding the full head SHA it
 
 End of the job: after your return ref is pushed, cancel all monitors and background commands and end the session.
 
-Comms topic `ciproxy-solver-starts-spread-4f2d7941-0`
+Comms topic `ciproxy-solver-starts-spread-5c5ca253-1`
