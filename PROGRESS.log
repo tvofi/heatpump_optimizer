@@ -15,3 +15,4 @@
 1798222422 HALT ciproxy/d2-abl-bld8rows stays as the box published it, af501c17b582
 1798222422 DONE STOPPED: the requester has read what it needs; publish nothing further and end.
 1798222429 CKPT STOP received: publishing nothing further snapshot cf538675b599
+1798222434 DONE stopped by orchestrator after partial publish of INCOMPLETE RESULT
