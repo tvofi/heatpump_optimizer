@@ -6,3 +6,4 @@
 1798210206 CKPT nightly_ha on system python3.13 failed: homeassistant 2026.12.3 unresolvable; retry with 3.14 venv snapshot 04857fba598b
 1798210227 CKPT retry: HA 2026.12.3 venv on python3.14 (first attempt on 3.13 unresolvable); libturbojpeg0 apt failed earlier snapshot 191d70bd6dfe
 1798210233 HB waits for done-ciproxy-d1m-nightly
+1798210449 DONE ciproxy-d1m-nightly: VERDICT FAIL (1 of 67: turbojpeg missing, environment); result ref pushed 669e887
