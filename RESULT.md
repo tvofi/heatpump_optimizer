@@ -12,3 +12,4 @@ Rows (metric | tree | ablate | rc | wall | peak RSS | value, or the last line of
 - **structure** | tree=D | ablate=unset | rc=0 | wall=66s | peak_rss=372MB | {"_inlined_bases": 0, "duplication_copies": 2, "coordinator_multiassigned_attrs": 96, "coordinator_private_reach": 2, "import_cycle_modules": 0, "dead_members": 0}
 - **structure** | tree=DC15 | ablate=C15 | rc=0 | wall=72s | peak_rss=372MB | {"_inlined_bases": 0, "duplication_copies": 2, "coordinator_multiassigned_attrs": 96, "coordinator_private_reach": 2, "import_cycle_modules": 0, "dead_members": 0}
 - **hub_solve_writes** | tree=null | ablate=unset | rc=0 | wall=24s | peak_rss=400MB | {"_inlined_bases": 0, "hub_solve_writes": 0}
+- **hub_solve_writes** | tree=D | ablate=unset | rc=0 | wall=367s | peak_rss=4049MB | {"_inlined_bases": 0, "_hub_solve_writes_error": "MemoryError: ", "hub_solve_writes": null}
