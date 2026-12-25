@@ -9,4 +9,5 @@ derive_closures: NOT RUN
 closure-check: NOT RUN
 
 NOTE the plan names no coverage, no stress, no mutation: ask another record or GitHub for these
+The script was ended from outside; what is marked NOT RUN did not run.
 VERDICT: INCOMPLETE
