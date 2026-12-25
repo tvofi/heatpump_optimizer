@@ -6,7 +6,10 @@
   in the base and in no other batch, tries the merges in memory with this
   repository's merge drivers, and prints the largest set that joins without a
   conflict (`MEMBER`) and what each other head collides with, by file and
-  member, or waits for (`LEFT`). A member marked `no roster group found` may be
+  member, or waits for (`LEFT`). It prints the roster it read (`ROSTER`).
+  Before a round's roster is on main, give
+  `--roster-ref origin/handoff/audit-r<N>-roster`: without it an older round's
+  roster, or one that knows no candidate, is refused. A member marked `no roster group found` may be
   a closed pull request's: decide it, then name the heads. `--member SHA[=NAME]` names the heads instead;
   `--keep-colliding` leaves none of them out, for a build a seat resolves.
   `build --plan FILE`, on a branch at the plan's base, makes one merge per
@@ -15,7 +18,12 @@
   resolution, run the same command again. `check` reads the joined head:
   every member in it with its verdict; each commit of the batch's own as
   `MECHANICAL` (the machine makes the same merge), `REVIEWED by <ref>` or
-  `NEEDS-REVIEW`, an edit inside a clean merge included; the budget rows
+  `NEEDS-REVIEW`, an edit inside a clean merge included. A verdict judges its
+  item's own change, so a commit that stands on a member is cleared only by the
+  verdict on the join: name its item with `--join` (`batch-b` of
+  `probe/pre-batch-b-<sha8>`), once for each joined batch inside. `UNLISTED`
+  names a reviewed head that is neither a member nor the join. For a batch
+  already in main give `--main <base>`. It also prints the budget rows
   several members moved; the scripts by box; the box plan, one real start of
   Home Assistant in it (`--box-plan FILE`, held against the box script's own
   required steps with `--whole FILE`); the body's member table, and with
