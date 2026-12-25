@@ -1,2 +1,3 @@
 1798174612 INIT r12-fix-gov-metrics
 1798174615 HB alive
+1798174764 CKPT design read; p2 and p3 dispatched in own work trees, p1 started snapshot c33fd5a16700
