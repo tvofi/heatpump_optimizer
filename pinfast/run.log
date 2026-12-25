@@ -68,3 +68,7 @@
 10:25:05 KILLED custom_components/heatpump_optimizer/fuse_advisor.py:56 GUARD_OFF by tests/guard_pins.py (14s): R11-SEAM-cycle-reporting-p2 ceee2440 failed what-if on a fresh fuse advisor records the error
 10:25:13 KILLED custom_components/heatpump_optimizer/fuse_advisor.py:59 GUARD_OFF by tests/guard_pins.py (14s): R11-SEAM-cycle-reporting-p2 ceee2440 failed what-if on a fresh fuse advisor records the error
 10:25:25 KILLED custom_components/heatpump_optimizer/solve_pipeline.py:117 GUARD_OFF by tests/guard_pins.py (13s): R11-SEAM-cycle-reporting-p2 b028ad9d previous plan seeds the fresh optimizer
+10:27:25 harmless comment under tests/typing_ruler.py: LIVES 31s
+10:27:25 KILLED custom_components/heatpump_optimizer/solve_pipeline.py:47 RETURN_DEL by tests/typing_ruler.py (32s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+10:27:25 KILLED custom_components/heatpump_optimizer/solve_pipeline.py:130 RETURN_DEL by tests/typing_ruler.py (32s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+10:27:29 KILLED custom_components/heatpump_optimizer/solve_record.py:86 RETURN_DEL by tests/typing_ruler.py (30s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
