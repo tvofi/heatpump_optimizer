@@ -8,7 +8,7 @@ doc_claims rc=0 seconds=385
 class_ratchet rc=0 seconds=102
 harness_headers rc=1 seconds=243
 structure rc=0 seconds=209
-cycle_lane NOT RUN
+cycle_lane rc=0 seconds=169
 stress NOT RUN
 backtest NOT RUN
 boost_drift_replay NOT RUN
