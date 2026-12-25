@@ -24,9 +24,9 @@
   ok   a sensor fault slot reading a register: 2080 opens a 0x0820 row, heating mid-episode is no reading and leaves it open, 0 closes it after 20 s; the section names the source bitmap
 Could not persist the fault record: disk full
 Traceback (most recent call last):
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+  File "<repo>/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
     await save()
-  File "/home/user/heatpump_optimizer/tests/features_surface.py", line 504, in async_save
+  File "<repo>/tests/features_surface.py", line 504, in async_save
     raise OSError("disk full")
 OSError: disk full
   ok   one second before the save window ends a change waits one second, never saves at once; a save that raises is logged, not raised; setting the entry up again with no fault slot drops the old record
@@ -1358,17 +1358,17 @@ main feed
   ok   a 50 Wh/K room behind 0.5 kW/K climbs to its 45 °C flow and never past it; taken in one sub-step it passes 60 °C
   ok   a circuit heats its slab or its air by its emitter, and draws at the curve or at the tank by its bypass
 Traceback (most recent call last):
-  File "/home/user/heatpump_optimizer/tests/features_surface.py", line 8793, in <module>
+  File "<repo>/tests/features_surface.py", line 8793, in <module>
     _nz_b = _nz_m.simulate_trajectory_batch(_nz_start, _nz_pw, _nz_w)
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/thermal_model.py", line 4020, in simulate_trajectory_batch
+  File "<repo>/custom_components/heatpump_optimizer/thermal_model.py", line 4020, in simulate_trajectory_batch
     run = simulate_nzone(
         self, initial_state, _nzone_pump_heat(self, power_arr, level, weather), weather,
         (power_arr.shape[0], power_arr.shape[1]), dt_hours,
         valve_targets=valve_targets, hours=step_hours, limits=direct_limits(p, dt_hours, held))
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/zone_physics.py", line 318, in simulate_nzone
+  File "<repo>/custom_components/heatpump_optimizer/zone_physics.py", line 318, in simulate_nzone
     ) if throttled else _unvalved_flows(p, zones, held, node, buffer, wood, pump_kw, step, dt)
                         ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/zone_physics.py", line 218, in _unvalved_flows
+  File "<repo>/custom_components/heatpump_optimizer/zone_physics.py", line 218, in _unvalved_flows
     ua, ceiling, _ = limits
     ^^^^^^^^^^^^^^
 ValueError: too many values to unpack (expected 3, got 4)

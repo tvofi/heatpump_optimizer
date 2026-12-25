@@ -453,9 +453,9 @@ mixing_valve_write_target_kind=flow needs two-zone
   ok   D1-s3-80: a notice whose delete failed once is deleted on the next cycle and then left; null: a delete that lands is made once; one that keeps failing stays noted open
 Could not persist room source state: disk full
 Traceback (most recent call last):
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+  File "<repo>/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
     await save()
-  File "/home/user/heatpump_optimizer/tests/features_actuation.py", line 5187, in async_save
+  File "<repo>/tests/features_actuation.py", line 5187, in async_save
     raise OSError("disk full")
 OSError: disk full
   ok   D1-s2-75: a room-source save that failed is tried again 15 min later; null: one that landed is not
@@ -540,14 +540,14 @@ No forecast data returned for weather.home. Plans continue on the last forecast,
 No weather forecast available — using current conditions. Predictive optimization will be limited.
 Optimization failed: no plan
 Traceback (most recent call last):
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 5692, in async_run_optimization
+  File "<repo>/custom_components/heatpump_optimizer/coordinator.py", line 5692, in async_run_optimization
     result = await _await_optimize(
              ^^^^^^^^^^^^^^^^^^^^^^
         self.hass, solve_optimizer, record.inputs
         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     )
     ^
-  File "/home/user/heatpump_optimizer/tests/features_actuation.py", line 6137, in _solve
+  File "<repo>/tests/features_actuation.py", line 6137, in _solve
     raise RuntimeError("no plan")
 RuntimeError: no plan
   ok   a request during a solve runs it once more, and a store start hands back its task
@@ -556,14 +556,14 @@ No forecast data returned for weather.home. Plans continue on the last forecast,
 No weather forecast available — using current conditions. Predictive optimization will be limited.
 Optimization failed: no plan
 Traceback (most recent call last):
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 5692, in async_run_optimization
+  File "<repo>/custom_components/heatpump_optimizer/coordinator.py", line 5692, in async_run_optimization
     result = await _await_optimize(
              ^^^^^^^^^^^^^^^^^^^^^^
         self.hass, solve_optimizer, record.inputs
         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     )
     ^
-  File "/home/user/heatpump_optimizer/tests/features_actuation.py", line 6183, in _broken
+  File "<repo>/tests/features_actuation.py", line 6183, in _broken
     raise RuntimeError("no plan")
 RuntimeError: no plan
   ok   an unload ends both offer searches and the running refresh, and no listener hears of the released entry; control: a loaded entry's listener hears a solve begin and end
@@ -580,20 +580,20 @@ RuntimeError: no plan
   ok   a value that returns: a call that lasts through the step between leaves no output on that step's value, whichever of the tick's calls it is and whichever arms are configured; null: no slow call
 Error publishing ECL110 legacy MQTT command: broker
 Traceback (most recent call last):
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/heat_curve.py", line 300, in publish_ecl110_topics
+  File "<repo>/custom_components/heatpump_optimizer/heat_curve.py", line 300, in publish_ecl110_topics
     await hass.services.async_call(
     ...<9 lines>...
     )
-  File "/home/user/heatpump_optimizer/tests/features_actuation.py", line 6416, in _call
+  File "<repo>/tests/features_actuation.py", line 6416, in _call
     raise RuntimeError("broker")
 RuntimeError: broker
 Error publishing ECL110 legacy MQTT command: broker
 Traceback (most recent call last):
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/heat_curve.py", line 300, in publish_ecl110_topics
+  File "<repo>/custom_components/heatpump_optimizer/heat_curve.py", line 300, in publish_ecl110_topics
     await hass.services.async_call(
     ...<9 lines>...
     )
-  File "/home/user/heatpump_optimizer/tests/features_actuation.py", line 6416, in _call
+  File "<repo>/tests/features_actuation.py", line 6416, in _call
     raise RuntimeError("broker")
 RuntimeError: broker
   ok   a displace one topic refused is not in force on the other: the value before it is sent again when it returns, and once; null: the same where both took it

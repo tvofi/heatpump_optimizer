@@ -74,18 +74,18 @@ Forecast for weather.home ends before now. Plans continue on the last forecast, 
   ok   a deduplicated frequency write stamps no rate limit; null control, the first write sent, stamped and returned False (sent, so nothing pending for the step tick)
 Error commanding compressor frequency: number.set_value failed
 Traceback (most recent call last):
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 9732, in _command_frequency
+  File "<repo>/custom_components/heatpump_optimizer/coordinator.py", line 9732, in _command_frequency
     if not await off_restore.in_flight(self.hass, self.entry, number_restore.FREQUENCY_RESTORE, self._freq_watchdog.command(
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     ...<3 lines>...
     )):
     ^^
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/off_restore.py", line 314, in in_flight
+  File "<repo>/custom_components/heatpump_optimizer/off_restore.py", line 314, in in_flight
     return await write
            ^^^^^^^^^^^
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/freq_control.py", line 386, in command
+  File "<repo>/custom_components/heatpump_optimizer/freq_control.py", line 386, in command
     await send(hz)
-  File "/home/user/heatpump_optimizer/tests/features_plan.py", line 1397, in _rb_boom
+  File "<repo>/tests/features_plan.py", line 1397, in _rb_boom
     raise RuntimeError("number.set_value failed")
 RuntimeError: number.set_value failed
   ok   a frequency send that raises stamps no rate limit and records no command
@@ -95,11 +95,11 @@ binary_sensor.pump_fault has reported a fault since 2026-12-25T11:32:44.793368+0
   ok   a boundary displace the fault hold kept back is sent at the first boundary after the clear; null control, with no fault the same boundary value is sent once and then deduplicated
 Error publishing ECL110 direct displace MQTT command: device timeout (injected once)
 Traceback (most recent call last):
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/heat_curve.py", line 277, in publish_ecl110_topics
+  File "<repo>/custom_components/heatpump_optimizer/heat_curve.py", line 277, in publish_ecl110_topics
     await hass.services.async_call(
     ...<9 lines>...
     )
-  File "/home/user/heatpump_optimizer/tests/features_plan.py", line 1490, in flaky
+  File "<repo>/tests/features_plan.py", line 1490, in flaky
     raise RuntimeError("device timeout (injected once)")
 RuntimeError: device timeout (injected once)
 Heat-curve entity number.hc_offset write failed: device timeout (injected once)
@@ -449,18 +449,18 @@ No electricity price data available; skipping optimization until prices can be f
   ok   the all-off arm scopes every space solve at the initial guess, a re-plan's warm start included
   ok   the all-off arm's coil-present predicate is stable over the plans one solve walks
 Traceback (most recent call last):
-  File "/home/user/heatpump_optimizer/tests/features_plan.py", line 7952, in <module>
+  File "<repo>/tests/features_plan.py", line 7952, in <module>
     _cr_mv, _cr_fx = _cr_stub_loop(True), _cr_stub_loop(False)
                      ~~~~~~~~~~~~~^^^^^^
-  File "/home/user/heatpump_optimizer/tests/features_plan.py", line 7945, in _cr_stub_loop
+  File "<repo>/tests/features_plan.py", line 7945, in _cr_stub_loop
     out = _cr_real_loop(opt, h, planner, lambda d, w: (np.zeros(4), "optimal", 0.0), None, 6.0,
                         (np.zeros(4), np.zeros(4), "optimal"), "off", np.zeros(4))
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/optimizer.py", line 2487, in _published_walk
+  File "<repo>/custom_components/heatpump_optimizer/optimizer.py", line 2487, in _published_walk
     built, requirement = _dhw_build(
                          ~~~~~~~~~~^
         planner, h, p_max, space_demand=space, wood_temps=planner._dhw_coil_wood_forecast(h, walked[2], walked[1]))
         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/optimizer.py", line 548, in _dhw_build
+  File "<repo>/custom_components/heatpump_optimizer/optimizer.py", line 548, in _dhw_build
     cycle_pinned=_cycle_pinned(planner.model.params, h),
                                ^^^^^^^^^^^^^
 AttributeError: 'types.SimpleNamespace' object has no attribute 'model'

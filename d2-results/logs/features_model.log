@@ -533,11 +533,11 @@ Defrost derate: 12 stored bucket value(s) were unreadable or outside what the le
   ok   the buffer-cap repair replays and cuts at space + hot water: a two-leg step keeps a higher cap, no derate reads neither
   ok   a hot-water fill to the ceiling lands on it at derate 0 and 0.2, a floored COP included
 Traceback (most recent call last):
-  File "/home/user/heatpump_optimizer/tests/features_model.py", line 7584, in <module>
+  File "<repo>/tests/features_model.py", line 7584, in <module>
     _lv_ws = _pl_opt._with_buffer_exo(_lv_o[0], _lv_w, None, _lv_dw)
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/optimizer.py", line 1922, in _with_buffer_exo
+  File "<repo>/custom_components/heatpump_optimizer/optimizer.py", line 1922, in _with_buffer_exo
     need = _cycle_need(opt)
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/optimizer.py", line 1912, in _cycle_need
+  File "<repo>/custom_components/heatpump_optimizer/optimizer.py", line 1912, in _cycle_need
     if not store.limited or need is None or float(np.max(need)) <= store.charge_max_temp:
            ^^^^^^^^^^^^^
 AttributeError: 'types.SimpleNamespace' object has no attribute 'limited'

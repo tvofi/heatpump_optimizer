@@ -1,291 +1,95 @@
 VERDICT: FAIL
 head=ded178cfbf4693fe8a5efe4aa1b6f86ba8e72397
-target=4a44a6f34277cbe03b5208247b718418bf136c6e
-main=771c3df73733c612609bb6238f1ded5aebdfcc47
+target=4a44a6f34277cbe03b5208247b718418bf136c6e (base re-runs of red scripts)
 tree=02fd895ef18f3266208eb8c1257d942f22d8514c
-scripts (name rc seconds):
-features_dhw rc=1 seconds=400
-features_model rc=1 seconds=35
-features_plan rc=1 seconds=721
-features_actuation rc=0 seconds=91
-features_surface rc=1 seconds=87
-features_inputs rc=1 seconds=64
-block_duty rc=0 seconds=21
-manual_plan rc=0 seconds=21
-guard_pins rc=0 seconds=21
-entities rc=1 seconds=1815
-features rc=1 seconds=1015
-structure rc=1 seconds=262
---- FAIL/ERROR/Traceback lines, with 3 lines after ---
+HEAD runs (script rc seconds):
+features_dhw	1	400
+features_model	1	35
+features_plan	1	721
+features_actuation	0	91
+features_surface	1	87
+features_inputs	1	64
+block_duty	0	21
+manual_plan	0	21
+guard_pins	0	21
+entities	1	1815
+features	1	1015
+structure	1	262
+base re-runs (script rc) for scripts red on HEAD:
+features_dhw	0
+features_model	0
+features_plan	0
+features_surface	0
+features_inputs	0
+entities	137
+features	0
+structure	0
+scripts never red on HEAD are not re-run on base.
+--- HEAD FAIL/ERROR/Traceback lines, 3 lines after ---
+features_dhw: 96:  FAIL a combi store whose limit of 50 C lies under the 51.2 C that 45 C at the tap takes is charged to that and no further, and serves every window  [store to 51.18 C, 0.22 K*h a day short]
+features_dhw: 97-  ok   without a cycle a combi store stops, and the pump is asked to stop, at the user's limit or at what the tap minimum takes of the store where that is higher, never above 70 C or the pump's outlet; a cycle keeps its own temperature; null: a separate tank keeps the user's limit
+features_dhw: 98-  ok   a disinfection cycle that comes due takes a combi store with a limit of 50 C to 60 C and holds it there for the 20 minutes that credit it, while the heating draws on it
+features_dhw: 99-  ok   so does one that comes due in a combi store with a limit of 55 C, where the readiness before a window is capped under that limit
+features_dhw: --
 features_dhw: 103:Traceback (most recent call last):
-features_dhw: 104-  File "/home/user/heatpump_optimizer/tests/features_dhw.py", line 1136, in <module>
+features_dhw: 104-  File "<repo>/tests/features_dhw.py", line 1136, in <module>
 features_dhw: 105-    _lim_due = [_lim_held([51.0, need, 51.0], [6.0, 6.0, 6.0], [[55.0, 56.0, 57.0, 57.5], [55.0, 55.0, 55.0, 55.0]])[0] for need in (60.0, 57.0)]
 features_dhw: 106-                ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 features_model: 535:Traceback (most recent call last):
-features_model: 536-  File "/home/user/heatpump_optimizer/tests/features_model.py", line 7584, in <module>
+features_model: 536-  File "<repo>/tests/features_model.py", line 7584, in <module>
 features_model: 537-    _lv_ws = _pl_opt._with_buffer_exo(_lv_o[0], _lv_w, None, _lv_dw)
-features_model: 538-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/optimizer.py", line 1922, in _with_buffer_exo
+features_model: 538-  File "<repo>/custom_components/heatpump_optimizer/optimizer.py", line 1922, in _with_buffer_exo
 features_plan: 76:Traceback (most recent call last):
-features_plan: 77-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 9732, in _command_frequency
+features_plan: 77-  File "<repo>/custom_components/heatpump_optimizer/coordinator.py", line 9732, in _command_frequency
 features_plan: 78-    if not await off_restore.in_flight(self.hass, self.entry, number_restore.FREQUENCY_RESTORE, self._freq_watchdog.command(
 features_plan: 79-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 features_plan: --
 features_plan: 97:Traceback (most recent call last):
-features_plan: 98-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/heat_curve.py", line 277, in publish_ecl110_topics
+features_plan: 98-  File "<repo>/custom_components/heatpump_optimizer/heat_curve.py", line 277, in publish_ecl110_topics
 features_plan: 99-    await hass.services.async_call(
 features_plan: 100-    ...<9 lines>...
 features_plan: --
+features_plan: 376:  FAIL no hot-water channel publishes no hot-water COP; a combi store publishes none either (#4167)  [[] combi=None [1.6272945260089406, 1.9169046620261396]]
+features_plan: 377-  ok   a throttled plan without a tank trajectory publishes no space COP, never a guessed flow (#4167)
+features_plan: 378-  ok   a tank trajectory exactly one entry per step is enough for both channels' COPs (#4167)
+features_plan: 379-  ok   heat price: price over COP to 3 decimals, sign kept; None on a missing price, a non-finite or non-positive COP, and past either list (#4167)
+features_plan: --
+features_plan: 412:  FAIL combi store at 0 C: the published plan is the candidate least under its hot-water requirement (null: unpriced, the hold candidate further under it ships)  [calls [7.764, 6.603, 6.533] published [6.602906928624158] unpriced [6.532892082862055]]
+features_plan: 413-  ok   no candidate under its hot-water requirement, the plan is byte-identical priced and unpriced (separate store, no buffer)
+features_plan: 414-  ok   no candidate under its hot-water requirement, the plan is byte-identical priced and unpriced (separate store, 750 l buffer behind a valve)
+features_plan: 415-  ok   no candidate under its hot-water requirement, the plan is byte-identical priced and unpriced (combi enabled, no buffer)
+features_plan: --
+features_plan: 422:  FAIL a candidate scoring lower whose tank walk breaches further than the incumbent's is refused on its priced shortfall, the incumbent's requirement and availability put back (null: unpriced, it is adopted)  [walk costs [], free adopted False]
+features_plan: 423-  ok   separate store under a smart-write valve: the hold candidate ranks with each side's breach cost, the dearer hold that holds ships over the fixed target that breaches (null: unpriced, the fixed target ships)
+features_plan: 424-
+features_plan: 425--- The all-off arm prices its hot water at its own walk (R11-NIGHTLY-COLD-RANK P2, #4183)
+features_plan: --
+features_plan: 448:  FAIL the priced-switch candidate is built at the coil read it is handed, else at the zero-power forecast  [wood temps seen []]
+features_plan: 449-  ok   the all-off arm scopes every space solve at the initial guess, a re-plan's warm start included
+features_plan: 450-  ok   the all-off arm's coil-present predicate is stable over the plans one solve walks
 features_plan: 451:Traceback (most recent call last):
-features_plan: 452-  File "/home/user/heatpump_optimizer/tests/features_plan.py", line 7952, in <module>
+features_plan: 452-  File "<repo>/tests/features_plan.py", line 7952, in <module>
 features_plan: 453-    _cr_mv, _cr_fx = _cr_stub_loop(True), _cr_stub_loop(False)
 features_plan: 454-                     ~~~~~~~~~~~~~^^^^^^
-features_actuation: 455:Traceback (most recent call last):
-features_actuation: 456-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
-features_actuation: 457-    await save()
-features_actuation: 458-  File "/home/user/heatpump_optimizer/tests/features_actuation.py", line 5187, in async_save
-features_actuation: --
-features_actuation: 542:Traceback (most recent call last):
-features_actuation: 543-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 5692, in async_run_optimization
-features_actuation: 544-    result = await _await_optimize(
-features_actuation: 545-             ^^^^^^^^^^^^^^^^^^^^^^
-features_actuation: --
-features_actuation: 558:Traceback (most recent call last):
-features_actuation: 559-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 5692, in async_run_optimization
-features_actuation: 560-    result = await _await_optimize(
-features_actuation: 561-             ^^^^^^^^^^^^^^^^^^^^^^
-features_actuation: --
-features_actuation: 582:Traceback (most recent call last):
-features_actuation: 583-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/heat_curve.py", line 300, in publish_ecl110_topics
-features_actuation: 584-    await hass.services.async_call(
-features_actuation: 585-    ...<9 lines>...
-features_actuation: --
-features_actuation: 591:Traceback (most recent call last):
-features_actuation: 592-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/heat_curve.py", line 300, in publish_ecl110_topics
-features_actuation: 593-    await hass.services.async_call(
-features_actuation: 594-    ...<9 lines>...
 features_surface: 26:Traceback (most recent call last):
-features_surface: 27-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+features_surface: 27-  File "<repo>/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
 features_surface: 28-    await save()
-features_surface: 29-  File "/home/user/heatpump_optimizer/tests/features_surface.py", line 504, in async_save
+features_surface: 29-  File "<repo>/tests/features_surface.py", line 504, in async_save
 features_surface: --
 features_surface: 1360:Traceback (most recent call last):
-features_surface: 1361-  File "/home/user/heatpump_optimizer/tests/features_surface.py", line 8793, in <module>
+features_surface: 1361-  File "<repo>/tests/features_surface.py", line 8793, in <module>
 features_surface: 1362-    _nz_b = _nz_m.simulate_trajectory_batch(_nz_start, _nz_pw, _nz_w)
-features_surface: 1363-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/thermal_model.py", line 4020, in simulate_trajectory_batch
-entities: 1263:Traceback (most recent call last):
-entities: 1264-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
-entities: 1265-    await save()
-entities: 1266-          ~~~~^^
-entities: --
-entities: 1307:Traceback (most recent call last):
-entities: 1308-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
-entities: 1309-    await save()
-entities: 1310-          ~~~~^^
-entities: --
-entities: 1319:Traceback (most recent call last):
-entities: 1320-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
-entities: 1321-    await save()
-entities: 1322-          ~~~~^^
-entities: --
-entities: 1331:Traceback (most recent call last):
-entities: 1332-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
-entities: 1333-    await save()
-entities: 1334-          ~~~~^^
-entities: --
-entities: 1343:Traceback (most recent call last):
-entities: 1344-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
-entities: 1345-    await save()
-entities: 1346-          ~~~~^^
-entities: --
-entities: 1355:Traceback (most recent call last):
-entities: 1356-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
-entities: 1357-    await save()
-entities: 1358-          ~~~~^^
-entities: --
-entities: 1370:Traceback (most recent call last):
-entities: 1371-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
-entities: 1372-    await save()
-entities: 1373-          ~~~~^^
-entities: --
-entities: 1382:Traceback (most recent call last):
-entities: 1383-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
-entities: 1384-    await save()
-entities: 1385-          ~~~~^^
-entities: --
-entities: 1394:Traceback (most recent call last):
-entities: 1395-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
-entities: 1396-    await save()
-entities: 1397-          ~~~~^^
-entities: --
-entities: 1406:Traceback (most recent call last):
-entities: 1407-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
-entities: 1408-    await save()
-entities: 1409-          ~~~~^^
-entities: --
-entities: 1418:Traceback (most recent call last):
-entities: 1419-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
-entities: 1420-    await save()
-entities: 1421-          ~~~~^^
-entities: --
-entities: 1430:Traceback (most recent call last):
-entities: 1431-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
-entities: 1432-    await save()
-entities: 1433-          ~~~~^^
-entities: --
-entities: 1442:Traceback (most recent call last):
-entities: 1443-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
-entities: 1444-    await save()
-entities: 1445-          ~~~~^^
-entities: --
-entities: 1454:Traceback (most recent call last):
-entities: 1455-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
-entities: 1456-    await save()
-entities: 1457-          ~~~~^^
-entities: --
-entities: 1466:Traceback (most recent call last):
-entities: 1467-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
-entities: 1468-    await save()
-entities: 1469-          ~~~~^^
-entities: --
-entities: 1478:Traceback (most recent call last):
-entities: 1479-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
-entities: 1480-    await save()
-entities: 1481-          ~~~~^^
-features: 107:Traceback (most recent call last):
-features: 108-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 5711, in async_run_optimization
-features: 109-    raise RuntimeError(
-features: 110-        f"solver returned a failed plan: {result.status}"
-features: --
-features: 504:Traceback (most recent call last):
-features: 505-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
-features: 506-    await save()
-features: 507-          ~~~~^^
-features: --
-features: 818:Traceback (most recent call last):
-features: 819-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/sysid.py", line 2300, in _finish
-features: 820-    self.result = self.identify_slab()
-features: 821-                  ~~~~~~~~~~~~~~~~~~^^
-features: --
-features: 2434:Traceback (most recent call last):
-features: 2435-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/ledger.py", line 1192, in roll_receipts
-features: 2436-    kept[month] = freeze(month)
-features: 2437-                  ~~~~~~^^^^^^^
-features: --
-features: 2519:Traceback (most recent call last):
-features: 2520-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
-features: 2521-    await save()
-features: 2522-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 7460, in save
-features: --
-features: 2572:Traceback (most recent call last):
-features: 2573-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 5669, in async_run_optimization
-features: 2574-    record = self._solve_record(solve_now, horizon)
-features: 2575-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 5570, in _solve_record
-features: --
-features: 2630:Traceback (most recent call last):
-features: 2631-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 5654, in async_run_optimization
-features: 2632-    horizon = self._forecast_arrays(now)
-features: 2633-  File "/home/user/heatpump_optimizer/tests/features.py", line 28938, in _g_boom
-features: --
-features: 4180:Traceback (most recent call last):
-features: 4181-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/heat_curve.py", line 277, in publish_ecl110_topics
-features: 4182-    await hass.services.async_call(
-features: 4183-    ...<9 lines>...
-features: --
-features: 4190:Traceback (most recent call last):
-features: 4191-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/heat_curve.py", line 300, in publish_ecl110_topics
-features: 4192-    await hass.services.async_call(
-features: 4193-    ...<9 lines>...
-features: --
-features: 4211:Traceback (most recent call last):
-features: 4212-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
-features: 4213-    await save()
-features: 4214-  File "/home/user/heatpump_optimizer/tests/features.py", line 44849, in _ghc_store_gone
-features: --
-features: 4956:Traceback (most recent call last):
-features: 4957-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
-features: 4958-    await save()
-features: 4959-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 7418, in save
-features: --
-features: 5045:Traceback (most recent call last):
-features: 5046-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
-features: 5047-    await save()
-features: 5048-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 4511, in save
-features: --
-features: 5129:Traceback (most recent call last):
-features: 5130-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
-features: 5131-    await save()
-features: 5132-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 7375, in save
-features: --
-features: 5137:Traceback (most recent call last):
-features: 5138-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
-features: 5139-    await save()
-features: 5140-  File "/home/user/heatpump_optimizer/tests/features.py", line 57775, in async_save
-features: --
-features: 5144:Traceback (most recent call last):
-features: 5145-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
-features: 5146-    await save()
-features: 5147-  File "/home/user/heatpump_optimizer/tests/features.py", line 57775, in async_save
-features: --
-features: 5151:Traceback (most recent call last):
-features: 5152-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
-features: 5153-    await save()
-features: 5154-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 7499, in save
-features: --
-features: 5242:Traceback (most recent call last):
-features: 5243-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 5692, in async_run_optimization
-features: 5244-    result = await _await_optimize(
-features: 5245-             ^^^^^^^^^^^^^^^^^^^^^^
-features: --
-features: 5257:Traceback (most recent call last):
-features: 5258-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
-features: 5259-    await save()
-features: 5260-  File "/home/user/heatpump_optimizer/tests/features.py", line 59465, in async_save
-features: --
-features: 5271:Traceback (most recent call last):
-features: 5272-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
-features: 5273-    await save()
-features: 5274-  File "/home/user/heatpump_optimizer/tests/features.py", line 59669, in async_save
-features: --
-features: 5312:Traceback (most recent call last):
-features: 5313-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
-features: 5314-    await save()
-features: 5315-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/dhw_learning.py", line 591, in save
-features: --
-features: 5323:Traceback (most recent call last):
-features: 5324-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
-features: 5325-    await save()
-features: 5326-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/dhw_learning.py", line 607, in save
-features: --
-features: 5338:Traceback (most recent call last):
-features: 5339-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
-features: 5340-    await save()
-features: 5341-  File "/home/user/heatpump_optimizer/tests/features.py", line 60396, in async_save
-features: --
-features: 5918:Traceback (most recent call last):
-features: 5919-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
-features: 5920-    await save()
-features: 5921-  File "/home/user/heatpump_optimizer/tests/features.py", line 68852, in async_save
-features: --
-features: 5979:Traceback (most recent call last):
-features: 5980-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
-features: 5981-    await save()
-features: 5982-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 4510, in save
-features: --
-features: 6772:Traceback (most recent call last):
-features: 6773-  File "/home/user/heatpump_optimizer/tests/features.py", line 84298, in <module>
-features: 6774-    _ec_hot = _ec_fire(22.0)
-features: 6775-  File "/home/user/heatpump_optimizer/tests/features.py", line 84264, in _ec_fire
-structure: 296:FAIL class_excess_loc 15561 > 15430 (+131)
-structure: 297-  ok   const_modules_over_50 4 <= 4
-structure: 298-  ok   coordinator_attrs 129 <= 129
-structure: 299-  ok   coordinator_multiassigned_attrs 96 <= 96
-structure: --
-structure: 306:FAIL functions_cc_over_15 27 > 24 (+3)
-structure: 307-  ok   functions_cc_over_25 6 <= 6
-structure: 308-  ok   import_cycle_modules 0 <= 0
-structure: 309-  ok   in_function_copies 0 <= 0
-structure: --
-structure: 316:FAIL module_excess_loc 20374 > 19923 (+451)
-structure: 317-  ok   name_kept_members 35 <= 35
-structure: 318-  ok   seam_cut_total 402 <= 402
-structure: 319-  ok   unloaded_package_imports 0 <= 0
+features_surface: 1363-  File "<repo>/custom_components/heatpump_optimizer/thermal_model.py", line 4020, in simulate_trajectory_batch
+features_inputs: 155:  FAIL carry fdea0996 D12 rows: with no mode select the own charge writes the disinfection's (None, 48, None), not the lowered gate; on a flow-unit space set-point it writes (Heating + DHW, 48, 55) where heating writes Heating; on a cooling select it writes nothing; each null row (hot water planned) is the base's  [{'no mode select': {'own': (None, 60.0, None), 'disinfection': (None, 60.0, None), 'role heating': (None, 30.0, None), 'null': (None, 30.0, None)}, 'flow-unit space set-point': {'own': ('HEATDHW', 60.0, 55.0), 'disinfection': ('HEATDHW', 60.0, 55.0), 'role heating': ('heat', 60.0, 55.0), 'null': ('heat', 60.0, 55.0)}, 'cooling select': {'own': (None, None, None), 'disinfection': (None, None, None), 'role heating': (None, None, None), 'null': (None, None, None)}}]
+features_inputs: 156-  ok   carry fdea0996 D12 row: the switch-on lead write (_lead_mode -> _mode_for) into a heating step under the own charge writes Heating + DHW on Tuya; null: the role reading heating, and hot water planned, write Heating
+features_inputs: 157-  ok   carry 886c2ffb (#4243): the heat split's dwell takes the role's duty over an owned Heating select (the hour all hot water; 45 min of it then heating), idle and defrost weigh neither share and an all-idle hour is unobserved; null: a read-back select and no role splits 30/30 min as at the base, a select not read live is unobserved; observed_duty with no role reading is the base's rule on all 6 (key x live) cells
+features_inputs: 158-  ok   carry 886c2ffb: HeatEnergyMeter.observe_cycle hands the signals' role duty to the dwell (a live Heating select under a dhw reading is the half hour on hot water); null: no role reading, the select's heating
+--- base logs, last line ---
+entities.log:   ok   the CI ratchet refuses a non-finite, mistyped or unknown budget row
+features.log: ALL 6489 FEATURE CHECKS PASSED
+features_dhw.log: ALL 97 FEATURE CHECKS (DHW SEAM) PASSED
+features_inputs.log: ALL 289 FEATURE CHECKS (inputs) PASSED
+features_model.log: ALL 667 FEATURE CHECKS (MODEL SEAM) PASSED
+features_plan.log: ALL 687 FEATURE CHECKS (PLAN SEAM) PASSED
+features_surface.log: ALL 1313 FEATURE CHECKS (surface) PASSED
+structure.log: STRUCTURE RATCHET PASSED

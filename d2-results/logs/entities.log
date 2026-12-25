@@ -1261,13 +1261,13 @@ Failed to publish ECL110 displace command: mqtt unreachable
   ok   the external-heat override switch is off and not effective on a fresh coordinator (#3862)
 Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
 Traceback (most recent call last):
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+  File "<repo>/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
     await save()
           ~~~~^^
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/boost.py", line 787, in <lambda>
+  File "<repo>/custom_components/heatpump_optimizer/boost.py", line 787, in <lambda>
     coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
                                   ~~~~~~^^^^^^^
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/boost.py", line 739, in _store
+  File "<repo>/custom_components/heatpump_optimizer/boost.py", line 739, in _store
     f"{DOMAIN}_{coord.entry.entry_id}_boost",
                 ^^^^^^^^^^^
 AttributeError: 'FakeCoordinator' object has no attribute 'entry'
@@ -1305,61 +1305,61 @@ AttributeError: 'FakeCoordinator' object has no attribute 'entry'
   ok   turning it back off reaches the same setter with the opposite flag
 Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
 Traceback (most recent call last):
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+  File "<repo>/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
     await save()
           ~~~~^^
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/boost.py", line 787, in <lambda>
+  File "<repo>/custom_components/heatpump_optimizer/boost.py", line 787, in <lambda>
     coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
                                   ~~~~~~^^^^^^^
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/boost.py", line 739, in _store
+  File "<repo>/custom_components/heatpump_optimizer/boost.py", line 739, in _store
     f"{DOMAIN}_{coord.entry.entry_id}_boost",
                 ^^^^^^^^^^^
 AttributeError: 'FakeCoordinator' object has no attribute 'entry'
 Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
 Traceback (most recent call last):
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+  File "<repo>/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
     await save()
           ~~~~^^
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/boost.py", line 787, in <lambda>
+  File "<repo>/custom_components/heatpump_optimizer/boost.py", line 787, in <lambda>
     coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
                                   ~~~~~~^^^^^^^
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/boost.py", line 739, in _store
+  File "<repo>/custom_components/heatpump_optimizer/boost.py", line 739, in _store
     f"{DOMAIN}_{coord.entry.entry_id}_boost",
                 ^^^^^^^^^^^
 AttributeError: 'FakeCoordinator' object has no attribute 'entry'
 Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
 Traceback (most recent call last):
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+  File "<repo>/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
     await save()
           ~~~~^^
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/boost.py", line 787, in <lambda>
+  File "<repo>/custom_components/heatpump_optimizer/boost.py", line 787, in <lambda>
     coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
                                   ~~~~~~^^^^^^^
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/boost.py", line 739, in _store
+  File "<repo>/custom_components/heatpump_optimizer/boost.py", line 739, in _store
     f"{DOMAIN}_{coord.entry.entry_id}_boost",
                 ^^^^^^^^^^^
 AttributeError: 'FakeCoordinator' object has no attribute 'entry'
 Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
 Traceback (most recent call last):
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+  File "<repo>/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
     await save()
           ~~~~^^
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/boost.py", line 787, in <lambda>
+  File "<repo>/custom_components/heatpump_optimizer/boost.py", line 787, in <lambda>
     coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
                                   ~~~~~~^^^^^^^
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/boost.py", line 739, in _store
+  File "<repo>/custom_components/heatpump_optimizer/boost.py", line 739, in _store
     f"{DOMAIN}_{coord.entry.entry_id}_boost",
                 ^^^^^^^^^^^
 AttributeError: 'FakeCoordinator' object has no attribute 'entry'
 Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
 Traceback (most recent call last):
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+  File "<repo>/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
     await save()
           ~~~~^^
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/boost.py", line 787, in <lambda>
+  File "<repo>/custom_components/heatpump_optimizer/boost.py", line 787, in <lambda>
     coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
                                   ~~~~~~^^^^^^^
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/boost.py", line 739, in _store
+  File "<repo>/custom_components/heatpump_optimizer/boost.py", line 739, in _store
     f"{DOMAIN}_{coord.entry.entry_id}_boost",
                 ^^^^^^^^^^^
 AttributeError: 'FakeCoordinator' object has no attribute 'entry'
@@ -1368,121 +1368,121 @@ AttributeError: 'FakeCoordinator' object has no attribute 'entry'
   ok   the action sweep reaches every platform the integration forwards
 Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
 Traceback (most recent call last):
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+  File "<repo>/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
     await save()
           ~~~~^^
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/boost.py", line 787, in <lambda>
+  File "<repo>/custom_components/heatpump_optimizer/boost.py", line 787, in <lambda>
     coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
                                   ~~~~~~^^^^^^^
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/boost.py", line 739, in _store
+  File "<repo>/custom_components/heatpump_optimizer/boost.py", line 739, in _store
     f"{DOMAIN}_{coord.entry.entry_id}_boost",
                 ^^^^^^^^^^^
 AttributeError: 'FakeCoordinator' object has no attribute 'entry'
 Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
 Traceback (most recent call last):
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+  File "<repo>/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
     await save()
           ~~~~^^
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/boost.py", line 787, in <lambda>
+  File "<repo>/custom_components/heatpump_optimizer/boost.py", line 787, in <lambda>
     coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
                                   ~~~~~~^^^^^^^
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/boost.py", line 739, in _store
+  File "<repo>/custom_components/heatpump_optimizer/boost.py", line 739, in _store
     f"{DOMAIN}_{coord.entry.entry_id}_boost",
                 ^^^^^^^^^^^
 AttributeError: 'FakeCoordinator' object has no attribute 'entry'
 Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
 Traceback (most recent call last):
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+  File "<repo>/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
     await save()
           ~~~~^^
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/boost.py", line 787, in <lambda>
+  File "<repo>/custom_components/heatpump_optimizer/boost.py", line 787, in <lambda>
     coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
                                   ~~~~~~^^^^^^^
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/boost.py", line 739, in _store
+  File "<repo>/custom_components/heatpump_optimizer/boost.py", line 739, in _store
     f"{DOMAIN}_{coord.entry.entry_id}_boost",
                 ^^^^^^^^^^^
 AttributeError: 'FakeCoordinator' object has no attribute 'entry'
 Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
 Traceback (most recent call last):
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+  File "<repo>/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
     await save()
           ~~~~^^
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/boost.py", line 787, in <lambda>
+  File "<repo>/custom_components/heatpump_optimizer/boost.py", line 787, in <lambda>
     coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
                                   ~~~~~~^^^^^^^
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/boost.py", line 739, in _store
+  File "<repo>/custom_components/heatpump_optimizer/boost.py", line 739, in _store
     f"{DOMAIN}_{coord.entry.entry_id}_boost",
                 ^^^^^^^^^^^
 AttributeError: 'FakeCoordinator' object has no attribute 'entry'
 Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
 Traceback (most recent call last):
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+  File "<repo>/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
     await save()
           ~~~~^^
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/boost.py", line 787, in <lambda>
+  File "<repo>/custom_components/heatpump_optimizer/boost.py", line 787, in <lambda>
     coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
                                   ~~~~~~^^^^^^^
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/boost.py", line 739, in _store
+  File "<repo>/custom_components/heatpump_optimizer/boost.py", line 739, in _store
     f"{DOMAIN}_{coord.entry.entry_id}_boost",
                 ^^^^^^^^^^^
 AttributeError: 'FakeCoordinator' object has no attribute 'entry'
 Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
 Traceback (most recent call last):
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+  File "<repo>/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
     await save()
           ~~~~^^
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/boost.py", line 787, in <lambda>
+  File "<repo>/custom_components/heatpump_optimizer/boost.py", line 787, in <lambda>
     coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
                                   ~~~~~~^^^^^^^
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/boost.py", line 739, in _store
+  File "<repo>/custom_components/heatpump_optimizer/boost.py", line 739, in _store
     f"{DOMAIN}_{coord.entry.entry_id}_boost",
                 ^^^^^^^^^^^
 AttributeError: 'FakeCoordinator' object has no attribute 'entry'
 Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
 Traceback (most recent call last):
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+  File "<repo>/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
     await save()
           ~~~~^^
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/boost.py", line 787, in <lambda>
+  File "<repo>/custom_components/heatpump_optimizer/boost.py", line 787, in <lambda>
     coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
                                   ~~~~~~^^^^^^^
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/boost.py", line 739, in _store
+  File "<repo>/custom_components/heatpump_optimizer/boost.py", line 739, in _store
     f"{DOMAIN}_{coord.entry.entry_id}_boost",
                 ^^^^^^^^^^^
 AttributeError: 'FakeCoordinator' object has no attribute 'entry'
 Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
 Traceback (most recent call last):
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+  File "<repo>/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
     await save()
           ~~~~^^
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/boost.py", line 787, in <lambda>
+  File "<repo>/custom_components/heatpump_optimizer/boost.py", line 787, in <lambda>
     coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
                                   ~~~~~~^^^^^^^
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/boost.py", line 739, in _store
+  File "<repo>/custom_components/heatpump_optimizer/boost.py", line 739, in _store
     f"{DOMAIN}_{coord.entry.entry_id}_boost",
                 ^^^^^^^^^^^
 AttributeError: 'FakeCoordinator' object has no attribute 'entry'
 Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
 Traceback (most recent call last):
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+  File "<repo>/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
     await save()
           ~~~~^^
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/boost.py", line 787, in <lambda>
+  File "<repo>/custom_components/heatpump_optimizer/boost.py", line 787, in <lambda>
     coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
                                   ~~~~~~^^^^^^^
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/boost.py", line 739, in _store
+  File "<repo>/custom_components/heatpump_optimizer/boost.py", line 739, in _store
     f"{DOMAIN}_{coord.entry.entry_id}_boost",
                 ^^^^^^^^^^^
 AttributeError: 'FakeCoordinator' object has no attribute 'entry'
 Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
 Traceback (most recent call last):
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+  File "<repo>/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
     await save()
           ~~~~^^
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/boost.py", line 787, in <lambda>
+  File "<repo>/custom_components/heatpump_optimizer/boost.py", line 787, in <lambda>
     coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
                                   ~~~~~~^^^^^^^
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/boost.py", line 739, in _store
+  File "<repo>/custom_components/heatpump_optimizer/boost.py", line 739, in _store
     f"{DOMAIN}_{coord.entry.entry_id}_boost",
                 ^^^^^^^^^^^
 AttributeError: 'FakeCoordinator' object has no attribute 'entry'
@@ -2360,186 +2360,186 @@ Tibber API error: 500; planning on the last published prices
   FAIL hb:positive_control  [a 600 ms spin read as 600.0 ms; dump names the spin: True; sampler rc=0 names it: False; try 2 of 2 (at most 3)]
   ok   hb:positive_control passes on any one try that reads all three, and never on three readings split across tries
   ..   hb:positive_control| stall >= 203 ms; loop thread:
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/entities.py", line 23342, in <module>
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/entities.py", line 23333, in _hb_spy_run
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23342, in <module>
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23333, in _hb_spy_run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/nightly_ha.py", line 2135, in _hb_spin
+  ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2135, in _hb_spin
   ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmp44hwy011/py-spy', '32648']' timed out after 0.5 seconds
   ..   hb:positive_control| stall >= 203 ms; loop thread:
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/entities.py", line 23342, in <module>
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/entities.py", line 23333, in _hb_spy_run
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23342, in <module>
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23333, in _hb_spy_run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/nightly_ha.py", line 2135, in _hb_spin
+  ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2135, in _hb_spin
   ..   hb:positive_control| sampler rc=0:
   ..   hb:positive_control| Thread 1 (active+gil)
   ..   hb:positive_control|     _hb_spin (nightly_ha.py:1)
   ok   hb:positive_control  [a 600 ms spin read as 600.5 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
   ..   hb:positive_control| stall >= 204 ms; loop thread:
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/entities.py", line 23344, in <module>
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/entities.py", line 23333, in _hb_spy_run
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23344, in <module>
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23333, in _hb_spy_run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/nightly_ha.py", line 2135, in _hb_spin
+  ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2135, in _hb_spin
   ..   hb:positive_control| sampler rc=0:
   ..   hb:positive_control| Thread 1 (idle)
   ..   hb:positive_control| stall >= 203 ms; loop thread:
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/entities.py", line 23344, in <module>
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/entities.py", line 23333, in _hb_spy_run
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23344, in <module>
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23333, in _hb_spy_run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/nightly_ha.py", line 2135, in _hb_spin
+  ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2135, in _hb_spin
   ..   hb:positive_control| sampler rc=0:
   ..   hb:positive_control| Thread 1 (active+gil)
   ..   hb:positive_control|     _hb_spin (nightly_ha.py:1)
   ok   hb:positive_control  [a 600 ms spin read as 600.7 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
   ..   hb:positive_control| stall >= 203 ms; loop thread:
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/entities.py", line 23345, in <module>
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/entities.py", line 23333, in _hb_spy_run
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23345, in <module>
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23333, in _hb_spy_run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/nightly_ha.py", line 2138, in _hb_spin
+  ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2138, in _hb_spin
   ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmphn0tje0b/py-spy', '32648']' timed out after 0.5 seconds
   ..   hb:positive_control| stall >= 204 ms; loop thread:
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/entities.py", line 23345, in <module>
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/entities.py", line 23333, in _hb_spy_run
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23345, in <module>
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23333, in _hb_spy_run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/nightly_ha.py", line 2135, in _hb_spin
+  ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2135, in _hb_spin
   ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmphn0tje0b/py-spy', '32648']' timed out after 0.5 seconds
   ..   hb:positive_control| stall >= 204 ms; loop thread:
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/entities.py", line 23345, in <module>
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/entities.py", line 23333, in _hb_spy_run
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23345, in <module>
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23333, in _hb_spy_run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/nightly_ha.py", line 2138, in _hb_spin
+  ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2138, in _hb_spin
   ..   hb:positive_control| sampler rc=0:
   ..   hb:positive_control| Thread 1 (active+gil)
   ..   hb:positive_control|     _hb_spin (nightly_ha.py:1)
   ok   hb:positive_control  [a 600 ms spin read as 600.5 ms; dump names the spin: True; sampler rc=0 names it: True; try 3 of 3 (at most 3)]
   ..   hb:positive_control| stall >= 204 ms; loop thread:
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/entities.py", line 23346, in <module>
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/entities.py", line 23333, in _hb_spy_run
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23346, in <module>
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23333, in _hb_spy_run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/nightly_ha.py", line 2135, in _hb_spin
+  ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2135, in _hb_spin
   ..   hb:positive_control| sampler rc=1:
   ..   hb:positive_control|     _hb_spin (nightly_ha.py:1)
   ..   hb:positive_control| stall >= 204 ms; loop thread:
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/entities.py", line 23346, in <module>
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/entities.py", line 23333, in _hb_spy_run
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23346, in <module>
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23333, in _hb_spy_run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/nightly_ha.py", line 2135, in _hb_spin
+  ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2135, in _hb_spin
   ..   hb:positive_control| sampler rc=0:
   ..   hb:positive_control| Thread 1 (active+gil)
   ..   hb:positive_control|     _hb_spin (nightly_ha.py:1)
   ok   hb:positive_control  [a 600 ms spin read as 600.5 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
   ..   hb:positive_control| stall >= 204 ms; loop thread:
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/entities.py", line 23347, in <module>
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/entities.py", line 23333, in _hb_spy_run
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23347, in <module>
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23333, in _hb_spy_run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/nightly_ha.py", line 2135, in _hb_spin
+  ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2135, in _hb_spin
   ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmpzrp69e1n/py-spy', '32648']' timed out after 0.5 seconds
   ..   hb:positive_control| stall >= 203 ms; loop thread:
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/entities.py", line 23347, in <module>
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/entities.py", line 23333, in _hb_spy_run
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23347, in <module>
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23333, in _hb_spy_run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/nightly_ha.py", line 2135, in _hb_spin
+  ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2135, in _hb_spin
   ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmpzrp69e1n/py-spy', '32648']' timed out after 0.5 seconds
   ..   hb:positive_control| stall >= 203 ms; loop thread:
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/entities.py", line 23347, in <module>
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/entities.py", line 23333, in _hb_spy_run
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23347, in <module>
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23333, in _hb_spy_run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/nightly_ha.py", line 2135, in _hb_spin
+  ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2135, in _hb_spin
   ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmpzrp69e1n/py-spy', '32648']' timed out after 0.5 seconds
   FAIL hb:positive_control  [a 600 ms spin read as 742.5 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
   ..   hb:positive_control| stall >= 203 ms; loop thread:
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/entities.py", line 23348, in <module>
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/entities.py", line 23333, in _hb_spy_run
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23348, in <module>
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23333, in _hb_spy_run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/nightly_ha.py", line 2135, in _hb_spin
+  ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2135, in _hb_spin
   ..   hb:positive_control| sampler rc=0:
   ..   hb:positive_control| Thread 1 (idle)
   ..   hb:positive_control| stall >= 203 ms; loop thread:
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/entities.py", line 23348, in <module>
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/entities.py", line 23333, in _hb_spy_run
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23348, in <module>
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23333, in _hb_spy_run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/nightly_ha.py", line 2135, in _hb_spin
+  ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2135, in _hb_spin
   ..   hb:positive_control| sampler rc=0:
   ..   hb:positive_control| Thread 1 (idle)
   ..   hb:positive_control| stall >= 203 ms; loop thread:
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/entities.py", line 23348, in <module>
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/entities.py", line 23333, in _hb_spy_run
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23348, in <module>
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23333, in _hb_spy_run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
   ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "/home/user/heatpump_optimizer/tests/nightly_ha.py", line 2135, in _hb_spin
+  ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2135, in _hb_spin
   ..   hb:positive_control| sampler rc=0:
   ..   hb:positive_control| Thread 1 (idle)
   FAIL hb:positive_control  [a 600 ms spin read as 600.4 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]

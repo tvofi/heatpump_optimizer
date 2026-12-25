@@ -101,14 +101,14 @@ DHW anti-legionella cycle reached only 47.0 °C against a 60 °C target; the tan
   ok   a hot-water charge holds a combi store at the cycle's 60 C beside the heating's own draw, neither under it nor over; null: with no cycle the everyday limit refuses as before, short of 55 C by the heating's draw
   ok   a separate tank's charge reaches the cycle's 60 C beside a draw of 4 kW in the same step
 Traceback (most recent call last):
-  File "/home/user/heatpump_optimizer/tests/features_dhw.py", line 1136, in <module>
+  File "<repo>/tests/features_dhw.py", line 1136, in <module>
     _lim_due = [_lim_held([51.0, need, 51.0], [6.0, 6.0, 6.0], [[55.0, 56.0, 57.0, 57.5], [55.0, 55.0, 55.0, 55.0]])[0] for need in (60.0, 57.0)]
                 ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/user/heatpump_optimizer/tests/features_dhw.py", line 1129, in _lim_held
+  File "<repo>/tests/features_dhw.py", line 1129, in _lim_held
     got = _lim_om._held_at_limit(opt, h, np.zeros(n), np.zeros(n), np.array(dhw))
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/optimizer.py", line 2380, in _held_at_limit
+  File "<repo>/custom_components/heatpump_optimizer/optimizer.py", line 2380, in _held_at_limit
     weather = _with_buffer_exo(opt, WeatherSeries.from_horizon(h), None)
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/optimizer.py", line 1925, in _with_buffer_exo
+  File "<repo>/custom_components/heatpump_optimizer/optimizer.py", line 1925, in _with_buffer_exo
     return replace(weather, buffer_exo_kw=buffer_exo_kw, dhw_power_kw=dhw_power_kw, store_need_c=need)
   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/dataclasses.py", line 1778, in replace
     raise TypeError("replace() should be called on dataclass instances")
