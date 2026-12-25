@@ -2173,7 +2173,7 @@ def _held_at_limit(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, space: 
     first, dhw = int(cycle[-1]) + 1 if len(cycle) else 0, dhw.copy()
     weather = WeatherSeries.from_horizon(h)
     for _ in range(dhw.size):
-        work.current().walked(h.n_steps)
+        work.current().walked(len(space))
         tank = opt.model.simulate_trajectory_with_dhw(
             initial_state=h.initial_state, space_power_schedule=space, dhw_power_schedule=dhw, weather=weather,
             step_hours=h.step_hours, dt_hours=h.dt, dhw_draw_rates=draw_rates, valve_targets=h.valve_targets)[4]

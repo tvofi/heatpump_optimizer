@@ -11201,10 +11201,10 @@ def _ro_counted(remember):
     run, once, scipy_run = _sa_om._lbfgsb_run, _sa_om._run_once, _sa_om._scoped_minimize
     column, cop = _ro_charges._cop_column, _sa_om.ThermalModel.marginal_cop
 
-    def lbfgsb(objective, batch, x0, bounds, args, maxiter, memo=None):
+    def lbfgsb(objective, batch, x0, bounds, args, maxiter, memo=None, cap=None):
         if memo is not None and batch is not None:
             asked.append((batch.func, _ro_pickle.dumps((batch.keywords, x0, bounds, args, maxiter))))
-        return run(objective, batch, x0, bounds, args, maxiter, memo)
+        return run(objective, batch, x0, bounds, args, maxiter, memo, cap)
 
     def forget_run(minimize, batch, *a, **k):
         if batch is not None and not remember:
@@ -13362,7 +13362,7 @@ try:
     _wk_dc.hold_to_the_hour = lambda _p, _w, _n, _c, lowest, least, _may: (lowest, least)
     _wk_ship = []
     for _wk_combi, _wk_runs in ((True, None), (False, None), (False, object())):
-        _wk_pl = SimpleNamespace(charge_runs=_wk_runs, _ctx_temps=None, model=SimpleNamespace(
+        _wk_pl = SimpleNamespace(charge_runs=_wk_runs, _ctx_temps=len, model=SimpleNamespace(
             params=SimpleNamespace(combi_tank_active=_wk_combi, min_electrical_power=1.0)))
         _wk_ship.append(_wk_dc.ship_charges(_wk_pl, "plan", (SimpleNamespace(p_dhw_max=4.0, min_run_power=0.6), 50.0, None),
                                             (np.zeros(2), np.zeros(2)), None, None, None))
