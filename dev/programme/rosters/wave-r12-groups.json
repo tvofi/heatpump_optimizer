@@ -12625,7 +12625,8 @@
    "source": "audit",
    "carry": [
     "combi store ships a plan with an avoidable hot-water breach (main and 1a9285d3: dhw_breach_cost 6827 at a 23 C ceiling, prices 0.5/1.5; 0 for the same plant and start at 0.1/6.0); failing test first, general repair, nulls: no hot water, separate tank, no ceiling. The review checks those cells; the next stamp's notes name it as known if it has not landed by then.",
-    "Ruling (orchestrator, 2026-12-24): no stamp carries #4871 without the hot-water repair of fix-solver-tank-credit-r2 (the #4871 seat measured it worse in 4 of 8 combi cells on Haswell, better in 2)."
+    "Ruling (orchestrator, 2026-12-24): no stamp carries #4871 without the hot-water repair of fix-solver-tank-credit-r2 (the #4871 seat measured it worse in 4 of 8 combi cells on Haswell, better in 2).",
+    "Release condition (tvofi, 25 December, the same condition as R12-OWNER-COMBI-LAYERED): no release for combi houses before reviewer 2 has compared the one known live combi installation (coil store, single_tank_valve, smart_write, one probe high up, on_off pump with a high running floor) on a layered plant that matches its CSV, not worse than v11.2.0."
    ],
    "wave": 12,
    "resume": {
@@ -13067,7 +13068,10 @@
    "resume": {
     "stage": "design",
     "note": "design job queued on opus 2026-12-25; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments): owner group 25 December: combi store as two zones, design first"
-   }
+   },
+   "carry": [
+    "FROM tvofi, 25 December, verbatim: \"It is key that bankaifans install remains at least as good as today, since it is the one known live installation. Under the generality rule it should also work for any combination of a common combi tank setup and other piping and heat pumps.\" So: 1. Acceptance: that setup (coil store, single_tank_valve, smart_write, one probe high up, on_off pump with a high running floor) is not worse than v11.2.0 on a layered plant that matches its CSV. Reviewer 2 (agent ad0b3d92c76b) builds that plant and harness; you use it instead of one of your own. 2. The matrix covers coil, tank-in-tank and fresh-water station, with and without wood or solar heat, floor heating, radiators, one and several circuits, valve or none, one or two probes, modulating and on/off pumps, and a pump without a diverter that charges the whole tank. 3. Existing installs move over without a new question; what cannot be known from one probe is learned, or asked once with a safe default. 4. History: one mixed node since the option was first built (1743a1392fb, 2026-11-08); it is a known limit, no regression."
+   ]
   }
  ]
 }
