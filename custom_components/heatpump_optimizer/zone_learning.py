@@ -211,9 +211,9 @@ def replay_params(params: ThermalParameters, calls: Sequence[float | None]) -> T
             open_part if mixing_valve.is_throttling(params.mixing_valve_mode) else 1.0))
 
 
-def replay_model(owner: Any, model: ThermalModel, interval: Any) -> ThermalModel:
-    """``model``'s copy for a replay of ``owner``'s ``interval``: with zone groups, its heat split by who called."""
-    model = copy.deepcopy(model)
+def replay_model(owner: Any, live: ThermalModel, interval: Any) -> ThermalModel:
+    """``live``'s copy for a replay of ``owner``'s ``interval``: with zone groups, its heat split by who called."""
+    model = copy.deepcopy(live)
     if model.params.nzone_active:
         opened = interval.start.astimezone(UTC)
         calls, _read = watch_of(owner, model.params).over(opened, opened + timedelta(hours=interval.dt_h))
