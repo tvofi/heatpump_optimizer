@@ -1,3 +1,4 @@
 1798233513 INIT r12-ciproxy-d2-1a1ffae6-golden-eq
 1798233531 HB waits for done-d2
 1798233804 HB waits for done-d2
+1798234009 DONE d2 golden-eq result published: VERDICT FAIL (56 fixtures differ from committed in value on this box; head matches baseline)
