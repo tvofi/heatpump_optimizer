@@ -7,7 +7,7 @@ state=partial
 written=7
 survivors=0
 
-7 site(s): 6 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 77 min on 4 workers.
+7 site(s): 6 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 81 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/climate.py:165 GUARD_OFF -- killed by tests/entities.py: hvac_action reports HEATING while the compressor runs at high power; hvac_action reports IDLE while auto but the compressor is not running; 
 pinned   custom_components/heatpump_optimizer/climate.py:173 GUARD_OFF -- killed by tests/entities.py: hvac_action reports HEATING while the compressor runs at high power; hvac_action reports HEATING for a space step at minimum modulation; hva
@@ -17,7 +17,7 @@ pinned   custom_components/heatpump_optimizer/climate.py:185 RETURN_DEL -- kille
 pinned   custom_components/heatpump_optimizer/switch.py:100 RETURN_DEL -- killed by tests/entities.py: and its extra attributes degrade to empty rather than raising
 OPEN custom_components/heatpump_optimizer/switch.py:95 GUARD_OFF -- table's own verdict: killed by tests/entities.py; crash: {'tests/entities.py': "KeyError: 'mode'"}; time limit: none; cannot judge: none; not run: 13 
 
-still running: base tests/features.py for 17 min; null tests/features.py for 17 min
+still running: base tests/features.py for 22 min; null tests/features.py for 21 min
 
 ENDED: STOP from the inbox
 VERDICT: INCOMPLETE
