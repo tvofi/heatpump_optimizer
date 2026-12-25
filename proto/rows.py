@@ -1,5 +1,5 @@
 """Before and after, closed loop, at the product's 15 minutes: its solver against an own plant (one-minute steps, own emitters, own valve).
-env: COLD_UNDER (0.5) the cold limit, K under the minimum; NO_COLD_RULE=1 without that rule; NO_RANGE=1 revision 4's rule, one cold floor vouches for both; ONE_POSITION=1 one position for both circuits; TRIAL=24 the first step is a trial of that many hours; BIAS (0) K the thermometers read wrong; DAYS (3); STARTS (0,.2,.4).
+env: COLD_UNDER (0.5) the cold limit, K under the minimum; NO_COLD_RULE=1 without that rule; NO_RANGE=1 revision 4's rule, one cold floor vouches for both; TWO_POSITIONS=1 a position per circuit; OPEN=0 without the valve rule; TRIAL=24 the first step is a trial of that many hours; BIAS (0) K the thermometers read wrong; DAYS (3); STARTS (0,.2,.4).
 limits.jsonl holds revision 4's runs at other limits and with a bias. box.sh runs everything, one start per box.
 usage: rows.py <row> <today|evidence|let_in|forced|fixed=0.3> <start offset K>   one run, one json line on stdout
        rows.py all <file.jsonl> [row ...]                       every run still missing from the file, one process per core
@@ -21,7 +21,7 @@ TRIAL = float(os.environ.get("TRIAL", "0"))  # h; 0: no trial. A circuit's first
 ANSWER = float(os.environ.get("ANSWER", "0.5"))  # K, one step of the thermometer
 OPEN = float(os.environ.get("OPEN", "0.5"))  # a position rises only where the outlet follows the tank by this much: K per K, hour to hour over the last day with a cold floor. A valve that throttles lets no more through however warm the store is. 0: without that rule
 MOVES = .5  # K per hour, the least the tank must move for that to be read
-PAIRS = os.environ.get("ONE_POSITION") is None  # unset: each circuit of two floors has a position of its own; set: one for both
+PAIRS = os.environ.get("TWO_POSITIONS") is not None  # set: each circuit of two floors has a position of its own; unset: one for both
 RULE = os.environ.get("NO_COLD_RULE") is None  # unset: a window counts only while a room behind the valve is cold (design.md 3.1)
 # ua: true emitters upstairs and down, kW/K (radiators at 30 K, output as excess^1.3). kinds: upstairs, downstairs; a floor has its own slab
 M = dict(ua=(.09, .24), loss=(.10, .08), kw=5., cop=4., tank=500.)
