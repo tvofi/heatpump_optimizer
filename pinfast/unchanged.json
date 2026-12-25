@@ -1,8 +1,32 @@
 {
+ "tests/block_duty.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 17.6,
+  "harmless": "not needed"
+ },
+ "tests/boost_duration.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 0.8,
+  "harmless": "not needed"
+ },
  "tests/config_flow_steps.py": {
   "rc": 0,
   "failed": 0,
   "seconds": 88.2,
+  "harmless": "not needed"
+ },
+ "tests/deployment_shape.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 5.1,
+  "harmless": "not needed"
+ },
+ "tests/features_actuation.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 10.0,
   "harmless": "not needed"
  },
  "tests/features_model.py": {
@@ -21,6 +45,18 @@
   "rc": 0,
   "failed": 0,
   "seconds": 297.5,
+  "harmless": "not needed"
+ },
+ "tests/plan_view.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 4.2,
+  "harmless": "not needed"
+ },
+ "tests/typing_ruler.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 22.4,
   "harmless": "not needed"
  }
 }
