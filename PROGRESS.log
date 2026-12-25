@@ -14,3 +14,4 @@
 1798189859 HB alive
 1798190343 CKPT job 1 waiting snapshot ddf0c512d932
 1798190467 HB alive
+1798190585 CKPT job 1: precheck rc=1, record started detached snapshot 66a000ee880b
