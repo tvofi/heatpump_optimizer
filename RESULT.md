@@ -6,8 +6,8 @@ main=659aa761a9d82437857193287e2270798c9fe431
 tree=3e9a65a09ee81cd9faec487215b4c78c65cb9784
 
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/class_ratchet.py rc=0 (103 s, logs/000.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/doc_claims.py: NOT RUN to its end yet: running for 6 min, last line: No weather forecast available — using current conditions. Predictive optimization will be limited.
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/entities.py: NOT RUN
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/doc_claims.py rc=0 (417 s, logs/001.log)
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/entities.py: NOT RUN to its end yet: running for 3 min, last line: ok   hb:positive_control  [a 600 ms spin read as 600.6 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
 python3 tests/closure.py selftest: NOT RUN
 self-test launch: NOT RUN
 self-test app-push: NOT RUN

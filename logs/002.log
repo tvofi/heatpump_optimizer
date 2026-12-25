@@ -1,0 +1,400 @@
+  ok   R11-HOTFIX-10416: scenario-savings entry first load: unload returns True, ends NOT_LOADED (not FAILED_UNLOAD) and leaves no backfill running
+  ok   R11-HOTFIX-10416: scenario-savings entry reload: setup schedules the backfill (precondition)
+  ok   #4469: scenario-savings entry reload: nothing is held under the entry id in hass.data
+  ok   R11-HOTFIX-10416: scenario-savings entry reload: unload returns True, ends NOT_LOADED (not FAILED_UNLOAD) and leaves no backfill running
+  ok   R11-HOTFIX-10416 harness fidelity: a truthy non-coroutine on_unload return raises TypeError, skips the earlier-registered callback and ends FAILED_UNLOAD
+  ok   R11-HOTFIX-10416 harness fidelity control: a None return unloads, every callback runs
+  ok   R11-HOTFIX-10416 harness fidelity control: a coroutine return is awaited and unloads
+  ok   R11-HOTFIX-10416 census precondition: every 'async_on_unload' string is a getattr(entry, ..) assigned to on_unload
+  ok   R11-HOTFIX-10416 census precondition: every bare .async_on_unload reference is an argument of early_cutoff's arm, which takes on_unload
+  ok   R11-HOTFIX-10416 census precondition: at least 10 registration sites found
+  ok   R11-HOTFIX-10416 class barrier: every on_unload registration returns None (or is an unsubscribe factory's result)
+  ok   R11-HOTFIX-10416 census positive control: the classifier flags a tuple-returning lambda
+  ok   R11-HOTFIX-10416 census negative control: the classifier passes a None-returning callback
+
+-- Service handlers
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   setup produced a live coordinator behind the services
+  ok   every documented service example passes the schema its service registered
+  ok   the set_thermal_parameters schema still rejects 0 for both fields
+  ok   services.yaml's selectors floor both fields at POSITIVE_PARAM_FLOOR, not 0
+  ok   all four config-flow forms floor the same two fields at POSITIVE_PARAM_FLOOR, not 0
+  ok   a ThermalParameters constructed with 0 for either field is clamped off it
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   an untargeted call reaches every loaded entry
+  ok   an entry_id-targeted call reaches only that entry
+  ok   an entry_id nobody has is refused by name
+  ok   an entry that exists but is not loaded is refused as not loaded
+  ok   after the unload an untargeted call reaches only the entry still loaded
+  ok   run_optimization reaches the coordinator
+  ok   set_away reaches the coordinator
+  ok   set_boost holds a four-hour space boost on the coordinator
+  ok   set_mode changes the coordinator mode
+  ok   set_thermal_parameters lands on the live parameters
+  ok   simulate_plan returns per-entry results
+  ok   assign_entity writes the slot into the entry options
+  ok   assign_entity still writes a valve-target entity when one is given
+  ok   assign_entity on an identity slot re-derives the entry's unique id (D10-s1-01)
+  ok   an identity edit whose id another entry holds is refused, never written (#4465); a free id is still written (#1799 B1)
+  ok   a dumb mixing valve persists the manual setpoint without an entity
+  ok   and from_config uses that persisted number as the valve target
+  ok   apply_topology stores the validated layout
+  ok   apply_topology stores tank flags and seeds a missing DHW volume
+  ok   apply_topology can turn DHW off and wood on
+  ok   apply_schedule persists the window into options
+  ok   apply_schedule persists the hot-water setpoint and the comfort target
+  ok   apply_schedule refuses a setpoint that leaves no deadband under the stored minimum
+  ok   R11-LATE-P1-OPTIONS: apply_schedule reads a wrong-typed stored DHW setpoint or minimum as its default
+  ok   R11-LATE-P1-OPTIONS: null -- apply_schedule still refuses against a well-typed stored setpoint
+  ok   apply_schedule refuses a daytime temperature below the stored night one
+  ok   and nothing was written when it refused
+  ok   a daytime temperature that clears the band still writes
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   a call touching no band field survives a contradiction already stored
+  ok   and the write it asked for actually happened
+  ok   but a NEW violation is still refused on the same broken entry
+  ok   a stored contradiction raises a repair issue instead
+  ok   and correcting the band clears it across the reload
+  ok   the empty-day-window rule survived the move into the shared rules
+  ok   the climate entity cannot store a target above the comfort ceiling
+  ok   and the in-memory target is untouched by the refusal
+  ok   a target inside the band is stored as before
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   a holiday setback below the minimum passes apply_schedule, the slider and the repair audit on every hot-water and zone row; a holiday above the ceiling is still a contradiction (R11-OWNER-COMFORT-HOLIDAY-BAND)
+  ok   a holiday night is planned down to the saved 18 C setback under a 19.5 minimum, one zone and two; a mold floor above it holds, a room lift rides on it, and a working night keeps the everyday floor (R11-OWNER-COMFORT-HOLIDAY-BAND)
+  ok   away_floor_drops reads a holiday setback below the floor as 1.0 K at night and 0 by day, and None with no holiday date (R11-OWNER-COMFORT-HOLIDAY-BAND)
+  ok   a holiday target above the floor leaves the floor: (19.5, 23.0) at a 21 C holiday noon (R11-OWNER-COMFORT-HOLIDAY-BAND)
+  ok   the curve learner's comfort floor is 18 at a holiday night hour and 19.0 on a working night (R11-OWNER-COMFORT-HOLIDAY-BAND)
+  ok   apply_manual_plan reaches the coordinator
+  ok   clear_manual_plan reaches the coordinator
+  ok   restore_learned_snapshot reports what it restored
+  ok   factory_reset hands that entry's coordinator its scope and reports both
+  ok   a refused factory_reset raises factory_reset_not_applied, whose English message is the catalogue's, entry id filled
+  ok   reset_heat_loss_learners reaches the coordinator and reports what it reset
+  ok   diagnose_interval returns the per-entry report
+  ok   debug_collect status with nothing collecting reports idle
+  ok   diagnose_interval runs the button's snapshot path, not a thread (#1529)
+  ok   export_tuning_brief and suggest_settings return responses without touching options
+  ok   every registered service was invoked above
+
+-- Release metadata
+  ok   an expired lease is taken without forensics
+  ok   renew extends the lease past the original expiry
+  ok   a live agent between commands keeps the lock
+  ok   a crashed hold lets take('successor') steal
+  ok   a lease whose named owner process is gone is stolen (#1143)
+gate_lock: waiting for the lease held by other until 2026-12-25 22:35:27.157092+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+  ok   run.sh leases a FULL or stress run itself, for the scripts that measure alone, and a second one waits
+  ok   the heavy-slot capacity is the cap unless the owner raises it (#2267)
+lease class: dispatched=47 (floor 30) lease=['tests/stress.py', 'tests/harness_headers.py'] slot=19 none=26 unleased_but_heavy=[]
+  ok   every script run.sh dispatches through `leased` is classified, and none heavy is left unleased (#2341)
+gate_lock: waiting for the lease held by h until 2026-12-25 22:35:27.927640+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2026-12-25 22:35:27.927640+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2026-12-25 22:35:27.927640+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2026-12-25 22:35:29.639832+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by w, at the head of the queue (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2026-12-25 22:35:30.345152+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+  ok   gate lease queue: FIFO: three waiters take in arrival order, no one jumps
+  ok   gate lease queue: renew is refused while a ticket waits; the holder re-queues behind
+  ok   gate lease queue: a dead or expired ticket is skipped, a live one behind it is not
+  ok   gate lease queue: null control: with no live waiter renew extends and a take succeeds
+gate_lock: waiting for the lease held by h until 2026-12-25 22:35:30.854308+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2026-12-25 22:35:30.854308+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2026-12-25 22:35:31.465666+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for a heavy slot (0:h until 2026-12-25 22:35:31.668997+00:00)
+gate_lock: waiting for a heavy slot (0:h until 2026-12-25 22:35:31.668997+00:00)
+gate_lock: waiting for a heavy slot (0:holder until 2026-12-25 22:35:32.076041+00:00)
+gate_lock: waiting for a heavy slot (0:holder until 2026-12-25 22:35:32.076041+00:00)
+  ok   gate lease priority: priority: an urgent waiter takes before an older normal one, after its ticket rewrite
+  ok   gate lease priority: priority: a ticket rewrite keeps its priority and its arrival stamp
+  ok   gate lease priority: priority: aging promotes a normal waiter past a later urgent one, and only past the window
+  ok   gate lease priority: priority: malformed, absent and out-of-range values are 0 or clamped, never a crash
+  ok   gate lease priority: priority: a waiting tenant still refuses renew, and queues ahead after the release
+  ok   gate lease priority: priority: the heavy-slot pool orders by the same rule
+  ok   gate lease priority: concurrency control: two waiters released in one poll, exactly one holds the slot
+  ok   gate lease priority: concurrency control: a rival taking while a slot is being created cannot also hold it
+  ok   gate lease priority: concurrency control: a slot being renewed is never read as empty by a waiter
+  ok   gate lease priority: concurrency control: a delay after a missing-slot read cannot let two waiters hold the slot
+  ok   gate lease priority: concurrency control: a garbage slot is reaped and a following create wins
+  ok   gate lease priority: concurrency control: a valid owner landing after the broken read survives the reap
+  ok   gate lease priority: concurrency control: a rival in the reap's rename gap leaves one owner and no grave
+  ok   gate lease priority: concurrency control: a directory at the slot path is reclaimed, not raised
+gate_lock: waiting for a heavy slot (0:holder until 2026-12-25 22:33:34.099364+00:00)
+  ok   heavy-slot hold: a live holder keeps its slot past its lease, and a fifth taker is blocked
+  ok   heavy-slot hold: a slot whose named process is gone is stolen at once (null control)
+  ok   heavy-slot hold: a legacy slot with no pid is freed on expiry; a fresh one is respected
+  ok   heavy-slot hold: a taker queues behind a live past-lease holder and takes the slot when it frees
+  ok   heavy-slot hold: slot-status counts past-lease holders and unleased runs, and prunes a dead marker
+  ok   heavy-slot hold: an unleased marker being rewritten is never lost to a polling slot-status
+  ok   heavy-slot hold: a take, a renewal and a marker leave no staging file in the pool
+  ok   the lease has one winner, a dead gate is stolen, a live one is not, and run.sh runs unleased
+  ok   the heavy-slot pool admits exactly `slots`, reuses a freed slot, and a one-slot pool refuses a second
+  ok   a heavy slot whose owner process is gone is reclaimed; a live owner's is not (#2267)
+  ok   run.sh's lane_stress waits for the lease and its other scripts do not
+  ok   run.sh's lane_stress skips stress.py on a pull request under a scoped gate unless the diff touches tests/stress.py or tests/stress_budgets.json (fail-closed on unreadable diff), and runs it under GATE_SCOPE=full, on a push and locally (#3885, P807)
+  ok   run.sh records a wait past its bound as #skip, named unrun, and a run within it by its rc (P206)
+  ok   run.sh's lane console prints SKIP, not ok, for a script that waited past its bound
+  ok   run.sh names a script ended before its summary apart from a failed check (R10 carry)
+gate_lock: waiting for the lease held by seat until 2026-12-25 22:35:58.566325+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: renew refused: w waits for the lease. Finish the current stress.py run, release, and take again: you queue behind it; seat re-queues
+gate_lock: waiting for the lease held by w, at the head of the queue (yours? export HPO_GATE_LOCK_LABEL with that label)
+  ok   a seat label never taken fails at once; a held one re-queues behind a waiter
+  ok   an expired same-label take rewrites the lease
+  ok   same-label return clears holding
+  ok   the drift capture's closure excludes the bundled card
+  ok   and still covers every python file of the integration
+  ok   a card-only change does not select the drift capture
+  ok   and lists the card's payload producer before the card (#1146)
+  ok   an integration python change still does
+  ok   the widening rule itself leaves the card out
+  ok   while still widening to the rest of the integration
+  ok   the widening rule leaves the quality-scale register out too
+  baseline worktree add failed on baseline-11164-1 (exit 128): fatal: invalid reference: 0000000000000000000000000000000000000000
+  baseline worktree add failed on baseline-11164-2 (exit 128): fatal: invalid reference: 0000000000000000000000000000000000000000
+  ok   a refused baseline worktree add reports git's own reason, not a bare exit 128 (#2119)
+  ok   a resolvable ref builds the baseline worktree and unregisters cleanly (null control)
+  ok   concurrent gate instances name distinct baseline worktrees (#2119)
+  ok   the deployment-shape lane's closure is the whole tracked package, so any production diff selects it (#1218)
+  derived (#1218): the lane reaches all 161 production files; 455 of the 946 script pairs share >= 0.80 of their production closure, among 820 comparable pairs; 16 at exactly 1.00: tests/arch_score_head.py/tests/class_ratchet.py (161), tests/arch_score_head.py/tests/deployment_shape.py (161), tests/arch_score_head.py/tests/entities.py (161), tests/backtest.py/tests/edge.py (44), tests/backtest.py/tests/validate.py (44), tests/block_duty.py/tests/structure.py (139), tests/block_duty.py/tests/typing_ruler.py (139), tests/class_ratchet.py/tests/deployment_shape.py (161), tests/class_ratchet.py/tests/entities.py (161), tests/config_flow_steps.py/tests/features_surface.py (148), tests/cycle_lane.py/tests/features_dhw.py (115), tests/deployment_shape.py/tests/entities.py (161), tests/doc_claims.py/tests/harness_headers.py (151), tests/edge.py/tests/validate.py (44), tests/env_drift.py/tests/golden.py (159), tests/structure.py/tests/typing_ruler.py (139)
+  ok   and the lane's docstring is the selection-cost note, naming this block as the source of its numbers and carrying none of them (#1218, FG-1)
+  ok   the #1218 note's count refusal matches the derived line's wording, a bare pair count and a spelled-out one (planted corpus, FG-1)
+  ok   the overlap predicate counts equal sets, skips empty ones and holds the 0.80 boundary (#1218)
+  ok   every tracked file is either measured or deliberately classified
+  ok   exactly one handover, with no date in its name
+  ok   the handover names the commit it reflects
+  ok   and that commit is reachable from HEAD
+  ok   and reachable from origin/main, so a squash cannot orphan it
+  ok   probe  [a measurement]
+  ok   the nightly lane keeps a check's detail when the check PASSES
+  ok   the nightly A4 check lets an in-flight CancelledError propagate past a failed recovery
+  ok   the nightly A4 check lets an in-flight KeyboardInterrupt propagate past a failed recovery
+  ok   the nightly a16 check leaves no availability its stand-in collector lent
+  ok   a Home Assistant loop-protection report fails the nightly
+  ok   a pinned offender the run did not produce fails the nightly
+  ok   the nightly's loose anchor claims a real report blaming this package
+  ok   and does not claim another integration's report
+  ok   and another integration's blocking call fails nothing here
+  ok   a report this lane cannot parse fails it instead of emptying the pin
+  ok   a clean log still passes the blocking ratchet
+  ok   a clean log without a probe window fails the positive control
+  ok   and a passing check still says what it measured
+  ok   a deprecated name this package uses, as Home Assistant 2026.12 reports it, fails the nightly's deprecation check; the same report on another integration and a clean log do not
+  ok   every check the outer half emits is declared in OUTSIDE_CHECKS
+  ok   and the lane demands that roster of itself
+  ok   and that demand is satisfiable, not simply always-red
+  ok   and it demands the roster on a run that already failed
+  ok   A3 named escapes are unique E-identifiers counted at this merge base
+  ok   the nightly demands A3 published-state checks by name
+  ok   A3 is not merged with A4
+  ok   the A3 roster is derived from collect() over PLATFORM_LIST, not a second literal
+  ok   the committed A3 roster is the entity_id set collect() produces
+  ok   a3:roster  [84 registered, 84 in the committed collect() roster; missing=[]; extra=[]]
+  ok   a3:roster passes when HA's registry matches collect()
+  FAIL a3:roster  [1 registered, 84 in the committed collect() roster; missing=['binary_sensor.heat_pump_optimizer_away_mode', 'binary_sensor.heat_pump_optimizer_external_heat_source', 'binary_sensor.heat_pump_optimizer_input_problem', 'binary_sensor.heat_pump_optimizer_mold_floor_breach', 'binary_sensor.heat_pump_optimizer_open_window_detected', 'binary_sensor.heat_pump_optimizer_wood_cheaper', 'button.heat_pump_optimizer_learning_finalize_debug', 'button.heat_pump_optimizer_learning_measure_power_response', 'button.heat_pump_optimizer_learning_reset_comfort_weight', 'button.heat_pump_optimizer_learning_reset_heat_loss', 'button.heat_pump_optimizer_learning_run_system_identification', 'button.heat_pump_optimizer_optimize_now', 'button.heat_pump_optimizer_prediction_diagnose_last_interval', 'climate.heat_pump_optimizer', 'datetime.heat_pump_optimizer_away_return', 'sensor.heat_pump_optimizer_buffer_tank_temperature_model', 'sensor.heat_pump_optimizer_compressor_frequency_advisor', 'sensor.heat_pump_optimizer_compressor_starts', 'sensor.heat_pump_optimizer_cost_baseline', 'sensor.heat_pump_optimizer_cost_contract_comparison', 'sensor.heat_pump_optimizer_cost_current_electricity_price', 'sensor.heat_pump_optimizer_cost_monthly_peak_power', 'sensor.heat_pump_optimizer_cost_power_headroom', 'sensor.heat_pump_optimizer_cost_predicted', 'sensor.heat_pump_optimizer_dhw_cost', 'sensor.heat_pump_optimizer_dhw_energy', 'sensor.heat_pump_optimizer_dhw_heating_cost', 'sensor.heat_pump_optimizer_dhw_heating_schedule', 'sensor.heat_pump_optimizer_dhw_heavy_day_demand', 'sensor.heat_pump_optimizer_dhw_mixed_water', 'sensor.heat_pump_optimizer_dhw_setpoint_advisor', 'sensor.heat_pump_optimizer_dhw_temperature', 'sensor.heat_pump_optimizer_ecl110_displace', 'sensor.heat_pump_optimizer_ecl110_effective_displace', 'sensor.heat_pump_optimizer_floor_heating_return_temperature', 'sensor.heat_pump_optimizer_heat_pump_action', 'sensor.heat_pump_optimizer_indoor_temperature_optimizer', 'sensor.heat_pump_optimizer_indoor_temperature_predicted', 'sensor.heat_pump_optimizer_last_optimization', 'sensor.heat_pump_optimizer_learning_comfort_weight', 'sensor.heat_pump_optimizer_learning_estimated_cop', 'sensor.heat_pump_optimizer_learning_model_status', 'sensor.heat_pump_optimizer_learning_observed_cop', 'sensor.heat_pump_optimizer_lifetime_cost_total_heating', 'sensor.heat_pump_optimizer_lifetime_space_heating_cost', 'sensor.heat_pump_optimizer_lifetime_space_heating_energy', 'sensor.heat_pump_optimizer_lifetime_total_energy', 'sensor.heat_pump_optimizer_lower_floor_temperature', 'sensor.heat_pump_optimizer_measured_power', 'sensor.heat_pump_optimizer_model_restart_advisor', 'sensor.heat_pump_optimizer_next_optimization', 'sensor.heat_pump_optimizer_optimal_setpoint', 'sensor.heat_pump_optimizer_optimization_mode', 'sensor.heat_pump_optimizer_optimization_schedule', 'sensor.heat_pump_optimizer_optimization_schedule_steps', 'sensor.heat_pump_optimizer_optimization_status', 'sensor.heat_pump_optimizer_outdoor_temperature_optimizer', 'sensor.heat_pump_optimizer_plan_dhw_heating', 'sensor.heat_pump_optimizer_plan_monthly_savings', 'sensor.heat_pump_optimizer_plan_narrative', 'sensor.heat_pump_optimizer_plan_optimization_score', 'sensor.heat_pump_optimizer_plan_predicted_savings', 'sensor.heat_pump_optimizer_plan_savings_percentage', 'sensor.heat_pump_optimizer_plan_space_heating', 'sensor.heat_pump_optimizer_prediction_accuracy', 'sensor.heat_pump_optimizer_predictive_optimization_insight', 'sensor.heat_pump_optimizer_recommended_power', 'sensor.heat_pump_optimizer_sensor_gap_advisor', 'sensor.heat_pump_optimizer_slab_temperature_estimated', 'sensor.heat_pump_optimizer_solar_heat_gain', 'sensor.heat_pump_optimizer_solar_irradiance', 'sensor.heat_pump_optimizer_solar_surplus_forecast', 'sensor.heat_pump_optimizer_thermal_battery_charge', 'sensor.heat_pump_optimizer_thermal_battery_energy', 'sensor.heat_pump_optimizer_upper_floor_temperature', 'sensor.heat_pump_optimizer_valve_target_recommendation', 'sensor.heat_pump_optimizer_wood_burn_advisor', 'switch.heat_pump_optimizer_away', 'switch.heat_pump_optimizer_block_dhw', 'switch.heat_pump_optimizer_block_space', 'switch.heat_pump_optimizer_boost_space', 'switch.heat_pump_optimizer_dhw_boost', 'switch.heat_pump_optimizer_external_heat_ignore_block', 'switch.heat_pump_optimizer_optimizer_active']; extra=['sensor.not_ours']]
+  ok   a3:roster fails when the registered ids are not collect()'s set
+  ok   a3:orjson serialises through Home Assistant's json_bytes
+  ok   a3:orjson  [0 failed HA json_bytes]
+  FAIL a3:orjson  [1 failed HA json_bytes; first: ['sensor.x:ValueError:orjson rejects non-finite floats']]
+  ok   a3:orjson fails a payload orjson rejects, and passes a finite one
+  ok   a3:orjson  [0 failed HA json_bytes]
+  ok   json_bytes_ha returning b"{}" leaves a3:orjson green on an orjson-illegal payload
+  FAIL a3:finite  [1 non-finite; ['sensor.x.attributes.k=nan']]
+  ok   a3:finite  [0 non-finite]
+  ok   a3:finite fails a non-finite attribute and passes a finite one
+  ok   a3:device_class_state_class reads DEVICE_CLASS_STATE_CLASSES
+  FAIL a3:device_class_state_class  [1 forbidden pair(s): ['sensor.x:energy+measurement']]
+  ok   a3:device_class_state_class  [0 forbidden pair(s)]
+  ok   a3:device_class_state_class fails a pair the HA table forbids
+  ok   a3:no_constructor_defaults  [0 constructor default(s) published as available]
+  FAIL a3:no_constructor_defaults  [1 constructor default(s) published as available: ['sensor.heat_pump_optimizer_indoor_temperature_optimizer:temperature=21.0']]
+  FAIL a3:no_constructor_defaults  [1 constructor default(s) published as available: ['climate.heat_pump_optimizer.current_temperature=21.0']]
+  FAIL a3:no_constructor_defaults  [3 constructor default(s) published as available: ['sensor.heat_pump_optimizer_dhw_temperature:temperature=55.0', "sensor.heat_pump_optimizer_dhw_mixed_water:available volume_storage='270.0'", 'climate.heat_pump_optimizer.dhw_temperature=55.0']]
+  FAIL a3:no_constructor_defaults  [empty sweep: no published states were judged]
+  ok   a3:no_constructor_defaults fails an empty sweep
+  ok   a3:no_constructor_defaults passes unavailable records
+  ok   a3:no_constructor_defaults fails available indoor at the constructor default
+  ok   a3:no_constructor_defaults fails climate current_temperature at the constructor default
+  ok   a3:no_constructor_defaults fails an available ThermalState default
+  ok   A3(e) numeric defaults are read from the ThermalState constructor fields
+  ok   A3(e) is a second seed, not collapsed into the thermometer boot
+  ok   and a passing A3 check still keeps its detail
+  ok   A4 named escapes are the §4 A4 row, listed
+  ok   the nightly demands A4 fault-injection checks by name
+  ok   A4 breaks the price source; it does not poke last_update_success
+  ok   A4 lets the published prices run out in an outage, not in the coordinator
+  ok   the nightly driver loads no unittest, which would leave out Home Assistant's blocking-call checks
+Tibber API error: 500; planning on the last published prices
+Tibber API error: 500; planning on the last published prices
+  ok   a price outage longer than the last good prices fails the update and takes every entity down; a broken or ended answer before that takes none
+  ok   null control: with a bridge that never ends the same walk is red on the update, the entities and the buttons
+  ok   a4:bridged  [bridged: last_update_success=True, price_feed_stale raised, 2 entities available]
+  FAIL a4:bridged  [last_update_success=False price_feed_stale_raised=True unavailable=none]
+  FAIL a4:bridged  [last_update_success=True price_feed_stale_raised=False unavailable=none]
+  FAIL a4:bridged  [last_update_success=True price_feed_stale_raised=True unavailable=['button.b', 'sensor.a']]
+  FAIL a4:bridged  [last_update_success=True price_feed_stale_raised=True unavailable=none-published-before]
+  ok   a4:bridged fails a failed update, a missing repair, an unavailable entity and an empty before-set
+  ok   a4:failed  [last_update_success=False]
+  FAIL a4:failed  [last_update_success=True]
+  ok   a4:failed fails when last_update_success stayed True
+  ok   a4:unavailable  [2 unavailable]
+  FAIL a4:unavailable  [0 still published: []]
+  FAIL a4:unavailable  [1 still published: ['sensor.heat_pump_optimizer_indoor_temperature_optimizer']]
+  ok   a4:unavailable fails an empty sweep and a leftover available state
+  ok   a4:buttons  [1 button(s) unavailable]
+  FAIL a4:buttons  [clickable after fail: ['button.heat_pump_optimizer_run_optimization']]
+  FAIL a4:buttons  [no button entity in the enabled roster]
+  ok   a4:buttons fails a clickable button and a roster with no button
+  ok   a4:no_stale  [2 pre-break value(s) gone]
+  FAIL a4:no_stale  [stale: ['sensor.heat_pump_optimizer_indoor_temperature_optimizer']]
+  FAIL a4:no_stale  [no available value before the break]
+  ok   a4:no_stale fails a leftover pre-break value and an empty before-set
+  ok   a4:recovered  [recovered 2 after last_update_success=True]
+  FAIL a4:recovered  [last_update_success=True stuck=['button.heat_pump_optimizer_run_optimization', 'sensor.heat_pump_optimizer_indoor_temperature_optimizer']]
+  FAIL a4:recovered  [last_update_success=False stuck=none-published-before]
+  ok   a4:recovered fails a stuck entity and a coordinator that stayed failed
+  ok   and passing A4 checks still keep their detail
+  ok   the nightly demands A10 privacy checks by name
+  ok   A10 is not merged with A4
+  ok   A10's location rule is the issue's two-decimal bound
+  ok   a10:no_credential  [no demanded token in payload]
+  ok   a10:no_precise_location  [0 coordinate(s) beyond 2 dp]
+  FAIL a10:no_credential  [token(s) in payload: secret-token]
+  ok   a10:no_credential fails a payload that still carries the token
+  FAIL a10:no_precise_location  [1 coordinate(s) beyond 2 dp; ['config.solar.latitude=59.331234 (6 dp)']]
+  ok   a10:no_precise_location fails a coordinate beyond two decimals
+  ok   and a passing A10 check still keeps its detail
+  ok   A5/A8/A9 named escapes are unique E-identifiers
+  ok   the nightly demands A5/A8/A9 checks by name
+  ok   A5/A8/A9 are not merged with A4
+  ok   A5 walks _OPTION_PAGES plus every menu, not a carried 23
+  ok   _prod_mod returns the loaded package copy, not a second one off sys.path
+  ok   A8's catalog is services.yaml's keys, not a carried 11
+  ok   a5:pages_ok  [39 step(s) save-or-menu]
+  FAIL a5:pages_ok  [raised=['learning:KeyError'] missing=['init', 'menu_overview_setup', 'menu_comfort_hot_water', 'menu_savings_energy', 'menu_heating_building', 'menu_sensors'] extra=[] not-save-or-menu=['learning:raise']]
+  ok   a5:pages_ok  [39 step(s) save-or-menu]
+  FAIL a5:pages_ok  [raised=[] missing=[] extra=[] not-save-or-menu=['learning:refused']]
+  ok   a5:pages_ok accepts an empty-submit refusal only on a page registered for it, with its own error
+  ok   a5:pages_ok fails a raise or a short walk, and passes a complete save-or-menu walk
+  ok   option_resubmit posts the sectioned shape the comfort schema validates
+  ok   option_resubmit nests price_entity under the credentials section
+  ok   option_resubmit posts the sectioned shape the entities schema validates
+  ok   modbus_prefill resubmits twice: one submit opens the preview, two save
+  ok   a5:byte_unchanged  [65B identical]
+  FAIL a5:byte_unchanged  [stored bytes moved: before=65B after=7B; added=[] changed=[] dropped=['external_heat_entity']]
+  ok   a5:byte_unchanged fails the #542 wipe and ignores a new None optional
+  FAIL a5:byte_unchanged  [stored bytes moved: before=39B after=36B; added=['fresh'] changed=["moved: 'before'->'after'"] dropped=['gone']]
+  ok   a5:byte_unchanged names the keys that moved, in all three directions
+  ok   the probe marker is emitted as a log record, not appended to the log file
+  ok   a5:service_examples  [10 example(s) accepted]
+  FAIL a5:service_examples  [1 example(s) rejected: ["set_mode: MultipleInvalid: value must be one of ['auto', 'boost', 'comfort', 'economy', 'off'] for dictionary value @ data['mode']"]]
+  ok   a5:service_examples fails a rejected example and passes the registered catalog
+  ok   a5:service_bounds  [98 bound(s) accepted]
+  FAIL a5:service_bounds  [1 bound(s) rejected: ["set_thermal_parameters: MultipleInvalid: value must be at least 0.5 for dictionary value @ data['house_thermal_mass']"]]
+  ok   a5:service_bounds fails an out-of-range bound and passes the yaml edges
+  ok   a8:register_once  [18 registered after two entries; catalog 18; extra=[]; missing=[]]
+  FAIL a8:register_once  [21 registered after two entries; catalog 18; extra=['assign_entity__dup', 'factory_reset__dup', 'restore_learned_snapshot__dup']; missing=[]]
+  ok   a8:register_once fails a doubled catalog and passes the yaml set
+  ok   a8:deregister  [18 registered after unload; catalog 18; extra=[]; missing=[]]
+  FAIL a8:deregister  [0 registered after unload; catalog 18; extra=[]; missing=['apply_manual_plan', 'apply_schedule', 'apply_topology', 'assign_entity', 'clear_manual_plan', 'debug_collect', 'diagnose_interval', 'export_tuning_brief', 'factory_reset', 'reset_heat_loss_learners', 'restore_learned_snapshot', 'run_optimization', 'set_away', 'set_boost', 'set_mode', 'set_thermal_parameters', 'simulate_plan', 'suggest_settings']]
+  FAIL a8:deregister  [19 registered after unload; catalog 18; extra=['leftover']; missing=[]]
+  ok   a8:deregister fails an empty catalog and leftover names, and passes the yaml set
+  ok   a8:already_configured  [duplicate setup aborted as 'already_configured']
+  FAIL a8:already_configured  [duplicate setup aborted as None]
+  ok   a8:already_configured fails a missing abort and passes already_configured
+  ok   A8's ConfigEntry construction names discovery_keys and subentries_data
+  ok   A8 surfaces InvalidData.schema_errors instead of the path-only message
+  ok   A8 sensors payload nests indoor under indoor; omits weather_entity
+  ok   the nightly seed stores every concrete option-field default
+  ok   a no-op options walk does not persist computed defaults the seed never stored
+  ok   an already-stored or edited computed value is not dropped on save
+  ok   a no-op write keeps the stored type so effective JSON does not move
+  ok   a select that retypes a stored digit string keeps the stored type
+  ok   a full no-op options walk leaves stored effective bytes unchanged
+  ok   _save_or_menu omits unstored computed defaults before persist
+  ok   a9:reload_loaded  [5 of 5 reload(s) loaded (need 5)]
+  FAIL a9:reload_loaded  [1 of 2 reload(s) loaded (need 5)]
+  ok   a9:reload_loaded fails a short or not-loaded series
+  ok   a9:roster_unchanged  [1 id(s) unchanged]
+  FAIL a9:roster_unchanged  [before=1 after=2 only_before=[] only_after=['sensor.b']]
+  ok   a9:roster_unchanged fails a grown roster
+  ok   a9:no_growth  [ceiling tasks=1 listeners=4 stop=1; max t/l/s=1/4/1]
+  FAIL a9:no_growth  [ceiling tasks=1 listeners=4 stop=1; max t/l/s=3/4/3]
+  ok   a9:no_growth  [ceiling tasks=0 listeners=0 stop=0; max t/l/s=0/0/0]
+  ok   a9:no_growth fails the #540 neutered series and passes the shipped dip
+  ok   the nightly a4 check reads after the trailing refresh's solve, and a stuck entity still reds
+  ok   a9:reload_loaded  [5 of 5 reload(s) loaded (need 5)]
+  ok   a9:roster_unchanged  [1 id(s) unchanged]
+  ok   a9:no_growth  [ceiling tasks=1 listeners=1 stop=1; max t/l/s=1/1/1]
+  ok   a9:reload_loaded  [5 of 5 reload(s) loaded (need 5)]
+  ok   a9:roster_unchanged  [1 id(s) unchanged]
+  FAIL a9:no_growth  [ceiling tasks=1 listeners=1 stop=1; max t/l/s=6/1/1]
+  ok   a9:reload_loaded  [5 of 5 reload(s) loaded (need 5)]
+  ok   a9:roster_unchanged  [1 id(s) unchanged]
+  FAIL a9:no_growth  [ceiling tasks=1 listeners=1 stop=1; max t/l/s=6/1/1]
+  ok   a9:reload_loaded  [5 of 5 reload(s) loaded (need 5)]
+  ok   a9:roster_unchanged  [1 id(s) unchanged]
+  FAIL a9:no_growth  [ceiling tasks=1 listeners=1 stop=1; max t/l/s=6/1/1]
+  ok   a9:no_growth samples after the reload's background work settles, and a leak still grows
+  ok   A9's growth ceiling is the first sample, not a hard zero
+  ok   and passing A5/A8/A9 checks still keep their detail
+
+-- Nightly A15 loop-stall heartbeat (#1758)
+  ok   the nightly demands the heartbeat checks by name
+  ok   stop() ends the tick chain: no tick lands after it
+  ok   the heartbeat measures a CPU stall it did not cause and dumps the frame
+  ok   and on an idle loop it ticks, reports no such gap and dumps nothing
+  ok   a stall past hang_after calls on_hang once, from the watching thread
+  ok   every heartbeat save changes the value, and the burst ends changed
+  ok   the heartbeat boot is two-zone + DHW by the model's own reading; the A3-A13 seed has no DHW
+  ok   a heartbeat save posts the changed key in its section with the after-save choice
+  ok   hb:changed_save  [max gap 999.0 ms over 50 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True)]
+  FAIL hb:changed_save  [max gap 1000.0 ms over 50 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True)]
+  FAIL hb:changed_save  [max gap 10.0 ms over 50 tick(s), bound 1000 ms; 0 dump(s); reloaded=False (want True)]
+  ok   hb:changed_save  [max gap 10.0 ms over 50 tick(s), bound 1000 ms; 0 dump(s); reloaded=False (want False)]
+  FAIL hb:changed_save  [max gap 10.0 ms over 50 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want False)]
+  FAIL hb:changed_save  [max gap 10.0 ms over 0 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True)]
+  ok   hb:changed_save  [max gap 10.0 ms over 1 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True)]
+  FAIL hb:changed_save  [max gap 10.0 ms over 50 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True); raised KeyError: x]
+  ok   hb scenario passes under the freeze bound and fails at it, on a reload mismatch, on no ticks, and on a raise
+  ok   hb:positive_control  [a 600 ms spin read as 600.0 ms; dump names the spin: True; sampler rc=0 names it: True; try 1 of 1 (at most 3)]
+  FAIL hb:positive_control  [a 600 ms spin read as 599.0 ms; dump names the spin: True; sampler rc=0 names it: True; try 1 of 1 (at most 3)]
+  FAIL hb:positive_control  [a 600 ms spin read as 600.0 ms; dump names the spin: False; sampler rc=0 names it: False; try 1 of 1 (at most 3)]
+  FAIL hb:positive_control  [a 600 ms spin read as 600.0 ms; dump names the spin: True; sampler rc=0 names it: False; try 1 of 1 (at most 3)]
+  FAIL hb:positive_control  [a 600 ms spin read as 600.0 ms; dump names the spin: True; sampler rc=0 names it: False; try 1 of 1 (at most 3)]
+  ok   hb:positive_control passes at the spin, and fails just under it, without the spin's frame, or without the sampler's own rc=0 section naming it
+  ok   hb:positive_control  [a 600 ms spin read as 600.0 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
+  FAIL hb:positive_control  [a 600 ms spin read as 500.0 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
+  FAIL hb:positive_control  [a 600 ms spin read as 600.0 ms; dump names the spin: True; sampler rc=0 names it: False; try 2 of 2 (at most 3)]
+  ok   hb:positive_control passes on any one try that reads all three, and never on three readings split across tries
+  ..   hb:positive_control| stall >= 204 ms; loop thread:
+  ..   hb:positive_control|   File "./tests/entities.py", line 23660, in <module>
+  ..   hb:positive_control|   File "./tests/entities.py", line 23651, in _hb_spy_run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "./tests/nightly_ha.py", line 2315, in _hb_spin
+  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmpj9grjqt5/py-spy', '11164']' timed out after 0.5 seconds
+  ..   hb:positive_control| stall >= 204 ms; loop thread:
+  ..   hb:positive_control|   File "./tests/entities.py", line 23660, in <module>
+  ..   hb:positive_control|   File "./tests/entities.py", line 23651, in _hb_spy_run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "./tests/nightly_ha.py", line 2315, in _hb_spin
+  ..   hb:positive_control| sampler rc=0:
+  ..   hb:positive_control| Thread 1 (active+gil)
+  ..   hb:positive_control|     _hb_spin (nightly_ha.py:1)
+  ok   hb:positive_control  [a 600 ms spin read as 600.6 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
