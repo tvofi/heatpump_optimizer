@@ -3,11 +3,11 @@
 head=86a1a3054b96dc21b381faa8eed9b2cb17489507
 main=4c8394524d74a8aa1228baface554ea3921ca99e
 shard=6/7
-state=partial
+state=complete
 written=13
 survivors=0
 
-20 site(s): 13 killed, 7 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 14 min on 4 workers.
+20 site(s): 13 killed, 7 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 15 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/dhw_charges.py:376 GUARD_OFF -- killed by tests/guard_pins.py: R11-D3-PINS-solver 7da9151a off-pinned lead window bought ahead; R11-D3-PINS-solver 84eb14f4 lead window holds the charge; R11-D3-PINS-solve
 pinned   custom_components/heatpump_optimizer/dhw_charges.py:434 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -28,9 +28,7 @@ OPEN custom_components/heatpump_optimizer/zone_solver.py:125 GUARD_OFF -- table'
 OPEN custom_components/heatpump_optimizer/zone_solver.py:128 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/zone_solver.py:164 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 OPEN custom_components/heatpump_optimizer/zone_solver.py:419 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
-OPEN custom_components/heatpump_optimizer/zone_solver.py:515 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 23 
+OPEN custom_components/heatpump_optimizer/zone_solver.py:515 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 22 
 UNCHANGED RUN RED tests/features_inputs.py: combi recount (solve): the published fraction is heat_energy's rule over the space flux the last hot-water build was handed, the settled one, bitwise -- and that day's first round and its sign-flipped
 UNCHANGED RUN RED tests/features_model.py: D2-s2-04 null: with no outlet entered the tank passes 55 C, bit for bit the walk of one it never reaches
-
-still running: custom_components/heatpump_optimizer/zone_solver.py:515 GUARD_OFF tests/backtest.py for 0 min
 VERDICT: INCOMPLETE

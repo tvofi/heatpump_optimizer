@@ -71,3 +71,4 @@
 02:49:45 KILLED custom_components/heatpump_optimizer/thermal_model.py:705 CLAMP_DROP by tests/features_dhw.py (78s): null control: a separate hot-water tank leaves the buffer its own maximum
 02:50:36 harmless comment under tests/validate.py: LIVES 25s
 02:50:36 KILLED custom_components/heatpump_optimizer/zone_solver.py:460 CLAMP_DROP by tests/validate.py (26s): [2zone winter, no DHW] savings -1380.5725341837967% out of range
+02:51:59 7 site(s) not killed by the first drivers; the rest of the table's drivers follow

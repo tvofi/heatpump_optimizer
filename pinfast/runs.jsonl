@@ -36,3 +36,4 @@
 {"site": "custom_components/heatpump_optimizer/zone_solver.py:515 GUARD_OFF", "driver": "tests/validate.py", "seconds": 24.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/zone_solver.py:460 CLAMP_DROP", "driver": "tests/validate.py", "seconds": 26.4, "verdict": "killed", "detail": "[2zone winter, no DHW] savings -1380.5725341837967% out of range", "rc": 1, "failed": 1, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/zone_solver.py:515 GUARD_OFF", "driver": "tests/edge.py", "seconds": 36.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:515 GUARD_OFF", "driver": "tests/backtest.py", "seconds": 87.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
