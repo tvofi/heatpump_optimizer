@@ -1,0 +1,16 @@
+VERDICT: INCOMPLETE
+head=631e2c4d452d2c3500db743e45a32d53ae6a71c3
+main=638ef80fdb1f990188cb8d0341f410251e81b5bf
+tree=e2cfec1e30c8ab35fb40959fc2643ef76cff8428
+
+## Scripts
+class_ratchet NOT RUN
+doc_claims NOT RUN
+typing_ruler NOT RUN
+cycle_lane NOT RUN
+structure NOT RUN
+mutation_table NOT RUN
+
+## Per-log FAIL lines and summary
+## Non-zero scripts with no real FAIL line: last 40 lines
+VERDICT-BASIS: all_ok=0
