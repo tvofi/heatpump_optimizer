@@ -4,10 +4,10 @@ head=7c0516c9522b6be76637908cbfed33ffc8168779
 main=cc91df78ec11cf7c5f508a4e5a3b26733b6c2c34
 shard=1/1
 state=partial
-written=21
+written=23
 survivors=0
 
-26 site(s): 22 killed, 4 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 19 min on 4 workers.
+26 site(s): 24 killed, 2 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 20 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/fuse_advisor.py:43 BOOLOP -- killed by tests/guard_pins.py: R11-SEAM-cycle-reporting-p2 ceee2440 failed what-if on a fresh fuse advisor records the error; R11-SEAM-cycle-reporting-p2 341d807c 0.05 K s
 pinned   custom_components/heatpump_optimizer/fuse_advisor.py:43 GUARD_OFF -- killed by tests/features_cycle.py: the fuse advisor's fourteen cases: verdict, instant and caps asked
@@ -30,11 +30,11 @@ pinned   custom_components/heatpump_optimizer/solve_pipeline.py:138 GUARD_OFF --
 pinned   custom_components/heatpump_optimizer/solve_pipeline.py:142 BOOLOP -- killed by tests/debug_collect.py: see the driver's own summary
 pinned   custom_components/heatpump_optimizer/solve_pipeline.py:142 GUARD_OFF -- killed by tests/features_cycle.py: the life table: answer, plan, failures, cut step, gate and solves of nine solve lives; re-run: a request during the solve is recorded, then 
 pinned   custom_components/heatpump_optimizer/solve_pipeline.py:163 GUARD_OFF -- killed by tests/features_cycle.py: the life table: answer, plan, failures, cut step, gate and solves of nine solve lives; buffer untouched: entry released in the solve keeps t
+pinned   custom_components/heatpump_optimizer/solve_pipeline.py:166 GUARD_OFF -- killed by tests/features_cycle.py: the life table: answer, plan, failures, cut step, gate and solves of nine solve lives; buffer untouched: fixed mode in the solve keeps the p
+pinned   custom_components/heatpump_optimizer/solve_pipeline.py:169 GUARD_OFF -- killed by tests/features_cycle.py: buffer untouched: solver answers failed keeps the plan and its instant
 pinned   custom_components/heatpump_optimizer/solve_record.py:86 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
-OPEN custom_components/heatpump_optimizer/solve_pipeline.py:166 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 26 
-OPEN custom_components/heatpump_optimizer/solve_pipeline.py:169 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 26 
 OPEN custom_components/heatpump_optimizer/solve_record.py:18 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 18 
 OPEN custom_components/heatpump_optimizer/solve_record.py:86 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 25 
 
-still running: base tests/features.py for 15 min; null tests/features.py for 15 min; custom_components/heatpump_optimizer/solve_pipeline.py:166 GUARD_OFF tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/solve_pipeline.py:169 GUARD_OFF tests/features_surface.py for 0 min
+still running: base tests/features.py for 16 min; null tests/features.py for 16 min; custom_components/heatpump_optimizer/solve_record.py:18 GUARD_OFF tests/features_surface.py for 0 min; custom_components/heatpump_optimizer/solve_record.py:86 CLAMP_DROP tests/features_surface.py for 0 min
 VERDICT: INCOMPLETE

@@ -64,6 +64,16 @@
     "old": "        if self.reads.released():",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=4."
   },
+  "custom_components/heatpump_optimizer/solve_pipeline.py:SolvePipeline._plan_and_commit GUARD_OFF 3d674ec7": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "        if str(result.status).startswith(\"failed\"):  # #1644: a blown solve comes back as a plan",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # #1644: a blown solve comes back as a plan`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/solve_pipeline.py:SolvePipeline._plan_and_commit GUARD_OFF 63c88fe5": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "        if solve_gate.mode_superseded(self.reads.gate(), self.reads.mode()):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=4."
+  },
   "custom_components/heatpump_optimizer/solve_pipeline.py:SolvePipeline.cut GUARD_OFF 7d565290": {
     "killed_by": "tests/plan_view.py",
     "old": "        if self.hub.result is not None:",
