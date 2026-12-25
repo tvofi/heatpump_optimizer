@@ -10,3 +10,4 @@
 1798194851 CKPT wider scope: reds compared with both parents snapshot 4cdc34f285cf
 1798195054 HB alive
 1798195663 HB alive
+1798196269 HB DONE 3fa3a388d73215e57d6bd0f3cd311e28dd96b8ee on handoff/r12-move-m4-options-schema-r2. Body REFUSED PREDICTOR only because main moved to 638ef80f and the stack conflicts with it in 4 files (both parents too); lint-clean body kept at handoff-wip/r12-move-m4-options-schema-r2-body dad4f302. Finding, not changed: round4/D6/claims.py reads the _Suggested wrapper, 3 false claims (C69-C71), this group's own since 8f922529
