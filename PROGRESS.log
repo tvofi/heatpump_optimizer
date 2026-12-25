@@ -3,3 +3,4 @@
 1798170265 CKPT setup: unshallow, checkout 56c57cc, merge main 0e6d4a5 started snapshot 8ec0316ecc33
 1798170439 CKPT setup done: merged-tree=84ddada32c39b4011718913803a12cab3cd20582 snapshot edf3b811ba9e
 1798170593 CKPT test run started: tests/features_plan.py detached snapshot 03ffb1e29734
+1798170726 CKPT waiting on venv-ci build worker snapshot 889e384bb22f
