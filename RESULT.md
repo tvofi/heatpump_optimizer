@@ -12,7 +12,7 @@ class_ratchet rc=0 seconds=84  (python3 tests/class_ratchet.py)
 config_flow_steps rc=0 seconds=36  (python3 tests/config_flow_steps.py)
 guard_pins rc=0 seconds=14  (python3 tests/guard_pins.py)
 golden rc=0 seconds=344  (python3 tests/golden.py)
-plan_view NOT RUN  (python3 tests/plan_view.py)
+plan_view rc=0 seconds=2  (python3 tests/plan_view.py)
 card NOT RUN  (node tests/card.mjs)
 fold_ledger NOT RUN  (python3 -I tools/audit/fold_ledger.py check)
 
