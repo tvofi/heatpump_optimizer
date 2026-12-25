@@ -72,3 +72,4 @@
 1798231292 HB waits for done-ent
 1798231563 HB waits for done-ent
 1798231623 CKPT merged tree green: entities, features, prepr; publishing the handoff snapshot 3bf7bb093422
+1798231879 HB DONE 01919f1c4fa74a330e47b730636ef557b10db859 body 78f85ed0ae3d; left in: L-FUEL rows 236/294 (D12 rows fail without the marks); question: may the shown price alone state the plan's number while the fee entity is unreadable; stale handoff-wip/r12-simplify-p07-body can be deleted
