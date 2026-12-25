@@ -1560,6 +1560,8 @@ choose **Save the zones**.
 A zone with no emitter must have its own day target. The only way to warm such a
 room is to overheat the rooms around it, so holding it at the house's target
 would do exactly that.
+Give it the temperature it needs at least: it may get as warm as your house's own
+highest temperature, and nothing is spent on cooling it.
 
 The heat storage, slab and heat exchange between zones come from the house's own
 thermal model, divided by floor area when you save. If you change those house

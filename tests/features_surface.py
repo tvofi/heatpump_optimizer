@@ -11713,6 +11713,14 @@ _ze_again = _ze_build(_ze_za.answers_of({**_ze_base, _ze_c.CONF_ZONE_GROUPS: _ze
                       {**_ze_base, _ze_c.CONF_ZONE_GROUPS: _ze_own})[0]
 R.check("an unchanged target keeps the stored floor, and a stored share of the sun stays",
         (_ze_again["comfort_min_c"], _ze_again["solar_share"]) == (10.0, 7.0), str(_ze_again))
+_ze_cold_room = _ze_build([_ze_za.ZoneAnswer("A"), _ze_za.ZoneAnswer("B", emitter="none", day_c=12.0)], _ze_base)
+_ze_cold_entry = {**_ze_base, _ze_c.CONF_ZONE_GROUPS: _ze_cold_room}
+_ze_now_heated = _ze_build([a._replace(emitter="direct") for a in _ze_za.answers_of(_ze_cold_entry)], _ze_cold_entry)
+_ze_ceilings = (_ze_cold_room[1]["comfort_max_c"], _ze_now_heated[1]["comfort_max_c"])
+R.check("a room without an emitter may be as warm as the house: the plan does not cool the heated rooms to keep it "
+        "near its own low target; given an emitter, its band follows its target",
+        _ze_ceilings == (_ze_c.DEFAULT_MAX_TEMP, 12.0 + _ze_c.DEFAULT_MAX_TEMP - _ze_c.DEFAULT_COMFORT_TEMP_DAY)
+        and _ze_cold_room[1]["comfort_min_c"] < 12.0, str(_ze_ceilings))
 _ze_floors = {**_ze_base, **_ZE_SHAPES["two zones from floor keys"]}
 R.check("in a two-zone house the zones share both floors' air mass",
         np.isclose(sum(g["thermal_mass_kwh_per_k"] for g in _ze_build(
