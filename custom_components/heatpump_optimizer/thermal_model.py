@@ -690,19 +690,19 @@ class ThermalParameters:
 
     def pump_heat_stop_c(self, flow_c: float) -> float | None:
         """Where the pump's space heat into the buffer stops short of its maximum, °C, ``None`` where nothing stops it:
-        the pump's outlet limit. A combi store also stops at the user's hot-water charge limit, or at ``flow_c``, the
+        the pump's outlet limit. A combi store also stops at its everyday limit (``dhw_everyday_max_c``), or at ``flow_c``, the
         water the emitters need this step, where that is higher: a low limit must not leave the rooms cold."""
         if not (self.dhw_combi_tank_enabled and self.combi_tank_active):
             return self.pump_max_outlet_c
-        stop = max(self.dhw_max_temp, flow_c)
+        stop = max(self.dhw_everyday_max_c, flow_c)
         return min(stop, self.pump_max_outlet_c or stop)
 
     @property
     def buffer_store_max_c(self) -> float:
-        """The hottest the pump stores heat for later, °C: ``buffer_charge_max_c`` or, on a combi store, the user's
-        hot-water charge limit if lower."""
+        """The hottest the pump stores heat for later, °C: ``buffer_charge_max_c`` or, on a combi store, its everyday
+        limit (``dhw_everyday_max_c``) if lower."""
         combi = self.dhw_combi_tank_enabled and self.combi_tank_active
-        return min(self.buffer_charge_max_c, self.dhw_max_temp) if combi else self.buffer_charge_max_c
+        return min(self.buffer_charge_max_c, self.dhw_everyday_max_c) if combi else self.buffer_charge_max_c
 
     @property
     def buffer_tank_thermal_mass(self) -> float:
@@ -948,6 +948,16 @@ class ThermalParameters:
         only around the step it runs, to ``dhw_cycle_temp``.
         """
         return min(70.0, self.dhw_setpoint)
+
+    @property
+    def dhw_everyday_max_c(self) -> float:
+        """How hot the hot-water store is charged with no cycle due, °C: the user's limit (``dhw_max_temp``), or on a combi
+        store what the tap minimum takes of it (``DhwStore.store_temp_for_tap``) where that is higher, never above 70. A
+        limit of 50 would leave 45 at the tap short all day: the exchanger takes 51.2."""
+        if not (self.dhw_combi_tank_enabled and self.combi_tank_active):
+            return self.dhw_max_temp
+        inlet = self.dhw_inlet_reference
+        return max(self.dhw_max_temp, min(70.0, inlet + (self.dhw_min_temp - inlet) / _combi_effectiveness(self)))
 
     @property
     def dhw_hard_max_temp(self) -> float:
@@ -1915,9 +1925,9 @@ def dhw_step_target_c(params: ThermalParameters, cycle: bool, grid: Any = None) 
     the higher of the everyday set-point and the disinfection temperature) at
     or below the tank's hard maximum (``dhw_hard_max_temp``, that temperature
     capped at 70 °C), which no write exceeds. On any other, and where no cycle
-    is active, the everyday set-point at or below the charge limit
-    (``dhw_max_temp``): above it the tank would be held over the user's own
-    limit for good. Holding the everyday set-point through a cycle stopped the
+    is active, the everyday charge limit (``dhw_everyday_max_c``): above it the
+    tank would be held over the user's own limit for good, and under it a combi
+    store would stop short of what the tap minimum takes. Holding the everyday set-point through a cycle stopped the
     pump's own thermostat short of the cycle's target (2026-11-01: 60 °C
     planned, 55 °C written back within a minute).
 
@@ -1928,7 +1938,7 @@ def dhw_step_target_c(params: ThermalParameters, cycle: bool, grid: Any = None) 
     """
     target = params.dhw_cycle_temp if cycle else None
     value, limit = (
-        (params.dhw_setpoint, params.dhw_max_temp) if target is None
+        (max(params.dhw_setpoint, params.dhw_everyday_max_c), params.dhw_everyday_max_c) if target is None
         else (target, params.dhw_hard_max_temp)
     )
     if grid is None:
@@ -2174,12 +2184,19 @@ def combi_store_of(p: ThermalParameters) -> DhwStore | None:
     return dhw_store_of(p)
 
 
+def _combi_effectiveness(p: ThermalParameters) -> float:
+    """A combi store's exchanger effectiveness, one that is not a number above the floor read as the floor."""
+    eps = float(p.combi_dhw_effectiveness)
+    return min(1.0, eps) if eps >= COMBI_DHW_EFFECTIVENESS_FLOOR else COMBI_DHW_EFFECTIVENESS_FLOOR
+
+
 def dhw_store_of(p: ThermalParameters) -> DhwStore:
     """``ThermalParameters.dhw_store``: the separate tank, or the combi store.
 
     In combi the capacity and loss are the buffer's (over the store volume,
-    potable water included), the charge limit and rating are the tighter of
-    the DHW and buffer ones, and an effectiveness that is not a number above
+    potable water included), the charge limit (``dhw_everyday_max_c``) and the
+    rating, which never lies under it, are the tighter of the DHW and buffer
+    ones, and an effectiveness that is not a number above
     the floor reads as the floor, the guard ``ThermalParameters.clamp`` gives
     every divisor.
     """
@@ -2189,12 +2206,11 @@ def dhw_store_of(p: ThermalParameters) -> DhwStore:
             p.dhw_tank_volume, p.dhw_max_temp, p.dhw_hard_max_temp, 1.0,
             p.dhw_inlet_reference, False, p.tank_room_temp,
         )
-    eps = float(p.combi_dhw_effectiveness)
-    eps = min(1.0, eps) if eps >= COMBI_DHW_EFFECTIVENESS_FLOOR else COMBI_DHW_EFFECTIVENESS_FLOOR
+    everyday = p.dhw_everyday_max_c
     return DhwStore(
         buffer_capacity(p), p.buffer_tank_heat_loss_coefficient,
-        p.buffer_store_volume, min(p.dhw_max_temp, p.buffer_max_temp),
-        min(p.dhw_hard_max_temp, p.buffer_max_temp), eps,
+        p.buffer_store_volume, min(everyday, p.buffer_max_temp),
+        min(max(p.dhw_hard_max_temp, everyday), p.buffer_max_temp), _combi_effectiveness(p),
         p.dhw_inlet_reference, True, p.buffer_room_temp,
     )
 

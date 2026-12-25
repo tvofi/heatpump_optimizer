@@ -2172,14 +2172,16 @@ def _taken_kw(model: ThermalModel, weather: WeatherSeries, i: int, level_kw: flo
 
 
 def _held_at_limit(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, space: np.ndarray, dhw: np.ndarray) -> np.ndarray:
-    """``dhw`` less the draw that charges a combi store over the user's hot-water limit on the walk ``space`` and it make
-    together, which the planner's own walk does not see. Up to the last step whose requirement stands over the limit, a
-    disinfection cycle's, the plan is left as it is. A step cut under the pump's lowest draw is off. Each round cuts the
-    first step over the limit, as the ones after it start cooler for it."""
+    """``dhw`` less the draw that charges a combi store over its everyday limit on the walk ``space`` and it make
+    together, which the planner's own walk does not see. Up to a disinfection cycle's step the plan is left as it is: only
+    a booked cycle asks for the store's rating, where that lies over the limit, and a re-plan may book it at another step.
+    A step cut under the pump's lowest draw is off. Each round cuts the first step over the limit, as the ones after it
+    start cooler for it."""
     p = opt.model.params
     limit = p.dhw_store.charge_max_temp
-    over = np.flatnonzero(np.asarray(opt._dhw_requirement, dtype=float) > limit + 1e-6)
-    first, dhw = int(over[-1]) + 1 if len(over) else 0, dhw.copy()
+    top = p.dhw_store.rating_max_temp
+    cycle = np.flatnonzero(np.asarray(opt._dhw_requirement, dtype=float) >= top - 1e-6) if top > limit else ()
+    first, dhw = int(cycle[-1]) + 1 if len(cycle) else 0, dhw.copy()
     weather = WeatherSeries.from_horizon(h)
     for _ in range(dhw.size):
         tank = opt.model.simulate_trajectory_with_dhw(

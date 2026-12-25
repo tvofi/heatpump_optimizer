@@ -12128,7 +12128,7 @@ R.check(
     and abs(_ct_s.ua_kw_per_c / _CT_UA_KW - 1.0) < 1e-12
     and _ct_p.buffer_store_volume == 544.0
     and _ct_s.rating_max_temp == min(_ct_p.dhw_hard_max_temp, _ct_p.buffer_max_temp)
-    and _ct_s.charge_max_temp == min(_ct_p.dhw_max_temp, _ct_p.buffer_max_temp),
+    and _ct_s.charge_max_temp == min(max(_ct_p.dhw_max_temp, _ct_s.store_temp_for_tap(_ct_p.dhw_min_temp)), _ct_p.buffer_max_temp),
     f"store {_ct_s}",
 )
 _ct_so = _ct_store(_ct_off)
@@ -12615,10 +12615,10 @@ R.check(
     f"net {_cg_net}",
 )
 
-# A tap minimum whose store floor sits above the charge limit: eps 0.6 puts a
-# 45 C tap at a 68.3 C store, above the 55 C limit, and the hold horizon still
-# coasts the kelvin above the floor.
-_cg_steep = _ct_params(eps=0.6, dhw_min_temp=45.0)
+# A tap minimum whose store floor sits above any charge limit: eps 0.55 puts a
+# 45 C tap at a 73.6 C store, above the 70 C no charge passes, and the hold
+# horizon still coasts the kelvin above the floor.
+_cg_steep = _ct_params(eps=0.55, dhw_min_temp=45.0)
 if _cg_steep is not None:
     _cg_floor = _ct_store(_cg_steep).store_temp_for_tap(45.0)
     _cg_hold = ThermalModel(_cg_steep).dhw_hold_hours()
