@@ -22,3 +22,4 @@
 1798220830 HB waits for done-ciproxy
 1798221104 HB alive
 1798221105 HB waits for done-ciproxy
+1798221331 CKPT result published: VERDICT FAIL (harness_headers rc=1, agreement rc=1 from driver input error); ref 38c9e6c snapshot 402b325ad258
