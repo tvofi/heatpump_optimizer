@@ -14,7 +14,7 @@ expected scripts:
 006-Show-the-outside-intake-owing-answering-once-and-refusing-its-fixtures rc=0 seconds=10
 007-Show-the-bottleneck-alert-tripping-each-rule-once-and-silent-on-its-nu rc=0 seconds=0
 008-Show-the-scorecard-holding-each-of-its-lines-to-its-null-control rc=0 seconds=3
-009-Show-the-stable-tools-ref-promoting-only-a-machinery-green-commit-of-m NOT RUN YET
+009-Show-the-stable-tools-ref-promoting-only-a-machinery-green-commit-of-m rc=0 seconds=1
 010-Show-replay-draws-passing-gh-s-escape-flag-only-where-this-gh-has-it NOT RUN YET
 011-Show-the-round-metrics-reading-unread-on-an-empty-input-and-each-read- NOT RUN YET
 012-Show-the-token-ledger-keying-usage-per-seat-and-leaving-an-unledgered- NOT RUN YET
