@@ -215,7 +215,7 @@ def _unvalved_flows(
     refused: Any = 0.0
     if limits is None:
         return _Flows(q, stood, wood, refused)
-    ua, ceiling, _ = limits
+    ua, ceiling = limits.ua, limits.ceiling_c
     # Heat at or under this, per kelvin the hottest circuit is under the ceiling, passes whole.
     sure = min(ua, float((zones.c_node / np.maximum(zones.emitter_share * dt, 1e-6)).min())) * (1.0 - 1e-9)
     if pump_kw.max() > sure * (ceiling - node.max()):
