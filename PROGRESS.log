@@ -1,3 +1,4 @@
 1798179789 INIT r12-ciproxy-job-d12-other-ff48499e-p3
 1798179798 CKPT setup: unshallow and fetch refs snapshot 53894e3dfcd0
 1798179938 HB alive
+1798180116 CKPT setup done at harness 3a9e9e6; starting run.sh detached for ff48499e part 3/5 snapshot 82095551737b
