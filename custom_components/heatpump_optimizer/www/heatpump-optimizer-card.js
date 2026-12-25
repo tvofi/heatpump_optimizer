@@ -382,6 +382,9 @@ const STRINGS = {
     "advisor.degree_unsettled":
       "Not shown yet: over the last {days} days a degree cooler and a degree warmer did not price in the order heating does.",
     "advisor.act_degree": "Try in what-if",
+    "advisor.degree_at": "Calculated {when}; on this device a few times a day.",
+    "advisor.degree_calculating": "Being calculated. On this device the calculation runs a few times a day, one step at a time.",
+    "advisor.degree_too_slow": "No figure: on this device the calculation takes longer than the time between two plans.",
     "advisor.optin_degree": "Price of a degree",
     "advisor.applied": "Valve target set to {to} °C.",
     "advisor.applied_setpoint": "Hot-water setpoint set to {to} °C.",
@@ -1524,6 +1527,9 @@ const STRINGS = {
     "advisor.degree_unsettled":
       "Visas inte än: de senaste {days} dagarna prissattes en grad svalare och en grad varmare inte i den ordning uppvärmning gör.",
     "advisor.act_degree": "Prova i what-if",
+    "advisor.degree_at": "Beräknat {when}; på den här enheten några gånger om dagen.",
+    "advisor.degree_calculating": "Beräknas. På den här enheten görs beräkningen några gånger om dagen, ett steg i taget.",
+    "advisor.degree_too_slow": "Ingen siffra: på den här enheten tar beräkningen längre tid än det är mellan två planer.",
     "advisor.optin_degree": "Pris på en grad",
     "advisor.applied": "Ventilmålet satt till {to} °C.",
     "advisor.applied_setpoint": "Varmvattenbörvärdet satt till {to} °C.",
@@ -2605,6 +2611,9 @@ const STRINGS = {
     "advisor.degree_detail": "Es ein Grad wärmer zu halten kostet {up} {currency}/Monat mehr (Durchschnitt von {days} Tagen).",
     "advisor.degree_unsettled": "Noch nicht angezeigt: In den letzten {days} Tagen ergaben ein Grad kühler und ein Grad wärmer nicht die Preisreihenfolge, die beim Heizen üblich ist.",
     "advisor.act_degree": "Im Was-wäre-wenn testen",
+    "advisor.degree_at": "Berechnet: {when}; auf diesem Gerät einige Male am Tag.",
+    "advisor.degree_calculating": "Wird berechnet. Auf diesem Gerät läuft die Berechnung einige Male am Tag, Schritt für Schritt.",
+    "advisor.degree_too_slow": "Kein Wert: Auf diesem Gerät dauert die Berechnung länger als die Zeit zwischen zwei Plänen.",
     "advisor.optin_degree": "Preis eines Grads",
     "advisor.applied": "Ventil-Sollwert auf {to} °C gesetzt.",
     "advisor.applied_setpoint": "Warmwasser-Sollwert auf {to} °C gesetzt.",
@@ -3513,6 +3522,9 @@ const STRINGS = {
     "advisor.degree_detail": "Asteen lämpimämpänä pitäminen maksaa {up} {currency}/kk enemmän ({days} päivän keskiarvo).",
     "advisor.degree_unsettled": "Ei vielä näytetä: viimeisten {days} päivän aikana asteen viileämpi ja asteen lämpimämpi eivät hinnoittuneet siinä järjestyksessä kuin lämmitys.",
     "advisor.act_degree": "Kokeile entä jos -vertailussa",
+    "advisor.degree_at": "Laskettu {when}; tällä laitteella muutaman kerran päivässä.",
+    "advisor.degree_calculating": "Lasketaan. Tällä laitteella laskenta tehdään muutaman kerran päivässä, vaihe kerrallaan.",
+    "advisor.degree_too_slow": "Ei lukua: tällä laitteella laskenta kestää kauemmin kuin kahden suunnitelman väli.",
     "advisor.optin_degree": "Asteen hinta",
     "advisor.applied": "Venttiilin tavoitteeksi asetettu {to} °C.",
     "advisor.applied_setpoint": "Käyttöveden asetusarvoksi asetettu {to} °C.",
@@ -4412,6 +4424,9 @@ const STRINGS = {
     "advisor.degree_detail": "Å holde det en grad varmere koster {up} {currency}/måned mer (et {days}-dagers gjennomsnitt).",
     "advisor.degree_unsettled": "Vises ikke ennå: de siste {days} dagene ble en grad kjøligere og en grad varmere ikke priset i den rekkefølgen oppvarming gir.",
     "advisor.act_degree": "Prøv i what-if",
+    "advisor.degree_at": "Beregnet {when}; på denne enheten noen ganger om dagen.",
+    "advisor.degree_calculating": "Beregnes. På denne enheten gjøres beregningen noen ganger om dagen, ett trinn om gangen.",
+    "advisor.degree_too_slow": "Ikke noe tall: på denne enheten tar beregningen lengre tid enn det er mellom to planer.",
     "advisor.optin_degree": "Pris på en grad",
     "advisor.applied": "Ventilmålet er satt til {to} °C.",
     "advisor.applied_setpoint": "Settpunktet for varmtvann er satt til {to} °C.",
@@ -5311,6 +5326,9 @@ const STRINGS = {
     "advisor.degree_detail": "At holde det en grad varmere koster {up} {currency}/måned mere (et gennemsnit over {days} dage).",
     "advisor.degree_unsettled": "Vises ikke endnu: over de seneste {days} dage blev en grad køligere og en grad varmere ikke prissat i den rækkefølge, som opvarmning følger.",
     "advisor.act_degree": "Prøv i what-if",
+    "advisor.degree_at": "Beregnet {when}; på denne enhed nogle gange om dagen.",
+    "advisor.degree_calculating": "Beregnes. På denne enhed foretages beregningen nogle gange om dagen, et trin ad gangen.",
+    "advisor.degree_too_slow": "Intet tal: på denne enhed tager beregningen længere tid, end der er mellem to planer.",
     "advisor.optin_degree": "Prisen på en grad",
     "advisor.applied": "Ventilmål sat til {to} °C.",
     "advisor.applied_setpoint": "Setpunkt for varmt brugsvand sat til {to} °C.",
@@ -14579,6 +14597,18 @@ function priceTiles(plan) {
   return down && up && Number.isFinite(Number(down.monthly_cost_delta)) ? { down, up } : null;
 }
 
+/** A slow machine's degree tiles without a figure yet, as a row that says why;
+ * null where they have one or the backend sends no `status`. */
+function degreeWaitRow(plan) {
+  const st = plan.statEntity("_plan_optimization_score");
+  const tiles = (st && st.attributes && st.attributes.price_tiles) || {};
+  const waits = [tiles.target_minus_1, tiles.target_plus_1].map((t) => t && t.status).filter(Boolean);
+  if (!waits.length || priceTiles(plan)) return null;
+  const slow = waits.some((s) => s !== "calculating" && s !== "paced");
+  return { kind: "degree", status: "ready", value: null, title: L("advisor.optin_degree"),
+    detail: L(slow ? "advisor.degree_too_slow" : "advisor.degree_calculating") };
+}
+
 /** The price of a degree as an inbox row, checked before it is rendered
  * (#2257): a degree cooler must save and a degree warmer must cost, in the
  * whole units the row renders. That order is what the held figure keeps at
@@ -14599,8 +14629,12 @@ function degreeRow(tiles, currency) {
       detail: L("advisor.degree_unsettled", { days }) };
   }
   if (save === 0) return null;
+  // Only a slow machine sends a status: its figure is hours old, so its time is said.
+  const at = tiles.down.status
+    ? new Date(Math.min(Date.parse(tiles.down.computed_at), Date.parse(tiles.up.computed_at))) : null;
   return { ...row, value: save, title: L("advisor.degree_title"),
-    detail: L("advisor.degree_detail", { up: cost, currency, days }) };
+    detail: [L("advisor.degree_detail", { up: cost, currency, days }),
+      at && Number.isFinite(at.getTime()) ? L("advisor.degree_at", { when: fmtExpiry(at) }) : ""].filter(Boolean).join(" ") };
 }
 
 /** Linear cost per day at an off-grid setpoint, clamped to the swept range. */
@@ -14691,7 +14725,7 @@ function advisorRows(host) {
         detail: L("advisor.valve_detail", { from, reason: attrs.reason || "" }),
       };
     }),
-    tiles && degreeRow(tiles, plan.currency()),
+    tiles ? degreeRow(tiles, plan.currency()) : degreeWaitRow(plan),
   ].filter(Boolean);
   // Ranked by monthly value; a row with no money in it follows every priced one.
   return rows.sort((a, b) => (b.value ?? -1) - (a.value ?? -1));
@@ -14781,7 +14815,7 @@ function optInProgress(plan, id) {
 function advisorInboxHtml(host) {
   const rows = advisorRows(host);
   const feedback = feedbackGaps(host.plan);
-  const optIn = (priceTiles(host.plan) ? ADVISOR_OPT_IN : ["degree", ...ADVISOR_OPT_IN]).map((id) => {
+  const optIn = (priceTiles(host.plan) || degreeWaitRow(host.plan) ? ADVISOR_OPT_IN : ["degree", ...ADVISOR_OPT_IN]).map((id) => {
     const progress = optInProgress(host.plan, id);
     if (progress === "on") return "";
     const steps = progress === "configured" ? L("advisor.optin_sensor_only") : [

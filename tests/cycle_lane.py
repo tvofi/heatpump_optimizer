@@ -51,6 +51,7 @@ import subprocess  # noqa: E402
 import sys  # noqa: E402
 import time  # noqa: E402
 import tracemalloc  # noqa: E402
+from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone  # noqa: E402
 
 _argv = sys.argv
@@ -91,7 +92,7 @@ RETAIN_FLOOR_MAX_B4_FACTOR = 3.0
 RETAIN_FLOOR_B = 512
 
 _C = {"msm": 0, "yield": 0, "calls": 0, "in_solve": False, "noyield": False,
-      "replay": None, "replay_idx": 0, "record": []}
+      "replay": None, "replay_idx": Counter(), "record": defaultdict(list)}
 _LEAK: list = []
 _real_sleep = time.sleep
 
@@ -155,15 +156,18 @@ def _inline_run(fn, a, _cancelled=None):
     the counting pass are replayed instead: tracemalloc slows a solve ~13x
     and the retained bytes concern the coordinator, not the solver. Bytes a
     solve retains are therefore invisible here; ``stress.py``'s retention
-    arm (``retention_readings``) meters them in one long-lived process."""
+    arm (``retention_readings``) meters them in one long-lived process.
+    A job is replayed from its own function's results: the first cycle runs
+    other jobs than a later one, so one shared order handed a solve the
+    advisor's ranking and the cycle failed."""
     if _C["replay"] is not None:
-        idx = _C["replay_idx"] % len(_C["replay"])
-        _C["replay_idx"] += 1
-        return copy.deepcopy(_C["replay"][idx])
+        kept, at = _C["replay"][fn.__qualname__], _C["replay_idx"]
+        at[fn.__qualname__] += 1
+        return copy.deepcopy(kept[(at[fn.__qualname__] - 1) % len(kept)])
     _C["in_solve"] = True
     try:
         r = fn(*a)
-        _C["record"].append(r)
+        _C["record"][fn.__qualname__].append(r)
         return r
     finally:
         _C["in_solve"] = False
@@ -277,6 +281,8 @@ def _measure(label: str, trace: bool) -> dict:
         if trace:
             tracemalloc.stop()
     asyncio.run(go())
+    if coord._solve_failures:
+        raise AssertionError(f"{label}: {coord._solve_failures} solves in a row failed, so the readings are no cycle's")
     if trace:
         return {"solves": 0, "payload_b": 0,
                 "retained_b_per_cycle": round(stress.retained_slope_b_per_solve(mem)),
@@ -289,13 +295,13 @@ def _measure(label: str, trace: bool) -> dict:
 
 def measure_label(label: str) -> dict:
     """Counting pass (real solves, no tracemalloc), then the memory pass."""
-    _C["record"], _C["replay"], _C["replay_idx"] = [], None, 0
+    _C["record"], _C["replay"], _C["replay_idx"] = defaultdict(list), None, Counter()
     out = measure(label, False)
-    _C["replay"], _C["replay_idx"] = _C["record"], 0
+    _C["replay"], _C["replay_idx"] = _C["record"], Counter()
     try:
         out["retained_b_per_cycle"] = measure(label, True)["retained_b_per_cycle"]
     finally:
-        _C["replay"], _C["replay_idx"] = None, 0
+        _C["replay"], _C["replay_idx"] = None, Counter()
     return out
 
 

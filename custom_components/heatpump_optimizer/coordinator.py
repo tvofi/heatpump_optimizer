@@ -5497,8 +5497,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             await _best_effort_cycle_step(
                 self._async_watch_learning_drift, "Snapshot heartbeat skipped: %s")
 
-            _schedule_next_cycle(self, await solve_gate.async_what_if(solve_gate.gate_for(self), extras, functools.partial(_publish_uncycled, self), _best_effort_cycle_step, _interval_in_force(self)))
+            # Before the what-if, whose time comes off the wait: the next cycle is due one interval from here either way.
             self._next_optimization = utc_shift(dt_util.now(), timedelta(minutes=_interval_in_force(self)))
+            _schedule_next_cycle(self, await solve_gate.async_what_if(solve_gate.gate_for(self), extras, functools.partial(_publish_uncycled, self), _best_effort_cycle_step, _interval_in_force(self)))
 
             return await _with_sensor_advisor(self, self._build_data_dict())
         except (UpdateFailed, ConfigEntryAuthFailed):
@@ -5847,6 +5848,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._adopt_system_identification()
 
             # Run once the plan is out: the weekly fuse advisor (#3), else one price tile (T6 #39).
+            solve_gate.gate_for(self).asked = price_tiles.asked_under(self._mode, self._prices, record.config)
             solve_gate.gate_for(self).extras = ((functools.partial(self._maybe_run_fuse_advisor, record), "Fuse advisor skipped: %s"),
                                                 (functools.partial(self._maybe_refresh_price_tile, record), "Price tile skipped: %s"))
 
@@ -8117,15 +8119,16 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             and (dt_util.as_utc(now) - dt_util.as_utc(self._fuse_advisor_at)
             ).total_seconds() < 7 * 24 * 3600.0
             and self._fuse_advisor.get("month") == month_key(now)
-        ) or not solve_gate.admit_background(solve_gate.gate_for(self)):  # D9-s1-02
+        ) or (turn := await solve_gate.admit_background(solve_gate.gate_for(self), "fuse")) is None:  # D9-s1-02
             return
 
         candidate_kw = self.effective_config.fuse_kw_at(smaller)
-        baseline_now = float(self._baseline_house_load(1)[0])
-        cap_kw = max(0.0, candidate_kw - baseline_now)
+        cap_kw = turn.pin("cap_kw", lambda: max(0.0, candidate_kw - float(self._baseline_house_load(1)[0])))
         simulated = await self.async_simulate(  # the background path (#1753)
-            {"power_cap_kw": cap_kw}, limited=False, base=record, steady=True
+            {"power_cap_kw": cap_kw}, limited=False, base=turn.pin("base", lambda: record), steady=True, turn=turn
         )
+        if turn.owed:
+            return
         echoed = (simulated.get("overrides") or {}).get("power_cap_kw")
         if "error" in simulated or echoed != cap_kw:
             # Failed what-if: retry tomorrow, keep last verdict. (A
@@ -9685,6 +9688,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         whose steady figure (#2257) ``price_tiles.take`` holds to its own
         clock. ``async_simulate``'s background path (``limited=False``, #1753),
         and only when the solve's one background what-if is free (D9-s1-02).
+        On a slow machine a few times a day, one solve per interval (``price_tiles.due``).
         """
         if not getattr(self, "_ctx", self)._config.price_tiles_enabled:
             # Gate off means gone: stale what-if money left published
@@ -9692,18 +9696,24 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             price_tiles.book(self).clear()
             return
         specs = price_tiles.specs(record.config, record.params.max_electrical_power)
-        if not solve_gate.admit_background(solve_gate.gate_for(self)) or (
-                spec := price_tiles.take(price_tiles.rotation(self), specs, dt_util.now())) is None:
+        gate, turns = solve_gate.gate_for(self), price_tiles.rotation(self)
+        if gate.background_taken or (spec := price_tiles.due(
+                turns, price_tiles.book(self), specs, gate.asked, dt_util.now(), solve_gate.under_way(gate), functools.partial(solve_gate.held_back, gate),
+        ) if gate.slow else price_tiles.take(turns, specs, dt_util.now())) is None or (
+                turn := await solve_gate.admit_background(gate, spec[0], price_tiles.solves(spec[0]))) is None:
             return
-        name, overrides = spec
+        name, overrides = turn.pin("spec", lambda: spec)
+        base = turn.pin("base", lambda: price_tiles.tile_base(record, overrides))
         try:
             answer = await self.async_simulate(
-                dict(overrides), limited=False, base=price_tiles.tile_base(record, overrides), steady="power_cap_kw" in overrides
+                dict(overrides), limited=False, base=base, steady="power_cap_kw" in overrides, turn=turn
             )
         except Exception as err:  # noqa: BLE001 - tiles are decoration
             _LOGGER.debug("Price tile %s failed: %s", name, err)
             return
-        # An error answer carries no figure, so the tile records nothing.
+        # An error answer carries no figure, so the tile records nothing; nor does one with a solve to go.
+        if turn.owed:
+            return
         price_tiles.record(price_tiles.book(self), name, overrides, answer, dt_util.now())
 
     def _insight_view(self) -> Insight:
@@ -9725,7 +9735,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "monthly_report": (
                 reports[max(reports)] if reports else None
             ),
-            "price_tiles": price_tiles.published(price_tiles.book(self), dt_util.now().date()),
+            "price_tiles": price_tiles.view(price_tiles.book(self), dt_util.now(), functools.partial(
+                solve_gate.tile_status, solve_gate.gate_for(self), _ctx_of(self)._config.price_tiles_enabled)),
             "last_diagnosis": self._last_diagnosis,
         }
 
@@ -10082,6 +10093,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         limited: bool = True,
         base: SolveRecord | None = None,
         steady: bool = False,
+        turn: solve_gate.Turn | None = None,
     ) -> dict[str, Any]:
         """Price a hypothetical comfort choice against the current forecast.
 
@@ -10106,6 +10118,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ``steady`` adds the steady-state monthly figure (#2257): two more
         solves, off the loop and outside the #783 streak, never a seed and
         never the plan (``whatif.steady_pair``).
+
+        ``turn`` is a background caller's (``solve_gate.Turn``): its solves run
+        through it, on the inputs it read first, and where one is left for a
+        later interval (``turn.owed``) the answer is not to be used.
         """
         held = whatif.state_for(self)
         if limited and (kept := whatif.limited_answer(held, dt_util.now())) is not None:
@@ -10114,8 +10130,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             if not admitted:  # D9-s1-03: a newer ask overtook this one while it waited
                 return {**held.answer, "rate_limited": True}
             ctx = getattr(self, "_ctx", self)
-            now = dt_util.now()
-            result = self._optimization_result
+            part = turn or solve_gate.Turn()
+            now = part.pin("now", dt_util.now)
+            result = part.pin("result", lambda: self._optimization_result)
             if result is None:
                 return {"error": "no_plan", "rate_limited": False}
 
@@ -10123,7 +10140,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # solve's anchor and its arrays must not straddle a quarter
             # boundary, or its predicted_cost stops being comparable to the
             # plan it is differenced against below.
-            horizon = self._forecast_arrays(now)
+            horizon = part.pin("horizon", lambda: self._forecast_arrays(now))
             if not horizon.has_min_prices():
                 return {"error": "no_prices", "rate_limited": False}
 
@@ -10134,7 +10151,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 config, params, state = base.config, base.params, base.inputs.state
             # One snap for slot stamps, live inputs, and the shadow solve (#463, #4479).
             solve_at = plan_step_start(now)
-            snap = _capture_whatif(self, horizon)
+            snap = part.pin("snapshot", lambda: _capture_whatif(self, horizon))
 
             def _scratch(asked: Mapping[str, Any], held_start: bool = False) -> tuple[HeatPumpOptimizer, SolveInputs, float]:
                 return self._whatif_solve(asked, config, params, state, horizon, solve_at, held_start, snapshot=snap)
@@ -10146,7 +10163,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             if limited:  # the slot is spent when a solve starts (#1448, #1753)
                 held.last_at = now
             try:
-                simulated = await _await_optimize(self.hass, scratch, inputs)
+                if part.paced and not steady:  # a degree tile: the thermostat's side alone
+                    held_delta = await _await_off_loop(self.hass, whatif.reference_cost, scratch, inputs) - result.baseline_cost
+                    return {"monthly_held_cost_delta": round(price_tiles.per_month(held_delta, snap.horizon_hours), 2)}
+                simulated = await part.run(lambda: _await_optimize(self.hass, scratch, inputs))
                 # A schedule change is priced by the thermostat's day energy on both
                 # sides, at this instant on these arrays; anything else by the pair.
                 days = whatif.schedule_days(*await _await_off_loop(self.hass, whatif.reference_days, _scratch({})[:2], (scratch, inputs))) if steady else None  # D9-s1-04
@@ -10155,7 +10175,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 return {"error": str(err), "rate_limited": False}
 
             async def _held_solve(job: tuple[HeatPumpOptimizer, SolveInputs]) -> Any:
-                return await _await_off_loop(self.hass, optimize_in_process, *job)
+                return await part.run(lambda: _await_off_loop(self.hass, optimize_in_process, *job))
 
             horizon_hours, dt_hours = snap.horizon_hours, snap.dt_hours
             pair = await whatif.steady_pair(

@@ -2504,6 +2504,10 @@
       "title": "Taajuusohjaus pysäytetty",
       "description": "Entiteetin {entity} ilmoittama kompressorin taajuus poikkesi toistuvasti komennetusta arvosta, joten taajuusohjaus palasi tarkkailutilaan eikä enempää kirjoituksia tehdä. Tämä tarkoittaa yleensä, että väärä rekisteri tai entiteetti on määritetty tai pumppu on suojatilassa, joka ohittaa ulkoiset komennot. Tarkista entiteetti ja ota se uudelleen käyttöön vaihtamalla taajuustila arvoon Tarkkaile, tallentamalla ja vaihtamalla takaisin arvoon Ohjaus."
     },
+    "no_plan_after_start": {
+      "title": "Ei lämmityssuunnitelmaa {minutes} minuuttia käynnistyksen jälkeen",
+      "description": "{name} ei ole saanut ensimmäistä suunnitelmaansa valmiiksi {minutes} minuutissa käynnistyksestä, joten lämpöpumppu noudattaa omaa lämmityskäyräänsä. Hitaalla laitteella ensimmäinen laskenta voi kestää näin kauan; silloin mikään ei ole vialla. Uudelleenkäynnistys tai muutettu asetus aloittaa sen alusta. Jos ilmoitus ei poistu, etsi lokista optimointivirhettä. Se poistuu itsestään, kun ensimmäinen suunnitelma on valmis."
+    },
     "solve_failures": {
       "title": "Optimointi epäonnistuu jatkuvasti; suunnitelma vanhenee",
       "description": "Viimeiset {count} optimointiajoa epäonnistuivat, joten integraatio näyttää — ja vielä äskettäin toimi — ajalla {last_success} lasketun suunnitelman mukaan. Kun suunnitelma on vanhempi kuin muutama päivitysväli, lämpöpumppu luovutetaan takaisin omalle lämmityskäyrälleen sen sijaan, että sitä ajettaisiin vanhentuneen aikataulun mukaan. Tavallisia syitä ovat menetetty hinta- tai sääyhteys tai virhe lokissa itse ratkaisimesta. Tämä ilmoitus poistuu seuraavan onnistuneen optimoinnin yhteydessä."

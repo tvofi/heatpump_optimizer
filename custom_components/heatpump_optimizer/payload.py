@@ -380,6 +380,8 @@ class PriceTile(TypedDict, total=False):
     horizon_days: int
     min_room_temperature: float | None
     computed_at: str
+    #: On a slow machine only: ``calculating``, ``paced``, or why no new figure comes (``solve_gate.tile_status``).
+    status: str
 
 
 class FreqMapBucket(TypedDict):

@@ -102743,10 +102743,11 @@ R.check(
 )
 _sg_b = solve_gate.SolveGate()
 solve_gate.begin_solve(_sg_b)
-_sg_bg = [solve_gate.admit_background(_sg_b), solve_gate.admit_background(_sg_b)]
+_sg_admit = lambda: _r9f13_aio.run(solve_gate.admit_background(_sg_b, "t")) is not None  # noqa: E731
+_sg_bg = [_sg_admit(), _sg_admit()]
 solve_gate.end_solve(_sg_b, "")
 solve_gate.begin_solve(_sg_b)
-_sg_bg.append(solve_gate.admit_background(_sg_b))
+_sg_bg.append(_sg_admit())
 R.check(
     "D9-s1-02: one background what-if per main solve -- the second is denied, and the next "
     "solve opens a fresh budget",
