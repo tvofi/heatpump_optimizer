@@ -124,6 +124,11 @@
     "old": "    return tuple(own_figures(config, zone, None, ()) for zone in config.zones)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/zone_solver.py:binding_room RETURN_DEL ad708638": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return np.concatenate([air[group[:1], 0], air[group, steps + 1]]), floors[group, steps]",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/zone_solver.py:stored_heat_kwh RETURN_DEL 5da28076": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return total",
