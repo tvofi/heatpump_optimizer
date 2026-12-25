@@ -1426,6 +1426,14 @@ def ablation(jobs: int) -> dict[str, dict[str, dict]]:
     return {k: {i: score.delta({**flat, **done[cases.BASE, k]}, {**flat, **done[i, k]}) for i in ids[k]} for k in ids}
 
 
+def flat_walk() -> None:
+    """``vector._walk`` stands in for ``ast.walk`` in a measurement: the same nodes in the same order."""
+    bad = [p.name for p in sorted((ROOT / "custom_components" / "heatpump_optimizer").glob("*.py"))
+           for tree in [ast.parse(p.read_text())]
+           if [id(n) for n in vector._walk(tree)] != [id(n) for n in vector.STDLIB_WALK(tree)]]
+    R.check("the flat walk yields ast.walk's nodes, in its order, over every module", not bad, f"{bad[:5]}")
+
+
 def counter_switches() -> None:
     """C26 to C29 are on before anything sets them, and ``ARCHSCORE_ABLATE`` turns off the one it names."""
     from archscore import counters
@@ -2326,6 +2334,7 @@ def main() -> int:
     override_corpus()
     boundary_corpus()
     private_global_corpus()
+    flat_walk()
     counter_switches()
     footprint_methods()
     annotated_clones()
