@@ -80,3 +80,5 @@
 04:49:16 time limit custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND under tests/features_dhw.py
 04:54:16 time limit custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND under tests/edge.py
 04:58:02 unchanged tests/features_plan.py: rc=0 failed=0 889s
+04:58:26 harmless comment under tests/features_plan.py: LIVES 903s
+04:59:16 time limit custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND under tests/validate.py
