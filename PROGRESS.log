@@ -3,3 +3,4 @@
 1798170275 CKPT comms initialised; starting checkout at 56c57cc7 and main merge snapshot 7aed8ba12a30
 1798170493 CKPT venv-ci setup and tests/features_model.py started detached snapshot b1b8191b1522
 1798170606 CKPT features_model.py still running; setup rc=0 snapshot 9503af2dc8ef
+1798170699 CKPT RESULT published and read back: 5f9f9761 PASS snapshot 20c9471de3f5
