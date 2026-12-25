@@ -183,3 +183,4 @@
 1798226327 HB waits for done-selftests
 1798226599 HB waits for done-selftests
 1798226797 CKPT selftest step ci-predictor rc=0 snapshot 30d33208d323
+1798226804 CKPT selftest step local-alert-lister rc=0 snapshot 33d3a93d5e95
