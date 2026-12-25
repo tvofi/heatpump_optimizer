@@ -6,3 +6,4 @@
 1798163399 CKPT pinfast run still going; STOP withdrawn per NOTE, publishing when done snapshot 2d935ce3d00c
 1798163574 HB alive
 1798163579 DONE finished: result is final
+1798163583 CKPT DONE: ciproxy/pinfast-bases-5ea352d5 published, VERDICT PASS (0 sites, 37 drivers, head 5ea352d5) snapshot a081a00da67c
