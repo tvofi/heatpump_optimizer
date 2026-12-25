@@ -35,3 +35,23 @@
 04:06:05 unchanged tests/edge.py: rc=0 failed=0 42s traced
 04:06:49 unchanged tests/backtest.py: rc=0 failed=0 145s traced
 04:07:46 unchanged tests/finite_boundary.py: rc=0 failed=0 201s traced
+04:07:58 unchanged tests/features_inputs.py: rc=0 failed=0 69s traced
+04:08:05 unchanged tests/features_model.py: rc=0 failed=0 220s traced
+04:08:06 unchanged tests/features_surface.py: rc=0 failed=0 121s traced
+04:08:15 unchanged tests/block_duty.py: rc=0 failed=0 17s traced
+04:08:17 unchanged tests/validate.py: rc=0 failed=0 32s traced
+04:08:26 unchanged tests/guard_pins.py: rc=0 failed=0 21s traced
+04:08:32 unchanged tests/assistant.py: rc=0 failed=0 5s traced
+04:08:34 unchanged tests/manual_plan.py: rc=0 failed=0 19s traced
+04:08:36 unchanged tests/deployment_shape.py: rc=0 failed=0 4s traced
+04:08:37 unchanged tests/debug_collect.py: rc=0 failed=0 3s traced
+04:08:39 unchanged tests/features_cycle.py: rc=0 failed=0 1s traced
+04:08:39 unchanged tests/plan_view.py: rc=0 failed=0 3s traced
+04:08:39 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
+04:08:40 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
+04:08:40 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
+04:09:12 unchanged tests/typing_ruler.py: rc=0 failed=0 32s traced
+04:09:43 unchanged tests/features_dhw.py: rc=0 failed=0 86s traced
+04:09:43 unchanged tests/features_actuation.py: rc=0 failed=0 99s traced
+04:09:47 harmless comment under tests/plan_view.py: LIVES 3s
+04:09:47 crash only custom_components/heatpump_optimizer/optimizer.py:411 GUARD_OFF under tests/plan_view.py: IndexError: too many indices for array: array is 0-dimensional, but 1 were indexed
