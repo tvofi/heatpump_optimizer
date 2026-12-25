@@ -177,3 +177,4 @@
 1798226153 CKPT selftest step sweep-driver rc=0 snapshot 905895c3d693
 1798226260 CKPT selftest step gantt-and-verdict-audit rc=0 snapshot dd4d87bf424c
 1798226266 CKPT selftest step survivor-list rc=0 snapshot 2f6d84bdbe1b
+1798226273 CKPT selftest step mutant-router rc=0 snapshot 2b332ac516de
