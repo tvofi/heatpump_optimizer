@@ -3,3 +3,4 @@
 1798242550 HB waits for done-d2drift
 1798242823 HB waits for done-d2drift
 1798242899 HB waits for never-d2drift
+1798242986 DONE blocked: result commit not pushed (auto mode denied the step); local result in d2drift
