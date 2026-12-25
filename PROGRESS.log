@@ -20,3 +20,4 @@
 1798190499 CKPT batch D1: jobs 1 and 2 published (FAIL recorded); extra and job 3 running snapshot 782b05ffe639
 1798190778 CKPT batch D1 still running (extra/job3) snapshot f207a2052087
 1798191056 CKPT batch D1 still running (extra/job3) snapshot 9fe19e7b6ac5
+1798191198 CKPT batch D1 still running (extra/job3) snapshot ff8cd10df193
