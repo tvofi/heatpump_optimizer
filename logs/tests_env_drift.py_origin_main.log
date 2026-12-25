@@ -1,0 +1,1 @@
+skip: run.sh runs this only under GOLDEN_MODE=strict; drift mode runs env_drift --all instead

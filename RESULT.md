@@ -14,5 +14,6 @@ tests/layout.py|0|17
 tests/deployment_shape.py|0|5
 tests/env_drift.py --all origin/main|0|395
 tests/golden.py|skip|0
+tests/env_drift.py origin/main|skip|0
 
 
