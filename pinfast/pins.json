@@ -13,5 +13,10 @@
     "killed_by": "tests/guard_pins.py",
     "old": "            if start + int(i) not in unreachable:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=6."
+  },
+  "custom_components/heatpump_optimizer/dhw_charges.py:walk_to_shortfall RETURN_DEL da9e8e97": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }
