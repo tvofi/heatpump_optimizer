@@ -68,7 +68,8 @@ Plans of the arm without the item are costed on one judge, the v11.1.0 model. Nu
 - **103 UNPROVEN:** 58 wait for the zone-group setup flow; 21 only change a drawing or a label; the rest are one unexplained constant and small speed measures with no number of their own. Command for one of these: take it out in a copy, then `python3 tools/bench.py run --tree <copy> --out x.json --jobs 1 --repeat 3` and `python3 tools/bench.py compare --a base.json --b x.json --null base2.json`.
 - The facts in `table.tsv` (what a row serves, its reason, what happens without it) were read by helper seats. I read the zone, valve and step code myself and checked the measured rows; the others I checked by their summary only.
 - The CPU factors of item 1 were taken with another job on the box. The CPU of items 4 and 10 is the median of four or more interleaved runs, two of the four houses shown.
-- No removal group ran the full gate, `entities`, `golden` or `structure` to the end; the plans were compared on the bench instead.
+- No removal group ran the full gate, `entities` or `golden` to the end; the plans were compared on the bench instead.
+- `tests/structure.py` refuses G1 and G3 as the patches stand. Each leaves one unused function (`fully_metered`, the scalar `wood_share`) to delete with it. G1 also raises `seam_cut_total` from 404 to 405: its fixer must win that one back. G2 passes. Types were checked with a newer mypy than the pinned one: G1 adds 4 errors and clears 2, G3 adds 4.
 - The bench has no house with a real holiday calendar, so `away` is judged from its code and callers.
 - The pull requests in this range state almost no measured gain: of 83 commit rows only structure counts and one call ratio carry a number.
 
