@@ -1379,10 +1379,9 @@ def _r12_expired(second, hour, programme=False):
 
 
 _r12_table(
-    "R12: at its bound a boost whose tank made no new peak of 0.1 K for an hour stopped climbing, else ran out of time",
+    "R12: at its bound a boost whose tank climbed no more than 1.0 K within the hour stopped, else ran out of time",
     _r12_expired,
-    ((50.15, 11.5), _R12_KEY + "bound"), ((50.0 + 0.1 - 1e-9, 11.5), _R12_KEY + "bound"),
-    ((50.05, 11.5), _R12_KEY + "stopped"), ((53.0, 11.0), _R12_KEY + "stopped"),
+    ((51.1, 11.5), _R12_KEY + "bound"), ((51.0, 11.5), _R12_KEY + "stopped"), ((53.0, 11.0), _R12_KEY + "stopped"),
     ((53.0, 11.0 + 1 / 60), _R12_KEY + "bound"), ((53.0, 11.5, True), _R12_KEY + "bound"),
 )
 
@@ -1850,10 +1849,10 @@ _r12_table("R12: only a combi store with the slab past the valve is unvalved on 
 
 
 def _r12_stall(plant, minutes):
-    """(held, duty, followed, notice, hours it names) ``minutes`` after the last new peak."""
+    """(held, duty, followed, notice, hours it names) ``minutes`` after the last climb."""
     rig = _r12_piped(plant, f"r12_stall_{plant}_{minutes}").start(50.0)
-    rig.at(0.5, 51.0)
-    rig.at(0.5 + minutes / 60.0, 51.0)
+    rig.at(0.5, 52.0)
+    rig.at(0.5 + minutes / 60.0, 52.0)
     found = [i[2] for i in getattr(rig.hass, "issues", []) if i[1] == "dhw_legionella_unreachable"]
     said = (found[0]["translation_key"], found[0]["translation_placeholders"]) if found else (None, {})
     return (rig.guard.holding, rig.guard.cycle_duty, rig.guard.boost_active, said[0], said[1].get("hours"),
@@ -1904,10 +1903,10 @@ def _r12_ended(plant, how):
     config = {_DH_ENTITY: _DH_SWITCH} if how == "programme_off" else {}
     rig = _r12_piped(plant, f"r12_end_{plant}_{how}", config=config).start(50.0)
     if how == "bound":
-        for hour in range(1, 12):
-            rig.at(hour - 0.1, 50.0 + hour * 0.5)
-        rig.at(11.5, 56.0)
-        rig.at(12.01, 56.5)
+        # A draw every hour and 2 K won back: still climbing at the bound, short of the target.
+        for half in range(1, 24):
+            rig.at(half / 2.0, 52.0 if half % 2 else 50.0)
+        rig.at(12.01, 52.0)
     elif how == "reached":
         _asyncio.run(rig.guard.async_track(59.0))
         rig.at(0.5, 59.0)
@@ -2263,15 +2262,16 @@ def _r12_tops_out(name, draw=0.0, saw=None):
 
 
 _r12_table(
-    "R12: unvalved, a store that tops out at 52 °C is given up in one try within 6 h, a draw or a sawtooth or not",
+    "R12: unvalved, a store that tops out at 52 °C is given up in one try within 6 h, a draw in it or not",
     _r12_tops_out,
     (("cap_draw", 9.0), (False, _R12_KEY + "slab", 1, True)),
-    (("cap_triangle", 0.0, lambda n: round(52.0 - 0.2 * min(n, 30 - n), 2)), (False, _R12_KEY + "slab", 1, True)),
 )
 _r12_table(
-    "R12: sharp drops that repeat read as draws, so the cycle is held to its bound and says so",
-    lambda: _r12_closed("slab", "cap_drop", cap=52.0, saw=lambda n: round(49.0 + 0.1 * (n or 30), 2), reason=_DH_LEG),
-    ((), (False, _R12_KEY + "bound", 1, 720)),
+    "R12: a store that rises again and again by more than a degree is held to its bound and says so",
+    lambda name, saw: _r12_closed("slab", name, cap=52.0, saw=saw, reason=_DH_LEG),
+    *(((name, saw), (False, _R12_KEY + "bound", 1, 720)) for name, saw in (
+        ("cap_triangle", lambda n: round(52.0 - 0.2 * min(n, 30 - n), 2)),
+        ("cap_drop", lambda n: round(49.0 + 0.1 * (n or 30), 2)))),
 )
 
 
@@ -2283,45 +2283,37 @@ def _r12_fed(*readings):
     return cycle
 
 
-def _r12_stalled(*readings):
-    return _r12_fed(*readings).stalled()
+def _r12_ever_stalled(*readings):
+    """Whether the cycle read as stalled after any of the readings."""
+    cycle, said = _r12_fed(), []
+    for minute, temp in readings:
+        cycle.note_peak(temp, _R12_T0 + timedelta(minutes=minute))
+        said.append(cycle.stalled())
+    return any(said)
 
 
-def _r12_ramp(start, low, high, steps):
-    """``low`` to ``high`` from minute ``start`` in 0.1 K steps a minute, ``steps`` of them."""
-    return tuple((start + i, round(low + 0.1 * i, 1)) for i in range(steps + 1))
+def _r12_ramp(rate, hours=5):
+    """A climb of ``rate`` K/h from 50 °C, read at each 0.1 K."""
+    return tuple((6.0 * i / rate, round(50.0 + 0.1 * i, 1)) for i in range(round(10 * rate * hours) + 1))
 
 
 _r12_table(
-    "R12: a climb back of 1.5 K is left out of the stall clock, one of 1.4 K is not",
-    _r12_stalled,
-    (((0, 50.0), (30, 48.5), (60, 50.0)), False),
-    (((0, 50.0), (30, 48.6), (60, 50.0)), True),
-)
-_r12_table(
-    "R12: a climb back in 0.1 K steps is left out whole",
-    lambda last: _r12_stalled((0, 50.0), *_r12_ramp(1, 48.0, 50.0, 20), (50, 50.0), (last, 50.0)),
-    ((79,), False), ((80,), True),
-)
-_r12_table(
-    "R12: a sensor flickering 1.0 K for an hour is still flat",
-    lambda last: _r12_stalled(*((m, 50.0 - m % 2) for m in range(last + 1))),
-    ((59,), False), ((60,), True),
-)
-_r12_table(
-    "R12: a second draw within a recovery leaves both climbs out",
-    lambda last: _r12_stalled((0, 50.0), (10, 45.0), (30, 47.0), (31, 45.0), (51, 47.0), (last, 47.0)),
-    ((99,), False), ((100,), True),
-)
-_r12_table(
-    "R12: a silence of more than an hour restarts the stall clock, one of an hour does not",
-    _r12_stalled,
+    "R12: stalled is no reading more than 1.0 K above the lowest since the last climb for an hour",
+    _r12_ever_stalled,
+    (((0, 50.0), (30, 51.0), (60, 51.0)), True),
+    (((0, 50.0), (30, 51.1), (60, 51.1)), False),
+    (((0, 50.0), (10, 45.0), (30, 46.0), (60, 46.0)), True),
+    (((0, 50.0), (10, 45.0), (30, 46.1), (60, 46.1)), False),
+    (_r12_ramp(1.1), False),
+    (_r12_ramp(0.9), True),
+    (tuple((m, 50.0 - m % 2) for m in range(60)), False),
+    (tuple((m, 50.0 - m % 2) for m in range(61)), True),
     (((0, 50.0), (60, 50.0)), True),
     (((0, 50.0), (60 + 1 / 60, 50.0)), False),
 )
 _r12_table(
     "R12: with no reading there is no stall",
-    _r12_stalled,
+    _r12_ever_stalled,
     ((), False), (((90, None),), False),
 )
 _r12_table(
@@ -2336,24 +2328,7 @@ _r12_table(
 )
 
 
-# --- R12: the stall clock's edges, and whose OFF an unload's is ----------------
-_r12_table(
-    "R12: a second reading at the low does not move the start of the climb out of it",
-    lambda last: _r12_stalled((0, 50.0), (10, 45.0), (30, 45.0), (50, 47.0), (last, 47.0)),
-    ((99,), False), ((100,), True),
-)
-_r12_table(
-    "R12: a drop of exactly 1.5 K from a partial climb is a new draw",
-    lambda last: _r12_stalled((0, 50.0), (10, 45.0), (20, 47.0), (30, 47.0 - 1.5 + 1e-9), (50, 47.1), (last, 47.1)),
-    ((90,), True),
-)
-_r12_table(
-    "R12: a climb of exactly 1.5 K out of the low is left out",
-    lambda last: _r12_stalled((0, 50.0), (10, 45.0), (30, 45.0 + 1.5 - 1e-9), (last, 45.0 + 1.5 - 1e-9)),
-    ((79,), False), ((80,), True),
-)
-
-
+# --- R12: whose OFF an unload's is ---------------------------------------------
 def _r12_release(following, owned):
     """An unload's release: what is left of the programme having been seen on."""
     rig, guard = _r12_guard(**{_DH_ENTITY: _DH_SWITCH})

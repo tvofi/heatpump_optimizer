@@ -11,13 +11,11 @@ from typing import Any, NamedTuple
 
 from .drift import utc_elapsed_seconds
 
-#: A held cycle whose tank has made no new peak this long is stalled, minutes;
-#: a peak is new when it is this much above the last.
+#: A held cycle whose tank has not climbed this long is stalled, minutes. A
+#: climb is more than one step of a sensor that shows whole degrees; at a slower
+#: pace the twelve hours of a cycle would add less than twelve degrees.
 STALL_MINUTES = 60
-STALL_RISE_K = 0.1
-#: A drop below the last high, or a climb out of it, this large is a draw and
-#: its recovery, kelvin: above the flicker of a sensor that shows whole degrees.
-STALL_DRAW_K = 1.5
+CLIMB_K = 1.0
 
 
 class RunningCycle:
@@ -27,14 +25,9 @@ class RunningCycle:
                  programme_off: bool = False) -> None:
         self.started = started
         self.peak: float | None = None
-        #: The newest new peak, and when it was made.
-        self._mark: float | None = None
-        self.peak_at = now
-        #: The lowest reading since the last high, that high and its time, and
-        #: the seconds since the peak the tank spent climbing back.
-        self._low = self._high = 0.0
-        self._high_at = now
-        self._climbed_s = 0.0
+        #: The lowest reading since the tank last climbed, and when it did.
+        self._low = 0.0
+        self.climbed_at = now
         #: When the tank was last read.
         self.read_at: datetime | None = None
         #: The configured programme switch read ON, and then OFF by itself.
@@ -42,28 +35,23 @@ class RunningCycle:
         self.programme_went_off = programme_off
 
     def note_peak(self, tank_c: float | None, now: datetime) -> None:
-        """Keep the highest reading and when it last climbed.
+        """Keep the highest reading and when the tank last climbed.
 
-        A climb out of a draw is no stall, though it stays below the old peak:
-        its time is not counted. Nor is a silence as long as the stall itself.
+        A climb counts from the lowest reading, so a tank coming back from a
+        draw climbs. After a silence as long as the stall, the count starts over.
         """
         if tank_c is None:
             return
         tank_c = float(tank_c)
-        if self.read_at is not None and utc_elapsed_seconds(now, self.read_at) > STALL_MINUTES * 60.0:
-            self.peak_at, self._climbed_s = now, 0.0
+        if self._silent(now) or tank_c > self._low + CLIMB_K + 1e-9:
+            self._low, self.climbed_at = tank_c, now
+        self._low = min(self._low, tank_c)
         self.read_at = now
         self.peak = tank_c if self.peak is None else max(self.peak, tank_c)
-        if self._mark is None or tank_c >= self._mark + STALL_RISE_K - 1e-9:
-            self._mark = self._low = self._high = tank_c
-            self.peak_at = self._high_at = now
-            self._climbed_s = 0.0
-        elif tank_c < self._low or tank_c <= self._high - STALL_DRAW_K + 1e-9:
-            self._low = self._high = tank_c
-            self._high_at = now
-        elif tank_c >= max(self._low + STALL_DRAW_K, self._high + STALL_RISE_K) - 1e-9:
-            self._climbed_s += utc_elapsed_seconds(now, self._high_at or now)
-            self._high, self._high_at = tank_c, now
+
+    def _silent(self, now: datetime) -> bool:
+        """No reading within the last ``STALL_MINUTES``."""
+        return self.read_at is None or utc_elapsed_seconds(now, self.read_at) > STALL_MINUTES * 60.0
 
     def note_programme(self, observed: bool | None) -> None:
         """The programme switch as read this cycle."""
@@ -71,9 +59,8 @@ class RunningCycle:
         self.programme_went_off = self.programme_went_off or (self.programme_was_on and observed is False)
 
     def flat(self, now: datetime) -> bool:
-        """No new peak for ``STALL_MINUTES``, a climb back towards it left out."""
-        return (self.peak_at is not None
-                and utc_elapsed_seconds(now, self.peak_at) - self._climbed_s >= STALL_MINUTES * 60.0)
+        """No climb for ``STALL_MINUTES``."""
+        return self.climbed_at is not None and utc_elapsed_seconds(now, self.climbed_at) >= STALL_MINUTES * 60.0
 
     def stalled(self) -> bool:
         """The readings show the stall; a silent probe says nothing of the store."""
@@ -92,8 +79,7 @@ class RunningCycle:
         if not over:
             return "moved"
         if not self.stalled():
-            silent = self.read_at is None or utc_elapsed_seconds(now, self.read_at) > STALL_MINUTES * 60.0
-            return None if silent else "bound"
+            return None if self._silent(now) else "bound"
         return "slab" if unvalved else "stopped"
 
 
