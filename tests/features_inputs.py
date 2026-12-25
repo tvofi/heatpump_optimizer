@@ -6495,20 +6495,24 @@ R.check("an attempt alone ahead is re-anchored; the completion behind the clock 
         _sb_g.attempt == _SB_T0 and _sb_g.last == _SB_T0 - timedelta(days=10) and _sb_g.seen[-1] == 168.0,
         f"{_sb_g.attempt} {_sb_g.last} {_sb_g.seen[-1]}")
 
-def _sb_short(probe):
-    """What a commanded boost that closed short records."""
+def _sb_short(probe, below=None, said=None):
+    """What a commanded boost that closed short records; ``below`` the target sets its peak, else 50.0."""
     _wp_dt.freeze(_SB_T0)
     extra = {_in_const.CONF_DHW_TEMP_ENTITY: "sensor.tank"} if probe else {}
     c = _t2_coord(**{_in_const.CONF_DHW_TANK_VOLUME: 180.0}, **extra)
     c._thermal_params.dhw_legionella_enabled = True
     g = c._legionella
-    g.boost_active, g.boost_started, g.boost_peak = True, _SB_T0 - timedelta(hours=1), 50.0
+    target = float(c._thermal_params.dhw_legionella_temp)
+    peak = 50.0 if below is None else None if below == "unread" else target - below
+    g.boost_active, g.boost_started, g.boost_peak = True, _SB_T0 - timedelta(hours=1), peak
     told, log = [], logging.getLogger(type(g).__module__)
     handler = logging.Handler()
     handler.emit = told.append
     log.addHandler(handler)
     try:
         _sb_asyncio.run(g.async_track_cycle(None))
+        if said is not None:
+            said.extend(r.getMessage() for r in told if r.levelno >= logging.WARNING)
         return g.attempt, g.attempt_peak, sum(r.levelno >= logging.WARNING for r in told)
     finally:
         log.removeHandler(handler)
@@ -6519,5 +6523,11 @@ def _sb_short(probe):
 _sb_got = [_sb_short(True), _sb_short(False)]
 R.check("a boost closed short is an attempt at now, told once, with its peak only where a probe read it",
         _sb_got == [(_SB_T0, 50.0, 1), (_SB_T0, None, 1)], str(_sb_got))
+_sb_why = []
+for _sb_below in ("unread", 1.0, 1.5):
+    _sb_short(True, _sb_below, _sb_why)
+R.check("a probe's close says why: unread, at temperature within 1 K of the target, else short of it",
+        [next((w for w in ("no usable tank reading", "could not be confirmed", "not being disinfected") if w in m), m)
+         for m in _sb_why] == ["no usable tank reading", "could not be confirmed", "not being disinfected"], str(_sb_why))
 
 sys.exit(R.close("FEATURE CHECKS (inputs)"))
