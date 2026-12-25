@@ -64,9 +64,19 @@
     "old": "            if not bool(np.any(pinned)) and not coil_replan and not shared:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
   },
+  "custom_components/heatpump_optimizer/sysid.py:<module> CONST ccfa06b6": {
+    "killed_by": "tests/features_model.py",
+    "old": "UNMETERED_WEIGHT_CAP = 0.5",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`UNMETERED_WEIGHT_CAP = 1.0`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/sysid.py:_fit_waits GUARD_OFF c0e36203": {
     "killed_by": "tests/guard_pins.py",
     "old": "    if days is None or not 0.0 <= days < cfg.min_days_between_runs:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=16."
+  },
+  "custom_components/heatpump_optimizer/sysid.py:adoption_decision CLAMP_DROP e7214309": {
+    "killed_by": "tests/features_model.py",
+    "old": "        weight if result.heat_metered else min(weight, UNMETERED_WEIGHT_CAP),",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`weight if result.heat_metered else (weight),`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
   }
 }

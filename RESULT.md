@@ -4,10 +4,10 @@ head=5ea352d5243b89cec7eb167b090b9b2e8453c80e
 main=459a8346896673f7eb0c73476d1fce1da76ff1b0
 shard=1/7
 state=partial
-written=14
+written=16
 survivors=0
 
-21 site(s): 16 killed, 5 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 9 min on 4 workers.
+21 site(s): 18 killed, 3 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 9 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/accuracy.py:807 CMP_BOUND -- killed by tests/features_model.py: ... the accuracy pairing takes up to the longer of 2 h and 1.25 intervals, and no re-run minutes later
 pinned   custom_components/heatpump_optimizer/accuracy.py:807 CMP_BOUND -- killed by tests/features_model.py: ... the accuracy pairing takes up to the longer of 2 h and 1.25 intervals, and no re-run minutes later
@@ -24,12 +24,12 @@ pinned   custom_components/heatpump_optimizer/fabric_learning.py:404 CLAMP_DROP 
 pinned   custom_components/heatpump_optimizer/fabric_learning.py:414 CLAMP_DROP -- killed by tests/features_model.py: an armed fit is seeded with the learned free heat and heat loss after a restart, in either load order (#4456)
 pinned   custom_components/heatpump_optimizer/flow_lift.py:269 GUARD_OFF -- killed by tests/features_model.py: CouplingShare.advance_wood: a rate within COUPLING_ANCHOR_MAX_H, None on the first reading, past the horizon, or on a missing reading; the h
 pinned   custom_components/heatpump_optimizer/optimizer.py:4334 GUARD_OFF -- killed by tests/guard_pins.py: R11-D3-PINS-solver 3652dbb5 space at headroom tolerance edge is pinned; R11-D3-PINS-solver b1926550 1e-6 kW hot water is not contention
+pinned   custom_components/heatpump_optimizer/sysid.py:1300 CONST -- killed by tests/features_model.py: D7-s2-01: a night whose heat was not metered is adopted at a weight of at most 0.5; null control, a metered one at 1.0, and a wide interval'
+pinned   custom_components/heatpump_optimizer/sysid.py:1350 CLAMP_DROP -- killed by tests/features_model.py: D7-s2-01: a night whose heat was not metered is adopted at a weight of at most 0.5; null control, a metered one at 1.0, and a wide interval'
 pinned   custom_components/heatpump_optimizer/sysid.py:1486 GUARD_OFF -- killed by tests/guard_pins.py: R11-D3-PINS-sysid b4f7503c one-state UA half-width main path (D3-wave-b4f7503c6959449d); R11-D3-PINS-sysid f6016f6a one-state UA half-width 
 OPEN custom_components/heatpump_optimizer/duty_switch.py:802 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
 OPEN custom_components/heatpump_optimizer/fabric_learning.py:330 GUARD_OFF -- table's own verdict: killed by tests/features_model.py; crash: {'tests/features_model.py': "TypeError: 'NoneType' object is not subscriptable"}; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
-OPEN custom_components/heatpump_optimizer/sysid.py:1300 CONST -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 20 
-OPEN custom_components/heatpump_optimizer/sysid.py:1350 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
-OPEN custom_components/heatpump_optimizer/valve_store.py:167 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
+OPEN custom_components/heatpump_optimizer/valve_store.py:167 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 30 
 
-still running: custom_components/heatpump_optimizer/sysid.py:1300 CONST tests/features_model.py for 2 min; custom_components/heatpump_optimizer/sysid.py:1350 CLAMP_DROP tests/features_model.py for 2 min; custom_components/heatpump_optimizer/valve_store.py:167 GUARD_OFF tests/features_model.py for 2 min; custom_components/heatpump_optimizer/sysid.py:1300 CONST tests/block_duty.py for 0 min
+still running: custom_components/heatpump_optimizer/valve_store.py:167 GUARD_OFF tests/features_surface.py for 0 min; custom_components/heatpump_optimizer/valve_store.py:167 GUARD_OFF tests/features_inputs.py for 0 min; custom_components/heatpump_optimizer/valve_store.py:167 GUARD_OFF tests/manual_plan.py for 0 min; custom_components/heatpump_optimizer/valve_store.py:167 GUARD_OFF tests/config_flow_steps.py for 0 min
 VERDICT: INCOMPLETE
