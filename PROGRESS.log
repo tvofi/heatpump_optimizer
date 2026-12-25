@@ -21,3 +21,4 @@
 1798225958 CKPT two-zone split built as a spike (23 files, +243/-644, option off bit-equal, archscore admissible); acceptance harness of 3cd943a77b running on it, houses 0-2, starts 6 and 18, 24 h snapshot 32089a2979db
 1798225967 HB waits for done-acc
 1798226021 INBOX acked through 6
+1798226035 HB waits for done-acc
