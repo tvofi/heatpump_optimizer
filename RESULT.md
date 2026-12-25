@@ -77,7 +77,7 @@ expected scripts:
 069-Show-the-gantt-drift-reader-refusing-its-own-fixtures rc=0 seconds=0
 070-Show-the-plan-page-refusing-its-own-fixtures rc=0 seconds=1
 071-Show-the-dispatch-cap-refusing-its-own-fixtures rc=0 seconds=0
-072-Show-the-CI-priority-rule-and-the-train-pause-refusing-their-own-fixtu NOT RUN YET
+072-Show-the-CI-priority-rule-and-the-train-pause-refusing-their-own-fixtu rc=0 seconds=0
 073-Show-the-open-driver-refusing-its-own-fixtures NOT RUN YET
 074-Show-the-seat-generation-token-and-session-lock-refusing-their-own-fix NOT RUN YET
 075-Show-the-proof-watcher-refusing-its-own-fixtures NOT RUN YET
