@@ -5,3 +5,4 @@
 1798175289 CKPT part 2 still running; waiting on done-p2 snapshot 544ab605c8b2
 1798175308 HB alive
 1798175569 CKPT part 2 still running; waiting on done-p2 snapshot 3aeb594e3a39
+1798175619 CKPT part 2 published and read back: ciproxy/job-d12-cycle-0b8e18b7-p2 VERDICT PASS; starting part 3 snapshot 9bfc3b987e22
