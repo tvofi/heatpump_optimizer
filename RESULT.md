@@ -4,7 +4,7 @@ VERDICT: INCOMPLETE
 
 head=c93f434dcd28eb1648255c480ecb4f4058f163a7
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
-ran=68 planned=147
+ran=69 planned=147
 
 ## Commands (name rc seconds)
 class_ratchet rc=0 seconds=66
@@ -75,7 +75,7 @@ st060-Show-the-post-merge-record-line-refusing rc=0 seconds=0
 st061-Show-the-post-merge-bookkeeping-refusing rc=0 seconds=4
 st062-Show-the-roster-queue-runner-refusing-it rc=0 seconds=3
 st063-Show-the-owed-line-reader-refusing-a-sta rc=0 seconds=0
-st064-Show-the-topic-grammar-refusing-a-bare-n NOT RUN
+st064-Show-the-topic-grammar-refusing-a-bare-n rc=0 seconds=0
 st065-Show-the-detached-launcher-refusing-its NOT RUN
 st066-Show-the-delivery-row-writer-refusing-it NOT RUN
 st067-Show-the-failure-log-reader-refusing-its NOT RUN
