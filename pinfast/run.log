@@ -39,3 +39,21 @@
 03:17:43 unchanged tests/features_inputs.py: rc=0 failed=0 84s traced
 03:17:57 unchanged tests/block_duty.py: rc=0 failed=0 19s traced
 03:18:06 unchanged tests/validate.py: rc=0 failed=0 33s traced
+03:18:14 unchanged tests/features_model.py: rc=0 failed=0 229s traced
+03:18:18 unchanged tests/guard_pins.py: rc=0 failed=0 21s traced
+03:18:23 unchanged tests/assistant.py: rc=0 failed=0 5s traced
+03:18:27 unchanged tests/manual_plan.py: rc=0 failed=0 20s traced
+03:18:27 unchanged tests/deployment_shape.py: rc=0 failed=0 4s traced
+03:18:30 unchanged tests/debug_collect.py: rc=0 failed=0 3s traced
+03:18:30 unchanged tests/plan_view.py: rc=0 failed=0 3s traced
+03:18:31 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
+03:18:32 unchanged tests/features_cycle.py: rc=0 failed=0 2s traced
+03:18:32 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
+03:18:33 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
+03:18:33 unchanged tests/open_meteo.py: rc=0 failed=0 0s traced
+03:19:02 unchanged tests/typing_ruler.py: rc=0 failed=0 30s traced
+03:19:15 unchanged tests/features_actuation.py: rc=0 failed=0 91s traced
+03:19:38 unchanged tests/features_dhw.py: rc=0 failed=0 85s traced
+03:20:12 harmless comment under tests/guard_pins.py: LIVES 18s
+03:20:12 KILLED custom_components/heatpump_optimizer/heat_price.py:39 CLAMP_DROP by tests/guard_pins.py (15s): R11-MUTPIN-optimizer a8295e2d zero buffer COP priced finitely
+03:20:12 KILLED custom_components/heatpump_optimizer/published_plan.py:142 GUARD_OFF by tests/guard_pins.py (18s): R11-SEAM-cycle-reporting-p2 3304e65b zero-step result publishes empty plans
