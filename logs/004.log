@@ -1,0 +1,13 @@
+
+=== #1935 boost drift replay ===
+
+-- shared pre-boost prefix
+  ok   the fork is the first boosting cycle of the schedule
+Prediction bias out of band for 5 days on healthy inputs; learned state rolled back to the snapshot from 2026-01-05T03:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T06:00:00+00:00 is ahead of the clock; bounded to 2026-01-05T00:00:00+00:00
+Prediction bias out of band for 5 days on healthy inputs; learned state rolled back to the snapshot from 2026-01-05T03:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T06:00:00+00:00 is ahead of the clock; bounded to 2026-01-05T00:00:00+00:00
+Prediction bias out of band for 5 days on healthy inputs; learned state rolled back to the snapshot from 2026-01-05T03:00:00+00:00
+  ok   the channel surface acts on nothing before the fork (its pre-fork trace equals the surface-free arm's, so one prefix stands for it)
+  ok   the mode surface acts on nothing before the fork (its pre-fork trace equals the surface-free arm's, so one prefix stands for it)
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T06:00:00+00:00 is ahead of the clock; bounded to 2026-01-05T00:00:00+00:00
