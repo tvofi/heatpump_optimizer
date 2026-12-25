@@ -39,3 +39,4 @@
 1798208819 HB pre-check on the hotfix tip with this commit applied
 1798208824 HB waits for done-pp2
 1798209095 HB waits for done-pp2
+1798209283 HB body push refused by the base's stale ledger rows; joined the hotfix tip, pre-check running
