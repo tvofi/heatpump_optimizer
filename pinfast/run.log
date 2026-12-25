@@ -36,3 +36,6 @@
 01:57:22 KILLED custom_components/heatpump_optimizer/dhw_planner.py:1023 BOOLOP by tests/guard_pins.py (14s): R11-D3-PINS-solver b25e80c5 off-pinned DHW energy re-bought; R11-D3-PINS-solver cd7bc939 off-pin block reaches the planners; R11-D3-PINS-solver 6999e2da DHW pin
 01:57:22 KILLED custom_components/heatpump_optimizer/optimizer.py:4334 GUARD_OFF by tests/guard_pins.py (12s): R11-D3-PINS-solver 3652dbb5 space at headroom tolerance edge is pinned; R11-D3-PINS-solver b1926550 1e-6 kW hot water is not contention
 01:57:23 KILLED custom_components/heatpump_optimizer/sysid.py:1486 GUARD_OFF by tests/guard_pins.py (10s): R11-D3-PINS-sysid b4f7503c one-state UA half-width main path (D3-wave-b4f7503c6959449d); R11-D3-PINS-sysid f6016f6a one-state UA half-width covariance branch (D
+01:57:52 KILLED custom_components/heatpump_optimizer/dhw_charges.py:130 CLAMP_DROP by tests/guard_pins.py (12s): R11-D3-PINS-solver a1bf87cc refill window spans 6 h
+01:57:59 KILLED custom_components/heatpump_optimizer/dhw_charges.py:130 CLAMP_DROP by tests/guard_pins.py (18s): R11-D3-PINS-solver 24737298 zero step length returns no plan
+01:58:04 KILLED custom_components/heatpump_optimizer/const.py:1621 RETURN_DEL by tests/guard_pins.py (12s): R11-MUTPIN-coordinator 5e696d34 an inlet 1 K under the mix still answers
