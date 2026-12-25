@@ -8,3 +8,4 @@
 1798171467 HB alive
 1798171792 CKPT heartbeat: entities.py still running snapshot b54cf3110b0b
 1798172076 HB alive
+1798172215 CKPT entities.py finished; reading the record before the final report snapshot 6ea0a9793dfd
