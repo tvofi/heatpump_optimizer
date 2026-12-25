@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sensor.py:_gap_energy_rate CMP_BOUND 6c88eaac",
+  "killed_by": "tests/features_surface.py",
+  "old": "    if rate is None or rate <= 0.0:",
+  "reason": "Recorded by `mutant_run.py --spec` (R11-MUTPIN-sensor): CMP_BOUND (`if rate is None or rate < 0.0:`) fails the `mutpin:` check of tests/features_surface.py that drives this branch; NULL mutant survived."
+}

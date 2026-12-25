@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:valve_two_zone_delivery GUARD_OFF 63e4e0a8",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if drawn > available > 0.0:",
+  "reason": "Recorded by `mutation_table.py --drain`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

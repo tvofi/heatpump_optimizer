@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:hot_water_gaps CMP_BOUND ba9f85cb",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    planned = planned[1:] if planned.size > req.size else planned",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`planned = planned[1:] if planned.size >= req.size else planned`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

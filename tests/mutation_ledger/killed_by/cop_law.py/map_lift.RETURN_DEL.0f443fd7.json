@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/cop_law.py:map_lift RETURN_DEL 0f443fd7",
+  "killed_by": "tests/features_model.py",
+  "old": "    return float(map_cop(m, outdoor_c, supply_c, rating) / map_cop(m, outdoor_c, params.cop_flow_reference_temp, rating))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=2."
+}

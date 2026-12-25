@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_write GUARD_OFF 13ff03c9",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if value is None or entity is None or (recorded and not _differs(slot, recorded[0], value)):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=39."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:_hour_price_refusal BOOLOP edc942b1",
+  "killed_by": "tests/harness_headers.py",
+  "old": "    if needs_spread and (cutoff is None or np.ptp(price_horizon) <= 0.0):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if needs_spread or (cutoff is None or np.ptp(price_horizon) <= 0.0):`) took tests/harness_headers.py from rc=0 failed=0 to rc=1 failed=6."
+}

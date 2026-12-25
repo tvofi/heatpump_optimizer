@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:adoption_decision CLAMP_DROP e7214309",
+  "killed_by": "tests/features_model.py",
+  "old": "        weight if result.heat_metered else min(weight, UNMETERED_WEIGHT_CAP),",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`weight if result.heat_metered else (weight),`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+}
