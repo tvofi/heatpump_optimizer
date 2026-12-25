@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/external_heat.py:ExternalHeatObservation.pump_idle CMP_BOUND 66137c59",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        return False if self.commanded_power_kw > idle_kw else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return False if self.commanded_power_kw >= idle_kw else None`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}

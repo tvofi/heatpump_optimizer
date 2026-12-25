@@ -70,6 +70,14 @@
 # v11.1.1: The plan is shown and acted on as soon as it is ready after a restart. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
+#
+coord_all_features  # data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
+coord_dhw  # data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
+coord_grid_fee  # data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
+coord_minimal  # data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
+coord_pv_forecast_sensor  # data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
+coord_two_zone  # data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
+config_flow  # the setup and options pages of R12-SEAM-config-flow-input, as listed above
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
 # (option (a)): the move's margin is inside the noise band (objective rel
 # -1.2171e-03, deterministic on one box), so which runner sees it move is the
@@ -879,6 +887,13 @@
 # exactly these two fixtures move, ADD-ONLY: the buffer and hot-water parts of
 # coord_all_features, the hot-water part of coord_dhw, on both plan sensors.
 # The other captures draw no tank with a volume and are byte-identical.
+
+# R12-SEAM-config-flow-input (#4416, #4422, #4424, #4435, #4442): config_flow
+# alone moves. The first page's token and price sensor go to two pages of their
+# own (ADD price_tibber, price_sensor); buffer_tank_volume moves from zones to
+# thermal, and wizard and compressor fields change order; four money fields gain
+# a unit; the pre-fill's first form loses after_save; Quick setup's hot water
+# suggestion follows the model (true -> false with no hot water). No default moves.
 # R12-SEAM-money-settlement: measured with env_drift.py --all against b78926586b
 # and 9f4fa043ef. Reason A, stored-heat settlement: a warmer start is debited
 # only for the excess heat the plan gave up, and the buffer gap is priced at the

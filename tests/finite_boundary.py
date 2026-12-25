@@ -1474,6 +1474,7 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
         "mode": (sorted(record.OWN_MODES)[0], t0), "dhw_setpoint": (55.0, t0),
         "space_setpoint": (21.0, t0), "silent": (True, t0),
         **{key: (1, t0) for key in sorted(record.NIGHT_KEYS)}})
+    arbiter.state_for(coord).night_before["silent"] = False  # stored beside the switch's first write
     run(arbiter._persist(coord))
     duty = importlib.import_module("heatpump_optimizer.duty_switch")
     duty.record_for(coord).learner.directions["dhw_space"].book(t0, True, 480.0)
@@ -4058,7 +4059,8 @@ def _version_arm(by_name) -> None:
         )
         return warned, issued
 
-    tap, log = _Tap(), _store._LOGGER
+    # The package's logger: a latched warning is ``log_latch``'s own record.
+    tap, log = _Tap(), logging.getLogger(_store.__package__)
     old, floor = log.level, logging.root.manager.disable
     logging.disable(logging.NOTSET)
     log.addHandler(tap)

@@ -41,7 +41,7 @@ silently flipping a 1-zone house to 2-zone).
 """
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from types import MappingProxyType
 from typing import Any, Final
 
@@ -71,6 +71,8 @@ from .const import (
     TWO_ZONE_MODE_ON,
     finite_float,
 )
+from .thermal_model import dhw_enabled_from_config, two_zone_from_config
+from .wood_fuel import wood_furnace_on
 
 #: The quick-setup form's transient fields. These are *questions*, not option
 #: keys — the keys below would collide with real option names if spelled as
@@ -97,8 +99,11 @@ FIELD_QUESTIONS: Final = (
     FIELD_WOOD_BUFFER_TANK,
 )
 
+#: The wood tank's probe pickers, asked beside its question.
+WOOD_PROBES: Final = (CONF_WOOD_TANK_TOP_ENTITY, CONF_WOOD_TANK_BOTTOM_ENTITY)
+
 #: The questions' shipped answers — ONE source, read by the fresh form's
-#: defaults, by the Configure form's suggestions for never-answered questions,
+#: defaults, by the Configure form's suggestions for questions nothing answers,
 #: and by :func:`derive`'s own fallbacks, so the three can never disagree.
 #: v6.6.5 carried the same values inline in each place; #1273 is what happened
 #: the one time a caller (the Configure page) fed them back without knowing
@@ -128,12 +133,12 @@ def stored_answers(current: Mapping[str, Any]) -> dict[str, bool]:
 
     * two zones — the explicit ``two_zone_mode`` override, when it is the
       on/off value ``derive`` writes (``auto`` is not an answer; the page
-      shows the shipped "no" for it);
+      shows what the model runs for it, :func:`suggested_answers`);
     * buffer tank — a stored ``buffer_tank_volume``: a store-sized volume is
       the "yes" the question writes, anything smaller is a recorded "no";
     * DHW tank / wood furnace — the flags ``derive`` always writes;
     * wood buffer tank — the two probes or a stored tank volume say "yes";
-      a "no" over them stores them as None (:func:`tank_answers`), and an
+      a "no" over them stores them as None (:func:`changed_answers`), and an
       entry without any of them is unrecorded.
     """
     answers: dict[str, bool] = {}
@@ -160,41 +165,97 @@ def stored_answers(current: Mapping[str, Any]) -> dict[str, bool]:
 
 
 def suggested_answers(current: Mapping[str, Any]) -> dict[str, bool]:
-    """What the Configure page suggests: stored answers, shipped elsewhere.
+    """What the Configure page suggests: the entry's own answer, what the model
+    runs, else the shipped one.
 
-    The Configure form's suggested value for each question — the entry's own
-    answer where it has one, the shipped default where it does not — and the
-    baseline its handler compares a submission against, so a submit that
-    answers nothing the page did not already say writes nothing.
+    Zones, hot water and the wood furnace run without an answer, on the
+    presence of their keys (``two_zone_from_config``,
+    ``dhw_enabled_from_config``, ``wood_furnace_on``), so a question never
+    answered suggests that. The page suggested the shipped answer there, and
+    the next change to any other question stored it: a house with no hot water
+    got a planned tank, a two-zone house one zone, a furnace was off (#4442).
     """
-    return {**SHIPPED_ANSWERS, **stored_answers(current)}
+    return {
+        **SHIPPED_ANSWERS,
+        FIELD_TWO_ZONE: two_zone_from_config(current),
+        FIELD_DHW_TANK: dhw_enabled_from_config(current),
+        FIELD_WOOD_FURNACE: wood_furnace_on(current),
+        **stored_answers(current),
+    }
 
 
-def tank_answers(answers: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, Any]:
-    """The keys a tank answer that differs from the entry's own changes (D17-s1-04).
+def changed_answers(answers: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, Any]:
+    """The keys of each answer that differs from what the entry says, written
+    even at a shipped default (D17-s1-04, #4442).
 
     An answer the entry already gives writes nothing, so a volume refined on
-    the building page survives a change to another question. A changed one is
-    stored either way: "no" to a wood tank clears its volume and its probes,
-    because each of them reads back as "yes" (:func:`stored_answers`).
+    the building page survives a change to another question, and an unasked
+    "no" to hot water is not stored over a tank sensor assigned later. A
+    changed one is stored either way: "no" to a wood tank clears its volume
+    and its probes, because each of them reads back as "yes"
+    (:func:`stored_answers`). A probe the page showed and ``answers`` leaves
+    out is cleared; a "yes" left with no probe and no volume records the volume.
     """
     said = suggested_answers(current)
-    changed = {
-        field: answer
-        for field in (FIELD_BUFFER_TANK, FIELD_WOOD_BUFFER_TANK)
-        if (answer := bool(answers.get(field, SHIPPED_ANSWERS[field]))) != said[field]
-    }
-    written: dict[str, Any] = {}
-    if FIELD_BUFFER_TANK in changed:
+    answer = {field: bool(answers.get(field, SHIPPED_ANSWERS[field])) for field in FIELD_QUESTIONS}
+    written = _wood_tank_keys(answer[FIELD_WOOD_BUFFER_TANK], said[FIELD_WOOD_BUFFER_TANK], answers, current)
+    if answer[FIELD_DHW_TANK] != said[FIELD_DHW_TANK]:
+        written[CONF_DHW_ENABLED] = answer[FIELD_DHW_TANK]
+    if answer[FIELD_BUFFER_TANK] != said[FIELD_BUFFER_TANK]:
         written[CONF_BUFFER_TANK_VOLUME] = (
-            QUICK_SETUP_BUFFER_VOLUME if changed[FIELD_BUFFER_TANK] else DEFAULT_BUFFER_TANK_VOLUME
+            QUICK_SETUP_BUFFER_VOLUME if answer[FIELD_BUFFER_TANK] else DEFAULT_BUFFER_TANK_VOLUME
         )
-    if changed.get(FIELD_WOOD_BUFFER_TANK):
-        written[CONF_WOOD_TANK_VOLUME] = DEFAULT_WOOD_TANK_VOLUME
-    elif FIELD_WOOD_BUFFER_TANK in changed:
-        tank = (CONF_WOOD_TANK_VOLUME, CONF_WOOD_TANK_TOP_ENTITY, CONF_WOOD_TANK_BOTTOM_ENTITY)
-        written.update({key: None for key in tank if current.get(key) is not None})
     return written
+
+
+def _wood_tank_keys(
+    tank: bool, said: bool, answers: Mapping[str, Any], current: Mapping[str, Any]
+) -> dict[str, Any]:
+    """:func:`changed_answers` for the wood tank: its volume and its probes."""
+    if said and not tank:
+        return {key: None for key in (CONF_WOOD_TANK_VOLUME, *WOOD_PROBES) if current.get(key) is not None}
+    written = {key: None for key in WOOD_PROBES if current.get(key) is not None and not answers.get(key)}
+    recorded = current.get(CONF_WOOD_TANK_VOLUME) is not None or any(answers.get(key) for key in WOOD_PROBES)
+    if tank and not (said and recorded):
+        return {**written, CONF_WOOD_TANK_VOLUME: DEFAULT_WOOD_TANK_VOLUME}
+    return written
+
+
+def _configure_baseline(current: Mapping[str, Any], questionnaire: Mapping[str, Any]) -> dict[str, Any]:
+    """Every value the Configure page suggests over ``current``."""
+    return {
+        **suggested_answers(current),
+        **{key: current.get(key, default) for key, default in questionnaire.items()},
+        **{key: current[key] for key in WOOD_PROBES if current.get(key)},
+    }
+
+
+def reanswer(
+    submitted: Mapping[str, Any],
+    current: Mapping[str, Any],
+    questionnaire: Mapping[str, Any],
+    same: Callable[[Any, Any], bool],
+) -> tuple[dict[str, Any], dict[str, Any]] | None:
+    """What a submit of the Configure page writes over ``current``: the derived
+    keys, and the changed answers to store as given (:func:`changed_answers`).
+
+    ``questionnaire`` is the building questions' shipped answers.
+    ``None`` when the submit says nothing the page did not already suggest
+    (#1273), judged by ``same``: an untouched page writes nothing. A field a
+    bare post leaves out is unchanged, but a probe missing from a post that
+    answers a question is one the user cleared.
+    """
+    shown = _configure_baseline(current, questionnaire)
+    answered = any(field in submitted for field in FIELD_QUESTIONS)
+    cleared = {key for key in WOOD_PROBES if answered and not submitted.get(key)}
+    answers = {key: value for key, value in {**shown, **submitted}.items() if key not in cleared}
+    if answers.keys() == shown.keys() and all(same(answers[key], shown[key]) for key in shown):
+        return None
+    changed = changed_answers(answers, current)
+    derived = derive(answers, current)
+    if CONF_DHW_ENABLED not in changed:
+        del derived[CONF_DHW_ENABLED]
+    return derived, changed
 
 
 def derive(
@@ -210,7 +271,7 @@ def derive(
     ``current`` is what the entry already stores, empty on a fresh install.
 
     Returns the config-key dict to merge into the entry's setup data. The
-    tanks have no flag, so :func:`tank_answers` writes them only where the
+    tanks have no flag, so :func:`changed_answers` writes them only where the
     answer changed; every other question writes its key on each answer.
     """
     two_zone = bool(answers.get(FIELD_TWO_ZONE, SHIPPED_ANSWERS[FIELD_TWO_ZONE]))
@@ -259,6 +320,6 @@ def derive(
         # picked them; the volume alone changes nothing.
         **({CONF_WOOD_TANK_TOP_ENTITY: wood_top} if wood_top else {}),
         **({CONF_WOOD_TANK_BOTTOM_ENTITY: wood_bottom} if wood_bottom else {}),
-        **tank_answers(answers, current),
+        **changed_answers(answers, current),
         **derived,
     }

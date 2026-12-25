@@ -142,6 +142,11 @@ function gridStates(plan) {
     }
     return st;
   };
+  const emptyDay = () => {
+    const st = scheduleStates();
+    st[DEFAULT_SPACE].attributes.day_end_hour = 0;
+    return st;
+  };
   const wi = { what_if: true };
   const statStates = () => ({
     "sensor.heat_pump_optimizer_predicted_savings": { state: "12.34", attributes: { unit_of_measurement: "SEK" } },
@@ -263,9 +268,11 @@ function gridStates(plan) {
     S("menu_right_edge_dhw", { states: planStates(plan), config: wi, steps: [["cardClick"], ["menuAt", "dhw", 0.97]] }),
     S("pin_ok", { states: planStates(plan), config: wi, service: "ok", steps: [["cardClick"], ["dragDhw"], ["clickSel", ".wi-pin"]] }),
     S("pin_fail", { states: planStates(plan), config: wi, service: "fail", steps: [["cardClick"], ["dragDhw"], ["clickSel", ".wi-pin"]] }),
-    S("save_confirm", { states: scheduleStates(), config: wi, service: "ok", steps: [["cardClick"], ["clickSel", ".wi-save"]] }),
-    S("save_ok", { states: scheduleStates(), config: wi, service: "ok", steps: [["cardClick"], ["clickSel", ".wi-save"], ["clickSel", ".wi-save"]] }),
-    S("save_fail", { states: scheduleStates(), config: wi, service: "fail", steps: [["cardClick"], ["clickSel", ".wi-save"], ["clickSel", ".wi-save"]] }),
+    S("save_confirm", { states: scheduleStates(), config: wi, service: "ok", steps: [["cardClick"], ["setValue", ".wi-day-end", "21:00"], ["clickSel", ".wi-save"]] }),
+    S("save_ok", { states: scheduleStates(), config: wi, service: "ok", steps: [["cardClick"], ["setValue", ".wi-day-end", "21:00"], ["clickSel", ".wi-save"], ["clickSel", ".wi-save"]] }),
+    S("save_fail", { states: scheduleStates(), config: wi, service: "fail", steps: [["cardClick"], ["setValue", ".wi-day-end", "21:00"], ["clickSel", ".wi-save"], ["clickSel", ".wi-save"]] }),
+    S("save_nothing", { states: scheduleStates(), config: wi, service: "ok", steps: [["cardClick"], ["clickSel", ".wi-save"]] }),
+    S("day_empty", { states: emptyDay(), config: wi, steps: [["cardClick"]] }),
     S("dhw_clamped", { states: clamped(), config: wi, steps: [["cardClick"], ["lowerCeiling", 50]] }),
     S("no_plan", { states: {} }),
     S("no_plan_expanded", { states: {}, steps: [["open"]] }),
@@ -2345,7 +2352,11 @@ function instrument() {
       }
       else if (op === "page") { c.dialog.page = a1; c._render(); }
       else if (op === "clickSel") { const el = root().querySelector(a1); if (el) el.click(); else missed.push(`${op} ${a1}`); await sleep(60); }
-      else if (op === "lowerCeiling") {
+      else if (op === "setValue") {
+        const el = root().querySelector(a1);
+        if (!el) { missed.push(`${op} ${a1}`); continue; }
+        el.value = a2; el.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
+      } else if (op === "lowerCeiling") {
         const st = JSON.parse(JSON.stringify(c.hass.states));
         for (const e of Object.values(st)) if (e.attributes && "dhw_min_temperature_max" in e.attributes) e.attributes.dhw_min_temperature_max = a1;
         c.hass = { ...c.hass, states: st };
