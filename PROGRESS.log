@@ -115,3 +115,4 @@
 1798191673 HB alive
 1798191858 HB code head 8ddde99af5 pushed, body push running
 1798192056 INBOX acked through 5
+1798192059 HB DONE 8ddde99af53744278ed3fa97a22652e512f0be38 handoff/r12-fix-nzone-config-flow, body ff4abbb2e498d60887935bb5a4d585fa778bc31a; edits batch D's zone_solver.py (one-sided pull); batch D alone reads archscore +9.1620, inadmissible shared_inplace_writes 0->1
