@@ -247,11 +247,12 @@ def note_cooling(held: ArbiterState, inp: ArbiterInputs, signals: Any, asks_heat
     if mode is None:
         _end_return(held, inp)
     if mode is None and held.cooling_asked:
-        issues.clear_issue(inp.hass, ISSUE_COOLING)
+        issues.clear_issue(inp.hass, ISSUE_COOLING, inp.entry_id)
     elif mode is not None and asks_heat and not held.cooling_asked:
         if not EntryConfig.from_mapping(inp.config).no_cooling_circuit:
             _LOGGER.warning("Pump duty: the pump's mode reads %s while asked for heat; leaving it alone", mode.label)
-            issues.set_issue(inp.hass, ISSUE_COOLING, True, translation_key=f"{ISSUE_COOLING}_{mode.text_key}")
+            issues.set_issue(inp.hass, ISSUE_COOLING, True, translation_key=f"{ISSUE_COOLING}_{mode.text_key}",
+                             entry_id=inp.entry_id)
     else:
         return mode
     held.cooling_asked = mode is not None
@@ -290,7 +291,8 @@ async def return_heating(entry: Any, held: ArbiterState, inp: ArbiterInputs, now
     last = held.cooling_returned
     if last is not None and not held.return_unheld and utc_elapsed_seconds(now, last) >= ECHO_GRACE_S:
         held.return_unheld = True
-        issues.set_issue(inp.hass, ISSUE_RETURN, True, translation_key=f"{ISSUE_RETURN}_{live.text_key}")
+        issues.set_issue(inp.hass, ISSUE_RETURN, True, translation_key=f"{ISSUE_RETURN}_{live.text_key}",
+                         entry_id=inp.entry_id)
     key = pump_mode.heating_for(state, live.key)
     if entity.split(".", 1)[0] not in pump_mode.WRITABLE_DOMAINS or key is None \
             or (last is not None and utc_elapsed_seconds(now, last) < RETRY_MINUTES * 60.0) or fault_hold.consult(entry, inp, now):
@@ -304,5 +306,5 @@ async def return_heating(entry: Any, held: ArbiterState, inp: ArbiterInputs, now
 def _end_return(held: ArbiterState, inp: ArbiterInputs) -> None:
     """The cooling episode ended: clear :data:`ISSUE_RETURN` and the return's record."""
     if held.return_unheld:
-        issues.clear_issue(inp.hass, ISSUE_RETURN)
+        issues.clear_issue(inp.hass, ISSUE_RETURN, inp.entry_id)
     held.cooling_returned, held.return_unheld = None, False

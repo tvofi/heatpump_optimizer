@@ -35,6 +35,11 @@ Metrics (definitions, one line each; the code is the authority):
                               copies merged, dead code deleted -- lower it
                               (#2285's review). A class under the limit costs
                               nothing, so a new small class is free
+  inherited_excess_loc        what each class's in-package bases add to its
+                              span past that limit, summed: a method moved
+                              into a mixin leaves class_excess_loc and lands
+                              here (D7-k1-27). The two rows sum to the excess
+                              of every class's in-package MRO
   module_excess_loc           every module's span past MODULE_LOC_LIMIT,
                               summed: a module-level function in no class and
                               under the function thresholds is priced
@@ -121,6 +126,9 @@ Metrics (definitions, one line each; the code is the authority):
                               it names (R11 D7-s1-03): dead_top_level_symbols
                               counts definitions, and a binding nothing reads
                               keeps its definition live by name alone
+  dead_nested_functions       functions defined inside another function that
+                              nothing live calls (D7-k1-12); a row of its own,
+                              because no top-level name goes with one
   dead_top_level_symbols      top-level defs/classes/assignments no load in
                               the integration resolves to (dunder, HA entry
                               points, HA convention constants and
@@ -305,28 +313,37 @@ SEAM_REGEXES: list[tuple[str, re.Pattern[str]]] = [
     ("views", re.compile(r"view|build_data|publish|payload")),
 ]
 
+PACKAGE_DOTTED = "custom_components.heatpump_optimizer"
+
+# Builtin container/scalar attribute names: an untyped ``x.name`` load of one
+# of these may hit a builtin object, so it never proves a package member
+# uniquely reached (D7-k1-7).
+BUILTIN_ATTRS = frozenset().union(
+    *(dir(t) for t in (str, bytes, dict, list, set, frozenset, tuple, int, float, object))
+)
+
+# Modules Home Assistant itself imports and reads module-level convention names
+# off (plus the platforms forwarded in ``__init__.py``'s ``PLATFORM_LIST``).
+HA_BASE_LOADED_MODULES = frozenset({"__init__", "config_flow", "diagnostics", "repairs"})
+
 # Names Home Assistant loads by convention (it imports the module and looks
 # these up, or scans for subclasses), so "no integration module imports it"
-# does not mean dead. Anything added here must say which convention it is.
+# does not mean dead. Keyed on the module being in ``ha_loaded_modules()``.
+# Entries naming no top-level symbol in the package (or only a method covered
+# by ``HA_CONVENTION_METHODS``) are omitted (D7-k1-1).
 HA_CONVENTION_NAMES = {
     "async_setup",
     "async_setup_entry",
     "async_unload_entry",
     "async_migrate_entry",
-    "async_get_options_flow",
     "async_remove_entry",
-    "async_remove_config_entry_device",
     "async_get_config_entry_diagnostics",
-    "async_redact_data",
-    "async_get_engine",
-    "async_get_config_flow_dialect",
     # Home Assistant loads ``repairs.py`` by convention and looks this up
     # when the user clicks Fix on an issue (#408).
     "async_create_fix_flow",
     # Module-level constants the HA framework reads off platform modules.
     "CONFIG_SCHEMA",
     "PARALLEL_UPDATES",
-    "PLATFORMS",
 }
 
 # The method-shaped twin of ``HA_CONVENTION_NAMES`` (#1395). Home Assistant
@@ -367,6 +384,21 @@ HA_CONVENTION_METHODS = {
 }
 HA_CONVENTION_METHOD_PREFIXES = ("async_step_",)
 
+# Which external HA base family makes each convention method a root (D7-k1-1).
+HA_COORDINATOR_METHODS = frozenset({"_async_update_data"})
+HA_STORE_METHODS = frozenset({"_async_migrate_func"})
+HA_FLOW_METHODS = frozenset({"async_get_options_flow"})
+HA_FLOW_BASES = frozenset({"ConfigFlow", "OptionsFlow", "RepairsFlow"})
+HA_ENTITY_CLASS_ATTRS = frozenset({
+    "_enable_turn_on_off_backwards_compat",
+    "_unrecorded_attributes",
+})
+HA_FLOW_CLASS_ATTRS = frozenset({"VERSION", "MINOR_VERSION"})
+HA_RECORD_DECORATORS = frozenset({"dataclass", "define", "frozen", "attrs"})
+HA_RECORD_BASES = frozenset({
+    "NamedTuple", "TypedDict", "Enum", "IntEnum", "StrEnum", "Flag", "IntFlag", "Protocol",
+})
+
 
 def is_ha_convention_method(name: str) -> bool:
     """Whether HA reaches ``name`` on an instance by convention, not import."""
@@ -374,6 +406,60 @@ def is_ha_convention_method(name: str) -> bool:
         name in HA_CONVENTION_METHODS
         or name.startswith(HA_CONVENTION_METHOD_PREFIXES)
     )
+
+
+def _ha_family_bases(pkg: Package, key: tuple[str, str]) -> set[str]:
+    """External base names across ``key``'s in-package family."""
+    return set().union(*(pkg.external_bases(owner) for owner in pkg.family(key)))
+
+
+def is_ha_method_root(pkg: Package, key: tuple[str, str], name: str) -> bool:
+    """Whether ``(mod, cls, name)`` is an HA convention method on a matching HA family."""
+    ext = _ha_family_bases(pkg, key)
+    has_entity = any(b.endswith(HA_ENTITY_BASE_SUFFIX) for b in ext)
+    if name in HA_COORDINATOR_METHODS:
+        return "DataUpdateCoordinator" in ext
+    if name in HA_STORE_METHODS:
+        return "Store" in ext
+    if name in HA_FLOW_METHODS or name.startswith(HA_CONVENTION_METHOD_PREFIXES):
+        return bool(ext & HA_FLOW_BASES)
+    if name in HA_CONVENTION_METHODS or name in HA_ENTITY_METHODS:
+        return has_entity
+    return False
+
+
+def ha_loaded_modules(trees: list[tuple[Path, ast.Module]]) -> frozenset[str]:
+    """Modules HA imports directly: entry modules plus ``__init__.PLATFORM_LIST``."""
+    by_mod = {p.relative_to(PACKAGE_DIR).as_posix()[:-3].replace("/", "."): t for p, t in trees}
+    loaded = set(HA_BASE_LOADED_MODULES)
+    init = by_mod.get("__init__")
+    if init is None:
+        return frozenset(loaded)
+    const_platforms: set[str] = set()
+    const_tree = by_mod.get("const")
+    if const_tree is not None:
+        for node in const_tree.body:
+            if isinstance(node, (ast.Assign, ast.AnnAssign)):
+                tgts = node.targets if isinstance(node, ast.Assign) else [node.target]
+                if any(isinstance(t, ast.Name) and t.id == "PLATFORMS" for t in tgts) and node.value:
+                    const_platforms |= {
+                        c.value.lower() for c in ast.walk(node.value)
+                        if isinstance(c, ast.Constant) and isinstance(c.value, str)
+                    }
+    for node in init.body:
+        if not isinstance(node, (ast.Assign, ast.AnnAssign)) or node.value is None:
+            continue
+        tgts = node.targets if isinstance(node, ast.Assign) else [node.target]
+        if not any(isinstance(t, ast.Name) and t.id == "PLATFORM_LIST" for t in tgts):
+            continue
+        for sub in ast.walk(node.value):
+            if isinstance(sub, ast.Attribute) and isinstance(sub.value, ast.Name) and sub.value.id == "Platform":
+                loaded.add(sub.attr.lower())
+            elif isinstance(sub, ast.Name) and sub.id == "PLATFORMS":
+                loaded |= const_platforms
+            elif isinstance(sub, ast.Constant) and isinstance(sub.value, str):
+                loaded.add(sub.value.lower())
+    return frozenset(loaded)
 
 
 # HA-read members of an ENTITY, keyed on (name, the class is one HA
@@ -552,20 +638,472 @@ def module_references(tree: ast.Module) -> set[str]:
     return referenced
 
 
+def _is_type_checking_if(node: ast.AST) -> bool:
+    return isinstance(node, ast.If) and (
+        (isinstance(node.test, ast.Name) and node.test.id == "TYPE_CHECKING")
+        or (isinstance(node.test, ast.Attribute) and node.test.attr == "TYPE_CHECKING")
+    )
+
+
+def _is_main_guard_if(node: ast.AST) -> bool:
+    return (
+        isinstance(node, ast.If)
+        and isinstance(node.test, ast.Compare)
+        and isinstance(node.test.left, ast.Name)
+        and node.test.left.id == "__name__"
+    )
+
+
+def _iter_target_names(target: ast.AST):
+    """Every ``ast.Name.id`` bound by a plain, tuple, list or starred target."""
+    if isinstance(target, ast.Name):
+        yield target.id
+    elif isinstance(target, (ast.Tuple, ast.List)):
+        for elt in target.elts:
+            yield from _iter_target_names(elt)
+    elif isinstance(target, ast.Starred):
+        yield from _iter_target_names(target.value)
+
+
+def _iter_module_walrus(node: ast.AST):
+    """Every ``ast.NamedExpr`` target at module scope (not inside nested defs/classes)."""
+    stack = [node]
+    while stack:
+        cur = stack.pop()
+        if isinstance(cur, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+            continue
+        if isinstance(cur, ast.NamedExpr) and isinstance(cur.target, ast.Name):
+            yield cur.target.id, cur.lineno
+        stack.extend(ast.iter_child_nodes(cur))
+
+
+def _top_level_bindings(tree: ast.Module) -> list[tuple[str, int, ast.AST]]:
+    """``(name, lineno, node)`` for every module-scope binding outside ``TYPE_CHECKING`` (D7-k1-11)."""
+    out: list[tuple[str, int, ast.AST]] = []
+
+    def walk_body(stmts: list[ast.stmt]) -> None:
+        for node in stmts:
+            if _is_type_checking_if(node):
+                continue
+            if isinstance(node, (ast.If, ast.Try, ast.With, ast.AsyncWith)) and not _is_main_guard_if(node):
+                if isinstance(node, (ast.With, ast.AsyncWith)):
+                    for item in node.items:
+                        if item.optional_vars is not None:
+                            for name in _iter_target_names(item.optional_vars):
+                                out.append((name, node.lineno, node))
+                    walk_body(node.body)
+                    continue
+                if isinstance(node, ast.If):
+                    for name, line in _iter_module_walrus(node.test):
+                        out.append((name, line, node))
+                walk_body(node.body)
+                walk_body(getattr(node, "orelse", []))
+                for handler in getattr(node, "handlers", []):
+                    walk_body(handler.body)
+                walk_body(getattr(node, "finalbody", []))
+                continue
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                out.append((node.name, node.lineno, node))
+            elif isinstance(node, ast.Assign):
+                for target in node.targets:
+                    for name in _iter_target_names(target):
+                        out.append((name, node.lineno, node))
+                for name, line in _iter_module_walrus(node.value):
+                    out.append((name, line, node))
+            elif isinstance(node, ast.AnnAssign):
+                for name in _iter_target_names(node.target):
+                    out.append((name, node.lineno, node))
+                if node.value is not None:
+                    for name, line in _iter_module_walrus(node.value):
+                        out.append((name, line, node))
+            else:
+                for name, line in _iter_module_walrus(node):
+                    out.append((name, line, node))
+
+    walk_body(tree.body)
+    return out
+
+
 def top_level_names(tree: ast.Module) -> set[str]:
     """The names a module's own top-level statements bind."""
-    names = set()
+    return {name for name, _line, _node in _top_level_bindings(tree)}
+
+
+def _is_package_dotted(name: str) -> bool:
+    return name == PACKAGE_DOTTED or name.startswith(PACKAGE_DOTTED + ".")
+
+
+def _normalized_import_from(node: ast.ImportFrom, mod: str) -> str | None:
+    """Relative package module path (``""`` for package root), or ``None`` if external."""
+    if node.level > 0:
+        package = mod.split(".")[:-1]
+        base = package[:len(package) - node.level + 1]
+        return ".".join(base + ([node.module] if node.module else []))
+    if node.module and _is_package_dotted(node.module):
+        return node.module[len(PACKAGE_DOTTED) + 1:]
+    return None
+
+
+def _importlib_aliases(tree: ast.Module) -> tuple[set[str], set[str]]:
+    """``(importlib_module_aliases, import_module_fn_aliases)`` in ``tree``."""
+    mod_aliases: set[str] = set()
+    fn_aliases: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name == "importlib":
+                    mod_aliases.add(alias.asname or "importlib")
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module == "importlib":
+            for alias in node.names:
+                if alias.name == "import_module":
+                    fn_aliases.add(alias.asname or "import_module")
+    return mod_aliases, fn_aliases
+
+
+def _resolve_import_module_arg(arg: str, mod: str) -> str | None:
+    """Target package module name for a literal ``import_module`` string, or ``None``."""
+    if arg.startswith("."):
+        dots = len(arg) - len(arg.lstrip("."))
+        tail = arg[dots:]
+        package = mod.split(".")[:-1]
+        base = package[:max(0, len(package) - dots + 1)]
+        return ".".join(base + ([tail] if tail else [])) or "__init__"
+    if _is_package_dotted(arg):
+        return arg[len(PACKAGE_DOTTED) + 1:] or "__init__"
+    return None
+
+
+def _import_edge_modules(node: ast.AST, mod: str, mods: set[str] | dict,
+                         il_mods: set[str], il_fns: set[str]) -> set[str]:
+    """Package module targets referenced by an import or ``import_module``/``_lazy`` call."""
+    edges: set[str] = set()
+    if isinstance(node, ast.ImportFrom):
+        src = _normalized_import_from(node, mod)
+        if src is None:
+            return edges
+        if node.module:
+            if src in mods:
+                edges.add(src)
+            elif not src:
+                for alias in node.names:
+                    target = alias.name
+                    edges.add(target if target in mods else "__init__")
+            elif f"{src}.__init__" in mods:
+                for alias in node.names:
+                    target = f"{src}.{alias.name}"
+                    edges.add(target if target in mods else f"{src}.__init__")
+            elif "." in src and src.rsplit(".", 1)[0] in mods:
+                edges.add(src.rsplit(".", 1)[0])
+            else:
+                edges.add(src)
+        else:
+            fallback = f"{src}.__init__" if src and f"{src}.__init__" in mods else (src or "__init__")
+            for alias in node.names:
+                target = f"{src}.{alias.name}" if src else alias.name
+                edges.add(target if target in mods else fallback)
+    elif isinstance(node, ast.Import):
+        for alias in node.names:
+            if _is_package_dotted(alias.name):
+                sub = alias.name[len(PACKAGE_DOTTED) + 1:] or "__init__"
+                edges.add(sub if sub in mods else sub.rsplit(".", 1)[0])
+    elif isinstance(node, ast.Call):
+        f = node.func
+        is_imp_call = (
+            (isinstance(f, ast.Attribute) and f.attr == "import_module"
+             and isinstance(f.value, ast.Name) and f.value.id in il_mods)
+            or (isinstance(f, ast.Name) and f.id in il_fns)
+        )
+        if is_imp_call and node.args and isinstance(node.args[0], ast.Constant) \
+                and isinstance(node.args[0].value, str):
+            target = _resolve_import_module_arg(node.args[0].value, mod)
+            if target is not None:
+                edges.add(target if target in mods else target.rsplit(".", 1)[0])
+        elif isinstance(f, ast.Name) and f.id in ("_lazy", "_async_lazy"):
+            idx = 0 if f.id == "_lazy" else 1
+            if len(node.args) > idx and isinstance(node.args[idx], ast.Constant) \
+                    and isinstance(node.args[idx].value, str):
+                name = node.args[idx].value
+                edges.add(name if name in mods else name.rsplit(".", 1)[0])
+    return edges
+
+
+def _is_builtin_literal(node: ast.AST) -> bool:
+    """Whether ``node`` evaluates directly to a Python builtin literal or container."""
+    return isinstance(node, (
+        ast.Constant, ast.JoinedStr, ast.FormattedValue,
+        ast.List, ast.Tuple, ast.Set, ast.Dict,
+        ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp,
+    ))
+
+
+BUILTIN_TYPE_NAMES = frozenset({
+    "str", "bytes", "bytearray", "dict", "list", "set", "frozenset",
+    "tuple", "int", "float", "bool",
+})
+
+
+def _is_builtin_type_ann(node: ast.AST | None) -> bool:
+    """Whether an annotation unambiguously names a builtin container/scalar type."""
+    if node is None:
+        return False
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        try:
+            return _is_builtin_type_ann(ast.parse(node.value, mode="eval").body)
+        except SyntaxError:
+            return False
+    if isinstance(node, ast.Name):
+        return node.id in BUILTIN_TYPE_NAMES
+    if isinstance(node, ast.Subscript) and isinstance(node.value, ast.Name):
+        return node.value.id in BUILTIN_TYPE_NAMES
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr):
+        left = _is_builtin_type_ann(node.left)
+        right = _is_builtin_type_ann(node.right)
+        left_none = isinstance(node.left, ast.Constant) and node.left.value is None
+        right_none = isinstance(node.right, ast.Constant) and node.right.value is None
+        return (left and (right or right_none)) or (right and left_none)
+    return False
+
+
+def _external_import_names(tree: ast.Module) -> set[str]:
+    """Top-level names bound by non-package imports."""
+    ext: set[str] = set()
     for node in tree.body:
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-            names.add(node.name)
-        for target in getattr(node, "targets", [getattr(node, "target", None)]):
-            if isinstance(target, ast.Name):
-                names.add(target.id)
-    return names
+        if _is_type_checking_if(node):
+            continue
+        stmts = [node]
+        if isinstance(node, ast.If):
+            stmts = list(node.body) + list(node.orelse)
+        for st in stmts:
+            if isinstance(st, ast.Import):
+                for a in st.names:
+                    if not _is_package_dotted(a.name):
+                        ext.add((a.asname or a.name).split(".")[0])
+            elif isinstance(st, ast.ImportFrom) and st.level == 0:
+                if not (st.module and _is_package_dotted(st.module)):
+                    for a in st.names:
+                        if a.name != "*":
+                            ext.add(a.asname or a.name)
+    return ext
+
+
+def _scope_bindings(fn: ast.AST) -> tuple[set[str], set[str], set[str]]:
+    """``(locals, globals, builtin_typed_locals)`` declared directly inside function/lambda ``fn``."""
+    bound: set[str] = set()
+    globs: set[str] = set()
+    builtin_typed: set[str] = set()
+    other_typed: set[str] = set()
+    if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+        a = fn.args
+        for p in (*a.posonlyargs, *a.args, *a.kwonlyargs):
+            bound.add(p.arg)
+            if isinstance(fn, ast.Lambda) or not _is_builtin_type_ann(p.annotation):
+                other_typed.add(p.arg)
+            else:
+                builtin_typed.add(p.arg)
+        for p in (a.vararg, a.kwarg):
+            if p is not None:
+                bound.add(p.arg)
+                other_typed.add(p.arg)
+
+    def scan(ch: ast.AST) -> None:
+        if isinstance(ch, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            bound.add(ch.name)
+            other_typed.add(ch.name)
+            return
+        if isinstance(ch, ast.ClassDef):
+            bound.add(ch.name)
+            other_typed.add(ch.name)
+            return
+        if isinstance(ch, ast.Lambda):
+            return
+        if isinstance(ch, ast.Global):
+            globs.update(ch.names)
+            return
+        if isinstance(ch, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
+            # Walrus inside a comprehension binds in this enclosing scope.
+            for sub in ast.walk(ch):
+                if isinstance(sub, ast.NamedExpr) and isinstance(sub.target, ast.Name):
+                    bound.add(sub.target.id)
+                    other_typed.add(sub.target.id)
+            return
+        if isinstance(ch, ast.Assign):
+            for t in ch.targets:
+                for name in _iter_target_names(t):
+                    bound.add(name)
+                    other_typed.add(name)
+        elif isinstance(ch, ast.AnnAssign):
+            for name in _iter_target_names(ch.target):
+                bound.add(name)
+                if _is_builtin_type_ann(ch.annotation):
+                    builtin_typed.add(name)
+                else:
+                    other_typed.add(name)
+        elif isinstance(ch, ast.AugAssign):
+            for name in _iter_target_names(ch.target):
+                bound.add(name)
+                other_typed.add(name)
+        elif isinstance(ch, (ast.For, ast.AsyncFor)):
+            for name in _iter_target_names(ch.target):
+                bound.add(name)
+                other_typed.add(name)
+        elif isinstance(ch, ast.withitem) and ch.optional_vars is not None:
+            for name in _iter_target_names(ch.optional_vars):
+                bound.add(name)
+                other_typed.add(name)
+        elif isinstance(ch, ast.ExceptHandler) and ch.name:
+            bound.add(ch.name)
+            other_typed.add(ch.name)
+        elif isinstance(ch, ast.NamedExpr) and isinstance(ch.target, ast.Name):
+            bound.add(ch.target.id)
+            other_typed.add(ch.target.id)
+        elif isinstance(ch, (ast.Import, ast.ImportFrom)):
+            for alias in ch.names:
+                if alias.name != "*":
+                    name = (alias.asname or alias.name).split(".")[0]
+                    bound.add(name)
+                    other_typed.add(name)
+        elif isinstance(ch, (ast.MatchAs, ast.MatchStar)) and ch.name:
+            bound.add(ch.name)
+            other_typed.add(ch.name)
+        elif isinstance(ch, ast.MatchMapping) and ch.rest:
+            bound.add(ch.rest)
+            other_typed.add(ch.rest)
+        for sub in ast.iter_child_nodes(ch):
+            scan(sub)
+
+    if isinstance(fn, ast.Lambda):
+        scan(fn.body)
+    else:
+        for stmt in fn.body:
+            scan(stmt)
+    return bound - globs, globs, builtin_typed - other_typed - globs
+
+
+def _module_scope_loads(tree: ast.Module) -> tuple[set[str], list[tuple[ast.Attribute, frozenset[str], frozenset[str]]]]:
+    """Scope-aware module-binding ``Name`` loads and ``Attribute`` loads in ``tree`` (D7-k1-2, D7-k1-7)."""
+    name_loads: set[str] = set()
+    attr_loads: list[tuple[ast.Attribute, frozenset[str], frozenset[str]]] = []
+
+    def visit(node: ast.AST, inner: frozenset[str], builtin_locals: frozenset[str]) -> None:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            for deco in node.decorator_list:
+                visit(deco, inner, builtin_locals)
+            for d in (*node.args.defaults, *(x for x in node.args.kw_defaults if x is not None)):
+                visit(d, inner, builtin_locals)
+            for p in (*node.args.posonlyargs, *node.args.args, *node.args.kwonlyargs,
+                      node.args.vararg, node.args.kwarg):
+                if p is not None and p.annotation is not None:
+                    visit(p.annotation, inner, builtin_locals)
+            if node.returns is not None:
+                visit(node.returns, inner, builtin_locals)
+            locals_, globs, btyped = _scope_bindings(node)
+            next_inner = (inner - globs) | locals_
+            next_btyped = (builtin_locals - locals_ - globs) | btyped
+            for stmt in node.body:
+                visit(stmt, next_inner, next_btyped)
+            return
+        if isinstance(node, ast.Lambda):
+            for d in (*node.args.defaults, *(x for x in node.args.kw_defaults if x is not None)):
+                visit(d, inner, builtin_locals)
+            locals_, globs, btyped = _scope_bindings(node)
+            visit(node.body, (inner - globs) | locals_, (builtin_locals - locals_ - globs) | btyped)
+            return
+        if isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
+            comp_inner = set(inner)
+            comp_btyped = set(builtin_locals)
+            for i, gen in enumerate(node.generators):
+                visit(gen.iter, frozenset(comp_inner), frozenset(comp_btyped))
+                tgts = set(_iter_target_names(gen.target))
+                comp_inner |= tgts
+                comp_btyped -= tgts
+                for cond in gen.ifs:
+                    visit(cond, frozenset(comp_inner), frozenset(comp_btyped))
+            for field_name in ("elt", "key", "value"):
+                val = getattr(node, field_name, None)
+                if val is not None:
+                    visit(val, frozenset(comp_inner), frozenset(comp_btyped))
+            return
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load):
+            if node.id not in inner:
+                name_loads.add(node.id)
+            return
+        if isinstance(node, ast.Attribute):
+            attr_loads.append((node, inner, builtin_locals))
+            visit(node.value, inner, builtin_locals)
+            return
+        for ch in ast.iter_child_nodes(node):
+            visit(ch, inner, builtin_locals)
+
+    visit(tree, frozenset(), frozenset())
+    return name_loads, attr_loads
+
+
+def _explicit_string_refs(tree: ast.Module) -> set[str]:
+    """String-named references in the exact roles ``unloaded_package_imports`` allows (D7-k1-3):
+    ``__all__`` elements, ``getattr``/``hasattr``/``setattr``/``delattr`` name args,
+    patch-target dotted strings, and PEP 484/563 forward-ref annotation strings."""
+    refs: set[str] = set()
+
+    def add_ann_string(node: ast.AST | None) -> None:
+        if node is None:
+            return
+        for sub in ast.walk(node):
+            if isinstance(sub, ast.Constant) and isinstance(sub.value, str):
+                try:
+                    parsed = ast.parse(sub.value, mode="eval").body
+                except SyntaxError:
+                    continue
+                refs.update(n.id for n in ast.walk(parsed) if isinstance(n, ast.Name))
+
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
+            tgts = node.targets if isinstance(node, ast.Assign) else [node.target]
+            if any(isinstance(t, ast.Name) and t.id == "__all__" for t in tgts) and node.value:
+                refs.update(
+                    c.value for c in ast.walk(node.value)
+                    if isinstance(c, ast.Constant) and isinstance(c.value, str)
+                )
+            if isinstance(node, ast.AnnAssign):
+                add_ann_string(node.annotation)
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            add_ann_string(node.returns)
+            for p in (*node.args.posonlyargs, *node.args.args, *node.args.kwonlyargs,
+                      node.args.vararg, node.args.kwarg):
+                if p is not None:
+                    add_ann_string(p.annotation)
+        elif isinstance(node, ast.ClassDef):
+            for base in node.bases:
+                add_ann_string(base)
+        elif isinstance(node, ast.Call):
+            fn_name = (
+                node.func.id if isinstance(node.func, ast.Name)
+                else node.func.attr if isinstance(node.func, ast.Attribute)
+                else ""
+            )
+            if fn_name in ("getattr", "hasattr", "setattr", "delattr") and len(node.args) >= 2:
+                if isinstance(node.args[1], ast.Constant) and isinstance(node.args[1].value, str):
+                    refs.add(node.args[1].value)
+            elif fn_name == "patch" and node.args and isinstance(node.args[0], ast.Constant) \
+                    and isinstance(node.args[0].value, str):
+                parts = node.args[0].value.split(".")
+                if parts and all(p.isidentifier() for p in parts):
+                    refs.add(parts[-1])
+            elif fn_name == "object" and isinstance(node.func, ast.Attribute) \
+                    and isinstance(node.func.value, ast.Name) and node.func.value.id == "patch" \
+                    and len(node.args) >= 2 and isinstance(node.args[1], ast.Constant) \
+                    and isinstance(node.args[1].value, str):
+                refs.add(node.args[1].value)
+            elif fn_name in ("append", "extend") and isinstance(node.func, ast.Attribute) \
+                    and isinstance(node.func.value, ast.Name) and node.func.value.id == "__all__":
+                refs.update(
+                    c.value for a in node.args for c in ast.walk(a)
+                    if isinstance(c, ast.Constant) and isinstance(c.value, str)
+                )
+    return refs
 
 
 def bound_references(trees: list[tuple[Path, ast.Module]]) -> set[tuple[str, str]]:
-    """``(rel, name)`` of every top-level symbol a load resolves to (#1538).
+    """``(rel, name)`` of every top-level symbol a load resolves to (#1538, D7-k1-2, D7-k1-7).
 
     The dead-symbol screen used to ask whether a symbol's NAME was read
     anywhere (``module_references``), so ``grid_fee.is_valid_spec`` was live
@@ -573,14 +1111,15 @@ def bound_references(trees: list[tuple[Path, ast.Module]]) -> set[tuple[str, str
     module ``_LOGGER``s were live because other modules read theirs. A load now
     resolves the way Python resolves it:
 
-    1. ``N`` in the defining module, outside ``N``'s own body (recursion);
-    2. ``A`` wherever ``from .m import N as A`` bound it, through re-exports,
-       and ``N`` wherever ``from .m import *`` did (#1738);
+    1. ``N`` in the defining module, outside ``N``'s own body (recursion) and
+       not shadowed by an enclosing parameter, local or comprehension target;
+    2. ``A`` wherever ``from .m import N as A`` (or the absolute package form)
+       bound it, through re-exports, and ``N`` wherever ``from .m import *``
+       did (#1738);
     3. ``m.N`` where ``m`` is bound to the defining module;
-    4. ``x.N`` where ``x`` is neither a module binding nor ``self``/``cls``
-       reaches every top-level ``N``: the AST cannot type it (the module
-       ``_async_lazy`` returns, say), and a live symbol reported dead would be
-       deleted. The one name-based arm left; a binding never takes it.
+    4. ``x.N`` where ``x`` is neither a package module binding, an external
+       import binding, a builtin literal/container, nor ``self``/``cls``
+       reaches every top-level ``N``.
     """
     mods = {p.relative_to(PACKAGE_DIR).as_posix()[:-3].replace("/", "."): (p, t)
             for p, t in trees}
@@ -598,32 +1137,130 @@ def bound_references(trees: list[tuple[Path, ast.Module]]) -> set[tuple[str, str
     found: set[tuple[str, str]] = set()
     untyped: set[str] = set()
     for mod, (_p, tree) in mods.items():
+        ext_imports = _external_import_names(tree)
         own = {n.name: (n.lineno, n.end_lineno) for n in tree.body
                if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
-        for node in ast.walk(tree):
+
+        def walk(node: ast.AST, inner: frozenset[str], btyped: frozenset[str]) -> None:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                for deco in node.decorator_list:
+                    walk(deco, inner, btyped)
+                for d in (*node.args.defaults, *(x for x in node.args.kw_defaults if x is not None)):
+                    walk(d, inner, btyped)
+                for p in (*node.args.posonlyargs, *node.args.args, *node.args.kwonlyargs,
+                          node.args.vararg, node.args.kwarg):
+                    if p is not None and p.annotation is not None:
+                        walk(p.annotation, inner, btyped)
+                if node.returns is not None:
+                    walk(node.returns, inner, btyped)
+                locals_, globs, bt = _scope_bindings(node)
+                ni = (inner - globs) | locals_
+                nb = (btyped - locals_ - globs) | bt
+                for stmt in node.body:
+                    walk(stmt, ni, nb)
+                return
+            if isinstance(node, ast.Lambda):
+                for d in (*node.args.defaults, *(x for x in node.args.kw_defaults if x is not None)):
+                    walk(d, inner, btyped)
+                locals_, globs, bt = _scope_bindings(node)
+                walk(node.body, (inner - globs) | locals_, (btyped - locals_ - globs) | bt)
+                return
+            if isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
+                ci, cb = set(inner), set(btyped)
+                for gen in node.generators:
+                    walk(gen.iter, frozenset(ci), frozenset(cb))
+                    tgts = set(_iter_target_names(gen.target))
+                    ci |= tgts
+                    cb -= tgts
+                    for cond in gen.ifs:
+                        walk(cond, frozenset(ci), frozenset(cb))
+                for fn_ in ("elt", "key", "value"):
+                    val = getattr(node, fn_, None)
+                    if val is not None:
+                        walk(val, frozenset(ci), frozenset(cb))
+                return
             if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load):
-                span = own.get(node.id)
-                if not (span and span[0] <= node.lineno <= span[1]):
-                    found.add(resolve(mod, node.id))
-            elif isinstance(node, ast.Attribute):
+                if node.id not in inner:
+                    span = own.get(node.id)
+                    if not (span and span[0] <= node.lineno <= span[1]):
+                        found.add(resolve(mod, node.id))
+                return
+            if isinstance(node, ast.Attribute):
                 base_name = node.value.id if isinstance(node.value, ast.Name) else None
-                if (mod, base_name) in mod_bind:
+                if base_name is not None and base_name not in inner and (mod, base_name) in mod_bind:
                     found.add(resolve(mod_bind[(mod, base_name)], node.attr))
-                elif base_name not in ("self", "cls"):
+                elif (
+                    base_name not in ("self", "cls")
+                    and not _is_builtin_literal(node.value)
+                    and not (base_name is not None and base_name not in inner and base_name in ext_imports)
+                    and not (base_name is not None and base_name in btyped)
+                ):
                     untyped.add(node.attr)
+                walk(node.value, inner, btyped)
+                return
+            for ch in ast.iter_child_nodes(node):
+                walk(ch, inner, btyped)
+
+        walk(tree, frozenset(), frozenset())
     found |= {key for key in tops if key[1] in untyped}
     return {(str(mods[m][0].relative_to(REPO_ROOT)), n) for m, n in found if m in mods}
+
+
+def _local_import_loads(fn: ast.AST, bound: str) -> bool:
+    """Whether ``bound`` is loaded inside ``fn`` (not shadowed by a deeper scope)."""
+    def visit(node: ast.AST, inner: frozenset[str]) -> bool:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            if any(visit(d, inner) for d in node.decorator_list):
+                return True
+            if any(visit(d, inner) for d in (*node.args.defaults, *(x for x in node.args.kw_defaults if x is not None))):
+                return True
+            for p in (*node.args.posonlyargs, *node.args.args, *node.args.kwonlyargs,
+                      node.args.vararg, node.args.kwarg):
+                if p is not None and p.annotation is not None and visit(p.annotation, inner):
+                    return True
+            if node.returns is not None and visit(node.returns, inner):
+                return True
+            locals_, globs, _bt = _scope_bindings(node)
+            ni = (inner - globs) | locals_
+            return any(visit(st, ni) for st in node.body)
+        if isinstance(node, ast.Lambda):
+            if any(visit(d, inner) for d in (*node.args.defaults, *(x for x in node.args.kw_defaults if x is not None))):
+                return True
+            locals_, globs, _bt = _scope_bindings(node)
+            return visit(node.body, (inner - globs) | locals_)
+        if isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
+            ci = set(inner)
+            for gen in node.generators:
+                if visit(gen.iter, frozenset(ci)):
+                    return True
+                ci |= set(_iter_target_names(gen.target))
+                if any(visit(c, frozenset(ci)) for c in gen.ifs):
+                    return True
+            return any(
+                visit(getattr(node, k), frozenset(ci))
+                for k in ("elt", "key", "value") if getattr(node, k, None) is not None
+            )
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load):
+            return node.id == bound and node.id not in inner
+        return any(visit(ch, inner) for ch in ast.iter_child_nodes(node))
+
+    if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        return any(visit(st, frozenset()) for st in fn.body)
+    return visit(fn, frozenset())
 
 
 def unloaded_package_imports(trees: list[tuple[Path, ast.Module]]) -> list[tuple[str, int, str]]:
     """``(rel, line, bound name)`` per package from-import nothing reads (R11 D7-s1-03).
 
-    A binding ``from .<module> import N [as A]`` is unused when three things
-    hold. The importing module never loads ``A``. No module imports ``A`` from
-    it (a re-export, read off ``import_bindings``' own symbol bindings). No
-    string in it names ``A`` (``__all__``, a ``getattr`` name, a patch
-    target). A star
-    import binds no one name, so it is never a row.
+    A binding ``from .<module> import N [as A]`` (or its absolute package form,
+    D7-k1-4) is unused when three things hold. The importing scope never loads
+    ``A`` (a parameter/local/comprehension target named ``A`` is not a load,
+    D7-k1-2; a function-local import is checked inside its own function). No
+    module imports ``A`` from it (a re-export, read off ``import_bindings``'
+    own symbol bindings). No string in an explicit reference role names ``A``
+    (``__all__``, a ``getattr``/``hasattr``/``setattr``/``delattr`` name arg, a
+    patch target, or a string annotation, D7-k1-3). A star import binds no one
+    name, so it is never a row.
     """
     mods = {p.relative_to(PACKAGE_DIR).as_posix()[:-3].replace("/", "."): (p, t)
             for p, t in trees}
@@ -631,24 +1268,35 @@ def unloaded_package_imports(trees: list[tuple[Path, ast.Module]]) -> list[tuple
     reexported = set(sym_bind.values())
     out = []
     for mod, (path, tree) in mods.items():
-        loads = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name) and not isinstance(n.ctx, ast.Store)}
-        words = {w for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, str)
-                 for w in n.value.replace(".", " ").split()}
-        for node in ast.walk(tree):
-            if not isinstance(node, ast.ImportFrom) or node.level == 0:
-                continue
-            for alias in node.names:
-                bound = alias.asname or alias.name
-                if alias.name == "*" or bound in loads or bound in words or (mod, bound) in reexported:
-                    continue
-                out.append((str(path.relative_to(REPO_ROOT)), node.lineno, bound))
+        mod_loads, _attrs = _module_scope_loads(tree)
+        explicit = _explicit_string_refs(tree)
+
+        def check_imports(node: ast.AST, enc_fn: ast.AST | None) -> None:
+            if isinstance(node, ast.ImportFrom) and _normalized_import_from(node, mod) is not None:
+                for alias in node.names:
+                    bound = alias.asname or alias.name
+                    if alias.name == "*" or bound in explicit or (mod, bound) in reexported:
+                        continue
+                    loaded = bound in mod_loads if enc_fn is None else _local_import_loads(enc_fn, bound)
+                    if not loaded:
+                        out.append((str(path.relative_to(REPO_ROOT)), node.lineno, bound))
+                return
+            next_fn = node if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) else enc_fn
+            for ch in ast.iter_child_nodes(node):
+                check_imports(ch, next_fn)
+
+        check_imports(tree, None)
     return sorted(out)
 
 
 def is_dead_symbol(key: tuple[str, str], bound: set[tuple[str, str]],
-                   exempt: set[tuple[str, str]]) -> bool:
-    """No load resolves to ``(rel, name)``, and no convention or proof exempts it."""
-    return key[1] not in HA_CONVENTION_NAMES and key not in bound and key not in exempt
+                   exempt: set[tuple[str, str]],
+                   *, ha_loaded: frozenset[str] | None = None) -> bool:
+    """No load resolves to ``(rel, name)``, and no HA-module convention or proof exempts it."""
+    allowed = HA_BASE_LOADED_MODULES if ha_loaded is None else ha_loaded
+    mod = Path(key[0]).stem
+    conv = key[1] in HA_CONVENTION_NAMES and mod in allowed
+    return not conv and key not in bound and key not in exempt
 
 
 def dynamic_reference_audit(
@@ -807,6 +1455,14 @@ def normalized_window(stmts: list[ast.stmt], local: set[str], modalias: set[str]
     mapping: dict[str, str] = {}
 
     class Normalize(ast.NodeTransformer):
+        def visit_AnnAssign(self, n):
+            if n.value is not None:
+                assign = ast.Assign(targets=[n.target], value=n.value)
+                ast.copy_location(assign, n)
+                ast.fix_missing_locations(assign)
+                return self.generic_visit(assign)
+            return n
+
         def visit_Attribute(self, n):
             self.generic_visit(n)
             if isinstance(n.value, ast.Name) and n.value.id in modalias and n.value.id not in local:
@@ -825,6 +1481,12 @@ def normalized_window(stmts: list[ast.stmt], local: set[str], modalias: set[str]
 
     return "".join(
         ast.dump(Normalize().visit(ast.parse(ast.unparse(s)).body[0])) for s in stmts)
+
+
+def _statement_nodes(stmt: ast.stmt) -> int:
+    """AST nodes of ``stmt`` as ``normalized_window`` reads it: ``x: T = v`` weighs what ``x = v`` does."""
+    return sum(1 for _ in ast.walk(stmt)) - sum(
+        1 for n in ast.walk(stmt) if isinstance(n, ast.AnnAssign) for _ in ast.walk(n.annotation))
 
 
 def function_windows(trees: list[tuple[Path, ast.Module]],
@@ -855,13 +1517,16 @@ def function_windows(trees: list[tuple[Path, ast.Module]],
                           and isinstance(getattr(node, f)[0], ast.stmt)]
                 blocks += [h.body for h in getattr(node, "handlers", []) or []]
                 for block in blocks:
-                    block = [s for s in block if not _is_docstring(s)]
+                    block = [
+                        s for s in block
+                        if not _is_docstring(s) and not (isinstance(s, ast.AnnAssign) and s.value is None)
+                    ]
                     for i in range(len(block) - window + 1):
                         stmts = block[i:i + window]
                         if any(isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
                                for s in stmts):
                             continue
-                        if sum(1 for s in stmts for _ in ast.walk(s)) < min_nodes:
+                        if sum(map(_statement_nodes, stmts)) < min_nodes:
                             continue
                         digest = hashlib.sha1(
                             normalized_window(stmts, local, modalias).encode()).hexdigest()
@@ -946,16 +1611,11 @@ def import_cycle_modules(trees: list[tuple[Path, ast.Module]]) -> list[list[str]
     graph: dict[str, set[str]] = defaultdict(set)
     for mod, tree in mods.items():
         skip = type_checking_ids(tree)
-        package = mod.split(".")[:-1]
+        il_mods, il_fns = _importlib_aliases(tree)
         for n in ast.walk(tree):
-            if id(n) in skip or not isinstance(n, ast.ImportFrom) or n.level == 0:
+            if id(n) in skip:
                 continue
-            base = package[:len(package) - n.level + 1]
-            if n.module:
-                src = ".".join(base + [n.module])
-                graph[mod].add(src if src in mods else src.rsplit(".", 1)[0])
-            else:
-                graph[mod] |= {".".join(base + [a.name]) for a in n.names}
+            graph[mod] |= _import_edge_modules(n, mod, mods, il_mods, il_fns)
     index: dict[str, int] = {}
     low: dict[str, int] = {}
     stack: list[str] = []
@@ -1254,12 +1914,76 @@ class _OneSpelling(ast.NodeTransformer):
                                           ast.Load()), node)
             if f.id == "delattr" and len(args) == 2:
                 return self._go(ast.Attribute(obj, name, ast.Del()), node)
+        # ``object.__setattr__(x, "a", v)``, ``object.__delattr__(x, "a")``,
+        # ``object.__getattribute__(x, "a")``, and bound ``x.__setattr__`` /
+        # ``x.__delattr__`` / ``x.__getattribute__`` (D7-k1-28, D7-k1-29).
+        if isinstance(f, ast.Attribute) and f.attr in ("__setattr__", "__delattr__", "__getattribute__"):
+            is_obj = isinstance(f.value, ast.Name) and f.value.id == "object"
+            op = f.attr[2:-2]  # setattr / delattr / getattribute
+            call_args = args if is_obj else [f.value, *args]
+            if len(call_args) >= 2 and not node.keywords:
+                mapped = "getattr" if op == "getattribute" else op
+                return self._go(ast.Call(ast.Name(mapped, ast.Load()), call_args, []), node)
+        # ``operator.attrgetter("a", ...)(x)`` / ``attrgetter("a", ...)(x)`` (D7-k1-29).
+        if (isinstance(f, ast.Call) and len(args) == 1 and not node.keywords
+                and ((isinstance(f.func, ast.Name) and f.func.id == "attrgetter")
+                     or (isinstance(f.func, ast.Attribute) and f.func.attr == "attrgetter"))
+                and f.args and not f.keywords):
+            reads: list[ast.expr] = []
+            all_const = True
+            for spec in f.args:
+                if not isinstance(spec, ast.Constant) or not isinstance(spec.value, str):
+                    all_const = False
+                    break
+                parts = spec.value.split(".")
+                if not parts or not all(p.isidentifier() for p in parts):
+                    all_const = False
+                    break
+                cur: ast.expr = args[0]
+                for part in parts:
+                    cur = ast.Attribute(cur, part, ast.Load())
+                reads.append(cur)
+            if all_const and reads:
+                return self._go(reads[0] if len(reads) == 1 else ast.Tuple(reads, ast.Load()), node)
         if (isinstance(f, ast.Attribute) and f.attr == "get" and args
                 and (holder := self._dict_of(f.value)) is not None
                 and (name := _const_name(args[0]))):
             read = ast.Attribute(holder, name, ast.Load())
             return self._go(read if len(args) == 1 else ast.BoolOp(ast.Or(), [read, args[1]]),
                             node)
+        if (isinstance(f, ast.Attribute) and f.attr in ("update", "setdefault")
+                and (holder := self._dict_of(f.value)) is not None):
+            items: list[ast.expr] = []
+            if f.attr == "setdefault" and args and (name := _const_name(args[0])):
+                items.append(ast.Attribute(holder, name, ast.Store()))
+                if len(args) >= 2:
+                    items.append(args[1])
+                return self._go(ast.Tuple(items, ast.Load()), node)
+            if f.attr == "update":
+                for kw in node.keywords:
+                    if kw.arg and kw.arg.isidentifier():
+                        items.append(ast.Attribute(holder, kw.arg, ast.Store()))
+                    items.append(kw.value)
+                for a in args:
+                    if isinstance(a, ast.Dict):
+                        for k, v in zip(a.keys, a.values):
+                            if k is not None and (kn := _const_name(k)):
+                                items.append(ast.Attribute(holder, kn, ast.Store()))
+                            elif k is not None:
+                                items.append(k)
+                            items.append(v)
+                    elif isinstance(a, (ast.List, ast.Tuple)):
+                        for elt in a.elts:
+                            if isinstance(elt, (ast.List, ast.Tuple)) and len(elt.elts) == 2 \
+                                    and (kn := _const_name(elt.elts[0])):
+                                items.append(ast.Attribute(holder, kn, ast.Store()))
+                                items.append(elt.elts[1])
+                            else:
+                                items.append(elt)
+                    else:
+                        items.append(a)
+                if items:
+                    return self._go(ast.Tuple(items, ast.Load()), node)
         return self.generic_visit(node)
 
     def visit_Subscript(self, node: ast.Subscript) -> ast.AST:
@@ -1542,6 +2266,8 @@ class StateFlow:
 class SeamMapError(ValueError):
     """The seam map and the class it partitions disagree (#1539)."""
 
+    unmapped: tuple[str, ...] = ()
+
 
 def regex_seam(method_name: str) -> str:
     """The seam ``SEAM_REGEXES`` gives a name: the seed rule, not the metric."""
@@ -1639,11 +2365,13 @@ def seam_metrics(coord_class: ast.ClassDef, seams: dict[str, str] | None = None,
     stale = sorted(set(seams) - set(units))
     unknown = sorted(n for n, label in seams.items() if label not in (*SEAM_LABELS, "core"))
     if unmapped or stale or unknown:
-        raise SeamMapError(
+        err = SeamMapError(
             f"seam map disagrees with {coord_class.name}: unmapped {unmapped},"
             f" stale {stale}, unknown seam {unknown}. Give each new or renamed"
             f" method, and each coordinator.py helper handed the coordinator, its"
             f" seam in {SEAM_MAP_FILE.name} (#1539, #1686)")
+        err.unmapped = tuple(unmapped)
+        raise err
     buckets = {name: seams[name] for name in units}
     readers = {name: next((f for f in fns if _is_property(f)), fns[0])
                for name, fns in defs.items()}
@@ -2017,6 +2745,8 @@ class Package:
             if cls is None:
                 continue
             for base in cls.bases:
+                while isinstance(base, ast.Subscript):
+                    base = base.value
                 if isinstance(base, ast.Name):
                     found = self.resolve(mod, base.id)
                 elif isinstance(base, ast.Attribute) and isinstance(base.value, ast.Name) \
@@ -2040,6 +2770,8 @@ class Package:
         names = set()
         for mod, name in [key, *self.base_keys(key)]:
             for base in self.classes[(mod, name)].bases:
+                while isinstance(base, ast.Subscript):
+                    base = base.value
                 last = base.id if isinstance(base, ast.Name) else \
                     base.attr if isinstance(base, ast.Attribute) else None
                 if last and self.resolve(mod, last) not in self.classes:
@@ -2082,21 +2814,29 @@ class Package:
 def import_bindings(mods: dict[str, tuple[str, ast.Module]],
                     top: dict[tuple[str, str], ast.AST] | None = None,
                     ) -> tuple[dict[tuple[str, str], tuple[str, str]], dict[tuple[str, str], str]]:
-    """``(symbol bindings, module bindings)`` every relative import makes.
+    """``(symbol bindings, module bindings)`` every relative or absolute package import makes.
 
     ``from .m import *`` binds each public top-level name of ``m`` (#1738's
     tenth defect: the screen called 42 live constants dead under a star
-    import, because nothing bound them).
+    import, because nothing bound them). Absolute ``custom_components.heatpump_optimizer``
+    imports resolve identically (D7-k1-4).
     """
     sym_bind: dict[tuple[str, str], tuple[str, str]] = {}
     mod_bind: dict[tuple[str, str], str] = {}
     for mod, (_rel, tree) in mods.items():
-        package = mod.split(".")[:-1]
         for node in ast.walk(tree):
-            if not isinstance(node, ast.ImportFrom) or node.level == 0:
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    if alias.asname and _is_package_dotted(alias.name):
+                        sub = alias.name[len(PACKAGE_DOTTED) + 1:] or "__init__"
+                        if sub in mods:
+                            mod_bind[(mod, alias.asname)] = sub
                 continue
-            base = package[:len(package) - node.level + 1]
-            src = ".".join(base + [node.module] if node.module else base)
+            if not isinstance(node, ast.ImportFrom):
+                continue
+            src = _normalized_import_from(node, mod)
+            if src is None:
+                continue
             for alias in node.names:
                 if alias.name == "*":
                     if src in mods:
@@ -2190,9 +2930,18 @@ class ReceiverTypes:
                             else:
                                 self.stores[t.attr].append((fid, mod, t.value, "val", n.value))
                         elif isinstance(t, (ast.Tuple, ast.List)):
+                            # ``x.a, x.b = v, w`` stores ``v`` in ``a``, as ``bindings`` pairs names.
+                            paired: dict[int, ast.AST] = {}
+                            if isinstance(n.value, (ast.Tuple, ast.List)) \
+                                    and len(n.value.elts) == len(t.elts) \
+                                    and not any(isinstance(x, ast.Starred)
+                                                for x in (*t.elts, *n.value.elts)):
+                                paired = {id(x): v for x, v in zip(t.elts, n.value.elts)}
                             for x in ast.walk(t):
                                 if isinstance(x, ast.Attribute) and isinstance(x.ctx, ast.Store):
-                                    self.stores[x.attr].append((fid, mod, x.value, "?", None))
+                                    v = paired.get(id(x))
+                                    self.stores[x.attr].append(
+                                        (fid, mod, x.value, "?" if v is None else "val", v))
                         elif isinstance(t, ast.Subscript) and isinstance(t.value, ast.Attribute) \
                                 and t.value.attr == "__dict__":
                             self.computed.append((rel, n.lineno))
@@ -2361,6 +3110,11 @@ class ReceiverTypes:
         parts: list[frozenset | None] = []
         for owner in sorted(fam):
             omod = owner[0]
+            if name == "coordinator":
+                # ``CoordinatorEntity[C]`` declares ``coordinator: C`` upstream.
+                parts += [self.ann(omod, b.slice, owner) for b in self.pkg.classes[owner].bases
+                          if isinstance(b, ast.Subscript)
+                          and ast.unparse(b.value).rsplit(".", 1)[-1] == "CoordinatorEntity"]
             for item in self.pkg.classes[owner].body:
                 if isinstance(item, ast.AnnAssign) and isinstance(item.target, ast.Name) \
                         and item.target.id == name:
@@ -2645,27 +3399,31 @@ class ReceiverTypes:
 class CoordinatorRoles:
     """Which values in the package are the coordinator, found by role.
 
-    Seeds: ``self`` in the coordinator's own methods; a parameter annotated
-    with the coordinator's class; ``self.coordinator`` on a class deriving
-    from Home Assistant's ``CoordinatorEntity``, which stores the coordinator
-    it is constructed with there; ``entry.runtime_data``, where
-    ``__init__.py`` stores it (HA's runtime-data convention); and a call of
-    the class itself. Then to a fixpoint: a parameter of any package function
-    a coordinator value is passed into, and any ``self.X`` a class stores one
-    into. A local bound to a coordinator value, and the context hop
-    (``x._ctx``, ``getattr(x, "_ctx", x)``), carry the role.
+    Seeds: ``self`` in the coordinator's own methods (and in-package bases,
+    D7-k1-27); a parameter or annotated local naming the coordinator's class;
+    ``cast(HeatPumpOptimizerCoordinator, ...)``; ``self.coordinator`` (or
+    ``ent.coordinator`` on a typed ``CoordinatorEntity`` subclass);
+    ``entry.runtime_data`` (including tuple unpacking); and a call of the
+    class itself. Then to a fixpoint: a parameter of any package function a
+    coordinator value is passed into (directly or via ``partial`` /
+    ``async_add_executor_job``, D7-k1-5), and any ``self.X`` a class stores
+    one into.
     """
 
-    def __init__(self, pkg: Package):
+    def __init__(self, pkg: Package, types: ReceiverTypes | None = None):
         self.pkg = pkg
+        self._types = types
         self.params: dict[int, set[str]] = defaultdict(set)
         self.slots: set[tuple[str, str, str]] = set()
+        self.coord_methods: set[int] = set()
         for (mod, name), cls in pkg.classes.items():
             if name == COORDINATOR_CLASS_NAME:
-                for item in cls.body:
-                    if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) \
-                            and fn_params(item) and not _is_static(item):
-                        self.params[id(item)].add(fn_params(item)[0])
+                for owner in [(mod, name), *pkg.base_keys((mod, name))]:
+                    for item in pkg.classes[owner].body:
+                        if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                            self.coord_methods.add(id(item))
+                            if fn_params(item) and not _is_static(item):
+                                self.params[id(item)].add(fn_params(item)[0])
             if set(COORDINATOR_ENTITY_BASES) & pkg.external_bases((mod, name)):
                 self.slots.add((mod, name, "coordinator"))
         for fid, (_mod, _cls, fn) in pkg.units.items():
@@ -2675,10 +3433,26 @@ class CoordinatorRoles:
                     self.params[fid].add(p.arg)
         self._propagate()
 
+    @property
+    def types(self) -> ReceiverTypes:
+        if self._types is None:
+            self._types = ReceiverTypes(self.pkg)
+        return self._types
+
     def self_name(self, fid: int) -> str | None:
         mod, cls, fn = self.pkg.units[fid]
         params = fn_params(fn)
         return params[0] if cls is not None and params and not _is_static(fn) else None
+
+    def _is_entity_expr(self, e: ast.AST, fid: int) -> bool:
+        mod, _cls, _fn = self.pkg.units[fid]
+        owners = self.types.expr(e, fid, mod)
+        if not owners:
+            return False
+        return any(
+            set(COORDINATOR_ENTITY_BASES) & self.pkg.external_bases(k)
+            for k in owners if k in self.pkg.classes
+        )
 
     def is_coord(self, e: ast.AST, roots: set[str], fid: int) -> bool:
         mod, cls, _fn = self.pkg.units[fid]
@@ -2693,6 +3467,8 @@ class CoordinatorRoles:
             if cls is not None and isinstance(e.value, ast.Name) and e.value.id == sn:
                 return any((m, c, e.attr) in self.slots
                            for m, c in [(mod, cls), *self.pkg.base_keys((mod, cls))])
+            if e.attr == "coordinator" and self._is_entity_expr(e.value, fid):
+                return True
             return False
         if isinstance(e, ast.Call):
             if isinstance(e.func, ast.Name) and e.func.id == "getattr" and len(e.args) >= 2 \
@@ -2701,6 +3477,10 @@ class CoordinatorRoles:
                     return True
                 if e.args[1].value == STATE_CONTEXT_ATTR:
                     return self.is_coord(e.args[0], roots, fid)
+            if ((isinstance(e.func, ast.Name) and e.func.id == "cast")
+                    or (isinstance(e.func, ast.Attribute) and e.func.attr == "cast")) \
+                    and len(e.args) >= 2 and names_coordinator(e.args[0]):
+                return True
             name = e.func.id if isinstance(e.func, ast.Name) else \
                 e.func.attr if isinstance(e.func, ast.Attribute) else None
             return name == COORDINATOR_CLASS_NAME
@@ -2717,14 +3497,38 @@ class CoordinatorRoles:
         while True:
             before = len(roots)
             for node in ast.walk(fn):
-                if isinstance(node, ast.Assign) and self.is_coord(node.value, roots, fid):
-                    roots.update(t.id for t in node.targets if isinstance(t, ast.Name))
-                elif isinstance(node, (ast.AnnAssign, ast.NamedExpr)) and node.value is not None \
-                        and isinstance(node.target, ast.Name) \
+                if isinstance(node, ast.Assign):
+                    for t in node.targets:
+                        if isinstance(t, ast.Name) and self.is_coord(node.value, roots, fid):
+                            roots.add(t.id)
+                        elif isinstance(t, (ast.Tuple, ast.List)) \
+                                and isinstance(node.value, (ast.Tuple, ast.List)) \
+                                and len(t.elts) == len(node.value.elts):
+                            for te, ve in zip(t.elts, node.value.elts):
+                                if isinstance(te, ast.Name) and self.is_coord(ve, roots, fid):
+                                    roots.add(te.id)
+                elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                    if names_coordinator(node.annotation) or (
+                            node.value is not None and self.is_coord(node.value, roots, fid)):
+                        roots.add(node.target.id)
+                elif isinstance(node, ast.NamedExpr) and isinstance(node.target, ast.Name) \
                         and self.is_coord(node.value, roots, fid):
                     roots.add(node.target.id)
             if len(roots) == before:
                 return roots
+
+    def _unwrap_indirect_call(self, node: ast.Call) -> ast.Call | None:
+        """Unwrap ``partial(fn, *args)`` and ``*.async_add_*executor_job(fn, *args)`` (D7-k1-5)."""
+        f = node.func
+        is_partial = (isinstance(f, ast.Name) and f.id == "partial") or (
+            isinstance(f, ast.Attribute) and f.attr == "partial"
+        )
+        is_exec = isinstance(f, ast.Attribute) and f.attr in (
+            "async_add_executor_job", "async_add_import_executor_job",
+        )
+        if (is_partial or is_exec) and node.args:
+            return ast.Call(func=node.args[0], args=node.args[1:], keywords=node.keywords if is_partial else [])
+        return None
 
     def _propagate(self) -> None:
         pkg = self.pkg
@@ -2736,18 +3540,19 @@ class CoordinatorRoles:
                 sn = self.self_name(fid)
                 for node in ast.walk(fn):
                     if isinstance(node, ast.Call):
-                        hit = pkg.callee(mod, cls, sn, node)
+                        call = self._unwrap_indirect_call(node) or node
+                        hit = pkg.callee(mod, cls, sn, call)
                         if hit is None:
                             continue
                         target, skip = hit
                         params = fn_params(target)[skip:]
                         tid = id(target)
-                        for i, arg in enumerate(node.args):
+                        for i, arg in enumerate(call.args):
                             if i < len(params) and self.is_coord(arg, roots, fid) \
                                     and params[i] not in self.params[tid]:
                                 self.params[tid].add(params[i])
                                 changed = True
-                        for kw in node.keywords:
+                        for kw in call.keywords:
                             if kw.arg in params and self.is_coord(kw.value, roots, fid) \
                                     and kw.arg not in self.params[tid]:
                                 self.params[tid].add(kw.arg)
@@ -2774,10 +3579,11 @@ class CoordinatorRoles:
         return out
 
     def is_charged(self, fid: int) -> bool:
-        """Inside the coordinator: one of its methods, or one of its helpers."""
+        """Inside the coordinator: one of its methods (or base methods), or one of its helpers."""
         mod, cls, _fn = self.pkg.units[fid]
-        return mod == COORDINATOR_MODULE and (cls == COORDINATOR_CLASS_NAME or (
-            cls is None and bool(self.params.get(fid))))
+        return fid in self.coord_methods or (
+            mod == COORDINATOR_MODULE and cls is None and bool(self.params.get(fid))
+        )
 
 
 def _is_static(fn: ast.AST) -> bool:
@@ -2794,10 +3600,10 @@ def private_reach_sites(roles: CoordinatorRoles) -> list[tuple[str, int, str, st
 
     A private reach is ``<coordinator>._x`` -- or ``getattr``/``hasattr``/
     ``setattr``/``delattr`` on it with a literal ``"_x"`` -- anywhere outside
-    the coordinator's own methods and helpers. A write is a store or delete of
-    the slot, or an in-place mutation of what it holds (``c._x[k] = v``,
-    ``c._x.append(..)``): the shape behind the boost overlay's shared-state
-    defect (#1752), where a foreign module wrote the coordinator's invariants.
+    the coordinator's own methods and helpers. ``_ctx`` is exempt only as a
+    read hop; a store or delete of it is charged as a write (D7-k1-6). A write
+    is a store or delete of the slot, or an in-place mutation of what it holds
+    (``c._x[k] = v``, ``c._x.append(..)``).
     """
     pkg = roles.pkg
     sites = set()
@@ -2818,44 +3624,142 @@ def private_reach_sites(roles: CoordinatorRoles) -> list[tuple[str, int, str, st
                     and n.func.attr in MUTATOR_METHODS:
                 mutated.add(id(n.func.value))
         for n in ast.walk(fn):
-            if isinstance(n, ast.Attribute) and private_member(n.attr) \
-                    and roles.is_coord(n.value, roots, fid):
-                kind = "write" if isinstance(n.ctx, (ast.Store, ast.Del)) or id(n) in mutated \
-                    else "read"
-                sites.add((rel, n.lineno, n.col_offset, n.attr, kind, fn.name))
+            if isinstance(n, ast.Attribute) and roles.is_coord(n.value, roots, fid):
+                is_write = isinstance(n.ctx, (ast.Store, ast.Del)) or id(n) in mutated
+                if private_member(n.attr) or (n.attr == STATE_CONTEXT_ATTR and is_write):
+                    kind = "write" if is_write else "read"
+                    sites.add((rel, n.lineno, n.col_offset, n.attr, kind, fn.name))
             elif isinstance(n, ast.Call) and isinstance(n.func, ast.Name) \
                     and n.func.id in ("getattr", "hasattr", "setattr", "delattr") \
                     and len(n.args) >= 2 and isinstance(n.args[1], ast.Constant) \
-                    and isinstance(n.args[1].value, str) and private_member(n.args[1].value) \
+                    and isinstance(n.args[1].value, str) \
                     and roles.is_coord(n.args[0], roots, fid):
-                kind = "write" if n.func.id in ("setattr", "delattr") or id(n) in mutated \
-                    else "read"
-                sites.add((rel, n.lineno, n.col_offset, n.args[1].value, kind, fn.name))
+                attr = n.args[1].value
+                is_write = n.func.id in ("setattr", "delattr") or id(n) in mutated
+                if private_member(attr) or (attr == STATE_CONTEXT_ATTR and is_write):
+                    kind = "write" if is_write else "read"
+                    sites.add((rel, n.lineno, n.col_offset, attr, kind, fn.name))
     return sorted((rel, line, member, kind, fn) for rel, line, _c, member, kind, fn in sites)
 
 
 def coordinator_writers(roles: CoordinatorRoles) -> dict[str, set[str]]:
-    """attr -> every function, in or out of the class, that stores it on the coordinator."""
+    """attr -> every function, in or out of the class, that stores it on the coordinator.
+
+    Reads units rewritten by ``_OneSpelling`` so ``setattr``, ``object.__setattr__``,
+    ``x.__dict__[k] = v``, ``vars(x)[k] = v``, ``.update(...)``, and
+    ``.setdefault(...)`` all count identically (D7-k1-28).
+    """
     pkg = roles.pkg
+    spell = _OneSpelling(COORDINATOR_CLASS_NAME)
     writers: dict[str, set[str]] = defaultdict(set)
     for fid, (mod, cls, fn) in pkg.units.items():
         roots = roles.roots(fid)
         if not roots:
             continue
         where = f"{mod}:{cls + '.' if cls else ''}{fn.name}"
-        for n in ast.walk(fn):
+        spelt = ast.fix_missing_locations(spell.visit(copy.deepcopy(fn)))
+        for n in ast.walk(spelt):
             if isinstance(n, ast.Attribute) and isinstance(n.ctx, ast.Store) \
                     and n.attr != STATE_CONTEXT_ATTR and roles.is_coord(n.value, roots, fid):
                 writers[n.attr].add(where)
-            elif isinstance(n, ast.Call) and isinstance(n.func, ast.Name) \
-                    and n.func.id == "setattr" and len(n.args) >= 2 \
-                    and isinstance(n.args[1], ast.Constant) and isinstance(n.args[1].value, str) \
-                    and roles.is_coord(n.args[0], roots, fid):
-                writers[n.args[1].value].add(where)
     return writers
 
 
-def dead_members(pkg: Package, types: ReceiverTypes | None = None
+def _is_record_class(cls: ast.ClassDef, key: tuple[str, str], pkg: Package) -> bool:
+    """Whether ``cls`` (or an in-package base) is a dataclass/attrs/NamedTuple/TypedDict/Enum/Protocol."""
+    for d in cls.decorator_list:
+        f = d.func if isinstance(d, ast.Call) else d
+        n = f.attr if isinstance(f, ast.Attribute) else getattr(f, "id", "")
+        if n in HA_RECORD_DECORATORS:
+            return True
+    if pkg.external_bases(key) & HA_RECORD_BASES:
+        return True
+    return False
+
+
+def _is_ha_class_attr(pkg: Package, key: tuple[str, str], name: str) -> bool:
+    """Whether class constant ``(mod, cls, name)`` is read by HA off its class family."""
+    ext = _ha_family_bases(pkg, key)
+    if name.startswith("_attr_"):
+        return any(b.endswith(HA_ENTITY_BASE_SUFFIX) for b in ext)
+    if name in HA_ENTITY_CLASS_ATTRS:
+        return any(b.endswith(HA_ENTITY_BASE_SUFFIX) for b in ext)
+    if name in HA_FLOW_CLASS_ATTRS or name.startswith(HA_CONVENTION_METHOD_PREFIXES):
+        return bool(ext & HA_FLOW_BASES)
+    return False
+
+
+def _class_constant_defs(pkg: Package) -> dict[tuple[str, str, str], tuple[str, int]]:
+    """``(mod, cls, name) -> (rel, lineno)`` for class-body assigns outside record classes (D7-k3-4)."""
+    out: dict[tuple[str, str, str], tuple[str, int]] = {}
+    for (mod, cname), cls in pkg.classes.items():
+        if _is_record_class(cls, (mod, cname), pkg):
+            continue
+        rel = pkg.mods[mod][0]
+        for item in cls.body:
+            if isinstance(item, ast.Assign):
+                targets = item.targets
+            elif isinstance(item, ast.AnnAssign):
+                targets = [item.target]
+            else:
+                continue
+            for t in targets:
+                for name in _iter_target_names(t):
+                    if not (name.startswith("__") and name.endswith("__")):
+                        out.setdefault((mod, cname, name), (rel, item.lineno))
+    return out
+
+
+def _is_flow_class(cls: ast.ClassDef) -> bool:
+    return any(
+        (isinstance(b, ast.Name) and b.id.endswith(("ConfigFlow", "OptionsFlow")))
+        or (isinstance(b, ast.Attribute) and b.attr.endswith(("ConfigFlow", "OptionsFlow")))
+        for b in cls.bases
+    )
+
+
+def _is_untyped_ext_receiver(recv: ast.AST, mod: str, inner: frozenset[str],
+                             btyped: frozenset[str], ext_imports: set[str]) -> bool:
+    """Whether ``recv`` is a builtin literal, non-package import, or builtin-typed local (D7-k1-7)."""
+    if _is_builtin_literal(recv):
+        return True
+    if isinstance(recv, ast.Name) and recv.id not in inner and recv.id in ext_imports:
+        return True
+    if isinstance(recv, ast.Name) and recv.id in btyped:
+        return True
+    return False
+
+
+def _member_and_field_maps(pkg: Package):
+    """``(members, by_name, fields)`` shared by ``dead_members`` and ``live_census``."""
+    members: dict[tuple[str, str, str], tuple[str, int]] = {}
+    by_name: dict[str, set[tuple[str, str, str]]] = defaultdict(set)
+    for (mod, cname), cls in pkg.classes.items():
+        for item in cls.body:
+            if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                key = (mod, cname, item.name)
+                members.setdefault(key, (pkg.mods[mod][0], item.lineno))
+                by_name[item.name].add(key)
+    fields: dict[str, set[tuple[str, str]]] = defaultdict(set)
+    for (mod, cname), cls in pkg.classes.items():
+        for item in cls.body:
+            targets = item.targets if isinstance(item, ast.Assign) else \
+                [item.target] if isinstance(item, ast.AnnAssign) else []
+            for t in targets:
+                for name in _iter_target_names(t):
+                    fields[name].add((mod, cname))
+            if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                params = fn_params(item)
+                if params and not _is_static(item):
+                    for n in ast.walk(item):
+                        if isinstance(n, ast.Attribute) and isinstance(n.ctx, ast.Store) \
+                                and isinstance(n.value, ast.Name) and n.value.id == params[0]:
+                            fields[n.attr].add((mod, cname))
+    return members, by_name, fields
+
+
+def dead_members(pkg: Package, types: ReceiverTypes | None = None,
+                 *, scope_ha: bool = False,
                  ) -> tuple[list[tuple[str, str, str, int]], list[tuple[str, str, str]]]:
     """``(dead, name-kept)``: class-body functions no live code reaches (#1395, D7-s3-02).
 
@@ -2866,58 +3770,27 @@ def dead_members(pkg: Package, types: ReceiverTypes | None = None
     which class's member it is: ``self.n`` (or ``cls.n``) inside class C
     reaches ``n`` in C's in-package family -- C, its bases, its subclasses --
     and nothing else; ``x.n`` on a value the AST cannot type reaches every
-    class's ``n``, and ``getattr(x, "n")`` likewise. Liveness is then
-    REACHABILITY: a load counts only from a live place -- module-level code,
-    a module-level function, a dunder, a Home Assistant convention member, or
-    a member already live -- so a member reached only from its own body, or
-    from other dead members, stays dead.
+    class's ``n``, and ``getattr(x, "n")`` likewise. Untyped loads off
+    builtin literals, non-package imports, or builtin-typed locals are
+    dropped, and a member whose name belongs to ``BUILTIN_ATTRS`` is never
+    treated as uniquely reached (D7-k1-7).
 
-    A receiver ``ReceiverTypes`` can type reaches its classes' families only,
-    like ``self``. ``name-kept`` is the shape this cannot measure, printed so
-    its size is on the record: live members whose only live loads are untyped
-    ``x.n`` reads of a name another class also defines, as a member or as a field. One of them may be dead behind
-    another's field (D7-s3-01's ``DefrostDerate.samples`` stood alive behind
-    ``AccuracyTracker.samples`` in every name-based view).
+    ``scope_ha=False`` preserves the single-module synthetic contract expected
+    by ``tests/features.py`` (bare ``native_value`` on a plain class).
+    ``measure()`` uses ``live_census()`` which enables HA-family scoping
+    (D7-k1-1), reachability fixpoint (D7-k1-9), nested defs (D7-k1-12), and
+    module ``__getattr__`` exclusion (D7-k3-4).
     """
-    members: dict[tuple[str, str, str], tuple[str, int]] = {}
-    by_name: dict[str, set[tuple[str, str, str]]] = defaultdict(set)
-    for (mod, cname), cls in pkg.classes.items():
-        for item in cls.body:
-            if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                key = (mod, cname, item.name)
-                members.setdefault(key, (pkg.mods[mod][0], item.lineno))
-                by_name[item.name].add(key)
-    # Fields: a class-body assignment or annotation, or a ``self.n`` store in
-    # a method. An untyped ``x.n`` may be reading another class's field n, so
-    # a member that shares its name with one is name-kept, not measured-live.
-    fields: dict[str, set[tuple[str, str]]] = defaultdict(set)
-    for (mod, cname), cls in pkg.classes.items():
-        for item in cls.body:
-            targets = item.targets if isinstance(item, ast.Assign) else \
-                [item.target] if isinstance(item, ast.AnnAssign) else []
-            for t in targets:
-                if isinstance(t, ast.Name):
-                    fields[t.id].add((mod, cname))
-            if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                params = fn_params(item)
-                if params and not _is_static(item):
-                    for n in ast.walk(item):
-                        if isinstance(n, ast.Attribute) and isinstance(n.ctx, ast.Store) \
-                                and isinstance(n.value, ast.Name) and n.value.id == params[0]:
-                            fields[n.attr].add((mod, cname))
+    members, by_name, fields = _member_and_field_maps(pkg)
 
     def unique(key: tuple[str, str, str]) -> bool:
-        return len(by_name[key[2]]) == 1 and not fields[key[2]] - {(key[0], key[1])}
+        return (
+            key[2] not in BUILTIN_ATTRS
+            and len(by_name[key[2]]) == 1
+            and not fields[key[2]] - {(key[0], key[1])}
+        )
 
     def ha_entity_member(key: tuple[str, str, str]) -> bool:
-        """Whether ``key`` is one HA reads off an entity it instantiates.
-
-        The key is the member's name WITH its class's family deriving from an
-        external ``*Entity`` base -- never the name alone, which would silence
-        a same-named member of a class HA never instantiates (D7-s3-02 named
-        ``available`` among the HA-read properties; ``HA_ENTITY_METHODS``
-        carries it with the class, ``HA_CONVENTION_METHODS`` without).
-        """
         return key[2] in HA_ENTITY_METHODS and any(
             base.endswith(HA_ENTITY_BASE_SUFFIX)
             for owner in pkg.family((key[0], key[1]))
@@ -2925,11 +3798,12 @@ def dead_members(pkg: Package, types: ReceiverTypes | None = None
 
     def is_root_member(key: tuple[str, str, str]) -> bool:
         name = key[2]
-        return (name.startswith("__") and name.endswith("__")) \
-            or name in HA_CONVENTION_NAMES or is_ha_convention_method(name) \
-            or ha_entity_member(key)
+        if name.startswith("__") and name.endswith("__"):
+            return True
+        if scope_ha:
+            return is_ha_method_root(pkg, (key[0], key[1]), name)
+        return name in HA_CONVENTION_NAMES or is_ha_convention_method(name) or ha_entity_member(key)
 
-    # (from-member or None for a root place, reached members, typed?)
     edges: list[tuple[tuple[str, str, str] | None, set[tuple[str, str, str]], bool]] = []
     families: dict[tuple[str, str], set[tuple[str, str]]] = {}
 
@@ -2939,42 +3813,72 @@ def dead_members(pkg: Package, types: ReceiverTypes | None = None
             fam |= families.setdefault(owner, pkg.family(owner))
         return {k for k in by_name[name] if (k[0], k[1]) in fam}
 
-    def visit(node: ast.AST, mod: str, cls: str | None, unit: tuple[str, str, str] | None,
-              self_name: str | None, fid: int | None) -> None:
-        for child in ast.iter_child_nodes(node):
-            if isinstance(child, ast.ClassDef):
-                for item in child.body:
+    types = types or ReceiverTypes(pkg)
+    for mod, (_rel, tree) in pkg.mods.items():
+        ext_imports = _external_import_names(tree)
+
+        def visit(node: ast.AST, cls: str | None, unit: tuple[str, str, str] | None,
+                  self_name: str | None, fid: int | None,
+                  inner: frozenset[str], btyped: frozenset[str]) -> None:
+            if isinstance(node, ast.ClassDef):
+                for deco in node.decorator_list + node.bases:
+                    visit(deco, cls, unit, self_name, fid, inner, btyped)
+                for item in node.body:
                     if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
                         params = fn_params(item)
                         sn = params[0] if params and not _is_static(item) else None
-                        visit(item, mod, child.name, (mod, child.name, item.name), sn, id(item))
+                        locals_, globs, bt = _scope_bindings(item)
+                        ni = (inner - globs) | locals_
+                        nb = (btyped - locals_ - globs) | bt
+                        visit(item, node.name, (mod, node.name, item.name), sn, id(item), ni, nb)
                     else:
-                        visit(item, mod, child.name, unit, self_name, fid)
-                for deco in child.decorator_list + child.bases:
-                    visit(deco, mod, cls, unit, self_name, fid)
-                continue
+                        visit(item, node.name, unit, self_name, fid, inner, btyped)
+                return
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                for deco in node.decorator_list:
+                    visit(deco, cls, unit, self_name, fid, inner, btyped)
+                for d in (*node.args.defaults, *(x for x in node.args.kw_defaults if x is not None)):
+                    visit(d, cls, unit, self_name, fid, inner, btyped)
+                for p in (*node.args.posonlyargs, *node.args.args, *node.args.kwonlyargs,
+                          node.args.vararg, node.args.kwarg):
+                    if p is not None and p.annotation is not None:
+                        visit(p.annotation, cls, unit, self_name, fid, inner, btyped)
+                if node.returns is not None:
+                    visit(node.returns, cls, unit, self_name, fid, inner, btyped)
+                locals_, globs, bt = _scope_bindings(node)
+                ni = (inner - globs) | locals_
+                nb = (btyped - locals_ - globs) | bt
+                next_fid = id(node) if id(node) in pkg.units else fid
+                for stmt in node.body:
+                    visit(stmt, cls, unit, self_name, next_fid, ni, nb)
+                return
+            if isinstance(node, ast.Lambda):
+                for d in (*node.args.defaults, *(x for x in node.args.kw_defaults if x is not None)):
+                    visit(d, cls, unit, self_name, fid, inner, btyped)
+                locals_, globs, bt = _scope_bindings(node)
+                visit(node.body, cls, unit, self_name, fid,
+                      (inner - globs) | locals_, (btyped - locals_ - globs) | bt)
+                return
             name = recv = None
-            if isinstance(child, ast.Attribute) and isinstance(child.ctx, ast.Load):
-                name, recv = child.attr, child.value
-            elif isinstance(child, ast.Call) and isinstance(child.func, ast.Name) \
-                    and child.func.id in ("getattr", "hasattr") and len(child.args) >= 2 \
-                    and isinstance(child.args[1], ast.Constant) and isinstance(child.args[1].value, str):
-                name, recv = child.args[1].value, child.args[0]
-            if name is not None and name in by_name:
+            if isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Load):
+                name, recv = node.attr, node.value
+            elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name) \
+                    and node.func.id in ("getattr", "hasattr") and len(node.args) >= 2 \
+                    and isinstance(node.args[1], ast.Constant) and isinstance(node.args[1].value, str):
+                name, recv = node.args[1].value, node.args[0]
+            if name is not None and name in by_name and recv is not None:
                 if cls is not None and isinstance(recv, ast.Name) and recv.id == self_name:
                     edges.append((unit, reach(name, frozenset({(mod, cls)})), True))
-                else:
+                elif not _is_untyped_ext_receiver(recv, mod, inner, btyped, ext_imports):
                     owners = types.expr(recv, fid, mod)
                     if owners and not any(types.protocol(k) for k in owners):
                         edges.append((unit, reach(name, owners), True))
                     else:
                         edges.append((unit, set(by_name[name]), False))
-            inner = id(child) if id(child) in pkg.units else fid
-            visit(child, mod, cls, unit, self_name, inner)
+            for ch in ast.iter_child_nodes(node):
+                visit(ch, cls, unit, self_name, fid, inner, btyped)
 
-    types = types or ReceiverTypes(pkg)
-    for mod, (_rel, tree) in pkg.mods.items():
-        visit(tree, mod, None, None, None, None)
+        visit(tree, None, None, None, None, frozenset(), frozenset())
 
     live = {k for k in members if is_root_member(k)}
     typed_live: set[tuple[str, str, str]] = set()
@@ -2996,31 +3900,454 @@ def dead_members(pkg: Package, types: ReceiverTypes | None = None
     return dead, name_kept
 
 
+def dead_class_constants(trees: list[tuple[Path, ast.Module]], pkg: Package,
+                         types: ReceiverTypes | None = None,
+                         *, ha_loaded: frozenset[str] | None = None,
+                         ) -> list[tuple[str, str, str, int]]:
+    """Class-body constants outside record classes with no live load (D7-k3-4)."""
+    _ds, _dm, _nk, dead_cc, _dn = live_census(
+        trees, pkg, types or ReceiverTypes(pkg),
+        ha_loaded=ha_loaded_modules(trees) if ha_loaded is None else ha_loaded,
+    )
+    return dead_cc
+
+
+# Decorators that hand back the function and keep no other reference to it. Any
+# other one may register it (``@reg.add``), which is a use.
+MARKING_DECORATORS = frozenset({
+    "asynccontextmanager", "cache", "callback", "contextmanager", "lru_cache",
+    "singledispatch", "wraps",
+})
+
+
+def _may_register(fn: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
+    """Whether a decorator of ``fn`` may keep it for a later call."""
+    for deco in fn.decorator_list:
+        f = deco.func if isinstance(deco, ast.Call) else deco
+        if (f.attr if isinstance(f, ast.Attribute) else getattr(f, "id", "")) not in MARKING_DECORATORS:
+            return True
+    return False
+
+
+def live_census(
+    trees: list[tuple[Path, ast.Module]],
+    pkg: Package,
+    types: ReceiverTypes,
+    *,
+    ha_loaded: frozenset[str],
+    dynamic_exempt: set[tuple[str, str]] | None = None,
+) -> tuple[
+    list[tuple[str, int, str]],
+    list[tuple[str, str, str, int]],
+    list[tuple[str, str, str]],
+    list[tuple[str, str, str, int]],
+    list[tuple[str, int, str]],
+]:
+    """Unified reachability fixpoint over top-level defs, nested defs, class
+    members, and class constants (D7-k1-1, D7-k3-4, D7-k1-7, D7-k1-9, D7-k1-11,
+    D7-k1-12).
+
+    ``local`` maps each name an enclosing function or class body binds to the
+    graph nodes a load of it reaches: every same-named nested def, since the
+    branch that ran is unknown, and in a class body the constants and
+    functions bound above the load. A method does not see its class's names.
+
+    Limits: a nested def or class name reached only by a string
+    (``locals()["n"]``) reads dead; a decorated module-level function or
+    method is live only through a load.
+
+    Returns ``(dead_symbols, dead_methods, name_kept, dead_class_consts, dead_nested)``.
+    """
+    dynamic_exempt = dynamic_exempt or set()
+    mods = {p.relative_to(PACKAGE_DIR).as_posix()[:-3].replace("/", "."): (p, t)
+            for p, t in trees}
+    members, by_name, fields = _member_and_field_maps(pkg)
+    cconsts = _class_constant_defs(pkg)
+    cc_by_name: dict[str, set[tuple[str, str, str]]] = defaultdict(set)
+    for k in cconsts:
+        cc_by_name[k[2]].add(k)
+
+    def unique_member(key: tuple[str, str, str]) -> bool:
+        return (
+            key[2] not in BUILTIN_ATTRS
+            and len(by_name[key[2]]) == 1
+            and not fields[key[2]] - {(key[0], key[1])}
+        )
+
+    # Top-level defs universe (same exclusion rules as measure()).
+    top_defs: dict[tuple[str, str], tuple[str, int]] = {}  # (mod, name) -> (rel, line)
+    top_by_name: dict[str, set[tuple[str, str]]] = defaultdict(set)
+    top_def_nodes: dict[int, tuple[str, str]] = {}
+    for mod, (path, tree) in mods.items():
+        rel = str(path.relative_to(REPO_ROOT))
+        for name, lineno, node in _top_level_bindings(tree):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == name:
+                if name.startswith("__") and name.endswith("__"):
+                    continue
+                top_defs.setdefault((mod, name), (rel, lineno))
+                top_by_name[name].add((mod, name))
+                top_def_nodes[id(node)] = (mod, name)
+            elif isinstance(node, ast.ClassDef) and node.name == name:
+                if (name.startswith("__") and name.endswith("__")) or _is_flow_class(node):
+                    continue
+                top_defs.setdefault((mod, name), (rel, lineno))
+                top_by_name[name].add((mod, name))
+                top_def_nodes[id(node)] = (mod, name)
+            else:
+                if name.startswith("__"):
+                    continue
+                top_defs.setdefault((mod, name), (rel, lineno))
+                top_by_name[name].add((mod, name))
+
+    def resolve_top(mod: str, name: str) -> tuple[str, str] | None:
+        key = pkg.resolve(mod, name)
+        return key if key in top_defs else None
+
+    # Nested defs universe (D7-k1-12): defs nested inside another function.
+    nested_defs: dict[int, tuple[str, int, str]] = {}  # nid -> (rel, line, name)
+    families: dict[tuple[str, str], set[tuple[str, str]]] = {}
+
+    def fam_of(owner: tuple[str, str]) -> set[tuple[str, str]]:
+        return families.setdefault(owner, pkg.family(owner))
+
+    def reach_members(name: str, owners: frozenset) -> set[tuple[str, str, str]]:
+        fam = set()
+        for owner in owners:
+            fam |= fam_of(owner)
+        return {k for k in by_name[name] if (k[0], k[1]) in fam}
+
+    def reach_cconsts(name: str, owners: frozenset) -> set[tuple[str, str, str]]:
+        fam = set()
+        for owner in owners:
+            fam |= fam_of(owner)
+        return {k for k in cc_by_name[name] if (k[0], k[1]) in fam}
+
+    # Graph node keys:
+    #   ("root", mod)
+    #   ("top", mod, name)
+    #   ("nested", nid)
+    #   ("member", mod, cname, mname)
+    #   ("cconst", mod, cname, aname)
+    edges: list[tuple[tuple, tuple, bool]] = []
+    roots: set[tuple] = set()
+    root_members: set[tuple[str, str, str]] = set()
+
+    for mod, (path, _tree) in mods.items():
+        roots.add(("root", mod))
+        rel = str(path.relative_to(REPO_ROOT))
+        for (m, name), (_r, _l) in top_defs.items():
+            if m != mod:
+                continue
+            if (name in HA_CONVENTION_NAMES and mod in ha_loaded) or (rel, name) in dynamic_exempt:
+                roots.add(("top", mod, name))
+
+    for (mod, cname, mname) in members:
+        if mname.startswith("__") and mname.endswith("__"):
+            root_members.add((mod, cname, mname))
+            if (mod, cname) in top_defs:
+                edges.append((("top", mod, cname), ("member", mod, cname, mname), True))
+            else:
+                roots.add(("member", mod, cname, mname))
+        elif is_ha_method_root(pkg, (mod, cname), mname):
+            root_members.add((mod, cname, mname))
+            roots.add(("member", mod, cname, mname))
+            if (mod, cname) in top_defs:
+                roots.add(("top", mod, cname))
+
+    for (mod, cname, aname) in cconsts:
+        if _is_ha_class_attr(pkg, (mod, cname), aname):
+            roots.add(("cconst", mod, cname, aname))
+
+    def emit_ann_strings(node: ast.AST | None, mod: str, unit: tuple,
+                         inner: frozenset[str], local: dict[str, tuple[tuple, ...]]) -> None:
+        if node is None:
+            return
+        for sub in ast.walk(node):
+            if isinstance(sub, ast.Constant) and isinstance(sub.value, str):
+                try:
+                    parsed = ast.parse(sub.value, mode="eval").body
+                except SyntaxError:
+                    continue
+                for nm in ast.walk(parsed):
+                    if isinstance(nm, ast.Name) and nm.id not in inner:
+                        if nm.id in local:
+                            edges.extend((unit, dst, True) for dst in local[nm.id])
+                        elif (r := resolve_top(mod, nm.id)) is not None:
+                            edges.append((unit, ("top", r[0], r[1]), True))
+
+    def closure_names(names: dict[str, tuple[tuple, ...]]) -> dict[str, tuple[tuple, ...]]:
+        """``names`` as an inner scope sees them: a class body's own names stop at the class."""
+        return {k: v for k, v in names.items() if v[0][0] == "nested"}
+
+    def body_names(fn: ast.FunctionDef | ast.AsyncFunctionDef, outer: dict[str, tuple[tuple, ...]],
+                   locals_: set[str], globs: set[str]) -> dict[str, tuple[tuple, ...]]:
+        """``local`` inside ``fn``: ``outer`` less what ``fn`` rebinds, plus its own nested defs."""
+        out: dict[str, tuple[tuple, ...]] = {}
+        stack: list[ast.AST] = list(fn.body)
+        while stack:
+            cur = stack.pop()
+            if isinstance(cur, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                out[cur.name] = (*out.get(cur.name, ()), ("nested", id(cur)))
+                continue
+            if isinstance(cur, (ast.ClassDef, ast.Lambda)):
+                continue
+            stack.extend(ast.iter_child_nodes(cur))
+        return {**{k: v for k, v in closure_names(outer).items() if k not in locals_ and k not in globs}, **out}
+
+    for mod, (path, tree) in mods.items():
+        rel = str(path.relative_to(REPO_ROOT))
+        ext_imports = _external_import_names(tree)
+
+        def emit_attr(recv: ast.AST, attr: str, unit: tuple, cls: str | None,
+                      self_name: str | None, fid: int | None,
+                      inner: frozenset[str], btyped: frozenset[str]) -> None:
+            if isinstance(recv, ast.Name) and recv.id not in inner and (mod, recv.id) in pkg.mod_bind:
+                r = resolve_top(pkg.mod_bind[(mod, recv.id)], attr)
+                if r is not None:
+                    edges.append((unit, ("top", r[0], r[1]), True))
+                return
+            if cls is not None and isinstance(recv, ast.Name) and recv.id == self_name:
+                for mk in reach_members(attr, frozenset({(mod, cls)})):
+                    edges.append((unit, ("member", *mk), True))
+                for ck in reach_cconsts(attr, frozenset({(mod, cls)})):
+                    edges.append((unit, ("cconst", *ck), True))
+                return
+            if isinstance(recv, ast.Name) and recv.id not in inner:
+                ckey = pkg.resolve(mod, recv.id)
+                if ckey in pkg.classes:
+                    for mk in reach_members(attr, frozenset({ckey})):
+                        edges.append((unit, ("member", *mk), True))
+                    for ck in reach_cconsts(attr, frozenset({ckey})):
+                        edges.append((unit, ("cconst", *ck), True))
+                    return
+            if _is_untyped_ext_receiver(recv, mod, inner, btyped, ext_imports):
+                return
+            owners = types.expr(recv, fid, mod)
+            if owners and not any(types.protocol(k) for k in owners):
+                for mk in reach_members(attr, owners):
+                    edges.append((unit, ("member", *mk), True))
+                for ck in reach_cconsts(attr, owners):
+                    edges.append((unit, ("cconst", *ck), True))
+            else:
+                for mk in by_name.get(attr, ()):
+                    edges.append((unit, ("member", *mk), False))
+                for ck in cc_by_name.get(attr, ()):
+                    edges.append((unit, ("cconst", *ck), False))
+                for tk in top_by_name.get(attr, ()):
+                    edges.append((unit, ("top", *tk), False))
+
+        def walk(node: ast.AST, unit: tuple, cls: str | None, self_name: str | None,
+                 fid: int | None, inner: frozenset[str], btyped: frozenset[str],
+                 local: dict[str, tuple[tuple, ...]], in_fn: bool) -> None:
+            if isinstance(node, ast.If) and _is_type_checking_if(node):
+                # TYPE_CHECKING imports/annotations still justify type names used at module level?
+                # No: only runtime loads count as live edges (consistent with import_cycle_modules).
+                return
+            if isinstance(node, ast.ClassDef):
+                c_unit = ("top", mod, node.name) if id(node) in top_def_nodes else unit
+                if _is_flow_class(node):
+                    c_unit = ("root", mod)
+                # Decorators/bases evaluate in the enclosing unit (or root for flow classes).
+                for deco in node.decorator_list + node.bases:
+                    walk(deco, unit if not _is_flow_class(node) else ("root", mod),
+                         cls, self_name, fid, inner, btyped, local, in_fn)
+                    emit_ann_strings(deco, mod, unit if not _is_flow_class(node) else ("root", mod),
+                                     inner, local)
+                body = closure_names(local)
+                for item in node.body:
+                    if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                        m_unit = ("member", mod, node.name, item.name)
+                        params = fn_params(item)
+                        sn = params[0] if params and not _is_static(item) else None
+                        # ``@p.setter`` on ``p`` is no use of ``p``.
+                        seen = {k: v for k, v in body.items() if k != item.name}
+                        for deco in item.decorator_list:
+                            walk(deco, c_unit, node.name, sn, fid, inner, btyped, seen, False)
+                        for d in (*item.args.defaults, *(x for x in item.args.kw_defaults if x is not None)):
+                            walk(d, c_unit, node.name, sn, fid, inner, btyped, body, False)
+                        for p in (*item.args.posonlyargs, *item.args.args, *item.args.kwonlyargs,
+                                  item.args.vararg, item.args.kwarg):
+                            if p is not None and p.annotation is not None:
+                                walk(p.annotation, c_unit, node.name, sn, fid, inner, btyped, body, False)
+                                emit_ann_strings(p.annotation, mod, c_unit, inner, body)
+                        if item.returns is not None:
+                            walk(item.returns, c_unit, node.name, sn, fid, inner, btyped, body, False)
+                            emit_ann_strings(item.returns, mod, c_unit, inner, body)
+                        locals_, globs, bt = _scope_bindings(item)
+                        ni = (inner - globs) | locals_
+                        nb = (btyped - locals_ - globs) | bt
+                        in_method = body_names(item, local, locals_, globs)
+                        for stmt in item.body:
+                            walk(stmt, m_unit, node.name, sn, id(item), ni, nb, in_method, True)
+                        body[item.name] = (m_unit,)
+                    else:
+                        walk(item, c_unit, node.name, None, fid, inner, btyped, body, False)
+                        bound = item.targets if isinstance(item, ast.Assign) else \
+                            [item.target] if isinstance(item, ast.AnnAssign) and item.value else []
+                        for name in (x for t in bound for x in _iter_target_names(t)):
+                            body[name] = (("cconst", mod, node.name, name),)
+                return
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                is_top = id(node) in top_def_nodes
+                is_mod_getattr = (not in_fn and cls is None and node.name == "__getattr__")
+                if is_mod_getattr:
+                    return  # D7-k3-4: module __getattr__ loads are not production roots
+                if is_top:
+                    f_unit: tuple = ("top", mod, node.name)
+                elif in_fn:
+                    f_unit = ("nested", id(node))
+                    nested_defs[id(node)] = (rel, node.lineno, node.name)
+                    if _may_register(node):
+                        edges.append((unit, f_unit, True))
+                elif node.name in HA_CONVENTION_NAMES and mod in ha_loaded:
+                    f_unit = ("root", mod)
+                elif node.name.startswith("__") and node.name.endswith("__"):
+                    f_unit = ("root", mod)
+                else:
+                    f_unit = unit
+                enc_unit = unit if not is_top else f_unit
+                for deco in node.decorator_list:
+                    walk(deco, enc_unit, cls, self_name, fid, inner, btyped, local, in_fn)
+                for d in (*node.args.defaults, *(x for x in node.args.kw_defaults if x is not None)):
+                    walk(d, enc_unit, cls, self_name, fid, inner, btyped, local, in_fn)
+                for p in (*node.args.posonlyargs, *node.args.args, *node.args.kwonlyargs,
+                          node.args.vararg, node.args.kwarg):
+                    if p is not None and p.annotation is not None:
+                        walk(p.annotation, enc_unit, cls, self_name, fid, inner, btyped, local, in_fn)
+                        emit_ann_strings(p.annotation, mod, enc_unit, inner, local)
+                if node.returns is not None:
+                    walk(node.returns, enc_unit, cls, self_name, fid, inner, btyped, local, in_fn)
+                    emit_ann_strings(node.returns, mod, enc_unit, inner, local)
+                locals_, globs, bt = _scope_bindings(node)
+                ni = (inner - globs) | locals_
+                nb = (btyped - locals_ - globs) | bt
+                in_body = body_names(node, local, locals_, globs)
+                next_fid = id(node) if id(node) in pkg.units else fid
+                for stmt in node.body:
+                    walk(stmt, f_unit, cls, self_name, next_fid, ni, nb, in_body, True)
+                return
+            if isinstance(node, ast.Lambda):
+                for d in (*node.args.defaults, *(x for x in node.args.kw_defaults if x is not None)):
+                    walk(d, unit, cls, self_name, fid, inner, btyped, local, in_fn)
+                locals_, globs, bt = _scope_bindings(node)
+                lambda_local = {k: v for k, v in closure_names(local).items() if k not in locals_}
+                walk(node.body, unit, cls, self_name, fid,
+                     (inner - globs) | locals_, (btyped - locals_ - globs) | bt, lambda_local, True)
+                return
+            if isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
+                ci, cb = set(inner), set(btyped)
+                for gen in node.generators:
+                    walk(gen.iter, unit, cls, self_name, fid, frozenset(ci), frozenset(cb), local, in_fn)
+                    tgts = set(_iter_target_names(gen.target))
+                    ci |= tgts
+                    cb -= tgts
+                    for cond in gen.ifs:
+                        walk(cond, unit, cls, self_name, fid, frozenset(ci), frozenset(cb), local, in_fn)
+                for fn_ in ("elt", "key", "value"):
+                    val = getattr(node, fn_, None)
+                    if val is not None:
+                        walk(val, unit, cls, self_name, fid, frozenset(ci), frozenset(cb), local, in_fn)
+                return
+            if isinstance(node, ast.AnnAssign):
+                emit_ann_strings(node.annotation, mod, unit, inner, local)
+            if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load):
+                if node.id in local:
+                    edges.extend((unit, dst, True) for dst in local[node.id])
+                elif node.id not in inner:
+                    r = resolve_top(mod, node.id)
+                    if r is not None:
+                        dst = ("top", r[0], r[1])
+                        if dst != unit:
+                            edges.append((unit, dst, True))
+                return
+            if isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Load):
+                emit_attr(node.value, node.attr, unit, cls, self_name, fid, inner, btyped)
+                walk(node.value, unit, cls, self_name, fid, inner, btyped, local, in_fn)
+                return
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) \
+                    and node.func.id in ("getattr", "hasattr") and len(node.args) >= 2 \
+                    and isinstance(node.args[1], ast.Constant) and isinstance(node.args[1].value, str):
+                emit_attr(node.args[0], node.args[1].value, unit, cls, self_name, fid, inner, btyped)
+            for ch in ast.iter_child_nodes(node):
+                walk(ch, unit, cls, self_name, fid, inner, btyped, local, in_fn)
+
+        for stmt in tree.body:
+            walk(stmt, ("root", mod), None, None, None, frozenset(), frozenset(), {}, False)
+
+    live: set[tuple] = set(roots)
+    typed_live: set[tuple[str, str, str]] = set()
+    changed = True
+    while changed:
+        changed = False
+        for src, dst, typed in edges:
+            if src not in live:
+                continue
+            if dst not in live:
+                live.add(dst)
+                changed = True
+            if dst[0] == "member":
+                mk = dst[1:]
+                if typed or unique_member(mk):
+                    typed_live.add(mk)
+
+    dead_symbols = [
+        (rel, lineno, name)
+        for (mod, name), (rel, lineno) in sorted(top_defs.items(), key=lambda kv: (kv[1][0], kv[1][1], kv[0][1]))
+        if ("top", mod, name) not in live
+    ]
+    dead_nested = sorted(place for nid, place in nested_defs.items() if ("nested", nid) not in live)
+    dead_symbols.sort()
+    dead_methods = sorted(
+        (members[k][0], k[1], k[2], members[k][1])
+        for k in members if ("member", *k) not in live
+    )
+    name_kept = sorted(
+        (members[k][0], k[1], k[2])
+        for k in members
+        if ("member", *k) in live and k not in typed_live and k not in root_members
+    )
+    dead_cc = sorted(
+        (cconsts[k][0], k[1], k[2], cconsts[k][1])
+        for k in cconsts if ("cconst", *k) not in live
+    )
+    return dead_symbols, dead_methods, name_kept, dead_cc, dead_nested
+
+
+def _class_mro_loc(mod: str, cls: ast.ClassDef, pkg: Package) -> int:
+    """Class span plus every distinct in-package base class's span (D7-k1-27)."""
+    loc = span_loc(cls)
+    key = (mod, cls.name)
+    if pkg.classes.get(key) is cls:
+        loc += sum(span_loc(pkg.classes[b]) for b in pkg.base_keys(key))
+    return loc
+
+
 def class_excess(trees: list[tuple[Path, ast.Module]],
-                 helpers: dict[str, tuple[ast.AST, frozenset[str]]]) -> tuple[int, int]:
-    """``(class_excess_loc, helper lines)``: each class's span past GOD_CLASS_LOC_LIMIT, summed.
+                 helpers: dict[str, tuple[ast.AST, frozenset[str]]],
+                 *, pkg: Package | None = None) -> tuple[int, int, int]:
+    """``(class_excess_loc, inherited_excess_loc, helper lines)``: each class's span past the limit.
 
     ``max_class_loc`` prices the largest class and nothing else, so the
     runner-up could take thousands of lines unmeasured (D7-s1-01: 1201 lines
     into ``HeatPumpOptimizer`` moved no row). Summing each class's excess
     prices growth wherever it lands, and a class under the limit costs
-    nothing, so a new small class is free. The coordinator's span counts its
-    helpers (``coordinator_helpers``, #1686): a method moved verbatim into
-    ``_helper(self, ...)`` is the same code with the same reach, so the move
-    leaves this row where it was, and only lines that go -- copies merged,
-    dead code deleted -- lower it. A move to another module is priced by
-    ``coordinator_private_reach`` and ``seam_cut_total`` instead.
+    nothing. ``inherited_excess_loc`` is what the class's in-package bases, from
+    any module, add past the limit (D7-k1-27): the two rows sum to the excess
+    of each class's in-package MRO, so moving a method to a mixin lowers one
+    and raises the other. A base shared by two classes counts for each. The
+    coordinator's span counts its helpers (``coordinator_helpers``, #1686).
     """
+    pkg = pkg or Package(trees)
     helper_loc = sum(span_loc(fn) for fn, _p in helpers.values())
-    total = 0
+    total = inherited = 0
     for path, tree in trees:
         mod = path.relative_to(PACKAGE_DIR).as_posix()[:-3].replace("/", ".")
         for cls in (n for n in ast.walk(tree) if isinstance(n, ast.ClassDef)):
-            loc = span_loc(cls)
-            if mod == COORDINATOR_MODULE and cls.name == COORDINATOR_CLASS_NAME:
-                loc += helper_loc
-            total += max(0, loc - GOD_CLASS_LOC_LIMIT)
-    return total, helper_loc
+            helped = helper_loc if (mod, cls.name) == (COORDINATOR_MODULE, COORDINATOR_CLASS_NAME) else 0
+            own = max(0, span_loc(cls) + helped - GOD_CLASS_LOC_LIMIT)
+            total += own
+            inherited += max(0, _class_mro_loc(mod, cls, pkg) + helped - GOD_CLASS_LOC_LIMIT) - own
+    return total, inherited, helper_loc
 
 
 # ---------------------------------------------------------------------------
@@ -3042,26 +4369,53 @@ def module_excess(trees: list[tuple[Path, ast.Module]]) -> int:
                for _path, tree in trees)
 
 
-def const_names_read(tree: ast.Module) -> set[str]:
-    """The distinct ``.const`` names a module reads, by either spelling (D7-s1-01).
+def _const_public_names_default() -> set[str]:
+    const_path = PACKAGE_DIR / "const.py"
+    if not const_path.exists():
+        return set()
+    return {n for n in top_level_names(ast.parse(const_path.read_text())) if not n.startswith("_")}
 
-    ``from .const import X`` and ``const.X`` off ``from . import const [as c]``
-    are the same dependency. Counting only the names on from-import statements
-    read entry_config.py's 118 binding reads as 3. A re-spelling of
-    thermal_model.py's from-import lowered the row with the coupling unchanged.
+
+def const_names_read(tree: ast.Module, const_public_names: set[str] | None = None) -> set[str]:
+    """The distinct ``.const`` names a module reads, by any import spelling (D7-s1-01, D7-k1-30).
+
+    ``from .const import X``, ``from custom_components.heatpump_optimizer.const import X``,
+    ``const.X`` off ``from . import const [as c]`` / ``import ...const as c``,
+    and ``from .const import *`` (expanded to the public ``.const`` names the
+    module loads) are the same dependency.
     """
     names: set[str] = set()
     bindings: set[str] = set()
+    has_star = False
+    dotted_const = f"{PACKAGE_DOTTED}.const"
     for node in ast.walk(tree):
-        if not isinstance(node, ast.ImportFrom):
-            continue
-        if (node.level == 1 and node.module == "const") or node.module == "heatpump_optimizer.const":
-            names |= {a.name for a in node.names}
-        elif node.level == 1 and node.module is None:
-            bindings |= {a.asname or a.name for a in node.names if a.name == "const"}
+        if isinstance(node, ast.ImportFrom):
+            if ((node.level == 1 and node.module == "const")
+                    or (node.level == 0 and node.module in (dotted_const, "heatpump_optimizer.const"))):
+                for a in node.names:
+                    if a.name == "*":
+                        has_star = True
+                    else:
+                        names.add(a.name)
+            elif ((node.level == 1 and node.module is None)
+                    or (node.level == 0 and node.module == PACKAGE_DOTTED)):
+                bindings |= {a.asname or a.name for a in node.names if a.name == "const"}
+        elif isinstance(node, ast.Import):
+            for a in node.names:
+                if a.name == dotted_const and a.asname:
+                    bindings.add(a.asname)
     if bindings:
         names |= {n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute)
                   and isinstance(n.value, ast.Name) and n.value.id in bindings}
+    # Unaliased ``import custom_components.heatpump_optimizer.const`` -> ``...const.X``.
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Attribute):
+            if ast.unparse(node.value) == dotted_const:
+                names.add(node.attr)
+    if has_star:
+        pub = _const_public_names_default() if const_public_names is None else const_public_names
+        loads, _attrs = _module_scope_loads(tree)
+        names |= loads & pub
     return names
 
 
@@ -3071,6 +4425,11 @@ def measure() -> dict:
     evidence tables print under ``tables``."""
     trees = module_trees()
     pkg = Package(trees)
+    ha_loaded = ha_loaded_modules(trees)
+    const_pub = {
+        n for p, t in trees if p.name == "const.py" and p.parent == PACKAGE_DIR
+        for n in top_level_names(t) if not n.startswith("_")
+    }
 
     god_classes = []       # (loc, file, span, name, methods)
     monsters = []          # (loc, file, span, name)
@@ -3082,29 +4441,20 @@ def measure() -> dict:
 
     for path, tree in trees:
         rel = str(path.relative_to(REPO_ROOT))
+        mod = path.relative_to(PACKAGE_DIR).as_posix()[:-3].replace("/", ".")
 
-        for node in tree.body:
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                if not (node.name.startswith("__") and node.name.endswith("__")):
-                    top_level_defs[(rel, node.name)] = node.lineno
-            elif isinstance(node, ast.ClassDef):
-                is_flow = any(
-                    (isinstance(b, ast.Name) and b.id.endswith(("ConfigFlow", "OptionsFlow")))
-                    or (isinstance(b, ast.Attribute) and b.attr.endswith(("ConfigFlow", "OptionsFlow")))
-                    for b in node.bases
-                )
-                if not (node.name.startswith("__") and node.name.endswith("__")) and not is_flow:
-                    top_level_defs[(rel, node.name)] = node.lineno
-            elif isinstance(node, ast.Assign):
-                for target in node.targets:
-                    if isinstance(target, ast.Name) and not target.id.startswith("__"):
-                        top_level_defs[(rel, target.id)] = node.lineno
-            elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
-                if not node.target.id.startswith("__"):
-                    top_level_defs[(rel, node.target.id)] = node.lineno
+        for name, lineno, node in _top_level_bindings(tree):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == name:
+                if not (name.startswith("__") and name.endswith("__")):
+                    top_level_defs.setdefault((rel, name), lineno)
+            elif isinstance(node, ast.ClassDef) and node.name == name:
+                if not (name.startswith("__") and name.endswith("__")) and not _is_flow_class(node):
+                    top_level_defs.setdefault((rel, name), lineno)
+            elif not name.startswith("__"):
+                top_level_defs.setdefault((rel, name), lineno)
 
         for cls in [n for n in ast.walk(tree) if isinstance(n, ast.ClassDef)]:
-            loc = span_loc(cls)
+            loc = _class_mro_loc(mod, cls, pkg)
             if loc > GOD_CLASS_LOC_LIMIT:
                 methods = sum(1 for m in cls.body
                               if isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef)))
@@ -3118,24 +4468,22 @@ def measure() -> dict:
             if cc > CC_LIMITS[1]:
                 cc_scores.append((cc, rel, fn.lineno, fn.name))
 
-        fanout = len(const_names_read(tree))
+        fanout = len(const_names_read(tree, const_pub))
         if fanout:
             const_fanout[rel] = fanout
 
-    # -- dead top-level symbols --------------------------------------------
+    # -- dynamic-reference allowlist & unified reachability census ---------
     bound = bound_references(trees)
     dynamic_exempt, dynamic_problems = dynamic_reference_audit(
         trees, top_level_defs, bound
     )
-    dead_symbols = [(rel, lineno, name) for (rel, name), lineno in sorted(top_level_defs.items())
-                    if is_dead_symbol((rel, name), bound, dynamic_exempt)]
-
-    # -- dead members (#1395, D7-s3-02) ------------------------------------
     types = ReceiverTypes(pkg)
-    dead_methods, name_kept = dead_members(pkg, types)
+    dead_symbols, dead_methods, name_kept, dead_class_consts, dead_nested = live_census(
+        trees, pkg, types, ha_loaded=ha_loaded, dynamic_exempt=dynamic_exempt
+    )
 
     # -- the coordinator, by role (#1686, #1738) ---------------------------
-    roles = CoordinatorRoles(pkg)
+    roles = CoordinatorRoles(pkg, types=types)
     helpers = roles.coordinator_helpers()
     coord_class = pkg.classes[(COORDINATOR_MODULE, COORDINATOR_CLASS_NAME)]
     seam = seam_metrics(coord_class, helpers=helpers)
@@ -3146,7 +4494,7 @@ def measure() -> dict:
     in_fn_copies = in_function_copies(trees)
     unused_imports = unloaded_package_imports(trees)
     cycles = import_cycle_modules(trees)
-    excess, helper_loc = class_excess(trees, helpers)
+    excess, inherited, helper_loc = class_excess(trees, helpers, pkg=pkg)
     max_method_loc, max_cc = table_maxima(monsters, cc_scores)
 
     metrics = {
@@ -3160,6 +4508,9 @@ def measure() -> dict:
         # Every class's lines past the limit, the coordinator's helpers in
         # its span: growth anywhere is priced, a verbatim move is not a gain.
         "class_excess_loc": excess,
+        # What each class's in-package bases add past the limit: a method
+        # moved to a mixin leaves the row above and lands here (D7-k1-27).
+        "inherited_excess_loc": inherited,
         # Every module's lines past MODULE_LOC_LIMIT: lines outside any
         # class are priced too (D7-s1-04).
         "module_excess_loc": module_excess(trees),
@@ -3179,6 +4530,9 @@ def measure() -> dict:
         "const_modules_over_50": sum(1 for n in const_fanout.values() if n > CONST_FANOUT_LIMIT),
         "import_cycle_modules": sum(len(c) for c in cycles),
         "dead_top_level_symbols": len(dead_symbols),
+        # A function defined inside another and called by nothing (D7-k1-12).
+        "dead_nested_functions": len(dead_nested),
+        "dead_class_constants": len(dead_class_consts),
         "dead_methods": len(dead_methods),
         # The shape dead_methods cannot decide, counted so it cannot grow
         # unseen: printed only, it rose 124 -> 152 across v6.7.14..v7.0.0
@@ -3198,6 +4552,8 @@ def measure() -> dict:
         "const_fanout": dict(sorted(const_fanout.items(), key=lambda kv: -kv[1])),
         "import_cycles": cycles,
         "dead_symbols": dead_symbols,
+        "dead_nested": dead_nested,
+        "dead_class_constants": dead_class_consts,
         "dead_methods": dead_methods,
         "name_kept": name_kept,
         "computed_stores": types.computed,
@@ -3235,6 +4591,8 @@ def print_report(result: dict) -> None:
     print("  class_excess_loc = %d (every class's span past %d, summed; the"
           " coordinator's %d helper lines count in its span)"
           % (metrics["class_excess_loc"], GOD_CLASS_LOC_LIMIT, tables["helper_loc"]))
+    print("  inherited_excess_loc = %d (what in-package bases add past it)"
+          % metrics["inherited_excess_loc"])
 
     print()
     print("########## monster methods: top 10 of %d over %d LOC ##########"
@@ -3265,8 +4623,14 @@ def print_report(result: dict) -> None:
 
     print()
     print("########## dead top-level symbols ##########")
-    for rel, line, name in tables["dead_symbols"]:
+    for rel, line, name in tables["dead_symbols"] + tables["dead_nested"]:
         print(f"  {rel}:{line}  {name}")
+
+    print()
+    print("########## dead class constants (outside record classes) ##########")
+    for rel, cls, name, line in tables["dead_class_constants"]:
+        print(f"  {rel}:{line}  {cls}.{name}")
+    print("  dead_class_constants = %d" % metrics["dead_class_constants"])
 
     print()
     print("########## dead members (no live attribute load reaches them) ##########")
@@ -3436,6 +4800,11 @@ def measure_at_rev(rev: str) -> tuple[dict | None, str | None]:
     Extracts only the two inputs ``measure()`` reads into a temporary
     directory and restores module globals afterwards. Returns
     ``(metrics, None)`` or ``(None, reason)`` -- never passes by skipping.
+
+    A branch that widens the counting rules finds units in ``rev`` that its
+    map never named. The branch's map names them, so each takes its seam from
+    there; a unit neither map names still fails. Where both name a unit and
+    disagree, ``rev``'s own map holds: it is ``rev`` that is measured.
     """
     global REPO_ROOT, PACKAGE_DIR, SEAM_MAP_FILE
     resolved, err = resolve_commit(rev)
@@ -3458,7 +4827,15 @@ def measure_at_rev(rev: str) -> tuple[dict | None, str | None]:
             REPO_ROOT = tmp_path
             PACKAGE_DIR = pkg
             SEAM_MAP_FILE = tmp_path / "tests" / "seam_map.json"
-            result = measure()
+            try:
+                result = measure()
+            except SeamMapError as exc:
+                now = json.loads(saved[2].read_text())["seams"] if saved[2].exists() else {}
+                lent = {name: now[name] for name in exc.unmapped if name in now}
+                if not lent:
+                    raise
+                SEAM_MAP_FILE.write_text(json.dumps({"seams": {**load_seam_map(), **lent}}))
+                result = measure()
             return dict(result["metrics"]), None
     except (OSError, tarfile.TarError, SeamMapError, SyntaxError, UnicodeDecodeError, ValueError, KeyError) as exc:
         return None, f"could not measure {resolved[:12]}: {exc}"
@@ -4848,6 +6225,672 @@ def role_self_check() -> tuple[tuple[str, bool], ...]:
     )
 
 
+def r12_counter_self_check() -> tuple[tuple[str, bool], ...]:
+    """Pin the Round-12 counter fixes (N-structure-blind) across every spelling."""
+    checks: list[tuple[str, bool]] = []
+
+    def run_ok(msg: str, fn) -> None:
+        try:
+            checks.append((msg, bool(fn())))
+        except Exception:
+            checks.append((msg, False))
+
+    def census(**mods: str) -> tuple[set[str], ...]:
+        """The names in each of ``live_census``'s five lists: what ``measure()`` prints."""
+        trees = [(PACKAGE_DIR / f"{m}.py", ast.parse(s)) for m, s in mods.items()]
+        pkg = Package(trees)
+        return tuple({row[2] for row in rows} for rows in live_census(
+            trees, pkg, ReceiverTypes(pkg), ha_loaded=frozenset({"sensor"})))
+
+    # The budget rows come from ``live_census``, which holds its own copy of the
+    # rules the checks below drive through ``is_dead_symbol``,
+    # ``bound_references`` and ``dead_members``; these drive the measured path.
+    def check_census_ha_modules() -> bool:
+        setup = "def async_setup_entry(): pass\n"
+        return census(helper=setup, sensor="X = 1\n")[0] == {"async_setup_entry", "X"} \
+            and census(sensor=setup)[0] == set()
+
+    def check_census_scopes() -> bool:
+        dead = census(sensor=(
+            "def by_param(): pass\n"
+            "def by_local(): pass\n"
+            "def by_target(): pass\n"
+            "def loaded(): pass\n"
+            "def async_setup_entry(by_param, xs):\n"
+            "    by_local = 1\n"
+            "    return by_param, by_local, loaded(), [by_target for by_target in xs]\n"))[0]
+        return dead == {"by_param", "by_local", "by_target"}
+
+    def check_census_receivers() -> bool:
+        _syms, dead, kept, _cc, _nested = census(sensor=(
+            "import numpy as np\n"
+            "class T:\n"
+            "    def clip(self): pass\n"
+            "    def strip(self): pass\n"
+            "    def title(self): pass\n"
+            "    def get(self): pass\n"
+            "    def fetch(self): pass\n"
+            "def async_setup_entry(x, s: str):\n"
+            "    T()\n"
+            "    return np.clip(1), 'a'.strip(), s.title(), x.get(), x.fetch()\n"))
+        return dead == {"clip", "strip", "title"} and kept == {"get"}
+
+    run_ok("D7-k1-1: live_census roots a convention name only in an HA-loaded module", check_census_ha_modules)
+    run_ok("D7-k1-2: live_census reads no module symbol through a parameter, local or target", check_census_scopes)
+    run_ok("D7-k1-7: live_census drops external, literal and builtin-typed receivers; builtin names stay name-kept",
+           check_census_receivers)
+
+    # -- D7-k1-1: module-keyed HA_CONVENTION_NAMES & family-keyed HA methods
+    def check_ha_scoped_symbols() -> bool:
+        rel_const = str((PACKAGE_DIR / "const.py").relative_to(REPO_ROOT))
+        rel_helper = str((PACKAGE_DIR / "helper.py").relative_to(REPO_ROOT))
+        rel_sensor = str((PACKAGE_DIR / "sensor.py").relative_to(REPO_ROOT))
+        loaded = frozenset({"__init__", "config_flow", "diagnostics", "repairs", "sensor"})
+        return (
+            is_dead_symbol((rel_const, "PLATFORMS"), set(), set(), ha_loaded=loaded)
+            and is_dead_symbol((rel_helper, "async_setup_entry"), set(), set(), ha_loaded=loaded)
+            and not is_dead_symbol((rel_sensor, "async_setup_entry"), set(), set(), ha_loaded=loaded)
+        )
+
+    def check_ha_scoped_members() -> bool:
+        src = (
+            "class Plain:\n"
+            "    def is_on(self): return True\n"
+            "class MySensor(BinarySensorEntity):\n"
+            "    def is_on(self): return True\n"
+        )
+        pkg = Package([(PACKAGE_DIR / "ha_scope.py", ast.parse(src))])
+        dead, _ = dead_members(pkg, scope_ha=True)
+        pairs = {(c, n) for _r, c, n, _l in dead}
+        return ("Plain", "is_on") in pairs and ("MySensor", "is_on") not in pairs
+
+    def check_ha_loaded_modules() -> bool:
+        init_lit = "PLATFORM_LIST = [Platform.SENSOR, Platform.SWITCH]\n"
+        init_ref = "from .const import PLATFORMS\nPLATFORM_LIST = [Platform(p) for p in PLATFORMS]\n"
+        const_src = 'PLATFORMS = ["sensor", "datetime"]\n'
+        m_lit = ha_loaded_modules([
+            (PACKAGE_DIR / "__init__.py", ast.parse(init_lit)),
+            (PACKAGE_DIR / "const.py", ast.parse(const_src)),
+        ])
+        m_ref = ha_loaded_modules([
+            (PACKAGE_DIR / "__init__.py", ast.parse(init_ref)),
+            (PACKAGE_DIR / "const.py", ast.parse(const_src)),
+        ])
+        return "sensor" in m_lit and "datetime" not in m_lit and {"sensor", "datetime"} <= m_ref
+
+    run_ok("D7-k1-1: HA_CONVENTION_NAMES is keyed on HA-loaded modules", check_ha_scoped_symbols)
+    run_ok("D7-k1-1: HA_CONVENTION_METHODS is keyed on HA class families", check_ha_scoped_members)
+    run_ok("D7-k1-1: ha_loaded_modules resolves both Platform.* and const.PLATFORMS", check_ha_loaded_modules)
+
+    # -- D7-k3-4: dead_class_constants & module __getattr__
+    def check_dead_class_constants() -> bool:
+        src = (
+            "from dataclasses import dataclass\n"
+            "@dataclass\n"
+            "class Rec:\n"
+            "    field: int = 1\n"
+            "class Plain:\n"
+            "    _DEAD_CONST = 1\n"
+            "    _LIVE_CONST = 2\n"
+            "    _attr_fake = 3\n"
+            "class Clim(ClimateEntity):\n"
+            "    _enable_turn_on_off_backwards_compat = False\n"
+            "    _attr_name = 'x'\n"
+            "def use(): return Plain._LIVE_CONST\n"
+            "X = use()\n"
+        )
+        trees = [(PACKAGE_DIR / "cc.py", ast.parse(src))]
+        pkg = Package(trees)
+        dead = dead_class_constants(trees, pkg)
+        pairs = {(c, n) for _r, c, n, _l in dead}
+        return (
+            ("Plain", "_DEAD_CONST") in pairs
+            and ("Plain", "_attr_fake") in pairs
+            and ("Plain", "_LIVE_CONST") not in pairs
+            and ("Rec", "field") not in pairs
+            and ("Clim", "_enable_turn_on_off_backwards_compat") not in pairs
+            and ("Clim", "_attr_name") not in pairs
+        )
+
+    def check_getattr_not_root() -> bool:
+        src = (
+            "_LAZY = {'a': 'b'}\n"
+            "def _helper(): return 1\n"
+            "def _live_helper(): return 2\n"
+            "X = _live_helper()\n"
+            "def __getattr__(name):\n"
+            "    return _helper() if name in _LAZY else None\n"
+        )
+        trees = [(PACKAGE_DIR / "__init__.py", ast.parse(src))]
+        pkg = Package(trees)
+        dead_syms, _dead_meth, _kept, _dead_cc, _dead_nest = live_census(
+            trees, pkg, ReceiverTypes(pkg), ha_loaded=frozenset({"__init__"}))
+        names = {n for _r, _l, n in dead_syms}
+        return "_LAZY" in names and "_helper" in names and "_live_helper" not in names
+
+    run_ok("D7-k3-4: dead_class_constants flags plain/fake-_attr_ constants and skips records/HA", check_dead_class_constants)
+    run_ok("D7-k3-4: module __getattr__ loads do not keep symbols live", check_getattr_not_root)
+
+    # -- D7-k1-9: reachability fixpoint over top-level defs and class members
+    def check_reachability_fixpoint() -> bool:
+        src = (
+            "def _a(n=0): return _b(n - 1) if n > 0 else 0\n"
+            "def _b(n=0): return _a(n - 1) if n > 0 else 0\n"
+            "class _Win:\n"
+            "    def span(self): return 1\n"
+            "class _SelfRef:\n"
+            "    def __init__(self, x): self.x = x\n"
+            "    def __or__(self, o: '_SelfRef') -> '_SelfRef': return _SelfRef(self.x)\n"
+            "def _use_win(w): return w.span() if isinstance(w, _Win) else 0\n"
+            "def _live_a(): return _live_b()\n"
+            "def _live_b(): return 1\n"
+            "def async_setup_entry(): return _live_a()\n"
+        )
+        trees = [(PACKAGE_DIR / "sensor.py", ast.parse(src))]
+        pkg = Package(trees)
+        dead_syms, dead_meth, _kept, _dead_cc, _dead_nest = live_census(
+            trees, pkg, ReceiverTypes(pkg), ha_loaded=frozenset({"sensor"}))
+        dnames = {n for _r, _l, n in dead_syms}
+        dmeth = {(c, n) for _r, c, n, _l in dead_meth}
+        return (
+            {"_a", "_b", "_Win", "_SelfRef", "_use_win"} <= dnames
+            and ("_Win", "span") in dmeth
+            and not {"_live_a", "_live_b"} & dnames
+        )
+
+    run_ok("D7-k1-9: mutually-referencing dead symbols and dead chains read dead", check_reachability_fixpoint)
+
+    # -- D7-k1-2: lexical scope resolution in bound_references and unloaded_package_imports
+    def check_scope_aware() -> bool:
+        src_t = "threshold = 1\n"
+        src_a = (
+            "from .tariff import threshold\n"
+            "def headroom(): return 1\n"
+            "def used(): return 2\n"
+            "def clip(headroom, threshold):\n"
+            "    return headroom + threshold + used()\n"
+            "def comp(xs):\n"
+            "    return [threshold for threshold in xs]\n"
+        )
+        trees = [(PACKAGE_DIR / "tariff.py", ast.parse(src_t)), (PACKAGE_DIR / "sc.py", ast.parse(src_a))]
+        refs = {(Path(r).name, n) for r, n in bound_references(trees)}
+        unused = {(Path(r).name, n) for r, _l, n in unloaded_package_imports(trees)}
+        return (
+            ("sc.py", "headroom") not in refs
+            and ("sc.py", "used") in refs
+            and ("sc.py", "threshold") in unused
+        )
+
+    run_ok("D7-k1-2: params and comprehension targets do not keep module bindings live", check_scope_aware)
+
+    # -- D7-k1-7: non-package imports, literals, and builtin attr names
+    def check_external_and_builtin_untyped() -> bool:
+        src_t = "def clip(x): return x\n"
+        src_a = (
+            "import numpy as np\n"
+            "class Tally:\n"
+            "    def get(self): return 1\n"
+            "    def strip(self): return 2\n"
+            "    def real_call(self): return 3\n"
+            "def use(x, s: str):\n"
+            "    return np.clip(1) + len('a'.strip()) + len(s.strip()) + x.get() + Tally().real_call()\n"
+        )
+        trees = [(PACKAGE_DIR / "ext.py", ast.parse(src_t)), (PACKAGE_DIR / "user.py", ast.parse(src_a))]
+        refs = {(Path(r).name, n) for r, n in bound_references(trees)}
+        pkg = Package(trees)
+        dead_m, kept = dead_members(pkg, ReceiverTypes(pkg))
+        dead_p = {(c, n) for _r, c, n, _l in dead_m}
+        kept_p = {(c, n) for _r, c, n in kept}
+        return (
+            ("ext.py", "clip") not in refs
+            and ("Tally", "strip") in dead_p
+            and ("Tally", "get") in kept_p
+            and ("Tally", "real_call") not in dead_p | kept_p
+        )
+
+    run_ok("D7-k1-7: external imports/literals drop untyped edges; builtin names stay name-kept", check_external_and_builtin_untyped)
+
+    # -- D7-k1-11: unpacked, starred, if/try, and walrus top-level bindings
+    def check_top_level_forms() -> bool:
+        src = (
+            "from typing import TYPE_CHECKING\n"
+            "if TYPE_CHECKING:\n    SKIP_ME = 0\n"
+            "A, B = 1, 2\n"
+            "[C, *D] = [3, 4, 5]\n"
+            "if True:\n    E = 6\n"
+            "try:\n    F = 7\nexcept Exception:\n    F = 8\n"
+            "_ = (G := 9)\n"
+        )
+        names = top_level_names(ast.parse(src))
+        return {"A", "B", "C", "D", "E", "F", "G"} <= names and "SKIP_ME" not in names
+
+    run_ok("D7-k1-11: unpacked/starred/if/try/walrus top-level bindings are censused", check_top_level_forms)
+
+    # -- D7-k1-12: nested defs inside functions
+    def check_nested_defs() -> bool:
+        src = (
+            "class Obj:\n"
+            "    def dead_m(self): return 1\n"
+            "    def live_m(self): return 2\n"
+            "def async_setup_entry(o: Obj):\n"
+            "    def _uncalled(): return o.dead_m()\n"
+            "    def _called(): return o.live_m()\n"
+            "    return _called()\n"
+        )
+        trees = [(PACKAGE_DIR / "sensor.py", ast.parse(src))]
+        pkg = Package(trees)
+        dead_syms, dead_meth, _kept, _dead_cc, dead_nest = live_census(
+            trees, pkg, ReceiverTypes(pkg), ha_loaded=frozenset({"sensor"}))
+        dnames = {n for _r, _l, n in dead_nest}
+        dmeth = {(c, n) for _r, c, n, _l in dead_meth}
+        return (
+            dead_syms == []
+            and "_uncalled" in dnames
+            and "_called" not in dnames
+            and ("Obj", "dead_m") in dmeth
+            and ("Obj", "live_m") not in dmeth
+        )
+
+    run_ok("D7-k1-12: uncalled nested defs are dead and keep no member live", check_nested_defs)
+
+    def check_nested_live_uses() -> bool:
+        head = "def async_setup_entry(x, reg):\n"
+        n = "    def n(): return 1\n"
+        live = {
+            "a nested class's method": n + "    class K:\n        def __call__(self): return n()\n    return K()\n",
+            "a nested class's body": n + "    class K:\n        v = n()\n    return K\n",
+            "a method default": n + "    class K:\n        def __call__(self, v=n): return v\n    return K()\n",
+            "a def in a nested class's method":
+                n + "    class K:\n        def __call__(self):\n            def m(): return n()\n"
+                    "            return m()\n    return K()\n",
+            "either branch of an if":
+                "    if x:\n        def n(): return 1\n    else:\n        def n(): return 2\n    return n()\n",
+            "try and except":
+                "    try:\n        def n(): return 1\n    except ValueError:\n        def n(): return 2\n    return n()\n",
+            "a registering decorator": "    @reg.add\n" + n,
+            "a registering decorator call": "    @reg.on('x')\n" + n,
+            "one registering decorator of two": "    @callback\n    @reg.add\n" + n,
+            "an async def": "    async def n(): return 1\n    return n()\n",
+            "a lambda": n + "    return lambda: n()\n",
+            "a lambda's default": n + "    return lambda v=n: v\n",
+            "a comprehension's iterable": n + "    return [v for v in n()]\n",
+            "a comprehension's condition": n + "    return [v for v in x if n()]\n",
+            "a comprehension's element": n + "    return [n() for v in x]\n",
+            "a nested class's base": n + "    class K(n()): pass\n    return K\n",
+            "a nested class's decorator": n + "    @n\n    class K: pass\n    return K\n",
+            "a nested def's decorator": n + "    @n\n    def m(): return 1\n    return m()\n",
+            "a nested def's default": n + "    def m(v=n): return v\n    return m()\n",
+            "a nested def's keyword default": n + "    def m(*, v=n): return v\n    return m()\n",
+            "an attribute's receiver": n + "    return n().real\n",
+            **{f"a nested def's annotation ({params})": n + f"    def m({params}): return 1\n    return m\n"
+               for params in ("v: n", "v: n, /", "*, v: n", "*v: n", "**v: n")},
+            "a nested def's return annotation": n + "    def m() -> n: return 1\n    return m()\n",
+            "beside a method of its name":
+                n + "    def m():\n        class K:\n            def n(self): return 2\n"
+                    "        return K, n()\n    return m()\n",
+        }
+        dead = {
+            "no load": n,
+            "itself": "    def n(): return n()\n",
+            "a method's own local": n + "    class K:\n        def __call__(self, n): return n\n    return K()\n",
+            "a lambda's own parameter": n + "    return lambda n: n()\n",
+            "a nested def's own global":
+                n + "    def m():\n        global n\n        return n()\n    return m()\n",
+            **{f"@{deco}": f"    @{deco}\n" + n for deco in (
+                "asynccontextmanager", "cache", "callback", "contextmanager", "lru_cache", "singledispatch", "wraps")},
+            "a marking decorator call": "    @functools.lru_cache(maxsize=1)\n" + n,
+        }
+        return all("n" not in census(sensor=head + body)[4] for body in live.values()) \
+            and all("n" in census(sensor=head + body)[4] for body in dead.values())
+
+    def check_class_body_loads() -> bool:
+        _syms, dead_m, _kept, dead_cc, _nested = census(sensor=(
+            "_OUTER = 1\n"
+            "class K:\n"
+            "    _OUTER = _OUTER\n"
+            "    _A = 1\n"
+            "    _B = _A + 1\n"
+            "    _C = 3\n"
+            "    def _get(self): return self._B\n"
+            "    def _unread(self): return _C\n"
+            "    @property\n"
+            "    def p(self): return 1\n"
+            "    @p.setter\n"
+            "    def p(self, v): pass\n"
+            "    q = property(_get)\n"
+            "    _D = 4\n"
+            "    _E = 5\n"
+            "    r = lambda self: _D\n"
+            "    class Inner:\n"
+            "        def __call__(self): return _E\n"
+            "def async_setup_entry(): return K().q, K().r\n"))
+        return _syms == set() and dead_cc == {"_OUTER", "_C", "_D", "_E"} and dead_m == {"_unread", "p"}
+
+    def check_class_body_shapes() -> bool:
+        def dead_constants(body: str) -> set[str]:
+            return census(sensor=f"def d(v): return lambda f: f\nclass K:\n    _T = int\n{body}"
+                                 "def async_setup_entry(): return K()\n")[3]
+
+        call = "    def __call__(self{}){}: return 1\n"
+        live = {
+            "an annotated constant's later line":
+                "    _A: _T = 1\n    _B = _A + 1\n    def __call__(self): return self._B\n",
+            "an unpacked constant's later line":
+                "    _A, *_C = _T, 2\n    _B = _A, _C\n    def __call__(self): return self._B\n",
+            "a method's decorator": "    @d(_T)\n" + call.format("", ""),
+            "a method's default": call.format(", v=_T", ""),
+            "a method's keyword default": call.format(", *, v=_T", ""),
+            "a return annotation": call.format("", " -> _T"),
+            "a string return annotation": call.format("", " -> '_T'"),
+            "a constant's string annotation": "    _A: '_T' = 1\n    def __call__(self): return self._A\n",
+            "a nested class's string base": "    class I(d['_T']): pass\n",
+            "a conditional method's string annotation": "    if d:\n        def m(self, v: '_T'): return 1\n",
+            "a conditional method's string return annotation": "    if d:\n        def m(self) -> '_T': return 1\n",
+            **{f"{ann} on {params}": call.format(params.format(ann), "") for ann in ("_T", "'_T'") for params in (
+                ", v: {}", ", v: {}, /", ", *, v: {}", ", *v: {}", ", **v: {}")},
+        }
+        return all(dead_constants(body) == set() for body in live.values()) \
+            and dead_constants(call.format("", "")) == {"_T"} \
+            and census(sensor="class K:\n    _A: int\n    v = _A\n"
+                              "def async_setup_entry(): return K().v\n")[3] == {"_A"}
+
+    run_ok("D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering decorator",
+           check_nested_live_uses)
+    run_ok("D7-k3-4: a class body's own loads keep its constants and members live", check_class_body_loads)
+    run_ok("D7-k3-4: a class body's annotations, decorators and defaults read its constants", check_class_body_shapes)
+
+    # -- D7-k1-4 & D14-k2-D5: absolute self-imports, importlib/_lazy, from . import non-module
+    def check_import_edges() -> bool:
+        a = "from .b import g\ndef f(): return g()\n"
+        b_abs_from = "from custom_components.heatpump_optimizer.a import f\ndef g(): return 1\n"
+        b_abs_root_mod = "from custom_components.heatpump_optimizer import a as _a\ndef g(): return 1\n"
+        b_abs_imp = "import custom_components.heatpump_optimizer.a as _a\ndef g(): return 1\n"
+        b_imp_mod = "import importlib\ndef g(): return importlib.import_module('.a', __package__).f()\n"
+        b_lazy = "def g(): return _async_lazy(hass, 'a')\n"
+        init_c = "from .c import ROW\nX = 1\n"
+        c_root = "from . import X\nROW = 2\n"
+        c_abs_root = "from custom_components.heatpump_optimizer import X\nROW = 2\n"
+        b_neg = "from other_pkg.heatpump_optimizer.a import f\ndef g(): return 1\n"
+        def cyc(**mods: str):
+            return import_cycle_modules([(PACKAGE_DIR / f"{m}.py", ast.parse(s)) for m, s in mods.items()])
+        un_abs = unloaded_package_imports([
+            (PACKAGE_DIR / "a.py", ast.parse("X = 1\n")),
+            (PACKAGE_DIR / "b.py", ast.parse("from custom_components.heatpump_optimizer.a import X\n")),
+        ])
+        return (
+            cyc(a=a, b=b_abs_from) == [["a", "b"]]
+            and cyc(a=a, b=b_abs_root_mod, __init__="from .d import Z\n", d="Z = 1\n") == [["a", "b"]]
+            and cyc(a=a, b=b_abs_imp) == [["a", "b"]]
+            and cyc(a=a, b=b_imp_mod) == [["a", "b"]]
+            and cyc(a=a, b=b_lazy) == [["a", "b"]]
+            and cyc(__init__=init_c, c=c_root) == [["__init__", "c"]]
+            and cyc(__init__=init_c, c=c_abs_root) == [["__init__", "c"]]
+            and cyc(a=a, b=b_neg) == []
+            and len(un_abs) == 1 and un_abs[0][2] == "X"
+        )
+
+    run_ok("D7-k1-4/D14-k2-D5: import cycles and census see absolute, importlib/_lazy, and root-name imports", check_import_edges)
+
+    # -- D7-k1-3: unloaded_package_imports string exemption roles
+    def check_string_roles() -> bool:
+        t = "threshold = 1\nkept_all = 2\nkept_attr = 3\nkept_patch = 4\nkept_ann = 5\n"
+        u = (
+            '"""The threshold is ignored here."""\n'
+            "from .t import threshold, kept_all, kept_attr, kept_patch, kept_ann\n"
+            "__all__ = ['kept_all']\n"
+            "def f(m, x: 'kept_ann | None'):\n"
+            "    log('no threshold')\n"
+            "    patch('pkg.kept_patch')\n"
+            "    return getattr(m, 'kept_attr')\n"
+        )
+        unused = {b for _r, _l, b in unloaded_package_imports([
+            (PACKAGE_DIR / "t.py", ast.parse(t)), (PACKAGE_DIR / "u.py", ast.parse(u))])}
+        return unused == {"threshold"}
+
+    run_ok("D7-k1-3: docstrings and log strings do not exempt unused imports", check_string_roles)
+
+    # -- D7-k1-5 & D7-k1-6: CoordinatorRoles binding forms & _ctx write reach
+    def check_coord_roles_and_ctx() -> bool:
+        coord_src = "class HeatPumpOptimizerCoordinator:\n    def __init__(self): self._prices = []\n"
+        ent_src = "class MyEnt(CoordinatorEntity):\n    pass\n"
+        use_src = (
+            "from functools import partial\n"
+            "from typing import cast\n"
+            "from .coordinator import HeatPumpOptimizerCoordinator\n"
+            "from .ent import MyEnt\n"
+            "def _read_partial(c):\n    return c._prices\n"
+            "def _read_exec(c):\n    return c._prices\n"
+            "def _read_import_exec(c):\n    return c._prices\n"
+            "def _read_unpassed(c):\n    return c._prices\n"
+            "def via_partial(coordinator: HeatPumpOptimizerCoordinator):\n    return partial(_read_partial, coordinator)\n"
+            "def via_exec(hass, coordinator: HeatPumpOptimizerCoordinator):\n    return hass.async_add_executor_job(_read_exec, coordinator)\n"
+            "def via_import_exec(hass, coordinator: HeatPumpOptimizerCoordinator):\n"
+            "    return hass.async_add_import_executor_job(_read_import_exec, coordinator)\n"
+            "def via_ann(d):\n    c: HeatPumpOptimizerCoordinator = d['x']\n    return c._prices\n"
+            "def via_cast(d):\n    c = cast('HeatPumpOptimizerCoordinator', d['x'])\n    return c._prices\n"
+            "def via_tuple(entry):\n    c, _o = entry.runtime_data, entry.options\n    return c._prices\n"
+            "def via_ent(e: MyEnt):\n    return e.coordinator._prices\n"
+            "def write_ctx(c: HeatPumpOptimizerCoordinator):\n    c._ctx = None\n"
+            "def set_ctx(c: HeatPumpOptimizerCoordinator):\n    setattr(c, '_ctx', None)\n"
+            "def del_ctx(c: HeatPumpOptimizerCoordinator):\n    del c._ctx\n"
+            "def read_hop(c: HeatPumpOptimizerCoordinator):\n    return c._ctx._prices\n"
+        )
+        pkg = Package([
+            (PACKAGE_DIR / "coordinator.py", ast.parse(coord_src)),
+            (PACKAGE_DIR / "ent.py", ast.parse(ent_src)),
+            (PACKAGE_DIR / "use.py", ast.parse(use_src)),
+        ])
+        roles = CoordinatorRoles(pkg)
+        sites = {(fn, mem, kind) for _r, _l, mem, kind, fn in private_reach_sites(roles)}
+        return (
+            ("_read_partial", "_prices", "read") in sites
+            and ("_read_exec", "_prices", "read") in sites
+            and ("_read_import_exec", "_prices", "read") in sites
+            and ("_read_unpassed", "_prices", "read") not in sites
+            and ("via_ann", "_prices", "read") in sites
+            and ("via_cast", "_prices", "read") in sites
+            and ("via_tuple", "_prices", "read") in sites
+            and ("via_ent", "_prices", "read") in sites
+            and ("write_ctx", "_ctx", "write") in sites
+            and ("set_ctx", "_ctx", "write") in sites
+            and ("del_ctx", "_ctx", "write") in sites
+            and ("read_hop", "_prices", "read") in sites
+            and ("read_hop", "_ctx", "read") not in sites
+        )
+
+    run_ok("D7-k1-5/D7-k1-6: CoordinatorRoles sees 6 bindings and private_reach_sites flags _ctx writes", check_coord_roles_and_ctx)
+
+    # -- D7-k1-28 & D7-k1-29: _OneSpelling store/read spellings & coordinator_writers
+    def check_reflective_spellings() -> bool:
+        src = (
+            "class HeatPumpOptimizerCoordinator:\n"
+            "    def w1(self):\n"
+            "        object.__setattr__(self, '_a', 1)\n"
+            "        self.__dict__['_b'] = 1\n"
+            "        vars(self)['_c'] = 1\n"
+            "    def w2(self):\n"
+            "        self.__dict__.update(_d=1)\n"
+            "        vars(self).update({'_e': 1})\n"
+            "        self.__dict__.setdefault('_f', 1)\n"
+            "        vars(self).setdefault('_g', 1)\n"
+        )
+        pkg = Package([(PACKAGE_DIR / "coordinator.py", ast.parse(src))])
+        writers = coordinator_writers(CoordinatorRoles(pkg))
+        if not {"_a", "_b", "_c", "_d", "_e", "_f", "_g"} <= set(writers):
+            return False
+        s_base = "class C:\n    def __init__(self): self._x = 0\n    def _fetch_p(self): return 0\n"
+        seams = {"__init__": "core", "_fetch_p": "fetch"}
+        def cut_of(body: str) -> int:
+            cls = ast.parse(s_base.replace("return 0", body)).body[0]
+            return seam_metrics(cls, seams)["cut_costs"]["cut_fetch"]
+        base = cut_of("return 0")
+        return all(cut_of(b) == base + 1 for b in (
+            "return self._x",
+            "return object.__getattribute__(self, '_x')",
+            "return self.__getattribute__('_x')",
+            "return operator.attrgetter('_x')(self)",
+            "return attrgetter('_x')(self)",
+        ))
+
+    run_ok("D7-k1-28/D7-k1-29: coordinator_writers and _OneSpelling fold reflective stores and reads", check_reflective_spellings)
+
+    # -- D7-k1-27: in-package MRO in class_excess and CoordinatorRoles
+    def check_mro_pricing() -> bool:
+        mixin = "class ExtraMixin:\n" + "".join(
+            f"    def _m{i}(self):\n        self._ea = {i}\n" for i in range(10))
+        coord = f"from .extra import ExtraMixin\nclass {COORDINATOR_CLASS_NAME}(ExtraMixin):\n    pass\n"
+        trees = [(PACKAGE_DIR / "extra.py", ast.parse(mixin)), (PACKAGE_DIR / "coordinator.py", ast.parse(coord))]
+        pkg = Package(trees)
+        roles = CoordinatorRoles(pkg)
+        writers = coordinator_writers(roles)
+        # Check class_excess counts base lines for a class whose own body is small
+        big_base = "class BigBase:\n" + "".join(f"    x{i} = {i}\n" for i in range(320))
+        sub = "from .base import BigBase\nclass Sub(BigBase):\n    y = 1\n"
+        t2 = [(PACKAGE_DIR / "base.py", ast.parse(big_base)), (PACKAGE_DIR / "sub.py", ast.parse(sub))]
+        # The base alone is own excess; the subclass adds the same lines plus
+        # its own two as inherited, and an unrelated class adds none.
+        lone = [t2[0], (PACKAGE_DIR / "sub.py", ast.parse("class Sub:\n    y = 1\n"))]
+        return ("_ea" in writers and class_excess(lone, {}) == (21, 0, 0)
+                and class_excess(t2, {}) == (21, 23, 0))
+
+    run_ok("D7-k1-27: class_excess and CoordinatorRoles include in-package base classes", check_mro_pricing)
+
+    # -- D7-k1-1: CoordinatorEntity[C] types self.coordinator, so a coordinator
+    # member an entity loads is reached by type and not by its name alone
+    def check_entity_coordinator_type() -> bool:
+        def kept(bases: str) -> set[str]:
+            trees = [(PACKAGE_DIR / "coordinator.py", ast.parse(
+                "class C:\n    def info(self): return 1\nclass Other:\n    def info(self): return 2\n")),
+                (PACKAGE_DIR / "sensor.py", ast.parse(
+                    "from homeassistant.helpers.update_coordinator import CoordinatorEntity\n"
+                    "from .coordinator import C\n"
+                    f"class E({bases}):\n    def native_value(self): return self.coordinator.info()\n"
+                    "async def async_setup_entry(): return E()\n"))]
+            pkg = Package(trees)
+            return {c for _r, c, _m in live_census(
+                trees, pkg, ReceiverTypes(pkg), ha_loaded=frozenset({"sensor"}))[2]}
+        return (kept('CoordinatorEntity["C"]') == set() and kept("CoordinatorEntity[C]") == set()
+                and kept("CoordinatorEntity") == {"C", "Other"} and kept('SensorEntity, Generic["C"]') == {"C", "Other"})
+
+    run_ok("D7-k1-1: CoordinatorEntity[C] types self.coordinator", check_entity_coordinator_type)
+
+    # -- D7-k1-7: a paired tuple store types each attribute; an unpaired or starred one none
+    def check_paired_store_type() -> bool:
+        def held(store: str) -> frozenset | None:
+            trees = [(PACKAGE_DIR / "a.py", ast.parse(
+                "class L:\n    def split(self): return 1\n"
+                "class R:\n    learner: L\n"
+                f"def f(rec: R, raw):\n    {store}\n"))]
+            return ReceiverTypes(Package(trees)).attr(("a", "R"), "learner")
+        typed = frozenset({("a", "L")})
+        return (held("rec.learner, rec.loaded = L(), True") == typed
+                and held("rec.loaded, rec.learner = L(), True") is None
+                and held("rec.learner, rec.loaded = raw") is None
+                and held("rec.learner, *rec.rest = L(), True") is None)
+
+    run_ok("D7-k1-7: a paired tuple store types each attribute", check_paired_store_type)
+
+    # -- D7-k1-30: const_names_read absolute, import-as, star import
+    def check_const_spellings() -> bool:
+        pub = {"A", "B", "UNUSED"}
+        return (
+            const_names_read(ast.parse("from custom_components.heatpump_optimizer.const import A, B\n"), pub) == {"A", "B"}
+            and const_names_read(ast.parse("import custom_components.heatpump_optimizer.const as c\nX = c.A\n"), pub) == {"A"}
+            and const_names_read(ast.parse(
+                "import custom_components.heatpump_optimizer.const\n"
+                "X = custom_components.heatpump_optimizer.const.A\n"
+                "Y = custom_components.heatpump_optimizer.other.B\n"), pub) == {"A"}
+            and const_names_read(ast.parse("from custom_components.heatpump_optimizer import const as c\nX = c.B\n"), pub) == {"B"}
+            and const_names_read(ast.parse("from .const import *\nX = A\n"), pub) == {"A"}
+            and const_names_read(ast.parse("from other.custom_components.heatpump_optimizer.const import A\n"), pub) == set()
+        )
+
+    run_ok("D7-k1-30: const_names_read handles absolute, import-as, and star imports", check_const_spellings)
+
+    # -- D7-k1-31: normalized_window folds AnnAssign to Assign & drops bare AnnAssign
+    def check_ann_assign_clone() -> bool:
+        plain = (
+            "def f1(xs, k):\n"
+            "    t = sum(v * k for v in xs if v > 0)\n"
+            "    return max(t, len(xs) * k - 1)\n"
+        )
+        annot = (
+            "def f2(xs, k):\n"
+            "    t: float\n"
+            "    t: float = sum(v * k for v in xs if v > 0)\n"
+            "    return max(t, len(xs) * k - 1)\n"
+        )
+        clones = duplicate_clones([
+            (PACKAGE_DIR / "p.py", ast.parse(plain)),
+            (PACKAGE_DIR / "a.py", ast.parse(annot)),
+        ])
+        # A bare annotation between the two statements: kept, it splits the window.
+        split = annot.replace("    return", "    r: float\n    return")
+        parted = duplicate_clones([
+            (PACKAGE_DIR / "p.py", ast.parse(plain)),
+            (PACKAGE_DIR / "s.py", ast.parse(split)),
+        ])
+        # Two empty starts are too small to be a copy, whatever their annotations cost.
+        small = [duplicate_clones([
+            (PACKAGE_DIR / f"{f}.py", ast.parse(f"def {f}(xs):\n    a{ann} = {{}}\n    b{ann} = {{}}\n    {end}\n"))
+            for f, end in (("g1", "return a, b, xs"), ("g2", "xs(b, a)"))
+        ]) for ann in ("", ": dict[str, dict[int, dict[int, float]]]")]
+        return (len(clones) == 1 and len(clones[0]) == 2 and len(parted) == 1 and len(parted[0]) == 2
+                and small == [[], []])
+
+    run_ok("D7-k1-31: duplicate_clones treats AnnAssign identically to Assign", check_ann_assign_clone)
+
+    def check_regression_guards() -> bool:
+        # 1. Sibling nested def closure (optimizer.py:solve_space / arm_through shape)
+        sib = (
+            "def async_setup_entry():\n"
+            "    def helper(): return 1\n"
+            "    def inner(): return helper()\n"
+            "    return inner()\n"
+        )
+        # 2. Direct global statement in function body (coordinator.py:_PROCESS_ATEXIT shape)
+        glob = (
+            "_FLAG = False\n"
+            "def f():\n"
+            "    global _FLAG\n"
+            "    if not _FLAG:\n"
+            "        _FLAG = True\n"
+            "def async_setup_entry(): return f()\n"
+        )
+        # 3. Function-local package import (coordinator.py:pv_forecast shape)
+        loc_imp_a = "def read(): return 1\n"
+        loc_imp_b = "def f():\n    from . import a\n    return a.read()\n"
+        # 4. TypedDict subclass + HA entity/flow class attrs
+        td = (
+            "from typing import TypedDict\n"
+            "class Base(TypedDict, total=False):\n"
+            "    a: int\n"
+            "class Sub(Base, total=False):\n"
+            "    b: int\n"
+            "class Ent(SensorEntity):\n"
+            "    _unrecorded_attributes = frozenset({'x'})\n"
+            "class Flow(ConfigFlow):\n"
+            "    VERSION = 1\n"
+            "    MINOR_VERSION = 2\n"
+            "    async_step_page = None\n"
+        )
+        t_sib = [(PACKAGE_DIR / "sensor.py", ast.parse(sib))]
+        d_sib, _, _, _, n_sib = live_census(t_sib, Package(t_sib), ReceiverTypes(Package(t_sib)), ha_loaded=frozenset({"sensor"}))
+        t_glob = [(PACKAGE_DIR / "__init__.py", ast.parse(glob))]
+        d_glob, _, _, _, _ = live_census(t_glob, Package(t_glob), ReceiverTypes(Package(t_glob)), ha_loaded=frozenset({"__init__"}))
+        un_loc = unloaded_package_imports([
+            (PACKAGE_DIR / "a.py", ast.parse(loc_imp_a)),
+            (PACKAGE_DIR / "b.py", ast.parse(loc_imp_b)),
+        ])
+        t_td = [(PACKAGE_DIR / "td.py", ast.parse(td))]
+        d_cc = dead_class_constants(t_td, Package(t_td))
+        return not d_sib and not n_sib and not d_glob and not un_loc and not d_cc
+
+    run_ok("R12 guards: sibling nested def, global flag, local import, TypedDict/HA class attrs", check_regression_guards)
+
+    return tuple(checks)
+
+
 def unsettled_row_self_check() -> tuple[tuple[str, bool], ...]:
     """Drive rows main never recorded through real repositories (P808, R11-RCA-MODEX).
 
@@ -5508,6 +7551,33 @@ def unsettled_row_self_check() -> tuple[tuple[str, bool], ...]:
             rc, out = judge()
             checks.append(("a PR-local row whose base cannot be measured fails",
                            rc == 1 and f"FAIL {key}: " in out and "could not measure" in out))
+            for units, name, want in (
+                ("tick", "a unit main never mapped takes its seam from the branch's map", f"ok   {key} 150 <= 150 [PR-local row"),
+                ("tick tock", "a unit neither map names still leaves the base unmeasured", "unmapped ['tock']"),
+            ):
+                fresh(name)
+                git("checkout", "-qf", "--detach", first)
+                body = "".join(f"    def {unit}(self):\n        pass\n" for unit in units.split())
+                (g["PACKAGE_DIR"] / "coordinator.py").write_text(f"class {COORDINATOR_CLASS_NAME}:\n{body}")
+                g["BUDGET_FILE"].write_text((root / "tests" / "structure_budgets.json").read_text())
+                table(**{key: None})
+                main_is(commit())
+                (g["PACKAGE_DIR"] / "coordinator.py").write_text(
+                    f"class {COORDINATOR_CLASS_NAME}:\n    def tick(self):\n        pass\n")
+                g["SEAM_MAP_FILE"].write_text('{"seams": {"tick": "core"}}')
+                table(**{key: 150})
+                commit()
+                checks.append((name, want in judge()[1]))
+            fresh("disagree")
+            (g["PACKAGE_DIR"] / "coordinator.py").write_text(
+                f"class {COORDINATOR_CLASS_NAME}:\n    def tick(self):\n        self.tock()\n"
+                "    def tock(self):\n        self.count = 1\n    def late(self):\n        pass\n")
+            g["SEAM_MAP_FILE"].write_text('{"seams": {"tick": "dhw", "tock": "dhw"}}')
+            older = commit()
+            g["SEAM_MAP_FILE"].write_text('{"seams": {"tick": "dhw", "tock": "fetch", "late": "core"}}')
+            then, now = (measure_at_rev(older)[0] or {}).get("seam_cut_total"), measure()["metrics"]["seam_cut_total"]
+            checks.append(("where the two maps disagree the older package is measured by its own",
+                           then == 0 and now > 0))
             for text, name in (("{", "invalid JSON"), ("[]", "not a JSON object")):
                 fresh(name)
                 git("checkout", "-q", "--detach", first)
@@ -5597,6 +7667,7 @@ def self_check() -> int:
         *const_self_check(),
         *module_self_check(),
         *entity_self_check(),
+        *r12_counter_self_check(),
     )
     failures = [message for message, ok in rules if not ok]
     print("########## counting-rule self-check ##########")

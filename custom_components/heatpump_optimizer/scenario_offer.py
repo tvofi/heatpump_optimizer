@@ -2,10 +2,11 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Coroutine, Mapping
 from datetime import datetime, timezone
 import math
 from typing import TYPE_CHECKING, Any, Final
+from weakref import WeakKeyDictionary
 
 from homeassistant.components import recorder
 from homeassistant.components.recorder import statistics as rec_stats
@@ -22,7 +23,7 @@ from .inputs import normalize_energy_kwh, normalize_power_kw, normalize_price_pe
 from .issues import set_issue
 from .ledger import MonthlyLedger, month_key
 from .payload import GridView
-from .price_model import price_feed
+from .price_model import price_feed, series_error
 from .store import QuarantiningStore, load_mapping
 from .thermal_model import ThermalModel
 from .wood_fuel import wood_furnace_on
@@ -35,8 +36,8 @@ SCENARIO_OFFER_STORE_VERSION: Final = 1
 ISSUE_EXTERNAL_OFFER: Final = "scenario_external_offer"
 _OFFER_STORE_KEY = f"{c.DOMAIN}_scenario_offer"
 _CACHE_KEY = f"{c.DOMAIN}_scenario_offer_cache"
-_RUNTIME_KEY = f"{c.DOMAIN}_scenario_backfill_runtime"
-_BACKFILL_TASKS: dict[tuple[int, str], Any] = {}
+# Each entry's running backfill; a finished one leaves with its entry.
+_BACKFILL_TASKS: WeakKeyDictionary[Any, asyncio.Task[Any]] = WeakKeyDictionary()
 
 SCENARIO_OPTION_KEYS: Final[tuple[str, ...]] = (
     c.CONF_SCENARIO_SAVINGS_ENABLED,
@@ -162,14 +163,24 @@ def candidate_external_entities(hass: HomeAssistant) -> list[str]:
     return sorted(preferred) or sorted(fallback)
 
 
+def _reads_entity(cfg: EntryConfig) -> bool:
+    """Whether the scenario's price comes from an entity."""
+    return cfg.scenario_source == c.SCENARIO_SOURCE_EXTERNAL or cfg.scenario_template == c.SCENARIO_TEMPLATE_ENTITY
+
+
 def validate_entity_selection(
     hass: HomeAssistant,
     entity_id: str | None,
     source: str,
     feed_currency: str,
     currency_factor: float,
+    kept: str | None = None,
 ) -> dict[str, str]:
-    """Validate selected scenario entity and currency factor against feed."""
+    """Validate selected scenario entity and currency factor against feed.
+
+    A chosen entity must publish the series the cycle prices from (#4463);
+    ``kept``, the one already in force, is not read again.
+    """
     if not entity_id:
         return {c.CONF_SCENARIO_ENTITY: "scenario_entity_required"}
     attrs = _state_attrs(hass, entity_id)
@@ -184,7 +195,8 @@ def validate_entity_selection(
         ent_cur = declared_currency(attrs.get("unit_of_measurement"), attrs)
         if scenario_savings.currency_mismatch(ent_cur, feed_currency, currency_factor):
             return {c.CONF_SCENARIO_CURRENCY_FACTOR: "scenario_currency_mismatch"}
-    return {}
+    problem = None if entity_id == kept else series_error(hass.states.get(entity_id), hass)
+    return {c.CONF_SCENARIO_ENTITY: problem} if problem else {}
 
 
 def entity_selector(hass: HomeAssistant, current: Mapping[str, Any]) -> selector.EntitySelector:
@@ -253,7 +265,9 @@ def validate_scenario_input(
         return errors
     feed_cur = figure_currency(hass, price_feed(merged))
     ent_id = merged.get(c.CONF_SCENARIO_ENTITY)
-    return validate_entity_selection(hass, str(ent_id) if ent_id else None, source, feed_cur, factor)
+    was = EntryConfig.from_mapping(current)
+    kept = was.scenario_entity if was.scenario_savings_enabled and _reads_entity(was) else None
+    return validate_entity_selection(hass, str(ent_id) if ent_id else None, source, feed_cur, factor, kept)
 
 
 async def async_maybe_offer_external_integration(hass: HomeAssistant) -> None:
@@ -348,17 +362,16 @@ def _scale_stat_value(val: float, src_unit: str | None, dst: str) -> float | Non
 
 
 def entry_live_scenario_state(
-    hass: HomeAssistant, cfg: EntryConfig, feed_currency: str, spot_price: float | None, now: datetime
+    hass: HomeAssistant, cfg: EntryConfig, feed_currency: str, spot_price: float | None, now: datetime,
+    *, owner: Any,
 ) -> tuple[float | None, str, str]:
     """Read live scenario state strictly when ``cfg.scenario_savings_enabled`` is True."""
     label = scenario_savings.scenario_label(cfg, feed_currency)
     ent_id = cfg.scenario_entity
-    st = hass.states.get(ent_id) if (
-        ent_id and (cfg.scenario_source == c.SCENARIO_SOURCE_EXTERNAL or cfg.scenario_template == c.SCENARIO_TEMPLATE_ENTITY)
-    ) else None
+    st = hass.states.get(ent_id) if ent_id and _reads_entity(cfg) else None
     price, status = scenario_savings.resolve_live_price(
         cfg, feed_currency, spot_price, st,
-        float(cfg.price_vat), float(cfg.price_surcharge), now,
+        float(cfg.price_vat), float(cfg.price_surcharge), now, owner=owner,
     )
     if cfg.scenario_source == c.SCENARIO_SOURCE_EXTERNAL and st is not None and ent_id in set(excluded_external_entities(hass)):
         return None, "entity_unavailable", label
@@ -371,6 +384,8 @@ def grid_view_bundle(
     ledger: MonthlyLedger,
     spot_price: float | None,
     now: datetime,
+    *,
+    owner: Any,
 ) -> GridView:
     """Return ``savings_months`` plus optional ``scenario_savings`` view fields."""
     wood, hybrid = wood_furnace_on(cfg), hybrid_source.offered(cfg)
@@ -379,7 +394,7 @@ def grid_view_bundle(
         return {"savings_months": sav_rows}
     sav_rows = scenario_savings.merge_scenario_rows(sav_rows, ledger, cfg, now, wood_configured=wood, hybrid_configured=hybrid)
     cur = figure_currency(hass, price_feed(cfg))
-    _, status, label = entry_live_scenario_state(hass, cfg, cur, spot_price, now)
+    _, status, label = entry_live_scenario_state(hass, cfg, cur, spot_price, now, owner=owner)
     return {
         "savings_months": sav_rows,
         "scenario_savings": {
@@ -396,12 +411,14 @@ def pending_scenario_field(
     cfg: EntryConfig,
     spot_price: float | None,
     now: datetime,
+    *,
+    owner: Any,
 ) -> dict[str, float | None]:
     """Return optional ``scenario_price`` pending-prediction entry."""
     if not cfg.scenario_savings_enabled:
         return {}
     cur = figure_currency(hass, price_feed(cfg))
-    return {"scenario_price": entry_live_scenario_state(hass, cfg, cur, spot_price, now)[0]}
+    return {"scenario_price": entry_live_scenario_state(hass, cfg, cur, spot_price, now, owner=owner)[0]}
 
 
 def _backfill_cutoffs(
@@ -584,7 +601,6 @@ async def async_backfill_entry(
     on_refresh: Callable[[], Any],
 ) -> str:
     """Execute bounded single-flight D1 analytical + recorder LTS backfill."""
-    key = (id(hass), getattr(entry, "entry_id", "default"))
     try:
         if not ctx.cfg.scenario_savings_enabled:
             return "ok"
@@ -624,8 +640,8 @@ async def async_backfill_entry(
         return status
     finally:
         cur = asyncio.current_task()
-        if cur is not None and _BACKFILL_TASKS.get(key) is cur:
-            _BACKFILL_TASKS.pop(key, None)
+        if cur is not None and _BACKFILL_TASKS.get(entry) is cur:
+            _BACKFILL_TASKS.pop(entry, None)
 
 
 def schedule_backfill(
@@ -639,9 +655,7 @@ def schedule_backfill(
     on_refresh: Callable[[], Any],
 ) -> None:
     """Spawn single-flight background backfill task per entry."""
-    eid = getattr(entry, "entry_id", "default")
-    key = (id(hass), eid)
-    prev = _BACKFILL_TASKS.get(key)
+    prev = _BACKFILL_TASKS.get(entry)
     if prev is not None and not prev.done():
         prev.cancel()
     task = entry.async_create_background_task(
@@ -649,57 +663,26 @@ def schedule_backfill(
         async_backfill_entry(
             hass=hass, entry=entry, ledger=ledger, ctx=ctx, utc_now=utc_now, on_save=on_save, on_refresh=on_refresh,
         ),
-        name=f"heatpump_optimizer_scenario_backfill_{eid}",
+        name=f"heatpump_optimizer_scenario_backfill_{entry.entry_id}",
     )
     if task is not None:
-        _BACKFILL_TASKS[key] = task
-
-
-def register_backfill_runtime(
-    hass: HomeAssistant,
-    entry: Any,
-    config: EntryConfig,
-    opt_config: Any,
-    thermal_model: ThermalModel,
-    spawn_fn: Callable[[Any], Any],
-    refresh_fn: Callable[[], Any],
-) -> None:
-    """Register coordinator runtime refs for ledger-load backfill without extra coordinator edges."""
-    if not config.scenario_savings_enabled:
-        return
-    eid = getattr(entry, "entry_id", "default")
-    bucket = hass.data.setdefault(_RUNTIME_KEY, {})
-    bucket[eid] = {
-        "opt_config": opt_config,
-        "thermal_model": thermal_model,
-        "on_refresh": lambda: spawn_fn(refresh_fn()),
-    }
-    on_unload = getattr(entry, "async_on_unload", None)
-    if on_unload is not None:
-
-        @callback
-        def _drop() -> None:
-            # Returns None: HA schedules a truthy on_unload return as a task, and a
-            # non-coroutine one fails the unload (FAILED_UNLOAD, v10.4.16).
-            bucket.pop(eid, None)
-            _BACKFILL_TASKS.pop((id(hass), eid), None)
-
-        on_unload(_drop)
+        _BACKFILL_TASKS[entry] = task
 
 
 def on_ledger_loaded(
     hass: HomeAssistant,
-    entry: Any,
+    entry: HeatPumpOptimizerConfigEntry,
     ledger: MonthlyLedger,
     fee_schedule_fn: Callable[[], GridFeeSchedule],
     on_save: Callable[[], Any],
+    *,
+    opt_config: Any,
+    thermal_model: ThermalModel,
+    refresh: Callable[[], Coroutine[Any, Any, None]],
 ) -> None:
     """Trigger open-month setup and single-flight D1 backfill after ledger load."""
     cfg = EntryConfig.from_mapping({**(getattr(entry, "data", {}) or {}), **(getattr(entry, "options", {}) or {})})
     if not cfg.scenario_savings_enabled:
-        return
-    rt = (hass.data.get(_RUNTIME_KEY) or {}).get(getattr(entry, "entry_id", "default"))
-    if rt is None:
         return
     utc_now = datetime.now(timezone.utc)
     scenario_savings.prepare_open_month(ledger, cfg, utc_now)
@@ -710,15 +693,15 @@ def on_ledger_loaded(
         ctx=scenario_savings.BackfillContext(
             cfg=cfg,
             schedule=fee_schedule_fn(),
-            opt_config=rt["opt_config"],
-            thermal_model=rt["thermal_model"],
+            opt_config=opt_config,
+            thermal_model=thermal_model,
             vat=cfg.price_vat,
             surcharge=cfg.price_surcharge,
             feed_currency=figure_currency(hass, price_feed(cfg)),
         ),
         utc_now=utc_now,
         on_save=on_save,
-        on_refresh=rt["on_refresh"],
+        on_refresh=lambda: entry.async_create_background_task(hass, refresh(), name=f"{c.DOMAIN}_refresh"),
     )
 
 

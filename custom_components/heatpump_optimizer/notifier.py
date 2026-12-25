@@ -250,8 +250,9 @@ def floor_return_silence(
 class FloorReturnWatch:
     """Keeps :func:`floor_return_silence`'s clock and writes its repair."""
 
-    def __init__(self, hass: HomeAssistant) -> None:
+    def __init__(self, hass: HomeAssistant, entry_id: str | None = None) -> None:
         self._hass = hass
+        self._entry_id = entry_id
         self._since: datetime | None = None
 
     def handle(self, data: Payload, now: datetime | None = None) -> None:
@@ -264,7 +265,7 @@ class FloorReturnWatch:
         )
         set_issue(
             self._hass, ISSUE_FLOOR_RETURN_SILENT, found is not None,
-            placeholders=found,
+            placeholders=found, entry_id=self._entry_id,
         )
 
 
@@ -346,7 +347,7 @@ async def async_setup_notifier(
         ),
     )
     await notifier.async_load()
-    floor_return = FloorReturnWatch(hass)
+    floor_return = FloorReturnWatch(hass, entry.entry_id)
 
     def _on_update() -> None:
         if coordinator.data is not None:

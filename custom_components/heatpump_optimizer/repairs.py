@@ -52,7 +52,7 @@ class DhwSetpointRepairFlow(RepairsFlow):
                 step_id="confirm",
                 description_placeholders={
                     "entity": str(data.get("entity_id") or ""),
-                    "target": f"{float(target):.0f}"
+                    "target": f"{float(target):.4g}"
                     if target is not None
                     else "",
                 },

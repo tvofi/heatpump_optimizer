@@ -397,7 +397,7 @@
    "s4": [
     {
      "files": [
-      "custom_components/heatpump_optimizer/{j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z}*.py",
+      "custom_components/heatpump_optimizer/{j,k,m,n,o,p,q,s,t,u,v,w,x,y,z}*.py",
       "custom_components/heatpump_optimizer/www/*.js"
      ],
      "steps": [
@@ -411,6 +411,7 @@
    "s5": [
     {
      "files": [
+      "custom_components/heatpump_optimizer/r*.py",
       "tools/audit/classes/**",
       "tools/audit/seat/{a,b,c,d,e,f,g,h,i,j,k,l,m,n,o}*",
       "tools/audit/seat/hooks/**"
