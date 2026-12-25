@@ -1,148 +1,3 @@
-  ok   __init__.py no longer defines any service handler or resolver
-  ok   __init__.py keeps the registration path (_async_register_services)
-  ok   each handler takes (hass, call) explicitly, the one sanctioned change
-  ok   async_setup registers every service services.yaml documents, unchanged
-  ok   the registration path registers the services module's own functions
-  ok   every registration site lives in services.py, none in __init__.py
-  ok   structure.py stamps recorded_at from the merge base, never from HEAD (#361)
-  ok   an unresolvable recorded_at FAILS the ratchet, it is not merely noted (#361)
-  ok   recorded_at_sha prefers the upstream merge base and falls back to HEAD (#361)
-
--- v4.0.3 — stale-plan guards, billed peaks, boundary clamps
-  ok   a skew within one step length clamps to the FIRST step, not the last
-  ok   beyond one step the plan says nothing about now: idle
-  ok   the pre-horizon idle IS the empty-plan fallback, one shared dict
-  ok   past the horizon the last step still answers, unchanged
-  ok   before any solve the plan has no age and is not stale
-Optimization failed: solver exploded
-Traceback (most recent call last):
-  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 129, in run_solve
-    return await self._plan_and_commit()
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 143, in _plan_and_commit
-    solve_now, horizon, provenance = plan_step_start(now), self.reads.horizon(now), self.reads.provenance()
-                                                           ~~~~~~~~~~~~~~~~~~^^^^^
-  File "./custom_components/heatpump_optimizer/coordinator.py", line 5544, in <lambda>
-    horizon=lambda now: self._forecast_arrays(now),
-                        ~~~~~~~~~~~~~~~~~~~~~^^^^^
-  File "./tests/features.py", line 28921, in _g_boom
-    raise RuntimeError("solver exploded")
-RuntimeError: solver exploded
-  ok   three consecutive failed solves raise exactly one repair issue
-  ok   the issue carries its translation key and placeholders
-  ok   an hour-old plan is not yet stale (90-minute floor)
-  ok   past three missed cycles the plan is stale
-  ok   the threshold scales with the configured update interval
-Restore of switch.space_pump to 0.0 on plan_stale failed: the entity is unavailable, so Home Assistant would drop the call
-Restore of number.freq to 45.0 on plan_stale failed: the entity is unavailable, so Home Assistant would drop the call
-  ok   a stale plan's schedule step is not applied
-  ok   a fresh plan actuates exactly as before
-  ok   fixed-rule modes carry no horizon and ignore staleness
-  ok   new snapshots no longer carry the peak tracker at all
-  ok   a learner rollback leaves the month's realised peaks alone
-  ok   an old snapshot still carrying the key is simply ignored
-  ok   from_config clamps zero and negative masses to the physical floor
-  ok   direct construction runs through the same clamp
-  ok   the service-write chokepoint re-clamps after attribute assignment
-  ok   no sane configuration ever subdivides a step
-  ok   the stiff case genuinely exercises the subdivision
-  ok   a 24 h trajectory on the stiff house stays finite and bounded
-  ok   a legacy naive last_fed loads as aware UTC
-  ok   and release_if_starved subtracts it without raising
-  ok   a fresh humidity reading feeds the mold floor
-  ok   a frozen humidity sensor reads as no reading — the mold floor vanishes
-  ok   a live inlet probe still wins
-  ok   a polled probe silent for two days degrades to the seasonal model (#4563)
-  ok   an unreachable Tibber is a connectivity verdict, not an auth one
-
--- v4.0.4 — DST-day exclusion from price learning
-  ok   a Fri-Mon wrap covers Friday through Monday, inclusive
-  ok   Saturday, Sunday and Monday are all inside a Fri-Mon wrap
-  ok   Tuesday is outside a Fri-Mon wrap
-  ok   a Fri-Mon wrap is not silently empty
-  ok   the synthetic fold day really carries 25 hourly entries
-  ok   a plain 24-hour day trains the hourly shape
-  ok   the 25-hour autumn fold day is excluded — its collapse used to pass the 24-hour gate with a fabricated hour 2
-  ok   the 23-hour spring gap day is excluded by the same predicate
-  ok   quarter learning sees the same exclusion: plain day in, fold day out
-  ok   naive timestamps carry one offset (None) and keep learning
-
--- v4.0.4 — negative-mean initial guess
-  ok   a positive-mean horizon gets the historical formula bit for bit
-  ok   all-negative prices: the cheapest (most negative) step starts highest
-  ok   and the guess is monotone in price rank, inside the same 0.2-1.0 band
-  ok   the un-guarded formula really did invert on this input
-  ok   a near-zero mean takes the rank path instead of saturating the clip
-  ok   sun entirely past the solve horizon moves no warm-start weight (#933)
-  ok   the same sun inside the horizon does discount (#933 null control)
-  ok   a zero-step lookahead leaves every weight at one (#933)
-
--- v4.0.4 — grid-fee magnitude repair issue
-  ok   max_abs_component finds the öre-as-SEK rule and names its source
-  ok   an inactive layer has nothing to warn about
-  ok   entity mode inspects the live value, rules mode ignores it
-  ok   a 25 SEK/kWh rule — öre in a SEK field — raises the repair issue
-  ok   warn-only: the plan still prices with exactly what was typed
-  ok   the issue is raised once per offending value, not every cycle
-  ok   a corrected configuration clears the issue on the next cycle
-  ok   0.25 SEK/kWh — the value that was meant — raises nothing
-  ok   a fee sensor publishing öre trips the same issue, attributed to it
-  ok   a stored negative rule raises the sign notice, attributed to the rules
-  ok   warn-only: the plan still prices with the negative value it was given
-  ok   the sign notice is raised once per offending value, not every cycle
-  ok   and a negative rate of ordinary size is not mistaken for a magnitude slip
-  ok   correcting the sign clears the notice on the next cycle
-  ok   a fee sensor publishing a negative value trips the same notice, attributed to it
-  ok   the magnitude notice and the sign notice are independent: -25 raises both
-  ok   0.25 SEK/kWh raises neither
-
--- v4.0.4 — the quarter snap and DST windows, under a real timezone
-
-=== DST / quarter-grid (subprocess, HASTUB_TZ) ===
-
--- the stub honours HASTUB_TZ
-  ok   dt_util carries the configured zone
-
--- solve anchor snaps to the quarter grid (coordinator path)
-  ok   12:07:33 floors to 12:00:00 with tz and date intact
-  ok   a boundary instant is its own anchor
-  ok   optimize() receives the snapped anchor, not the raw 12:07 instant
-  ok   every published plan timestamp lands on a :00/:15/:30/:45 boundary
-  ok   step 0's price is the quarter in force at 12:07 — the 12:00 hour's
-  ok   the wall-clock action lookup lands on step 0, no pre-horizon clamp
-  ok   filed lead promises mature on quarter boundaries
-  ok   an override expiring 12:05 still pins the [12:00, 12:15) step at 12:07
-  ok   and frees every step starting at or past the expiry
-  ok   the not-yet-expired override is kept, not dropped eagerly
-
--- window snap: day-anchored, across both DST transitions
-  ok   15/30/60-minute snaps match the old keys exactly, fold included
-  ok   the 25-hour autumn day meters 25 distinct 60-minute windows
-  ok   120-minute windows advance the hour on the fold day (0,0,2,2,4,4,…)
-  ok   and on the gap day, straight through the missing wall hour
-  ok   a 12:10 and a 13:30 sample share one 120-minute window
-  ok   elapsed inside a 120-minute window can exceed an hour
-  ok   the window closes on the 2-hour boundary, not every wall hour
-  ok   window_factors samples 12:00/14:00/16:00, not 13:00/15:00/17:00
-
--- planning grid on DST days (#243)
-  ok   all six transition days align prices to real instants
-  ok   the plain day stays a zero null
-  ok   _forecast_arrays and _price_series agree on the spring grid
-  ok   _Horizon.timestamps invents no spring phantom
-  ok   one horizon clock: the coordinator's import IS the optimizer's
-  ok   coordinator and optimizer stamp the same spring grid
-  ok   and on a step that is not a whole number of minutes (spring)
-  ok   coordinator and optimizer stamp the same autumn grid
-  ok   and on a step that is not a whole number of minutes (autumn)
-  ok   spring and autumn UTC gaps are 15 minutes, plain day too
-  ok   spring plan books no energy on a phantom step
-  ok   autumn plan max gap is one 15-minute step
-
--- window_factors across a transition INSIDE the horizon (#777)
-  ok   the transition really is inside the autumn and spring horizons
-  ok   autumn fold: every window bills under the hour the meter keys it at
-  ok   spring gap: every window bills under the hour the meter keys it at
   ok   NULL CONTROL: the ordinary Saturday a week earlier never disagreed
   ok   and the comparison is not vacuous — both rates occur in every cell
 
@@ -398,3 +253,148 @@ ALL 162 DST / QUARTER-GRID CHECKS PASSED
   ok   an immersion-latched meter is a different appliance's reading — skip
 
 -- v4.0.6 — the floor gets the same physics check the rating has
+  ok   winter_mild's evening window holds the promised minimum
+  ok   neutering the floor repair reopens the breach (mutation check)
+
+-- v4.0.5 — the battery view shares the optimizer's caps
+  ok   the buffer component's ceiling is the tank's configured rating — the same constant the simulation clamps at and the settlement caps read
+  ok   a 40 °C tank no longer reads nearly full
+  ok   the zone losses are the learned ones the dynamics actually run
+  ok   at default learned values the loss figures are the raw configured ones
+
+-- v5.1.1 — reloads that change nothing, and setups that do not solve
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   with the flag set the first refresh completes without invoking the solve
+  ok   the light payload still carries the live-state keys entities read
+  ok   the flag is consumed by the light refresh
+  ok   the second refresh solves normally — the flag never latches
+Restore of switch.space_pump to 0.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call
+Restore of switch.vvc to 0.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call
+Restore of number.freq to 45.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call
+  ok   each fixed-rule mode's action carries its own mode and the current price
+  ok   the plan's action keeps its own price, not the current one
+  ok   both refresh wrappers raise a translated UpdateFailed (update_failed)
+
+-- Unload lifecycle and Tibber failure semantics (D10-06/07/09)
+  ok   a failed Tibber fetch raises UpdateFailed, failing the update cycle
+  ok   the outage latch's UpdateFailed carries its translation (#1546)
+  ok   two failed fetches count two outage cycles (the ERROR logged once)
+  ok   a successful fetch clears the outage latch
+  ok   null control: a healthy price fetch neither fails the update nor raises the price_feed_stale repair
+  ok   a failed price fetch while the last prices still cover now does not fail the update
+  ok   ...and raises the price_feed_stale repair, logging a WARNING and no ERROR
+  ok   a recovered fetch clears the repair and the outage latch
+  ok   null control: prices that no longer cover now fail the update again, and the repair stays
+  ok   #4468: an unbridged price outage logs no ERROR before UpdateFailed and raises no repair
+  ok   null control: a refused token fails the update although prices still cover now, and raises no price_feed_stale repair
+  ok   five HTTP-500 polls log 0 ERROR before UpdateFailed (#216, #4468)
+  ok   five HTTP-500 polls count five outage cycles, not ten (#216)
+  ok   recovery after five failures reports 'after 5 failed cycle(s)' once (#216)
+  ok   a failed first-refresh poll (zero-evidence install) logs 0 ERROR before UpdateFailed (#216, #4468)
+  ok   five connect-failure polls also log 0 ERROR before UpdateFailed (#216, #4468)
+  ok   five connect-failure polls count five outage cycles (already single-counted)
+Restore of switch.space_pump to 0.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call
+Restore of switch.vvc to 0.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call
+Restore of number.freq to 45.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call
+Authentication failed while fetching heatpump_optimizer data: Tibber refused the token (HTTP 401); reauthentication started
+Restore of switch.space_pump to 0.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call
+Restore of switch.vvc to 0.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call
+Restore of number.freq to 45.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call
+Authentication failed while fetching heatpump_optimizer data: Tibber refused the token (HTTP 403); reauthentication started
+Restore of switch.space_pump to 0.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call
+Restore of switch.vvc to 0.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call
+Restore of number.freq to 45.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call
+Error fetching heatpump_optimizer data: Tibber API error: 500
+  ok   D10-s1-03: a steady refresh refused by Tibber (401/403) latches ConfigEntryAuthFailed with its translation and starts reauth; a 500 stays UpdateFailed with no reauth
+  ok   D10-s1-03: a first refresh refused by Tibber raises ConfigEntryAuthFailed out of setup, not ConfigEntryNotReady
+  ok   async_shutdown runs the base class's shutdown (timer/debouncer leak)
+  ok   a spawned task is tracked until it lands
+  ok   shutdown lets a pending background save finish
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   an options save with an unchanged effective config reloads nothing
+  ok   the page-merge no-op (options rewritten, config identical) skips too
+  ok   a genuinely changed config reloads exactly once
+Restore of switch.space_pump to 0.0 on unload failed: the entity is unavailable, so Home Assistant would drop the call
+Restore of switch.vvc to 0.0 on unload failed: the entity is unavailable, so Home Assistant would drop the call
+Restore of number.freq to 45.0 on unload failed: the entity is unavailable, so Home Assistant would drop the call
+  ok   after the reload the same save skips again: the new coordinator holds the new config
+  ok   removing the coordinator comparison makes the no-op save reload (mutation)
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of switch.space_pump to 0.0 on unload failed: the entity is unavailable, so Home Assistant would drop the call
+Restore of switch.vvc to 0.0 on unload failed: the entity is unavailable, so Home Assistant would drop the call
+Restore of number.freq to 45.0 on unload failed: the entity is unavailable, so Home Assistant would drop the call
+  ok   unload stashes the last published payload for the next setup
+  ok   and the unloaded entry carries no coordinator any more
+  ok   setup always pops the handover — it never outlives one reload
+  ok   the base-class first refresh publishes the handed-over plan itself, fetch-free (#924)
+  ok   and the handover is single-use on the coordinator
+
+-- #236/#237/#240 — the coordinator's lifecycle seam
+./tests/features.py:31680: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
+  cb()
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+  ok   1 ConfigEntryNotReady retries leak no listener or subscription, eager (HA 2024.3+) (#236)
+  ok   5 ConfigEntryNotReady retries leak no listener or subscription, eager (HA 2024.3+) (#236)
+  ok   1 ConfigEntryNotReady retries leak no listener or subscription, lazy (HA 2024.1) (#236)
+  ok   5 ConfigEntryNotReady retries leak no listener or subscription, lazy (HA 2024.1) (#236)
+  ok   a registration arriving after the entry's unload callbacks does not register at all (#236, the lazy-start arm)
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   null control: a healthy setup still registers both listeners and the MQTT subscription, and the guard still fires (#236)
+  ok   null control: the normal unload still removes every one of them (#236)
+  ok   async_shutdown on its own still drops both listeners and the MQTT subscription, without the entry's unload callbacks (#236)
+  ok   a solve that finishes after shutdown actuates nothing (#237)
+  ok   and writes no store after shutdown (#237)
+  ok   async_shutdown latches the shutdown flag the guards read (#237)
+  ok   async_shutdown cancels the in-flight refresh rather than trusting the base class to have done it (#237)
+  ok   and a refresh that already FINISHED leaves no handle behind, so the task that drove it survives the unload (#533)
+  ok   and the setup-time light refresh -- which runs in the SETUP task and never solves -- records no handle at all (#533)
+  ok   and when nothing cancels the refresh at all -- the ownership question the panel could not settle -- the guards still stop every actuation and every store write (#237)
+  ok   a solve completed after shutdown reports it and adopts no plan (#237)
+  ok   null control: an uninterrupted cycle still commands the pump and saves (#237 -- the guards fire on shutdown, not on every cycle)
+
+-- #1754 — a refresh during an in-flight solve is honoured, and releases land on the override the solve pinned
+  ok   a run request during an in-flight solve returns at once, recorded as a trailing refresh, never a second solve started beside it (#1754, the solve gate)
+  ok   a refresh requested during an in-flight solve re-solves against the new override instead of being dropped (#1754)
+  ok   the in-flight solve's releases land on the override it pinned (O1), identical to an uninterrupted solve (#1754)
+  ok   and the new override O2 does not inherit O1's releases (#1754)
+  ok   null control: with no mid-solve swap the solve runs once against O1 and O1 keeps its own releases (#1754 -- the guard fires on a swap, not always)
+  ok   the what-if actually reached a solve (else the sharing check is vacuous)
+  ok   T2: a what-if that capped no power carries no power_cap_breach_c -- the key is the capped ask's comfort cost, never a solve's own predictive info leaking through
+  ok   D9-s1-03: of three user what-ifs overlapping one solve, the ask a newer one overtook while it waited answers held and rate-limited, and solves nothing; the first and the newest solve
+  ok   a what-if needs four priced quarters: three answer no_prices, four do not (the bound is the solve's own minimum, not one step more)
+  ok   the what-if's scratch config carries the override the user asked for -- a dropped override guard would answer a question nobody asked
+  ok   and the parameter override reaches the model: an asked comfort ceiling moves the scratch ceiling the valve's default target follows (21.5, away from the parameter's own 23.0 default, so a dropped guard cannot pass as the default)
+  ok   the what-if shares no mutable learner container with the live parameters (#240)
+  ok   the what-if's own defrost learner is a copy, not the live one (#240)
+  ok   the what-if's optimizer config is a deep copy too, so the live baseline-load array does not travel with it (#240)
+What-if simulation failed: probe: the shadow solve failed
+  ok   a failing what-if spends the rate-limit slot: 5 calls, 1 solve (#1448)
+  ok   the success arm is limited to one solve, which is what makes the check above about the failing arm and not about the call loop (#1448)
+
+-- #2257 — the what-if's steady-start estimator
+  ok   #2257: the what-if's steady figure does not move with where the live house starts, on either degree and under the cap
+  ok   the perturbation reaches the answer: the plan's own figure moves with the start on every row, so a flat steady figure is the estimator's and not a start that was never applied
+  ok   the null control: the held figure's spread is 0.00 on every row
+  ok   #2257: under the steady figure a degree warmer costs and a degree cooler saves at every start, with the held figure's sign
+  ok   #2257: a cap never reads a saving under the steady figure (below -1: the solver's own noise sits inside that)
+  ok   the steady figure is the held pair's spend plus deferred plus the what-if's outside spend, what-if less live, per month; without a pair the key is absent
+  ok   a cap tile reads the steady figure and nothing else: an answer without it is no figure, never the settled one; a degree tile still reads the held one
+  ok   #2257: a held-start solve books no start gap, at every start, on the weekday schedule and under a weekend override
+  ok   and it plans from every zone at its own step-0 target, the solve's comfort_targets and never target_temp
+  ok   the null control: without the flag the solve plans from the house as measured and books the start gap it always did
+  ok   #2257: a steady what-if that moves no comfort target is three solves against a plan it has not priced before (one measured, two held) and two after, the live side kept
+  ok   each held solve runs on an optimizer of its own that has solved nothing: not the measured what-if's, not a record's, not a warm-seeded one
+  ok   the steady pair never becomes the plan: _optimization_result is the same object with the same schedule after it
+  ok   the kept live side is reused only against the same plan object from an equal measured start: a moved tank or a re-solve solves it again
+  ok   the user's slot is spent once: five steady calls start one what-if's solves and the rest are answered from the cache, figure included (#1448)
+  ok   a caller that does not ask for the steady figure pays one solve and gets no key
+Process-solve worker unusable (ProcessWorkerUnavailable: probe: no worker); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511).
+  ok   #783: with the process worker unavailable one steady what-if bumps the fallback streak by exactly one, the measured solve's; the pair falls to the executor outside the streak and still answers
+  ok   #2257: a steady pair that times out leaves the answer standing without the figure: no key, no error, no cap-tile figure, nothing kept
+  ok   and the fuse advisor then publishes its verdict with no money, never the settled figure
+  ok   the fuse advisor asks for the steady figure on the background path and publishes it as its money
+  ok   a tile rotation: each degree tile is one solve and no held one, the cap tile one and the held pair
+  ok   #2257: the cap tile's steady pair is off the per-solve path: a coordinator's first rotation solves the two degree tiles and starts the cap tile's clock, and so does a rotation inside the clock, the cap tile standing; at the clock the slot solves its three again; a clock read behind the last turn is no age, so that turn is taken, and the next one a second later is not
+  ok   the fuse advisor after the cap tile on the same record shares its live side: one measured solve and one held
+  ok   #1753: the background callers' steady pairs leave the user's slot and cached answer alone
