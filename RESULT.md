@@ -69,7 +69,7 @@ expected scripts:
 061-Show-the-failure-log-reader-refusing-its-own-fixtures rc=0 seconds=0
 062-Show-the-features-block-refusing-its-own-fixtures rc=0 seconds=0
 063-Show-the-mutant-driver-killing-sparing-and-restoring-its-own-fixtures rc=0 seconds=38
-064-Show-the-handoff-push-refusing-its-own-fixtures NOT RUN YET
+064-Show-the-handoff-push-refusing-its-own-fixtures rc=0 seconds=2
 065-Show-the-handover-prompt-refusing-its-own-fixtures NOT RUN YET
 066-Show-the-PR-merger-refusing-its-own-fixtures NOT RUN YET
 067-Show-the-moved-path-reader-refusing-its-own-fixtures NOT RUN YET
