@@ -7,7 +7,7 @@ env_drift rc=0 seconds=127
 golden rc=0 seconds=341
 card rc=1 seconds=0
 card_drift rc=1 seconds=0
-arch_score_head ABSENT-OR-NOT-RUN
+arch_score_head rc=0 seconds=131
 
 ## FAIL lines (3 lines after each), planted self-test lines not excluded
 ### doc_claims
@@ -27,4 +27,4 @@ arch_score_head ABSENT-OR-NOT-RUN
 ### card_drift
     | 1:FAIL: plan payload /tmp/plandata-456ec4289a59.json not found -- run tests/plan_view.py first
 
-VERDICT: INCOMPLETE
+VERDICT: FAIL
