@@ -68,3 +68,9 @@
 01:37:18 KILLED custom_components/heatpump_optimizer/valve_store.py:98 RETURN_DEL by tests/typing_ruler.py (54s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 01:37:25 KILLED custom_components/heatpump_optimizer/valve_store.py:1234 RETURN_DEL by tests/typing_ruler.py (54s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 01:38:05 KILLED custom_components/heatpump_optimizer/zone_physics.py:112 RETURN_DEL by tests/typing_ruler.py (48s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+01:42:15 harmless comment under tests/features_surface.py: LIVES 154s
+01:42:15 KILLED custom_components/heatpump_optimizer/ledger.py:783 CMP_BOUND by tests/features_surface.py (136s): exactly 1e-6 kWh bought is energy, not a residue
+01:42:15 KILLED custom_components/heatpump_optimizer/ledger.py:905 GUARD_OFF by tests/features_surface.py (136s): spot 1.0, surplus 1.0: cost, lines, contracts, reasons and savings take the cover, the score day does not; spot 1.0, surplus 0.0: cost, lines, contracts, reason
+01:42:15 KILLED custom_components/heatpump_optimizer/process_plant.py:139 GUARD_OFF by tests/features_surface.py (144s): R11-OWNER-SETUP-PROCESS-VIEW P1-a: every cell's plant is distinct and complete, each pipe a drawn edge (997 cells); R11-OWNER-SETUP-PROCESS-VIEW P1: each layout
+01:42:16 crash only custom_components/heatpump_optimizer/process_plant.py:222 CMP_BOUND under tests/features_surface.py: IndexError AT THE MUTATED LINE, to be read: IndexError: list index out of range
+01:42:34 KILLED custom_components/heatpump_optimizer/process_plant.py:356 CMP_BOUND by tests/features_surface.py (163s): R11-OWNER-SETUP-PROCESS-VIEW P1: each layout's pipe graph names its valve kind, ports and Ts as drawn; one group hangs straight on the tank, with no tee

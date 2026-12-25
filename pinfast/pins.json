@@ -1,8 +1,18 @@
 {
+  "custom_components/heatpump_optimizer/ledger.py:MonthlyLedger.metered_energy CMP_BOUND 9da5fa73": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        if kwh < 1e-6:  # all covered: two accumulated sums leave a residue",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if kwh <= 1e-6:  # all covered: two accumulated sums leave a residue`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/ledger.py:_refilled RETURN_DEL 7ac04094": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return row",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/ledger.py:book_metered GUARD_OFF 7aa154ca": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if part.fee is not None and part.fee != 0.0 and bought > 0:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=6."
   },
   "custom_components/heatpump_optimizer/ledger.py:interval_parts RETURN_DEL 6bb7fbd2": {
     "killed_by": "tests/typing_ruler.py",
@@ -13,6 +23,16 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "    return {\"pv_export_price\": round(result.pv_export_price, 4)}",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/process_plant.py:_add_pipes CMP_BOUND 400391be": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        if is_zone_place(dst) and fed[src] > 1:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if is_zone_place(dst) and fed[src] >= 1:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
+  },
+  "custom_components/heatpump_optimizer/process_plant.py:_sink_ports GUARD_OFF 4e069e68": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if is_zone_place(dst):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=5."
   },
   "custom_components/heatpump_optimizer/scenario_offer.py:_row_unit RETURN_DEL 0a76cd27": {
     "killed_by": "tests/typing_ruler.py",
