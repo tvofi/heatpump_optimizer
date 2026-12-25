@@ -1320,3 +1320,61 @@ def _m47_try(call):
         return call()
     except Exception as err:  # noqa: BLE001 - a raise is a delivered outcome
         return f"raised {type(err).__name__}: {err}"
+
+
+# Batch C's small cases (tests/features_surface.py, features_plan.py, features_model.py): what a check asks
+# with, and the smallest house of two groups and of two floors.
+from heatpump_optimizer import sysid as _br_sysid  # noqa: E402
+from heatpump_optimizer import thermal_model as _br_tm  # noqa: E402
+from heatpump_optimizer import zone_groups as _br_zg  # noqa: E402
+
+
+def _br_say(ask, *args, **kwargs):
+    """What ``ask`` answers, or the name of what stopped it."""
+    try:
+        return ask(*args, **kwargs)
+    except Exception as err:  # noqa: BLE001 - a stop is an answer here, and never the right one
+        return f"stopped: {type(err).__name__}: {err}"
+
+
+def _br_min(minutes):
+    return _R9F13_NOW + timedelta(minutes=minutes)
+
+
+def _br_tables(results):
+    """The ``_br_table`` of one script: a check of ``results`` over ``(arguments, wanted)`` rows."""
+    def _br_table(name, ask, *rows):
+        """One check over ``(arguments, wanted)`` rows; the rows that read otherwise are its detail."""
+        wrong = [(args, got, want) for args, want in rows
+                 for got in (_br_say(ask, *args),) if repr(got) != repr(want)]
+        results.check(name, not wrong, repr(wrong)[:300])
+    return _br_table
+
+
+class _BrSwap:
+    """``owner``'s attributes swapped for the width of a ``with``."""
+
+    def __init__(self, owner, **fields):
+        self.owner, self.fields = owner, fields
+
+    def __enter__(self):
+        self.real = {name: getattr(self.owner, name) for name in self.fields}
+        for name, value in self.fields.items():
+            setattr(self.owner, name, value)
+
+    def __exit__(self, *_exc):
+        for name, value in self.real.items():
+            setattr(self.owner, name, value)
+
+
+async def _br_answer(value):
+    return value
+
+
+_br_two = _br_tm.ThermalParameters(two_zone_enabled=True, lower_floor_heat_loss=0.07, lower_floor_thermal_mass=4.0)
+_br_probe, _br_none = SimpleNamespace(lower_floor_temp_entity="sensor.l"), SimpleNamespace(lower_floor_temp_entity=None)
+_br_slab = _br_zg.ZoneGroupSpec("s", "s", thermal_mass_kwh_per_k=3.0, emitter_kind="slab", slab_mass_kwh_per_k=4.0,
+                                slab_transfer_kw_per_k=0.4, area_share=3.0)
+_br_rads = _br_zg.ZoneGroupSpec("r", "r", thermal_mass_kwh_per_k=2.0)
+_br_start = _br_tm.ThermalState(room_temperature=20.0, buffer_tank_temperature=45.0, outdoor_temperature=-5.0)
+_br_cfg = _br_sysid.SysIdConfig()
