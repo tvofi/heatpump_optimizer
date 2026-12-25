@@ -30,7 +30,7 @@ expected scripts:
 022-Show-the-comment-poster-refusing-every-body-it-cannot-vouch-for rc=0 seconds=0
 023-Show-the-record-predicate-sweep-refusing-its-own-perturbations rc=0 seconds=0
 024-Show-the-push-script-s-decisions-refusing-their-own-fixtures rc=0 seconds=1
-025-Show-the-App-push-refusing-its-own-fixtures NOT RUN YET
+025-Show-the-App-push-refusing-its-own-fixtures rc=1 seconds=57
 026-Show-the-App-approval-refusing-its-own-fixtures NOT RUN YET
 027-Show-the-merge-main-bot-refusing-its-own-fixtures NOT RUN YET
 028-Show-the-superseded-run-canceller-refusing-its-own-fixtures NOT RUN YET
@@ -141,4 +141,12 @@ expected scripts:
 133-Show-the-self-test-scope-refusing-each-mutant-of-its-trace-rules NOT RUN YET
 134-Refuse-a-self-test-read-set-the-committed-table-misses NOT RUN YET
 135-Refuse-a-detached-self-test-whose-status-no-step-read NOT RUN YET
+
+FAIL lines (3 following lines each; planted self-test output is not separated here):
+025-Show-the-App-push-refusing-its-own-fixtures rc=1:
+    | FAIL and that prepr ran once, with no PREPR_SKIP_CODE: the fail-closed arm (b) (got '11', want '10')
+    | ok   and app_push judges no coverage of its own: prepr's receipt_cover does
+    | ok   REFUSE: --reuse with --row-only
+    | ok   before any prepr, gh, git, openssl or curl call
+
 
