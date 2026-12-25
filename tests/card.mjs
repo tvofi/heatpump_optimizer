@@ -19469,7 +19469,6 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     kinds === "state of sensor.space, state of sensor.dhw, state of sensor.solar", kinds);
 }
 
-// R12-MOVE-M5-CARD-SPLIT, part 2: a gesture and its listener have one owner each.
 {
   const rules = {
     "the keys that press a button": /\.key [!=]== "Enter" (?:\|\||&&) (?:ev\.)?key [!=]== " "|\.key === "Enter" \|\| ev\.key === " "/g,
@@ -19712,7 +19711,6 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     && onGrid(50.3, "wi-dhw-min", 35) && onGrid(0.62, "wi-quiet-frac", 0.6), JSON.stringify(step));
 }
 
-// R12-MOVE-M5-CARD-SPLIT, part 3: a schedule draft and the service call that writes it have one owner each.
 {
   const owner = (name) => { try { return fn(name); } catch (_) { return () => `${name} is not defined`; } };
   const once = {
@@ -19920,9 +19918,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
   check("isSensorNamed: a sensor whose id ends in the suffix, no other domain and no other ending", named === "true false false", named);
 }
 
-// R12-OWNER-CARD-MODULES, part 1: a service call and what is said of its outcome have one owner each.
-// `ruleSites`: the card's code lines (a comment may name a rule) that write a rule out. `want` counts the
-// owner and the sites that ask something else, which `why` names.
+// R12-OWNER-CARD-MODULES: `want` counts, in the card's code lines, a rule's owner and the sites that ask something else, which `why` names.
 const cardCode = cardSrc.split("\n").filter((l) => !/^\s*(?:\/\/|\*|\/\*)/.test(l)).join("\n");
 const ruleSites = (rules) => {
   for (const [what, [rule, want, why = ""]] of Object.entries(rules)) {
@@ -19953,7 +19949,6 @@ const cardOwner = (name) => { try { return fn(name); } catch (_) { return () => 
   };
   const lineOf = (c, sel) => (c.shadowRoot.querySelector(sel) || {}).textContent || "";
 
-  // The inbox: an advice that was taken says so on the status line.
   const inbox = build(restartStates());
   inbox._hass = mkHass(inbox._hass.states, () => ({}));
   inbox._onCardClick({});
@@ -19962,7 +19957,6 @@ const cardOwner = (name) => { try { return fn(name); } catch (_) { return () => 
   await clicked(inbox, '[data-act="adopt_refit"]');
   check("an advice that was taken says so on the status line", lineOf(inbox, ".setup-result") === fn("L")("advisor.restarted"), lineOf(inbox, ".setup-result"));
 
-  // The picker's question stands on the page's status line as well as in the picker.
   const armed = mkSetup({ slots: setupTopo().slots.map((s) => (s.place === "buffer_tank" ? { ...s, entity: "sensor.tank" } : s)) });
   const slot = armed.plan.attrRaw("setup_topology").slots.find((s) => s.entity === "sensor.tank");
   armed._hass.callService = async () => {};
@@ -19971,14 +19965,13 @@ const cardOwner = (name) => { try { return fn(name); } catch (_) { return () => 
   const list = armed.shadowRoot.querySelector(".sp-select");
   list.value = "";
   (list._listeners.change || []).forEach((f) => f({ ...quiet, currentTarget: list, target: list }));
-  // The lapse is run by hand: every timer set while `run` runs, with its delay.
-  const timersOf = async (run) => {
+  const timersSetBy = async (run) => {
     const had = ctx.setTimeout, set = [];
     ctx.setTimeout = (f, ms) => { set.push([f, ms]); return set.length; };
     try { await run(); } finally { ctx.setTimeout = had; }
     return set;
   };
-  const clearing = await timersOf(() => clicked(armed, ".sp-save"));
+  const clearing = await timersSetBy(() => clicked(armed, ".sp-save"));
   check("the picker's question before it empties a slot is on the status line and in the picker",
     armed.setup.pendingClear === true && !!armed.setup.note && lineOf(armed, ".setup-result") === armed.setup.note && lineOf(armed, ".sp-note") === armed.setup.note,
     `${armed.setup.note} | ${lineOf(armed, ".setup-result")} | ${lineOf(armed, ".sp-note")}`);
@@ -19987,16 +19980,15 @@ const cardOwner = (name) => { try { return fn(name); } catch (_) { return () => 
   saver._hass = mkHass(saver._hass.states, () => ({}));
   saver.shadowRoot.querySelector(".wi-day-end").value = "20:00";
   called = null;
-  const saving = await timersOf(() => saver.whatIf.onSaveSchedule(quiet));
+  const saving = await timersSetBy(() => saver.whatIf.onSaveSchedule(quiet));
   const asks = [armed.setup.pendingClear, saver.whatIf.pendingSave].join();
   for (const [f, ms] of [...clearing, ...saving]) if (ms === 8000) f();
   check("both second presses are waited for eight seconds, and asked for anew after that",
     asks === "true,true" && [clearing, saving].every((set) => set.filter(([, ms]) => ms === 8000).length === 1)
     && !armed.setup.pendingClear && !saver.whatIf.pendingSave, `${asks} then ${armed.setup.pendingClear},${saver.whatIf.pendingSave}; ${[...clearing, ...saving].map((t) => t[1])}`);
-  await timersOf(() => saver.whatIf.onSaveSchedule(quiet));
+  await timersSetBy(() => saver.whatIf.onSaveSchedule(quiet));
   check("... so a press after the lapse saves nothing", called === null && saver.whatIf.pendingSave === true, JSON.stringify(called));
 
-  // A browser that refuses its storage: the card draws, and a choice holds until the next load.
   const storage = ctx.localStorage, no = () => { throw new Error("storage is off"); };
   const refusing = (which, run) => {
     ctx.localStorage = { getItem: (k) => storage.getItem(k), setItem: (k, v) => storage.setItem(k, v), ...which };
@@ -20007,14 +19999,12 @@ const cardOwner = (name) => { try { return fn(name); } catch (_) { return () => 
   const kept = refusing({ setItem: no }, () => { const c = build(slotStates); c.legend.hidden = { price: true }; c.legend.save(); cardOwner("storeText")("x", "1"); return JSON.stringify(c.legend.hidden); });
   check("a browser that refuses to store does not stop it either", kept === '{"price":true}', String(kept));
 
-  // Another tab opens at its top.
   const tabs = build(slotStates);
   tabs._onCardClick({});
   tabs.dialog.scroll = 140;
   await clicked(tabs, ".dlg-tab", (e) => e.dataset.page === "setup");
   check("another tab opens at its top", tabs.dialog.page === "setup" && tabs.dialog.scroll === 0, `${tabs.dialog.page} at ${tabs.dialog.scroll}`);
 
-  // The hand-made plan's two calls share one sender: a refusal is said in red, under the call's own words.
   const said = [];
   for (const [act, key] of [["apply", "errors.could_not_apply"], ["clear", "errors.could_not_clear"]]) {
     const c = build(slotStates, { what_if: true });
@@ -20028,7 +20018,6 @@ const cardOwner = (name) => { try { return fn(name); } catch (_) { return () => 
   }
   check("a hand-made plan that was refused says why, applied or cleared", said.every((t) => t === ""), said.join(" "));
 
-  // A press on the chart beside the lanes is no press on a lane.
   const lanes = build(slotStates, { what_if: true });
   lanes._onCardClick({});
   const svg = lanes.shadowRoot.querySelector(".chartwrap svg"), geom = fn("geomOfChart")(lanes, svg);
@@ -20040,7 +20029,6 @@ const cardOwner = (name) => { try { return fn(name); } catch (_) { return () => 
   (svg._listeners.pointerdown || []).forEach((f) => f(beside));
   check("a press beside the lanes opens no menu and starts no drag, and one on a lane opens it", menus === "false,true" && !lanes.lanes.drag, `${menus} ${JSON.stringify(lanes.lanes.drag)}`);
 
-  // Every button of the panel stops its press and reads the open fields before it acts.
   const pressed = [];
   for (const name of ["onAddWindow", "onAddQuietWindow", "onApplySlots", "onSaveSchedule"]) {
     const c = build(slotStates, { what_if: true });
@@ -20055,7 +20043,6 @@ const cardOwner = (name) => { try { return fn(name); } catch (_) { return () => 
   check("each of the panel's buttons keeps its press and reads what the open fields say", pressed.length === 0, pressed.join("; "));
 }
 
-// R12-OWNER-CARD-MODULES, part 2: what the card reads and draws, one owner for each rule.
 {
   ruleSites({
     "the states Home Assistant has sent": [/(?<![\w.])[\w.]*hass\.states\b/g, 8,
@@ -20093,7 +20080,6 @@ const cardOwner = (name) => { try { return fn(name); } catch (_) { return () => 
   });
   const html = (c) => collect(c.shadowRoot).join("\n");
 
-  // Away: each of the three entities answers for itself, under its own id and under a renamed one.
   const away = (ids) => {
     const st = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
     st[ids[0]] = { state: "on", attributes: { unique_id: "entry_away" } };
@@ -20131,7 +20117,6 @@ const cardOwner = (name) => { try { return fn(name); } catch (_) { return () => 
   const degrees = ["21.04", "21.06"].map(warm).join(" | ");
   check("a reading is written to one decimal, in its vessel and in its tile", degrees === "21 °C 21 | 21.1 °C 21.1", degrees);
 
-  // A step runs above 0.05 kW: in the chart's runs, in the editor's own slots and in its cost estimate.
   const rows = [0, 0.05, 0.05, 2, 2, 0.05].map((kw, i) => ({ t: plan.space_plan.forecast[i].t, price: 1, space_power: kw, dhw_power: 0 }));
   const dim = structuredClone(slotStates);
   dim[DEFAULT_SPACE].attributes.forecast = rows;
