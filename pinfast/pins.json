@@ -29,6 +29,11 @@
     "old": "    if requirement is None:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=17."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:_terminal_row_cost.row_cost RETURN_DEL 1e2543e7": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "            return refill_price * (per_cop if refill is None else refill(per_cop, deficit + buffer_deficit))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:_unrefused RETURN_DEL 94717280": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return taken, full",
