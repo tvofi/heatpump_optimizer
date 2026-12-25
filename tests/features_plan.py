@@ -9258,9 +9258,11 @@ _R12SC_QUIET = {
 #: Three more series only ``issued_forecasts`` records: the raw rain and sun, and
 #: the grid fee already inside ``prices``. The solve reads ``precipitation``,
 #: ``solar_radiation`` and ``prices`` instead, and a move of those re-solves.
+#: And the target a degree tile moves its own from: the live half asks for no target.
 _R12SC_UNREAD = {
     "snapshot.dt_hours", "snapshot.horizon_hours", "horizon.snowfall", "state.dhw_charge_under_way",
     "horizon.raw_precipitation", "horizon.raw_solar_radiation", "horizon.grid_fee",
+    "snapshot.moved_from_c",
 }
 
 
@@ -9330,6 +9332,7 @@ async def _r12sc_key_census():
             "source": lambda v: _source(3.0, 0.5),
             "draw": lambda v: _r12sc_drawn(params, 0.6),
             "lift": lambda v: _r12sc_dc.replace(v, lift_c=0.3),
+            "configured_c": lambda v: v - 10.0,  # under this house's floors, or the cap could not be seen to move
         }
 
         async def _off_loop(_hass, fn, *args):
@@ -9341,8 +9344,8 @@ async def _r12sc_key_census():
         async def _shadow(*_a, **_k):
             return plan
 
-        def _capture(c, horizon):
-            snap = _r12sc_dc.replace(real_capture(c, horizon), **base)
+        def _capture(c, horizon, record=None):
+            snap = _r12sc_dc.replace(real_capture(c, horizon, record), **base)
             return _r12sc_dc.replace(snap, **{
                 f: snap_moves.get(f, lambda v, f=f: _r12sc_moved(v, f))(getattr(snap, f)) for f in moves.get("snapshot", ())})
 
@@ -9667,6 +9670,80 @@ R.check(
     "at home it moves the one schedule, and the cap tile's record is the solve's own",
     _mt_got == {"home": ([[20.0, 20.0], [22.0, 22.0]], True), "return in 6 h": ([[15.0, 20.0], [17.0, 22.0]], True)},
     f"{_mt_got}",
+)
+
+R.section("R12-CLASS-CLOSE-PRODUCT: the mold floor a what-if holds while the house is away")
+from unittest import mock as _wm_mock  # noqa: E402
+
+from harness import FakeEntry as _WmEntry, FakeHass as _WmHass, FakeState as _WmState  # noqa: E402
+from plants import _LC_DATA as _WM_DATA  # noqa: E402
+from heatpump_optimizer import solve_gate as _wm_gate  # noqa: E402
+
+_WM_STATES = {
+    "home": None,
+    "away": _MtAway(active=True, target_temperature=16.0),
+    "back in 6 h": _MtAway(active=True, target_temperature=16.0, return_time=_MT_T0 + _mt_td(hours=6), hours_until_return=6.0),
+}
+
+
+def _wm_house(state, more={}):
+    """A house at 21 °C with 80 % humidity and -5 °C outside, target 21 °C, in ``state``; and its live solve's record."""
+    hass = _WmHass()
+    for entity, value in (("sensor.indoor", "21.0"), ("sensor.outdoor", "-5.0")):
+        hass.states.set(entity, _WmState(value))
+    hass.states.set("sensor.rh", _WmState("80", last_updated=_MT_T0))
+    c = _mt_coord.HeatPumpOptimizerCoordinator(hass, _WmEntry(data={
+        **_WM_DATA, "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
+        "indoor_humidity_entity": "sensor.rh", "mold_guard_enabled": True, "price_tiles_enabled": True,
+        "main_fuse_amperes": 20, **more}))
+    c._prices = [{"starts_at": (_MT_T0 + _mt_td(hours=h)).isoformat(), "total": 0.5} for h in range(24)]
+    c._ctx.publish(c, _mt_replace(c._ctx._current_state, room_temperature=21.0, outdoor_temperature=-5.0))
+    if state is not None:
+        c._away_state = state
+    return c, c._solve_record(_mt_coord.plan_step_start(_MT_T0), c._forecast_arrays(_MT_T0))
+
+
+async def _wm_floors(state, more={}):
+    """The mold floor each solve is handed, °C: the live plan, two card asks, the degree tiles, the cap tile and the fuse advisor."""
+    c, record = _wm_house(state, more)
+    c._optimization_result, handed = object(), [record.inputs]
+
+    async def _keep(_hass, _optimizer, inputs):
+        handed.append(inputs)
+        raise RuntimeError("the inputs are the measurement")
+    with _wm_mock.patch.object(_mt_coord, "_await_optimize", _keep), \
+            _wm_mock.patch.object(_wm_gate, "admit_background", lambda _gate: True):
+        for ask in ({"power_cap_kw": 9.0}, {"target_temp": 18.0}):
+            await c.async_simulate(ask, limited=False)
+        for turn in range(3):
+            _mt_tiles.rotation(c).cursor, _mt_tiles.rotation(c).steady_taken = turn, _MT_T0 - _mt_td(days=1)
+            await c._maybe_refresh_price_tile(record)
+        await c._maybe_run_fuse_advisor(record)
+    return [None if (f := i.limits.min_temp_floors) is None else round(float(np.max(f)), 2) for i in handed]
+
+
+_mt_coord.dt_util.freeze(_MT_T0)
+try:
+    _wm_got = {name: _mt_aio.run(_wm_floors(state)) for name, state in _WM_STATES.items()}
+    _wm_off = _mt_aio.run(_wm_floors(_WM_STATES["away"], {"mold_guard_enabled": False}))
+    _wm_record = _wm_house(None)[1]
+    _wm_bill = {t: _mt_coord.optimize_in_process(_mt_coord.HeatPumpOptimizer(_wm_record.optimizer().model, _mt_replace(
+        _wm_record.config, target_temp=t, comfort_temp_day=t, comfort_temp_night=t)), _wm_record.inputs).baseline_cost
+        for t in (15.0, 16.0, 17.0, 20.0, 21.0, 22.0)}
+finally:
+    _mt_coord.dt_util.freeze(None)
+R.check(
+    "away or home, a what-if holds the live plan's mold floor: a card ask caps it at the target it asks for, a degree "
+    "tile a degree from the configured one, and the cap tile and the fuse advisor at the configured one",
+    _wm_got == dict.fromkeys(_WM_STATES, [21.0, 21.0, 18.0, 20.0, 22.0, 21.0, 21.0]),
+    f"live, card cap, card 18, tile -1, tile +1, cap tile, advisor: {_wm_got}",
+)
+R.check("with the mold guard off no what-if made while away holds a mold floor", _wm_off == [None] * 7, f"{_wm_off}")
+_wm_step = {t: [round(_wm_bill[t + d] - _wm_bill[t], 6) for d in (-1.0, 1.0)] for t in (16.0, 21.0)}
+R.check(
+    "a degree tile's money, the thermostat's bill for a degree, is the same at the setback as at the target the guard holds",
+    np.allclose(_wm_step[16.0], _wm_step[21.0], atol=1e-3) and _wm_step[21.0][0] < -0.1 and _wm_step[21.0][1] > 0.1,
+    f"one degree down and up, at 16 and at 21: {_wm_step}",
 )
 
 R.section("R12: what a kWh costs at a draw (pv.paid_price)")
