@@ -107,7 +107,7 @@ expected scripts:
 099-Show-the-beat-s-job-rows-refusing-their-own-fixtures rc=0 seconds=71
 100-Show-the-selftest-absorb-beat-row-absorbing-main-s-red-runs-at-the-tip rc=0 seconds=4
 101-Show-the-hook-installer-refusing-its-own-fixtures rc=0 seconds=170
-102-Show-the-offline-spy-refusing-its-own-fixtures NOT RUN YET
+102-Show-the-offline-spy-refusing-its-own-fixtures rc=0 seconds=0
 103-Show-the-Antigravity-local-ports-refusing-unset-env-host-paths-and-inv NOT RUN YET
 104-Refuse-a-throwaway-git-repository-built-without-the-shared-helper NOT RUN YET
 105-Show-the-merge-train-refusing-its-own-fixtures NOT RUN YET
