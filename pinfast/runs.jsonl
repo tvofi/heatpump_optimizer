@@ -99,3 +99,10 @@
 {"site": "custom_components/heatpump_optimizer/zone_solver.py:33 GUARD_OFF", "driver": "tests/finite_boundary.py", "seconds": 123.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/thermal_model.py:704 BOOLOP", "driver": "tests/features_inputs.py", "seconds": 58.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/zone_solver.py:302 GUARD_OFF", "driver": "tests/features_model.py", "seconds": 165.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:33 GUARD_OFF", "driver": "tests/features_dhw.py", "seconds": 65.9, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/thermal_model.py:704 BOOLOP", "driver": "tests/features_dhw.py", "seconds": 67.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:33 GUARD_OFF", "driver": "tests/validate.py", "seconds": 23.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:378 GUARD_OFF", "driver": "tests/features_model.py", "seconds": 23.4, "verdict": "killed", "detail": "flat-price 1z valved (carnot=True): stored heat is credited near the COP it was charged at", "rc": 1, "failed": 1, "ended_early": true}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:302 GUARD_OFF", "driver": "tests/features_dhw.py", "seconds": 67.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:276 GUARD_OFF", "driver": "tests/finite_boundary.py", "seconds": 122.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:33 GUARD_OFF", "driver": "tests/edge.py", "seconds": 30.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
