@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._load_t4b_learners GUARD_OFF ea311e8d",
+  "killed_by": "tests/features_model.py",
+  "old": "        if isinstance(raw := stored.get(\"freq_map\"), dict):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

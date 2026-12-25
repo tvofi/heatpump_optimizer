@@ -249,6 +249,7 @@
   "coordinator._freq_fold_blocked": "core",
   "coordinator._async_earn_heat_basis": "learning",
   "coordinator._async_learn_heat_span": "learning",
+  "coordinator._async_learn_emitters": "core",
   "coordinator._async_learn_splits": "learning",
   "coordinator._apply_split": "learning",
   "coordinator._interval_measured_heat_kw": "learning",

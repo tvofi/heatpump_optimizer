@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_evidence.py:EmitterEvidence._judge CMP_BOUND 94a1fe00",
+  "old": "        if best > self.index and not p.valve_flow_written and not (limited and covered_h >= MIN_PAIR_H):",
+  "reason": "Equivalent (CMP_BOUND). `best > self.index` against `>=`: the line is reached only past a gain of more than MIN_GAIN over scores[self.index], so best is never self.index here. The line's other bound (`covered_h >= MIN_PAIR_H` against `>`) is not equivalent and tests/features_model.py kills it (three hours of pairs).",
+  "verdict": "equivalent"
+}

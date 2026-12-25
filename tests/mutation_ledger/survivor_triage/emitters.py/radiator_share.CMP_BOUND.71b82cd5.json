@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitters.py:radiator_share CMP_BOUND 71b82cd5",
+  "old": "    return p.radiator_power_fraction if p.emitter_evidence <= 0.0 else emitter_circuits(p).radiator_share",
+  "reason": "Equivalent (CMP_BOUND). At evidence exactly 0 the mutant asks emitter_circuits, which returns nameplate_emitters there, whose radiator_share is p.radiator_power_fraction itself.",
+  "verdict": "equivalent"
+}

@@ -5591,6 +5591,9 @@ _EC_RESIDUAL = {
     "debugger.py": "the collector switch is an options-only flag, read from the entry's own "
                    "options at setup and written back through an options update; EntryConfig "
                    "does not declare it",
+    "emitters.py": "emitter_setup takes the valve's write entity and its kind from EntryConfig and "
+                   "the keys EntryConfig does not declare off the mapping ThermalParameters.from_config "
+                   "hands it: the two emitter answers, the valve mode and the hybrid-source switch",
     "dhw_schedule.py": "day_overrides_enabled also judges the options form's answers",
     "flow_meter.py": "read_heat_output_kw .gets the heat-counter and thermal-entity keys off "
                      "the config mapping it is handed and passes that mapping to probe_install; "
@@ -51864,12 +51867,18 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', '_closed_carrying_lower_zone'): ('guarded', ('two_zone_enabled', 'lower_floor_temp_entity'), 'features_model.py', '_closed_carrying_lower_zone'),
     ('coordinator.py', '_fold_away'): ('non_parameter', 'away-floor view builder; learns no physical parameter'),
     ('coordinator.py', '_fold_flow_lift'): ('guarded', ('_space_evidence(coord, split, room_heat=learning_freeze.ROOM_HEAT_EXCLUDED)', 'admitted(', 'dhw_share', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
+    ('coordinator.py', '_async_learn_emitters'): ('routed', (('emitter_evidence.py', 'EmitterEvidence.observe'),), "hands observe this cycle's Reading, refused on an immersion element, a stopped loop, no Sample.STORE admission (unplanned charge) or a mixed hot-water and space interval"),
     ('coordinator.py', '_interval_measured_heat_kw'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.interval_space_heat_kw'),), "returns the meter's interval space heat, None on an unplanned charge"),
     ('coordinator.py', '_freq_fold_blocked'): ('non_parameter', 'freeze gate helper of _observe_frequency; reads learning_freeze rules and updates no parameter'),
     ('coordinator.py', '_store_admitted'): ('non_parameter', 'freeze gate helper of _fold_flow_lift; reads learning_freeze rules and updates no parameter'),
     ('coordinator.py', '_learned_pairs'): ('non_parameter', 'stored parameter table reader; updates no model parameter'),
     ('dhw_learning.py', 'DhwProfileLearner.__init__'): ('no_fold', _R11_CL_WHY["restore"]),
     ('duty_switch.py', 'learned_payload'): ('non_parameter', _R11_CL_WHY["view"]),
+    ('emitter_evidence.py', 'EmitterEvidence._hold_ends'): ('no_fold', 'restarts the scores where the end points changed; folds no interval'),
+    ('emitter_evidence.py', 'EmitterEvidence._judge'): ('learner', _R11_CL_WHY["learn"]),
+    ('emitter_evidence.py', 'EmitterEvidence._predict'): ('non_parameter', "returns each position's draw and carries only the modelled slab; writes no learned state"),
+    ('emitter_evidence.py', 'EmitterEvidence._weigh'): ('learner', _R11_CL_WHY["learn"]),
+    ('emitter_evidence.py', 'EmitterEvidence.observe'): ('guarded', ('r.refused', 'r.missing is not None', 'self.coldest_c is None'), 'features_model.py', 'a space circulation pump that reads off, and a defrost, void the draw'),
     ('fabric_learning.py', 'learner_entities'): ('non_parameter', 'the configured sensor ids learned evidence is saved with; learns no parameter'),
     ('room_source.py', 'learned_payload'): ('non_parameter', _R11_CL_WHY["view"]),
     ('coordinator.py', '_learned_pair'): ('non_parameter', 'stored parameter dict reader; updates no model parameter'),
@@ -52062,7 +52071,9 @@ _R11_CL_REGISTRY = {
     ('sysid.py', 'SystemIdentification.identify'): ('non_parameter', _R11_CL_WHY["sysid"]),
     ('sysid.py', 'SystemIdentification.identify_slab'): ('non_parameter', _R11_CL_WHY["sysid"]),
     ('sysid.py', 'SystemIdentification.step'): ('non_parameter', _R11_CL_WHY["sysid"]),
+    ('power_guard.py', 'GuardState.update'): ('non_parameter', _R11_CL_WHY["ledger"]),
     ('tariff.py', 'PeakTracker._keep_ranked'): ('non_parameter', _R11_CL_WHY["ledger"]),
+    ('tariff.py', 'PeakTracker.from_dict'): ('no_fold', _R11_CL_WHY["restore"]),
     ('tariff.py', 'PeakTracker.observe'): ('non_parameter', 'billing peak-power tariff tracker; learns no physical parameter'),
     ('zone_learning.py', 'GroupWatch.observe'): ('non_parameter', "keeps one cycle's thermometer readings and calls for the interval that ends later; fold_splits judges them"),
     ('zone_learning.py', 'fold_splits'): ('guarded', ('np.isfinite(residual)', 'loss_residual_rejected'), 'features_model.py', 'fold_splits'),
