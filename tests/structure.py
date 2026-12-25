@@ -1679,9 +1679,9 @@ def duplicate_clones(trees: list[tuple[Path, ast.Module]],
 def import_cycle_modules(trees: list[tuple[Path, ast.Module]]) -> list[list[str]]:
     """Every non-trivial strongly connected group of the package's import graph.
 
-    Function-scope imports are edges -- a deferred import is still a
-    dependency, and a cycle made of one was the pre-study's missed case B6b
-    -- and imports under ``if TYPE_CHECKING:`` are not, since they never
+    Function-scope imports are edges: a deferred import is still a
+    dependency, and a cycle made of one was the pre-study's missed case B6b.
+    Imports under ``if TYPE_CHECKING:`` are not edges, since they never
     run (``type_checking_guards`` says when that name is typing's). It replaces ``local_imports``, which counted the deferral and could
     not see the cycle (#1738's eleventh defect: the package's first
     module-level cycle read 0 on every row).
@@ -3547,9 +3547,9 @@ class CoordinatorRoles:
     typed ``CoordinatorEntity`` subclass); ``entry.runtime_data``; and a call
     of the class itself. Then to a fixpoint: what a package function returns,
     by its annotation or else its ``return`` statements; what a loop, a
-    comprehension or an unpacking takes out of a collection (D7-s1-02); a
-    parameter of any package function a coordinator value is passed into; and
-    any ``self.X`` a class stores one into.
+    comprehension or an unpacking takes out of a collection (D7-s1-02). The
+    fixpoint also takes a parameter of any package function a coordinator value
+    is passed into, and any ``self.X`` a class stores one into.
 
     A call reaches its function by name, through ``partial`` /
     ``async_add_executor_job`` (D7-k1-5), on a receiver ``ReceiverTypes``
