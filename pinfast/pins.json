@@ -104,6 +104,11 @@
     "old": "    if np.ndim(floors) > 1:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if np.ndim(floors) >= 1:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=19."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:_level_held_state.held_at GUARD_OFF 1b4f8e62": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "        if valved and (h_need := need(h)) > 0.0:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:_terminal_row_cost.row_cost CLAMP_DROP 5f2f207c": {
     "killed_by": "tests/guard_pins.py",
     "old": "            per_cop = deficit / max(cop_end, 1e-6) + buffer_per_cop(buffer_deficit)",
@@ -133,6 +138,11 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "    return datetime.combine(day + timedelta(days=round(hour * 60.0) // (24 * 60)), time(*wall_clock(hour)), tzinfo=tz)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/quiet_windows.py:measured_ceiling_kw CMP_BOUND 917970f0": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "            return kw if kw >= on_threshold_kw(ThermalParameters.from_config(config)) else None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return kw if kw > on_threshold_kw(ThermalParameters.from_config(config)) else None`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/sysid.py:_held_groups RETURN_DEL b2d173ce": {
     "killed_by": "tests/typing_ruler.py",
