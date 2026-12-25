@@ -1,0 +1,11 @@
+  heavy slot: taken slot=0 label=derive-17745 expires_at=2026-12-25T14:44:48.137268+00:00
+lane plan: 2 lane(s) for 2 script(s), bound 4
+  lane 1 (172.5s recorded): tests/card.mjs
+  lane 2 (5.2s recorded): tests/card_drift.mjs
+  [14:14:48] record tests/card.mjs 
+  [14:14:48] record tests/card_drift.mjs 
+  [14:14:54] done   tests/card_drift.mjs (exit 0)
+  [14:18:23] done   tests/card.mjs (exit 0)
+
+recorded into ciproxy-rec; tests/closures.json left untouched (--record-only)
+DERIVE-RC=0 SECONDS=215
