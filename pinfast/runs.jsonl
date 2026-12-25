@@ -89,3 +89,9 @@
 {"site": "custom_components/heatpump_optimizer/valve_store.py:941 CLAMP_DROP", "driver": "tests/features_surface.py", "seconds": 82.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/valve_store.py:937 CMP_BOUND", "driver": "tests/features_dhw.py", "seconds": 8.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/valve_store.py:941 CLAMP_DROP", "driver": "tests/features_dhw.py", "seconds": 8.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/valve_store.py:937 CMP_BOUND", "driver": "tests/edge.py", "seconds": 58.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/valve_store.py:941 CLAMP_DROP", "driver": "tests/edge.py", "seconds": 59.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/valve_store.py:943 CLAMP_DROP", "driver": "tests/features_dhw.py", "seconds": 9.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/valve_store.py:943 CLAMP_DROP", "driver": "tests/edge.py", "seconds": 66.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/valve_store.py:943 CLAMP_DROP", "driver": "tests/features_surface.py", "seconds": 90.9, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/valve_store.py:943 CLAMP_DROP", "driver": "tests/features_model.py", "seconds": 171.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}

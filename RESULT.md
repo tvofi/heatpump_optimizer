@@ -3,11 +3,11 @@
 head=79676ccdc0c1c6ec6f6a15619e385ca2af0e18e9
 main=ba761dca0eb1a6d86cfaad6dbaa9696eb397ae89
 shard=1/1
-state=partial
+state=complete
 written=67
 survivors=0
 
-78 site(s): 73 killed, 5 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 13 min on 4 workers.
+78 site(s): 73 killed, 5 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 15 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/config_flow.py:785 GUARD_OFF -- killed by tests/features_inputs.py: a figure off its field's grid is moved to it; one that is the declared value, or has no grid, stays
 pinned   custom_components/heatpump_optimizer/coordinator.py:1097 GUARD_OFF -- killed by tests/features_cycle.py: no interval is settled without a prediction, its time, an opening state and time, or over a gap or no time at all; the half hour a predictio
@@ -84,9 +84,7 @@ pinned   custom_components/heatpump_optimizer/zone_physics.py:273 GUARD_OFF -- k
 pinned   custom_components/heatpump_optimizer/zone_physics.py:276 GUARD_OFF -- killed by tests/features_cycle.py: a stove's heat handed in per group stays in its group; handed in for other rooms it spreads by floor area
 OPEN custom_components/heatpump_optimizer/valve_store.py:902 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/valve_store.py:905 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 30 
-OPEN custom_components/heatpump_optimizer/valve_store.py:937 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 30 
-OPEN custom_components/heatpump_optimizer/valve_store.py:941 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 30 
-OPEN custom_components/heatpump_optimizer/valve_store.py:943 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
-
-still running: custom_components/heatpump_optimizer/valve_store.py:943 CLAMP_DROP tests/features_model.py for 1 min; custom_components/heatpump_optimizer/valve_store.py:937 CMP_BOUND tests/edge.py for 1 min; custom_components/heatpump_optimizer/valve_store.py:941 CLAMP_DROP tests/edge.py for 0 min; custom_components/heatpump_optimizer/valve_store.py:943 CLAMP_DROP tests/features_surface.py for 0 min
+OPEN custom_components/heatpump_optimizer/valve_store.py:937 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
+OPEN custom_components/heatpump_optimizer/valve_store.py:941 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
+OPEN custom_components/heatpump_optimizer/valve_store.py:943 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 VERDICT: INCOMPLETE
