@@ -6,8 +6,10 @@ when the optimizer lets go of it: on ``MODE_OFF``, on ``async_unload_entry``,
 and once more for a write left armed by a crash, at the first of either after
 the restart. This module is that seam's one owner; a consumer registers a
 factory at import (:func:`register_consumer`) and calls :func:`async_arm`
-before each write, and the coordinator and ``__init__`` call
-:func:`async_restore` and :func:`async_forget`. Everything is keyed on the
+before each write. The coordinator calls :func:`async_mode_change` and
+:func:`async_cycle`, and its shutdown runs :func:`async_unload` once no write is
+in flight; ``__init__`` calls :func:`async_setup`, :func:`async_expire` and
+:func:`async_forget`. Everything is keyed on the
 config entry, never the coordinator, so a consumer needs no coordinator to
 reach it and a restart's new coordinator finds the same persisted record. A second consumer -- the pump
 arbiter's space set-point (R10-ARBITER-OFF-RESTORE) -- registers its own
@@ -55,6 +57,12 @@ expiry and :func:`async_expire` (a removal) hand it back. A disable is final at
 the unload itself. An unload still deferred when Home Assistant stops loses its
 timer with the process; the persisted deferral leaves the next start's setup to decide.
 
+**In flight** (D1-k1-1). A consumer's arm and the write it guards are one
+unit against a restore: the consumer opens :func:`writing` around both, and a
+restore of that key first waits for every write in flight on it to land, so
+the restore's write comes after the optimizer's and leaves the baseline. A
+write whose arm the restore refused (its key in flight) simply ends.
+
 **Restore.** One write per armed consumer, bypassing the consumer's own write
 policy (its latch, its rate guard), and counted. A failure is latched and
 keeps the consumer armed, so the next off or unload tries again; it never
@@ -65,15 +73,18 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
+from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TypeVar
 from weakref import WeakKeyDictionary
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.event import async_call_later
 
+from . import entry_tasks
 from .const import DOMAIN, MODE_OFF
+from .inputs import delivers_to
 from .log_latch import log_held
 from .store import QuarantiningStore, load_mapping, save_held
 
@@ -81,6 +92,7 @@ if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
+_T = TypeVar("_T")
 
 OFF_RESTORE_STORE_VERSION = 1
 
@@ -107,7 +119,9 @@ class Restorer:
     captured as the baseline. ``unread_value``, when given, is what an entry
     with no baseline restores: an unreadable first reading's under
     ``write_unread``, or one an earlier release armed before the consumer
-    captured baselines; None restores nothing there.
+    captured baselines; None restores nothing there. ``is_entity``: True when
+    the target is an HA entity (services skip it while unavailable per
+    :func:`inputs.delivers_to`, so it stays armed); False for MQTT topics.
     """
 
     entity_id: str
@@ -117,6 +131,7 @@ class Restorer:
     restored: Callable[[Any, str, float], None] | None = None
     write_unread: bool = False
     unread_value: float | None = None
+    is_entity: bool = True
 
 
 Factory = Callable[[Any], "Restorer | None"]
@@ -197,6 +212,10 @@ class _Held:
     lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     #: Keys whose restore is in flight: not restored twice, and not written over.
     busy: set[str] = field(default_factory=set)
+    #: Key -> one event per write in flight on it (:func:`writing`), set as it ends.
+    writing: dict[str, set[asyncio.Event]] = field(default_factory=dict)
+    #: From an unload to the next setup: no consumer arms (:func:`async_close`).
+    closing: bool = False
     #: Keys an unload deferred (:func:`async_unload`), persisted as ``deferred``.
     deferred: set[str] = field(default_factory=set)
     #: The deferral's timer cancel, its config and the runtime the unload let go of.
@@ -252,6 +271,92 @@ async def _save(held: _Held) -> None:
     )  # a store failure never blocks a write
 
 
+@asynccontextmanager
+async def writing(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, key: str) -> AsyncIterator[None]:
+    """Hold a write by consumer ``key`` in flight: its :func:`async_arm` and its send go inside.
+
+    A restore of ``key`` waits until every such block on it has ended, so a
+    write armed before the restore lands before the restore's own write, never
+    over it (D1-k1-1). Nothing inside a block restores, so no block waits on
+    itself; a release's own writes open one after its restore's wait has passed.
+    """
+    held = await _armed_record(hass, entry)
+    done = asyncio.Event()
+    marks = held.writing.setdefault(key, set())
+    marks.add(done)
+    try:
+        yield
+    finally:
+        marks.discard(done)
+        if not marks and held.writing.get(key) is marks:
+            held.writing.pop(key)
+        done.set()
+
+
+async def in_flight(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, key: str, write: Awaitable[_T]) -> _T:
+    """Await ``write`` -- a coroutine holding ``key``'s arm and its send, not yet started -- inside :func:`writing`."""
+    async with writing(hass, entry, key):
+        return await write
+
+
+async def may_write(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> bool:
+    """Inside a block: whether the entry still commands; asked by a write that arms no restore."""
+    return not ((await _armed_record(hass, entry)).closing or entry_tasks.abandoned())
+
+
+async def guarded(
+    hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, key: str, write: Callable[[], Awaitable[bool]],
+) -> bool:
+    """A write that arms no restore, in flight like any other; False, never started, once the entry lets go."""
+    async with writing(hass, entry, key):
+        return await may_write(hass, entry) and await write()
+
+
+async def _landed(held: _Held, key: str) -> None:
+    """Wait until no write is in flight on ``key``."""
+    while marks := held.writing.get(key):
+        await next(iter(marks)).wait()
+
+
+async def async_close(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> None:
+    """An unload's first step: arm nothing more, then wait until no write is in flight.
+
+    The wait has no bound (ADR-R12-008), so past :data:`~.entry_tasks.END_WAIT_S`
+    one warning says what holds the unload.
+    """
+    held = await _armed_record(hass, entry)
+    held.closing = True
+    late = asyncio.get_running_loop().call_later(entry_tasks.END_WAIT_S, _warn_waiting, held)
+    try:
+        while held.writing:
+            await _landed(held, next(iter(held.writing)))
+    finally:
+        late.cancel()
+
+
+#: Consumer key -> what the owner of the house calls the thing it writes.
+_PLAIN_NAMES = {
+    "pump_arbiter_supply": "the heat pump's power switch",
+    "pump_arbiter_row": "the heat pump's mode, hot-water set-point or night mode",
+    "pump_arbiter_space": "the heating set-point",
+    "heat_curve": "the heat-curve entity",
+    "heat_curve_mqtt": "the heat curve's MQTT topic",
+    "compressor_frequency": "the compressor frequency",
+    "mixing_valve_target": "the mixing valve",
+    "circulation_space": "the heating circulation pump",
+    "circulation_dhw": "the hot-water circulation pump",
+    "disinfection": "the disinfection switch",
+}
+
+
+def _warn_waiting(held: _Held) -> None:
+    """Name the writes an unload still waits for."""
+    _LOGGER.warning(
+        "Still waiting for %s to answer the last command after %g s. The integration cannot unload, "
+        "reload or be removed until it does; check the device or script behind it",
+        " and ".join(sorted(_PLAIN_NAMES.get(key, key) for key in held.writing)), entry_tasks.END_WAIT_S)
+
+
 async def async_arm(
     hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, key: str,
     *, baseline_c: float | None = None,
@@ -273,7 +378,7 @@ async def async_arm(
     if restorer is None and key not in _RELEASES:
         return False  # unregistered or unconfigured: no record is made for it
     held = await _armed_record(hass, entry)
-    if key in held.busy:
+    if held.closing or key in held.busy or entry_tasks.abandoned():
         return False
     if restorer is not None:
         return await _arm_restorer(hass, entry, held, key, restorer, baseline_c)
@@ -334,21 +439,25 @@ async def _restore_baseline(
                         key, entity_id, value)
         held.armed.pop(key)
         return False
-    return await _land(entry, held, key, restorer, entity_id, value, reason, write(hass, entity_id, value), True)
+    return await _land(hass, entry, held, key, restorer, entity_id, value, reason, write, True)
 
 
 async def _land(
-    entry: HeatPumpOptimizerConfigEntry, held: _Held, key: str, restorer: Restorer | None,
-    entity_id: str, value: float, reason: str, write: Awaitable[Any], refusable: bool,
+    hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, held: _Held, key: str, restorer: Restorer | None,
+    entity_id: str, value: float, reason: str, write: Writer, refusable: bool,
 ) -> bool:
-    """Await one restore write and settle it: latched and still armed, or told and disarmed.
+    """Send one restore write and settle it: latched and still armed, or told and disarmed.
 
-    A write that raises is a failure; so is one answering False where
-    ``refusable`` (a set-point write to a domain that takes none).
+    A write that raises is a failure. So is one answering False where
+    ``refusable``. An entity target Home Assistant skips is a failure too,
+    never sent; a baseline entry's target is always an entity (D16-k3-2).
     """
     try:
-        sent = await write is not False or not refusable
         err: Any = "the entity takes no set-point write"
+        if (restorer is None or restorer.is_entity) and not delivers_to(hass.states.get(entity_id)):
+            sent, err = False, "the entity is unavailable, so Home Assistant would drop the call"
+        else:
+            sent = await write(hass, entity_id, value) is not False or not refusable
     except Exception as exc:  # noqa: BLE001 - a restore never raises into off or unload
         sent, err = False, exc
     if log_held(entry, f"off_restore_{key}", not sent,
@@ -371,18 +480,25 @@ async def async_restore(
     and by :func:`async_cycle`; ``only`` keeps it to the keys it maps to
     True; ``let_go``, a runtime the unload let go of, is handed to a
     release as a :class:`LetGo`. In registration order, one attempt per key, a key
-    whose restore is in flight left to that restore; saved only when the
+    whose restore is in flight left to that restore, each after the writes in
+    flight on it have landed (:func:`writing`); saved only when the
     armed set changed. A consumer no longer configured is disarmed
     unwritten: its entity is no longer the optimizer's to write.
     """
     held = await _armed_record(hass, entry)
+    if held.closing and reason != "unload":
+        return 0  # the unload restores what is armed itself
     before, sent = dict(held.armed), 0
-    for key in [k for k in _STALE if k in before] + [k for k in before if k not in _STALE]:
-        if key in held.busy or key not in held.armed or (only is not None and not only.get(key)):
+    keys = before.keys() | held.writing.keys()  # a write in flight may not have armed yet
+    for key in [k for k in _STALE if k in keys] + [k for k in keys if k not in _STALE]:
+        if key in held.busy or (only is not None and not only.get(key)):
             continue
-        held.busy.add(key)
+        held.busy.add(key)  # a write not yet armed is refused from here on
         try:
-            sent += await _restore_key(hass, entry, config, held, key, reason, let_go)
+            await _landed(held, key)
+            if key in held.armed:
+                async with writing(hass, entry, key):  # an unload waits for this restore too
+                    sent += await _restore_key(hass, entry, config, held, key, reason, let_go)
         finally:
             held.busy.discard(key)
     held.restores += sent
@@ -405,8 +521,7 @@ async def _restore_key(
     value = None if restorer is None else next(
         (v for v in (restorer.neutral, baseline, restorer.unread_value) if v is not None), None)
     if restorer is not None and value is not None:
-        return await _land(entry, held, key, restorer, restorer.entity_id, value, reason,
-                           restorer.write(hass, restorer.entity_id, value), False)
+        return await _land(hass, entry, held, key, restorer, restorer.entity_id, value, reason, restorer.write, False)
     release = _RELEASES.get(key)
     try:
         # A release answering False still owes a write: armed, and tried again next cycle.
@@ -427,12 +542,12 @@ async def async_unload(
 
     A deferred key stays armed and is named in the persisted record; a timer
     hands it back after :data:`UNLOAD_GRACE_S` unless a setup takes it first.
-    Called twice by one unload, the deferral is armed once.
+    Called once, after :meth:`~.entry_tasks.EntryTasks.end`: nothing can arm behind it.
     """
     held = await _armed_record(hass, entry)
     defer = set() if final else {k for k in _KEEPS if k in held.armed}
     await async_restore(hass, entry, config, "unload", only={k: k not in defer for k in held.armed})
-    if defer and held.grace is None:
+    if defer:
         async def _due(_now: Any) -> None:
             await async_expire(hass, entry)
         held.grace = (async_call_later(hass, UNLOAD_GRACE_S, _due), config, getattr(entry, "runtime_data", None))
@@ -472,6 +587,7 @@ async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, 
     have; the deferral read from the store covers a Home Assistant stop inside the window.
     """
     keys, _grace = await _end_grace(hass, entry)
+    (await _armed_record(hass, entry)).closing = False
     back = {k: True for k in keys if k not in _KEEPS or not _KEEPS[k](entry)}
     if back:
         await async_restore(hass, entry, config, "unload", only=back)

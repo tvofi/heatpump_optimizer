@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import asyncio
 from collections import deque
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
@@ -96,12 +96,20 @@ class ArbiterState:
     #: the cycle's switch write and moved by :func:`supply_tick` (#2492).
     supply: tuple[datetime, bool] | None = None
     #: The step tick's listener and wiring; dropped only at unload, never by duty mode.
+    #: The wiring is the coordinator's bound methods and :data:`STATES` is weak-keyed
+    #: by it: until ``pump_arbiter.release`` drops it the record pins its key (#4462).
     supply_unsub: Callable[[], None] | None = None
     wiring: "SupplyWiring | None" = None
     #: The space set-point's reading when the arbiter last armed a write to
     #: it; ``None`` unknown (a restart, or the power switch read off since).
     #: A later reading that is neither this nor the write is a person's edit.
     space_before: float | None = None
+    #: The space set-point read while the power switch last read off: the pump's number while off, which the
+    #: entity may still show as it wakes (:func:`_arm_space`). Never persisted.
+    space_off: float | None = None
+    #: The last space write went out before the pump settled, so ``space_before`` is unknown until the settled
+    #: entity shows it (``pump_arbiter.hold``). Never persisted.
+    space_waking: bool = False
     #: The power-feedback loop's live run, and the inlet-to-target gap at
     #: which a loop-lowered target stopped the compressor (:func:`_feedback`).
     feedback: FeedbackRun | None = None
@@ -128,14 +136,21 @@ class ArbiterState:
     #: The duty last served, the swap it read (:func:`flow_anchor.note`), the passes it settled; never persisted.
     served: flow_anchor.Served | None = None
     swaps: flow_anchor.SwapLog = field(default_factory=flow_anchor.SwapLog)
-    #: The step the action was last cut or refused for, and whether a rate
-    #: limit refused its target (:func:`_step_writes`).
+    #: The step the action was last cut or refused for, and whether its tail
+    #: still owes a write (:meth:`run_tail`).
     step_cut: datetime | None = None
     step_pending: bool = False
     #: Held around one re-cut and its tail, by cycle and tick alike.
     tail_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     #: GCHV night register -> its reading before the first write; persisted.
     night_before: dict[str, int] = field(default_factory=dict)
+
+    async def run_tail(self, tail: Callable[..., Awaitable[bool]] | None, **kwargs: Any) -> None:
+        """Under ``tail_lock``: run the step tail (``None``: refused, nothing owed) and
+        keep its own answer, whether a frequency or valve write is still owed (#4409)."""
+        self.step_pending = tail is not None and await tail(**kwargs)
+
+
 STATES: WeakKeyDictionary[Any, ArbiterState] = WeakKeyDictionary()
 OWN_MODES = frozenset((pump_mode.MODE_HEAT, pump_mode.MODE_DHW, pump_mode.MODE_HEAT_DHW))
 SLOTS = ("mode", "dhw_setpoint", "space_setpoint", "silent")

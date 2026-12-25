@@ -2139,7 +2139,7 @@ def payload_corpus() -> None:
         "Starred": None, "Name": "_CONST", "List": None, "Tuple": None, "Slice": None,
     }
     kinds = {n for n, c in vars(ast).items() if isinstance(c, type) and c.__base__ is ast.expr
-             and not issubclass(c, getattr(ast, "Num", ()) or ()) and n not in ("Num", "Str", "Bytes", "NameConstant", "Ellipsis")}
+             and n not in ("Num", "Str", "Bytes", "NameConstant", "Ellipsis")}
     R.check("untyped_payload_keys corpus: every ast.expr class is sampled or never a dict", kinds and kinds <= set(exprs),
             f"unsampled: {sorted(kinds - set(exprs))}")
     calls = ["d.copy()", "copy.copy(d)", "copy.deepcopy(d)", "MappingProxyType(d)", "dict(d)", "dict(p=1)", "dict(**d)",

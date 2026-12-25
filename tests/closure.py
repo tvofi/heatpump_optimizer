@@ -1115,6 +1115,9 @@ INERT_EXCEPT = (
     # #2310: state_docs.py imports ref_privacy.py, the push guard its push
     # path calls, so entities.py's load of the beat reads it the same way.
     "tools/audit/seat/ref_privacy.py",
+    # R12-OWNER-HOME-PATH: state_docs.py's push path also loads content_guard.py,
+    # which reads what the push holds; the same read, one module further.
+    "tools/audit/seat/content_guard.py",
     # #2554: state_docs.py imports roster_sync.py, the roster-sync step
     # `beat --apply` runs, and roster_sync imports roster_edit.py and
     # carry_audit.py, so entities.py's load of the beat reads all three.
@@ -1196,6 +1199,10 @@ INERT_EXCEPT = (
     "tests/mutation_survivors.json",
     "tools/audit/check_scopes.py",
     "tools/audit/enumerate.py",
+    # R12-HARN-D15-REPLAY: tools/replay/dbg_bundle_gen.py's gate checks, which
+    # tests/entities.py runs, execute the restart reader over planted tags and a
+    # planted restart, so an edit to it can turn that script red.
+    "dev/audit/harnesses/d15_restart_gaps.py",
 )
 
 
@@ -1233,15 +1240,15 @@ def _is_header_corpus(rel: str) -> bool:
 
 
 def _is_archscore(rel: str) -> bool:
-    """The architecture score's own files, its prose included (R9-EG-A1).
+    """The architecture score's own files (R9-EG-A1).
 
     ``tests/arch_score.py`` imports the code, measures through
     ``tests/structure.py``, reads the stored corpus vectors and the pinned
     verdicts, and runs every planted and red-team script, so each of them is a
     dependency of that script and none is inert. Stated as the directory's shape
     and not as one line per file: the corpus alone is a vector per commit, and a
-    list nobody keeps honest is what ``_is_header_corpus`` replaced. The prose
-    is one of them: that script holds ``ABOUT.md``'s reach table to its own.
+    list nobody keeps honest is what ``_is_header_corpus`` replaced. ``ABOUT.md`` is
+    one of them: ``hub_reaches`` holds its reach table to the script's own.
     """
     return rel.startswith("tools/audit/archscore/")
 

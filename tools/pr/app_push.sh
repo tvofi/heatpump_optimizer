@@ -670,7 +670,7 @@ cp "$(dirname -- "$SELF")/app_mint.sh" "$W/tool/"
 cp "$(dirname -- "$SELF")/prepr_receipt.py" "$W/tool/"
 # The real guard, at the path the copy resolves it by (../audit/seat/), and the
 # signal reap it sources from there.
-mkdir -p "$W/audit/seat" && cp "$(dirname -- "$SELF")/../audit/seat/ref_privacy.py" "$W/audit/seat/" \
+mkdir -p "$W/audit/seat" && cp "$(dirname -- "$SELF")/../audit/seat/ref_privacy.py" "$(dirname -- "$SELF")/../audit/seat/content_guard.py" "$W/audit/seat/" \
   && cp "$(dirname -- "$SELF")/../audit/seat/pr_args.sh" "$W/audit/seat/" \
   && cp "$(dirname -- "$SELF")/../audit/seat/gh_read.py" "$W/audit/seat/"
 FAILS=0; N=0
@@ -730,6 +730,9 @@ case "$*" in
   *"^@")  if [ -f "$STUB/parents" ]; then cat "$STUB/parents"; else printf '%s\n%s\n' "$P1_STUB" "$P2_STUB"; fi ;;
   *"^{tree}") if [ -f "$STUB/tree-differs" ]; then echo 4444; else echo 3333; fi ;;
   *"fetch -q origin main") ;;
+  *"rev-parse --verify --quiet refs/remotes/origin/main^{commit}") ;;  # content_guard.py: main is there, and
+  *"rev-list --objects "*|*"cat-file --batch") ;;                       # the commits hold no blob main lacks,
+  *"rev-list --stdin"|*"diff-tree --stdin "*) ;;                        # and add no file name to judge
   *"rev-list --first-parent refs/remotes/origin/main")
     printf '7777777777777777777777777777777777777777\n'; [ -f "$STUB/p2-off-main" ] || printf '%s\n' "$P2_STUB" ;;
   *"merge-tree --write-tree $P1_STUB $P2_STUB")

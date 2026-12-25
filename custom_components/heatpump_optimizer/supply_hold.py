@@ -79,9 +79,9 @@ from .const import MODE_AUTO, MODE_ECONOMY, MODE_OFF
 from .drift import utc_elapsed_seconds, utc_shift
 from .entry_config import EntryConfig
 from .plan_step import PLAN_STEP_MINUTES, plan_step_start
-from .pump_arbiter import (ECHO_GRACE_S, RETRY_MINUTES, ArbiterInputs, ArbiterState, cooling_mode, step_duty,
+from .pump_arbiter import (ECHO_GRACE_S, RETRY_MINUTES, ROW, ArbiterInputs, ArbiterState, cooling_mode, step_duty,
                            step_supply, supply_on, supply_switch)
-from .runs import MIN_PAUSE, MIN_RUN
+from .runs import MIN_PAUSE, MIN_RUN, switch_age
 
 #: The ``_learning_frozen`` reason for an interval in which a write was held.
 FREEZE_HELD = "supply_held"
@@ -137,7 +137,7 @@ def tank_reason(inp: ArbiterInputs) -> str | None:
         return "disinfecting"
     params = inp.params
     cold = getattr(params, "dhw_enabled", False) and float(inp.state.dhw_temperature) < float(
-        params.dhw_min_temp
+        params.dhw_store.store_temp_for_tap(params.dhw_min_temp)  # the minimum is the tap's
     )
     return "tank_cold" if cold else None
 
@@ -163,20 +163,6 @@ def block_link(coord: Any, inp: ArbiterInputs, signals: Any, value: bool | None)
     if held.cool_off != marked:
         boost.persist_soon(coord)
     return out
-
-
-def switch_age(switch: Any, now: datetime) -> timedelta | None:
-    """How long the switch has held its value, by its ``last_changed``, or ``None``.
-
-    The run length is the age of the VALUE: ``inputs.state_stamp`` answers
-    when the entity was last heard from, which a re-reported ``on`` resets.
-    A stamp missing or ahead of ``now`` is unknowable, never 0 (#775).
-    """
-    since = getattr(switch, "last_changed", None)
-    if since is None:
-        return None
-    since, now = dt_util.as_utc(since), dt_util.as_utc(now)
-    return None if since > now else now - since
 
 
 def _passes(inp: ArbiterInputs, boosts: Any, now: datetime) -> bool:
@@ -261,11 +247,12 @@ def note_cooling(held: ArbiterState, inp: ArbiterInputs, signals: Any, asks_heat
     if mode is None:
         _end_return(held, inp)
     if mode is None and held.cooling_asked:
-        issues.clear_issue(inp.hass, ISSUE_COOLING)
+        issues.clear_issue(inp.hass, ISSUE_COOLING, inp.entry_id)
     elif mode is not None and asks_heat and not held.cooling_asked:
         if not EntryConfig.from_mapping(inp.config).no_cooling_circuit:
             _LOGGER.warning("Pump duty: the pump's mode reads %s while asked for heat; leaving it alone", mode.label)
-            issues.set_issue(inp.hass, ISSUE_COOLING, True, translation_key=f"{ISSUE_COOLING}_{mode.text_key}")
+            issues.set_issue(inp.hass, ISSUE_COOLING, True, translation_key=f"{ISSUE_COOLING}_{mode.text_key}",
+                             entry_id=inp.entry_id)
     else:
         return mode
     held.cooling_asked = mode is not None
@@ -304,19 +291,23 @@ async def return_heating(entry: Any, held: ArbiterState, inp: ArbiterInputs, now
     last = held.cooling_returned
     if last is not None and not held.return_unheld and utc_elapsed_seconds(now, last) >= ECHO_GRACE_S:
         held.return_unheld = True
-        issues.set_issue(inp.hass, ISSUE_RETURN, True, translation_key=f"{ISSUE_RETURN}_{live.text_key}")
+        issues.set_issue(inp.hass, ISSUE_RETURN, True, translation_key=f"{ISSUE_RETURN}_{live.text_key}",
+                         entry_id=inp.entry_id)
     key = pump_mode.heating_for(state, live.key)
     if entity.split(".", 1)[0] not in pump_mode.WRITABLE_DOMAINS or key is None \
             or (last is not None and utc_elapsed_seconds(now, last) < RETRY_MINUTES * 60.0) or fault_hold.consult(entry, inp, now):
         return False
-    held.cooling_returned = now
-    _LOGGER.warning("Pump duty: the pump's mode reads %s on an install with no cooling circuit; writing %s",
-                    live.label, key)
-    return await pump_mode.write_mode(inp.hass, entity, key)
+
+    async def return_to_heat() -> bool:
+        held.cooling_returned = now
+        _LOGGER.warning("Pump duty: the pump's mode reads %s on an install with no cooling circuit; writing %s",
+                        live.label, key)
+        return await pump_mode.write_mode(inp.hass, entity, key)
+    return await off_restore.guarded(inp.hass, entry, ROW, return_to_heat)  # the row's own mode slot
 
 
 def _end_return(held: ArbiterState, inp: ArbiterInputs) -> None:
     """The cooling episode ended: clear :data:`ISSUE_RETURN` and the return's record."""
     if held.return_unheld:
-        issues.clear_issue(inp.hass, ISSUE_RETURN)
+        issues.clear_issue(inp.hass, ISSUE_RETURN, inp.entry_id)
     held.cooling_returned, held.return_unheld = None, False

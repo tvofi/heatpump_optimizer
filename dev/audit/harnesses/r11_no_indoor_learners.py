@@ -145,7 +145,7 @@ def drive(opening, closing, indoor):
     interval = at(T1, c._close_fabric_interval)
     at(T1, lambda: asyncio.run(c._async_learn_house_heat_loss(interval)))
     sample = c._accuracy.samples[-1].actual_temp if c._accuracy.samples else None
-    return (c._house_heat_loss_samples, c._learner_freezes.last, c._curve_day_worst is not None,
+    return (c._house_heat_loss_samples, c._learner_freezes.last, c._curve_learner.open_worst is not None,
             None if sample is None else round(sample, 3), not c._accuracy.lead_pending)
 
 

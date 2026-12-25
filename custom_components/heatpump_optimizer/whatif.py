@@ -235,12 +235,12 @@ def job_key(job: tuple[Any, Any]) -> bytes | None:
 
 
 async def steady_pair(
-    held: WhatIfState, anchor: Any, build: Callable[[Mapping[str, Any]], tuple[Any, Any]],
+    held: WhatIfState, anchor: Any, make_job: Callable[[Mapping[str, Any]], tuple[Any, Any]],
     solve: Callable[[tuple[Any, Any]], Awaitable[Any]], overrides: Mapping[str, Any],
 ) -> tuple[Any, Any] | None:
     """The live and the what-if plan from held starts, live first; None when either fails.
 
-    ``build`` makes the held-start job of the overrides it is handed, on an
+    ``make_job`` makes the held-start job of the overrides it is handed, on an
     optimizer of its own, and ``solve`` runs one. The live side is reused when
     the kept one was solved against this very ``anchor`` (the plan object, or
     the background caller's record: identity, never equality, a re-solve hands
@@ -249,13 +249,13 @@ async def steady_pair(
     """
     kept = held.live_steady
     try:
-        job = build({})
+        job = make_job({})
         key = job_key(job)
         if kept is not None and kept[0] is anchor and kept[1] == key:
             live = kept[2]
         else:
             live = await solve(job)
-        sim = await solve(build(overrides))
+        sim = await solve(make_job(overrides))
     except Exception as err:  # noqa: BLE001 - the figure is dropped, the answer stands
         _LOGGER.debug("What-if steady pair failed: %s", err)
         return None

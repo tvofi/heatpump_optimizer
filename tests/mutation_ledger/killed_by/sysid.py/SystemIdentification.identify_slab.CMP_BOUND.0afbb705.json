@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.identify_slab CMP_BOUND 0afbb705",
+  "killed_by": "tests/features_model.py",
+  "old": "            heat_metered=all(s.measured or not s.power_kw > 0.0 for s in usable),",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`heat_metered=all(s.measured or not s.power_kw >= 0.0 for s in usable),`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+}

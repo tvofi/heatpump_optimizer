@@ -622,7 +622,7 @@ JUDGED = [
     ("D1-s2-52", "F02_reader_settings", "coordinator.py", "_indoor_humidity_value"),
     ("D10-s2-01", "F03_data_shadow", "config_flow.py", "_async_save_reconfigure"),
     ("D12-s2-01", "F04_zone_fact", "thermal_model.py", "from_config.two_zone_mode"),
-    ("D12-s1-01", "F04_zone_fact", "coordinator.py", "_build_plan_views"),
+    ("D12-s1-01", "F04_zone_fact", "published_plan.py", "plan_views"),
     ("D17-s1-03", "F04_zone_fact", "config_flow.py", "CONF_HOUSE_THERMAL_MASS"),
     ("D17-s3-02", "F04_zone_fact", "coordinator.py", "_THERMAL_PARAM_FIELDS.house_heat_loss_coefficient"),
     ("D17-s3-02", "F04_zone_fact", "coordinator.py", "_THERMAL_PARAM_FIELDS.house_thermal_mass"),

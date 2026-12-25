@@ -368,8 +368,8 @@
     },
     {
      "files": [
-      "dev/audit/harnesses/**",
-      "tests/features_*",
+      "dev/audit/harnesses/{g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z}**",
+      "tests/features_{m,p,s}*",
       "tools/audit/{archscore,round4}/**"
      ],
      "steps": [
@@ -383,7 +383,8 @@
    "s3": [
     {
      "files": [
-      "custom_components/heatpump_optimizer/{_,a,b,c,d,e,f,g,h,i}*.py"
+      "custom_components/heatpump_optimizer/{_,a,b,c,d,e,f,g,h,i}*.py",
+      "dev/audit/harnesses/{a,b,c,d,e,f}**"
      ],
      "steps": [
       "M1",
@@ -396,7 +397,7 @@
    "s4": [
     {
      "files": [
-      "custom_components/heatpump_optimizer/{j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z}*.py",
+      "custom_components/heatpump_optimizer/{j,k,m,n,o,p,q,s,t,u,v,w,x,y,z}*.py",
       "custom_components/heatpump_optimizer/www/*.js"
      ],
      "steps": [
@@ -410,6 +411,7 @@
    "s5": [
     {
      "files": [
+      "custom_components/heatpump_optimizer/r*.py",
       "tools/audit/classes/**",
       "tools/audit/seat/{a,b,c,d,e,f,g,h,i,j,k,l,m,n,o}*",
       "tools/audit/seat/hooks/**"
@@ -453,7 +455,8 @@
    "s8": [
     {
      "files": [
-      "tests/{a,b,c,d,fi,fr,m,r}*"
+      "tests/{a,b,c,d,fi,fr,m,r}*",
+      "tests/features_i*"
      ],
      "steps": [
       "M1",
@@ -481,6 +484,7 @@
       ".claude/workflows/*.js",
       "tools/plan/**",
       "tools/policy/**",
+      "tests/features_{a,c,d}*",
       "tests/g*",
       "tools/pr/**",
       "tools/release/**"
@@ -699,7 +703,8 @@
    "s10": [
     {
      "files": [
-      "custom_components/heatpump_optimizer/translations/fi.json"
+      "custom_components/heatpump_optimizer/translations/fi.json",
+      "custom_components/heatpump_optimizer/t*.py"
      ],
      "steps": [
       "M1",
@@ -712,7 +717,7 @@
     {
      "files": [
       "custom_components/heatpump_optimizer/translations/nb.json",
-      "custom_components/heatpump_optimizer/{q,r,s,t,u,v,w,x,y,z}*.py"
+      "custom_components/heatpump_optimizer/{q,r,s,u,v,w,x,y,z}*.py"
      ],
      "steps": [
       "M1",

@@ -800,7 +800,7 @@
     "base": "null"
    },
    "gate_self_test": true,
-   "count": 18
+   "count": 14
   },
   "N-step-grid": {
    "issue": 3783,
@@ -853,7 +853,7 @@
     }
    ],
    "gate_self_test": true,
-   "count": 1,
+   "count": 0,
    "refuse": [
     {
      "args": [
@@ -910,7 +910,7 @@
     }
    ],
    "gate_self_test": true,
-   "count": 54
+   "count": 53
   },
   "N-unbudgeted-background": {
    "issue": 3765,
@@ -1454,7 +1454,7 @@
     }
    ],
    "gate_self_test": true,
-   "count": 9
+   "count": 2
   },
   "N-vocabulary-drift": {
    "issue": 3766,
@@ -1644,7 +1644,7 @@
     }
    ],
    "gate_self_test": true,
-   "count": 75
+   "count": 70
   },
   "P11": {
    "issue": 3800,

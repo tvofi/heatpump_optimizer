@@ -1,3 +1,85 @@
+## v11.0.9
+
+**Price and grid-fee handling, setup forms that check what they store, repair notices that say what happened, and corrected texts.**
+
+**Do first:** nothing is required. Two changes can show up after the update: saving options, re-authenticating or assigning an entity is now refused when it would copy another entry's heat pump; and with frequency control on a compressor declared on/off, or with the older "clamp planned levels" option on, the integration stops writing a compressor frequency and the pump goes on under its own control. If your compressor is an inverter and you want frequency control back, set "Compressor runs below min power" (options, thermal model) to "Yes: modulating".
+
+**Planning with a cost per compressor start:** every candidate plan is now compared with its starts counted, so the chosen plan can differ. With a capacity tariff as well, planning took between 0.6 and 1.5 times as many calculations as before in our tests.
+
+### Integration changes
+
+- #4918 This merge holds the four changes below and these. Setup and options: each price source is read the way the planning cycle reads it, and an unreadable one is a form error; an entry that duplicates another's plant is refused; refused values are named by label and accepted range in all six languages; hot-water windows kept from device pre-fill switch hot-water planning on. Repairs and services: with two entries, one no longer clears the other's repair notices; a repair states the temperature it actually writes, and warns when the set-point entity's maximum is too low; refusals name the cause in your language; overlapping hot-water and quiet windows are refused by every way of writing them; manual hot-water slots are refused without hot water; a refused Tibber sign-in is reported as that; repeated publish and write failures log once.
+- #4809 Money, tariffs and prices: the capacity peak is charged against the right peak of the month, the capacity estimate no longer jumps with the number of peaks, the learned capacity limit is compared at the efficiency it was measured at, grid fees are priced across their boundaries and rate lines are read separately, and a price reply that does not cover the present, or holds absurd values, is no longer used.
+- #4912 Twelve texts that could lead you to act on a wrong fact are corrected, in all languages: among them what Off and Observe write, what a factory reset keeps, the disinfection interval, and that the main-fuse amperes cap nothing until the guard is on.
+- #4910 Groundwork for more than two heating zones. No form writes it and no model reads it yet, so nothing changes.
+
+### CI, governance, and tooling
+
+- #4858 The structure checks count every spelling their descriptions claim.
+
+## v11.0.8
+
+**What the pump is told and shows, comfort warnings, learner input checks, and joined tanks.**
+
+**Do first:** if you left the two-zone model on Automatic and have saved only a floor-area share or a solar orientation, your house is planned as two zones after this update. To stay on one zone, set two-zone to Off.
+
+**Grid fee entity:** if you use one and it is unavailable, stale or out of range, no price is formed until it reads again, and no fee or savings figure is booked for that time.
+
+**Disinfection with a combined tank:** the planned temperature on a disinfection day can now stop at 58.7 to 59.5 °C instead of 60 °C, because the plan now shows the heat the house draws in the same step. The heat delivered is the same.
+
+### Integration changes
+
+- #4855 Every live value is checked for age, unit and range before it is used. A source that is lost is shown as missing instead of held or replaced: no solar irradiance reading, no weather forecast (no invented 5 °C rows), an unreadable grid fee, export price, compressor frequency, heat meter or hot-water inlet.
+- #4907 A command counts as done only once its entity can take it, and is retried otherwise. Whatever the integration has taken over is handed back when it stops writing, including after a failed update or an out-of-date plan. The heat-curve displacement sensor is unavailable when no heat-curve output is configured.
+- #4845 Hot-water events are recorded when they happen: charging is judged from the end of the heating, short runs of the tank's electric booster are counted, the threshold for an unplanned charge follows the tank size, no COP is learned from a period with an unobserved mode change, and contradicting hot-water ceiling samples are reported instead of used.
+- #4908 Joined tanks and coils: the model moves only the heat the pump can actually deliver into the other tank. Saving any value of the two-zone page on Automatic turns two zones on.
+- #4911 The Driving grade splits prices correctly, and the first setup checks the currency of its scenario.
+- #4915 Every learner takes a sample only when the same freeze rule allows it, and learned values follow their sensor when it is replaced. A refused reset leaves no undo point, and a settings reset keeps the fault texts. This merge also holds the five changes below.
+- #4914 Each step's writes are delivered and reported, and nothing is learned from a pump that has just been switched on.
+- #4879 A plan that has to break the comfort floor says so.
+- #4880 The climate entity shows what the pump delivers now.
+- #4913 A saved time without a time zone is read in the zone of its store.
+- #4909 Debug bundles carry the forecasts each plan was solved with.
+
+### CI, governance, and tooling
+
+- #4888 Record formats are enforced and merge records are posted automatically.
+- #4899 What a push publishes is read on every path.
+- #4916 The push checks cover more cases.
+- #4885 Merge and mandate checks refuse what their rules do not accept.
+- #4849 A pull request's own structure rows are judged by their own change.
+- #4917 Delivery records for the changes above.
+
+## v11.0.7
+
+**One set of plant physics, learned values that survive a restart, plans from one snapshot of the inputs, and a redrawn process view.**
+
+**COP map:** a map with a value above the theoretical (Carnot) limit for its temperatures is now refused and the modelled curve is used instead. Correct that value to use your map again.
+
+**Known issue:** a combi tank can plan too little hot water when the room temperature ceiling is low. The repair is being built.
+
+Nothing else needs doing.
+
+### Integration changes
+
+- #4859 The plant model uses one version of each physical rule everywhere. A derated heat pump's COP never goes below 1, a circuit without a mixing valve takes no more heat than the supply limit allows, and a combi tank or wood coil gives no more heat than it holds. A fixed-speed heat pump with a derate no longer fails to plan.
+- #4843 What the integration has learned is handled the same way everywhere: system identification and the learned room heat source survive a restart, a factory reset also clears the room heat source (and can be undone), a changed target temperature is recorded once and kept across a reload, and learning pauses when another source owns hot water.
+- #4872 A plan and a what-if are each calculated from one consistent snapshot of the inputs. With fewer than four published price quarters, planning is refused as having no prices.
+- #4905 When a drawing in the layout editor matches no layout, the suggested closest layout is one your setup can actually use.
+- #4867 Process view: tanks are drawn to scale, a house circulation pump with no sensor is shown running and labelled as assumed, cooling is shown as cooling, and the stored-energy figure now counts the wood tank.
+
+### CI, governance, and tooling
+
+- #4870 Instrument fixes and tighter checks for known classes of fault.
+- #4876 A check for background tasks that nothing owns.
+- #4878 Closed gaps in the recurring-fault checks.
+- #4887 Each documented refusal of the CI scripts has a test that triggers it.
+- #4892 Usage and yield counts are collected from automated runs.
+- #4901 Delivery records.
+- #4903 Recorded owner rulings.
+- #4904 Recorded why one recurring-fault check refused.
+- #4906 Delivery records.
+
 ## v11.0.6
 
 **Fixes for how your plant settings, times, modes, prices and sensors are read.**

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/ledger.py:SettledPart.priced.of GUARD_OFF cac23e75",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            if price is None or added is None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:step_two_zone_excess CMP_BOUND b8a46337",
+  "old": "    if pump_heat_kw <= limits[2] * (limits[1] - (upper_c if upper_c > slab_c else slab_c)):",
+  "reason": "Both comparisons tie on one value. `<=` made `<` differs only where the heat equals the certified heat: `direct_limits` certifies that much with a 1e-9 margin, so the law the mutant then calls returns exactly 0. `upper_c > slab_c` made `>=` differs only where the two are equal, and picks the equal other.",
+  "verdict": "equivalent"
+}

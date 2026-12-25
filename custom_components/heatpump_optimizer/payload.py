@@ -21,7 +21,7 @@ is named here with its reason (R9-EG-B3b). ``object``, not ``Any``, so a read
 must narrow it:
 
 * ``predictive_info``: the optimizer's own diagnostics, a dict that gains a
-  key per feature and goes through ``_plain_types`` (declared ``-> Any``).
+  key per feature and goes through ``plain_types`` (declared ``-> Any``).
 * ``monthly_report``: a frozen month receipt, persisted and restored, so one
   written by an older release carries that release's keys.
 * ``ComfortLearning.recent_overrides``: the learner's history, which the comfort
@@ -447,6 +447,8 @@ class ManualPlan(TypedDict, total=False):
     dhw_slots: list[dict[str, str]] | None
     released_space: list[ReleasedStep]
     released_dhw: list[ReleasedStep]
+    not_run_space: list[int]
+    not_run_dhw: list[int]
 
 
 class MixingValveRecommendation(TypedDict, total=False):
@@ -799,6 +801,7 @@ class SpacePlan(TypedDict, total=False):
     total_cost: float
     active_now: bool
     valve_target_schedule: list[float]
+    pv_export_price: float
 
 
 class DhwPlan(TypedDict, total=False):
@@ -810,7 +813,7 @@ class DhwPlan(TypedDict, total=False):
 
 
 class PlanViews(TypedDict, total=False):
-    """``_build_plan_views``: the two plans, or two empty dicts."""
+    """``published_plan.plan_views``: the two plans, or two empty dicts."""
 
     space_plan: SpacePlan
     dhw_plan: DhwPlan
@@ -862,8 +865,9 @@ class ThermalView(PlanSettingsView, total=False):
     buffer_tank_temperature: float
     floor_return_temperature: float | None
     reading_ok: dict[str, bool]
-    solar_radiation: float
-    solar_heat_gain: float
+    #: ``None`` while a configured irradiance source yields no reading (#4491).
+    solar_radiation: float | None
+    solar_heat_gain: float | None
     solar_source: str
     solar_forecast: list[SolarForecastStep]
     solar_diagnostics: SolarDiagnostics | None
@@ -973,7 +977,7 @@ class GridView(TypedDict, total=False):
     price_known_steps: int
     price_prior: PricePrior
     contract_comparison: ContractComparison
-    current_grid_fee: float
+    current_grid_fee: float | None
     power_headroom: PowerHeadroom
     fuse_advisor: FuseAdvisor
     peak_guard_suppressing: bool
@@ -1115,7 +1119,7 @@ class EnergyTotals(TypedDict, total=False):
 
 
 class SolvedSlice(TypedDict, total=False):
-    """What a solve leaves: ``_apply_result_payload`` / ``_apply_unsolved_payload``."""
+    """What a solve leaves: ``published_plan``'s ``solved_payload`` / ``unsolved_payload``."""
 
     predicted_cost: float | None
     baseline_cost: float | None

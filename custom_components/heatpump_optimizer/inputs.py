@@ -69,6 +69,7 @@ from .const import (
     TEMPERATURE_UNIT_TO_C,
 )
 from .const import finite_float
+from .drift import utc_instant
 from .entry_config import EntryConfig
 from .log_latch import log_held
 from .payload import InputProblem
@@ -275,7 +276,7 @@ def state_age(state: Any, now: datetime) -> timedelta | None:
     stamp = state_stamp(state)
     if stamp is None or stamp.tzinfo is None or now.tzinfo is None:
         return None
-    return now - stamp
+    return utc_instant(now) - utc_instant(stamp)
 
 
 def plausible_c(key: str, value_c: float, unit: Any = None) -> bool:
@@ -701,6 +702,12 @@ def delivers_to(state: Any) -> bool:
     return state is not None and str(getattr(state, "state", "")) != "unavailable"
 
 
+def step_bounds(hass: Any, entity_id: str, low: float, high: float) -> tuple[float, float]:
+    """The lowest and the highest multiple of the entity's step inside ``[low, high]``, in its own unit; crossed where none is."""
+    step = setpoint_step(hass, entity_id)
+    return _on_step(low, step, "up"), _on_step(high, step, "down")
+
+
 def on_entity_grid(hass: Any, entity_id: str, value: float) -> float:
     """``value``, in the entity's own unit, on its step inside its own range.
 
@@ -933,6 +940,31 @@ def price_per_kwh(raw: Any, unit: Any) -> float | None:
     return converted if math.isfinite(converted) else None
 
 
+def reading_price(reading: InputReading) -> float | None:
+    """A price entity's reading in major currency per kWh, or ``None``."""
+    return None if not reading.ok or reading.value is None else price_per_kwh(reading.value, reading.unit)
+
+
+def live_price_errors(
+    hass: Any, submit: Mapping[str, Any], current: Mapping[str, Any], key: str,
+    reads: Callable[[Mapping[str, Any]], bool],
+) -> dict[str, str]:
+    """The refusal of a price entity the cycle could not read (#4463).
+
+    Without a price the cycle falls back, so one is read when it is chosen,
+    by the cycle's own reader, and when a save is what makes the cycle read
+    it (``reads``, asked of a configuration). One already in force is not
+    read again: a feed down for now does not block the page.
+    """
+    merged = {**current, **submit}
+    entity_id = merged.get(key)
+    new = entity_id != current.get(key) or (reads(merged) and not reads(current))
+    if not entity_id or not new:
+        return {}
+    read = entry_reader(hass, EntryConfig.from_mapping(merged)).read(key)
+    return {key: "price_entity_empty"} if reading_price(read) is None else {}
+
+
 def _value_in_model_units(
     state: Any, value: float, reading: InputReading
 ) -> float:
@@ -1098,6 +1130,22 @@ def reads_on(raw: Any, entity_id: str | None) -> bool | None:
     return token != "off" if str(entity_id or "").startswith("climate.") else parse_bool(token)
 
 
+class _StatesView:
+    __slots__ = ("get",)
+
+    def __init__(self, get: Callable[[str], Any]) -> None:
+        self.get = get
+
+
+class StateLookupHass:
+    """Weak-referenceable ``hass`` shim holding only ``.states.get``."""
+
+    __slots__ = ("states", "__weakref__")
+
+    def __init__(self, get_state: Callable[[str], Any]) -> None:
+        self.states = _StatesView(get_state)
+
+
 def entry_reader(
     hass: Any, config: Any, *, now: Callable[[], datetime] | None = None
 ) -> InputReader:
@@ -1145,14 +1193,10 @@ class InputReader:
     def _age_minutes(self, state: Any) -> float | None:
         """Minutes since the sensor last reported, or ``None`` if not knowable.
 
-        The stamp chain (:func:`state_stamp`) and the comparison are :func:`state_age`'s.
+        Delegates to :func:`age_of`, which refuses stamps ahead of now (#775).
         """
-        age = state_age(state, self._utcnow())
-        # A stamp ahead of now is not freshness. Clamping to 0.0 made a
-        # backward host-clock step report every input as brand new (#775).
-        if age is None or age < timedelta(0):
-            return None
-        return age.total_seconds() / 60.0
+        age = age_of(state, self._utcnow())
+        return None if age is None else age.total_seconds() / 60.0
 
     def _begin(
         self,
@@ -1225,7 +1269,7 @@ class InputReader:
         # cleared by every fresh read, so a stamp ahead again warns again.
         if log_held(
             self.hass, f"future_stamp:{reading.key}:{reading.entity_id}",
-            self.enabled and limit is not None and future,
+            self.enabled and future,
             "Input %s (%s) has a last-reported stamp ahead of the host "
             "clock; treating as stale rather than age 0",
             reading.key,

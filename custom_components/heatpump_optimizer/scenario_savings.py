@@ -19,6 +19,9 @@ from .drift import comparable_ts, utc_instant
 from .entry_config import EntryConfig
 from .grid_fee import MODE_ENTITY, MODE_NONE, MODE_RULES, GridFeeSchedule
 from .ledger import (
+    COVERED_SUFFIX,
+    book_priced,
+    drawn,
     SAVINGS_COMFORT_LINE,
     SETTLED_HOURS_META,
     MonthlyLedger,
@@ -39,6 +42,13 @@ SCENARIO_BASELINE_LINE = "scenario_baseline"
 SCENARIO_ACTUAL_LINE = "scenario_actual"
 SCENARIO_COMFORT_LINE = "scenario_comfort"
 
+#: Each savings line and the scenario line that restates it.
+_SAVED_AND_SCENARIO = (
+    ("savings_baseline", SCENARIO_BASELINE_LINE),
+    ("savings_actual", SCENARIO_ACTUAL_LINE),
+    (SAVINGS_COMFORT_LINE, SCENARIO_COMFORT_LINE),
+)
+
 SCENARIO_HOURS_META = "scenario_hours"
 SCENARIO_ELIGIBLE_HOURS_META = "scenario_eligible_hours"
 SCENARIO_BASIS_META = "scenario_basis"
@@ -53,6 +63,12 @@ _SCENARIO_METAS = (
     SCENARIO_LIVE_START_META,
 )
 MIN_SCENARIO_COVERAGE = 0.5
+
+# The scenario rows are judged as published and again after the currency factor.
+# Each judgement holds its own latch, apart from the main feed's: under one key
+# the clean judgement would clear what the other raised, every cycle.
+_PUBLISHED_ROWS_LATCH = "implausible_scenario_price_rows"
+_CONVERTED_ROWS_LATCH = "implausible_scenario_price_rows_converted"
 
 
 class BackfillContext(NamedTuple):
@@ -158,12 +174,16 @@ def _entity_price_check(
     unit_hint: str | None,
     feed_currency: str,
     cfg: EntryConfig,
+    owner: Any,
 ) -> tuple[list[dict[str, Any]] | None, str]:
     if not isinstance(attrs, dict) or not attrs:
         return None, "entity_unavailable"
     if cfg.scenario_source == c.SCENARIO_SOURCE_EXTERNAL and attrs.get("hypothetical") is False:
         return None, "entity_unavailable"
-    rows = prices_from_entity_attributes(dict(attrs), vat=1.0, surcharge=0.0)
+    rows = prices_from_entity_attributes(
+        dict(attrs), vat=1.0, surcharge=0.0, currency=feed_currency,
+        owner=owner, latch_key=_PUBLISHED_ROWS_LATCH,
+    )
     if isinstance(rows, PriceFailure) or not rows:
         return None, "entity_unavailable"
     ent_cur = declared_currency(unit_hint or attrs.get("unit_of_measurement"), attrs)
@@ -192,6 +212,8 @@ def _resolve_entity_price(
     vat: float,
     surcharge: float,
     now: datetime,
+    *,
+    owner: Any,
 ) -> tuple[float | None, str]:
     if entity_state is None:
         return None, "entity_unavailable"
@@ -200,12 +222,14 @@ def _resolve_entity_price(
     if raw_state in ("unknown", "unavailable", "") and not (isinstance(attrs, dict) and attrs):
         return None, "entity_unavailable"
     unit_hint = attrs.get("unit_of_measurement") if isinstance(attrs, dict) else None
-    rows, status = _entity_price_check(attrs, unit_hint, feed_currency, cfg)
+    rows, status = _entity_price_check(attrs, unit_hint, feed_currency, cfg, owner)
     if status != "ok" or rows is None:
         return None, status
     factor = float(cfg.scenario_currency_factor)
     scaled = [{**r, "total": float(r["total"]) * factor} for r in rows]
-    adjusted = apply_price_adjustments(scaled, vat, surcharge)
+    adjusted = apply_price_adjustments(
+        scaled, vat, surcharge, currency=feed_currency, owner=owner, latch_key=_CONVERTED_ROWS_LATCH,
+    )
     pairs = sorted(
         (
             (ts, float(r["total"]))
@@ -231,8 +255,14 @@ def resolve_live_price(
     vat: float,
     surcharge: float,
     now: datetime,
+    *,
+    owner: Any,
 ) -> tuple[float | None, str]:
-    """Resolve current counterfactual electricity price (before grid fee) and status."""
+    """Resolve current counterfactual electricity price (before grid fee) and status.
+
+    ``owner`` outlives the update cycle, as ``log_held`` requires, and carries
+    the two refused-row latches.
+    """
     if not cfg.scenario_savings_enabled:
         return None, "ok"
     if (
@@ -240,7 +270,7 @@ def resolve_live_price(
         and cfg.scenario_template != c.SCENARIO_TEMPLATE_ENTITY
     ):
         return _resolve_template_price(cfg, spot_price)
-    return _resolve_entity_price(cfg, feed_currency, entity_state, vat, surcharge, now)
+    return _resolve_entity_price(cfg, feed_currency, entity_state, vat, surcharge, now, owner=owner)
 
 
 def prepare_open_month(
@@ -312,14 +342,18 @@ def book_interval(
     ledger.observe_meta_mean(when, SCENARIO_ELIGIBLE_HOURS_META, float(dt))
     if scen_price is None:
         return
-    total_rate = scen_price + c.finite_float(pending.get("grid_fee"), 0.0)
-    b_kwh = baseline_kw * dt
-    ledger.add(when, SCENARIO_BASELINE_LINE, kwh=b_kwh, sek=b_kwh * total_rate)
-    ledger.add(when, SCENARIO_ACTUAL_LINE, kwh=actual_kwh, sek=actual_kwh * total_rate)
+    fee = c.finite_float(pending["grid_fee"]) if "grid_fee" in pending else 0.0
+    if fee is None:
+        return
+    export = pending.get("pv_export_price")
+    over = pending.get("scenario_pieces") or ((1.0, scen_price + fee, pending.get("pv_surplus_kw")),)
+    base = drawn(over, export, baseline_kw)
+
+    book_priced(ledger, when, SCENARIO_BASELINE_LINE, baseline_kw * dt, base, export)
+    book_priced(ledger, when, SCENARIO_ACTUAL_LINE, actual_kwh, drawn(over, export, actual_kwh / dt), export)
     comfort_kw = c.finite_float(pending.get("comfort_kw"))
     if comfort_kw is not None and comfort_kw > 0:
-        c_kwh = comfort_kw * dt
-        ledger.add(when, SCENARIO_COMFORT_LINE, kwh=c_kwh, sek=c_kwh * total_rate)
+        book_priced(ledger, when, SCENARIO_COMFORT_LINE, comfort_kw * dt, base, export)
     ledger.observe_meta_mean(when, SCENARIO_HOURS_META, dt)
 
 
@@ -381,7 +415,11 @@ def _apply_analytical_month(
     basis: int,
     utc_now: datetime,
 ) -> bool:
-    """Apply exact algebraic identity over a month if applicable. Returns True if handled."""
+    """Apply the algebraic identity to a month's bought kWh if applicable; True if handled.
+
+    PV-covered kWh keep their export SEK under every scenario. The identity
+    takes the covered share as the savings lines booked it.
+    """
     mdata = ledger.months.get(month)
     if not isinstance(mdata, dict) or "savings_baseline" not in (mdata.get("lines") or {}):
         return False
@@ -390,17 +428,14 @@ def _apply_analytical_month(
     if settled_h <= 0 or coeffs is None:
         return False
     sek_coeff, kwh_coeff = coeffs
-    # N18: analytical replaces full open-month totals cleanly with 0.0% error
+    # N18: analytical replaces the full open-month totals.
     stamp = datetime(int(month[:4]), int(month[5:7]), 1, 12, 0, tzinfo=timezone.utc)
     _stamp_month_basis(ledger, stamp, month, basis, utc_now.timestamp(), clear=True)
-    for src_name, dst_name in (
-        ("savings_baseline", SCENARIO_BASELINE_LINE),
-        ("savings_actual", SCENARIO_ACTUAL_LINE),
-        (SAVINGS_COMFORT_LINE, SCENARIO_COMFORT_LINE),
-    ):
-        src = ledger.line(month, src_name)
+    for src_name, dst_name in _SAVED_AND_SCENARIO:
+        src, cov = ledger.line(month, src_name), ledger.line(month, src_name + COVERED_SUFFIX)
         if src["kwh"] > 0 or src_name != SAVINGS_COMFORT_LINE:
-            ledger.add(stamp, dst_name, kwh=src["kwh"], sek=sek_coeff * src["sek"] + kwh_coeff * src["kwh"])
+            sek = sek_coeff * (src["sek"] - cov["sek"]) + kwh_coeff * (src["kwh"] - cov["kwh"]) + cov["sek"]
+            ledger.add(stamp, dst_name, kwh=src["kwh"], sek=sek)
     _set_meta(ledger, stamp, SCENARIO_HOURS_META, settled_h)
     _set_meta(ledger, stamp, SCENARIO_ELIGIBLE_HOURS_META, settled_h)
     return True
@@ -412,7 +447,7 @@ def backfill_analytical(
     schedule: GridFeeSchedule,
     utc_now: datetime,
 ) -> list[str]:
-    """Run exact analytical backfill on eligible months; return pending Path B months."""
+    """Run analytical backfill on eligible months; return pending Path B months."""
     if not cfg.scenario_savings_enabled:
         return []
     basis = scenario_basis(cfg)
@@ -551,6 +586,7 @@ def _apply_backfilled_totals(
     covered: list[tuple[float, float, float]],
     cov_hours: float,
     pre_totals: tuple[float, float, float],
+    pre_covered: list[dict[str, float]],
 ) -> None:
     b_pre, a_pre, c_pre = pre_totals
     n_cov = float(len(covered))
@@ -559,8 +595,8 @@ def _apply_backfilled_totals(
     w_mean = sum(weights) / n_cov
     scale_t = cov_hours / n_cov
     a_coeff = (a_pre / cov_hours / e_mean) * scale_t if (a_pre > 0 and e_mean > 0) else 0.0
-    b_coeff = (b_pre / cov_hours / w_mean) * scale_t if (b_pre > 0 and w_mean > 0) else 0.0
-    c_coeff = (c_pre / cov_hours / w_mean) * scale_t if (c_pre > 0 and w_mean > 0) else 0.0
+    b_coeff = (b_pre / cov_hours / w_mean) * scale_t if b_pre > 0 else 0.0
+    c_coeff = (c_pre / cov_hours / w_mean) * scale_t if c_pre > 0 else 0.0
 
     b_kwh = b_sek = a_kwh = a_sek = c_kwh = c_sek = 0.0
     for (total_rate, e_raw, _), w_val in zip(covered, weights):
@@ -575,11 +611,27 @@ def _apply_backfilled_totals(
         c_kwh += c_h
         c_sek += c_h * total_rate
 
-    ledger.add(m_start_utc, SCENARIO_BASELINE_LINE, kwh=b_kwh, sek=b_sek)
-    ledger.add(m_start_utc, SCENARIO_ACTUAL_LINE, kwh=a_kwh, sek=a_sek)
-    if c_kwh > 0:
-        ledger.add(m_start_utc, SCENARIO_COMFORT_LINE, kwh=c_kwh, sek=c_sek)
+    # The hourly rates price the bought kWh; which hours PV covered is not
+    # kept, so its share is spread evenly and keeps its export SEK.
+    for name, kwh, sek, pre, cov in zip(
+            (SCENARIO_BASELINE_LINE, SCENARIO_ACTUAL_LINE, SCENARIO_COMFORT_LINE),
+            (b_kwh, a_kwh, c_kwh), (b_sek, a_sek, c_sek), pre_totals, pre_covered):
+        if cov["kwh"] > 0 and pre > 0:
+            sek = sek * max(0.0, 1.0 - cov["kwh"] / pre) + cov["sek"] * min(1.0, kwh / pre)
+        if kwh > 0 or name != SCENARIO_COMFORT_LINE:
+            ledger.add(m_start_utc, name, kwh=kwh, sek=sek)
     ledger.observe_meta_mean(m_start_utc, SCENARIO_HOURS_META, cov_hours)
+
+
+def _pre_covered(ledger: MonthlyLedger, month: str, live_h: float) -> list[dict[str, float]]:
+    """The covered memo of the baseline, actual and comfort lines, less what live booking holds."""
+    out = []
+    for saved, scenario in _SAVED_AND_SCENARIO:
+        held = ledger.line(month, saved + COVERED_SUFFIX)
+        live = ledger.line(month, scenario + COVERED_SUFFIX) if live_h > 0 else {"kwh": 0.0, "sek": 0.0}
+        out.append({key: max(0.0, held[key] - live[key]) if key == "kwh" else held[key] - live[key]
+                    for key in ("kwh", "sek")})
+    return out
 
 
 def _pre_cutoff_context(
@@ -628,7 +680,8 @@ def _backfill_single_month(
     if month == open_m and settled_pre > 0:
         ledger.observe_meta_mean(m_start_utc, SCENARIO_ELIGIBLE_HOURS_META, settled_pre)
     if covered and cov_hours > 0:
-        _apply_backfilled_totals(ledger, m_start_utc, month, covered, cov_hours, pre_totals)
+        _apply_backfilled_totals(ledger, m_start_utc, month, covered, cov_hours, pre_totals,
+                                 _pre_covered(ledger, month, live_hours))
 
 
 def backfill_from_hourly(

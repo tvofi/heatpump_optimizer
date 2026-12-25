@@ -786,6 +786,19 @@ def cases(bj) -> dict[str, bool]:
     res["census null: an overlay read by a computed key is unresolved, never skipped"] = (
         overlay_keys("def f(ctx, k):\n    return ctx.overlay.get(k)\n")[1] != [])
 
+    # origin-scan
+    leak = "ORIGIN-LEAK refs/heads/handoff-wip/x 0123abcd host-path BODY.md 1"
+    c, f = fresh(answers={"origin_scan.py": (1, "note\n" + leak + "\n", "")})
+    bj.origin_scan(c)
+    v = (f.calls or [[]])[0]
+    res["origin-scan: a leaking ref reaches the digest"] = digest(c) == leak + "\n" and "scan" in v
+    c, f = fresh(answers={"origin_scan.py": (0, "", "")})
+    bj.origin_scan(c)
+    res["origin-scan null: a clean origin writes no byte"] = not files(c)
+    c, f = fresh(answers={"origin_scan.py": (1, "", "Traceback: boom\n")})
+    bj.origin_scan(c)
+    res["origin-scan: a crashed scan is a line, never a clean pass"] = digest(c) == "ORIGIN-UNREAD all rc=1: Traceback: boom\n"
+
     # verdict-audit
     unheld = "UNHELD #12 no verdict ever: owed a first reviewer once the gate is green (x)"
     c, f = fresh(overlay={"repo": "o/r", "fire_ledger": "/fired", "unheld_skip": "/skip"},
@@ -1807,6 +1820,8 @@ MUTANTS = {
                             "owed-check: the instrument is handed the board and the ledger"),
     "cp_owed_ledger_optional": ('got = ctx.need("cp-owed", "repo", "fire_ledger")', 'got = ctx.need("cp-owed", "repo", "repo")',
                                 "cp-owed: an overlay with no fire_ledger is UNREADABLE and runs nothing"),
+    "origin_crash_silent": ('    if rc not in (0, 1, 2) or (rc and not lines):', '    if False:',
+                            "origin-scan: a crashed scan is a line, never a clean pass"),
     "verdict_rc_ignored": ('    if rc != 0:\n        return write_job(ctx, "verdict-audit",', '    if False:\n        return write_job(ctx, "verdict-audit",',
                            "verdict-audit: a failed run is UNREADABLE, never its partial lines"),
     "gantt_gh_rc_ignored": ('    if rc != 0:\n        return write_job(ctx, "gantt", [f"gantt: UNREADABLE gh pr list',
