@@ -4,7 +4,9 @@
    "site": "custom_components/heatpump_optimizer/optimizer.py:314 RETURN_DEL",
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_relaxed_plans.descend RETURN_DEL 155ddaeb",
    "new": "pass",
-   "passed": [],
+   "passed": [
+    "tests/typing_ruler.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -44,7 +46,6 @@
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/validate.py",
     "tests/wood_advisor.py"
    ]
@@ -55,6 +56,7 @@
    "new": "if False:",
    "passed": [
     "tests/guard_pins.py",
+    "tests/manual_plan.py",
     "tests/plan_view.py"
    ],
    "crash": {},
@@ -89,7 +91,6 @@
     "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
-    "tests/manual_plan.py",
     "tests/optimality.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
@@ -105,6 +106,7 @@
    "new": "if buffer_temps is not None and len(buffer_temps) >= h.n_steps:",
    "passed": [
     "tests/guard_pins.py",
+    "tests/manual_plan.py",
     "tests/plan_view.py"
    ],
    "crash": {},
@@ -139,7 +141,6 @@
     "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
-    "tests/manual_plan.py",
     "tests/optimality.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
@@ -155,6 +156,7 @@
    "new": "if False:",
    "passed": [
     "tests/guard_pins.py",
+    "tests/manual_plan.py",
     "tests/plan_view.py"
    ],
    "crash": {},
@@ -189,7 +191,6 @@
     "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
-    "tests/manual_plan.py",
     "tests/optimality.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
@@ -205,6 +206,7 @@
    "new": "if False:",
    "passed": [
     "tests/guard_pins.py",
+    "tests/manual_plan.py",
     "tests/plan_view.py"
    ],
    "crash": {},
@@ -239,7 +241,6 @@
     "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
-    "tests/manual_plan.py",
     "tests/optimality.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
@@ -400,14 +401,18 @@
    "site": "custom_components/heatpump_optimizer/optimizer.py:2067 RETURN_DEL",
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_shipped_arm RETURN_DEL a7ecc46b",
    "new": "pass",
-   "passed": [],
-   "crash": {},
+   "passed": [
+    "tests/typing_ruler.py"
+   ],
+   "crash": {
+    "tests/plan_view.py": "AttributeError: 'NoneType' object has no attribute 'space'"
+   },
    "timed_out": [],
    "cannot_judge": [
     "tests/entities.py"
    ],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/plan_view.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
@@ -436,11 +441,9 @@
     "tests/harness_headers.py",
     "tests/manual_plan.py",
     "tests/optimality.py",
-    "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/validate.py",
     "tests/wood_advisor.py"
    ]
@@ -647,6 +650,7 @@
    "new": "if False:",
    "passed": [
     "tests/guard_pins.py",
+    "tests/manual_plan.py",
     "tests/plan_view.py"
    ],
    "crash": {},
@@ -681,7 +685,6 @@
     "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
-    "tests/manual_plan.py",
     "tests/optimality.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
@@ -746,6 +749,7 @@
    "new": "if False:",
    "passed": [
     "tests/guard_pins.py",
+    "tests/manual_plan.py",
     "tests/plan_view.py"
    ],
    "crash": {},
@@ -780,7 +784,6 @@
     "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
-    "tests/manual_plan.py",
     "tests/optimality.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
@@ -796,6 +799,7 @@
    "new": "if False:",
    "passed": [
     "tests/guard_pins.py",
+    "tests/manual_plan.py",
     "tests/plan_view.py"
    ],
    "crash": {},
@@ -830,7 +834,6 @@
     "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
-    "tests/manual_plan.py",
     "tests/optimality.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
@@ -846,6 +849,7 @@
    "new": "if False:",
    "passed": [
     "tests/guard_pins.py",
+    "tests/manual_plan.py",
     "tests/plan_view.py"
    ],
    "crash": {},
@@ -880,7 +884,6 @@
     "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
-    "tests/manual_plan.py",
     "tests/optimality.py",
     "tests/solar_alignment.py",
     "tests/stress.py",

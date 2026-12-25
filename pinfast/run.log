@@ -61,3 +61,4 @@
 04:11:42 KILLED custom_components/heatpump_optimizer/optimizer.py:5305 CMP_BOUND by tests/guard_pins.py (17s): R11-D3-PINS-solver 56de38e4 1e-9 kW refusal not tightened
 04:11:58 KILLED custom_components/heatpump_optimizer/published_plan.py:96 GUARD_OFF by tests/guard_pins.py (16s): R11-SEAM-cycle-reporting-p2 3304e65b zero-step result publishes empty plans
 04:12:00 KILLED custom_components/heatpump_optimizer/published_plan.py:207 CLAMP_DROP by tests/guard_pins.py (16s): R11-D3-PINS-solver a66e1077 required now is the ready level in a window; R11-MUTPIN-optimizer 8d062eb9 demand window requires the ready target
+04:13:05 crash only custom_components/heatpump_optimizer/optimizer.py:2067 RETURN_DEL under tests/plan_view.py: AttributeError: 'NoneType' object has no attribute 'space'
