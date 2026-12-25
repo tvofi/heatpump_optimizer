@@ -5,3 +5,4 @@
 1798204379 HB waits for done-d2tables
 1798204653 HB alive
 1798204654 HB waits for done-d2tables
+1798204811 CKPT DONE: ciproxy d2-late tables result pushed and read back (VERDICT: PASS); run took about 7 minutes; claiming next short job snapshot df9edd08a890
