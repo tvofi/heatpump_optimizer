@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:OptimizationConfig.in_force_at CMP_BOUND c179ef38",
-  "killed_by": "tests/features_actuation.py",
-  "old": "        if self.away_until is None or when is None or when.timestamp() >= self.away_until.timestamp():",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if self.away_until is None or when is None or when.timestamp() > self.away_until.timestamp():`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=3."
-}
