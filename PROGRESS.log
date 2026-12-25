@@ -18,3 +18,4 @@
 1798203221 CKPT side.sh main 0/6 still running snapshot 6a9f59cdfe33
 1798203284 HB alive
 1798203690 CKPT RESULT published to ciproxy/job-d12-dis-main-88b4b398-p0, VERDICT PASS snapshot 4957e9c90032
+1798203694 DONE VERDICT PASS, side main 0/6 COMPLETE, rc 0, 4864 s
