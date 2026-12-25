@@ -366,7 +366,24 @@ After that head only batch B's last commits came in: one reader of the operating
 
 ## Architecture score
 
-ARCHC-OPEN
+Architecture score: dS +2.4092 IMPROVES
+
+`tools/audit/archscore/score.py --diff`, batch C over batch B. Read at 5ea352d5; the only file changed since is `tests/entities.py`.
+
+- duplication_copies 5 -> 4
+- coord_footprint 2499 -> 2445
+- coordinator_multiassigned_attrs 98 -> 96
+- computed_attr_access 27 -> 26 (gate only)
+
+This pull request over main, 6f2a57ea to 2d960d09, batches A and B included: dS +6.8178, IMPROVES.
+
+- duplication_copies 6 -> 4
+- dead_members 1 -> 0
+- coord_footprint 2513 -> 2445
+- coordinator_multiassigned_attrs 98 -> 96
+- coordinator_private_reach 7 -> 2
+- computed_attr_access 27 -> 26 (gate only)
+
 
 ## Red checks
 
