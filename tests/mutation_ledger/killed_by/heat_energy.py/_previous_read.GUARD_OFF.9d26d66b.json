@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/heat_energy.py:_previous_read GUARD_OFF 9d26d66b",
-  "killed_by": "tests/features_inputs.py",
-  "old": "    if meter.heat.start is not None:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=3."
-}
