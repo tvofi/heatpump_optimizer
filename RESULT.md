@@ -8,7 +8,7 @@ tree=9f1831d230df8e4f2cc24d6d6488a61fceba621c
 structure rc=0 (173 s, logs/000.log)
 class_ratchet rc=0 (81 s, logs/001.log)
 doc_claims rc=0 (402 s, logs/002.log)
-features_plan: NOT RUN to its end yet: running for 9 min, last line: ok   T1 unforced: the breaching all-off arm loses to a holding descended arm on breach-priced ranking
+features_plan: NOT RUN to its end yet: running for 12 min, last line: ok   a descended arm absorbs a warm-start space re-descent shift within both P1 caps
 config_flow_steps: NOT RUN
 features_surface: NOT RUN
 typing_ruler: NOT RUN
