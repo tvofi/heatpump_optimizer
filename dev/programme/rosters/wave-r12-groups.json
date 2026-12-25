@@ -6871,7 +6871,8 @@
     "From R12-SEAM-config-validation (merged in #4918, not built there): round12 register D10-s1-03",
     "D15-F2: Bug, medium. One plant, derived. Claim: `duty_ledger.observe` takes the tank from the state of the last cycle, while the pass runs every minute. A step that did heat the tank can be published as `no-rise`. Seam: `coordinator` builds `ArbiterInputs` with `state=ctx._current_state`; power is read live. Metric: the verdict of `duty_ledger.step_verdict` on recorded `no-rise` rows. Evidence: 8 of 8 readable rows grade `no-rise` with the recorded readings (v11.0.8). Perturbation: with the tank reading of that same minute, 6 of the 8 grade `delivered`. Null control: the 2 rows whose tank did not rise keep `no-rise`.",
     "D15-F4: Contract, low. One plant, derived. Claim: `store.DOMAINS[\"pump_duty\"][\"log/#/planned\"]` declares dhw, space, both and null, while the duty ledger also writes `idle`. Metric: rows `store.off_domain` names for the stored ledger. Evidence: 34 of 96 rows on v11.0.8. The loader keeps all 96, so the effect is one debug line per load. Perturbation: `idle` added to the choices: 0 rows. Null control: the 62 rows with the declared values are inside the domain today.",
-    "coordinator.py, _plan_age_minutes(): a stamp ahead of the clock reads as age 0; the rule is unknown. First show what follows from it."
+    "coordinator.py, _plan_age_minutes(): a stamp ahead of the clock reads as age 0; the rule is unknown. First show what follows from it.",
+    "Product, on main too (coordinator.py device_info, **device_naming(...)): Home Assistant 2026.12 warns that unpacking DeviceInfo stops working in 2027.12; as_dict() is the replacement there. It must still work on the oldest supported version, 2025.6."
    ],
    "wave": 12,
    "resume": {
@@ -7021,7 +7022,8 @@
     "tests/harness_headers.py contract_defects passes late numeric pins when the import sits in a module-level try or goes through importlib.",
     "content_guard: a matching line with a NUL byte makes the refusal read \"unreadable git grep\" with no path; an unchanged CRLF line is charged again. Both fail closed.",
     "The entry census passes \"Any\" in quotes, Any | None and Optional[Any].",
-    "private_cross_module misses getattr over looped literals and inspect.getattr_static; sliced *args and three computed import forms are not counted."
+    "private_cross_module misses getattr over looped literals and inspect.getattr_static; sliced *args and three computed import forms are not counted.",
+    "Instrument proposal for the round triage (nothing changes now): tests/nightly_ha.py, the check log:no_integration_traceback counts tracebacks inside its own hb: dump lines (ciproxy/batchd-9a52198a-nightly-ha 738166a6: the sampler crashed with RuntimeError Unhandled frame owner 58 and the check counted it because module names stand in the stack beside it)."
    ],
    "wave": 12,
    "resume": {
