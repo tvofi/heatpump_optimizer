@@ -81,4 +81,4 @@ UNCHANGED RUN RED tests/typing_ruler.py: errors did not grow  [recorded 0, measu
 still running: null tests/features_actuation.py for 1 min
 
 ENDED: STOP from the inbox
-VERDICT: INCOMPLETE
+VERDICT: INCOMPLETE (stopped 2026-12-25T05:21:55Z: The pass moves to a repaired head: claim the next job from the queue (pinfast-d-a1980d59-q2 takes your place). Publish what you have first.)
