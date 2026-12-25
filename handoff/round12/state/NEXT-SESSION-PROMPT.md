@@ -37,6 +37,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-SEAM-inputs-freshness-F (stage handoff, branch `handoff/r12-fix-inputs-freshness-f`): `git fetch origin handoff/r12-fix-inputs-freshness-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-structure-counters-F (stage in-progress, branch `handoff/seam-structure-counters-f`): `git fetch origin handoff/seam-structure-counters-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-GOV-inherited-red (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-GOV-merge-classes (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-GOV-ledger-tools (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-MOVE-M4-OPTIONS-SCHEMA (stage handoff, branch `handoff/r12-move-m4-options-schema`): `git fetch origin handoff/r12-move-m4-options-schema && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-MOVE-M5-CARD-SPLIT (stage review, branch `handoff/r12-fix-m5-card-split-p4`): `git fetch origin handoff/r12-fix-m5-card-split-p4 && git worktree add --detach $SEAT/wt FETCH_HEAD`
@@ -51,7 +52,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-OWNER-CARD-MODULES (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-OWNER-DISINFECTION-CYCLE (stage in-progress): no branch pushed yet, so nothing to fetch
 
-Ready next (after-edges satisfied; nothing open constrains them): R12-CATCHUP-D15-M9, R12-EVAL-COVERAGE, R12-EVAL-COVERAGE-READ, R12-EVAL-REGRET-INSTALLS-F, R12-GOV-inherited-red, R12-GOV-ledger-tools, R12-GOV-merge-classes, R12-GOV-selftest-policy, R12-MOVE-M2-SOLVE-PIPELINE, R12-MOVE-M3-DUPLICATION, R12-OWNER-DISINFECTION-CYCLE, R12-OWNER-EMITTER-CONDUCTANCE, R12-OWNER-POWER-SWITCH-ON-STOP, R12-OWNER-PROCESS-FLOW-CARD, R12-SEAM-actuation-feedback, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-release-F, R12-SEAM-card-visual-F, R12-SEAM-config-flow-input, R12-SEAM-inputs-freshness-F, R12-SEAM-money-tariff-F, R12-SEAM-solver-objective, R12-SEAM-structure-counters-F, R12-SEAM-test-barriers, R12-SEAM-test-gates-F, R12-TEXT-tools-stable
+Ready next (after-edges satisfied; nothing open constrains them): R12-CATCHUP-D15-M9, R12-EVAL-COVERAGE, R12-EVAL-COVERAGE-READ, R12-EVAL-REGRET-INSTALLS-F, R12-GOV-inherited-red, R12-GOV-ledger-tools, R12-GOV-merge-classes, R12-GOV-selftest-policy, R12-MOVE-M2-SOLVE-PIPELINE, R12-MOVE-M3-DUPLICATION, R12-NZONE-LEARNER, R12-OWNER-CIRCULATION-PLANNING, R12-OWNER-DISINFECTION-CYCLE, R12-OWNER-EMITTER-CONDUCTANCE, R12-OWNER-POWER-SWITCH-ON-STOP, R12-OWNER-PROCESS-FLOW-CARD, R12-SEAM-actuation-feedback, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-release-F, R12-SEAM-card-visual-F, R12-SEAM-config-flow-input, R12-SEAM-inputs-freshness-F, R12-SEAM-money-tariff-F, R12-SEAM-solver-objective, R12-SEAM-structure-counters-F, R12-SEAM-test-barriers, R12-SEAM-test-gates-F, R12-TEXT-tools-stable
 
 ## Resume steps
 
