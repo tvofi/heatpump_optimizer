@@ -74,6 +74,11 @@
     "old": "    if hybrid:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=2."
   },
+  "custom_components/heatpump_optimizer/learner_progress.py:_colder CMP_BOUND c96fe348": {
+    "killed_by": "tests/features_model.py",
+    "old": "    return \"colder\" if zone - state.outdoor_temperature < HOUSE_LOSS_MIN_DELTA else None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return \"colder\" if zone - state.outdoor_temperature <= HOUSE_LOSS_MIN_DELTA else None`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/lockstep.py:_Lane.ask RETURN_DEL b4dcdc7e": {
     "killed_by": "tests/typing_ruler.py",
     "old": "        return values",
