@@ -31,7 +31,7 @@ expected scripts:
 023-Show-the-record-predicate-sweep-refusing-its-own-perturbations rc=0 seconds=0
 024-Show-the-push-script-s-decisions-refusing-their-own-fixtures rc=0 seconds=1
 025-Show-the-App-push-refusing-its-own-fixtures rc=1 seconds=57
-026-Show-the-App-approval-refusing-its-own-fixtures NOT RUN YET
+026-Show-the-App-approval-refusing-its-own-fixtures rc=0 seconds=42
 027-Show-the-merge-main-bot-refusing-its-own-fixtures NOT RUN YET
 028-Show-the-superseded-run-canceller-refusing-its-own-fixtures NOT RUN YET
 029-Show-the-figure-block-renderer-refusing-its-own-fixtures NOT RUN YET
