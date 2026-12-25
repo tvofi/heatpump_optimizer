@@ -1378,3 +1378,27 @@ _br_slab = _br_zg.ZoneGroupSpec("s", "s", thermal_mass_kwh_per_k=3.0, emitter_ki
 _br_rads = _br_zg.ZoneGroupSpec("r", "r", thermal_mass_kwh_per_k=2.0)
 _br_start = _br_tm.ThermalState(room_temperature=20.0, buffer_tank_temperature=45.0, outdoor_temperature=-5.0)
 _br_cfg = _br_sysid.SysIdConfig()
+
+
+def _br_coord(name, extra=None, **fields):
+    coord = _r9f13_make(f"br_{name}", extra)[2]
+    for field, value in fields.items():
+        setattr(coord, field, value)
+    return coord
+
+
+def _br_at_noon(ask):
+    """``ask()`` with the clock at ``_R9F13_NOW``; a coroutine is run to its end."""
+    _r11ar_dt.freeze(_R9F13_NOW)
+    try:
+        got = ask()
+        return _pa_aio.run(got) if _pa_aio.iscoroutine(got) else got
+    finally:
+        _r11ar_dt.freeze(None)
+
+
+def _bb_later(value):
+    """A coroutine function that answers ``value`` whatever it is asked."""
+    async def answer(*_args, **_kw):
+        return value
+    return answer

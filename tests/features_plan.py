@@ -71,6 +71,8 @@ from plants import (  # the shared fixture plants, not local copies
     _BrSwap,
     _R9F13_NOW,
     _br_answer,
+    _br_at_noon,
+    _br_coord,
     _br_min,
     _br_probe,
     _br_start,
@@ -82,29 +84,12 @@ from plants import (  # the shared fixture plants, not local copies
 _br_table = _br_tables(R)
 
 
-def _br_coord(name, extra=None, **fields):
-    coord = _r9f13_make(f"br_{name}", extra)[2]
-    for field, value in fields.items():
-        setattr(coord, field, value)
-    return coord
-
-
-def _br_at_noon(ask):
-    """``ask()`` with the clock at ``_R9F13_NOW``; a coroutine is run to its end."""
-    _fh_dt.freeze(_R9F13_NOW)
-    try:
-        got = ask()
-        return _asyncio.run(got) if _asyncio.iscoroutine(got) else got
-    finally:
-        _fh_dt.freeze(None)
-
-
 # The slab between two readings.
 def _br_slab_now(hours):
     coord = _br_coord(f"slab_{hours}", _measured_power=1.0)
 
-    async def replay(_coord, _prior, _kw, _at, dt_h, _label, _heat):
-        return _br_replace(_br_start, slab_temperature=30.0 + dt_h)
+    async def replay(_coord, since, _label, _heat):
+        return _br_replace(_br_start, slab_temperature=30.0 + since.dt_h)
 
     with _BrSwap(_br_co, _replay_interval=replay, _open_loop_plan_value=lambda *_args: "the plan's"):
         return _br_at_noon(lambda: _br_co._propagated_slab(
@@ -122,11 +107,11 @@ def _br_taught(probe=True, frozen=None, fold=True, clean=True, was=None, off=0.4
     coord = _br_coord("taught")
     coord._ctx._thermal_params.two_zone_enabled = probe
     coord._ctx = _br_replace(coord._ctx, _current_state=_br_replace(_br_start, lower_floor_temperature=20.0 + off))
-    coord._splits["lower"] = _br_zl.Split(1.0, 0) if was is None else was
+    coord._splits[_br_zl.LOWER] = _br_zl.Split(1.0, 0) if was is None else was
     coord._learner_freezes = SimpleNamespace(note_freeze=lambda *args: notes.append(args))
     coord._async_save_thermal_learning = lambda: _br_answer(saves.append(1))
     began = _br_replace(_br_start, lower_floor_temperature=21.0, outdoor_temperature=out)
-    span = SimpleNamespace(state=began, dt_h=0.5, power=1.0, start=_br_min(-30))
+    span = SimpleNamespace(state=began, dt_h=0.5, power=1.0, start=_br_min(-30), end=_R9F13_NOW)
     zones = _br_zl.split_zones(_br_two, _br_probe) if probe else ()
     with _BrSwap(_br_co, _replay_gate=lambda *_args: (None, clean, frozen, fold),
                  _replay_fabric=lambda *_args: _br_answer(_br_replace(_br_start, lower_floor_temperature=20.0) if predicted else None),
@@ -134,7 +119,7 @@ def _br_taught(probe=True, frozen=None, fold=True, clean=True, was=None, off=0.4
             _BrSwap(_br_co.zone_learning, split_zones=lambda *_args: zones), \
             _BrSwap(coord, _learning_frozen=lambda *_args, **_kw: None):
         answer = _br_at_noon(lambda: _br_co._async_learn_splits(coord, span))
-    held = coord._splits["lower"]
+    held = coord._splits[_br_zl.LOWER]
     way = "warmer than expected: less loss" if held.ratio < 1.0 else "cooler than expected: more loss" if held.ratio > 1.0 else "as it was"
     return answer, held.samples, way, len(saves), notes
 
@@ -155,8 +140,8 @@ _br_table("the lower floor's loss follows its own temperature, and only an inter
 
 def _br_applied(ratio):
     coord = _br_coord("applied")
-    _br_co._apply_split(coord, "lower", _br_zl.Split(ratio, 3))
-    held = coord._splits["lower"]
+    _br_co._apply_split(coord, _br_zl.LOWER, _br_zl.Split(ratio, 3))
+    held = coord._splits[_br_zl.LOWER]
     return held.ratio, held.samples, _br_co._ctx_of(coord)._thermal_params.lower_floor_loss_ratio
 
 
@@ -167,7 +152,7 @@ _br_table("a learned ratio is held and planned with inside its bounds, and one t
 
 def _br_learned(samples):
     coord = _br_coord("learned")
-    coord._splits["lower"] = _br_zl.Split(1.2, samples)
+    coord._splits[_br_zl.LOWER] = _br_zl.Split(1.2, samples)
     view = _br_at_noon(lambda: coord._learning_view())
     return view["lower_floor_loss_ratio"], view["lower_floor_loss_samples"], view["lower_floor_loss_learned"]
 
@@ -222,6 +207,25 @@ _br_table("away lowers the hot water's floors to the holiday's, and never raises
               _BrConfig(), SimpleNamespace(dhw_min_temp=least, dhw_idle_min_temp=idle),
               _br_away.AwayState(active=active, dhw_min_temperature=40.0))[1][k] for k in ("dhw_min_temp", "dhw_idle_min_temp")],
           ((True, 50.0, 45.0), [40.0, 40.0]), ((True, 35.0, 45.0), [35.0, 40.0]), ((False, 50.0, 45.0), [50.0, 45.0]))
+
+R.section("Batch D: what one room reading may cut, and what keeps the pump on")
+
+from plants import _BrSwap, _R9F13_NOW, _br_at_noon  # noqa: E402
+
+from heatpump_optimizer import early_cutoff as _bb_cut  # noqa: E402
+
+_bb_ns = SimpleNamespace
+
+
+# The temperature it cuts at.
+def _bb_defrost(ok, flag, tank=None):
+    with _BrSwap(_bb_cut, entry_reader=lambda *_args, **_kw: _bb_ns(read_bool=lambda _key: _bb_ns(ok=ok, flag=flag)), tank_reason=lambda _inp: tank):
+        return _bb_cut._plant_exempt(_bb_ns(hass=None, config={}))
+
+
+_br_table("a defrost keeps the pump on where its flag is up and usable; else a cold tank does, or nothing",
+          _bb_defrost, ((True, True, "tank_cold"), "defrost"), ((True, False), None), ((False, True), None), ((False, False), None), ((True, False, "tank_cold"), "tank_cold"))
+
 
 R.section("minimum heating and hot-water mode legs (R11-OWNER-MODE-LEGS, #3859)")
 # The fixtures, rebuilt from the duty-switch sections of tests/features.py: the

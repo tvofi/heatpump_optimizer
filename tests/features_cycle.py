@@ -46,6 +46,279 @@ from heatpump_optimizer.const import DOMAIN as _DOMAIN
 
 R = Results("Feature modules: the cycle seam")
 
+R.section("Batch D: what the coordinator carries, learns and settles over one interval")
+
+from dataclasses import replace as _br_replace
+
+import numpy as _br_np
+
+from heatpump_optimizer import const as _br_const
+from heatpump_optimizer import coordinator as _br_co
+from plants import (  # the shared fixture plants, not local copies
+    _BrSwap, _br_answer, _br_at_noon, _br_coord, _br_min, _br_rads, _br_slab, _br_start, _br_tables, _br_two)
+
+_br_table = _br_tables(R)
+_bb_floors = _br_replace(_br_two, mixing_valve_mode="manual", buffer_tank_volume=750.0)
+_bb_groups = _br_replace(_br_two, two_zone_enabled=False, mixing_valve_mode="manual", buffer_tank_volume=750.0, zone_groups=(
+    _br_replace(_br_slab, sensor_entity="sensor.s", rooms=("climate.a", "climate.b")), _br_replace(_br_rads, sensor_entity="sensor.r", rooms=("climate.c", "sensor.d"))))
+_bb_air = _br_replace(_br_start, zone_temperatures=(21.0, 19.0), zone_slab_temperatures=(26.0, 19.0))
+
+
+def _bb_nine(value):
+    return round(float(value), 9)
+
+
+_bb_co = _br_co.HeatPumpOptimizerCoordinator
+_bb_ns = SimpleNamespace
+from plants import _bb_later
+
+# One interval, closed and carried.
+def _bb_closed(groups=False, floors=False, sensor=None, closed=True, spaced=True, opened=True):
+    """What the learners get of an interval, the baseline left behind and how many replays it took."""
+    replays = []
+    span = _br_co.FabricInterval("opening", _br_min(-30), _br_min(0), 0.5, 1.0)
+
+    async def replay(_coord, _interval, *_args):
+        replays.append(1)
+        return "replayed"
+
+    coord = _bb_ns(_last_house_sample="opening" if opened else None, _last_house_sample_time=_br_min(-30), _thermal_model=None,
+                   _current_weather=lambda: (0.0, 0.0), _ctx=_bb_ns(
+                       _thermal_params=_bb_ns(nzone_active=groups, two_zone_enabled=floors), _current_state="now",
+                       _config=_bb_ns(lower_floor_temp_entity=sensor)))
+
+    def close():
+        coord._last_house_sample = "now"
+        return span if closed else None
+
+    coord._close_fabric_interval = close
+    with _BrSwap(_br_co, _space_interval=lambda *_args, **_kw: span if spaced else None, _replay_fabric=replay, _replay_interval=replay,
+                 _interval_measured_heat_kw=lambda _coord: None, learner_room_unread=lambda _config: None,
+                 opening_lower_interval=lambda interval, *_args: interval, carried_lower_zone=lambda now, _opening, end, _model: (now, end)), \
+            _BrSwap(_br_co.zone_learning, watch_of=lambda *_args: _bb_ns(read=()), carried=lambda _params, now, end, _read: (now, end)):
+        got = _br_at_noon(lambda: _br_co._closed_carrying_lower_zone(coord))
+    return got if got is None else (got.dt_h, got.replayed), coord._last_house_sample, len(replays)
+
+
+_br_table("a house of groups carries every interval's replay and hands it to the learners; a floor without a sensor is carried through a closed one",
+          lambda case: _bb_closed(**case),
+          (({"groups": True},), ((0.5, "replayed"), ("now", "replayed"), 1)), (({"groups": True, "closed": False},), (None, ("now", "replayed"), 1)),
+          (({"groups": True, "closed": False, "spaced": False},), (None, ("now", None), 0)),
+          (({"floors": True},), ((0.5, None), ("now", "replayed"), 1)), (({"floors": True, "closed": False},), (None, ("now", None), 0)),
+          (({"floors": True, "sensor": "sensor.l"},), ((0.5, None), "now", 0)), (({"floors": True, "opened": False},), ((0.5, None), "now", 0)),
+          (({},), ((0.5, None), "now", 0)))
+
+
+def _bb_space_kw(metered, planned):
+    """The power an interval counts for the rooms, 2 kW asked for half of it."""
+    coord = _bb_ns(_pump_signals=_bb_ns(space_heat=None, mode_observed=None, electric_heat=_bb_ns(resistive_heat=False)), _measured_power=None,
+                   _commanded_split=lambda: (2.0, 0.0), _accuracy=_bb_ns(draw=None), _immersion_active=False,
+                   _ctx=_bb_ns(_thermal_params=_bb_ns(dhw_store=_bb_ns(capacity_kwh_per_c=None))))
+    meter = _bb_ns(slab_space_split=lambda *_args: _bb_ns(space=2.0, dhw=0.0, served=0.5))
+    with _BrSwap(_br_co, _longest_h=lambda _coord: 1.5), _BrSwap(_br_co.heat_energy, meter_of=lambda _coord: meter), \
+            _BrSwap(_br_co.draw_range, space_draw_kw=lambda *_args, **_kw: metered):
+        got = _br_at_noon(lambda: _br_co._space_interval(coord, "opening", _br_min(-30), planned=planned))
+    return None if got is None else got.power
+
+
+_br_table("an interval counts the metered draw where there is one, the plan's share only where one may stand in, else nothing",
+          _bb_space_kw, ((1.5, True), 1.5), ((None, True), 1.0), ((1.5, False), 1.5), ((None, False), None))
+
+
+def _bb_slab(params, lower=None):
+    """The slab after half an hour that warms it to half a degree over the lower zone it opened at."""
+    coord = _br_coord("bb_slab", _last_house_sample=_bb_air)
+    coord._ctx = _br_replace(coord._ctx, _thermal_params=params)
+    closed = None if lower is None else _bb_ns(state=_bb_ns(lower_floor_temperature=lower))
+
+    async def replay(_coord, since, *_args):
+        return _bb_ns(slab_temperature=since.state.lower_floor_temperature + since.dt_h)
+
+    with _BrSwap(_br_co, _replay_interval=replay, _open_loop_plan_value=lambda *_args: "the plan's",
+                 _space_interval=lambda _coord, opening, at: _br_co.FabricInterval(opening, at, _br_min(0), 0.5, 1.0)):
+        return _br_at_noon(lambda: _br_co._propagated_slab(
+            coord, _br_replace(_br_start, lower_floor_temperature=19.0), _br_min(-30), closed))
+
+
+_br_table("the slab opens at the lower zone the closed interval did, at its own without one, and is the carried one in a house of groups",
+          _bb_slab, ((_bb_floors, 17.0), 17.5), ((_bb_floors,), 19.5), ((_bb_groups, 17.0), 26.0))
+
+
+def _bb_fabric_replay(held):
+    with _BrSwap(_br_co, _async_earn_heat_basis=_bb_later(None), _replay_interval=_bb_later("replayed")):
+        return _br_at_noon(lambda: _br_co._replay_fabric(None, _bb_ns(replayed=held), None, "x"))
+
+
+_br_table("a learner reads the replay the carry already made, and has one made only where there is none",
+          _bb_fabric_replay, (("carried",), "carried"), ((None,), "replayed"))
+
+
+# The house's own loss.
+def _bb_residual(outdoor=0.0, params=_bb_floors, read=(), air=21.5):
+    """The residuals one interval of a house replayed to 21 °C told the window detector."""
+    told = []
+    began = _br_replace(_br_start, room_temperature=20.0, upper_floor_temperature=20.0, zone_temperatures=(20.0, 20.0), outdoor_temperature=outdoor)
+    ended = lambda t: _br_replace(began, room_temperature=t, upper_floor_temperature=t, zone_temperatures=(t, 5.0))
+    house = _bb_ns(_ctx=_bb_ns(_current_state=_br_replace(ended(air), room_temperature=99.0 if read else air), _thermal_params=params, _config=None),
+                   _learning_frozen=lambda *_args, **_kw: None, _commanded_split=lambda: None,
+                   _vent_cusum=_bb_ns(update=lambda _now, residual, _drivers: told.append(_bb_nine(residual))))
+    span = _br_co.FabricInterval(began, _br_min(-30), _br_min(0), 0.5, 1.0)
+    with _BrSwap(_br_co, learner_room_unread=lambda *_args: None, _space_evidence=lambda *_args, **_kw: None,
+                 _replay_gate=lambda *_args: (None, True, None, False), _replay_fabric=_bb_later(ended(21.0))), \
+            _BrSwap(_br_co.rooms, whole_since=lambda *_args: None), \
+            _BrSwap(_br_co.zone_learning, watch_of=lambda *_args: _bb_ns(over=lambda *_span: ((), read))):
+        return _br_at_noon(lambda: _bb_co._async_learn_house_heat_loss(house, span)), told
+
+
+_br_table("the house's loss is read from six degrees over the outdoor air on, in the groups whose thermometers read, and not at all where none did",
+          lambda case: _bb_residual(**case),
+          (({},), (True, [0.5])), (({"outdoor": 14.0},), (True, [0.5])), (({"outdoor": 14.1},), (True, [])),
+          (({"params": _bb_groups, "read": (True, False)},), (True, [0.5])), (({"params": _bb_groups, "read": (False, False)},), (True, [])))
+
+
+def _bb_seeded(unsensed, params):
+    """The state's fields one interval's learners give back."""
+    house = _bb_ns(_last_house_sample_time=None, _last_house_sample=_bb_air, _async_learn_house_heat_loss=_bb_later(True), _cop_samples=0,
+                   _learn_measured_cop=lambda _draw: None, _accuracy=_bb_ns(draw=None), _measured_cop=_bb_ns(refusal=None), effective_config=None,
+                   _ctx=_bb_ns(_thermal_params=params))
+    with _BrSwap(_br_co, _closed_carrying_lower_zone=_bb_later(None), _observe_hybrid_interval=_bb_later(None), _async_learn_splits=_bb_later(True),
+                 _async_learn_heat_span=_bb_later(None), _propagated_slab=_bb_later(25.0)), \
+            _BrSwap(_br_co.boost, persist_room_source=_bb_later(None)):
+        return _br_at_noon(lambda: _bb_co._async_learn_interval(house, None, slab_unsensed=unsensed))
+
+
+_br_table("an interval gives the state the slab nothing measures, and a house of groups its groups' temperatures",
+          _bb_seeded, ((True, _bb_floors), {"slab_temperature": 25.0}), ((False, _bb_floors), {}),
+          ((False, _bb_groups), {"zone_temperatures": (21.0, 19.0), "zone_slab_temperatures": (26.0, 19.0)}))
+
+
+# What voids a learned loss, and what moves it.
+def _bb_reanchored(swapped, new):
+    """Whether the stored loss changed, and what was put in force."""
+    put = []
+    house = _bb_ns(_heat_loss_anchors=lambda: {}, _splits={}, _void_heat_loss_learners=lambda *_args: swapped, _house_heat_loss_scale=1.0,
+                   _house_heat_loss_samples=0, _apply_house_heat_loss_scale=put.append)
+    with _BrSwap(_br_co.heat_energy, meter_of=lambda _coord: _bb_ns(restore_basis=lambda _basis: None)), \
+            _BrSwap(_br_co, _apply_split=lambda _coord, zone, split: put.append((zone, split.ratio))), \
+            _BrSwap(_br_co.zone_learning, swapped=lambda *_args: ([], []), reanchored=lambda *_args: new):
+        return _br_co._reanchor_heat_loss(house, {}), put, house._house_heat_loss_samples
+
+
+_br_table("a loss that needs no new anchor stays, changed only where a sensor was swapped; one that does is put in force with its groups'",
+          _bb_reanchored, ((False, None), (False, [], 0)), ((True, None), (True, [], 0)),
+          ((False, ((1.2, 7), {"r": _br_co.zone_learning.Split(1.4, 3)})), (True, [1.2, ("r", 1.4)], 7)))
+_bb_house_loss, _bb_floor_loss = _br_const.HEAT_LOSS_LEARNERS
+
+
+def _bb_voided(learners, groups):
+    put = []
+    house = _bb_ns(_apply_house_heat_loss_scale=put.append)
+    with _BrSwap(_br_co, _apply_split=lambda _coord, zone, split: put.append((zone, split.ratio, split.samples)), reset_joint_gains_moments=lambda _coord: None):
+        return _bb_co._void_heat_loss_learners(house, learners, groups, "a test"), put
+
+
+_br_table("voiding a loss puts each one named back to 1 and says whether any was named",
+          _bb_voided, (([], []), (False, [])), (([_bb_house_loss], []), (True, [1.0])), (([], ["r"]), (True, [("r", 1.0, 0)])),
+          (([_bb_floor_loss], ["r"]), (True, [(_br_co.LOWER, 1.0, 0), ("r", 1.0, 0)])))
+
+
+def _bb_reset(learners):
+    asked = []
+    house = _bb_ns(_thermal_learning_store=_bb_ns(async_wait_for_read=_bb_later(None)), _splits={_br_co.LOWER: None, "r": None},
+                   _void_heat_loss_learners=lambda _learners, groups, _why: asked.append(groups), _async_save_thermal_learning=_bb_later(None))
+    _br_at_noon(lambda: _bb_co.async_reset_heat_loss_learners(house, learners))
+    return asked
+
+
+_br_table("a reset of the zones' losses takes every group with it, and one of the house's alone takes none",
+          _bb_reset, ((_br_const.HEAT_LOSS_LEARNERS,), [["r"]]), (([_bb_floor_loss],), [["r"]]), (([_bb_house_loss],), [[]]))
+
+
+# The energy of one interval.
+def _bb_energy(draw_kw):
+    """The energy half an hour at ``draw_kw`` adds, and what of it is booked as metered."""
+    booked = []
+    coord = _br_coord("bb_energy", _schedule_ledger_save=lambda: None)
+    before = coord._energy_totals["total_energy_kwh"]
+    with _BrSwap(_br_co, book_metered=lambda _ledger, _part, metered, _fraction, _pending: booked.append(_bb_nine(metered.energy_kwh)) or {}):
+        _br_at_noon(lambda: coord._accumulate_energy(_bb_ns(actual_power_kw=draw_kw), 0.5, {"when": _br_min(-30), "space_power": 1.0, "spot_price": 1.0}))
+    return _bb_nine(coord._energy_totals["total_energy_kwh"] - before), sorted(set(booked))
+
+
+_br_table("an interval's energy is counted and booked where the pump drew any, and one that drew nothing books no line",
+          _bb_energy, ((2.0,), (1.0, [1.0])), ((0.0,), (0.0, [])), ((1e-6,), (5e-7, [5e-7])))
+
+
+R.section("Batch D: what the coordinator prices, publishes and sends")
+
+
+_br_table("a fee from an entity is unknown while the entity says nothing, and nothing it says is a fee of its own",
+          lambda mode, value, minutes: _br_co._current_grid_fee_value(
+              _br_co.GridFeeSchedule(mode=mode, fixed=0.25), _R9F13_NOW, value, None if minutes is None else _br_min(minutes)),
+          ((_br_co.MODE_ENTITY, None, None), None), ((_br_co.MODE_ENTITY, None, 30), None), ((_br_co.MODE_ENTITY, 0.0, None), 0.25),
+          ((_br_co.MODE_ENTITY, 0.5, None), 0.75), ((_br_co.MODE_ENTITY, 0.5, 30), 0.75), (("rules", None, None), 0.25), (("rules", None, 30), 0.25))
+
+
+def _bb_prices(fees):
+    """Two steps' prices at 1 a kWh, the known ones marked, and their fees."""
+    house = _bb_ns(_prices=[1], _known_prices_for=lambda steps: [1.0] * len(steps), _price_prior=lambda: None, _fee_series=lambda _steps: _br_np.array(fees))
+    with _BrSwap(_br_co, log_held=lambda _owner, _key, active, *_args: active,
+                 extend_price_series=lambda known, *_args: (_br_np.array(known), _br_np.ones(2), _br_np.zeros(2))):
+        return [column.tolist() for column in _bb_co._price_series(house, 2, _R9F13_NOW, 0)]
+
+
+_br_table("the planning prices carry the grid fee where one is active, and are the published ones without",
+          _bb_prices, (([0.25, 0.5],), [[1.25, 1.5], [1.0, 1.0], [0.0, 0.0], [0.25, 0.5]]), (([],), [[1.0, 1.0], [1.0, 1.0], [0.0, 0.0], []]))
+
+
+def _bb_fees(active):
+    house = _bb_ns(_grid_fee_schedule=lambda: _bb_ns(active=active, fee_vector=lambda steps, value: _br_np.full(len(steps), value)), hass=None,
+                   _ctx=_bb_ns(_config=None), _audit_grid_fee=lambda *_args: None)
+    with _BrSwap(_br_co, _grid_fee_entity_value=lambda *_args: 0.5):
+        return _bb_co._fee_series(house, [_br_min(0), _br_min(15)]).tolist()
+
+
+_br_table("an active fee layer has a fee for every step, and one turned off has none", _bb_fees, ((True,), [0.5, 0.5]), ((False,), []))
+
+
+def _bb_unsolved():
+    """Whether a coordinator without a plan publishes the inert half of its payload."""
+    coord = _br_coord("bb_unsolved", _optimization_result=None)
+    data = _br_at_noon(coord._build_data_dict)
+    inert = _br_co.published_plan.unsolved_payload(coord._current_action)
+    return len(inert) > 0 and {key: data.get(key, "missing") for key in inert} == inert
+
+
+_br_table("without a plan every key of a plan is published, each with nothing in it", _bb_unsolved, ((), True))
+
+
+# What is sent.
+def _bb_displace(asked):
+    """The displacement sent where the command may go from -5 to 5 K."""
+    sent = []
+
+    async def publish(_hass, _entry, _config, displace, *_args, **_kw):
+        sent.append(displace)
+
+    house = _bb_ns(_ctx=_bb_ns(_config=_bb_ns(curve_learning_enabled=False)), _ecl110_displace_min=-5.0, _ecl110_displace_max=5.0, _current_action=None,
+                   hass=None, entry=None, _mode="auto", _entry_released=False)
+    with _BrSwap(_br_co.heat_curve, ecl110_legacy_payload=lambda *_args: {}, publish=publish):
+        _br_at_noon(lambda: _bb_co.async_publish_ecl110_command(house, asked, True))
+    return sent
+
+
+_br_table("a curve displacement is sent within its configured limits, both included",
+          _bb_displace, ((3.0,), [3]), ((5.0,), [5]), ((9.0,), [5]), ((-5.0,), [-5]), ((-9.0,), [-5]))
+_br_table("a value is sent only where the restore is armed and its step still runs",
+          lambda armed, running: _br_at_noon(lambda: _bb_co._arm_step(_bb_ns(_in_step=lambda: running), _br_answer(armed))),
+          ((True, True), True), ((True, False), False), ((False, True), False), ((False, False), False))
+
+
+_br_table("a plan's age is the minutes since its solve, and there is none before the first",
+          lambda minutes: _br_at_noon(lambda: _bb_co._plan_age_minutes(_bb_ns(_last_optimization=None if minutes is None else _br_min(-minutes)))),
+          ((30,), 30.0), ((0,), 0.0), ((None,), None))
+
+
 R.section("D1-s1-02: the harness runs on_unload callbacks in Home Assistant's order")
 
 # Home Assistant's order (``ConfigEntry._async_process_on_unload``): last
