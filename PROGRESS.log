@@ -40,3 +40,4 @@
 1798232188 CKPT run 4 of 4 published: D synthetic-dhw-only rc=1 snapshot 7f6f17bbc144
 1798232192 CKPT final verdict published: VERDICT: FAIL no figures for D synthetic-dhw-only snapshot 0b37bfd935f9
 1798232196 CKPT published INCOMPLETE stage=verdict snapshot 67ad5b67a904
+1798232287 CKPT STOP received: driver ended by PID; ref holds INCOMPLETE stop record; no figures snapshot 690b4e29848c
