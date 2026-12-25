@@ -15,3 +15,5 @@
 1798232585 HB waits for done-late
 1798232661 HB alive
 1798232788 INBOX acked through 1
+1798232794 HALT ended the run 10767
+1798232798 DONE STOPPED: it measures the older head c7515960 and decides nothing now. End now.
