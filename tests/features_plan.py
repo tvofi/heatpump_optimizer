@@ -56,6 +56,226 @@ from heatpump_optimizer.thermal_model import ThermalModel as _DspTM, ThermalPara
 
 R = Results("Feature modules: the plan seam")
 
+R.section("Batch C: what the coordinator does with one interval, a rule at a time")
+
+# First in this script on purpose: with one of these rules broken the sections
+# below stop on a None or a shape before a check speaks.
+from dataclasses import replace as _br_replace
+from heatpump_optimizer import away as _br_away
+from heatpump_optimizer import const as _br_const
+from heatpump_optimizer import coordinator as _br_co
+from heatpump_optimizer import zone_learning as _br_zl
+from heatpump_optimizer.optimizer import OptimizationConfig as _BrConfig
+from homeassistant.util import dt as _fh_dt
+from plants import (  # the shared fixture plants, not local copies
+    _BrSwap,
+    _R9F13_NOW,
+    _br_answer,
+    _br_min,
+    _br_probe,
+    _br_start,
+    _br_tables,
+    _br_two,
+    _r9f13_make,
+)
+
+_br_table = _br_tables(R)
+
+
+def _br_coord(name, extra=None, **fields):
+    coord = _r9f13_make(f"br_{name}", extra)[2]
+    for field, value in fields.items():
+        setattr(coord, field, value)
+    return coord
+
+
+def _br_at_noon(ask):
+    """``ask()`` with the clock at ``_R9F13_NOW``; a coroutine is run to its end."""
+    _fh_dt.freeze(_R9F13_NOW)
+    try:
+        got = ask()
+        return _asyncio.run(got) if _asyncio.iscoroutine(got) else got
+    finally:
+        _fh_dt.freeze(None)
+
+
+# The slab between two readings.
+def _br_slab_now(hours):
+    coord = _br_coord(f"slab_{hours}", _measured_power=1.0)
+
+    async def replay(_coord, since, _label, _heat):
+        return _br_replace(_br_start, slab_temperature=30.0 + since.dt_h)
+
+    with _BrSwap(_br_co, _replay_interval=replay, _open_loop_plan_value=lambda *_args: "the plan's"):
+        return _br_at_noon(lambda: _br_co._propagated_slab(
+            coord, _br_start, None if hours is None else _br_min(-60.0 * hours)))
+
+
+_br_table("the slab is carried over an interval of up to an hour and a half, that one included, and read off the plan over none or a longer one",
+          _br_slab_now, ((0.5,), 30.5), ((1.5,), 31.5), ((1.51,), "the plan's"), ((0.0,), "the plan's"), ((-0.1,), "the plan's"), ((None,), "the plan's"))
+
+
+# The lower floor's own loss.
+def _br_taught(probe=True, frozen=None, fold=True, clean=True, was=None, off=0.4, predicted=True, out=0.0):
+    """What one interval leaves the lower floor's split at, what it answered, and whether it saved."""
+    saves, notes = [], []
+    coord = _br_coord("taught")
+    coord._ctx._thermal_params.two_zone_enabled = probe
+    coord._ctx = _br_replace(coord._ctx, _current_state=_br_replace(_br_start, lower_floor_temperature=20.0 + off))
+    coord._splits[_br_zl.LOWER] = _br_zl.Split(1.0, 0) if was is None else was
+    coord._learner_freezes = SimpleNamespace(note_freeze=lambda *args: notes.append(args))
+    coord._async_save_thermal_learning = lambda: _br_answer(saves.append(1))
+    began = _br_replace(_br_start, lower_floor_temperature=21.0, outdoor_temperature=out)
+    span = SimpleNamespace(state=began, dt_h=0.5, power=1.0, start=_br_min(-30), end=_R9F13_NOW)
+    zones = _br_zl.split_zones(_br_two, _br_probe) if probe else ()
+    with _BrSwap(_br_co, _replay_gate=lambda *_args: (None, clean, frozen, fold),
+                 _replay_fabric=lambda *_args: _br_answer(_br_replace(_br_start, lower_floor_temperature=20.0) if predicted else None),
+                 _space_evidence=lambda *_args, **_kw: None, learner_room_unread=lambda *_args: None), \
+            _BrSwap(_br_co.zone_learning, split_zones=lambda *_args: zones), \
+            _BrSwap(coord, _learning_frozen=lambda *_args, **_kw: None):
+        answer = _br_at_noon(lambda: _br_co._async_learn_splits(coord, span))
+    held = coord._splits[_br_zl.LOWER]
+    way = "warmer than expected: less loss" if held.ratio < 1.0 else "cooler than expected: more loss" if held.ratio > 1.0 else "as it was"
+    return answer, held.samples, way, len(saves), notes
+
+
+_br_kept = lambda answer, notes=(): (answer, 0, "as it was", 0, list(notes))
+_br_table("the lower floor's loss follows its own temperature, and only an interval that may teach moves it",
+          lambda case: _br_taught(**case),
+          (({},), (True, 1, "warmer than expected: less loss", 0, [])),
+          (({"off": -0.4},), (True, 1, "cooler than expected: more loss", 0, [])),
+          (({"clean": False},), (False, 1, "warmer than expected: less loss", 0, [])),
+          (({"was": _br_zl.Split(1.0, 9)},), (True, 10, "warmer than expected: less loss", 1, [])),
+          (({"frozen": "ventilation"},), _br_kept(True, [("lower", "ventilation")])),
+          (({"frozen": "ventilation", "clean": False},), _br_kept(False, [("lower", "ventilation")])),
+          (({"fold": False},), _br_kept(True)), (({"fold": False, "clean": False},), _br_kept(False)),
+          (({"out": 18.0},), _br_kept(True)), (({"off": 1.2},), _br_kept(True)),
+          (({"predicted": False},), _br_kept(True)), (({"probe": False},), _br_kept(False)))
+
+
+def _br_applied(ratio):
+    coord = _br_coord("applied")
+    _br_co._apply_split(coord, _br_zl.LOWER, _br_zl.Split(ratio, 3))
+    held = coord._splits[_br_zl.LOWER]
+    return held.ratio, held.samples, _br_co._ctx_of(coord)._thermal_params.lower_floor_loss_ratio
+
+
+_br_was_ratio = _br_co._ctx_of(_br_coord("ratio"))._thermal_params.lower_floor_loss_ratio
+_br_table("a learned ratio is held and planned with inside its bounds, and one that is no number changes nothing",
+          _br_applied, ((1.4,), (1.4, 3, 1.4)), ((9.0,), (3.0, 3, 3.0)), ((float("nan"),), (1.0, 0, _br_was_ratio)))
+
+
+def _br_learned(samples):
+    coord = _br_coord("learned")
+    coord._splits[_br_zl.LOWER] = _br_zl.Split(1.2, samples)
+    view = _br_at_noon(lambda: coord._learning_view())
+    return view["lower_floor_loss_ratio"], view["lower_floor_loss_samples"], view["lower_floor_loss_learned"]
+
+
+_br_table("the lower floor's ratio is called learned from its first sample on", _br_learned, ((0,), (1.2, 0, False)), ((1,), (1.2, 1, True)))
+
+
+# The defrosts and the outage.
+def _br_defrosts(minutes, outdoor=0.0):
+    seen = []
+    coord = _br_coord("defrosts", _defrost=SimpleNamespace(observe_duty=lambda *args: seen.append(args), observe=lambda *args: seen.append("ratio")))
+    _br_at_noon(lambda: coord._settle_defrost(
+        SimpleNamespace(outdoor_temp=outdoor, humidity=80.0, actual_power_kw=None, predicted_power_kw=None),
+        SimpleNamespace(observed=True, seconds=60.0 * minutes, duty=0.1, events=2)))
+    return seen
+
+
+_br_table("a half hour's defrosts are taken from a window of a quarter to three times its length, both ends included",
+          _br_defrosts, ((7.4,), []), ((7.5,), [(0.0, 80.0, 0.1, 2)]), ((90,), [(0.0, 80.0, 0.1, 2)]), ((90.1,), []), ((30, None), []))
+
+
+def _br_outage(minutes):
+    coord = _br_coord("outage", {_br_const.CONF_OUTAGE_RECOVERY_ENABLED: True})
+    coord._outage_recovery_until = coord._outage_dhw_until = None
+    _br_at_noon(lambda: coord._detect_outage(None if minutes is None else _br_min(-minutes).isoformat()))
+    return coord._outage_recovery_until is not None, coord._outage_dhw_until is not None
+
+
+_br_table("a gap in the heartbeat starts the staggered recovery; a short one, and none told, does not",
+          _br_outage, ((600,), (True, True)), ((10,), (False, False)), ((None,), (False, False)))
+
+
+# What the next reading is compared with.
+def _br_next(interval=30.0, step=15.0, mode="auto", commanded=False):
+    coord = _br_coord("next", _mode=mode)
+    coord._ctx = _br_replace(coord._ctx, _config=_br_replace(coord._ctx._config, optimization_interval=interval),
+                             _opt_config=_br_replace(coord._ctx._opt_config, time_step_minutes=step))
+    coord._optimization_result = SimpleNamespace(room_temp_trajectory=[1.0], sensor_trajectory=lambda _two: [float(k) for k in range(41)])
+    coord._sysid._commanded_at = _R9F13_NOW if commanded else None
+    return _br_at_noon(lambda: (coord._predicted_next_room_temp(), _br_co._interval_in_force(coord)))
+
+
+_br_table("the next reading is compared with the plan at the end of the interval: at least one step on, and with none in an "
+          "experiment's shorter interval or a mode that plans nothing",
+          lambda case: _br_next(**case),
+          (({},), (2.0, 30.0)), (({"interval": 5.0},), (1.0, 5.0)), (({"step": 0.5},), (30.0, 30.0)), (({"interval": 60.0},), (4.0, 60.0)),
+          (({"interval": 60.0, "commanded": True},), (None, 30.0)), (({"mode": "off"},), (None, 30.0)))
+
+# Away.
+_br_table("away lowers the hot water's floors to the holiday's, and never raises one already under it",
+          lambda active, least, idle: [_br_away.solve_bands(
+              _BrConfig(), SimpleNamespace(dhw_min_temp=least, dhw_idle_min_temp=idle),
+              _br_away.AwayState(active=active, dhw_min_temperature=40.0))[1][k] for k in ("dhw_min_temp", "dhw_idle_min_temp")],
+          ((True, 50.0, 45.0), [40.0, 40.0]), ((True, 35.0, 45.0), [35.0, 40.0]), ((False, 50.0, 45.0), [50.0, 45.0]))
+
+R.section("Batch D: a peak's soft sum, row by row and in a batch, and how much of it is read")
+
+import numpy as _br_np
+from heatpump_optimizer import tariff as _bd_tariff
+
+
+# The peak's soft sum, and the bracket its bisection starts in.
+def _bd_peaks(rows, k):
+    """A batch's soft sums, each beside the one-row sum of the same values."""
+    values = _br_np.array(rows, dtype=float)
+    got = _bd_tariff._smooth_topk_sum_batch(values, k, 0.05).tolist()
+    return got == [_bd_tariff._smooth_topk_sum(row, k, 0.05) for row in values]
+
+
+_bd_probes = [[3.0, 1.0, 2.0, 2.0 + 1e-4 * i, 0.5, 0.2] for i in range(5)]
+_br_table("a batch of a gradient's rows sums its peaks to the one-row sum's own floats, for every count, tied, apart, and in rows of nothing",
+          _bd_peaks, *(((rows, k), True) for rows in (_bd_probes, [[2.0] * 6, [2.0] * 6], [[3.0, 1.0, 0.0], [0.0, 0.0, 0.0], [9.0, 1.0, 1.0]]) for k in (1, 2, 3, 6)))
+
+
+def _bd_bracket(rows, k):
+    """Whether each row's root lies strictly inside the levels told, and which of the ends are told."""
+    x = _br_np.array(rows, dtype=float)
+    scale = 0.05 * x.max(axis=1)
+    surplus = lambda level: _bd_tariff.row_sums(_bd_tariff._logistic_weights(x, level[:, None], scale[:, None])) - k
+    below, above = _bd_tariff._checked_bracket(x[:1], k, scale, float(x[0].min()) - 1.0 - 40.0 * scale[0], float(x[0].max()) + 1.0 + 40.0 * scale[0], surplus)
+    told = [(bool(_br_np.isfinite(b)), bool(_br_np.isfinite(a))) for b, a in zip(below, above)]
+    held = all((not _br_np.isfinite(b) or surplus(_br_np.full(len(x), b))[i] > 0) and (not _br_np.isfinite(a) or surplus(_br_np.full(len(x), a))[i] < 0)
+               for i, (b, a) in enumerate(zip(below, above)))
+    return held, told
+
+
+_br_table("a gradient's rows are told levels close round their roots; a row whose root lies elsewhere is told only the true side, and none at full width",
+          _bd_bracket, ((_bd_probes[:2], 2), (True, [(True, True), (True, False)])), (([[3.0, 1.0, 2.0], [9.0, 8.0, 7.0]], 1), (True, [(True, True), (True, False)])),
+          (([[3.0, 1.0, 2.0], [0.3, 0.1, 0.2]], 1), (True, [(True, True), (False, True)])), ((_bd_probes[:2], 6), (True, [(False, False)] * 2)))
+
+
+def _bd_readings(rows, k, most):
+    """Whether one batch's soft sums read the weights at most ``most`` times; else how often."""
+    read, real = [], _bd_tariff._logistic_weights
+    with _BrSwap(_bd_tariff, _logistic_weights=lambda *args: (read.append(1), real(*args))[1]):
+        _bd_tariff._smooth_topk_sum_batch(_br_np.array(rows, dtype=float), k, 0.05)
+    return len(read) <= most or len(read)
+
+
+_br_table("a batch of a gradient's rows reads no level it is told the side of, no bracket at full width, and nothing once every root is found",
+          _bd_readings, (([[2.0] * 6] * 2, 1, 16), True), ((_bd_probes, 6, 5), True), ((_bd_probes, 2, 30), True))
+_br_table("a plateau tied to the last digit, half of it billed, sums to the one-row sum: the bracket's grid may end a rounding step under the root",
+          _bd_peaks, (([[4.908047290874034] * 2] * 2, 1), True), (([[8.338121369550594] * 22] * 2, 11), True))
+_br_table("a value far under the threshold keeps a weight over nothing, one far over it weighs whole, and one at it a half",
+          lambda gap: (lambda w: "whole" if w == 1.0 else "half" if w == 0.5 else "over nothing" if 0.0 < w < 1e-20 else w)(
+              float(_bd_tariff._logistic_weights(_br_np.array([gap]), 0.0, 1.0)[0])),
+          ((-1e4,), "over nothing"), ((1e4,), "whole"), ((0.0,), "half"))
+
 R.section("minimum heating and hot-water mode legs (R11-OWNER-MODE-LEGS, #3859)")
 # The fixtures, rebuilt from the duty-switch sections of tests/features.py: the
 # arbiter's coordinator surface, a plan of steps, and the split ``_share`` serves.
@@ -2421,8 +2641,6 @@ R.check(
 )
 
 
-
-
 # The cell rule's floor bound, met exactly: a store that coasts onto the
 # floor less the tolerance, plus the margin, is inside it; one float higher
 # a floor puts the same coast outside, and the program charges at once.
@@ -4644,7 +4862,6 @@ for _cf_clamp, _cf_pmin in ((True, _CC_PMIN), (False, _CC_PMIN), (False, 1.2)):
         abs(_cf_e1 - _cf_e0) <= _CC_PMAX * 0.25 + 1e-6 and float(_cf_one.dhw[50]) == 0.0 and _cf_one.over == 0,
         f"uncapped {_cf_e0:.2f} kWh, one step at 0.0 {_cf_e1:.2f} kWh, dhw@50={float(_cf_one.dhw[50]):.3f}",
     )
-
 
 
 R.section("R11-MUTPIN-battery: the virtual battery's empty-store guards and the slab ceiling's clamp")
@@ -6982,7 +7199,6 @@ R.check(
     _bp_lp1 is not None and _bp_lp1 > 0.0 and _bp_lp0 == 0.0,
     f"priced {_bp_lp1} free {_bp_lp0}",
 )
-
 
 
 def _bp_report(requirement, trajectory):
@@ -10255,7 +10471,6 @@ R.check("#4724 null control: with the home in UTC the same instant reads the nig
         _aw_utc == 19.5, f"{_aw_utc}")
 
 
-
 R.section("R12-SEAM-plant-shape-F: the solved plan, its repair and the published store stop at the pump's outlet")
 from dataclasses import replace  # noqa: E402
 from datetime import datetime as _pf_dt  # noqa: E402
@@ -10553,7 +10768,6 @@ def _tkc_two_floor(level_reference, dhw):
     with mock.patch.object(_dsp_om, "_multi_start_minimize", starts), \
             mock.patch.object(_dsp_om, "_thermostat_held_state", level):
         return opt.optimize(inputs=inputs), seen
-
 
 
 for _tkc_dhw in (False, True):
