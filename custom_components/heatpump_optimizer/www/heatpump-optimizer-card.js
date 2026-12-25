@@ -14208,6 +14208,12 @@ function statusSignature(plan, now) {
   return pill ? `${pill.key}:${pill.text}` : "-";
 }
 
+/** The score sensor's attributes, or an empty object without the sensor. */
+function scoreAttributes(plan) {
+  const st = plan.statEntity("_plan_optimization_score");
+  return (st && st.attributes) || {};
+}
+
 /** The score sensor's three sub-scores, in display order.
  *
  * Read from the same entity the headline number comes from, so the two
@@ -14217,8 +14223,7 @@ function statusSignature(plan, now) {
  * the same thing rather than printing 0/100 for something unmeasured.
  */
 function scoreParts(plan) {
-  const st = plan.statEntity("_plan_optimization_score");
-  const attrs = (st && st.attributes) || {};
+  const attrs = scoreAttributes(plan);
   const reasons = attrs.reasons || {};
   return ["envelope", "machine", "operation"].map((key) => {
     const value = readNumber(attrs[key]);
@@ -14597,8 +14602,7 @@ function priceTiles(plan) {
 
 /** The two degree tiles as the score sensor publishes them. */
 function degreeTiles(plan) {
-  const st = plan.statEntity("_plan_optimization_score");
-  const tiles = (st && st.attributes && st.attributes.price_tiles) || {};
+  const tiles = scoreAttributes(plan).price_tiles || {};
   return { down: tiles.target_minus_1, up: tiles.target_plus_1 };
 }
 
@@ -15097,8 +15101,7 @@ function healthWaitingWhy(plan, id) {
     if (SAVINGS_WAIT_CODES.includes(code)) return L(`health.savings_wait_${code}`);
   }
   if (id === "score") {
-    const st = plan.statEntity("_plan_optimization_score");
-    return scoreReasonText((((st && st.attributes) || {}).reasons || {}).overall);
+    return scoreReasonText((scoreAttributes(plan).reasons || {}).overall);
   }
   return L(`health.learn_${id}_why`);
 }
