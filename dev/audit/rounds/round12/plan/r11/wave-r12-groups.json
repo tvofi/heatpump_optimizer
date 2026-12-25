@@ -3994,7 +3994,10 @@
     "R12-SIMPLIFY-P15",
     "R12-SIMPLIFY-P16",
     "R12-SIMPLIFY-P17",
-    "R12-SIMPLIFY-P09-SHORTFALL"
+    "R12-SIMPLIFY-P09-SHORTFALL",
+    "R12-OWNER-LEARNED-EDITS",
+    "R12-OWNER-NIGHT-MINIMUM",
+    "R12-OWNER-ASSISTANT-GUIDE"
    ],
    "files": [
     "custom_components/heatpump_optimizer/translations/en.json",
@@ -4189,7 +4192,10 @@
     "R12-SIMPLIFY-P15",
     "R12-SIMPLIFY-P16",
     "R12-SIMPLIFY-P17",
-    "R12-SIMPLIFY-P09-SHORTFALL"
+    "R12-SIMPLIFY-P09-SHORTFALL",
+    "R12-OWNER-LEARNED-EDITS",
+    "R12-OWNER-NIGHT-MINIMUM",
+    "R12-OWNER-ASSISTANT-GUIDE"
    ],
    "files": [
     "README.md",
@@ -4374,7 +4380,10 @@
     "R12-SIMPLIFY-P15",
     "R12-SIMPLIFY-P16",
     "R12-SIMPLIFY-P17",
-    "R12-SIMPLIFY-P09-SHORTFALL"
+    "R12-SIMPLIFY-P09-SHORTFALL",
+    "R12-OWNER-LEARNED-EDITS",
+    "R12-OWNER-NIGHT-MINIMUM",
+    "R12-OWNER-ASSISTANT-GUIDE"
    ],
    "files": [
     "docs/heat-curve.md",
@@ -4618,7 +4627,10 @@
     "R12-MOVE-M8-LEARNER-STATE",
     "R12-OWNER-COMBI-LAYERED-P0",
     "R12-OWNER-COMBI-LAYERED",
-    "R12-SIMPLIFY-P14"
+    "R12-SIMPLIFY-P14",
+    "R12-OWNER-LEARNED-EDITS",
+    "R12-OWNER-NIGHT-MINIMUM",
+    "R12-OWNER-ASSISTANT-GUIDE"
    ],
    "files": [
     "custom_components/heatpump_optimizer/optimizer.py",
@@ -7023,7 +7035,10 @@
     "R12-MOVE-M8-LEARNER-STATE",
     "R12-OWNER-COMBI-LAYERED-P0",
     "R12-OWNER-COMBI-LAYERED",
-    "R12-SIMPLIFY-P14"
+    "R12-SIMPLIFY-P14",
+    "R12-OWNER-LEARNED-EDITS",
+    "R12-OWNER-NIGHT-MINIMUM",
+    "R12-OWNER-ASSISTANT-GUIDE"
    ],
    "files": [],
    "brief": "Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). Holds the class roll-ups whose members span several groups: #4772 R12-N12-reset-scope, #4755 R12-N12-feature-ungated, #4753 R12-P8, #4751 R12-N-restore-race, #4750 R12-N-confounded-learner, #4749 R12-N12-scope-mismatch, #4746 R12-N-log-flood, #4745 R12-N-dead-input, #4743 R12-N-swallowed-failure, #4742 R12-N-no-expiry, #4736 R12-P1, #4734 R12-N-duplicated-rule, #4732 R12-P2; with round 11's handed class issue of the same class where one exists (#3762, #3784, #3748, #3757, #3787, #3744). It runs after every member group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518 on origin/main 7cb371d3e1) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). A member added by the finder phase is placed by R12-P3-REPLAN, which adds its group to this group's after edges. Revision 13: #4753 (R12-P8), #4734 (R12-N-duplicated-rule) and round 11's #3787 close in R12-CLASS-CLOSE-GOV instead. Revision 14: also closes #4761 (N-shared-config), #4767 (P7), #4740 (N-entity-metadata), #4763 and #3764 (N-stale-step-actuation). Revision 19: carries the judge's 133 unproven rows that no group owns, and states each one's disposition before the round closes.",
@@ -9423,7 +9438,8 @@
     "R12-NZONE-SCHEMA",
     "R12-SEAM-config-flow-input",
     "R12-SEAM-config-validation",
-    "R12-SIMPLIFY-P02"
+    "R12-SIMPLIFY-P02",
+    "R12-OWNER-COMBI-LAYERED-P0"
    ],
    "files": [
     "custom_components/heatpump_optimizer/config_flow.py",
@@ -12208,7 +12224,10 @@
     "R12-SIMPLIFY-P15",
     "R12-SIMPLIFY-P16",
     "R12-SIMPLIFY-P17",
-    "R12-SIMPLIFY-P09-SHORTFALL"
+    "R12-SIMPLIFY-P09-SHORTFALL",
+    "R12-OWNER-LEARNED-EDITS",
+    "R12-OWNER-NIGHT-MINIMUM",
+    "R12-OWNER-ASSISTANT-GUIDE"
    ],
    "files": [
     "tests/features.py",
@@ -12340,7 +12359,10 @@
     "R12-SIMPLIFY-P15",
     "R12-SIMPLIFY-P16",
     "R12-SIMPLIFY-P17",
-    "R12-SIMPLIFY-P09-SHORTFALL"
+    "R12-SIMPLIFY-P09-SHORTFALL",
+    "R12-OWNER-LEARNED-EDITS",
+    "R12-OWNER-NIGHT-MINIMUM",
+    "R12-OWNER-ASSISTANT-GUIDE"
    ],
    "files": [
     "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
@@ -13843,7 +13865,7 @@
    "fixture": false,
    "owner_gate": "tvofi's word on pictures before and after",
    "rca": [],
-   "architect_note": "Process view. Removal group P17 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: dead parts, then the 133 routing parts, then one split rule and one shape rule, the backend's plan for both inlet answers, a pipe table for the 18 drawn rows. Patch: a5 removals.patch, routing_table_reduced.patch. A user loses: a frame round one pump and a figure that always reads 0.00. Holds about 630 lines and 190 branches today, by the parts' counts. Waits for: P16 and the owner's word on the pictures; last and alone in the card. It starts only when tvofi has seen pictures before and after. The answer on the pictures has no stop date. 2026-12-29T11:00Z is the time after which the closing date moves: from there each later hour closes the round an hour later. Revision 19's replay moves the date a little earlier, from about 04:00Z that day, and an answer at 11:00Z closes the round 7 h later (coordinator cap 3). Revision 18: the seat starts on the handoff of P16, and the merge waits for the `after` edges. No stop date.",
+   "architect_note": "Process view. Removal group P17 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: dead parts, then the 133 routing parts, then one split rule and one shape rule, the backend's plan for both inlet answers, a pipe table for the 18 drawn rows. Patch: a5 removals.patch, routing_table_reduced.patch. A user loses: a frame round one pump and a figure that always reads 0.00. Holds about 630 lines and 190 branches today, by the parts' counts. Waits for: P16 and the owner's word on the pictures; last and alone in the card. It starts only when tvofi has seen pictures before and after. The answer on the pictures has no stop date. 2026-12-29T11:00Z is the time after which the closing date moves: from there each later hour closes the round an hour later. Revision 19's replay moves the date a little earlier, from about 04:00Z that day, and an answer at 11:00Z closes the round 7 h later (coordinator cap 3). Revision 18: the seat starts on the handoff of P16, and the merge waits for the `after` edges. No stop date. Revision 21: it also draws the combi store as one tank (part 2 of design/r12-owner-combi-layered, section 9): the hot-water tank on top of the buffer tank in one outline, and the card and process_plant.py get the stored kind of the store. It starts at the handoff of R12-OWNER-COMBI-LAYERED-P0, which stores that kind, and merges behind it. The mock-ups go to tvofi together with this row's own pictures. Rows M04, M11 and M23 of tests/card_browser.mjs change; one row for each kind and one with wood are new.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -13855,13 +13877,16 @@
    "fixerModel": "opus",
    "reviewerModel": "opus",
    "after": [
-    "R12-SIMPLIFY-P16"
+    "R12-SIMPLIFY-P16",
+    "R12-OWNER-COMBI-LAYERED-P0"
    ],
    "files": [
     "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
-    "custom_components/heatpump_optimizer/process_plant.py"
+    "custom_components/heatpump_optimizer/process_plant.py",
+    "custom_components/heatpump_optimizer/topology.py",
+    "tests/card_browser.mjs"
    ],
-   "brief": "R12-SIMPLIFY-P17 (plan/r12 revision 18). Process view. Removal group P17 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: dead parts, then the 133 routing parts, then one split rule and one shape rule, the backend's plan for both inlet answers, a pipe table for the 18 drawn rows. Patch: a5 removals.patch, routing_table_reduced.patch. A user loses: a frame round one pump and a figure that always reads 0.00. Holds about 630 lines and 190 branches today, by the parts' counts. Waits for: P16 and the owner's word on the pictures; last and alone in the card. It starts only when tvofi has seen pictures before and after. The answer on the pictures has no stop date. 2026-12-29T11:00Z is the time after which the closing date moves: from there each later hour closes the round an hour later. Revision 19's replay moves the date a little earlier, from about 04:00Z that day, and an answer at 11:00Z closes the round 7 h later (coordinator cap 3). Proof: the card's own drawing checks on 992 plants, then the pictures. The parts' files are at audit/r12-special-cases-a5 b9253054dc77. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request. Revision 18: the seat starts on the handoff of P16, and the merge waits for the `after` edges. No stop date.",
+   "brief": "R12-SIMPLIFY-P17 (plan/r12 revision 18). Process view. Removal group P17 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: dead parts, then the 133 routing parts, then one split rule and one shape rule, the backend's plan for both inlet answers, a pipe table for the 18 drawn rows. Patch: a5 removals.patch, routing_table_reduced.patch. A user loses: a frame round one pump and a figure that always reads 0.00. Holds about 630 lines and 190 branches today, by the parts' counts. Waits for: P16 and the owner's word on the pictures; last and alone in the card. It starts only when tvofi has seen pictures before and after. The answer on the pictures has no stop date. 2026-12-29T11:00Z is the time after which the closing date moves: from there each later hour closes the round an hour later. Revision 19's replay moves the date a little earlier, from about 04:00Z that day, and an answer at 11:00Z closes the round 7 h later (coordinator cap 3). Proof: the card's own drawing checks on 992 plants, then the pictures. The parts' files are at audit/r12-special-cases-a5 b9253054dc77. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request. Revision 18: the seat starts on the handoff of P16, and the merge waits for the `after` edges. No stop date. Revision 21: it also draws the combi store as one tank (part 2 of design/r12-owner-combi-layered, section 9): the hot-water tank on top of the buffer tank in one outline, and the card and process_plant.py get the stored kind of the store. It starts at the handoff of R12-OWNER-COMBI-LAYERED-P0, which stores that kind, and merges behind it. The mock-ups go to tvofi together with this row's own pictures. Rows M04, M11 and M23 of tests/card_browser.mjs change; one row for each kind and one with wood are new.",
    "source": "user",
    "wave": 12,
    "resume": {
@@ -14030,7 +14055,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "The condition of one engine for every house: the zone engine's CPU comes down first. Measured by the judge (audit/r12-special-cases-judge b752a0e03207): 1.19 to 1.97 times today's, part a2 1.05 to 2.12. No plan bit changes. Starts now on the published head of batch D2. Done when the engine over one and two zones is within one percent of today's solve on the judge's engine_cpu rows, two arms on one box, the null beside. If it cannot get there, the figure goes to tvofi, with the cost of accepting it; R12-ONE-ENGINE then waits for that word and for nothing else. Shape: ADR-R12-055.",
+   "architect_note": "The condition of one engine for every house: the zone engine's CPU comes down first. Measured by the judge (audit/r12-special-cases-judge b752a0e03207): 1.19 to 1.97 times today's, part a2 1.05 to 2.12. No plan bit changes. Starts at the handoff of R12-SIMPLIFY-P08 (deviation, revision 21). Done when the engine over one and two zones is within one percent of today's solve on the judge's engine_cpu rows, two arms on one box, the null beside. If it cannot get there, the figure goes to tvofi, with the cost of accepting it; R12-ONE-ENGINE then waits for that word and for nothing else. Shape: ADR-R12-055.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -14044,13 +14069,14 @@
    "after": [
     "R12-SEAM-solver-objective",
     "R12-SEAM-solver-tank-credit",
-    "R12-NZONE-SOLVER"
+    "R12-NZONE-SOLVER",
+    "R12-SIMPLIFY-P08"
    ],
    "files": [
     "custom_components/heatpump_optimizer/zone_physics.py",
     "custom_components/heatpump_optimizer/zone_solver.py"
    ],
-   "brief": "R12-ONE-ENGINE-CPU (plan/r12 revision 18). The condition of one engine for every house: the zone engine's CPU comes down first. Measured by the judge (audit/r12-special-cases-judge b752a0e03207): 1.19 to 1.97 times today's, part a2 1.05 to 2.12. No plan bit changes. Starts now on the published head of batch D2. Done when the engine over one and two zones is within one percent of today's solve on the judge's engine_cpu rows, two arms on one box, the null beside. If it cannot get there, the figure goes to tvofi, with the cost of accepting it; R12-ONE-ENGINE then waits for that word and for nothing else. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25.",
+   "brief": "R12-ONE-ENGINE-CPU (plan/r12 revision 18). The condition of one engine for every house: the zone engine's CPU comes down first. Measured by the judge (audit/r12-special-cases-judge b752a0e03207): 1.19 to 1.97 times today's, part a2 1.05 to 2.12. No plan bit changes. Starts at the handoff of R12-SIMPLIFY-P08 (deviation, revision 21). Done when the engine over one and two zones is within one percent of today's solve on the judge's engine_cpu rows, two arms on one box, the null beside. If it cannot get there, the figure goes to tvofi, with the cost of accepting it; R12-ONE-ENGINE then waits for that word and for nothing else. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25.",
    "source": "user",
    "wave": 12,
    "resume": {
@@ -14359,14 +14385,18 @@
    "findings": [],
    "merged": {},
    "classes": [],
-   "seam": "actuation",
+   "seam": "physical model",
    "hot_files": [
-    "pump_arbiter.py"
+    "config_flow.py",
+    "const.py",
+    "thermal_model.py",
+    "coordinator.py",
+    "strings.json"
    ],
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "Part 0 of R12-OWNER-COMBI-LAYERED, small and released ahead of the rest. In v11.2.0 a layered store with the combi option on and a pump mode entity leaves the rooms cold: the plan books nearly all heat as hot water, the arbiter turns that label into hot-water mode, and a pump whose own probe finds the top hot stands still. Measured once, one start and one day, on a synthetic layered store: rooms 3.7 K under their minimum, 30.6 K h, 46 kWh of planned heat refused; the same store planned as two ordinary tanks keeps every room in its band. Two candidates, the first question of the layered design: a hot-water step while the top is above the pump's own start line (set-point less its hysteresis) falls back to space heating; or the option plans as two ordinary tanks. The first is a physical criterion that pump_arbiter.py already reads (_dhw_start_below_c). Edge: none on D2 when the change stays in pump_arbiter.py, where D2 at 4a44a6f3 changes no function. If the design takes the second candidate, or the fix reaches optimizer.py or dhw_planner.py in a function D2 changes, the three D2 groups become its `after` edges. Batch F changes _effective, _observe and _arbitrate in pump_arbiter.py: a file order, not an edge; whoever merges second joins the other's lines. Proof: a failing test first, on a layered store with the option on and a mode entity; the table over four starts, two climates and three layerings; null controls: a mixed store and two ordinary tanks give the same writes to the bit. Shape: ADR-R12-055.",
+   "architect_note": "Part 0 of R12-OWNER-COMBI-LAYERED, as its design has it (design/r12-owner-combi-layered, sections 1 and 8; revision 2 at 64246a40 was sent back by design-verdict/r12-owner-combi-layered 8c37e181, revision 3 is being written). A combi store is planned as the ordinary hot-water tank plus the ordinary buffer tank: the migration of the stored settings, the question in setup in six languages, the seeding of a lone probe in tank_levels, the tank set-point sent to the pump, and one refusal (a store maximum below the hot-water set-point). The old combi code is dead and still present; the rest of the group deletes it. The seat starts when a design revision is approved, and builds that revision where it differs from this text; the orchestrator's rulings on revision 3 bind it: the lower zone's share of the coil is 0 until learned or measured, the set-point also stops at pump_max_outlet_c, and only houses the program plans as combi stores today are migrated. It takes a coordinator slot (tank_levels, the mains temperature). No edge on D2 by the design; if the approved revision edits a function of optimizer.py that D2 changes, the three D2 groups become `after` edges (the closing date for that order is in Revision 21). R12-NZONE-CONFIG-FLOW merges behind it. The advice text of the next release (handoff ref r12-combi-layered-p0-text) is a step of this row and merges first. The picture is not here: it is in R12-SIMPLIFY-P17. The arbiter fallback is a lost alternative of the design and is not built. Proof: section 7 of the design, a failing test first; a hand-made house with and without the new setting gives equal parameters. Shape: ADR-R12-055, ADR-R12-056.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -14379,9 +14409,20 @@
    "reviewerModel": "opus",
    "after": [],
    "files": [
-    "custom_components/heatpump_optimizer/pump_arbiter.py"
+    "custom_components/heatpump_optimizer/__init__.py",
+    "custom_components/heatpump_optimizer/const.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/da.json",
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "custom_components/heatpump_optimizer/translations/fi.json",
+    "custom_components/heatpump_optimizer/translations/nb.json",
+    "custom_components/heatpump_optimizer/translations/sv.json"
    ],
-   "brief": "R12-OWNER-COMBI-LAYERED-P0 (plan/r12 revision 19). Part 0 of R12-OWNER-COMBI-LAYERED, small and released ahead of the rest. In v11.2.0 a layered store with the combi option on and a pump mode entity leaves the rooms cold: the plan books nearly all heat as hot water, the arbiter turns that label into hot-water mode, and a pump whose own probe finds the top hot stands still. Measured once, one start and one day, on a synthetic layered store: rooms 3.7 K under their minimum, 30.6 K h, 46 kWh of planned heat refused; the same store planned as two ordinary tanks keeps every room in its band. Two candidates, the first question of the layered design: a hot-water step while the top is above the pump's own start line (set-point less its hysteresis) falls back to space heating; or the option plans as two ordinary tanks. The first is a physical criterion that pump_arbiter.py already reads (_dhw_start_below_c). Edge: none on D2 when the change stays in pump_arbiter.py, where D2 at 4a44a6f3 changes no function. If the design takes the second candidate, or the fix reaches optimizer.py or dhw_planner.py in a function D2 changes, the three D2 groups become its `after` edges. Batch F changes _effective, _observe and _arbitrate in pump_arbiter.py: a file order, not an edge; whoever merges second joins the other's lines. Proof: a failing test first, on a layered store with the option on and a mode entity; the table over four starts, two climates and three layerings; null controls: a mixed store and two ordinary tanks give the same writes to the bit. Shape: ADR-R12-055. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25.",
+   "brief": "R12-OWNER-COMBI-LAYERED-P0 (plan/r12 revision 21). Part 0 of R12-OWNER-COMBI-LAYERED, as its design has it (design/r12-owner-combi-layered, sections 1 and 8; revision 2 at 64246a40 was sent back by design-verdict/r12-owner-combi-layered 8c37e181, revision 3 is being written). A combi store is planned as the ordinary hot-water tank plus the ordinary buffer tank: the migration of the stored settings, the question in setup in six languages, the seeding of a lone probe in tank_levels, the tank set-point sent to the pump, and one refusal (a store maximum below the hot-water set-point). The old combi code is dead and still present; the rest of the group deletes it. The seat starts when a design revision is approved, and builds that revision where it differs from this text; the orchestrator's rulings on revision 3 bind it: the lower zone's share of the coil is 0 until learned or measured, the set-point also stops at pump_max_outlet_c, and only houses the program plans as combi stores today are migrated. It takes a coordinator slot (tank_levels, the mains temperature). No edge on D2 by the design; if the approved revision edits a function of optimizer.py that D2 changes, the three D2 groups become `after` edges (the closing date for that order is in Revision 21). R12-NZONE-CONFIG-FLOW merges behind it. The advice text of the next release (handoff ref r12-combi-layered-p0-text) is a step of this row and merges first. The picture is not here: it is in R12-SIMPLIFY-P17. The arbiter fallback is a lost alternative of the design and is not built. Proof: section 7 of the design, a failing test first; a hand-made house with and without the new setting gives equal parameters. Shape: ADR-R12-055, ADR-R12-056. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25.",
    "source": "user",
    "wave": 12,
    "resume": {
@@ -14391,7 +14432,7 @@
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": null,
-    "note": "plan r12 revision 19"
+    "note": "plan r12 revision 21"
    }
   },
   {
@@ -14410,12 +14451,13 @@
    "hot_files": [
     "optimizer.py",
     "thermal_model.py",
-    "valve_store.py"
+    "valve_store.py",
+    "coordinator.py"
    ],
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "The combi store as a layered store. tvofi's group of 25 December: the live roster's row, its brief and its carries hold, and this row adds its place, its files and its lists. It takes the place of R12-NZONE-COMBI-PLAN, whose question, which hot-water plan a combi store with one small direct group gets, the layered model answers. Seats: the design seat starts now, at design/r12-owner-combi-layered. The build starts at the design's approval, D2's merge and the handoff of P08; it merges behind D2, P08 and part 0 (R12-OWNER-COMBI-LAYERED-P0). It owns the judge's combi list: the section 'Combi store' of VERDICT.md and the 15 rows of group COMBI in decisions.tsv, at audit/r12-special-cases-judge b752a0e03207. Each of the 15 is deleted, or stays with its number. The approved design decides what goes. In the files of P08 and P09: what P08 leaves of repair_caps in dhw_charges.py (C4b); _with_buffer_exo in optimizer.py (two rows of M11, left by P09); _combi_flux_exchange, _COMBI_EXCHANGE_ROUNDS (C6, six rows), _combi_dhw_exo and _cycle_flux in optimizer.py; the combi arm of the shortfall reading in optimizer.py and dhw_planner.py. _tighten_buffer_caps stays with P09, because a separate buffer uses it too. Outside them: C7b, the repeated outlet test and the combi floor's three call sites, in thermal_model.py, valve_store.py and zone_physics.py. It must still show four behaviours the judge names: heat a full store refuses comes off the plan (C2), missed hot water is priced in the space solve (C5), the charge stops at the user's limit (C7), and a disinfection cycle completes (C9). No release holds the setup flow before this row has merged: a rule for the stamp, not an edge of the setup flow. Shape: the approved design; order: ADR-R12-055.",
+   "architect_note": "The combi store as a layered store. tvofi's group of 25 December: the live roster's row, its brief and its carries hold, and this row adds its place, its files and its lists. It takes the place of R12-NZONE-COMBI-PLAN, whose question, which hot-water plan a combi store with one small direct group gets, the layered model answers. Seats: the design seat starts now, at design/r12-owner-combi-layered. The build starts at the design's approval, D2's merge and the handoff of P08; it merges behind D2, P08 and part 0 (R12-OWNER-COMBI-LAYERED-P0). It owns the judge's combi list: the section 'Combi store' of VERDICT.md and the 15 rows of group COMBI in decisions.tsv, at audit/r12-special-cases-judge b752a0e03207. Each of the 15 is deleted, or stays with its number. The approved design decides what goes. In the files of P08 and P09: what P08 leaves of repair_caps in dhw_charges.py (C4b); _with_buffer_exo in optimizer.py (two rows of M11, left by P09); _combi_flux_exchange, _COMBI_EXCHANGE_ROUNDS (C6, six rows), _combi_dhw_exo and _cycle_flux in optimizer.py; the combi arm of the shortfall reading in optimizer.py and dhw_planner.py. _tighten_buffer_caps stays with P09, because a separate buffer uses it too. Outside them: C7b, the repeated outlet test and the combi floor's three call sites, in thermal_model.py, valve_store.py and zone_physics.py. It must still show four behaviours the judge names: heat a full store refuses comes off the plan (C2), missed hot water is priced in the space solve (C5), the charge stops at the user's limit (C7), and a disinfection cycle completes (C9). No release holds the setup flow before this row has merged: a rule for the stamp, not an edge of the setup flow. Shape: the approved design; order: ADR-R12-055. Revision 21: the row takes a coordinator slot, because the design's own spike removes combi_tank_seed and its callers from coordinator.py; the picture of the store is in R12-SIMPLIFY-P17.",
    "effort": "high",
    "model": {
     "fixer": "opus",
@@ -14440,9 +14482,10 @@
     "custom_components/heatpump_optimizer/valve_store.py",
     "custom_components/heatpump_optimizer/zone_physics.py",
     "custom_components/heatpump_optimizer/dhw_charges.py",
-    "custom_components/heatpump_optimizer/dhw_planner.py"
+    "custom_components/heatpump_optimizer/dhw_planner.py",
+    "custom_components/heatpump_optimizer/coordinator.py"
    ],
-   "brief": "R12-OWNER-COMBI-LAYERED (plan/r12 revision 19). The combi store as a layered store. tvofi's group of 25 December: the live roster's row, its brief and its carries hold, and this row adds its place, its files and its lists. It takes the place of R12-NZONE-COMBI-PLAN, whose question, which hot-water plan a combi store with one small direct group gets, the layered model answers. Seats: the design seat starts now, at design/r12-owner-combi-layered. The build starts at the design's approval, D2's merge and the handoff of P08; it merges behind D2, P08 and part 0 (R12-OWNER-COMBI-LAYERED-P0). It owns the judge's combi list: the section 'Combi store' of VERDICT.md and the 15 rows of group COMBI in decisions.tsv, at audit/r12-special-cases-judge b752a0e03207. Each of the 15 is deleted, or stays with its number. The approved design decides what goes. In the files of P08 and P09: what P08 leaves of repair_caps in dhw_charges.py (C4b); _with_buffer_exo in optimizer.py (two rows of M11, left by P09); _combi_flux_exchange, _COMBI_EXCHANGE_ROUNDS (C6, six rows), _combi_dhw_exo and _cycle_flux in optimizer.py; the combi arm of the shortfall reading in optimizer.py and dhw_planner.py. _tighten_buffer_caps stays with P09, because a separate buffer uses it too. Outside them: C7b, the repeated outlet test and the combi floor's three call sites, in thermal_model.py, valve_store.py and zone_physics.py. It must still show four behaviours the judge names: heat a full store refuses comes off the plan (C2), missed hot water is priced in the space solve (C5), the charge stops at the user's limit (C7), and a disinfection cycle completes (C9). No release holds the setup flow before this row has merged: a rule for the stamp, not an edge of the setup flow. Shape: the approved design; order: ADR-R12-055. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25.",
+   "brief": "R12-OWNER-COMBI-LAYERED (plan/r12 revision 19). The combi store as a layered store. tvofi's group of 25 December: the live roster's row, its brief and its carries hold, and this row adds its place, its files and its lists. It takes the place of R12-NZONE-COMBI-PLAN, whose question, which hot-water plan a combi store with one small direct group gets, the layered model answers. Seats: the design seat starts now, at design/r12-owner-combi-layered. The build starts at the design's approval, D2's merge and the handoff of P08; it merges behind D2, P08 and part 0 (R12-OWNER-COMBI-LAYERED-P0). It owns the judge's combi list: the section 'Combi store' of VERDICT.md and the 15 rows of group COMBI in decisions.tsv, at audit/r12-special-cases-judge b752a0e03207. Each of the 15 is deleted, or stays with its number. The approved design decides what goes. In the files of P08 and P09: what P08 leaves of repair_caps in dhw_charges.py (C4b); _with_buffer_exo in optimizer.py (two rows of M11, left by P09); _combi_flux_exchange, _COMBI_EXCHANGE_ROUNDS (C6, six rows), _combi_dhw_exo and _cycle_flux in optimizer.py; the combi arm of the shortfall reading in optimizer.py and dhw_planner.py. _tighten_buffer_caps stays with P09, because a separate buffer uses it too. Outside them: C7b, the repeated outlet test and the combi floor's three call sites, in thermal_model.py, valve_store.py and zone_physics.py. It must still show four behaviours the judge names: heat a full store refuses comes off the plan (C2), missed hot water is priced in the space solve (C5), the charge stops at the user's limit (C7), and a disinfection cycle completes (C9). No release holds the setup flow before this row has merged: a rule for the stamp, not an edge of the setup flow. Shape: the approved design; order: ADR-R12-055. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25. Revision 21: the row takes a coordinator slot, because the design's own spike removes combi_tank_seed and its callers from coordinator.py; the picture of the store is in R12-SIMPLIFY-P17.",
    "source": "user",
    "wave": 12,
    "resume": {
@@ -14453,6 +14496,253 @@
     "next_step": "dispatch designer.md",
     "pr": null,
     "note": "plan r12 revision 19"
+   }
+  },
+  {
+   "group": "R12-OWNER-ARCHSCORE-RECALIBRATION",
+   "lane": "IN",
+   "kind": "instrument",
+   "class": "instrument",
+   "severity": "medium",
+   "size": "M",
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "merged": {},
+   "classes": [],
+   "seam": "governance instruments",
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "Pull request #4921, the build of tvofi's order for a study of the architecture score; it had no row. Open at 08c38718. The study is ruled at study/archscore/judge 624787ea. What is left: the checks and the approval at its head, and the ruling on the repair that lets the score read batch D2 (handoff/r12-archscore-c15-memo 8e1e490c, not in #4921; its last commit says the case it had moved reads NULL again). Merges before R12-CLOSEOUT-CLEANUP, which deletes branches.",
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [],
+   "files": [
+    "tools/audit/archscore/vector.py",
+    "tools/audit/archscore/counters.py",
+    "tools/audit/archscore/ABOUT.md",
+    "tests/arch_score.py",
+    "tests/structure.py",
+    "dev/governance/roles/architect-planner.md"
+   ],
+   "brief": "R12-OWNER-ARCHSCORE-RECALIBRATION (plan/r12 revision 21). Pull request #4921, the build of tvofi's order for a study of the architecture score; it had no row. Open at 08c38718. The study is ruled at study/archscore/judge 624787ea. What is left: the checks and the approval at its head, and the ruling on the repair that lets the score read batch D2 (handoff/r12-archscore-c15-memo 8e1e490c, not in #4921; its last commit says the case it had moved reads NULL again). Merges before R12-CLOSEOUT-CLEANUP, which deletes branches. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25.",
+   "source": "programme",
+   "gates_finders": false,
+   "wave": 12,
+   "resume": {
+    "stage": "review",
+    "branch": "fix/r12-archscore-recalibration",
+    "commit": "08c38718903a42d27d576c5513cf6b14a2906415",
+    "last_step": null,
+    "next_step": "checks and approval at its head",
+    "note": "plan r12 revision 21",
+    "pr": 4921
+   }
+  },
+  {
+   "group": "R12-OWNER-ASSISTANT-GUIDE",
+   "lane": "CORE",
+   "kind": "fix",
+   "class": "production",
+   "severity": "high",
+   "size": "L",
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "merged": {},
+   "classes": [],
+   "seam": "setup",
+   "hot_files": [
+    "assistant.py",
+    "assistant_flow.py",
+    "config_flow.py",
+    "strings.json"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "Owner group of tvofi, 25 December, design first (opus), all this round; the live row's brief and carry hold. Part 1, built alone and first: a weekly check of the sensors' history inside the house that says what does not fit, and a page of outcomes, both without a model; it takes in the existing sensor checks, and the button that asks the model for tuning proposals goes in the same release. Part 2: the model turns the user's words into set-up answers and explains findings; it does only what no reasonably simple mechanical check can do. Part 3: trying values for price against comfort, only if the ten-house test and the time on a small computer hold; if they do not, part 3 is closed with its numbers. Parts 2 and 3 are one pull request behind part 1. Starts with its design now; the build starts at the design's approval on the head of R12-MOVE-M4-OPTIONS-SCHEMA, which holds the setup flow, and merges behind both. The fault that a refused choice is shown under its raw key stays with R12-CLASS-CLOSE-PRODUCT, which merges behind this row. Before the six text groups. If the design needs coordinator.py, the row takes a slot; the closing date for that is in Revision 21.",
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [
+    "R12-NZONE-CONFIG-FLOW",
+    "R12-MOVE-M4-OPTIONS-SCHEMA"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/assistant.py",
+    "custom_components/heatpump_optimizer/assistant_flow.py",
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/da.json",
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "custom_components/heatpump_optimizer/translations/fi.json",
+    "custom_components/heatpump_optimizer/translations/nb.json",
+    "custom_components/heatpump_optimizer/translations/sv.json"
+   ],
+   "brief": "R12-OWNER-ASSISTANT-GUIDE (plan/r12 revision 21). Owner group of tvofi, 25 December, design first (opus), all this round; the live row's brief and carry hold. Part 1, built alone and first: a weekly check of the sensors' history inside the house that says what does not fit, and a page of outcomes, both without a model; it takes in the existing sensor checks, and the button that asks the model for tuning proposals goes in the same release. Part 2: the model turns the user's words into set-up answers and explains findings; it does only what no reasonably simple mechanical check can do. Part 3: trying values for price against comfort, only if the ten-house test and the time on a small computer hold; if they do not, part 3 is closed with its numbers. Parts 2 and 3 are one pull request behind part 1. Starts with its design now; the build starts at the design's approval on the head of R12-MOVE-M4-OPTIONS-SCHEMA, which holds the setup flow, and merges behind both. The fault that a refused choice is shown under its raw key stays with R12-CLASS-CLOSE-PRODUCT, which merges behind this row. Before the six text groups. If the design needs coordinator.py, the row takes a slot; the closing date for that is in Revision 21. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25.",
+   "source": "user",
+   "wave": 12,
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "design seat (queued on opus)",
+    "pr": null,
+    "note": "plan r12 revision 21"
+   }
+  },
+  {
+   "group": "R12-OWNER-NIGHT-MINIMUM",
+   "lane": "CORE",
+   "kind": "fix",
+   "class": "production",
+   "severity": "high",
+   "size": "S",
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "merged": {},
+   "classes": [],
+   "seam": "modes",
+   "hot_files": [
+    "optimizer.py",
+    "config_flow.py",
+    "const.py",
+    "strings.json"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "tvofi, 25 December: \"If the planner allows the same colder temperature today at night for everyone and that is intended, make that offset configurable.\" One number setting: how much colder than the minimum the house may get at night (K, default 0.5 as today, 0 is the daytime minimum, 0 to 3). No migration. The constant in get_temp_bounds is read in one place. A night comfort temperature under that limit gets a plain message. Based on D2's head and merged behind D2. It shares config_flow.py and strings with R12-NZONE-CONFIG-FLOW and R12-MOVE-M4-OPTIONS-SCHEMA: a file order, not an edge; whoever merges second joins the other's lines. Before the six text groups and R12-CLASS-CLOSE-PRODUCT. Null control: at 0.5 every plan is the same to the bit.",
+   "effort": "medium",
+   "model": {
+    "fixer": "sonnet",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "sonnet",
+   "reviewerModel": "opus",
+   "after": [
+    "R12-SEAM-solver-objective",
+    "R12-SEAM-solver-tank-credit",
+    "R12-NZONE-SOLVER"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/const.py",
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/da.json",
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "custom_components/heatpump_optimizer/translations/fi.json",
+    "custom_components/heatpump_optimizer/translations/nb.json",
+    "custom_components/heatpump_optimizer/translations/sv.json"
+   ],
+   "brief": "R12-OWNER-NIGHT-MINIMUM (plan/r12 revision 21). tvofi, 25 December: \"If the planner allows the same colder temperature today at night for everyone and that is intended, make that offset configurable.\" One number setting: how much colder than the minimum the house may get at night (K, default 0.5 as today, 0 is the daytime minimum, 0 to 3). No migration. The constant in get_temp_bounds is read in one place. A night comfort temperature under that limit gets a plain message. Based on D2's head and merged behind D2. It shares config_flow.py and strings with R12-NZONE-CONFIG-FLOW and R12-MOVE-M4-OPTIONS-SCHEMA: a file order, not an edge; whoever merges second joins the other's lines. Before the six text groups and R12-CLASS-CLOSE-PRODUCT. Null control: at 0.5 every plan is the same to the bit. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25.",
+   "source": "user",
+   "wave": 12,
+   "resume": {
+    "stage": "in-progress",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch fixer.md",
+    "pr": null,
+    "note": "plan r12 revision 21"
+   }
+  },
+  {
+   "group": "R12-OWNER-LEARNED-EDITS",
+   "lane": "CORE",
+   "kind": "fix",
+   "class": "production",
+   "severity": "high",
+   "size": "M",
+   "issues": [
+    4926,
+    4927,
+    4928
+   ],
+   "fixes": [
+    4926,
+    4927,
+    4928
+   ],
+   "findings": [],
+   "merged": {},
+   "classes": [],
+   "seam": "learners",
+   "hot_files": [
+    "config_flow.py",
+    "thermal_model.py",
+    "strings.json"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "An edit of a setting that a learner owns counts from that moment: #4926 (tank heat loss), #4927 (heat loss of the house and of each floor) and #4928 (window area, solar gain, orientation), all released in v11.2.0. One rule at one place for every learned setting, no rule per setting: the edit is used at once, the learner starts again from it, the options page and the action set_thermal_parameters give the same result, and the page says beforehand which learned value is in use and that an edit restarts it. An unchanged option keeps what was learned (null control). Starts at the handoffs of R12-OWNER-EMITTER-CONDUCTANCE (live roster) and R12-MOVE-M8-LEARNER-STATE, merges behind both, and before the six text groups and R12-CLASS-CLOSE-PRODUCT. No coordinator slot: the M8 design at d412c220 moves _reanchor_heat_loss out of coordinator.py into the new module of the thermal learners (its cut B). If the approved M8 leaves it in coordinator.py, the row takes a slot. Fixer opus, because the rule is not spelled out yet: tests/features.py pins today's answer for the same edit (`a converged scale is re-anchored onto the new nameplate, not restored` and `a two-zone edit re-anchors on the zone total, not the upper zone`), and the issue asks for both the restart and a green regression test of #86. The fault of #86, an old correction multiplied onto a new value, must stay closed; whether those two checks may change is asked in PLAN.md, Revision 21. The re-anchoring of a snapshot restore stays. Not here: the plausibility check of the statistics reader, which stays with R12-CLASS-CLOSE-PRODUCT. A root cause goes beside it: one test per learned setting would have caught all three. Proof: the 'Done when' lists of the three issues.",
+   "effort": "high",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [
+    "R12-MOVE-M8-LEARNER-STATE"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/thermal_learning.py",
+    "custom_components/heatpump_optimizer/dhw_learning.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/zone_learning.py",
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/services.py",
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/da.json",
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "custom_components/heatpump_optimizer/translations/fi.json",
+    "custom_components/heatpump_optimizer/translations/nb.json",
+    "custom_components/heatpump_optimizer/translations/sv.json"
+   ],
+   "brief": "R12-OWNER-LEARNED-EDITS (plan/r12 revision 21). An edit of a setting that a learner owns counts from that moment: #4926 (tank heat loss), #4927 (heat loss of the house and of each floor) and #4928 (window area, solar gain, orientation), all released in v11.2.0. One rule at one place for every learned setting, no rule per setting: the edit is used at once, the learner starts again from it, the options page and the action set_thermal_parameters give the same result, and the page says beforehand which learned value is in use and that an edit restarts it. An unchanged option keeps what was learned (null control). Starts at the handoffs of R12-OWNER-EMITTER-CONDUCTANCE (live roster) and R12-MOVE-M8-LEARNER-STATE, merges behind both, and before the six text groups and R12-CLASS-CLOSE-PRODUCT. No coordinator slot: the M8 design at d412c220 moves _reanchor_heat_loss out of coordinator.py into the new module of the thermal learners (its cut B). If the approved M8 leaves it in coordinator.py, the row takes a slot. Fixer opus, because the rule is not spelled out yet: tests/features.py pins today's answer for the same edit (`a converged scale is re-anchored onto the new nameplate, not restored` and `a two-zone edit re-anchors on the zone total, not the upper zone`), and the issue asks for both the restart and a green regression test of #86. The fault of #86, an old correction multiplied onto a new value, must stay closed; whether those two checks may change is asked in PLAN.md, Revision 21. The re-anchoring of a snapshot restore stays. Not here: the plausibility check of the statistics reader, which stays with R12-CLASS-CLOSE-PRODUCT. A root cause goes beside it: one test per learned setting would have caught all three. Proof: the 'Done when' lists of the three issues. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25.",
+   "source": "user",
+   "wave": 12,
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch fixer.md",
+    "pr": null,
+    "note": "plan r12 revision 21"
    }
   },
   {
@@ -14639,7 +14929,11 @@
     "R12-MOVE-M8-LEARNER-STATE",
     "R12-OWNER-COMBI-LAYERED-P0",
     "R12-OWNER-COMBI-LAYERED",
-    "R12-OWNER-ROUND-PLAYBOOK"
+    "R12-OWNER-ROUND-PLAYBOOK",
+    "R12-OWNER-LEARNED-EDITS",
+    "R12-OWNER-NIGHT-MINIMUM",
+    "R12-OWNER-ASSISTANT-GUIDE",
+    "R12-OWNER-ARCHSCORE-RECALIBRATION"
    ],
    "files": [
     "tools/audit/seat/closeout.py",

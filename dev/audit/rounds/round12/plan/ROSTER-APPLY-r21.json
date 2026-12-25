@@ -1,0 +1,760 @@
+{
+ "what": "Revision 21, to apply on the live roster. The whole text of every row in rows_to_add is in r11/wave-r12-groups.json; its after list is the one here, because some of its edges stand on groups that only the live roster has. The stages are the orchestrator's, read from the refs.",
+ "live": "56d447324a34222c4f2c6d31945a79a954b79e52",
+ "rows_to_add": [
+  {
+   "group": "R12-SIMPLIFY-P01",
+   "size": "S",
+   "fixer": "sonnet",
+   "reviewer": "opus",
+   "after": []
+  },
+  {
+   "group": "R12-SIMPLIFY-P02",
+   "size": "S",
+   "fixer": "sonnet",
+   "reviewer": "opus",
+   "after": []
+  },
+  {
+   "group": "R12-SIMPLIFY-P03",
+   "size": "S",
+   "fixer": "opus",
+   "reviewer": "opus",
+   "after": [
+    "R12-SEAM-actuation-lifecycle",
+    "R12-SEAM-actuation-release-F",
+    "R12-SEAM-inputs-freshness-F",
+    "R12-SEAM-config-flow-input",
+    "R12-NZONE-LEARNER",
+    "R12-SEAM-money-tariff-F",
+    "R12-MOVE-M3-DUPLICATION",
+    "R12-MOVE-M2-SOLVE-PIPELINE",
+    "R12-SEAM-actuation-feedback",
+    "R12-SEAM-structure-counters-F",
+    "R12-MOVE-M5-CARD-SPLIT",
+    "R12-OWNER-POWER-SWITCH-ON-STOP"
+   ]
+  },
+  {
+   "group": "R12-SIMPLIFY-P04",
+   "size": "M",
+   "fixer": "opus",
+   "reviewer": "opus",
+   "after": [
+    "R12-SEAM-actuation-lifecycle",
+    "R12-SEAM-actuation-release-F",
+    "R12-SEAM-inputs-freshness-F",
+    "R12-SEAM-config-flow-input",
+    "R12-NZONE-LEARNER",
+    "R12-SEAM-money-tariff-F",
+    "R12-MOVE-M3-DUPLICATION",
+    "R12-MOVE-M2-SOLVE-PIPELINE",
+    "R12-SEAM-actuation-feedback",
+    "R12-SEAM-structure-counters-F",
+    "R12-MOVE-M5-CARD-SPLIT",
+    "R12-SIMPLIFY-P03",
+    "R12-OWNER-POWER-SWITCH-ON-STOP"
+   ]
+  },
+  {
+   "group": "R12-SIMPLIFY-P05",
+   "size": "S",
+   "fixer": "sonnet",
+   "reviewer": "opus",
+   "after": []
+  },
+  {
+   "group": "R12-SIMPLIFY-P06",
+   "size": "M",
+   "fixer": "opus",
+   "reviewer": "opus",
+   "after": [
+    "R12-SEAM-actuation-lifecycle",
+    "R12-SEAM-actuation-release-F",
+    "R12-SEAM-inputs-freshness-F",
+    "R12-SEAM-config-flow-input",
+    "R12-NZONE-LEARNER",
+    "R12-SEAM-money-tariff-F",
+    "R12-MOVE-M3-DUPLICATION",
+    "R12-SIMPLIFY-P07"
+   ]
+  },
+  {
+   "group": "R12-SIMPLIFY-P07",
+   "size": "M",
+   "fixer": "opus",
+   "reviewer": "opus",
+   "after": []
+  },
+  {
+   "group": "R12-SIMPLIFY-P08",
+   "size": "M",
+   "fixer": "sonnet",
+   "reviewer": "opus",
+   "after": [
+    "R12-SEAM-solver-objective",
+    "R12-SEAM-solver-tank-credit",
+    "R12-NZONE-SOLVER"
+   ]
+  },
+  {
+   "group": "R12-SIMPLIFY-P09",
+   "size": "M",
+   "fixer": "sonnet",
+   "reviewer": "opus",
+   "after": [
+    "R12-SIMPLIFY-P08"
+   ]
+  },
+  {
+   "group": "R12-SIMPLIFY-P09-SHORTFALL",
+   "size": "S",
+   "fixer": "opus",
+   "reviewer": "opus",
+   "after": [
+    "R12-SIMPLIFY-P08"
+   ]
+  },
+  {
+   "group": "R12-SIMPLIFY-P10",
+   "size": "S",
+   "fixer": "opus",
+   "reviewer": "opus",
+   "after": [
+    "R12-SEAM-solver-objective",
+    "R12-SEAM-solver-tank-credit",
+    "R12-NZONE-SOLVER"
+   ]
+  },
+  {
+   "group": "R12-SIMPLIFY-P11",
+   "size": "M",
+   "fixer": "sonnet",
+   "reviewer": "opus",
+   "after": [
+    "R12-SEAM-solver-objective",
+    "R12-SEAM-solver-tank-credit",
+    "R12-NZONE-SOLVER"
+   ]
+  },
+  {
+   "group": "R12-SIMPLIFY-P12",
+   "size": "S",
+   "fixer": "opus",
+   "reviewer": "opus",
+   "after": [
+    "R12-SEAM-actuation-lifecycle",
+    "R12-SEAM-actuation-release-F",
+    "R12-SEAM-inputs-freshness-F",
+    "R12-SEAM-config-flow-input",
+    "R12-NZONE-LEARNER",
+    "R12-SEAM-money-tariff-F",
+    "R12-MOVE-M3-DUPLICATION",
+    "R12-MOVE-M2-SOLVE-PIPELINE",
+    "R12-SEAM-actuation-feedback",
+    "R12-SEAM-structure-counters-F",
+    "R12-MOVE-M5-CARD-SPLIT",
+    "R12-OWNER-POWER-SWITCH-ON-STOP"
+   ]
+  },
+  {
+   "group": "R12-SIMPLIFY-P14",
+   "size": "M",
+   "fixer": "opus",
+   "reviewer": "opus",
+   "after": [
+    "R12-NZONE-CONFIG-FLOW",
+    "R12-MOVE-M4-OPTIONS-SCHEMA"
+   ]
+  },
+  {
+   "group": "R12-SIMPLIFY-P15",
+   "size": "M",
+   "fixer": "sonnet",
+   "reviewer": "opus",
+   "after": []
+  },
+  {
+   "group": "R12-SIMPLIFY-P16",
+   "size": "M",
+   "fixer": "sonnet",
+   "reviewer": "opus",
+   "after": [
+    "R12-SEAM-actuation-lifecycle",
+    "R12-SEAM-actuation-release-F",
+    "R12-SEAM-inputs-freshness-F",
+    "R12-SEAM-config-flow-input",
+    "R12-NZONE-LEARNER",
+    "R12-SEAM-money-tariff-F",
+    "R12-MOVE-M3-DUPLICATION",
+    "R12-MOVE-M2-SOLVE-PIPELINE",
+    "R12-SEAM-actuation-feedback",
+    "R12-SEAM-structure-counters-F",
+    "R12-MOVE-M5-CARD-SPLIT",
+    "R12-OWNER-POWER-SWITCH-ON-STOP"
+   ]
+  },
+  {
+   "group": "R12-SIMPLIFY-P17",
+   "size": "L",
+   "fixer": "opus",
+   "reviewer": "opus",
+   "after": [
+    "R12-SIMPLIFY-P16",
+    "R12-OWNER-COMBI-LAYERED-P0"
+   ]
+  },
+  {
+   "group": "R12-OWNER-EMITTER-P2",
+   "size": "L",
+   "fixer": "opus",
+   "reviewer": "opus",
+   "after": [
+    "R12-SEAM-solver-objective",
+    "R12-SEAM-solver-tank-credit",
+    "R12-NZONE-SOLVER",
+    "R12-OWNER-EMITTER-CONDUCTANCE"
+   ]
+  },
+  {
+   "group": "R12-OWNER-EMITTER-P3",
+   "size": "XL",
+   "fixer": "opus",
+   "reviewer": "opus",
+   "after": [
+    "R12-OWNER-EMITTER-P2",
+    "R12-MOVE-M8-LEARNER-STATE"
+   ]
+  },
+  {
+   "group": "R12-ONE-ENGINE-CPU",
+   "size": "M",
+   "fixer": "opus",
+   "reviewer": "opus",
+   "after": [
+    "R12-SEAM-solver-objective",
+    "R12-SEAM-solver-tank-credit",
+    "R12-NZONE-SOLVER",
+    "R12-SIMPLIFY-P08"
+   ]
+  },
+  {
+   "group": "R12-ONE-ENGINE",
+   "size": "XL",
+   "fixer": "opus",
+   "reviewer": "opus",
+   "after": [
+    "R12-ONE-ENGINE-CPU",
+    "R12-OWNER-EMITTER-P3",
+    "R12-SIMPLIFY-P11",
+    "R12-NZONE-CONFIG-FLOW",
+    "R12-OWNER-COMBI-LAYERED",
+    "R12-OWNER-CIRCULATION-PLANNING"
+   ]
+  },
+  {
+   "group": "R12-SEAM-actuation-feedback-P2",
+   "size": "L",
+   "fixer": "claude-fable-5-2",
+   "reviewer": "claude-fable-5-2",
+   "after": [
+    "R12-MOVE-M2-SOLVE-PIPELINE",
+    "R12-SEAM-actuation-feedback",
+    "R12-SEAM-structure-counters-F",
+    "R12-MOVE-M5-CARD-SPLIT",
+    "R12-SIMPLIFY-P04"
+   ]
+  },
+  {
+   "group": "R12-MOVE-M7-STORE-SCHEMA",
+   "size": "M",
+   "fixer": "sonnet",
+   "reviewer": "opus",
+   "after": [
+    "R12-SIMPLIFY-P05"
+   ]
+  },
+  {
+   "group": "R12-MOVE-M8-LEARNER-STATE",
+   "size": "L",
+   "fixer": "opus",
+   "reviewer": "opus",
+   "after": [
+    "R12-SEAM-actuation-lifecycle",
+    "R12-SEAM-actuation-release-F",
+    "R12-SEAM-inputs-freshness-F",
+    "R12-SEAM-config-flow-input",
+    "R12-NZONE-LEARNER",
+    "R12-SEAM-money-tariff-F",
+    "R12-MOVE-M3-DUPLICATION",
+    "R12-SIMPLIFY-P06"
+   ]
+  },
+  {
+   "group": "R12-OWNER-COMBI-LAYERED-P0",
+   "size": "M",
+   "fixer": "opus",
+   "reviewer": "opus",
+   "after": [],
+   "files": [
+    "custom_components/heatpump_optimizer/__init__.py",
+    "custom_components/heatpump_optimizer/const.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/da.json",
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "custom_components/heatpump_optimizer/translations/fi.json",
+    "custom_components/heatpump_optimizer/translations/nb.json",
+    "custom_components/heatpump_optimizer/translations/sv.json"
+   ],
+   "hot_files": [
+    "config_flow.py",
+    "const.py",
+    "thermal_model.py",
+    "coordinator.py",
+    "strings.json"
+   ],
+   "issues": [],
+   "revision_21": true
+  },
+  {
+   "group": "R12-OWNER-ARCHSCORE-RECALIBRATION",
+   "size": "M",
+   "fixer": "opus",
+   "reviewer": "opus",
+   "after": [],
+   "files": [
+    "tools/audit/archscore/vector.py",
+    "tools/audit/archscore/counters.py",
+    "tools/audit/archscore/ABOUT.md",
+    "tests/arch_score.py",
+    "tests/structure.py",
+    "dev/governance/roles/architect-planner.md"
+   ],
+   "hot_files": [],
+   "issues": [],
+   "revision_21": true
+  },
+  {
+   "group": "R12-OWNER-LEARNED-EDITS",
+   "size": "M",
+   "fixer": "opus",
+   "reviewer": "opus",
+   "after": [
+    "R12-MOVE-M8-LEARNER-STATE",
+    "R12-OWNER-EMITTER-CONDUCTANCE"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/thermal_learning.py",
+    "custom_components/heatpump_optimizer/dhw_learning.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/zone_learning.py",
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/services.py",
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/da.json",
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "custom_components/heatpump_optimizer/translations/fi.json",
+    "custom_components/heatpump_optimizer/translations/nb.json",
+    "custom_components/heatpump_optimizer/translations/sv.json"
+   ],
+   "hot_files": [
+    "config_flow.py",
+    "thermal_model.py",
+    "strings.json"
+   ],
+   "issues": [
+    4926,
+    4927,
+    4928
+   ],
+   "revision_21": true
+  }
+ ],
+ "after_to_add": {
+  "R12-TEXT-product-strings": [
+   "R12-OWNER-EMITTER-P2",
+   "R12-OWNER-EMITTER-P3",
+   "R12-ONE-ENGINE-CPU",
+   "R12-ONE-ENGINE",
+   "R12-SEAM-actuation-feedback-P2",
+   "R12-MOVE-M7-STORE-SCHEMA",
+   "R12-MOVE-M8-LEARNER-STATE",
+   "R12-OWNER-COMBI-LAYERED-P0",
+   "R12-OWNER-COMBI-LAYERED",
+   "R12-SIMPLIFY-P01",
+   "R12-SIMPLIFY-P02",
+   "R12-SIMPLIFY-P03",
+   "R12-SIMPLIFY-P04",
+   "R12-SIMPLIFY-P05",
+   "R12-SIMPLIFY-P06",
+   "R12-SIMPLIFY-P07",
+   "R12-SIMPLIFY-P08",
+   "R12-SIMPLIFY-P09",
+   "R12-SIMPLIFY-P10",
+   "R12-SIMPLIFY-P11",
+   "R12-SIMPLIFY-P12",
+   "R12-SIMPLIFY-P14",
+   "R12-SIMPLIFY-P15",
+   "R12-SIMPLIFY-P16",
+   "R12-SIMPLIFY-P17",
+   "R12-SIMPLIFY-P09-SHORTFALL",
+   "R12-OWNER-LEARNED-EDITS",
+   "R12-OWNER-EMITTER-CONDUCTANCE",
+   "R12-OWNER-CIRCULATION-PLANNING",
+   "R12-OWNER-SLOW-DEVICE-FALLBACK",
+   "R12-OWNER-DISINFECTION-CYCLE"
+  ],
+  "R12-TEXT-docs-setup": [
+   "R12-OWNER-EMITTER-P2",
+   "R12-OWNER-EMITTER-P3",
+   "R12-ONE-ENGINE-CPU",
+   "R12-ONE-ENGINE",
+   "R12-SEAM-actuation-feedback-P2",
+   "R12-MOVE-M7-STORE-SCHEMA",
+   "R12-MOVE-M8-LEARNER-STATE",
+   "R12-OWNER-COMBI-LAYERED-P0",
+   "R12-OWNER-COMBI-LAYERED",
+   "R12-SIMPLIFY-P01",
+   "R12-SIMPLIFY-P02",
+   "R12-SIMPLIFY-P03",
+   "R12-SIMPLIFY-P04",
+   "R12-SIMPLIFY-P05",
+   "R12-SIMPLIFY-P06",
+   "R12-SIMPLIFY-P07",
+   "R12-SIMPLIFY-P08",
+   "R12-SIMPLIFY-P09",
+   "R12-SIMPLIFY-P10",
+   "R12-SIMPLIFY-P11",
+   "R12-SIMPLIFY-P12",
+   "R12-SIMPLIFY-P14",
+   "R12-SIMPLIFY-P15",
+   "R12-SIMPLIFY-P16",
+   "R12-SIMPLIFY-P17",
+   "R12-SIMPLIFY-P09-SHORTFALL",
+   "R12-OWNER-LEARNED-EDITS",
+   "R12-OWNER-EMITTER-CONDUCTANCE",
+   "R12-OWNER-CIRCULATION-PLANNING",
+   "R12-OWNER-SLOW-DEVICE-FALLBACK",
+   "R12-OWNER-DISINFECTION-CYCLE"
+  ],
+  "R12-TEXT-docs-mechanics": [
+   "R12-OWNER-EMITTER-P2",
+   "R12-OWNER-EMITTER-P3",
+   "R12-ONE-ENGINE-CPU",
+   "R12-ONE-ENGINE",
+   "R12-SEAM-actuation-feedback-P2",
+   "R12-MOVE-M7-STORE-SCHEMA",
+   "R12-MOVE-M8-LEARNER-STATE",
+   "R12-OWNER-COMBI-LAYERED-P0",
+   "R12-OWNER-COMBI-LAYERED",
+   "R12-SIMPLIFY-P01",
+   "R12-SIMPLIFY-P02",
+   "R12-SIMPLIFY-P03",
+   "R12-SIMPLIFY-P04",
+   "R12-SIMPLIFY-P05",
+   "R12-SIMPLIFY-P06",
+   "R12-SIMPLIFY-P07",
+   "R12-SIMPLIFY-P08",
+   "R12-SIMPLIFY-P09",
+   "R12-SIMPLIFY-P10",
+   "R12-SIMPLIFY-P11",
+   "R12-SIMPLIFY-P12",
+   "R12-SIMPLIFY-P14",
+   "R12-SIMPLIFY-P15",
+   "R12-SIMPLIFY-P16",
+   "R12-SIMPLIFY-P17",
+   "R12-SIMPLIFY-P09-SHORTFALL",
+   "R12-OWNER-LEARNED-EDITS",
+   "R12-OWNER-EMITTER-CONDUCTANCE",
+   "R12-OWNER-CIRCULATION-PLANNING",
+   "R12-OWNER-SLOW-DEVICE-FALLBACK",
+   "R12-OWNER-DISINFECTION-CYCLE"
+  ],
+  "R12-TEXT-comments-production": [
+   "R12-SIMPLIFY-P01",
+   "R12-SIMPLIFY-P02",
+   "R12-SIMPLIFY-P03",
+   "R12-SIMPLIFY-P04",
+   "R12-SIMPLIFY-P05",
+   "R12-SIMPLIFY-P06",
+   "R12-SIMPLIFY-P07",
+   "R12-SIMPLIFY-P08",
+   "R12-SIMPLIFY-P09",
+   "R12-SIMPLIFY-P09-SHORTFALL",
+   "R12-SIMPLIFY-P10",
+   "R12-SIMPLIFY-P11",
+   "R12-SIMPLIFY-P12",
+   "R12-SIMPLIFY-P15",
+   "R12-SIMPLIFY-P16",
+   "R12-SIMPLIFY-P17",
+   "R12-OWNER-EMITTER-P2",
+   "R12-OWNER-EMITTER-P3",
+   "R12-ONE-ENGINE-CPU",
+   "R12-ONE-ENGINE",
+   "R12-SEAM-actuation-feedback-P2",
+   "R12-MOVE-M7-STORE-SCHEMA",
+   "R12-MOVE-M8-LEARNER-STATE",
+   "R12-OWNER-COMBI-LAYERED-P0",
+   "R12-OWNER-COMBI-LAYERED",
+   "R12-SIMPLIFY-P14",
+   "R12-OWNER-LEARNED-EDITS",
+   "R12-OWNER-NIGHT-MINIMUM",
+   "R12-OWNER-ASSISTANT-GUIDE",
+   "R12-OWNER-EMITTER-CONDUCTANCE",
+   "R12-OWNER-CIRCULATION-PLANNING",
+   "R12-OWNER-SLOW-DEVICE-FALLBACK",
+   "R12-OUTSIDE-REPORT-LEARN-WHY",
+   "R12-OWNER-DISINFECTION-CYCLE"
+  ],
+  "R12-CLASS-CLOSE-PRODUCT": [
+   "R12-SIMPLIFY-P01",
+   "R12-SIMPLIFY-P02",
+   "R12-SIMPLIFY-P03",
+   "R12-SIMPLIFY-P04",
+   "R12-SIMPLIFY-P05",
+   "R12-SIMPLIFY-P06",
+   "R12-SIMPLIFY-P07",
+   "R12-SIMPLIFY-P08",
+   "R12-SIMPLIFY-P09",
+   "R12-SIMPLIFY-P09-SHORTFALL",
+   "R12-SIMPLIFY-P10",
+   "R12-SIMPLIFY-P11",
+   "R12-SIMPLIFY-P12",
+   "R12-SIMPLIFY-P15",
+   "R12-SIMPLIFY-P16",
+   "R12-SIMPLIFY-P17",
+   "R12-OWNER-EMITTER-P2",
+   "R12-OWNER-EMITTER-P3",
+   "R12-ONE-ENGINE-CPU",
+   "R12-ONE-ENGINE",
+   "R12-SEAM-actuation-feedback-P2",
+   "R12-MOVE-M7-STORE-SCHEMA",
+   "R12-MOVE-M8-LEARNER-STATE",
+   "R12-OWNER-COMBI-LAYERED-P0",
+   "R12-OWNER-COMBI-LAYERED",
+   "R12-SIMPLIFY-P14",
+   "R12-OWNER-LEARNED-EDITS",
+   "R12-OWNER-NIGHT-MINIMUM",
+   "R12-OWNER-ASSISTANT-GUIDE",
+   "R12-OWNER-EMITTER-CONDUCTANCE",
+   "R12-OWNER-CIRCULATION-PLANNING",
+   "R12-OWNER-SLOW-DEVICE-FALLBACK",
+   "R12-OUTSIDE-REPORT-LEARN-WHY",
+   "R12-OWNER-DISINFECTION-CYCLE"
+  ],
+  "R12-NZONE-CONFIG-FLOW": [
+   "R12-SIMPLIFY-P02",
+   "R12-OWNER-COMBI-LAYERED-P0"
+  ],
+  "R12-TEXT-comments-tests": [
+   "R12-OWNER-EMITTER-P2",
+   "R12-OWNER-EMITTER-P3",
+   "R12-ONE-ENGINE-CPU",
+   "R12-ONE-ENGINE",
+   "R12-SEAM-actuation-feedback-P2",
+   "R12-MOVE-M7-STORE-SCHEMA",
+   "R12-MOVE-M8-LEARNER-STATE",
+   "R12-OWNER-COMBI-LAYERED-P0",
+   "R12-OWNER-COMBI-LAYERED",
+   "R12-SIMPLIFY-P01",
+   "R12-SIMPLIFY-P02",
+   "R12-SIMPLIFY-P03",
+   "R12-SIMPLIFY-P04",
+   "R12-SIMPLIFY-P05",
+   "R12-SIMPLIFY-P06",
+   "R12-SIMPLIFY-P07",
+   "R12-SIMPLIFY-P08",
+   "R12-SIMPLIFY-P09",
+   "R12-SIMPLIFY-P10",
+   "R12-SIMPLIFY-P11",
+   "R12-SIMPLIFY-P12",
+   "R12-SIMPLIFY-P14",
+   "R12-SIMPLIFY-P15",
+   "R12-SIMPLIFY-P16",
+   "R12-SIMPLIFY-P17",
+   "R12-SIMPLIFY-P09-SHORTFALL",
+   "R12-OWNER-LEARNED-EDITS",
+   "R12-OWNER-NIGHT-MINIMUM",
+   "R12-OWNER-ASSISTANT-GUIDE",
+   "R12-OWNER-EMITTER-CONDUCTANCE",
+   "R12-OWNER-CIRCULATION-PLANNING",
+   "R12-OWNER-SLOW-DEVICE-FALLBACK",
+   "R12-OUTSIDE-REPORT-LEARN-WHY",
+   "R12-OWNER-DISINFECTION-CYCLE"
+  ],
+  "R12-TEXT-card": [
+   "R12-OWNER-EMITTER-P2",
+   "R12-OWNER-EMITTER-P3",
+   "R12-ONE-ENGINE-CPU",
+   "R12-ONE-ENGINE",
+   "R12-SEAM-actuation-feedback-P2",
+   "R12-MOVE-M7-STORE-SCHEMA",
+   "R12-MOVE-M8-LEARNER-STATE",
+   "R12-OWNER-COMBI-LAYERED-P0",
+   "R12-OWNER-COMBI-LAYERED",
+   "R12-SIMPLIFY-P01",
+   "R12-SIMPLIFY-P02",
+   "R12-SIMPLIFY-P03",
+   "R12-SIMPLIFY-P04",
+   "R12-SIMPLIFY-P05",
+   "R12-SIMPLIFY-P06",
+   "R12-SIMPLIFY-P07",
+   "R12-SIMPLIFY-P08",
+   "R12-SIMPLIFY-P09",
+   "R12-SIMPLIFY-P10",
+   "R12-SIMPLIFY-P11",
+   "R12-SIMPLIFY-P12",
+   "R12-SIMPLIFY-P14",
+   "R12-SIMPLIFY-P15",
+   "R12-SIMPLIFY-P16",
+   "R12-SIMPLIFY-P17",
+   "R12-SIMPLIFY-P09-SHORTFALL",
+   "R12-OWNER-LEARNED-EDITS",
+   "R12-OWNER-NIGHT-MINIMUM",
+   "R12-OWNER-ASSISTANT-GUIDE",
+   "R12-OWNER-EMITTER-CONDUCTANCE",
+   "R12-OWNER-CIRCULATION-PLANNING",
+   "R12-OWNER-SLOW-DEVICE-FALLBACK",
+   "R12-OUTSIDE-REPORT-LEARN-WHY",
+   "R12-OWNER-DISINFECTION-CYCLE"
+  ],
+  "R12-OWNER-COMBI-LAYERED": [
+   "R12-SEAM-solver-objective",
+   "R12-SEAM-solver-tank-credit",
+   "R12-NZONE-SOLVER",
+   "R12-SIMPLIFY-P08",
+   "R12-OWNER-COMBI-LAYERED-P0"
+  ],
+  "R12-OWNER-NIGHT-MINIMUM": [
+   "R12-SEAM-solver-objective",
+   "R12-SEAM-solver-tank-credit",
+   "R12-NZONE-SOLVER"
+  ],
+  "R12-OWNER-ASSISTANT-GUIDE": [
+   "R12-NZONE-CONFIG-FLOW",
+   "R12-MOVE-M4-OPTIONS-SCHEMA"
+  ],
+  "R12-CLOSEOUT-CLEANUP": [
+   "R12-OWNER-NIGHT-MINIMUM",
+   "R12-OWNER-ASSISTANT-GUIDE",
+   "R12-SIMPLIFY-P01",
+   "R12-SIMPLIFY-P02",
+   "R12-SIMPLIFY-P03",
+   "R12-SIMPLIFY-P04",
+   "R12-SIMPLIFY-P05",
+   "R12-SIMPLIFY-P06",
+   "R12-SIMPLIFY-P07",
+   "R12-SIMPLIFY-P08",
+   "R12-SIMPLIFY-P09",
+   "R12-SIMPLIFY-P09-SHORTFALL",
+   "R12-SIMPLIFY-P10",
+   "R12-SIMPLIFY-P11",
+   "R12-SIMPLIFY-P12",
+   "R12-SIMPLIFY-P14",
+   "R12-SIMPLIFY-P15",
+   "R12-SIMPLIFY-P16",
+   "R12-SIMPLIFY-P17",
+   "R12-OWNER-EMITTER-P2",
+   "R12-OWNER-EMITTER-P3",
+   "R12-ONE-ENGINE-CPU",
+   "R12-ONE-ENGINE",
+   "R12-SEAM-actuation-feedback-P2",
+   "R12-MOVE-M7-STORE-SCHEMA",
+   "R12-MOVE-M8-LEARNER-STATE",
+   "R12-OWNER-COMBI-LAYERED-P0",
+   "R12-OWNER-ARCHSCORE-RECALIBRATION",
+   "R12-OWNER-LEARNED-EDITS"
+  ]
+ },
+ "fields_to_set": {
+  "R12-OWNER-COMBI-LAYERED": {
+   "files": [
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/valve_store.py",
+    "custom_components/heatpump_optimizer/zone_physics.py",
+    "custom_components/heatpump_optimizer/dhw_charges.py",
+    "custom_components/heatpump_optimizer/dhw_planner.py",
+    "custom_components/heatpump_optimizer/coordinator.py"
+   ],
+   "hot_files": [
+    "optimizer.py",
+    "thermal_model.py",
+    "valve_store.py",
+    "coordinator.py"
+   ],
+   "fixer": "opus",
+   "reviewer": "opus"
+  },
+  "R12-OWNER-NIGHT-MINIMUM": {
+   "files": [
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/const.py",
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/da.json",
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "custom_components/heatpump_optimizer/translations/fi.json",
+    "custom_components/heatpump_optimizer/translations/nb.json",
+    "custom_components/heatpump_optimizer/translations/sv.json"
+   ],
+   "hot_files": [
+    "optimizer.py",
+    "config_flow.py",
+    "const.py",
+    "strings.json"
+   ],
+   "fixer": "sonnet",
+   "reviewer": "opus"
+  },
+  "R12-OWNER-ASSISTANT-GUIDE": {
+   "files": [
+    "custom_components/heatpump_optimizer/assistant.py",
+    "custom_components/heatpump_optimizer/assistant_flow.py",
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/da.json",
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "custom_components/heatpump_optimizer/translations/fi.json",
+    "custom_components/heatpump_optimizer/translations/nb.json",
+    "custom_components/heatpump_optimizer/translations/sv.json"
+   ],
+   "hot_files": [
+    "assistant.py",
+    "assistant_flow.py",
+    "config_flow.py",
+    "strings.json"
+   ],
+   "fixer": "opus",
+   "reviewer": "opus"
+  }
+ },
+ "carries": [
+  {
+   "group": "R12-CLASS-CLOSE-PRODUCT",
+   "do": "move the carry of 25 December on the released defects, its points (a), (b) and (c), and the carry on issues #4926 to #4928 to R12-OWNER-LEARNED-EDITS; point (d), the statistics reader, stays"
+  },
+  {
+   "group": "R12-CLASS-CLOSE-PRODUCT",
+   "do": "take #4926 and #4927 off issues and #4926, #4927, #4928 off fixes; they are on the new row"
+  },
+  {
+   "group": "R12-CLASS-CLOSE-PRODUCT",
+   "do": "add a carry and the issues #4929 and #4930, part 4: the floor return notice"
+  },
+  {
+   "group": "R12-NZONE-CONFIG-FLOW",
+   "do": "its release condition stays: no release opens the setup flow before R12-SIMPLIFY-P08 and R12-OWNER-COMBI-LAYERED are in"
+  }
+ ],
+ "issue_text": "#4926, #4927 and #4928 say \"Repair planned in: group R12-CLASS-CLOSE-PRODUCT\"; that becomes R12-OWNER-LEARNED-EDITS when the row exists"
+}

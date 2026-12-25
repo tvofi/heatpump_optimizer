@@ -1,6 +1,6 @@
-# Round 12 plan (P3), revision 20: the round closes on 2027-01-04T01:53Z in the projection
+# Round 12 plan (P3), revision 21: the target is passed; the round closes on 2027-01-04T20:54Z in the projection
 
-**The plan in force is "Revision 15 (2026-12-24): the owner's plan revision 4", near the end of this file, with `REV4-PLACEMENT.md`. Once approved, "Revision 17" adds the removal groups, and "Revision 20" after it brings back everything sent to round 13 and optimizes the order.** The older "For tvofi" below is history.
+**The plan in force is "Revision 15 (2026-12-24): the owner's plan revision 4", near the end of this file, with `REV4-PLACEMENT.md`. Once approved, "Revision 17" adds the removal groups, "Revision 20" after it brings back everything sent to round 13 and optimizes the order, and "Revision 21", the last one, corrects it and sets the closing date.** The older "For tvofi" below is history.
 
 Status: **post-baseline revision 14** (sections "Revision 13" and "Revision 14" at the end state the plan as it stands; where two sections give another number, date, order, edge or state, the later one is right). It incorporates Stage A (`Zone groups`, 7 `R12-NZONE-*` groups) architected Stage-B-ready for Round 13 (`One zone per room`, section "Revision 7" at the end), keeping `R12-LEDGERED-SURVIVORS` (revision 6, owner ruling 2026-12-21) intact, on revision 5 (close every open issue not round 11's and every finding of the finder phase), revision 4 (round 11's coverage gaps), revision 3 (ruling ~10:20Z), revision 2 (rulings of ~09:15Z) and revision 1, which answered plan review `revise` at `35048615`. It follows `dev/governance/roles/architect-planner.md`
 steps 1 to 10 in order. The plan is drafted at origin/main `b29766d502` on 2026-12-20, before
@@ -2853,6 +2853,8 @@ Revision 19 was revision 18 (b6cb9ee3c9) with the corrections of its plan review
 
 ### For tvofi
 
+**Out of date:** the closing date, part 0 of the layered store and the order of the setup flow are in Revision 21.
+
 - **Round 12 closes on 2027-01-04T01:53Z in the projection, with everything back in it.** The target of 2027-01-04T05:19Z is not passed, but only 3 h are left.
 - **The three groups at the end take 54 h of it**: the round playbook, the clearing of stale documents and the cleanup. Without them the round closes on 2027-01-01T19:39Z. The stale documents are new in the date and cost 5 h.
 - **With only two coordinator slots the target is passed** by 47 h: 2027-01-06T04:40Z.
@@ -3062,4 +3064,129 @@ Read at df365ea651: 190 groups, 46 of them not named here before, 35 of those un
 - **The plan's own record is revision 19's, unchanged, because its roster is.** The groups that are only on the live roster are not in it; the replay above has them. It closes on 2027-01-08T03:18Z, 94 h past the target (`PROJECTION.json`, coordinator cap 2; `PROJECTION-r11.json`, cap 3, reads 2027-01-08T00:55Z). It prices the stages of 24 December and a start at each merge, because the roster has one `after` list and cannot say "start at the handoff". The replay above prices the live roster and the handoffs. The round holds its date only if the seats do start on handoffs.
 - `plan_audit.py objective-check` over a scratch commit of this directory on main 659aa761a9: OBJECTIVE PASS, the same output as revision 19's, in `OBJECTIVE-CHECK.txt`. `brief_lint.mjs` on the roster there: 0 errors.
 - `simplify_replay.py` gives Revision 17's figures at 4d904c63b5, not here: P04 is larger now.
+- No suite, `prepr` or mutation run: this branch holds plan files only.
+
+## Revision 21 (2026-12-25): the last corrections, and the closing date with them
+
+This section goes before Revision 20 wherever the two differ. It applies the four points of the plan review of revision 20 (`revise`, 3d34479e18), the deviations of 25 December and two new owner groups. No review round follows it. tvofi has ruled that no work is deferred, also when the closing date moves. The shape is ADR-R12-056.
+
+### For tvofi
+
+- **The target is passed.** Round 12 closes on **2027-01-04T20:54Z** in the projection with three coordinator slots. The target was 2027-01-04T05:19Z, so that is 16 h late.
+- **With two slots it closes on 2027-01-07T03:29Z**, 70 h late. At half speed it closes on 2027-01-14T19:49Z, 10 days late.
+- **Read the date as 4 to 5 January.** The order of the queue alone moves it by up to 11 h: when two design seats start earlier in the model, as they did in fact, it closes on 01-05T07:27Z.
+- **The layered combi store is what costs the time.** Its part 0 and its rest both change `coordinator.py`, and each costs about 14 h when it is added alone.
+- **The two new owner groups do not move the date** as they stand. If the assistant guide turns out to need `coordinator.py`, the round closes on 2027-01-06T08:57Z, 36 h later. Its design decides that.
+- **Three things need your word**, beside the four of Revision 20. See "Open for tvofi".
+
+### What changed
+
+| # | change | where |
+|---|---|---|
+| 1 | **R12-OWNER-LEARNED-EDITS** is a row of its own for #4926, #4927 and #4928 | size M, opus |
+| 2 | **Part 0 of the layered store** is written as its design has it, with its files and a coordinator slot | R12-OWNER-COMBI-LAYERED-P0 |
+| 2 | **The picture of the store** goes to the process view | R12-SIMPLIFY-P17 |
+| 3 | **The setup flow merges behind part 0** | R12-NZONE-CONFIG-FLOW |
+| 4 | **The closing date** is printed again | above |
+| 5 | **Two deviations** are recorded | below |
+| 6 | **Pull request #4921 has a row**, before the cleanup | R12-OWNER-ARCHSCORE-RECALIBRATION |
+| 7 | **Two new owner groups** | R12-OWNER-NIGHT-MINIMUM, R12-OWNER-ASSISTANT-GUIDE |
+| 8 | **#4929 and #4930**, the floor return notice, belong to part 4 of R12-CLASS-CLOSE-PRODUCT | a carry; it does not move the date |
+
+### The rows
+
+| group | size | fixer | the seat starts on | merges behind | merge in the projection |
+|---|---|---|---|---|---|
+| R12-OWNER-LEARNED-EDITS | M | opus | handoffs of emitter part 1 and M8 | both | 12-29T15:12Z |
+| R12-OWNER-COMBI-LAYERED-P0 | M | opus | approval of the layered design | the advice text | 12-28T15:56Z |
+| R12-NZONE-CONFIG-FLOW | built | opus | - | D2, P02, part 0 | 12-28T21:35Z |
+| R12-OWNER-COMBI-LAYERED, the rest | XL | opus | as in Revision 20 | D2, P08, part 0 | 12-29T17:54Z |
+| R12-SIMPLIFY-P17 | L | as before | handoffs of P16 and part 0, and your answer on the pictures | both | 12-29T19:36Z |
+| R12-ONE-ENGINE-CPU | M | opus | handoff of P08 | D2, P08 | 12-28T21:34Z |
+| R12-OWNER-ARCHSCORE-RECALIBRATION | M | built | - | nothing | 12-26T08:46Z |
+| R12-OWNER-NIGHT-MINIMUM | S | sonnet | head of D2, running | D2 | 12-26T23:48Z |
+| R12-OWNER-ASSISTANT-GUIDE, part 1 | L | opus, design first | its design's approval, on the head of M4 | the setup flow, M4 | 12-29T08:53Z |
+| R12-OWNER-ASSISTANT-GUIDE, parts 2 and 3 | in the same row | opus | handoff of part 1 | part 1 | 12-29T16:59Z |
+
+All of them merge before the six text groups and R12-CLASS-CLOSE-PRODUCT, except the row for #4921, which only the cleanup waits for.
+
+### The learned settings
+
+- **What it repairs.** In v11.2.0 an edit on the options page is ignored (#4926), taken back (#4927) or multiplied by an old share (#4928) when a learner owns the value.
+- **No coordinator slot.** The question to M8's designer is answered by the design at d412c220: `_reanchor_heat_loss` is in the part that moves to `thermal_learning.py`. That design is still in review. If it leaves the function where it is, the row takes a slot and the round closes on 2027-01-05T11:11Z, 14 h later.
+- **Opus, not sonnet, because the rule is not spelled out.** The carry and #4927 ask for two things that exclude each other: an edit restarts the learning, and the regression test of #86 stays green. That test changes the configured heat loss after 300 samples and expects the learned level to stay in force (`tests/features.py`, "a converged scale is re-anchored onto the new nameplate, not restored", and the same for two zones). This is from reading the test, not from a run.
+- **Proposed rule:** the edit counts at once and the learner starts again from it, the same through the page and through the action. The two checks then change with the rule. What #86 repaired stays closed, because no old correction is ever applied to a new value. The re-anchoring of a restored snapshot stays. `pending owner confirmation`: it changes what #86 decided.
+- **Stays with R12-CLASS-CLOSE-PRODUCT:** the reader of long-term statistics, which checks no value for plausibility.
+
+### The combi store
+
+- **The design is not approved.** Revision 2 (64246a40) was sent back at 21:13Z on 25 December (8c37e18148), and revision 3 is being written. Part 0 waits for its approval, so the row describes revision 2 with the orchestrator's rulings on revision 3; the approved text binds.
+- **Part 0 is the two ordinary tanks**, not the arbiter fallback that Revision 20 named. It changes `__init__.py`, `const.py`, `thermal_model.py`, `coordinator.py`, `config_flow.py` and the texts in six languages.
+- **Until then a text helps.** The setup help will say that a store whose top is clearly warmer than its bottom is set up as two tanks. It is being written for the next release, and it is a step of part 0 here.
+- **If the approved design changes a function in `optimizer.py` that D2 changes**, part 0 goes behind D2. The closing date is the same.
+- **The rest takes a coordinator slot too.** The design's own spike removes `combi_tank_seed` and its callers from `coordinator.py`. The plan review priced that as a possibility.
+- **The picture is in P17.** The mock-ups exist at the design's `proto/r2/pictures/`, so you can judge them together with P17's own pictures. P17 stays at size L; no one has measured what the picture adds.
+
+### What a release may carry
+
+- **Part 0 can go out alone.** It merges 5.7 h before the setup flow in the projection, so a stamp in that time carries it without the flow.
+- **After the setup flow has merged there is no stamp** before R12-OWNER-COMBI-LAYERED and P08 are both in. In the projection that bars it from 12-28T21:35Z to 12-29T17:54Z. P08 merges on 12-28T02:51Z, before the flow.
+
+### The two new owner groups
+
+- **R12-OWNER-NIGHT-MINIMUM** makes the night offset under the minimum a setting, with today's 0.5 K as default. There is no migration. It shares `config_flow.py` and the texts with the setup flow and M4; that is an order of files, not an edge. Cost on the closing date: none, at size S and at size M.
+- **R12-OWNER-ASSISTANT-GUIDE** has three parts. Part 1 is the weekly check of the sensors' history and the page of outcomes, without a model, and it is built alone and first. In part 2 the model turns the user's words into set-up answers. Part 3 tries values for price against comfort, only if the ten-house test and the time on a small computer hold.
+- **Its cost on the closing date:** none without a coordinator slot, as one pull request or as two; 36 h with a slot. The model prices the design at 10 h, as for the other hard owner designs. The ten-house test is not priced.
+- **One owner per question:** the fault that a refused choice is shown under its raw key stays with R12-CLASS-CLOSE-PRODUCT, which merges behind the guide.
+
+### Deviations recorded
+
+- R12-OWNER-SLOW-DEVICE-FALLBACK loses section 6 of its approved design (tiles and adviser) to R12-CLASS-CLOSE-PRODUCT part 2, one owner per question, tvofi's order of 25 December against overlapping work.
+- R12-ONE-ENGINE-CPU starts at P08's handoff.
+
+### The replay
+
+`python3 -I dev/audit/rounds/round12/plan/rev21_replay.py`, live roster 56d447324a, main 659aa761a9, start 2026-12-25T20:00Z, 20 slots. The model and its prices are those of `nodefer_replay.py`.
+
+| roster | cap 3 | cap 2 | half speed, cap 3 |
+|---|---|---|---|
+| Revision 20, on today's live roster | 01-04T02:10Z | 01-06T04:57Z | 01-13T06:21Z |
+| **this plan** | **01-04T20:54Z** | **01-07T03:29Z** | **01-14T19:49Z** |
+| Revision 20 with the learned settings as a row | 01-04T02:10Z | 01-06T04:57Z | 01-13T06:21Z |
+| Revision 20 with the design's part 0 | 01-04T16:16Z | 01-06T02:09Z | 01-14T10:31Z |
+| Revision 20 with a slot for the rest of the layered store | 01-04T16:06Z | 01-06T07:42Z | 01-14T10:13Z |
+| Revision 20 with the setup flow behind part 0 | 01-04T02:10Z | 01-05T11:12Z | 01-13T06:21Z |
+| Revision 20 with the night minimum | 01-04T02:10Z | 01-05T11:12Z | 01-13T06:21Z |
+| Revision 20 with the assistant guide | 01-04T02:10Z | 01-06T04:57Z | 01-13T06:21Z |
+| this plan, the learned settings take a slot | 01-05T11:11Z | 01-08T00:34Z | 01-16T00:21Z |
+| this plan, the assistant guide takes a slot | 01-06T08:57Z | 01-08T20:42Z | 01-17T19:55Z |
+| this plan without the night minimum | 01-05T07:27Z | 01-07T20:33Z | 01-15T16:56Z |
+| this plan, the design seats of the layered store and M8 already running | 01-05T07:27Z | 01-07T20:33Z | 01-15T16:56Z |
+
+- **Added alone, the picture in P17, the later start of the CPU row and the row for #4921 change no date** at cap 3, cap 2 or half speed.
+- **The last two rows are the model's noise, not a gain or a loss.** Less work, or an earlier start, cannot make the round longer; the queue hands out its slots in another order.
+- **Critical path now:** P08 > the layered store > the engine > TEXT-comments-production > CLASS-CLOSE-GOV > the stale documents > the cleanup. In Revision 20 it ran through pump control part 2, which now merges 42 minutes after the engine.
+- **What Revision 20 says the projection does not hold is still true.** New here: a fourth version of the layered design, a design of the assistant guide that is sent back, and tvofi's answers are not priced.
+
+### Open for tvofi
+
+The four points of Revision 20 stand. New, or changed:
+
+1. **Learned settings: may an edit restart the learning?** That changes what #86 decided for the heat loss of a house, and two checks of its regression test change with it. The plan proposes yes. It is needed before the seat starts, on 12-27T23:36Z in the projection.
+2. **The layered store asks five things** (section 10 of its design): whether a little more missed hot water in five cells is accepted for warmer rooms, whether "tank in tank" ships on an assumption that is not measured, whether a mixed store may cost about 6 % more, whether part 0 ships before the solver batch, and whether 5 to 10 % over the hand-made two tanks is accepted. Revision 3 may answer or change them, because the review asks for no worse row at all. Wait for its approval before you decide.
+3. **The pictures for P17** now also show the combi store as one tank.
+
+### For the orchestrator
+
+- **To apply:** `ROSTER-APPLY-r21.json` holds the 27 rows to add with their `after` lists, the `after` edges to add on rows that exist, the files to set and the carries to move. It includes what Revision 20 left to apply. Merged onto the live roster at 56d447324a it has no cycle and no unknown name.
+- **Stages** in the plan's rows are the plan's. Several removal groups have handed off or run since; set the stage from the refs.
+- **The live row of R12-OWNER-COMBI-LAYERED** keeps its brief and carries.
+- **#4921 and its follow-up:** the carry of R12-CLASS-CLOSE-GOV on #4921 edits files of that pull request, so it is built after the merge. The repair that lets the score read D2 is no longer blocked by the case it had moved: at 8e1e490c its commit says the case reads NULL again. No verdict on it was read here.
+- **Part 1 of R12-OWNER-STATELESS-DOCS** still needs a row of its own, as Revision 20 says.
+
+### Checks
+
+- **Control:** `rev21_replay.py --live df365ea651`, with every change of this revision switched off, gives Revision 20's three dates to the minute. `nodefer_replay.py` reads the rows this revision changes, so run on its own it no longer does; for Revision 20 run it at ec69b6c6ca. On today's live roster the same plan closes 17 minutes later, because the carries of the closing groups have grown.
+- `plan_audit.py objective-check --write` over a scratch commit of this directory on main 659aa761a9: OBJECTIVE PASS, output in `OBJECTIVE-CHECK.txt`. The plan's own record, which prices the stages of 24 December and a start at each merge, closes on 2027-01-08T16:13Z at coordinator cap 2 (`PROJECTION.json`) and on 2027-01-08T00:55Z at cap 3 (`PROJECTION-r11.json`).
+- `brief_lint.mjs` on the roster there: 0 errors.
 - No suite, `prepr` or mutation run: this branch holds plan files only.
