@@ -84,3 +84,5 @@
 01:33:18 harmless comment under tests/features_inputs.py: LIVES 47s
 01:33:18 crash only custom_components/heatpump_optimizer/slab_seed.py:128 BOOLOP under tests/features_inputs.py: homeassistant.exceptions.ConfigEntryNotReady: Error updating data; technical detail: 'NoneType' object is not subscriptable
 01:33:38 KILLED custom_components/heatpump_optimizer/zone_physics.py:129 CLAMP_DROP by tests/features_surface.py (87s): the lighter of the two tanks sets the draw's sub-steps, the wood tank too
+01:34:02 KILLED custom_components/heatpump_optimizer/zone_physics.py:220 CLAMP_DROP by tests/features_surface.py (88s): a room of 0.1 kWh/K twenty kelvin under the hottest flow takes 2 kW over an hour and refuses the rest
+01:34:30 crash only custom_components/heatpump_optimizer/zone_physics.py:276 GUARD_OFF under tests/features_surface.py: ValueError: operands could not be broadcast together with shapes (6,3) (6,2)

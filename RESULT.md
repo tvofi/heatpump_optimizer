@@ -7,7 +7,7 @@ state=partial
 written=20
 survivors=0
 
-46 site(s): 22 killed, 24 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 13 min on 4 workers.
+46 site(s): 23 killed, 23 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 14 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/flow_meter.py:254 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/ledger.py:230 GUARD_OFF -- killed by tests/guard_pins.py: R11-SEAM-cycle-reporting-p2 ab918806 zero-energy interval books no ledger line
@@ -29,6 +29,7 @@ pinned   custom_components/heatpump_optimizer/valve_store.py:1232 CMP_BOUND -- k
 pinned   custom_components/heatpump_optimizer/valve_store.py:1264 CLAMP_DROP -- killed by tests/features_surface.py: a second source tops every group's circuit up to its heat at the curve, store and source together
 pinned   custom_components/heatpump_optimizer/zone_groups.py:390 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/zone_physics.py:129 CLAMP_DROP -- killed by tests/features_surface.py: the lighter of the two tanks sets the draw's sub-steps, the wood tank too
+pinned   custom_components/heatpump_optimizer/zone_physics.py:220 CLAMP_DROP -- killed by tests/features_surface.py: a room of 0.1 kWh/K twenty kelvin under the hottest flow takes 2 kW over an hour and refuses the rest
 pinned   custom_components/heatpump_optimizer/zone_physics.py:227 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/zone_physics.py:373 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 OPEN custom_components/heatpump_optimizer/coordinator.py:9134 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
@@ -53,8 +54,7 @@ OPEN custom_components/heatpump_optimizer/valve_store.py:1262 GUARD_OFF -- table
 OPEN custom_components/heatpump_optimizer/zone_groups.py:464 CMP_BOUND -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': 'FloatingPointError AT THE MUTATED LINE, to be read: FloatingPointError: invalid value encountered in divide'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 OPEN custom_components/heatpump_optimizer/zone_physics.py:127 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/zone_physics.py:220 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
-OPEN custom_components/heatpump_optimizer/zone_physics.py:220 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
-OPEN custom_components/heatpump_optimizer/zone_physics.py:276 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
+OPEN custom_components/heatpump_optimizer/zone_physics.py:276 GUARD_OFF -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': 'ValueError: operands could not be broadcast together with shapes (6,3) (6,2)'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 
-still running: custom_components/heatpump_optimizer/zone_physics.py:220 CLAMP_DROP tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/zone_physics.py:220 CLAMP_DROP tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/zone_physics.py:276 GUARD_OFF tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/coordinator.py:9134 BOOLOP tests/features_actuation.py for 0 min
+still running: custom_components/heatpump_optimizer/zone_physics.py:220 CLAMP_DROP tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/coordinator.py:9134 BOOLOP tests/features_actuation.py for 1 min; custom_components/heatpump_optimizer/slot_drivers.py:47 CONST tests/features_actuation.py for 0 min; custom_components/heatpump_optimizer/slot_drivers.py:63 CMP_BOUND tests/features_actuation.py for 0 min
 VERDICT: INCOMPLETE
