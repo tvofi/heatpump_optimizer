@@ -1,11 +1,11 @@
 """Before and after, closed loop, at the product's 15 minutes: its solver against an own plant (one-minute steps, own emitters, own valve).
-env: BIAS (0) K the thermometers read wrong; DAYS (3); STARTS (0,.2,.4). To leave a rule out: NO_STORE_RULE, NO_COLD_RULE, NO_STATES (=1); COLD_UNDER (0.5) the cold limit, K under the minimum.
-limits.jsonl holds revision 4's runs at other limits. box.sh runs everything, one start per box. The rules tried and dropped (a range, a trial step, a question, two positions) are in this file at 2fd88b5e.
+env: BIAS (0) K the thermometers read wrong; DAYS (3); STARTS (0,.2,.4). To leave a rule out: NO_STORE_RULE, NO_COLD_RULE (=1); COLD_UNDER (0.5) the cold limit, K under the minimum.
+limits.jsonl holds revision 4's runs at other limits. box.sh runs everything, one start per box. The rules tried and dropped (a range, a trial step, a question, two positions at 2fd88b5e; the pump-on against the pump-off windows at 18e749c4) are in this file there.
 usage: rows.py <row> <today|evidence|let_in|forced|fixed=0.3> <start offset K>   one run, one json line on stdout
        rows.py all <file.jsonl> [row ...]                       every run still missing from the file, one process per core
        rows.py table <file.jsonl>                               the verdicts
 PYTHONPATH=tests/hastub:tests:custom_components:proto, OPENBLAS_NUM_THREADS=1. A 72 h run is 12 plans of 24 h.
-today = the pump's nameplate over 15 K. evidence = design.md section 3 with its guard and its stays. let_in = the guard, but not the stay. forced = neither (revision 2). fixed = one position throughout.
+today = the pump's nameplate over 15 K. evidence = design.md section 3 with its two conditions and its stays. let_in = the conditions, but not the stay. forced = neither (revision 2). fixed = one position throughout.
 A run whose evidence never moves is today's run to the bit (same plans, same plant): `all` then books it as both."""
 import json, os, subprocess, sys, dataclasses as dc
 from concurrent.futures import ThreadPoolExecutor
@@ -15,9 +15,8 @@ BIAS = float(os.environ.get("BIAS", "0"))  # K the rooms' thermometers read wron
 STARTS = tuple(map(float, os.environ.get("STARTS", "0,.2,.4").split(",")))  # K on the tank's first temperature
 KNOWN = ("rad", "floor")
 UNDER = float(os.environ.get("COLD_UNDER", "0.5"))  # K under the minimum (never over 20.0) at which a room is cold
-RULE = os.environ.get("NO_COLD_RULE") is None  # a window counts only while a floor behind the valve is cold
-STORE = os.environ.get("NO_STORE_RULE") is None  # a position rises only where the outlet follows the tank: elsewhere a warmer store reaches nobody
-STATES = os.environ.get("NO_STATES") is None  # the pump-on and the pump-off windows must agree
+COLD = os.environ.get("NO_COLD_RULE") is None  # it counts and moves only while a floor behind the valve is cold
+STORE = os.environ.get("NO_STORE_RULE") is None  # it rises only where the store is what holds the heat back
 # ua: true emitters upstairs and down, kW/K (radiators at 30 K, output as excess^1.3). kinds: upstairs, downstairs; a floor has its own slab
 M = dict(ua=(.09, .24), loss=(.10, .08), kw=5., cop=4., tank=500.)
 L = dict(ua=(.35, .35), loss=(.10, .08), kw=3., cop=3.5, tank=500.)
@@ -111,55 +110,42 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
     from start import first, with_ua, flow_target
 
     class Evidence:
-        """One number for the house, 0 (today's value) to 1 (the first value), each circuit between the two on a log scale.
-        Windows of one pump state each. The house moves only when both states have been seen and agree."""
+        """One number for the house, 0 (today's value) to 1 (the first value), each circuit between the two on a log scale. The house's own tank says where: the draw each position predicts against the draw measured.
+        It rises only where a truer figure can cure something: a floor is cold, and the store is what holds the heat back."""
         GRID = np.linspace(0, 1, 11)
-        def __init__(s, base, kind, guard, cold=20.):
-            s.cold = cold; s.p = base; s.two = base.two_zone_enabled; s.guard = guard
+        def __init__(s, base, kind, rules, cold=20.):
+            s.cold = cold; s.p = base; s.two = base.two_zone_enabled; s.rules = rules
             t = np.array(vs.two_zone_uas(base) if s.two else (0., vs.valve_ua(base)))
             f = np.array(first(base) if s.two else (0., first(base, kind)[0]))
             s.ua = np.array([[a ** (1 - g) * b ** g if a > 0 else 0. for a, b in zip(t, f)] for g in s.GRID])
-            s.ll = np.zeros((2, 11)); s.n = [0, 0]; s.i = 0; s.w = None; s.sum = np.zeros((2, 12)); s.why = "collecting"; s.moved = None; s.drawn = 2.5; s.last = []; s.follow = 0.; s.written = False; s.rule = guard; s.guard = guard and STATES
+            s.ll = np.zeros(11); s.n = 0; s.i = 0; s.w = None; s.why = "collecting"; s.moved = None; s.drawn = 2.5; s.day = []; s.follow = 0.; s.written = False
         def read(s, h, heat, tank, mix, up, slab_room):
             """Every 5 min: hour, the pump's heat (kW), tank, outlet, the two zones' thermometers (0.5 K steps)."""
-            p = s.p; on = int(heat > 0)
+            p = s.p
             if not hasattr(s, "S"): s.S = slab_room + 2.
             lift = np.array([max(0., mix - up) if s.two else 0., max(0., (tank if p.slab_fed_direct and s.two else mix) - s.S)])
-            cold = (min(up, slab_room) if s.two else slab_room) <= s.cold or not RULE
-            if cold: s.last = [x for x in s.last if x[0] > h - 24] + [(h, tank, mix)]
-            if s.rule and RULE and (min(up, slab_room) if s.two else slab_room) > s.cold:  # no room behind the valve is cold: a closing thermostat explains a small draw as well as weak emitters do
-                s.w = None
-                if s.i == 0 and not any(s.n): s.why = "no_cold_room"
             x = s.ua @ lift; q = x[s.i]; share = s.ua[s.i, 1] * lift[1] / q if q > 0 else 0.
             s.S += (share * s.drawn - p.slab_heat_transfer * (s.S - slab_room)) / p.slab_thermal_mass / 12
-            if s.w is None or (s.guard and s.w[4] != on): s.w = [h, tank, np.zeros(11), 0., on]; return
+            if s.rules and COLD and (min(up, slab_room) if s.two else slab_room) > s.cold:  # no floor is cold: nothing to cure
+                s.w = None; s.why = "no_cold_floor" if not s.n else s.why; return
+            s.day = [d for d in s.day if d[0] > h - 24] + [(h, tank, mix)]
+            if s.w is None: s.w = [h, tank, np.zeros(11), 0.]; return
             s.w[2] += x / 12; s.w[3] += heat / 12; el = h - s.w[0]; c = p.buffer_tank_volume * 1.163e-3
-            d = c * (s.w[1] - tank) - vs.buffer_loss_kw(p, tank) * el + s.w[3]; need = max(c, .5)
-            # a store that should have given its heat and did not is a reading too, or a standing pump would never be seen
-            if el >= (.49 if s.guard and not on else .99) and (d > need or s.guard and el >= 1.99 and s.w[2][s.i] > need):
-                k = on if s.guard else 0
-                s.ll[k] -= .5 * (d - s.w[2]) ** 2 / ((.1 + .3 * max(d, 0.)) ** 2 + (.25 * s.w[3]) ** 2); s.n[k] += 1; s.sum[k] += [d, *s.w[2]]; s.drawn = max(0., d / el); s.w = None
-                s.judge(h)
+            d = c * (s.w[1] - tank) - vs.buffer_loss_kw(p, tank) * el + s.w[3]
+            if el >= .99 and d > max(c, .5):
+                s.ll -= .5 * (d - s.w[2]) ** 2 / ((.1 + .3 * d) ** 2 + (.25 * s.w[3]) ** 2); s.n += 1; s.drawn = d / el; s.w = None; s.judge(h)
             elif el >= 6: s.w = None
-        def held_back(s):
-            """How far the outlet follows the tank, K per K, hour to hour over the last day (least squares through zero). Under a half the valve throttles, and a warmer store reaches nobody. Not asked where the plan itself sets the valve."""
-            q = {round(12 * h): (a, b) for h, a, b in s.last}; D = np.array([(q[k][0] - q[k - 12][0], q[k][1] - q[k - 12][1]) for k in q if k - 12 in q]).reshape(-1, 2)
+        def store_limits(s):
+            """The outlet follows the tank, hour to hour over the last day (least squares through zero, K per K): the valve stands open, so a warmer store reaches the rooms. Under a half it throttles or the water stands, and nothing the plan does to the store reaches anybody.
+            Where the plan itself sets the valve, it is the plan that holds the heat back."""
+            q = {round(12 * h): (a, b) for h, a, b in s.day}; D = np.array([(q[k][0] - q[k - 12][0], q[k][1] - q[k - 12][1]) for k in q if k - 12 in q]).reshape(-1, 2)
             s.follow = float((D[:, 0] * D[:, 1]).sum() / max(1e-9, (D[:, 0] ** 2).sum()))
-            return s.rule and STORE and not s.written and s.follow < .5
-        def move(s, j, h):
-            if j > s.i and s.held_back(): s.why = "store_not_the_limit"; return
-            s.i = j; s.moved = s.moved if s.moved is not None else h
+            return s.written or s.follow >= .5
         def judge(s, h):
-            best = s.ll.argmax(1); tot = s.ll.sum(0)
-            if not s.guard:
-                if s.n[0] >= 3 and tot.max() - tot[s.i] > 3: s.move(int(tot.argmax()), h)
-                return
-            if min(s.n) < 2: s.why = "one_state_seen"; return
-            j = int(best.min())  # the answer nearer today's value
-            fits = .5 < s.sum[0, 0] / max(.1, s.sum[0, 1 + j]) < 2.
-            if not fits or any(s.ll[k].max() - s.ll[k][j] > 3 for k in (0, 1)): s.why = "states_disagree"; return
-            s.why = "agreed"
-            if tot[j] - tot[s.i] > 3: s.move(j, h)
+            j = int(s.ll.argmax())
+            if s.n < 3 or s.ll[j] - s.ll[s.i] <= 3: return
+            if s.rules and STORE and j > s.i and not s.store_limits(): s.why = "store_not_the_limit"; return
+            s.i = j; s.why = "moved"; s.moved = s.moved if s.moved is not None else h
         def params(s):
             u = s.ua[s.i]; return s.p if s.i == 0 else with_ua(s.p, *(u if s.two else (u[1],)))
 
@@ -244,7 +230,7 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
         held = (6. * (up + lo - 42) + slabs + (.2326 * (hw - 52) if r.get("dhw") else 0.)) / float(m0.compute_cop(To)) + C * (Tb - 35) / float(m0.marginal_cop(To, "buffer", Tb))
         bill = cost - cheap * held
         return dict(row=name, variant=variant, start=offset, number=round(bill + comfort, 2), bill=round(bill, 2), under=round(under, 2), over=round(sum(max(0., max(x) - 23.) for x in track) / 4, 2), hottest=round(max(max(x) for x in track), 2), starts=int(starts),
-                    hot=round(hw_min, 1) if r.get("dhw") else None, position=ev.i / 10 if ev else 0., moved=moved, off=ev.n[0] if ev else 0, on=ev.n[1] if ev else 0, why=ev.why if ev else stays(r) or "today", follow=round(ev.follow, 2) if ev else None)
+                    hot=round(hw_min, 1) if r.get("dhw") else None, position=ev.i / 10 if ev else 0., moved=moved, windows=ev.n if ev else 0, why=ev.why if ev else stays(r) or "today", follow=round(ev.follow, 2) if ev else None)
 
 def table(path):
     R = {}
@@ -252,7 +238,7 @@ def table(path):
         d = json.loads(l); R.setdefault(d["row"], {}).setdefault(d["variant"], {})[d["start"]] = d
     rng = lambda v, k, f="{:.1f}": (lambda a: f.format(a[0]) if f.format(a[0]) == f.format(a[-1]) else f.format(a[0]) + " to " + f.format(a[-1]))(sorted(x[k] for x in v.values()))
     worse = 0
-    print("row | today | after | mean change | noise (today's spread) | verdict | under 20 C, Kh | over 23 C, Kh | starts | hot water | position | first move, h | windows off/on | reason")
+    print("row | today | after | mean change | noise (today's spread) | verdict | under 20 C, Kh | over 23 C, Kh | starts | hot water | position | first move, h | windows | reason")
     for name in ROWS:
         for var in ("evidence", "let_in", "forced"):
             v, t = R.get(name, {}).get(var), R.get(name, {}).get("today")
@@ -263,10 +249,10 @@ def table(path):
             pair = lambda k, f="{:.1f}": rng(t, k, f) + " -> " + rng(v, k, f)
             mv = [v[k]["moved"] for k in ks]
             print(f"{name}{'' if var == 'evidence' else ' LET IN' if var == 'let_in' else ' FORCED'} | {rng(t, 'number')} | {rng(v, 'number')} | {d:+.1f} | {noise:.1f} | {'same bits' if same else 'WORSE' if bad else 'better' if d < -noise else 'within noise'} | {pair('under')} | {pair('over')} | {pair('starts', '{:.0f}')}"
-                  f" | {pair('hot') if t[ks[0]]['hot'] else '-'} | {rng(v, 'position')} | {', '.join('-' if m is None else f'{m:.0f}' for m in mv)} | {rng(v, 'off', '{:.0f}')} / {rng(v, 'on', '{:.0f}')} | {', '.join(sorted({v[k]['why'] for k in ks}))}")
+                  f" | {pair('hot') if t[ks[0]]['hot'] else '-'} | {rng(v, 'position')} | {', '.join('-' if m is None else f'{m:.0f}' for m in mv)} | {rng(v, 'windows', '{:.0f}')} | {', '.join(sorted({v[k]['why'] for k in ks}))}")
     for n, v in R.items():
         for k in sorted(k for k in v if k.startswith("fixed")): print(f"{n} {k} | {v['today'][0.]['number']} -> {v[k][0.]['number']}")
-    print(f"rows judged with the design's guard and stays: {sum('evidence' in v for v in R.values())}, worse: {worse}")
+    print(f"rows judged with the design's two conditions and stays: {sum('evidence' in v for v in R.values())}, worse: {worse}")
 
 def every(path, only):
     have = {(d["row"], d["variant"], d["start"]): d for d in map(json.loads, open(path))} if os.path.exists(path) else {}
@@ -283,7 +269,7 @@ def every(path, only):
         if d and v == "evidence" and d["moved"] is None and (n, "today", o) not in have: book({**d, "variant": "today", "why": "today"})  # never moved: today's run
         one_run(n, "today", o)
     with ThreadPoolExecutor(os.cpu_count()) as ex: list(ex.map(go, [(n, o) for o in STARTS for n in only or ROWS]))
-    if not only:  # what the guard costs and saves, and what a position does by itself
+    if not only:  # what the two conditions cost and save, and what a position does by itself
         with ThreadPoolExecutor(os.cpu_count()) as ex: list(ex.map(lambda j: one_run(*j), [(n, "forced", o) for o in STARTS for n in ("measured", "measured_flow_write", "large_stop", "floor_rad_strong_stop", "one_rad_mid_heat_low")]
                                                                    + [(n, f"fixed={g}", 0.) for n in ("large", "large_fire") for g in (.1, .2, .3) if 0. in STARTS]))
 
