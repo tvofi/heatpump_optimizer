@@ -82,5 +82,7 @@ OPEN custom_components/heatpump_optimizer/thermal_model.py:956 BOOLOP -- table's
 OPEN custom_components/heatpump_optimizer/thermal_model.py:2363 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 30 
 OPEN custom_components/heatpump_optimizer/zone_solver.py:304 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 
-still running: custom_components/heatpump_optimizer/dhw_charges.py:414 GUARD_OFF tests/features_plan.py for 7 min; custom_components/heatpump_optimizer/dhw_charges.py:434 CMP_BOUND tests/features_plan.py for 2 min; base tests/features.py for 1 min; null tests/features.py for 0 min
+still running: custom_components/heatpump_optimizer/dhw_charges.py:414 GUARD_OFF tests/features_plan.py for 8 min; custom_components/heatpump_optimizer/dhw_charges.py:434 CMP_BOUND tests/features_plan.py for 2 min; base tests/features.py for 2 min; null tests/features.py for 1 min
+
+ENDED: the script was ended from outside
 VERDICT: INCOMPLETE
