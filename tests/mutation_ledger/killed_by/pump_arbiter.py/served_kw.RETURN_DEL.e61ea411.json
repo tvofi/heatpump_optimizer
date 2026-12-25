@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:served_kw RETURN_DEL e61ea411",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "    return split[0] + (split[1] if served else 0.0)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+}

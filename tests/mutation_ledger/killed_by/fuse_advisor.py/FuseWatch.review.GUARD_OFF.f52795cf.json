@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/fuse_advisor.py:FuseWatch.review GUARD_OFF f52795cf",
+  "killed_by": "tests/features_cycle.py",
+  "old": "        if fresh or not ask.may_solve():  # D9-s1-02",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # D9-s1-02`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=4."
+}

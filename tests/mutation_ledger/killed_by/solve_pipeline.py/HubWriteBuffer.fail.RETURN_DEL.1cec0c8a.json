@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/solve_pipeline.py:HubWriteBuffer.fail RETURN_DEL 1cec0c8a",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "        return self.failures",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+}
