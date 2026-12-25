@@ -11,3 +11,7 @@
 {"site": "custom_components/heatpump_optimizer/coordinator.py:5708 BOOLOP", "driver": "tests/features_actuation.py", "seconds": 146.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/coordinator.py:7813 GUARD_OFF", "driver": "tests/features_model.py", "seconds": 160.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/coordinator.py:5708 BOOLOP", "driver": "tests/finite_boundary.py", "seconds": 169.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/coordinator.py:5708 BOOLOP", "driver": "tests/config_flow_steps.py", "seconds": 44.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/coordinator.py:5708 BOOLOP", "driver": "tests/block_duty.py", "seconds": 16.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/coordinator.py:5708 BOOLOP", "driver": "tests/features_dhw.py", "seconds": 8.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_start.py:100 CMP_BOUND", "driver": "tests/features_plan.py", "seconds": 957.5, "verdict": "killed", "detail": "a dropped run is zero from the step served to its end, and a later run stays", "rc": 1, "failed": 1, "ended_early": true}
