@@ -97,3 +97,7 @@
 05:51:28 KILLED custom_components/heatpump_optimizer/zone_solver.py:359 RETURN_DEL by tests/typing_ruler.py (31s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 05:51:45 KILLED custom_components/heatpump_optimizer/zone_solver.py:374 RETURN_DEL by tests/typing_ruler.py (32s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 05:51:47 KILLED custom_components/heatpump_optimizer/zone_solver.py:394 RETURN_DEL by tests/typing_ruler.py (31s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+05:54:26 harmless comment under tests/features_inputs.py: LIVES 65s
+05:54:26 KILLED custom_components/heatpump_optimizer/drift.py:108 CMP_BOUND by tests/features_inputs.py (64s): null: a stamp in the past, at the clock, or absent is kept
+05:54:26 crash only custom_components/heatpump_optimizer/entry_config.py:186 BOOLOP under tests/features_inputs.py: TypeError: heatpump_optimizer.entry_config.EntryConfig() got multiple values for keyword argument 'raw'
+05:54:26 KILLED custom_components/heatpump_optimizer/external_heat.py:185 CMP_BOUND by tests/features_inputs.py (62s): pump_idle: a meter at the idle draw is off and above it on, then the frequency class, then a commanded draw is on; nothing measured and nothing commanded is unk
