@@ -4,7 +4,7 @@ features_plan rc=0 seconds=883
 features_surface rc=0 seconds=97
 features_actuation rc=0 seconds=89
 features_inputs rc=0 seconds=41
-features_cycle NOT-RUN-YET
+features_cycle rc=0 seconds=1
 ## features_plan last 40 lines
     | 
     | -- R12-SEAM-plant-shape-F: the solved plan, its repair and the published store stop at the pump's outlet
@@ -169,4 +169,45 @@ features_cycle NOT-RUN-YET
     |   ok   a version told once is told again after a read that landed; null: not while it stands
     | 
     | ALL 289 FEATURE CHECKS (inputs) PASSED
+## features_cycle last 40 lines
+    |   ok   #4398: a cycle runs the hand-back exactly once, from its actuation where that ran and from the finally where the plan overlay raised before it
+    |   ok   #4398: the hand-back answers True on a stale plan, which is what stops _apply_action writing it; null control: False on a fresh one
+    |   ok   #4398 with #4548: a failing cycle hands back, then follows the disinfection, both with its refresh handle still set, and clears it before take_trailing
+    | 
+    | -- #4492: an unavailable weather entity at the first fetch fabricates nothing
+    | Error fetching weather forecast: Service call requested response data but did not match any entities. Plans continue on the last forecast, marked stale.
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    |   ok   an unavailable weather entity at the first fetch fabricates nothing: the solve plans on the measured outdoor temperature, marked stale (#4492)
+    | Error fetching weather forecast: Service call requested response data but did not match any entities. Plans continue on the last forecast, marked stale.
+    |   ok   null control: an entity with a temperature still fabricates its constant trajectory under the same refusal, stale from birth (#4492)
+    | 
+    | -- #4446: no-forecast solar sensor supplies only step 0, never night steps
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    |   ok   without a forecast, the pyranometer fills step 0 only and later steps carry 0.0 (#4446)
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    |   ok   null controls: forecast present keeps forecast solar and unset sensor stays 0.0 (#4446)
+    | 
+    | -- R12: the coordinator books what each stretch cost
+    |   ok   spot, fee and total cost follow the price step
+    |   ok   a month boundary books each month its own kWh and price, the closed receipt holding its part
+    |   ok   a price known at capture is what the interval pays, whatever is quoted at settlement
+    |   ok   null control: the same interval without a price at capture pays that quote
+    |   ok   a price unpublished at capture is read at settlement
+    |   ok   an interval still unpriced takes its kWh and no cost
+    |   ok   null control: no PV and a constant price book bit for bit what one price does
+    | 
+    | -- R12: each quarter is covered by its own surplus, never by their average
+    |   ok   one hour over surpluses 0, 1, 2, 3 kW books what its four quarters book
+    |   ok   a quarter the sun covers whole buys nothing and books no grid fee; half covered it pays the fee on the other half
+    | 
+    | -- R12: the operation score grades when the pump ran, never what the sun covered
+    |   ok   a constant draw scores 0, with and without solar cover
+    |   ok   a draw moved to the cheap half scores the same with and without solar cover
+    | 
+    | -- D3-s1-02: the fuse guard's wiring into the scheduled solve
+    |   ok   D3-s1-02: a house drawing more than the fuse leaves the pump 0 kW, never a negative ceiling
+    |   ok   D3-s1-02: a house below the fuse leaves the pump the rest, 5.06 less 2 kW
+    |   ok   D3-s1-02: with the guard off the same fuse and house set no ceiling
+    | 
+    | ALL 48 FEATURE CHECKS (CYCLE SEAM) PASSED
 VERDICT: INCOMPLETE
