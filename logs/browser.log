@@ -1,0 +1,23 @@
+
+added 2 packages, and audited 3 packages in 398ms
+
+found 0 vulnerabilities
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+    at <repo>/tests/card_browser.mjs:2929:32 {
+  log: [],
+  name: 'Error'
+}
+
+Node.js v22.24.0
