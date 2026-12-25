@@ -4,7 +4,7 @@ VERDICT: INCOMPLETE
 
 head=c93f434dcd28eb1648255c480ecb4f4058f163a7
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
-ran=75 planned=147
+ran=76 planned=147
 
 ## Commands (name rc seconds)
 class_ratchet rc=0 seconds=66
@@ -82,7 +82,7 @@ st067-Show-the-failure-log-reader-refusing-its rc=0 seconds=1
 st068-Show-the-features-block-refusing-its-own rc=0 seconds=0
 st069-Show-the-mutant-driver-killing-sparing-a rc=0 seconds=34
 st070-Show-the-handoff-push-refusing-its-own-f rc=0 seconds=2
-st071-Show-the-handover-prompt-refusing-its-ow NOT RUN
+st071-Show-the-handover-prompt-refusing-its-ow rc=0 seconds=0
 st072-Show-the-PR-merger-refusing-its-own-fixt NOT RUN
 st073-Show-the-moved-path-reader-refusing-its NOT RUN
 st074-Show-the-plan-table-refusing-its-own-fix NOT RUN
