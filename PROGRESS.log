@@ -4,3 +4,4 @@
 1798203952 CKPT checkout at head 631e2c4d done; installing deps snapshot 7602d1fd9548
 1798203990 CKPT deps installed (libturbojpeg via libturbojpeg pkg; docker daemon absent -> venv path); launching nightly_ha 2026.12.3 detached snapshot 85c0a7fae4a2
 1798203997 HB waits for done-nightly
+1798204007 HB waits for done-prep
