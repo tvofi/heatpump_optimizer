@@ -158,13 +158,14 @@ def plan_views(
         kept = list(values[:n]) if values else []
         return kept + [fill] * (n - len(kept))
 
+    stamps = [ts.isoformat() for ts in timestamps]
     known = [bool(v) for v in padded(result.price_known, True)]
     space_reasons, dhw_reasons, surplus = padded(result.space_reasons), padded(result.dhw_reasons), padded(result.pv_surplus)
     space_heat, dhw_heat = [heat_price.heat_prices(result.prices, cops(result, params, partload_factor), n, cooling)
                             for cops in (heat_price.space_heat_cops, heat_price.dhw_heat_cops)]
     space_forecast: list[SpaceForecastStep] = [
         {
-            "t": timestamps[i].isoformat(),
+            "t": stamps[i],
             "price": prices[i],
             # Marks where the plan rests on the learned diurnal prior
             # rather than on published market data.
@@ -183,7 +184,7 @@ def plan_views(
     ]
     dhw_forecast: list[DhwForecastStep] = [
         {
-            "t": timestamps[i].isoformat(),
+            "t": stamps[i],
             "price": prices[i],
             "price_known": known[i],
             "outdoor": outdoor[i],
@@ -235,7 +236,7 @@ def solved_payload(
     ``two_zone_enabled`` (R11-LATE-P2-ZONE-GATE).
     """
     views = plan_views(result, active=active, params=params, dt_hours=dt_hours, dhw_accuracy=dhw_accuracy, source_field=source_field, cooling=cooling)
-    n_steps = len(result.timestamps)
+    n_steps, stamps = len(result.timestamps), [ts.isoformat() for ts in result.timestamps]
     zones = result.zone_trajectories(params.two_zone_enabled)
     upper_temps = zones[0][1:] if zones is not None else [None] * n_steps
     lower_temps = zones[1][1:] if zones is not None else [None] * n_steps
@@ -243,12 +244,12 @@ def solved_payload(
     dhw_schedule: list[DhwScheduleStep] = []
     if result.dhw_power_schedule:
         for ts, dp, dt_val in zip(
-            result.timestamps,
+            stamps,
             result.dhw_power_schedule,
             result.dhw_temp_trajectory[1:] if result.dhw_temp_trajectory else [0.0] * len(result.timestamps),
         ):
             dhw_schedule.append({
-                "time": ts.isoformat(),
+                "time": ts,
                 "dhw_power": round(dp, 2),
                 "dhw_temp": round(dt_val, 1),
             })
@@ -278,7 +279,7 @@ def solved_payload(
         "dhw_plan": views["dhw_plan"],
         "schedule": [
             {
-                "time": ts.isoformat(),
+                "time": ts,
                 "power": p,
                 "dhw_power": result.dhw_power_schedule[idx] if result.dhw_power_schedule and idx < len(result.dhw_power_schedule) else 0.0,
                 "setpoint": s,
@@ -295,7 +296,7 @@ def solved_payload(
                 "heat_pump_on": plan_step_runs(result, idx),
             }
             for idx, (ts, p, s, pr, rt, ut, lt, sg) in enumerate(zip(
-                result.timestamps,
+                stamps,
                 result.power_schedule,
                 result.optimal_setpoints,
                 result.prices,
