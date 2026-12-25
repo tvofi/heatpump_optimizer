@@ -44,3 +44,4 @@
 1798159109 HB alive
 1798159133 CKPT three improved structure rows recorded here so the packet passes; if batch D records them too, re-measure after the merge (the driver adds both deltas) snapshot 21a06bf12e6a
 1798159750 INBOX acked through 5
+1798159760 HB alive
