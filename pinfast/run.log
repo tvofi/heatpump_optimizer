@@ -113,3 +113,6 @@
 08:07:12 KILLED custom_components/heatpump_optimizer/off_restore.py:271 GUARD_OFF by tests/features_actuation.py (103s): the circulation restore returns each pump to the state it read before the first write (a pump the user had off stays off); a legacy baseline-less record still r
 08:07:23 KILLED custom_components/heatpump_optimizer/off_restore.py:462 GUARD_OFF by tests/features_actuation.py (105s): D16-s3-03: a circulation pump whose entity was cleared from the settings is returned to its prior state, and commanded afresh once configured again
 08:07:42 KILLED custom_components/heatpump_optimizer/sysid.py:410 CLAMP_DROP by tests/features_actuation.py (103s): the sweep's comfort bound, both sides: on the leaky house at -5 degC five levels at the band top fit 0.8 K but five with no heat do not, so four run (r12's zero
+08:09:41 harmless comment under tests/features_surface.py: LIVES 110s
+08:09:41 KILLED custom_components/heatpump_optimizer/fabric_learning.py:167 GUARD_OFF by tests/features_surface.py (101s): two floors stated as two groups that report calling learn the lower floor's own ratio to 0.06, off by 1.15 and right
+08:09:41 KILLED custom_components/heatpump_optimizer/fabric_learning.py:598 GUARD_OFF by tests/features_surface.py (115s): fabric: the re-anchor is None below its gate, zeroes evidence a later basis voids, and resets with the count

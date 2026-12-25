@@ -89,6 +89,16 @@
     "old": "        if self.measured_power_kw is not None:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=10."
   },
+  "custom_components/heatpump_optimizer/fabric_learning.py:house_loss_terms GUARD_OFF 514d0ec2": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if params.nzone_active:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/fabric_learning.py:reanchor_zones GUARD_OFF df5223b5": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if scale_reset:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/heat_curve.py:_write_persistent_target GUARD_OFF 487e1420": {
     "killed_by": "tests/features_actuation.py",
     "old": "        if not await _saved_ahead(hass, entry, state, prior, still):",
