@@ -4,7 +4,7 @@ doc_claims rc=0 seconds=405
 structure rc=0 seconds=185
 harness_headers rc=0 seconds=210
 env_drift rc=0 seconds=127
-golden ABSENT-OR-NOT-RUN
+golden rc=0 seconds=341
 card ABSENT-OR-NOT-RUN
 card_drift ABSENT-OR-NOT-RUN
 arch_score_head ABSENT-OR-NOT-RUN
