@@ -1,4 +1,4 @@
-VERDICT: INCOMPLETE
+VERDICT: FAIL
 head=9a52198ad6fd68dbfe49eabdbe04ffbf050d1048
 target=ciproxy-batchd-9a52198a-suites-a (batch D, feature suites A)
 main=771c3df73733c612609bb6238f1ded5aebdfcc47
@@ -10,6 +10,7 @@ features.py rc=1 seconds=875
 features_plan.py rc=0 seconds=971
 features_dhw.py rc=0 seconds=96
 features_actuation.py rc=0 seconds=82
+features_inputs.py rc=0 seconds=61
 
 ## FAIL lines and failing output
     | features.py: 107:Traceback (most recent call last):
