@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._maybe_run_fuse_advisor CLAMP_DROP 55f1afa3",
+  "killed_by": "tests/features_plan.py",
+  "old": "        cap_kw = turn.pin(\"cap_kw\", lambda: max(0.0, candidate_kw - float(self._baseline_house_load(1)[0])))",
+  "reason": "Recorded by the R12-CLASS-CLOSE-PRODUCT part 2 fixer (tests/features_plan.py, its header and the R12-CLASS-CLOSE-PRODUCT section, to the first red): CLAMP_DROP (`cap_kw = turn.pin(\"cap_kw\", lambda: (0.0))`) took it from rc=0 to rc=1."
+}

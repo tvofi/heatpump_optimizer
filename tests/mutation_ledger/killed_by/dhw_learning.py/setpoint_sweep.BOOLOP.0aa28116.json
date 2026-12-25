@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_learning.py:setpoint_sweep BOOLOP 0aa28116",
+  "killed_by": "tests/features_model.py",
+  "old": "    if best is None and candidates:",
+  "reason": "Recorded by the R12-CLASS-CLOSE-PRODUCT part 2 fixer (tests/features_model.py, its header and the setpoint sweep section): BOOLOP (`if best is None or candidates:`) took it from rc=0 to rc=1."
+}

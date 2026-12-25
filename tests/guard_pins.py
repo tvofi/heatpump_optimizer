@@ -2172,7 +2172,8 @@ def _crp_sweep(dmin=None, flat_kw=None):
     if flat_kw is None:
         out = coord._dhw_setpoint_sweep(None)
     else:
-        with mock.patch.object(_crp_mod(), "power_for_heat_kw",
+        from heatpump_optimizer import dhw_learning
+        with mock.patch.object(dhw_learning, "power_for_heat_kw",
                                lambda *a, **k: flat_kw):
             out = coord._dhw_setpoint_sweep(1.0)
     return (out["recommended_setpoint"],
@@ -2358,13 +2359,13 @@ def _crp_fuse_answer(breach, base=None, sim=None):
 
 def _crp_pin_ceee2440():
     """A failed what-if on a fresh advisor records the error; on an advisor
-    that holds a verdict it keeps the verdict."""
+    that holds a verdict it keeps the verdict beside it."""
     fresh, n = _crp_fuse({"error": "solver_failed"})
     verdict = {"month": "2026-06", "candidate_kw": 13.8, "feasible": True}
     kept, _ = _crp_fuse({"error": "x"}, prior=verdict)
     return (n == 1 and fresh.get("error") == "solver_failed"
             and fresh.get("month") == "2026-07" and "candidate_fuse_a" in fresh
-            and kept == verdict)
+            and kept == {**verdict, "error": "x"})
 
 
 def _crp_pin_341d807c():

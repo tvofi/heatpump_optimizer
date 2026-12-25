@@ -11309,5 +11309,38 @@ R.check("D6-s1-88, driven: the last command of every experiment kind stands half
 _xi_30 = _xi_live(30, "finish")
 R.check("... null control, at 30 min nothing shortens", _xi_30[0] == {30.0} and _xi_30[1] == 0 and _xi_30[4] == 30.0, f"{_xi_30}")
 
+R.section("The setpoint sweep, on its own (#9)")
+
+from types import SimpleNamespace as _sp_ns  # noqa: E402
+
+from heatpump_optimizer.dhw_learning import setpoint_sweep as _sp_sweep  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalParameters as _SpParams  # noqa: E402
+
+
+def _sp(p90, dmin=45.0, cop=3.0):
+    """The sweep over two demand windows whose learned heavy draws are ``p90``, None where nothing is learned."""
+    params = _SpParams(dhw_tank_volume=200.0, dhw_min_temp=dmin, dhw_setpoint=55.0, dhw_windows=[(6.0, 9.0), (18.0, 22.0)])
+    learned = iter(p90)
+    return _sp_sweep(_sp_ns(marginal_cop=lambda *_a: cop), params, 0.0, 1.0, lambda _label: next(learned)), params
+
+
+_sp_rows = {"none": _sp((0.0, 0.0)), "first": _sp((2.0, 0.5)), "second": _sp((0.5, 2.0)), "profile": _sp((None, 0.0)), "huge": _sp((99.0, 0.0))}
+_sp_c = _sp_rows["none"][1].dhw_store.capacity_kwh_per_c
+_sp_edge = _sp((_sp_c * (50.0 - 45.0), 0.0))[0]
+R.check("the heaviest window sizes the tank: the larger learned draw, whichever window has it, else the profile's own",
+        _sp_rows["first"][0]["heaviest_window_kwh"] == _sp_rows["second"][0]["heaviest_window_kwh"] == 2.0
+        and _sp_rows["profile"][0]["heaviest_window_kwh"] > 0.1, str({k: v[0]["heaviest_window_kwh"] for k, v in _sp_rows.items()}))
+R.check("a candidate that holds exactly the heaviest window covers it, a colder one does not; the cheapest that covers is recommended",
+        [c["meets_heaviest_window"] for c in _sp_edge["candidates"]] == [False] + [True] * 6 and _sp_edge["recommended_setpoint"] == 50
+        and _sp_edge["covers_heaviest_window"], str(_sp_edge))
+R.check("a tank too small at any setpoint is told the hottest, and that it does not cover",
+        _sp_rows["huge"][0]["recommended_setpoint"] == 60 and _sp_rows["huge"][0]["covers_heaviest_window"] is False, str(_sp_rows["huge"][0]))
+_sp_cold, _sp_floor = _sp((0.0, 0.0), dmin=55.0)[0]["candidates"], [c["cost_per_day"] for c in _sp((0.0, 0.0), cop=0.1)[0]["candidates"]]
+R.check("a candidate below the tank minimum still meets an empty window, and a COP under 0.5 is priced at 0.5",
+        all(c["meets_heaviest_window"] for c in _sp_cold) and _sp_floor == [c["cost_per_day"] for c in _sp((0.0, 0.0), cop=0.5)[0]["candidates"]],
+        f"{_sp_cold} {_sp_floor}")
+_sp_warm = [c["cost_per_day"] for c in _sp((0.0, 0.0), dmin=-30.0)[0]["candidates"]]
+R.check("a store colder on average than its room loses no standby heat, and gains none", len(set(_sp_warm)) == 1, str(_sp_warm))
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
 

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/whatif.py:fuse_advice CLAMP_DROP dba0cfd2",
+  "killed_by": "tests/features_plan.py",
+  "old": "        breach = max(0.0, min(breach, float(base_cold) - float(sim_cold)))",
+  "reason": "Recorded by the R12-CLASS-CLOSE-PRODUCT part 2 fixer (tests/features_plan.py, its header and the R12-CLASS-CLOSE-PRODUCT section, to the first red): CLAMP_DROP (`breach = max(0.0, (breach))`) took it from rc=0 to rc=1."
+}
