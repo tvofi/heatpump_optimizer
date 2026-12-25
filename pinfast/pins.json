@@ -24,6 +24,11 @@
     "old": "    if gap_minutes <= limit_min:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if gap_minutes < limit_min:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/dhw_charges.py:beside_series RETURN_DEL f9c029c4": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return np.pad(drawn, (0, n_steps - drawn.size))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/dhw_charges.py:refill_premium CLAMP_DROP ca390423": {
     "killed_by": "tests/guard_pins.py",
     "old": "        lo = max(0, j - window)",
@@ -33,6 +38,11 @@
     "killed_by": "tests/guard_pins.py",
     "old": "        if local.any():",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/dhw_charges.py:walk_beside RETURN_DEL 3430d8d3": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return {} if beside_kw is None else {\"beside_kw\": beside_kw}",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_min_cost CLAMP_DROP be8fedad": {
     "killed_by": "tests/guard_pins.py",
@@ -48,6 +58,16 @@
     "killed_by": "tests/open_meteo.py",
     "old": "        if value is None or value < 0.0 or value > max_value:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/open_meteo.py from rc=0 failed=0 to rc=1 failed=4."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_served_space.around RETURN_DEL c35022f5": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return np.asarray(run.x, dtype=float)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/valve_store.py:wood_coupled RETURN_DEL 382eb0db": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return p is not None and p.two_tank_modelled and tanks_coupled(p)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/zone_learning.py:fold_splits GUARD_OFF 89e8073c": {
     "killed_by": "tests/guard_pins.py",

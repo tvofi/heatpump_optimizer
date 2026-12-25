@@ -70,3 +70,8 @@
 01:27:44 KILLED custom_components/heatpump_optimizer/zone_learning.py:72 GUARD_OFF by tests/guard_pins.py (15s): R11-MUTPIN-coordinator 16fff8db a NaN lower-floor residual is not oversized
 01:28:15 KILLED custom_components/heatpump_optimizer/dhw_charges.py:133 CLAMP_DROP by tests/guard_pins.py (13s): R11-D3-PINS-solver b1074e70 refill window is local
 01:28:26 KILLED custom_components/heatpump_optimizer/dhw_charges.py:136 GUARD_OFF by tests/guard_pins.py (15s): R11-D3-PINS-solver a1bf87cc refill window spans 6 h
+01:29:19 harmless comment under tests/typing_ruler.py: LIVES 30s
+01:29:19 KILLED custom_components/heatpump_optimizer/dhw_charges.py:102 RETURN_DEL by tests/typing_ruler.py (29s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+01:29:19 KILLED custom_components/heatpump_optimizer/dhw_charges.py:107 RETURN_DEL by tests/typing_ruler.py (30s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+01:29:19 KILLED custom_components/heatpump_optimizer/optimizer.py:749 RETURN_DEL by tests/typing_ruler.py (30s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+01:29:20 KILLED custom_components/heatpump_optimizer/valve_store.py:158 RETURN_DEL by tests/typing_ruler.py (28s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
