@@ -39,3 +39,4 @@
 1798179147 CKPT ran tests/finite_boundary.py rc=0 snapshot 8b5069ebc751
 1798179560 HB alive
 1798179570 CKPT ran tests/golden.py rc=0 snapshot c646cb437ef2
+1798179596 CKPT ran tests/guard_pins.py rc=0 snapshot b16ea4451ec4
