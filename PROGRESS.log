@@ -18,3 +18,4 @@
 1798192469 HB alive
 1798192957 INBOX acked through 1
 1798192962 DONE STOPPED: Batch D1 moved to its final head: this box is not needed. Publish what you have and end.
+1798193047 DONE batch D1: job 1 published (FAIL, closure check); job 2 stopped, INCOMPLETE
