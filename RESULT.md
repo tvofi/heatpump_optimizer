@@ -19,6 +19,7 @@ pool: run.sh default order, 47 invocations less tests/entities.py and tests/stre
   features rc=0 seconds=1142
   features_plan rc=1 seconds=738
   features_surface rc=0 seconds=85
+  features_inputs rc=0 seconds=52
 
 == FAIL lines (each with the 3 lines after it)
 
