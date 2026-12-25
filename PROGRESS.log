@@ -6,3 +6,4 @@
 1798228239 HB waits for done-cnt-head
 1798228517 HB waits for done-cnt-head
 1798228700 HB alive
+1798228721 CKPT counts: nfev 30560 -> 35272, only solves with other min_temp_floors; suspect ad0fd1c257 snapshot 16c9ed9aa44e
