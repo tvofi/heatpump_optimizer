@@ -2,3 +2,4 @@
 1798210040 CKPT setup started: fetching main and handoff-wip ref snapshot a5316790bf38
 1798210176 HB waits for done-setup
 1798210233 CKPT five feature scripts started detached; result ref ciproxy/d1m-plan after each snapshot 4d11fa65f523
+1798210241 HB waits for done-d1m
