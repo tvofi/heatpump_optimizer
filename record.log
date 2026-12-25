@@ -1,0 +1,13 @@
+OK       0.0s launch
+OK     666.5s policy-lint-mutants
+OK      24.1s field-coverage
+OK     114.9s app-push
+OK       0.1s dependabot-merge-decision
+OK      12.5s app-verdict-poster
+OK      38.7s regret-oracle
+OK    1142.8s self-tests-outside-seat
+OK       9.0s review-packet
+OK     292.3s merge-train
+OK       0.1s head-readiness
+OK       0.0s unread
+selftest_scope: recorded 10 step(s) into <host-path> 0 failed [], 0 broken trace(s)
