@@ -88,6 +88,7 @@ RETIRED = [
  ("M6 capacity extrapolated", "capacity is in neither column since #2492"),
 ]
 
+mutant_guard.select(['M0', *(m[0].split()[0] for m in M + RETIRED)], sys.argv[2:])
 mutant_guard.arm([f'custom_components/heatpump_optimizer/{f}' for f in sorted({'ledger.py', *(m[1] for m in M)})], root=ROOT)
 only = sys.argv[2:]
 for name, f, old, new in [("M0 unmutated", "ledger.py", "", "")] + M:

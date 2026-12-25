@@ -74,6 +74,10 @@ Plants:
 """
 import subprocess
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "dev" / "audit" / "harnesses"))
+import mutant_guard  # noqa: E402 -- restores on a kill and refuses a leftover mutant
 
 SRC = "tools/audit/seat/roster_sync.py"
 CA = "tools/audit/carry_audit.py"
@@ -215,7 +219,9 @@ def main():
     if args == ["--null"]:
         run("NULL_no_plant", [])
         return
-    for name in args or list(PLANTS):
+    chosen = mutant_guard.select(PLANTS, args)
+    mutant_guard.arm(sorted({e[0] for edits in PLANTS.values() for e in edits}), root=Path.cwd())
+    for name in chosen:
         run(name, PLANTS[name])
     left = subprocess.run(["git", "status", "--short", "--", SRC, CA],
                           capture_output=True, text=True).stdout

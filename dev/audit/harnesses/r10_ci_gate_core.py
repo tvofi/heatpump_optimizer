@@ -74,6 +74,8 @@ PRELUDE = GATE.parent / "prelude.py"
 sys.path.insert(0, str(GATE.parent))
 import gate as port  # noqa: E402
 import prelude  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import mutant_guard  # noqa: E402 -- restores on a kill and refuses a leftover mutant
 
 B3_NAMES = tuple(f"tests / {n}" for n in port.PUSH_ONLY["tests"])
 U5B_NAMES = ("tests / arch-instrument",)
@@ -243,6 +245,7 @@ def mutants_arm() -> int:
     if subprocess.run(["git", "diff", "--quiet", "--", str(GATE), str(PRELUDE)], cwd=ROOT).returncode:
         print("mutants: gate.py or prelude.py has uncommitted edits; the restore would erase them")
         return 2
+    mutant_guard.arm([GATE, PRELUDE], root=ROOT)
 
     def verdicts() -> tuple[int, int, list[str]]:
         p = subprocess.run([sys.executable, "-I", str(GATE), "--self-test"], capture_output=True, text=True)
@@ -285,6 +288,7 @@ def main(argv: list[str]) -> int:
     if arm == "b3":
         return b3_arm(opts)
     if arm == "mutants":
+        mutant_guard.select([], opts)  # this arm runs every mutant and takes no name
         return mutants_arm()
     print(__doc__.strip().splitlines()[2:7], file=sys.stderr)
     return 2

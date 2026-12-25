@@ -21,6 +21,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import mutant_guard  # noqa: E402 -- restores on a kill and refuses a leftover mutant
+
 P = "custom_components/heatpump_optimizer/"
 SCE = "# --- R10-START-COUNTER-EDGES: the start counter fed from running-signal edges"
 DS = "from heatpump_optimizer import duty_switch as _ds_mod"
@@ -92,6 +95,7 @@ def run(pre: str, marker: str, end: str | None = None) -> tuple[list[str], bool]
 
 
 def main() -> int:
+    mutant_guard.arm(sorted({P + m[1] for m in M}), root=pathlib.Path.cwd())
     with tempfile.TemporaryDirectory() as tmp:
         blocks = [(prelude(tmp, SCE, None), SCE, None), (prelude(tmp, DS, DS_END), DS, DS_END)]
         base = [run(*b) for b in blocks]

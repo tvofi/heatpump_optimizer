@@ -117,6 +117,10 @@ node's default old space (`run()` records the measurement).
 """
 import subprocess
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "dev" / "audit" / "harnesses"))
+import mutant_guard  # noqa: E402 -- restores on a kill and refuses a leftover mutant
 
 CARD = "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
 TEST = "tests/card.mjs"
@@ -683,7 +687,9 @@ def main():
     if args == ["--null"]:
         run("NULL_no_plant", [])
         return
-    for name in args or list(PLANTS):
+    chosen = mutant_guard.select(PLANTS, args)
+    mutant_guard.arm(sorted({e[0] for edits in PLANTS.values() for e in edits}), root=Path.cwd())
+    for name in chosen:
         run(name, PLANTS[name])
     left = subprocess.run(["git", "status", "--short", "--", CARD, TEST], capture_output=True, text=True).stdout
     print("restored" if not left.strip() else "NOT RESTORED:\n" + left)

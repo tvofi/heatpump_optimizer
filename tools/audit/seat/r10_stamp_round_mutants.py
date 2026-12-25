@@ -36,6 +36,8 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "dev" / "audit" / "harnesses"))
+import mutant_guard  # noqa: E402 -- restores on a kill and refuses a leftover mutant
 TARGET = "tools/release/stamp.py"
 
 PLANTS = {
@@ -132,11 +134,8 @@ def main(argv):
         return 2
     if argv[:1] == ["--null"]:
         return null(argv[1] if len(argv) > 1 else None)
-    names = argv or list(PLANTS)
-    unknown = [n for n in names if n not in PLANTS]
-    if unknown:
-        print(f"refused: unknown plant(s) {unknown}; known: {list(PLANTS)}")
-        return 2
+    names = mutant_guard.select(PLANTS, argv)
+    mutant_guard.arm([TARGET], root=ROOT)
     original = path.read_bytes()
     survivors = []
     try:

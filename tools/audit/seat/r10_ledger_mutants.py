@@ -27,6 +27,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "dev" / "audit" / "harnesses"))
+import mutant_guard  # noqa: E402 -- restores on a kill and refuses a leftover mutant
 BUS = "tools/audit/seat/bus.sh"
 LEDGER, RELAY, TICK, OPENER = ("tools/audit/seat/ledger.py", "tools/audit/seat/cloud_relay.sh",
                                "tools/audit/seat/orchestrator_tick.py", "tools/audit/seat/open_pr.sh")
@@ -180,11 +182,8 @@ def main(argv):
         for owner in sorted(set(OWNER.values())):
             report(f"null:{owner}", *target_self_test(owner))
         return 0
-    names = argv or list(PLANTS)
-    unknown = [n for n in names if n not in PLANTS]
-    if unknown:
-        print(f"unknown plant(s): {unknown}", file=sys.stderr)
-        return 2
+    names = mutant_guard.select(PLANTS, argv)
+    mutant_guard.arm(targets, root=ROOT)
     survivors = []
     for name in names:
         target, old, new = PLANTS[name]

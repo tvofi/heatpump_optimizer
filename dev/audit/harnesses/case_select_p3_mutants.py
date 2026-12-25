@@ -21,6 +21,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import mutant_guard  # noqa: E402 -- restores on a kill and refuses a leftover mutant
+
 CS = "tests/case_select.py"
 DC = "tests/derive_closures.sh"
 CL = "tests/closure.py"
@@ -99,10 +102,12 @@ def run(runner: str) -> tuple[int, list[str]]:
 
 def main(argv: list[str]) -> int:
     only = argv[argv.index("--only") + 1] if "--only" in argv else None
+    wanted = [only] if only else argv  # an argument that is no --only names nothing, and is refused
+    chosen = mutant_guard.select(MUTANTS, wanted, match=lambda name, want: name.startswith(want + "-"))
+    mutant_guard.arm([CS, DC, CL], root=pathlib.Path.cwd())
     bad = 0
-    for name, (path, old, new, runner) in MUTANTS.items():
-        if only and not name.startswith(only + "-"):
-            continue
+    for name in chosen:
+        path, old, new, runner = MUTANTS[name]
         p = pathlib.Path(path)
         text = p.read_text()
         if text.count(old) != 1:
