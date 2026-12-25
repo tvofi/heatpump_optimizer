@@ -1,2 +1,3 @@
 1798174171 INIT r12-ciproxy-batchc-f212c4b1-suites-a2
 1798174174 CKPT claimed; checking out head f212c4b1 for suites-a2 snapshot 97d3ccc50c8f
+1798174529 CKPT waiting on unshallow fetch snapshot 17a3301ad7e9
