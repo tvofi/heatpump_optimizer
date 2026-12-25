@@ -1,0 +1,38 @@
+<stdin>:23: DeprecationWarning: 'maxsplit' is passed as positional argument
+$ docker run --rm --add-host api.tibber.com:127.0.0.1 -e TZ=Europe/Stockholm -v <host-tmp>/config:/config -v <host-tmp>/opt:/opt/hpo:ro --cap-add SYS_PTRACE --entrypoint python3 local-2026.12.3 /opt/hpo/nightly_ha.py --inside --plan-budget 240.0 --heartbeat-only
+ROUND 1: ended rc=0 results=1 after 36 s
+      ok   hb:positive_control  [a 600 ms spin read as 600.7 ms; dump names the spin: True; sampler rc=0 names it: True; try 1 of 1 (at most 3)]
+      ok   hb:untouched_exit  [max gap 3.2 ms over 2607 tick(s), bound 1000 ms; 0 dump(s); reloaded=False (want False)]
+      ok   hb:changed_save  [max gap 586.4 ms over 5952 tick(s), bound 1000 ms; 1 dump(s); reloaded=True (want True)]
+      ok   hb:menu_saves  [max gap 924.1 ms over 5652 tick(s), bound 1000 ms; 3 dump(s); reloaded=True (want True)]
+$ docker run --rm --add-host api.tibber.com:127.0.0.1 -e TZ=Europe/Stockholm -v <host-tmp>/config:/config -v <host-tmp>/opt:/opt/hpo:ro --cap-add SYS_PTRACE --entrypoint python3 local-2026.12.3 /opt/hpo/nightly_ha.py --inside --plan-budget 240.0 --heartbeat-only
+ROUND 2: ended rc=0 results=1 after 39 s
+      ok   hb:positive_control  [a 600 ms spin read as 600.5 ms; dump names the spin: True; sampler rc=0 names it: True; try 1 of 1 (at most 3)]
+      ok   hb:untouched_exit  [max gap 6.4 ms over 2574 tick(s), bound 1000 ms; 0 dump(s); reloaded=False (want False)]
+      ok   hb:changed_save  [max gap 485.5 ms over 6366 tick(s), bound 1000 ms; 1 dump(s); reloaded=True (want True)]
+      ok   hb:menu_saves  [max gap 739.2 ms over 7113 tick(s), bound 1000 ms; 3 dump(s); reloaded=True (want True)]
+$ docker run --rm --add-host api.tibber.com:127.0.0.1 -e TZ=Europe/Stockholm -v <host-tmp>/config:/config -v <host-tmp>/opt:/opt/hpo:ro --cap-add SYS_PTRACE --entrypoint python3 local-2026.12.3 /opt/hpo/nightly_ha.py --inside --plan-budget 240.0 --heartbeat-only
+ROUND 3: ended rc=1 results=1 after 42 s
+      ok   hb:positive_control  [a 600 ms spin read as 600.4 ms; dump names the spin: True; sampler rc=0 names it: True; try 1 of 1 (at most 3)]
+      ok   hb:untouched_exit  [max gap 3.5 ms over 2597 tick(s), bound 1000 ms; 0 dump(s); reloaded=False (want False)]
+      ok   hb:changed_save  [max gap 757.5 ms over 7878 tick(s), bound 1000 ms; 1 dump(s); reloaded=True (want True)]
+      FAIL hb:menu_saves  [max gap 1014.8 ms over 7026 tick(s), bound 1000 ms; 3 dump(s); reloaded=True (want True)]
+$ docker run --rm --add-host api.tibber.com:127.0.0.1 -e TZ=Europe/Stockholm -v <host-tmp>/config:/config -v <host-tmp>/opt:/opt/hpo:ro --cap-add SYS_PTRACE --entrypoint python3 local-2026.12.3 /opt/hpo/nightly_ha.py --inside --plan-budget 240.0 --heartbeat-only
+ROUND 4: ended rc=1 results=1 after 39 s
+      ok   hb:positive_control  [a 600 ms spin read as 600.5 ms; dump names the spin: True; sampler rc=0 names it: True; try 1 of 1 (at most 3)]
+      ok   hb:untouched_exit  [max gap 27.5 ms over 2493 tick(s), bound 1000 ms; 0 dump(s); reloaded=False (want False)]
+      ok   hb:changed_save  [max gap 861.3 ms over 7252 tick(s), bound 1000 ms; 1 dump(s); reloaded=True (want True)]
+      FAIL hb:menu_saves  [max gap 1345.8 ms over 5944 tick(s), bound 1000 ms; 3 dump(s); reloaded=True (want True)]
+$ docker run --rm --add-host api.tibber.com:127.0.0.1 -e TZ=Europe/Stockholm -v <host-tmp>/config:/config -v <host-tmp>/opt:/opt/hpo:ro --cap-add SYS_PTRACE --entrypoint python3 local-2026.12.3 /opt/hpo/nightly_ha.py --inside --plan-budget 240.0 --heartbeat-only
+ROUND 5: ended rc=0 results=1 after 39 s
+      ok   hb:positive_control  [a 600 ms spin read as 600.5 ms; dump names the spin: True; sampler rc=0 names it: True; try 1 of 1 (at most 3)]
+      ok   hb:untouched_exit  [max gap 3.4 ms over 2559 tick(s), bound 1000 ms; 0 dump(s); reloaded=False (want False)]
+      ok   hb:changed_save  [max gap 862.3 ms over 7285 tick(s), bound 1000 ms; 1 dump(s); reloaded=True (want True)]
+      ok   hb:menu_saves  [max gap 840.5 ms over 5530 tick(s), bound 1000 ms; 3 dump(s); reloaded=True (want True)]
+$ docker run --rm --add-host api.tibber.com:127.0.0.1 -e TZ=Europe/Stockholm -v <host-tmp>/config:/config -v <host-tmp>/opt:/opt/hpo:ro --cap-add SYS_PTRACE --entrypoint python3 local-2026.12.3 /opt/hpo/nightly_ha.py --inside --plan-budget 240.0 --heartbeat-only
+ROUND 6: ended rc=1 results=1 after 45 s
+      ok   hb:positive_control  [a 600 ms spin read as 600.8 ms; dump names the spin: True; sampler rc=0 names it: True; try 1 of 1 (at most 3)]
+      ok   hb:untouched_exit  [max gap 20.7 ms over 2489 tick(s), bound 1000 ms; 0 dump(s); reloaded=False (want False)]
+      FAIL hb:changed_save  [max gap 1178.5 ms over 8153 tick(s), bound 1000 ms; 1 dump(s); reloaded=True (want True)]
+      ok   hb:menu_saves  [max gap 972.3 ms over 7330 tick(s), bound 1000 ms; 3 dump(s); reloaded=True (want True)]
+6 rounds, no hang
