@@ -752,6 +752,10 @@ def discover(a) -> tuple[list[dict], list[dict], list[dict], str, dict]:
         pool = mt.new_unpinned(mt.unpinned_sites(budgets, inv), mt.base_unpinned_sites(mt.ratchet_base("changed", base), inv) or [])
         for sha in a.minus:
             pool = mt.new_unpinned(pool, mt.base_unpinned_sites(sha, inv) or [])
+    if a.files:
+        pool = [s for s in pool if Path(s["file"]).name in a.files.split(",")]
+    if a.not_files:
+        pool = [s for s in pool if Path(s["file"]).name not in a.not_files.split(",")]
     marks = budgets.get("survivor_triage", {})
     pool = [dict(s, drivers=[d for d in mt.drivers_for(s["file"], closures, allow) if not (d == mt.TRIAGE_JUDGE and mt.triaged_site(marks, s))]) for s in pool]
     if a.only and a.harmless:
@@ -902,6 +906,8 @@ def main() -> int:
     p.add_argument("--minus", action="append", default=[], help="leave out the sites already unpinned at this commit")
     p.add_argument("--only", help="a JSON list of anchors: drive these and no others, whatever the ledger says")
     p.add_argument("--first", default="", help="a JSON map of anchor to script: the killer measured on an earlier head, tried first")
+    p.add_argument("--files", default="", help="only the sites of these modules, by file name, separated by commas")
+    p.add_argument("--not-files", default="", help="no sites of these modules")
     p.add_argument("--fast", action="store_true", help="the first of two stages: only the fast scripts that run the line; the rest is left open")
     p.add_argument("--after", action="append", default=[], help="the second stage: a first stage's result ref of the same head, whose runs are not made again")
     p.add_argument("--without", action="append", default=[], help="a script known to be red on this tree without any change: not run, its sites stay open")
