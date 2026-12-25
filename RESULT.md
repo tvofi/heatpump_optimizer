@@ -7,7 +7,7 @@ tree=fde7f699c501217b55cf8637bdd6f82a3574079a
 planned commands:
 tests/optimality.py rc=0 seconds=228
 tests/edge.py rc=0 seconds=47
-tests/backtest.py NOT RUN
+tests/backtest.py rc=0 seconds=78
 tests/validate.py NOT RUN
 
 FAIL lines with 3 lines after:
