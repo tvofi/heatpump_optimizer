@@ -8846,7 +8846,8 @@
     "Mutation survivor of run 51476353030, dhw_learning.py:DhwProfileLearner.apply_payload GUARD_OFF c7a29902: kill it with a test in this group: a snapshot whose hourly_profile is absent or not a 24-item list leaves hourly_profile unchanged, publishes no dhw_hourly_draw_pattern and does not raise (null: a 24-item list restores it).",
     "From R12-SEAM-test-barriers (7ed69ac4 builds none): D3-s3-02 (22 mutation sites), D9-s3-03 (tests/stress.py), and D3-s3-03 as a check: it looks cured on main; run its two mutants (1500 Wh read as 1.5 kWh, 68 F read as 20 C) and close it with that number.",
     "From batch B's review at ac9c9d8b (probe/pre-batch-b-ac9c9d8b-local). Five ledger rows are owed: a named check for config_flow.py async_step_reauth_confirm 0591842e, for settings_index.py refused_fields 559948e7 and for config_flow.py async_show_form a19377ba; the reason of repairs.py 18acf7e6 must name the unused import; boost.py 78bb1ce3 moves to killed_by. A named check that every end's projection is a candidate, not the lowest one's alone (optimizer.py _best_runs).",
-    "From batch B's pins (measured by a3ade741cb3a6b840, read by a1aa9b687ce30f357). The five ledger rows batch B names under Unpinned sites: Correct two marks: 1. repairs.py async_create_fix_flow GUARD_OFF 18acf7e6 (marked \"equivalent\", cites only features.py): behaviour is the same, but tests/structure.py fails because ISSUE_SPACE becomes an unused import. The record must say so. 2. boost.py CMP_BOUND 78bb1ce3 (marked \"equivalent\"): out of date since d8a5e4978a; tests/features_actuation.py kills it, so it belongs under killed_by. Measured at a0fcecb3. Add three small named checks. Each site is pinned in batch B by the type check only; the scripts that run the code just crash: 3. config_flow.py HeatPumpOptimizerConfigFlow.async_step_reauth_confirm GUARD_OFF 0591842e: without the guard every new Tibber token fails, a valid one too. Check: a refused token shows the form again with its error; a valid one ends in reauth_successful. 4. settings_index.py refused_fields GUARD_OFF 559948e7: a page shown again with an error fails. Check: refused_fields names the refused field with its range and leaves out a field without an error. 5. config_flow.py _StoredValuesAlwaysFit.async_show_form BOOLOP a19377ba: a page shown without an errors argument fails to open. Check: a page with fields and no errors opens with its fields unchanged. How: call it in a try, return the exception's name, compare by name, in a function that runs before the section that ends the script. Null control: the clean tree passes all three; each mutant fails its own check by name. Also: the 17 stale entries of dev/audit/harnesses/r11_honest_starts_runs_mutants.json; accuracy.py cost_accuracy GUARD_OFF 39de6bac and boost.py restore CMP_BOUND 27302fcc (nightly survivors); and the three type-check pins at config_flow.py lines 906 and 3360 and settings_index.py line 174."
+    "From batch B's pins (measured by a3ade741cb3a6b840, read by a1aa9b687ce30f357). The five ledger rows batch B names under Unpinned sites: Correct two marks: 1. repairs.py async_create_fix_flow GUARD_OFF 18acf7e6 (marked \"equivalent\", cites only features.py): behaviour is the same, but tests/structure.py fails because ISSUE_SPACE becomes an unused import. The record must say so. 2. boost.py CMP_BOUND 78bb1ce3 (marked \"equivalent\"): out of date since d8a5e4978a; tests/features_actuation.py kills it, so it belongs under killed_by. Measured at a0fcecb3. Add three small named checks. Each site is pinned in batch B by the type check only; the scripts that run the code just crash: 3. config_flow.py HeatPumpOptimizerConfigFlow.async_step_reauth_confirm GUARD_OFF 0591842e: without the guard every new Tibber token fails, a valid one too. Check: a refused token shows the form again with its error; a valid one ends in reauth_successful. 4. settings_index.py refused_fields GUARD_OFF 559948e7: a page shown again with an error fails. Check: refused_fields names the refused field with its range and leaves out a field without an error. 5. config_flow.py _StoredValuesAlwaysFit.async_show_form BOOLOP a19377ba: a page shown without an errors argument fails to open. Check: a page with fields and no errors opens with its fields unchanged. How: call it in a try, return the exception's name, compare by name, in a function that runs before the section that ends the script. Null control: the clean tree passes all three; each mutant fails its own check by name. Also: the 17 stale entries of dev/audit/harnesses/r11_honest_starts_runs_mutants.json; accuracy.py cost_accuracy GUARD_OFF 39de6bac and boost.py restore CMP_BOUND 27302fcc (nightly survivors); and the three type-check pins at config_flow.py lines 906 and 3360 and settings_index.py line 174.",
+    "tests/replay.py install-away cycle_cost: run batch B and its base dc1c2124 on the same runner and compare loop_cpu_ratio (note loop_ref_ms beside each reading); one reading at 459a8346 was 0.2539 over 0.2503 (job 159769092753, loop_ref_ms 88), 0.181 at 663c82dd on a slower runner (ref 175), with no product file or replay.py differing; if the batch adds event-loop work, reduce it."
    ],
    "wave": 12,
    "resume": {
@@ -9853,9 +9854,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "handoff",
-    "branch": "handoff/r12-fix-card-visual-f",
-    "commit": "ef96c477829cbb93eaccacfc363367b79ff21369",
+    "stage": "review",
+    "branch": "handoff/r12-card-batch",
+    "commit": "0a77906484a6c2c2a39196e42933ec50d8b266b9",
     "last_step": null,
     "next_step": "review (a643808078aa42831, own commits) and cloud test at ef96c477; holds d6aa05d9 and batch C f1745e2e",
     "pr": null,
@@ -11408,9 +11409,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "review",
     "branch": "handoff/r12-fix-m5-card-split-p2",
-    "commit": null,
+    "commit": "c9ce21c9a8745225539c72ad1bcdb2ba7b359a2c",
     "last_step": null,
     "next_step": "dispatch designer.md",
     "pr": null,
@@ -12243,7 +12244,7 @@
    "resume": {
     "stage": "review",
     "branch": "handoff/r12-fix-m2-p3",
-    "commit": "2ff318e6d4d9f4a8f18f1231ae3175ef41db54b5",
+    "commit": "7c0516c9522b6be76637908cbfed33ffc8168779",
     "last_step": null,
     "next_step": "dispatch designer.md",
     "pr": null,
@@ -12548,9 +12549,9 @@
    "fixes": [],
    "resume": {
     "stage": "review",
-    "branch": "handoff-wip/r12-process-valve-colour",
+    "branch": "handoff/r12-card-batch",
     "note": "Merge verdict: joins the card batch. overlap admitted (R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-dev-docs, R12-NZONE-CARD-DOCS, R12-SEAM-actuation-release-F, R12-TEXT-comments-tests, R12-TEXT-card, R12-TEXT-verify-docs, R12-TEXT-verify-card): Plan deviation: added on the owner order 2026-12-24; it lands before the groups that share its files.",
-    "commit": "dec1f2eb21c85b3a0a2b6d2068c3b9f2385d73b4",
+    "commit": "0a77906484a6c2c2a39196e42933ec50d8b266b9",
     "next_step": "one valve-colour change on ef96c477829c (aa6518b50e56b0732); card tests and join come back at the new head"
    },
    "carry": [
