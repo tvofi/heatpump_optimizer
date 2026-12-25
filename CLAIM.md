@@ -11,6 +11,17 @@ follow it exactly. Run the script once per job (see Short jobs below). On `NO-JO
 
 Starts are scarce (the trigger refuses with 429 after too many in an hour). So a seat that has ended a SHORT job (its own run took under about 30 minutes: a pin box, a count, one or a few scripts) claims the next one: after RESULT.md is published AND read back from origin, run the claim line at the top once more and follow the new brief in a fresh work tree. Up to FOUR jobs per seat. Never claim after a STOP, and never after a long job. On `NO-JOB`, end your turn.
 
+## Writing a job (owner order, 25 December: be economical with machine use)
+
+For every seat that writes or sends a job text:
+
+1. A job carries one line `Decision: <which decision its result can change>`. A job without it is refused and goes back to its author.
+2. Before queuing, look for a stored result of the same tree; fold short jobs into one box.
+3. A matrix or replay is ordered only when the diff touches the solver, a plan input or the plant model; otherwise one null box.
+4. Sensitivity arms wait until a main arm is unclear.
+
+Tests a merge requires are never cut. A superseded box is stopped by name after its result ref is read.
+
 ## Waiting for a long run: never end your turn while it runs
 
 Starting the driver in the background and ending your turn is the one mistake that loses the box. A full history fetch takes longer than one command may run, so it belongs inside the detached script. A seat whose turn ends is asleep, and an expired Monitor does not wake it again: on 23 December a finished test sat unread for half an hour this way.
