@@ -2,3 +2,4 @@
 1798194968 CKPT setup done at 29a60acb; detached driver starting (entities whole) snapshot 365ceb5ea886
 1798194974 HB alive
 1798194979 INBOX acked through 1
+1798194991 CKPT NOTE applied: head moved to 7c537169; rerunning entities whole there snapshot 57f48d2d7c03
