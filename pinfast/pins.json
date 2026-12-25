@@ -24,6 +24,11 @@
     "old": "        return evidence, undecided",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/external_heat.py:ExternalHeatObservation.pump_idle GUARD_OFF dd992bf0": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "        if self.measured_power_kw is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=10."
+  },
   "custom_components/heatpump_optimizer/heat_price.py:_per_cop_curve RETURN_DEL 9fe847cb": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return at",
@@ -33,6 +38,11 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "    return at(end_c) - at(start_c)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/inputs.py:record_secondary GUARD_OFF df93df73": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if live_fee:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/learner_progress.py:learner_progress_view RETURN_DEL ffb059ac": {
     "killed_by": "tests/typing_ruler.py",
@@ -138,6 +148,11 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "    return bool(limited.flag) and (limited.ok or limited.quiet)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/quiet_windows.py:next_gchv_window GUARD_OFF 734fc0f6": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "            if wall_clock(start) == wall_clock(end):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/sysid.py:_predict_step_excursion_plant RETURN_DEL a75f41d6": {
     "killed_by": "tests/typing_ruler.py",
