@@ -1,0 +1,3 @@
+main install-away.json 1 rc=0
+d install-away.json 1 rc=0
+main install-away.json 2 rc=0
