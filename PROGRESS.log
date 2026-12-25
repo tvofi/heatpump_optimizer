@@ -14,3 +14,4 @@
 1798191039 CKPT job 1 step 2 finished; reading closure results snapshot 406b90f47754
 1798191254 HB alive
 1798191862 HB alive
+1798192268 CKPT job 2 long scripts still running (replay, then rolling, optimality, stress, physics_metamorphic) snapshot b8975cca571f
