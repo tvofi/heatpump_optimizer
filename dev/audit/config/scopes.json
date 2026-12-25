@@ -440,7 +440,8 @@
       "custom_components/heatpump_optimizer/r*.py",
       "tools/audit/classes/**",
       "tools/audit/seat/{a,b,c,d,e,f,g,h,i,j,k,l,m,n,o}*",
-      "tools/audit/seat/hooks/**"
+      "tools/audit/seat/hooks/**",
+      "tools/release/**"
      ],
      "steps": [
       "M1",
@@ -513,8 +514,7 @@
       "tools/policy/**",
       "tests/features_{a,c,d}*",
       "tests/g*",
-      "tools/pr/**",
-      "tools/release/**"
+      "tools/pr/**"
      ],
      "steps": [
       "M1",
