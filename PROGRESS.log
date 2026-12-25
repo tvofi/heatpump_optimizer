@@ -9,3 +9,4 @@
 1798228721 CKPT counts: nfev 30560 -> 35272, only solves with other min_temp_floors; suspect ad0fd1c257 snapshot 16c9ed9aa44e
 1798228816 CKPT cure arm written: a cap the live steady plan keeps under is not solved again snapshot 2b0961a79176
 1798228837 HB waits for done-cnt-plus
+1798229119 HB waits for done-cnt-plus
