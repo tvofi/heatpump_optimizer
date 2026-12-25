@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/solve_gate.py:admit_background GUARD_OFF 494fc711",
+  "killed_by": "tests/features_plan.py",
+  "old": "    if gate.what_if is not None:",
+  "reason": "Recorded by the R12-CLASS-CLOSE-PRODUCT part 2 fixer (tests/features_plan.py, its header and the R12-CLASS-CLOSE-PRODUCT section, to the first red): GUARD_OFF (`if False:`) took it from rc=0 to rc=124."
+}

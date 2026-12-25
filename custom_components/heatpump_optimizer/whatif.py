@@ -54,9 +54,9 @@ import hashlib
 import logging
 import pickle
 from collections.abc import Awaitable, Callable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
-from typing import Any
+from typing import Any, NoReturn
 from weakref import WeakKeyDictionary
 
 import numpy as np
@@ -67,9 +67,10 @@ from .const import (
 )
 from .dhw_schedule import DHWWindowError, parse_weekly_windows, parse_windows
 from .drift import utc_elapsed_seconds
+from .payload import FuseAdvisor
 from .plan_slots import plan_slots
 from .quiet_windows import state_snapshot
-from .thermal_model import mold_safe_room_floor
+from .thermal_model import WeatherSeries, mold_safe_room_floor
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -194,6 +195,55 @@ def slot_counts(simulated: Any, dt_hours: float) -> dict[str, int]:
     }
 
 
+class _ReferencePriced(Exception):
+    """Carries the reference's cost out of ``optimize``."""
+
+
+def _price_reference(optimizer: Any, h: Any, planner: Any) -> NoReturn:
+    """The thermostat's cost over the horizon ``h``, as both of the solve's paths price it; ``planner`` None where the house heats no water."""
+    power, _end = optimizer._compute_baseline_power(WeatherSeries.from_horizon(h), h.initial_state, h.dt, h.comfort_targets)
+    paid, none = optimizer._solve_objectives(h)[3], np.zeros(h.n_steps)
+    raise _ReferencePriced(float(paid(power)) if planner is None else planner._baseline_dhw_economics(
+        h.outdoor_temps, h.n_steps, optimizer.model.params.dhw_setpoint, paid, power, none, none, h.humidity)[1])
+
+
+def reference_cost(optimizer: Any, inputs: Any) -> float:
+    """``optimize(inputs=inputs).baseline_cost``, without the solve: all a degree tile reads of one.
+
+    The descent is all but a hundredth of that solve, and up to four plans long
+    (``dev/audit/harnesses/r12_whatif_fit.py``), so a slow machine asks this.
+    """
+    try:
+        optimizer.optimize(inputs=replace(inputs, instead=_price_reference))
+    except _ReferencePriced as priced:
+        return float(priced.args[0])
+    raise RuntimeError("the solve ended before its reference was priced")
+
+
+def fuse_advice_stands(advice: Mapping[str, Any], at: datetime | None, now: datetime, month: str) -> bool:
+    """Whether the fuse advisor's verdict, last computed ``at``, is this ``month``'s and under a week old."""
+    return at is not None and utc_elapsed_seconds(now, at) < 7 * 24 * 3600.0 and advice.get("month") == month
+
+
+def fuse_advice(answer: Mapping[str, Any], month: str, fuse_a: float, candidate_a: float, candidate_kw: float) -> FuseAdvisor:
+    """The fuse advisor's verdict on ``candidate_a``, from the what-if solved under its cap."""
+    breach = float(answer.get("power_cap_breach_c") or 0.0)
+    # Blame the cap only for extra cold vs the uncapped baseline.
+    base_cold, sim_cold = answer.get("baseline_min_room_temperature"), answer.get("min_room_temperature")
+    if base_cold is not None and sim_cold is not None:
+        breach = max(0.0, min(breach, float(base_cold) - float(sim_cold)))
+    return {
+        "month": month,
+        "current_fuse_a": int(fuse_a),
+        "candidate_fuse_a": int(candidate_a),
+        "candidate_kw": round(candidate_kw, 2),
+        "feasible": breach <= 0.05,
+        "comfort_shortfall_c": round(breach, 2),
+        "worst_margin_kw": round(candidate_kw - float(answer.get("projected_peak_kw") or 0.0), 2),
+        "cost_delta_sek_month": answer.get(STEADY_KEY),
+    }
+
+
 def reference_days(live: tuple[Any, Any], sim: tuple[Any, Any]) -> tuple[Any, Any]:
     """Each side's ``reference_day``: its setpoints over the week ahead and its day energy.
 
@@ -291,6 +341,8 @@ class WhatIfSnapshot:
     mold_floors: np.ndarray | None
     space_blocked: bool
     dhw_blocked: bool
+    #: When it was taken: a solve built from it later judges the age of ``quiet_states`` at this instant. None: at its own.
+    taken_at: datetime | None = None
 
     def capped_mold_floors(self, target_cap: float) -> np.ndarray | None:
         return None if self.mold_floors is None else np.asarray(np.minimum(self.mold_floors, float(target_cap)))

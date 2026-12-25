@@ -50,7 +50,7 @@ from datetime import date, datetime, timedelta
 from functools import partial
 from collections.abc import Mapping, Sequence
 from types import SimpleNamespace
-from typing import Any, Callable, Iterable, NamedTuple
+from typing import Any, Callable, Iterable, NamedTuple, NoReturn
 
 import numpy as np
 from scipy.optimize import minimize
@@ -3342,6 +3342,7 @@ class SolveInputs:
     #: start, in the start term and in the published count alike.
     compressor_running: bool = False
     approach: runs.Approach | None = None  # a run's learned first steps, read as received draw
+    instead: Callable[[Any, Any, Any], NoReturn] | None = None  # takes the set-up horizon in the descent's place (``whatif.reference_cost``)
 
 
 def _horizon_weather(series: ForecastSeries, n_steps: int) -> WeatherSeries:
@@ -4836,9 +4837,9 @@ class HeatPumpOptimizer:
                 compressor_running=inputs.compressor_running,
                 branch_descents=branch,
             )
-            if dhw_enabled:
-                return self._optimize_with_dhw(horizon, planner)
-            return self._optimize_space_only(horizon)
+            if inputs.instead is not None:
+                inputs.instead(self, horizon, planner if dhw_enabled else None)
+            return self._optimize_with_dhw(horizon, planner) if dhw_enabled else self._optimize_space_only(horizon)
 
         # #1295: the plan the caller hands in -- the coordinator seeds it from
         # the last shipped plan -- is one extra candidate on the FIRST solve

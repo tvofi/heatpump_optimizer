@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._maybe_run_fuse_advisor BOOLOP 29db0fd7",
+  "killed_by": "tests/features_plan.py",
+  "old": "                self._fuse_advisor, self._fuse_advisor_at and dt_util.as_utc(self._fuse_advisor_at), dt_util.as_utc(now), month_key(now)) or (turn := solve_gate.admit_background(solve_gate.gate_for(self), \"fuse\")) is None:  # D9-s1-02",
+  "reason": "Recorded by the R12-CLASS-CLOSE-PRODUCT part 2 fixer (tests/features_plan.py, its header and the R12-CLASS-CLOSE-PRODUCT section, to the first red): BOOLOP (`self._fuse_advisor, self._fuse_advisor_at or dt_util.as_utc(self._fuse_advisor_at), dt_util.as_utc(now), month_key(now)) or (turn := solve_gate.admit_background(solve_gate.gate_for(self), \"fuse\")) is None:  # D9-s1-02`) took it from rc=0 to rc=1."
+}

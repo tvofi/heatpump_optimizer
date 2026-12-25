@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/solve_gate.py:what_if_time BOOLOP 2fbde704",
+  "killed_by": "tests/features_plan.py",
+  "old": "        if gate.background_taken and not gate.trailing:",
+  "reason": "Recorded by the R12-CLASS-CLOSE-PRODUCT part 2 fixer (tests/features_plan.py, its header and the R12-CLASS-CLOSE-PRODUCT section, to the first red): BOOLOP (`if gate.background_taken or not gate.trailing:`) took it from rc=0 to rc=1."
+}
