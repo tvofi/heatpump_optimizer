@@ -1,4 +1,24 @@
 {
+  "custom_components/heatpump_optimizer/away.py:delivered_floors_c GUARD_OFF 7c43ab6d": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    if not opt_config.zones:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=15."
+  },
+  "custom_components/heatpump_optimizer/dhw_charges.py:repair_caps RETURN_DEL 9a247f7f": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    return best",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/dhw_charges.py:walk_to_shortfall GUARD_OFF a4b54bae": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "            if start + int(i) not in unreachable:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=6."
+  },
+  "custom_components/heatpump_optimizer/drift.py:not_ahead BOOLOP aa37dfd4": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    return now if stamp is not None and utc_elapsed_seconds(now, stamp) < 0.0 else stamp",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return now if stamp is not None or utc_elapsed_seconds(now, stamp) < 0.0 else stamp`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=3."
+  },
   "custom_components/heatpump_optimizer/lockstep.py:_Lane._run GUARD_OFF 6f90fa9b": {
     "killed_by": "tests/debug_collect.py",
     "old": "            if not isinstance(self.answer, _Stopped):",
@@ -12,6 +32,16 @@
   "custom_components/heatpump_optimizer/lockstep.py:run_in_order RETURN_DEL 1e1f51f1": {
     "killed_by": "tests/debug_collect.py",
     "old": "    return ran",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/thermal_model.py:_combi_effectiveness RETURN_DEL 6fbb4c48": {
+    "killed_by": "tests/block_duty.py",
+    "old": "    return min(1.0, eps) if eps >= COMBI_DHW_EFFECTIVENESS_FLOOR else COMBI_DHW_EFFECTIVENESS_FLOOR",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/block_duty.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:zone_state RETURN_DEL ba6e8525": {
+    "killed_by": "tests/debug_collect.py",
+    "old": "    return air_c, [state.slab_temperature] * len(air_c)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=5."
   }
 }
