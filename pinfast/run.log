@@ -133,3 +133,4 @@
 06:09:35 KILLED custom_components/heatpump_optimizer/pump_schedule.py:93 GUARD_OFF by tests/features_actuation.py (90s): a house without groups and one with three each have a floor for every heated zone, a standing loss and a cut-off threshold; with three groups the power guard, t
 06:16:05 harmless comment under tests/features_model.py: LIVES 181s
 06:16:05 KILLED custom_components/heatpump_optimizer/learner_progress.py:268 RETURN_DEL by tests/features_model.py (169s): each group with a ratio has its own row: its count, frozen by what holds it back, waiting where it is cold; the lower floor is off
+06:16:43 crash only custom_components/heatpump_optimizer/optimizer.py:2190 GUARD_OFF under tests/features_model.py: IndexError: list index out of range

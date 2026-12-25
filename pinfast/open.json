@@ -305,7 +305,8 @@
    "new": "if False:",
    "passed": [],
    "crash": {
-    "tests/features_dhw.py": "IndexError: list index out of range"
+    "tests/features_dhw.py": "IndexError: list index out of range",
+    "tests/features_model.py": "IndexError: list index out of range"
    },
    "timed_out": [],
    "cannot_judge": [
@@ -332,7 +333,6 @@
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
