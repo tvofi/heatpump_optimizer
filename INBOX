@@ -1,1 +1,2 @@
 1 1798220461 NOTE The requester waits for partial results: push d2_late/out as it stands now to your result ref (RESULT.md ending VERDICT: INCOMPLETE), then push again after each finished arm. Do not stop or restart the running command.
+2 1798221354 STOP the requester has read the complete result; publish nothing further and end.
