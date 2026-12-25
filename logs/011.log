@@ -1,15 +1,3 @@
-  ok   the reporter's schedule period is the nightly cron's: daily
-  ok   the workflow's record is read once when no run exists, and never otherwise
-  ok   nightly.yml titles a lanes=beat run nightly_status.BEAT_TITLE, and no other run
-  ok   a lanes=beat dispatch is never the graded nightly, by discovery or by --run-id; a newer lanes=all dispatch still is (null control)
-  ok   a rowless merge is PENDING until the threshold, and OVERDUE at it
-  ok   an EMPTY window is its own verdict and is not reported as a pass
-  ok   a record-class merge's open self-row rows it; an ordinary merge's open row does not (null control)
-  ok   a row file rows its own pull request and no other
-  ok   both merge-subject conventions are collected, and neither direct push is
-  ok   a merge commit's title comes from its body, not from the branch it names
-  ok   a subject that only MENTIONS a pull request is not taken as being it
-  ok   a title-subject merge is numbered from a body Merge pull request line
   ok   an unattributable merge is UNCHECKED, loudly, and never EMPTY
   ok   a direct-push merge commit is dispositioned -- record-only by its files, anything else by a tracked line naming its sha -- or stays UNCHECKED (R9-RO-9a)
   ok   a release stamp alone is EMPTY, not UNCHECKED -- the guard keys on parents
@@ -398,3 +386,15 @@ MUTATION LEDGER: measured -- a measured slice did not reach main
   ok   and main() passes the committed table at its own recorded count (the null control)
   ok   a derived metric with no budget row is a growth, not a pass
 ci-ratchet: not counted: 3 row(s) carried by another lane's artifact (a child that inherited HPO_CI_METRICS)
+  ok   the CI ratchet counts a lane's rows only from that lane's own artifact
+  ok   the CI ratchet's window parser refuses an empty artifacts response by naming the fetch (a failed fetch is not an empty window)
+  ok   and a good response still yields the same window (the null control)
+ci-ratchet: ci-metrics-fast artifacts fetch attempt 1/4 failed: gh exited 1 after 0 byte(s): gh: HTTP 502
+ci-ratchet: ci-metrics-fast artifacts fetch attempt 2/4 failed: gh exited 1 after 0 byte(s): gh: HTTP 502
+  ok   the CI ratchet retries the artifacts list and uses the retry's window
+ci-ratchet: skipping expired artifact 12 (ci-metrics-closures): gh: Artifact has expired (HTTP 404)
+  ok   a 404 on one artifact's zip is skipped, and the rest of the window lives
+  ok   the ci-ratchet job runs the gather and its self-test from the module
+  ok   and the inline artifacts fetch that swallowed its own failure is gone
+  ok   every HPO_CI_METRICS emitter keeps the file from the children it runs
+  ok   derive_closures.sh writes its own metrics row and hands its child none
