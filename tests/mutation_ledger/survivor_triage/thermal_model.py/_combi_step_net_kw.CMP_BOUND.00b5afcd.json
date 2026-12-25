@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:_combi_step_net_kw CMP_BOUND 00b5afcd",
+  "old": "    if dhw_power_kw > 0.0 and store.rating_max_temp > store.charge_max_temp and net_of(space_kw=-np.inf) > net_kw:",
+  "reason": "Three variants share this row. `net_of(space_kw=-np.inf) >= net_kw` is killed by tests/features_plan.py (\"the space step is walked first only beside a charge that the rating cuts\"). The other two are equivalent. `dhw_power_kw >= 0.0`: at zero draw no charge enters, so the rating refuses nothing with or without the space side's heat and the last condition is false. `store.rating_max_temp >= store.charge_max_temp`: at equality `combi_dhw_net_kw` takes the space side's heat as 0 whatever it is, so both sides of the last condition are the same number. Measured on 60000 drawn stores, half of them at zero draw and 40 in 100 at equality: for both variants the answer and the number of space steps walked are the head's in every case, while the killed variant walks a different number in 10247.",
+  "verdict": "equivalent"
+}
