@@ -1,0 +1,10 @@
+cases 65, rows 52, errors 0
+part1 {'better': 51, 'more hot water missed': 0, 'longer under the minimum': 0, 'peak higher by over 0.05 K': 0, 'stop acts': 53, 'same': 14} pump starts a day, most: 2 heat pump starts against today: 0
+  early: install 974 two tank + wood coil, 100 L wood tank 3-way tank 50: +0.035 (worse), today 3.189
+early {'better': 55, 'more hot water missed': 0, 'longer under the minimum': 0, 'peak higher by over 0.05 K': 0, 'stop acts': 58, 'same': 9, 'worse': 1} pump starts a day, most: 3 heat pump starts against today: 0
+install 974 today | number 3.227 3.228 3.227 3.228 3.183 3.230 | against today, same solve +0.000 +0.000 +0.000 +0.000 +0.000 +0.000 | hottest tank at the end 54
+install 974 part1 | number 3.227 3.228 3.227 3.228 3.183 3.230 | against today, same solve +0.000 +0.000 +0.000 +0.000 +0.000 +0.000 | hottest tank at the end 54
+install 974 early | number 3.263 3.263 3.263 3.263 3.218 3.265 | against today, same solve +0.035 +0.035 +0.035 +0.035 +0.035 +0.035 | hottest tank at the end 66
+install 978 today | number 5820.323 5820.323 5820.323 5820.323 5820.323 5820.323 | against today, same solve +0.000 +0.000 +0.000 +0.000 +0.000 +0.000 | hottest tank at the end 49
+install 978 part1 | number 4395.158 4395.158 4395.158 4395.158 4395.158 4395.158 | against today, same solve -1425.165 -1425.165 -1425.165 -1425.165 -1425.165 -1425.165 | hottest tank at the end 66
+install 978 early | number 4783.244 4783.244 4783.244 4783.244 4783.244 4783.244 | against today, same solve -1037.079 -1037.079 -1037.079 -1037.079 -1037.079 -1037.079 | hottest tank at the end 67

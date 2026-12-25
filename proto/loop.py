@@ -3,6 +3,7 @@ the pump played minute by minute in a plant that has no ThermalModel. Every row 
 bill plus the product's own comfort terms, end heat at what it costs to make again; missed hot water stands alone.
 python3 proto/loop.py ROWS K/N OUT [RULES] [START] : ROWS is d12_no_worse/rows.json at 80b11054, run from the repository root.
 Round 4: "today" is the product's own rule on the product's own curve value; "part1" is today's answer and the new stop, combi stores as today.
+Round 5: "part1" begins at the top; "early" is round 4's form, 0.2 K under it, and is what part1.out was made with.
 DMIN=0 sets the lower end of the curve range on every row; PART1=1 plays only the rows Part 1 changes (no combi store);
 ALTERNATE=1 gives each row one of the two start temperatures in turn."""
 import sys, json, time, warnings, os
@@ -113,10 +114,11 @@ def no_way_out(s):
     x = max(y[0] for y in s.S) if os.environ.get("TANKLINE") == "any" else s.S[-1][0] if s.wood_on else 0.0
     return x > s.top_max - 3
 
-def new_stop(s, held, out, lo, hi, goal):
-    """Part 1: whether the one new stop holds the pump. held: it held it at the last step. It never starts a pump, it only stops one."""
+def new_stop(s, held, out, lo, hi, goal, early=0.0):
+    """Part 1: whether the one new stop holds the pump. held: it held it at the last step. It never starts a pump, it only stops one.
+    It begins at the top; early=0.2 is the form of round 4 (rule "early"), which began 0.2 K under it."""
     if out < 0 or min(s.T) < lo + 0.3 or no_way_out(s): return False
-    return min(s.T) > goal and (held or max(s.T) >= hi - 0.2)          # no room under its target, and one at its top
+    return min(s.T) > goal and (held or max(s.T) >= hi - early)        # no room under its target, and one at its top
 
 def rails(rule, s, heat, nxt, out, lo, hi, was, goal):
     """Whether the pump runs, for the rules of round 2. 'always' is their "today": with the default curve range the product never stops."""
@@ -165,11 +167,11 @@ def play(name, w, rule, four_way, real_em, seed, tank):
         if s.S[0][1] > s.top_max: q_el = 0.0                          # the heat pump's own thermostat
         lo, hi = float(first[1][1][i]), float(first[1][2][i]); hp += int(q_el + q_d > .05 and not was); was = q_el + q_d > .05
         for m in range(15):
-            if rule in ("today", "null", "part1"):
+            if rule in ("today", "null", "part1", "early"):
                 a = space_pump_should_run(plan_heat_now=bool(heats[k]), plan_heat_next=bool(heats[min(k + 1, 95)]), curve_driven=was or abs(curve[k]) > 0.01, zone_temps=s.T, floor_temp=lo, outdoor_temp=float(wx[0][i]))[0]
                 idle += (not a) / 60; since += 1
-                if rule == "part1" and not p.combi_tank_active:
-                    h = new_stop(s, held, float(wx[0][i]), lo, hi, float(np.max(first[1][0])))   # the highest target of the day, not the night's
+                if rule in ("part1", "early") and not p.combi_tank_active:
+                    h = new_stop(s, held, float(wx[0][i]), lo, hi, float(np.max(first[1][0])), 0.2 if rule == "early" else 0.0)   # the highest target of the day, not the night's
                     if h != held and (since >= 30 or min(s.T) < lo + 0.3 or float(wx[0][i]) < 0 or no_way_out(s)): held, since = h, 0
                 want, age = a and not held, 99
             else: want = rails(rule, s, sp[k] + hw[k] > .05, sp[min(k + 1, 95)] + hw[min(k + 1, 95)] > .05, float(wx[0][i]), lo, hi, on, float(first[1][0][i])); age += 1
