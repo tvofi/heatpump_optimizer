@@ -444,6 +444,7 @@ tvofi at `2026-12-22T01:26Z` for `R12-DESIGN-REVIEW-READINESS` (design r3
   three code-owned paths (`dev/governance/roles/fixer.md`,
   `tools/audit/carry_audit.py`, and `.claude/workflows/web-fix-wave.js`), which
   require `@tvofi` approving review under `main-protect` code-owner review.
+- 2026-12-22, as recorded (round 12 plan, "Target spread rule: option (c)"; ADR-R12-042): the 40% cap on one metric's share of the round's dS stays recorded as unmet; no weight is edited; a round-end proposal (`proposal-triage.md`) re-weighs the scored metrics.
 
 ## Superseded, spent or expired
 
