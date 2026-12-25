@@ -14,3 +14,4 @@
 1798240996 HB waits for done-lay
 1798241275 HB waits for done-lay
 1798241334 HB alive
+1798241696 DONE finished: combi-layered-p0-text 9a4a86d05fd8d24143f2c5deebc6247d544ab89b merge (probe/pre-combi-layered-p0-text-9a4a86d0-local); records-rulings 4ef07bc958a7ba04263c2c834a5eb344f9a1d7fd merge (probe/pre-records-rulings-4ef07bc9-local). Please delete refs/heads/refs-x (efdc078d): my mistaken push, a copy of the first verdict; this box may not delete refs
