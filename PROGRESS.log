@@ -13,3 +13,4 @@
 1798234165 HB analysis written, body next
 1798234507 HB routing the F3 carry; then push
 1798234511 HB waits for none-yet2
+1798234710 CKPT returned handoff/rca-r12-released-heat-defects f915b0473066; body at handoff-wip/rca-r12-released-heat-defects-body: its one refusal is the carry to R12-OWNER-COMBI-LAYERED, which is in no roster; append the group, then body_push again snapshot 32777ce61c2c
