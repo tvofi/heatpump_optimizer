@@ -5453,7 +5453,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         pump_arbiter.recut_late(held, self.arbiter_inputs, self._cut_action, dt_util.now())
         self._overlay_boost()
         extras = await solve_gate.async_publish_solved(
-            solve_gate.gate_for(self), self.data, self._mode, self.last_update_success, self._build_data_dict, functools.partial(_publish_uncycled, self), _best_effort_cycle_step)
+            solve_gate.gate_for(self), self.data, self._mode, self.last_update_success, functools.partial(self._build_data_dict, landed=bool(self.data)), functools.partial(_publish_uncycled, self), _best_effort_cycle_step)
         await self._apply_action()
         async with held.tail_lock:
             await held.run_tail(self._async_step_tail)
@@ -7319,8 +7319,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "price_ratio": round(ratio, 3) if ratio is not None else None,
             },
         }
-    def _build_data_dict(self, kept: Payload | None = None) -> Payload:
-        """Everything the entities read, assembled from the domain views; on ``kept``, a published payload, only the plan's and the thermometers' part."""
+    def _build_data_dict(self, landed: bool = False) -> Payload:
+        """Everything the entities read, assembled from the domain views; for a plan just ``landed``, only its own and the thermometers' part."""
         result = self._optimization_result
 
         data: Payload = {
@@ -7339,9 +7339,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # back empty.
             "weather_forecast_stale_hours": self.weather_stale_hours(),
         }
-        if kept:
-            data = {**kept, **data, **self._thermal_view()}
-        for view in () if kept else (
+        for view in (
             self._thermal_view,
             self._dhw_view,
             self._learning_view,
@@ -7352,10 +7350,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._input_health_view,
             self._mixing_valve_view,
         ):
-            data = {**data, **view()}
+            if not landed or view == self._thermal_view:
+                data = {**data, **view()}
         ctx, cooling = _ctx_of(self), pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None
         data["heat_pump_power_series"], data["house_power_series"] = _power_windows(self)
-        if not kept:
+        if not landed:
             data = {
                 **data, **rooms.published(rooms.readings_of(self), rooms.lift_of(self)), **_fold_away(self._away_state, ctx._opt_config),
                 **_energy_totals_view(self._energy_totals), **wood_fuel_price(ctx._config),

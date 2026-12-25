@@ -267,7 +267,7 @@ def end_solve(gate: SolveGate, mode: str) -> None:
 
 
 async def async_publish_solved(
-    gate: SolveGate, published: Mapping[str, Any] | None, mode: str, available: bool, build: Callable[[Payload], Payload],
+    gate: SolveGate, published: Mapping[str, Any] | None, mode: str, available: bool, build: Callable[[], Payload],
     publish: Callable[..., Awaitable[None]], step: Callable[..., Awaitable[Any]],
 ) -> Steps:
     """Publish the plan this cycle solved, before a write or another solve can hold it; the what-if steps that may follow.
@@ -284,8 +284,8 @@ async def async_publish_solved(
         return ()
     first, gate.landed = not gate.landed, True
     # What the plan does not change stands as last published; the cycle's end, after the write, rebuilds it all.
-    kept = cast(Payload, {k: v for k, v in (published or {}).items() if k not in _LANDING_DROPS})
-    await step(lambda: publish(build(kept)),
+    kept = {k: v for k, v in (published or {}).items() if k not in _LANDING_DROPS}
+    await step(lambda: publish(cast(Payload, {**kept, **build()})),
                "Publishing the solved plan ahead of the pump's write skipped: %s")
     return extras if available and not first else ()
 
