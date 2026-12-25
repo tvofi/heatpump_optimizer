@@ -57,13 +57,15 @@
    "passed": [
     "tests/typing_ruler.py"
    ],
-   "crash": {},
+   "crash": {
+    "tests/features_dhw.py": "AttributeError: 'NoneType' object has no attribute 'status'"
+   },
    "timed_out": [],
    "cannot_judge": [
     "tests/entities.py"
    ],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/features_dhw.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
@@ -82,7 +84,6 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
@@ -154,6 +155,7 @@
    "anchor": "custom_components/heatpump_optimizer/lockstep.py:_Lane.stop GUARD_OFF 51e4b225",
    "new": "if False:",
    "passed": [
+    "tests/block_duty.py",
     "tests/debug_collect.py",
     "tests/plan_view.py"
    ],
@@ -170,7 +172,6 @@
     "tests/arch_score_head.py",
     "tests/assistant.py",
     "tests/backtest.py",
-    "tests/block_duty.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",

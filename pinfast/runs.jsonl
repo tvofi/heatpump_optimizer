@@ -30,3 +30,5 @@
 {"site": "custom_components/heatpump_optimizer/zone_solver.py:137 GUARD_OFF", "driver": "tests/features_actuation.py", "seconds": 87.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/lockstep.py:71 GUARD_OFF", "driver": "tests/guard_pins.py", "seconds": 300.0, "verdict": "timeout", "detail": "tests/guard_pins.py: timed out after 300s", "rc": 124, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/lockstep.py:71 GUARD_OFF", "driver": "tests/plan_view.py", "seconds": 3.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/lockstep.py:71 GUARD_OFF", "driver": "tests/block_duty.py", "seconds": 16.9, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_charges.py:394 RETURN_DEL", "driver": "tests/features_dhw.py", "seconds": 6.8, "verdict": "crash", "detail": "AttributeError: 'NoneType' object has no attribute 'status'", "rc": 1, "failed": 1, "ended_early": false}
