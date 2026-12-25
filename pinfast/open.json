@@ -793,13 +793,15 @@
    "passed": [
     "tests/typing_ruler.py"
    ],
-   "crash": {},
+   "crash": {
+    "tests/features_surface.py": "TypeError: '<=' not supported between instances of 'NoneType' and 'float'"
+   },
    "timed_out": [],
    "cannot_judge": [
     "tests/entities.py"
    ],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/features_surface.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
@@ -822,7 +824,6 @@
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -841,13 +842,15 @@
    "anchor": "custom_components/heatpump_optimizer/zone_groups.py:house_temperatures CLAMP_DROP a25424c9",
    "new": "sum_groups(air * zones.area_share), air[..., 0], air[..., (1)],",
    "passed": [],
-   "crash": {},
+   "crash": {
+    "tests/features_surface.py": "IndexError AT THE MUTATED LINE, to be read: IndexError: index 1 is out of bounds for axis 2 with size 1"
+   },
    "timed_out": [],
    "cannot_judge": [
     "tests/entities.py"
    ],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/features_surface.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
@@ -870,7 +873,6 @@
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",

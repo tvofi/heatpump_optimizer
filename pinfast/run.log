@@ -80,3 +80,5 @@
 01:46:04 KILLED custom_components/heatpump_optimizer/thermal_model.py:3921 RETURN_DEL by tests/features_surface.py (210s): a schedule run alone factors its steps once, as a batch does
 01:46:20 KILLED custom_components/heatpump_optimizer/valve_store.py:1225 CLAMP_DROP by tests/features_surface.py (191s): a tank capped under the curve settles the groups under its cap, colder than the curve would; a circuit whose zone settles at the water's own temperature draws n
 01:48:03 crash only custom_components/heatpump_optimizer/valve_store.py:1270 RETURN_DEL under tests/features_surface.py: TypeError: cannot accumulate on a scalar
+01:48:35 crash only custom_components/heatpump_optimizer/zone_groups.py:417 RETURN_DEL under tests/features_surface.py: TypeError: '<=' not supported between instances of 'NoneType' and 'float'
+01:48:49 crash only custom_components/heatpump_optimizer/zone_groups.py:463 CLAMP_DROP under tests/features_surface.py: IndexError AT THE MUTATED LINE, to be read: IndexError: index 1 is out of bounds for axis 2 with size 1
