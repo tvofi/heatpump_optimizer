@@ -1,0 +1,274 @@
+cores 4, before 0b8e18b7f78343829731034c3a0913feca3e3bd9, head 914b50988e7d85f801589f2bdb95ca48dfa557d2, part 0/2
+rows 89 incomplete []
+coil: install 1 d12-installs F same
+    before total 982.06 obj 12.38 range 0.00 (0.0 %) total range 0.00 bill 0.00 hours 0.00 evals 360 cpu 8.5 max 8.8
+    head total 982.06 obj 12.38 range 0.00 (0.0 %) total range 0.00 bill 0.00 hours 0.00 evals 360 cpu 9.6 max 11.1
+coil: install 101 no_valve/zones=False/wood=True/dhw=separate + wood coil/buffer=large/valve=True same
+    before total 21069.22 obj 18094.62 range 10.68 (0.1 %) total range 10.68 bill 0.00 hours 0.00 evals 24 cpu 0.3 max 0.3
+    head total 21069.22 obj 18094.62 range 10.68 (0.1 %) total range 10.68 bill 0.00 hours 0.00 evals 24 cpu 0.3 max 0.4
+coil: install 13 d12-installs E + wood same
+    before total 1594.39 obj 9.68 range 0.00 (0.0 %) total range 0.00 bill 0.00 hours 1.25 evals 318 cpu 0.9 max 1.1
+    head total 1594.39 obj 9.68 range 0.00 (0.0 %) total range 0.00 bill 0.00 hours 1.25 evals 318 cpu 0.8 max 0.9
+coil: install 151 no_valve/zones=True/wood=False/dhw=separate + wood coil/buffer=absent/valve=True same
+    before total 2216.54 obj 70.72 range 0.20 (0.3 %) total range 0.20 bill 0.73 hours 15.50 evals 572 cpu 5.7 max 6.3
+    head total 2216.54 obj 70.72 range 0.20 (0.3 %) total range 0.20 bill 0.73 hours 15.50 evals 572 cpu 5.7 max 6.3
+coil: install 153 no_valve/zones=True/wood=False/dhw=separate + wood coil/buffer=probe only/valve=True same
+    before total 1984.87 obj 26.14 range 0.01 (0.0 %) total range 0.01 bill 0.36 hours 11.75 evals 452 cpu 4.9 max 6.5
+    head total 1984.87 obj 26.14 range 0.01 (0.0 %) total range 0.01 bill 0.36 hours 11.75 evals 452 cpu 5.1 max 6.0
+coil: install 155 no_valve/zones=True/wood=False/dhw=separate + wood coil/buffer=small/valve=True same
+    before total 189.63 obj 9.03 range 0.00 (0.0 %) total range 0.00 bill 0.02 hours 5.75 evals 547 cpu 16.3 max 18.4
+    head total 189.63 obj 9.03 range 0.00 (0.0 %) total range 0.00 bill 0.02 hours 5.75 evals 547 cpu 14.8 max 16.4
+coil: install 157 no_valve/zones=True/wood=False/dhw=separate + wood coil/buffer=large/valve=True same
+    before total 2820.75 obj 40.94 range 0.01 (0.0 %) total range 0.01 bill 1.06 hours 6.75 evals 363 cpu 4.2 max 4.5
+    head total 2820.75 obj 40.94 range 0.01 (0.0 %) total range 0.01 bill 1.06 hours 6.75 evals 363 cpu 4.3 max 4.7
+coil: install 207 no_valve/zones=True/wood=True/dhw=separate + wood coil/buffer=absent/valve=True same
+    before total 2020.95 obj 11.79 range 0.01 (0.0 %) total range 0.01 bill 0.03 hours 0.50 evals 312 cpu 4.4 max 4.6
+    head total 2020.95 obj 11.79 range 0.01 (0.0 %) total range 0.01 bill 0.03 hours 0.50 evals 312 cpu 4.5 max 4.7
+coil: install 209 no_valve/zones=True/wood=True/dhw=separate + wood coil/buffer=probe only/valve=True same
+    before total 1648.25 obj 7.63 range 0.00 (0.0 %) total range 0.42 bill 0.00 hours 0.00 evals 45 cpu 1.2 max 1.3
+    head total 1648.25 obj 7.63 range 0.00 (0.0 %) total range 0.42 bill 0.00 hours 0.00 evals 45 cpu 1.3 max 1.3
+coil: install 211 no_valve/zones=True/wood=True/dhw=separate + wood coil/buffer=small/valve=True same
+    before total 1733.19 obj 3.47 range 0.00 (0.0 %) total range 0.03 bill 0.00 hours 0.00 evals 279 cpu 19.2 max 23.6
+    head total 1733.19 obj 3.47 range 0.00 (0.0 %) total range 0.03 bill 0.00 hours 0.00 evals 279 cpu 19.1 max 22.5
+coil: install 213 no_valve/zones=True/wood=True/dhw=separate + wood coil/buffer=large/valve=True same
+    before total 2057.05 obj 11.12 range 0.00 (0.0 %) total range 0.17 bill 0.00 hours 0.00 evals 46 cpu 1.0 max 1.0
+    head total 2057.05 obj 11.12 range 0.00 (0.0 %) total range 0.17 bill 0.00 hours 0.00 evals 46 cpu 1.0 max 1.1
+coil: install 263 single_tank_valve/zones=False/wood=False/dhw=separate + wood coil/buffer=absent/valve=True same
+    before total 22674.07 obj 16676.55 range 10.20 (0.1 %) total range 10.21 bill 0.00 hours 0.00 evals 27 cpu 0.3 max 0.3
+    head total 22674.07 obj 16676.55 range 10.20 (0.1 %) total range 10.21 bill 0.00 hours 0.00 evals 27 cpu 0.3 max 0.3
+coil: install 265 single_tank_valve/zones=False/wood=False/dhw=separate + wood coil/buffer=probe only/valve=True same
+    before total 59.19 obj 59.19 range 0.01 (0.0 %) total range 0.01 bill 0.21 hours 3.75 evals 338 cpu 2.7 max 3.3
+    head total 59.19 obj 59.19 range 0.01 (0.0 %) total range 0.01 bill 0.21 hours 3.75 evals 338 cpu 2.6 max 2.8
+coil: install 267 single_tank_valve/zones=False/wood=False/dhw=separate + wood coil/buffer=small/valve=True same
+    before total 22.47 obj 22.47 range 0.00 (0.0 %) total range 0.00 bill 0.13 hours 3.50 evals 425 cpu 8.2 max 8.7
+    head total 22.47 obj 22.47 range 0.00 (0.0 %) total range 0.00 bill 0.13 hours 3.50 evals 425 cpu 8.1 max 8.7
+coil: install 269 single_tank_valve/zones=False/wood=False/dhw=separate + wood coil/buffer=large/valve=True same
+    before total 1295.81 obj 93.33 range 0.01 (0.0 %) total range 0.01 bill 0.02 hours 1.00 evals 202 cpu 1.8 max 2.0
+    head total 1295.81 obj 93.33 range 0.01 (0.0 %) total range 0.01 bill 0.02 hours 1.00 evals 202 cpu 1.6 max 1.8
+coil: install 3 d12-installs F - valve same
+    before total 3113.18 obj 5.11 range 0.00 (0.0 %) total range 0.01 bill 0.00 hours 0.00 evals 296 cpu 1.4 max 1.5
+    head total 3113.18 obj 5.11 range 0.00 (0.0 %) total range 0.01 bill 0.00 hours 0.00 evals 296 cpu 1.4 max 1.6
+coil: install 319 single_tank_valve/zones=False/wood=True/dhw=separate + wood coil/buffer=absent/valve=True same
+    before total 3929.70 obj 34.62 range 0.00 (0.0 %) total range 0.00 bill 0.18 hours 5.00 evals 294 cpu 2.3 max 2.8
+    head total 3929.70 obj 34.62 range 0.00 (0.0 %) total range 0.00 bill 0.18 hours 5.00 evals 294 cpu 2.3 max 2.7
+coil: install 321 single_tank_valve/zones=False/wood=True/dhw=separate + wood coil/buffer=probe only/valve=True same
+    before total 12.40 obj 12.40 range 0.01 (0.1 %) total range 0.01 bill 0.18 hours 6.75 evals 345 cpu 2.8 max 3.2
+    head total 12.40 obj 12.40 range 0.01 (0.1 %) total range 0.01 bill 0.18 hours 6.75 evals 345 cpu 2.7 max 3.0
+coil: install 323 single_tank_valve/zones=False/wood=True/dhw=separate + wood coil/buffer=small/valve=True same
+    before total 1653.14 obj 4.60 range 0.00 (0.0 %) total range 0.00 bill 0.02 hours 1.50 evals 424 cpu 8.8 max 10.3
+    head total 1653.14 obj 4.60 range 0.00 (0.0 %) total range 0.00 bill 0.02 hours 1.50 evals 424 cpu 8.7 max 9.8
+coil: install 325 single_tank_valve/zones=False/wood=True/dhw=separate + wood coil/buffer=large/valve=True same
+    before total 1211.36 obj 19.73 range 0.00 (0.0 %) total range 0.00 bill 0.00 hours 0.00 evals 267 cpu 2.0 max 2.1
+    head total 1211.36 obj 19.73 range 0.00 (0.0 %) total range 0.00 bill 0.00 hours 0.00 evals 267 cpu 2.1 max 2.2
+coil: install 375 single_tank_valve/zones=True/wood=False/dhw=separate + wood coil/buffer=absent/valve=True same
+    before total 1619.62 obj 9.89 range 0.10 (1.0 %) total range 0.10 bill 0.65 hours 0.75 evals 58 cpu 0.8 max 1.6
+    head total 1619.62 obj 9.89 range 0.10 (1.0 %) total range 0.10 bill 0.65 hours 0.75 evals 58 cpu 0.8 max 1.7
+coil: install 377 single_tank_valve/zones=True/wood=False/dhw=separate + wood coil/buffer=probe only/valve=True same
+    before total 21171.78 obj 19069.98 range 10.65 (0.1 %) total range 10.65 bill 0.00 hours 0.00 evals 42 cpu 0.5 max 0.5
+    head total 21171.78 obj 19069.98 range 10.65 (0.1 %) total range 10.65 bill 0.00 hours 0.00 evals 42 cpu 0.5 max 0.6
+coil: install 379 single_tank_valve/zones=True/wood=False/dhw=separate + wood coil/buffer=small/valve=True same
+    before total 18577.44 obj 16971.41 range 9.87 (0.1 %) total range 9.87 bill 0.00 hours 0.00 evals 29 cpu 1.4 max 1.8
+    head total 18577.44 obj 16971.41 range 9.87 (0.1 %) total range 9.87 bill 0.00 hours 0.00 evals 29 cpu 1.5 max 1.8
+coil: install 381 single_tank_valve/zones=True/wood=False/dhw=separate + wood coil/buffer=large/valve=True same
+    before total 23464.41 obj 20489.81 range 11.15 (0.1 %) total range 11.16 bill 0.00 hours 0.00 evals 31 cpu 0.4 max 0.5
+    head total 23464.41 obj 20489.81 range 11.15 (0.1 %) total range 11.16 bill 0.00 hours 0.00 evals 31 cpu 0.4 max 0.5
+coil: install 39 no_valve/zones=False/wood=False/dhw=separate + wood coil/buffer=absent/valve=True same
+    before total 3929.70 obj 34.62 range 0.00 (0.0 %) total range 0.00 bill 0.18 hours 5.00 evals 294 cpu 2.3 max 2.6
+    head total 3929.70 obj 34.62 range 0.00 (0.0 %) total range 0.00 bill 0.18 hours 5.00 evals 294 cpu 2.3 max 2.6
+coil: install 41 no_valve/zones=False/wood=False/dhw=separate + wood coil/buffer=probe only/valve=True same
+    before total 12.40 obj 12.40 range 0.01 (0.1 %) total range 0.01 bill 0.18 hours 6.75 evals 345 cpu 2.8 max 3.1
+    head total 12.40 obj 12.40 range 0.01 (0.1 %) total range 0.01 bill 0.18 hours 6.75 evals 345 cpu 2.9 max 3.5
+coil: install 43 no_valve/zones=False/wood=False/dhw=separate + wood coil/buffer=small/valve=True same
+    before total 1653.14 obj 4.60 range 0.00 (0.0 %) total range 0.00 bill 0.02 hours 1.50 evals 424 cpu 8.8 max 10.0
+    head total 1653.14 obj 4.60 range 0.00 (0.0 %) total range 0.00 bill 0.02 hours 1.50 evals 424 cpu 9.2 max 10.6
+coil: install 431 single_tank_valve/zones=True/wood=True/dhw=separate + wood coil/buffer=absent/valve=True same
+    before total 2216.54 obj 70.72 range 0.20 (0.3 %) total range 0.20 bill 0.73 hours 15.50 evals 572 cpu 6.3 max 6.6
+    head total 2216.54 obj 70.72 range 0.20 (0.3 %) total range 0.20 bill 0.73 hours 15.50 evals 572 cpu 5.8 max 6.8
+coil: install 433 single_tank_valve/zones=True/wood=True/dhw=separate + wood coil/buffer=probe only/valve=True same
+    before total 1984.87 obj 26.14 range 0.01 (0.0 %) total range 0.01 bill 0.36 hours 11.75 evals 452 cpu 4.8 max 5.8
+    head total 1984.87 obj 26.14 range 0.01 (0.0 %) total range 0.01 bill 0.36 hours 11.75 evals 452 cpu 4.7 max 5.8
+coil: install 435 single_tank_valve/zones=True/wood=True/dhw=separate + wood coil/buffer=small/valve=True same
+    before total 189.63 obj 9.03 range 0.00 (0.0 %) total range 0.00 bill 0.02 hours 5.75 evals 547 cpu 15.3 max 18.1
+    head total 189.63 obj 9.03 range 0.00 (0.0 %) total range 0.00 bill 0.02 hours 5.75 evals 547 cpu 15.1 max 18.1
+coil: install 437 single_tank_valve/zones=True/wood=True/dhw=separate + wood coil/buffer=large/valve=True same
+    before total 2820.75 obj 40.94 range 0.01 (0.0 %) total range 0.01 bill 1.06 hours 6.75 evals 363 cpu 4.4 max 4.5
+    head total 2820.75 obj 40.94 range 0.01 (0.0 %) total range 0.01 bill 1.06 hours 6.75 evals 363 cpu 4.6 max 5.0
+coil: install 45 no_valve/zones=False/wood=False/dhw=separate + wood coil/buffer=large/valve=True same
+    before total 1211.36 obj 19.73 range 0.00 (0.0 %) total range 0.00 bill 0.00 hours 0.00 evals 267 cpu 2.3 max 2.8
+    head total 1211.36 obj 19.73 range 0.00 (0.0 %) total range 0.00 bill 0.00 hours 0.00 evals 267 cpu 2.1 max 2.4
+coil: install 487 two_tank_4way/zones=False/wood=False/dhw=separate + wood coil/buffer=absent/valve=True same
+    before total 2061.55 obj 16.01 range 0.01 (0.0 %) total range 0.01 bill 0.36 hours 3.75 evals 259 cpu 2.1 max 2.7
+    head total 2061.55 obj 16.01 range 0.01 (0.0 %) total range 0.01 bill 0.36 hours 3.75 evals 259 cpu 2.1 max 2.8
+coil: install 489 two_tank_4way/zones=False/wood=False/dhw=separate + wood coil/buffer=probe only/valve=True same
+    before total 3276.77 obj 8.19 range 0.00 (0.0 %) total range 0.00 bill 0.00 hours 0.00 evals 413 cpu 2.8 max 3.0
+    head total 3276.77 obj 8.19 range 0.00 (0.0 %) total range 0.00 bill 0.00 hours 0.00 evals 413 cpu 2.7 max 2.9
+coil: install 491 two_tank_4way/zones=False/wood=False/dhw=separate + wood coil/buffer=small/valve=True same
+    before total 2206.89 obj 3.40 range 0.00 (0.0 %) total range 0.00 bill 0.02 hours 0.75 evals 369 cpu 8.8 max 10.7
+    head total 2206.89 obj 3.40 range 0.00 (0.0 %) total range 0.00 bill 0.02 hours 0.75 evals 369 cpu 9.0 max 11.0
+coil: install 493 two_tank_4way/zones=False/wood=False/dhw=separate + wood coil/buffer=large/valve=True same
+    before total 1596.97 obj 12.26 range 0.00 (0.0 %) total range 0.00 bill 0.00 hours 0.00 evals 451 cpu 3.0 max 3.3
+    head total 1596.97 obj 12.26 range 0.00 (0.0 %) total range 0.00 bill 0.00 hours 0.00 evals 451 cpu 2.8 max 3.2
+coil: install 543 two_tank_4way/zones=False/wood=True/dhw=separate + wood coil/buffer=absent/valve=True same
+    before total 22674.07 obj 16676.55 range 10.20 (0.1 %) total range 10.21 bill 0.00 hours 0.00 evals 27 cpu 0.3 max 0.3
+    head total 22674.07 obj 16676.55 range 10.20 (0.1 %) total range 10.21 bill 0.00 hours 0.00 evals 27 cpu 0.3 max 0.3
+coil: install 545 two_tank_4way/zones=False/wood=True/dhw=separate + wood coil/buffer=probe only/valve=True same
+    before total 59.19 obj 59.19 range 0.01 (0.0 %) total range 0.01 bill 0.21 hours 3.75 evals 338 cpu 2.8 max 2.9
+    head total 59.19 obj 59.19 range 0.01 (0.0 %) total range 0.01 bill 0.21 hours 3.75 evals 338 cpu 3.1 max 3.4
+coil: install 547 two_tank_4way/zones=False/wood=True/dhw=separate + wood coil/buffer=small/valve=True same
+    before total 22.47 obj 22.47 range 0.00 (0.0 %) total range 0.00 bill 0.13 hours 3.50 evals 425 cpu 8.3 max 8.8
+    head total 22.47 obj 22.47 range 0.00 (0.0 %) total range 0.00 bill 0.13 hours 3.50 evals 425 cpu 8.5 max 9.4
+coil: install 549 two_tank_4way/zones=False/wood=True/dhw=separate + wood coil/buffer=large/valve=True same
+    before total 1295.81 obj 93.33 range 0.01 (0.0 %) total range 0.01 bill 0.02 hours 1.00 evals 202 cpu 1.7 max 1.8
+    head total 1295.81 obj 93.33 range 0.01 (0.0 %) total range 0.01 bill 0.02 hours 1.00 evals 202 cpu 1.8 max 1.9
+coil: install 599 two_tank_4way/zones=True/wood=False/dhw=separate + wood coil/buffer=absent/valve=True same
+    before total 3927.91 obj 32.83 range 0.00 (0.0 %) total range 0.01 bill 0.15 hours 6.25 evals 362 cpu 3.9 max 4.5
+    head total 3927.91 obj 32.83 range 0.00 (0.0 %) total range 0.01 bill 0.15 hours 6.25 evals 362 cpu 3.7 max 4.0
+coil: install 6 d12-installs F - cooling same
+    before total 2966.65 obj 19.66 range 0.00 (0.0 %) total range 0.00 bill 0.04 hours 0.50 evals 339 cpu 7.0 max 8.3
+    head total 2966.65 obj 19.66 range 0.00 (0.0 %) total range 0.00 bill 0.04 hours 0.50 evals 339 cpu 7.0 max 8.2
+coil: install 601 two_tank_4way/zones=True/wood=False/dhw=separate + wood coil/buffer=probe only/valve=True same
+    before total 11.05 obj 11.05 range 0.03 (0.3 %) total range 0.03 bill 0.42 hours 3.25 evals 560 cpu 5.5 max 6.3
+    head total 11.05 obj 11.05 range 0.03 (0.3 %) total range 0.03 bill 0.42 hours 3.25 evals 560 cpu 5.4 max 6.5
+coil: install 603 two_tank_4way/zones=True/wood=False/dhw=separate + wood coil/buffer=small/valve=True same
+    before total 1652.61 obj 4.07 range 0.00 (0.0 %) total range 0.00 bill 0.01 hours 1.50 evals 483 cpu 12.6 max 13.6
+    head total 1652.61 obj 4.07 range 0.00 (0.0 %) total range 0.00 bill 0.01 hours 1.50 evals 483 cpu 12.6 max 13.1
+coil: install 605 two_tank_4way/zones=True/wood=False/dhw=separate + wood coil/buffer=large/valve=True same
+    before total 1209.27 obj 17.65 range 0.04 (0.2 %) total range 0.04 bill 1.69 hours 2.00 evals 344 cpu 3.6 max 3.9
+    head total 1209.27 obj 17.65 range 0.04 (0.2 %) total range 0.04 bill 1.69 hours 2.00 evals 344 cpu 3.6 max 4.0
+coil: install 655 two_tank_4way/zones=True/wood=True/dhw=separate + wood coil/buffer=absent/valve=True same
+    before total 1619.38 obj 9.64 range 0.00 (0.0 %) total range 0.00 bill 0.00 hours 0.00 evals 79 cpu 1.7 max 1.9
+    head total 1619.38 obj 9.64 range 0.00 (0.0 %) total range 0.00 bill 0.00 hours 0.00 evals 79 cpu 1.7 max 2.0
+coil: install 657 two_tank_4way/zones=True/wood=True/dhw=separate + wood coil/buffer=probe only/valve=True same
+    before total 29432.47 obj 28824.38 range 13.67 (0.0 %) total range 13.67 bill 0.00 hours 0.00 evals 35 cpu 0.7 max 0.8
+    head total 29432.47 obj 28824.38 range 13.67 (0.0 %) total range 13.67 bill 0.00 hours 0.00 evals 35 cpu 0.8 max 0.9
+coil: install 659 two_tank_4way/zones=True/wood=True/dhw=separate + wood coil/buffer=small/valve=True same
+    before total 27917.51 obj 26238.68 range 12.51 (0.0 %) total range 12.52 bill 0.00 hours 0.00 evals 134 cpu 9.0 max 10.0
+    head total 27917.51 obj 26238.68 range 12.51 (0.0 %) total range 12.52 bill 0.00 hours 0.00 evals 134 cpu 9.0 max 10.0
+coil: install 661 two_tank_4way/zones=True/wood=True/dhw=separate + wood coil/buffer=large/valve=True same
+    before total 31848.48 obj 30361.18 range 13.22 (0.0 %) total range 13.22 bill 0.00 hours 0.00 evals 33 cpu 0.8 max 0.8
+    head total 31848.48 obj 30361.18 range 13.22 (0.0 %) total range 13.22 bill 0.00 hours 0.00 evals 33 cpu 0.9 max 1.0
+coil: install 711 valve_upper_direct_slab/zones=False/wood=False/dhw=separate + wood coil/buffer=absent/valve=True same
+    before total 2219.99 obj 74.17 range 0.01 (0.0 %) total range 0.01 bill 0.01 hours 0.00 evals 150 cpu 1.2 max 1.2
+    head total 2219.99 obj 74.17 range 0.01 (0.0 %) total range 0.01 bill 0.01 hours 0.00 evals 150 cpu 1.2 max 1.4
+coil: install 713 valve_upper_direct_slab/zones=False/wood=False/dhw=separate + wood coil/buffer=probe only/valve=True same
+    before total 1986.58 obj 27.85 range 0.03 (0.1 %) total range 0.04 bill 0.46 hours 12.50 evals 382 cpu 3.0 max 3.4
+    head total 1986.58 obj 27.85 range 0.03 (0.1 %) total range 0.04 bill 0.46 hours 12.50 evals 382 cpu 3.0 max 3.4
+coil: install 715 valve_upper_direct_slab/zones=False/wood=False/dhw=separate + wood coil/buffer=small/valve=True same
+    before total 190.66 obj 10.06 range 0.00 (0.0 %) total range 0.00 bill 0.05 hours 7.00 evals 403 cpu 8.1 max 8.7
+    head total 190.66 obj 10.06 range 0.00 (0.0 %) total range 0.00 bill 0.05 hours 7.00 evals 403 cpu 8.1 max 8.7
+coil: install 717 valve_upper_direct_slab/zones=False/wood=False/dhw=separate + wood coil/buffer=large/valve=True same
+    before total 2824.30 obj 44.50 range 0.00 (0.0 %) total range 0.01 bill 1.01 hours 6.00 evals 348 cpu 2.5 max 2.8
+    head total 2824.30 obj 44.50 range 0.00 (0.0 %) total range 0.01 bill 1.01 hours 6.00 evals 348 cpu 2.5 max 2.9
+coil: install 767 valve_upper_direct_slab/zones=False/wood=True/dhw=separate + wood coil/buffer=absent/valve=True same
+    before total 2061.55 obj 16.01 range 0.01 (0.0 %) total range 0.01 bill 0.36 hours 3.75 evals 259 cpu 2.0 max 2.6
+    head total 2061.55 obj 16.01 range 0.01 (0.0 %) total range 0.01 bill 0.36 hours 3.75 evals 259 cpu 2.0 max 2.6
+coil: install 769 valve_upper_direct_slab/zones=False/wood=True/dhw=separate + wood coil/buffer=probe only/valve=True same
+    before total 3276.77 obj 8.19 range 0.00 (0.0 %) total range 0.00 bill 0.00 hours 0.00 evals 413 cpu 2.4 max 2.5
+    head total 3276.77 obj 8.19 range 0.00 (0.0 %) total range 0.00 bill 0.00 hours 0.00 evals 413 cpu 2.5 max 2.6
+coil: install 771 valve_upper_direct_slab/zones=False/wood=True/dhw=separate + wood coil/buffer=small/valve=True same
+    before total 2206.89 obj 3.40 range 0.00 (0.0 %) total range 0.00 bill 0.02 hours 0.75 evals 369 cpu 8.6 max 10.3
+    head total 2206.89 obj 3.40 range 0.00 (0.0 %) total range 0.00 bill 0.02 hours 0.75 evals 369 cpu 8.5 max 10.3
+coil: install 773 valve_upper_direct_slab/zones=False/wood=True/dhw=separate + wood coil/buffer=large/valve=True same
+    before total 1596.97 obj 12.26 range 0.00 (0.0 %) total range 0.00 bill 0.00 hours 0.00 evals 451 cpu 2.7 max 2.9
+    head total 1596.97 obj 12.26 range 0.00 (0.0 %) total range 0.00 bill 0.00 hours 0.00 evals 451 cpu 2.5 max 2.9
+coil: install 8 d12-installs F - rooms same
+    before total 11.08 obj 11.08 range 0.00 (0.0 %) total range 0.00 bill 0.00 hours 0.00 evals 52 cpu 1.7 max 1.8
+    head total 11.08 obj 11.08 range 0.00 (0.0 %) total range 0.00 bill 0.00 hours 0.00 evals 52 cpu 1.9 max 2.0
+coil: install 823 valve_upper_direct_slab/zones=True/wood=False/dhw=separate + wood coil/buffer=absent/valve=True same
+    before total 25068.96 obj 19071.44 range 10.63 (0.1 %) total range 10.63 bill 0.00 hours 0.00 evals 51 cpu 0.6 max 0.6
+    head total 25068.96 obj 19071.44 range 10.63 (0.1 %) total range 10.63 bill 0.00 hours 0.00 evals 51 cpu 0.6 max 0.6
+coil: install 825 valve_upper_direct_slab/zones=True/wood=False/dhw=separate + wood coil/buffer=probe only/valve=True same
+    before total 53.05 obj 53.05 range 0.04 (0.1 %) total range 0.04 bill 0.47 hours 9.25 evals 427 cpu 4.7 max 4.9
+    head total 53.05 obj 53.05 range 0.04 (0.1 %) total range 0.04 bill 0.47 hours 9.25 evals 427 cpu 5.0 max 5.5
+coil: install 827 valve_upper_direct_slab/zones=True/wood=False/dhw=separate + wood coil/buffer=small/valve=True same
+    before total 20.68 obj 20.68 range 0.02 (0.1 %) total range 0.02 bill 0.12 hours 2.75 evals 376 cpu 9.3 max 11.6
+    head total 20.68 obj 20.68 range 0.02 (0.1 %) total range 0.02 bill 0.12 hours 2.75 evals 376 cpu 9.2 max 11.2
+coil: install 829 valve_upper_direct_slab/zones=True/wood=False/dhw=separate + wood coil/buffer=large/valve=True same
+    before total 1288.03 obj 85.55 range 0.49 (0.6 %) total range 0.49 bill 1.66 hours 12.50 evals 561 cpu 6.0 max 7.0
+    head total 1288.03 obj 85.55 range 0.49 (0.6 %) total range 0.49 bill 1.66 hours 12.50 evals 561 cpu 5.6 max 6.8
+coil: install 879 valve_upper_direct_slab/zones=True/wood=True/dhw=separate + wood coil/buffer=absent/valve=True same
+    before total 2037.73 obj 28.58 range 0.02 (0.1 %) total range 0.03 bill 0.27 hours 3.25 evals 278 cpu 5.0 max 5.7
+    head total 2037.73 obj 28.58 range 0.02 (0.1 %) total range 0.03 bill 0.27 hours 3.25 evals 278 cpu 5.3 max 5.9
+coil: install 881 valve_upper_direct_slab/zones=True/wood=True/dhw=separate + wood coil/buffer=probe only/valve=True same
+    before total 700.76 obj 9.70 range 0.00 (0.0 %) total range 0.00 bill 0.00 hours 0.00 evals 254 cpu 4.0 max 4.5
+    head total 700.76 obj 9.70 range 0.00 (0.0 %) total range 0.00 bill 0.00 hours 0.00 evals 254 cpu 4.2 max 5.0
+coil: install 883 valve_upper_direct_slab/zones=True/wood=True/dhw=separate + wood coil/buffer=small/valve=True same
+    before total 1609.69 obj 3.66 range 0.00 (0.0 %) total range 0.00 bill 0.00 hours 0.00 evals 199 cpu 8.4 max 9.9
+    head total 1609.69 obj 3.66 range 0.00 (0.0 %) total range 0.00 bill 0.00 hours 0.00 evals 199 cpu 8.5 max 10.0
+coil: install 885 valve_upper_direct_slab/zones=True/wood=True/dhw=separate + wood coil/buffer=large/valve=True same
+    before total 1568.65 obj 15.10 range 0.01 (0.0 %) total range 0.00 bill 0.60 hours 0.50 evals 273 cpu 4.7 max 5.8
+    head total 1568.65 obj 15.10 range 0.01 (0.0 %) total range 0.00 bill 0.60 hours 0.50 evals 273 cpu 4.5 max 5.4
+coil: install 937 minimal + wood coil, 100 L wood tank same
+    before total 16060.38 obj 13958.57 range 9.21 (0.1 %) total range 9.21 bill 0.00 hours 0.00 evals 28 cpu 0.1 max 0.1
+    head total 16060.38 obj 13958.57 range 9.21 (0.1 %) total range 9.21 bill 0.00 hours 0.00 evals 28 cpu 0.1 max 0.1
+coil: install 95 no_valve/zones=False/wood=True/dhw=separate + wood coil/buffer=absent/valve=True same
+    before total 1620.60 obj 10.86 range 0.00 (0.0 %) total range 0.00 bill 0.08 hours 1.00 evals 312 cpu 2.5 max 2.9
+    head total 1620.60 obj 10.86 range 0.00 (0.0 %) total range 0.00 bill 0.08 hours 1.00 evals 312 cpu 2.7 max 2.9
+coil: install 950 minimal + tanks separate, inlet joining_pipe, wood coil same
+    before total 1380.74 obj 114.97 range 0.01 (0.0 %) total range 0.01 bill 0.00 hours 0.00 evals 154 cpu 0.4 max 0.5
+    head total 1380.74 obj 114.97 range 0.01 (0.0 %) total range 0.01 bill 0.00 hours 0.00 evals 154 cpu 0.4 max 0.4
+coil: install 954 minimal + tanks joined, inlet joining_pipe, wood coil same
+    before total 327.71 obj 2.21 range 0.00 (0.2 %) total range 0.00 bill 0.05 hours 6.25 evals 558 cpu 1.3 max 1.4
+    head total 327.71 obj 2.21 range 0.00 (0.2 %) total range 0.00 bill 0.05 hours 6.25 evals 558 cpu 1.3 max 1.3
+coil: install 97 no_valve/zones=False/wood=True/dhw=separate + wood coil/buffer=probe only/valve=True same
+    before total 18776.23 obj 16674.42 range 10.20 (0.1 %) total range 10.20 bill 0.00 hours 0.00 evals 40 cpu 0.4 max 0.5
+    head total 18776.23 obj 16674.42 range 10.20 (0.1 %) total range 10.20 bill 0.00 hours 0.00 evals 40 cpu 0.4 max 0.5
+coil: install 974 two tank + wood coil, 100 L wood tank same
+    before total 1267.66 obj 13.32 range 0.00 (0.0 %) total range 0.00 bill 0.00 hours 0.00 evals 51 cpu 1.0 max 1.0
+    head total 1267.66 obj 13.32 range 0.00 (0.0 %) total range 0.00 bill 0.00 hours 0.00 evals 51 cpu 1.0 max 1.1
+coil: install 987 two tank + tanks separate, inlet joining_pipe, wood coil
+    before total 241.92 obj 20.43 range 0.00 (0.0 %) total range 1.98 bill 0.03 hours 1.75 evals 370 cpu 6.2 max 7.4
+    head total 241.45 obj 20.47 range 0.01 (0.0 %) total range 15.27 bill 0.03 hours 2.50 evals 370 cpu 6.2 max 7.3
+coil: install 99 no_valve/zones=False/wood=True/dhw=separate + wood coil/buffer=small/valve=True same
+    before total 16178.45 obj 14572.42 range 9.45 (0.1 %) total range 9.45 bill 0.00 hours 0.00 evals 32 cpu 1.2 max 1.8
+    head total 16178.45 obj 14572.42 range 9.45 (0.1 %) total range 9.45 bill 0.00 hours 0.00 evals 32 cpu 1.3 max 2.2
+coil: install 991 two tank + tanks joined, inlet joining_pipe, wood coil
+    before total 2139.43 obj 66.23 range 0.46 (0.7 %) total range 0.59 bill 1.48 hours 8.50 evals 460 cpu 10.9 max 11.9
+    head total 2139.43 obj 66.23 range 0.39 (0.6 %) total range 0.60 bill 1.47 hours 8.50 evals 460 cpu 10.8 max 11.8
+combi: 55 buffer 50 -8 flat
+    before total 20543.72 obj 99.01 range 0.10 (0.1 %) total range 3.01 bill 0.07 hours 0.50 evals 1582 cpu 15.8 max 17.9
+    head total 20543.47 obj 98.76 range 0.34 (0.3 %) total range 2.66 bill 0.20 hours 14.25 evals 1535 cpu 14.4 max 15.7
+combi: 55 buffer 50 6 flat
+    before total 10164.86 obj 62.41 range 0.87 (1.4 %) total range 2.48 bill 0.41 hours 13.75 evals 1474 cpu 12.6 max 13.4
+    head total 10164.86 obj 62.40 range 1.20 (1.9 %) total range 3.20 bill 0.81 hours 14.75 evals 1443 cpu 12.5 max 14.6
+combi: 55 one zone -8 flat
+    before total 13242.80 obj 105.30 range 1.18 (1.1 %) total range 3.14 bill 0.98 hours 15.25 evals 1398 cpu 12.4 max 19.4
+    head total 13242.78 obj 105.28 range 1.13 (1.1 %) total range 3.12 bill 0.93 hours 15.25 evals 1385 cpu 12.2 max 17.3
+combi: 55 one zone 6 flat same
+    before total 2873.25 obj 72.55 range 0.23 (0.3 %) total range 2.87 bill 3.37 hours 16.50 evals 749 cpu 5.8 max 8.0
+    head total 2873.25 obj 72.55 range 0.23 (0.3 %) total range 2.87 bill 3.37 hours 16.50 evals 749 cpu 5.7 max 7.8
+combi: 55 outlet 50 -8 flat same
+    before total 38833.18 obj 130.00 range 7.35 (6.0 %) total range 48.54 bill 6.81 hours 4.25 evals 472 cpu 4.1 max 4.4
+    head total 38833.18 obj 130.00 range 7.35 (6.0 %) total range 48.54 bill 6.81 hours 4.25 evals 472 cpu 4.0 max 4.3
+combi: 55 outlet 50 6 flat same
+    before total 10258.65 obj 118.47 range 6.38 (5.7 %) total range 4.04 bill 6.87 hours 8.50 evals 813 cpu 7.1 max 7.9
+    head total 10258.65 obj 118.47 range 6.38 (5.7 %) total range 4.04 bill 6.87 hours 8.50 evals 799 cpu 7.0 max 8.5
+combi: 55 outlet 55 -8 flat
+    before total 13239.86 obj 102.36 range 2.38 (2.4 %) total range 4.25 bill 1.87 hours 15.25 evals 1583 cpu 12.5 max 17.5
+    head total 13238.54 obj 101.04 range 0.54 (0.5 %) total range 3.47 bill 0.39 hours 6.75 evals 1478 cpu 11.7 max 15.6
+combi: 55 outlet 55 6 flat higher, inside the spread
+    before total 2870.64 obj 69.94 range 0.19 (0.3 %) total range 2.86 bill 3.32 hours 9.00 evals 770 cpu 6.3 max 7.6
+    head total 2870.70 obj 70.01 range 0.19 (0.3 %) total range 2.86 bill 3.32 hours 8.00 evals 670 cpu 5.6 max 7.5
+combi: 55 two zones -8 flat
+    before total 7568.81 obj 112.88 range 0.08 (0.1 %) total range 2.96 bill 0.18 hours 1.75 evals 2186 cpu 21.1 max 27.9
+    head total 7568.81 obj 112.88 range 0.06 (0.1 %) total range 2.97 bill 0.16 hours 1.75 evals 2209 cpu 20.3 max 26.9
+combi: 55 two zones 6 flat same
+    before total 1355.17 obj 71.36 range 3.43 (4.8 %) total range 3.74 bill 3.38 hours 22.75 evals 1020 cpu 11.5 max 13.7
+    head total 1355.17 obj 71.36 range 3.43 (4.8 %) total range 3.74 bill 3.38 hours 22.75 evals 1020 cpu 11.2 max 12.9
+combi: 65 one zone -8 flat
+    before total 15842.54 obj 106.10 range 1.18 (1.1 %) total range 4.10 bill 0.95 hours 14.75 evals 1158 cpu 9.5 max 11.3
+    head total 15842.54 obj 106.10 range 1.18 (1.1 %) total range 4.11 bill 0.95 hours 14.75 evals 1166 cpu 9.1 max 10.1
+combi: 65 one zone 6 flat same
+    before total 5472.48 obj 72.84 range 0.37 (0.5 %) total range 2.85 bill 2.82 hours 16.75 evals 898 cpu 6.5 max 7.0
+    head total 5472.48 obj 72.84 range 0.37 (0.5 %) total range 2.85 bill 2.82 hours 16.75 evals 898 cpu 6.4 max 6.9
+combi: 65 two zones -8 flat same
+    before total 10168.93 obj 114.06 range 0.02 (0.0 %) total range 2.99 bill 0.11 hours 2.00 evals 1726 cpu 14.5 max 15.0
+    head total 10168.93 obj 114.06 range 0.02 (0.0 %) total range 2.99 bill 0.11 hours 2.00 evals 1726 cpu 14.5 max 15.7
+combi: 65 two zones 6 flat same
+    before total 3954.36 obj 71.62 range 1.04 (1.4 %) total range 2.79 bill 0.63 hours 13.25 evals 766 cpu 7.7 max 8.4
+    head total 3954.36 obj 71.62 range 1.04 (1.4 %) total range 2.79 bill 0.63 hours 13.25 evals 766 cpu 7.4 max 8.4
+coil before: rows 75, objective range over 1 %: 0, range median 0.03 % p90 0.22 % max 0.97 %; total range median 0.008 max 13.67; hours changed median 1.00 p90 8.50 max 15.50; evaluations a solve 286, cpu 4.27 s; mean total 5222.28, best of four 5221.77, holding the plan before 5221.78
+coil head: rows 75, objective range over 1 %: 0, range median 0.03 % p90 0.22 % max 0.97 %; total range median 0.008 max 15.27; hours changed median 1.00 p90 8.50 max 15.50; evaluations a solve 286, cpu 4.27 s; mean total 5222.20, best of four 5221.56, holding the plan before 5221.72
+combi before: rows 14, objective range over 1 %: 8, range median 1.14 % p90 5.69 % max 5.97 %; total range median 3.009 max 48.54; hours changed median 13.75 p90 16.75 max 22.75; evaluations a solve 1185, cpu 10.52 s; mean total 11169.05, best of four 11164.68, holding the plan before 11168.73
+combi head: rows 14, objective range over 1 %: 7, range median 1.08 % p90 5.69 % max 5.97 %; total range median 3.118 max 48.54; hours changed median 14.25 p90 16.75 max 22.75; evaluations a solve 1165, cpu 10.15 s; mean total 11169.06, best of four 11164.68, holding the plan before 11168.73
+SPREAD END solves 356 356
