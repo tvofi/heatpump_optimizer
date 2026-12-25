@@ -6,3 +6,4 @@
 1798236277 CKPT floor run finished: NIGHTLY_RC=1, 2 of 67 checks red (hb:positive_control known py-spy limit; run:exit_status); apt libturbojpeg0 install rc=100, reading cause snapshot 945102ccb3ae
 1798236287 HB waits for never-appears-batchf
 1798236362 CKPT first run: libturbojpeg0 not in noble (apt rc 100), so setup incomplete; my earlier load check was bogus. Rerunning floor arm detached with libturbojpeg snapshot 86dccdec1139
+1798236369 HB waits for done-batchf2
