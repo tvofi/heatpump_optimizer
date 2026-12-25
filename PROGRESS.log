@@ -1,3 +1,4 @@
 1798200514 INIT r12-ciproxy-d2-late-0e46c2a5-tables
 1798200625 CKPT checked out 0e46c2a5, starting d2_late/run.sh tables snapshot 4e5c1bfaac12
 1798200639 HB waits for done-tables
+1798200912 HB waits for done-tables
