@@ -76171,10 +76171,9 @@ R.check(
     f"bands {_r9egb1_bands}; configured {_r9egb1_h2_e[1]}, {_r9egb1_h2_a[1]}",
 )
 
-# The what-ifs: a price tile, run in the solve's tail, prices against the
-# plan it follows -- the setback included -- and its target tiles perturb
-# that plan's target. The card's what-if honours the same active setback
-# (R9-UX-5), and without one it prices the configured band.
+# The what-ifs: a price tile, run after the plan is out, prices against that
+# plan -- the setback included -- and its target tiles perturb its target. The card's
+# what-if honours the same setback (R9-UX-5); without one it prices the configured band.
 def _r9egb1_whatifs():
     coord = _r9egb1_coord(away=True)
     with_config(coord, {_r9egb1_const.CONF_PRICE_TILES_ENABLED: True})
@@ -76188,6 +76187,8 @@ def _r9egb1_whatifs():
 
     async def _go():
         reason = await coord.async_run_optimization()
+        for step, _skipped in solve_gate.gate_for(coord).extras:  # as the cycle runs them, once it has published
+            await step()
         _coord_mod.whatif.state_for(coord).last_at = None
         card = await coord.async_simulate({})
         return reason, card
@@ -76208,8 +76209,7 @@ R.check(
     _r9egb1_w_reason is None
     and "error" not in _r9egb1_w_card
     and len(_r9egb1_w_seen) == 3
-    # #2257: a degree tile moves the setback's whole schedule, not the
-    # target alone -- the schedule is what the setback plan heats to.
+    # #2257: a degree tile moves the setback's whole schedule, which its plan heats to, not the target alone.
     and [c.comfort_temp_day for c in _r9egb1_w_seen]
     == [_r9egb1_w_away, round(_r9egb1_w_away - 1.0, 1), _r9egb1_w_away]
     and _r9egb1_w_seen[1].target_temp == round(min(21.0, _r9egb1_w_away) - 1.0, 1)
@@ -102834,17 +102834,17 @@ async def _sg_requests():
     await coord.async_request_refresh()
     during_refresh = (len(calls), gate.trailing)
     coord._refresh_task = None
-    gate.solving = True
+    gate.solving, gate.trailing = True, False
     await coord.async_request_refresh()
-    during_solve = (len(calls), gate.rerun)
-    gate.solving = gate.rerun = gate.trailing = False
+    during_solve = (len(calls), gate.trailing)
+    gate.solving = gate.trailing = False
     await coord.async_request_refresh()
     return during_refresh, during_solve, len(calls)
 
 
 _sg_req = _sg_aio.run(_sg_requests())
 R.check(
-    "D1-s1-03: a request during a refresh trails it, one during a solve re-runs it, and only an "
+    "D1-s1-03: a request during a refresh trails it, one during a solve trails it too, and only an "
     "idle one reaches the debouncer -- which drops a call made while it executes",
     _sg_req == ((0, True), (0, True), 1),
     f"{_sg_req}",
@@ -102894,7 +102894,7 @@ R.check(
 # N-solve-recompute (carry, R11-SEAM-cycle-solve): a timed duty switch's toggle is laid on the plan in
 # hand. Boost and block state is no solve input: the overlay is applied after the solve. So the toggle
 # actuates and publishes the adopted plan without a fetch or a solve. It requests a refresh only with no
-# plan base, or with a refresh or solve in flight, whose trailing refresh or re-run lays the overlay after.
+# plan base, or with a refresh or solve in flight, whose trailing refresh lays the overlay after.
 async def _sg_duty(based=True, refreshing=False, solving=False, released=False):
     """One toggle through ``async_apply_held``: (solves, debouncer calls, actuations, published, action, gate)."""
     _r9f13_dt.freeze(_R9F13_NOW)
@@ -102926,7 +102926,7 @@ async def _sg_duty(based=True, refreshing=False, solving=False, released=False):
     await coord.async_apply_held()
     _r9f13_dt.freeze(None)
     return (n["solve"], n["call"], n["act"], n["pub"] if coord.data is not before else -n["pub"],
-            dict(coord._current_action or {}), (gate.trailing, gate.rerun))
+            dict(coord._current_action or {}), gate.trailing)
 
 
 _sg_held = _sg_aio.run(_sg_duty())
@@ -102941,12 +102941,12 @@ _sg_unbased = _sg_aio.run(_sg_duty(based=False))
 _sg_inflight = (_sg_aio.run(_sg_duty(refreshing=True)), _sg_aio.run(_sg_duty(solving=True)))
 _sg_released = _sg_aio.run(_sg_duty(released=True))
 R.check(
-    "N-solve-recompute: with no plan base the toggle is an ordinary request; with a refresh in flight it "
-    "trails it, with a solve in flight it re-runs it; a released entry writes nothing (#237) -- and none "
+    "N-solve-recompute: with no plan base the toggle is an ordinary request; with a refresh or a solve in "
+    "flight one refresh trails it; a released entry writes nothing (#237) -- and none "
     "of the four actuates beside them",
     _sg_unbased[:4] == (0, 1, 0, 0) and _sg_released[2:4] == (0, 0)
-    and _sg_inflight[0][:4] == (0, 0, 0, 0) and _sg_inflight[0][5] == (True, False)
-    and _sg_inflight[1][:4] == (0, 0, 0, 0) and _sg_inflight[1][5] == (False, True),
+    and _sg_inflight[0][:4] == (0, 0, 0, 0) and _sg_inflight[0][5] is True
+    and _sg_inflight[1][:4] == (0, 0, 0, 0) and _sg_inflight[1][5] is True,
     f"unbased {_sg_unbased[:4]}, refreshing {_sg_inflight[0][:4]} {_sg_inflight[0][5]}, "
     f"solving {_sg_inflight[1][:4]} {_sg_inflight[1][5]}",
 )
