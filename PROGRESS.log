@@ -1,3 +1,4 @@
 1798160241 INIT r12-review-r12-move-m6-solve-frame-161aeadf
 1798160259 HB alive
 1798160301 CKPT diff read, worktrees made snapshot fe64f1728249
+1798160503 CKPT own comparison harness running at both ends
