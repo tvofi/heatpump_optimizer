@@ -41,3 +41,4 @@
 1798157399 CKPT head pushed on d04e95af; body push running snapshot 1dc27eca2617
 1798157649 CKPT NOTE for the orchestrator: batch D d04e95af drops span R11-OWNER-FROST-HOLD from features_frozen_budgets.json, which budget-raise-gate reads as a raise against main; not this part's, named in the body snapshot a21297565476
 1798157655 INBOX acked through 2
+1798158440 HB DONE a038757e1c262a0cbced0b0100c359b290150371 handoff/r12-fix-cycle-mean-draw, body 1cbf1dec; stacked on d04e95af. For part 2: _fold_measured_cop and cycle_elec_kwh still take one reading per cycle, effect unmeasured. A kWh-counter house changes plan (same fault on the base), named in the body
