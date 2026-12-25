@@ -249,7 +249,7 @@ def _place_legionella_step(
 def _hold_steps(store: DhwStore, dt: float) -> int:
     """The steps after a disinfection cycle's own that its charge stays on for the hold it is credited on: a combi store's,
     which the heating draws down within the hour."""
-    return math.ceil(DHW_LEGIONELLA_HOLD_MINUTES / 60.0 / dt) if store.combi else 0
+    return math.ceil(DHW_LEGIONELLA_HOLD_MINUTES / 60.0 / dt) if store.limited else 0
 
 
 def _off_for_a_cycle(off: np.ndarray | None, hold: int, hot: bool) -> np.ndarray | None:
@@ -262,6 +262,18 @@ def _off_for_a_cycle(off: np.ndarray | None, hold: int, hot: bool) -> np.ndarray
         taken[:-k] |= off[k:].astype(bool)
     taken[0] = bool(off[0]) if hot else taken[0]
     return taken
+
+
+#: How long before a cycle's step its climb may reach on the coldest day a pump still manages one, h.
+_LONGEST_CLIMB_H = 4.0
+
+
+def _least_pinned(prices: np.ndarray, pinned: np.ndarray, dt: float, hold: int) -> np.ndarray:
+    """``prices`` for placing a cycle, dearer than any of them by each ``pinned`` step its climb, its own step and its hold may take."""
+    climb = math.ceil(_LONGEST_CLIMB_H / dt)
+    taken = np.array([np.count_nonzero(pinned[max(0, k - climb):k + hold + 1]) for k in range(prices.size)])
+    dearer: np.ndarray = prices + taken * (1.0 + float(np.ptp(prices)))
+    return dearer
 
 
 def _drop_off_steps(mask: np.ndarray, off: np.ndarray | None) -> np.ndarray:
@@ -732,7 +744,7 @@ class DhwPlanner:
             decay, gain = _tank_decay(store, dt)
             everyday = float(store.charge_max_temp)
             max_temp[legionella_step] = boost_top
-            if store.combi:
+            if store.limited:
                 # The heating draws a combi store down within the hour: the
                 # charge stays on for the hold a cycle is credited on.
                 held = np.arange(n_steps)[legionella_step + 1:legionella_step + 1 + _hold_steps(store, dt)]
@@ -787,7 +799,7 @@ class DhwPlanner:
                     # to be there anyway.
                     break
 
-            if store.combi:
+            if store.limited:
                 # The backward walk prices each step at the temperature it asks for, the forward one at the water it meets, and a
                 # combi store's ramp starts at once: no step is asked for more than a charge flat out from now has reached by then.
                 ramp = self._dhw_plan_temps(
@@ -828,26 +840,42 @@ class DhwPlanner:
         dhw_prices: np.ndarray,
         off_steps: np.ndarray | None = None,
         exo_kw: np.ndarray | None = None,
+        pinned: np.ndarray | None = None,
     ) -> "_DhwLegionellaPlan":
         """The anti-legionella stage: when the cycle runs, and its ceilings.
 
         Two halves, split because the ratchet is right that a 268-line
         helper is not a decomposition (#224 stage 1). ``off_steps`` keeps
         the cycle off an Off window: the reach and the placement both
-        treat those steps as unusable (#1910).
+        treat those steps as unusable (#1910). So does ``pinned``, the steps
+        a manual plan holds a combi store's hot water off or its heating on
+        at, wherever a stretch beside them is in time: the plan moves the
+        cycle, never skips it. Where none is, the cycle takes the stretch
+        with the fewest of them (``_least_pinned``).
         """
-        legionella_due, legionella_hour, legionella_step = self._dhw_legionella_due(
-            h,
-            params=params,
-            hours_mod=hours_mod,
-            draw_rates=draw_rates,
-            ready_temps=ready_temps,
-            p_dhw_run=p_dhw_run,
-            dhw_prices=dhw_prices,
-            off_steps=off_steps,
-            exo_kw=exo_kw,
-        )
-        return self._dhw_legionella_ceilings(
+        def due(ready: np.ndarray, off: np.ndarray | None, prices: np.ndarray) -> tuple[bool, float | None, int | None]:
+            return self._dhw_legionella_due(
+                h,
+                params=params,
+                hours_mod=hours_mod,
+                draw_rates=draw_rates,
+                ready_temps=ready,
+                p_dhw_run=p_dhw_run,
+                dhw_prices=prices,
+                off_steps=off,
+                exo_kw=exo_kw,
+            )
+        kept = None
+        if pinned is not None and np.any(pinned):
+            beside = _forced_off_with(pinned, () if off_steps is None else off_steps, h.n_steps)
+            step, free = due(ready_temps.copy(), beside, dhw_prices)[2], due(ready_temps.copy(), off_steps, dhw_prices)[2]
+            last = (float(params.dhw_legionella_interval_days) * 24.0 - float(h.initial_state.dhw_hours_since_legionella or 0.0)) / h.dt
+            if free is None or step is not None and (step <= last or free > last):
+                off_steps, kept = beside, pinned.astype(bool)
+            else:
+                dhw_prices = _least_pinned(dhw_prices, pinned, h.dt, _hold_steps(params.dhw_store, h.dt))
+        legionella_due, legionella_hour, legionella_step = due(ready_temps, off_steps, dhw_prices)
+        plan = self._dhw_legionella_ceilings(
             h,
             params=params,
             draw_rates=draw_rates,
@@ -859,6 +887,9 @@ class DhwPlanner:
             off_steps=off_steps,
             exo_kw=exo_kw,
         )
+        if kept is not None:  # a run-up reaches back over the pins it was placed beside: over the limit it asks nothing there
+            plan.runup_temps[kept] = np.minimum(plan.runup_temps[kept], params.dhw_store.charge_max_temp)
+        return plan
 
     def _dhw_coil_wood_forecast(
         self,
@@ -935,7 +966,7 @@ class DhwPlanner:
         there, and the next charge has no room until it is cooler than the limit by what the smallest one, ``least_kw`` over a step,
         adds: so a store at that temperature is full. A readiness asked for above it is short at every charge but one in the last
         step, whatever that step costs. A window's own floor stands."""
-        if not store.combi:
+        if not store.limited:
             return ready
         ready = ready.copy()
         for i in np.flatnonzero(ready > 0.0):
@@ -1060,7 +1091,7 @@ class DhwPlanner:
         wood_temps: np.ndarray | None = None,
         tank_exo_kw: np.ndarray | None = None,
         cycle_exo_kw: np.ndarray | None = None,
-        cycle_off: np.ndarray | None = None,
+        cycle_pinned: np.ndarray | None = None,
         placement_ban: np.ndarray | None = None,
     ) -> tuple[DhwPlan, np.ndarray]:
         """Build the DHW availability requirements and a cheapest-first plan.
@@ -1079,15 +1110,15 @@ class DhwPlanner:
         cheapest hours that still satisfy the windows.
 
         ``cycle_exo_kw`` is a combi store's net flux from heating while hot water runs at its full power, which is how fast a
-        disinfection cycle can come up; ``None`` reads ``tank_exo_kw``. ``cycle_off`` marks the steps its cycle may not run at,
-        the off windows among them.
+        disinfection cycle can come up; ``None`` reads ``tank_exo_kw``. ``cycle_pinned`` marks the steps its cycle leaves to
+        a manual plan where it can.
         """
         derate = self.model.params.cop_partload_derate
         if self._beside_kw is None and (beside_kw := beside_series(derate, space_demand, h.n_steps)) is not None:
             return self.beside(beside_kw)._build_dhw_requirements(
                 h, p_max=p_max, space_demand=space_demand, run_caps=run_caps, blocked=blocked,
                 off_steps=off_steps, wood_temps=wood_temps, tank_exo_kw=tank_exo_kw, cycle_exo_kw=cycle_exo_kw,
-                cycle_off=cycle_off, placement_ban=placement_ban)
+                cycle_pinned=cycle_pinned, placement_ban=placement_ban)
         initial_state = h.initial_state
         prices = h.prices
         outdoor_temps = h.outdoor_temps
@@ -1152,8 +1183,9 @@ class DhwPlanner:
             floor_temps=floor_temps,
             p_dhw_run=p_dhw_run,
             dhw_prices=dhw_prices,
-            off_steps=off_steps if cycle_off is None else _forced_off_with(cycle_off, () if off_steps is None else off_steps, n_steps),
+            off_steps=np.ones(n_steps) if blocked and store.limited else off_steps,
             exo_kw=tank_exo_kw if cycle_exo_kw is None else store.space_flux(cycle_exo_kw),
+            pinned=cycle_pinned,
         )
 
         # How long stored heat actually survives in this tank. The learned

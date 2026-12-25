@@ -688,11 +688,22 @@ class ThermalParameters:
         """The hottest the pump charges the buffer, °C: its rating, or the pump's outlet limit if lower."""
         return min(self.buffer_max_temp, self.pump_max_outlet_c or self.buffer_max_temp)
 
+    @property
+    def combi_store_limited(self) -> bool:
+        """Whether the user's limit binds a combi store: with a circuit piped straight to it, around the valve, the store is that
+        circuit's water and not a store of hot water alone, and it is run as it was before the limit bound it."""
+        return self.dhw_combi_tank_enabled and self.combi_tank_active and not zone_bypasses_valve(self)
+
+    @property
+    def combi_store_piped_through(self) -> bool:
+        """Whether a combi store heats a circuit piped straight to it, around the valve."""
+        return self.dhw_combi_tank_enabled and self.combi_tank_active and zone_bypasses_valve(self)
+
     def pump_heat_stop_c(self, flow_c: float) -> float | None:
         """Where the pump's space heat into the buffer stops short of its maximum, °C, ``None`` where nothing stops it:
         the pump's outlet limit. A combi store also stops at its everyday limit (``dhw_everyday_max_c``), or at ``flow_c``, the
         water the emitters need this step, where that is higher: a low limit must not leave the rooms cold."""
-        if not (self.dhw_combi_tank_enabled and self.combi_tank_active):
+        if not self.combi_store_limited:
             return self.pump_max_outlet_c
         stop = max(self.dhw_everyday_max_c, flow_c)
         return min(stop, self.pump_max_outlet_c or stop)
@@ -701,8 +712,7 @@ class ThermalParameters:
     def buffer_store_max_c(self) -> float:
         """The hottest the pump stores heat for later, °C: ``buffer_charge_max_c`` or, on a combi store, its everyday
         limit (``dhw_everyday_max_c``) if lower."""
-        combi = self.dhw_combi_tank_enabled and self.combi_tank_active
-        return min(self.buffer_charge_max_c, self.dhw_everyday_max_c) if combi else self.buffer_charge_max_c
+        return min(self.buffer_charge_max_c, self.dhw_everyday_max_c) if self.combi_store_limited else self.buffer_charge_max_c
 
     @property
     def buffer_tank_thermal_mass(self) -> float:
@@ -953,7 +963,7 @@ class ThermalParameters:
     def dhw_everyday_max_c(self) -> float:
         """How hot the hot-water store is charged with no cycle due, °C: the user's limit (``dhw_max_temp``), or on a combi
         store what the tap minimum takes of it where that is higher, never above 70: 45 at the tap takes 51.2."""
-        if not (self.dhw_combi_tank_enabled and self.combi_tank_active):
+        if not self.combi_store_limited:
             return self.dhw_max_temp
         inlet = self.dhw_inlet_reference
         return max(self.dhw_max_temp, min(70.0, inlet + (self.dhw_min_temp - inlet) / _combi_effectiveness(self)))
@@ -2160,6 +2170,8 @@ class DhwStore:
     combi: bool
     #: The air the store stands in, °C (``tank_room_temp``; a combi store's is ``buffer_room_temp``).
     ambient_c: float = DEFAULT_TANK_ROOM_TEMP
+    #: ``ThermalParameters.combi_store_limited``.
+    limited: bool = False
 
     def store_temp_for_tap(self, tap_c: float) -> float:
         """The store temperature at which the tap delivers ``tap_c``."""
@@ -2213,7 +2225,7 @@ def dhw_store_of(p: ThermalParameters) -> DhwStore:
         buffer_capacity(p), p.buffer_tank_heat_loss_coefficient,
         p.buffer_store_volume, min(everyday, p.buffer_max_temp),
         min(max(p.dhw_hard_max_temp, everyday), p.buffer_max_temp), _combi_effectiveness(p),
-        p.dhw_inlet_reference, True, p.buffer_room_temp,
+        p.dhw_inlet_reference, True, p.buffer_room_temp, p.combi_store_limited,
     )
 
 
@@ -2295,7 +2307,7 @@ def combi_dhw_net_kw(
     ended 1.8 K short of 60 °C without it. At ``-inf`` nothing is refused."""
     charge = outlet_bounded_kw(
         model.params, store, dhw_charge_kw(model, temp, dhw_power_kw, outdoor_temp, humidity, level_kw), temp, dt_hours)
-    taken = min(space_kw, 0.0) if store.rating_max_temp > store.charge_max_temp else 0.0
+    taken = min(space_kw, 0.0) if store.limited and store.rating_max_temp > store.charge_max_temp else 0.0
     _, refused, _, draw = store_step(store, temp, charge + taken, draw_nominal_kw, store.ambient_c, dt_hours)
     return float(combi_net_floored_kw(store, temp, charge - draw - refused, dt_hours))
 
@@ -4290,7 +4302,7 @@ class ThermalModel:
                     dt_hours=dt_hours, level_kw=dhw_level)
                 exo_i = net_of()
                 # A cycle's charge at the rating is refused less what the emitters take beside it.
-                if dw_i > 0.0 and store.rating_max_temp > store.charge_max_temp and net_of(space_kw=-np.inf) > exo_i:
+                if dw_i > 0.0 and store.limited and store.rating_max_temp > store.charge_max_temp and net_of(space_kw=-np.inf) > exo_i:
                     exo_i = net_of(space_kw=_space_net_kw(
                         store, before, step(buffer_exo_kw=exo_i).buffer_tank_temperature, exo_i, dt_hours))
             state = step(buffer_exo_kw=exo_i)

@@ -809,14 +809,16 @@ R.check(
 def _lim_broken(limits, off=None, outdoor=-8.0, **house):
     """What a combi store's day with a cycle due breaks, of what every published plan keeps: no hot water at a step where the mode, a pin or an off window allows
     none, no step over the pump's 6 kW, no store lifted over the limit at a step the cycle may not run at, and no such step called the cycle's; whether it is due
-    in the plan, and the hot water, kWh."""
+    in the plan, the hot water, kWh, the hottest store, and the steps of the pin the plan says it released, which are then free."""
     walk, _miss, _cop, r, _asked = _lim_frost(outdoor=outdoor, off=off, limits=dict(limits), **house)
     hot, space, before = np.asarray(r.dhw_power_schedule), np.asarray(r.power_schedule), np.append(45.0, walk[:-1])
-    none = np.full(96, bool(limits.get("dhw_blocked"))) | (np.nan_to_num(limits.get("dhw_pins", np.ones(96)), nan=1.0) < 0.5) | (np.zeros(96) if off is None else off).astype(bool)
-    shut = none | (np.nan_to_num(limits.get("space_pins", np.zeros(96))) >= 0.5)
+    freed = np.isin(np.arange(96), r.manual_released_dhw)
+    none = np.full(96, bool(limits.get("dhw_blocked"))) | ((np.nan_to_num(limits.get("dhw_pins", np.ones(96)), nan=1.0) < 0.5) & ~freed) | (np.zeros(96) if off is None else off).astype(bool)
+    cycle = np.asarray(r.dhw_reasons) == _DH_LEG
+    shut = none | ((np.nan_to_num(limits.get("space_pins", np.zeros(96))) >= 0.5) & ~cycle)
     broken = {"hot water where none may run": none & (hot > 1e-9), "over the pump": space + hot > 6.001, "store lifted over the limit": shut & (walk > np.maximum(55.0, before) + 0.02),
-              "called the cycle": shut & (np.asarray(r.dhw_reasons) == _DH_LEG)}
-    return {k: np.flatnonzero(v).tolist() for k, v in broken.items() if v.any()}, r.predictive_info["dhw_legionella_due"], round(float(hot.sum()) / 4, 1), round(float(walk.max()), 1)
+              "called the cycle": none & cycle}
+    return {k: np.flatnonzero(v).tolist() for k, v in broken.items() if v.any()}, r.predictive_info["dhw_legionella_due"], round(float(hot.sum()) / 4, 1), round(float(walk.max()), 1), r.manual_released_dhw
 
 
 def _lim_pinned(value, first, last):
@@ -828,9 +830,13 @@ def _lim_pinned(value, first, last):
 # Unpinned, this day's cycle runs from step 16 to 29.
 _lim_kept = {
     "a mode that makes no hot water": _lim_broken({"dhw_blocked": True}),
-    "hot water pinned off over the cycle": _lim_broken({"dhw_pins": _lim_pinned(0.0, 14, 32)}),
+    "that mode, and pinned off as well": _lim_broken({"dhw_blocked": True, "dhw_pins": _lim_pinned(0.0, 0, 96)}),
+    "off windows all day but two hours": _lim_broken({}, off=_lim_day >= 8),
+    "pinned off, time beside it": _lim_broken({"dhw_pins": _lim_pinned(0.0, 14, 32)}, two_zone_enabled=True),
+    "pinned off, no time beside it": _lim_broken({"dhw_pins": _lim_pinned(0.0, 14, 28)}),
     "pinned off all day": _lim_broken({"dhw_pins": _lim_pinned(0.0, 0, 96)}),
-    "heating pinned on over the cycle": _lim_broken({"space_pins": _lim_pinned(1.0, 14, 32)}),
+    "heating pinned on, time beside it": _lim_broken({"space_pins": _lim_pinned(1.0, 14, 32)}, two_zone_enabled=True),
+    "heating pinned on, no time beside it": _lim_broken({"space_pins": _lim_pinned(1.0, 14, 32)}),
     "an off window over it, two zones": _lim_broken({}, off=(_lim_day >= 8) & (_lim_day < 24), two_zone_enabled=True),
     "a pin and an off window, a least draw": _lim_broken({"dhw_pins": _lim_pinned(0.0, 30, 40)}, off=(_lim_day >= 16) & (_lim_day < 22), outdoor=2.0, min_electrical_power=2.0),
 }
@@ -839,8 +845,17 @@ R.check(
     "may not run at",
     all(got[0] == {} for got in _lim_kept.values()), repr(_lim_kept))
 R.check(
-    "a mode without hot water, or a pin off all day, plans no cycle and claims none; with the cycle's own steps pinned off it runs in others",
-    [_lim_kept[k][1] for k in list(_lim_kept)[:3]] == [False, True, False] and _lim_kept["a mode that makes no hot water"][2] == 0.0 and _lim_kept["hot water pinned off over the cycle"][3] > 59.9, repr(_lim_kept))
+    "a mode without hot water plans no cycle and claims none, pinned or not, and releases nothing; nor does an Off window release a step",
+    all(_lim_kept[k][1] is False and _lim_kept[k][2] == 0.0 and _lim_kept[k][4] == [] for k in ("a mode that makes no hot water", "that mode, and pinned off as well"))
+    and _lim_kept["off windows all day but two hours"][4] == [], repr(_lim_kept))
+R.check(
+    "a manual plan holds a cycle's time only: beside the held slots where a stretch before its deadline fits, releasing none; else it takes the fewest of them, says so in released_dhw and reaches 60 C",
+    all(_lim_kept[k][1] is True and _lim_kept[k][3] > 59.9 for k in ("pinned off, time beside it", "pinned off, no time beside it", "pinned off all day"))
+    and _lim_kept["pinned off, time beside it"][4] == [] and _lim_kept["pinned off, no time beside it"][4] == list(range(_lim_kept["pinned off, no time beside it"][4][0], 28))
+    and len(_lim_kept["pinned off, no time beside it"][4]) < 10 and 0 < len(_lim_kept["pinned off all day"][4]) < 36, repr(_lim_kept))
+R.check(
+    "nor does heating pinned on hold a cycle back past its deadline, and beside it the cycle takes other steps", all(
+        _lim_kept[k][1] is True and _lim_kept[k][3] > 59.9 for k in ("heating pinned on, time beside it", "heating pinned on, no time beside it")), repr(_lim_kept))
 
 
 def _lim_sum(prices, off=None, pins=None, **house):
@@ -887,7 +902,7 @@ def _lim_twins(kind, spread, outdoor, limit):
     return walk.tolist(), model.simulate_trajectory_batch(state, np.stack([plan, 0.0 * plan]), weather, dt_hours=0.25)["buffer"][0].tolist()
 
 
-_lim_tw = {k: _lim_twins(*k) for kind, limit in (("one zone", 45.0), ("two zones", 36.0), ("two groups", 36.0))
+_lim_tw = {k: _lim_twins(*k) for kind, limit in (("one zone", 42.0), ("two zones", 36.0), ("two groups", 36.0))
            for k in ((kind, 45.0, -15.0, limit), (kind, 15.0, 0.0, limit))}
 R.check(
     "the batch walks a combi store to the same limit as the scalar step, one zone, two and zone groups: over the user's only for small radiators in the cold",
@@ -917,7 +932,7 @@ def _lim_refused(prices, limit=55.0, tap=40.0, **over):
         start_time=datetime(2026, 1, 15, 6, 0)))
     shipped = next(k for k in reversed(walks) if np.array_equal(np.round(k["space_power_schedule"], 6), np.round(r.power_schedule, 6))
                    and np.array_equal(np.round(k["dhw_power_schedule"], 6), np.round(r.dhw_power_schedule, 6)))
-    _lim_vs.tank_charge_rate = lambda *a: (lambda got: (refused.append(float(got[1]) * a[5]), got)[1])(clamp(*a))
+    _lim_vs.tank_charge_rate = lambda *a, **k: (lambda got: (refused.append(float(got[1]) * a[5]), got)[1])(clamp(*a, **k))
     try:
         walk(**{k: v for k, v in shipped.items() if k != "end_state"})
     finally:
@@ -941,6 +956,80 @@ R.check(
     "would coast through an idle step before a window included",
     54.0 < _lim_top <= 55.05 and 54.0 < _lim_flat[1] <= 55.05, f"cheap night {_lim_top:.2f} C, one price {_lim_flat[1]:.2f} C",
 )
+
+
+def _lim_boom(*_a, **_k):
+    raise RuntimeError("boom")
+
+
+def _lim_late(late=True, floor=19.5, ceiling=22.0, limits=None, descends=True, **over):
+    """A mild day in a small well-insulated house, hot water from a combi store at 30 C, a cheap night before the tap's windows: the solver's price of the plan,
+    kelvin-hours over the rooms' maximum and under their ``floor``, hot water missed, the walks each latest-charge plan took, and the plan, kW; without the
+    latest charge where not ``late``, every descent raising where not ``descends``."""
+    params = ThermalParameters(**{
+        **_aw_base, "dhw_daily_consumption": 200.0, "max_electrical_power": 6.0, "heat_loss_coefficient": 0.12, **_aw_setups["combi store"], **over})
+    opt, built = HeatPumpOptimizer(ThermalModel(params), OptimizationConfig(min_temp=floor, max_temp=ceiling, target_temp=21.0)), []
+    real, arm = _lim_om._latest_charges, _lim_om._late_arm
+
+    def counted(o, *a):
+        before = o._evaluations
+        out = real(o, *a)
+        built.append(o._evaluations - before)
+        return out
+
+    with _lim_mock.patch.object(_lim_om, "_latest_charges", counted), _lim_mock.patch.object(_lim_om, "_late_arm", arm if late else lambda *a: a[5]), \
+            _lim_mock.patch.object(_lim_om, "_scoped_minimize", _lim_om._scoped_minimize if descends else _lim_boom):
+        r = opt.optimize(inputs=SolveInputs(
+            state=ThermalState(room_temperature=21.0, slab_temperature=22.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0, dhw_temperature=30.0, buffer_tank_temperature=30.0,
+                               outdoor_temperature=14.0, dhw_hours_since_legionella=24.0),
+            forecast=ForecastSeries(prices=np.where(np.arange(96) < 24, 0.6, 1.4), outdoor_temps=np.full(96, 14.0), wind_speeds=np.zeros(96), precipitation=np.zeros(96),
+                                    solar_radiation=np.zeros(96)),
+            limits=SolveLimits(**(limits or {})), start_time=datetime(2026, 4, 15, 0, 0)))
+    rooms = np.array([r.upper_temp_trajectory, r.lower_temp_trajectory] if params.two_zone_enabled else [r.room_temp_trajectory])[:, 1:]
+    return (float(r.objective_value), float(np.maximum(rooms - ceiling, 0.0).sum()) / 4, float(np.maximum(floor - rooms, 0.0).sum()) / 4, float(r.dhw_breach_cost), built,
+            np.r_[r.power_schedule, r.dhw_power_schedule])
+
+
+_lim_soon, _lim_wait = _lim_late(False), _lim_late()
+R.check(
+    "where a combi store's hot water, charged in the cheap night, takes the rooms over their maximum, the plan that charges as late as the tap allows ships: "
+    "rooms less over, less heat bought, a lower price and no more hot water missed, for at most 60 more walks",
+    _lim_wait[0] < 0.9 * _lim_soon[0] and _lim_wait[1] < 0.8 * _lim_soon[1] and _lim_wait[5].sum() < _lim_soon[5].sum() - 1.0 and _lim_wait[3] <= _lim_soon[3] + 1e-9
+    and _lim_soon[1] > 0.5 and len(_lim_wait[4]) == 1 and _lim_wait[4][0] <= 60, repr((_lim_soon[:5], _lim_wait[:5])))
+_lim_snug = {f: (_lim_late(False, floor=f), _lim_late(floor=f)) for f in (20.6, 20.9)}
+R.check(
+    "and it leaves no room longer under its minimum: with the minimum close under the target the rooms stand no colder than the plan it replaces allows",
+    all(b[2] <= a[2] + 0.05 and b[3] <= a[3] + 1e-9 and b[0] <= a[0] + 1e-9 for a, b in _lim_snug.values()), repr({f: (a[:5], b[:5]) for f, (a, b) in _lim_snug.items()}))
+_lim_pin_off = np.full(96, np.nan)
+_lim_pin_off[4:8] = 0.0
+_lim_asis = {
+    "rooms under their maximum": {"ceiling": 26.0}, "hot water pinned": {"limits": {"dhw_pins": _lim_pin_off}}, "a tank of its own": {"dhw_combi_tank_enabled": False},
+    "a slab piped to the store": {"two_zone_enabled": True, "topology_layout_override": "valve_upper_direct_slab"}, "a solve that failed": {"descends": False}}
+_lim_same = {k: (_lim_late(False, **over), _lim_late(**over)) for k, over in _lim_asis.items()}
+R.check(
+    "null controls: with the rooms under their maximum, hot water pinned, a separate tank, a slab piped straight to the store or every descent failed, no latest-charge plan is built and the "
+    "plan is the same to the bit",
+    all(b[4] == [] and np.array_equal(a[5], b[5]) for a, b in _lim_same.values()), repr({k: b[:5] for k, (_, b) in _lim_same.items()}))
+
+
+def _lim_piped(layout):
+    """A combi store behind ``layout``: whether the user's limit binds it, its maximum, the price of a kelvin at its bottom over one at its top at the day's end,
+    and what a kelvin over a room's maximum costs."""
+    p = ThermalParameters(**{**_aw_base, **_aw_setups["combi store"], "two_zone_enabled": True, "topology_layout_override": layout, "dhw_setpoint": 50.0})
+    opt = HeatPumpOptimizer(ThermalModel(p), OptimizationConfig())
+    end = opt._terminal_cost(np.ones(96), np.zeros(96))[0]
+    warm = np.full(2, 30.0)
+    at = [end(warm, warm, warm, warm, np.full(2, top)) for top in (20.0, 21.0, 40.0, 41.0)]
+    rooms, band = np.full((1, 2), 23.0), (np.full(1, 21.0), np.full(1, 19.0), np.full(1, 22.0), np.ones(1))
+    return p.dhw_store.limited, p.buffer_store_max_c, round((at[0] - at[1]) / (at[2] - at[3]), 6), round(opt._comfort_terms_batch(rooms, rooms, rooms, *band)[0][0], 3)
+
+
+_lim_direct, _lim_mixed = _lim_piped("valve_upper_direct_slab"), _lim_piped(None)
+R.check(
+    "a slab piped straight to a combi store drinks its water: the user's limit does not bind that store, its heat has one price from bottom to top and its rooms' "
+    "warmth its old one; null: behind the valve the limit binds, a kelvin at the top costs more than one at the bottom, and a room over its maximum pays in full",
+    _lim_direct[0] is False and _lim_direct[1] > 60.0 and _lim_direct[2] == 1.0 and _lim_mixed[0] is True and _lim_mixed[1] < 55.0 and _lim_mixed[2] < 0.99
+    and _lim_mixed[3] > 2 * _lim_direct[3], repr((_lim_direct, _lim_mixed)))
 
 _lim_tap = _lim_refused(np.where(np.arange(96) < 32, 0.4, 2.2), 50.0, 45.0)
 R.check(

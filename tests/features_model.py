@@ -7742,7 +7742,8 @@ for _tz_on in (False, True):
                 initial_state=_hm_tm.ThermalState(room_temperature=21.0, buffer_tank_temperature=45.0, dhw_temperature=45.0),
                 prices=_lx_prices, outdoor_temps=np.full(96, -8.0), start_time=_lx_start))
         _lx_sp, _lx_dw = np.asarray(_lx_r.power_schedule), np.asarray(_lx_r.dhw_power_schedule)
-        _lx_pub = [c for c in _lx_calls if np.array_equal(c[0][2], _lx_dw)][-1]
+        # Arms that end on one hot-water plan beside different space plans each walk it: the shipped one's flux is read at the shipped space plan.
+        _lx_pub = min((c for c in _lx_calls if np.array_equal(c[0][2], _lx_dw)), key=lambda c: float(np.max(np.abs(_lx_want(_lx_m, c[0], _lx_sp) - c[1]))))
         _lx_got[_tz_on, _d] = tuple(
             np.array_equal(_lx_want(_lx_m, _lx_pub[0], _sp), _lx_pub[1]) for _sp in (_lx_sp, _lx_sp - 1.0, 0.0 * _lx_sp))
 R.check(
@@ -9180,6 +9181,105 @@ R.check(
     "_co_optimize refuses a cheaper re-plan whose solve failed and adopts one that solved",
     _mf_co("failed (boom)") == ("optimal", 8.0, True) and _mf_co("suboptimal")[:2] == ("suboptimal", 0.0),
     f"failed -> {_mf_co('failed (boom)')}, solved -> {_mf_co('suboptimal')}",
+)
+
+
+def _mf_arms(statuses, branch=True, off=0.0):
+    """The arm ``_lowest_arm`` ships where the descended arms end in ``statuses`` and the undescended all-off arm is the cheapest."""
+    scores = {"off": off, "both": 3.0, "operand": 2.0, "unpriced": 4.0}
+    opt = _MdNs(_space_avail=None, _dhw_requirement=None, _combi_dhw_fraction=None)
+
+    def through(arm):
+        return _MdNs(objective_value=scores[arm], dhw_breach_cost=0.0, status=statuses.get(arm, "optimal"), arm=arm, kept=(arm, None, None))
+
+    shipped = _mf_opt._lowest_arm(opt, through, branch)
+    return shipped.arm, shipped.status, opt._space_avail
+
+
+_mf_boom = "failed (boom)"
+_mf_got = [
+    _mf_arms({"both": _mf_boom}, False), _mf_arms(dict.fromkeys(("both", "operand", "unpriced"), _mf_boom)),
+    _mf_arms({"both": _mf_boom}), _mf_arms({"both": _mf_boom}, off=9.0), _mf_arms({"operand": _mf_boom}), _mf_arms({}, False)]
+R.check(
+    "the undescended all-off arm ships only over an arm whose descent solved: with every descent failed the solve is failed and "
+    "keeps its own state, with one failed the cheapest of the rest ships, with none the cheapest",
+    _mf_got == [("both", _mf_boom, "both"), ("both", _mf_boom, "both"), ("off", "optimal", "off"), ("operand", "optimal", "operand"),
+                ("off", "optimal", "off"), ("off", "optimal", "off")],
+    f"{_mf_got}",
+)
+
+
+def _mf_solve(fails, hot=True, **limits):
+    """A winter day at -3 C solved with the descents ``fails`` picks by their number raising: status, plan kWh, descents asked for."""
+    real, asked = _mf_opt._scoped_minimize, []
+
+    def minimize(*a, **k):
+        asked.append(1)
+        if fails(len(asked)):
+            raise RuntimeError("boom")
+        return real(*a, **k)
+
+    hours = np.arange(96) / 4.0
+    with mock.patch.object(_mf_opt, "_scoped_minimize", minimize):
+        plan = _mf_opt.HeatPumpOptimizer(ThermalModel(ThermalParameters(dhw_enabled=hot)), OptimizationConfig()).optimize(inputs=_lx_inputs(
+            initial_state=ThermalState(room_temperature=20.5, slab_temperature=24.0, dhw_temperature=48.0, outdoor_temperature=-3.0),
+            prices=1.0 + 0.6 * np.sin(hours / 6.0 * np.pi), outdoor_temps=np.full(96, -3.0), start_time=_lx_start, **limits))
+    legs = np.asarray(plan.power_schedule), np.asarray(plan.dhw_power_schedule if hot else 0.0)
+    return plan.status, float(sum(leg.sum() for leg in legs)) / 4.0, len(asked), legs
+
+
+_mf_pin = np.full(96, np.nan)
+_mf_pin[8:16] = 0.0
+_mf_days = {name: [_mf_solve(fails, hot, **limits) for fails in (lambda n: False, lambda n: True, lambda n: n > 1)]
+            for name, hot, limits in (("hot water", True, {}), ("space alone", False, {}), ("pinned off", True, {"space_pins": _mf_pin}))}
+R.check(
+    "a solve whose descents raise says failed, and never ships the all-off plan as optimal; with the first alone "
+    "sound, and with none raising (the null control), it solves and heats",
+    all(not run[0].startswith("failed") and run[1] > 5.0 for sound, _, later in _mf_days.values() for run in (sound, later))
+    and all(every[0].startswith("failed (boom") for _, every, _ in _mf_days.values()),
+    f"{ {name: [run[:3] for run in runs] for name, runs in _mf_days.items()} }",
+)
+
+
+def _mf_moved(candidate_status):
+    """``_avoid_priced_switches``' status after a cheaper plan off the priced switch, whose solve ended ``candidate_status``."""
+    opt = _mf_opt.HeatPumpOptimizer(ThermalModel(ThermalParameters()), OptimizationConfig(cycling_cost=1.0))
+    opt._dhw_requirement = np.zeros(4)
+    planner = _MdNs(_dhw_coil_wood_forecast=lambda *_a: None, _dhw_shortfall=lambda *_a: (None, None, None))
+    horizon = _MdNs(dhw_pins=None, initial_state=_MdNs(dhw_temperature=50.0), outdoor_temps=None, dt=0.25, humidity=None)
+    built = _MdNs(schedule=np.ones(4), draw_rates=None)
+    with mock.patch.object(_mf_opt, "_priced_stops", lambda *_a: (1.0, 1.0)), \
+            mock.patch.object(_mf_opt.duty_legs, "switch_weight", lambda *_a: 1.0), \
+            mock.patch.object(_mf_opt.duty_legs, "switch_ban", lambda *_a: np.zeros(4, dtype=bool)), \
+            mock.patch.object(_mf_opt, "_walk_inputs", lambda *_a: (np.ones(4), np.ones(4), np.ones(4))), \
+            mock.patch.object(_mf_opt, "_dhw_build", lambda *_a, **_k: (built, np.zeros(4))), \
+            mock.patch.object(_mf_opt, "_hot_water_better", lambda *_a: True):
+        return _mf_opt._avoid_priced_switches(
+            opt, horizon, planner, lambda *_a: (np.zeros(4), candidate_status, 1.0), lambda *_a: 5.0, 5.0, (np.ones(4), np.ones(4), "optimal"))[2]
+
+
+def _mf_priced(rounds):
+    """``_self_priced_descent``'s status where its rounds end in ``rounds`` one after the other and every re-plan ranks lower."""
+    left = list(rounds)
+    walked = (np.ones(4), np.ones(4), np.ones(4))
+
+    def end(*_a):
+        return _MdNs(score=1.0, plan=(np.ones(4), np.ones(4), left.pop(0)), requirement=None, draws=None, walked=walked, avail=None)
+
+    opt = _mf_opt.HeatPumpOptimizer(ThermalModel(ThermalParameters()), OptimizationConfig())
+    with mock.patch.object(_mf_opt, "_self_priced_rounds", end), mock.patch.object(_mf_opt, "_priced_stops", lambda *_a: (1.0, 1.0)), \
+            mock.patch.object(_mf_opt, "_avoid_priced_switches", lambda *a, **_k: (*a[6][:2], "moved")), \
+            mock.patch.object(_mf_opt.duty_legs, "switch_ban", lambda *_a: None), mock.patch.object(_mf_opt, "_walk_inputs", lambda *_a: walked), \
+            mock.patch.object(_mf_opt, "_hot_water_better", lambda *_a: True):
+        return _mf_opt._self_priced_descent(
+            opt, None, _MdNs(_dhw_coil_wood_forecast=lambda *_a: None), None, None, 5.0, (np.ones(4), np.ones(4), "optimal"))[3]
+
+
+_mf_kept = [_mf_moved(_mf_boom), _mf_moved("suboptimal"), _mf_priced([_mf_boom]), _mf_priced(["suboptimal", _mf_boom]), _mf_priced(["optimal", "suboptimal"])]
+R.check(
+    "a failed plan replaces no solved one: the hot water moved off a priced switch, and on a coil the self-priced rounds and the plan moved after them; "
+    "null control: one that solved and ranks lower is taken",
+    _mf_kept == ["optimal", "suboptimal", "optimal", "suboptimal", "suboptimal"], f"{_mf_kept}",
 )
 
 
