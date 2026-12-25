@@ -1,5 +1,4 @@
 PREDICT governance / wave-script AGREEMENT UNMERGED: HEAD does not merge into 0e6d4a5b3dc4, and CI runs nothing on a conflict; merge the base first
-PREDICT tests / closures UNDER-SCOPED tests/zone_rows.py: read by 3 script(s) whose closure omits it (tests/class_ratchet.py, tests/doc_claims.py, tests/entities.py), a new import from tests/features_surface.py, tests/plan_view.py
 PREDICT ledger   STALE PIN custom_components/heatpump_optimizer/optimizer.py:_multi_start_minimize GUARD_OFF 8be52d9d#2: disposition names no site the inventory generates (old pin '        if np.isfinite(score):')
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/accuracy.py:833 CONST: PAIR_MAX_H = 2.0
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/accuracy.py:839 CMP_BOUND*2: return 0.05 <= elapsed_h <= longest_h
@@ -908,9 +907,8 @@ PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zon
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:549 RETURN_DEL: return picked
 CI PREDICT: a STALE PIN's file under tests/mutation_ledger/ is deleted by hand; `mutation-autofix` never drops one, and pins the edited line afresh once it is gone
 CI PREDICT: 905 unpinned site(s) the diff adds -- a warning; the body owes each a line under ## Unpinned sites
-CI PREDICT: an UNDER-SCOPED closure is re-recorded in the diff, one script at a time: tests/derive_closures.sh --single tests/class_ratchet.py; tests/derive_closures.sh --single tests/doc_claims.py; tests/derive_closures.sh --single tests/entities.py (CI's last recordings of the 3 took 2393 s in all)
 CI PREDICT: an AGREEMENT refusal is CI's verdict under the base's copy of the lane, so an edit to the lane is graded by the copy it replaces: repair what the base's copy refuses, and a registration only the head's copy carries has no local repair (dev/audit/rca/R10-RCA-2671-WAVE-SCRIPT.md, cause 3): the body names it under ## Red checks
-CI PREDICT: 3 predicted red(s) on governance / wave-script, ledger, tests / closures against ba761dca0eb1 -- repair before the handoff; the lines above name each arm's repair
+CI PREDICT: 2 predicted red(s) on governance / wave-script, ledger against ba761dca0eb1 -- repair before the handoff; the lines above name each arm's repair
 body_push: the predictor refuses this head (above); repair it, push the code, then the body
 body_push: REFUSED PREDICTOR
 exit 1

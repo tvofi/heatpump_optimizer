@@ -8,7 +8,7 @@ Release note: none until part 3 of the cycle surface and the setup form have lan
 
 ## Head
 
-`b34d98244228a6bfa703381c4bc05543d643f548`. This group alone: `git diff` against the merge of `a979a641fa56` (the batch with parts 2 and 3) and `d552bf0de7` (part 4).
+`c621c322a80693cabcc7a4e8fdbca41d5f569032`. This group alone: `git diff` against the merge of `a979a641fa56` (the batch with parts 2 and 3) and `d552bf0de7` (part 4).
 
 ## Decisions a reviewer should see
 
@@ -79,7 +79,7 @@ No Python file under `custom_components/` changes, so hours under the minimum, o
 - `node tests/card_browser.mjs`: all checks pass.
 - `python3 tests/features_surface.py`: 1148 checks, all pass.
 - `python3 tests/mutation_table.py --scope changed`: refuses to run here, on the stale pin the batch carries (Red checks). This group adds and edits no production Python line, so its own unpinned count is 0 before and 0 after; the tree's total, read by `tests/entities.py`, is 1431 at both ends.
-- The scoped gate reads `MODE: FULL`, because `tests/closure.py` and `tests/run.sh` list the new fixture as shared plumbing. The full run is left to CI.
+- The scoped gate reads `MODE: FULL`, because `tests/closure.py` and `tests/run.sh` list the new fixture as shared plumbing. The closures of the five scripts that read it are recorded in this diff. That recording also needed four process pictures, which `tests/doc_claims.py` reads, excepted from `INERT` like their fourteen siblings. The full run is left to CI.
 
 ## Text rule (ADR-R12-049)
 
