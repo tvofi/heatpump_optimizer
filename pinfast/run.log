@@ -61,3 +61,10 @@
 01:26:34 KILLED custom_components/heatpump_optimizer/flow_meter.py:254 RETURN_DEL by tests/typing_ruler.py (25s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 01:26:34 KILLED custom_components/heatpump_optimizer/scenario_offer.py:787 RETURN_DEL by tests/typing_ruler.py (24s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 01:26:34 KILLED custom_components/heatpump_optimizer/thermal_model.py:634 RETURN_DEL by tests/typing_ruler.py (23s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+01:26:42 KILLED custom_components/heatpump_optimizer/topology.py:944 RETURN_DEL by tests/typing_ruler.py (22s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+01:26:43 KILLED custom_components/heatpump_optimizer/thermal_model.py:2093 RETURN_DEL by tests/typing_ruler.py (24s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+01:26:46 KILLED custom_components/heatpump_optimizer/valve_store.py:637 RETURN_DEL by tests/typing_ruler.py (26s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+01:26:58 KILLED custom_components/heatpump_optimizer/valve_store.py:1184 RETURN_DEL by tests/typing_ruler.py (24s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+01:27:08 KILLED custom_components/heatpump_optimizer/zone_groups.py:390 RETURN_DEL by tests/typing_ruler.py (26s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+01:27:12 KILLED custom_components/heatpump_optimizer/zone_physics.py:227 RETURN_DEL by tests/typing_ruler.py (29s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+01:27:15 KILLED custom_components/heatpump_optimizer/zone_physics.py:373 RETURN_DEL by tests/typing_ruler.py (29s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON

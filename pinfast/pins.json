@@ -18,5 +18,40 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "        return bool(self.zone_groups)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/thermal_model.py:_nzone_pump_heat RETURN_DEL 8c667869": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return heat",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/topology.py:_zone_places RETURN_DEL 27973457": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return floors if two_zone else floors[:1], floors, floors[:1], floors[1:]",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/valve_store.py:_zone_balance RETURN_DEL c8356856": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return own[..., None] * np.eye(own.shape[-1]) - zones.conductance, series",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/valve_store.py:zone_bypasses_valve RETURN_DEL cf170a3d": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return p.two_zone_enabled and p.slab_fed_direct",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:zone_arrays.column RETURN_DEL c5f9f5ee": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return array",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_physics.py:_unvalved_flows RETURN_DEL b712109c": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return _Flows(q, stood, wood, refused)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_physics.py:first_row RETURN_DEL d44869f4": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return tuple(None if tracks[name] is None else tracks[name][0] for name in names)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }
