@@ -1027,6 +1027,8 @@ INERT_EXCEPT = (
     # `_is_header_corpus` at all. An edit to either now selects
     # tests/entities.py instead of skipping it.
     "dev/governance/config/cfr_exclusions.json",
+    # Named so that its recorded read selects on it alone, never on dev/governance.
+    "dev/governance/config/policy_known_bad.json",
     "dev/audit/rounds/round5/D13/seat-a/dora_cfr.py",
     # The 9 fixtures that harness READS, on the same #1303 route. The check
     # drives `dora_cfr.main()` with `git` patched to raise at its first call,
