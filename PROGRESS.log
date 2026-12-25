@@ -10,3 +10,4 @@
 1798227918 HB alive
 1798228014 HB sysid harness: 28 of 512 with all three terms out, the brief's bar is 27; finding which
 1798228041 HB decision: the outdoor term (rows 15, 17) stays in: with all three out 28 of 512 fits are over 10 % wrong, bar 27; the COP term and the weight cap go
+1798228230 CKPT tests adapted; base merge has ledger reds snapshot 50ec29de6e96
