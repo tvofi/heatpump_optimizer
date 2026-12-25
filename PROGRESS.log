@@ -7,3 +7,4 @@
 1798152655 CKPT received STOP from orchestrator; pinfast script obeys STOP itself, waiting for it to publish RESULT snapshot 8b402670310d
 1798155128 INBOX acked through 2
 1798157120 CKPT DONE ref=ciproxy/pinfast-c-ff89bc11-money-s4 head=ff89bc1165cafd48c54dc1a6c671b9c6b1c30ed0 VERDICT: INCOMPLETE -- 17 of 18 sites killed and pinned (written=15 pins), 1 open (ledger.py:301 BOOLOP, crashes under features_surface/features_cycle); UNCHANGED RUN RED tests/entities.py and tests/stress.py; orchestrator STOP honoured snapshot 06d4fc367add
+1798157125 DONE finished
