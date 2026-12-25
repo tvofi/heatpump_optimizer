@@ -71,3 +71,4 @@
 02:47:29 KILLED custom_components/heatpump_optimizer/sysid.py:410 CLAMP_DROP by tests/features_actuation.py (89s): the sweep's comfort bound, both sides: on the leaky house at -5 degC five levels at the band top fit 0.8 K but five with no heat do not, so four run (r12's zero
 02:50:48 harmless comment under tests/features_dhw.py: LIVES 91s
 02:50:48 KILLED custom_components/heatpump_optimizer/thermal_model.py:697 CLAMP_DROP by tests/features_dhw.py (105s): where the emitters need water over the user's limit the pump's space heat goes to that and no further, never over the pump's outlet or the buffer's maximum; a n
+02:53:27 8 site(s) not killed by the first drivers; the rest of the table's drivers follow
