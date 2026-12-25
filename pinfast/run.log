@@ -30,3 +30,4 @@
 01:20:25 PASS a run that hits its limit is no kill and no survivor 
 01:20:25 PASS no working copy is left behind 
 01:20:25 SELF-TEST PASS
+01:22:11 0 site(s), 37 drivers, 24 of them traced first; 4 workers; harmless edit at custom_components/heatpump_optimizer/accuracy.py:66
