@@ -1,3 +1,4 @@
 1798191970 INIT r12-ciproxy-job-d12-first-07fa5c7b-p0
 1798192100 HB alive
 1798192100 CKPT setup: harness fetch started (unshallow + refs) snapshot 623f1cb48ee9
+1798192153 CKPT run started: d12_no_worse/run.sh first.json part 0/2 detached, log  snapshot 4d6f872e370b
