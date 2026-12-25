@@ -61,3 +61,5 @@
 10:24:41 crash only custom_components/heatpump_optimizer/duty_switch.py:892 BOOLOP under tests/guard_pins.py: TypeError AT THE MUTATED LINE, to be read: TypeError: 'NoneType' object is not subscriptable
 10:24:42 KILLED custom_components/heatpump_optimizer/duty_switch.py:892 BOOLOP by tests/features_cycle.py (1s): #4398: a cycle runs the hand-back exactly once, from its actuation where that ran and from the finally where the plan overlay raised before it
 10:26:35 crash only custom_components/heatpump_optimizer/pump_arbiter.py:1923 GUARD_OFF under tests/guard_pins.py: TypeError: list indices must be integers or slices, not NoneType
+10:27:07 harmless comment under tests/block_duty.py: LIVES 16s
+10:27:07 KILLED custom_components/heatpump_optimizer/pump_arbiter.py:1926 GUARD_OFF by tests/block_duty.py (16s): R11-OUTSIDE-DUTY-LEDGER-KEPT: the step's mode write is noted step and the off restore's release
