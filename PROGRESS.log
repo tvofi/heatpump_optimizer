@@ -1,3 +1,4 @@
 1798185408 INIT r12-ciproxy-job-d12-d1-cold-4b13bf22-p1
 1798185415 CKPT setup: fetching history and verifying the two shas snapshot fd8f8a226584
 1798185682 DONE STOPPED: These houses were built without a switch every real one has: the result will not be counted. Publish nothing more than you have, then claim the next job from the queue.
+1798185688 DONE STOP received before the cycle started: no cycle run, nothing claimed after the STOP
