@@ -10,3 +10,4 @@
 1798229608 CKPT tb17 step ci-shards rc=0 published snapshot 82de16b6d78b
 1798229809 HB waits for done-ciproxy-tb17
 1798230035 HB alive
+1798230083 HB waits for done-ciproxy-tb17
