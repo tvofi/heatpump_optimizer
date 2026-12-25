@@ -40,7 +40,8 @@
   (`discover(..., round_n=plan.generated.round)`), and the highest-numbered
   one only when the plan names no round. It is drawn through
   `tools/audit/seat/plan_phases.py`: every playbook phase in the playbook's
-  order on the file's own time axis, with status, started, finished, the
+  order on the plan's time axis (the file's own under `plan_phases.py
+  --html`), with status, started, finished, the
   planned window and its basis, entry and exit, and the open phases' items. A
   phase the file omits is drawn not started; a date the file does not carry
   is a dash. `plan_phases.py --check FILE` lints the file (unknown status or
