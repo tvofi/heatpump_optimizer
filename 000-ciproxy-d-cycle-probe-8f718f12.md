@@ -13,13 +13,13 @@ HOW TO RUN (binding, overrides any 'wait with sleep' wording below): the session
 A result with any NOT RUN step is never PASS: end with VERDICT: NOT RUN and the list. Run every command your brief names, by its command; do not choose a subset.
 ENVIRONMENT (binding): a test script run outside tests/run.sh needs `PYTHONPATH=tests/hastub`, as CI sets it, and nothing more; tests/run.sh needs none. Without it homeassistant is missing; with custom_components in it features.py fails the check `_bootstrap drops the package directory`, a red of the box alone. For a red suite publish every line that starts with FAIL with the 3 lines after it, never only the count. homeassistant is never installed. Set it in your script for every command; a step that failed with ModuleNotFoundError homeassistant is re-run, never reported as not run or red.
 
-# ciproxy-solver-starts-spread-5c5ca253-1: the spread measurement of the solver starts, half 1 of 2 (measurement only)
+# ciproxy-d-cycle-probe-8f718f12: batch D's cycle table (critical path: D cannot close without it)
 
-tvofi/heatpump_optimizer. Read-only except your one result ref: no repair, no merge, no pull request. No tool footer, trailer or session link in any commit; `git config user.name hpo-fixer && git config user.email 70032254+tvofi@users.noreply.github.com`. Post your comms INIT line and one heartbeat first. `git fetch --unshallow --tags origin; git fetch origin main refs/heads/handoff-wip/r12-solver-starts-probe-2 refs/heads/handoff-wip/r12-batch-d-repairs`; detached checkout of 5c5ca253cc6ee16f0650a45f248c16848a4db71e; `git cat-file -t` must say commit for 58c359c2c7e6d084a8fdeeeca18c93850b226031 and 7ce1e451fd8f17d1bcabe96d6e4c3aefaabcedae (else VERDICT: SETUP-REFUSED). Python with the CI packages.
-One command, detached (`setsid nohup`), its whole output to a file; it uses all cores:
-    bash spread_probe/run.sh 58c359c2c7e6d084a8fdeeeca18c93850b226031 7ce1e451fd8f17d1bcabe96d6e4c3aefaabcedae 1/2 python3
-Done when the output ends in `SPREAD END solves A B` with A equal to B. A line `incomplete [...]` that is not empty, or any `Error` line, is a failure.
-Publish to refs/heads/ciproxy/solver-starts-spread-5c5ca253-1: the whole output as a file, and RESULT.md with rc, seconds, the closing line, last line `VERDICT: PASS` or `VERDICT: FAIL` or `VERDICT: SETUP-REFUSED` (host paths replaced). Then end.
+tvofi/heatpump_optimizer. Read-only except your one result ref: no pull request, no other push. No tool footer, trailer or session link in any commit; `git config user.name hpo-fixer && git config user.email 70032254+tvofi@users.noreply.github.com`. Post your comms INIT line and one heartbeat first. Canonical environment as .github/workflows/ci.yml sets it up (venv-ci, the CI Python packages, PYTHONPATH=tests/hastub, homeassistant never installed). A long run is started detached (`setsid nohup`), no time limit of the box's own.
+`git fetch --unshallow --tags origin; git fetch origin main refs/heads/handoff-wip/r12-d-cycle-probe refs/heads/handoff-wip/r12-batch-d-repairs`; `git cat-file -t` must say commit for 0b8e18b7f78343829731034c3a0913feca3e3bd9 and 0e6d4a5b3dc46736cc1c44fd2aa97953acb7012c; detached checkout of 8f718f120114deaf9c0a6ad2a39f252ce4a375d0.
+One command, output to a file (all cores, one process each): `bash cycle_probe/cycle.sh 0b8e18b7f78343829731034c3a0913feca3e3bd9 python3`
+Done when the output ends in `CYCLE TABLE END houses 24 complete rows 24 not ok N`. N above 0 is a result, not a failure of the job; fewer than 24 complete rows is a failure.
+Publish to refs/heads/ciproxy/d-cycle-probe-8f718f12: the whole output as a file, RESULT.md with rc, seconds, the closing line, last line `VERDICT: PASS` (24 complete rows), `VERDICT: FAIL` or `VERDICT: SETUP-REFUSED` (host paths replaced). Then end.
 
 
 LAST STEP (binding): after your result is published and DONE is posted, run `bash $HOME/seat_comms.sh done finished`, stop every Monitor and background task, then end.
@@ -29,4 +29,4 @@ A review's evidence: exactly one file, ev/HEAD.txt, holding the full head SHA it
 
 End of the job: after your return ref is pushed, cancel all monitors and background commands and end the session.
 
-Comms topic `ciproxy-solver-starts-spread-5c5ca253-1`
+Comms topic `ciproxy-d-cycle-probe-8f718f12`
