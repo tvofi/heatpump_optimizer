@@ -8,7 +8,7 @@ Release note: none until part 3 of the cycle surface and the setup form have lan
 
 ## Head
 
-`c621c322a80693cabcc7a4e8fdbca41d5f569032`. This group alone: `git diff` against the merge of `a979a641fa56` (the batch with parts 2 and 3) and `d552bf0de7` (part 4).
+`c530e75d38cab4a3b7cd340d8b4005b6c9069296`. This group alone: `git diff` against the merge of `a979a641fa56` (the batch with parts 2 and 3) and `d552bf0de7` (part 4).
 
 ## Decisions a reviewer should see
 
@@ -28,7 +28,7 @@ None builds a new element of its own. `zoneFacts` gives text lines to the setup 
 
 ## Duty 1: the fixture is bound to the producer
 
-`tests/zone_rows.py` holds the fixture and the comparison. `tests/features_surface.py` compares it with `ZoneView`, `ZonesView` and `PlanHorizon.zone_temps` in `payload.py` and with what the plan sensor really shows for a horizon that carries `zone_temps`. Nothing is declared today and the check passes. What the sensor shows is compared too: `zones` is a list whose rows have exactly the fixture's keys and types, and `zone_forecast`'s keys are the rows' `group_id`s, in their order. Twenty planted differences are each a fault, among them a series keyed by label or by place, rows that say `id`, rows without a temperature, and rows without a series. The design's own shape is none, and neither is a whole number of degrees. The setups in the fixture are the real `describe_setup`'s. A second check reads every hold and verdict code out of `zone_learning.py` and `room_history.py` and requires words for exactly those.
+`tests/zone_rows.py` holds the fixture and the comparison. `tests/features_surface.py` compares it with `ZoneView`, `ZonesView` and `PlanHorizon.zone_temps` in `payload.py` and with what the plan sensor really shows for a horizon that carries `zone_temps`. Nothing is declared today and the check passes. What the sensor shows is compared too: `zones` is a list whose rows have exactly the fixture's keys and types, and `zone_forecast`'s keys are the rows' `group_id`s, in their order. Each step of a series is a number or None. Twenty-four planted differences are each a fault, among them a series keyed by label or by place, a series whose steps are `{"t", "v"}` rows or words, one with a single word in it, a series that maps its steps, rows that say `id`, rows without a temperature, and rows without a series. The design's own shape is none, and neither is a whole number of degrees or a step without a value. The setups in the fixture are the real `describe_setup`'s. A second check reads every hold and verdict code out of `zone_learning.py` and `room_history.py` and requires words for exactly those.
 
 Two assumptions part 3 has to keep, or the check turns red: `zone_forecast` is a mapping from group id to one value per `forecast` row, and a row's keys are the design prototype's (`group_id`, `label`, `temperature`, `measured`, `heated`, `target_c`, `min_c`, `emitter_kind`, `verdict`, `call_share`).
 
@@ -49,6 +49,10 @@ None of these is in the tree. The card pictures are not taken again, because the
 ## Mutation proof
 
 The new block of `tests/card.mjs` on the base's card fails at its first check, the chart's named traces, and stops there. On this card, 36 hand-made wrong versions of the added lines, one at a time, are all refused. Nine survived an earlier version of the checks and got checks of their own; the ninth, rows joined by their place in the list, was found by the review of `82b033b48a`. One of the nine was a fault: a zone held for its own missing report was called "another zone".
+
+The steps of a series, found by the review of `c621c322a8`: with `tests/zone_rows.py` as it was there, the red case of `tests/features_surface.py` fails and names the steps as rows and as words as passed. At this head it passes. Seven wrong versions of the changed condition, one at a time, each fail the section: no check of the values, any value instead of all, `and` for `or`, words allowed, None refused, no length check, and no check that a series is a list. The last is the mutant that review found alive.
+
+`tests/card.mjs`, the money line of the What-if answer: its tags are now stripped until none is left, which CodeQL asked for (`js/incomplete-multi-character-sanitization`, on #4920). With the strip removed, "every sign pairing of the two pricings reads its own side" fails.
 
 ## Null control
 
@@ -80,6 +84,7 @@ No Python file under `custom_components/` changes, so hours under the minimum, o
 - `python3 tests/features_surface.py`: 1148 checks, all pass.
 - `python3 tests/mutation_table.py --scope changed`: refuses to run here, on the stale pin the batch carries (Red checks). This group adds and edits no production Python line, so its own unpinned count is 0 before and 0 after; the tree's total, read by `tests/entities.py`, is 1431 at both ends.
 - The scoped gate reads `MODE: FULL`, because `tests/closure.py` and `tests/run.sh` list the new fixture as shared plumbing. The closures of the five scripts that read it are recorded in this diff. That recording also needed four process pictures, which `tests/doc_claims.py` reads, excepted from `INERT` like their fourteen siblings. The full run is left to CI.
+- The two closure recordings made from runs that exited 1, `tests/doc_claims.py` and `tests/entities.py`, read every file: both were recorded again at `fb03795960` with `tests/derive_closures.sh --record-only`. In both scripts a failed check does not stop the run, and each run printed its closing count: 1 of 488 checks failed, and 2 of 3357, the failures under Red checks. `tests/doc_claims.py` read the 366 files of its committed closure. `tests/entities.py` read 736 of its 738 and none outside it. The two it did not read, `dev/audit/rounds/round5/D11/seat-b/corpus_churn.py` and `tools/pr/figure_registry.json`, only widen the scope. The one later commit changes the text of `tests/card.mjs` alone.
 
 ## Text rule (ADR-R12-049)
 
@@ -95,7 +100,7 @@ Each is the base's and was read there too, or is named in the batch's own body:
 - `prepr.sh`, no version edit: the batch carries main's 11.0.8 stamp. This group touches no version.
 - `governance / wave-script`, AGREEMENT UNMERGED, and `prepr.sh`, merged tree: main at `0e6d4a5b3d` conflicts with the base in the card file alone, and with this head in the same file alone. The base is the one the orchestrator named, so main is not merged here.
 - `prepr.sh`, carry: it reads the round 11 roster. `python3 tools/audit/carry_audit.py --roster-ref origin/handoff/audit-r12-roster check` routes 3 of 3.
-- `tests/doc_claims.py`: two long comment sentences in `zone_groups.py`, which this group does not touch.
+- `tests/doc_claims.py`: two long comment sentences in `zone_groups.py`, which this group does not touch. It compares with the merge base, and fails in a full clone; the review of `c621c322a8` read it as passing in a shallow one.
 - `ledger` and `mutation`: the stale pin on `_multi_start_minimize` in `optimizer.py`, and the unpinned sites of the Python lines below this group.
 - `tests/entities.py`: "the unpinned total may only fall", 1431 sites against the recorded 779, the same 1431 at the base. And P10, the fuse advisor's what-if, which the base fails too and R12-MOVE-M5-CARD-SPLIT part 3 names. The freeze check of `tests/features.py` passes.
 

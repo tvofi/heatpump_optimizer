@@ -1,4 +1,4 @@
-PREDICT governance / wave-script AGREEMENT UNMERGED: HEAD does not merge into 0e6d4a5b3dc4, and CI runs nothing on a conflict; merge the base first
+PREDICT governance / wave-script AGREEMENT UNMERGED: HEAD does not merge into 771c3df73733, and CI runs nothing on a conflict; merge the base first
 PREDICT ledger   STALE PIN custom_components/heatpump_optimizer/optimizer.py:_multi_start_minimize GUARD_OFF 8be52d9d#2: disposition names no site the inventory generates (old pin '        if np.isfinite(score):')
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/accuracy.py:833 CONST: PAIR_MAX_H = 2.0
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/accuracy.py:839 CMP_BOUND*2: return 0.05 <= elapsed_h <= longest_h
