@@ -2186,6 +2186,10 @@ def _air(opt: HeatPumpOptimizer, h: _Horizon, plan: Any) -> np.ndarray:
     return _rooms(opt, plan.walk) if zones is None else zones[0][:, 1:]
 
 
+#: How much longer or colder under its minimum the latest-charge plan may leave the rooms than the plan it replaces, K*h over every room.
+_LATE_COLDER_KH = 0.04
+
+
 def _latest_charges(
     opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, need: np.ndarray, floor: np.ndarray, shipped: Any, p_max: float,
 ) -> tuple[np.ndarray, np.ndarray] | None:
@@ -2202,14 +2206,14 @@ def _latest_charges(
     store, weather = p.dhw_store, _with_buffer_exo(opt, WeatherSeries.from_horizon(h), None)
     left = np.where(_no_hot_water(h), 0.0, _pump_top(h, p_max, n))
     legs, taken = np.zeros((2, n)), 0
-    last, lacked, bought = -1, 0.0, 0.0  # the last round's step, what it lacked and what was bought for it
-    for _ in range(n + n // 2):  # a day that is served takes a third of these; one that is not, all of them
+    last, rounds = -1, 0  # the step served last, and in how many rounds running
+    for _ in range(3 * n):  # a day that is served takes a tenth to a third of these; one that is not, all of them
         opt._evaluations += 1
         walk = opt.model.simulate_trajectory_with_dhw(
             initial_state=h.initial_state, space_power_schedule=legs[0], dhw_power_schedule=legs[1], weather=weather,
             step_hours=h.step_hours, dt_hours=h.dt, dhw_draw_rates=draw_rates, valve_targets=h.valve_targets)
-        tank, colder = walk[4], np.max(floor - _rooms(opt, walk), axis=0)
-        cold = colder > 0.045
+        tank, colder = walk[4], np.maximum(floor - _rooms(opt, walk), 0.0).sum(axis=0)
+        cold = (colder > 5e-4) & (np.cumsum(colder) * h.dt > 0.5 * _LATE_COLDER_KH)
         short = np.flatnonzero((need[:n] - tank[1:] > 0.005) | cold)
         if not short.size:
             return legs[0], legs[1]
@@ -2228,18 +2232,15 @@ def _latest_charges(
             """The draw that warms the store by a kelvin in step ``i``, from where it stands: a colder store takes less."""
             cop = opt.model.marginal_cop(float(h.outdoor_temps[i]), "dhw", float(tank[i]), step_humidity(h.humidity, i))
             return store.capacity_kwh_per_c / h.dt / max(float(cop), 1.0)
-        lacks = float(colder[k]) - 0.04 if cold[k] else float(need[k] - tank[k + 1])
-        asked = 0.0 if cold[k] else lacks * kw_per_k(k)
-        if k == last:  # bought for once already: at what that brought, at most four times as much
-            asked = bought * min(max(lacks, 0.0) / max(lacked - lacks, 1e-9), 4.0)
-        last, lacked, asked = k, lacks, max(asked, 0.05)
+        last, rounds = k, rounds + 1 if k == last else 0
+        # A room that stays cold is served in growing steps.
+        asked = max(float(need[k] - tank[k + 1]) * kw_per_k(k), 0.05 * 1.3 ** max(rounds - 3, 0))
         warms = bool(cold[k]) or p.pump_max_outlet_c is not None and bool(need[k] <= store.charge_max_temp)
-        bought = 0.0
         for j in np.flatnonzero(room)[::-1]:
             fits = min(asked, float(head[j]) * kw_per_k(int(j)))
             added = min(max(fits, p.min_electrical_power - float(legs[0, j] + legs[1, j])), float(left[j]))
             legs[0 if warms else 1, j] += added
-            left[j], asked, bought = left[j] - added, asked - added, bought + added
+            left[j], asked = left[j] - added, asked - added
             if asked <= 0.0:
                 break
     return None
@@ -2256,9 +2257,9 @@ def _without_warm_price(opt: HeatPumpOptimizer, h: _Horizon, plan: Any, air: np.
 
 def _late_arm(opt: HeatPumpOptimizer, h: _Horizon, planner: DhwPlanner, draw_rates: Any, through: Callable[..., Any], shipped: Any, p_max: float) -> Any:
     """``shipped``, or the plan of ``_latest_charges`` where the whole price is lower with no more hot water missed and no room longer
-    under its minimum; and from that one, the space solve's descent, held to the hot water, on the same terms. Lower at the price of
-    warmth it had before #4450 too: a room a little cooler does not buy a much larger bill. Asked only where the store also feeds the rooms and the shipped plan, solved, takes one over its maximum, on
-    a day with no pin and no charge runs to commit."""
+    under its minimum. Lower at the price of warmth it had before #4450 too: a room a little cooler does not buy a much larger bill.
+    Asked only where the store also feeds the rooms and the shipped plan, solved, takes one over its maximum, on a day with no pin
+    and no charge runs to commit."""
     if (not opt.model.params.dhw_store.limited or _failed(shipped.status) or planner.charge_runs is not None
             or h.space_pins is not None or h.dhw_pins is not None):
         return shipped
@@ -2268,17 +2269,15 @@ def _late_arm(opt: HeatPumpOptimizer, h: _Horizon, planner: DhwPlanner, draw_rat
     floor, bar = np.minimum(h.temp_min_bounds, np.min(air, axis=0)), _without_warm_price(opt, h, shipped, air)
     _arm_state(opt, shipped.kept)
     late = _latest_charges(opt, h, draw_rates, np.asarray(opt._dhw_requirement), floor, shipped, p_max)
-    entry = shipped.kept
-    for again in (False, True) if late is not None else ():
-        _arm_state(opt, entry)
+    if late is not None:
         opt._space_avail = _stop_availability(opt, *late, p_max)
-        plan = through(_BOTH, given=late, again=again)
+        plan = through(_BOTH, given=late)
         air = _air(opt, h, plan)
-        colder = float(np.maximum(floor - air, 0.0).sum()) * h.dt > 0.04  # kelvin-hours, over every room
-        if colder or plan.dhw_breach_cost > shipped.dhw_breach_cost or _better_objective(shipped, plan) is not plan or (
-                before := _without_warm_price(opt, h, plan, air)) >= bar:
-            continue
-        plan.unpriced, shipped, bar = shipped.unpriced, plan, before
+        colder = float(np.maximum(floor - air, 0.0).sum()) * h.dt > _LATE_COLDER_KH
+        if (not colder and plan.dhw_breach_cost <= shipped.dhw_breach_cost and _better_objective(shipped, plan) is plan
+                and _without_warm_price(opt, h, plan, air) < bar):
+            plan.unpriced = shipped.unpriced
+            return plan
     _arm_state(opt, shipped.kept)
     return shipped
 
@@ -6174,10 +6173,9 @@ class HeatPumpOptimizer:
             arm: str, serve: np.ndarray | None = None, again: bool = False, given: tuple[np.ndarray, np.ndarray] | None = None,
         ) -> SimpleNamespace | None:
             """One descent arm through every stage call, the hot-water re-plans and the published walk; ``given`` plans go
-            straight to the walk, or ``again`` through one descent of the space plan beside the hot water given."""
+            straight to the walk."""
             if given is not None:
-                space, status = (*given[:1], "optimal") if not again else solve_space(given[1], given[0], serve=True)[:2]
-                return publish((*_walk_inputs(self, space, given[1], p_max), status))
+                return publish((*_walk_inputs(self, *given, p_max), "optimal"))
             space_of = partial(solve_space, arm=arm, serve=serve is not None)
             space, status, best_score = space_of(optimal_dhw, serve)
             dhw = optimal_dhw

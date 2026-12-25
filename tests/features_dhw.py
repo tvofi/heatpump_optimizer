@@ -993,7 +993,7 @@ def _lim_late(late=True, floor=19.5, ceiling=22.0, limits=None, descends=True, *
 _lim_soon, _lim_wait = _lim_late(False), _lim_late()
 R.check(
     "where a combi store's hot water, charged in the cheap night, takes the rooms over their maximum, the plan that charges as late as the tap allows ships: "
-    "rooms less over, less heat bought, a lower price and no more hot water missed, for at most 60 more walks before the descent from it",
+    "rooms less over, less heat bought, a lower price and no more hot water missed, for at most 60 more walks",
     _lim_wait[0] < 0.9 * _lim_soon[0] and _lim_wait[1] < 0.8 * _lim_soon[1] and _lim_wait[5].sum() < _lim_soon[5].sum() - 1.0 and _lim_wait[3] <= _lim_soon[3] + 1e-9
     and _lim_soon[1] > 0.5 and len(_lim_wait[4]) == 1 and _lim_wait[4][0] <= 60, repr((_lim_soon[:5], _lim_wait[:5])))
 _lim_snug = {f: (_lim_late(False, floor=f), _lim_late(floor=f)) for f in (20.6, 20.9)}
@@ -1012,23 +1012,22 @@ R.check(
     all(b[4] == [] and np.array_equal(a[5], b[5]) for a, b in _lim_same.values()), repr({k: b[:5] for k, (_, b) in _lim_same.items()}))
 
 
-def _lim_offer(*offers):
-    """What ships of a plan at (price now, price at the warmth's old price, hot water missed) (10, 6, 0) and the latest charge and the descent from it at ``offers``."""
+def _lim_offer(*offer):
+    """What ships of a plan at (price now, price at the warmth's old price, hot water missed) (10, 6, 0) and the latest charge at ``offer``."""
     def plan(name, now, was, missed=0.0, cold=0.0):
         return SimpleNamespace(name=name, status="optimal", objective_value=now, dhw_breach_cost=missed, was=was, air=np.array([[23.0, 21.0 - cold]]), space=None, unpriced=None, kept=(0, 0, 0))
     opt = SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(dhw_store=SimpleNamespace(limited=True))), _dhw_requirement=np.zeros(2))
     h = SimpleNamespace(space_pins=None, dhw_pins=None, temp_max_bounds=np.full(2, 22.0), temp_min_bounds=np.full(2, 20.0), dt=0.25)
-    ends = iter(plan(f"offer {i}", *o) for i, o in enumerate(offers))
     with _lim_mock.patch.multiple(
             _lim_om, _air=lambda o, h, p: p.air, _latest_charges=lambda *a: (np.zeros(2), np.zeros(2)), _stop_availability=lambda *a: 0, _without_warm_price=lambda o, h, p, air: p.was + p.dhw_breach_cost):
-        return _lim_om._late_arm(opt, h, SimpleNamespace(charge_runs=None), None, lambda *a, **k: next(ends), plan("old", 10.0, 6.0), 6.0).name
+        return _lim_om._late_arm(opt, h, SimpleNamespace(charge_runs=None), None, lambda *a, **k: plan("late", *offer), plan("old", 10.0, 6.0), 6.0).name
 
 
-_lim_offers = [_lim_offer(*o) for o in (((4.0, 5.0), (9.0, 9.0)), ((4.0, 7.0), (9.0, 9.0)), ((4.0, 7.0), (5.0, 5.0)), ((4.0, 5.0), (3.0, 4.0)), ((4.0, 5.0, 1e-3), (12.0, 5.0)), ((4.0, 5.0, 0.0, 2.0), (12.0, 5.0)))]
+_lim_offers = [_lim_offer(*o) for o in ((4.0, 5.0), (4.0, 7.0), (12.0, 5.0), (4.0, 5.0, 1e-3), (4.0, 5.0, 0.0, 2.0))]
 R.check(
-    "the latest charge ships where the whole price is lower at the warmth's price now and at its old one, and the descent from it on the same terms, the lower of the two; "
-    "null: one lower only for the new price of warmth, one that misses hot water or one that leaves a room colder does not",
-    _lim_offers == ["offer 0", "old", "offer 1", "offer 1", "old", "old"], repr(_lim_offers))
+    "the latest charge ships where the whole price is lower at the warmth's price now and at its old one; "
+    "null: one lower at only one of the two prices, one that misses hot water or one that leaves a room colder does not",
+    _lim_offers == ["late"] + ["old"] * 4, repr(_lim_offers))
 
 
 def _lim_piped(layout):
