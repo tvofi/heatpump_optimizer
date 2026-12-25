@@ -485,7 +485,7 @@ def JS_CASES():
     srcs += ["switch (s) { case /'/.source: break; }", "do /'/.test(s); while (0)", "if (a) {} else /'/.test(s);", "'a' in /'/;",
              "new /'/.constructor();", "delete /'/.x;", "void /'/;", "throw /'/;", "function* g() { yield /'/; }", "await /'/;",
              "a instanceof /'/.constructor;", "a();/'/.test(s);", "/'/.test(s);", "x = a$of / 2; // it's", "a = 'x\\'// y';",
-             "a = `\\``;", "x = `s` > {} / 2; c = '/';", "x = 's' > {} / 2; c = '/';", "x = /s/ > {} / 2; c = '/';",
+             "a = `\\``;", "x = `s` > {} / 2; c = '/';", "x = 's' > {} / 2; c = '/';", "x = /s/ > {} / 2; c = '/';", "a = /x/ / 2; b = '/';",
              "function f() { return {} / 2 + '/'; }", "for (;;) /'/.test(s);", "x = {a: [1]} / 2; b = '/';", "a = [1] / 2; b = '/';",
              "x[/'/.source] = 1;", "a = b\n{}\n/'/.test(s);", "a();{} /'/.test(s);", "{{} /'/.test(s)}", "{}{} /'/.test(s);",
              "a = () => {}\n/'/.test(s);", "if (a) b(); else {} /'/.test(s);",
