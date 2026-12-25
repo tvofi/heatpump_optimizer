@@ -59,3 +59,9 @@
 02:43:48 KILLED custom_components/heatpump_optimizer/lockstep.py:125 GUARD_OFF by tests/guard_pins.py (13s): R11-D3-PINS-solver 1e3d6835 GIL yield between starts
 02:43:48 KILLED custom_components/heatpump_optimizer/lockstep.py:143 GUARD_OFF by tests/guard_pins.py (16s): R11-D3-PINS-solver runs side by side leave no thread behind
 02:43:48 KILLED custom_components/heatpump_optimizer/thermal_model.py:632 BOOLOP by tests/guard_pins.py (14s): R11-D3-PINS-actuation 9b72b944 breached zone floor outranks the guard
+02:44:09 KILLED custom_components/heatpump_optimizer/dhw_charges.py:376 GUARD_OFF by tests/guard_pins.py (15s): R11-D3-PINS-solver 7da9151a off-pinned lead window bought ahead; R11-D3-PINS-solver 84eb14f4 lead window holds the charge; R11-D3-PINS-solver 50ae2543 1e-6 kWh 
+02:44:29 harmless comment under tests/typing_ruler.py: LIVES 26s
+02:44:29 KILLED custom_components/heatpump_optimizer/dhw_charges.py:434 RETURN_DEL by tests/typing_ruler.py (24s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+02:44:29 KILLED custom_components/heatpump_optimizer/zone_solver.py:83 RETURN_DEL by tests/typing_ruler.py (26s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+02:44:31 KILLED custom_components/heatpump_optimizer/zone_solver.py:94 RETURN_DEL by tests/typing_ruler.py (22s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+02:44:38 KILLED custom_components/heatpump_optimizer/zone_solver.py:196 RETURN_DEL by tests/typing_ruler.py (24s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON

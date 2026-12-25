@@ -1,4 +1,14 @@
 {
+  "custom_components/heatpump_optimizer/dhw_charges.py:off_after_charges RETURN_DEL 927f1df2": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return None if np.allclose(quiet, space, rtol=0.0, atol=1e-3) else quiet",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/dhw_charges.py:walk_to_shortfall GUARD_OFF a4b54bae": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "            if start + int(i) not in unreachable:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=6."
+  },
   "custom_components/heatpump_optimizer/lockstep.py:_drive GUARD_OFF 331f662a": {
     "killed_by": "tests/guard_pins.py",
     "old": "                if left:",
@@ -18,5 +28,20 @@
     "killed_by": "tests/guard_pins.py",
     "old": "        return self.two_zone_enabled and not self.nzone_active",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return self.two_zone_enabled or not self.nzone_active`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:_band_edges RETURN_DEL 9e367e8b": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return low, high",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:_zone_fields RETURN_DEL a8227ccf": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return out",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:widened_floor RETURN_DEL 74e3d501": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return min(floor, max(ECONOMY_ABSOLUTE_FLOOR, floor - sum(widen_by)))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }
