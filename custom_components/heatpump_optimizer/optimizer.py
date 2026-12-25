@@ -2135,6 +2135,8 @@ _SELF_PRICED_ROUNDS = 3  #: rounds the all-off arm's hot water gets to price its
 _DESCENDED_PRICING_ROUNDS = 6  #: outer space+dhw rounds for descended arms before fixed-space re-pricing
 #: Space solves after the one that begins a coil's second series cold; ``None`` runs no second series.
 _COLD_SERIES_ROUNDS: int | None = 0
+#: Cold starts that series descends from, the lowest before any descent; each costs about as much as one round.
+_COLD_SERIES_STARTS = 1
 
 
 def _coopt_due(arm: str, wood: np.ndarray | None) -> bool:
@@ -2204,7 +2206,7 @@ def _self_priced_descent(
     cold at loop A's hot water (``_COLD_SERIES_ROUNDS``) and ships where it ranks lower."""
     kept = _self_priced_rounds(opt, h, planner, space_of, p_max, plan, None, objective)
     if _COLD_SERIES_ROUNDS is not None:
-        space, status, _ = space_of(kept.plan[1], None)
+        space, status, _ = space_of(kept.plan[1], None, few=_COLD_SERIES_STARTS)
         kept = _lowest_pair(opt, h, objective, kept, _self_priced_rounds(
             opt, h, planner, space_of, p_max, (space, kept.plan[1], status), None, objective, _COLD_SERIES_ROUNDS))
     moved = _avoid_priced_switches(
@@ -5204,8 +5206,9 @@ class HeatPumpOptimizer:
         objective_batch: Callable[..., np.ndarray],
         arm: str = _BOTH,
         memo: _DescentMemo | None = None,
+        few: int | None = None,
     ) -> tuple[np.ndarray, str, float]:
-        """Optimize space heating around a fixed DHW schedule, descending on ``arm``."""
+        """Optimize space heating around a fixed DHW schedule, descending on ``arm`` from the ``few`` lowest starts, or from all."""
         dt, prices = h.dt, h.prices
         guess = init_base if warm_start is None or arm == _OFF else warm_start
         rescope = partial(
@@ -5219,6 +5222,8 @@ class HeatPumpOptimizer:
         guess = self._seed_pinned_guess(guess, bounds)
         starts = [*(h.extra_starts or ()), *([guess] if warm_start is not None else _dhw_space_starts(
             guess, init_base, reference_power, headroom, prices, p_max, dt, self.model.params.several_zones))]
+        if few is not None:
+            starts = sorted(starts, key=lambda x: float(objective(np.clip(x, 0.0, headroom), dhw_plan)))[:few]
         descent = _descent_pair(self, objective, objective_batch)[0]
         try:
             res, relaxed = _relaxed_plans(self, rescope, scope, headroom, starts, dhw_plan, arm, memo, h.serve_from is not None)
@@ -5900,7 +5905,7 @@ class HeatPumpOptimizer:
 
         def solve_space(
             dhw_plan: np.ndarray, warm_start: np.ndarray | None,
-            tank_exo_kw: np.ndarray | None = None, arm: str = _BOTH, serve: bool = False,
+            tank_exo_kw: np.ndarray | None = None, arm: str = _BOTH, serve: bool = False, few: int | None = None,
         ) -> tuple[np.ndarray, str, float]:
             exo = _combi_dhw_exo(self.model, h, dhw_plan, dhw_draw_rates, tank_exo_kw)
             return self._solve_space(
@@ -5911,7 +5916,7 @@ class HeatPumpOptimizer:
                 init_base, anchor_power,
                 *_at_exo(exo, serve, self._dhw_requirement, objective, objective_batch),
                 *((arm, memos.setdefault(_beside_key(exo, serve, self._dhw_requirement), {})) if h.branch_descents
-                  else () if arm == _BOTH else (arm,)),
+                  else () if arm == _BOTH else (arm,)), few=few,
             )
 
         # The seam between the DHW LP stage above and the gradient space

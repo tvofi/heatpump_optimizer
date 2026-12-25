@@ -7856,8 +7856,8 @@ def _cr_series(rounds, cold):
     """``_self_priced_descent`` on stub series: the pair shipped, what each space solve started from, and each series' entry and length."""
     solves, runs = [], []
 
-    def space_of(dhw, warm):
-        solves.append((float(dhw[0]), warm))
+    def space_of(dhw, warm, few):
+        solves.append((float(dhw[0]), warm, few))
         return np.full(4, 7.0), "cold", 0.0
 
     def series(opt, h, planner, space, p_max, plan, ban, objective, rounds=6):
@@ -7872,9 +7872,9 @@ def _cr_series(rounds, cold):
 
 
 _cr_ser = [_cr_series(*a) for a in ((0, 4.0), (2, 6.0), (None, 4.0))]
-R.check("a second series of rounds starts cold at the first one's hot water, as long as it is set, and ships only where it ranks lower; null: set to none, no solve is added",
-        _cr_ser == [("second", "second", [(0.0, None)], [("entry", 1.0, None, 6), ("cold", 0.0, None, 0)]),
-                    ("first", "first", [(0.0, None)], [("entry", 1.0, None, 6), ("cold", 0.0, None, 2)]), ("first", "first", [], [("entry", 1.0, None, 6)])], repr(_cr_ser))
+R.check("a second series of rounds starts cold at the first one's hot water from its lowest start, as long as it is set, and ships only where it ranks lower; null: set to none, no solve is added",
+        _cr_ser == [("second", "second", [(0.0, None, 1)], [("entry", 1.0, None, 6), ("cold", 0.0, None, 0)]),
+                    ("first", "first", [(0.0, None, 1)], [("entry", 1.0, None, 6), ("cold", 0.0, None, 2)]), ("first", "first", [], [("entry", 1.0, None, 6)])], repr(_cr_ser))
 
 # _self_priced_rounds pins space_demand to p_max only where dhw > 1e-6 and space >= headroom - 1e-3,
 # and breaks on the round-end W convergence check when W settles within atol without exact schedule equality.
