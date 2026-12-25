@@ -46,3 +46,5 @@
 02:02:12 KILLED custom_components/heatpump_optimizer/duty_switch.py:734 RETURN_DEL by tests/typing_ruler.py (19s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 02:02:14 KILLED custom_components/heatpump_optimizer/fabric_learning.py:314 RETURN_DEL by tests/typing_ruler.py (18s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 02:02:24 KILLED custom_components/heatpump_optimizer/fd_gradient.py:43 RETURN_DEL by tests/guard_pins.py (9s): R11-D3-PINS-solver the cheapest end with its starts priced ships; R11-D3-PINS-solver both solve paths commit every end
+02:03:01 unchanged tests/config_flow_steps.py: rc=0 failed=0 25s
+02:03:01 KILLED custom_components/heatpump_optimizer/config_flow.py:785 CMP_BOUND by tests/config_flow_steps.py (27s): a step-0 field widens to exactly the value; float noise below a grid point widens to that point (D14-s1-01)
