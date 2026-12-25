@@ -224,19 +224,24 @@ def classify(lines: list[tuple[str, int, str]], allow=ALLOW) -> tuple[list[str],
     return bad, stale
 
 
+def hits(root: Path, *args: str) -> list[tuple[str, int, str]]:
+    """`git grep -n` as (path, line, text). Its records end at "\\n" alone: a form
+    feed or U+2028 is part of the line, and bytes that are no UTF-8 are replaced."""
+    r = subprocess.run(["git", "grep", "-n", "-I", "-E", *args], cwd=root, capture_output=True)
+    if r.returncode not in (0, 1):
+        raise SystemExit(f"tmp_paths: git grep failed: {r.stderr.decode(errors='replace').strip()}")
+    out = []
+    for line in r.stdout.decode(errors="replace").split("\n"):
+        if line:
+            _, path, n, text = line.split(":", 3)  # "<ref>:<path>:<n>:<text>"
+            out.append((path, int(n), text.rstrip("\r")))
+    return out
+
+
 def grep(ref: str, root: Path = ROOT) -> list[tuple[str, int, str]]:
     """Every candidate line in the tree at <ref>. No pathspec: scope() is the one
     owner of what is scanned, so a root it admits cannot go unread (#4598)."""
-    r = subprocess.run(
-        ["git", "grep", "-n", "-I", "-E", r"/tmp|/Users/|/home/|~/|\$HOME/|\$\{HOME\}/|TMPDIR|gettempdir", ref],
-        cwd=root, capture_output=True, text=True)
-    if r.returncode not in (0, 1):
-        raise SystemExit(f"tmp_paths: git grep failed: {r.stderr.strip()}")
-    out = []
-    for line in r.stdout.splitlines():
-        _, path, n, text = line.split(":", 3)  # "<ref>:<path>:<n>:<text>"
-        out.append((path, int(n), text))
-    return out
+    return hits(root, r"/tmp|/Users/|/home/|~/|\$HOME/|\$\{HOME\}/|TMPDIR|gettempdir", ref)
 
 
 # The mutation ledger's rows are data, not scripts, and their `reason` is the
@@ -262,15 +267,7 @@ def ledger_refusals(lines: list[tuple[str, int, str]], was: set[str]) -> list[st
 
 
 def ledger_lines(ref: str, root: Path = ROOT) -> list[tuple[str, int, str]]:
-    r = subprocess.run(["git", "grep", "-n", "-I", "-E", r"/tmp/|/Users/|/home/|~/|\$\{?HOME|hpo-seats/", ref, "--", LEDGER],
-                       cwd=root, capture_output=True, text=True)
-    if r.returncode not in (0, 1):
-        raise SystemExit(f"tmp_paths: git grep failed: {r.stderr.strip()}")
-    out = []
-    for line in r.stdout.splitlines():
-        _, path, n, text = line.split(":", 3)
-        out.append((path, int(n), text))
-    return out
+    return hits(root, r"/tmp/|/Users/|/home/|~/|\$\{?HOME|hpo-seats/", ref, "--", LEDGER)
 
 
 def ledger_base(ref: str, root: Path = ROOT) -> str | None:
@@ -342,11 +339,11 @@ def self_test() -> int:
         def git(*a: str) -> None:
             subprocess.run(["git", *a], cwd=repo, env=env, check=True, capture_output=True)
 
-        def cli(f: str, body: str, allow=()) -> tuple[int, str]:
+        def cli(f: str, body: str | bytes, allow=()) -> tuple[int, str]:
             """--check of a commit adding only <f> to the clean one."""
             git("checkout", "-q", "--detach", "origin/main")
             (Path(repo) / f).parent.mkdir(parents=True, exist_ok=True)
-            (Path(repo) / f).write_text(body)
+            (Path(repo) / f).write_bytes(body.encode() if isinstance(body, str) else body)
             git("add", "-A")
             git("commit", "-qm", "plant")
             out = io.StringIO()
@@ -359,6 +356,15 @@ def self_test() -> int:
         for f in scanned:
             rc, out = cli(f, plant)
             check(f"--check refuses a plant in {f}, rc 1", rc == 1 and f"REFUSE {f}:" in out)
+        # git grep prints a hit line's own bytes: a form feed or U+2028 is not a
+        # line end there, and a byte that is no UTF-8 must not stop the scan.
+        odd = 'A = "/private/tmp/audit-7/a\f\u2028b"\n'.encode() + b'B = "/private/tmp/audit-7/\xff"\n'
+        try:
+            rc, out = cli("tools/x.py", odd)
+        except (ValueError, UnicodeError) as err:
+            rc, out = 0, type(err).__name__
+        check("--check refuses both lines holding a form feed, U+2028 or a non-UTF-8 byte",
+              rc == 1 and "REFUSE tools/x.py:1:" in out and "REFUSE tools/x.py:2:" in out)
         rc, out = cli("dev/audit/waves/w5/x.sh", plant)
         check("--check does not refuse a wave record, rc 0 (null control)", rc == 0 and "REFUSE" not in out)
         rc, out = cli("tools/x.py", "S = 1\n")
