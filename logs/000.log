@@ -1,24 +1,3 @@
-  ok   NULL CONTROL: the ordinary Saturday a week earlier never disagreed
-  ok   and the comparison is not vacuous — both rates occur in every cell
-
--- age seams across the DST transitions (#1299)
-  ok   a 2 h fold-night outage reads its true age, not the wall clock's
-  ok   and crosses the 90-minute stale floor a 2 h outage must cross
-  ok   weather staleness across the fold is the true 2 h
-  ok   spring gap: the plan age is the true 2 h, not 3 h of wall clock
-  ok   spring gap: weather staleness is the true 2 h
-  ok   NULL CONTROL: the plain night's ages were always true
-  ok   a backward clock step publishes 0 h staleness, not a negative age
-  ok   the plan age stays clamped at 0 after the same step
-  ok   a fold-night handover 2 h old is refused against a 60-min window
-  ok   NULL CONTROL: the plain-night 2 h handover is refused identically
-  ok   legionella hours_since reads true elapsed across the fold
-  ok   the pump walks the plan by TRUE elapsed steps across the fold
-  ok   and that agreement is the OFF the true index commands
-  ok   the fold-night outage stamped its last-good at the pre-fold instant
-  ok   a mode unreadable for a TRUE 3 h 20 min is expired, not held good
-  ok   NULL CONTROL: the plain night expires the same-age mode identically
-  ok   a defrost running the fold's true 2 h books 7200 s of duty
   ok   NULL CONTROL: the plain night books the same 7200 s
   ok   and a mixed naive/aware pair is still declined, not guessed
 
@@ -398,3 +377,24 @@ Process-solve worker unusable (ProcessWorkerUnavailable: probe: no worker); solv
   ok   #2257: the cap tile's steady pair is off the per-solve path: a coordinator's first rotation solves the two degree tiles and starts the cap tile's clock, and so does a rotation inside the clock, the cap tile standing; at the clock the slot solves its three again; a clock read behind the last turn is no age, so that turn is taken, and the next one a second later is not
   ok   the fuse advisor after the cap tile on the same record shares its live side: one measured solve and one held
   ok   #1753: the background callers' steady pairs leave the user's slot and cached answer alone
+  ok   #2257: each schedule ask (two tile degrees, six panel asks) reads strictly on its own side of 0, with the plan 0, 1 and 2 steps old and tomorrow 4 K milder
+  ok   and costs one solve: no held pair is solved for a schedule ask
+  ok   the zero ask reads exactly 0.0 at every age, on the pair (its targets are the live ones): identical inputs, not a cancellation
+  ok   a cap and a hot-water ask move no target and read the pair, the live side kept from the zero ask (one held solve each); the cap never reads a saving
+  ok   each schedule ask's figure is one figure across the plan's age: the three ages of an hour sit within 1.0 a month of one another
+  ok   a hundredth of a kelvin on the day comfort is a schedule ask: one solve, a figure above 0; an ask that moves no target (the weight) takes the pair
+  ok   #2257: reference_day's setpoints open with the ones the solve's own thermostat pass was handed and run a week of days, with and without hot water, from an optimizer that has solved nothing; its energy is finite, positive and the same when asked again
+  ok   no solve passes the reference a start: the optional argument stays None on every thermostat pass of both paths, so baseline_cost keeps its held start
+  ok   the day energy does not move with the measured house: three starts, one figure (the reference starts held, then where its own first pass ended)
+  ok   the energy is the second pass's, at the day's mean weather: one pass from the held start reads another number (the perturbation), a second from where it ended reads the week's own (no weekend temperatures: seven equal days), and every series of that weather is flat
+  ok   a horizon under a day prices no day: the energy is nan, the setpoints the horizon's own
+  ok   #2257: an outdoor series under a day prices no day although the prices cover one (the energy is nan, the setpoints the series' own length), and a two-day horizon prices one day of 96 steps, the one-day horizon's energy
+  ok   the horizon's weather, as every solve and reference_day read it: a short humidity series is padded with nan to the horizon and a long one cut to it, an all-nan one and none at all are None; free heat is padded with 0, and all-zero free heat is None
+  ok   #1795: the card's what-if on a house that is not away reads the hubs unbanded: economy's and an open window's widened floor are not in its price
+  ok   #2257: with weekend temperatures the day energy is the week's average day, one figure whichever weekday asks (to 1e-9: the seven days are summed in the order they come), above the same house's without them; the null, no weekend temperatures, is one figure too and every day of its week holds the first day's setpoints
+  ok   #2257: a weekend ask moves a setpoint on every weekday it is asked on, a Monday included, and its energy is one figure above the unasked week's: the branch and the figure read the week, never the day asked on
+  ok   the schedule figure, on numbers: the energy difference at the mean price, scaled from a day to the horizon, plus the outside spend, per month; an energy that is not finite gives no key
+  ok   #2257: the same energy difference once more at the plan's own average purchase price, under its own key; a price that is nan, zero or negative leaves the key None, and the mean-price figure is the same either way
+  ok   every schedule answer carries that second figure, on the ask's side of 0 and strictly smaller than the mean-price one on this sawtooth (the plan buys below the mean); an answer priced by the pair has no such key
+  ok   #2257: with the pump's maximum under the held demand the day energy ties across two schedules whose setpoints differ (the pump's maximum, all day)
+  ok   and the branch is taken on the setpoints, never the energies: the tie is a schedule ask, equal setpoints with unequal energies are not
