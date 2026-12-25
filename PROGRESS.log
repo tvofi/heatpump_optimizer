@@ -10,3 +10,4 @@
 1798205819 HB waits for done-ciproxy-d2-abl-leak
 1798205921 HB alive
 1798206015 CKPT DONE: ciproxy/d2-abl-leak published (exit 0, VERDICT: PASS) snapshot ae7d619d34a3
+1798206018 DONE finished: d2 abl leak published, exit 0
