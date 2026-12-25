@@ -32,3 +32,4 @@
 1798219626 CKPT selftest step round-metrics rc=0 snapshot fcd1675cf2b3
 1798219702 HB alive
 1798219711 HB waits for done-selftests
+1798219745 CKPT selftest step token-ledger rc=0 snapshot 5f202ffed095
