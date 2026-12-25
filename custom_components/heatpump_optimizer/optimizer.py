@@ -2185,6 +2185,13 @@ def _latest_charges(opt: HeatPumpOptimizer, h: _Horizon, limits: PlanLimits, dra
             if fits >= start:
                 legs[side, j] += min(max(_power_for(opt, h, j, lacks, *here), start), fits)
                 break
+            if j < k and start <= free and left[side, j + 1] > 0.0:  # a start brings more than fits: the step after it brings that much less
+                rise, then = float(head[j]) * start / fits, legs[:, j + 1]
+                less = _power_for(opt, h, j + 1, rise - lacks, float(tank[j + 1]), float(then[1]), float(then[0]))
+                if rise <= max(store.charge_max_temp, float(need[j])) - tank[j + 1] and less <= then[side] and float(then.sum()) - less >= least:
+                    legs[side, j] += start
+                    then[side] -= less
+                    break
         else:
             lost[k] = True
     return legs[0], legs[1]
