@@ -44,6 +44,11 @@
     "old": "        return False if self.commanded_power_kw > idle_kw else None",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return False if self.commanded_power_kw >= idle_kw else None`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/heat_curve.py:_write_persistent_target GUARD_OFF 487e1420": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "        if not await _saved_ahead(hass, entry, state, prior, still):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=3."
+  },
   "custom_components/heatpump_optimizer/heat_curve.py:write_displace GUARD_OFF cc34cb6d": {
     "killed_by": "tests/features_actuation.py",
     "old": "        if not (await off_restore.async_arm(hass, entry, config, CONSUMER) and still()):",
