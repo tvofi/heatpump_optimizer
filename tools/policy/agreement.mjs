@@ -485,7 +485,7 @@ const PAIRS = [
     async readers() {
       const out = py('governance_jobs')
       const gov = new Set(out.gov); const pin = new Set(out.pin)
-      return { 'governance_cost.py GOV': (j) => gov.has(j), "tests/entities.py _GOV_FILES (+ the 'briefs' null control)": (j) => pin.has(j) }
+      return { 'governance_cost.py GOV': (j) => gov.has(j), "tests/entities.py _GOV_FILES and _GOV_CI_JOBS (+ the 'briefs' null control)": (j) => pin.has(j) }
     },
   },
   {
