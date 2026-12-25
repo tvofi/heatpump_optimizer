@@ -194,6 +194,11 @@
     "old": "    return wall_clock(first[0]) != wall_clock(first[1]) and all(day[0] == first for day in days)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return wall_clock(first[0]) != wall_clock(first[1]) or all(day[0] == first for day in days)`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/room_history.py:separability GUARD_OFF 8260a30f": {
+    "killed_by": "tests/features_model.py",
+    "old": "    if (twin := _collinear(list(calls).index(name), list(calls), r)) is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/sensor.py:ScheduleStepsSensor.native_value RETURN_DEL f65daed3": {
     "killed_by": "tests/typing_ruler.py",
     "old": "        return plan_rows.horizon_of(self.coordinator.data).get(\"schedule_steps\", 0)",
