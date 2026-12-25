@@ -9,3 +9,4 @@
 1798218548 HB waits for done-ciproxy-tb15-clos-b
 1798218607 HB alive
 1798218820 HB waits for done-ciproxy-tb15-clos-b
+1798219121 CKPT RESULT published to ciproxy/tb15-clos-b: features.py rc=0, features_plan.py rc=0, VERDICT: PART-PASS snapshot aa9694378374
