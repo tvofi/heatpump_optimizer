@@ -975,6 +975,27 @@ _br_table("a house's losses are moved zone by zone against those stored, the gro
 _br_table("a house without groups saves none of their figures", _br_zl.saved_splits, ((_br_two, {}), {}))
 
 
+class _BdDevice:
+    """A device info that cannot be unpacked, as Home Assistant's own from 2027.12 on."""
+
+    def __init__(self, **own):
+        self.own = own
+
+
+def _bd_device(title):
+    """The name fields of a house's device."""
+    from heatpump_optimizer import coordinator, entity
+    house = SimpleNamespace(entry=SimpleNamespace(entry_id="e", title=title), integration_version="1")
+    with _BrSwap(coordinator, DeviceInfo=_BdDevice), _BrSwap(entity, DeviceInfo=_BdDevice):
+        own = coordinator.HeatPumpOptimizerCoordinator.device_info.fget(house).own
+    return own["name"], own.get("translation_key"), len(own)
+
+
+_br_table("a device is named by the entry's title, or in the user's language where that is the default, without unpacking a device info",
+          _bd_device, (("North House",), ("North House", None, 7)), (("Heat Pump Optimizer",), ("Heat Pump Optimizer", "heat_pump_optimizer", 8)),
+          ((None,), ("Heat Pump Optimizer", "heat_pump_optimizer", 8)))
+
+
 # Which zones an interval teaches.
 def _bd_open(outdoor=0.0, **more):
     zones = _br_zl.split_zones(more.pop("params", _bd_house), _br_probe)
