@@ -377,13 +377,14 @@ def step_legacy_two_zone(
     model: ThermalModel, state: ThermalState, heat_kw: tuple[float, float, float],
     air: tuple[float, float, float | None, tuple[float, float] | None], dt_hours: float, zone_loss_kw_k: tuple[float, float], valve_target: float | None = None,
     source: SourceStep | None = None, limits: tuple[float, float, float] | None = None, metered: bool = False,
+    space_flow: float = 1.0,
 ) -> ThermalState:
     """One explicit step of the two floors and their tanks, for a house that stores no zone groups.
 
     ``heat_kw`` is the pump's, the free hydronic and a combi store's net
     hot-water heat; ``air`` the outdoor temperature, the sun in W/m2, the hour of
     the internal gains and each floor's own room heat; ``zone_loss_kw_k`` the floors' weather-adjusted
-    losses. ``metered`` says a meter read the pump's heat. It books the step's
+    losses. ``metered`` says a meter read the pump's heat; ``space_flow`` is ``simulate_step``'s. It books the step's
     refusals and flows on ``model`` as ``simulate_step`` reads them. Every
     expression keeps its order: its floats are the two-zone goldens'.
     """
@@ -399,7 +400,7 @@ def step_legacy_two_zone(
     if throttled and buffer_exo_kw:
         thermal_power += buffer_exo_kw
 
-    area_ratio = p.upper_floor_area_ratio
+    area_ratio, emitter_factor = p.upper_floor_area_ratio, model._emitter_factor * space_flow
 
     T_upper = state.upper_floor_temperature
     T_lower = state.lower_floor_temperature
@@ -418,12 +419,12 @@ def step_legacy_two_zone(
         (q_rad_from_buf, q_floor_from_buf, wood_draw, q_wood_loss,
          C_w) = valve_two_zone_delivery(
             p, state, thermal_power, ext, q_buf_loss, flow_set, dt_hours, two_tank,
-            emitter_factor=model._emitter_factor, c_buf=C_buf,
+            emitter_factor=emitter_factor, c_buf=C_buf,
         )
         if source is not None:
             q_rad_from_buf, q_floor_from_buf, src_rad, src_floor = lift_delivery(
                 p, state, (q_rad_from_buf, q_floor_from_buf), thermal_power, q_buf_loss,
-                flow_set, dt_hours, source, emitter_factor=model._emitter_factor)
+                flow_set, dt_hours, source, emitter_factor=emitter_factor)
         model._step_emitter_kwh += (q_rad_from_buf + q_floor_from_buf + src_rad + src_floor) * dt_hours
     else:
         q_rad_from_buf = rad_fraction * thermal_power
