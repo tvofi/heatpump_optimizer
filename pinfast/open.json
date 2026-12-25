@@ -12,6 +12,7 @@
     "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
     "tests/debug_collect.py",
+    "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
@@ -39,7 +40,6 @@
     "tests/class_ratchet.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/env_drift.py",
     "tests/harness_headers.py",
     "tests/structure.py",
     "tests/typing_ruler.py"
