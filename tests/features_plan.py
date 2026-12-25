@@ -10742,8 +10742,9 @@ R.check("a plan the serving arm already made runs only the arm that solves again
         and _cbs_arm(True, 0.0, (0.0, 0.0), True) == ("first", 0, []))
 
 
-def _cbs_exchange(misses, runs, short=(0.0, 0.0)):
-    """``_combi_flux_exchange`` on stub builds, plan k all k's, ``misses[k]`` its priced miss: the plan taken, its state."""
+def _cbs_exchange(misses, runs, short=(0.0, 0.0), rounds=3):
+    """``_combi_flux_exchange`` on stub builds, plan k all k's and its bill k, ``misses[k]`` its priced miss: the plan taken, its
+    state, the builds made."""
     from unittest import mock
 
     zero, built = np.zeros(4), []
@@ -10757,12 +10758,12 @@ def _cbs_exchange(misses, runs, short=(0.0, 0.0)):
         built.append(1)
         return SimpleNamespace(schedule=np.full(4, float(len(built)))), f"req {len(built)}"
     with mock.patch.multiple(
-            _dsp_om, _dhw_build=build, known_build=lambda make, *a, **k: make(*a, **k), _COMBI_EXCHANGE_ROUNDS=3, _combi_dhw_exo=lambda *a, **k: zero, _with_buffer_exo=lambda w, *a: w,
+            _dsp_om, _dhw_build=build, known_build=lambda make, *a, **k: make(*a, **k), _COMBI_EXCHANGE_ROUNDS=rounds, _combi_dhw_exo=lambda *a, **k: zero, _with_buffer_exo=lambda w, *a: w,
             combi_space_net_kw=lambda *a: zero, WeatherSeries=mock.MagicMock(), DhwPlanner=lambda *a: planner,
             _walked_breach=lambda o, h, d, sp, plan, req: misses[int(plan[0])]), \
             mock.patch.object(_dsp_om.heat_energy, "combi_dhw_fraction", lambda *a: len(built) + 1):
-        got = _dsp_om._combi_flux_exchange(opt, mock.MagicMock(dt=0.25), planner, zero, zero.copy(), zero, 5.0)
-    return int(got[0]), opt._dhw_requirement, opt._combi_dhw_fraction
+        got = _dsp_om._combi_flux_exchange(opt, mock.MagicMock(dt=0.25, prices=np.ones(8)), planner, zero, zero.copy(), zero, 5.0)
+    return int(got[0]), opt._dhw_requirement, opt._combi_dhw_fraction, len(built)
 
 
 _cbs_px, _cbs_tk = np.array([1.0, -2.0]), np.array([99.0, 49.0, 49.98, 51.0])
@@ -10771,10 +10772,16 @@ R.check("the space solve's shortfall is every kelvin under the requirement at th
         and _dsp_om._store_short(np.full(3, 50.0), np.array([_cbs_tk, _cbs_tk + 2.0]), _cbs_px).tolist()
         == [_dsp_om._store_short(np.full(3, 50.0), _cbs_tk, _cbs_px), 0.0]
         and _dsp_om._store_short(None, _cbs_tk, _cbs_px) is None)
-_cbs_ex = [_cbs_exchange(m, None) for m in ((9.0, 5.0, 1.0, 3.0), (0.0, 5.0, 1.0, 3.0), (2.0, 2.0, 2.0, 2.0))]
+_cbs_ex = [_cbs_exchange(m, None) for m in ((9.0, 5.0, 1.0, 3.0), (0.0, 5.0, 1.0, 3.0), (9.0, 2.0, 2.0, 0.0), (9.0, 7.0, 4.0, 3.0))]
 _cbs_cm = [_cbs_exchange((9.0, 5.0, 1.0, 3.0, c), "runs", g)[0] for c, g in ((1.0, (0.0, 0.0)), (1.5, (0.0, 0.0)), (1.0, (0.06, 0.0)))]
-R.check("the flux exchange takes the round that misses least, the entry plan among them and the latest on a tie, with its state; the committed plan ships only where it misses no more and holds the slack",
-        _cbs_ex == [(2, "req 2", 2), (0, "req 0", 0), (3, "req 3", 3)] and _cbs_cm == [4, 2, 2], repr((_cbs_ex, _cbs_cm)))
+R.check("the flux exchange takes the round whose miss and bill together are lowest, the entry plan among them and the earliest on a tie, with its state; the committed plan ships, at any bill, only where it misses no more and holds the slack",
+        _cbs_ex == [(2, "req 2", 2, 3), (0, "req 0", 0, 3), (1, "req 1", 1, 3), (2, "req 2", 2, 3)] and _cbs_cm == [4, 2, 2], repr((_cbs_ex, _cbs_cm)))
+_cbs_priced = lambda *totals: _cbs_exchange([t - k for k, t in enumerate(totals)], None, rounds=8)[::3]
+_cbs_end = [_cbs_priced(*t) for t in (
+    (90.0, 95.0, 95.0, 40.0, 40.01, 40.0, 10.0, 10.0, 10.0), (90.0, 80.0, 70.0, 60.0, 50.0, 40.0, 30.0, 20.0, 10.0),
+    (90.0, 40.0, 39.98, 39.96, 39.94, 39.92, 39.90, 39.88, 39.86))]
+R.check("the flux exchange ends once a plan's miss and bill have moved twice running by no more than 0.3 % of its bill, past a round that rose and past one still round; null: a price that keeps falling, by much or by over that share of a small bill, runs on",
+        _cbs_end == [(3, 5), (8, 8), (8, 8)], repr(_cbs_end))
 _cbs_two = SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(several_zones=True)), _breach_width_k=0.0)
 _cbs_seen, _cbs_run = [], _dsp_om._lbfgsb_run
 _dsp_om._lbfgsb_run = lambda f, g, x, b, a, m: (_cbs_seen.append((f, g, b, a, m, _cbs_two._breach_width_k)), SimpleNamespace(x=x + 1.0))[1]
