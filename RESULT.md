@@ -8,3 +8,4 @@ A row per cell, pushed as the cell ends. rc 124 = timed out at 900 s; a memory e
 
 Rows (metric | tree | ablate | rc | wall | peak RSS | value, or the last line of the error):
 
+- **structure** | tree=null | ablate=unset | rc=0 | wall=64s | peak_rss=360MB | {"_inlined_bases": 0, "duplication_copies": 4, "coordinator_multiassigned_attrs": 96, "coordinator_private_reach": 2, "import_cycle_modules": 0, "dead_members": 0}
