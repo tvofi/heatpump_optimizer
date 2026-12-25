@@ -4,7 +4,9 @@
    "site": "custom_components/heatpump_optimizer/switch.py:95 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/switch.py:OptimizerEnableSwitch.extra_state_attributes GUARD_OFF ce3645d2",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/finite_boundary.py"
+   ],
    "crash": {
     "tests/entities.py": "KeyError: 'mode'"
    },
@@ -23,7 +25,6 @@
     "tests/features.py",
     "tests/features_model.py",
     "tests/features_surface.py",
-    "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/structure.py",
     "tests/typing_ruler.py"

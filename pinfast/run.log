@@ -47,3 +47,4 @@
 02:40:13 KILLED custom_components/heatpump_optimizer/climate.py:185 RETURN_DEL by tests/entities.py (1733s): preset_mode reports a real preset unchanged; preset_mode falls back to auto with no coordinator data; every entity action publishes its own result at once, whil
 02:40:13 crash only custom_components/heatpump_optimizer/switch.py:95 GUARD_OFF under tests/entities.py: KeyError: 'mode'
 02:41:18 KILLED custom_components/heatpump_optimizer/switch.py:100 RETURN_DEL by tests/entities.py (1752s): and its extra attributes degrade to empty rather than raising
+02:43:31 harmless comment under tests/typing_ruler.py: LIVES 29s
