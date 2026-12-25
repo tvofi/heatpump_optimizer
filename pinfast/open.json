@@ -7,7 +7,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -22,7 +24,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -50,7 +51,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -65,7 +68,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -93,7 +95,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -108,7 +112,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -136,7 +139,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -151,50 +156,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/features_surface.py",
-    "tests/finite_boundary.py",
-    "tests/guard_pins.py",
-    "tests/harness_headers.py",
-    "tests/manual_plan.py",
-    "tests/plan_view.py",
-    "tests/solar_alignment.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py",
-    "tests/wood_advisor.py"
-   ]
-  },
-  {
-   "site": "custom_components/heatpump_optimizer/disinfection.py:93 BOOLOP",
-   "anchor": "custom_components/heatpump_optimizer/disinfection.py:_entity_ids BOOLOP 4d48ba12",
-   "new": "return [e for e in stored if isinstance(e, str) or e] if isinstance(stored, list) else current",
-   "passed": [],
-   "crash": {},
-   "timed_out": [],
-   "cannot_judge": [],
-   "why": "",
-   "table_says": "undecided",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
-    "tests/cycle_lane.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -222,7 +183,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -237,93 +200,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/features_surface.py",
-    "tests/finite_boundary.py",
-    "tests/guard_pins.py",
-    "tests/harness_headers.py",
-    "tests/manual_plan.py",
-    "tests/plan_view.py",
-    "tests/solar_alignment.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py",
-    "tests/wood_advisor.py"
-   ]
-  },
-  {
-   "site": "custom_components/heatpump_optimizer/disinfection.py:261 BOOLOP",
-   "anchor": "custom_components/heatpump_optimizer/disinfection.py:DisinfectionSwitch.recover BOOLOP d4f36218",
-   "new": "if self._readings[entity_id][0] or entity_id not in self.owned:",
-   "passed": [],
-   "crash": {},
-   "timed_out": [],
-   "cannot_judge": [],
-   "why": "",
-   "table_says": "undecided",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
-    "tests/cycle_lane.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/entities.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/features_surface.py",
-    "tests/finite_boundary.py",
-    "tests/guard_pins.py",
-    "tests/harness_headers.py",
-    "tests/manual_plan.py",
-    "tests/plan_view.py",
-    "tests/solar_alignment.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py",
-    "tests/wood_advisor.py"
-   ]
-  },
-  {
-   "site": "custom_components/heatpump_optimizer/disinfection.py:261 GUARD_OFF",
-   "anchor": "custom_components/heatpump_optimizer/disinfection.py:DisinfectionSwitch.recover GUARD_OFF d4f36218",
-   "new": "if False:",
-   "passed": [],
-   "crash": {},
-   "timed_out": [],
-   "cannot_judge": [],
-   "why": "",
-   "table_says": "undecided",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
-    "tests/cycle_lane.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -351,7 +227,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -368,7 +246,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -400,7 +277,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -417,7 +296,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -449,7 +327,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -466,7 +346,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -498,7 +377,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -513,7 +394,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -541,7 +421,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -556,7 +438,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -584,7 +465,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -599,7 +482,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -627,7 +509,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -642,7 +526,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -670,7 +553,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -685,7 +570,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -713,7 +597,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -728,7 +614,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -756,7 +641,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -771,7 +658,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -799,7 +685,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -814,7 +702,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -842,7 +729,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -857,7 +746,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -885,7 +773,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -900,7 +790,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -928,7 +817,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -943,7 +834,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -971,7 +861,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -986,7 +878,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1014,7 +905,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1029,7 +922,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1057,7 +949,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1072,7 +966,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1100,7 +993,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1115,7 +1010,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1143,7 +1037,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1160,7 +1056,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1191,7 +1086,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1208,7 +1105,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1239,7 +1135,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1256,7 +1154,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1287,7 +1184,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1304,7 +1203,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1335,7 +1233,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1352,7 +1252,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1383,7 +1282,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1400,7 +1301,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1431,7 +1331,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1446,7 +1348,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1474,7 +1375,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1489,7 +1392,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1517,7 +1419,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1532,7 +1436,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1560,7 +1463,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1575,50 +1480,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/features_surface.py",
-    "tests/finite_boundary.py",
-    "tests/guard_pins.py",
-    "tests/harness_headers.py",
-    "tests/manual_plan.py",
-    "tests/plan_view.py",
-    "tests/solar_alignment.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py",
-    "tests/wood_advisor.py"
-   ]
-  },
-  {
-   "site": "custom_components/heatpump_optimizer/legionella.py:548 GUARD_OFF",
-   "anchor": "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard._drive_switch GUARD_OFF 3f0d0687",
-   "new": "if False:",
-   "passed": [],
-   "crash": {},
-   "timed_out": [],
-   "cannot_judge": [],
-   "why": "",
-   "table_says": "undecided",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
-    "tests/cycle_lane.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1646,7 +1507,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1661,7 +1524,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1689,7 +1551,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1704,7 +1568,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1732,7 +1595,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1747,7 +1612,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1775,7 +1639,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1790,50 +1656,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/features_surface.py",
-    "tests/finite_boundary.py",
-    "tests/guard_pins.py",
-    "tests/harness_headers.py",
-    "tests/manual_plan.py",
-    "tests/plan_view.py",
-    "tests/solar_alignment.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py",
-    "tests/wood_advisor.py"
-   ]
-  },
-  {
-   "site": "custom_components/heatpump_optimizer/off_restore.py:462 BOOLOP",
-   "anchor": "custom_components/heatpump_optimizer/off_restore.py:_restore_baseline BOOLOP c40c9780",
-   "new": "if landed or restored is not None:",
-   "passed": [],
-   "crash": {},
-   "timed_out": [],
-   "cannot_judge": [],
-   "why": "",
-   "table_says": "undecided",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
-    "tests/cycle_lane.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1861,7 +1683,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1876,7 +1700,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1904,7 +1727,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1919,7 +1744,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1947,7 +1771,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1962,7 +1788,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1990,7 +1815,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -2005,7 +1832,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -2033,7 +1859,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -2048,7 +1876,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -2076,7 +1903,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -2091,7 +1920,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -2119,7 +1947,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -2134,7 +1964,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -2162,7 +1991,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -2177,7 +2008,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -2205,7 +2035,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -2220,7 +2052,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -2248,7 +2079,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -2263,7 +2096,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -2291,7 +2123,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -2306,7 +2140,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -2334,7 +2167,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -2349,7 +2184,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -2377,7 +2211,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -2392,7 +2228,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -2421,7 +2256,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -2436,7 +2273,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -2464,7 +2300,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -2479,7 +2317,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -2507,7 +2344,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -2522,7 +2361,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -2550,7 +2388,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -2565,7 +2405,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -2593,7 +2432,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -2608,7 +2449,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -2636,7 +2476,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -2653,7 +2495,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -2684,7 +2525,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -2701,7 +2544,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
