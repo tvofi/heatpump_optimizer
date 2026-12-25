@@ -7,8 +7,8 @@ state=partial
 written=0
 survivors=0
 
-0 site(s): 0 killed, 0 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 16 min on 4 workers.
+0 site(s): 0 killed, 0 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 20 min on 4 workers.
 
 
-still running: base tests/features.py for 15 min; null tests/features.py for 15 min; base tests/features_plan.py for 15 min; null tests/features_plan.py for 15 min
+still running: base tests/features.py for 19 min; null tests/features.py for 19 min; base tests/boost_drift_replay.py for 3 min; null tests/boost_drift_replay.py for 3 min
 VERDICT: INCOMPLETE
