@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_learning.py:DhwProfileLearner.pattern_for CMP_BOUND 9d847e0f",
+  "old": "        if w <= 0.0:",
+  "reason": "Equivalent (CMP_BOUND). At w == 0 the blend is the pooled profile, and normalize_profile returns its own output unchanged. Every writer of hourly_profile stores such an output.",
+  "verdict": "equivalent"
+}

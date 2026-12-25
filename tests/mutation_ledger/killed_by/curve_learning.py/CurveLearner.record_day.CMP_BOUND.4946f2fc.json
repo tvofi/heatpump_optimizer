@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/curve_learning.py:CurveLearner.record_day CMP_BOUND 4946f2fc",
+  "killed_by": "tests/features_model.py",
+  "old": "        if worst_margin_c <= 0.0:",
+  "reason": "1 of 1 mutants under this anchor turned a check of the ledgered-survivors span red, the script run from its first line through that span: `a day that touched the floor exactly gives the whole bias back; null: 0.1 K above it keeps it`."
+}

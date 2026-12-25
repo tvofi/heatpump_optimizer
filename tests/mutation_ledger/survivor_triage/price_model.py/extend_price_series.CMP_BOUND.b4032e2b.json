@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/price_model.py:extend_price_series CMP_BOUND b4032e2b",
+  "old": "    if known_count >= n_steps:",
+  "reason": "Equivalent (CMP_BOUND). known is cut to n_steps, so the arms differ only when the counts are equal. There the loop that extends runs zero times and the last return gives the same three arrays.",
+  "verdict": "equivalent"
+}

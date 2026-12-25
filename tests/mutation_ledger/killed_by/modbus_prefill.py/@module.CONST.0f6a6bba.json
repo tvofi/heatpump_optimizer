@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/modbus_prefill.py:<module> CONST 0f6a6bba",
+  "killed_by": "tests/features_surface.py",
+  "old": "_DAY_BITS = 0b11111110",
+  "reason": "The operator doubles the literal's leading digits and leaves a SyntaxError, so any script importing the module goes red. The span's day-bitmap check pins what the constant means."
+}

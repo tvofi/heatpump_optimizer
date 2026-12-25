@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/wood_fuel.py:detected_wood_slots GUARD_OFF df0ba9d0",
+  "old": "    if not timestamps:",
+  "reason": "Equivalent (GUARD_OFF). With no timestamps the loop runs zero times and no run is open, so the same empty list is returned.",
+  "verdict": "equivalent"
+}

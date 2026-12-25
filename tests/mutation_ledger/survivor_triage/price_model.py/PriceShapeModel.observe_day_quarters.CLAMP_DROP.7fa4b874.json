@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/price_model.py:PriceShapeModel.observe_day_quarters CLAMP_DROP 7fa4b874",
+  "old": "        updated = updated / np.maximum(updated.mean(axis=1, keepdims=True), 1e-6)",
+  "reason": "Equivalent (CLAMP_DROP). Every factor is at least QUARTER_ALPHA x QUARTER_FACTOR_MIN = 0.03, as the observation is clipped at QUARTER_FACTOR_MIN and a stored factor is positive (_in_domain). The mean is never near the 1e-6 floor.",
+  "verdict": "equivalent"
+}

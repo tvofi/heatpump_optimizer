@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/comfort_learning.py:ComfortLearner.record_quiet_period CMP_BOUND 941112a9",
+  "killed_by": "tests/features_model.py",
+  "old": "        if temperature_span > comfort_band * FLAT_PROFILE_BAND_FRACTION:",
+  "reason": "1 of 1 mutants under this anchor turned a check of the ledgered-survivors span red, the script run from its first line through that span: `a quiet day counts up to a quarter of the band; past it, without a band or without a day nothing moves; ten days count as seven`."
+}

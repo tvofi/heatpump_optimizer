@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/mixing_valve.py:recommend_target CLAMP_DROP 93db1a1e",
+  "old": "    band = max(comfort_max - comfort_min, 0.0)",
+  "reason": "Equivalent (CLAMP_DROP). band is read only by band < 1.0, which a negative band and a band of 0 both pass.",
+  "verdict": "equivalent"
+}
