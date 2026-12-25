@@ -1304,7 +1304,8 @@
     "rca": [
       "BULK-2-I2",
       "R9-RCA-stress-recording",
-      "R10-RCA-INERT-CLOSURE-RECORDING"
+      "R10-RCA-INERT-CLOSURE-RECORDING",
+      "R11-RCA-CLASS-I2"
     ],
     "rules": [
       "dev/governance/rules/ci-autofix.md",
@@ -4802,6 +4803,22 @@
       "in_tree_home": "dev/audit/rca/R10-RCA-BODY-CHECK-PARITY.md",
       "doc": [
         "dev/audit/rca/R10-RCA-BODY-CHECK-PARITY.md"
+      ]
+    },
+    "R11-RCA-CLASS-I2": {
+      "class": "I2",
+      "level": "class",
+      "subject": "R11-RCA-CLASS-I2",
+      "trigger": "barriered class instance (I2); five instances in round 11 (#3761)",
+      "date": "2026-12-25",
+      "status": "landed",
+      "parts_missing": [],
+      "process_state": "(c) the class barrier records the gate's closures and did its work; the strip's keep set and the plant's target are scopes of the same shape that no recorder reads",
+      "countermeasure": "built: both scopes are derived from their reader, and tools/audit/classes/i2_scope_divergence.py holds the seams at 0 in class_ratchet.json; refused: a barrier for over-scope (D3-s2-01), as in RCA-BULK-2.md",
+      "landed": "#4870",
+      "in_tree_home": "dev/audit/rca/R11-RCA-CLASS-I2.md",
+      "doc": [
+        "dev/audit/rca/R11-RCA-CLASS-I2.md"
       ]
     },
     "R10-RCA-INERT-CLOSURE-RECORDING": {
