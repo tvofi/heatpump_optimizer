@@ -43038,12 +43038,12 @@ _ET_NOT_DRIVEN_HERE = set((
     "assistant_ai_task_unavailable assistant_ai_task_failed block_length_needs_all boost_all_needs_block "
     "boost_invalid_duration boost_no_hot_water debug_collect_inactive process_worker_timeout "
     "tibber_fetch_failed_network tibber_fetch_failed_no_homes "
-    # features_surface.py
+    # features_surface.py, config_flow_steps.py
     "apply_topology_exchanger_tank apply_topology_plumbing_layout quiet_windows_overlap_silent "
     "manual_plan_expiry_not_future manual_plan_invalid_datetime manual_plan_invalid_slot manual_plan_slots_overlap "
-    "manual_plan_slot_beyond_window set_thermal_params_no_hot_water simulate_plan_failed windows_empty_range "
-    "simulate_plan_invalid_wood_slots simulate_plan_wood_fuel_not_ready windows_invalid_minute windows_invalid_range "
-    "windows_invalid_time windows_selector_without_range "
+    "manual_plan_slot_beyond_window set_thermal_params_no_hot_water simulate_plan_failed windows_empty_range restore_learned_snapshot_undo_refused "
+    "simulate_plan_invalid_wood_slots simulate_plan_wood_fuel_not_ready windows_invalid_minute windows_invalid_range run_optimization_refresh_failed run_optimization_sign_in_refused "
+    "windows_invalid_time windows_selector_without_range assign_entity_shared assign_entity_duplicate manual_plan_no_hot_water "
     # this file
     "diagnose_interval_failed factory_reset_not_applied process_worker_unusable restore_learned_snapshot_no_refit "
     "restore_learned_snapshot_no_snapshot run_optimization_no_prices run_optimization_solve_failed "
