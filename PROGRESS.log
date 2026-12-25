@@ -1,3 +1,4 @@
 1798164557 INIT r12-ciproxy-pinfast-c-5ea352d5-f2
 1798164561 CKPT pinfast shard 2/7 finished, VERDICT INCOMPLETE expected; result ref ciproxy/pinfast-c-5ea352d5-f2 at 8017d877 snapshot 8bbc02563b83
 1798164566 DONE DONE ciproxy/pinfast-c-5ea352d5-f2 at 8017d877: VERDICT INCOMPLETE (rest left for second box); 15 pinned, 1 OPEN
+1798164574 DONE finished
