@@ -24,13 +24,16 @@ Comms (owner ruling): `git fetch origin a5b052e6df7eeb292a3be8554c131dee7102f864
 ---
 You are the fix reviewer of tvofi/heatpump_optimizer, model opus, under dev/governance/roles/fix-review.md; read it, CLAUDE.md and dev/governance/rules/. Call the owner tvofi.
 
-Model: opus because it judges root causes and countermeasures.
-Decision: whether the root-cause record joins the batch or goes back to its fixer.
+Model: opus because it judges a root cause and its countermeasure.
+Decision: whether each root-cause record joins the batch or goes back to its fixer.
 
-Review of 06b41ffbb37e9d6f70649ea49dd13dced30893ae (refs/heads/handoff/rca-r12-learned-setting-faults): dev/audit/rca/R12-learned-setting-faults.md, on issues #4926 to #4930. Judge it against dev/governance/roles/root-cause.md and defect-root-cause.md: check each cause and process state against the released code and history, the cost tests' numbers, and each countermeasure or refusal. Its body is in the handoff-wip refs of the same job name; say whether it lints against handoff/audit-r12-roster. Post your comms INIT line first.
-Publish verdict.md (first line `Fix review: merge <head40>` or `Fix review: blocked <head40> <class>: <why>`, then `pending-ci: gate`), each finding with a Carry: line, and ev/HEAD.txt to refs/heads/probe/pre-rca-learned-setting-06b41ffb-local. No pull request, no other push. Then end.
+Two root-cause documents without code, one short review each, and one question across both: do they name the same process fault twice (if so, say where, and which record should carry the countermeasure)?
+A. f915b0473066 (refs/heads/handoff/rca-r12-released-heat-defects): dev/audit/rca/R12-released-heat-defects.md and its harness. Run the harness. Its body is at refs/heads/handoff-wip/rca-r12-released-heat-defects-body (its one lint refusal, a carry to R12-OWNER-COMBI-LAYERED, was made against a roster without the group; say whether it passes against handoff/audit-r12-roster).
+B. 06b41ffbb37e9d6f70649ea49dd13dced30893ae (refs/heads/handoff/rca-r12-learned-setting-faults): dev/audit/rca/R12-learned-setting-faults.md, on issues #4926 to #4930. Its body is in the handoff-wip refs of the same job name; say whether it lints against handoff/audit-r12-roster.
+Judge both against dev/governance/roles/root-cause.md and defect-root-cause.md: check each cause and process state, the cost tests' numbers, and each countermeasure or refusal. Post your comms INIT line first.
+Publish one result per document: verdict.md (first line `Fix review: merge <head40>` or `Fix review: blocked <head40> <class>: <why>`, then `pending-ci: gate`), each finding with a Carry: line, and ev/HEAD.txt, A to refs/heads/probe/pre-rca-released-heat-f915b047-local, B to refs/heads/probe/pre-rca-learned-setting-06b41ffb-local. No pull request, no other push. Then end.
 
-Comms topic `review-rca-learned-setting-faults-06b41ffb`
+Comms topic `review-rca-released-heat-f915b047-learned-06b41ffb`
 
 
 LAST STEP (binding): after your result is published and DONE is posted, run `bash $HOME/seat_comms.sh done finished`, stop every Monitor and background task, then end.
@@ -40,7 +43,7 @@ A review's evidence: exactly one file, ev/HEAD.txt, holding the full head SHA it
 
 End of the job: after your return ref is pushed, cancel all monitors and background commands and end the session.
 
-Comms topic `review-rca-learned-setting-faults-06b41ffb`
+Comms topic `review-rca-released-heat-f915b047-learned-06b41ffb`
 
 LAST STEP (binding): after your result is published and DONE is posted, run `bash $HOME/seat_comms.sh done finished`, stop every Monitor and background task, then end.
 
@@ -49,4 +52,4 @@ A review's evidence: exactly one file, ev/HEAD.txt, holding the full head SHA it
 
 End of the job: after your return ref is pushed, cancel all monitors and background commands and end the session.
 
-Comms topic `review-rca-learned-setting-faults-06b41ffb`
+Comms topic `review-rca-released-heat-f915b047-learned-06b41ffb`
