@@ -1,0 +1,10 @@
+head 29a60acb297eeab47b289c7eac683be2f0932d3f, measured at 4b13bf22f20c69b6a26af769135273dd5ccc2a16 against main 88b4b39842505cf7c2b084d1c38ee3a5de9623ee
+ciproxy/job-d12-d1-other-4b13bf22: 52 rows, 208 solves, SAME
+ciproxy/job-d12-d1-bits-4b13bf22-again: 51 rows, 204 solves, SAME
+ciproxy/job-d12-d1-config-bits-4b13bf22: 18 rows, 72 solves, SAME
+ciproxy/job-d12-d1-config-cold-4b13bf22-p0, -p1: 12 of 12 cold houses, all figures but time equal
+read: git diff 4b13bf22 c2353cc2 (program and tests), git diff c2353cc2 80279241 (records), git show --remerge-diff d0608f6a
+budgets, main 638ef80f to head: class_excess_loc 15622 -> 15602, duplication_copies 2 -> 1, in_function_copies 4 -> 2, inherited_excess_loc 811 -> 768,
+  max_class_loc 6860 -> 6823, module_excess_loc 20242 -> 20075, seam_cut_total 404 -> 402, features.py line cap 106168 -> 106159
+card_browser on dbbb65dd: ciproxy/batchd1on4920-dbbb65dd-checks stopped at line 63 without a result; ciproxy/batchd1on4920-dbbb65dd-browser had no browser installed
+delta d0608f6a..29a60acb: dev/audit/config/scopes.json, 2 lines added, 1 removed
