@@ -242,7 +242,7 @@ from .fabric_learning import (
 )
 from . import circulation, issued_forecasts, zone_learning
 from .zone_learning import LOWER
-from . import cop_law
+from . import cop_law, cycle_draw
 from . import driving_grade
 from . import battery as battery_view
 from . import comfort_band
@@ -1156,7 +1156,7 @@ async def _closed_carrying_lower_zone(coord: Any) -> FabricInterval | None:
 
 
 def _space_interval(coord: Any, opening: Any, opened_at: datetime | None, planned: bool = False) -> FabricInterval | None:
-    """The time since ``opening`` on the space circuit's metered draw, or, ``planned``, on the commanded one where no reading is usable.
+    """The time since ``opening`` on the space circuit's mean metered draw, or, ``planned``, on the commanded one where no reading is usable.
 
     ``None`` without either, and past the learners' sample window.
     """
@@ -1164,7 +1164,7 @@ def _space_interval(coord: Any, opening: Any, opened_at: datetime | None, planne
     dt_h = 0.0 if opened_at is None else utc_elapsed_seconds(now, opened_at) / 3600.0
     split = heat_energy.meter_of(coord).slab_space_split(coord._commanded_split(), signals.space_heat, signals.mode_observed, _ctx_of(coord)._thermal_params.dhw_store.capacity_kwh_per_c)
     kw = draw_range.space_draw_kw(
-        coord._accuracy.draw, coord._measured_power, (split.space, split.dhw),
+        coord._accuracy.draw, cycle_draw.mean_kw(coord, coord._measured_power), (split.space, split.dhw),
         shared=coord._immersion_active or signals.electric_heat.resistive_heat, space_served=split.served)
     kw = split.space * split.served if kw is None and planned else kw
     if kw is None or opening is None or opened_at is None or not 0.0 < dt_h <= _longest_h(coord):
@@ -3395,6 +3395,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             on_unload(self._release_failed_setup)
         # Part D: the running signal is heard from construction to release, in
         # every duty mode, by the start counter ``_init_grid`` subscribed.
+        cycle_draw.attach(self, hass, config)
         running_signal.attach(running_signal.signal_for(self), *running_signal.source(hass, config, lambda: draw_range.meter_on_kw(self._accuracy.draw, self._ctx._thermal_params), lambda kw: (
             self._immersion_active or immersion_over(kw, self._ctx._thermal_params, self._commanded_power()))))
 
@@ -3446,6 +3447,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         self._entry_released = True
         running_signal.detach(running_signal.signal_for(self))
+        cycle_draw.detach(self)
         pump_signals.detach_booster(self.entry)
         # #1755 r1: a released entry drops its worker-fallback latch, so a removed
         # entry cannot hold the shared repair issue or leak a key after it is gone.
@@ -4612,7 +4614,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # the COP fold: a large total gap is tracking, not measurement, so
         # the interval carries no usable split (v4.0.5 review).
         commanded_total = draw_range.inside_approach(self._accuracy.draw) or commanded_space + dhw_share  # inside a run's learned approach, the expected draw
-        drawn = element.split_draw(float(self._measured_power), commanded_total)
+        drawn = element.split_draw(cast(float, cycle_draw.mean_kw(self, self._measured_power)), commanded_total)
         if drawn is None or abs(drawn[0] - commanded_total) / max(commanded_total, 0.5) > COP_TRACKING_ERROR_GATE:
             return None
         # The replay multiplies by the pump's COP; an element's kilowatts come at 1.
@@ -5916,6 +5918,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # Measured electrical draw. Optional, and everything downstream has to
         # degrade cleanly without it, because most installs will not have one.
         self._measured_power = reader.read_power_kw(CONF_POWER_ENTITY).ok_value
+        cycle_draw.draw_of(self).close(dt_util.now(), self._measured_power)
         self._measured_house_power = reader.read_power_kw(CONF_HOUSE_POWER_ENTITY).ok_value
         # #11: draw beyond what the compressor can pull means the immersion
         # element is running — a different appliance wearing the pump's meter.
@@ -8993,26 +8996,19 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             if pairs_interval(elapsed, _longest_h(self, PAIR_MAX_H)):
                 parts = interval_parts(pending, elapsed, _price_reads(self))  # None: no price covered it (#2229)
                 price = interval_paid_price(pending, parts, pending.get("power") or 0.0)
-                paid = interval_paid_price(pending, parts, self._measured_power or 0.0)
+                drawn = cycle_draw.mean_kw(self, self._measured_power)  # the interval's, not the instant's
+                paid = interval_paid_price(pending, parts, drawn or 0.0)
                 sample = AccuracySample(
                     when=now,
                     predicted_power_kw=pending.get("power"),
-                    actual_power_kw=self._measured_power,
+                    actual_power_kw=drawn,
                     predicted_temp=pending.get("predicted_temp"),
                     actual_temp=actual_now,
                     # #1935: the tag a post-drift recommendation excludes
                     # override rows by, rather than guessing at windows.
                     boost_space=boost.interval_boosted(pending, self),
-                    predicted_cost=(
-                        (pending.get("power") or 0.0) * elapsed * price
-                        if price is not None
-                        else None
-                    ),
-                    actual_cost=(
-                        self._measured_power * elapsed * paid
-                        if self._measured_power is not None and paid is not None
-                        else None
-                    ),
+                    predicted_cost=None if price is None else (pending.get("power") or 0.0) * elapsed * price,
+                    actual_cost=None if drawn is None or paid is None else drawn * elapsed * paid,
                     outdoor_temp=pending.get("outdoor"),
                     humidity=pending.get("humidity"),
                     solar_radiation=pending.get("solar"),  # #2223, refit's gate

@@ -101275,7 +101275,7 @@ _sce_both.at(_SCE_T0 + timedelta(minutes=12))
 R.check(
     "with both a frequency sensor and a meter, the frequency is the source: the meter's rise "
     "counts nothing, the frequency's counts one",
-    [ids for ids, _a in _sce_both.c.hass.state_listeners] == [["sensor.freq"]]
+    [ids for ids, a in _sce_both.c.hass.state_listeners if "running_signal" in a.__module__] == [["sensor.freq"]]
     and (_sce_both_meter_only, _sce_both.counter.lifetime) == (0, 1),
     f"{_sce_both_meter_only} {_sce_both.counter.lifetime}",
 )
