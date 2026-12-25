@@ -4,10 +4,10 @@ head=5ea352d5243b89cec7eb167b090b9b2e8453c80e
 main=459a8346896673f7eb0c73476d1fce1da76ff1b0
 shard=1/4
 state=partial
-written=33
+written=34
 survivors=0
 
-48 site(s): 36 killed, 11 open, 0 crash only, 0 timed out, 1 skipped, 0 survived every driver. 74 min on 4 workers.
+48 site(s): 37 killed, 10 open, 0 crash only, 0 timed out, 1 skipped, 0 survived every driver. 77 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/accuracy.py:801 CONST -- killed by tests/features_model.py: ... a cycle five seconds over its interval is one sample for the house learner, the slab, the wood tank's rate, the settlement and the heat 
 pinned   custom_components/heatpump_optimizer/boost.py:132 CLAMP_DROP -- killed by tests/boost_duration.py: remedy A's tail: 12 h at 2 h (unchanged), 14.43 h at 3 h, 16.16 h at 4 h, 20.32 h at 8 h, past it and for an unknown sum; a live four-hour b
@@ -27,6 +27,7 @@ pinned   custom_components/heatpump_optimizer/dhw_charges.py:190 GUARD_OFF -- ki
 pinned   custom_components/heatpump_optimizer/dhw_planner.py:1421 CLAMP_DROP -- killed by tests/guard_pins.py: R11-D3-PINS-solver b1a8d305 negative space demand prices as zero
 pinned   custom_components/heatpump_optimizer/duty_legs.py:85 CMP_BOUND -- killed by tests/features_plan.py: #4401: a 5-min share computing 4.999999999999999, a 5-min heating remainder computing 4.999999999999998 and a 7.5-min second share computing
 pinned   custom_components/heatpump_optimizer/duty_switch.py:760 CMP_BOUND -- killed by tests/features_plan.py: a hot-water leg is held from the instant it starts (age 0) and released when exactly its 10-min minimum old
+pinned   custom_components/heatpump_optimizer/duty_switch.py:760 CMP_BOUND -- killed by tests/features_plan.py: T1, a cycle pass inside a re-solved both step does not enter a hot-water leg the plan leaves 12 s later: one Heating write; with the options
 pinned   custom_components/heatpump_optimizer/external_heat.py:299 GUARD_OFF -- killed by tests/features_inputs.py: R11-D12-no-indoor-house: one real input read writes the house to the room and the upper floor; the climate entity's flag stays the indoor th
 pinned   custom_components/heatpump_optimizer/external_heat.py:310 BOOLOP -- killed by tests/features_inputs.py: wood provenance (d): fading, joined, pump heat into the wood tank while it is debited: the booking is below the f = 1 one and sums to the fi
 pinned   custom_components/heatpump_optimizer/fabric_learning.py:314 CLAMP_DROP -- killed by tests/features_model.py: ... the first interval, one after a gap and one at the same instant lend no earlier dT and are not folded; one 2.1 h after a two-hour sample
@@ -45,8 +46,7 @@ pinned   custom_components/heatpump_optimizer/sysid.py:2784 CMP_BOUND -- killed 
 pinned   custom_components/heatpump_optimizer/valve_store.py:158 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/zone_learning.py:49 GUARD_OFF -- killed by tests/features_model.py: R11-D12-no-indoor-lower-floor: two zones and a lower-floor sensor learn the ratio with an indoor entity, a list or not, and freeze not_confi
 pinned   custom_components/heatpump_optimizer/zone_learning.py:72 GUARD_OFF -- killed by tests/guard_pins.py: R11-MUTPIN-coordinator 16fff8db a NaN lower-floor residual is not oversized
-OPEN custom_components/heatpump_optimizer/coordinator.py:1097 GUARD_OFF -- table's own verdict: killed by tests/features_model.py; crash: {'tests/features_model.py': "NameError: name 'dt_h' is not defined", 'tests/features_surface.py': "NameError: name 'dt_h' is not defined"}; time limit: none; cannot judge: ['tests/entities.py']; not run: 25 
-OPEN custom_components/heatpump_optimizer/duty_switch.py:760 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
+OPEN custom_components/heatpump_optimizer/coordinator.py:1097 GUARD_OFF -- table's own verdict: killed by tests/features_model.py; crash: {'tests/features_model.py': "NameError: name 'dt_h' is not defined", 'tests/features_surface.py': "NameError: name 'dt_h' is not defined"}; time limit: none; cannot judge: ['tests/entities.py']; not run: 24 
 OPEN custom_components/heatpump_optimizer/duty_switch.py:801 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
 OPEN custom_components/heatpump_optimizer/duty_switch.py:804 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
 OPEN custom_components/heatpump_optimizer/fabric_learning.py:99 CONST -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
@@ -58,5 +58,5 @@ OPEN custom_components/heatpump_optimizer/sysid.py:1730 GUARD_OFF -- table's own
 OPEN custom_components/heatpump_optimizer/thermal_model.py:870 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 17 
 SKIPPED custom_components/heatpump_optimizer/duty_legs.py:43 CONST -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 SKIP-UNPARSEABLE
 
-still running: custom_components/heatpump_optimizer/duty_switch.py:760 CMP_BOUND tests/features.py for 18 min; custom_components/heatpump_optimizer/coordinator.py:1097 GUARD_OFF tests/features_plan.py for 12 min; custom_components/heatpump_optimizer/duty_switch.py:801 CMP_BOUND tests/features.py for 9 min; custom_components/heatpump_optimizer/duty_switch.py:804 RETURN_DEL tests/features.py for 4 min
+still running: custom_components/heatpump_optimizer/duty_switch.py:801 CMP_BOUND tests/features.py for 12 min; custom_components/heatpump_optimizer/duty_switch.py:804 RETURN_DEL tests/features.py for 7 min; custom_components/heatpump_optimizer/fabric_learning.py:99 CONST tests/features.py for 1 min; custom_components/heatpump_optimizer/fabric_learning.py:116 RETURN_DEL tests/features.py for 0 min
 VERDICT: INCOMPLETE
