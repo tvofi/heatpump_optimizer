@@ -7053,7 +7053,8 @@
     "In read_bundle of tools/audit/regret_oracle.py. (M9-2) The planned cost of a 24 h window that crosses midnight counts both dates\u2019 whole promises. Synthetic: 20.00 from midnight to midnight, 40.00 when moved one hour.",
     "In read_bundle of tools/audit/regret_oracle.py. (M9-3) The real cost is never read on an install older than the window, since the energy counter is a running total; the comparison then examines 0 install-days. Its perturbation is owed: a dated counter in the bundle, or M9-1 cured and used as the source.",
     "Policy text for dev/governance/roles/fix-review.md and dev/governance/roles/designer.md: a solver or control change is simple and general, a special case without a general reason blocks, the handoff lists each added rule with its reason, an ablation and the architecture score at both ends; owner order of 2026-12-25; tvofi reads the text before it merges.",
-    "Model routing as policy text in standing-dispatch.md and the audit playbook, with the queue check as a tracked instrument, so round 13 starts with three queues; tvofi reads the text before it merges."
+    "Model routing as policy text in standing-dispatch.md and the audit playbook, with the queue check as a tracked instrument, so round 13 starts with three queues; tvofi reads the text before it merges.",
+    "#4611: refused by the owner (tvofi, 25 December): neither of its two rules is built; closed as not planned. The item leaves this group; nothing of it is owed here."
    ],
    "wave": 12,
    "resume": {
