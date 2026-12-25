@@ -102,7 +102,7 @@ expected scripts:
 094-Show-the-cloud-setup-profile-refusing-its-own-fixtures rc=0 seconds=0
 095-Show-the-state-doc-writer-refusing-its-own-fixtures rc=0 seconds=16
 096-Show-the-outside-contributor-contract-tools-pr-outside-py-refusing-its rc=0 seconds=6
-097-Show-the-tick-loop-refusing-its-own-fixtures NOT RUN YET
+097-Show-the-tick-loop-refusing-its-own-fixtures rc=0 seconds=119
 098-Show-the-heartbeat-andon-refusing-its-own-fixtures NOT RUN YET
 099-Show-the-beat-s-job-rows-refusing-their-own-fixtures NOT RUN YET
 100-Show-the-selftest-absorb-beat-row-absorbing-main-s-red-runs-at-the-tip NOT RUN YET
