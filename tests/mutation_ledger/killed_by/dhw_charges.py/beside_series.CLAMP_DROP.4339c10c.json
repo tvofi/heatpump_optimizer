@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:beside_series CLAMP_DROP 4339c10c",
+  "killed_by": "tests/features_model.py",
+  "old": "    drawn = np.clip(np.asarray(space_demand, dtype=float)[:n_steps], 0.0, None)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`drawn = (np.asarray(space_demand, dtype=float)[:n_steps])`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+}
