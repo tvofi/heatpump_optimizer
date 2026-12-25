@@ -1,4 +1,14 @@
 {
+  "custom_components/heatpump_optimizer/lockstep.py:_Lane.ask GUARD_OFF dc5ed2e4": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        if isinstance(self.answer, BaseException):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/lockstep.py:run_in_order GUARD_OFF 4cabda1a": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        if part.start and part:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/zone_solver.py:named_tracks GUARD_OFF dc786800": {
     "killed_by": "tests/debug_collect.py",
     "old": "    if not p.nzone_active:",

@@ -56,3 +56,6 @@
 02:42:36 harmless comment under tests/debug_collect.py: LIVES 3s
 02:42:36 KILLED custom_components/heatpump_optimizer/zone_solver.py:387 GUARD_OFF by tests/debug_collect.py (2s): one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no collector registered
 02:42:36 KILLED custom_components/heatpump_optimizer/zone_solver.py:525 GUARD_OFF by tests/debug_collect.py (3s): one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no collector registered
+02:43:09 harmless comment under tests/guard_pins.py: LIVES 16s
+02:43:09 KILLED custom_components/heatpump_optimizer/lockstep.py:83 GUARD_OFF by tests/guard_pins.py (18s): R11-D3-PINS-solver runs side by side share a batch and nothing else; R11-D3-PINS-solver runs side by side leave no thread behind
+02:43:09 KILLED custom_components/heatpump_optimizer/lockstep.py:193 GUARD_OFF by tests/guard_pins.py (17s): R11-D3-PINS-solver 1e3d6835 GIL yield between starts
