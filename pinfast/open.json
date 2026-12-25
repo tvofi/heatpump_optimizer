@@ -5,6 +5,8 @@
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_relaxed_plans.descend RETURN_DEL 155ddaeb",
    "new": "pass",
    "passed": [
+    "tests/features_model.py",
+    "tests/features_surface.py",
     "tests/typing_ruler.py"
    ],
    "crash": {},
@@ -34,9 +36,7 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -55,6 +55,7 @@
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_baseline_targets GUARD_OFF 644ea2ea",
    "new": "if False:",
    "passed": [
+    "tests/features_model.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
     "tests/plan_view.py"
@@ -86,7 +87,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
@@ -105,6 +105,7 @@
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_settlement_schedule CMP_BOUND 88f65941",
    "new": "if buffer_temps is not None and len(buffer_temps) >= h.n_steps:",
    "passed": [
+    "tests/features_model.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
     "tests/plan_view.py"
@@ -136,7 +137,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
@@ -352,7 +352,10 @@
    "site": "custom_components/heatpump_optimizer/optimizer.py:2196 CMP_BOUND",
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_held_at_limit CMP_BOUND ceea17ba",
    "new": "dhw[k] = kept if kept > p.min_electrical_power else 0.0",
-   "passed": [],
+   "passed": [
+    "tests/features_dhw.py",
+    "tests/features_inputs.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -378,8 +381,6 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
