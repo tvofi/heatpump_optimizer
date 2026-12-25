@@ -1,3 +1,4 @@
 1798191428 INIT r12-review-r12-fix-nzone-config-flow-8ddde99a
 1798191431 HB alive
 1798191554 CKPT read verdict 1 and delta shape snapshot 3b4ec8093255
+1798191971 CKPT plumbing fix holds; two new stale findings measured; mutants and suites running snapshot 902f2f2e9b69
