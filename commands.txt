@@ -7,3 +7,4 @@ node-version: bash -c command -v node && node --version || echo "node missing"
 strace-version: strace -V
 derive-closures: env GOLDEN_REF=ba761dca0eb1a6d86cfaad6dbaa9696eb397ae89 HPO_CI_SCOPE=full HPO_CI_METRICS=<home>/ciproxy-batchb-work/ci-metrics.tsv ./tests/derive_closures.sh --out-dir <home>/ciproxy-batchb-work/closures --record-only
 closures-check: python -u tests/closure.py check --in-dir <home>/ciproxy-batchb-work/closures
+no-copies: python tests/closure.py no-copies
