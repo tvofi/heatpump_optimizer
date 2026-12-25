@@ -1,7 +1,10 @@
 """Closed loop over the D12 rows that have a tank between: a new solve every STEP_H hours from the plant's own state,
 the pump played minute by minute in a plant that has no ThermalModel. Every row is judged by the one number:
 bill plus the product's own comfort terms, end heat at what it costs to make again; missed hot water stands alone.
-python3 proto/loop.py ROWS K/N OUT [RULES] [START] : ROWS is d12_no_worse/rows.json at 80b11054, run from the repository root."""
+python3 proto/loop.py ROWS K/N OUT [RULES] [START] : ROWS is d12_no_worse/rows.json at 80b11054, run from the repository root.
+Round 4: "today" is the product's own rule on the product's own curve value; "part1" is today's answer and the new stop, combi stores as today.
+DMIN=0 sets the lower end of the curve range on every row; PART1=1 plays only the rows Part 1 changes (no combi store);
+ALTERNATE=1 gives each row one of the two start temperatures in turn."""
 import sys, json, time, warnings, os
 sys.path[:0] = ["tests", "tests/hastub", "custom_components"]; warnings.simplefilter("ignore")
 from datetime import datetime, timedelta
@@ -9,6 +12,7 @@ import numpy as np
 from profiles import solve_inputs, prices, weather
 from heatpump_optimizer import mixing_valve, valve_store
 from heatpump_optimizer import optimizer as O, thermal_model as TM
+from heatpump_optimizer.thermal_model import channel_heating_steps
 from heatpump_optimizer.pump_schedule import space_pump_should_run
 START, DT, N, STEP_H = datetime(2026, 1, 15), 0.25, 96, 6
 SEEN = []
@@ -74,7 +78,9 @@ class Plant:
                     got = m * (x[0] - ret); x[0], x[1] = x[0] + m * (x[1] - x[0]) * dt / c, x[1] + m * (ret - x[1]) * dt / c
                     q = [y * got / tot for y in q]
                 else:
-                    for x, c in zip(s.S, s.c): x[1] -= tot / len(s.S) * dt / c
+                    if s.direct: s.S[hot][0] -= q[1] * dt / s.c[hot]; tot = q[0]   # the direct slab's water leaves the hot top
+                    back = flow - tot / s.mcp                          # an equal flow through each bottom: a cold bottom is warmed by it, never drawn on
+                    for x, c in zip(s.S, s.c): x[1] += s.mcp / len(s.S) * (back - x[1]) * dt / c
         heat = q_el * s.cop(out, s.S[0][1]); s.S[0][1] += heat * dt / s.c[0]
         if s.wood_on and 17 <= hour < 21: s.S[-1][1] += 7.0 * dt / s.c[-1]          # a fire the plan does not know
         draw = 2.2 if (6 <= hour < 8.5 or 17 <= hour < 19) and s.has_dhw else 0.0    # hot water, about 10 kWh a day
@@ -101,10 +107,21 @@ def measured(s, out):
                            dhw_hours_since_legionella=20.0, upper_floor_temperature=s.T[0], lower_floor_temperature=s.T[-1], buffer_tank_temperature=b,
                            wood_tank_temperature=float(np.mean(s.S[1])) if len(s.S) > 1 else None)
 
+def no_way_out(s):
+    """The tank line: a store a fire heats is within 3 K of its maximum. The heat pump stops itself, so its own tank needs no way out.
+    TANKLINE=any is the line as first tried, for every store."""
+    x = max(y[0] for y in s.S) if os.environ.get("TANKLINE") == "any" else s.S[-1][0] if s.wood_on else 0.0
+    return x > s.top_max - 3
+
+def new_stop(s, held, out, lo, hi, goal):
+    """Part 1: whether the one new stop holds the pump. held: it held it at the last step. It never starts a pump, it only stops one."""
+    if out < 0 or min(s.T) < lo + 0.3 or no_way_out(s): return False
+    return min(s.T) > goal and (held or max(s.T) >= hi - 0.2)          # no room under its target, and one at its top
+
 def rails(rule, s, heat, nxt, out, lo, hi, was, goal):
-    """Whether the pump runs. 'today' is what the product does: the computed curve value is never zero, so it always runs."""
+    """Whether the pump runs, for the rules of round 2. 'always' is their "today": with the default curve range the product never stops."""
     if rule == "off": return out < 0                                   # planted: a pump that stands all day must come out worse
-    if rule in ("today", "null") or out < 0 or min(s.T) < lo + 0.3: return True
+    if rule == "always" or out < 0 or min(s.T) < lo + 0.3: return True
     if max(x[0] for x in s.S) > s.top_max - 3: return True
     top = max(s.T) >= hi - (0.2 if was else 0.5)                     # the live stop at the top of the band, 0.3 K to come back
     if rule == "hold": return not (max(s.T) >= hi - 0.2 if was else max(s.T) > goal)   # stopped at the top, back only at the target
@@ -123,14 +140,14 @@ def told(opt, p, st, power, wx, lo, n):
     return np.array(tg)
 
 def play(name, w, rule, four_way, real_em, seed, tank):
-    c = w["config"]; p = TM.ThermalParameters.from_config(c)
+    c = dict(w["config"], **({"ecl110_displace_min": float(os.environ["DMIN"])} if "DMIN" in os.environ else {})); p = TM.ThermalParameters.from_config(c)
     import dataclasses
     cfg = dataclasses.replace(O.OptimizationConfig.from_mapping(c), horizon_hours=24, time_step_minutes=15)
     wx = [np.resize(np.asarray(x, float)[:96], 192) for x in weather(w["climate"], START)]; px = np.resize(np.asarray(prices(w["price"], START), float)[:96], 192)
     full = rule; rule, _, v = rule.partition("@"); v = 7 if rule == "null" else int(v or 0)   # rule@v: prices off by a millionth, draw v
     asked = px * (1 + 1e-6 * np.random.default_rng(v).uniform(-1, 1, 192)) if v else px; name = (name, v)
     s = Plant(c, p, four_way, real_em, seed, tank); held0 = s.held(); on, age, starts, still, trace, bill, hp, was = True, 99, 0, 0.0, [], 0.0, 0, False
-    set_t = p.mixing_valve_target or p.comfort_ceiling; solves, peak = 0, 0.0; first = None
+    set_t = p.mixing_valve_target or p.comfort_ceiling; solves, peak = 0, 0.0; under = cold = 0.0; first = None; held, since, idle = False, 99, 0.0
     for i in range(N):
         k = i % (STEP_H * 4)
         if k == 0:
@@ -141,31 +158,39 @@ def play(name, w, rule, four_way, real_em, seed, tank):
             if rule == "told":
                 tg = told(opt, p, measured(s, wx[0][i]), np.array(r.power_schedule), f, lows, 96); r = solved(p, cfg, name, i, kw, tg)[1]; solves += 1
             sp = np.array(r.power_schedule); hw = np.array(r.dhw_power_schedule) if len(r.dhw_power_schedule or ()) else np.zeros(96)
+            heats, curve = channel_heating_steps(list(sp), list(hw)), np.array(r.displace_schedule)
             vt = r.valve_target_schedule if rule != "told" and len(r.valve_target_schedule or ()) else None
         if s.combi: q_el, q_d = sp[k] + hw[k], 0.0
         else: q_el, q_d = sp[k], hw[k]
         if s.S[0][1] > s.top_max: q_el = 0.0                          # the heat pump's own thermostat
         lo, hi = float(first[1][1][i]), float(first[1][2][i]); hp += int(q_el + q_d > .05 and not was); was = q_el + q_d > .05
         for m in range(15):
-            want = rails(rule, s, sp[k] + hw[k] > .05, sp[min(k + 1, 95)] + hw[min(k + 1, 95)] > .05, float(wx[0][i]), lo, hi, on, float(first[1][0][i])); age += 1
+            if rule in ("today", "null", "part1"):
+                a = space_pump_should_run(plan_heat_now=bool(heats[k]), plan_heat_next=bool(heats[min(k + 1, 95)]), curve_driven=was or abs(curve[k]) > 0.01, zone_temps=s.T, floor_temp=lo, outdoor_temp=float(wx[0][i]))[0]
+                idle += (not a) / 60; since += 1
+                if rule == "part1" and not p.combi_tank_active:
+                    h = new_stop(s, held, float(wx[0][i]), lo, hi, float(np.max(first[1][0])))   # the highest target of the day, not the night's
+                    if h != held and (since >= 30 or min(s.T) < lo + 0.3 or float(wx[0][i]) < 0 or no_way_out(s)): held, since = h, 0
+                want, age = a and not held, 99
+            else: want = rails(rule, s, sp[k] + hw[k] > .05, sp[min(k + 1, 95)] + hw[min(k + 1, 95)] > .05, float(wx[0][i]), lo, hi, on, float(first[1][0][i])); age += 1
             if want != on and age >= 30: starts += int(want); on, age = want, 0
             s.step(on, q_el, q_d, float(wx[0][i]), float(wx[3][i]), i / 4 + m / 60, float(vt[k]) if vt is not None else set_t, 1 / 60); still += (not on) / 60
-        bill += DT * (q_el + q_d) * px[i]; trace.append(list(s.T)); peak = max(peak, max(s.T) - hi)
+        bill += DT * (q_el + q_d) * px[i]; trace.append(list(s.T)); peak = max(peak, max(s.T) - hi); under += DT * (min(s.T) < lo - 0.05); cold += DT * max(0.0, lo - min(s.T))
     opt, h = first; z = np.array([[21.0] * s.n] + trace).T[:, None, :] if s.n > 1 else np.array([[21.0] * 1] + trace).T[:, None, :]
     pen, pull = opt._comfort_terms_batch(z.mean(axis=0), z[0], z[-1], *h[:4])
     unit = (float(np.percentile(px, 25)) / 4 + float(px.mean()) / 3) / 2; gain = s.held() - held0
     return dict(rule=full, four=four_way, real=real_em, tank=tank, bill=bill, end=-unit * gain, cheap=-float(np.percentile(px, 25)) / 4 * gain, limits=float(pen[0]), pull=float(pull[0]), number=bill - unit * gain + float(pen[0]) + float(pull[0]),
-                missed=s.missed, peak=peak, starts=starts, still=still, hp=hp, solves=solves, kept=max(x[0] for x in s.S))
+                missed=s.missed, idle=idle, under=under, cold=cold, peak=peak, starts=starts, still=still, hp=hp, solves=solves, kept=max(x[0] for x in s.S))
 
 if __name__ == "__main__":
     rows, (k, n), out = json.load(open(sys.argv[1])), map(int, sys.argv[2].split("/")), sys.argv[3]
     rules = (sys.argv[4] if len(sys.argv) > 4 else "today,null,stop,rail,told,off").split(","); tanks = [float(x) for x in (sys.argv[5] if len(sys.argv) > 5 else "50,65").split(",")]
     every = int(sys.argv[6]) if len(sys.argv) > 6 else 1
     only = {tuple(x) for x in json.load(open(sys.argv[7]))} if len(sys.argv) > 7 else None      # [[row, tank, four], ...]: the listed cases alone
-    todo = [(kind, name, w) for kind, name, w in rows if isinstance(w, dict) and not why_not(w["config"])][::every][k::n]
+    todo = [(kind, name, w) for kind, name, w in rows if isinstance(w, dict) and not why_not(w["config"]) and not ("PART1" in os.environ and TM.ThermalParameters.from_config(w["config"]).combi_tank_active)][::every][k::n]
     with open(out, "w") as f:
         for q, (kind, name, w) in enumerate(todo):
-            for tank in (tanks if every == 1 else [tanks[q % len(tanks)]]):
+            for tank in (tanks if every == 1 and "ALTERNATE" not in os.environ else [tanks[q % len(tanks)]]):
                 pair = (q + k) % 2                                  # both valves on every row; the emitters' strength alternates
                 for four in (False, True):
                     if only is not None and (f"{kind} {name}", tank, four) not in only: continue

@@ -1,47 +1,43 @@
 # R12-OWNER-CIRCULATION-PLANNING: when the heating water stands still
 
-Size L. No finder harness: owner report. Second round, after the verdict `00b3c69a` on `ec8d7e98` and the orders of 25 December.
-Read at `dc1c2124` (v11.0.8; `custom_components/` on `origin/main` `78ae7f5d` is the same) and the emitter design at `f92d238c5cd84b27184c3f7f39cc93ee13f57b83`.
+Size L. No finder harness: owner report. Round 4, after the verdict `5e490b4f` on `853350e6`, its rulings and the orders of 25 December.
+Read at `dc1c2124` (v11.0.8). On `origin/main` `0e6d4a5b` the pump's decision (`_async_drive_pumps`, `pump_schedule.py`, `circulation.py`, `learning_freeze.py`, `off_restore.py`) and the curve value (`_power_to_displace_schedule`) are unchanged. Emitter design read at `f92d238c5cd84b27184c3f7f39cc93ee13f57b83`.
 Paths without a folder are under `custom_components/heatpump_optimizer/`. Longer than two pages, because the orders ask for the matrix here.
 
 **In short**
 
-- **Today the space pump never stops while a plan is in force.** `_async_drive_pumps` (`coordinator.py:4611`) calls the curve "driven" when the *computed* curve value is not zero. It is never zero, and no one asks whether the house has a curve to write to. In 10 solved houses without one, 960 of 960 steps force the pump on (`proto/driven.py`).
-- So the curve-driven case is not a special house: it is every house with the pump entity, and "always on" is what today means.
-- **Part 1**: behind a proven tank, the pump stops when the warmest zone reaches the top of its band, and starts again when that zone is back at its target. Nothing else changes, and the plan is not touched. In a closed loop over 89 of the 441 D12 rows with such a tank, by the one number: better in 59 of 188 plays, the same in 128, and one house leans worse inside the solver's noise (section 7).
-- **Merely dropping the curve reason is refused.** Then the other rules of today take over, and 7 of 30 re-solved cases are worse and 7 miss more hot water.
-- **Part 2**, telling the plan, gives more, but misses more hot water in 14 re-solved cases, all with a store that also makes hot water. Those setups stay out.
+- **With the default curve range the space pump does not stop while a plan is in force.** `_async_drive_pumps` (`coordinator.py:4611`) calls the curve "driven" when the *computed* curve value is not zero, and does not ask whether the house has a curve to write to. In 10 solved houses without one, 960 of 960 steps force the pump on (`proto/driven.py`).
+- **A curve range that starts at 0** (the form allows -30 to 0, `config_flow.py:1829`) does give a value of 0 when no heat is planned. There today's pump stops when idle and warm. That stop is kept.
+- **Part 1 adds one stop and removes none.** The pump runs when today's rule says run **and** the new stop does not hold. The new stop: behind a proven tank, from the warmest zone reaching the top of its band until it is back at its target. The plan is not touched.
+- **A combi store keeps today's pump**, by name. Three such rows were worse in the last review. Why is Part 4, on its own, and nothing waits for it.
+- @@SUMMARY@@
+- **Merely dropping the curve reason is refused**: 7 of 30 re-solved cases worse, 7 miss more hot water.
+- **Part 2**, telling the plan, gives more, but misses more hot water in 18 re-solved cases, all with a store that also makes hot water. Those setups stay out.
 - Without a pump entity, nothing changes: same plans, same writes.
 
 ## 1. Owner
 
-`pump_schedule.py` owns the one decision and stays pure. `coordinator.py` hands it the facts, `circulation.py` writes and hands back. Only Part 2 touches `optimizer.py`, `thermal_model.py` and `valve_store.py`.
+`pump_schedule.py` owns the one decision and stays pure. `coordinator.py` hands it the facts, `circulation.py` writes and hands back. Only Part 2 and Part 4 may touch `optimizer.py`, `thermal_model.py` and `valve_store.py`.
 
 ## 2. Part 1: one live stop
 
-`space_pump_should_run` gets two optional inputs. Not given, it answers as today, to the byte.
+**The pump runs = today's answer, and not the new stop.** `space_pump_should_run` works out today's answer first, by today's lines and in today's order; the new stop can only turn a "run" into a "stop". Two optional inputs; not given, it answers as today, to the byte:
 
-- `tank_between` (bool, default False): section 3.
-- `band`: the target and the top the plan uses for this step, and whether the pump was told to run last time.
+- `tank_between` (bool, default False): section 3. False: today's answer.
+- `band`: the target and the top the plan uses for this step, taken from the plan's own step (the coordinator's `_delivered_floor` gives the bottom only), and whether **the new stop** held at the last cycle. A stop that today's rule made is not remembered as one of ours.
 
-The first true line wins. With `tank_between` false, only today's lines exist.
+| The new stop | When |
+|---|---|
+| **begins** | the warmest zone is within 0.2 K of the top |
+| **holds on** | while the warmest zone is over the target |
+| **may not hold, and ends at once** | outdoor unread or below 0 °C; a read zone within 0.3 K of its floor; no zone read, or band unknown; tank or wood tank within 3 K of its maximum, or both unread; boost, comfort mode, fault hold, no plan; a priced source lifting the flow |
+| **waits** | 30 min between two changes of its own, except to end for a line above |
 
-| Line | With a proven tank | Else |
-|---|---|---|
-| Outdoor unread, or below 0 °C now | run | run, as today |
-| A read zone within 0.3 K of its floor. An unread zone is skipped, as today | run | run, as today |
-| No zone read at all; band unknown | run | as today |
-| Tank or wood tank within 3 K of its maximum, or both unread | run: the rooms are the only way out | as today |
-| Boost, comfort mode, fault hold, no plan | run, or let go as today | as today |
-| A priced source is lifting the flow | run | as today |
-| Changed under 30 min ago (starting for a line above is never delayed) | stay | - |
-| **Warmest zone within 0.2 K of the top; or stopped, and warmest zone still over the target** | **stop** | - |
-| Plan heats now or next; curve driven | run | run, as today |
-| Nothing above | run | stop only as today |
+The rows of the third line are not reasons to run. They hand the pump back to today's answer, so a stop that today's rule makes stays made. The curve being driven and the plan heating now or next stay reasons to run in today's rule, and the new stop goes over them: that is its whole effect.
 
-- **Heat pump running, minimum flow, defrost.** Behind a proven tank the heat pump charges the tank with its own pump, so the space pump may stand. Without one it runs in every such step, as today.
+- **Heat pump running, minimum flow, defrost.** Behind a proven tank the heat pump charges the tank with its own pump, so the space pump may stand. Without one it is today's pump.
 - **Why the curve forces the pump on, and when that is needed.** Moving the curve without water trips a unit whose own flow this pump is. Behind a tank the curve only sets how hot the tank gets.
-- **Two zones, one pump**: the warmest zone stops it, the coldest starts it.
+- **Two zones, one pump**: the warmest zone stops it, the coldest frees it.
 - **A slab** goes on heating its room while the water stands. Water in the pipes holds under 1 kWh: a named limit.
 - **Wear**: the wide gap between stop and start is the cap. Measured starts are in section 7.
 - A stop after which the target is never reached again (summer) has no end by itself. 24 h of standing gives a 10 min run against seizing; the harness must show it costs nothing.
@@ -53,22 +49,22 @@ The first true line wins. With `tank_between` false, only today's lines exist.
 | Still throughout | Tank standing loss: its best window. `ROOM_AIR`, `SPACE_HEAT`, `METERED_SPACE_HEAT`, `DELIVERED_RATIO`: refused until Part 2 can replay a standing pump |
 | Changed inside, or unread | Those four and `STORE`: refused |
 
-- **Handing back.** Off, unload, stale plan and cooling: `off_restore.py`, as today. New: when Home Assistant stops, a pump that was told to stand is told to run. Two other stop listeners exist (`fault_log.py:320`, `room_record.py:66`), plus the worker's; the hand-back must not depend on their order.
+- **Handing back.** Off, unload, stale plan and cooling: `off_restore.py`, as today. New (its text says that a stop changes nothing, so the text moves too): when Home Assistant stops, a pump that was told to stand is told to run. Two other stop listeners exist (`fault_log.py:320`, `room_record.py:66`), plus the worker's; the hand-back must not depend on their order. It is built on the one wait at shutdown that R12-SEAM-cycle-lifecycle designs (`3dfeec06`).
 - **Restart**: the first cycle has no plan and says run; the stop is not remembered. **Power cut**: nothing can be sent; the help text asks for a relay that comes back on. Below 0 °C the pump is already running.
-- **Pinned heat**: a pin moves heat into the tank, so the lines above hold unchanged.
+- **Pinned heat**: a pin moves heat into the tank, so the lines above hold unchanged. With the heating pinned off, the curve value is the lower end of the range (`manual_plan.py:417`): at 0, today's stop.
 
 ## 3. Which plumbing is proven
 
-`tank_between` is true only when `buffer_is_store` holds **and** `buffer_tank_volume` is stored in the entry. The form drops an untouched default (`_omit_unstored_defaults`, `config_flow.py:2530`), so a stored number is an answer; the default of 35 L is under the 100 L limit in any case. `topology_layout` is not read for this: it is derived, and names a tank that nobody entered.
+`tank_between` is true only when `buffer_is_store` holds **and** `buffer_tank_volume` is stored in the entry **and** `combi_tank_active` is false. The form drops an untouched default (`_omit_unstored_defaults`, `config_flow.py:2530`), so a stored number is an answer; the default of 35 L is under the 100 L limit in any case. **Quick setup** stores 500 L when the user says yes to a tank "large enough to store heat" (`quick_setup.py:87`). The yes is the answer: a tank stands between, only its size is a guess, and no line of section 2 reads the size. `topology_layout` is not read for this: it is derived, and names a tank that nobody entered.
 
-So a mixing valve with no volume, or with 10 to 95 L, keeps today's pump.
+So a mixing valve with no volume, or with 10 to 95 L, keeps today's pump. So does a combi store: `combi_tank_active` is what the plan itself uses, so a combi setting that the product ignores (no store, or a coil in the wood tank) is judged by what is really there.
 
 ## 4. Part 2: the plan is told
 
 - The per-step weather series (`WeatherSeries`) gets one optional series, the space flow, 1 or 0. It multiplies the drawn heat where `emitter_factor` does. None: today's code, bit for bit.
 - The batch path has no such factor at three calls: `_valve_two_zone_batch`, `two_zone_lift` (`thermal_model.py:4528`) and `single_valve_rates` (`thermal_model.py:4596`). All get it, with the bitwise-parity test on one zone, a direct slab and a second source.
 - The mask is walked on the plan and the plan is solved once more. With pinned heat, no second solve.
-- **Admitted per setup** by an explicit list in `pump_schedule.py`. Its key is what the house is, never how hot the tank is today: layout, number of zones, and whether the store makes hot water. A key enters only when all its rows pass, over both start temperatures, every climate and both kinds of valve.
+- **Admitted per setup**, combi stores never (section 3), by an explicit list in `pump_schedule.py`. Its key is what the house is, never how hot the tank is today: layout, number of zones, and whether the store makes hot water. A key enters only when all its rows pass, over both start temperatures, every climate and both kinds of valve.
 - **A store that also makes hot water (combi, or a hot-water coil in the wood tank) is refused by measurement**: the plan then buys less heat for the rooms, and the store is too cold at the tap.
 - The free choice among masks (first round, section 3 step 2) is dropped. It won no row.
 
@@ -93,28 +89,31 @@ Axes from `python3 -I tools/audit/check_scopes.py --population` (236 levels, 27 
 | No throttling valve (512 rows) | as today: the pump may be the heat pump's own | as today | D, W: runs in every step the heat pump runs, defrosts or has its curve driven |
 | Valve, volume not entered | as today | as today | D, same W |
 | Valve, 10 to 95 L (112 rows) | as today | as today | D, same W |
-| Valve and tank, one zone, radiators or floor (208 rows) | stops | by its row | P |
-| Same, two zones, each pair of emitters (95 rows) | stops: warmest stops, coldest starts | by its row | P |
-| `valve_upper_direct_slab` (21 rows) | stops; the direct slab stands too | by its row | P |
-| `two_tank_4way`, joined or separate (117 rows) | stops | by its row; law of section 5 | P |
+| Valve and tank, not combi, one zone, radiators or floor | stops | by its row | P |
+| Same, two zones, each pair of emitters | stops: warmest stops, coldest frees | by its row | P |
+| `valve_upper_direct_slab`, not combi | stops; the direct slab stands too | by its row | P |
+| `two_tank_4way`, joined or separate, not combi | stops | by its row; law of section 5 | P |
 | `slab_shunt` | the form refuses it | - | none |
 | Stored layout no longer valid | read as derived | same | P, in the rows |
-| Combi store, each exchanger; coil in the wood tank | stops | **refused** | P with draws |
+| **Combi store**, each exchanger (194 rows) | **as today**: worse than today in installs 119, 407 and 513, leaning worse in 353 and 117 (section 7) | **refused** | D: the answer is today's for every input; W |
+| Hot-water coil in the wood tank (21 rows) | stops | **refused** | P with draws |
+| **Curve range starting at 0**, or so near it that the smoothed value rounds to 0 | today's stop kept, plus the new one: installs 657, 535, 45 and matrix row 35 (section 7) | by its row, on the kept stop | P with the product's own curve value; W: idle, warm, value 0, tank proven: the command is off, as today |
+| Quick setup: tank "yes" (500 L written) | stops | by its row | W: a tank stands between; no answer depends on the litres |
 | Hot water off, or its own tank | stops; its pump is another entity | by its row | P |
-| Wood furnace, own tank or into the buffer | stops until 3 K under the maximum, then runs as today | by its row | P, a fire the plan does not know |
-| Second source in the flow / in a room | runs while it lifts / stops | as today / by its row | W / P |
+| Wood furnace, own tank or into the buffer | stops until 3 K under the maximum, then today's answer | by its row | P, a fire the plan does not know |
+| Second source in the flow / in a room | today's answer while it lifts / stops | as today / by its row | W / P |
 | `mixing_valve_mode` manual, smart_read, smart_write | stops in all | hold schedule first, then the mask | P |
 | Curve offset or persistent, supply set point, frequency, on/off, none | stops in all; the actuator is not touched | same | P per kind |
 | Duty mode off or observe | nothing written, as today | not told | D |
 | Mode off; cooling | nothing written; handed back | same | W |
-| Boost, comfort mode | runs | as today | W |
+| Boost, comfort mode, manual plan with heating pinned off | today's answer / today's answer / stops | as today | W |
 | Away, holiday, day and night targets | uses the step's own band | same | P, `extra.json` |
 | Heat pinned by hand | section 2 | no second solve | P, `extra.json` |
-| Outdoor sensor lost / all zones lost / one zone lost | run / run / skipped, as today | as today | W each |
+| Outdoor sensor lost / all zones lost / one zone lost | today's answer / today's answer / zone skipped | as today | W each |
 | Tank thermometer missing | the model's own tank for the 3 K line | same | W |
 | Pump entity without a reading | commands go on, learners refuse | not told | W |
 | Outlet, heat meter, flow meter: with and without | not read | section 5 | D for the plan |
-| Below 0 °C | always runs | same | P, W |
+| Below 0 °C | today's answer, which is run | same | P, W |
 | Thermostats closing zones; zone groups, one pump | not on main: as today until they are | carry | carry |
 | Zone groups, one pump per zone | refused until a group can name its pump; then one decision per group | carry | carry |
 
@@ -122,26 +121,44 @@ Axes from `python3 -I tools/audit/check_scopes.py --population` (236 levels, 27 
 
 **The one number** (order of 25 December): bill, plus the comfort terms of `_comfort_terms_batch` with the product's own weights, less the end heat at what it costs to make again (`d12_no_worse/compare.py`'s unit). Missed hot water and a broken hard limit refuse on their own. A case is worse when its best of four solves is over today's worst of four, by more than 0.02 or 0.1 %. The solves differ by a millionth in the price, which is the null: solver paths alone move single cases by a krona and more.
 
-**Closed loop** (`proto/loop.py`): the plant has no `ThermalModel`. One-minute steps, two-node stores, both kinds of valve, emitters as strong as the plan believes or as a real house has, a fire from 17 to 21 the plan does not know, hot water drawn from the store or its own tank, a new solve every 6 h from the plant's state. 441 of 1116 rows have a mask to play; 624 have none by the gate and 51 are bare tables without a house. Every ninth row was played: 49 rows, 98 cases, five climates.
+**Closed loop** (`proto/loop.py`): the plant has no `ThermalModel`. One-minute steps, two-node stores, both kinds of valve, emitters as strong as the plan believes or as a real house has, a fire from 17 to 21 the plan does not know, hot water drawn from the store or its own tank, a new solve every 6 h from the plant's state. 441 of 1116 rows have a tank between and a valve; 194 of them are combi stores and stay as today; **247 rows are what Part 1 changes**. 624 have none by the gate and 51 are bare tables without a house.
 
-| Against today, 98 cases, one solve | Better | Same | Over the limit | More hot water missed |
+**Part 1 as section 2 states it** (`proto/part1.sh`, `proto/part1.out`). "Today" is now the product's own `space_pump_should_run` on the product's own curve value, step by step, no longer the constant "always runs".
+
+@@TABLE@@
+
+**The rules of round 2** (`proto/loop.out`, every ninth of the 441 rows, combi stores included, 98 cases, one solve). "Stop" is the new stop with "else run", which with the default range is section 2's rule:
+
+| Against today | Better | Same | Over the limit | More hot water missed |
 |---|---|---|---|---|
 | Null (today again) | 38 | 36 | 24 | 0 |
-| **Part 1** | **33** | **64** | **1** | **0** |
-| Part 1, but starting again 0.5 K under the top | 31 | 64 | 3 | 0 |
+| Stop, back at the target | 33 | 64 | 1 (combi) | 0 |
+| Stop, back 0.5 K under the top | 31 | 64 | 3 | 0 |
 | Today's other rules without the curve reason | 65 | 19 | 14 | 7 |
 | Part 2 (plan told, plus the stop) | 74 | 22 | 2 | 19 |
 | Planted: the pump stands all day above 0 °C | 62 | 19 | 17 | 4 |
 
-A second sample, every tenth row, Part 1 only (45 rows, 90 cases, 5 rows shared with the first): better 26, same 64, over the limit 0. In both samples together the pump stands in 74 cases, with 1.5 starts a day on average and 10 at most; hot water missed more: 0.
+**Why combi stores stay out** (the review's third sample, six solves a side, "stop, back at the target"; `design-verdict` `5e490b4f`):
 
-**The one case over the limit**: `install 117` (one zone, combi store, wood furnace, 3-way, tank 50). Eight solves a side: today 27.83 to 28.85, Part 1 28.60 to 29.26. The ranges overlap, so it is not worse by the rule, but the middle is 0.4 higher. The fixer plays its kind (one zone, combi, wood furnace) in all rows with eight solves a side; if the lean holds, that kind stays as today by name.
+| Row | Today | With the stop | |
+|---|---|---|---|
+| install 119: one zone, wood, tank 65, 3-way | 29.17 to 30.46 | 32.51 to 32.83 | worse |
+| install 407: two zones, tank 50, 3-way | 26.96 to 27.11 | 28.37 to 28.58 | worse |
+| install 513: one zone, tank 50, 3-way | 23.91 to 24.00 | 24.98 to 25.04 | worse |
+| install 353: one zone, wood, tank 50, 4-way | 173.37 to 220.05 | 175.07 to 221.30 | leans worse |
+| install 117: one zone, wood, tank 50, 3-way (round 2, eight a side) | 27.83 to 28.85 | 28.60 to 29.26 | leans worse |
 
-**Solved again, four a side** (`proto/judge.py`, the 33 cases any rule had over the limit):
+Combi stores also gained in 59 of the review's 96 cases, so they are worth a part of their own (section 9), not an exception by kind.
+
+**The curve range from 0** (section 6). The review's three columns are today, round 2's Part 1 (which took today's stop away), and today's stop plus the new one: that last is section 2 now. Its four rows played again here, @@SIDES@@:
+
+@@FOUR@@
+
+**Solved again, four a side** (`proto/judge.py`, the 33 cases any rule of round 2 had over the limit):
 
 - Restart at 0.5 K under the top: 2 worse, both a sun-heated house in summer. It empties the tank into rooms that are still warm. Hence the restart at the target.
 - Without the curve reason: 7 worse, 7 missed hot water.
-- Part 2: 0 worse, 3 lean worse within the noise, 14 missed hot water, every one a store that makes hot water.
+- Part 2: 0 worse, 3 lean worse within the noise, 18 missed more hot water, every one a store that makes hot water.
 
 **Why every hot row lost in the first round** (`proto/hot.py`, terms of the number, 12 hot setups):
 
@@ -152,16 +169,20 @@ A second sample, every tenth row, Part 1 only (45 rows, 90 cases, 5 rows shared 
 
 **For the fixer**
 
-- **Failing test first**, `tests/features_plan.py`: valve, 500 L entered, pump entity, no curve entity, a zone at the top of its band, 5 °C outside: the command is off. Today it is on. Null: the same house without the volume stays on.
-- **Harness**: `proto/loop.py` goes to `dev/audit/harnesses/`, classified in `tests/closure.py`. All 441 rows, both valves and start temperatures, a solve every hour, and `extra.json`'s 120 day features played instead of skipped. It prints the rows without a mask. The product's own no-worse run stays the null for the rows without the entity; it cannot see this feature.
+- **Failing test first**, `tests/features_plan.py`: valve, 500 L entered, no combi store, pump entity, no curve entity, a zone at the top of its band, 5 °C outside: the command is off. Today it is on. Nulls, each unchanged from today: the same house without the volume; the same house with the combi store on.
+- **The rule that a stop is only added**: over a grid of today's inputs and the new ones, "today stops" implies "the command is stop". It is the property that round 2 broke.
+- **Range from 0**: lower end 0, no heat planned, rooms warm but under the target, tank proven: off, as today.
+- **Harness**: `proto/loop.py` goes to `dev/audit/harnesses/`, classified in `tests/closure.py`. All 247 rows, both valves and both start temperatures, the default range and the range from 0, a solve every hour, and `extra.json`'s 120 day features played instead of skipped. It prints the rows without a mask. The product's own no-worse run stays the null for the rows without the entity; it cannot see this feature.
 - **Planted control**: a pump that stays on in a hot 4-way row must come out worse than Part 1, and a pump that stands all day must miss hot water or money somewhere.
 - **Goldens**: none may move. No fixture has the entity but `tests/golden/config_flow.json`, whose fields stay.
-- **Mutations**: each line of section 2's table, the 0.2 K, the target, the 30 min, `tank_between`'s two halves, the learner table, the hand-back on stop. Part 2: the factor in both twins, the list.
+- **Mutations**: each line of section 2's table, the "and" between today's answer and the new stop, the 0.2 K, the target, the 30 min, `tank_between`'s three parts, the learner table, the hand-back on stop. Part 2: the factor in both twins, the list.
 - **Siblings** (`grep -rn "simulate_step(\|simulate_trajectory"`), Part 2 only: `optimizer.py` and `_replay_step` take the mask; the savings baseline takes today's pump, always on; `dhw_planner.py`, `sysid.py`, `away.py`, `topology.py`, `diagnosis.py` and `flow_lift.py` stay, each named in the test.
 
 ## 8. Rejected
 
 - **Repair the curve reason** by asking `heat_curve.commanded`: right in words, but it hands the pump to today's other rules: 7 worse. It would also stop the pump in houses with no proven tank.
+- **"Nothing above: run"** behind a proven tank (round 2): it took today's stop away where the range starts at 0; two rows went from 1527 to 3239 and from 285 to 536.
+- **Combi stores out by kind** (one zone with wood only): install 407 has two zones and no wood.
 - **A frost look-ahead**: worse in 15 of 36 rows of the review. Today's line stays.
 - **The pump follows the model's draw** (emitter design, item oec-4): longer under the minimum in 12 of 36 rows in the first round.
 - **A binary in the solver**: L-BFGS-B has none.
@@ -171,8 +192,9 @@ A second sample, every tenth row, Part 1 only (45 rows, 90 cases, 5 rows shared 
 1. **Part 1**, alone: `pump_schedule.py`, `circulation.py`, `learning_freeze.py`, one slot in `coordinator.py`. It reads no emitter value, so nothing in it depends on R12-OWNER-EMITTER-CONDUCTANCE part 1.
 2. **Part 2**, after that part 1. Hot: `optimizer.py`, `thermal_model.py`, `valve_store.py`.
 3. **Part 3**, after that group's Part 4.
+4. **Part 4: why the bill rises in combi stores.** Holds nothing up. In the first solve of the review's rows the loss is in the bill (+1.0 to +2.9), not in comfort. First measurement: installs 119, 407 and 513, the bill split into room heat and hot water and by solve, with and without the stop. Not tested: that the plan, which thinks the water moves, meets a store other than it planned for at each new solve and buys for the tap again. A rule that comes out of it enters by one key, with all 194 rows not worse; else the combi store stays as today for good.
 
-Serial with R12-SEAM-actuation-lifecycle (`circulation.py`) and R12-SEAM-solver-objective (`optimizer.py`).
+Serial with R12-SEAM-actuation-lifecycle and R12-SEAM-cycle-lifecycle (both `circulation.py`; the second makes the pump's send wait for its call and gives the shutdown one wait, which the hand-back uses) and R12-SEAM-solver-objective (`optimizer.py`).
 
 - Carry: R12-OWNER-EMITTER-CONDUCTANCE (item ocp-1): do not build the rail of oec-4. `water_moves` is this group's mask, 1 or 0.
 - Carry: R12-OWNER-EMITTER-CONDUCTANCE (item ocp-4): with a room over its set point, an outlet sample never moves the curve shift of its section 7. Test: a 4-way plant, room 1 K over, outlet at the stores' bottoms: shift unchanged, drop moves; room 1 K under: the reverse.
@@ -181,4 +203,4 @@ Serial with R12-SEAM-actuation-lifecycle (`circulation.py`) and R12-SEAM-solver-
 
 No open owner decision: below 0 °C and the one number are both ruled.
 
-**Not run**: any product test suite; the other rows of the 441; a solve every hour; the second source, defrost, pins, away days; the 24 h run; learners; section 5's law and its telling apart; Part 2's list; solve time on a small computer. The plant is mine and simple. Part 1's stop changes nothing in the 18 coldest cases, where the frost line holds the pump. A tank within 3 K of its maximum still runs the pump into warm rooms, as today: after a very hot fire the overshoot is not cured.
+**Not run**: any product test suite; @@NOTRUN@@; a solve every hour; the second source, defrost, pins, away days; the 24 h run; learners; section 5's law and its telling apart; Part 2's list; Part 4; solve time on a small computer. The plant is mine and simple. A tank within 3 K of its maximum still gets today's pump, into warm rooms: after a very hot fire the overshoot is not cured. @@TANKLINE@@
