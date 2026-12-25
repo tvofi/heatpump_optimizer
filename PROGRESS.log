@@ -2,3 +2,4 @@
 1798198360 CKPT checked out f2af59f1, main pinned 638ef80f; starting features-rest run snapshot ecbbd846858b
 1798198378 CKPT features-rest runner started detached (6 scripts) snapshot 9c6f0672127b
 1798198784 CKPT features-rest result pushed and read back: VERDICT PASS, 6/6 rc=0 snapshot 5de94c97d19f
+1798198833 DONE features-rest hf1111 published VERDICT PASS; second claim d9972053 brief lost, not run
