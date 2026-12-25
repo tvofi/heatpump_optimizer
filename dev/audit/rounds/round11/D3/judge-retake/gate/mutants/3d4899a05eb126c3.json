@@ -1,0 +1,1 @@
+{"kind": "CMP_BOUND", "file": "custom_components/heatpump_optimizer/thermal_model.py", "line": 940, "old": "        if total <= 1e-6:", "new": "        if total < 1e-6:", "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters._windowed_draw_pattern CMP_BOUND 8abaa0d6"}

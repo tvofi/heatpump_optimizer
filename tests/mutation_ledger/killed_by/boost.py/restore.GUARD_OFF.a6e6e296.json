@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:restore GUARD_OFF a6e6e296",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if held.held_to_length:",
+  "reason": "GUARD_OFF (`if False:`) fails tests/features_actuation.py's check '#4481: a boost or block stamped 3 h or 48 h ahead runs its own two hours once, on either channel', driven through the whole script; green on the unedited tree."
+}

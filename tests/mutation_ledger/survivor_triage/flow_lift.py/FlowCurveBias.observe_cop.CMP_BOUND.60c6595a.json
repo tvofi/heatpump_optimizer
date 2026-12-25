@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/flow_lift.py:FlowCurveBias.observe_cop CMP_BOUND 60c6595a",
+  "old": "        if cop is not None and elec_kwh is not None and elec_kwh > 0.0:",
+  "reason": "R11-OUTSIDE-COP-SOURCE part 2 (#4002): FlowCurveBias.observe_cop weighs a COP reading into the open span only for a cycle with electricity above 0 kWh. The CMP_BOUND mutant `elec_kwh >= 0.0` also admits a 0 kWh cycle, which adds cop x 0 to the weighted sum and 0 to the electricity: both sums, span_cop and every later read are unchanged, so no input can tell the two bounds apart. A negative figure, the case the bound refuses, is refused by both.",
+  "verdict": "equivalent"
+}

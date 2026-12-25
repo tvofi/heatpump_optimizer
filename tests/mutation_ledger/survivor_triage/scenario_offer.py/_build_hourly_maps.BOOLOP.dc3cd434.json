@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:_build_hourly_maps BOOLOP dc3cd434",
+  "old": "    if raw_pid and raw_pid in stats:",
+  "reason": "Equivalent: the `or` form enters the block in two extra cases, a truthy raw_pid absent from stats and a falsy raw_pid present as a stats key. In both, _extract_series returns {} (`if not sid or sid not in stats`), so the loop adds nothing to spot_map; the unit lookup before it only reads meta and returns a scale that is then unused.",
+  "verdict": "equivalent"
+}

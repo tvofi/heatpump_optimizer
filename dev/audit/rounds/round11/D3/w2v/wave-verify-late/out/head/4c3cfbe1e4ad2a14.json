@@ -1,0 +1,35 @@
+{
+ "key": "4c3cfbe1e4ad2a14",
+ "function": "mold_safe_room_floor",
+ "baseline_line": 2851,
+ "head_span": [
+  2858,
+  2884
+ ],
+ "head_lines_matching_old": [
+  2878
+ ],
+ "site": "moved",
+ "head_line": 2878,
+ "runs": {
+  "tests/guard_pins.py": {
+   "rc": 0,
+   "fail_lines": [],
+   "summary": [
+    "ALL 251 GUARD PIN CHECKS PASSED"
+   ],
+   "wall_s": 5.4,
+   "load1": 1.083984375
+  },
+  "tests/finite_boundary.py": {
+   "rc": 0,
+   "fail_lines": [],
+   "summary": [
+    "ALL 123 FINITE BOUNDARY CHECKS PASSED"
+   ],
+   "wall_s": 106.2,
+   "load1": 1.0771484375
+  }
+ },
+ "killed_by": []
+}

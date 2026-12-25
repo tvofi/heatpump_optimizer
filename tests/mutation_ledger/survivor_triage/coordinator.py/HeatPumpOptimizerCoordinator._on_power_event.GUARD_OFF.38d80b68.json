@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._on_power_event GUARD_OFF 38d80b68",
+  "old": "        if new_state is None:",
+  "reason": "Equivalent (GUARD_OFF, `if new_state is None:` to `if False:`). With no new state the mutant runs on through self._peak_guard.throttled(now) (a read: it compares against _last_event, which only update() writes), _capacity_tariff() and _fuse_kw() (values built from the config, no writes), and returns either at `not tariff.enabled and fuse is None` or at `kw is None`, because inputs.state_power_kw(None) returns None on its first line. Nothing is written before either return, so no tracker, fold time or guard changes and the method returns None, as the original does. Measured: tests/guard_pins.py SURVIVED the mutant (mutant_run.py --spec, R11-MUTPIN-coordinator).",
+  "verdict": "equivalent"
+}

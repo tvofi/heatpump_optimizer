@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/accuracy.py:AccuracySample.from_dict CMP_BOUND 4f3fbb81",
+  "killed_by": "tests/features_model.py",
+  "old": "            interval_h=length if length is not None and length > 0 else None,",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`interval_h=length if length is not None and length >= 0 else None,`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

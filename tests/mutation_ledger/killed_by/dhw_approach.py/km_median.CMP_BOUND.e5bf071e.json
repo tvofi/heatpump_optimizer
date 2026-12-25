@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_approach.py:km_median CMP_BOUND e5bf071e",
+  "killed_by": "tests/features_plan.py",
+  "old": "        survival *= 1 - Fraction(events, sum(1 for s in samples if s.minutes >= t))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`survival *= 1 - Fraction(events, sum(1 for s in samples if s.minutes > t))`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=3."
+}

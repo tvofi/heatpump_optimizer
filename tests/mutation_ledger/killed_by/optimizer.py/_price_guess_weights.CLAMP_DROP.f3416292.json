@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_price_guess_weights CLAMP_DROP f3416292",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return 1.0 - 0.8 * ranks / float(max(len(prices) - 1, 1))",
+  "reason": "Recorded by `mutation_table.py --anchor`: CLAMP_DROP (`return 1.0 - 0.8 * ranks / float((len(prices) - 1))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

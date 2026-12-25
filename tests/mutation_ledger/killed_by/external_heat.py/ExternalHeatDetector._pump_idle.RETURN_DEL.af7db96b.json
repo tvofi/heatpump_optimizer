@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._pump_idle RETURN_DEL af7db96b",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        return obs.commanded_power_kw <= self.config.idle_power_kw",
+  "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=6."
+}
