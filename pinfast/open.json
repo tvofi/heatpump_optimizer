@@ -115,7 +115,8 @@
     "tests/block_duty.py",
     "tests/features_inputs.py",
     "tests/features_actuation.py",
-    "tests/features_dhw.py"
+    "tests/features_dhw.py",
+    "tests/edge.py"
    ],
    "cannot_judge": [
     "tests/entities.py"
@@ -134,7 +135,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_cycle.py",
