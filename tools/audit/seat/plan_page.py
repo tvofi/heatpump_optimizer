@@ -39,7 +39,8 @@ Status classes, one per group:
   `done`    resume.stage in roster_lib.DONE_STAGES, or a discharged group (a
             merged carries-open one with every carry marked). Labelled with the
             PR it merged through (merge commit first, then the latest merged PR
-            that answers for the group, then the commit's sha8).
+            that answers for the group, then the commit's sha8, else
+            "folded into another group").
   `live`    the plan's groups[g].live (queued for a slot when the group is not
             inherited and the plan starts it later than the replan instant).
   `partial` a merged `R<N>-GROUP:` titled PR delivered part of an open group.

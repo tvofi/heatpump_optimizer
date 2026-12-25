@@ -37,7 +37,8 @@ A forecast with no `basis` (a date with no plan behind it). A text field
 `detail`, a forecast's `basis`) that is not a string. `items` that is not a
 list. A file `--check` accepts is a file `section` draws. A phase the file
 does not list is drawn "not started" with dashes, never omitted; the page
-prints no date or count the file does not carry, with one exception. A
+prints no date or count the file does not carry, the axis ticks and one more
+exception apart. A
 `MODEL_TIMED` phase with no forecast that is not done shows the plan model's
 duration or "duration unmeasured". An invalid file is drawn as
 PHASES UNAVAILABLE with its first violation: the rest of the plan page stands.
