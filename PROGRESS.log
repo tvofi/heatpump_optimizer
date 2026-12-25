@@ -2,3 +2,4 @@
 1798217341 CKPT setup: clone unshallowed, identity pinned, comms init snapshot 32e7e36faa19
 1798217349 HB alive
 1798217373 CKPT closure recording started detached: 38 scripts, strace, record-only snapshot b358fbecc4e5
+1798217377 HB waits for done-ciproxy-tb15-clos-c
