@@ -57,11 +57,14 @@ for path in sorted(pkg(root).glob("*.py")):
             continue
         if kind == "rebind":
             body.append(f"\n    {fn.name} = staticmethod({fn.name})\n")
+        # One name, one class: main's census reads live code as dead where a file repeats a class name.
+        cls = "".join(p.title() for p in fn.name.strip("_").split("_")) + "Op"
+        while f"class {cls}:" in "".join(lines):
+            cls = "Also" + cls
         inner = ""
         if kind == "nested":
-            body, inner = ["    class Inner:\n", *("    " + ln if ln.strip() and i not in inside else ln
-                                                  for i, ln in enumerate(body[1:], fn.lineno))], ".Inner"
-        cls = "".join(p.title() for p in fn.name.strip("_").split("_")) + "Op"
+            body, inner = [f"    class {cls}Inner:\n", *("    " + ln if ln.strip() and i not in inside else ln
+                                                  for i, ln in enumerate(body[1:], fn.lineno))], f".{cls}Inner"
         lines[fn.lineno - 1:fn.end_lineno] = [
             f"class {cls}:\n", *body, f"\n\n{fn.name} = {cls}{'()' if kind == 'instance' else ''}{inner}.{fn.name}\n"]
         wrapped += 1

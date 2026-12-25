@@ -23,7 +23,7 @@ for clones in counters.gapped_clones(S, S.module_trees()):
     for k, (rel, name, line) in enumerate(clones[1:]):
         module = Path(rel).stem
         if module != "coordinator" and f"{module}.{name}" not in charged:
-            wanted[Path(rel).name][name, line] = LABELS[k % len(LABELS)]
+            wanted[Path(rel).name][name, line] = "Any" if receivers else LABELS[k % len(LABELS)]
 
 
 def own(fn):
