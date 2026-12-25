@@ -10,6 +10,8 @@ RESULT. Playwright and stress harnesses are not run here.
 """
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import os
 import re
@@ -76,7 +78,40 @@ def expected_from(path: Path) -> dict[str, str]:
     return found
 
 
-def _discover() -> tuple[str, ...]:
+# The marker is a line that starts with it, so prose that only names it marks nothing.
+def _harnesses_marked(base: str) -> list[str]:
+    """``_discover``'s read of dev/audit/harnesses/, run in a child: see ``_in_child``."""
+    return [
+        p.relative_to(base).as_posix()
+        for p in (Path(base) / "dev" / "audit" / "harnesses").rglob("*.py")
+        if p.name != "__init__.py" and re.search(r"(?m)^live-header:", p.read_text())
+    ]
+
+
+def _harnesses_declaring(base: str) -> list[str]:
+    """``declared_live``'s own read of the same directory, not by that predicate."""
+    return [
+        p.relative_to(base).as_posix()
+        for p in (Path(base) / "dev" / "audit" / "harnesses").rglob("*.py")
+        if p.name != "__init__.py"
+        and any(ln.startswith("live-header:") for ln in p.read_text().splitlines())
+    ]
+
+
+def _in_child(reader: str, base: Path) -> list[str]:
+    """``reader(base)`` from a child process. The harnesses are INERT: opened in
+    this process they would enter this script's closure, which merge refuses; a
+    child's opens are recorded as inert reads, as ``inline_scan``'s are."""
+    p = subprocess.run(
+        [sys.executable, "-c",
+         "import json, sys; sys.path.insert(0, 'tests'); import harness_headers as h; "
+         "print(json.dumps(getattr(h, sys.argv[1])(sys.argv[2])))", reader, str(base)],
+        cwd=ROOT, capture_output=True, text=True, check=True,
+    )
+    return json.loads(p.stdout)
+
+
+def _discover(base: Path = ROOT) -> tuple[str, ...]:
     # A harness header is executed only when the harness declares itself a
     # live instrument: a `live-header` line in the header. The corpus holds
     # two kinds of harness and executing both was measured wrong (#987's
@@ -109,14 +144,15 @@ def _discover() -> tuple[str, ...]:
     }
     marked = tuple(
         sorted(
-            str(p.relative_to(ROOT))
-            for p in (ROOT / "dev" / "audit" / "rounds").glob("round*/D*/*.py")
+            p.relative_to(base).as_posix()
+            for p in (base / "dev" / "audit" / "rounds").glob("round*/D*/*.py")
             if p.name != "__init__.py"
-            and "live-header" in p.read_text()
-            and p.relative_to(ROOT).as_posix() not in live
+            and re.search(r"(?m)^live-header:", p.read_text())
+            and p.relative_to(base).as_posix() not in live
         )
     )
-    return tuple(sorted(live)) + marked
+    harnesses = _in_child("_harnesses_marked", base)
+    return tuple(sorted(live)) + tuple(sorted({*marked, *harnesses} - live))
 
 
 # The directories the executed harnesses WRITE into. A generator whose output
@@ -150,7 +186,7 @@ def dirty_registers() -> tuple[bool, str]:
     return (not lines), "clean" if not lines else "uncommitted: " + "; ".join(lines)
 
 
-def declared_live() -> list[str]:
+def declared_live(base: Path = ROOT) -> list[str]:
     """Every harness in the corpus that declares ``live-header`` ANYWHERE.
 
     Written as an independent re-derivation of the corpus, deliberately not by
@@ -161,11 +197,12 @@ def declared_live() -> list[str]:
     so the check silently stopped executing claims.py between the two, on a
     commit that never touched the marker).
     """
-    return sorted(
-        str(p.relative_to(ROOT))
-        for p in (ROOT / "dev" / "audit" / "rounds").glob("round*/D*/*.py")
-        if p.name != "__init__.py" and "live-header" in p.read_text()
-    )
+    return sorted([
+        p.relative_to(base).as_posix()
+        for p in (base / "dev" / "audit" / "rounds").glob("round*/D*/*.py")
+        if p.name != "__init__.py"
+        and any(ln.startswith("live-header:") for ln in p.read_text().splitlines())
+    ] + _in_child("_harnesses_declaring", base))
 
 
 def printed_from(stdout: str) -> dict[str, str]:
@@ -673,6 +710,7 @@ LEGACY_CONTRACT_EXEMPT: dict[str, tuple[str, ...]] = {
     'dev/audit/rounds/round10/catchup/arch-b/v2_s4_notifier_realha.py': ('pin',),
     'dev/audit/rounds/round10/catchup/arch-s2/probe_coercion_reach.py': ('pin',),
     'dev/audit/rounds/round10/catchup/arch-s2/probe_rerender.py': ('pin',),
+    'dev/audit/rounds/round10/catchup/arch-s2/probe_scrub_mixin.py': ('pin',),
     'dev/audit/rounds/round10/catchup/arch-s6/cross.py': ('pin',),
     'dev/audit/rounds/round10/catchup/arch-s6/realha_climate.py': ('pin',),
     'dev/audit/rounds/round10/catchup/leads/l1_valve_unit.py': ('pin',),
@@ -915,8 +953,30 @@ def _scan_pin_stmt(stmt, pinned: set[str], const_seqs: dict[str, list[str]]) -> 
                         pinned.update(ss)
 
 
+def _module_level(stmts):
+    """Module-level statements in source order, through try, if and with bodies."""
+    import ast
+    for s in stmts:
+        if isinstance(s, (ast.Try, ast.TryStar)):
+            yield from _module_level(
+                s.body + [n for h in s.handlers for n in h.body] + s.orelse + s.finalbody)
+        elif isinstance(s, ast.If):
+            yield from _module_level(s.body + s.orelse)
+        elif isinstance(s, (ast.With, ast.AsyncWith)):
+            yield from _module_level(s.body)
+        else:
+            yield s
+
+
 def _numeric_mod_hits(node) -> list[str]:
     import ast
+    if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "import_module"
+            and isinstance(node.func.value, ast.Name) and node.func.value.id == "importlib"
+            and node.args and isinstance(node.args[0], ast.Constant)
+            and isinstance(node.args[0].value, str)):
+        head = node.args[0].value.split(".")[0]
+        return [head] if head in NUMERIC_MODULES else []
     if isinstance(node, ast.Import):
         return [a.name.split(".")[0] for a in node.names
                 if a.name.split(".")[0] in NUMERIC_MODULES]
@@ -942,16 +1002,22 @@ def contract_defects(text: str) -> tuple[str, ...]:
     const_seqs: dict[str, list[str]] = {}
     pin_bad = False
     has_num = False
-    for stmt in tree.body:
+    for stmt in _module_level(tree.body):
         _scan_pin_stmt(stmt, pinned, const_seqs)
-        if isinstance(stmt, (ast.Import, ast.ImportFrom)) and _numeric_mod_hits(stmt):
+        if isinstance(stmt, (ast.Import, ast.ImportFrom)):
+            imports = [stmt]
+        elif isinstance(stmt, (ast.Assign, ast.AnnAssign, ast.Expr)):
+            imports = ast.walk(stmt)
+        else:
+            imports = []
+        if any(_numeric_mod_hits(n) for n in imports):
             has_num = True
             if not set(THREAD_PINS) <= pinned:
                 pin_bad = True
             break
     if not has_num:
         for node in ast.walk(tree):
-            if isinstance(node, (ast.Import, ast.ImportFrom)) and _numeric_mod_hits(node):
+            if _numeric_mod_hits(node):
                 if not set(THREAD_PINS) <= pinned:
                     pin_bad = True
                 break
@@ -991,6 +1057,9 @@ def contract_scan(paths: list[Path] | None = None,
     targets = _contract_paths(base) if paths is None else paths
     # A copy with no git holds only part of the corpus, so a file it lacks is not stale there.
     whole = paths is not None or (base / ".git").exists()
+    if not whole:
+        print(f"  contract scan: no .git under {base}: the missing exempted file "
+              "and empty corpus refusals are skipped")
     allow = LEGACY_CONTRACT_EXEMPT if exempt is None else exempt
     bad: list[str] = []
     seen: set[str] = set()
@@ -1137,6 +1206,23 @@ def main() -> int:
             headroom_verdict(300.0, 480, {}) == (True, False), str(headroom_verdict(300.0, 480, {})))
     R.check("and an unrecorded run within it passes",
             headroom_verdict(100.0, 480, {}) == (True, True), str(headroom_verdict(100.0, 480, {})))
+    # #4632: a marked harness under dev/audit/harnesses/ is as live as one in a round.
+    with tempfile.TemporaryDirectory() as td:
+        marked = ["dev/audit/harnesses/marked.py", "dev/audit/harnesses/sub/deep.py",
+                  "dev/audit/rounds/round9/D1/marked.py"]
+        prose = ["dev/audit/harnesses/prose.py", "dev/audit/rounds/round9/D1/prose.py"]
+        for names, text in ((marked, '''"""A header.\n\nlive-header: kept.\n"""\n'''),
+                            (prose, '''"""Not a live-header harness: too slow."""\n''')):
+            for rel in names:
+                (Path(td) / rel).parent.mkdir(parents=True, exist_ok=True)
+                (Path(td) / rel).write_text(text)
+        readers = {"_discover": _discover, "declared_live": declared_live}
+        for label, reader in readers.items():
+            seen = set(reader(Path(td)))
+            R.check(f"{label} reads the marked harnesses of both homes",
+                    set(marked) <= seen, repr(sorted(seen)))
+            R.check(f"{label} does not read the word in prose as the marker (null control)",
+                    not set(prose) & seen, repr(sorted(seen)))
     clean, detail = dirty_registers()
     R.check(
         "the executed harnesses leave their committed output byte-identical",
@@ -1234,6 +1320,29 @@ def main() -> int:
             and contract_defects(good_ind) == ()
             and contract_defects(pure_helper) == (),
             f"{contract_defects(good_loop)!r} / {contract_defects(good_ind)!r} / {contract_defects(pure_helper)!r}")
+    # #4888: the pin order holds inside module-level try/if/with, and through importlib.
+    pins = "".join(f'os.environ.setdefault("{k}", "1")\n' for k in THREAD_PINS)
+    late = {
+        "try": "import os\ntry:\n    import numpy\nexcept ImportError:\n    pass\n" + pins + "import numpy\n",
+        "except": "import os\ntry:\n    pass\nexcept ImportError:\n    import numpy\n" + pins + "import numpy\n",
+        "if": "import os\nif os:\n    import numpy\n" + pins + "import numpy\n",
+        "with": "import os\nwith open(__file__):\n    import numpy\n" + pins + "import numpy\n",
+        "importlib": 'import os, importlib\nnp = importlib.import_module("numpy")\n' + pins,
+        "importlib in a def only": 'import importlib\ndef f():\n    importlib.import_module("numpy")\n',
+    }
+    for label, src in late.items():
+        R.check(f"harness contract refuses a numeric import before the pins: {label}",
+                contract_defects(src) == ("pin",), repr(contract_defects(src)))
+    early = [
+        "import os\ntry:\n" + "".join(f"    {ln}\n" for ln in pins.splitlines())
+        + "    import numpy\nfinally:\n    pass\n",
+        "import os, importlib\n" + pins + 'np = importlib.import_module("numpy")\n',
+        "import os, importlib\nj = importlib.import_module(\"json\")\n" + pins + "import numpy\n",
+        "import os\ndef f():\n    import numpy\n" + pins + "import numpy\n",
+    ]
+    R.check("harness contract passes pins ahead of such an import, another module, and a def body",
+            [contract_defects(s) for s in early] == [()] * 4,
+            repr([contract_defects(s) for s in early]))
     with tempfile.TemporaryDirectory() as td:
         p_ok = Path(td) / "ok.py"
         p_ok.write_text(good_loop)
@@ -1252,10 +1361,24 @@ def main() -> int:
         (part / "dev" / "audit" / "harnesses" / "ok.py").write_text(good_loop)
         empty.mkdir()
         (empty / ".git").mkdir()
-        copied = contract_scan(None, {"gone.py": ("pin",)}, part)
+        copied_out, checkout_out = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(copied_out):
+            copied = contract_scan(None, {"gone.py": ("pin",)}, part)
         (part / ".git").mkdir()
-        checkout = contract_scan(None, {"gone.py": ("pin",)}, part)
+        with contextlib.redirect_stdout(checkout_out):
+            checkout = contract_scan(None, {"gone.py": ("pin",)}, part)
         bare = contract_scan(None, {}, empty)
+        # A linked worktree has .git as a file.
+        (part / ".git").rmdir()
+        (part / ".git").write_text("gitdir: elsewhere\n")
+        linked = contract_scan(None, {"gone.py": ("pin",)}, part)
+    R.check("harness contract names the two refusals it skips on a tree with no .git",
+            "no .git" in copied_out.getvalue() and "missing exempted file" in copied_out.getvalue()
+            and "empty corpus" in copied_out.getvalue(), repr(copied_out.getvalue()))
+    R.check("and prints nothing of the kind in a checkout (null control)",
+            checkout_out.getvalue() == "", repr(checkout_out.getvalue()))
+    R.check("harness contract is as strict where .git is a file",
+            linked == ["gone.py: stale exemption (file missing)"], repr(linked))
     R.check("harness contract passes a partial copy with no git that lacks an exempted file",
             copied == [], repr(copied))
     R.check("harness contract refuses a missing exempted file, and an empty corpus, in a checkout",
