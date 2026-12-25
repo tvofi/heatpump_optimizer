@@ -50,3 +50,8 @@
 05:38:48 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
 05:38:49 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
 05:38:49 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
+05:39:15 unchanged tests/typing_ruler.py: rc=0 failed=0 26s traced
+05:39:31 unchanged tests/features_actuation.py: rc=0 failed=0 78s traced
+05:40:04 unchanged tests/features_dhw.py: rc=0 failed=0 89s traced
+05:40:08 harmless comment under tests/debug_collect.py: LIVES 2s
+05:40:08 KILLED custom_components/heatpump_optimizer/zone_solver.py:525 GUARD_OFF by tests/debug_collect.py (2s): one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no collector registered
