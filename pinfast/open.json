@@ -95,7 +95,9 @@
    "site": "custom_components/heatpump_optimizer/early_cutoff.py:341 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/early_cutoff.py:on_room_event GUARD_OFF caa90eb8",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/boost_drift_replay.py"
+   ],
    "crash": {
     "tests/features_actuation.py": "NameError: name 'room' is not defined",
     "tests/features_surface.py": "NameError: name 'room' is not defined"
@@ -110,7 +112,6 @@
     "tests/arch_score_head.py",
     "tests/assistant.py",
     "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
