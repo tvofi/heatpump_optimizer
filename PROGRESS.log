@@ -1,3 +1,4 @@
 1798175052 INIT r12-ciproxy-job-d12-combi-0b8e18b7-p3
 1798175070 HB alive
 1798175070 CKPT setup: harness and head checkout starting snapshot 325b043663ec
+1798175193 CKPT setup: unshallow fetch running in background snapshot 932f3e9def2c
