@@ -149,8 +149,9 @@ def _shown_faults(shown: Mapping[str, Any], forecast: int) -> list[str]:
     ids = [row.get("group_id") for row in rows]
     if not isinstance(series, Mapping) or list(series) != ids:
         faults.append(f"zone_forecast is not keyed by the rows' group_id: {list(series or ())} for {ids}")
-    elif any(not isinstance(values, list) or len(values) != forecast for values in series.values()):
-        faults.append(f"zone_forecast is not one value per forecast row ({forecast})")
+    elif any(not isinstance(values, list) or len(values) != forecast or not all(_is_a(v, float | None) for v in values)
+             for values in series.values()):
+        faults.append(f"zone_forecast is not one number or None per forecast row ({forecast})")
     return faults
 
 

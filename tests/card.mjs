@@ -1185,7 +1185,15 @@ check("#2257: a schedule estimate's money is the range between its two pricings 
 {
   const say = (answer) => whatIf.whatIf.summary({ ...simResult, ...answer });
   const money = (lo, hi) => say({ monthly_steady_cost_delta: lo, monthly_steady_cost_delta_shifted: hi });
-  const line = (text) => (/^<div>(.*?)<\/div>/.exec(text) || ["", ""])[1].replace(/<[^>]*>/g, "");
+  const line = (text) => {
+    let said = (/^<div>(.*?)<\/div>/.exec(text) || ["", ""])[1];
+    let was;
+    do {
+      was = said;
+      said = said.replace(/<[^>]*>/g, "");
+    } while (said !== was);
+    return said;
+  };
   const tail = " than the current plan, an estimate at the day's average weather and price that leaves out the optimizer's load shifting.";
   const table = [
     [0, 0, "About the same cost as the current plan"],
