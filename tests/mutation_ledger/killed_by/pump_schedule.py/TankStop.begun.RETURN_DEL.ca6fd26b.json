@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_schedule.py:TankStop.begun RETURN_DEL ca6fd26b",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        return self.holds or self.exercising",
+  "reason": "Measured by the fixer on the span \"R12-OWNER-CIRCULATION-PLANNING\" of tests/features_actuation.py, run alone on a mutated copy: RETURN_DEL (`pass`) took it from no failed check to at least one."
+}

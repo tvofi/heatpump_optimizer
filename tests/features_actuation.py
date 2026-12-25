@@ -7895,16 +7895,29 @@ R.check("frost, a floor and a hot fired store end it in the plan as they do in t
 _tp_repaired = []
 
 
+def _tp_with(flow, begun):
+    """The product's own stop, its walk over the plan alone replaced."""
+    return type("_TpStop", (_ts_ps.PlannedStop,), {"flow": staticmethod(flow)})(_ts_ps.TankStop(begun), ("room",), None, -_ts_math.inf, 70.0)
+
+
 def _tp_solve(flow, room=25.0, begun=False, **limits):
     p = _ts_replace(_ts_p, mixing_valve_target=21.0)
     opt = _tp_opt.HeatPumpOptimizer(_TP_Model(p), _tp_opt.OptimizationConfig(horizon_hours=6.0, time_step_minutes=15))
     repair = opt._repair_throttled_buffer_caps
     opt._repair_throttled_buffer_caps = lambda weather, *a: (_tp_repaired.append(weather.space_flow), repair(weather, *a))[1]
-    prices = np.where(np.arange(24) % 12 < 6, 0.5, 2.0)
-    return opt.optimize(inputs=_tp_opt.SolveInputs(
+    prices, solve, solves = np.where(np.arange(24) % 12 < 6, 0.5, 2.0), opt._optimize_space_only, []
+
+    def marked(*args):
+        solves.append(solve(*args))
+        opt._space_avail = np.full(24, len(solves))
+        return solves[-1]
+    opt._optimize_space_only = marked
+    plan = opt.optimize(inputs=_tp_opt.SolveInputs(
         state=_TS_State(room_temperature=room, slab_temperature=room, buffer_tank_temperature=55.0,
-                        outdoor_temperature=8.0, dhw_temperature=50.0), start_time=_tp_t0, planned_stop=flow and SimpleNamespace(flow=flow, was=_ts_ps.TankStop(begun)), limits=_tp_opt.SolveLimits(**limits),
+                        outdoor_temperature=8.0, dhw_temperature=50.0), start_time=_tp_t0, planned_stop=flow and _tp_with(flow, begun), limits=_tp_opt.SolveLimits(**limits),
         forecast=_tp_opt.ForecastSeries(prices=prices, outdoor_temps=np.full(24, 5.0))))
+    plan.left_by = int(opt._space_avail[0])
+    return plan
 
 
 _tp_asked = []
@@ -7929,6 +7942,8 @@ R.check("a stand in a warm house ranks under the running pump and ships; in a co
         _tp_told.pump_stands and _tp_told.objective_value < _tp_today.objective_value - 1e-9 and not _tp_today.pump_stands
         and not _tp_cold_told.pump_stands and _tp_left is None and _tp_cold_told.power_schedule == _tp_cold.power_schedule
         and _tp_cold_told.objective_value == _tp_cold.objective_value, str((_tp_told.objective_value, _tp_today.objective_value, _tp_cold_told.objective_value)))
+R.check("a refused stand leaves what the shipped plan's own solve left: the reports read that; null control: a stand that ships leaves its own",
+        (_tp_cold_told.left_by, _tp_told.left_by, _tp_cold.left_by) == (1, 2, 1), str((_tp_cold_told.left_by, _tp_told.left_by)))
 _tp_calls = len(_tp_asked)
 _tp_ties = [_tp_solve(lambda h, plan: np.ones(h.n_steps), begun=b) for b in (False, True)]
 R.check("a tie leaves the pump as it is: no stand begins that saves nothing, and none ends that costs nothing",

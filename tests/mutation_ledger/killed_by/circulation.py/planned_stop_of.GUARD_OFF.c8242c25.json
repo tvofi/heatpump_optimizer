@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/circulation.py:planned_stop_of GUARD_OFF c8242c25",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if not space or not pump_schedule.tank_between(space.params, config) or space.overridden:",
+  "reason": "Measured by the fixer on the span \"R12-OWNER-CIRCULATION-PLANNING\" of tests/features_actuation.py, run alone on a mutated copy: GUARD_OFF (`if False:`) took it from no failed check to at least one."
+}
