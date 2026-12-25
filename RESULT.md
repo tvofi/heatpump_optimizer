@@ -7,7 +7,7 @@ state=partial
 written=14
 survivors=0
 
-17 site(s): 14 killed, 3 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 12 min on 4 workers.
+17 site(s): 14 killed, 3 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 16 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/away.py:451 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/batchmath.py:73 GUARD_OFF -- killed by tests/features_actuation.py: recovery with the return in the plan buys less at the 10x price than one band for the whole plan, and the room is at the configured floor at
@@ -23,9 +23,9 @@ pinned   custom_components/heatpump_optimizer/price_tiles.py:239 RETURN_DEL -- k
 pinned   custom_components/heatpump_optimizer/published_plan.py:142 GUARD_OFF -- killed by tests/guard_pins.py: R11-SEAM-cycle-reporting-p2 3304e65b zero-step result publishes empty plans
 pinned   custom_components/heatpump_optimizer/quiet_windows.py:340 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/settings_index.py:216 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
-OPEN custom_components/heatpump_optimizer/drift.py:108 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
-OPEN custom_components/heatpump_optimizer/learner_progress.py:263 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 22 
+OPEN custom_components/heatpump_optimizer/drift.py:108 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 27 
+OPEN custom_components/heatpump_optimizer/learner_progress.py:263 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 20 
 OPEN custom_components/heatpump_optimizer/room_history.py:312 GUARD_OFF -- table's own verdict: killed by tests/features_inputs.py; crash: {'tests/features_inputs.py': 'ValueError: cannot reshape array of size 0 into shape (0,newaxis)'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 
-still running: custom_components/heatpump_optimizer/drift.py:108 CMP_BOUND tests/features_model.py for 2 min; custom_components/heatpump_optimizer/learner_progress.py:263 RETURN_DEL tests/features_inputs.py for 1 min; custom_components/heatpump_optimizer/room_history.py:312 GUARD_OFF tests/features_model.py for 1 min; custom_components/heatpump_optimizer/learner_progress.py:263 RETURN_DEL tests/features_actuation.py for 0 min
+still running: custom_components/heatpump_optimizer/learner_progress.py:263 RETURN_DEL tests/features_model.py for 3 min; null tests/features_model.py for 1 min; custom_components/heatpump_optimizer/drift.py:108 CMP_BOUND tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/drift.py:108 CMP_BOUND tests/features_inputs.py for 0 min
 VERDICT: INCOMPLETE
