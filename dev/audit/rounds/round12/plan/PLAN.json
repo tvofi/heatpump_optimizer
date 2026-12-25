@@ -11101,10 +11101,10 @@
   {
    "issue": 4611,
    "ids": [],
-   "verdict": "keep",
-   "into": "R12-CLASS-CLOSE-GOV",
+   "verdict": "decided",
+   "into": null,
    "round": 12,
-   "reason": "owner's choice, costed per merge; closes on tvofi's answer"
+   "reason": "tvofi's answer, 25 December: no. Closed as not planned; no build."
   },
   {
    "issue": 4792,
@@ -12862,7 +12862,8 @@
     "R12-SEAM-actuation-feedback-P2",
     "R12-MOVE-M7-STORE-SCHEMA",
     "R12-MOVE-M8-LEARNER-STATE",
-    "R12-NZONE-COMBI-PLAN",
+    "R12-OWNER-COMBI-LAYERED-P0",
+    "R12-OWNER-COMBI-LAYERED",
     "R12-SIMPLIFY-P01",
     "R12-SIMPLIFY-P02",
     "R12-SIMPLIFY-P03",
@@ -12993,7 +12994,8 @@
     "R12-SEAM-actuation-feedback-P2",
     "R12-MOVE-M7-STORE-SCHEMA",
     "R12-MOVE-M8-LEARNER-STATE",
-    "R12-NZONE-COMBI-PLAN",
+    "R12-OWNER-COMBI-LAYERED-P0",
+    "R12-OWNER-COMBI-LAYERED",
     "R12-SIMPLIFY-P01",
     "R12-SIMPLIFY-P02",
     "R12-SIMPLIFY-P03",
@@ -13115,7 +13117,8 @@
     "R12-SEAM-actuation-feedback-P2",
     "R12-MOVE-M7-STORE-SCHEMA",
     "R12-MOVE-M8-LEARNER-STATE",
-    "R12-NZONE-COMBI-PLAN",
+    "R12-OWNER-COMBI-LAYERED-P0",
+    "R12-OWNER-COMBI-LAYERED",
     "R12-SIMPLIFY-P01",
     "R12-SIMPLIFY-P02",
     "R12-SIMPLIFY-P03",
@@ -13314,7 +13317,8 @@
     "R12-SEAM-actuation-feedback-P2",
     "R12-MOVE-M7-STORE-SCHEMA",
     "R12-MOVE-M8-LEARNER-STATE",
-    "R12-NZONE-COMBI-PLAN",
+    "R12-OWNER-COMBI-LAYERED-P0",
+    "R12-OWNER-COMBI-LAYERED",
     "R12-SIMPLIFY-P14"
    ],
    "architect_note": "Production comments that contradict code or name dead references, and sentences over 40 words, in the card and the package (4388 merged into 4387). After the behaviour groups touching the same files, by hot-file order. 4 issues, 92 finding ids, size L; class tags I5, N-comment-style. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 11 (post-baseline): carries D14-s1-05 from the round-12 register at this seam. Revision 13: carries D5-s2-02, D5-s2-06, D5-s2-07, D5-s2-08, D5-s2-10, D5-s2-11, D5-s2-12, D5-s3-03, D5-s3-05, D5-s3-07, D5-s3-10 from the round-12 D5 register.",
@@ -13971,10 +13975,11 @@
     "R12-SEAM-actuation-feedback-P2",
     "R12-MOVE-M7-STORE-SCHEMA",
     "R12-MOVE-M8-LEARNER-STATE",
-    "R12-NZONE-COMBI-PLAN",
+    "R12-OWNER-COMBI-LAYERED-P0",
+    "R12-OWNER-COMBI-LAYERED",
     "R12-SIMPLIFY-P14"
    ],
-   "architect_note": "Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). Holds the class roll-ups whose members span several groups: #4772 R12-N12-reset-scope, #4755 R12-N12-feature-ungated, #4753 R12-P8, #4751 R12-N-restore-race, #4750 R12-N-confounded-learner, #4749 R12-N12-scope-mismatch, #4746 R12-N-log-flood, #4745 R12-N-dead-input, #4743 R12-N-swallowed-failure, #4742 R12-N-no-expiry, #4736 R12-P1, #4734 R12-N-duplicated-rule, #4732 R12-P2; with round 11's handed class issue of the same class where one exists (#3762, #3784, #3748, #3757, #3787, #3744). It runs after every member group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518 on origin/main 7cb371d3e1) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). A member added by the finder phase is placed by R12-P3-REPLAN, which adds its group to this group's after edges. Revision 13: #4753 (R12-P8), #4734 (R12-N-duplicated-rule) and round 11's #3787 close in R12-CLASS-CLOSE-GOV instead. Revision 14: also closes #4761 (N-shared-config), #4767 (P7), #4740 (N-entity-metadata), #4763 and #3764 (N-stale-step-actuation).",
+   "architect_note": "Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). Holds the class roll-ups whose members span several groups: #4772 R12-N12-reset-scope, #4755 R12-N12-feature-ungated, #4753 R12-P8, #4751 R12-N-restore-race, #4750 R12-N-confounded-learner, #4749 R12-N12-scope-mismatch, #4746 R12-N-log-flood, #4745 R12-N-dead-input, #4743 R12-N-swallowed-failure, #4742 R12-N-no-expiry, #4736 R12-P1, #4734 R12-N-duplicated-rule, #4732 R12-P2; with round 11's handed class issue of the same class where one exists (#3762, #3784, #3748, #3757, #3787, #3744). It runs after every member group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518 on origin/main 7cb371d3e1) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). A member added by the finder phase is placed by R12-P3-REPLAN, which adds its group to this group's after edges. Revision 13: #4753 (R12-P8), #4734 (R12-N-duplicated-rule) and round 11's #3787 close in R12-CLASS-CLOSE-GOV instead. Revision 14: also closes #4761 (N-shared-config), #4767 (P7), #4740 (N-entity-metadata), #4763 and #3764 (N-stale-step-actuation). Revision 19: carries the judge's 133 unproven rows that no group owns, and states each one's disposition before the round closes.",
    "adr": "ADR-R12-029",
    "design_owed": false,
    "prework": null
@@ -13999,8 +14004,7 @@
     4738,
     4739,
     4753,
-    4759,
-    4611
+    4759
    ],
    "merged": {},
    "severity": "medium",
@@ -15259,7 +15263,8 @@
     "R12-SEAM-actuation-feedback-P2",
     "R12-MOVE-M7-STORE-SCHEMA",
     "R12-MOVE-M8-LEARNER-STATE",
-    "R12-NZONE-COMBI-PLAN",
+    "R12-OWNER-COMBI-LAYERED-P0",
+    "R12-OWNER-COMBI-LAYERED",
     "R12-SIMPLIFY-P01",
     "R12-SIMPLIFY-P02",
     "R12-SIMPLIFY-P03",
@@ -15327,7 +15332,8 @@
     "R12-SEAM-actuation-feedback-P2",
     "R12-MOVE-M7-STORE-SCHEMA",
     "R12-MOVE-M8-LEARNER-STATE",
-    "R12-NZONE-COMBI-PLAN",
+    "R12-OWNER-COMBI-LAYERED-P0",
+    "R12-OWNER-COMBI-LAYERED",
     "R12-SIMPLIFY-P01",
     "R12-SIMPLIFY-P02",
     "R12-SIMPLIFY-P03",
@@ -15660,7 +15666,7 @@
    "merged": {},
    "severity": "medium",
    "seam": "actuation",
-   "architect_note": "Arbiter. Removal group P04 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: the resend, the late re-cut, two idle arms and two None tests; the served duty is leased once on every path. Patch: a4 logs/e1; missing: the lease. A user loses: a set-point the pump reset while off is written up to a minute later. Holds about 40 lines and 20 branches today, by the parts' counts. Waits for: F, then P03. On the live roster it also waits for R12-OWNER-POWER-SWITCH-ON-STOP, which is in batch F and has no row here. Revision 18: the seat starts on the handoff of P03, and the merge waits for the `after` edges. No stop date. Revision 18: P13 (arms only tests reach: seven arms, two 'no task' arms, one overflow test, SOLVING_MODES for the literal pairs) is built here, in commits of its own, test doubles first. Both rows change the coordinator, so one pull request saves a slot and a review. Proof for that half: the behaviour scripts green with only the named pins changed.",
+   "architect_note": "Arbiter. Removal group P04 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: the resend, the late re-cut, two idle arms and two None tests; the served duty is leased once on every path. Patch: a4 logs/e1; missing: the lease. A user loses: a set-point the pump reset while off is written up to a minute later. Holds about 40 lines and 20 branches today, by the parts' counts. Waits for: F, then P03. On the live roster it also waits for R12-OWNER-POWER-SWITCH-ON-STOP, which is in batch F and has no row here. Revision 18: the seat starts on the handoff of P03, and the merge waits for the `after` edges. No stop date. Revision 18: P13 (arms only tests reach: seven arms, two 'no task' arms, one overflow test, SOLVING_MODES for the literal pairs) is built here, in commits of its own, test doubles first. Both rows change the coordinator, so one pull request saves a slot and a review. Proof for that half: the behaviour scripts green with only the named pins changed. Revision 19: P13's 38 rows also stand in quiet_windows.py (D1-254), running_signal.py (D1-265), sensor.py (D1-268) and whatif.py (D1-317, D1-319).",
    "adr": "ADR-R12-054",
    "design_owed": false,
    "prework": {},
@@ -15749,14 +15755,18 @@
    "merged": {},
    "severity": "medium",
    "seam": "solver",
-   "architect_note": "Batch D solver. Removal group P08 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: the known build, the walk to the shortfall, the work limit, the start anchor, the second memo (W1), forms for old digits; one continuation. Patch: a7 apply_cuts.py for about a third. A user loses: nothing. Holds about 140 lines and 20 branches today, by the parts' counts. Waits for: D2. The seat starts on the head of batch D2 that the orchestrator names when it queues the job (4a44a6f3 on handoff-wip/r12-batch-d-checks at revision 16); its branch holds those commits, so it cannot merge before them. Revision 18: the seat starts on the published head of batch D2, and the merge waits for the `after` edges. No stop date.",
+   "architect_note": "Batch D solver. Removal group P08 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: the known build, the walk to the shortfall, the work limit, the start anchor, the second memo (W1), forms for old digits; one continuation. Patch: a7 apply_cuts.py for about a third. A user loses: nothing. Holds about 140 lines and 20 branches today, by the parts' counts. Waits for: D2. The seat starts on the head of batch D2 that the orchestrator names when it queues the job (4a44a6f3 on handoff-wip/r12-batch-d-checks at revision 16); its branch holds those commits, so it cannot merge before them. Revision 18: the seat starts on the published head of batch D2, and the merge waits for the `after` edges. No stop date. Revision 19: the three groups of D2 are now its `after` edges. CAP_REPAIR_WORK and the spent count in repair_caps (dhw_charges.py, C4b) go here; what is left of repair_caps is R12-OWNER-COMBI-LAYERED's to decide.",
    "adr": "ADR-R12-054",
    "design_owed": false,
    "prework": {},
    "findings": [],
    "issues": [],
    "size": "M",
-   "after": [],
+   "after": [
+    "R12-SEAM-solver-objective",
+    "R12-SEAM-solver-tank-credit",
+    "R12-NZONE-SOLVER"
+   ],
    "hot_files": [
     "optimizer.py"
    ]
@@ -15766,7 +15776,7 @@
    "merged": {},
    "severity": "medium",
    "seam": "solver",
-   "architect_note": "Solver leftovers. Removal group P09 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: M01, M03, M05b, M08, M11, M15, M22, the COP column cache and the zero sleep. The shortfall reading is R12-SIMPLIFY-P09-SHORTFALL. Leave run_once. Patch: the arms in a1 bench5.py spell each edit. A user loses: nothing. Holds about 95 lines and 17 branches today, by the parts' counts. Waits for: P08. The seat starts on the handoff head of P08; its branch holds those commits, so it cannot merge before them. It joins the lines of the shortfall reading in optimizer.py and dhw_planner.py if that merges first.",
+   "architect_note": "Solver leftovers. Removal group P09 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: M01, M03, M05b, M08, M11, M15, M22, the COP column cache and the zero sleep. The shortfall reading is R12-SIMPLIFY-P09-SHORTFALL. Leave run_once. Patch: the arms in a1 bench5.py spell each edit. A user loses: nothing. Holds about 95 lines and 17 branches today, by the parts' counts. Waits for: P08. The seat starts on the handoff head of P08; its branch holds those commits, so it cannot merge before them. It joins the lines of the shortfall reading in optimizer.py and dhw_planner.py if that merges first. Revision 19: leave _with_buffer_exo (two rows of M11, optimizer.py) alone: R12-OWNER-COMBI-LAYERED deletes or merges it. _tighten_buffer_caps (three rows of M11) stays here, because a separate buffer uses it too.",
    "adr": "ADR-R12-054",
    "design_owed": false,
    "prework": {},
@@ -15785,7 +15795,7 @@
    "merged": {},
    "severity": "medium",
    "seam": "solver",
-   "architect_note": "Shortfall reading. The part of removal group P09 of audit/r12-special-cases-judge b752a0e03207 that cannot wait (VERDICT.md, \"One question, one owner\": how short is the hot water). Shape and rules: ADR-R12-054. Goes: the three forms of the shortfall become dhw_planner.hot_water_gaps with SHORTFALL_K, given one path; _store_short and _dhw_shortfall_k call it or go; the published figure uses the same dead band. The separate walk stays an argument of that call, since M09 needs it. The combi part goes to the rebuild of the combi store. Patch: missing. A user loses: nothing; the shown shortfall agrees with the solver's. Waits for: P08. The seat starts on the handoff head of P08; its branch holds those commits, so it cannot merge before them. No stop date of its own: it stays in round 12 and keeps its edges into R12-TEXT-comments-production and R12-CLASS-CLOSE-PRODUCT when P09 leaves.",
+   "architect_note": "Shortfall reading. The part of removal group P09 of audit/r12-special-cases-judge b752a0e03207 that cannot wait (VERDICT.md, \"One question, one owner\": how short is the hot water). Shape and rules: ADR-R12-054. Goes: the three forms of the shortfall become dhw_planner.hot_water_gaps with SHORTFALL_K, given one path; _store_short and _dhw_shortfall_k call it or go; the published figure uses the same dead band. The separate walk stays an argument of that call, since M09 needs it. The combi arm of the reading goes to R12-OWNER-COMBI-LAYERED. Patch: missing. A user loses: nothing; the shown shortfall agrees with the solver's. Waits for: P08. The seat starts on the handoff head of P08; its branch holds those commits, so it cannot merge before them. No stop date of its own: it stays in round 12 and keeps its edges into R12-TEXT-comments-production and R12-CLASS-CLOSE-PRODUCT when P09 leaves.",
    "adr": "ADR-R12-054",
    "design_owed": false,
    "prework": {},
@@ -15823,14 +15833,18 @@
    "merged": {},
    "severity": "medium",
    "seam": "plant",
-   "architect_note": "Plant model. Removal group P11 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: idle tests and defaults, one store law, the tank law, the buffer question as a property (a1 M14). Patch: a2 removal-G1.patch, removal-G3.patch, plus the fully-metered test and the scalar wood share. A user loses: nothing. Holds about 55 lines and 38 branches today, by the parts' counts. Waits for: D2. The seat starts on the head of batch D2 that the orchestrator names when it queues the job (4a44a6f3 on handoff-wip/r12-batch-d-checks at revision 16); its branch holds those commits, so it cannot merge before them. Revision 18: the seat starts on the published head of batch D2, and the merge waits for the `after` edges. No stop date.",
+   "architect_note": "Plant model. Removal group P11 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: idle tests and defaults, one store law, the tank law, the buffer question as a property (a1 M14). Patch: a2 removal-G1.patch, removal-G3.patch, plus the fully-metered test and the scalar wood share. A user loses: nothing. Holds about 55 lines and 38 branches today, by the parts' counts. Waits for: D2. The seat starts on the head of batch D2 that the orchestrator names when it queues the job (4a44a6f3 on handoff-wip/r12-batch-d-checks at revision 16); its branch holds those commits, so it cannot merge before them. Revision 18: the seat starts on the published head of batch D2, and the merge waits for the `after` edges. No stop date. Revision 19: the three groups of D2 are now its `after` edges.",
    "adr": "ADR-R12-054",
    "design_owed": false,
    "prework": {},
    "findings": [],
    "issues": [],
    "size": "M",
-   "after": [],
+   "after": [
+    "R12-SEAM-solver-objective",
+    "R12-SEAM-solver-tank-credit",
+    "R12-NZONE-SOLVER"
+   ],
    "hot_files": [
     "thermal_model.py",
     "optimizer.py"
@@ -15912,7 +15926,7 @@
    "merged": {},
    "severity": "medium",
    "seam": "card",
-   "architect_note": "Process view. Removal group P17 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: dead parts, then the 133 routing parts, then one split rule and one shape rule, the backend's plan for both inlet answers, a pipe table for the 18 drawn rows. Patch: a5 removals.patch, routing_table_reduced.patch. A user loses: a frame round one pump and a figure that always reads 0.00. Holds about 630 lines and 190 branches today, by the parts' counts. Waits for: P16 and the owner's word on the pictures; last and alone in the card. It starts only when tvofi has seen pictures before and after. With the rest of the plan as it stands that is a merge after 2026-12-30T22:00Z, so the pictures need an answer by 2026-12-29T11:00Z. Revision 18: the seat starts on the handoff of P16, and the merge waits for the `after` edges. No stop date.",
+   "architect_note": "Process view. Removal group P17 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: dead parts, then the 133 routing parts, then one split rule and one shape rule, the backend's plan for both inlet answers, a pipe table for the 18 drawn rows. Patch: a5 removals.patch, routing_table_reduced.patch. A user loses: a frame round one pump and a figure that always reads 0.00. Holds about 630 lines and 190 branches today, by the parts' counts. Waits for: P16 and the owner's word on the pictures; last and alone in the card. It starts only when tvofi has seen pictures before and after. The answer on the pictures has no stop date. 2026-12-29T11:00Z is the time after which the closing date moves: from there each later hour closes the round an hour later. Revision 19's replay moves the date a little earlier, from about 04:00Z that day, and an answer at 11:00Z closes the round 7 h later (coordinator cap 3). Revision 18: the seat starts on the handoff of P16, and the merge waits for the `after` edges. No stop date.",
    "adr": "ADR-R12-054",
    "design_owed": false,
    "prework": {},
@@ -15993,7 +16007,7 @@
    "merged": {},
    "severity": "medium",
    "seam": "plant",
-   "architect_note": "One engine for every house: the judge's 127 merges (a2 G5, 105 rows; a6 G5, 22 rows; decisions.tsv, group R13). One plant model takes a list of zones; one and two zones are lists made by legacy_zone_groups, and the learners' lower floor becomes one zone of that list. One pull request, because the judge ties the learners' rows to the engine. Replaces R13-ONE-ENGINE. The learner's display rows (D1-141, 147 to 154) go first in the branch. Starts at the handoffs of emitter part 2, the CPU row and P11; merges behind them, emitter part 3, the setup flow and R12-OWNER-CIRCULATION-PLANNING (live roster). The order after the emitters is the owner's of 24 December: they land on today's one- and two-zone model first. Plans within the judge's -0.09 to +0.72 %, comfort equal, CPU as the CPU row left it; every golden that moves is claimed with its direction. Shape: ADR-R12-055.",
+   "architect_note": "One engine for every house: the judge's 127 merges (a2 G5, 105 rows; a6 G5, 22 rows; decisions.tsv, group R13). One plant model takes a list of zones; one and two zones are lists made by legacy_zone_groups, and the learners' lower floor becomes one zone of that list. One pull request, because the judge ties the learners' rows to the engine. Replaces R13-ONE-ENGINE. The learner's display rows (D1-141, 147 to 154) go first in the branch. Starts at the handoffs of emitter part 2, the CPU row, P11 and R12-OWNER-COMBI-LAYERED; merges behind them, emitter part 3, the setup flow and R12-OWNER-CIRCULATION-PLANNING (live roster). The order after the emitters is the owner's of 24 December: they land on today's one- and two-zone model first. Plans within the judge's -0.09 to +0.72 %, comfort equal, CPU as the CPU row left it; every golden that moves is claimed with its direction. Shape: ADR-R12-055. Revision 19: the design seat starts when the layered note is approved, because it must read that note; both rows change the store path in thermal_model.py, valve_store.py and zone_physics.py.",
    "adr": "ADR-R12-055",
    "design_owed": true,
    "prework": {},
@@ -16004,7 +16018,8 @@
     "R12-ONE-ENGINE-CPU",
     "R12-OWNER-EMITTER-P3",
     "R12-SIMPLIFY-P11",
-    "R12-NZONE-CONFIG-FLOW"
+    "R12-NZONE-CONFIG-FLOW",
+    "R12-OWNER-COMBI-LAYERED"
    ],
    "hot_files": [
     "coordinator.py",
@@ -16017,7 +16032,7 @@
    "merged": {},
    "severity": "medium",
    "seam": "actuation",
-   "architect_note": "Part 2 of R12-SEAM-actuation-feedback, the power loop. Four notes failed (last verdict 85c562af6c on 13fb915239): four of fourteen rows are worse when both arms run at the same six solve minutes. A fresh design seat starts from the cause, the open-loop target that puts the kWh in early, and not from the fourth note; it answers the verdict's five points and measures paired only. Takes part 1b's carries that need part 2 and the rows of part 1 that name it. The design seat starts now; the fixer at its approval and at the handoff of P04. No row worse where the paired mean is above zero by more than its own error. That reading touches the owner's words 'beyond the null control's noise', so tvofi is asked. Where the controlled temperature is not read there is no loop, by tvofi's decision of 25 December; #4747 is closed with that sentence for those installs. Shape: ADR-R12-055.",
+   "architect_note": "Part 2 of R12-SEAM-actuation-feedback, the power loop. Four notes failed (last verdict 85c562af6c on 13fb915239): four of fourteen rows are worse when both arms run at the same six solve minutes. A fresh design seat starts from the cause, the open-loop target that puts the kWh in early, and not from the fourth note; it answers the verdict's five points and measures paired only. Takes part 1b's carries that need part 2 and the rows of part 1 that name it. The design seat starts now; the fixer at its approval and at the handoff of P04. What counts as worse, ruled by the orchestrator on 25 December: both arms at the same six solve minutes; a row is worse where the mean is above zero by more than its own error; the same pairing rule as everywhere else. Pending owner confirmation, and it holds no start: the ruling reads tvofi's words 'beyond the null control's noise'. Where the controlled temperature is not read there is no loop, by tvofi's decision of 25 December; #4747 is closed with that sentence for those installs. Shape: ADR-R12-055.",
    "adr": "ADR-R12-055",
    "design_owed": true,
    "prework": {},
@@ -16087,24 +16102,45 @@
    ]
   },
   {
-   "group": "R12-NZONE-COMBI-PLAN",
+   "group": "R12-OWNER-COMBI-LAYERED-P0",
    "merged": {},
-   "severity": "medium",
-   "seam": "solver",
-   "architect_note": "A combi store with one small group fed straight from the store gets main's hot-water plan because of the piping condition. On mild days that leaves 49 to 83 K h unserved that the new plan would serve; in winter the new plan makes the direct group too warm. Both plans are judged by the solver's one objective, hot water and rooms over and under their limits at the product's own weights, and the better one ships. The piping condition goes. No switch on the share of the direct draw. Source: the coordinator's note of 2026-12-25; the rows are with the fixer of batch D2. Starts now on the published head of batch D2. No release lets a user store zone groups before it has merged: a rule for the stamp, not an edge of the setup flow. Shape: ADR-R12-055.",
+   "severity": "high",
+   "seam": "actuation",
+   "architect_note": "Part 0 of R12-OWNER-COMBI-LAYERED, small and released ahead of the rest. In v11.2.0 a layered store with the combi option on and a pump mode entity leaves the rooms cold: the plan books nearly all heat as hot water, the arbiter turns that label into hot-water mode, and a pump whose own probe finds the top hot stands still. Measured once, one start and one day, on a synthetic layered store: rooms 3.7 K under their minimum, 30.6 K h, 46 kWh of planned heat refused; the same store planned as two ordinary tanks keeps every room in its band. Two candidates, the first question of the layered design: a hot-water step while the top is above the pump's own start line (set-point less its hysteresis) falls back to space heating; or the option plans as two ordinary tanks. The first is a physical criterion that pump_arbiter.py already reads (_dhw_start_below_c). Edge: none on D2 when the change stays in pump_arbiter.py, where D2 at 4a44a6f3 changes no function. If the design takes the second candidate, or the fix reaches optimizer.py or dhw_planner.py in a function D2 changes, the three D2 groups become its `after` edges. Batch F changes _effective, _observe and _arbitrate in pump_arbiter.py: a file order, not an edge; whoever merges second joins the other's lines. Proof: a failing test first, on a layered store with the option on and a mode entity; the table over four starts, two climates and three layerings; null controls: a mixed store and two ordinary tanks give the same writes to the bit. Shape: ADR-R12-055.",
    "adr": "ADR-R12-055",
    "design_owed": false,
    "prework": {},
    "findings": [],
    "issues": [],
    "size": "M",
+   "after": [],
+   "hot_files": [
+    "pump_arbiter.py"
+   ]
+  },
+  {
+   "group": "R12-OWNER-COMBI-LAYERED",
+   "merged": {},
+   "severity": "high",
+   "seam": "plant",
+   "architect_note": "The combi store as a layered store. tvofi's group of 25 December: the live roster's row, its brief and its carries hold, and this row adds its place, its files and its lists. It takes the place of R12-NZONE-COMBI-PLAN, whose question, which hot-water plan a combi store with one small direct group gets, the layered model answers. Seats: the design seat starts now, at design/r12-owner-combi-layered. The build starts at the design's approval, D2's merge and the handoff of P08; it merges behind D2, P08 and part 0 (R12-OWNER-COMBI-LAYERED-P0). It owns the judge's combi list: the section 'Combi store' of VERDICT.md and the 15 rows of group COMBI in decisions.tsv, at audit/r12-special-cases-judge b752a0e03207. Each of the 15 is deleted, or stays with its number. The approved design decides what goes. In the files of P08 and P09: what P08 leaves of repair_caps in dhw_charges.py (C4b); _with_buffer_exo in optimizer.py (two rows of M11, left by P09); _combi_flux_exchange, _COMBI_EXCHANGE_ROUNDS (C6, six rows), _combi_dhw_exo and _cycle_flux in optimizer.py; the combi arm of the shortfall reading in optimizer.py and dhw_planner.py. _tighten_buffer_caps stays with P09, because a separate buffer uses it too. Outside them: C7b, the repeated outlet test and the combi floor's three call sites, in thermal_model.py, valve_store.py and zone_physics.py. It must still show four behaviours the judge names: heat a full store refuses comes off the plan (C2), missed hot water is priced in the space solve (C5), the charge stops at the user's limit (C7), and a disinfection cycle completes (C9). No release holds the setup flow before this row has merged: a rule for the stamp, not an edge of the setup flow. Shape: the approved design; order: ADR-R12-055.",
+   "adr": "ADR-R12-055",
+   "design_owed": true,
+   "prework": {},
+   "findings": [],
+   "issues": [],
+   "size": "XL",
    "after": [
     "R12-SEAM-solver-objective",
     "R12-SEAM-solver-tank-credit",
-    "R12-NZONE-SOLVER"
+    "R12-NZONE-SOLVER",
+    "R12-SIMPLIFY-P08",
+    "R12-OWNER-COMBI-LAYERED-P0"
    ],
    "hot_files": [
-    "optimizer.py"
+    "optimizer.py",
+    "thermal_model.py",
+    "valve_store.py"
    ]
   },
   {
@@ -16865,7 +16901,7 @@
   },
   "pin": {
    "roster_path": "dev/audit/rounds/round12/plan/r11/wave-r12-groups.json",
-   "roster_blob": "cee869a88600fd237790287d0bb9f96f484fb52a",
+   "roster_blob": "c486c662f29e2f8397f6bdc7e7d981bfabb9d16d",
    "start": "2026-12-24T15:00:00Z",
    "durations_blob": "d6ece5958f6b8f3e720ae3cf6faba16574294176"
   },
@@ -18426,11 +18462,15 @@
     "rank": 2,
     "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
    },
-   "R12-NZONE-COMBI-PLAN": {
+   "R12-SIMPLIFY-P14": {
     "rank": 2,
     "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
    },
-   "R12-SIMPLIFY-P14": {
+   "R12-OWNER-COMBI-LAYERED-P0": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-OWNER-COMBI-LAYERED": {
     "rank": 2,
     "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
    }
@@ -20073,7 +20113,12 @@
    },
    {
     "from": "R12-CLASS-CLOSE-GOV",
-    "to": "R12-NZONE-COMBI-PLAN",
+    "to": "R12-OWNER-COMBI-LAYERED-P0",
+    "adr": "ADR-R12-055"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-OWNER-COMBI-LAYERED",
     "adr": "ADR-R12-055"
    },
    {
@@ -20113,7 +20158,12 @@
    },
    {
     "from": "R12-CLASS-CLOSE-PRODUCT",
-    "to": "R12-NZONE-COMBI-PLAN",
+    "to": "R12-OWNER-COMBI-LAYERED-P0",
+    "adr": "ADR-R12-055"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-PRODUCT",
+    "to": "R12-OWNER-COMBI-LAYERED",
     "adr": "ADR-R12-055"
    },
    {
@@ -20183,7 +20233,12 @@
    },
    {
     "from": "R12-TEXT-card",
-    "to": "R12-NZONE-COMBI-PLAN",
+    "to": "R12-OWNER-COMBI-LAYERED-P0",
+    "adr": "ADR-R12-055"
+   },
+   {
+    "from": "R12-TEXT-card",
+    "to": "R12-OWNER-COMBI-LAYERED",
     "adr": "ADR-R12-055"
    },
    {
@@ -20298,7 +20353,12 @@
    },
    {
     "from": "R12-TEXT-comments-production",
-    "to": "R12-NZONE-COMBI-PLAN",
+    "to": "R12-OWNER-COMBI-LAYERED-P0",
+    "adr": "ADR-R12-055"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-OWNER-COMBI-LAYERED",
     "adr": "ADR-R12-055"
    },
    {
@@ -20338,7 +20398,12 @@
    },
    {
     "from": "R12-TEXT-comments-tests",
-    "to": "R12-NZONE-COMBI-PLAN",
+    "to": "R12-OWNER-COMBI-LAYERED-P0",
+    "adr": "ADR-R12-055"
+   },
+   {
+    "from": "R12-TEXT-comments-tests",
+    "to": "R12-OWNER-COMBI-LAYERED",
     "adr": "ADR-R12-055"
    },
    {
@@ -20453,7 +20518,12 @@
    },
    {
     "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-NZONE-COMBI-PLAN",
+    "to": "R12-OWNER-COMBI-LAYERED-P0",
+    "adr": "ADR-R12-055"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-OWNER-COMBI-LAYERED",
     "adr": "ADR-R12-055"
    },
    {
@@ -20568,7 +20638,12 @@
    },
    {
     "from": "R12-TEXT-docs-setup",
-    "to": "R12-NZONE-COMBI-PLAN",
+    "to": "R12-OWNER-COMBI-LAYERED-P0",
+    "adr": "ADR-R12-055"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-OWNER-COMBI-LAYERED",
     "adr": "ADR-R12-055"
    },
    {
@@ -20683,7 +20758,12 @@
    },
    {
     "from": "R12-TEXT-product-strings",
-    "to": "R12-NZONE-COMBI-PLAN",
+    "to": "R12-OWNER-COMBI-LAYERED-P0",
+    "adr": "ADR-R12-055"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-OWNER-COMBI-LAYERED",
     "adr": "ADR-R12-055"
    },
    {
@@ -20798,7 +20878,12 @@
    },
    {
     "from": "R12-TEXT-verify-card",
-    "to": "R12-NZONE-COMBI-PLAN",
+    "to": "R12-OWNER-COMBI-LAYERED-P0",
+    "adr": "ADR-R12-055"
+   },
+   {
+    "from": "R12-TEXT-verify-card",
+    "to": "R12-OWNER-COMBI-LAYERED",
     "adr": "ADR-R12-055"
    },
    {
@@ -20913,7 +20998,12 @@
    },
    {
     "from": "R12-TEXT-verify-comments",
-    "to": "R12-NZONE-COMBI-PLAN",
+    "to": "R12-OWNER-COMBI-LAYERED-P0",
+    "adr": "ADR-R12-055"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-OWNER-COMBI-LAYERED",
     "adr": "ADR-R12-055"
    },
    {
@@ -20953,7 +21043,12 @@
    },
    {
     "from": "R12-TEXT-verify-dev",
-    "to": "R12-NZONE-COMBI-PLAN",
+    "to": "R12-OWNER-COMBI-LAYERED-P0",
+    "adr": "ADR-R12-055"
+   },
+   {
+    "from": "R12-TEXT-verify-dev",
+    "to": "R12-OWNER-COMBI-LAYERED",
     "adr": "ADR-R12-055"
    },
    {
@@ -21068,7 +21163,12 @@
    },
    {
     "from": "R12-TEXT-verify-docs",
-    "to": "R12-NZONE-COMBI-PLAN",
+    "to": "R12-OWNER-COMBI-LAYERED-P0",
+    "adr": "ADR-R12-055"
+   },
+   {
+    "from": "R12-TEXT-verify-docs",
+    "to": "R12-OWNER-COMBI-LAYERED",
     "adr": "ADR-R12-055"
    },
    {
@@ -21183,7 +21283,12 @@
    },
    {
     "from": "R12-TEXT-verify-strings",
-    "to": "R12-NZONE-COMBI-PLAN",
+    "to": "R12-OWNER-COMBI-LAYERED-P0",
+    "adr": "ADR-R12-055"
+   },
+   {
+    "from": "R12-TEXT-verify-strings",
+    "to": "R12-OWNER-COMBI-LAYERED",
     "adr": "ADR-R12-055"
    },
    {
@@ -21289,7 +21394,7 @@
   ],
   "dispositions": {}
  },
- "revision": 18,
+ "revision": 19,
  "finder_phase": {
   "replan_group": "R12-P3-REPLAN",
   "reserve": {

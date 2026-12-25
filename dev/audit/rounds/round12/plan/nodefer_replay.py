@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Revision 18's replays: round 12 with nothing deferred, before and after the plan was optimized.
+"""Revision 19's replays: round 12 with nothing deferred, before and after the plan was optimized.
 
     python3 -I dev/audit/rounds/round12/plan/nodefer_replay.py [--live <commit>] [--start <UTC>]
 
@@ -32,7 +32,7 @@ _s = importlib.util.spec_from_file_location("simplify_replay", HERE / "simplify_
 sr = importlib.util.module_from_spec(_s)
 _s.loader.exec_module(sr)
 
-LIVE = "62154548ad56a38a944d5bbef21e3f445cd246db"
+LIVE = "843a91832f47f6378b9702785da0bcf4287ec9d9"
 SLOTS = 20
 TARGET = "2027-01-04T05:19:00Z"
 P = {n: sr.p(n) for n in range(1, 19)}
@@ -41,12 +41,13 @@ EM1, EM2, EM3, EM4 = ("R12-OWNER-EMITTER-CONDUCTANCE", "R12-OWNER-EMITTER-P2", "
 CPU, ENG = "R12-ONE-ENGINE-CPU", "R12-ONE-ENGINE"
 FB1, FB2 = "R12-SEAM-actuation-feedback", "R12-SEAM-actuation-feedback-P2"
 M7, M8 = "R12-MOVE-M7-STORE-SCHEMA", "R12-MOVE-M8-LEARNER-STATE"
-COMBI, VLATE = "R12-NZONE-COMBI-PLAN", "R12-TEXT-verify-late"
+LAY, PART0, VLATE = "R12-OWNER-COMBI-LAYERED", "R12-OWNER-COMBI-LAYERED-P0", "R12-TEXT-verify-late"
 CIRC, SLOW, WHY = ("R12-OWNER-CIRCULATION-PLANNING", "R12-OWNER-SLOW-DEVICE-FALLBACK",
                    "R12-OUTSIDE-REPORT-LEARN-WHY")
 DISINF = "R12-OWNER-DISINFECTION-CYCLE"
 M6 = "R12-MOVE-M6-SOLVE-FRAME"
-DESIGN = {EM2: 2.0, EM3: 2.0, EM4: 2.0, CPU: 2.0, ENG: 10.0, FB2: 10.0, M7: 2.0, M8: 10.0}
+DESIGN = {EM2: 2.0, EM3: 2.0, EM4: 2.0, CPU: 2.0, ENG: 10.0, FB2: 10.0, M7: 2.0, M8: 10.0, LAY: 10.0,
+          PART0: 2.0}  # part 0: the first question of the layered note
 F = ["R12-MOVE-M2-SOLVE-PIPELINE", FB1, "R12-SEAM-structure-counters-F", "R12-MOVE-M5-CARD-SPLIT",
      sr.SWITCH]
 TEXTS = ["R12-TEXT-product-strings", "R12-TEXT-docs-setup", "R12-TEXT-docs-mechanics", "R12-TEXT-card",
@@ -56,6 +57,7 @@ VERIFY = ["R12-TEXT-verify-strings", "R12-TEXT-verify-docs", "R12-TEXT-verify-ca
 CLOSE = "R12-CLASS-CLOSE-PRODUCT"
 CARRY: dict[str, float] = {}  # hours of a closing row's carries, as replan.py prices them
 LATE = [EM2, EM3, EM4, ENG, FB2, M8]
+PICTURES = (72, 80, 87, 96)  # hours from the start to the answer on P17's pictures; 87 is 12-29T11:00Z
 LEVERS = ("handoff", "order", "heads", "batch", "closing", "join")
 GOV = "R12-CLASS-CLOSE-GOV"
 D2_ALL = sr.D2 + ["R12-NZONE-CYCLE-SURFACE"]
@@ -76,28 +78,30 @@ def table(on: set[str]) -> dict[str, tuple[list, list]]:
               P[3]: ([], D1 + F), P[4]: ([P[3] + "~"], D1 + F + [P[3]]), P[12]: ([], F), P[16]: ([], F),
               P[17]: ([P[16] + "~"], [P[16]]), P[13]: ([], D1 + F), P[10]: ([], D2), P[11]: ([], D2),
               P[18]: ([P[8] + "~"], [P[8]]), P[9]: ([P[8] + "~"], [P[8]]), P[14]: ([], [sr.FLOW, sr.M4]),
-              COMBI: ([], D2), M7: ([P[5] + "~"], [P[5]])}
+              LAY: (D2 + [P[8] + "~"], D2 + [P[8], PART0]), PART0: ([], []), M7: ([P[5] + "~"], [P[5]])}
     else:  # revision 17's starts, and its rule for the rows it had deferred
         t |= {P[2]: ([], D1), P[5]: ([], D1), P[6]: (D1 + [P[7]], []), P[8]: ([], D2),
               P[3]: (D1 + F, []), P[4]: (D1 + F + [P[3]], []), P[12]: (D1 + F, []), P[16]: (D1 + F, []),
               P[17]: ([P[16]], []), P[13]: (D1 + F + [P[4], P[6]], []), P[10]: (D2, []), P[11]: ([], D2),
               P[18]: ([P[8]], []), P[9]: ([P[8]], []), P[14]: ([sr.FLOW, sr.M4], []),
-              COMBI: (D2, []), M7: ([P[5]], [])}
+              LAY: (D2 + [P[8], PART0], []), PART0: ([], []), M7: ([P[5]], [])}
     t |= {P[1]: ([], []), P[7]: ([], []), P[15]: ([], [])}
     if "order" in on:
         t |= {EM2: ([h(EM1)], [EM1] + D2), EM4: ([h(EM1)], [EM1]), M8: ([h(P[6])], D1 + [P[6]]),
               EM3: ([h(EM2), h(M8)], [EM2, M8]), CPU: ([], D2), FB2: ([h(P[4])], F + [P[4]]),
-              ENG: ([h(EM2), h(CPU), h(P[11])], [EM3, CPU, P[11], sr.FLOW, CIRC])}
+              ENG: ([h(EM2), h(CPU), h(P[11]), h(LAY)], [EM3, CPU, P[11], LAY, sr.FLOW, CIRC])}
     else:  # one behind the other: the emitters, the engine, the learners' step
         t |= {EM2: ([h(EM1)], [EM1] + D2), EM3: ([h(EM2)], [EM2]), EM4: ([h(EM3)], [EM3]),
-              CPU: ([h(P[11])], D2 + [P[11], sr.FLOW]), ENG: ([h(CPU), h(EM4)], [CPU, EM4, CIRC]),
+              CPU: ([h(P[11])], D2 + [P[11], sr.FLOW]), ENG: ([h(CPU), h(EM4), h(LAY)], [CPU, EM4, LAY, CIRC]),
               M8: ([h(ENG), h(P[6])], [ENG, P[6]]), FB2: ([h(P[4])], F + [P[4]])}
     return t
 
 
 def arm(live: dict, rows: dict, on: set[str], drop: set[str] = frozenset(),
-        d2_late: int = 0) -> dict:
+        d2_late: int = 0, more: dict = {}) -> dict:
+    """`more`: row -> extra waits of its first step and its merge; `Xn` is a wait of n hours from the start."""
     out = copy.deepcopy(live)
+    out["groups"] = [g for g in out["groups"] if g["group"] not in (LAY, PART0)]  # the plan's rows replace them
     by = {g["group"]: g for g in out["groups"]}
     for g in out["groups"]:
         if (g.get("resume") or {}).get("stage") == "handoff" or g["group"] in sr.D2:
@@ -113,6 +117,8 @@ def arm(live: dict, rows: dict, on: set[str], drop: set[str] = frozenset(),
     else:
         rows[P[4]] = {**rows[P[4]], "size": "S"}
     t = {k: v for k, v in table(on).items() if k not in drop}
+    for k, (f, l) in more.items():
+        t[k] = (t[k][0] + f, t[k][1] + l)
     design = {k: v for k, v in DESIGN.items() if k in t}
 
     def add(name, size, after, stage="not-started", like=None):
@@ -126,7 +132,8 @@ def arm(live: dict, rows: dict, on: set[str], drop: set[str] = frozenset(),
     for n, (first, land) in t.items():
         src = rows[n]
         if n in design:
-            add(n + "-DESIGN", f"D{design[n]:g}", [], like=src)
+            # the engine's design reads the layered note
+            add(n + "-DESIGN", f"D{design[n]:g}", [LAY + "-DESIGN"] if n == ENG and LAY in t else [], like=src)
         running = src["resume"]["stage"] == "in-progress"
         add(n + "~", "H-" + src["size"], fix(first) + ([n + "-DESIGN"] if n in design else []),
             "in-progress" if running else "not-started", src)
@@ -136,6 +143,10 @@ def arm(live: dict, rows: dict, on: set[str], drop: set[str] = frozenset(),
             add(n, "J", [n + "^"] + fix(land), "in-progress", src)
         else:
             add(n, src["size"], [n + "~"] + fix(land), "review", src)
+    for x in sorted({a for f, l in more.values() for a in f + l if a[0] == "X" and a[1:].isdigit()}):
+        add(x, x, [], like=by[sr.M4])
+        out["groups"][-1] |= {"files": [], "hot_files": []}
+    by[CLOSE]["carry"] = by[CLOSE].get("carry", []) + ["the judge's unproven rows"]
     # part 1 of the emitters: its handoff is its first round, its merge the rest
     e = by[EM1]
     e |= split_em1
@@ -191,7 +202,8 @@ def durations(speed: int, joins: int = 1) -> dict:
     d["sizes_hours"]["H-XL"] = d["first_round_hours"]["XL"]
     # a built head is running work: it takes no new coordinator slot, and replan.py prices a running
     # row at live_remaining_fraction of its size
-    d["sizes_hours"] |= {"J": joins * d["round_hours"] / d["live_remaining_fraction"], "X24": 24, "X48": 48}
+    d["sizes_hours"] |= {"J": joins * d["round_hours"] / d["live_remaining_fraction"], "X24": 24, "X48": 48,
+                         **{f"X{h}": h for h in PICTURES}}
     d["sizes_hours"] |= {"C-" + k: v for k, v in CARRY.items() if v}
     for h in set(DESIGN.values()):
         d["sizes_hours"][f"D{h:g}"] = h
@@ -226,11 +238,14 @@ def main() -> int:
     arms |= {f"before + {x}": ({x}, set()) for x in LEVERS}
     arms |= {"plan: all": (full, set())}
     arms |= {f"plan less {x}": (full - {x}, set()) for x in LEVERS}
-    arms |= {f"plan without {n}": (full, {n}) for n in (ENG, FB2, M8, M7, P[17], P[14], COMBI)}
+    arms |= {f"plan without {n}": (full, {n}) for n in (ENG, FB2, M8, M7, P[17], P[14], LAY, PART0)}
     arms |= {"plan, D2 one day later": (full, set(), 24), "plan, D2 two days later": (full, set(), 48)}
     arms |= {"plan + texts split, a late check behind": (full | {"texts"}, set())}
     arms |= {"plan without the engine and its CPU row": (full, {ENG, CPU}),
              "plan without emitter parts 2 to 4": (full, {EM2, EM3, EM4})}
+    arms |= {"plan, part 0 behind D2": (full, set(), 0, {PART0: (sr.D2, sr.D2)})}
+    arms |= {f"plan, P17's pictures answered {h} h from the start": (full, set(), 0, {P[17]: ([f"X{h}"], [])})
+             for h in PICTURES}
     built = {n: arm(live, rows, *v) for n, v in arms.items()}
     slow = "plan, every join takes three rounds"
     built[slow] = built["plan: all"]
@@ -253,6 +268,9 @@ def main() -> int:
             cur += x
             top = max(top, cur)
         print(f"  most rows open at once: {top}")
+    g = res["plan: all", 3, 1][1]
+    for k in (PART0, LAY + "-DESIGN", LAY + "~", LAY, ENG + "-DESIGN", ENG + "~", ENG, sr.FLOW, sr.M4, P[8], P[17] + "~"):
+        print(f"  {k}: {g[k]['start']} to {g[k]['finish']}")
     if a.detail:
         g = res["plan: all", 3, 1][1]
         for k in sorted((k for k in g if g[k].get("finish")), key=lambda k: g[k]["finish"]):
