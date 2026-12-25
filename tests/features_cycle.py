@@ -253,8 +253,8 @@ R.section("Batch D: what the coordinator prices, publishes and sends")
 
 
 _br_table("a fee from an entity is unknown while the entity says nothing, and nothing it says is a fee of its own",
-          lambda mode, value, minutes: _br_co._current_grid_fee_value(
-              _br_co.GridFeeSchedule(mode=mode, fixed=0.25), _R9F13_NOW, value, None if minutes is None else _br_min(minutes)),
+          lambda mode, value, minutes: _br_co.GridFeeSchedule(mode=mode, fixed=0.25).interval_fee(
+              _R9F13_NOW, _br_min(minutes or 0), value),
           ((_br_co.MODE_ENTITY, None, None), None), ((_br_co.MODE_ENTITY, None, 30), None), ((_br_co.MODE_ENTITY, 0.0, None), 0.25),
           ((_br_co.MODE_ENTITY, 0.5, None), 0.75), ((_br_co.MODE_ENTITY, 0.5, 30), 0.75), (("rules", None, None), 0.25), (("rules", None, 30), 0.25))
 
