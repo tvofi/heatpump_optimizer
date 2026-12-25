@@ -11,3 +11,4 @@
 1798185697 INBOX acked through 1
 1798185698 HALT ended the run 7852
 1798185701 DONE STOPPED: These houses were built without a switch every real one has: the result will not be counted. Publish nothing more than you have, then claim the next job from the queue.
+1798185705 DONE stopped by orchestrator STOP; RESULT.md published by wait_for as it stands (VERDICT INCOMPLETE stopped)
