@@ -6,7 +6,7 @@ tree=e2cfec1e30c8ab35fb40959fc2643ef76cff8428
 ## Scripts
 class_ratchet rc=0 seconds=56
 doc_claims rc=0 seconds=264
-typing_ruler NOT RUN
+typing_ruler rc=0 seconds=15
 cycle_lane NOT RUN
 structure NOT RUN
 mutation_table NOT RUN
@@ -17,6 +17,9 @@ summary: RESULT classes=27 controls_run=24 void=1 failed=0
 
 ### doc_claims
 summary:        (0 of 0 wiring marker(s) name only done groups: python3 tests/doc_claims.py --markers lists them; 0 user-doc marker(s): --markers --user)
+
+### typing_ruler
+summary: ALL 12 typing-ruler source checks PASSED
 
 ## Non-zero scripts with no real FAIL line: last 40 lines
 VERDICT-BASIS: all_ok=0
