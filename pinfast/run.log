@@ -76,3 +76,7 @@
 03:26:08 harmless comment under tests/features_surface.py: LIVES 99s
 03:26:08 KILLED custom_components/heatpump_optimizer/fabric_learning.py:182 GUARD_OFF by tests/features_surface.py (103s): rooms that call apart: every ratio within 0.05 and the level within 0.04 after four days, on radiators, slabs and both; eight groups: every ratio within 0.05 af
 03:31:25 KILLED custom_components/heatpump_optimizer/drift.py:108 CMP_BOUND by tests/features_inputs.py (82s): null: a stamp in the past, at the clock, or absent is kept
+03:32:38 harmless comment under tests/features_model.py: LIVES 206s
+03:32:38 KILLED custom_components/heatpump_optimizer/learner_progress.py:263 RETURN_DEL by tests/features_model.py (205s): each group with a ratio has its own row: its count, frozen by what holds it back, waiting where it is cold; the lower floor is off
+03:32:38 crash only custom_components/heatpump_optimizer/room_history.py:312 GUARD_OFF under tests/features_model.py: ValueError: cannot reshape array of size 0 into shape (0,newaxis)
+03:32:38 1 site(s) not killed by the first drivers; the rest of the table's drivers follow

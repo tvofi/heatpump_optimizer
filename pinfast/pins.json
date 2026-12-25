@@ -44,6 +44,11 @@
     "old": "    return reading, state",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/learner_progress.py:_colder RETURN_DEL c96fe348": {
+    "killed_by": "tests/features_model.py",
+    "old": "    return \"colder\" if zone - state.outdoor_temperature < HOUSE_LOSS_MIN_DELTA else None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/manual_plan.py:ManualOverride.judge_now CMP_BOUND 1b02a0b3": {
     "killed_by": "tests/manual_plan.py",
     "old": "        cold_room = space == PIN_OFF and (not rails or any(t < floor for t, floor in rails))",
