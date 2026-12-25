@@ -1,12 +1,12 @@
 """Why the plan heats now, judged by the plan's own objective (R10-WHY-NOW-WIDGET).
 
 ``classify_space_steps`` names one ranked reason per step from what the step
-looks like. This module asks the plan instead: each circuit's first run, the
-one going on or the next, is taken out, the rest is played again without
-solving, and what every term of the objective gains or loses is that run's
-account. The house's terms are per zone, so the zone a run is for is the row
-that rises most. It is read after the solve and never written back, so the
-plan cannot move.
+looks like. This module asks the plan instead. Each circuit's first run, the
+one going on or the next, is taken out and the rest is played again without
+solving. What each term of the objective gains or loses is that run's account.
+The house's terms are per zone, so the zone a run is for is the row that rises
+most. It is read after the solve and never written back, so the plan cannot
+move.
 
 No Home Assistant import: both solve paths call ``judge_runs`` once per
 result, and ``get_current_action`` reads step ``i``'s entry through
@@ -21,8 +21,9 @@ from typing import TYPE_CHECKING, Any, NamedTuple
 
 import numpy as np
 
+from .drift import utc_shift
 from .payload import REASON_LATER_FLOOR, REASON_SCHEDULED
-from .thermal_model import CHANNEL_ACTIVE_KW, channel_heating_draw
+from .thermal_model import channel_heating_steps
 
 if TYPE_CHECKING:
     from .optimizer import OptimizationResult
@@ -156,23 +157,22 @@ class RunWhy(NamedTuple):
     floor: WhyNowFloor | None
 
 
-def _first_run(draw: np.ndarray) -> slice | None:
-    """The steps of the first run in ``draw``; None where the circuit never heats."""
-    on = np.flatnonzero(draw > CHANNEL_ACTIVE_KW)
-    if not on.size:
+def _first_run(heats: list[bool]) -> slice | None:
+    """The steps of the first run in ``heats``; None where the circuit never heats."""
+    if True not in heats:
         return None
-    off = np.flatnonzero(draw[on[0]:] <= CHANNEL_ACTIVE_KW)
-    return slice(int(on[0]), int(on[0] + off[0]) if off.size else len(draw))
+    start = heats.index(True)
+    return slice(start, heats.index(False, start) if False in heats[start:] else len(heats))
 
 
-def _missed_floor(zone: str, kept: PlanScore, without: PlanScore, ends: Sequence[datetime]) -> WhyNowFloor:
+def _missed_floor(zone: str, kept: PlanScore, without: PlanScore, times: Sequence[datetime], dt_hours: float) -> WhyNowFloor:
     """Where the run's absence leaves ``zone`` furthest further under its minimum."""
     (with_c, floor), (without_c, _) = kept.held[zone], without.held[zone]
-    n = min(len(ends), len(floor), len(with_c))
+    n = min(len(times), len(floor), len(with_c))
     short = np.maximum(floor[:n] - without_c[:n], 0.0) - np.maximum(floor[:n] - with_c[:n], 0.0)
     k = int(np.argmax(short))
     return {"zone": zone, "limit_c": round(float(floor[k]), 1), "without_c": round(float(without_c[k]), 1),
-            "at": ends[k].isoformat()}
+            "at": utc_shift(times[k], timedelta(hours=dt_hours)).isoformat()}
 
 
 def judge_runs(
@@ -180,10 +180,9 @@ def judge_runs(
     space: np.ndarray, dhw: np.ndarray | None, times: Sequence[datetime], dt_hours: float,
 ) -> dict[str, RunWhy]:
     """Circuit -> what its first run is worth to the plan ``kept`` scores; one ``score`` per circuit that heats."""
-    ends = [t + timedelta(hours=dt_hours) for t in times]
     out: dict[str, RunWhy] = {}
     for circuit, power, other in ((SPACE, space, dhw), (HOT_WATER, dhw, space)):
-        run = None if power is None else _first_run(channel_heating_draw(power, other))
+        run = None if power is None else _first_run(channel_heating_steps(power, other))
         if power is None or run is None:
             continue
         rest = np.array(power, dtype=float)
@@ -193,7 +192,7 @@ def judge_runs(
         (term, zone), most = rises[0]
         out[circuit] = RunWhy(
             run.start, run.stop, dict(rises),
-            _missed_floor(zone, kept, without, ends) if term == FLOOR and most > 0 else None)
+            _missed_floor(zone, kept, without, times, dt_hours) if term == FLOOR and most > 0 else None)
     return out
 
 

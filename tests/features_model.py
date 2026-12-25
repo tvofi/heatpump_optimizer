@@ -7822,7 +7822,8 @@ for _tz_on in (False, True):
             _seen.append((a, _real(*a, **k)))
             return _seen[-1][1]
 
-        with mock.patch.object(_pl_opt, "combi_dhw_net_series", _lx_series):
+        with mock.patch.object(_pl_opt, "combi_dhw_net_series", _lx_series), \
+             mock.patch.object(_pl_opt.slot_drivers, "judge_runs", lambda *a: {}):  # its plans are not the published one
             _lx_r = _pl_opt.HeatPumpOptimizer(_lx_m, _pl_opt.OptimizationConfig()).optimize(inputs=_lx_inputs(
                 initial_state=_hm_tm.ThermalState(room_temperature=21.0, buffer_tank_temperature=45.0, dhw_temperature=45.0),
                 prices=_lx_prices, outdoor_temps=np.full(96, -8.0), start_time=_lx_start))

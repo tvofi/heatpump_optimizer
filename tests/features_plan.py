@@ -10720,6 +10720,7 @@ R.section("R12-OUTSIDE-REPORT-LEARN-WHY: why now, judged by the plan's own objec
 # two zones, no valve, 500 L, an 18 C setback with no return, dear now, cheaper
 # at night, cheapest at noon. It heats now for a zone that would fall later.
 from datetime import timezone as _why_tz  # noqa: E402
+from zoneinfo import ZoneInfo as _WhyZone  # noqa: E402
 from unittest import mock as _why_mock  # noqa: E402
 from heatpump_optimizer import payload as _why_pay, slot_drivers as _why, valve_store as _why_vs, zone_groups as _why_zg  # noqa: E402
 
@@ -10884,9 +10885,9 @@ R.check("no account past the plan, on an unknown price, or with no circuit plann
         and "why_now" not in _why.step_reasons(_why_res(), 4)
         and _why.step_reasons(_why_res(), 4)["space_reason"] is None is _why.step_reasons(_why_res(), 4)["dhw_reason"]
         and _why.step_reasons(_why_res(), 1)["space_reason"] == "later_floor", "")
-R.check("the first run is the one going on or the next, to its last step above the running line, and none where nothing heats",
-        [_why._first_run(np.array(p, dtype=float)) for p in (
-            [2, 2, 0, 2], [0, 1, 1], [0, 0], [0.05, 0.06, 0.05])] == [slice(0, 2), slice(1, 3), None, slice(1, 2)], "")
+R.check("the first run is the one going on or the next, to its last heating step, and none where nothing heats",
+        [_why._first_run([bool(k) for k in p]) for p in ([1, 1, 0, 1], [0, 1, 1], [0, 0], [0, 1, 0])]
+        == [slice(0, 2), slice(1, 3), None, slice(1, 2)], "")
 
 # The run's floor: only where a minimum rises most, and the worst added step.
 _why_ends = [_WHY_T0 + timedelta(minutes=15 * i) for i in range(1, 5)]
@@ -10915,6 +10916,10 @@ R.check("the run is taken out whole and once; the floor it is for is the step it
         and _why_j1["space"].rises == {("floor", "house"): 8.0, ("energy", ""): -5.0}
         and _why_j2["space"].floor is None is _why_j3["space"].floor and _why_j4 == {} and _why_s4 == [],
         f"{_why_j1} {_why_j2} {_why_j3} {_why_j4}")
+_why_fold = datetime(2026, 10, 25, 2, 45, tzinfo=_WhyZone("Europe/Stockholm"))
+R.check("the time of the missed minimum is the step's real end across the autumn clock change",
+        _why._missed_floor("house", _why_plan(1.0, [19] * 4), _why_plan(9.0, [17, 19, 19, 19]), [_why_fold] * 4, 0.25)["at"]
+        == "2026-10-25T02:00:00+01:00", "")
 _why_flat = _why_judge(_why.PlanScore(1.0, {("floor", "house"): 1.0}, {"house": (np.full(4, 19.0), np.full(4, 18.0))}),
                        kept=_why.PlanScore(1.0, {("floor", "house"): 1.0}, {"house": (np.full(4, 19.0), np.full(4, 18.0))}))[0]
 R.check("a minimum that costs nothing more without the run is not what the run is for", _why_flat["space"].floor is None, str(_why_flat))
