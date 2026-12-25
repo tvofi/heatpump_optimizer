@@ -69,3 +69,4 @@
 04:12:42 KILLED custom_components/heatpump_optimizer/optimizer.py:3683 RETURN_DEL by tests/guard_pins.py (16s): R11-MUTPIN-optimizer a8295e2d zero buffer COP priced finitely
 04:23:33 harmless comment under tests/features_model.py: LIVES 164s
 04:23:33 KILLED custom_components/heatpump_optimizer/optimizer.py:2898 GUARD_OFF by tests/features_model.py (2s): R11-D12-no-indoor-learners row 11: at rooms partial no room lead promise is filed; an indoor install, a no-list install and a whole list file every bucket; the 
+04:39:27 12 site(s) not killed by the first drivers; the rest of the table's drivers follow
