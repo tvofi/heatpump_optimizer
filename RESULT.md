@@ -112,7 +112,7 @@ expected scripts:
 104-Refuse-a-throwaway-git-repository-built-without-the-shared-helper rc=0 seconds=0
 105-Show-the-merge-train-refusing-its-own-fixtures rc=0 seconds=90
 106-Show-the-head-readiness-table-answering-its-own-fixtures rc=0 seconds=0
-107-Show-the-carry-check-and-the-queue-pre-flight-refusing-their-own-fixtu NOT RUN YET
+107-Show-the-carry-check-and-the-queue-pre-flight-refusing-their-own-fixtu rc=0 seconds=0
 108-Show-the-train-launcher-refusing-its-own-fixtures NOT RUN YET
 109-Show-the-figure-check-refusing-its-own-fixtures NOT RUN YET
 110-Show-the-figure-census-pinning-its-counting-rule NOT RUN YET
