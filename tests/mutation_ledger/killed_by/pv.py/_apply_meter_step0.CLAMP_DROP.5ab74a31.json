@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/pv.py:_apply_meter_step0 CLAMP_DROP 5ab74a31",
-  "killed_by": "tests/features_inputs.py",
-  "old": "    out[0] = min(measured_kw, peak_kw) if peak_kw > 0 else measured_kw",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`out[0] = (measured_kw) if peak_kw > 0 else measured_kw`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
-}
