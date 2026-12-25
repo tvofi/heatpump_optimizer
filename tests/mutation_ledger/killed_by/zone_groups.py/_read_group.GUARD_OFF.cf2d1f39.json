@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_groups.py:_read_group GUARD_OFF cf2d1f39",
-  "killed_by": "tests/features_inputs.py",
-  "old": "    if not is_valid_group_id(item.get(\"group_id\")):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,0 +1,7 @@
+head=4b13bf22f20c69b6a26af769135273dd5ccc2a16
+main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
+tree=4bc2bd7609e988c1e7dcc5b94ccad9230af43372
+bits_nolimit rc=0 seconds=90
+result: SAME
+
+VERDICT: PASS
