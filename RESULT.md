@@ -4,7 +4,7 @@ VERDICT: INCOMPLETE
 
 head=c93f434dcd28eb1648255c480ecb4f4058f163a7
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
-ran=52 planned=147
+ran=53 planned=147
 
 ## Commands (name rc seconds)
 class_ratchet rc=0 seconds=66
@@ -59,7 +59,7 @@ st043-Show-the-P3-move-ledger-and-holdout-chec rc=0 seconds=0
 st044-Refuse-a-temp-or-machine-path-in-a-track rc=0 seconds=0
 st045-Refuse-a-bare-array-expansion-in-a-set-u rc=0 seconds=1
 st046-Refuse-a-push-that-names-the-host-and-an rc=0 seconds=19
-st047-Render-the-sweep-template-and-the-policy NOT RUN
+st047-Render-the-sweep-template-and-the-policy rc=0 seconds=0
 st048-Show-the-orchestrator-tick-deciding-its NOT RUN
 st049-Refuse-a-self-testing-seat-instrument-th NOT RUN
 st050-Show-the-review-strength-enumerator-deci NOT RUN
