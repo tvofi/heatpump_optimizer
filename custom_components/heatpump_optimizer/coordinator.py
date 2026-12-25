@@ -380,7 +380,6 @@ from .thermal_model import (
     ThermalModel,
     ThermalParameters,
     ThermalState,
-    channel_heating_steps,
     dhw_mixed_litres,
     is_sunlit_interval,
     ROOMS_PARTIAL_FREEZE,
@@ -3245,6 +3244,22 @@ def _space_pump_to_drive(coord: Any) -> str | None:
     return str(entity) if entity else None
 
 
+def _space_facts(coord: Any, now: datetime) -> circulation.SpaceFacts:
+    """This pass's facts for the space pump (``circulation.async_drive_space``)."""
+    ctx, health, listed, freezes = _ctx_of(coord), coord._input_health or InputHealth(), rooms.readings_of(coord), _freeze_facts(coord)
+    config, params, state, read_rails = ctx._config, ctx._thermal_params, ctx._current_state, None
+    if pump_schedule.tank_between(params, config):
+        read_rails = coord._floor_rails(now, listed, pump_schedule.read_zones(state, health, listed, params.two_floors))
+    return circulation.SpaceFacts(
+        now=now, result=coord._optimization_result, action=coord._current_action or {}, params=params, opt_config=ctx._opt_config,
+        away_state=coord._away_state, holidays=away_mode.holiday_dates(coord.hass, config.holiday_calendar_entity, now), listed=listed,
+        rails=coord._floor_rails(now, listed), read_rails=read_rails, outdoor_temp=state.outdoor_temperature,
+        outdoor_c=health.live(CONF_OUTDOOR_TEMP_ENTITY) if config.outdoor_temp_entity else forecast_outdoor_now(coord._weather_forecast, now),
+        fired_c=pump_schedule.fired_store_c(params, config, health, freezes.external_heat),
+        overridden=coord._mode not in SOLVING_MODES or boost.space_boost_active(coord, now) or fault_hold.held(coord.entry)
+        or freezes.hybrid_source)
+
+
 def _plan_let_go(coord: Any) -> bool:
     """Whether the cycle has stopped actuating: a plan mode whose plan is stale.
 
@@ -3313,7 +3328,7 @@ def _freeze_facts(coord: Any) -> learning_freeze.Facts:
         away_recovery=bool(away.recovery_active),
         **hybrid_source.freeze_fields(config, hybrid_source.flags_of(coord), cooling=bool(signals.mode.cooling),
                                       reading=(seen := hybrid_source.observed(coord)).reading, interval=seen.interval),
-        **room_source.freeze_fields(room_source.states_for(coord), config),
+        **room_source.freeze_fields(room_source.states_for(coord), config), space_pump=circulation.flow_of(coord),
     )
 
 
@@ -4281,7 +4296,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         ctx = getattr(self, "_ctx", self)
         vvc_entity = ctx._config.vvc_pump_entity
-        space_entity = _space_pump_to_drive(self)
+        space_entity = None if self._mode == MODE_OFF else _space_pump_to_drive(self)
+        if space_entity is None:
+            circulation.forget_stop(self.entry)
         if self._mode == MODE_OFF:
             return
         now = dt_util.now()
@@ -4299,32 +4316,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             await circulation.command(self.hass, self.entry, ctx._config, circulation.DHW, on, reason)
 
         if space_entity:
-            result = self._optimization_result
-            idx = 0
-            schedule = None
-            if result is not None and result.power_schedule:
-                schedule = channel_heating_steps(result.power_schedule, result.dhw_power_schedule)
-                dt_hours = max(ctx._opt_config.dt_hours, 1e-6)
-                if result.timestamps:
-                    # #1299: the plan walks real instants, not wall clocks.
-                    since0 = _utc_age_seconds(now, result.timestamps[0])
-                    idx = int(max(0.0, since0 / 3600.0 / dt_hours))
-            heat_now, heat_next = pump_schedule.plan_commands_heat(
-                schedule, idx
-            )
-            action = self._current_action or {}
-            curve_driven = bool(action.get("heat_pump_on")) or (
-                abs(finite_float(action.get("displace_value"), 0.0)) > 0.01
-            )
-            state = _ctx_of(self)._current_state  # after the await above
-            on, reason = pump_schedule.space_pump_should_run(
-                plan_heat_now=heat_now,
-                plan_heat_next=heat_next,
-                curve_driven=curve_driven,
-                rails=self._floor_rails(now, rooms.readings_of(self)),
-                outdoor_temp=state.outdoor_temperature,
-            )
-            await circulation.command(self.hass, self.entry, ctx._config, circulation.SPACE, on, reason)
+            await circulation.async_drive_space(self.hass, self.entry, ctx._config, _space_facts(self, now))
 
     # ------------------------------------------------------------------
     # Buffer tank and building fabric learning
@@ -6034,6 +6026,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # Complete the health snapshot before any learner consults it.
         self._input_health = reader.health
         self._input_returns.arm(reader.health)
+        circulation.observe_flow(self, self.hass, ctx._config, _ctx_of(self)._thermal_params)
         self._learner_freezes = FreezeRecord()
 
         # #2 (gated): the curve learner's daily comfort evidence. Moved here,
@@ -7883,10 +7876,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return True
         return any(t < floor for t, floor in self._floor_rails(dt_util.now()))
 
-    def _floor_rails(self, now: datetime, listed: Sequence[rooms.RoomReading] = ()) -> list[tuple[float, float]]:
-        """Each zone's temperature, and ``listed`` rooms', beside the floor the rails hold it to now (``away.delivered_floors_c``)."""
+    def _floor_rails(self, now: datetime, listed: Sequence[rooms.RoomReading] = (), state: ThermalState | None = None) -> list[tuple[float, float]]:
+        """Each zone's temperature (in ``state``, else now), and ``listed`` rooms', beside the floor the rails hold it to now (``away.delivered_floors_c``)."""
         ctx = getattr(self, "_ctx", self)
-        return pump_schedule.floor_rails(ctx._thermal_params, ctx._current_state, away_mode.delivered_floors_c(
+        return pump_schedule.floor_rails(ctx._thermal_params, state or ctx._current_state, away_mode.delivered_floors_c(
             ctx._opt_config, self._away_state, now, away_mode.holiday_dates(
                 self.hass, ctx._config.holiday_calendar_entity, now), ctx._current_state.outdoor_temperature,
             self._mold_floor_series), listed)

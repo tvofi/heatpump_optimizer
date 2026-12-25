@@ -33,7 +33,7 @@ from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.util import dt as dt_util
 
 from .accuracy import utc_elapsed_seconds
-from .drift import stored_instant, utc_shift
+from .drift import stored_instant, utc_shift, utc_step_starts
 from .entry_config import EntryConfig
 from .inputs import parse_bool
 from .payload import AwayView
@@ -451,6 +451,25 @@ def _solve_fields(opt_config: OptimizationConfig, state: AwayState | None, widen
     return config
 
 
+def _planned_fields(opt_config: OptimizationConfig, state: AwayState | None, widen_by: tuple[float, ...]) -> dict[str, Any]:
+    """:func:`_solve_fields` over the whole plan: a return it reaches ends the setback inside it."""
+    fields = _solve_fields(opt_config, state, widen_by)
+    if state is None or not state.active or (until := _planned_end(opt_config, state)) is None:
+        return fields
+    return {**_solve_fields(opt_config, None, widen_by), "away_until": until, "away_band": fields}
+
+
+def delivered_band(
+    opt_config: OptimizationConfig, state: AwayState | None, now: datetime, holidays: frozenset[date],
+) -> tuple[float, float]:
+    """The band's top and the highest comfort target of the 24 h from ``now``, °C, as the solve
+    holds them: set back while away, the configured ones from the planned end of it."""
+    config = replace(opt_config, holiday_dates=holidays, **_planned_fields(opt_config, state, ()))
+    return config.max_temp, max(
+        config.in_force_at(when).get_comfort_temp(when.hour + when.minute / 60.0, when)
+        for when in utc_step_starts(now, 96, timedelta(minutes=15)))
+
+
 def solve_bands(
     opt_config: OptimizationConfig,
     thermal_params: _SetbackThermal,
@@ -477,13 +496,11 @@ def solve_bands(
     read from, so nothing is unwound after the solve and a write landing
     while it runs survives (#1517).
     """
-    config = _solve_fields(opt_config, state, widen_by)
+    config = _planned_fields(opt_config, state, widen_by)
     floors = dict(zip(_DHW_FIELDS, (thermal_params.dhw_min_temp, thermal_params.dhw_idle_min_temp)))
     dhw: dict[str, float | None] = {**floors}
     if state is None or not state.active:
         return config, dhw
-    if (until := _planned_end(opt_config, state)) is not None:
-        config = {**_solve_fields(opt_config, None, widen_by), "away_until": until, "away_band": config}
     if not state.recovery_active:
         floor = state.dhw_min_temperature or DEFAULT_AWAY_DHW_MIN_TEMP
         dhw = {**{n: min(v, floor) for n, v in floors.items()},

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/away.py:_planned_fields GUARD_OFF a74f2e2e",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if state is None or not state.active or (until := _planned_end(opt_config, state)) is None:",
+  "reason": "Measured by the fixer on the span \"R12-OWNER-CIRCULATION-PLANNING\" of tests/features_actuation.py, run alone on a mutated copy: GUARD_OFF (`if False:`) took it from no failed check to at least one."
+}

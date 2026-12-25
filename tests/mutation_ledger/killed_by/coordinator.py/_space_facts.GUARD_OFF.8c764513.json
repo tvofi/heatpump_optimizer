@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_space_facts GUARD_OFF 8c764513",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if pump_schedule.tank_between(params, config):",
+  "reason": "Measured by the fixer on the span \"R12-OWNER-CIRCULATION-PLANNING\" of tests/features_actuation.py, run alone on a mutated copy: GUARD_OFF (`if False:`) took it from no failed check to at least one."
+}

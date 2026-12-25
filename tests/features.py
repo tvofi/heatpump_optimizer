@@ -89114,7 +89114,7 @@ _bt_returns = [
 R.check(
     "the freeze reasons keep main's order, the boost's after ventilation and before the tail freeze",
     _bt_returns == ["REASON_EXTERNAL_HEAT", "facts.signals", "REASON_DEFROSTING",
-                    "f'{problem}:{key}'", "REASON_VENTILATION", "facts.boost",
+                    "f'{problem}:{key}'", "unpumped", "REASON_VENTILATION", "facts.boost",
                     "facts.tail"],
     f"{_bt_returns}",
 )

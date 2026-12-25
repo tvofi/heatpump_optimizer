@@ -106,6 +106,12 @@ def house_c(readings: Sequence[RoomReading], two_zone: bool, fallback_c: float) 
     return fallback_c if measured is None else measured
 
 
+def highest_target_c(readings: Sequence[RoomReading], top_c: float) -> float:
+    """The highest target a listed room's own thermostat asks for, degC, at most ``top_c``; ``-inf`` with none."""
+    return max((min(r.target_c, top_c) for r in readings
+                if usable_c(r) is not None and r.target_c is not None and r.hvac_mode in TARGET_COUNTS_IN), default=-math.inf)
+
+
 def measured_c(readings: Sequence[RoomReading], two_zone: bool) -> float | None:
     """The summary's mean, degC; None under the quorum, with no list, or on a two-zone model."""
     summary = None if two_zone else summarize(readings)
