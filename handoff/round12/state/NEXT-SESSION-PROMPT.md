@@ -14,9 +14,7 @@ git show origin/handoff/audit-r12-roster:dev/programme/rosters/wave-r12-groups.j
 
 Worktrees in flight (a crashed seat restarts from its branch and note, never from scratch):
 - R12-SEAM-solver-objective (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-SEAM-actuation-lifecycle (stage carries-open, branch `handoff/r12-fix-actuation-lifecycle`): `git fetch origin handoff/r12-fix-actuation-lifecycle && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-actuation-feedback (stage handoff, branch `handoff/r12-fix-actuation-feedback-p1`): `git fetch origin handoff/r12-fix-actuation-feedback-p1 && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-SEAM-config-flow-input (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-SEAM-test-barriers (stage handoff, branch `handoff/r12-seam-test-barriers-r4`): `git fetch origin handoff/r12-seam-test-barriers-r4 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-GOV-scan-coverage (stage review, branch `handoff/gov-scan-coverage`): `git fetch origin handoff/gov-scan-coverage && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-GOV-selftest-seat (stage handoff, branch `handoff/gov-selftest-seat`): `git fetch origin handoff/gov-selftest-seat && git worktree add --detach $SEAT/wt FETCH_HEAD`
@@ -26,17 +24,12 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-EVAL-COVERAGE-READ (stage handoff): no branch pushed yet, so nothing to fetch
 - R12-CLASS-CLOSE-PRODUCT (stage in-progress, branch `handoff/r12-class-close-product-p1`): `git fetch origin handoff/r12-class-close-product-p1 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-LEDGERED-SURVIVORS (stage review): no branch pushed yet, so nothing to fetch
-- R12-NZONE-LEARNER (stage carries-open, branch `handoff/r12-fix-nzone-learner-p2`): `git fetch origin handoff/r12-fix-nzone-learner-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-NZONE-SOLVER (stage handoff, branch `handoff/r12-fix-nzone-solver`): `git fetch origin handoff/r12-fix-nzone-solver && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-NZONE-CYCLE-SURFACE (stage handoff, branch `handoff/r12-fix-nzone-cycle-surface-p2`): `git fetch origin handoff/r12-fix-nzone-cycle-surface-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-NZONE-CONFIG-FLOW (stage handoff, branch `handoff/r12-fix-nzone-config-flow-r3`): `git fetch origin handoff/r12-fix-nzone-config-flow-r3 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-NZONE-CARD-DOCS (stage handoff, branch `handoff/r12-nzone-card-docs`): `git fetch origin handoff/r12-nzone-card-docs && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-MOVE-M3-DUPLICATION (stage carries-open, branch `handoff/r12-fix-m3-duplication`): `git fetch origin handoff/r12-fix-m3-duplication && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-SEAM-money-tariff-F (stage carries-open, branch `handoff/r12-fix-money-tariff-f`): `git fetch origin handoff/r12-fix-money-tariff-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-test-gates-F (stage handoff, branch `handoff/r12-fix-test-gates-f`): `git fetch origin handoff/r12-fix-test-gates-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-EVAL-REGRET-INSTALLS-F (stage review, branch `handoff/r12-fix-eval-regret-installs-f`): `git fetch origin handoff/r12-fix-eval-regret-installs-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-SEAM-actuation-release-F (stage carries-open, branch `handoff/r12-fix-actuation-release-f`): `git fetch origin handoff/r12-fix-actuation-release-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-SEAM-inputs-freshness-F (stage carries-open, branch `handoff/r12-fix-inputs-freshness-f`): `git fetch origin handoff/r12-fix-inputs-freshness-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-structure-counters-F (stage handoff, branch `handoff/seam-structure-counters-f`): `git fetch origin handoff/seam-structure-counters-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-GOV-inherited-red (stage handoff, branch `handoff/gov-inherited-red`): `git fetch origin handoff/gov-inherited-red && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-GOV-merge-classes (stage handoff): no branch pushed yet, so nothing to fetch
@@ -59,7 +52,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-OUTSIDE-REPORT-LEARN-WHY (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-OWNER-COMBI-LAYERED (stage design): no branch pushed yet, so nothing to fetch
 
-Ready next (after-edges satisfied; nothing open constrains them): R12-EVAL-COVERAGE, R12-EVAL-COVERAGE-READ, R12-EVAL-REGRET-INSTALLS-F, R12-GOV-inherited-red, R12-GOV-ledger-tools, R12-GOV-merge-classes, R12-GOV-selftest-policy, R12-LEDGERED-SURVIVORS, R12-MOVE-M2-SOLVE-PIPELINE, R12-MOVE-M3-DUPLICATION, R12-MOVE-M5-CARD-SPLIT, R12-NZONE-LEARNER, R12-OUTSIDE-REPORT-LEARN-WHY, R12-OWNER-BATCH-BUILDER, R12-OWNER-CIRCULATION-PLANNING, R12-OWNER-COMBI-LAYERED, R12-OWNER-DISINFECTION-CYCLE, R12-OWNER-EMITTER-CONDUCTANCE, R12-OWNER-POWER-SWITCH-ON-STOP, R12-OWNER-SPECIAL-CASE-AUDIT, R12-SEAM-actuation-feedback, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-release-F, R12-SEAM-config-flow-input, R12-SEAM-inputs-freshness-F, R12-SEAM-money-tariff-F, R12-SEAM-solver-objective, R12-SEAM-structure-counters-F, R12-SEAM-test-barriers, R12-SEAM-test-gates-F, R12-TEXT-tools-stable, R13-PREP-PER-ROOM-DESIGNS
+Ready next (after-edges satisfied; nothing open constrains them): R12-EVAL-COVERAGE, R12-EVAL-COVERAGE-READ, R12-EVAL-REGRET-INSTALLS-F, R12-GOV-inherited-red, R12-GOV-ledger-tools, R12-GOV-merge-classes, R12-GOV-selftest-policy, R12-LEDGERED-SURVIVORS, R12-MOVE-M2-SOLVE-PIPELINE, R12-MOVE-M5-CARD-SPLIT, R12-OUTSIDE-REPORT-LEARN-WHY, R12-OWNER-BATCH-BUILDER, R12-OWNER-CIRCULATION-PLANNING, R12-OWNER-COMBI-LAYERED, R12-OWNER-DISINFECTION-CYCLE, R12-OWNER-EMITTER-CONDUCTANCE, R12-OWNER-POWER-SWITCH-ON-STOP, R12-OWNER-SPECIAL-CASE-AUDIT, R12-SEAM-actuation-feedback, R12-SEAM-solver-objective, R12-SEAM-structure-counters-F, R12-SEAM-test-barriers, R12-SEAM-test-gates-F, R12-TEXT-tools-stable, R13-PREP-PER-ROOM-DESIGNS
 
 ## Resume steps
 
