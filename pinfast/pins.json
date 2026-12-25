@@ -24,6 +24,11 @@
     "old": "        hi = min(n_steps, j + window + 1)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`hi = (n_steps)`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
   },
+  "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._build_dhw_requirements GUARD_OFF 8937e772": {
+    "killed_by": "tests/features_model.py",
+    "old": "        if self._beside_kw is None and (beside_kw := beside_series(derate, space_demand, h.n_steps)) is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/duty_legs.py:served_heating RETURN_DEL dbff231e": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return space",
@@ -38,6 +43,11 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "        return True",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/fabric_learning.py:fold_joint_heat_loss_and_gains CMP_BOUND 290ed1b7": {
+    "killed_by": "tests/features_model.py",
+    "old": "    target = np.where(weight > 0.0, np.clip(g_hat, 0.0, g_hi), old + level - float(np.average(old, weights=weight)))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`target = np.where(weight >= 0.0, np.clip(g_hat, 0.0, g_hi), old + level - float(np.average(old, weights=weight)))`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
   },
   "custom_components/heatpump_optimizer/inputs.py:state_age RETURN_DEL 220e417d": {
     "killed_by": "tests/typing_ruler.py",
