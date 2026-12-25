@@ -5528,7 +5528,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         held = pump_arbiter.state_for(self)
         pump_arbiter.recut_late(held, self.arbiter_inputs, self._cut_action, dt_util.now())
         self._overlay_boost()
-        extras = await solve_gate.async_publish_solved(self, self._build_data_dict, functools.partial(_publish_uncycled, self), _best_effort_cycle_step)
+        extras = await solve_gate.async_publish_solved(self, self._mode, self._build_data_dict, functools.partial(_publish_uncycled, self), _best_effort_cycle_step)
         await self._apply_action()
         async with held.tail_lock:
             await held.run_tail(self._async_step_tail)
@@ -5590,7 +5590,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "First refresh completed without a solve; the real solve "
                 "follows in the background"
             )
-            late = functools.partial(solve_gate.async_warn_unplanned, self, 2.0 * _interval_in_force(self))
+            late = functools.partial(issues.async_warn_unplanned, self, 2.0 * _interval_in_force(self), lambda: self._mode)
             self.entry.async_on_unload(async_call_later(self.hass, 120.0 * _interval_in_force(self), late))
             return solve_gate.mark_first_solve_pending(self._build_data_dict(), timedelta(minutes=_interval_in_force(self), seconds=PROCESS_REPLY_TIMEOUT_S))
         except (UpdateFailed, ConfigEntryAuthFailed):

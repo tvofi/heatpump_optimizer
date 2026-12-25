@@ -10405,7 +10405,7 @@ R.check("loading the published plan loads neither Home Assistant, the coordinato
 R.section("R12 hotfix: a finished plan is published before anything else solves")
 
 from plants import _R9F13_NOW as _NP_NOW, _r9f13_make as _np_make  # noqa: E402
-from heatpump_optimizer import coordinator as _np_cm, solve_gate as _np_gate  # noqa: E402
+from heatpump_optimizer import coordinator as _np_cm, issues as _np_issues, solve_gate as _np_gate  # noqa: E402
 
 
 async def _np_drive(first=False, ask=None, limit_min=None, waits=True, entity=None):
@@ -10430,6 +10430,7 @@ async def _np_drive(first=False, ask=None, limit_min=None, waits=True, entity=No
 
     async def tile(_record):
         note("tile")
+        _np_gate.admit_background(gate, "tile")
         if ask == "tile":
             await co.async_request_refresh()
         if waits:
@@ -10514,7 +10515,7 @@ async def _np_unsolved():
     async def step(_run, skipped):
         sent.append(skipped)
 
-    return await _np_gate.async_publish_solved(co, dict, None, step), sent, _np_gate.gate_for(co).landed
+    return await _np_gate.async_publish_solved(co, co._mode, dict, None, step), sent, _np_gate.gate_for(co).landed
 
 
 _np_none = _asyncio.run(_np_unsolved())
@@ -10536,11 +10537,11 @@ def _np_late(landed, solving, mode="auto"):
     _hass, _entry, co = _np_make("np_late")
     gate, said = _np_gate.gate_for(co), []
     co._mode, gate.landed, gate.solving = mode, landed, solving
-    real, _np_gate._LOGGER = _np_gate._LOGGER, SimpleNamespace(warning=lambda msg, *a: said.append(msg % a))
+    real, _np_issues._LOGGER = _np_issues._LOGGER, SimpleNamespace(warning=lambda msg, *a: said.append(msg % a))
     try:
-        _asyncio.run(_np_gate.async_warn_unplanned(co, 30.0, _NP_NOW))
+        _asyncio.run(_np_issues.async_warn_unplanned(co, 30.0, lambda: co._mode, _NP_NOW))
     finally:
-        _np_gate._LOGGER = real
+        _np_issues._LOGGER = real
     return said
 
 
@@ -10561,7 +10562,7 @@ R.check("the card may say 'calculating the first plan' for as long as a first so
 
 R.section("R12-CLASS-CLOSE-PRODUCT part 2: a slow machine's what-ifs run one solve per interval, and finish")
 
-from heatpump_optimizer import issues as _sm_issues, price_tiles as _sm_tiles, whatif as _sm_whatif  # noqa: E402
+from heatpump_optimizer import price_tiles as _sm_tiles, whatif as _sm_whatif  # noqa: E402
 
 _SM_PLANTS = {"one zone": {}, "hot water": {"dhw_tank_volume": 200.0},
               "wood and hot water": {"wood_tank_volume": 750.0, "dhw_tank_volume": 200.0}}
@@ -10789,14 +10790,14 @@ def _sm_notice(then):
     async def publish(_data):
         return None
 
-    with mock.patch.object(_sm_issues.ir, "async_create_issue", lambda _h, _d, i, **k: seen.append((i, k["translation_placeholders"]))), \
-            mock.patch.object(_sm_issues.ir, "async_delete_issue", lambda _h, _d, i: seen.append(("clear", i))):
-        _asyncio.run(_np_gate.async_publish_solved(co, dict, publish, step))
-        _asyncio.run(_np_gate.async_warn_unplanned(co, 30.0, _NP_NOW))
+    with mock.patch.object(_np_issues.ir, "async_create_issue", lambda _h, _d, i, **k: seen.append((i, k["translation_placeholders"]))), \
+            mock.patch.object(_np_issues.ir, "async_delete_issue", lambda _h, _d, i: seen.append(("clear", i))):
+        _asyncio.run(_np_gate.async_publish_solved(co, co._mode, dict, publish, step))
+        _asyncio.run(_np_issues.async_warn_unplanned(co, 30.0, lambda: co._mode, _NP_NOW))
         gate.extras = ((None, "x"),) if then == "plan" else ()
         co._mode = "off" if then == "fixed" else co._mode
         for _ in range(2):
-            _asyncio.run(_np_gate.async_publish_solved(co, dict, publish, step))
+            _asyncio.run(_np_gate.async_publish_solved(co, co._mode, dict, publish, step))
     return seen
 
 

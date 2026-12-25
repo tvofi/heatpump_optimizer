@@ -54,7 +54,7 @@ import hashlib
 import logging
 import pickle
 from collections.abc import Awaitable, Callable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import Any, NoReturn
 from weakref import WeakKeyDictionary
@@ -199,25 +199,22 @@ class _ReferencePriced(Exception):
     """Carries the reference's cost out of ``optimize``."""
 
 
+def _price_reference(optimizer: Any, h: Any, planner: Any) -> NoReturn:
+    """The thermostat's cost over the horizon ``h``, as both of the solve's paths price it; ``planner`` None where the house heats no water."""
+    power, _end = optimizer._compute_baseline_power(WeatherSeries.from_horizon(h), h.initial_state, h.dt, h.comfort_targets)
+    paid, none = optimizer._solve_objectives(h)[3], np.zeros(h.n_steps)
+    raise _ReferencePriced(float(paid(power)) if planner is None else planner._baseline_dhw_economics(
+        h.outdoor_temps, h.n_steps, optimizer.model.params.dhw_setpoint, paid, power, none, none, h.humidity)[1])
+
+
 def reference_cost(optimizer: Any, inputs: Any) -> float:
     """``optimize(inputs=inputs).baseline_cost``, without the solve: all a degree tile reads of one.
 
     The descent is all but a hundredth of that solve, and up to four plans long
     (``dev/audit/harnesses/r12_whatif_fit.py``), so a slow machine asks this.
-    The optimizer's own set-up runs, on a private copy whose two paths end
-    where each has priced the thermostat, before it descends.
     """
-    ended = copy.copy(optimizer)
-
-    def priced(h: Any, planner: Any = None) -> NoReturn:
-        power, _end = ended._compute_baseline_power(WeatherSeries.from_horizon(h), h.initial_state, h.dt, h.comfort_targets)
-        paid, none = ended._solve_objectives(h)[3], np.zeros(h.n_steps)
-        raise _ReferencePriced(float(paid(power)) if planner is None else planner._baseline_dhw_economics(
-            h.outdoor_temps, h.n_steps, ended.model.params.dhw_setpoint, paid, power, none, none, h.humidity)[1])
-
-    ended._optimize_space_only = ended._optimize_with_dhw = priced
     try:
-        ended.optimize(inputs=inputs)
+        optimizer.optimize(inputs=replace(inputs, instead=_price_reference))
     except _ReferencePriced as priced:
         return float(priced.args[0])
     raise RuntimeError("the solve ended before its reference was priced")

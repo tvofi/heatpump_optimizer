@@ -66,7 +66,6 @@ from datetime import UTC, datetime, timedelta
 from typing import Any, cast
 from weakref import WeakKeyDictionary
 
-from . import issues
 from .const import DOMAIN, MODE_AUTO, MODE_ECONOMY
 from .payload import Payload
 
@@ -89,9 +88,6 @@ FITS_AGAIN = 0.75
 
 #: The wait before a single solve that ran out of the interval is tried again.
 RETRY_PAUSE_S = 24.0 * 3600.0
-
-#: The repair raised where no plan is out two intervals after a start.
-ISSUE_UNPLANNED = "no_plan_after_start"
 
 #: Fenced steps: what each runs and its log line if skipped.
 type Steps = tuple[tuple[Callable[[], Any], str], ...]
@@ -165,8 +161,8 @@ class SolveGate:
     what_if: asyncio.Timeout | None = None
     #: A plan has been published since this start.
     landed: bool = False
-    #: The no-plan repair is up.
-    unplanned: bool = False
+    #: Takes the no-plan repair down; None while it is not up (``issues.async_warn_unplanned``).
+    unplanned: Callable[[], Any] | None = None
     #: When the main solve in flight began, and how long the last one that landed a plan took (monotonic seconds).
     began: float = 0.0
     solve_s: float = 0.0
@@ -289,7 +285,7 @@ def end_solve(gate: SolveGate, mode: str) -> None:
 
 
 async def async_publish_solved(
-    coord: Any, build: Callable[[Payload], Payload], publish: Callable[..., Awaitable[None]], step: Callable[..., Awaitable[Any]],
+    coord: Any, mode: str, build: Callable[[Payload], Payload], publish: Callable[..., Awaitable[None]], step: Callable[..., Awaitable[Any]],
 ) -> Steps:
     """Publish the plan this cycle solved, before a write or another solve can hold it; the what-if steps that may follow.
 
@@ -299,8 +295,9 @@ async def async_publish_solved(
     """
     gate = gate_for(coord)
     extras, gate.extras = gate.extras, ()
-    if gate.unplanned and (extras or coord.mode not in (MODE_AUTO, MODE_ECONOMY)):
-        gate.unplanned = not issues.clear_issue(coord.hass, ISSUE_UNPLANNED, gate.entry_id)
+    if gate.unplanned is not None and (extras or mode not in (MODE_AUTO, MODE_ECONOMY)):
+        gate.unplanned()
+        gate.unplanned = None
     if not extras:
         return ()
     # What the plan does not change stands as last published; the cycle's end, after the write, rebuilds it all.
@@ -317,13 +314,15 @@ async def what_if_time(gate: SolveGate, interval_min: float) -> AsyncIterator[Ca
 
     One that solves publishes what the cycle knows first (``async_simulate``).
     It ends unfinished, its job stopped, when the next cycle is due or a
-    refresh is asked for; only the first says anything about its length.
+    refresh is asked for; only the first says anything about its length. The
+    limit starts with the what-if (``admit_background``): most cycles run none,
+    and each timer the loop holds would stand until its time.
     """
     began = time.monotonic()
     gate.limit_s = 60.0 * interval_min
     gate.slow = _slow(gate)
     try:
-        async with asyncio.timeout(gate.limit_s) as gate.what_if:
+        async with asyncio.timeout(None) as gate.what_if:
             yield lambda: time.monotonic() - began
         _note_ran(gate)
     except TimeoutError:
@@ -395,17 +394,6 @@ def tile_status(gate: SolveGate, enabled: bool, name: str, solves: int) -> str |
     return (why_not(gate, name, solves) or "paced") if enabled and gate.slow else None
 
 
-async def async_warn_unplanned(coord: Any, minutes: float, _now: Any) -> None:
-    """Say so, in the log and as a repair, where no plan is out ``minutes`` after a start: a long first solve is silent otherwise."""
-    gate = gate_for(coord)
-    if not gate.landed and coord.mode in (MODE_AUTO, MODE_ECONOMY):
-        _LOGGER.warning("No heating plan %g minutes after the start; the first optimization %s", minutes,
-                        "is still running" if gate.solving else "has not finished")
-        issues.set_issue(coord.hass, ISSUE_UNPLANNED, True, entry_id=gate.entry_id,
-                         placeholders={"name": coord.entry.title, "minutes": f"{minutes:g}"})
-        gate.unplanned = True
-
-
 def take_trailing(gate: SolveGate) -> bool:
     """Whether a refresh was requested during the one ending (taken)."""
     trailing, gate.trailing = gate.trailing, False
@@ -422,6 +410,8 @@ def admit_background(gate: SolveGate, name: str, solves: int = STEADY_SOLVES) ->
     if gate.background_taken or held_back(gate, name, solves) or going not in (None, name):
         return None
     gate.background_taken = True
+    if gate.what_if is not None:
+        gate.what_if.reschedule(asyncio.get_running_loop().time() + gate.limit_s)
     if gate.turn is None or going is None:
         gate.turn = Turn(name, gate.asked, gate.slow)
     turn = gate.turn
