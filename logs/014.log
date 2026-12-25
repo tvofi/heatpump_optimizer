@@ -1,59 +1,3 @@
--- the card-version banner vs what a stamp writes (D5-s1-03)
-  ok   the bundled card carries a version (anchor)
-  ok   every simulated stamp rewrites the card version (share == 1.0)
-  ok   the banner section still shows an example version (anchor)
-  ok   the doc no longer says the banner lags the integration version
-  ok   re-inserting the pre-fix banner claim fires the scan (null control)
-
--- the curve-bias learner against a weekly bound (D6-s2-03)
-  ok   one cycle folds a full residual into the bias
-  ok   a settled fold tracks a changed residual by more than 0.5 K per cycle
-  ok   no reader doc bounds the curve-bias learner by a weekly amount
-  ok   the corpus still documents the heat-curve correction (anchor)
-  ok   re-adding the weekly bound fires the scan (null control)
-
--- README's currency fallback claim vs resolve_currency (D6-s1-81)
-  ok   a configured instance currency is returned as-is
-  ok   with nothing readable the code falls back to SEK
-  ok   README no longer claims SEK for an unconfigured instance
-  ok   README still documents the instance currency (anchor)
-  ok   restoring the base's wrapped claim fires the scan (null control)
-
--- service paragraphs vs the registered schemas (I5)
-  ok   the registry and the Services paragraphs are both there (anchor)
-  ok   every service paragraph that lists or counts fields matches its schema
-  ok   removing a listed field from a paragraph fires the comparison (null control)
-
--- entity prose vs the constructed entity set (I5)
-  ok   the census constructs entities (anchor)
-  ok   the corpus states an entity count (anchor)
-  ok   every '<N> entities' in the corpus equals the constructed total
-  ok   README states per-platform totals (anchor)
-  ok   every README '### <platform> (N total)' equals that platform's count
-  ok   README lists an enum entity's states (anchor)
-  ok   every README row that lists an enum entity's states lists all of them
-  ok   README keeps its 'Disabled by default:' list (anchor)
-  ok   every entity a no-hot-water install disables is documented as disabled
-
--- backticked private names in the card resolve (I5)
-  ok   the card's comments cite private names (anchor)
-  ok   every backticked private name in the card names something that exists
-
--- translated text writes units as the selectors do (I5)
-  ok   the catalogs carry text (anchor)
-  ok   no translated string writes '<n> C' or 'm2' for °C / m²
-
--- option fields the docs name are fields the forms show (I5)
-  ok   the options flow keeps its init menu and the submenus under it (anchor)
-  ok   the docs tabulate options-page fields (anchor)
-  ok   every options field the docs name is a label the forms render
-
--- a field the docs place on an options page is on that page (I5, D6-s1-02)
-  ok   the options forms have titled pages and labelled fields (anchor)
-  ok   the corpus places options fields on pages (anchor)
-  ok   every field the corpus places on an options page is rendered there
-  ok   the census fires on a field placed on a page that does not render it (null control)
-
 -- docs name the labels the Add integration picker and menus show (D5-s1-01)
   ok   the picker name and the menu buttons exist (anchor)
   ok   every 'Add integration' name and menu-button label in the docs is what the UI shows
@@ -398,3 +342,59 @@ No forecast data returned for weather.home. Plans continue on the last forecast,
 No weather forecast available — using current conditions. Predictive optimization will be limited.
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
 No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+Heat-curve entity number.curve_offset is unavailable: not written
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   the null-control row: a plan is published on every install --installs prints
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+Optimization failed: planted solve failure
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 5686, in async_run_optimization
+    record = self._solve_record(solve_now, horizon)
+  File "./tests/doc_claims.py", line 6050, in <lambda>
+    coord._solve_record = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("planted solve failure"))
+                                          ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./tests/doc_claims.py", line 6050, in <genexpr>
+    coord._solve_record = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("planted solve failure"))
+RuntimeError: planted solve failure
+  ok   the observable reads false when the solve raises (its null control)
+  ok   every options-field gate is a row's or a declared not-user-facing one
+  ok   a new gated field no row names is red (null control)
+  ok   every row's gate is still referenced in its owning module
+  ok   a gate its module no longer references is red (null control)
+  ok   enumerate.py --self-test --production: the d12-installs arms, which the bare --self-test leaves out because they import the integration
+
+ALL 487 checks PASSED
