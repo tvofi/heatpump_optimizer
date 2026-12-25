@@ -154,6 +154,16 @@
     "old": "        if (switch.dump(), self.switch_latched) != self._switch_saved:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=16."
   },
+  "custom_components/heatpump_optimizer/off_restore.py:_armed_of BOOLOP 046bda17": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "            if isinstance(entity_id, str) and value is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if isinstance(entity_id, str) or value is not None:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=3."
+  },
+  "custom_components/heatpump_optimizer/off_restore.py:_armed_of GUARD_OFF 046bda17": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "            if isinstance(entity_id, str) and value is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=7."
+  },
   "custom_components/heatpump_optimizer/off_restore.py:_armed_of GUARD_OFF d2cce420": {
     "killed_by": "tests/features_actuation.py",
     "old": "        if isinstance(stored, Mapping):",

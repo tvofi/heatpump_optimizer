@@ -4,10 +4,10 @@ head=7147637d451e7b494bb42de235573afe28a3e01a
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
 shard=1/1
 state=partial
-written=47
+written=49
 survivors=0
 
-62 site(s): 47 killed, 15 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 17 min on 4 workers.
+62 site(s): 49 killed, 13 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 17 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/arbiter_record.py:176 RETURN_DEL -- killed by tests/features_actuation.py: the arbiter's own last space write is its record, else the one a loop move dropped, and letting go keeps only it
 pinned   custom_components/heatpump_optimizer/arbiter_record.py:266 GUARD_OFF -- killed by tests/features_actuation.py: D16-s3-05 controls: a reload keeps the hold, an install with no window is never written, and the rest hand back
@@ -41,6 +41,8 @@ pinned   custom_components/heatpump_optimizer/inputs.py:1592 GUARD_OFF -- killed
 pinned   custom_components/heatpump_optimizer/inputs.py:1597 GUARD_OFF -- killed by tests/features_inputs.py: each unavailable secondary input is a published problem, the first dead forecast entity and the boiler's flag with it (D6-s4-01/unavailable-
 pinned   custom_components/heatpump_optimizer/legionella.py:548 GUARD_OFF -- killed by tests/features_dhw.py: a lost disinfection switch that reads off again takes its repair down (control, switch.al_new configured, restarted=False): on is turned off
 pinned   custom_components/heatpump_optimizer/off_restore.py:267 GUARD_OFF -- killed by tests/features_actuation.py: #4411: with 40 armed, the row is sent at the switch-on; a pump that drops that write gets it again within the minute ticks, with no refused-
+pinned   custom_components/heatpump_optimizer/off_restore.py:269 BOOLOP -- killed by tests/features_actuation.py: D1-s2-08: a stored baseline that is not a number sends nothing: a pump that was off stays off; D1-s2-08: the dropped entry is named in the l
+pinned   custom_components/heatpump_optimizer/off_restore.py:269 GUARD_OFF -- killed by tests/features_actuation.py: #4411: with 40 armed, the row is sent at the switch-on; a pump that drops that write gets it again within the minute ticks, with no refused-
 pinned   custom_components/heatpump_optimizer/off_restore.py:462 BOOLOP -- killed by tests/features_cycle.py: #4398 (D16-k1-1): a cycle failing in its reads under the update-failure hold, the plan stale, returns the supply switch to on and the freque
 pinned   custom_components/heatpump_optimizer/published_plan.py:94 GUARD_OFF -- killed by tests/guard_pins.py: R11-SEAM-cycle-reporting-p2 3304e65b zero-step result publishes empty plans
 pinned   custom_components/heatpump_optimizer/published_plan.py:98 BOOLOP -- killed by tests/guard_pins.py: R11-SEAM-cycle-reporting-p2 4498461f valve hold schedule in the space plan
@@ -62,8 +64,6 @@ OPEN custom_components/heatpump_optimizer/learner_progress.py:263 CMP_BOUND -- t
 OPEN custom_components/heatpump_optimizer/learner_progress.py:263 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/learner_progress.py:268 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/learner_progress.py:325 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
-OPEN custom_components/heatpump_optimizer/off_restore.py:269 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
-OPEN custom_components/heatpump_optimizer/off_restore.py:269 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/off_restore.py:271 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/off_restore.py:462 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/published_plan.py:135 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
@@ -72,5 +72,5 @@ OPEN custom_components/heatpump_optimizer/sysid.py:410 CLAMP_DROP -- table's own
 OPEN custom_components/heatpump_optimizer/sysid.py:1971 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/sysid.py:1971 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 
-still running: custom_components/heatpump_optimizer/off_restore.py:269 BOOLOP tests/features_actuation.py for 2 min; custom_components/heatpump_optimizer/off_restore.py:269 GUARD_OFF tests/features_actuation.py for 2 min; custom_components/heatpump_optimizer/off_restore.py:271 GUARD_OFF tests/features_actuation.py for 0 min; custom_components/heatpump_optimizer/off_restore.py:462 GUARD_OFF tests/features_actuation.py for 0 min
+still running: custom_components/heatpump_optimizer/off_restore.py:271 GUARD_OFF tests/features_actuation.py for 1 min; custom_components/heatpump_optimizer/off_restore.py:462 GUARD_OFF tests/features_actuation.py for 1 min; custom_components/heatpump_optimizer/sysid.py:410 CLAMP_DROP tests/features_actuation.py for 1 min; custom_components/heatpump_optimizer/fabric_learning.py:167 GUARD_OFF tests/features_surface.py for 0 min
 VERDICT: INCOMPLETE
