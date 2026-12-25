@@ -154,3 +154,4 @@
 1798225409 CKPT selftest step selftest-absorb rc=0 snapshot d92359e276eb
 1798225509 HB waits for done-selftests
 1798225682 CKPT selftest step hooks-setup rc=0 snapshot 83d387fc27a2
+1798225690 CKPT selftest step offline-spy rc=0 snapshot e9ddb1e350b7
