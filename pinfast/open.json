@@ -5,7 +5,8 @@
    "anchor": "custom_components/heatpump_optimizer/early_cutoff.py:_other_zone_cold GUARD_OFF a08989df",
    "new": "if False:",
    "passed": [
-    "tests/features_actuation.py"
+    "tests/features_actuation.py",
+    "tests/features_plan.py"
    ],
    "crash": {
     "tests/features_surface.py": "AttributeError: 'types.SimpleNamespace' object has no attribute 'lower_floor_temperature'. Did you mean: 'outdoor_temperature'?"
@@ -34,7 +35,6 @@
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
-    "tests/features_plan.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",

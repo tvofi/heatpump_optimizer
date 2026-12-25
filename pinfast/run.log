@@ -76,3 +76,5 @@
 00:20:58 unchanged tests/features.py: rc=1 failed=2 1250s -- D16-s2-01 (note 10b) null control: with no tick queued the cycle writes the action cut at the solve (step 0's displace 2); the tick is what carries the newer step  [([], [('switch', 'turn_on', {'entity_id': 'switch.hp'}), ('mqtt', 'publish', {'topic': 'ecl110/displace/set', 'payload': '9', 'qos': 1,
 00:21:01 harmless comment under tests/features.py: LIVES 1253s
 00:21:07 crash only custom_components/heatpump_optimizer/early_cutoff.py:326 GUARD_OFF under tests/features_surface.py: AttributeError: 'types.SimpleNamespace' object has no attribute 'lower_floor_temperature'. Did you mean: 'outdoor_temperature'?
+00:51:00 unchanged tests/features_plan.py: rc=0 failed=0 1675s
+00:51:00 harmless comment under tests/features_plan.py: LIVES 1666s
