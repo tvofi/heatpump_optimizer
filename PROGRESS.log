@@ -2,3 +2,4 @@
 1798183945 CKPT INIT: setup and fetch of the bits job snapshot d0ae20a2863b
 1798184081 CKPT bits.sh started detached on b0a30691 (head 352cff84, before 0b8e18b7) snapshot 2a736ef9620d
 1798184380 CKPT heartbeat: bits.sh still running snapshot 203106567b7d
+1798184415 CKPT RESULT published and read back: ciproxy/job-d12-bits-352cff84 at 50fc2472 (VERDICT: PASS) snapshot e091a0429014
