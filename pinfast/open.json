@@ -150,7 +150,8 @@
    "anchor": "custom_components/heatpump_optimizer/process_plant.py:_room_host BOOLOP ac5b1cc0",
    "new": "return zones[1] if zone == \"lower\" or len(zones) > 1 else (zones or [\"upper_zone\"])[0]",
    "passed": [
-    "tests/config_flow_steps.py"
+    "tests/config_flow_steps.py",
+    "tests/features_inputs.py"
    ],
    "crash": {
     "tests/features_surface.py": "IndexError AT THE MUTATED LINE, to be read: IndexError: list index out of range"
@@ -177,7 +178,6 @@
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
     "tests/finite_boundary.py",
@@ -593,13 +593,15 @@
    "passed": [
     "tests/typing_ruler.py"
    ],
-   "crash": {},
+   "crash": {
+    "tests/features_surface.py": "KeyError: 'zone_air'"
+   },
    "timed_out": [],
    "cannot_judge": [
     "tests/entities.py"
    ],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/features_surface.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
@@ -622,7 +624,6 @@
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
