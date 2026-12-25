@@ -2,3 +2,5 @@
 1798197268 CKPT fetch history and detach at head 029d31f4 in progress snapshot 295eb2f8cdac
 1798197516 CKPT driver started: features_plan then features_model, RESULT.md published after each snapshot 62a434aa447e
 1798197799 CKPT publish push rejected by stale remote-tracking expectation; re-publishing after driver ends snapshot 09ad40c591fd
+1798197943 HALT ended the run 13525
+1798197948 DONE STOPPED: Superseded by boxes at f2af59f1: publish what you have (early warning only), then end.
