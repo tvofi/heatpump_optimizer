@@ -18,6 +18,7 @@ pool: run.sh default order, 47 invocations less tests/entities.py and tests/stre
   closure_selftest rc=0 seconds=4
   features rc=0 seconds=1142
   features_plan rc=1 seconds=738
+  features_surface rc=0 seconds=85
 
 == FAIL lines (each with the 3 lines after it)
 
