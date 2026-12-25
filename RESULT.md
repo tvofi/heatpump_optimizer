@@ -15,7 +15,7 @@ tests/md_tables.mjs rc=0 seconds=0
 tests/assistant.py rc=0 seconds=3
 tests/boost_duration.py rc=0 seconds=0
 tests/debug_collect.py rc=0 seconds=2
-tests/deployment_shape.py NOT RUN
+tests/deployment_shape.py rc=0 seconds=3
 tests/ha_contract.py NOT RUN
 tests/manual_plan.py NOT RUN
 tests/open_meteo.py NOT RUN
@@ -34,4 +34,5 @@ tests/md_tables.mjs rc=0 seconds=0
 tests/assistant.py rc=0 seconds=3
 tests/boost_duration.py rc=0 seconds=0
 tests/debug_collect.py rc=0 seconds=2
+tests/deployment_shape.py rc=0 seconds=3
 
