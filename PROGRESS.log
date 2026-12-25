@@ -13,3 +13,4 @@
 1798223776 HB waits for done-ciproxy-d2-abl-bld11join
 1798223778 HB waits for done-ciproxy-d2-abl-bld11join
 1798223782 HB waits for done-ciproxy-d2-abl-bld11join
+1798223925 DONE d2 join result published: VERDICT PASS (cond3 rc 0, 12 rows)
