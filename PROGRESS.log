@@ -2,3 +2,4 @@
 1798174174 CKPT claimed; checking out head f212c4b1 for suites-a2 snapshot 97d3ccc50c8f
 1798174529 CKPT waiting on unshallow fetch snapshot 17a3301ad7e9
 1798174646 CKPT closures recorded, no UNDER-SCOPED; whole suites running detached snapshot ed81b15b4cf3
+1798174926 CKPT heartbeat: suites still running snapshot 9607dbb97f63
