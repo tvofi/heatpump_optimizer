@@ -7,3 +7,4 @@
 1798202006 HB alive
 1798202247 HB waits for done-ciproxy-nzone
 1798202521 HB waits for done-ciproxy-nzone
+1798202562 CKPT ran tests/features.py rc=0 snapshot 128c16c4254d
