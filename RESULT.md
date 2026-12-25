@@ -14,7 +14,7 @@ wave-script: Check the bug-class register against the rounds in the tree rc=0 (1
 closure no-copies rc=0 (9 s, logs/006.log)
 policy_lint rc=0 (67 s, logs/007.log)
 structure rc=0 (126 s, logs/008.log)
-class_ratchet: NOT RUN
+class_ratchet rc=0 (65 s, logs/009.log)
 run.sh: NOT RUN
 features: NOT RUN
 features_actuation: NOT RUN
