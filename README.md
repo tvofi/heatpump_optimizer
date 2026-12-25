@@ -412,7 +412,7 @@ things are left behind on purpose, because deleting them is your call:
   removal: a heat-curve entity is the one exception, written back when the
   integration unloads (0 for an offset, the value it held before the first
   write for a stored parameter).
-- **The learned state.** Every entry keeps its learners and ledgers in 22 files under `.storage/`
+- **The learned state.** Every entry keeps its learners and ledgers in 23 files under `.storage/`
   in your configuration directory, and Home Assistant does not delete an
   integration's store files with the entry:
   `heatpump_optimizer_<entry id>_thermal_learning`,
@@ -442,6 +442,8 @@ things are left behind on purpose, because deleting them is your call:
   restart does not repeat them),
   `heatpump_optimizer_<entry id>_slab_state` (the last floor-slab temperature
   estimate),
+  `heatpump_optimizer_<entry id>_tank_memory` (the last reading of each tank
+  thermometer),
   `heatpump_optimizer_<entry id>_room_history` (14 days of room temperatures,
   written only with room sensors configured),
   `heatpump_optimizer_<entry id>_room_source` (written only when a stored room
@@ -1142,10 +1144,15 @@ Each clears itself once the cause is gone.
 - **Heat pump operating mode entity is not reporting** — the plan stops being held to the last mode it read. Check the entity, or clear the slot.
 - **The pump's disinfection switch may still be on** — a disinfection switch the optimizer turned on cannot be read any more. Check the pump and turn the switch off by hand.
 - **The pump's disinfection switch could not be set** — Home Assistant refused the write. It is retried on every update; check the entity, or set the switch mode back to observe.
-- **Heat pump refuses the disinfection switch** — the optimizer turned the switch on for an anti-legionella cycle and the pump switched it back off or refused it, twice in that cycle. Many pumps accept their disinfection program only while their operating mode makes hot water; check the mode during the cycle. The next cycle tries again.
+- **Heat pump refuses the disinfection switch** — the optimizer turned the switch on for an anti-legionella cycle and the pump switched it back off or refused it, twice in that cycle, without the switch ever being read as on by an update. Many pumps accept their disinfection program only while their operating mode makes hot water; check the mode during the cycle. The next cycle tries again.
 - **Hot water disinfection is overdue: the heat pump's mode blocks it** — the pump reports a mode that makes no hot water, so the cycle cannot be scheduled. Change the pump's mode.
-- **Hot water has not been disinfected for N days** — no cycle has been confirmed at temperature within the interval. An immersion heater for the last few degrees, or a disinfection temperature the system can hold, is the usual answer.
-- **Hot water is not reaching the disinfection temperature** — the cycle ran and the tank fell short. Same remedies as above; the cycle is retried about a day later.
+- **No hot water disinfection confirmed for N days** — no cycle has been confirmed at temperature within the interval. The cycle is tried again by itself; the notices below say what ended the last try. A dismissed notice comes back after another whole interval.
+- **No hot water disinfection confirmed yet** — the optimizer has not seen the tank at the disinfection temperature since it began counting. Nothing before that is on record. It clears with the first confirmed cycle.
+- **The heat pump stopped before the disinfection temperature** — hot water was still asked for, but the tank stopped warming. Check the pump's own highest hot water temperature; its own disinfection program, an immersion heater or a disinfection temperature it can reach are the alternatives.
+- **The disinfection cycle ended early** — the plan moved on, or a cut-off, a fault or the pump's mode stopped the cycle. It is tried again; nothing needs changing for this alone.
+- **The disinfection cycle ran out of time** — the tank was still warming after 12 hours. Draw less hot water during the cycle, or add an immersion heater for the last degrees.
+- **The pump's own disinfection program switched off** — the pump's disinfection switch went back to off by itself during the cycle. Check the pump's settings for that program; the optimizer does not turn it on again against the pump.
+- **The disinfection temperature is out of reach with this piping** — on a combi store that the floor circuit draws straight from, the cycle stopped warming or ran out of time: the floor takes the heat as fast as the pump adds it, and nothing the optimizer controls sits on that circuit. Use the pump's own disinfection program, or close the floor circuit by hand while a cycle runs. The next try is a whole interval later.
 - **The disinfection temperature is between the hot water set-point's steps** — the set-point entity only takes coarse steps, and the cycle never writes above the disinfection temperature you chose, so it writes the step below, too low to count. Raised before the cycle runs, in place of the notice above: no hardware is needed. Set the disinfection temperature to one of the two on-step values the notice names.
 - **The disinfection cycle cannot be verified** — no tank temperature sensor confirms the cycle. Assign the *Hot water tank temperature sensor* to a real probe.
 - **Disinfection goes above your hot water charge limit** — the disinfection temperature is above the charge limit. That is allowed; the notice says so, so the one hot day per interval is no surprise.

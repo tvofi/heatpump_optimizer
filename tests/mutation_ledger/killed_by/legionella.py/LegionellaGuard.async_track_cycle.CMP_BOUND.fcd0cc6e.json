@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard.async_track_cycle CMP_BOUND fcd0cc6e",
+  "killed_by": "tests/features_dhw.py",
+  "old": "        expired = utc_elapsed_seconds(now, started) >= DHW_LEGIONELLA_BOOST_MAX_HOURS * 3600.0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`expired = utc_elapsed_seconds(now, started) > DHW_LEGIONELLA_BOOST_MAX_HOURS * 3600.0`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=5."
+}

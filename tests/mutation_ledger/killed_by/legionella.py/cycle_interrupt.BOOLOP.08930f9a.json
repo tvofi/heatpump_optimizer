@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/legionella.py:cycle_interrupt BOOLOP 08930f9a",
+  "killed_by": "tests/features_dhw.py",
+  "old": "    return \"cut_off\" if off is not None and int(off[0]) == quiet_windows.ACTION_OFF else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return \"cut_off\" if off is not None or int(off[0]) == quiet_windows.ACTION_OFF else None`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
+}

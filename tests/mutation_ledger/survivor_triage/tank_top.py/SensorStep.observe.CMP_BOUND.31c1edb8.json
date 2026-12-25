@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/tank_top.py:SensorStep.observe CMP_BOUND 31c1edb8",
+  "old": "            if len(self._seen) < STEP_READINGS:",
+  "reason": "Equivalent (CMP_BOUND, `<` -> `<=`): the two arms differ only in adding a fourth whole reading to the private set `_seen`, whose only readers are this comparison (then false under both) and `step_c`'s `len(self._seen) >= STEP_READINGS`, already true at three. No sequence of readings changes step_c.",
+  "verdict": "equivalent"
+}

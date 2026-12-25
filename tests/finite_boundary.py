@@ -364,6 +364,7 @@ def _healthy_payloads() -> dict[str, dict]:
     run(_save_room_history(coord))
     run(_save_fault_log(coord))
     run(_save_slab_state(coord))
+    run(_save_tank_memory(coord))
     run(_save_room_source(coord))
     run(_save_notifier(coord))
     run(_save_debug(coord))
@@ -617,6 +618,30 @@ async def _save_slab_state(coord):
     await coord.slab_keep.async_note_cycle(_coord_mod._ctx_of(coord)._current_state.slab_temperature, _dt_util.now())
 
 
+async def _load_tank_memory(coord):
+    """The tank record's one reader, the first cycle's restore."""
+    memory = _tank_memory_of(coord)
+    await memory.async_restore()
+    state = _coord_mod._ctx_of(coord)._current_state
+    for tank, field in (("dhw", "dhw_temperature"), ("buffer", "buffer_tank_temperature")):
+        if (kept := memory.records.get(tank)) is not None:
+            setattr(state, field, kept.level_c)
+
+
+async def _save_tank_memory(coord):
+    """The live tank levels noted as real readings, which the first note writes."""
+    from types import SimpleNamespace
+    state = _coord_mod._ctx_of(coord)._current_state
+    await _tank_memory_of(coord).async_note(_dt_util.now(), (
+        (SimpleNamespace(ok=True, value=state.dhw_temperature), "sensor.tank"),
+        (SimpleNamespace(ok=True, value=state.buffer_tank_temperature), "sensor.buffer")))
+
+
+def _tank_memory_of(coord):
+    from heatpump_optimizer import tank_memory
+    return tank_memory.TankMemory(coord.hass, coord.entry.entry_id)
+
+
 _ROOM_SOURCE_CFG = {
     const.CONF_ROOM_SOURCE_A_KIND: "masonry",
     const.CONF_ROOM_SOURCE_A_SURFACE_ENTITY: "sensor.masonry_surf",
@@ -682,6 +707,7 @@ LOADERS = {
     "room_history": lambda c: (lambda m: m._load(m._record_for(c), _dt_util.now()))(__import__("heatpump_optimizer.room_record", fromlist=["x"])),
     "fault_log": _load_fault_log,
     "slab_state": _load_slab_state,
+    "tank_memory": _load_tank_memory,
     "room_source": lambda c: __import__("heatpump_optimizer.boost", fromlist=["x"]).restore_room_source(c, {**c._config, **_ROOM_SOURCE_CFG}),
     "scenario_offer": lambda c: __import__("heatpump_optimizer.scenario_offer", fromlist=["x"]).load_offer_state(c.hass),
 }
@@ -1491,6 +1517,7 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
     run(_save_room_history(coord))
     run(_save_fault_log(coord))
     run(_save_slab_state(coord))
+    run(_save_tank_memory(coord))
     run(_save_room_source(coord))
     run(_save_notifier(coord))
     run(_save_debug(coord))
@@ -2179,6 +2206,7 @@ def _a6_savers():
         "room_history": lambda c: mod("room_record")._persist(mod("room_record")._record_for(c)),
         "fault_log": lambda c: mod("fault_log")._save(mod("fault_log")._RECORDS[c.entry]),
         "slab_state": _save_slab_state,
+        "tank_memory": _save_tank_memory,
         "room_source": lambda c: mod("boost").persist_room_source(c, {**c._config, **_ROOM_SOURCE_CFG}, throttle=False),
         "scenario_offer": lambda c: mod("scenario_offer").async_save_offer_state(
             c.hass, c.hass.data.get(mod("scenario_offer")._CACHE_KEY)
@@ -3825,7 +3853,7 @@ def _boundary_notes_arm(by_name) -> None:
             not late and not undeclared and not undriven and declared >= 10,
             f"late={late} undeclared={undeclared} undriven={undriven}")
     R.check("a bounded instant is saved back, so no later boot re-opens its window; an ahead_told store is kept (#4481)",
-            not unsaved and sorted(told) == ["energy", "pump_duty", "slab_state"], f"unsaved={unsaved} told={told}")
+            not unsaved and sorted(told) == ["energy", "pump_duty", "slab_state", "tank_memory"], f"unsaved={unsaved} told={told}")
     R.check("each load that scrubs a leaf or refuses its root logs one WARNING naming the store, a healthy one none (#4483)",
             not unlogged, f"{len(unlogged)}: {unlogged[:4]}")
     # The leaf rules, value by value: (declaration, stored, read as).

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/legionella.py:read_record BOOLOP bd76157a",
+  "killed_by": "tests/features_dhw.py",
+  "old": "        owned=tuple(o for o in owned if isinstance(o, str) and o) if isinstance(owned, list) else None,",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`owned=tuple(o for o in owned if isinstance(o, str) or o) if isinstance(owned, list) else None,`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
+}

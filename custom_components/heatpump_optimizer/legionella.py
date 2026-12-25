@@ -16,30 +16,39 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from dataclasses import replace
-from datetime import datetime
-from typing import Any, Awaitable, Callable
+from datetime import datetime, timedelta
+from typing import TYPE_CHECKING, Any, Awaitable, Callable, NamedTuple, cast
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.event import async_track_time_interval
 from .store import QuarantiningStore, save_held
 from homeassistant.util import dt as dt_util
 
+from . import boost, fault_hold, quiet_windows
 from .accuracy import utc_elapsed_seconds
 from .const import (
-    DEFAULT_DHW_LEGIONELLA_TEMP,
-    DEFAULT_DHW_SETPOINT,
     DHW_LEGIONELLA_BOOST_MAX_HOURS,
     DHW_LEGIONELLA_HOLD_MINUTES,
     DOMAIN,
+    MODE_AUTO,
+    MODE_ECONOMY,
+    typed_number,
 )
 from .drift import stored_instant
 from .disinfection import DisinfectionSwitch
 from .entry_config import EntryConfig
-from .payload import REASON_LEGIONELLA, CurrentAction
+from . import legionella_notices
+from .legionella_notices import CREDIT_HOLD_MARGIN_K, CREDIT_INSTANT_MARGIN_K, OffStepNotice
+from .payload import REASON_LEGIONELLA, REASON_MANUAL, CurrentAction, LegionellaView
+from .running_cycle import RunningCycle, Verdict, judge
+from .plan_step import PLAN_STEP_MINUTES, plan_step_start
 from .issues import clear_issue, create_issue, set_issue
-from .pump_arbiter import cycle_write
+from .tank_top import SensorStep, TopClimb
 from .thermal_model import ThermalParameters
+
+if TYPE_CHECKING:
+    from .coordinator import HeatPumpOptimizerConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -52,11 +61,40 @@ LEGIONELLA_STORE_VERSION = 1
 #: day keeps it off every plan while staying inside one 24 h horizon.
 DHW_LEGIONELLA_RETRY_HOURS = 24.0
 
-#: How far under the disinfection temperature a tank reading still credits a
-#: cycle, K: at once, or held for ``DHW_LEGIONELLA_HOLD_MINUTES`` under free
-#: disinfection (#24). ``OffStepNotice`` judges the cycle's own write by the same.
-CREDIT_INSTANT_MARGIN_K = 1.0
-CREDIT_HOLD_MARGIN_K = 0.5
+#: The longest gap between readings across which the tank counts as held, a few
+#: reading intervals: a longer one proves nothing and starts the hold over.
+HOLD_GAP_MINUTES = 5.0
+#: How often the tank is read between solves, a cycle running or not.
+SAMPLE_EVERY = timedelta(minutes=1)
+
+
+def watch_tank(
+    hass: HomeAssistant,
+    entry: HeatPumpOptimizerConfigEntry,
+    guard: LegionellaGuard,
+    lock: Callable[[], asyncio.Lock],
+    refresh: Callable[[], Awaitable[None]],
+) -> None:
+    """Read the tank every minute, where a probe and a cycle are configured.
+
+    A cycle that stopped being held since the last reading is followed at once,
+    under the step tail's lock, and one refresh is asked for.
+    """
+    params = guard._params()
+    if not (guard._has_probe() and params.dhw_enabled and params.legionella_cycle_active):
+        return
+    held = [False]
+
+    async def tick(_now: datetime) -> None:
+        await guard.async_sample()
+        ended = held[0] and not guard.holding and guard.boost_active
+        held[0] = guard.holding
+        if ended:
+            async with lock():
+                await guard.follower.async_follow()
+            await refresh()
+
+    entry.async_on_unload(async_track_time_interval(hass, tick, SAMPLE_EVERY))
 
 
 def days_since_confirmed(
@@ -69,65 +107,103 @@ def days_since_confirmed(
     return int(age_h // 24.0) if age_h > interval_days * 24.0 else None
 
 
-class OffStepNotice:
-    """Say so before a cycle runs when the entity's step leaves it uncreditable.
+def cycle_interrupt(
+    started: datetime, mode: str, entry: Any, held: boost.BoostState,
+    action: Any, signals: Any, off_windows: str,
+) -> str | None:
+    """What ends a cycle begun at ``started``: ``hand`` (a person), ``cut_off`` or ``None``."""
+    now = dt_util.now()
+    if mode not in (MODE_AUTO, MODE_ECONOMY):
+        return "hand"
+    blocked_at = held.started(boost.CHANNEL_DHW, block=True)
+    if (held.block_active(boost.CHANNEL_DHW, now) and blocked_at is not None
+            and utc_elapsed_seconds(blocked_at, started) > 0):
+        return "hand"
+    action = action or {}
+    if action.get("dhw_reason") == REASON_MANUAL and not action.get("dhw_power"):
+        return "hand"
+    if fault_hold.held(entry) or signals.dhw_blocked:
+        return "cut_off"
+    off = quiet_windows.step_actions(
+        plan_step_start(now), 1, PLAN_STEP_MINUTES / 60.0, None, off_windows)
+    return "cut_off" if off is not None and int(off[0]) == quiet_windows.ACTION_OFF else None
 
-    The arbiter writes a cycle on the hot-water entity's step at or below
-    ``dhw_hard_max_temp`` (``pump_arbiter.cycle_write``, its own answer); a
-    write under the credit threshold in force can never complete, so the
-    cycle is credited nothing and retried daily. ``dhw_legionella_off_step``
-    names it with the two on-step temperatures the user can pick, in place of
-    ``dhw_legionella_unreachable``, whose hardware advice does not apply to a
-    rounding gap: raising this takes that one down, and the guard raises it
-    not while this stands. Only a gap: the step above must be writable, inside
-    the entity's range (else its maximum binds and ``above_c`` is the write
-    itself) and at or under the hard maximum a cycle at that step would hold
-    (``dhw_hard_max_temp``; else, as for a 75 stored before the service
-    stopped at the 70 °C cap, the cap is the shortfall). Otherwise no step is the remedy and the
-    unreachable notice's advice stands. Not persistent:
-    derived from configuration, and re-raised on the next cycle while it
-    stands.
-    """
 
-    def __init__(self, hass: HomeAssistant, entry_id: str | None = None) -> None:
-        self.hass = hass
-        self.entry_id = entry_id
-        #: (disinfection temp, write, step, below, above) as last raised, or None.
-        self.signature: tuple[float, ...] | None = None
+class CycleRecord(NamedTuple):
+    """The cycle record as values: what is stored, and what a load reads back."""
 
-    def check(self, params: ThermalParameters, config: dict[str, Any]) -> None:
-        """Raise, rewrite or clear the notice for the parameters in force."""
-        target = float(params.dhw_legionella_temp)
-        cycle = bool(params.dhw_enabled and params.legionella_cycle_active)
-        write = cycle_write(self.hass, config, params) if cycle else None
-        free = EntryConfig.from_mapping(config).dhw_free_disinfection_enabled
-        margin = CREDIT_HOLD_MARGIN_K if free else CREDIT_INSTANT_MARGIN_K
-        signature = None
-        if write is not None and write.written_c < target - margin and write.written_c < write.above_c <= (
-            replace(params, dhw_legionella_temp=write.above_c).dhw_hard_max_temp
-        ):
-            signature = (target, write.written_c, write.step, write.below_c, write.above_c)
-        if signature == self.signature:
-            return
-        self.signature = signature
-        if signature is None:
-            clear_issue(self.hass, "dhw_legionella_off_step", self.entry_id)
-            return
-        clear_issue(self.hass, "dhw_legionella_unreachable", self.entry_id)
-        target, written, step, below, above = signature
-        set_issue(
-            self.hass,
-            "dhw_legionella_off_step",
-            True,
-            placeholders={
-                "legionella_temp": f"{target:g}",
-                "written": f"{written:g}",
-                "step": f"{step:g}",
-                "below": f"{below:g}",
-                "above": f"{above:g}",
-            },
-            entry_id=self.entry_id,
-        )
+    last_cycle: datetime | None = None
+    counted_from: datetime | None = None
+    cycle_started: datetime | None = None
+    cycle_peak: float | None = None
+    top_climb: float | None = None
+    overdue_periods: int = 0
+    owned: tuple[str, ...] | None = None
+    latched: bool = False
+    attempt: datetime | None = None
+    attempt_peak: float | None = None
+    attempt_whole: bool = False
+    programme_on: bool = False
+    programme_off: bool = False
+
+
+def read_record(stored: dict[str, Any]) -> CycleRecord:
+    """``last_cycle`` counts as a completion only when ``confirmed``; else the countdown runs from it."""
+    zone = dt_util.DEFAULT_TIME_ZONE
+
+    def instant(key: str) -> datetime | None:
+        return stored_instant(stored.get(key), zone)
+
+    last, confirmed = instant("last_cycle"), stored.get("confirmed") is True
+    periods, owned = stored.get("overdue_periods"), stored.get("disinfection_owned")
+    attempt = instant("last_attempt")
+    return CycleRecord(
+        last_cycle=last if confirmed else None,
+        counted_from=instant("counted_from") or (None if confirmed else last),
+        cycle_started=instant("cycle_started"),
+        cycle_peak=typed_number(stored.get("cycle_peak")),
+        top_climb=typed_number(stored.get("top_climb")),
+        overdue_periods=periods if type(periods) is int else 0,
+        owned=tuple(o for o in owned if isinstance(o, str) and o) if isinstance(owned, list) else None,
+        latched=stored.get("disinfection_latched") is True,
+        attempt=attempt,
+        attempt_peak=None if attempt is None else typed_number(stored.get("last_attempt_peak")),
+        attempt_whole=attempt is not None and stored.get("last_attempt_whole") is True,
+        programme_on=stored.get("cycle_programme_on") is True,
+        programme_off=stored.get("cycle_programme_off") is True,
+    )
+
+
+def stored_form(record: CycleRecord) -> dict[str, Any]:
+    """The cycle record as stored: only what there is to say."""
+    payload: dict[str, Any] = {}
+    if record.last_cycle is not None:
+        payload.update(last_cycle=record.last_cycle.isoformat(), confirmed=True)
+    if record.counted_from is not None:
+        payload["counted_from"] = record.counted_from.isoformat()
+    if record.cycle_started is not None:
+        payload["cycle_started"] = record.cycle_started.isoformat()
+        if record.cycle_peak is not None:
+            payload["cycle_peak"] = round(record.cycle_peak, 2)
+        if record.programme_on:
+            payload["cycle_programme_on"] = True
+        if record.programme_off:
+            payload["cycle_programme_off"] = True
+    if record.top_climb is not None:
+        payload["top_climb"] = round(record.top_climb, 3)
+    if record.overdue_periods:
+        payload["overdue_periods"] = record.overdue_periods
+    if record.owned:
+        payload["disinfection_owned"] = list(record.owned)
+    if record.latched:
+        payload["disinfection_latched"] = True
+    if record.attempt is not None:
+        payload["last_attempt"] = record.attempt.isoformat()
+        if record.attempt_peak is not None:
+            payload["last_attempt_peak"] = round(float(record.attempt_peak), 2)
+        if record.attempt_whole:
+            payload["last_attempt_whole"] = True
+    return payload
 
 
 class FollowerCycle:
@@ -166,6 +242,25 @@ class FollowerCycle:
                 await self.async_follow()
 
 
+def held_after(
+    minutes: float, last: datetime | None, seen: datetime | None,
+    reading_c: float, target_c: float, now: datetime,
+) -> tuple[float, datetime | None]:
+    """The held minutes and the time of this hot reading (None when not hot) after a reading.
+
+    ``last`` is the previous reading if it was hot, ``seen`` the previous
+    reading of any temperature. Only hot-to-hot gaps accumulate, and a clear
+    fall below the band, or a silence past ``HOLD_GAP_MINUTES``, starts over.
+    """
+    if seen is not None and utc_elapsed_seconds(now, seen) > HOLD_GAP_MINUTES * 60.0:
+        minutes, last = 0.0, None
+    if reading_c < target_c - CREDIT_HOLD_MARGIN_K:
+        return (0.0 if reading_c < target_c - 1.5 else minutes), None
+    if last is not None:
+        minutes += utc_elapsed_seconds(now, last) / 60.0
+    return minutes, now
+
+
 class LegionellaGuard:
     """The disinfection cycle's state, its ceilings and its repair notices."""
 
@@ -179,7 +274,15 @@ class LegionellaGuard:
         action: Callable[[], CurrentAction],
         disinfect: DisinfectionSwitch,
         dhw_blocked: Callable[[], bool],
+        interrupted: Callable[[datetime], str | None] = lambda started: None,
+        read_tank: Callable[[], float | None] = lambda: None,
+        publish: Callable[..., None] = lambda **params: None,
     ) -> None:
+        #: What ends a cycle begun at a given time, ``cycle_interrupt``.
+        self._interrupted = interrupted
+        self._read_tank = read_tank
+        #: Writes the learned parameters the planner reads.
+        self._publish = publish
         self.hass = hass
         self.entry_id = entry_id
         #: Reads the coordinator's published parameters, never holds a snapshot.
@@ -202,9 +305,20 @@ class LegionellaGuard:
         #: Set when the bound closed a boost the plan still commands; the
         #: switch is not turned back on until the plan stops commanding it.
         self.switch_latched: bool = False
-        #: The (switch record, latch) pair as last written to the store.
-        self._switch_saved: tuple[dict[str, list[str]], bool] = ({}, False)
+        #: The (owned switches, latch) pair as last written to the store.
+        self._switch_saved: tuple[tuple[str, ...], bool] = ((), False)
+        #: The last CONFIRMED completion, and where the countdown runs from before one.
         self.last_cycle: datetime | None = None
+        self.counted_from: datetime | None = None
+        #: The start of the cycle a person ended, while that may still stand.
+        self._refused_since: datetime | None = None
+        self.top_climb = TopClimb()
+        self.sensor_step = SensorStep()
+        #: Whole intervals overdue when the notice was last raised.
+        self.overdue_periods = 0
+        self._unsaved = False
+        #: The last reading the observer was given.
+        self._seen: datetime | None = None
         self.follower = FollowerCycle(lambda tank_c: self.async_track_cycle(tank_c))
         self.store: QuarantiningStore[dict[str, Any]] = QuarantiningStore(
             hass,
@@ -217,15 +331,15 @@ class LegionellaGuard:
         self.hold_last: datetime | None = None
         # The cycle the PLAN commanded, followed whether or not the tank is
         # ever seen hot, so a pump that cannot get there still moves the timer.
-        self.boost_active: bool = False
-        self.boost_peak: float | None = None
-        self.boost_started: datetime | None = None
+        self.cycle: RunningCycle | None = None
         #: When a commanded cycle last FINISHED SHORT of the disinfection
         #: temperature, and how far it got. This is not success and is never
         #: reported as such; it exists so the retry is spaced by ``hours_since``
         #: instead of landing on the first step of every single plan.
         self.attempt: datetime | None = None
         self.attempt_peak: float | None = None
+        #: That attempt spaces the next by the whole interval (slab unvalved).
+        self.attempt_whole = False
         #: The (disinfection temp, charge limit, interval) the ceiling notice
         #: was last raised for, so it is only rewritten when the pair changes.
         self.ceiling_notice: tuple[float, float, float] | None = None
@@ -239,61 +353,87 @@ class LegionellaGuard:
         #: stands, or None when none is.
         self.overdue_notice: int | None = None
 
-    async def async_load(self) -> None:
-        """Load the timestamp of the last completed anti-legionella cycle.
+    @property
+    def boost_active(self) -> bool:
+        """Whether a cycle is being followed."""
+        return self.cycle is not None
 
-        A fresh install has no record. It is initialised to "now" rather than
-        "never" so a brand-new setup does not immediately blast the tank to the
-        legionella temperature.
-        """
+    @boost_active.setter
+    def boost_active(self, value: bool) -> None:
+        self.cycle = (self.cycle or RunningCycle(None)) if value else None
+
+    @property
+    def boost_started(self) -> datetime | None:
+        """When the followed cycle began."""
+        return None if self.cycle is None else self.cycle.started
+
+    @boost_started.setter
+    def boost_started(self, value: datetime | None) -> None:
+        if self.cycle is not None:
+            self.cycle.started = value
+
+    @property
+    def boost_peak(self) -> float | None:
+        """The followed cycle's highest reading."""
+        return None if self.cycle is None else self.cycle.peak
+
+    @boost_peak.setter
+    def boost_peak(self, value: float | None) -> None:
+        if self.cycle is not None:
+            self.cycle.peak = value
+
+    async def async_load(self) -> None:
+        """Load the cycle record; a fresh install counts from now, confirming nothing."""
         try:
-            stored = await self.store.async_load()
-            raw = (stored or {}).get("last_cycle")
-            parsed = stored_instant(raw, dt_util.DEFAULT_TIME_ZONE)
-            # A cycle that ran but fell short is remembered separately, so a
-            # restart cannot turn a failed attempt back into an overdue timer
-            # that pins a boost on every plan.
-            attempt_raw = (stored or {}).get("last_attempt")
-            attempt = stored_instant(attempt_raw, dt_util.DEFAULT_TIME_ZONE)
-            self._load_switch_record(stored or {})
-            if attempt is not None:
-                self.attempt = attempt
-                peak = (stored or {}).get("last_attempt_peak")
-                if isinstance(peak, (int, float)):
-                    self.attempt_peak = float(peak)
-            if parsed is not None:
-                self.last_cycle = parsed
-                return
+            self._adopt(read_record(await self.store.async_load() or {}))
         except Exception as err:
             _LOGGER.debug("Could not load DHW legionella timestamp: %s", err)
+        if self.anchor is None:
+            self.counted_from = dt_util.now()
+            await self.async_save()
 
-        self.last_cycle = dt_util.now()
-        await self.async_save()
+    def _adopt(self, record: CycleRecord) -> None:
+        """Take a stored record as this guard's state."""
+        self.last_cycle, self.counted_from = record.last_cycle, record.counted_from
+        # The switches a previous run turned on and never saw off, and whether
+        # the boost bound's latch was holding them off.
+        if record.owned is not None:
+            self.disinfect.owned = list(record.owned)
+        self.switch_latched = record.latched
+        self._switch_saved = (tuple(self.disinfect.owned), record.latched)
+        # A cycle that ran but fell short is remembered separately, so a
+        # restart cannot turn a failed attempt back into an overdue timer
+        # that pins a boost on every plan.
+        if record.attempt is not None:
+            self.attempt, self.attempt_peak = record.attempt, record.attempt_peak
+            self.attempt_whole = record.attempt_whole
+        self.top_climb.restore(record.top_climb)
+        self.overdue_periods = record.overdue_periods
+        # A boost still younger than its bound resumes; an older one is dropped.
+        started, now = record.cycle_started, dt_util.now()
+        if started is not None and 0 <= utc_elapsed_seconds(now, started) < DHW_LEGIONELLA_BOOST_MAX_HOURS * 3600.0:
+            self._open(started, now, record.programme_on, record.programme_off)
+            self._note_peak(record.cycle_peak, now)
 
-    def _load_switch_record(self, stored: dict[str, Any]) -> None:
-        """The switches a previous run turned on and never saw off, lost or
-        not, and whether the boost bound's latch was holding them off."""
-        self.disinfect.load(stored)
-        self.switch_latched = stored.get("disinfection_latched") is True
-        self._switch_saved = (self.disinfect.dump(), self.switch_latched)
+    def _snapshot(self) -> CycleRecord:
+        """This guard's state as the values to store."""
+        return CycleRecord(
+            last_cycle=self.last_cycle, counted_from=self.counted_from,
+            cycle_started=self.boost_started, cycle_peak=self.boost_peak,
+            top_climb=self.top_climb.rate, overdue_periods=self.overdue_periods,
+            owned=tuple(self.disinfect.owned), latched=self.switch_latched,
+            attempt=self.attempt, attempt_peak=self.attempt_peak, attempt_whole=self.attempt_whole,
+            programme_on=self.cycle is not None and self.cycle.programme_was_on,
+            programme_off=self.cycle is not None and self.cycle.programme_went_off,
+        )
 
     async def async_save(self) -> None:
-        """Persist the timestamp of the last completed anti-legionella cycle."""
-        if self.last_cycle is None:
+        """Persist the cycle record, the running boost's included."""
+        if self.anchor is None:
             return
-        payload: dict[str, Any] = {
-            "last_cycle": self.last_cycle.isoformat()
-        }
-        self._switch_saved = (self.disinfect.dump(), self.switch_latched)
-        payload.update(self._switch_saved[0])
-        if self.switch_latched:
-            payload["disinfection_latched"] = True
-        if self.attempt is not None:
-            payload["last_attempt"] = self.attempt.isoformat()
-            if self.attempt_peak is not None:
-                payload["last_attempt_peak"] = round(
-                    float(self.attempt_peak), 2
-                )
+        payload = stored_form(self._snapshot())
+        self._unsaved = False
+        self._switch_saved = (tuple(self.disinfect.owned), self.switch_latched)
         await save_held(self.store, "DHW legionella timestamp", lambda: self.store.async_save(payload))
 
     async def async_track(self, dhw_temp: float) -> None:
@@ -317,24 +457,11 @@ class LegionellaGuard:
         now = dt_util.now()
 
         if EntryConfig.from_mapping(self._config).dhw_free_disinfection_enabled:
-            if dhw_temp >= target - CREDIT_HOLD_MARGIN_K:
-                previous_obs = self.hold_last
-                # Accumulate only hot-to-hot gaps: an interval that STARTED
-                # cold proves nothing about the water in between. Capped so
-                # a long observation gap cannot claim more than was
-                # plausibly held.
-                if previous_obs is not None:
-                    gap_min = utc_elapsed_seconds(now, previous_obs) / 60.0
-                    self.hold_minutes += min(gap_min, 90.0)
-                self.hold_last = now
-                if self.hold_minutes < DHW_LEGIONELLA_HOLD_MINUTES:
-                    return
-            else:
-                # Not at temperature: the accumulation chain breaks, and a
-                # clear fall below the band starts the hold over.
-                self.hold_last = None
-                if dhw_temp < target - 1.5:
-                    self.hold_minutes = 0.0
+            seen, self._seen = self._seen, now
+            self.hold_minutes, self.hold_last = held_after(
+                self.hold_minutes, self.hold_last, seen, dhw_temp, target, now)
+            if self.hold_last is None or self.hold_minutes < DHW_LEGIONELLA_HOLD_MINUTES:
+                # Not stored: a stop starts the hold over, not the cycle.
                 return
         elif dhw_temp < target - CREDIT_INSTANT_MARGIN_K:
             return
@@ -361,21 +488,15 @@ class LegionellaGuard:
     ) -> None:
         """Follow the disinfection boost the PLAN commanded, to its end.
 
-        The observer above credits only a tank seen at temperature, so a pump
-        that cannot get there, or a tank with no probe, would leave the cycle
-        overdue and pinned on every plan. The commanded boost is followed to
-        its end instead, and judged: an attempt, never a completion, spaced by
-        ``hours_since``. The end is bounded by
-        ``DHW_LEGIONELLA_BOOST_MAX_HOURS``, because a cycle the tank cannot
-        finish is re-commanded on every solve and its window never closes.
-        Success is the observer's credit during the boost, never this peak:
-        the observer's rule differs with the free-disinfection flag.
+        A boost opens on a commanded step. With a probe it then holds until the
+        observer credits it, an interrupt ends it or the bound passes
+        (``DHW_LEGIONELLA_BOOST_MAX_HOURS``), whether or not the plan still
+        commands it; with none it closes when the plan moves on. With the slab
+        unvalved on the store, a stall ends it too.
         """
         params = self._params()
         if not params.legionella_cycle_active:
-            self.boost_active = False
-            self.boost_peak = None
-            self.boost_started = None
+            self.cycle = None
             await self._drive_switch(False)
             return
 
@@ -384,123 +505,93 @@ class LegionellaGuard:
             str(self._action().get("dhw_reason") or "") == REASON_LEGIONELLA
         )
         self.switch_latched = self.switch_latched and commanded
-        if commanded or self._program_held():
-            if not self.boost_active:
-                self.boost_active = True
-                self.boost_started = now
-            if dhw_temp is not None:
-                self.boost_peak = max(
-                    self.boost_peak
-                    if self.boost_peak is not None
-                    else float(dhw_temp),
-                    float(dhw_temp),
-                )
-            started = self.boost_started
-            expired = (
-                started is not None
-                and utc_elapsed_seconds(now, started)
-                >= DHW_LEGIONELLA_BOOST_MAX_HOURS * 3600.0
-            )
-            if not expired:
-                await self._drive_switch(True)
+        if not self.refused:
+            self._refused_since = None
+        opened = False
+        if not self.boost_active:
+            if not self._may_open(commanded, now):
+                # Idle: an owned switch that still reads on is turned off here,
+                # which is also what retries an OFF the close failed to land.
+                await self._drive_switch(False)
                 return
-            # Still commanded after the bound: a cycle the tank cannot finish
-            # never ends by itself, so it is closed and judged here.
+            self._open(now, now)
+            opened = True
+        self._note_peak(dhw_temp, now)
+        started = self.boost_started or now
+        why = self._interrupted(started)
+        expired = utc_elapsed_seconds(now, started) >= DHW_LEGIONELLA_BOOST_MAX_HOURS * 3600.0
+        credited = self._credited(started)
+        unvalved = self._params().combi_slab_unvalved
+        cycle = cast(RunningCycle, self.cycle)
+        over = expired or cycle.given_up(unvalved)
+        if not (credited or over or why) and (commanded or (self._has_probe() and params.dhw_enabled)):
+            await self._drive_switch(True)
+            if opened:
+                await self.async_save()
+            return
+        if expired:
+            # A cycle the tank cannot finish never ends by itself.
             _LOGGER.warning(
-                "DHW anti-legionella boost has been commanded for %.0f h "
-                "without completing; recording what it achieved",
+                "DHW anti-legionella boost has run for %.0f h without "
+                "completing; recording what it achieved",
                 DHW_LEGIONELLA_BOOST_MAX_HOURS,
             )
-            self.switch_latched = True
-        elif not self.boost_active:
-            # Idle: an owned switch that still reads on is turned off here,
-            # which is also what retries an OFF the close failed to land.
-            await self._drive_switch(False)
-            return
-
-        # The boost window closed — either the plan moved on, or it outlasted
-        # the bound above. Decide what it achieved. A controlled switch whose
-        # ON does not hold at the close (refused, reverted, or the mode made no
-        # hot water) is read BEFORE the close resets it: no hardware shortfall.
-        unhonoured = self.disinfect.controlling and self.disinfect.memo is not True
+        self.switch_latched = self.switch_latched or over or (credited and commanded)
+        cause = cycle.cause(why, over, now, unvalved)
+        # A controlled switch whose ON does not hold at the close (refused,
+        # reverted, or the mode made no hot water) is read BEFORE the close
+        # resets it: no hardware shortfall.
+        unhonoured = (self.disinfect.controlling and self.disinfect.memo is not True
+                      and cause != "programme_off")
         await self._drive_switch(False)
-        started = self.boost_started
-        self.boost_active = False
-        self.boost_started = None
         peak = self.boost_peak
-        self.boost_peak = None
-        target = float(params.dhw_legionella_temp)
-
+        self.cycle = None
         # The observer's credit during the boost is the only evidence of
         # success, the same test on both sides of the free-disinfection flag.
-        if self._credited(started):
-            return
-        pending = self._pending_attempt()
-        if pending is not None and (
-            utc_elapsed_seconds(now, pending) < self._retry_hours() * 3600.0
-        ):
-            # Reopened inside its retry (the cycle step flaps between steps 0
-            # and 1): the same attempt, or a re-stamp per solve never expires.
-            if peak is not None:
-                self.attempt_peak = max(peak, self.attempt_peak or peak)
-            return
-
-        if not self._has_probe():
-            # No way to verify, ever: an ATTEMPT, never a completion. It
-            # spaces ``hours_since`` exactly as a completion would, so claiming
-            # success would buy nothing and hide that the cycle is unverified.
-            self.hold_minutes = 0.0
-            self.attempt = now
-            self.attempt_peak = None
-            _LOGGER.warning(
-                "DHW anti-legionella cycle commanded but cannot be verified: "
-                "no tank temperature sensor is configured, so nothing confirms "
-                "the tank reached %.0f °C",
-                target,
-            )
-            self.raise_unverified_issue(target)
-            await self.async_save()
-            return
-
-        if peak is None:
-            # A silent probe: nothing claimed, the retry still spaced.
-            self.attempt = now
-            self.attempt_peak = None
-            _LOGGER.warning(
-                "DHW anti-legionella cycle ran with no usable tank reading; "
-                "it cannot be confirmed and will be retried within a day"
-            )
-            await self.async_save()
-            return
-
-        self.attempt = now
-        self.attempt_peak = float(peak)
-        if peak >= target - 1.0:
-            # At temperature but never credited (under free disinfection, a
-            # hold too short): retried, and no unreachable notice.
-            _LOGGER.warning(
-                "DHW anti-legionella cycle reached %.1f °C but the completion "
-                "could not be confirmed; it will be retried within a day",
-                peak,
-            )
-        elif unhonoured:
-            _LOGGER.warning(
-                "DHW anti-legionella cycle reached only %.1f °C with its "
-                "disinfection switch not on; retried within a day",
-                peak,
-            )
-        else:
-            # Commanded, run, and the tank topped out below the disinfection
-            # temperature. This is the achievable maximum for this pump and
-            # this tank, so repeating the same boost cannot do better.
-            _LOGGER.warning(
-                "DHW anti-legionella cycle reached only %.1f °C against a "
-                "%.0f °C target; the tank is not being disinfected",
-                peak,
-                target,
-            )
-            self.raise_unreachable_issue(float(peak), target)
+        if not credited:
+            pending = self._pending_attempt()
+            self._carry_out(judge(
+                peak=peak, target=float(self._params().dhw_legionella_temp), why=why, cause=cause,
+                unhonoured=unhonoured, probe=self._has_probe(),
+                pending=pending is not None
+                and utc_elapsed_seconds(now, pending) < self._retry_hours() * 3600.0,
+                attempt_peak=self.attempt_peak,
+            ), now, started)
         await self.async_save()
+
+    def _may_open(self, commanded: bool, now: datetime) -> bool:
+        """Whether the plan's command opens a boost: not latched, refused or interrupted."""
+        return (commanded and not self.switch_latched and self._refused_since is None
+                and self._interrupted(now) is None)
+
+    def _open(self, started: datetime, now: datetime, programme_on: bool = False,
+              programme_off: bool = False) -> None:
+        """Begin following a boost that started at ``started``."""
+        self.cycle = RunningCycle(
+            started, now, programme_on or self.disinfect.observed is True, programme_off)
+
+    def _note_peak(self, tank_c: float | None, now: datetime) -> None:
+        """Feed a reading to the followed cycle."""
+        if self.cycle is not None:
+            self.cycle.note_peak(tank_c, now)
+
+    def _carry_out(self, verdict: Verdict, now: datetime, started: datetime) -> None:
+        """Record and say what an uncredited close amounts to."""
+        target = float(self._params().dhw_legionella_temp)
+        if verdict.refused:
+            self._refused_since = started
+        if verdict.stamp:
+            self.attempt, self.attempt_whole = now, verdict.notice == "slab"
+        if verdict.set_peak:
+            self.attempt_peak = verdict.peak
+        if verdict.drop_hold:
+            self.hold_minutes = 0.0
+        if verdict.log:
+            _LOGGER.warning(*verdict.log)
+        if verdict.notice == "unverified":
+            legionella_notices.unverified(self.hass, self.entry_id, target)
+        elif verdict.notice and verdict.peak is not None:
+            self.raise_unreachable_issue(float(verdict.peak), target, verdict.notice, started)
 
     async def _drive_switch(self, on: bool) -> None:
         """Put the pump's disinfection switch in the boost's state.
@@ -521,11 +612,11 @@ class LegionellaGuard:
         """
         switch = self.disinfect
         now = dt_util.now()
-        for entity_id in switch.recover():
-            clear_issue(self.hass, f"dhw_disinfection_switch_lost_{entity_id}", self.entry_id)
-        reported = list(switch.lost)
+        # The pump's own programme that ran and ended itself is not restarted.
+        ended = self.cycle is not None and self.cycle.programme_went_off
         if on and not self.switch_latched and switch.controlling:
-            await switch.turn_on(dhw_blocked=self._dhw_blocked())
+            if not ended:
+                await switch.turn_on(dhw_blocked=self._dhw_blocked())
             await switch.release(now, keep=switch.entity_id)
         else:
             switch.end_boost()
@@ -544,33 +635,11 @@ class LegionellaGuard:
                 translation_placeholders={"entity_id": entity_id},
                 entry_id=self.entry_id,
             )
-        # After the repairs, so a record saved as lost has its repair up.
-        if (switch.dump(), self.switch_latched) != self._switch_saved:
-            await self.async_save()
-        # Raised once the device reverted the ON or refused the bound's last
-        # write; cleared when an ON holds or control stops.
-        refused = switch.controlling and switch.unhonoured
-        if refused != self.reverted_notice and (refused or switch.memo is True or not switch.controlling):
-            self.reverted_notice = refused
-            set_issue(
-                self.hass,
-                "dhw_disinfection_reverted",
-                refused,
-                placeholders={"entity_id": str(switch.entity_id)},
-                entry_id=self.entry_id,
-            )
-        if switch.failed == self.write_failed_notice:
-            return
-        self.write_failed_notice = switch.failed
-        # Not persistent: the write is retried every cycle, and the notice
-        # goes with the first one that lands.
-        set_issue(
-            self.hass,
-            "dhw_disinfection_write_failed",
-            switch.failed,
-            placeholders={"entity_id": str(switch.failed_entity)},
-            entry_id=self.entry_id,
-        )
+        if not ended:
+            self.reverted_notice = legionella_notices.reverted(
+                self.hass, self.entry_id, switch, self.reverted_notice)
+        self.write_failed_notice = legionella_notices.write_failed(
+            self.hass, self.entry_id, switch, self.write_failed_notice)
 
     async def async_release_switch(self) -> None:
         """On unload: turn off every switch this integration owns, unread.
@@ -581,6 +650,9 @@ class LegionellaGuard:
         hand while the integration is unloaded is not switched off at the
         next setup; a record whose OFF failed is kept for that setup.
         """
+        if self.cycle is not None and self.disinfect.entity_id in self.disinfect.owned:
+            # This OFF is ours, so the next setup must not read it as the pump's.
+            self.cycle.programme_was_on = False
         await self.disinfect.release_blind()
 
     async def async_observe(self, dhw_temp: float | None, reader: Any) -> float | None:
@@ -588,18 +660,98 @@ class LegionellaGuard:
         if dhw_temp is not None:
             await self.async_track(dhw_temp)
         self.disinfect.observe(reader)
+        if self.cycle is not None:
+            seen = self.cycle.programme_was_on, self.cycle.programme_went_off
+            self.cycle.note_programme(self.disinfect.observed)
+            self._unsaved = self._unsaved or (self.cycle.programme_was_on, self.cycle.programme_went_off) != seen
+        if dhw_temp is not None:
+            await self._learn(dhw_temp)
         self.off_step.check(self._params(), self._config)
         self.follower.observe(dhw_temp)
         self.check_ceiling()
         self.check_overdue()
+        if self._unsaved:
+            await self.async_save()
+        self._publish(dhw_top_climb_c_per_h=self.top_climb.rate, dhw_cycle_headroom_c=self.headroom_c)
         return self.hours_since()
 
-    def _program_held(self) -> bool:
-        """Whether a boost whose switch holds ON waits, with a probe, for the
-        observer's credit: the plan's model may heat the tank in one step."""
-        switch = self.disinfect
-        return self.boost_active and switch.controlling and switch.memo is True and (
-            self._has_probe() and not self._credited(self.boost_started))
+    async def async_sample(self) -> None:
+        """One tank reading between solves."""
+        tank = self._read_tank()
+        if tank is None:
+            return
+        await self.async_track(tank)
+        self.follower.tank_c = tank
+        self._note_peak(tank, dt_util.now())
+        await self._learn(tank)
+
+    async def _learn(self, tank_c: float) -> None:
+        """Feed the top-climb rate and the sensor's step."""
+        self.sensor_step.observe(tank_c)
+        charging = self.holding or str(self._action().get("dhw_reason") or "") == REASON_LEGIONELLA
+        if self.top_climb.observe(tank_c, float(self._params().dhw_legionella_temp), dt_util.now(), charging):
+            await self.async_save()
+
+    @property
+    def holding(self) -> bool:
+        """Whether a started boost waits, with a probe, for the observer's credit."""
+        started = self.boost_started
+        if not self.boost_active or self.switch_latched or started is None or not self._has_probe():
+            return False
+        params = self._params()
+        return (
+            not self._credited(started)
+            and utc_elapsed_seconds(dt_util.now(), started) < DHW_LEGIONELLA_BOOST_MAX_HOURS * 3600.0
+            and params.legionella_cycle_active
+            and params.dhw_enabled
+            and self._interrupted(started) is None
+            and not (self.cycle is not None and self.cycle.given_up(params.combi_slab_unvalved))
+        )
+
+    @property
+    def stalled(self) -> bool:
+        """A held cycle whose tank has stopped climbing."""
+        return self.holding and self.cycle is not None and self.cycle.flat(dt_util.now())
+
+    @property
+    def cycle_duty(self) -> str | None:
+        """The duty a held cycle asks of the pump: hot water, both once stalled."""
+        if not self.holding:
+            return None
+        return "both" if self.stalled else "dhw"
+
+    @property
+    def refused(self) -> bool:
+        """A person ended the cycle and that interrupt still stands."""
+        since = self._refused_since
+        return since is not None and self._interrupted(since) is not None
+
+    @property
+    def headroom_c(self) -> float:
+        """How far above the disinfection temperature a cycle is aimed, K."""
+        free = EntryConfig.from_mapping(self._config).dhw_free_disinfection_enabled
+        return self.sensor_step.step_c if free else 0.0
+
+    @property
+    def anchor(self) -> datetime | None:
+        """Where the countdown to the next cycle runs from."""
+        return self.last_cycle or self.counted_from
+
+    def deadline(self) -> datetime | None:
+        """When the next cycle is required by, None before the countdown starts."""
+        anchor = self.anchor
+        if anchor is None:
+            return None
+        return anchor + timedelta(days=float(self._params().dhw_legionella_interval_days))
+
+    def arbiter_view(self) -> dict[str, Any]:
+        """The guard's part of ``pump_arbiter.ArbiterInputs``."""
+        duty = self.cycle_duty
+        return {
+            "disinfecting": self.disinfect.memo is True or duty is not None,
+            "cycle_duty": duty,
+            "cycle_refused": self.refused,
+        }
 
     def _credited(self, started: datetime | None) -> bool:
         """Whether the observer credited a cycle since ``started``."""
@@ -610,94 +762,21 @@ class LegionellaGuard:
         return bool(EntryConfig.from_mapping(self._config).dhw_temp_entity)
 
     def check_ceiling(self) -> None:
-        """Say so when disinfection takes the tank above the charge limit.
-
-        A warning, not a block. Since v5.1.10 the charge limit really is the
-        highest temperature the plan charges to, and the disinfection
-        temperature applies only during a cycle — so a 52/60 pair is a valid
-        configuration with a consequence: once an interval the tank goes 8 °C
-        above the limit. Judged from the parameters actually in force, which
-        is what makes it cover the ``set_thermal_parameters`` service as well
-        as the two config-flow pages; the flow's own validator warns at save
-        time, but a service call never touches a form.
-        """
-        params = self._params()
-        legionella = float(params.dhw_legionella_temp)
-        setpoint = float(params.dhw_setpoint)
-        # The stock pair (both DEFAULT_*) says nothing: a card on it sat on
-        # every fresh install. A pair the user edited to differ still does.
-        stock = (
-            legionella == float(DEFAULT_DHW_LEGIONELLA_TEMP)
-            and setpoint == float(DEFAULT_DHW_SETPOINT)
-        )
-        active = (
-            bool(params.dhw_enabled and params.legionella_cycle_active)
-            and legionella > setpoint
-            and not stock
-        )
-        signature = (
-            (
-                round(legionella, 1),
-                round(setpoint, 1),
-                round(float(params.dhw_legionella_interval_days), 1),
-            )
-            if active
-            else None
-        )
-        if signature == self.ceiling_notice:
-            return
-        self.ceiling_notice = signature
-        legionella, setpoint, interval = signature or (0.0, 0.0, 0.0)
-        # Not persistent: it is derived from configuration, so it is
-        # re-raised on the next cycle for as long as the pair stands.
-        set_issue(
-            self.hass,
-            "dhw_legionella_above_setpoint",
-            signature is not None,
-            placeholders={
-                "legionella_temp": f"{legionella:.0f}",
-                "setpoint": f"{setpoint:.0f}",
-                "interval_days": f"{interval:.0f}",
-            },
-            entry_id=self.entry_id,
-        )
+        """Say so when disinfection takes the tank above the charge limit."""
+        self.ceiling_notice = legionella_notices.ceiling(
+            self.hass, self.entry_id, self._params(), self.ceiling_notice)
 
     def raise_unreachable_issue(
-        self, peak: float, target: float
+        self, peak: float, target: float, cause: str = "stopped", started: datetime | None = None
     ) -> None:
-        """Tell the user the disinfection cycle is not reaching temperature.
-
-        Silent failure is the worst outcome available here: the user believes
-        the tank is being disinfected weekly and it is not. Persistent, because
-        the fact survives a restart in the store; cleared under ``off_step``.
-        """
-        set_issue(
-            self.hass,
-            "dhw_legionella_unreachable",
-            self.off_step.signature is None,
-            persistent=True,
-            placeholders={"reached": f"{peak:.1f}", "target": f"{target:.0f}"},
-            entry_id=self.entry_id,
-        )
+        """Say the cycle is not reaching temperature, unless ``off_step`` speaks for it."""
+        legionella_notices.unreachable(
+            self.hass, self.entry_id, self.off_step.signature is None,
+            peak, target, cause, self.disinfect.entity_id, started)
 
     def clear_unreachable_issue(self) -> None:
         """Take the notice down once a cycle actually reaches temperature."""
         clear_issue(self.hass, "dhw_legionella_unreachable", self.entry_id)
-
-    def raise_unverified_issue(self, target: float) -> None:
-        """Say that the cycle was commanded but nothing confirmed it ran.
-
-        Only a tank temperature says whether the pump obeyed the plan.
-        Persistent, because the fact survives a restart.
-        """
-        set_issue(
-            self.hass,
-            "dhw_legionella_unverified",
-            True,
-            persistent=True,
-            placeholders={"target": f"{target:.0f}"},
-            entry_id=self.entry_id,
-        )
 
     def clear_unverified_issue(self) -> None:
         """Take it down once a cycle is actually observed at temperature."""
@@ -714,9 +793,10 @@ class LegionellaGuard:
         attempt leaves the cycle due again ``DHW_LEGIONELLA_RETRY_HOURS``
         later, never later than the completion itself makes it. With no tank
         probe a retry learns nothing a later one would not, and the attempt
-        spaces the next by the whole interval, as a completion would.
+        spaces the next by the whole interval, as a completion would; so does
+        one that stopped or ran out of time with the slab unvalved on the store.
         """
-        last = self.last_cycle
+        last = self.anchor
         attempt = self._pending_attempt()
         # #1299: UTC instants — a shared ZoneInfo subtracts as wall clocks.
         now = dt_util.now()
@@ -731,7 +811,7 @@ class LegionellaGuard:
 
     def _pending_attempt(self) -> datetime | None:
         """The attempt newer than the last completion, which the retry serves."""
-        attempt, last = self.attempt, self.last_cycle
+        attempt, last = self.attempt, self.anchor
         if attempt is None or (last is not None and utc_elapsed_seconds(attempt, last) <= 0):
             return None
         return attempt
@@ -739,7 +819,16 @@ class LegionellaGuard:
     def _retry_hours(self) -> float:
         """How long after an attempt the cycle is due again (``hours_since``)."""
         interval_h = max(0.0, float(self._params().dhw_legionella_interval_days) * 24.0)
-        return min(interval_h, DHW_LEGIONELLA_RETRY_HOURS) if self._has_probe() else interval_h
+        whole = not self._has_probe() or (self.attempt_whole and self._params().combi_slab_unvalved)
+        return interval_h if whole else min(interval_h, DHW_LEGIONELLA_RETRY_HOURS)
+
+    def view(self) -> LegionellaView:
+        """The published attributes: the last confirmed cycle and the switch's."""
+        last = self.last_cycle
+        return {
+            "dhw_legionella_last_confirmed": None if last is None else last.isoformat(),
+            **self.disinfect.view(),
+        }
 
     def due_in_hours(self) -> float | None:
         """Hours left before the next anti-legionella cycle is required."""
@@ -762,19 +851,29 @@ class LegionellaGuard:
         With no tank probe ``dhw_legionella_unverified`` is that notice.
         """
         params = self._params()
+        interval = float(params.dhw_legionella_interval_days)
         days = days_since_confirmed(
-            self.last_cycle,
+            self.anchor,
             dt_util.now(),
-            float(params.dhw_legionella_interval_days),
+            interval,
             watched=bool(params.dhw_enabled and params.legionella_cycle_active)
             and self._has_probe(),
         )
+        periods = 0 if days is None else int(days // max(interval, 1.0))
+        if periods > self.overdue_periods:
+            # A dismissed notice returns after a further interval.
+            clear_issue(self.hass, "dhw_legionella_overdue", self.entry_id)
+        if periods != self.overdue_periods and self.anchor is not None:
+            self.overdue_periods, self._unsaved = periods, True
         if days == self.overdue_notice:
             return
         self.overdue_notice = days
-        self._interval_notice("dhw_legionella_overdue", "days", days, params)
+        self._interval_notice("dhw_legionella_overdue", "days", days, params,
+                              None if self.last_cycle else "dhw_legionella_overdue_never")
 
-    def _interval_notice(self, key: str, field: str, days: int | None, params: Any) -> None:
+    def _interval_notice(
+        self, key: str, field: str, days: int | None, params: Any, translation_key: str | None = None
+    ) -> None:
         """Raise notice ``key`` while ``days`` is a number, clear it while it is None.
 
         The two day-count notices carry the same placeholders: the count under its own
@@ -788,6 +887,7 @@ class LegionellaGuard:
                 field: f"{days}",
                 "interval_days": f"{float(params.dhw_legionella_interval_days):.0f}",
             },
+            translation_key=translation_key,
             entry_id=self.entry_id,
         )
 

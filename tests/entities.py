@@ -2836,7 +2836,7 @@ R.check(
 )
 _ctx_fields = {f.name for f in fields(_Ctx)} if _Ctx is not None else set()
 R.check(
-    "CoordinatorContext is a frozen dataclass over the five write-once hubs",
+    "CoordinatorContext is a frozen dataclass over the six write-once hubs",
     _Ctx is not None
     and is_dataclass(_Ctx)
     and getattr(_Ctx, "__dataclass_params__").frozen
@@ -2846,6 +2846,7 @@ R.check(
         "hass",
         "_current_state",
         "_opt_config",
+        "tanks",
     },
     f"fields={sorted(_ctx_fields)}",
 )
@@ -3196,13 +3197,18 @@ R.check(
     f"core-seam assignments: { {k: sorted(set(v)) for k, v in _s8_core_writers.items()} }",
 )
 
-# The premise, stated in production's own terms: with nothing sensing the
-# tank, the buffer or the lower floor, what gets published IS the dataclass
-# default. No magic numbers here -- they are read off `ThermalState()`.
+# With no tank sensor the level is unpublished and the solve starts from one
+# that needs heat. With no buffer or lower-floor sensor the stand-in is
+# published. No magic numbers here.
+_blind_params = _blind_coord._thermal_params
+_blind_need = _blind_params.dhw_store.store_temp_for_tap(_blind_params.dhw_min_temp)
 R.check(
-    "with no tank sensor the published tank temperature is the model default",
-    _blind["dhw_temperature"] == _DEFAULTS.dhw_temperature,
-    f'{_blind["dhw_temperature"]} vs default {_DEFAULTS.dhw_temperature}',
+    "with no tank sensor no tank temperature or mixed water is published, "
+    "and the assumed level is one that needs heat",
+    _blind["dhw_temperature"] is None and _blind["dhw_mixed"] == {}
+    and _blind_coord._current_state.dhw_temperature == _blind_need,
+    f'{_blind["dhw_temperature"]} {_blind["dhw_mixed"]} state '
+    f'{_blind_coord._current_state.dhw_temperature} vs {_blind_need}',
 )
 R.check(
     "with no buffer probe the published buffer temperature is the default too",
@@ -15613,7 +15619,8 @@ _PUBLISHED_ATTRS: dict[str, frozenset[str]] = {
         "dhw_cooling_rate", "dhw_cooling_rate_learned", "dhw_cooling_samples",
         "dhw_enabled", "dhw_heating_active", "dhw_hold_hours",
         "dhw_idle_min_temperature", "dhw_in_demand_window",
-        "dhw_legionella_due_in_hours", "dhw_min_temperature",
+        "dhw_legionella_due_in_hours", "dhw_legionella_last_confirmed",
+        "dhw_min_temperature",
         "dhw_next_window_in_hours", "dhw_required_temperature",
         "dhw_setpoint", "dhw_windows"
     }),
@@ -48538,7 +48545,8 @@ def _egb3_top(fn, names=("data", "out")):
 # How each merge source in a producer resolves: the one hand-written part, and it
 # is checked: an unlisted source fails, so a new spread cannot slip past.
 _egb3_resolve = {
-    "self._legionella.disinfect.view()": ("disinfection", "view"),
+    "self._legionella.view()": ("legionella", "view"),
+    "self.disinfect.view()": ("disinfection", "view"),
     "self._away_state.as_dict()": ("away", "as_dict"),
     "state.as_dict()": ("away", "as_dict"),
     "_fold_away(self._away_state, ctx._opt_config)": ("coordinator", "_fold_away"),
@@ -49603,7 +49611,8 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("coordinator.py", "_detect_outage"): 1, ("coordinator.py", "_note_worker_fallback"): 1,
         ("tariff.py", "peak_tariff_months"): 1, ("tariff.py", "peak_tariff_hours"): 1,
         ("open_meteo.py", "async_refresh"): 1, ("legionella.py", "check_mode_block"): 1,
-        ("legionella.py", "async_track_cycle"): 6, ("disinfection.py", "observe"): 1, ("pump_arbiter.py", "_not_held"): 1,
+        ("legionella.py", "async_track_cycle"): 1,
+        ("legionella.py", "_carry_out"): 1, ("disinfection.py", "observe"): 1, ("pump_arbiter.py", "_not_held"): 1,
         ("curve_learning.py", "record_miss"): 1,
     },
     "once per event by the function's own state (a refit, an issue raised, a "
@@ -52017,6 +52026,7 @@ _R11_CL_REGISTRY = {
     ('ledger.py', 'MonthlyLedger.observe_spot_and_settle_savings'): ('non_parameter', 'billing/savings ledger; no physical model parameter'),
     ('legionella.py', 'FollowerCycle.observe'): ('non_parameter', 'legionella follower schedule state; learns no parameter'),
     ('legionella.py', 'LegionellaGuard.__init__'): ('non_parameter', _R11_CL_WHY["ledger"]),
+    ('legionella.py', 'LegionellaGuard._learn'): ('routed', (('tank_top.py', 'TopClimb.observe'),), "hands each tank reading on; the climb is learned there, while charging"),
     ('legionella.py', 'LegionellaGuard.async_observe'): ('non_parameter', 'legionella thermal rise detector; learns no model parameter'),
     ('legionella.py', 'LegionellaGuard.async_save'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('notifier.py', 'Notifier._async_save'): ('non_parameter', _R11_CL_WHY["sink"]),
@@ -52071,6 +52081,9 @@ _R11_CL_REGISTRY = {
     ('thermal_model.py', 'learner_newton_step'): ('guarded', ('base_u <= 1e-06', 'np.isfinite(target)'), 'features.py', 'learner_newton_step'),
     ('thermal_model.py', 'learner_room_unread'): ('non_parameter', 'room-sensor availability predicate upstream of learners'),
     ('thermal_model.py', 'learner_unmetered'): ('non_parameter', 'unmetered install capability predicate'),
+    ('tank_memory.py', 'TankMemory.async_note'): ('non_parameter', 'the last real tank reading; learns no physical parameter'),
+    ('tank_top.py', 'SensorStep.observe'): ('non_parameter', "whether the tank sensor shows whole degrees; learns no physical parameter"),
+    ('tank_top.py', 'TopClimb.observe'): ('guarded', ('not charging', 'hours > SEGMENT_MAX_H', 'rise < SEGMENT_RISE_K'), 'features_dhw.py', 'TopClimb'),
     ('wear.py', 'StartCounter.fold'): ('non_parameter', 'compressor starts counter; learns no physical parameter'),
 }
 def _r11_cl_gut(src, qualname):

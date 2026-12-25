@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard._adopt GUARD_OFF d3218cdd",
+  "killed_by": "tests/features_dhw.py",
+  "old": "        if started is not None and 0 <= utc_elapsed_seconds(now, started) < DHW_LEGIONELLA_BOOST_MAX_HOURS * 3600.0:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=2."
+}

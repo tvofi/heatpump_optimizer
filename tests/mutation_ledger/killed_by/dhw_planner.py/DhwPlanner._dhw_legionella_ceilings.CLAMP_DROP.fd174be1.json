@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_ceilings CLAMP_DROP fd174be1",
+  "killed_by": "tests/features_dhw.py",
+  "old": "                    rise = min(rise, tank_top.climb_rate(rise / dt, params.dhw_top_climb_c_per_h) * dt)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`rise = (rise)`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
+}

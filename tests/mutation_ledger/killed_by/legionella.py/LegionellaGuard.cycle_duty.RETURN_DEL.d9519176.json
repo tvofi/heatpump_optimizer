@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard.cycle_duty RETURN_DEL d9519176",
+  "killed_by": "tests/features_dhw.py",
+  "old": "        return \"both\" if self.stalled else \"dhw\"",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=5."
+}

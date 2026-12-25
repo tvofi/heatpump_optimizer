@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/running_cycle.py:RunningCycle._silent RETURN_DEL 84007b96",
+  "killed_by": "tests/features_dhw.py",
+  "old": "        return self.read_at is None or utc_elapsed_seconds(now, self.read_at) > STALL_MINUTES * 60.0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=2."
+}

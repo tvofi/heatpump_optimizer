@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_ceilings GUARD_OFF bdd36b74",
+  "killed_by": "tests/features_dhw.py",
+  "old": "                if need > params.dhw_legionella_temp - tank_top.TOP_BAND_K:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
+}

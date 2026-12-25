@@ -605,6 +605,8 @@ def test_legionella_outside_off_window(R: Results) -> None:
         "winter_typical", "winter_cold", dhw_hours_since_legionella=200.0,
     )
     params = winter[0].model.params
+    # A learned climb at the full rate: these checks are about the window, not the climb.
+    params.dhw_top_climb_c_per_h = 1000.0
     bare = _solve(winter)
     bare_steps = _legionella_steps(bare)
     bare_max = float(np.max(bare.dhw_temp_trajectory))
@@ -659,6 +661,7 @@ def test_legionella_outside_off_window(R: Results) -> None:
             "winter_typical", "winter_cold", dhw_hours_since_legionella=hours,
         )
         opt, state, priced, outdoor, wind, rain, solar = bundle
+        opt.model.params.dhw_top_climb_c_per_h = params.dhw_top_climb_c_per_h
         priced = np.array(priced, dtype=float)
         priced[10] = 0.01
         return (opt, state, priced, outdoor, wind, rain, solar)

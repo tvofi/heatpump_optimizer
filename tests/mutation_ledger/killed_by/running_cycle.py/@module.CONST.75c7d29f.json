@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/running_cycle.py:<module> CONST 75c7d29f",
+  "killed_by": "tests/features_dhw.py",
+  "old": "CLIMB_K = 1.0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`CLIMB_K = 2.0`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=5."
+}

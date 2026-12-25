@@ -1250,8 +1250,7 @@ class DHWTemperatureSensor(
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        if self.coordinator.data:
-            data = self.coordinator.data
+        if data := self.coordinator.data:
             info = data.get("predictive_info", {})
             return {
                 "dhw_setpoint": data.get("dhw_setpoint"),
@@ -1265,9 +1264,8 @@ class DHWTemperatureSensor(
                     "dhw_required_temperature_now", data.get("dhw_min_temperature")
                 ),
                 "dhw_idle_min_temperature": data.get("dhw_idle_min_temperature"),
-                "dhw_legionella_due_in_hours": data.get(
-                    "dhw_legionella_due_in_hours"
-                ),
+                "dhw_legionella_due_in_hours": data.get("dhw_legionella_due_in_hours"),
+                "dhw_legionella_last_confirmed": data.get("dhw_legionella_last_confirmed"),
                 "dhw_cooling_rate": data.get("dhw_cooling_rate"),
                 "dhw_cooling_rate_learned": data.get("dhw_cooling_rate_learned"),
                 "dhw_cooling_samples": data.get("dhw_cooling_samples"),

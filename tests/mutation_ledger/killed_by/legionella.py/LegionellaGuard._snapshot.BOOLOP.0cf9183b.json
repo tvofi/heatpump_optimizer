@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard._snapshot BOOLOP 0cf9183b",
+  "killed_by": "tests/features_dhw.py",
+  "old": "            programme_off=self.cycle is not None and self.cycle.programme_went_off,",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`programme_off=self.cycle is not None or self.cycle.programme_went_off,`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
+}

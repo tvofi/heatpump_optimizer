@@ -370,6 +370,8 @@ class ArbiterInputs:
     outdoor_c: float | None = None
     #: ``state.room_temperature`` is measured, not ``coordinator.house_level``'s stand-in.
     house_measured: bool = True
+    cycle_duty: str | None = None  # ``LegionellaGuard.cycle_duty``
+    cycle_refused: bool = False  # a person ended the cycle and that interrupt stands
 
     @property
     def entry_id(self) -> str | None:
@@ -1370,7 +1372,8 @@ def _planned_duty(coord: Any, inp: ArbiterInputs, now: datetime) -> str | None:
         return _experiment_duty(inp, experiment)
     held = boost.held_for(coord)
     result = None if inp.plan_stale else inp.plan
-    duty = None if result is None else step_duty(result, now)
+    # A held cycle's duty stands in for the plan's step, stale plan or not.
+    duty = inp.cycle_duty or (None if result is None else step_duty(result, now))
     space = held.active(boost.CHANNEL_SPACE, now)
     dhw = held.active(boost.CHANNEL_DHW, now)
     if not (space or dhw):
@@ -1995,6 +1998,8 @@ def step_supply(inp: ArbiterInputs, boosts: Any, now: datetime) -> bool | None:
     a non-plan mode, an experiment's override, a stale or missing plan, or an instant outside it. A full block
     (``boosts``, the coordinator's ``boost.BoostState``) is off, and a live boost on either channel is on.
     """
+    if inp.cycle_duty is not None and not boosts.full_block(now):
+        return True
     if not _plan_speaks(inp):
         return None
     if boosts.full_block(now) or boosts.active(boost.CHANNEL_SPACE, now) or boosts.active(boost.CHANNEL_DHW, now):

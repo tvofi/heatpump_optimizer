@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/tank_top.py:<module> CONST 735deadb",
+  "killed_by": "tests/features_dhw.py",
+  "old": "STEP_READINGS = 3",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`STEP_READINGS = 6`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=2."
+}

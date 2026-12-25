@@ -65,40 +65,19 @@
 # about one release's diff, it does not expire with the stamp and is not part
 # of the inherited-claims comparison.
 #
-# claims-for: 11.2.0
+# claims-for: 11.1.0
 #
-# v11.2.0: Held devices are handed back when the optimizer lets go, setup pages keep your answers, and sensors that stop working are reported. The stamp empties the list; the
+# v11.1.0: A dashboard card that states what it knows, the process view as a card of its own, and fixes to away recovery, cost and savings figures, learning and hot-water planning. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
-#
-coord_all_features  # data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
-coord_dhw  # data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
-coord_grid_fee  # data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
-coord_minimal  # data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
-coord_pv_forecast_sensor  # data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
-coord_two_zone  # data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
-summer_dhw_only  # A: savings_percentage 5.881915->13.965207, predicted_savings 0.138044->0.327752, deferred_energy_cost 1.375384->1.185675; C: dhw_heating_cost 0.833493->0.833564
-valve_storage_flat_prices  # A: savings_percentage 19.427001->16.196762, predicted_savings 20.886603->17.413668, deferred_energy_cost -2.671827->0.801108; B: space_reasons cheap_price 73->68, preheat_weather 0->5; deferred_energy_cost down (-2.672 -> -2.838): #4450; baseline_cost up (107.513 -> 107.701), tank no longer charged: R12-SEAM-solver-tank-credit
-valve_storage_flat_prices  # deferred_energy_cost down (-2.672 -> -2.838): #4450; baseline_cost up (107.513 -> 107.701), tank no longer charged: R12-SEAM-solver-tank-credit
-valve_storage_low_target  # A: savings_percentage 45.47343->45.957524, predicted_savings 58.157361->58.776483, deferred_energy_cost 26.052591->25.433468; baseline_cost up (127.893 -> 128.110): R12-SEAM-solver-tank-credit
-config_flow  # the setup and options pages of R12-SEAM-config-flow-input, as listed above
-away_setback  # deferred_energy_cost down (30.540 -> 29.526): #4450
-cool_rainy_summer  # one slab temperature by 1e-6: #4450
-dhw_cold_tank  # deferred_energy_cost up (32.862 -> 32.877): #4450
-horizon_48h  # deferred_energy_cost up (32.608 -> 32.779): #4450
-start_above_band  # deferred_energy_cost up (44.883 -> 46.006): #4450
-everything_on  # baseline_cost down (137.182 -> 131.565): R12-SEAM-solver-tank-credit
-shoulder_two_zone  # baseline_cost down (23.546 -> 22.728): R12-SEAM-solver-tank-credit
-tariff_plus_two_zone  # baseline_cost down (153.879 -> 147.516): R12-SEAM-solver-tank-credit
-valve_storage  # baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit
-valve_storage_small_tank  # baseline_cost up (127.884 -> 128.183): R12-SEAM-solver-tank-credit
-valve_storage_smart_write  # baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit
-valve_upper_direct_slab  # baseline_cost down (126.301 -> 126.207): R12-SEAM-solver-tank-credit
-winter_two_zone_dhw  # baseline_cost down (153.879 -> 147.516): R12-SEAM-solver-tank-credit
-winter_two_zone_no_dhw  # baseline_cost down (139.048 -> 132.684): R12-SEAM-solver-tank-credit; the plan moves too, its starts refined over rounded comfort corners
-wood_coil  # baseline_cost down (144.082 -> 143.083): R12-SEAM-solver-tank-credit
-wood_two_tank  # baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit
-wood_two_tank_smart_write  # baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit
+coord_all_features  # D: dhw_legionella_last_confirmed added, null, in data and the hot water sensor's attributes
+coord_dhw  # D: dhw_legionella_last_confirmed added, null, in data and the hot water sensor's attributes
+coord_grid_fee  # D: dhw_legionella_last_confirmed added, null, in data and the hot water sensor's attributes
+coord_minimal  # D: dhw_legionella_last_confirmed added, null, in data and the hot water sensor's attributes
+coord_pv_forecast_sensor  # D: dhw_legionella_last_confirmed added, null, in data and the hot water sensor's attributes
+coord_two_zone  # D: dhw_legionella_last_confirmed added, null, in data and the hot water sensor's attributes
+legionella_due  # E: cycle steps 0-1 -> 2-3 after a step 0 preheat; dhw_heating_cost 8.484539->8.490289, deferred_energy_cost 31.217875->31.275132, predicted_cost 30.322415->30.274395
+legionella_due_low_setpoint  # E: cycle spread from steps 0-1 to 0-3, peak dhw power 4.760->3.743; dhw_heating_cost 8.538314->8.482297, deferred_energy_cost 31.217875->31.289649, predicted_cost 30.37619->30.253819
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
 # (option (a)): the move's margin is inside the noise band (objective rel
 # -1.2171e-03, deterministic on one box), so which runner sees it move is the
@@ -124,24 +103,17 @@ wood_two_tank_smart_write  # baseline_cost down (129.251 -> 128.251): R12-SEAM-s
 # one was restored.
 #
 #
-# (R12-SEAM-solver-tank-credit suspends valve_storage_smart_write's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) valve_storage_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
-# (R12-SEAM-solver-tank-credit suspends wood_two_tank's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) wood_two_tank -- machine-sensitive; the DHW plan can reach it, per local optimum
-# (R12-SEAM-solver-tank-credit suspends wood_two_tank_smart_write's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) wood_two_tank_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
-# (R12-SEAM-solver-tank-credit suspends wood_coil's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) wood_coil -- machine-sensitive; the DHW plan can reach it, per local optimum
-# (R12-SEAM-solver-tank-credit suspends valve_upper_direct_slab's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) valve_upper_direct_slab -- machine-sensitive; the DHW plan can reach it, per local optimum
-# (R12-SEAM-solver-tank-credit suspends winter_two_zone_no_dhw's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) winter_two_zone_no_dhw -- #1208 polish-every-candidate, owner
+# may-drift: valve_storage_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
+# may-drift: wood_two_tank -- machine-sensitive; the DHW plan can reach it, per local optimum
+# may-drift: wood_two_tank_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
+# may-drift: wood_coil -- machine-sensitive; the DHW plan can reach it, per local optimum
+# may-drift: valve_upper_direct_slab -- machine-sensitive; the DHW plan can reach it, per local optimum
+# may-drift: winter_two_zone_no_dhw -- #1208 polish-every-candidate, owner
 # ruling #1208 comment 208bed25 (option (a)): the move's margin is inside the
 # noise band (objective rel -1.3365e-03, predicted_cost rel +8.39e-03),
 # runner-conditional for the same reason; judged keys still fail. Remove when
 # drift lanes are pinned or the polish improvement scale leaves 5e-5-2e-2.
-# (R12-SEAM-solver-tank-credit suspends shoulder_two_zone's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) shoulder_two_zone -- #1208 polish-every-candidate, third name
+# may-drift: shoulder_two_zone -- #1208 polish-every-candidate, third name
 # sanctioned by the owner's in-session (i) ruling on the options recorded in
 # #1208 comment fd13246: 452 leaves moved on the first #1282 runner only
 # (byte-identical on the dev box), the one printed money leaf at 2.19e-2
@@ -162,8 +134,7 @@ wood_two_tank_smart_write  # baseline_cost down (129.251 -> 128.251): R12-SEAM-s
 # runner-conditional for the same reason; judged keys still fail. Remove
 # when drift lanes are pinned or the polish improvement scale leaves
 # 5e-5-2e-2.
-# (R12-SEAM-solver-tank-credit suspends everything_on's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) everything_on -- #1207 keep-gate (2e-2 -> 2e-5), owner
+# may-drift: everything_on -- #1207 keep-gate (2e-2 -> 2e-5), owner
 # directive #1207 comment c1329fe (2026-09-20): the move's margin is inside
 # the noise band (objective rel -5.2974e-03, deterministic on one box),
 # runner-conditional for the same reason; judged keys still fail. Remove
@@ -181,8 +152,7 @@ wood_two_tank_smart_write  # baseline_cost down (129.251 -> 128.251): R12-SEAM-s
 # runner-conditional for the same reason; judged keys still fail. Remove
 # when drift lanes are pinned or the polish improvement scale leaves
 # 5e-5-2e-2.
-# (R12-SEAM-solver-tank-credit suspends winter_two_zone_dhw's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) winter_two_zone_dhw -- #1207 keep-gate (2e-2 -> 2e-5), owner
+# may-drift: winter_two_zone_dhw -- #1207 keep-gate (2e-2 -> 2e-5), owner
 # directive #1207 comment c1329fe (2026-09-20): the move's margin is inside
 # the noise band (objective rel -5.0494e-05, 1.01x over its floor -- the
 # same adoption margin the parked #1272 rounds measured on this fixture,
@@ -215,16 +185,14 @@ wood_two_tank_smart_write  # baseline_cost down (129.251 -> 128.251): R12-SEAM-s
 # on the dev box), runner-conditional for the same reason; judged keys
 # still fail. Remove when drift lanes are pinned or the polish improvement
 # scale leaves 5e-5-2e-2.
-# (R12-SEAM-solver-tank-credit suspends tariff_plus_two_zone's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) tariff_plus_two_zone -- #1207 keep-gate (2e-2 -> 2e-5),
+# may-drift: tariff_plus_two_zone -- #1207 keep-gate (2e-2 -> 2e-5),
 # widened to the runner's union by the owner's ruling (i) on the options
 # recorded in #1207 comment 1ec15c8 (2026-09-20): 751 leaves moved on the
 # CI x86_64/py3.14 runner only (as recorded on that comment;
 # byte-identical on the dev box), runner-conditional for the same reason;
 # judged keys still fail. Remove when drift lanes are pinned or the polish
 # improvement scale leaves 5e-5-2e-2.
-# (R12-SEAM-solver-tank-credit suspends valve_storage's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) valve_storage -- #1207 keep-gate (2e-2 -> 2e-5), widened to
+# may-drift: valve_storage -- #1207 keep-gate (2e-2 -> 2e-5), widened to
 # the runner's union by the owner's ruling (i) on the options recorded in
 # #1207 comment 1ec15c8 (2026-09-20): 625 leaves moved on the CI
 # x86_64/py3.14 runner only (as recorded on that comment; byte-identical
@@ -919,13 +887,6 @@ wood_two_tank_smart_write  # baseline_cost down (129.251 -> 128.251): R12-SEAM-s
 # exactly these two fixtures move, ADD-ONLY: the buffer and hot-water parts of
 # coord_all_features, the hot-water part of coord_dhw, on both plan sensors.
 # The other captures draw no tank with a volume and are byte-identical.
-
-# R12-SEAM-config-flow-input (#4416, #4422, #4424, #4435, #4442): config_flow
-# alone moves. The first page's token and price sensor go to two pages of their
-# own (ADD price_tibber, price_sensor); buffer_tank_volume moves from zones to
-# thermal, and wizard and compressor fields change order; four money fields gain
-# a unit; the pre-fill's first form loses after_save; Quick setup's hot water
-# suggestion follows the model (true -> false with no hot water). No default moves.
 # R12-SEAM-money-settlement: measured with env_drift.py --all against b78926586b
 # and 9f4fa043ef. Reason A, stored-heat settlement: a warmer start is debited
 # only for the excess heat the plan gave up, and the buffer gap is priced at the
@@ -936,20 +897,16 @@ wood_two_tank_smart_write  # baseline_cost down (129.251 -> 128.251): R12-SEAM-s
 # move savings_percentage, predicted_savings and deferred_energy_cost (A;
 # shoulder also dhw_heating_cost, C) and no judged key, so they take no claim.
 
-# R12-SEAM-solver-objective (#4450): the ceiling is priced like the floor, and
-# the hot-water solve races the reference's 0.35x start in one zone too.
-# Measured by env_drift.py --all against the merge base, main -> branch; with
-# the ceiling's price put back, each named fixture reads main's plan. These
-# move under OpenBLAS's Haswell and SkylakeX kernels alike. capacity_tariff and
-# valve_storage_small_tank move under SkylakeX and Nehalem and not under
-# Haswell, so neither is named here; no coordinator capture moves.
-#
-# R12-SEAM-solver-tank-credit (ADR-R12-052), measured against #4871's head: every
-# two-floor fixture's reference opens where the plant holds its floors, which
-# moves baseline_cost; a valved store's plan moves with the price of the span.
-# No one-floor fixture without a valve moves, and no coordinator capture.
 # R12-SEAM-card-visual-F: ADD-ONLY, base -> head, two leaves on each of the six
 # coordinator captures: sensors.model_status heat_loss.observable and
 # sensors.optimization_status control_connected, the two predicates the card
 # reads instead of guessing from slots. The committed files gain exactly those
 # leaves; every other leaf, and every plan and solver fixture, is untouched.
+# R12 disinfection cycle: measured with env_drift.py --all against 79676ccdc0.
+# Reason D: one new published field. Reason E: a due cycle climbs the last 10 K
+# below the disinfection temperature at half the full rate, at most 10 K/h, so
+# it takes more steps and the run-up ceilings follow; space-heating plans move
+# with the shared compressor. With that rate set to the full rate the plan
+# fixtures are identical to the base. The may-drift mover everything_on moves
+# the same way (E; cycle steps 0-1 -> 2-3, deferred_energy_cost 13.621799->
+# 13.117883) and no judged key, so it takes no claim.

@@ -6838,7 +6838,7 @@ def _msv_pins() -> dict[str, bool]:
 
 # --- R11-MUTPIN-legionella
 # The seven legionella.py sites the mutpin drain at 004f30d3f5 left alive.
-# In async_track: the hold rule's cap, its threshold and its reset band. In
+# In async_track: the hold rule's gap, its threshold and its reset band. In
 # async_track_cycle: the credit instant and the reached-temperature edge. In
 # check_mode_block: the due edge and the notice memo. Each pin drives
 # LegionellaGuard on a frozen clock at the boundary the line states, with the
@@ -6875,13 +6875,18 @@ def _lgm_track(guard, readings):
 
 
 def _lgm_hold_credits(gap_min, hold_min=None):
-    """(credited, hold_minutes) after two hot readings ``gap_min`` apart, optionally under another hold."""
+    """(credited, hold_minutes) after a hot reading every minute for ``gap_min``, optionally under another hold."""
     guard = _lgm_guard()
     patch = (mock.patch.object(legionella_mod, "DHW_LEGIONELLA_HOLD_MINUTES", hold_min)
              if hold_min is not None else contextlib.nullcontext())
     with patch:
-        _lgm_track(guard, ((0.0, 60.0), (gap_min, 60.0)))
+        _lgm_track(guard, [(float(m), 60.0) for m in range(int(gap_min) + 1)])
     return guard.last_cycle is not None, guard.hold_minutes
+
+
+def _lgm_hold_gap(gap_min):
+    """hold_minutes after two hot readings ``gap_min`` apart."""
+    return _lgm_track(_lgm_guard(), ((0.0, 60.0), (gap_min, 60.0))).hold_minutes
 
 
 def _lgm_reset_band(reading):
@@ -6902,7 +6907,8 @@ def _lgm_boost(peak, *, credit_at_start):
     with _lgm_at(0.0):
         asyncio.run(guard.async_track_cycle(peak))
     action.clear()
-    with _lgm_at(30.0):
+    # With a probe the boost holds until the bound closes it.
+    with _lgm_at(legionella_mod.DHW_LEGIONELLA_BOOST_MAX_HOURS * 60.0 + 1.0):
         asyncio.run(guard.async_track_cycle(peak))
     return guard.attempt, "dhw_legionella_unreachable" in _standing(hass)
 
@@ -6929,13 +6935,12 @@ def _lgm_mode_block_calls(states):
 def _lgm_pins() -> dict[str, bool]:
     hold = legionella_mod.DHW_LEGIONELLA_HOLD_MINUTES
     return {
-        # 20ba716f: a hot-to-hot gap claims at most 90 minutes; under a hold
-        # above 90 one 120-minute gap is not enough, an 80-minute one claims 80.
-        "20ba716f one long observation gap claims at most 90 min of hold": (
-            _lgm_hold_credits(120.0, hold_min=120.0) == (False, 90.0)
+        # A gap past HOLD_GAP_MINUTES between hot readings claims nothing.
+        "a gap one second past the hold gap starts the hold over": (
+            _lgm_hold_gap(legionella_mod.HOLD_GAP_MINUTES + 1.0 / 60.0) == 0.0
         ),
-        "null 20ba716f a gap under the cap claims all of it": (
-            _lgm_hold_credits(80.0, hold_min=120.0) == (False, 80.0)
+        "null a gap of the hold gap is held": (
+            _lgm_hold_gap(legionella_mod.HOLD_GAP_MINUTES) == legionella_mod.HOLD_GAP_MINUTES
         ),
         # 667a5f81: a hold of exactly DHW_LEGIONELLA_HOLD_MINUTES credits.
         "667a5f81 a hold of exactly the hold minutes credits the cycle": _lgm_hold_credits(hold)[0],
@@ -7079,7 +7084,7 @@ def _mpc_coord(states=None, **extra):
 def _mpc_mixed(inlet, flow=8.0):
     """_dhw_mixed_water for a 55 C separate tank refilled at ``inlet`` C, the shower at ``flow`` L/min."""
     host = SimpleNamespace(_thermal_params=ThermalParameters(dhw_enabled=True, dhw_inlet_current=inlet),
-                           _current_state=SimpleNamespace(dhw_temperature=55.0),
+                           _current_state=ThermalState(dhw_temperature=55.0),
                            _config=SimpleNamespace(shower_flow_lpm=flow))
     return _MPC._dhw_mixed_water(host)
 

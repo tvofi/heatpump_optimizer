@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard._carry_out BOOLOP d7c9e337",
+  "killed_by": "tests/features_dhw.py",
+  "old": "        elif verdict.notice and verdict.peak is not None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`elif verdict.notice or verdict.peak is not None:`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=4."
+}

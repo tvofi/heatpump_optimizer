@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/legionella.py:cycle_interrupt GUARD_OFF 8488adb8",
+  "killed_by": "tests/features_dhw.py",
+  "old": "    if fault_hold.held(entry) or signals.dhw_blocked:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -291,7 +291,8 @@ from .worker_pipe import ProcessWorkerTimeout, ProcessWorkerUnavailable as Proce
 from . import duty_switch, early_cutoff, fault_hold, frost_hold, pump_arbiter, pump_signals, supply_hold
 from . import issues, setpoint_check
 from . import quiet_windows
-from . import room_record, rooms, slab_keep, slab_seed
+from . import room_record, rooms, slab_keep, slab_seed, tank_memory
+from .tank_memory import open_loop_plan_value as _open_loop_plan_value, tank_levels
 from . import price_tiles
 from . import solve_gate, whatif
 from .pump_mode import FULL_CAPABILITY, ModeCapability
@@ -325,7 +326,7 @@ from .grid_fee import (
 )
 from .dhw_draws import labels_for
 from .dhw_learning import DhwProfileLearner
-from .legionella import LegionellaGuard
+from .legionella import LegionellaGuard, cycle_interrupt, watch_tank
 from .disinfection import DisinfectionSwitch
 from .curve_learning import CurveLearner, worst_zone_margin_k
 from .currency import adopted_currency, feed_currency, figure_currency, resolve_currency
@@ -2412,81 +2413,6 @@ def _plan_settings_view(opt: OptimizationConfig) -> PlanSettingsView:
     }
 
 
-def _open_loop_plan_value(
-    result: OptimizationResult | None, track: str | list[float] | None, now: datetime
-) -> float | None:
-    """The previous plan's own prediction for ``now``, or ``None``.
-
-    Open-loop propagation (R9 D12-s1-01): a plant-state field whose probe is
-    omitted must not reach the solver as a never-advanced constant, so the
-    cycle seeds it from the previous plan's ``track``, or the one of that name,
-    at the step covering ``now``. Instants, not wall clocks — the step search is the one
-    ``get_current_action`` uses, so a DST transition cannot shift it (R9
-    D14-s4-01). No plan, no trajectory or a plan that starts more than a step
-    after ``now`` says nothing, and a probe reading always wins over this.
-    """
-    if result is None:
-        return None
-    trajectory = (getattr(result, track, None) if isinstance(track, str) else track) or []
-    timestamps = result.timestamps or []
-    if not trajectory or not timestamps:
-        return None
-    now_s = now.timestamp()
-    starts = [ts.timestamp() for ts in timestamps]
-    if now_s < starts[0]:
-        return float(trajectory[0]) if starts[0] - now_s <= 900.0 else None
-    # The step covering ``now``; past the plan's last step the plan says
-    # nothing (#2229: it seeded a 47 h old prediction as the tank's state).
-    index = covering_index(starts, now_s, FORECAST_STEP.total_seconds())
-    return None if index is None else float(trajectory[index])
-
-
-def _seed_store(
-    reading: InputReading,
-    result: OptimizationResult | None,
-    trajectory_attr: str,
-    now: datetime,
-) -> float | None:
-    """A store's level, one seed path for each (R10-BUFFER-OPENLOOP): the probe, else the plan's own."""
-    return reading.value if reading.ok else _open_loop_plan_value(result, trajectory_attr, now)
-
-
-def combi_tank_seed(
-    buffer: InputReading,
-    dhw: InputReading,
-    result: OptimizationResult | None,
-    now: datetime,
-) -> float | None:
-    """The combi store's one level (#3225): a measured tank before any plan.
-
-    One node, so one seed for both fields: the buffer probe, else the hot water
-    probe (the same water), else the previous plan's buffer trajectory, which
-    equals its DHW trajectory in combi.
-    """
-    return buffer.value if buffer.ok else _seed_store(dhw, result, "buffer_temp_trajectory", now)
-
-
-def tank_levels(
-    combi: bool,
-    dhw: InputReading,
-    buffer: InputReading,
-    result: OptimizationResult | None,
-    now: datetime,
-) -> tuple[float | None, float | None]:
-    """This cycle's (hot water, buffer) levels; ``None`` leaves a field as it is.
-
-    A combi store is one node, so both carry its one level (carry 6: a measured
-    tank wherever either probe reads it); otherwise each tank seeds alone.
-    """
-    if combi:
-        level = combi_tank_seed(buffer, dhw, result, now)
-        return level, level
-    return (
-        _seed_store(dhw, result, "dhw_temp_trajectory", now),
-        _seed_store(buffer, result, "buffer_temp_trajectory", now),
-    )
-
-
 def house_level(indoor: InputReading, readings: Sequence[rooms.RoomReading], result: OptimizationResult | None,
                 two_zone: bool, now: datetime, held_c: float) -> float:
     """The indoor reading, else ``rooms.house_c`` over the plan's trajectory of the sensor, else ``held_c``."""
@@ -2526,7 +2452,7 @@ def _sim_dhw_low(plan: OptimizationResult) -> float | None:
 
 @dataclass(frozen=True)
 class CoordinatorContext:
-    """The five hubs (#377 S0), immutable: a change is published whole by
+    """The five hubs (#377 S0) and the tank record, immutable: a change is published whole by
     rebinding the coordinator's ``_ctx`` to a new context, never by an edit,
     so a holder of the old one keeps a consistent view. ``_current_action``
     stays mutable.
@@ -2537,6 +2463,7 @@ class CoordinatorContext:
     hass: HomeAssistant
     _current_state: ThermalState
     _opt_config: OptimizationConfig
+    tanks: tank_memory.TankMemory
 
     def publish(self, coord: Any, state: ThermalState | None = None, /, **fields: Any) -> None:
         """Publish ``state`` (else this live state) with ``fields`` on ``coord``, whole."""
@@ -3372,7 +3299,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self.tasks = EntryTasks(hass, entry)
         self._init_runtime_state(skip_first_solve, reload_handover)
         self._ctx = CoordinatorContext(
-            config, thermal_params, self.hass, current_state, opt_config)
+            config, thermal_params, self.hass, current_state, opt_config, tank_memory.TankMemory(hass, entry.entry_id))
         self._init_dhw_learning(hass, entry)
         self._init_thermal_learning(hass, entry)
         self._init_measurements()
@@ -3403,6 +3330,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._dhw_learner.async_load_profile,
             self._dhw_learner.async_load_draws,
             self._legionella.async_load,
+            self._ctx.tanks.async_restore,
             self._async_load_thermal_learning,
             self._async_load_price_model,
             self._async_load_accuracy,
@@ -3422,6 +3350,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         pump_signals.watch_booster(self.entry, hass, config.heat_pump_dhw_booster_entity, _track_states, dt_util.now, lambda at: pump_signals.record_immersion(self._immersion_events, at))
         self._input_returns = InputReturnWatch(functools.partial(_track_states, hass), lambda:
             entry.async_create_background_task(hass, self.async_request_refresh(), name=f"{DOMAIN}_refresh"), 60.0 * config.optimization_interval)
+        watch_tank(hass, entry, self._legionella, lambda: pump_arbiter.state_for(self).tail_lock, self.async_request_refresh)
 
     @callback
     def _release_failed_setup(self) -> None:
@@ -3613,7 +3542,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             ctx._config,
             action=lambda: {} if self._mode == MODE_OFF else planned(),  # off writes nothing
             disinfect=_disinfection_switch(hass, entry, ctx._config),
-            dhw_blocked=lambda: self._pump_signals.makes_no_dhw,
+            dhw_blocked=lambda: self._pump_signals.makes_no_dhw, publish=functools.partial(_publish_params, self),
+            interrupted=lambda since: cycle_interrupt(since, self._mode, entry, boost.held_for(self), self._current_action, self._pump_signals, self.effective_config.quiet_off_windows), read_tank=lambda: entry_reader(hass, _ctx_of(self)._config, now=dt_util.utcnow).read(CONF_DHW_TEMP_ENTITY).ok_value,
         )
 
     def _init_thermal_learning(self, hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> None:
@@ -3953,7 +3883,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             defrosting=self._pump_signals.defrosting,
             opt_config=ctx._opt_config,
             draw=self._accuracy.draw,
-            disinfecting=self._legionella.disinfect.memo is True,
+            **self._legionella.arbiter_view(),
             outdoor_c=frost_hold.outdoor_reading(self._input_health, lambda: forecast_outdoor_now(self._weather_forecast, dt_util.now()), ctx._config),
             house_measured=self._reading_ok(CONF_INDOOR_TEMP_ENTITY)
             or rooms.measured_c(rooms.readings_of(self), ctx._thermal_params.two_floors) is not None,
@@ -4134,12 +4064,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if (
             params.dhw_elastic_legionella_enabled
             and params.legionella_cycle_active
-            and self._legionella.last_cycle is not None
+            and (deadline := self._legionella.deadline()) is not None
             and self._prices
         ):
-            deadline = self._legionella.last_cycle + timedelta(
-                days=float(params.dhw_legionella_interval_days)
-            )
             day_types: list[int] = []
             day = (now + timedelta(days=1)).date()
             while day <= deadline.date():
@@ -4172,7 +4099,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         ctx = getattr(self, "_ctx", self)
         params = ctx._thermal_params
-        tank = ctx._current_state.dhw_temperature
+        tank = ctx._current_state.dhw_shown(None)
         if not params.dhw_enabled or tank is None:
             return {}
         inlet = params.dhw_inlet_reference
@@ -5947,9 +5874,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if dhw.ok:
             self._dhw_temperature = dhw.value
         combi = _ctx_of(self)._thermal_params.combi_tank_active
-        level, buffer_level = tank_levels(combi, dhw, buffer_reading, self._optimization_result, dt_util.now())
-        state.dhw_temperature = state.dhw_temperature if level is None else level
-        state.buffer_tank_temperature = state.buffer_tank_temperature if buffer_level is None else buffer_level
+        kept = await _ctx_of(self).tanks.async_fallback(ctx._config, _ctx_of(self)._thermal_params, dhw, buffer_reading)
+        _ctx_of(self).tanks.adopt(state, tank_levels(combi, dhw, buffer_reading, self._optimization_result, dt_util.now(), kept))
         read_start_hysteresis(state, self.hass, self.effective_config)
 
         # Wood tank temperature (issue #40): re-read from the physical tank
@@ -6041,7 +5967,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if tank is not None and not combi and (frozen := await self._dhw_learner.async_learn_dynamics(tank, heat_energy.meter_of(self).dhw_heat_step(self._commanded_split()))):
             self._learner_freezes.note_freeze("dhw", frozen)
         hours = await self._legionella.async_observe(tank, reader)
-        _ctx_of(self).publish(self, dhw_hours_since_legionella=hours)
+        _ctx_of(self).publish(self, dhw_hours_since_legionella=hours, dhw_cycle_running=self._legionella.holding and not self._legionella.stalled)
 
         if buffer_reading.ok and (buffer_value := buffer_reading.value) is not None:
             await self._async_learn_buffer_cooling(buffer_value)
@@ -6970,7 +6896,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "slab_temperature": state.slab_temperature,
             "upper_floor_temperature": state.upper_floor_temperature,
             "lower_floor_temperature": state.lower_floor_temperature,
-            "buffer_tank_temperature": state.buffer_tank_temperature,
+            "buffer_tank_temperature": state.buffer_tank_temperature if state.buffer_publishable else None,
             "floor_return_temperature": self._floor_return_temp,
             # Which of the temperatures above stand on a reading that
             # actually came in this cycle; see READING_SOURCES.
@@ -7002,9 +6928,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
         return {
             "dhw_enabled": params.dhw_enabled,
-            "dhw_temperature": (
-                self._dhw_temperature or ctx._current_state.dhw_temperature
-            ),
+            "dhw_temperature": ctx._current_state.dhw_shown(self._dhw_temperature),
             "dhw_setpoint": params.dhw_setpoint,
             "dhw_min_temperature": params.dhw_min_temp,
             "dhw_usage_profile": self._dhw_learner.hourly_profile,
@@ -7018,7 +6942,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "dhw_legionella_enabled": params.dhw_legionella_enabled,
             "dhw_legionella_cycle_active": params.legionella_cycle_active,
             "dhw_legionella_due_in_hours": self._legionella.due_in_hours(),
-            **self._legionella.disinfect.view(),
+            **self._legionella.view(),
             # T3: the inlet actually in force, the tank in shower terms
             # (#28) and the learned heavy-day statistics (#32/#20); the
             # setpoint sweep (#9) is priced in ``_build_data_dict``.

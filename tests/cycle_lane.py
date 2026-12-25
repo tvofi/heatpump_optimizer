@@ -238,6 +238,9 @@ def _measure(label: str, trace: bool) -> dict:
     hass = FakeHass()
     hass.states.set("sensor.indoor", FakeState("21.0"))
     hass.states.set("sensor.outdoor", FakeState(str(t_out)))
+    if label == "winter/1z/dhw":  # a full tank: the plan needs its second solve
+        cfg["dhw_temp_entity"] = "sensor.dhw"
+        hass.states.set("sensor.dhw", FakeState("55.0"))
     coord = cm.HeatPumpOptimizerCoordinator(hass, FakeEntry(data=cfg))
     hour = dt_util.now().replace(minute=0, second=0, microsecond=0)
     coord._prices = [{"total": round(0.6 + 0.5 * (h % 12) / 12, 4), "level": "NORMAL",

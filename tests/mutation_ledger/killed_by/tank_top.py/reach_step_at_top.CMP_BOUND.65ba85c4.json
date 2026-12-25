@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/tank_top.py:reach_step_at_top CMP_BOUND 65ba85c4",
+  "killed_by": "tests/features_dhw.py",
+  "old": "    first = 0 if ramp[0] >= lo else int(np.argmax(ramp[1:] >= lo)) + 1",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`first = 0 if ramp[0] > lo else int(np.argmax(ramp[1:] >= lo)) + 1`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

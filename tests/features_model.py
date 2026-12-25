@@ -1849,7 +1849,18 @@ _TR_DRIVERS = {
     ("coordinator", "HeatPumpOptimizerCoordinator._async_learn_buffer_cooling"): (
         lambda r: _tr_buffer_learn(r), "less"),
     ("battery", "build"): (lambda r: _tr_battery(r)[1], "more"),
+    ("tank_memory", "TankMemory.stand_in.level"): (lambda r: _tr_stand_in(r), "less"),
 }
+
+
+def _tr_stand_in(room):
+    """A buffer reading of 50 °C, kept for ten hours with no reading and no plan since."""
+    now = datetime(2026, 1, 1, 12, 0, tzinfo=UTC)
+    memory = _tr_coord(room, f"trm{room}")._ctx.tanks
+    config = SimpleNamespace(dhw_temp_entity=None, buffer_tank_temp_entity="sensor.buffer")
+    asyncio.run(memory.async_note(now - timedelta(hours=10), (
+        (SimpleNamespace(ok=False, value=None), None), (SimpleNamespace(ok=True, value=50.0), "sensor.buffer"))))
+    return memory.stand_in(_tr_params(room, mixing_valve_mode="manual"), config, now)("buffer")[0]
 # No hot-water tank: the sweep reads no room (it answers nothing). Stored or
 # seeded learner state reads none either: a rate learned before the option was
 # set is kept as stored, unconverted, in every room.
@@ -2003,6 +2014,7 @@ _TR_FOLLOWS = {
     ("sysid", "_held_groups"),
     ("coordinator", "HeatPumpOptimizerCoordinator._async_learn_buffer_cooling"),
     ("battery", "build"),
+    ("tank_memory", "TankMemory.stand_in.level"),
 }
 for _tr_r in (_TR_PROBE8, _TR_PROBE20):
     _tr_p[_tr_r] = _tr_params(_tr_r)

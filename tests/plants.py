@@ -6,7 +6,7 @@ Nothing here runs a check, reads `R`, or patches a production module at import.
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
-from harness import FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, minutes_ago, with_config, with_rows
+from harness import FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, minutes_ago, with_config
 import numpy as np
 from heatpump_optimizer.entry_config import EntryConfig
 from heatpump_optimizer import flow_lift, published_plan, pump_mode, pump_signals
@@ -19,6 +19,8 @@ from harness import FakeEntry as _r9f13_entry  # noqa: E402
 from heatpump_optimizer import const as _r9f13_const  # noqa: E402
 from heatpump_optimizer.optimizer import optimize_in_process as _r9f13_solve  # noqa: E402
 from types import SimpleNamespace
+from unittest import mock
+from heatpump_optimizer import legionella as _lg_module
 from heatpump_optimizer import mixing_valve as _mv  # noqa: E402
 from heatpump_optimizer import thermal_model as _ct_tm  # noqa: E402
 from harness import FakeEntry, FakeHass
@@ -130,7 +132,7 @@ _CT_RATE = _CT_UA_KW * 25.0 / (_ct_tm.WATER_SPECIFIC_HEAT * 544.0)
 
 def _ct_params(combi=True, eps=0.85, potable=40.0, **kw):
     base = dict(buffer_tank_volume=504.0, mixing_valve_mode=_mv.MODE_SMART_WRITE,
-                valve_write_configured=True, dhw_enabled=True, dhw_tank_volume=200.0, buffer_cooling_rate=_CT_RATE)
+                dhw_enabled=True, dhw_tank_volume=200.0, buffer_cooling_rate=_CT_RATE)
     base.update(kw)
     try:
         return ThermalParameters(dhw_combi_tank_enabled=combi, combi_dhw_effectiveness=eps,
@@ -173,21 +175,21 @@ def _t2_coord(**config):
 
 
 def solved_slice(result, action=None, **kw):
-    """``published_plan.solved_payload`` for ``result`` on an install that sets nothing, with its entities' rows; ``kw`` replaces an argument."""
+    """``published_plan.solved_payload`` for ``result`` on an install that sets nothing; ``kw`` replaces an argument."""
     given = {"active": (False, False), "params": ThermalParameters(), "dt_hours": 0.25,
              "dhw_accuracy": AccuracyTracker(), "source_field": {}, "cooling": False, **kw}
-    return with_rows(published_plan.solved_payload(result, action or {}, **given))
+    return published_plan.solved_payload(result, action or {}, **given)
 
 
 def plan_views_of(coord, result, action=None, *, cooling=False):
-    """The two plans ``coord`` publishes for ``result`` while ``action`` runs, rows included, read off its whole
+    """The two plans ``coord`` publishes for ``result`` while ``action`` runs, read off its whole
     payload, so the arguments the assembler hands ``published_plan`` are under test with them."""
     kept = coord._optimization_result, coord._current_action, coord._pump_signals
     coord._optimization_result, coord._current_action = result, action or {}
     if cooling:
         coord._pump_signals = _dhw_store_with(coord._pump_signals, mode=pump_mode.capability("cooling"))
     try:
-        data = with_rows(coord._build_data_dict())
+        data = coord._build_data_dict()
     finally:
         coord._optimization_result, coord._current_action, coord._pump_signals = kept
     return {key: data[key] for key in ("space_plan", "dhw_plan")}
@@ -263,7 +265,7 @@ class _PaCoord:
             params=_PaNS(min_electrical_power=0.4), curve_flow_temp=lambda _o: 34.2
         )
         # No disinfection cycle: the arbiter reads the cycle's temperature only on a cycle step.
-        self._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, dhw_cycle_temp=None)
+        self._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_cycle_temp=None)
         self._current_state = _PaNS(outdoor_temperature=2.0)
         # One store key per coordinator: the storage stub outlives FakeHass.
         # A FakeEntry, weak-referenceable as a real entry is: off_restore
@@ -564,7 +566,7 @@ class _FbCoord:
         self._thermal_model = _PaNS(
             params=_PaNS(min_electrical_power=0.53), curve_flow_temp=lambda _o: 34.0)
         self._thermal_params = _PaNS(
-            dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, min_electrical_power=0.53, max_electrical_power=2.2)
+            dhw_setpoint=48.0, dhw_max_temp=48.0, min_electrical_power=0.53, max_electrical_power=2.2)
         self._current_state = _PaNS(outdoor_temperature=4.0, room_temperature=21.0)
         # Weak-referenceable, as a real entry is: a space write arms off_restore.
         self.entry = _pa_entry(entry_id=f"fb{next(_FB_IDS)}")
@@ -1322,48 +1324,14 @@ def _m47_try(call):
         return f"raised {type(err).__name__}: {err}"
 
 
-def _cg_rounds(solve, moving):
-    """The plans of each exchange of ``solve()``, the one it entered with first, and what each missed."""
-    runs, misses, inside = [], [], []
-    planner_class, real_build, real_x = _pl_dp.DhwPlanner, _pl_dp.DhwPlanner._build_dhw_requirements, _hsr_om._combi_flux_exchange
-    breach = _hsr_om._walked_breach
-
-    def build(self, *a, **k):
-        plan, req = real_build(self, *a, **k)
-        if runs and k.get("tank_exo_kw") is not None:
-            if moving:
-                plan = _pl_replace(plan, schedule=plan.schedule + 1e-3 * len(runs[-1]))
-            runs[-1].append(np.array(plan.schedule))
-        return plan, req
-
-    def exchange(opt, h, planner, space, dhw, *a, **k):
-        runs.append([np.array(dhw)])
-        misses.append([])
-        inside.append(True)
-        try:
-            return real_x(opt, h, planner, space, dhw, *a, **k)
-        finally:
-            inside.pop()
-
-    def missed(*a):
-        got = breach(*a)
-        if inside:
-            misses[-1].append(got)
-        return got
-
-    planner_class._build_dhw_requirements = build
-    _hsr_om._combi_flux_exchange, _hsr_om._walked_breach = exchange, missed
-    try:
-        solve()
-    finally:
-        planner_class._build_dhw_requirements = real_build
-        _hsr_om._combi_flux_exchange, _hsr_om._walked_breach = real_x, breach
-    return runs, misses
+def lg_close(coord, temp):
+    """The plan moves on and the held boost's bound passes: it closes, and the latch clears."""
+    coord._current_action = {"dhw_reason": "idle"}
+    with mock.patch.object(_lg_module, "DHW_LEGIONELLA_BOOST_MAX_HOURS", 0):
+        for _ in range(2):
+            _pa_aio.run(coord._legionella.async_track_cycle(temp))
 
 
-def _cg_settled(plans):
-    """The first build that repeats the plan before it, 0 where none does."""
-    return next((i for i in range(1, len(plans)) if np.allclose(plans[i], plans[i - 1], atol=1e-4)), 0)
 # Batch C's small cases (tests/features_surface.py, features_plan.py, features_model.py): what a check asks
 # with, and the smallest house of two groups and of two floors.
 from heatpump_optimizer import sysid as _br_sysid  # noqa: E402
@@ -1420,27 +1388,3 @@ _br_slab = _br_zg.ZoneGroupSpec("s", "s", thermal_mass_kwh_per_k=3.0, emitter_ki
 _br_rads = _br_zg.ZoneGroupSpec("r", "r", thermal_mass_kwh_per_k=2.0)
 _br_start = _br_tm.ThermalState(room_temperature=20.0, buffer_tank_temperature=45.0, outdoor_temperature=-5.0)
 _br_cfg = _br_sysid.SysIdConfig()
-
-
-def _br_coord(name, extra=None, **fields):
-    coord = _r9f13_make(f"br_{name}", extra)[2]
-    for field, value in fields.items():
-        setattr(coord, field, value)
-    return coord
-
-
-def _br_at_noon(ask):
-    """``ask()`` with the clock at ``_R9F13_NOW``; a coroutine is run to its end."""
-    _r11ar_dt.freeze(_R9F13_NOW)
-    try:
-        got = ask()
-        return _pa_aio.run(got) if _pa_aio.iscoroutine(got) else got
-    finally:
-        _r11ar_dt.freeze(None)
-
-
-def _bb_later(value):
-    """A coroutine function that answers ``value`` whatever it is asked."""
-    async def answer(*_args, **_kw):
-        return value
-    return answer

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._update_current_state BOOLOP 8cce0bf8",
+  "killed_by": "tests/features_dhw.py",
+  "old": "        _ctx_of(self).publish(self, dhw_hours_since_legionella=hours, dhw_cycle_running=self._legionella.holding and not self._legionella.stalled)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`_ctx_of(self).publish(self, dhw_hours_since_legionella=hours, dhw_cycle_running=self._legionella.holding or not self._legionella.stalled)`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
+}

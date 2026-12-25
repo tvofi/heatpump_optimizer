@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/legionella.py:read_record BOOLOP af19fac9",
+  "killed_by": "tests/features_dhw.py",
+  "old": "        attempt_whole=attempt is not None and stored.get(\"last_attempt_whole\") is True,",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`attempt_whole=attempt is not None or stored.get(\"last_attempt_whole\") is True,`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
+}

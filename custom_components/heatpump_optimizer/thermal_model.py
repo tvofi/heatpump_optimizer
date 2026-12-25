@@ -371,14 +371,11 @@ class ThermalParameters:
             and self.two_tank_modelled
         )
 
-    # The user's stored layout choice (v3.16.0, CONF_TOPOLOGY_LAYOUT).
-    # None = derive the default below, which is every pre-editor install.
+    # The stored layout choice (CONF_TOPOLOGY_LAYOUT); None derives the default.
     topology_layout_override: str | None = None
 
     #: Memo for `topology_layout`, keyed on its inputs like the UA caches:
-    #: the step function asks `two_tank_modelled`/`slab_fed_direct` once
-    #: per step, a few million times per solve, and re-deriving a constant
-    #: there is the exact mistake the buffer-UA profiling found.
+    #: the step function reads the layout once per step.
     _layout_cache: tuple[tuple[Any, ...], str] | None = field(
         default=None, init=False, repr=False, compare=False
     )
@@ -432,14 +429,17 @@ class ThermalParameters:
 
     @property
     def slab_fed_direct(self) -> bool:
-        """Whether the slab circuit bypasses the valve (v3.16.0 layout).
+        """Whether the slab circuit bypasses the valve, drinking raw tank water.
 
-        The layout the pre-v3.14.1 drawing showed, and some houses have:
-        the valve throttles the radiator circuit while the slab drinks raw
-        tank water. Its validity predicate excludes a wood probe, so this
-        can never be true together with ``two_tank_modelled``.
+        Its validity predicate excludes a wood probe, so this is never true
+        together with ``two_tank_modelled``.
         """
         return self.topology_layout == TOPOLOGY_VALVE_UPPER_DIRECT_SLAB
+
+    @property
+    def combi_slab_unvalved(self) -> bool:
+        """Whether the slab draws straight from a combi store, past the valve."""
+        return self.combi_tank_active and self.slab_fed_direct
 
     @property
     def wood_tank_thermal_mass(self) -> float:
@@ -554,6 +554,9 @@ class ThermalParameters:
     dhw_elastic_legionella_enabled: bool = False
     dhw_legionella_min_interval_days: float = 5.0
     dhw_legionella_price_ceiling: Any = None
+    dhw_top_climb_c_per_h: float | None = None  # learned near the top; None = not learned
+    #: How far above the disinfection temperature a cycle is aimed, K.
+    dhw_cycle_headroom_c: float = 0.0
     #: T4a #11 (gated): extra readiness the coordinator asks for when the
     #: immersion element keeps rescuing late tanks, °C. 0 = inert.
     dhw_ready_margin_c: float = 0.0
@@ -982,9 +985,9 @@ class ThermalParameters:
     @property
     def dhw_cycle_temp(self) -> float | None:
         """°C held through a cycle: the higher of the everyday charge (``dhw_everyday_max_c``) and the
-        disinfection temperature, as a cycle never lowers the tank; else ``None``."""
+        disinfection temperature plus headroom, as a cycle never lowers the tank; else ``None``."""
         target = self.dhw_disinfection_temp
-        return None if target is None else max(self.dhw_setpoint, self.dhw_everyday_max_c, target)
+        return None if target is None else max(self.dhw_setpoint, self.dhw_everyday_max_c, target + self.dhw_cycle_headroom_c)
 
     def effective_dhw_draw_pattern(self) -> list[float]:
         """Hourly draw multipliers restricted to the configured demand windows.
@@ -2043,6 +2046,10 @@ class ThermalState:
     # Hours since the tank was last known to be at anti-legionella temperature.
     # None means "unknown" and is treated as not due.
     dhw_hours_since_legionella: float | None = None
+    dhw_cycle_running: bool = False  # a running cycle is placed at once
+    # False: a tank level kept or assumed (``tank_memory``), never published as measured.
+    dhw_publishable: bool = True
+    buffer_publishable: bool = True
     # The pump's own start hysteresis per duty, K (``dhw_hysteresis_entity``,
     # ``space_hysteresis_entity``). None: not configured or unread, and every
     # planned charge and every heating write is taken to start the pump.
@@ -2077,6 +2084,12 @@ class ThermalState:
     # group without a slab holds its place there. None: no groups, or not yet stepped.
     zone_temperatures: tuple[float, ...] | None = None
     zone_slab_temperatures: tuple[float, ...] | None = None
+
+    def dhw_shown(self, held: float | None) -> float | None:
+        """The hot water temperature to publish: ``held``, a reading of this setup, else this level where publishable."""
+        if held is not None:
+            return held
+        return self.dhw_temperature if self.dhw_publishable else None
 
 
 def weather_or_calm(

@@ -113,6 +113,7 @@ from plants import (  # noqa: E402 -- R11-ARBITER-PLANT: the shared fixture plan
     _cg_rounds,
     _cg_settled,
     _CPD_CAP, _run_supply, plan_views_of, solved_slice,
+    lg_close,
     _CP_COORD_DATA,
     _CP_LEAKY,
     _CP_OPTS,
@@ -2225,13 +2226,13 @@ R.check(
     "rise inputs=%r" % ([(o.buffer_temp, o.dhw_temp) for o in _r10bo_pobs],),
 )
 _r10bo_elv, _, _, _r10bo_ecoord = _r10bo_run(trajectory=())
-_r10bo_default = type(getattr(_r10bo_ecoord, "_ctx", _r10bo_ecoord)._current_state)(
-).buffer_tank_temperature
+_r10bo_need = getattr(_r10bo_ecoord, "_ctx", _r10bo_ecoord)._thermal_params.buffer_room_temp
 R.check(
     "R10-BUFFER-OPENLOOP: an empty buffer trajectory (no throttling valve) "
-    "leaves the level as it is, never fabricated",
-    _r10bo_elv == [_r10bo_default, _r10bo_default] == [40.0, 40.0],
-    "buffer levels=%r default=%r" % (_r10bo_elv, _r10bo_default),
+    "assumes a level that needs heat, unpublished",
+    _r10bo_elv == [_r10bo_need] * 2
+    and _r10bo_ecoord._thermal_view()["buffer_tank_temperature"] is None,
+    "buffer levels=%r assumed=%r" % (_r10bo_elv, _r10bo_need),
 )
 # The DHW seed re-expressed through ``_seed_store`` (behaviour unchanged; the
 # R9 D12-s1-01 checks above are its end-to-end control): the seed reaches the
@@ -10339,7 +10340,7 @@ declared = {
 # Fields that are deliberately not user-configurable.
 runtime_only = {
     "zone_loss_ratios", "dhw_hourly_draw_pattern", "coupling_phi",  # learned from observed draws; from the wood tank's rise
-    "defrost_derate",           # learned per temperature/humidity bucket
+    "defrost_derate", "dhw_top_climb_c_per_h", "dhw_cycle_headroom_c",  # learned per bucket; learned from the tank
     "ambient_humidity",         # current conditions, set per update
     "dhw_inlet_current",        # resolved per solve: live sensor or season
     "buffer_room_current",      # resolved per refresh: the buffer-room sensor, else None
@@ -20442,7 +20443,7 @@ def _legionella_run(flag, observations):
     before = c._legionella.last_cycle
     real_now = _dt_mod.now
     try:
-        for minutes, temp in observations:
+        for minutes, temp in [(m + k, t) for m, t in observations for k in range(10)]:
             _dt_mod.now = lambda m=minutes: base + timedelta(minutes=m)
             _asyncio.run(c._legionella.async_track(temp))
     finally:
@@ -41241,8 +41242,7 @@ def _lg_cycle(coord, temps):
     for temp in temps:
         coord._current_action = {"dhw_reason": _LG_REASON}
         _asyncio.run(coord._legionella.async_track_cycle(temp))
-    coord._current_action = {"dhw_reason": "idle"}
-    _asyncio.run(coord._legionella.async_track_cycle(temps[-1]))
+    lg_close(coord, temps[-1])
 
 
 # A pump that tops out at 54 °C never reaches `legionella_temp - 1`, so the
@@ -41399,7 +41399,7 @@ _lgx_overdue_writes = [w for w in _lgx_writes if w.endswith("dhw_legionella_over
 R.check(
     "the overdue notice is written once per change, not on every cycle",
     _lgx_overdue_writes
-    == ["create dhw_legionella_overdue", "delete dhw_legionella_overdue"],
+    == ["delete dhw_legionella_overdue", "create dhw_legionella_overdue", "delete dhw_legionella_overdue"],
     f"{_lgx_overdue_writes}",
 )
 
@@ -41638,7 +41638,7 @@ def _lg_band(setpoint, *, hours_since=150.0, tank=37.0, volume=300.0, pump=6.0):
             "dhw_setpoint": setpoint,
             "dhw_min_temperature": setpoint - 5.0,
         },
-        param_overrides={"dhw_legionella_temp": 60.0},
+        param_overrides={"dhw_legionella_temp": 60.0, "dhw_top_climb_c_per_h": 1000.0},  # learned: full rate
         state_overrides={
             "dhw_hours_since_legionella": hours_since,
             "dhw_temperature": tank,
@@ -42130,8 +42130,7 @@ def _lg_cycle_obs(coord, temps):
         coord._current_action = {"dhw_reason": _LG_REASON}
         _asyncio.run(coord._legionella.async_track_cycle(temp))
         _asyncio.run(coord._legionella.async_track(temp))
-    coord._current_action = {"dhw_reason": "idle"}
-    _asyncio.run(coord._legionella.async_track_cycle(temps[-1]))
+    lg_close(coord, temps[-1])
 
 
 _lg_gap = _lg_coord(dhw_free_disinfection_enabled=True)
@@ -60633,24 +60632,24 @@ finally:
 R.check(
     "an unreadable legionella store starts the clock now, and writes it back",
     _g8_g_unread_err is None
-    and _g8_g_unread.last_cycle is not None
+    and _g8_g_unread.counted_from is not None
     and _g8_g_unread_saves == ["legionella"],
     f"escaped {_g8_g_unread_err!r}; last_cycle "
-    f"{_g8_g_unread.last_cycle is not None}; saved {_g8_g_unread_saves!r}. "
+    f"{_g8_g_unread.counted_from is not None}; saved {_g8_g_unread_saves!r}. "
     "Starting the clock is the safe direction and the write is what makes it "
     "stick: leaving it None would make the cycle overdue by an unknown "
     "amount, which pins a disinfection boost on every plan from then on",
 )
 R.check(
     "a stored attempt that fell short is restored beside the cycle it did not complete",
-    _g8_g_full.last_cycle is not None
+    _g8_g_full.anchor is not None
     and _g8_g_full.attempt is not None
     and _g8_g_full.attempt_peak == 57.5
     and _g8_g_full_saves == []
-    and _g8_g_junk.last_cycle is not None
+    and _g8_g_junk.anchor is not None
     and _g8_g_junk.attempt is None
     and _g8_g_junk.attempt_peak is None,
-    f"a full payload -> cycle {_g8_g_full.last_cycle is not None}, attempt "
+    f"a full payload -> cycle {_g8_g_full.anchor is not None}, attempt "
     f"{_g8_g_full.attempt is not None}, peak {_g8_g_full.attempt_peak!r}, "
     f"rewrites {len(_g8_g_full_saves)}; an unreadable one -> attempt "
     f"{_g8_g_junk.attempt!r}, peak {_g8_g_junk.attempt_peak!r}. The attempt "
@@ -63065,7 +63064,7 @@ def _g5_restart(old, **over):
     coord = _g5_coord(hass, entry_id=old._entry_id_for_g5, **over)
     coord._entry_id_for_g5 = old._entry_id_for_g5
     _asyncio.run(coord._legionella.async_load())
-    coord._legionella.last_cycle = _LG_LAST
+    coord._legionella.last_cycle, coord._legionella.boost_active = _LG_LAST, False  # no boost in memory
     return coord
 
 
@@ -63196,7 +63195,7 @@ def _g5_cycle(coord, reason, fail=True):
     """One ``_async_update_data``; ``fail`` raises from the price fetch, else
     the fetches, the solve and the primary write are no-ops so the tail runs."""
     coord._current_action = {"dhw_reason": reason}
-    coord._mode = _MODE_COMFORT
+    coord._mode, coord._legionella._interrupted = _MODE_COMFORT, lambda _since: None  # the mode only skips the solve
 
     async def _raise():
         raise _r9f13_update_failed("no published price covers now")
@@ -63273,10 +63272,10 @@ _g5_blocked_tick_logs = _g5_captured(
     lambda: [_g5_tick(_g5_c, _LG_REASON) for _ in range(3)]
 )
 R.check(
-    "no ON while this cycle's mode reading blocks hot water, logged once",
-    _g5_writes(_g5_c) == []
+    "no ON while this cycle's mode reading blocks hot water, and no cycle opens",
+    _g5_writes(_g5_c) == [] and not _g5_c._legionella.boost_active
     and _g5_c._pump_signals.dhw_blocked is True
-    and len(_g5_blocked_tick_logs) == 1,
+    and len(_g5_blocked_tick_logs) == 0,
     f"writes={_g5_writes(_g5_c)} blocked={_g5_c._pump_signals.dhw_blocked} "
     f"warnings={len(_g5_blocked_tick_logs)}",
 )
@@ -69694,12 +69693,12 @@ R.check(
     _si_until == _SI_LOCAL and _si_until.tzinfo is not None
     and _si_written is not None and _si_written[1] == _SI_LOCAL
     and _si_written[1].tzinfo is not None
-    and _si_c._legionella.last_cycle == _SI_LOCAL
-    and _si_c._legionella.last_cycle.tzinfo is not None
+    and _si_c._legionella.counted_from == _SI_LOCAL
+    and _si_c._legionella.counted_from.tzinfo is not None
     and _si_c._legionella.attempt == _SI_LOCAL
     and _si_c._legionella.attempt.tzinfo is not None,
     f"boost={_si_until!r} arbiter={_si_written!r} "
-    f"legionella={_si_c._legionella.last_cycle!r}",
+    f"legionella={_si_c._legionella.counted_from!r}",
 )
 
 # D1-s3-05: the two-hour maximum is a duration. A clock stepped back J hours
@@ -69953,7 +69952,7 @@ for _f32_tz in ("Europe/Stockholm", "America/Los_Angeles"):
         _f32_zone[_f32_tz] = (
             _f32_w["mode"][1] == _f32_now - timedelta(hours=1)
             and _f32_w["dhw_setpoint"][1] == _f32_now
-            and _f32_c._legionella.last_cycle == _f32_now - timedelta(hours=1)
+            and _f32_c._legionella.counted_from == _f32_now - timedelta(hours=1)
             and _f32_c._legionella.attempt == _f32_now
             and _f32_b.get("space") == _f32_now + timedelta(hours=1)
             and _f32_b.get("dhw") == _f32_now + timedelta(hours=boost_mod.BOOST_HOURS),
@@ -97738,7 +97737,7 @@ def _dsp_opt(pair=(0.0, 0.0), off=(0.0, 0.0), *, clamp=False, p_min=1.5, p_max=5
     params.mixing_valve_mode = "none"
     params.buffer_tank_volume = 750.0
     params.min_electrical_power, params.max_electrical_power = p_min, p_max
-    params.dhw_enabled = True
+    params.dhw_enabled, params.dhw_top_climb_c_per_h = True, 1000.0  # learned: the climb keeps the full rate
     cfg = _DspCfg(clamp_planned_levels=clamp, cycling_cost=cyc)
     if pair is not None:
         cfg.duty_switch_stop_probability, cfg.duty_switch_off_seconds = pair, off

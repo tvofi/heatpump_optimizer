@@ -686,12 +686,28 @@ observed at the disinfection temperature for any reason — planned cycle, manua
 boost, wood furnace, immersion heater — so an already-hot tank never triggers a
 redundant cycle.
 
+A cycle that has started is finished. Hot water keeps the pump until the
+cycle is confirmed, or for at most 12 hours; a new price or a new plan does
+not move it. Turning the optimizer off or blocking hot water ends it at once,
+and so do a fault, an *Off* window and a pump mode without hot water. The tank
+is read every minute while the cycle is followed, so it is confirmed when it
+happens and not at the next plan. If the tank stops warming for an hour, the
+house gets heat beside it. A restart picks the running cycle up again.
+
+Pumps slow down near their top temperature, so the plan allows for a slower
+climb over the last 10 °C. The rate is learned from your tank; until then the
+plan uses half the full rate, at most 10 °C an hour. The time from the first
+start until a cycle is confirmed counts as *not confirmed yet*, never as a
+completed cycle.
+
 Two opt-in refinements:
 
 - **Hold-verified disinfection**: with *Credit disinfection from any heat
   source* on, a heat source resets the timer only once the tank has held the
   disinfection temperature for 20 minutes, so a momentary blip at 60 °C credits
-  nothing; with it off, any observation resets it at once, as above.
+  nothing; with it off, any observation resets it at once, as above. The
+  readings must follow each other: after more than 5 minutes without one, and
+  after a restart, the 20 minutes start over.
 - **A price-aware cycle**: inside its interval the cycle may run a day or two
   early (no sooner than a configurable minimum, default 5 days) when a known
   price beats what a typical remaining day is expected to bottom out at. The
