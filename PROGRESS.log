@@ -6,3 +6,4 @@
 1798204506 HALT ended the run 10914
 1798204509 DONE STOPPED: D2 gets a simplification pass first; these tests are not needed now. End.
 1798204691 CKPT tests started: four features_* scripts on e0c7baf4, RESULT published after each snapshot e15755c291de
+1798205296 CKPT STOP received: runs ended, RESULT republished as INCOMPLETE (stopped) at 7411713c snapshot 9065ea3923cf
