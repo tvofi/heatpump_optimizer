@@ -100,3 +100,4 @@
 1798223669 CKPT selftest step cloud-relay rc=0 snapshot 66254c257910
 1798223690 CKPT selftest step obligations-ledger rc=0 snapshot 27fab470e711
 1798223696 CKPT selftest step post-merge-record-line rc=0 snapshot 5a4351680fbc
+1798223712 CKPT selftest step post-merge-bookkeeping rc=0 snapshot ef291dd6aba9
