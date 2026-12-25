@@ -19,3 +19,4 @@
 1798241091 CKPT waiting on outside-learn-freeze-r2 snapshot bddf11427499
 1798241117 HB waits for done-r2ho
 1798241134 CKPT based on r2 handoff a31ceba5 snapshot c3c6daf2fbd8
+1798241368 CKPT fix and tests committed snapshot d1cea7ef140f
