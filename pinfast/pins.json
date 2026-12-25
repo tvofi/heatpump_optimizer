@@ -4,6 +4,11 @@
     "old": "    if read or (below_c is not None and tank_c < below_c):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if read or (below_c is not None or tank_c < below_c):`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=27."
   },
+  "custom_components/heatpump_optimizer/dhw_start.py:charge_lasts BOOLOP b8acd6a1": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "    return max(peak_c, tank_c) if peak_c is not None and peak_c - CHARGE_FALL_K < tank_c < top_c else None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return max(peak_c, tank_c) if peak_c is not None or peak_c - CHARGE_FALL_K < tank_c < top_c else None`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=24."
+  },
   "custom_components/heatpump_optimizer/dhw_start.py:charge_lasts CMP_BOUND 96f773a0": {
     "killed_by": "tests/features_actuation.py",
     "old": "    if read or (below_c is not None and tank_c < below_c):",
