@@ -82,3 +82,4 @@
 03:03:45 time limit custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND under tests/features_surface.py
 03:04:03 time limit custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND under tests/features_actuation.py
 03:04:28 time limit custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND under tests/features_dhw.py
+03:07:03 time limit custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND under tests/validate.py
