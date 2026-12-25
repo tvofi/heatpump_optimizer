@@ -47,16 +47,20 @@
 # `orphans` is the handoff family's level-triggered obligation, which `watch`
 # only ever reports once. A `handoff/<t>` whose `handoff-body/<t>` ref exists
 # owed a pull request -- `open_pr.sh` fetches both and fails without the body --
-# and is reported in one of three states. IN FLIGHT: its tip is younger than
-# --min-age-h hours (default 2), a lane's own push, silently counted, never a
-# line. STRANDED: no `fix/<t>` or `fix/<t>-pr` head carries the tip, and
-# `ledger.py landed` -- the one classifier, which the relay's level shares --
-# finds neither its commits inside `main` and the live `fix/*` heads (merges
+# unless topic_grammar.py's `owes_pr` names its topic a seat's or a state ref's
+# return (counted `no-pr-owed`), and is reported in one of four states. IN
+# FLIGHT: its tip is younger than --min-age-h hours (default 2), a lane's own
+# push, silently counted, never a line. STRANDED: no `fix/<t>` or `fix/<t>-pr`
+# head carries the tip, and `ledger.py landed` -- the one classifier, which the
+# relay's level shares -- finds neither its commits inside `main` and the live `fix/*` heads (merges
 # with no resolution of their own aside) nor its change on main. SUPERSEDED:
 # flagged by that ancestry test, but main carries the change: the patch applies
 # to main reversed and not forward, or every file it touches is on main
 # (`covered`) -- a recovery rewrote the commit, or another pull request landed
-# the patch, so the ref needs pruning, not an opener. Each STRANDED
+# the patch, so the ref needs pruning, not an opener. ATTEMPT: a further attempt
+# (`<base>-r<N>`) whose base's pull request merged at or after its tip, printed
+# `ATTEMPT <topic> <tip> base=<base>`: delivery is not proven either way, so it
+# is neither stranded nor silent, and the ledger keeps it owed. Each STRANDED
 # line names the repair it needs, never works it: `opener` (no pull request:
 # `open_pr.sh`), `update` (its pull request's head is behind the ref:
 # `update_pr.sh`) or `review` (a pull request that diverged from the ref, a
@@ -64,7 +68,7 @@
 # drops the superseded arm, so a ref it would spare reads as stranded. It
 # fetches the three ref families over the git protocol -- no token, no REST --
 # and writes no ref, opens no pull request and edits no roster; the run is red
-# (rc 1) only for a STRANDED ref, never a superseded one.
+# (rc 1) only for a STRANDED ref, never a superseded one or an attempt.
 #
 # push-verdict REFUSES, AND PUSHES NOTHING, unless the first line is in
 # `fix-review.md`'s grammar (the regex is `app_comment.sh`'s), the verdict
@@ -1233,7 +1237,7 @@ watch() {
 orphans() { # [--min-age-h N] [--no-body] [--no-ancestry] [--no-content] [--exclude-topic T]... -> one ORPHAN line each, rc 1 when any stranded
   local ns=refs/hpo-orphans LF=$'\n' min_age=2 no_body=0 no_ancestry=0 no_content=0 excl=$'\n'
   local t ref tip main fix_nl fix_heads bodies_nl landed_nl why hit arms
-  local reported=0 superseded=0 nb=0 named=0 anc=0 young=0 mrg=0 mt merged_nl
+  local reported=0 superseded=0 nb=0 nopr=0 named=0 anc=0 young=0 mrg=0 att=0 mt merged_nl topics_nl own
   local ct now age_s age_t word dn H bt
   while [ $# -gt 0 ]; do
     case $1 in
@@ -1273,6 +1277,10 @@ orphans() { # [--min-age-h N] [--no-body] [--no-ancestry] [--no-content] [--excl
   landed_nl=$LF"$(git for-each-ref --format='%(objectname)' "$ns/handoff/" \
     | python3 -I "$ROOT/tools/audit/seat/ledger.py" landed ${arms[@]+"${arms[@]}"} "$main" $fix_heads)"$LF \
     || die "orphans: ledger.py landed could not classify the handoff tips"
+  # `<topic> <owes|returns> <attempt base or ->` per handoff topic, the topic grammar's answer.
+  topics_nl=$LF"$(git for-each-ref --format='%(refname:lstrip=3)' "$ns/handoff/" \
+    | python3 -I "$ROOT/tools/audit/seat/topic_grammar.py" topics)"$LF \
+    || die "orphans: topic_grammar.py could not read the topics"
   # MERGED, the level's last arm (R10-LEDGER-RESIDUE, #2721): a pull request of the topic merged at or
   # after the tip's commit time delivered it, and main has since moved the files on, which no ref test
   # sees. The listing is the relay's (`gh pr list --state merged`; $HPO_BUS_MERGED stubs it, printing
@@ -1295,6 +1303,9 @@ orphans() { # [--min-age-h N] [--no-body] [--no-ancestry] [--no-content] [--excl
     if [ "$no_body" != 1 ]; then
       case $bodies_nl in *"$LF$ns/handoff-body/$t$LF"*) ;; *) nb=$((nb + 1)); continue ;; esac
     fi
+    # NO PULL REQUEST: a topic whose return is a seat or state ref owes none (topic_grammar.py's owes_pr).
+    own=${topics_nl#*"$LF$t "}; own=${own%%"$LF"*}
+    case $own in returns*) nopr=$((nopr + 1)); continue ;; esac  # mut:nopr
     # DISCHARGED, name half: the exact branch names (`fix/<t>` or `fix/<t>-pr`),
     # at a head that carries the tip. A name alone is no discharge: a pull
     # request behind its own newer handoff read as delivered for hours (#2411,
@@ -1335,6 +1346,14 @@ orphans() { # [--min-age-h N] [--no-body] [--no-ancestry] [--no-content] [--excl
       printf 'SUPERSEDED %s %s %s.%sh\n' "$t" "$tip" "$((age_t / 10))" "$((age_t % 10))"
       superseded=$((superseded + 1)); continue
     fi
+    # ATTEMPT: the pull request of the topic this is a further attempt at merged at or after the tip.
+    # That may have spent the attempt, or the attempt may still be owed (#4083 was), so it is named
+    # on every run and counted apart from the stranded.
+    mt=${merged_nl#*"$LF${own#* } "}
+    if [ "$mt" != "$merged_nl" ] && [ "${mt%%"$LF"*}" -ge "$ct" ]; then
+      printf 'ATTEMPT %s %s base=%s\n' "$t" "$tip" "${own#* }"
+      att=$((att + 1)); continue
+    fi
     # The repair word, from the topic's own branch names (exact and de-prefixed,
     # `open_pr.sh`'s two spellings): a head strictly behind the ref needs
     # `update_pr.sh`; a head neither containing nor contained needs a human.
@@ -1357,8 +1376,8 @@ orphans() { # [--min-age-h N] [--no-body] [--no-ancestry] [--no-content] [--excl
   done <<EOF
 $(git for-each-ref --format='%(refname) %(objectname)' "$ns/handoff/")
 EOF
-  printf 'orphans: %s stranded, %s superseded; skipped no-body=%s named=%s ancestor=%s young=%s merged-pr=%s; %s main %s\n' \
-    "$reported" "$superseded" "$nb" "$named" "$anc" "$young" "$mrg" "$REMOTE" "${main:0:7}"
+  printf 'orphans: %s stranded, %s superseded; skipped no-body=%s named=%s ancestor=%s young=%s merged-pr=%s no-pr-owed=%s attempt=%s; %s main %s\n' \
+    "$reported" "$superseded" "$nb" "$named" "$anc" "$young" "$mrg" "$nopr" "$att" "$REMOTE" "${main:0:7}"
   [ "$reported" = 0 ]
 }
 
@@ -2219,6 +2238,31 @@ B
   out=$(run orphans --min-age-h 0)
   ! outhas -q "^ORPHAN nb1 " && outhas -q "no-body="
   expect "null control: a handoff ref with no body ref is never owed" $?
+  # A topic whose return is a seat or state ref owes no pull request (topic_grammar.py's owes_pr); one
+  # beside such a family does.
+  o3=(); for t in audit-r12-find-x audit-r12-plan-late prepr-r12-x audit-r11-land-x r10-prepr-cap \
+    audit-r10-roster-land-2 audit-r11-register att1-r2; do
+    o3+=("$o1:refs/heads/handoff/$t" "$o1:refs/heads/handoff-body/$t")
+  done
+  git -C "$W/seat" push -q origin "${o3[@]}"
+  out=$(run orphans --min-age-h 0)
+  ! outhas -q "^ORPHAN \(audit-r12-find-x\|audit-r12-plan-late\|prepr-r12-x\) " && outhas -q "^orphans: .* no-pr-owed=3 "
+  expect "a topic whose return is a seat or state ref is no ORPHAN, on its own count" $?
+  outhas -q "^ORPHAN audit-r11-land-x " && outhas -q "^ORPHAN r10-prepr-cap " && outhas -q "^ORPHAN orph1 " \
+    && outhas -q "^ORPHAN audit-r10-roster-land-2 " && outhas -q "^ORPHAN audit-r11-register "
+  expect "null control: a topic beside a return family, and a plain one, stay ORPHAN" $?
+  # An attempt whose base's pull request merged after its tip: named, never counted, never silent (#4083).
+  out=$(HPO_BUS_MERGED="printf fix/att1\\t$mrg_after\\n" run orphans --min-age-h 0)
+  outhas -qx "ATTEMPT att1-r2 $o1 base=att1" && ! outhas -q "^ORPHAN att1-r2 " && outhas -q "^orphans: 5 stranded, .* attempt=1;"
+  expect "an attempt whose base merged after its tip is ATTEMPT, not stranded" $?
+  out=$(HPO_BUS_MERGED="printf fix/att1\\t1\\n" run orphans --min-age-h 0)
+  outhas -q "^ORPHAN att1-r2 $o1 " && ! outhas -q "^ATTEMPT "
+  expect "null control: an attempt whose base merged before its tip stays ORPHAN" $?
+  o3=(); for t in audit-r12-find-x audit-r12-plan-late prepr-r12-x audit-r11-land-x r10-prepr-cap \
+    audit-r10-roster-land-2 audit-r11-register att1-r2; do
+    o3+=(":refs/heads/handoff/$t" ":refs/heads/handoff-body/$t")
+  done
+  git -C "$W/seat" push -q origin "${o3[@]}"
   # An update: the pull request is behind the ref, at a de-prefixed name so the
   # exact-name arm does not discharge it.
   u1=$(mkc "$mb" orph-upd-pr)
@@ -2334,6 +2378,10 @@ B
   outhas -q "REFUSE: orphans: ledger.py landed could not classify" && [ $rc != 0 ] \
     && ! outhas -q "^ORPHAN "
   expect "null control: a classifier that fails refuses orphans, never an all-ORPHAN list" $?
+  printf '#!/bin/sh\ncase "$*" in *topic_grammar.py\ topics*) exit 3 ;; esac\nexec "%s" "$@"\n' "$rp" > "$W/pyfail/python3"
+  out=$(PATH=$W/pyfail:$PATH run orphans --min-age-h 0); rc=$?
+  outhas -q "REFUSE: orphans: topic_grammar.py could not read the topics" && [ $rc != 0 ] && ! outhas -q "^ORPHAN "
+  expect "null control: an unread topic list refuses orphans" $?
   # Null control: a remote that cannot answer still refuses, never a clean zero.
   out=$(HPO_BUS_REMOTE=$W/nowhere.git run orphans --min-age-h 0); rc=$?
   [ $rc != 0 ] && outhas -q "could not fetch the refs of" && ! outhas -q "^orphans: "

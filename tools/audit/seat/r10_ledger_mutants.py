@@ -80,7 +80,7 @@ PLANTS = {
     "L11_bad_row_read": (LEDGER, "            raise Unreadable(f\"{EVENTS}: a row '{op} {kind} {sha}' of no ledger shape\")",
                          "            pass"),
     "L12_board_owed_rc0": (LEDGER, "            return 1 if open_ else 0", "            return 0"),
-    "L13_state_ref_owed": (LEDGER, "        if STATE_REF.match(t):", "        if False:"),
+    "L13_no_pr_owed_ignored": (LEDGER, "        if not topic_grammar.owes_pr(t):", "        if False:"),
     "L14_disposition_ignored": (LEDGER, '        elif disp.get(ref, ("",))[0] == sha:', "        elif False:"),
     "L15_reader_persists": (LEDGER, "        if persist:\n            _write(home / EVENTS", "        if True:\n            _write(home / EVENTS"),
     "L16_moved_design_owed": (LEDGER, "if not m or designs.get(t) != m.group(1):", "if not m:"),
