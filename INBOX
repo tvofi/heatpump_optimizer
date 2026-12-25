@@ -1,1 +1,2 @@
 1 1798194869 NOTE D1's head moved: stop the run at 29a60acb and run tests/entities.py whole at 7c53716945ef53c7890884c7c23a3cd0be02fdff (git fetch origin refs/heads/handoff-wip/r12-batch-d1; checkout that sha). Publish to refs/heads/ciproxy/batchd1-7c537169-entities, RESULT.md with head=7c53716945ef53c7890884c7c23a3cd0be02fdff and a line entities rc=N. Then end.
+2 1798196229 STOP D1 has a new head after a block: this run's result will not be used. End now.
