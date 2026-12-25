@@ -47,10 +47,22 @@
   "seconds": 31.4,
   "harmless": "not needed"
  },
+ "tests/features_actuation.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 81.9,
+  "harmless": "not needed"
+ },
  "tests/features_cycle.py": {
   "rc": 0,
   "failed": 0,
   "seconds": 1.5,
+  "harmless": "not needed"
+ },
+ "tests/features_dhw.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 68.8,
   "harmless": "not needed"
  },
  "tests/features_inputs.py": {
@@ -81,7 +93,7 @@
   "rc": 0,
   "failed": 0,
   "seconds": 14.6,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/manual_plan.py": {
   "rc": 0,
@@ -99,6 +111,12 @@
   "rc": 0,
   "failed": 0,
   "seconds": 0.8,
+  "harmless": "not needed"
+ },
+ "tests/typing_ruler.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 26.4,
   "harmless": "not needed"
  },
  "tests/validate.py": {
