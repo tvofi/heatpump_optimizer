@@ -1,3 +1,4 @@
 1798210850 INIT r12-ciproxy-d1m-clos-a
 1798210858 HB alive
 1798210998 CKPT setup done: unshallowed, identity pinned, cloud-setup check OK; checking out batch D1 tree snapshot 253c6652523b
+1798211049 CKPT entities.py closure recording started detached at 32ae616; GOLDEN_REF=638ef80 snapshot 7ccce3585a76
