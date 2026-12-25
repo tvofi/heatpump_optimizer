@@ -1,0 +1,5 @@
+  ok   a cancelled run with a same-SHA sibling 1 s later is a twin
+  ok   a cancelled run at an older SHA is other, not a twin (null control)
+  ok   a same-SHA sibling 30 s apart is not a twin
+  ok   a review run at the same SHA is not a pull_request sibling
+run_twins self-test: 4 checks, 0 failed
