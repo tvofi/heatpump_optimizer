@@ -11,3 +11,4 @@ wood_advisor rc=0 seconds=0
 solar_alignment rc=0 seconds=1
 assistant rc=0 seconds=3
 debug_collect rc=0 seconds=2
+deployment_shape rc=0 seconds=3

@@ -17,7 +17,7 @@ PLANNED (every command, rc or NOT RUN):
   solar_alignment rc=0
   assistant rc=0
   debug_collect rc=0
-  deployment_shape NOT RUN
+  deployment_shape rc=0
   plan_view NOT RUN
   card NOT RUN
   card_drift NOT RUN
@@ -35,6 +35,7 @@ wood_advisor rc=0 seconds=0
 solar_alignment rc=0 seconds=1
 assistant rc=0 seconds=3
 debug_collect rc=0 seconds=2
+deployment_shape rc=0 seconds=3
 FAIL LINES:
 --- cycle_lane (rc=1) ---
     | FAILED 5 of 25 checks
