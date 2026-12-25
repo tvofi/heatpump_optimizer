@@ -4,7 +4,7 @@ head=45ac0e077e73bd0add8dd58543e7636a575f5288
 target=refs/heads/ciproxy/batchc-45ac0e07-record14
 main=771c3df73733c612609bb6238f1ded5aebdfcc47
 tree=0cd5752edf4267d3c82c92ba59019d70913e0436
-ran=12/15
+ran=13/15
 
 Planned commands (rc or NOT RUN):
   boost_drift_replay rc=0 seconds=240
@@ -19,7 +19,7 @@ Planned commands (rc or NOT RUN):
   harness_headers rc=0 seconds=189
   manual_plan rc=0 seconds=17
   solar_alignment rc=0 seconds=1
-  wood_advisor NOT RUN
+  wood_advisor rc=0 seconds=1
   card_drift NOT RUN
   entities NOT RUN
 
