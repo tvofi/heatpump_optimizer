@@ -13,7 +13,7 @@ part c: PASS (carried from eb4b1b79): features and env_drift, GitHub job 1599327
 part d: PASS (carried from eb4b1b79): GitHub jobs 159932715327 (fast 1/4), 159932715356 (fast 2/4), 159932715295 (fast 4/4).
 part e: PASS (carried from eb4b1b79): instrument self-tests, GitHub job 159932229198.
 part f: INCOMPLETE (at this head): closure_derive without rc 0; closure_check without rc 0.
-part g: PASS (at this head): card rc=0 (cardbatch-a077656d-short e4ee761342); card_drift rc=0 (cardbatch-a077656d-short e4ee761342); plan_view rc=0 (cardbatch-a077656d-short e4ee761342); browser rc=0 (GitHub job 159932715212 at eb4b1b79, carried).
+part g: PASS (at this head): card rc=0 (cardbatch-a077656d-short e4ee761342); card_drift rc=0 (cardbatch-a077656d-short e4ee761342); plan_view rc=0 (cardbatch-a077656d-short e4ee761342); browser rc=0 (GitHub job 159968141706, this head).
 part h: INCOMPLETE (at this head): arch_score without rc 0; arch_score_head without rc 0.
 part i: PASS (carried from eb4b1b79): instrument self-tests; parts e and i are one sweep, GitHub job 159932229198.
 
