@@ -58,3 +58,6 @@
 04:13:33 crash only custom_components/heatpump_optimizer/optimizer.py:3866 CLAMP_DROP under tests/plan_view.py: AttributeError: 'int' object has no attribute 'shape'
 04:14:08 harmless comment under tests/guard_pins.py: LIVES 18s
 04:14:08 KILLED custom_components/heatpump_optimizer/optimizer.py:1139 BOOLOP by tests/guard_pins.py (18s): R11-MUTPIN-optimizer d9b2b8a5 hold candidate 1e-9 better is not adopted
+04:14:27 KILLED custom_components/heatpump_optimizer/optimizer.py:3866 CLAMP_DROP by tests/guard_pins.py (14s): R11-D3-PINS-solver 68ef00f4 manual plan repaired at most three rounds; R11-D3-PINS-solver both solve paths commit every end; R11-D3-PINS-solver deb28126 0.1 kW 
+04:14:28 KILLED custom_components/heatpump_optimizer/optimizer.py:3866 CLAMP_DROP by tests/guard_pins.py (14s): R11-D3-PINS-solver 68ef00f4 manual plan repaired at most three rounds; R11-D3-PINS-solver both solve paths commit every end; R11-D3-PINS-solver deb28126 0.1 kW 
+04:14:46 KILLED custom_components/heatpump_optimizer/optimizer.py:5773 GUARD_OFF by tests/guard_pins.py (18s): R11-MUTPIN-optimizer 45535842 1e-6 kW surplus publishes no series

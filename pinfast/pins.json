@@ -1,4 +1,14 @@
 {
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._comfort_terms_batch CLAMP_DROP 4e093303": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        undershoot, overshoot = np.maximum(0, temp_min_bounds - room_t), np.maximum(0, room_t - temp_max_bounds)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`undershoot, overshoot = (0), np.maximum(0, room_t - temp_max_bounds)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=17. Each of the 2 sites under this anchor was killed."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._pv_surplus_list GUARD_OFF df43b236": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        if self._pv_surplus is None or not np.any(self._pv_surplus > 1e-6):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:_thermostat_held_state BOOLOP 1077dea6": {
     "killed_by": "tests/guard_pins.py",
     "old": "    if not (model.params.several_zones and len(weather.outdoor_temps)):",
