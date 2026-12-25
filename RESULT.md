@@ -3,3 +3,4 @@ VERDICT: INCOMPLETE
 
 features_dhw rc=1 seconds=133
 features_plan rc=1 seconds=1
+features_model rc=1 seconds=77
