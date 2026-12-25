@@ -1,0 +1,50 @@
+  ok   a merge-only move answers CARRY
+  ok   the merge-only move's branch-only count is 1
+  ok   the merge it counted is the merge itself
+  ok   a code move answers FRESH-REVIEW
+  ok   the code move's branch-only count is 2
+  ok   a re-cut merge of the branch's own previous head answers CARRY
+  ok   its branch-only count is 2, both merges
+  ok   head did not move answers CARRY
+  ok   a bot-subject commit after a code move answers FRESH-REVIEW
+  ok   a mutation-autofix pin commit adding a ledger row answers CARRY
+  ok   a pin commit rewriting a ledger row the reviewed head holds answers FRESH-REVIEW
+  ok   the same pin commit under the bot's name and another email answers FRESH-REVIEW
+  ok   a revert and its re-apply answers CARRY (L6)
+  ok   and counts its two non-merge commits
+  ok   the same range on a head that is no branch tip of origin (a fork's) answers FRESH-REVIEW
+  ok   it names the head as not ours
+  ok   a fork's head carries the automatic merge of main (null control)
+  ok   a re-apply one byte away answers FRESH-REVIEW
+  ok   a merge of a non-main branch answers FRESH-REVIEW
+  ok   a newer main ref does not change the answer
+  ok   a force-push answers FRESH-REVIEW
+  ok   the force-push names itself
+  ok   the hand-resolved fixture really conflicts
+  ok   the hand-resolved merge is a merge
+  ok   a hand-resolved conflict merge answers FRESH-REVIEW
+  ok   it names the merge as not automatic
+  ok   a clean merge carrying a line of its own answers FRESH-REVIEW
+  ok   the same merge, git's automatic result, answers CARRY
+  ok   the claim fixture really conflicts
+  ok   a claim file resolved to the union of both sides answers CARRY
+  ok   a claim file resolved dropping a line answers FRESH-REVIEW
+  ok   it names the claim file
+  ok   an automatic merge that rewrote the branch's hunk context answers FRESH-REVIEW
+  ok   it names the branch's own diff
+  ok   an unknown sha cannot decide
+  ok   ciproxy-fail: same head carries
+  ok   ciproxy-fail: delivery row passing app_approve carries
+  ok   ciproxy-fail: fix: commit returns FRESH-REVIEW
+  ok   ciproxy-fail: claims: drop returns FRESH-REVIEW
+  ok   ciproxy-fail: ci: drop inherited claims returns FRESH-REVIEW
+  ok   ciproxy-fail: main merge returns FRESH-REVIEW
+  ok   dr-14 ciproxy-fail: empty branch-only range with anc != head returns FRESH-REVIEW
+  ok   ciproxy: ci: re-record closures with unchanged scope carries
+  ok   ciproxy: ci: re-record closures expanding scope returns FRESH-REVIEW
+  ok   ciproxy: ci: re-record closures introducing MODE: FULL returns FRESH-REVIEW
+  ok   ciproxy: P844 VERSION change with claims returns FRESH-REVIEW
+  ok   ciproxy: P844 matching receipt_main VERSION carries
+  ok   ciproxy real tests/closure.py: unchanged scope carries across ci: re-record closures
+  ok   ciproxy real tests/closure.py: expanded scope returns FRESH-REVIEW across ci: re-record closures
+review_carry self-test: 49 checks, 0 failed
