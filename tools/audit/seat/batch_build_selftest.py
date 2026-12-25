@@ -310,6 +310,7 @@ def propose_cases(lab: Lab, t) -> None:
     sets, inside = [frozenset(x) for x in ("xh", "yh", "ab", "bc", "ac")], {k: frozenset() for k in "abcxy"} | {"h": frozenset("abc")}
     free = {k: set() for k in "abcxyh"}
     t("the largest set counts the members a head brings in, not the heads merged", bb.largest(list("abcxyh"), sets, free, inside)[-1] == "h")
+    t("and a smaller set found after it does not replace it", bb.largest(list("abchxy"), sets, free, inside) == ["a", "h"])
     t("null: with one more head beside it, the heads win", bb.largest(list("abcxyzwh"), [*sets, frozenset("zh"), frozenset("wh")], free | {"z": set(), "w": set()},
       inside | {"z": frozenset(), "w": frozenset()}) == list("axyzw"))
     lab.one, lab.two, lab.far, lab.host, lab.newer = one, two, far, host, newer
@@ -505,6 +506,9 @@ def check_cases(lab: Lab, t, plan: dict) -> None:
     t("check: a join whose verdict is blocked again clears nothing", "REVIEWED by" not in text and "NEEDS-REVIEW" in text)
     lab.merge_ok("twin", fix)
     lab.merge_ok("x-batch", fix)
+    lab.verdict(f"probe/pre-askew-{fix[:8]}", f"Fix review: merge {fix}", f"{lab.one}\n")
+    lab.merge_ok("twin", fix)
+    t("check: a verdict whose evidence names another head joins nothing", "REFUSE --join askew" in go(fix, join=["askew"])[1])
     t("check: of two items on one commit the one named as the join clears", "NEEDS-REVIEW" not in go(fix, join=["twin"])[1])
     side = lab.head("side", {"side.txt": "1\n"})
     lab.merge_ok("side", side)
