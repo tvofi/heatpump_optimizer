@@ -54,7 +54,7 @@ expected scripts:
 046-Show-the-critical-path-and-flow-instruments-deciding-their-own-fixture rc=0 seconds=1
 047-Show-the-body-PATCH-refusing-its-own-fixtures rc=0 seconds=42
 048-Show-the-regret-oracle-reading-its-planted-and-null-controls rc=0 seconds=44
-049-Show-the-self-tests-outside-tools-audit-seat-refusing-their-own-fixtur NOT RUN YET
+049-Show-the-self-tests-outside-tools-audit-seat-refusing-their-own-fixtur rc=0 seconds=586
 050-Show-the-CI-watcher-refusing-its-own-fixtures NOT RUN YET
 051-Show-the-cloud-dispatcher-refusing-its-own-fixtures NOT RUN YET
 052-Show-the-cloud-relay-refusing-its-own-fixtures NOT RUN YET
