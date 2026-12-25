@@ -19,3 +19,4 @@
 1798192308 CKPT waiting on arch_score (4) snapshot 42c9237c911d
 1798192569 CKPT waiting for arch_score final status snapshot dc3ce65ef7fa
 1798192803 CKPT arch_score still running snapshot eaa1de9aa525
+1798192886 CKPT waiting on final summary snapshot 04a6ffb9eda5
