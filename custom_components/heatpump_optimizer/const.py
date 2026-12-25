@@ -793,6 +793,7 @@ HEAT_CURVE_TARGET_KINDS: Final = (HEAT_CURVE_KIND_OFFSET, HEAT_CURVE_KIND_PERSIS
 CONF_TARGET_TEMP: Final = "target_temperature"
 CONF_MIN_TEMP: Final = "min_temperature"
 CONF_MAX_TEMP: Final = "max_temperature"
+CONF_NIGHT_MIN_OFFSET: Final = "night_min_offset"  # K under min_temperature at night
 CONF_COMFORT_TEMP_DAY: Final = "comfort_temp_day"
 CONF_COMFORT_TEMP_NIGHT: Final = "comfort_temp_night"
 CONF_DAY_START_HOUR: Final = "day_start_hour"
@@ -1455,6 +1456,7 @@ CONF_COMFORT_WEIGHT: Final = "comfort_weight"
 DEFAULT_TARGET_TEMP: Final = 21.0
 DEFAULT_MIN_TEMP: Final = 19.0
 DEFAULT_MAX_TEMP: Final = 23.0
+DEFAULT_NIGHT_MIN_OFFSET: Final = 0.5  # K
 DEFAULT_COMFORT_TEMP_DAY: Final = 21.0
 DEFAULT_COMFORT_TEMP_NIGHT: Final = 19.5
 #: The day/night comfort selectors' own range. The cross-field rules in

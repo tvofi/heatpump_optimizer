@@ -1589,6 +1589,26 @@ def comfort_band_edges():
                 f"got {got}, want {expected}")
 
 
+async def night_min_offset_field():
+    R.section("comfort: the night minimum offset field")
+    for step, kind, form in (
+        ("temperature", "setup temperature step",
+         await fresh_flow(data={**FULL_FIRST_SCREEN}).async_step_temperature(None)),
+        ("opt_comfort", "options comfort page", await bare_options().async_step_comfort(None)),
+    ):
+        widgets = {str(getattr(m, "schema", m)): w for m, w in _presented_fields(form["data_schema"])}
+        widget = widgets.get(const.CONF_NIGHT_MIN_OFFSET)
+        config = getattr(widget, "config", {})
+        check(
+            step,
+            "happy",
+            f"the {kind} offers night_min_offset as a number from 0 to 3 in 0.1 steps",
+            isinstance(widget, selector.NumberSelector)
+            and (config.get("min"), config.get("max"), config.get("step")) == (0, 3, 0.1),
+            f"got {type(widget).__name__} {config}",
+        )
+
+
 # ---------------------------------------------------------------------------
 # reauth: refused entry point, refused confirm, unreachable, then fixed.
 # ---------------------------------------------------------------------------
@@ -11932,6 +11952,7 @@ async def main() -> int:
     await walk_expert()
     await temperature_error_branches()
     comfort_band_edges()
+    await night_min_offset_field()
     await reauth_round_trip()
     await seam_config_one_place()
     await page_save_table()

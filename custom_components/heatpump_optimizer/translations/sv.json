@@ -71,6 +71,7 @@
         "data": {
           "target_temperature": "Önskad inomhustemperatur",
           "min_temperature": "Kallaste acceptabla temperatur",
+          "night_min_offset": "Tillåtet fall under miniminivån på natten",
           "max_temperature": "Varmaste acceptabla temperatur",
           "comfort_temp_day": "Komforttemperatur dagtid",
           "comfort_temp_night": "Komforttemperatur nattetid",
@@ -79,7 +80,8 @@
         },
         "data_description": {
           "target_temperature": "Husets referenstemperatur: termostatentiteten (climate) visar och ställer in den. Själva planen siktar på komforttemperaturerna för dag och natt nedan och avviker bara från dem för att undvika dyra timmar. Den måste ligga mellan den kallaste och den varmaste acceptabla temperaturen.",
-          "min_temperature": "Det kallaste planen tar huset till på dagtid; på natten är gränsen 0,5 K lägre. Optimeringsläget Ekonomi sänker den med ytterligare 1,5 K, och ett upptäckt öppet fönster med 1 K när Dämpa värmen medan ett fönster är öppet är på, aldrig under 15 °C. En hårt prissatt gräns snarare än ett absolut villkor — ett absolut villkor skulle lämna en kall morgon som pumpen inte hinner värma igenom helt utan plan — men att gå under den kostar långt mer än den el som sparas, vid priser ett par tiopotenser över verkliga, så planen håller sig ovanför. Ett större avstånd till komforttemperaturerna ger mer utrymme att spara.",
+          "min_temperature": "Det kallaste planen tar huset till på dagtid; på natten är gränsen lägre med det tillåtna nattfallet (0,5 K om inget annat anges). Optimeringsläget Ekonomi sänker den med ytterligare 1,5 K, och ett upptäckt öppet fönster med 1 K när Dämpa värmen medan ett fönster är öppet är på, aldrig under 15 °C. En hårt prissatt gräns snarare än ett absolut villkor — ett absolut villkor skulle lämna en kall morgon som pumpen inte hinner värma igenom helt utan plan — men att gå under den kostar långt mer än den el som sparas, vid priser ett par tiopotenser över verkliga, så planen håller sig ovanför. Ett större avstånd till komforttemperaturerna ger mer utrymme att spara.",
+          "night_min_offset": "Hur mycket kallare än den kallaste acceptabla temperaturen huset får bli på natten. Nattens komforttemperatur är det planen siktar på; detta är hur långt den får falla. 0 behåller miniminivån även på natten.",
           "max_temperature": "Det varmaste planen förvärmer huset till under billiga timmar. Prissatt på samma sätt som miniminivån och lika fast vid alla verkliga priser. En gräns, aldrig ett mål: planen siktar på komforttemperaturerna för dag och natt och närmar sig den här bara när billiga timmar gör det värt att lagra värme. Den kan inte hålla tillbaka värme som huset får gratis, så ett soligt sommarrum kan ändå glida över den.",
           "comfort_temp_day": "Önskad temperatur under vakna timmar.",
           "comfort_temp_night": "Önskad temperatur nattetid. Ett par grader lägre sparar pengar och ger oftast bättre sömn.",
@@ -448,6 +450,7 @@
       "min_above_target": "Lägsta temperaturen ligger över måltemperaturen.",
       "max_below_target": "Högsta temperaturen ligger under måltemperaturen.",
       "night_above_day": "Nattemperaturen ligger över dagtemperaturen.",
+      "night_below_limit": "Nattemperaturen ligger under det huset får falla till på natten.",
       "day_window_empty": "Dagen skulle sluta innan den börjar, så ingen dagperiod blir kvar alls.",
       "comfort_outside_band": "Dag- och nattkomforttemperaturer måste ligga inom komfortbandet",
       "min_power_above_max": "Värmepumpens lägsta effekt ligger över dess högsta.",
@@ -543,6 +546,9 @@
     },
     "comfort_band_night_above_day": {
       "message": "En nattkomforttemperatur på {night} °C ligger över dagtemperaturen {day} °C. Motsägelser totalt: {count}."
+    },
+    "comfort_band_night_below_limit": {
+      "message": "En komforttemperatur på {night} °C för natten ligger under de {limit} °C huset får falla till på natten. Motsägelser totalt: {count}."
     },
     "comfort_band_day_window_empty": {
       "message": "Uppvärmningsdagen skulle börja {start}:00 och sluta {end}:00, vilket inte lämnar någon dagperiod alls. Motsägelser totalt: {count}."
@@ -952,11 +958,13 @@
             "data": {
               "max_temperature": "Varmaste acceptabla temperatur",
               "min_temperature": "Kallaste acceptabla temperatur",
+              "night_min_offset": "Tillåtet fall under miniminivån på natten",
               "target_temperature": "Önskad inomhustemperatur"
             },
             "data_description": {
               "max_temperature": "Det varmaste planen förvärmer huset till under billiga timmar. Prissatt på samma sätt som miniminivån och lika fast vid alla verkliga priser. En gräns, aldrig ett mål: planen siktar på komforttemperaturerna för dag och natt och närmar sig den här bara när billiga timmar gör det värt att lagra värme. Den kan inte hålla tillbaka värme som huset får gratis, så ett soligt sommarrum kan ändå glida över den.",
-              "min_temperature": "Det kallaste planen tar huset till på dagtid; på natten är gränsen 0,5 K lägre. Optimeringsläget Ekonomi sänker den med ytterligare 1,5 K, och ett upptäckt öppet fönster med 1 K när Dämpa värmen medan ett fönster är öppet är på, aldrig under 15 °C. En hårt prissatt gräns snarare än ett absolut villkor — ett absolut villkor skulle lämna en kall morgon som pumpen inte hinner värma igenom helt utan plan — men att gå under den kostar långt mer än den el som sparas, vid priser ett par tiopotenser över verkliga, så planen håller sig ovanför. Ett större avstånd till komforttemperaturerna ger mer utrymme att spara.",
+              "min_temperature": "Det kallaste planen tar huset till på dagtid; på natten är gränsen lägre med det tillåtna nattfallet (0,5 K om inget annat anges). Optimeringsläget Ekonomi sänker den med ytterligare 1,5 K, och ett upptäckt öppet fönster med 1 K när Dämpa värmen medan ett fönster är öppet är på, aldrig under 15 °C. En hårt prissatt gräns snarare än ett absolut villkor — ett absolut villkor skulle lämna en kall morgon som pumpen inte hinner värma igenom helt utan plan — men att gå under den kostar långt mer än den el som sparas, vid priser ett par tiopotenser över verkliga, så planen håller sig ovanför. Ett större avstånd till komforttemperaturerna ger mer utrymme att spara.",
+              "night_min_offset": "Hur mycket kallare än den kallaste acceptabla temperaturen huset får bli på natten. Nattens komforttemperatur är det planen siktar på; detta är hur långt den får falla. 0 behåller miniminivån även på natten.",
               "target_temperature": "Husets referenstemperatur: termostatentiteten (climate) visar och ställer in den. Själva planen siktar på komforttemperaturerna för dag och natt nedan och avviker bara från dem för att undvika dyra timmar. Den måste ligga mellan den kallaste och den varmaste acceptabla temperaturen."
             }
           },
@@ -2206,6 +2214,7 @@
       "min_above_target": "Lägsta temperaturen ligger över måltemperaturen.",
       "max_below_target": "Högsta temperaturen ligger under måltemperaturen.",
       "night_above_day": "Nattemperaturen ligger över dagtemperaturen.",
+      "night_below_limit": "Nattemperaturen ligger under det huset får falla till på natten.",
       "day_window_empty": "Dagen skulle sluta innan den börjar, så ingen dagperiod blir kvar alls.",
       "comfort_outside_band": "Dag- och nattkomforttemperaturer måste ligga inom komfortbandet",
       "partload_derate_above_limit": "Den här COP-förlusten är för brant för effektbandet: levererad värme skulle sjunka när effekten närmar sig max. Håll den under band / (band + maxeffekt), där bandet är max- minus mineffekt: under 0,44 för en pump på 1–5 kW, under 0,17 för en på 4–5 kW.",
@@ -2632,6 +2641,10 @@
     "comfort_band_contradiction_night_above_day": {
       "title": "Dina komforttemperaturer motsäger varandra",
       "description": "En nattkomforttemperatur på {night} °C ligger över dagtemperaturen {day} °C. Motsägelser totalt: {count}. Fram till version 5.1.7 gick kortets temperaturreglage en grad förbi den varmaste acceptabla temperaturen och sparade det värde det fick, så ett enda tryck på det översta steget kunde spara en önskad temperatur ovanför den övre gränsen. Ingenting är trasigt — optimeringen prissätter de här gränserna i stället för att tvinga fram dem, så planen fortsätter att köras, bara i ständigt litet brott mot ett intervall den aldrig kan uppfylla. Ingenting har heller ändrats åt dig: vilket av de två värdena som är fel är ditt att avgöra. Rätta dem under temperaturalternativen så försvinner meddelandet vid nästa cykel."
+    },
+    "comfort_band_contradiction_night_below_limit": {
+      "title": "Dina komforttemperaturer motsäger varandra",
+      "description": "En komforttemperatur på {night} °C för natten ligger under de {limit} °C huset får falla till på natten. Motsägelser totalt: {count}. Ingenting har heller ändrats åt dig: vilket av de två värdena som är fel är ditt att avgöra. Rätta dem under temperaturalternativen så försvinner meddelandet vid nästa cykel."
     },
     "comfort_band_contradiction_day_window_empty": {
       "title": "Dina komforttemperaturer motsäger varandra",

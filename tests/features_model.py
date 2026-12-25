@@ -8230,6 +8230,92 @@ R.check(
 )
 
 
+# The night floor sits night_min_offset K under min_temperature.
+from heatpump_optimizer import comfort_band as _no_band, zone_solver as _no_zs  # noqa: E402
+from heatpump_optimizer.zone_groups import ZoneGroupSpec as _NoSpec, serialize_zone_groups as _no_stored  # noqa: E402
+
+
+def _no_floors(**stored):
+    cfg = OptimizationConfig.from_mapping({"min_temperature": 19.0, **stored})
+    return cfg.get_temp_bounds(3.0)[0], cfg.get_temp_bounds(12.0)[0]
+
+
+_no_got = [_no_floors(), _no_floors(night_min_offset=0), _no_floors(night_min_offset=1)]
+R.check(
+    "the night floor is min_temperature less night_min_offset, 0.5 K unset; the day floor is not moved",
+    _no_got == [(18.5, 19.0), (19.0, 19.0), (18.0, 19.0)],
+    repr(_no_got),
+)
+_no_wide = [
+    OptimizationConfig(min_temp=m, unwidened_min_temp=u, night_min_offset=1.0).get_temp_bounds(3.0)[0]
+    for m, u in ((15.0, 16.0), (16.5, 18.0), (15.0, 15.5))
+]
+R.check(
+    "a widened night floor stops at the lower of 15 C and the unwidened night floor, at a 1 K offset",
+    _no_wide == [15.0, 15.5, 14.5],
+    repr(_no_wide),
+)
+_no_hol = OptimizationConfig(
+    horizon_hours=1, min_temp=19.0, night_min_offset=3.0, holiday_comfort_day=18.0, holiday_comfort_night=14.0,
+    holiday_dates=frozenset({_md_date(2026, 12, 25)}),
+)
+_no_hol_night = _no_hol.get_temp_bounds(3.0, when=datetime(2026, 12, 25, 3, 0, tzinfo=UTC))[0]
+R.check(
+    "a holiday setback below the night floor still wins at a 3 K offset",
+    _no_hol_night == 14.0 and _no_hol.get_temp_bounds(3.0)[0] == 16.0,
+    repr(_no_hol_night),
+)
+_no_zones = _no_zs.zone_configs(OptimizationConfig.from_mapping({
+    "night_min_offset": 1.3,
+    "zone_groups": _no_stored([_NoSpec("a", "a"), _NoSpec("b", "b", comfort_min_c=16.0)]),
+}))
+R.check(
+    "every zone group's configuration carries the house's night_min_offset",
+    [z.night_min_offset for z in _no_zones] == [1.3, 1.3],
+    repr([z.night_min_offset for z in _no_zones]),
+)
+
+
+def _no_judged(night, key=_md_const.CONF_COMFORT_TEMP_NIGHT, **extra):
+    candidate = {_md_const.CONF_MIN_TEMP: 19.0, key: night, **extra}
+    return _no_band.errors(candidate, {}), _no_band.numbers(_no_band.violations(candidate, {}))
+
+
+_no_night = _md_const.CONF_COMFORT_TEMP_NIGHT
+_no_off = _md_const.CONF_NIGHT_MIN_OFFSET
+_no_outside = {_no_night: "comfort_outside_band"}
+_no_under = _no_judged(18.0)
+R.check(
+    "a night temperature under the night limit is night_below_limit, with the night and the limit",
+    _no_under == ({_no_night: "night_below_limit"}, {"night": "18", "limit": "18.5", "count": "1"}),
+    repr(_no_under),
+)
+_no_zero = _no_judged(18.8, **{_no_off: 0})
+R.check(
+    "at offset 0 the night limit is the minimum itself",
+    _no_zero == ({_no_night: "night_below_limit"}, {"night": "18.8", "limit": "19", "count": "1"}),
+    repr(_no_zero),
+)
+_no_between = [_no_judged(18.5)[0], _no_judged(18.8)[0], _no_judged(18.0, **{_no_off: 1.0})[0]]
+R.check(
+    "from the night limit up to the minimum the night temperature is comfort_outside_band",
+    _no_between == [_no_outside] * 3,
+    repr(_no_between),
+)
+_no_float = _no_judged(18.9, **{_no_off: 0.1})[0]
+R.check(
+    "a night temperature on a limit that rounds in binary (19 - 0.1) is not below it",
+    _no_float == _no_outside,
+    repr(_no_float),
+)
+_no_clean = [_no_judged(19.0)[0], _no_judged(16.0, key=_md_const.CONF_HOLIDAY_COMFORT_NIGHT)[0]]
+R.check(
+    "a night on the minimum, and a holiday night under the limit, are no error",
+    _no_clean == [{}, {}],
+    repr(_no_clean),
+)
+
+
 # A fixed-speed pump (minimum power = maximum) has no band for the derate to
 # act over. Every row of a batch is the scalar walk's, and with an empty band
 # the plant at a derate is the plant without one. The modulating band is the
