@@ -3,3 +3,4 @@
 1798211196 CKPT recording node closures (card.mjs, card_drift.mjs, md_tables.mjs) detached; strace install and host_probe first snapshot 4ea094e27b95
 1798211204 HB alive
 1798211205 HB waits for done-ciproxy-d1m-clos-d
+1798211229 CKPT recording finished: card.mjs exit 1, card_drift.mjs exit 1, md_tables.mjs exit 0; reading the failure logs via extractor snapshot 5ed31ebaab11
