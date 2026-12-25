@@ -36,7 +36,7 @@ expected scripts:
 028-Show-the-superseded-run-canceller-refusing-its-own-fixtures rc=0 seconds=1
 029-Show-the-figure-block-renderer-refusing-its-own-fixtures rc=0 seconds=0
 030-Show-the-Dependabot-merge-decision-refusing-its-own-fixtures rc=0 seconds=0
-031-Show-the-dependency-graph-census-refusing-its-own-fixtures NOT RUN YET
+031-Show-the-dependency-graph-census-refusing-its-own-fixtures rc=0 seconds=0
 032-Show-the-App-verdict-poster-refusing-its-own-fixtures NOT RUN YET
 033-Show-the-verdict-bus-refusing-its-own-fixtures NOT RUN YET
 034-Show-the-budget-raise-gate-refusing-its-own-fixtures NOT RUN YET
