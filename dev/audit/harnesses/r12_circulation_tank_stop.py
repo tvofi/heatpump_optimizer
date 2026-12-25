@@ -14,10 +14,12 @@ hot water, time under the minimum and the peak stand alone.
 
 ROWS is d12_no_worse/rows.json at 80b110546be2e613db59dfa0233fe80ed6cfb04c. Run it
 from the repository root, one process per K.
-Rules: ``today``; ``stop``, the product's; ``null``, today on a price moved by a
+Rules: ``today``; ``stop``, the product's, its plan told where the water stands; ``part1``,
+the same stop and a plan that is not told; ``null``, today on a price moved by a
 millionth; planted, each worse somewhere: ``early`` (0.2 K under the top),
 ``first`` (back at the hour's target for the warmest zone, any hot tank ends
-it), ``off`` (stands all day). ``rule@v`` solves on draw ``v`` of that millionth.
+it), ``off`` (stands all day). The plant's hot-water tank refills through the wood tank's
+coil where the install has one; ``--no-coil`` plays it without, as the first runs were. ``rule@v`` solves on draw ``v`` of that millionth.
 """
 import argparse, collections, dataclasses, json, math, os, sys, warnings
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
@@ -38,18 +40,18 @@ O.HeatPumpOptimizer._comfort_terms_batch = noted
 MEMO = {}
 
 
-def solved(p, cfg, name, i, kw):
+def solved(p, cfg, name, i, kw, flow_of=None):
     """One solve; the rules of a pair start from the same state, so the first is made once."""
-    key = (name, i, repr(kw["initial_state"]))
+    key = (name, i, repr(kw["initial_state"]), repr(getattr(flow_of, "__self__", None)))
     if key not in MEMO:
         if len(MEMO) > 60: MEMO.clear()
-        opt = O.HeatPumpOptimizer(TM.ThermalModel(p), cfg); r = opt.optimize(inputs=solve_inputs(**kw)); MEMO[key] = (opt, r, SEEN[0])
+        opt = O.HeatPumpOptimizer(TM.ThermalModel(p), cfg); r = opt.optimize(inputs=dataclasses.replace(solve_inputs(**kw), flow_of=flow_of)); MEMO[key] = (opt, r, SEEN[0])
     return MEMO[key]
 
 
 class Plant:
     """Stores of two nodes, a valve, one or two rooms, a slab. Parameters up to 15 % off the planner's."""
-    def __init__(s, c, p, four_way, real_emitters, seed, tank):
+    def __init__(s, c, p, four_way, real_emitters, seed, tank, coil=True):
         r = np.random.default_rng(seed); j = lambda x: float(x) * (1 + r.uniform(-0.15, 0.15))
         s.p, s.four, s.two = p, four_way, bool(p.two_zone_enabled); n = s.n = 2 if s.two else 1
         s.wood_on = bool(c.get("wood_furnace_enabled") or p.wood_tank_configured); s.combi = bool(p.combi_tank_active)
@@ -65,6 +67,7 @@ class Plant:
         s.c = [v * 1.163e-3 / 2 for v in vol]; s.S = [[tank, tank - 5.0] for _ in vol]
         s.T, s.slab, s.dhw = [21.0] * n, 22.0, 50.0
         s.c_dhw = max(p.dhw_tank_volume, 50.0) * 1.163e-3; s.area = float(c.get("window_area", 18.0)); s.missed = 0.0; s.top_max = float(p.buffer_max_temp)
+        s.coil = min(1.0, j(TM.DHW_WOOD_COIL_EFFECTIVENESS)) if coil and p.dhw_coil_active else 0.0   # drawn last: the other parameters stay as they were
     def cop(s, out, t): return float(np.clip(3.4 + 0.05 * out - 0.03 * (t - 40), 1.6, 5.5))
     def step(s, on, q_el, q_dhw, out, so, hour, set_t, dt):
         """One minute. set_t: the valve's indoor target."""
@@ -93,7 +96,11 @@ class Plant:
         if s.combi and draw:
             t = max(x[0] for x in s.S); s.missed += dt * (t < 45.0); i = int(np.argmax([x[0] for x in s.S])); s.S[i][1] -= draw * dt / s.c[i]
         elif s.has_dhw:
-            s.missed += dt * bool(draw and s.dhw < 43.0); s.dhw += (q_dhw * s.cop(out, s.dhw) - draw - 0.002 * (s.dhw - 20)) * dt / s.c_dhw
+            s.missed += dt * bool(draw and s.dhw < 43.0)
+            if s.coil and draw:                                       # mains water at 10 warmed on its way through the wood tank
+                w = s.S[-1]; got = draw * min(1.0, s.coil * max(0.0, sum(w) / 2 - 10.0) / 45.0)
+                w[0] -= got / 2 * dt / s.c[-1]; w[1] -= got / 2 * dt / s.c[-1]; draw -= got
+            s.dhw += (q_dhw * s.cop(out, s.dhw) - draw - 0.002 * (s.dhw - 20)) * dt / s.c_dhw
         for x, c in zip(s.S, s.c):
             x[0] -= 0.0015 * (x[0] - 18) * dt / c; x[1] -= 0.0015 * (x[1] - 18) * dt / c
             if x[1] > x[0]: x[0] = x[1] = sum(x) / 2
@@ -114,16 +121,15 @@ def measured(s, out):
                            wood_tank_temperature=float(np.mean(s.S[1])) if len(s.S) > 1 else None)
 
 
-def measured(s, out):
-    b = float(np.mean(s.S[0]))
-    return TM.ThermalState(room_temperature=float(np.mean(s.T)), slab_temperature=s.slab, outdoor_temperature=float(out), dhw_temperature=s.S[0][0] if s.combi else s.dhw,
-                           dhw_hours_since_legionella=20.0, upper_floor_temperature=s.T[0], lower_floor_temperature=s.T[-1], buffer_tank_temperature=b,
-                           wood_tank_temperature=float(np.mean(s.S[1])) if len(s.S) > 1 else None)
-
-
 class Stopper:
     """One rule's stop, on the product's ``tank_stop`` or a planted form of it."""
     def __init__(s, rule): s.rule, s.stop, s.held, s.since = rule, PS.TankStop(), False, 99
+    def told(s, p, plant):
+        """``SolveInputs.flow_of`` as the product hands it over: only its own rule tells the plan."""
+        if s.rule != "stop": return None
+        zones = ("upper_temp_trajectory", "lower_temp_trajectory") if plant.two else ("room_temp_trajectory",)
+        fired = PS.PlannedStop.fired_track(p) if plant.wood_on else None
+        return PS.PlannedStop(s.stop, zones, fired, -math.inf, plant.top_max).flow
     def holds(s, plant, out, lo, hi, hour_goal, goal, now):
         if s.rule in ("today", "null"): return False
         if s.rule == "off": return out >= 0
@@ -137,20 +143,20 @@ class Stopper:
         s.stop = PS.tank_stop(house, s.stop, now); return s.stop.holds
 
 
-def play(name, w, rule, four_way, real_em, seed, tank, extra=(), hours=24, step_h=STEP_H, exercise=True):
+def play(name, w, rule, four_way, real_em, seed, tank, extra=(), hours=24, step_h=STEP_H, exercise=True, coil=True):
     c = dict(w["config"], **dict(extra)); p = TM.ThermalParameters.from_config(c); n = int(hours / DT)
     cfg = dataclasses.replace(O.OptimizationConfig.from_mapping(c), horizon_hours=24, time_step_minutes=15); size = n + 96
     if not exercise: PS.STAND_MAX_S = math.inf
     wx = [np.resize(np.asarray(x, float)[:96], size) for x in weather(w["climate"], START)]; px = np.resize(np.asarray(prices(w["price"], START), float)[:96], size)
     full = rule; rule, _, v = rule.partition("@"); v = 7 if rule == "null" else int(v or 0)
     asked = px * (1 + 1e-6 * np.random.default_rng(v).uniform(-1, 1, size)) if v else px; name = (name, v, step_h)
-    s = Plant(c, p, four_way, real_em, seed, tank); held0 = s.held(); starts, still, trace, bill, hp, was = 0, 0.0, [], 0.0, 0, False
+    s = Plant(c, p, four_way, real_em, seed, tank, coil); held0 = s.held(); starts, still, trace, bill, hp, was = 0, 0.0, [], 0.0, 0, False
     on, set_t, peak, under, cold, first, stopper, stand, longest = True, p.mixing_valve_target or p.comfort_ceiling, 0.0, 0.0, 0.0, None, Stopper(rule), 0, 0
     for i in range(n):
         k = i % int(step_h / DT); now = START + timedelta(minutes=15 * i)
         if k == 0:
             f = [x[i:i + 96] for x in wx]; kw = dict(initial_state=measured(s, wx[0][i]), prices=asked[i:i + 96], outdoor_temps=f[0], wind_speeds=f[1], precipitation=f[2], solar_radiation=f[3], start_time=now)
-            opt, r, h = solved(p, cfg, name, i, kw)
+            opt, r, h = solved(p, cfg, name, i, kw, stopper.told(p, s))
             if first is None: first = (opt, [np.resize(np.asarray(x, float), n) for x in h[:4]])
             sp = np.array(r.power_schedule); hw = np.array(r.dhw_power_schedule) if len(r.dhw_power_schedule or ()) else np.zeros(96)
             heats, curve = channel_heating_steps(list(sp), list(hw)), np.array(r.displace_schedule)
@@ -191,7 +197,7 @@ def run(a):
     with open(a.out, "w") as out:
         for q, row, w, tank, four in todo[k::n]:
             for rule in rules:
-                try: got = play(row, w, rule, four, (q + four) % 2 == 0 and not a.plan_emitters, 1 + four, tank, extra, a.hours, a.step, not a.no_exercise)
+                try: got = play(row, w, rule, four, (q + four) % 2 == 0 and not a.plan_emitters, 1 + four, tank, extra, a.hours, a.step, not a.no_exercise, not a.no_coil)
                 except Exception as e: got = dict(rule=rule, four=four, tank=tank, error=f"{type(e).__name__}: {e}"[:200])
                 out.write(json.dumps(dict(row=row, climate=w["climate"], **got)) + "\n"); out.flush()
 
@@ -216,7 +222,7 @@ def verdict(a, b):
 
 def judge(files):
     pairs, errors = read(files); print("errors", len(errors), errors[:1])
-    for rule in ("null", "stop", "early", "first", "off"):
+    for rule in ("null", "stop", "part1", "early", "first", "off"):
         got = {k: verdict(v["today"], v[rule]) for k, v in pairs.items() if rule in v and "today" in v}
         if not got: continue
         c = collections.Counter(w for w, _g, _h in got.values()); c.update(h for _w, _g, hard in got.values() for h in hard)
@@ -237,6 +243,6 @@ if __name__ == "__main__":
     for x in ("rows", "part", "out"): q.add_argument(x)
     q.add_argument("--rules", default="today,stop"); q.add_argument("--tanks", default="50,65"); q.add_argument("--every", type=int, default=1); q.add_argument("--row", default="")
     q.add_argument("--dmin", type=float); q.add_argument("--fire", action="store_true"); q.add_argument("--only"); q.add_argument("--hours", type=int, default=24)
-    q.add_argument("--step", type=float, default=STEP_H); q.add_argument("--no-exercise", action="store_true"); q.add_argument("--plan-emitters", action="store_true")
+    q.add_argument("--step", type=float, default=STEP_H); q.add_argument("--no-exercise", action="store_true"); q.add_argument("--no-coil", action="store_true"); q.add_argument("--plan-emitters", action="store_true")
     for x in ("judge", "list"): sub.add_parser(x).add_argument("files", nargs="+")
     A = P.parse_args(); run(A) if A.do == "play" else judge(A.files) if A.do == "judge" else listed(A.files)

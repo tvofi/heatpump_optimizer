@@ -7799,4 +7799,41 @@ _ts_answers = [_ca_run(_ts_asked(*a, **k)) for a, k in ((("off",), {}), (("off",
 R.check("a learner of the room is refused while the pump stands, ahead of an open window, so the window detector is not fed; null control: with it running, or no proven tank, it is not",
         _ts_answers == ["space_pump_still", "space_pump_still", "ventilation", None, None], f"{_ts_answers}")
 
+R.section("R12-OWNER-CIRCULATION-PLANNING: the solve is handed the tank stop where the pump may be held")
+
+
+def _tp_stop(coord, now=_TS_T0):
+    got = _ts_cm._planned_flow_of(coord, now)
+    return None if got is None else got.__self__
+
+
+def _tp_of(name, before=lambda c: None, **kw):
+    coord = _ts_coord(f"told_{name}", **kw)[1]
+    before(coord)
+    _ca_run(_ts_pass(coord))
+    return _tp_stop(coord)
+
+
+_tp_same = {k: _tp_of(f"same_{i}", **v) for i, (k, v) in enumerate(_TS_SAME.items())
+            if k in ("volume not entered", "no throttling valve", "95 L", "combi store", "comfort mode", "boost mode", "space boost", "fault held",
+                     "source under manual control", "fire, no tank thermometer")}
+_tp_plain = _tp_of("plain")
+_tp_two = _tp_of("two", two_zone_mode="on", lower_floor_temp_entity="sensor.lower", states={"sensor.lower": FakeState("23.5", unit="°C")})
+R.check("behind a proven tank the solve is told the stop: the zones that are read, no store without a fire, the buffer's ceiling",
+        _tp_plain is not None and (_tp_plain.zones, _tp_plain.fired, _tp_plain.ceiling_c) == (("room_temp_trajectory",), None, 70.0)
+        and _tp_two is not None and _tp_two.zones == ("upper_temp_trajectory", "lower_temp_trajectory"), f"{_tp_plain} {_tp_two}")
+_tp_same |= {"no pump": _tp_of("nopump", space_circulation_pump_entity=None), "outdoor lost": _tp_of("lost", states={"sensor.outdoor": FakeState("unavailable")}),
+             "rooms lost": _tp_of("rooms", states={"sensor.indoor": FakeState("unavailable")})}
+R.check("null control: a solve in every row that stays as today is told nothing", set(_tp_same.values()) == {None}, f"{_tp_same}")
+_tp_fire = _tp_of("fire", wood_furnace_enabled=True, buffer_tank_temp_entity="sensor.buffer", states={"sensor.buffer": FakeState("66", unit="°C")})
+_tp_wood = _tp_of("wood", wood_furnace_enabled=True, two_zone_mode="on", topology_layout="two_tank_4way", wood_tank_top_entity="sensor.w",
+                  states={"sensor.w": FakeState("60", unit="°C")})
+R.check("a fire's store is read on the plan's own track of it; one whose thermometer is lost tells no plan",
+        (_tp_fire and _tp_fire.fired, _tp_wood and _tp_wood.fired) == ("buffer_temp_trajectory", "wood_temp_trajectory")
+        and _tp_of("fire_lost", wood_furnace_enabled=True) is None, f"{_tp_fire} {_tp_wood}")
+_tp_held = _ts_coord("told_held")[1]
+_ca_run(_ts_pass(_tp_held))
+R.check("a stop that holds now is where the plan's own begins", _tp_stop(_tp_held).was == _ts_circ._standing(_tp_held.entry).tank
+        and _tp_stop(_tp_held).was.holds)
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

@@ -3289,6 +3289,8 @@ class _Horizon:
     branch_descents: bool = False
     #: The space plan a cap repair's round starts the serving arm alone from (``_shipped_arm``).
     serve_from: np.ndarray | None = None
+    #: Where the space pump will stand behind its tank (``WeatherSeries.space_flow``).
+    space_flow: np.ndarray | None = None
 
     @property
     def timestamps(self) -> list[datetime]:
@@ -3386,6 +3388,9 @@ class SolveInputs:
     #: start, in the start term and in the published count alike.
     compressor_running: bool = False
     approach: runs.Approach | None = None  # a run's learned first steps, read as received draw
+    #: ``WeatherSeries.space_flow`` of a plan, from its horizon and its solved result, ``None``
+    #: where the pump stands at no step (``pump_schedule.PlannedStop.flow``); ``None`` where it never does.
+    flow_of: Callable[[_Horizon, OptimizationResult], np.ndarray | None] | None = None
 
 
 def _horizon_weather(series: ForecastSeries, n_steps: int) -> WeatherSeries:
@@ -4743,16 +4748,20 @@ class HeatPumpOptimizer:
         # Per-step valve target schedule, set by the hold-candidate pass below
         # and read by every solve and re-simulation through the closure.
         valve_targets: np.ndarray | None = None
+        space_flow: np.ndarray | None = None  # set once, from the solved plan's own rooms
 
         # Solve, then check the solved trajectory against the hard safety lines,
         # release any forced-off pin that would breach one, and solve again.
         # The comfort and tank floors are *soft* penalties in the objective, so
         # clamping a step off does not actually protect the house or tank — only
         # re-solving with the offending pin freed does.
+        horizon: _Horizon
+
         def _solve(
             extra_starts: tuple[np.ndarray, ...] | None = None, branch: bool = False,
             serve_from: np.ndarray | None = None,
         ) -> OptimizationResult:
+            nonlocal horizon
             horizon = _Horizon(
                 initial_state=initial_state,
                 prices=prices,
@@ -4797,6 +4806,7 @@ class HeatPumpOptimizer:
                 compressor_running=inputs.compressor_running,
                 branch_descents=branch,
                 serve_from=serve_from,
+                space_flow=space_flow,
             )
             if dhw_enabled:
                 return self._optimize_with_dhw(horizon, planner)
@@ -4872,6 +4882,14 @@ class HeatPumpOptimizer:
                             _SAFETY_REPAIR_ROUNDS,
                         )
                     result = _solve()
+
+        # The water stands while the rooms are warm: the first plan's rooms say when, and the
+        # house is planned once more with it. A hand-pinned day keeps the plan its pins made.
+        if inputs.flow_of is not None and space_pins is None and dhw_pins is None:
+            space_flow = inputs.flow_of(horizon, result)
+            if space_flow is not None:
+                weather = replace(weather, space_flow=space_flow)
+                result = _solve((np.asarray(result.power_schedule, dtype=float),))
 
         # --- The hold candidate: can a commanded valve wait for the peak? ---
         #
