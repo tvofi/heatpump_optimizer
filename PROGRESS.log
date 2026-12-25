@@ -1,3 +1,4 @@
 1798210676 INIT r12-ciproxy-d1m-finite
 1798210685 HB alive
 1798210821 HB waits for done-ciproxy-d1m-finite
+1798210961 CKPT RESULT.md published and read back snapshot 70ca50a03f1e
