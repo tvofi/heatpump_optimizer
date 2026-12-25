@@ -121,12 +121,18 @@ def _slug(label: str, taken: set[str]) -> str:
 
 
 def _comfort(answer: ZoneAnswer, before: ZoneGroupSpec | None, config: Mapping[str, Any]) -> dict[str, Any]:
-    """A zone's four comfort temperatures: the house's own band, moved to its target."""
+    """A zone's four comfort temperatures: the house's own band, moved to its target.
+
+    A zone without an emitter keeps the house's own highest temperature. Its
+    neighbours warm it whatever its target, so a lower one has the plan let the
+    heated rooms go cold to cool it.
+    """
     day = answer.day_c
     night = day if answer.night_c is None else answer.night_c
     if day is None or night is None:
         return dict.fromkeys(("comfort_day_c", "comfort_night_c", "comfort_min_c", "comfort_max_c"))
-    if before is not None and (before.comfort_day_c, before.comfort_night_c) == (day, night):
+    heated = answer.emitter != EMITTER_NONE
+    if before is not None and (before.comfort_day_c, before.comfort_night_c, before.emitter_share > 0.0) == (day, night, heated):
         return {}
 
     def house(key: str, default: float) -> float:
@@ -134,12 +140,13 @@ def _comfort(answer: ZoneAnswer, before: ZoneGroupSpec | None, config: Mapping[s
         return default if value is None else value
 
     below = house(CONF_COMFORT_TEMP_NIGHT, DEFAULT_COMFORT_TEMP_NIGHT) - house(CONF_MIN_TEMP, DEFAULT_MIN_TEMP)
-    above = house(CONF_MAX_TEMP, DEFAULT_MAX_TEMP) - house(CONF_COMFORT_TEMP_DAY, DEFAULT_COMFORT_TEMP_DAY)
+    top = house(CONF_MAX_TEMP, DEFAULT_MAX_TEMP)
+    above = top - house(CONF_COMFORT_TEMP_DAY, DEFAULT_COMFORT_TEMP_DAY)
     return {
         "comfort_day_c": day,
         "comfort_night_c": night,
         "comfort_min_c": min(day, night) - max(0.0, below),
-        "comfort_max_c": max(day, night) + max(0.0, above),
+        "comfort_max_c": max(day, night) + max(0.0, above) if heated else max(day, night, top),
     }
 
 
