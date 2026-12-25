@@ -9255,12 +9255,12 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "review",
+    "stage": "in-progress",
     "branch": "handoff/r12-fix-nzone-config-flow",
     "commit": "f756df06684dc4f863a6d11abd25bf814259e587",
     "last_step": null,
     "next_step": "fixer queued as q12 job fix-nzone-config-flow on a trial merge of ea9f52cb with 18316ac1; lands after batch D",
-    "note": "revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room)"
+    "note": "Fix review blocked at f756df06 (stale-layout, ncf-1 to ncf-3; verdict cbbd6936); second fixer round queued on batch D 8846b940. revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room)"
    }
   },
   {
