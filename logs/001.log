@@ -1,0 +1,400 @@
+-- the card-version banner vs what a stamp writes (D5-s1-03)
+  ok   the bundled card carries a version (anchor)
+  ok   every simulated stamp rewrites the card version (share == 1.0)
+  ok   the banner section still shows an example version (anchor)
+  ok   the doc no longer says the banner lags the integration version
+  ok   re-inserting the pre-fix banner claim fires the scan (null control)
+
+-- the curve-bias learner against a weekly bound (D6-s2-03)
+  ok   one cycle folds a full residual into the bias
+  ok   a settled fold tracks a changed residual by more than 0.5 K per cycle
+  ok   no reader doc bounds the curve-bias learner by a weekly amount
+  ok   the corpus still documents the heat-curve correction (anchor)
+  ok   re-adding the weekly bound fires the scan (null control)
+
+-- README's currency fallback claim vs resolve_currency (D6-s1-81)
+  ok   a configured instance currency is returned as-is
+  ok   with nothing readable the code falls back to SEK
+  ok   README no longer claims SEK for an unconfigured instance
+  ok   README still documents the instance currency (anchor)
+  ok   restoring the base's wrapped claim fires the scan (null control)
+
+-- service paragraphs vs the registered schemas (I5)
+  ok   the registry and the Services paragraphs are both there (anchor)
+  ok   every service paragraph that lists or counts fields matches its schema
+  ok   removing a listed field from a paragraph fires the comparison (null control)
+
+-- entity prose vs the constructed entity set (I5)
+  ok   the census constructs entities (anchor)
+  ok   the corpus states an entity count (anchor)
+  ok   every '<N> entities' in the corpus equals the constructed total
+  ok   README states per-platform totals (anchor)
+  ok   every README '### <platform> (N total)' equals that platform's count
+  ok   README lists an enum entity's states (anchor)
+  ok   every README row that lists an enum entity's states lists all of them
+  ok   README keeps its 'Disabled by default:' list (anchor)
+  ok   every entity a no-hot-water install disables is documented as disabled
+
+-- backticked private names in the card resolve (I5)
+  ok   the card's comments cite private names (anchor)
+  ok   every backticked private name in the card names something that exists
+
+-- translated text writes units as the selectors do (I5)
+  ok   the catalogs carry text (anchor)
+  ok   no translated string writes '<n> C' or 'm2' for °C / m²
+
+-- option fields the docs name are fields the forms show (I5)
+  ok   the options flow keeps its init menu and the submenus under it (anchor)
+  ok   the docs tabulate options-page fields (anchor)
+  ok   every options field the docs name is a label the forms render
+
+-- a field the docs place on an options page is on that page (I5, D6-s1-02)
+  ok   the options forms have titled pages and labelled fields (anchor)
+  ok   the corpus places options fields on pages (anchor)
+  ok   every field the corpus places on an options page is rendered there
+  ok   the census fires on a field placed on a page that does not render it (null control)
+
+-- docs name the labels the Add integration picker and menus show (D5-s1-01)
+  ok   the picker name and the menu buttons exist (anchor)
+  ok   every 'Add integration' name and menu-button label in the docs is what the UI shows
+  ok   a drifted picker name and a suffixed button label are both refused (null control)
+
+-- the console-banner sample carries no version a stamp would falsify (D5-s2-01)
+  ok   the sample banner is in the doc (anchor)
+  ok   the sample shows the placeholder, not a literal version
+  ok   a literal version planted in the sample is refused (null control)
+
+-- service counts stated in __init__.py and services.py are the registry's (D5-s3-51)
+  ok   the registration path registers services (anchor)
+  ok   no comment or docstring states a whole-registry count that differs from it
+  ok   a stated count that differs from the registry is read (null control)
+  ok   a subset count below ten is not read as the registry (null control)
+
+-- declared <img> sizes equal the PNG headers on every published page (#2298)
+  ok   the product page is one of the pages read (anchor)
+  ok   at least one sized <img> was compared (anchor)
+  ok   every declared width and height equals the PNG header
+  ok   a wrong declared height is refused and a right one passes (null control)
+
+-- doc wiring: paths, target markers and mermaid blocks (R10-ARCH-DOCS-FIRST)
+  ok   docs/architecture.md, README.md and dev/README.md exist (anchor)
+  ok   the marked documents draw mermaid blocks (anchor)
+  ok   every path resolves or is marked, every marker names a roster group, every block is well formed
+       (7 mermaid block(s), 0 marker(s), 0 note(s))
+  ok   the clean fixture yields no finding and no note (null control)
+  ok   red fixture: a renamed path is a finding
+  ok   red fixture: a marker naming no roster group is a finding
+  ok   red fixture: a malformed marker is a finding
+  ok   red fixture: a bare node id used once is a finding
+  ok   red fixture: a block of an unknown diagram type is a finding
+  ok   red fixture: a hex fill is a finding
+  ok   red fixture: an init directive is a finding
+  ok   red fixture: an undeclared sequence participant is a finding
+  ok   state tolerance: a marker naming a done group, and an absent retired-by path, yield only notes
+  ok   no marker: no roster is read, and none needs to exist (null control, N1)
+  ok   a marker with no roster file to resolve it is a finding
+  ok   red fixture: a user-doc marker beside a missing path leaves the path a finding, and adds no due note
+  ok   null control: the same unit with a bare wiring marker excuses the path
+
+-- doc wiring: every instrument, job, kind, symbol and diagram node the two pages name (R10-ARCH-DOCS-WIRING)
+  ok   every class of named element is read on these pages (anchor)
+  ok   every named element resolves in the artifact that defines it, or a marker covers it
+  ok   the clean fixture resolves every class and leaves only the marked kind pending (null control)
+  ok   red fixture: a renamed script is a finding
+  ok   red fixture: a renamed subcommand is a finding
+  ok   red fixture: a removed flag in a diagram node is a finding
+  ok   red fixture: a renamed workflow in a diagram node is a finding
+  ok   red fixture: a removed workflow job in a diagram node is a finding
+  ok   red fixture: a check name's matrix value is a finding
+  ok   red fixture: a removed class is a finding
+  ok   red fixture: a removed method in a diagram node is a finding
+  ok   red fixture: a removed module in a module list is a finding
+  ok   red fixture: a removed service on an edge is a finding
+  ok   red fixture: a removed ledger kind in a list is a finding
+  ok   red fixture: a removed ledger kind in a diagram note is a finding
+  ok   a marked element that does not resolve is pending, not a finding (null control)
+
+-- target-marker resolver: every marker with its group's roster stage (R10-ARCH-DOCS-WIRING item 2)
+  ok   the resolver reads every marker in the wiring documents and the user pages, README.md once (anchor)
+       (0 of 0 wiring marker(s) name only done groups: python3 tests/doc_claims.py --markers lists them; 0 user-doc marker(s): --markers --user)
+  ok   every marker sits on a page of its scope and names a roster group
+  ok   no wiring marker names only done groups: each is resolved into a statement of the tree (#2395)
+  ok   null control: a README with one wiring and one wrapped marker gives one row of each scope
+  ok   red fixture: a bare marker in docs/setup.md is misplaced
+  ok   red fixture: a wrapped marker in docs/architecture.md is misplaced
+  ok   null control: a marker naming a not-started group is listed and not due; a quoted one is not a marker
+  ok   red fixture: a marker naming a done group is due
+  ok   red fixture: a due wiring marker is refused, and a not-yet-due one is not (null control)
+  ok   a due user-doc marker is left to its own resolver (null control)
+  ok   a marker naming a done and a not-started group is not due until both land
+
+-- the machinery figure: every arrow runs from its actor, with the code that performs it (#2395)
+  ok   every arrow is cited, every citation holds in the tree, and the figure has one entry
+  ok   the clean fixture yields no finding (null control)
+  ok   a store no arrow reaches is not an entry: the clean fixture with one yields no finding (null control)
+  ok   red fixture: one arrow reversed is a finding
+  ok   red fixture: an arrow reversed together with its row is a finding
+  ok   red fixture: a row citing a file its node names only below the first line is a finding
+  ok   red fixture: a node grouping two scripts is a finding
+  ok   red fixture: a script node that names no script is a finding
+  ok   red fixture: a row citing a file whose name is only a part of its node's script name is a finding
+  ok   red fixture: a single entry that is a script, not a seat is a finding
+  ok   red fixture: a store drawn as the actor (is read by) is a finding
+  ok   red fixture: a verb that is not runs or writes is a finding
+  ok   red fixture: writes ending at an actor is a finding
+  ok   red fixture: an unlabelled arrow is a finding
+  ok   red fixture: a dashed arrow is a finding
+  ok   red fixture: a row with no arrow is a finding
+  ok   red fixture: a cited line the code no longer holds is a finding
+  ok   red fixture: a cited file that is not tracked is a finding
+  ok   red fixture: an actor nothing starts, a second entry is a finding
+  ok   red fixture: two nodes of one name is a finding
+  ok   red fixture: a table whose rows cite nothing is a finding
+  ok   red fixture: no figure is a finding
+  ok   red fixture: no section is a finding
+  ok   reversing any one arrow of the page's figure is a finding (anchor: the figure has arrows)
+
+-- P40: the committed card page figures are the pages tests/card_browser.mjs recorded
+  ok   pages.json records the tile and every page in both themes (anchor)
+  ok   every committed page figure is recorded at its own size, and each theme pair is one page
+  ok   null control: a record matching its files is clean
+  ok   red fixture: a figure regenerated without its record is a finding
+  ok   red fixture: a figure with no record is a finding
+  ok   red fixture: a record with no figure is a finding
+  ok   red fixture: a theme pair of two pages is a finding
+
+-- Buy Me a Coffee button in its three places (owner, 2026-10-22)
+  ok   README top, the product page footer and every built page's footer link the button, from in-tree tokens
+  ok   red case: the button removed from README.md is a finding there
+  ok   red case: the button removed from docs/index.html is a finding there
+  ok   red case: the button removed from architecture.html is a finding there
+  ok   red case: an SVG colour that is not the docs.css token is a finding
+
+-- README.md in the Home Assistant Marketplace: relative targets and mermaid figures (R10-README-GRAPHICS)
+  ok   README.md has no bare-relative target and each mermaid block has its current figure above a closed <details>
+  ok   the built readme page resolves every <picture> srcset and src to its docs/-relative image, none left ./-prefixed
+  ok   README.md draws mermaid blocks and the manifest lists as many figures (anchor)
+  ok   the predicate blanks what js-xss blanks and keeps what it keeps (anchor)
+  ok   red case: a one-character edit of a mermaid block is a finding
+  ok   red case: a ./ prefix removed from an image is a finding
+  ok   red case: a ./ prefix removed from a link is a finding
+  ok   red case: a bare <img src> is a finding
+  ok   red case: a bare <source srcset> is a finding
+  ok   red case: a bare reference-style definition is a finding
+  ok   red case: the figure deleted is a finding
+  ok   red case: a light-only figure (no dark <source>) is a finding
+  ok   red case: a dark <source> pointing at the light PNG is a finding
+  ok   red case: the how-it-works figure light-only (no dark <source>) is a finding
+  ok   red case: the how-it-works dark PNG missing is a finding
+  ok   red case: a bare-relative dark srcset is a finding
+  ok   red case: a manifest figure with no dark variant is a finding
+  ok   red case: a dark PNG that is not the recorded one is a finding
+  ok   red case: a dark PNG that is missing is a finding
+  ok   red case: an open <details> is a finding
+  ok   red case: a PNG that is not the recorded one is a finding
+  ok   red case: a PNG that is missing is a finding
+  ok   red case: a manifest entry with no block is a finding
+  ok   red case: no manifest is a finding
+  ok   regenerating the manifest after the planted block edit is green again (the repair path)
+
+-- every user-facing surface has its home in the user docs, default included (R10-USER-DOCS-FINAL)
+  ok   every surface class enumerates from the tree (anchor)
+  ok   every _Suggested option enumerates its fallback as its default, never <computed> (anchor: one exists)
+  ok   every surface has its home, or a reasoned exemption that still names one
+       (649 surface(s), 648 homed, 1 exempt: python3 tests/doc_claims.py --surfaces lists them)
+  ok   red fixture: a service planted in services.yaml with no home is the one finding
+  ok   red fixture: a Default cell that disagrees with the shipped default (away_dhw_min_temperature) is a finding
+  ok   red fixture: an exemption naming a surface no longer enumerated is a finding
+  ok   red fixture: a one-word exemption reason is a finding
+  ok   null control: the delta of a surface list against itself is three empty sections
+  ok   red fixture: a changed default is exactly one CHANGED line, nothing LANDED or REMOVED
+  ok   red fixture: an added key is LANDED and a dropped key is REMOVED
+
+-- the power-feedback loop's figures and controller facts (R10-WATER-SETPOINT-FEEDBACK Carry 8)
+  ok   configuration.md still has '- **Power feedback (' (anchor)
+  ok   configuration.md still has '- The integration that exposes the controller must poll' (anchor)
+  ok   configuration.md still has 'A controller that starts heating only once' (anchor)
+  ok   the loop's start hold is the constant's: 'first 5 minutes of a run'
+  ok   the loop's rate is the constant's: '0.2 K per minute'
+  ok   the loop's window is the constant's: 'averaged over 3 minutes'
+  ok   the loop's deadband is the constant's: 'within 10 % of the planned level'
+  ok   the loop's lower bound is the constant's: 'no lower than 0.3 K below the inlet'
+  ok   the polling precondition cites the contributor's answers
+  ok   the polling precondition states 600 s, restart
+  ok   the start condition cites the contributor's answers
+  ok   the start condition states 10107, 0.5 K
+  ok   the loop's preconditions cites the contributor's answers
+  ok   the loop's preconditions states 10104, 10103, 0.5 K
+  ok   no start condition is stated as a 2 K Luxtronik default
+  ok   pump_arbiter still comments FEEDBACK_DOWN_K (anchor)
+  ok   the assumed minimum hysteresis behind FEEDBACK_DOWN_K cites the contributor's answers
+  ok   the inferred clamp bounds (_clamp_cut) cite the contributor's answers and name both inputs
+
+-- Late user-docs delta: corrected sentences match the code that decides them
+  ok   docs/configuration.md cycle: the sentence states what the code decides
+  ok   the cycle check refuses the pre-fix sentence (null control)
+  ok   docs/configuration.md wood: the sentence states what the code decides
+  ok   the wood check refuses the pre-fix sentence (null control)
+  ok   docs/configuration.md bias: the sentence states what the code decides
+  ok   the bias check refuses the pre-fix sentence (null control)
+  ok   docs/configuration.md split: the sentence states what the code decides
+  ok   the split check refuses the pre-fix sentence (null control)
+  ok   docs/configuration.md fee: the sentence states what the code decides
+  ok   the fee check refuses the pre-fix sentence (null control)
+  ok   docs/configuration.md switch_price: the sentence states what the code decides
+  ok   the switch_price check refuses the pre-fix sentence (null control)
+  ok   docs/setup.md wood tank bottom sensor: one-probe readings as the code decides
+  ok   docs/setup.md and docs/configuration.md no longer say both wood probes are needed
+
+-- flow help text vs the code it describes (R10-CONFIG-FLOW-TEXT-VERIFY)
+  ok   every quoted figure in the flow help (19 pins) is its constant's value
+  ok   null: a pump-duty text quoting 60 minutes for the 90-minute lease is found
+  ok   the arbiter's written slots are derived (anchor: mode, both set-points)
+  ok   no flow help says a slot the arbiter writes is never written, unless it names Control
+  ok   null: the other group's sentence is found once it is not exempted
+  ok   null: the pre-fix space set-point unit sentence is found
+
+-- reader text against the code that produces it (R10-DOCS-STRINGS-RESIDUE carries 5 to 13)
+  ok   no reader doc or string file keeps a corrected sentence's old wording
+  ok   solve_bands lowers min_temp by OPEN_WINDOW_RELAX_C and leaves target_temp
+  ok   solve_bands never takes min_temp below ECONOMY_ABSOLUTE_FLOOR
+  ok   configuration.md's open-window row says the coldest accepted temperature drops by 1 °C, never below 15 °C
+  ok   the open-window option text says by 1 °C, never below 15 °C
+  ok   EntryConfig.fuse_kw answers None at main fuse 0, and a capacity at 16 A (control)
+  ok   configuration.md's main-fuse row says the headroom sensor follows the capacity-tariff peak
+  ok   the main-fuse option text says the headroom sensor follows the capacity-tariff peak
+  ok   the coordinator replaces production[0] alone, capped at peak_kw (anchor)
+  ok   configuration.md says only the current step is replaced, capped at the installed capacity
+  ok   the PV sensor option text says only the current step is replaced, capped at the installed capacity
+  ok   a chosen entry title names the device, and an empty one falls to the default (anchor)
+  ok   setup.md says display names use this entry's title (default 'Heat Pump Optimizer')
+  ok   configuration.md says display names use this entry's title (default 'Heat Pump Optimizer')
+  ok   the name option text says display names use this entry's title (default 'Heat Pump Optimizer')
+  ok   the English device name is the default title
+  ok   the da name option text gives the device name that language shows
+  ok   the de name option text gives the device name that language shows
+  ok   the en name option text gives the device name that language shows
+  ok   the fi name option text gives the device name that language shows
+  ok   the nb name option text gives the device name that language shows
+  ok   the sv name option text gives the device name that language shows
+  ok   observe_spot_and_settle_savings prices the settlement at spot + fee_per_kwh (anchor)
+  ok   dashboard-card.md says both sides are priced at spot plus the per-kWh grid fee
+  ok   _ADVISOR_DUTY_FRACTION is a fraction the page can name
+  ok   dashboard-card.md names the measured mean power, else the configured maximum's fraction
+  ok   dashboard-card.md's Health picture waits for the first month with a booked saving
+  ok   strings.json: every options-menu entry names its page by the page's title (38 pairs)
+  ok   en.json: every options-menu entry names its page by the page's title (38 pairs)
+  ok   de.json: every options-menu entry names its page by the page's title (38 pairs)
+  ok   sv.json: every options-menu entry names its page by the page's title (38 pairs)
+  ok   Carry 5: the old wording, put back, is refused (null control)
+  ok   Carry 6: the old wording, put back, is refused (null control)
+  ok   Carry 7: the old wording, put back, is refused (null control)
+  ok   Carry 8: the old wording, put back, is refused (null control)
+  ok   Carry 9: the old wording, put back, is refused (null control)
+  ok   Carry 10: the old wording, put back, is refused (null control)
+  ok   Carry 11: the old wording, put back, is refused (null control)
+  ok   a de grid page titled apart from its menu entry is refused (null control)
+
+-- R11-D12-WOOD-MIX-PROBE-TEXT: the wood mix's buffer-probe role is named at setup
+  ok   R11-D12-WOOD-MIX-PROBE-TEXT: the buffer-probe and valve-outlet descriptions name the buffer probe as the wood mix's cold side off the two-tank model, in strings.json and every shipped catalogue
+
+-- the user pages describe the integration as it is, with no change history (R10-USER-DOCS-FINAL)
+  ok   the seven user pages are there (anchor)
+  ok   no user page carries a history phrase outside a reasoned exemption
+  ok   red fixture: 'This mode is new in v9.' is exactly one finding
+  ok   red fixture: 'The card previously showed the price.' is exactly one finding
+  ok   red fixture: 'Earlier versions sized the dialog from a guess.' is exactly one finding
+  ok   red fixture: 'Older releases kept the slab warm.' is exactly one finding
+  ok   red fixture: 'It reads both ids, for integration versions older than the move.' is exactly one finding
+  ok   red fixture: 'An install upgraded from the first layout keeps its ids.' is exactly one finding
+  ok   red fixture: 'A learned derate survives the upgrade.' is exactly one finding
+  ok   red fixture: 'Its upper clamp is now 1.0 rather than 1.05.' is exactly one finding
+  ok   red fixture: 'The new floor was a breaking change.' is exactly one finding
+  ok   red fixture: 'The card reads both ids before 2.6.1 too.' is exactly one finding
+  ok   red fixture: 'The weather forecast, the previous behaviour and still the default.' is exactly one finding
+  ok   red fixture: 'Installs that stored the previous default strings keep them.' is exactly one finding
+  ok   red fixture: 'The card tries the old suffix after the current one.' is exactly one finding
+  ok   red fixture: 'Older integrations publish none of them.' is exactly one finding
+  ok   red fixture: 'An install that kept older registry ids is covered.' is exactly one finding
+  ok   red fixture: 'The term silently evaluated to zero for many installs.' is exactly one finding
+  ok   red fixture: 'Before this was shared, the simulation charged the buffer.' is exactly one finding
+  ok   red fixture: 'Some labels read SEK, which is the historical default.' is exactly one finding
+  ok   red fixture: 'The fit degrades to the historical two-column form.' is exactly one finding
+  ok   red fixture: '| Heat pump operating mode | none | Read only, exactly as before. |' is exactly one finding
+  ok   null control: the widened terms' current-behaviour neighbours ("back to now rather than", "the older hourly clock", "an upgrade seems", a calendar month "2026.11", a decimal "0.55") are not findings
+  ok   null control: bare "previous", "old" and "older" in their current sense ("the previous answer", "the previous one", "the old plan stands", "an older Home Assistant", "older than three solve cycles", "silently keeping") are not findings
+  ok   null control: "previous day", a purpose-sense "is used to", "Refused together", a code span and a link anchor are not findings
+  ok   red fixture: a history-sense "used to" is a finding
+  ok   red fixture: an exemption that matches no fragment is a finding
+  ok   the code's combi split sentence carries the claim the docs repeat (anchor)
+  ok   README's three hot-water rows say which split they show on a combi tank (Carry 10)
+  ok   and a space figure's row does not (Carry 10 null)
+  ok   configuration.md's combi option names the three figures and their dhw_split (Carry 10)
+  ok   the HA-free claim set is derived and non-empty (anchor: grid_fee states it)
+  ok   the own-import-free set is derived (anchors: grid_fee in it, accuracy out)
+  ok   null control: a module importing Home Assistant itself fails under the refusal
+  ok   comfort_band.py says comfort_band is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   device_prefill.py says device_prefill is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   diagnosis.py says diagnosis is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   disinfection.py says disinfection is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   flow_lift.py says flow_lift is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   flow_meter.py says flow_meter is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   freq_control.py says freq_control is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   grid_fee.py says grid_fee is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   heat_energy.py says heat_energy is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   inputs.py says inputs is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   ledger.py says ledger is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   mixing_valve.py says mixing_valve is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   modbus_prefill.py says modbus_prefill is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   name_match.py says name_match is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   narrative.py says narrative is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   prefill_offer.py says prefill_offer is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   process_plant.py says process_plant is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   quick_setup.py says quick_setup is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   quiet_windows.py says quiet_windows is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   room_source.py says room_source is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   setup_slots.py says setup_slots is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   silent_mode.py says silent_mode is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   slab_seed.py says slab_seed is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   slot_drivers.py says slot_drivers is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   topology.py says topology is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   wear.py says wear is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   zone_groups.py says zone_groups is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   zone_physics.py says zone_physics is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   a module importing no Home Assistant itself imports without it, but for ADR-002's named glue-reached set (D7-s1-06)
+  ok   every entry of ADR-002's glue-reached set still needs Home Assistant (a cleared entry leaves the set)
+  RESULT base=659aa761a9d8 files=255 long_units_base=2231 long_units_head=2222
+  ok   comment ratchet self-test (40-word rule, per-file and total compares, --text-only arms)
+  ok   no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)
+
+-- fault-slot help and Fault alarm rows carry the fault hold (R11-OWNER-FAULT-HOLD)
+  ok   every fault-slot help without the option beside it, and every Fault alarm row, names Fault hold and its 10 minutes
+  ok   null: the same texts read against a hold one minute longer are all found
+
+-- every mechanism number the prose states is the one production holds (I5, D5-s2-08)
+  ok   each of the 61 pairs is read from the text and states the production value
+  ok   null control: the four report-on-change probe ages planted back to one hour are four mismatches
+  ok   null control: the four report-on-change probe ages reworded are four unmatched pairs, not four skipped ones
+
+-- each reader fact has one home: no repeated paragraph or diagram, no unlinked document (I5, D5-s2-01)
+  ok   the corpus is README.md and every docs/*.md (anchor)
+  ok   no paragraph, fenced block or document breaks the one-home rule
+  ok   null control: a setup.md paragraph repeated in README is a dup_paragraph finding
+  ok   null control: how-it-works.md's sequence diagram copied into README is a dup_fence finding
+  ok   null control: CONTRIBUTING.md's one inbound link removed is a orphan_doc finding
+
+-- docs/setup.md's supported-installs table vs the code's gates (R11-DOCS-SUPPORTED-INSTALLS)
+  ok   docs/setup.md's block is the generator's output, line by line
+  ok   a page with no block is red (anchor)
+  ok   one flipped cell is red (null control)
+  ok   a production gate flipped moves the generated block (null control)
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
