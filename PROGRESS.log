@@ -4,3 +4,4 @@
 1798187751 CKPT closures whole run in progress; status scout running snapshot 6cf30fce445b
 1798187880 CKPT closures run: killed duplicate older instance, one run remains; waiting snapshot 39f9e070b912
 1798187976 CKPT closures run (single instance, pid 30478) still in derive step; waiting snapshot 6c188cadebd7
+1798188404 CKPT derive_closures still running (last record line 08:33); waiting snapshot f49ee9b86c0c
