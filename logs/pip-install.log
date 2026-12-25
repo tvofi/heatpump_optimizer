@@ -1,0 +1,3 @@
+
+[notice] A new release of pip is available: 26.3 -> 26.3.1
+[notice] To update, run: <home>/closures-work/venv-ci/bin/python -m pip install --upgrade pip

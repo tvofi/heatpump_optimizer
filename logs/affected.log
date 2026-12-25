@@ -1,0 +1,104 @@
+########## closures check ##########
+  CASE: SCOPED -- 40 closure(s) intersect the diff
+  changed files (56):
+      README.md
+      custom_components/heatpump_optimizer/accuracy.py
+      custom_components/heatpump_optimizer/coordinator.py
+      custom_components/heatpump_optimizer/sensor.py
+      custom_components/heatpump_optimizer/store.py
+      custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+      dev/audit/rounds/round4/D6/claims.json
+      dev/audit/rounds/round4/D6/claims.md
+      docs/dashboard-card.md
+      docs/img/card/advisor-dark.png
+      docs/img/card/advisor-light.png
+      docs/img/card/health-dark.png
+      docs/img/card/health-light.png
+      docs/img/card/pages.json
+      docs/img/card/plan-why-dark.png
+      docs/img/card/plan-why-light.png
+      docs/img/card/process-card-dark.png
+      docs/img/card/process-card-light.png
+      docs/img/card/process-card-picker.png
+      docs/img/card/process-valves-dark.png
+      docs/img/card/process-valves-light.png
+      docs/img/card/setup-dark.png
+      docs/img/card/setup-light.png
+      docs/img/card/tile-dark.png
+      docs/img/card/tile-light.png
+      tests/block_duty.py
+      tests/card.mjs
+      tests/card_browser.mjs
+      tests/ci_budgets.json
+      tests/entities.py
+      tests/features.py
+      tests/features_model.py
+      tests/features_surface.py
+      tests/golden/card_claimed_drift.txt
+      tests/golden/claimed_drift.txt
+      tests/golden/coord_all_features.json
+      tests/golden/coord_dhw.json
+      tests/golden/coord_grid_fee.json
+      tests/golden/coord_minimal.json
+      tests/golden/coord_pv_forecast_sensor.json
+      tests/golden/coord_two_zone.json
+      tests/mutation_ledger/killed_by/accuracy.py/AccuracySample.from_dict.BOOLOP.4f3fbb81.json
+      tests/mutation_ledger/killed_by/accuracy.py/AccuracySample.from_dict.CMP_BOUND.4f3fbb81.json
+      tests/mutation_ledger/killed_by/accuracy.py/AccuracyTracker.replay.RETURN_DEL.62ff4b60.json
+      tests/mutation_ledger/killed_by/accuracy.py/AccuracyTracker.replay.RETURN_DEL.b8b9bc34.json
+      tests/mutation_ledger/killed_by/accuracy.py/_measured_cost.GUARD_OFF.4f204c89.json
+      tests/mutation_ledger/killed_by/accuracy.py/_measured_cost.GUARD_OFF.b3e09616.json
+      tests/mutation_ledger/killed_by/accuracy.py/_measured_cost.RETURN_DEL.0272c705.json
+      tests/mutation_ledger/killed_by/accuracy.py/measured_since.GUARD_OFF.75431535.json
+      tests/mutation_ledger/killed_by/sensor.py/OptimizationStatusSensor.extra_state_attributes.GUARD_OFF.ce3645d2.json
+      tests/mutation_ledger/killed_by/sensor.py/OptimizationStatusSensor.extra_state_attributes.GUARD_OFF.e7ebfd28.json
+      tests/mutation_ledger/killed_by/sensor.py/OptimizationStatusSensor.extra_state_attributes.RETURN_DEL.fc97300a.json
+      tests/mutation_ledger/killed_by/sensor.py/OptimizationStatusSensor.native_value.GUARD_OFF.ce3645d2.json
+      tests/mutation_ledger/killed_by/sensor.py/OptimizationStatusSensor.native_value.RETURN_DEL.cfd5f3d3.json
+      tests/mutation_ledger/killed_by/switch.py/OptimizerEnableSwitch.extra_state_attributes.GUARD_OFF.ce3645d2.json
+      tests/plan_view.py
+
+      REDERIVE  tests/arch_score_head.py  <- custom_components/heatpump_optimizer/accuracy.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/sensor.py, custom_components/heatpump_optimizer/store.py (+1 more)
+      REDERIVE  tests/assistant.py  <- custom_components/heatpump_optimizer/accuracy.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/store.py
+      REDERIVE  tests/backtest.py  <- custom_components/heatpump_optimizer/accuracy.py
+      REDERIVE  tests/block_duty.py  <- custom_components/heatpump_optimizer/accuracy.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/sensor.py, custom_components/heatpump_optimizer/store.py (+1 more)
+      REDERIVE  tests/boost_drift_replay.py  <- custom_components/heatpump_optimizer/accuracy.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/store.py
+      REDERIVE  tests/boost_duration.py  <- custom_components/heatpump_optimizer/accuracy.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/store.py
+      REDERIVE  tests/class_ratchet.py  <- README.md, custom_components/heatpump_optimizer/accuracy.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/sensor.py (+11 more)
+      REDERIVE  tests/config_flow_steps.py  <- custom_components/heatpump_optimizer/accuracy.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/sensor.py, custom_components/heatpump_optimizer/store.py
+      REDERIVE  tests/cycle_lane.py  <- custom_components/heatpump_optimizer/accuracy.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/store.py
+      REDERIVE  tests/debug_collect.py  <- custom_components/heatpump_optimizer/accuracy.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/store.py
+      REDERIVE  tests/deployment_shape.py  <- custom_components/heatpump_optimizer/accuracy.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/sensor.py, custom_components/heatpump_optimizer/store.py (+1 more)
+      REDERIVE  tests/doc_claims.py  <- README.md, custom_components/heatpump_optimizer/accuracy.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/sensor.py (+22 more)
+      REDERIVE  tests/edge.py  <- custom_components/heatpump_optimizer/accuracy.py
+      REDERIVE  tests/entities.py  <- README.md, custom_components/heatpump_optimizer/accuracy.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/sensor.py (+15 more)
+      REDERIVE  tests/env_drift.py  <- custom_components/heatpump_optimizer/accuracy.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/sensor.py, custom_components/heatpump_optimizer/store.py (+8 more)
+      REDERIVE  tests/features.py  <- custom_components/heatpump_optimizer/accuracy.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/sensor.py, custom_components/heatpump_optimizer/store.py (+2 more)
+      REDERIVE  tests/features_actuation.py  <- custom_components/heatpump_optimizer/accuracy.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/sensor.py, custom_components/heatpump_optimizer/store.py
+      REDERIVE  tests/features_cycle.py  <- custom_components/heatpump_optimizer/accuracy.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/store.py
+      REDERIVE  tests/features_dhw.py  <- custom_components/heatpump_optimizer/accuracy.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/store.py
+      REDERIVE  tests/features_inputs.py  <- custom_components/heatpump_optimizer/accuracy.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/store.py
+      REDERIVE  tests/features_model.py  <- custom_components/heatpump_optimizer/accuracy.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/sensor.py, custom_components/heatpump_optimizer/store.py (+1 more)
+      REDERIVE  tests/features_plan.py  <- custom_components/heatpump_optimizer/accuracy.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/sensor.py, custom_components/heatpump_optimizer/store.py
+      REDERIVE  tests/features_surface.py  <- custom_components/heatpump_optimizer/accuracy.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/sensor.py, custom_components/heatpump_optimizer/store.py (+1 more)
+      REDERIVE  tests/finite_boundary.py  <- custom_components/heatpump_optimizer/accuracy.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/sensor.py, custom_components/heatpump_optimizer/store.py
+      REDERIVE  tests/golden.py  <- custom_components/heatpump_optimizer/accuracy.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/sensor.py, custom_components/heatpump_optimizer/store.py (+8 more)
+      REDERIVE  tests/guard_pins.py  <- custom_components/heatpump_optimizer/accuracy.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/sensor.py, custom_components/heatpump_optimizer/store.py
+      REDERIVE  tests/harness_headers.py  <- README.md, custom_components/heatpump_optimizer/accuracy.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/sensor.py (+6 more)
+      REDERIVE  tests/manual_plan.py  <- custom_components/heatpump_optimizer/accuracy.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/sensor.py, custom_components/heatpump_optimizer/store.py
+      REDERIVE  tests/md_tables.mjs  <- README.md, docs/dashboard-card.md
+      REDERIVE  tests/optimality.py  <- custom_components/heatpump_optimizer/accuracy.py
+      REDERIVE  tests/plan_view.py  <- custom_components/heatpump_optimizer/accuracy.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/sensor.py, custom_components/heatpump_optimizer/store.py (+1 more)
+      REDERIVE  tests/card.mjs  <- custom_components/heatpump_optimizer/accuracy.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/sensor.py, custom_components/heatpump_optimizer/store.py (+4 more)
+      REDERIVE  tests/card_drift.mjs  <- custom_components/heatpump_optimizer/accuracy.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/sensor.py, custom_components/heatpump_optimizer/store.py (+6 more)
+      REDERIVE  tests/solar_alignment.py  <- custom_components/heatpump_optimizer/accuracy.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/store.py
+      REDERIVE  tests/stress.py  <- custom_components/heatpump_optimizer/accuracy.py
+      REDERIVE  tests/structure.py  <- custom_components/heatpump_optimizer/accuracy.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/sensor.py, custom_components/heatpump_optimizer/store.py
+      REDERIVE  tests/typing_ruler.py  <- custom_components/heatpump_optimizer/accuracy.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/sensor.py, custom_components/heatpump_optimizer/store.py
+      REDERIVE  tests/validate.py  <- custom_components/heatpump_optimizer/accuracy.py
+      REDERIVE  tests/wood_advisor.py  <- custom_components/heatpump_optimizer/accuracy.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/sensor.py, custom_components/heatpump_optimizer/store.py
+      REDERIVE  tests/dst_checks.py  <- driven by tests/features.py
+
+  Every other closure is left alone: no changed file is in it, so a
+  fresh recording could not disagree with the committed one. The FULL
+  unscoped re-derivation on every push to main re-checks that claim.
