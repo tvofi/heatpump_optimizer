@@ -1597,6 +1597,17 @@ jobs:
           python3 -I tools/audit/seat/head_ready.py --self-test | tee "$RUNNER_TEMP/hr-self-test.txt"
           grep -Eq '^head_ready self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/hr-self-test.txt"
 
+      # The batch builder (R12-OWNER-BATCH-BUILDER): a planted unreviewed member
+      # refuses, a conflict stops the build, a hand edit in a merge is listed;
+      # the null is one member alone. The tally line must say 0 failed.
+      - name: Show the batch builder planning, building and checking throwaway batches
+        id: batch-build
+        if: steps.scope.outputs.batch-build == 'true'
+        run: |
+          set -o pipefail
+          python3 -I tools/audit/seat/batch_build.py --self-test | tee "$RUNNER_TEMP/bb-self-test.txt"
+          grep -Eq '^batch_build self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/bb-self-test.txt"
+
       # The carry check (tools/audit/carry_audit.py; finding-propagation.md's
       # `Carry:` marker): a planted unrouted finding refuses and its routed twin
       # passes, an invented or done group, an unowned or closed issue, a missing
