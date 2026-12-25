@@ -6,3 +6,4 @@
 1798176063 HALT ended the run 13705
 1798176069 DONE STOPPED: The pass moves to a repaired head: claim the next job from the queue (pinfast-d-a1980d59-q1 takes your place). Publish what you have first.
 1798176133 CKPT STOP received; result published at ciproxy/pinfast-d-86478969-p1, ending snapshot 94009c5df6d8
+1798176138 DONE STOPPED: result published, verdict INCOMPLETE (stopped)
