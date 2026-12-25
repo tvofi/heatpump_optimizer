@@ -30,6 +30,7 @@ sys.path.insert(0, "tests")
 sys.path.insert(0, "custom_components")
 
 import heatpump_optimizer.legionella as legionella_mod
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from harness import FakeEntry, FakeHass, FakeState, Results, UTC, learn_lower
 from heatpump_optimizer.dhw_learning import DhwProfileLearner
 from heatpump_optimizer.optimizer import _Horizon
@@ -2061,8 +2062,10 @@ def _crp_pin_b028ad9d():
     """A previous plan is handed to the fresh optimizer; a cold start is not."""
     co = _crp_mod()
     plan = SimpleNamespace(power_schedule=[0.5, 1.5, 2.5, 0.0])
-    warm = co._warm_seeded(SimpleNamespace(_optimization_result=plan), SimpleNamespace())
-    cold = co._warm_seeded(SimpleNamespace(_optimization_result=None), SimpleNamespace())
+    pipe, record = co.SolvePipeline(SimpleNamespace(optimizer=lambda r: r.optimizer()), None), SimpleNamespace(optimizer=SimpleNamespace)
+    cold = pipe._optimizer(record)
+    pipe.hub.result = plan
+    warm = pipe._optimizer(record)
     seeded = getattr(warm, "_prev_shipped_plan", None)
     return (seeded is not None and [float(v) for v in seeded] == [0.5, 1.5, 2.5, 0.0]
             and not hasattr(cold, "_prev_shipped_plan"))
@@ -2336,7 +2339,7 @@ def _crp_fuse(answer, prior=None, echo=True, amps=25):
     me = _CrpOwner()  # weak-referenceable: the solve gate is keyed on its owner
     me.__dict__.update(
         hass=FakeHass({}), _config=cfg, effective_config=cfg, _ledger_store=None,
-        _fuse_advisor_at=None, _fuse_advisor=dict(prior or {}),
+        _fuse=co.FuseWatch(dict(prior or {})),
         _pump_signals=SimpleNamespace(space_blocked=False, dhw_blocked=False, mode=None),
         _baseline_house_load=lambda n: np.full(n, 0.5), async_simulate=simulate)
     me._fuse_kw = lambda: cls._fuse_kw(me)
@@ -2348,7 +2351,7 @@ def _crp_fuse(answer, prior=None, echo=True, amps=25):
     with mock.patch.object(co.dt_util, "now", lambda: now), \
             mock.patch.object(co, "_stored_fuse_advisor", nothing_stored):
         asyncio.run(cls._maybe_run_fuse_advisor(me, SimpleNamespace()))
-    return me._fuse_advisor, len(calls)
+    return me._fuse.verdict, len(calls)
 
 
 def _crp_fuse_answer(breach, base=None, sim=None):

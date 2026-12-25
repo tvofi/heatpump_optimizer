@@ -46,8 +46,7 @@ def _port(rig):
 
     def adopt(self, result):
         c = self.coord
-        c._optimization_result = result
-        c._last_optimization = dt_util.now()
+        c._pipeline.hub.result, c._pipeline.hub.solved_at = result, dt_util.now()
         c._cut_action(HeatPumpOptimizer(ThermalModel(c._ctx._thermal_params), c._ctx._opt_config))
 
     async def _cycle_writes(self):
