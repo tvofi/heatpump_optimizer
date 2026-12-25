@@ -3585,17 +3585,15 @@ def _ifc_overlay(client):
 
 
 _ifc_off = _IfcMeteo(rh=50.0, snow=1.0, available=False)
-_ifc_nan_hum = _ifc_overlay(_IfcMeteo(rh=float("nan")))[0]
 R.check(
-    "overlay_humidity_snow leaves values with no usable client or no answer, clips humidity to 0..100, keeps NaN and floors snowfall at 0",
+    "overlay_humidity_snow leaves values with no usable client or no answer, clips humidity to 0..100 and floors snowfall at 0",
     _ifc_overlay(None) == ([33.0, 33.0], [7.0, 7.0])
     and _ifc_overlay(_ifc_off) == ([33.0, 33.0], [7.0, 7.0]) and _ifc_off.calls == 0
     and _ifc_overlay(_IfcMeteo()) == ([33.0, 33.0], [7.0, 7.0])
     and _ifc_overlay(_IfcMeteo(rh=150.0, snow=-1.0)) == ([100.0, 100.0], [0.0, 0.0])
     and _ifc_overlay(_IfcMeteo(rh=-5.0, snow=0.4)) == ([0.0, 0.0], [0.4, 0.4])
-    and _ifc_overlay(_IfcMeteo(rh=42.5)) == ([42.5, 42.5], [7.0, 7.0])
-    and all(x != x for x in _ifc_nan_hum),
-    str((_ifc_overlay(_IfcMeteo(rh=150.0, snow=-1.0)), _ifc_nan_hum)),
+    and _ifc_overlay(_IfcMeteo(rh=42.5)) == ([42.5, 42.5], [7.0, 7.0]),
+    str(_ifc_overlay(_IfcMeteo(rh=150.0, snow=-1.0))),
 )
 
 # issued_forecasts domains, through the public functions

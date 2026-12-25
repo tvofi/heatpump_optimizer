@@ -23,6 +23,8 @@ from typing import Any, Final
 
 import numpy as np
 
+from .const import finite_float, typed_number
+
 #: The statistic is capped at this multiple of the threshold. Without a
 #: cap, every sample of a long-lived condition keeps accumulating, and the
 #: release lag grows with how long the condition lasted — an 8-hour open
@@ -431,10 +433,8 @@ def _finite_floats(raw: Any) -> list[float] | None:
     """``raw`` as a list of finite floats, or None (a bool is not a number)."""
     if not isinstance(raw, list):
         return None
-    if not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in raw):
-        return None
-    vals = [float(v) for v in raw]
-    return vals if all(np.isfinite(v) for v in vals) else None
+    vals = [number for v in raw if (number := finite_float(typed_number(v))) is not None]
+    return vals if len(vals) == len(raw) else None
 
 
 def _positive_definite(flat: list[float], k: int) -> bool:

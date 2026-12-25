@@ -60,7 +60,10 @@ from weakref import WeakKeyDictionary
 from homeassistant.util import dt as dt_util
 
 from . import fault_hold, off_restore
-from .const import DOMAIN, HEAT_CURVE_KIND_PERSISTENT
+from .const import (
+    CONF_ECL110_COMMAND_TOPIC, CONF_ECL110_DISPLACE_SET_TOPIC, CONF_HEAT_CURVE_DISPLACE_ENTITY, DOMAIN,
+    HEAT_CURVE_KIND_PERSISTENT,
+)
 from .drift import stored_instant, utc_elapsed_seconds
 from .entry_config import EntryConfig
 from .payload import CurrentAction, Ecl110Payload
@@ -119,6 +122,10 @@ def state_for(entry: Any) -> HeatCurveState:
     if held is None:
         held = _STATES[entry] = HeatCurveState()
     return held
+
+
+#: The heat-curve outputs, the slots :func:`commanded` reads: an entity that asks which one is mapped takes these.
+COMMAND_SLOTS = (CONF_ECL110_DISPLACE_SET_TOPIC, CONF_ECL110_COMMAND_TOPIC, CONF_HEAT_CURVE_DISPLACE_ENTITY)
 
 
 def commanded(config: Mapping[str, Any]) -> bool:

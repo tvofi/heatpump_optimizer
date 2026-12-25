@@ -39,7 +39,7 @@ class _ShowFormParent(Protocol):
     ) -> ConfigFlowResult: ...
 
 from .const import (
-    finite_float, typed_number, FACTORY_RESET_SCOPES, DOMAIN, CONFIG_ENTRY_MINOR_VERSION, CONFIG_ENTRY_VERSION, CONF_TIBBER_TOKEN,
+    finite_float, same_setting, typed_number, DEFAULT_DEVICE_NAME, FACTORY_RESET_SCOPES, DOMAIN, CONFIG_ENTRY_MINOR_VERSION, CONFIG_ENTRY_VERSION, CONF_TIBBER_TOKEN,
     CONF_PRICE_SOURCE, CONF_PRICE_ENTITY, CONF_PRICE_VAT, CONF_PRICE_SURCHARGE, DEFAULT_PRICE_SOURCE,
     DEFAULT_PRICE_VAT, DEFAULT_PRICE_SURCHARGE, PRICE_SOURCE_ENTITY, PRICE_SOURCES, CONF_WEATHER_ENTITY,
     CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_HEAT_PUMP_SWITCH_ENTITY, CONF_HEAT_PUMP_MODE_ENTITY,
@@ -344,7 +344,7 @@ from .const import (
     CONF_SCENARIO_CURRENCY_FACTOR, DEFAULT_SCENARIO_CURRENCY_FACTOR,
 )
 from . import heat_curve
-from .inputs import live_price_errors, number_reading
+from .inputs import live_price_errors, newly_read, number_reading
 from . import (
     assistant,
     assistant_flow,
@@ -455,20 +455,18 @@ async def tibber_token_error(hass: HomeAssistant, token: str | None) -> str | No
     return None if verdict == "ok" else "invalid_tibber_token" if verdict == "invalid_auth" else "cannot_connect"
 
 
-def _price_entity_in_force(current: Mapping[str, Any]) -> str | None:
-    """The price entity ``current`` reads its prices from; one left stored under Tibber is not."""
-    return current.get(CONF_PRICE_ENTITY) if current.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE) == PRICE_SOURCE_ENTITY else None
+def _reads_price_entity(config: Mapping[str, Any]) -> bool:
+    """Whether ``config`` takes its prices from an entity; one left stored under Tibber is not read."""
+    return bool(config.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE) == PRICE_SOURCE_ENTITY)
 
 
-def price_entity_error(hass: HomeAssistant, entity_id: str | None, kept: str | None = None) -> str | None:
-    """The form error for a price entity setup's own reader cannot read, keyed on its failure (#4463).
-
-    ``kept``, the entity already in force, is not re-read: a feed down for now
-    does not block saving the rest of the page.
-    """
+def price_entity_error(hass: HomeAssistant, view: Mapping[str, Any], current: Mapping[str, Any]) -> str | None:
+    """The form error for a price entity setup's own reader cannot read, keyed on its failure (#4463)."""
+    entity_id = view.get(CONF_PRICE_ENTITY)
     if not entity_id:
         return "price_entity_required"
-    return None if entity_id == kept else series_error(hass.states.get(entity_id), hass)
+    newly = newly_read(CONF_PRICE_ENTITY, view, current, _reads_price_entity)
+    return series_error(hass.states.get(entity_id), hass) if newly else None
 
 
 # The first-screen answers that identify the plant an entry describes
@@ -1224,7 +1222,7 @@ def _quick_setup_schema(
 def _user_credentials_fields() -> dict[Any, Any]:
     """Name, price source and weather; the source's own field is the next page's (#4424)."""
     return {
-        vol.Required(CONF_NAME, default="Heat Pump Optimizer"): str,
+        vol.Required(CONF_NAME, default=DEFAULT_DEVICE_NAME): str,
         **_wizard_fields(vol.Optional, {CONF_PRICE_SOURCE: DEFAULT_PRICE_SOURCE}, {}),
         vol.Required(CONF_WEATHER_ENTITY): _prefill_row(CONF_WEATHER_ENTITY).widget,
     }
@@ -2495,10 +2493,10 @@ def _omit_unstored_computed(
         except Exception:  # noqa: BLE001 - leave a value we cannot recompute
             _LOGGER.debug("Computed default %s not recomputed; value kept", row.key, exc_info=True)
             continue
-        if _same_setting(computed, cleaned[row.key]):
+        if same_setting(computed, cleaned[row.key]):
             del cleaned[row.key]
     for key, value in list(cleaned.items()):
-        if key in current and _same_setting(current[key], value):
+        if key in current and same_setting(current[key], value):
             cleaned[key] = current[key]
     return cleaned
 
@@ -2581,27 +2579,10 @@ def _omit_unstored_defaults(
         key: value
         for key, value in user_input.items()
         if not (no_dhw_entry and key not in current and key in _DHW_PRESENCE_PAIR_DEFAULTS
-                and (value == "" or _same_setting(_DHW_PRESENCE_PAIR_DEFAULTS[key], value)))
+                and (value == "" or same_setting(_DHW_PRESENCE_PAIR_DEFAULTS[key], value)))
         and (current.get(key) is not None or key not in _ABSENT_FALLBACKS
-             or not _same_setting(_ABSENT_FALLBACKS[key], value))
+             or not same_setting(_ABSENT_FALLBACKS[key], value))
     }
-
-
-def _same_setting(stored: Any, posted: Any) -> bool:
-    """True when a form rewrite did not change the setting, only its type."""
-    if (mixed := isinstance(stored, bool) != isinstance(posted, bool)) or stored == posted:
-        return not mixed
-    if isinstance(stored, str) and isinstance(posted, (int, float)):
-        try:
-            return stored == str(posted) or type(posted)(stored) == posted
-        except (TypeError, ValueError):
-            return False
-    if isinstance(posted, str) and isinstance(stored, (int, float)):
-        try:
-            return posted == str(stored) or type(stored)(posted) == stored
-        except (TypeError, ValueError):
-            return False
-    return False
 
 
 def _clear_absent(
@@ -2783,7 +2764,7 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
         """Name, price source and weather; the source's own field is the next page."""
         if user_input is not None:
             self._first_screen = dict(user_input)
-            if user_input.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE) == PRICE_SOURCE_ENTITY:
+            if _reads_price_entity(user_input):
                 return await self.async_step_price_sensor()
             return await self.async_step_price_tibber()
         fields = _user_credentials_fields()
@@ -2811,7 +2792,7 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
     ) -> ConfigFlowResult:
         """The sensor source's own field: a price entity setup can read (#4463)."""
         error = None if user_input is None else price_entity_error(
-            self.hass, user_input.get(CONF_PRICE_ENTITY), _price_entity_in_force(self._reconfigured))
+            self.hass, {**self._first_screen, **user_input}, self._reconfigured)
         return await self._price_page("price_sensor", CONF_PRICE_ENTITY, CONF_TIBBER_TOKEN, user_input, error)
 
     async def _price_page(
@@ -3041,7 +3022,7 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
         """Persist whatever the wizard has collected so far, each key in its one place."""
         data, options = placed(self._data)
         return self.async_create_entry(
-            title=self._data.get(CONF_NAME, "Heat Pump Optimizer"),
+            title=self._data.get(CONF_NAME, DEFAULT_DEVICE_NAME),
             data=data,
             options=options,
         )
@@ -3626,7 +3607,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
             # before the answers reach the mapping and handed back to the save.
             answers = {key: value for key, value in user_input.items() if key != CONF_AFTER_SAVE}
             routing = {key: value for key, value in user_input.items() if key == CONF_AFTER_SAVE}
-            if (written := quick_setup.reanswer(answers, self._current, _QUESTIONNAIRE_DEFAULTS, _same_setting)) is not None:
+            if (written := quick_setup.reanswer(answers, self._current, _QUESTIONNAIRE_DEFAULTS, same_setting)) is not None:
                 derived, answered = written
                 return await self._save_or_menu({**derived, **routing}, answered=answered)
             if routing.get(CONF_AFTER_SAVE) == AFTER_SAVE_CLOSE:
@@ -3649,9 +3630,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
         ``None`` (``_clear_absent``).
         """
         view = {**current, **submit}
-        if view.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE) != PRICE_SOURCE_ENTITY:
-            return {}
-        error = price_entity_error(self.hass, view.get(CONF_PRICE_ENTITY), _price_entity_in_force(current))
+        error = price_entity_error(self.hass, view, current) if _reads_price_entity(view) else None
         return {CONF_PRICE_ENTITY: error} if error else {}
 
     # Solar, power and compressor frequency sensors.
@@ -4024,6 +4003,6 @@ def assistant_runtime() -> assistant_flow.FlowContext:
         option_pages=_OPTION_PAGES, option_fields=_OPTION_FIELDS, page_rows=_page_rows,
         page_schema=_page_schema, prefill_fields=_prefill_fields, options_schema=_options_schema,
         saves=_SAVES, optional_entity_keys=_FLOW_OPTIONAL_ENTITY_KEYS, in_force=_in_force,
-        flatten_input=_flatten_section_input, same_setting=_same_setting,
+        flatten_input=_flatten_section_input, same_setting=same_setting,
         dynamic_marker=_DYNAMIC, multiline_text=_multiline_text,
     )

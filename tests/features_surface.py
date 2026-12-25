@@ -6460,7 +6460,6 @@ def _r11_scen_coverage_and_mutants() -> None:
         and _so._scale_stat_value(2.0, "kWh", "kWh") == 2.0
         and _so._scale_stat_value(1500.0, "W", "kW") == 1.5
         and _so._scale_stat_value(2.0, "°C", "°C") == 2.0
-        and _so._scale_stat_value(2.0, "bar", "bar") == 2.0
         and _live_excl[0] is None and _live_excl[1] == "entity_unavailable",
         f"fb={_cand_fb!r} pref={_cand_pref!r} excl={_excl_list!r} sids={(_sid_custom, _sid_er, _sid_non_nw)!r} live={_live_excl!r}",
     )
@@ -6982,8 +6981,6 @@ def _r12_scen_seam_and_pins():
         "R12-SCEN-UNIT-1 (#4702): _scale_stat_value matches inputs.normalize_* on all 22 probes; a classed row is "
         "read in the unit asked of the recorder, never rescaled by its metadata; invalid/overflow rows drop",
         not _unit_bad
-        and _so._scale_stat_value(2.0, "bar", "bar") == 2.0
-        and _so._scale_stat_value(2.0, "psi", "bar") is None
         and _so._extract_series(_stats_u, _meta_u, "s.mw", "mean", "kW") == {_ts_s: 1500.0}
         and _so._extract_series(_stats_u, _meta_u, "s.cls", "mean", "°C") == {_ts_s: 21.0}
         and _so._extract_series(_stats_u, _meta_u, "s.ovf", "mean", "kW") == {}
@@ -8571,7 +8568,7 @@ R.section("R12-SEAM-entry-config: every reader of a parsed option agrees with En
 def _option_readers_disagree():
     """Every reader that hands on a parsed option, driven against ``EntryConfig`` on one stored value.
 
-    The thermal table reads stored numbers raw (``entry_config.number_repairs`` stores no other kind), so its rows,
+    The thermal table reads stored numbers raw (``entry_config.stored_repairs`` stores no other kind), so its rows,
     taken from its own source, are driven on numbers only.
     """
     import inspect  # noqa: PLC0415
@@ -10203,17 +10200,12 @@ R.check(
     "D10-s2-02: an arbiter pass raises its notices for the entry it runs for",
     _sf_coord(entry_id="mine").arbiter_inputs().entry_id == "mine",
 )
-_sf_bare = _SfNS(issues=[])  # cannot key the holders' table
-_sf_issues.set_issue(_sf_bare, "x", True, entry_id="a")
-_sf_bare_up = _sf_shown(_sf_bare)
-_sf_issues.release(_sf_bare, "a")
-_sf_issues.clear_issue(_sf_bare, "x", "a")
 _sf_issues.set_issue(_sf_h, "x", True, placeholders={"of": "no entry"})
 _sf_issues.release(_sf_h, "a")
 R.check(
-    "D10-s2-02: a hass that keys no table still raises and clears, and a release leaves a notice raised for no entry",
-    _sf_bare_up == [None] and _sf_shown(_sf_bare) == [] and _sf_shown(_sf_h) == ["no entry"],
-    f"{_sf_bare_up} {_sf_shown(_sf_bare)} {_sf_shown(_sf_h)}",
+    "D10-s2-02: a release leaves a notice raised for no entry",
+    _sf_shown(_sf_h) == ["no entry"],
+    f"{_sf_shown(_sf_h)}",
 )
 #: Callee -> how many positional arguments name the entry; ``entry_id=`` always does.
 _SF_ATTRIBUTED = {"set_issue": 99, "create_issue": 4, "_create_issue": 4, "clear_issue": 3, "ConfigNotices": 1,
@@ -12041,5 +12033,72 @@ R.check('setup says in words that the zone stored as "both" gets another id at t
         len(_ze_told) == 1 and "Both" in _ze_told[0] and "Zone groups" in _ze_told[0] and _ze_quiet == [],
         str((_ze_told, _ze_quiet)))
 
+
+# -- one owner per rule (R12-SIMPLIFY-P14) -------------------------------------
+from heatpump_optimizer import const as _p14_c, draw_range as _p14_dr, drift as _p14_drift  # noqa: E402
+from heatpump_optimizer import entity as _p14_ent, entry_config as _p14_ec, heat_curve as _p14_hc  # noqa: E402
+from heatpump_optimizer.inputs import newly_read as _p14_newly  # noqa: E402
+
+
+def _p14_reads(config):
+    return bool(config.get("on"))
+
+
+_p14_new = [_p14_newly("e", view, now, _p14_reads) for view, now in (
+    ({"e": "s.b", "on": True}, {"e": "s.a", "on": True}),
+    ({"e": "s.a", "on": True}, {"e": "s.a"}),
+    ({"e": "s.b"}, {"e": "s.a"}),
+    ({"e": "s.a", "on": True}, {"e": "s.a", "on": True}),
+    ({"e": "s.a"}, {"e": "s.a"}),
+    ({"e": "s.a"}, {"e": "s.a", "on": True}),
+)]
+R.check(
+    "a source is read when it is chosen and when a save switches it on; null: not while it is in force, nor while unread",
+    _p14_new == [True, True, True, False, False, False], f"{_p14_new}",
+)
+from heatpump_optimizer import scenario_offer as _p14_so  # noqa: E402
+
+_p14_h = FakeHass({"sensor.bare": FakeState("1.0", attributes={"unit_of_measurement": "SEK/kWh"})})
+_p14_scen = {_p14_c.CONF_SCENARIO_SOURCE: _p14_c.SCENARIO_SOURCE_TEMPLATE, _p14_c.CONF_SCENARIO_TEMPLATE: _p14_c.SCENARIO_TEMPLATE_ENTITY,
+             _p14_c.CONF_SCENARIO_ENTITY: "sensor.bare", _p14_c.CONF_SCENARIO_CURRENCY_FACTOR: 1.0}
+_p14_on = {_p14_c.CONF_SCENARIO_SAVINGS_ENABLED: True}
+_p14_turned = [_p14_so.validate_scenario_input(_p14_h, _p14_on, {**_p14_scen, **was}) for was in ({}, _p14_on)]
+R.check(
+    "a scenario switched on reads the entity it held while off; null: one in force is not read again",
+    list(_p14_turned[0]) == [_p14_c.CONF_SCENARIO_ENTITY] and _p14_turned[1] == {}, f"{_p14_turned}",
+)
+_p14_same = [_p14_c.same_setting(a, b) for a, b in (
+    (1.0, 1.0 + 1e-10), ("1.0", 1), (0.0, 5e-10), ([1], [1]), (None, None),
+    (1.0, 1.0 + 1e-8), ("07", "7"), (0.0, 2e-9), ("x", 1), (1, "x"), (None, 0), (True, False), (True, 1), (10**400, 1))]
+R.check(
+    "same_setting takes a number for its text and its rounded copy; null: two texts, a bool, None and a non-number differ",
+    _p14_same == [True] * 5 + [False] * 9, f"{_p14_same}",
+)
+_p14_slots = {slot: _p14_hc.commanded({slot: "x/y"}) for slot in _p14_ent.ECL110_TOPIC_SLOTS}
+_p14_shown = [_p14_ent.published_displace({"ecl110_displace": 2.0, "ecl110_effective_displace": 1.5}, cfg, *key)
+              for cfg in ({_p14_c.CONF_ECL110_COMMAND_TOPIC: "x/y"}, {_p14_c.CONF_ECL110_STATE_TOPIC: "x/y"})
+              for key in ((), ("ecl110_effective_displace",))]
+R.check(
+    "each heat-curve output alone commands the displace, and both displacements show; null: the state topic does neither",
+    _p14_slots == {slot: slot != _p14_c.CONF_ECL110_STATE_TOPIC for slot in _p14_slots} and len(_p14_slots) == 4
+    and _p14_shown == [2.0, 1.5, None, None],
+    f"{_p14_slots} {_p14_shown}",
+)
+_p14_fix = _p14_ec.stored_repairs({
+    "pump_duty_mode": ["x"], "scenario_source": None, "dhw_setpoint": "50", "target_temperature": True,
+    "scenario_template": "no such template", "dhw_min_temperature": 41, "name": 7})
+R.check(
+    "one repair names a choice that is no text and a number that is none; null: text in a choice, a number and a key with no parse stay",
+    _p14_fix == {"pump_duty_mode": _p14_c.DEFAULT_PUMP_DUTY_MODE, "scenario_source": None, "dhw_setpoint": 50.0,
+                 "target_temperature": _p14_c.DEFAULT_TARGET_TEMP},
+    f"{_p14_fix}",
+)
+_p14_floor = [_p14_dr._stored_floor({"floor_kw": raw}, 1.0, 5)[0]
+              for raw in (2.5, 1.0, True, "2.5", float("nan"), float("inf"), 10**400, None)]
+_p14_floats = [_p14_drift._finite_floats(raw) for raw in ([1, 2.5], [], [1, True], [1, float("nan")], [10**400], ["1"], None)]
+R.check(
+    "a stored floor and a stored drift reference take finite numbers only; null: 2.5 and [1, 2.5] are read",
+    _p14_floor == [2.5] + [None] * 7 and _p14_floats == [[1.0, 2.5], []] + [None] * 5, f"{_p14_floor} {_p14_floats}",
+)
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))

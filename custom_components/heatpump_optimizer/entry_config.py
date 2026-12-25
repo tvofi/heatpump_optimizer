@@ -23,7 +23,7 @@ from typing import Any
 
 from . import mixing_valve
 from . import const
-from .const import FREQ_MODE_CONTROL, FREQ_MODE_OBSERVE, finite_float
+from .const import FREQ_MODE_CONTROL, FREQ_MODE_OBSERVE, finite_float, typed_number
 from .plan_step import PLAN_STEP_MINUTES
 from .zone_groups import ZoneGroupSpec, is_valid_group_id, validate_zone_groups_payload
 
@@ -517,42 +517,35 @@ _DEFAULTED_NUMBERS: tuple[Parse, ...] = (
 )
 
 
-def number_repairs(stored: Mapping[str, Any]) -> dict[str, float | int | None]:
-    """Each defaulted numeric key ``stored`` holds a non-number for: its parse, or None.
+def _mistyped(parse: Any, value: Any) -> bool:
+    """Whether ``value`` is not of the type ``parse`` reads: text for a choice, a number for a defaulted number."""
+    if isinstance(parse, _OneOf):
+        return not isinstance(value, str)
+    return parse in _DEFAULTED_NUMBERS and typed_number(value) is None
+
+
+def stored_repairs(stored: Mapping[str, Any]) -> dict[str, Any]:
+    """Each key ``stored`` holds a value of the wrong type for: its parse, or None.
 
     An earlier release could store text, a list, a dict or ``None`` under a
-    numeric option (D1-s2-05). The parse reads numeric text as its number and
-    anything else as the default, but the thermal table and the comfort band
-    read the stored value and raised on it at setup or on every cycle.
-    Storing what the parse reads changes no parsed field, every raw reader
-    then reads what the parse does, and a key whose presence a reader takes (a
-    zone, the hot-water tank) stays present. A stored None is no value (v4.0.0
-    T3) and is dropped, as is a key whose default is None.
+    numeric option (D1-s2-05), and a list or a dict under a choice (#4484).
+    The parse reads numeric text as its number and anything else as the
+    default, but the thermal table and the comfort band read the stored value
+    and raised on it at setup or on every cycle. Storing what the parse reads
+    changes no parsed field, every raw reader then reads what the parse does,
+    and a key whose presence a reader takes (a zone, the hot-water tank) stays
+    present. A stored None is no value (v4.0.0 T3) and is dropped, as is a key
+    whose default is None.
     """
     return {
         f.name: None if value is None else f.metadata["parse"](value, f.default)
         for f in fields(EntryConfig)
-        if f.metadata
-        and f.metadata["parse"] in _DEFAULTED_NUMBERS
-        and f.name in stored
-        and (isinstance(value := stored[f.name], bool) or not isinstance(value, (int, float)))
+        if f.metadata and f.name in stored and _mistyped(f.metadata["parse"], value := stored[f.name])
     }
 
 
-def choice_repairs(stored: Mapping[str, Any]) -> dict[str, str | None]:
-    """Each choice key ``stored`` holds a non-string for: None drops None, else its default."""
-    return {
-        f.name: None if value is None else f.metadata["parse"](value, f.default)
-        for f in fields(EntryConfig)
-        if f.metadata
-        and isinstance(f.metadata["parse"], _OneOf)
-        and f.name in stored
-        and not isinstance(value := stored[f.name], str)
-    }
-
-
-def repaired_numbers(stored: Mapping[str, Any], repairs: Mapping[str, float | int | str | None]) -> dict[str, Any]:
-    """``stored`` with ``repairs`` applied: a number replaces its non-number, None drops the key."""
+def repaired(stored: Mapping[str, Any], repairs: Mapping[str, Any]) -> dict[str, Any]:
+    """``stored`` with ``repairs`` applied: None drops the key."""
     return {
         key: repairs.get(key, value)
         for key, value in stored.items()

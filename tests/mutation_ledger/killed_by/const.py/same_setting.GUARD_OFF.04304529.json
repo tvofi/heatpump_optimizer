@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/const.py:same_setting GUARD_OFF 04304529",
+  "killed_by": "tests/assistant.py",
+  "old": "    if stored == posted or (isinstance(stored, str) and isinstance(posted, str)):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=2."
+}

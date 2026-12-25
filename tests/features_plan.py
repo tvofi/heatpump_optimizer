@@ -11867,7 +11867,7 @@ R.check(
 
 # A room source per group (R12-NZONE-CYCLE-SURFACE part 2): the source's heat reaches the plan at any number of zones.
 from heatpump_optimizer import room_source as _nz_rs  # noqa: E402
-from heatpump_optimizer.entry_config import EntryConfig as _NzEntry, choice_repairs as _nz_repairs  # noqa: E402
+from heatpump_optimizer.entry_config import EntryConfig as _NzEntry, stored_repairs as _nz_repairs  # noqa: E402
 from heatpump_optimizer.zone_groups import legacy_zone_groups as _nz_legacy  # noqa: E402
 
 _NZ_STOVE = {"room_source_a_kind": "stove", "room_source_a_surface_entity": "sensor.stove"}

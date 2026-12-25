@@ -37,7 +37,6 @@ around sunrise and sunset is the difference between full sun and darkness.
 from __future__ import annotations
 
 import logging
-import math
 from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -540,8 +539,7 @@ def overlay_humidity_snow(
     for i, step_start in enumerate(utc_step_starts(midnight, len(snowfall), step, step_offset)):
         rh = client.humidity_for(step_start, step)
         if rh is not None:
-            rh_val = float(rh)
-            humidity[i] = rh_val if math.isnan(rh_val) else min(100.0, max(0.0, rh_val))
+            humidity[i] = min(100.0, max(0.0, float(rh)))
         snow = client.snowfall_for(step_start, step)
         if snow is not None:
             snowfall[i] = max(0.0, float(snow))

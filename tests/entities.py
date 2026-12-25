@@ -14451,9 +14451,9 @@ _ord_disabled_platform_keys = {
     e._key for e in _ord_entities if not _ord_default_on(e)
 }
 R.check(
-    "the disabled roster is platform-wide: sensors, wood_cheaper and debug_finalize (#1335, #4366)",
-    _ord_disabled_platform_keys == _expected_disabled | {"wood_cheaper", "debug_finalize"},
-    f"unexpected {sorted(_ord_disabled_platform_keys ^ (_expected_disabled | {'wood_cheaper', 'debug_finalize'}))}",
+    "the disabled roster is platform-wide: sensors and wood_cheaper (#1335, #4366)",
+    _ord_disabled_platform_keys == _expected_disabled | {"wood_cheaper"},
+    f"unexpected {sorted(_ord_disabled_platform_keys ^ (_expected_disabled | {'wood_cheaper'}))}",
 )
 def _ord_state(e):
     # Sensors publish native_value, binary sensors is_on; the climate,
@@ -14619,10 +14619,7 @@ _ungated = sorted(
     and not isinstance(
         e, (_InputGate, _DHWGate, sensor._MixingValveGate)
     )
-    and not (
-        isinstance(e, button.DebugFinalizeButton)
-        and isinstance(type(e).__dict__.get("entity_registry_enabled_default"), property)
-    )
+    and not isinstance(e, button.DebugFinalizeButton)  # enabled always, so a collection started later finds it
 )
 R.check(
     "every entity whose default should follow a configured input takes the gate",
@@ -18182,7 +18179,7 @@ import inspect as _mig_inspect  # noqa: E402
 from homeassistant.helpers import selector as _mig_selector  # noqa: E402
 from heatpump_optimizer import comfort_band as _mig_band  # noqa: E402
 from heatpump_optimizer import entry_config as _mig_entry  # noqa: E402
-from heatpump_optimizer.entry_config import number_repairs as _mig_repairs  # noqa: E402
+from heatpump_optimizer.entry_config import stored_repairs as _mig_repairs  # noqa: E402
 from heatpump_optimizer.thermal_model import ThermalParameters as _MigTP  # noqa: E402
 
 
@@ -18253,8 +18250,8 @@ for _k in _mig_repaired:
     for _bad in ("abc", None, [12], {"v": 12}, "12"):
         _rep = _mig_repairs({_k: _bad})
         _before = getattr(_MigEC.from_mapping({_k: _bad}), _k)
-        _after = getattr(_MigEC.from_mapping(_mig_entry.repaired_numbers({_k: _bad}, _rep)), _k)
-        _stored = _mig_entry.repaired_numbers({_k: _bad}, _rep).get(_k)
+        _after = getattr(_MigEC.from_mapping(_mig_entry.repaired({_k: _bad}, _rep)), _k)
+        _stored = _mig_entry.repaired({_k: _bad}, _rep).get(_k)
         if set(_rep) != {_k} or _before != _after or not (_stored is None or _mig_number(_stored)):
             _mig_open.setdefault(_k, []).append(repr(_bad))
 R.check(
@@ -31594,7 +31591,7 @@ def _predictive_mk(_s):
 _ENUM_SENSORS = {
     "optimization_mode": (
         sensor.OptimizationModeSensor,
-        const.OPTIMIZATION_MODE_STATES,
+        const.OPERATION_MODES,
         lambda s: FakeCoordinator({"mode": s}),
     ),
     "heat_pump_action": (
@@ -31708,8 +31705,8 @@ R.check(
 # the narrative's IS the template table, which is also what renders it.
 R.check(
     "the mode options are OPERATION_MODES with no reserved 'unknown' fallback",
-    set(const.OPTIMIZATION_MODE_STATES) == set(const.OPERATION_MODES),
-    repr(const.OPTIMIZATION_MODE_STATES),
+    sensor.OptimizationModeSensor._attr_options == list(const.OPERATION_MODES),
+    repr(sensor.OptimizationModeSensor._attr_options),
 )
 
 # HEAT_PUMP_ACTION_STATES is the one option list with no production constant
@@ -49608,7 +49605,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
     },
     "not reached per cycle: load, restore, migration, setup, frontend "
     "registration, a service call or shutdown": {
-        ("__init__.py", "async_migrate_entry"): 3, ("accuracy.py", "from_dict"): 1,
+        ("__init__.py", "async_migrate_entry"): 2, ("accuracy.py", "from_dict"): 1,
         # R12-NZONE-SCHEMA: one line per setup of an entry whose stored groups are refused.
         # A second site: once per setup, a stored zone under the id "both".
         ("entry_config.py", "warn_refused_zone_groups"): 2,
@@ -52346,17 +52343,17 @@ _r12_btn_null = _r12_uncat_btns(
 )
 _r12_dbg_coord = FakeCoordinator({})
 _r12_dbg_btn = button.DebugFinalizeButton(_r12_dbg_coord, ENTRY)
-_r12_dbg_off = _r12_dbg_btn.entity_registry_enabled_default
+_r12_dbg_off = registry_default(_r12_dbg_btn)
 _r12_dbg._COLLECTORS[_r12_dbg_coord] = object()
 try:
-    _r12_dbg_on = _r12_dbg_btn.entity_registry_enabled_default
+    _r12_dbg_on = registry_default(_r12_dbg_btn)
 finally:
     _r12_dbg._COLLECTORS.pop(_r12_dbg_coord, None)
 R.check(
-    "learning_reset/finalize buttons are categorised and DebugFinalizeButton default tracks collector (#4740, #4473, #4366)",
+    "learning_reset/finalize buttons are categorised and DebugFinalizeButton is enabled with and without a collector (#4740, #4473, #4366)",
     not _r12_btn_gaps
     and _r12_btn_null == ["learning_reset_probe"]
-    and _r12_dbg_off is False
+    and _r12_dbg_off is True
     and _r12_dbg_on is True
     and button.ResetComfortWeightButton._attr_entity_category == EntityCategory.CONFIG
     and button.ResetHeatLossButton._attr_entity_category == EntityCategory.CONFIG
