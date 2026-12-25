@@ -1,0 +1,1 @@
+skip: run.sh skips golden.py under GOLDEN_MODE=drift (CI's mode)
