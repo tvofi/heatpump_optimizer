@@ -15,3 +15,15 @@
 {"site": "custom_components/heatpump_optimizer/plan_slots.py:84 GUARD_OFF", "driver": "tests/plan_view.py", "seconds": 2.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/slot_drivers.py:47 CONST", "driver": "tests/guard_pins.py", "seconds": 13.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/optimizer.py:2480 GUARD_OFF", "driver": "tests/guard_pins.py", "seconds": 13.3, "verdict": "killed", "detail": "R11-D3-PINS-solver 2aff1f5c solar_surplus tie", "rc": 1, "failed": 1, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/slot_drivers.py:63 CMP_BOUND", "driver": "tests/guard_pins.py", "seconds": 10.5, "verdict": "killed", "detail": "R11-D3-PINS-solver 2aff1f5c solar_surplus tie", "rc": 1, "failed": 1, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/thermal_model.py:421 BOOLOP", "driver": "tests/guard_pins.py", "seconds": 13.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/thermal_model.py:3693 GUARD_OFF", "driver": "tests/guard_pins.py", "seconds": 13.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/thermal_model.py:3693 GUARD_OFF", "driver": "tests/plan_view.py", "seconds": 2.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/thermal_model.py:4059 GUARD_OFF", "driver": "tests/guard_pins.py", "seconds": 13.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/thermal_model.py:4059 GUARD_OFF", "driver": "tests/plan_view.py", "seconds": 3.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/topology.py:926 GUARD_OFF", "driver": "tests/guard_pins.py", "seconds": 12.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/valve_store.py:902 CMP_BOUND", "driver": "tests/guard_pins.py", "seconds": 11.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/valve_store.py:1038 CMP_BOUND", "driver": "tests/guard_pins.py", "seconds": 11.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/valve_store.py:1038 GUARD_OFF", "driver": "tests/guard_pins.py", "seconds": 13.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/valve_store.py:1095 GUARD_OFF", "driver": "tests/guard_pins.py", "seconds": 13.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/plan_slots.py:84 GUARD_OFF", "driver": "tests/manual_plan.py", "seconds": 17.9, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
