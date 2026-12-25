@@ -9390,9 +9390,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "82b033b48a44e8c6d75f972cd185942fea66e6a0",
     "last_step": null,
     "next_step": "dispatch when its after edges have merged (revision 7)",
     "note": "revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room)"
