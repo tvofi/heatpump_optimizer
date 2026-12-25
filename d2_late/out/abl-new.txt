@@ -1,7 +1,0 @@
-### rows-new against rows-base: rows 68
-   moved 0 | sums bill 3384.32 -> 3384.32; over 816.48 -> 816.48; under 0.00 -> 0.00; missed 847.97 -> 847.97; price 13357782.42 -> 13357782.42; cpu 158.15 -> 152.58 | longest solve 15.11
-Traceback (most recent call last):
-  File "<home>/heatpump_optimizer/d2_late/abl.py", line 261, in <module>
-    assert s.count(old) == 1, (part, path, s.count(old), old[:90])
-           ^^^^^^^^^^^^^^^^^
-AssertionError: ('also', '<tmp>/p-also/custom_components/heatpump_optimizer/optimizer.py', 0, 'def _latest_charges(opt: HeatPumpOptimizer, h: _Horizon, limits: PlanLimits, draw_rates: A')
