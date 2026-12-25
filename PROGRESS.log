@@ -18,3 +18,4 @@
 1798225766 HB alive
 1798225770 INBOX acked through 4
 1798225895 INBOX acked through 5
+1798225958 CKPT two-zone split built as a spike (23 files, +243/-644, option off bit-equal, archscore admissible); acceptance harness of 3cd943a77b running on it, houses 0-2, starts 6 and 18, 24 h snapshot 32089a2979db
