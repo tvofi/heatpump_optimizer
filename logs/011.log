@@ -1,0 +1,400 @@
+  ok   the counter's CLI reads a fixture thread: exit 0 with the count at two, exit 2 and the re-open line at three
+  ok   a solver-only three-dot can move a solver golden and not a card state, and the card the reverse
+  ok   a solver-only branch that leaves main's card claims exactly as found is not refused for them
+  ok   null control: a branch that CAN move a card state is still refused an inherited card list
+  ok   a solver-only branch that DELETED main's card claims is refused
+  ok   a solver-only branch with an inherited SOLVER list is still refused
+  ok   a three-dot that can move neither keeps the record-PR rule and message
+  ok   a release stamp that empties a baseline claim it did not write passes
+  ok   a claim deletion with VERSION unchanged, moving backwards, or unreadable at the baseline is refused
+  ok   a VERSION bump that ADDS a claim, or deletes only some, is refused
+  ok   a VERSION bump whose solver claims-for is not the new VERSION is refused
+  ok   a VERSION bump whose card claims-for is not the new VERSION is refused
+  ok   a stamp-shaped commit with two parents (a pull request's merge ref, or its merge into main) or none (a graft root) is refused
+  ok   a stamp is recognised only on main's ref inside Actions, and outside Actions as before
+  ok   a VERSION bump that also touches a file stamp.py never writes is refused
+  ok   inherited claim lines are dropped and may-drift is kept
+  ok   a rewritten reason is not an inherited-claims autofix
+  ok   an empty list is not an inherited-claims autofix
+  ok   both inherited claim files are emptied in one apply
+  ok   two branches' notes both survive a claim-file merge
+  ok   a merged claim file keeps its stamp, its header and its may-drift lines
+  ok   a comment-only merge claims nothing it was not given
+  ok   claims both sides added on different scenarios are both kept
+  ok   a scenario both sides rewrote is refused, not unioned
+  ok   a claim one side deleted and the other left alone stays deleted
+  ok   a claim one side deleted and the other rewrote is refused
+  ok   a claim main deleted and this branch left alone stays deleted
+  ok   a claim both sides added identically resolves, kept once
+  ok   claims both sides changed under different claims-for stamps are refused
+  ok   a branch's claims merge over a release stamp that emptied the list
+  ok   the release stamp merges alike from either side
+  ok   a claim the branch edited against the stamp's deletion is still refused
+  ok   a stamped side holding only post-stamp claims merges per scenario (#4555)
+  ok   the branch's side stamped with only post-stamp claims merges alike (#4555)
+  ok   a stamped side retaining a base claim keeps the different-stamps refusal
+  ok   conflicting post-stamp edits to one new scenario stay refused (#4555)
+  ok   stamps both sides moved apart are refused though one side is empty
+  ok   a side that removed the stamp is not a release stamp
+  ok   claims both sides changed under one stamp both bumped resolve per scenario
+  ok   the inherited-claims guard cannot catch a unioned claim list
+  ok   a claim list only one side touched is carried, not refused
+  ok   merging a file with itself returns it byte-identical
+  ok   a may-drift line added on one side survives the merge
+  ok   a may-drift line one side suspended stays suspended through the merge
+  ok   a may-drift line this branch suspended beside a reworded neighbour stays suspended
+  ok   a may-drift line main suspended beside a reworded neighbour stays suspended
+  ok   a may-drift line deleted against rewritten is refused and named
+  ok   a may-drift line rewritten both ways is refused and named
+  ok   a stamp this branch bumped beside an adjacent note is the one stamp kept
+  ok   a stamp main bumped beside an adjacent note is the one stamp kept
+  ok   a stamp both sides bumped differently is refused and named
+  ok   git resolves a real two-branch note conflict through the driver
+  ok   and it leaves a conflict for a scenario both sides rewrote
+  ok   git resolves claims both sides added on different scenarios
+  ok   the merge verification passes the file the merge actually produced
+  ok   the merge verification catches a lost stamp, a lost may-drift line, a smuggled claim and surviving markers
+  ok   the merge verification catches a suspended may-drift line put back
+  ok   .gitattributes routes both claim files to the merge driver
+  ok   a .gitattributes that routes only one claim file is refused
+  ok   tools/merge/ledger_merge.py --self-test passes
+  ok   orchestrator_tick.py --self-test passes (it reads roster_lib's closed set)
+  ok   tools/audit/seat/ci_priority.py --self-test passes
+  ok   tools/audit/seat/ci_pause.py --self-test passes
+  ok   tools/pr/cancel_superseded.py --self-test passes
+  ok   #493-shaped roster-only still scopes card_drift and env_drift out
+  ok   roster-only #493 with copied card claims is refused
+  ok   empty claims on a roster-only three-dot pass
+  ok   a claim-bearing change that touches solver fixtures is not a record-PR violation
+  ok   a claim-bearing change that touches the card is not a record-PR violation
+  ok   a claim-bearing change to the capture code is not a record-PR violation
+  ok   a test file that is NOT a capture source still cannot justify a claim
+  ok   run.sh always runs env_drift.py --claims-only through run_always
+  ok   run_always never consults in_scope
+  ok   a roster-only three-dot that leaves the baseline's card claims alone passes
+  ok   a roster-only three-dot that DELETES the baseline's card claims is refused
+  ok   the merge-tree checkout's list is the baseline's, so without CLAIM_HEAD the inherited check fires
+  ok   CLAIM_HEAD reads the branch's own empty list, so a no-drift branch over a claiming main passes
+  ok   CLAIM_HEAD pointing at an edited file that kept the list still fires the inherited check (the real-defect arm)
+  ok   CLAIM_HEAD pointing at a byte-identical file is the no-claim state (R9-F10.8)
+  ok   a claim-untouching branch whose head and fork agree passes though ref moved
+  ok   check_claims_hygiene passes a release stamp and refuses the same deletion without the VERSION bump
+  ok   check_claims_hygiene refuses the same stamp forged as a merged pull request
+  ok   check_claims_hygiene refuses the same one-parent stamp on a branch dispatch
+  ok   the autofix refuses a three-dot that moves nothing claimable, and writes nothing
+  ok   the autofix still empties an inherited card list on a branch that moved the card
+  ok   the autofix leaves an inherited CARD list alone on a branch that moved only solver files, and writes nothing
+  ok   a branch that only merged a claiming main passes claims hygiene
+  ok   the autofix leaves a claim file the branch never edited byte-identical
+  ok   an untouched claim file is not an inherited-claims rewrite
+  ok   lines a branch inherited excuse no drift and go stale for nobody
+  ok   a claim line written beside an inherited one is the branch's own
+  DRIFT wood_coil: 1 leaves moved vs 4d8f1d4eda471b04feb3e09fa8f8f2ce9a9e05b0
+         wood_coil.v: 1 vs 2
+  ok   a carried claim line does not excuse a moved fixture
+  ok   main() judges drift and staleness with excusing_claims, not the raw file
+  CLAIMED wood_coil: 1 leaves moved (F6.4: another lane's claim; this lane moves it too)
+         wood_coil.v: 1 vs 2
+  ok   a claim line the branch wrote excuses its moved fixture
+  ok   the autofix judges an untouched file against the fork point, not main's tip
+  ok   a branch that edited the claim file and kept main's list is still inherited
+  ok   a stale claim is not judged on a branch that moves nothing claimable
+  ok   and it IS judged on a branch that moved a fixture (null control)
+  ok   check_claims_hygiene accepts empty claims on a roster-only three-dot
+  ok   an unanswerable three-dot still judges staleness, rather than quietly passing
+  ok   a comparison ref with no merge base is refused, not read as no claim owed
+  ok   and the same fixture still answers an ordinary comparison (null control)
+  ok   check_claims_hygiene accepts a real claim-bearing PR that moves solver fixtures
+  ok   the same solver PR that also EMPTIED the baseline's card list is refused for the card file
+  ok   a stamp that leaves claims behind is refused
+  ok   the stamped-with-claims message names both versions and the fixture
+  ok   a stamp claiming nothing is accepted
+  ok   a branch behind the baseline's version may still claim its own drift
+  ok   a malformed version is left to the rule that owns it
+  ok   may-drift accepts the fixtures the gate calls non-reproducible
+  ok   may-drift also accepts the owner-sanctioned #1208 movers and nothing else
+  ok   may-drift also accepts the #1207 directive's movers and nothing else
+  ok   may-drift carries the #4183 code-declared mover, with no claim-file line
+  ok   and refuses every fixture whose floats DO travel
+  ok   the refusal names both the stray entry and the category's real scope
+  ok   a scenario cannot be claimed and may-drift at once
+  ok   an empty may-drift list is always fine
+  ok   this tree's may-drift entries parse, with reasons, and every allowed name is may-drift or claimed for this VERSION
+  ok   and the relaxed rule still refuses a sensitive fixture that is neither may-drift nor claimed, or claimed only for another VERSION
+  ok   and none of them leaks into the claim list
+  ok   this tree's own claim file passes the scope check
+  ok   env_drift itself refuses an allowed name that is neither may-drift nor claimed for this VERSION, and the null control holds
+  ok   env_drift's coverage rule counts only a claim for this VERSION
+  ok   and env_drift runs the coverage rule in both CLI paths, --claims-only included -- the path the stamp's self-check execs on the post-stamp tree
+  ok   may-drift judged keys are exactly the forecast and baseline fields
+  ok   may_drift_judged_diffs keeps baseline_cost and drops plan schedules
+  ok   may_drift_exempt_diffs is the complement on mixed diffs
+stamp: read 1/4: <urlopen error timed out>; sleeping 5s
+stamp: read 1/4: HTTP Error 502: Bad Gateway; sleeping 5s
+stamp: read 2/4: HTTP Error 500: Server Error; sleeping 15s
+stamp: read 1/4: <urlopen error timed out>; sleeping 5s
+stamp: read 2/4: [Errno 104] reset; sleeping 15s
+stamp: read 3/4: HTTP Error 503: Service Unavailable; sleeping 45s
+stamp: read 1/4: HTTP Error 502: Bad Gateway; sleeping 5s
+stamp: read 2/4: HTTP Error 502: Bad Gateway; sleeping 15s
+stamp: read 3/4: HTTP Error 502: Bad Gateway; sleeping 45s
+stamp: read 1/4: Get "https://api.github.com/repos/o/r/x": EOF; sleeping 5s
+stamp: read 1/4: gh: HTTP 502; sleeping 5s
+stamp: read 2/4: gh: HTTP 502; sleeping 15s
+stamp: read 3/4: gh: HTTP 502; sleeping 45s
+  ok   tools/release/stamp.py's --self-test passes
+  ok   a claim file stamp.py rewrites passes env_drift's claims guard on the push to main, and both agree on the files a stamp writes
+  ok   a branch cut before a stamp merges its claims over the file stamp.py wrote
+  ok   the claim file stamp.py would write from this tree covers every allowed may-drift name -- each suspended entry restored with the claims deleted
+  ok   stamp.py is no longer INERT: closure.py must classify it
+  ok   narrowing INERT leaves every non-audit tools/ file in the must-classify set
+  ok   the pull-request note names the gate lease and the seat instruments
+  ok   the committed table records stamp.py in tests/entities.py's own closure
+  ok   a change to stamp.py selects tests/entities.py
+
+-- Committed-fixture staleness (#347)
+  ok   a key the committed fixture lacks is structural staleness
+  ok   and so is a key the fixture has that the code no longer produces
+  ok   and so is a leaf whose JSON type changed
+  ok   a float that moved with the solver basin is not staleness
+  ok   nor is an integer that flipped with it
+  ok   nor is a boolean schedule that flipped
+  ok   nor is a plan-derived list whose LENGTH moved
+  ok   nor is a schedule this basin never populated at all
+  ok   a payload with a float anywhere is not exact-comparable
+  ok   the config-flow fixture is float-free, so the exact level covers it
+  ok   and a solver fixture is not, so the exact level leaves it alone
+  ok   a real fixture with every float, int and bool moved is not stale
+  ok   and every one of those moves is still counted for the nightly
+  ok   while the same payload with one key added IS stale
+  ok   the exact level catches a string-valued move the structure cannot see
+  ok   the gate fails on the float-free fixture's string move
+  ok   and on the fixture that grew a key
+  ok   and on a captured scenario with no committed fixture at all
+  ok   but NOT on the solver fixture whose floats merely moved
+  ok   which is still reported, because a nightly can act on it
+  ok   and the gate's verdict counts only what it fails on
+  ok   and the verdict NAMES every stale fixture
+  ok   and says how many, how to re-record, and which need care
+
+-- Reauthentication (D10-08)
+  ok   a refused token starts the reauth flow once, not per cycle
+  ok   recovery re-arms the flow for a future revocation
+  ok   the reauth flow opens a confirm form asking for the token
+  ok   a valid token is written through and the entry reloads
+
+-- Coordinator config_entry (R3-D10-04)
+  ok   super().__init__ is passed config_entry=entry
+
+-- Reconfigure (D10-14)
+  ok   an entry for this handler reports reconfigure support the way HA 2024.6 discovers it
+  ok   the config flow carries the reconfigure step
+  ok   reconfigure reopens the first screen rather than a fresh wizard
+  ok   the reopened screens are prefilled with this entry's answers
+  ok   the reopened sensor step carries this entry's picks
+  ok   a slot this entry leaves empty is not invented
+  ok   re-submitting this entry's own identity updates it instead of aborting
+  ok   the entry reloads on the new answers
+  ok   a rename is written through, title and all
+  ok   a slot the user cleared is dropped, not silently kept
+  ok   and the entry's unique id follows the picks, as a delete-and-recreate would
+  ok   reconfiguring into another entry's plant is refused
+  ok   the reconfigure success abort has a string to show
+
+-- Diagnostics (D10-12)
+  ok   the Tibber token never leaves the instance
+  ok   no precise coordinate leaves the instance, from data or from options
+  ok   the location is redacted whole, from data and from options, not coarsened
+  ok   the rounded-coordinate search ignores a clock reading that contains one
+  ok   a genuinely coarsened coordinate in the payload still fails the clock-free search
+  ok   a coordinate nested below the top level, inside a list, is redacted
+  ok   a coordinate that is not a number is redacted too (None stays None, as in Home Assistant)
+  ok   the installation name the user typed never leaves the instance
+  ok   the entity ids and the MQTT topic survive redaction
+  ok   the diagnostics config is the live config, with options laid over setup data
+  ok   the setup data is kept beside it, with the keys options override named
+  ok   an option equal to its setup value is not named as overriding it
+  ok   the setup data is redacted like the live config
+  ok   the payload is plain JSON and names the coordinator's state
+  ok   the learner summaries are present
+  ok   the coordinator snapshot carries the live counter values, not None placeholders
+  ok   the diagnostics view and the download report the mode a real coordinator was set to, for each of two modes
+  ok   a coordinator without the view reports None fields and no learner keys
+  ok   UX-7: the bundle carries the last diagnosis, the input states and the learning view
+  ok   UX-7: the plan summary counts steps and slots and carries the totals, not the series
+  ok   UX-7: no person, device tracker or calendar id leaves the instance, from the entry or an input problem
+  ok   every option picker admitting a person, device tracker or calendar is covered by PRIVATE_ENTITY_ID, and its key is redacted whatever entity it holds
+  ok   UX-7: the over-redaction control -- an ordinary sensor id survives beside them
+  ok   UX-7: a coordinator that has not published yet still downloads, with empty sections
+  ok   a learner without a callable summary is omitted; one that raises reports unavailable
+
+-- Entity base classes (D10-08)
+  ok   entity.py exists and defines HeatPumpOptimizerEntity
+  ok   the shared base is a CoordinatorEntity declaring the plumbing exactly once
+  ok   the sensor platform imports the shared base from .entity
+  ok   the binary_sensor platform imports the shared base from .entity
+  ok   the button platform imports the shared base from .entity
+  ok   the climate platform imports the shared base from .entity
+  ok   the switch platform imports the shared base from .entity
+  ok   the datetime platform imports the shared base from .entity
+  ok   the binary_sensor and button bases take their identity from the one keyed initialiser (#4549)
+  ok   no CoordinatorEntity base classes remain in the platform files
+  ok   sensor.HeatPumpOptimizerSensorBase still exists and builds on the shared base
+  ok   binary_sensor._OptimizerBinarySensorBase still exists and builds on the shared base
+  ok   button._OptimizerButtonBase still exists and builds on the shared base
+  ok   climate.HeatPumpOptimizerClimate still exists and builds on the shared base
+  ok   switch.OptimizerEnableSwitch still exists and builds on the shared base
+  ok   datetime.AwayReturnDateTime still exists and builds on the shared base
+  ok   an entity from sensor keeps has_entity_name and the coordinator's device_info
+  ok   an entity from binary_sensor keeps has_entity_name and the coordinator's device_info
+  ok   an entity from climate keeps has_entity_name and the coordinator's device_info
+  ok   an entity from switch keeps has_entity_name and the coordinator's device_info
+  ok   an entity from button keeps has_entity_name and the coordinator's device_info
+  ok   an entity from datetime keeps has_entity_name and the coordinator's device_info
+
+-- #284 singular schedule and plan states
+  ok   one DHW heating step is a period, not periods (#284)
+  ok   two DHW heating periods keep the plural (#284)
+  ok   one plan slot is a slot, not slots (#284)
+  ok   two plan slots keep the plural (#284)
+  ok   DHW Heating Schedule's period count is DHW Heating Plan's slot count (#1644)
+  ok   and a schedule with no plan dict has no period count: unknown, not a count from raw draws (#1644, D8-s1-01)
+
+-- #558 D3 enumerated sensor states
+  ok   optimization_mode declares the enum device class
+  ok   optimization_mode declares exactly its measured states as options
+  ok   optimization_mode carries no unit of measurement
+  ok   optimization_mode carries no state class
+  ok   heat_pump_action declares the enum device class
+  ok   heat_pump_action declares exactly its measured states as options
+  ok   heat_pump_action carries no unit of measurement
+  ok   heat_pump_action carries no state class
+  ok   plan_narrative declares the enum device class
+  ok   plan_narrative declares exactly its measured states as options
+  ok   plan_narrative carries no unit of measurement
+  ok   plan_narrative carries no state class
+  ok   predictive_optimization_insight declares the enum device class
+  ok   predictive_optimization_insight declares exactly its measured states as options
+  ok   predictive_optimization_insight carries no unit of measurement
+  ok   predictive_optimization_insight carries no state class
+  ok   every declared state survives Home Assistant's own enum validation
+  ok   and an undeclared state raises, so the check above can fail
+  ok   a None native_value is unknown, not an enum violation
+  ok   the mode options are OPERATION_MODES with no reserved 'unknown' fallback
+  ok   every function building a pump action is a named producer
+  ok   the action options cover every mode its producers actually write
+  ok   and declares nothing beyond what its producers emit
+  ok   every optimizer REASON_ constant has a narrative template
+  ok   the hot-water witness: the dearest step is dhw_preheat, a later in-window step is dhw_window
+  ok   the hot-water claim detector reads every replaced sentence as a claim
+  ok   no dhw_preheat sentence claims a price and no dhw_window sentence claims the present, in any language
+  ok   no card dhw_preheat label claims a price and no dhw_window label claims the present, in any language
+  ok   the claim detector reads every replaced card label as a claim
+  ok   a first-step charge under way is kept on a tank above its start temperature, and dropped when none is under way
+  ok   no hysteresis help says a first-step charge only may be running
+  ok   the may-be-running detector reads the three replaced sentences
+  ok   every rain-multiplier description states the full and the zero rain rate effective_heat_loss_coefficient applies, in proportion between
+  ok   the rain-rate check refuses a text that names other rates
+  ok   the no-prices message's step count is the run's own minimum: one step short answers no_prices, that many does not
+  ok   every enum option is a legal Home Assistant translation key
+  ok   every enum option has an English and a translated state name in every language
+  ok   OptimizationStatusSensor stays bare: it embeds SciPy and exception text
+  ok   no icons.json state key falls outside its sensor's enum options (#558 D4)
+  ok   and the unbounded status strings really are unbounded
+
+-- #558 D4 icon state translations
+  ok   every enum option has its own icon
+  ok   only the enum sensors carry a state section
+  ok   and no state icon merely repeats its own default
+  ok   and each state section actually distinguishes states
+  ok   production raises repair notices only through the helper that adds the docs link
+  ok   no bound coordinator method is handed to a thread (P12, #1529)
+  ok   the P12 barrier refuses the pre-fix diagnose hand-off and passes its nulls
+  ok   no live hub, thermal model or sysid experiment is handed to a thread or the process worker (#1736, #4565)
+  ok   the hub barrier refuses a live hub, model or sysid in every hand-off and passes its copies
+  ok   _async_update_data does not await between clearing _refresh_task and take_trailing (#4548)
+  ok   the refresh-window check catches an await after clearing _refresh_task and passes clearing after it
+  ok   the derived producer set covers the four D3 named by hand
+  ok   and the action options cover every mode the derived producers write
+  ok   which is the same answer the named scan gave, so neither is doing it alone
+
+-- #558 D5 service translations
+  ok   every service and field is named and described in all three catalogues
+  ok   and services.yaml keeps structure only, not text
+  ok   the da service text is actually translated
+  ok   the de service text is actually translated
+  ok   the fi service text is actually translated
+  ok   the nb service text is actually translated
+  ok   the sv service text is actually translated
+  ok   the documented services are exactly the registered ones
+  ok   every translation string is a legal format string for hassfest
+
+-- #558 D6 numeric schedule companion
+  ok   the deprecated sensor still publishes exactly what it shipped
+  ok   including the ungrammatical '1 steps', which is shipped and so is frozen
+  ok   the companion publishes the step count as an integer
+  ok   and separates no-data from an empty schedule, which the sentence cannot
+  ok   the two sensors describe the same schedule
+  ok   the companion records no long-term statistics
+  ok   and stays diagnostic, beside the sensor it replaces
+  ok   the deprecated sensor says so, and names its replacement
+  ok   and it is still registered, because removing it is the breaking change D6 was reshaped to avoid
+  ok   every job driving a history-reading script checks out the history
+  ok   the nightly reporter is wired into a job that runs on pull requests
+  ok   and passes it no argument that would pin its answer
+  ok   exactly six jobs in tests.yml override the workflow's read-only floor (cancel-superseded, `actions: write`, is ci.yml's since the umbrella)
+  ok   no nightly.yml job overrides that workflow's read-only floor
+  ok   and the nightly reporter's own widening is read-only
+  ok   the reporter watches exactly the lanes a pull request cannot see
+  ok   and the derivation drops a lane that also runs on push and adds one that runs on the schedule (null control)
+  ok   lanes=beat skips every heavy nightly lane and runs record-autofix; no input runs every lane
+  ok   nightly.yml declares the lanes choice input (all, beat) defaulting to all
+  ok   the reporter separates failed, passed, still-running and never-ran
+  ok   no run, a stale run and a run whose lanes were skipped are all ABSENT
+  ok   an unrecognised job conclusion is reported, not waved through
+  ok   a newer in-flight run annotates the verdict and does not become it
+  ok   and every state says in the report that it blocks nothing
+  ok   the reporter is classified: NOT_A_TEST, and not on INERT
+  ok   run.sh's two script-accounting exclusion lists name the same scripts
+  ok   every script run.sh skips is one closure.py already refuses to select
+  ok   and a script closure.py will not select is either skipped by run.sh or run by it
+  ok   a run whose OWN conclusion is not a passing one is FAILED, whatever its jobs say
+  ok   and the same jobs under a passing run conclusion are still PASSED
+  ok   and when no job failed the report names the run's conclusion as the evidence
+  ok   pick_runs picks the newest concluded and newest in-flight by created_at, not by listing order
+  ok   a failed lane is superseded only by a NEWER in-flight run that concluded the same job green; every other arm stays FAILED
+  ok   main fetches the in-flight run's jobs and grades with them: a superseded failure exits 0, a newer failed or unreadable lane stays FAILED, and a green concluded run fetches nothing
+  ok   a run carrying no created_at is UNREADABLE, not a KeyError and not a verdict
+  ok   a jobs page that does not carry every job of the run is UNREADABLE, not a partial answer
+  ok   a stale first listing is corroborated before the nightly is called ABSENT, and a nightly every listing agrees is old stays ABSENT
+  ok   the staleness boundary is the one the constant's comment defends
+  ok   a workflow younger than its first cron slot reads NEW and green, the same one 26 h on with no run reads ABSENT, and a disabled one names its state
+  ok   the reporter's schedule period is the nightly cron's: daily
+  ok   the workflow's record is read once when no run exists, and never otherwise
+  ok   nightly.yml titles a lanes=beat run nightly_status.BEAT_TITLE, and no other run
+  ok   a lanes=beat dispatch is never the graded nightly, by discovery or by --run-id; a newer lanes=all dispatch still is (null control)
+  ok   a rowless merge is PENDING until the threshold, and OVERDUE at it
+  ok   an EMPTY window is its own verdict and is not reported as a pass
+  ok   a record-class merge's open self-row rows it; an ordinary merge's open row does not (null control)
+  ok   a row file rows its own pull request and no other
+  ok   both merge-subject conventions are collected, and neither direct push is
+  ok   a merge commit's title comes from its body, not from the branch it names
+  ok   a subject that only MENTIONS a pull request is not taken as being it
+  ok   a title-subject merge is numbered from a body Merge pull request line
+  ok   an unattributable merge is UNCHECKED, loudly, and never EMPTY
+  ok   a direct-push merge commit is dispositioned -- record-only by its files, anything else by a tracked line naming its sha -- or stays UNCHECKED (R9-RO-9a)
+  ok   a release stamp alone is EMPTY, not UNCHECKED -- the guard keys on parents
+  ok   the OVERDUE alarm is reachable from a first-parent LOG, not only from hand-built entries
+  ok   the ledger and the record lane pick the window with the same tag filter
+  ok   --check raises OVERDUE and UNCHECKED, and passes OK and EMPTY
+  ok   delivery_status --head selects its window
+  ok   delivery_status --head at the tip is unchanged (null control)
+  ok   delivery_status default head is origin/main
+  ok   --require-rows refuses a PENDING window, and every red --check raises
+  ok   a disposition is matched on the whole number, in both spellings
+  ok   the #201 region is replaced in place, and the issue's own text survives
+  ok   exactly two governance jobs override the workflow's read-only floor
+  ok   plant: record's pre-U4-resume `if:` reaches a dispatch at a PR branch
+  ok   record (issues: write) runs at main only: push, schedule, dispatch there
+  ok   record holds a write grant and is unreachable from a PR branch
+  ok   and the contract lane's widening is the one read it needs
