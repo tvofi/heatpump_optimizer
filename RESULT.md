@@ -11,7 +11,7 @@ structure rc=0 seconds=209
 cycle_lane rc=0 seconds=169
 stress rc=1 seconds=924
 backtest rc=0 seconds=90
-boost_drift_replay NOT RUN
+boost_drift_replay rc=0 seconds=276
 optimality NOT RUN
 edge NOT RUN
 arch_score_head NOT RUN
