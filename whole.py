@@ -3,9 +3,10 @@
 
     python3 whole.py run --ref ciproxy/<name> --head <sha40> --from <branch of the head> --plan plan.txt [--no-merge]
     python3 whole.py order plan.txt          the order the lines would run in
+    python3 whole.py list [--part k/n]       the scripts tests/run.sh of the checkout runs: the only source of a list of test scripts
     python3 whole.py --self-test
 
-plan.txt: one command a line, in any order; `<name> :: <command>` gives the line its own name in the record. Three words stand for CI's own steps:
+plan.txt: one command a line, in any order; `<name> :: <command>` gives the line its own name in the record. These words stand for CI's own steps: @gate (or @gate k/n, one part of n), every command tests/run.sh runs at that head, read from it;
 @wave (every run step of governance.yml's wave-script job, in a second checkout, because its first step puts files of main over the tree, and
 the fold_ledger check of the tested tree before it), @coverage (the measuring step of tests.yml's coverage job) and @selftests (the steps of the
 instrument-self-tests job that tools/ci/selftest_scope.py selects for this diff). A line whose name starts with @ and is none of these is refused. Every line runs in the
@@ -39,7 +40,7 @@ ORDER = [("ledger", r"fold_ledger"), ("wave", r"@wave|^wave-script"), ("lint", r
          ("claims", r"--claims-only"), ("selftest", r"self-?test"), ("structure", r"tests/structure\.py|class_ratchet\.py"), ("closures", r"derive_closures|closure\.py check"),
          ("coverage", r"@coverage|coverage_tree|coverage_ratchet"), ("stress", r"tests/stress\.py"), ("mutation", r"mutation_table"), ("last", r"finite_boundary")]
 RANK = {k: i for i, k in enumerate(["ledger", "wave", "lint", "claims", "structure", "suite", "closures", "coverage", "stress", "mutation", "selftest", "last"])}
-REQUIRED = {"run.sh": r"tests/run\.sh", "structure": r"tests/structure\.py", "class_ratchet": r"class_ratchet\.py", "policy_lint": r"policy_lint\.mjs",
+REQUIRED = {"run.sh": r"tests/run\.sh|^@gate$", "structure": r"tests/structure\.py", "class_ratchet": r"class_ratchet\.py", "policy_lint": r"policy_lint\.mjs",
             "no-copies": r"closure\.py no-copies", "fold_ledger": r"fold_ledger\.py check", "@wave": r"^@wave$", "@selftests": r"^@selftests$"}
 CLOSURES = {"derive_closures": r"derive_closures\.sh", "closure-check": r"closure\.py check"}
 #: The words the readers of a record look for (required.py, full_pass.sh), one line for all steps of a kind.
@@ -56,6 +57,34 @@ def kind(cmd: str) -> str:
     return next((k for k, rx in ORDER if re.search(rx, cmd)), "suite")
 
 
+def gate(run_sh: str, part: str = "") -> list:
+    """Every command tests/run.sh runs at that head, run-always lines included, as CI's drift lane runs them. Never typed by hand: a `run` line of a
+    form not known here is refused, not skipped. part "k/n": the k-th of n parts; plan_view and the card scripts, which read its payload, stay in one."""
+    out = []
+    for l in run_sh.splitlines():
+        if not re.match(r"\s*run(_always)?\s", l):
+            continue
+        m = re.match(r'\s*run(?:_always)?\s+("\$PYTHON"|node)\s+(tests/\S+)(.*?)\s*$', l)
+        if not m:
+            if re.match(r'\s*run_always\s+"\$[1@]"', l):
+                continue  # the body of run(): what it hands through is listed from its own `run` line
+            raise SystemExit(f"tests/run.sh has a run line of a form the list does not know: {l.strip()}")
+        cmd = f'{"node" if m[1] == "node" else "python3"} {m[2]}{m[3]}'.replace('"$GOLDEN_REF"', '"$PINNED"')
+        if cmd in ("python3 tests/golden.py", 'python3 tests/env_drift.py "$PINNED"'):
+            continue  # drift mode runs `env_drift.py --all` in their place
+        out.append(f'GOLDEN_MODE=drift GOLDEN_REF="$PINNED" {cmd}')
+    if not out:
+        raise SystemExit("tests/run.sh names no script: nothing to derive a list from")
+    if part:
+        k, n = map(int, part.split("/"))
+        if not 1 <= k <= n:
+            raise SystemExit(f"part {part}: k is 1..n")
+        cards = [c for c in out if re.search(r"tests/(plan_view|card|card_drift|setup_qa_render)\.", c)]
+        rest = [c for c in out if c not in cards]
+        out = [c for i, c in enumerate(rest) if i % n == k - 1] + (cards if k == n else [])
+    return out
+
+
 def parse(text: str) -> list:
     """[(name, command, kind)] in the order they run; equal kinds keep the order of the file."""
     out = []
@@ -65,8 +94,8 @@ def parse(text: str) -> list:
             continue
         name, sep, cmd = l.partition(" :: ")
         name, cmd = (name.strip(), cmd.strip()) if sep else (l, l)
-        if cmd.startswith("@") and cmd not in ("@wave", "@coverage", "@selftests"):
-            raise SystemExit(f"{cmd} is not a word of the plan: @wave, @coverage or @selftests")
+        if cmd.startswith("@") and cmd not in ("@wave", "@coverage", "@selftests") and not re.fullmatch(r"@gate( \d+/\d+)?", cmd):
+            raise SystemExit(f"{cmd} is not a word of the plan: @gate, @gate k/n, @wave, @coverage or @selftests")
         out.append((name, cmd, kind(cmd)))
     if any(c == "@wave" for _, c, _ in out) and not any(k == "ledger" for _, _, k in out):
         out.insert(0, ("fold_ledger check", "python3 -I tools/audit/fold_ledger.py check", "ledger"))
@@ -261,7 +290,9 @@ class Test:
             if cmd == "@selftests":
                 out += self.selftests() if not self.box.get("*") else [(name, cmd, k)]
                 continue
-            if cmd == "@wave":
+            if cmd.startswith("@gate"):
+                out += [(c, c, kind(c)) for c in gate((self.repo / "tests/run.sh").read_text(), cmd[6:])]
+            elif cmd == "@wave":
                 out += self.wave() if not self.box.get("*") else [(name, cmd, k)]
             elif cmd == "@coverage":
                 out.append(("coverage (the coverage job's measuring step)", COVERAGE, k))
@@ -731,6 +762,35 @@ def self_test() -> int:
         rc = t.run("refs/heads/handoff/y")
         r = g("show", "ciproxy/c:RESULT.md", c=d / "origin.git")
         check("a conflict with main names the files, INCOMPLETE", rc == 3 and "CONFLICT with main in: kept" in r and r.endswith("VERDICT: INCOMPLETE"), r)
+        g("checkout", "-q", "-f", "-B", "main", "origin/main")
+        run_sh = ('run() {\n    run_always "$@"\n}\n  run_always "$PYTHON" tests/closure.py selftest\n  run "$PYTHON" tests/a.py\n'
+                  '    run "$PYTHON" tests/golden.py\n    run "$PYTHON" tests/env_drift.py --all "$GOLDEN_REF"\n  run node tests/card.mjs\n')
+        (d / "work/tests/run.sh").write_text(run_sh)
+        (d / "work/tests/a.py").write_text("")
+        (d / "work/tests/card.mjs").write_text("")
+        (d / "work/tests/env_drift.py").write_text("")
+        (d / "work/tests/closure.py").write_text("raise SystemExit('FAIL the run-always line')\n")
+        g("add", "-A")
+        g("commit", "-qm", "a suite")
+        g("push", "-q", "origin", "main", "main:refs/heads/handoff/z")
+        head = g("rev-parse", "HEAD")
+        got = [c.split('"$PINNED" ', 1)[1] for c in gate(run_sh)]
+        check("the list is read from tests/run.sh: run-always lines in, golden.py's drift twin in its place",
+              got == ["python3 tests/closure.py selftest", "python3 tests/a.py", 'python3 tests/env_drift.py --all "$PINNED"', "node tests/card.mjs"], str(got))
+        check("the parts cover the list once", sorted(gate(run_sh, "1/2") + gate(run_sh, "2/2")) == sorted(gate(run_sh)))
+        try:
+            gate("  run bash tests/new.sh\n")
+            check("a run line of an unknown form is refused", False)
+        except SystemExit as e:
+            check("a run line of an unknown form is refused", "does not know" in str(e))
+        rc, r = go("python3 tests/a.py", "pip.sh")
+        check("PLANTED a list of script names typed by hand: it never names closure.py selftest, and is no PASS",
+              rc == 0 and "closure.py" not in r and "\nVERDICT: PART-PASS" in r and "run.sh" in r, r)
+        n_t = Test(d / "work", "ciproxy/g", head, "@gate", ["bash", str(d / "pip.sh")])
+        rc = n_t.run("refs/heads/handoff/z")
+        r = g("show", "ciproxy/g:RESULT.md", c=d / "origin.git")
+        check("@gate on the same head is red on the run-always line, and every expected script has its rc",
+              rc == 1 and re.search(r"tests/closure\.py selftest rc=1", r) and all(f"{c} rc=" in r for c in gate(run_sh)) and r.endswith("VERDICT: FAIL"), r)
         COVERAGE = measuring
     print("SELF-TEST", "FAIL" if bad else "PASS")
     return 1 if bad else 0
@@ -739,6 +799,13 @@ def self_test() -> int:
 def main() -> int:
     if sys.argv[1:2] == ["--self-test"]:
         return self_test()
+    if sys.argv[1:2] == ["list"]:
+        a = argparse.ArgumentParser()
+        a.add_argument("--part", default="")
+        a.add_argument("--repo", default=".")
+        a = a.parse_args(sys.argv[2:])
+        print("\n".join(gate((Path(a.repo) / "tests/run.sh").read_text(), a.part)))
+        return 0
     if sys.argv[1:2] == ["order"]:
         print("\n".join(f"{k:9} {n}" for n, _, k in parse(Path(sys.argv[2]).read_text())))
         return 0
