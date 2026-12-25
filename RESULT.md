@@ -4,16 +4,21 @@ head=7147637d451e7b494bb42de235573afe28a3e01a
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
 shard=1/1
 state=partial
-written=16
+written=21
 survivors=0
 
-62 site(s): 16 killed, 46 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 7 min on 4 workers.
+62 site(s): 21 killed, 41 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 8 min on 4 workers.
 
+pinned   custom_components/heatpump_optimizer/comfort_band.py:121 BOOLOP -- killed by tests/config_flow_steps.py: clearing solar_radiation_entity sticks once the manager validates the post; the same clear without the schema call clears solar_radiation_en
+pinned   custom_components/heatpump_optimizer/comfort_band.py:121 CMP_BOUND -- killed by tests/config_flow_steps.py: R11-LATE-P1-OPTIONS: a stored floor equal to the ceiling is not refused
 pinned   custom_components/heatpump_optimizer/disinfection.py:93 BOOLOP -- killed by tests/features_dhw.py: a stored lost record keeps its entity ids and drops the rest; a malformed one reads as none
 pinned   custom_components/heatpump_optimizer/disinfection.py:243 GUARD_OFF -- killed by tests/guard_pins.py: R12-SEAM-kernel-time disinfection release boundary
 pinned   custom_components/heatpump_optimizer/disinfection.py:261 BOOLOP -- killed by tests/features_dhw.py: recover owns again only a switch that reads on, and that once; one still unread stays lost
 pinned   custom_components/heatpump_optimizer/disinfection.py:261 GUARD_OFF -- killed by tests/features_dhw.py: a lost disinfection switch that reads on again takes its repair down (control, switch.al_new configured, restarted=False): on is turned off,
 pinned   custom_components/heatpump_optimizer/drift.py:108 BOOLOP -- killed by tests/guard_pins.py: R11-SEAM-cycle-reporting-p2 ac6bedc7 active override publishes manual_plan; R11-D3-PINS-inputs 349b2e11 stale wood probe warns once; R11-D3-
+pinned   custom_components/heatpump_optimizer/drift.py:108 CMP_BOUND -- killed by tests/features_inputs.py: null: a stamp in the past, at the clock, or absent is kept
+pinned   custom_components/heatpump_optimizer/drift.py:108 RETURN_DEL -- killed by tests/features_inputs.py: a clock set back by 1 min, 1 h or a day makes the plan stale no later than a steady clock does; null: a stamp in the past, at the clock, or 
+pinned   custom_components/heatpump_optimizer/duty_switch.py:666 BOOLOP -- killed by tests/features_inputs.py: the weekly snapshot takes no learner that stands in for an unread record; null: it takes one that was read
 pinned   custom_components/heatpump_optimizer/inputs.py:1571 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/legionella.py:548 GUARD_OFF -- killed by tests/features_dhw.py: a lost disinfection switch that reads off again takes its repair down (control, switch.al_new configured, restarted=False): on is turned off
 pinned   custom_components/heatpump_optimizer/off_restore.py:462 BOOLOP -- killed by tests/features_cycle.py: #4398 (D16-k1-1): a cycle failing in its reads under the update-failure hold, the plan stale, returns the supply switch to on and the freque
@@ -27,11 +32,6 @@ pinned   custom_components/heatpump_optimizer/thermal_model.py:645 RETURN_DEL --
 pinned   custom_components/heatpump_optimizer/thermal_model.py:653 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 OPEN custom_components/heatpump_optimizer/arbiter_record.py:176 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/arbiter_record.py:266 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
-OPEN custom_components/heatpump_optimizer/comfort_band.py:121 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
-OPEN custom_components/heatpump_optimizer/comfort_band.py:121 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
-OPEN custom_components/heatpump_optimizer/drift.py:108 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 35 
-OPEN custom_components/heatpump_optimizer/drift.py:108 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 35 
-OPEN custom_components/heatpump_optimizer/duty_switch.py:666 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/duty_switch.py:666 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/external_heat.py:184 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/external_heat.py:185 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
@@ -72,5 +72,5 @@ OPEN custom_components/heatpump_optimizer/sysid.py:410 CLAMP_DROP -- table's own
 OPEN custom_components/heatpump_optimizer/sysid.py:1971 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/sysid.py:1971 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 
-still running: custom_components/heatpump_optimizer/drift.py:108 CMP_BOUND tests/features_inputs.py for 0 min; custom_components/heatpump_optimizer/drift.py:108 RETURN_DEL tests/features_inputs.py for 0 min; null tests/config_flow_steps.py for 0 min; custom_components/heatpump_optimizer/duty_switch.py:666 BOOLOP tests/features_inputs.py for 0 min
+still running: custom_components/heatpump_optimizer/duty_switch.py:666 RETURN_DEL tests/features_inputs.py for 1 min; custom_components/heatpump_optimizer/external_heat.py:184 GUARD_OFF tests/features_inputs.py for 0 min; custom_components/heatpump_optimizer/external_heat.py:185 CMP_BOUND tests/features_inputs.py for 0 min; custom_components/heatpump_optimizer/external_heat.py:186 GUARD_OFF tests/features_inputs.py for 0 min
 VERDICT: INCOMPLETE
