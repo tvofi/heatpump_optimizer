@@ -228,6 +228,30 @@ if [ "${1:-}" = "--self-test" ]; then
   printf '#!/bin/sh\nexit 0\n' > "$T/.git/hooks/pre-push"
   ans "$(told)" "push guard:     NOT INSTALLED -- content_guard: REFUSE: pre-push exists" "a pre-push hook of somebody else's is reported, with the installer's reason"
   rm -rf "$T"
+  # AND THE FACTS ARE THE CLONE'S, on repositories whose answers are known: a printed constant passes every presence row above.
+  self=$(cd "$(dirname "$0")" && pwd)/$(basename "$0")
+  T=$(mktemp -d); (
+    throwaway_git_env
+    throwaway_git_init "$T/up" -q -b main && git -C "$T/up" commit -q --allow-empty -m a && git -C "$T/up" commit -q --allow-empty -m b
+    throwaway_git_clone -q "$T/up" "$T/full" && git -C "$T/full" checkout -q -b feature && git -C "$T/full" commit -q --allow-empty -m own
+    throwaway_git_clone -q "$T/up" "$T/detached" && git -C "$T/detached" checkout -q --detach
+    git -C "$T/up" commit -q --allow-empty -m ahead && git -C "$T/full" fetch -q
+    throwaway_git_clone -q --depth 1 "file://$T/up" "$T/shallow"
+  )
+  at() { (throwaway_git_env; unset HPO_SEAT_ROLE; CLAUDE_PROJECT_DIR="$T/$1" bash "$self" </dev/null); }
+  has() { # output, its exit status, a line it must hold (a prefix), label
+    if [ "$2" -eq 0 ] && [[ $'\n'"$1" == *$'\n'"$3"* ]]; then pass=$((pass+1)); printf '  ok   %s\n' "$4"
+    else fail=$((fail+1)); printf '  FAIL %s (rc %s: %s)\n' "$4" "$2" "$1"; fi
+  }
+  got=$(at shallow); rc=$?
+  has "$got" "$rc" 'shallow clone:  true  <- ' "a depth-1 clone reads shallow, with its warning"
+  got=$(at full); rc=$?
+  has "$got" "$rc" $'shallow clone:  false\n' "a full clone reads not shallow (null control)"
+  has "$got" "$rc" $'branch:         feature\n' "a named branch is printed by its name"
+  has "$got" "$rc" "merge-base:     $(git -C "$T/up" rev-parse main~1)"$'\n' "the merge base of a branch with its own commit, behind main, is the fork point"
+  got=$(at detached); rc=$?
+  has "$got" "$rc" $'branch:         DETACHED\n' "a detached checkout reads DETACHED"
+  rm -rf "$T"
   # THE ROLE PACK (tools/policy/role_pack.py). Unset, the hook prints exactly
   # what it printed before the pack existed: the same run with the variable
   # set must be that output plus one `role pack:` line, and nothing else.
