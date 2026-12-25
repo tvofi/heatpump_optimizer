@@ -2,3 +2,4 @@
 1798174632 CKPT checked out f212c4b1 detached, main 771c3df set as origin/main; locating replay script snapshot 99721dbefc5c
 1798174654 CKPT replay pair A/C x3 started detached via driver; then structure, ci_ratchet, class_ratchet, doc_claims, mutation_table, env_drift
 1798175207 CKPT replay reading 1 of 12 running (install-away, A); driver alive snapshot 1bb69eab5d68
+1798175484 CKPT replay still running snapshot d770ebe509b7
