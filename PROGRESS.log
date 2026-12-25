@@ -98,3 +98,4 @@
 1798223327 HB waits for done-selftests
 1798223600 HB waits for done-selftests
 1798223669 CKPT selftest step cloud-relay rc=0 snapshot 66254c257910
+1798223690 CKPT selftest step obligations-ledger rc=0 snapshot 27fab470e711
