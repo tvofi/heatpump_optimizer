@@ -7,7 +7,7 @@ tree=bbab5654b6d7020ab63e604602055de208552c0e
 
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_inputs.py rc=1 (47 s, logs/000.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_dhw.py rc=1 (178 s, logs/001.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/doc_claims.py: NOT RUN to its end yet: running for 3 min, last line: No weather forecast available — using current conditions. Predictive optimization will be limited.
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/doc_claims.py rc=1 (294 s, logs/002.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/assistant.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/ha_contract.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/guard_pins.py: NOT RUN
@@ -115,7 +115,57 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/closure.py selftest: NOT RU
     |     need[:96] > opt.model.params.dhw_store.charge_max_temp + 1e-6, got[3])
     |                                                                    ~~~^^^
     | IndexError: tuple index out of range
+    FAIL every surface has its home, or a reasoned exemption that still names one  [repair 'combi_store_direct_slab' (Hot water can run short: the floor is piped straight to the tank): no home on README.md: no bold lead names its title]
+    (650 surface(s), 648 homed, 1 exempt: python3 tests/doc_claims.py --surfaces lists them)
+    ok   red fixture: a service planted in services.yaml with no home is the one finding
+    ok   red fixture: a Default cell that disagrees with the shipped default (away_dhw_min_temperature) is a finding
+    FAIL no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)  [REFUSE custom_components/heatpump_optimizer/coordinator.py: long units 68 -> 69; new: "Open-loop propagation (R9 D12-s1-01): a plant-state field whose probe is omitted must ..."; REFUSE custom_compon
+    
+    -- fault-slot help and Fault alarm rows carry the fault hold (R11-OWNER-FAULT-HOLD)
+    ok   every fault-slot help without the option beside it, and every Fault alarm row, names Fault hold and its 10 minutes
+    the last lines:
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    | Heat-curve entity number.curve_offset is unavailable: not written
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    |   ok   the null-control row: a plan is published on every install --installs prints
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    | Optimization failed: planted solve failure
+    | Traceback (most recent call last):
+    |   File "./custom_components/heatpump_optimizer/coordinator.py", line 5675, in async_run_optimization
+    |     record = self._solve_record(solve_now, horizon)
+    |   File "./tests/doc_claims.py", line 6050, in <lambda>
+    |     coord._solve_record = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("planted solve failure"))
+    |                                           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "./tests/doc_claims.py", line 6050, in <genexpr>
+    |     coord._solve_record = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("planted solve failure"))
+    | RuntimeError: planted solve failure
+    |   ok   the observable reads false when the solve raises (its null control)
+    |   ok   every options-field gate is a row's or a declared not-user-facing one
+    |   ok   a new gated field no row names is red (null control)
+    |   ok   every row's gate is still referenced in its owning module
+    |   ok   a gate its module no longer references is red (null control)
+    |   ok   enumerate.py --self-test --production: the d12-installs arms, which the bare --self-test leaves out because they import the integration
+    | 
+    | 2 of 488 checks FAILED
 NOTE the plan names no closures, no coverage, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_inputs.py rc=1: FAIL combi recount (solve): the published fraction is heat_energy's rule over the space flux the last hot-water build was handed, the settled one, bitwise -- and that day's first round and its sign-flipped flux each give a
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_dhw.py rc=1: FAIL a combi store's plan that fills the store to its limit pays for no heat the full store refuses  [0.000 kWh refused in 96 steps, store to 53.69 C]
+REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/doc_claims.py rc=1: FAIL every surface has its home, or a reasoned exemption that still names one  [repair 'combi_store_direct_slab' (Hot water can run short: the floor is piped straight to the tank): no home on README.md: no bold lead names its t
 VERDICT: INCOMPLETE
