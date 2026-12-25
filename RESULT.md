@@ -52,7 +52,7 @@ self-test obligations-ledger rc=0 (3 s, logs/043.log)
 self-test post-merge-record-line rc=0 (0 s, logs/044.log)
 self-test post-merge-bookkeeping rc=0 (5 s, logs/045.log)
 self-test roster-queue-runner rc=0 (2 s, logs/046.log)
-self-test topic-grammar: NOT RUN
+self-test topic-grammar rc=0 (0 s, logs/047.log)
 self-test mutant-driver: NOT RUN
 self-test handover-prompt: NOT RUN
 self-test pr-merger: NOT RUN
