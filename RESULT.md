@@ -4,7 +4,7 @@ VERDICT: INCOMPLETE
 
 head=c93f434dcd28eb1648255c480ecb4f4058f163a7
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
-ran=145 planned=147
+ran=146 planned=147
 
 ## Commands (name rc seconds)
 class_ratchet rc=0 seconds=66
@@ -152,7 +152,7 @@ st137-Show-the-supervised-beat-refusing-its-ow rc=0 seconds=0
 st138-Show-the-PR-updater-delivery-row-sh-s-an rc=0 seconds=0
 st139-Show-the-self-test-scope-tools-ci-selfte rc=0 seconds=15
 st140-Show-the-self-test-scope-refusing-each-m rc=0 seconds=37
-st141-Refuse-a-self-test-read-set-the-committe NOT RUN
+st141-Refuse-a-self-test-read-set-the-committe rc=1 seconds=0
 st144-Refuse-a-detached-self-test-whose-status NOT RUN
 
 ## closures_check rc=1
@@ -633,3 +633,46 @@ last 40 lines:
     |   ok   climate entity keeps TURN_ON and TURN_OFF supported features
     | 
     | 1 of 3340 ENTITY CHECKS FAILED
+
+## st141-Refuse-a-self-test-read-set-the-committe rc=1
+last 40 lines:
+    |   UNMEASURED step outside-contract: this run left no trace of it
+    |   UNMEASURED step tick-loop: this run left no trace of it
+    |   UNMEASURED step heartbeat-andon: this run left no trace of it
+    |   UNMEASURED step beat-job-rows: this run left no trace of it
+    |   UNMEASURED step selftest-absorb: this run left no trace of it
+    |   UNMEASURED step hooks-setup: this run left no trace of it
+    |   UNMEASURED step offline-spy: this run left no trace of it
+    |   UNMEASURED step agy-local-ports: this run left no trace of it
+    |   UNMEASURED step throwaway-git-helper: this run left no trace of it
+    |   UNMEASURED step merge-train: this run left no trace of it
+    |   UNMEASURED step head-readiness: this run left no trace of it
+    |   UNMEASURED step carry-check-and-the: this run left no trace of it
+    |   UNMEASURED step train-launcher: this run left no trace of it
+    |   UNMEASURED step figure-check: this run left no trace of it
+    |   UNMEASURED step figure-census: this run left no trace of it
+    |   UNMEASURED step pin-rule: this run left no trace of it
+    |   UNMEASURED step github-rest-client: this run left no trace of it
+    |   UNMEASURED step ci-prelude: this run left no trace of it
+    |   UNMEASURED step ci-shards: this run left no trace of it
+    |   UNMEASURED step gate-predicate: this run left no trace of it
+    |   UNMEASURED step gate-sweep: this run left no trace of it
+    |   UNMEASURED step code-scanning-alert-lister: this run left no trace of it
+    |   UNMEASURED step ruleset-cut-over-instrument: this run left no trace of it
+    |   UNMEASURED step sweep-driver: this run left no trace of it
+    |   UNMEASURED step gantt-and-verdict-audit: this run left no trace of it
+    |   UNMEASURED step survivor-list: this run left no trace of it
+    |   UNMEASURED step mutant-router: this run left no trace of it
+    |   UNMEASURED step ci-probe-instrument: this run left no trace of it
+    |   UNMEASURED step code-scanning-wait: this run left no trace of it
+    |   UNMEASURED step ci-predictor: this run left no trace of it
+    |   UNMEASURED step local-alert-lister: this run left no trace of it
+    |   UNMEASURED step alert-lister-mutants: this run left no trace of it
+    |   UNMEASURED step prepr: this run left no trace of it
+    |   UNMEASURED step open-pr: this run left no trace of it
+    |   UNMEASURED step pr-args: this run left no trace of it
+    |   UNMEASURED step beatd: this run left no trace of it
+    |   UNMEASURED step update-pr: this run left no trace of it
+    |   UNMEASURED step selftest-scope: this run left no trace of it
+    |   UNMEASURED step selftest-scope-mutants: this run left no trace of it
+    | selftest_scope check: 135 gated step(s), 135 refusal(s)
