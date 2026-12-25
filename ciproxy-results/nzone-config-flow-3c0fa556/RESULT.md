@@ -9,5 +9,6 @@ tests/config_flow_steps.py	rc=0	35s
 tests/features.py	rc=0	1097s
 tests/features_actuation.py	rc=0	72s
 tests/features_inputs.py	rc=0	46s
+tests/features_model.py	rc=0	124s
 
 ## Failing lines (FAIL) with 3 lines after
