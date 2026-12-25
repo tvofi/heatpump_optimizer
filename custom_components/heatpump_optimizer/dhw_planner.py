@@ -898,6 +898,20 @@ class DhwPlanner:
             out[i] = left + dhw_coil_debit(float(wt[idx]), inlet, p.wood_tank_thermal_mass, coil, 1.0, dt)[1]
         return out
 
+    def _ready_when_full(self, store: DhwStore, ready: np.ndarray, floors: np.ndarray, h: _Horizon, least_kw: float) -> np.ndarray:
+        """``ready``, but on a combi store no hotter than a full one stays. A charge ends at the store's limit, the store cools from
+        there, and the next charge has no room until it is cooler than the limit by what the smallest one, ``least_kw`` over a step,
+        adds: so a store at that temperature is full. A readiness asked for above it is short at every charge but one in the last
+        step, whatever that step costs. A window's own floor stands."""
+        if not store.combi:
+            return ready
+        ready = ready.copy()
+        for i in np.flatnonzero(ready > 0.0):
+            cop = self.model.marginal_cop(float(h.outdoor_temps[i]), "dhw", store.charge_max_temp, step_humidity(h.humidity, i))
+            full = store.charge_max_temp - least_kw * cop * h.dt / store.capacity_kwh_per_c
+            ready[i] = min(ready[i], max(full, float(np.max(floors))))
+        return ready
+
     def _dhw_window_floors(
         self,
         params: ThermalParameters,
@@ -1074,6 +1088,7 @@ class DhwPlanner:
             p_max, params.min_electrical_power,
             self.config.clamp_planned_levels, run_caps, off_steps,
         )
+        ready_temps = self._ready_when_full(store, ready_temps, floor_temps, h, min_run_power)
 
         # What a DHW block actually costs per kWh at each step, with the
         # surplus-covered fraction at the export price. Everything below that

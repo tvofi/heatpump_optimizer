@@ -466,6 +466,7 @@ R.check(
 from heatpump_optimizer import dhw_planner as _sc_dp
 from heatpump_optimizer.optimizer import OptimizationConfig as _ScCfg
 from heatpump_optimizer.thermal_model import ThermalModel as _ScModel, ThermalParameters as _ScParams
+from profiles import solve_inputs  # noqa: E402
 from plants import _dhw_ctx as _sc_ctx
 
 _SC_N = 96
@@ -1215,5 +1216,60 @@ _al_sw._readings = {"switch.a": (False, None), "switch.b": (True, None), "switch
 _al_back = _al_sw.recover(), _al_sw.owned, _al_sw.lost
 R.check("recover owns again only a switch that reads on, and that once; one still unread stays lost",
         _al_back == (["switch.a", "switch.b", "switch.c"], ["switch.c", "switch.b"], ["switch.d"]), str(_al_back))
+
+
+def _rdy_day(limit=55.0, combi=True, tap_l=200.0, least=1.0):
+    """A warm day's hot-water plan alone, no room heat beside it: ``(result, solve requests beside the first, what is asked before the evening window)``."""
+    opt = HeatPumpOptimizer(ThermalModel(ThermalParameters(
+        dhw_enabled=True, dhw_combi_tank_enabled=combi, combi_potable_volume_l=140.0, buffer_tank_volume=300.0, dhw_tank_volume=300.0, mixing_valve_mode="manual",
+        dhw_setpoint=limit, dhw_min_temp=45.0, dhw_windows=[(6.0, 8.5), (17.0, 22.0)], dhw_daily_consumption=tap_l,
+        min_electrical_power=least, max_electrical_power=6.0)), OptimizationConfig(horizon_hours=24, time_step_minutes=15))
+    served, zero = [], np.zeros(96)
+
+    def no_heat(self, dhw, warm, h, p_max, init, reference, objective, *rest, **more):
+        self._space_avail = None
+        return zero, "optimal", float(objective(zero, dhw))
+
+    def ship(o, through, branch, serve_from):
+        return _rdy_ship(o, lambda arm, serve=None, again=False: (served.append(again) if serve is not None else None, through(arm, serve, again))[1], branch, serve_from)
+    _rdy_ship = _lim_om._shipped_arm
+    with _lim_mock.patch.object(HeatPumpOptimizer, "_solve_space", no_heat), _lim_mock.patch.object(_lim_om, "_shipped_arm", ship):
+        res = opt.optimize(inputs=solve_inputs(
+            initial_state=ThermalState(room_temperature=22.0, slab_temperature=22.0, dhw_temperature=50.0, buffer_tank_temperature=50.0, outdoor_temperature=20.0,
+                                       dhw_hours_since_legionella=20.0),
+            prices=np.repeat([0.95, 1.3, 1.75, 1.3, 1.85, 1.3], [24, 8, 8, 24, 16, 16]), outdoor_temps=np.full(96, 20.0), wind_speeds=zero, precipitation=zero,
+            solar_radiation=zero, start_time=datetime(2026, 7, 15)))
+    return res, len(served), float(opt._dhw_requirement[67])
+
+
+_rdy_full = _rdy_day()
+R.check(
+    "a combi store filled to its limit in cheap hours and cooled a little before the window is ready: nothing is missed and no second search is made "
+    "to hold it hot with room heat",
+    _rdy_full[0].dhw_breach_cost == 0.0 and _rdy_full[1] == 0 and 51.2 < _rdy_full[2] < 55.0, repr((_rdy_full[0].dhw_breach_cost, *_rdy_full[1:])),
+)
+
+
+def _rdy_asked(ready, combi=True, least=0.6, limit=55.0):
+    """``_ready_when_full`` on one step that asks for ``ready``, its window's floor 51 C: what is asked then."""
+    model = ThermalModel(ThermalParameters(dhw_enabled=True, dhw_combi_tank_enabled=combi, buffer_tank_volume=300.0, dhw_tank_volume=300.0,
+                                           mixing_valve_mode="manual", dhw_setpoint=limit))
+    h = SimpleNamespace(outdoor_temps=np.full(2, 20.0), humidity=None, dt=0.25)
+    store = model.params.dhw_store
+    got = _lim_om.DhwPlanner(model, OptimizationConfig(), None, None)._ready_when_full(store, np.array([0.0, ready]), np.array([20.0, 51.0]), h, least)
+    return float(got[1]), store.charge_max_temp - least * model.marginal_cop(20.0, "dhw", store.charge_max_temp, None) * 0.25 / store.capacity_kwh_per_c
+
+
+_rdy_top, _rdy_at = _rdy_asked(55.0)
+_rdy_prices = np.ones(2)
+R.check(
+    "a combi store is asked before a window for no more than a full one keeps, its limit less what the pump's smallest charge adds; a readiness "
+    "under that stands and 0.27 K short of it is priced, a window's floor stands, and a pump that can charge by any amount is asked for the limit",
+    51.5 < _rdy_at < 54.5 and _rdy_top == _rdy_at and _rdy_asked(_rdy_at - 0.4)[0] == _rdy_at - 0.4 and _rdy_asked(55.0, least=6.0)[0] == 51.0
+    and _rdy_asked(55.0, least=0.0)[0] == 55.0
+    and _lim_om.hot_water_breach_cost(np.array([0.0, _rdy_top]), np.array([50.0, 50.0, _rdy_top - 0.27]), _rdy_prices) > 500.0,
+    repr((_rdy_top, _rdy_at, _rdy_asked(55.0, least=6.0))),
+)
+R.check("null: a tank of its own is asked for its limit as before", _rdy_asked(55.0, combi=False)[0] == 55.0, repr(_rdy_asked(55.0, combi=False)))
 
 sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))
