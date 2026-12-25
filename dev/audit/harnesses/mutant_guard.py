@@ -22,13 +22,35 @@ recorded_at check on every mutant.
     with guarded(["tools/x.py"]):  # or around a block
         ...mutate, run, restore as before...
 
+`select(mutants, wanted)` is the drivers' one selector: a wanted name that
+matches no mutant exits 2, and no names selects all.
+
+`--check` reads every tracked `.py` under `CORPUS` and names two defects:
+
+  guard      a `finally` writes a file, directly or through a function of the
+             same module one call deep, and the module does not import this one
+             and call `arm` or `guarded`. A write is `write_text`,
+             `write_bytes`, `open` in a mode with `w`, `x` or `r+`,
+             `shutil.copy*`, `shutil.move`, `os.replace`, or a git `checkout`
+             or `restore`. Append mode does not count: it restores nothing.
+  selection  the module uses the guard and slices `sys.argv` without calling
+             `select`.
+
+It exits 1 on a defect not in `EXEMPT`, on a file it cannot parse, on an empty
+corpus and on an exemption that no longer matches a defect. The audit rounds are
+outside the corpus: they are a round's evidence, not drivers run again.
+
+    python3 dev/audit/harnesses/mutant_guard.py --check
     python3 dev/audit/harnesses/mutant_guard.py --self-test
 """
 from __future__ import annotations
 
+import ast
 import atexit
 import contextlib
 import hashlib
+import io
+import operator
 import os
 import signal
 import subprocess
@@ -50,6 +72,19 @@ def _repo_root() -> Path:
 ROOT = _repo_root()
 REFUSE_RC = 2
 MISMATCH_RC = 1
+CORPUS = ("dev/audit/harnesses", "tools/audit/seat")
+_H = "dev/audit/harnesses/"
+_COPY = "its finally writes only in a temporary copy of the tree"
+#: (path, defect, reason)
+EXEMPT = (
+    (_H + "owner_only_mutants.py", "guard", _COPY + " (a detached worktree)"),
+    (_H + "r10_anchor_vacuous.py", "guard", _COPY + " (clone_tree); --strike records a ledger and is meant to stay"),
+    (_H + "r10_mutant_skip/null_drive.py", "guard", _COPY + " (clone_tree)"),
+    (_H + "r10_replay_real_day_mutants.py", "guard", _COPY + " (copytree)"),
+    (_H + "r11_owner_cooling_autoreturn_mutants.py", "guard", _COPY + " (git archive)"),
+    (_H + "r11_owner_fault_hold_mutants.py", "guard", _COPY + " (git archive)"),
+    ("tools/audit/seat/mutant_run.py", "selection", "argparse reads the slice; it takes no mutant name"),
+)
 
 
 def _die(msg: str, rc: int) -> None:
@@ -127,6 +162,100 @@ def guarded(paths, scratch=(), root: Path = ROOT):
         finish()
 
 
+def select(mutants, wanted, name=lambda m: m, match=operator.eq) -> list:
+    """The mutants `wanted` names, in their own order; all of them when it names none.
+
+    `name` gives a mutant's name and `match(name, wanted)` is the driver's own
+    rule (exact by default). A wanted name that matches nothing exits 2."""
+    mutants, wanted = list(mutants), list(wanted)
+    unknown = [w for w in wanted if not any(match(name(m), w) for m in mutants)]
+    if unknown:
+        print("mutant_guard: no mutant matches: " + ", ".join(unknown), file=sys.stderr, flush=True)
+        sys.exit(REFUSE_RC)
+    return [m for m in mutants if not wanted or any(match(name(m), w) for w in wanted)]
+
+
+def _called(call: ast.Call) -> tuple[str, str]:
+    """(receiver, name) of a call: ("shutil", "copy") or ("", "open")."""
+    f = call.func
+    if isinstance(f, ast.Attribute):
+        return (f.value.id if isinstance(f.value, ast.Name) else "?"), f.attr
+    return "", f.id if isinstance(f, ast.Name) else ""
+
+
+def _writes(call: ast.Call) -> bool:
+    on, fn = _called(call)
+    if fn in ("write_text", "write_bytes") or (on, fn) in (("os", "replace"), ("shutil", "move")):
+        return True
+    if on == "shutil" and fn.startswith("copy"):
+        return True
+    if fn == "open" and on != "os":
+        # open(path, mode) and io.open take the mode second; path.open takes it first.
+        at = 1 if on in ("", "io") else 0
+        modes = [k.value for k in call.keywords if k.arg == "mode"] + call.args[at:at + 1]
+        return any(isinstance(m, ast.Constant) and isinstance(m.value, str)
+                   and ("w" in m.value or "x" in m.value or "r+" in m.value or "rb+" in m.value) for m in modes)
+    words = [c.value for a in call.args for c in ast.walk(a) if isinstance(c, ast.Constant) and isinstance(c.value, str)]
+    return (("git" in words or "git" in fn) and bool({"checkout", "restore"} & set(words))) \
+        or any(w.startswith(("git checkout ", "git restore ")) for w in words)
+
+
+def _calls(nodes) -> list[ast.Call]:
+    return [c for n in nodes for c in ast.walk(n) if isinstance(c, ast.Call)]
+
+
+def defects(tree: ast.Module) -> list[str]:
+    """Which of `guard` and `selection` one module has."""
+    modules, names = set(), {}
+    funcs: dict[str, list] = {}
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Import):
+            modules |= {a.asname or a.name for a in n.names if a.name == "mutant_guard"}
+        elif isinstance(n, ast.ImportFrom) and n.module == "mutant_guard":
+            names.update({a.asname or a.name: a.name for a in n.names})
+        elif isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            funcs.setdefault(n.name, []).append(n)
+    used = {names.get(fn) if not on else fn if on in modules else None for on, fn in map(_called, _calls([tree]))}
+    armed = bool(used & {"arm", "guarded"})
+
+    def writes(call: ast.Call) -> bool:
+        on, fn = _called(call)
+        helpers = funcs.get(fn, []) if on in ("", "self") else []
+        return _writes(call) or any(_writes(c) for h in helpers for c in _calls(h.body))
+
+    out = []
+    if not armed and any(writes(c) for t in ast.walk(tree) if isinstance(t, (ast.Try, ast.TryStar))
+                         for c in _calls(t.finalbody)):
+        out.append("guard")
+    sliced = any(isinstance(n, ast.Subscript) and isinstance(n.slice, ast.Slice)
+                 and ast.unparse(n.value) == "sys.argv" for n in ast.walk(tree))
+    if armed and sliced and "select" not in used:
+        out.append("selection")
+    return out
+
+
+def check(root: Path = ROOT, exempt=EXEMPT) -> int:
+    r = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "--", *CORPUS], capture_output=True, check=True)
+    files = [f for f in r.stdout.decode().split("\0") if f.endswith(".py")]
+    found, unread = set(), []
+    for rel in files:
+        try:
+            tree = ast.parse((Path(root) / rel).read_bytes(), rel)
+        except (OSError, SyntaxError, ValueError) as err:
+            unread.append(f"{rel}: cannot parse ({type(err).__name__})")
+            continue
+        found |= {(rel, d) for d in defects(tree)}
+    listed = {(p, d) for p, d, _reason in exempt}
+    bad = [f"{p}: {d}" for p, d in sorted(found - listed)]
+    stale = [f"{p}: stale exemption, no `{d}` defect" for p, d in sorted(listed - found)]
+    empty = [] if files else ["no tracked .py under " + " or ".join(CORPUS)]
+    for line in empty + unread + bad + stale:
+        print(line)
+    print(f"mutant_guard --check: {len(files)} files, {len(bad)} defect(s), {len(unread)} unreadable, "
+          f"{len(stale)} stale exemption(s), {len(found & listed)} exempt")
+    return 1 if empty or unread or bad or stale else 0
+
+
 def _self_test() -> int:
     import shutil
     import tempfile
@@ -178,11 +307,91 @@ def _self_test() -> int:
         rc, err = drive("    print('RAN')", start_dirty=True)
         check("a planted leftover mutant refuses rc 2 naming the file", rc == 2 and "f.txt" in err)
         check("the refusal leaves the planted file as found", (tmp / "f.txt").read_text() == "MUTANT\n")
+        _selector_checks(check)
+        _rule_checks(check, tmp / "planted", throwaway_git_init)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print("MUTANT GUARD SELF-TEST " + ("FAILED" if fails else "PASSED"))
     return 1 if fails else 0
 
 
+def _selector_checks(check) -> None:
+    def rc_of(*args, **kw):
+        try:
+            return select(*args, **kw)
+        except SystemExit as err:
+            return err.code
+
+    with contextlib.redirect_stderr(io.StringIO()) as said:
+        unknown = rc_of(["a", "b"], ["a", "nope"])
+    check("an unknown name exits 2 naming it", unknown == 2 and "nope" in said.getvalue())
+    check("null: a known name selects one", rc_of(["a", "b"], ["b"]) == ["b"])
+    check("null: no names selects all", rc_of(["a", "b"], []) == ["a", "b"])
+    pairs = [("alpha one", 1), ("beta two", 2)]
+    check("a driver's own name and match rule selects",
+          rc_of(pairs, ["two"], name=lambda m: m[0], match=lambda n, w: w in n) == pairs[1:])
+
+
+def _rule_checks(check, repo: Path, init) -> None:
+    """`check` over a planted repository: one plant per defect, root and refusal."""
+    h, s, rounds = CORPUS[0] + "/", CORPUS[1] + "/", "dev/audit/rounds/round9/"
+    writer = "try:\n    pass\nfinally:\n    open_path.write_text(original)\n"
+    helper = "def put():\n    path.write_text(original)\ntry:\n    pass\nfinally:\n    put()\n"
+    guarded_w = "import mutant_guard\nmutant_guard.arm(['x'])\n" + writer
+    unselected = "import sys\nfrom mutant_guard import arm\narm(['x'])\nnames = sys.argv[1:]\n"
+    selected = "import sys\nimport mutant_guard\nmutant_guard.arm(['x'])\nmutant_guard.select([], sys.argv[1:])\n"
+    repo.mkdir()
+    env = init(repo, "-q")
+
+    def run(files: dict, exempt=()):
+        subprocess.run(["git", "-C", str(repo), "rm", "-rqf", "--ignore-unmatch", "."], check=True, env=env)
+        for rel, text in files.items():
+            (repo / rel).parent.mkdir(parents=True, exist_ok=True)
+            (repo / rel).write_text(text)
+        subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True, env=env)
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            rc = globals()["check"](repo, exempt)
+        return rc, out.getvalue()
+
+    def refused(label: str, files: dict, line: str, exempt=()) -> None:
+        rc, out = run(files, exempt)
+        check(f"--check refuses {label}", rc == 1 and line in out)
+
+    def passes(label: str, files: dict, exempt=()) -> None:
+        rc, out = run(files, exempt)
+        check(f"null: --check passes {label}", rc == 0 and ", 0 defect(s)" in out)
+
+    refused("an unguarded writer under the harnesses", {h + "w.py": writer}, h + "w.py: guard")
+    refused("an unguarded writer under the seat tools", {s + "w.py": writer}, s + "w.py: guard")
+    refused("a writer with no numeric or timing word", {h + "w.py": "try:\n    a\nfinally:\n    b.write_bytes(c)\n"},
+            h + "w.py: guard")
+    for label, body in (("open in a write mode", "open(a, 'w')"), ("shutil.copy", "shutil.copy(a, b)"),
+                        ("shutil.move", "shutil.move(a, b)"), ("os.replace", "os.replace(a, b)"),
+                        ("git checkout", "subprocess.run(['git', 'checkout', '--', a])")):
+        refused(label, {h + "w.py": f"try:\n    pass\nfinally:\n    {body}\n"}, h + "w.py: guard")
+    passes("a finally that appends or reads", {h + "w.py": "try:\n    pass\nfinally:\n    open(a, 'a')\n    open(b)\n"})
+    refused("a restore through a helper", {h + "w.py": helper}, h + "w.py: guard")
+    refused("a guard named only in a comment", {h + "w.py": "# mutant_guard.arm\n" + writer}, h + "w.py: guard")
+    refused("an unselected driver", {h + "w.py": unselected}, h + "w.py: selection")
+    refused("an unparsable file", {h + "w.py": "def (:\n"}, h + "w.py: cannot parse")
+    ex = ((h + "w.py", "guard", "temporary copy"),)
+    refused("a stale exemption", {h + "w.py": guarded_w}, "stale exemption", ex)
+    refused("a corpus with no file", {rounds + "w.py": writer}, "no tracked .py")
+    passes("the same writer under a round", {h + "ok.py": "x = 1\n", rounds + "w.py": writer})
+    passes("a guarded writer and a selecting driver", {h + "w.py": guarded_w, s + "d.py": selected})
+    passes("an exempted temporary-copy writer", {h + "w.py": writer}, ex)
+
+
+def main(argv: list[str]) -> int:
+    if argv == ["--self-test"]:
+        return _self_test()
+    if argv == ["--check"]:
+        return check()
+    if argv:
+        print("usage: mutant_guard.py [--check | --self-test]", file=sys.stderr)
+        return REFUSE_RC
+    return 0
+
+
 if __name__ == "__main__":
-    sys.exit(_self_test() if sys.argv[1:] == ["--self-test"] else 0)
+    sys.exit(main(sys.argv[1:]))
