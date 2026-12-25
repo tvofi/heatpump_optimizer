@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/flow_lift.py:ChargeOffset.observe CMP_BOUND d77633e3",
+  "killed_by": "tests/features_model.py",
+  "old": "        if 0.0 <= lead <= FLOW_SUPPLY_MAX_C:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if 0.0 < lead <= FLOW_SUPPLY_MAX_C:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended. Each of the 2 sites under this anchor was killed."
+}
