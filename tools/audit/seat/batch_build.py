@@ -45,7 +45,7 @@ SHA = re.compile(r"[0-9a-f]{40}")
 #: verdict/<pr>, probe/rev-<pr>-<nonce> and probe/pre-<item>-<sha8>[-local<n>]: where a verdict's text is published.
 VERDICT_REF = re.compile(r"refs/heads/(?:verdict/(?P<pr>\d+)|probe/rev-(?P<rev>\d+)-[0-9a-f]+"
                          r"|probe/pre-(?P<item>.+?)-[0-9a-f]{8}(?:-local\d*|-r\d+)?)")
-BATCH_REF = re.compile(r"refs/heads/(?:handoff|handoff-wip|batch|fix)/(?!.*-(?:comms|body)$).*batch.*")
+BATCH_REF = re.compile(r"refs/heads/(?!.*-(?:comms|body)$)(?:batch/|(?:handoff|handoff-wip|fix)/.*batch).*")
 EVIDENCE_HEAD = ("ev/HEAD.txt", "evidence/HEAD.txt")
 WORKERS = 4
 HUNK_LINES, FILE_HUNKS, SHOWN = 40, 6, 12
@@ -110,7 +110,7 @@ class Member:
 # --- git -------------------------------------------------------------------------------------------------------------
 
 def run(repo, *args: str, ok=(0,), stdin: str | None = None) -> subprocess.CompletedProcess:
-    r = subprocess.run(["git", *args], cwd=repo, input=stdin, capture_output=True, text=True, errors="replace")
+    r = subprocess.run(["git", *args], cwd=repo, input=stdin or "", capture_output=True, text=True, errors="replace")
     if r.returncode not in ok:
         raise Unavailable(f"git {' '.join(args[:4])}: rc {r.returncode}: {r.stderr.strip()[:300]}")
     return r
@@ -135,10 +135,16 @@ def missing(repo, shas) -> list[str]:
 
 
 def fetch_missing(repo, shas) -> set[str]:
-    """Fetch the objects this clone lacks; returns those the remote does not give either."""
+    """Fetch the objects this clone lacks; returns those the remote does not give either.
+
+    One object the remote refuses fails the whole request, so a failed request is halved down to it."""
     lack = missing(repo, shas)
-    for i in range(0, len(lack), 100):
-        run(repo, "fetch", "-q", "--no-write-fetch-head", "origin", *lack[i:i + 100], ok=(0, 1, 128))
+    todo = [lack] if lack else []
+    while todo:
+        ask = todo.pop()
+        if run(repo, "fetch", "-q", "--no-write-fetch-head", "origin", *ask, ok=(0, 1, 128)).returncode and len(ask) > 1:
+            half = len(ask) // 2
+            todo += [ask[:half], ask[half:]]
     return set(missing(repo, lack)) if lack else set()
 
 

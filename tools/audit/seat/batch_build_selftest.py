@@ -128,6 +128,33 @@ def verdict_cases(lab: Lab, t) -> None:
     t("a ref whose commit cannot be fetched is unread", bb.read_verdicts(lab.repo, ghost) == ([], ["refs/heads/verdict/88"]))
 
 
+def read_cases(lab: Lab, t) -> None:
+    """What git, the roster or a tool does not answer is an error or a named gap, never an answer."""
+    t("a git call that fails is an error with its reason", "rc 128" in refuses(bb.commit_of, lab.repo, "nosuch"))
+    t("so is a failing batch read", "cat-file" in refuses(bb.blobs, lab.origin / "objects" / "info", ["x"])
+      or bool(refuses(bb.blobs, Path(tempfile.gettempdir()), ["x"])))
+    long, empty = lab.head("rl", {"r1": "x" * 5000, "r2": "", "r3": "end"}), "1" * 40
+    got = bb.blobs(lab.repo, [f"{long}:r1", f"{long}:none", f"{long}:r2", f"{long}:r3"])
+    t("blobs come back whole and in their places", got == {f"{long}:r1": "x" * 5000, f"{long}:r2": "", f"{long}:r3": "end"})
+    # Published by another clone: this one has to fetch it.
+    far = lab.repo.parent / "far"
+    throwaway_git_init(far, "-q")
+    remote = bb.joined(far, *[bb.out(far, "commit-tree", bb.out(far, "mktree"), "-m", "r")] * 2, bb.out(far, "mktree"))  # an empty tree
+    bb.run(far, "push", "-q", str(lab.origin), f"{remote}:refs/heads/handoff/remote")
+    t("an object only origin holds is fetched, one nobody holds is returned",
+      bb.missing(lab.repo, [remote]) == [remote] and bb.fetch_missing(lab.repo, [remote, empty]) == {empty} and not bb.missing(lab.repo, [remote]))
+    roster = {"groups": [group("R1-X", "handoff", "c" * 40), group("R1-PR", "handoff", pr=41), group("R1-M2-SOLVE", "handoff"),
+                         group("R1-FOO", "handoff"), group("R1-FOO-BAR", "handoff"), group("R1-BAZ-A", "handoff"), group("R1-BAZ-B", "handoff")]}
+    name = lambda item, sha="f" * 40: (bb.group_of(roster, item, sha) or {}).get("group")
+    t("group: by its recorded head before its name", name("foo", "c" * 40) == "R1-X")
+    t("group: a number is a pull request", name("41") == "R1-PR" and name("42") is None)
+    t("group: the id that ends in the item, else the only one that holds it", (name("foo"), name("m2-p4"), name("baz")) == ("R1-FOO", "R1-M2-SOLVE", None))
+    t("body: a number is its pull request", bb.body_ref(None, "41", "") == "#41")
+    twins = [bb.Member("p", "a" * 40, group="R1-A"), bb.Member("q", "b" * 40, group="R1-B")]
+    in_base = {"groups": [group("R1-A", "handoff", lab.base), group("R1-B", "handoff", "b" * 40, ["R1-A"])]}
+    t("edges: a predecessor whose head is in the base is met", bb.edges(lab.repo, lab.base, twins, in_base)[1]["b" * 40] == [])
+
+
 def discover_cases(lab: Lab, t) -> None:
     h = {n: lab.head(f"d{n}", {f"d{n}.txt": "1\n"}) for n in ("free", "taken", "done", "old", "waits", "behind", "part", "lone")}
     h["new"] = lab.head("dnew", {"dold.txt": "2\n"})
@@ -137,6 +164,10 @@ def discover_cases(lab: Lab, t) -> None:
     lab.verdict(f"probe/pre-dold-{h['new'][:8]}-local", f"Fix review: blocked {h['new']} class-open: again")
     lab.merge_ok("dpart-p1", h["part"])
     lab.merge_ok("dmain", lab.base)
+    ill = lab.head("dill", {"dill.txt": "1\n"})
+    lab.verdict(f"probe/pre-dill-{ill[:8]}", f"Fix review: merge {ill}", f"{lab.base}\n")
+    lab.verdict("probe/pre-dghost-00000000", f"Fix review: merge {'1' * 40}")
+    lab.merge_ok("dtwin", h["lone"])
     lab.git("push", "-q", "origin", f"{h['taken']}:refs/heads/handoff-wip/r1-batch-z")
     lab.git("push", "-q", "origin", f"{h['free']}:refs/heads/handoff-wip/r1-batch-z-comms")
     lab.git("push", "-q", "origin", f"{h['free']}:refs/heads/handoff-body/x-dpart-p2",
@@ -149,10 +180,16 @@ def discover_cases(lab: Lab, t) -> None:
     listing = lab.listing()
     found, left = bb.discover(lab.repo, lab.base, roster, lab.verdicts(), listing, [])
     names, why = [m.name for m in found if m.name.startswith("d")], dict(x for x in left if x[0].startswith("d"))
-    t("discover: the open heads, in roster order, the unknown one last", names == ["dwaits", "dbehind", "dfree", "dpart-p1", "dlone"])
+    t("discover: the open heads, in roster order, the unknown one last", names == ["dwaits", "dbehind", "dfree", "dpart-p1", "dlone"])  # and `dtwin`, the same head, once
     t("discover: a head in the base is not listed at all", not any(x.startswith("dmain") for x in [*names, *why]))
     t("discover: a head another batch holds is left out by that batch's name; a comms ref is no batch",
       why[f"dtaken {h['taken'][:12]}"] == "in batch handoff-wip/r1-batch-z")
+    t("discover: a faulty verdict and an unreadable head are left out by reason",
+      why[f"dill {ill[:12]}"].endswith(f"its evidence names {lab.base[:12]}") and why[f"dghost {'1' * 12}"] == "the head could not be read")
+    t("discover: a batch whose head cannot be read is said", ("batch refs/heads/batch/ghost", "its head could not be read, so what it holds is unknown")
+      in bb.discover(lab.repo, lab.base, roster, [], f"{'2' * 40}\trefs/heads/batch/ghost\n", [])[1])
+    t("discover: named batch refs replace the name rule", "dtaken" in [m.name for m in bb.discover(
+        lab.repo, lab.base, roster, lab.verdicts(), listing, ["refs/heads/handoff/none"])[0]])
     t("discover: a closed group's head is left out", why[f"ddone {h['done'][:12]}"] == "R1-DDONE is done")
     t("discover: a blocked newer head hides the older merge", not any(x.startswith("dold") for x in [*names, *why]))
     by = {m.name: m for m in found}
@@ -197,6 +234,8 @@ def propose_cases(lab: Lab, t) -> None:
       go(["one", "two", "far"])[:2] == (["one", "far"], {"two": "collides with one: a.txt"}))
     big = lab.head("big", {"a.txt": edit(2, "BIG"), "b.txt": edit(2, "BIG")})
     M["big"], none[big] = bb.Member("big", big), set()
+    t("a collision names the member it is with, not each that touched the file",
+      go(["one", "far", "two"])[1] == {"two": "collides with one: a.txt"})
     t("the larger set wins over the earlier member", go(["big", "one", "other"])[0] == ["one", "other"])
     t("a need orders the members and leaves out what waits for a member left out",
       go(["other", "far"], none | {other: {far}})[0] == ["far", "other"]
@@ -256,12 +295,85 @@ def build_cases(lab: Lab, t) -> dict:
     t("build: one merge per member", lab.git("rev-list", "--count", "--first-parent", f"{lab.base}..HEAD") == "3")
     lab.git("checkout", "-q", "--detach", lab.base)
     gone, kept = lab.head("gone", {"b.txt": None}), lab.head("kept", {"b.txt": edit(3, "KEPT")})
+    lab.gone = gone
     for first, second, word in ((gone, kept, "deleted here"), (kept, gone, "deleted by the incoming head")):
         lab.git("checkout", "-q", "--detach", first)
         bb.run(repo, "merge", second, ok=(1,))
         t(f"packet: no hunk, {word}", word in bb.packet(repo, lab.base, bb.Member("x", second), [], ["b.txt"]))
         lab.git("reset", "-q", "--hard")
+    short = "\n".join(["<<<<<<< a", *["x"] * 38, ">>>>>>> b"])
+    (repo / "b.txt").write_text(f"{short}\n" * 6)
+    six = bb.packet(repo, lab.base, bb.Member("x", kept), [], ["b.txt"])
+    (repo / "b.txt").write_text(f"{short}\n" * 7 + "<<<<<<< open\n")
+    seven = bb.packet(repo, lab.base, bb.Member("x", kept), [], ["b.txt"])
+    (repo / "b.txt").write_text(short.replace("x\n", "x\nx\n", 1) + "\nafter\n")
+    longer = bb.packet(repo, lab.base, bb.Member("x", kept), [], ["b.txt"])
+    t("packet: 40 lines a hunk and 6 hunks a file, what is cut is counted", "more" not in six and six.count("| >>>>>>> b") == 6
+      and "and 1 more hunks" in seven and "and 1 more lines" in longer and "after" not in longer)
+    lab.git("reset", "-q", "--hard")
     lab.git("checkout", "-q", "bx")
+    return plan
+
+
+def command_cases(lab: Lab, t, plan: dict) -> dict:
+    """The command line itself: the defaults, the exit codes, the files written."""
+    repo, built = lab.repo, lab.git("rev-parse", "HEAD")
+    rosters = "dev/programme/rosters/wave-r1-groups.json"
+    tip = lab.head("roster", {rosters: json.dumps({"groups": [group("R1-ONE", "handoff", lab.one)]})})
+    lab.git("push", "-q", "origin", f"{lab.base}:refs/heads/main")
+    lab.git("fetch", "-q", "origin")
+    at = ["--repo", str(repo)]
+    (repo / "stray").write_text("x\n")  # an unclean checkout, as in `check_cases`
+    ones = [x for s in (lab.one, lab.two, lab.far) for x in ("--member", s)]
+    with tempfile.TemporaryDirectory() as d:
+        file = f"{d}/plan.json"
+        rc, text = said(bb.main, ["plan", *at, "--roster-ref", tip, *ones, "--name", "batch Y", "--keep-colliding", "--json", file])
+        got = json.loads(Path(file).read_text())
+        t("plan: origin/main is the base, the roster is read from its ref, the plan is written", rc == 0
+          and (got["base"], got["batch"], [m["sha"] for m in got["members"]]) == (lab.base, "batch Y", [lab.one, lab.two, lab.far])
+          and got["members"][0]["group"] == "R1-ONE")
+        rc, text = said(bb.main, ["plan", *at, "--roster-ref", tip, "--member", lab.base])
+        t("plan --member: a head without a verdict refuses, the base included", rc == 1 and "no verdict names this head" in text)
+        lab.merge_ok("inbase", lab.base)
+        text = said(bb.main, ["plan", *at, "--roster-ref", tip, "--member", lab.base, "--member", lab.one])[1]
+        t("plan --member: a head already in the base says so, no other does", text.count("already in the base") == 1)
+        lab.git("checkout", "-q", "-B", "by", lab.base)
+        rc, text = said(bb.main, ["build", *at, "--plan", file])
+        t("build from the command line stops with 3", rc == 3 and "STOPPED at two" in text)
+        lab.git("merge", "--abort")
+        lab.git("checkout", "-q", "bx")
+        rc, text = said(bb.main, ["check", *at, "--plan", file])
+        t("check: HEAD and origin/main are the defaults; the table names each merge",
+          rc == 0 and f"HEAD {built}" in text and all(f"| `{m}` | `" in text for m in (lab.one, lab.two, lab.far)) and "the base" not in text)
+        firsts = lab.git("log", "--first-parent", "--reverse", "--format=%h", "--abbrev=12", f"{lab.base}..{built}").split()
+        t("check: the table's merge is the one that brought the member",
+          all(f"| `{m}` | `{by}` |" in text for m, by in zip((lab.one, lab.two, lab.far), firsts)))
+        t("check: a member the base holds is the base's", "| the base |" in said(
+            bb.main, ["check", *at, "--roster-ref", tip, "--base", lab.base, "--member", lab.base])[1])
+        rc, text = said(bb.main, ["check", *at, "--roster-ref", tip, "--base", lab.base, *ones, "--head", lab.one, "--main", lab.base])
+        t("check: members on the command line, another head", rc == 1 and f"two {lab.two[:12]}: not in the head" in text and "one: not" not in text)
+        rc, text = said(bb.main, ["check", *at, "--roster-ref", tip, "--base", lab.base, "--member", lab.gone])
+        t("check: a named member without a verdict refuses at once", rc == 1 and text.startswith("REFUSE") and "HEAD" not in text)
+        (Path(d) / "body").write_text("nothing\n")
+        rc, text = said(bb.main, ["check", *at, "--plan", file, "--body", f"{d}/body"])
+        t("check --body: one refusal each for head and verdict", rc == 1 and text.count("the body does not name") == 6)
+        old = got["members"][0] | {"verdict_ref": "refs/heads/probe/old", "verdict": "old"}
+        (Path(d) / "old").write_text(json.dumps(got | {"members": [old]}))
+        t("check: the verdict is read again, not taken from the plan", "probe/old" not in said(bb.main, ["check", *at, "--plan", f"{d}/old"])[1])
+        for argv in (["check", *at], ["check", *at, "--base", lab.base], ["build", *at], []):
+            with contextlib.redirect_stderr(io.StringIO()) as err:
+                try:
+                    rc = said(bb.main, argv)[0]
+                except SystemExit as e:
+                    rc = f"usage {e.code}"
+            t(f"misused: {' '.join(argv[:1] + argv[3:4]) or 'no command'}", rc == "usage 2" and "usage" in err.getvalue())
+        lab.git("config", "--unset", "merge.capsum.driver")
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            codes = [said(bb.main, argv)[0] for argv in (["plan", *at, "--roster-ref", tip, *ones], ["build", *at, "--plan", file],
+                                                         ["check", *at, "--plan", file])]
+        t("every command refuses a clone without the drivers, exit 2", codes == [2, 2, 2] and err.getvalue().count("not installed: capsum") == 3)
+        lab.git("config", "merge.capsum.driver", "python3 driver.py %O %A %B")
+    (repo / "stray").unlink()
     return plan
 
 
@@ -314,20 +426,34 @@ def check_cases(lab: Lab, t, plan: dict) -> None:
     x, y = (lab.head(f"row{i}", {"tests/x_budgets.json": f'{{"rows": {{"size": {i}}}, "at": "x"}}\n'}) for i in (8, 11))
     rows = bb.budget_rows(repo, lab.base, y, [bb.Member("x", x), bb.Member("y", y)])
     t("check: a raised budget row, moved by two members", rows == ["tests/x_budgets.json rows.size: 9 -> 11 RAISED moved by 2 members, measure it again"])
+    same = [bb.Member("x", x), bb.Member("w", lab.head("row8b", {"tests/x_budgets.json": '{"rows": {"size": 8}, "at": "z"}\n'}))]
+    t("check: a row two members moved is printed though the join leaves it", bb.budget_rows(repo, lab.base, lab.commit("back", {
+        "tests/x_budgets.json": '{"rows": {"size": 9}, "at": "q"}\n'}), same) == ["tests/x_budgets.json rows.size: 9 -> 9 moved by 2 members, measure it again"])
+    t("check: one member's row is not said to be shared", bb.budget_rows(repo, lab.base, x, same[:1]) == ["tests/x_budgets.json rows.size: 9 -> 8"])
+    t("a list of files is cut at twelve and counted", bb.some(["f"] * 12) == " ".join("f" * 12) and bb.some(["f"] * 13).endswith(" f and 1 more"))
     t("check: null, a row nobody moved is not printed", bb.budget_rows(repo, lab.base, lab.one, [bb.Member("one", lab.one)]) == [])
 
 
 def job_cases(lab: Lab, t) -> None:
     pick = json.dumps({"mode": "scoped", "reason": "", "run": ["tests/a.py", "tests/b.py"], "changed": ["b.txt"]})
     split = json.dumps({"n": 2, "s": {"tests/a.py": 1, "tests/b.py": 2, "tests/c.py": 2}})
-    head = lab.head("tools", {"tests/closure.py": f"print({pick!r})\n", "tools/ci/shards.py": f"print('fast_plan=' + {split!r})\n",
+    head = lab.head("tools", {"tests/closure.py": f"print({pick!r})\n", "tools/ci/shards.py": f"import sys\nassert open(sys.argv[-1]).read() == 'b.txt\\n'\nprint('fast_plan=' + {split!r})\n",
                               "hacs.json": '{"homeassistant": "2025.6.0"}'})
+    lab.head("shards", {"tools/ci/shards.py": "import sys\nprint('fast_plan=' + sys.argv[0] * 0)\nsys.exit('no plan today')\n"}, at=head)
+    t("jobs: shards that give no plan are an error", "no plan today" in refuses(bb.jobs, lab.repo, lab.base))
+    lab.head("closure", {"tests/closure.py": "raise SystemExit('no table')\n"}, at=head)
+    t("jobs: a selection that fails is an error", "no table" in refuses(bb.jobs, lab.repo, lab.base))
+    lab.git("checkout", "-q", head)
     whole = 'X = 1\nREQUIRED = {"wave": r"^@wave$", "suite": r"tests/run\\.sh"}\n'
     with tempfile.TemporaryDirectory() as d:
         rc, text = said(bb.check, lab.repo, lab.base, head, head, [], [], whole=whole, box_plan=f"{d}/plan")
         lines = (Path(d) / "plan").read_text().splitlines()
+    t("jobs: numbered from 1", "JOB 1 fold_ledger" in text and "not held against" not in text)
     t("jobs: the selected scripts by box, one not selected left out", rc == 0 and "SCRIPTS mode=scoped 2 scripts" in text
       and "BOX suite 1/2: tests/a.py\n" in text and "BOX suite 2/2: tests/b.py\n" in text)
+    rc, text = said(bb.check, lab.repo, lab.base, head, head, [], [], whole=whole.replace("}", ', "moon": "moon"}'))
+    t("jobs: a required step the plan lacks refuses", rc == 1 and "REFUSE the box plan lacks moon" in text)
+    t("jobs: without the box script's table that is said", "JOBS not held against" in said(bb.check, lab.repo, lab.base, head, head, [], [])[1])
     t("jobs: one real start of Home Assistant, the last job", [x for x in lines if "nightly_ha_local" in x] == lines[-1:] and lines[-1].endswith(" 2025.6.0"))
     t("jobs: the box script's required steps are held against the plan", bb.required_missing(whole, ["@wave"]) == ["suite"]
       and bb.required_missing(whole, lines) == [])
@@ -343,11 +469,11 @@ def self_test() -> int:
         print(f"  {'ok  ' if ok else 'FAIL'} {name}")
 
     with throwaway_git_environ():
-        for cases in ((verdict_cases,), (discover_cases,), (propose_cases, build_cases, check_cases), (job_cases,)):
+        for cases in ((verdict_cases,), (read_cases,), (discover_cases,), (propose_cases, build_cases, command_cases, check_cases), (job_cases,)):
             with tempfile.TemporaryDirectory() as d:
                 lab, got = Lab(Path(d)), None
                 for fn in cases:
-                    got = fn(lab, t, got) if fn is check_cases else fn(lab, t)
+                    got = fn(lab, t, got) if got else fn(lab, t)
     print(f"batch_build self-test: {ran} checks, {failed} failed")
     return 1 if failed else 0
 
