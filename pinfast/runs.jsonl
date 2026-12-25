@@ -145,3 +145,4 @@
 {"site": "custom_components/heatpump_optimizer/duty_switch.py:885 CMP_BOUND", "driver": "tests/features_plan.py", "seconds": 1065.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/duty_switch.py:885 CMP_BOUND", "driver": "tests/boost_drift_replay.py", "seconds": 304.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/pump_arbiter.py:1923 CMP_BOUND", "driver": "tests/boost_drift_replay.py", "seconds": 295.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/pump_arbiter.py:1923 CMP_BOUND", "driver": "tests/features_plan.py", "seconds": 1000.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
