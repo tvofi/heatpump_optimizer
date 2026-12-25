@@ -10,7 +10,7 @@ Metric: ``fit`` prints, per plant, the seconds of each what-if solve over the ma
 Source: the real coordinator of ``--repo`` on ``tests/plants.py``'s injected series. In
     ``day`` a solve is one real result handed back after its simulated seconds.
 Run: PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r12_whatif_fit.py fit|day|matrix [--repo DIR] [--shard K/N] [--plan-min 9] [--fuse] [--dhw] [--wood]
-Expect: ``fit`` every ratio above ``solve_gate.SOLVE_SHARE`` and ``same=True``; ``day`` every tile
+Expect: ``fit`` every ``same=True``; ``day`` every tile
     refreshed and no wait above plan + interval at a head with the paced what-if, and at v11.1.1 no cooler tile;
     ``matrix`` equal hashes at both ends and every ``paced=same``.
 Null control: ``day --plan-min 0.1``, where every what-if fits: the counts of ``--repo`` v11.1.1 and of the head are equal.
@@ -242,7 +242,7 @@ async def row_of(index, coord) -> None:
     for name, overrides in price_tiles.specs(record.config, record.params.max_electrical_power):
         answer = await coord.async_simulate(dict(overrides), limited=False, base=price_tiles.tile_base(record, overrides), steady="power_cap_kw" in overrides)
         whole[name] = price_tiles.monthly_figure(overrides, answer)
-    gate.slow, gate.limit_s = True, 900.0
+    gate.slow, gate.limit_s = True, 900.0  # as after a what-if that took the interval
     price_tiles.book(coord).clear()
     for _ in range(len(price_tiles.TILE_NAMES) + 2):
         gate.background_taken = False

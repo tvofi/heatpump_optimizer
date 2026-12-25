@@ -19,16 +19,16 @@ and not where a refresh is waiting, and it stops when the next cycle is due or
 a refresh is asked for. The debug collection's finalize self-test is exempt:
 it runs once per finalize, never per cycle, and exists to answer.
 
-THE SLOW MACHINE. Slow is measured: a whole what-if ran out of the interval, or
-the last main solve's time says one must. Where every what-if fits, each runs
-whole, as often as ever. Else one is cut into its single solves, at most one
-per interval: a ``Turn`` pins the inputs at its start and keeps each finished
-solve, so the parts always speak of the same moment. A changed key (the
-prices' last day, the mode, the comfort asked for) starts it over. The turn is
-in memory: a restart drops at most the finished parts of one what-if, and the
-tiles' figures are in the ledger store. A single solve that itself runs out of
-the interval waits ``RETRY_PAUSE_S``; one a refresh request ended is only tried
-again, since that says nothing about its length.
+THE SLOW MACHINE. One measured rule: a machine is slow while a what-if of the
+last ``MEASURED_FOR_S`` took the whole interval. Else each runs whole, as often
+as ever. On a slow one a what-if is cut into its single solves, at most one per
+interval: a ``Turn`` pins the inputs at its start and keeps each finished solve,
+so its parts always speak of the same moment. A changed key (the prices' last
+day, the mode, the comfort asked for) starts it over. The turn is in memory: a
+restart drops at most the finished parts of one what-if, and the tiles' figures
+are in the ledger store. A what-if of which one solve alone took the interval
+is not started again while that measurement counts. One a refresh request ended
+is only tried again: that says nothing about its length.
 
 THE USER'S SLOT. One user what-if solving and the newest one waiting: an ask
 overtaken by a newer one while it waits is answered from the held answer,
@@ -58,6 +58,7 @@ import asyncio
 import contextvars
 import copy
 import logging
+import math
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
 from contextlib import asynccontextmanager
@@ -76,18 +77,8 @@ _LOGGER = logging.getLogger(__name__)
 WORKER_STOPPING = f"{DOMAIN}_worker_stopping"
 
 
-#: The solves of the longest what-if, one with a steady figure: its own and the held pair (``whatif.steady_pair``).
-STEADY_SOLVES = 3
-
-#: The least share of the main solve's time that one solve of a what-if takes: under every ratio
-#: ``dev/audit/harnesses/r12_whatif_fit.py`` measures, so a what-if is called too long only where it is.
-SOLVE_SHARE = 0.6
-
-#: A slow machine is no longer slow once every what-if takes under this share of the interval, so one near the limit does not flap.
-FITS_AGAIN = 0.75
-
-#: The wait before a single solve that ran out of the interval is tried again, and how long a measured time counts.
-RETRY_PAUSE_S = 24.0 * 3600.0
+#: How long a what-if's measured time counts: a day, whose prices and weather it was measured over.
+MEASURED_FOR_S = 24.0 * 3600.0
 
 #: Fenced steps: what each runs and its log line if skipped.
 type Steps = tuple[tuple[Callable[[], Any], str], ...]
@@ -163,10 +154,7 @@ class SolveGate:
     landed: bool = False
     #: Takes the no-plan repair down; None while it is not up (``issues.async_warn_unplanned``).
     unplanned: Callable[[], Any] | None = None
-    #: When the main solve in flight began, and how long the last one that landed a plan took (monotonic seconds).
-    began: float = 0.0
-    solve_s: float = 0.0
-    #: The time the last cycle gave its what-if; 0 before the first.
+    #: The time the last cycle gave its what-if.
     limit_s: float = 0.0
     #: What-ifs run one solve per interval here (THE SLOW MACHINE).
     slow: bool = False
@@ -174,10 +162,8 @@ class SolveGate:
     asked: Any = None
     #: The admitted what-if; a paced one stays until its last solve.
     turn: Turn | None = None
-    #: Each what-if's measured seconds, the whole limit for one that ran out of it, and when.
+    #: Each what-if's measured seconds and when: at least the interval for one it ended, without end where a single solve did not fit.
     took: dict[str, tuple[float, float]] = field(default_factory=dict)
-    #: The what-ifs with a single solve that ran out of the interval: when, and the time it had.
-    cut: dict[str, tuple[float, float]] = field(default_factory=dict)
     #: The current main solve's one background what-if has been spent.
     background_taken: bool = False
     #: The last refresh's solve answer: None ran, else its reason code.
@@ -256,7 +242,6 @@ def begin_solve(gate: SolveGate, mode: str = "") -> bool:
     if absorb_request(gate, False):
         return False
     gate.solving = True
-    gate.began = time.monotonic()
     gate.entry_mode = mode
     gate.background_taken = False
     gate.extras = ()
@@ -278,8 +263,6 @@ def worker_stopping(hass: Any) -> bool:
 def end_solve(gate: SolveGate, mode: str) -> None:
     """End the main solve; a request made during it is dropped where a fixed ``mode`` superseded it (D1-s1-02)."""
     gate.solving = False
-    if gate.extras:  # it landed a plan
-        gate.solve_s = time.monotonic() - gate.began
     if mode_superseded(gate, mode):
         gate.trailing = False
 
@@ -320,7 +303,7 @@ async def what_if_time(gate: SolveGate, interval_min: float) -> AsyncIterator[Ca
     """
     began = time.monotonic()
     gate.limit_s = 60.0 * interval_min
-    gate.slow = _slow(gate)
+    gate.slow = max(_measured(gate).values(), default=0.0) >= gate.limit_s
     try:
         async with asyncio.timeout(None) as gate.what_if:
             yield lambda: time.monotonic() - began
@@ -333,12 +316,10 @@ async def what_if_time(gate: SolveGate, interval_min: float) -> AsyncIterator[Ca
         gate.what_if = None
 
 
-def _slow(gate: SolveGate) -> bool:
-    """Whether a whole what-if does not fit the interval, by the last main solve's time or by the what-ifs' own of the last day."""
+def _measured(gate: SolveGate) -> dict[str, float]:
+    """Each what-if's seconds, where they still count."""
     now = time.monotonic()
-    longest = max((took for took, at in gate.took.values() if now - at < RETRY_PAUSE_S), default=0.0)
-    return (SOLVE_SHARE * STEADY_SOLVES * gate.solve_s >= gate.limit_s
-            or longest >= (FITS_AGAIN if gate.slow else 1.0) * gate.limit_s)
+    return {name: seconds for name, (seconds, at) in gate.took.items() if now - at < MEASURED_FOR_S}
 
 
 def _note_ran(gate: SolveGate) -> None:
@@ -347,37 +328,19 @@ def _note_ran(gate: SolveGate) -> None:
     if turn is None or not gate.background_taken or turn.owed:
         return
     gate.turn = None
-    if turn.seconds > 0.0:
+    if turn.seconds:  # a degree's reference solved nothing: no measurement
         gate.took[turn.name] = turn.seconds, time.monotonic()
-        gate.cut.pop(turn.name, None)
 
 
 def _note_cut(gate: SolveGate) -> None:
-    """Book the admitted what-if as longer than the interval; a paced one had it all for one solve, which waits."""
-    if (turn := gate.turn) is None:
-        return
-    now = time.monotonic()
-    gate.took[turn.name] = gate.limit_s, now
-    if turn.paced:
-        gate.cut[turn.name], gate.turn = (now, gate.limit_s), None
+    """Book the admitted what-if as taking the interval; a paced one had it all for a single solve."""
+    if (turn := gate.turn) is not None:
+        gate.took[turn.name], gate.turn = (math.inf if turn.paced else gate.limit_s, time.monotonic()), None
 
 
-def why_not(gate: SolveGate, name: str, solves: int = STEADY_SOLVES) -> str | None:
-    """Why the what-if ``name`` gives no new figure on this machine; None where nothing says it cannot.
-
-    ``"solve_too_long"``: by the last main solve's time no single one of its ``solves`` fits the interval.
-    ``"unfinished"``: one of them ran out of it, which stands until the what-if finishes.
-    """
-    if solves and SOLVE_SHARE * gate.solve_s >= gate.limit_s > 0.0:
-        return "solve_too_long"
-    return "unfinished" if gate.cut.get(name, (0.0, 0.0))[1] >= gate.limit_s > 0.0 else None
-
-
-def held_back(gate: SolveGate, name: str, solves: int = STEADY_SOLVES) -> bool:
-    """Whether ``name`` is not to be started now: it cannot fit, or it waits out its pause."""
-    why = why_not(gate, name, solves)
-    return why == "solve_too_long" or (
-        why == "unfinished" and time.monotonic() - gate.cut[name][0] < RETRY_PAUSE_S)
+def too_slow(gate: SolveGate, name: str) -> bool:
+    """Whether one solve of the what-if ``name`` alone took the interval."""
+    return _measured(gate).get(name) == math.inf
 
 
 def under_way(gate: SolveGate) -> str | None:
@@ -391,9 +354,11 @@ def turn_for(gate: SolveGate, base: Any) -> Turn:
     return turn if turn is not None and base is not None and turn.pinned("base") is base else Turn()
 
 
-def tile_status(gate: SolveGate, enabled: bool, name: str, solves: int) -> str | None:
-    """What an ``enabled`` price tile says beside its figure: None where every what-if fits, else why it gets none, or ``"paced"``."""
-    return (why_not(gate, name, solves) or "paced") if enabled and gate.slow else None
+def tile_status(gate: SolveGate, enabled: bool, name: str) -> str | None:
+    """What an ``enabled`` price tile says beside its figure on a slow machine: ``"paced"``, or ``"too_slow"`` where none will come."""
+    if not (enabled and gate.slow):
+        return None
+    return "too_slow" if too_slow(gate, name) else "paced"
 
 
 def take_trailing(gate: SolveGate) -> bool:
@@ -402,14 +367,14 @@ def take_trailing(gate: SolveGate) -> bool:
     return trailing
 
 
-def admit_background(gate: SolveGate, name: str, solves: int = STEADY_SOLVES) -> Turn | None:
+def admit_background(gate: SolveGate, name: str) -> Turn | None:
     """The turn in which the background what-if ``name`` may solve now, or None: once per main solve.
 
-    None too where it is held back, or another one is under way: the budget is
+    None too where it is too slow, or another one is under way: the budget is
     then left to that one.
     """
     going = under_way(gate)
-    if gate.background_taken or held_back(gate, name, solves) or going not in (None, name):
+    if gate.background_taken or too_slow(gate, name) or going not in (None, name):
         return None
     gate.background_taken = True
     if gate.what_if is not None:

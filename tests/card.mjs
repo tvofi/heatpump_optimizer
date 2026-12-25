@@ -4971,7 +4971,7 @@ const restartStates = (patch = {}) => {
   const waiting = slowTiles({ status: "calculating" }, paced(45, older.toISOString()));
   check("before its first figure it says it is being calculated, without the offer to turn it on",
     /Being calculated/.test(waiting) && !/data-act/.test(waiting) && !/SEK\/month/.test(waiting), waiting);
-  const never = slowTiles({ status: "unfinished" }, { status: "calculating" });
+  const never = slowTiles({ status: "too_slow" }, { status: "calculating" });
   check("a tile this machine cannot finish says why", /longer than the time between two plans/.test(never) && !/data-act/.test(never), never);
   check("null control: tiles without a status say no time",
     !/Calculated /.test(degreeOf(-60, 62).h) && !/Being calculated/.test(ntHtml));

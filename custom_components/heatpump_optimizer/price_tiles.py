@@ -79,7 +79,7 @@ from weakref import WeakKeyDictionary
 from .const import finite_float
 from .drift import stored_instant, utc_elapsed_seconds
 from .payload import PriceTile
-from .solve_gate import STEADY_SOLVES, SolveGate, Turn, admit_background, held_back, under_way
+from .solve_gate import SolveGate, Turn, admit_background, too_slow, under_way
 
 #: The owner's horizon (#2257 item 6): "a 30-day rolling average".
 HORIZON_DAYS = 30
@@ -165,14 +165,9 @@ def take(
     return name, overrides
 
 
-def solves(name: str) -> int:
-    """How many solves a slow machine's refresh of tile ``name`` takes: a degree's figure is the thermostat's, which needs none."""
-    return STEADY_SOLVES if name == "power_cap_75" else 0
-
-
 def due(
     turn: Rotation, tiles: Mapping[str, Mapping[str, Any]], specs: list[tuple[str, dict[str, float]]],
-    key: Any, now: datetime, going: str | None, held: Callable[[str, int], bool],
+    key: Any, now: datetime, going: str | None, held: Callable[[str], bool],
 ) -> tuple[str, dict[str, float]] | None:
     """A slow machine's next spec: the one ``going``, else the one that has waited longest of those due, or None.
 
@@ -185,7 +180,7 @@ def due(
         waited = -1.0 if begun is None or under != key else utc_elapsed_seconds(now, begun)
         return waited if waited >= 0.0 else math.inf
 
-    ages = {name: age(name) for name, _overrides in specs if not held(name, solves(name))}
+    ages = {name: age(name) for name, _overrides in specs if not held(name)}
     name = going if going in ages else max(ages, key=lambda n: ages[n], default=None)
     if name is None or (name != going and ages[name] < STEADY_REFRESH_HOURS * 3600.0):
         return None
@@ -200,8 +195,8 @@ def begin(
     """The turn of the next tile, its spec pinned as ``spec``; None where none is due or the cycle's what-if is taken."""
     if gate.background_taken:
         return None
-    spec = due(turns, tiles, specs, gate.asked, now, under_way(gate), partial(held_back, gate)) if gate.slow else take(turns, specs, now)
-    if spec is None or (turn := admit_background(gate, spec[0], solves(spec[0]))) is None:
+    spec = due(turns, tiles, specs, gate.asked, now, under_way(gate), partial(too_slow, gate)) if gate.slow else take(turns, specs, now)
+    if spec is None or (turn := admit_background(gate, spec[0])) is None:
         return None
     turn.pin("spec", lambda: spec)
     return turn
@@ -382,12 +377,12 @@ def published(tiles: Mapping[str, Mapping[str, Any]], today: date) -> dict[str, 
 
 
 def view(
-    tiles: Mapping[str, Mapping[str, Any]], now: datetime, status_of: Callable[[str, int], str | None],
+    tiles: Mapping[str, Mapping[str, Any]], now: datetime, status_of: Callable[[str], str | None],
 ) -> dict[str, PriceTile]:
     """The published tiles, each with a slow machine's status; as ``published`` gives them where ``status_of`` gives None."""
     out = published(tiles, now.date())
     for name in TILE_NAMES:
-        if (status := status_of(name, solves(name))) is None:
+        if (status := status_of(name)) is None:
             continue
         at = stored_instant(out[name].get("computed_at"), None) if name in out else None
         if at is not None and 0.0 <= utc_elapsed_seconds(now, at) < PRICE_PERIOD_HOURS * 3600.0:

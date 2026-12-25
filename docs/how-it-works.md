@@ -1555,9 +1555,9 @@ anticipating weather nobody has forecast. Everything below is built on those cod
 | **Prediction Accuracy** sensor | How far off the model is right now, including the signed bias |
 | **Thermal Battery** sensors | The house as a store: state of charge, capacity and rates, for other automations to use |
 
-**On a slow device**, where a scheduled solve and its extra solves do not fit in
-one update interval, the plan always goes first and the extra work is spread out.
-This is measured from the solves' own times; there is no setting. The price tiles
+**On a slow device**, where the extra solves behind a price tile or the fuse advisor
+take a whole update interval, the plan always goes first and the extra work is spread
+out. This is measured from the solves' own times; there is no setting. The price tiles
 and the fuse advisor then run one solve per interval and keep each finished one,
 on the inputs they started with. A tile is refreshed when the prices of a new day
 arrive, when the comfort you ask for changes, and otherwise every six hours. Its

@@ -14615,7 +14615,7 @@ const degreeUnpriced = (key, vars) => (
 function degreeWaitRow(plan) {
   const waits = Object.values(degreeTiles(plan)).map((t) => t && t.status).filter(Boolean);
   if (!waits.length || priceTiles(plan)) return null;
-  const slow = waits.some((s) => s !== "calculating" && s !== "paced");
+  const slow = waits.includes("too_slow");
   return degreeUnpriced(slow ? "advisor.degree_too_slow" : "advisor.degree_calculating");
 }
 
