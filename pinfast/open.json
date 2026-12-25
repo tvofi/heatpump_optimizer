@@ -477,55 +477,6 @@
    ]
   },
   {
-   "site": "custom_components/heatpump_optimizer/pv.py:175 GUARD_OFF",
-   "anchor": "custom_components/heatpump_optimizer/pv.py:paid_price GUARD_OFF a896742d",
-   "new": "if False:",
-   "passed": [],
-   "crash": {},
-   "timed_out": [],
-   "cannot_judge": [
-    "tests/entities.py"
-   ],
-   "why": "",
-   "table_says": "undecided",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/backtest.py",
-    "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
-    "tests/cycle_lane.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/edge.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/features_surface.py",
-    "tests/finite_boundary.py",
-    "tests/guard_pins.py",
-    "tests/harness_headers.py",
-    "tests/manual_plan.py",
-    "tests/optimality.py",
-    "tests/plan_view.py",
-    "tests/solar_alignment.py",
-    "tests/stress.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py",
-    "tests/validate.py",
-    "tests/wood_advisor.py"
-   ]
-  },
-  {
    "site": "custom_components/heatpump_optimizer/scenario_savings.py:599 CMP_BOUND",
    "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:_apply_backfilled_totals CMP_BOUND ea485592",
    "new": "c_coeff = (c_pre / cov_hours / w_mean) * scale_t if c_pre >= 0 else 0.0",
@@ -668,6 +619,7 @@
    "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.clamp GUARD_OFF ab7414c0",
    "new": "if False:",
    "passed": [
+    "tests/block_duty.py",
     "tests/guard_pins.py",
     "tests/plan_view.py",
     "tests/solar_alignment.py"
@@ -683,7 +635,6 @@
     "tests/arch_score_head.py",
     "tests/assistant.py",
     "tests/backtest.py",
-    "tests/block_duty.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
@@ -717,7 +668,12 @@
    "site": "custom_components/heatpump_optimizer/thermal_model.py:410 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.topology_layout GUARD_OFF 1c30e2a1",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/block_duty.py",
+    "tests/guard_pins.py",
+    "tests/plan_view.py",
+    "tests/solar_alignment.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -729,7 +685,6 @@
     "tests/arch_score_head.py",
     "tests/assistant.py",
     "tests/backtest.py",
-    "tests/block_duty.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
@@ -749,12 +704,9 @@
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
-    "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
     "tests/optimality.py",
-    "tests/plan_view.py",
-    "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
     "tests/typing_ruler.py",
@@ -766,7 +718,9 @@
    "site": "custom_components/heatpump_optimizer/thermal_model.py:639 CMP_BOUND",
    "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.several_zones CMP_BOUND efe78b9e",
    "new": "return len(self.zone_groups) >= 1 if self.nzone_active else self.two_zone_enabled",
-   "passed": [],
+   "passed": [
+    "tests/guard_pins.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -798,7 +752,6 @@
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
-    "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
     "tests/optimality.py",
@@ -864,7 +817,9 @@
    "site": "custom_components/heatpump_optimizer/thermal_model.py:3619 CLAMP_DROP",
    "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel._simulate_step_two_zone CLAMP_DROP 8fdba537",
    "new": "self, state, (pump_heat_kw, (0.0), buffer_exo_kw),",
-   "passed": [],
+   "passed": [
+    "tests/guard_pins.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -896,7 +851,6 @@
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
-    "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
     "tests/optimality.py",
@@ -913,7 +867,11 @@
    "site": "custom_components/heatpump_optimizer/thermal_model.py:3917 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.simulate_trajectory GUARD_OFF 82c090bd",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/block_duty.py",
+    "tests/guard_pins.py",
+    "tests/plan_view.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -925,7 +883,6 @@
     "tests/arch_score_head.py",
     "tests/assistant.py",
     "tests/backtest.py",
-    "tests/block_duty.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
@@ -945,11 +902,9 @@
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
-    "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
     "tests/optimality.py",
-    "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
@@ -1056,7 +1011,9 @@
    "site": "custom_components/heatpump_optimizer/topology.py:1046 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/topology.py:_zone_emitters GUARD_OFF fabdd886",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/guard_pins.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -1086,7 +1043,6 @@
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
-    "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
     "tests/plan_view.py",
@@ -1298,13 +1254,15 @@
    "anchor": "custom_components/heatpump_optimizer/valve_store.py:valve_two_zone_delivery GUARD_OFF e5fbc671",
    "new": "if False:",
    "passed": [],
-   "crash": {},
+   "crash": {
+    "tests/guard_pins.py": "TypeError: unsupported operand type(s) for *: 'NoneType' and 'float'"
+   },
    "timed_out": [],
    "cannot_judge": [
     "tests/entities.py"
    ],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/guard_pins.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
@@ -1329,7 +1287,6 @@
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
-    "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
     "tests/optimality.py",
@@ -1346,7 +1303,9 @@
    "site": "custom_components/heatpump_optimizer/valve_store.py:1034 CMP_BOUND",
    "anchor": "custom_components/heatpump_optimizer/valve_store.py:valve_two_zone_delivery CMP_BOUND 63e4e0a8",
    "new": "if drawn >= available > 0.0:",
-   "passed": [],
+   "passed": [
+    "tests/guard_pins.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -1378,7 +1337,6 @@
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
-    "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
     "tests/optimality.py",
@@ -1395,7 +1353,9 @@
    "site": "custom_components/heatpump_optimizer/valve_store.py:1034 CMP_BOUND",
    "anchor": "custom_components/heatpump_optimizer/valve_store.py:valve_two_zone_delivery CMP_BOUND 63e4e0a8",
    "new": "if drawn > available >= 0.0:",
-   "passed": [],
+   "passed": [
+    "tests/guard_pins.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -1427,7 +1387,6 @@
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
-    "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
     "tests/optimality.py",

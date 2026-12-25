@@ -58,3 +58,6 @@
 01:25:51 crash only custom_components/heatpump_optimizer/plan_slots.py:33 CLAMP_DROP under tests/plan_view.py: ValueError: could not broadcast input array from shape (0,) into shape (8,)
 01:25:53 harmless comment under tests/features_cycle.py: LIVES 1s
 01:25:53 KILLED custom_components/heatpump_optimizer/plan_slots.py:33 CLAMP_DROP by tests/features_cycle.py (1s): #4398: a cycle runs the hand-back exactly once, from its actuation where that ran and from the finally where the plan overlay raised before it
+01:26:04 harmless comment under tests/guard_pins.py: LIVES 11s
+01:26:04 KILLED custom_components/heatpump_optimizer/pv.py:175 GUARD_OFF by tests/guard_pins.py (10s): R11-SEAM-cycle-reporting-p2 ab918806 zero-energy interval books no ledger line
+01:26:12 crash only custom_components/heatpump_optimizer/valve_store.py:988 GUARD_OFF under tests/guard_pins.py: TypeError: unsupported operand type(s) for *: 'NoneType' and 'float'

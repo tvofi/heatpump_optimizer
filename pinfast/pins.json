@@ -3,5 +3,10 @@
     "killed_by": "tests/features_cycle.py",
     "old": "    m = 0 if values is None else min(n, len(values))",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`m = 0 if values is None else (n)`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/pv.py:paid_price GUARD_OFF a896742d": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    if not np.any(share):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }
