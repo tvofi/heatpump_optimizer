@@ -3,11 +3,11 @@
 head=08b1aaa7bb02231ebb80d170d7d24c2d55de8c42
 main=4c8394524d74a8aa1228baface554ea3921ca99e
 shard=2/6
-state=partial
+state=complete
 written=16
 survivors=0
 
-23 site(s): 16 killed, 7 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 39 min on 4 workers.
+23 site(s): 16 killed, 7 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 41 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/optimizer.py:414 RETURN_DEL -- killed by tests/features_model.py: the combi flux a published plan is scored on is derated at space + hot water, one and two zones; at derate 0 the level is not read
 pinned   custom_components/heatpump_optimizer/optimizer.py:994 GUARD_OFF -- killed by tests/edge.py: two-tank nulls KeyError: 'lower_floor_temperature'
@@ -30,8 +30,6 @@ OPEN custom_components/heatpump_optimizer/optimizer.py:1353 CONST -- table's own
 OPEN custom_components/heatpump_optimizer/optimizer.py:1966 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 30 
 OPEN custom_components/heatpump_optimizer/optimizer.py:2193 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 32 
 OPEN custom_components/heatpump_optimizer/optimizer.py:3857 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 20 
-OPEN custom_components/heatpump_optimizer/optimizer.py:6421 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 22 
+OPEN custom_components/heatpump_optimizer/optimizer.py:6421 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 20 
 OPEN custom_components/heatpump_optimizer/published_plan.py:127 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 27 
-
-still running: custom_components/heatpump_optimizer/optimizer.py:6421 GUARD_OFF tests/edge.py for 1 min; custom_components/heatpump_optimizer/optimizer.py:6421 GUARD_OFF tests/backtest.py for 1 min
 VERDICT: INCOMPLETE

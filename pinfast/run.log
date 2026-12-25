@@ -82,3 +82,4 @@
 04:33:58 KILLED custom_components/heatpump_optimizer/optimizer.py:6184 GUARD_OFF by tests/features_model.py (36s): flat-price 1z valved: the settlement prices a tank charge at the COP of each kelvin it spans
 04:37:02 KILLED custom_components/heatpump_optimizer/optimizer.py:5890 GUARD_OFF by tests/features_dhw.py (115s): with no disinfection cycle due neither side of the pump charges a combi store over the user's limit, hot water that would coast through an idle step before a wi
 04:39:31 KILLED custom_components/heatpump_optimizer/optimizer.py:3712 GUARD_OFF by tests/edge.py (59s): [room lift named] room_floor 0 with the lift, 0 on the margins alone, 0 unlifted; plan equal True
+04:45:30 7 site(s) not killed by the first drivers; the rest of the table's drivers follow
