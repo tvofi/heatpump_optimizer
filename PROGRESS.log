@@ -1,3 +1,4 @@
 1798208017 INIT r12-ciproxy-d2-abl-slab-r1
 1798208023 CKPT INIT: D2 ablation slab (ciproxy-d2-abl-slab-r1) at adef6f2 checked out; starting the detached run snapshot 97ccffc6737a
 1798208032 HB alive
+1798208048 CKPT checked out adef6f2; probe ref fetched; reading CI env before the detached abl run snapshot 79289a7e8ae2
