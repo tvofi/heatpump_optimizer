@@ -27,3 +27,6 @@
 1798237774 HB waits for done-ciproxy-d2-gate-3of4
 1798238047 HB waits for done-ciproxy-d2-gate-3of4
 1798238142 INBOX acked through 1
+1798238153 HALT ended the run 22843
+1798238153 HALT ciproxy/d2-1a1ffae6-gate-3of4 stays as the box published it, b20cbbbd3683
+1798238153 DONE STOPPED: The slot is needed for outside work: your finished scripts are published. Publish nothing further and end the session now.
