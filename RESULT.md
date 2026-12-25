@@ -4,7 +4,7 @@ VERDICT: INCOMPLETE
 
 head=c93f434dcd28eb1648255c480ecb4f4058f163a7
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
-ran=25 planned=147
+ran=26 planned=147
 
 ## Commands (name rc seconds)
 class_ratchet rc=0 seconds=66
@@ -32,7 +32,7 @@ st016-Show-the-token-ledger-keying-usage-per-s rc=0 seconds=32
 st017-Show-the-session-reads-counting-rule-loa rc=0 seconds=10
 st018-Show-planted-defect-recall-refusing-an-u rc=0 seconds=4
 st019-Show-the-two-finder-overlap-estimate-cou rc=0 seconds=2
-st020-Show-the-owner-only-launcher-s-probe-ref NOT RUN
+st020-Show-the-owner-only-launcher-s-probe-ref rc=0 seconds=76
 st021-Show-the-corpus-mirror-pausing-at-its-cu NOT RUN
 st022-Show-the-leak-detectors-firing-on-a-plan NOT RUN
 st023-Show-a-planted-owner-only-canary-reachin NOT RUN
