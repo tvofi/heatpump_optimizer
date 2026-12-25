@@ -1,1 +1,3 @@
 1798186084 INIT r12-ciproxy-batchd1-66f87cfe-entities
+1798186097 HB alive
+1798186097 CKPT claimed ciproxy-batchd1-66f87cfe-entities; starting checkout snapshot ddbf420ef121
