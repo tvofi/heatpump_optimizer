@@ -66,4 +66,4 @@ instrument self-tests rc=0 (1 of 1 steps)
 NOTE the plan names no closures, no coverage, no mutation: ask another record or GitHub for these
 BOX: missing memory (a command was killed with signal 9)
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/stress.py rc=1: FAIL no scenario exceeds its own recorded cost by the budget factor  [winter/tariff+cycle at 263.9x its reference vs its own budget 207.3x (recorded 69.1x x 3); confirmed at median 238.7x over 3 re-solves (min 228.0x, max 264.6x); 
-VERDICT: INCOMPLETE
+VERDICT: FAIL
