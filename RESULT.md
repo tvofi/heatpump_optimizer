@@ -4,7 +4,7 @@ VERDICT: INCOMPLETE
 
 head=c93f434dcd28eb1648255c480ecb4f4058f163a7
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
-ran=128 planned=147
+ran=129 planned=147
 
 ## Commands (name rc seconds)
 class_ratchet rc=0 seconds=66
@@ -135,7 +135,7 @@ st120-Show-the-fast-lane-shard-planner-tools-c rc=0 seconds=1
 st121-Show-the-gate-predicate-tools-ci-gate-py rc=0 seconds=0
 st122-Show-the-gate-sweep-tools-ci-sweep-py-re rc=0 seconds=0
 st123-Show-the-code-scanning-alert-lister-tool rc=0 seconds=0
-st124-Show-the-ruleset-cut-over-instrument-too NOT RUN
+st124-Show-the-ruleset-cut-over-instrument-too rc=0 seconds=0
 st125-Show-the-sweep-driver-tools-audit-seat-s NOT RUN
 st126-Show-the-beat-s-Gantt-verdict-audit-owed NOT RUN
 st127-Show-the-survivor-list-check-tools-audit NOT RUN
