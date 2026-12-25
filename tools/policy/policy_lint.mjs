@@ -3689,14 +3689,17 @@ const RECORD_KEY = (k) => k.startsWith('record|')
 // Swapped by the acceptance for a synthetic ledger.
 let knownBadSource = () => knownBad()
 
-// The merge base's ledger. `null` when it cannot be read.
+// The ledger at a commit. An absent file is an empty ledger, so everything in the head's is growth.
+function ledgerAt(rev) {
+  if (!git(['ls-tree', '--name-only', rev, '--', KNOWN_BAD_FILE]).trim()) return { entries: [] }
+  return JSON.parse(git(['show', `${rev}:${KNOWN_BAD_FILE}`]))
+}
+
+// The merge base's ledger. `null` when there is no merge base.
 let ledgerBaseSource = () => {
   if (!git(['rev-parse', '--verify', '--quiet', 'origin/main'], { allowFail: true }).trim()) return null
   const base = git(['merge-base', 'origin/main', 'HEAD'], { allowFail: true }).trim()
-  if (!base) return null
-  // An absent file is an empty ledger, so everything in the head's is growth.
-  if (!git(['ls-tree', '--name-only', base, '--', KNOWN_BAD_FILE]).trim()) return { entries: [] }
-  return JSON.parse(git(['show', `${base}:${KNOWN_BAD_FILE}`]))
+  return base ? ledgerAt(base) : null
 }
 
 // Head ledger against the merge base's: no new key, no larger count, except a
@@ -6494,6 +6497,7 @@ function assertAcceptance(derived) {
     ['grown', akb([entry('counts', 1)], [kbFinding('counts'), kbFinding('counts')]), 'known-bad'],
     ['gone', akb([entry('counts', 1)], []), 'known-bad'],
     ['never-suppressed', akb([entry('budgets', 1)], [kbFinding('budgets')]), 'budgets,known-bad'],
+    ['recorded growth', akb([entry('ledger-growth', 1)], [kbFinding('ledger-growth')]), 'ledger-growth,known-bad'],
   ]) {
     pins += 1
     if (got === want) continue
@@ -6522,6 +6526,20 @@ function assertAcceptance(derived) {
     pins += 1
     if (got === want) continue
     console.log(`\nFIXTURE VACUOUS: ledger-growth on the ${what} case gave ${got} finding(s), want ${want}`)
+    return 1
+  }
+
+  // The real base reader, which the drives above replace: git's empty tree holds
+  // no ledger, and where a merge base exists its ledger is the one that is read.
+  const EMPTY_TREE = '4b825dc642cb6eb9a060e54bf8d69288fbee4904'
+  const mergeBase = git(['merge-base', 'origin/main', 'HEAD'], { allowFail: true }).trim()
+  for (const [what, got, want] of [
+    ['no ledger file', ledgerAt(EMPTY_TREE), { entries: [] }],
+    ['the merge base', ledgerBaseSource(), mergeBase ? ledgerAt(mergeBase) : null],
+  ]) {
+    pins += 1
+    if (JSON.stringify(got) === JSON.stringify(want)) continue
+    console.log(`\nFIXTURE VACUOUS: the ledger read at ${what} is not the one git holds there`)
     return 1
   }
 

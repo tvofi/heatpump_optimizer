@@ -854,6 +854,36 @@ def _rebound(values: dict):
         globals().update(saved)
 
 
+@contextlib.contextmanager
+def _refusals_recorded():
+    """The lines of this file that construct a `Refuse` while the block runs."""
+    here, lines, init = Path(__file__).resolve(), set(), Refuse.__init__
+
+    def recording(self, *args, **kwargs):
+        frame = sys._getframe(1)
+        if Path(frame.f_code.co_filename).resolve() == here:
+            lines.add(frame.f_lineno)
+        init(self, *args, **kwargs)
+
+    Refuse.__init__ = recording
+    try:
+        yield lines
+    finally:
+        Refuse.__init__ = init
+
+
+def _unreached_refusals(source: str, lines: set) -> list[str]:
+    """Every `raise Refuse(...)` outside the self-test that no line in `lines` falls in."""
+    import ast
+
+    return [f"{fn.name}:{n.lineno}" for fn in ast.parse(source).body
+            if isinstance(fn, ast.FunctionDef) and fn.name not in ("_self_test", "_stamp_run_rows")
+            for n in ast.walk(fn)
+            if isinstance(n, ast.Raise) and isinstance(n.exc, ast.Call)
+            and getattr(n.exc.func, "id", "") == "Refuse"
+            and not any(n.lineno <= line <= n.end_lineno for line in lines)]
+
+
 def _stamp_run_rows(check) -> None:
     """Every refusal of main, stamp_run, adopt_main, flush_before_tag and
     publish_stamp, reached over a throwaway checkout with a local bare origin:
@@ -963,7 +993,6 @@ def _stamp_run_rows(check) -> None:
                      known_hosts=None, dry_run=True, allow_red=False, allow_rowless=False, no_flush=False)
             a.update(args or {})
             got, out = None, io.StringIO()
-            started = time.monotonic()
             with _rebound({**fixture, **(doubles or {})}):
                 try:
                     if change:
@@ -980,8 +1009,6 @@ def _stamp_run_rows(check) -> None:
             check(f"stamp rows: {name}", passed)
             if not passed:
                 print(f"       got {got!r}")
-            if os.environ.get("STAMP_ROW_TIMES"):
-                print(f"       {time.monotonic() - started:.3f}s")
 
         real_run = dict(dry_run=False)
         row("null: the unmutated fixture dry-runs to exit 0", None, "")
@@ -1040,6 +1067,11 @@ def _stamp_run_rows(check) -> None:
 
 
 def self_test() -> int:
+    with _refusals_recorded() as lines:
+        return _self_test(lines)
+
+
+def _self_test(lines: set) -> int:
     ok = True
     # The throwaway repositories below take the suite's shared helper: auto-
     # maintenance off, so no detached repack outlives the temporary directory
@@ -2437,6 +2469,11 @@ def self_test() -> int:
     check("stamp hold: main arms it for --push and not --dry-run only",
           "stamp_hold(args.push and not args.dry_run," in inspect.getsource(main))
     _stamp_run_rows(check)
+    source = Path(__file__).read_text()
+    unreached = _unreached_refusals(source, lines)
+    check(f"every refusal is reached by a check (unreached: {', '.join(unreached) or 'none'})", not unreached)
+    check("and with nothing recorded the same scan names stamp_run's (null control)",
+          any(site.startswith("stamp_run:") for site in _unreached_refusals(source, set())))
     print(f"RESULT stamp_self_test={'pass' if ok else 'fail'}")
     return 0 if ok else 1
 
