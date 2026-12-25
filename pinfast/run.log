@@ -65,3 +65,8 @@
 04:15:35 KILLED custom_components/heatpump_optimizer/optimizer.py:1435 RETURN_DEL by tests/plan_view.py (1s): - next_slot_start does not follow the plan's own first slot: {('opens', True): None, ('opens', False): None, ('late', True): None, ('late', False): None, ('open
 04:15:37 crash only custom_components/heatpump_optimizer/optimizer.py:2054 RETURN_DEL under tests/plan_view.py: AttributeError: 'NoneType' object has no attribute 'unpriced' and no __dict__ for setting new attributes
 04:15:52 KILLED custom_components/heatpump_optimizer/optimizer.py:2054 RETURN_DEL by tests/guard_pins.py (15s): R11-D3-PINS-solver deb28126 0.1 kW steps not logged active; R11-D3-PINS-solver 4e5a67b9 0.1 kW steps not planned heating hours; R11-D3-PINS-solver ed5e3ec5 0.1 
+04:16:06 harmless comment under tests/typing_ruler.py: LIVES 30s
+04:16:06 KILLED custom_components/heatpump_optimizer/optimizer.py:400 RETURN_DEL by tests/typing_ruler.py (32s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+04:16:07 KILLED custom_components/heatpump_optimizer/optimizer.py:2171 RETURN_DEL by tests/typing_ruler.py (32s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+04:16:21 KILLED custom_components/heatpump_optimizer/optimizer.py:3716 RETURN_DEL by tests/typing_ruler.py (29s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+04:16:23 KILLED custom_components/heatpump_optimizer/optimizer.py:5603 RETURN_DEL by tests/typing_ruler.py (25s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON

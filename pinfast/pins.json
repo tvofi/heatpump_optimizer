@@ -9,6 +9,21 @@
     "old": "        if self._pv_surplus is None or not np.any(self._pv_surplus > 1e-6):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._zone_walk RETURN_DEL 26ed8b14": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return rows[\"zone_air\"][0], rows[\"zone_slab\"][0]",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_at_exo RETURN_DEL f346c5b8": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return partial(scalar, **beside), partial(batch, **beside)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_comfort_bounds RETURN_DEL 43426d26": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return comfort_targets, temp_min_bounds, temp_max_bounds, (comfort_floors, mold_floors, lifts)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:_one_blas_thread RETURN_DEL 131af54c": {
     "killed_by": "tests/plan_view.py",
     "old": "    return contextlib.nullcontext() if _blas_threads is None else _blas_threads.limit(limits=1)",
@@ -18,6 +33,11 @@
     "killed_by": "tests/guard_pins.py",
     "old": "    return shipped",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=8."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_taken_kw RETURN_DEL 539d2558": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return level_kw + float(added_power_for_heat_per_cop_kw(model.params, level_kw, -refused_kw / cop, cop, beside_kw))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/optimizer.py:_thermostat_held_state BOOLOP 1077dea6": {
     "killed_by": "tests/guard_pins.py",
