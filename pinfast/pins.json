@@ -54,6 +54,11 @@
     "old": "        return places, places, [place for place in places if place not in around], around",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=5."
   },
+  "custom_components/heatpump_optimizer/valve_store.py:_nzone_top_equilibrium GUARD_OFF 26d74d34": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if np.any((ua > 0.0) & (zones.node(air, slab) >= top)):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
+  },
   "custom_components/heatpump_optimizer/valve_store.py:_stores_backing RETURN_DEL cacc0b72": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return scale, zero, wood_draw, q_wood_loss",
@@ -83,6 +88,11 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "    return free + room, room",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_physics.py:_unvalved_flows GUARD_OFF 3bed7d64": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if pump_kw.max() > sure * (ceiling - node.max()):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
   },
   "custom_components/heatpump_optimizer/zone_physics.py:nzone_substeps RETURN_DEL 3d9430f5": {
     "killed_by": "tests/typing_ruler.py",
