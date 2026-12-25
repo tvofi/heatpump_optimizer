@@ -7,7 +7,7 @@ state=partial
 written=15
 survivors=0
 
-18 site(s): 15 killed, 3 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 146 min on 4 workers.
+18 site(s): 15 killed, 3 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 150 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/away.py:407 RETURN_DEL -- killed by tests/features_actuation.py: a house without groups and one with three each have a floor for every heated zone, a standing loss and a cut-off threshold
 pinned   custom_components/heatpump_optimizer/coordinator.py:979 BOOLOP -- killed by tests/features_actuation.py: a valve takes a flow target, and its supply teaches the curve, from two zones on: two floors or two groups, not one group
@@ -30,5 +30,7 @@ OPEN custom_components/heatpump_optimizer/early_cutoff.py:341 GUARD_OFF -- table
 UNCHANGED RUN RED tests/backtest.py: storage pays where the spread is wide, beyond any arm asymmetry  [typical +1.98 vs flat null +1.02 SEK/day at 750 L]
 UNCHANGED RUN RED tests/features.py: D16-s2-01 (note 10b) null control: with no tick queued the cycle writes the action cut at the solve (step 0's displace 2); the tick is what carries the newer step  [([], [('switch', 'turn_on', {'entit
 
-still running: custom_components/heatpump_optimizer/early_cutoff.py:326 GUARD_OFF tests/entities.py for 24 min; custom_components/heatpump_optimizer/early_cutoff.py:328 CMP_BOUND tests/entities.py for 23 min; custom_components/heatpump_optimizer/early_cutoff.py:341 GUARD_OFF tests/entities.py for 16 min
+still running: custom_components/heatpump_optimizer/early_cutoff.py:326 GUARD_OFF tests/entities.py for 28 min; custom_components/heatpump_optimizer/early_cutoff.py:328 CMP_BOUND tests/entities.py for 27 min; custom_components/heatpump_optimizer/early_cutoff.py:341 GUARD_OFF tests/entities.py for 20 min
+
+ENDED: --minutes 150 are over; each open site lists the drivers not run
 VERDICT: INCOMPLETE
