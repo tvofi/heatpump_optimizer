@@ -12,7 +12,7 @@ features_surface rc=1 seconds=87
 features_inputs rc=1 seconds=64
 block_duty rc=0 seconds=21
 manual_plan rc=0 seconds=21
-guard_pins NOT RUN
+guard_pins rc=0 seconds=21
 entities NOT RUN
 features NOT RUN
 structure NOT RUN
