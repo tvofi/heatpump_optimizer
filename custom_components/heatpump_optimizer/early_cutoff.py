@@ -78,9 +78,9 @@ from homeassistant.util import dt as dt_util
 
 from . import fault_hold
 from .boost import CHANNEL_DHW, CHANNEL_SPACE, BoostState
-from .const import MODE_AUTO, MODE_ECONOMY, ROOM_AIR_RANGE_C
+from .const import CONF_HEAT_PUMP_DEFROST_ENTITY, MODE_AUTO, MODE_ECONOMY, ROOM_AIR_RANGE_C
 from .entry_config import EntryConfig
-from .inputs import parse_bool, temperature_c
+from .inputs import entry_reader, parse_bool, temperature_c
 from .plan_step import plan_step_index
 from .pump_arbiter import ArbiterInputs, cooling_mode, step_duty, supply_switch, switch_supply
 from .runs import MIN_PAUSE, MIN_RUN, switch_age
@@ -248,10 +248,11 @@ def _exempt(inp: ArbiterInputs, boosts: BoostState, now: datetime) -> str | None
 
 def _plant_exempt(inp: ArbiterInputs) -> str | None:
     """The plant states that outrank a warm room: defrost, a cold tank."""
-    defrost = EntryConfig.from_mapping(inp.config).heat_pump_defrost_entity
-    flag = inp.hass.states.get(defrost) if defrost else None
-    # Exempt only if it exists AND reads on, not either.
-    if flag is not None and parse_bool(getattr(flag, "state", None)):
+    # Under the reader's age and flag rules: a stale or future-stamped flag, or a
+    # status word on a plain sensor, is no defrost (D1-s2-78).
+    reader = entry_reader(inp.hass, EntryConfig.from_mapping(inp.config), now=dt_util.utcnow)
+    defrost = reader.read_bool(CONF_HEAT_PUMP_DEFROST_ENTITY)
+    if defrost.ok and defrost.flag:
         return "defrost"
     return tank_reason(inp)
 

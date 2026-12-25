@@ -5120,16 +5120,17 @@ def _s4694_ends(schema, field, low, high, step):
 _s4694_thermal = _cr_svc.SERVICE_SCHEMA_SET_THERMAL_PARAMS
 _s4694_schedule = _cr_svc.SERVICE_SCHEMA_APPLY_SCHEDULE
 _s4694_ranges = [
-    (_s4694_schedule, "day_start_hour", 0, 23, 1), (_s4694_schedule, "day_end_hour", 0, 24, 1),
-    (_s4694_schedule, "silent_mode_power_fraction", 0.0, 1.0, 0.01),
+    (_s4694_schedule, "day_start_hour", 0, 23, 1), (_s4694_schedule, "day_end_hour", 1, 24, 1),
+    (_s4694_schedule, "silent_mode_power_fraction", 0.6, 1.0, 0.01),
     (_s4694_thermal, "radiator_power_fraction", 0.0, 1.0, 0.01),
-    (_s4694_thermal, "solar_heat_gain_coefficient", 0.0, 1.0, 0.01),
-    (_s4694_thermal, "wind_sensitivity_factor", 0.0, 1.0, 0.01),
-    (_s4694_thermal, "heat_pump_cop_nominal", 1.0, 8.0, 0.1),
-    (_s4694_thermal, "dhw_min_temperature", 10, 70, 0.5),
-    (_s4694_thermal, "dhw_idle_min_temperature", 5, 60, 0.5),
+    (_s4694_thermal, "solar_heat_gain_coefficient", 0.1, 1.0, 0.01),
+    (_s4694_thermal, "wind_sensitivity_factor", 0.0, 0.5, 0.01),
+    (_s4694_thermal, "heat_pump_cop_nominal", 1.5, 6.0, 0.1),
+    (_s4694_thermal, "dhw_min_temperature", 35, 55, 0.5),
+    (_s4694_thermal, "dhw_idle_min_temperature", 10, 55, 0.5),
     (_s4694_thermal, "dhw_legionella_temperature", 55, 70, 0.5),
-    (_s4694_thermal, "rain_heat_loss_multiplier", 1.0, 2.0, 0.01),
+    (_s4694_thermal, "rain_heat_loss_multiplier", 1.0, 1.5, 0.01),
+    (_s4694_thermal, "buffer_cooling_rate", 0.01, 50, 0.005),
     (_s4694_thermal, "ecl110_displace_min", -30, 0, 0.5),
     (_s4694_thermal, "ecl110_displace_max", 0, 30, 0.5),
 ]
@@ -5141,6 +5142,111 @@ if not _s4694_ends(_cr_svc.vol.Schema(_s4694_valve), "manual_setpoint", 0, 30, 0
 R.check(
     "#4694: every range spelled through a shared validator takes both its ends and refuses a step beyond each",
     _s4694_moved == [], f"moved={_s4694_moved}",
+)
+
+# -- D7-s3-03: a service takes a setting's number exactly where the options page does --
+import yaml as _or_yaml  # noqa: E402
+from heatpump_optimizer import config_flow as _or_cf  # noqa: E402
+
+_OR_ALIAS = {"target_temp": "target_temperature", "min_temp": "min_temperature", "max_temp": "max_temperature",
+             "manual_setpoint": "mixing_valve_target"}
+#: Number fields no options number field owns: a length, a rate derived from the
+#: tank, and the price whose options maximum follows the instance's currency.
+_OR_OWN = {"buffer_cooling_rate", "wood_price_sek_m3", "duration", "extend", "away_setpoint"}
+
+
+def _or_schema_ranges(schema):
+    """Each number field of a service schema with the ``(min, max)`` it takes, None where it states none."""
+    out = {}
+    for key, rule in schema.schema.items():
+        kinds = getattr(rule, "validators", (rule,))
+        if any(isinstance(k, _cr_svc.vol.Coerce) for k in kinds):
+            out[str(key)] = next(((k.min, k.max) for k in kinds if isinstance(k, _cr_svc.vol.Range)), None)
+    return out
+
+
+def _or_differs(service, taken, selectors):
+    """The fields of one service whose schema or form range is not the options page's, and the fields compared."""
+    bad, seen = [], 0
+    for field, took in taken.items():
+        if field in _OR_OWN:
+            continue
+        seen += 1
+        offered = _or_cf.option_range(_OR_ALIAS.get(field, field))
+        form = selectors[field]["selector"]["number"]
+        if took != offered or (form["min"], form["max"]) != offered:
+            bad.append((service, field, took, (form["min"], form["max"]), offered))
+    return bad, seen
+
+
+_or_yaml_doc = _or_yaml.safe_load((_CR_PKG / "services.yaml").read_text(encoding="utf-8"))
+_or_forms = {}
+for _or_name, _or_doc in _or_yaml_doc.items():
+    _or_forms[_or_name] = {}
+    for _or_key, _or_row in ((_or_doc or {}).get("fields") or {}).items():
+        _or_forms[_or_name].update(_or_row["fields"] if "fields" in _or_row else {_or_key: _or_row})
+_or_schemas = {
+    "apply_schedule": _cr_svc.SERVICE_SCHEMA_APPLY_SCHEDULE, "simulate_plan": _cr_svc.SERVICE_SCHEMA_SIMULATE_PLAN,
+    "assign_entity": _cr_svc.SERVICE_SCHEMA_ASSIGN_ENTITY,
+    "set_thermal_parameters": _cr_svc.SERVICE_SCHEMA_SET_THERMAL_PARAMS,
+}
+_or_reads = {n: _or_differs(n, _or_schema_ranges(s), _or_forms[n]) for n, s in _or_schemas.items()}
+R.check(
+    "D7-s3-03: every number field a service shares with the options page takes exactly the options page's range, "
+    "and its Developer Tools form offers the same",
+    not any(bad for bad, _n in _or_reads.values()) and sum(n for _b, n in _or_reads.values()) >= 40,
+    f"{_or_reads}",
+)
+R.check(
+    "null control: a copied range that drifts from the options page is seen",
+    _or_differs("apply_schedule", {"dhw_setpoint": (30, 75)}, _or_forms["apply_schedule"])[0] != [],
+)
+
+# The card shows the published fraction, so it is the one a silent row runs at:
+# a stored 0.4 plans at 0.6, whatever wrote it (D7-s3-03).
+from types import SimpleNamespace as _HfNs  # noqa: E402
+from heatpump_optimizer import climate as _hf_climate, sensor as _hf_sensor, silent_mode as _hf_silent  # noqa: E402
+from heatpump_optimizer.entry_config import EntryConfig as _HfConfig  # noqa: E402
+
+
+def _hf_published(fraction, spec="22:00-06:00"):
+    return _hf_sensor._quiet_windows_attributes(_HfNs(
+        configured_quiet_windows=lambda: {"quiet_silent_windows_spec": spec},
+        effective_config=_HfConfig.from_mapping({"silent_mode_power_fraction": fraction})), {})
+
+
+_hf_read = {f: _hf_published(f)["silent_mode_power_fraction"] for f in (0.0, 0.4, 0.6, 0.8, 1.0, "unreadable")}
+R.check(
+    "D7-s3-03: the plan sensor publishes the silent fraction the integration runs at, not a lower stored one",
+    _hf_read == {0.0: 0.6, 0.4: 0.6, 0.6: 0.6, 0.8: 0.8, 1.0: 1.0, "unreadable": None}
+    and all(_hf_silent.ceiling_kw(f, 5.0) == p * 5.0 for f, p in _hf_read.items() if p is not None)
+    and _hf_published(0.4, "") == {},
+    f"{_hf_read}",
+)
+
+
+def _ca_attributes(data):
+    """The climate entity's attributes over one published payload."""
+    entity = object.__new__(_hf_climate.HeatPumpOptimizerClimate)
+    entity.coordinator = _HfNs(data=data, effective_config=_HfConfig.from_mapping({}), thermal_params=None)
+    return entity.extra_state_attributes
+
+
+_ca_flags = {"dhw_temperature": True, "slab_temperature": False}
+_ca_full = _ca_attributes({
+    "current_price": 1.5, "optimization_status": "optimal", "dhw_enabled": True, "dhw_temperature": 48.0,
+    "slab_temperature": 24.0, "reading_ok": _ca_flags, "predictive_info": {"pre_heat_urgency": 0.3},
+})
+_ca_bare = _ca_attributes({"current_action": {}})
+R.check(
+    "D7-s1-07: the climate attributes copy the payload, show a temperature only where one was measured, "
+    "and read an absent flag as off",
+    [_ca_full[k] for k in ("current_price", "optimization_status", "dhw_enabled", "dhw_temperature",
+                           "slab_temperature", "pre_heat_urgency", "wind_anticipation_factor", "two_zone_enabled")]
+    == [1.5, "optimal", True, 48.0, None, 0.3, None, False]
+    and _ca_bare["dhw_enabled"] is False and _ca_bare["dhw_heating_cost"] == 0.0 and _ca_bare["current_price"] is None
+    and "pre_heat_urgency" not in _ca_bare and _ca_attributes(None) == {},
+    f"{_ca_full}",
 )
 
 import json as _tk_json  # noqa: E402
@@ -11530,10 +11636,10 @@ def _sf_mass_refused(value):
     return refused
 
 
-_sf_masses = {value: len(_sf_mass_refused(value)) for value in (0.01, 0.099, 0.1, 200, 200.5)}
+_sf_masses = {value: len(_sf_mass_refused(value)) for value in (0.099, 0.1, 0.3, 0.5, 60, 80, 80.5)}
 R.check(
-    "lead 6: set_thermal_parameters refuses each thermal mass the model would raise to its own floor, and takes the floor",
-    _sf_masses == {0.01: 4, 0.099: 4, 0.1: 0, 200: 0, 200.5: 4}, f"{_sf_masses}",
+    "lead 6: set_thermal_parameters refuses each thermal mass the model would raise to its own floor, and each its own options page would",
+    _sf_masses == {0.099: 4, 0.1: 3, 0.3: 1, 0.5: 0, 60: 0, 80: 3, 80.5: 4}, f"{_sf_masses}",
 )
 R.check(
     "lead 5 (does not reproduce): a what-if refuses a wood price or efficiency the options page would, on any fire",

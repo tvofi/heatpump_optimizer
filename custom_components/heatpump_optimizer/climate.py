@@ -45,6 +45,26 @@ _LOGGER = logging.getLogger(__name__)
 # (parallel-updates, Silver).
 PARALLEL_UPDATES = 1
 
+# The attributes the climate entity copies from the payload under their own
+# name: those published as they stand, with what an absent one reads, the
+# temperatures shown only where something measured them, and the plan's own.
+_PUBLISHED_AS_IS: dict[str, Any] = {
+    "current_price": None,
+    "predicted_savings": None,
+    "savings_percentage": None,
+    "optimization_status": None,
+    "ecl110_command_topic": None,
+    "two_zone_enabled": False,
+    "dhw_enabled": False,
+    "dhw_heating_active": False,
+    "dhw_heating_cost": 0.0,
+}
+_MEASURED_TEMPERATURES = (
+    "slab_temperature", "upper_floor_temperature", "lower_floor_temperature",
+    "floor_return_temperature", "dhw_temperature",
+)
+_PREDICTIVE_INSIGHTS = ("solar_reduction_factor", "wind_anticipation_factor", "pre_heat_urgency")
+
 # Map our modes to HVAC modes
 MODE_TO_HVAC = {
     MODE_AUTO: HVACMode.AUTO,
@@ -207,78 +227,33 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Return extra state attributes including two-zone info."""
-        attrs = {}
-        if self.coordinator.data:
-            action = self.coordinator.data.get("current_action", {})
-            attrs["optimizer_mode"] = action_mode(action) or "unknown"
-            attrs["optimizer_setpoint"] = action.get("setpoint")
-            attrs["recommended_power_kw"] = commanded_power_kw(action)
-            attrs["current_price"] = self.coordinator.data.get("current_price")
-            attrs["predicted_savings"] = self.coordinator.data.get("predicted_savings")
-            attrs["savings_percentage"] = self.coordinator.data.get(
-                "savings_percentage"
-            )
-            attrs["optimization_status"] = self.coordinator.data.get(
-                "optimization_status"
-            )
-            attrs["slab_temperature"] = self._measured("slab_temperature")
-            attrs["heat_pump_on"] = action.get("heat_pump_on")
-            has_curve = heat_curve.commanded(self.coordinator.effective_config)
-            attrs["ecl110_displace"] = published_displace(self.coordinator.data, self.coordinator.effective_config)
-            attrs["ecl110_effective_displace"] = (
-                self.coordinator.data.get("ecl110_effective_displace") if has_curve else None
-            )
-            attrs["ecl110_command_topic"] = self.coordinator.data.get(
-                "ecl110_command_topic"
-            )
-            attrs["outdoor_temperature"] = effective_outdoor(self._data())[0]
-
-            # Two-zone attributes
-            attrs["two_zone_enabled"] = self.coordinator.data.get(
-                "two_zone_enabled", False
-            )
-            attrs["upper_floor_temperature"] = self._measured(
-                "upper_floor_temperature"
-            )
-            attrs["lower_floor_temperature"] = self._measured(
-                "lower_floor_temperature"
-            )
-            attrs["floor_return_temperature"] = self._measured(
-                "floor_return_temperature"
-            )
-            attrs["solar_heat_gain_kw"] = self.coordinator.data.get(
-                "solar_heat_gain"
-            )
-            attrs["solar_radiation_wm2"] = self.coordinator.data.get(
-                "solar_radiation"
-            )
-
-            # Zone setpoints from current action
-            attrs.update(zone_setpoint_attributes(action))
-
-            # DHW status
-            attrs["dhw_enabled"] = self.coordinator.data.get("dhw_enabled", False)
-            attrs["dhw_temperature"] = self._measured("dhw_temperature")
-            attrs["dhw_setpoint"] = dhw_setpoint(self.coordinator.data)
-            attrs["dhw_heating_active"] = self.coordinator.data.get(
-                "dhw_heating_active", False
-            )
-            attrs["dhw_heating_cost"] = self.coordinator.data.get(
-                "dhw_heating_cost", 0.0
-            )
-            attrs.update(dhw_split_attributes(getattr(self.coordinator, "thermal_params", None)))
-
-            # Predictive optimization insights
-            predictive = self.coordinator.data.get("predictive_info", {})
-            if predictive:
-                attrs["solar_reduction_factor"] = predictive.get(
-                    "solar_reduction_factor"
-                )
-                attrs["wind_anticipation_factor"] = predictive.get(
-                    "wind_anticipation_factor"
-                )
-                attrs["pre_heat_urgency"] = predictive.get("pre_heat_urgency")
-
+        data = self.coordinator.data
+        if not data:
+            return {}
+        action = data.get("current_action", {})
+        config = self.coordinator.effective_config
+        attrs = {
+            "optimizer_mode": action_mode(action) or "unknown",
+            "optimizer_setpoint": action.get("setpoint"),
+            "recommended_power_kw": commanded_power_kw(action),
+            "heat_pump_on": action.get("heat_pump_on"),
+            "ecl110_displace": published_displace(data, config),
+            "ecl110_effective_displace": data.get("ecl110_effective_displace") if heat_curve.commanded(config) else None,
+            "outdoor_temperature": effective_outdoor(data)[0],
+            "solar_heat_gain_kw": data.get("solar_heat_gain"),
+            "solar_radiation_wm2": data.get("solar_radiation"),
+            "dhw_setpoint": dhw_setpoint(data),
+            **zone_setpoint_attributes(action),
+            **dhw_split_attributes(getattr(self.coordinator, "thermal_params", None)),
+        }
+        for key, absent in _PUBLISHED_AS_IS.items():
+            attrs[key] = data.get(key, absent)
+        for key in _MEASURED_TEMPERATURES:
+            attrs[key] = self._measured(key)
+        predictive = data.get("predictive_info", {})
+        if predictive:
+            for key in _PREDICTIVE_INSIGHTS:
+                attrs[key] = predictive.get(key)
         return attrs
 
     async def _async_publish_displace_from_current_action(self, reason: str) -> None:

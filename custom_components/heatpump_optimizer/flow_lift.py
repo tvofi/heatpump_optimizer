@@ -156,16 +156,17 @@ def _stored_window(data: Any, high: float) -> list[float]:
     return [float(x) for x in data[-CHARGE_OFFSET_WINDOW:]]
 
 
-def charge_offset_priors(supply: bool, combi: bool, ceiling_c: float | None) -> tuple[float, float]:
+def charge_offset_priors(supply: bool, p: ThermalParameters) -> tuple[float, float]:
     """``(space, hot water)`` charging offsets, K, before any sample, for an
-    install with (``supply``) or without a supply probe and a combi store or not.
+    install with (``supply``) or without a supply probe. The ACTIVE combi store
+    takes the store's own prior; a combi switch the plant cannot use does not.
 
     Both 0 with no supply probe, but a configured pump ceiling opts the hot
     water into the taper at its documented default."""
     space = CHARGE_OFFSET_SPACE_PRIOR_K if supply else 0.0
-    if not supply and ceiling_c is None:
+    if not supply and p.pump_max_outlet_c is None:
         return space, 0.0
-    return space, CHARGE_OFFSET_SPACE_PRIOR_K if combi else CHARGE_OFFSET_COIL_PRIOR_K
+    return space, CHARGE_OFFSET_SPACE_PRIOR_K if p.combi_tank_active else CHARGE_OFFSET_COIL_PRIOR_K
 
 
 @dataclass

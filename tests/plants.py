@@ -6,7 +6,7 @@ Nothing here runs a check, reads `R`, or patches a production module at import.
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
-from harness import FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, minutes_ago, with_config
+from harness import FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, minutes_ago, with_config, with_rows
 import numpy as np
 from heatpump_optimizer.entry_config import EntryConfig
 from heatpump_optimizer import flow_lift, published_plan, pump_mode, pump_signals
@@ -173,21 +173,21 @@ def _t2_coord(**config):
 
 
 def solved_slice(result, action=None, **kw):
-    """``published_plan.solved_payload`` for ``result`` on an install that sets nothing; ``kw`` replaces an argument."""
+    """``published_plan.solved_payload`` for ``result`` on an install that sets nothing, with its entities' rows; ``kw`` replaces an argument."""
     given = {"active": (False, False), "params": ThermalParameters(), "dt_hours": 0.25,
              "dhw_accuracy": AccuracyTracker(), "source_field": {}, "cooling": False, **kw}
-    return published_plan.solved_payload(result, action or {}, **given)
+    return with_rows(published_plan.solved_payload(result, action or {}, **given))
 
 
 def plan_views_of(coord, result, action=None, *, cooling=False):
-    """The two plans ``coord`` publishes for ``result`` while ``action`` runs, read off its whole
+    """The two plans ``coord`` publishes for ``result`` while ``action`` runs, rows included, read off its whole
     payload, so the arguments the assembler hands ``published_plan`` are under test with them."""
     kept = coord._optimization_result, coord._current_action, coord._pump_signals
     coord._optimization_result, coord._current_action = result, action or {}
     if cooling:
         coord._pump_signals = _dhw_store_with(coord._pump_signals, mode=pump_mode.capability("cooling"))
     try:
-        data = coord._build_data_dict()
+        data = with_rows(coord._build_data_dict())
     finally:
         coord._optimization_result, coord._current_action, coord._pump_signals = kept
     return {key: data[key] for key in ("space_plan", "dhw_plan")}

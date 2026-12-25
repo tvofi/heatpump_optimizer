@@ -141,7 +141,8 @@ custom_components/heatpump_optimizer/
 │                         #   them, and what a stop at one costs the plan
 ├── runs.py               # What a compressor start is in a plan, which runs of
 │                         #   a relaxed plan ship, and the shortest run and pause
-├── published_plan.py     # The solved half of the payload: the plan's forecasts, slots, totals and schedule rows
+├── published_plan.py     # The solved half of the payload: the plan's horizon, slots and totals
+├── plan_rows.py          # The horizon's steps as the row lists the plan sensors publish
 ├── plan_slots.py         # A channel's step schedule as the heating slots a plan publishes
 ├── slot_drivers.py       # Why each step runs or idles: five signed driver weights,
 │                         #   and the current step's "why now" for the card

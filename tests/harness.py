@@ -880,3 +880,44 @@ def split_reply(pause_s: float, finish: bool = True) -> None:
         out.write(blob[len(blob) // 2:])
         out.flush()
     os._exit(0)
+
+
+#: A published row's key -> its column in the payload's ``horizon``, where the two differ, per row list.
+_ROW_COLUMNS = {
+    "schedule": {"time": "t", "power": "space_power", "room_temp": "room", "upper_temp": "upper", "lower_temp": "lower"},
+    "dhw_schedule": {"time": "t"},
+    "space": {"reason": "space_reason", "heat_price": "space_heat_price"},
+    "dhw": {"reason": "dhw_reason", "heat_price": "dhw_heat_price"},
+}
+_COLUMN_FILL = {"price_known": True, "solar_gain": 0.0, "displace": 0.0, "heat_pump_on": False}
+
+
+def horizon(**lists):
+    """A payload's ``horizon`` from the rows an entity publishes: ``schedule``, ``dhw_schedule``, ``space``, ``dhw``.
+
+    Row ``i`` of every list given is step ``i``. A column no row names is filled as the plan fills a series it lacks.
+    """
+    from heatpump_optimizer.payload import PlanHorizon
+
+    steps = max((len(rows) for rows in lists.values()), default=0)
+    if not steps:
+        return {}
+    held = {c: [_COLUMN_FILL.get(c)] * steps for c in PlanHorizon.__annotations__ if c not in ("schedule_steps", "heat_source_price")}
+    for name, rows in lists.items():
+        for i, row in enumerate(rows):
+            for key, value in row.items():
+                if key == "heat_source_price":
+                    held[key] = value
+                else:
+                    held[_ROW_COLUMNS[name].get(key, key)][i] = value
+    return {**held, "schedule_steps": len(lists.get("schedule", ())) or steps}
+
+
+def with_rows(data):
+    """``data`` with the four row lists its entities publish put beside the ``horizon`` they are drawn from."""
+    from heatpump_optimizer import plan_rows
+
+    held = plan_rows.horizon_of(data)
+    plans = {key: {**data[key], "forecast": rows(held)} if data.get(key) else data.get(key)
+             for key, rows in plan_rows.FORECASTS.items() if key in data}
+    return {**data, "schedule": plan_rows.schedule_rows(held), "dhw_schedule": plan_rows.dhw_schedule_rows(held), **plans}

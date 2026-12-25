@@ -40,7 +40,7 @@ from unittest import mock
 
 import numpy as np
 
-from harness import FakeEntry, FakeHass, FakeState, Results, learn_lower, lower_split
+from harness import FakeEntry, FakeHass, FakeState, Results, learn_lower, lower_split, with_rows
 
 from heatpump_optimizer import const as _tr_const
 from heatpump_optimizer import battery as _tr_bat
@@ -4823,7 +4823,7 @@ _p5_c = _hy_coord_of(**_p5_cfg)
 _p5_c._optimization_result = replace(
     _p3c_res, power_schedule=[4.0, 4.0, 0.0, 0.0],
     space_cop=[2.7125, 2.5659924612139444, 2.5375, 2.45])
-_p5_d = _p5_c._build_data_dict()
+_p5_d = with_rows(_p5_c._build_data_dict())
 _p5_rows = (_p5_d.get("space_plan") or {}).get("forecast") or []
 _p5_hs = _p5_d.get("hybrid_source") or {}
 
@@ -4890,7 +4890,7 @@ for (_der, _dhw), _want in _p5_dhw_want.items():
     _c = _hy_coord_of(**{**_p5_cfg, _hb_c.CONF_HEAT_PUMP_COP_PARTLOAD_DERATE: _der})
     _c._optimization_result = replace(_p5_c._optimization_result, power_schedule=[4.0, 1.4, 0.0, 0.0],
                                       dhw_power_schedule=list(_dhw))
-    _d = _c._build_data_dict()
+    _d = with_rows(_c._build_data_dict())
     _chart = [r.get("heat_price") for r in (_d.get("space_plan") or {}).get("forecast") or []]
     _sensor = (_d.get("hybrid_source") or {}).get("pump_heat_cost")
     if _chart != _want or _sensor != _want:
@@ -4980,7 +4980,7 @@ def _p6_data(mode, derate, dhw, wood, dhw_cop=()):
         _p3c_res, power_schedule=[4.0, 1.4, 0.0, 0.0], dhw_power_schedule=list(dhw), dhw_cop=list(dhw_cop),
         space_cop=_hpr.space_cops(_p3c_tm.ThermalModel(tp), np.array(_p3c_res.outdoor_temps), [None] * 4,
                                   np.array(_p3c_res.buffer_temp_trajectory)))
-    return c._build_data_dict()
+    return with_rows(c._build_data_dict())
 
 
 _p6_flip = [(_p6_data(m, 0.0, [0.0] * 4, True).get("wood_fuel") or {}).get("cheaper_hour_count")
@@ -5528,7 +5528,8 @@ R.check("(b) the outlet: store plus offset, capped at the ceiling; under 0.5 K t
 _tt_pr = {name: _tt_tm.ThermalParameters.from_config(cfg) for name, cfg in (
     ("none", {}), ("supply", {"heat_pump_supply_temp_entity": "sensor.s"}),
     ("ceiling", {"heat_pump_max_outlet_temp": 61.0}),
-    ("combi", {"dhw_combi_tank_enabled": True, "heat_pump_max_outlet_temp": 61.0}))}
+    ("combi", {"dhw_combi_tank_enabled": True, "dhw_enabled": True, "mixing_valve_mode": "manual",
+               "buffer_tank_volume": 750.0, "heat_pump_max_outlet_temp": 61.0}))}
 _tt_pr = {name: (p.charge_offset_space_k, p.charge_offset_dhw_k) for name, p in _tt_pr.items()}
 R.check("priors: no probe and no ceiling 0/0; a probe 5/10; a ceiling alone 0/10; a combi store 0/5",
         _tt_pr == {"none": (0.0, 0.0), "supply": (5.0, 10.0), "ceiling": (0.0, 10.0), "combi": (0.0, 5.0)},
@@ -10301,6 +10302,40 @@ _la_tr.record(_la_acc.AccuracySample(when=_LA_T0.isoformat(), predicted_cost=12.
 R.check("cost accuracy is None with no paired cost, and the signed percentage with one (39de6bac)",
         _la_none is None and _la_tr.cost_accuracy() == 20.0, f"{_la_none} {_la_tr.cost_accuracy()}")
 
+# -- D7-s3-02: one predicate decides the hot-water charging offset's starting value -----
+from heatpump_optimizer import flow_lift as _co_fl  # noqa: E402
+
+_CO_COMBI = {"dhw_enabled": True, "dhw_combi_tank_enabled": True, "mixing_valve_mode": "manual",
+             "buffer_tank_volume": 750.0, "heat_pump_supply_temp_entity": "sensor.supply"}
+#: Each row's combi switch is on; only the first plant can use its buffer as the hot-water store.
+_CO_ROWS = {
+    "active": ({}, True), "switch off": ({"dhw_combi_tank_enabled": False}, False),
+    "no valve": ({"mixing_valve_mode": "none"}, False), "small buffer": ({"buffer_tank_volume": 35.0}, False),
+    "no hot water": ({"dhw_enabled": False}, False),
+    "active, ceiling only": ({"heat_pump_supply_temp_entity": None, "heat_pump_max_outlet_temp": 60.0}, True),
+}
+
+
+def _co_read(over):
+    """``(loaded, corrected, combi)``: the offset the parameters load with, and the one a refresh without a
+    sample puts in its place."""
+    config = {k: v for k, v in {**_CO_COMBI, **over}.items() if v is not None}
+    params = _tr_tm.ThermalParameters.from_config(config)
+    priors = _co_fl.charge_offset_priors(bool(config.get("heat_pump_supply_temp_entity")), params)
+    corrected = _co_fl.FlowCurveBias().charge_fields(priors)
+    return (params.charge_offset_space_k, params.charge_offset_dhw_k), (
+        corrected["charge_offset_space_k"], corrected["charge_offset_dhw_k"]), params.dhw_store.combi
+
+
+_co_got = {name: _co_read(over) for name, (over, _want) in _CO_ROWS.items()}
+_co_want = {name: _co_fl.CHARGE_OFFSET_SPACE_PRIOR_K if combi else _co_fl.CHARGE_OFFSET_COIL_PRIOR_K
+            for name, (_over, combi) in _CO_ROWS.items()}
+R.check("D7-s3-02: an inactive combi setting starts the hot-water charging offset where a separate tank does, "
+        "in the loaded parameters and in the refresh's correction alike",
+        all(loaded == corrected and loaded[1] == _co_want[name] and combi == _CO_ROWS[name][1]
+            for name, (loaded, corrected, combi) in _co_got.items())
+        and len(set(_co_want.values())) == 2, f"{_co_got} want {_co_want}")
+
 
 # R12-NZONE-LEARNER part 1: the lower floor's learner leaves the coordinator with
 # the numbers it had. The ratios below were read at 4623d0ed, before the move.
@@ -11176,6 +11211,34 @@ R.check("D6-s1-88, driven: the last command of every experiment kind stands half
         f"{ {k: (len(v[0]), v[0][-1:], v[1]) for k, v in _xi_kinds.items()} }")
 _xi_30 = _xi_live(30, "finish")
 R.check("... null control, at 30 min nothing shortens", _xi_30[0] == {30.0} and _xi_30[1] == 0 and _xi_30[4] == 30.0, f"{_xi_30}")
+# -- M3 P4: the scalar peak charge and its batch twin ask one guard and one excess rule ---------
+from heatpump_optimizer import tariff as _bt_tar  # noqa: E402
+
+_bt_plans = np.array([[1.0, 6.0, 2.0, 5.0], [0.5, 0.5, 0.5, 0.5], [7.0, 1.0, 4.0, 3.0]])
+_bt_base = np.array([0.5, 0.5, 1.0, 0.0])
+
+
+def _bt_bill(price, threshold):
+    return _bt_tar.PeakBilling(price_per_kw=price, threshold_kw=threshold, window_minutes=60, dt_hours=1.0,
+                               peaks_averaged=2, window_factors=np.array([1.0, 0.5, 1.0, 1.0]))
+
+
+def _bt_read(bill):
+    """``(each row's scalar charge, the batch's, whether the guard answers, whether the scalar has an excess)``."""
+    return ([_bt_tar.peak_cost_smooth(row, _bt_base, bill) for row in _bt_plans],
+            _bt_tar.peak_cost_batch(_bt_plans, _bt_base, bill).tolist(), _bt_tar._bills_nothing(bill),
+            _bt_tar._peak_excess(_bt_plans[0], _bt_base, bill) is None)
+
+
+_bt_off = {(p, t): _bt_read(_bt_bill(p, t)) for p, t in ((0.0, 2.0), (-5.0, 2.0), (40.0, float("inf")), (40.0, float("nan")))}
+R.check("a tariff with no price, a negative one or no finite threshold bills nothing, plan by plan and in the batch",
+        all(v == ([0.0] * 3, [0.0] * 3, True, True) for v in _bt_off.values()), f"{_bt_off}")
+_bt_on = _bt_read(_bt_bill(40.0, 2.0))
+R.check("a priced tariff bills the windows over the threshold at their hour's factor, bit for bit alike in the batch",
+        _bt_on[0] == _bt_on[1] and _bt_on[2:] == (False, False) and _bt_on[0][1] == 0.0 and min(_bt_on[0][0], _bt_on[0][2]) > 0.0
+        and np.allclose(_bt_tar._billed_excess(_bt_plans[0] + _bt_base, _bt_bill(40.0, 2.0), None), [0.0, 1.25, 1.0, 3.0], atol=0.2),
+        f"{_bt_on} {_bt_tar._billed_excess(_bt_plans[0] + _bt_base, _bt_bill(40.0, 2.0), None)}")
+
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
 

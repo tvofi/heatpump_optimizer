@@ -16,7 +16,7 @@ from datetime import datetime, timedelta, timezone
 
 from harness import (
     FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, learn_lower, lower_split, minutes_ago,
-    set_lower_split, with_config,
+    set_lower_split, with_config, with_rows, horizon as _rows_horizon,
 )
 from profiles import solve_inputs  # noqa: E402
 
@@ -1752,8 +1752,8 @@ async def _r9f12_walk(choices, form_overrides):
             continue
         step = result["step_id"]
         trail.append(step)
-        if step == "user":
-            answers = dict(_r9f12_required)
+        if step in ("user", "price_tibber"):
+            answers = {k: v for k, v in _r9f12_required.items() if k in map(str, result["data_schema"].schema)}
         else:
             answers = _r9f12_untouched(result.get("data_schema"))
         answers.update(form_overrides.get(step) or {})
@@ -20996,7 +20996,7 @@ from heatpump_optimizer.dhw_schedule import parse_windows as _parse_w
 
 _c6._thermal_params.dhw_windows = _parse_w("06:00-08:30")
 # The pump entity exists: a write to one with no state is never sent (D16-s1-05, inputs.delivers_to).
-_c6.hass.states.set("switch.vvc", "off")
+_c6.hass.states.set("switch.vvc", FakeState("off"))
 _asyncio.run(_c6._async_drive_pumps())
 _first_calls = len(_c6.hass.services.calls)
 _asyncio.run(_c6._async_drive_pumps())
@@ -21021,7 +21021,7 @@ from heatpump_optimizer import circulation as _circ  # noqa: E402
 _c6b = _t2_coord(vvc_pump_entity="switch.vvc")
 _c6b._thermal_params.dhw_enabled = False
 _circ.commanded(_c6b.entry)["switch.vvc"] = False  # last schedule-driven command
-_c6b.hass.states.set("switch.vvc", "off")  # a write to a stateless entity is never sent
+_c6b.hass.states.set("switch.vvc", FakeState("off"))  # a write to a stateless entity is never sent
 _asyncio.run(_c6b._async_drive_pumps())
 R.check(
     "hot water disabled leaves the loop pump ON, never stuck off",
@@ -21100,7 +21100,7 @@ def _stale_plan_coord(stale: bool):
     if coord._plan_is_stale() is not stale:
         raise AssertionError("probe: the staleness precondition did not hold")
     for _e in ("switch.vvc", "switch.space_pump"):
-        coord.hass.states.set(_e, "off")  # delivers_to: a stateless entity gets no write
+        coord.hass.states.set(_e, FakeState("off"))  # delivers_to: a stateless entity gets no write
     _asyncio.run(coord._async_drive_pumps())
     return coord
 
@@ -36662,14 +36662,15 @@ R.check(
     f"{0 if _qw_one.actions is None else int(np.sum(_qw_one.actions == _QW_S))}",
 )
 # Measured power preferred (ask 3): a power entity in W, a frequency
-# reading scaled by its range -- each INSTEAD of the configured fraction.
+# reading scaled by its range -- each INSTEAD of the configured fraction
+# while the pump's silent switch reads on.
 # Figures sit above the floor (0.6 of the 5 kW nameplate here), because
 # the floor holds for a measured figure exactly as for a configured one.
 _qw_meas_w = _qw.compose(
     None,
     {_QW_LIMITED: "switch.n", _QW_SILENT: "22:00-06:00", _QW_FRAC: 0.3,
      _QW_POWER: "sensor.hp_power"},
-    _qw_states({"sensor.hp_power": FakeState("3500", unit="W")}),
+    _qw_states({"sensor.hp_power": FakeState("3500", unit="W"), "switch.n": FakeState("on")}),
     _g4_eve, 96, 0.25, 5.0,
 )
 _qw_meas_hz = _qw.compose(
@@ -36677,7 +36678,7 @@ _qw_meas_hz = _qw.compose(
     {_QW_LIMITED: "switch.n", _QW_SILENT: "22:00-06:00", _QW_FRAC: 0.3,
      _g4_const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hp_hz",
      _g4_const.CONF_COMPRESSOR_FREQ_MAX_HZ: 120.0},
-    _qw_states({"sensor.hp_hz": FakeState("90")}),
+    _qw_states({"sensor.hp_hz": FakeState("90"), "switch.n": FakeState("on")}),
     _g4_eve, 96, 0.25, 5.0,
 )
 R.check(
@@ -40458,7 +40459,7 @@ R.check(
     f"space {_ah_space_why} dhw {_ah_dhw_why}",
 )
 _ah_sched = _ah_sensor.DHWScheduleSensor.__new__(_ah_sensor.DHWScheduleSensor)
-_ah_sched.coordinator = type("C", (), {"data": {"dhw_schedule": [{"dhw_power": 0.07}]}})()
+_ah_sched.coordinator = type("C", (), {"data": {"horizon": {"dhw_power": [0.07]}}})()
 R.check(
     "the DHW schedule sensor counts periods only from the plan's own slots "
     "(D8-s1-01): a raw draw of 0.07 kW does not say whether the pump runs",
@@ -44110,7 +44111,7 @@ _coord284._optimization_result = _OR283(
     dhw_temp_trajectory=[50.0] * (_n284 + 1),
     solar_gain_trajectory=[0.1] * _n284,
 )
-_data284 = _coord284._build_data_dict()
+_data284 = with_rows(_coord284._build_data_dict())
 _sched284 = _data284.get("schedule") or []
 _dhw284 = _data284.get("dhw_schedule") or []
 _forecast284 = (_data284.get("space_plan") or {}).get("forecast") or []
@@ -44168,7 +44169,7 @@ _res_s3 = _OR283(
 # supplies the value it is meant to check pins nothing (tests/README).
 _views_s3 = plan_views_of(_coord284, _res_s3)
 _solved_s3 = solved_slice(_res_s3, {"dhw_heating_active": True}, params=_coord284._thermal_params, dhw_accuracy=_coord284._dhw_accuracy)
-_unsolved_s3 = _s3_pp.unsolved_payload({})
+_unsolved_s3 = with_rows(_s3_pp.unsolved_payload({}))
 
 R.check(
     "the plan views spread into the solved half are non-empty, so the key-set "
@@ -45951,9 +45952,8 @@ _gpa_parse = _ghc_coord(entity=None, entry_id="ghcp_parse")
 _gpa_armed = _asyncio.run(_ghc_restore._armed_record(_gpa_parse.hass, _gpa_parse.entry)).armed
 R.check(
     "a stored entry reads as a baseline only with an entity and a value; a bare number stays #3299's "
-    "number, anything else no baseline",
-    _gpa_armed == {"no_value": None, "no_entity": None, "bare": 21.0, "text": None,
-                   "entry": {"entity_id": "number.q", "value": 21.0}},
+    "number, anything else is dropped and restores nothing (D1-s2-08)",
+    _gpa_armed == {"bare": 21.0, "entry": {"entity_id": "number.q", "value": 21.0}},
     repr(_gpa_armed),
 )
 _ghcp_disk["heatpump_optimizer_ghcp_legacy_number_off_restore"] = '{"armed": {"stand_in_no_service": 30}}'
@@ -48370,7 +48370,7 @@ R.check(
 # R11-SEAM-money (D14-s1-03): every money figure the options dialog labels,
 # bounds and validates is in the currency the price feed declares, the one the
 # sensors publish (currency.figure_currency): a HUF instance priced by a EUR/kWh
-# entity labelled its four money fields and the fee page in HUF and let a
+# entity labelled its then four money fields and the fee page in HUF and let a
 # 50/kWh fee through under the HUF bound. Finder harness:
 # D14/s1/currency_precedence.py (money_seams 5, 6 under --instance HUF).
 from heatpump_optimizer import config_flow as _r11m_cf  # noqa: E402
@@ -48404,7 +48404,7 @@ _r11m_eur = _r11m_money_units("EUR/kWh")
 _r11m_huf = _r11m_money_units(None)
 R.check(
     "R11-SEAM-money: on a HUF instance priced in EUR the money fields, the fee page and its bound are in EUR",
-    _r11m_eur == (["EUR", "EUR/kWh", "EUR/kWh", "EUR/kWh", "EUR/kWh", "EUR/kWh", "EUR/m³"], "EUR", "10",
+    _r11m_eur == (["EUR", "EUR", "EUR/kW", *["EUR/kWh"] * 7, "EUR/m³"], "EUR", "10",
                   {"grid_fee_rules": _r11m_gf.ERROR_IMPLAUSIBLE}),
     repr(_r11m_eur),
 )
@@ -48415,7 +48415,7 @@ R.check(
 _r11m_stale = _r11m_money_units("EUR/kWh", source="tibber")
 R.check(
     "R11-SEAM-money: with no feed code, or a Tibber source, the options dialog keeps the instance currency",
-    _r11m_huf == (["HUF", "HUF/kWh", "HUF/kWh", "HUF/kWh", "HUF/kWh", "HUF/kWh", "HUF/m³"], "HUF", "500", {})
+    _r11m_huf == (["HUF", "HUF", "HUF/kW", *["HUF/kWh"] * 7, "HUF/m³"], "HUF", "500", {})
     and _r11m_money_units("öre/kWh") == _r11m_huf
     and _r11m_stale == _r11m_huf,
     f"{_r11m_huf!r} / {_r11m_money_units('öre/kWh')!r} / {_r11m_stale!r}",
@@ -56953,9 +56953,10 @@ class _T5Plan:
 def _t5_pumps(*, plan=None, action=None, fail=False, **config):
     """Run one pump tick at a fixed instant."""
     c = _t5_coord(**config)
+    c.entry.entry_id = "t5_pumps_" + "_".join(config)
     for _e in (config.get("vvc_pump_entity"), config.get("space_circulation_pump_entity")):
         if _e:
-            c.hass.states.set(_e, "off")  # delivers_to: a stateless entity gets no write
+            c.hass.states.set(_e, FakeState("off"))  # delivers_to: a stateless entity gets no write
     if plan is not None:
         c._optimization_result = plan
     if action is not None:
@@ -56996,7 +56997,7 @@ R.check(
 )
 
 _t5_pump_twice = _t5_coord(vvc_pump_entity="switch.vvc")
-_t5_pump_twice.hass.states.set("switch.vvc", "off")  # delivers_to: a stateless entity gets no write
+_t5_pump_twice.hass.states.set("switch.vvc", FakeState("off"))  # delivers_to: a stateless entity gets no write
 dt_util.freeze(_T5_NOW)
 try:
     _t5_drive(_t5_pump_twice, "_async_drive_pumps")
@@ -64082,12 +64083,12 @@ R.check(
 )
 _qs_suggested = getattr(_qs, "suggested_answers", None)
 R.check(
-    "the suggestions are the shipped answers with the stored ones over them",
+    "the suggestions are the stored answers over what the model runs, no hot water on an empty entry",
     _qs_suggested is not None
-    and _qs_suggested({}) == _qs.SHIPPED_ANSWERS
+    and _qs_suggested({}) == {**_qs.SHIPPED_ANSWERS, _qs.FIELD_DHW_TANK: False}
     and _qs_suggested(_qs.derive({**_qs_base, **_qs_grid[1]})) == _qs_grid[1],
-    "the Configure page suggests exactly what a fresh page shows on an "
-    "unanswered entry, and the entry's own answers on a configured one",
+    "the Configure page suggests what an unanswered entry runs, and the "
+    "entry's own answers on a configured one",
 )
 # The buffer question's bound is inclusive: a volume of exactly the store
 # minimum is the "yes" derive writes, one litre under it a recorded "no".
@@ -67026,7 +67027,7 @@ async def _r11ar_interleave_scn(interleave):
     async def racing(domain, service, data=None, **kw):
         if interleave and service == "select_option" and not fired:
             fired.append(True)
-            _r11ar_pa._forget(_r11ar_pa.state_for(c))
+            _r11ar_pa.state_for(c).forget()
             await _r11ar_pa._persist(c)
         return await real(domain, service, data, **kw)
     hass.services.async_call = racing
@@ -69427,35 +69428,27 @@ R.check(
 
 from heatpump_optimizer import quiet_windows as _pa_qw  # noqa: E402
 
-_pa_qw_seen: list[str] = []
-
-
-def _pa_qw_get(entity_id):
-    _pa_qw_seen.append(entity_id)
-    return None
-
-
 _pa_qw_cfg = {
     "quiet_silent_windows": "06:00-08:00",
     "heat_pump_capacity_limited_entity": "switch.pump_night_mode",
     "silent_mode_power_fraction": 0.7,
+    "heat_pump_power_entity": "sensor.pump_power",
 }
-_pa_qw_caps = _pa_qw.compose(
-    None, _pa_qw_cfg, _pa_qw_get, _PA_T0, 8, 0.25, 3.0,
-)
-_pa_qw_power_seen: list[str] = []
-_pa_qw.compose(
-    None,
-    {**_pa_qw_cfg, "heat_pump_power_entity": "sensor.pump_power"},
-    lambda entity_id: _pa_qw_power_seen.append(entity_id) or None,
-    _PA_T0, 8, 0.25, 3.0,
-)
+
+
+def _pa_qw_cap(switch, power=None):
+    states = {"switch.pump_night_mode": None if switch is None else FakeState(switch),
+              "sensor.pump_power": None if power is None else FakeState(power, unit="kW")}
+    caps = _pa_qw.compose(None, _pa_qw_cfg, states.get, _PA_T0, 8, 0.25, 3.0).caps
+    return None if caps is None else round(float(caps[0]), 6)
+
+
+_pa_qw_unmet = [_pa_qw_cap(s) for s in ("on", "off", "unknown", None)]
+_pa_qw_metered = [_pa_qw_cap(s, "2.5") for s in ("on", "off", "unknown", None)]
 R.check(
-    "the live silent-switch reading is not an input to the plan's ceiling",
-    _pa_qw_caps.caps is not None
-    and "switch.pump_night_mode" not in _pa_qw_seen
-    and "sensor.pump_power" in _pa_qw_power_seen,
-    f"seen {_pa_qw_seen} power {_pa_qw_power_seen} caps {_pa_qw_caps.caps}",
+    "the silent switch's reading never drops the window's cap; it only says whether the meter measures silent mode",
+    _pa_qw_unmet == [2.1] * 4 and _pa_qw_metered == [2.5, 2.1, 2.1, 2.1],
+    f"unmetered {_pa_qw_unmet} metered {_pa_qw_metered}",
 )
 
 # ---------------------------------------------------------------------------
@@ -71299,7 +71292,7 @@ R.check(
 # diurnal series and its flat mean give different trajectories. (Which seams
 # price per step and which at the horizon mean is the call site's choice, and
 # the static rule below pins only that each passes one.)
-from heatpump_optimizer.thermal_model import _step_humidity as _p3_step_h  # noqa: E402
+from heatpump_optimizer.thermal_model import step_humidity as _p3_step_h  # noqa: E402
 
 _p3_series = _p3_diurnal(96)
 _p3_sim_m = ThermalModel(ThermalParameters(defrost_derate=_p3_derate(), ambient_humidity=55.0))
@@ -71323,7 +71316,7 @@ R.check(
 )
 
 # The step-versus-mean choice, pinned per kind of seam (R8-P3 round 2, from the
-# fix review). `_mean_humidity` is the NaN-skipping mean and None stays None. A
+# fix review). `mean_humidity` is the NaN-skipping mean and None stays None. A
 # per-step planner seam (`_dhw_cop_profile`) prices each step at ITS humidity;
 # a mean-outdoor valuation (`_baseline_dhw_economics`) prices at the horizon's
 # mean, so it equals the same call on the flat mean series and differs from the
@@ -71332,7 +71325,7 @@ from heatpump_optimizer.optimizer import (  # noqa: E402
     HeatPumpOptimizer as _P3Opt,
     OptimizationConfig as _P3Cfg,
 )
-from heatpump_optimizer.thermal_model import _mean_humidity as _p3_mean_h  # noqa: E402
+from heatpump_optimizer.thermal_model import mean_humidity as _p3_mean_h  # noqa: E402
 
 _p3_nan_series = np.array([40.0, np.nan, 90.0, 80.0])
 _p3_opt = _P3Opt(ThermalModel(ThermalParameters(
@@ -71359,7 +71352,7 @@ def _p3_econ(hum):
 
 
 R.check(
-    "_mean_humidity is the NaN-skipping mean, and no series stays no series",
+    "mean_humidity is the NaN-skipping mean, and no series stays no series",
     _p3_mean_h(_p3_nan_series) == 70.0 and _p3_mean_h(None) is None,
     f"{_p3_mean_h(_p3_nan_series)!r}",
 )
@@ -75423,10 +75416,10 @@ def _ux4_payload(**over):
         "insight": {},
         "savings_months": [],
         "min_temperature": 19.0,
-        "schedule": [
+        "horizon": _rows_horizon(schedule=[
             {"time": "2026-10-03T02:00:00+02:00", "room_temp": 20.4},
             {"time": "2026-10-03T06:00:00+02:00", "room_temp": 20.1},
-        ],
+        ]),
         "input_problems": [],
         "plan_stale": False,
         "plan_age_minutes": 12.0,
@@ -75439,10 +75432,10 @@ def _ux4_payload(**over):
 def _ux4_cold(low, floor=19.0):
     return _ux4_payload(
         min_temperature=floor,
-        schedule=[
+        horizon=_rows_horizon(schedule=[
             {"time": "2026-10-03T02:00:00+02:00", "room_temp": 20.4},
             {"time": "2026-10-03T06:00:00+02:00", "room_temp": low},
-        ],
+        ]),
     )
 
 
@@ -75555,7 +75548,7 @@ async def _ux4_scenarios_frozen():
         insight={"monthly_report": {"month": "2026-09", "total_sek": 612.0}},
         savings_months=[{"month": "2026-09", "savings_sek": 148.0, "savings_pct": 19.0}],
         min_temperature=19.0,
-        schedule=[{"time": "2026-10-03T06:00:00+02:00", "room_temp": 18.5}],
+        horizon=_rows_horizon(schedule=[{"time": "2026-10-03T06:00:00+02:00", "room_temp": 18.5}]),
         input_problems=_ux4_stale("indoor")["input_problems"],
         plan_stale=True,
         manual_plan=_ux4_released()["manual_plan"],
@@ -75563,7 +75556,7 @@ async def _ux4_scenarios_frozen():
     # the signals arrive one at a time, each added to the ones before it
     stage = _ux4_payload()
     sent = []
-    for keys in (("insight", "savings_months"), ("schedule",), ("input_problems",),
+    for keys in (("insight", "savings_months"), ("horizon",), ("input_problems",),
                  ("plan_stale",), ("manual_plan",)):
         stage = {**stage, **{k: every[k] for k in keys}}
         sent.append(await rig.feed(stage))
@@ -75579,8 +75572,8 @@ async def _ux4_scenarios_frozen():
     rig = _Ux4Rig("ux4_blank")
     await rig.load()
     out["blank_steps"] = await rig.feed(_ux4_payload(
-        schedule=[{"time": "2026-10-03T02:00:00+02:00", "room_temp": None}, {"time": "x"}]))
-    out["blank_none"] = await rig.feed(_ux4_payload(schedule=[]))
+        horizon=_rows_horizon(schedule=[{"time": "2026-10-03T02:00:00+02:00", "room_temp": None}, {"time": "x"}])))
+    out["blank_none"] = await rig.feed(_ux4_payload(horizon={}))
 
     # -- what the store holds: its version, and only text read back from it ----
     rig = _Ux4Rig("ux4_disk")
@@ -76597,10 +76590,7 @@ from heatpump_optimizer.optimizer import (  # noqa: E402
 from heatpump_optimizer.away import AwayState as _Ux5Away  # noqa: E402
 from heatpump_optimizer.coordinator import _fold_away as _ux5_fold  # noqa: E402
 from heatpump_optimizer.narrative import ZERO_ENERGY_REASONS as _UX5_ZERO  # noqa: E402
-from heatpump_optimizer.notifier import (  # noqa: E402
-    _comfort as _ux5_comfort,
-    _comfort_cause as _ux5_cause,
-)
+from heatpump_optimizer.notifier import _comfort as _ux5_comfort  # noqa: E402
 
 
 def _ux5_idle_reason(i, power, *context):
@@ -76683,20 +76673,20 @@ R.check(
 )
 _ux5_cold = {
     "min_temperature": 19.0,
-    "schedule": [{"time": "2026-10-03T06:00:00+02:00", "room_temp": 18.6}],
-    "space_plan": {"forecast": [
-        {"t": "2026-10-03T06:00:00+02:00", "reason": "idle_fuse"},
-    ]},
+    "horizon": _rows_horizon(
+        schedule=[{"time": "2026-10-03T06:00:00+02:00", "room_temp": 18.6}],
+        space=[{"t": "2026-10-03T06:00:00+02:00", "reason": "idle_fuse"}],
+    ),
 }
 _ux5_occ = _ux5_comfort(_ux5_cold)
 _ux5_plain_evt = _ux5_comfort({
     "min_temperature": 19.0,
-    "schedule": [{"time": "2026-10-03T06:00:00+02:00", "room_temp": 18.6}],
+    "horizon": _rows_horizon(schedule=[{"time": "2026-10-03T06:00:00+02:00", "room_temp": 18.6}]),
 })
 _ux5_ok = _ux5_comfort({
     "min_temperature": 19.0,
-    "schedule": [{"time": "2026-10-03T06:00:00+02:00", "room_temp": 19.0}],
-    "space_plan": {"forecast": [{"t": "2026-10-03T06:00:00+02:00", "reason": "idle_fuse"}]},
+    "horizon": _rows_horizon(schedule=[{"time": "2026-10-03T06:00:00+02:00", "room_temp": 19.0}],
+                             space=[{"t": "2026-10-03T06:00:00+02:00", "reason": "idle_fuse"}]),
 })
 R.check(
     "UX-5 the comfort event names the coldest step's reason, and a plan with "
@@ -76908,14 +76898,17 @@ _ok, _got = _ux5_call(
 R.check("UX-5 a setback equal to the floor does not name a second one",
         _ok and isinstance(_got, dict) and "configured_min_temperature" not in _got, str(_got))
 _when = "2026-10-03T06:00:00+02:00"
-_ok, _got = _ux5_call(_ux5_cause, {"space_plan": None}, _when)
-R.check("UX-5 a plan that is not a dict has no cause", _ok and _got is None, str(_got))
-_ok, _got = _ux5_call(_ux5_cause, {"space_plan": {"forecast": [
-    None, {"t": "other", "reason": "idle"}]}}, _when)
-R.check("UX-5 a non-dict forecast step is skipped", _ok and _got is None, str(_got))
-_ok, _got = _ux5_call(_ux5_cause, {"space_plan": {"forecast": [
-    {"t": _when, "reason": ""}]}}, _when)
-R.check("UX-5 an empty reason is no cause", _ok and _got is None, str(_got))
+_ok, _got = _ux5_call(_ux5_comfort, {"min_temperature": 19.0})
+R.check("UX-5 a payload with no horizon says nothing", _ok and _got is None, str(_got))
+_ok, _got = _ux5_call(_ux5_comfort, {"min_temperature": 19.0, "horizon": _rows_horizon(space=[
+    {"t": "other", "room": 18.9, "reason": "idle"},
+    {"t": _when, "room": 18.0, "reason": None}])})
+R.check("UX-5 another step's reason is not the coldest step's cause",
+        _ok and (_got["comfort"].data["at"], _got["comfort"].data["cause"]) == (_when, None), str(_got))
+_ok, _got = _ux5_call(_ux5_comfort, {"min_temperature": 19.0, "horizon": _rows_horizon(space=[
+    {"t": _when, "room": 18.0, "reason": ""}])})
+R.check("UX-5 an empty reason is no cause",
+        _ok and _got["comfort"].data["cause"] is None, str(_got))
 
 
 # -- R9-DBG-1 (#1939): the debug collector -------------------------------------
@@ -92960,22 +92953,22 @@ class _DsFlaky(_DsSaves):
         await super().async_save(data)
 
 
-# Nothing is saved over a record that could not be read, and a save that
-# failed is owed until one lands.
+# A read that failed is not repeated: the learner starts afresh, and its store
+# refuses the save (features_inputs.py). A failed save is owed until one lands.
 _ds_unread = _ds_mod._Record(None, _DsFlaky(load_fails=1), dirty=True)
 _asyncio.run(_ds_mod.note_pass(_ds_unread, _DS_T0, _ds_mod.SwitchContext()))
-_ds_unread_first = (_ds_unread.loaded, list(_ds_unread.store.saved))
+_ds_unread_first = (_ds_unread.loaded, _ds_unread.store.load_fails)
 _asyncio.run(_ds_mod.note_pass(_ds_unread, _DS_T0, _ds_mod.SwitchContext()))
 _ds_unsaved = _ds_mod._Record(None, _DsFlaky(save_fails=1), dirty=True)
 _asyncio.run(_ds_mod.note_pass(_ds_unsaved, _DS_T0, _ds_mod.SwitchContext()))
 _ds_unsaved_first = (_ds_unsaved.dirty, list(_ds_unsaved.store.saved))
 _asyncio.run(_ds_mod.note_pass(_ds_unsaved, _DS_T0, _ds_mod.SwitchContext()))
 R.check(
-    "a pass whose read of the record failed saves nothing over it, and the next pass reads and saves; a save "
+    "a pass whose read of the record failed starts the learner afresh, and the next pass does not read again; a save "
     "that failed leaves the change owed, and the next pass lands it",
-    _ds_unread_first == (False, []) and _ds_unread.loaded and len(_ds_unread.store.saved) == 1
+    _ds_unread_first == (True, 0) and _ds_unread.store.load_fails == 0
     and _ds_unsaved_first == (True, []) and not _ds_unsaved.dirty and len(_ds_unsaved.store.saved) == 1,
-    f"{_ds_unread_first} {_ds_unsaved_first}",
+    f"{_ds_unread_first} {_ds_unread.store.load_fails} {_ds_unsaved_first}",
 )
 # The listener is armed once per pump, not at all without a signal entity,
 # and letting go of a pump that was never arbitrated is not an error.
@@ -93072,8 +93065,8 @@ R.check(
     and not [f for f in _sa_pa.ArbiterState.__dataclass_fields__ if "duty_switch" in f or f in ("duty", "hold")],
 )
 
-# The record loads on the first pass. A read that fails is tried again on the
-# next pass, and a mode write reported before the load is dropped.
+# The record loads on the first pass, a failed read as an empty one, and a
+# mode write reported before that is dropped.
 _ds_late = _DsArb()
 _ds_late_rec = _ds_mod.record_for(_ds_late)
 _ds_late_store = _ds_late_rec.store
@@ -93084,16 +93077,16 @@ class _DsNoDisk:
         raise OSError("disk")
 
 
-_ds_late_rec.store = _DsNoDisk()
-_asyncio.run(_ds_mod.note_pass(_ds_late_rec, _DS_T0, _ds_mod.SwitchContext()))
-_ds_late_rec.store = _ds_late_store
 _ds_late_rec.signal.tracker.settled = True
 _ds_mod.note_mode_write(_ds_late_rec, _DS_T0, _DS_DHW, _DS_HEAT, _ds_ctx(_DS_T0))
 _ds_late_before = (_ds_late_rec.loaded, _ds_late_rec.learner.episode)
+_ds_late_rec.store = _DsNoDisk()
+_asyncio.run(_ds_mod.note_pass(_ds_late_rec, _DS_T0, _ds_ctx(_DS_T0)))
+_ds_late_rec.store = _ds_late_store
 _asyncio.run(_ds_mod.note_pass(_ds_late_rec, _DS_T0, _ds_ctx(_DS_T0)))
 _ds_mod.note_mode_write(_ds_late_rec, _DS_T0, _DS_DHW, _DS_HEAT, _ds_ctx(_DS_T0))
 R.check(
-    "a failed read of the record is not marked loaded and is read again; a mode write before the load is dropped",
+    "a mode write before the load is dropped; a failed read still starts the learner, which takes the next one",
     _ds_late_before == (False, None) and _ds_late_rec.loaded and _ds_late_rec.learner.episode is not None,
     f"{_ds_late_before} {_ds_late_rec.loaded} {_ds_late_rec.learner.episode}",
 )
@@ -95886,8 +95879,8 @@ R.check(
 # two zones (OptimizationResult.zone_trajectories): a one-zone solve fills
 # both trajectories with the room's, which is no floor. Null control: the
 # two-zone entry's rows carry them.
-_zg_rows_one = (_pm_svc_one.runtime_data.data or {}).get("schedule") or []
-_zg_rows_two = (_pm_svc_two.runtime_data.data or {}).get("schedule") or []
+_zg_rows_one = with_rows(_pm_svc_one.runtime_data.data or {})["schedule"]
+_zg_rows_two = with_rows(_pm_svc_two.runtime_data.data or {})["schedule"]
 R.check(
     "R11-LATE-P2-ZONE-GATE: a single-zone plan's schedule rows publish no "
     "zone temperature",
@@ -106039,7 +106032,7 @@ R.check(
     "a stored true where a number is declared loads as absent at each of the six loaders the P1 sweep "
     "named and at the accuracy tracker's pending leads; the numbers beside it load as stored (null control)",
     _s2_got == {"dhw_draws": [2.0], "tariff": [3.0], "lead_pending": [3.0], "energy": (0.0, 4.0), "ledger": None,
-                "off_restore": {"a": None, "b": None, "c": 20.5}, "legionella": None},
+                "off_restore": {"a": None, "c": 20.5}, "legionella": None},
     str(_s2_got),
 )
 
