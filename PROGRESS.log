@@ -2,3 +2,4 @@
 1798172546 CKPT INIT: claimed ciproxy-batchc-hang-stable-c-f53f834f; starting checkout and venv setup snapshot ad4d4ec80766
 1798172666 HB alive
 1798172836 CKPT launched detached driver: venv 2026.12.3 then probe patch then hang run (12 rounds) snapshot 6ce0a30aff4f
+1798173112 CKPT hang run in progress (waiting on rounds) snapshot 6c77f0fc052f
