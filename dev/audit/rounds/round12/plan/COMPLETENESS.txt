@@ -1,0 +1,131 @@
+Round-12 plan completeness, revision 5 (owner ruling tvofi 2026-12-20: "Make sure the plan will
+close all issues not belonging to round 11 plus the new ones that will be found in the finder
+phase."). Measured 2026-12-20T19:28Z. Every count below names the command that printed it.
+
+1. The open issues
+
+$ gh issue list -R tvofi/heatpump_optimizer --state open --limit 2000 --json number,title,labels,milestone > open.json
+$ python3 -c "import json;print(len(json.load(open('open.json'))))"
+449
+
+2. Round 11's issues, read and not touched
+
+Inputs:
+- origin/handoff/audit-r11-roster at 063a032bcd, file dev/programme/rosters/wave-r11-groups.json.
+- The four open round-11 PRs, read with `gh pr view <n> --json number,state,title,body,closingIssuesReferences`:
+  - #4333 OPEN, #4359 OPEN, #4518 OPEN. #4715 is MERGED.
+  - None has a closingIssuesReferences entry or a closing keyword (close/fix/resolve #n) in its body.
+  - The four bodies mention 26 open issues, all round-11 class issues: #3744 #3747 #3748 #3749
+    #3756 #3757 #3758 #3761 #3762 #3764 #3767 #3768 #3770 #3771 #3774 #3777 #3783 #3784 #3785
+    #3787 #3788 #3789 #3790 #3794 #3796 #3800.
+
+The rule:
+- An open issue is round 11's when a live round-11 group holds it in `issues` or `fixes` and
+  R11-POSTCLOSE-HANDOFF does not. Live means stage not in done, rca-done, absorbed or refused.
+- R11-POSTCLOSE-HANDOFF is not-started, S, after R11-CLOSEOUT-CLEANUP. Its note: "it holds the
+  open issues round 12 owns". The owner (2026-12-20) routed round 11's residual class instances
+  to round 12, "overriding carry 21 of R11-CLOSEOUT-CLEANUP: 28 audit class issues wired here".
+- The rule is coded in dev/audit/rounds/round12/plan/recount.py.
+
+$ python3 -I dev/audit/rounds/round12/plan/recount.py --open open.json
+open issues: 449
+round 11's own (live R11 group, not handed): 3 [3768, 3789, 3790]
+standing (no group in either round): 1 [3394]
+round 12's (open - round 11's own - standing): 445
+  of which the r12 intake (365 findings + 44 roll-ups): 409 of 409
+  of which handed and not intake: 36 [3313, 3314, 3369, 3637, 3656, 3706, 3744, 3746, 3747, 3748, 3749, 3755, 3756, 3757, 3758, 3761, 3762, 3764, 3766, 3767, 3770, 3771, 3774, 3777, 3778, 3783, 3784, 3785, 3787, 3788, 3792, 3794, 3796, 3800, 3922, 3961]
+AMBIGUOUS (held by a live R11 group and handed to round 12): 36 [same 36]
+round-12 issues in no R12 group (decided issues excepted): 0 []
+round-12 issues in more than one R12 group: 0 []
+decided, closed with a recorded reason: [4611]
+R12 group issues that are not open: []
+(exit 0)
+
+3. The subtraction
+
+  449 open
+-   3 round 11's own: #3768 #3789 #3790 (R11-CLOSEOUT-CLEANUP, carries-open; PR #4334). #4518's
+      body reports that each "reads 0 with its controls holding and an RCA on record", so round
+      11's closeout closes them.
+-   1 standing: #3394 "Programme coordination and record (continuation of #201)". It is the
+      delivery-status record that every merge writes a line to (delivery-status-tracking.md).
+      It belongs to neither round and does not close.
+= 445 round 12's
+  = 409 intake (365 finding issues + 44 class roll-ups, INTAKE.json on handoff/r12-finder-cut)
+  +  36 handed by R11-POSTCLOSE-HANDOFF and not in the intake:
+       28 round-11 class issues
+        8 governance-cron friction issues: #3313 #3314 #3369 #3637 #3656 #3706 #3922 #3961
+
+4. The set difference against revision 4, and its placement
+
+At revision 4 (2c1e1fc854) recount.py printed 80 round-12 issues in no R12 group (exit 1):
+- The 44 roll-ups #4730-#4773. Revision 4 said each closes "when its last member's group
+  merges", but no group's merge closed one.
+- The 36 handed issues.
+
+Revision 5 places each in exactly one group (ADR-R12-029):
+- 23 roll-ups whose members all sit in one group join that group, with the round-11 class
+  issue of the same class for 6 of them: #3749 #3758 #3764 #3767 #3774 #3785.
+- 13 product roll-ups whose members span groups go to R12-CLASS-CLOSE-PRODUCT, which runs
+  after every member group: #4732 #4734 #4736 #4742 #4743 #4745 #4746 #4749 #4750 #4751
+  #4753 #4755 #4772.
+- 8 governance and instrument roll-ups go to R12-CLASS-CLOSE-GOV: #4730 #4731 #4733 #4735
+  #4737 #4738 #4739 #4759.
+- The two closure groups also take the round-11 class issue of the same class for 12 of
+  their roll-ups: #3744 #3746 #3747 #3748 #3755 #3756 #3757 #3762 #3777 #3778 #3784 #3787.
+  (18 round-11 class issues paired, plus the 10 below, are the 28.)
+- 10 round-11 classes with no round-12 roll-up go to R12-CLASS-R11-RESIDUE: #3761 I2, #3766,
+  #3770, #3771, #3783, #3788, #3792, #3794, #3796, #3800.
+- The 8 friction issues go to R12-TRIAGE-FRICTION.
+
+Result: 444 issues in 122 groups, plus #4611, decided with its recorded reason.
+$ python3 -c "import json;print(sum(len(g['issues']) for g in json.load(open('dev/audit/rounds/round12/plan/wave-r12-groups.draft.json'))['groups']))"
+444
+
+5. Ambiguous ownership, named
+
+(a) 36 issues are held both by R11-CLOSEOUT-CLEANUP (live, carries-open) and by
+    R11-POSTCLOSE-HANDOFF:
+    - the 28 class issues and the 8 friction issues above.
+    The hand-off group's note records the owner's routing of 2026-12-20 to round 12, and this
+    plan follows it. The roster still lists them under R11-CLOSEOUT-CLEANUP, so if round 11's
+    closeout closes any, the round-12 group drops it with the number.
+(b) #3768, #3789 and #3790 are round 11's:
+    - R11-CLOSEOUT-CLEANUP holds them, and the hand-off group does not.
+    - Two round-11 enumerators are rebuilt in #4518: n_dropped_refresh.py (#3768) and
+      n_mode_coupled_write.py (#3790).
+    - If round 11's closeout leaves any of the three open, it is unplaced here. The next
+      recount names it, and the post-judge re-plan (R12-P3-REPLAN) places it.
+(c) R12-CLASS-CLOSE-*, R12-CLASS-R11-RESIDUE and every single-group roll-up close on
+    tools/audit/classes/ratchet.py.
+    - That script lands with round 11's #4518, which is open.
+    - If #4518 does not merge, each class closes on its member fixes and a cited sweep
+      (ADR-R12-029).
+
+6. Finder-phase findings (ADR-R12-030, ADR-R12-031)
+
+The reserve is measured from round 11's records.
+$ python3 -c "import json,collections;v=json.load(open('dev/audit/rounds/round11/JUDGE.json'))['verdicts'];print(len(v),collections.Counter(x['verdict'] for x in v))"   (origin/main)
+220 Counter({'verified': 170, 'weakened': 45, 'unreproduced': 4, 'refuted': 1})
+- Accepted: 215 = verified 170 + weakened 45. judge.md step 7: weakened(sev) is verified at a
+  lower severity.
+- Round-11 groups on handoff/audit-r11-roster whose `findings` hold an accepted id: 25 groups.
+  They hold 152 of the 215. Sizes: S 2, M 11, L 10, XL 2.
+- Fix minutes: `gh pr view <resume.pr> --json createdAt,mergedAt` for each of the 25 PRs.
+  All 25 are merged. Open-to-merge is 111970 min in total, median 4827 min per group, and
+  736.6 min per finding (111970 / 152).
+- Reserve: ceil(25 x 215/152) = 36 groups, R12-RESERVE-01..36, with sizes in round 11's mix
+  scaled by 215/152 (largest remainder): XL 3, L 14, M 16, S 3.
+  At round 11's rate the reserve is 215 x 736.6 = 158378 open-to-merge group-minutes.
+
+7. Projection at coordinator cap 3, 122 groups
+
+$ python3 tools/plan/replan.py --repo . --roster-file <draft copied as wave-r12-groups.json> --durations tools/plan/durations.json --start 2026-12-21T00:00:00Z --coordinator-cap 3
+summary: closure 2026-12-31T01:36:00Z | wall 241.6 h | CI 12150.0 min | batches 80
+binding chain: R12-TEXT-comments-tooling -> R12-CLASS-CLOSE-GOV | critical path 136.06 h
+(The same command with --coordinator-cap 2: wall 356.45 h, closure 2027-01-04T20:27Z.)
+
+The model has no verify/judge milestone, so it starts R12-P3-REPLAN when the catch-up passes
+and the D5 seat finish (2026-12-23T16:56Z to 2026-12-24T14:32Z). The reserve therefore runs
+2026-12-24T14:37Z to 2026-12-28T17:09Z, earlier than the judge can fold the register. The
+re-plan step re-projects from the real judge time.

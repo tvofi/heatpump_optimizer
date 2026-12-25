@@ -1,0 +1,150 @@
+diff --git a/custom_components/heatpump_optimizer/services.py b/custom_components/heatpump_optimizer/services.py
+index 26606c9c79..dc89388d24 100644
+--- a/custom_components/heatpump_optimizer/services.py
++++ b/custom_components/heatpump_optimizer/services.py
+@@ -138,6 +138,8 @@ _DHW_SETPOINT_C = _float_range(30, 75)
+ # The coarse range matches the options flow; apply_schedule checks the real
+ # ceiling, which depends on the entry's own ``dhw_setpoint``, per entry.
+ _DHW_MIN_TEMP_C = _float_range(35, 55)
++_DAY_START_HOUR = vol.All(vol.Coerce(int), vol.Range(min=0, max=23))
++_DAY_END_HOUR = vol.All(vol.Coerce(int), vol.Range(min=0, max=24))
+ 
+ # What-if simulator (item 21). Every field is optional: the card sends only the
+ # one the user is dragging, and anything absent keeps its configured value.
+@@ -152,12 +154,8 @@ SERVICE_SCHEMA_SIMULATE_PLAN = vol.Schema(
+         ),
+         vol.Optional("comfort_weight"): _float_range(*option_range(CONF_COMFORT_WEIGHT)),
+         # The heating schedule: which hours get the day comfort temperature.
+-        vol.Optional("day_start_hour"): vol.All(
+-            vol.Coerce(int), vol.Range(min=0, max=23)
+-        ),
+-        vol.Optional("day_end_hour"): vol.All(
+-            vol.Coerce(int), vol.Range(min=0, max=24)
+-        ),
++        vol.Optional("day_start_hour"): _DAY_START_HOUR,
++        vol.Optional("day_end_hour"): _DAY_END_HOUR,
+         vol.Optional("dhw_setpoint"): _DHW_SETPOINT_C,
+         vol.Optional("dhw_min_temperature"): _DHW_MIN_TEMP_C,
+         # An empty string is meaningful here: it simulates having no demand
+@@ -169,9 +167,7 @@ SERVICE_SCHEMA_SIMULATE_PLAN = vol.Schema(
+         # rows), and the fraction a silent row keeps.
+         vol.Optional("quiet_silent_windows"): cv.string,
+         vol.Optional("quiet_off_windows"): cv.string,
+-        vol.Optional("silent_mode_power_fraction"): vol.All(
+-            vol.Coerce(float), vol.Range(min=0.0, max=1.0)
+-        ),
++        vol.Optional("silent_mode_power_fraction"): _float_range(0.0, 1.0),
+         vol.Optional("wood_slots"): [dict],
+         vol.Optional("wood_type"): vol.In(WOOD_TYPES),
+         vol.Optional("wood_packing"): vol.In(WOOD_PACKINGS),
+@@ -236,9 +232,7 @@ SERVICE_SCHEMA_ASSIGN_ENTITY = vol.Schema(
+         vol.Optional("entry_id"): cv.string,
+         # Indoor °C the valve holds when no target entity is assigned.
+         # Same range as the config-flow field. Ignored on any other slot.
+-        vol.Optional("manual_setpoint"): vol.All(
+-            vol.Coerce(float), vol.Range(min=0, max=30)
+-        ),
++        vol.Optional("manual_setpoint"): _float_range(0, 30),
+     }
+ )
+ 
+@@ -275,12 +269,8 @@ SERVICE_SCHEMA_APPLY_TOPOLOGY = vol.Schema(
+ # rejected before it can touch stored configuration.
+ SERVICE_SCHEMA_APPLY_SCHEDULE = vol.Schema(
+     {
+-        vol.Optional("day_start_hour"): vol.All(
+-            vol.Coerce(int), vol.Range(min=0, max=23)
+-        ),
+-        vol.Optional("day_end_hour"): vol.All(
+-            vol.Coerce(int), vol.Range(min=0, max=24)
+-        ),
++        vol.Optional("day_start_hour"): _DAY_START_HOUR,
++        vol.Optional("day_end_hour"): _DAY_END_HOUR,
+         # An empty string is meaningful: it means "no guaranteed hot water
+         # windows at all", so it must not be filtered out as a blank.
+         vol.Optional("dhw_windows"): cv.string,
+@@ -289,9 +279,7 @@ SERVICE_SCHEMA_APPLY_SCHEDULE = vol.Schema(
+         # removes the rows.
+         vol.Optional("quiet_silent_windows"): cv.string,
+         vol.Optional("quiet_off_windows"): cv.string,
+-        vol.Optional("silent_mode_power_fraction"): vol.All(
+-            vol.Coerce(float), vol.Range(min=0.0, max=1.0)
+-        ),
++        vol.Optional("silent_mode_power_fraction"): _float_range(0.0, 1.0),
+         vol.Optional("comfort_temp_day"): _COMFORT_TEMP_C,
+         # The inbox Apply and the what-if save. Both are options keys, so a
+         # reload keeps them; set_thermal_parameters writes the same keys but
+@@ -581,25 +569,17 @@ SERVICE_SCHEMA_SET_THERMAL_PARAMS = vol.Schema(
+         vol.Optional("house_heat_loss_coefficient"): _positive(10),
+         vol.Optional("slab_thermal_mass"): _positive(200),
+         vol.Optional("slab_heat_transfer"): _positive(50),
+-        vol.Optional("heat_pump_cop_nominal"): vol.All(
+-            vol.Coerce(float), vol.Range(min=1.0, max=8.0)
+-        ),
++        vol.Optional("heat_pump_cop_nominal"): _float_range(1.0, 8.0),
+         vol.Optional("upper_floor_thermal_mass"): _positive(200),
+         vol.Optional("lower_floor_thermal_mass"): _positive(200),
+         vol.Optional("inter_zone_heat_transfer"): _positive(50),
+-        vol.Optional("radiator_power_fraction"): vol.All(
+-            vol.Coerce(float), vol.Range(min=0.0, max=1.0)
+-        ),
++        vol.Optional("radiator_power_fraction"): _float_range(0.0, 1.0),
+         vol.Optional("window_area"): _positive(500),
+-        vol.Optional("solar_heat_gain_coefficient"): vol.All(
+-            vol.Coerce(float), vol.Range(min=0.0, max=1.0)
+-        ),
++        vol.Optional("solar_heat_gain_coefficient"): _float_range(0.0, 1.0),
+         # DHW parameters
+         vol.Optional("dhw_tank_volume"): _positive(2000),
+         vol.Optional("dhw_setpoint"): _DHW_SETPOINT_C,
+-        vol.Optional("dhw_min_temperature"): vol.All(
+-            vol.Coerce(float), vol.Range(min=10, max=70)
+-        ),
++        vol.Optional("dhw_min_temperature"): _float_range(10, 70),
+         vol.Optional("dhw_daily_consumption"): _positive(2000),
+         vol.Optional("dhw_cooling_rate"): _positive(5),
+         vol.Optional("buffer_cooling_rate"): _positive(50),
+@@ -609,36 +589,22 @@ SERVICE_SCHEMA_SET_THERMAL_PARAMS = vol.Schema(
+         # here so an automation can schedule them without the card.
+         vol.Optional("quiet_silent_windows"): cv.string,
+         vol.Optional("quiet_off_windows"): cv.string,
+-        vol.Optional("silent_mode_power_fraction"): vol.All(
+-            vol.Coerce(float), vol.Range(min=0.0, max=1.0)
+-        ),
+-        vol.Optional("dhw_idle_min_temperature"): vol.All(
+-            vol.Coerce(float), vol.Range(min=5, max=60)
+-        ),
++        vol.Optional("silent_mode_power_fraction"): _float_range(0.0, 1.0),
++        vol.Optional("dhw_idle_min_temperature"): _float_range(5, 60),
+         vol.Optional("dhw_legionella_enabled"): cv.boolean,
+         # Tops out at the 70 °C hard maximum every cycle is capped to
+         # (`ThermalParameters.dhw_hard_max_temp`), as the config flow does.
+-        vol.Optional("dhw_legionella_temperature"): vol.All(
+-            vol.Coerce(float), vol.Range(min=55, max=70)
+-        ),
++        vol.Optional("dhw_legionella_temperature"): _float_range(55, 70),
+         vol.Optional("dhw_legionella_interval_days"): _positive(60),
+         # Weather sensitivity parameters
+-        vol.Optional("wind_sensitivity_factor"): vol.All(
+-            vol.Coerce(float), vol.Range(min=0.0, max=1.0)
+-        ),
+-        vol.Optional("rain_heat_loss_multiplier"): vol.All(
+-            vol.Coerce(float), vol.Range(min=1.0, max=2.0)
+-        ),
++        vol.Optional("wind_sensitivity_factor"): _float_range(0.0, 1.0),
++        vol.Optional("rain_heat_loss_multiplier"): _float_range(1.0, 2.0),
+         # ECL110 dynamics and displace limits. The coordinator has handled the
+         # two limit keys since the mirrors were added, but the schema never
+         # admitted them, so the handling was unreachable from the service.
+         vol.Optional("ecl110_pid_time_constant_hours"): _positive(24),
+-        vol.Optional("ecl110_displace_min"): vol.All(
+-            vol.Coerce(float), vol.Range(min=-30, max=0)
+-        ),
+-        vol.Optional("ecl110_displace_max"): vol.All(
+-            vol.Coerce(float), vol.Range(min=0, max=30)
+-        ),
++        vol.Optional("ecl110_displace_min"): _float_range(-30, 0),
++        vol.Optional("ecl110_displace_max"): _float_range(0, 30),
+         vol.Optional("entry_id"): cv.string,
+     }
+ )

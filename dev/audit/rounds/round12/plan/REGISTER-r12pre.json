@@ -1,0 +1,5621 @@
+{
+ "_rule": "Normalised from INTAKE.json (handoff/r12-finder-cut) and the r12pre judges JUDGE.json: every filed finding is a judge `real` ruling at 20d2f3a9e5, written verdict `verified`; stop_rule_class copied where the judge recorded one, else null. Pre-finder: replaced by round 12 judge register after re-verification at the R12 baseline.",
+ "verdicts": [
+  {
+   "id": "D3-k3-7",
+   "issue": 4729,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D3"
+  },
+  {
+   "id": "D3-k3-4",
+   "issue": 4728,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D3"
+  },
+  {
+   "id": "D3-k3-2",
+   "issue": 4727,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D3"
+  },
+  {
+   "id": "D3-k3-1",
+   "issue": 4726,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D3"
+  },
+  {
+   "id": "D3-k1-4",
+   "issue": 4725,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D3"
+  },
+  {
+   "id": "D3-k1-2",
+   "issue": 4724,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D3"
+  },
+  {
+   "id": "D3-k1-3",
+   "issue": 4724,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D3"
+  },
+  {
+   "id": "D3-k2-9",
+   "issue": 4723,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D3"
+  },
+  {
+   "id": "D3-k2-3",
+   "issue": 4722,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D3"
+  },
+  {
+   "id": "D3-k2-5",
+   "issue": 4722,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D3"
+  },
+  {
+   "id": "D3-k2-7",
+   "issue": 4722,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D3"
+  },
+  {
+   "id": "D3-k2-1",
+   "issue": 4721,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D3"
+  },
+  {
+   "id": "D3-k2-6",
+   "issue": 4721,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D3"
+  },
+  {
+   "id": "D3-k2-2",
+   "issue": 4720,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D3"
+  },
+  {
+   "id": "D3-k1-8",
+   "issue": 4719,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D3"
+  },
+  {
+   "id": "D3-k1-1",
+   "issue": 4718,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D3"
+  },
+  {
+   "id": "D3-k1-7",
+   "issue": 4717,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "high",
+   "dimension": "D3"
+  },
+  {
+   "id": "D3-k1-5",
+   "issue": 4716,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "high",
+   "dimension": "D3"
+  },
+  {
+   "id": "D0-k1-1",
+   "issue": 4713,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D0"
+  },
+  {
+   "id": "D0-k2-1",
+   "issue": 4713,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D0"
+  },
+  {
+   "id": "D7-k3-18",
+   "issue": 4712,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k3-16",
+   "issue": 4711,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k3-17",
+   "issue": 4711,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k3-15",
+   "issue": 4710,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k3-14",
+   "issue": 4709,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k3-13",
+   "issue": 4708,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k3-12",
+   "issue": 4707,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k3-11",
+   "issue": 4706,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k3-10",
+   "issue": 4705,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k3-9",
+   "issue": 4704,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k3-8",
+   "issue": 4703,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k3-7",
+   "issue": 4702,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k3-2",
+   "issue": 4701,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k3-1",
+   "issue": 4700,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k2-5",
+   "issue": 4699,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k2-3",
+   "issue": 4698,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k2-2",
+   "issue": 4697,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k2-1",
+   "issue": 4696,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-41",
+   "issue": 4695,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-40",
+   "issue": 4694,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-39",
+   "issue": 4693,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-38",
+   "issue": 4692,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-37",
+   "issue": 4691,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-36",
+   "issue": 4690,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-35",
+   "issue": 4689,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-34",
+   "issue": 4688,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-33",
+   "issue": 4687,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-32",
+   "issue": 4686,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-31",
+   "issue": 4685,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-30",
+   "issue": 4684,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-27",
+   "issue": 4683,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-24",
+   "issue": 4682,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-25",
+   "issue": 4682,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-22",
+   "issue": 4681,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-23",
+   "issue": 4681,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-20",
+   "issue": 4680,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-21",
+   "issue": 4680,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-18",
+   "issue": 4679,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-19",
+   "issue": 4679,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-26",
+   "issue": 4679,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-13",
+   "issue": 4678,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-14",
+   "issue": 4678,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-15",
+   "issue": 4678,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-16",
+   "issue": 4678,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-28",
+   "issue": 4677,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-17",
+   "issue": 4677,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-29",
+   "issue": 4677,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-5",
+   "issue": 4676,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-6",
+   "issue": 4676,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-10",
+   "issue": 4675,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k3-3",
+   "issue": 4674,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-8",
+   "issue": 4674,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k3-5",
+   "issue": 4674,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-4",
+   "issue": 4673,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-3",
+   "issue": 4673,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-1",
+   "issue": 4672,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k3-4",
+   "issue": 4672,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "medium",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-9",
+   "issue": 4672,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-2",
+   "issue": 4672,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "medium",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-7",
+   "issue": 4672,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "medium",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-11",
+   "issue": 4672,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D7"
+  },
+  {
+   "id": "D7-k1-12",
+   "issue": 4672,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D7"
+  },
+  {
+   "id": "D2-k3-15",
+   "issue": 4671,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D2"
+  },
+  {
+   "id": "D2-k3-14",
+   "issue": 4670,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "high",
+   "dimension": "D2"
+  },
+  {
+   "id": "D2-k3-13",
+   "issue": 4669,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D2"
+  },
+  {
+   "id": "D2-k3-12",
+   "issue": 4668,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D2"
+  },
+  {
+   "id": "D2-k3-11",
+   "issue": 4667,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D2"
+  },
+  {
+   "id": "D2-k3-10",
+   "issue": 4666,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D2"
+  },
+  {
+   "id": "D2-k3-9",
+   "issue": 4665,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D2"
+  },
+  {
+   "id": "D2-k3-8",
+   "issue": 4664,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D2"
+  },
+  {
+   "id": "D2-k3-7",
+   "issue": 4663,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D2"
+  },
+  {
+   "id": "D2-k3-6",
+   "issue": 4662,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D2"
+  },
+  {
+   "id": "D2-k3-5",
+   "issue": 4661,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D2"
+  },
+  {
+   "id": "D2-k3-4",
+   "issue": 4660,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D2"
+  },
+  {
+   "id": "D2-k3-3",
+   "issue": 4659,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D2"
+  },
+  {
+   "id": "D2-k3-2",
+   "issue": 4658,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D2"
+  },
+  {
+   "id": "D2-k3-1",
+   "issue": 4657,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D2"
+  },
+  {
+   "id": "D2-k2-6",
+   "issue": 4656,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D2"
+  },
+  {
+   "id": "D2-k2-5",
+   "issue": 4655,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D2"
+  },
+  {
+   "id": "D2-k2-4",
+   "issue": 4654,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D2"
+  },
+  {
+   "id": "D2-k2-3",
+   "issue": 4653,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "high",
+   "dimension": "D2"
+  },
+  {
+   "id": "D2-k2-2",
+   "issue": 4652,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D2"
+  },
+  {
+   "id": "D2-k2-1",
+   "issue": 4651,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D2"
+  },
+  {
+   "id": "D2-k1-4",
+   "issue": 4650,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D2"
+  },
+  {
+   "id": "D2-k1-3",
+   "issue": 4649,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D2"
+  },
+  {
+   "id": "D2-k1-2",
+   "issue": 4648,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D2"
+  },
+  {
+   "id": "D2-k1-1",
+   "issue": 4647,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D2"
+  },
+  {
+   "id": "D11-k2-5",
+   "issue": 4646,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k2-7",
+   "issue": 4645,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "critical",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k2-10",
+   "issue": 4645,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "critical",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k3-9",
+   "issue": 4645,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "critical",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k3-8",
+   "issue": 4645,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "critical",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k3-33",
+   "issue": 4644,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k3-32",
+   "issue": 4643,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k3-31",
+   "issue": 4642,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k3-30",
+   "issue": 4641,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k3-29",
+   "issue": 4640,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k3-28",
+   "issue": 4639,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k3-27",
+   "issue": 4638,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k3-26",
+   "issue": 4637,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k3-25",
+   "issue": 4636,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k3-24",
+   "issue": 4635,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k3-23",
+   "issue": 4634,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k3-22",
+   "issue": 4633,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k3-21",
+   "issue": 4632,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k3-19",
+   "issue": 4631,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k3-18",
+   "issue": 4630,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k3-17",
+   "issue": 4629,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k3-16",
+   "issue": 4628,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k3-15",
+   "issue": 4627,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k3-14",
+   "issue": 4626,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k3-13",
+   "issue": 4625,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k3-12",
+   "issue": 4624,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k3-11",
+   "issue": 4623,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k3-10",
+   "issue": 4622,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k3-7",
+   "issue": 4621,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k3-6",
+   "issue": 4620,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k1-10",
+   "issue": 4619,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k1-8",
+   "issue": 4618,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k1-9",
+   "issue": 4618,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k1-7",
+   "issue": 4617,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k1-6",
+   "issue": 4616,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k1-5",
+   "issue": 4615,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k3-5",
+   "issue": 4614,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k1-4",
+   "issue": 4613,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k3-2",
+   "issue": 4613,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k3-3",
+   "issue": 4613,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k3-4",
+   "issue": 4613,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k1-2",
+   "issue": 4612,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k2-4",
+   "issue": 4611,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k2-3",
+   "issue": 4610,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k2-8",
+   "issue": 4610,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k2-2",
+   "issue": 4609,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k2-1",
+   "issue": 4608,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k2-29",
+   "issue": 4607,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k2-26",
+   "issue": 4606,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k2-25",
+   "issue": 4605,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k2-12",
+   "issue": 4604,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k2-23",
+   "issue": 4603,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k2-14",
+   "issue": 4602,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k2-27",
+   "issue": 4602,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k2-22",
+   "issue": 4601,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k2-16",
+   "issue": 4600,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k2-17",
+   "issue": 4600,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k2-18",
+   "issue": 4600,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k2-19",
+   "issue": 4600,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k2-20",
+   "issue": 4600,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k2-21",
+   "issue": 4600,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k2-13",
+   "issue": 4599,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k2-15",
+   "issue": 4599,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k3-20",
+   "issue": 4598,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "high",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k2-6",
+   "issue": 4597,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k2-11",
+   "issue": 4596,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "high",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k1-3",
+   "issue": 4595,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "high",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k3-1",
+   "issue": 4595,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "high",
+   "dimension": "D11"
+  },
+  {
+   "id": "D11-k1-1",
+   "issue": 4595,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "high",
+   "dimension": "D11"
+  },
+  {
+   "id": "D9-k3-5",
+   "issue": 4594,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D9"
+  },
+  {
+   "id": "D9-k3-4",
+   "issue": 4593,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D9"
+  },
+  {
+   "id": "D9-k3-2",
+   "issue": 4592,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D9"
+  },
+  {
+   "id": "D9-k3-1",
+   "issue": 4591,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D9"
+  },
+  {
+   "id": "D9-k1-1",
+   "issue": 4590,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D9"
+  },
+  {
+   "id": "D12-k2-2",
+   "issue": 4589,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D12"
+  },
+  {
+   "id": "D12-k3-3",
+   "issue": 4589,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D12"
+  },
+  {
+   "id": "D12-k3-2",
+   "issue": 4588,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D12"
+  },
+  {
+   "id": "D12-k3-1",
+   "issue": 4587,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D12"
+  },
+  {
+   "id": "D12-k2-3",
+   "issue": 4586,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D12"
+  },
+  {
+   "id": "D12-k1-1",
+   "issue": 4585,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D12"
+  },
+  {
+   "id": "D14-k3-2",
+   "issue": 4584,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k3-1",
+   "issue": 4583,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k2-E5",
+   "issue": 4582,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k2-E3",
+   "issue": 4581,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k2-E2",
+   "issue": 4580,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k2-E1",
+   "issue": 4579,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k2-D6",
+   "issue": 4578,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k2-D5",
+   "issue": 4577,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k2-D4",
+   "issue": 4576,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k2-D3",
+   "issue": 4575,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k2-D2",
+   "issue": 4574,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k2-D1",
+   "issue": 4573,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k2-C4",
+   "issue": 4572,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k2-C3",
+   "issue": 4571,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k2-C2",
+   "issue": 4570,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k2-C1",
+   "issue": 4569,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k2-B5",
+   "issue": 4568,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k2-B4",
+   "issue": 4567,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k2-B3",
+   "issue": 4566,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k2-B2",
+   "issue": 4565,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k2-B1",
+   "issue": 4564,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k2-A4",
+   "issue": 4563,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k2-A3",
+   "issue": 4562,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k2-A2",
+   "issue": 4561,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k2-1",
+   "issue": 4560,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k1-17",
+   "issue": 4559,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k1-16",
+   "issue": 4558,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k1-14",
+   "issue": 4557,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k1-13",
+   "issue": 4556,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k1-12",
+   "issue": 4555,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k1-11",
+   "issue": 4554,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k1-9",
+   "issue": 4553,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k1-8",
+   "issue": 4552,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k1-7",
+   "issue": 4551,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k1-6",
+   "issue": 4550,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k1-5",
+   "issue": 4549,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k1-4",
+   "issue": 4548,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k1-3",
+   "issue": 4547,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D14"
+  },
+  {
+   "id": "D14-k1-1",
+   "issue": 4546,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D14"
+  },
+  {
+   "id": "D6-k3-5",
+   "issue": 4545,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k3-6",
+   "issue": 4545,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k3-7",
+   "issue": 4545,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k3-4",
+   "issue": 4544,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k2-21",
+   "issue": 4543,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k2-22",
+   "issue": 4543,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k2-23",
+   "issue": 4543,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k2-5",
+   "issue": 4542,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "medium",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k2-6",
+   "issue": 4542,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "medium",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k2-27",
+   "issue": 4542,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "medium",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k2-28",
+   "issue": 4542,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "medium",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k2-29",
+   "issue": 4542,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "medium",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k2-30",
+   "issue": 4542,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "medium",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k2-31",
+   "issue": 4542,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "medium",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k2-32",
+   "issue": 4542,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "medium",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k2-4",
+   "issue": 4541,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "medium",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k2-3",
+   "issue": 4540,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "medium",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k2-20",
+   "issue": 4539,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k2-24",
+   "issue": 4539,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k2-25",
+   "issue": 4539,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k2-26",
+   "issue": 4539,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k2-2",
+   "issue": 4538,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "medium",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k2-14",
+   "issue": 4538,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "medium",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k2-15",
+   "issue": 4538,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "medium",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k2-16",
+   "issue": 4538,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "medium",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k2-17",
+   "issue": 4538,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "medium",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k2-18",
+   "issue": 4538,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "medium",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k2-19",
+   "issue": 4538,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "medium",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k2-11",
+   "issue": 4537,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k2-13",
+   "issue": 4537,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k2-10",
+   "issue": 4536,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k2-1",
+   "issue": 4535,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "medium",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k2-8",
+   "issue": 4534,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k2-7",
+   "issue": 4533,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "medium",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k3-2",
+   "issue": 4532,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k3-3",
+   "issue": 4532,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k1-23",
+   "issue": 4532,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k2-33",
+   "issue": 4532,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k2-37",
+   "issue": 4532,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k3-1",
+   "issue": 4531,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k2-35",
+   "issue": 4531,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k2-36",
+   "issue": 4531,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k2-9",
+   "issue": 4531,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k3-8",
+   "issue": 4531,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k2-34",
+   "issue": 4531,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k1-20",
+   "issue": 4530,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k1-21",
+   "issue": 4530,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k1-22",
+   "issue": 4530,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k1-19",
+   "issue": 4529,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k1-18",
+   "issue": 4528,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k1-16",
+   "issue": 4527,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k1-17",
+   "issue": 4527,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k1-15",
+   "issue": 4526,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k1-14",
+   "issue": 4525,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k1-13",
+   "issue": 4524,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k1-10",
+   "issue": 4523,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "medium",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k1-11",
+   "issue": 4523,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "medium",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k1-12",
+   "issue": 4523,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "medium",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k1-9",
+   "issue": 4522,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k1-4",
+   "issue": 4521,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k1-6",
+   "issue": 4521,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k1-7",
+   "issue": 4521,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k1-8",
+   "issue": 4521,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k1-2",
+   "issue": 4520,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k1-1",
+   "issue": 4519,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-k1-3",
+   "issue": 4519,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6"
+  },
+  {
+   "id": "D13-k3-6",
+   "issue": 4517,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D13"
+  },
+  {
+   "id": "D13-k3-7",
+   "issue": 4517,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D13"
+  },
+  {
+   "id": "D13-k3-8",
+   "issue": 4517,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "medium",
+   "dimension": "D13"
+  },
+  {
+   "id": "D13-k3-5",
+   "issue": 4516,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D13"
+  },
+  {
+   "id": "D13-k3-3",
+   "issue": 4515,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D13"
+  },
+  {
+   "id": "D13-k3-4",
+   "issue": 4515,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D13"
+  },
+  {
+   "id": "D13-k3-2",
+   "issue": 4514,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D13"
+  },
+  {
+   "id": "D13-k3-1",
+   "issue": 4513,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D13"
+  },
+  {
+   "id": "D13-k2-2",
+   "issue": 4512,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D13"
+  },
+  {
+   "id": "D13-k2-1",
+   "issue": 4511,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D13"
+  },
+  {
+   "id": "D13-k1-4",
+   "issue": 4510,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D13"
+  },
+  {
+   "id": "D13-k1-3",
+   "issue": 4509,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D13"
+  },
+  {
+   "id": "D13-k1-2",
+   "issue": 4508,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D13"
+  },
+  {
+   "id": "D13-k1-1",
+   "issue": 4507,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D13"
+  },
+  {
+   "id": "D13-k1-5",
+   "issue": 4507,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D13"
+  },
+  {
+   "id": "D1-k3-13",
+   "issue": 4506,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D1"
+  },
+  {
+   "id": "D10-k1-8",
+   "issue": 4505,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D10"
+  },
+  {
+   "id": "D1-k3-6",
+   "issue": 4504,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D1"
+  },
+  {
+   "id": "D1-k3-12",
+   "issue": 4503,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D1"
+  },
+  {
+   "id": "D1-k3-11",
+   "issue": 4502,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D1"
+  },
+  {
+   "id": "D1-k3-10",
+   "issue": 4501,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D1"
+  },
+  {
+   "id": "D1-k3-7",
+   "issue": 4500,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D1"
+  },
+  {
+   "id": "D1-k3-5",
+   "issue": 4499,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D1"
+  },
+  {
+   "id": "D1-k3-4",
+   "issue": 4498,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D1"
+  },
+  {
+   "id": "D1-k3-2",
+   "issue": 4497,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D1"
+  },
+  {
+   "id": "D1-k3-1",
+   "issue": 4496,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "high",
+   "dimension": "D1"
+  },
+  {
+   "id": "D1-k2-16",
+   "issue": 4495,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D1"
+  },
+  {
+   "id": "D1-k2-15",
+   "issue": 4494,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D1"
+  },
+  {
+   "id": "D1-k2-14",
+   "issue": 4493,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D1"
+  },
+  {
+   "id": "D1-k2-13",
+   "issue": 4492,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "high",
+   "dimension": "D1"
+  },
+  {
+   "id": "D1-k2-12",
+   "issue": 4491,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "high",
+   "dimension": "D1"
+  },
+  {
+   "id": "D1-k2-11",
+   "issue": 4490,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D1"
+  },
+  {
+   "id": "D1-k2-10",
+   "issue": 4489,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D1"
+  },
+  {
+   "id": "D1-k3-3",
+   "issue": 4489,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D1"
+  },
+  {
+   "id": "D1-k2-9",
+   "issue": 4488,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D1"
+  },
+  {
+   "id": "D1-k2-8",
+   "issue": 4487,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D1"
+  },
+  {
+   "id": "D1-k2-7",
+   "issue": 4486,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D1"
+  },
+  {
+   "id": "D1-k2-6",
+   "issue": 4485,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D1"
+  },
+  {
+   "id": "D1-k2-5",
+   "issue": 4484,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D1"
+  },
+  {
+   "id": "D1-k2-4",
+   "issue": 4483,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D1"
+  },
+  {
+   "id": "D1-k2-3",
+   "issue": 4482,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D1"
+  },
+  {
+   "id": "D1-k2-2",
+   "issue": 4481,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D1"
+  },
+  {
+   "id": "D1-k2-1",
+   "issue": 4480,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "high",
+   "dimension": "D1"
+  },
+  {
+   "id": "D1-k1-3",
+   "issue": 4479,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D1"
+  },
+  {
+   "id": "D1-k1-1",
+   "issue": 4478,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "high",
+   "dimension": "D1"
+  },
+  {
+   "id": "D10-k3-2",
+   "issue": 4477,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D10"
+  },
+  {
+   "id": "D10-k3-1",
+   "issue": 4476,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D10"
+  },
+  {
+   "id": "D10-k2-9",
+   "issue": 4475,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D10"
+  },
+  {
+   "id": "D10-k2-8",
+   "issue": 4474,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D10"
+  },
+  {
+   "id": "D10-k2-7",
+   "issue": 4473,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D10"
+  },
+  {
+   "id": "D10-k2-6",
+   "issue": 4472,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D10"
+  },
+  {
+   "id": "D10-k2-5",
+   "issue": 4471,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D10"
+  },
+  {
+   "id": "D10-k2-3",
+   "issue": 4470,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D10"
+  },
+  {
+   "id": "D10-k1-3",
+   "issue": 4469,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D10"
+  },
+  {
+   "id": "D10-k1-7",
+   "issue": 4468,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D10"
+  },
+  {
+   "id": "D10-k1-1",
+   "issue": 4467,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D10"
+  },
+  {
+   "id": "D10-k2-4",
+   "issue": 4466,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D10"
+  },
+  {
+   "id": "D10-k1-5",
+   "issue": 4465,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D10"
+  },
+  {
+   "id": "D10-k2-2",
+   "issue": 4464,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D10"
+  },
+  {
+   "id": "D10-k1-6",
+   "issue": 4463,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D10"
+  },
+  {
+   "id": "D10-k1-4",
+   "issue": 4462,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D10"
+  },
+  {
+   "id": "D17-k3-11",
+   "issue": 4461,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D17"
+  },
+  {
+   "id": "D17-k3-10",
+   "issue": 4460,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D17"
+  },
+  {
+   "id": "D17-k3-9",
+   "issue": 4459,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D17"
+  },
+  {
+   "id": "D17-k3-8",
+   "issue": 4458,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D17"
+  },
+  {
+   "id": "D17-k3-7",
+   "issue": 4457,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "high",
+   "dimension": "D17"
+  },
+  {
+   "id": "D17-k3-6",
+   "issue": 4456,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D17"
+  },
+  {
+   "id": "D17-k3-5",
+   "issue": 4455,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D17"
+  },
+  {
+   "id": "D17-k3-4",
+   "issue": 4454,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D17"
+  },
+  {
+   "id": "D17-k3-2",
+   "issue": 4453,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D17"
+  },
+  {
+   "id": "D17-k3-1",
+   "issue": 4452,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D17"
+  },
+  {
+   "id": "D17-k2-6",
+   "issue": 4451,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D17"
+  },
+  {
+   "id": "D17-k2-5",
+   "issue": 4450,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D17"
+  },
+  {
+   "id": "D17-k2-4",
+   "issue": 4449,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D17"
+  },
+  {
+   "id": "D17-k2-3",
+   "issue": 4448,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D17"
+  },
+  {
+   "id": "D17-k2-2",
+   "issue": 4447,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D17"
+  },
+  {
+   "id": "D17-k2-1",
+   "issue": 4446,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D17"
+  },
+  {
+   "id": "D17-k1-E4",
+   "issue": 4445,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D17"
+  },
+  {
+   "id": "D17-k1-E3",
+   "issue": 4444,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D17"
+  },
+  {
+   "id": "D17-k1-E2",
+   "issue": 4443,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D17"
+  },
+  {
+   "id": "D17-k1-E1",
+   "issue": 4442,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D17"
+  },
+  {
+   "id": "D17-k1-D3",
+   "issue": 4441,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D17"
+  },
+  {
+   "id": "D17-k1-D2",
+   "issue": 4440,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D17"
+  },
+  {
+   "id": "D17-k1-D1",
+   "issue": 4439,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D17"
+  },
+  {
+   "id": "D17-k1-C3",
+   "issue": 4438,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D17"
+  },
+  {
+   "id": "D17-k1-C2",
+   "issue": 4437,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D17"
+  },
+  {
+   "id": "D17-k1-B4",
+   "issue": 4436,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D17"
+  },
+  {
+   "id": "D17-k1-B3",
+   "issue": 4435,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D17"
+  },
+  {
+   "id": "D17-k1-B2",
+   "issue": 4434,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D17"
+  },
+  {
+   "id": "D17-k1-B1",
+   "issue": 4433,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D17"
+  },
+  {
+   "id": "D17-k1-A2",
+   "issue": 4432,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D17"
+  },
+  {
+   "id": "D17-k1-A1",
+   "issue": 4431,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D17"
+  },
+  {
+   "id": "D17-k1-C1",
+   "issue": 4430,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "high",
+   "dimension": "D17"
+  },
+  {
+   "id": "D17-k2-7",
+   "issue": 4430,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "high",
+   "dimension": "D17"
+  },
+  {
+   "id": "D17-k3-3",
+   "issue": 4430,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "high",
+   "dimension": "D17"
+  },
+  {
+   "id": "D4-k3-3",
+   "issue": 4429,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D4"
+  },
+  {
+   "id": "D4-k3-4",
+   "issue": 4429,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D4"
+  },
+  {
+   "id": "D4-k2-C4",
+   "issue": 4428,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D4"
+  },
+  {
+   "id": "D4-k2-C3",
+   "issue": 4427,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D4"
+  },
+  {
+   "id": "D4-k2-C2",
+   "issue": 4426,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D4"
+  },
+  {
+   "id": "D4-k2-B2",
+   "issue": 4425,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D4"
+  },
+  {
+   "id": "D4-k2-A6",
+   "issue": 4424,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D4"
+  },
+  {
+   "id": "D4-k2-A5",
+   "issue": 4423,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D4"
+  },
+  {
+   "id": "D4-k2-B1",
+   "issue": 4423,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D4"
+  },
+  {
+   "id": "D4-k2-A3",
+   "issue": 4422,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D4"
+  },
+  {
+   "id": "D4-k2-A4",
+   "issue": 4422,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D4"
+  },
+  {
+   "id": "D4-k1-3",
+   "issue": 4421,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D4"
+  },
+  {
+   "id": "D4-k1-2",
+   "issue": 4420,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D4"
+  },
+  {
+   "id": "D4-k1-1",
+   "issue": 4419,
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D4"
+  },
+  {
+   "id": "D4-k2-C1",
+   "issue": 4418,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D4"
+  },
+  {
+   "id": "D4-k2-A2",
+   "issue": 4417,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D4"
+  },
+  {
+   "id": "D4-k2-A1",
+   "issue": 4416,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D4"
+  },
+  {
+   "id": "D4-k3-2",
+   "issue": 4415,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D4"
+  },
+  {
+   "id": "D4-k3-1",
+   "issue": 4414,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D4"
+  },
+  {
+   "id": "D16-k3-5",
+   "issue": 4412,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D16"
+  },
+  {
+   "id": "D16-k2-10",
+   "issue": 4411,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D16"
+  },
+  {
+   "id": "D16-k2-7",
+   "issue": 4410,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D16"
+  },
+  {
+   "id": "D16-k2-5",
+   "issue": 4409,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D16"
+  },
+  {
+   "id": "D16-k2-6",
+   "issue": 4409,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D16"
+  },
+  {
+   "id": "D16-k2-11",
+   "issue": 4408,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D16"
+  },
+  {
+   "id": "D16-k3-3",
+   "issue": 4407,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D16"
+  },
+  {
+   "id": "D16-k2-4",
+   "issue": 4406,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D16"
+  },
+  {
+   "id": "D16-k2-8",
+   "issue": 4405,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D16"
+  },
+  {
+   "id": "D16-k2-3",
+   "issue": 4404,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D16"
+  },
+  {
+   "id": "D16-k2-2",
+   "issue": 4403,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D16"
+  },
+  {
+   "id": "D16-k2-1",
+   "issue": 4402,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D16"
+  },
+  {
+   "id": "D16-k1-2",
+   "issue": 4401,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D16"
+  },
+  {
+   "id": "D16-k2-9",
+   "issue": 4401,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D16"
+  },
+  {
+   "id": "D16-k3-2",
+   "issue": 4400,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "high",
+   "dimension": "D16"
+  },
+  {
+   "id": "D16-k1-3",
+   "issue": 4399,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D16"
+  },
+  {
+   "id": "D16-k3-4",
+   "issue": 4399,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D16"
+  },
+  {
+   "id": "D16-k1-1",
+   "issue": 4398,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "high",
+   "dimension": "D16"
+  },
+  {
+   "id": "D16-k3-1",
+   "issue": 4398,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "high",
+   "dimension": "D16"
+  },
+  {
+   "id": "D5-k1-51",
+   "issue": 4397,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-45",
+   "issue": 4397,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-39",
+   "issue": 4397,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-40",
+   "issue": 4397,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-41",
+   "issue": 4397,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-42",
+   "issue": 4397,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-43",
+   "issue": 4397,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-44",
+   "issue": 4397,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-46",
+   "issue": 4397,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-47",
+   "issue": 4397,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-49",
+   "issue": 4397,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-50",
+   "issue": 4397,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-119",
+   "issue": 4397,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-120",
+   "issue": 4397,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-121",
+   "issue": 4397,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-122",
+   "issue": 4397,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-129",
+   "issue": 4397,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-131",
+   "issue": 4397,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-132",
+   "issue": 4397,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-133",
+   "issue": 4397,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-134",
+   "issue": 4397,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-135",
+   "issue": 4397,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-136",
+   "issue": 4397,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-48",
+   "issue": 4396,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-49",
+   "issue": 4396,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-50",
+   "issue": 4396,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-124",
+   "issue": 4396,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-125",
+   "issue": 4396,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-127",
+   "issue": 4396,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-128",
+   "issue": 4395,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-158",
+   "issue": 4395,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-159",
+   "issue": 4395,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-160",
+   "issue": 4395,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-170",
+   "issue": 4395,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-171",
+   "issue": 4395,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-172",
+   "issue": 4395,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-173",
+   "issue": 4395,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-174",
+   "issue": 4395,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-175",
+   "issue": 4395,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-176",
+   "issue": 4395,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-123",
+   "issue": 4394,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-147",
+   "issue": 4394,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-148",
+   "issue": 4394,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-149",
+   "issue": 4394,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-150",
+   "issue": 4394,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-151",
+   "issue": 4394,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-152",
+   "issue": 4394,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-153",
+   "issue": 4394,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-154",
+   "issue": 4394,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-155",
+   "issue": 4394,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-156",
+   "issue": 4394,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-157",
+   "issue": 4394,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-161",
+   "issue": 4394,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-162",
+   "issue": 4394,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-163",
+   "issue": 4394,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-164",
+   "issue": 4394,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-165",
+   "issue": 4394,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-166",
+   "issue": 4394,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-167",
+   "issue": 4394,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-168",
+   "issue": 4394,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-169",
+   "issue": 4394,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-178",
+   "issue": 4394,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-34",
+   "issue": 4393,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-35",
+   "issue": 4393,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-36",
+   "issue": 4393,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-37",
+   "issue": 4393,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-3",
+   "issue": 4393,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-4",
+   "issue": 4393,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-5",
+   "issue": 4393,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-6",
+   "issue": 4393,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-7",
+   "issue": 4393,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-8",
+   "issue": 4393,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-9",
+   "issue": 4393,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-10",
+   "issue": 4393,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-11",
+   "issue": 4393,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-12",
+   "issue": 4393,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-13",
+   "issue": 4393,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-14",
+   "issue": 4393,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-15",
+   "issue": 4393,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-16",
+   "issue": 4393,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-17",
+   "issue": 4393,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-18",
+   "issue": 4393,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-19",
+   "issue": 4393,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-20",
+   "issue": 4393,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-79",
+   "issue": 4392,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-80",
+   "issue": 4392,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-81",
+   "issue": 4392,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-82",
+   "issue": 4392,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-84",
+   "issue": 4392,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-102",
+   "issue": 4392,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-103",
+   "issue": 4392,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-104",
+   "issue": 4392,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-105",
+   "issue": 4392,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-106",
+   "issue": 4392,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-107",
+   "issue": 4392,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-108",
+   "issue": 4392,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-109",
+   "issue": 4392,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-110",
+   "issue": 4392,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-111",
+   "issue": 4392,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-113",
+   "issue": 4392,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-114",
+   "issue": 4392,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-115",
+   "issue": 4392,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-116",
+   "issue": 4392,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-117",
+   "issue": 4392,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-51",
+   "issue": 4391,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-52",
+   "issue": 4391,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-53",
+   "issue": 4391,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-54",
+   "issue": 4391,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-56",
+   "issue": 4391,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-57",
+   "issue": 4391,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-58",
+   "issue": 4391,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-59",
+   "issue": 4391,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-62",
+   "issue": 4391,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-64",
+   "issue": 4391,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-65",
+   "issue": 4391,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-67",
+   "issue": 4391,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-68",
+   "issue": 4391,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-70",
+   "issue": 4391,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-71",
+   "issue": 4391,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-72",
+   "issue": 4391,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-74",
+   "issue": 4391,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-75",
+   "issue": 4391,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-76",
+   "issue": 4391,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-78",
+   "issue": 4391,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-23",
+   "issue": 4390,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-26",
+   "issue": 4390,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-27",
+   "issue": 4390,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-29",
+   "issue": 4390,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-30",
+   "issue": 4390,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-55",
+   "issue": 4390,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-60",
+   "issue": 4390,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-61",
+   "issue": 4390,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-63",
+   "issue": 4390,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-66",
+   "issue": 4390,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-69",
+   "issue": 4390,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-73",
+   "issue": 4390,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-77",
+   "issue": 4390,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-83",
+   "issue": 4390,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-85",
+   "issue": 4390,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-86",
+   "issue": 4390,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-87",
+   "issue": 4390,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-88",
+   "issue": 4390,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-94",
+   "issue": 4390,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-95",
+   "issue": 4390,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-96",
+   "issue": 4390,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-14",
+   "issue": 4389,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-31",
+   "issue": 4389,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-32",
+   "issue": 4389,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-33",
+   "issue": 4389,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-10",
+   "issue": 4389,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-11",
+   "issue": 4389,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-12",
+   "issue": 4389,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-13",
+   "issue": 4389,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-15",
+   "issue": 4389,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-17",
+   "issue": 4389,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-18",
+   "issue": 4389,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-21",
+   "issue": 4389,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-22",
+   "issue": 4389,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-24",
+   "issue": 4389,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-25",
+   "issue": 4389,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-26",
+   "issue": 4389,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-27",
+   "issue": 4389,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-30",
+   "issue": 4389,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-31",
+   "issue": 4389,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-32",
+   "issue": 4389,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-35",
+   "issue": 4389,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-36",
+   "issue": 4389,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-29",
+   "issue": 4388,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-30",
+   "issue": 4388,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-1",
+   "issue": 4388,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-2",
+   "issue": 4388,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-3",
+   "issue": 4388,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-4",
+   "issue": 4388,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-5",
+   "issue": 4388,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-6",
+   "issue": 4388,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-7",
+   "issue": 4388,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-8",
+   "issue": 4388,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-9",
+   "issue": 4388,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-14",
+   "issue": 4388,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-19",
+   "issue": 4388,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-20",
+   "issue": 4388,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-23",
+   "issue": 4388,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-28",
+   "issue": 4388,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-29",
+   "issue": 4388,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-33",
+   "issue": 4388,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-37",
+   "issue": 4388,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-38",
+   "issue": 4388,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-177",
+   "issue": 4388,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-7",
+   "issue": 4387,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-8",
+   "issue": 4387,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-9",
+   "issue": 4387,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-10",
+   "issue": 4387,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-11",
+   "issue": 4387,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-12",
+   "issue": 4387,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-13",
+   "issue": 4387,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-15",
+   "issue": 4387,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-16",
+   "issue": 4387,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-17",
+   "issue": 4387,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-18",
+   "issue": 4387,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-19",
+   "issue": 4387,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-20",
+   "issue": 4387,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-21",
+   "issue": 4387,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-22",
+   "issue": 4387,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-23",
+   "issue": 4387,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-24",
+   "issue": 4387,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-25",
+   "issue": 4387,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-26",
+   "issue": 4387,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-27",
+   "issue": 4387,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-28",
+   "issue": 4387,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-31",
+   "issue": 4386,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-32",
+   "issue": 4386,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-33",
+   "issue": 4386,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-34",
+   "issue": 4386,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-126",
+   "issue": 4386,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-38",
+   "issue": 4385,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-39",
+   "issue": 4385,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-40",
+   "issue": 4385,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-41",
+   "issue": 4385,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-42",
+   "issue": 4385,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-43",
+   "issue": 4385,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-44",
+   "issue": 4385,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-45",
+   "issue": 4385,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-46",
+   "issue": 4385,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-47",
+   "issue": 4385,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-137",
+   "issue": 4384,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-138",
+   "issue": 4384,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-139",
+   "issue": 4384,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-140",
+   "issue": 4384,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-141",
+   "issue": 4384,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-142",
+   "issue": 4384,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-143",
+   "issue": 4384,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-144",
+   "issue": 4384,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-145",
+   "issue": 4384,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-146",
+   "issue": 4384,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-89",
+   "issue": 4383,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-90",
+   "issue": 4383,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-91",
+   "issue": 4383,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-92",
+   "issue": 4383,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-93",
+   "issue": 4383,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-98",
+   "issue": 4383,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-99",
+   "issue": 4383,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-100",
+   "issue": 4383,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-101",
+   "issue": 4383,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-1",
+   "issue": 4382,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-2",
+   "issue": 4382,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-21",
+   "issue": 4382,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-22",
+   "issue": 4382,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-24",
+   "issue": 4382,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-25",
+   "issue": 4382,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-45",
+   "issue": 4382,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-48",
+   "issue": 4382,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-97",
+   "issue": 4382,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k3-16",
+   "issue": 4381,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-28",
+   "issue": 4380,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-44",
+   "issue": 4379,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-42",
+   "issue": 4378,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-38",
+   "issue": 4377,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-35",
+   "issue": 4376,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-6",
+   "issue": 4375,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-5",
+   "issue": 4373,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-43",
+   "issue": 4372,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-39",
+   "issue": 4371,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-40",
+   "issue": 4371,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-4",
+   "issue": 4370,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-3",
+   "issue": 4369,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-41",
+   "issue": 4369,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-2",
+   "issue": 4368,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-37",
+   "issue": 4368,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k1-1",
+   "issue": 4367,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D5-k2-36",
+   "issue": 4367,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D5"
+  },
+  {
+   "id": "D8-k3-2",
+   "issue": 4366,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D8"
+  },
+  {
+   "id": "D8-k2-2",
+   "issue": 4365,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D8"
+  },
+  {
+   "id": "D8-k2-1",
+   "issue": 4364,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D8"
+  },
+  {
+   "id": "D8-k1-4",
+   "issue": 4363,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D8"
+  },
+  {
+   "id": "D8-k1-3",
+   "issue": 4362,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D8"
+  },
+  {
+   "id": "D8-k1-2",
+   "issue": 4361,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "low",
+   "dimension": "D8"
+  },
+  {
+   "id": "D8-k1-1",
+   "issue": 4360,
+   "verdict": "verified",
+   "stop_rule_class": null,
+   "severity": "medium",
+   "dimension": "D8"
+  }
+ ]
+}

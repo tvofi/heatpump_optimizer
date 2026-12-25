@@ -1,0 +1,193 @@
+diff --git a/custom_components/heatpump_optimizer/thermal_model.py b/custom_components/heatpump_optimizer/thermal_model.py
+index 15089beb9e..dd9fe0893e 100644
+--- a/custom_components/heatpump_optimizer/thermal_model.py
++++ b/custom_components/heatpump_optimizer/thermal_model.py
+@@ -45,7 +45,7 @@ from . import const
+ from . import cop_law
+ from . import mixing_valve
+ from .valve_store import (
+-    MeteredStep, SecondSource, SourceStep, buffer_capacity, lift_delivery, metered_step, single_valve_rates,
++    MeteredStep, SecondSource, SourceStep, buffer_capacity, buffer_loss_kw, lift_delivery, metered_step, single_valve_rates,
+     source_lifts, source_steps, source_track, two_tank_active, two_zone_flow_set, two_zone_lift,
+     two_zone_uas, valve_flow_set,
+     valve_ua,
+@@ -2656,6 +2656,11 @@ def delivered_heat_kw(params: ThermalParameters, cop: Any, electrical_power: Any
+     return cop * heat_per_cop_kw(params, electrical_power)
+ 
+ 
++def floor_weighted_room(upper: Any, lower: Any, area_ratio: Any) -> Any:
++    """The two-zone room temperature: the floors weighted by area, for the step and its batch twin."""
++    return upper * area_ratio + lower * (1.0 - area_ratio)
++
++
+ def _copy_state_with(state: ThermalState, **changes: object) -> ThermalState:
+     """Shallow-copy ``state`` with ``changes`` applied, field-for-field the
+     same result as ``dataclasses.replace(state, **changes)``.
+@@ -3706,10 +3711,6 @@ class ThermalModel:
+         u_eff = self.effective_heat_loss_coefficient(p.heat_loss_coefficient, wind_speed, precipitation) if _u_eff is None else _u_eff
+         q_slab_to_room = p.slab_heat_transfer * (state.slab_temperature - state.room_temperature)
+         q_loss = u_eff * (state.room_temperature - outdoor_temp)
+-        # Attribute read on the default path: this runs thousands of times
+-        # per solve, and the trajectory loops only pass an hour when a
+-        # learned profile exists.
+-        q_internal = self.internal_gains_at(hour_of_day) if hour_of_day is not None else p.internal_gains
+         q_solar = self.compute_solar_gain(solar_radiation) if _q_solar is None else _q_solar
+ 
+         new_buf = state.buffer_tank_temperature
+@@ -3724,7 +3725,7 @@ class ThermalModel:
+             self._step_buffer_refused = float(refused)
+             self._step_source_kw = float(source_kw)
+ 
+-        dT_room, dT_slab = self._single_zone_rates(q_slab_to_room, q_loss, q_internal, q_solar, thermal_power, room_heat_kw)
++        dT_room, dT_slab = self._single_zone_rates(q_slab_to_room, q_loss, hour_of_day, q_solar, thermal_power, room_heat_kw)
+ 
+         new_room = state.room_temperature + dT_room * dt_hours
+         new_slab = state.slab_temperature + dT_slab * dt_hours
+@@ -3820,7 +3821,7 @@ class ThermalModel:
+         rad_fraction = p.radiator_power_fraction
+ 
+         # Buffer tank loss to the room it stands in
+-        q_buf_loss = p.buffer_tank_heat_loss_coefficient * (T_buf - p.buffer_room_temp)
++        q_buf_loss = buffer_loss_kw(p, T_buf)
+ 
+         # A priced second source's share of each circuit (R11-OUTSIDE-HYBRID-SOURCE).
+         src_rad = src_floor = 0.0
+@@ -3907,7 +3908,7 @@ class ThermalModel:
+         new_buf = T_buf + dT_buf * dt_hours
+ 
+         # Weighted average for legacy room_temperature field
+-        avg_room = new_upper * area_ratio + new_lower * (1.0 - area_ratio)
++        avg_room = floor_weighted_room(new_upper, new_lower, area_ratio)
+ 
+         # Same ``replace`` discipline as the single-zone step: fields not
+         # overridden are carried, not reset.
+@@ -4050,12 +4051,14 @@ class ThermalModel:
+         return state
+ 
+     def _single_zone_rates(
+-        self, q_slab_to_room: Any, q_loss: Any, q_internal: Any, q_solar: Any,
++        self, q_slab_to_room: Any, q_loss: Any, hour_of_day: float | None, q_solar: Any,
+         thermal_power: Any, room_kw: tuple[float, float] | None = None,
+     ) -> tuple[Any, Any]:
+         """dT/dt of the room and the slab in the single-zone model, K/h; one
+-        expression for the scalar step and its batch twin."""
++        expression for the scalar step and its batch twin, internal gains read
++        from the hour here as in :meth:`_two_zone_rates`, by attribute on the hot default path."""
+         p = self.params
++        q_internal = self.internal_gains_at(hour_of_day) if hour_of_day is not None else p.internal_gains
+         q_room = q_slab_to_room - q_loss + q_internal + q_solar
+         if room_kw is not None:
+             q_room = q_room + (room_kw[0] + room_kw[1])
+@@ -4467,9 +4470,7 @@ class ThermalModel:
+                 dt = dt_hours / n_sub
+                 if p.two_zone_enabled:
+                     u_upper, u_lower = u_first, u_second
+-                    q_buf_loss = p.buffer_tank_heat_loss_coefficient * (
+-                        T_buf - p.buffer_room_temp
+-                    )
++                    q_buf_loss = buffer_loss_kw(p, T_buf)
+                     # COP: only the flow-temp correction varies per element
+                     # (the scalar law is _batch_cop's); the draws' heat per
+                     # unit COP was taken once for the whole batch above.
+@@ -4521,7 +4522,7 @@ class ThermalModel:
+                     T_lower = T_lower + dT_lower * dt
+                     T_slab = T_slab + dT_slab * dt
+                     T_buf = T_buf + dT_buf * dt
+-                    avg_room = T_upper * area_ratio + T_lower * (1.0 - area_ratio)
++                    avg_room = floor_weighted_room(T_upper, T_lower, area_ratio)
+                     room[:, i + 1] = avg_room
+                     slab[:, i + 1] = T_slab
+                     upper[:, i + 1] = T_upper
+@@ -4555,10 +4556,9 @@ class ThermalModel:
+                         T_buf = T_buf + dT_sub * dt
+                     q_slab_to_room = p.slab_heat_transfer * (T_slab - T_room)
+                     q_loss = u_first * (T_room - out_i)
+-                    q_internal = self.internal_gains_at(hour_i) if hour_i is not None else p.internal_gains
+                     q_solar = self.compute_solar_gain(sol_i)
+                     dT_room, dT_slab = self._single_zone_rates(
+-                        q_slab_to_room, q_loss, q_internal, q_solar, thermal_power, room_i,
++                        q_slab_to_room, q_loss, hour_i, q_solar, thermal_power, room_i,
+                     )
+                     # dt, not dt_hours: this is one sub-step of the
+                     # stability subdivision, exactly as _simulate_step_single
+diff --git a/custom_components/heatpump_optimizer/valve_store.py b/custom_components/heatpump_optimizer/valve_store.py
+index 38c9a74a55..1834f54d36 100644
+--- a/custom_components/heatpump_optimizer/valve_store.py
++++ b/custom_components/heatpump_optimizer/valve_store.py
+@@ -27,6 +27,13 @@ def buffer_capacity(p: ThermalParameters) -> float:
+     return 0.04 if c_buf < 1e-6 else c_buf
+ 
+ 
++def buffer_loss_kw(p: ThermalParameters, tank_temp: Any) -> Any:
++    """The buffer tank's standing loss, kW, to the room it stands in, at
++    ``tank_temp`` (a float for a step, an array for a batch): the one law
++    every step, its batch twin and the valve's hold draw integrate."""
++    return p.buffer_tank_heat_loss_coefficient * (tank_temp - p.buffer_room_temp)
++
++
+ 
+ def valve_ua(p: ThermalParameters) -> float:
+     """Every emitter's conductance behind a valve, kW/K, backed out of the
+@@ -125,9 +132,7 @@ def single_valve_rates(
+     ua = valve_ua(p)
+     c_buf = buffer_capacity(p)
+     flow_set = valve_flow_set(p, valve_target, outdoor_temp, u_eff, ua, room_heat_kw=room_heat_kw)
+-    q_buf_loss = p.buffer_tank_heat_loss_coefficient * (
+-        T_buf - p.buffer_room_temp
+-    )
++    q_buf_loss = buffer_loss_kw(p, T_buf)
+     source_kw: Any = 0.0
+     lifted = source_active(source)
+     if lifted:
+@@ -287,7 +292,7 @@ def valve_charge_demand(
+     tank = state.buffer_tank_temperature
+     goal = valve_hold_temperature(
+         model, state, need_kw, outdoor_temp, wind_speed, precipitation)
+-    loss = p.buffer_tank_heat_loss_coefficient * (tank - p.buffer_room_temp)
++    loss = buffer_loss_kw(p, tank)
+     return (
+         _circuit_draw(circuits, tank) + loss
+         + buffer_capacity(p) * (goal - tank) / dt_hours
+diff --git a/tests/features_model.py b/tests/features_model.py
+index 391c32e309..04c822b624 100644
+--- a/tests/features_model.py
++++ b/tests/features_model.py
+@@ -1355,12 +1355,20 @@ def _tr_readers():
+                 if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                     walk(child, scope + (child.name,))
+                     continue
+-                if isinstance(child, ast.Attribute) and child.attr in ("tank_room_temp", "ambient_c", "buffer_room_temp") \
+-                        and isinstance(child.ctx, ast.Load):
++                if (isinstance(child, ast.Attribute) and child.attr in ("tank_room_temp", "ambient_c", "buffer_room_temp")
++                        and isinstance(child.ctx, ast.Load)) or _tr_loss_call(child):
+                     found.add((path.stem, ".".join(s for s in scope if not s.startswith("<"))))
+                 walk(child, scope)
+         walk(tree, ())
+-    return found
++    return found - {_TR_LOSS_LAW}
++
++
++# The buffer's standing-loss law reads the room for its callers: a call of it is a read.
++_TR_LOSS_LAW = ("valve_store", "buffer_loss_kw")
++
++
++def _tr_loss_call(node):
++    return isinstance(node, ast.Call) and getattr(node.func, "id", getattr(node.func, "attr", None)) == _TR_LOSS_LAW[1]
+ 
+ 
+ def _tr_fixed_ambients():
+@@ -1886,11 +1894,12 @@ for _tr_path in sorted(_TR_PKG.glob("*.py")):
+             if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                 _tr_bwalk(child, scope + (child.name,))
+                 continue
+-            if isinstance(child, ast.Attribute) and child.attr in ("buffer_room_temp", "buffer_room_current"):
++            if (isinstance(child, ast.Attribute) and child.attr in ("buffer_room_temp", "buffer_room_current")) \
++                    or _tr_loss_call(child):
+                 _tr_buf_readers.add((_stem, ".".join(scope)))
+             _tr_bwalk(child, scope)
+     _tr_bwalk(ast.parse(_tr_path.read_text()), ())
+-_tr_buf_readers -= {("thermal_model", "dhw_store_of"), ("coordinator", "_live_sensor_fields")}
++_tr_buf_readers -= {("thermal_model", "dhw_store_of"), ("coordinator", "_live_sensor_fields"), _TR_LOSS_LAW}
+ R.check("the probe-following readers are the AST's readers of buffer_room_temp, plus the combi store that is the buffer",
+         _tr_buf_readers | {("thermal_model", "combi_space_net_kw")} == _TR_FOLLOWS,
+         f"{sorted(_tr_buf_readers ^ _TR_FOLLOWS)}")
