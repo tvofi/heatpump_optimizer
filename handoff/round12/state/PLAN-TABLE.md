@@ -272,7 +272,7 @@ gantt
 | R12-OWNER-PROCESS-FLOW-CARD | CORE | 1 | review | - | opus/- | - | Owner order 2026-12-24 (tvofi): valves fill their open ports; the process view can also be placed as a standalone dashboard card, keeping its place on the se... |  |
 | R12-OWNER-HOME-PATH | IN | 1 | done | - | opus/- | - | Owner item (tvofi): a push or post adding this machine's home path or account name is refused; follow-up to #4899, PR #4916. |  |
 | R12-MOVE-M6-SOLVE-FRAME | CORE | 4 | handoff | - | opus/opus | - | R12-MOVE-M6-SOLVE-FRAME (plan/r12 revision 4). |  |
-| R12-OWNER-POWER-SWITCH-ON-STOP | IN | 1 | in-progress | - | -/- | - | Owner group (tvofi, 24 December), production, over the cap: when Home Assistant stops, the heat pump's power switch is turned back ON. |  |
+| R12-OWNER-POWER-SWITCH-ON-STOP | IN | 1 | handoff | - | -/- | - | Owner group (tvofi, 24 December), production, over the cap: when Home Assistant stops, the heat pump's power switch is turned back ON. |  |
 | R12-OWNER-EMITTER-CONDUCTANCE | IN | 1 | in-progress | - | -/- | - | Owner group (tvofi, 24 December), production, high, hotfix class, design first. |  |
 | R12-OWNER-SLOW-DEVICE-FALLBACK | IN | 2 | in-progress | - | -/- | - | Owner group (tvofi, 24 December), production, high, design first. |  |
 | R12-OWNER-CIRCULATION-PLANNING | IN | 1 | in-progress | - | -/- | - | Owner group (tvofi, 24 December), owner class, above the cap, design first. |  |

@@ -45,7 +45,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-SEAM-solver-tank-credit (stage in-progress, branch `handoff/r12-fix-solver-tank-credit-r2`): `git fetch origin handoff/r12-fix-solver-tank-credit-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-OWNER-PROCESS-FLOW-CARD (stage review, branch `handoff/r12-card-batch`): `git fetch origin handoff/r12-card-batch && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-MOVE-M6-SOLVE-FRAME (stage handoff, branch `handoff/r12-move-m6-solve-frame`): `git fetch origin handoff/r12-move-m6-solve-frame && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-OWNER-POWER-SWITCH-ON-STOP (stage in-progress, branch `handoff/r12-owner-power-switch-on-stop`): `git fetch origin handoff/r12-owner-power-switch-on-stop && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-OWNER-POWER-SWITCH-ON-STOP (stage handoff, branch `handoff/r12-owner-power-switch-on-stop`): `git fetch origin handoff/r12-owner-power-switch-on-stop && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-OWNER-EMITTER-CONDUCTANCE (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-OWNER-SLOW-DEVICE-FALLBACK (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-OWNER-CIRCULATION-PLANNING (stage in-progress): no branch pushed yet, so nothing to fetch
