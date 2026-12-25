@@ -1213,6 +1213,11 @@ def _revert_probe_checks(check, repo: Path, g, drive, env, left) -> None:
         n = len(new.splitlines())
         drawn = _revert_mutants("s.py", new, new.splitlines(keepends=True), {n: old.splitlines()[-1]}, set(), repo)
         check("LINE_REVERT: " + label, [m[1:3] for m in drawn] == [(n, "LINE_REVERT")] * want)
+    code = 'def f():\n    """Doc."""\n    return "%s"'  # no newline at the end: the revert keeps that
+    drawn = [_revert_mutants("s.py", code % "cd", (code % "cd").splitlines(keepends=True), {3: '    return "ab"'}, skip, repo)
+             for skip in (set(), {3})]
+    check("LINE_REVERT: code under a docstring is reverted to the base's exact text, and a skipped line draws none",
+          [m[1:4] for m in drawn[0]] == [(3, "LINE_REVERT", code % "ab")] and drawn[1] == [])
     rc, out, _ = drive("--diff", rng, "--list", "--max-mutants", "1")
     check("order: --max-mutants 1 keeps the fix's revert, not the earlier added line's mutant (cap after the order)",
           out.splitlines() == ["MUTANT fix.py:6 LINE_REVERT  return min(x, 10)"])

@@ -28,7 +28,7 @@ a step that never runs (`if: false`, a job no event triggers); a step whose
 exit is ignored (`continue-on-error`, `|| true`).
 
 TWO MORE UNIVERSES (#4630, #4638). (1) A script under dev/ that code under
-tools/ names by its path, and that has a self-test, is wired by the same rule:
+tools/ names by its path, and that takes `--self-test`, is wired by the same rule:
 `UNWIRED dev/...`. Comments and Python docstrings are not code. (2) A file
 under tools/ whose name marks it as a control (`self_test`, `selftest`,
 `_mutants.`, `_drive.`) and whose text has no self-test spelling must be
@@ -55,6 +55,7 @@ import io
 import re
 import sys
 import tempfile
+import warnings
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -88,15 +89,24 @@ def self_testing(root: Path) -> list[str]:
     return out
 
 
+def parsed(text: str) -> ast.Module | None:
+    """The file's ast, None where it does not parse; a warning about its string escapes is not this check's."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", SyntaxWarning)
+        try:
+            return ast.parse(text)
+        except SyntaxError:
+            return None
+
+
 def code_text(p: Path) -> str:
     """A file's text without comments; a Python file's string constants and names without docstrings."""
     text = p.read_text(errors="replace")
     if p.suffix != ".py":
         mark = r"(?:^|(?<=\s))//.*$" if p.suffix == ".mjs" else r"(?:^|(?<=\s))#.*$"
         return re.sub(mark, "", text, flags=re.M)
-    try:
-        tree = ast.parse(text)
-    except SyntaxError:
+    tree = parsed(text)
+    if tree is None:
         return text
     for n in ast.walk(tree):
         if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and ast.get_docstring(n) is not None:
@@ -117,9 +127,8 @@ def loads(path: str, text: str, name: str) -> bool:
     if not path.endswith(".py"):
         return bool(re.search(rf"(?:\b(?:python3|bash|sh|node|source|import|from|spawn\w*|exec\w*)\b|(?:^|\s)\.\s)"
                               rf"[^\n;&|]*(?<![\w.-]){re.escape(name)}(?![\w.-])", text, re.M))
-    try:
-        tree = ast.parse(text)
-    except SyntaxError:
+    tree = parsed(text)
+    if tree is None:
         return False
     nodes = list(ast.walk(tree))
     for n in nodes:
@@ -140,12 +149,25 @@ def loads(path: str, text: str, name: str) -> bool:
                and any(holds(x, name, held) for x in [*n.args, *(k.value for k in n.keywords)]) for n in nodes)
 
 
+def takes_self_test(p: Path) -> bool:
+    """Whether a script takes the mode, not only names it: Python compares the word or declares the option, shell
+    tests for it or has its case arm. (A script that ignores the word runs nothing under it and exits 0.)"""
+    text = code_text(p)
+    if p.suffix != ".py":
+        return bool(re.search(r"(?:=|===)\s*['\"]?--self-test\b|--self-test['\"]?\)|includes\(['\"]--self-test", text))
+    tree = parsed(text)
+    if tree is None:
+        return True
+    return any((isinstance(n, ast.Compare) or isinstance(n, ast.Call) and getattr(n.func, "attr", "") == "add_argument")
+               and any(isinstance(c, ast.Constant) and c.value == "--self-test" for c in ast.walk(n)) for n in ast.walk(tree))
+
+
 def controls(root: Path) -> tuple[list[str], list[str]]:
     """(dev/ scripts with a self-test that code under tools/ names, control files under tools/ that no code loads)."""
     code = {p.relative_to(root).as_posix(): code_text(p) for p in sorted((root / TOOLS).rglob("*"))
             if p.is_file() and p.suffix in CODE and "__pycache__" not in p.parts}
     dev = sorted({m for t in code.values() for m in DEV_RE.findall(t)
-                  if (root / m).is_file() and SELF_TEST_RE.search((root / m).read_text(errors="replace"))})
+                  if (root / m).is_file() and takes_self_test(root / m)})
     bare = [f for f in code if CONTROL_RE.search(Path(f).name)
             and not SELF_TEST_RE.search((root / f).read_text(errors="replace"))
             and not any(g != f and loads(g, t, Path(f).name) for g, t in code.items())]
@@ -344,6 +366,7 @@ def self_test() -> int:
        and unwired == tests)
     # The two control universes, each graded on report()'s exit and its line.
     d, c = "dev/audit/rca/d.py", f"{seat}/x_mutants.py"
+    ds = "dev/audit/rca/d.sh"
     has = "if argv == ['--self-test']: pass\n"
     names_d = {d: has, "tools/pr/u.py": f"P = '{d}'\n"}
     ctl = {c: "print('kill')\n"}
@@ -358,6 +381,13 @@ def self_test() -> int:
         ("a dev/ self-test that an unparsable file names is a subject", f"UNWIRED {d}", "",
          {d: has, "tools/pr/u.py": f"P = '{d}' (\n"}),
         ("a named dev/ script with no self-test is no subject (null)", None, "", {**names_d, d: "pass\n"}),
+        ("a named dev/ script that only passes the word on is no subject (null)", None, "",
+         {**names_d, d: "run(['a.py', '--self-test'])\nif '--self-test' + x: pass\n"}),
+        ("a named dev/ script that declares the option is refused", f"UNWIRED {d}", "", {**names_d, d: "p.add_argument('--self-test')\n"}),
+        ("a named dev/ shell script that tests for the word is refused", f"UNWIRED {ds}", "",
+         {ds: '[ "$1" = --self-test ] && exit 0\n', "tools/pr/u.py": f"P = '{ds}'\n"}),
+        ("a named dev/ shell script that hands the word to another is no subject (null)", None, "",
+         {ds: "python3 a.py --self-test\n", "tools/pr/u.py": f"P = '{ds}'\n"}),
         ("a control that nothing starts is refused", f"UNSTARTED {c}", "", ctl),
         ("a control named only in a list is refused", f"UNSTARTED {c}", "", {**ctl, "tools/pr/u.py": f"L = ['{c}']\nfor x in L: print(x)\n"}),
         ("a control whose list goes to a call is refused: the list is a register", f"UNSTARTED {c}", "",
