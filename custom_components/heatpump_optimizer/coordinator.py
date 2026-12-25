@@ -5646,7 +5646,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             await self._resolve_away()
             # #1754: the override the pins come from, by identity (release write).
             pinned_override = self._manual_override
-            record = solve_gate.paced(solve_gate.gate_for(self), self._solve_record(solve_now, horizon), _interval_in_force(self))
+            record: SolveRecord = solve_gate.paced(solve_gate.gate_for(self), self._solve_record(solve_now, horizon), _interval_in_force(self))
             limits = record.inputs.limits
             # A suppressed channel's comfort floor is deliberately left UNMET
             # rather than quietly relaxed: the plan then shows the shortfall

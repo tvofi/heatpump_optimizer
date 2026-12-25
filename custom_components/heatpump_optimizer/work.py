@@ -165,6 +165,10 @@ def begin(budget: float | None) -> Work:
     return meter
 
 
+#: The schema of the store that keeps a :class:`Pace` (``boost.keep_pace``).
+PACE_STORE_VERSION = 1
+
+
 class Pace(NamedTuple):
     """One entry's memory of its solves."""
 

@@ -893,7 +893,7 @@ _PACES_SAVED: WeakKeyDictionary[Any, work.Pace] = WeakKeyDictionary()
 
 
 def _pace_store(coord: Any) -> QuarantiningStore[dict[str, Any]]:
-    return QuarantiningStore(coord.hass, 1, f"{DOMAIN}_{coord.entry.entry_id}_solve_pace", lead=None)
+    return QuarantiningStore(coord.hass, work.PACE_STORE_VERSION, f"{DOMAIN}_{coord.entry.entry_id}_solve_pace", lead=None)
 
 
 async def keep_pace(coord: Any) -> None:

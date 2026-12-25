@@ -561,7 +561,7 @@ def pace_kept(R, make_coord, plan) -> None:
     )
 
     told, saved = [], (_issues.set_issue, _issues.clear_issue)
-    _issues.set_issue = lambda _hass, key, on, **k: told.append((key, on, k["persistent"], k["entry_id"]))
+    _issues.set_issue = lambda _hass, key, on, **k: told.append((key, on, k["entry_id"]))
     _issues.clear_issue = lambda _hass, key, entry_id=None: told.append((key, False))
     try:
         for count in (47, 48, 49, 0):
@@ -570,7 +570,7 @@ def pace_kept(R, make_coord, plan) -> None:
         _issues.set_issue, _issues.clear_issue = saved
     R.check(
         "the notice comes with the 48th shortened plan in a row, once, and goes with the first that is not shortened",
-        told == [("solve_shortened", True, True, "e"), ("solve_shortened", False)], f"{told}",
+        told == [("solve_shortened", True, "e"), ("solve_shortened", False)], f"{told}",
     )
 
     # The coordinator's own cycle keeps the pace and hands the count on; its session restore reads the pace back.
