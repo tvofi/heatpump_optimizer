@@ -2,3 +2,4 @@
 1798207682 HB alive
 1798207682 CKPT INIT: setup and checkout of pull/4922 part c starting
 1798207831 CKPT scripts list derived (33 scripts), starting detached closure recording snapshot ce05e82e2116
+1798207837 HB waits for done-ciproxy-4922c
