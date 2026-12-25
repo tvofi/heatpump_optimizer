@@ -1,0 +1,222 @@
+  multi-start of 7 by _descend in _relaxed_plans:318 < _lowest_arm:2034 < _shipped_arm:2063 < _solve:4802
+    multi-start of 7 by _with_group_continuation in _with_group_continuation:1769 < _relaxed_plans:318 < _lowest_arm:2034 < _shipped_arm:2063 < _solve:4802
+          run nit 7 nfev 28 f 22.9224 0.60 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 1 nfev 9 f 22.9224 0.18 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 6 nfev 10 f 23.1239 0.62 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 6 nfev 29 f 22.9223 1.76 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 17 nfev 31 f 23.0033 1.89 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 10 nfev 34 f 23.1062 2.06 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 3 nfev 10 f 23.0032 0.54 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 1 nfev 7 f 23.1062 0.38 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 0 nfev 16 f 22.9223 0.76 s ABNORMAL: 
+          run nit 19 nfev 44 f 23.0036 2.66 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 21 nfev 47 f 23.0036 2.75 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 16 nfev 40 f 23.0038 2.17 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 1 nfev 6 f 23.0036 0.21 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 1 nfev 6 f 23.0036 0.21 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+    took 3.98 s, best 22.9223, evaluations 223, ends 6
+        run nit 0 nfev 16 f 22.9223 0.28 s ABNORMAL: 
+        run nit 0 nfev 16 f 22.9223 0.00 s ABNORMAL: 
+        run nit 19 nfev 44 f 23.0036 0.92 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+        run nit 1 nfev 6 f 23.0036 0.11 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+  took 5.38 s, best 22.9223, evaluations 60, ends 2
+  multi-start of 1 by _descend in _relaxed_plans:318 < _served_arm:2052 < _shipped_arm:2064 < _solve:4802
+    multi-start of 1 by _with_group_continuation in _with_group_continuation:1769 < _relaxed_plans:318 < _served_arm:2052 < _shipped_arm:2064 < _solve:4802
+          run nit 3 nfev 64 f 6400.1187 1.37 s ABNORMAL: 
+          run nit 0 nfev 21 f 6383.1107 0.37 s ABNORMAL: 
+    took 1.77 s, best 6383.3488, evaluations 64, ends 1
+        run nit 3 nfev 68 f 7381.5388 1.44 s ABNORMAL: 
+        run nit 0 nfev 21 f 7381.5224 0.35 s ABNORMAL: 
+        run nit 0 nfev 21 f 7382.1469 0.32 s ABNORMAL: 
+        run nit 0 nfev 21 f 7382.1469 0.00 s ABNORMAL: 
+  took 3.96 s, best 7381.6208, evaluations 89, ends 2
+  multi-start of 2 by _descend in _relaxed_plans:318 < _shipped_arm:2062 < _solve:4802 < _repair_throttled_buffer_caps:5335
+    multi-start of 2 by _with_group_continuation in _with_group_continuation:1769 < _relaxed_plans:318 < _shipped_arm:2062 < _solve:4802 < _repair_throttled_buffer_caps:5335
+          run nit 2 nfev 3 f 24641.5218 0.06 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 1 nfev 39 f 24641.2151 0.57 s ABNORMAL: 
+          run nit 2 nfev 3 f 24641.5218 0.05 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 1 nfev 39 f 24641.2151 0.69 s ABNORMAL: 
+          run nit 5 nfev 46 f 24639.1456 1.03 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 0 nfev 21 f 24641.2592 0.47 s ABNORMAL: 
+    took 2.98 s, best 6311.6774, evaluations 52, ends 2
+        run nit 2 nfev 3 f 25640.4676 0.07 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+        run nit 1 nfev 38 f 25640.1687 0.84 s ABNORMAL: 
+        run nit 2 nfev 3 f 25640.4676 0.07 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+        run nit 1 nfev 38 f 25640.1687 0.56 s ABNORMAL: 
+        run nit 0 nfev 21 f 25638.0914 0.34 s ABNORMAL: 
+        run nit 0 nfev 21 f 25638.0914 0.00 s ABNORMAL: 
+  took 4.97 s, best 7310.6233, evaluations 27, ends 2
+  multi-start of 1 by _descend in _relaxed_plans:318 < _shipped_arm:2062 < _solve:4802 < _repair_throttled_buffer_caps:5335
+    multi-start of 1 by _with_group_continuation in _with_group_continuation:1769 < _relaxed_plans:318 < _shipped_arm:2062 < _solve:4802 < _repair_throttled_buffer_caps:5335
+          run nit 0 nfev 21 f 24638.9806 0.34 s ABNORMAL: 
+          run nit 0 nfev 21 f 24638.9806 0.00 s ABNORMAL: 
+          run nit 0 nfev 21 f 24638.9806 0.35 s ABNORMAL: 
+          run nit 0 nfev 21 f 24638.9806 0.00 s ABNORMAL: 
+    took 0.70 s, best 6311.5128, evaluations 42, ends 1
+        run nit 0 nfev 21 f 25639.9536 0.33 s ABNORMAL: 
+        run nit 0 nfev 21 f 25639.9536 0.00 s ABNORMAL: 
+        run nit 0 nfev 21 f 25639.9536 0.42 s ABNORMAL: 
+        run nit 0 nfev 21 f 25639.9536 0.00 s ABNORMAL: 
+        run nit 0 nfev 21 f 25639.9536 0.00 s ABNORMAL: 
+        run nit 0 nfev 21 f 25639.9536 0.00 s ABNORMAL: 
+  took 1.47 s, best 7310.4586, evaluations 63, ends 1
+  multi-start of 2 by _descend in _relaxed_plans:318 < _served_arm:2052 < _shipped_arm:2062 < _solve:4802 < _repair_throttled_buffer_caps:5335
+    multi-start of 2 by _with_group_continuation in _with_group_continuation:1769 < _relaxed_plans:318 < _served_arm:2052 < _shipped_arm:2062 < _solve:4802 < _repair_throttled_buffer_caps:5335
+          run nit 2 nfev 3 f 24641.5218 0.04 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 1 nfev 39 f 24641.2151 0.57 s ABNORMAL: 
+          run nit 2 nfev 3 f 24641.5218 0.05 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 1 nfev 39 f 24641.2151 0.61 s ABNORMAL: 
+          run nit 5 nfev 43 f 24638.8565 0.70 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 0 nfev 21 f 24638.8564 0.34 s ABNORMAL: 
+    took 2.38 s, best 6311.3883, evaluations 49, ends 2
+        run nit 2 nfev 3 f 25640.4676 0.00 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+        run nit 1 nfev 38 f 25640.1687 0.00 s ABNORMAL: 
+        run nit 2 nfev 3 f 25640.4676 0.00 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+        run nit 1 nfev 38 f 25640.1687 0.00 s ABNORMAL: 
+        run nit 0 nfev 21 f 25637.8023 0.53 s ABNORMAL: 
+        run nit 0 nfev 21 f 25637.8023 0.00 s ABNORMAL: 
+  took 3.03 s, best 7310.3341, evaluations 27, ends 2
+  multi-start of 2 by _descend in _relaxed_plans:318 < _served_arm:2052 < _shipped_arm:2062 < _solve:4802 < _repair_throttled_buffer_caps:5335
+    multi-start of 2 by _with_group_continuation in _with_group_continuation:1769 < _relaxed_plans:318 < _served_arm:2052 < _shipped_arm:2062 < _solve:4802 < _repair_throttled_buffer_caps:5335
+          run nit 2 nfev 3 f 35258.0466 0.08 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 0 nfev 21 f 35258.0242 0.51 s ABNORMAL: 
+          run nit 2 nfev 3 f 35258.0466 0.05 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 0 nfev 21 f 35258.0242 0.31 s ABNORMAL: 
+          run nit 4 nfev 55 f 46672.4855 0.81 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 0 nfev 21 f 46672.4853 0.31 s ABNORMAL: 
+    took 2.15 s, best 6310.9893, evaluations 61, ends 2
+        run nit 2 nfev 3 f 36256.9924 0.05 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+        run nit 0 nfev 21 f 36256.9811 0.34 s ABNORMAL: 
+        run nit 2 nfev 3 f 36256.9924 0.04 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+        run nit 0 nfev 21 f 36256.9811 0.31 s ABNORMAL: 
+        run nit 0 nfev 21 f 47671.4311 0.41 s ABNORMAL: 
+        run nit 0 nfev 21 f 47671.4311 0.00 s ABNORMAL: 
+  took 3.36 s, best 7309.9352, evaluations 27, ends 2
+  multi-start of 1 by _descend in _relaxed_plans:318 < _served_arm:2052 < _shipped_arm:2062 < _solve:4802 < _repair_throttled_buffer_caps:5335
+    multi-start of 1 by _with_group_continuation in _with_group_continuation:1769 < _relaxed_plans:318 < _served_arm:2052 < _shipped_arm:2062 < _solve:4802 < _repair_throttled_buffer_caps:5335
+          run nit 1 nfev 15 f 53187.8042 0.21 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 3 nfev 26 f 35255.6330 0.47 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 1 nfev 15 f 53187.8042 0.21 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 3 nfev 26 f 35255.6330 0.50 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+    took 1.45 s, best 6310.8522, evaluations 30, ends 1
+        run nit 3 nfev 43 f 36254.5655 0.77 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+        run nit 0 nfev 21 f 36254.5649 0.31 s ABNORMAL: 
+        run nit 3 nfev 43 f 36254.5655 0.94 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+        run nit 0 nfev 21 f 36254.5649 0.59 s ABNORMAL: 
+        run nit 1 nfev 15 f 54186.7501 0.23 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+        run nit 3 nfev 26 f 36254.5789 0.36 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+  took 4.73 s, best 7309.7980, evaluations 101, ends 2
+  multi-start of 7 by _descend in _relaxed_plans:318 < _lowest_arm:2034 < _shipped_arm:2063 < _solve:4802 < _repair_throttled_buffer_caps:5335
+    multi-start of 7 by _with_group_continuation in _with_group_continuation:1769 < _relaxed_plans:318 < _lowest_arm:2034 < _shipped_arm:2063 < _solve:4802 < _repair_throttled_buffer_caps:5335
+          run nit 8 nfev 21 f 23.1169 0.32 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 1 nfev 8 f 23.1169 0.12 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 3 nfev 4 f 23.1371 0.23 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 5 nfev 11 f 23.1194 0.60 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 6 nfev 24 f 23.1149 1.31 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 4 nfev 29 f 23.1226 1.50 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 1 nfev 5 f 23.1149 0.19 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 0 nfev 21 f 23.1194 1.07 s ABNORMAL: 
+          run nit 1 nfev 5 f 23.1226 0.22 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 7 nfev 36 f 23.1169 1.78 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 5 nfev 34 f 23.1230 1.78 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 3 nfev 19 f 23.1218 0.47 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 10 nfev 50 f 23.1119 2.08 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 0 nfev 21 f 23.1169 0.59 s ABNORMAL: 
+    took 2.99 s, best 23.1119, evaluations 159, ends 7
+        run nit 1 nfev 7 f 23.1119 0.10 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+        run nit 1 nfev 5 f 23.1119 0.06 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+        run nit 6 nfev 24 f 23.1148 0.34 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+        run nit 4 nfev 18 f 23.1131 0.34 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+  took 3.94 s, best 23.1119, evaluations 31, ends 2
+  multi-start of 1 by _descend in _relaxed_plans:318 < _served_arm:2052 < _shipped_arm:2064 < _solve:4802 < _repair_throttled_buffer_caps:5335
+    multi-start of 1 by _with_group_continuation in _with_group_continuation:1769 < _relaxed_plans:318 < _served_arm:2052 < _shipped_arm:2064 < _solve:4802 < _repair_throttled_buffer_caps:5335
+          run nit 2 nfev 3 f 24641.5202 0.07 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 1 nfev 39 f 24641.2173 0.81 s ABNORMAL: 
+          run nit 2 nfev 3 f 24641.5202 0.07 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 1 nfev 39 f 24641.2173 0.82 s ABNORMAL: 
+    took 1.84 s, best 6313.7493, evaluations 6, ends 1
+        run nit 2 nfev 3 f 25640.4661 0.07 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+        run nit 1 nfev 33 f 25640.1594 0.54 s ABNORMAL: 
+        run nit 2 nfev 3 f 25640.4661 0.05 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+        run nit 1 nfev 33 f 25640.1594 0.49 s ABNORMAL: 
+        run nit 0 nfev 21 f 25757.4717 0.49 s ABNORMAL: 
+        run nit 0 nfev 21 f 25757.4717 0.00 s ABNORMAL: 
+  took 3.58 s, best 7312.6951, evaluations 27, ends 2
+  multi-start of 1 by _descend in _relaxed_plans:318 < _served_arm:2052 < _shipped_arm:2064 < _solve:4802 < _repair_throttled_buffer_caps:5335
+    multi-start of 1 by _with_group_continuation in _with_group_continuation:1769 < _relaxed_plans:318 < _served_arm:2052 < _shipped_arm:2064 < _solve:4802 < _repair_throttled_buffer_caps:5335
+          run nit 2 nfev 3 f 24641.5202 0.06 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 1 nfev 39 f 24641.2173 0.80 s ABNORMAL: 
+          run nit 2 nfev 3 f 24641.5202 0.06 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 1 nfev 39 f 24641.2173 0.74 s ABNORMAL: 
+    took 1.74 s, best 6313.7493, evaluations 6, ends 1
+        run nit 2 nfev 3 f 25640.4661 0.00 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+        run nit 1 nfev 33 f 25640.1594 0.00 s ABNORMAL: 
+        run nit 2 nfev 3 f 25640.4661 0.00 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+        run nit 1 nfev 33 f 25640.1594 0.00 s ABNORMAL: 
+        run nit 0 nfev 21 f 25757.4717 0.00 s ABNORMAL: 
+        run nit 0 nfev 21 f 25757.4717 0.00 s ABNORMAL: 
+  took 1.84 s, best 7312.6951, evaluations 27, ends 2
+  multi-start of 1 by _descend in _relaxed_plans:318 < _served_arm:2052 < _shipped_arm:2064 < _solve:4802 < _repair_throttled_buffer_caps:5335
+    multi-start of 1 by _with_group_continuation in _with_group_continuation:1769 < _relaxed_plans:318 < _served_arm:2052 < _shipped_arm:2064 < _solve:4802 < _repair_throttled_buffer_caps:5335
+          run nit 5 nfev 28 f 35974.5837 0.56 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 0 nfev 21 f 35974.5836 0.46 s ABNORMAL: 
+          run nit 5 nfev 28 f 35974.5837 0.61 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 0 nfev 21 f 35974.5836 0.32 s ABNORMAL: 
+    took 1.98 s, best 6313.6628, evaluations 56, ends 1
+        run nit 5 nfev 12 f 36973.5501 0.25 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+        run nit 0 nfev 21 f 36973.5398 0.33 s ABNORMAL: 
+        run nit 5 nfev 12 f 36973.5501 0.19 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+        run nit 0 nfev 21 f 36973.5398 0.31 s ABNORMAL: 
+        run nit 0 nfev 21 f 36973.5295 0.32 s ABNORMAL: 
+        run nit 0 nfev 21 f 36973.5295 0.00 s ABNORMAL: 
+  took 3.45 s, best 7312.6087, evaluations 45, ends 2
+{'row': 'groups, shoulder, bath 0.1, behind it, limit 50', 'bypass': False, 'limited': False, 'cpu': 49.76, 'status': 'suboptimal (ABNORMAL: )', 'bill': 38.8334, 'missed': 0.039, 'over': [24.119, 13.341, 0.0], 'under': [0.0, 0.0, 0.0], 'store_max': 51.17, 'limit': 51.1764705882353, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': -0.004, 'cycle': 51.18, 'met': True}
+  multi-start of 7 by _descend in _relaxed_plans:318 < _lowest_arm:2034 < _shipped_arm:2063 < _solve:4802
+    multi-start of 7 by _with_group_continuation in _with_group_continuation:1769 < _relaxed_plans:318 < _lowest_arm:2034 < _shipped_arm:2063 < _solve:4802
+          run nit 12 nfev 52 f 21.4945 0.90 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 3 nfev 8 f 21.4944 0.11 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 7 nfev 24 f 21.5107 1.40 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 1 nfev 5 f 21.5107 0.24 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 5 nfev 45 f 21.2999 2.35 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 6 nfev 48 f 21.2999 2.53 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 11 nfev 53 f 21.4098 2.81 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 12 nfev 54 f 21.4098 2.87 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 0 nfev 17 f 21.2999 0.56 s ABNORMAL: 
+          run nit 0 nfev 17 f 21.2999 0.53 s ABNORMAL: 
+          run nit 14 nfev 70 f 21.3986 3.40 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 1 nfev 5 f 21.3986 0.15 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 0 nfev 21 f 21.4098 0.74 s ABNORMAL: 
+          run nit 0 nfev 21 f 21.4098 0.73 s ABNORMAL: 
+    took 4.75 s, best 21.2999, evaluations 346, ends 5
+        run nit 0 nfev 17 f 21.2999 0.20 s ABNORMAL: 
+        run nit 0 nfev 17 f 21.2999 0.00 s ABNORMAL: 
+        run nit 12 nfev 54 f 21.4098 0.82 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+        run nit 0 nfev 21 f 21.4098 0.32 s ABNORMAL: 
+  took 6.15 s, best 21.2999, evaluations 71, ends 2
+  multi-start of 9 by _descend in _relaxed_plans:318 < _lowest_arm:2034 < _shipped_arm:2063 < _solve:4802 < _repair_throttled_buffer_caps:5335
+    multi-start of 9 by _with_group_continuation in _with_group_continuation:1769 < _relaxed_plans:318 < _lowest_arm:2034 < _shipped_arm:2063 < _solve:4802 < _repair_throttled_buffer_caps:5335
+          run nit 0 nfev 1 f 21.7601 0.02 s CONVERGENCE: NORM OF PROJECTED GRADIENT 
+          run nit 0 nfev 1 f 21.7601 0.00 s CONVERGENCE: NORM OF PROJECTED GRADIENT 
+          run nit 2 nfev 3 f 21.7601 0.21 s CONVERGENCE: NORM OF PROJECTED GRADIENT 
+          run nit 0 nfev 1 f 21.7601 0.00 s CONVERGENCE: NORM OF PROJECTED GRADIENT 
+          run nit 6 nfev 15 f 21.5214 1.03 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 4 nfev 17 f 21.7601 1.26 s CONVERGENCE: NORM OF PROJECTED GRADIENT 
+          run nit 0 nfev 1 f 21.7601 0.00 s CONVERGENCE: NORM OF PROJECTED GRADIENT 
+          run nit 8 nfev 25 f 21.5169 1.73 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 8 nfev 25 f 21.5154 1.73 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 1 nfev 5 f 21.5169 0.22 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 1 nfev 6 f 21.5154 0.31 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 12 nfev 32 f 21.5127 2.15 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 0 nfev 21 f 21.5214 1.20 s ABNORMAL: 
+          run nit 11 nfev 41 f 21.5122 2.49 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 14 nfev 41 f 21.5099 2.50 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 1 nfev 6 f 21.5098 0.17 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+          run nit 0 nfev 21 f 21.5127 0.70 s ABNORMAL: 
+          run nit 2 nfev 15 f 21.5120 0.42 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+    took 3.18 s, best 21.5099, evaluations 200, ends 7
+        run nit 1 nfev 6 f 21.5098 0.09 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+        run nit 1 nfev 5 f 21.5098 0.06 s CONVERGENCE: RELATIVE REDUCTION OF F <= 
+        run nit 0 nfev 1 f 21.7601 0.02 s CONVERGENCE: NORM OF PROJECTED GRADIENT 
+        run nit 0 nfev 1 f 21.7601 0.00 s CONVERGENCE: NORM OF PROJECTED GRADIENT 
+  took 3.42 s, best 21.5098, evaluations 7, ends 2
+{'row': 'groups, shoulder, bath 0.1, behind it, limit 55', 'bypass': False, 'limited': False, 'cpu': 12.14, 'status': 'optimal', 'bill': 33.0421, 'missed': 0.0, 'over': [24.119, 13.341, 0.0], 'under': [0.0, 0.0, 0.0], 'store_max': 55.0, 'limit': 55.0, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': 0.0, 'cycle': 55.0, 'met': True}
