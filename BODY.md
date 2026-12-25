@@ -12,6 +12,8 @@ For a trimmed round it applies 0018's amendment (card E12-TRIM-COVERAGE, option 
 
 **What it does not see.** A `not_reached` item that names no file, or a bare name several files share, is never carried. If a seat narrows its own universe to the trim, the cells it dropped are not in the report; the line then says `fewer cells than the sweep's`. No round-12 report is on main yet, so round 12 reads `unread` and the carry is proven on planted reports and on the real tree's file set.
 
+**Main's own unrecorded row.** The review packet refuses this head for `inherited_excess_loc`, 810 against a budget of 811. An export of main alone (88b4b39842) prints the same refusal, and this branch's base does not hold the row, so it cannot record it without merging main. `handoff/gov-metrics` and `handoff/gov-merge-classes` both record it; once either is on main the refusal is gone. This diff touches no budget.
+
 Alternatives: parsing the summaries at read time was dropped, since 15 of the 48 summaries of the credited dimensions hold no table at all. Crediting by file alone, without the step, would credit cells the sweep left.
 
 No production file changes; every install behaves as on main.
@@ -20,7 +22,7 @@ No production file changes; every install behaves as on main.
 
 `c670e34a0278830c6de5d57fa1c1915388de4830`
 
-`PRE-PR: c670e34a0278830c6de5d57fa1c1915388de4830 000000000000000000 rc=0 elapsed=263s` (scoped: `PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1`; its log lists those steps as skipped)
+`PRE-PR: c670e34a0278830c6de5d57fa1c1915388de4830 000000000000000000 rc=0 elapsed=310s` (scoped: `PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1`; its log lists those steps as skipped)
 
 ## Mutation proof
 
