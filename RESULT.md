@@ -27,3 +27,4 @@ Rows (metric | tree | ablate | rc | wall | peak RSS | value, or the last line of
 - **family_splits** | tree=D | ablate=unset | rc=0 | wall=3s | peak_rss=318MB | {"_inlined_bases": 0, "family_splits": 0}
 - **family_splits** | tree=DC15 | ablate=C15 | rc=0 | wall=3s | peak_rss=318MB | {"_inlined_bases": 0, "family_splits": 0}
 - **public_unused** | tree=null | ablate=unset | rc=0 | wall=6s | peak_rss=318MB | {"_inlined_bases": 0, "public_unused": 0}
+- **public_unused** | tree=D | ablate=unset | rc=0 | wall=6s | peak_rss=329MB | {"_inlined_bases": 0, "public_unused": 0}
