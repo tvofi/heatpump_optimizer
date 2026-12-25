@@ -38,7 +38,7 @@ The alternatives that lost: writing only on the stop event (loses the race with 
 
 ## Head
 
-47bc2e5397c15e329c1bf9a85560ef00b7a8f849
+bede74527973905f337e3b1b151b7a13e46bf691
 
 ## Mutation proof
 
@@ -95,13 +95,13 @@ The red history was not read in this box; it is read once per head before the me
 - `tests/features_dhw.py`: `#4437 (combi store): away, a due legionella cycle still reaches the disinfection temperature`, the same numbers on both. The cheaper detector is that script; it exists.
 - `tests/harness_headers.py`: `duty_switch_seeded_descent.py: unexempted ['pin']`, a file this diff does not touch. The cheaper detector is that script; it exists.
 
-- `tests / mutation`: 914 added sites without a row and one stale row, all of them in batch D and the batches it holds; this group's 26 have theirs, see `## Unpinned sites`. The cheaper detector is `tools/pr/ci_predict.py --only mutation`; it exists.
+- `tests / mutation`: 914 added sites without a row, all of them in batch D and the batches it holds; this group's 26 have theirs, see `## Unpinned sites`. The cheaper detector is `tools/pr/ci_predict.py --only mutation`; it exists.
 - `budget-raise-gate`: the `spans` row of `tests/features_frozen_budgets.json` grows between main and batch D. This diff does not touch that file. The gate is red until the owner approves batch D's raise. The cheaper detector is `tools/policy/budget_raise_gate.py`; it exists.
 
 - `tests/features_plan.py`: `combi: the exchange's rounds build with a planner handed no runs to commit` and `combi: the exchange leaves its rounds when a round's plan repeats the one before`, both red on batch D's head too. The cheaper detector is that script; it exists.
 - `tests/entities.py`: two checks. `every getattr/hasattr probe names what production or upstream defines` names `optimizer.py:1730 nfev`, and `run.sh leases a FULL or stress run itself` reads `tests/run.sh`. This diff touches neither file; the script was not run again on batch D's head. The cheaper detector is that script; it exists.
 
-Green on this head, each run whole: `features_actuation`, `features_surface`, `features_inputs`, `features_cycle`, `ha_contract`, `finite_boundary`, `guard_pins`, `block_duty`, `env_drift`, `frontend`, `cycle_lane`, `class_ratchet`, `optimality`, `backtest`. Green on this diff before batch D's last solver merges, which touch none of its files: `features`, `features_model`, `golden`, `card`, `card_drift` and the shorter scripts of the scope.
+Green on 47bc2e5397, each run whole; the one commit since deletes that stale ledger row: `features_actuation`, `features_surface`, `features_inputs`, `features_cycle`, `ha_contract`, `finite_boundary`, `guard_pins`, `block_duty`, `env_drift`, `frontend`, `cycle_lane`, `class_ratchet`, `optimality`, `backtest`. Green on this diff before batch D's last solver merges, which touch none of its files: `features`, `features_model`, `golden`, `card`, `card_drift` and the shorter scripts of the scope.
 
 Not finished here: `tests/arch_score.py` and `tests/arch_score_head.py`. Not run here: `tests/stress.py`, which the required checks run, and `tests/card_browser.mjs`, as no card file changes.
 
@@ -114,7 +114,7 @@ Not run here: `tests/stress.py`, which the required checks run, and `tests/card_
 
 None of this group's. It adds 26 sites over batch D's d04e95af87, and each has its row in `tests/mutation_ledger`: 25 killed by `tests/features_actuation.py`, each measured with the ledger's own mutant and the whole script, and one triaged as equivalent, `off_restore.py:async_let_go GUARD_OFF d341190f`, the early return where nothing is owed. Four rows go, because their lines were rewritten.
 
-The other unpinned sites and the stale row `optimizer.py:_multi_start_minimize GUARD_OFF 8be52d9d#2`, which a comparison with main lists, are batch D's and the batches it holds.
+The other unpinned sites, which a comparison with main lists, are batch D's and the batches it holds. One stale row of batch D's goes here too, `optimizer.py:_multi_start_minimize GUARD_OFF 8be52d9d#2`: the function holds that line once now, and the handoff is refused while the row stands.
 
 ## Forward-carry
 
