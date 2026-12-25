@@ -39,3 +39,20 @@
 02:39:18 unchanged tests/block_duty.py: rc=0 failed=0 15s traced
 02:39:28 unchanged tests/validate.py: rc=0 failed=0 27s traced
 02:39:46 unchanged tests/guard_pins.py: rc=0 failed=0 18s traced
+02:40:04 unchanged tests/manual_plan.py: rc=0 failed=0 18s traced
+02:40:34 unchanged tests/features_inputs.py: rc=1 failed=1 71s -- combi recount (solve): the published fraction is heat_energy's rule over the space flux the last hot-water build was handed, the settled one, bitwise -- and that day's first round and its sign-flipped flux each give another fraction, so the pin tells them apart  [builds=115 published=0.5095538647619
+02:40:37 unchanged tests/features_actuation.py: rc=0 failed=0 79s traced
+02:40:38 unchanged tests/assistant.py: rc=0 failed=0 4s traced
+02:40:41 unchanged tests/debug_collect.py: rc=0 failed=0 3s traced
+02:40:41 unchanged tests/deployment_shape.py: rc=0 failed=0 4s traced
+02:40:42 unchanged tests/features_cycle.py: rc=0 failed=0 1s traced
+02:40:43 unchanged tests/plan_view.py: rc=0 failed=0 3s traced
+02:40:43 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
+02:40:44 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
+02:40:44 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
+02:41:12 unchanged tests/typing_ruler.py: rc=0 failed=0 28s traced
+02:41:26 unchanged tests/features_dhw.py: rc=0 failed=0 82s traced
+02:42:54 unchanged tests/features_model.py: rc=1 failed=1 201s -- D2-s2-04 null: with no outlet entered the tank passes 55 C, bit for bit the walk of one it never reaches
+02:42:57 harmless comment under tests/features_cycle.py: LIVES 1s
+02:42:57 crash only custom_components/heatpump_optimizer/zone_solver.py:121 GUARD_OFF under tests/features_cycle.py: TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'
+02:42:57 crash only custom_components/heatpump_optimizer/zone_solver.py:211 GUARD_OFF under tests/features_cycle.py: NameError: name 'gone' is not defined. Did you mean: 'Zone'?
