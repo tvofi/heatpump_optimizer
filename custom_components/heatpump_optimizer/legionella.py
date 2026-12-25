@@ -518,7 +518,7 @@ class LegionellaGuard:
         credited = self._credited(started)
         unvalved = self._params().combi_slab_unvalved
         cycle = cast(RunningCycle, self.cycle)
-        over = expired or cycle.given_up(unvalved, self._has_probe(), now)
+        over = expired or cycle.given_up(unvalved)
         if not (credited or over or why) and (commanded or (self._has_probe() and params.dhw_enabled)):
             await self._drive_switch(True)
             if opened:
@@ -690,7 +690,7 @@ class LegionellaGuard:
             and params.legionella_cycle_active
             and params.dhw_enabled
             and self._interrupted(started) is None
-            and not (self.cycle is not None and self.cycle.given_up(params.combi_slab_unvalved, True, dt_util.now()))
+            and not (self.cycle is not None and self.cycle.given_up(params.combi_slab_unvalved))
         )
 
     @property

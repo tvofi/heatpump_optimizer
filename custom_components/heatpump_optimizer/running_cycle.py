@@ -26,6 +26,8 @@ class RunningCycle:
         #: The newest new peak, and when it was made.
         self._mark: float | None = None
         self.peak_at = now
+        #: When the tank was last read.
+        self.read_at: datetime | None = None
         #: The configured programme switch read ON, and then OFF by itself.
         self.programme_was_on = programme_on
         self.programme_went_off = False
@@ -35,6 +37,7 @@ class RunningCycle:
         if tank_c is None:
             return
         tank_c = float(tank_c)
+        self.read_at = now
         self.peak = tank_c if self.peak is None else max(self.peak, tank_c)
         if self._mark is None or tank_c >= self._mark + STALL_RISE_K - 1e-9:
             self._mark = tank_c
@@ -49,9 +52,12 @@ class RunningCycle:
         """No new peak for ``STALL_MINUTES``."""
         return self.peak_at is not None and utc_elapsed_seconds(now, self.peak_at) >= STALL_MINUTES * 60.0
 
-    def given_up(self, unvalved: bool, probe: bool, now: datetime) -> bool:
-        """With the slab unvalved on the store a stalled cycle is over: more hours only heat the floor."""
-        return unvalved and probe and self.flat(now)
+    def given_up(self, unvalved: bool) -> bool:
+        """With the slab unvalved on the store a cycle whose readings stall is over: more hours only heat the floor.
+
+        Readings must show the stall; a silent probe says nothing of the store.
+        """
+        return unvalved and self.read_at is not None and self.flat(self.read_at)
 
     def cause(self, why: str | None, over: bool, now: datetime, unvalved: bool) -> str:
         """What ended an uncredited boost: the notice's text is chosen by it."""

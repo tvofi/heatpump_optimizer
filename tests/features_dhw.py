@@ -1818,7 +1818,7 @@ _r12_table("R12: the overdue count stands until the countdown has a start", _r12
 def _r12_cause(why, expired, went_off):
     cycle = _dh_leg_mod.RunningCycle(_R12_T0)
     cycle.programme_went_off = went_off
-    return cycle.cause(why, expired, _R12_T0)
+    return cycle.cause(why, expired, _R12_T0, False)
 
 
 _r12_table("R12: an interrupt names the close before the programme does, and an unexpired one is the plan moving on",
@@ -1889,6 +1889,22 @@ _r12_table(
     (("slab", 60), (False, None, False, "dhw_legionella_unreachable_slab", "1.5", None)),
     (("combi, other layout", 60), (True, "both", True, None, None, None)),
     (("layout, no combi", 60), (True, "both", True, None, None, None)),
+)
+
+
+def _r12_silent(*readings):
+    """(held, followed, notice) with the slab unvalved after ``(hour, reading)`` follows."""
+    rig = _r12_piped("slab", f"r12_silent_{readings}").start(50.0)
+    for hour, temp in readings:
+        rig.at(hour, temp)
+    return rig.guard.holding, rig.guard.boost_active, rig.notice()
+
+
+_r12_table(
+    "R12: unvalved, a silent probe shows no stall: the cycle holds to the bound",
+    _r12_silent,
+    (((1.5, None),), (True, True, None)),
+    (((0.5, 51.0), (2.0, None)), (True, True, None)),
 )
 
 
