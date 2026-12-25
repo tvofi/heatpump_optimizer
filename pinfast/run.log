@@ -57,3 +57,5 @@
 02:15:57 KILLED custom_components/heatpump_optimizer/coordinator.py:1289 GUARD_OFF by tests/features_model.py (131s): the learner folds and saves on the tenth sample; no thermometer in the zone answers False and notes nothing; a frozen input is noted and folds nothing; a sunlit
 02:16:30 KILLED custom_components/heatpump_optimizer/coordinator.py:1097 CMP_BOUND by tests/features_model.py (146s): ... a span of no length replays nothing; null control, a minute does
 02:18:14 KILLED custom_components/heatpump_optimizer/fabric_learning.py:96 CONST by tests/features_model.py (137s): two floors with a lower thermometer learn the ratio and the count they learned before the move
+02:18:19 unchanged tests/features_model.py: rc=0 failed=0 156s
+02:19:24 KILLED custom_components/heatpump_optimizer/fabric_learning.py:109 CMP_BOUND by tests/features_model.py (135s): a zone colder than predicted loses more than configured and a warmer one less, one sample each; a residual past 1 K or not a number teaches nothing
