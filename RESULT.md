@@ -7,7 +7,7 @@ state=partial
 written=15
 survivors=0
 
-18 site(s): 15 killed, 3 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 23 min on 4 workers.
+18 site(s): 15 killed, 3 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 27 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/away.py:407 RETURN_DEL -- killed by tests/features_actuation.py: a house without groups and one with three each have a floor for every heated zone, a standing loss and a cut-off threshold
 pinned   custom_components/heatpump_optimizer/coordinator.py:979 BOOLOP -- killed by tests/features_actuation.py: a valve takes a flow target, and its supply teaches the curve, from two zones on: two floors or two groups, not one group
@@ -29,5 +29,5 @@ OPEN custom_components/heatpump_optimizer/early_cutoff.py:328 CMP_BOUND -- table
 OPEN custom_components/heatpump_optimizer/early_cutoff.py:341 GUARD_OFF -- table's own verdict: killed by tests/features_actuation.py; crash: {'tests/features_actuation.py': "NameError: name 'room' is not defined", 'tests/features_surface.py': "NameError: name 'room' is not defined"}; time limit: none; cannot judge: none; not run: 28 
 UNCHANGED RUN RED tests/backtest.py: storage pays where the spread is wide, beyond any arm asymmetry  [typical +1.98 vs flat null +1.02 SEK/day at 750 L]
 
-still running: custom_components/heatpump_optimizer/early_cutoff.py:326 GUARD_OFF tests/features.py for 6 min; base tests/features.py for 6 min; null tests/features.py for 6 min; custom_components/heatpump_optimizer/early_cutoff.py:328 CMP_BOUND tests/features.py for 4 min
+still running: custom_components/heatpump_optimizer/early_cutoff.py:326 GUARD_OFF tests/features.py for 10 min; base tests/features.py for 10 min; null tests/features.py for 10 min; custom_components/heatpump_optimizer/early_cutoff.py:328 CMP_BOUND tests/features.py for 9 min
 VERDICT: INCOMPLETE
