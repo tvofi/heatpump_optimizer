@@ -181,3 +181,4 @@
 1798226291 CKPT selftest step ci-probe-instrument rc=0 snapshot 3d3eaf5bfe05
 1798226298 CKPT selftest step code-scanning-wait rc=0 snapshot 0295a82fff8c
 1798226327 HB waits for done-selftests
+1798226599 HB waits for done-selftests
