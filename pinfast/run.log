@@ -42,3 +42,5 @@
 02:10:48 KILLED custom_components/heatpump_optimizer/zone_learning.py:51 RETURN_DEL by tests/typing_ruler.py (36s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 02:11:56 unchanged tests/config_flow_steps.py: rc=0 failed=0 51s
 02:11:56 KILLED custom_components/heatpump_optimizer/const.py:1621 BOOLOP by tests/config_flow_steps.py (49s): a boolean or NaN step or base snaps nothing; null: text and numpy scalars never did, a number does
+02:12:34 unchanged tests/features_inputs.py: rc=0 failed=0 55s
+02:12:34 KILLED custom_components/heatpump_optimizer/external_heat.py:602 GUARD_OFF by tests/features_inputs.py (51s): external heat: a clock set back 60 minutes restarts the fade at full confidence, never above it, and it ends one window later (D1-s2-10); null: 0, half, 30 and 
