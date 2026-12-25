@@ -6,13 +6,15 @@
    "new": "if False:",
    "passed": [
     "tests/config_flow_steps.py",
+    "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/manual_plan.py"
    ],
    "crash": {
     "tests/features_inputs.py": "TypeError: 'NoneType' object is not subscriptable",
     "tests/features_surface.py": "TypeError: 'NoneType' object is not subscriptable",
-    "tests/features_plan.py": "TypeError: 'NoneType' object is not subscriptable"
+    "tests/features_plan.py": "TypeError: 'NoneType' object is not subscriptable",
+    "tests/features_dhw.py": "TypeError: 'NoneType' object is not subscriptable"
    },
    "timed_out": [],
    "cannot_judge": [
@@ -35,8 +37,6 @@
     "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_dhw.py",
     "tests/features_model.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",

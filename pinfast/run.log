@@ -73,3 +73,5 @@
 01:42:44 KILLED custom_components/heatpump_optimizer/ledger.py:1047 BOOLOP by tests/features_plan.py (737s): half covered by the sun, a kWh bought for its price keeps that reason whole; only a solar one is split
 01:42:44 crash only custom_components/heatpump_optimizer/pv.py:126 GUARD_OFF under tests/features_plan.py: TypeError: 'NoneType' object is not subscriptable
 01:42:44 KILLED custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND by tests/features_plan.py (744s): a surplus series ends with its last quarter: the step behind it has none
+01:44:20 harmless comment under tests/features_dhw.py: LIVES 7s
+01:44:20 crash only custom_components/heatpump_optimizer/pv.py:126 GUARD_OFF under tests/features_dhw.py: TypeError: 'NoneType' object is not subscriptable
