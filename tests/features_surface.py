@@ -13047,4 +13047,80 @@ R.check("the status sensor publishes no attributes before the first refresh; nul
         _sv_got[0] == {} and _sv_got[1].get("solve_time_ms") == 3 and _sv_got[1].get("control_connected") is False,
         f"{_sv_got}")
 
+R.section("#4929, #4930: the floor-return notice follows the loop's emitter and the loop's own readings")
+import asyncio as _fr_aio  # noqa: E402
+import math as _fr_math  # noqa: E402
+from types import SimpleNamespace as _fr_NS  # noqa: E402
+from heatpump_optimizer import slab_seed as _fr_seed  # noqa: E402
+
+
+class _FrNotices:
+    """What ``judge`` reported this cycle: a list of offending entities or None."""
+
+    def __init__(self):
+        self.seen = []
+
+    def report(self, hass, issue_id, offending, placeholders=None, translation_key=None):
+        self.seen.append(offending)
+
+
+def _fr_judge(value, limit=_fr_seed.SLAB_SEED_MAX_ABOVE_ROOM_K, dhw=False, defrost=None, stopped=False):
+    """(reading used, what was reported) for one cycle at a 21 C room."""
+    signals = _fr_NS(mode_observed=True, mode=_fr_NS(dhw=dhw, space_heat=not dhw), defrosting=defrost)
+    notices = _FrNotices()
+    reading = _fr_NS(ok=value is not None, value=value, entity_id="sensor.ret")
+    return _fr_seed.judge(notices, None, reading, 21.0, signals, stopped, limit), notices.seen
+
+
+def _fr_group(kind):
+    return _fr_NS(emitter_kind=kind)
+
+
+_fr_limit = _fr_seed.above_room_limit
+_fr_rad = _fr_limit({"lower_floor_emitter": "radiators"}, ())
+R.check("#4929: a radiator lower floor uses a 38 C return at a 21 C room and reports nothing wrong",
+        _fr_judge(38.0, _fr_rad) == (True, [None]), f"{_fr_judge(38.0, _fr_rad)}")
+_fr_floors = [_fr_limit(c, ()) for c in ({"lower_floor_emitter": "floor"}, {})]
+R.check("#4929 null: a floor answer and no answer keep 12 K, and a 38 C return is refused and named",
+        _fr_floors == [12.0, 12.0] and _fr_judge(38.0, _fr_floors[0]) == (False, ["sensor.ret"]),
+        f"{_fr_floors}")
+_fr_grouped = [_fr_limit({"lower_floor_emitter": answer}, tuple(map(_fr_group, kinds)))
+               for answer, kinds in (("radiators", ("direct", "slab")), ("floor", ("direct", "direct")))]
+R.check("#4929: zone groups state their own emitter: any slab keeps the floor limit, all radiators drop it",
+        _fr_grouped == [12.0, _fr_math.inf], f"{_fr_grouped}")
+_fr_aside = {name: [_fr_judge(v, **kw) for v in (48.0, 26.0)]
+             for name, kw in (("hot water", {"dhw": True}), ("defrost", {"defrost": True}),
+                              ("stopped pump", {"stopped": True}))}
+R.check("#4930: a reading set aside for hot water, a defrost or a stopped pump is not used and neither "
+        "raises nor clears the notice", all(got == [(False, []), (False, [])] for got in _fr_aside.values()),
+        f"{_fr_aside}")
+R.check("#4930 null: rooms heated, 48 C raises and 26 C clears; an unreadable sensor clears in any mode",
+        _fr_judge(48.0) == (False, ["sensor.ret"]) and _fr_judge(26.0) == (True, [None])
+        and _fr_judge(None, dhw=True) == (False, [None]),
+        f"{_fr_judge(48.0)} {_fr_judge(26.0)} {_fr_judge(None, dhw=True)}")
+
+
+
+def _fr_cycle(return_c, emitter, mode=None, rooms=21.0):
+    """One production state update: (slab after, floor-return issue raised)."""
+    data = {"indoor_temp_entity": "sensor.indoor", "floor_return_temp_entity": "sensor.ret",
+            "heat_pump_mode_entity": "select.mode", "lower_floor_emitter": emitter}
+    hass = FakeHass()
+    hass.bus.async_fire = lambda *_a, **_k: None
+    hass.states.set("sensor.indoor", FakeState(str(rooms), unit="\u00b0C"))
+    hass.states.set("sensor.ret", FakeState(str(return_c), unit="\u00b0C"))
+    hass.states.set("select.mode", FakeState(mode or "Heating"))
+    coord = Coord(hass, FakeEntry(data=data, entry_id=f"fr_{return_c}_{emitter}_{mode}"))
+    _fr_aio.run(coord._update_current_state())
+    raised = any(i[1] == _fr_seed.ISSUE_FLOOR_RETURN_IMPLAUSIBLE for i in getattr(hass, "issues", []))
+    return coord._current_state.slab_temperature, raised
+
+
+_fr_runs = {key: _fr_cycle(*key) for key in (
+    (38.0, "radiators"), (38.0, "floor"), (48.0, "floor", "DHW (Hot Water)"))}
+R.check("#4929, #4930 through the coordinator: a radiator answer seeds the slab from 38 C with no notice, "
+        "a floor answer refuses it and raises one, and a hot-water run at 48 C raises none",
+        _fr_runs[(38.0, "radiators")][0] > _fr_runs[(38.0, "floor")][0] + 10.0
+        and [_fr_runs[k][1] for k in _fr_runs] == [False, True, False], f"{_fr_runs}")
+
 sys.exit(R.close("FEATURE CHECKS (surface)"))
