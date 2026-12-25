@@ -4,3 +4,4 @@
 1798201703 CKPT real-HA check written; running it on v11.1.0 and the base snapshot 4378ff8373c4
 1798201726 HB waits for done-n1
 1798201891 HB waits for done-n2
+1798202049 CKPT check green on the base in real HA; v11.1.0 and two single-cause mutants running snapshot 1702e8e6d439
