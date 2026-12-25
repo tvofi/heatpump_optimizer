@@ -169,3 +169,4 @@
 1798226095 CKPT selftest step pin-rule rc=0 snapshot b6d84d24fbdf
 1798226102 CKPT selftest step github-rest-client rc=0 snapshot 083632dfcf48
 1798226110 CKPT selftest step ci-prelude rc=0 snapshot c09bd38ffb51
+1798226118 CKPT selftest step ci-shards rc=1 snapshot c6e3d14e8ba5
