@@ -1,0 +1,128 @@
+"""One running disinfection cycle, and what a close without credit amounts to.
+
+:class:`RunningCycle` holds what is known of the cycle being followed and
+changes only itself. :func:`judge` reads values and returns a :class:`Verdict`
+that the guard carries out.
+"""
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Any, NamedTuple
+
+from .drift import utc_elapsed_seconds
+
+#: A held cycle whose tank has made no new peak this long is stalled, minutes;
+#: a peak is new when it is this much above the last.
+STALL_MINUTES = 60
+STALL_RISE_K = 0.1
+
+
+class RunningCycle:
+    """A boost followed from its start: its peak and the programme switch."""
+
+    def __init__(self, started: datetime | None, now: datetime | None = None, programme_on: bool = False) -> None:
+        self.started = started
+        self.peak: float | None = None
+        #: The newest new peak, and when it was made.
+        self._mark: float | None = None
+        self.peak_at = now
+        #: The configured programme switch read ON, and then OFF by itself.
+        self.programme_was_on = programme_on
+        self.programme_went_off = False
+
+    def note_peak(self, tank_c: float | None, now: datetime) -> None:
+        """Keep the highest reading and when it last climbed."""
+        if tank_c is None:
+            return
+        tank_c = float(tank_c)
+        self.peak = tank_c if self.peak is None else max(self.peak, tank_c)
+        if self._mark is None or tank_c >= self._mark + STALL_RISE_K - 1e-9:
+            self._mark = tank_c
+            self.peak_at = now
+
+    def note_programme(self, observed: bool | None) -> None:
+        """The programme switch as read this cycle."""
+        self.programme_was_on = self.programme_was_on or observed is True
+        self.programme_went_off = self.programme_went_off or (self.programme_was_on and observed is False)
+
+    def flat(self, now: datetime) -> bool:
+        """No new peak for ``STALL_MINUTES``."""
+        return self.peak_at is not None and utc_elapsed_seconds(now, self.peak_at) >= STALL_MINUTES * 60.0
+
+    def cause(self, why: str | None, expired: bool, now: datetime) -> str:
+        """What ended an uncredited boost: the notice's text is chosen by it."""
+        if why is not None:
+            return "hand" if why == "hand" else "moved"
+        if self.programme_went_off:
+            return "programme_off"
+        if not expired:
+            return "moved"
+        return "stopped" if self.flat(now) else "bound"
+
+
+class Verdict(NamedTuple):
+    """What an uncredited close records and says."""
+
+    #: An attempt is stamped now.
+    stamp: bool = False
+    #: The tank's peak; ``set_peak`` records it as the attempt's.
+    peak: float | None = None
+    set_peak: bool = False
+    #: A person ended the cycle.
+    refused: bool = False
+    #: The held minutes are dropped.
+    drop_hold: bool = False
+    #: ``unverified``, or the cause of an unreachable notice.
+    notice: str | None = None
+    #: A warning's message and arguments.
+    log: tuple[Any, ...] = ()
+
+
+def judge(
+    *, peak: float | None, target: float, why: str | None, cause: str,
+    unhonoured: bool, probe: bool, pending: bool, attempt_peak: float | None,
+) -> Verdict:
+    """An uncredited boost: an attempt at most, never a completion.
+
+    ``pending`` is an attempt still inside its retry, whose peak is
+    ``attempt_peak``.
+    """
+    short = peak is not None and peak < target - 1.0
+    if why == "cut_off":
+        # No attempt: the cycle stays due and starts again after the cut-off.
+        notice = "moved" if short and probe and not unhonoured else None
+        return Verdict(peak=peak, notice=notice)
+    if why == "hand":
+        return Verdict(stamp=True, peak=peak, set_peak=True, refused=True)
+    if pending:
+        # Reopened inside its retry (the cycle step flaps between steps 0
+        # and 1): the same attempt, or a re-stamp per solve never expires.
+        if peak is None:
+            return Verdict()
+        return Verdict(peak=max(peak, attempt_peak or peak), set_peak=True)
+    if not probe:
+        # No way to verify, ever: an ATTEMPT, never a completion. It spaces
+        # ``hours_since`` exactly as a completion would.
+        return Verdict(stamp=True, set_peak=True, drop_hold=True, notice="unverified", log=(
+            "DHW anti-legionella cycle commanded but cannot be verified: "
+            "no tank temperature sensor is configured, so nothing confirms "
+            "the tank reached %.0f °C", target))
+    if peak is None:
+        # A silent probe: nothing claimed, the retry still spaced.
+        return Verdict(stamp=True, set_peak=True, log=(
+            "DHW anti-legionella cycle ran with no usable tank reading; "
+            "it cannot be confirmed and will be retried within a day",))
+    made = Verdict(stamp=True, peak=float(peak), set_peak=True)
+    if not short:
+        # At temperature but never credited (under free disinfection, a
+        # hold too short): retried, and no unreachable notice.
+        return made._replace(log=(
+            "DHW anti-legionella cycle reached %.1f °C but the completion "
+            "could not be confirmed; it will be retried within a day", peak))
+    if unhonoured:
+        return made._replace(log=(
+            "DHW anti-legionella cycle reached only %.1f °C with its "
+            "disinfection switch not on; retried within a day", peak))
+    return made._replace(notice=cause, log=(
+        "DHW anti-legionella cycle reached only %.1f °C against a "
+        "%.0f °C target; the completion was not confirmed", peak, target))

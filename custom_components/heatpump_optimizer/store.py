@@ -37,6 +37,7 @@ from datetime import date, datetime, timedelta, timezone, tzinfo
 from types import MappingProxyType
 from typing import Any, NamedTuple, TypeVar, cast
 
+from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
@@ -1402,3 +1403,15 @@ class LedgerStore(QuarantiningStore[_StorePayload]):
         if old_major_version == 1 and isinstance(old_data, dict):
             return migrate_ledger_v1(old_data)
         return await super()._async_migrate_func(old_major_version, old_minor_version, old_data)
+
+
+class EntryRecord:
+    """One entry's small record, ``<domain>_<entry>_<name>``; its owner builds the store per call.
+
+    Built per call, as ``save_held`` allows, so the owner holds no loaded store
+    and its read future: a coordinator copied with ``copy.deepcopy`` copies it as data.
+    """
+
+    def __init__(self, hass: HomeAssistant, entry_id: str, name: str) -> None:
+        self.hass, self.key = hass, f"{c.DOMAIN}_{entry_id}_{name}"
+        self.saved_at: datetime | None = None

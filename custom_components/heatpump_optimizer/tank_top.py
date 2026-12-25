@@ -75,6 +75,11 @@ class TopClimb:
         #: Where the running stretch began: its reading and its time.
         self._start: tuple[float, datetime] | None = None
 
+    def restore(self, rate: float | None) -> None:
+        """Take a stored rate; None keeps what is held."""
+        if rate is not None:
+            self.rate = float(rate)
+
     def observe(self, tank_c: float, target_c: float, now: datetime, charging: bool) -> bool:
         """Take one reading; True when it moved the learned rate."""
         if not charging or tank_c < target_c - TOP_BAND_K:

@@ -1021,7 +1021,9 @@ def _r12_interrupts():
     begun = _R12_T0 - timedelta(minutes=5)
 
     def why(action=None, pump=signals):
-        return _dh_leg_mod.cycle_interrupt(coord, begun, action or {}, pump)
+        return _dh_leg_mod.cycle_interrupt(
+            begun, coord._mode, coord.entry, _r12_boost.held_for(coord), action or {}, pump,
+            coord.effective_config.quiet_off_windows)
 
     out = {"none": why()}
     out["manual plan without hot water"] = why({"dhw_reason": "manual_plan", "dhw_power": 0.0})
@@ -1204,7 +1206,7 @@ def _r12_watch():
 
     async def run():
         lock = _asyncio.Lock()
-        _dh_leg_mod.watch_tank(rig.hass, FakeEntry(), rig.guard, lambda: lock, SimpleNamespace(async_request_refresh=refresh))
+        _dh_leg_mod.watch_tank(rig.hass, FakeEntry(), rig.guard, lambda: lock, refresh)
         await rig.guard.async_track_cycle(50.0)
         await ticks[0](None)
         rig.why = "cut_off"
