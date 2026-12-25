@@ -37,7 +37,6 @@ around sunrise and sunset is the difference between full sun and darkness.
 from __future__ import annotations
 
 import logging
-import math
 from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timedelta
