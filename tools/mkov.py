@@ -2,7 +2,7 @@ import json,os
 O=[]
 def o(part,key,v,g,why,ev,was=None,item=None): O.append(dict(part=part,key=key,v=v,g=g,why=why,ev=ev,was=was,item=item))
 # ---- a1
-o("a1","^M08$","REMOVE","G8","removes about 14 lines and one approximation; on 24 rows of six price draws neither arm is better: objective +0.06 % on the mean of rows, hot water 0.10 against 0.08 K h short. The reported gain of 89 % is one step 0.6 K short counted at the shortfall price","logs/m08_headroom.txt")
+o("a1","^M08$","REMOVE","G8","removes about 14 lines and one approximation; on 24 rows of six price draws neither arm is better: objective +0.05 % on the mean of rows, hot water 0.11 against 0.09 K h short. The reported gain of 89 % is one step 0.6 K short counted at the shortfall price","logs/m08_headroom.txt")
 o("a1","^M22$","REMOVE","G8","the limit never bound in 5664 draws; the walk keeps the law","a1 logs/coil-binds.log")
 o("a1","^M11$","MERGE","G8","one level for both, no test of the derate: 0 of 36 plans move","a1 logs/bench-gates.log")
 o("a1","^M05b$","REMOVE","G8","0 of 36 plans move with one round","a1 logs/bench-j012.log")

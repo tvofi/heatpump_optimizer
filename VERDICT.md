@@ -53,9 +53,9 @@ Both arms on one box with the null beside. The null (the same code again) gave t
 
 | item | in | out | verdict |
 |---|---|---|---|
-| **M08** headroom through the derate; 24 rows, 6 price draws | hot water short 0.10 K h a day, worst gap 0.85 K | 0.08 K h, 0.85 K; objective +0.06 % on the mean of rows, -0.33 to +0.73 % per row | REMOVE |
+| **M08** headroom through the derate; 24 rows, 6 price draws | hot water short 0.11 K h a day, worst gap 0.85 K | 0.09 K h, 0.85 K; objective +0.05 % on the mean of rows, -0.33 to +0.73 % per row | REMOVE |
 | M01 every descent end is a candidate; 35 rows, 6 draws | | +0.04 % on the mean, median 0 | REMOVE |
-| M03 descents with the ceiling lifted; 30 rows, 4 draws | | +0.02 %, best row under 1 % | REMOVE |
+| M03 descents with the ceiling lifted; 30 rows, 4 draws | | +0.01 %, best row under 1 % | REMOVE |
 | M31 tie blend in the score; 14 rows, 4 draws, exact bill | | median -0.05 %, rows -1.5 to +3.6 % | MERGE, see P10 |
 | M32 smooth descents; same rows | | up to +2.4 % on rows with a start price | the one that stays |
 | D1-389, 393 neighbour's reading gate | room error 0.83 K | 0.75 K; equal elsewhere | REMOVE |
