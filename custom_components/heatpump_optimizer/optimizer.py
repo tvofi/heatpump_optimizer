@@ -2061,7 +2061,7 @@ def _walked_breach(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, space: 
     """The priced hot-water shortfall under ``requirement`` of the tank walk ``space`` and ``dhw`` realize together."""
     p = opt.model.params
     space, dhw = _realize_joint(opt.config.clamp_planned_levels, space, dhw, p.min_electrical_power, p.max_electrical_power)
-    work.current().walked(h.n_steps)
+    work.current().walked(len(space))
     tank = opt.model.simulate_trajectory_with_dhw(
         initial_state=h.initial_state, space_power_schedule=space, dhw_power_schedule=dhw, dt_hours=h.dt,
         weather=WeatherSeries.from_horizon(h), step_hours=h.step_hours, dhw_draw_rates=draw_rates,

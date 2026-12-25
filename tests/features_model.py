@@ -7949,7 +7949,7 @@ for _name, _kept, _lifted, _fun in (("fun is another point's", True, 5.0, 4.0), 
         _r.append(len(rows))
         return np.full(len(rows), _v)
 
-    def _ds_run(obj: object, batch: object, x0: object, bounds: object, args: object, maxiter: object, memo: dict,
+    def _ds_run(obj: object, batch: object, x0: object, bounds: object, args: object, maxiter: object, memo: dict, _cap: object = None,
                 _k: bool = _kept, _v: float = _lifted, _f: float = _fun, _runs: list = _ds_runs, _free: object = _ds_free) -> object:
         _runs.append(("free" if batch is _free else "law", len(memo)))
         if _k:

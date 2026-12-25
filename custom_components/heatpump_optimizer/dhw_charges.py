@@ -582,8 +582,6 @@ def hold_to_the_hour(
     up what one lowest step at the missed hour puts back (:func:`_held`). Kept only where no step ends further under its
     need and the gaps together shrink, in a step ``may_charge`` allows on the new plan's own walk.
     """
-    if lowest_kw <= 0.0:
-        return plan
     short = np.maximum(need - np.asarray(walk(plan))[1:], 0.0)
     for hour in np.flatnonzero(short > SHORTFALL_K)[:_HELD_HOURS]:
         if plan[hour] > 0.0 or short[hour] <= SHORTFALL_K:

@@ -13180,12 +13180,26 @@ R.check(
     f"{_hh_got} {_hh_walk(_hh_got)}",
 )
 R.check(
-    "nothing moves where nothing is missed, where the missed step may not be charged, asked on the new plan's own walk, and where it has no lowest level",
-    _hh_run(need=np.full(8, 40.0)) is _HH_PLAN and _hh_run(lowest=0.0) is _HH_PLAN
+    "nothing moves where nothing is missed, and where the missed step may not be charged, asked on the new plan's own walk",
+    _hh_run(need=np.full(8, 40.0)) is _HH_PLAN
     and _hh_run(may=lambda plan, temps, hour: _hh_asked.append((plan[hour], temps[hour + 1], hour))) is _HH_PLAN
     and len(_hh_asked) == 1 and np.allclose(_hh_asked[0], (0.6, 55.0, 5), atol=1e-2),
     f"{_hh_asked}",
 )
+_hh_walks = []
+
+
+def _hh_counted(plan):
+    _hh_walks.append(np.array(plan))
+    return _hh_walk(plan)
+
+
+_hh_busy = np.r_[0.0, 0.0, 2.2, 0.0, 0.0, 0.2, 0.0, 0.0]
+R.check("an hour that already charges is left as it is, with no plan tried", _hh_hold(
+    _hh_busy, _hh_counted, _HH_NEED, _HH_TOP, 0.6, 0.15, lambda *_a: True) is _hh_busy and len(_hh_walks) == 1, f"{len(_hh_walks)}")
+_hh_low = _hh_hold(np.r_[0.0, 0.0, 0.3, np.zeros(5)], lambda p: _hh_walk(p) + 6.0, _HH_NEED, _HH_TOP, 0.6, 0.15, lambda *_a: True)
+R.check("a small charge before the hour is never made larger: the hour gets its lowest step beside it",
+        np.isclose(_hh_low[2], 0.3) and np.isclose(_hh_low[5], 0.6), f"{_hh_low}")
 _hh_steady = np.r_[np.full(2, 40.0), np.full(3, 54.0), 55.0, np.full(2, 40.0)]
 R.check("nothing moves where the smaller charge would leave another step shorter than before",
         _hh_run(need=_hh_steady) is _HH_PLAN, f"{_hh_run(need=_hh_steady)}")
