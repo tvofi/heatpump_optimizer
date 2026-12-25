@@ -9,7 +9,9 @@ plant below, and each row is judged by one number.
 THE PLANT is written here and calls nothing of the product's model: explicit Euler at
 20 s over each room's air, each slab, the buffer tank, the wood tank and the hot-water
 tank. The pump's COP is a Carnot fraction at the tank's temperature, not the product's
-curve. The valve is an outdoor-reset curve with feedback from the kitchen thermometer.
+curve. The valve is an outdoor-reset curve with feedback from the kitchen thermometer,
+held at the entry's own valve target, or at the top of the comfort band without one. A
+boiler in series lifts a flow short of that curve by itself; the plan does not steer it.
 Only the house's sizes (masses, losses, conductances) are read from the entry.
 Each arm runs two like days. The first settles the house on the plan's own rhythm and
 is not judged, so a plan is not paid for draining the state the run began with.
@@ -65,7 +67,7 @@ LOW_CEILING = os.environ.get("ZONE_PLAN_LOW_CEILING") == "1"
 WARM_REPLAN = round(6.0 / STEP_H)
 SUB = STEP_MIN * 3  # 20 s
 ROOMS = ["sensor.kitchen", "sensor.bedroom", "sensor.cellar"]
-FUEL_PRICE = 0.9
+FUEL_PRICE, BOILER_KW = 0.9, 6.0
 CELLAR_C = float(os.environ.get("ZONE_PLAN_CELLAR_C", "12"))
 
 HOUSES = {
@@ -102,7 +104,8 @@ def rows() -> dict[str, tuple[dict, tuple[str, str, str], str]]:
             for name in ("radiators", "floors"):
                 out[f"{house} / {plant} / {name}"] = (
                     {**h, **PLANTS[plant], c.CONF_DHW_ENABLED: False}, KINDS[name], "")
-        out[f"{house} / valve / hybrid source"] = ({**h, **_VALVE, c.CONF_DHW_ENABLED: False}, mixed, "hybrid")
+        out[f"{house} / valve / hybrid source"] = (
+            {**h, **_VALVE, c.CONF_MIXING_VALVE_TARGET: 21.0, c.CONF_DHW_ENABLED: False}, mixed, "hybrid")
         for plant in ("no valve", "valve"):
             out[f"{house} / {plant} / stove in the bedroom"] = (
                 {**h, **PLANTS[plant], c.CONF_DHW_ENABLED: False}, mixed, "stove")
@@ -163,9 +166,9 @@ class Plant:
         need = self.loss.sum() * (target - outdoor)
         return target + need / self.emit.sum() + 1.5 * self.slab_fed.any() + 4.0 * (target - self.air[0])
 
-    def step(self, space_kw: float, dhw_kw: float, source_kw: float, valve_c: float, stove_kw: float,
+    def step(self, space_kw: float, dhw_kw: float, boiler_kw: float, valve_c: float, stove_kw: float,
              outdoor: float, sun: float, price: float, hour: float) -> None:
-        """One step of the plan's powers."""
+        """One step of the plan's powers. A boiler of ``boiler_kw`` in series lifts a flow short of the curve to it."""
         p, dt = self.p, STEP_H / SUB
         gains = sun * p.window_area * p.solar_orientation_factor * p.solar_heat_gain_coefficient / 1000.0 + p.internal_gains
         draw = 1.1 if 6.5 <= hour < 7.5 or 19.0 <= hour < 20.0 else 0.05
@@ -183,6 +186,9 @@ class Plant:
                 mixed = min(supply, self.curve(outdoor, valve_c))
                 inlet = np.where(self.direct, self.tank, mixed)
             heat = np.maximum(0.0, self.emit * (inlet - node))
+            lift = np.maximum(0.0, self.emit * (self.curve(outdoor, valve_c) - node)) - heat if boiler_kw > 0.0 else 0.0 * heat
+            lift *= min(1.0, boiler_kw / max(float(lift.sum()), 1e-9))
+            self.fuel += FUEL_PRICE * float(lift.sum()) * dt
             loss = p.buffer_tank_heat_loss_coefficient * (self.tank - p.buffer_room_temp)
             drawn = heat.sum()
             if from_wood:
@@ -190,7 +196,7 @@ class Plant:
                 drawn = 0.0
             self.tank += dt * (made - drawn - loss) / self.c_tank
             self.fire -= dt * 0.002 * (self.fire - 15.0) / self.c_wood
-            given = heat + source_kw * self.emit / self.emit.sum()
+            given = heat + lift
             rise = self.h_slab * (self.slab - self.air)
             air_in = (np.where(self.slab_fed, rise, given) + self.part * gains - self.loss * (self.air - outdoor)
                       + self.between @ self.air - self.between.sum(axis=1) * self.air)
@@ -200,7 +206,6 @@ class Plant:
             if p.dhw_enabled:
                 self.hot += dt * (dhw_kw * self.cop(outdoor, self.hot) - draw - 0.002 * (self.hot - 20.0)) / self.c_dhw
         self.bill += price * (space_kw + dhw_kw) * STEP_H
-        self.fuel += FUEL_PRICE * source_kw * STEP_H
         if p.dhw_enabled and draw > 1.0 and self.hot < p.dhw_min_temp:
             self.missed_h += STEP_H
 
@@ -295,7 +300,7 @@ def run(config: dict, kinds: tuple[str, str, str], source: str, zones: bool, nul
             if source == "hybrid":
                 forecast = opt.replace(
                     inputs.forecast, source_cost=np.full(PLAN_STEPS, FUEL_PRICE),
-                    second_source=SecondSource(capacity_kw=np.full(PLAN_STEPS, 6.0), design_spread_k=5.0))
+                    second_source=SecondSource(capacity_kw=np.full(PLAN_STEPS, BOILER_KW), design_spread_k=5.0))
                 inputs = opt.replace(inputs, forecast=forecast)
             plan, at = solver.optimize(inputs=inputs), i
 
@@ -304,8 +309,8 @@ def run(config: dict, kinds: tuple[str, str, str], source: str, zones: bool, nul
             return default if series is None or len(series) <= i - at or series[i - at] is None else float(series[i - at])
 
         plant.step(
-            planned("power_schedule"), planned("dhw_power_schedule"), planned("source_kw_schedule"),
-            planned("valve_target_schedule", 21.0), float(stove[i]), float(out[i]), float(sun[i]), float(price[i]), float(clock[i % DAY_STEPS]))
+            planned("power_schedule"), planned("dhw_power_schedule"), BOILER_KW if source == "hybrid" else 0.0,
+            planned("valve_target_schedule", house.mixing_valve_target or house.comfort_ceiling), float(stove[i]), float(out[i]), float(sun[i]), float(price[i]), float(clock[i % DAY_STEPS]))
         air.append(plant.air.copy())
     return judge(plant, np.array(air).T, targets, low, high, float(out[:DAY_STEPS].mean()),
                  (out[:DAY_STEPS], price[:DAY_STEPS]),
