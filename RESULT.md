@@ -67,7 +67,7 @@ expected scripts:
 059-Show-the-detached-launcher-refusing-its-own-fixtures rc=0 seconds=0
 060-Show-the-delivery-row-writer-refusing-its-own-fixtures rc=0 seconds=0
 061-Show-the-failure-log-reader-refusing-its-own-fixtures rc=0 seconds=0
-062-Show-the-features-block-refusing-its-own-fixtures NOT RUN YET
+062-Show-the-features-block-refusing-its-own-fixtures rc=0 seconds=0
 063-Show-the-mutant-driver-killing-sparing-and-restoring-its-own-fixtures NOT RUN YET
 064-Show-the-handoff-push-refusing-its-own-fixtures NOT RUN YET
 065-Show-the-handover-prompt-refusing-its-own-fixtures NOT RUN YET
