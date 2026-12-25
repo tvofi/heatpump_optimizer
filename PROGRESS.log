@@ -4,3 +4,4 @@
 1798165526 CKPT part g started detached: HPO_FAST_SHARD=5/6 ./tests/run.sh snapshot f9cf9c6c5145
 1798166968 CKPT part g still running at 02:49, no FAIL so far snapshot 5de71fab7106
 1798167831 CKPT part g run DONE; extracting results snapshot 6ba922c95049
+1798167930 DONE part g published at ciproxy/batchc-2d960d09-p-g2 (cf195a8c), VERDICT: PASS, 7 FAIL negative-control lines published
