@@ -124,6 +124,11 @@
     "old": "    return offset_k if offset_k >= CHARGE_OFFSET_MIN_K else COUPLING_SPREAD_PRIOR_K",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/valve_store.py:nzone_valve_delivery CLAMP_DROP 2696adec": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    inlet = np.where(zones.bypasses_valve, T_buf[:, None], np.minimum(supply, flow_set)[:, None])",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`inlet = np.where(zones.bypasses_valve, T_buf[:, None], (supply)[:, None])`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=6."
+  },
   "custom_components/heatpump_optimizer/valve_store.py:valve_two_zone_delivery GUARD_OFF 4f3bbbac": {
     "killed_by": "tests/guard_pins.py",
     "old": "        elif delivered <= 0.0:",
