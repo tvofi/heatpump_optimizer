@@ -98,8 +98,8 @@ self-test update-pr rc=0 (0 s, logs/089.log)
 self-test selftest-scope rc=0 (15 s, logs/090.log)
 self-test selftest-scope-mutants rc=0 (42 s, logs/091.log)
 self-test unread rc=0 (0 s, logs/092.log)
-finite_boundary: NOT RUN to its end yet: running for 3 min, last line: ALL 164 FINITE BOUNDARY CHECKS PASSED
+finite_boundary rc=0 (187 s, logs/093.log)
 instrument self-tests rc=0 (86 of 86 steps)
 
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
-VERDICT: INCOMPLETE
+VERDICT: PART-PASS mtf-d6a13fef-r-fast, the plan lacks run.sh, policy_lint, no-copies, fold_ledger, @wave
