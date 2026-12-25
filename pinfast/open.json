@@ -4,7 +4,12 @@
    "site": "custom_components/heatpump_optimizer/dhw_charges.py:46 CONST",
    "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:<module> CONST acfb1836",
    "new": "CAP_REPAIR_WORK = 7.6",
-   "passed": [],
+   "passed": [
+    "tests/debug_collect.py",
+    "tests/features_dhw.py",
+    "tests/guard_pins.py",
+    "tests/manual_plan.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -22,7 +27,6 @@
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
-    "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
@@ -30,15 +34,12 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
-    "tests/guard_pins.py",
     "tests/harness_headers.py",
-    "tests/manual_plan.py",
     "tests/optimality.py",
     "tests/plan_view.py",
     "tests/solar_alignment.py",
@@ -53,7 +54,9 @@
    "site": "custom_components/heatpump_optimizer/dhw_charges.py:435 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:off_after_charges GUARD_OFF 3aea0e5b",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/features_dhw.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -79,7 +82,6 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
@@ -383,7 +385,9 @@
    "site": "custom_components/heatpump_optimizer/optimizer.py:2196 CMP_BOUND",
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_held_at_limit CMP_BOUND ceea17ba",
    "new": "dhw[k] = kept if kept > p.min_electrical_power else 0.0",
-   "passed": [],
+   "passed": [
+    "tests/features_dhw.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -409,7 +413,6 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
