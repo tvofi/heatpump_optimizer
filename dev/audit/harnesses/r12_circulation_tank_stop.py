@@ -1,7 +1,8 @@
 """The tank stop of the space pump (R12-OWNER-CIRCULATION-PLANNING), in a closed loop over the D12 rows it reaches.
 
-Every row whose install has a proven tank between the heat pump and the space
-pump (``pump_schedule.tank_between``) is played for a day: a solve every
+Every row whose install has a store behind a valve is played for a day; where
+``pump_schedule.tank_between`` or a thermometer the install lacks refuses the stop,
+``stop`` is ``today``. A play: a solve every
 STEP_H hours from the plant's own state, the pump minute by minute through the
 product's own ``space_pump_should_run`` and ``tank_stop``, in a plant that has no
 ThermalModel. One number judges a row: the bill, plus the comfort terms with
@@ -14,8 +15,8 @@ hot water, time under the minimum and the peak stand alone.
 
 ROWS is d12_no_worse/rows.json at 80b110546be2e613db59dfa0233fe80ed6cfb04c. Run it
 from the repository root, one process per K.
-Rules: ``today``; ``stop``, the product's, its plan told where the water stands; ``part1``,
-the same stop and a plan that is not told; ``null``, today on a price moved by a
+Rules: ``today``; ``stop``, the product's, its plan told where the water stands, and the
+pump standing only where that plan is the lower; ``part1``, the stop whatever the plan finds, and a plan that is not told; ``null``, today on a price moved by a
 millionth; planted, each worse somewhere: ``early`` (0.2 K under the top),
 ``first`` (back at the hour's target for the warmest zone, any hot tank ends
 it), ``off`` (stands all day). The plant's hot-water tank refills through the wood tank's
@@ -28,6 +29,7 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
 sys.path[:0] = ["tests", "tests/hastub", "custom_components"]; warnings.simplefilter("ignore")
 from datetime import datetime, timedelta
 import numpy as np
+from types import SimpleNamespace
 from profiles import solve_inputs, prices, weather
 from heatpump_optimizer import away, pump_schedule as PS, valve_store
 from heatpump_optimizer import optimizer as O, thermal_model as TM
@@ -40,12 +42,12 @@ O.HeatPumpOptimizer._comfort_terms_batch = noted
 MEMO = {}
 
 
-def solved(p, cfg, name, i, kw, flow_of=None):
+def solved(p, cfg, name, i, kw, planned=None):
     """One solve; the rules of a pair start from the same state, so the first is made once."""
-    key = (name, i, repr(kw["initial_state"]), repr(getattr(flow_of, "__self__", None)))
+    key = (name, i, repr(kw["initial_state"]), repr(planned))
     if key not in MEMO:
         if len(MEMO) > 60: MEMO.clear()
-        opt = O.HeatPumpOptimizer(TM.ThermalModel(p), cfg); r = opt.optimize(inputs=dataclasses.replace(solve_inputs(**kw), flow_of=flow_of)); MEMO[key] = (opt, r, SEEN[0])
+        opt = O.HeatPumpOptimizer(TM.ThermalModel(p), cfg); r = opt.optimize(inputs=dataclasses.replace(solve_inputs(**kw), planned_stop=planned)); MEMO[key] = (opt, r, SEEN[0])
     return MEMO[key]
 
 
@@ -123,15 +125,18 @@ def measured(s, out):
 
 class Stopper:
     """One rule's stop, on the product's ``tank_stop`` or a planted form of it."""
-    def __init__(s, rule): s.rule, s.stop, s.held, s.since = rule, PS.TankStop(), False, 99
+    def __init__(s, rule, p, c): s.rule, s.stop, s.held, s.since, s.p, s.c = rule, PS.TankStop(), False, 99, p, c; s.ours = PS.tank_between(p, c)
+    def fired(s, plant):
+        """The product's own reading of the store a fire warms: None where the install names no thermometer for it."""
+        return PS.fired_store_c(s.p, s.c, SimpleNamespace(live=lambda key: plant.S[-1][0] if s.c.get(key) else None), False)
     def told(s, p, plant):
-        """``SolveInputs.flow_of`` as the product hands it over: only its own rule tells the plan."""
-        if s.rule != "stop": return None
+        """``SolveInputs.planned_stop`` as the product hands it over: only its own rule tells the plan."""
+        if s.rule != "stop" or not s.ours or s.fired(plant) is None: return None
         zones = ("upper", "lower") if plant.two else ("room",)
         fired = PS.PlannedStop.fired_store(p) if plant.wood_on else None
-        return PS.PlannedStop(s.stop, zones, fired, -math.inf, plant.top_max).flow
-    def holds(s, plant, out, lo, hi, hour_goal, goal, now):
-        if s.rule in ("today", "null"): return False
+        return PS.PlannedStop(s.stop, zones, fired, -math.inf, plant.top_max)
+    def holds(s, plant, out, lo, hi, hour_goal, goal, now, pays):
+        if s.rule in ("today", "null") or s.rule == "stop" and not s.ours: return False
         if s.rule == "off": return out >= 0
         if s.rule == "first":
             s.since += 1; hot = max(x[0] for x in plant.S) > plant.top_max - 3; ends = out < 0 or min(plant.T) < lo + 0.3 or hot
@@ -139,7 +144,7 @@ class Stopper:
             if h != s.held and (s.since >= 30 or ends): s.held, s.since = h, 0
             return s.held
         house = PS.TankHouse(True, [(t, lo) for t in plant.T], hi - (0.2 if s.rule == "early" else 0.0), goal, out,
-                             plant.S[-1][0] if plant.wood_on else -math.inf, plant.top_max)
+                             s.fired(plant), plant.top_max, pays)
         s.stop = PS.tank_stop(house, s.stop, now); return s.stop.holds
 
 
@@ -151,7 +156,7 @@ def play(name, w, rule, four_way, real_em, seed, tank, extra=(), hours=24, step_
     full = rule; rule, _, v = rule.partition("@"); v = 7 if rule == "null" else int(v or 0)
     asked = px * (1 + 1e-6 * np.random.default_rng(v).uniform(-1, 1, size)) if v else px; name = (name, v, step_h)
     s = Plant(c, p, four_way, real_em, seed, tank, coil); held0 = s.held(); starts, still, trace, bill, hp, was = 0, 0.0, [], 0.0, 0, False
-    on, set_t, peak, under, cold, first, stopper, stand, longest = True, p.mixing_valve_target or p.comfort_ceiling, 0.0, 0.0, 0.0, None, Stopper(rule), 0, 0
+    on, set_t, peak, under, cold, first, stopper, stand, longest = True, p.mixing_valve_target or p.comfort_ceiling, 0.0, 0.0, 0.0, None, Stopper(rule, p, c), 0, 0
     for i in range(n):
         k = i % int(step_h / DT); now = START + timedelta(minutes=15 * i)
         if k == 0:
@@ -167,7 +172,7 @@ def play(name, w, rule, four_way, real_em, seed, tank, extra=(), hours=24, step_
         hp += int(q_el + q_d > .05 and not was); was = q_el + q_d > .05
         for m in range(15):
             a = PS.space_pump_should_run(plan_heat_now=bool(heats[k]), plan_heat_next=bool(heats[min(k + 1, 95)]), curve_driven=was or abs(curve[k]) > 0.01, rails=[(t, lo) for t in s.T], outdoor_temp=out)[0]
-            want = a and not stopper.holds(s, out, lo, hi, hour_goal, goal, now + timedelta(minutes=m))
+            want = a and not stopper.holds(s, out, lo, hi, hour_goal, goal, now + timedelta(minutes=m), rule != "stop" or r.pump_stands)
             starts += int(want and not on); on = want; stand = 0 if on else stand + 1; longest = max(longest, stand)
             s.step(on, q_el, q_d, out, float(wx[3][i]), i / 4 % 24 + m / 60, float(vt[k]) if vt is not None else set_t, 1 / 60); still += (not on) / 60
         bill += DT * (q_el + q_d) * px[i]; trace.append(list(s.T)); peak = max(peak, max(s.T) - hi); under += DT * (min(s.T) < lo - 0.05); cold += DT * max(0.0, lo - min(s.T))
@@ -181,25 +186,27 @@ def play(name, w, rule, four_way, real_em, seed, tank, extra=(), hours=24, step_
 
 
 def cases(rows, fire=False):
-    """Every row the stop reaches; ``fire``: the rows without a fire, given one into the buffer."""
+    """Every row with a store behind a valve, those the stop leaves as today among them; ``fire``: the rows without a fire, given one into the buffer."""
     for kind, name, w in rows:
         if not isinstance(w, dict): continue
         p = TM.ThermalParameters.from_config(w["config"])
-        if PS.tank_between(p, w["config"]) and not (fire and (p.wood_tank_configured or w["config"].get("wood_furnace_enabled"))): yield f"{kind} {name}", w
+        store = p.buffer_is_store and "buffer_tank_volume" in w["config"] and not p.combi_tank_active and not p.nzone_active
+        if store and not (fire and (p.wood_tank_configured or w["config"].get("wood_furnace_enabled"))): yield f"{kind} {name}", w
 
 
 def run(a):
     (k, n), rules = map(int, a.part.split("/")), a.rules.split(","); extra = [("ecl110_displace_min", a.dmin)] if a.dmin is not None else []
-    extra += [("wood_furnace_enabled", True)] if a.fire else []
+    extra += [("wood_furnace_enabled", True), ("buffer_tank_temp_entity", "sensor.b")] if a.fire else []
+    extra += [(k, v) for k, _, v in (x.partition("=") for x in a.set)]
     only = {tuple(x) for x in json.load(open(a.only))} if a.only else None
-    todo = [(q, row, w, tank, four) for q, (row, w) in enumerate(cases(json.load(open(a.rows)), a.fire)) if q % a.every == 0 and row.startswith(a.row)
+    todo = [(q, row, w, tank, four) for q, (row, w) in enumerate(cases(json.load(open(a.rows)), a.fire)) if q % a.every == 0 and row.startswith(a.row) and w["climate"].startswith(tuple(a.climate.split(",")))
             for tank in (float(t) for t in a.tanks.split(",")) for four in (False, True) if only is None or (row, tank, four) in only]
     with open(a.out, "w") as out:
         for q, row, w, tank, four in todo[k::n]:
             for rule in rules:
-                try: got = play(row, w, rule, four, (q + four) % 2 == 0 and not a.plan_emitters, 1 + four, tank, extra, a.hours, a.step, not a.no_exercise, not a.no_coil)
+                try: got = play(row, w, rule, four, (q + four) % 2 == 0 and not a.plan_emitters, a.seed or 1 + four, tank, extra, a.hours, a.step, not a.no_exercise, not a.no_coil)
                 except Exception as e: got = dict(rule=rule, four=four, tank=tank, error=f"{type(e).__name__}: {e}"[:200])
-                out.write(json.dumps(dict(row=row, climate=w["climate"], **got)) + "\n"); out.flush()
+                out.write(json.dumps(dict(row=row, climate=w["climate"], seed=a.seed, **got)) + "\n"); out.flush()
 
 
 def read(files):
@@ -208,7 +215,7 @@ def read(files):
         for l in open(f):
             d = json.loads(l)
             if "error" in d: errors.append(d); continue
-            rule, _, v = d["rule"].partition("@"); pairs[d["row"], d["tank"], d["four"], v][rule] = d
+            rule, _, v = d["rule"].partition("@"); pairs[d["row"], d["tank"], d["four"], v, d["seed"] or 0][rule] = d
     return pairs, errors
 
 
@@ -230,7 +237,7 @@ def judge(files):
         print(rule, "pairs", len(got), "rows", len({k[0] for k in got}), "acts", acts, dict(c), "largest rise", f"{max(g for _w, g, _h in got.values()):.3f}",
               "pump starts, most", max(pairs[k][rule]["starts"] for k in got), "heat pump starts more", sum(pairs[k][rule]["hp"] - pairs[k]["today"]["hp"] for k in got))
         for k, (w, g, hard) in sorted(got.items()):
-            if w == "worse" or hard: print(f"  {rule} {w} {hard or ''}: {k[0][:80]} tank {k[1]:.0f} {'4' if k[2] else '3'}-way @{k[3]}: {g:+.3f} on {pairs[k]['today']['number']:.3f}")
+            if w == "worse" or hard: print(f"  {rule} {w} {hard or ''}: {k[0][:80]} tank {k[1]:.0f} {'4' if k[2] else '3'}-way @{k[3]} seed {k[4]}: {g:+.3f} on {pairs[k]['today']['number']:.3f}")
 
 
 def listed(files):
@@ -242,7 +249,8 @@ if __name__ == "__main__":
     P = argparse.ArgumentParser(description="the tank stop over the D12 rows"); sub = P.add_subparsers(dest="do", required=True); q = sub.add_parser("play")
     for x in ("rows", "part", "out"): q.add_argument(x)
     q.add_argument("--rules", default="today,stop"); q.add_argument("--tanks", default="50,65"); q.add_argument("--every", type=int, default=1); q.add_argument("--row", default="")
+    q.add_argument("--climate", default="", help="prefixes, by comma"); q.add_argument("--set", action="append", default=[], help="KEY=VALUE, one more setting of the install")
     q.add_argument("--dmin", type=float); q.add_argument("--fire", action="store_true"); q.add_argument("--only"); q.add_argument("--hours", type=int, default=24)
-    q.add_argument("--step", type=float, default=STEP_H); q.add_argument("--no-exercise", action="store_true"); q.add_argument("--no-coil", action="store_true"); q.add_argument("--plan-emitters", action="store_true")
+    q.add_argument("--step", type=float, default=STEP_H); q.add_argument("--seed", type=int, help="the plant's draw; without it 1 behind the 3-way valve and 2 behind the 4-way"); q.add_argument("--no-exercise", action="store_true"); q.add_argument("--no-coil", action="store_true"); q.add_argument("--plan-emitters", action="store_true")
     for x in ("judge", "list"): sub.add_parser(x).add_argument("files", nargs="+")
     A = P.parse_args(); run(A) if A.do == "play" else judge(A.files) if A.do == "judge" else listed(A.files)

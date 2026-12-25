@@ -29,7 +29,7 @@ from __future__ import annotations
 
 import logging
 import math
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import TYPE_CHECKING, Any
@@ -167,7 +167,8 @@ def _house(config: EntryConfig, space: SpaceFacts) -> pump_schedule.TankHouse:
         rails=pump_schedule.floor_rails(params, pump_schedule.read_zones(space.state, health, listed, params.two_floors), floors, listed),
         top_c=top_c, target_c=max(target_c, rooms.highest_target_c(listed, top_c)),
         outdoor_c=health.live(CONF_OUTDOOR_TEMP_ENTITY) if config.outdoor_temp_entity else space.forecast_c,
-        fired_c=pump_schedule.fired_store_c(params, config, health, space.external_heat), ceiling_c=params.buffer_max_temp)
+        fired_c=pump_schedule.fired_store_c(params, config, health, space.external_heat), ceiling_c=params.buffer_max_temp,
+        pays=space.result is not None and space.result.pump_stands)
 
 
 async def async_drive_space(hass: HomeAssistant, entry: Any, config: Any, space: SpaceFacts) -> None:
@@ -184,8 +185,8 @@ async def async_drive_space(hass: HomeAssistant, entry: Any, config: Any, space:
     await command(hass, entry, config, SPACE, on, reason)
 
 
-def planned_flow_of(entry: Any, config: Any, space: SpaceFacts | None) -> Callable[[Any, Any], Any] | None:
-    """``SolveInputs.flow_of``: the tank stop as a plan made now meets it; None where the pump keeps
+def planned_stop_of(entry: Any, config: Any, space: SpaceFacts | None) -> pump_schedule.PlannedStop | None:
+    """``SolveInputs.planned_stop``: the tank stop as a plan made now meets it; None where the pump keeps
     today's answer, or (no ``space``) is not driven."""
     if not space or not pump_schedule.tank_between(space.params, config) or space.overridden:
         return None
@@ -199,7 +200,7 @@ def planned_flow_of(entry: Any, config: Any, space: SpaceFacts | None) -> Callab
     return pump_schedule.PlannedStop(
         was=_standing(entry).tank, zones=tuple(name for name, temp in zones if temp is not None),
         fired=pump_schedule.PlannedStop.fired_store(params) if house.fired_c > -math.inf else None,
-        asked_c=rooms.highest_target_c(space.listed, house.top_c), ceiling_c=house.ceiling_c).flow
+        asked_c=rooms.highest_target_c(space.listed, house.top_c), ceiling_c=house.ceiling_c)
 
 
 def _flow(hass: HomeAssistant, config: Any, params: Any, before: _Flow) -> _Flow:

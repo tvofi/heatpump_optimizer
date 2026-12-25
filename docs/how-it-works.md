@@ -725,11 +725,14 @@ Everything here is inert until configured or until evidence exists:
   entered buffer tank of 100 litres or more that does not also make the hot
   water, it also pauses while the rooms are warm, whatever is planned: from the
   top of the comfort band until any room is back at the day's highest target, so
-  the heat stays in the tank. It is forced on whenever any room is within 0.3 °C
+  the heat stays in the tank. The plan is made both ways, with that pause and
+  without it, and the pump pauses only where the plan with it comes out lower:
+  heat that saves no bought heat would only come out later, into a day as warm.
+  A wood tank in any layout but two tanks with a 4-way valve is not part of the
+  plan, so there the pump pauses in idle slots only. It is forced on whenever any room is within 0.3 °C
   of the floor the plan currently holds (your minimum, or a lower away or
   holiday setback while one applies), or it is freezing outside. While it stands
-  behind such a tank, the learners that read the rooms wait, and the plan is made
-  with the water still for the hours it expects the pump to stand.
+  behind such a tank, the learners that read the rooms wait.
 
 ### Sharing the compressor
 

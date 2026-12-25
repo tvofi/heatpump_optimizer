@@ -51,7 +51,7 @@ from datetime import date, datetime, timedelta
 from functools import partial
 from collections.abc import Mapping, Sequence
 from types import SimpleNamespace
-from typing import Any, Callable, Iterable, NamedTuple
+from typing import TYPE_CHECKING, Any, Callable, Iterable, NamedTuple
 
 import numpy as np
 from scipy.optimize import minimize
@@ -147,6 +147,9 @@ from .tariff import (
 from .dhw_schedule import weekdays_before_steps
 from . import duty_legs, heat_energy, plan_breach, runs
 from .lockstep import evaluations_in_order, ranked_starts, run_in_order
+
+if TYPE_CHECKING:
+    from .pump_schedule import PlannedStop
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -2788,6 +2791,7 @@ class OptimizationResult:
     # The walk's hot-water shortfall, money (``hot_water_breach_cost``): ranked beside
     # ``objective_value`` by ``_better_objective``, never in it; zero off a hot-water solve.
     dhw_breach_cost: float = 0.0
+    pump_stands: bool = False  # the space pump's tank stop is in this plan (``pump_schedule.PlannedStop.keeps``)
     # The space plan the ordinary arms shipped where ``_served_arm`` replaced it: the cap repair's start
     # (``dhw_charges.cap_round``). ``None`` where they made this plan.
     unpriced_space: np.ndarray | None = None
@@ -3387,8 +3391,7 @@ class SolveInputs:
     #: start, in the start term and in the published count alike.
     compressor_running: bool = False
     approach: runs.Approach | None = None  # a run's learned first steps, read as received draw
-    #: A solved plan's ``WeatherSeries.space_flow`` (``pump_schedule.PlannedStop.flow``), None where the pump never stands.
-    flow_of: Callable[[_Horizon, OptimizationResult], np.ndarray | None] | None = None
+    planned_stop: PlannedStop | None = None  # the space pump's tank stop; None where it never holds the pump
 
 
 def _horizon_weather(series: ForecastSeries, n_steps: int) -> WeatherSeries:
@@ -4743,8 +4746,7 @@ class HeatPumpOptimizer:
         )
         repair_caps = power_caps if throttling else None  # lowered in place by the cap repair
 
-        # Per-step valve target schedule, set by the hold-candidate pass below
-        # and read by every solve and re-simulation through the closure.
+        # Per step, set by the hold-candidate pass and the stand's below, read by every solve through the closure.
         valve_targets: np.ndarray | None = None
         space_flow: np.ndarray | None = None
 
@@ -4858,28 +4860,25 @@ class HeatPumpOptimizer:
                         abandon_forced_off("hot water", release_dhw, released_dhw, _SAFETY_REPAIR_ROUNDS)
                     result = _solve()
 
-        # Where the plan's own rooms make the space pump stand, the house is planned once more
-        # with the water still. A hand-pinned day keeps the plan its pins made.
-        if inputs.flow_of and space_pins is None and dhw_pins is None and (
-                space_flow := inputs.flow_of(horizon, result)) is not None:
-            weather = replace(weather, space_flow=space_flow)
-            result = _solve((np.asarray(result.power_schedule, dtype=float),))
+        # Where the plan's own rooms make the space pump stand, the house is planned once more with the
+        # water still, and one of the two ships (``pump_stands``). A hand-pinned day keeps the plan its pins made.
+        stop, left = inputs.planned_stop, _arm_state(self)
+        if stop and space_pins is None and dhw_pins is None and (space_flow := stop.flow(horizon, result)) is not None:
+            still = _solve((np.asarray(result.power_schedule, dtype=float),))
+            if stop.keeps(result, still, _better_objective):
+                result, weather = still, replace(weather, space_flow=space_flow)
+            else:
+                space_flow = None
+                _arm_state(self, left)
 
         # --- The hold candidate: can a commanded valve wait for the peak? ---
         #
-        # A fixed-curve valve starts feeding the house the moment the tank is
-        # warmer than the curve, so storage mostly shifts the hours right
-        # after charging (measured in v3.10.0 at roughly a fifth of the
-        # analytical value). A valve the optimizer can *command* does not have
-        # to: lower the curve to the comfort floor between charging and the
-        # price peak and the tank holds its heat for when it is worth most.
-        #
-        # The schedule is a derived candidate, not a rule: guessed from the solved plan's structure,
-        # re-solved in full, and adopted only if it ranks below the fixed target (``_better_objective``),
-        # which makes a heuristic safe here. At flat prices no candidate is proposed: the null control.
-        # Gated on smart_write with a write entity (nothing else can actuate it, #4586), on the tank being a real store, and away
-        # from manual pins: the pin-safety loop above has finished, and a hand-pinned day is not the day
-        # to get clever with the valve.
+        # A fixed-curve valve feeds the house as soon as the tank is warmer than the curve. A commanded one
+        # need not: at the comfort floor between charging and the price peak the tank keeps its heat for
+        # when it is worth most. The schedule is guessed from the solved plan's structure, re-solved in
+        # full, and adopted only if it ranks below the fixed target (``_better_objective``). At flat prices
+        # none is proposed: the null control. Gated on smart_write with a write entity (nothing else can
+        # actuate it, #4586), on the tank being a real store, and away from manual pins.
         if (
             self.model.params.mixing_valve_mode == mixing_valve.MODE_SMART_WRITE
             and self.model.params.valve_write_configured
@@ -4907,6 +4906,7 @@ class HeatPumpOptimizer:
                 prices, step_hours, valve_targets, _solve,
             )
 
+        result.pump_stands = space_flow is not None
         result.manual_pins_active = space_pins is not None or dhw_pins is not None
         result.manual_released_space = sorted(released_space)
         result.manual_released_dhw = sorted(released_dhw)

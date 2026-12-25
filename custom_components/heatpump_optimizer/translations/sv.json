@@ -1232,7 +1232,7 @@
               "space_circulation_pump_entity": "Brytare för värmesystemets cirkulationspump (valfritt)"
             },
             "data_description": {
-              "space_circulation_pump_entity": "En brytare som styr värmesystemets cirkulationspump. Den pausas i stunder som bevisligen är sysslolösa och varma. Bakom en shuntventil med en bufferttank på 100 liter eller mer, som inte också gör ditt varmvatten, pausas den även medan rummen är varma, också när värme är planerad: från toppen av ditt komfortspann tills något rum är tillbaka på dagens mål. Värmen stannar då i tanken. Den går alltid när det är minusgrader ute eller när något rum är nära sin komfortgräns. Med zongrupper pausas den bara i sysslolösa stunder. Använd ett relä som slår till igen efter ett strömavbrott."
+              "space_circulation_pump_entity": "En brytare som styr värmesystemets cirkulationspump. Den pausas i stunder som bevisligen är sysslolösa och varma. Bakom en shuntventil med en bufferttank på 100 liter eller mer, som inte också gör ditt varmvatten, pausas den även medan rummen är varma och planen blir bättre av det, också när värme är planerad: från toppen av ditt komfortspann tills något rum är tillbaka på dagens mål. Värmen stannar då i tanken. Den går alltid när det är minusgrader ute eller när något rum är nära sin komfortgräns. Med zongrupper, eller med en vedtank i någon annan uppställning än två tankar med 4-vägsventil, pausas den bara i sysslolösa stunder. Använd ett relä som slår till igen efter ett strömavbrott."
             }
           },
           "room_source": {
