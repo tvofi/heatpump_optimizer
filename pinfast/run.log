@@ -92,3 +92,5 @@
 01:43:17 crash only custom_components/heatpump_optimizer/coordinator.py:1097 GUARD_OFF under tests/features_model.py: NameError: name 'dt_h' is not defined
 01:43:17 KILLED custom_components/heatpump_optimizer/coordinator.py:7190 CMP_BOUND by tests/features_model.py (134s): the house learner takes a residual inside the shared 1 K gate and refuses one outside it on either side; the lower floor reads learned from its first sample on
 01:43:38 crash only custom_components/heatpump_optimizer/coordinator.py:1097 GUARD_OFF under tests/features_surface.py: NameError: name 'dt_h' is not defined
+01:43:48 crash only custom_components/heatpump_optimizer/dhw_charges.py:190 GUARD_OFF under tests/features_model.py: KeyError: b'\x80\x05\x95\xaf\x03\x00\x00\x00\x00\x00\x00(\x8c\x16numpy._core.multiarray\x94\x8c\x06scalar\x94\x93\x94\x8c\x05numpy\x94\x8c\x05dtype\x94\x93\x94\x8c\x02f8\x94\x89\x88\x87\x94R\x94(K\x03
+01:44:15 crash only custom_components/heatpump_optimizer/fabric_learning.py:344 GUARD_OFF under tests/features_model.py: NameError: name 'total' is not defined
