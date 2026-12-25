@@ -144,8 +144,8 @@ custom_components/heatpump_optimizer/
 ├── published_plan.py     # The solved half of the payload: the plan's horizon, slots and totals
 ├── plan_rows.py          # The horizon's steps as the row lists the plan sensors publish
 ├── plan_slots.py         # A channel's step schedule as the heating slots a plan publishes
-├── slot_drivers.py       # Why each step runs or idles: five signed driver weights,
-│                         #   and the current step's "why now" for the card
+├── slot_drivers.py       # What the plan would lose without the run going on: the
+│                         #   current step's "why now" for the card
 ├── dhw_planner.py        # The hot-water planner one solve builds: floors, LP, repairs
 ├── dhw_start.py          # The pump's hot-water start condition: which planned charges it starts
 ├── dhw_charges.py        # The plan committed as charges that run at the pump's floor or above

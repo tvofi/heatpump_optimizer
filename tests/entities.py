@@ -2537,8 +2537,7 @@ R.check(
 # R10-WHY-NOW-WIDGET: the space-plan sensor is the why-now carrier: it
 # publishes the payload's `why_now` as is, the DHW plan never does, and the
 # key is absent when the payload has none (the card's "no data").
-_WHY_NOW = {"t": "2026-02-01T05:00:00+00:00", "drivers": [
-    {"code": "price_rank", "direction": "run", "weight": 100.0}]}
+_WHY_NOW = {"t": "2026-02-01T05:00:00+00:00", "channels": [{"channel": "space", "reason": "cheap_price"}]}
 _why_data = {**_NO_DHW_DATA, "dhw_enabled": True, "space_plan": _LIVE_SPACE_PLAN,
              "dhw_plan": _LIVE_SPACE_PLAN, "why_now": _WHY_NOW}
 R.check(
@@ -19607,7 +19606,6 @@ R.check(
 # holiday night, 02:00-06:00 on 26 December.
 import numpy as _hs_np
 from heatpump_optimizer.optimizer import HeatPumpOptimizer as _HsOpt, OptimizationConfig as _HsCfg
-from heatpump_optimizer.slot_drivers import away_floor_drops as _hs_drops
 from heatpump_optimizer.thermal_model import ThermalModel as _HsModel, ThermalParameters as _HsParams
 from profiles import solve_inputs as _hs_inputs
 from unittest import mock as _hs_mock
@@ -19648,18 +19646,6 @@ R.check(
     "(R11-OWNER-COMFORT-HOLIDAY-BAND)",
     all(lo <= got <= hi for got, lo, hi in _hs_rows.values()),
     f"{ {k: v[0] for k, v in _hs_rows.items()} }",
-)
-# The why-now attribution names the floor the setback took off: 1.0 K at a
-# holiday 04:00 (19.0 everyday night floor less 18), 0 at a holiday noon
-# (19.5 both), none on a working day.
-_hs_drop = _hs_drops(
-    _hs_cfg(), _hs_np.array([4.0, 12.0]), [datetime(2026, 12, 25, 4, 0), datetime(2026, 12, 25, 12, 0)], None)
-R.check(
-    "away_floor_drops reads a holiday setback below the floor as 1.0 K at night and 0 by day, and None "
-    "with no holiday date (R11-OWNER-COMFORT-HOLIDAY-BAND)",
-    _hs_drop is not None and list(_hs_drop) == [1.0, 0.0]
-    and _hs_drops(_hs_cfg(False), _hs_np.array([4.0]), [datetime(2026, 12, 25, 4, 0)], None) is None,
-    f"{_hs_drop}",
 )
 # A holiday target above the floor leaves it: a 21 C holiday day at noon keeps
 # the 19.5 floor, never raises it to the target.
