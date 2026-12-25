@@ -32,3 +32,4 @@
 1798167991 CKPT published after edge.py rc=0 snapshot 4a0add87e672
 1798168224 HB alive
 1798168270 CKPT published after boost_drift_replay.py rc=0 snapshot 887315c46533
+1798168570 CKPT published after optimality.py rc=0 snapshot dfa823315a1f
