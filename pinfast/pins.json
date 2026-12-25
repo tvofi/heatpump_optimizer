@@ -164,6 +164,11 @@
     "old": "            if isinstance(entity_id, str) and value is not None:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=7."
   },
+  "custom_components/heatpump_optimizer/off_restore.py:_armed_of GUARD_OFF c6191cc3": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "        elif stored is None or finite_float(stored) is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`elif False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=9."
+  },
   "custom_components/heatpump_optimizer/off_restore.py:_armed_of GUARD_OFF d2cce420": {
     "killed_by": "tests/features_actuation.py",
     "old": "        if isinstance(stored, Mapping):",
@@ -173,6 +178,11 @@
     "killed_by": "tests/features_cycle.py",
     "old": "    if landed and restored is not None:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if landed or restored is not None:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=4."
+  },
+  "custom_components/heatpump_optimizer/off_restore.py:_restore_baseline GUARD_OFF c40c9780": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "    if landed and restored is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
   },
   "custom_components/heatpump_optimizer/published_plan.py:plan_horizon GUARD_OFF 73214d0d": {
     "killed_by": "tests/guard_pins.py",
