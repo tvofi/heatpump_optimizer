@@ -34,3 +34,4 @@
 1798193388 CKPT heartbeat: self-tests running snapshot 5af821d535d0
 1798193666 CKPT heartbeat: self-tests running snapshot d78c20aedd64
 1798193730 CKPT DONE: #4921 c93f434d checks published to ciproxy/4921-c93f434d-short, VERDICT: FAIL (closures_check, entities, st141) snapshot dfaadf5a721c
+1798193734 DONE finished
