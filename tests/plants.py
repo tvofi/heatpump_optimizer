@@ -380,6 +380,26 @@ def _r11ar_plan(duties, start=_R11AR_T0):
 _SA_T0 = datetime(2026, 1, 10, 6, 0, tzinfo=UTC)
 
 
+from homeassistant.util import dt as _sh_dt_util  # noqa: E402
+
+
+class _ShClock:
+    """``dt_util.now`` and ``utcnow`` at a minute of the day; the one patch."""
+
+    def __enter__(self):
+        self.real = _sh_dt_util.now, _sh_dt_util.utcnow
+        self.to(0)
+        return self
+
+    def to(self, minute):
+        self.at = _SA_T0 + timedelta(minutes=minute)
+        _sh_dt_util.now = lambda *a, **k: self.at
+        _sh_dt_util.utcnow = lambda: self.at
+
+    def __exit__(self, *_exc):
+        _sh_dt_util.now, _sh_dt_util.utcnow = self.real
+
+
 # Rule three: an ON that starts a run the plan ends within MIN_RUN is skipped,
 # except on a hot-water step whose tank is below its minimum or under a
 # disinfection hold (``supply_hold.tank_reason``, the early cut-off's own).

@@ -3366,7 +3366,7 @@ def _fh_freeze(power, out=-3.0, opened=0, later=None, mode="auto"):
         _fh.gate(_sa_pa.state_for(host), host.arbiter_inputs, False)
         host.inp = _fh_inp(out, power=power if later is None else later, mode=mode)
         _fh_dt.freeze(_SA_T0 + timedelta(minutes=max(opened, 10)))
-        return _fh_lf.departed(((_fh.FREEZE_FROST, _fh.departed(host)),), _SA_T0 + timedelta(minutes=opened))
+        return _fh_lf.departed(((_fh.FREEZE_FROST, _fh.departed(_sa_pa.state_for(host), host.arbiter_inputs)),), _SA_T0 + timedelta(minutes=opened))
     finally:
         _fh_dt.freeze(None)
 
@@ -3383,7 +3383,7 @@ def _fh_take_freeze(mode):
     """
     host = _FhHost(_fh_inp(-3.0, mode=mode))
     _fh.take_off(_sa_pa.state_for(host), host.inp)
-    return _fh_lf.departed(((_fh.FREEZE_FROST, _fh.departed(host)),), None)
+    return _fh_lf.departed(((_fh.FREEZE_FROST, _fh.departed(_sa_pa.state_for(host), host.arbiter_inputs)),), None)
 
 
 for _fh_name, _fh_got, _fh_want in (
@@ -3404,7 +3404,7 @@ for _fh_name, _fh_got, _fh_want in (
     ("a run still freezes a sample that opened with it, the meter idle since", _fh_freeze(1.5, opened=0, later=0.0), _fh.FREEZE_FROST),
     ("a sample opened after the run was last seen is not frozen", _fh_freeze(1.5, opened=30, later=0.0), None),
     ("a hold still running keeps a later sample frozen", _fh_freeze(1.5, opened=30), _fh.FREEZE_FROST),
-    ("no hold on, a host with no inputs builder is not frozen and is not read", _fh.departed(_FhBare()), None),
+    ("no hold on, a host with no inputs builder is not frozen and is not read", dict(_fh.departures(_FhBare()))[_fh.FREEZE_FROST], None),
     ("a held pump drawing exactly the meter's run threshold (ran_kw) runs and freezes the learners",
      _fh_freeze(_FH_RAN_KW), _fh.FREEZE_FROST),
     ("null control: a held pump drawing just under ran_kw does not", _fh_freeze(_FH_RAN_KW - 1e-6), None),
