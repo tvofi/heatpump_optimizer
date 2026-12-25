@@ -156,6 +156,7 @@
    "anchor": "custom_components/heatpump_optimizer/lockstep.py:_Lane.stop GUARD_OFF 51e4b225",
    "new": "if False:",
    "passed": [
+    "tests/backtest.py",
     "tests/block_duty.py",
     "tests/config_flow_steps.py",
     "tests/debug_collect.py",
@@ -179,7 +180,6 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
-    "tests/backtest.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
@@ -207,7 +207,8 @@
    "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.seed_from_plant BOOLOP e97d9aed",
    "new": "if plant.nzone_active or plant.several_zones:",
    "passed": [
-    "tests/features_actuation.py"
+    "tests/features_actuation.py",
+    "tests/finite_boundary.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -236,7 +237,6 @@
     "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
-    "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
@@ -550,15 +550,20 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:zone_table GUARD_OFF fad4ad42",
    "new": "if False:",
    "passed": [
+    "tests/backtest.py",
     "tests/block_duty.py",
     "tests/config_flow_steps.py",
     "tests/debug_collect.py",
+    "tests/edge.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
+    "tests/features_dhw.py",
     "tests/features_surface.py",
+    "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
-    "tests/plan_view.py"
+    "tests/plan_view.py",
+    "tests/validate.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -570,28 +575,23 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
-    "tests/backtest.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
     "tests/cycle_lane.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/optimality.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
     "tests/typing_ruler.py",
-    "tests/validate.py",
     "tests/wood_advisor.py"
    ]
   }
