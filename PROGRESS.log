@@ -2,3 +2,4 @@
 1798224237 HB alive
 1798224240 CKPT checked out 2ef664b1 detached, identity pinned, comms init snapshot 0e1bac04f887
 1798224278 HB waits for done-bld15desc
+1798224317 DONE bld15desc: descents rc 1 before solve, result pushed as VERDICT: FAIL
