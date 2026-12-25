@@ -1,3 +1,4 @@
 1798217538 INIT r12-ciproxy-d2-abl-bld5rows
 1798217668 CKPT fetched unshallow history and probe ref; checkout of head 2687ee22 running snapshot 08029c5efc74
 1798217692 HB alive
+1798217696 CKPT solve of 3 arms started detached (log in HOME/d2-bld5-run.log) snapshot 6b7299becf9c
