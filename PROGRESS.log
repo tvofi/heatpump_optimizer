@@ -3,3 +3,4 @@
 1798164391 HB alive
 1798164416 CKPT started backtest.py and features_plan.py detached snapshot a25164dfb6ac
 1798164696 CKPT waiting on backtest run snapshot 371ebde0aaa0
+1798164975 CKPT waiting on features_plan run snapshot c21d8444fc1e
