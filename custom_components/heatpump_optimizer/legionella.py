@@ -500,8 +500,8 @@ class LegionellaGuard:
         A boost opens on a commanded step. With a probe it then holds until the
         observer credits it, an interrupt ends it or the bound passes
         (``DHW_LEGIONELLA_BOOST_MAX_HOURS``), whether or not the plan still
-        commands it; with none it closes when the plan moves on. With the slab
-        unvalved on the store, a stall ends it too.
+        commands it; with none it closes when the plan moves on. A stall ends
+        it too.
         """
         params = self._params()
         if not params.legionella_cycle_active:
@@ -532,7 +532,7 @@ class LegionellaGuard:
         credited = self._credited(started)
         unvalved = self._params().combi_slab_unvalved
         cycle = cast(RunningCycle, self.cycle)
-        over = expired or cycle.given_up(unvalved)
+        over = expired or cycle.given_up()
         if not (credited or over or why) and (commanded or (self._has_probe() and params.dhw_enabled)):
             await self._drive_switch(True)
             if opened:
@@ -722,7 +722,7 @@ class LegionellaGuard:
             and params.legionella_cycle_active
             and params.dhw_enabled
             and self._interrupted(started) is None
-            and not (self.cycle is not None and self.cycle.given_up(params.combi_slab_unvalved))
+            and not (self.cycle is not None and self.cycle.given_up())
         )
 
     @property

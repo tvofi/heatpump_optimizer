@@ -2570,7 +2570,7 @@
     },
     "dhw_legionella_unreachable_stopped": {
       "title": "The heat pump stopped before the disinfection temperature",
-      "description": "The optimizer kept asking for hot water for {hours} hours, but the tank stopped warming at {reached} °C, short of {target} °C: the heat pump ended the charge by itself. No disinfection was confirmed. Check the pump's own highest hot water temperature. If the pump cannot go higher, its own disinfection program, an immersion heater for the last degrees, or a disinfection temperature it can reach are the ways forward. The cycle is tried again in about a day. This notice clears when a cycle is confirmed."
+      "description": "The optimizer kept asking for hot water for {hours} hours, but the tank stopped warming at {reached} °C, short of {target} °C, so the optimizer ended the cycle. No disinfection was confirmed. Check the pump's own highest hot water temperature. If the pump cannot go higher, its own disinfection program, an immersion heater for the last degrees, or a disinfection temperature it can reach are the ways forward. The cycle is tried again in about a day. This notice clears when a cycle is confirmed."
     },
     "dhw_legionella_unreachable_moved": {
       "title": "The disinfection cycle ended early",

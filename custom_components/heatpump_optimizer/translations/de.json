@@ -2570,7 +2570,7 @@
     },
     "dhw_legionella_unreachable_stopped": {
       "title": "Die Wärmepumpe hat vor der Desinfektionstemperatur aufgehört",
-      "description": "Der Optimierer hat {hours} Stunden lang Warmwasser angefordert, doch der Speicher erwärmte sich ab {reached} °C nicht weiter und blieb unter {target} °C: Die Wärmepumpe hat die Ladung selbst beendet. Es wurde keine Desinfektion bestätigt. Prüfe die höchste Warmwassertemperatur, die an der Pumpe selbst eingestellt ist. Kann die Pumpe nicht höher, bleiben ihr eigenes Desinfektionsprogramm, ein Heizstab für die letzten Grad oder eine Desinfektionstemperatur, die sie erreicht. Der Zyklus wird in etwa einem Tag erneut versucht. Dieser Hinweis verschwindet, sobald ein Zyklus bestätigt ist."
+      "description": "Der Optimierer hat {hours} Stunden lang Warmwasser angefordert, doch der Speicher erwärmte sich ab {reached} °C nicht weiter und blieb unter {target} °C, deshalb hat der Optimierer den Zyklus beendet. Es wurde keine Desinfektion bestätigt. Prüfe die höchste Warmwassertemperatur, die an der Pumpe selbst eingestellt ist. Kann die Pumpe nicht höher, bleiben ihr eigenes Desinfektionsprogramm, ein Heizstab für die letzten Grad oder eine Desinfektionstemperatur, die sie erreicht. Der Zyklus wird in etwa einem Tag erneut versucht. Dieser Hinweis verschwindet, sobald ein Zyklus bestätigt ist."
     },
     "dhw_legionella_unreachable_moved": {
       "title": "Der Desinfektionszyklus endete vorzeitig",

@@ -2570,7 +2570,7 @@
     },
     "dhw_legionella_unreachable_stopped": {
       "title": "Varmepumpen stoppede før desinfektionstemperaturen",
-      "description": "Optimeringen blev ved med at bede om varmt vand i {hours} timer, men tanken holdt op med at blive varmere ved {reached} °C, under {target} °C: varmepumpen afsluttede selv opvarmningen. Ingen desinfektion blev bekræftet. Tjek pumpens egen højeste varmtvandstemperatur. Hvis pumpen ikke kan mere, er dens eget desinfektionsprogram, en elpatron til de sidste grader eller en desinfektionstemperatur, den kan nå, mulighederne. Cyklussen forsøges igen om cirka et døgn. Meddelelsen forsvinder, når en cyklus er bekræftet."
+      "description": "Optimeringen blev ved med at bede om varmt vand i {hours} timer, men tanken holdt op med at blive varmere ved {reached} °C, under {target} °C, så optimeringen afsluttede cyklussen. Ingen desinfektion blev bekræftet. Tjek pumpens egen højeste varmtvandstemperatur. Hvis pumpen ikke kan mere, er dens eget desinfektionsprogram, en elpatron til de sidste grader eller en desinfektionstemperatur, den kan nå, mulighederne. Cyklussen forsøges igen om cirka et døgn. Meddelelsen forsvinder, når en cyklus er bekræftet."
     },
     "dhw_legionella_unreachable_moved": {
       "title": "Desinfektionscyklussen sluttede før tid",

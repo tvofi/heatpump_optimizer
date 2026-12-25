@@ -997,17 +997,17 @@ R.check(
 
 def _r12_causes():
     out = {}
-    rig = _R12Rig("r12_bound").start()
+    rig = _R12Rig("r12_bound").start(40.0)
     for h in range(1, 12):
-        rig.at(h - 0.0, 50.0 + h * 0.5)
-    rig.at(11.99, 56.0)
+        rig.at(h - 0.0, 40.0 + h * 1.2)
+    rig.at(11.99, 53.5)
     out["held to the bound"] = rig.guard.holding
     rig.at(12.01, 56.5)
     out["bound"] = (rig.notice(), rig.guard.attempt is not None)
     rig = _R12Rig("r12_stopped").start()
     rig.at(0.5, 55.0)
     rig.at(1.25, 55.0)
-    rig.at(2.0, 55.0)
+    rig.at(2.0)
     out["stalled duty"] = (rig.guard.stalled, rig.guard.cycle_duty)
     for h in range(3, 12):
         rig.at(float(h), 55.0)
@@ -1428,11 +1428,13 @@ def _r12_expired(second, hour, programme=False):
     if programme:
         rig.service.states[_DH_SWITCH] = "on"
         _asyncio.run(guard.async_observe(None, _DhReader(rig.service)))
-    rig.start()
+    # The tank climbs 1.2 K an hour up to 50 °C an hour before ``hour``, so no stall comes earlier.
+    before = [hour - k for k in range(12, 1, -1) if hour - k > 0]
+    rig.start(50.0 - 1.2 * (len(before) + 1))
     if programme:
         _asyncio.run(guard.async_observe(None, _DhReader(rig.service)))
-    for h in range(1, int(hour)):
-        rig.at(float(h), 50.0)
+    for k, h in enumerate(before):
+        rig.at(h, 50.0 - 1.2 * (len(before) - k))
     rig.at(hour - 1.0, 50.0)
     rig.at(hour, second)
     rig.at(DHW_LEGIONELLA_BOOST_MAX_HOURS, second)
@@ -1921,13 +1923,33 @@ def _r12_stall(plant, minutes):
 
 
 _r12_table(
-    "R12: with the slab unvalved on the store a cycle ends once stalled, credits nothing and says the piping; "
-    "elsewhere it holds as both",
+    "R12: on every store a cycle ends once stalled and credits nothing; unvalved, it says the piping",
     _r12_stall,
     (("slab", 59), (True, "dhw", True, None, None, None)),
     (("slab", 60), (False, None, False, "dhw_legionella_unreachable_slab", "1.5", None)),
-    (("combi, other layout", 60), (True, "both", True, None, None, None)),
-    (("layout, no combi", 60), (True, "both", True, None, None, None)),
+    (("combi, other layout", 59), (True, "dhw", True, None, None, None)),
+    (("combi, other layout", 60), (False, None, False, "dhw_legionella_unreachable_stopped", "1.5", None)),
+    (("layout, no combi", 60), (False, None, False, "dhw_legionella_unreachable_stopped", "1.5", None)),
+)
+
+
+def _r12_pause(minutes):
+    """(followed, notice) after a climb that pauses ``minutes`` for a defrost or a draw, then goes on."""
+    rig = _r12_piped("layout, no combi", f"r12_pause_{minutes}").start(40.0)
+    rig.at(0.5, 44.0)
+    for minute in range(10, minutes + 1, 5):
+        rig.at((30 + minute) / 60.0, 36.0)
+    rig.at((40 + minutes) / 60.0, 38.0)
+    return rig.guard.boost_active, rig.notice()
+
+
+_r12_table(
+    "R12: a pause shorter than the stall, a 8 K draw in it, does not end a climbing cycle; an hour without one does",
+    _r12_pause,
+    ((15,), (True, None)),
+    ((45,), (True, None)),
+    ((55,), (True, None)),
+    ((70,), (False, "dhw_legionella_unreachable_stopped")),
 )
 
 
@@ -2005,15 +2027,15 @@ _r12_table("R12: a whole-interval mark is read back only beside the attempt it s
 
 def _r12_late_bound():
     """The hours a timed-out notice names, the close coming well after the bound."""
-    rig = _r12_piped("layout, no combi", "r12_late_bound").start(50.0)
+    rig = _r12_piped("layout, no combi", "r12_late_bound").start(40.0)
     for hour in range(1, 12):
-        rig.at(hour - 0.1, 50.0 + hour * 0.5)
+        rig.at(hour - 0.1, 40.0 + hour * 1.2)
     rig.at(15.0, 56.5)
     return [i[2]["translation_placeholders"]["hours"] for i in rig.hass.issues
             if i[1] == "dhw_legionella_unreachable"]
 
 
-_r12_table("R12: only the piping notice counts the hours the cycle ran", _r12_late_bound, ((), ["12"]))
+_r12_table("R12: a timed-out notice names the bound, not the hours the cycle ran", _r12_late_bound, ((), ["12"]))
 
 
 def _r12_write_failed(failed, raised):

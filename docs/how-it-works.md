@@ -692,7 +692,7 @@ not move it. Turning the optimizer off or blocking hot water ends it at once,
 and so do a fault, an *Off* window and a pump mode without hot water. The tank
 is read every minute while the cycle is followed, so it is confirmed when it
 happens and not at the next plan. If the tank stops warming for an hour, the
-house gets heat beside it. A restart picks the running cycle up again.
+cycle ends, says so and stays due. A restart picks the running cycle up again.
 
 Pumps slow down near their top temperature, so the plan allows for a slower
 climb over the last 10 °C. The rate is learned from your tank; until then the

@@ -163,9 +163,9 @@ def unreachable(
     the tank is being disinfected weekly and it is not. Persistent, because
     the fact survives a restart in the store; not ``shown`` under ``off_step``.
     """
-    # The piping notice names how long this cycle ran, the bound one the bound.
+    # A stalled cycle's notice names how long this cycle ran, the bound one the bound.
     hours = DHW_LEGIONELLA_BOOST_MAX_HOURS
-    if cause == "slab" and started is not None:
+    if cause in ("slab", "stopped") and started is not None:
         hours = round(utc_elapsed_seconds(dt_util.now(), started) / 3600.0, 1)
     set_issue(
         hass,

@@ -2570,7 +2570,7 @@
     },
     "dhw_legionella_unreachable_stopped": {
       "title": "Lämpöpumppu pysähtyi ennen desinfiointilämpötilaa",
-      "description": "Optimoija pyysi lämmintä vettä {hours} tunnin ajan, mutta varaaja lakkasi lämpenemästä {reached} °C:ssa, alle {target} °C:n: lämpöpumppu lopetti latauksen itse. Desinfiointia ei vahvistettu. Tarkista pumpun oma käyttöveden enimmäislämpötila. Jos pumppu ei pysty korkeampaan, vaihtoehdot ovat sen oma desinfiointiohjelma, sähkövastus viimeisille asteille tai desinfiointilämpötila, jonka se saavuttaa. Kiertoa yritetään uudelleen noin vuorokauden kuluttua. Tämä ilmoitus poistuu, kun kierto on vahvistettu."
+      "description": "Optimoija pyysi lämmintä vettä {hours} tunnin ajan, mutta varaaja lakkasi lämpenemästä {reached} °C:ssa, alle {target} °C:n, joten optimoija lopetti kierron. Desinfiointia ei vahvistettu. Tarkista pumpun oma käyttöveden enimmäislämpötila. Jos pumppu ei pysty korkeampaan, vaihtoehdot ovat sen oma desinfiointiohjelma, sähkövastus viimeisille asteille tai desinfiointilämpötila, jonka se saavuttaa. Kiertoa yritetään uudelleen noin vuorokauden kuluttua. Tämä ilmoitus poistuu, kun kierto on vahvistettu."
     },
     "dhw_legionella_unreachable_moved": {
       "title": "Desinfiointikierto päättyi kesken",

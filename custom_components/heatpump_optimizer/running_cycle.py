@@ -11,9 +11,11 @@ from typing import Any, NamedTuple
 
 from .drift import utc_elapsed_seconds
 
-#: A held cycle whose tank has not climbed this long is stalled, minutes. A
-#: climb is more than one step of a sensor that shows whole degrees; at a slower
-#: pace the twelve hours of a cycle would add less than twelve degrees.
+#: A held cycle whose tank has not climbed this long is stalled and over,
+#: minutes. A climb is more than one step of a sensor that shows whole degrees; at
+#: a slower pace the twelve hours of a cycle would add less than twelve degrees,
+#: and a defrost or a draw, which a climbing store recovers from well within the
+#: hour, does not end it.
 STALL_MINUTES = 60
 CLIMB_K = 1.0
 
@@ -66,9 +68,9 @@ class RunningCycle:
         """The readings show the stall; a silent probe says nothing of the store."""
         return self.read_at is not None and self.flat(self.read_at)
 
-    def given_up(self, unvalved: bool) -> bool:
-        """With the slab unvalved on the store a stalled cycle is over: more hours only heat the floor."""
-        return unvalved and self.stalled()
+    def given_up(self) -> bool:
+        """A stalled cycle is over on every store: more hours add nothing to the tank."""
+        return self.stalled()
 
     def cause(self, why: str | None, over: bool, now: datetime, unvalved: bool) -> str | None:
         """What ended an uncredited boost: the notice's text is chosen by it; None when no reading tells."""
