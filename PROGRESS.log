@@ -2,3 +2,4 @@
 1798200230 HB alive
 1798200271 HB INIT base main 638ef80f. Question: which ref holds batch_tree_check.py (5ca0af74), whole.py and the join findings of batches B, C, D, D1, tools? 5ca0af74 does not resolve on origin
 1798200460 CKPT discovery: merge-tree replays the 29 member merges of B, C, D1, tools; still looking for batch_tree_check.py 5ca0af74 and whole.py snapshot 9be2e24c82cd
+1798200618 HB QUESTION open: batch_tree_check.py (5ca0af74) is on no origin ref (object absent, no tree of 11322 ref commits holds the name). Please push it and the tools batch's member table with verdicts to a ref and NOTE it here. Building on without it: its rules are re-stated only where no tracked tool owns them
