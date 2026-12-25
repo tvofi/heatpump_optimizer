@@ -39,6 +39,11 @@
     "old": "    if not np.any(share):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/slab_seed.py:_slab_circuit BOOLOP a85c2fc1": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    floors = params.two_zone_enabled and not params.nzone_active",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`floors = params.two_zone_enabled or not params.nzone_active`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
+  },
   "custom_components/heatpump_optimizer/valve_store.py:_stores_backing RETURN_DEL cacc0b72": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return scale, zero, wood_draw, q_wood_loss",
