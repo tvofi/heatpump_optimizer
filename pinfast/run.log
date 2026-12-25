@@ -58,3 +58,5 @@
 02:38:40 harmless comment under tests/guard_pins.py: LIVES 15s
 02:38:40 KILLED custom_components/heatpump_optimizer/lockstep.py:196 BOOLOP by tests/guard_pins.py (20s): R11-D3-PINS-solver the law holds from the first refused end on; R11-D3-PINS-solver 1e3d6835 GIL yield between starts
 02:38:40 KILLED custom_components/heatpump_optimizer/lockstep.py:213 BOOLOP by tests/guard_pins.py (20s): R11-D3-PINS-solver the law holds from the first refused end on; R11-D3-PINS-solver 92e6a72a all solves failed raises
+02:39:51 harmless comment under tests/manual_plan.py: LIVES 19s
+02:39:51 crash only custom_components/heatpump_optimizer/dhw_charges.py:361 RETURN_DEL under tests/manual_plan.py: TypeError: cannot unpack non-iterable NoneType object
