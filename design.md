@@ -1,6 +1,6 @@
 # design/r13-per-room: one zone per room, the umbrella
 
-Umbrella for R13-PER-ROOM-SOLVER-ALLOC, R13-PER-ROOM-ACTUATION-CLIMATE and R13-PER-ROOM-FLOW-CARD (ADR-R12-036, with 032 to 035). Read against batch D, 4a44a6f34277cbe03b5208247b718418bf136c6e. Built in round 13; this ref holds no production code. Parts: `part-1-solver.md`, `part-2-actuation.md`, `part-3-flow-card.md`; each has its own design review. This file wins where they differ. A name marked (new) does not exist yet.
+Umbrella for R13-PER-ROOM-SOLVER-ALLOC, R13-PER-ROOM-ACTUATION-CLIMATE and R13-PER-ROOM-FLOW-CARD (ADR-R12-036, with 032 to 035). Round 2, after the review at 24d935c53a84b8782ab964622c1fa1abd8b45612. Read against batch D, 4a44a6f34277cbe03b5208247b718418bf136c6e. Built in round 13; this ref holds no production code. Parts: `part-1-solver.md`, `part-2-actuation.md`, `part-3-flow-card.md`; each has its own design review. This file wins where they differ. A name marked (new) does not exist yet.
 
 ## Where the code stands
 
@@ -9,25 +9,28 @@ Umbrella for R13-PER-ROOM-SOLVER-ALLOC, R13-PER-ROOM-ACTUATION-CLIMATE and R13-P
 - `off_restore.py` restores one entity per consumer key; `register_release` serves a consumer with its own map. The adopt and hold rules in `pump_arbiter.py` are tied to the pump's slots.
 - **A trap in today's readers:** `rooms.py` `largest_shortfall` reads a thermostat's setpoint as what the person wants and lifts the comfort floor of that room's group by it. Once the integration writes that setpoint it would follow its own command.
 
-## What the spike shows (`spike.py`, `spike.txt`)
+## What the spike shows (`spike.py`; tables `main.txt`, `flow.txt`, `plants.txt`, `blocks.txt`, `loop.txt`)
 
-An own plant with four rooms on one circuit without a tank, no product import. J is the bill with end heat priced, plus comfort.
+An own plant with four rooms, no product import: without a tank, behind a throttling valve with a tank and a fixed curve, and the same with a target the plan writes. J is the bill with end heat priced by one yardstick, plus comfort. `rule` is what part 1 builds, not a yardstick solve.
 
-| house | today | every thermostat at its wanted temperature | planned ceilings |
-|---|---|---|---|
-| equal rooms | 62.0 | 72.0 | 62.0 (today's plan kept) |
-| sun in one room | 67.9 | 68.7 | 57.3 |
-| one room wanted at 17 | 100.2 | 66.3 | 55.2 |
-| one small emitter | 246.1 | 93.0 | 77.3 |
-| one leaky room | 377.7 | 279.7 | 230.2 |
+| house | no tank: today / wanted copied / rule | valve and tank: today / copied / rule |
+|---|---|---|
+| equal rooms | 62.0 / 76.2 / 62.0 (today's kept) | 59.7 / 72.4 / 59.7 (today's kept) |
+| sun in one room | 68.7 / 70.3 / 57.9 | 65.5 / 66.6 / 54.5 |
+| one room wanted at 17 | 102.6 / 67.1 / 58.8 | 96.5 / 65.2 / 56.6 |
+| one small emitter | 251.2 / 113.9 / 151.6 | 263.0 / 217.9 / 217.8 |
+| one leaky room | 378.6 / 291.1 / 248.3 | 355.7 / 287.4 / 242.9 |
+| two slabs, sun in one | 53.5 / 67.9 / 51.9 | 51.8 / 63.4 / 49.8 |
+| sun, a fire in the evening | 72.0 / 57.6 / 56.4 | 52.9 / 54.2 / 44.3 |
 
-Four things follow, and the contract rests on them.
-1. Rooms that are alike gain nothing. Controlling them can only cost.
-2. Writing the wanted temperature to each thermostat is worse than today in two of five houses: closing emitters raises the water temperature. So the command is planned, never copied from the wanted temperature.
-3. With 60 % of the emitters held open, the small-emitter house has no plan better than today's: minimum flow can take the whole gain. The plan must then be today's.
-4. In a plant 15 % leakier and lighter the leaky house's plan with 60 % open is worse than today (1003.96 against 1000.24), though the model said better. A gain in the model alone is not enough; the plan is judged in shifted models too.
+1. Rooms that are alike gain nothing, and the judge then keeps today's plan.
+2. Copying the wanted temperature to each thermostat is worse than today in three of seven houses without a tank and four with one. So the command is planned, never copied. In one house (small emitter, no tank) copying beats the rule: one descent stops short there. The rule is still far better than today.
+3. Behind a valve the gain is there too, and it comes from the room that no longer takes heat it does not need, not from hotter water. A written target behaves the same (`main.txt`).
+4. Minimum flow is held exactly when the common lift of C9 is part of the rollout (`flow.txt`), at 40, 60 and 80 % of the emitters. It costs gain, up to 43 in J in the leaky house, and never made a plan worse than today's.
+5. **A wrong model.** Ceilings held for a whole day in a plant 15 % leakier and lighter: worse than today in two of 105 cells, by 0.75 and 0.45 (two slabs behind a valve; `plants.txt`). Planned anew every 6 hours from the measured temperatures, for two days: never worse than today in any of the 42 cells, wrong models included (`loop.txt`). So the plan needs one judge in one model; what protects against a wrong model is planning again.
+6. The width of the thermostat's band hardly matters: a plan made for 1 K stays better than today in every house with a 2 K band and with an almost on/off thermostat (`plants.txt`).
 
-It is a spike: one day, open loop, invented houses. It picks the shape and proves no gain in a real house.
+It is a spike: one or two days, invented houses, no hot water, no starts. It picks the shape and proves no gain in a real house.
 
 ## The shared contract
 
@@ -43,51 +46,52 @@ It is a spike: one day, open loop, invented houses. It picks the shape and prove
 
 A ceiling is a limit on heat, never a request: the pump's plan decides how much heat there is. No reader takes the command for the wanted figure.
 
-**C3. Bounds.** At every hour the ceiling lies between the room's own bounds as `get_temp_bounds` gives them (at night the lower one is 0.5 K under the minimum, as today). The command is written before the plan needs it and stays on the thermostat if Home Assistant stops, so each command alone must be safe: the room is still held at its lower bound by its own thermostat, as far as the pump's heat allows. This is why only a device with its own thermostat is controlled.
+**C3. Bounds, one pair for every hour.** A command stays on the thermostat if Home Assistant stops, so it must be safe at every later hour, not only at the hour it was planned for. The lower bound is therefore the room's day minimum (`comfort_min_c`, or the house's) plus half the band, at which its own thermostat stands fully open at that minimum. Night, away and holiday do not lower it: those are asked of the pump, which decides how much heat there is, and a ceiling is only a limit. The upper bound is the room's maximum. A ceiling is chosen between the two, cut to the thermostat's own range. Part 2 uses the same pair. The exceptions are a person's value (C6) and C9's lift, which may go above the maximum up to the thermostat's range: a limit is not a request, and today's house has none.
 
-**C4. Hold.** A command stands until the ceiling moves by at least one step of the thermostat. At least 60 minutes between writes to one room and at most 8 a day, for battery devices; a rise for a room under its minimum passes both, and so does a restore (C11). The two figures are assumptions, constants with that note.
+**C4. When a command changes.** A rise is written at once, whatever its reason: more flow and more heat allowed is always the safe way. A drop is written only for a new block, of which there are four a day, and once in it. That is the whole rule; it also bounds the wear, since between two drops a command can only climb. Ending control (C11) is not a command of the plan and is written at once.
 
-**C5. Read-back.** A write is landed when the entity reads it back (ADR-R12-008). Battery thermostats answer slowly, so for 15 minutes a reading still at the value before the write is waiting, not lost (the pump's `ECHO_GRACE_S` is too short here). After that it is a lost write: sent again, at most four times a day (the wear bound of the actuation-release design), then the room is let go with reason `ignored`.
+**C5. Read-back.** What a thermostat reports is what the room does. The opening is computed from the reported setpoint, not from our command, so a slow, lost or ignored write counts as not made. It stays owed: a rise is sent again each cycle, a drop at the next block. A reading still at the value before the write is owed, not a person's.
 
-**C6. A manual change in the room** is a reading that is neither our command nor the value before it, also while a write is waiting; the waiting write is then dropped, never sent again. It is the person's, and it wins at once.
-- It becomes the room's wanted figure until the room's next day or night boundary, and for at least 2 hours. Until then nothing is written to that thermostat, and the solver plans with ceiling = that figure, even outside minimum and maximum.
-- Thermostat set to off: the room is let go until someone turns it on. The integration never changes a mode.
-- Four changes not ours within 24 hours mean another controller, such as the thermostat's own schedule: let go with reason `other_controller` and a repair notice. It ends when the person selects "Show only" and then control again, or by itself after 7 days without such a change.
-- A change made while Home Assistant was stopped counts as manual.
+**C6. A person's change in the room** is a reading that is neither our command nor the value before it, also while a write is owed; the owed write is then dropped. It wins at once.
+- It becomes the room's wanted figure until the room's next day or night boundary, and for at least 2 hours (decision 2 below). Until then nothing is written to that thermostat, and the solver plans with ceiling = that figure, even outside minimum and maximum.
+- A thermostat's own schedule looks the same and is treated the same: left alone until the boundary.
+- Thermostat set to off: paused until someone turns it on. The integration never changes a mode.
+- A change made while Home Assistant was stopped counts as a person's.
 
-**C7. A thermostat that does not answer** (`delivers_to` false, or no fresh temperature): nothing is sent, the last command stays owed. The room plans as uncontrolled and counts as closed for minimum flow. The other rooms go on if C9 still holds without it. After 60 minutes it is let go; it returns by C10's live conditions once it has answered for 60 minutes. A room let go as `ignored` is tried again once after 24 hours.
+**C7. A thermostat that does not answer** (`delivers_to` false), or a room without a fresh temperature: nothing is sent, and the room is paused. It is planned as uncontrolled and counts as closed in C9. When it answers again it goes on where it was, with C6 for a value that is not ours.
 
-**C8. A room without a thermostat** (no climate entity in its slot or its room list) is uncontrolled and always open. It keeps its comfort terms, so its need still sets the pump's heat, and it is never starved by the others: the ceilings only return heat to it.
+**C8. A room without a thermostat** (no climate entity in its slot or its room list) is uncontrolled and always open. It keeps its comfort terms, so its need still sets the pump's heat; the ceilings only return heat to it.
 
-**C9. Minimum flow.** `min_flow_share` is, from here on, the share of the pump's minimum flow that the room's circuit carries while open. At every step the shares of the open rooms sum to at least 1. An unstored share counts as 0. A controlled room is open when its ceiling is at least 0.5 K over its planned temperature. A room with a thermostat we do not set is open when that thermostat's own setpoint is; a group of several rooms needs that of all its thermostats. A room without a thermostat is open. A thermostat that is off, does not answer or ignores us counts as closed, let go or not.
-- The rule is met by a tank between pump and rooms (`buffer_is_store` and `mixing_valve.is_throttling`, groups with `bypasses_valve` apart). There one room must still be open, for the circulation pump. The tree has no key that tells a parallel tank from one in series, so no other tank counts.
-- When the plan cannot hold it, the cheapest controlled room is opened first, never one under a person's change; when all of them are open and it still fails, the plan has no ceilings, and C11's second paragraph applies.
-- While the product sees a fire heating a wood tank, every ceiling is the room's maximum: that heat needs somewhere to go.
-- With no tank and no shares stored, no room is controlled. A default of 0 therefore fails safe.
+**C9. Minimum flow.** `min_flow_share` is, from here on, the share of the pump's minimum flow that the room's circuit carries while open. An unstored share counts as 0. At every moment the sum of share times opening is at least 1. The opening is the thermostat law of part 1, the same function in the plan and in the house. A room without a thermostat is 1; one with a thermostat we do not set follows that thermostat's own setpoint; a group of several rooms takes the least open of its thermostats; off or silent is 0.
+- **One remedy:** when the sum falls short, all controlled rooms' ceilings are lifted by one common amount, the smallest that restores it. In the plan this is part of the rollout. In the house it is computed on measured temperatures each cycle and when a thermostat's state changes, and by C4 it is written at once.
+- **Where it applies:** where the pump's water goes through the rooms. With `buffer_is_store` and `mixing_valve.is_throttling` the pump's flow goes through the tank and the sum is not asked for, groups with `bypasses_valve` included: they draw on the same tank. The tree has no key that tells a parallel tank from one in series, so no other tank counts. The circulation pump behind the valve is as today: these same thermostats can all close on their own.
+- **Heat the pump does not make and cannot turn down** (`external_heat_kw` above 0: a fire, a solar collector, any plant, with or without a valve): in those blocks, and from the moment it is measured, every ceiling is at its upper bound. The pump can be planned lower when a room closes; this heat cannot, so it needs all the emitters. A room's own source (`room_heat_kw`) goes to the air, not the water, and a series source (`source_lifts`) heats only what is drawn: neither needs the rule.
+- With no tank and no shares stored, no room is controlled: a default of 0 fails safe.
+- If Home Assistant stops, no lift is computed; the thermostats then close by themselves as they do today, and the pump's own flow protection is the guard, as today.
 
 **C10. Entry evidence, per house and room.** All must hold before the first write; the first that fails is the published reason.
 
 | | evidence | from | reason |
 |---|---|---|---|
 | E1 | the person chose control for the room | `control_mode` | `not_selected` |
-| E2 | the thermostat takes one target temperature, its range covers minimum to maximum, step at most 1 K, and it reports `hvac_action` | its state | `unsuitable` |
-| E3 | the room answers its own heat: verdict `separable` in `group_identifiability_report`, over rows with no command of ours | room history, 3 days at least | that verdict's code |
-| E4 | thermostat and room sensor agree within 3 K (24 h median, then used as the scale's offset) | room history | `sensor_disagrees` |
-| E5 | C9 can hold | slot, layout | `minimum_flow` |
+| E2 | the thermostat takes one target temperature, and its range overlaps C3's bounds | its state | `unsuitable` |
+| E3 | the room answers its own heat: verdict `separable` in `group_identifiability_report`, over rows with no command of ours | room history, `MIN_PAIRS` as today | that verdict's code |
+| E4 | the offset between thermostat and room sensor is known: their median difference over E3's rows. No limit on its size: a sensor that does not belong to the room fails E3 | room history | `short_history` |
+| E5 | C9 can hold with every room open | slot, layout | `minimum_flow` |
 | E6 | the plan reaches the pump (duty mode control), and the pump does not regulate on a room (a space setpoint entity is set and `space_setpoint_unit` is indoor; indoor alone is only the default) | options | `pump_not_driven` |
-| E7 | the plan with ceilings beats today's by the margin, in the nominal and both shifted models, in 7 of the last 10 days without any write | part 1, shadow | `no_gain` |
+| E7 | on 7 of the last 10 days some plan had ceilings, that is, the judge of part 1 took them | part 1, shadow (decision 4 below) | `no_gain` |
 
-E1 to E4 belong to the room, E5 to E7 to the house. E3 and E7 are stored with the bindings they were taken for and lapse when these change. After entry, E2, E4, E5 and E6 are checked each cycle; E7 is judged at each solve and decides whether that plan has ceilings; three days in a row without a gain and it is lost, and the 7 of 10 days start again. Rooms that follow each other read `collinear` in E3 and stay as today, which matches point 1 of the spike.
+E1 to E4 belong to the room, E5 to E7 to the house. E3 and E7 are stored with the bindings they were taken for and lapse when these change. E2, E5 and E6 are checked each cycle. E7 is the same count before and after entry: when fewer than 7 of the last 10 days had ceilings, it is lost. Rooms that follow each other read `collinear` in E3 and stay as today, which matches point 1 of the spike.
 
 **C11. Restore.** At the first write the setpoint found is stored. It is written back, through `off_restore`, when control ends: not selected, off, cooling, stale plan (not while a fault hold stands), evidence lost, unload after its grace. A manual change in force at that moment stays, and nothing is written.
 
-A single plan without ceilings (no gain, or C9 fails) does not end control: the command is then the found setpoint, which is today's house, under the hold and the write limits of C4. The stored value stays the first one found. A restore is recorded as our own command, so its echo is never read as a person's change. Home Assistant stopping writes nothing (C3) and the stored set survives the restart.
+A plan without ceilings does not end control: the command is then the found setpoint, which is today's house, by C4. The stored value stays the first one found. A restore is recorded as our own command, so its echo is never read as a person's change. Home Assistant stopping writes nothing (C3) and the stored set survives the restart.
 
 **C12. Who rules, highest first:** a person's change in the room; off and cooling; fault hold (commands stand, no new ones); away; the plan. Boost, manual plan and hot-water runs change the pump alone; ceilings stay.
 
 ## The null control
 
-A house with no group whose slot says "climate" is byte-identical in options, payload, stored records, service calls and all golden fixtures. Three sets prove it: every golden fixture unchanged; a house with groups but no slots; a house with slots in "monitor" (the check in `tests/features_actuation.py` that such a house writes to the pump alone stays as it is). Forms add the pickers only on the page of a one-room group.
+A house with no controlled room (C1) is byte-identical in options, payload, stored records, service calls and all golden fixtures. Four sets prove it: every golden fixture unchanged; a house with groups but no slots; the present house in `tests/features_actuation.py` with "climate" slots on groups that hold no rooms, kept as it is; and beside it a house with slots in "monitor". Forms add the pickers only on the page of a one-room group, the one place where a golden fixture moves (part 3).
 
 ## Combination matrix (D12)
 
@@ -96,40 +100,68 @@ Axes from `check_scopes.py --population` and `enumerate.py d12-cells --pairs` (b
 | row | outcome |
 |---|---|
 | no groups: one zone; upper and lower zone (`two_zone_mode` auto, on, off) | T: no room to name |
-| groups of several rooms, or mixed with one-room groups | the several-room group T, `not_selected`; one-room groups R |
+| groups of several rooms, or mixed with one-room groups | the several-room group T: it cannot be selected and shows nothing; one-room groups R |
 | `no_valve` | R with shares (E5), else T `minimum_flow` |
-| `single_tank_valve`, `two_tank_4way` (joined and separate) | throttling valve and store tank: R; other valve modes: as `no_valve` |
-| `valve_upper_direct_slab`, `slab_shunt` | group past the valve counts as in `no_valve`; the others by the tank |
-| mixing valve none, manual, smart_read, smart_write; write kind indoor or flow | manual: R, valve position fixed in the model; smart_write: R, one valve target for the house as today; none: as `no_valve` |
+| `single_tank_valve`, `two_tank_4way` (joined and separate) | throttling valve and store tank: R, part 1 Shape 4 |
+| `valve_upper_direct_slab`, `slab_shunt` | R; the group past the valve draws on the tank at tank temperature |
+| mixing valve none, manual, smart_read, smart_write; write kind indoor or flow | none: as `no_valve`. The rest R: the curve and the target sent are today's (part 1 Shape 4) |
+| a second heat source in series behind the valve (`source_lifts`) | R; it heats what the circuits draw, fuel in the objective |
+| a room's own source (`room_heat_kw`) | R; its heat is in the room's air, so its emitter may close |
+| free hydronic heat without a valve (`_unvalved_flows` shares it over the emitters) | R with shares; C9's rule for heat the pump does not make |
 | buffer absent, small, store size; tank and house size at minimum, default, maximum | under store size: as `no_valve` |
-| emitter direct, slab, mixed in one house | R; a slab room's ceilings change at day and night boundaries only, because the slab answers over many hours |
+| emitter radiators, floor, mixed in one house | R; the slab is in the model, no rule of its own |
 | pump modulating, on/off; duty mode control, observe, off | control: R, judged with starts; observe or off: T `pump_not_driven`, its ceilings would mean nothing |
-| pump surfaces climate, number, switch, heat-curve offset, frequency | R; the pump's own setpoint entity is refused as a room's thermostat |
-| a space setpoint entity with unit indoor | T `pump_not_driven`: the pump regulates on a room that the ceilings move |
+| pump surfaces climate, number, switch, frequency | R; the pump's own setpoint entity is refused as a room's thermostat |
+| heat-curve kind `offset`, `persistent` | R; both write the same displacement from the same plan. `persistent` has its own limit on writes a day, which can hold the pump's curve back: this row is run with that limit reached |
+| structure, foundation, era, house size, climate | R; they reach the feature only as the loss, mass and weather of the model. Run at the ends of each axis: they set how much a room gains, and E7 answers for a house without a gain |
+| a space setpoint entity with unit indoor; flow or return | indoor: T `pump_not_driven`, the pump regulates on a room that the ceilings move; flow and return: R |
 | hot water: none, station, coil, tank in tank | R; a hot-water run gives the rooms no heat, as today; hot-water plan unchanged |
-| wood tank (always so in `two_tank_4way`) | R, with C9's rule while a fire burns; a group that `bypasses_valve` beside a wood tank is refused at setup already (`validate_zone_groups_payload`) |
+| wood tank (always so in `two_tank_4way`), wood type and packing | R, with C9's rule for heat the pump does not make; a group that `bypasses_valve` beside a wood tank is refused at setup already (`validate_zone_groups_payload`) |
 | solar gain, PV, grid fee, every price shape | R; through the objective |
 | cooling | T while cooling: found setpoints restored |
 | away, holiday, boost, operation modes, manual plan | by C12 |
 | each optional sensor absent | only the room thermostat, room temperature and `hvac_action` matter: T with E2 to E4's reason. The rest as today |
+| units, language, price and solar source, Home Assistant version | as today: read before or after the feature |
 | every room controlled; some; one | R; C8 and C9 |
 | wireless loss of one, half, all thermostats | C7 |
 
-**No row may get worse.** One number per row, in the independent plant: the bill plus the comfort terms with the product's own weights, end heat priced by what it costs to make again. Worse means above the paired null's noise. Missed hot water, a room under its minimum beyond today's, or flow under the minimum fails the row whatever the number says. A row that fails has its cells set to T in this table, by a change to C10, before the part merges.
+**No row may get worse.** One number per row, in the independent plant: the bill plus the comfort terms with the product's own weights, end heat priced by what it costs to make again. Worse means above the paired null's noise. Missed hot water, a room under its minimum beyond today's, or flow under the minimum fails the row whatever the number says. A row that fails sends this design back. It is never switched off by name. A setup is left out only where a physical condition the product can read says why, as E5 and E6 do.
 
 ## Evidence all parts share
 
-- `tests/room_plant.py` (new, part 1 builds it): the spike's plant with tank, layouts, slab, hot water, on/off pump with starts, thermostats with own schedule, loss of contact, and a person. It imports nothing from the product. No plant with several independent zones exists in the tree today.
+- `tests/room_plant.py` (new, part 1 builds it): the spike's plant with all layouts, a series source, free heat, room sources, hot water, an on/off pump with starts, thermostats with own schedule, loss of contact, and a person. It imports nothing from the product. No plant with several independent zones exists in the tree today.
 - Rows: the pairwise rows of `tests/generality_matrix.py`, whose axes come from the population, times the slot axes above. That script solves without a plant and compares nothing; its rows are reused, not its verdict. It is red on two rows at this commit (`savings_oob`), which part 1 must not count as its own.
 - Paired runs: same weather, prices and seeds, 14 days closed loop, with and without slots. Noise: the spread of the null pair over seeds.
+
+## Rules and constants this design adds
+
+Every one, with its source. What is not here is an existing constant or the person's option.
+
+| rule or constant | source | without it |
+|---|---|---|
+| thermostat law, clip((ceiling - air) / band + 0.5, 0, 1) | how a proportional thermostat works | no link between a command and the heat |
+| band 1 K | physics, the usual order of size of a radiator thermostat; measured not to matter from near 0 to 2 K (`plants.txt`) | a figure per device that no device reports |
+| four blocks a day | measured (`blocks.txt`): one or two lose up to 49 in J (leaky house), eight gain 5 % at best and allow twice the drops; no count is best in every house | a write at every plan, or no plan through the day |
+| rises at once, drops at a block | physics: open is safe | a hold time and a daily count, and C9 waiting behind them |
+| lower bound = day minimum + half the band | the person's option; law above | a night command standing through a stop |
+| common lift for minimum flow | the pump's minimum flow, shares from the person | flow lost, or a ranking of rooms |
+| heat the pump cannot turn down: ceilings at the upper bound | physics: energy balance | heat with nowhere to go |
+| start of the descent at each room's block peak | where the law begins to limit; above it the gradient is zero | no descent |
+| E1 to E6 | the person's choice, or a condition without which the command means nothing | control that cannot work |
+| E7, 7 of 10 days | open, owner decision 4 | writes in a house where no plan gains |
+| 2 hours at least for a person's change | open, owner decision 2 | a change made just before a boundary is lost at once |
+
+Dropped since round 1, each for want of a source: 0.5 K as "open", 60 minutes, 8 writes a day, 15 minutes, 4 resends, 24 hours' retry, 60 minutes silent, 4 foreign changes in a day and the 7 days after them, step at most 1 K, 3 K between sensors, 3 days without a gain, 6-hour cut at day and night, the slab rule, the 15 % models, 1 % and 0.5 K2h, "cheapest room first", one room open for the circulation pump. The step needs no limit because ceilings are planned in the device's steps.
 
 ## Order and budgets
 
 R12-NZONE-CONFIG-FLOW and R12-NZONE-CARD-DOCS, then part 1 (plans in shadow, writes nothing), part 2 (writes, reachable by stored options only), part 3 (the form that lets a person select it). So no install can turn control on before all three are in. Part 2 alone touches `coordinator.py`. Every budget row stands at its cap, so each part pays for its lines, and part 2 says with what.
 
+**Architecture score** (`tools/audit/archscore/`). The base's vector is `archscore-base.json`, all but one metric measured one at a time with the tool's own `only`. `hub_solve_writes` is missing: it did not finish on this box in 200 s and 4 GB, and the whole tool passed 10 GB after 16 minutes; its recorded budget is 16 (`tests/ci_budgets.json`). The score is a difference between two trees, so there is no after-figure before there is code. Expected to be hardest: `coord_footprint` in part 2, which has to lose as many lines as it gains. Each part gives in its pull request the vector at its own base and at its head and `score.py --delta` between them; a part that reads WORSENS goes back to its fixer, not to a raise.
+
 ## Alternatives that lost
 
-- **Every thermostat at its wanted temperature.** Point 2 of the spike: worse than today in two of five houses.
+- **Every thermostat at its wanted temperature.** Point 2 of the spike: worse than today in seven of fourteen cases.
 - **Heat per room as the outer solver's variables.** Rooms times steps, by finite differences; refused by ADR-R12-033.
 - **Control valves without a thermostat.** When Home Assistant stops, a closed valve stays closed and nothing holds the room's minimum (C3). "valve" stays stored and is read as "monitor".
 - **Control all rooms once one passes.** Equal rooms gain nothing, and E3 cannot be read for them.
@@ -145,4 +177,5 @@ R12-NZONE-CONFIG-FLOW and R12-NZONE-CARD-DOCS, then part 1 (plans in shadow, wri
 ## Carries
 
 - R12-NZONE-CONFIG-FLOW: an options save must keep a stored slot whole; the slot's meaning is C1 and C9.
+- All three parts: `hub_solve_writes` must be measured at the part's base first, in CI or on a larger box, or the comparison leaves it out.
 - R13-PER-ROOM-ACTUATION-CLIMATE: the trap in `largest_shortfall`, and rows with a command of ours marked in the room history.

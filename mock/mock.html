@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><title>Mock: one zone per room</title>
+<style>
+:root{--bg:#eef1f4;--card:#fff;--s2:#f7f9fb;--ink:#212121;--ink2:#5f6368;--acc:#026aa8;--div:#e0e0e0;--ok:#1c7350;--warn:#8a5a00}
+.dark{--bg:#111417;--card:#1b2025;--s2:#242a30;--ink:#e1e1e1;--ink2:#a8adb2;--acc:#4fb3f0;--div:#3a3a3a;--ok:#1fad6b;--warn:#e3b25a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Roboto,system-ui,sans-serif;padding:16px}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;max-width:1240px;margin:auto}
+section{background:var(--card);border-radius:12px;padding:16px;min-width:0}h2{font-size:14px;font-weight:600;margin:0 0 8px}
+.note{color:var(--ink2);font-size:12px;margin:-4px 0 10px}
+.row{display:flex;gap:12px;align-items:center;background:var(--s2);border-radius:12px;padding:8px 12px;margin:0 0 8px}
+.t{flex:1;min-width:0}.t small{display:block;color:var(--ink2);font-size:12px}.v{font-weight:600;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.v small{display:block;font-weight:400;color:var(--ink2);font-size:12px}.d{width:8px;height:8px;border-radius:50%;flex:none;background:var(--ink2)}
+.planned{background:var(--ok)}.person{background:var(--acc)}.paused{background:var(--warn)}
+label{display:block;margin:0 0 12px}label span{display:block;font-size:12px;color:var(--ink2);margin-bottom:4px}
+.f{border:1px solid var(--div);border-radius:8px;padding:10px 12px;background:var(--s2)}.r{display:flex;gap:8px;align-items:center;padding:4px 0}
+.o{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink2);flex:none}.o.on{border:5px solid var(--acc)}svg{width:100%;height:auto;display:block}
+.k{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--ink2);margin-top:6px}.k i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+</style><body><main id="m"></main><script>
+if(location.hash==='#dark')document.body.className='dark',document.body.style.background='#111417';
+const row=(s,n,t,v,w)=>`<div class="row"><span class="d ${s}"></span><span class="t">${n}<small>${t}</small></span><span class="v">${v}<small>${w}</small></span></div>`;
+const N='Not controlled yet: ';
+const sec=(h,n,b)=>`<section><h2>${h}</h2><p class="note">${n}</p>${b}</section>`;
+const air=[20.4,20.3,20.3,20.5,20.9,21.2,21.1,21.3,21.8,22.0,21.9,21.5,21.2,21.0,21.2,21.4,21.2,20.9,20.7],X=i=>34+i*15.8,Y=t=>150-(t-19)*28;
+const c=[[0,4.5,21.5],[4.5,9,21.5],[9,13.5,20.5],[13.5,18,21.5]];
+const chart=`<svg viewBox="0 0 330 172" role="img" aria-label="Living room, temperature and ceiling over a day">${[19,20,21,22,23].map(t=>`<path d="M34 ${Y(t)}H320" stroke="var(--div)"/><text x="4" y="${Y(t)+4}" font-size="11" fill="var(--ink2)">${t} °C</text>`).join('')}
+<path d="${air.map((t,i)=>(i?'L':'M')+X(i)+' '+Y(t)).join('')}" fill="none" stroke="var(--acc)" stroke-width="2.2"/>
+<path d="${c.map(([a,b,t],i)=>(i?'V'+Y(t):'M'+X(a)+' '+Y(t))+'H'+X(b)).join('')}" fill="none" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="5 3"/>
+${['00','06','12','18','24'].map((h,i)=>`<text x="${X(i*4.5)-6}" y="168" font-size="11" fill="var(--ink2)">${h}</text>`).join('')}</svg><div class="k"><span><i style="color:var(--acc)"></i>Living room</span><span><i style="color:var(--warn);border-top-style:dashed"></i>Takes heat up to</span></div>`;
+document.getElementById('m').innerHTML=
+sec('Rooms','The four states',row('','Study',N+'measuring, 4 of 10 days had a gain, 7 needed','20.8 °C','wanted 21.0')+row('planned','Living room','Takes heat up to 21.5 °C','21.4 °C','wanted 21.0')+row('person','Bedroom','Set in the room to 18 °C, until 22:00','18.3 °C','wanted 18.0')+row('paused','Hall','Paused: the thermostat is switched off','19.6 °C','wanted 20.0'))+
+sec('Rooms','Every other reason',row('','Kitchen',N+'the shares of the pump’s minimum flow are missing','21.2 °C','wanted 21.0')+row('','Office',N+'the plan does not steer the pump','20.7 °C','wanted 21.0')+row('','Guest room',N+'the house is being cooled','23.1 °C','wanted 23.0')+row('','Library',N+'this thermostat takes no single temperature that fits the room’s limits','20.9 °C','wanted 21.0')+row('','Playroom',N+'too little history','21.0 °C','wanted 21.0')+row('','Landing',N+'it follows another room and cannot be told apart','20.5 °C','wanted 20.0')+row('','Porch',N+'no answer to its own heat','17.2 °C','wanted 17.0')+row('paused','Attic','Paused: the thermostat does not answer','– °C','wanted 19.0'))+
+sec('Plan, Living room','The ceiling is the thin stepped line',chart)+
+sec('Living room: control','Form page of a group with one room, no store tank',`<label><span>Thermostat</span><div class="f">climate.living_room</div></label><div class="r"><span class="o"></span>Show only</div><div class="r" style="margin-bottom:12px"><span class="o on"></span>Let the optimizer set this thermostat</div><label><span>Share of the pump’s minimum flow, %</span><div class="f">35</div><small style="color:var(--ink2)">Without this figure the room is not controlled: the pump needs a minimum flow through open rooms.</small></label>`)+
+sec('Living room: control','The same page with a store tank behind a valve',`<label><span>Thermostat</span><div class="f">climate.living_room</div></label><div class="r"><span class="o on"></span>Show only</div><div class="r"><span class="o"></span>Let the optimizer set this thermostat</div>`)+
+sec('Upper floor: control','The page of a group with several rooms',`<div class="f">This group holds 3 rooms. Split it to control its rooms.</div>`);
+</script>

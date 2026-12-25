@@ -1,30 +1,33 @@
 # Part 2: R13-PER-ROOM-ACTUATION-CLIMATE
 
-Contract: `design.md`, C2 to C7, C10 to C12. Base 4a44a6f34277cbe03b5208247b718418bf136c6e. After part 1.
+Contract: `design.md`, C2 to C7, C9 to C12. Base 4a44a6f34277cbe03b5208247b718418bf136c6e. After part 1.
 
 ## Owning seam
 
-`room_actuation.py` (new) owns every write to a room's thermostat, the manual change, the evidence state and the release. Its decisions are a pure function; its writes go through `inputs.write_setpoint_c`. `off_restore.py` keeps the right to restore and is not changed. `coordinator.py` calls it once per cycle.
+`room_actuation.py` (new) owns every write to a room's thermostat, the person's change, the evidence state and the release. Its decisions are a pure function; its writes go through `inputs.write_setpoint_c`. `off_restore.py` keeps the right to restore and is not changed. `coordinator.py` calls it once per cycle, and once when a controlled thermostat's state changes.
 
 ## Shape
 
-1. `decide(room, reading, ceiling, now) -> (state, action)` (new), pure. Action: nothing, write a value, let go with a reason.
+1. `decide(rooms, readings, ceilings, now) -> (states, commands)` (new), pure, over all rooms at once because C9 is about the house.
 
 ```
-            evidence holds, plan has ceilings            reading is not ours
-  watching ----------------------------------> planned ----------------------> person
-     ^                                          |  ^                              |
-     |  evidence lost, off, cooling, stale plan |  +---- boundary, 2 h at least --+
-     +------------- restore found value --------+
-  any state: no answer for 60 min, ignored, other_controller, thermostat off -> let go (reason)
-  let go -> watching: answered for 60 min; 24 h after ignored; 7 days quiet or selected anew after other_controller; turned on
+             evidence holds, plan has ceilings         reading is neither ours nor the one before
+  watching ---------------------------------> planned ----------------------> person
+     ^                                          |  ^                             |
+     +--- evidence lost, off, cooling, stale ---+  +------- boundary (C6) -------+
+          plan: found value restored
+  any state: thermostat off, or not answering -> paused (reason); back when it is on and answers
 ```
 
-2. State per group id: thermostat entity, value found, command, time sent, landed or not, resends today, writes today, person's value and its end, foreign changes in 24 h, evidence with its bindings. Kept through `off_restore.async_consumer_state` and saved before each write, so a crash between the two never loses the found value.
-3. Release: `register_release("room_thermostats", ...)`, one consumer with its own map, because a consumer key holds one entity and the rooms are known only at run time. It is armed by `off_restore.async_arm` before every write, or nothing would ever be released; a refused arm refuses the write. It passes `keeps`, so a reload within the unload's grace restores nothing. It writes back each found value that `delivers_to` allows and answers true only when none is owed. A person's value in force is left (C11). `off_restore.async_cycle` skips a release consumer on a stale plan and on cooling, so the module runs its own release then; on a stale plan not while `fault_hold.held`, when commands stand (C12).
-4. One step per cycle: read all, decide all, then write rises before drops. So flow is opened before it is closed, and a cycle cut short leaves more rooms open, not fewer. Drops wait until every rise that C9 counts on has landed.
-5. `hvac_mode` is never written. A thermostat in "off" is let go; one in "auto" follows its own schedule and is caught by C6.
-6. Scale: command = ceiling + the offset of E4, rounded up. A person's value is turned back by the same offset.
+2. **When a command is written** (C4). A rise at once. A drop at the next block's start, or in that block once the rises it depends on are reported (8). Nothing else: no hold time, no count a day, no resend timer.
+3. **Read-back** (C5). The opening of a room, for C9, comes from the setpoint the thermostat reports, never from what we sent. A command not yet reported is still owed: a rise is sent again each cycle, a drop at the next block. So a lost or ignored write needs no state of its own.
+4. **C9 live.** Each time it runs, `decide` calls part 1's `openings` with the measured room temperatures, the reported setpoints and the persons' values, and lifts the commands of the controlled rooms by the common amount. This is a rise, so it is written at once.
+5. **When it runs.** Every cycle, and on a state change of a controlled thermostat through the coordinator's `_track_states`: a turn of the wheel, off, or lost contact takes flow away at that moment, and a cycle is 30 minutes by default. No solve is started; the stored plan is applied to the new readings.
+6. State per group id: thermostat entity, value found, command, reported or not, value before the write, person's value and its end, evidence with its bindings. Kept through `off_restore.async_consumer_state` and saved before each write, so a crash between the two never loses the found value.
+7. Release: `register_release("room_thermostats", ...)`, one consumer with its own map, because a consumer key holds one entity and the rooms are known only at run time. Armed by `off_restore.async_arm` before every write; a refused arm refuses the write. It passes `keeps`, so a reload within the unload's grace restores nothing. It writes back each found value that `delivers_to` allows and answers true only when none is owed. A person's value in force is left (C11). `off_restore.async_cycle` skips a release consumer on a stale plan and on cooling, so the module runs its own release then; on a stale plan not while `fault_hold.held` (C12).
+8. Rises are written before drops, and drops wait until the rises C9 counts on are reported. A cycle cut short leaves more rooms open, not fewer.
+9. `hvac_mode` is never written.
+10. Scale: command = ceiling + the offset between thermostat and room sensor (E4), rounded up. A person's value is turned back by the same offset.
 
 ## The readers that change
 
@@ -42,7 +45,7 @@ Contract: `design.md`, C2 to C7, C10 to C12. Base 4a44a6f34277cbe03b5208247b7184
 
 ## Invariants
 
-One writer per thermostat. No write without a stored found value. No command under the room's minimum. No write to an entity that does not answer. No room is let go silently: each reason reaches the payload. Every let-go ends by itself, except a thermostat a person turned off.
+One writer per thermostat. No write without a stored found value. No command under C3's lower bound, at any hour. No write to an entity that does not answer. One drop at most per room and block. Every pause ends by itself, except a thermostat a person turned off; each reason reaches the payload.
 
 ## New refusals at setup, in the validator
 
@@ -50,21 +53,27 @@ One climate in two rooms; the integration's own climate; an entity that is the p
 
 ## Alternatives that lost
 
-- **Reuse `pump_arbiter`'s adopt and hold.** Both read `ArbiterState`, the pump's slots and its settle rule. Its rules are taken over (grace, a reading that is neither value is a person's), its code is not. A shared helper is a move for its owner once two callers exist.
+- **Hold times, a daily count, resend timers and let-go states** (round 1). Eleven figures without a source. The block already bounds the drops, a rise must never wait, and reading the opening back makes a write that did not land harmless.
+- **A special state for a thermostat with its own schedule** (round 1). Each change it makes is a person's change and is left alone until the boundary, so there is no write war to detect.
+- **Only the cycle, with one room's flow kept in reserve.** It gives up gain all day for an event that has a signal.
+- **Reuse `pump_arbiter`'s adopt and hold.** Both read `ArbiterState`, the pump's slots and its settle rule, and it writes a foreign value over; in a room the person wins.
 - **One consumer key per room.** Keys are registered at import, rooms at run time.
 - **Judge a person by the state's context.** Many thermostats report a turn of the wheel and our own write through the same integration user.
-- **A manual change as the new found value.** It would restore a temporary wish weeks later.
+- **A person's change as the new found value.** It would restore a temporary wish weeks later.
 
 ## Evidence
 
-- Failing first, `tests/features_actuation.py`: a house with one selected room and a ceiling sends one `climate.set_temperature`; today none. The present check that slots send nothing keeps its house, in "monitor".
-- One check per arrow in the diagram and per reason in C5 to C7, C10 and C11, on `decide` and again through a cycle, an unload, its grace, and a restart with stored state, a turn of the wheel while a write waits, cooling, a stale plan with and without a fault hold, and a reload within the grace, including a store left by a version that crashed after saving and before sending.
+- Failing first, `tests/features_actuation.py`: a house with one selected room and a ceiling sends one `climate.set_temperature`; today none.
+- The present null check (line 7013: slots in "climate" mode, three groups without rooms, nothing sent) keeps its house: C1 leaves those groups uncontrolled. The "monitor" house is added beside it.
+- **C9 passes the block.** Two rooms, shares of 0.5, both needed. One of them is (a) turned off, (b) made silent, (c) set down by a person, (d) warmer than planned, in the middle of a block just after a write: the other rises in the same call, not at the next cycle or block. Mutations: let a rise wait for the block; use planned instead of measured temperatures; use the command instead of the reported setpoint; drop the state listener.
+- **C3.** Over a night, an away day and a holiday no command is under the bound; Home Assistant is then stopped at each hour of the week in the plant, and no controlled room falls under its day minimum by more than in the same house with its found setpoints. Mutation: bound by the hour's own lower limit.
+- One check per arrow in the diagram and per reason, on `decide` and again through a cycle, an unload, its grace, a restart with stored state, a turn of the wheel while a write is owed, cooling, a stale plan with and without a fault hold, a reload within the grace, and a store left by a crash after saving and before sending.
 - The trap: a controlled room with a low command does not move `floor_limits`; mutation: put the setpoint back.
-- Order: with two rooms and shares of 0.5 no moment has less than 1 open by landed commands, also when one of them is off, ignores us or stops answering; mutations: drops first, and a let-go room counted as open.
+- Order: no moment has less than 1 open by reported setpoints when all can be reached; mutation: drops first.
 - `tests/ha_contract.py`: the call's fields against the real service.
-- Null control: no "climate" slot, no store key, no call, no payload field; the golden fixtures unchanged.
-- The plant, closed loop, with slow, lost and refusing thermostats, a person and a thermostat with its own schedule: rows for C7, away, off, cooling, stale plan, restart.
+- Null control: no "climate" slot on a one-room group, no store key, no listener, no call, no payload field; the golden fixtures unchanged.
+- The plant, closed loop, with slow, lost and refusing thermostats, a person and a thermostat with its own schedule: rows for C5 to C7, away, off, cooling, stale plan, restart, and the writes per room and day counted.
 
 ## Order and hot files
 
-Hot: `coordinator.py` (one slot), `rooms.py`, `room_history.py`. The coordinator gains one call and loses the lines that read the rooms' shortfall for the floor lift, which move behind it; `coord_footprint` and the class size must not rise. Bug classes to run on the seam: write recorded without delivery (`p11_write_record.py`), and `n_silent_zero.py` on the reasons.
+Hot: `coordinator.py` (one slot), `rooms.py`, `room_history.py`. The coordinator gains one call and one listener and loses the lines that read the rooms' shortfall for the floor lift, which move behind the module; `coord_footprint` and the class size must not rise. Bug classes to run on the seam: write recorded without delivery (`p11_write_record.py`), and `n_silent_zero.py` on the reasons.

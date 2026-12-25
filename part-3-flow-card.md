@@ -14,18 +14,18 @@ The group editor of R12-NZONE-CONFIG-FLOW owns the form; `payload.py` `ZoneView`
    - share of the pump's minimum flow, in percent, asked only where C9 needs it, with a sentence that says without it the room is not controlled.
    A group with several rooms shows one line: split it to control its rooms. Splitting keeps the first group's id, so its history stays.
    The refusals of part 2 are errors on the field they concern.
-2. **`ZoneView`** gains `control`: absent for a group without a "climate" slot. Fields: `state` (watching, planned, person, let_go), `reason` (C10's or C5 to C7's code), `wanted_c`, `ceiling_c`, `command_c`, `person_until`, and for watching `days` of E7. No new entity and no new device: the attributes sit on the group's temperature sensor.
-3. **Card**, setup tab, one row per selected room: name, temperature, wanted temperature, and one sentence for the state. In the plan chart the ceiling is a thin stepped line on that room's series, shown when the room is picked.
+2. **`ZoneView`** gains `control`: absent for a group without a "climate" slot. Fields: `state` (watching, planned, person, paused), `reason` (C10's code, or `cooling`; `off` or `silent` when paused), `wanted_c`, `ceiling_c`, `command_c`, `person_until`, and for watching `days` of E7. No new entity and no new device: the attributes sit on the group's temperature sensor.
+3. **Card**, beside the learner rows (Health tab at this base), one row per selected room: name, temperature, wanted temperature, and one sentence for the state. In the plan chart the ceiling is a thin stepped line on that room's series, shown when the room is picked.
 
    | state | sentence |
    |---|---|
    | watching | "Measuring. Not controlled yet: " and the reason |
    | planned | "Takes heat up to 21.5 °C" |
    | person | "Set in the room to 22 °C, until 22:00" |
-   | let go | "Not controlled: " and the reason |
+   | paused | "Paused: " and the reason |
 
    Six languages. Each reason code has one string, and a check compares the set of codes in `room_actuation.py` with the strings, so a new code without words fails.
-4. **Repair notice** for `other_controller` and `ignored`, naming the room and what to do. Room names are redacted in diagnostics as the group labels are.
+4. **No repair notice.** Off, silence and a person's change end by themselves or by the person, and the row says which. Room names are redacted in diagnostics as the group labels are.
 5. **Docs**: `docs/configuration.md`, `docs/how-it-works.md`, `docs/dashboard-card.md`, `ROADMAP.md`. They say plainly that rooms that behave alike gain nothing, and that without a tank the shares are needed.
 
 ## Invariants
@@ -47,10 +47,27 @@ The card holds no rule: state, reason and figures come from the payload. A house
 
 - Failing first: `tests/entities.py` or the flow's own script, the one-room page has no thermostat field today; and `tests/card.mjs`, a payload with `control` draws no row today.
 - Form round trip: a stored slot, "valve" included, survives a save of any other page, byte for byte.
-- Null control: `tests/golden/config_flow.json` moves only on the one-room group page, declared in the claim file; card golden files of houses without rooms unchanged.
+- Null control: `tests/golden/config_flow.json` moves only on the one-room group page, declared in the claim file (the umbrella's one exception); card golden files of houses without rooms unchanged.
 - Strings: six languages, the code set check above; mutation: drop one string.
-- Screens at the head: light and dark, desktop and phone, for each of the four states, one and 32 rooms.
+- **Mock renders, on this ref** (`mock/`, made by `mock/render.js` from `mock/mock.html`): light and dark, desktop and phone, with the four states, a row for each reason in the table below, the stepped line in the plan chart and the form page. They are drawings with the card's tokens, not the card: `ZoneView` and the group editor are not in the base.
+- Screens of the real card at the head, the same set, with one and 32 rooms, compared with the mocks.
 - D12: the form offers control only where the umbrella's row says R; one check per T row that the reason shown is the row's.
+
+## What each setup shows
+
+The row depends on state and reason alone, so every row of the umbrella's matrix is one of these pictures.
+
+| matrix rows | shown |
+|---|---|
+| no groups; groups of several rooms; "Show only" | no control row (null control). The form page of a group with several rooms has the line "split it" |
+| every R row, before evidence | watching: too little history; not separable; follows another room; no gain yet, with the days |
+| every R row, controlled | planned; person |
+| `no_valve`, small buffer, mixing valve none, without shares | watching: minimum flow; and the form's share field |
+| `buffer_is_store` behind a throttling valve | as R; the form has no share field |
+| duty mode observe or off; a space setpoint on a room | watching: the plan does not steer the pump |
+| cooling | watching: cooling |
+| no suitable thermostat | watching: unsuitable |
+| wireless loss; thermostat off | paused: silent; off |
 
 ## Order and hot files
 

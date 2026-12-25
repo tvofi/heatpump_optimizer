@@ -1,56 +1,64 @@
 # Part 1: R13-PER-ROOM-SOLVER-ALLOC
 
-Contract: `design.md`, C2, C3, C8, C9, E7. Base 4a44a6f34277cbe03b5208247b718418bf136c6e. Writes nothing to any device.
+Contract: `design.md`, C1 to C3, C8, C9, E7. Base 4a44a6f34277cbe03b5208247b718418bf136c6e. Writes nothing to any device.
 
 ## Owning seam
 
-`room_alloc.py` (new, pure, no Home Assistant import) owns the choice of ceilings. `zone_physics.py` gains what a ceiling does to a room; `optimizer.py` only calls. `coordinator.py` is not touched: the result travels in `OptimizationResult`.
+`room_alloc.py` (new, pure, no Home Assistant import) owns the choice of ceilings. `zone_physics.py` and `valve_store.py` gain what a thermostat does to a circuit; `optimizer.py` only calls. `coordinator.py` is not touched: the result travels in `OptimizationResult`.
 
 ## Shape
 
-1. **Physics.** `simulate_nzone(..., ceilings=None)`, an array of K rooms by n steps. A room's emitter opens by clip(ceiling + 0.5 - room temperature, 0, 1), the proportional band of a radiator thermostat; an uncontrolled room is 1. The delivery then uses `emitter_share` times that opening, in both the unvalved branch and `nzone_valve_delivery`. With None, no line of today's path runs differently: a branch, not a multiplication by one, so the last bit holds.
-2. **The missing cost.** The same heat through fewer open emitters needs warmer water. Behind a throttling valve: the tank follows from the delivery the open area allows, and COP is priced on the tank already. Without one: supply temperature = `curve_flow_temp` of today, or what the open area needs if that is higher, and the COP falls by the ratio of `flow_lift_factor` at the two supply temperatures (`compute_cop` drops a `flow_temp` handed to it unless `cop_flow_carnot` is on, so handing it over would price nothing); heat the open area cannot take at the supply limit is not delivered. This term exists only with ceilings, so today's houses keep their COP.
-3. **Allocation**, `allocate(problem) -> ceilings | None` (new). Given the solved pump heat, choose heat per room and step: minimise comfort terms (as `comfort_terms`) plus price times the loss from warmer water, subject to 0 <= room heat <= emitter limit, sum = delivered heat, and C9. The rooms are linear in heat (`StepOperators`) and the water temperature is a maximum over rooms of affine terms, so the problem is convex once the COP slope is fixed at the solved plan. Solved by projected gradient with the backward (adjoint) pass over `StepOperators`: one pass forward and one back per iteration, whatever the number of rooms.
-4. **Ceilings from heat.** Blocks of at most 6 hours, cut at each room's day and night boundary; slab rooms by boundary only. The block's ceiling is the highest planned temperature in it while the room takes heat, else its minimum; clipped by C3; a manual change replaces it (C6).
-5. **C9** is applied to the ceilings: open the controlled room with the least added cost until the open shares sum to 1; a room under a person's change is never one of them; return None when that fails.
-6. **One more solve** of the pump's plan with these ceilings fixed, by the same `_solve_space`, started from the plan in hand; then allocate once more. No further turns.
-7. **Judge.** Both plans are rolled out by the full model and priced by the same objective the solver uses, in three models: nominal; losses +15 % with mass -15 %; losses -15 % with mass +15 %. The ceilings are kept only if they win in all three by more than the margin: 1 % of the day's cost or 0.5 K2h of comfort at its weight, whichever is larger (assumption, set by the plant's noise). Else the result has no ceilings and the first plan is returned unchanged, bit for bit.
+The ceiling is itself the unknown. Nothing chooses heat per room first and turns it into a ceiling afterwards.
 
-`OptimizationResult.room_ceilings`: None, or per group id a series. Beside it `room_gain`, the judged gain also when it was refused. Part 1 shows it in diagnostics and stores nothing; part 2 keeps the days that E7 counts, so those days start with part 2. The first plan is always solved first and alone, so a refusal costs time and changes nothing.
+1. **The thermostat law**, `openings(ceilings, air, shares, floor, lift)` (new): a room's opening is clip((ceiling - air) / band + 0.5, 0, 1); a room we do not control has the opening C9 gives it. Then C9's common lift. Every reader uses this one function: the rollout, the gradient, the judge, and part 2 on measured temperatures. So "open" means one thing everywhere.
+2. **Physics.** `simulate_nzone(..., ceilings=None)`. A circuit's conductance is its own times its opening, in `_unvalved_flows` and `nzone_valve_delivery`. With None no line of today's path runs differently: a branch, not a multiplication by one, so the last bit holds. The opening is explicit in the step, so `nzone_substeps` adds the thermostat's slope: conductance times the greatest water-to-room difference, over the band, over the circuit's mass, held to the same `EULER_MONOTONE_MAX_RATIO`.
+3. **Without a throttling valve** the pump's heat is given and the water follows: supply = `curve_flow_temp` as today, or what the open circuits need if that is higher, up to `direct_limits`; heat over that limit is refused, as today. COP falls by the ratio of `flow_lift_factor` at the two supply temperatures (`compute_cop` drops a `flow_temp` handed to it unless `cop_flow_carnot` is on). This term exists only with ceilings, so today's houses keep their COP.
+4. **Behind a throttling valve** the water is given and the heat follows. A circuit draws its opened conductance times (inlet - emitter), the inlet being min(tank, curve) as today, or the tank for a group that `bypasses_valve`. Closing a room gives the others nothing at once; its heat stays in the tank, and the pump is planned again on a warmer tank. No equation asks that the room heats sum to a set figure, so none can lack a solution. The COP is priced on the tank already.
+   - **The curve** is set by `nzone_flow_set`, unchanged, on the full shares. It does not read the openings, because the device does not: a manual or smart_read valve keeps its curve, and a written one turns a target into a curve the same way (`flow_target_for_indoor` calls the same function).
+   - **What a smart_write valve is sent** is unchanged: the plan's `valve_target` (`_derive_hold_schedule`, `_command_valve_target`), indoor or flow. The candidate below is solved with the targets of the plan in hand.
+   - A second source in series (`source_lifts`) heats only what the circuits draw, so a closed room lowers it; its fuel is in the objective already.
+5. **Choosing**, `plan_ceilings(problem, start) -> ceilings` (new): the pump's heat held, minimise the solver's own objective over one ceiling per room and block, between C3's bounds, by L-BFGS-B. The gradient is one pass forward and one back over `StepOperators` and the thermostat law, whatever the number of rooms. Start: the ceilings of the last plan, else each room's highest planned temperature in the block, where its thermostat begins to limit. Rounded up to the device's step. In a block with forecast heat the pump cannot turn down, C9 sets both bounds to the upper one.
+6. **Blocks.** Four equal blocks a day, from the start of the day, for every room. A slab room needs no rule: the slab is in the rollout. In the block that is running, the lower bound of a ceiling is the command that stands, so the plan never counts on a drop part 2 would not make.
+7. **One candidate, one judge.** Solve the pump with the ceilings fixed, by the same `_solve_space`. Adopt it only if `_better_objective(result, candidate) is candidate`, which is how a valve's hold schedule is adopted today. Otherwise the first plan is returned unchanged, bit for bit. No margin, no second model, no further turns: the next cycle starts from these ceilings and is the next turn.
+8. **One yardstick.** `zone_caps`, `thermostat_demand_kw` and `held_zones` do not change and never see a ceiling. Both plans are priced with the same `_settlement_caps`, and the reference for the saving is built once, before any ceiling exists.
+
+`OptimizationResult.room_ceilings`: None, or per group id a series. Beside it `room_gain`, the judged gain, also when refused. Part 1 shows them in diagnostics and stores nothing.
 
 ## Data flow
 
-Before: options -> `zone_configs` -> `_solve_space` -> plan. After, only with a room that passes E1 and E5: the same, then allocate -> solve again -> judge -> plan with or without ceilings.
+Before: options -> `zone_configs` -> `_solve_space` -> plan. After, only with a room that passes E1 and E5: the same -> `plan_ceilings` -> `_solve_space` with ceilings -> `_better_objective`.
 
 ## Invariants
 
-The comfort terms have one definition (`zone_solver.py`). The building cost stays a function of zones and temperatures only, and the power cost of power only, as the R12-NZONE-SOLVER design left them. `sum` of room heat equals delivered heat to 1e-9 kWh. The hot-water plan is not re-opened.
+One definition of the comfort terms (`zone_solver.py`). Pump, free and source heat equal delivered plus stored, lost and refused heat, to 1e-9 kWh, in every layout. The hot-water plan is not re-opened.
 
 ## Alternatives that lost
 
-- **A general QP package.** The integration ships numpy and scipy only.
-- **Ceilings as more variables of the outer solver**, as the spike does: 16 for four rooms, 128 for 32, each a rollout per gradient. Good for a spike, too slow on the target.
-- **Skip the second solve.** The first plan spreads its heat for open rooms; without a second solve the comfort gain stays and the bill's does not.
-- **Judge in one model.** Point 4 of the spike.
+- **Heat per room first, then a ceiling from it** (round 1). Many openings must become one number per block; taking the peak temperature shuts every room at its own peak, a fixed addition gives the gain away (the review's measurement), and behind a valve the heat balance can have no solution.
+- **Heat and ceilings in one solve.** The spike's `joint`. Of 21 cases it is better in 16, by up to 9 % in thirteen and by 13 to 30 % in three (small emitter and fire without a tank, fire with a written valve), and worse in two; but the outer solver works by finite differences, one rollout per unknown and gradient.
+- **Judging in shifted models**, 15 % either way (round 1). Two extra judges with an invented figure. See the closed loop in `design.md`: planned anew from measured temperatures, the single judge is enough.
+- **A curve that follows the openings.** It would model a valve no one has.
 
 ## Sibling sites
 
-By `git grep -n "emitter_share\|valve_ua(\|zone_caps\|thermostat_demand_kw\|held_zones" -- custom_components/heatpump_optimizer`. Changed: `zone_physics.py`, `valve_store.py`, and in `zone_solver.py` the functions `zone_caps`, `thermostat_demand_kw` and `held_zones`: caps and demand must read the opening too, or a closed room still asks for heat. Not changed: `zone_groups.py` (stores the share), `sysid.py` (does not arm with groups), and the readers in `thermal_model.py`, `pump_schedule.py` and `coordinator.py`, which work on the whole house before any ceiling exists; the fixer confirms each by reading it to its tail. `zone_learning.replay_params` already scales the emitter by calling and stays. `step_implicit_nzone` serves replays of measured steps and gets the measured calling, never a ceiling.
+By `git grep -n "emitter_share\|valve_ua(\|zone_caps\|thermostat_demand_kw\|held_zones" -- custom_components/heatpump_optimizer`. Changed: `simulate_nzone`, `_unvalved_flows`, `_valved_flows`, `nzone_substeps`, `nzone_valve_delivery`. Unchanged on purpose: the three yardsticks and `nzone_flow_set` (above); `_nzone_top_equilibrium` and `_settled_groups` (the tank's charge ceiling and the thermostat reference, both of the house without ceilings); `zone_groups.py` (stores the share); `sysid.py` (does not arm with groups); `zone_learning.replay_params` (measured calling); `step_implicit_nzone` (measured steps, never a ceiling). The readers in `thermal_model.py`, `pump_schedule.py` and `coordinator.py` work on the whole house before a ceiling exists; the fixer reads each to its tail.
 
 ## Evidence
 
-- Failing first: `tests/features_plan.py`, four rooms, sun in one: today's plan has no `room_ceilings` and the plant's number is above the one the ceilings give.
-- `tests/room_plant.py` built here, with its own check: energy balance, and agreement with a hand-solved single room.
-- Metamorphic, in `tests/physics_metamorphic.py`: ceilings far above the rooms give the plan without ceilings to 1e-9; swapping two rooms swaps the result; equal rooms get None; lowering one ceiling never warms that room.
-- Adjoint against finite differences, 1e-6 relative, K of 1, 4 and 32.
+- Failing first: `tests/features_plan.py`, four rooms, sun in one, once without a tank and once behind a valve: today's plan has no `room_ceilings`, and the plant's number is above the one the ceilings give.
+- `tests/room_plant.py` built here, with its own check: energy balance per layout, and agreement with a hand-solved single room.
+- **Yardstick:** both plans get the same `_settlement_caps` object and one reference; the published saving's reference is byte-identical with and without ceilings. Mutation: hand `zone_caps` the opened share.
+- Metamorphic, `tests/physics_metamorphic.py`: ceilings far above the rooms give the plan without ceilings to 1e-9; swapping two rooms swaps the result; equal rooms get None; lowering one ceiling never warms that room; behind a valve, closing one room never cools another through the water and never lowers the tank.
+- `nzone_flow_set` returns the same curve with and without ceilings; the target sent to a smart_write valve is the plan's.
+- Gradient against central differences, 1e-6 relative away from the law's two corners, with 1, 4 and 32 rooms, direct and valved.
 - Null control: every golden fixture byte-identical; no claim file entry.
-- Mutation targets: the 0.5 K opening, the C9 sum, each of the three judges, the branch on None.
-- Cost: solve time with 4, 8 and 32 rooms on the D9 target. Expected about twice today's for a house with rooms (a second solve), unchanged for all others; not measured yet.
+- Mutation targets: the 0.5 in the law, the common lift, the judge, the branch on None, the slope in `nzone_substeps`.
+- Cost: solve time with 4, 8 and 32 rooms on the D9 target. Not measured yet. Expected: a second pump solve with more sub-steps, for a house with controlled rooms; unchanged for all others.
 
 ## D12
 
-The umbrella's matrix, both arms in the plant. Its rows for layout, valve mode, tank size, emitter and pump kind are this part's to run; until part 2, the plant applies the ceilings directly.
+The umbrella's matrix, both arms in the plant. Its rows for layout, valve mode, tank size, emitter, sources and pump kind are this part's to run; until part 2 the plant applies the ceilings directly.
 
 ## Order and hot files
 
-After R12-NZONE-CARD-DOCS. Hot: `optimizer.py`, `zone_physics.py`, `valve_store.py`. No coordinator slot. New lines live in `room_alloc.py`; the calls in `optimizer.py` stand at a cap and are paid by moving the lines that fold group trajectories for the result into `zone_solver.py`.
+After R12-NZONE-CARD-DOCS. Hot: `optimizer.py`, `zone_physics.py`, `valve_store.py`. No coordinator slot. New lines live in `room_alloc.py`; the calls in `optimizer.py` stand at a cap and are paid by moving the lines that fold group trajectories for the result into `zone_solver.py`. The architecture score: `design.md`, Order and budgets.

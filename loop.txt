@@ -1,0 +1,15 @@
+house                  layout        as modelled      leaky light      tight heavy   (J open, rule minus open, two days)
+equal rooms            direct     124.89   +0.00   476.49   +0.00    96.03   +0.00
+equal rooms            valve      123.98   -0.08   457.48   +0.00    96.34   +0.00
+sun in one room        direct     137.68  -20.61   384.12  -25.05   120.16  -26.25
+sun in one room        valve      135.29  -21.36   402.90  -57.43   121.11  -34.58
+one room wanted at 17  direct     247.95 -130.02   552.51 -246.35   250.45 -154.70
+one room wanted at 17  valve      243.06 -127.82   557.12 -224.01   257.50 -169.10
+one small emitter      direct     631.25 -311.93  1425.61 -311.73   469.39 -326.00
+one small emitter      valve      652.34 -112.24  1450.55  -46.92   504.08 -284.88
+one leaky room         direct     955.54 -296.81  2992.27  -64.80   344.38 -161.06
+one leaky room         valve      932.51 -318.80  2829.31  -88.95   328.40 -157.03
+two slabs, sun         direct     134.99   -6.17   250.20   -8.31   138.90  -28.01
+two slabs, sun         valve      143.71   -2.20   303.44   -0.01   132.66  -21.32
+sun, evening fire      direct     142.85  -34.43   291.37  -53.79   150.85  -64.50
+sun, evening fire      valve      106.71  -18.56   292.81   -4.32    94.54  -23.98
