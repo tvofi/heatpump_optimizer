@@ -1,0 +1,14 @@
+# RESULT: batchf-65b93716-claims-four
+
+head=65b937161fa9c94ff484f9861ea13514bf45b741
+target=65b937161fa9c94ff484f9861ea13514bf45b741
+main=659aa761a9d82437857193287e2270798c9fe431
+tree=433050d8f6c5f4e7a32707b2012508e35aea6c66
+
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/class_ratchet.py: NOT RUN
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/harness_headers.py: NOT RUN
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/entities.py: NOT RUN
+node tests/card_drift.mjs: NOT RUN
+
+NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
+VERDICT: INCOMPLETE
