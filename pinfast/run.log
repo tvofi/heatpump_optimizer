@@ -81,3 +81,10 @@
 05:19:58 KILLED custom_components/heatpump_optimizer/lockstep.py:143 GUARD_OFF by tests/guard_pins.py (18s): R11-D3-PINS-solver runs side by side leave no thread behind
 05:20:02 KILLED custom_components/heatpump_optimizer/lockstep.py:193 BOOLOP by tests/guard_pins.py (20s): R11-D3-PINS-solver 1e3d6835 GIL yield between starts
 05:20:06 KILLED custom_components/heatpump_optimizer/lockstep.py:213 RETURN_DEL by tests/guard_pins.py (18s): R11-D3-PINS-solver the law holds from the first refused end on
+05:20:16 KILLED custom_components/heatpump_optimizer/optimizer.py:1842 GUARD_OFF by tests/guard_pins.py (19s): R11-D3-PINS-solver 92e6a72a all solves failed raises
+05:20:22 KILLED custom_components/heatpump_optimizer/optimizer.py:2054 RETURN_DEL by tests/guard_pins.py (20s): R11-D3-PINS-solver deb28126 0.1 kW steps not logged active; R11-D3-PINS-solver 4e5a67b9 0.1 kW steps not planned heating hours; R11-D3-PINS-solver ed5e3ec5 0.1 
+05:20:25 KILLED custom_components/heatpump_optimizer/optimizer.py:3683 RETURN_DEL by tests/guard_pins.py (19s): R11-MUTPIN-optimizer a8295e2d zero buffer COP priced finitely
+05:20:26 KILLED custom_components/heatpump_optimizer/optimizer.py:3697 RETURN_DEL by tests/guard_pins.py (20s): R11-D3-PINS-solver ce686724 forced-on step at floor releases nothing; R11-D3-PINS-solver 8fd14c24 forced-off step near floor released; R11-D3-PINS-solver 856aa3
+05:20:32 KILLED custom_components/heatpump_optimizer/optimizer.py:5044 GUARD_OFF by tests/guard_pins.py (16s): R11-D3-PINS-solver 68ef00f4 manual plan repaired at most three rounds; R11-D3-PINS-solver both solve paths commit every end; R11-D3-PINS-solver deb28126 0.1 kW 
+05:20:40 KILLED custom_components/heatpump_optimizer/optimizer.py:5318 CMP_BOUND by tests/guard_pins.py (18s): R11-D3-PINS-solver bbcded8a tightened-step count logged
+05:20:43 KILLED custom_components/heatpump_optimizer/optimizer.py:5773 GUARD_OFF by tests/guard_pins.py (18s): R11-MUTPIN-optimizer 45535842 1e-6 kW surplus publishes no series

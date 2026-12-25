@@ -34,6 +34,41 @@
     "old": "    if len(works) == 1:  # nothing to share: no thread",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # nothing to share: no thread`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._build_comfort_bounds GUARD_OFF 9769eff9": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        if not self.model.params.nzone_active:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=18."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._pv_surplus_list GUARD_OFF df43b236": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        if self._pv_surplus is None or not np.any(self._pv_surplus > 1e-6):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._tighten_buffer_caps CMP_BOUND a1de0604": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "                int(np.count_nonzero(refused > 1e-9 if full is None else full)),",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`int(np.count_nonzero(refused >= 1e-9 if full is None else full)),`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_judged RETURN_DEL 127322ba": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    return np.asarray(result.sensor_trajectory(two_zone), dtype=float), floors",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=19."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_multi_start_minimize GUARD_OFF f5f1af71": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        if isinstance(outcome, Exception):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_served_arm RETURN_DEL a7ecc46b": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    return shipped",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=8."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_terminal_row_cost.row_cost RETURN_DEL 1e2543e7": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "            return refill_price * (per_cop if refill is None else refill(per_cop, deficit + buffer_deficit))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/zone_solver.py:stored_heat_kwh RETURN_DEL 5da28076": {
     "killed_by": "tests/debug_collect.py",
     "old": "    return total",
