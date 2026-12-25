@@ -5926,6 +5926,29 @@ R.check(
 )
 
 
+def _ff_handed(solved_min):
+    """The hand-overs one cycle's read makes, and the plan's stamp after it in minutes from now; ``solved_min`` likewise."""
+    c = _SlCoord(FakeHass({}), _SlEntry(data={"tibber_token": "x", "weather_entity": "weather.home"}))
+    if solved_min is not None:
+        c._last_optimization = _FR_NOW + _sl_td(minutes=solved_min)
+    hub, calls = c._pipeline.hub, []
+    real = hub.hand_over
+    hub.hand_over = lambda at: (calls.append(at), real(at))
+    _sl_asyncio.run(c._update_current_state())
+    stamp = c._last_optimization
+    return len(calls), None if stamp is None else (stamp - _FR_NOW) / _sl_td(minutes=1)
+
+
+_ep_dt.freeze(_FR_NOW)
+try:
+    _ff_hands = {m: _ff_handed(m) for m in (-30, 60, None)}
+finally:
+    _ep_dt.freeze(None)
+R.check(
+    "an ordinary cycle read leaves the plan's age alone, a clock set back hands the plan over once, no plan yet none",
+    _ff_hands == {-30: (0, -30.0), 60: (1, 0.0), None: (0, None)}, repr(_ff_hands),
+)
+
 def _ff_fold(configured, target, recovering=False):
     """The floor published and the configured one beside it, both read from an entry that stores these figures."""
     away = _ff_aw.config_from_mapping({"away_temperature": target}).away_temperature
