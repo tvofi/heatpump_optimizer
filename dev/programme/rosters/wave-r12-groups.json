@@ -1314,7 +1314,7 @@
     "commit": "1d8f7cf7803437ba84e21ad6212e92a7fbfd172e",
     "last_step": null,
     "next_step": "part 2 on handoff-wip/r12-solver-starts: review, then batch E",
-    "note": "Ruling 2026-12-24: solver-dhw-legs lands before #4871; #4871 may be signed, posted and approved but merges only right before solver-tank-credit-r2 (no release carries it without that repair); tank-credit lands after dhw-legs. Part 2 (coordinator, 02:30Z): handoff-wip/r12-solver-starts 94f917da on batch D 86a1a305, fixer aa6518b50e56b0732; lands in batch E, never holds batch D. The old ref handoff-wip/r12-seam-solver-objective 707b8abf is dead, replaced by #4871. The #4871 work (1d8f7cf7) is contained in batch D 9a52198a. Verdict audit 25 December, batch D body source: 1d8f7cf7 probe/pre-4871-1d8f7cf7-local. D\u2019s own repairs have no verdict at any head (0b8e18b7, c7d6c790, ff48499e, 58c359c2, 0c925c60, 860cf865, 8f0d61bf, 9fd52f9c, a8136212, 4a44a6f3); ordered to a1aa9b687ce30f357: merge unless said.",
+    "note": "Ruling 2026-12-24: solver-dhw-legs lands before #4871; #4871 may be signed, posted and approved but merges only right before solver-tank-credit-r2 (no release carries it without that repair); tank-credit lands after dhw-legs. Part 2 (coordinator, 02:30Z): handoff-wip/r12-solver-starts 94f917da on batch D 86a1a305, fixer aa6518b50e56b0732; lands in batch E, never holds batch D. The old ref handoff-wip/r12-seam-solver-objective 707b8abf is dead, replaced by #4871. The #4871 work (1d8f7cf7) is contained in batch D 9a52198a. Verdict audit 25 December, batch D body source: 1d8f7cf7 probe/pre-4871-1d8f7cf7-local. D\u2019s own repairs have no verdict at any head (0b8e18b7, c7d6c790, ff48499e, 58c359c2, 0c925c60, 860cf865, 8f0d61bf, 9fd52f9c, a8136212, 4a44a6f3); ordered to a1aa9b687ce30f357: merge unless said. Coordinator 25 December: batch D is split; this group\u2019s part is in D2 (tank credit, #4871, lockstep, eval cost, the zone solver, cycle surface 5f298b3f and cb41cd00, D\u2019s solver repairs), behind D1.",
     "pr": 4871
    },
    "gates_finders": false
@@ -1777,7 +1777,7 @@
     "commit": "33b5aef4a5f59c4789d22f2b5dbbe62073a31f55",
     "last_step": null,
     "next_step": "review (a1aa9b687ce30f357) and cloud test at 33b5aef4; holds release-F 15307de9 and batch C 18316ac1; join place with acc0",
-    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) Contained in batch D (9a52198a; D\u2019s head will move with repairs). Verdict audit 25 December, batch D body source: 33b5aef4 probe/pre-actuation-lifecycle-33b5aef4-local: merge unless said."
+    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) Contained in batch D (9a52198a; D\u2019s head will move with repairs). Verdict audit 25 December, batch D body source: 33b5aef4 probe/pre-actuation-lifecycle-33b5aef4-local: merge unless said. Coordinator 25 December: batch D is split; this group\u2019s part is in D1 (handoff-wip/r12-batch-d1), which goes first, after #4920 and the tools batch."
    },
    "prework": {
     "4478": "READY",
@@ -2169,7 +2169,7 @@
     "commit": "ea9f52cb1c7e313eb499221595ceb0de757918df",
     "last_step": null,
     "next_step": "reviewed merge at ea9f52cb; waits for its batch",
-    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) Contained in batch D (9a52198a; D\u2019s head will move with repairs). Verdict audit 25 December, batch D body source: ea9f52cb probe/pre-config-flow-input-ea9f52cb-local: merge unless said."
+    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) Contained in batch D (9a52198a; D\u2019s head will move with repairs). Verdict audit 25 December, batch D body source: ea9f52cb probe/pre-config-flow-input-ea9f52cb-local: merge unless said. Coordinator 25 December: batch D is split; this group\u2019s part is in D1 (handoff-wip/r12-batch-d1), which goes first, after #4920 and the tools batch."
    },
    "prework": {
     "4417": "no STATUS line"
@@ -6884,7 +6884,7 @@
     "commit": null,
     "last_step": null,
     "next_step": "dispatch when its after edges have merged (revision 5)",
-    "note": "revision 4: catch-up finder pass | move-finding #3764 from R12-SEAM-actuation-step (issues) | move-finding #4761 from R12-SEAM-cycle (issues) | move-finding #4763 from R12-SEAM-actuation-step (issues) Part 1 (handoff/r12-class-close-product-p1 b8a0b437) is contained in batch D 9a52198a. Verdict audit 25 December, batch D body source: b8a0b437 probe/pre-class-close-product-p1-b8a0b437-local: merge unless said."
+    "note": "revision 4: catch-up finder pass | move-finding #3764 from R12-SEAM-actuation-step (issues) | move-finding #4761 from R12-SEAM-cycle (issues) | move-finding #4763 from R12-SEAM-actuation-step (issues) Part 1 (handoff/r12-class-close-product-p1 b8a0b437) is contained in batch D 9a52198a. Verdict audit 25 December, batch D body source: b8a0b437 probe/pre-class-close-product-p1-b8a0b437-local: merge unless said. Coordinator 25 December: batch D is split; this group\u2019s part is in D1 (handoff-wip/r12-batch-d1), which goes first, after #4920 and the tools batch."
    }
   },
   {
@@ -8914,7 +8914,8 @@
     "D9-s3-07: ruled yes, the cycle-lane scenario measures the house it names. Land the commit on handoff-wip/r12-fix-test-gates-f-cycle-house: tests/cycle_budgets.json heavy_old/shoulder.solves 1 to 2 and .yields 442 to 170, with the raise justification of decision 0013 in the body (mandate 7995383668).",
     "unsettled_caps(): four commit or table readings can be swapped with every check green; the scenarios are in ev/swap_sim.py of probe/pre-4849-7da06270, each to be red with its swap.",
     "Unrouted survivor on main: modbus_prefill.py _clock CMP_BOUND 0c6e434d (run 51696732058): pin or triage it.",
-    "Also the mutation survivor carries of the groups batch C landed, where #4919 did not kill them (check each at main): R12-SEAM-money-settlement, R12-SEAM-solver-dhw-legs, R12-NZONE-PHYSICS, R12-SEAM-learners-sysid-F."
+    "Also the mutation survivor carries of the groups batch C landed, where #4919 did not kill them (check each at main): R12-SEAM-money-settlement, R12-SEAM-solver-dhw-legs, R12-NZONE-PHYSICS, R12-SEAM-learners-sysid-F.",
+    "Mutation survivors on main (survivor-route/board.txt of 07:14Z), owed here: away.py:interpret_presence f7c55656; away.py:resolve d01e8e0a; dhw_planner.py:_repair_dhw_floor 1198d8b3; scenario_offer.py:_backfill_cutoffs 3941118f; scenario_savings.py:_apply_backfilled_totals 8ad95b7c; scenario_savings.py:_backfill_single_month c3f1acac; scenario_savings.py:_hourly_entity_status f9d4240b; scenario_savings.py:_pre_cutoff_context 9dcb9519; sysid.py:_slab_drift_bias_halfwidth 2035e51b; sysid.py:_slab_drift_bias_halfwidth ad24faa5. The four in fabric_learning.py end with batch D. dhw_planner.py and sysid.py touch code batch D changes: check first whether these sites still exist after D."
    ],
    "wave": 12,
    "resume": {
@@ -9023,8 +9024,7 @@
     "R12-SEAM-learners-sysid",
     "R12-SEAM-learners-admission",
     "R12-SEAM-learners-admission-F",
-    "R12-SEAM-learners-sysid-F",
-    "R12-OWNER-EMITTER-CONDUCTANCE"
+    "R12-SEAM-learners-sysid-F"
    ],
    "files": [
     "custom_components/heatpump_optimizer/coordinator.py",
@@ -9053,7 +9053,7 @@
     "commit": "f988e0f2ecd8672e66f97a929e92cedbc01649ec",
     "last_step": null,
     "next_step": "fixer.md dispatched: part 1 building (aa6518)",
-    "note": "Part 1 5da34abdfbfb26a9a574146ef233ab577648a3d1 is in batch C 45ac0e07, part 2 f988e0f2ecd8672e66f97a929e92cedbc01649ec in batch D 9a52198a, both with merge verdicts. Left as carries: the emitter learner per zone group (to R12-OWNER-EMITTER-CONDUCTANCE), D3-s1-01 and reanchor_zone_losses (to R12-CLASS-CLOSE-PRODUCT). Verdict audit 25 December, batch D body source: f988e0f2 probe/pre-nzone-learner-p2-f988e0f2-local: merge unless said."
+    "note": "Part 1 5da34abdfbfb26a9a574146ef233ab577648a3d1 is in batch C 45ac0e07, part 2 f988e0f2ecd8672e66f97a929e92cedbc01649ec in batch D 9a52198a, both with merge verdicts. Left as carries: the emitter learner per zone group (to R12-OWNER-EMITTER-CONDUCTANCE), D3-s1-01 and reanchor_zone_losses (to R12-CLASS-CLOSE-PRODUCT). Verdict audit 25 December, batch D body source: f988e0f2 probe/pre-nzone-learner-p2-f988e0f2-local: merge unless said. Coordinator 25 December: batch D is split; this group\u2019s part is in D1 (handoff-wip/r12-batch-d1), which goes first, after #4920 and the tools batch."
    }
   },
   {
@@ -9184,7 +9184,7 @@
     "commit": "8c4cc0581d0bd9021b9b268486b02cac3d4bedee",
     "last_step": null,
     "next_step": "designer.md first (pipelined behind R12-NZONE-PHYSICS umbrella design), then design review and fixer when after edges have merged (revision 7)",
-    "note": "revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room) | set-files files [\u2019custom_components/heatpump_optimizer/optimizer.py\u2019, \u2019custom_components/heatpump_optimizer/rooms.py\u2019, \u2019custom_components/heatpump_optimizer/ledger.py\u2019] -> [\u2019custom_components/heatpump_optimizer/optimizer.py\u2019, \u2019custom_components/heatpump_optimizer/rooms.py\u2019, \u2019custom_components/heatpump_optimizer/ledger.py\u2019, \u2019custom_components/heatpump_optimizer/away.py\u2019, \u2019custom_components/heatpump_optimizer/whatif.py\u2019, \u2019custom_components/heatpump_optimizer/price_tiles.py\u2019] Contained in batch D (9a52198a; D\u2019s head will move with repairs). Verdict audit 25 December, batch D body source: 8c4cc058 probe/pre-nzone-solver-8c4cc058-local2: merge unless said."
+    "note": "revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room) | set-files files [\u2019custom_components/heatpump_optimizer/optimizer.py\u2019, \u2019custom_components/heatpump_optimizer/rooms.py\u2019, \u2019custom_components/heatpump_optimizer/ledger.py\u2019] -> [\u2019custom_components/heatpump_optimizer/optimizer.py\u2019, \u2019custom_components/heatpump_optimizer/rooms.py\u2019, \u2019custom_components/heatpump_optimizer/ledger.py\u2019, \u2019custom_components/heatpump_optimizer/away.py\u2019, \u2019custom_components/heatpump_optimizer/whatif.py\u2019, \u2019custom_components/heatpump_optimizer/price_tiles.py\u2019] Contained in batch D (9a52198a; D\u2019s head will move with repairs). Verdict audit 25 December, batch D body source: 8c4cc058 probe/pre-nzone-solver-8c4cc058-local2: merge unless said. Coordinator 25 December: batch D is split; this group\u2019s part is in D2 (tank credit, #4871, lockstep, eval cost, the zone solver, cycle surface 5f298b3f and cb41cd00, D\u2019s solver repairs), behind D1."
    }
   },
   {
@@ -9261,7 +9261,7 @@
     "commit": "75477dff66721b2a4c3c1d412eeb45c464e00539",
     "last_step": null,
     "next_step": "part 2 fixer when acc0 names the join of nzone-solver with batch C; parts 1 and 3 wait for their edges",
-    "note": "Cycle surface part 1 has a merge verdict at 5f298b3f and is contained in batch D 9a52198a (not batch E as noted before). part 1 no longer waits for M2 P3: whichever lands second moves the one call (deviation from design 75477dff, by=orch 2026-12-24) Verdict audit 25 December, batch E body source: 5f298b3f pre-nzone-cycle-surface-p1 (already in D): merge unless said."
+    "note": "Cycle surface part 1 has a merge verdict at 5f298b3f and is contained in batch D 9a52198a (not batch E as noted before). part 1 no longer waits for M2 P3: whichever lands second moves the one call (deviation from design 75477dff, by=orch 2026-12-24) Verdict audit 25 December, batch E body source: 5f298b3f pre-nzone-cycle-surface-p1 (already in D): merge unless said. Coordinator 25 December: batch D is split; this group\u2019s part is in D2 (tank credit, #4871, lockstep, eval cost, the zone solver, cycle surface 5f298b3f and cb41cd00, D\u2019s solver repairs), behind D1."
    }
   },
   {
@@ -9852,7 +9852,7 @@
     "last_step": null,
     "next_step": "blocked at 554e1989 (card resends stored values the services refuse); fixer r2 claimed; then a delta review by a643808078aa42831, then the whole test",
     "pr": null,
-    "note": "plan source: plan/r12 revision 11 (post-baseline); overlap admitted (R12-SEAM-money-settlement, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-NZONE-LEARNER, R12-NZONE-PHYSICS, R12-NZONE-SOLVER, R12-NZONE-CYCLE-SURFACE, R12-NZONE-CONFIG-FLOW): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) Contained in batch D (9a52198a; D\u2019s head will move with repairs). Verdict audit 25 December, batch D body source: 6f7ec1d1 probe/pre-m3-duplication-6f7ec1d1-local (the roster\u2019s 554e1989 reads blocked; D holds 6f7ec1d1): merge unless said."
+    "note": "plan source: plan/r12 revision 11 (post-baseline); overlap admitted (R12-SEAM-money-settlement, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-NZONE-LEARNER, R12-NZONE-PHYSICS, R12-NZONE-SOLVER, R12-NZONE-CYCLE-SURFACE, R12-NZONE-CONFIG-FLOW): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) Contained in batch D (9a52198a; D\u2019s head will move with repairs). Verdict audit 25 December, batch D body source: 6f7ec1d1 probe/pre-m3-duplication-6f7ec1d1-local (the roster\u2019s 554e1989 reads blocked; D holds 6f7ec1d1): merge unless said. Coordinator 25 December: batch D is split; this group\u2019s part is in D1 (handoff-wip/r12-batch-d1), which goes first, after #4920 and the tools batch."
    },
    "prework": {
     "4480": "no STATUS line",
@@ -10084,7 +10084,7 @@
     "last_step": null,
     "next_step": "cloud opus review queued; split test on trial head d6a13fef (batch C cf85256e)",
     "pr": null,
-    "note": "plan source: plan/r12 revision 11 (post-baseline); overlap admitted (R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-NZONE-CONFIG-FLOW, R12-MOVE-M3-DUPLICATION): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) Contained in batch D (9a52198a; D\u2019s head will move with repairs). Verdict audit 25 December, batch D body source: d95f382e probe/pre-money-tariff-f-d95f382e-local: merge unless said."
+    "note": "plan source: plan/r12 revision 11 (post-baseline); overlap admitted (R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-NZONE-CONFIG-FLOW, R12-MOVE-M3-DUPLICATION): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) Contained in batch D (9a52198a; D\u2019s head will move with repairs). Verdict audit 25 December, batch D body source: d95f382e probe/pre-money-tariff-f-d95f382e-local: merge unless said. Coordinator 25 December: batch D is split; this group\u2019s part is in D1 (handoff-wip/r12-batch-d1), which goes first, after #4920 and the tools batch."
    },
    "prework": {
     "4480": "no STATUS line",
@@ -10583,7 +10583,7 @@
     "last_step": null,
     "next_step": "waits on its parent's merge and on readable finding texts, then fixer.md",
     "pr": null,
-    "note": "plan source: plan/r12 revision 14; overlap admitted (R12-SEAM-money-settlement, R12-SEAM-solver-dhw-legs, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-dev-docs, R12-NZONE-LEARNER, R12-NZONE-CYCLE-SURFACE, R12-NZONE-CARD-DOCS, R12-MOVE-M3-DUPLICATION, R12-SEAM-learners-sysid-F, R12-SEAM-learners-admission-F): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) | move-finding #3749 from R12-SEAM-actuation-release (issues) | move-finding #4765 from R12-SEAM-actuation-release (issues) Contained in batch D (9a52198a; D\u2019s head will move with repairs). Verdict audit 25 December, batch D body source: 15307de9 probe/pre-actuation-release-f-15307de9-local: merge unless said."
+    "note": "plan source: plan/r12 revision 14; overlap admitted (R12-SEAM-money-settlement, R12-SEAM-solver-dhw-legs, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-dev-docs, R12-NZONE-LEARNER, R12-NZONE-CYCLE-SURFACE, R12-NZONE-CARD-DOCS, R12-MOVE-M3-DUPLICATION, R12-SEAM-learners-sysid-F, R12-SEAM-learners-admission-F): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) | move-finding #3749 from R12-SEAM-actuation-release (issues) | move-finding #4765 from R12-SEAM-actuation-release (issues) Contained in batch D (9a52198a; D\u2019s head will move with repairs). Verdict audit 25 December, batch D body source: 15307de9 probe/pre-actuation-release-f-15307de9-local: merge unless said. Coordinator 25 December: batch D is split; this group\u2019s part is in D1 (handoff-wip/r12-batch-d1), which goes first, after #4920 and the tools batch."
    },
    "prework": {},
    "gates_finders": false
@@ -10743,7 +10743,7 @@
     "last_step": null,
     "next_step": "review (a1aa9b687ce30f357) and cloud test at e586a2f4; new mutation sites proven after batch C, before its PR; lands in batch D or its own batch after C",
     "pr": null,
-    "note": "plan source: plan/r12 revision 14; overlap admitted (R12-SEAM-money-settlement, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-TEXT-comments-production, R12-NZONE-LEARNER, R12-NZONE-CYCLE-SURFACE, R12-MOVE-M3-DUPLICATION, R12-SEAM-learners-sysid-F, R12-SEAM-learners-admission-F, R12-SEAM-actuation-release-F, R12-SEAM-entry-config-F): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) Contained in batch D (9a52198a; D\u2019s head will move with repairs). Verdict audit 25 December, batch D body source: e586a2f4 probe/pre-inputs-freshness-f-e586a2f4-local: merge unless said."
+    "note": "plan source: plan/r12 revision 14; overlap admitted (R12-SEAM-money-settlement, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-TEXT-comments-production, R12-NZONE-LEARNER, R12-NZONE-CYCLE-SURFACE, R12-MOVE-M3-DUPLICATION, R12-SEAM-learners-sysid-F, R12-SEAM-learners-admission-F, R12-SEAM-actuation-release-F, R12-SEAM-entry-config-F): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) Contained in batch D (9a52198a; D\u2019s head will move with repairs). Verdict audit 25 December, batch D body source: e586a2f4 probe/pre-inputs-freshness-f-e586a2f4-local: merge unless said. Coordinator 25 December: batch D is split; this group\u2019s part is in D1 (handoff-wip/r12-batch-d1), which goes first, after #4920 and the tools batch."
    },
    "prework": {},
    "gates_finders": false
@@ -12328,7 +12328,7 @@
     "last_step": null,
     "next_step": "dispatch designer.md",
     "pr": null,
-    "note": "Part 3 has a merge verdict at 7c0516c9 and joins batch E (acc0 joins it). Part 4 has a merge verdict at 7b2942ed and joins batch E. All five parts approved at 4c03bf2c (design-verdict 4b6f2e96). P1 in progress (fix-m2-p1). P2 handed off: handoff/r12-fix-m2-p2 274e7467c4, review pre-m2-p2 queued. P5 at P1 handoff, P4 after cycle-lifecycle part 1, services-repairs-F and config-validation, P3 last. over cap: critical path (part P4, job fix-m2-p4 on 18316ac1; CYCLE-SURFACE part 1 needs it). P5 handed off at 9d94d8cf (handoff/r12-fix-m2-p5): cloud opus review queued; tested on a trial merge onto batch C f2a265ff. Verdict audit 25 December, batch E body source: 7c0516c9 probe/pre-m2-p3-2ff318e6-local (line 1 names 7c0516c9), 7b2942ed probe/pre-m2-p4-7b2942ed-local (already in D): merge unless said."
+    "note": "Part 3 has a merge verdict at 7c0516c9 and joins batch E (acc0 joins it). Part 4 has a merge verdict at 7b2942ed and joins batch E. All five parts approved at 4c03bf2c (design-verdict 4b6f2e96). P1 in progress (fix-m2-p1). P2 handed off: handoff/r12-fix-m2-p2 274e7467c4, review pre-m2-p2 queued. P5 at P1 handoff, P4 after cycle-lifecycle part 1, services-repairs-F and config-validation, P3 last. over cap: critical path (part P4, job fix-m2-p4 on 18316ac1; CYCLE-SURFACE part 1 needs it). P5 handed off at 9d94d8cf (handoff/r12-fix-m2-p5): cloud opus review queued; tested on a trial merge onto batch C f2a265ff. Verdict audit 25 December, batch E body source: 7c0516c9 probe/pre-m2-p3-2ff318e6-local (line 1 names 7c0516c9), 7b2942ed probe/pre-m2-p4-7b2942ed-local (already in D): merge unless said. Coordinator 25 December: batch D is split; this group\u2019s part is in D1 (handoff-wip/r12-batch-d1), which goes first, after #4920 and the tools batch."
    },
    "prework": {
     "4480": "no STATUS line",
@@ -12604,7 +12604,7 @@
     "last_step": null,
     "next_step": "dispatch fixer.md now, stacked on #4871",
     "pr": null,
-    "note": "Ruling 2026-12-24: solver-dhw-legs lands before #4871; #4871 may be signed, posted and approved but merges only right before solver-tank-credit-r2 (no release carries it without that repair); tank-credit lands after dhw-legs. Contained in batch D (9a52198a; D\u2019s head will move with repairs). Verdict audit 25 December, batch D body source: 39aa1f39, 7bb1af11, 2206bc36, c3c7aabb, dc48c76c, 4766e484 (probe/pre-solver-*): merge unless said."
+    "note": "Ruling 2026-12-24: solver-dhw-legs lands before #4871; #4871 may be signed, posted and approved but merges only right before solver-tank-credit-r2 (no release carries it without that repair); tank-credit lands after dhw-legs. Contained in batch D (9a52198a; D\u2019s head will move with repairs). Verdict audit 25 December, batch D body source: 39aa1f39, 7bb1af11, 2206bc36, c3c7aabb, dc48c76c, 4766e484 (probe/pre-solver-*): merge unless said. Coordinator 25 December: batch D is split; this group\u2019s part is in D2 (tank credit, #4871, lockstep, eval cost, the zone solver, cycle surface 5f298b3f and cb41cd00, D\u2019s solver repairs), behind D1."
    },
    "gates_finders": false,
    "prework": {}
