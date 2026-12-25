@@ -2,3 +2,4 @@
 1798201489 CKPT read the defect, the hotfix and the reviewer's harness; next: reproduce in real Home Assistant snapshot 416a4ef10b34
 1798201555 HB reproduced on v11.1.0 in real HA; building the check
 1798201703 CKPT real-HA check written; running it on v11.1.0 and the base snapshot 4378ff8373c4
+1798201726 HB waits for done-n1
