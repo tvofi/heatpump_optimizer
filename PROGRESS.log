@@ -4,3 +4,4 @@
 1798157981 HB QUESTION: the judging script and its seen set are on no ref I can find (verdict d159b426 carries neither). Please publish them and NOTE the ref. Until then I rebuild the five rules from the verdict's words, on rows of my own
 1798158304 HB alive
 1798158703 CKPT both cures in the harness, baseline of the rebuilt five rules still running snapshot 89be241e4055
+1798158899 CKPT judging harness rebuilt with rows drawn at random; baseline running snapshot 0fc01541135e
