@@ -872,6 +872,59 @@ _br_table("without a valve a metered step's heat arrives whole, and a planned on
 _br_table("a leg is short of its minimum by more than a millionth of a minute", _br_legs.short_of,
           ((10.0 - 1.5e-6, 10.0), True), ((10.0 - 0.5e-6, 10.0), False), ((10.0, 10.0), False))
 
+R.section("Batch C: an unload in the middle of the offer's lookup leaves the next setup its answer")
+
+import asyncio as _br_aio
+
+from heatpump_optimizer import entry_tasks as _br_tasks
+from heatpump_optimizer import scenario_offer as _br_offer
+
+
+class _BrLoader:
+    """Home Assistant's loader for one domain: the first caller looks on disk, every later one waits for the
+    first one's future, and nobody but that first caller resolves it."""
+
+    def __init__(self, found):
+        self.found, self.waits, self.looks, self.disk = found, None, 0, _br_aio.Event()
+
+    async def get(self, _hass, domain):
+        if self.waits is None:
+            self.waits, self.looks = _br_aio.get_running_loop().create_future(), self.looks + 1
+            await self.disk.wait()
+            self.waits.set_result(None)
+            self.waits = None
+        else:
+            await _br_aio.wait([self.waits])
+        if self.found is None:
+            raise LookupError(domain)
+        return self.found
+
+
+async def _br_reloaded(found):
+    """The offer's task ended by an unload in the middle of its lookup, then the next run's: what that lookup says,
+    "nothing" where it does not end, and how often the disk was read; the last figure is what was logged as lost."""
+    loader, hass, lost = _BrLoader(found), FakeHass(), []
+    _br_aio.get_running_loop().set_exception_handler(lambda _loop, context: lost.append(context["message"]))
+    hass.async_create_task = lambda coro, *_args, **_kw: _br_aio.ensure_future(coro)
+    run = _br_tasks.EntryTasks(hass, FakeEntry())
+    with _BrSwap(_br_offer, async_get_integration=loader.get):
+        offer = run.spawn(_br_offer.async_maybe_offer_external_integration(hass), stop=True)
+        for _ in range(3):
+            await _br_aio.sleep(0)
+        await run.end(_br_aio.sleep(0))
+        again = _br_aio.ensure_future(_br_offer._external_installed(hass))
+        await _br_aio.sleep(0)
+        loader.disk.set()
+        done, _ = await _br_aio.wait([again], timeout=2.0)
+        said = again.result() if done else "nothing"
+        again.cancel()
+        await _br_aio.sleep(0)
+    return offer.cancelled(), said, loader.looks, lost
+
+
+_br_table("the unload ends the offer's task, its lookup ends by itself, and the next setup hears whether the integration is installed",
+          lambda found: _br_aio.run(_br_reloaded(found)), ((None,), (True, False, 1, [])), (("found",), (True, True, 1, [])))
+
 R.section("Batch D: what the zone groups learn, carry and hold back")
 
 from collections import defaultdict
