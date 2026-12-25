@@ -1,4 +1,4 @@
-VERDICT: INCOMPLETE
+VERDICT: FAIL
 head=d731a13c80846eefca38470371d63e41a70608d5
 main=381da76e7e8f303993c2fafa6b79775b8ae1e422
 planned: features_cycle features_dhw features_inputs features_surface features_plan features_model features_actuation manual_plan golden guard_pins rolling optimality edge
@@ -14,5 +14,5 @@ golden rc=1 seconds=0
 guard_pins rc=0 seconds=12
 rolling rc=0 seconds=344
 optimality rc=0 seconds=266
-edge NOT RUN
+edge rc=0 seconds=54
 --- FAIL lines (3 following lines) ---
