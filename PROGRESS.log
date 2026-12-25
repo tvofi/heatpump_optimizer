@@ -1,3 +1,4 @@
 1798181442 INIT r12-ciproxy-batchd-4a44a6f3-entities
 1798181455 HB alive
 1798181455 CKPT init done, starting unshallow and checkout snapshot f2c90bf6c353
+1798181509 CKPT driver launched detached: setup, then whole tests/entities.py, then RESULT.md publish snapshot f0678e24d7ab
