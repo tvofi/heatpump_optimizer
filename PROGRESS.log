@@ -1,3 +1,4 @@
 1798193310 INIT r12-ciproxy-batchd1-d0608f6a-card
 1798193432 CKPT started: fetch and setup of batch D1 card job snapshot 74687940cb90
 1798193439 HB alive
+1798193460 CKPT pinned head checked out, browser install run snapshot f123d1a8a59b
