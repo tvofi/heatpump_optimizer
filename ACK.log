@@ -1,0 +1,1 @@
+ack 1 1798229420 NOTE Leave out tools/audit/seat/batch_build_selftest.py (a module that batch_build.py --self-test imports; that step already ran green) and the two steps about the committed table and the detached status (both ran in the earlier box). Name them in RESULT.md as not asked. The rest stands.
