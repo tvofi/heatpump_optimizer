@@ -123,7 +123,7 @@ PLANTS = "tests/plants.py"
 MANIFEST = "tests/features_frozen_budgets.json"
 PKG = "heatpump_optimizer"
 SEAMS = {
-    "inputs": "inputs pump_signals pump_mode running_signal flow_meter heat_energy open_meteo external_heat "
+    "inputs": "inputs pump_signals pump_mode running_signal cycle_draw flow_meter heat_energy open_meteo external_heat "
               "setpoint_check rooms room_history room_record entry_config",
     "model": "thermal_model sysid accuracy comfort_learning curve_learning dhw_learning defrost learner_progress "
              "learning_freeze slab_seed drift flow_lift heat_curve presets batchmath cop_law",
