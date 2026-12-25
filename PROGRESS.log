@@ -3,3 +3,4 @@
 1798162679 CKPT setup: unshallow and checkout of 2d960d09 snapshot 25ff162582ff
 1798162939 CKPT part j: fold-ledger-check rc=0 snapshot 52da51930f3b
 1798162947 CKPT part j: wave-script-2-restore rc=0 snapshot cb7d1307a0e6
+1798162952 CKPT part j: wave-script-3-branching rc=0 snapshot 18b58cedc7a5
