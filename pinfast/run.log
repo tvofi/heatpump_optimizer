@@ -92,3 +92,5 @@
 05:39:55 KILLED custom_components/heatpump_optimizer/zone_solver.py:434 RETURN_DEL by tests/typing_ruler.py (19s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 05:40:32 harmless comment under tests/validate.py: LIVES 21s
 05:40:32 KILLED custom_components/heatpump_optimizer/zone_solver.py:460 CLAMP_DROP by tests/validate.py (21s): [2zone winter, no DHW] savings -1380.5725341837967% out of range
+05:40:48 harmless comment under tests/edge.py: LIVES 26s
+05:40:48 KILLED custom_components/heatpump_optimizer/optimizer.py:3712 GUARD_OFF by tests/edge.py (27s): [room lift named] room_floor 0 with the lift, 0 on the margins alone, 0 unlifted; plan equal True
