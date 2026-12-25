@@ -32,3 +32,4 @@
 1798230897 HB alive
 1798230906 CKPT harness folded and committed; starting part 3 snapshot f02f62815c37
 1798231058 CKPT part 3 committed; lives table running snapshot 1834bbdca3ca
+1798231070 HB waits for done-table
