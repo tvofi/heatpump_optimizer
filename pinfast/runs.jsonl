@@ -98,3 +98,12 @@
 {"site": "custom_components/heatpump_optimizer/optimizer.py:1109 CMP_BOUND", "driver": "tests/backtest.py", "seconds": 202.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/optimizer.py:1905 CONST", "driver": "tests/features_surface.py", "seconds": 194.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/optimizer.py:1119 GUARD_OFF", "driver": "tests/backtest.py", "seconds": 189.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:1905 CONST", "driver": "tests/config_flow_steps.py", "seconds": 51.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:1967 GUARD_OFF", "driver": "tests/features_surface.py", "seconds": 151.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:1905 CONST", "driver": "tests/features_actuation.py", "seconds": 116.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:1905 CONST", "driver": "tests/debug_collect.py", "seconds": 2.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:1905 CONST", "driver": "tests/validate.py", "seconds": 35.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:1967 GUARD_OFF", "driver": "tests/features_inputs.py", "seconds": 75.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:2065 GUARD_OFF", "driver": "tests/features_model.py", "seconds": 230.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:2181 CMP_BOUND", "driver": "tests/features_model.py", "seconds": 227.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:1905 CONST", "driver": "tests/features_inputs.py", "seconds": 69.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
