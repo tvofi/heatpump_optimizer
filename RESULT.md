@@ -9,7 +9,7 @@ tests/features_actuation.py rc=0 seconds=257
 tests/features_cycle.py rc=0 seconds=2
 tests/features_dhw.py rc=0 seconds=19
 tests/features_inputs.py rc=0 seconds=86
-tests/block_duty.py NOT RUN
+tests/block_duty.py rc=0 seconds=35
 tests/guard_pins.py NOT RUN
 tests/golden.py NOT RUN
 tests/env_drift.py NOT RUN
