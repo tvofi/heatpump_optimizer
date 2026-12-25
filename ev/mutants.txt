@@ -1,0 +1,25 @@
+Run by ev/mutants.py: each mutant alone, against the new block of tests/features_inputs.py; "fails" counts its failed checks. The unmutated baseline passes.
+
+ALL 47 FEATURE CHECKS (inputs) PASSED
+pin_attach_off fails 2 | FAIL matrix, no meter: no draw, no mean and no listener on one  [[None, None]]
+pin_close_ge fails 1 | FAIL the first reading after a cycle with none stands for its cycle, as before  [[None, 0.0]]
+pin_close_or fails 3 | FAIL an unread meter behaves as before: a cycle whose closing read fails has no measured draw and no cost  [[2.0, None] [0.6833, N
+pin_detach_off fails 1 | FAIL the meter is heard once however often it is attached, and a released entry hears nothing  [2 2 ['heatpump_optimizer.cycle_dra
+pin_drawof_del fails 0 | the script stops: AttributeError: 'NoneType' object has no attribute 'unsub'
+pin_heard_or fails 2 | FAIL an unread meter behaves as before: a cycle whose closing read fails has no measured draw and no cost  [[2.0, None] [0.6833, N
+pin_held_off fails 32 | FAIL the settled interval of a pump that rests at every read holds the cycle's mean draw, not the one reading  [[0.05, 0.05] again
+pin_mean_del fails 0 | the script stops: homeassistant.helpers.update_coordinator.UpdateFailed: Error updating data; technical detail: unsupported operand type(s) for -: '
+pin_note_ge fails 0 | the script stops: homeassistant.helpers.update_coordinator.UpdateFailed: Error updating data; technical detail: division by zero
+pin_note_off fails 32 | FAIL the settled interval of a pump that rests at every read holds the cycle's mean draw, not the one reading  [[0.05, 0.05] again
+pin_note_or fails 0 | the script stops: TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'
+settled_buffer_reading fails 1 | FAIL matrix, a buffer tank: the settled draw is the cycle's mean  [[0.05, 0.05]]
+settled_dhw_noprobe_reading fails 1 | FAIL matrix, hot water without a probe: the settled draw is the cycle's mean  [[0.05, 0.05]]
+settled_flag_reading fails 1 | FAIL matrix, an element on the pump's meter beside its flag: the settled draw is the cycle's mean  [[0.05, 0.05] False]
+settled_latched_reading fails 1 | FAIL matrix, an element on the pump's meter at every read: the settled draw is the cycle's mean  [[8.0, 8.0] True]
+settled_radiators_reading fails 1 | FAIL matrix, radiators: the settled draw is the cycle's mean  [[0.05, 0.05]]
+slab_buffer_reading fails 1 | FAIL matrix, a buffer tank: the carried slab follows the cycle's mean  [[21.846400000000003], steady [22.494611887172073], on the 
+slab_dhw_noprobe_reading fails 1 | FAIL matrix, hot water without a probe: the carried slab follows the cycle's mean  [[21.846400000000003], steady [22.4946118871720
+slab_element_unshared fails 2 | FAIL matrix, an element at every read is no heat of the pump's: the slab is the closing reading's bit for bit  [[22.0, 22.97, 23.8
+slab_groups_reading fails 1 | FAIL matrix, zone groups, an interval the learners refuse: the carried slab follows the cycle's mean  [[22.0, 21.847442025783895],
+slab_groups_reading_planned_only fails 1 | FAIL matrix, zone groups, an interval the learners refuse: the carried slab follows the cycle's mean  [[22.0, 21.847442025783895],
+slab_radiators_reading fails 1 | FAIL matrix, radiators: the carried slab follows the cycle's mean  [[21.04], steady [25.091767573880272], on the reading [21.04]]
