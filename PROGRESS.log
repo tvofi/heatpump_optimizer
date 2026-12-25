@@ -2,3 +2,5 @@
 1798205783 HB alive
 1798205904 CKPT checked out ef950af; starting d2_late abl null run detached snapshot 11b154642ee7
 1798205909 HB waits for done-ciproxy-d2-abl-null
+1798206183 HB alive
+1798206183 HB waits for done-ciproxy-d2-abl-null
