@@ -10,3 +10,4 @@
 1798212908 HALT ended the run 14849
 1798212911 CKPT STOP received: publishing RESULT as it stands snapshot f61029b5b7a0
 1798212911 DONE STOPPED: The tools batch is joined with D1 and gets a fresh set at that head: push what you have, then end.
+1798212994 DONE stopped by STOP; partial result published, VERDICT INCOMPLETE (stopped)
