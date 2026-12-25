@@ -8413,7 +8413,7 @@ function setupSvgHtml(topo, ctx) {
   // A house of zone groups: the house's own inputs stay in the house's box,
   // which no pipe reaches, and every group is a box of its own.
   box(2, L(topo.two_zone && !topo.groups ? "setup.box_upper_floor" : "setup.box_house"),
-    topo.groups ? ["upper_zone", "lower_zone", "floor_loop"] : ["upper_zone"]);
+    ["upper_zone", ...(topo.groups ? ["lower_zone", "floor_loop"] : [])]);
   if (topo.groups) {
     for (const g of topo.groups) box(2, g.label, [g.place], zoneFacts(g.row));
   } else if (topo.two_zone) {
