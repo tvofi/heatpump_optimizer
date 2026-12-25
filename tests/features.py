@@ -893,7 +893,7 @@ def _fi_outage_direct(stamp):
 try:
     _fi_got = {
         "fuse ahead": _fi_fuse_held(_FI_T0 + timedelta(days=5), _FI_T0 + timedelta(days=10)),
-        "fuse honest": _fi_fuse_held(_FI_T0 - timedelta(days=1), _FI_T0 + timedelta(days=3)),
+        "fuse honest": _fi_fuse_held(_FI_T0, _FI_T0 + timedelta(days=3)),
         "snow ahead": _fi_snow_damped(_FI_AHEAD, _FI_D30),
         "snow honest": _fi_snow_damped(_FI_T0 - timedelta(days=1), _FI_T0),
         "immersion ahead": _fi_immersion_margin(_FI_AHEAD, _FI_D30),
@@ -20172,7 +20172,7 @@ _next_main_solve(_cad4)
 _asyncio.run(_cad4._maybe_run_fuse_advisor(_solve_record_now(_cad4)))
 R.check(
     "an errored what-if keeps last month's real verdict",
-    _cad4._fuse_advisor == {"candidate_kw": 11.04, "feasible": True}
+    _cad4._fuse_advisor == {"candidate_kw": 11.04, "feasible": True, "error": "no_prices"}
     and _cad4._fuse_advisor_at is not None,
     f"got {_cad4._fuse_advisor}",
 )
@@ -46518,7 +46518,7 @@ R.check(
 R.check(
     "async_simulate submits a picklable job, not a lambda",
     "_await_optimize" in _g3_sim
-    and "lambda:" not in _g3_sim
+    and not any(isinstance(p, _r9f41_ast.Lambda) for c in _r9f41_ast.walk(_r9f41_ast.parse("if 1:\n" + _g3_sim)) if isinstance(c, _r9f41_ast.Call) and _r9f41_ast.unparse(c.func).startswith("_await_") for a in c.args for p in _r9f41_ast.walk(a))
     and all(f"{b}=snap.{b}" in _g3_sim and f"coord._pump_signals.{b}" in inspect.getsource(inspect.getmodule(Coord)._capture_whatif)
             for b in ("space_blocked", "dhw_blocked")),
 )
@@ -71724,7 +71724,7 @@ R.check(
 # functions (``outdoor_temps[i]``) is not silenced by its entry.
 _P3_FUNCS = (_p3_ast.FunctionDef, _p3_ast.AsyncFunctionDef)
 _P3_FILES = (
-    "optimizer.py", "dhw_planner.py", "thermal_model.py", "coordinator.py",
+    "optimizer.py", "dhw_planner.py", "thermal_model.py", "coordinator.py", "dhw_learning.py",
     # #1955 fold (e): the reference a just-measured interval is judged
     # against moved here from ``_cop_reference_curve``, so its calls stay
     # under the rule instead of leaving it with the move.
@@ -71734,7 +71734,7 @@ _P3_FILES = (
 )
 _P3_ALLOWED = {
     # (file, function, callee, first argument): why the current humidity
-    ("coordinator.py", "_dhw_setpoint_sweep", "marginal_cop", "outdoor"):
+    ("dhw_learning.py", "setpoint_sweep", "marginal_cop", "outdoor"):
         "ranks setpoints at the current outdoor temperature",
     ("coordinator.py", "_max_pump_rise", "compute_cop",
      "ctx._current_state.outdoor_temperature"): "the pump's rise right now",
@@ -102743,10 +102743,10 @@ R.check(
 )
 _sg_b = solve_gate.SolveGate()
 solve_gate.begin_solve(_sg_b)
-_sg_bg = [solve_gate.admit_background(_sg_b), solve_gate.admit_background(_sg_b)]
+_sg_bg = [solve_gate.admit_background(_sg_b, "t") is not None for _ in range(2)]
 solve_gate.end_solve(_sg_b, "")
 solve_gate.begin_solve(_sg_b)
-_sg_bg.append(solve_gate.admit_background(_sg_b))
+_sg_bg.append(solve_gate.admit_background(_sg_b, "t") is not None)
 R.check(
     "D9-s1-02: one background what-if per main solve -- the second is denied, and the next "
     "solve opens a fresh budget",

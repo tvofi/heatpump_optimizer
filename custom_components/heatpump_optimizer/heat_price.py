@@ -78,11 +78,13 @@ def dhw_cops(
     return [float(c) for c in planner._dhw_cop_profile(outdoor_temps, dhw_temps[:n], humidity)]
 
 
-def derated_cops(cops: list[float], partload: Sequence[float]) -> list[float]:
+def derated_cops(cops: list[float], partload: Sequence[float] | np.ndarray) -> list[float]:
     """``cops`` times each step's part-load factor, floored at the resistive
     bound 1.0 wherever ``cops[i] >= 1.0``; a step past ``partload`` (and every
     step, when it is empty) keeps its COP."""
-    return [float(derated_cop(c, f)) for c, f in zip(cops, partload, strict=False)] + cops[len(partload):]
+    paired = np.array(cops[:len(partload)], dtype=float), np.array(partload[:len(cops)], dtype=float)
+    derated: list[float] = np.asarray(derated_cop(*paired)).tolist()
+    return derated + cops[len(partload):]
 
 
 def _heat_cops(
@@ -97,8 +99,8 @@ def _heat_cops(
     for i, p in enumerate(draws or ()):
         own = finite_float(p, 0.0)
         both = own + finite_float(other[i], 0.0) if own > 0.0 and i < len(other) else own
-        levels.append(float(partload_at(thermal_params, both)))
-    return derated_cops(out, levels)
+        levels.append(both)
+    return derated_cops(out, np.broadcast_to(partload_at(thermal_params, np.array(levels)), len(levels)))
 
 
 def space_heat_cops(result: Any, thermal_params: Any, partload_at: Any) -> list[float]:

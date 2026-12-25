@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/whatif.py:fuse_advice CMP_BOUND 6ca48b1c",
+  "killed_by": "tests/features_plan.py",
+  "old": "        \"feasible\": breach <= 0.05,",
+  "reason": "Recorded by the R12-CLASS-CLOSE-PRODUCT part 2 fixer (tests/features_plan.py, its header and the R12-CLASS-CLOSE-PRODUCT section, to the first red): CMP_BOUND (`\"feasible\": breach < 0.05,`) took it from rc=0 to rc=1."
+}
