@@ -7,7 +7,7 @@ state=partial
 written=14
 survivors=0
 
-16 site(s): 14 killed, 2 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 148 min on 4 workers.
+16 site(s): 14 killed, 2 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 152 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/coordinator.py:9363 CMP_BOUND -- killed by tests/guard_pins.py: R11-SEAM-cycle-reporting-p2 ab918806 zero-energy interval books no ledger line
 pinned   custom_components/heatpump_optimizer/currency.py:95 RETURN_DEL -- killed by tests/features_surface.py: SEK instance, EUR feed unavailable: options page units stays EUR; SEK instance, EUR feed unavailable: fee page placeholder stays EUR; SEK in
@@ -28,5 +28,7 @@ OPEN custom_components/heatpump_optimizer/pv.py:126 GUARD_OFF -- table's own ver
 UNCHANGED RUN RED tests/entities.py: a3:roster  [1 registered, 84 in the committed collect() roster; missing=['binary_sensor.heat_pump_optimizer_away_mode', 'binary_sensor.heat_pump_optimizer_external_heat_source', 'binary_sensor.heat_pu
 UNCHANGED RUN RED tests/stress.py: every scenario's solve costs what it should, in CPU, for this machine  [shoulder/tariff+pv+cycle used 11683 ms of CPU = 421x the 27.8 ms reference measured beside it (budget 387x)]; no scenario exceed
 
-still running: null tests/stress.py for 3 min
+still running: null tests/stress.py for 8 min
+
+ENDED: --minutes 150 are over; each open site lists the drivers not run
 VERDICT: INCOMPLETE
