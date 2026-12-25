@@ -16,3 +16,4 @@
 1798203526 CKPT heartbeat: side.sh main 3/6 still running at 12:59 snapshot 6d6a0a327206
 1798204349 CKPT heartbeat: side.sh main 3/6 still running at 13:12 snapshot 1d7fbbcb0963
 1798204464 CKPT side.sh main 3/6 DONE; reading outputs before publishing RESULT snapshot cb6fafa42682
+1798204566 DONE side.sh main 3/6 COMPLETE rc 0; RESULT published to ciproxy/job-d12-dis-main-88b4b398-p3-r2 (original ref held a 10:07 FAIL record, not overwritten)
