@@ -29,7 +29,7 @@ self-test app-approval rc=0 (36 s, logs/020.log)
 self-test merge-main-bot rc=0 (0 s, logs/021.log)
 self-test figure-block rc=0 (0 s, logs/022.log)
 self-test dependency-graph-census rc=0 (0 s, logs/023.log)
-self-test app-verdict-poster: NOT RUN
+self-test app-verdict-poster rc=0 (4 s, logs/024.log)
 self-test verdict-bus: NOT RUN
 self-test budget-raise-gate: NOT RUN
 self-test machinery-ratchet: NOT RUN
