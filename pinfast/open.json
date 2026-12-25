@@ -8,7 +8,8 @@
     "tests/block_duty.py",
     "tests/features.py",
     "tests/features_actuation.py",
-    "tests/features_cycle.py"
+    "tests/features_cycle.py",
+    "tests/features_plan.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -32,7 +33,6 @@
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
-    "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
@@ -50,7 +50,8 @@
    "anchor": "custom_components/heatpump_optimizer/freq_control.py:FrequencyMap.recommend GUARD_OFF 46f9d1cd",
    "new": "if False:",
    "passed": [
-    "tests/boost_drift_replay.py"
+    "tests/boost_drift_replay.py",
+    "tests/optimality.py"
    ],
    "crash": {
     "tests/features_actuation.py": "TypeError: 'NoneType' object is not subscriptable",
@@ -86,7 +87,6 @@
     "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
-    "tests/optimality.py",
     "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/stress.py",

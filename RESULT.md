@@ -7,7 +7,7 @@ state=partial
 written=41
 survivors=0
 
-46 site(s): 43 killed, 3 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 79 min on 4 workers.
+46 site(s): 43 killed, 3 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 83 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/dhw_start.py:80 CMP_BOUND -- killed by tests/features_actuation.py: a planned hot-water run opens on a tank under its start temperature, on either of those unread, or on a charge the pump, its climate or its 
 pinned   custom_components/heatpump_optimizer/dhw_start.py:80 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -52,9 +52,9 @@ pinned   custom_components/heatpump_optimizer/pump_arbiter.py:1925 RETURN_DEL --
 pinned   custom_components/heatpump_optimizer/pump_arbiter.py:1926 GUARD_OFF -- killed by tests/block_duty.py: R11-OUTSIDE-DUTY-LEDGER-KEPT: the step's mode write is noted step and the off restore's release
 pinned   custom_components/heatpump_optimizer/pump_arbiter.py:1930 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/pump_arbiter.py:1938 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
-OPEN custom_components/heatpump_optimizer/duty_switch.py:885 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 25 
-OPEN custom_components/heatpump_optimizer/freq_control.py:277 GUARD_OFF -- table's own verdict: killed by tests/features_actuation.py; crash: {'tests/features_actuation.py': "TypeError: 'NoneType' object is not subscriptable", 'tests/features.py': "TypeError: 'NoneType' object is not subscriptable", 'tests/features_plan.py': "TypeError: 'NoneType' object is not subscriptable"}; time limit: none; cannot judge: ['tests/entities.py']; not run: 30 
+OPEN custom_components/heatpump_optimizer/duty_switch.py:885 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 24 
+OPEN custom_components/heatpump_optimizer/freq_control.py:277 GUARD_OFF -- table's own verdict: killed by tests/features_actuation.py; crash: {'tests/features_actuation.py': "TypeError: 'NoneType' object is not subscriptable", 'tests/features.py': "TypeError: 'NoneType' object is not subscriptable", 'tests/features_plan.py': "TypeError: 'NoneType' object is not subscriptable"}; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/pump_arbiter.py:1923 CMP_BOUND -- table's own verdict: killed by tests/features_actuation.py; crash: {'tests/features_actuation.py': 'IndexError: list index out of range'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 23 
 
-still running: custom_components/heatpump_optimizer/duty_switch.py:885 CMP_BOUND tests/features_plan.py for 15 min; custom_components/heatpump_optimizer/freq_control.py:277 GUARD_OFF tests/optimality.py for 5 min; base tests/optimality.py for 2 min; null tests/optimality.py for 0 min
+still running: null tests/optimality.py for 4 min; custom_components/heatpump_optimizer/pump_arbiter.py:1923 CMP_BOUND tests/features.py for 4 min; custom_components/heatpump_optimizer/duty_switch.py:885 CMP_BOUND tests/boost_drift_replay.py for 1 min; custom_components/heatpump_optimizer/pump_arbiter.py:1923 CMP_BOUND tests/features_plan.py for 1 min
 VERDICT: INCOMPLETE

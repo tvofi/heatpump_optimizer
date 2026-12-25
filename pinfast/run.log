@@ -116,3 +116,4 @@
 11:32:51 unchanged tests/boost_drift_replay.py: rc=0 failed=0 325s
 11:36:23 harmless comment under tests/boost_drift_replay.py: LIVES 316s
 11:37:53 KILLED custom_components/heatpump_optimizer/dhw_start.py:100 CMP_BOUND by tests/features_plan.py (1086s): a dropped run is zero from the step served to its end, and a later run stays
+11:41:27 unchanged tests/optimality.py: rc=0 failed=0 304s
