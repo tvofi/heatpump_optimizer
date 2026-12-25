@@ -1,2 +1,3 @@
 1 1798189087 NOTE RESULT.md names EVERY expected script, one line each. A script with no line means the result is `VERDICT: INCOMPLETE`: never PASS or FAIL, and never declared final, while one is missing.
 2 1798192069 STOP Your work is published: end the session now and free the place.
+3 1798192599 STOP Your work is published: end the session now and free the place.
