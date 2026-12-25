@@ -132,8 +132,8 @@ class Rotation:
     cursor: int = 0
     #: When the steady tile last took its turn, or first came up for one.
     steady_taken: datetime | None = None
-    #: A slow machine's: when each tile was last begun, and under which key.
-    begun: dict[str, tuple[datetime, Any]] = field(default_factory=dict)
+    #: When each tile's last what-if ended, whatever it answered, and what it was asked under.
+    ended: dict[str, tuple[datetime, Any]] = field(default_factory=dict)
 
 
 _ROTATIONS: WeakKeyDictionary[Any, Rotation] = WeakKeyDictionary()
@@ -171,22 +171,29 @@ def due(
 ) -> tuple[str, dict[str, float]] | None:
     """A slow machine's next spec: the one ``going``, else the one that has waited longest of those due, or None.
 
-    Due, where nothing has it ``held`` back: never computed, begun under another ``key``, or older than
+    Due, where nothing has it ``held`` back: never computed, last asked under another ``key``, or older than
     ``STEADY_REFRESH_HOURS``. A tile restored from the store ages from its
     last sample; a stamp ahead of ``now`` has no age (#775) and is due.
     """
     def age(name: str) -> float:
-        begun, under = turn.begun.get(name, (stored_instant(tiles.get(name, {}).get("computed_at"), None), key))
-        waited = -1.0 if begun is None or under != key else utc_elapsed_seconds(now, begun)
+        ended, under = turn.ended.get(name, (stored_instant(tiles.get(name, {}).get("computed_at"), None), key))
+        waited = -1.0 if ended is None or under != key else utc_elapsed_seconds(now, ended)
         return waited if waited >= 0.0 else math.inf
 
     ages = {name: age(name) for name, _overrides in specs if not held(name)}
     name = going if going in ages else max(ages, key=lambda n: ages[n], default=None)
     if name is None or (name != going and ages[name] < STEADY_REFRESH_HOURS * 3600.0):
         return None
-    if name != going:
-        turn.begun[name] = (now, key)
     return name, dict(specs)[name]
+
+
+def finish(
+    turns: Rotation, tiles: dict[str, dict[str, Any]], turn: Turn, answer: Mapping[str, Any], now: datetime,
+) -> None:
+    """End a tile's ``turn`` with its last solve's ``answer``; one without the tile's figure records none, and waits its time all the same."""
+    name, overrides = turn.pinned("spec")
+    turns.ended[name] = now, turn.key
+    record(tiles, name, overrides, answer, now)
 
 
 def begin(

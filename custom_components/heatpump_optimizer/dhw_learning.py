@@ -825,10 +825,10 @@ def setpoint_sweep(
 ) -> DhwAdvisor:
     """Each candidate setpoint's day cost, and the cheapest one that covers the heaviest window.
 
-    Read-only. For each candidate: a day of standby loss at that
-    temperature through the LEARNED cooling rate, the fixed daily draw
-    energy from the learned consumption and the current inlet, both
-    priced at the learned COP for that tank temperature and ``mean_price``.
+    Read-only. A candidate costs a day of standby loss at its temperature,
+    through the LEARNED cooling rate, and the day's draw, from the learned
+    consumption and the current inlet. Both are priced at the learned COP for
+    that tank temperature and at ``mean_price``.
     ``p90_of`` gives a window's learned heavy draw by its label, if any.
     """
     c_dhw = params.dhw_store.capacity_kwh_per_c
@@ -850,10 +850,10 @@ def setpoint_sweep(
                 for hour in range(24)
             )
         heaviest = max(heaviest, p90)
-    # The model's own daily draw, not a re-derivation: the inline
+    # The model's own daily draw, not a re-derivation. The inline
     # `volume · cp · ΔT` this replaces omitted the greywater-recovery
-    # factor the simulation applies, so the advisor priced a heavier
-    # draw than the model ever runs and every candidate's absolute cost
+    # factor the simulation applies. The advisor priced a heavier
+    # draw than the model ever runs, and every candidate's absolute cost
     # sat high. `dhw_draw_power` carries the recovery and the shared
     # inlet reference. The draw is still referenced to the *configured*
     # setpoint, deliberately: the tank delivers at the tap mix whatever

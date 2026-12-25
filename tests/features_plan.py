@@ -10591,7 +10591,7 @@ class _SmHouse:
         self.gate, self.at, self.plan_s, self.solve_s = _np_gate.gate_for(self.co), 0.0, plan_s, solve_s
         self.solves, self.published, self.during = [], 0, None
         if 3 * solve_s >= 900.0:
-            self.gate.took["cut off before"] = 900.0, 0.0
+            self.gate.took["cut off before"] = 900.0, 0.0, False
 
     async def cycle(self, limit_min=15.0):
         """One main solve and the what-if after it; the names of the solves that ran."""
@@ -10650,7 +10650,7 @@ def _sm_only(house, name):
     """Every tile but ``name`` was refreshed just now."""
     turns = _sm_tiles.rotation(house.co)
     _asyncio.run(_sm_plan(house))
-    turns.begun.update({n: (_NP_NOW, house.gate.asked) for n in _sm_tiles.TILE_NAMES if n != name})
+    turns.ended.update({n: (_NP_NOW, house.gate.asked) for n in _sm_tiles.TILE_NAMES if n != name})
 
 
 from unittest import mock  # noqa: E402
@@ -10730,8 +10730,8 @@ try:
     _sm_cut = _sm_long.run(6, limit_min=0.001)
     _sm_says = _sm_long.co._insight_view()["price_tiles"]
     _sm_long.at += 24 * 3600.0
-    _sm_long.gate.took["cut off before"] = 900.0, _sm_long.at
-    _sm_tiles.rotation(_sm_long.co).begun["power_cap_75"] = _NP_NOW - timedelta(hours=24), _sm_long.gate.asked
+    _sm_long.gate.took["cut off before"] = 900.0, _sm_long.at, False
+    _sm_tiles.rotation(_sm_long.co).ended["power_cap_75"] = _NP_NOW - timedelta(hours=24), _sm_long.gate.asked
     _sm_retry = _sm_long.run(2, limit_min=0.001)
     R.check("a single solve that outlasts the interval is started once and not again for a day; the degree tiles still come, and the tile says why",
             _sm_cut == [["reference"], ["reference"], ["solve"], [], [], []] and _sm_retry == [["solve"], []]
@@ -10747,13 +10747,69 @@ try:
     _sm_busy.during = _sm_hang
     _sm_busy.run(1, limit_min=0.001)
     _sm_busy.during, _sm_booked = None, dict(_sm_busy.gate.took)
-    _sm_busy.gate.took.update({n: (900.0, at) for n, (_s, at) in _sm_booked.items()})  # the interval, which the check cut short
+    _sm_busy.gate.took.update({n: (900.0, at, one) for n, (_s, at, one) in _sm_booked.items()})  # the interval, which the check cut short
     _sm_after_busy = _sm_busy.run(1), _sm_busy.gate.slow
     _sm_busy.at += 24 * 3600.0
     _sm_next_day = _sm_busy.run(1), _sm_busy.gate.slow
     R.check("one what-if cut off by a busy hour paces the machine for a day, no longer: then every what-if runs whole again",
             list(_sm_booked) == ["target_minus_1"] and _sm_after_busy == ([["reference"]], True) and _sm_next_day[1] is False and _sm_next_day[0] != [["reference"]],
             f"{_sm_after_busy} {_sm_next_day}")
+
+    # A solve done, the next one ended by the user's Off, then a cycle that solves nothing.
+    _sm_off = _SmHouse("sm_off", 540.0, 660.0)
+    _sm_only(_sm_off, "power_cap_75")
+    _sm_off.run(1)
+
+    async def _sm_offs(_what):
+        _np_gate.absorb_request(_sm_off.gate, True)
+        await _asyncio.Event().wait()
+
+    async def _sm_idle(gate):
+        async with _np_gate.what_if_time(gate, 15.0) as spent:
+            pass
+        return spent()
+
+    _sm_off.during = _sm_offs
+    _sm_off.run(1)
+    _np_gate.take_trailing(_sm_off.gate)
+    _sm_spent = _asyncio.run(_sm_idle(_sm_off.gate))
+    R.check("a cycle that solves nothing books no time for a what-if an earlier one ended, and takes none off the wait",
+            _sm_spent == 0.0 and list(_sm_off.gate.took) == ["cut off before"] and "power_cap_75" not in _sm_tiles.rotation(_sm_off.co).ended,
+            f"{_sm_spent} {_sm_off.gate.took} {_sm_tiles.rotation(_sm_off.co).ended}")
+
+    # The fuse advice begun, then a pump mode that is no evidence for it.
+    _sm_block = _SmHouse("sm_block", 540.0, 660.0, {"main_fuse_amperes": 25})
+    _sm_begun = _sm_block.run(1)
+    _sm_blocked, _sm_rec_b = [], _sm_block.co._solve_record(_NP_NOW, _sm_block.co._forecast_arrays(_NP_NOW))
+
+    async def _sm_steps():
+        gate, record = _sm_block.gate, _sm_rec_b
+        for _ in range(3):
+            async with _np_gate.what_if_time(gate, 15.0):
+                await _sm_block.co._maybe_run_fuse_advisor(record)
+                with mock.patch.object(_np_cm, "_publish_uncycled", mock.AsyncMock()), \
+                        mock.patch.object(_np_cm, "_await_off_loop", mock.AsyncMock(side_effect=lambda _h, fn, *a: fn(*a))):
+                    await _sm_block.co._maybe_refresh_price_tile(record)
+                _sm_blocked.append(sorted(_sm_tiles.rotation(_sm_block.co).ended))
+
+    with mock.patch.object(type(_sm_block.co._pump_signals), "dhw_blocked", True):
+        _asyncio.run(_sm_steps())
+    R.check("fuse advice that is no longer asked for holds up the tiles for one cycle, and takes no tile's turn",
+            _sm_begun == [["solve"]] and _sm_blocked == [[], ["target_minus_1"], ["target_minus_1", "target_plus_1"]], f"{_sm_begun} {_sm_blocked}")
+
+    # A later part judges the captured states' age when they were captured.
+    _sm_age, _sm_nows = _SmHouse("sm_age", 1.0, 1.0), []
+    _asyncio.run(_sm_plan(_sm_age))
+    _sm_base = _sm_age.gate.extras[0][0].args[0]
+    _sm_hzn = _sm_age.co._forecast_arrays(_NP_NOW)
+    _sm_snap = _np_cm._capture_whatif(_sm_age.co, _sm_hzn)
+    _sa_dt.freeze(_NP_NOW + timedelta(minutes=48))
+    _sm_reader = _np_cm.entry_reader
+    with mock.patch.object(_np_cm, "entry_reader", lambda *a, **k: (_sm_nows.append(k["now"]()), _sm_reader(*a, **k))[1]):
+        _sm_age.co._whatif_solve({}, _sm_base.config, _sm_base.params, _sm_base.inputs.state, _sm_hzn, _NP_NOW, False, snapshot=_sm_snap)
+    _sa_dt.freeze(_NP_NOW)
+    R.check("a solve built 48 minutes after its snapshot judges the captured readings at the snapshot's instant",
+            _sm_nows == [_NP_NOW], str(_sm_nows))
 
     # The fuse advice, three solves, before the tiles.
     _sm_fuse = _SmHouse("sm_fuse", 540.0, 660.0, {"main_fuse_amperes": 25})
@@ -10801,7 +10857,7 @@ _sm_specs = [("target_minus_1", {}), ("target_plus_1", {}), ("power_cap_75", {})
 
 def _sm_due(age_h, key="k", going=None, held=lambda _n: False, stored=None):
     turn = _sm_tiles.Rotation()
-    turn.begun.update({n: (_NP_NOW - timedelta(hours=h), "k") for n, h in age_h.items()})
+    turn.ended.update({n: (_NP_NOW - timedelta(hours=h), "k") for n, h in age_h.items()})
     out = _sm_tiles.due(turn, stored or {}, _sm_specs, key, _NP_NOW, going, held)
     return out and out[0]
 
@@ -10816,21 +10872,21 @@ R.check("a tile is due after six hours, under another key, where its stamp is ah
         _sm_dues == [None, "target_plus_1", None, "target_minus_1", "power_cap_75", "target_plus_1", "power_cap_75", None, None], str(_sm_dues))
 
 
-async def _sm_slow_at(seconds, hours_ago=0.0):
+async def _sm_slow_at(seconds, hours_ago=0.0, single=False):
     """Whether a machine whose one what-if took ``seconds`` is slow for a 15-minute interval, and what a tile then says."""
-    gate = _np_gate.SolveGate(took={"power_cap_75": (seconds, _np_gate.time.monotonic() - hours_ago * 3600.0)})
+    gate = _np_gate.SolveGate(took={"power_cap_75": (seconds, _np_gate.time.monotonic() - hours_ago * 3600.0, single)})
     async with _np_gate.what_if_time(gate, 15.0):
         pass
     return gate.slow, _np_gate.tile_status(gate, True, "power_cap_75"), _np_gate.tile_status(gate, True, "target_plus_1"), _np_gate.tile_status(gate, False, "power_cap_75")
 
 
-_sm_slows = [_asyncio.run(_sm_slow_at(*a)) for a in ((899.0,), (900.0,), (float("inf"),), (900.0, 23.9), (900.0, 24.1))]
+_sm_slows = [_asyncio.run(_sm_slow_at(*a)) for a in ((899.0,), (900.0,), (900.0, 0.0, True), (900.0, 23.9), (900.0, 24.1), (600.0, 0.0, True))]
 R.check("slow is one measurement: a what-if of the last day took the interval",
         _sm_slows == [(False, None, None, None), (True, "paced", "paced", None), (True, "too_slow", "paced", None), (True, "paced", "paced", None),
-                      (False, None, None, None)], str(_sm_slows))
+                      (False, None, None, None), (False, None, None, None)], str(_sm_slows))
 
 
-_sm_gate = _np_gate.SolveGate(slow=True, asked="k", took={"slow": (float("inf"), _np_gate.time.monotonic())})
+_sm_gate = _np_gate.SolveGate(slow=True, asked="k", took={"slow": (900.0, _np_gate.time.monotonic(), True)}, limit_s=900.0)
 _sm_adm = [_np_gate.admit_background(_sm_gate, "slow"), _np_gate.admit_background(_sm_gate, "a"), _np_gate.admit_background(_sm_gate, "b")]
 _sm_gate.background_taken = False
 _sm_adm += [_np_gate.admit_background(_sm_gate, "b"), _np_gate.admit_background(_sm_gate, "a")]
@@ -10849,6 +10905,26 @@ R.check("the fuse verdict blames the cap for the cold it adds to the uncapped pl
 _sm_stands = [_sm_whatif.fuse_advice_stands({"month": "m"}, at, _NP_NOW, month) for at, month in (
     (None, "m"), (_NP_NOW - timedelta(days=7) + timedelta(seconds=1), "m"), (_NP_NOW - timedelta(days=7), "m"), (_NP_NOW, "n"))]
 R.check("the fuse verdict stands for a week inside its month", _sm_stands == [False, True, False, False], str(_sm_stands))
+
+
+async def _sm_landing():
+    """The no-plan timer fires while the first plan is being published."""
+    _hass, _entry, co = _np_make("sm_landing")
+    gate, seen = _np_gate.gate_for(co), []
+    gate.extras = ((None, "x"),)
+
+    async def step(run, _skipped):
+        await run()
+
+    async def publish(_data):
+        await _np_issues.async_warn_unplanned(co.hass, gate, "House", 30.0, lambda: "auto", _NP_NOW)
+
+    with mock.patch.object(_np_issues.ir, "async_create_issue", lambda *a, **k: seen.append(a)):
+        await _np_gate.async_publish_solved(gate, {}, "auto", True, dict, publish, step)
+    return seen
+
+
+R.check("a plan being published is a plan: no repair is raised beside it", _asyncio.run(_sm_landing()) == [])
 
 
 def _sm_notice(then):
@@ -10886,6 +10962,7 @@ async def _sm_next():
     _np_gate.gate_for(co).landed, seen, real = True, [], _np_cm._await_optimize
 
     async def tile(_record):
+        _np_gate.admit_background(_np_gate.gate_for(co), "t")
         await _np_cm._publish_uncycled(co)
         seen.append(co.data["next_optimization"])
         _sa_dt.freeze(_NP_NOW + timedelta(seconds=2))

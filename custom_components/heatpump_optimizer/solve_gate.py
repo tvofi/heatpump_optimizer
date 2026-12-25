@@ -58,7 +58,6 @@ import asyncio
 import contextvars
 import copy
 import logging
-import math
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
 from contextlib import asynccontextmanager
@@ -162,8 +161,8 @@ class SolveGate:
     asked: Any = None
     #: The admitted what-if; a paced one stays until its last solve.
     turn: Turn | None = None
-    #: Each what-if's measured seconds and when: at least the interval for one it ended, without end where a single solve did not fit.
-    took: dict[str, tuple[float, float]] = field(default_factory=dict)
+    #: Each what-if's measured seconds (the interval, for one it ended), when, and whether they were one solve's alone.
+    took: dict[str, tuple[float, float, bool]] = field(default_factory=dict)
     #: The current main solve's one background what-if has been spent.
     background_taken: bool = False
     #: The last refresh's solve answer: None ran, else its reason code.
@@ -283,11 +282,11 @@ async def async_publish_solved(
         gate.unplanned = None
     if not extras:
         return ()
+    first, gate.landed = not gate.landed, True
     # What the plan does not change stands as last published; the cycle's end, after the write, rebuilds it all.
     kept = cast(Payload, {k: v for k, v in (published or {}).items() if k not in _LANDING_DROPS})
     await step(lambda: publish(build(kept)),
                "Publishing the solved plan ahead of the pump's write skipped: %s")
-    first, gate.landed = not gate.landed, True
     return extras if available and not first else ()
 
 
@@ -301,12 +300,12 @@ async def what_if_time(gate: SolveGate, interval_min: float) -> AsyncIterator[Ca
     limit starts with the what-if (``admit_background``): most cycles run none,
     and each timer the loop holds would stand until its time.
     """
-    began = time.monotonic()
+    began, gate.background_taken = time.monotonic(), False
     gate.limit_s = 60.0 * interval_min
-    gate.slow = max(_measured(gate).values(), default=0.0) >= gate.limit_s
+    gate.slow = any(_took_interval(gate, name) for name in gate.took)
     try:
         async with asyncio.timeout(None) as gate.what_if:
-            yield lambda: time.monotonic() - began
+            yield lambda: time.monotonic() - began if gate.background_taken else 0.0
         _note_ran(gate)
     except TimeoutError:
         if gate.background_taken and not gate.trailing:
@@ -316,31 +315,31 @@ async def what_if_time(gate: SolveGate, interval_min: float) -> AsyncIterator[Ca
         gate.what_if = None
 
 
-def _measured(gate: SolveGate) -> dict[str, float]:
-    """Each what-if's seconds, where they still count."""
-    now = time.monotonic()
-    return {name: seconds for name, (seconds, at) in gate.took.items() if now - at < MEASURED_FOR_S}
+def _took_interval(gate: SolveGate, name: str) -> bool:
+    """Whether the what-if ``name``, by a measurement that still counts, takes the interval in force or more."""
+    seconds, at, _single = gate.took[name]
+    return seconds >= gate.limit_s and time.monotonic() - at < MEASURED_FOR_S
 
 
 def _note_ran(gate: SolveGate) -> None:
-    """Book the admitted what-if's time once its last solve is in."""
+    """Book the admitted what-if's time once its last solve is in; a turn no step went on with is dropped."""
     turn = gate.turn
-    if turn is None or not gate.background_taken or turn.owed:
+    if turn is None or gate.trailing or (gate.background_taken and turn.owed):
         return
     gate.turn = None
-    if turn.seconds:  # a degree's reference solved nothing: no measurement
-        gate.took[turn.name] = turn.seconds, time.monotonic()
+    if gate.background_taken and turn.seconds:  # a degree's reference solved nothing: no measurement
+        gate.took[turn.name] = turn.seconds, time.monotonic(), False
 
 
 def _note_cut(gate: SolveGate) -> None:
     """Book the admitted what-if as taking the interval; a paced one had it all for a single solve."""
     if (turn := gate.turn) is not None:
-        gate.took[turn.name], gate.turn = (math.inf if turn.paced else gate.limit_s, time.monotonic()), None
+        gate.took[turn.name], gate.turn = (gate.limit_s, time.monotonic(), turn.paced), None
 
 
 def too_slow(gate: SolveGate, name: str) -> bool:
     """Whether one solve of the what-if ``name`` alone took the interval."""
-    return _measured(gate).get(name) == math.inf
+    return name in gate.took and gate.took[name][2] and _took_interval(gate, name)
 
 
 def under_way(gate: SolveGate) -> str | None:

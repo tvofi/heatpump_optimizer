@@ -341,6 +341,8 @@ class WhatIfSnapshot:
     mold_floors: np.ndarray | None
     space_blocked: bool
     dhw_blocked: bool
+    #: When it was taken: a solve built from it later judges the age of ``quiet_states`` at this instant.
+    taken_at: datetime
 
     def capped_mold_floors(self, target_cap: float) -> np.ndarray | None:
         return None if self.mold_floors is None else np.asarray(np.minimum(self.mold_floors, float(target_cap)))
@@ -350,7 +352,7 @@ def build_snapshot(
     config: Any, opt_config: Any, outdoor: np.ndarray, get_state: Callable[[str], Any],
     source: dict[str, Any] | None, draw: Any, lift: Any, margins: Any,
     rh_room: tuple[float | None, float | None],
-    flags: tuple[bool, bool, bool, bool, bool],
+    flags: tuple[bool, bool, bool, bool, bool], taken_at: datetime,
 ) -> WhatIfSnapshot:
     """Assemble one call's ``WhatIfSnapshot`` from values read on the loop (#4479)."""
     cfg = dict(config)
@@ -359,6 +361,6 @@ def build_snapshot(
     return WhatIfSnapshot(
         cfg, opt_config.dt_hours, opt_config.horizon_hours, optimizer_active, state_snapshot(cfg, get_state),
         source, solved_charge, solved_running, copy.deepcopy(draw), lift, margins, mf,
-        space_blocked, dhw_blocked,
+        space_blocked, dhw_blocked, taken_at,
     )
 
