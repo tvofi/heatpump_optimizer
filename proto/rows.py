@@ -17,7 +17,7 @@ KNOWN = ("rad", "floor")
 UNDER = float(os.environ.get("COLD_UNDER", "0.5"))  # K under the minimum (never over 20.0) at which a room is cold
 RANGE = os.environ.get("NO_RANGE") is None  # unset: a floor that is not cold itself counts as open by an unknown part; set: one cold floor vouches for both (revision 4)
 SLABS = os.environ.get("ONE_SLAB") is None  # unset: the modelled slab has a warmest and a coldest value while one floor is unknown
-TRIAL = float(os.environ.get("TRIAL", "0"))  # h; 0: no trial. A circuit's first step goes to 0.5 at most and is kept only if its own floor reads warmer by ANSWER K after that long
+TRIAL = float(os.environ.get("TRIAL", "0"))  # h; 0: no trial. A circuit's first step goes to 0.5 at most and is kept only if its own floor answers (Evidence.answer): warmer by ANSWER K, by heat that came out of the store
 ANSWER = float(os.environ.get("ANSWER", "0.5"))  # K, one step of the thermometer
 PAIRS = os.environ.get("ONE_POSITION") is None  # unset: each circuit of two floors has a position of its own; set: one for both
 RULE = os.environ.get("NO_COLD_RULE") is None  # unset: a window counts only while a room behind the valve is cold (design.md 3.1)
@@ -79,6 +79,9 @@ ROWS = {
  # a floor kept cool on purpose, under the house's own minimum: cold, and shut all the same
  "large_trv17_21_all": {**L, "trv": (17., 21.), "all": True}, "large_trv21_17_all": {**L, "trv": (21., 17.), "all": True}, "measured_trv21_17_all": {**M, "trv": (21., 17.), "all": True},
  "one_rad_mid_trv17": one(.30, "rad", trv=17., **BIG), "one_floor_trv17_all": one(.45, "floor", trv=17., all=True),
+ # what else warms a floor: 8 K milder weather, 1 kW of sun on each floor, a stove of 2 kW upstairs in the evening; a shut thermostat, then the weak emitters
+ "large_trv17_21_mild_sun": {**L, "trv": (17., 21.), "all": True, "mild": 8., "sun": 1.}, "large_trv17_21_sun": {**L, "trv": (17., 21.), "all": True, "sun": 1.}, "large_trv17_21_stove": {**L, "trv": (17., 21.), "all": True, "stove": 2.}, "large_trv17_21_colder": {**L, "trv": (17., 21.), "all": True, "mild": -6.},
+ "weak_above_strong_below_trv21_19_mild_sun": {**M, "ua": (.09, .60), "trv": (21., 19.), "all": True, "mild": 8., "sun": 1.}, "measured_mild_sun": {**M, "mild": 8., "sun": 1.}, "measured_colder": {**M, "mild": -6.},
  # the same, and the user has said which floor is kept cool: that floor is never known
  "large_trv17_21_said": {**L, "trv": (17., 21.), "all": True, "cool": (1, 0)}, "large_trv19_21_said": {**L, "trv": (19., 21.), "all": True, "cool": (1, 0)}, "measured_trv21_17_said": {**M, "trv": (21., 17.), "all": True, "cool": (0, 1)},
  "weak_above_strong_below_trv21_19_said": {**M, "ua": (.09, .60), "trv": (21., 19.), "all": True, "cool": (0, 1)}, "strong_above_weak_below_trv19_21_said": {**M, "ua": (.35, .08), "trv": (19., 21.), "all": True, "cool": (1, 0)},
@@ -113,13 +116,13 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
             s.pos = sorted(((a, b) for a in s.GRID for b in s.GRID), key=lambda q: (round(q[0] + q[1], 1), max(q))) if s.two and guard and PAIRS else [(g, g) for g in s.GRID]
             s.ua = np.array([[a ** (1 - g) * b ** g if a > 0 else 0. for a, b, g in zip(t, f, q)] for q in s.pos]); N = len(s.pos)
             s.ll = np.zeros((2, N)); s.n = [0, 0]; s.i = 0; s.w = None; s.sum = np.zeros((2, 2, N + 1)); s.why = "collecting"; s.moved = None; s.hist = []; s.state = ["", ""]; s.trial = None; s.cool = (0, 0); s.drawn = 2.5
-        def read(s, h, heat, tank, mix, up, slab_room, blind=False):
+        def read(s, h, heat, tank, mix, up, slab_room, blind=False, outdoor=0.):
             """Every 5 min: hour, the pump's heat (kW), tank, outlet, the two zones' thermometers (0.5 K steps). blind: the lower floor has none, its reading is the upper's."""
             p = s.p; on = int(heat > 0); rooms = (up, slab_room)
             if not hasattr(s, "S"): s.S = [slab_room + 2.] * 2
             # known: the circuits whose own floor is cold, so whose thermostats are open. The others count as open by an unknown part, 0 to 1
             known = np.array([1., 1.]) if not (s.guard and RULE and RANGE and s.two) else np.array([float(up <= s.cold and not s.cool[0]), float(slab_room <= s.cold and not blind and not s.cool[1])])
-            s.hist.append((h, up, slab_room))
+            s.out = getattr(s, "out", 0.) + (heat - vs.buffer_loss_kw(p, tank)) / 12; s.hist.append((h, up, slab_room, s.out - p.buffer_tank_volume * 1.163e-3 * tank, outdoor))
             if s.trial and h - s.trial[0] >= TRIAL: s.answer(h)
             if s.guard and RULE and ((not known.any() if RANGE else min(rooms) > s.cold) if s.two else slab_room > s.cold or s.cool[1]):  # no room behind the valve is cold: a closing thermostat explains a small draw as well as weak emitters do
                 s.w = None
@@ -141,14 +144,22 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
                 s.ll[k] -= .5 * off ** 2 / ((.1 + .3 * max(d, 0.)) ** 2 + (.25 * s.w[3]) ** 2); s.n[k] += 1; s.sum[k][0] += [d, *least]; s.sum[k][1] += [d, *most]; s.drawn = max(0., d / el); s.w = None
                 s.judge(h)
             elif el >= 6: s.w = None
-        def warmth(s, h): return np.mean([q[1:] for q in s.hist if q[0] > h - 3], axis=0)  # the last 3 h of each floor's thermometer
+        def span(s, a, b):
+            """Hours a to b: each floor's reading at the end, the heat each floor must have been given (kW, from its reading, the configured mass, loss and exchange), the heat the store gave (kW)."""
+            p = s.p; q = np.array([x for x in s.hist if a <= x[0] <= b]); end = q[q[:, 0] > b - 3].mean(0)[1:3]; T = q[:, 1:3].mean(0); n = b - a
+            first, last = q[q[:, 0] < a + 1].mean(0)[1:3], q[q[:, 0] > b - 1].mean(0)[1:3]; To = q[:, 4].mean()
+            m, l, x = ((p.upper_floor_thermal_mass, p.lower_floor_thermal_mass), (p.upper_floor_heat_loss, p.lower_floor_heat_loss), p.inter_zone_transfer) if s.two else ((p.room_thermal_mass,) * 2, (p.heat_loss_coefficient,) * 2, 0.)
+            return end, np.array(m) * (last - first) / n + np.array(l) * (T - To) + x * (T - T[::-1]), (q[-1, 3] - q[0, 3]) / n
         def answer(s, h):
-            """The trial is over: a circuit whose floor got warmer keeps its step, another goes back to today's value and is not tried again."""
-            rise = s.warmth(h) - s.trial[1]; keep = []
+            """The trial is over. A circuit keeps its step when its floor (1) reads warmer by ANSWER K, (2) was given more heat than before by more than a thermometer step over the time, and (3) the store gave at least half of that more.
+            Milder weather raises 1 alone; sun, people and a stove raise 1 and 2; colder weather opens a thermostat and raises 2 and 3. Another circuit goes back to today's value and is not tried again."""
+            t0 = s.trial[0]; e0, g0, d0 = s.span(max(s.hist[0][0], t0 - 24), t0); e1, g1, d1 = s.span(h - 24, h); keep = []
+            noise = 1.4 * .5 * np.array((s.p.upper_floor_thermal_mass, s.p.lower_floor_thermal_mass) if s.two else (s.p.room_thermal_mass,) * 2) / 24
             for c in (0, 1):
-                if s.state[c] == "trial": s.state[c] = "kept" if rise[c] >= ANSWER else "no_answer"
+                more = g1[c] - g0[c]; yes = e1[c] - e0[c] >= ANSWER and more > noise[c] and d1 - d0 > .5 * more
+                if s.state[c] == "trial": s.state[c] = "kept" if yes else "no_answer"
                 keep.append(s.pos[s.i][c] if s.state[c] == "kept" else 0.)
-            s.result = [round(float(x), 2) for x in rise]; s.trial = None; s.i = s.index(keep); s.why = "agreed" if "kept" in s.state else "no_answer"
+            s.result = dict(warmer=np.round(e1 - e0, 2).tolist(), given=np.round(g1 - g0, 2).tolist(), store=round(float(d1 - d0), 2)); s.trial = None; s.i = s.index(keep); s.why = "agreed" if "kept" in s.state else "no_answer"
         def index(s, q): return next(i for i, p in enumerate(s.pos) if np.allclose(p, q)) if s.two else next(i for i, p in enumerate(s.pos) if abs(p[1] - q[1]) < 1e-6)
         def judge(s, h):
             if s.trial: return
@@ -167,7 +178,7 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
                 new = [c for c in ((0, 1) if s.two else (1,)) if want[c] > 0 and s.state[c] == ""]
                 if s.index(want) == s.i or not any(want): return
                 for c in new: s.state[c] = "trial"
-                if new: s.trial = (h, s.warmth(h)); s.why = "trial"
+                if new: s.trial = (h,); s.why = "trial"
                 j = s.index(want); s.i = j; s.moved = s.moved if s.moved is not None else h; return
             if tot[j] - tot[s.i] > 3: s.i = j; s.moved = s.moved if s.moved is not None else h
         def params(s):
@@ -192,6 +203,7 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
             ev = Evidence(p0, "radiators" if r.get("one") == "rad" else "floor", True); ev.i = next(i for i, q in enumerate(ev.pos) if abs(q[0] - float(variant[6:])) + abs(q[1] - float(variant[6:])) < .01); ev.judge = lambda h: None
         cfg = dc.replace(OptimizationConfig.from_mapping(house(two_zone=two)), horizon_hours=24., time_step_minutes=float(STEP), min_temp=low_t, target_temp=21., max_temp=23., comfort_temp_day=21., comfort_temp_night=21.)
         ot = np.tile(np.asarray(weather("winter_cold", START)[0])[:96], DAYS + 2) + 10. - r.get("colder", 0.); pr = np.tile(np.asarray(prices("winter_typical", START))[:96], DAYS + 2)
+        if "mild" in r: ot = ot + np.interp(np.arange(len(ot)) / 4, [18, 30], [0., r["mild"]])  # K milder from hour 18 to 30, then so
         up = lo = 21.; Su = Sl = 23.; Tb = 35. + offset; hw = 52.; C = r["tank"] * 1.163e-3; dt = 1 / 60; ks = .8 if two else 1.5  # the plant's own slabs
         setting = lambda i: r["trv"][i] if isinstance(r.get("trv"), tuple) else r.get("trv")  # one thermostat setting, or one per floor
         def out(i, water, room, slab):  # kW of one floor's emitter
@@ -235,11 +247,12 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
                 else:
                     if kind(1) == "floor": fl = ks * (Sl - lo); Sl += dt * (ql - fl) / 8.
                     up += dt * (fu + fl + .2 - L * (up - ot[s])) / 12.; lo = up
+                free = (r.get("sun", 0.) * (h >= 24 and 10 <= h % 24 < 15) + r.get("stove", 0.) * (h >= 24 and 17 <= h % 24 < 22)) * dt / (6. if two else 12.); up += free; lo = up if not two else lo + free * ("sun" in r)  # kW per floor the plan and the evidence do not know
                 if mnt == 0 and s % 4 == 0: water.append(mix)
                 if mnt == 0: track.append((round(up, 4), round(lo, 4)))
                 under += dt * max(0., low_t - min(up, lo))
                 if ev and "fire" in r and 17 <= h % 24 < 23: ev.w = None
-                elif ev and mnt % 5 == 0: ev.read(h + mnt / 60, r.get("read", 1.15) * q, round(Tb, 1), round(mix, 1), round(2 * (up + BIAS)) / 2, round(2 * ((up if "blind" in r else lo) + BIAS)) / 2, "blind" in r)
+                elif ev and mnt % 5 == 0: ev.read(h + mnt / 60, r.get("read", 1.15) * q, round(Tb, 1), round(mix, 1), round(2 * (up + BIAS)) / 2, round(2 * ((up if "blind" in r else lo) + BIAS)) / 2, "blind" in r, float(ot[s]))
         # the one number: the bill, less the end heat at what it costs to make again, plus the solver's own comfort terms on the plant's true floors, per 15 min as the product does
         o = HeatPumpOptimizer(tm.ThermalModel(p0), cfg); t = np.array(track + [[up, lo]]); n = len(t) - 1; v = np.ones(n)
         comfort = float(np.sum(o._comfort_terms(t.mean(1), t[:, 0], t[:, 1], 21. * v, low_t * v, 23. * v, v)))

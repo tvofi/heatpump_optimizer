@@ -19,7 +19,7 @@ publish() {
 ( while sleep 600; do publish running; done ) & ticker=$!
 rc=0
 # the rows a cool floor and a trial can change: without a trial, then with one of 24 and one of 48 hours
-S="weak_above_strong_below_trv21_19_all large_trv17_21_all large_trv21_17_all measured_trv21_17_all one_rad_mid_trv17 one_floor_trv17_all measured measured_trv21_all measured_min19 measured_cold middling weak_above_strong_below strong_above_weak_below large_trv21_19_all large_trv22_19_all large_trv19_21_all measured_trv19_21_all strong_above_weak_below_trv19_21_all"
+S="weak_above_strong_below_trv21_19_all large_trv17_21_all large_trv21_17_all measured_trv21_17_all one_rad_mid_trv17 one_floor_trv17_all measured measured_trv21_all measured_min19 measured_cold middling weak_above_strong_below strong_above_weak_below large_trv21_19_all large_trv22_19_all large_trv19_21_all measured_trv19_21_all strong_above_weak_below_trv19_21_all large_trv17_21_mild_sun large_trv17_21_sun large_trv17_21_stove large_trv17_21_colder weak_above_strong_below_trv21_19_mild_sun measured_mild_sun measured_colder"
 python3 proto/rows.py all "$o/plain.jsonl" $S large_trv17_21_said large_trv19_21_said measured_trv21_17_said weak_above_strong_below_trv21_19_said strong_above_weak_below_trv19_21_said >> "$o/log.txt" 2>&1 || rc=1
 for h in 24 48; do grep '"today"' "$o/plain.jsonl" > "$o/trial$h.new"; cat "$o/trial$h.jsonl" 2>/dev/null | grep -v '"today"' >> "$o/trial$h.new"; mv "$o/trial$h.new" "$o/trial$h.jsonl"
   TRIAL=$h python3 proto/rows.py all "$o/trial$h.jsonl" $S >> "$o/log.txt" 2>&1 || rc=1; done
