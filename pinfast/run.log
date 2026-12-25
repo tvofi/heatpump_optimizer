@@ -101,3 +101,12 @@
 05:54:26 KILLED custom_components/heatpump_optimizer/drift.py:108 CMP_BOUND by tests/features_inputs.py (64s): null: a stamp in the past, at the clock, or absent is kept
 05:54:26 crash only custom_components/heatpump_optimizer/entry_config.py:186 BOOLOP under tests/features_inputs.py: TypeError: heatpump_optimizer.entry_config.EntryConfig() got multiple values for keyword argument 'raw'
 05:54:26 KILLED custom_components/heatpump_optimizer/external_heat.py:185 CMP_BOUND by tests/features_inputs.py (62s): pump_idle: a meter at the idle draw is off and above it on, then the frequency class, then a commanded draw is on; nothing measured and nothing commanded is unk
+05:54:33 harmless comment under tests/assistant.py: LIVES 5s
+05:54:33 crash only custom_components/heatpump_optimizer/entry_config.py:186 BOOLOP under tests/assistant.py: TypeError: heatpump_optimizer.entry_config.EntryConfig() got multiple values for keyword argument 'raw'
+05:54:35 harmless comment under tests/solar_alignment.py: LIVES 1s
+05:54:35 crash only custom_components/heatpump_optimizer/entry_config.py:186 BOOLOP under tests/solar_alignment.py: TypeError: heatpump_optimizer.entry_config.EntryConfig() got multiple values for keyword argument 'raw'
+05:54:39 harmless comment under tests/plan_view.py: LIVES 3s
+05:54:39 crash only custom_components/heatpump_optimizer/entry_config.py:186 BOOLOP under tests/plan_view.py: TypeError: heatpump_optimizer.entry_config.EntryConfig() got multiple values for keyword argument 'raw'
+05:54:40 KILLED custom_components/heatpump_optimizer/inputs.py:1601 GUARD_OFF by tests/features_inputs.py (64s): each unavailable secondary input is a published problem, the first dead forecast entity and the boiler's flag with it (D6-s4-01/unavailable-input-pill); each of
+05:54:41 harmless comment under tests/features_cycle.py: LIVES 2s
+05:54:41 KILLED custom_components/heatpump_optimizer/entry_config.py:186 BOOLOP by tests/features_cycle.py (1s): the slab opens at the lower zone the closed interval did, at its own without one, and is the carried one in a house of groups; an interval's energy is counted a

@@ -3,7 +3,7 @@
   "rc": 0,
   "failed": 0,
   "seconds": 5.4,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/backtest.py": {
   "rc": 0,
@@ -57,7 +57,7 @@
   "rc": 0,
   "failed": 0,
   "seconds": 1.8,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/features_dhw.py": {
   "rc": 0,
@@ -111,13 +111,13 @@
   "rc": 0,
   "failed": 0,
   "seconds": 2.8,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/solar_alignment.py": {
   "rc": 0,
   "failed": 0,
   "seconds": 1.2,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/typing_ruler.py": {
   "rc": 0,
