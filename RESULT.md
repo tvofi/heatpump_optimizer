@@ -130,7 +130,7 @@ expected scripts:
 122-Show-the-mutant-router-tools-audit-seat-mutant-router-py-refusing-its- rc=0 seconds=0
 123-Show-the-CI-probe-instrument-tools-audit-seat-ci-probe-py-refusing-its rc=0 seconds=2
 124-Show-the-code-scanning-wait-tools-ci-codescan-wait-py-driving-alert-li rc=0 seconds=0
-125-Show-the-CI-predictor-tools-pr-ci-predict-py-predicting-pr-contract-s- NOT RUN YET
+125-Show-the-CI-predictor-tools-pr-ci-predict-py-predicting-pr-contract-s- rc=0 seconds=197
 126-Show-the-local-alert-lister-tools-pr-local-alerts-py-refusing-its-own- NOT RUN YET
 127-Show-the-alert-lister-s-mutants-each-refused-by-its-self-test NOT RUN YET
 128-Show-the-PR-opener-delivery-row-sh-s-and-pr-args-sh-s-self-tests-refus NOT RUN YET
