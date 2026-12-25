@@ -1,54 +1,3 @@
-  ok   and --scope full still draws from every site
-  ok   the null control is drawn from a file of the line-scoped pool, on a line the diff never touched
-  ok   and an empty pool passes before a null control is sought
-  ok   the null run's tree differs from the baseline tree on exactly the null comment's line, and main() drives it through null_edit
-  ok   the null control runs under every driver in the baseline phase, and its stress.py run shares the runner with nothing
-  ok   every float() of an entity's state outside inputs.py is normalised or dispositioned (#1513)
-  ok   null control: a bare read, direct or through a local, is refused
-  ok   const.py's power-entity comment names the real CONF_HEAT_PUMP_MIN_POWER, not a bare MIN_POWER shorthand
-  ok   optimizer.py reads min_electrical_power off the model's params, and ThermalParameters has that field
-  ok   and optimizer.py's baseline comment itself uses the real name
-  ok   every dependency install in every workflow is hash-pinned (#1548)
-  ok   hash-pin barrier arm: the finder's version-pinned install -> 1 refusal(s)
-  ok   hash-pin barrier arm: a bare package spec beside the flags -> 1 refusal(s)
-  ok   hash-pin barrier arm: a lock generated at run time -> 1 refusal(s)
-  ok   hash-pin barrier arm: an install with no build constraint -> 1 refusal(s)
-  ok   hash-pin barrier arm: a continued npm install and npx -> 2 refusal(s)
-  ok   hash-pin barrier arm: the hashed installs this workflow uses -> 0 refusal(s)
-  ok   hash-pin barrier arm: a hashed install narrowed by --no-deps -> 0 refusal(s)
-  ok   hash-pin barrier arm: an install named only in a comment -> 0 refusal(s)
-  ok   hash-pin barrier arm: a lock with one requirement stripped of its hashes is refused
-  ok   no lock comment names a hash-pinned package as `name==` (Dependabot stale hashes)
-  ok   stale-hash barrier arm: one planted `name==` comment reads exactly one pin
-
--- The replay lane: controls, sanitiser, fixture, wiring
-  ok   a10:no_precise_location  [0 coordinate(s) beyond 2 dp]
-  ok   a10:no_precise_location  [0 coordinate(s) beyond 2 dp]
-reading the recorder: SQLite database /tmp/tmpkoj8odkn/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmphr06etx_/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmp3oz06ev8/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpvmwpcyxb/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmp0sayx561/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmp0qfl5tey/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmphs9tc0v_/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpxjgr1jt0/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmp31c57jqw/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmp4_pvhtyp/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpfod0olua/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpov0jar12/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpuhpoqe6v/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpepdadplq/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpdfnt8b7p/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpesdefccs/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpz_e7v76a/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmp8wejrk9v/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpg8r8smpi/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpk6ws_gl4/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpsve1rg04/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmp8mk6ng8w/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmp7_b3r4kp/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpayae2hr0/home-assistant_v2.db
-left out: entity id(s) under 1 entry key(s) this integration does not read (legacy_probe_entity)
 reading the recorder: SQLite database /tmp/tmpl0slg8sr/home-assistant_v2.db
 reading the recorder: SQLite database /tmp/tmpg4yvevrb/home-assistant_v2.db
   ok   replay control:finite
@@ -398,3 +347,54 @@ Accuracy store: ignoring non-list 'samples' field (str); the other learned field
   ok   null control (span ids): a section appended, inserted mid-file, or repeating an existing title is refused by name; the live text under the same manifest is not
   ok   null control (lines): one line added inside an existing span is refused on `lines` alone; one line removed passes, so the freeze never refuses a move down
   ok   null control (seam home): a dhw span in features_model.py is refused naming features_dhw.py; in features_dhw.py, or pinned in seam_pins, it passes; a seam header importing features.py and a script named for no seam are refused
+  ok   null control (copy): a plant class's text planted in the plan seam script is refused by name; with features.py's `_DsArb` in place of its own, `_DsArb` and the `_ds_split` reading it are refused, and the live script, whose `_DsArb` differs, holds
+  ok   null control (copy, the resolution rule): a same-text def is a copy when the global it reads is imported from tests/plants.py, imported as tests/features.py imports it, either under another alias, copied beside it or bound nowhere; it is the script's own when that global is bound differently, by an assignment under another name included, or the def's text differs
+  ok   null control (copy, aliases): tests/plants.py's `_t2_coord` planted in the plan seam script with every global it reads imported under another alias is refused by name; reading a name the script binds by assignment instead, it is the script's own
+  ok   null control (copy, the import forms): over 32 pairs of a frozen-file and a seam spelling of one module attribute or another, a same-text def is a copy exactly when both resolve to one origin; a relative import matches at its own level only, a parameter shadowing the import is the def's own name, and a name a file also assigns is compared as written
+  ok   null control (copy, the scopes): over 34 constructs binding the import's name in a nested scope and 10 nested parts read from the enclosing scope, a def reading the import at its own level is a copy aliased to the frozen file's origin, as written and with the alias name shadowed inside, and the script's own aliased to another; a top-level assignment's comprehension shadow is a copy, and an outer read of a helper written differently stays the script's own when an inner scope shadows it
+  ok   null control (copy, a class body's order): over 17 class-body reads of a name the class binds, a read the module answers is a copy aliased and as written, one the class or an unknown order answers is a copy as written only, and every one aliased to another origin is the script's own; an unknown read of an import from another origin must resolve, and a read of the class's own def need not
+  ok   census (a class body's order against CPython): 7918 class-body reads of X over generated bodies (21 binding forms, 18 read positions), every read the guard decides is the one CPython made, each form is decided as the order rule states, and the guard decides reads both ways
+  ok   null control (copy, the tree read): a seam script's copy of a binding only tests/plants.py holds is refused once that file is in the tree, and not before
+  ok   null control (laundering): the manifest has its own budget-raise-gate SCHEMA entry, `lines` a cap and `spans` and every `seam_pins` list frozen, so a span appended and the manifest re-recorded in the same diff is a raise on both, a new pin and a dropped span id are raises, `lines` re-recorded down is routine, and an unchanged manifest is none
+  ok   mutpin: the solver status, next and last optimisation sensors publish the payload's own value
+  ok   mutpin: the solar irradiance sensor merges the published solar diagnostics into its attributes, and an empty block adds nothing
+  ok   mutpin: predictive insight reads normal on exactly 0.8 solar reduction and exactly 0.5 urgency, solar_anticipation below 0.8 and pre_heating above 0.5
+  ok   mutpin: both plan sensors read 'no plan' before the first refresh (data None), 'heating now' on an active plan, and the slot count on an inactive one
+  ok   mutpin: the contract comparison sensor without a configured comparison waits for its configuration, not for a settled month
+  ok   mutpin: the plan narrative reads no state from items that are not a list, skips an item that is not a mapping, and reads idle on an all-idle list
+  ok   mutpin: a waits-for-evidence subclass with no _waiting_for raises NotImplementedError on available, and every in-tree subclass overrides it
+
+-- R11 N-confounded-learner barrier: the census of learner, fold and split-consumer seams, each dispositioned
+  ok   R11 N-confounded-learner barrier: the census returns 332 seams (consumer arm 144, mutator arm 119, tripwire 140), its preconditions hold, and every seam is dispositioned with its guard deciding a branch
+  ok   R11 N-confounded-learner barrier controls: a new caller of each producer, and a new function under each tripwire name, is an unlisted seam
+  ok   R11 N-confounded-learner barrier controls: deleting the branch tests of each guarded seam refuses it and nothing else; a meter consumer folding a learner unguarded, a store write outside the sink arm, a route through no guarded seam and a missing seed each refuse
+  ok   R11 N-confounded-learner guard binding (#4568): gutting heat_loss_refit's settle filter alone refuses it, and a token matching two branch tests refuses guard-ambiguous
+
+-- R11-OUTSIDE-SOLAR-FORECAST-SENSOR: registry, age limits and D12 population
+  ok   pv_forecast_entities is registered in const, age maps, _FLOW_OPTIONAL_ENTITY_KEYS and FACTORY_KEPT
+  ok   enumerate.py d12-cells lists both absent and present levels for CONF_PV_FORECAST_ENTITIES
+
+-- R12-SEAM-entity-metadata: #4740 and #4768 class sweeps and dr-4 enum checks
+  ok   HybridSourceSensor and DutyStepSensor pass enum, slug, all-language translation, and ValueError checks (dr-4)
+  ok   hybrid_source.REASON_UNKNOWN stays 'unknown' while sensor_value maps it to 'availability_unknown'
+  ok   no entity.*.*.state key is 'unknown' or 'unavailable' in any catalogue or icons.json; freeze_reason.unknown kept (#4740, dr-7)
+  ok   every sensor (max-config) with °C/°F/K unit declares TEMPERATURE or TEMPERATURE_DELTA (#4740, #4471)
+  ok   every stateful binary_sensor declares a state icon map in icons.json (#4740, #4474)
+  ok   learning_reset/finalize buttons are categorised and DebugFinalizeButton default tracks collector (#4740, #4473, #4366)
+  ok   no two entities share a display name in any catalogue, and device_info.name follows entry.title (#4768, #4364, #4365)
+  ok   a chosen entry title is shown as typed, and only the default title follows the language (#4365, D8-s2-01)
+
+-- R12-SEAM-dead-state (#4674): test-oracle and dead name-kept symbols absent
+  ok   const.PLATFORMS is absent from production
+  ok   __init__._LAZY_ATTRS is absent from production
+  ok   __init__._lazy is absent from production
+  ok   __init__.__getattr__ is absent from production
+  ok   config_flow.HeatPumpOptimizerOptionsFlow._MENU_LABELS is absent from production
+  ok   config_flow.HeatPumpOptimizerOptionsFlow._TOP_MENU is absent from production
+  ok   config_flow.HeatPumpOptimizerOptionsFlow._OPTIONAL_ENTITY_KEYS is absent from production
+  ok   climate.HeatPumpOptimizerClimate._enable_turn_on_off_backwards_compat is absent from production
+  ok   coordinator.HeatPumpOptimizerCoordinator.dhw_temperature is absent from production
+  ok   pump_signals.PumpSignals.dhw is absent from production
+  ok   climate entity keeps TURN_ON and TURN_OFF supported features
+
+ALL 3401 ENTITY CHECKS PASSED
