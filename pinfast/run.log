@@ -39,3 +39,26 @@
 05:16:00 unchanged tests/finite_boundary.py: rc=0 failed=0 190s traced
 05:16:06 unchanged tests/block_duty.py: rc=0 failed=0 17s traced
 05:16:19 unchanged tests/validate.py: rc=0 failed=0 34s traced
+05:16:20 unchanged tests/features_surface.py: rc=0 failed=0 122s traced
+05:16:28 unchanged tests/guard_pins.py: rc=0 failed=0 22s traced
+05:16:33 unchanged tests/assistant.py: rc=0 failed=0 5s traced
+05:16:38 unchanged tests/deployment_shape.py: rc=0 failed=0 4s traced
+05:16:41 unchanged tests/debug_collect.py: rc=0 failed=0 3s traced
+05:16:41 unchanged tests/manual_plan.py: rc=0 failed=0 22s traced
+05:16:43 unchanged tests/features_cycle.py: rc=0 failed=0 2s traced
+05:16:43 unchanged tests/plan_view.py: rc=0 failed=0 3s traced
+05:16:44 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
+05:16:45 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
+05:16:45 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
+05:16:46 unchanged tests/open_meteo.py: rc=0 failed=0 0s traced
+05:17:38 unchanged tests/features_actuation.py: rc=0 failed=0 98s traced
+05:17:53 unchanged tests/typing_ruler.py: rc=1 failed=1 38s -- errors did not grow  [recorded 0, measured 1 (+1)]; by_code[misc] did not grow  [recorded 0, measured 1 (+1)]; the pinned census passed under HPO_TYPING_PYTHON  [/opt/hpo/venv-ha/bin/python exited 1; its own output is above. A non-zero exit is the census growing, or guard 2 refusing an unpinned inte
+05:18:15 unchanged tests/features_dhw.py: rc=0 failed=0 116s traced
+05:18:18 harmless comment under tests/wood_advisor.py: LIVES 1s
+05:18:18 crash only custom_components/heatpump_optimizer/entry_config.py:187 RETURN_DEL under tests/wood_advisor.py: TypeError: heatpump_optimizer.entry_config.EntryConfig() argument after ** must be a mapping, not NoneType
+05:18:19 harmless comment under tests/features_cycle.py: LIVES 2s
+05:18:19 crash only custom_components/heatpump_optimizer/zone_solver.py:59 RETURN_DEL under tests/features_cycle.py: AttributeError: 'NoneType' object has no attribute 'get'
+05:18:19 crash only custom_components/heatpump_optimizer/zone_solver.py:94 RETURN_DEL under tests/features_cycle.py: TypeError: cannot unpack non-iterable NoneType object
+05:18:19 crash only custom_components/heatpump_optimizer/zone_solver.py:187 RETURN_DEL under tests/features_cycle.py: TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'
+05:18:23 harmless comment under tests/debug_collect.py: LIVES 3s
+05:18:23 crash only custom_components/heatpump_optimizer/plan_rows.py:21 RETURN_DEL under tests/debug_collect.py: AttributeError: 'NoneType' object has no attribute 'get'

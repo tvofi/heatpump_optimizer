@@ -7,7 +7,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -22,7 +24,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -50,7 +51,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -65,7 +68,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -93,7 +95,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -110,7 +114,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -141,7 +144,10 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py",
+    "tests/typing_ruler.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -158,7 +164,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -177,7 +182,6 @@
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/validate.py",
     "tests/wood_advisor.py"
    ]
@@ -189,7 +193,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -206,7 +212,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -237,7 +242,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -254,7 +261,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -285,7 +291,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -302,7 +310,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -333,7 +340,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -350,7 +359,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -381,7 +389,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -398,7 +408,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -429,7 +438,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -446,7 +457,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -477,7 +487,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -492,7 +504,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -520,7 +531,10 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py",
+    "tests/typing_ruler.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -537,7 +551,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -557,7 +570,6 @@
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/validate.py",
     "tests/wood_advisor.py"
    ]
@@ -567,11 +579,16 @@
    "anchor": "custom_components/heatpump_optimizer/entry_config.py:_known_zones RETURN_DEL e59cbfa0",
    "new": "pass",
    "passed": [],
-   "crash": {},
+   "crash": {
+    "tests/wood_advisor.py": "TypeError: heatpump_optimizer.entry_config.EntryConfig() argument after ** must be a mapping, not NoneType"
+   },
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py",
+    "tests/typing_ruler.py"
+   ],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/wood_advisor.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
@@ -586,7 +603,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -605,9 +621,7 @@
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
-    "tests/validate.py",
-    "tests/wood_advisor.py"
+    "tests/validate.py"
    ]
   },
   {
@@ -617,7 +631,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -632,7 +648,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -660,7 +675,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -675,7 +692,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -703,7 +719,10 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py",
+    "tests/typing_ruler.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -718,7 +737,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -735,7 +753,6 @@
     "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/wood_advisor.py"
    ]
   },
@@ -746,7 +763,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -761,7 +780,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -789,7 +807,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -806,7 +826,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -837,7 +856,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -854,7 +875,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -885,7 +905,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -902,7 +924,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -933,7 +954,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -950,7 +973,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -981,7 +1003,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -996,7 +1020,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1021,10 +1044,14 @@
    "site": "custom_components/heatpump_optimizer/learner_progress.py:325 CMP_BOUND",
    "anchor": "custom_components/heatpump_optimizer/learner_progress.py:learner_progress_view CMP_BOUND 02428a5e",
    "new": "lambda n: n > SOLAR_APERTURE_MIN_SAMPLES, solar_aperture_walked,",
-   "passed": [],
+   "passed": [
+    "tests/plan_view.py"
+   ],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1039,7 +1066,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1053,7 +1079,6 @@
     "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
-    "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/structure.py",
     "tests/typing_ruler.py",
@@ -1064,10 +1089,16 @@
    "site": "custom_components/heatpump_optimizer/lockstep.py:86 RETURN_DEL",
    "anchor": "custom_components/heatpump_optimizer/lockstep.py:_Lane.ask RETURN_DEL b4dcdc7e",
    "new": "pass",
-   "passed": [],
+   "passed": [
+    "tests/debug_collect.py",
+    "tests/plan_view.py"
+   ],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py",
+    "tests/typing_ruler.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1080,11 +1111,9 @@
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
-    "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1099,11 +1128,9 @@
     "tests/harness_headers.py",
     "tests/manual_plan.py",
     "tests/optimality.py",
-    "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/validate.py",
     "tests/wood_advisor.py"
    ]
@@ -1115,7 +1142,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1132,7 +1161,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1163,7 +1191,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1180,7 +1210,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1208,10 +1237,15 @@
    "site": "custom_components/heatpump_optimizer/lockstep.py:213 RETURN_DEL",
    "anchor": "custom_components/heatpump_optimizer/lockstep.py:_turned RETURN_DEL be324d14",
    "new": "pass",
-   "passed": [],
+   "passed": [
+    "tests/debug_collect.py"
+   ],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py",
+    "tests/typing_ruler.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1224,11 +1258,9 @@
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
-    "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1247,7 +1279,6 @@
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/validate.py",
     "tests/wood_advisor.py"
    ]
@@ -1259,7 +1290,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1269,7 +1302,6 @@
     "tests/config_flow_steps.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1291,7 +1323,10 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py",
+    "tests/typing_ruler.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1306,7 +1341,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1323,7 +1357,6 @@
     "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/wood_advisor.py"
    ]
   },
@@ -1334,7 +1367,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1351,7 +1386,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1382,7 +1416,10 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py",
+    "tests/typing_ruler.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1399,7 +1436,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1418,7 +1454,6 @@
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/validate.py",
     "tests/wood_advisor.py"
    ]
@@ -1430,7 +1465,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1447,7 +1484,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1478,7 +1514,10 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py",
+    "tests/typing_ruler.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1495,7 +1534,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1514,7 +1552,6 @@
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/validate.py",
     "tests/wood_advisor.py"
    ]
@@ -1526,7 +1563,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1543,7 +1582,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1574,7 +1612,10 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py",
+    "tests/typing_ruler.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1591,7 +1632,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1610,7 +1650,6 @@
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/validate.py",
     "tests/wood_advisor.py"
    ]
@@ -1622,7 +1661,10 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py",
+    "tests/typing_ruler.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1639,7 +1681,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1658,7 +1699,6 @@
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/validate.py",
     "tests/wood_advisor.py"
    ]
@@ -1670,7 +1710,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1687,7 +1729,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1718,7 +1759,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1735,7 +1778,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1766,7 +1808,10 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py",
+    "tests/typing_ruler.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1783,7 +1828,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1802,7 +1846,6 @@
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/validate.py",
     "tests/wood_advisor.py"
    ]
@@ -1814,7 +1857,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1831,7 +1876,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1862,7 +1906,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1879,7 +1925,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1910,7 +1955,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1927,7 +1974,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -1958,7 +2004,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -1975,7 +2023,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -2006,7 +2053,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -2023,7 +2072,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -2052,11 +2100,16 @@
    "anchor": "custom_components/heatpump_optimizer/plan_rows.py:horizon_of RETURN_DEL afa8db81",
    "new": "pass",
    "passed": [],
-   "crash": {},
+   "crash": {
+    "tests/debug_collect.py": "AttributeError: 'NoneType' object has no attribute 'get'"
+   },
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py",
+    "tests/typing_ruler.py"
+   ],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/debug_collect.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
@@ -2064,10 +2117,8 @@
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
-    "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -2081,7 +2132,6 @@
     "tests/manual_plan.py",
     "tests/plan_view.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/wood_advisor.py"
    ]
   },
@@ -2092,7 +2142,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -2109,7 +2161,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -2140,7 +2191,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -2157,7 +2210,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -2188,7 +2240,10 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py",
+    "tests/typing_ruler.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -2203,7 +2258,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -2220,7 +2274,6 @@
     "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/wood_advisor.py"
    ]
   },
@@ -2231,7 +2284,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -2246,7 +2301,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -2274,7 +2328,10 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py",
+    "tests/typing_ruler.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -2289,7 +2346,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -2306,7 +2362,6 @@
     "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/wood_advisor.py"
    ]
   },
@@ -2314,10 +2369,15 @@
    "site": "custom_components/heatpump_optimizer/sensor.py:1037 RETURN_DEL",
    "anchor": "custom_components/heatpump_optimizer/sensor.py:ScheduleSensor.native_value RETURN_DEL 80a184ef",
    "new": "pass",
-   "passed": [],
+   "passed": [
+    "tests/wood_advisor.py"
+   ],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py",
+    "tests/typing_ruler.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -2327,7 +2387,6 @@
     "tests/config_flow_steps.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -2339,19 +2398,21 @@
     "tests/harness_headers.py",
     "tests/manual_plan.py",
     "tests/plan_view.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py",
-    "tests/wood_advisor.py"
+    "tests/structure.py"
    ]
   },
   {
    "site": "custom_components/heatpump_optimizer/store.py:1337 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/store.py:QuarantiningStore.async_save GUARD_OFF c35323f3",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/debug_collect.py"
+   ],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -2363,10 +2424,8 @@
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
-    "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -2394,7 +2453,10 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py",
+    "tests/typing_ruler.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -2409,7 +2471,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -2426,7 +2487,6 @@
     "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/wood_advisor.py"
    ]
   },
@@ -2437,7 +2497,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -2452,7 +2514,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -2480,7 +2541,10 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py",
+    "tests/typing_ruler.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -2497,7 +2561,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -2516,7 +2579,6 @@
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/validate.py",
     "tests/wood_advisor.py"
    ]
@@ -2528,7 +2590,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -2545,7 +2609,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -2576,7 +2639,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -2593,7 +2658,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -2624,7 +2688,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -2641,7 +2707,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -2672,7 +2737,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -2689,7 +2756,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -2720,7 +2786,10 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py",
+    "tests/typing_ruler.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -2737,7 +2806,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -2756,7 +2824,6 @@
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/validate.py",
     "tests/wood_advisor.py"
    ]
@@ -2766,11 +2833,16 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:schedule_targets RETURN_DEL 29299458",
    "new": "pass",
    "passed": [],
-   "crash": {},
+   "crash": {
+    "tests/features_cycle.py": "AttributeError: 'NoneType' object has no attribute 'get'"
+   },
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py",
+    "tests/typing_ruler.py"
+   ],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/features_cycle.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
@@ -2785,11 +2857,9 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
-    "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
@@ -2804,7 +2874,6 @@
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/validate.py",
     "tests/wood_advisor.py"
    ]
@@ -2814,11 +2883,16 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:_band_edges RETURN_DEL 9e367e8b",
    "new": "pass",
    "passed": [],
-   "crash": {},
+   "crash": {
+    "tests/features_cycle.py": "TypeError: cannot unpack non-iterable NoneType object"
+   },
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py",
+    "tests/typing_ruler.py"
+   ],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/features_cycle.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
@@ -2833,11 +2907,9 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
-    "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
@@ -2852,7 +2924,6 @@
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/validate.py",
     "tests/wood_advisor.py"
    ]
@@ -2862,11 +2933,16 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:_zone_fields.kept RETURN_DEL 02521714",
    "new": "pass",
    "passed": [],
-   "crash": {},
+   "crash": {
+    "tests/features_cycle.py": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'"
+   },
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py",
+    "tests/typing_ruler.py"
+   ],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/features_cycle.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
@@ -2881,11 +2957,9 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
-    "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
@@ -2900,7 +2974,6 @@
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/validate.py",
     "tests/wood_advisor.py"
    ]
@@ -2912,7 +2985,10 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py",
+    "tests/typing_ruler.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -2929,7 +3005,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -2948,7 +3023,6 @@
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/validate.py",
     "tests/wood_advisor.py"
    ]
@@ -2960,7 +3034,10 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py",
+    "tests/typing_ruler.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -2977,7 +3054,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -2996,7 +3072,6 @@
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/validate.py",
     "tests/wood_advisor.py"
    ]
@@ -3008,7 +3083,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -3025,7 +3102,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -3056,7 +3132,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -3073,7 +3151,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
