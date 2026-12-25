@@ -297,9 +297,10 @@ def coverage_cases(m, tests: Path, r: dict) -> None:
             return sh("rev-parse", "HEAD")
 
         old = commit({"dev/audit/config/rotation.json": json.dumps({"_rule": "x", "D1": {"steps": ["M1", "M2"]}, "D2": {"steps": ["M1"]}}),
-                      "tests/closures.json": json.dumps({"closures": {"tests/t.py": ["src/moved.py"], "tests/u.py": ["src/a.py"]}}),
-                      **{f: "1\n" for f in ("src/a.py", "src/moved.py", "src/gone.py", "x/same.py", "y/same.py", "top.py", "x/top.py", "tests/t.py", "tests/u.py")}})
-        base = commit({"src/moved.py": "2\n", "src/gone.py": None})
+                      "tests/closures.json": json.dumps({"closures": {"tests/t.py": ["src/moved.py"], "tests/u.py": ["src/a.py"], "tests/v.py": ["src/a.py"]}}),
+                      **{f: "1\n" for f in ("src/a.py", "src/moved.py", "src/gone.py", "x/same.py", "y/same.py", "top.py", "x/top.py", "tests/t.py", "tests/u.py", "tests/v.py", "NOTICE", "tools/git")}})
+        base = commit({"src/moved.py": "2\n", "src/gone.py": None, "NOTICE": "2\n", "tests/closures.json": json.dumps(
+            {"closures": {"tests/t.py": ["src/moved.py"], "tests/u.py": ["src/a.py"], "tests/v.py": ["src/moved.py"]}})})
         row = lambda step, ex, un, left=(): {"step": step, "examined": ex, "universe": un, "not_reached": list(left)}
         whole = {"D1-s1": [row("D1.M1", 4, 4), row("D1.M2", 3, 3)], "D2-s1": [row("D2.M1", 5, 5)]}
 
@@ -332,6 +333,8 @@ def coverage_cases(m, tests: Path, r: dict) -> None:
             lambda: read(dict(whole, **{"D2-s1": [row("D2.M1", 0, 0)]}))[2] == "coverage D2 0.000 (1 steps; below 1: D2.M1 0/0)")
         r["coverage: one seat reported by two boxes counts its fullest row, never both"] = chk(
             lambda: read(dict(whole, **{"D2-s1": [row("D2.M1", 1, 5)]}), more={"D2-s1": [row("D2.M1", 4, 5)]})[2] ==
+            "coverage D2 0.800 (1 steps; below 1: D2.M1 4/5)"
+            and read(dict(whole, **{"D2-s1": [row("D2.M1", 4, 5)]}), more={"D2-s1": [row("D2.M1", 1, 5)]})[2] ==
             "coverage D2 0.800 (1 steps; below 1: D2.M1 4/5)")
         r["coverage: a row whose counts do not close examines nothing"] = chk(
             lambda: [read(dict(whole, **{"D2-s1": [row("D2.M1", ex, 5)]}))[2] for ex in (6, None, -1)] ==
@@ -355,6 +358,25 @@ def coverage_cases(m, tests: Path, r: dict) -> None:
                                                                                           "D2.M1": {"universe": 5, "examined": 5}}}, **k)
         r["coverage carry: only a cell whose file and closure reads are unchanged since the sweep counts"] = chk(
             lambda: read(trim, sweep=led())[1] == "coverage D1 0.500 (2 steps; below 1: D1.M1 5/10; carried from the sweep: D1.M1 3)")
+        # each item is a cell of its own in one row, so the count carried is the count of items credited
+        def credited(its: list) -> int:
+            n = len(its)
+            line = read(dict(trim, **{"D1-s1": [row("D1.M1", 0, n, its), row("D1.M2", 3, 3)]}), sweep=led(ex=n, un=n))[1]
+            return int(line.split("D1.M1 ")[-1].rstrip(")")) if "carried" in line else 0
+        r["coverage carry: a cell naming a changed file beside an unchanged one is not credited, whichever comes first"] = chk(
+            lambda: credited(["src/a.py and src/moved.py", "src/moved.py and src/a.py", "a.py, moved.py", "src/a.py, NOTICE"]) == 0)
+        marks = ["{}.", "{}...", "./{}", "(see {}.)", "`{}`", "**{}**", "_{}_", "{}'s", "{}-", "{}:3-5", "{}@abc1", "b/{}", "../{}", "/w/{}", "{}/"]
+        names = ["src/moved.py", "moved.py", "src/gone.py", "NOTICE", "src/Moved.PY", "src\\moved.py", "src/moved", "src/mov-\ned.py",
+                 "src/{a,moved}.py", "src/*.py", "src/", "*.py", "src/a.py+src/moved.py", "a.py-moved.py"]
+        r["coverage carry: no spelling of a changed file is credited beside an unchanged one"] = chk(
+            lambda: credited([pair for k in marks for x in names for w in [k.replace("{}", x)]
+                              for pair in (f"src/a.py and {w}", f"{w} and src/a.py")]) == 0)
+        plain = ["src/a.py.", "./src/a.py", "(see src/a.py.)", "`a.py`: level 0.5, e.g. the read-only half", "src/a.py: git blame"]
+        r["coverage carry null: an unchanged file is credited in the same punctuation and beside plain words"] = chk(
+            lambda: credited(plain) == len(plain))
+        r["coverage carry: a word that is also an extensionless file's name names no file by itself"] = chk(
+            lambda: credited(["the git history"]) == 0)
+        r["coverage carry: the closure is the baseline's, not the sweep's"] = chk(lambda: credited(["tests/v.py"]) == 0)
         r["coverage carry null: without the sweep's ledger nothing is carried"] = chk(
             lambda: read(trim)[1] == "coverage D1 0.200 (2 steps; below 1: D1.M1 2/10)")
         r["coverage carry null: a step the sweep did not finish or did not run carries nothing"] = chk(
@@ -859,6 +881,17 @@ MUTANTS = {
     "carry changed file": ("changed = set(git(", "changed = set() and set(git(", "coverage carry: only a cell"),
     "carry closure": ("if changed & set(reads)}", "if False}", "coverage carry: only a cell"),
     "carry names a file": ("return bool(named) and all(", "return all(", "coverage carry: only a cell"),
+    "carry every named file": ("return bool(named) and all(", "return bool(named) and any(", "coverage carry: a cell naming a changed file beside"),
+    "carry punctuated name": ('.removeprefix("./").rstrip(".")', "", "coverage carry null: an unchanged file is credited"),
+    "carry unresolved name": ("            elif shaped.search(w):\n                return False\n", "", "coverage carry: no spelling"),
+    "carry unresolved path": ('rf"/|(?i:', 'rf"(?i:', "coverage carry: no spelling"),
+    "carry unresolved extension": ("(?i:{alt(exts)})(?![A-Za-z0-9])|", "", "coverage carry: no spelling"),
+    "carry unresolved bare name": ("|(?<![A-Za-z0-9])(?:{alt(bare)})(?![A-Za-z0-9])", "", "coverage carry: no spelling"),
+    "carry bare word": ("[fs for t, fs in words if t not in bare]", "words", "coverage carry: a word that is also"),
+    "carry closure at the baseline": ('show_json(repo, base, "tests/closures.json")', 'show_json(repo, sweep, "tests/closures.json")',
+                                      "coverage carry: the closure is the baseline's"),
+    "coverage last row": ("max(old, (ex + more, un, more), key=lambda v: v[0] / v[1] if v[1] else 0)", "(ex + more, un, more)",
+                          "coverage: one seat reported by two"),
     "carry ambiguous name": ("len(fs) == 1 and not", "not", "coverage carry: only a cell"),
     "carry full path": ("    paths.update((f, {f}) for f in files)\n", "", "coverage carry: a full path"),
     "carry list closes": ("if sum(sizes) == left else 0", "", "coverage carry: a grouped item"),

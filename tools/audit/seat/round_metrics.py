@@ -76,7 +76,8 @@ input is absent, and a partial ledger is a NO-READ, never a partial value):
                   sweep_coverage.json, a `not_reached` cell of a step that ledger holds whole counts
                   as examined if it names a file, and no file it names, nor any its tests/closures.json
                   closure reads, changed between the ledger's `from` and the report's baseline. A
-                  cell naming no file or an ambiguous one, a list whose cells do not close the row, and
+                  cell naming no file or an ambiguous one, a cell holding a word shaped like a file
+                  (a slash, a known extension) that resolves to none, a list whose cells do not close the row, and
                   a `whole_scope` dimension carry nothing. A step reported over fewer cells than the
                   sweep's says so: a universe narrowed to the trim is the false move of 0018 section 5.
 
@@ -408,9 +409,21 @@ def unchanged_cells(repo: Path, sweep: str, base: str):
         paths.setdefault(f.rpartition("/")[2], set()).add(f)
     paths.update((f, {f}) for f in files)
 
+    exts, bare = {Path(f).suffix for f in files} - {""}, {t for t in paths if "/" not in t and not Path(t).suffix}
+    alt = lambda xs: "|".join(map(re.escape, sorted(xs)))
+    # a word that reads as a path, a file with a known extension, or an extensionless file's name inside a longer word
+    shaped = re.compile(rf"/|(?i:{alt(exts)})(?![A-Za-z0-9])|(?<![A-Za-z0-9])(?:{alt(bare)})(?![A-Za-z0-9])")
+
     def held(item: str) -> bool:
-        named = [paths[t] for t in re.findall(r"[\w./@+-]+", item) if t in paths]
-        return bool(named) and all(len(fs) == 1 and not fs & stale for fs in named)
+        words = []
+        for w in re.findall(r"[\w./@+-]+", item):
+            t = w if w in paths else w.removeprefix("./").rstrip(".")
+            if t in paths:
+                words.append((t, paths[t]))
+            elif shaped.search(w):
+                return False
+        named = [fs for t, fs in words if t not in bare]
+        return bool(named) and all(len(fs) == 1 and not fs & stale for _, fs in words)
     return held
 
 
