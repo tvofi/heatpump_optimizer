@@ -5,7 +5,7 @@ main=638ef80fdb1f990188cb8d0341f410251e81b5bf
 tree=5e113dd9801d3e33656f6b8a70be9ce15b9380e0
 --- scripts (name rc seconds) ---
 doc_claims rc=0 seconds=385
-class_ratchet NOT RUN
+class_ratchet rc=0 seconds=102
 harness_headers NOT RUN
 structure NOT RUN
 cycle_lane NOT RUN
