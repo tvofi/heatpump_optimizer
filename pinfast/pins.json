@@ -154,6 +154,11 @@
     "old": "    if rec.dhw_run is not None and not held_open:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
   },
+  "custom_components/heatpump_optimizer/freq_control.py:FrequencyMap.recommend RETURN_DEL cda5052f": {
+    "killed_by": "tests/features.py",
+    "old": "                return round(below[0] + share * (mid - below[0]), 1)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/pump_arbiter.py:_dhw_target RETURN_DEL feeedd47": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return dhw_step_target_c(inp.params, _disinfection_step(inp), _grid(inp, \"dhw_setpoint\"))",
