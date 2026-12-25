@@ -55,9 +55,11 @@
    "anchor": "custom_components/heatpump_optimizer/fd_gradient.py:run_once GUARD_OFF 43a8a5ad",
    "new": "if False:",
    "passed": [
+    "tests/backtest.py",
     "tests/block_duty.py",
     "tests/config_flow_steps.py",
     "tests/debug_collect.py",
+    "tests/edge.py",
     "tests/features_actuation.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
@@ -65,7 +67,8 @@
     "tests/features_surface.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
-    "tests/plan_view.py"
+    "tests/plan_view.py",
+    "tests/validate.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -77,14 +80,12 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
-    "tests/backtest.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
     "tests/cycle_lane.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_cycle.py",
@@ -96,7 +97,6 @@
     "tests/stress.py",
     "tests/structure.py",
     "tests/typing_ruler.py",
-    "tests/validate.py",
     "tests/wood_advisor.py"
    ]
   },
@@ -147,51 +147,6 @@
     "tests/stress.py",
     "tests/structure.py",
     "tests/validate.py",
-    "tests/wood_advisor.py"
-   ]
-  },
-  {
-   "site": "custom_components/heatpump_optimizer/zone_learning.py:62 CMP_BOUND",
-   "anchor": "custom_components/heatpump_optimizer/zone_learning.py:measurable CMP_BOUND b93f91ba",
-   "new": "return tuple(z for z in zones if not z.air_c(opening) - opening.outdoor_temperature <= HOUSE_LOSS_MIN_DELTA)",
-   "passed": [
-    "tests/guard_pins.py"
-   ],
-   "crash": {},
-   "timed_out": [],
-   "cannot_judge": [
-    "tests/entities.py"
-   ],
-   "why": "",
-   "table_says": "undecided",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
-    "tests/cycle_lane.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/features_surface.py",
-    "tests/finite_boundary.py",
-    "tests/harness_headers.py",
-    "tests/manual_plan.py",
-    "tests/plan_view.py",
-    "tests/solar_alignment.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/wood_advisor.py"
    ]
   }

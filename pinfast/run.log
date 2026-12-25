@@ -60,3 +60,5 @@
 02:09:48 KILLED custom_components/heatpump_optimizer/dhw_charges.py:141 CMP_BOUND by tests/features_model.py (116s): a premium of 1e-9 or less is none
 02:11:25 KILLED custom_components/heatpump_optimizer/fabric_learning.py:344 CMP_BOUND by tests/features_model.py (116s): ... 191 samples are too few and 192 are enough, 1.99 K^2 within the hours too little and 2.0 enough
 02:11:39 KILLED custom_components/heatpump_optimizer/sysid.py:1191 GUARD_OFF by tests/features_model.py (110s): a ramp that explains the whole path widens the interval by its 0.1; one whose fit has no finite cost adds nothing
+02:13:24 KILLED custom_components/heatpump_optimizer/zone_learning.py:62 CMP_BOUND by tests/features_model.py (120s): an interval teaches a zone in the dark, from 6 K above the outdoor temperature on
+02:13:24 3 site(s) not killed by the first drivers; the rest of the table's drivers follow

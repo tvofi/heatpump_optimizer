@@ -51,3 +51,7 @@
 {"site": "custom_components/heatpump_optimizer/dhw_planner.py:1455 CLAMP_DROP", "driver": "tests/edge.py", "seconds": 42.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/fd_gradient.py:36 GUARD_OFF", "driver": "tests/features_dhw.py", "seconds": 7.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/fd_gradient.py:36 GUARD_OFF", "driver": "tests/features_model.py", "seconds": 124.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/fd_gradient.py:36 GUARD_OFF", "driver": "tests/validate.py", "seconds": 36.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/fd_gradient.py:36 GUARD_OFF", "driver": "tests/edge.py", "seconds": 50.9, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/fd_gradient.py:36 GUARD_OFF", "driver": "tests/backtest.py", "seconds": 83.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_learning.py:62 CMP_BOUND", "driver": "tests/features_model.py", "seconds": 119.6, "verdict": "killed", "detail": "an interval teaches a zone in the dark, from 6 K above the outdoor temperature on", "rc": 1, "failed": 1, "ended_early": true}
