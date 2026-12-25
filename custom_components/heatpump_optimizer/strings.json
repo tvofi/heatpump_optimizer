@@ -2609,6 +2609,10 @@
       "title": "The downstairs temperature is modelled, not measured",
       "description": "Two-zone planning is on and no lower-floor thermometer is configured, so the lower zone starts from the main room sensor and is carried forward by the thermal model — the \"Lower floor (modelled)\" trace on the plan chart. That is how the zone has to be planned without a sensor, and it is not something the floor-return sensor can supply: return water runs 3–9 K above the room it heats, so it drives the slab estimate, which is what it is genuinely a proxy for. What a modelled zone cannot do is correct itself, so over a long cold spell it can drift from the real downstairs. Assigning \"Lower floor temperature sensor\" under the zone options closes that loop; this notice clears when you do."
     },
+    "combi_store_direct_slab": {
+      "title": "Hot water can run short: the floor is piped straight to the tank",
+      "description": "One tank makes the hot water and also feeds a floor circuit with no mixing valve between. Water hot enough for the tap then goes into the floor as well, so with this piping the plan can seldom give both the hot water temperature you need and rooms under their maximum. It holds the rooms back, and the hot water can be colder than you asked for. The remedy is a mixing valve in the floor circuit. When it is installed, choose a layout where the valve also feeds the floor, and this notice clears."
+    },
     "valve_target_above_comfort": {
       "title": "Valve target above comfort",
       "description": "The mixing-valve target is {target} °C, which is above the {ceiling} °C top of your comfort band. That value is read as the indoor temperature the mixing circuit holds, not as a water temperature, so a flow temperature typed there makes the plan heat the house toward it, and with a combi tank it can spend the hot water on doing so. Nothing is changed for you: a target above comfort can be deliberate, for example slab charging. If it is not, set it to your room temperature or to 0 (the top of your comfort band); this notice clears on the next cycle."

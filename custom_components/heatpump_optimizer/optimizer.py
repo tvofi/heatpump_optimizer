@@ -4210,9 +4210,6 @@ class HeatPumpOptimizer:
         # `cop_flow_carnot` gate) or the cap sits at the flow reference.
         buffer_per_cop = None if cop_at(caps["buffer"]) == cop_end else heat_price.tank_refill_per_cop(
             cop_at, caps["buffer"], params.buffer_tank_thermal_mass * buffer_survival)
-        if buffer_per_cop is not None and params.combi_store_piped_through:  # run as before the limit: every kelvin at the cap's COP
-            cap_cop = max(cop_at(caps["buffer"]), 1e-6)
-            buffer_per_cop = lambda deficit: deficit / cap_cop  # noqa: E731
 
         rows = tuple(
             (mass, track, caps[cap], 1.0) for mass, track, cap in stores(zone_table(params)))
@@ -6125,7 +6122,7 @@ class HeatPumpOptimizer:
 
         shipped = _shipped_arm(
             self, arm_through, h.branch_descents, h.serve_from, partial(
-                _latest_charges, self, h, limits, dhw_draw_rates) if self.model.params.dhw_store.combi else None)
+                _latest_charges, self, h, limits, dhw_draw_rates) if self.model.params.dhw_store.limited else None)
         optimal_space, optimal_dhw, status, heat_space = shipped.space, shipped.dhw, shipped.status, shipped.heat
         published_end, achieved_objective = shipped.end, shipped.objective_value
         room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, wood_temps, source_kw = shipped.walk

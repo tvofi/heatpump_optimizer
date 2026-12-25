@@ -28,6 +28,7 @@ from heatpump_optimizer import disinfection as _dh_dis
 from heatpump_optimizer import dhw_planner as _lim_pl
 from heatpump_optimizer import inputs as _lim_in
 from heatpump_optimizer import legionella as _dh_leg_mod
+from heatpump_optimizer import mixing_valve as _dn_mv
 from heatpump_optimizer import pump_mode as _dh_pm
 from heatpump_optimizer.const import (
     CONF_DHW_DISINFECTION_MODE as _DH_MODE,
@@ -679,6 +680,30 @@ R.check(
     and ThermalParameters(**_aw_base, mixing_valve_mode="smart_write", buffer_tank_volume=500.0).buffer_store_max_c == 70.0
     and ThermalParameters(**{**_aw_base, **_aw_setups["combi store"]}).buffer_store_max_c == 55.0
     and ThermalParameters(**{**_aw_base, **_aw_setups["combi store"]}, pump_max_outlet_c=50.0).buffer_store_max_c == 50.0,
+    "",
+)
+
+
+def _dn_said(setup, **over):
+    """Whether the straight-piped floor's repair stands for a house: what ``audit_target`` reports under its id."""
+    said = {}
+    _dn_mv.audit_target(SimpleNamespace(report=lambda hass, key, wrong, *a: said.update({key: wrong})), None,
+                        ThermalParameters(**{**_aw_base, **_aw_setups[setup], **over}))
+    return said["combi_store_direct_slab"]
+
+
+_dn_floor = {"two_zone_enabled": True, "topology_layout_override": "valve_upper_direct_slab"}
+_dn_ways = [tuple(ZoneGroupSpec(group_id=g, label=g, bypasses_valve=by and g == "b") for g in ("a", "b")) for by in (True, False)]
+R.check(
+    "a floor circuit piped straight to a store that also makes the hot water is told so, as the lower floor or as a zone group",
+    _dn_said("combi store", **_dn_floor) is True and _dn_said("combi store", zone_groups=_dn_ways[0]) is True,
+    "",
+)
+R.check(
+    "null control: with a valve before the floor, a hot-water tank of its own, one zone or no hot water nothing is said",
+    [_dn_said("combi store", two_zone_enabled=True), _dn_said("combi store", zone_groups=_dn_ways[1]),
+     _dn_said("combi store", **_dn_floor, dhw_combi_tank_enabled=False), _dn_said("combi store", topology_layout_override="valve_upper_direct_slab"),
+     _dn_said("combi store", **_dn_floor, dhw_enabled=False)] == [None] * 5,
     "",
 )
 R.check(

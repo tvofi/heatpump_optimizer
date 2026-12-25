@@ -690,14 +690,9 @@ class ThermalParameters:
 
     @property
     def combi_store_limited(self) -> bool:
-        """Whether the user's limit binds a combi store: with a circuit piped straight to it, around the valve, the store is that
-        circuit's water and not a store of hot water alone, and it is run as it was before the limit bound it."""
+        """Whether a combi store is held at the user's limit and filled for the tap. Not where a circuit takes its water straight,
+        around the valve: nothing can close that circuit, so what is charged for the tap heats its rooms over their maximum."""
         return self.dhw_combi_tank_enabled and self.combi_tank_active and not zone_bypasses_valve(self)
-
-    @property
-    def combi_store_piped_through(self) -> bool:
-        """Whether a combi store heats a circuit piped straight to it, around the valve."""
-        return self.dhw_combi_tank_enabled and self.combi_tank_active and zone_bypasses_valve(self)
 
     def pump_heat_stop_c(self, flow_c: float) -> float | None:
         """Where the pump's space heat into the buffer stops short of its maximum, °C, ``None`` where nothing stops it:

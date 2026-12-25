@@ -2609,6 +2609,10 @@
       "title": "Alakerran lämpötila on mallinnettu, ei mitattu",
       "description": "Kaksivyöhykesuunnittelu on päällä eikä alakerran lämpömittaria ole määritetty, joten alavyöhyke lähtee päähuoneanturista ja viedään eteenpäin lämpömallilla — \"Alakerta (mallinnettu)\" -käyrä suunnitelmakaaviossa. Näin vyöhyke on suunniteltava ilman anturia, eikä lattian paluuanturi voi sitä tarjota: paluuvesi on 3–9 K lämmitettyä huonetta lämpimämpää, joten se ohjaa laattaestimaattia, minkä todellinen sijaisarvo se on. Mitä mallinnettu vyöhyke ei voi tehdä, on korjata itseään, joten pitkän kylmän jakson aikana se voi ajautua pois todellisesta alakerrasta. \"Alakerran lämpötila-anturin\" määrittäminen vyöhykeasetuksissa sulkee silmukan; tämä ilmoitus poistuu, kun teet niin."
     },
+    "combi_store_direct_slab": {
+      "title": "Lämmin vesi voi loppua kesken: lattia on kytketty suoraan varaajaan",
+      "description": "Sama varaaja tekee lämpimän veden ja syöttää lattiapiiriä ilman sekoitusventtiiliä välissä. Hanaan riittävän kuuma vesi menee silloin myös lattiaan, joten tällä putkituksella suunnitelma pystyy harvoin antamaan sekä tarvitsemasi lämpimän veden lämpötilan että huoneet alle niiden enimmäislämpötilan. Se säästää huoneita, ja lämmin vesi voi olla pyytämääsi viileämpää. Ratkaisu on sekoitusventtiili lattiapiiriin. Kun se on asennettu, valitse asettelu, jossa venttiili syöttää myös lattiaa, niin tämä ilmoitus poistuu."
+    },
     "valve_target_above_comfort": {
       "title": "Venttiilin tavoite mukavuuden yläpuolella",
       "description": "Sekoitusventtiilin tavoite on {target} °C, mikä on yli mukavuusalueesi ylärajan {ceiling} °C. Tämä arvo luetaan sisälämpötilana, jota sekoituspiiri pitää, ei vesilämpötilana, joten siihen kirjoitettu menoveden lämpötila saa suunnitelman lämmittämään taloa sitä kohti, ja yhdistelmävaraajan kanssa se voi kuluttaa lämpimän veden siihen. Mitään ei muuteta puolestasi: mukavuuden yläpuolella oleva tavoite voi olla tarkoituksellinen, esimerkiksi laatan lataus. Jos se ei ole, aseta se huonelämpötilaasi tai arvoon 0 (mukavuusalueesi yläraja); tämä ilmoitus poistuu seuraavalla kierroksella."

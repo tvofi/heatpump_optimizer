@@ -2609,6 +2609,10 @@
       "title": "Temperaturen i underetasjen er modellert, ikke målt",
       "description": "Planlegging med to soner er på og ingen termometer for nedre etasje er konfigurert, så nedre sone starter fra hovedromssensoren og føres videre av den termiske modellen — sporet \"Nedre etasje (modellert)\" i plandiagrammet. Det er slik sonen må planlegges uten en sensor, og det er ikke noe gulvreturføleren kan levere: returvann ligger 3–9 K over rommet det varmer, så det styrer platenestimatet, som er det det egentlig er en stedfortreder for. Det en modellert sone ikke kan, er å korrigere seg selv, så over en lang kuldeperiode kan den drive bort fra den virkelige underetasjen. Å tildele \"Temperatursensor for nedre etasje\" under sonealternativene lukker den løkken; dette varselet fjernes når du gjør det."
     },
+    "combi_store_direct_slab": {
+      "title": "Varmtvannet kan ta slutt: gulvet er koblet rett til tanken",
+      "description": "Den samme tanken lager varmtvannet og mater en gulvkrets uten shuntventil imellom. Vann som er varmt nok for kranen, går da også ut i gulvet, så med denne rørkoblingen kan planen sjelden gi både varmtvannstemperaturen du trenger og rom under sin høyeste temperatur. Den holder igjen for rommenes skyld, og varmtvannet kan bli kaldere enn du har bedt om. Løsningen er en shuntventil i gulvkretsen. Når den er montert, velger du et oppsett der ventilen også mater gulvet, og da forsvinner dette varselet."
+    },
     "valve_target_above_comfort": {
       "title": "Ventilmålet er over komfort",
       "description": "Målet for shuntventilen er {target} °C, som er over de {ceiling} °C som er toppen av komfortbåndet ditt. Den verdien leses som innetemperaturen shuntkretsen holder, ikke som en vanntemperatur, så en turtemperatur skrevet der får planen til å varme huset mot den, og med en kombitank kan den bruke opp varmtvannet på det. Ingenting endres for deg: et mål over komfort kan være bevisst, for eksempel ved lading av platen. Hvis det ikke er det, sett det til romtemperaturen din eller til 0 (toppen av komfortbåndet); dette varselet fjernes ved neste syklus."
