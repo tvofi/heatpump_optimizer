@@ -1,0 +1,17 @@
+#!/bin/bash
+# bash d12_cycle/cycle.sh HEAD PART/OF [PYTHON] [MAIN]: does a due disinfection cycle reach 60 C and hold it on HEAD wherever it does on
+# MAIN? 96 houses (houses.json), every kind of store, one zone and two, replanned each half hour; one process per core. out-PART holds
+# main.jsonl and head.jsonl (every house, its store's temperatures) and compare.txt. MAIN=none solves HEAD alone.
+set -u
+H=$1; PART=${2%/*}; OF=${2#*/}; PY=${3:-python3}; MAIN=${4:-dc1c212439389e7d4ab7e29e49026b847fb2b64c}
+J=$(cd "$(dirname "$0")" && pwd); W=$(mktemp -d); OUT=$J/out-$PART; mkdir -p "$OUT"; N=${CORES:-$(nproc)}
+export PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+echo "cores $N $(uname -m) head $H main $MAIN part $PART of $OF"
+for t in "head $H" "main $MAIN"; do
+  name=${t%% *}; [ "${t#* }" = none ] && continue
+  mkdir -p "$W/$name"; git archive "${t#* }" custom_components tests | tar x -C "$W/$name" || exit 1
+  for k in $(seq 0 $((N - 1))); do "$PY" -W ignore "$J/cycle.py" run "$W/$name" "$J/houses.json" "$W/$name.$k.jsonl" "$((PART + OF * k))/$((OF * N))" & done; wait
+  cat "$W/$name".*.jsonl > "$OUT/$name.jsonl"; echo "$name solved: $(wc -l < "$OUT/$name.jsonl") houses, $SECONDS s"
+done
+[ "$MAIN" = none ] || "$PY" "$J/cycle.py" compare "$OUT/main.jsonl" "$OUT/head.jsonl" | tee "$OUT/compare.txt"
+ rm -rf "$W"
