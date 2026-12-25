@@ -71,9 +71,9 @@ raises into the caller.
 **Home Assistant's stop** (owner ruling, tvofi, 2026-12-24) runs no unload. The
 keys registered ``stop=True`` -- the heat pump's power switch -- are restored by
 :func:`async_let_go`: in a shutdown job, which Home Assistant awaits before the
-stop event on which MQTT, ZHA and Z-Wave JS disconnect, and once more on that
-event where the first try failed, both inside one :data:`STOP_WAIT_S`. From the
-first of them on nothing arms, so no write follows the restore. The next start
+stop event on which MQTT, ZHA and Z-Wave JS disconnect. A failed try is made once
+more, both inside one :data:`STOP_WAIT_S`. From the
+first on nothing arms, so no write follows the restore. The next start
 finds the key disarmed and the switch on: its first plan decides afresh. Every
 other key, and one whose restore failed, stays armed on disk: the first off,
 unload, stop or removal after the next start restores it, and that start's
@@ -83,14 +83,13 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
+from collections.abc import AsyncIterator, Awaitable, Callable, Iterable, Mapping
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, TypeVar
 from weakref import WeakKeyDictionary
 
 from homeassistant.core import HassJob, HomeAssistant, callback
-from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from homeassistant.helpers.event import async_call_later, async_track_state_change_event
 
 from . import entry_tasks
@@ -249,8 +248,8 @@ class _Held:
     deferred: set[str] = field(default_factory=set)
     #: The deferral's timer cancel, its config and the runtime the unload let go of.
     grace: tuple[Callable[[], None], Any, Any] | None = None
-    #: The loop time by which :func:`async_let_go`'s tries have ended, set by the first.
-    let_go_by: float | None = None
+    #: The cancels of the switches' listeners (:func:`_watch_hold`).
+    watches: list[Callable[[], None]] = field(default_factory=list)
 
 
 _RECORDS: WeakKeyDictionary[HeatPumpOptimizerConfigEntry, _Held] = WeakKeyDictionary()
@@ -356,7 +355,7 @@ async def in_flight(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, ke
 
 
 async def may_write(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> bool:
-    """Inside a block: whether the entry still commands; asked by a write that arms no restore."""
+    """Whether the entry still commands: the one closing test, of an arm and of a write that arms no restore."""
     return not ((await _armed_record(hass, entry)).closing or entry_tasks.abandoned())
 
 
@@ -434,7 +433,7 @@ async def async_arm(
     if restorer is None and key not in _RELEASES:
         return False  # unregistered or unconfigured: no record is made for it
     held = await _armed_record(hass, entry)
-    if held.closing or key in held.busy or entry_tasks.abandoned():
+    if key in held.busy or not await may_write(hass, entry):
         return False
     if restorer is not None and key not in held.armed and _reads_off(hass, restorer):
         return True  # already off, and not by the optimizer: written, never claimed
@@ -592,7 +591,8 @@ def _watch_hold(
     Both are read from the change itself, never from the state as it stands: its
     context is the last write's, and a person who moves the set-point of a held
     ``climate`` did not turn it off. ``was`` is the last reading that said on or off,
-    so a dropout between two readings hides no change.
+    so a dropout between two readings hides no change. A hold an unload could not
+    restore is watched on with no entry loaded (:func:`_unwatch`).
     """
     was = switch_reads(hass, entity_id)
 
@@ -609,7 +609,7 @@ def _watch_hold(
         else:  # a call the switch had already answered while on is not the one that turned it off
             over = before is True and _named(new) and new.context != getattr(old, "context", None)
         if over:
-            entry.runtime_data.tasks.spawn(async_disarm(hass, entry, key))
+            hass.async_create_task(async_disarm(hass, entry, key))  # the entry's own tasks end at its unload
 
     return async_track_state_change_event(hass, [entity_id], _changed)
 
@@ -620,15 +620,16 @@ def _stop_switches(config: Any) -> dict[str, Restorer]:
     return {key: restorer for key, restorer in made.items() if restorer is not None and restorer.switch}
 
 
-async def _disarm_unwatched(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any) -> None:
-    """End the holds a person's off ended while no :func:`_watch_hold` ran, as far as the state still tells.
+def _holds(keys: Iterable[str]) -> bool:
+    """Whether one of ``keys`` is restored as Home Assistant stops."""
+    return any(_STOP_RESTORES.get(key) for key in keys)
 
-    The state's context is its off's while no later write followed the change.
-    """
-    for key, restorer in _stop_switches(config).items():
-        state: Any = hass.states.get(restorer.entity_id)
-        if _reads_off(hass, restorer) and _named(state) and state.last_changed == state.last_updated:
-            await async_disarm(hass, entry, key)
+
+@callback
+def _unwatch(held: _Held, *, owed: bool = False) -> None:
+    """End the switches' listeners; ``owed``: not while a switch is still held."""
+    while held.watches and not (owed and _holds(held.armed)):
+        held.watches.pop()()
 
 
 async def _restore_key(
@@ -711,20 +712,19 @@ async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, 
     """
     keys, _grace = await _end_grace(hass, entry)
     held = await _armed_record(hass, entry)
-    held.closing, held.let_go_by = False, None
-    await _disarm_unwatched(hass, entry, config)
+    held.closing = False
     for key in (k for k in held.armed if _STOP_RESTORES.get(k)):
         _LOGGER.warning("The last run ended without switching %s back on; the first plan decides on it now",
                         _PLAIN_NAMES.get(key, key))
 
-    for key, restorer in _stop_switches(config).items():
-        entry.async_on_unload(_watch_hold(hass, entry, key, restorer.entity_id))
+    _unwatch(held)  # what the last run left listening
+    held.watches = [_watch_hold(hass, entry, key, r.entity_id) for key, r in _stop_switches(config).items()]
+    entry.async_on_unload(lambda: _unwatch(held, owed=True))
 
-    async def _stop(_event: Any = None) -> None:
+    async def _stop() -> None:
         await async_let_go(hass, entry, config, "stop")
 
     entry.async_on_unload(hass.async_add_shutdown_job(HassJob(_stop)))
-    entry.async_on_unload(hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, _stop))
     back = {k: True for k in keys if k not in _KEEPS or not _KEEPS[k](entry)}
     if back:
         await async_restore(hass, entry, config, "unload", only=back)
@@ -733,26 +733,20 @@ async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, 
 async def async_let_go(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, reason: str) -> None:
     """Restore the ``stop=True`` keys as Home Assistant stops, or as the entry is removed; never raises.
 
-    Nothing arms from here on. The tries of one stop share :data:`STOP_WAIT_S`; a
-    restore that has not landed by then is given up, still armed.
+    Nothing arms from here on. A restore that failed is tried once more; one that has
+    not landed within :data:`STOP_WAIT_S` is given up, still armed.
     """
     held = await _armed_record(hass, entry)
     held.closing = True
-    if reason == "remove":  # no listener since the unload, or in this process at all
-        await _disarm_unwatched(hass, entry, config)
-    if not any(_STOP_RESTORES.get(key) for key in held.armed.keys() | held.writing.keys()):
-        return
-    now = asyncio.get_running_loop().time()
-    if held.let_go_by is None:
-        held.let_go_by = now + STOP_WAIT_S
-    elif now >= held.let_go_by:
-        return  # the first try used the whole wait, and said so
     try:
-        async with asyncio.timeout_at(held.let_go_by):
-            await async_restore(hass, entry, config, reason, only=_STOP_RESTORES)
+        async with asyncio.timeout(STOP_WAIT_S):
+            for _try in range(2):
+                if _holds(held.armed.keys() | held.writing.keys()):
+                    await async_restore(hass, entry, config, reason, only=_STOP_RESTORES)
     except TimeoutError:
         _LOGGER.warning("Gave up switching %s back on after %g s; it may still be off",
                         _PLAIN_NAMES["pump_arbiter_supply"], STOP_WAIT_S)
+    _unwatch(held)
 
 
 async def async_cycle(

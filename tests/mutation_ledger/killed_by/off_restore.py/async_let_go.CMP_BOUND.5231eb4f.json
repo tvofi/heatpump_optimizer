@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/off_restore.py:async_let_go CMP_BOUND 5231eb4f",
-  "killed_by": "tests/features_actuation.py",
-  "old": "    elif now >= held.let_go_by:",
-  "reason": "Measured by running tests/features_actuation.py on a copy of the tree with the line replaced by the ledger's own CMP_BOUND mutant (`elif now > held.let_go_by:`): rc=0 failed=0 to rc=1 failed=1."
-}

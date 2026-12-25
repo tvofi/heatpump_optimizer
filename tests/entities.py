@@ -4144,10 +4144,6 @@ def _p2_registry(sources):
                      "the actual-duty role's last_changed is the instant the pump entered its duty (#3529), which "
                      "the minimum legs age a kept charge from; state_stamp answers when the entity was last heard "
                      "from, which a re-reported 'hot_water' resets",
-                 # R12-OWNER-POWER-SWITCH-ON-STOP: two stamps of one state compared, never an age.
-                 "off_restore.py::_disarm_unwatched":
-                     "asks whether the state's last write is the one that changed its VALUE, so that its "
-                     "context names who turned the switch off; state_stamp folds the two stamps into one",
                  # R10-HEAT-METER: where a mode split falls, never an age.
                  "pump_signals.py::read":
                      "carries the live mode's last_changed as the instant its "

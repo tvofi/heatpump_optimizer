@@ -7212,11 +7212,11 @@ def _ps_end(hass, entry, calls):
     return list(calls), hass.states.get(hass.ps_ent).state, _PS_KEY in _rb_or.diagnostics(entry)["armed"]
 
 
-async def _ps_stop(prepare=None, jobs=True, **kw):
+async def _ps_stop(prepare=None, **kw):
     hass, entry, calls = await _ps_held(**kw)
     if prepare is not None:
         prepare(hass)
-    await ha_stop_event(hass, jobs=jobs)
+    await ha_stop_event(hass)
     return _ps_end(hass, entry, calls)
 
 
@@ -7238,14 +7238,34 @@ def _ps_check(name, coro, want):
 _PS_ON = (["turn_on"], "on", False)
 
 
-async def _ps_event():
+async def _ps_never_held():
     hass, entry, calls = await _ps_up()
-    await ha_stop_event(hass, jobs=False)
-    return await _ps_stop(jobs=False), _ps_end(hass, entry, calls)
+    await ha_stop_event(hass)
+    return await _ps_stop(), _ps_end(hass, entry, calls)
 
 
-_ps_check("the stop event alone turns a held switch on once; null: one never held off is not written",
-          _ps_event(), (_PS_ON, ([], "on", False)))
+_ps_check("a stop turns a held switch on once; null: one never held off is not written",
+          _ps_never_held(), (_PS_ON, ([], "on", False)))
+
+
+async def _ps_fails_first(times):
+    """The stop's end where the switch refuses the first ``times`` calls, and how often it was asked."""
+    hass, entry, calls = await _ps_held()
+    asked = []
+
+    async def fault(service):
+        asked.append(service)
+        if len(asked) <= times:
+            raise RuntimeError("no answer")
+
+    hass.fault = fault
+    await ha_stop_event(hass)
+    return len(asked), _ps_end(hass, entry, calls)
+
+
+_ps_check("a switch that refuses the stop's first call is asked once more", _ps_fails_first(1), (2, _PS_ON))
+_ps_check("null: one that answers is asked once", _ps_fails_first(0), (1, _PS_ON))
+_ps_check("null: one that refuses both is not asked again", _ps_fails_first(2), (2, ([], "off", True)))
 
 
 async def _ps_job():
@@ -7558,23 +7578,6 @@ async def _ps_one_give_up():
 _ps_check("a stop whose first try used the whole wait does not try again", _ps_one_give_up(), 1)
 
 
-async def _ps_at_deadline(late):
-    """A try made ``late`` seconds after the stop's deadline, the loop's clock frozen."""
-    hass, entry, calls = await _ps_held()
-    loop, now = _asyncio.get_running_loop(), 1000.0
-    _rb_or._RECORDS[entry].let_go_by = now - late
-    loop.time = lambda: now
-    try:
-        await _rb_or.async_let_go(hass, entry, entry.runtime_data._config, "stop")
-    finally:
-        del loop.time
-    return list(calls)
-
-
-_ps_check("a try at the very end of the wait writes nothing", _ps_at_deadline(0.0), [])
-_ps_check("null: a try a second before the end writes", _ps_at_deadline(-1.0), ["turn_on"])
-
-
 async def _ps_closed_off():
     hass, entry, calls = await _ps_held()
     hass.states.set("switch.hp", FakeState("unavailable"))
@@ -7727,16 +7730,16 @@ for _ps_ent, _ps_on in _PS_DOMAINS.items():
                       _ps_story(_ps_ent, _ps_steps, _ps_way), (["turn_on"], _ps_on, False) if _ps_back else ([], "off", False))
 
 
-async def _ps_unwatched(who, late, leave):
-    """A failed unload, then the switch turned on and off with no entry loaded, then the next step of the entry."""
-    hass, entry, calls = await _ps_held()
+async def _ps_unloaded(steps, leave):
+    """A failed unload, ``steps`` on the switch with no entry loaded, then the next step of the entry."""
+    hass, entry, calls = await _ps_up()
     put = _ps_live(hass)
+    await entry.runtime_data._write_supply(False)
     put("unavailable")
     await _rb_unload(_rb_integ, hass, entry)
-    for value in ("on", "off"):
-        put(value, who)
-    if late is not None:
-        put("off", late, power=1.0)
+    for value, who, *power in steps:
+        put(value, who, **({"power": power[0]} if power else {}))
+        await _ps_spin()
     calls.clear()
     if leave == "removal":
         await _rb_integ.async_remove_entry(hass, entry)
@@ -7744,22 +7747,30 @@ async def _ps_unwatched(who, late, leave):
     log = _ps_Log()
     logging.getLogger("heatpump_optimizer").addHandler(log)
     try:
-        await _rb_setup(_rb_integ, hass, entry)
+        if leave == "restart":
+            hass, entry, _calls = await _ps_up(on=False, entry_id=entry.entry_id)
+        else:
+            await _rb_setup(_rb_integ, hass, entry)
     finally:
         logging.getLogger("heatpump_optimizer").removeHandler(log)
     return _PS_KEY in _rb_or.diagnostics(entry)["armed"], len(log.left_off)
 
 
-_ps_check("removal: a person's off made with no entry loaded stays",
-          _ps_unwatched(_ps_user(), None, "removal"), ([], "off"))
-for _ps_who, _ps_late, _ps_what in ((None, None, "an off naming nobody"),
-                                    (None, _ps_user(), "that off, an attribute changed by a person since")):
-    _ps_check(f"null, removal: {_ps_what}, is turned on",
-              _ps_unwatched(_ps_who, _ps_late, "removal"), (["turn_on"], "on"))
-_ps_check("setup: a person's off made with no entry loaded is owed nothing, and no warning",
-          _ps_unwatched(_ps_user(), None, "setup"), (False, 0))
-_ps_check("null, setup: an off naming nobody is still owed, one warning",
-          _ps_unwatched(None, None, "setup"), (True, 1))
+#: What happened to the switch with no entry loaded -> whether it is still the optimizer's to turn on.
+_PS_UNLOADED = {
+    "back and still off": ([("off", None)], True),
+    "back and still off, an attribute changed by a person since": ([("off", None), ("off", _ps_user(), 1.0)], True),
+    "a person's on and off": ([("on", _ps_user()), ("off", _ps_user())], False),
+    "an on and off naming nobody": ([("on", None), ("off", None)], False),
+    "a person's on and off, an attribute changed since":
+        ([("on", _ps_user()), ("off", _ps_user()), ("off", None, 1.0)], False),
+}
+for _ps_what, (_ps_steps, _ps_back) in _PS_UNLOADED.items():
+    _ps_check(f"no entry loaded, {_ps_what}, then a removal: {'turned on' if _ps_back else 'left off'}",
+              _ps_unloaded(_ps_steps, "removal"), (["turn_on"], "on") if _ps_back else ([], "off"))
+    for _ps_way in ("setup", "restart"):
+        _ps_check(f"no entry loaded, {_ps_what}, then a {_ps_way}: {'owed, one warning' if _ps_back else 'nothing owed'}",
+                  _ps_unloaded(_ps_steps, _ps_way), (_ps_back, int(_ps_back)))
 
 
 async def _ps_after_restart(steps):
@@ -7793,16 +7804,31 @@ async def _ps_unread_at_setup():
 _ps_check("setup: an unavailable switch is no person's off", _ps_unread_at_setup(), True)
 
 
-async def _ps_listeners():
-    """How many listeners of the switch a setup leaves, and how many an unload leaves."""
+async def _ps_listeners(held):
+    """How many listeners of the switch a setup, an unload, the next setup and a removal leave."""
     hass, entry, calls = await _ps_up()
-    count = lambda: len([x for x in hass.state_listeners if "switch.hp" in x[0]])
-    first = count()
+    counts = []
+
+    def count():
+        counts.append(len([x for x in hass.state_listeners if "switch.hp" in x[0]]))
+
+    count()
+    if held:  # the unload cannot restore it
+        await entry.runtime_data._write_supply(False)
+        hass.states.set("switch.hp", FakeState("unavailable"))
     await _rb_unload(_rb_integ, hass, entry)
-    return first > 0, count()
+    count()
+    await _rb_setup(_rb_integ, hass, entry)
+    count()
+    await _rb_unload(_rb_integ, hass, entry)
+    await _rb_integ.async_remove_entry(hass, entry)
+    count()
+    return [n - counts[-1] for n in counts[:-1]], counts[-1]
 
 
-_ps_check("an unload ends the switch's listener", _ps_listeners(), (True, 0))
+_ps_check("an unload ends the switch's listener", _ps_listeners(False), ([1, 0, 1], 0))
+_ps_check("one that leaves the switch held keeps it, the next setup does not stack it, a removal ends it",
+          _ps_listeners(True), ([1, 1, 1], 0))
 
 
 async def _ps_other_stop_key():
