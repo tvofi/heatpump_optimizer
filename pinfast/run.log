@@ -60,3 +60,9 @@
 02:38:40 KILLED custom_components/heatpump_optimizer/lockstep.py:213 BOOLOP by tests/guard_pins.py (20s): R11-D3-PINS-solver the law holds from the first refused end on; R11-D3-PINS-solver 92e6a72a all solves failed raises
 02:39:51 harmless comment under tests/manual_plan.py: LIVES 19s
 02:39:51 crash only custom_components/heatpump_optimizer/dhw_charges.py:361 RETURN_DEL under tests/manual_plan.py: TypeError: cannot unpack non-iterable NoneType object
+02:40:10 KILLED custom_components/heatpump_optimizer/dhw_charges.py:361 RETURN_DEL by tests/guard_pins.py (19s): R11-D3-PINS-solver deb28126 0.1 kW steps not logged active; R11-D3-PINS-solver 4e5a67b9 0.1 kW steps not planned heating hours; R11-D3-PINS-solver ed5e3ec5 0.1 
+02:40:11 harmless comment under tests/typing_ruler.py: LIVES 27s
+02:40:11 KILLED custom_components/heatpump_optimizer/sysid.py:305 RETURN_DEL by tests/typing_ruler.py (29s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+02:40:11 KILLED custom_components/heatpump_optimizer/thermal_model.py:651 RETURN_DEL by tests/typing_ruler.py (29s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+02:40:13 KILLED custom_components/heatpump_optimizer/zone_solver.py:155 RETURN_DEL by tests/typing_ruler.py (27s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+02:40:17 KILLED custom_components/heatpump_optimizer/zone_solver.py:187 RETURN_DEL by tests/typing_ruler.py (28s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
