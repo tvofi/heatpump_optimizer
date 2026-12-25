@@ -3,3 +3,4 @@
 1798208270 CKPT D2 abl run started detached (u2), log at $HOME/d2-abl-armsc.log snapshot 0d2a49018b1b
 1798208277 HB waits for done-ciproxy-d2-abl-armsc
 1798208549 HB waits for done-ciproxy-d2-abl-armsc
+1798208822 HB waits for done-ciproxy-d2-abl-armsc
