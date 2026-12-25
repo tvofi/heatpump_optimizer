@@ -4,3 +4,4 @@
 1798161966 CKPT checked out 2d960d09 detached; reading nightly_ha_local.sh snapshot e92e7cff2fd3
 1798161980 CKPT floor arm 2025.6.0 started detached (timeout 3600) snapshot 256c9d0f4bcf
 1798162116 CKPT floor arm attempt 1 ran without libturbojpeg (apt name miss); re-running floor arm 2025.6.0 after install snapshot 6202d74905ac
+1798162216 CKPT floor arm 2025.6.0 finished (a4 and blocking control ok; hb:positive_control, run:exit_status red; log:no_worker_exit red on rerun); stable arm 2026.12.3 started on py3.14 snapshot 56ffb38f1b4d
