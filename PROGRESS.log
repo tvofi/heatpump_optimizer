@@ -1,3 +1,4 @@
 1798186584 INIT r11-ciproxy-batchd1-c2353cc2-checks-surface-bits
 1798186586 CKPT batch D1 driver started detached (3 jobs + extra) snapshot eb55baba536e
 1798186677 CKPT batch D1 setup repair running via builder; waiting snapshot da5d042d8cd9
+1798186744 CKPT batch D1 driver relaunched (pid 3566), waiting on done marker snapshot ae71f0af7ea5
