@@ -13,3 +13,4 @@
 1798221667 CKPT committed 7b93bf2f; self-test, scoped gate and final measurements running snapshot fcebfdb96f80
 1798221936 HB waits for done-self2
 1798222023 HB alive
+1798222208 HB waits for done-rest
