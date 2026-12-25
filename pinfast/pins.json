@@ -44,6 +44,11 @@
     "old": "    if not 0.0 < dt_h <= max_sample_h:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=3."
   },
+  "custom_components/heatpump_optimizer/fabric_learning.py:JointGainsMoments.solve CMP_BOUND d235f5e9": {
+    "killed_by": "tests/features_model.py",
+    "old": "        if (total := float(n.sum())) < JOINT_GAINS_MIN_SAMPLES:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if (total := float(n.sum())) <= JOINT_GAINS_MIN_SAMPLES:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/fabric_learning.py:fold_joint_heat_loss_and_gains RETURN_DEL 1d325591": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return float(scale + HOUSE_LOSS_ALPHA * (target_scale - scale)), [float(v) for v in new_profile]",
