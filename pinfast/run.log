@@ -91,3 +91,4 @@
 01:34:57 KILLED custom_components/heatpump_optimizer/optimizer.py:6532 CLAMP_DROP by tests/features_model.py (31s): flat-price 2z unvalved: a warmer start still held at the end is not debited
 01:34:57 crash only custom_components/heatpump_optimizer/thermal_model.py:273 GUARD_OFF under tests/features_model.py: numpy.linalg.LinAlgError: Last 2 dimensions of the array must be square
 01:36:20 KILLED custom_components/heatpump_optimizer/slot_drivers.py:99 CLAMP_DROP by tests/features_surface.py (70s): harsher weather ahead is a rise over the larger of this step's need and the horizon's mean, warm steps needing 0
+01:38:20 KILLED custom_components/heatpump_optimizer/optimizer.py:6532 CLAMP_DROP by tests/features_surface.py (67s): the start gap of (-10.0, -10.0, 0.0, -3.0, 0.0) is -3.0
