@@ -23,3 +23,4 @@
 1798223145 CKPT STATE: P05 product edits done (cap, two no-descriptor arms, _incomplete->row filters, draw rows ahead dropped by owner, learner sensor list derived); waiting for a test-repair helper running replay/features/entities; next ratchets, archscore, handoff snapshot 2e1b06b0c77f
 1798223156 HB waits for done-never
 1798223430 HB alive
+1798223435 HB waits for done-never
