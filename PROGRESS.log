@@ -202,3 +202,4 @@
 1798227442 CKPT selftest step unread rc=0 snapshot 870f44ba5060
 1798227451 CKPT selftests finished: VERDICT FAIL snapshot c64f7bb3ba0f
 1798227465 HB waits for done-never-extract
+1798227554 CKPT selftests published: VERDICT FAIL (5 red; batch note corrected) snapshot c386dcd74260
