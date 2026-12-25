@@ -57,7 +57,7 @@ expected scripts:
 049-Show-the-self-tests-outside-tools-audit-seat-refusing-their-own-fixtur rc=0 seconds=586
 050-Show-the-CI-watcher-refusing-its-own-fixtures rc=0 seconds=2
 051-Show-the-cloud-dispatcher-refusing-its-own-fixtures rc=0 seconds=16
-052-Show-the-cloud-relay-refusing-its-own-fixtures NOT RUN YET
+052-Show-the-cloud-relay-refusing-its-own-fixtures rc=0 seconds=240
 053-Show-the-obligations-ledger-refusing-its-own-fixtures NOT RUN YET
 054-Show-the-post-merge-record-line-refusing-its-own-fixtures NOT RUN YET
 055-Show-the-post-merge-bookkeeping-refusing-its-own-fixtures NOT RUN YET
