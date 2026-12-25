@@ -6158,6 +6158,13 @@ function zoneTraces(plan, rows) {
     ...Object.fromEntries(traces.map((t) => [t.field, t.values[i]])) })) } : null;
 }
 
+/** Where the reader has put the boxes of the drawing, by place; empty when none was moved. */
+const storedPositions = (topo) =>
+  topo.positions && typeof topo.positions === "object" ? topo.positions : {};
+
+/** The entity states Home Assistant has sent; none before it has sent any. */
+const statesOf = (hass) => (hass && hass.states) || {};
+
 /** Whether an entity id is a sensor's and ends in `suffix`. */
 const isSensorNamed = (id, suffix) =>
   id.startsWith("sensor.") && id.endsWith(suffix);
@@ -7581,8 +7588,29 @@ const windowRows = (spec) =>
     end: endOfDayAsMidnight(w.end),
   }));
 
+/** How long a button that asks to be pressed again stays armed. */
+const CONFIRM_LAPSE_MS = 8000;
+
+/** A value this browser keeps for the card; null when there is none or storage is off. */
+function storedText(key) {
+  try {
+    return typeof localStorage !== "undefined" ? localStorage.getItem(key) : null;
+  } catch (_err) { return null; }
+}
+
+/** Keep `text` in this browser; with storage off or full the choice lasts until the next load. */
+function storeText(key, text) {
+  try {
+    if (typeof localStorage !== "undefined") localStorage.setItem(key, text);
+  } catch (_err) { /* nothing to keep it in */ }
+}
+
 /** True when Home Assistant can take a service call. */
 const canCall = (hass) => !!hass && typeof hass.callService === "function";
+
+/** Call one of the integration's own services; with `answer`, the promise holds what the service says back. */
+const callOwn = (hass, service, data, answer = false) =>
+  hass.callService("heatpump_optimizer", service, data, ...(answer ? [undefined, false, true] : []));
 
 /** The line `key` with a failed service call's reason in it; the older lines
  * name that place `{err}`, the advisor's `{error}`. */
@@ -8474,8 +8502,7 @@ function setupSvgHtml(topo, ctx) {
   // that no longer has a box is simply ignored rather than erroring. The
   // editor's own working positions win over the stored ones while it is
   // open, which is what makes a drag visible.
-  const stored =
-    topo.positions && typeof topo.positions === "object" ? topo.positions : {};
+  const stored = storedPositions(topo);
   const placed = editing
     ? { ...stored, ...(ctx.edit.positions || {}) }
     : stored;
@@ -10983,7 +11010,7 @@ class PlanSource {
   }
 
   _findPinnedEntity(pinnedId, domainPrefix, uniqueSuffix) {
-    const states = (this.hass && this.hass.states) || {};
+    const states = statesOf(this.hass);
     if (states[pinnedId]) return pinnedId;
     for (const [id, st] of Object.entries(states)) {
       if (!id.startsWith(domainPrefix)) continue;
@@ -11035,7 +11062,7 @@ class PlanSource {
 
   bindAwayStrip(root) {
     const hass = this.hass;
-    const call = canCall(hass) ? hass.callService.bind(hass) : null;
+    const setAway = (data) => { if (canCall(hass)) callOwn(hass, "set_away", data); };
     const toggle =
       root.querySelector("[data-away-toggle]") ||
       root.querySelector(".away-strip input[type=\"checkbox\"]");
@@ -11044,11 +11071,7 @@ class PlanSource {
       toggle.addEventListener("change", (ev) => {
         stop(ev);
         this.host._awayOptimisticActive = !!toggle.checked;
-        if (call) {
-          call("heatpump_optimizer", "set_away", {
-            active: !!toggle.checked,
-          });
-        }
+        setAway({ active: !!toggle.checked });
         this.host.renderForced();
       });
     }
@@ -11059,11 +11082,7 @@ class PlanSource {
       ret.addEventListener("click", stop);
       ret.addEventListener("change", (ev) => {
         stop(ev);
-        if (call) {
-          call("heatpump_optimizer", "set_away", {
-            return_time: ret.value || "",
-          });
-        }
+        setAway({ return_time: ret.value || "" });
       });
     }
   }
@@ -11528,7 +11547,7 @@ class HistorySource {
    * asked for and the past had no price at all. */
   entityIds() {
     const plan = this.host.plan;
-    const states = (this.host.hass && this.host.hass.states) || {};
+    const states = statesOf(this.host.hass);
     const ids = { solar: plan.resolveEntity("solar") || null };
     // The suffix scan is the risky path: it will happily name a FOREIGN
     // sensor that merely shares a suffix -- someone else's boiler helper,
@@ -13761,20 +13780,12 @@ class Legend {
       }
     }
     // localStorage overrides config so user toggles survive reloads.
+    const raw = storedText(this.storageKey(cfg)) || storedText(this.storageKeyLegacy(cfg));
     try {
-      if (typeof localStorage !== "undefined") {
-        const raw =
-          localStorage.getItem(this.storageKey(cfg)) ||
-          localStorage.getItem(this.storageKeyLegacy(cfg));
-        if (raw) {
-          const saved = JSON.parse(raw);
-          if (saved && typeof saved === "object") {
-            for (const s of SERIES_DEFS) {
-              if (typeof saved[s.key] === "boolean") {
-                hidden[s.key] = saved[s.key];
-              }
-            }
-          }
+      const saved = JSON.parse(raw);
+      if (saved && typeof saved === "object") {
+        for (const s of SERIES_DEFS) {
+          if (typeof saved[s.key] === "boolean") hidden[s.key] = saved[s.key];
         }
       }
     } catch (e) {
@@ -13784,16 +13795,7 @@ class Legend {
   }
 
   save() {
-    try {
-      if (typeof localStorage !== "undefined" && this.host.config) {
-        localStorage.setItem(
-          this.storageKey(this.host.config),
-          JSON.stringify(this.hidden)
-        );
-      }
-    } catch (e) {
-      /* ignore quota / disabled storage */
-    }
+    if (this.host.config) storeText(this.storageKey(this.host.config), JSON.stringify(this.hidden));
   }
 
   /** `idPrefix` scopes the note ids to one COPY of the legend. The dialog
@@ -14353,7 +14355,7 @@ class BoostStrip {
     const entryId = await configEntryId(this.host);
     if (!entryId) return this._refused(channel, L("boost.no_entry"));
     const data = { ...(channel === "block" ? { channel: "all", block: true } : { channel }), ...fields, entry_id: entryId };
-    return Promise.resolve(hass.callService("heatpump_optimizer", "set_boost", data))
+    return Promise.resolve(callOwn(hass, "set_boost", data))
       .catch((err) => this._refused(channel, serviceFailureText(hass, err)));
   }
 
@@ -15028,16 +15030,11 @@ function advisorRowHtml(host, row) {
 const FEEDBACK_DISMISS_KEY = `${CARD_TAG}:advice-dismissed:feedback`;
 
 function feedbackDismissed() {
-  try {
-    return typeof localStorage !== "undefined"
-      && localStorage.getItem(FEEDBACK_DISMISS_KEY) === "1";
-  } catch (_err) { return false; }
+  return storedText(FEEDBACK_DISMISS_KEY) === "1";
 }
 
 function dismissFeedback() {
-  try {
-    if (typeof localStorage !== "undefined") localStorage.setItem(FEEDBACK_DISMISS_KEY, "1");
-  } catch (_err) { /* storage off: the row returns on the next load */ }
+  storeText(FEEDBACK_DISMISS_KEY, "1");
 }
 
 /** The classes still worth adding, or none: an older backend publishes no
@@ -15633,8 +15630,7 @@ async function healthDebugRefresh(host, action = "status") {
   if (!entryId) return;
   let res = null;
   try {
-    res = await host.hass.callService("heatpump_optimizer", "debug_collect",
-      { action, entry_id: entryId }, undefined, false, true);
+    res = await callOwn(host.hass, "debug_collect", { action, entry_id: entryId }, true);
   } catch (_err) { /* no answer: off */ }
   const st = debugStatusOf(res, entryId);
   if (JSON.stringify(st) === JSON.stringify(host._debug || null)) return;
@@ -16071,7 +16067,7 @@ function attachSetupAssistant(host, root) {
   const call = async (svc, payload) => {
     const entryId = await configEntryId(host);
     const args = entryId ? { entry_id: entryId, ...payload } : payload;
-    const res = await host.hass.callService("heatpump_optimizer", svc, args, undefined, false, true);
+    const res = await callOwn(host.hass, svc, args, true);
     return (res && res.response) || res || {};
   };
   // The render ending an outcome brings its status line, and the result table
@@ -16156,8 +16152,7 @@ function attachSetupAssistant(host, root) {
  * keyboard path does, or the rebuild drops them at the top of the dialog. */
 function openSetupSlot(host, key, ev) {
   if (!host.setup.openPicker(key, !(ev && ev.detail > 0))) return;
-  host.dialog.page = "setup";
-  host.dialog.scroll = 0;
+  host.dialog.goTo("setup");
   host._render();
 }
 
@@ -16173,14 +16168,10 @@ const SCENARIO_SAVINGS_CSS = `
 function scenarioShown(host) {
   const cfg = host && host.config;
   let shown = !cfg || cfg.show_scenario_savings !== false;
-  try {
-    if (typeof localStorage !== "undefined" && cfg && host.legend) {
-      const saved = localStorage.getItem(`${host.legend.storageKey(cfg)}:scenario`);
-      if (saved === "true") shown = true;
-      else if (saved === "false") shown = false;
-    }
-  } catch (e) {
-    /* ignore storage error */
+  if (cfg && host.legend) {
+    const saved = storedText(`${host.legend.storageKey(cfg)}:scenario`);
+    if (saved === "true") shown = true;
+    else if (saved === "false") shown = false;
   }
   return shown;
 }
@@ -16199,13 +16190,7 @@ function attachScenarioToggle(host, root) {
   if (!root) return;
   onButton(root, "[data-scenario-toggle]", () => {
     const next = !scenarioShown(host);
-    try {
-      if (typeof localStorage !== "undefined" && host.config && host.legend) {
-        localStorage.setItem(`${host.legend.storageKey(host.config)}:scenario`, next ? "true" : "false");
-      }
-    } catch (e) {
-      /* ignore storage error */
-    }
+    if (host.config && host.legend) storeText(`${host.legend.storageKey(host.config)}:scenario`, next ? "true" : "false");
     host._sig = null;
     host._render();
   });
@@ -16231,6 +16216,15 @@ function attachAdvisorInbox(host, root) {
     const out = root.querySelector(".setup-result");
     if (out) out.textContent = text;
   };
+  /** Send a row's advice; the status line says `done`, or why it was refused. */
+  const send = async (service, data, done) => {
+    try {
+      await callOwn(host.hass, service, data);
+      note(done);
+    } catch (err) {
+      note(failedCall(host.hass, "advisor.apply_failed", err));
+    }
+  };
   onButton(root, ".fact-act", async (btn, ev) => {
     const act = btn.dataset.act;
     if (act === "assign") {
@@ -16239,21 +16233,13 @@ function attachAdvisorInbox(host, root) {
     } else if (act === "apply_dhw") {
       const to = Number(btn.dataset.target);
       if (!Number.isFinite(to)) return;
-      try {
-        await host.hass.callService("heatpump_optimizer", "apply_schedule", {
-          dhw_setpoint: to,
-        });
-        note(L("advisor.applied_setpoint", { to }));
-      } catch (err) {
-        note(failedCall(host.hass, "advisor.apply_failed", err));
-      }
+      await send("apply_schedule", { dhw_setpoint: to }, L("advisor.applied_setpoint", { to }));
       return;
     } else if (act === "try_degree") {
       // Seed the what-if slider with the tile's target and run it.
       const to = Number(btn.dataset.target);
       if (Number.isFinite(to)) host.whatIf.draft().comfort = Math.min(24, Math.max(16, to));
-      host.dialog.page = "plan";
-      host.dialog.scroll = 0;
+      host.dialog.goTo("plan");
       host._render();
       host.whatIf.run();
       return;
@@ -16283,23 +16269,11 @@ function attachAdvisorInbox(host, root) {
       return;
     } else if (act === "apply_valve") {
       const to = Number(btn.dataset.target);
-      try {
-        await host.hass.callService("heatpump_optimizer", "assign_entity", {
-          key: "mixing_valve_target_entity", entity_id: "", manual_setpoint: to,
-        });
-        note(L("advisor.applied", { to }));
-      } catch (err) {
-        note(failedCall(host.hass, "advisor.apply_failed", err));
-      }
+      await send("assign_entity",
+        { key: "mixing_valve_target_entity", entity_id: "", manual_setpoint: to }, L("advisor.applied", { to }));
       return;
     } else if (act === "adopt_refit" || act === "restore_snapshot") {
-      try {
-        await host.hass.callService("heatpump_optimizer", "restore_learned_snapshot",
-          act === "adopt_refit" ? { source: "refit" } : {});
-        note(L("advisor.restarted"));
-      } catch (err) {
-        note(failedCall(host.hass, "advisor.apply_failed", err));
-      }
+      await send("restore_learned_snapshot", act === "adopt_refit" ? { source: "refit" } : {}, L("advisor.restarted"));
       return;
     }
     host.dialog.scroll = 0;
@@ -16331,6 +16305,12 @@ class ExpandedDialog {
     this.fontPx = 0;
     this.onDialogClick = this.onDialogClick.bind(this);
     this.onDialogClose = this.onDialogClose.bind(this);
+  }
+
+  /** Turn to `page`, from its top. */
+  goTo(page) {
+    this.page = page;
+    this.scroll = 0;
   }
 
   /** The page to draw: "setup" when chosen, "plan" otherwise. */
@@ -16423,8 +16403,7 @@ class ExpandedDialog {
     onButton(dlg, ".dlg-tab", (tab) => {
       const { page } = tab.dataset;
       if (page && page !== this.page) {
-        this.page = page;
-        this.scroll = 0;
+        this.goTo(page);
         onPageChange();
       }
     });
@@ -16828,17 +16807,8 @@ class ManualPlan {
       return;
     }
     this.slotResult(L("slots.applying"));
-    Promise.resolve(
-      this.host.hass.callService(
-        "heatpump_optimizer",
-        "apply_manual_plan",
-        payload,
-        undefined,
-        false,
-        true
-      )
-    )
-      .then((response) => {
+    this.send("apply_manual_plan", [payload, true], "errors.could_not_apply",
+      (response) => {
         this.dirty = false;
         const applied = Object.values(
           (response && response.response && response.response.applied) || {}
@@ -16848,32 +16818,24 @@ class ManualPlan {
         // releases a pin that would take the house or the tank below its
         // limits, and saying otherwise would be a lie the user acts on.
         this.slotResult(L("slots.pinned_result", { until: when }), "cheaper");
-      })
-      .catch((err) => {
-        this.slotResult(
-          failedCall(this.host.hass, "errors.could_not_apply", err),
-          "dearer"
-        );
       });
+  }
+
+  /** Call one of the integration's services for the hand-made plan. A refusal is said on the slot line. */
+  send(service, args, failKey, done) {
+    Promise.resolve(callOwn(this.host.hass, service, ...args))
+      .then(done)
+      .catch((err) => this.slotResult(failedCall(this.host.hass, failKey, err), "dearer"));
   }
 
   clear() {
     if (!canCall(this.host.hass)) return;
     this.slotResult(L("slots.clearing"));
-    Promise.resolve(
-      this.host.hass.callService("heatpump_optimizer", "clear_manual_plan", {})
-    )
-      .then(() => {
-        this.reset();
-        this.slotResult(L("slots.back_to_auto_result"));
-        this.host.render();
-      })
-      .catch((err) => {
-        this.slotResult(
-          failedCall(this.host.hass, "errors.could_not_clear", err),
-          "dearer"
-        );
-      });
+    this.send("clear_manual_plan", [{}], "errors.could_not_clear", () => {
+      this.reset();
+      this.slotResult(L("slots.back_to_auto_result"));
+      this.host.render();
+    });
   }
 
   /** Wire the buttons that act on today's hand-arranged slots, and the
@@ -17512,11 +17474,13 @@ class LaneEditor {
     const svgs = chartSvgs(root);
     if (!svgs.length) return;
 
+    // The lane or slot under the pointer and the time there; `at` is null off the lanes.
+    const laneHit = (svg, ev) => {
+      const data = (ev.target || {}).dataset || {};
+      return { data, at: data.channel ? timeAtClientX(svg, ev.clientX, geomOfChart(this.host, svg)) : null };
+    };
     const onDown = (svg, ev) => {
-      const target = ev.target || {};
-      const data = target.dataset || {};
-      if (!data.channel) return;
-      const at = timeAtClientX(svg, ev.clientX, geomOfChart(this.host, svg));
+      const { data, at } = laneHit(svg, ev);
       if (at === null) return;
       const channel = data.channel;
       const runs = this.host.manual.draft()[channel] || [];
@@ -17707,9 +17671,7 @@ class LaneEditor {
     };
 
     const onContext = (svg, ev) => {
-      const data = (ev.target || {}).dataset || {};
-      if (!data.channel) return;
-      const at = timeAtClientX(svg, ev.clientX, geomOfChart(this.host, svg));
+      const { data, at } = laneHit(svg, ev);
       if (at === null) return;
       consume(ev);
       this.openMenu(
@@ -18427,10 +18389,14 @@ class WhatIfPanel {
     return JSON.stringify(this.fields(this.draft()));
   }
 
-  onAddWindow(ev) {
-    stop(ev);
+  /** A press on one of the panel's buttons: the draft, with what the open fields say read first. */
+  pressedDraft(ev) {
     this.onSlotEdit(ev);
-    this.draft().dhwWindows.push({ days: "daily", start: "06:00", end: "08:00" });
+    return this.draft();
+  }
+
+  onAddWindow(ev) {
+    this.pressedDraft(ev).dhwWindows.push({ days: "daily", start: "06:00", end: "08:00" });
     this.host.renderForced();
   }
 
@@ -18450,9 +18416,7 @@ class WhatIfPanel {
   }
 
   onAddQuietWindow(ev) {
-    stop(ev);
-    this.onSlotEdit(ev);
-    const d = this.draft();
+    const d = this.pressedDraft(ev);
     if (!Array.isArray(d.quietWindows)) d.quietWindows = [];
     d.quietWindows.push({
       days: "daily",
@@ -18468,8 +18432,7 @@ class WhatIfPanel {
   }
 
   onApplySlots(ev) {
-    stop(ev);
-    this.onSlotEdit(ev);
+    this.pressedDraft(ev);
     if (this.timer) clearTimeout(this.timer);
     this.run();
   }
@@ -18491,24 +18454,19 @@ class WhatIfPanel {
    * to miss behind the backdrop.
    */
   async onSaveSchedule(ev) {
-    stop(ev);
-    this.onSlotEdit(ev);
-
+    const draft = this.pressedDraft(ev);
     const out = inCard(this.host, ".wi-result");
     const button = inCard(this.host, ".wi-save");
     if (!out || !button) return;
 
     if (!canCall(this.host.hass)) {
-      out.className = "wi-result dearer";
-      out.textContent = L("errors.not_connected");
+      this.say(out, L("errors.not_connected"), "dearer");
       return;
     }
 
-    const draft = this.draft();
     const problem = windowProblemText(draft);
     if (problem) {
-      out.className = "wi-result dearer";
-      out.textContent = problem;
+      this.say(out, problem, "dearer");
       return;
     }
     const changes = this.changes();
@@ -18516,14 +18474,12 @@ class WhatIfPanel {
       ("day_start_hour" in changes || "day_end_hour" in changes) &&
       draft.dayStart === draft.dayEnd
     ) {
-      out.className = "wi-result dearer";
-      out.textContent = L("errors.day_start_equals_end");
+      this.say(out, L("errors.day_start_equals_end"), "dearer");
       return;
     }
     if (!Object.keys(changes).length) {
       this.cancelPendingSave();
-      out.className = "wi-result";
-      out.textContent = L("whatif.nothing_changed");
+      this.say(out, L("whatif.nothing_changed"));
       return;
     }
 
@@ -18531,35 +18487,37 @@ class WhatIfPanel {
       this.pendingSave = true;
       button.textContent = L("whatif.confirm_overwrite");
       button.classList.add("confirm");
-      out.className = "wi-result";
-      out.textContent = L("whatif.confirm_hint");
+      this.say(out, L("whatif.confirm_hint"));
       // Let the decision lapse rather than sit armed indefinitely: a stray
       // click minutes later should not rewrite the configuration.
       clearTimeout(this.saveTimer);
-      this.saveTimer = setTimeout(() => this.cancelPendingSave(), 8000);
+      this.saveTimer = setTimeout(() => this.cancelPendingSave(), CONFIRM_LAPSE_MS);
       return;
     }
 
     this.cancelPendingSave();
-    out.className = "wi-result";
-    out.textContent = L("whatif.saving");
+    this.say(out, L("whatif.saving"));
     button.disabled = true;
     try {
-      await this.host.hass.callService("heatpump_optimizer", "apply_schedule", {
+      await callOwn(this.host.hass, "apply_schedule", {
         ...changes,
         ...("comfort_temp_day" in changes && { target_temperature: changes.comfort_temp_day }),
       });
-      out.className = "wi-result cheaper";
-      out.textContent = L("whatif.saved_result");
+      this.say(out, L("whatif.saved_result"), "cheaper");
       // The draft has become the configuration, so drop it: keeping it would
       // leave the editor showing an "unsaved" copy of what is now saved.
       this.values = null;
     } catch (err) {
-      out.className = "wi-result dearer";
-      out.textContent = failedCall(this.host.hass, "errors.could_not_save", err);
+      this.say(out, failedCall(this.host.hass, "errors.could_not_save", err), "dearer");
     } finally {
       button.disabled = false;
     }
+  }
+
+  /** Write the result line; `tone` colours it ("cheaper", "dearer"). */
+  say(out, text, tone = "") {
+    out.className = `wi-result${tone && ` ${tone}`}`;
+    out.textContent = text;
   }
 
   cancelPendingSave() {
@@ -18616,37 +18574,26 @@ class WhatIfPanel {
     const draft = this.draft();
     const problem = windowProblemText(draft);
     if (problem) {
-      out.className = "wi-result dearer";
-      out.textContent = problem;
+      this.say(out, problem, "dearer");
       return;
     }
 
-    out.className = "wi-result";
-    out.textContent = L("whatif.simulating");
+    this.say(out, L("whatif.simulating"));
     try {
-      const response = await this.host.hass.callService(
-        "heatpump_optimizer",
-        "simulate_plan",
-        this.overrides(),
-        undefined,
-        false,
-        true
-      );
+      const response = await callOwn(this.host.hass, "simulate_plan", this.overrides(), true);
       const results =
         (response && response.response && response.response.results) || {};
       const first = Object.values(results)[0];
       // The service raises its translated refusal for an answer carrying an
       // error, so one arriving here is no answer: its text is untranslated (#3798).
       if (!first || "error" in first) {
-        out.className = "wi-result dearer";
-        out.textContent = L("errors.no_answer");
+        this.say(out, L("errors.no_answer"), "dearer");
         return;
       }
       out.className = "wi-result";
       out.innerHTML = this.summary(first);
     } catch (err) {
-      out.className = "wi-result dearer";
-      out.textContent = failedCall(this.host.hass, "errors.could_not_simulate", err);
+      this.say(out, failedCall(this.host.hass, "errors.could_not_simulate", err), "dearer");
     }
   }
 
@@ -21204,7 +21151,7 @@ class SetupPage {
    */
   pickerModel(slot) {
     const domains = slot.domains || [];
-    const states = (this.host.hass && this.host.hass.states) || {};
+    const states = statesOf(this.host.hass);
     const attrOf = (id, name) => ((states[id] || {}).attributes || {})[name];
     const nameOf = (id) => attrOf(id, "friendly_name") || id;
     // A slot that wants a temperature says so; a matching device class is
@@ -21488,12 +21435,12 @@ class SetupPage {
   persistPlumbing() {
     const layout = this.storedLayout();
     if (!layout) return undefined;
-    return this.applyTopology({ layout, ...this.plumbingDraft }, "setup.plumbing", () => { this.plumbingDraft = {}; });
+    return this.applyTopology({ layout, ...this.plumbingDraft }, L("setup.plumbing"), () => { this.plumbingDraft = {}; });
   }
 
   /** Switch one tank (`dhw` or `wood`); naming no layout keeps the stored one (#4453). */
   persistTank(tank, on) {
-    return this.applyTopology({ [tank]: on }, "setup.tanks");
+    return this.applyTopology({ [tank]: on }, L("setup.tanks"));
   }
 
   /** The layout key the coordinator published, or undefined. */
@@ -21502,19 +21449,26 @@ class SetupPage {
   }
 
   /** The tab's one write: `apply_topology` with `data`, the outcome on the status line. */
-  async applyTopology(data, labelKey, onSaved = () => {}) {
+  async applyTopology(data, label, onSaved = () => {}) {
     const hass = this.host.hass;
     if (!canCall(hass)) return;
     try {
-      await hass.callService("heatpump_optimizer", "apply_topology", data);
+      await callOwn(hass, "apply_topology", data);
       onSaved();
-      this.note = L("setup.saved_reloading", { label: L(labelKey) });
+      // The write reloads the integration, so the topology the card draws from is replaced a
+      // moment later; say so rather than leave a diagram that has not caught up looking wrong.
+      this.note = L("setup.saved_reloading", { label });
     } catch (err) {
       this.note = failedCall(hass, "errors.could_not_save_layout", err);
     }
     this.host.render();
-    const note = inCard(this.host, ".setup-result");
-    if (note) note.textContent = this.note || "";
+    this.showNote();
+  }
+
+  /** Write the status line into the page as it stands. */
+  showNote() {
+    const line = inCard(this.host, ".setup-result");
+    if (line) line.textContent = this.note || "";
   }
 
   /** Wire the page's clickable slots and its picker. `layoutEditing()` says
@@ -21675,7 +21629,6 @@ class SetupPage {
           picked !== null ? picked
             : fromDom !== null ? fromDom
               : (slot && slot.entity) || "";
-        const note = inCard(this.host, ".setup-result");
         // Assigning nothing to a slot that HAS something is a deletion: it
         // writes the config entry and reloads the integration, and the user
         // usually got here believing they were fixing a slot rather than
@@ -21690,13 +21643,13 @@ class SetupPage {
             entity: slot.entity,
             label: slot.label,
           });
-          if (note) note.textContent = this.note;
+          this.showNote();
           const foot = picker.querySelector(".sp-note");
           if (foot) foot.textContent = this.note;
           // Let the decision lapse rather than sit armed: a stray second
           // click minutes later must not empty a slot.
           clearTimeout(this.clearTimer);
-          this.clearTimer = setTimeout(() => this.disarmClear(picker), 8000);
+          this.clearTimer = setTimeout(() => this.disarmClear(picker), CONFIRM_LAPSE_MS);
           return;
         }
         this.cancelPendingClear();
@@ -21707,11 +21660,7 @@ class SetupPage {
             const n = box ? Number(box.value) : NaN;
             if (Number.isFinite(n)) payload.manual_setpoint = n;
           }
-          await this.host.hass.callService(
-            "heatpump_optimizer",
-            "assign_entity",
-            payload
-          );
+          await callOwn(this.host.hass, "assign_entity", payload);
           this.closePicker();
           // The write reloads the integration, so the topology the card is
           // drawn from is replaced a moment later. Say what happened rather
@@ -21727,7 +21676,7 @@ class SetupPage {
           this.pickerFocus = true;
         }
         this.host.render();
-        if (note) note.textContent = this.note || "";
+        this.showNote();
         // Success closed the picker (and the render destroyed the control
         // that had focus): return focus to the row that was assigned. A
         // failure keeps the picker open and focuses its list.
@@ -22130,10 +22079,7 @@ class LayoutEditor {
       this.edit = null;
     } else {
       const topo = setupTopology(this.host.plan) || {};
-      const positions =
-        topo.positions && typeof topo.positions === "object"
-          ? topo.positions
-          : {};
+      const positions = storedPositions(topo);
       // One reading of the published layout, copied out twice: the working
       // set the user draws on, and the baseline Undo goes back to. Both are
       // deep copies down to the individual edge and position pairs, so no
@@ -22594,24 +22540,8 @@ class LayoutEditor {
   async save() {
     const ed = this.edit;
     if (!this.saveable()) return;
-    if (!canCall(this.host.hass)) return;
-    const note = inCard(this.host, ".setup-result");
-    const label = ed.match.label;
-    try {
-      await this.host.hass.callService("heatpump_optimizer", "apply_topology", {
-        layout: ed.match.key,
-        positions: ed.positions,
-      });
-      // The write reloads the integration, so the topology the card draws
-      // from is replaced a moment later; say so rather than leaving a
-      // diagram that has not caught up looking wrong.
-      this.host.setup.note = L("setup.saved_reloading", { label });
-      this.edit = null;
-    } catch (err) {
-      this.host.setup.note = failedCall(this.host.hass, "errors.could_not_save_layout", err);
-    }
-    this.host.render();
-    if (note) note.textContent = this.host.setup.note || "";
+    await this.host.setup.applyTopology(
+      { layout: ed.match.key, positions: ed.positions }, ed.match.label, () => { this.edit = null; });
   }
 }
 
@@ -24053,7 +23983,7 @@ class HeatpumpOptimizerCardEditor extends HTMLElement {
   _schema() {
     // The three data sources are sensors of this integration, so the picker
     // is filtered to exactly those rather than every sensor in the house.
-    const states = (this._hass && this._hass.states) || {};
+    const states = statesOf(this._hass);
     const planEntity = (kind) => {
       const ids = planEntityIds(states, kind);
       return {

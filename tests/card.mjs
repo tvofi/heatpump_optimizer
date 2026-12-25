@@ -19912,6 +19912,141 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
   check("isSensorNamed: a sensor whose id ends in the suffix, no other domain and no other ending", named === "true false false", named);
 }
 
+// R12-OWNER-CARD-MODULES, part 1: a service call and what is said of its outcome have one owner each.
+// `ruleSites`: the card's code lines (a comment may name a rule) that write a rule out. `want` counts the
+// owner and the sites that ask something else, which `why` names.
+const cardCode = cardSrc.split("\n").filter((l) => !/^\s*(?:\/\/|\*|\/\*)/.test(l)).join("\n");
+const ruleSites = (rules) => {
+  for (const [what, [rule, want, why = ""]] of Object.entries(rules)) {
+    const sites = (cardCode.match(rule) || []).length;
+    const where = want === 0 ? "nowhere" : want === 1 ? "once" : `in its owner and for ${why}`;
+    check(`the card writes the rule for ${what} ${where}`, sites === want, `${sites} places, not ${want}`);
+  }
+};
+const cardOwner = (name) => { try { return fn(name); } catch (_) { return () => `${name} is not defined`; } };
+{
+  ruleSites({
+    "calling a service of this integration": [/callService\(\s*"heatpump_optimizer"|callService\.bind/g, 1],
+    "a layout save": [/"apply_topology"/g, 1],
+    "where the reader has put the boxes": [/typeof topo\.positions/g, 1],
+    "the tone of the What-if line": [/out\.className = \W?wi-result/g, 2, "the simulation's result, which is markup"],
+    "an advice that was refused": [/"advisor\.apply_failed", err/g, 1],
+    "how long a second press is waited for": [/\b8000\b/g, 1],
+    "a value kept in this browser": [/localStorage\.(?:get|set)Item/g, 2, "the other direction"],
+    "the setup page's status line": [/\.textContent = this\.(?:host\.setup\.)?note\b/g, 3, "a page not drawn yet and the picker's own line"],
+    "a dialog page from its top": [/(?:dialog|this)\.scroll = 0;/g, 4, "opening, closing and the inbox's own redraw"],
+  });
+  const quiet = { stopPropagation() {}, preventDefault() {} };
+  const clicked = async (c, sel, pick = () => true) => {
+    const el = c.shadowRoot.querySelectorAll(sel).find(pick);
+    if (!el) return null;
+    await Promise.all((el._listeners.click || []).map((f) => f({ ...quiet, target: el, currentTarget: el, detail: 1 })));
+    return el;
+  };
+  const lineOf = (c, sel) => (c.shadowRoot.querySelector(sel) || {}).textContent || "";
+
+  // The inbox: an advice that was taken says so on the status line.
+  const inbox = build(restartStates());
+  inbox._hass = mkHass(inbox._hass.states, () => ({}));
+  inbox._onCardClick({});
+  inbox.dialog.page = "advisor";
+  inbox._render();
+  await clicked(inbox, '[data-act="adopt_refit"]');
+  check("an advice that was taken says so on the status line", lineOf(inbox, ".setup-result") === fn("L")("advisor.restarted"), lineOf(inbox, ".setup-result"));
+
+  // The picker's question stands on the page's status line as well as in the picker.
+  const armed = mkSetup({ slots: setupTopo().slots.map((s) => (s.place === "buffer_tank" ? { ...s, entity: "sensor.tank" } : s)) });
+  const slot = armed.plan.attrRaw("setup_topology").slots.find((s) => s.entity === "sensor.tank");
+  armed._hass.callService = async () => {};
+  armed.setup.openPicker(slot.key, false);
+  armed._render();
+  const list = armed.shadowRoot.querySelector(".sp-select");
+  list.value = "";
+  (list._listeners.change || []).forEach((f) => f({ ...quiet, currentTarget: list, target: list }));
+  // The lapse is run by hand: every timer set while `run` runs, with its delay.
+  const timersOf = async (run) => {
+    const had = ctx.setTimeout, set = [];
+    ctx.setTimeout = (f, ms) => { set.push([f, ms]); return set.length; };
+    try { await run(); } finally { ctx.setTimeout = had; }
+    return set;
+  };
+  const clearing = await timersOf(() => clicked(armed, ".sp-save"));
+  check("the picker's question before it empties a slot is on the status line and in the picker",
+    armed.setup.pendingClear === true && !!armed.setup.note && lineOf(armed, ".setup-result") === armed.setup.note && lineOf(armed, ".sp-note") === armed.setup.note,
+    `${armed.setup.note} | ${lineOf(armed, ".setup-result")} | ${lineOf(armed, ".sp-note")}`);
+  const saver = build(slotStates, { what_if: true });
+  saver.dialog.open();
+  saver._hass = mkHass(saver._hass.states, () => ({}));
+  saver.shadowRoot.querySelector(".wi-day-end").value = "20:00";
+  called = null;
+  const saving = await timersOf(() => saver.whatIf.onSaveSchedule(quiet));
+  const asks = [armed.setup.pendingClear, saver.whatIf.pendingSave].join();
+  for (const [f, ms] of [...clearing, ...saving]) if (ms === 8000) f();
+  check("both second presses are waited for eight seconds, and asked for anew after that",
+    asks === "true,true" && [clearing, saving].every((set) => set.filter(([, ms]) => ms === 8000).length === 1)
+    && !armed.setup.pendingClear && !saver.whatIf.pendingSave, `${asks} then ${armed.setup.pendingClear},${saver.whatIf.pendingSave}; ${[...clearing, ...saving].map((t) => t[1])}`);
+  await timersOf(() => saver.whatIf.onSaveSchedule(quiet));
+  check("... so a press after the lapse saves nothing", called === null && saver.whatIf.pendingSave === true, JSON.stringify(called));
+
+  // A browser that refuses its storage: the card draws, and a choice holds until the next load.
+  const storage = ctx.localStorage, no = () => { throw new Error("storage is off"); };
+  const refusing = (which, run) => {
+    ctx.localStorage = { getItem: (k) => storage.getItem(k), setItem: (k, v) => storage.setItem(k, v), ...which };
+    try { return run(); } catch (err) { return `threw ${err.message}`; } finally { ctx.localStorage = storage; }
+  };
+  const drawn = refusing({ getItem: no }, () => { const c = build(slotStates); return `${cardOwner("storedText")("x")} ${!!c.shadowRoot.querySelector(".chartwrap svg")}`; });
+  check("a browser that refuses to read its storage does not stop the card", drawn === "null true", String(drawn));
+  const kept = refusing({ setItem: no }, () => { const c = build(slotStates); c.legend.hidden = { price: true }; c.legend.save(); cardOwner("storeText")("x", "1"); return JSON.stringify(c.legend.hidden); });
+  check("a browser that refuses to store does not stop it either", kept === '{"price":true}', String(kept));
+
+  // Another tab opens at its top.
+  const tabs = build(slotStates);
+  tabs._onCardClick({});
+  tabs.dialog.scroll = 140;
+  await clicked(tabs, ".dlg-tab", (e) => e.dataset.page === "setup");
+  check("another tab opens at its top", tabs.dialog.page === "setup" && tabs.dialog.scroll === 0, `${tabs.dialog.page} at ${tabs.dialog.scroll}`);
+
+  // The hand-made plan's two calls share one sender: a refusal is said in red, under the call's own words.
+  const said = [];
+  for (const [act, key] of [["apply", "errors.could_not_apply"], ["clear", "errors.could_not_clear"]]) {
+    const c = build(slotStates, { what_if: true });
+    c._onCardClick({});
+    c._hass.callService = async () => { throw new Error("no such plan"); };
+    let line = [];
+    c.manual.slotResult = (...a) => { line = a; };
+    c.manual[act]();
+    await new Promise((done) => setTimeout(done, 0));
+    said.push(line[1] === "dearer" && line[0] === fn("failedCall")(c._hass, key, new Error("no such plan")) ? "" : `${act}: ${line}`);
+  }
+  check("a hand-made plan that was refused says why, applied or cleared", said.every((t) => t === ""), said.join(" "));
+
+  // A press on the chart beside the lanes is no press on a lane.
+  const lanes = build(slotStates, { what_if: true });
+  lanes._onCardClick({});
+  const svg = lanes.shadowRoot.querySelector(".chartwrap svg"), geom = fn("geomOfChart")(lanes, svg);
+  const beside = { ...quiet, clientX: geom.plotL + geom.plotW / 2, clientY: 0, target: { dataset: {} } };
+  const onLane = { ...beside, target: { dataset: { channel: "space" } } };
+  const menuAfter = (ev) => { lanes.lanes.closeMenu(); (svg._listeners.contextmenu || []).forEach((f) => f(ev)); return !!lanes.shadowRoot.querySelector(".slot-menu"); };
+  const menus = [menuAfter(beside), menuAfter(onLane)].join();
+  lanes.lanes.closeMenu();
+  (svg._listeners.pointerdown || []).forEach((f) => f(beside));
+  check("a press beside the lanes opens no menu and starts no drag, and one on a lane opens it", menus === "false,true" && !lanes.lanes.drag, `${menus} ${JSON.stringify(lanes.lanes.drag)}`);
+
+  // Every button of the panel stops its press and reads the open fields before it acts.
+  const pressed = [];
+  for (const name of ["onAddWindow", "onAddQuietWindow", "onApplySlots", "onSaveSchedule"]) {
+    const c = build(slotStates, { what_if: true });
+    c.dialog.open();
+    c._hass = mkHass(c._hass.states);
+    c.shadowRoot.querySelector(".wi-win-start").value = "05:15";
+    let stopped = 0;
+    await c.whatIf[name]({ stopPropagation() { stopped++; }, preventDefault() {} });
+    const start = c.whatIf.draft().dhwWindows[0].start;
+    if (!stopped || start !== "05:15") pressed.push(`${name}: stopped ${stopped}, start ${start}`);
+  }
+  check("each of the panel's buttons keeps its press and reads what the open fields say", pressed.length === 0, pressed.join("; "));
+}
+
 console.log(fails ? `\n${fails} CARD CHECK(S) FAILED` : "\nALL CARD CHECKS PASSED");
 process.exit(fails?1:0);
 
