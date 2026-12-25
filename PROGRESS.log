@@ -17,3 +17,4 @@
 1798187354 CKPT cycle probe running snapshot 7f7d08be1034
 1798187596 CKPT cycle probe running snapshot 35b693234040
 1798187623 DONE RESULT published: ciproxy/d-cycle-probe2-0af05860 at 6f10a6b8; 24/24 rows complete, not ok 1 (combi 70 2 zones -8 C later than main)
+1798187629 DONE finished
