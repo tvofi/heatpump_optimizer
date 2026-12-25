@@ -114,6 +114,11 @@
     "old": "    return entries",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._comfort_terms_batch GUARD_OFF be9944d4": {
+    "killed_by": "tests/features_model.py",
+    "old": "        if zone_air is None and params.several_zones:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._derive_hold_schedule CMP_BOUND a7854039": {
     "killed_by": "tests/guard_pins.py",
     "old": "        if floors.ndim > 1:",
