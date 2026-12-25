@@ -19,6 +19,11 @@
     "old": "    return await _write_persistent_target(hass, entry, config, state, reading.value, target, seen, still)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/inputs.py:_entity_state_reading GUARD_OFF 16dd27e4": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if state is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=3."
+  },
   "custom_components/heatpump_optimizer/manual_plan.py:ManualOverride.judge_now BOOLOP 1b02a0b3": {
     "killed_by": "tests/manual_plan.py",
     "old": "        cold_room = space == PIN_OFF and (not rails or any(t < floor for t, floor in rails))",
@@ -38,5 +43,10 @@
     "killed_by": "tests/guard_pins.py",
     "old": "        if temp < floor + margin:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/quiet_windows.py:next_gchv_window GUARD_OFF 734fc0f6": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "            if wall_clock(start) == wall_clock(end):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }
