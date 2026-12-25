@@ -99,7 +99,7 @@
   "rc": 0,
   "failed": 0,
   "seconds": 20.5,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/open_meteo.py": {
   "rc": 0,
