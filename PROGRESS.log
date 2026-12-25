@@ -1,3 +1,4 @@
 1798201886 INIT r12-ciproxy-hf1111-631e2c4d-checks
 1798201893 HB alive
 1798202042 CKPT checks driver started at 631e2c4d: six scripts, detached, RESULT published after each snapshot 42cd804c5812
+1798202051 HB waits for done-ciproxy
