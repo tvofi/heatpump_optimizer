@@ -10789,7 +10789,7 @@ _why_mats = {
     "one zone, valve and store": dict(buffer_tank_volume=750.0, mixing_valve_mode="smart_write"),
     "two zones, valve and store": dict(two_zone_enabled=True, buffer_tank_volume=750.0, mixing_valve_mode="manual"),
     "one zone, hot water": dict(dhw_enabled=True), "two zones, hot water": dict(two_zone_enabled=True, dhw_enabled=True),
-    "hot water, part-load derate": dict(dhw_enabled=True, cop_partload_derate=True),
+    "hot water, part-load derate": dict(dhw_enabled=True, cop_partload_derate=0.3),
     "valve, store and a gas boiler": dict(buffer_tank_volume=750.0, mixing_valve_mode="manual", source=0.6),
     "combi store": dict(two_zone_enabled=True, dhw_enabled=True, dhw_combi_tank_enabled=True, buffer_tank_volume=750.0,
                         mixing_valve_mode="manual"),
@@ -10877,6 +10877,9 @@ R.check("the shares are of all rows' magnitudes, signed; rows that all stand sti
         [(r["code"], r["weight"], r["direction"], r["cost"]) for r in _why_mix[1]["channels"][0]["drivers"]]
         == [("floor", 75.0, "run", 30.0), ("energy", -25.0, "idle", -10.0)]
         and [(r["weight"], r["direction"]) for r in _why_mix[1]["channels"][1]["drivers"]] == [(0.0, "neutral")] * 2, str(_why_mix[1]))
+R.check("a share is published to a tenth of a percent and its cost to a hundredth",
+        [(r["weight"], r["cost"]) for r in _why._drivers({("floor", "house"): 2.0 / 3.0, ("energy", ""): -1.0 / 3.0})]
+        == [(66.7, 0.67), (-33.3, -0.33)], "")
 R.check("a share under 0.5 % points neither way",
         [_why._direction(w) for w in (0.4, -0.4, 0.5, -0.5)] == ["neutral", "neutral", "run", "idle"], "")
 R.check("no account past the plan, on an unknown price, or with no circuit planned; no price list means every price is known",
