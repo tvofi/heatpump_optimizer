@@ -5,6 +5,8 @@
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_settlement_schedule GUARD_OFF 9ef49f3c",
    "new": "if False:",
    "passed": [
+    "tests/features_model.py",
+    "tests/features_surface.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
     "tests/plan_view.py"
@@ -36,9 +38,7 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/optimality.py",
@@ -55,6 +55,7 @@
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:<module> CONST 6153b7dd",
    "new": "_CONTINUATION_KEPT = 4",
    "passed": [
+    "tests/features_model.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
     "tests/plan_view.py"
@@ -86,7 +87,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
@@ -153,7 +153,9 @@
    "site": "custom_components/heatpump_optimizer/optimizer.py:2050 CMP_BOUND",
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_served_arm CMP_BOUND 73d059bb",
    "new": "if shipped.dhw_breach_cost >= 0.0 and (again or not served):",
-   "passed": [],
+   "passed": [
+    "tests/features_model.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -181,7 +183,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
@@ -352,6 +353,8 @@
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_judged GUARD_OFF 5fbea848",
    "new": "if False:",
    "passed": [
+    "tests/edge.py",
+    "tests/features_surface.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py"
    ],
@@ -375,7 +378,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -384,7 +386,6 @@
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/optimality.py",

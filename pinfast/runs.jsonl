@@ -36,3 +36,9 @@
 {"site": "custom_components/heatpump_optimizer/optimizer.py:3683 RETURN_DEL", "driver": "tests/typing_ruler.py", "seconds": 29.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/optimizer.py:3683 RETURN_DEL", "driver": "tests/guard_pins.py", "seconds": 15.9, "verdict": "killed", "detail": "R11-MUTPIN-optimizer a8295e2d zero buffer COP priced finitely", "rc": 1, "failed": 1, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/optimizer.py:5268 GUARD_OFF", "driver": "tests/features_inputs.py", "seconds": 61.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:3695 GUARD_OFF", "driver": "tests/features_surface.py", "seconds": 114.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:3695 GUARD_OFF", "driver": "tests/edge.py", "seconds": 36.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:999 GUARD_OFF", "driver": "tests/features_model.py", "seconds": 191.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:1355 CONST", "driver": "tests/features_model.py", "seconds": 195.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:2050 CMP_BOUND", "driver": "tests/features_model.py", "seconds": 194.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:999 GUARD_OFF", "driver": "tests/features_surface.py", "seconds": 109.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
