@@ -1,3 +1,4 @@
 1798225489 INIT r12-fix-r12-simplify-p05-r2
 1798225494 HB alive
 1798225651 CKPT merged v11.2.0, scoped gate running snapshot 664681224e14
+1798225701 HB waits for done-gate
