@@ -5,7 +5,7 @@ planned: features_cycle features_dhw features_inputs features_surface features_p
 features_cycle rc=0 seconds=9
 features_dhw rc=0 seconds=11
 features_inputs rc=0 seconds=50
-features_surface NOT RUN
+features_surface rc=0 seconds=113
 features_plan NOT RUN
 features_model NOT RUN
 features_actuation NOT RUN
