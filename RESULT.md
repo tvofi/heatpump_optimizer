@@ -8,7 +8,7 @@ Planned commands (in run order), each with its rc or NOT RUN:
 tests/plan_view.py rc=0 seconds=3
 tests/card_browser.mjs rc=0 seconds=357
 tests/card.mjs rc=0 seconds=202
-tests/card_drift.mjs NOT RUN
+tests/card_drift.mjs rc=0 seconds=4
 tests/frontend.py NOT RUN
 tests/layout.py NOT RUN
 tests/md_tables.mjs NOT RUN
@@ -27,4 +27,5 @@ Per-script results:
 tests/plan_view.py rc=0 seconds=3
 tests/card_browser.mjs rc=0 seconds=357
 tests/card.mjs rc=0 seconds=202
+tests/card_drift.mjs rc=0 seconds=4
 
