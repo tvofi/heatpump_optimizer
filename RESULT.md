@@ -94,7 +94,8 @@ self-test beatd rc=0 (0 s, logs/085.log)
 self-test update-pr rc=0 (0 s, logs/086.log)
 self-test selftest-scope rc=0 (15 s, logs/087.log)
 self-test selftest-scope-mutants rc=0 (37 s, logs/088.log)
-self-test unread: NOT RUN
+self-test unread rc=0 (0 s, logs/089.log)
+instrument self-tests rc=1 (89 of 89 steps)
 
     FAIL install-away.json: cycle_cost  [2 offender(s): cpu_ratio 1137 over its budget 1065 | loop_cpu_ratio 0.4156 over its budget 0.2503]
     
