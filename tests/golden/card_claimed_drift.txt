@@ -19,9 +19,9 @@
 #
 # The state names are the ones `node tests/card_drift.mjs --list` prints.
 #
-# claims-for: 11.0.9
+# claims-for: 11.1.0
 #
-# v11.0.9: Price handling, setup checks, repair notices and corrected texts. The stamp empties the list; the
+# v11.1.0: A dashboard card that states what it knows, the process view as a card of its own, and fixes to away recovery, cost and savings figures, learning and hot-water planning. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 
@@ -891,52 +891,3 @@
 # two old rules put back every state is identical. The rule fills an open way in
 # the neutral grey of a pipe without a temperature; a known one's colour stands
 # in the drawing. No state opens the Process view; tests/card.mjs pins its drawing.
-no_plan  # stylesheet only; .pv-valve.flowing replaces .active-a/.active-b
-no_plan_expanded  # stylesheet only; .pv-valve.flowing replaces .active-a/.active-b
-plan_inline  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-plan_inline_sv  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-plan_short_window  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-custom_title_currency  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-hidden_series  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-score_open  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-expanded_plan  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-what_if_off  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-expanded_zoomed  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-draft_dirty_menu_open  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-draft_mid_drag  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-whatif_edited  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-whatif_weekly  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-override_active  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-shared_steps  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-shared_steps_hover  # buttons in their own row; tooltip value kept on one line with its unit; .pv-valve.flowing replaces .active-a/.active-b
-tooltip_hover  # buttons in their own row; tooltip value kept on one line with its unit; .pv-valve.flowing replaces .active-a/.active-b
-coarse_pointer  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-reduced_motion  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-setup_single_buffer  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-setup_two_tank  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-setup_coil  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-advisor_page  # buttons in their own row; the configured wood furnace row asks only for its sensor; .pv-valve.flowing replaces .active-a/.active-b
-savings_page  # stylesheet, and R12-SEAM-money-settlement: receipt.covers adds one sentence, solar-surplus kWh count at the export compensation; .pv-valve.flowing replaces .active-a/.active-b
-savings_empty  # stylesheet only; .pv-valve.flowing replaces .active-a/.active-b
-health_page  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-setup_not_published  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-advisor_empty  # buttons in their own row; same wood row, and the empty ranking text; .pv-valve.flowing replaces .active-a/.active-b
-layout_editing_dragged  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-layout_editing_tidy  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-picker_open_filtered  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-wood_alert  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-wood_lane  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-wood_whatif  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-away_toggle  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-away_return  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-away_status  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-boost_off  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-boost_running  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-boost_expiring  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-boost_no_dhw  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-boost_running_sv  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-history_panned  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-history_deep_panned  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-history_no_power  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-history_unavailable  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-history_pending  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
