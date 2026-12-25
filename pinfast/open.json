@@ -51,6 +51,7 @@
    "passed": [
     "tests/features_inputs.py",
     "tests/guard_pins.py",
+    "tests/manual_plan.py",
     "tests/solar_alignment.py"
    ],
    "crash": {},
@@ -82,7 +83,6 @@
     "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
-    "tests/manual_plan.py",
     "tests/plan_view.py",
     "tests/structure.py",
     "tests/typing_ruler.py",
@@ -94,6 +94,7 @@
    "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._maybe_run_fuse_advisor GUARD_OFF 3be52e81",
    "new": "if False:",
    "passed": [
+    "tests/features_inputs.py",
     "tests/guard_pins.py"
    ],
    "crash": {
@@ -121,7 +122,6 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
