@@ -3,3 +3,4 @@
 1798174705 CKPT harness checked out; part N=2 started detached snapshot 716999d1547d
 1798175010 CKPT part 2 of 0..5 running detached; waiting on done-p2 snapshot 1e0f360fa4dc
 1798175289 CKPT part 2 still running; waiting on done-p2 snapshot 544ab605c8b2
+1798175308 HB alive
