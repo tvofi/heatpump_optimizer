@@ -13405,6 +13405,69 @@
     "stage": "in-progress",
     "note": "overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): Coordinator 25 December: the group has verdicts and issues and had no row."
    }
+  },
+  {
+   "group": "R12-SIMPLIFY-P03",
+   "lane": "CORE",
+   "kind": "refactor",
+   "class": "production",
+   "severity": "medium",
+   "size": "S",
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "merged": {},
+   "classes": [],
+   "seam": "actuation",
+   "hot_files": [
+    "pump_arbiter.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "Hot-water run. Removal group P03 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: F-049, 053, 076 to 078 and 041; one flag for \"a charge runs\", one start rule. Patch: missing: the single flag; a6 arms/fall, latch, meanq. A user loses: nothing seen; 0.03 kWh where a charge crosses a step. Holds about 27 lines and 13 branches today, by the parts' counts. Waits for: F. On the live roster it also waits for R12-OWNER-POWER-SWITCH-ON-STOP, which is in batch F and has no row here. Revision 18: the seat starts on the published head of batch F, and the merge waits for the `after` edges. No stop date.",
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [
+    "R12-SEAM-actuation-lifecycle",
+    "R12-SEAM-actuation-release-F",
+    "R12-SEAM-inputs-freshness-F",
+    "R12-SEAM-config-flow-input",
+    "R12-NZONE-LEARNER",
+    "R12-SEAM-money-tariff-F",
+    "R12-MOVE-M3-DUPLICATION",
+    "R12-MOVE-M2-SOLVE-PIPELINE",
+    "R12-SEAM-actuation-feedback",
+    "R12-SEAM-structure-counters-F",
+    "R12-MOVE-M5-CARD-SPLIT",
+    "R12-OWNER-POWER-SWITCH-ON-STOP"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/duty_switch.py",
+    "custom_components/heatpump_optimizer/dhw_start.py",
+    "custom_components/heatpump_optimizer/cycle_draw.py",
+    "custom_components/heatpump_optimizer/pump_arbiter.py"
+   ],
+   "brief": "R12-SIMPLIFY-P03 (plan/r12 revision 18). Hot-water run. Removal group P03 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: F-049, 053, 076 to 078 and 041; one flag for \"a charge runs\", one start rule. Patch: missing: the single flag; a6 arms/fall, latch, meanq. A user loses: nothing seen; 0.03 kWh where a charge crosses a step. Holds about 27 lines and 13 branches today, by the parts' counts. Waits for: F. On the live roster it also waits for R12-OWNER-POWER-SWITCH-ON-STOP, which is in batch F and has no row here. Proof: a6 eff_charge.py and its m4 drop arm: at most 68 wrong flags of 476, and at most 10 without the later_both cells. Each of the two writers passes only one of these. The parts' files are at audit/r12-special-cases-a6 11ec408e461e. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request. Revision 18: the seat starts on the published head of batch F, and the merge waits for the `after` edges. No stop date.",
+   "source": "user",
+   "wave": 12,
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch fixer.md",
+    "pr": null,
+    "note": "plan r12 revision 16"
+   }
   }
  ]
 }
