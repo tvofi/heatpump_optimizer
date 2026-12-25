@@ -12,7 +12,7 @@ part b: PASS (at this head): entities rc=0 (cardbatch-2dd2457e-three cb8f718d64)
 part c: PASS (carried from eb4b1b79): features and env_drift, GitHub job 159932715372 (fast 3/4).
 part d: PASS (carried from eb4b1b79): GitHub jobs 159932715327 (fast 1/4), 159932715356 (fast 2/4), 159932715295 (fast 4/4).
 part e: PASS (carried from eb4b1b79): instrument self-tests, GitHub job 159932229198.
-part f: PASS (from a077656d): closure_derive rc=0 (all 40 recordings of GitHub job 159968141731 at a077656d ended exit 0); closure_check rc=0 (closure.py check --partial over those 40 recordings at this tree, the four missing inert_reads added).
+part f: PASS (from a077656d): closure_derive rc=0 (all 40 recordings of GitHub job 159968141731 at a077656d ended exit 0); closure_check rc=0 (closure.py check over those 40 recordings at this tree, the four missing inert_reads added).
 part g: PASS (carried from a077656d): card rc=0 (cardbatch-a077656d-short 54cbc71880); card_drift rc=0 (cardbatch-a077656d-short 54cbc71880); plan_view rc=0 (cardbatch-a077656d-short 54cbc71880); browser rc=0 (GitHub job 159968141706, this head).
 part h: PASS (carried from a077656d): arch_score rc=0 (cardbatch-a077656d-short 54cbc71880); arch_score_head rc=0 (cardbatch-a077656d-short 54cbc71880).
 part i: PASS (carried from eb4b1b79): instrument self-tests; parts e and i are one sweep, GitHub job 159932229198.
