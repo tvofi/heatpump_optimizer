@@ -736,7 +736,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "confirmed": _FLAG._replace(whole=_CONFIRMED),
         "counted_from": _AT0,
         # A running boost (resumed while younger than its bound) and the hold.
-        "cycle_started": _AT0, "cycle_peak": _R,
+        "cycle_started": _AT0, "cycle_peak": _R, "cycle_programme_off": _FLAG,
         "hold_minutes": _Z, "hold_last": _AT0,
         "top_climb": Domain("real", _POS), "overdue_periods": _COUNT,
     },

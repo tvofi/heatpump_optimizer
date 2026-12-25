@@ -20467,7 +20467,7 @@ def _legionella_run(flag, observations):
     before = c._legionella.last_cycle
     real_now = _dt_mod.now
     try:
-        for minutes, temp in observations:
+        for minutes, temp in [(m + k, t) for m, t in observations for k in range(10)]:
             _dt_mod.now = lambda m=minutes: base + timedelta(minutes=m)
             _asyncio.run(c._legionella.async_track(temp))
     finally:

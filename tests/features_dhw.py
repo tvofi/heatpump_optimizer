@@ -992,7 +992,7 @@ def _r12_restart(after_h):
     _dh_dt.freeze(_R12_T0)
     _asyncio.run(first.guard.async_load())
     first.start()
-    for minute in (10, 20):
+    for minute in range(10, 21):
         _dh_dt.freeze(_R12_T0 + timedelta(minutes=minute))
         first.tank = 59.8
         _asyncio.run(first.guard.async_sample())
@@ -2030,6 +2030,101 @@ _R12_PKG = _R12Path(_dh_leg_mod.__file__).parent
 _r12_table("R12: the piping notice is worded in every language", _r12_slab_words,
            *(((_R12_PKG / "strings.json",), True),),
            *(((_R12_PKG / "translations" / f"{lang}.json",), True) for lang in ("en", "sv", "de", "fi", "nb", "da")))
+
+
+# --- R12: a hold is made of readings that follow each other -------------------
+def _r12_free_rig(entry_id, hass=None):
+    rig = _R12Rig(entry_id, hass, {"dhw_free_disinfection_enabled": True})
+    rig.guard.counted_from = rig.guard.counted_from or _R12_T0 - timedelta(days=8)
+    return rig
+
+
+def _r12_hot(guard, *seconds):
+    """A 60 °C reading at each of ``seconds`` from T0."""
+    for second in seconds:
+        _dh_dt.freeze(_R12_T0 + timedelta(seconds=second))
+        _asyncio.run(guard.async_track(60.0))
+    return guard.last_cycle is not None, round(guard.hold_minutes, 2)
+
+
+_r12_table("R12: a gap of five minutes between readings is held, one second more starts the hold over",
+           lambda gap: _r12_hot(_r12_free_rig(f"r12_gap_{gap}").guard, *range(0, 361, 60), 360 + gap),
+           ((300,), (False, 11.0)), ((301,), (False, 0.0)), ((300 * 60,), (False, 0.0)))
+
+
+def _r12_minutely(last):
+    return _r12_hot(_r12_free_rig(f"r12_minutely_{last}").guard, *range(0, last * 60 + 1, 60))[0]
+
+
+_r12_table("R12: readings every minute credit after twenty", _r12_minutely, ((19,), False), ((20,), True))
+
+
+def _r12_stopped_for(stop_s):
+    """(after one reading, after twenty more minutes of them) once six held minutes met a stop of ``stop_s``."""
+    hass, name = FakeHass(), f"r12_stop_{stop_s}"
+    _r12_hot(_r12_free_rig(name, hass).guard, *range(0, 361, 60))
+    second = _r12_free_rig(name, hass)
+    _asyncio.run(second.guard.async_load())
+    back = 360 + stop_s
+    return _r12_hot(second.guard, back), _r12_hot(second.guard, *range(back + 60, back + 1201, 60))[0]
+
+
+_r12_table("R12: a stop keeps the held minutes only when it is as short as a gap between readings",
+           _r12_stopped_for,
+           ((120,), ((False, 8.0), True)),
+           *(((hours * 3600,), ((False, 0.0), True)) for hours in (1, 3, 72)))
+
+
+# --- R12: the pump's own programme ends itself -------------------------------
+def _r12_programme(control, seen_on=True, restart=False):
+    """(ON writes, held, duty) after the switch went off, then (notices, ON writes) of this cycle and the next."""
+    config = _DH_CFG if control else {_DH_ENTITY: _DH_SWITCH}
+    hass, name = FakeHass(), f"r12_prog_{control}_{seen_on}_{restart}"
+    rig = _R12Rig(name, hass, config)
+    service = rig.service
+
+    def observe():
+        _asyncio.run(rig.guard.async_observe(53.0, _DhReader(service)))
+
+    rig.guard.counted_from = _R12_T0 - timedelta(days=8)
+    rig.start(53.0)
+    if not control:
+        service.states[_DH_SWITCH] = "on"
+    if seen_on:
+        observe()
+    service.states[_DH_SWITCH] = "off"
+    observe()
+    if restart:
+        rig = _R12Rig(name, hass, config)
+        rig.service = service
+        rig.guard.disinfect = _dh_dis.DisinfectionSwitch(config, service, service.read_state)
+        rig.guard.disinfect.persist = rig.guard.async_save
+        _dh_dt.freeze(_R12_T0 + timedelta(minutes=1))
+        _asyncio.run(rig.guard.async_load())
+        observe()
+    for minute in (2, 3):
+        rig.at(minute / 60.0, 53.0)
+        observe()
+    held = (len(service.on_calls()), rig.guard.holding, rig.guard.cycle_duty)
+    rig.at(DHW_LEGIONELLA_BOOST_MAX_HOURS, 53.0)
+    said = sorted(i[2]["translation_key"] for i in getattr(rig.hass, "issues", [])
+                  if i[1].startswith("dhw_disinfection") or i[1] == "dhw_legionella_unreachable")
+    rig.at(DHW_LEGIONELLA_BOOST_MAX_HOURS + 1, 53.0)
+    ended = len(service.on_calls())
+    rig.at(24.0 * 8, 53.0, _DH_LEG)
+    return held, said, (ended, len(service.on_calls()) - ended)
+
+
+_R12_OFF = ["dhw_legionella_unreachable_programme_off"]
+_r12_table(
+    "R12: a programme seen on and then off by itself is not written on again in that cycle, and once in the next",
+    _r12_programme,
+    ((True,), ((1, True, "dhw"), _R12_OFF, (1, 1))),
+    ((False,), ((0, True, "dhw"), _R12_OFF, (0, 0))),
+    ((True, True, True), ((1, True, "dhw"), _R12_OFF, (1, 1))),
+)
+_r12_table("R12: a write the device never let read on keeps its one retry",
+           lambda: _r12_programme(True, seen_on=False)[0], ((), (2, True, "dhw")))
 
 
 sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))
