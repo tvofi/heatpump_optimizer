@@ -16,7 +16,7 @@ VERDICT: INCOMPLETE
 - warm-up MAIN run (synthetic-dhw-only, discarded): rc=0
 - run 1: D install-away: rc=0
 - run 2: MAIN install-away: rc=0
-- run 3: D synthetic-dhw-only: rc=NOT RUN
+- run 3: D synthetic-dhw-only: rc=0
 - run 4: MAIN synthetic-dhw-only: rc=NOT RUN
 
 ## Figures
@@ -25,7 +25,7 @@ VERDICT: INCOMPLETE
 |---|---|---|---|---|---|---|---|---|
 | run1 | install-away | D | 0 | 1142.2 | 0.4067 | 32.0116 | 87.7111 | none in record |
 | run2 | install-away | MAIN | 0 | 985.874 | 0.4204 | 32.6466 | 98.8703 | none in record |
-| run3 | synthetic-dhw-only | D | NOT RUN | | | | | |
+| run3 | synthetic-dhw-only | D | 0 | 2.7503 | 0.2654 | 35.3788 | 122.259 | none in record |
 | run4 | synthetic-dhw-only | MAIN | NOT RUN | | | | | |
 
 ## D/MAIN ratios, same fixture
