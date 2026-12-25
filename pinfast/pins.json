@@ -154,6 +154,11 @@
     "old": "    return out",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/zone_solver.py:thermostat_demand_kw CLAMP_DROP b692b75b": {
+    "killed_by": "tests/validate.py",
+    "old": "        total = total + max(0.0, need)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`total = total + (0.0)`) took tests/validate.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/zone_solver.py:zone_away_drops RETURN_DEL 63db5347": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return drops",
