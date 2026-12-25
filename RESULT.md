@@ -14,7 +14,7 @@ scope: each script run whole, one at a time, PYTHONPATH=tests/hastub, homeassist
 - tests/guard_pins.py: head rc=0, base rc=-, 12s
 - tests/env_drift.py --all: head rc=1, base rc=0, 306s
 - tests/structure.py: head rc=0, base rc=-, 88s
-- tests/class_ratchet.py: NOT RUN
+- tests/class_ratchet.py: head rc=0, base rc=-, 72s
 - tests/doc_claims.py: NOT RUN
 
 ## Red scripts at head: FAIL lines with the 3 lines after, and the last 40 lines
