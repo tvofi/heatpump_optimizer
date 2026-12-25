@@ -1,0 +1,140 @@
+cores 4 x86_64 head 3a502952b83f7215fb96ee33d5c8cb6eb4febf8e part 0 of 6 tool c9962d4ff56a7f8963b242a51b69284ec687eaad
+TRIAL CLEAN [{'plant': 'head', 'row': '837 valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, limit 55, winter_cold', 'variant': 0, 'by': 'head', 'over_the_pump_kwh': 1.2, 'found': 0, 'cpu': 56.1, 'number': 22.531, 'miss': 0.0, 'bill': 14.88, 'kwh': 24.0, 'water': 0.0, 'cold': 0.0, 'hot': 0.0, 'starts': 1, 'ends': {'room': 21.53, 'slab': 26.81, 'upper': 21.54, 'lower': 21.51, 'store': 34.9}, 'apart': 0.0}]
+trial done, 62 s
+again: 265 s
+nolimit: 274 s
+bits: 332 s
+cold houses: 1341 s
+lives: 5757 s
+lives: 64 of 64, cycle completed in 0, errors 0 [], missing 0 []
+cold: 10 of 10, cycle completed in 1, errors 0 [], missing 0 []
+again: 116 of 116 plans, errors 0 []
+nolimit: 12 of 12 plans, errors 0 []
+bits: 36 of 36 plans, errors 0 []
+ORDINARY ROWS THAT DIFFER from main as solved on its own machine: 0
+again solves 116 116 differ on one machine 0
+nolimit solves 12 12 differ on one machine 0
+bits solves 36 36 differ on one machine 0
+SAME
+MISSED BY BOTH counts as equal, no miss of the head's:
+8
+   smart valve, one zone, combi 500 L, limit 55, -15 C all day, price night, from 45 C at 06:00
+   smart valve, one zone, combi 300 L, limit 55, -15 C all day, price night, from 45 C at 06:00
+   smart valve, one zone, combi 300 L, limit 55, -15 C all day, price winter_typical, from 45 C at 06:00
+   smart valve, one zone, combi 500 L, limit 55, -8 C all day, price night, from 45 C at 06:00
+   smart valve, one zone, combi 300 L, limit 55, -8 C all day, price winter_typical, from 45 C at 06:00
+   smart valve, one zone, combi 500 L, limit 55, -4 C all day, price winter_typical, from 45 C at 06:00
+   smart valve, one zone, combi 500 L, limit 55, -15 C all day, price wave, from 45 C at 06:00
+   smart valve, one zone, combi 500 L, limit 55, -8 C all day, price wave, from 45 C at 06:00
+HOUSES 10 of 10 given; {'MISSED BY THE HEAD ALONE': 1, 'FAILS ON THE HEAD ALONE': 0, 'THE HEAD MISSES IN MORE PRICES THAN MAIN': 0, 'LATER ON THE HEAD BY MORE THAN 2 H': 0, 'MISSED BY BOTH': 8, 'MISSED BY MAIN ALONE': 0, 'FAILS ON BOTH OR MAIN': 0, 'met on both': 1}
+
+MISSED BY THE HEAD ALONE: 1
+   smart valve, one zone, combi 300 L, limit 55, -4 C all day, price night, from 45 C at 06:00
+      main: held at 167.5 h, top 62.96, 36.13 kWh in 7.5 h, 0.4 kWh more asked than the pump has
+      head: held at None h, top 55.0, 104.17 kWh in 32.0 h, 1.61 kWh more asked than the pump has
+
+FAILS ON THE HEAD ALONE: 0
+
+THE HEAD MISSES IN MORE PRICES THAN MAIN: 0
+
+LATER ON THE HEAD BY MORE THAN 2 H: 0
+
+MISSED BY BOTH: 8
+   smart valve, one zone, combi 500 L, limit 55, -15 C all day, price night, from 45 C at 06:00
+      main: held at None h, top 45.0, 172.8 kWh in 32.0 h, 0.0 kWh more asked than the pump has
+      head: held at None h, top 45.0, 172.89 kWh in 32.0 h, 0.0 kWh more asked than the pump has
+   smart valve, one zone, combi 300 L, limit 55, -15 C all day, price night, from 45 C at 06:00
+      main: held at None h, top 45.0, 172.8 kWh in 32.0 h, 0.0 kWh more asked than the pump has
+      head: held at None h, top 45.0, 172.8 kWh in 32.0 h, 0.0 kWh more asked than the pump has
+   smart valve, one zone, combi 300 L, limit 55, -15 C all day, price winter_typical, from 45 C at 06:00
+      main: held at None h, top 45.0, 167.43 kWh in 32.0 h, 0.0 kWh more asked than the pump has
+      head: held at None h, top 45.0, 165.72 kWh in 32.0 h, 0.0 kWh more asked than the pump has
+   smart valve, one zone, combi 500 L, limit 55, -8 C all day, price night, from 45 C at 06:00
+      main: held at None h, top 60.69, 152.94 kWh in 32.0 h, 1.65 kWh more asked than the pump has
+      head: held at None h, top 58.76, 141.27 kWh in 32.0 h, 3.16 kWh more asked than the pump has
+   smart valve, one zone, combi 300 L, limit 55, -8 C all day, price winter_typical, from 45 C at 06:00
+      main: held at None h, top 57.35, 147.91 kWh in 32.0 h, 0.58 kWh more asked than the pump has
+      head: held at None h, top 59.55, 132.86 kWh in 32.0 h, 0.13 kWh more asked than the pump has
+   smart valve, one zone, combi 500 L, limit 55, -4 C all day, price winter_typical, from 45 C at 06:00
+      main: held at None h, top 58.11, 144.52 kWh in 32.0 h, 0.0 kWh more asked than the pump has
+      head: held at None h, top 55.0, 104.19 kWh in 32.0 h, 0.0 kWh more asked than the pump has
+   smart valve, one zone, combi 500 L, limit 55, -15 C all day, price wave, from 45 C at 06:00
+      main: held at None h, top 45.0, 163.69 kWh in 32.0 h, 1.89 kWh more asked than the pump has
+      head: held at None h, top 45.0, 166.07 kWh in 32.0 h, 0.0 kWh more asked than the pump has
+   smart valve, one zone, combi 500 L, limit 55, -8 C all day, price wave, from 45 C at 06:00
+      main: held at None h, top 57.57, 143.68 kWh in 32.0 h, 0.56 kWh more asked than the pump has
+      head: held at None h, top 56.36, 132.88 kWh in 32.0 h, 0.08 kWh more asked than the pump has
+
+MISSED BY MAIN ALONE: 0
+
+FAILS ON BOTH OR MAIN: 0
+
+LIVES WITH NO LINE, their process died: 0
+EXIT 2
+165 no_valve/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, limit 50, winter_mild
+   on head's plant: better, AND HOT WATER SHORTER ON THE HEAD: number main 110.61..115.90, head 73.18..74.86; main | head: bill 99.28..104.57 | 61.85..63.53, miss 0.00..0.00 | 129647.08..129647.09, kwh 111.30..119.00 | 70.50..72.80, water 0.00..0.00 | 11.18..11.18, cold 0.00..0.00 | 0.00..0.00, hot 0.00..0.00 | 0.00..0.00, starts 19.00..22.00 | 19.00..22.00, over_the_pump_kwh 0.03..0.99 | 0.00..0.00, apart 0.00..0.00 | 0.00..0.00; cycle held 0 | 0 of 4; store at the end 57.11 | 50.0
+165 no_valve/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, limit 50, winter_mild
+   on main's plant: better, AND HOT WATER SHORTER ON THE HEAD: number main 110.61..115.90, head 73.18..74.86; main | head: bill 99.28..104.57 | 61.85..63.53, miss 0.00..0.00 | 129647.08..129647.09, kwh 111.30..119.00 | 70.50..72.80, water 0.00..0.00 | 11.18..11.18, cold 0.00..0.00 | 0.00..0.00, hot 0.00..0.00 | 0.00..0.00, starts 19.00..22.00 | 19.00..22.00, over_the_pump_kwh 0.03..0.99 | 0.00..0.00, apart 0.00..0.00 | 0.00..0.00; cycle held 0 | 0 of 4; store at the end 57.11 | 50.0
+189 no_valve/zones=True/wood=False/dhw=combi custom/buffer=large/valve=True, limit 50, winter_mild
+   on head's plant: better, AND HOT WATER SHORTER ON THE HEAD: number main 160.91..169.65, head 106.45..106.45; main | head: bill 148.45..157.19 | 93.98..93.98, miss 0.00..0.00 | 127411.80..127411.80, kwh 112.60..120.60 | 72.50..72.50, water 0.00..0.00 | 11.18..11.18, cold 0.00..0.00 | 0.00..0.00, hot 0.00..0.00 | 0.00..0.00, starts 18.00..19.00 | 17.00..17.00, over_the_pump_kwh 0.00..0.00 | 0.00..0.00, apart 0.00..0.00 | 0.00..0.00; cycle held 0 | 0 of 4; store at the end 57.11 | 50.0
+189 no_valve/zones=True/wood=False/dhw=combi custom/buffer=large/valve=True, limit 50, winter_mild
+   on main's plant: better, AND HOT WATER SHORTER ON THE HEAD: number main 160.91..169.65, head 106.45..106.45; main | head: bill 148.45..157.19 | 93.98..93.98, miss 0.00..0.00 | 127411.80..127411.80, kwh 112.60..120.60 | 72.50..72.50, water 0.00..0.00 | 11.18..11.18, cold 0.00..0.00 | 0.00..0.00, hot 0.00..0.00 | 0.00..0.00, starts 18.00..19.00 | 17.00..17.00, over_the_pump_kwh 0.00..0.00 | 0.00..0.00, apart 0.00..0.00 | 0.00..0.00; cycle held 0 | 0 of 4; store at the end 57.11 | 50.0
+277 single_tank_valve/zones=False/wood=False/dhw=combi internal_coil/buffer=large/valve=True, limit 50, winter_cold
+   on head's plant: better, AND HOT WATER SHORTER ON THE HEAD: number main 211.22..211.49, head 191.51..191.66; main | head: bill 199.95..200.23 | 180.46..180.64, miss 975459.46..975882.58 | 1067758.81..1089971.66, kwh 152.70..153.20 | 142.10..142.70, water 63.34..63.37 | 69.33..70.78, cold 0.00..0.00 | 0.00..0.00, hot 0.00..0.00 | 0.00..0.00, starts 1.00..2.00 | 1.00..2.00, over_the_pump_kwh 0.06..1.73 | 0.42..1.11, apart 0.00..0.00 | 0.00..0.00; cycle held 0 | 0 of 4; store at the end 39.48 | 39.67
+277 single_tank_valve/zones=False/wood=False/dhw=combi internal_coil/buffer=large/valve=True, limit 50, winter_cold
+   on main's plant: better, AND HOT WATER SHORTER ON THE HEAD: number main 211.22..211.49, head 191.51..191.66; main | head: bill 199.95..200.23 | 180.46..180.64, miss 975459.46..975882.58 | 1067758.81..1089971.66, kwh 152.70..153.20 | 142.10..142.70, water 63.34..63.37 | 69.33..70.78, cold 0.00..0.00 | 0.00..0.00, hot 0.00..0.00 | 0.00..0.00, starts 1.00..2.00 | 1.00..2.00, over_the_pump_kwh 0.06..1.73 | 0.42..1.11, apart 0.00..0.00 | 0.00..0.00; cycle held 0 | 0 of 4; store at the end 39.48 | 39.67
+301 single_tank_valve/zones=False/wood=False/dhw=combi custom/buffer=large/valve=True, limit 50, winter_cold
+   on head's plant: better, AND HOT WATER SHORTER ON THE HEAD: number main 256.85..257.95, head 242.45..242.97; main | head: bill 238.07..239.15 | 223.73..224.22, miss 799453.87..800207.70 | 870136.97..873564.33, kwh 148.40..149.20 | 140.70..141.00, water 66.62..66.68 | 72.51..72.80, cold 0.00..0.00 | 0.00..0.00, hot 0.00..0.00 | 0.00..0.00, starts 2.00..2.00 | 2.00..2.00, over_the_pump_kwh 0.00..0.68 | 0.00..0.67, apart 0.00..0.00 | 0.00..0.00; cycle held 0 | 0 of 4; store at the end 39.17 | 39.09
+301 single_tank_valve/zones=False/wood=False/dhw=combi custom/buffer=large/valve=True, limit 50, winter_cold
+   on main's plant: better, AND HOT WATER SHORTER ON THE HEAD: number main 256.85..257.95, head 242.45..242.97; main | head: bill 238.07..239.15 | 223.73..224.22, miss 799453.87..800207.70 | 870136.97..873564.33, kwh 148.40..149.20 | 140.70..141.00, water 66.62..66.68 | 72.51..72.80, cold 0.00..0.00 | 0.00..0.00, hot 0.00..0.00 | 0.00..0.00, starts 2.00..2.00 | 2.00..2.00, over_the_pump_kwh 0.00..0.68 | 0.00..0.67, apart 0.00..0.00 | 0.00..0.00; cycle held 0 | 0 of 4; store at the end 39.17 | 39.09
+389 single_tank_valve/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, limit 50, winter_mild
+   on head's plant: better, AND HOT WATER SHORTER ON THE HEAD: number main 160.91..169.65, head 106.45..106.45; main | head: bill 148.45..157.19 | 93.98..93.98, miss 0.00..0.00 | 127411.80..127411.80, kwh 112.60..120.60 | 72.50..72.50, water 0.00..0.00 | 11.18..11.18, cold 0.00..0.00 | 0.00..0.00, hot 0.00..0.00 | 0.00..0.00, starts 18.00..19.00 | 17.00..17.00, over_the_pump_kwh 0.00..0.00 | 0.00..0.00, apart 0.00..0.00 | 0.00..0.00; cycle held 0 | 0 of 4; store at the end 57.11 | 50.0
+389 single_tank_valve/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, limit 50, winter_mild
+   on main's plant: better, AND HOT WATER SHORTER ON THE HEAD: number main 160.91..169.65, head 106.45..106.45; main | head: bill 148.45..157.19 | 93.98..93.98, miss 0.00..0.00 | 127411.80..127411.80, kwh 112.60..120.60 | 72.50..72.50, water 0.00..0.00 | 11.18..11.18, cold 0.00..0.00 | 0.00..0.00, hot 0.00..0.00 | 0.00..0.00, starts 18.00..19.00 | 17.00..17.00, over_the_pump_kwh 0.00..0.00 | 0.00..0.00, apart 0.00..0.00 | 0.00..0.00; cycle held 0 | 0 of 4; store at the end 57.11 | 50.0
+413 single_tank_valve/zones=True/wood=False/dhw=combi custom/buffer=large/valve=True, limit 50, winter_mild
+   on head's plant: better, AND HOT WATER SHORTER ON THE HEAD: number main 110.61..115.90, head 73.18..74.86; main | head: bill 99.28..104.57 | 61.85..63.53, miss 0.00..0.00 | 129647.08..129647.09, kwh 111.30..119.00 | 70.50..72.80, water 0.00..0.00 | 11.18..11.18, cold 0.00..0.00 | 0.00..0.00, hot 0.00..0.00 | 0.00..0.00, starts 19.00..22.00 | 19.00..22.00, over_the_pump_kwh 0.03..0.99 | 0.00..0.00, apart 0.00..0.00 | 0.00..0.00; cycle held 0 | 0 of 4; store at the end 57.11 | 50.0
+413 single_tank_valve/zones=True/wood=False/dhw=combi custom/buffer=large/valve=True, limit 50, winter_mild
+   on main's plant: better, AND HOT WATER SHORTER ON THE HEAD: number main 110.61..115.90, head 73.18..74.86; main | head: bill 99.28..104.57 | 61.85..63.53, miss 0.00..0.00 | 129647.08..129647.09, kwh 111.30..119.00 | 70.50..72.80, water 0.00..0.00 | 11.18..11.18, cold 0.00..0.00 | 0.00..0.00, hot 0.00..0.00 | 0.00..0.00, starts 19.00..22.00 | 19.00..22.00, over_the_pump_kwh 0.03..0.99 | 0.00..0.00, apart 0.00..0.00 | 0.00..0.00; cycle held 0 | 0 of 4; store at the end 57.11 | 50.0
+501 two_tank_4way/zones=False/wood=False/dhw=combi internal_coil/buffer=large/valve=True, limit 50, winter_cold
+   on head's plant: better, AND HOT WATER SHORTER ON THE HEAD: number main 256.85..257.95, head 242.45..242.97; main | head: bill 238.07..239.15 | 223.73..224.22, miss 799453.87..800207.70 | 870136.97..873564.33, kwh 148.40..149.20 | 140.70..141.00, water 66.62..66.68 | 72.51..72.80, cold 0.00..0.00 | 0.00..0.00, hot 0.00..0.00 | 0.00..0.00, starts 2.00..2.00 | 2.00..2.00, over_the_pump_kwh 0.00..0.68 | 0.00..0.67, apart 0.00..0.00 | 0.00..0.00; cycle held 0 | 0 of 4; store at the end 39.17 | 39.09
+501 two_tank_4way/zones=False/wood=False/dhw=combi internal_coil/buffer=large/valve=True, limit 50, winter_cold
+   on main's plant: better, AND HOT WATER SHORTER ON THE HEAD: number main 256.85..257.95, head 242.45..242.97; main | head: bill 238.07..239.15 | 223.73..224.22, miss 799453.87..800207.70 | 870136.97..873564.33, kwh 148.40..149.20 | 140.70..141.00, water 66.62..66.68 | 72.51..72.80, cold 0.00..0.00 | 0.00..0.00, hot 0.00..0.00 | 0.00..0.00, starts 2.00..2.00 | 2.00..2.00, over_the_pump_kwh 0.00..0.68 | 0.00..0.67, apart 0.00..0.00 | 0.00..0.00; cycle held 0 | 0 of 4; store at the end 39.17 | 39.09
+525 two_tank_4way/zones=False/wood=False/dhw=combi custom/buffer=large/valve=True, limit 50, winter_cold
+   on head's plant: better, AND HOT WATER SHORTER ON THE HEAD: number main 211.22..211.49, head 191.51..191.66; main | head: bill 199.95..200.23 | 180.46..180.64, miss 975459.46..975882.58 | 1067758.81..1089971.66, kwh 152.70..153.20 | 142.10..142.70, water 63.34..63.37 | 69.33..70.78, cold 0.00..0.00 | 0.00..0.00, hot 0.00..0.00 | 0.00..0.00, starts 1.00..2.00 | 1.00..2.00, over_the_pump_kwh 0.06..1.73 | 0.42..1.11, apart 0.00..0.00 | 0.00..0.00; cycle held 0 | 0 of 4; store at the end 39.48 | 39.67
+525 two_tank_4way/zones=False/wood=False/dhw=combi custom/buffer=large/valve=True, limit 50, winter_cold
+   on main's plant: better, AND HOT WATER SHORTER ON THE HEAD: number main 211.22..211.49, head 191.51..191.66; main | head: bill 199.95..200.23 | 180.46..180.64, miss 975459.46..975882.58 | 1067758.81..1089971.66, kwh 152.70..153.20 | 142.10..142.70, water 63.34..63.37 | 69.33..70.78, cold 0.00..0.00 | 0.00..0.00, hot 0.00..0.00 | 0.00..0.00, starts 1.00..2.00 | 1.00..2.00, over_the_pump_kwh 0.06..1.73 | 0.42..1.11, apart 0.00..0.00 | 0.00..0.00; cycle held 0 | 0 of 4; store at the end 39.48 | 39.67
+53 no_valve/zones=False/wood=False/dhw=combi internal_coil/buffer=large/valve=True, limit 50, winter_cold
+   on head's plant: better, AND HOT WATER SHORTER ON THE HEAD: number main 256.85..257.95, head 242.45..242.97; main | head: bill 238.07..239.15 | 223.73..224.22, miss 799453.87..800207.70 | 870136.97..873564.33, kwh 148.40..149.20 | 140.70..141.00, water 66.62..66.68 | 72.51..72.80, cold 0.00..0.00 | 0.00..0.00, hot 0.00..0.00 | 0.00..0.00, starts 2.00..2.00 | 2.00..2.00, over_the_pump_kwh 0.00..0.68 | 0.00..0.67, apart 0.00..0.00 | 0.00..0.00; cycle held 0 | 0 of 4; store at the end 39.17 | 39.09
+53 no_valve/zones=False/wood=False/dhw=combi internal_coil/buffer=large/valve=True, limit 50, winter_cold
+   on main's plant: better, AND HOT WATER SHORTER ON THE HEAD: number main 256.85..257.95, head 242.45..242.97; main | head: bill 238.07..239.15 | 223.73..224.22, miss 799453.87..800207.70 | 870136.97..873564.33, kwh 148.40..149.20 | 140.70..141.00, water 66.62..66.68 | 72.51..72.80, cold 0.00..0.00 | 0.00..0.00, hot 0.00..0.00 | 0.00..0.00, starts 2.00..2.00 | 2.00..2.00, over_the_pump_kwh 0.00..0.68 | 0.00..0.67, apart 0.00..0.00 | 0.00..0.00; cycle held 0 | 0 of 4; store at the end 39.17 | 39.09
+613 two_tank_4way/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, limit 50, winter_mild
+   on head's plant: better, AND HOT WATER SHORTER ON THE HEAD: number main 110.61..115.90, head 73.18..74.86; main | head: bill 99.28..104.57 | 61.85..63.53, miss 0.00..0.00 | 129647.08..129647.09, kwh 111.30..119.00 | 70.50..72.80, water 0.00..0.00 | 11.18..11.18, cold 0.00..0.00 | 0.00..0.00, hot 0.00..0.00 | 0.00..0.00, starts 19.00..22.00 | 19.00..22.00, over_the_pump_kwh 0.03..0.99 | 0.00..0.00, apart 0.00..0.00 | 0.00..0.00; cycle held 0 | 0 of 4; store at the end 57.11 | 50.0
+613 two_tank_4way/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, limit 50, winter_mild
+   on main's plant: better, AND HOT WATER SHORTER ON THE HEAD: number main 110.61..115.90, head 73.18..74.86; main | head: bill 99.28..104.57 | 61.85..63.53, miss 0.00..0.00 | 129647.08..129647.09, kwh 111.30..119.00 | 70.50..72.80, water 0.00..0.00 | 11.18..11.18, cold 0.00..0.00 | 0.00..0.00, hot 0.00..0.00 | 0.00..0.00, starts 19.00..22.00 | 19.00..22.00, over_the_pump_kwh 0.03..0.99 | 0.00..0.00, apart 0.00..0.00 | 0.00..0.00; cycle held 0 | 0 of 4; store at the end 57.11 | 50.0
+637 two_tank_4way/zones=True/wood=False/dhw=combi custom/buffer=large/valve=True, limit 50, winter_mild
+   on head's plant: better, AND HOT WATER SHORTER ON THE HEAD: number main 160.91..169.65, head 106.45..106.45; main | head: bill 148.45..157.19 | 93.98..93.98, miss 0.00..0.00 | 127411.80..127411.80, kwh 112.60..120.60 | 72.50..72.50, water 0.00..0.00 | 11.18..11.18, cold 0.00..0.00 | 0.00..0.00, hot 0.00..0.00 | 0.00..0.00, starts 18.00..19.00 | 17.00..17.00, over_the_pump_kwh 0.00..0.00 | 0.00..0.00, apart 0.00..0.00 | 0.00..0.00; cycle held 0 | 0 of 4; store at the end 57.11 | 50.0
+637 two_tank_4way/zones=True/wood=False/dhw=combi custom/buffer=large/valve=True, limit 50, winter_mild
+   on main's plant: better, AND HOT WATER SHORTER ON THE HEAD: number main 160.91..169.65, head 106.45..106.45; main | head: bill 148.45..157.19 | 93.98..93.98, miss 0.00..0.00 | 127411.80..127411.80, kwh 112.60..120.60 | 72.50..72.50, water 0.00..0.00 | 11.18..11.18, cold 0.00..0.00 | 0.00..0.00, hot 0.00..0.00 | 0.00..0.00, starts 18.00..19.00 | 17.00..17.00, over_the_pump_kwh 0.00..0.00 | 0.00..0.00, apart 0.00..0.00 | 0.00..0.00; cycle held 0 | 0 of 4; store at the end 57.11 | 50.0
+725 valve_upper_direct_slab/zones=False/wood=False/dhw=combi internal_coil/buffer=large/valve=True, limit 50, winter_cold
+   on head's plant: better, AND HOT WATER SHORTER ON THE HEAD: number main 211.22..211.49, head 191.51..191.66; main | head: bill 199.95..200.23 | 180.46..180.64, miss 975459.46..975882.58 | 1067758.81..1089971.66, kwh 152.70..153.20 | 142.10..142.70, water 63.34..63.37 | 69.33..70.78, cold 0.00..0.00 | 0.00..0.00, hot 0.00..0.00 | 0.00..0.00, starts 1.00..2.00 | 1.00..2.00, over_the_pump_kwh 0.06..1.73 | 0.42..1.11, apart 0.00..0.00 | 0.00..0.00; cycle held 0 | 0 of 4; store at the end 39.48 | 39.67
+725 valve_upper_direct_slab/zones=False/wood=False/dhw=combi internal_coil/buffer=large/valve=True, limit 50, winter_cold
+   on main's plant: better, AND HOT WATER SHORTER ON THE HEAD: number main 211.22..211.49, head 191.51..191.66; main | head: bill 199.95..200.23 | 180.46..180.64, miss 975459.46..975882.58 | 1067758.81..1089971.66, kwh 152.70..153.20 | 142.10..142.70, water 63.34..63.37 | 69.33..70.78, cold 0.00..0.00 | 0.00..0.00, hot 0.00..0.00 | 0.00..0.00, starts 1.00..2.00 | 1.00..2.00, over_the_pump_kwh 0.06..1.73 | 0.42..1.11, apart 0.00..0.00 | 0.00..0.00; cycle held 0 | 0 of 4; store at the end 39.48 | 39.67
+749 valve_upper_direct_slab/zones=False/wood=False/dhw=combi custom/buffer=large/valve=True, limit 50, winter_cold
+   on head's plant: better, AND HOT WATER SHORTER ON THE HEAD: number main 256.85..257.95, head 242.45..242.97; main | head: bill 238.07..239.15 | 223.73..224.22, miss 799453.87..800207.70 | 870136.97..873564.33, kwh 148.40..149.20 | 140.70..141.00, water 66.62..66.68 | 72.51..72.80, cold 0.00..0.00 | 0.00..0.00, hot 0.00..0.00 | 0.00..0.00, starts 2.00..2.00 | 2.00..2.00, over_the_pump_kwh 0.00..0.68 | 0.00..0.67, apart 0.00..0.00 | 0.00..0.00; cycle held 0 | 0 of 4; store at the end 39.17 | 39.09
+749 valve_upper_direct_slab/zones=False/wood=False/dhw=combi custom/buffer=large/valve=True, limit 50, winter_cold
+   on main's plant: better, AND HOT WATER SHORTER ON THE HEAD: number main 256.85..257.95, head 242.45..242.97; main | head: bill 238.07..239.15 | 223.73..224.22, miss 799453.87..800207.70 | 870136.97..873564.33, kwh 148.40..149.20 | 140.70..141.00, water 66.62..66.68 | 72.51..72.80, cold 0.00..0.00 | 0.00..0.00, hot 0.00..0.00 | 0.00..0.00, starts 2.00..2.00 | 2.00..2.00, over_the_pump_kwh 0.00..0.68 | 0.00..0.67, apart 0.00..0.00 | 0.00..0.00; cycle held 0 | 0 of 4; store at the end 39.17 | 39.09
+77 no_valve/zones=False/wood=False/dhw=combi custom/buffer=large/valve=True, limit 50, winter_cold
+   on head's plant: better, AND HOT WATER SHORTER ON THE HEAD: number main 211.22..211.49, head 191.51..191.66; main | head: bill 199.95..200.23 | 180.46..180.64, miss 975459.46..975882.58 | 1067758.81..1089971.66, kwh 152.70..153.20 | 142.10..142.70, water 63.34..63.37 | 69.33..70.78, cold 0.00..0.00 | 0.00..0.00, hot 0.00..0.00 | 0.00..0.00, starts 1.00..2.00 | 1.00..2.00, over_the_pump_kwh 0.06..1.73 | 0.42..1.11, apart 0.00..0.00 | 0.00..0.00; cycle held 0 | 0 of 4; store at the end 39.48 | 39.67
+77 no_valve/zones=False/wood=False/dhw=combi custom/buffer=large/valve=True, limit 50, winter_cold
+   on main's plant: better, AND HOT WATER SHORTER ON THE HEAD: number main 211.22..211.49, head 191.51..191.66; main | head: bill 199.95..200.23 | 180.46..180.64, miss 975459.46..975882.58 | 1067758.81..1089971.66, kwh 152.70..153.20 | 142.10..142.70, water 63.34..63.37 | 69.33..70.78, cold 0.00..0.00 | 0.00..0.00, hot 0.00..0.00 | 0.00..0.00, starts 1.00..2.00 | 1.00..2.00, over_the_pump_kwh 0.06..1.73 | 0.42..1.11, apart 0.00..0.00 | 0.00..0.00; cycle held 0 | 0 of 4; store at the end 39.48 | 39.67
+837 valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, limit 55, winter_cold
+   on head's plant: within the noise: number main 5225.70..5226.58, head 5050.18..5226.57; main | head: bill 207.14..207.14 | 206.77..207.14, miss 2421765.50..2421819.72 | 2421766.39..2434744.01, kwh 159.60..159.60 | 159.00..159.60, water 157.26..157.26 | 157.26..158.10, cold 0.00..0.00 | 0.00..0.00, hot 36.91..36.92 | 36.02..36.92, starts 1.00..1.00 | 1.00..1.00, over_the_pump_kwh 0.96..1.20 | 1.20..1.20, apart 0.00..0.00 | 0.00..0.00; cycle held 0 | 0 of 4; store at the end 36.65 | 36.6
+837 valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, limit 55, winter_cold
+   on main's plant: within the noise: number main 5225.70..5226.58, head 5050.18..5226.57; main | head: bill 207.14..207.14 | 206.77..207.14, miss 2421765.50..2421819.72 | 2421766.39..2434744.01, kwh 159.60..159.60 | 159.00..159.60, water 157.26..157.26 | 157.26..158.10, cold 0.00..0.00 | 0.00..0.00, hot 36.91..36.92 | 36.02..36.92, starts 1.00..1.00 | 1.00..1.00, over_the_pump_kwh 0.96..1.20 | 1.20..1.20, apart 0.00..0.00 | 0.00..0.00; cycle held 0 | 0 of 4; store at the end 36.65 | 36.6
+853 valve_upper_direct_slab/zones=True/wood=False/dhw=combi external_station/buffer=large/valve=True, limit 50, winter_mild
+   on head's plant: WORSE: number main 47410.90..48403.09, head 48699.59..50023.48; main | head: bill 189.04..189.83 | 190.87..192.12, miss 507988.61..518958.87 | 506415.97..516922.18, kwh 144.10..145.00 | 145.30..146.60, water 44.56..45.52 | 44.42..45.34, cold 0.00..0.00 | 0.00..0.00, hot 131.06..133.10 | 132.83..135.18, starts 1.00..2.00 | 1.00..2.00, over_the_pump_kwh 0.00..0.57 | 0.00..0.47, apart 0.00..0.00 | 0.00..0.00; cycle held 0 | 0 of 4; store at the end 50.0 | 50.0
+853 valve_upper_direct_slab/zones=True/wood=False/dhw=combi external_station/buffer=large/valve=True, limit 50, winter_mild
+   on main's plant: WORSE: number main 47410.90..48403.09, head 48699.59..50023.48; main | head: bill 189.04..189.83 | 190.87..192.12, miss 507988.61..518958.87 | 506415.97..516922.18, kwh 144.10..145.00 | 145.30..146.60, water 44.56..45.52 | 44.42..45.34, cold 0.00..0.00 | 0.00..0.00, hot 131.06..133.10 | 132.83..135.18, starts 1.00..2.00 | 1.00..2.00, over_the_pump_kwh 0.00..0.57 | 0.00..0.47, apart 0.00..0.00 | 0.00..0.00; cycle held 0 | 0 of 4; store at the end 50.0 | 50.0
+HOUSES WITH NO LIFE AT ALL: 0 [] | the bill leaves fuel out, the number has it
+compared: bits 0, cold 2, lives 2, 5850 s
+COMPLETE

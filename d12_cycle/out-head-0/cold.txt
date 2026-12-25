@@ -1,0 +1,55 @@
+MISSED BY BOTH counts as equal, no miss of the head's:
+8
+   smart valve, one zone, combi 500 L, limit 55, -15 C all day, price night, from 45 C at 06:00
+   smart valve, one zone, combi 300 L, limit 55, -15 C all day, price night, from 45 C at 06:00
+   smart valve, one zone, combi 300 L, limit 55, -15 C all day, price winter_typical, from 45 C at 06:00
+   smart valve, one zone, combi 500 L, limit 55, -8 C all day, price night, from 45 C at 06:00
+   smart valve, one zone, combi 300 L, limit 55, -8 C all day, price winter_typical, from 45 C at 06:00
+   smart valve, one zone, combi 500 L, limit 55, -4 C all day, price winter_typical, from 45 C at 06:00
+   smart valve, one zone, combi 500 L, limit 55, -15 C all day, price wave, from 45 C at 06:00
+   smart valve, one zone, combi 500 L, limit 55, -8 C all day, price wave, from 45 C at 06:00
+HOUSES 10 of 10 given; {'MISSED BY THE HEAD ALONE': 1, 'FAILS ON THE HEAD ALONE': 0, 'THE HEAD MISSES IN MORE PRICES THAN MAIN': 0, 'LATER ON THE HEAD BY MORE THAN 2 H': 0, 'MISSED BY BOTH': 8, 'MISSED BY MAIN ALONE': 0, 'FAILS ON BOTH OR MAIN': 0, 'met on both': 1}
+
+MISSED BY THE HEAD ALONE: 1
+   smart valve, one zone, combi 300 L, limit 55, -4 C all day, price night, from 45 C at 06:00
+      main: held at 167.5 h, top 62.96, 36.13 kWh in 7.5 h, 0.4 kWh more asked than the pump has
+      head: held at None h, top 55.0, 104.17 kWh in 32.0 h, 1.61 kWh more asked than the pump has
+
+FAILS ON THE HEAD ALONE: 0
+
+THE HEAD MISSES IN MORE PRICES THAN MAIN: 0
+
+LATER ON THE HEAD BY MORE THAN 2 H: 0
+
+MISSED BY BOTH: 8
+   smart valve, one zone, combi 500 L, limit 55, -15 C all day, price night, from 45 C at 06:00
+      main: held at None h, top 45.0, 172.8 kWh in 32.0 h, 0.0 kWh more asked than the pump has
+      head: held at None h, top 45.0, 172.89 kWh in 32.0 h, 0.0 kWh more asked than the pump has
+   smart valve, one zone, combi 300 L, limit 55, -15 C all day, price night, from 45 C at 06:00
+      main: held at None h, top 45.0, 172.8 kWh in 32.0 h, 0.0 kWh more asked than the pump has
+      head: held at None h, top 45.0, 172.8 kWh in 32.0 h, 0.0 kWh more asked than the pump has
+   smart valve, one zone, combi 300 L, limit 55, -15 C all day, price winter_typical, from 45 C at 06:00
+      main: held at None h, top 45.0, 167.43 kWh in 32.0 h, 0.0 kWh more asked than the pump has
+      head: held at None h, top 45.0, 165.72 kWh in 32.0 h, 0.0 kWh more asked than the pump has
+   smart valve, one zone, combi 500 L, limit 55, -8 C all day, price night, from 45 C at 06:00
+      main: held at None h, top 60.69, 152.94 kWh in 32.0 h, 1.65 kWh more asked than the pump has
+      head: held at None h, top 58.76, 141.27 kWh in 32.0 h, 3.16 kWh more asked than the pump has
+   smart valve, one zone, combi 300 L, limit 55, -8 C all day, price winter_typical, from 45 C at 06:00
+      main: held at None h, top 57.35, 147.91 kWh in 32.0 h, 0.58 kWh more asked than the pump has
+      head: held at None h, top 59.55, 132.86 kWh in 32.0 h, 0.13 kWh more asked than the pump has
+   smart valve, one zone, combi 500 L, limit 55, -4 C all day, price winter_typical, from 45 C at 06:00
+      main: held at None h, top 58.11, 144.52 kWh in 32.0 h, 0.0 kWh more asked than the pump has
+      head: held at None h, top 55.0, 104.19 kWh in 32.0 h, 0.0 kWh more asked than the pump has
+   smart valve, one zone, combi 500 L, limit 55, -15 C all day, price wave, from 45 C at 06:00
+      main: held at None h, top 45.0, 163.69 kWh in 32.0 h, 1.89 kWh more asked than the pump has
+      head: held at None h, top 45.0, 166.07 kWh in 32.0 h, 0.0 kWh more asked than the pump has
+   smart valve, one zone, combi 500 L, limit 55, -8 C all day, price wave, from 45 C at 06:00
+      main: held at None h, top 57.57, 143.68 kWh in 32.0 h, 0.56 kWh more asked than the pump has
+      head: held at None h, top 56.36, 132.88 kWh in 32.0 h, 0.08 kWh more asked than the pump has
+
+MISSED BY MAIN ALONE: 0
+
+FAILS ON BOTH OR MAIN: 0
+
+LIVES WITH NO LINE, their process died: 0
+EXIT 2

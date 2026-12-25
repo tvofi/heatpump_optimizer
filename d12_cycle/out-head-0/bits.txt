@@ -1,0 +1,4 @@
+again solves 116 116 differ on one machine 0
+nolimit solves 12 12 differ on one machine 0
+bits solves 36 36 differ on one machine 0
+SAME
