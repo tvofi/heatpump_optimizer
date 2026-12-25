@@ -7,7 +7,7 @@ state=partial
 written=2
 survivors=0
 
-8 site(s): 2 killed, 6 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 37 min on 4 workers.
+8 site(s): 2 killed, 6 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 41 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/coordinator.py:5569 RETURN_DEL -- killed by tests/features_cycle.py: the life table: answer, plan, failures, cut step, gate and solves of nine solve lives
 pinned   custom_components/heatpump_optimizer/dhw_start.py:100 CMP_BOUND -- killed by tests/features_plan.py: a dropped run is zero from the step served to its end, and a later run stays
@@ -18,5 +18,5 @@ OPEN custom_components/heatpump_optimizer/coordinator.py:9423 CMP_BOUND -- table
 OPEN custom_components/heatpump_optimizer/dhw_start.py:91 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/freq_control.py:280 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 
-still running: base tests/features.py for 18 min; null tests/features.py for 17 min; custom_components/heatpump_optimizer/coordinator.py:5708 BOOLOP tests/features.py for 17 min; custom_components/heatpump_optimizer/coordinator.py:7813 GUARD_OFF tests/features.py for 17 min
+still running: base tests/features.py for 22 min; null tests/features.py for 21 min; custom_components/heatpump_optimizer/coordinator.py:5708 BOOLOP tests/features.py for 21 min; custom_components/heatpump_optimizer/coordinator.py:9423 CMP_BOUND tests/features.py for 3 min
 VERDICT: INCOMPLETE
