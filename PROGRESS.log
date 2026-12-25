@@ -1,2 +1,3 @@
 1798173500 INIT r12-ciproxy-batchd-4ec6feb2-entities
 1798173504 CKPT CLAIMED batchd (4ec6feb2 entities); reading brief snapshot 620029c054e4
+1798173581 DONE not run: could not retrieve the batchd brief after claim (claim script output truncated; brief not on dispatch/q12-claim); ending without work
