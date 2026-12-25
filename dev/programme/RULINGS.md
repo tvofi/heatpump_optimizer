@@ -340,6 +340,14 @@ orchestrator's.
 
 ## Seats and models
 
+- 2026-12-25: "Yes, please be econoical with your machine use"; "Also remember to
+  use sonnec and haiku seats where enough, use opus where it is needed"; "make
+  sure the model routing is persistent". Orchestrator's reading: haiku runs
+  tests and reports them; sonnet does work with a clear spec and a check
+  (repairs a reviewer spelled out, text, records, tooling); opus does design,
+  solver, physics, control, reviews, audits, judging and a repair sonnet failed
+  twice. A machine starts only when its result can change a named decision;
+  tests a merge requires are never cut.
 - 2026-12-23: "to keep your context from compacting to often, you might offload
   handling the merges to a standing merge seat and dispatches to a dispatch seat
   (only if needed and helpful)." Reading: the owner suggests, optionally, a
@@ -448,6 +456,7 @@ tvofi at `2026-12-22T01:26Z` for `R12-DESIGN-REVIEW-READINESS` (design r3
   three code-owned paths (`dev/governance/roles/fixer.md`,
   `tools/audit/carry_audit.py`, and `.claude/workflows/web-fix-wave.js`), which
   require `@tvofi` approving review under `main-protect` code-owner review.
+- 2026-12-22, as recorded (round 12 plan, "Target spread rule: option (c)"; ADR-R12-042): the 40% cap on one metric's share of the round's dS stays recorded as unmet; no weight is edited; a round-end proposal (`proposal-triage.md`) re-weighs the scored metrics.
 
 ## Superseded, spent or expired
 
