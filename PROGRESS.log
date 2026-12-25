@@ -4,3 +4,4 @@
 1798163457 CKPT unshallow fetch running in background; pins next snapshot a36e8f2ba4ea
 1798163469 CKPT detached driver launched: waits for unshallow, pins tree, runs mutation_table whole snapshot 43cf2bdf5f23
 1798163509 CKPT merge pinned (1a334f1c26 after one transient index-write retry); mutation_table whole rerun detached snapshot a29b5b97e569
+1798163515 INBOX acked through 1
