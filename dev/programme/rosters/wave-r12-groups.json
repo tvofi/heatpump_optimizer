@@ -9357,13 +9357,12 @@
    "fixerModel": "opus",
    "reviewerModel": "opus",
    "after": [
-    "R12-NZONE-CYCLE-SURFACE",
-    "R12-NZONE-CONFIG-FLOW",
     "R12-SEAM-card-data",
     "R12-SEAM-card-visual",
     "R12-OWNER-PROCESS-FLOW-OVERHAUL",
     "R12-MOVE-M5-CARD-SPLIT",
-    "R12-OWNER-PROCESS-FLOW-CARD"
+    "R12-OWNER-PROCESS-FLOW-CARD",
+    "R12-SEAM-card-visual-F"
    ],
    "files": [
     "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
