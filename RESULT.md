@@ -7,24 +7,24 @@ VERDICT: INCOMPLETE
 
 ## Parts
 
-part a: INCOMPLETE (at this head): class_ratchet rc=0 (cardbatch-a077656d-short e4ee761342); doc_claims rc=0 (cardbatch-a077656d-short e4ee761342); harness_headers without rc 0. structure and no-copies with the fast shards, policy_lint with policy-docs.
+part a: PASS (at this head): class_ratchet rc=0 (cardbatch-a077656d-short 614126f740); doc_claims rc=0 (cardbatch-a077656d-short 614126f740); harness_headers rc=0 (cardbatch-a077656d-short 614126f740). structure and no-copies with the fast shards, policy_lint with policy-docs.
 part b: PASS (at this head): entities rc=0 (cardbatch-a077656d-entities 17c3c2dcef).
 part c: PASS (carried from eb4b1b79): features and env_drift, GitHub job 159932715372 (fast 3/4).
 part d: PASS (carried from eb4b1b79): GitHub jobs 159932715327 (fast 1/4), 159932715356 (fast 2/4), 159932715295 (fast 4/4).
 part e: PASS (carried from eb4b1b79): instrument self-tests, GitHub job 159932229198.
 part f: INCOMPLETE (at this head): closure_derive without rc 0; closure_check without rc 0.
-part g: PASS (at this head): card rc=0 (cardbatch-a077656d-short e4ee761342); card_drift rc=0 (cardbatch-a077656d-short e4ee761342); plan_view rc=0 (cardbatch-a077656d-short e4ee761342); browser rc=0 (GitHub job 159968141706, this head).
-part h: INCOMPLETE (at this head): arch_score without rc 0; arch_score_head without rc 0.
+part g: PASS (at this head): card rc=0 (cardbatch-a077656d-short 614126f740); card_drift rc=0 (cardbatch-a077656d-short 614126f740); plan_view rc=0 (cardbatch-a077656d-short 614126f740); browser rc=0 (GitHub job 159968141706, this head).
+part h: PASS (at this head): arch_score rc=0 (GitHub job 159968141682, tests / arch-instrument, this head); arch_score_head rc=0 (GitHub job 159968141682, tests / arch-instrument, this head).
 part i: PASS (carried from eb4b1b79): instrument self-tests; parts e and i are one sweep, GitHub job 159932229198.
 
 ## Carried steps of required checks
 
-- env-matrix rc=0 (GitHub job 159932229333, at eb4b1b79)
+- env-matrix rc=0 (GitHub job 159967383013, this head)
 - wave-script rc=0 (GitHub job 159967383069, this head)
-- policy-docs rc=0 (GitHub job 159932229515, at eb4b1b79)
+- policy-docs rc=0 (GitHub job 159967383124, this head)
 - typing rc=0 (GitHub job 159968141695, this head)
 - briefs rc=0 (GitHub job 159967382914, this head)
-- arch-instrument rc=0 (arch_score without rc 0; arch_score_head without rc 0)
+- arch-instrument rc=0 (arch_score rc=0 (GitHub job 159968141682, tests / arch-instrument, this head); arch_score_head rc=0 (GitHub job 159968141682, tests / arch-instrument, this head))
 - structure rc=0 (GitHub job 159932715356 at eb4b1b79, in fast 2/4)
 - policy_lint rc=0 (the policy-docs line above)
 - mutation rc=0 (a1aa at this head: mutation_table --scope changed --base 88b4b398 --max 0, empty pool, MUTATION TABLE PASSED; 474 unpinned, cap 779; no mutant run)
