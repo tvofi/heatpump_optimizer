@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:refill_premium CMP_BOUND df58fa19",
+  "killed_by": "tests/features_model.py",
+  "old": "    return (headroom, premium) if np.any(premium > 1e-9) else (None, None)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return (headroom, premium) if np.any(premium >= 1e-9) else (None, None)`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+}

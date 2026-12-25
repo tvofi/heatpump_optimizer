@@ -524,7 +524,7 @@ async def _solver_smoke(coordinator: Any, rows: list[dict[str, Any]]) -> dict[st
     """One what-if solve with no override, which the live plan should equal.
 
     ``week_solve_ms`` spreads the rows where a solve ran: the not-run publish
-    after a restart (``_apply_unsolved_payload``) carries ``solve_time_ms`` 0,
+    after a restart (``unsolved_payload``) carries ``solve_time_ms`` 0,
     an inert value and never a duration (D15-s3-01), so a row whose recorded
     time is not positive is left out.
     """

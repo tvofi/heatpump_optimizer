@@ -14,7 +14,8 @@ from __future__ import annotations
 import math
 import re
 from collections.abc import Collection, Mapping, Sequence
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
+from functools import lru_cache
 from typing import TYPE_CHECKING, Any, Literal
 
 import numpy as np
@@ -22,7 +23,7 @@ import numpy as np
 from .const import finite_float
 
 if TYPE_CHECKING:
-    from .thermal_model import ThermalParameters
+    from .thermal_model import ThermalModel, ThermalParameters, ThermalState
 
 #: The most groups, and the most rooms over all of them. ``rooms.ROOMS_MAX``'s
 #: value, held equal by a test: ``rooms`` imports the payload contract, which
@@ -44,9 +45,18 @@ def is_valid_group_id(value: object) -> bool:
     return isinstance(value, str) and _GROUP_ID.fullmatch(value) is not None
 
 
+def zone_place(group_id: str) -> str:
+    return f"zone_{group_id}"
+
+
+def is_zone_place(place: str) -> bool:
+    """Whether the setup diagram's ``place`` is a heated zone: a floor, or a group."""
+    return place in ("upper_zone", "lower_zone") or place.startswith("zone_")
+
+
 @dataclass(frozen=True, slots=True)
 class ZoneActuationSlot:
-    """What drives one group's heat: kept as stored, and acted on by nothing yet.
+    """What drives one group's heat: kept as stored, and acted on by nothing yet. ``min_flow_share`` is 0 to 1.
 
     It lives in the entry's options alone, never in a ``.storage`` record.
     """
@@ -54,32 +64,39 @@ class ZoneActuationSlot:
     climate_entities: tuple[str, ...] = ()
     valve_entities: tuple[str, ...] = ()
     control_mode: Literal["monitor", "valve", "climate"] = "monitor"
-    min_flow_share: float = 0.0  # 0-1
+    min_flow_share: float = 0.0
 
 
 @dataclass(frozen=True, slots=True)
 class ZoneGroupSpec:
-    """One thermal zone. ``group_id`` is its identity; ``label`` is free text and may change."""
+    """One thermal zone. ``group_id`` is its identity; ``label`` is free text and may change.
+
+    ``rooms`` are of ``CONF_ROOM_TEMPERATURE_ENTITIES``. Every share is a weight,
+    and ``exposure_factor`` is of the wind and rain the house stands in. The slab
+    fields are above 0 for a slab and 0 without one. A circuit that
+    ``bypasses_valve`` drinks raw tank water. A comfort temperature of ``None`` is
+    the house's own. ``adjacency`` is ``(peer group id, kW/K)``.
+    """
 
     group_id: str
     label: str
-    rooms: tuple[str, ...] = ()  # of CONF_ROOM_TEMPERATURE_ENTITIES
+    rooms: tuple[str, ...] = ()
     thermal_mass_kwh_per_k: float = 2.0
-    ua_share: float = 1.0  # a weight, as every share here is
+    ua_share: float = 1.0
     emitter_share: float = 1.0
-    emitter_kind: Literal["direct", "slab"] = "direct"  # the node the emitter heats
-    slab_mass_kwh_per_k: float = 0.0  # above 0 for a slab, 0 without one
-    slab_transfer_kw_per_k: float = 0.0  # likewise
-    bypasses_valve: bool = False  # the circuit drinks raw tank water
+    emitter_kind: Literal["direct", "slab"] = "direct"
+    slab_mass_kwh_per_k: float = 0.0
+    slab_transfer_kw_per_k: float = 0.0
+    bypasses_valve: bool = False
     solar_share: float = 1.0
     area_share: float = 1.0
-    exposure_factor: float = 1.0  # of the wind and rain the house stands in
+    exposure_factor: float = 1.0
     sensor_entity: str | None = None
-    comfort_day_c: float | None = None  # None: the house's own, as for the three below
+    comfort_day_c: float | None = None
     comfort_night_c: float | None = None
     comfort_min_c: float | None = None
     comfort_max_c: float | None = None
-    adjacency: tuple[tuple[str, float], ...] = ()  # (peer group id, kW/K)
+    adjacency: tuple[tuple[str, float], ...] = ()
     actuation_slot: ZoneActuationSlot | None = None
 
 
@@ -136,7 +153,6 @@ def _adjacency(value: Any) -> tuple[tuple[str, float], ...]:
 
 
 def _read_numbers(item: Mapping[str, Any]) -> dict[str, float]:
-    """The numeric fields ``item`` stores, each inside its own range."""
     read = {key: _number(item, key) for key in (*_POSITIVE, *_NOT_NEGATIVE) if key in item}
     read.update({key: _number(item, key) for key in _COMFORT if item.get(key) is not None})
     for key in _POSITIVE:
@@ -173,7 +189,6 @@ def _read_group(item: Mapping[str, Any]) -> ZoneGroupSpec:
 
 
 def _check_group(group: ZoneGroupSpec) -> None:
-    """The rules between one group's own fields."""
     slab = group.emitter_kind == "slab"
     for key, value in (
         ("slab_mass_kwh_per_k", group.slab_mass_kwh_per_k), ("slab_transfer_kw_per_k", group.slab_transfer_kw_per_k),
@@ -187,7 +202,6 @@ def _check_group(group: ZoneGroupSpec) -> None:
 
 
 def _stored(value: Any) -> Any:
-    """``value`` as JSON holds it: a list for a tuple, a mapping without its Nones."""
     if isinstance(value, (list, tuple)):
         return [_stored(entry) for entry in value]
     if isinstance(value, dict):
@@ -250,7 +264,6 @@ def _check_house(groups: Sequence[ZoneGroupSpec]) -> None:
         raise ValueError("a room is in two groups, or in one twice")
     if len(rooms) > ZONE_GROUPS_MAX:
         raise ValueError(f"more than {ZONE_GROUPS_MAX} rooms")
-    # A share is a relative weight: its part of the sum over the groups.
     for key, total in (
         ("ua_share", sum(group.ua_share for group in groups)),
         ("emitter_share", sum(group.emitter_share for group in groups)),
@@ -334,3 +347,133 @@ def legacy_zone_groups(p: ThermalParameters) -> tuple[ZoneGroupSpec, ...]:
         exposure_factor=0.5,  # partly underground: half the wind and rain, as ``_zone_loss`` takes it
     )
     return upper, lower
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class ZoneArrays:
+    """A house's groups as the arrays the zone physics runs on, in the groups' order.
+
+    Every share is its part of the sum over the groups. A direct emitter's slab
+    mass and transfer are 0. Masses are kWh/K, ``k_slab`` is kW/K from slab to air,
+    and ``conductance`` is ``[K, K]`` kW/K from group to group. Read-only: :func:`zone_arrays` hands one record to
+    every caller of the same groups.
+    """
+
+    c_air: np.ndarray
+    c_slab: np.ndarray
+    k_slab: np.ndarray
+    is_slab: np.ndarray
+    bypasses_valve: np.ndarray
+    ua_share: np.ndarray
+    emitter_share: np.ndarray
+    solar_share: np.ndarray
+    area_share: np.ndarray
+    exposure: np.ndarray
+    conductance: np.ndarray
+
+    @property
+    def c_node(self) -> np.ndarray:
+        return np.where(self.is_slab, self.c_slab, self.c_air)
+
+    def node(self, air: np.ndarray, slab: np.ndarray) -> np.ndarray:
+        """The temperature each group's emitter heats, of ``[..., K]`` air and slab."""
+        return np.where(self.is_slab, slab, air)
+
+
+@lru_cache(maxsize=8)
+def zone_arrays(groups: tuple[ZoneGroupSpec, ...]) -> ZoneArrays:
+    """``groups`` as arrays, built once per configuration: a solve asks at every step."""
+
+    def column(values: list[Any]) -> np.ndarray:
+        array = np.array(values)
+        array.setflags(write=False)
+        return array
+
+    def share(weights: list[float]) -> np.ndarray:
+        return column([weight / sum(weights) for weight in weights])
+
+    conductance = build_inter_zone_matrix(groups)
+    conductance.setflags(write=False)
+    return ZoneArrays(
+        c_air=column([group.thermal_mass_kwh_per_k for group in groups]),
+        c_slab=column([group.slab_mass_kwh_per_k for group in groups]),
+        k_slab=column([group.slab_transfer_kw_per_k for group in groups]),
+        is_slab=column([group.emitter_kind == "slab" for group in groups]),
+        bypasses_valve=column([group.bypasses_valve for group in groups]),
+        ua_share=share([group.ua_share for group in groups]),
+        emitter_share=share([group.emitter_share for group in groups]),
+        solar_share=share([group.solar_share for group in groups]),
+        area_share=share([group.area_share for group in groups]),
+        exposure=column([group.exposure_factor for group in groups]), conductance=conductance,
+    )
+
+
+def sum_groups(values: np.ndarray) -> Any:
+    """``values`` summed over its last axis, the groups, strictly left to right.
+
+    ``np.sum`` pairs its terms by the array's memory layout, so one row would
+    sum to another float alone than inside a batch.
+    """
+    return np.add.accumulate(values, axis=-1)[..., -1]
+
+
+def zone_loss(model: ThermalModel, wind_speeds: Sequence[float], precipitation: Sequence[float]) -> np.ndarray:
+    """Each group's weather-adjusted loss coefficient, ``[n, K]`` kW/K, over ``n`` steps.
+
+    The weather factor is ``effective_heat_loss_coefficient`` of 1 kW/K, taken
+    once per step for each exposure the groups have.
+    """
+    p = model.params
+    zones = zone_arrays(p.zone_groups)
+    exposures, group_exposure = np.unique(zones.exposure, return_inverse=True)
+    factor = np.array([
+        [model.effective_heat_loss_coefficient(1.0, wind * e, rain * e) for e in exposures.tolist()]
+        for wind, rain in zip(wind_speeds, precipitation)
+    ])
+    losses: np.ndarray = factor[:, group_exposure] * np.array(p.zone_heat_losses)
+    return losses
+
+
+def zone_temperatures(p: ThermalParameters, state: ThermalState) -> tuple[np.ndarray, np.ndarray]:
+    """Each group's air and slab temperature in ``state``, ``[K]`` each.
+
+    A state that holds none, or holds them for another number of groups, puts
+    every group at the house's one room and one slab temperature.
+    """
+    k = len(p.zone_groups)
+
+    def read(values: tuple[float, ...] | None, house: float) -> np.ndarray:
+        return np.full(k, house) if values is None or len(values) != k else np.array(values, dtype=np.float64)
+
+    return read(state.zone_temperatures, state.room_temperature), read(
+        state.zone_slab_temperatures, state.slab_temperature)
+
+
+def house_temperatures(
+    zones: ZoneArrays, air: np.ndarray, slab: np.ndarray,
+) -> tuple[Any, Any, Any, Any | None]:
+    """The house's room, upper and lower floor and slab, of ``[..., K]`` groups.
+
+    The room is the groups by area and the slab the slabs by mass, ``None``
+    where no group has one. The two floors are the first two groups, or the
+    only one twice.
+    """
+    slab_mass = zones.c_slab.sum()
+    return (
+        sum_groups(air * zones.area_share), air[..., 0], air[..., min(1, air.shape[-1] - 1)],
+        sum_groups(slab * zones.c_slab) / slab_mass if slab_mass > 0.0 else None,
+    )
+
+
+def with_zone_temperatures(
+    p: ThermalParameters, state: ThermalState, air: np.ndarray, slab: np.ndarray, **changes: Any,
+) -> ThermalState:
+    """``state`` with its groups at ``air`` and ``slab``, and the house's own temperatures to match."""
+    room, upper, lower, house_slab = house_temperatures(zone_arrays(p.zone_groups), air, slab)
+    return replace(
+        state,
+        zone_temperatures=tuple(air.tolist()), zone_slab_temperatures=tuple(slab.tolist()),
+        room_temperature=float(room), upper_floor_temperature=float(upper), lower_floor_temperature=float(lower),
+        slab_temperature=state.slab_temperature if house_slab is None else float(house_slab),
+        **changes,
+    )

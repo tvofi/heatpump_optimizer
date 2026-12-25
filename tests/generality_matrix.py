@@ -486,13 +486,17 @@ def validate_optimizer_result(
     if sp is not None and not np.all(np.isfinite(np.asarray(sp, dtype=float))):
         return False, "non_finite_setpoints"
 
-    sav = float(res.savings_percentage)
-    if not math.isfinite(sav):
+    # None means a baseline of ~0; otherwise unclipped below, at most 100 %.
+    sav = res.savings_percentage
+    if sav is None:
+        if getattr(res, "baseline_cost", math.inf) > 0.01:
+            return False, "savings_missing"
+    elif not math.isfinite(sav):
         return False, f"non_finite_savings={sav}"
-    if not (-100.0 <= sav <= 100.0):
+    elif sav > 100.0 + 1e-6:  # float noise on a zero-cost plan, as golden.py allows
         return False, f"savings_oob={sav:.2f}"
 
-    return True, f"status={res.status} sav={sav:.2f}"
+    return True, f"status={res.status} sav={sav}"
 
 
 async def run_config_validators(

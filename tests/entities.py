@@ -58,6 +58,8 @@ from harness import (
     ha_setup_component,
     ha_setup_entry,
     ha_unload_entry,
+    learn_lower,
+    lower_split,
 )
 
 # #1495: the Mold Floor Breach sensor reads its floor from the coordinator's
@@ -4436,7 +4438,7 @@ def _p2_registry(sources):
         dict(fact="loss_residual_gate", finding="R10-CLONE-2238",
              match=_p2_match_node(
                  ast.Compare, r"HOUSE_LOSS_MAX_RESIDUAL", lambda n: True),
-             owners=["coordinator.py::_loss_residual_rejected"], dispositions={}),
+             owners=["fabric_learning.py::loss_residual_rejected"], dispositions={}),
         dict(fact="sensor_trajectory", finding="R10-CLONE-2238",
              match=_p2_match_node(
                  ast.BoolOp, r"two_zone\w* and [\w.]*upper_temp_trajectory",
@@ -4635,6 +4637,72 @@ def _p2_registry(sources):
                      "asks whether a volume was ever recorded: absent or unreadable is no answer, where the parse is its default",
                  "wood_fuel.py::_wood_override_fuel":
                      "a simulation's override is the caller's; the stored fallback beside it is EntryConfig's",
+             }),
+        # #4709: one savings percentage. The plan and the settled rows each
+        # divided by their own baseline, clipped and guarded differently.
+        dict(fact="savings_percentage", finding="#4709",
+             match=_p2_match_node(
+                 (ast.BinOp,), r"baseline",
+                 lambda n: isinstance(n.op, (ast.Mult, ast.Div))
+                 and any(getattr(x, "value", None) == 100 for x in ast.walk(n))
+                 and any(isinstance(getattr(x, "op", None), ast.Div) for x in ast.walk(n))),
+             owners=["ledger.py::savings_pct"], dispositions={}),
+        # #4664: PV surplus covers min(draw, surplus) of a draw, at the export
+        # price. pv.covered_share owns the share and pv.paid_price the price.
+        dict(fact="pv_covered_price", finding="#4664",
+             match=_p2_match_node(
+                 (ast.Call,), r"surplus",
+                 lambda n: getattr(n.func, "attr", getattr(n.func, "id", None)) in ("min", "minimum")),
+             owners=["pv.py::covered_share", "pv.py::paid_price"],
+             dispositions={
+                 "optimizer.py::HeatPumpOptimizer._energy_cost_fn.energy_cost":
+                     "the solve's vectorised objective: the same piecewise cost "
+                     "inline, row sums bit for bit on every backend",
+                 "optimizer.py::HeatPumpOptimizer._pv_self_consumed":
+                     "the surplus energy a plan draws, kWh: no price",
+                 "pv.py::blended_block_prices":
+                     "the hot-water planner's rank price for a block of fixed "
+                     "power, per step before any plan draws",
+             }),
+        # #4707: what a schedule costs, power times price times step.
+        dict(fact="plan_spend", finding="#4707",
+             match=_p2_match_node(
+                 (ast.Call,), r"price.*\*|\*.*price",
+                 lambda n: getattr(n.func, "attr", getattr(n.func, "id", None))
+                 in ("sum", "fsum", "dot", "row_sums")),
+             owners=["plan_slots.py::spend"],
+             dispositions={
+                 "optimizer.py::HeatPumpOptimizer._energy_cost_fn.grid_only_cost":
+                     "the solve's vectorised objective, not a published figure",
+                 "optimizer.py::HeatPumpOptimizer._energy_cost_fn.energy_cost":
+                     "the solve's vectorised objective, not a published figure",
+                 "dhw_charges.py::commit_charges.cost":
+                     "ranks candidate charges at the planning prices; publishes nothing",
+             }),
+        # #4559 (P8): a money figure's currency keeps the adopted code while
+        # the feed is down, so figure_currency is called with it.
+        dict(fact="adopted_currency_passed", finding="#4559",
+             match=_p2_match_node(
+                 (ast.Call,), r"^figure_currency\(",
+                 lambda n: getattr(n.func, "id", None) == "figure_currency"
+                 and len(n.args) < 3 and not any(k.arg == "adopted" for k in n.keywords)),
+             owners=["currency.py::figure_currency"],
+             dispositions={
+                 "coordinator.py::HeatPumpOptimizerCoordinator.__init__":
+                     "construction: no code adopted yet",
+                 "scenario_offer.py::run_config_scenario_step":
+                     "the initial config flow: no entry, so nothing adopted",
+             }),
+        # #4571: the meter floor judges the lines its row publishes. Every
+        # caller is listed; the line names themselves have no shape of their own.
+        dict(fact="meter_floor_rows", finding="#4571",
+             match=_p2_match_node(
+                 (ast.Call,), r"^below_meter_floor\(",
+                 lambda n: getattr(n.func, "id", None) == "below_meter_floor"),
+             owners=["ledger.py::below_meter_floor"],
+             dispositions={
+                 "ledger.py::build_savings_row":
+                     "reads the row's own baseline_name and actual_name",
              }),
     ]
 
@@ -4890,6 +4958,22 @@ _P2_PLANTS["slot_floor_rule"] = (
     "\n\ndef _p2_plant(now):\n"
     "    return now.replace(minute=now.minute - now.minute % 15,"
     " second=0, microsecond=0)\n"
+)
+_P2_PLANTS["savings_percentage"] = (
+    "\n\ndef _p2_plant(saved, baseline):\n    return saved / baseline * 100.0\n"
+)
+_P2_PLANTS["pv_covered_price"] = (
+    "\n\ndef _p2_plant(draw, surplus):\n    return min(draw, surplus) / draw\n"
+)
+_P2_PLANTS["plan_spend"] = (
+    "\n\ndef _p2_plant(powers, prices, dt):\n"
+    "    return sum(p * price for p, price in zip(powers, prices)) * dt\n"
+)
+_P2_PLANTS["adopted_currency_passed"] = (
+    "\n\ndef _p2_plant(hass, feed):\n    return figure_currency(hass, feed)\n"
+)
+_P2_PLANTS["meter_floor_rows"] = (
+    "\n\ndef _p2_plant(booked, metered):\n    return below_meter_floor(booked, metered)\n"
 )
 _P2_PLANTS["supply_switch_reading"] = (
     "\n\ndef _p2_plant(inp):\n    return supply_switch(inp).state == \"on\"\n"
@@ -5355,8 +5439,8 @@ if _EntryConfig is not None:
         c._current_state = _ec_replace(prev, room_temperature=20.9, upper_floor_temperature=20.9,
                                        lower_floor_temperature=19.9)
         c._current_action = {"power": 2.0}
-        asyncio.run(c._async_learn_lower_floor_loss(c._close_fabric_interval()))
-        return c._lower_floor_loss_samples
+        asyncio.run(learn_lower(c, c._close_fabric_interval()))
+        return lower_split(c).samples
 
     def _ec_widening(tripped):
         _, c = _ec_build({const.CONF_OPEN_WINDOW_RELAX_ENABLED: True})
@@ -14902,6 +14986,8 @@ def _sav_store(*, wood=True, wood_basis=True, priced=True, hybrid_unpriced=False
                 unpriced = start.month == 12 and hour == 5
                 snap.update(hybrid_basis=True, fuel={"hybrid": [None if unpriced else 0.0, 1.0]})
             led.observe_spot_and_settle_savings(start + timedelta(hours=hour), 1.0, snap, 1.2, 1.0)
+    if wood and not wood_basis:  # nor did that release stamp the fuel account
+        del led.months["2026-12"]["meta"][_sav_ledger_mod.FUEL_ACCOUNT_META]
     for key, basis in (("2026-11", closed_basis), ("2026-12", open_basis)):
         if basis is not None:
             led.months[key]["meta"][_sav_ledger_mod.REFERENCE_BASIS_META] = {"sum": float(basis), "count": 1}
@@ -18561,6 +18647,7 @@ async def _r11ul_cycle(hass):
     out["scheduled"] = any("scenario_backfill" in str(name) for name in entry.background_tasks)
     # #4469: per-entry state belongs to the entry's runtime data, not hass.data.
     out["held"] = [key for key, held in hass.data.items() if isinstance(held, dict) and entry.entry_id in held]
+    tasks = entry.runtime_data.tasks
     try:
         out["ok"] = await ha_unload_entry(integration, hass, entry)
         out["err"] = ""
@@ -18568,7 +18655,7 @@ async def _r11ul_cycle(hass):
         out["ok"] = False
         out["err"] = f"{type(err).__name__}: {err}"
     out["state"] = entry.state
-    out["dropped"] = (task := _r11ul_so._BACKFILL_TASKS.get(entry)) is None or task.done()
+    out["dropped"] = all(task.done() for task in tasks._kept)
     return out
 
 
@@ -20704,16 +20791,16 @@ R.check(
 # about SELECTION and reads the committed closures; this one is about the
 # WIDENING that produces them, which otherwise only the `closures` job on main
 # would catch -- one merge later, and only after a full re-derivation.
-_widened = {_ED: set(), "tests/golden.py": set()}
-_closure._widen(_widened)
+_cv_widened = {_ED: set(), "tests/golden.py": set()}
+_closure._widen(_cv_widened)
 R.check(
     "the widening rule itself leaves the card out",
-    _CARD_ASSET not in _widened[_ED],
+    _CARD_ASSET not in _cv_widened[_ED],
     "re-widening to the whole integration puts the card back in the closure",
 )
 R.check(
     "while still widening to the rest of the integration",
-    "custom_components/heatpump_optimizer/coordinator.py" in _widened[_ED],
+    "custom_components/heatpump_optimizer/coordinator.py" in _cv_widened[_ED],
     "the rule must narrow by one subtree, not collapse",
 )
 # A second exclusion, for a different reason (#357): quality_scale.yaml was
@@ -20728,7 +20815,7 @@ R.check(
 _QS = "custom_components/heatpump_optimizer/quality_scale.yaml"
 R.check(
     "the widening rule leaves the quality-scale register out too",
-    _QS not in _widened[_ED] and _QS not in _widened["tests/golden.py"],
+    _QS not in _cv_widened[_ED] and _QS not in _cv_widened["tests/golden.py"],
     "hassfest skips it for custom repositories and neither capture moves "
     "when it changes; measured byte-identical captures say so. (#951 moved "
     "the register into this script's RECORDED closure -- a direct read, "
@@ -48382,9 +48469,11 @@ _egb3_resolve = {
     "self._legionella.disinfect.view()": ("disinfection", "view"),
     "self._away_state.as_dict()": ("away", "as_dict"),
     "state.as_dict()": ("away", "as_dict"),
-    "_fold_away(self._away_state, data)": ("coordinator", "_fold_away"),
+    "_fold_away(self._away_state, ctx._opt_config)": ("coordinator", "_fold_away"),
     "rooms.published(rooms.readings_of(self), rooms.lift_of(self))": ("rooms", "published"),
     "_plan_settings_view(ctx._opt_config)": ("coordinator", "_plan_settings_view"),
+    "published_plan.unsolved_payload(self._current_action)": ("published_plan", "unsolved_payload"),
+    "published_plan.solved_payload(result, self._current_action, active=action_heating_channels(self._current_action), params=ctx._thermal_params, dt_hours=ctx._opt_config.dt_hours, dhw_accuracy=self._dhw_accuracy, cooling=cooling, source_field=hybrid_source.step_price_field(ctx._config, hybrid_source.flags_of(self), self.hass, entry_reader, dt_util.utcnow, cooling=cooling))": ("published_plan", "solved_payload"),
     # #3862: a producer that returns its owner's view whole (a listed source only).
     "extheat.view(self._external_heat, boost.extheat_block_ignored(self))": ("external_heat", "view"),
     # R11-OWNER-WOOD-COST-SAVING: the price the saving charges firewood at, on a wood house.
@@ -48421,8 +48510,7 @@ def _egb3_enumerate(fn, unresolved):
 
 def _egb3_published():
     build = _egb3_fn("coordinator", "_build_data_dict")
-    roots = [build] + [_egb3_fn("coordinator", n) for n in (
-        "_apply_result_payload", "_apply_unsolved_payload", "_with_sensor_advisor")]
+    roots = [build, _egb3_fn("coordinator", "_with_sensor_advisor")]
     for n in ast.walk(build):  # the views the assembler loops over
         if isinstance(n, ast.For) and isinstance(n.iter, ast.Tuple):
             roots += [_egb3_fn("coordinator", e.attr) for e in n.iter.elts]
@@ -49472,7 +49560,10 @@ _R10_LOG_ALLOWED_BY_REASON = {
         # R11-OWNER-COOLING-AUTORETURN: one line per return written, which
         # ``cooling_returned`` spaces RETRY_MINUTES apart within an episode;
         # the write primitive's failure line is that same write's.
-        ("supply_hold.py", "return_heating"): 1,
+        ("supply_hold.py", "return_to_heat"): 1,
+        # D9-s2-02: once per cause among the newest 64, in a dict the rule
+        # does not read as a latch; one dropped warns again if it returns.
+        ("coordinator.py", "_best_effort_cycle_step"): 1,
     },
     "not reached per cycle: load, restore, migration, setup, frontend "
     "registration, a service call or shutdown": {
@@ -49502,11 +49593,15 @@ _R10_LOG_ALLOWED_BY_REASON = {
         # or refused by Home Assistant's unload.
         ("coordinator.py", "async_factory_reset"): 1,
         ("coordinator.py", "_thermal_param_changes"): 1, ("coordinator.py", "async_simulate"): 1,
-        ("coordinator.py", "async_adopt_heat_loss_refit"): 1, ("coordinator.py", "async_shutdown"): 1,
+        ("coordinator.py", "async_adopt_heat_loss_refit"): 1,
+        # Once per unload, or per setup, that work outlives its bound.
+        ("entry_tasks.py", "end"): 1, ("entry_tasks.py", "settled"): 1,
+        ("off_restore.py", "_warn_waiting"): 1,
         # R10-GENERIC-HEAT-CURVE-PERSISTENT (C4): once per baseline still
         # owed when the entry is removed, and (ADR-004) once per neutral
         # restore still owed.
         ("off_restore.py", "async_forget"): 2,
+        ("services.py", "handle_apply_manual_plan"): 1,
     },
     "one record per failed call, an event and not a held condition (the "
     "sweep's actuation handlers; an unexpected exception in the update cycle is "
@@ -51617,12 +51712,10 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._apply_cop_scale'): ('learner', _R11_CL_WHY["learn"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._apply_house_heat_loss_scale'): ('learner', _R11_CL_WHY["learn"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._apply_learner_payloads'): ('no_fold', _R11_CL_WHY["restore"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._apply_lower_floor_loss_ratio'): ('learner', _R11_CL_WHY["learn"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_first_refresh_light'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_learn_buffer_cooling'): ('guarded', ('frozen', 'heated'), 'features_model.py', 'D7-s2-02'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_learn_house_heat_loss'): ('guarded', ('frozen', 'HOUSE_LOSS_MIN_DELTA', 'np.isfinite(residual)'), 'features.py', '_async_learn_house_heat_loss'),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_learn_interval'): ('routed', (('coordinator.py', '_closed_carrying_lower_zone'), ('coordinator.py', '_observe_hybrid_interval'), ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_learn_house_heat_loss'), ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_learn_lower_floor_loss')), 'dispatches the interval to the fabric learners, each guarded'),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_learn_lower_floor_loss'): ('guarded', ('frozen', 'is_sunlit_interval', 'np.isfinite(residual)'), 'features.py', '_async_learn_lower_floor_loss'),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_learn_interval'): ('routed', (('coordinator.py', '_closed_carrying_lower_zone'), ('coordinator.py', '_observe_hybrid_interval'), ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_learn_house_heat_loss'), ('coordinator.py', '_async_learn_splits')), 'dispatches the interval to the fabric learners, each guarded'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_learn_price_shape'): ('non_parameter', 'exogenous spot-price day profile; not coupled to thermal/DHW covariates'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_load_manual_plan'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_load_thermal_learning'): ('no_fold', _R11_CL_WHY["restore"]),
@@ -51662,6 +51755,7 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._learner_snapshot_payloads'): ('non_parameter', 'snapshot serializer/reader; learns no parameter'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._learning_frozen'): ('non_parameter', 'freeze gate helper; reads learning_freeze rules and updates no parameter'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._learning_view'): ('non_parameter', 'diagnostic learning summary view; learns no parameter'),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator._load_scalar_learners'): ('no_fold', _R11_CL_WHY["restore"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._load_t4b_learners'): ('no_fold', _R11_CL_WHY["restore"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._maybe_refresh_price_tile'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._maybe_run_fuse_advisor'): ('non_parameter', _R11_CL_WHY["orch"]),
@@ -51688,6 +51782,8 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator.async_simulate'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator.async_update_thermal_params'): ('no_fold', _R11_CL_WHY["restore"]),
     ('coordinator.py', '_async_earn_heat_basis'): ('non_parameter', _R11_CL_WHY["orch"]),
+    ('coordinator.py', '_apply_split'): ('learner', _R11_CL_WHY["learn"]),
+    ('coordinator.py', '_async_learn_splits'): ('guarded', ('frozen', 'zone_learning.measurable'), 'features.py', '_async_learn_splits'),
     ('coordinator.py', '_async_learn_heat_span'): ('guarded', ('learning_freeze', 'unplanned_charge'), 'features.py', '_async_learn_heat_span'),
     ('coordinator.py', '_ceiling_frozen'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_closed_carrying_lower_zone'): ('guarded', ('two_zone_enabled', 'lower_floor_temp_entity'), 'features_model.py', '_closed_carrying_lower_zone'),
@@ -51771,13 +51867,13 @@ _R11_CL_REGISTRY = {
     ('fabric_learning.py', 'fold_house_heat_loss'): ('routed', (('thermal_model.py', 'learner_newton_step'),), 'one trust-region Newton step'),
     ('fabric_learning.py', 'fold_house_heat_loss_step'): ('routed', (('fabric_learning.py', 'fold_joint_heat_loss_and_gains'), ('fabric_learning.py', 'fold_house_heat_loss')), 'dispatches to joint (dT, z) OLS when enabled and ready, else the legacy gains and heat-loss folds'),
     ('fabric_learning.py', 'fold_internal_gains'): ('guarded', ('np.isfinite(y)', 'capacity <= 1e-06'), 'features.py', 'fold_internal_gains'),
-    ('fabric_learning.py', 'fold_joint_heat_loss_and_gains'): ('guarded', ('dt_h <= 1e-06', 'np.isfinite(residual)', 'base_u <= 1e-06', 'capacity <= 1e-06', 'np.isfinite(z)', 'JOINT_GAINS_MIN_SAMPLES', 'JOINT_GAINS_MIN_DT_VAR', 'np.isfinite(ua_hat)'), 'features_model.py', 'fold_joint_heat_loss_and_gains'),
+    ('fabric_learning.py', 'fold_joint_heat_loss_and_gains'): ('guarded', ('dt_h <= 1e-06', 'np.isfinite(residual)', 'base_u <= 1e-06', 'capacity <= 1e-06', 'np.isfinite(z)', 'moments.add(', 'moments.solve()'), 'features_model.py', 'fold_joint_heat_loss_and_gains'),
     ('fabric_learning.py', 'learned_zone_temperature'): ('non_parameter', 'zone baseline temperature state selector; learns no parameter'),
     ('fault_log.py', '_save'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('flow_lift.py', 'ChargeOffset.observe'): ('guarded', ('np.isfinite(supply)', 'supply > returned', 'CHARGE_CEILING_BAND_K'), 'features_model.py', 'ChargeOffset'),
     ('flow_lift.py', 'ChargeOffset.restore'): ('no_fold', _R11_CL_WHY["restore"]),
     ('flow_lift.py', 'FlowCurveBias.fold_charge'): ('guarded', ('dhw_share <= share_limit', 'supply > buffer_c', 'supply > tank_c'), 'features_model.py', 'fold_charge'),
-    ('flow_lift.py', 'CouplingShare.advance_wood'): ('guarded', ('COUPLING_ANCHOR_MAX_H',), 'features_model.py', 'advance_wood'),
+    ('flow_lift.py', 'CouplingShare.advance_wood'): ('guarded', ('dt_h <= max_h',), 'features_model.py', 'advance_wood'),
     ('flow_lift.py', 'CouplingShare.observe_share'): ('guarded', ('np.isfinite(sample)',), 'features_model.py', 'observe_share'),
     ('flow_lift.py', 'CouplingShare.restore'): ('no_fold', _R11_CL_WHY["restore"]),
     ('flow_lift.py', 'FlowCurveBias.fold_coupling'): ('guarded', ('dhw_share > share_limit', 'detector.heating()'), 'features_model.py', 'fold_coupling'),
@@ -51892,6 +51988,7 @@ _R11_CL_REGISTRY = {
     ('sysid.py', 'SystemIdentification.step'): ('non_parameter', _R11_CL_WHY["sysid"]),
     ('tariff.py', 'PeakTracker._keep_ranked'): ('non_parameter', _R11_CL_WHY["ledger"]),
     ('tariff.py', 'PeakTracker.observe'): ('non_parameter', 'billing peak-power tariff tracker; learns no physical parameter'),
+    ('zone_learning.py', 'fold_splits'): ('guarded', ('np.isfinite(residual)', 'loss_residual_rejected'), 'features_model.py', 'fold_splits'),
     ('thermal_model.py', 'learner_newton_step'): ('guarded', ('base_u <= 1e-06', 'np.isfinite(target)'), 'features.py', 'learner_newton_step'),
     ('thermal_model.py', 'learner_room_unread'): ('non_parameter', 'room-sensor availability predicate upstream of learners'),
     ('thermal_model.py', 'learner_unmetered'): ('non_parameter', 'unmetered install capability predicate'),

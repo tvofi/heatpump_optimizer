@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/narrative.py:group_by_reason CMP_BOUND 562d5d90",
+  "killed_by": "tests/features_surface.py",
+  "old": "            solar = kwh * (covered[i] if i < len(covered) else 0.0)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`solar = kwh * (covered[i] if i <= len(covered) else 0.0)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+}

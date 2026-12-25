@@ -264,7 +264,7 @@ def _finite(value: Any) -> Any:
     The same boundary plains numpy (#173). The optimizer hands the
     coordinator numpy scalars -- the solar-gain trajectory is one
     ``numpy.float64`` per step -- and the coordinator converts the fields
-    it remembers to (``predictive_info`` goes through ``_plain_types``) and
+    it remembers to (``predictive_info`` goes through ``plain_types``) and
     forgets the rest (``schedule`` did not). Converting here, once, covers
     every entity, and the order matters: ``np.float64`` *subclasses*
     ``float``, so it has to be unwrapped before the finite test or it walks

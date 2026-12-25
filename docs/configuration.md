@@ -257,7 +257,7 @@ declaration, and asks the model's own numbers:
 | Heat pump nominal COP | 3.5 | 1.5–6.0 | As above. |
 | Heat pump max power | 5.0 kW | 1–20 | As above. |
 | Heat pump min power | 1.0 kW | 0–10 | As above. |
-| Recalculate every | 30 min | 10–120, 5 steps | How often the plan is re-solved against fresh prices and weather. |
+| Recalculate every | 30 min | 10–120, 5 steps | How often the plan is re-solved against fresh prices and weather. The learners take one sample per interval at every setting; a measurement experiment recalculates at least every 30 minutes while it runs. |
 | How hard to chase low prices | 1.0 | 0.1–10, 0.1 steps | Higher moves more heating into cheap hours, at the cost of more temperature swing. |
 | How strictly to hold the temperature | 5.0 | 0.1–20, 0.1 steps | The counterweight. Around 5 lets the house drift freely inside your allowed range; 10 keeps it noticeably closer to target; 20 or more behaves like an ordinary thermostat. |
 
@@ -561,7 +561,7 @@ warmth.
 |---|---|---|---|
 | How hard to chase low prices | 1.0 | 0.1–10 | Higher moves more heating into cheap hours and allows more swing. |
 | How strictly to hold the temperature | 5.0 | 0.1–20 | The most effective knob you have. It is weighed against the range you allow, so widening that range makes the optimizer bolder. |
-| Recalculate every | 30 min | 10–120, 5 steps | More often reacts quicker and does more work. |
+| Recalculate every | 30 min | 10–120, 5 steps | More often reacts quicker and does more work. Above 72 minutes, a silence counts as a power outage only after one and a quarter intervals. |
 | Cost of one compressor start | 0.0 | 0–10, 0.05 steps | In the same currency as your prices. Discourages plans that switch on and off repeatedly: above 0, the plan runs the pump in whole runs at or above its minimum power instead of averaging a lower level within a step. At 0 on an install that cannot run below its minimum power (it cannot duty-cycle), the plan prices each start at 0.1 instead, so committing the plan to whole runs does not add starts; any value above 0 is used as set. The **Compressor Starts** sensor counts *realised* starts and needs a power meter; the plan's own projected start count is not published on any entity. |
 | Caution with guessed prices | 0.0 | 0.0–2.0, 0.05 steps | Beyond the published horizon prices come from your learned daily shape. This adds a premium proportional to how wrong those guesses have tended to be. 0 trusts them at face value. |
 | Hold a safety margin where the model is unsure | off | on/off | Raises the comfort floor by the model's own expected error at that horizon, capped at 0.8 °C and shrinking as accuracy improves. |
@@ -1987,10 +1987,15 @@ only the key.
 lists of `{start, end}` ISO datetimes; an empty list means *forced off* for that
 channel, and omitting one leaves it automatic. Slots in `dhw_slots`
 are refused where an entry has no hot water, as `set_boost` refuses a boost there. `expires_at` defaults to 20 hours
-from now and must be in the future. Slots are validated in full before any
+from now and must be in the future; a later time is shortened to those 20 hours,
+with a warning in the log and the time you asked for in the response as
+`requested_expires_at`. Slots are validated in full before any
 coordinator is touched, so a rejected call leaves an existing pin untouched.
 Safety still wins: a forced-off slot is released if the house or the tank would
-breach a hard floor, and the legionella clock is never skipped. In `comfort`
+breach a hard floor, and the legionella clock is never skipped. A slot pinned on
+runs only where the pump has power left for it; the steps that could not run are
+listed as `not_run_space` and `not_run_dhw` in the plan sensors'
+`manual_override` attribute. In `comfort`
 and `boost` modes the pins still hold the pump off unless a safety floor
 releases the step; `off` leaves the optimizer disabled and reports no active
 override. In those two modes a pin is read at each optimization cycle,

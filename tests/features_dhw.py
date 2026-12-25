@@ -13,7 +13,8 @@ from __future__ import annotations
 import asyncio as _asyncio
 import logging as _dh_logging
 import sys
-from datetime import timedelta
+from dataclasses import replace as _dh_replace
+from datetime import datetime, timedelta
 from types import SimpleNamespace
 
 import numpy as np
@@ -21,6 +22,7 @@ from homeassistant.util import dt as _dh_dt
 
 from harness import FakeEntry, FakeHass, FakeState, Results, UTC, with_config
 
+from heatpump_optimizer import away as _dh_away
 from heatpump_optimizer import disinfection as _dh_dis
 from heatpump_optimizer import legionella as _dh_leg_mod
 from heatpump_optimizer import pump_mode as _dh_pm
@@ -32,11 +34,16 @@ from heatpump_optimizer.const import (
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _DhCoord
 from heatpump_optimizer.freq_control import FREQ_MODE_CONTROL as _DH_CONTROL
 from heatpump_optimizer.optimizer import (
+    ForecastSeries,
+    HeatPumpOptimizer,
+    OptimizationConfig,
+    SolveInputs,
     REASON_LEGIONELLA as _DH_LEG,
     _legionella_block as _dh_block,
     classify_dhw_steps as _dh_classify,
 )
 from heatpump_optimizer.pump_signals import PumpSignals
+from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState
 
 R = Results("Feature modules: the dhw seam")
 
@@ -449,6 +456,250 @@ _dh_gd.last_cycle = _dh_t0
 R.check(
     "R11: a credit at the boost-start instant counts; one before it does not",
     _dh_gd._credited(_dh_t0) is True and _dh_gd._credited(_dh_t0 + timedelta(seconds=1)) is False,
+)
+
+# #4724: the hot-water planner's two shortcuts, driven on the production planner.
+from heatpump_optimizer import dhw_planner as _sc_dp
+from heatpump_optimizer.optimizer import OptimizationConfig as _ScCfg
+from heatpump_optimizer.thermal_model import ThermalModel as _ScModel, ThermalParameters as _ScParams
+from plants import _dhw_ctx as _sc_ctx
+
+_SC_N = 96
+
+
+def _sc_planner():
+    model = _ScModel(_ScParams(dhw_enabled=True))
+    return _sc_dp.DhwPlanner(model, _ScCfg(horizon_hours=24, time_step_minutes=15), None, None)
+
+
+def _sc_context(planner, prices):
+    params = planner.model.params
+    return _sc_ctx(prices=prices, outdoor=np.full(_SC_N, 5.0), n=_SC_N, dt=0.25,
+                   params=params, c_dhw=params.dhw_tank_thermal_mass, p_dhw_max=3.0)
+
+
+def _sc_lp_rows(prices, demand):
+    """Rows of the first A_ub the minimum-cost plan hands to ``linprog``."""
+    planner, seen, real = _sc_planner(), [], _sc_dp.linprog
+
+    def spy(*args, **kwargs):
+        seen.append(kwargs["A_ub"].shape[0])
+        return real(*args, **kwargs)
+
+    _sc_dp.linprog = spy
+    try:
+        planner._plan_dhw_min_cost(
+            _sc_context(planner, prices), 45.0, np.full(_SC_N, 40.0), np.zeros(_SC_N),
+            np.full(_SC_N, 60.0), space_demand=demand, p_total_max=5.0)
+    finally:
+        _sc_dp.linprog = real
+    return seen[0] if seen else None
+
+
+_sc_flat = _sc_lp_rows(np.ones(_SC_N), np.full(_SC_N, 1.0))
+R.check(
+    "#4724: with spare capacity at every step and a flat price the plan's program "
+    "carries no contention block (two rows per step)",
+    _sc_flat == 2 * _SC_N, f"rows={_sc_flat}",
+)
+_sc_full = np.arange(_SC_N) % 8 < 4
+_sc_busy = _sc_lp_rows(np.where(_sc_full, 0.5, 2.0), np.where(_sc_full, 5.0, 1.0))
+R.check(
+    "#4724 null control: cheap steps with the pump already full keep the block (three rows per step)",
+    _sc_busy == 3 * _SC_N, f"rows={_sc_busy}",
+)
+
+
+def _sc_min_run(initial_temp):
+    """``(extend calls, per-slot checks, raised slots)`` for twelve weak slots."""
+    planner = _sc_planner()
+    model = planner.model
+    plan = np.zeros(_SC_N)
+    plan[4::8] = 0.05
+    calls = {"extend": 0, "fits": 0}
+    extend, fits = model.extend_dhw_temps, planner._dhw_raise_fits
+
+    def extend_spy(*args, **kwargs):
+        calls["extend"] += 1
+        return extend(*args, **kwargs)
+
+    def fits_spy(*args, **kwargs):
+        calls["fits"] += 1
+        return fits(*args, **kwargs)
+
+    model.extend_dhw_temps, planner._dhw_raise_fits = extend_spy, fits_spy
+    out = planner._apply_dhw_min_run(
+        plan, initial_temp, np.full(_SC_N, 5.0), np.zeros(_SC_N), 0.25, 3.0, 0.5,
+        np.full(_SC_N, 55.0))
+    return calls["extend"], calls["fits"], int(np.sum(out == 0.5))
+
+
+_sc_cold = _sc_min_run(20.0)
+R.check(
+    "#4724: when raising every weak slot at once fits, the repair simulates the plan "
+    "and the joint raise and checks no slot alone",
+    _sc_cold == (2, 0, 12), f"(extends, slot checks, raised)={_sc_cold}",
+)
+_sc_warm = _sc_min_run(55.0)
+R.check(
+    "#4724 null control: a tank at its ceiling takes the per-slot loop, one check per weak slot",
+    _sc_warm[1] == 12 and _sc_warm[0] > 2 and _sc_warm[2] < 12,
+    f"(extends, slot checks, raised)={_sc_warm}",
+)
+
+# --- #4437: a set-back solve plans no hot-water draws -----------------------
+from heatpump_optimizer import thermal_model as _aw_tm  # noqa: E402
+
+_aw_away = _dh_away.AwayState(active=True, target_temperature=16.0, dhw_min_temperature=20.0)
+_aw_floors = {"dhw_min_temp", "dhw_idle_min_temp"}
+_aw_off = {"dhw_daily_consumption": 0.0, "dhw_window_ready_energy": None, "dhw_ready_margin_c": 0.0}
+_aw_p = ThermalParameters(dhw_min_temp=45.0, dhw_window_ready_energy={"x": (3.0, 9)}, dhw_ready_margin_c=2.0)
+_aw_bands = {
+    name: _dh_away.solve_bands(OptimizationConfig(), _aw_p, state)[1]
+    for name, state in (("away", _aw_away), ("home", None), ("recovering", _dh_replace(_aw_away, recovery_active=True)))
+}
+R.check(
+    "#4437: a set-back solve's hot-water fields are the floors and no draws, learned target or margin",
+    _aw_bands["away"] == {"dhw_min_temp": 20.0, "dhw_idle_min_temp": 20.0, **_aw_off},
+    str(_aw_bands["away"]),
+)
+R.check(
+    "#4437 null control: at home and recovering the fields are the two configured floors alone",
+    all(_aw_bands[n] == {k: getattr(_aw_p, k) for k in _aw_floors} for n in ("home", "recovering")),
+    str(_aw_bands),
+)
+
+_aw_base = dict(
+    dhw_enabled=True, dhw_tank_volume=200.0, dhw_min_temp=45.0, dhw_setpoint=55.0,
+    dhw_windows=[(6.0, 9.0), (17.0, 22.0)], dhw_daily_consumption=150.0, dhw_legionella_enabled=True,
+)
+_aw_valve = {"mixing_valve_mode": "smart_write"}
+_aw_setups = {
+    "separate tank, one zone": {},
+    "separate tank, two zones": {"two_zone_enabled": True},
+    "combi store": {**_aw_valve, "dhw_combi_tank_enabled": True, "combi_potable_volume_l": 40.0,
+                    "buffer_tank_volume": 500.0},
+    "wood tank with coil": {**_aw_valve, "two_zone_enabled": True, "wood_tank_configured": True,
+                            "dhw_wood_coil_enabled": True, "buffer_tank_volume": 200.0, "wood_tank_volume": 500.0},
+}
+
+
+def _aw_plan(setup, state, tank=40.0, hours_since=48.0):
+    """One production solve under ``state``'s bands; mild weather, so a combi
+    store's space side asks for nothing. Returns (params, kWh, hottest tank)."""
+    cfg = OptimizationConfig()
+    params = ThermalParameters(**_aw_base, **_aw_setups[setup])
+    cfg_bands, dhw_bands = _dh_away.solve_bands(cfg, params, state)
+    params, cfg = _dh_replace(params, **dhw_bands), _dh_replace(cfg, **cfg_bands)
+    wood = {"wood_tank_temperature": 20.0} if params.wood_tank_configured else {}
+    result = HeatPumpOptimizer(ThermalModel(params), cfg).optimize(inputs=SolveInputs(
+        state=ThermalState(
+            room_temperature=21.0, slab_temperature=23.0, dhw_temperature=tank,
+            buffer_tank_temperature=tank if params.combi_tank_active else 35.0,
+            outdoor_temperature=18.0, dhw_hours_since_legionella=hours_since, **wood),
+        forecast=ForecastSeries(
+            prices=np.full(96, 1.0), outdoor_temps=np.full(96, 18.0), wind_speeds=np.zeros(96),
+            precipitation=np.zeros(96), solar_radiation=np.zeros(96)),
+        start_time=datetime(2026, 1, 15, 6, 0)))
+    kwh = float(np.sum(result.dhw_power_schedule)) * cfg.dt_hours
+    return params, kwh, float(max(result.dhw_temp_trajectory))
+
+
+for _aw_name in _aw_setups:
+    _aw_hp, _aw_home, _ = _aw_plan(_aw_name, None)
+    _, _aw_kwh, _ = _aw_plan(_aw_name, _aw_away)
+    R.check(
+        f"#4437 ({_aw_name}): away, a 40 C tank over a 20 C away minimum plans no hot water",
+        _aw_kwh < 1e-6, f"away {_aw_kwh:.3f} kWh",
+    )
+    R.check(
+        f"#4437 null control ({_aw_name}): the same house at home plans hot water",
+        _aw_home > 0.5 and _aw_hp.combi_tank_active == (_aw_name == "combi store")
+        and _aw_hp.dhw_coil_active == (_aw_name == "wood tank with coil"),
+        f"home {_aw_home:.3f} kWh",
+    )
+    _, _aw_cold, _aw_top = _aw_plan(_aw_name, _aw_away, tank=15.0)
+    R.check(
+        f"#4437 ({_aw_name}): away, a tank under the away minimum is still charged to it",
+        _aw_cold > 0.0 and _aw_top >= 20.0, f"{_aw_cold:.3f} kWh to {_aw_top:.1f} C",
+    )
+    # A combi store's step refuses the charge over the store's rating (``rating_max_temp``, 60 C here) and then
+    # gives the house its heat, so its published peak reads 59.52 C, at home too. The plan is judged without that
+    # refusal: it reaches the temperature, and the published plan buys the same energy.
+    _, _aw_leg, _aw_top = _aw_plan(_aw_name, _aw_away, hours_since=1000.0)
+    _aw_full, _aw_home_top = (_aw_leg, _aw_top), _aw_plan(_aw_name, None, hours_since=1000.0)[2]
+    if _aw_hp.combi_tank_active:
+        _aw_step = _aw_tm.store_step
+        _aw_tm.store_step = lambda *a: (lambda s: (s[0], 0.0, *s[2:]))(_aw_step(*a))
+        try:
+            _aw_full = _aw_plan(_aw_name, _aw_away, hours_since=1000.0)[1:]
+        finally:
+            _aw_tm.store_step = _aw_step
+    R.check(
+        f"#4437 ({_aw_name}): away, a due legionella cycle still reaches the disinfection temperature",
+        _aw_leg > 0.0 and _aw_full[1] >= _aw_hp.dhw_legionella_temp - 0.1 and abs(_aw_leg - _aw_full[0]) <= 0.05
+        and _aw_top >= _aw_home_top - 0.1,
+        f"{_aw_leg:.3f} kWh to {_aw_top:.2f} C, unrefused {_aw_full[0]:.3f} kWh to {_aw_full[1]:.2f} C, "
+        f"at home {_aw_home_top:.2f} C",
+    )
+
+_aw_coord = _dh_coord(dhw_windows="06:00-09:00", dhw_quantile_targets_enabled=True)
+_aw_coord._dhw_learner.draw_stats.reservoirs["06:00-09:00"] = [3.0] * 10
+_aw_coord._immersion_dhw_margin = lambda now: 3.0
+
+
+def _aw_hubs(state):
+    _aw_coord._away_state = state
+    try:
+        params = _aw_coord._solve_hubs(96, banded=True)[1]
+    except TypeError as err:
+        return repr(err)
+    return {k: getattr(params, k) for k in _aw_off}
+
+
+_aw_at_home, _aw_gone = _aw_hubs(_dh_away.AwayState()), _aw_hubs(_aw_away)
+R.check(
+    "#4437: the coordinator's solve copy takes the away values over its learned target and margin",
+    _aw_gone == _aw_off, str(_aw_gone),
+)
+R.check(
+    "#4437 null control: at home the same coordinator plans its learned target and margin",
+    isinstance(_aw_at_home, dict) and bool(_aw_at_home["dhw_window_ready_energy"])
+    and _aw_at_home["dhw_ready_margin_c"] == 3.0 and _aw_at_home["dhw_daily_consumption"] > 0.0,
+    str(_aw_at_home),
+)
+
+_ed_weak = _sc_planner()
+_ed_weak_plan, _ed_stale = np.zeros(_SC_N), []
+_ed_weak_plan[4::8] = 0.05
+_ed_asked, _ed_fits = _ed_weak_plan.copy(), _ed_weak._dhw_raise_fits
+
+
+def _ed_fits_spy(candidate, base, ceiling, slot, plan, *args, **kwargs):
+    held = plan.copy()
+    held[slot] = _ed_asked[slot]
+    walk = _ed_weak._dhw_plan_temps(held, 55.0, np.full(_SC_N, 5.0), np.zeros(_SC_N), 0.25)
+    _ed_stale.append(float(np.max(np.abs(walk - base))))
+    return _ed_fits(candidate, base, ceiling, slot, plan, *args, **kwargs)
+
+
+_ed_weak._dhw_raise_fits = _ed_fits_spy
+_ed_weak._apply_dhw_min_run(_ed_weak_plan, 55.0, np.full(_SC_N, 5.0), np.zeros(_SC_N), 0.25, 3.0, 0.5,
+                            np.full(_SC_N, 55.0))
+R.check(
+    "a refused raise is walked back out of the reference track before the next slot is judged",
+    len(_ed_stale) == 12 and max(_ed_stale) <= 1e-9,
+    f"worst {max(_ed_stale, default=0.0):.6f} K",
+)
+
+_ed_hubs = None
+try:
+    _ed_hubs = _aw_coord._solve_hubs(96, banded=False)[1]
+except NameError as err:
+    _ed_hubs = repr(err)
+R.check(
+    "an unbanded solve copy is built, with no away values to lay over it",
+    isinstance(_ed_hubs, ThermalParameters), str(_ed_hubs)[:200],
 )
 
 

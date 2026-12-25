@@ -2449,6 +2449,66 @@ const editable = () => {
   function SlotModelOf(card) { return card.constructor.slots; }
 }
 
+// The editor prices a solar day as the plan does (#4707): covered kWh at the
+// export compensation, the surplus shared by both channels' total draw.
+{
+  const t0 = Date.parse(plan.space_plan.forecast[0].t);
+  const hour = 3600000;
+  const solarDay = ({ exportPrice = 0.1, surplus = 3, planned = "night", dhwKw = 0 } = {}) => {
+    const steps = Array.from({ length: 8 }, (_, i) => ({
+      t: new Date(t0 + i * hour / 4).toISOString(), noon: i >= 4 }));
+    const rows = (field, kw, extra) => steps.map((s) => ({
+      t: s.t, price: s.noon ? 1.5 : 1.0, [field]: s.noon === (planned === "noon") ? kw : 0,
+      ...(extra ? { pv_surplus: s.noon ? surplus : 0 } : {}) }));
+    const st = JSON.parse(JSON.stringify(slotStates));
+    Object.assign(st[DEFAULT_SPACE].attributes, { forecast: rows("space_power", 2, surplus !== null) },
+      exportPrice === null ? {} : { pv_export_price: exportPrice });
+    st[DEFAULT_DHW].attributes.forecast = rows("dhw_power", dhwKw, false);
+    return build(st, { what_if: true });
+  };
+  const night = [{ start: t0, end: t0 + hour }];
+  const noon = [{ start: t0 + hour, end: t0 + 2 * hour }];
+  const priced = (opts, space, dhw = []) => {
+    const k = solarDay(opts);
+    k.manual.runs = { space, dhw };
+    k.manual.dirty = true;
+    return k.manual.costDelta();
+  };
+  const near = (a, b) => Math.abs(a - b) < 1e-9;
+  const toSun = priced({}, noon);
+  check("moving a run into the sun reads cheaper where the raw price read dearer",
+    near(toSun.planned, 2) && near(toSun.edited, 0.2), JSON.stringify(toSun));
+  const fromSun = priced({ planned: "noon" }, night);
+  check("moving a run out of the sun reads dearer where the raw price read cheaper",
+    near(fromSun.planned, 0.2) && near(fromSun.edited, 2), JSON.stringify(fromSun));
+  const both = priced({ planned: "noon", dhwKw: 2 }, noon, noon);
+  check("two channels share one surplus instead of each being credited with it",
+    near(both.planned, 1.8) && near(both.edited, 1.8), JSON.stringify(both));
+  const dear = priced({ exportPrice: 2.0 }, noon);
+  check("an export price above the import price charges the covered kWh at it",
+    near(dear.edited, 4), JSON.stringify(dear));
+  const none = priced({ exportPrice: null, surplus: null }, noon);
+  check("without solar the editor prices at the market price",
+    near(none.planned, 2) && near(none.edited, 3), JSON.stringify(none));
+
+  // Parity with Python: the plan's own per-step powers cost its published totals.
+  const solar = plan.solar_plan;
+  const st = JSON.parse(JSON.stringify(slotStates));
+  Object.assign(st[DEFAULT_SPACE].attributes, solar.space);
+  Object.assign(st[DEFAULT_DHW].attributes, solar.dhw);
+  const k = build(st, { what_if: true });
+  const own = k.manual.priced([["space", "space_power"], ["dhw", "dhw_power"]].map(([ch, field]) => ({
+    forecast: k.plan.forecastOf(ch), kw: (p) => Number(p[field]) || 0 })));
+  const published = solar.space.total_cost + solar.dhw.total_cost;
+  // Rows carry price and power to 2 decimals: half a cent of price per kWh.
+  const slack = 0.02 + 0.006 * (solar.space.total_energy_kwh + solar.dhw.total_energy_kwh);
+  const raw = [["space", "space_power"], ["dhw", "dhw_power"]].reduce((n, [ch, field]) =>
+    n + k.plan.forecastOf(ch).reduce((m, p) => m + (Number(p[field]) || 0) * Number(p.price) / 4, 0), 0);
+  check("the editor's price for the plan's own powers is the plan's published cost (solar)",
+    Math.abs(own - published) <= slack && raw - published > 3 * slack,
+    `editor ${own} published ${published} raw ${raw} slack ${slack}`);
+}
+
 // Applying pins the arrangement through the service the backend exposes.
 {
   drag.manual.reset();
@@ -2788,8 +2848,20 @@ check("the hand-scheduled reason has a label",
   });
   const note = released.shadowRoot.querySelector(".wi-override");
   check("a pin released for safety is reported, not hidden",
-    !!note && /released to protect/i.test(note.textContent),
+    !!note && /released to protect/i.test(note.textContent)
+      && !/could not run/i.test(note.textContent),
     note && note.textContent);
+  const notRun = (space, dhw) => withOverride({
+    active: true,
+    expires_at: new Date(FROZEN + 6 * HOUR).toISOString(),
+    space_slots: [], dhw_slots: [], released_space: [], released_dhw: [],
+    not_run_space: space, not_run_dhw: dhw,
+  }).shadowRoot.querySelector(".wi-override").textContent;
+  const [none, one, three] = [notRun([], []), notRun([4], []), notRun([4, 5], [6])];
+  check("a pinned step that could not run is reported, counted over both channels",
+    !/could not run/i.test(none) && /1 pinned step could not run/i.test(one)
+      && /3 pinned steps could not run/i.test(three) && !/released to protect/i.test(three),
+    JSON.stringify([none, one, three]));
 }
 
 {

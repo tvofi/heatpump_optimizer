@@ -1632,7 +1632,7 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
             "projection": _PROJECTION,
             "horizon_hours": float((self._data()).get("horizon_hours", 24.0)),
             "total_energy_kwh": plan.get("total_energy_kwh", 0.0),
-            "total_cost": plan.get("total_cost", 0.0),
+            "total_cost": plan.get("total_cost", 0.0), **{k: plan[k] for k in ("pv_export_price",) if k in plan},  # PV only
             "active_now": plan.get("active_now", False),
             "next_slot_start": next_slot,
             # The schedule this plan was made against, so the card's what-if

@@ -180,15 +180,18 @@ class ChargeOffset:
     def observe(self, supply: float | None, store: float | None, returned: float | None = None,
                 ceiling_c: float | None = None) -> None:
         """Fold one charging sample. Dropped: a missing or non-finite reading,
-        a supply not above the return (the pump is not delivering), and a
-        supply within CHARGE_CEILING_BAND_K of the pump's ceiling."""
+        a supply not above the return (the pump is not delivering), a
+        supply within CHARGE_CEILING_BAND_K of the pump's ceiling, and a
+        lead outside [0, FLOW_SUPPLY_MAX_C], which :meth:`restore` refuses."""
         if supply is None or store is None or not np.isfinite(supply) or not np.isfinite(store):
             return
         if returned is not None and not supply > returned:
             return
         if ceiling_c is not None and supply >= ceiling_c - CHARGE_CEILING_BAND_K:
             return
-        self.samples = (self.samples + [float(supply) - float(store)])[-CHARGE_OFFSET_WINDOW:]
+        lead = float(supply) - float(store)
+        if 0.0 <= lead <= FLOW_SUPPLY_MAX_C:
+            self.samples = (self.samples + [lead])[-CHARGE_OFFSET_WINDOW:]
 
     def offset_k(self, prior_k: float) -> float:
         """The learned median, clipped to [0, max_k]; ``prior_k`` until enough samples."""
@@ -255,7 +258,7 @@ class CouplingShare:
     #: The closing interval's ``(dt hours, wood K per hour)``, or None; not persisted.
     rate: tuple[float, float] | None = None
 
-    def advance_wood(self, ts: float, wood_c: float | None) -> tuple[float, float] | None:
+    def advance_wood(self, ts: float, wood_c: float | None, max_h: float = COUPLING_ANCHOR_MAX_H) -> tuple[float, float] | None:
         """Move the anchor to this reading; ``(dt hours, K per hour)`` since the
         last, or None with no usable pair (a missing reading or a gap past the horizon drops it)."""
         self.rate = None
@@ -263,7 +266,7 @@ class CouplingShare:
         if prev is None or self._anchor is None:
             return None
         dt_h = (ts - prev[0]) / 3600.0
-        if not 0.0 < dt_h <= COUPLING_ANCHOR_MAX_H:
+        if not 0.0 < dt_h <= max_h:
             return None
         self.rate = (dt_h, (self._anchor[1] - prev[1]) / dt_h)
         return self.rate
@@ -431,9 +434,9 @@ class FlowCurveBias:
         elif dhw_share >= 1.0 - share_limit and tank_c is not None and supply > tank_c:
             self.charge_dhw.observe(supply, tank_c, ceiling_c=ceiling_c)
 
-    def advance_coupling(self, now: datetime, wood_c: float | None) -> None:
+    def advance_coupling(self, now: datetime, wood_c: float | None, max_h: float = COUPLING_ANCHOR_MAX_H) -> None:
         """Move the coupling share's wood-tank anchor: every closing interval, whatever the gates."""
-        self.coupling.advance_wood(now.timestamp(), wood_c)
+        self.coupling.advance_wood(now.timestamp(), wood_c, max_h)
 
     def fold_coupling(self, dhw_share: float, share_limit: float, plant: tuple[ThermalParameters, ThermalModel],
                       state: ThermalState, power_kw: float | None, heat_kw: float | None,

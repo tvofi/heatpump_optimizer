@@ -44,7 +44,7 @@ from custom_components.heatpump_optimizer import coordinator as coord  # noqa: E
 from custom_components.heatpump_optimizer import const  # noqa: E402
 from custom_components.heatpump_optimizer.payload import REASON_IDLE_FUSE  # noqa: E402
 from custom_components.heatpump_optimizer.defrost import DefrostDerate, in_frost_band  # noqa: E402
-from custom_components.heatpump_optimizer.optimizer import classify_space_steps  # noqa: E402
+from custom_components.heatpump_optimizer.optimizer import IdleContext, classify_space_steps  # noqa: E402
 from custom_components.heatpump_optimizer.optimizer import OptimizationConfig  # noqa: E402
 from custom_components.heatpump_optimizer.thermal_model import (  # noqa: E402
     ThermalModel, ThermalParameters, heat_per_cop_kw, levels_clamped)
@@ -167,7 +167,7 @@ def run_cell(climate, modulation, plant, learn):
                             floor = np.full(len(t_out), cfg["min_temperature"])
                             reasons = classify_space_steps(
                                 caps, np.ones(len(t_out)), np.concatenate([[floor[0]], floor]), floor,
-                                np.ones(len(t_out)), None, len(t_out), caps=caps)
+                                np.ones(len(t_out)), None, len(t_out), idle=IdleContext(caps=caps))
                             bad = plan_heat < need - TOL_KW
                             has_code = np.array([r == REASON_IDLE_FUSE for r in reasons])
                             points += len(t_out)

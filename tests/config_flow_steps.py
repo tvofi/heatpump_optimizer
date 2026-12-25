@@ -98,6 +98,7 @@ import ast  # noqa: E402
 import asyncio  # noqa: E402
 import json  # noqa: E402
 import logging  # noqa: E402
+import math  # noqa: E402
 import pathlib  # noqa: E402
 import re  # noqa: E402
 import sys  # noqa: E402
@@ -113,6 +114,7 @@ sys.path.insert(
     ),
 )
 
+import numpy as np  # noqa: E402
 import voluptuous as vol  # noqa: E402
 
 from harness import FakeEntry, FakeHass, FakeState, Results, TRANSLATED_LANGS  # noqa: E402
@@ -127,7 +129,7 @@ from golden import (  # noqa: E402
     schema_fingerprint,
 )
 
-from heatpump_optimizer import config_flow, const, quick_setup, room_source, settings_index, setup_slots, topology  # noqa: E402
+from heatpump_optimizer import assistant_flow, config_flow, const, quick_setup, room_source, settings_index, setup_slots, topology  # noqa: E402
 from heatpump_optimizer.dhw_schedule import day_overrides_enabled  # noqa: E402
 from heatpump_optimizer.freq_control import (  # noqa: E402
     FREQ_MODE_CONTROL,
@@ -10353,6 +10355,22 @@ async def helper_boundaries():
     check("_helpers", "error", "1.5 vs 1 differ both ways, 1 vs 1.0 is the same, the miss is False",
           same[:3] == [False, False, True] and same[3] is False, repr(same))
 
+    mixed = [config_flow._same_setting(s, p) for s, p in ((True, "1"), ("1", True), (1, True), (True, 1.0))]
+    alike = [config_flow._same_setting(s, p) for s, p in (("5", 5), (5, 5.0), (True, True))]
+    check("_helpers", "error", "a boolean is never a number's other type; null: 5 as text or a float, and True twice, are",
+          mixed == [False] * 4 and alike == [True] * 3, f"{mixed} {alike}")
+    kept = [assistant_flow._kept_review_changes({"k": new}, {"k"}, {"k": old}, config_flow._same_setting)
+            for old, new in ((1, True), (5, "5"), (True, True))]
+    check("_helpers", "error", "the assistant's review keeps True posted over a stored 1; null: it drops \"5\" over 5",
+          kept == [{"k": True}, {}, {}], repr(kept))
+
+    # The widened bound, 1.5 from a declared 0: only a real number is a grid, and its base too.
+    grid = [config_flow._on_grid(0.0, 1.5, 0.0, step, math.floor)
+            for step in (True, float("nan"), "1", np.float32(1), np.int64(1), 0, "any", 1, 1.0)]
+    base = [config_flow._on_grid(low, 1.5, 0.0, 1.0, math.floor) for low in (None, True, float("nan"), 0.25)]
+    check("_helpers", "error", "a boolean or NaN step or base snaps nothing; null: text and numpy scalars never did, a number does",
+          grid == [1.5] * 7 + [1.0, 1.0] and base == [1.5, 1.5, 1.5, 1.25], f"{grid} {base}")
+
     # A sourced flow changes the entry its context names, not the first
     # one; with no id to go by, the first entry is the fallback.
     hass = FakeHass()
@@ -11414,6 +11432,22 @@ async def tibber_check_failures_are_logged():
                 and all(said in line and secret not in line for line in sink.lines), f"{got} {sink.lines}")
 
 
+async def page_texts_get_their_values():
+    """The gaps in an options page's text: filled by the page's own function, and none for a page without one."""
+    async def opened(page):
+        entry = FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home"})
+        try:
+            form = await getattr(_options_flow_over(FakeHass(), entry), f"async_step_{page}")()
+        except TypeError as err:
+            return repr(err)
+        return form.get("description_placeholders")
+
+    got = {page: await opened(page) for page in ("hot_water", "building")}
+    R.check("the hot water page's text gets the shortest window from the function the page registers",
+            got["hot_water"] == dict(config_flow._WINDOW_PLACEHOLDERS), repr(got))
+    R.check("null control: a page registered without values opens, and its text gets none", not got["building"], repr(got))
+
+
 async def main() -> int:
     if "--self-check" in sys.argv:
         return await self_check()
@@ -11424,6 +11458,7 @@ async def main() -> int:
     sink.emit = lambda record: None
     logging.getLogger().addHandler(sink)
 
+    await page_texts_get_their_values()
     LEDGER.install_tracker()
     pin_number_selector_convention()
     await token_surfaces_agree()

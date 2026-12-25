@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.interval_in_force BOOLOP ea1c5a05",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        stands = self._commanded_at is not None and 0.0 <= utc_elapsed_seconds(now, self._commanded_at) < 60.0 * due",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`stands = self._commanded_at is not None or 0.0 <= utc_elapsed_seconds(now, self._commanded_at) < 60.0 * due`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=7."
+}

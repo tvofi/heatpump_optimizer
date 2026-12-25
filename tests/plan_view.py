@@ -8,6 +8,8 @@ from profiles import solve_inputs  # noqa: E402
 from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState
 from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
+from heatpump_optimizer.entity import action_heating_channels
+from heatpump_optimizer.published_plan import plan_views
 
 START = datetime(2026,1,15,0,0)
 # Single-zone by default, which is what every gate lane wants: a one-zone house
@@ -15,7 +17,7 @@ START = datetime(2026,1,15,0,0)
 # drops them and the payload exercises the duplicate rule. `HPO_PLAN_TWO_ZONE`
 # asks for the other house, whose zones genuinely diverge -- the only way to
 # render the card's house-zone dashes at all. It exists so a figure generator
-# does not have to keep its own copy of the `_build_plan_views` shim below;
+# does not have to keep its own copy of the `plan_views` call below;
 # that copy is exactly the drift #101 cost the card harnesses once already.
 _two_zone = os.environ.get("HPO_PLAN_TWO_ZONE") == "1"
 cfg = house(two_zone=_two_zone, dhw=True)
@@ -49,16 +51,11 @@ for lead, err in ((1.0, 0.4), (3.0, 0.9), (6.0, 1.5), (12.0, 2.2), (24.0, 3.0)):
     dhw_acc.lead_sigma[lead] = err
     dhw_acc.lead_counts[lead] = 20
 
-class Fake:
-    _opt_config = oc
-    # The model's flag the plan view's floors read (D12-s1-01).
-    _thermal_params = p
-    _dhw_accuracy = dhw_acc
-    _build_plan_views = Coord._build_plan_views
-    _dhw_confidence_band = Coord._dhw_confidence_band
 # The action a solve at START cuts: what the coordinator publishes at the
 # solve instant, so the plan views' active_now is the climate's own reading.
-views = Fake()._build_plan_views(r, opt.get_current_action(r, START))
+views = plan_views(
+    r, active=action_heating_channels(opt.get_current_action(r, START)), params=p, dt_hours=oc.dt_hours,
+    dhw_accuracy=dhw_acc, source_field={}, cooling=False)
 
 for key in ("space_plan","dhw_plan"):
     v = views[key]
@@ -68,6 +65,31 @@ for key in ("space_plan","dhw_plan"):
     if v["slots"]:
         print("  first slot:", json.dumps(v["slots"][0]))
         print("  last slot :", json.dumps(v["slots"][-1]))
+
+# ---- a solar day (#4707) ----------------------------------------------------
+# The same house with surplus at noon and a low export compensation, published
+# through the real plan sensors: card.mjs prices the editor on these attributes
+# and compares it with the published totals.
+import dataclasses
+from harness import FakeCoordinator, FakeEntry
+from heatpump_optimizer.sensor import DHWHeatingPlanSensor, SpaceHeatingPlanSensor
+_pv_oc = dataclasses.replace(oc, pv_export_price=0.1)
+_pv_opt = HeatPumpOptimizer(ThermalModel(p), _pv_oc)
+_pv_surplus = np.zeros(len(pr))
+_pv_surplus[36:68] = 3.0 * np.sin(np.linspace(0.0, np.pi, 32))
+_pv_r = _pv_opt.optimize(inputs=solve_inputs(
+    initial_state=st, prices=pr, outdoor_temps=ot, wind_speeds=wind,
+    precipitation=rain, solar_radiation=sol, start_time=START, pv_surplus=_pv_surplus,
+))
+_pv_views = plan_views(
+    _pv_r, active=action_heating_channels(_pv_opt.get_current_action(_pv_r, START)), params=p, dt_hours=oc.dt_hours,
+    dhw_accuracy=dhw_acc, source_field={}, cooling=False)
+_pv_data = FakeCoordinator({**_pv_views, "dhw_enabled": True})
+views["solar_plan"] = {
+    key: {name: value for name, value in sensor(_pv_data, FakeEntry()).extra_state_attributes.items()
+          if name in ("forecast", "total_cost", "total_energy_kwh", "pv_export_price")}
+    for key, sensor in (("space", SpaceHeatingPlanSensor), ("dhw", DHWHeatingPlanSensor))
+}
 
 # ---- reason codes and price provenance (items 16, 7) ---------------------
 #

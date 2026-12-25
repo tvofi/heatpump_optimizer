@@ -56,6 +56,20 @@ from heatpump_optimizer.thermal_model import ThermalModel, ThermalState
 R = Results("Feature modules: the inputs seam")
 
 
+def _og_put(base, value, declared, step):
+    """What the field's grid makes of ``value``, or the name of what stopped it."""
+    try:
+        return _br_cf._on_grid(base, value, declared, step, round)
+    except Exception as err:  # noqa: BLE001 - a stop is an answer here, and never the right one
+        return type(err).__name__
+
+
+_og_cases = [((0.0, 1.3, 2.0, 0.5), 1.5), ((0.0, 1.3, 1.3, 0.5), 1.3), ((None, 1.3, 2.0, 0.5), 1.3), ((0.0, 1.3, 2.0, None), 1.3),
+             ((0.0, 1.3, 2.0, 0.0), 1.3), ((0.0, 1.3, 2.0, -0.5), 1.3), ((0.0, 1.3, 2.0, "any"), 1.3)]
+_og_wrong = [(case, got, want) for case, want in _og_cases if (got := _og_put(*case)) != want]
+R.check("a figure off its field's grid is moved to it; one that is the declared value, or has no grid, stays", not _og_wrong, repr(_og_wrong))
+
+
 R.section("R11-SEAM-combi-split: hot water counted by use on a combi store, the fraction and the forecast")
 # The owner is heat_energy (combi_dhw_fraction, recount_dhw); the forecast
 # reads it in DhwPlanner._baseline_dhw_economics, the solve carries it on
@@ -678,6 +692,23 @@ R.check(
     repr(_wp_fresh.as_dict()),
 )
 
+
+def _wp_hours(minutes, gap_min):
+    """Pump-origin kWh after two updates ``gap_min`` apart, the detector's sample limit as the coordinator derives it at ``minutes``."""
+    det = ExternalHeatDetector(ExternalHeatConfig(enabled=True, wood_tank_volume_l=1000.0, max_sample_hours=max(1.0, 1.5 * minutes / 60.0)))
+    for at in (_WP_T0, _WP_T0 + timedelta(minutes=gap_min)):
+        st = det.update(ExternalHeatObservation(now=at, outlet_temp=60.0, wood_top=50.0, wood_bottom=50.0, hp_tank_temp=45.0,
+                                                buffer_temp=80.0, plant=_WP_JOINED, pump_heat_kw=6.0))
+    return st.pump_origin_kwh
+
+
+_wp_long = {k: _wp_hours(*k) for k in ((30, 30.1), (60, 60.1), (90, 90.1), (120, 120.1), (30, 61.0), (120, 240.0))}
+R.check(
+    "D6-s1-88: joined tanks credit the pump's heat over a cycle five seconds past its interval at every interval, so it is no "
+    "longer booked as fire at 60 min and up; null control, 61 min at a 30 min interval and a four-hour gap credit none",
+    all(v > 0.5 for v in list(_wp_long.values())[:4]) and list(_wp_long.values())[4:] == [0.0, 0.0], repr(_wp_long),
+)
+
 # The provenance arithmetic's own bounds, as values (mutation survivors of PR #4333 the detector runs above never reach).
 from heatpump_optimizer.external_heat import (  # noqa: E402
     account_provenance as _wp_acc,
@@ -729,6 +760,114 @@ R.check(
     _wp_win["same instant"] == 1.0 and _wp_win["past it"] == 1.0
     and 1.0 < _wp_win["half hour"] <= 20.0 and 1.0 < _wp_win["the horizon"] <= 20.0,
     repr(_wp_win),
+)
+
+
+def _wp_gap(missing=None, plant=_WP_JOINED, gap=1):
+    """(pump-origin kWh, fire share) before, at the end of and after ``gap`` 15-minute cycles without one reading."""
+    d, out = ExternalHeatDetector(ExternalHeatConfig(enabled=True, wood_tank_volume_l=500.0)), []
+    for k in range(9 + gap):
+        obs = dict(now=_WP_T0 + timedelta(minutes=15 * k), wood_top=60.0, wood_bottom=45.0, buffer_temp=70.0,
+                   hp_tank_temp=35.0, outlet_temp=60.0, plant=plant, pump_heat_kw=8.0)
+        if missing and 8 <= k < 8 + gap:
+            obs[missing] = None
+        d.update(ExternalHeatObservation(**obs))
+        out.append((round(d.state.pump_origin_kwh, 6), round(d.state.fire_share, 6)))
+    return out[7], out[7 + gap], out[8 + gap]
+
+
+_WP_READINGS = ("pump_heat_kw", "buffer_temp", "hp_tank_temp", "wood_top")
+_wp_gaps = {m: _wp_gap(m) for m in _WP_READINGS}
+_wp_full = _wp_gap()
+R.check(
+    "wood provenance: a joined plant keeps its split through one cycle without any one of the four readings, and credits "
+    "again after it (D14-s3-93); null: with every reading the same cycle credits the coupling",
+    _wp_full[0][0] > 0.0 and _wp_full[1][0] > _wp_full[0][0]
+    and all(v[0] == v[1] == _wp_full[0] and v[2][0] > v[1][0] for v in _wp_gaps.values()),
+    f"{_wp_full} {_wp_gaps}",
+)
+_wp_long = _wp_gap("wood_top", gap=8)
+R.check(
+    "wood provenance: a tank unread for two hours keeps its split too, and the reading that ends the gap is past the "
+    "hour's horizon, so it neither credits nor debits",
+    _wp_long[0] == _wp_long[1] == _wp_long[2] == _wp_full[0], repr(_wp_long),
+)
+_wp_apart = replace(_WP_JOINED, tank_coupling="separate")
+_wp_none = {m: _wp_gap(m, _wp_apart) for m in (None, *_WP_READINGS)}
+R.check(
+    "wood provenance: null: separate tanks hold no pump-origin energy and a fire share of 1, with or without a gap",
+    set(_wp_none.values()) == {((0.0, 1.0),) * 3}, repr(_wp_none),
+)
+
+
+def _wp_unread(plant, **missing):
+    """account_provenance from 10 of 40 kWh, half an hour later at 20 kWh."""
+    obs = replace(ExternalHeatObservation(now=_WP_T0, outlet_temp=60.0, wood_top=70.0, wood_bottom=70.0,
+                                          hp_tank_temp=45.0, buffer_temp=80.0, plant=plant, pump_heat_kw=6.0), **missing)
+    return _wp_acc(20.0, 10.0, (_WP_T0 - timedelta(minutes=30), 40.0), obs)[:2]
+
+
+_wp_debit = _wp_unread(_WP_JOINED, pump_heat_kw=None), _wp_unread(_WP_JOINED, buffer_temp=None), _wp_unread(_wp_apart)
+R.check(
+    "wood provenance: with the pump's heat or the buffer unread the pump-origin energy still falls with the tank "
+    "(10 of 40 kWh, the tank at 20: 5); null: separate tanks book none of it",
+    _wp_debit == ((5.0, 0.75), (5.0, 0.75), (0.0, 1.0)), repr(_wp_debit),
+)
+
+
+def _wp_held(plant):
+    """The split of a detector holding 3 kWh and a half fire share when the tank's energy is unread."""
+    obs = ExternalHeatObservation(now=_WP_T0, outlet_temp=60.0, buffer_temp=80.0, plant=plant, pump_heat_kw=6.0)
+    return _wp_eh._split_wood_energy(None, (3.0, 0.5), (_WP_T0, 40.0), obs)
+
+
+_wp_holds = _wp_held(_WP_JOINED), _wp_held(_wp_apart), _wp_held(replace(_WP_JOINED, mixing_valve_mode="none"))
+R.check(
+    "wood provenance: an unread tank keeps the split and its anchor while the tanks are joined; null: once they are "
+    "separate, or joined on a plant without the two-tank model, the held split and the anchor are dropped",
+    _wp_holds == ((3.0, 0.5, (_WP_T0, 40.0)), (0.0, 1.0, None), (0.0, 1.0, None)), repr(_wp_holds),
+)
+
+
+def _wp_fade(*minutes):
+    """The confidence at each clock reading, minutes after the last active cycle, on one detector."""
+    d, out = ExternalHeatDetector(ExternalHeatConfig(enabled=True, decay_minutes=90.0)), []
+    d.state.last_active = _WP_T0
+    for m in minutes:
+        d._decay(_WP_T0 + timedelta(minutes=m))
+        out.append((round(d.state.confidence, 4), d.state.fading))
+    return out
+
+
+_wp_back, _wp_ahead = _wp_fade(-60, -15, 30), _wp_fade(0, 0.5, 30, 90)
+R.check(
+    "external heat: a clock set back 60 minutes restarts the fade at full confidence, never above it, and it ends one "
+    "window later (D1-s2-10); null: 0, half, 30 and 90 of 90 minutes on a steady clock count down from the first",
+    _wp_back == [(1.0, True), (0.5, True), (0.0, False)] and _wp_ahead == [(1.0, True), (0.9944, True), (0.6667, True), (0.0, False)],
+    f"{_wp_back} {_wp_ahead}",
+)
+
+
+def _wp_inlet(*readings):
+    """The inlet reference per reading, on one parameter object, so its memo is asked too."""
+    p, out = _BrTP(dhw_inlet_temp=10.0), []
+    for value in readings:
+        p.dhw_inlet_current = value
+        out.append(p.dhw_inlet_reference)
+    return out
+
+
+_wp_inlets = _wp_inlet(True, 1.0, True, False), _wp_inlet("20", np.float32(20), np.int64(20), None, float("nan"))
+R.check(
+    "the hot-water inlet reads a boolean as no reading, also right after a real 1.0 degC (D7-s3-05); null: text, a "
+    "numpy float32 or int64, None and NaN give the configured mean, and a float, an int and a float64 are read",
+    _wp_inlets == ([10.0, 1.0, 10.0, 10.0], [10.0] * 5) and _wp_inlet(8.5, 7, np.float64(6.5)) == [8.5, 7.0, 6.5],
+    repr(_wp_inlets),
+)
+_wp_typed = [_br_const.typed_number(v) for v in (True, False, "1", np.int64(1), None, 0, 2, 2.5)]
+R.check(
+    "typed_number itself refuses a boolean, text, a numpy int64 and None; null: 0, 2 and 2.5 pass as they are",
+    _wp_typed == [None] * 5 + [0, 2, 2.5], repr(_wp_typed),
 )
 
 
@@ -5224,6 +5363,9 @@ R.check("a settings reset keeps every supported setup's zones, tanks, plumbing a
         not _reset_moved, str(_reset_moved))
 
 
+# --- #4724: three away readings --------------------------------------------
+
+
 R.section("R12-SEAM-entry-config-F: the room record at a Home Assistant stop, and a reset's kept entity lists")
 from harness import FakeEntry as _st_entry  # noqa: E402
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP as _ST_STOP  # noqa: E402
@@ -5577,5 +5719,47 @@ R.check("a learned ratio is held to the lower floor's own range, and its count, 
         _zg_values == {"ratios": [True, True, False, False, False], "samples": [True, True, False, False],
                        "anchors": [True, True, False], "entities": [True, True, False]}, str(_zg_values))
 
+
+R.section("R12-SEAM-cycle-lifecycle: an overlapping room-history read")
+import asyncio as _lc_aio  # noqa: E402
+from datetime import datetime as _lc_datetime, timedelta as _lc_timedelta, timezone as _lc_timezone  # noqa: E402
+from heatpump_optimizer import room_record as _lc_rr  # noqa: E402
+
+
+def _lc_run(coro):
+    return _lc_aio.run(_lc_aio.wait_for(coro, 60))
+
+
+async def _lc_rooms():
+    """The closed first half-hour after a second cycle's read of the same store resolves late."""
+    from heatpump_optimizer.rooms import RoomReading
+    coord = type("C", (), {})()
+    coord.hass, coord.entry = FakeHass(), FakeEntry(entry_id="lc_rooms")
+    rec, gates = _lc_rr._record_for(coord), [_lc_aio.Event(), _lc_aio.Event()]
+    waiting = iter(gates)
+
+    async def _load():
+        await next(waiting).wait()
+        return None
+    rec.store.async_load = _load
+    t0, house = _lc_datetime(2026, 1, 15, 10, 0, tzinfo=_lc_timezone.utc), _lc_rr.House(0.0, 30.0, 2.0, True)
+
+    def _cycle(minutes, temp):
+        return _lc_rr.async_note_cycle(coord, t0 + _lc_timedelta(minutes=minutes), [RoomReading(
+            entity_id="sensor.r1", temperature_c=temp, target_c=21.0, calling=True)], house)
+    first = _lc_aio.ensure_future(_cycle(0, 20.5))
+    second = _lc_aio.ensure_future(_cycle(1, 20.5))
+    await _lc_aio.sleep(0)
+    gates[0].set()
+    await first
+    await _cycle(30, 20.7)
+    rows = len(rec.history.times)
+    gates[1].set()
+    await second
+    return rows, len(rec.history.times)
+
+
+R.check("an overlapping room-history read that lands second replaces no closed row",
+        _lc_run(_lc_rooms()) == (1, 1), str(_lc_run(_lc_rooms())))
 
 sys.exit(R.close("FEATURE CHECKS (inputs)"))
