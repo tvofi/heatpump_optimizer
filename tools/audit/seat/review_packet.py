@@ -263,7 +263,9 @@ def introduced_reading(head: str, base: str, read=None, git_read=None) -> tuple[
     scoped by the diff <base>...<head> (merge_train.selftest_unreached, CI-4), by
     merge_train.introduced_at: the one rule, which `classify --pr` reads too: one
     filtered check-run read and one job-step read of the head through `gh`, and
-    only the listing when its job is not red; no merge-base job is read. A scope
+    only the listing when its job is not red; no merge-base job is read. A red the
+    scope reaches is read against main's latest concluded job too, and one red at
+    the same step there is main's (merge_train.main_selftest_job, D13-s2-01). A scope
     git cannot read counts every red. A job still running is ([], "pending: ..."),
     which dispatches marked pending (PC-1113-15): the reviewer's bounded CI wait
     and `classify --pr`'s WAIT carry the fail-closed read. A head input with no
@@ -292,12 +294,17 @@ def introduced_reading(head: str, base: str, read=None, git_read=None) -> tuple[
         got = get(f"repos/{REPO}/actions/jobs/{job}")
         return got.get("steps") if isinstance(got, dict) and isinstance(got.get("steps"), list) else None
 
+    def main_job():
+        got = get(f"repos/{REPO}/{merge_train.MAIN_PUSHES}")
+        pushes = got.get("workflow_runs") if isinstance(got, dict) else None
+        return merge_train.main_selftest_job([r["head_sha"] for r in pushes or ()], selftest_runs)
+
     runs = selftest_runs(head)
     if runs is None:
         return [], "unreadable: the head's instrument-self-tests check runs: an introduced red cannot be ruled out (fail closed)"
     try:
         names, how = merge_train.introduced_at(
-            runs, lambda: merge_train.selftest_unreached(git_read or git_out, base, head), job_steps)
+            runs, lambda: merge_train.selftest_unreached(git_read or git_out, base, head), job_steps, main_job)
     except ValueError as e:
         return [], f"unreadable: {e}: an introduced red cannot be ruled out (fail closed)"
     if names is None:
@@ -1853,6 +1860,26 @@ def _self_test() -> int:
         got = introduced_reading(H, B, reader(hs, broken=broken)[0], census)
         check(f"fail closed: {why} unreadable refuses introduced-red, never reads clean",
               got[0] == [] and refused("introduced-red", introduced=got))
+    M = "d" * 40
+
+    def with_main(main_steps, broken=()):
+        """reader(hs), with main's one push at M holding job 2 of <main_steps>."""
+        base_read, reads = reader(hs)
+
+        def read(path):
+            if any(b in path for b in broken):
+                raise Unavailable(f"gh api {path}: HTTP 502")
+            if "/actions/workflows/ci.yml/runs?" in path:
+                return {"workflow_runs": [{"head_sha": M}]}
+            if path.endswith(f"commits/{M}/{merge_train.SELFTESTS_RUNS}"):
+                return {"check_runs": [{"name": merge_train.SELFTESTS, "id": 2, "status": "completed",
+                                        "conclusion": "failure"}]}
+            return {"steps": main_steps} if path.endswith("/jobs/2") else base_read(path)
+        return introduced_reading(H, B, read, census)[0]
+    check("D13-s2-01: a reached step red in main's latest concluded job too is inherited; null: red there at another "
+          "step, or main's listing, check runs or job unreadable, stays INTRODUCED",
+          with_main(hs) == [] and with_main([{"name": "render", "conclusion": "failure"}]) == ["census"]
+          and all(with_main(hs, (b,)) == ["census"] for b in ("ci.yml/runs", f"commits/{M}/", "/jobs/2")))
     r_i = build({**clean, "introduced": (["census"], "head job 1 scope leaves 3 step(s) out")})[0]
     check("build: an INTRODUCED step is an introduced-red refusal naming the step",
           len(r_i) == 1 and r_i[0].startswith("introduced-red: INTRODUCED `census`"))
