@@ -6,3 +6,4 @@
 1798187976 CKPT closures run (single instance, pid 30478) still in derive step; waiting snapshot 6c188cadebd7
 1798188404 CKPT derive_closures still running (last record line 08:33); waiting snapshot f49ee9b86c0c
 1798188675 CKPT derive_closures still running at 08:50; waiting on detached run snapshot 8e4191231885
+1798192261 CKPT closures record published: ciproxy/mtf-d6a13fef-r-closures, VERDICT PART-PASS (derive_closures rc=0, closure-check rc=0) snapshot c21e80a6e290
