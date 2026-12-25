@@ -551,9 +551,11 @@ def _filled(fits: Callable[[float], bool], low: float, high: float) -> float:
 def _held(
     plan: np.ndarray, walk: Callable[[np.ndarray], np.ndarray], hour: int, ceiling_c: float, lowest_kw: float,
 ) -> np.ndarray:
-    """``plan`` with a charge at ``hour`` that leaves the tank at most at ``ceiling_c``: a whole step at ``lowest_kw``
-    behind the last charge before it, cut to what still leaves that step its room; where there is none to cut, or none
-    of it may stay, the part of the step that fills the tank, as the pump's own thermostat would end it."""
+    """``plan`` with a charge at ``hour`` that leaves the tank at most at ``ceiling_c``.
+
+    A whole step at ``lowest_kw``, and the last charge before it cut to what still leaves that step its room. Where
+    there is none to cut, or none of it may stay, the step is the part that fills the tank: the pump's own thermostat
+    ends it there."""
     charges = np.flatnonzero(plan[:hour] > 0.0)
     before = int(charges[-1]) if charges.size else None
     trial = plan.copy()

@@ -5693,7 +5693,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             _record_manual_release(result, pinned_override)
 
             solve_gate.solve_finished(solve_gate.gate_for(self), result)
-            issues.note_shortened(self.hass, self.entry, solve_gate.gate_for(self).shortened)
+            issues.note_shortened(self.hass, self.entry.entry_id, solve_gate.gate_for(self).shortened)
             self._optimization_result = replace(result, solve_band=record.band.as_dict())
             self._record_issued_forecast(solve_now, horizon, weather_meta)
             self._last_optimization = dt_util.now()

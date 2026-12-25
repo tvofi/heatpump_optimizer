@@ -564,9 +564,8 @@ def pace_kept(R, make_coord, plan) -> None:
     _issues.set_issue = lambda _hass, key, on, **k: told.append((key, on, k["persistent"], k["entry_id"]))
     _issues.clear_issue = lambda _hass, key, entry_id=None: told.append((key, False))
     try:
-        entry = SimpleNamespace(entry_id="e")
         for count in (47, 48, 49, 0):
-            _issues.note_shortened(None, entry, count)
+            _issues.note_shortened(None, "e", count)
     finally:
         _issues.set_issue, _issues.clear_issue = saved
     R.check(

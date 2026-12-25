@@ -1540,7 +1540,7 @@ def _lbfgsb_run(
         jac = True
     return _run_once(  # ``memo`` marks a run whose objective is fixed: not one moving a start
         _scoped_minimize, batch_objective if jac and memo is not None else None, fun, x0, args=args, jac=jac, method="L-BFGS-B", bounds=bounds,
-        options=work.current().options({"maxiter": maxiter, "ftol": 1e-6, "eps": _LBFGSB_FD_EPS}, len(x0), cap),
+        options=work.current().options({"maxiter": maxiter, "ftol": 1e-6, "eps": _LBFGSB_FD_EPS}, np.size(x0), cap),
     )
 
 
