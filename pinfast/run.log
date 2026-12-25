@@ -55,3 +55,7 @@
 04:09:58 unchanged tests/features_dhw.py: rc=0 failed=0 89s traced
 04:10:05 harmless comment under tests/plan_view.py: LIVES 3s
 04:10:05 crash only custom_components/heatpump_optimizer/optimizer.py:5598 GUARD_OFF under tests/plan_view.py: KeyError: 'zone_air'
+04:10:40 harmless comment under tests/guard_pins.py: LIVES 17s
+04:10:40 KILLED custom_components/heatpump_optimizer/optimizer.py:1109 BOOLOP by tests/guard_pins.py (16s): R11-MUTPIN-optimizer d9b2b8a5 hold candidate 1e-9 better is not adopted
+04:10:53 KILLED custom_components/heatpump_optimizer/optimizer.py:5598 GUARD_OFF by tests/guard_pins.py (15s): R11-D3-PINS-solver 68ef00f4 manual plan repaired at most three rounds; R11-D3-PINS-solver both solve paths commit every end; R11-D3-PINS-solver deb28126 0.1 kW 
+04:10:55 KILLED custom_components/heatpump_optimizer/optimizer.py:5773 CMP_BOUND by tests/guard_pins.py (16s): R11-MUTPIN-optimizer 45535842 1e-6 kW surplus publishes no series

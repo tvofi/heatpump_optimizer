@@ -1,1 +1,17 @@
-{}
+{
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._pv_surplus_list CMP_BOUND df43b236": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        if self._pv_surplus is None or not np.any(self._pv_surplus > 1e-6):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if self._pv_surplus is None or not np.any(self._pv_surplus >= 1e-6):`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._zone_walk GUARD_OFF 9769eff9": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        if not self.model.params.nzone_active:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=17."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_level_held_state.held_at BOOLOP 1b4f8e62": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        if valved and (h_need := need(h)) > 0.0:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if valved or (h_need := need(h)) > 0.0:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  }
+}
