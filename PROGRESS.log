@@ -12,3 +12,4 @@
 1798241305 HB waits for done-batchf
 1798241578 HB waits for done-batchf
 1798241633 HB alive
+1798241718 CKPT NOTE received (subset of runs, --fixture edit to tests/replay.py, stop after two pairs) conflicts with the brief (every command named, read-only except result ref): recorded pending owner confirmation; continuing the brief's plan unchanged snapshot 1b6cd012ca80
