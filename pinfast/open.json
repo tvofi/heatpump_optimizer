@@ -102,6 +102,7 @@
    "anchor": "custom_components/heatpump_optimizer/valve_store.py:_wood_share_vec CMP_BOUND 5ab630c7",
    "new": "r2 = (~r1) & (hp_temp >= flow_set)",
    "passed": [
+    "tests/edge.py",
     "tests/features_dhw.py",
     "tests/features_model.py",
     "tests/features_surface.py"
@@ -126,7 +127,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -354,7 +354,8 @@
    "new": "q = (0.0) * emitter_factor",
    "passed": [],
    "crash": {
-    "tests/features_model.py": "TypeError: cannot accumulate on a scalar"
+    "tests/features_model.py": "TypeError: cannot accumulate on a scalar",
+    "tests/features_surface.py": "TypeError: cannot accumulate on a scalar"
    },
    "timed_out": [],
    "cannot_judge": [
@@ -383,7 +384,6 @@
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -602,13 +602,15 @@
    "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_unvalved_flows GUARD_OFF 72b1afdf",
    "new": "if False:",
    "passed": [],
-   "crash": {},
+   "crash": {
+    "tests/features_model.py": "TypeError: cannot unpack non-iterable NoneType object"
+   },
    "timed_out": [],
    "cannot_judge": [
     "tests/entities.py"
    ],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/features_model.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
@@ -629,7 +631,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
