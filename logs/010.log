@@ -77,3 +77,50 @@
   solver-work baseline: solving 54 scenarios from 659aa761a9d82437857193287e2270798c9fe431 in a pristine worktree, to compare computed against computed (#387); this is the sweep's cost again
   solver-work baseline: 54 scenarios from 659aa761a9d82437857193287e2270798c9fe431 (659aa761a9d8), captured in 124 s on this machine
   solve-time guard: reference solve 28.5 ms of CPU on this machine, budget 387x that per scenario (= 11.1 s of CPU), sweep budget 69x, absolute wall ceiling 600000 ms
+  ok   all 54 combinations satisfy the invariants
+  ok   the comfort floor is never breached beyond what physics forces
+  ok   hot water is available when promised
+  ok   the solve-time guard calibrated against a reference solve per scenario
+  reference solve over the sweep: 26.8 / 28.9 / 32.2 ms of CPU (min/median/max of 61 samples); the same samples in wall clock: 26.8 / 28.9 / 32.8 ms -- the wall spread is the machine's load, the CPU spread is all the guard has to tolerate
+  calibration overhead: 1.8 s of wall clock for 61 samples
+  worst scenario: shoulder/tariff+pv+cycle used 6061 ms of CPU = 219.5x its 27.6 ms reference; budget is 387x
+  ok   every scenario's solve costs what it should, in CPU, for this machine
+  ok   every scenario has a per-scenario budget on record
+  ok   no scenario exceeds its own recorded cost by the budget factor
+  ok   no scenario got dramatically cheaper without a re-record
+  no scenario in the kernel doubt band
+  ok   every scenario in the kernel doubt band was re-measured on both trees (round-5 D9-07)
+  solver work: 50 of 54 scenarios judged against the baseline captured beside this run, at 1.80x; 4 re-planned by this branch, 0 new here, 0 dropped
+    re-planned by this branch: flat/2z/space (objective 100.0236081 here vs 100.1015883 at the baseline; 1154 evaluations vs 1626)
+    re-planned by this branch: winter/2z/space (objective 77.42031377 here vs 78.09625729 at the baseline; 1292 evaluations vs 1136)
+    re-planned by this branch: winter_extreme/2z/space (objective 111.4981829 here vs 111.6404804 at the baseline; 1550 evaluations vs 1934)
+    re-planned by this branch: winter_mild/2z/space (objective 29.60671716 here vs 29.89056256 at the baseline; 1356 evaluations vs 1380)
+  ok   the solver-work counter counted something for every scenario
+  ok   the simulate-work meter and the kernel-cost meter counted something for every scenario (#1229, round-5 D9-07)
+  ok   this tree's solver work has a baseline to be judged against
+  ok   the baseline capture carries simulate counts, kernel seconds and solve CPU this meter can read (#1229, round-5 D9-07, R10 D9-s3-01)
+  ok   no scenario's solver work grew on an unchanged plan
+  ok   no scenario's simulate work grew on an unchanged plan (#1229)
+  ok   no scenario's simulate kernel got slower per call on an unchanged plan (round-5 D9-07)
+  whole-solve CPU: median 0.734x of the baseline beside this run over 50 of 50 covered scenarios, on work the counts vouch for; factor 1.414x
+  ok   the whole-solve CPU channel judged every covered scenario (R10 D9-s3-01)
+  ok   the sweep's solves did not get slower per unit of counted work, median over the covered scenarios (R10 D9-s3-01)
+  ok   production calls were captured on this tree and the baseline
+  production calls: 20 of 20 family members judged against 659aa761a9d82437857193287e2270798c9fe431 (659aa761a9d8) in 103 s; re-planned: []; new on this branch: []
+  ok   the production-call meter counted every scenario on both trees
+  FAIL no scenario's production calls grew past what its work counts vouch for, on an unchanged plan (round 9)  [summer/2z/space/valve-direct-slab: 373066 production calls against the baseline's 429807 = 0.868x on work the counts vouch at 0.530x, over the 1.05x allowance (thermal_model.py +73400, valve_store.py +29233, zone_solver.py +17216); summer/2z/space/wood-two-tank: 356163 production calls against the baseline's 432054 = 0.824x on work the counts vouch at 0.733x, over the 1.05x allowance (zone_solver.py +16803, thermal_model.py +14351, valve_store.py +4876); interpreter work outside the named seams -- a per-row loop, an uncached property, a repeated pass -- moves no evaluation or simulate count and sits under the 3.0x CPU factor, so this is the only channel that sees it]
+  ok   the production-call check covers at least 15 of 20 families
+  warm production calls: 20 of 20 family members judged; re-planned: []; new on this branch: []
+  ok   the warm production-call meter counted every scenario on both trees
+  FAIL no warm scenario's production calls grew past what its work counts vouch for  [summer/2z/space/valve-direct-slab: 392562 production calls against the baseline's 429614 = 0.914x on work the counts vouch at 0.558x, over the 1.05x allowance (thermal_model.py +78373, valve_store.py +31507, zone_solver.py +17304); summer/2z/space/wood-two-tank: 380835 production calls against the baseline's 431845 = 0.882x on work the counts vouch at 0.799x, over the 1.05x allowance (zone_solver.py +16891, thermal_model.py +13289, valve_store.py +4344)]
+  ok   the warm production-call check covers at least 15 of 20 families
+  ok   no warm scenario's solver evaluations grew past SCENARIO_WORK_FACTOR
+  FAIL no warm scenario's simulate steps grew past SCENARIO_WORK_FACTOR  [summer/2z/dhw stepped the simulation 145663 step-equivalents against the baseline's 80536 = 1.81x, over the 1.80x factor, on an unchanged plan (objective 10599.64082); summer/2z/dhw/pin-off stepped the simulation 144223 step-equivalents against the baseline's 79768 = 1.81x, over the 1.80x factor, on an unchanged plan (objective 10599.64082)]
+  ok   the warm solver-work check covers at least 15 of 20 families
+  ok   the solver-work check still covers most of the sweep
+  ok   the solver-work floor is a literal, not an environment override
+  ok   the room history at 32 rooms by 672 rows stores under 0.5 MB at indent 2 and holds under 8 MB
+  ok   its report costs less than one reference solve
+
+-- Memory (D9-04)
+  empty-probe baseline (same imports, no scenario): 123.9 MiB of RSS, subtracted from every probe below
