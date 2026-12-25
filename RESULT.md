@@ -15,4 +15,4 @@ affected rc=0 seconds=0
 
 ## Failures and tracebacks (their last lines)
 
-VERDICT: INCOMPLETE
+VERDICT: INCOMPLETE (stopped 2026-12-25T09:00:34Z: PR 4920 gets a new head: this box is not needed. Publish what you have and end.)
