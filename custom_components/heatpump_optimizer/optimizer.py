@@ -2120,6 +2120,8 @@ def _dhw_shortfall_k(requirement: Any, trajectory: Any) -> float:
 
 _SELF_PRICED_ROUNDS = 3  #: rounds the all-off arm's hot water gets to price itself at its own walk
 _DESCENDED_PRICING_ROUNDS = 6  #: outer space+dhw rounds for descended arms before fixed-space re-pricing
+#: Space solves after the one that begins a coil's second series cold; ``None`` runs no second series.
+_COLD_SERIES_ROUNDS: int | None = 0
 
 
 def _coopt_due(arm: str, wood: np.ndarray | None) -> bool:
@@ -2130,6 +2132,7 @@ def _coopt_due(arm: str, wood: np.ndarray | None) -> bool:
 def _self_priced_rounds(
     opt: HeatPumpOptimizer, h: _Horizon, planner: DhwPlanner, space_of: Callable[..., Any],
     p_max: float, plan: tuple[np.ndarray, np.ndarray, str], ban: Any, objective: Callable[..., float],
+    rounds: int = _DESCENDED_PRICING_ROUNDS,
 ) -> SimpleNamespace:
     """Descended-arm self-pricing rounds on a coil; ships the self-priced plan that ranks lowest (or an unchanged schedule), its
     requirement set. A round starts its space solve from the one before, so a later one can end in a dearer plan. So each
@@ -2137,7 +2140,7 @@ def _self_priced_rounds(
     where that read stands with it (``_hot_water_total``). A tie ships the last."""
     space, dhw, status = plan
     walked, score, priced = _walk_inputs(opt, space, dhw, p_max), None, list[SimpleNamespace]()
-    for step in range(_DESCENDED_PRICING_ROUNDS + 3):
+    for step in range(rounds + 3):
         headroom = duty_legs.space_headroom(p_max, dhw, opt._space_avail, _duty_floor(opt))
         assert (wt := planner._dhw_coil_wood_forecast(h, walked[2], walked[1])) is not None
         built, requirement = _dhw_build(
@@ -2147,16 +2150,16 @@ def _self_priced_rounds(
             dhw = built.schedule
             break
         dhw = built.schedule
-        if step < _DESCENDED_PRICING_ROUNDS:
+        if step < rounds:
             own = _walk_inputs(opt, space, dhw, p_max)
             assert (wt_own := planner._dhw_coil_wood_forecast(h, own[2], own[1])) is not None
             if np.allclose(wt_own, wt, atol=1e-2):
                 priced.append(SimpleNamespace(score=None, plan=(space, dhw, status), requirement=requirement, draws=built.draw_rates,
                                               walked=own, avail=opt._space_avail))
-        space, status, score = space_of(dhw, space) if step < _DESCENDED_PRICING_ROUNDS else (space, status, None)
+        space, status, score = space_of(dhw, space) if step < rounds else (space, status, None)
         prior, walked = walked, _walk_inputs(opt, space, dhw, p_max)
         assert (wt_after := planner._dhw_coil_wood_forecast(h, walked[2], walked[1])) is not None
-        if (np.allclose(walked[1], prior[1], atol=1e-4) or step >= _DESCENDED_PRICING_ROUNDS) and np.allclose(
+        if (np.allclose(walked[1], prior[1], atol=1e-4) or step >= rounds) and np.allclose(
                 wt_after, wt, atol=1e-2):
             break
     else:
@@ -2182,8 +2185,15 @@ def _self_priced_descent(
     opt: HeatPumpOptimizer, h: _Horizon, planner: DhwPlanner, space_of: Callable[..., Any],
     objective: Callable[..., float], p_max: float, plan: tuple[np.ndarray, np.ndarray, str],
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, str]:
-    """A descended arm's self-priced walk on a coil, never withdrawn: loop A, switch candidate at W, loop B."""
+    """A descended arm's self-priced walk on a coil, never withdrawn: loop A, switch candidate at W, loop B.
+
+    Every round of loop A starts its space solve from the one before, so all may stay in one valley. A second series starts
+    cold at loop A's hot water (``_COLD_SERIES_ROUNDS``) and ships where it ranks lower."""
     kept = _self_priced_rounds(opt, h, planner, space_of, p_max, plan, None, objective)
+    if _COLD_SERIES_ROUNDS is not None:
+        space, status, _ = space_of(kept.plan[1], None)
+        kept = _lowest_pair(opt, h, objective, kept, _self_priced_rounds(
+            opt, h, planner, space_of, p_max, (space, kept.plan[1], status), None, objective, _COLD_SERIES_ROUNDS))
     moved = _avoid_priced_switches(
         opt, h, planner, space_of, objective, p_max, kept.plan,
         wood_temps=planner._dhw_coil_wood_forecast(h, kept.walked[2], kept.walked[1]),
