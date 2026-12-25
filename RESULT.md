@@ -78,7 +78,7 @@ OPEN custom_components/heatpump_optimizer/zone_solver.py:528 RETURN_DEL -- table
 OPEN custom_components/heatpump_optimizer/zone_solver.py:540 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py', 'tests/typing_ruler.py']; not run: 33 
 UNCHANGED RUN RED tests/typing_ruler.py: errors did not grow  [recorded 0, measured 1 (+1)]; by_code[misc] did not grow  [recorded 0, measured 1 (+1)]; the pinned census passed under HPO_TYPING_PYTHON  [/opt/hpo/venv-ha/bin/python exited 1; 
 
-still running: custom_components/heatpump_optimizer/arbiter_record.py:151 GUARD_OFF tests/features_actuation.py for 1 min; null tests/features_actuation.py for 1 min; custom_components/heatpump_optimizer/external_heat.py:460 RETURN_DEL tests/config_flow_steps.py for 0 min; custom_components/heatpump_optimizer/disinfection.py:273 RETURN_DEL tests/features_actuation.py for 0 min
+still running: null tests/features_actuation.py for 1 min
 
 ENDED: STOP from the inbox
 VERDICT: INCOMPLETE
