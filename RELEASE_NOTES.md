@@ -1,3 +1,36 @@
+## v11.0.8
+
+**What the pump is told and shows, comfort warnings, learner input checks, and joined tanks.**
+
+**Do first:** if you left the two-zone model on Automatic and have saved only a floor-area share or a solar orientation, your house is planned as two zones after this update. To stay on one zone, set two-zone to Off.
+
+**Grid fee entity:** if you use one and it is unavailable, stale or out of range, no price is formed until it reads again, and no fee or savings figure is booked for that time.
+
+**Disinfection with a combined tank:** the planned temperature on a disinfection day can now stop at 58.7 to 59.5 °C instead of 60 °C, because the plan now shows the heat the house draws in the same step. The heat delivered is the same.
+
+### Integration changes
+
+- #4855 Every live value is checked for age, unit and range before it is used. A source that is lost is shown as missing instead of held or replaced: no solar irradiance reading, no weather forecast (no invented 5 °C rows), an unreadable grid fee, export price, compressor frequency, heat meter or hot-water inlet.
+- #4907 A command counts as done only once its entity can take it, and is retried otherwise. Whatever the integration has taken over is handed back when it stops writing, including after a failed update or an out-of-date plan. The heat-curve displacement sensor is unavailable when no heat-curve output is configured.
+- #4845 Hot-water events are recorded when they happen: charging is judged from the end of the heating, short runs of the tank's electric booster are counted, the threshold for an unplanned charge follows the tank size, no COP is learned from a period with an unobserved mode change, and contradicting hot-water ceiling samples are reported instead of used.
+- #4908 Joined tanks and coils: the model moves only the heat the pump can actually deliver into the other tank. Saving any value of the two-zone page on Automatic turns two zones on.
+- #4911 The Driving grade splits prices correctly, and the first setup checks the currency of its scenario.
+- #4915 Every learner takes a sample only when the same freeze rule allows it, and learned values follow their sensor when it is replaced. A refused reset leaves no undo point, and a settings reset keeps the fault texts. This merge also holds the five changes below.
+- #4914 Each step's writes are delivered and reported, and nothing is learned from a pump that has just been switched on.
+- #4879 A plan that has to break the comfort floor says so.
+- #4880 The climate entity shows what the pump delivers now.
+- #4913 A saved time without a time zone is read in the zone of its store.
+- #4909 Debug bundles carry the forecasts each plan was solved with.
+
+### CI, governance, and tooling
+
+- #4888 Record formats are enforced and merge records are posted automatically.
+- #4899 What a push publishes is read on every path.
+- #4916 The push checks cover more cases.
+- #4885 Merge and mandate checks refuse what their rules do not accept.
+- #4849 A pull request's own structure rows are judged by their own change.
+- #4917 Delivery records for the changes above.
+
 ## v11.0.7
 
 **One set of plant physics, learned values that survive a restart, plans from one snapshot of the inputs, and a redrawn process view.**
