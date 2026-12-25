@@ -1,2 +1,3 @@
 1798208281 INIT r12-ciproxy-d2-abl-pricex-again
 1798208287 HB alive
+1798208417 CKPT setup: unshallow fetch and detached checkout started; next run d2_late/run.sh abl snapshot bc159b1ead32
