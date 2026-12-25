@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:_combi_step_net_kw RETURN_DEL 3b2b5c04",
+  "killed_by": "tests/features_dhw.py",
+  "old": "        return net_of(space_kw=_space_net_kw(store, temp, after, net_kw, dt_hours))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=2."
+}

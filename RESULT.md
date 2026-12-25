@@ -4,10 +4,10 @@ head=e3b938e01499be09e4bebc33bf644d9935a432bc
 main=771c3df73733c612609bb6238f1ded5aebdfcc47
 shard=5/5
 state=partial
-written=46
+written=48
 survivors=0
 
-70 site(s): 46 killed, 24 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 21 min on 4 workers.
+70 site(s): 49 killed, 21 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 23 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/arbiter_record.py:176 RETURN_DEL -- killed by tests/features_actuation.py: the arbiter's own last space write is its record, else the one a loop move dropped, and letting go keeps only it
 pinned   custom_components/heatpump_optimizer/away.py:407 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -48,6 +48,9 @@ pinned   custom_components/heatpump_optimizer/thermal_model.py:698 RETURN_DEL --
 pinned   custom_components/heatpump_optimizer/thermal_model.py:705 CLAMP_DROP -- killed by tests/features_dhw.py: null control: a separate hot-water tank leaves the buffer its own maximum; without a cycle a combi store stops, and the pump is asked to sto
 pinned   custom_components/heatpump_optimizer/thermal_model.py:959 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/thermal_model.py:2188 CLAMP_DROP -- killed by tests/features_dhw.py: small radiators that need 47.8 C water keep the rooms as warm under a hot-water limit of 40, 45 or 50 C as without one (0.37, 0.26 and 0.10 
+pinned   custom_components/heatpump_optimizer/thermal_model.py:2211 CLAMP_DROP -- killed by tests/features_dhw.py: without a cycle a combi store stops, and the pump is asked to stop, at the user's limit or at what the tap minimum takes of the store where 
+pinned   custom_components/heatpump_optimizer/thermal_model.py:2294 CMP_BOUND -- killed by tests/features_dhw.py: a hot-water charge holds a combi store at the cycle's 60 C beside the heating's own draw, neither under it nor over; null: with no cycle the
+pinned   custom_components/heatpump_optimizer/thermal_model.py:2357 RETURN_DEL -- killed by tests/features_dhw.py: a disinfection cycle that comes due takes a combi store with a limit of 50 C to 60 C and holds it there for the 20 minutes that credit it, w
 pinned   custom_components/heatpump_optimizer/zone_solver.py:83 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/zone_solver.py:202 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/zone_solver.py:317 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -74,11 +77,8 @@ OPEN custom_components/heatpump_optimizer/pump_schedule.py:93 GUARD_OFF -- table
 OPEN custom_components/heatpump_optimizer/sensor.py:1294 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 20 
 OPEN custom_components/heatpump_optimizer/store.py:1355 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/sysid.py:455 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
-OPEN custom_components/heatpump_optimizer/thermal_model.py:2211 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
-OPEN custom_components/heatpump_optimizer/thermal_model.py:2211 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
-OPEN custom_components/heatpump_optimizer/thermal_model.py:2294 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
-OPEN custom_components/heatpump_optimizer/thermal_model.py:2357 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
+OPEN custom_components/heatpump_optimizer/thermal_model.py:2211 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 OPEN custom_components/heatpump_optimizer/zone_solver.py:33 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 21 
 
-still running: custom_components/heatpump_optimizer/thermal_model.py:2211 CLAMP_DROP tests/features_dhw.py for 1 min; custom_components/heatpump_optimizer/thermal_model.py:2211 CLAMP_DROP tests/features_dhw.py for 1 min; custom_components/heatpump_optimizer/thermal_model.py:2294 CMP_BOUND tests/features_dhw.py for 0 min; custom_components/heatpump_optimizer/thermal_model.py:2357 RETURN_DEL tests/features_dhw.py for 0 min
+still running: custom_components/heatpump_optimizer/optimizer.py:1365 CONST tests/backtest.py for 1 min; custom_components/heatpump_optimizer/comfort_floor.py:15 CONST tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/fabric_learning.py:167 GUARD_OFF tests/features_surface.py for 0 min; custom_components/heatpump_optimizer/fabric_learning.py:596 GUARD_OFF tests/features_surface.py for 0 min
 VERDICT: INCOMPLETE

@@ -194,6 +194,16 @@
     "old": "    return min(1.0, eps) if eps >= COMBI_DHW_EFFECTIVENESS_FLOOR else COMBI_DHW_EFFECTIVENESS_FLOOR",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return (1.0) if eps >= COMBI_DHW_EFFECTIVENESS_FLOOR else COMBI_DHW_EFFECTIVENESS_FLOOR`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=4."
   },
+  "custom_components/heatpump_optimizer/thermal_model.py:_combi_step_net_kw RETURN_DEL 3b2b5c04": {
+    "killed_by": "tests/features_dhw.py",
+    "old": "        return net_of(space_kw=_space_net_kw(store, temp, after, net_kw, dt_hours))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/thermal_model.py:combi_dhw_net_kw CMP_BOUND a273cb78": {
+    "killed_by": "tests/features_dhw.py",
+    "old": "    taken = min(space_kw, 0.0) if store.rating_max_temp > store.charge_max_temp else 0.0",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`taken = min(space_kw, 0.0) if store.rating_max_temp >= store.charge_max_temp else 0.0`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/zone_solver.py:_until_return RETURN_DEL 70120914": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return config if until is None else config.in_force_at(until - timedelta(days=1))",

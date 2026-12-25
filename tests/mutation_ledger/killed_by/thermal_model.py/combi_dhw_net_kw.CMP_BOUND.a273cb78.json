@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:combi_dhw_net_kw CMP_BOUND a273cb78",
+  "killed_by": "tests/features_dhw.py",
+  "old": "    taken = min(space_kw, 0.0) if store.rating_max_temp > store.charge_max_temp else 0.0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`taken = min(space_kw, 0.0) if store.rating_max_temp >= store.charge_max_temp else 0.0`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
+}
