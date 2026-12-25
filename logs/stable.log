@@ -1,0 +1,599 @@
+<stdin>:23: DeprecationWarning: 'maxsplit' is passed as positional argument
+$ docker run --rm --add-host api.tibber.com:127.0.0.1 -e TZ=Europe/Stockholm -v /tmp/nightly-ha-em609mr5/config:/config -v /tmp/nightly-ha-em609mr5/opt:/opt/hpo:ro --entrypoint python3 local-2026.12.3 /opt/hpo/nightly_ha.py --inside --plan-budget 240.0
+$ docker run --rm --add-host api.tibber.com:127.0.0.1 -e TZ=Europe/Stockholm -v /tmp/nightly-ha-a3e-znr6ov8t/config:/config -v /tmp/nightly-ha-a3e-znr6ov8t/opt:/opt/hpo:ro --entrypoint python3 local-2026.12.3 /opt/hpo/nightly_ha.py --inside --plan-budget 240.0 --a3e-only
+$ docker run --rm --add-host api.tibber.com:127.0.0.1 -e TZ=Europe/Stockholm -v /tmp/nightly-ha-hb-244zk_ep/config:/config -v /tmp/nightly-ha-hb-244zk_ep/opt:/opt/hpo:ro --cap-add SYS_PTRACE --entrypoint python3 local-2026.12.3 /opt/hpo/nightly_ha.py --inside --plan-budget 240.0 --heartbeat-only
+  ok   run:driver_reported  [1 result markers in the container's output]
+--- inside the container ---
+  ok   shape:package_at_config_path  [/config/custom_components/heatpump_optimizer is not an integration]
+  ok   shape:no_tests_sibling  [a tests/ sibling puts _worker_env on the branch no install takes]
+  ok   shape:inherited_pythonpath_cannot_mask  [inherited PYTHONPATH already resolves custom_components: []]
+  ok   contract:real_provider  [exit 0; features filter naming ai_task is refused exactly where the module cannot be imported
+  ok   walker refuses a NumberSelector built outside _number
+  ok   walker accepts _number and _widen_to_fit
+  ok   walker refuses _number that omits mode
+  ok   walker refuses description={advanced: True}
+  ok   contract:stub_provider  [exit 0; ator.REQUEST_REFRESH_DEFAULT_COOLDOWN
+  ok   walker refuses a NumberSelector built outside _number
+  ok   walker accepts _number and _widen_to_fit
+  ok   walker refuses _number that omits mode
+  ok   walker refuses description={advanced: True}
+  ok   the two reports are one stub run and one real run
+  ok   every member of components.binary_sensor.BinarySensorDeviceClass exists upstream with the same value
+  ok   every member of components.climate.ClimateEntityFeature exists upstream with the same value
+  ok   every member of components.climate.HVACAction exists upstream with the same value
+  ok   every member of components.climate.HVACMode exists upstream with the same value
+  ok   components.diagnostics.REDACTED equals upstream's
+  ok   every entry of components.sensor.DEVICE_CLASS_STATE_CLASSES matches upstream's
+  ok   every member of components.sensor.NON_NUMERIC_DEVICE_CLASSES exists upstream with the same value
+  ok   every member of components.sensor.SensorDeviceClass exists upstream with the same value
+  ok   every member of components.sensor.SensorStateClass exists upstream with the same value
+  ok   every member of config_entries.ConfigEntryState exists upstream with the same value
+  ok   config_entries.SOURCE_RECONFIGURE equals upstream's
+  ok   every member of const.Platform exists upstream with the same value
+  ok   every member of const.units exists upstream with the same value
+  ok   every member of core.SupportsResponse exists upstream with the same value
+  ok   every member of helpers.device_registry.DeviceEntryType exists upstream with the same value
+  ok   every member of helpers.entity.EntityCategory exists upstream with the same value
+  ok   every member of helpers.issue_registry.IssueSeverity exists upstream with the same value
+  ok   every member of helpers.selector.NumberSelectorMode exists upstream with the same value
+  ok   every member of helpers.selector.SelectSelectorMode exists upstream with the same value
+  ok   every member of helpers.selector.TextSelectorType exists upstream with the same value
+  ok   helpers.storage: how a stored document decodes equals upstream's
+  ok   contract:probes_agree  [exit 0; ity component. nightly_ha.py reaches it through the real package to resolve an entity object; no lane here needs one.
+  ok   ha:home_assistant_is_real  [bootstrap returned None]
+  ok   ha:core_running  [core state is RUNNING]
+  ok   entry:loaded  [entry state is ConfigEntryState.LOADED (reason: None)]
+  ok   a6:loaded  [entry loaded after corrupt stores]
+  ok   a6:list  [corrupt payload dropped]
+  ok   a6:string  [corrupt payload dropped]
+  ok   a6:number  [corrupt payload dropped]
+  ok   a12:migrates  [after=7 expected=7]
+  ok   a13:currency  [coordinator='EUR' instance='EUR']
+  ok   entities:registered  [55 enabled entities across ['binary_sensor', 'button', 'climate', 'datetime', 'sensor', 'switch']]
+  ok   entities:coordinator_healthy  [last_update_success is False: every entity is unavailable at once]
+  ..   84 registered, 29 disabled by default, 4 unavailable, 4 of those self-gated
+  ok   entities:none_unavailable_by_coordinator  [0 unavailable without gating themselves: []]
+  ok   a3:roster  [84 registered, 84 in the committed collect() roster; missing=[]; extra=[]]
+  ok   a3:orjson  [0 failed HA json_bytes]
+  ok   a3:finite  [0 non-finite]
+  ok   a3:device_class_state_class  [0 forbidden pair(s)]
+  ok   a10:no_credential  [no demanded token in payload]
+  ok   a10:no_precise_location  [0 coordinate(s) beyond 2 dp]
+  ok   a16:debug_inline  [the download 8063697B against the 8388608B cap; 63367 row(s) inline]
+  ok   a16:debug_capped  [bundle 9339947B against the 8388608B cap; the download 36750B]
+  ok   plan:optimization_result  [no solve completed; solve_failures=0]
+  ok   plan:last_optimization_published  [the payload's last_optimization is the repair notice's em-dash]
+  ok   plan:current_action_published  [current_action={'power': 0.0, 'setpoint': 19.0, 'mode': 'off', 'price': 1.2, 'power_normalized': 0.0, 'heat_pump_on': False, 'displace_value': -3.3, 'space_reason': 'idle_dearer', 'dhw_reason': None, 'why_now': {'t': '2026-12-25T06:45:00+01:00', 'drivers': [{'code': 'price_rank', 'direction': 'idle', 'weight': -57.9}, {'code': 'forecast', 'direction': 'idle', 'weight': -30.4}, {'code': 'comfort_floor', 'direction': 'idle', 'weight': -11.7}, {'code': 'mold_guard', 'direction': 'neutral', 'weight': 0.0}, {'code': 'away', 'direction': 'neutral', 'weight': 0.0}]}, 'upper_setpoint': 19.0, 'lower_setpoint': 19.0, 'solar_gain_kw': 0.0, 'stored_kw_th': -3.0761081768573604, 'comfort_kw': -0.037727786865234335, 'steady_cop': 2.8000000000000003, 'baseline_kw': 1.0233088101380756, 'solar_reduction_factor': np.float64(1.0), 'wind_anticipation_factor': 1.02, 'pre_heat_urgency': np.float64(0.07)}]
+  ok   plan:setpoints_non_empty  [96 setpoints in the plan]
+  ok   plan:no_solve_repair  [solve-route repairs raised: []; everything raised: ['lower_floor_modelled']]
+  ok   a4:bridged  [bridged: last_update_success=True, price_feed_stale raised, 52 entities available]
+  ok   a4:ended_refused  [bridged: last_update_success=True, price_feed_stale raised, 52 entities available]
+  ok   a4:failed  [last_update_success=False]
+  ok   a4:unavailable  [55 unavailable]
+  ok   a4:buttons  [6 button(s) unavailable]
+  ok   a4:no_stale  [52 pre-break value(s) gone]
+  ok   a4:recovered  [recovered 52 after last_update_success=True]
+  ok   a5:pages_ok  [39 step(s) save-or-menu]
+  ok   a5:byte_unchanged  [6102B identical]
+  ok   a5:service_examples  [10 example(s) accepted]
+  ok   a5:service_bounds  [98 bound(s) accepted]
+  ok   a9:reload_loaded  [5 of 5 reload(s) loaded (need 5)]
+  ok   a9:roster_unchanged  [84 id(s) unchanged]
+  ok   a9:no_growth  [ceiling tasks=1 listeners=93 stop=57; max t/l/s=1/93/57]
+  ok   a11:invalid  [service raised]
+  ok   a11:no_entry  [service raised]
+  ok   a11:run_failed  [service raised]
+  ok   a8:already_configured  [duplicate setup aborted as 'already_configured']
+  ok   a8:register_once  [18 registered after two entries; catalog 18; extra=[]; missing=[]]
+  ok   a8:deregister  [18 registered after unload; catalog 18; extra=[]; missing=[]]
+  ok   a3:no_constructor_defaults  [0 constructor default(s) published as available]
+  ..   hb:positive_control| stall >= 252 ms; loop thread:
+  ..   hb:positive_control|   File "/opt/hpo/nightly_ha.py", line 3854, in <module>
+  ..   hb:positive_control|   File "/opt/hpo/nightly_ha.py", line 3850, in main
+  ..   hb:positive_control|   File "/opt/hpo/nightly_ha.py", line 3237, in _run_inside
+  ..   hb:positive_control|   File "<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 204, in run
+  ..   hb:positive_control|   File "<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 127, in run
+  ..   hb:positive_control|   File "<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 706, in run_until_complete
+  ..   hb:positive_control|   File "<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 677, in run_forever
+  ..   hb:positive_control|   File "<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2046, in _run_once
+  ..   hb:positive_control|   File "<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "/opt/hpo/nightly_ha.py", line 2135, in _hb_spin
+  ..   hb:positive_control| sampler rc=0:
+  ..   hb:positive_control| Thread 30530
+  ..   hb:positive_control|     _PollLikeSelector.select (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/selectors.py:398)
+  ..   hb:positive_control|     Popen._communicate (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/subprocess.py:2152)
+  ..   hb:positive_control|     Popen.communicate (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/subprocess.py:1220)
+  ..   hb:positive_control|     run (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/subprocess.py:556)
+  ..   hb:positive_control|     LoopHeartbeat.dump (/opt/hpo/nightly_ha.py:2206)
+  ..   hb:positive_control|     LoopHeartbeat._watch (/opt/hpo/nightly_ha.py:2191)
+  ..   hb:positive_control| Thread 30500
+  ..   hb:positive_control| Thread 30501
+  ..   hb:positive_control|     _ChannelShutdownManager._run_safe_shutdown_loop (<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/pycares/__init__.py:445)
+  ..   hb:positive_control| Thread 30486
+  ..   hb:positive_control|     _worker (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 30485
+  ..   hb:positive_control|     _worker (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 30484
+  ..   hb:positive_control|     _worker (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 30483
+  ..   hb:positive_control|     _worker (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 30482
+  ..   hb:positive_control|     _worker (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 30481
+  ..   hb:positive_control|     _worker (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 30479
+  ..   hb:positive_control|     EpollSelector.select (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/selectors.py:452)
+  ..   hb:positive_control|     reply_ready (/config/custom_components/heatpump_optimizer/worker_pipe.py:58)
+  ..   hb:positive_control|     read_reply (/config/custom_components/heatpump_optimizer/worker_pipe.py:151)
+  ..   hb:positive_control|     _run_in_process (/config/custom_components/heatpump_optimizer/coordinator.py:2006)
+  ..   hb:positive_control|     WorkerContext.run (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:73)
+  ..   hb:positive_control|     _WorkItem.run (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:86)
+  ..   hb:positive_control|     _worker (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:119)
+  ..   hb:positive_control|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 30478
+  ..   hb:positive_control|     _worker (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 30477
+  ..   hb:positive_control|     QueueListener.dequeue (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/logging/handlers.py:1555)
+  ..   hb:positive_control|     QueueListener._monitor (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/logging/handlers.py:1609)
+  ..   hb:positive_control| Thread 30476
+  ..   hb:positive_control|     _worker (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 30474
+  ..   hb:positive_control|     _PollLikeSelector.select (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/selectors.py:398)
+  ..   hb:positive_control|     BaseServer.serve_forever (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/socketserver.py:235)
+  ..   hb:positive_control| Thread 30443
+  ..   hb:positive_control|     _hb_spin (/opt/hpo/nightly_ha.py:2135)
+  ok   hb:positive_control  [a 600 ms spin read as 600.3 ms; dump names the spin: True; sampler rc=0 names it: True; try 1 of 1 (at most 3)]
+  ok   hb:untouched_exit  [max gap 8.2 ms over 2691 tick(s), bound 1000 ms; 0 dump(s); reloaded=False (want False)]
+  ..   hb:changed_save| stall >= 260 ms; loop thread:
+  ..   hb:changed_save|   File "/opt/hpo/nightly_ha.py", line 3854, in <module>
+  ..   hb:changed_save|   File "/opt/hpo/nightly_ha.py", line 3850, in main
+  ..   hb:changed_save|   File "/opt/hpo/nightly_ha.py", line 3237, in _run_inside
+  ..   hb:changed_save|   File "<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 204, in run
+  ..   hb:changed_save|   File "<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 127, in run
+  ..   hb:changed_save|   File "<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 706, in run_until_complete
+  ..   hb:changed_save|   File "<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 677, in run_forever
+  ..   hb:changed_save|   File "<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2046, in _run_once
+  ..   hb:changed_save|   File "<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:changed_save|   File "/config/custom_components/heatpump_optimizer/__init__.py", line 407, in async_update_options
+  ..   hb:changed_save|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 2711, in async_reload
+  ..   hb:changed_save|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 2609, in async_setup
+  ..   hb:changed_save|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 751, in async_setup
+  ..   hb:changed_save|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 1017, in __async_setup_with_context
+  ..   hb:changed_save|   File "/config/custom_components/heatpump_optimizer/__init__.py", line 361, in async_setup_entry
+  ..   hb:changed_save|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 1578, in async_create_background_task
+  ..   hb:changed_save|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/core.py", line 926, in async_create_background_task
+  ..   hb:changed_save|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/util/async_.py", line 43, in create_eager_task
+  ..   hb:changed_save|   File "/config/custom_components/heatpump_optimizer/coordinator.py", line 5431, in async_request_refresh
+  ..   hb:changed_save|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/update_coordinator.py", line 367, in async_request_refresh
+  ..   hb:changed_save|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/debounce.py", line 125, in async_call
+  ..   hb:changed_save|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/core.py", line 1005, in async_run_hass_job
+  ..   hb:changed_save|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/core.py", line 820, in _async_add_hass_job
+  ..   hb:changed_save|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/util/async_.py", line 43, in create_eager_task
+  ..   hb:changed_save|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/update_coordinator.py", line 507, in _async_refresh
+  ..   hb:changed_save|   File "/config/custom_components/heatpump_optimizer/coordinator.py", line 5351, in _async_update_data
+  ..   hb:changed_save|   File "/config/custom_components/heatpump_optimizer/coordinator.py", line 5435, in _async_read_inputs
+  ..   hb:changed_save|   File "/config/custom_components/heatpump_optimizer/coordinator.py", line 6026, in _update_current_state
+  ..   hb:changed_save|   File "/config/custom_components/heatpump_optimizer/grid_fee.py", line 369, in from_config
+  ..   hb:changed_save|   File "<frozen importlib._bootstrap>", line 1401, in _handle_fromlist
+  ..   hb:changed_save| sampler rc=0:
+  ..   hb:changed_save| Thread 30536
+  ..   hb:changed_save|     _PollLikeSelector.select (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/selectors.py:398)
+  ..   hb:changed_save|     Popen._communicate (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/subprocess.py:2152)
+  ..   hb:changed_save|     Popen.communicate (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/subprocess.py:1220)
+  ..   hb:changed_save|     run (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/subprocess.py:556)
+  ..   hb:changed_save|     LoopHeartbeat.dump (/opt/hpo/nightly_ha.py:2206)
+  ..   hb:changed_save|     LoopHeartbeat._watch (/opt/hpo/nightly_ha.py:2191)
+  ..   hb:changed_save| Thread 30500
+  ..   hb:changed_save| Thread 30501
+  ..   hb:changed_save|     _ChannelShutdownManager._run_safe_shutdown_loop (<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/pycares/__init__.py:445)
+  ..   hb:changed_save| Thread 30486
+  ..   hb:changed_save|     _worker (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:changed_save|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:changed_save| Thread 30485
+  ..   hb:changed_save|     _worker (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:changed_save|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:changed_save| Thread 30484
+  ..   hb:changed_save|     _worker (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:changed_save|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:changed_save| Thread 30483
+  ..   hb:changed_save|     _worker (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:changed_save|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:changed_save| Thread 30482
+  ..   hb:changed_save|     _worker (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:changed_save|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:changed_save| Thread 30481
+  ..   hb:changed_save|     _worker (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:changed_save|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:changed_save| Thread 30479
+  ..   hb:changed_save|     _worker (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:changed_save|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:changed_save| Thread 30478
+  ..   hb:changed_save|     _worker (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:changed_save|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:changed_save| Thread 30477
+  ..   hb:changed_save|     StreamHandler.emit (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/logging/__init__.py:1154)
+  ..   hb:changed_save|     Handler.handle (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/logging/__init__.py:1027)
+  ..   hb:changed_save|     QueueListener.handle (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/logging/handlers.py:1595)
+  ..   hb:changed_save|     HomeAssistantQueueListener.handle (<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/util/logging.py:68)
+  ..   hb:changed_save|     QueueListener._monitor (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/logging/handlers.py:1614)
+  ..   hb:changed_save| Thread 30476
+  ..   hb:changed_save|     _worker (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:changed_save|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:changed_save| Thread 30474
+  ..   hb:changed_save|     _PollLikeSelector.select (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/selectors.py:398)
+  ..   hb:changed_save|     BaseServer.serve_forever (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/socketserver.py:235)
+  ..   hb:changed_save| Thread 30443
+  ok   hb:changed_save  [max gap 260.5 ms over 2417 tick(s), bound 1000 ms; 1 dump(s); reloaded=True (want True)]
+  ..   hb:menu_saves| stall >= 253 ms; loop thread:
+  ..   hb:menu_saves|   File "/opt/hpo/nightly_ha.py", line 3854, in <module>
+  ..   hb:menu_saves|   File "/opt/hpo/nightly_ha.py", line 3850, in main
+  ..   hb:menu_saves|   File "/opt/hpo/nightly_ha.py", line 3237, in _run_inside
+  ..   hb:menu_saves|   File "<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 204, in run
+  ..   hb:menu_saves|   File "<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 127, in run
+  ..   hb:menu_saves|   File "<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 706, in run_until_complete
+  ..   hb:menu_saves|   File "<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 677, in run_forever
+  ..   hb:menu_saves|   File "<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2046, in _run_once
+  ..   hb:menu_saves|   File "<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:menu_saves|   File "/config/custom_components/heatpump_optimizer/__init__.py", line 407, in async_update_options
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 2711, in async_reload
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 2609, in async_setup
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 751, in async_setup
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 1017, in __async_setup_with_context
+  ..   hb:menu_saves|   File "/config/custom_components/heatpump_optimizer/__init__.py", line 351, in async_setup_entry
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 3025, in async_forward_entry_setups
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 3040, in _async_forward_entry_setups_locked
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 3042, in <genexpr>
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/util/async_.py", line 43, in create_eager_task
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 3081, in _async_forward_entry_setup
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 751, in async_setup
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 1017, in __async_setup_with_context
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/components/datetime/__init__.py", line 57, in async_setup_entry
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/entity_component.py", line 195, in async_setup_entry
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 466, in async_setup_entry
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 496, in _async_setup_platform
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/util/async_.py", line 43, in create_eager_task
+  ..   hb:menu_saves|   File "/config/custom_components/heatpump_optimizer/datetime.py", line 23, in async_setup_entry
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 624, in _async_schedule_add_entities_for_entry
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 1548, in async_create_task
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/core.py", line 894, in async_create_task_internal
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/util/async_.py", line 43, in create_eager_task
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 777, in async_add_entities
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 726, in _async_add_entities
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 923, in _async_add_entity
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 1079, in _async_add_entity_impl
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 849, in _async_get_entity_device
+  ..   hb:menu_saves|   File "/config/custom_components/heatpump_optimizer/entity.py", line 398, in device_info
+  ..   hb:menu_saves|   File "/config/custom_components/heatpump_optimizer/coordinator.py", line 4010, in device_info
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/device_registry.py", line 212, in __getitem__
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/device_registry.py", line 160, in _report_deprecated_mapping_use
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/frame.py", line 195, in report_usage
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/frame.py", line 132, in get_integration_frame
+  ..   hb:menu_saves| sampler rc=0:
+  ..   hb:menu_saves| Thread 30545
+  ..   hb:menu_saves|     _PollLikeSelector.select (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/selectors.py:398)
+  ..   hb:menu_saves|     Popen._communicate (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/subprocess.py:2152)
+  ..   hb:menu_saves|     Popen.communicate (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/subprocess.py:1220)
+  ..   hb:menu_saves|     run (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/subprocess.py:556)
+  ..   hb:menu_saves|     LoopHeartbeat.dump (/opt/hpo/nightly_ha.py:2206)
+  ..   hb:menu_saves|     LoopHeartbeat._watch (/opt/hpo/nightly_ha.py:2191)
+  ..   hb:menu_saves| Thread 30500
+  ..   hb:menu_saves| Thread 30501
+  ..   hb:menu_saves|     _ChannelShutdownManager._run_safe_shutdown_loop (<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/pycares/__init__.py:445)
+  ..   hb:menu_saves| Thread 30486
+  ..   hb:menu_saves|     load_json (<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/util/json.py:72)
+  ..   hb:menu_saves|     _FileStoreIO._load (<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/storage.py:270)
+  ..   hb:menu_saves| Thread 30485
+  ..   hb:menu_saves|     _worker (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:menu_saves|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:menu_saves| Thread 30484
+  ..   hb:menu_saves|     _worker (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:menu_saves|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:menu_saves| Thread 30483
+  ..   hb:menu_saves|     _worker (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:menu_saves|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:menu_saves| Thread 30482
+  ..   hb:menu_saves|     _worker (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:menu_saves|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:menu_saves| Thread 30481
+  ..   hb:menu_saves|     _worker (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:menu_saves|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:menu_saves| Thread 30479
+  ..   hb:menu_saves|     _worker (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:menu_saves|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:menu_saves| Thread 30478
+  ..   hb:menu_saves|     load_json (<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/util/json.py:72)
+  ..   hb:menu_saves|     _FileStoreIO._load (<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/storage.py:270)
+  ..   hb:menu_saves| Thread 30477
+  ..   hb:menu_saves| stall >= 261 ms; loop thread:
+  ..   hb:menu_saves|   File "/opt/hpo/nightly_ha.py", line 3854, in <module>
+  ..   hb:menu_saves|   File "/opt/hpo/nightly_ha.py", line 3850, in main
+  ..   hb:menu_saves|   File "/opt/hpo/nightly_ha.py", line 3237, in _run_inside
+  ..   hb:menu_saves|   File "<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 204, in run
+  ..   hb:menu_saves|   File "<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 127, in run
+  ..   hb:menu_saves|   File "<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 706, in run_until_complete
+  ..   hb:menu_saves|   File "<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 677, in run_forever
+  ..   hb:menu_saves|   File "<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2046, in _run_once
+  ..   hb:menu_saves|   File "<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:menu_saves|   File "/config/custom_components/heatpump_optimizer/__init__.py", line 407, in async_update_options
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 2711, in async_reload
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 2609, in async_setup
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 751, in async_setup
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 1017, in __async_setup_with_context
+  ..   hb:menu_saves|   File "/config/custom_components/heatpump_optimizer/__init__.py", line 351, in async_setup_entry
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 3025, in async_forward_entry_setups
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 3040, in _async_forward_entry_setups_locked
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 3042, in <genexpr>
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/util/async_.py", line 43, in create_eager_task
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 3081, in _async_forward_entry_setup
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 751, in async_setup
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 1017, in __async_setup_with_context
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/components/switch/__init__.py", line 84, in async_setup_entry
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/entity_component.py", line 195, in async_setup_entry
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 466, in async_setup_entry
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 496, in _async_setup_platform
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/util/async_.py", line 43, in create_eager_task
+  ..   hb:menu_saves|   File "/config/custom_components/heatpump_optimizer/switch.py", line 58, in async_setup_entry
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 624, in _async_schedule_add_entities_for_entry
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 1548, in async_create_task
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/core.py", line 894, in async_create_task_internal
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/util/async_.py", line 43, in create_eager_task
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 777, in async_add_entities
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 726, in _async_add_entities
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 923, in _async_add_entity
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 1079, in _async_add_entity_impl
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 849, in _async_get_entity_device
+  ..   hb:menu_saves|   File "/config/custom_components/heatpump_optimizer/entity.py", line 398, in device_info
+  ..   hb:menu_saves|   File "/config/custom_components/heatpump_optimizer/coordinator.py", line 4010, in device_info
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/device_registry.py", line 212, in __getitem__
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/device_registry.py", line 160, in _report_deprecated_mapping_use
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/frame.py", line 195, in report_usage
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/frame.py", line 132, in get_integration_frame
+  ..   hb:menu_saves| sampler rc=1:
+  ..   hb:menu_saves| Traceback (most recent call last):
+  ..   hb:menu_saves|   File "<string>", line 2, in <module>
+  ..   hb:menu_saves|     for t in rd.RemoteUnwinder(int(sys.argv[1]), all_threads=True).get_stack_trace():
+  ..   hb:menu_saves|              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  ..   hb:menu_saves| RuntimeError: Unhandled frame owner 58.
+  ..   hb:menu_saves| 
+  ok   hb:menu_saves  [max gap 271.3 ms over 1944 tick(s), bound 1000 ms; 2 dump(s); reloaded=True (want True)]
+  ok   run:exit_status  [the container exited 0]
+  ok   log:no_module_not_found  [0 line(s)]
+  ok   log:no_worker_exit  [0 line(s)]
+  ok   log:no_deprecated_member  [0 line(s)]
+  FAIL log:no_integration_traceback  [7 traceback(s) naming heatpump_optimizer; first:
+Traceback (most recent call last):
+  ..   hb:menu_saves|   File "<string>", line 2, in <module>
+  ..   hb:menu_saves|     for t in rd.RemoteUnwinder(int(sys.argv[1]), all_threads=True).get_stack_trace():
+  ..   hb:menu_saves|              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  ..   hb:menu_saves| RuntimeError: Unhandled frame owner 58.
+  ..   hb:menu_saves| 
+  ok   hb:menu_saves  [max gap 271.3 ms over 1944 tick(s), bound 1000 ms; 2 dump(s); reloaded=True (want True)]
+<<<nightly-ha-json>>>{"shape:package_at_config_path": [true, "/config/custom_components/heatpump_optimizer is not an integrati]
+  ok   log:blocking_report_parsed  [0 report(s) blame this package, 0 unparsed]
+  ok   log:no_new_blocking_call  [0 offender(s) seen; new: []]
+  ok   log:blocking_pin_not_stale  [0 pinned; fixed but still pinned: []]
+  ok   log:blocking_positive_control  [1 report(s) inside the probe window: [('import_module', 'custom_components/heatpump_optimizer/__init__.py', '"""Heat Pump Cost Optimizer integration for Home Assistant.')]]
+  ok   run:all_checks_ran  [67 of 67 ran; missing: []; undeclared: []]
+
+--- container output ---
+y-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/core.py", line 894, in async_create_task_internal
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/util/async_.py", line 43, in create_eager_task
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 777, in async_add_entities
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 726, in _async_add_entities
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 923, in _async_add_entity
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 1079, in _async_add_entity_impl
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 849, in _async_get_entity_device
+  ..   hb:menu_saves|   File "/config/custom_components/heatpump_optimizer/entity.py", line 398, in device_info
+  ..   hb:menu_saves|   File "/config/custom_components/heatpump_optimizer/coordinator.py", line 4010, in device_info
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/device_registry.py", line 212, in __getitem__
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/device_registry.py", line 160, in _report_deprecated_mapping_use
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/frame.py", line 195, in report_usage
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/frame.py", line 132, in get_integration_frame
+  ..   hb:menu_saves| sampler rc=0:
+  ..   hb:menu_saves| Thread 30545
+  ..   hb:menu_saves|     _PollLikeSelector.select (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/selectors.py:398)
+  ..   hb:menu_saves|     Popen._communicate (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/subprocess.py:2152)
+  ..   hb:menu_saves|     Popen.communicate (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/subprocess.py:1220)
+  ..   hb:menu_saves|     run (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/subprocess.py:556)
+  ..   hb:menu_saves|     LoopHeartbeat.dump (/opt/hpo/nightly_ha.py:2206)
+  ..   hb:menu_saves|     LoopHeartbeat._watch (/opt/hpo/nightly_ha.py:2191)
+  ..   hb:menu_saves| Thread 30500
+  ..   hb:menu_saves| Thread 30501
+  ..   hb:menu_saves|     _ChannelShutdownManager._run_safe_shutdown_loop (<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/pycares/__init__.py:445)
+  ..   hb:menu_saves| Thread 30486
+  ..   hb:menu_saves|     load_json (<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/util/json.py:72)
+  ..   hb:menu_saves|     _FileStoreIO._load (<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/storage.py:270)
+  ..   hb:menu_saves| Thread 30485
+  ..   hb:menu_saves|     _worker (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:menu_saves|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:menu_saves| Thread 30484
+  ..   hb:menu_saves|     _worker (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:menu_saves|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:menu_saves| Thread 30483
+  ..   hb:menu_saves|     _worker (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:menu_saves|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:menu_saves| Thread 30482
+  ..   hb:menu_saves|     _worker (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:menu_saves|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:menu_saves| Thread 30481
+  ..   hb:menu_saves|     _worker (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:menu_saves|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:menu_saves| Thread 30479
+  ..   hb:menu_saves|     _worker (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:menu_saves|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:menu_saves| Thread 30478
+  ..   hb:menu_saves|     load_json (<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/util/json.py:72)
+  ..   hb:menu_saves|     _FileStoreIO._load (<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/storage.py:270)
+  ..   hb:menu_saves| Thread 30477
+  ..   hb:menu_saves| stall >= 261 ms; loop thread:
+  ..   hb:menu_saves|   File "/opt/hpo/nightly_ha.py", line 3854, in <module>
+  ..   hb:menu_saves|   File "/opt/hpo/nightly_ha.py", line 3850, in main
+  ..   hb:menu_saves|   File "/opt/hpo/nightly_ha.py", line 3237, in _run_inside
+  ..   hb:menu_saves|   File "<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 204, in run
+  ..   hb:menu_saves|   File "<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 127, in run
+  ..   hb:menu_saves|   File "<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 706, in run_until_complete
+  ..   hb:menu_saves|   File "<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 677, in run_forever
+  ..   hb:menu_saves|   File "<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2046, in _run_once
+  ..   hb:menu_saves|   File "<home>/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:menu_saves|   File "/config/custom_components/heatpump_optimizer/__init__.py", line 407, in async_update_options
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 2711, in async_reload
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 2609, in async_setup
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 751, in async_setup
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 1017, in __async_setup_with_context
+  ..   hb:menu_saves|   File "/config/custom_components/heatpump_optimizer/__init__.py", line 351, in async_setup_entry
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 3025, in async_forward_entry_setups
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 3040, in _async_forward_entry_setups_locked
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 3042, in <genexpr>
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/util/async_.py", line 43, in create_eager_task
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 3081, in _async_forward_entry_setup
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 751, in async_setup
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 1017, in __async_setup_with_context
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/components/switch/__init__.py", line 84, in async_setup_entry
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/entity_component.py", line 195, in async_setup_entry
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 466, in async_setup_entry
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 496, in _async_setup_platform
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/util/async_.py", line 43, in create_eager_task
+  ..   hb:menu_saves|   File "/config/custom_components/heatpump_optimizer/switch.py", line 58, in async_setup_entry
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 624, in _async_schedule_add_entities_for_entry
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/config_entries.py", line 1548, in async_create_task
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/core.py", line 894, in async_create_task_internal
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/util/async_.py", line 43, in create_eager_task
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 777, in async_add_entities
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 726, in _async_add_entities
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 923, in _async_add_entity
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 1079, in _async_add_entity_impl
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 849, in _async_get_entity_device
+  ..   hb:menu_saves|   File "/config/custom_components/heatpump_optimizer/entity.py", line 398, in device_info
+  ..   hb:menu_saves|   File "/config/custom_components/heatpump_optimizer/coordinator.py", line 4010, in device_info
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/device_registry.py", line 212, in __getitem__
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/device_registry.py", line 160, in _report_deprecated_mapping_use
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/frame.py", line 195, in report_usage
+  ..   hb:menu_saves|   File "<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/homeassistant/helpers/frame.py", line 132, in get_integration_frame
+  ..   hb:menu_saves| sampler rc=1:
+  ..   hb:menu_saves| Traceback (most recent call last):
+  ..   hb:menu_saves|   File "<string>", line 2, in <module>
+  ..   hb:menu_saves|     for t in rd.RemoteUnwinder(int(sys.argv[1]), all_threads=True).get_stack_trace():
+  ..   hb:menu_saves|              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  ..   hb:menu_saves| RuntimeError: Unhandled frame owner 58.
+  ..   hb:menu_saves| 
+  ok   hb:menu_saves  [max gap 271.3 ms over 1944 tick(s), bound 1000 ms; 2 dump(s); reloaded=True (want True)]
+<<<nightly-ha-json>>>{"shape:package_at_config_path": [true, "/config/custom_components/heatpump_optimizer is not an integration"], "shape:no_tests_sibling": [true, "a tests/ sibling puts _worker_env on the branch no install takes"], "shape:inherited_pythonpath_cannot_mask": [true, "inherited PYTHONPATH already resolves custom_components: []"], "contract:real_provider": [true, "exit 0; features filter naming ai_task is refused exactly where the module cannot be imported\n\nprobes written to /tmp/ha-contract-915ir7wf/real.json\n\nALL 80 contracts PASSED\n\n=== #590 NumberSelector / advanced convention ===\n  ok   walker refuses a NumberSelector built outside _number\n  ok   walker accepts _number and _widen_to_fit\n  ok   walker refuses _number that omits mode\n  ok   walker refuses description={advanced: True}\n\nALL 4 convention checks PASSED\nError fetching contract data: source refused\nError fetching contract data: down\nAuthentication failed while fetching contract data: token refused"], "contract:stub_provider": [true, "exit 0; ator.REQUEST_REFRESH_DEFAULT_COOLDOWN\n       holder     homeassistant.util.dt.freeze\n\nprobes written to /tmp/ha-contract-915ir7wf/stub.json\n\nALL 129 contracts PASSED\n\n=== #590 NumberSelector / advanced convention ===\n  ok   walker refuses a NumberSelector built outside _number\n  ok   walker accepts _number and _widen_to_fit\n  ok   walker refuses _number that omits mode\n  ok   walker refuses description={advanced: True}\n\nALL 4 convention checks PASSED\nError fetching contract data: source refused\nError fetching contract data: down\nAuthentication failed while fetching contract data: token refused"], "contract:probes_agree": [true, "exit 0; ity component. nightly_ha.py reaches it through the real package to resolve an entity object; no lane here needs one.\n       homeassistant.util.loop: Home Assistant's blocking-call detector. It fires TWICE on this integration at every setup and shutdown, and both warnings tell the user to file a bug here (#525) -- invisible to every lane in tests/, found only by the first green run of the real-Home-Assistant lane. Covered by nightly_ha.py's log:no_new_blocking_call, which pins the two known offenders and fails on a third.\n       real provider reported 21 probes\n\nALL 22 probe comparisons PASSED"], "ha:home_assistant_is_real": [true, "bootstrap returned None"], "ha:core_running": [true, "core state is RUNNING"], "entry:loaded": [true, "entry state is ConfigEntryState.LOADED (reason: None)"], "a6:loaded": [true, "entry loaded after corrupt stores"], "a6:list": [true, "corrupt payload dropped"], "a6:string": [true, "corrupt payload dropped"], "a6:number": [true, "corrupt payload dropped"], "a12:migrates": [true, "after=7 expected=7"], "a13:currency": [true, "coordinator='EUR' instance='EUR'"], "entities:registered": [true, "55 enabled entities across ['binary_sensor', 'button', 'climate', 'datetime', 'sensor', 'switch']"], "entities:coordinator_healthy": [true, "last_update_success is False: every entity is unavailable at once"], "entities:none_unavailable_by_coordinator": [true, "0 unavailable without gating themselves: []"], "a3:roster": [true, "84 registered, 84 in the committed collect() roster; missing=[]; extra=[]"], "a3:orjson": [true, "0 failed HA json_bytes"], "a3:finite": [true, "0 non-finite"], "a3:device_class_state_class": [true, "0 forbidden pair(s)"], "a10:no_credential": [true, "no demanded token in payload"], "a10:no_precise_location": [true, "0 coordinate(s) beyond 2 dp"], "a16:debug_inline": [true, "the download 8063697B against the 8388608B cap; 63367 row(s) inline"], "a16:debug_capped": [true, "bundle 9339947B against the 8388608B cap; the download 36750B"], "plan:optimization_result": [true, "no solve completed; solve_failures=0"], "plan:last_optimization_published": [true, "the payload's last_optimization is the repair notice's em-dash"], "plan:current_action_published": [true, "current_action={'power': 0.0, 'setpoint': 19.0, 'mode': 'off', 'price': 1.2, 'power_normalized': 0.0, 'heat_pump_on': False, 'displace_value': -3.3, 'space_reason': 'idle_dearer', 'dhw_reason': None, 'why_now': {'t': '2026-12-25T06:45:00+01:00', 'drivers': [{'code': 'price_rank', 'direction': 'idle', 'weight': -57.9}, {'code': 'forecast', 'direction': 'idle', 'weight': -30.4}, {'code': 'comfort_floor', 'direction': 'idle', 'weight': -11.7}, {'code': 'mold_guard', 'direction': 'neutral', 'weight': 0.0}, {'code': 'away', 'direction': 'neutral', 'weight': 0.0}]}, 'upper_setpoint': 19.0, 'lower_setpoint': 19.0, 'solar_gain_kw': 0.0, 'stored_kw_th': -3.0761081768573604, 'comfort_kw': -0.037727786865234335, 'steady_cop': 2.8000000000000003, 'baseline_kw': 1.0233088101380756, 'solar_reduction_factor': np.float64(1.0), 'wind_anticipation_factor': 1.02, 'pre_heat_urgency': np.float64(0.07)}"], "plan:setpoints_non_empty": [true, "96 setpoints in the plan"], "plan:no_solve_repair": [true, "solve-route repairs raised: []; everything raised: ['lower_floor_modelled']"], "a4:bridged": [true, "bridged: last_update_success=True, price_feed_stale raised, 52 entities available"], "a4:ended_refused": [true, "bridged: last_update_success=True, price_feed_stale raised, 52 entities available"], "a4:failed": [true, "last_update_success=False"], "a4:unavailable": [true, "55 unavailable"], "a4:buttons": [true, "6 button(s) unavailable"], "a4:no_stale": [true, "52 pre-break value(s) gone"], "a4:recovered": [true, "recovered 52 after last_update_success=True"], "a5:pages_ok": [true, "39 step(s) save-or-menu"], "a5:byte_unchanged": [true, "6102B identical"], "a5:service_examples": [true, "10 example(s) accepted"], "a5:service_bounds": [true, "98 bound(s) accepted"], "a9:reload_loaded": [true, "5 of 5 reload(s) loaded (need 5)"], "a9:roster_unchanged": [true, "84 id(s) unchanged"], "a9:no_growth": [true, "ceiling tasks=1 listeners=93 stop=57; max t/l/s=1/93/57"], "a11:invalid": [true, "service raised"], "a11:no_entry": [true, "service raised"], "a11:run_failed": [true, "service raised"], "a8:already_configured": [true, "duplicate setup aborted as 'already_configured'"], "a8:register_once": [true, "18 registered after two entries; catalog 18; extra=[]; missing=[]"], "a8:deregister": [true, "18 registered after unload; catalog 18; extra=[]; missing=[]"], "a3:no_constructor_defaults": [true, "0 constructor default(s) published as available"], "hb:positive_control": [true, "a 600 ms spin read as 600.3 ms; dump names the spin: True; sampler rc=0 names it: True; try 1 of 1 (at most 3)"], "hb:untouched_exit": [true, "max gap 8.2 ms over 2691 tick(s), bound 1000 ms; 0 dump(s); reloaded=False (want False)"], "hb:changed_save": [true, "max gap 260.5 ms over 2417 tick(s), bound 1000 ms; 1 dump(s); reloaded=True (want True)"], "hb:menu_saves": [true, "max gap 271.3 ms over 1944 tick(s), bound 1000 ms; 2 dump(s); reloaded=True (want True)"]}
+
+38+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_draws: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:26.138+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_legionella: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:26.138+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_thermal_learning: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:26.139+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_price_model: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:26.139+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_accuracy: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:26.139+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_energy: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:26.139+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_ledger: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:26.139+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_snapshots: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:26.139+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_manual_plan: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:26.139+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_duty_switch: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:26.139+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_away: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:26.141+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_boost: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:26.143+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_slab_state: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:26.143+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.learner_progress] No house heat loss sample this cycle: frozen (unavailable:indoor_temp_entity) (the open counter span is spoiled)
+2026-12-25 06:46:26.151+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 72 price entries
+2026-12-25 06:46:26.151+01:00 WARNING (MainThread) [custom_components.heatpump_optimizer.coordinator] Empty forecast returned for weather.ci_weather. Plans continue on the last forecast, marked stale.
+2026-12-25 06:46:26.153+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] First refresh completed without a solve; the real solve follows in the background
+2026-12-25 06:46:26.155+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.015 seconds (success: True)
+2026-12-25 06:46:26.155+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_off_restore: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:26.158+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_notifier: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:26.161+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.frontend] Registered Heat Pump Optimizer card resource: /heatpump_optimizer_static/heatpump-optimizer-card.js?v=11.0.9
+2026-12-25 06:46:26.191+01:00 WARNING (MainThread) [homeassistant.helpers.frame] Detected that custom integration 'heatpump_optimizer' calls `DeviceInfo.keys()` or unpacks it; use `as_dict()` instead, which is deprecated as device infos are dataclasses at custom_components/heatpump_optimizer/coordinator.py, line 4010: return DeviceInfo(. This will stop working in Home Assistant 2027.12.0, please create a bug report at https://github.com/tvofi/heatpump_optimizer/issues
+2026-12-25 06:46:26.465+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.learner_progress] No house heat loss sample this cycle: frozen (unavailable:indoor_temp_entity) (the open counter span is spoiled)
+2026-12-25 06:46:26.471+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 72 price entries
+2026-12-25 06:46:26.472+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Weather forecast still failing (Empty forecast returned for weather.ci_weather)
+2026-12-25 06:46:26.472+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Running heat pump optimization (predictive MPC)
+2026-12-25 06:46:26.476+01:00 WARNING (MainThread) [custom_components.heatpump_optimizer.log_latch] No weather forecast available — using current conditions. Predictive optimization will be limited.
+2026-12-25 06:46:26.476+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Forecast data: 96 steps (96 from published prices), wind range=0.0-0.0 m/s, precip range=0.0-0.0 mm/h, solar range=0-0 W/m²
+2026-12-25 06:46:28.625+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Optimization complete: savings=48.482197941341255%, cost=8.61, status=optimal, dhw_enabled=True, starts=10, peak=3.7 kW
+2026-12-25 06:46:28.650+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 2.186 seconds (success: True)
+2026-12-25 06:46:28.654+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Debouncer lock is already acquired, waiting
+2026-12-25 06:46:28.655+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.learner_progress] No house heat loss sample this cycle: no space interval (hot water, heater or power unread) (the open counter span is spoiled)
+2026-12-25 06:46:29.245+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 72 price entries
+2026-12-25 06:46:29.245+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Weather forecast recovered after 2 failed cycle(s)
+2026-12-25 06:46:29.245+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 48 weather forecast entries (full 24h+ trajectory: temp, wind, rain, solar)
+2026-12-25 06:46:29.256+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Running heat pump optimization (predictive MPC)
+2026-12-25 06:46:29.261+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.log_latch] Resolved: no weather forecast
+2026-12-25 06:46:29.261+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Forecast data: 96 steps (96 from published prices), wind range=0.8-0.8 m/s, precip range=0.0-0.0 mm/h, solar range=0-0 W/m²
+2026-12-25 06:46:30.828+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Optimization complete: savings=43.86303545080937%, cost=14.20, status=optimal, dhw_enabled=True, starts=7, peak=3.9 kW
+2026-12-25 06:46:30.842+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 2.188 seconds (success: True)
+2026-12-25 06:46:33.315+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_profile: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:33.315+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_draws: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:33.316+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_ledger: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:33.318+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_manual_plan: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:33.319+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_duty_switch: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:33.321+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned buffer_cooling_rate 0.396 (0 samples)
+2026-12-25 06:46:33.322+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned house_heat_loss_scale 1.000 (0 samples)
+2026-12-25 06:46:33.322+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned lower_floor_loss_ratio 1.000 (0 samples)
+2026-12-25 06:46:33.322+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned cop_scale 1.000 (0 samples)
+2026-12-25 06:46:33.323+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_boost: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:33.325+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] First refresh republishes the pre-reload plan; the real solve follows in the background
+2026-12-25 06:46:33.325+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.009 seconds (success: True)
+2026-12-25 06:46:33.588+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.learner_progress] No house heat loss sample this cycle: no space interval (hot water, heater or power unread) (the open counter span is spoiled)
+2026-12-25 06:46:33.594+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 72 price entries
+2026-12-25 06:46:33.595+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 48 weather forecast entries (full 24h+ trajectory: temp, wind, rain, solar)
+2026-12-25 06:46:33.595+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Running heat pump optimization (predictive MPC)
+2026-12-25 06:46:33.601+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Forecast data: 96 steps (96 from published prices), wind range=0.8-0.8 m/s, precip range=0.0-0.0 mm/h, solar range=0-0 W/m²
+2026-12-25 06:46:35.463+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Optimization complete: savings=43.84867643932391%, cost=14.28, status=optimal, dhw_enabled=True, starts=8, peak=3.7 kW
+2026-12-25 06:46:35.479+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 1.894 seconds (success: True)
+2026-12-25 06:46:36.317+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer] Options saved without changes for 01JHPA9NGHTHACNTNR00000001; skipping reload
+2026-12-25 06:46:36.318+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer] Options saved without changes for 01JHPA9NGHTHACNTNR00000001; skipping reload
+2026-12-25 06:46:36.323+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_profile: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:36.323+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_draws: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:36.323+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_ledger: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:36.326+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_manual_plan: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:36.327+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_duty_switch: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:36.328+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned buffer_cooling_rate 0.396 (0 samples)
+2026-12-25 06:46:36.328+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned house_heat_loss_scale 1.000 (0 samples)
+2026-12-25 06:46:36.328+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned lower_floor_loss_ratio 1.000 (0 samples)
+2026-12-25 06:46:36.328+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned cop_scale 1.000 (0 samples)
+2026-12-25 06:46:36.331+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_boost: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:36.332+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] First refresh republishes the pre-reload plan; the real solve follows in the background
+2026-12-25 06:46:36.332+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.008 seconds (success: True)
+2026-12-25 06:46:36.595+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.learner_progress] No house heat loss sample this cycle: no space interval (hot water, heater or power unread) (the open counter span is spoiled)
+2026-12-25 06:46:36.596+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.008 seconds (success: False)
+2026-12-25 06:46:36.600+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_profile: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:36.600+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_draws: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:36.601+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_ledger: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:36.603+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned buffer_cooling_rate 0.396 (0 samples)
+2026-12-25 06:46:36.603+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned house_heat_loss_scale 1.000 (0 samples)
+2026-12-25 06:46:36.603+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned lower_floor_loss_ratio 1.000 (0 samples)
+2026-12-25 06:46:36.603+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned cop_scale 1.000 (0 samples)
+2026-12-25 06:46:36.604+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_manual_plan: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:36.604+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_duty_switch: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:36.610+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_boost: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:36.610+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] First refresh republishes the pre-reload plan; the real solve follows in the background
+2026-12-25 06:46:36.610+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.009 seconds (success: True)
+2026-12-25 06:46:36.865+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.005 seconds (success: False)
+2026-12-25 06:46:36.868+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_profile: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:36.869+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_draws: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:36.869+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_ledger: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:36.870+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_manual_plan: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:36.871+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_duty_switch: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:36.872+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned buffer_cooling_rate 0.396 (0 samples)
+2026-12-25 06:46:36.872+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned house_heat_loss_scale 1.000 (0 samples)
+2026-12-25 06:46:36.872+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned lower_floor_loss_ratio 1.000 (0 samples)
+2026-12-25 06:46:36.872+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned cop_scale 1.000 (0 samples)
+2026-12-25 06:46:36.877+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_boost: 1 stored field(s) off their declared domain: ['']
+2026-12-25 06:46:36.877+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] First refresh republishes the pre-reload plan; the real solve follows in the background
+2026-12-25 06:46:36.877+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.008 seconds (success: True)
+2026-12-25 06:46:37.152+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.learner_progress] No house heat loss sample this cycle: no space interval (hot water, heater or power unread) (the open counter span is spoiled)
+2026-12-25 06:46:37.158+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 72 price entries
+2026-12-25 06:46:37.158+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 48 weather forecast entries (full 24h+ trajectory: temp, wind, rain, solar)
+2026-12-25 06:46:37.159+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Running heat pump optimization (predictive MPC)
+2026-12-25 06:46:37.164+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Forecast data: 96 steps (96 from published prices), wind range=0.8-0.8 m/s, precip range=0.0-0.0 mm/h, solar range=0-0 W/m²
+2026-12-25 06:46:38.981+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Optimization complete: savings=43.89744327974946%, cost=14.38, status=optimal, dhw_enabled=True, starts=6, peak=4.0 kW
+2026-12-25 06:46:38.996+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 1.848 seconds (success: True)
+
+
+FAILED: 1 of 67 checks: ['log:no_integration_traceback']
