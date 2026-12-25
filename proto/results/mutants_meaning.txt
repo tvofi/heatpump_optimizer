@@ -1,0 +1,30 @@
+SURVIVED CONFIRM_LAPSE_MS never lapses
+SURVIVED RUNNING_KW is 0
+SURVIVED advisor send says nothing on success
+SURVIVED away: the return time is the switch
+SURVIVED dayList takes anything
+SURVIVED goTo keeps the scroll
+SURVIVED metered ignores the unit
+SURVIVED removeWindowHtml names row 0
+SURVIVED showNote writes nothing
+SURVIVED statEntity derives from a plan sensor that is not there
+SURVIVED storeText lets a full browser throw
+SURVIVED storedText lets a refusing browser throw
+killed   _shareLeft runs the other way | FAIL  boost: the bar starts at the share left
+killed   advisor send swallows the refusal | FAIL  a refused adopt says why
+killed   attrsOf is always empty | Node.js v22.24.0
+killed   callOwn never asks for the answer | FAIL  UX-HEALTH H: the collection status is asked of debug_collect with a response, for this e
+killed   clampNum has no upper end | FAIL  a very wide dialog does not turn the legend into a headline
+killed   derivedStatId ignores the older suffix | FAIL  savings tab draws the estimated current-month row
+killed   gradeText drops the reason | FAIL  and says the unmeasured part has no evidence, not zero
+killed   hitSize never grows | FAIL  a pipe in the layout editor takes the pointer across 24 px at 375 px (mouse, D4-s1-01)
+killed   isDrawn ignores the legend | FAIL  toggling a series changes the chart
+killed   isEntityId takes any text | FAIL  process card: each of its options is refused with the main card's words when malformed
+killed   layout save closes the editor on a refusal | FAIL  and the editor stays open with the drawing intact
+killed   layout save leaves the editor open | FAIL  and the editor closes once the write is away
+killed   optimizerMode reads nothing | FAIL  R12-S4 pill: auto, dhw_boost on, no plan reads 'Boost: running without a plan
+killed   say drops the tone | FAIL  a refused simulation ("invalid_windows: bad") reads the en no-answer line, not the server\'s text
+killed   storedText is always empty | FAIL  dismissing removes the row and it stays gone on a fresh card
+killed   touches counts ends that only meet | FAIL  a crowded lane draws one shared target carrying its members
+killed   unread ignores a restored state | FAIL  startup phase 1 (NOT_RUNNING, both restored): the body says Home Assistant is starting, DHW line supp
+killed   windowIn reads no start | FAIL  the right window was removed
