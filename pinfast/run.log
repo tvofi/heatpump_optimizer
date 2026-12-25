@@ -55,3 +55,7 @@
 04:13:45 unchanged tests/features_dhw.py: rc=0 failed=0 89s traced
 04:13:55 harmless comment under tests/plan_view.py: LIVES 3s
 04:13:55 crash only custom_components/heatpump_optimizer/optimizer.py:5023 GUARD_OFF under tests/plan_view.py: KeyError: 'slab'
+04:14:42 harmless comment under tests/guard_pins.py: LIVES 15s
+04:14:42 KILLED custom_components/heatpump_optimizer/optimizer.py:1139 GUARD_OFF by tests/guard_pins.py (16s): R11-MUTPIN-optimizer d9b2b8a5 hold candidate 1e-9 better is not adopted
+04:14:42 KILLED custom_components/heatpump_optimizer/optimizer.py:5023 GUARD_OFF by tests/guard_pins.py (14s): R11-D3-PINS-solver 68ef00f4 manual plan repaired at most three rounds; R11-D3-PINS-solver c40e66fc charge ceiling floored at the flow reference; R11-D3-PINS-sol
+04:14:44 KILLED custom_components/heatpump_optimizer/optimizer.py:5384 CMP_BOUND by tests/guard_pins.py (15s): R11-MUTPIN-optimizer 60d71c27 short floors hold their last

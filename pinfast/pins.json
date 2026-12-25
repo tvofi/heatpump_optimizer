@@ -1,1 +1,17 @@
-{}
+{
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._safety_release_steps CMP_BOUND 60a72813": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "                    if i < len(floors)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if i <= len(floors)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer.target GUARD_OFF 9769eff9": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        if not self.model.params.nzone_active:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=25."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_thermostat_held_state GUARD_OFF 1077dea6": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    if not (model.params.several_zones and len(weather.outdoor_temps)):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  }
+}
