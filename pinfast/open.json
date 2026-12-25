@@ -112,7 +112,8 @@
     "tests/features_model.py",
     "tests/features_surface.py",
     "tests/plan_view.py",
-    "tests/block_duty.py"
+    "tests/block_duty.py",
+    "tests/features_inputs.py"
    ],
    "cannot_judge": [
     "tests/entities.py"
@@ -137,7 +138,6 @@
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_plan.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
@@ -606,7 +606,8 @@
    "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:off_after_charges CMP_BOUND 96910369",
    "new": "served = np.flatnonzero(np.asarray(charges) >= 1e-6)",
    "passed": [
-    "tests/features_model.py"
+    "tests/features_model.py",
+    "tests/features_surface.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -636,7 +637,6 @@
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -655,7 +655,9 @@
    "site": "custom_components/heatpump_optimizer/dhw_charges.py:435 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:off_after_charges GUARD_OFF 3aea0e5b",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/features_model.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -683,7 +685,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
