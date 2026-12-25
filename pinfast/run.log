@@ -64,3 +64,5 @@
 03:34:06 KILLED custom_components/heatpump_optimizer/thermal_model.py:705 RETURN_DEL by tests/typing_ruler.py (30s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 03:34:13 harmless comment under tests/debug_collect.py: LIVES 2s
 03:34:13 KILLED custom_components/heatpump_optimizer/zone_solver.py:520 RETURN_DEL by tests/debug_collect.py (2s): one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no collector registered
+03:37:24 harmless comment under tests/features_actuation.py: LIVES 86s
+03:37:24 KILLED custom_components/heatpump_optimizer/zone_solver.py:165 GUARD_OFF by tests/features_actuation.py (85s): a house without groups and one with three each have a floor for every heated zone, a standing loss and a cut-off threshold
