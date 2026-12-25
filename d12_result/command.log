@@ -1,0 +1,28 @@
+cores 4 x86_64 head 4b13bf22f20c69b6a26af769135273dd5ccc2a16 main 88b4b39842505cf7c2b084d1c38ee3a5de9623ee part 1 of 2
+head solved: 6 houses, 842 s
+main solved: 6 houses, 1574 s
+HOUSES 6 {'MISSED BY THE HEAD ALONE': 0, 'LATER ON THE HEAD BY MORE THAN 2 H': 0, 'FAILS ON THE HEAD ALONE': 0, 'MISSED BY BOTH': 4, 'MISSED BY MAIN ALONE': 0, 'FAILS ON BOTH OR MAIN': 0, 'met on both': 2}
+
+MISSED BY THE HEAD ALONE: 0
+
+LATER ON THE HEAD BY MORE THAN 2 H: 0
+
+FAILS ON THE HEAD ALONE: 0
+
+MISSED BY BOTH: 4
+   smart valve, one zone, combi 300 L, limit 55, -15 C all day, price night, from 45 C at 06:00
+      main: held at None h, reached at None h, top 45.0, plans' tops [41.82, 59.26], 172.8 kWh in 32.0 h
+      head: held at None h, reached at None h, top 45.0, plans' tops [41.82, 59.26], 172.8 kWh in 32.0 h
+   smart valve, one zone, combi 300 L, limit 55, -15 C all day, price winter_typical, from 45 C at 06:00
+      main: held at None h, reached at None h, top 45.0, plans' tops [41.44, 59.6], 167.43 kWh in 32.0 h
+      head: held at None h, reached at None h, top 45.0, plans' tops [41.44, 59.6], 167.43 kWh in 32.0 h
+   smart valve, one zone, combi 300 L, limit 55, -4 C all day, price winter_typical, from 45 C at 06:00
+      main: held at None h, reached at 182.5 h, top 60.35, plans' tops [55.92, 66.11], 145.09 kWh in 32.0 h
+      head: held at None h, reached at 182.5 h, top 60.35, plans' tops [55.92, 66.11], 145.09 kWh in 32.0 h
+   smart valve, one zone, combi 300 L, limit 55, -8 C all day, price winter_typical, from 45 C at 06:00
+      main: held at None h, reached at 183.0 h, top 60.96, plans' tops [55.0, 64.62], 149.15 kWh in 32.0 h
+      head: held at None h, reached at 183.0 h, top 60.96, plans' tops [55.0, 64.62], 149.15 kWh in 32.0 h
+
+MISSED BY MAIN ALONE: 0
+
+FAILS ON BOTH OR MAIN: 0
