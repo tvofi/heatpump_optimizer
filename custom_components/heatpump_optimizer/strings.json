@@ -463,6 +463,7 @@
       "scenario_entity_not_price": "The selected entity does not provide hypothetical scenario prices.",
       "scenario_currency_mismatch": "The scenario entity's currency differs from the price feed currency — set a currency conversion factor other than 1.0.",
       "scenario_invalid_number": "Enter a valid number: {refused_fields}.",
+      "assistant_notes_too_long": "The description is too long to send. Shorten it and submit again.",
       "assistant_bad_format": "That reply could not be read as an hpo-suggest/1 JSON object. Paste the assistant's JSON reply and try again, or leave it empty to go back.",
       "assistant_too_many": "The reply lists more than 12 items. Ask the assistant for at most 12 settings and paste again.",
       "assistant_ai_task_unavailable": "No AI Task entity that can generate data is available. Choose another entity or use the copy-and-paste assistant.",

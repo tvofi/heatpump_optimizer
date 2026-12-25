@@ -329,13 +329,18 @@ def build_catalog(
     )
 
 
-def _sanitize_reason(text: str) -> str:
-    """Strip markdown and URLs from model text and cap length."""
-    cleaned = _RE_MD_IMAGE.sub("", text[:_MAX_RAW_REASON_CHARS])
+def _plain_text(text: str) -> str:
+    """Strip markdown, URLs and control characters."""
+    cleaned = _RE_MD_IMAGE.sub("", text)
     cleaned = _RE_MD_LINK.sub(r"\1", cleaned)
     cleaned = _RE_URL.sub("", cleaned)
     cleaned = _RE_MD_CHARS.sub("", cleaned)
-    cleaned = _RE_SPACE.sub(" ", cleaned).strip()
+    return _RE_SPACE.sub(" ", cleaned).strip()
+
+
+def _sanitize_reason(text: str) -> str:
+    """Plain text from a model reply, capped in length."""
+    cleaned = _plain_text(text[:_MAX_RAW_REASON_CHARS])
     if len(cleaned) > _MAX_REASON_CHARS:
         cleaned = cleaned[: _MAX_REASON_CHARS - 1].rstrip() + "…"
     return cleaned
@@ -790,20 +795,32 @@ def build_setup_brief() -> dict[str, Any]:
     return brief
 
 
+class DescriptionTooLong(ValueError):
+    """The setup prompt with the user's description exceeds its cap."""
+
+
 def render_setup_prompt(brief: Mapping[str, Any], language: str, notes: str = "") -> str:
-    """Render the setup prompt and brief JSON (12 kB cap asserted)."""
-    extra = f"\nHouse description:\n{_sanitize_reason(notes)}\n" if notes.strip() else ""
-    return _render_prompt(
-        brief,
-        language,
-        "You are pre-filling Heat Pump Optimizer quick-setup answers.",
-        (
-            "only keys under brief.questions; never propose topology_layout, "
-            "mixing_valve_mode, pv_enabled, or temperatures"
-        ),
-        "Setup",
-        extra=extra,
-    )
+    """Render the setup prompt and brief JSON (12 kB cap asserted).
+
+    The user's description goes whole or not at all: nothing is cut.
+    """
+    if len(notes) > _MAX_PROMPT_BRIEF_BYTES:  # bounds the regex work below
+        raise DescriptionTooLong("Setup description exceeds the prompt cap")
+    extra = f"\nHouse description:\n{_plain_text(notes)}\n" if notes.strip() else ""
+    try:
+        return _render_prompt(
+            brief,
+            language,
+            "You are pre-filling Heat Pump Optimizer quick-setup answers.",
+            (
+                "only keys under brief.questions; never propose topology_layout, "
+                "mixing_valve_mode, pv_enabled, or temperatures"
+            ),
+            "Setup",
+            extra=extra,
+        )
+    except ValueError as err:
+        raise DescriptionTooLong(str(err)) from err
 
 
 def parse_setup_answer(raw_text: str) -> _ParsedSuggestions:

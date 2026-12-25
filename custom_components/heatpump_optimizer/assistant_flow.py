@@ -664,22 +664,22 @@ class ConfigAssistantMixin(_ConfigFlowBase):
             if not entity:
                 return await self.async_step_finish_setup()
             notes = str(user_input.get(assistant.NOTES_FIELD) or "")
-            instructions = assistant.render_setup_prompt(brief, lang, notes)
             try:
+                instructions = assistant.render_setup_prompt(brief, lang, notes)
                 text = await async_answer_from_ai_task(self.hass, entity, instructions, assistant.SETUP_KEYS)
             except AssistantTransportError as err:
                 errors.update(transport_errors(self.hass, err))
+            except assistant.DescriptionTooLong:
+                errors[assistant.NOTES_FIELD] = "assistant_notes_too_long"
             else:
                 parsed = assistant.parse_setup_answer(text)
-                if parsed.error:
+                if parsed.error or (not parsed.accepted and parsed.refused):
                     errors["base"] = _ERROR_KEYS.get(parsed.error, "assistant_bad_format")
-                elif not parsed.accepted and parsed.refused:
-                    errors["base"] = "assistant_bad_format"
                 else:
                     self._assistant_setup_suggestions = {item.key: item.value for item in parsed.accepted}
                     return await self.async_step_quick_setup()
 
-        fields: dict[Any, Any] = {vol.Optional(assistant.NOTES_FIELD, default=""): self._assistant_multiline()}
+        fields: dict[Any, Any] = {vol.Optional(assistant.NOTES_FIELD, default="", description={"suggested_value": (user_input or {}).get(assistant.NOTES_FIELD, "")}): self._assistant_multiline()}
         if ai_task_available(self.hass):
             fields[vol.Optional(assistant.AI_TASK_FIELD)] = ai_task_entity_selector()
         return self.async_show_form(
