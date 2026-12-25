@@ -10,7 +10,7 @@ features_plan rc=1 seconds=721
 features_actuation rc=0 seconds=91
 features_surface rc=1 seconds=87
 features_inputs rc=1 seconds=64
-block_duty NOT RUN
+block_duty rc=0 seconds=21
 manual_plan NOT RUN
 guard_pins NOT RUN
 entities NOT RUN
