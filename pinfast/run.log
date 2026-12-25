@@ -104,3 +104,5 @@
 01:52:09 crash only custom_components/heatpump_optimizer/sysid.py:1730 GUARD_OFF under tests/features_model.py: TypeError: unsupported operand type(s) for -: 'float' and 'NoneType'
 01:52:50 time limit custom_components/heatpump_optimizer/off_restore.py:291 GUARD_OFF under tests/features_surface.py
 01:53:56 KILLED custom_components/heatpump_optimizer/sysid.py:2784 CMP_BOUND by tests/features_model.py (150s): D6-s1-88: at every interval from 10 to 120 min each of a sweep's five levels stands half an hour, the last one too, and it says five of five
+01:54:43 KILLED custom_components/heatpump_optimizer/sysid.py:2784 CMP_BOUND by tests/features_model.py (154s): ... the command an experiment ended on stands one interval of it, a re-run inside that included; null control, from then on, before any command, and by a clock 
+01:54:45 KILLED custom_components/heatpump_optimizer/zone_learning.py:49 GUARD_OFF by tests/features_model.py (2s): R11-D12-no-indoor-lower-floor: two zones and a lower-floor sensor learn the ratio with an indoor entity, a list or not, and freeze not_configured without one, a
