@@ -55,3 +55,7 @@
 02:43:20 unchanged tests/features_model.py: rc=1 failed=1 186s -- D2-s2-04 null: with no outlet entered the tank passes 55 C, bit for bit the walk of one it never reaches
 02:43:24 harmless comment under tests/debug_collect.py: LIVES 2s
 02:43:24 KILLED custom_components/heatpump_optimizer/lockstep.py:176 GUARD_OFF by tests/debug_collect.py (2s): one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no collector registered
+02:43:48 harmless comment under tests/guard_pins.py: LIVES 13s
+02:43:48 KILLED custom_components/heatpump_optimizer/lockstep.py:125 GUARD_OFF by tests/guard_pins.py (13s): R11-D3-PINS-solver 1e3d6835 GIL yield between starts
+02:43:48 KILLED custom_components/heatpump_optimizer/lockstep.py:143 GUARD_OFF by tests/guard_pins.py (16s): R11-D3-PINS-solver runs side by side leave no thread behind
+02:43:48 KILLED custom_components/heatpump_optimizer/thermal_model.py:632 BOOLOP by tests/guard_pins.py (14s): R11-D3-PINS-actuation 9b72b944 breached zone floor outranks the guard

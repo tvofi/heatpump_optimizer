@@ -1,7 +1,22 @@
 {
+  "custom_components/heatpump_optimizer/lockstep.py:_drive GUARD_OFF 331f662a": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "                if left:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/lockstep.py:ranked_starts GUARD_OFF 8be52d9d": {
     "killed_by": "tests/debug_collect.py",
     "old": "        if np.isfinite(score):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/lockstep.py:run_together GUARD_OFF 6498dedf": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    if len(works) == 1:  # nothing to share: no thread",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # nothing to share: no thread`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.two_floors BOOLOP b6bf8e3b": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        return self.two_zone_enabled and not self.nzone_active",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return self.two_zone_enabled or not self.nzone_active`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }
