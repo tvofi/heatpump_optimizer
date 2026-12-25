@@ -289,12 +289,16 @@
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:<module> CONST b669cd22",
    "new": "_COMBI_EXCHANGE_ROUNDS = 24",
    "passed": [
+    "tests/config_flow_steps.py",
+    "tests/debug_collect.py",
     "tests/features_actuation.py",
+    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_surface.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
-    "tests/plan_view.py"
+    "tests/plan_view.py",
+    "tests/validate.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -311,9 +315,7 @@
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
-    "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
@@ -321,7 +323,6 @@
     "tests/features.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_plan.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
@@ -330,7 +331,6 @@
     "tests/stress.py",
     "tests/structure.py",
     "tests/typing_ruler.py",
-    "tests/validate.py",
     "tests/wood_advisor.py"
    ]
   },
@@ -428,10 +428,16 @@
    "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.pump_heat_stop_c BOOLOP 7bdc4857",
    "new": "if not (self.dhw_combi_tank_enabled or self.combi_tank_active):",
    "passed": [
+    "tests/config_flow_steps.py",
+    "tests/edge.py",
+    "tests/features_actuation.py",
+    "tests/features_cycle.py",
     "tests/features_dhw.py",
+    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_surface.py",
-    "tests/guard_pins.py"
+    "tests/guard_pins.py",
+    "tests/validate.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -448,17 +454,12 @@
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_cycle.py",
-    "tests/features_inputs.py",
     "tests/features_plan.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
@@ -469,7 +470,6 @@
     "tests/stress.py",
     "tests/structure.py",
     "tests/typing_ruler.py",
-    "tests/validate.py",
     "tests/wood_advisor.py"
    ]
   },
@@ -480,8 +480,10 @@
    "passed": [
     "tests/block_duty.py",
     "tests/features_dhw.py",
+    "tests/features_inputs.py",
     "tests/features_model.py",
-    "tests/features_surface.py"
+    "tests/features_surface.py",
+    "tests/manual_plan.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -507,12 +509,10 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_inputs.py",
     "tests/features_plan.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
-    "tests/manual_plan.py",
     "tests/optimality.py",
     "tests/plan_view.py",
     "tests/solar_alignment.py",
@@ -528,7 +528,8 @@
    "anchor": "custom_components/heatpump_optimizer/thermal_model.py:combi_dhw_net_series CMP_BOUND c849c6d3",
    "new": "under = float(temps[i + 1]) <= store.rating_max_temp - 1e-6",
    "passed": [
-    "tests/features_dhw.py"
+    "tests/features_dhw.py",
+    "tests/features_model.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -556,7 +557,6 @@
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
