@@ -9,7 +9,7 @@ tests/plan_view.py rc=0 seconds=3
 tests/card_browser.mjs rc=0 seconds=357
 tests/card.mjs rc=0 seconds=202
 tests/card_drift.mjs rc=0 seconds=4
-tests/frontend.py NOT RUN
+tests/frontend.py rc=0 seconds=0
 tests/layout.py NOT RUN
 tests/md_tables.mjs NOT RUN
 tests/assistant.py NOT RUN
@@ -28,4 +28,5 @@ tests/plan_view.py rc=0 seconds=3
 tests/card_browser.mjs rc=0 seconds=357
 tests/card.mjs rc=0 seconds=202
 tests/card_drift.mjs rc=0 seconds=4
+tests/frontend.py rc=0 seconds=0
 
