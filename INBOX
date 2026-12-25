@@ -3,3 +3,4 @@
 3 1798185417 NOTE Also yours, since your group makes it reachable: Tidy in the card's layout editor takes 3.3 s with 5 zone groups and gives no answer in 40 s with 8, on main too; it must be bounded before any form stores zone groups (from the card-modules fix review, probe/pre-owner-card-modules-390da1ca-local).
 4 1798188133 NOTE Answer now in one comms line: do you still need the box nzone-config-flow-f756df06 (silent 26 minutes, last line HB alive)? Write either `BOX nzone-config-flow-f756df06 NOT NEEDED` or `BOX nzone-config-flow-f756df06 NEEDED: what for`.
 5 1798192021 STOP Your work is published: end the session now and free the place.
+6 1798192623 STOP Your work is published: end the session now and free the place.
