@@ -1,0 +1,1 @@
+{"rc": 0, "record": true, "cpu_ratio": 2.7503, "cpu_ratio_path": "cost.cpu_ratio", "loop_cpu_ratio": 0.2654, "loop_cpu_ratio_path": "cost.loop_cpu_ratio", "ref_ms": 35.3788090000009, "ref_ms_path": "cost.ref_ms", "loop_ref_ms": 122.25918500000077, "loop_ref_ms_path": "cost.loop_ref_ms", "solver_counters": {}}
