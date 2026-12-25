@@ -1,0 +1,10 @@
+VERDICT: INCOMPLETE
+head=3c0fa55666cd8d087458a947e388cb49fca6c7be
+target=ciproxy/nzone-config-flow-3c0fa556
+main=638ef80fdb
+tree=e16f16cbad7290a11a3a3d4c54a0ade5e6f5e55d
+
+## Commands (script, rc, seconds)
+tests/config_flow_steps.py	rc=0	35s
+
+## Failing lines (FAIL) with 3 lines after
