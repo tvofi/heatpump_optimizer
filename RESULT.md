@@ -7,7 +7,7 @@ state=partial
 written=22
 survivors=0
 
-45 site(s): 22 killed, 23 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 28 min on 4 workers.
+45 site(s): 22 killed, 23 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 32 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/ledger.py:303 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/ledger.py:359 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -55,5 +55,5 @@ OPEN custom_components/heatpump_optimizer/zone_physics.py:216 GUARD_OFF -- table
 OPEN custom_components/heatpump_optimizer/zone_physics.py:246 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/zone_physics.py:273 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 
-still running: custom_components/heatpump_optimizer/diagnosis.py:71 GUARD_OFF tests/features_model.py for 2 min; custom_components/heatpump_optimizer/optimizer.py:6535 CLAMP_DROP tests/features_model.py for 1 min; custom_components/heatpump_optimizer/optimizer.py:6535 CLAMP_DROP tests/features_model.py for 1 min; custom_components/heatpump_optimizer/thermal_model.py:271 CLAMP_DROP tests/features_model.py for 0 min
+still running: custom_components/heatpump_optimizer/diagnosis.py:71 GUARD_OFF tests/features_model.py for 6 min; custom_components/heatpump_optimizer/thermal_model.py:271 CLAMP_DROP tests/features_model.py for 4 min; null tests/features_model.py for 4 min; custom_components/heatpump_optimizer/thermal_model.py:658 GUARD_OFF tests/features_model.py for 4 min
 VERDICT: INCOMPLETE
