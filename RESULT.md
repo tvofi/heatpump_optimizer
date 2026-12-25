@@ -1,0 +1,25 @@
+VERDICT: INCOMPLETE
+
+head=45ac0e077e73bd0add8dd58543e7636a575f5288
+target=refs/heads/ciproxy/batchc-45ac0e07-record14
+main=771c3df73733c612609bb6238f1ded5aebdfcc47
+tree=0cd5752edf4267d3c82c92ba59019d70913e0436
+ran=1/15
+
+Planned commands (rc or NOT RUN):
+  boost_drift_replay rc=0 seconds=240
+  boost_duration NOT RUN
+  cycle_lane NOT RUN
+  debug_collect NOT RUN
+  deployment_shape NOT RUN
+  env_drift NOT RUN
+  finite_boundary NOT RUN
+  golden NOT RUN
+  guard_pins NOT RUN
+  harness_headers NOT RUN
+  manual_plan NOT RUN
+  solar_alignment NOT RUN
+  wood_advisor NOT RUN
+  card_drift NOT RUN
+  entities NOT RUN
+
