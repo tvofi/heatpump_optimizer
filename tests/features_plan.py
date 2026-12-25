@@ -9748,13 +9748,14 @@ async def _wm_floors(state, more={}):
     async def _keep(_hass, _optimizer, inputs):
         handed.append(inputs)
         raise RuntimeError("the inputs are the measurement")
-    with _wm_mock.patch.object(_mt_coord, "_await_optimize", _keep), \
-            _wm_mock.patch.object(_wm_gate, "admit_background", lambda _gate: True):
+    with _wm_mock.patch.object(_mt_coord, "_await_optimize", _keep):
         for ask in ({"power_cap_kw": 9.0}, {"target_temp": 18.0}):
             await c.async_simulate(ask, limited=False)
         for turn in range(3):
             _mt_tiles.rotation(c).cursor, _mt_tiles.rotation(c).steady_taken = turn, _MT_T0 - _mt_td(days=1)
+            _wm_gate.gate_for(c).background_taken = False
             await c._maybe_refresh_price_tile(record)
+        _wm_gate.gate_for(c).background_taken = False
         await c._maybe_run_fuse_advisor(record)
     return [None if (f := i.limits.min_temp_floors) is None else round(float(np.max(f)), 2) for i in handed]
 
