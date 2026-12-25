@@ -1,41 +1,40 @@
-Fix review: merge e29a41435b10ac2f4ebd01133770ed630cb1550e
+Fix review: merge 33c99700d5764e059b58e93a7dda4eccb2647d99
 
-bus-nonce: 09a1fe99f10e201a21bba00f3f8ee493
+bus-nonce: fdf90a29a0fd69be422c425c76fe3096
 pending-ci: gate
 
-The change from 51500314 (verdict: `probe/pre-batch-tools-51500314-local`) to this head: one line, in `tools/audit/seat/beat_jobs_selftest.py`. The earlier verdicts stand for the rest. The head merges with main 659aa761 without a conflict.
+The change from e29a4143 (signed verdict: `probe/rev-4924-09a1fe99`) to this head: one commit, three added lines in `tests/closures.json`. The earlier verdicts stand for the rest. The head merges with main 659aa761 without a conflict.
 
-## The line
+## The three entries
 
-It is the search text of the planted fault `darwin_wired_filter_dropped`. ac80e01d had rewritten the line it looks for in `beat_jobs.py`, and the plant still held the old text.
+The closures check on Linux at e29a4143 (`ciproxy/4924-e29a4143-cl`) was red on exactly three missing `inert_reads` entries. These three were added, no more and no fewer:
 
-- The new text is found exactly once in `beat_jobs.py` (line 866), the old one not at all.
-- The planted fault is the same as before: it drops the filter on self-tests that no workflow runs. The check it must turn red is unchanged, and it does turn red.
-- No production line, no check and no other plant is touched.
+- `tests/class_ratchet.py`: `dev/audit/rca/r12-friction-keys/posted_verdicts.py`
+- `tests/entities.py`: `dev/audit/config/bugclasses.json`
+- `tests/entities.py`: `dev/governance/config/policy_known_bad.json`
 
-The last three verdicts of this review missed it. They listed the self-test steps as owed and did not run this one.
-
-## What the reviewer ran at this head
-
-`beat_jobs.py --self-test` whole: 377 checks, 0 failed, and the plant is reported killed by its own check.
+Compared as data: every other key of the file is equal, nothing was removed, both lists are still sorted and hold nothing twice, and the three files exist at this head.
 
 ## Findings
 
 None.
 
-## Checks at this head when signed
+## Not run
 
-- CodeQL: the alert on `selftest_wiring.py` is fixed at this head.
-- `gate` is red only because another run at this head is still being judged; it decides nothing yet.
-- `tests / nightly-status` is red. It repeats the result of the last scheduled run and does not test this change.
-- Ten checks were still running, among them `governance / instrument-self-tests` and `tests / closures`.
+The closures check at this head. It was red at e29a4143 on these three alone, and its other step (`closure-no-copies`) passed there. No other test was run for this change.
 
 ## Still owed before the merge
 
-- The self-test steps in `ev/owed-steps.txt`, but for the one above. The governance run at this head selects them by the same tool.
-- Two steps no box had run at the last verdict: "Refuse a self-test read set the committed table misses" and "Refuse a detached self-test whose status no step read". `r12_refusal_reach.py` in full as root on Linux.
-- The closures recording. The 11092 inert reads from 99585f95 stay open until it is green.
+- `tests / closures` green at this head. It also settles the 11092 inert reads from 99585f95.
   Carry: R12-CLASS-CLOSE-GOV
+- `governance / instrument-self-tests` at this head, or its result at e29a4143. It covers the steps in `ev/owed-steps.txt`.
+- `r12_refusal_reach.py` in full as root on Linux.
+
+## Red checks, read just before signing
+
+- `gate`: red because run 51857628833 at this head was still being judged.
+- `tests / nightly-status`: red, as at e29a4143; it repeats the last scheduled run's result.
+- CodeQL: green. `tests / closures`, `governance / instrument-self-tests` and nine others were still running.
 
 ## Owner approval
 
