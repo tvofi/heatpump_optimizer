@@ -44,3 +44,4 @@ Rows (metric | tree | ablate | rc | wall | peak RSS | value, or the last line of
 - **reflective_writes** | tree=null | ablate=unset | rc=0 | wall=1s | peak_rss=172MB | {"_inlined_bases": 0, "reflective_writes": 10}
 - **reflective_writes** | tree=D | ablate=unset | rc=0 | wall=2s | peak_rss=177MB | {"_inlined_bases": 0, "reflective_writes": 10}
 - **reflective_writes** | tree=DC15 | ablate=C15 | rc=0 | wall=2s | peak_rss=177MB | {"_inlined_bases": 0, "reflective_writes": 10}
+- **computed_attr_access** | tree=null | ablate=unset | rc=0 | wall=1s | peak_rss=172MB | {"_inlined_bases": 0, "computed_attr_access": 26}
