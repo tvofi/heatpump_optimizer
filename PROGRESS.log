@@ -31,3 +31,4 @@
 1798231131 HB waits for done-suite
 1798231413 HB alive
 1798231472 CKPT 26 of 27 mutants killed, the 27th got a check; features.py runs again; stress cost red being compared with the base snapshot f6bee39019a0
+1798231478 HB waits for done-model2
