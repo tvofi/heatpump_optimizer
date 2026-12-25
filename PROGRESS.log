@@ -12,3 +12,4 @@
 1798237502 HB waits for done-batchf-selftests
 1798237775 CKPT NON-ZERO RC: replay rc=1 (python3 tests/replay.py); self-test launch rc=0; run continues snapshot b59897aa2d6b
 1798237782 HB alive
+1798237784 HB waits for done-batchf-selftests
