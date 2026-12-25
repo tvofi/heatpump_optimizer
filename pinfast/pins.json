@@ -154,6 +154,11 @@
     "old": "    return wall_clock(first[0]) != wall_clock(first[1]) and all(day[0] == first for day in days)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return wall_clock(first[0]) != wall_clock(first[1]) or all(day[0] == first for day in days)`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/quiet_windows.py:measured_ceiling_kw CMP_BOUND 917970f0": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "            return kw if kw >= on_threshold_kw(ThermalParameters.from_config(config)) else None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return kw if kw > on_threshold_kw(ThermalParameters.from_config(config)) else None`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/quiet_windows.py:measured_ceiling_kw GUARD_OFF ae9e7d76": {
     "killed_by": "tests/features_inputs.py",
     "old": "    if not _runs_silent(r):",
@@ -163,6 +168,11 @@
     "killed_by": "tests/features_inputs.py",
     "old": "            if wall_clock(start) == wall_clock(end):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/running_signal.py:compressor_on RETURN_DEL 8d08d78c": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    return wear.compressor_running(resolve_reading(None, sensor, get_state, 0.0, 0.0, reader=reader)[0], None, None, True)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.seed_from_plant BOOLOP 069266fc": {
     "killed_by": "tests/guard_pins.py",
