@@ -5,3 +5,4 @@
 1798237814 CKPT detached driver started: apt libturbojpeg, scipy/threadpoolctl check, two floor-arm runs HA 2025.6.0 py3.13 snapshot bd4af4750b5d
 1798237819 HB waits for done-nightly-floor
 1798238093 HB waits for done-nightly-floor
+1798238275 CKPT RED: batch F floor (HA 2025.6.0, py3.13) at ac02a02 FAILED 2 of 67 in both runs: hb:positive_control, run:exit_status (both named known box failures); no_worker_exit clean both runs snapshot 465ef5138c8a
