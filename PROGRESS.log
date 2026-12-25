@@ -112,3 +112,4 @@
 1798223865 CKPT selftest step handoff-push rc=0 snapshot 4100d008680f
 1798223872 CKPT selftest step handover-prompt rc=0 snapshot 96c5ba3b6c38
 1798223873 HB waits for done-selftests
+1798223911 CKPT selftest step pr-merger rc=0 snapshot 6854fba471d6
