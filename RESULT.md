@@ -7,7 +7,7 @@ state=partial
 written=57
 survivors=0
 
-72 site(s): 59 killed, 13 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 44 min on 4 workers.
+72 site(s): 59 killed, 13 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 47 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/arbiter_record.py:152 BOOLOP -- killed by tests/features_actuation.py: a switch is written once its restore is armed, with what it read kept for the return; until then it waits and nothing is kept; D16-s3-05: ev
 pinned   custom_components/heatpump_optimizer/arbiter_record.py:266 GUARD_OFF -- killed by tests/features_actuation.py: D16-s3-05 controls: a reload keeps the hold, an install with no window is never written, and the rest hand back
@@ -82,5 +82,7 @@ OPEN custom_components/heatpump_optimizer/thermal_model.py:2336 CMP_BOUND -- tab
 OPEN custom_components/heatpump_optimizer/zone_solver.py:170 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/zone_solver.py:519 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 
-still running: custom_components/heatpump_optimizer/dhw_charges.py:422 BOOLOP tests/features_plan.py for 4 min; custom_components/heatpump_optimizer/plan_rows.py:44 GUARD_OFF tests/features_plan.py for 4 min; custom_components/heatpump_optimizer/comfort_floor.py:46 CLAMP_DROP tests/features.py for 3 min; base tests/features.py for 0 min
+still running: custom_components/heatpump_optimizer/dhw_charges.py:422 BOOLOP tests/features_plan.py for 7 min; custom_components/heatpump_optimizer/plan_rows.py:44 GUARD_OFF tests/features_plan.py for 7 min; base tests/features.py for 3 min; null tests/features.py for 0 min
+
+ENDED: the script was ended from outside
 VERDICT: INCOMPLETE
