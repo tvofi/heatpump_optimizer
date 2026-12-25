@@ -2,7 +2,7 @@ head=32ae616ba0b6417f140332b352d3b14cf1afbd12
 main=638ef80fdb1f990188cb8d0341f410251e81b5bf
 features_plan rc=0 seconds=883
 features_surface rc=0 seconds=97
-features_actuation NOT-RUN-YET
+features_actuation rc=0 seconds=89
 features_inputs NOT-RUN-YET
 features_cycle NOT-RUN-YET
 ## features_plan last 40 lines
@@ -87,4 +87,45 @@ features_cycle NOT-RUN-YET
     |   ok   the status sensor publishes no attributes before the first refresh; null: with data it does
     | 
     | ALL 1320 FEATURE CHECKS (surface) PASSED
+## features_actuation last 40 lines
+    | The value stored to restore for circulation_space is unusable ({'entity_id': 'switch.p'}): nothing is restored
+    | The value stored to restore for circulation_space is unusable ({'value': 0.0}): nothing is restored
+    | The value stored to restore for circulation_space is unusable ({'entity_id': 7, 'value': 0.0}): nothing is restored
+    | The value stored to restore for circulation_space is unusable ({}): nothing is restored
+    | The value stored to restore for circulation_space is unusable ('abc'): nothing is restored
+    | The value stored to restore for circulation_space is unusable ([]): nothing is restored
+    |   ok   D1-s2-08: a stored baseline that is not a number sends nothing: a pump that was off stays off
+    |   ok   D1-s2-08: the dropped entry is named in the log, and a usable one is not
+    |   ok   D1-s2-08 control: a usable baseline and an earlier release's record with none restore as before
+    |   ok   D16-s3-03: a circulation pump whose entity was cleared from the settings is returned to its prior state, and commanded afresh once configured again
+    | No baseline readable from switch.b: not written, nothing to restore it to
+    |   ok   D16-s3-04: control moved to an entity that cannot be read restores the old one once, not again after a restart
+    | No baseline readable from number.b: not written, nothing to restore it to
+    |   ok   D16-s3-04: the restore owner saves the move, so a restart sends the old entity no second restore
+    |   ok   D16-s3-04 control: a readable new entity is captured, commanded and restored
+    | No baseline readable from switch.p: not written, nothing to restore it to
+    | No baseline readable from switch.p: not written, nothing to restore it to
+    |   ok   D6-s6-14: a circulation pump that cannot be read is neither commanded nor switched on by the restore, and is controlled from the first cycle it reads
+    |   ok   D6-s6-14 control: an earlier release's record with no state is kept, its own write never read as the baseline
+    |   ok   D6-s6-13: a listed room within the margin of its floor holds the circulation pump on, in a one- and a two-zone house; null control: warm, unusable or unlisted rooms leave an idle warm step off
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    |   ok   D16-s3-05: every let-go inside a silent window returns the night-mode switch to what it read before the first write: off, a retried off, unload, removal, disable, a change of pump duty, a cleared window, a restart
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    |   ok   D16-s3-05 controls: a reload keeps the hold, an install with no window is never written, and the rest hand back
+    |   ok   D16-s3-05: the own value is the reading before the first write: kept through a miss, never read over the optimizer's own standing write, and for no slot but the switch and the registers
+    |   ok   D16-s3-05: a slot whose own value is back is neither owed nor held; the others stay held
+    |   ok   the arbiter's own last space write is its record, else the one a loop move dropped, and letting go keeps only it
+    |   ok   D16-s3-05: no write, and no reading kept, while the row's own restore is in flight; null: with none in flight both
+    |   ok   D16-s3-05: the baseline row writes no silent switch, so a let-go sends its own value and nothing before it
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    |   ok   D6-s1-84: a Home Assistant stop writes back none of the moved actuators, and the three passages say so
+    |   ok   D6-s1-84: Off after the next start on the same store writes back the values from before the first write
+    | 
+    | ALL 376 FEATURE CHECKS (ACTUATION SEAM) PASSED
 VERDICT: INCOMPLETE
