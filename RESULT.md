@@ -80,7 +80,7 @@ expected scripts:
 072-Show-the-CI-priority-rule-and-the-train-pause-refusing-their-own-fixtu rc=0 seconds=0
 073-Show-the-open-driver-refusing-its-own-fixtures rc=0 seconds=1
 074-Show-the-seat-generation-token-and-session-lock-refusing-their-own-fix rc=0 seconds=7
-075-Show-the-proof-watcher-refusing-its-own-fixtures NOT RUN YET
+075-Show-the-proof-watcher-refusing-its-own-fixtures rc=0 seconds=0
 076-Show-the-ref-pruner-refusing-its-own-fixtures NOT RUN YET
 077-Show-the-round-closeout-refusing-its-own-fixtures NOT RUN YET
 078-Show-the-programme-pulse-refusing-its-own-fixtures NOT RUN YET
