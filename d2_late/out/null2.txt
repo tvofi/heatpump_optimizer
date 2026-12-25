@@ -1,0 +1,182 @@
+two 12 flat 50 | own price 64.450 + 0.0
+two 12 flat 55 | own price 62.485 + 0.0
+two 12 night 50 | own price 69.846 + 1033.3
+two 12 night 55 | own price 68.821 + 225.1
+two 12 wave 50 | own price 58.094 + 0.0
+two 12 wave 55 | own price 59.934 + 0.0
+two 7 flat 50 | own price 72.471 + 0.0
+two 7 flat 55 | own price 74.040 + 0.0
+two 7 night 50 | own price 81.233 + 0.0
+two 7 night 55 | own price 84.011 + 0.0
+two 7 wave 50 | own price 66.749 + 0.0
+two 7 wave 55 | own price 71.014 + 0.0
+two 2 flat 50 | own price 81.723 + 356.1
+two 2 flat 55 | own price 84.973 + 0.0
+two 2 night 50 | own price 95.104 + 0.0
+two 2 night 55 | own price 97.671 + 841.2
+two 2 wave 50 | own price 78.936 + 0.0
+two 2 wave 55 | own price 81.554 + 0.0
+one 12 flat 50 | own price 57.795 + 0.0
+one 12 flat 55 | own price 59.592 + 162.3
+one 12 night 50 | own price 64.777 + 0.0
+one 12 night 55 | own price 65.189 + 0.0
+one 12 wave 50 | own price 51.625 + 0.0
+one 12 wave 55 | own price 56.566 + 0.0
+one 7 flat 50 | own price 71.870 + 0.0
+one 7 flat 55 | own price 73.428 + 152.2
+one 7 night 50 | own price 83.221 + 0.0
+one 7 night 55 | own price 83.662 + 0.0
+one 7 wave 50 | own price 64.848 + 0.0
+one 7 wave 55 | own price 71.035 + 0.0
+one 2 flat 50 | own price 86.360 + 0.0
+one 2 flat 55 | own price 89.779 + 0.0
+one 2 night 50 | own price 106.475 + 0.0
+one 2 night 55 | own price 105.085 + 277.2
+one 2 wave 50 | own price 80.442 + 0.0
+one 2 wave 55 | own price 83.920 + 0.0
+done 36
+two 12 flat 50 | own price 64.450 + 0.0
+    ships  price 64.161 + 1819.7 bill 25.70 kWh 25.7 missed 0.34 over 0.00 cold 0.00
+    old0   price 64.450 + 0.0 bill 25.99 kWh 26.0 missed 0.00 over 0.00 cold 0.00
+    old1   price 63.607 + 5207.3 bill 24.06 kWh 24.1 missed 0.65 over 0.00 cold 0.00
+two 12 flat 55 | own price 61.890 + 0.0
+    ships  price 61.890 + 0.0 bill 22.76 kWh 22.8 missed 0.00 over 0.00 cold 0.00
+    old0   price 62.485 + 0.0 bill 24.12 kWh 24.1 missed 0.00 over 0.00 cold 0.00
+    old1   price 62.538 + 731.7 bill 23.76 kWh 23.8 missed 0.09 over 0.00 cold 0.00
+two 12 night 50 | own price 69.861 + 1418.6
+    ships  price 69.352 + 3616.4 bill 31.67 kWh 25.2 missed 0.46 over 0.00 cold 0.00
+    old0   price 69.846 + 1548.5 bill 32.18 kWh 25.6 missed 0.15 over 0.00 cold 0.00
+    old1   price 68.806 + 4299.7 bill 30.46 kWh 24.5 missed 0.41 over 0.00 cold 0.00
+two 12 night 55 | own price 66.462 + 0.0
+    ships  price 66.688 + 0.0 bill 28.80 kWh 23.3 missed 0.00 over 0.00 cold 0.00
+    old0   price 68.821 + 0.0 bill 31.41 kWh 25.4 missed 0.00 over 0.00 cold 0.00
+    old1   price 66.817 + 3109.8 bill 29.06 kWh 23.7 missed 0.30 over 0.00 cold 0.00
+two 12 wave 50 | own price 58.922 + 0.0
+    ships  price 58.922 + 0.0 bill 22.75 kWh 23.5 missed 0.01 over 0.00 cold 0.00
+    old0   price 58.094 + 811.9 bill 22.37 kWh 23.5 missed 0.08 over 0.00 cold 0.00
+    old1   price 58.015 + 79749.5 bill 21.77 kWh 21.4 missed 7.12 over 0.00 cold 0.00
+two 12 wave 55 | own price 58.718 + 0.0
+    ships  price 58.718 + 0.0 bill 22.60 kWh 23.0 missed 0.01 over 0.00 cold 0.00
+    old0   price 59.934 + 0.0 bill 23.80 kWh 23.5 missed 0.00 over 0.00 cold 0.00
+    old1   price 59.934 + 0.0 bill 23.80 kWh 23.5 missed 0.00 over 0.00 cold 0.00
+two 7 flat 50 | own price 72.491 + 0.0
+    ships  price 75.809 + 0.0 bill 37.21 kWh 37.2 missed 0.02 over 0.00 cold 0.00
+    old0   price 72.471 + 0.0 bill 33.88 kWh 33.9 missed 0.05 over 0.00 cold 0.00
+    old1   price 72.493 + 25290.7 bill 33.67 kWh 33.7 missed 3.16 over 0.00 cold 0.00
+two 7 flat 55 | own price 73.653 + 0.0
+    ships  price 73.653 + 0.0 bill 33.88 kWh 33.9 missed 0.00 over 0.00 cold 0.00
+    old0   price 74.040 + 0.0 bill 36.24 kWh 36.2 missed 0.00 over 0.00 cold 0.00
+    old1   price 73.844 + 0.0 bill 35.97 kWh 36.0 missed 0.00 over 0.00 cold 0.00
+two 7 night 50 | own price 81.233 + 0.0
+    ships  price 85.091 + 0.0 bill 47.59 kWh 37.4 missed 0.01 over 0.00 cold 0.00
+    old0   price 81.233 + 0.0 bill 43.77 kWh 34.0 missed 0.05 over 0.00 cold 0.00
+    old1   price 80.908 + 23819.5 bill 43.30 kWh 33.8 missed 2.31 over 0.00 cold 0.00
+two 7 night 55 | own price 79.942 + 0.0
+    ships  price 80.036 + 0.0 bill 41.23 kWh 32.7 missed 0.01 over 0.00 cold 0.00
+    old0   price 84.011 + 0.0 bill 45.98 kWh 36.2 missed 0.01 over 0.00 cold 0.00
+    old1   price 82.775 + 0.0 bill 43.82 kWh 34.9 missed 0.01 over 0.00 cold 0.00
+two 7 wave 50 | own price 67.369 + 0.0
+    ships  price 68.145 + 0.0 bill 32.73 kWh 34.3 missed 0.08 over 0.00 cold 0.00
+    old0   price 66.749 + 3294.1 bill 30.53 kWh 31.2 missed 0.61 over 0.00 cold 0.00
+    old1   price 67.948 + 0.0 bill 32.53 kWh 33.8 missed 0.21 over 0.00 cold 0.00
+two 7 wave 55 | own price 71.031 + 0.0
+    ships  price 71.031 + 0.0 bill 34.82 kWh 34.1 missed 0.00 over 0.00 cold 0.00
+    old0   price 71.014 + 0.0 bill 34.80 kWh 34.1 missed 0.00 over 0.00 cold 0.00
+    old1   price 70.726 + 884.5 bill 34.48 kWh 33.9 missed 0.08 over 0.00 cold 0.00
+two 2 flat 50 | own price 83.155 + 0.0
+    ships  price 84.610 + 699.1 bill 46.20 kWh 46.2 missed 0.22 over 0.00 cold 0.00
+    old0   price 81.723 + 1954.1 bill 43.17 kWh 43.2 missed 0.27 over 0.00 cold 0.00
+    old1   price 86.303 + 13628.8 bill 47.68 kWh 47.7 missed 1.80 over 0.00 cold 0.00
+two 2 flat 55 | own price 83.972 + 0.0
+    ships  price 86.514 + 0.0 bill 49.20 kWh 49.2 missed 0.00 over 0.00 cold 0.00
+    old0   price 84.496 + 2775.6 bill 46.93 kWh 46.9 missed 0.35 over 0.00 cold 0.00
+    old1   price 88.046 + 0.0 bill 49.53 kWh 49.5 missed 0.00 over 0.00 cold 0.00
+two 2 night 50 | own price 97.836 + 0.0
+    ships  price 97.836 + 0.0 bill 58.54 kWh 46.4 missed 0.04 over 0.00 cold 0.00
+    old0   price 95.104 + 909.1 bill 55.81 kWh 44.0 missed 0.19 over 0.00 cold 0.00
+    old1   price 94.203 + 13655.0 bill 54.90 kWh 43.4 missed 1.41 over 0.00 cold 0.00
+two 2 night 55 | own price 95.985 + 0.0
+    ships  price 98.432 + 0.0 bill 60.98 kWh 47.3 missed 0.01 over 0.00 cold 0.00
+    old0   price 97.535 + 0.0 bill 59.89 kWh 46.6 missed 0.00 over 0.00 cold 0.00
+    old1   price 100.047 + 272.9 bill 62.28 kWh 49.2 missed 0.03 over 0.00 cold 0.00
+two 2 wave 50 | own price 78.531 + 0.0
+    ships  price 79.262 + 0.0 bill 43.14 kWh 43.8 missed 0.02 over 0.00 cold 0.00
+    old0   price 78.936 + 3294.1 bill 43.95 kWh 45.0 missed 0.32 over 0.00 cold 0.00
+    old1   price 81.183 + 8713.1 bill 46.19 kWh 46.4 missed 0.78 over 0.00 cold 0.00
+two 2 wave 55 | own price 81.600 + 0.0
+    ships  price 81.600 + 0.0 bill 45.48 kWh 44.7 missed 0.00 over 0.00 cold 0.00
+    old0   price 81.554 + 0.0 bill 45.43 kWh 44.7 missed 0.01 over 0.00 cold 0.00
+    old1   price 81.201 + 821.4 bill 45.05 kWh 44.4 missed 0.07 over 0.00 cold 0.00
+one 12 flat 50 | own price 57.836 + 0.0
+    ships  price 57.837 + 0.0 bill 28.69 kWh 28.7 missed 0.30 over 0.00 cold 0.00
+    old0   price 57.795 + 0.0 bill 28.66 kWh 28.7 missed 0.07 over 0.00 cold 0.00
+    old1   price 57.720 + 22053.1 bill 28.40 kWh 28.4 missed 2.81 over 0.00 cold 0.00
+one 12 flat 55 | own price 57.428 + 0.0
+    ships  price 57.611 + 0.0 bill 27.21 kWh 27.2 missed 0.00 over 0.00 cold 0.00
+    old0   price 59.583 + 0.0 bill 30.92 kWh 30.9 missed 0.00 over 0.00 cold 0.00
+    old1   price 60.373 + 737.2 bill 31.32 kWh 31.3 missed 0.09 over 0.00 cold 0.00
+one 12 night 50 | own price 64.764 + 0.0
+    ships  price 64.766 + 0.0 bill 36.61 kWh 28.7 missed 0.33 over 0.00 cold 0.00
+    old0   price 64.777 + 0.0 bill 36.63 kWh 28.7 missed 0.09 over 0.00 cold 0.00
+    old1   price 64.377 + 25707.6 bill 36.02 kWh 28.3 missed 2.53 over 0.00 cold 0.00
+one 12 night 55 | own price 63.420 + 0.0
+    ships  price 63.614 + 0.0 bill 34.29 kWh 27.9 missed 0.00 over 0.00 cold 0.00
+    old0   price 65.189 + 0.0 bill 36.97 kWh 29.6 missed 0.00 over 0.00 cold 0.00
+    old1   price 63.950 + 3316.1 bill 35.40 kWh 28.5 missed 0.32 over 0.00 cold 0.00
+one 12 wave 50 | own price 55.212 + 0.0
+    ships  price 55.212 + 0.0 bill 28.28 kWh 28.8 missed 0.01 over 0.00 cold 0.00
+    old0   price 51.625 + 300.7 bill 24.72 kWh 26.0 missed 0.24 over 0.00 cold 0.00
+    old1   price 53.743 + 109635.3 bill 26.58 kWh 26.1 missed 9.79 over 0.00 cold 0.00
+one 12 wave 55 | own price 56.508 + 0.0
+    ships  price 56.508 + 0.0 bill 29.53 kWh 28.9 missed 0.00 over 0.00 cold 0.00
+    old0   price 56.566 + 0.0 bill 29.95 kWh 30.0 missed 0.00 over 0.00 cold 0.00
+    old1   price 56.566 + 0.0 bill 29.95 kWh 30.0 missed 0.00 over 0.00 cold 0.00
+one 7 flat 50 | own price 71.868 + 0.0
+    ships  price 71.909 + 0.0 bill 44.38 kWh 44.4 missed 0.37 over 0.00 cold 0.00
+    old0   price 71.870 + 0.0 bill 44.35 kWh 44.3 missed 0.10 over 0.00 cold 0.00
+    old1   price 72.030 + 18330.1 bill 44.31 kWh 44.3 missed 2.29 over 0.00 cold 0.00
+one 7 flat 55 | own price 72.326 + 0.0
+    ships  price 74.576 + 0.0 bill 45.03 kWh 45.0 missed 0.00 over 0.00 cold 0.00
+    old0   price 73.241 + 0.0 bill 46.72 kWh 46.7 missed 0.00 over 0.00 cold 0.00
+    old1   price 76.760 + 251.0 bill 49.73 kWh 49.7 missed 0.03 over 0.00 cold 0.00
+one 7 night 50 | own price 83.202 + 0.0
+    ships  price 87.424 + 446.1 bill 61.04 kWh 48.3 missed 0.05 over 0.00 cold 0.00
+    old0   price 83.221 + 0.0 bill 56.84 kWh 44.6 missed 0.11 over 0.00 cold 0.00
+    old1   price 82.954 + 16744.3 bill 56.40 kWh 44.4 missed 1.61 over 0.00 cold 0.00
+one 7 night 55 | own price 80.522 + 0.0
+    ships  price 80.699 + 0.0 bill 52.51 kWh 42.1 missed 0.00 over 0.00 cold 0.00
+    old0   price 83.204 + 1779.5 bill 56.68 kWh 44.7 missed 0.17 over 0.00 cold 0.00
+    old1   price 83.175 + 699.8 bill 56.52 kWh 44.9 missed 0.07 over 0.00 cold 0.00
+one 7 wave 50 | own price 65.102 + 0.0
+    ships  price 69.721 + 2571.1 bill 44.61 kWh 42.9 missed 0.24 over 0.00 cold 0.00
+    old0   price 64.848 + 5334.0 bill 39.50 kWh 39.8 missed 0.52 over 0.00 cold 0.00
+    old1   price 69.255 + 484.1 bill 43.90 kWh 42.3 missed 0.16 over 0.00 cold 0.00
+one 7 wave 55 | own price 70.954 + 0.0
+    ships  price 70.954 + 0.0 bill 45.95 kWh 45.0 missed 0.00 over 0.00 cold 0.00
+    old0   price 71.035 + 0.0 bill 45.69 kWh 43.9 missed 0.00 over 0.00 cold 0.00
+    old1   price 70.627 + 577.3 bill 45.26 kWh 43.6 missed 0.05 over 0.00 cold 0.00
+one 2 flat 50 | own price 86.050 + 0.0
+    ships  price 86.084 + 0.0 bill 56.93 kWh 56.9 missed 0.14 over 0.00 cold 0.00
+    old0   price 86.360 + 0.0 bill 60.63 kWh 60.6 missed 0.14 over 0.00 cold 0.00
+    old1   price 86.433 + 21899.8 bill 60.52 kWh 60.5 missed 2.74 over 0.00 cold 0.00
+one 2 flat 55 | own price 89.018 + 0.0
+    ships  price 90.758 + 0.0 bill 61.92 kWh 61.9 missed 0.00 over 0.00 cold 0.00
+    old0   price 89.336 + 0.0 bill 64.72 kWh 64.7 missed 0.00 over 0.00 cold 0.00
+    old1   price 89.956 + 232.8 bill 64.40 kWh 64.4 missed 0.03 over 0.00 cold 0.00
+one 2 night 50 | own price 106.620 + 0.0
+    ships  price 105.533 + 3812.6 bill 80.93 kWh 64.1 missed 0.39 over 0.00 cold 0.00
+    old0   price 106.258 + 5391.9 bill 81.75 kWh 64.1 missed 0.52 over 0.00 cold 0.00
+    old1   price 106.197 + 5424.0 bill 81.69 kWh 64.1 missed 0.54 over 0.00 cold 0.00
+one 2 night 55 | own price 100.603 + 0.0
+    ships  price 100.603 + 0.0 bill 74.01 kWh 58.8 missed 0.00 over 0.00 cold 0.00
+    old0   price 104.697 + 1012.0 bill 80.62 kWh 63.3 missed 0.10 over 0.00 cold 0.00
+    old1   price 103.805 + 1653.3 bill 79.44 kWh 63.0 missed 0.16 over 0.00 cold 0.00
+one 2 wave 50 | own price 80.805 + 0.0
+    ships  price 83.568 + 0.0 bill 59.98 kWh 58.8 missed 0.02 over 0.00 cold 0.00
+    old0   price 80.442 + 3294.1 bill 56.86 kWh 55.8 missed 0.37 over 0.00 cold 0.00
+    old1   price 81.576 + 2266.0 bill 57.98 kWh 56.5 missed 0.38 over 0.00 cold 0.00
+one 2 wave 55 | own price 85.189 + 0.0
+    ships  price 85.189 + 0.0 bill 61.44 kWh 59.0 missed 0.00 over 0.00 cold 0.00
+    old0   price 83.920 + 0.0 bill 60.17 kWh 58.3 missed 0.00 over 0.00 cold 0.00
+    old1   price 83.857 + 440.3 bill 60.09 kWh 58.2 missed 0.04 over 0.00 cold 0.00
+done 36
