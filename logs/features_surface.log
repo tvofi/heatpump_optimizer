@@ -1,0 +1,548 @@
+
+=== Feature modules: the surface seam ===
+
+-- Batch C: what one interval settles, teaches and heats, each rule read by itself
+  ok   a prediction is paired with 3 minutes to 2 hours of what followed it, both ends included
+  ok   no interval is settled without a prediction, its time, an opening state and time, or over a gap or no time at all
+  ok   the half hour a prediction governed is settled whole, at the power the plan asked for
+  ok   an interval no meter read has no actual cost; a metered one costs its energy at the interval's price
+  ok   the lower floor learns a ratio of its own only where the house has two floors and that floor a thermometer
+  ok   a floor teaches its loss from 6 K over the outdoor air on, in the dark only
+  ok   a learned floor ratio stays between 0.3 and 3
+  ok   a room up to 1 K off its forecast teaches the heat loss, one further off either way does not
+  ok   an interval may be a quarter longer than the configured one, and the floor holds under that
+  ok   the joint fit needs 192 samples and an outdoor swing, and then reads the house's loss and its gains
+  ok   the joint fit folds an interval only after one that opened before it and no more than a cycle and a quarter back
+  ok   a leg is short of its minimum by more than the rounding error alone
+  ok   a step response refreshes every 10, 15 or 30 minutes, at most the configured interval; nothing else changes it
+  ok   a sweep's first level counts from its first command, the next follows a cycle later, and the last one stands
+  ok   a house whose groups changed starts their learned ratios again, and no group's air or slab weighs nothing
+  ok   a batch over a house of two groups gives each group its own air and slab, and heat warms the buffer they share
+  ok   one schedule of that house is the batch's row, to the last bit
+  ok   the settled house behind its valve holds a temperature for each group
+  ok   two floors behind a valve draw from the buffer's own capacity where none is handed in
+  ok   a stove's heat handed in per group stays in its group; handed in for other rooms it spreads by floor area
+  ok   a group whose emitter takes no share gets no heat and stops no other group's
+  ok   the house's air is its groups' by floor area and its slab its slabs'; a house without a slab has none
+  ok   the slab a stopped house starts from is its slab groups' where they have been stepped, else the house's own
+  ok   a floor that is not drawn stands on the first zone drawn, a lower one on the second where there is one
+  ok   the COP over the day at a tank temperature is asked once for each temperature and answers the same again
+
+-- Batch C: a limit is read at the limit itself and on both sides of it
+  ok   a month whose bought energy is under a millionth of a kWh bought none; from there on it has its energy and its price
+  ok   a solar reason explains the covered share alone, only where a cover was read, and an undrawn channel nothing
+  ok   the plan's story splits an hour of solar surplus by its cover, and leaves every other hour and every hour without a cover whole
+  ok   the surplus at an instant is its own quarter's, and none before the series, after it, without one or without panels
+  ok   the hot water's cost is restated only with a surplus, a hot-water plan and no combi store
+  ok   an interval teaches the house from nine minutes to an hour and a half long, both ends included
+  ok   a heartbeat gap is an outage past the limit, not at it, and one ahead of the clock always
+  ok   the wood tank's heat is followed over up to an hour, that hour included; no time, a clock set back or a longer gap starts again
+  ok   a coupled wood tank without a reading keeps what it held; one that is not coupled holds nothing of the pump's
+  ok   a fire's trace fades over its window; with the clock set back the fade starts again and is never over 1
+  ok   the supply teaches the charge's lead from 0 K to the highest supply, both included, and never from under the store
+  ok   the wood tank's rate is read over up to the longest gap, that gap included, and never over none
+  ok   a fit waits out its days from the last run, a run stamped now included, and not one stamped ahead
+  ok   an experiment's faster refresh stands for one of its own intervals after a command, from the command on, and not at its end
+  ok   a probe or a sweep is refused with a cycle too few of cheap night left, and not with just enough
+  ok   a hot-water leg runs its minimum before the pump changes over and yields at that minute; a clock set back keeps nothing
+  ok   the minutes the plan keeps a duty are counted to the next leg that ends it, idle time with it, over the steps
+  ok   a cut pump may start again when its off time is up, at that minute; a cut stamped ahead of the clock counts from now
+  ok   a step pays the extra price of refilling at the cheapest hour within six that has room for it
+  ok   a hot-water run takes four fifths of the pump, at least its minimum where that is under its top, and never none
+  ok   the space draw beside a charge counts where a derate reads it, never below zero, and as none past its end
+  ok   a step is solar from a surplus over nothing that covers half the draw, that half included
+  ok   the learned spread between the coupled tanks holds from its least offset on, the prior under it
+  ok   two floors draw what their circuits ask, at most what the tank holds over them, and nothing from one that holds none
+  ok   a number that is typed as one is read, a truth value and a text are not
+  ok   a forecast is fetched again after its least pause, at that minute, or after a clock set back, and not the instant it was asked
+  ok   a sample of the sun is taken from 0 to the highest plausible, both included
+  ok   a boost's settling grows with its length, from the floor it is given to the cap
+  ok   a drawing's zones are the house's groups, those past the valve apart; without groups its one or two floors
+
+-- Batch C: the house's figures, its tanks and a night's answer, each case by itself
+  ok   an hour with its own fit moves to it, one without moves with the level, and neither leaves the gains' bounds
+  ok   stored gains come back hour for hour, none below zero; without a whole day's the held ones stay
+  ok   a residual is measured upstairs in a house of two floors or of groups, else in its one room
+  ok   a house of groups loses what its groups lose, one of two floors what its floors do, any other its own figure
+  ok   the plant's layout follows its valve, its wood tank and how many zones it has, groups counted where there are any
+  ok   a circuit bypasses the valve where a group says so, or the lower floor's slab does in a house of two floors
+  ok   a source lifts one flow: behind a valve no circuit bypasses, and with no wood tank modelled beside two floors or groups
+  ok   a house whose groups lose more asks hotter water of its valve, and one whose rooms get heat of their own cooler
+  ok   a house of groups draws a circuit for each group, one round the valve at the tank's own temperature
+  ok   a step's measured heat stands for the pump's in a house of groups, and a second source never cools a tank
+  ok   a metered house's step is run again at the factor that passes the meter's heat, and once where it cannot
+  ok   the pump's heat into the wood tank is a figure where the tanks are joined and all three are read, else none
+  ok   a step is cut finer for a small wood tank, finer still where the pump's flow goes through it, and once without a valve or in no time
+  ok   a horizon's heat from outside the pump counts from zero up
+  ok   a charge's draw is what its heat over the COP takes, up to what the pump's outlet can put in the tank
+  ok   heating too short for a leg of its own beside hot water is not served, where the arbiter commands the legs
+  ok   a plan with unserved heating is solved again without it, at most three times, and one without is kept as it is
+  ok   a descent is run once for one objective, start and bound arguments, each caller with an answer of its own; without a batch each time
+  ok   a start warmer than held is credited up to what it displaces and what the end gives up; a colder one is charged whole
+  ok   a month's backfilled totals are spread over its priced hours and cost their rates; hours of nothing cost nothing
+  ok   a fit moves the house's loss by how narrow its interval is, half the way at most where its heat was not metered, and not at all past the bar
+
+-- Batch C: what a solve asks of its own parts, and a step without a valve
+  ok   an engaged solve plans the served heating as runs, and keeps it served where that fails; any other descends from it
+  ok   a run's answer is shared only where it takes its gradient from the batch and its objective is a solve's own
+  ok   hot water is planned again where it shares a step with heating at a part-load derate, both over a millionth of a kW
+  ok   a second source in series lifts what a cool tank leaves short of the curve, and nothing over a hot one
+  ok   the house's two floors are the first two groups, the only one twice
+  ok   without a valve a metered step's heat arrives whole, and a planned one's up to what the circuits can pass at their hottest
+  ok   a leg is short of its minimum by more than a millionth of a minute
+
+-- Batch D: what the zone groups learn, carry and hold back
+  ok   a group after the first with a thermometer learns, from six degrees over the outdoor air in its own air on, unless it is held back
+  ok   a group warmer than its replay learns a smaller loss and a colder one a larger; one off by a degree or not a number teaches nothing
+  ok   a group's calling over an interval is each cycle's by the time it held; unknown in a part is unknown, and before the record all is
+  ok   a group's thermometer counts as read over an interval where it read at its opening and at its end
+  ok   a group calls by the part of its thermostats that do; a silent or faulty one leaves it unknown, and one without an emitter always counts
+  ok   a cycle's readings go onto the state, a group nothing reads keeps its own, and a house without groups takes none
+  ok   a house of groups keeps one record of its cycles, any other an empty one
+  ok   a hold is kept for the card, and a house without groups holds nothing
+  ok   a replay weighs each group's heat by its calling, a valve's design spread by the open part; unknown or nobody calling, as configured
+  ok   an interval is replayed on a copy of the model, a house of groups with the calling its record holds
+  ok   the state takes every slab and the unread groups' air from the replay; without one it keeps its air and has the one slab again
+  ok   an interval gives the state the house's slab where one was fitted, and the groups' temperatures where it has groups
+  ok   the groups' slabs read as the one slab there is; none without groups, without a state and before one is carried
+  ok   a group learns once its report says it separates; else it is held by the first cause: no sensor, unread, a neighbour unread, calling unknown
+  ok   rooms are averaged where they have a value, and where none has one there is none
+  ok   a group without a room's history says so, by what it has: rooms or none, a thermometer or none
+  ok   a group's split comes back from the store within its bounds; an unreadable one, or a count no fold could write, starts unlearned
+  ok   a group's ratio is void on another thermometer of its own or outdoors, and stands where the store does not say
+  ok   a zone's place is told from any other part of the plant's
+  ok   the groups' arrays are read-only and hold a group's slab where it has one
+  ok   the losses are summed from the left, and none is none
+  ok   losses are re-anchored zone by zone where a known zone moved against the first, as one house where only the total did, else not at all
+  ok   a learned house keeps its total and each zone its own loss; a value at its bound stands, one past it is void and starts at 1
+  ok   a store is expressed again zone by zone where a zone's loss moved past the step against the first zone's, else as one zone where the house's did
+
+-- Batch D: what a plan's step is for, what the rooms ask, and what the tank refuses
+  ok   a step stores heat where the room ends it more than a hundredth of a degree warmer
+  ok   a step runs ahead of harsher weather for the twelve hours before it, where the need grows by over a tenth of the larger of now and the mean
+  ok   away takes off each group's own floor, a row a group; with nothing taken off there is no row
+  ok   a source heats the zone it names, and by floor area every zone where it names both or one the house has not
+  ok   of two floors the house's residual reads the upper one's part of a source; one zone's and groups' read all of it
+  ok   an interval's source heat is summed a zone at a time over the sources that gave any, and none is none
+  ok   a source counts where its state is held and known
+  ok   a source without a state, and one whose state is unknown, count for nothing
+  ok   a surface coefficient is learned only while one source alone gives off heat
+  ok   the floor rises from the house's own margin by a quarter of a degree an hour to the lift, never past the target nor on a holiday
+  ok   a lift goes to the solve as the house's or a row a group, and one that lifts no step leaves its limits as they were
+  ok   with groups the house's lift is the largest of theirs, an open one before a gated one, and holds them all
+  ok   a group keeps the lift it held itself; before the first one it held none
+  ok   a tank takes all heat up to its own limit and the pump's up to the pump's; what it refuses is booked, and one over a limit cools as it would
+  ok   a pump's heat reaches the wood tank only where both tanks are modelled and joined
+  ok   the warmest house a plant keeps at 21 °C is one at 21 °C, two floors and groups alike; behind a valve its tank holds it, without one the tank stays
+  ok   a circuit that would have to draw from water colder than its zone ends the settled state at the curve's top
+  ok   a circuit round the valve settles at the hottest the tank is charged to, never without a bound
+  ok   beside a circuit round the valve, the one behind it draws at its own curve's water and never at the tank's, however hot that is
+  ok   the wood tank gives all from the curve's own temperature up, a blend beside a hotter buffer, nothing at or under the zones, and all of it only where it is the hotter one under the curve
+  ok   a hot wood tank gives the draw beside a buffer under the curve, and one no warmer than the zones leaves it to the buffer
+
+-- Batch D: what an interval's prices settle, and what the ledger books of them
+  ok   a part is priced at its own mean with the fee on top, stretch by stretch only where a surplus was read, and at no number where its price is unknown
+  ok   a constant draw pays each stretch by that stretch's own surplus, and has no covered share where no surplus was read
+  ok   a mean is weighed by the hours; equal values are the mean themselves, over no time too, and an unknown one leaves it unknown
+  ok   a price unknown when the plan was made is looked up once more; a known one stands, and a snapshot without price rows is its own one row
+  ok   a price holds from its own quarter's start until the next; one part has the interval's own hours to the last bit, and an unknown price a part of its own
+  ok   an interval's paid price is its parts' by the hours, fee included, and there is none where one part's spot or fee is unknown
+  ok   an interval no wood heated books its plan and its meter a second time, and one without a length still books its metered energy
+  ok   a month accounts for its fuel from its first settled interval on; one whose savings began without it never does
+  ok   a stored month of the sixth reference states its saving, and one of any other is of an old basis
+  ok   a line's covered energy is noted beside it at the export price, and nothing is noted where the sun covered none
+  ok   metered energy books the fee on what was bought, the rod on its line and the sun's share at the export price, and an unpriced interval tells no cost
+  ok   hours the sun covered whole are the sun's alone, hours it covered in part are shared, and hours it covered nothing of are none of its
+
+-- Batch D: a plan's price step by step, and the scenario's covered energy
+  ok   a series is cut to the plan's steps, a short one is zero past its end, and none is zero all through
+  ok   the sun's share of a step is of both channels' draw together, never over the whole, and nothing past the surplus series
+  ok   a plan carries the export price to the card only where it has a surplus
+  ok   a covered kWh costs the export price and a bought one the market's; without a surplus the prices are the market's
+  ok   a schedule costs its power times its price times the step's hours
+  ok   the hot water's cost is its own draw at the prices paid; without a surplus it is the planner's
+  ok   a filled-in line pays the hours' rates for what was bought and keeps the covered part's money; a line of nothing is booked but for the comfort's
+  ok   the covered energy left to fill in is what live booking does not hold, never under none, and all of it where nothing was booked live
+
+-- Batch D: what an answer of the quick setup writes over a stored house
+  ok   a tank's answer is written where it differs from the stored house, as a store or the small default; the same answer writes nothing
+  ok   a no to the wood tank clears what is stored of it, a yes keeps it or gives it the default volume, and a probe left out is cleared alone
+  ok   a page sent back as shown writes nothing; a changed answer is written, the hot water's only where it is the one changed
+
+-- Batch D: which page a flow shows next, and what an option page saves
+  ok   the first screens' fields are the weather, both price sources and the sensors, and none of the building's
+  ok   the page after the first is the chosen price source's own, and asks for that source's field
+  ok   a flow over a stored entry has that entry's answers, and a fresh one none
+  ok   a price page goes on once its answer is accepted, comes back with a refusal, and shows the other source's field only where that one is stored
+  ok   the overview shows the setup's answers as its last page, and the stored house among the options
+  ok   an option page says its own figures from the stored house, and one without figures says none
+  ok   a changed quick setup is saved with the choice of what comes after; an unchanged one saves nothing and closes or goes back as chosen
+  ok   a figure is the same setting whatever type a form gives it, and a switch is never the same as a number
+  ok   a grid company's rules are written when it is chosen; one that was chosen already leaves the typed rules alone
+  ok   a transfer fee under zero is refused on its own field, and one at zero is taken
+  ok   a page shows the stored house with the currency the running entry took, and none before it runs
+  ok   a figure off its field's grid is moved to it; one that is the declared value, or has no grid, stays
+
+-- The pump's fault record (R11-OWNER-FAULT-TEXT)
+  ok   OK, E5, OK 40 s apart is one row of 40 s with E5; null control, OK then OK makes no row; ok, Ok and OK all read healthy
+  ok   E5 then E5, P3 closes the E5 row and opens the next at the same instant
+  ok   the 160-character budget is inclusive: two items joining to exactly 160 characters are both kept, one character more drops the second; a single item of exactly 160 is kept whole, without an ellipsis
+  ok   two faulted GCHV members keep their items in slot order and the (P6) and (H6) names whole; 30 items keep a whole-item prefix with +N counting the rest, within 168 characters; a single 300-character item keeps its last 160 characters behind an ellipsis
+  ok   the flag slot: on and off on a binary sensor read as a flag fault and healthy; 2080 and 2080.0 give 0x0820; heating on a sensor fault slot is no reading (strict); null control, the same state on a binary_sensor reads through the flag path
+  ok   the text slot: heating and idle record nothing; defrosting and Unit in heat mode are recorded as codes
+  ok   an empty item between or after commas records nothing: E5, reads E5 and E5,,E6 reads E5, E6; null control, a lone comma is no item, so the member reads healthy
+  ok   250 episodes keep the newest 200 and count 50 dropped; 40 texts tally 32 plus other, and the tallied seconds equal the sum over all 250 episodes
+  ok   a reading stamped before the open row's start closes it at its start: zero seconds, never a negative row or tally; null control, a reading 30 s after the start closes a 30 s row
+  ok   the store round-trips the record and declares every field; a row of the wrong shape is dropped alone; a field outside its declaration starts the record afresh at the load's time
+  ok   a stored document of 250 rows, which the store's declaration admits, loads as its newest 200; null control, a document of exactly 200 rows loads whole
+  ok   120 flaps in 120 s write at most 3 saves, the last state saved by the deferred timer; null control, with the limiter's window at zero every one of the 120 opens and closes is a save
+  ok   unavailable mid-episode does not close the row; open, the stop event, then a reload whose first read is the same code: the row continues with its original start
+  ok   open, then unload, then an event fired after close: no row and no save, the listener is gone and a second close saves nothing
+  ok   a setup that fails after the record's (only the entry's on_unload callbacks run) releases the listener and the deferred save, and its last save lands before the next setup loads: that setup holds the P3 row watched to its end, one listener, and one event is one save; null control, the unload path (close, then the callbacks) reads the same, the callbacks releasing nothing twice
+  ok   a stored P3 whose first read after a restart is OK closes at that read, marked late; the next row, watched from start to end, is not
+  ok   a restart whose first member reads OK and second still carries the code continues the row: the slot is read whole, never its first member alone
+  ok   no fault source: no record, no listener, no stop hook, no store, and the section is null
+  ok   the flag slot's section: source flag, the 30 s row with a null code, newest last; a code text equal to the entry's name comes out redacted, row and tally key alike, while E-codes are kept
+  ok   a sensor fault slot reading a register: 2080 opens a 0x0820 row, heating mid-episode is no reading and leaves it open, 0 closes it after 20 s; the section names the source bitmap
+Could not persist the fault record: disk full
+Traceback (most recent call last):
+  File "<host-path> line 1129, in save_held
+    await save()
+  File "<host-path> line 2132, in async_save
+    raise OSError("disk full")
+OSError: disk full
+  ok   one second before the save window ends a change waits one second, never saves at once; a save that raises is logged, not raised; setting the entry up again with no fault slot drops the old record
+heatpump_optimizer_fl_v2_fault_log: it was saved by a newer release than this one; no migration reads it, so its loader starts afresh
+  ok   a fault record saved at store version 1 loads whole and saves back at 1: its row, its open E5 continued by an E5 read, its start; null control, a document stamped version 2 is refused, so the record starts afresh with the E5 opened at the read
+  ok   an open row stamped 300 s after the view's clock (a state's last_changed ahead of this host) shows 0 open seconds, never a negative span; null control, one stamped 30 s before shows 30
+  ok   pre-fill: a signed Tuya device suggests a one-member text list and its fault binary sensor; a GCHV prefix suggests binary_sensor.<p>_alarm and no text slot; null controls, slots already set are not suggested, and a device whose records lack the signature resolves neither
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   through async_setup_entry: the download's coordinator.fault_log shows the open E5 read at setup, and async_unload_entry saves it; null control, an entry with no fault slot has a null section and no store
+  ok   a synthetic day of one 4-hour P3 and twelve 40-second E5s gives 13 rows and an E5 tally of 12; null control, sampling the same day once per 30-minute cycle, today's path, sees at most 2
+
+-- R11-SEAM-cycle-reporting: how a failure is reported (D1-s3-05, D1-s3-06, D1-s3-07, D10-s1-01, D7-s2-03)
+  ok   D1-s3-05: a save failing on three passes logs one ERROR with its traceback, DEBUG while it holds, Resolved on the save that lands, and ERROR again when it recurs; it never raises; null control, a save that lands logs nothing above DEBUG
+  ok   D1-s3-05: a payload builder that raises is held as the store's failure (ERROR with its traceback), not raised into the caller, and nothing is saved
+  ok   D1-s3-05: the coordinator's ledger save failing on three cycles logs one ERROR (it was DEBUG on every cycle), and the save that lands logs Resolved and stores the ledger
+  ok   D1-s3-05 census: every store save in the package is held through save_held or propagates to its caller, none swallowed under a broad handler; precondition, the census finds the 18 persist handlers persist_seams.py enumerated at the merge base, each now held
+  ok   D1-s3-06 / #4468: an unexpected failure logs its traceback at DEBUG and emits no WARNING/ERROR before raising translated UpdateFailed (Home Assistant logs the failure once and recovery once)
+  ok   #4468: an outage the published prices bridge never fails the refresh, so the integration itself logs one WARNING and one recovery INFO, and the repair it raised is gone with the outage
+  ok   #4468: through DataUpdateCoordinator.async_refresh(), two cycles lost to an unexpected error, or to a price source with nothing published, log one ERROR, and the recovery one INFO
+  ok   D1-s3-07: the L-BFGS-B restart, a learner summary and a diagnostics view that raise keep their fallbacks (the start's point, 'summary unavailable', 'unavailable') and now each leave a DEBUG record carrying the traceback; nothing above DEBUG
+  ok   D1-s3-07: diagnosis inputs whose state cannot be copied are None, and a weather read that raises records the plan's wind as 0.0; each leaves a DEBUG record with its traceback
+  ok   D1-s3-07 seam rule: a diagnosis whose baseline cannot be simulated is no report (None), and leaves a DEBUG record with its traceback
+  ok   D1-s3-07 census: each named handler's function holds a broad handler (precondition: the seam is where the census reads it) and none of them is silent
+  ok   D10-s1-01: set_away refuses each of six return times that neither clear nor parse with the translated away_invalid_return_time, before any write; null control, the clearing values and two parseable times reach the coordinator unchanged
+  ok   set_away's schema refuses a call carrying neither active nor return_time; null control, each field alone passes through unchanged
+  ok   set_away hands the coordinator exactly the fields the call carried: active alone (False and True), return_time alone, and both
+  ok   apply_topology writes the default tank volume only when the call enables hot water and no volume is configured in options or data; disabling hot water writes no volume, and a call without a dhw field touches neither key
+  ok   D7-s2-03: a target change and a comfort-weight change each publish a new context; a holder of the old context keeps the values it was handed (it saw both edits through the shared config)
+  ok   ADR-003 stale holder: after the cutoff is armed, a published configuration change is what the held cutoff reads at the next reading (its threshold rises by the 3.0 K the comfort target rose); null control, the threshold read before the change is the old target's
+
+-- fabric_learning: the fabric folds as functions of interval values
+  ok   fabric: the buffer envelope adopts a lower observation fast and a higher one slowly
+  ok   fabric: each buffer gate refuses past its edge and folds on it
+  ok   fabric: the gains fold seeds 24 hours at the configured gain and moves the interval's hour
+  ok   fabric: a zero residual leaves a learned hour where it is, and a non-finite one folds nothing
+  ok   fabric: the gains fold returns a new list and never writes the one it was handed
+  ok   fabric: the gains fold clips an hour to [0, three times the configured gain], floored at 0.05 kW
+  ok   fabric: no interval start, no elapsed time or no thermal mass hands the profile back unseeded
+  ok   fabric: the house step is learner_newton_step on the fitted zone's terms
+  ok   fabric: the stored anchors in one zone and in two
+Learned house heat loss scale 1.300 (fitted against 0.1500 kW/°C, 2000 samples) cannot be expressed against the newly configured 0.0150 kW/°C: resetting to the configuration
+Learned lower floor loss ratio 2.500 (3000 samples) cannot be expressed against the newly configured lower floor loss: resetting to the configuration
+Learned house heat loss scale 1.200 (fitted against 0.2550 kW/°C, 3000 samples) cannot be expressed against the newly configured 0.0850 kW/°C: resetting to the configuration
+  ok   fabric: the re-anchor is None below its gate, zeroes evidence a later basis voids, and resets with the count
+  ok   fabric: confidence is 0 with no evidence or a negative count, and one alpha after one sample
+  ok   fabric: the coordinator holds the module's own objects, not copies
+
+-- R11-OWNER-FROST-HOLD: an idle step below the frost threshold keeps the power switch on
+  ok   frost hold gate: an OFF at -3 °C is held, the switch left on
+  ok   frost hold gate: null control: the same OFF with the option off is written
+  ok   frost hold gate: an OFF at +3 °C (threshold + 1 K) is written
+  ok   frost hold gate: an OFF at +1.9 °C, one hair below +2, is held
+  ok   frost hold gate: inside [t, t+1): a held latch stays held at +2.9 °C
+  ok   frost hold gate: inside [t, t+1): an inactive latch stays inactive at +2.0 °C
+  ok   frost hold gate: the latch clears exactly at threshold + 1 K
+  ok   frost hold gate: no reading sets the latch from inactive
+  ok   frost hold gate: null control: no reading with the option off writes the OFF
+  ok   frost hold gate: the threshold is the option's: at -5 °C, 0 °C is warm enough
+  ok   frost hold gate: an ON passes and ends a hold
+  ok   frost hold gate: a held write (None) passes unchanged
+  ok   frost hold gate: a switch reading off is switched back on
+  ok   frost hold gate: null control: the switch reading off at +5 °C is left off
+  ok   frost hold gate: no power switch configured: an OFF at -3 °C is not held
+  ok   frost hold reading: a sensor reading ok is the reading
+  ok   frost hold reading: a stale sensor is no reading, not the forecast
+  ok   frost hold reading: an unavailable sensor is no reading
+  ok   frost hold reading: no cycle read yet is no reading
+  ok   frost hold reading: no sensor configured: the forecast is the reading
+  ok   frost hold reading: no sensor and no forecast is no reading
+  ok   frost hold: the cut-off below the threshold is refused and the hold takes over
+  ok   frost hold: null control: above it the cut-off cuts
+  ok   frost hold: null control: opted out the cut-off cuts
+  ok   frost hold: no power switch configured: the cut-off cuts
+  ok   frost hold: a held pump the meter reads running freezes the learners
+  ok   frost hold: a held pump with no meter freezes them (fail closed)
+  ok   frost hold: null control: a held pump the meter reads idle does not
+  ok   frost hold: a held pump drawing exactly ran_kw freezes them
+  ok   frost hold: null control: a held pump drawing just under ran_kw does not
+  ok   frost hold: the optimizer Off: a latched OFF with no meter does not freeze them
+  ok   frost hold: null control: a write passed above the threshold does not
+  ok   frost hold: a run seen at 06:00 still freezes at 06:59, the meter idle since
+  ok   frost hold: the freeze ends two intervals after the run was last seen
+  ok   frost hold: a hold still running at 07:01 keeps the learners frozen
+  ok   frost hold: no hold on, a host with no inputs builder is not frozen and is not read
+  ok   frost hold: a held pump drawing exactly the meter's run threshold (ran_kw) runs and freezes the learners
+  ok   frost hold: null control: a held pump drawing just under ran_kw does not
+  ok   frost hold: the optimizer Off: a latch the cut-off asked about freezes no learner, unmetered
+  ok   frost hold: null control: the same latch with the optimizer in auto freezes them
+  ok   frost hold: the early cut-off writes no turn_off while the hold applies; null control: it cuts
+  ok   frost hold, real coordinator: an idle step at -3 °C leaves the switch on
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+  ok   frost hold, real coordinator: null control: the same step with the option off switches it off
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+  ok   frost hold, real coordinator: null control: the same step at +4 °C switches it off
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+  ok   frost hold, real coordinator: a stale sensor holds, though the state reads a back-filled +5.0 °C
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+  ok   frost hold, real coordinator: no sensor: a forecast of -2 °C holds
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+  ok   frost hold, real coordinator: no sensor: null control: a forecast of +6 °C does not
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+  ok   frost hold, real coordinator: no sensor and no forecast holds
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+  ok   frost hold, real coordinator: a switch read off on a cold idle step is switched on at once (no MIN_PAUSE); null control: at +4 °C main's OFF is written
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+  ok   frost hold: the observe ledger scores the held step frost-hold and the diagnostics name no reading as the cause; null control: at +4 °C neither
+  ok   frost hold, real coordinator: the learners freeze on the unmetered hold and the cycle's cut-off wiring asks the hold; null control: at +4 °C neither
+  ok   frost hold: an early cut-off armed or wired with no frost answer never holds
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+  ok   frost hold: a held OFF is logged as the frost hold; null control: at +4 °C nothing is
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T07:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T07:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T07:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T08:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T08:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T08:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T08:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T09:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T09:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T09:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T09:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T10:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T10:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T10:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T10:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T11:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T11:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T11:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T12:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T12:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T12:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T12:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T13:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T13:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T13:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T13:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T14:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T14:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T14:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T14:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T15:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T15:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T15:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T15:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T16:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T16:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T16:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T16:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T17:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T17:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T17:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T17:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T18:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T18:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T18:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T18:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T19:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T19:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T19:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T19:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T20:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T20:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T20:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T20:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T21:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T21:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T21:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T21:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T22:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T22:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T22:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T22:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T23:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T23:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T23:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T00:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T00:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T00:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T00:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T01:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T01:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T01:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T01:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T02:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T02:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T02:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T02:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T03:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T03:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T03:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T03:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T04:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T04:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T04:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T04:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T05:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T05:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T05:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T07:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T07:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T07:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T08:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T08:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T08:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T08:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T09:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T09:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T09:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T09:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T10:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T10:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T10:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T10:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T11:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T11:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T11:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T12:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T12:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T12:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T12:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T13:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T13:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T13:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T13:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T14:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T14:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T14:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T14:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T15:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T15:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T15:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T15:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T16:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T16:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T16:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T16:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T17:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T17:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T17:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T17:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T18:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T18:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T18:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T18:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T19:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T19:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T19:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T19:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T20:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T20:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T20:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T20:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T21:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T21:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T21:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T21:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T22:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T22:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T22:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T22:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T23:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T23:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T23:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T00:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T00:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T00:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T00:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T01:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T01:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T01:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T01:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T02:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T02:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T02:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T02:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T03:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T03:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T03:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T03:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T04:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T04:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T04:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T04:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T05:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T05:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T05:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+  ok   frost hold replay: over 24 h no turn_off lands while the latch is set, where main writes some; the latch was set for the cold and the stale stretches and not at a warm 00:00; null control: opted out, the switch calls are main's
+  figure: frost hold replay: turn_off while latched 0 (main 34), latched minutes 1020 of 1440, turn_off in all 14 (main 48); opted out == main: True
+Traceback (most recent call last):
+  File "<host-path> line 3480, in <module>
+    _fh_tuya = _fh_pass()
+  File "<host-path> line 3475, in _fh_pass
+    _pa_run(coord, 0)
+    ~~~~~~~^^^^^^^^^^
+  File "<host-path> line 324, in _pa_run
+    _pa_aio.run(_pa.apply(coord, _PA_T0 + timedelta(minutes=minutes)))
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "<host-path> line 1832, in apply
+    await _arbitrate(coord, held, inp, mode, now, faulted)
+  File "<host-path> line 1859, in _arbitrate
+    await _command(coord, inp, desired(coord, inp, served, now, frost=held.frost_holding), now)
+                               ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<host-path> line 1159, in desired
+    dhw = _dhw_write(inp)
+  File "<host-path> line 1110, in _dhw_write
+    return None if _grid(inp, "dhw_setpoint") is None else _dhw_target(inp)
+                                                           ~~~~~~~~~~~^^^^^
+  File "<host-path> line 1120, in _dhw_target
+    return dhw_step_target_c(inp.params, cycle, _grid(inp, "dhw_setpoint"))
+  File "<host-path> line 1941, in dhw_step_target_c
+    (max(params.dhw_setpoint, params.dhw_everyday_max_c), params.dhw_everyday_max_c) if target is None
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'types.SimpleNamespace' object has no attribute 'dhw_everyday_max_c'
