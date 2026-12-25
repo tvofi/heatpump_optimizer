@@ -1,0 +1,5 @@
+ev/d2_probe.py: the same vacuous check, `for x in (doc.get("checks") or [])`, planted in one file at a time, n_silent_zero.py run on the tree.
+no plant                            D2=25  probe named 0 times
+tools/plan/zz_probe.py              D2=25  probe named 0 times
+tools/audit/seat/zz_probe.py        D2=25  probe named 0 times
+tools/replay/zz_probe.py            D2=26  probe named 1 time

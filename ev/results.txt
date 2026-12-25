@@ -1,0 +1,9 @@
+Harness counts, base 3ed50685 -> head ad26e30f. Finders' harnesses; three are ports, named below.
+claims.py (port: a lookup of removed wording made optional)   replan 5 -> 0, ci_predict 4 -> 0, gate_lock 1 -> 0; null guard_pins 8 -> 8
+page_order.py (same kind of port)                             texts 6 -> 0, published 1 -> 0
+run_ledger.py                                                 plan_page false 8 -> 0, plan_phases false 4 -> 0; over 40 words 3 -> 0 in each
+                                                              units it leaves unchecked at the head: 11 and 7, 0 at the base
+stale_rows.py                                                 cloud_relay 8 -> 0, plan_page 2 -> 0, roster_lib 2 -> 0, the other six 1 -> 0
+stages.py                                                     13 -> 13
+behaviour.py                                                  3, 1, 1 at both ends
+battery.py (port: its file list set to the nine code files)   over 40 words 102 -> 0
