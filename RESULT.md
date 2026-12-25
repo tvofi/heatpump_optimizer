@@ -84,4 +84,4 @@ UNCHANGED RUN RED tests/typing_ruler.py: errors did not grow  [recorded 0, measu
 still running: custom_components/heatpump_optimizer/optimizer.py:3866 CLAMP_DROP tests/guard_pins.py for 0 min; custom_components/heatpump_optimizer/optimizer.py:3866 CLAMP_DROP tests/guard_pins.py for 0 min; custom_components/heatpump_optimizer/published_plan.py:139 RETURN_DEL tests/guard_pins.py for 0 min; custom_components/heatpump_optimizer/pump_schedule.py:132 GUARD_OFF tests/guard_pins.py for 0 min
 
 ENDED: the script was ended from outside
-VERDICT: INCOMPLETE
+VERDICT: INCOMPLETE (stopped 2026-12-25T05:21:49Z: The pass moves to a repaired head: claim the next job from the queue (pinfast-d-a1980d59-q3 takes your place). Publish what you have first.)
