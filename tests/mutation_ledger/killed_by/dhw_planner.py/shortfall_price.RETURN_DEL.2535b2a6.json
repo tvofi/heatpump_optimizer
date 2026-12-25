@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:shortfall_price RETURN_DEL 2535b2a6",
+  "killed_by": "tests/manual_plan.py",
+  "old": "    return 1000.0 * (float(np.max(np.abs(prices))) + 1.0)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=1."
+}

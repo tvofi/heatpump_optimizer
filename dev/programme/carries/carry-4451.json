@@ -1,0 +1,16 @@
+{
+  "_comment": [
+    "Carry destination for #4451 (the day's last hours sag toward the night target). R12-SEAM-solver-objective built the approved design, a pull that is one-sided in setback steps, and left it out: the setback itself was no longer delivered."
+  ],
+  "issue": 4451,
+  "stage": "the design revision of #4451's pull, before any build",
+  "carries": [
+    {
+      "from": "R12-SEAM-solver-objective, round 12, read against main c2f41ca8ac4ee9382702b0d19c31ab8dfb575871",
+      "effect": "invalidates",
+      "control": "With no charge for warmth above the target in a setback step, nothing asks the plan to cool. tests/entities.py, 'a holiday night is planned down to the saved 18 C setback under a 19.5 minimum' (R11-OWNER-COMFORT-HOLIDAY-BAND): one zone read 19.52 C against 18.0 to 18.2, and the mold-floor and room-lift rows missed too, while two zones read 18.11. Null control: the row with no holiday date read 19.35, inside its range, and main passes every row. The design did fix the finding it was for: dev/audit/rounds/round12/D17/k2/c_evening_sag.py (tag 2234503186904f1d), whose floor cell at comfort weight 20 fell from 0.717 to 0.133 K, its no-setback null 0.053 K on both trees.",
+      "remeasure": "PYTHONPATH=tests/hastub python3 tests/entities.py for the holiday rows, and c_evening_sag.py from refs/heads/r12pre/find/D17-k2 for the sag, both at your merge base and on the revised pull. A design passes only where both hold.",
+      "brief": "The day's last hours should hold their target and the night should still be delivered. The judge's own note on #4451 allows the help text as the fix. A pull that forgives only the warmth the house cannot shed by coasting from the day's target is one candidate, unmeasured. Several solver fixtures (the half-price continuation, the priced duty switch, the uniform-fee null control) stop showing their phenomenon under a one-sided pull and need days without a setback."
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/heat_curve.py:commanded RETURN_DEL 3c698dcc",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "    return bool(parsed.ecl110_displace_set_topic or parsed.ecl110_command_topic or parsed.heat_curve_displace_entity)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
+}

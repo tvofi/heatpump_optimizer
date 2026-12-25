@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._indoor_humidity_value GUARD_OFF 84888766",
+  "old": "        if not entity_id:",
+  "reason": "Equivalent (GUARD_OFF, `if not entity_id:` to `if False:`), argued against the production reader. indoor_humidity_entity is an entry_config _entity_slot, parsed by _entity to None exactly when the stored value is falsy. Under the mutant InputReader._begin gets entity_id=None and falls back to config.get(CONF_INDOOR_HUMIDITY_ENTITY), the same falsy stored value (EntryConfig.__getitem__ reads raw); a non-string becomes None and '' stays '', so `if not entity_id` in _begin sets not_configured and returns before hass.states.get is reached (Home Assistant's StateMachine.get(None) raise is never hit). The reading is not ok, value is None and the method returns None, the original's value; the reader is built and dropped inside the call, so no InputHealth outlives it. Measured: tests/guard_pins.py SURVIVED the mutant (mutant_run.py --spec, R11-MUTPIN-coordinator).",
+  "verdict": "equivalent"
+}

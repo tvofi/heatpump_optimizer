@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_learning.py:_is_falling CMP_BOUND 4af719a3",
+  "killed_by": "tests/features_model.py",
+  "old": "    return 0.02 < dt_h <= DHW_COOLING_MAX_SAMPLE_HOURS and drop >= 0.15 and drop / dt_h - standby_at(prev_temp) > 0.05",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return 0.02 <= dt_h <= DHW_COOLING_MAX_SAMPLE_HOURS and drop >= 0.15 and drop / dt_h - standby_at(prev_temp) > 0.05`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1. Each of the 4 sites under this anchor was killed."
+}

@@ -1,0 +1,35 @@
+{
+ "key": "884d2aba2bbd5409",
+ "function": "_valve_two_zone_delivery",
+ "baseline_line": 2598,
+ "head_span": [
+  2505,
+  2628
+ ],
+ "head_lines_matching_old": [
+  2625
+ ],
+ "site": "moved",
+ "head_line": 2625,
+ "runs": {
+  "tests/guard_pins.py": {
+   "rc": 0,
+   "fail_lines": [],
+   "summary": [
+    "ALL 251 GUARD PIN CHECKS PASSED"
+   ],
+   "wall_s": 6.0,
+   "load1": 1.0888671875
+  },
+  "tests/finite_boundary.py": {
+   "rc": 0,
+   "fail_lines": [],
+   "summary": [
+    "ALL 123 FINITE BOUNDARY CHECKS PASSED"
+   ],
+   "wall_s": 112.6,
+   "load1": 1.08154296875
+  }
+ },
+ "killed_by": []
+}

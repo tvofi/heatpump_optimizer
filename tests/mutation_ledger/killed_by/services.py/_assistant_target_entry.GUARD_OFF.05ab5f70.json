@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/services.py:_assistant_target_entry GUARD_OFF 05ab5f70",
+  "killed_by": "tests/assistant.py",
+  "old": "    if len(entries) > 1:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
+}

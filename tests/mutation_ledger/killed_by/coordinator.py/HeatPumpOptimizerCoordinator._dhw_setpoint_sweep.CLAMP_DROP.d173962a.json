@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._dhw_setpoint_sweep CLAMP_DROP d173962a",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            usable_kwh = c_dhw * max(t - params.dhw_min_temp, 0.0)",
+  "reason": "Recorded by the R11-SEAM-cycle-reporting-p2 fixer (tests/guard_pins.py, whole script): CLAMP_DROP (`usable_kwh = c_dhw * (t - params.dhw_min_temp)`) took it from rc=0 failed=0 to rc=1 failed=1 (D3-wave faf822994582adfc)."
+}

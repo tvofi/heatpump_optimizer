@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._predicted_next_room_temp CLAMP_DROP 30397d3b",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        idx = min(steps, len(trajectory) - 1)",
+  "reason": "CLAMP_DROP (`idx = (steps)`): tests/guard_pins.py's check 'R11-MUTPIN-coordinator 30397d3b a short trajectory reads its last point' fails under the mutant and passes on the unmutated tree; tools/audit/seat/mutant_run.py --spec, NULL mutant SURVIVED (R11-MUTPIN-coordinator)."
+}

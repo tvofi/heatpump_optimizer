@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._capacity_caps CLAMP_DROP 615a8f7a",
+  "killed_by": "tests/features_plan.py",
+  "old": "        floor = max(CAPACITY_FLOOR_FRACTION * p_max, run_floor_kw or 0.0)  # np.clip reads a floor over p_max as p_max",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`floor = (CAPACITY_FLOOR_FRACTION * p_max)  # np.clip reads a floor over p_max as p_max`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=4."
+}

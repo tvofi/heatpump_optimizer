@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/approach.py:ApproachProfile.of_record RETURN_DEL e64d7241",
+  "killed_by": "tests/features_plan.py",
+  "old": "        return cls.from_dict(draw.get(\"approach\") if isinstance(draw, dict) else None)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1."
+}

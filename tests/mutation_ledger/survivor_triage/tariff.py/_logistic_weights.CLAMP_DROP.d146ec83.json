@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/tariff.py:_logistic_weights CLAMP_DROP d146ec83",
+  "old": "    np.minimum(w, 60.0, out=w)",
+  "reason": "Equivalent in every answer (`(w)`): 1 / (1 + exp(-w)) is 1.0 to the last bit for every w from 37 on, so a bound of 60 on w changes no weight. Measured by running the changed function beside the real one on 400 batches (2 to 39 windows, 1 to 11 rows, every count, apart, tied and with an empty row): no answer differs in a bit.",
+  "verdict": "equivalent"
+}

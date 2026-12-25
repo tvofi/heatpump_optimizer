@@ -1,0 +1,1 @@
+{"kind": "GUARD_OFF", "file": "custom_components/heatpump_optimizer/defrost.py", "line": 566, "old": "            if instance.migrated:", "new": "            if False:", "anchor": "custom_components/heatpump_optimizer/defrost.py:DefrostDerate.from_dict GUARD_OFF b9ee7b52"}

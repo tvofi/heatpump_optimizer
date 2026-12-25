@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/duty_switch.py:solve_fields RETURN_DEL 98c0f222",
+  "killed_by": "tests/features.py",
+  "old": "    return {\"state\": state, \"compressor_running\": running}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features.py from rc=0 failed=0 to rc=1 failed=7."
+}
