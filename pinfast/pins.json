@@ -1,12 +1,42 @@
 {
+  "custom_components/heatpump_optimizer/ledger.py:SettledPart.priced.of RETURN_DEL 0cf09d4a": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "            return float(price + added) if fee else float(price)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/plan_slots.py:_aligned CLAMP_DROP 493e2e63": {
     "killed_by": "tests/features_cycle.py",
     "old": "    m = 0 if values is None else min(n, len(values))",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`m = 0 if values is None else (n)`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/process_plant.py:_room_host RETURN_DEL ac5b1cc0": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return zones[1] if zone == \"lower\" and len(zones) > 1 else (zones or [\"upper_zone\"])[0]",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/pv.py:paid_price GUARD_OFF a896742d": {
     "killed_by": "tests/guard_pins.py",
     "old": "    if not np.any(share):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/valve_store.py:_stores_backing RETURN_DEL cacc0b72": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return scale, zero, wood_draw, q_wood_loss",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/valve_store.py:nzone_valve_delivery RETURN_DEL 707d9940": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return ZoneDelivery(q) if T_wood is None else ZoneDelivery(q, 0.0, wood_draw, wood_loss)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:ZoneArrays.node RETURN_DEL c1f187da": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return np.where(self.is_slab, slab, air)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:is_zone_place RETURN_DEL a335c0fa": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return place in (\"upper_zone\", \"lower_zone\") or place.startswith(\"zone_\")",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }
