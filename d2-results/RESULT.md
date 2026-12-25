@@ -6,7 +6,7 @@ tree=02fd895ef18f3266208eb8c1257d942f22d8514c
 scripts (name rc seconds):
 features_dhw rc=1 seconds=400
 features_model rc=1 seconds=35
-features_plan NOT RUN
+features_plan rc=1 seconds=721
 features_actuation NOT RUN
 features_surface NOT RUN
 features_inputs NOT RUN
@@ -25,3 +25,17 @@ features_model: 535:Traceback (most recent call last):
 features_model: 536-  File "/home/user/heatpump_optimizer/tests/features_model.py", line 7584, in <module>
 features_model: 537-    _lv_ws = _pl_opt._with_buffer_exo(_lv_o[0], _lv_w, None, _lv_dw)
 features_model: 538-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/optimizer.py", line 1922, in _with_buffer_exo
+features_plan: 76:Traceback (most recent call last):
+features_plan: 77-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 9732, in _command_frequency
+features_plan: 78-    if not await off_restore.in_flight(self.hass, self.entry, number_restore.FREQUENCY_RESTORE, self._freq_watchdog.command(
+features_plan: 79-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+features_plan: --
+features_plan: 97:Traceback (most recent call last):
+features_plan: 98-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/heat_curve.py", line 277, in publish_ecl110_topics
+features_plan: 99-    await hass.services.async_call(
+features_plan: 100-    ...<9 lines>...
+features_plan: --
+features_plan: 451:Traceback (most recent call last):
+features_plan: 452-  File "/home/user/heatpump_optimizer/tests/features_plan.py", line 7952, in <module>
+features_plan: 453-    _cr_mv, _cr_fx = _cr_stub_loop(True), _cr_stub_loop(False)
+features_plan: 454-                     ~~~~~~~~~~~~~^^^^^^
