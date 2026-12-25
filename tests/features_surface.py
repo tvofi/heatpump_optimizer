@@ -938,6 +938,26 @@ _bd_three = _br_replace(_br_house, zone_groups=(_bd_floor, _bd_hall, _bd_attic),
 _bd_air = _br_replace(_br_start, zone_temperatures=(21.0, 19.0), zone_slab_temperatures=(26.0, 19.0))
 
 
+_br_table("a group after the first is read by its own air where the state has it, and any other zone by the lower floor's",
+          lambda place, airs: _br_zl.SplitZone("z", 0.1, 2.0, (), place).air_c(_br_replace(_bd_air, zone_temperatures=airs, lower_floor_temperature=17.0)),
+          ((1, (21.0, 19.0)), 19.0), ((0, (21.0, 19.0)), 17.0), ((1, None), 17.0))
+
+
+def _bd_named(r, groups=(_bd_floor, _bd_hall)):
+    """What the report says of two groups whose calling moves together by ``r``."""
+    rooms = SimpleNamespace(rooms={name: {"call": [0.0, 1.0], "t": [20.0, 21.0]} for name in ("climate.a", "climate.c")})
+    with _BrSwap(_br_zl, room_history=SimpleNamespace(
+            identifiability_report=lambda _history: {"rows": 2}, call_fractions=_br_np.array, separability=lambda *_a: {"code": "-"},
+            correlations=lambda _calls: _br_np.array([[float("nan"), r], [r, float("nan")]]))):
+        said = _br_zl.group_identifiability_report(rooms, groups)
+    return said.get("collinear_pairs"), sorted(said)
+
+
+_br_table("two groups that call together from seven tenths on are named as a pair, and a house without groups has the rooms' report alone",
+          _bd_named, ((0.7,), ([{"a": "s", "b": "r", "r": 0.7}], ["collinear_pairs", "groups", "rows"])), ((0.69,), ([], ["collinear_pairs", "groups", "rows"])),
+          ((0.9, ()), (None, ["rows"])))
+
+
 # Which zones an interval teaches.
 def _bd_open(outdoor=0.0, **more):
     zones = _br_zl.split_zones(more.pop("params", _bd_house), _br_probe)
