@@ -3726,6 +3726,13 @@ R.check(
 )
 
 
+R.check(
+    "a whole-number staleness is stored as the float the reader reads back",
+    type(_ifc_enc(weather_stale_h=2)["weather_stale_h"]) is float,
+    str(_ifc_enc(weather_stale_h=2)),
+)
+
+
 def _ifc_admit(**over):
     return admitted("debug", {"issued_forecasts": [{**_ifc_s1, **over}]})
 
