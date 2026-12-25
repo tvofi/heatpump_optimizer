@@ -13,3 +13,4 @@
 1798218000 HB waits for done-selftests
 1798218273 HB waits for done-selftests
 1798218455 CKPT selftest step policy-lint-mutants rc=0 snapshot b79a34da2713
+1798218463 CKPT selftest step fragment-check rc=0 snapshot 77029996a940
