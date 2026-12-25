@@ -44,6 +44,11 @@
     "old": "    return named",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/zone_solver.py:own_figures GUARD_OFF 857ea87a": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "        if own is None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/zone_solver.py:ua_mean RETURN_DEL a9540009": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return sum(ua * own for ua, own in zip(losses, target)) / sum(losses)",
