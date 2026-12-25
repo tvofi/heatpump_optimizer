@@ -5,3 +5,4 @@
 1798170606 CKPT features_model.py still running; setup rc=0 snapshot 9503af2dc8ef
 1798170699 CKPT RESULT published and read back: 5f9f9761 PASS snapshot 20c9471de3f5
 1798170763 DONE finished: result is final
+1798170866 DONE batchc features_model published PASS (5f9f9761); starting claimed job p4
