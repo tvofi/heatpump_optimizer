@@ -453,7 +453,9 @@
    "site": "custom_components/heatpump_optimizer/zone_physics.py:134 CLAMP_DROP",
    "anchor": "custom_components/heatpump_optimizer/zone_physics.py:nzone_substeps CLAMP_DROP 4d83a5ba",
    "new": "worst = (tanks)",
-   "passed": [],
+   "passed": [
+    "tests/features_model.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -481,7 +483,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
@@ -502,7 +503,9 @@
    "site": "custom_components/heatpump_optimizer/zone_physics.py:177 CLAMP_DROP",
    "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_horizon CLAMP_DROP dbc8f5c0",
    "new": "series(weather.outdoor_temps), [(0.0) for kw in series(weather.external_heat_kw)],",
-   "passed": [],
+   "passed": [
+    "tests/features_model.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -530,7 +533,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
@@ -653,7 +655,8 @@
    "new": "if False:",
    "passed": [],
    "crash": {
-    "tests/features_model.py": "IndexError: too many indices for array: array is 0-dimensional, but 1 were indexed"
+    "tests/features_model.py": "IndexError: too many indices for array: array is 0-dimensional, but 1 were indexed",
+    "tests/features_surface.py": "IndexError: too many indices for array: array is 0-dimensional, but 1 were indexed"
    },
    "timed_out": [],
    "cannot_judge": [
@@ -682,7 +685,6 @@
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
