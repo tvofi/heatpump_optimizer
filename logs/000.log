@@ -1,187 +1,3 @@
-  ok   null control: a climate target heating an hour is switched off at once
-  ok   an interval in which the gate held a write freezes the learners with the supply_held reason
-  ok   null control: the same interval with no write held does not
-  ok   null control: writes on step boundaries, the gate issues main's service calls in main's order
-  ok   null control: a plan the step tick moves, the gate issues main's service calls in main's order
-  ok   null control: no supply switch, the gate issues main's service calls in main's order
-  ok   rule three: a space step, ON at minute 7 before an OFF step -> (None, True)
-  ok   rule three: null control: the same ON at minute 5, MIN_RUN before the boundary -> (True, False)
-  ok   rule three: a hot-water step with the tank warm -> (None, True)
-  ok   rule three: a hot-water step with the tank below its minimum -> (True, False)
-  ok   rule three: a hot-water step under a disinfection hold -> (True, False)
-  ok   rule three: a space step with the tank below its minimum -> (None, True)
-  ok   rule three: null control: the switch already on -> (True, False)
-  ok   rule three: an unreadable switch -> (True, False)
-  ok   rule three: a hot-water step with the tank exactly at its minimum (not below) -> (None, True)
-  ok   rule three: a cold tank on params with no dhw_enabled field is not exempt -> (None, True)
-  ok   a write of None passes and marks nothing held
-  ok   step tick, held write: the optimizer switched off: no write, the hold dropped
-  ok   step tick, held write: null control: a plan mode with no plan retries the action's OFF
-  ok   stop: an OFF to a switch reading unavailable passes -> (False, False)
-  ok   stop: an OFF to a switch reading unknown passes -> (False, False)
-  ok   stop: an OFF to a switch stamped ahead of the clock passes -> (False, False)
-  ok   stop: null control: an OFF to a switch on three minutes is held -> (None, True)
-  ok   stop: an OFF to a switch stamped this instant is held (age 0, not unknown) -> (None, True)
-  ok   freeze_reason: nothing held reads nothing
-  ok   freeze_reason: a write held 59 minutes ago on a 30-minute interval is frozen
-  ok   freeze_reason: null control: 60 minutes ago is not
-  ok   freeze_reason: a config with no interval reads the default
-  ok   a held OFF is not logged as the cooling or blocked-mode skip
-  ok   null control: an OFF both blocked channels skip writes nothing and is logged as the skip
-  ok   which writes are held: economy is a plan mode: an OFF three minutes into a run is held -> (None, True)
-  ok   which writes are held: a fixed mode (comfort) passes an OFF three minutes into a run -> (False, False)
-  ok   which writes are held: a live space boost passes an ON three minutes into a pause -> (True, False)
-  ok   which writes are held: a live DHW boost passes an ON three minutes into a pause -> (True, False)
-  ok   which writes are held: null control: no boost holds that ON -> (None, True)
-  ok   which writes are held: rule three: an ON at minute 6, one tick inside MIN_RUN of an OFF step, is skipped -> (None, True)
-  ok   which writes are held: rule three: a both step with the tank below its minimum is exempt -> (True, False, 'both')
-  ok   which writes are held: rule three: null control: a both step with the tank warm is skipped -> (None, True, 'both')
-  ok   step tick, held write: the entry released: no write, the hold dropped
-  ok   step tick, held write: a stale plan: no write, the hold dropped
-  ok   step tick, held write: economy with no plan retries the action's OFF
-  ok   the supply restore that lands ends the step tick's held write: the same step's tick writes nothing over it (null control: the held write alone retries OFF)
-  ok   an install with no power switch: the gate writes and holds nothing, and raises nothing
-  ok   cooling hands-off: a space boost with the mode reading Cooling writes no switch-on
-  ok   cooling hands-off: a space boost with the mode reading Cooling + DHW writes no switch-on
-  ok   cooling hands-off: null control: the same boost with the mode reading Heating switches the pump on
-  ok   cooling hands-off: null control: the same boost with the mode reading Heating + DHW switches the pump on
-  ok   cooling hands-off: a plan ON with the mode reading Cooling writes nothing
-  ok   cooling hands-off: a plan OFF with the pump running in Cooling writes nothing
-  ok   cooling hands-off: null control: a plan OFF with the pump running in Heating switches it off
-  ok   cooling hands-off: the cycle's last good Cooling holds a boost's switch-on through a dropout
-  ok   cooling hands-off: null control: the cycle's last good Heating lets it through
-  ok   cooling repair: raised once for two boosted writes in one Cooling episode
-  ok   cooling repair: a cycle that asks for no heat keeps it while the mode reads Cooling
-  ok   cooling repair: cleared when the mode leaves cooling
-  ok   cooling repair: raised again in the next episode (Cooling + DHW)
-  ok   cooling repair: null control: a boost in Heating raises no cooling repair
-  ok   cooling repair: a plan OFF in Cooling asks for no heat and raises no cooling repair
-  ok   early cut-off: a space step with the mode reading Cooling -> cooling
-  ok   early cut-off: a space step with the mode reading Cooling + DHW -> cooling
-  ok   early cut-off: a space step with the mode reading Heating -> None
-  ok   cooling hands-off: a select reading Heating over a stale Cooling reading switches a boost on
-  ok   cooling hands-off: null control: select Heating, reading Heating switches it on
-  ok   cooling hands-off: null control: select Cooling over a stale Heating reading writes nothing
-  ok   cooling release: the select set to Heating: the refused ON lands at the next tick and the notice clears
-  ok   cooling release: null control: the select still Cooling: no tick writes the switch
-
--- R11-OWNER-FAULT-HOLD: a latched fault suspends actuation (#3856)
-  ok   a fault alarm on for 11 minutes: the control pass writes nothing into the pump
-  ok   null control: the same pass with the alarm on for 9 minutes writes the step's row
-  ok   a frost hold under the fault writes no hold row; null control: with the alarm on for 9 minutes it does
-  ok   a step boundary under the hold writes no mode
-  ok   null control: the same boundary with no fault writes the pump's mode
-  ok   drift under the hold is not re-sent, and the retry and the ignored-write warning are dropped
-  ok   after the clear the pump's reset set-point is written back, never adopted
-  ok   null control: with no fault the same reset is written back at once
-  ok   the switch gate leaves an OFF under the hold and marks it held for the step tick; ON and None pass
-  ok   null control: the same OFF with the alarm on for 9 minutes passes, unmarked
-  ok   fault over frost in _write_supply: frost's switch-on passes, its leave stays a leave, opted out the OFF is left; null control: a 9-minute alarm writes the OFF
-  ok   the cycle's OFF under the hold is left, and the step tick writes it once the alarm clears
-  ok   the cycle arms the early cut-off with its entry, the key of the fault latch
-  ok   null control: with no fault the cycle switches off at once
-  ok   a switch-on under the hold writes no mode ahead of it
-  ok   null control: with the option off the same switch-on writes the step's mode first
-  ok   a warm room under the hold does not cut the pump
-  ok   null control: the alarm on for 7 minutes, the same reading cuts
-  ok   with a frost hold too, the fault is consulted first; null control: a 7-minute alarm leaves it to frost_hold
-  ok   a displace under the hold is not published
-  ok   null control: the alarm on for 5 minutes, the displace is published
-  ok   an unloaded entry's displace raises no fault repair
-  ok   the compressor frequency is not commanded under the hold: the guard returns before the target is read
-  ok   null control: the same control-stage coordinator with no latch goes on to read its target
-  ok   a fault on for 70 minutes on an on-change source holds at the first consult, after Off -> On and after a reload
-  ok   null control: the same source reading off holds at no consult
-  ok   unavailable and unknown keep the latch's start: the hold comes at minute 10 of the first on, not the second
-  ok   an unusable reading never ends an active hold
-  ok   a status word that is not a flag, and an unavailable alarm, never start a hold
-  ok   the hold starts exactly at FAULT_HOLD_AFTER and not a second before it
-  ok   a fault stamp ahead of the consult is bounded to it: the hold starts 10 minutes after the first legible on
-  ok   a legible off ends the hold
-  ok   the fault repair is raised on the hold's rising edge
-  ok   and cleared on its falling edge, at Off and at unload
-  ok   an unloaded entry and a 9-minute fault raise none
-  ok   the one domain-wide repair stays while another entry still holds, and goes with the last
-  ok   every held step of the ledger is device-fault (hot water, space)
-  ok   null control: the same steps with no fault keep today's verdicts
-  ok   the step in which a fault began keeps its own verdict; the next is device-fault
-  ok   a step whose fault clears inside it stays device-fault: any held pass marks the step
-  ok   device-fault is decided before every other verdict, a both step and a frost hold included
-  ok   the diagnostics download shows the fault latch under fault_hold
-  ok   with duty off a pass still latches the fault
-  ok   a raw fault bitmap holds on non-zero and not on zero
-  ok   a disable's unload under the hold writes no baseline row, and drops the latch
-  ok   null control: a disable's unload with no fault writes the baseline row; a reload's defers it (ruling B, #3529)
-  ok   the unload's held mark lasts only until the entry's next consult: the next unload writes the owed row
-  ok   null control: with no consult between them the mark holds and the row stays owed
-  ok   Off ends the hold: entering Off under it writes the baseline row at the mode change, and Off's pass clears the latch
-  ok   null control: with no fault the same mode change writes the baseline row
-  ok   a stale plan under the hold hands nothing back: no supply, frequency or valve write
-  ok   null control: the same stale cycle with no fault writes the supply switch back
-  ok   fault_hold off: a 60-minute fault holds nothing and raises nothing
-  ok   fault_hold off: the control pass writes as today
-  ok   the options flow offers fault_hold on the pump page, on by default, after the fault alarm and its fault text
-  ok   the option and the repair are translated in every shipped language
-  ok   a pass queued before the unload (entry_released) with a 30-minute fault raises no fault repair
-  ok   null control: the same pass on a loaded entry raises the fault repair
-  ok   an Optimizer Off pass after a held pass clears the latch and the fault repair
-  ok   null control: the same next pass in auto keeps the latch and the repair
-  ok   the Off displace under a held latch is published, and clears the latch and the fault repair
-  ok   null control: the same second displace outside Off is not published and the hold stays
-  ok   the diagnostics row's since is the latch's start, the alarm's last change
-  ok   null control: with no fault the diagnostics row's since is empty
-
--- duty-switch restart learning, part A (design duty-switch-restart-learning)
-  ok   the table replays as three stops (one censored, two off times) and three kept; the 14 s leg counts nothing
-  ok   null control: the 14 s leg with a heated return, or a full leg without a return sensor, does count
-  ok   a switch opens an episode only between the two single duties, while running, with demand, on the plan and with nothing else to explain a stop; a re-send opens nothing
-  ok   each void cause in turn turns the stopped episode void: supply off, a non-plan mode, defrost, disinfection, boost, an electric heater, a fault, 3405's loop, a person's change, a foreign write, a lost signal
-  ok   null control: the same switch with no cause books the stop
-  ok   inside the window another mode write (a re-send included) voids; a stop past the window is kept; a pending change holds the expiry back
-  ok   an attributed stop keeps its count and loses its off time to a later write of any slot, the supply switch or a lost signal
-  ok   each learner call returns whether the stored record changed, which is what the caller saves on; a start edge before any stop is not read as the stop
-  ok   a stop edge at the write's own instant, or half a second after it, is the switch's; one before it voids. A write stamped at the stop's own instant censors nothing; one half a second after it does
-  ok   a gate the arbiter did not state is a gate not passed: demand alone or the plan alone opens nothing; a learner nobody fed has no usable direction, p of nothing is 0 and its span is no day
-  ok   the running class: the frequency at its floor, else the meter at its threshold; an absent or non-finite reading is no signal, never stopped, and the meter never stands in for the frequency
-  ok   a one-frame zero is no edge; a final zero no event follows is confirmed by the pass, at its own time
-  ok   usable switches on at n >= 5 spanning two days with p >= 0.5, and not below any of the three
-  ok   once on it stays on until n < 2.5 or p < 0.3
-  ok   decay halves n in 14 days and leaves p unchanged; a direction that fell under 2.5 does not switch on at one fresh episode; a stamp ahead of the clock decays nothing
-  ok   the span ages with the evidence: once a direction's weight is under SPAN_FLOOR_N its days are forgotten, so one year-old stop and six on a single day span one day and are not usable, as a fresh learner's six; null control, a first stop one half-life old still anchors the span
-  ok   the latch is judged at the booking itself: a stop taking n from 4 to 5 switches a direction on, one taking it from 3 to 4 does not, and a kept episode taking p under 0.3 switches one off
-  ok   the median off time is the middle of an odd list and the mean of the middle two of an even one; a booking ages the counts to its own time first, and every aging moves the stamp
-  ok   p publishes to two places, n as whole episodes (down, never up) and the median to one place; a direction holding only a void publishes a span of no day
-  ok   the published n is aged to the reading's time, p and the tallies are not
-  ok   age alone moves no published attribute within a day, and moves n only a whole episode at a time; null control, the decayed weight read to two places moves within the same day's reads
-  ok   N_ON is a weight: five stops ten hours apart, spanning two days, stay off at a weight under five; a sixth switches the direction on
-  ok   a restart keeps counts, days, off times and the latch through the dict round trip
-  ok   a record on its bounds (a zero and a one-day off time, a full off list, a tally of 10**9, a weight of 1e6) and an empty learner's own (no stamp, no day) load whole and are inside the store's registered domain
-  ok   each of 32 malformed or out-of-bounds payloads loads an empty learner, whole
-  ok   the off list never exceeds its cap and drops the oldest
-  ok   through the arbiter: a dhw->space mode write while running that stops the compressor inside the window books a stop and its off time
-  ok   null control: the same write with the compressor running on books a kept episode
-  ok   a defrost flag on the pump opens nothing; an unavailable frequency voids the open episode
-  ok   a person's change and the re-send that answers it void the episode instead of booking it kept
-  ok   through the arbiter, each reading that could stop the compressor by itself voids the stop: the supply switch off, a mode the plan does not command, disinfection, a boost, either electric heater, a fault, the feedback loop's moved target
-  ok   null control: the same install with every flag reading off books the stop, and so does a fault flag that reads on but stale
-  ok   through the arbiter, a mode write opens no episode without demand on the target duty, when the plan leaves that duty inside the stop window, on a return under the heated margin over the command's water set-point (unit return or flow), or, on an indoor set-point whatever the return reads and with no return sensor, on a replaced mode record younger than the least source leg
-  ok   R11-OWNER-STEP-KICK: a flow install's swap writes the settled set-point, below the 55 degC ceiling, whatever hot return it reads (the gate cells' precondition), so the 56.9 degC return the ceiling masked now reads heated and books the stop; a return install's write is the ceiling's and books none
-  ok   null control: each gate one step the other side of its bound books the stop
-  ok   through the arbiter, a defrost known only by the interval flag opens nothing, and one that begins after the stop voids it; null control, the flag reading False books the stop
-  ok   through the arbiter, Economy is a plan-control mode like Auto: the stop books in both; null control, Comfort commands no single duty and books nothing
-  ok   through the arbiter, a space->dhw write counts only on hot-water demand: a tank at its set-point, or unread, opens nothing; null control, a tank 0.1 K under it books the kept episode
-  ok   through the arbiter, a mode write the plan's step at the write does not hold opens nothing, though the plan holds the duty by the window's end; null control, the same write on a step that holds it books the stop
-  ok   through the arbiter, a set-point written between the stop and the restart censors the off time; null control, the same install with no such write keeps it
-  ok   an arbiter pass switches off a usable direction whose evidence aged away, and saves the record once for that change, not on every pass; null control, a direction aged one minute stays usable and saves nothing
-  ok   a pass whose read of the record failed starts the learner afresh, and the next pass does not read again; a save that failed leaves the change owed, and the next pass lands it
-  ok   the listener is armed once however often it is attached, and the record heard once however often the arbiter subscribes; not at all with no signal entity; duty mode off on a pump never arbitrated, or never attached, raises nothing and forgets nothing
-  ok   detaching with an episode open drops it uncounted and stops hearing the edges; the running class is the running signal's and outlives the arbiter (R10-START-COUNTER-EDGES)
-  ok   the running signal's reader: unavailable, unknown and non-numeric frequency states are no signal; without a frequency sensor the meter reads against on_threshold_kw; with neither nothing is listened to
-  ok   the running signal's listener triggers no arbiter pass; duty mode off unsubscribes the learner and leaves the listener, which the start counter hears in every mode (R10-START-COUNTER-EDGES)
-  ok   the learned state survives a restart in its own store, per config entry, and the arbiter's record holds none of it
-  ok   a mode write before the load is dropped; a failed read still starts the learner, which takes the next one
-  ok   a set-point write reports nothing to the learner and a mode write does; a pending change of the running class opens no episode
-  ok   null control, an empty learner, one under the evidence threshold at p = 1 and one from an install where no switch stops the compressor: the split order and every written command are today's, hot water first for its share; and a latched learner does change the split (the controls are not vacuous)
   ok   and so are they on the install whose switch does stop it, while no direction is latched
   ok   where only hot water to space is usable the both step serves space first for its share; with only space to hot water, or neither, hot water goes first as today
   ok   the first duty keeps the whole step only when the switch into the second is usable, the second share (7.5 min) is shorter than SPLIT_MIN_MINUTES plus that direction's median off time, and the plan's next step serves the second duty; a next step serving the first duty or idle, an off time on the bound (150 s), or no off time split as today
@@ -398,3 +214,187 @@ RuntimeWarning: Enable tracemalloc to get the object allocation traceback
   ok   R10-WATER-SETPOINT-FEEDBACK part 3 null control: the same block with no limit sensor writes past 27.6 degC before the cut is read back
   ok   R10-WATER-SETPOINT-FEEDBACK part 3, minimum return target 28.0 degC read from its sensor: no write goes below it and the controller cuts nothing
   ok   R10-WATER-SETPOINT-FEEDBACK part 3 null control: the same block with no limit sensor writes below 28.0 degC and is cut there
+  ok   R10-WATER-SETPOINT-FEEDBACK part 3: an unavailable, non-numeric or implausible limit sensor, and a crossed or equal pair, write exactly what no limit sensor writes
+  ok   R10-WATER-SETPOINT-FEEDBACK part 3: a limit last reported 30 days ago still bounds the loop
+  ok   R10-WATER-SETPOINT-FEEDBACK part 3 I1: an indoor unit writes the same with both limit sensors as with neither; no power entity or the option off writes the same but held at the 27.6 degC high limit (R11-OWNER-FLOWCAP)
+  ok   R10-WATER-SETPOINT-FEEDBACK part 3 I3: the first write of a run is today's inlet plus the lift, also below a read minimum (the controller's cut and the repair are today's)
+  ok   R10-WATER-SETPOINT-FEEDBACK part 3 I2: a high-limit sensor reading below the gate, at it or just above it, fresh or 30 days old, never brings a write to the gate or below it, on a return and on a flow target
+  ok   R10-WATER-SETPOINT-FEEDBACK part 3 I2 null control: with no limit sensor the lowest write is above the gate too, so a write at the gate is the sensor's doing
+  ok   R10-WATER-SETPOINT-FEEDBACK part 3 I2: a high limit under the lowest heating write (the gate plus one entity step) writes exactly what no limit sensor writes; one at that write or above it is used
+  ok   R10-WATER-SETPOINT-FEEDBACK part 3 I2: no controller upper limit, read from its sensor, from a readback cut or from both, on any entity step, makes a loop pass return the gate or below it
+  ok   R10-WATER-SETPOINT-FEEDBACK part 3 I1: the indoor target, an unmetered or switched-off loop, a step that does not heat and the start hold each write the same under a high limit at the gate or below it as with no sensor, and under one that binds the loop the same but held at it (R11-OWNER-FLOWCAP)
+  ok   R10-WATER-SETPOINT-FEEDBACK part 3 I1 null control: the same 24.0 degC limit moves the loop's own writes, so the sibling paths are unmoved by not reading it
+  ok   R10-WATER-SETPOINT-FEEDBACK part 3 I2 null control: the same pass with a limit well above the gate returns that limit, so the grid's passes reach the upper bound
+  ok   R10-WATER-SETPOINT-FEEDBACK repeat, register reverted to 35.0 degC at minute 150: the next pass restarts the run, and every write in its start hold is today's inlet + lift
+  ok   R10-WATER-SETPOINT-FEEDBACK repeat, defrost at minutes 150-154: the loop stands down (today's inlet + lift) and a new run starts after it
+  ok   R10-WATER-SETPOINT-FEEDBACK I1: an indoor unit, no power entity or the option off writes the same with any measured draw as with none, for every duty and level
+  ok   R10-WATER-SETPOINT-FEEDBACK I1 null control: a return unit with a power entity moves on the same replay, and only on space below the band top
+  ok   R10-WATER-SETPOINT-FEEDBACK I4: a system-identification step writes the same with any measured draw as with none
+  ok   R10-WATER-SETPOINT-FEEDBACK I4: a space boost writes the same with any measured draw as with none
+  ok   R10-WATER-SETPOINT-FEEDBACK I4: a step at the band top (2.2 kW) writes the same with a draw above it as with none
+  ok   R10-WATER-SETPOINT-FEEDBACK: a run not seen for longer than its averaging window starts over with today's target
+  ok   R10-WATER-SETPOINT-FEEDBACK I2: winding down over a return below the gate never writes the gate (20 degC) or below
+  ok   R10-WATER-SETPOINT-FEEDBACK: a draw on plan holds the target within one 0.1 K step of its first post-hold value for 30 minutes while the return rises 0.6 K
+  ok   R10-WATER-SETPOINT-FEEDBACK: below the band floor the deadband is 10 % of the floor, so a sub-minimum plan holds its target against a draw at the floor
+  ok   R10-WATER-SETPOINT-FEEDBACK: a hot-water pass inside a step resets the run; the next space pass writes today's target and starts a new start hold
+  ok   R10-WATER-SETPOINT-FEEDBACK R1 bracket: a reading 0.2 K under an upward loop write is held (record kept, no cut); 0.4 K under, inside the bracket, is a cut adopted as the record with no miss; 35.0 degC drops the record and resets the run
+  ok   R10-WATER-SETPOINT-FEEDBACK: a hot-water set-point read differing from its record is dropped for a rewrite and leaves the space run as it was
+  ok   R10-WATER-SETPOINT-FEEDBACK: a run last seen exactly one averaging window ago is kept, and its sample exactly one window old stays in the average
+  ok   R10-WATER-SETPOINT-FEEDBACK: a measured draw exactly at the run threshold (ran_kw) is a running compressor, sampled into the window
+  ok   R10-WATER-SETPOINT-FEEDBACK: a stopped compressor writes today's target and leaves a fresh run that is not running and holds no sample
+  ok   R10-WATER-SETPOINT-FEEDBACK: the pass exactly one start hold after the run's start is the loop's, and over plan one minute moves the target 0.2 K down (26.4 -> 26.2)
+  ok   R10-WATER-SETPOINT-FEEDBACK: a pass inside the start hold writes today's target and clears the loop's last sent target and its own
+  ok   R10-WATER-SETPOINT-FEEDBACK: the loop moves its target 0.2 K a minute outside the deadband, down over plan and up under it (2.5 minutes: 26.4 -> 25.9, 26.9)
+  ok   R10-WATER-SETPOINT-FEEDBACK: a draw error exactly at the deadband (10 % of a 1.25 kW plan) holds the target; 0.25 kW over moves it
+  ok   R10-WATER-SETPOINT-FEEDBACK R2: only a stop under a loop target below today's learns a stop gap (inlet - sent); a stop with none sent, today's sent or a higher one learns none; of two stops the smaller gap holds, either order
+  ok   R10-WATER-SETPOINT-FEEDBACK: the loop's lower bound is the inlet - 0.4 K stop gap + 0.2 K (25.8 at a 26.0 inlet), the gate + 0.01 K (20.01) under a 15 degC return, and a 26.5 degC minimum-return cut over both; a 27.6 degC return-limit cut is the upper bound
+  ok   R11-OWNER-FLOWCAP: a return-limit cut or an upper-limit sensor exactly on the lowest heating write bounds the loop there; one a 0.1 K step under it is set aside and the 32 degC heating ceiling binds
+  ok   R10-WATER-SETPOINT-FEEDBACK R1 bracket: a reading exactly the hold tolerance under the replaced record or over the write is a cut
+  ok   R10-ARBITER-OFF-RESTORE x R10-WATER-SETPOINT-FEEDBACK: a controller's cut of a loop write (26.0 inside a 25.0 -> 27.0 move) is not adopted as the person's baseline; a reading outside the bracket, or with no loop run, still is
+  ok   R10-ARBITER-OFF-RESTORE x R10-WATER-SETPOINT-FEEDBACK (Carry 8): a loop move's dropped record still keeps the optimizer's own 26.0 from an unarmed key's baseline, after one move and after two with no write between, and the write is sent; a restore ends the run; an arbiter that never wrote captures it
+CARRY8-RUN-ENDS {'off pass': (30.0, None, True), 'no base': (30.0, None, True), 'compressor stop past the window': (30.0, None, True), 'stale run': (30.0, None, True), 'restart': (30.0, None, True)}
+  ok   R10-ARBITER-OFF-RESTORE x R10-WATER-SETPOINT-FEEDBACK (Carry 8, round 2): the own-write fact survives every end of the loop run while the dropped write is held -- an off pass, a missing base, a compressor stop past the window, a stale run, a restart: the arm after it sends the write and captures 30.0, not the own 26.0
+  ok   R10-ARBITER-OFF-RESTORE x R10-WATER-SETPOINT-FEEDBACK (Carry 8, round 2): a compressor stop on a qualifying pass keeps the run and its own-write record inside one feedback window (prev_c 26.0), and the arm after it still sends the write and captures 30.0
+  ok   R10-ARBITER-OFF-RESTORE (Carry 8, round 2): the dropped own write is not consulted once a write lands on the armed key, and ends when a restore writes the baseline; Off with nothing restored keeps it
+  ok   R10-WATER-SETPOINT-FEEDBACK repeat, minimum return target 26.4 degC: the cut is the run's lower bound -- the writes under it are one unbroken wind-down before it is adopted, none after -- and nothing is repaired
+  ok   P3 null control: with nothing holding the learners the payload is main's -- no frozen_until key, the weather wait still shown; held by the boost it is frozen, the reason in waiting_for, the end a key of that phase alone; off outranks frozen
+  ok   P3 census: the boost, an open window and an unusable reading pause the learner that recorded it; the early cut-off, unmetered power, an unread room and the pump's own states keep its count
+  ok   P3 end: none with no boost; a live overlay ends its window plus the tail its whole window owes; a cancel after 10 min moves it earlier (the 1.5 h floor from the cancel); a second press moves it later, to its window's end plus the summed 2 h 10 min's tail (14.81 h on)
+  ok   P3 one source: another reason has no boost end; the global boost mode has none either, though a tail is running; the same tail outside the mode is the end; the mode is a live boost
+  ok   P3 census, driven: a probe problem pauses on the card exactly the learners that freeze on that probe -- a lower-floor probe pauses the lower learner alone, the room, outdoor and thermal-power probes pause all four, every other probe none; the census drives every aged probe, every card learner is on, and with no problem none is paused
+  ok   P3 census, driven: a stale buffer probe is recorded by the buffer learner under its own name and published as the freeze reason; with no problem no learner records anything
+  ok   P3 one record per learner: the sensor's learner_freeze_reason is the reason recorded last this cycle, a learner recording again moving to the end; a reason only the hot-water or buffer learner recorded pauses no card learner, though it is the one the sensor publishes
+  ok   P3 null control: an install with no heat counter closes no span and logs no span line at DEBUG; a span the counter closed logs one line, its refusal and the learners it reaches
+  ok   P3 null control: a skip reason is passed to the logger as an argument, so with DEBUG off nothing is formatted and the gate's value is returned unchanged
+  ok   P3: at DEBUG a span the heat counter refused logs its refusal once and one with no refusal logs nothing; with DEBUG off a closed span's line formats nothing
+  ok   valve target: on a combi entry a flow temperature typed as the target (30) moves the planned hot-water energy against 0, the trap the notice names; null control: the same target replans identically (the notice reads the plan, never changes it)
+  ok   valve target: a configured target above the comfort ceiling raises one repair, once across two cycles, naming the target and the ceiling
+  ok   valve target null control: unset, 0, and any target at or under the ceiling raise no notice (a deliberate slab charge is not refused, only named when above)
+
+-- R10-DUTY-SWITCH-PLANNER-PRICE: the planner prices a duty switch that stops the compressor (pull request 3420, Bankaifan)
+  ok   a hot-water step into a heating step at equal draw costs the start term nothing at the boundary and weighs p x draw / p_max as a switch
+  ok   the stop adds the smaller of the two levels across a boundary
+  ok   an idle step between the two duties is no switch
+  ok   the reverse order is the other direction: unpriced with a zero there, priced by its own probability
+  ok   a two-leg both step alone weighs p x (space + dhw) / p_max: both legs run at the step's combined level
+  ok   a both step followed by heating is one switch, not two: its last leg is already heating
+  ok   null control: a zero pair weighs every one of those plans zero
+  ok   the relaxed descent's term is cycling_cost x that weight and the true objective's cycling_cost x the probability of one start, a float for one plan and one entry per row for a batch; the unpriced descent has none
+  ok   and it is no operand at all with a zero pair, a zero cycling cost or no hot-water plan
+  ok   a non-finite, negative, over-one or misshapen learned pair reads as zero
+  ok   the leaf's legs are what step_duty and _share serve over the probe grid, floor unset and set: idle, one duty, both collapse edges and two legs
+  ok   and the grid holds what it claims: two-leg cells under both floors, fewer with the floor set, and both exact collapse edges (shares of 5 and 10 minutes)
+  ok   the same agreement on the levels a clamped install ships: a modulating pump keeps two-leg steps, each circuit at or above p_min
+  ok   and on a fixed-speed pump the leaf never returns two legs, while the row still holds heating-only and hot-water-only steps
+  ok   switch_weights_batch is switch_weight on every row, bit for bit, floor unset and set
+  ok   a pump with no maximum draw weighs every row zero, one finite entry per row and not per step, on the rows the priced pair weighs above
+  ok   a block end charges one step, the one holding the heating leg that follows it: the step after the block when heating starts there, not the block's last
+  ok   the block's own last step when it is a two-leg step, and then not the step after
+  ok   no vector at all with a zero lost share, with an idle step after the block, or with no hot water: the caller makes today's calls
+  ok   the lost share is p x off seconds over the step, capped at the whole step, and only hot water to heating carries one
+  ok   a duty-cycle install carries the lost time on the bound, a clamped one on the delivered draw, and neither moves anything with no vector
+  ok   on a duty-cycle install the delivered draw is the shipped array itself
+  ok   in a charged two-leg step the stop takes its share of the combined level from the heating draw, and never below zero
+  ok   on a modulating clamped install no charged step ships heating under the floor: a start under p_min after a block is charged only once it ships at p_min or above
+  ok   on a modulating clamped install heating shipped under p_min beside hot water takes no charge: the stop is charged to the heating step after the both step, and no charged step ships heating under the floor
+  ok   null control: with no duty floor (a duty-cycle install) and hot water first (a pair priced both ways), a both step with no heating after it is charged itself, and on the clamped install nothing is, so the floor is what moved the charge; under the hot-water-to-heating pair alone the arbiter's leg rule serves space first, and the duty-cycle arrays above charge the heating step after the both step, as the clamped ones do
+  ok   a start that is idle, or below zero, in the step after a block charges nothing; the same block followed by heating charges that step
+  ok   heating asked beside hot water at p_max is no heating leg: nothing is charged; beside a block that leaves room the same start is charged there (hot water first); served space first, its hot-water leg ends into an idle step and nothing is charged
+  ok   a start outside [0, p_max] reads as the same start clipped into it, on a duty-cycle and on a clamped install; the grid holds starts outside the band and readings that charge a step
+  ok   the bound is what hot water leaves and never under zero: 0.5 kW beside 5.5 of 6, nothing beside 7, with no vector and with one
+  ok   a pump under 1 kW weighs its switch like any other: p x draw / p_max at a maximum draw of 0.5 kW
+  ok   with no vector a space solve gets the two objectives it handed in, the same objects, and today's bound; with one it gets them bound to the vector
+  ok   null controls: an empty learner, one under its threshold and a pair that is no probability each leave the plan identical on all three install classes, with no availability vector, no banned build and the planner called as often
+  ok   null control: a stopping switch with no measured off time on an install that prices no cycle moves nothing either
+  ok   and the nulls have something to detect: with the contributor's pair the plan moves on every install class
+  ok   acceptance: priced on the contributor's table the duty-cycle plan carries no higher a switch weight in starts and a lower one at the combined draw, and the unpriced plan of both installs carries a switch to price
+  ok   acceptance: on both installs every candidate stage of the priced solve returns a plan that scores no higher under the priced objective of the scope it ships in than the projection of the relaxed plan it was handed, and strictly lower in at least one call; the plan that publishes is one a stage returned, at that score
+  ok   at no higher cost under the plan's own objective: the new plan scores no higher than the old plan does under the priced objective
+  ok   the published objective of a priced plan is its closure's value on the arrays that ship, with the vector the solve scored with
+  ok   on the duty-cycle install the solved heating in every charged step is at most avail x p_max - dhw, and a charged step exists
+  ok   and there the simulation is fed the shipped schedule itself: the bound carried the lost time
+  ok   fixed-speed: every shipped total is 0 or p_max and the plan's duty floor is p_min, with a hot-water block followed by a charged heating step
+  ok   fixed-speed: step_duty inside a charged step returns space, and the leaf weighs the block end into it p x 1 from the result's own schedules and floor
+  ok   fixed-speed: the published room trajectory is the simulation at avail x p_max in the charged steps that hold heating and at the shipped level everywhere else, and differs from the one at p_max
+  ok   fixed-speed: the published start count is runs.edge_count on the shipped total, unchanged by the pairs on the same arrays
+  ok   fixed-speed null control: with a zero pair the simulation is fed the shipped schedule and no vector exists
+  ok   a priced plan with a priced switch tries exactly one more hot-water plan, the first build's own arguments plus the ban, and no unpriced solve builds one
+  ok   one leg rule in the leaf: a hot-water-to-heating pair alone serves space first (leg_rule), so its ban is only the step before heating, a two-leg step's inside switch is heating to hot water and weighs nothing, and the step is not charged; control, the default rule bans the heating step too, weighs and charges it
+  ok   the ban is the steps heating runs in or runs in next, for hot water to heating, and mirrors onto the previous step for the other direction
+  ok   the ban holds: the candidate's schedule is zero on every banned step, on builds whose min-run stage rewrote the plan
+  ok   the ban's channel: with a disinfection due inside it and no Off window, a banned build returns the same legionella_step and the same requirement, and a manual force-on pin inside the ban survives
+  ok   and the check tells the two doors apart: the same mask through off_steps moves the disinfection step and zeroes the pinned step
+  ok   null control: a build with no ban is the build the solve made
+  ok   the guard's fixture is the one it names: the incumbent holds a priced switch after the disinfection run-up and the ban forbids the run-up step
+  ok   a banned candidate that scores lower but falls short of its returned requirement where the incumbent holds its own is refused before any solve, and the incumbent's requirement and availability stay in place
+  ok   control: the same candidate with the shortfall reading zero is adopted on its lower score, with the requirement returned beside it
+  ok   a candidate that does not score lower is refused after its solve, and the incumbent's requirement and availability are put back
+  ok   an incumbent with no requirement to hold a candidate to gets no candidate: the pass the control adopts from returns the incumbent without a solve
+  ok   a candidate pass that raises is skipped: the incumbent, its requirement and its availability stand, and nothing is solved
+  ok   a candidate with hot water on a banned step no pin forces on is refused before any solve
+  ok   the same candidate with each of those steps pinned at 0.5, which the planner's pin rule forces on, is solved and adopted on its lower score
+  ok   any hot water on a banned step refuses the candidate, 0.8 kW as much as a full block
+  ok   a candidate lower by exactly the 1e-9 margin, and so by no more than it, is a tie: refused after its solve, as _co_optimize refuses its own
+  ok   the incumbent's tank is walked once: the read past its excused step is handed the first walk's temperatures
+  ok   a configuration that never heard of the learner holds a zero pair in both fields, and an optimizer that has solved nothing holds no vector
+  ok   null control: with a zero pair the pass returns the incumbent without a build or a solve
+  ok   the edge fixture is the one it names: 1.5 kW of hot water under a third of p_max, and the starts straddle a change in the legs
+  ok   from each edge start the priced solve returns a score no higher than its start's, with a solver status no worse than the same start solved unpriced
+  ok   null control: with a zero pair the same starts return the arrays of a config that never heard of the fields
+  ok   a descent and the true objective both charge a vector on the space level as it stands; the true objective reads the tank as it ships, projected, and a descent as planned
+  ok   and with no vector the received draw is the shipped array itself
+  ok   the plan's duty floor reaches the switch weight: heating under the floor after a block is no leg and no switch
+  ok   at the exact minute the hot-water share ends the arbiter serves heating (a strict <, as before the rule moved)
+  ok   modulating clamped: the simulation is fed the delivered draw of the vector the adopted plan was scored with, whose charged steps hold heating in that plan
+  ok   a vector is built inside a space solve, at least one per solve, and never at publication, on every priced solve above
+  ok   modulating clamped (item r15): the achieved objective is the closure on the shipped arrays with that vector, not on the delivered draw, which would charge the lost time twice
+  ok   modulating clamped: the predicted cost is the energy of the delivered draw, not of the shipped level
+  ok   the scalar and the batch objective both price the energy of the delivered draw plus hot water, and agree bit for bit with a vector
+  ok   fixed-speed: what pricing a start adds to a plan's score is cycling_cost x (the start count plus the switch weight at p_max x the running share)
+  ok   fixed-speed: the batch objective is the scalar one bit for bit with a priced pair and a vector
+  ok   a priced install whose plan holds no priced switch builds no candidate
+  ok   a refused co-optimisation candidate leaves the vector its incumbent was scored with
+  ok   the co-optimisation reads the charged bound: on a duty-cycle install heating at avail x p_max - dhw in a charged step is pinned, and the replan is built against a full compressor there and nowhere else
+  ok   null controls: the same heating with no vector, or with the vector on a clamped install whose bound carries no lost time, is under its bound and builds no replan; at the uncharged bound each of the two builds one
+  ok   on a combi store the candidate pass asks its planner nothing and returns the incumbent, its requirement and its availability in place, on an incumbent holding a priced switch
+  ok   null control: the same install with the store's hot water in its own tank reaches the banned build
+  ok   the decayed count is held at the cap, twice the on-threshold: forty bookings an hour apart end on it and none leaves it above (to 1e-9, the rounding of two scaled addends)
+  ok   the cap scales both counts alike: a stop booked on six of ten leaves p at seven of eleven
+  ok   from p = 1 at the cap the latch holds after twelve kept episodes and drops at the thirteenth, each multiplying p by 10/11
+  ok   with no episodes a capped direction is latched at 28 days and not the day after
+  ok   the cap is held on decay as well as at booking: a record stored at four times the cap is held to it by the first pass, p unchanged, and is off a day past the 28 a capped direction stays latched (control: that capped direction is still latched at 28 days)
+  ok   a capped record round-trips through its stored form
+  ok   six stopping switches over two days, each off 501 s, latch the direction and the planner reads the acceptance fixture's pairs from the learner
+  ok   the read returns no off time while a direction is unlatched, and its stop probability shrunk to k / (n + PRIOR_N): zeros with no evidence and with every switch kept, 4 / 9 for four stops under the on-threshold; every direction of the three reads unlatched
+  ok   a latched direction reads its own p and median off time in its own slot, hot water to heating first, and no off time while every stop's was censored
+  ok   null controls from learner state: an empty learner and an install whose every switch was kept each read a plan identical to today's on all three install classes (one under its on-threshold is priced since R11-OUTSIDE-3849)
+  ok   and that arm has something to detect: the latched learner's read returns the priced plan on every install class
+  ok   issue 3849's record (three stops in three switches, n = 2, unlatched) prices hot water to heating at 2 / (2 + PRIOR_N) and reads no off time; control: the same record latched prices p = 1 and its median off time
+  ok   the shrunk price over every unlatched record on a half-episode grid to the cap (441 records): zero exactly where no stop weighs, under p wherever one does, never a whole start; at the cap with every switch a stop it is N_CAP / (N_CAP + PRIOR_N); latched it is p
+  ok   an unlatched direction moves neither the order nor the merge: issue 3849's read is DEFAULT_RULE, hot water first and never merged; control: the same pairs read as latched serve space first
+  ok   the mask is per direction: hot water to heating latched beside an unlatched, priced switch the other way serves space first, as with that switch unpriced; control: both latched serve hot water first and merge into heating
+  ok   the planner's leg rule is the arbiter's on all 16 learner states the census enumerates (four per direction); control: a configuration without the mask disagrees exactly where an unlatched stop would move the rule: hot water to heating unlatched beside anything, and heating to hot water unlatched beside a latched stop the other way
+  ok   a configuration that never sets the mask reads its pair as latched: hot water to heating alone stopping serves space first
+  ok   the arbiter serves issue 3849's both step as before the learner existed: hot water for its share, then heating
+  ok   issue 3849's read reaches a full optimize: the switch is an operand of the objective, the solve's leg rule is DEFAULT_RULE, and it moves the plan on every install class (null control: the empty learner's read moves none, above)
+  ok   the relaxed descent still leaves a priced switch: with the switch operand taken out of the relaxed closure the cold day's plan scores higher on the true objective
+  ok   null control: with no pair, an empty learner or no priced cycle every space solve descends once, and the empty learner's plan is the plan of a config that never heard of the pair; with the contributor's pair it descends twice
+  ok   a space solve that descends twice hands both multi-starts the same iteration cap
+  ok   the plan a space solve adopts publishes with the vector of the scope it was scored in
+  ok   beside a hot-water charge, at a zero price on an install that prices no start, every candidate of the stage is the realizable relaxed plan itself; at a flat price the same plans get another
+
+-- R11-OUTSIDE-HONEST-STARTS-RUNS: the start count and committed runs
+  ok   on a plan whose steps are all off or at the floor or above, the start count is the integer number of off-to-on edges, from a stopped and a running compressor
+  ok   a constant level under the floor is counted as the starts it is, and a level change inside a run is none
+  ok   a start to the floor and a start to the maximum cost the same one start
+  ok   a running compressor continues free, and pays for a stop and a return; a stopped one pays for its first step
+  ok   a step needs the compressor by the plan's running rule, not by the floor, and leaves its successor the share of a start it did not run
+  ok   a configured floor of zero still counts against the plan's running rule
+  ok   hot water then heating at equal draw with a certain stop costs exactly two starts with the steps adjacent, and exactly two with an idle step between
+  ok   over a grid of boundaries a step's start share plus the switch weight never passes one start, and on a committed pair it is a start, the priced switch or nothing
+  ok   the grid has something to detect: weighed at the combined draw beside the start count (the keyword omitted) a boundary passes one start
+  ok   with the level keyword omitted switch_weights_batch weighs at the combined draw, value for value what the explicit draw gives, and a different level moves it
+  ok   every committed mask runs its unforced on steps in [floor, cap], keeps every forced step, ends within half a floor step where it tracked, and holds the run and pause minimums as step counts
+  ok   the run and pause minimums are one pair: the supply gate's and the early cut-off's are the leaf's own objects, two steps at 5 minutes and one at 15
+  ok   on a trickle at half the floor commit runs half the steps at the floor in one run: the same energy, never a step raised on its own
+  ok   a balance its band cannot hold is penalised and never refused: the mask is a best effort that says it did not track, and still buys the energy back
