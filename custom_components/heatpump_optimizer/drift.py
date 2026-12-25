@@ -16,7 +16,7 @@ pattern: evidence strings, explicit release, nothing actuates from here.
 """
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone, tzinfo
 from typing import Any, Final
@@ -97,6 +97,16 @@ def utc_elapsed_seconds(newer: datetime, older: datetime) -> float:
     difference, which is what the identity-zone test clock means by it.
     """
     return (utc_instant(newer) - utc_instant(older)).total_seconds()
+
+
+def departed(marks: Iterable[tuple[str, datetime | None]], since: datetime | None) -> str | None:
+    """The first of ``marks`` a sample opened at ``since`` reaches back over, or ``None``.
+
+    A mark is a way the pump runs other than commanded and the last instant it
+    did. The sample ends now, so that instant alone decides, however many
+    cycles the sample spans. An unknown start (``None``) reaches over any mark.
+    """
+    return next((why for why, at in marks if at is not None and (since is None or utc_elapsed_seconds(at, since) >= 0.0)), None)
 
 
 def not_ahead(stamp: datetime | None, now: datetime) -> datetime | None:
