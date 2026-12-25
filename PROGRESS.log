@@ -1,3 +1,4 @@
 1798231913 INIT r12-design-r12-move-m8-learner-state-r2
 1798231923 HB alive
 1798232126 CKPT five readers and named writes prototyped snapshot d5a4eec1b6e8
+1798232461 HB waits for done-bits
