@@ -4,3 +4,4 @@
 1798237792 CKPT history fetched; checkout at ac02a02 verified snapshot 1ffae02c17dc
 1798237814 CKPT detached driver started: apt libturbojpeg, scipy/threadpoolctl check, two floor-arm runs HA 2025.6.0 py3.13 snapshot bd4af4750b5d
 1798237819 HB waits for done-nightly-floor
+1798238093 HB waits for done-nightly-floor
