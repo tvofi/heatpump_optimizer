@@ -19,7 +19,7 @@ PLANNED (every command, rc or NOT RUN):
   debug_collect rc=0
   deployment_shape rc=0
   plan_view rc=0
-  card NOT RUN
+  card rc=0
   card_drift NOT RUN
 RESULTS:
 block_duty rc=0 seconds=16
@@ -37,6 +37,7 @@ assistant rc=0 seconds=3
 debug_collect rc=0 seconds=2
 deployment_shape rc=0 seconds=3
 plan_view rc=0 seconds=2
+card rc=0 seconds=229
 FAIL LINES:
 --- cycle_lane (rc=1) ---
     | FAILED 5 of 25 checks
