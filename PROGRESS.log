@@ -1,3 +1,4 @@
 1798228963 INIT r12-ciproxy-d2-abl-bld20-low
 1798228969 HB alive
 1798228971 CKPT setup: fetch refs snapshot cb7516522a5f
+1798229163 CKPT setup done; launching d2_late/late.sh low detached snapshot 2f207e2a97e2
