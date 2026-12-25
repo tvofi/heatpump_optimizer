@@ -1,42 +1,33 @@
-21:23:01 PASS the planted driver runs here at all 
-21:23:01 PASS a failed check by name is a kill, by the cheap driver 
-21:23:01 PASS its record is the table's own sentence 
-21:23:01 PASS a run that only crashes is no kill 
-21:23:01 PASS an uncaught error at the mutated line itself is a kill, and the record says so 
-21:23:01 PASS a site no driver notices survives, after every driver ran 
-21:23:01 PASS a driver whose unchanged run is red kills nothing 
-21:23:01 PASS a driver that notices the harmless comment kills nothing 
-21:23:01 PASS only a driver outside the traced ones notices: still found 
-21:23:01 PASS the dear driver is ended at its first failed check, and the record says so 
-21:23:01 PASS a harmless edit driven as a site is not killed 
-21:23:01 PASS with sites open the verdict is no PASS 
-21:23:01 PASS the published commit holds one ledger row a pin, on the tested head 
-21:23:01 PASS a row is its entry plus its anchor 
-21:23:01 PASS the box ends when the last site is killed, and an unchanged run ended for that is not called red 
-21:23:01 PASS noticed by a cheap source reader and by a dear script that runs the code: the pin is the dear one's 
-21:23:01 PASS a removed return is the type check's, before the dear script 
-21:23:01 PASS --first: the killer known from an earlier head is tried first; one that no longer kills costs only its run 
-21:23:01 PASS a survivor is named and the verdict is FAIL 
-21:23:01 PASS a site that only crashes is listed so, with the table's own verdict beside it 
-21:23:01 PASS all killed: PASS 
-21:23:01 PASS a second start on the same ref keeps the first one's pin and unchanged runs, and adds the rest 
-21:23:01 PASS a second start keeps what passed: the survivor stands without a new run 
-21:23:01 PASS --bases makes the unchanged and harmless runs and pins nothing 
-21:23:01 PASS a kill under a borrowed unchanged run waits for this box's own when no other run here passed that check 
-21:23:01 PASS borrowed: no traced run is made again, and both sites are pinned 
-21:23:01 PASS a run that hits its limit is no kill and no survivor 
-21:23:01 PASS no working copy is left behind 
-21:23:01 SELF-TEST PASS
-21:23:35 8 site(s), 18 drivers, 10 of them traced first; 4 workers; harmless edit at custom_components/heatpump_optimizer/climate.py:42
-21:25:03 unchanged tests/config_flow_steps.py: rc=0 failed=0 88s traced
-21:25:37 unchanged tests/block_duty.py: rc=0 failed=0 34s traced
-21:25:51 unchanged tests/features_actuation.py: rc=0 failed=0 13s traced
-21:25:55 unchanged tests/deployment_shape.py: rc=0 failed=0 5s traced
-21:25:57 unchanged tests/plan_view.py: rc=0 failed=0 2s traced
-21:25:59 unchanged tests/boost_duration.py: rc=0 failed=0 2s traced
-21:26:16 unchanged tests/features_surface.py: rc=0 failed=0 160s traced
-21:26:42 unchanged tests/typing_ruler.py: rc=0 failed=0 43s traced
-21:27:50 unchanged tests/features_model.py: rc=0 failed=0 255s traced
-21:28:33 unchanged tests/finite_boundary.py: rc=0 failed=0 298s traced
-21:29:43 harmless comment under tests/typing_ruler.py: LIVES 33s
-21:29:43 KILLED custom_components/heatpump_optimizer/climate.py:178 RETURN_DEL by tests/typing_ruler.py (38s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+00:02:25 PASS the planted driver runs here at all 
+00:02:25 PASS a failed check by name is a kill, by the cheap driver 
+00:02:25 PASS its record is the table's own sentence 
+00:02:25 PASS a run that only crashes is no kill 
+00:02:25 PASS an uncaught error at the mutated line itself is a kill, and the record says so 
+00:02:25 PASS a site no driver notices survives, after every driver ran 
+00:02:25 PASS a driver whose unchanged run is red kills nothing 
+00:02:25 PASS a driver that notices the harmless comment kills nothing 
+00:02:25 PASS only a driver outside the traced ones notices: still found 
+00:02:25 PASS the dear driver is ended at its first failed check, and the record says so 
+00:02:25 PASS a harmless edit driven as a site is not killed 
+00:02:25 PASS with sites open the verdict is no PASS 
+00:02:25 PASS the published commit holds one ledger row a pin, on the tested head 
+00:02:25 PASS a row is its entry plus its anchor 
+00:02:25 PASS the box ends when the last site is killed, and an unchanged run ended for that is not called red 
+00:02:25 PASS noticed by a cheap source reader and by a dear script that runs the code: the pin is the dear one's 
+00:02:25 PASS a removed return is the type check's, before the dear script 
+00:02:25 PASS --first: the killer known from an earlier head is tried first; one that no longer kills costs only its run 
+00:02:25 PASS --fast: what a fast script kills is pinned, no long script runs, and the rest is open, not a survivor 
+00:02:25 PASS --after: the long script finds its site, no run of the first stage is made again, and what nothing notices is a survivor 
+00:02:25 PASS --without: the script is not run and its sites are open, never survivors 
+00:02:25 PASS a survivor is named and the verdict is FAIL 
+00:02:25 PASS a site that only crashes is listed so, with the table's own verdict beside it 
+00:02:25 PASS all killed: PASS 
+00:02:25 PASS a second start on the same ref keeps the first one's pin and unchanged runs, and adds the rest 
+00:02:25 PASS a second start keeps what passed: the survivor stands without a new run 
+00:02:25 PASS --bases makes the unchanged and harmless runs and pins nothing 
+00:02:25 PASS a kill under a borrowed unchanged run waits for this box's own when no other run here passed that check 
+00:02:25 PASS borrowed: no traced run is made again, and both sites are pinned 
+00:02:25 PASS a run that hits its limit is no kill and no survivor 
+00:02:25 PASS no working copy is left behind 
+00:02:25 SELF-TEST PASS
+00:02:30 resumed: 1 pinned before, 7 site(s) left, 10 drivers' runs on this tree taken over
