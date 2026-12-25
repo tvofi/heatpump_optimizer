@@ -96,17 +96,21 @@
    "new": "if False:",
    "passed": [
     "tests/block_duty.py",
+    "tests/config_flow_steps.py",
     "tests/features_model.py",
     "tests/guard_pins.py",
+    "tests/manual_plan.py",
     "tests/solar_alignment.py"
    ],
-   "crash": {},
+   "crash": {
+    "tests/features_inputs.py": "AttributeError: 'NoneType' object has no attribute 'buffer_tank_thermal_mass'"
+   },
    "timed_out": [],
    "cannot_judge": [
     "tests/entities.py"
    ],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/features_inputs.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
@@ -114,7 +118,6 @@
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
@@ -125,12 +128,10 @@
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
-    "tests/manual_plan.py",
     "tests/optimality.py",
     "tests/plan_view.py",
     "tests/stress.py",

@@ -56,3 +56,4 @@
 02:04:38 KILLED custom_components/heatpump_optimizer/accuracy.py:807 CMP_BOUND by tests/features_model.py (147s): ... the accuracy pairing takes up to the longer of 2 h and 1.25 intervals, and no re-run minutes later
 02:05:13 KILLED custom_components/heatpump_optimizer/sysid.py:1300 CONST by tests/features_model.py (129s): D7-s2-01: a night whose heat was not metered is adopted at a weight of at most 0.5; null control, a metered one at 1.0, and a wide interval's own lower weight s
 02:05:18 KILLED custom_components/heatpump_optimizer/sysid.py:1350 CLAMP_DROP by tests/features_model.py (130s): D7-s2-01: a night whose heat was not metered is adopted at a weight of at most 0.5; null control, a metered one at 1.0, and a wide interval's own lower weight s
+02:05:40 crash only custom_components/heatpump_optimizer/valve_store.py:167 GUARD_OFF under tests/features_inputs.py: AttributeError: 'NoneType' object has no attribute 'buffer_tank_thermal_mass'
