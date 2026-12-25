@@ -4,7 +4,7 @@ VERDICT: INCOMPLETE
 
 head=c93f434dcd28eb1648255c480ecb4f4058f163a7
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
-ran=58 planned=147
+ran=59 planned=147
 
 ## Commands (name rc seconds)
 class_ratchet rc=0 seconds=66
@@ -65,7 +65,7 @@ st049-Refuse-a-self-testing-seat-instrument-th rc=0 seconds=0
 st050-Show-the-review-strength-enumerator-deci rc=0 seconds=6
 st051-Show-the-critical-path-and-flow-instrume rc=0 seconds=1
 st052-Show-the-body-PATCH-refusing-its-own-fix rc=0 seconds=33
-st054-Show-the-regret-oracle-reading-its-plant NOT RUN
+st054-Show-the-regret-oracle-reading-its-plant rc=0 seconds=38
 st055-Show-the-self-tests-outside-tools-audit NOT RUN
 st056-Show-the-CI-watcher-refusing-its-own-fix NOT RUN
 st057-Show-the-cloud-dispatcher-refusing-its-o NOT RUN
