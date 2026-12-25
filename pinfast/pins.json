@@ -39,6 +39,21 @@
     "old": "    if e is None and wood_coupled(obs.plant):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=3."
   },
+  "custom_components/heatpump_optimizer/fabric_learning.py:fold_joint_heat_loss_and_gains CLAMP_DROP 290ed1b7": {
+    "killed_by": "tests/features_model.py",
+    "old": "    target = np.where(weight > 0.0, np.clip(g_hat, 0.0, g_hi), old + level - float(np.average(old, weights=weight)))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`target = np.where(weight > 0.0, (g_hat), old + level - float(np.average(old, weights=weight)))`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
+  "custom_components/heatpump_optimizer/fabric_learning.py:restored_gains_profile CLAMP_DROP c920d6b2": {
+    "killed_by": "tests/features_model.py",
+    "old": "        return [max(0.0, float(g)) for g in stored]",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return [(0.0) for g in stored]`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
+  "custom_components/heatpump_optimizer/flow_lift.py:CouplingShare.advance_wood GUARD_OFF e6261bea": {
+    "killed_by": "tests/features_model.py",
+    "old": "        if not 0.0 < dt_h <= max_h:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._co_optimize GUARD_OFF ec6d847c": {
     "killed_by": "tests/guard_pins.py",
     "old": "            if not bool(np.any(pinned)) and not coil_replan and not shared:",

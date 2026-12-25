@@ -47,3 +47,7 @@
 01:59:46 KILLED custom_components/heatpump_optimizer/external_heat.py:310 GUARD_OFF by tests/features_inputs.py (41s): wood provenance: a joined plant keeps its split through one cycle without any one of the four readings, and credits again after it (D14-s3-93); null: with every
 02:00:40 KILLED custom_components/heatpump_optimizer/coordinator.py:9114 GUARD_OFF by tests/features_inputs.py (45s): while a room source releases, the lead-time settlement (accounted) and the defrost settlement (excluded) still run
 02:00:59 crash only custom_components/heatpump_optimizer/fabric_learning.py:330 GUARD_OFF under tests/features_model.py: TypeError: 'NoneType' object is not subscriptable
+02:02:13 tests/features_model.py: this box's own unchanged run is needed for custom_components/heatpump_optimizer/accuracy.py:807 CMP_BOUND
+02:03:04 KILLED custom_components/heatpump_optimizer/fabric_learning.py:404 CLAMP_DROP by tests/features_model.py (144s): ... gains fitted below zero pull the hours toward zero and no lower, the unseen ones with the level
+02:03:08 KILLED custom_components/heatpump_optimizer/flow_lift.py:269 GUARD_OFF by tests/features_model.py (27s): CouplingShare.advance_wood: a rate within COUPLING_ANCHOR_MAX_H, None on the first reading, past the horizon, or on a missing reading; the horizon itself is ins
+02:03:12 KILLED custom_components/heatpump_optimizer/fabric_learning.py:414 CLAMP_DROP by tests/features_model.py (133s): an armed fit is seeded with the learned free heat and heat loss after a restart, in either load order (#4456)
