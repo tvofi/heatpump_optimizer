@@ -244,6 +244,7 @@ custom_components/heatpump_optimizer/
 │                         #   integration asks
 ├── pump_arbiter.py       # Opt-in: writes the pump's mode and set-points per
 │                         #   plan step, and stands down on a manual change
+├── pump_slots.py         # The arbiter's slots: entity, reading, difference, writing service
 ├── arbiter_record.py     # The arbiter's held record per coordinator and
 │                         #   its store: what it wrote, reloaded on restart
 ├── flow_anchor.py        # The space flow floor's inlet: the sensors it reads,
@@ -366,7 +367,7 @@ These modules import `homeassistant` at module level: `__init__`,
 `config_flow`, `coordinator`, `open_meteo`, `frontend`, the six entity
 platforms `sensor`, `binary_sensor`, `button`, `climate`, `switch`, `datetime`,
 and the supporting modules `accuracy`, `arbiter_record`, `assistant_flow`, `away`, `boost`, `circulation`, `currency`, `cycle_draw`, `debugger`, `defrost`,
-`dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_hold`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `repairs`, `room_record`, `running_signal`, `scenario_offer`, `services`, `settings_index`, `slab_keep`,
+`dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_hold`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `pump_slots`, `repairs`, `room_record`, `running_signal`, `scenario_offer`, `services`, `settings_index`, `slab_keep`,
 `store`, `supply_hold`. No module outside that set touches it: `inputs` takes
 its clock from its caller, and falls back to the standard library's UTC now.
 
