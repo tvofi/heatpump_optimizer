@@ -5591,6 +5591,9 @@ _EC_RESIDUAL = {
     "debugger.py": "the collector switch is an options-only flag, read from the entry's own "
                    "options at setup and written back through an options update; EntryConfig "
                    "does not declare it",
+    "emitters.py": "emitter_setup takes the valve's write entity and its kind from EntryConfig and "
+                   "the keys EntryConfig does not declare off the mapping ThermalParameters.from_config "
+                   "hands it: the two emitter answers, the valve mode and the hybrid-source switch",
     "dhw_schedule.py": "day_overrides_enabled also judges the options form's answers",
     "flow_meter.py": "read_heat_output_kw .gets the heat-counter and thermal-entity keys off "
                      "the config mapping it is handed and passes that mapping to probe_install; "

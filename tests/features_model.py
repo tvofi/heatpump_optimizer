@@ -1786,6 +1786,17 @@ def _tr_groups(room, mode):
         _tr_tm.WeatherSeries(outdoor_temps=np.full(8, 0.0)), (1, 8), 0.25)
 
 
+def _tr_emitter_drawn(room):
+    """The mean draw, kW, an hour's fall of the tank from 40 to 36 °C is read as."""
+    from heatpump_optimizer import emitter_evidence
+    p = replace(_tr_params(room), two_zone_enabled=False, zone_groups=(), mixing_valve_mode="manual",
+                wood_furnace=False, second_source=False, dhw_combi_tank_enabled=False)
+    learner = emitter_evidence.EmitterEvidence()
+    for i, tank in enumerate((40.0, 38.0, 36.0)):
+        learner.observe(p, emitter_evidence.Reading(i / 2.0, tank, tank, 2.0, 19.0, 19.0, -5.0, 19.0, 20.0, 25.0))
+    return learner._drawn_kw
+
+
 _TR_DRIVERS = {
     # (module, reader): (driver(room), "colder must": "less" | "more" | "differ")
     ("thermal_model", "ThermalParameters.buffer_room_temp"): (lambda r: _tr_params(r).buffer_room_temp, "less"),
@@ -1848,6 +1859,8 @@ _TR_DRIVERS = {
     ("coordinator", "HeatPumpOptimizerCoordinator._async_learn_buffer_cooling"): (
         lambda r: _tr_buffer_learn(r), "less"),
     ("battery", "build"): (lambda r: _tr_battery(r)[1], "more"),
+    # A colder tank room loses more of the tank's fall, so less was drawn.
+    ("emitter_evidence", "EmitterEvidence._weigh"): (_tr_emitter_drawn, "less"),
 }
 # No hot-water tank: the sweep reads no room (it answers nothing). Stored or
 # seeded learner state reads none either: a rate learned before the option was
@@ -2001,6 +2014,7 @@ _TR_FOLLOWS = {
     ("sysid", "_held_groups"),
     ("coordinator", "HeatPumpOptimizerCoordinator._async_learn_buffer_cooling"),
     ("battery", "build"),
+    ("emitter_evidence", "EmitterEvidence._weigh"),
 }
 for _tr_r in (_TR_PROBE8, _TR_PROBE20):
     _tr_p[_tr_r] = _tr_params(_tr_r)
@@ -11826,6 +11840,354 @@ R.check("D6-s1-88, driven: the last command of every experiment kind stands half
         f"{ {k: (len(v[0]), v[0][-1:], v[1]) for k, v in _xi_kinds.items()} }")
 _xi_30 = _xi_live(30, "finish")
 R.check("... null control, at 30 min nothing shortens", _xi_30[0] == {30.0} and _xi_30[1] == 0 and _xi_30[4] == 30.0, f"{_xi_30}")
+
+R.section("R12-OWNER-EMITTER-CONDUCTANCE: the emitters behind a valve, from the nameplate towards the house's own")
+
+import math as _oe_math
+from dataclasses import replace as _oe_replace
+from types import SimpleNamespace as _oe_ns
+
+import numpy as _oe_np
+
+from heatpump_optimizer import const as _oe_c, emitter_evidence as _oe_ev, emitters as _oe_em, mixing_valve as _oe_mv
+from heatpump_optimizer import sysid as _oe_sys, valve_store as _oe_vs
+from heatpump_optimizer.thermal_model import ThermalModel as _oe_Model, ThermalParameters as _oe_P, ThermalState as _oe_State
+
+_oe_two = _oe_P(
+    two_zone_enabled=True, mixing_valve_mode="manual", max_electrical_power=5.0, cop_nominal=4.0, radiator_power_fraction=0.5,
+    upper_floor_heat_loss=0.10, lower_floor_heat_loss=0.08, slab_heat_transfer=0.8, slab_thermal_mass=5.0, buffer_tank_volume=500.0,
+    upper_floor_emitter="radiators", lower_floor_emitter="floor")
+_oe_one = _oe_replace(_oe_two, two_zone_enabled=False, heat_loss_coefficient=0.18, slab_heat_transfer=1.5, slab_thermal_mass=8.0)
+
+
+def _oe_at(p, position):
+    return _oe_replace(p, emitter_evidence=position)
+
+
+def _oe_same_nameplate(p):
+    """``p``'s moved circuits written as a nameplate and a share: every reader must agree with that house."""
+    c = _oe_em.emitter_circuits(p)
+    return _oe_replace(p, emitter_evidence=0.0, emitter_design_delta_t=p.max_electrical_power * p.cop_nominal / c.total,
+                       radiator_power_fraction=c.radiator_share if p.two_zone_enabled else p.radiator_power_fraction)
+
+
+def _oe_readers(p):
+    """What each reader of the figure answers for ``p``: the scalar step, its batch twin, the curve, the draw and the held state."""
+    model, state = _oe_Model(p), _oe_State(
+        room_temperature=20.0, upper_floor_temperature=19.5, lower_floor_temperature=20.5, slab_temperature=24.0, outdoor_temperature=-5.0,
+        buffer_tank_temperature=40.0)
+    step = model.simulate_step(state, 2.0, 0.25)
+    after = step[0] if isinstance(step, tuple) else step
+    held = _oe_sys._held_equilibrium(model, 20.0, -5.0)
+    return [after.buffer_tank_temperature, after.upper_floor_temperature, after.slab_temperature, after.room_temperature,
+            model.flow_target_for_indoor(21.0, -5.0), held[1], held[0].buffer_tank_temperature,
+            *(x for row in _oe_vs._valve_draw_circuits(model, state, -5.0, 0.0, 0.0) for x in row)]
+
+
+for _oe_name, _oe_p in (("two zones", _oe_two), ("one zone", _oe_one)):
+    _oe_got, _oe_want = _oe_readers(_oe_at(_oe_p, 0.7)), _oe_readers(_oe_same_nameplate(_oe_at(_oe_p, 0.7)))
+    R.check(f"{_oe_name}: every reader of the emitter figure moves with the owner; null: today's figure answers otherwise",
+            bool(_oe_np.allclose(_oe_got, _oe_want, rtol=1e-9)) and not _oe_np.allclose(_oe_got, _oe_readers(_oe_p), rtol=1e-3), f"{_oe_got} vs {_oe_want}")
+    _oe_nameplate = 20.0 / 15.0
+    R.check(f"{_oe_name}: position 0 is the nameplate expression to the bit",
+            _oe_vs.valve_ua(_oe_p) == _oe_nameplate and _oe_vs.two_zone_uas(_oe_p) == (0.5 * 20.0 / 15.0, 0.5 * 20.0 / 15.0))
+
+_oe_stays = {
+    "no_valve": dict(mixing_valve_mode="none"), "direct_slab": dict(topology_layout_override=_oe_c.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB),
+    "combi": dict(dhw_combi_tank_enabled=True), "wood": dict(wood_furnace=True), "second_source": dict(second_source=True),
+    "emitters_unanswered": dict(upper_floor_emitter=None), "one_kind_two_floors": dict(upper_floor_emitter="floor"),
+}
+for _oe_why, _oe_fields in _oe_stays.items():
+    _oe_p = _oe_replace(_oe_two, **_oe_fields)
+    R.check(f"the {_oe_why} stay: evidence for position 1 leaves today's bits, and the reason is named",
+            _oe_em.evidence_stay(_oe_p) == _oe_why and _oe_readers(_oe_at(_oe_p, 1.0)) == _oe_readers(_oe_p), str(_oe_em.evidence_stay(_oe_p)))
+R.check("null: with none of them the house has no stay, and position 1 moves it",
+        _oe_em.evidence_stay(_oe_two) is None and _oe_readers(_oe_at(_oe_two, 1.0)) != _oe_readers(_oe_two))
+R.check("two floors: either answer missing, or both, or a share of 0 or 1, keeps today's figure; one zone needs no answer",
+        [_oe_em.evidence_stay(_oe_replace(_oe_two, **f)) for f in (
+            dict(lower_floor_emitter=None), dict(upper_floor_emitter=None, lower_floor_emitter=None),
+            dict(radiator_power_fraction=0.0), dict(radiator_power_fraction=1.0))]
+        == ["emitters_unanswered", "emitters_unanswered", "one_kind_two_floors", "one_kind_two_floors"]
+        and _oe_em.evidence_stay(_oe_replace(_oe_one, upper_floor_emitter=None, lower_floor_emitter=None)) is None)
+from heatpump_optimizer.zone_groups import legacy_zone_groups as _oe_groups_of
+_oe_grouped = _oe_replace(_oe_two, zone_groups=tuple(_oe_groups_of(_oe_two)))
+R.check("zone groups stay by name: position 1 leaves a group house's conductance to the bit",
+        _oe_em.evidence_stay(_oe_grouped) == "zone_groups" and _oe_vs.valve_ua(_oe_at(_oe_grouped, 1.0)) == _oe_vs.valve_ua(_oe_grouped))
+
+_oe_entry = {"mixing_valve_mode": "smart_write", "mixing_valve_write_entity": "number.valve", "mixing_valve_write_target_kind": _oe_mv.WRITE_TARGET_FLOW,
+             "upper_floor_emitter": "radiators", "lower_floor_emitter": "sideways"}
+_oe_read = _oe_P.from_config(_oe_entry)
+R.check("from the entry: the answers as given, an unknown one as none, and a flow the plan writes",
+        (_oe_read.upper_floor_emitter, _oe_read.lower_floor_emitter, _oe_read.valve_flow_written, _oe_read.wood_furnace, _oe_read.second_source)
+        == ("radiators", None, True, False, False))
+R.check("a valve that is only read, one with nothing to write to, and one written a room target are not written a flow",
+        not any(_oe_P.from_config({**_oe_entry, **f}).valve_flow_written for f in (
+            {"mixing_valve_mode": "smart_read"}, {"mixing_valve_write_entity": None}, {"mixing_valve_write_target_kind": _oe_mv.WRITE_TARGET_INDOOR})))
+R.check("a wood furnace, a hybrid source and a room source each reach the stay from the entry",
+        [_oe_em.evidence_stay(_oe_P.from_config({"mixing_valve_mode": "manual", **f})) for f in (
+            {"wood_furnace_enabled": True}, {"hybrid_source_enabled": True}, {"room_source_a_kind": "stove", "room_source_a_power_entity": "sensor.stove"})]
+        == ["wood", "second_source", "second_source"])
+
+# Section 2: the first value.
+_oe_half = 0.5 ** (0.3 / 1.3)
+
+
+def _oe_series(ua, k):
+    return ua * k / (ua + k)
+
+
+for _oe_loss, _oe_slab, _oe_kind, _oe_wanted in (
+        (0.12, 0.6, "radiators", 0.12 * 36 / 34 * _oe_half), (0.18, 1.5, "floor", 0.18 * 36 / 14), (0.18, 1.5, None, 0.18 * 36 / 14)):
+    _oe_ua = _oe_em.emitter_ends(_oe_replace(_oe_one, heat_loss_coefficient=_oe_loss, slab_heat_transfer=_oe_slab, lower_floor_emitter=_oe_kind))[1]
+    R.check(f"one zone of {_oe_kind}: the emitter and its loop in series give the wanted output",
+            _oe_ua[0] == 0.0 and abs(_oe_series(_oe_ua[1], _oe_slab) - _oe_wanted) < 1e-9, f"{_oe_ua}")
+_oe_wanted = 0.35 * 36 / 34 * _oe_half
+_oe_weak = _oe_replace(_oe_one, heat_loss_coefficient=0.35, slab_heat_transfer=0.4, lower_floor_emitter="radiators")
+_oe_none = _oe_replace(_oe_weak, slab_heat_transfer=0.2)
+R.check("a loop too weak for the wanted output, or weaker than it, stops the emitter at four times that output, and says so",
+        all(abs(_oe_em.emitter_ends(p)[1][1] - 4 * _oe_wanted) < 1e-12 and _oe_ev.diagnostics_view(_oe_ev.EmitterEvidence(), p)["loop_too_weak"] for p in (_oe_weak, _oe_none))
+        and not _oe_ev.diagnostics_view(_oe_ev.EmitterEvidence(), _oe_one)["loop_too_weak"])
+R.check("two zones: radiators straight to the air, the floor in series with its slab, whatever the pump",
+        _oe_np.allclose(_oe_em.emitter_ends(_oe_replace(_oe_two, max_electrical_power=2.0))[1], (0.0812, 0.326), atol=6e-4)
+        and _oe_em.emitter_ends(_oe_replace(_oe_two, max_electrical_power=2.0))[1] == _oe_em.emitter_ends(_oe_replace(_oe_two, house_heat_loss_scale=0.6, lower_floor_loss_ratio=0.7))[1])
+_oe_mid, (_oe_a, _oe_b) = _oe_em.emitter_circuits(_oe_at(_oe_two, 0.5)), _oe_em.emitter_ends(_oe_two)
+R.check("between the ends each circuit lies on a log scale",
+        _oe_np.allclose(_oe_mid[:2], [_oe_math.sqrt(x * y) for x, y in zip(_oe_a, _oe_b)]) and abs(_oe_mid.total - sum(_oe_mid[:2])) < 1e-12)
+
+# 3.2: one curve, written and planned; the direct slab too, with a learned split between the floors.
+for _oe_e in (0.0, 0.5, 1.0):
+    _oe_p = _oe_replace(_oe_at(_oe_two, _oe_e), topology_layout_override=_oe_c.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB, lower_floor_loss_ratio=0.8)
+    _oe_m = _oe_Model(_oe_p)
+    R.check(f"direct slab, position {_oe_e}: the flow written is the flow planned",
+            all(_oe_m.flow_target_for_indoor(21.0, t) == _oe_vs.two_zone_flow_set(_oe_p, 21.0, t, _oe_m._zone_loss(0.0, 0.0)) for t in (10.0, 0.0, -15.0)))
+
+# 3.3: the ceiling on a written flow.
+_oe_written = _oe_replace(_oe_two, valve_flow_written=True)
+
+
+def _oe_flows(p, t=-25.0):
+    return _oe_Model(p).flow_target_for_indoor(21.0, t)
+
+
+_oe_free = _oe_flows(_oe_at(_oe_two, 1.0))
+R.check("a written flow rises to 45 degC at most, and to the pump's maximum outlet where that is lower; the same valve unwritten is not held",
+        (_oe_flows(_oe_at(_oe_written, 1.0)), _oe_flows(_oe_replace(_oe_at(_oe_written, 1.0), pump_max_outlet_c=40.0)), _oe_free > 45.0) == (45.0, 40.0, True), f"{_oe_free}")
+_oe_small = _oe_replace(_oe_written, max_electrical_power=1.0, cop_nominal=3.0)
+_oe_asks, _oe_raw = _oe_flows(_oe_small), _oe_flows(_oe_at(_oe_replace(_oe_small, valve_flow_written=False), 0.5))
+R.check("the ceiling never lowers what the nameplate figure asks: over 45 degC that is where a moved house's flow stops",
+        45.0 < _oe_asks and _oe_flows(_oe_at(_oe_small, 0.5)) == min(_oe_raw, _oe_asks), f"{_oe_asks} {_oe_raw}")
+R.check("null: at position 0 a written flow is today's to the bit, over the ceiling too",
+        all(_oe_flows(p, t) == _oe_flows(_oe_replace(p, valve_flow_written=False), t) for p in (_oe_written, _oe_small) for t in (-25.0, -5.0, 10.0)))
+
+# 3.4: the pump's fallback set-point and the bias learned beside it.
+from heatpump_optimizer.flow_lift import curve_supply_temp as _oe_curve
+_oe_biased = [_oe_Model(_oe_replace(_oe_two, emitter_evidence=e, flow_curve_bias=3.0)) for e in (0.0, 0.5, 1.0)]
+R.check("the written fallback, its learned bias of 3 K in it, and the curve that bias is learned on hold today's bits at every position",
+        all(m.curve_flow_temp(t) == _oe_biased[0].curve_flow_temp(t) and _oe_curve(m, t, 21.0) == _oe_curve(_oe_biased[0], t, 21.0) for m in _oe_biased for t in (-20.0, -5.0, 10.0))
+        and all(abs(_oe_biased[2].curve_flow_temp(t) - _oe_curve(_oe_biased[2], t, 21.0) - 3.0) < 1e-9 for t in (-20.0, -5.0, 10.0))
+        and _oe_flows(_oe_at(_oe_two, 1.0), -5.0) > _oe_flows(_oe_two, -5.0) + 5.0)
+
+
+# 3.1: the evidence, on a house played from its true emitters.
+def _oe_play(learner, p=_oe_two, true=(0.09, 0.24), hours=30.0, start=0.0, read=1.0, rooms=(19.0, 19.0), minimum=20.0, coldest=None,
+             outlet=lambda h, tank: tank, step=5, seen=lambda h, r: r, pump=lambda h: 5.0 if h % 6 < 3 else 0.0):
+    """``learner`` fed ``hours`` of cycles: a 500 L tank, emitters of ``true`` kW/K, a pump three hours in six."""
+    tank, slab, moved = 36.0, rooms[1] + 2.0, None
+    for i in range(int(start * 60), int((start + hours) * 60)):
+        h = i / 60.0
+        mix = outlet(h, tank)
+        if i % step == 0:
+            floors = coldest(h) if coldest else min(rooms)
+            learner.observe(_oe_at(p, learner.position), seen(h, _oe_ev.Reading(h, round(tank, 1), round(mix, 1), read * pump(h), *rooms, -5.0, floors, minimum, 25.0)))
+            moved = h if moved is None and learner.index else moved
+        up, down = true[0] * max(0.0, mix - rooms[0]) if p.two_zone_enabled else 0.0, true[1] * max(0.0, mix - slab)
+        slab += (down - p.slab_heat_transfer * (slab - rooms[1])) / p.slab_thermal_mass / 60.0
+        tank += (pump(h) - up - down - float(_oe_vs.buffer_loss_kw(p, tank))) / (0.5815 * 60.0)
+    return moved
+
+
+def _oe_done(**how):
+    learner = _oe_ev.EmitterEvidence()
+    return learner, _oe_play(learner, **how)
+
+
+_oe_weak_house, _ = _oe_done()
+R.check("weak emitters, a cold floor and an outlet that follows the tank: position 1, and nothing holds it",
+        _oe_weak_house.position == 1.0 and _oe_weak_house.reason is None and _oe_weak_house.follows > 0.9, f"{_oe_weak_house.position} {_oe_weak_house.reason}")
+_oe_strong, _ = _oe_done(true=(0.35, 0.35), p=_oe_replace(_oe_two, max_electrical_power=3.0, cop_nominal=3.5))
+R.check("emitters as strong as the nameplate says stay under 0.3", _oe_strong.position < 0.3 and _oe_strong.windows >= 3, f"{_oe_strong.position}")
+R.check("one zone learns on its single circuit", _oe_done(p=_oe_one, true=(0.0, 0.40))[0].position >= 0.8)
+R.check("the pump's heat read 15 % low or high leaves the weak house past 0.8",
+        all(_oe_done(read=f)[0].position > 0.8 for f in (0.85, 1.15)))
+_oe_held = {
+    "store_not_the_limit": [dict(outlet=lambda h, tank: 30.0), dict(outlet=lambda h, tank: 30.0, rooms=(21.0, 19.0)), dict(outlet=lambda h, tank: 30.0, rooms=(19.0, 21.0))],
+    "no_cold_floor": [dict(rooms=(20.0, 20.0)), dict(coldest=lambda h: None)],
+}
+for _oe_why, _oe_cases in _oe_held.items():
+    _oe_got = [_oe_done(**how)[0] for how in _oe_cases]
+    R.check(f"{_oe_why}: the same weak house does not move, and says why",
+            all(x.index == 0 and x.reason == _oe_why for x in _oe_got), str([(x.index, x.reason, x.follows) for x in _oe_got]))
+R.check("a floor one thermometer step under the minimum is cold, at the minimum it is not",
+        _oe_done(rooms=(19.5, 21.0))[0].position > 0.0 and _oe_done(rooms=(20.0, 21.0))[0].position == 0.0)
+R.check("an outlet 4 K under the tank that moves with it follows it", _oe_done(outlet=lambda h, tank: tank - 4.0)[0].position == 1.0)
+R.check("an outlet whose reading stands for hours while the tank moves holds the house",
+        _oe_done(outlet=lambda h, tank: 31.0 + (h // 8) % 2 * 0.1)[0].index == 0)
+_oe_plan_valve, _ = _oe_done(p=_oe_written, outlet=lambda h, tank: 30.0)
+R.check("where the plan writes the valve's flow the outlet is not asked to follow", _oe_plan_valve.position > 0.8, f"{_oe_plan_valve.position}")
+_oe_back = _oe_ev.EmitterEvidence()
+_oe_play(_oe_back, hours=0.1)
+_oe_back.index = 10
+_oe_play(_oe_back, true=(0.60, 0.60), outlet=lambda h, tank: 30.0, start=0.2, hours=30.0)
+R.check("a house past 0 goes back down though its outlet follows nothing", _oe_back.index < 10, f"{_oe_back.index}")
+
+# The verdict's note 1: only the cold hours are compared.
+_oe_day = dict(outlet=lambda h, tank: 30.0 if h < 14 else tank, coldest=lambda h: 21.0 if h < 14 else 19.0)
+R.check("fourteen warm hours of a throttled valve do not hold back the cold hours in which the outlet follows",
+        _oe_done(**_oe_day, hours=23.0)[0].position > 0.8)
+R.check("null: the same hours all cold are compared, and hold it",
+        _oe_done(outlet=_oe_day["outlet"], hours=20.0)[0].index == 0)
+
+# Note 2: the condition as its reason, and multiplied out.
+_oe_rng = _oe_np.random.default_rng(12)
+_oe_series_of = [_oe_rng.integers(-4, 5, size=(2, n)).astype(float) for n in _oe_rng.integers(1, 9, size=4000)]
+
+
+def _oe_as_reason(t, o):
+    miss = ((o - t) ** 2).sum()
+    return bool(miss <= (o ** 2).sum() and miss <= (t ** 2).sum() and (o.any() or t.any()))
+
+
+_oe_asked = [(_oe_ev.outlet_follows(t, o)[0], _oe_as_reason(t, o)) for t, o in _oe_series_of]
+R.check("the outlet's condition is the comparison of the three predictions, on 4000 series and at equality",
+        all(a == b for a, b in _oe_asked) and {a for a, _ in _oe_asked} == {True, False}
+        and _oe_ev.outlet_follows(_oe_np.array([2.0]), _oe_np.array([1.0]))[0] and _oe_ev.outlet_follows(_oe_np.array([1.0]), _oe_np.array([2.0]))[0]
+        and not _oe_ev.outlet_follows(_oe_np.array([2.0]), _oe_np.array([0.999]))[0])
+R.check("no movement, no pair, and an outlet that drifts beside a still tank follow nothing",
+        not any(_oe_ev.outlet_follows(_oe_np.array(t), _oe_np.array(o))[0] for t, o in (([0.0, 0.0], [0.0, 0.0]), ([], []), ([0.1, 0.1], [0.6, 0.7]))))
+_oe_t = [(h / 4.0, 30.0 + h, 25.0 + h / 2.0) for h in range(17)]
+_oe_pairs = _oe_ev.hourly_changes(_oe_t)
+R.check("the change is over an hour, between readings no more than a late hour's cycle apart",
+        _oe_np.allclose(_oe_pairs[0], 4.0) and _oe_np.allclose(_oe_pairs[1], 2.0) and len(_oe_pairs[0]) == 13 and _oe_pairs[2] == 4.0
+        and _oe_ev.hourly_changes([(float(h), h, h) for h in range(4)])[2] == 3.0
+        and len(_oe_ev.hourly_changes([_oe_t[0], (2.0, 40.0, 30.0)])[0]) == 0 and len(_oe_ev.hourly_changes([(0.0, 1.0, 1.0), (1.1, 2.0, 2.0)])[0]) == 1
+        and len(_oe_ev.hourly_changes(_oe_t[:1])[0]) == 0, str(_oe_pairs))
+
+# Note 4: after a restart the count is there and the last day's readings are not.
+_oe_kept = _oe_done(outlet=lambda h, tank: 30.0, hours=30.0)[0]
+_oe_again = _oe_ev.EmitterEvidence.from_dict(_oe_kept.as_dict(), _oe_two)
+_oe_play(_oe_again, start=40.0, hours=2.5)
+_oe_after = (_oe_again.windows > _oe_kept.windows, _oe_again.index, _oe_again.reason)
+_oe_play(_oe_again, start=42.5, hours=8.0)
+R.check("restored with windows enough, an hour or two that follow move nothing yet; the hours after them do",
+        _oe_kept.windows >= 3 and _oe_after == (True, 0, "collecting") and _oe_again.position == 1.0, f"{_oe_after} {_oe_again.position}")
+R.check("the stored evidence comes back whole, and moved end points start it again",
+        (_oe_back := _oe_ev.EmitterEvidence.from_dict(_oe_weak_house.as_dict(), _oe_two)).position == 1.0 and _oe_back.windows == _oe_weak_house.windows
+        and _oe_np.allclose(_oe_back.scores, _oe_weak_house.scores, atol=1e-3)
+        and all((x := _oe_ev.EmitterEvidence.from_dict(_oe_weak_house.as_dict(), _oe_replace(_oe_two, **f))).position == 0.0 and x.windows == 0 and not x.scores.any() for f in (
+            dict(upper_floor_heat_loss=0.2), dict(radiator_power_fraction=0.6), dict(max_electrical_power=4.0))))
+_oe_good = _oe_weak_house.as_dict()
+R.check("stored evidence that is not whole is none",
+        all(_oe_ev.EmitterEvidence.from_dict(raw, _oe_two).as_dict() == _oe_ev.EmitterEvidence().as_dict() for raw in (
+            None, {}, 3, {**_oe_good, "scores": [0.0]}, {**_oe_good, "scores": [float("nan")] * 11}, {**_oe_good, "ends": [1.0]}, {**_oe_good, "windows": -1},
+            {**_oe_good, "windows": "x"}, {**_oe_good, "position": None})))
+
+# The voids.
+_oe_cut = lambda h, r: r._replace(outlet_c=None) if h % 3 < 0.05 else r
+_oe_lost, _ = _oe_done(seen=_oe_cut)
+R.check("a reading lost every third hour voids two hours after it, so no window closes; null: without the loss they do",
+        _oe_lost.windows == 0 and _oe_weak_house.windows > 10, f"{_oe_lost.windows}")
+for _oe_field, _oe_why in (("tank_c", "no_tank"), ("outlet_c", "no_outlet"), ("heat_kw", "no_pump_heat")):
+    _oe_x, _ = _oe_done(hours=8.0, seen=lambda h, r: r._replace(**{_oe_field: None}))
+    R.check(f"without {_oe_field} the house keeps today's figure and names it", (_oe_x.windows, _oe_x.index, _oe_x.reason) == (0, 0, _oe_why))
+R.check("a refused sample, a cycle longer than a late hour and a clock set back close no window",
+        _oe_done(seen=lambda h, r: r._replace(refused=True))[0].windows == 0 and _oe_done(step=90)[0].windows == 0
+        and _oe_done(seen=lambda h, r: r._replace(hour=-h))[0].windows == 0)
+R.check("cycles of half an hour, the default, and of an hour learn the same house", all(_oe_done(step=s, hours=40.0)[0].position == 1.0 for s in (30, 60)))
+_oe_slow = dict(true=(0.001, 0.001), pump=lambda h: 0.0)
+_oe_idle, _ = _oe_done(**_oe_slow)
+R.check("a draw too small to read closes no window", _oe_idle.windows == 0)
+R.check("the most the outlet stood over the plan's curve in the last day, 0 where it never did",
+        (_oe_done(outlet=lambda h, tank: 32.0 if h < 2 else 28.0, hours=20.0)[0].outlet_over_curve, _oe_done(outlet=lambda h, tank: 32.0 if h < 2 else 28.0, hours=30.0)[0].outlet_over_curve,
+         _oe_done(outlet=lambda h, tank: 20.0, hours=5.0)[0].outlet_over_curve) == (7.0, 3.0, 0.0))
+_oe_view = _oe_ev.diagnostics_view(_oe_weak_house, _oe_two)
+R.check("diagnostics: the position, both ends and what stands still; a stay outranks what was learned",
+        (_oe_view["position"], _oe_view["stands_still"], _oe_view["cold_floor_c"], len(_oe_view["nameplate_kw_per_k"])) == (1.0, None, 19.0, 2)
+        and (_oe_ev.diagnostics_view(_oe_weak_house, _oe_replace(_oe_two, wood_furnace=True))["position"],
+             _oe_ev.diagnostics_view(_oe_weak_house, _oe_replace(_oe_two, wood_furnace=True))["stands_still"]) == (0.0, "wood"))
+
+_oe_stiff = _oe_replace(_oe_two, upper_floor_thermal_mass=0.05, emitter_evidence=0.5)
+R.check("the step's stability count reads the moved split between the circuits",
+        _oe_Model(_oe_stiff)._substeps_and_loss(0.0, 0.0, 1.0)[0] == _oe_Model(_oe_same_nameplate(_oe_stiff))._substeps_and_loss(0.0, 0.0, 1.0)[0]
+        != _oe_Model(_oe_replace(_oe_same_nameplate(_oe_stiff), radiator_power_fraction=0.5))._substeps_and_loss(0.0, 0.0, 1.0)[0])
+_oe_early = _oe_ev.EmitterEvidence()
+_oe_counts = []
+for _oe_h in range(24):
+    _oe_play(_oe_early, p=_oe_written, start=_oe_h / 2, hours=0.5)
+    _oe_counts.append((_oe_early.windows, _oe_early.index > 0))
+R.check("one or two windows move nothing, however clear", {n for n, moved in _oe_counts if not moved} >= {1, 2} and min(n for n, moved in _oe_counts if moved) >= 3, f"{_oe_counts}")
+_oe_edited = _oe_done()[0]
+_oe_play(_oe_edited, p=_oe_replace(_oe_two, lower_floor_heat_loss=0.2), start=30.0, hours=0.1)
+R.check("a loss edited while it runs starts the evidence again at the nameplate figure", (_oe_edited.index, _oe_edited.windows) == (0, 0))
+R.check("a stay is named over the learner's own reason", _oe_ev.diagnostics_view(_oe_ev.EmitterEvidence(), _oe_replace(_oe_two, wood_furnace=True))["stands_still"] == "wood")
+
+
+_oe_tank = _oe_replace(_oe_one, buffer_cooling_rate=0.3)
+
+
+def _oe_window(tanks, heat, p=_oe_tank):
+    """Half-hour cycles over ``tanks`` with the valve open, from a first sample; the learner after them."""
+    learner = _oe_ev.EmitterEvidence()
+    for i, tank in enumerate(tanks):
+        learner.observe(p, _oe_ev.Reading(i / 2.0, tank, tank, heat, 19.0, 19.0, -5.0, 19.0, 20.0, 25.0))
+    return learner
+
+
+# The window's arithmetic, worked by hand: 0.58 kWh/K of tank from 38 to 36 degC, 6.96 W/K of loss to a 20 degC room, 2 kW or none for an hour;
+# the slab from 21.88 degC (0.18 kW/K of configured loss over 24 K, through 1.5 kW/K); 0.1 kWh, 30 % and 25 % of error.
+_oe_warmed, _oe_rested = _oe_window((38.0, 37.0, 36.0), 2.0), _oe_window((38.0, 37.0, 36.0), 0.0)
+R.check("one window's score: the tank's fall, the pump's heat and the standing loss against each position's draw, within the readings' error",
+        _oe_np.allclose(_oe_warmed.scores[[0, 5, 10]], (-105.68571, -45.27788, -17.74458), atol=2e-5)
+        and _oe_np.allclose(_oe_rested.scores[[0, 5, 10]], (-989.62589, -473.89251, -222.11725), atol=2e-5), f"{_oe_warmed.scores} {_oe_rested.scores}")
+R.check("a draw under a kelvin of the tank is no window, though it is over half a kWh; in a small tank half a kWh is the least",
+        [_oe_window((30.0, 30.0, 30.0), kw, p).windows for kw, p in (
+            (0.62, _oe_tank), (0.66, _oe_tank), (0.5, _oe_replace(_oe_tank, buffer_tank_volume=100.0)), (0.62, _oe_replace(_oe_tank, buffer_tank_volume=100.0)))] == [0, 1, 0, 1])
+_oe_second = _oe_window((38.0, 37.0, 36.0, 36.0, 35.0, 34.0), 2.0)
+R.check("the slab is carried by the measured draw: from 21.88 degC towards 19 + 3.04864 / 1.5 over an hour and a half at 1.5 / 8 an hour",
+        _oe_second.windows == 2 and abs(_oe_second._slab_c - (21.032427 + 0.847573 * 0.754840)) < 1e-5, f"{_oe_second._slab_c}")
+_oe_judged = []
+for _oe_gain in (2.9, 3.1):
+    _oe_x = _oe_ev.EmitterEvidence()
+    _oe_x.windows, _oe_x.scores = 3, _oe_np.array([-_oe_gain] * 10 + [0.0])
+    _oe_x._judge(_oe_written)
+    _oe_judged.append(_oe_x.index)
+R.check("a move takes 3 in log likelihood", _oe_judged == [0, 10])
+_oe_turned = _oe_window((38.0, 37.0), 2.0)
+_oe_turned.observe(_oe_tank, _oe_ev.Reading(0.2, 36.0, 36.0, 2.0, 19.0, 19.0, -5.0, 19.0, 20.0, 25.0))
+_oe_turned.observe(_oe_tank, _oe_ev.Reading(1.2, 33.0, 33.0, 2.0, 19.0, 19.0, -5.0, 19.0, 20.0, 25.0))
+R.check("a clock set back voids the window it falls in and the two hours after it", _oe_turned.windows == 0 and _oe_turned._window is None)
+
+
+# The cycle's readings.
+def _oe_reading(slots, config, heat=2.0, space=1.0, dhw=0.0, p=_oe_two):
+    reader = _oe_ns(read=lambda key: _oe_ns(ok=key in slots, ok_value=slots.get(key)))
+    state = _oe_State(upper_floor_temperature=19.0, lower_floor_temperature=18.0, room_temperature=18.5, outdoor_temperature=-5.0)
+    return _oe_ev.read(reader, config, _oe_Model(p), state, 20.0, 7.0, lambda tank: heat, _oe_ns(space=space, dhw=dhw))
+
+
+_oe_all = {_oe_c.CONF_BUFFER_TANK_TEMP_ENTITY: 40.0, _oe_c.CONF_VALVE_OUTLET_TEMP_ENTITY: 35.0, _oe_c.CONF_HOUSE_SUPPLY_TEMP_ENTITY: 33.0,
+           _oe_c.CONF_INDOOR_TEMP_ENTITY: 19.0, _oe_c.CONF_LOWER_FLOOR_TEMP_ENTITY: 18.0}
+_oe_valve, _oe_house = {_oe_c.CONF_VALVE_OUTLET_TEMP_ENTITY: "sensor.v"}, {_oe_c.CONF_HOUSE_SUPPLY_TEMP_ENTITY: "sensor.h"}
+R.check("the outlet is the valve's thermometer, else the house flow meter's supply, else none",
+        [_oe_reading(_oe_all, c).outlet_c for c in ({**_oe_valve, **_oe_house}, _oe_house, {})] == [35.0, 33.0, None])
+_oe_blind = {k: v for k, v in _oe_all.items() if k != _oe_c.CONF_LOWER_FLOOR_TEMP_ENTITY}
+R.check("a floor without a thermometer of its own is never the cold one; one zone reads the room's",
+        (_oe_reading(_oe_all, _oe_valve).coldest_c, _oe_reading(_oe_blind, _oe_valve).coldest_c, _oe_reading({}, _oe_valve).coldest_c,
+         _oe_reading(_oe_all, _oe_valve, p=_oe_one).coldest_c, _oe_reading(_oe_all, _oe_valve, p=_oe_one).slab_room_c) == (18.0, 19.0, None, 19.0, 18.5))
+R.check("hot water alone puts no heat into the tank, both at once cannot be told, and no reading stays none",
+        [(r.heat_kw, r.refused) for r in (_oe_reading(_oe_all, _oe_valve), _oe_reading(_oe_all, _oe_valve, space=0.0, dhw=1.0),
+                                          _oe_reading(_oe_all, _oe_valve, dhw=1.0), _oe_reading(_oe_all, _oe_valve, heat=None, space=0.0, dhw=1.0),
+                                          _oe_reading(_oe_all, _oe_valve, space=0.0))]
+        == [(2.0, False), (0.0, False), (2.0, True), (None, False), (2.0, False)])
 
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

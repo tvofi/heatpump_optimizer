@@ -1016,4 +1016,107 @@ for _fg_name, _fg_guard, _fg_house, _fg_want in (
     _fg_got = _fg_lowest_cap(_fg_guard, _fg_house)
     R.check(f"D3-s1-02: {_fg_name}", _fg_got == _fg_want, f"lowest ceiling {_fg_got!r}, want {_fg_want!r}")
 
+R.section("R12-OWNER-EMITTER-CONDUCTANCE: the emitters' evidence through the coordinator's own cycle")
+
+from datetime import datetime as _oy_datetime, timezone as _oy_tz
+
+from harness import FakeState as _oy_State
+from heatpump_optimizer import emitter_evidence as _oy_ev, valve_store as _oy_vs
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _oy_Coord
+from heatpump_optimizer.diagnostics import _VIEWS as _oy_views
+
+_oy_t0 = _oy_datetime(2026, 1, 10, 0, 0, tzinfo=_oy_tz.utc)
+_oy_entry = {
+    "tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.up", "lower_floor_temp_entity": "sensor.low",
+    "outdoor_temp_entity": "sensor.out", "buffer_tank_temp_entity": "sensor.tank", "heat_pump_power_entity": "sensor.power",
+    "valve_outlet_temp_entity": "sensor.outlet", "mixing_valve_mode": "manual", "min_temperature": 20.0, "max_temperature": 23.0, "target_temperature": 21.0,
+    "upper_floor_heat_loss": 0.10, "lower_floor_heat_loss": 0.08, "heat_pump_max_power": 5.0, "heat_pump_cop_nominal": 4.0, "buffer_tank_volume": 500.0,
+    "upper_floor_emitter": "radiators", "lower_floor_emitter": "floor", "wood_furnace_enabled": False, "two_zone_enabled": True,
+}
+
+
+def _oy_coord(name="oy", drop=(), **extra):
+    data = {k: v for k, v in {**_oy_entry, **extra}.items() if k not in drop}
+    return _oy_Coord(FakeHass({}), FakeEntry(data=data, entry_id=name))
+
+
+def _oy_run(coord, hours=36, rooms=(19.0, 19.0), before=None, start=0, watts="1500"):
+    """Half-hour cycles of a house with weak emitters behind an open valve: its sensors through ``_update_current_state``."""
+    tank, slab = 36.0, 21.0
+
+    async def cycles():
+        nonlocal tank, slab
+        for i in range(start * 2, (start + hours) * 2):
+            at, on = _oy_t0 + timedelta(minutes=30 * i), i % 12 < 6
+            _fh_dt.freeze(at)
+            unit = {"unit_of_measurement": "°C"}
+            for key, value in (("up", rooms[0]), ("low", rooms[1]), ("out", -5.0), ("tank", round(tank, 1)), ("outlet", round(tank, 1))):
+                coord.hass.states._states[f"sensor.{key}"] = _oy_State(str(value), attributes=unit, last_updated=at)
+            coord.hass.states._states["sensor.power"] = _oy_State(watts if on else "0", attributes={"unit_of_measurement": "W"}, last_updated=at)
+            coord._current_action = {"power": 1.5 if on else 0.0, "space_power": 1.5 if on else 0.0, "dhw_power": 0.0, "mode": "heat"}
+            if before:
+                before(coord, i)
+            await coord._update_current_state()
+            for _ in range(30):
+                up, down = 0.09 * max(0.0, tank - rooms[0]), 0.24 * max(0.0, tank - slab)
+                slab += (down - 0.8 * (slab - rooms[1])) / 5.0 / 60.0
+                tank += ((4.8 if on else 0.0) - up - down - 0.05) / 0.5815 / 60.0
+
+    try:
+        _asyncio.run(cycles())
+    finally:
+        _fh_dt.freeze(None)
+    return coord
+
+
+def _oy_shown(coord):
+    return dict(_oy_views)["emitters"](coord)
+
+
+_oy_cold = _oy_run(_oy_coord())
+_oy_moved = _oy_cold._ctx._thermal_params.emitter_evidence
+R.check("a cold house's own sensors move its emitters, in the parameters the plan reads and in diagnostics",
+        _oy_moved > 0.5 and _oy_cold._thermal_model.params.emitter_evidence == _oy_moved == _oy_shown(_oy_cold)["position"], f"{_oy_shown(_oy_cold)}")
+R.check("null: a house at its minimum keeps the nameplate figure, and says why",
+        (lambda c: (_oy_shown(c)["stands_still"], c._ctx._thermal_params.emitter_evidence))(_oy_run(_oy_coord("oy-warm"), rooms=(20.0, 21.0))) == ("no_cold_floor", 0.0))
+R.check("without the outlet's thermometer, the tank's or the pump's power it says which is missing",
+        [_oy_shown(_oy_run(_oy_coord(f"oy-{i}", drop=(key,)), hours=6))["stands_still"] for i, key in enumerate(
+            ("valve_outlet_temp_entity", "buffer_tank_temp_entity", "heat_pump_power_entity"))] == ["no_outlet", "no_tank", "no_pump_heat"])
+
+
+def _oy_widened(coord, _i):
+    coord._opt_config = _br_replace(coord._opt_config, min_temp=17.0)
+
+
+R.check("cold is under the user's own minimum: a band widened for economy to 17 degC leaves a floor at 19.5 cold",
+        _oy_run(_oy_coord("oy-away"), rooms=(19.5, 21.0), before=_oy_widened)._ctx._thermal_params.emitter_evidence > 0.0)
+_oy_saved = _oy_cold._thermal_learning_payload()
+_oy_next = _oy_coord("oy-next")
+_oy_next._load_t4b_learners(_oy_saved)
+R.check("the store carries it over a restart; a snapshot from before the learner restores the nameplate figure",
+        _oy_next._ctx._thermal_params.emitter_evidence == _oy_moved and _oy_ev.record_of(_oy_next).windows == _oy_ev.record_of(_oy_cold).windows
+        and (_oy_next._apply_learner_payloads({"thermal_learning": {k: v for k, v in _oy_saved.items() if k != "emitter_evidence"}}),
+             _oy_next._ctx._thermal_params.emitter_evidence, _oy_ev.record_of(_oy_next).windows)[1:] == (0.0, 0))
+R.check("a space circulation pump that reads off, and a defrost, void the draw",
+        all(_oy_ev.record_of(c).windows == 0 for c in (
+            _oy_run(_oy_coord("oy-stand", space_circulation_pump_entity="switch.pump"), hours=12, before=lambda c, i: c.hass.states._states.update(
+                {"switch.pump": _oy_State("off", last_updated=_oy_t0 + timedelta(minutes=30 * i))})),
+            _oy_run(_oy_coord("oy-frost", heat_pump_defrost_entity="binary_sensor.frost"), hours=12, before=lambda c, i: c.hass.states._states.update(
+                {"binary_sensor.frost": _oy_State("on", last_updated=_oy_t0 + timedelta(minutes=30 * i))})))) and _oy_ev.record_of(_oy_cold).windows > 5)
+
+R.check("an immersion element on the pump's meter voids the draw: its heat is no pump's",
+        (lambda c: (_oy_ev.record_of(c).windows, c._immersion_active))(_oy_run(_oy_coord("oy-element"), hours=3, watts="9000")) == (0, True)
+        and _oy_ev.record_of(_oy_run(_oy_coord("oy-pump"), hours=3)).windows > 0)
+_oy_saves, _oy_writer = [], _oy_coord("oy-save")
+
+
+async def _oy_save():
+    _oy_saves.append(_oy_ev.record_of(_oy_writer).windows)
+
+
+_oy_writer._async_save_thermal_learning = _oy_save
+_oy_run(_oy_writer, hours=6)
+R.check("each closed window is saved", set(range(1, _oy_ev.record_of(_oy_writer).windows + 1)) <= set(_oy_saves) and len(_oy_saves) > 1, f"{_oy_saves}")
+
+
 sys.exit(R.close("FEATURE CHECKS (CYCLE SEAM)"))
