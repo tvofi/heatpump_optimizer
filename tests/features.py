@@ -98463,10 +98463,10 @@ _dsp_fx_fed = np.asarray(_dsp_fx_sim["space_power_schedule"], float)
 _dsp_fx_expect = _dsp_fx.space.copy()
 _dsp_fx_expect[_dsp_fx_live] = (1.0 - 501.0 / 900.0) * 5.5
 _dsp_fx_at_level = _dsp_fx.opt.model.simulate_trajectory_with_dhw(
-    **{**_dsp_fx_sim, "space_power_schedule": _dsp_fx.space, "end_state": []}
+    **{**_dsp_fx_sim, "space_power_schedule": _dsp_fx.space, "trail": None}
 )
 _dsp_fx_at_avail = _dsp_fx.opt.model.simulate_trajectory_with_dhw(
-    **{**_dsp_fx_sim, "space_power_schedule": _dsp_fx_expect, "end_state": []}
+    **{**_dsp_fx_sim, "space_power_schedule": _dsp_fx_expect, "trail": None}
 )
 R.check(
     "fixed-speed: the published room trajectory is the simulation at "

@@ -6037,7 +6037,7 @@ class HeatPumpOptimizer:
             """The published walk of an arm's plans, and its price."""
             space, dhw, heat, status = published
             combi = self.model.params.dhw_store.combi
-            end = list[ThermalState]()
+            trail = WalkTrail()
             if combi:
                 space, dhw, heat = _within_limits(self, h, limits, dhw_draw_rates, space, dhw, p_max)
 
@@ -6048,14 +6048,14 @@ class HeatPumpOptimizer:
                     initial_state=initial_state, space_power_schedule=heat, dhw_power_schedule=dhw, weather=sky, step_hours=step_hours,
                     dt_hours=dt, dhw_draw_rates=dhw_draw_rates, valve_targets=h.valve_targets), **more})
 
-            walk = walk_of(end_state=end)
+            walk = walk_of(trail=trail)
             # The achieved objective, ranking valve schedules and descent arms (combi: at the published walk's flux). The priced
             # shortfall beside it reads the hot water as planned, at its own draw: a shared step's loss would outbid comfort.
             tank = walk_of(weather=replace(sky, dhw_alone=True))[4] if self.model.params.cop_partload_derate else walk[4]
             flux = combi_dhw_net_series(
                 self.model, walk[5], dhw, dhw_draw_rates, outdoor_temps, h.humidity, dt_hours=dt, level_kw=heat + dhw) if combi else None
             return SimpleNamespace(
-                flux=flux, space=space, dhw=dhw, status=status, heat=heat, walk=walk, end=end,
+                flux=flux, space=space, dhw=dhw, status=status, heat=heat, walk=walk, end=trail.states[-1],
                 kept=_arm_state(self),
                 objective_value=float(objective(
                     space, dhw, flux, self._space_avail,
@@ -6065,7 +6065,7 @@ class HeatPumpOptimizer:
             self, arm_through, h.branch_descents, partial(
                 _latest_charges, self, h, limits, dhw_draw_rates) if self.model.params.dhw_store.limited else None)
         optimal_space, optimal_dhw, status, heat_space = shipped.space, shipped.dhw, shipped.status, shipped.heat
-        published_end, achieved_objective = shipped.end, shipped.objective_value
+        optimized_end, achieved_objective = shipped.end, shipped.objective_value
         room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, wood_temps, source_kw = shipped.walk
 
         baseline_dhw, baseline_cost, predicted_cost, dhw_cost = (
@@ -6082,7 +6082,6 @@ class HeatPumpOptimizer:
         # The plan's end is its published trajectory's last state; a space-only
         # replay skipped the coil's wood debit (R9 D2-s2-03).
         baseline_end.dhw_temperature = dhw_setpoint
-        optimized_end = published_end[0]
         # The tank only has to satisfy the requirement in force at the end of
         # the horizon. Outside a demand window that is the idle minimum, so a
         # cold tank at midnight is not treated as borrowed heat.

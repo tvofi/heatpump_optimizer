@@ -959,7 +959,7 @@ def _lim_refused(prices, limit=55.0, tap=40.0, **over):
                    and np.array_equal(np.round(k["dhw_power_schedule"], 6), np.round(r.dhw_power_schedule, 6)))
     _lim_vs.tank_charge_rate = lambda *a, **k: (lambda got: (refused.append(float(got[1]) * a[5]), got)[1])(clamp(*a, **k))
     try:
-        walk(**{k: v for k, v in shipped.items() if k != "end_state"})
+        walk(**{k: v for k, v in shipped.items() if k != "trail"})
     finally:
         _lim_vs.tank_charge_rate = clamp
     hour = (6.0 + np.arange(1, 97) / 4) % 24

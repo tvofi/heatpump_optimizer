@@ -12129,11 +12129,11 @@ def _nz_dhw_gain(k, **plant):
     """What 1 kW in the last of ``k`` groups adds to each group's end temperature with hot water made meanwhile."""
     opt, ends = _nz_opt([_NzSpec(f"g{i}", f"g{i}") for i in range(k)], dhw=True, **plant), []
     for room in (np.tile(np.eye(k)[-1], (8, 1)), None):
-        end = []
+        trail = _dsp_om.WalkTrail()
         opt.model.simulate_trajectory_with_dhw(
             _nz_replace(_NZ_START, dhw_temperature=45.0), np.zeros(8), np.full(8, 1.0),
-            _nz_replace(_nz_calm(8, -5.0), room_heat_kw=room), end_state=end)
-        ends.append(end[0].zone_temperatures)
+            _nz_replace(_nz_calm(8, -5.0), room_heat_kw=room), trail=trail)
+        ends.append(trail.states[-1].zone_temperatures)
     return np.subtract(*ends)
 
 
