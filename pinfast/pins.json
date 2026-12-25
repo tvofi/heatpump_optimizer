@@ -24,6 +24,11 @@
     "old": "        return not timedelta(0) <= age < timedelta(minutes=OPEN_METEO_MIN_REFRESH_MINUTES)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.interval_in_force RETURN_DEL bc23ef69": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return due if stands else experiment_interval(configured_min, self.phase)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.dhw_inlet_reference BOOLOP bf1830e9": {
     "killed_by": "tests/block_duty.py",
     "old": "        if (cached := self._dhw_inlet_cache) is not None and cached[0] == key:",
