@@ -239,6 +239,10 @@ class MapRows:
     #: The last sweep's record (``SweepRun``); persisted beside the rows.
     sweep: "SweepRun | None" = None
 
+    def drop_ahead(self, now_min: int) -> None:
+        """Drop each loaded row a clock ahead stamped, after ``now_min`` (#4482)."""
+        self.rows = deque((r for r in self.rows if r[0] <= now_min), maxlen=MAP_ROWS)
+
     def _close(self) -> None:
         row = _segment_row(self.open) if self.open else None
         if row is not None:

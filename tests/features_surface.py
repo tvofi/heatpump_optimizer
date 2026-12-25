@@ -10305,7 +10305,7 @@ R.check("each cause has its notice, with both figures, in strings.json and all s
 # ---------------------------------------------------------------------------
 # #4480 (D1-k2-1): a stored record lacking a key its consumer indexes
 # ---------------------------------------------------------------------------
-R.section("A stored record lacking a key its consumer indexes is not admitted (#4480)")
+R.section("A stored record lacking a key its consumer indexes is skipped by it (#4480, #4482)")
 from datetime import date as _ak_date  # noqa: E402
 from heatpump_optimizer import price_tiles as _ak_tiles, store as _ak_store  # noqa: E402
 from heatpump_optimizer.ledger import stored_reports as _ak_stored_reports  # noqa: E402
@@ -10331,17 +10331,54 @@ R.check(
 _ak_receipt = lambda month, line: {"month": month, "lines": {"spot": line}, "total_kwh": 1.0}  # noqa: E731
 try:
     _ak_reports = _ak_stored_reports(
-        {"2026-03": _ak_receipt("2026-03", {"kwh": 1.0}), "2026-04": _ak_receipt("2026-04", []),
+        {"2026-03": _ak_receipt("2026-03", {"kwh": 1.0}), "2026-04": _ak_receipt("2026-04", {}),
          "2026-05": _ak_receipt("2026-05", {"kwh": 1.0, "sek": 2.0})},
         lambda key, part: _ak_store.admitted("ledger", {"month_reports": {key: part}}))
 except (KeyError, TypeError) as _ak_err:
     _ak_reports = repr(_ak_err)
 R.check(
-    "#4480: a receipt whose billed line lacks its sek, or is a list, is dropped whole; a sound one is kept",
-    isinstance(_ak_reports, dict) and sorted(_ak_reports) == ["2026-05"]
-    and _ak_reports["2026-05"]["total_sek"] == 2.0,
+    "#4480: billed_total skips a stored receipt line without sek, or an empty one; a whole line is billed",
+    isinstance(_ak_reports, dict)
+    and [(_ak_reports[m]["total_sek"], _ak_reports[m]["basis"]) for m in ("2026-03", "2026-04", "2026-05")]
+    == [(0, []), (0, []), (2.0, ["spot"])],
     repr(_ak_reports),
 )
+
+# #4482: a map row a clock ahead stamped is dropped, by MapRows and by the accuracy load.
+from heatpump_optimizer import draw_range as _ak_draw  # noqa: E402
+from homeassistant.util import dt as _ak_dt  # noqa: E402
+
+_ak_now = datetime(2026, 3, 15, 12, 0, tzinfo=timezone.utc)
+_ak_min = int(_ak_now.timestamp()) // 60
+_ak_row = lambda start: (start, 5) + (None,) * 13 + ("hold", "space")  # noqa: E731
+_ak_map = _ak_draw.MapRows()
+_ak_map.rows.extend(_ak_row(_ak_min + d) for d in (-30, 0, 1, -10))
+_ak_map.drop_ahead(_ak_min)
+R.check(
+    "#4482: MapRows.drop_ahead drops the rows starting after now and keeps the rest",
+    [r[0] - _ak_min for r in _ak_map.rows] == [-30, 0, -10] and _ak_map.rows.maxlen == _ak_draw.MAP_ROWS,
+    repr(list(_ak_map.rows)),
+)
+
+
+async def _ak_reload():
+    hass, entry = FakeHass(), FakeEntry(entry_id="ak_ahead_row", data=dict(_FL_LC_DATA))
+    first = Coord(hass, entry)
+    await first._async_load_accuracy()
+    first._accuracy.draw.idle.append(0.05)  # the tracker writes a draw record only with a sample, idle or ceiling
+    first._accuracy.draw.map.rows.extend(_ak_row(_ak_min + d) for d in (-30, 600))
+    await first._async_save_accuracy()
+    second = Coord(hass, entry)
+    await second._async_load_accuracy()
+    return [r[0] - _ak_min for r in second._accuracy.draw.map.rows]
+
+
+_ak_dt.freeze(_ak_now)
+try:
+    _ak_loaded = asyncio.run(_ak_reload())
+finally:
+    _ak_dt.freeze(None)
+R.check("#4482: the accuracy load drops a map row ahead of the clock", _ak_loaded == [-30], repr(_ak_loaded))
 
 
 R.section("R12-SEAM-entry-config: every reader of a parsed option agrees with EntryConfig (#4710)")

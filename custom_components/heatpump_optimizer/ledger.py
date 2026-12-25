@@ -997,7 +997,7 @@ def savings_wait_reason(rows: Sequence[Any]) -> str | None:
 
 def billed_total(lines: Mapping[str, Mapping[str, float]]) -> tuple[float, list[str]]:
     """(total SEK, the billed lines it adds) of a receipt's published lines."""
-    basis = [name for name in BILLED_LINES if name in lines]
+    basis = [name for name in BILLED_LINES if "sek" in lines.get(name, ())]
     return round(sum(float(lines[name]["sek"]) for name in basis), 2), basis
 
 

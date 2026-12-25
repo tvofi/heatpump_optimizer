@@ -54,6 +54,7 @@ from .duty_ledger import STORED_VERDICTS, WRITE_REASONS
 from .plan_step import PLAN_STEP_MINUTES
 from .pump_mode import MODE_DHW, MODE_HEAT, MODE_HEAT_DHW
 from .flow_lift import FLOW_BIAS_CLAMP_K, FLOW_SUPPLY_MAX_C
+from .fabric_learning import SENSOR_LEARNERS
 from .freq_control import FREQ_DECILES, FREQ_MAX_KW_PER_HZ
 from .ledger import BILLED_LINES, migrate_ledger_v1
 from .price_model import (
@@ -233,16 +234,11 @@ def _bound_leaf(value: Any, domain: Domain, bound: datetime, naive_zone: tzinfo 
 
 
 def _bound_epoch(value: Any, domain: Domain, bound: datetime) -> Any:
-    """An epoch stamp, or a comma-joined column of them, held to ``bound`` (#4482).
+    """An epoch stamp held to ``bound`` (#4482).
 
     One ahead reads as the bound, or as ``None`` where its field declares
-    ``ahead_unset``. A cell that is no number is its loader's to refuse.
+    ``ahead_unset``.
     """
-    if isinstance(value, str):
-        # ``ABSURD``'s own width: a longer cell is no stamp, and past 4300 digits ``int`` raises.
-        held = [str(_bound_epoch(int(cell), domain, bound)) if cell.isdecimal() and len(cell) < 16 else cell
-                for cell in value.split(",")]
-        return ",".join(held)
     if not isinstance(value, (int, float)) or isinstance(value, bool):
         return value
     limit = bound.timestamp() / domain.epoch_s
@@ -270,9 +266,6 @@ class Domain(NamedTuple):
     a multiset (a percentile, mean or ranking). A load that drops one bad
     element then keeps its neighbours, though they move. A list its loader
     pairs by index with a sibling list names it: zipped with `<sibling>`.
-    ``required``: the consumer that indexes the field, for one a record must
-    carry: ``admitted`` refuses a record lacking it, or stored as other than
-    the mapping that holds it (#4480).
     ``epoch_s``: for an instant stored as a number, seconds per unit, so the
     load bounds it as it does an ISO one. ``ahead_unset``: one ahead of the
     clock reads as unset, where a consumer takes an age from it: an age from
@@ -290,7 +283,6 @@ class Domain(NamedTuple):
     unread: str = ""
     ahead_h: float = 0.0
     order_free: str = ""
-    required: str = ""
     epoch_s: float = 0.0
     ahead_unset: bool = False
     ahead_told: bool = False
@@ -395,8 +387,6 @@ _BOOK_PAIR = "an unreadable half reads its accumulator pair as the absent-data z
 _BOUGHT = "a price's kWh and SEK are one purchase: an unreadable half drops that price"
 _ADVICE = "the fuse advice is one computation, recomputed at its next run: one unreadable field drops it"
 _TILE_DAY = "a tile day's sum and count are one record: an unreadable cell drops the day"
-_TILE_READ = "price_tiles._within and published index every day row's day, sum and count"
-_LINE_READ = "ledger.billed_total indexes a receipt line's sek"
 _DRAW_KEY = "the configuration keys the record: unreadable, the samples and the latch are dropped with it"
 #: ``DrawRange.from_dict`` keeps a record and drops an unreadable row: one
 #: sample (drawn, asked) or one ceiling reading (drawn, when) is read whole,
@@ -465,7 +455,6 @@ _ACCURACY: dict[str, Domain | str] = {
     # string per column, empty where one row's only cell is unread; a record
     # without them reads empty (draw_range._stored_map).
     **{f"draw/map_rows/{name}": Domain("text", null=True) for name in MAP_COLUMNS},
-    "draw/map_rows/start_min": Domain("text", null=True, epoch_s=60.0),
     "draw/config/#": Domain("real", whole=_DRAW_KEY),
     # R11-OUTSIDE-HONEST-METERED-FLOOR: the learned floor (absent while
     # unset) and the samples appended since it last moved; a bad cell reads
@@ -514,10 +503,8 @@ _ARMED = "an entity without its baseline value, or a value without its entity, i
 #: for the next run to be added (``timedelta.max`` is ~270 times as long).
 _SPAN_MAX_H = (datetime.max - datetime.min) // timedelta(hours=1)
 
-#: ``fabric_learning.SENSOR_LEARNERS``' keys: the sensors learned evidence is fitted on.
-_LEARNER_SENSORS = (c.CONF_INDOOR_TEMP_ENTITY, c.CONF_LOWER_FLOOR_TEMP_ENTITY, c.CONF_OUTDOOR_TEMP_ENTITY,
-                    c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, c.CONF_BUFFER_TANK_TEMP_ENTITY, c.CONF_DHW_TEMP_ENTITY,
-                    c.CONF_WOOD_TANK_TOP_ENTITY, c.CONF_WOOD_TANK_BOTTOM_ENTITY)
+#: The sensors learned evidence is fitted on.
+_LEARNER_SENSORS = tuple(SENSOR_LEARNERS)
 
 #: The id of a sensor evidence was fitted on, "" where unset; null is an unreadable one, which voids nothing.
 _SENSOR_ID = Domain("text", null=True)
@@ -668,7 +655,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         **{f"month_reports/*/{k}/~": _TEXT for k in ("lines", "reasons")},
         **{f"month_reports/*/{k}/*/{e}": _R._replace(whole=_RECEIPT)
            for k in ("lines", "reasons") for e in ("kwh", "sek")},
-        "month_reports/*/lines/*/sek": _R._replace(whole=_RECEIPT, required=_LINE_READ),
+        "month_reports/*/lines/*/sek": _R._replace(whole=_RECEIPT),
         "month_reports/*/total_kwh": _R._replace(whole=_RECEIPT),
         "month_reports/*/total_sek": Domain("real", unread=_RESTATED),
         "month_reports/*/compressor_starts": _COUNT,
@@ -707,9 +694,9 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "price_tiles/~": Domain("choice", choices=TILE_NAMES),
         "price_tiles/*/overrides/~": _TEXT, "price_tiles/*/overrides/*": _R,
         # A day row is one record; price_tiles.restore drops it alone.
-        "price_tiles/*/days/#/day": _DAY._replace(whole=_TILE_DAY, required=_TILE_READ),
-        "price_tiles/*/days/#/sum": _R._replace(whole=_TILE_DAY, required=_TILE_READ),
-        "price_tiles/*/days/#/count": Domain("int", 1, whole=_TILE_DAY, required=_TILE_READ),
+        "price_tiles/*/days/#/day": _DAY._replace(whole=_TILE_DAY),
+        "price_tiles/*/days/#/sum": _R._replace(whole=_TILE_DAY),
+        "price_tiles/*/days/#/count": Domain("int", 1, whole=_TILE_DAY),
         "price_tiles/*/min_room_temperature": _N, "price_tiles/*/computed_at": _AT,
     },
     "dhw_profile": {
@@ -1025,32 +1012,14 @@ def _declared(domain: Domain | None, value: Any, key: bool) -> bool:
     return domain is not None and in_domain(domain, value, key)
 
 
-def _incomplete(node: Mapping[str, Any], value: Any) -> bool:
-    """Whether ``value``, walked against trie ``node``, holds a record lacking
-    a field declared ``required``, or a non-mapping where such a record belongs."""
-    needed = {k for k, child in node.items() if isinstance(child, dict)
-              and isinstance(child.get(""), Domain) and child[""].required}
-    if needed and not (isinstance(value, dict) and needed <= value.keys()):
-        return True
-    if isinstance(value, dict):
-        nested = [(_child(node, k, "*"), v) for k, v in value.items()]
-    elif isinstance(value, list):
-        nested = [(_child(node, str(i), "#"), v) for i, v in enumerate(value)]
-    else:
-        nested = []
-    return any(_incomplete(child, v) for child, v in nested)
-
-
 def admitted(name: str, payload: Any) -> bool:
     """Whether every field of ``payload`` -- store ``name``'s payload, or a
-    fragment of it from its root -- is declared and inside its declaration,
-    and every record in it carries each field declared ``required``.
+    fragment of it from its root -- is declared and inside its declaration.
 
     For a loader whose stored record is opaque to it (a presentation dict
     it republishes whole) and that drops the record rather than repair it.
     """
-    return (all(_declared(d, v, k) for _p, k, d, v in stored_fields(name, payload))
-            and not _incomplete(_tries().get(name, {}), payload))
+    return all(_declared(d, v, k) for _p, k, d, v in stored_fields(name, payload))
 
 
 def off_domain(key: str, payload: Any) -> list[str]:
@@ -1093,7 +1062,7 @@ def _log_off_domain(store: Any, data: Any) -> None:
     Diagnostic only: each loader enforces its fields' domains, and a field no
     entry in ``DOMAINS`` declares is refused by the standing sweep, not here.
     """
-    where = str(getattr(store, "key", None) or getattr(store, "_key", "store"))
+    where = _where(store)
     off = off_domain(where, data) if store_name(where) else []
     if off:
         _LOGGER.debug("%s: %d stored field(s) off their declared domain: %s", where, len(off), off[:5])

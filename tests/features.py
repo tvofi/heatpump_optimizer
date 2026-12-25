@@ -58041,16 +58041,15 @@ class _T6Worker2:
     """A worker whose pipes can be absent, truncated or carry one reply."""
 
     def __init__(self, *, stdin=True, stdout=True, reply=_T6_UNSET, rc=None):
-        self.stdin = _io.BytesIO() if stdin else None
-        if not stdout:
-            self.stdout = None
-        elif reply is _T6_UNSET:
-            self.stdout = _io.BytesIO()
-        else:
-            self.stdout = _io.BytesIO(_t6_pickle.dumps(reply))
+        out, into = _os.pipe()
+        _os.write(into, b"" if reply is _T6_UNSET else _t6_pickle.dumps(reply))
+        _os.close(into)
+        reader = _os.fdopen(out, "rb")
+        self.stdout = reader if stdout else None
+        out, into = _os.pipe()
+        self._jobs, writer = _os.fdopen(out, "rb"), _os.fdopen(into, "wb")
+        self.stdin = writer if stdin else None
         self._rc = rc
-        if self.stdin is not None:
-            self.stdin.flush = lambda: None
 
     def poll(self):
         return self._rc
