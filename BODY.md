@@ -797,6 +797,13 @@ Architecture score: dS +0.0035
 
 coord_footprint 2469 to 2463, batch D at 4a44a6f3 to this head. One metric is left out on both sides, `hub_solve_writes`: on batch D's tree it does not end (see Red checks).
 
+## Raise justification
+
+This change raises no cap. Measured against main the diff holds one, in `tests/features_frozen_budgets.json`, and it is batch D's: that file is the same at 4a44a6f3 and at this head.
+
+Payments tried: none here, since nothing here is raised; batch D's own pull request answers for its raise.
+Architecture score: dS +0.0035 IMPROVES
+
 ## Red checks
 
 None of these comes from this change. Each is red on the base too, except where noted.
@@ -811,10 +818,10 @@ None of these comes from this change. Each is red on the base too, except where 
 
 ## Forward-carry
 
-- The three-day cases above: Part 2 is where the plan learns that the water stands. `dev/programme/rosters/wave-r12-groups.json`. Carry: R12-OWNER-CIRCULATION-PLANNING
-- Part 2, the plan is told that the water stands; Part 3, the 4-way valve's law; Part 4, why the bill rises in combi stores: `dev/programme/rosters/wave-r12-groups.json`. Carry: R12-OWNER-CIRCULATION-PLANNING
-- The band per zone group, so that groups can have the stop: `dev/programme/rosters/wave-r12-groups.json`. Carry: R12-NZONE-CYCLE-SURFACE
-- `tools/audit/archscore/metrics/hub_solve_writes.py` does not end on batch D's tree (see Red checks): `dev/programme/rosters/wave-r12-groups.json`. Carry: R12-NZONE-CYCLE-SURFACE
+- The three-day cases above: Part 2 is where the plan learns that the water stands. The harness plays them with `--hours 72`. Carry: dismissed: meant for R12-OWNER-CIRCULATION-PLANNING on the round 12 roster (handoff/audit-r12-roster at 0b30e8b4a196), which is not on main yet; the orchestrator writes it there
+- Part 2, the plan is told that the water stands; Part 3, the 4-way valve's law; Part 4, why the bill rises in combi stores. Carry: dismissed: meant for R12-OWNER-CIRCULATION-PLANNING on the round 12 roster (handoff/audit-r12-roster at 0b30e8b4a196), which is not on main yet; the orchestrator writes it there
+- Houses with zone groups get the stop once `delivered_band` in `custom_components/heatpump_optimizer/away.py` answers per group. Carry: dismissed: meant for R12-NZONE-CYCLE-SURFACE on the round 12 roster (handoff/audit-r12-roster at 0b30e8b4a196), which is not on main yet; the orchestrator writes it there
+- `tools/audit/archscore/metrics/hub_solve_writes.py` does not end on batch D's tree (see Red checks). Carry: dismissed: meant for batch D on the round 12 roster (handoff/audit-r12-roster at 0b30e8b4a196), which is not on main yet; the orchestrator writes it there
 
 ## Friction
 
@@ -822,5 +829,5 @@ None of these comes from this change. Each is red on the base too, except where 
 
 ## Contribution licence
 
-- [ ] I certify the three points of the contributing guide's licence section.
-Third-party: `none`
+- [x] I certify the three points of the contributing guide's licence section.
+Third-party: none
