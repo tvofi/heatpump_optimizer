@@ -1,3 +1,4 @@
 1798228205 INIT r12-ciproxy-d1-replay-q3
 1798228215 HB alive
 1798228215 CKPT setup: fetching refs and creating worktrees snapshot 9a7b77c480fc
+1798228340 HB waits for done-setup
