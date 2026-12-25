@@ -16,3 +16,4 @@
 1798241723 INBOX acked through 1
 1798241728 HB waits for done-batchf
 1798242001 CKPT batchf-1 rc=1 (non-zero), reported as the brief requires; run continues snapshot bd07ae341a94
+1798242006 HB waits for done-batchf
