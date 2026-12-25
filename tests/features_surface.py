@@ -11725,6 +11725,22 @@ R.check("a room without an emitter may be as warm as the house: the plan does no
         "near its own low target; given an emitter, its band follows its target",
         _ze_ceilings == (_ze_c.DEFAULT_MAX_TEMP, 12.0 + _ze_c.DEFAULT_MAX_TEMP - _ze_c.DEFAULT_COMFORT_TEMP_DAY, 26.0)
         and _ze_cold_room[1]["comfort_min_c"] < 12.0, str(_ze_ceilings))
+from heatpump_optimizer import zone_solver as _ze_zs  # noqa: E402
+
+_ze_table = _ze_zs.zone_table(_ZeTP.from_config(_ze_cold_entry))
+
+
+def _ze_pull(heated_c, cold_c):
+    """What one step costs for standing off the targets, 21 °C in the heated room and 12 °C in the one without an emitter."""
+    air = np.array([[[heated_c], [cold_c]]])
+    sides = tuple(np.array(rows) for rows in ([[21.0], [12.0]], [[19.0], [10.0]], [[23.0], [23.0]], [[2.0], [2.0]]))
+    return float(_ze_zs.comfort_terms(air, sides, _ze_table, 5.0, (2.0, 0.025))[1][0])
+
+
+_ze_pulls = [_ze_pull(*at) for at in ((21.0, 12.0), (21.0, 17.0), (21.0, 11.0), (22.0, 12.0), (20.0, 12.0))]
+R.check("a room without an emitter costs nothing for standing above its target, so the plan does not hold the heated rooms "
+        "under theirs to cool it; below its target it does, and a heated room does on both sides",
+        _ze_pulls[:2] == [0.0, 0.0] and _ze_pulls[2] > 0.0 and _ze_pulls[3] == _ze_pulls[4] > 0.0, str(_ze_pulls))
 _ze_floors = {**_ze_base, **_ZE_SHAPES["two zones from floor keys"]}
 R.check("in a two-zone house the zones share both floors' air mass",
         np.isclose(sum(g["thermal_mass_kwh_per_k"] for g in _ze_build(

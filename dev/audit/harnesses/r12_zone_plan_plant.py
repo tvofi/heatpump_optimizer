@@ -27,7 +27,7 @@ by default; ``--nulls N`` runs 0 to N-1, for a row whose two agree by chance. A 
 plan's mean number is above the other's by more than both arms' spread.
 
 Run: PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/harnesses/r12_zone_plan_plant.py
-     [--rows TEXT] [--jobs 4] [--step 30] [--nulls N] [--same] [--low-ceiling]
+     [--rows TEXT] [--jobs 4] [--step 30] [--nulls N] [--cellar 12] [--same] [--low-ceiling]
      --same plans both arms without zones: every row must read a change of 0.
      --low-ceiling gives the cellar the ceiling a save wrote before the repair: the
      plan with zones then lets the heated rooms go cold to cool it.
@@ -65,6 +65,7 @@ WARM_REPLAN = round(6.0 / STEP_H)
 SUB = STEP_MIN * 3  # 20 s
 ROOMS = ["sensor.kitchen", "sensor.bedroom", "sensor.cellar"]
 FUEL_PRICE = 0.9
+CELLAR_C = float(os.environ.get("ZONE_PLAN_CELLAR_C", "12"))
 
 HOUSES = {
     "one zone": {},
@@ -220,11 +221,13 @@ def judge(plant: Plant, air: np.ndarray, targets: np.ndarray, low: np.ndarray, h
           ahead: tuple[np.ndarray, np.ndarray], weight: float, first: tuple[np.ndarray, ...]) -> dict[str, float]:
     """The one number and its parts. ``air`` is ``[rooms, steps]``."""
     under, over = np.maximum(0.0, low - air), np.maximum(0.0, air - high)
-    band = np.maximum((high - low) / 2.0, 0.5)
+    band = np.maximum(targets - low, 1.0)  # as the solver's objective has it
     part = plant.part[:, None]
+    # A room without an emitter owes nothing for being warmer than its target, in either arm.
+    off = np.where((plant.emit > 0.0)[:, None], air - targets, np.minimum(air - targets, 0.0))
     comfort = weight * float(
         (10.0 * part * (under ** 2 + over ** 2)).sum() + opt._COMFORT_FLOOR_L1 * (under + over).sum()
-        + opt._COMFORT_PULL * (part * ((air - targets) / band) ** 2).sum())
+        + opt._COMFORT_PULL * (part * (off / band) ** 2).sum())
     outside, prices = ahead
     air0, slab0, tank0, fire0, hot0 = first
     end = targets[:, -1]
@@ -241,7 +244,9 @@ def judge(plant: Plant, air: np.ndarray, targets: np.ndarray, low: np.ndarray, h
     left = math.copysign(float((np.diff(hours, prepend=0.0) * prices[cheapest]).sum()), power)
     return {
         "number": plant.bill + plant.fuel + comfort - left, "bill": plant.bill + plant.fuel, "comfort": comfort,
-        "left": left, "cold_h": float((under > 0.1).sum() * STEP_H), "over_kh": float(over.sum() * STEP_H),
+        "left": left,
+        "kitchen_k": float((air[0] - targets[0]).mean()), "bedroom_k": float((air[1] - targets[1]).mean()),
+        "cellar_c": float(air[2].mean()), "cold_h": float((under > 0.1).sum() * STEP_H), "over_kh": float(over.sum() * STEP_H),
         "starts": plant.starts, "missed_h": plant.missed_h}
 
 
@@ -251,7 +256,7 @@ def run(config: dict, kinds: tuple[str, str, str], source: str, zones: bool, nul
     house = ThermalParameters.from_config(bare)
     answers = [
         za.ZoneAnswer("Kitchen", (ROOMS[0],), kinds[0], 40.0), za.ZoneAnswer("Bedroom", (ROOMS[1],), kinds[1], 30.0),
-        za.ZoneAnswer("Cellar", (ROOMS[2],), kinds[2], 20.0, 0.8, 12.0 if kinds[2] == "none" else None)]
+        za.ZoneAnswer("Cellar", (ROOMS[2],), kinds[2], 20.0, 0.8, CELLAR_C if kinds[2] == "none" else None)]
     stored = {**bare, c.CONF_ZONE_GROUPS: za.build_groups(answers, bare, house)}
     truth = ThermalParameters.from_config(stored)
     if LOW_CEILING:
@@ -317,15 +322,17 @@ def main() -> int:
     ask.add_argument("--same", action="store_true")
     ask.add_argument("--step", type=int, default=30, help="minutes per plan step; the product's own is 15")
     ask.add_argument("--nulls", type=int, default=0, help="repeats per arm, up to 4")
+    ask.add_argument("--cellar", type=float, default=12.0, help="the unheated cellar's target, degC")
     ask.add_argument("--low-ceiling", action="store_true")
     args = ask.parse_args()
+    os.environ["ZONE_PLAN_CELLAR_C"] = str(args.cellar)
     os.environ["ZONE_PLAN_LOW_CEILING"] = str(int(args.low_ceiling))
     os.environ["ZONE_PLAN_STEP_MIN"] = str(args.step)
     nulls = tuple(range(args.nulls)) or (0, 2)
     chosen = {name: row for name, row in rows().items() if args.rows in name}
     jobs = [(*row, zones and not args.same, null) for row in chosen.values() for zones in (False, True) for null in nulls]
     worse = []
-    print("row | number without -> with zones (change, noise) | bill | comfort | cold h | over K h | starts | missed hot water h")
+    print("row | number without -> with zones (change, noise) | bill | comfort | cold h | over K h | starts | missed hot water h | kitchen and bedroom K from target | cellar C")
     with ProcessPoolExecutor(args.jobs) as pool:
         got = pool.map(_job, jobs)
         for name in chosen:
@@ -337,7 +344,7 @@ def main() -> int:
             if bad:
                 worse.append(name)
             print(f"{name} | {mean[0]['number']:.2f} -> {mean[1]['number']:.2f} ({change:+.2f}, {noise:.2f}){' WORSE' if bad else ''} | "
-                  + " | ".join(f"{mean[0][k]:.2f} -> {mean[1][k]:.2f}" for k in ("bill", "comfort", "cold_h", "over_kh", "starts", "missed_h")),
+                  + " | ".join(f"{mean[0][k]:.2f} -> {mean[1][k]:.2f}" for k in ("bill", "comfort", "cold_h", "over_kh", "starts", "missed_h", "kitchen_k", "bedroom_k", "cellar_c")),
                   flush=True)
     print(f"RESULT {len(chosen)} rows, {len(worse)} worse")
     return 1 if worse else 0
