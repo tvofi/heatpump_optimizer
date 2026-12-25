@@ -1,3 +1,4 @@
 1798197135 INIT r12-ciproxy-hf1111-029d31f4-nightly
 1798197138 CKPT claimed job, comms initialised, starting setup snapshot 4d2189b17195
 1798197288 HB alive
+1798197328 CKPT setup done (checkout 029d31f4, libturbojpeg installed, docker daemon absent so local shim); nightly_ha started detached snapshot 3bdddeaf558d
