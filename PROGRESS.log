@@ -1,3 +1,4 @@
 1798187065 INIT r12-ciproxy-batch-tools-99585f95-suites
 1798187074 CKPT comms init; claimed ciproxy-batch-tools-99585f95-suites; starting setup snapshot 0750217b4cf7
 1798187081 HB alive
+1798187237 CKPT checkout at 99585f95 verified; installing pinned CI deps into venv-ci snapshot 04d757d4dfb9
