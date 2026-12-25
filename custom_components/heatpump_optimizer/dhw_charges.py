@@ -8,8 +8,6 @@ above, chosen between the store program's plan (:class:`_StoreProgram`)
 and the lifted one. Each is kept only where the pump would start its
 charges under the same start condition.
 
-Also the greedy planner's walk to the first shortfall (:func:`walk_to_shortfall`).
-
 Pure computation over arrays and the planner's own tank walk; the planner
 is passed in, never imported at run time.
 """
@@ -36,9 +34,6 @@ if TYPE_CHECKING:
 #: How far under a floor a tank may read and still hold it, K: the planners'
 #: shortfall tolerance (``DhwPlanner._dhw_shortfall``) and the commit's.
 SHORTFALL_K = 0.05
-#: Steps the greedy planner's tank walk takes at a time on its way to the
-#: first shortfall. Work only: any length buys the same charges.
-WALK_STEPS = 8
 #: The store program's temperature cell, K, and the spacing of its COP table.
 #: Constants from the contributor's spike on one install, not measured
 #: thresholds: the grid decides how cheap a committed plan is, never whether
@@ -392,24 +387,6 @@ class _StoreProgram:
                 break
             may_start[fitted[1]] = False
         return None
-
-
-def walk_to_shortfall(
-    planner: DhwPlanner, ctx: _DhwPlanContext, temps: np.ndarray, start: int, plan: np.ndarray, draw_rates: np.ndarray,
-    requirement: np.ndarray, unreachable: set[int],
-) -> int | None:
-    """Refresh ``temps`` after ``start`` as far as the first step short of ``requirement`` and not ``unreachable``, all a
-    round of the greedy planner reads; that step, or ``None`` with the whole horizon walked. ``temps`` up to ``start``
-    holds, with no such step before it."""
-    while start < plan.size:
-        end = min(start + WALK_STEPS, plan.size)
-        planner._dhw_extend_temps(
-            temps, start, plan[:end], ctx.outdoor_temps, draw_rates, ctx.dt, ctx.humidity, ctx.tank_exo_kw)
-        for i in np.flatnonzero(requirement[start:end] - temps[start + 1 : end + 1] > SHORTFALL_K):
-            if start + int(i) not in unreachable:
-                return start + int(i)
-        start = end
-    return None
 
 
 def commit_charges(

@@ -423,14 +423,12 @@ def zone_caps(
 def demand_terms(
     model: ThermalModel, zones: Sequence[Zone], wind: float, rain: float, sun: float,
 ) -> list[tuple[float, float, float]]:
-    """``(u, a, b)`` per row: its steady need at ``T``, exchange aside, is ``u*(T - out) - a - b`` kW.
-    One zone subtracts its gains before its sun; the order is part of its floats."""
+    """``(u, a, b)`` per row: its steady need at ``T``, exchange aside, is ``u*(T - out) - a - b`` kW."""
     solar, gains = model.compute_solar_gain(sun), model.params.internal_gains
-    rows = [(
+    return [(
         model.effective_heat_loss_coefficient(zone.ua, wind * zone.exposure, rain * zone.exposure),
         solar * zone.solar_share, gains * zone.gain_share,
     ) for zone in zones]
-    return [(u, b, a) for u, a, b in rows] if len(rows) == 1 else rows
 
 
 def thermostat_demand_kw(
