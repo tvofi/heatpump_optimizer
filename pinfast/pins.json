@@ -1,4 +1,14 @@
 {
+  "custom_components/heatpump_optimizer/dhw_charges.py:beside_series GUARD_OFF 94212d12": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    if not derate or space_demand is None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=14."
+  },
+  "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_min_cost CMP_BOUND 45a7fb20": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "                                  out=np.ones(n_steps), where=over > 0)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`out=np.ones(n_steps), where=over >= 0)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=5."
+  },
   "custom_components/heatpump_optimizer/open_meteo.py:_parse_block CMP_BOUND ff4aa378": {
     "killed_by": "tests/open_meteo.py",
     "old": "        if value is None or value < 0.0 or value > max_value:",
