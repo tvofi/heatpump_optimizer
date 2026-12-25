@@ -11,3 +11,4 @@
 1798227020 INBOX acked through 1
 1798227030 HB DONE 2fa0bd735f1d1713e1daf5af6856f60f4a961f84 plan/r12-simplify revision 19: closes 2027-01-01T19:23Z (cap 3), 01-03T22:10Z (cap 2), 01-04T17:59Z with D2 a day late at cap 2. Note: replay moves the date for P17 from about 12-29T04:00Z, 7 h at 11:00Z
 1798227034 DONE finished
+1798227045 HB reopened: inbox note 1 (two groups) not in 2fa0bd735f; adding them, a new head follows
