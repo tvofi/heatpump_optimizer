@@ -1,3 +1,4 @@
 1798180355 INIT r12-ciproxy-solver-starts-spread-0ca4fd72
 1798180360 CKPT INIT: claimed ciproxy-solver-starts-spread-0ca4fd72, starting setup snapshot 3726fa6149b6
 1798180378 HB alive
+1798180545 CKPT setup done at 0ca4fd7; starting spread half 0/2 then 1/2 detached snapshot 345e5e000349
