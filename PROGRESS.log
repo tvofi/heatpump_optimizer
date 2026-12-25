@@ -26,3 +26,4 @@
 1798177821 CKPT ran tests/features_model.py rc=0 snapshot 1ecc90c1c355
 1798177833 CKPT ran tests/plan_view.py rc=0 snapshot fab6967fe292
 1798178072 CKPT ran tests/card.mjs rc=0 snapshot 5a5210edea1d
+1798178219 CKPT ran tests/arch_score_head.py rc=0 snapshot 74a926af0e9e
