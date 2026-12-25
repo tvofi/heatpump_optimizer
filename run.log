@@ -1,0 +1,8 @@
+  heavy slot: taken slot=0 label=derive-6293 expires_at=2026-12-25T14:28:19.873527+00:00
+lane plan: 1 lane(s) for 1 script(s), bound 4
+  lane 1 (1882.2s recorded): tests/entities.py
+  [13:58:19] record tests/entities.py 
+  [14:58:14] done   tests/entities.py (exit 0)
+
+recorded into <out-dir>; tests/closures.json left untouched (--record-only)
+derive rc=0 seconds=3595
