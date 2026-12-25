@@ -70,14 +70,21 @@ returned sensor readings waited for the solve that followed them.
 
 ## Cost test
 
-- **Standing cost**: STANDING
-- **Cost of the defect**: at least DEFECT of repair work (first to last commit of the
-  hotfix), and on an affected installation a pump on its own curve for as long as
+- **Standing cost**: both arms took 51 s in one lane run. The lane runs two Home
+  Assistant versions each night: 102 s a night, 51 min in 30 nights, of runner time.
+  Runs on a push or a pull request that selects the lane come on top and are not
+  counted here. No seat waits for it: the lane is not a required check. The gate's
+  part is arithmetic on short lists.
+- **Cost of the defect**: at least 67 min of repair work (first to last commit of the
+  hotfix, both its halves, review not included), and on an affected installation a pump on its own curve for as long as
   the extra solve takes, in each cycle that ran one.
 - **P(recurrence)**: three members (two here, #4350) over the 212 releases from
   v4.0.0 to v11.1.0, 0.014 per release. 58 releases were tagged in the last 30
   days, so 0.82 expected per 30 days.
-- **Per 30 days**: PER30
+- **Per 30 days**: 51 min of runner time against 0.82 x 67 = 55 min of repair work.
+  On repair alone that is close to even. It pays by the cost in the field, which
+  the 55 min leave out: one held cycle was 33 min on one installation, and the
+  first path was in releases for four months.
 
 Induced work is not priced: `loop_ledger.py` reads no countermeasure, and no
 offspring rate is recorded.
@@ -111,13 +118,23 @@ Same driver, real Home Assistant, `tools/audit/seat/nightly_ha_local.sh`:
 | v11.1.0 | ok | FAIL | FAIL | FAIL | never, never, 0.026 |
 | hotfix, only the re-run inside the refresh put back | ok | FAIL | ok | FAIL | never, never, 0.011 |
 | hotfix, only the extra solves put back before publication | ok | ok | FAIL | FAIL | 13.53, 7.779, 0.010 |
-| hotfix, as it is | ok | ok | ok | ok | FIXED |
+| hotfix, as it is | ok | ok | ok | ok | 0.013, 0.011, 0.015 |
 
 `pub:exercised` is also red on the second row: with the re-run put back, no extra
 solve ran in that arm. `tests/entities.py` drives the judgement in the gate on seven
 orders of events, a run that exercised nothing included.
 
-LIMITS
+### Limits
+
+- The runs above used the seat's local runner, not the image. There
+  `log:no_integration_traceback` is red on the heartbeat arm's stack sampler, on the
+  unchanged driver at `d9972053` too, and `hb:positive_control` is red on 2025.6.0,
+  as that runner's header says. The A17 checks are green on 2025.6.0, the lane's
+  floor, as on 2026.12.3.
+- A17 adds its wait on the event loop's side, so it times the order of a cycle and
+  not the solver. A solver that is slow by itself is the subject of `tests/stress.py`.
+- The lane runs at night and on a change to its own files, so a new hold can reach
+  `main` before it is seen; the gate's stub checks are the earlier net.
 
 ## Where it is recorded
 
