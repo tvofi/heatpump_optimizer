@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/comfort_learning.py:_readable_row GUARD_OFF c7c718f4",
+  "killed_by": "tests/finite_boundary.py",
+  "old": "    if not isinstance(row, dict) or stored_instant(row.get(\"t\")) is None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/finite_boundary.py from rc=0 failed=0 to rc=1 failed=1."
+}

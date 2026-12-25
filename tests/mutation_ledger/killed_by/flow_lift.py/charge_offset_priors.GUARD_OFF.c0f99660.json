@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/flow_lift.py:charge_offset_priors GUARD_OFF c0f99660",
+  "killed_by": "tests/features_model.py",
+  "old": "    if not supply and p.pump_max_outlet_c is None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=3."
+}

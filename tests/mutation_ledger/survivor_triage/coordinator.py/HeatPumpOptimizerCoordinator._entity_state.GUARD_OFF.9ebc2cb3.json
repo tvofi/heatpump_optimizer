@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._entity_state GUARD_OFF 9ebc2cb3",
+  "old": "        if state is None:",
+  "reason": "Equivalent (GUARD_OFF, `if state is None:` to `if False:`). When hass.states.get(entity_id) returns None the mutant runs on: getattr(None, 'attributes', None) or {} is {}, dict({}) is {}, and it returns (getattr(None, 'state', None), {}) == (None, {}), the original's return value, with nothing written. A None entity_id never reaches hass.states.get on either side: that is the guard above it (`if not entity_id`, anchor 84888766, already in killed_by), where Home Assistant's StateMachine.get(None) would raise. Measured: tests/guard_pins.py SURVIVED the mutant (mutant_run.py --spec, R11-MUTPIN-coordinator).",
+  "verdict": "equivalent"
+}

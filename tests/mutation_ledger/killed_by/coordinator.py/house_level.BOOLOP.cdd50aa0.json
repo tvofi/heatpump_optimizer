@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:house_level BOOLOP cdd50aa0",
+  "killed_by": "tests/entities.py",
+  "old": "    if indoor.ok and indoor.value is not None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if indoor.ok or indoor.value is not None:`) took tests/entities.py from rc=0 failed=0 to rc=1 failed=2."
+}

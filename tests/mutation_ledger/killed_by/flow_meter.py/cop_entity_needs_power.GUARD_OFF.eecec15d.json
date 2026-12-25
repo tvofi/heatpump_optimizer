@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/flow_meter.py:cop_entity_needs_power GUARD_OFF eecec15d",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    if changed and saved.get(keys[0]) and not any(map(saved.get, keys[1:])):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}

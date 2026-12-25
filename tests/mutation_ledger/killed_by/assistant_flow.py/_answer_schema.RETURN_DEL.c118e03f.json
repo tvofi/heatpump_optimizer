@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/assistant_flow.py:_answer_schema RETURN_DEL c118e03f",
+  "killed_by": "tests/assistant.py",
+  "old": "    return vol.Schema({vol.Optional(assistant.ANSWER_FIELD, default=\"\"): multiline_factory()})",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
+}

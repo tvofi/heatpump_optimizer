@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/flow_meter.py:cop_entity_needs_power BOOLOP c98d2d1e",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    changed = any(k in page and page[k] != current.get(k) for k in keys)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`changed = any(k in page or page[k] != current.get(k) for k in keys)`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}

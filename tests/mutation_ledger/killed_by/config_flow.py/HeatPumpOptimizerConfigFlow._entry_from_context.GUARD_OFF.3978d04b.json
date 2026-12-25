@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow._entry_from_context GUARD_OFF 3978d04b",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "            if entry.entry_id == entry_id:",
+  "reason": "Pinned by R11-MUTPIN-config-flow: tests/config_flow_steps.py helper_boundaries() kills GUARD_OFF (`if False:`); tools/audit/seat/mutant_run.py --spec --cmd 'python3 tests/config_flow_steps.py' printed KILLED at the fix head and SURVIVED at a5dbe3d3a0, with its NULL mutant surviving at both."
+}

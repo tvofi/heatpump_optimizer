@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._mixing_valve_view CMP_BOUND f91a6b56",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        positives = [t for t in totals if t > 0.0]",
+  "reason": "Recorded by the R11-SEAM-cycle-reporting-p2 fixer (tests/guard_pins.py, whole script): CMP_BOUND (`positives = [t for t in totals if t >= 0.0]`) took it from rc=0 failed=0 to rc=1 failed=1 (D3-wave d5ce59f9731dfc83)."
+}

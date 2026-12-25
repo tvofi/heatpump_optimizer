@@ -1,0 +1,9 @@
+nproc 4
+model name	: Intel(R) Xeon(R) Processor @ 2.10GHz
+               total        used        free      shared  buff/cache   available
+Mem:           16087        1092       13171          12        2127       14994
+Swap:              0           0           0
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda        252G   13G   57G  18% /
+load1 0.51
+2026-11-30T20:36:05Z

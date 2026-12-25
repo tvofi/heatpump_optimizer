@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_with_buffer_exo BOOLOP d0e5bcbe",
+  "killed_by": "tests/features_model.py",
+  "old": "    if buffer_exo_kw is None and dhw_power_kw is None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if buffer_exo_kw is None or dhw_power_kw is None:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=2."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer.get_current_action CMP_BOUND 42c879d9",
+  "old": "        if now_s < starts[0]:",
+  "reason": "`now_s <= starts[0]` differs from `<` only at now == the first step's start. The mutant takes the pre-horizon branch: `starts[0] - now_s` is 0, not above one step, so i = 0. The original takes the loop, whose first test `starts[0] <= now_s < starts[1]` (or the last step, with one step) also selects i = 0. The same step's action is returned. Alive in `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py at 56c9b14ae9 and at the merge base 578ebe43c3, the NULL mutant surviving both (R11-MUTPIN-optimizer).",
+  "verdict": "equivalent"
+}

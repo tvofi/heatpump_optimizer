@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/manual_plan.py:build_override CMP_BOUND 03a9a5d9",
+  "killed_by": "tests/manual_plan.py",
+  "old": "    requested = expires_ref if _instant(expires_ref) > _instant(cap) else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`requested = expires_ref if _instant(expires_ref) >= _instant(cap) else None`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=3."
+}

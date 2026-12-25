@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:two_zone_lift CLAMP_DROP 90e6ed4e",
+  "killed_by": "tests/features_model.py",
+  "old": "    floor_temp = np.minimum(T_upper, T_slab)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`floor_temp = (T_upper)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}
