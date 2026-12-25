@@ -10805,13 +10805,13 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "handoff",
     "branch": "handoff/seam-structure-counters-f",
-    "commit": null,
+    "commit": "cdd6d942302d389b0759e5b5b1d80f1ebfe02f78",
     "last_step": null,
     "next_step": "waits on its parent's merge and on readable finding texts, then fixer.md",
     "pr": null,
-    "note": "plan source: plan/r12 revision 14"
+    "note": "plan source: plan/r12 revision 14 Fix review: merge at cdd6d942302d (probe/pre-structure-counters-f-cdd6d942-local, pending-ci gate), handoff/seam-structure-counters-f. On 2026-12-25 it is in neither main, batch tools nor batch D1, and has no batch named; owner gate: approving review."
    },
    "gates_finders": false,
    "prework": {}
