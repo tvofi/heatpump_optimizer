@@ -34,6 +34,11 @@
     "old": "    if (predicted := await _replay_fabric(coord, interval, heat_kw, \"Lower floor loss\")) is None:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/coordinator.py:_async_learn_splits RETURN_DEL 7eb16af7": {
+    "killed_by": "tests/features.py",
+    "old": "        return clean",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/coordinator.py:_outage_reading CMP_BOUND ecd85256": {
     "killed_by": "tests/guard_pins.py",
     "old": "    if gap_minutes <= limit_min:",

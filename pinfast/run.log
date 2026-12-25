@@ -111,3 +111,5 @@
 02:09:16 unchanged tests/features_plan.py: rc=0 failed=0 868s
 02:09:16 crash only custom_components/heatpump_optimizer/dhw_charges.py:190 GUARD_OFF under tests/features_plan.py: KeyError: b"\x80\x05\x95\xaf\x03\x00\x00\x00\x00\x00\x00(\x8c\x16numpy._core.multiarray\x94\x8c\x06scalar\x94\x93\x94\x8c\x05numpy\x94\x8c\x05dtype\x94\x93\x94\x8c\x02f8\x94\x89\x88\x87\x94R\x94(K\x03
 02:09:16 KILLED custom_components/heatpump_optimizer/duty_legs.py:85 CMP_BOUND by tests/features_plan.py (10s): #4401: a 5-min share computing 4.999999999999999, a 5-min heating remainder computing 4.999999999999998 and a 7.5-min second share computing 7.499999999999999 a
+02:17:18 unchanged tests/features.py: rc=0 failed=0 1277s
+02:17:18 KILLED custom_components/heatpump_optimizer/coordinator.py:1278 RETURN_DEL by tests/features.py (115s): external heat freezes the split learner too
