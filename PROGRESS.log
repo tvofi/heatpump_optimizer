@@ -66,3 +66,4 @@
 1798199557 HB alive
 1798199586 CKPT job 3 running: 52 of 140 steps done, step 053 in progress (long self-test batch), only step 000 non-zero snapshot 4a0d5405ff76
 1798199825 CKPT job 3 running: 52 of 140 steps done, step 053 (archscore/check_scopes/enumerate batch) in progress, only step 000 non-zero snapshot 9271656f22e6
+1798200064 CKPT job 3 running: 55 of 140 steps done, only step 000 non-zero (CI diff context) snapshot 99a52f3284f0
