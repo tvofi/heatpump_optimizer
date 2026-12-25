@@ -29,3 +29,4 @@
 1798205071 CKPT ran tests/entities.py rc=1 snapshot d4d4724017d3
 1798205108 HB waits for done-ha-venv
 1798205139 HB waits for never-appears-q12
+1798205227 DONE finished: partial, VERDICT NOT RUN; features_plan and entities rc=1, HA starts not run
