@@ -11,3 +11,6 @@
 1798207277 HB waits for done-ciproxy-d2-abl-null
 1798207565 CKPT partial output pushed to ciproxy/d2-abl-null at 25 minutes; run continues snapshot fa560282ad43
 1798207570 HB waits for done-ciproxy-d2-abl-null
+1798207708 HALT ended the run 16912
+1798207709 HALT ciproxy/d2-abl-null stays as the box published it, d4649d3d9b70
+1798207709 DONE STOPPED: The question is answered: push what d2_late/out holds, then end.
