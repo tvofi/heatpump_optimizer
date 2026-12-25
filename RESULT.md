@@ -5,7 +5,15 @@ main=638ef80fdb1f990188cb8d0341f410251e81b5bf
 tree=fde7f699c501217b55cf8637bdd6f82a3574079a
 stress.py rc=1 seconds=841
 
-FAIL lines (3 lines after each):
+Expected red (main's): winter/tariff+cycle and winter/tariff+pv+cycle. Extra red not expected: light_new/winter.
+
+FAIL lines (3 lines after each), verbatim:
+    | 89:  FAIL no scenario exceeds its own recorded cost by the budget factor  [winter/tariff+cycle at 278.2x its reference vs its own budget 207.3x (recorded 69.1x x 3); confirmed at median 257.6x over 3 re-solves (min 254.8x, max 261.0x); winter/tariff+pv+cycle at 248.3x its reference vs its own budget 212.0x (recorded 70.7x x 3); confirmed at median 281.1x over 3 re-solves (min 262.4x, max 290.6x); light_new/winter at 63.8x its reference vs its own budget 55.0x (recorded 18.3x x 3); confirmed at median 55.4x over 3 re-solves (min 53.9x, max 56.1x)]
+    | 90-  ok   no scenario got dramatically cheaper without a re-record
+    | 91-  no scenario in the kernel doubt band
+    | 92-  ok   every scenario in the kernel doubt band was re-measured on both trees (round-5 D9-07)
+    | --
+    | 228:1 of 136 STRESS CHECKS FAILED
 
 last 40 lines of stress.py output:
     |   ok   no probed scenario's memory got dramatically cheaper without a re-record
