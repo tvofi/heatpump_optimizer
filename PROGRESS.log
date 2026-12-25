@@ -1,3 +1,4 @@
 1798194923 INIT r12-ciproxy-batch-tools-99585f95-suites-rest-again
 1798195069 CKPT checked out 99585f95 detached, origin/main pinned to 88b4b398; awaiting CI venv recipe snapshot 7ca1ba0d8cb6
 1798195157 CKPT driver started: venv-ci install then 5 suites, result ref per suite snapshot 23bb0097e70e
+1798196130 CKPT waiting on suites; heartbeat snapshot 77df4ec0e167
