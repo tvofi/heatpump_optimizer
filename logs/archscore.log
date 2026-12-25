@@ -1,0 +1,4 @@
+Architecture score: dS +4.0807 WORSENS (inadmissible: coord_footprint 2455->2482)
+  duplication_copies 4 -> 3  +2.8741
+  coord_footprint 2455 -> 2482  -0.0158
+  private_cross_module 6 -> 2  +1.2224
