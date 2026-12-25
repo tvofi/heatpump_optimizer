@@ -135,3 +135,4 @@
 {"site": "custom_components/heatpump_optimizer/dhw_charges.py:41 CONST", "driver": "tests/boost_drift_replay.py", "seconds": 218.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/dhw_charges.py:445 RETURN_DEL", "driver": "tests/features_dhw.py", "seconds": 57.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/dhw_charges.py:445 CLAMP_DROP", "driver": "tests/features_dhw.py", "seconds": 64.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_charges.py:41 CONST", "driver": "tests/optimality.py", "seconds": 212.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}

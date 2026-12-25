@@ -84,3 +84,5 @@
 04:59:16 time limit custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND under tests/validate.py
 05:02:34 unchanged tests/boost_drift_replay.py: rc=0 failed=0 219s
 05:02:53 harmless comment under tests/boost_drift_replay.py: LIVES 218s
+05:06:26 unchanged tests/optimality.py: rc=0 failed=0 213s
+05:06:32 harmless comment under tests/optimality.py: LIVES 211s
