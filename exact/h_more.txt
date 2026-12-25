@@ -1,0 +1,88 @@
+of_params:     @classmethod
+    def of_params(cls, p: ThermalParameters) -> "HousePlant":
+        """The coordinator's configured plant: the learned heat-loss scale
+        folded into ``ua``, and the slab pair the sizing needs (#943). One
+        construction, so the wiring cannot drop a field.
+
+        On two zones the house is the zones (R10-TWO-ZONE-HHL): ``ua`` is
+        their loss as the dynamics use it (``house_heat_loss_base``) and
+        ``capacity`` their mass, as :meth:`SystemIdentification.arm` seeds the
+        fit -- the whole-house figures are a single-zone model's, which a
+        two-zone install neither runs nor is offered."""
+        two_zone = p.two_zone_enabled
+        return cls(
+            ua=p.house_heat_loss_base * p.house_heat_loss_scale,
+            capacity=(
+                p.upper_floor_thermal_mass + p.lower_floor_thermal_mass
+                if two_zone else p.room_thermal_mass
+            ),
+            gains=p.internal_gains,
+            slab_mass=p.slab_thermal_mass,
+            slab_transfer=p.slab_heat_transfer,
+            pump=p,
+        )
+
+two_zone False refused None slab_prior (0.18, 10.0) HousePlant 0.18 10.0
+two_zone True refused None slab_prior (0.18000000000000002, 11.0) HousePlant 0.18000000000000002 11.0
+HousePlant( custom_components/heatpump_optimizer/sysid.py 2153 NO pump
+HousePlant( tests/features.py 94647 NO pump
+HousePlant( tests/features.py 2666 NO pump
+HousePlant( tests/features.py 2668 NO pump
+HousePlant( tests/features.py 30489 NO pump
+HousePlant( tests/features.py 30492 NO pump
+HousePlant( tests/features.py 61210 NO pump
+HousePlant( tests/features.py 61355 NO pump
+HousePlant( tests/features.py 30526 NO pump
+HousePlant( tests/features.py 2687 NO pump
+HousePlant( tests/features.py 2690 NO pump
+HousePlant( tests/features.py 55794 NO pump
+HousePlant( tests/features.py 73745 NO pump
+HousePlant( tests/features.py 74841 NO pump
+HousePlant( tests/features.py 30356 NO pump
+HousePlant( tests/features.py 30403 NO pump
+HousePlant( tests/features.py 56145 NO pump
+HousePlant( tests/features.py 61288 NO pump
+HousePlant( tests/features.py 94644 NO pump
+HousePlant( tests/features.py 94645 NO pump
+HousePlant( tests/features_actuation.py 688 NO pump
+HousePlant( tests/features_actuation.py 999 NO pump
+HousePlant( tests/features_actuation.py 2260 NO pump
+HousePlant( tests/features_model.py 11041 NO pump
+HousePlant( tests/features_model.py 7785 NO pump
+HousePlant( tests/guard_pins.py 8079 NO pump
+HousePlant( tests/guard_pins.py 8179 NO pump
+HousePlant( tests/guard_pins.py 2566 NO pump
+HousePlant( tests/guard_pins.py 8194 NO pump
+HousePlant( tests/guard_pins.py 8207 NO pump
+HousePlant( tests/guard_pins.py 8241 NO pump
+HousePlant( tests/plants.py 453 NO pump
+HousePlant( tests/plants.py 456 NO pump
+HousePlant( tests/plants.py 459 NO pump
+skip branches exact: True True
+(t: 'datetime', step_minutes: 'int', price_source: 'str', cols: 'Mapping[str, Iterable[Any]]', *, price_sources: 'Sequence[str]', weather_stale_h: 'float | None' = None, weather_fabricated: 'bool' = False) -> 'dict[str, Any]'
+RESULT codec bytes: rle 2701 plain 7728; 48 rows gzip: rle 1684 plain 3370
+HousePlant without a pump:
+            f"even a noise-free night on the declared plant places the heat-loss "
+            f"interval at {width}, wider than the +-"
+            f"{np.expm1(UA_ADOPTION_HALFWIDTH_BAR) * 100:.0f} % adoption bar"
+        )
+
+    def step(
+        self,
+        now: datetime,
+        room_temp: float,
+        outdoor_temp: float,
+        price: float | None,
+        price_horizon: np.ndarray,
+        learner_samples: int,
+        max_power_kw: float,
+        cop: float = 1.0,
+        plan_power_kw: float = 0.0,
+        house: HousePlant = HousePlant(),
+    ) -> float | None:
+        """Advance the experiment; returns a power override, or ``None``.
+
+        ``None`` means "the optimizer's plan stands". A number overrides it for
+        this interval, which is how the step is actually injected. The returned
+        value is electrical power, because that is what the rest of the
+        integration speaks; ``cop`` converts it to the thermal quantity the fit

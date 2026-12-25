@@ -1,0 +1,170 @@
+diff --git a/custom_components/heatpump_optimizer/dhw_charges.py b/custom_components/heatpump_optimizer/dhw_charges.py
+index 6404480805..4356a6fc7e 100644
+--- a/custom_components/heatpump_optimizer/dhw_charges.py
++++ b/custom_components/heatpump_optimizer/dhw_charges.py
+@@ -13,11 +13,8 @@ is passed in, never imported at run time.
+ """
+ from __future__ import annotations
+ 
+-import pickle
+-import time
+ from functools import partial
+ from typing import TYPE_CHECKING, Any, Callable, NamedTuple
+-from weakref import WeakKeyDictionary
+ 
+ import numpy as np
+ 
+@@ -179,19 +176,6 @@ class ChargeRuns(NamedTuple):
+     clamped: bool
+ 
+ 
+-#: Each planner's COP columns. A planner serves one solve at most, and a column dies with it.
+-_COP_COLUMNS: WeakKeyDictionary[Any, dict[bytes, np.ndarray]] = WeakKeyDictionary()
+-
+-
+-def _cop_column(planner: DhwPlanner, ctx: _DhwPlanContext, temp: float) -> np.ndarray:
+-    """Every step's COP with the tank held at ``temp``, computed once per planner."""
+-    columns = _COP_COLUMNS.setdefault(planner, {})
+-    key = pickle.dumps((temp, ctx.n_steps, ctx.outdoor_temps, ctx.humidity))
+-    if key not in columns:
+-        columns[key] = planner._dhw_cop_profile(ctx.outdoor_temps, np.full(ctx.n_steps, temp), ctx.humidity)
+-    return columns[key]
+-
+-
+ class _StoreProgram:
+     """The cheapest charges that keep the planner's linear store in bounds:
+     ``runs``' program with the tank temperature as its scalar.
+@@ -232,7 +216,8 @@ class _StoreProgram:
+         self.lo = float(np.floor(min(self.initial, float(np.min(self.floors))))) - _COP_KNOT_K
+         self.knots = np.arange(
+             self.lo, float(np.ceil(max(self.initial, float(np.max(self.ceilings))))) + 2.0 * _COP_KNOT_K, _COP_KNOT_K)
+-        self.cop = np.array([_cop_column(planner, ctx, t) for t in self.knots])
++        self.cop = np.array(
++            [planner._dhw_cop_profile(ctx.outdoor_temps, np.full(n, t), ctx.humidity) for t in self.knots])
+         self.forced = np.where(np.zeros(n, dtype=bool) if forced_off is None else forced_off[:n], 0.0, np.nan)
+         before = np.r_[1.0 if charge.running else 0.0, runs.running_share(space, floor)[:-1]]
+         self.start_price = charge.start_cost * (1.0 - before)
+@@ -294,9 +279,6 @@ class _StoreProgram:
+         cost[row, cell], temp[row, cell] = 0.0, self.initial
+         trail = []
+         for k in range(n):
+-            if not k % 8:
+-                time.sleep(0)  # lets other threads in, as ``optimizer._gil_yield`` does
+-
+             def place(t: np.ndarray, charged: bool, k: int = k) -> tuple[np.ndarray, np.ndarray]:
+                 j = np.rint((t - self.lo) / _STORE_GRID_K).astype(np.int64)
+                 inside = (t >= self.floors[k] - SHORTFALL_K + _STORE_MARGIN_K) & (j >= 0) & (j < width)
+diff --git a/custom_components/heatpump_optimizer/ledger.py b/custom_components/heatpump_optimizer/ledger.py
+index d82963e140..32546d879d 100644
+--- a/custom_components/heatpump_optimizer/ledger.py
++++ b/custom_components/heatpump_optimizer/ledger.py
+@@ -901,7 +901,7 @@ def book_metered(
+             metered_kwh - dhw, dhw, space_reason=pending.get("space_reason"),
+             dhw_reason=pending.get("dhw_reason"), covered=covered):
+         ledger.add(when, f"reason:{reason}", kwh=kwh, sek=kwh * at_spot)
+-    bought = energy * (1.0 - share) if share else energy
++    bought = energy * (1.0 - share)
+     if part.fee is not None and part.fee != 0.0 and bought > 0:
+         # Covered: what is paid over the spot line, as fee and cover vary together.
+         fee_sek = energy * (price - at_spot) if share and part.spot is not None else bought * part.fee
+diff --git a/custom_components/heatpump_optimizer/sysid.py b/custom_components/heatpump_optimizer/sysid.py
+index daaff30fb9..f6b41ba01b 100644
+--- a/custom_components/heatpump_optimizer/sysid.py
++++ b/custom_components/heatpump_optimizer/sysid.py
+@@ -559,9 +559,6 @@ class SysIdResult:
+     ua_told_halfwidth: float | None = None
+     #: :func:`_reading_noise_attenuation` (D2-s3-10); ``None`` one-state. Not serialized.
+     ua_noise_halfwidth: float | None = None
+-    #: Every heating sample the fit read was the pump's measured heat, not a
+-    #: draw times the model's COP. Not serialized.
+-    heat_metered: bool = False
+     reason: str = ""
+ 
+     def as_dict(self) -> SysIdResultView:
+@@ -618,10 +615,6 @@ READING_NOISE_WEIGHT = 1.0
+ #: One-sigma log width on the declared slab pair ``(C_s, k_s)`` (#1655).
+ #: 0.10 keeps 28 of 32 adopting single-zone nights (0.15 keeps 10; 0.25 keeps 3).
+ SLAB_PAIR_PRIOR_LOG_SD = 0.1
+-#: One-sigma log width on told COP for unmeasured samples only (#4564); 0.010 (~2 % at 95 %) keeps 6 of 8 derived presets live.
+-COP_PRIOR_LOG_SD = 0.010
+-#: One-sigma offset (K) on the told outdoor reading (#4564); 0.15 K (~0.3 K at 95 %) widens on mild nights.
+-OUTDOOR_BIAS_PRIOR_SD_K = 0.15
+ 
+ #: The 95 % critical value for a one-degree-of-freedom profile-likelihood
+ #: interval (chi-square), the threshold the interval's cost must stay under.
+@@ -1004,25 +997,10 @@ def _told_path_error(
+     two_zone: ThermalParameters | None,
+ ) -> Callable[..., _PathError]:
+     """:func:`_path_error` with told slab pair ``(m, t)``, unmeasured COP scale, and outdoor offset (R9-P5, #4564)."""
+-    rooms, outdoors, powers, dts, measured = series
+-
+-    def told(
+-        m: float = 1.0,
+-        t: float = 1.0,
+-        cop_scale: float = 1.0,
+-        outdoor_offset: float = 0.0,
+-    ) -> _PathError:
+-        scaled_powers = (
+-            np.where(measured, powers, powers * cop_scale)
+-            if cop_scale != 1.0
+-            else powers
+-        )
+-        shifted_outdoors = (
+-            outdoors + outdoor_offset if outdoor_offset != 0.0 else outdoors
+-        )
++
++    def told(m: float = 1.0, t: float = 1.0) -> _PathError:
+         return _path_error(
+-            rooms, shifted_outdoors, scaled_powers, dts, measured,
+-            (slab_pair[0] * m, slab_pair[1] * t),
++            *series, (slab_pair[0] * m, slab_pair[1] * t),
+             None if two_zone is None else replace(
+                 two_zone, slab_thermal_mass=two_zone.slab_thermal_mass * m,
+                 slab_heat_transfer=two_zone.slab_heat_transfer * t,
+@@ -1155,12 +1133,9 @@ def _slab_ua_told_halfwidth(
+ ) -> float:
+     """95 % log-UA half-width from slab pair, unmeasured COP, and outdoor offset (#1655, #4564)."""
+     up_s, dn_s = np.exp(SLAB_PAIR_PRIOR_LOG_SD), np.exp(-SLAB_PAIR_PRIOR_LOG_SD)
+-    up_c, dn_c = np.exp(COP_PRIOR_LOG_SD), np.exp(-COP_PRIOR_LOG_SD)
+     axes = (
+-        ((up_s, 1.0, 1.0, 0.0), (dn_s, 1.0, 1.0, 0.0)),
+-        ((1.0, up_s, 1.0, 0.0), (1.0, dn_s, 1.0, 0.0)),
+-        ((1.0, 1.0, up_c, 0.0), (1.0, 1.0, dn_c, 0.0)),
+-        ((1.0, 1.0, 1.0, OUTDOOR_BIAS_PRIOR_SD_K), (1.0, 1.0, 1.0, -OUTDOOR_BIAS_PRIOR_SD_K)),
++        ((up_s, 1.0), (dn_s, 1.0)),
++        ((1.0, up_s), (1.0, dn_s)),
+     )
+     shifts = [
+         max(
+@@ -1296,10 +1271,6 @@ class AdoptionDecision:
+     reason: str
+ 
+ 
+-#: The largest blend weight of a night whose heat came from the model's COP.
+-UNMETERED_WEIGHT_CAP = 0.5
+-
+-
+ def adoption_decision(
+     result: SysIdResult, params: ThermalParameters
+ ) -> AdoptionDecision:
+@@ -1347,7 +1318,7 @@ def adoption_decision(
+     weight = 1.0 - hw / UA_ADOPTION_HALFWIDTH_BAR
+     return AdoptionDecision(
+         True,
+-        weight if result.heat_metered else min(weight, UNMETERED_WEIGHT_CAP),
++        weight,
+         result.heat_loss_kw_per_c / base_u,
+         "adopted",
+     )
+@@ -2711,10 +2682,7 @@ class SystemIdentification:
+                 best_x, best_cost = x, cost
+         if best_x is None or not bool(np.all(np.isfinite(best_x))):
+             return SysIdResult(completed=False, reason="fit failed")
+-        return replace(
+-            self._slab_outcome(best_x, rooms, dts, error, slab_mass, slab_transfer, told_error),
+-            heat_metered=all(s.measured or not s.power_kw > 0.0 for s in usable),
+-        )
++        return self._slab_outcome(best_x, rooms, dts, error, slab_mass, slab_transfer, told_error)
+ 
+     def _slab_outcome(
+         self,

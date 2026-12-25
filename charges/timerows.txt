@@ -1,0 +1,1 @@
+winter_single_dhw+start0.5,extreme_prices+start0.5,dhw_cold_tank+start0.5,legionella_due+start0.5,cycling_cost(golden),winter_single_dhw+clamped,everything_on(golden),winter_two_zone_dhw+start0.5

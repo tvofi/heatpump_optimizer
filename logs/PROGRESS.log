@@ -1,0 +1,32 @@
+1798204794 INIT r12-audit-r12-special-cases-a3
+1798204807 HB alive
+1798204853 CKPT census 362 items; sysid, accuracy, pv, charges and draw diffs read snapshot 99ca40803269
+1798204890 HB waits for done-fetch
+1798204978 HB waits for never
+1798205114 HB waits for never
+1798205212 CKPT census 364 items; four take-out harnesses running snapshot 2c438acca240
+1798205236 HB waits for never
+1798205346 HB draw and interval harnesses done; others running
+1798205352 HB waits for never
+1798205412 HB alive
+1798205457 HB exactness probes run
+1798205496 HB waits for never
+1798205556 HB waits for never
+1798205854 HB waits for never
+1798205962 HB waits for never
+1798206021 HB alive
+1798206083 CKPT sysid terms measured; take-out branch under test snapshot d8e6d9b54915
+1798206088 HB waits for done-tests
+1798206223 HB waits for done-tests
+1798206279 CKPT table drafted; hot-water harness still running snapshot a0d34097a1e2
+1798206305 HB waits for done-tests
+1798206583 HB waits for done-tests
+1798206628 HB alive
+1798206645 HB waits for done-tests
+1798206674 HB waits for never
+1798206739 HB waits for never
+1798206843 HB waits for never
+1798207088 HB waits for never
+1798207150 HB waits for never
+1798207233 HB alive
+1798207384 HB waits for never

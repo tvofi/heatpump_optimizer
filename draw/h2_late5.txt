@@ -1,0 +1,120 @@
+
+== probe
+arm | int | n cmds | each cmd stood min (value x count) | step cmds: first->end of last, h | step begin->end update, h | _step_hours | end phase | reason
+prod | 5 | 24 | 5x24 | 2.03 | 2.03 | 2 | done | ceiling probe ran 2.0 h at 4.00 kW
+prod | 10 | 12 | 10x12 | 2.02 | 2.02 | 2 | done | ceiling probe ran 2.0 h at 4.00 kW
+prod | 15 | 8 | 15x8 | 2.01 | 2.01 | 2 | done | ceiling probe ran 2.0 h at 4.00 kW
+prod | 20 | 8 | 15x8 | 2.01 | 2.01 | 2 | done | ceiling probe ran 2.0 h at 4.00 kW
+prod | 30 | 4 | 30x4 | 2.00 | 2.01 | 2 | done | ceiling probe ran 2.0 h at 4.00 kW
+prod | 45 | 4 | 30x4 | 2.00 | 2.01 | 2 | done | ceiling probe ran 2.0 h at 4.00 kW
+prod | 60 | 4 | 30x4 | 2.00 | 2.01 | 2 | done | ceiling probe ran 2.0 h at 4.00 kW
+prod | 90 | 4 | 30x4 | 2.00 | 2.01 | 2 | done | ceiling probe ran 2.0 h at 4.00 kW
+prod | 120 | 4 | 30x4 | 2.00 | 2.01 | 2 | done | ceiling probe ran 2.0 h at 4.00 kW
+configured | 5 | 24 | 5x24 | 2.03 | 2.03 | 2 | done | ceiling probe ran 2.0 h at 4.00 kW
+configured | 10 | 12 | 10x12 | 2.02 | 2.02 | 2 | done | ceiling probe ran 2.0 h at 4.00 kW
+configured | 15 | 8 | 15x8 | 2.01 | 2.01 | 2 | done | ceiling probe ran 2.0 h at 4.00 kW
+configured | 20 | 6 | 20x6 | 2.01 | 2.01 | 2 | done | ceiling probe ran 2.0 h at 4.00 kW
+configured | 30 | 4 | 30x4 | 2.00 | 2.01 | 2 | done | ceiling probe ran 2.0 h at 4.00 kW
+configured | 45 | 3 | 45x3 | 2.25 | 2.25 | 2 | done | ceiling probe ran 2.3 h at 4.00 kW
+configured | 60 | 2 | 60x2 | 2.00 | 2.00 | 2 | done | ceiling probe ran 2.0 h at 4.00 kW
+configured | 90 | 2 | 90x2 | 3.00 | 3.00 | 2 | done | ceiling probe ran 3.0 h at 4.00 kW
+configured | 120 | 1 | 120x1 | 2.00 | 2.00 | 2 | done | ceiling probe ran 2.0 h at 4.00 kW
+no_commanded_at | 5 | 24 | 5x24 | 2.03 | 2.03 | 2 | done | ceiling probe ran 2.0 h at 4.00 kW
+no_commanded_at | 10 | 12 | 10x12 | 2.02 | 2.02 | 2 | done | ceiling probe ran 2.0 h at 4.00 kW
+no_commanded_at | 15 | 8 | 15x8 | 2.01 | 2.01 | 2 | done | ceiling probe ran 2.0 h at 4.00 kW
+no_commanded_at | 20 | 8 | 15x7 20x1 | 2.09 | 2.01 | 2 | done | ceiling probe ran 2.0 h at 4.00 kW
+no_commanded_at | 30 | 4 | 30x4 | 2.00 | 2.01 | 2 | done | ceiling probe ran 2.0 h at 4.00 kW
+no_commanded_at | 45 | 4 | 30x3 45x1 | 2.25 | 2.01 | 2 | done | ceiling probe ran 2.0 h at 4.00 kW
+no_commanded_at | 60 | 4 | 30x3 60x1 | 2.50 | 2.01 | 2 | done | ceiling probe ran 2.0 h at 4.00 kW
+no_commanded_at | 90 | 4 | 30x3 90x1 | 3.00 | 2.01 | 2 | done | ceiling probe ran 2.0 h at 4.00 kW
+no_commanded_at | 120 | 4 | 30x3 120x1 | 3.50 | 2.01 | 2 | done | ceiling probe ran 2.0 h at 4.00 kW
+
+== sweep
+arm | int | n cmds | each cmd stood min (value x count) | step cmds: first->end of last, h | step begin->end update, h | _step_hours | levels held/planned | min per level | _first_command h | end phase | reason
+prod | 5 | 30 | 5x30 | 2.54 | 2.54 | 2.5 | 5/5 | [25, 30, 30, 30, 36] | 0.085 | done | power-response sweep held 5 of 5 levels; per-level yield in the draw diagnostics
+prod | 10 | 15 | 10x15 | 2.52 | 2.52 | 2.5 | 5/5 | [30, 30, 30, 30, 30] | 0.168 | done | power-response sweep held 5 of 5 levels; per-level yield in the draw diagnostics
+prod | 15 | 10 | 15x10 | 2.51 | 2.51 | 2.5 | 5/5 | [30, 30, 30, 30, 30] | 0.251 | done | power-response sweep held 5 of 5 levels; per-level yield in the draw diagnostics
+prod | 20 | 10 | 15x10 | 2.51 | 2.51 | 2.5 | 5/5 | [30, 30, 30, 30, 30] | 0.251 | done | power-response sweep held 5 of 5 levels; per-level yield in the draw diagnostics
+prod | 30 | 5 | 30x5 | 2.51 | 2.51 | 2.5 | 5/5 | [30, 30, 30, 30, 30] | 0.501 | done | power-response sweep held 5 of 5 levels; per-level yield in the draw diagnostics
+prod | 45 | 5 | 30x5 | 2.51 | 2.51 | 2.5 | 5/5 | [30, 30, 30, 30, 30] | 0.501 | done | power-response sweep held 5 of 5 levels; per-level yield in the draw diagnostics
+prod | 60 | 5 | 30x5 | 2.51 | 2.51 | 2.5 | 5/5 | [30, 30, 30, 30, 30] | 0.501 | done | power-response sweep held 5 of 5 levels; per-level yield in the draw diagnostics
+prod | 90 | 5 | 30x5 | 2.51 | 2.51 | 2.5 | 5/5 | [30, 30, 30, 30, 30] | 0.501 | done | power-response sweep held 5 of 5 levels; per-level yield in the draw diagnostics
+prod | 120 | 5 | 30x5 | 2.51 | 2.51 | 2.5 | 5/5 | [30, 30, 30, 30, 30] | 0.501 | done | power-response sweep held 5 of 5 levels; per-level yield in the draw diagnostics
+configured | 5 | 30 | 5x30 | 2.54 | 2.54 | 2.5 | 5/5 | [25, 30, 30, 30, 36] | 0.085 | done | power-response sweep held 5 of 5 levels; per-level yield in the draw diagnostics
+configured | 10 | 15 | 10x15 | 2.52 | 2.52 | 2.5 | 5/5 | [30, 30, 30, 30, 30] | 0.168 | done | power-response sweep held 5 of 5 levels; per-level yield in the draw diagnostics
+configured | 15 | 10 | 15x10 | 2.51 | 2.51 | 2.5 | 5/5 | [30, 30, 30, 30, 30] | 0.251 | done | power-response sweep held 5 of 5 levels; per-level yield in the draw diagnostics
+configured | 20 | 8 | 20x8 | 2.68 | 2.68 | 2.5 | 5/5 | [40, 20, 40, 20, 40] | 0.335 | done | power-response sweep held 5 of 5 levels; per-level yield in the draw diagnostics
+configured | 30 | 5 | 30x5 | 2.51 | 2.51 | 2.5 | 5/5 | [30, 30, 30, 30, 30] | 0.501 | done | power-response sweep held 5 of 5 levels; per-level yield in the draw diagnostics
+configured | 45 | 4 | 45x4 | 3.00 | 3.01 | 2.5 | 4/5 | [45, 45, 45, 45] | 0.751 | done | power-response sweep held 4 of 5 levels; per-level yield in the draw diagnostics
+configured | 60 | 3 | 60x3 | 3.00 | 3.00 | 2.5 | 3/5 | [60, 60, 60] | 1.001 | done | power-response sweep held 3 of 5 levels; per-level yield in the draw diagnostics
+configured | 90 | 2 | 90x2 | 3.00 | 3.00 | 2.5 | 2/5 | [90, 90] | 1.501 | done | power-response sweep held 2 of 5 levels; per-level yield in the draw diagnostics
+configured | 120 | 1 | 120x1 | 2.00 | 4.00 | 2.5 | 1/5 | [120] | 2.001 | done | power-response sweep held 1 of 5 levels; per-level yield in the draw diagnostics
+no_commanded_at | 5 | 30 | 5x30 | 2.54 | 2.54 | 2.5 | 5/5 | [25, 30, 30, 30, 36] | 0.085 | done | power-response sweep held 5 of 5 levels; per-level yield in the draw diagnostics
+no_commanded_at | 10 | 15 | 10x15 | 2.52 | 2.52 | 2.5 | 5/5 | [30, 30, 30, 30, 30] | 0.168 | done | power-response sweep held 5 of 5 levels; per-level yield in the draw diagnostics
+no_commanded_at | 15 | 10 | 15x10 | 2.51 | 2.51 | 2.5 | 5/5 | [30, 30, 30, 30, 30] | 0.251 | done | power-response sweep held 5 of 5 levels; per-level yield in the draw diagnostics
+no_commanded_at | 20 | 10 | 15x9 20x1 | 2.60 | 2.51 | 2.5 | 5/5 | [30, 30, 30, 30, 35] | 0.251 | done | power-response sweep held 5 of 5 levels; per-level yield in the draw diagnostics
+no_commanded_at | 30 | 5 | 30x5 | 2.51 | 2.51 | 2.5 | 5/5 | [30, 30, 30, 30, 30] | 0.501 | done | power-response sweep held 5 of 5 levels; per-level yield in the draw diagnostics
+no_commanded_at | 45 | 5 | 30x4 45x1 | 2.76 | 2.51 | 2.5 | 5/5 | [30, 30, 30, 30, 45] | 0.501 | done | power-response sweep held 5 of 5 levels; per-level yield in the draw diagnostics
+no_commanded_at | 60 | 5 | 30x4 60x1 | 3.01 | 2.51 | 2.5 | 5/5 | [30, 30, 30, 30, 60] | 0.501 | done | power-response sweep held 5 of 5 levels; per-level yield in the draw diagnostics
+no_commanded_at | 90 | 5 | 30x4 90x1 | 3.51 | 2.51 | 2.5 | 5/5 | [30, 30, 30, 30, 90] | 0.501 | done | power-response sweep held 5 of 5 levels; per-level yield in the draw diagnostics
+no_commanded_at | 120 | 5 | 30x4 120x1 | 4.01 | 2.51 | 2.5 | 5/5 | [30, 30, 30, 30, 120] | 0.501 | done | power-response sweep held 5 of 5 levels; per-level yield in the draw diagnostics
+
+== fit true UA = 1.0 x declared
+arm | int | n cmds | each cmd stood min (value x count) | step cmds: first->end of last, h | step begin->end update, h | _step_hours | fit: completed UAerr% samples | end phase | reason
+prod | 5 | 48 | 5x48 | 2.03 | 2.03 | 2 | True +0.00 61 | done | ok
+prod | 10 | 24 | 10x24 | 2.02 | 2.02 | 2 | True +0.00 31 | done | ok
+prod | 15 | 16 | 15x16 | 2.01 | 2.01 | 2 | True +0.00 21 | done | ok
+prod | 20 | 16 | 15x16 | 2.01 | 2.01 | 2 | True +0.00 21 | done | ok
+prod | 30 | 8 | 30x8 | 2.00 | 2.01 | 2 | True +0.00 11 | done | ok
+prod | 45 | 8 | 30x8 | 2.00 | 2.01 | 2 | True +0.00 11 | done | ok
+prod | 60 | 8 | 30x8 | 2.00 | 2.01 | 2 | True +0.00 11 | done | ok
+prod | 90 | 8 | 30x8 | 2.00 | 2.01 | 2 | True +0.00 11 | done | ok
+prod | 120 | 8 | 30x8 | 2.00 | 2.01 | 2 | True +0.00 11 | done | ok
+configured | 5 | 48 | 5x48 | 2.03 | 2.03 | 2 | True +0.00 61 | done | ok
+configured | 10 | 24 | 10x24 | 2.02 | 2.02 | 2 | True +0.00 31 | done | ok
+configured | 15 | 16 | 15x16 | 2.01 | 2.01 | 2 | True +0.00 21 | done | ok
+configured | 20 | 12 | 20x12 | 2.01 | 2.01 | 2 | True +0.00 16 | done | ok
+configured | 30 | 8 | 30x8 | 2.00 | 2.01 | 2 | True +0.00 11 | done | ok
+configured | 45 | 6 | 45x6 | 2.25 | 2.25 | 2 | True +0.00 9 | done | ok
+configured | 60 | 4 | 60x4 | 2.00 | 2.00 | 2 | True +0.00 6 | done | ok
+configured | 90 | 3 | 90x3 | 3.00 | 3.00 | 2 | False - 6 | aborted | room temperature drifted beyond the allowed excursion
+configured | 120 | 2 | 120x2 | 2.00 | 2.00 | 2 | False - 4 | done | not enough samples
+no_commanded_at | 5 | 48 | 5x48 | 2.03 | 2.03 | 2 | True +0.00 61 | done | ok
+no_commanded_at | 10 | 24 | 10x24 | 2.02 | 2.02 | 2 | True +0.00 31 | done | ok
+no_commanded_at | 15 | 16 | 15x16 | 2.01 | 2.01 | 2 | True +0.00 21 | done | ok
+no_commanded_at | 20 | 16 | 15x15 20x1 | 2.01 | 2.01 | 2 | True +0.00 21 | done | ok
+no_commanded_at | 30 | 8 | 30x8 | 2.00 | 2.01 | 2 | True +0.00 11 | done | ok
+no_commanded_at | 45 | 8 | 30x7 45x1 | 2.00 | 2.01 | 2 | True +0.00 11 | done | ok
+no_commanded_at | 60 | 8 | 30x7 60x1 | 2.00 | 2.01 | 2 | True +0.00 11 | done | ok
+no_commanded_at | 90 | 8 | 30x7 90x1 | 2.00 | 2.01 | 2 | True +0.00 11 | done | ok
+no_commanded_at | 120 | 8 | 30x7 120x1 | 2.00 | 2.01 | 2 | True +0.00 11 | done | ok
+
+== fit true UA = 1.2 x declared
+arm | int | n cmds | each cmd stood min (value x count) | step cmds: first->end of last, h | step begin->end update, h | _step_hours | fit: completed UAerr% samples | end phase | reason
+prod | 5 | 48 | 5x48 | 2.03 | 2.03 | 2 | True -0.00 61 | done | ok
+prod | 10 | 24 | 10x24 | 2.02 | 2.02 | 2 | True +0.00 31 | done | ok
+prod | 15 | 16 | 15x16 | 2.01 | 2.01 | 2 | True +0.00 21 | done | ok
+prod | 20 | 16 | 15x16 | 2.01 | 2.01 | 2 | True +0.00 21 | done | ok
+prod | 30 | 8 | 30x8 | 2.00 | 2.01 | 2 | True +0.00 11 | done | ok
+prod | 45 | 8 | 30x8 | 2.00 | 2.01 | 2 | True +0.00 11 | done | ok
+prod | 60 | 8 | 30x8 | 2.00 | 2.01 | 2 | True +0.00 11 | done | ok
+prod | 90 | 8 | 30x8 | 2.00 | 2.01 | 2 | True +0.00 11 | done | ok
+prod | 120 | 8 | 30x8 | 2.00 | 2.01 | 2 | True +0.00 11 | done | ok
+configured | 5 | 48 | 5x48 | 2.03 | 2.03 | 2 | True -0.00 61 | done | ok
+configured | 10 | 24 | 10x24 | 2.02 | 2.02 | 2 | True +0.00 31 | done | ok
+configured | 15 | 16 | 15x16 | 2.01 | 2.01 | 2 | True +0.00 21 | done | ok
+configured | 20 | 12 | 20x12 | 2.01 | 2.01 | 2 | True +0.00 16 | done | ok
+configured | 30 | 8 | 30x8 | 2.00 | 2.01 | 2 | True +0.00 11 | done | ok
+configured | 45 | 6 | 45x6 | 2.25 | 2.25 | 2 | True +0.00 9 | done | ok
+configured | 60 | 4 | 60x4 | 2.00 | 2.00 | 2 | True -0.00 6 | done | ok
+configured | 90 | 3 | 90x3 | 3.00 | 3.00 | 2 | False - 6 | aborted | room temperature drifted beyond the allowed excursion
+configured | 120 | 2 | 120x2 | 2.00 | 2.00 | 2 | False - 4 | done | not enough samples
+no_commanded_at | 5 | 48 | 5x48 | 2.03 | 2.03 | 2 | True -0.00 61 | done | ok
+no_commanded_at | 10 | 24 | 10x24 | 2.02 | 2.02 | 2 | True +0.00 31 | done | ok
+no_commanded_at | 15 | 16 | 15x16 | 2.01 | 2.01 | 2 | True +0.00 21 | done | ok
+no_commanded_at | 20 | 16 | 15x15 20x1 | 2.01 | 2.01 | 2 | True +0.00 21 | done | ok
+no_commanded_at | 30 | 8 | 30x8 | 2.00 | 2.01 | 2 | True +0.00 11 | done | ok
+no_commanded_at | 45 | 8 | 30x7 45x1 | 2.00 | 2.01 | 2 | True +0.00 11 | done | ok
+no_commanded_at | 60 | 8 | 30x7 60x1 | 2.00 | 2.01 | 2 | True +0.00 11 | done | ok
+no_commanded_at | 90 | 8 | 30x7 90x1 | 2.00 | 2.01 | 2 | True +0.00 11 | done | ok
+no_commanded_at | 120 | 8 | 30x7 120x1 | 2.00 | 2.01 | 2 | True +0.00 11 | done | ok

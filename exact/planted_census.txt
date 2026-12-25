@@ -1,0 +1,3 @@
+id	file	line	kind	scope	item	axis
+1	fabric_learning.py	314	cond	longest_sample_hours	interval_min == 60.0	other
+RESULT census total=1 ALL:cond=1 fabric_learning.py:cond=1

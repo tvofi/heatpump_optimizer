@@ -1,0 +1,8 @@
+null: nothing out	values=7861	len_equal=True	differ=0	max_rel=0
+PLANTED longest_sample_hours: 60-minute branch	values=24	len_equal=True	differ=0	max_rel=0
+ledger 299: bought	values=7861	len_equal=True	differ=0	max_rel=0
+ledger 301: fee_sek two formulas	values=7861	len_equal=False	differ=6001	max_rel=inf
+ledger _mean_of: all equal	values=7861	len_equal=True	differ=106	max_rel=1.22e-15
+ledger interval_parts: one part	values=7861	len_equal=True	differ=445	max_rel=4.27e-16
+ledger priced: no surplus in one stretch	values=7861	len_equal=True	differ=244	max_rel=4.18e-16
+pv paid_price: nothing covered	values=29100	len_equal=True	differ=0	max_rel=0

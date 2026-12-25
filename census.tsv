@@ -1,0 +1,365 @@
+id	file	line	kind	scope	item	axis
+1	sysid.py	124	const		TOO_FEW_HOURS_REASONS	other
+2	sysid.py	134	def		experiment_interval	other
+3	sysid.py	137	cond	experiment_interval	phase not in (PHASE_SETTLING, PHASE_STEP, PHASE_RELAX)	mode/kind
+4	sysid.py	139	cond	experiment_interval	d <= configured_min	other
+5	sysid.py	216	def		_held_equilibrium	learned state
+6	sysid.py	232	cond	_held_equilibrium	not p.two_zone_enabled	layout/zone,mode/kind
+7	sysid.py	246	cond	_held_equilibrium	not is_throttling(p.mixing_valve_mode)	layout/zone,mode/kind
+8	sysid.py	396	field	HousePlant	HousePlant.pump	other
+9	sysid.py	398	def	HousePlant	HousePlant.delivered_heat	other
+10	sysid.py	400	cond	HousePlant.delivered_heat	self.pump is None	other
+11	sysid.py	402	def	HousePlant	HousePlant.power_for_heat	other
+12	sysid.py	404	cond	HousePlant.power_for_heat	self.pump is None	other
+13	sysid.py	564	field	SysIdResult	SysIdResult.heat_metered	learned state
+14	sysid.py	622	const		COP_PRIOR_LOG_SD	other
+15	sysid.py	624	const		OUTDOOR_BIAS_PRIOR_SD_K	other
+16	sysid.py	1009	param	_told_path_error.told	cop_scale	other
+17	sysid.py	1009	param	_told_path_error.told	outdoor_offset	other
+18	sysid.py	1017	cond	_told_path_error.told	cop_scale != 1.0	other
+19	sysid.py	1021	cond	_told_path_error.told	outdoor_offset != 0.0	other
+20	sysid.py	1175	def		_slab_drift_bias_halfwidth	layout/zone,learned state
+21	sysid.py	1181	cond	_slab_drift_bias_halfwidth	not np.isfinite(cost3) or cost3 <= 0.0	sign/price
+22	sysid.py	1184	def	_slab_drift_bias_halfwidth	_slab_drift_bias_halfwidth.shifted_error	layout/zone,learned state
+23	sysid.py	1187	cond	_slab_drift_bias_halfwidth	not bool(np.all(np.isfinite(x4)))	other
+24	sysid.py	1191	cond	_slab_drift_bias_halfwidth	not np.isfinite(cost4)	sign/price
+25	sysid.py	1195	cond	_slab_drift_bias_halfwidth	e4c.size > 1 and (den := float(e4c @ e4c)) > 0.0	other
+26	sysid.py	1197	cond	_slab_drift_bias_halfwidth	f_eff <= _PROFILE_CHI2_95	other
+27	sysid.py	1300	const		UNMETERED_WEIGHT_CAP	other
+28	sysid.py	1350	cond	adoption_decision	result.heat_metered	learned state
+29	sysid.py	1418	cond	_probe_waits	t and t <= now_s	other
+30	sysid.py	1472	def		_resumable	other
+31	sysid.py	1475	cond	_resumable	kind == KIND_SWEEP	mode/kind
+32	sysid.py	1477	cond	_resumable	kind == KIND_PROBE and probe is None	mode/kind,learned state
+33	sysid.py	1486	cond	_fit_waits	days is None or not 0.0 <= days < cfg.min_days_between_runs	other
+34	sysid.py	1632	param	_sweep_start_refusal	kind	mode/kind
+35	sysid.py	1641	cond	_sweep_start_refusal	kind == KIND_PROBE	mode/kind
+36	sysid.py	1665	cond	_may_start	gated	other
+37	sysid.py	1686	cond	_begin_bounded	left < PROBE_MIN_CYCLES	other
+38	sysid.py	1730	cond	_sweep_level	experiment._first_command is None	other
+39	sysid.py	1742	param	_run_reason	now	other
+40	sysid.py	1885	param	SystemIdentification.arm	resume	other
+41	sysid.py	1909	cond	SystemIdentification.arm	resume is not None	other
+42	sysid.py	1912	cond	SystemIdentification.arm	kind is None or refused is not None	mode/kind
+43	sysid.py	1925	def	SystemIdentification	SystemIdentification.seed_from_plant	other
+44	sysid.py	1929	cond	SystemIdentification.seed_from_plant	plant is not None and plant.two_zone_enabled	layout/zone,mode/kind
+45	sysid.py	1930	cond	SystemIdentification.seed_from_plant	plant is None or kind != KIND_FIT	mode/kind
+46	sysid.py	1933	cond	SystemIdentification.seed_from_plant	identifiable	other
+47	sysid.py	1940	cond	SystemIdentification.seed_from_plant	not plant.two_zone_enabled	layout/zone,mode/kind
+48	sysid.py	1943	cond	SystemIdentification.seed_from_plant	identifiable	other
+49	sysid.py	1945	def	SystemIdentification	SystemIdentification.follow_plant	other
+50	sysid.py	1948	cond	SystemIdentification.follow_plant	self.phase == PHASE_ARMED and (why := self.seed_from_plant(self.kind, plant)) is not None	mode/kind
+51	sysid.py	2719	param	SystemIdentification._slab_outcome	dts	other
+52	sysid.py	2779	def	SystemIdentification	SystemIdentification.interval_in_force	other
+53	sysid.py	2785	cond	SystemIdentification.interval_in_force	stands	other
+54	sysid.py	2787	def	SystemIdentification	SystemIdentification.state_dict	other
+55	sysid.py	2789	cond	SystemIdentification.state_dict	self.active	other
+56	sysid.py	2790	cond	SystemIdentification.state_dict	self.last_run	other
+57	sysid.py	2791	cond	SystemIdentification.state_dict	self.probe_run	learned state
+58	sysid.py	2793	cond	SystemIdentification.state_dict	self.last_attempt	other
+59	sysid.py	2795	def	SystemIdentification	SystemIdentification.restore_state	other
+60	sysid.py	2797	cond	SystemIdentification.restore_state	not isinstance(raw, Mapping)	learned state
+61	sysid.py	2799	cond	SystemIdentification.restore_state	(kind := raw.get('kind')) in (KIND_FIT, KIND_PROBE, KIND_SWEEP)	mode/kind,learned state
+62	sysid.py	2800	cond	SystemIdentification.restore_state	(last_run := stored_instant(raw.get('last_run'), zone)) is not None	layout/zone,learned state
+63	sysid.py	2801	cond	SystemIdentification.restore_state	(probe_run := stored_instant(raw.get('probe_run'), zone)) is not None	layout/zone,learned state
+64	sysid.py	2802	cond	SystemIdentification.restore_state	isinstance(raw.get('probe_missed'), bool)	learned state
+65	sysid.py	2804	cond	SystemIdentification.restore_state	raw.get('phase') == PHASE_ARMED and kind == self.kind and (not self.active)	mode/kind,learned state
+66	sysid.py	2806	cond	SystemIdentification.restore_state	last_attempt is not None	other
+67	sysid.py	2809	param	arm_from_config	resume	other
+68	issued_forecasts.py	20	const		SECTION_KEY	other
+69	issued_forecasts.py	21	const		SECTION_VERSION	other
+70	issued_forecasts.py	22	const		TRACE_GAP	other
+71	issued_forecasts.py	23	const		REDACTED	other
+72	issued_forecasts.py	25	const		REQUIRED_COLS	other
+73	issued_forecasts.py	34	const		OPTIONAL_COLS	other
+74	issued_forecasts.py	35	const		ALL_COLS	other
+75	issued_forecasts.py	37	const		_COL_DECIMALS	other
+76	issued_forecasts.py	47	const		_REQUIRED_TOP	other
+77	issued_forecasts.py	48	const		_ALLOWED_TOP	other
+78	issued_forecasts.py	49	const		_PRICE_KNOWN_TOKENS	other
+79	issued_forecasts.py	51	const		_MAX_YEAR	other
+80	issued_forecasts.py	51	const		_MIN_YEAR	other
+81	issued_forecasts.py	53	const		_LISTENERS	other
+82	issued_forecasts.py	56	def		listen	other
+83	issued_forecasts.py	61	def		listener_for	other
+84	issued_forecasts.py	65	def		_is_real_int	other
+85	issued_forecasts.py	69	def		_is_nonneg_finite	other
+86	issued_forecasts.py	70	cond	_is_nonneg_finite	isinstance(value, bool) or not isinstance(value, (int, float))	other
+87	issued_forecasts.py	75	def		_require_aware	other
+88	issued_forecasts.py	76	cond	_require_aware	when.tzinfo is None or when.utcoffset() is None	other
+89	issued_forecasts.py	81	def		_check_aware_dt	other
+90	issued_forecasts.py	82	cond	_check_aware_dt	not isinstance(t, datetime)	other
+91	issued_forecasts.py	87	def		_parse_aware_iso	other
+92	issued_forecasts.py	88	cond	_parse_aware_iso	isinstance(raw, str)	learned state
+93	issued_forecasts.py	89	cond	_parse_aware_iso	when is None	other
+94	issued_forecasts.py	91	cond	_parse_aware_iso	not _MIN_YEAR <= _require_aware(when).year <= _MAX_YEAR	other
+95	issued_forecasts.py	96	def		_validate_meta	other
+96	issued_forecasts.py	97	cond	_validate_meta	not _is_real_int(step_minutes) or not 1 <= step_minutes <= 60	other
+97	issued_forecasts.py	99	cond	_validate_meta	not isinstance(price_source, str) or price_source not in price_sources	sign/price
+98	issued_forecasts.py	103	def		_fmt_num	other
+99	issued_forecasts.py	104	cond	_fmt_num	isinstance(value, bool) or not isinstance(value, Real)	other
+100	issued_forecasts.py	110	cond	_fmt_num	not math.isfinite(num)	other
+101	issued_forecasts.py	115	def		_rle_encode	other
+102	issued_forecasts.py	119	cond	_rle_encode	prev is not None and cell == prev	other
+103	issued_forecasts.py	124	def		_is_positive_real	other
+104	issued_forecasts.py	125	cond	_is_positive_real	isinstance(value, bool) or not isinstance(value, Real)	other
+105	issued_forecasts.py	134	def		_encode_optional_cols	other
+106	issued_forecasts.py	138	cond	_encode_optional_cols	raw is None	learned state
+107	issued_forecasts.py	141	cond	_encode_optional_cols	not values	other
+108	issued_forecasts.py	143	cond	_encode_optional_cols	len(values) != n	other
+109	issued_forecasts.py	145	cond	_encode_optional_cols	key == 'snowfall' and (not any((_is_positive_real(x) for x in values)))	other
+110	issued_forecasts.py	151	def		_encode_cols	other
+111	issued_forecasts.py	152	cond	_encode_cols	k not in cols_in	other
+112	issued_forecasts.py	153	cond	_encode_cols	missing	other
+113	issued_forecasts.py	157	cond	_encode_cols	n < 1	other
+114	issued_forecasts.py	160	cond	_encode_cols	len(values) != n	other
+115	issued_forecasts.py	162	cond	_encode_cols	bool(flag)	other
+116	issued_forecasts.py	164	cond	_encode_cols	bit == '0'	other
+117	issued_forecasts.py	174	def		encode_row	other
+118	issued_forecasts.py	194	cond	encode_row	weather_stale_h is not None	other
+119	issued_forecasts.py	195	cond	encode_row	not _is_nonneg_finite(weather_stale_h)	other
+120	issued_forecasts.py	198	cond	encode_row	weather_fabricated	other
+121	issued_forecasts.py	204	def		encode_horizon	other
+122	issued_forecasts.py	216	cond	encode_horizon	n < 1	other
+123	issued_forecasts.py	224	cond	encode_horizon	len(horizon.raw_precipitation)	other
+124	issued_forecasts.py	225	cond	encode_horizon	len(horizon.raw_solar_radiation)	other
+125	issued_forecasts.py	226	cond	encode_horizon	len(horizon.humidity)	other
+126	issued_forecasts.py	230	cond	encode_horizon	_is_nonneg_finite(weather_stale_h)	other
+127	issued_forecasts.py	238	def		_decode_col	other
+128	issued_forecasts.py	239	cond	_decode_col	not isinstance(text, str)	other
+129	issued_forecasts.py	242	cond	_decode_col	len(cells) != n	other
+130	issued_forecasts.py	248	cond	_decode_col	REDACTED in cell	other
+131	issued_forecasts.py	249	cond	_decode_col	not allow_redacted	other
+132	issued_forecasts.py	254	cond	_decode_col	cell == ''	other
+133	issued_forecasts.py	256	cond	_decode_col	cell == TRACE_GAP	other
+134	issued_forecasts.py	259	cond	_decode_col	col == 'price_known'	sign/price
+135	issued_forecasts.py	260	cond	_decode_col	cell not in _PRICE_KNOWN_TOKENS	other
+136	issued_forecasts.py	266	cond	_decode_col	not math.isfinite(val)	other
+137	issued_forecasts.py	273	def		_decode_cols	other
+138	issued_forecasts.py	274	cond	_decode_cols	not isinstance(raw_cols, dict)	other
+139	issued_forecasts.py	276	cond	_decode_cols	not set(REQUIRED_COLS) <= raw_cols.keys() or not raw_cols.keys() <= ALL_COLS	other
+140	issued_forecasts.py	283	cond	_decode_cols	count	other
+141	issued_forecasts.py	286	cond	_decode_cols	pk == 0 and price is not None	sign/price
+142	issued_forecasts.py	291	def		_optional_meta	other
+143	issued_forecasts.py	293	cond	_optional_meta	'weather_stale_h' in row	other
+144	issued_forecasts.py	294	cond	_optional_meta	not _is_nonneg_finite(row['weather_stale_h'])	other
+145	issued_forecasts.py	297	cond	_optional_meta	'weather_fabricated' in row	other
+146	issued_forecasts.py	298	cond	_optional_meta	not isinstance(row['weather_fabricated'], bool)	other
+147	issued_forecasts.py	304	def		_validate_and_decode	other
+148	issued_forecasts.py	310	cond	_validate_and_decode	not isinstance(row, dict)	other
+149	issued_forecasts.py	312	cond	_validate_and_decode	not _REQUIRED_TOP <= row.keys() or not row.keys() <= _ALLOWED_TOP	other
+150	issued_forecasts.py	316	cond	_validate_and_decode	not _is_real_int(n) or n < 1	other
+151	issued_forecasts.py	332	def		decode_row	other
+152	issued_forecasts.py	337	def		repair_row	other
+153	issued_forecasts.py	346	def		horizon_summary	other
+154	issued_forecasts.py	353	cond	horizon_summary	isinstance(t, str)	other
+155	issued_forecasts.py	359	cond	horizon_summary	_is_real_int(n)	other
+156	issued_forecasts.py	362	cond	horizon_summary	isinstance(raw_cols, Mapping)	other
+157	issued_forecasts.py	366	cond	horizon_summary	stamps	other
+158	issued_forecasts.py	367	cond	horizon_summary	stamps	other
+159	issued_forecasts.py	368	cond	horizon_summary	steps	other
+160	issued_forecasts.py	369	cond	horizon_summary	steps	other
+161	issued_forecasts.py	374	def		price_spread	sign/price
+162	issued_forecasts.py	385	cond	price_spread	pk == 1 and price is not None and math.isfinite(price)	sign/price
+163	issued_forecasts.py	387	cond	price_spread	not published	other
+164	issued_forecasts.py	390	cond	price_spread	diff <= eps	other
+165	issued_forecasts.py	393	def		format_horizon_log	other
+166	fabric_learning.py	96	const		HOUSE_LOSS_MIN_DELTA	other
+167	fabric_learning.py	99	const		HOUSE_LOSS_MAX_RESIDUAL	other
+168	fabric_learning.py	102	def		loss_residual_rejected	other
+169	fabric_learning.py	109	cond	loss_residual_rejected	abs(residual) <= HOUSE_LOSS_MAX_RESIDUAL	other
+170	fabric_learning.py	242	def		_internal_gains_ceiling	learned state
+171	fabric_learning.py	302	const		JOINT_GAINS_DECAY	other
+172	fabric_learning.py	305	const		JOINT_GAINS_MIN_SAMPLES	other
+173	fabric_learning.py	308	const		JOINT_GAINS_MIN_DT_VAR	other
+174	fabric_learning.py	311	def		longest_sample_hours	learned state
+175	fabric_learning.py	317	class		JointGainsMoments	other
+176	fabric_learning.py	321	field	JointGainsMoments	JointGainsMoments.__slots__	other
+177	fabric_learning.py	323	def	JointGainsMoments	JointGainsMoments.__init__	other
+178	fabric_learning.py	327	def	JointGainsMoments	JointGainsMoments.add	other
+179	fabric_learning.py	330	cond	JointGainsMoments.add	last is None or not 0.0 < utc_elapsed_seconds(at, last[0]) / 3600.0 <= longest_sample_hours(60.0 * dt_h)	learned state
+180	fabric_learning.py	336	def	JointGainsMoments	JointGainsMoments.solve	other
+181	fabric_learning.py	344	cond	JointGainsMoments.solve	(total := float(n.sum())) < JOINT_GAINS_MIN_SAMPLES	other
+182	fabric_learning.py	348	cond	JointGainsMoments.solve	spread < JOINT_GAINS_MIN_DT_VAR	other
+183	fabric_learning.py	354	const		_JOINT_MOMENTS	other
+184	fabric_learning.py	357	def		joint_gains_moments	other
+185	fabric_learning.py	362	def		reset_joint_gains_moments	other
+186	fabric_learning.py	367	def		fold_joint_heat_loss_and_gains	other
+187	fabric_learning.py	385	cond	fold_joint_heat_loss_and_gains	previous_time is None or dt_h <= 1e-06 or (not np.isfinite(residual))	other
+188	fabric_learning.py	388	cond	fold_joint_heat_loss_and_gains	base_u <= 1e-06 or capacity <= 1e-06	other
+189	fabric_learning.py	392	cond	fold_joint_heat_loss_and_gains	profile is not None	other
+190	fabric_learning.py	394	cond	fold_joint_heat_loss_and_gains	not np.isfinite(z)	other
+191	fabric_learning.py	396	cond	fold_joint_heat_loss_and_gains	not moments.add(hour, previous_time, delta_t, z, dt_h) or (fit := moments.solve()) is None	other
+192	fabric_learning.py	401	cond	fold_joint_heat_loss_and_gains	profile is None	other
+193	fabric_learning.py	409	def		restored_gains_profile	learned state
+194	fabric_learning.py	411	cond	restored_gains_profile	not isinstance(stored, list) or len(stored) != 24	learned state
+195	fabric_learning.py	419	def		fold_house_heat_loss_step	other
+196	fabric_learning.py	433	cond	fold_house_heat_loss_step	joint_enabled and (joint := fold_joint_heat_loss_and_gains(moments, scale, profile, params, previous_time, residual, delta_t, dt_h)) is not None	mode/kind
+197	fabric_learning.py	440	cond	fold_house_heat_loss_step	step is None	other
+198	fabric_learning.py	464	const		_COP_EVIDENCE	other
+199	fabric_learning.py	465	const		_RESIDUAL_EVIDENCE	other
+200	fabric_learning.py	466	const		SENSOR_LEARNERS	other
+201	fabric_learning.py	478	def		learner_entities	learned state
+202	fabric_learning.py	484	def		sensor_changed	other
+203	fabric_learning.py	493	def		swapped_learners	learned state
+204	fabric_learning.py	495	cond	swapped_learners	not isinstance(was, Mapping)	other
+205	fabric_learning.py	498	cond	swapped_learners	sensor_changed(was.get(key), now[key])	other
+206	fabric_learning.py	501	def		without_swapped	other
+207	fabric_learning.py	510	cond	without_swapped	head in HEAT_LOSS_LEARNERS or not kept.get(head)	other
+208	fabric_learning.py	512	cond	without_swapped	leaf and isinstance(kept[head], Mapping)	other
+209	fabric_learning.py	513	cond	without_swapped	k != leaf	other
+210	quiet_windows.py	120	field	QuietCompose	QuietCompose.cap_reasons	other
+211	quiet_windows.py	367	param	_power_entity_kw	reader	other
+212	quiet_windows.py	380	cond	_power_entity_kw	reader is not None	other
+213	quiet_windows.py	399	param	measured_ceiling_kw	reader	other
+214	quiet_windows.py	419	cond	measured_ceiling_kw	reader is not None	other
+215	quiet_windows.py	438	param	silent_cap_kw	reader	other
+216	quiet_windows.py	461	cond	silent_cap_kw	fraction is None or fraction >= 1.0	other
+217	quiet_windows.py	466	def		tighten_caps	other
+218	quiet_windows.py	479	cond	tighten_caps	other is None	other
+219	quiet_windows.py	481	cond	tighten_caps	caps is None	other
+220	quiet_windows.py	483	cond	tighten_caps	reasons is None	other
+221	quiet_windows.py	487	param	compose	cap_reasons	other
+222	quiet_windows.py	487	param	compose	reader	other
+223	quiet_windows.py	538	cond	compose	cap is not None and silent_mode.level_floor_kw(config) <= cap < float(p_max)	mode/kind,learned state
+224	quiet_windows.py	551	param	compose_with_silent	cap_reasons	other
+225	quiet_windows.py	551	param	compose_with_silent	reader	other
+226	quiet_windows.py	645	def		state_snapshot	other
+227	quiet_windows.py	649	cond	state_snapshot	(eid := config.get(key))	other
+228	quiet_windows.py	652	cond	state_snapshot	prefix	other
+229	quiet_windows.py	704	param	overlap_problem	day_overrides	other
+230	quiet_windows.py	749	def		save_overlap	other
+231	quiet_windows.py	758	cond	save_overlap	v is not None	other
+232	quiet_windows.py	761	cond	save_overlap	not quiet and _hot_water_week(after) == _hot_water_week(stored)	learned state
+233	quiet_windows.py	765	cond	save_overlap	quiet	learned state
+234	quiet_windows.py	771	def		_hot_water_week	other
+235	quiet_windows.py	776	cond	_hot_water_week	not dhw_enabled_from_config(config)	tank/dhw,mode/kind
+236	ledger.py	142	const		FUEL_ACCOUNT_META	other
+237	ledger.py	145	const		SURPLUS_LINE	other
+238	ledger.py	148	const		COVERED_SUFFIX	other
+239	ledger.py	198	class		Piece	other
+240	ledger.py	201	field	Piece	Piece.hours	other
+241	ledger.py	202	field	Piece	Piece.spot	other
+242	ledger.py	203	field	Piece	Piece.fee	other
+243	ledger.py	204	field	Piece	Piece.scenario_price	sign/price
+244	ledger.py	205	field	Piece	Piece.surplus	sign/price
+245	ledger.py	209	const		Triples	other
+246	ledger.py	212	class		SettledPart	other
+247	ledger.py	215	field	SettledPart	SettledPart.when	other
+248	ledger.py	216	field	SettledPart	SettledPart.hours	other
+249	ledger.py	217	field	SettledPart	SettledPart.spot	other
+250	ledger.py	218	field	SettledPart	SettledPart.fee	other
+251	ledger.py	219	field	SettledPart	SettledPart.scenario_price	sign/price
+252	ledger.py	220	field	SettledPart	SettledPart.pieces	other
+253	ledger.py	222	def	SettledPart	SettledPart.priced	sign/price
+254	ledger.py	227	def	SettledPart.priced	SettledPart.priced.of	sign/price
+255	ledger.py	228	cond	SettledPart.priced.of	scenario	other
+256	ledger.py	229	cond	SettledPart.priced.of	fee	other
+257	ledger.py	230	cond	SettledPart.priced.of	price is None or added is None	sign/price
+258	ledger.py	232	cond	SettledPart.priced.of	fee	other
+259	ledger.py	234	cond	SettledPart.priced	all((p.surplus is None for p in self.pieces))	sign/price
+260	ledger.py	239	class		SettleTerms	other
+261	ledger.py	243	field	SettleTerms	SettleTerms.pieces	other
+262	ledger.py	244	field	SettleTerms	SettleTerms.export_price	sign/price
+263	ledger.py	246	field	SettleTerms	SettleTerms.wood_free	other
+264	ledger.py	249	class		Metered	other
+265	ledger.py	252	field	Metered	Metered.energy_kwh	other
+266	ledger.py	253	field	Metered	Metered.dhw_kwh	tank/dhw
+267	ledger.py	255	field	Metered	Metered.dhw_share	tank/dhw
+268	ledger.py	257	field	Metered	Metered.resistive	other
+269	ledger.py	258	field	Metered	Metered.draw_kw	other
+270	ledger.py	261	def		drawn	other
+271	ledger.py	269	cond	drawn	all((s is None for _, _, s in triples))	other
+272	ledger.py	274	class		PriceReads	other
+273	ledger.py	278	field	PriceReads	PriceReads.spots	other
+274	ledger.py	279	field	PriceReads	PriceReads.fee	other
+275	ledger.py	280	field	PriceReads	PriceReads.scenario	other
+276	ledger.py	284	const		PriceRow	other
+277	ledger.py	287	def		price_steps	sign/price
+278	ledger.py	298	def		_refilled	other
+279	ledger.py	301	cond	_refilled	spot is None and (known := reads.spots([start]))	other
+280	ledger.py	306	def		_mean_of	other
+281	ledger.py	309	cond	_mean_of	first is None or all((v == first for v in values))	other
+282	ledger.py	314	def		_part_of	other
+283	ledger.py	322	def		_rows_of	learned state
+284	ledger.py	324	cond	_rows_of	(held := pending.get('price_steps'))	learned state,sign/price
+285	ledger.py	325	cond	_rows_of	reads	other
+286	ledger.py	327	cond	_rows_of	'grid_fee' in pending	other
+287	ledger.py	331	def		interval_parts	other
+288	ledger.py	348	cond	interval_parts	0.0 < x < total	other
+289	ledger.py	351	cond	interval_parts	x <= lo	other
+290	ledger.py	357	cond	interval_parts	len(parts) == 1	other
+291	ledger.py	362	def		interval_paid_price	sign/price
+292	ledger.py	368	cond	interval_paid_price	part.spot is None or part.fee is None	other
+293	ledger.py	630	cond	MonthlyLedger.observe_spot_and_settle_savings	'grid_fee' in pending	other
+294	ledger.py	644	cond	MonthlyLedger.observe_spot_and_settle_savings	first	other
+295	ledger.py	652	param	MonthlyLedger.add_savings_settlement	terms	other
+296	ledger.py	698	cond	MonthlyLedger.add_savings_settlement	terms.wood_free	other
+297	ledger.py	783	cond	MonthlyLedger.metered_energy	kwh < 1e-06	other
+298	ledger.py	860	def		book_priced	sign/price
+299	ledger.py	870	cond	book_priced	at[1]	other
+300	ledger.py	874	def		book_metered	learned state
+301	ledger.py	904	cond	book_metered	share	other
+302	ledger.py	905	cond	book_metered	part.fee is not None and part.fee != 0.0 and (bought > 0)	other
+303	ledger.py	907	cond	book_metered	share and part.spot is not None	other
+304	ledger.py	909	cond	book_metered	resistive_line	other
+305	ledger.py	911	cond	book_metered	share and part.spot is not None	other
+306	ledger.py	913	cond	book_metered	not np.isfinite(price)	sign/price
+307	ledger.py	1004	param	explain_metered	covered	other
+308	ledger.py	1047	cond	explain_metered	code == REASON_SOLAR_SURPLUS and covered is not None	other
+309	ledger.py	1049	cond	explain_metered	covered < 1.0	other
+310	ledger.py	1052	cond	explain_metered	kwh <= 0.0	other
+311	dhw_charges.py	95	def		beside_series	tank/dhw
+312	dhw_charges.py	99	cond	beside_series	not derate or space_demand is None	other
+313	dhw_charges.py	105	def		walk_beside	tank/dhw
+314	dhw_charges.py	107	cond	walk_beside	beside_kw is None	tank/dhw
+315	dhw_charges.py	113	const		_DHW_REFILL_WINDOW_HOURS	other
+316	dhw_charges.py	116	def		refill_premium	other
+317	dhw_charges.py	136	cond	refill_premium	local.any()	other
+318	dhw_charges.py	141	cond	refill_premium	np.any(premium > 1e-09)	other
+319	dhw_charges.py	161	cond	run_levels	p_min <= p_max	other
+320	dhw_charges.py	183	const		_COP_COLUMNS	other
+321	dhw_charges.py	186	def		_cop_column	other
+322	dhw_charges.py	190	cond	_cop_column	key not in columns	other
+323	dhw_charges.py	242	cond	_StoreProgram._rise	self.ctx.beside_kw is None	tank/dhw
+324	dhw_charges.py	254	cond	_StoreProgram._to_ceiling	self.ctx.beside_kw is None	tank/dhw
+325	dhw_charges.py	297	cond	_StoreProgram.plan	not k % 8	other
+326	draw_range.py	200	cond	_segment_row	utc_elapsed_seconds(p.at, first.at) >= SEGMENT_SETTLE_MIN * 60.0	other
+327	draw_range.py	257	cond	MapRows.take_pass	stopped or first is None or first.run_key() != rec.run_key() or (utc_elapsed_seconds(rec.at, first.at) >= SEGMENT_MAX_MIN * 60.0)	other
+328	draw_range.py	521	cond	DrawRange.learned_max_kw	ceiling_contradicted(self)	learned state
+329	draw_range.py	954	param	at_running_floor	cfg_min_kw	other
+330	draw_range.py	965	cond	at_running_floor	keyed	other
+331	draw_range.py	969	def		ceiling_contradicted	learned state
+332	draw_range.py	985	cond	ceiling_contradicted	d > bound	other
+333	draw_range.py	1415	cond	solve_band	samples < CEILING_MIN_SAMPLES	learned state
+334	draw_range.py	1417	cond	solve_band	ceiling_contradicted(draw)	learned state
+335	accuracy.py	106	field	AccuracySample	AccuracySample.interval_h	other
+336	accuracy.py	146	cond	AccuracySample.from_dict	length is not None and length > 0	other
+337	accuracy.py	249	cond	AccuracyTracker.replay	start is None	other
+338	accuracy.py	541	cond	AccuracyTracker.from_dict	when is None or when.tzinfo is None	other
+339	accuracy.py	596	param	measured_since	promise	other
+340	accuracy.py	619	cond	measured_since	s.interval_h is None	other
+341	accuracy.py	625	def		_measured_cost	learned state,sign/price
+342	accuracy.py	633	cond	_measured_cost	all((c is None for c in costs))	sign/price
+343	accuracy.py	636	cond	_measured_cost	c is None	other
+344	accuracy.py	637	cond	_measured_cost	s.actual_cost is not None	sign/price
+345	accuracy.py	638	cond	_measured_cost	any((h is None for _, h in priced))	sign/price
+346	accuracy.py	661	cond	_stored_promise	isinstance(raw_start, str)	other
+347	accuracy.py	667	cond	_stored_promise	start is None or start.tzinfo is None or (not (np.isfinite(step) and step > 0)) or (len(room) != len(cost)) or (len(room) < 2) or (not np.all(np.isfinite(room + cost)))	sign/price
+348	accuracy.py	833	const		PAIR_MAX_H	other
+349	accuracy.py	836	param	pairs_interval	longest_h	other
+350	pv.py	114	const		QuotedRow	other
+351	pv.py	117	def		surplus_at	sign/price
+352	pv.py	125	cond	surplus_at	held is None	learned state
+353	pv.py	126	cond	surplus_at	held is None or first is None or (not config.enabled)	mode/kind,learned state
+354	pv.py	130	cond	surplus_at	0 <= step < len(surplus)	sign/price
+355	pv.py	133	def		step_snapshot	other
+356	pv.py	142	def		covered_share	other
+357	pv.py	150	cond	covered_share	surplus_kw is None	sign/price
+358	pv.py	151	cond	covered_share	np.ndim(draw_kw) == 0	other
+359	pv.py	156	cond	covered_share	share.ndim == 0	other
+360	pv.py	160	def		paid_price	sign/price
+361	pv.py	174	cond	paid_price	surplus_kw is None	sign/price
+362	pv.py	175	cond	paid_price	not np.any(share)	other
+363	pv.py	177	cond	paid_price	export_price is not None	sign/price
+364	pv.py	180	cond	paid_price	paid.ndim == 0	other
