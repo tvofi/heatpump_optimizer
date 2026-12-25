@@ -121,3 +121,4 @@
 1798223956 CKPT selftest step ci-priority rc=0 snapshot 8f6e78b1d8f5
 1798223965 CKPT selftest step open-driver rc=0 snapshot 51c041c8aa30
 1798223989 CKPT selftest step seat-gen rc=0 snapshot c67b77d5f040
+1798223997 CKPT selftest step proof-watcher rc=0 snapshot 89b5794c3104
