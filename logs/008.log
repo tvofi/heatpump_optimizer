@@ -18,3 +18,12 @@
 -- Harder conditions
   ok   two zone: two days stay sound
   ok   no hot water: two days stay sound
+  ok   model 40% optimistic: two days stay sound
+  ok   model 20% pessimistic: two days stay sound
+  ok   mild and windy: two days stay sound
+  ok   shoulder season: two days stay sound
+  ok   flat prices: two days stay sound
+  ok   short horizon: two days stay sound
+  ok   a tighter-than-configured house is not overheated
+
+-- Self-learning in the loop
