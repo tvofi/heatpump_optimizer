@@ -4,3 +4,4 @@
 1798205852 DONE STOPPED: Replaced by rows8: published numbers are kept; end now.
 1798205856 CKPT STOP received from orchestrator: rows8 replaces this run; ending snapshot 9a7ec315aed7
 1798205983 DONE STOPPED by orchestrator (rows8 replaces); partial ref kept, status running, 28 runs; box tree killed
+1798205986 DONE finished
