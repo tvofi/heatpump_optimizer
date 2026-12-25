@@ -2,3 +2,4 @@
 1798170252 CKPT INIT: read brief, starting checkout snapshot ec5188bc07f0
 1798170504 CKPT checked out 56c57cc7, merged main 0e6d4a5b (merged-tree ed4a793e); next: venv-ci setup snapshot 905054213a47
 1798170543 CKPT venv-ci set-up and whole features_surface run started (detached) snapshot 6a1e3a980728
+1798170574 CKPT waiting on unshallow fetch snapshot 71cd27b4d5ab
