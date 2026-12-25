@@ -1,0 +1,839 @@
+== two 12 flat 50 old 64.44957020678952
+   solve, cap round False
+    off                          price 58.250 + 64135.3 bill 18.59 kWh 18.6 missed 8.02 over 0.00 cold 0.00
+    both                         price 58.250 + 64135.3 bill 18.59 kWh 18.6 missed 8.02 over 0.00 cold 0.00
+    both again serve             price 64.450 + 0.0 bill 25.99 kWh 26.0 missed 0.00 over 0.00 cold 0.00
+    ships price 64.450 + 0.0 bill 25.99 kWh 26.0 missed 0.00 over 0.00 cold 0.00 evaluations 98
+      + again                    price 58.250 + 64135.3 bill 18.59 kWh 18.6 missed 8.02 over 0.00 cold 0.00 evaluations 30
+      + from it                  price 64.450 + 0.0 bill 25.99 kWh 26.0 missed 0.00 over 0.00 cold 0.00 evaluations 16
+      + from it again            price 64.450 + 0.0 bill 25.99 kWh 26.0 missed 0.00 over 0.00 cold 0.00 evaluations 31
+      + from the old             price 64.450 + 0.0 bill 25.99 kWh 26.0 missed 0.00 over 0.00 cold 0.00 evaluations 15
+   solve, cap round True
+    both serve                   price 64.161 + 1819.7 bill 25.70 kWh 25.7 missed 0.34 over 0.00 cold 0.00
+    both again serve             price 63.845 + 4678.0 bill 25.42 kWh 25.4 missed 0.59 over 0.00 cold 0.00
+    ships price 64.161 + 1819.7 bill 25.70 kWh 25.7 missed 0.34 over 0.00 cold 0.00 evaluations 536
+      + again                    price 58.250 + 64135.3 bill 18.59 kWh 18.6 missed 8.02 over 0.00 cold 0.00 evaluations 69
+      + from it                  price 64.140 + 724.5 bill 25.73 kWh 25.7 missed 0.22 over 0.00 cold 0.00 evaluations 95
+      + from it again            price 63.845 + 4678.0 bill 25.42 kWh 25.4 missed 0.59 over 0.00 cold 0.00 evaluations 322
+      + from the old             price 64.161 + 1819.7 bill 25.70 kWh 25.7 missed 0.34 over 0.00 cold 0.00 evaluations 136
+two 12 flat 50 | own price 64.450 + 0.0
+== two 12 flat 55 old 62.48484429154548
+   solve, cap round False
+    off                          price 58.975 + 6875.5 bill 19.43 kWh 19.4 missed 0.86 over 0.00 cold 0.00
+    both                         price 58.975 + 6875.5 bill 19.43 kWh 19.4 missed 0.86 over 0.00 cold 0.00
+    both again serve             price 62.255 + 0.0 bill 23.72 kWh 23.7 missed 0.00 over 0.00 cold 0.00
+    ships price 62.255 + 0.0 bill 23.72 kWh 23.7 missed 0.00 over 0.00 cold 0.00 evaluations 123
+      + again                    price 58.975 + 6875.5 bill 19.43 kWh 19.4 missed 0.86 over 0.00 cold 0.00 evaluations 42
+      + from it                  price 62.295 + 0.0 bill 23.55 kWh 23.5 missed 0.00 over 0.00 cold 0.00 evaluations 55
+      + from it again            price 61.979 + 135.8 bill 23.18 kWh 23.2 missed 0.02 over 0.00 cold 0.00 evaluations 85
+      + from the old             price 62.343 + 0.0 bill 23.72 kWh 23.7 missed 0.00 over 0.00 cold 0.00 evaluations 59
+   solve, cap round True
+    both serve                   price 62.210 + 0.0 bill 22.94 kWh 22.9 missed 0.01 over 0.00 cold 0.00
+    ships price 62.210 + 0.0 bill 22.94 kWh 22.9 missed 0.01 over 0.00 cold 0.00 evaluations 319
+      + again                    price 58.975 + 6875.5 bill 19.43 kWh 19.4 missed 0.86 over 0.00 cold 0.00 evaluations 49
+      + from it                  price 61.975 + 0.0 bill 22.48 kWh 22.5 missed 0.01 over 0.00 cold 0.00 evaluations 178
+      + from it again            price 61.857 + 466.9 bill 22.35 kWh 22.4 missed 0.06 over 0.00 cold 0.00 evaluations 322
+      + from the old             price 62.210 + 0.0 bill 22.94 kWh 22.9 missed 0.01 over 0.00 cold 0.00 evaluations 191
+   solve, cap round True
+    both serve                   price 61.890 + 0.0 bill 22.76 kWh 22.8 missed 0.00 over 0.00 cold 0.00
+    ships price 61.890 + 0.0 bill 22.76 kWh 22.8 missed 0.00 over 0.00 cold 0.00 evaluations 452
+      + again                    price 58.975 + 6875.5 bill 19.43 kWh 19.4 missed 0.86 over 0.00 cold 0.00 evaluations 43
+      + from it                  price 61.890 + 0.0 bill 22.76 kWh 22.8 missed 0.00 over 0.00 cold 0.00 evaluations 84
+      + from it again            price 61.780 + 138.5 bill 22.62 kWh 22.6 missed 0.02 over 0.00 cold 0.00 evaluations 228
+      + from the old             price 62.208 + 0.0 bill 22.87 kWh 22.9 missed 0.00 over 0.00 cold 0.00 evaluations 155
+two 12 flat 55 | own price 61.890 + 0.0
+== two 12 night 50 old 69.84623240492265
+   solve, cap round False
+    off                          price 61.944 + 83375.8 bill 23.50 kWh 18.6 missed 8.02 over 0.00 cold 0.00
+    both                         price 61.944 + 83375.8 bill 23.50 kWh 18.6 missed 8.02 over 0.00 cold 0.00
+    both again serve             price 69.866 + 1418.6 bill 32.20 kWh 25.6 missed 0.14 over 0.00 cold 0.00
+    both again serve             price 69.861 + 1418.6 bill 32.20 kWh 25.6 missed 0.14 over 0.00 cold 0.00
+    ships price 69.861 + 1418.6 bill 32.20 kWh 25.6 missed 0.14 over 0.00 cold 0.00 evaluations 122
+      + again                    price 61.944 + 83375.8 bill 23.50 kWh 18.6 missed 8.02 over 0.00 cold 0.00 evaluations 29
+      + from it                  price 69.353 + 3616.4 bill 31.67 kWh 25.2 missed 0.46 over 0.00 cold 0.00 evaluations 100
+      + from it again            price 69.413 + 5552.5 bill 31.69 kWh 25.2 missed 0.68 over 0.00 cold 0.00 evaluations 176
+      + from the old             price 69.354 + 3621.1 bill 31.67 kWh 25.2 missed 0.46 over 0.00 cold 0.00 evaluations 92
+   solve, cap round True
+    both serve                   price 69.352 + 3616.4 bill 31.67 kWh 25.2 missed 0.46 over 0.00 cold 0.00
+    both again serve             price 67.782 + 12985.7 bill 29.43 kWh 23.6 missed 1.26 over 0.00 cold 0.00
+    ships price 69.352 + 3616.4 bill 31.67 kWh 25.2 missed 0.46 over 0.00 cold 0.00 evaluations 984
+      + again                    price 61.944 + 83375.8 bill 23.50 kWh 18.6 missed 8.02 over 0.00 cold 0.00 evaluations 54
+      + from it                  price 69.352 + 3616.4 bill 31.67 kWh 25.2 missed 0.46 over 0.00 cold 0.00 evaluations 253
+      + from it again            price 67.782 + 12985.7 bill 29.43 kWh 23.6 missed 1.26 over 0.00 cold 0.00 evaluations 532
+      + from the old             price 69.353 + 3621.1 bill 31.67 kWh 25.2 missed 0.46 over 0.00 cold 0.00 evaluations 328
+two 12 night 50 | own price 69.861 + 1418.6
+== two 12 night 55 old 68.82087935274872
+   solve, cap round False
+    off                          price 62.313 + 14426.1 bill 23.94 kWh 19.5 missed 1.39 over 0.00 cold 0.00
+    both                         price 62.313 + 14426.1 bill 23.94 kWh 19.5 missed 1.39 over 0.00 cold 0.00
+    both again serve             price 66.462 + 0.0 bill 28.54 kWh 23.3 missed 0.00 over 0.00 cold 0.00
+    ships price 66.462 + 0.0 bill 28.54 kWh 23.3 missed 0.00 over 0.00 cold 0.00 evaluations 107
+      + again                    price 62.313 + 14426.1 bill 23.94 kWh 19.5 missed 1.39 over 0.00 cold 0.00 evaluations 44
+      + from it                  price 67.066 + 0.0 bill 28.93 kWh 23.2 missed 0.01 over 0.00 cold 0.00 evaluations 90
+      + from it again            price 67.066 + 0.0 bill 28.93 kWh 23.2 missed 0.01 over 0.00 cold 0.00 evaluations 111
+      + from the old             price 66.431 + 0.0 bill 28.57 kWh 23.1 missed 0.01 over 0.00 cold 0.00 evaluations 64
+   solve, cap round True
+    both serve                   price 66.688 + 0.0 bill 28.80 kWh 23.3 missed 0.00 over 0.00 cold 0.00
+    ships price 66.688 + 0.0 bill 28.80 kWh 23.3 missed 0.00 over 0.00 cold 0.00 evaluations 281
+      + again                    price 62.313 + 14426.1 bill 23.94 kWh 19.5 missed 1.39 over 0.00 cold 0.00 evaluations 48
+      + from it                  price 66.688 + 0.0 bill 28.80 kWh 23.3 missed 0.00 over 0.00 cold 0.00 evaluations 76
+      + from it again            price 66.688 + 0.0 bill 28.80 kWh 23.3 missed 0.00 over 0.00 cold 0.00 evaluations 165
+      + from the old             price 66.340 + 0.0 bill 28.31 kWh 22.7 missed 0.00 over 0.00 cold 0.00 evaluations 153
+two 12 night 55 | own price 66.462 + 0.0
+== two 12 wave 50 old 58.09370051868018
+   solve, cap round False
+    off                          price 52.869 + 354144.0 bill 15.99 kWh 17.4 missed 31.62 over 0.00 cold 0.00
+    both                         price 52.869 + 354144.0 bill 15.99 kWh 17.4 missed 31.62 over 0.00 cold 0.00
+    both again serve             price 57.978 + 1036.8 bill 22.28 kWh 22.9 missed 0.13 over 0.00 cold 0.00
+    both again serve             price 57.945 + 1044.3 bill 22.24 kWh 22.9 missed 0.22 over 0.00 cold 0.00
+    ships price 57.978 + 1036.8 bill 22.28 kWh 22.9 missed 0.13 over 0.00 cold 0.00 evaluations 277
+      + again                    price 52.869 + 354144.0 bill 15.99 kWh 17.4 missed 31.62 over 0.00 cold 0.00 evaluations 145
+      + from it                  price 57.979 + 1036.8 bill 22.28 kWh 22.9 missed 0.13 over 0.00 cold 0.00 evaluations 19
+      + from it again            price 57.945 + 1044.3 bill 22.24 kWh 22.9 missed 0.22 over 0.00 cold 0.00 evaluations 65
+      + from the old             price 59.502 + 0.0 bill 23.73 kWh 24.8 missed 0.00 over 0.00 cold 0.00 evaluations 59
+   solve, cap round True
+    both serve                   price 57.958 + 1036.4 bill 22.25 kWh 22.9 missed 0.25 over 0.00 cold 0.00
+    both again serve             price 57.567 + 307.4 bill 21.39 kWh 21.4 missed 0.16 over 0.00 cold 0.00
+    ships price 57.567 + 307.4 bill 21.39 kWh 21.4 missed 0.16 over 0.00 cold 0.00 evaluations 638
+      + again                    price 52.869 + 354144.0 bill 15.99 kWh 17.4 missed 31.62 over 0.00 cold 0.00 evaluations 43
+      + from it                  price 58.470 + 147.6 bill 22.29 kWh 23.1 missed 0.02 over 0.00 cold 0.00 evaluations 155
+      + from it again            price 58.470 + 147.6 bill 22.29 kWh 23.1 missed 0.02 over 0.00 cold 0.00 evaluations 246
+      + from the old             price 58.057 + 0.0 bill 22.32 kWh 23.4 missed 0.07 over 0.00 cold 0.00 evaluations 169
+   solve, cap round True
+    both serve                   price 58.924 + 0.0 bill 22.75 kWh 23.5 missed 0.01 over 0.00 cold 0.00
+    ships price 58.924 + 0.0 bill 22.75 kWh 23.5 missed 0.01 over 0.00 cold 0.00 evaluations 767
+      + again                    price 52.869 + 354144.0 bill 15.99 kWh 17.4 missed 31.62 over 0.00 cold 0.00 evaluations 43
+      + from it                  price 58.924 + 0.0 bill 22.75 kWh 23.5 missed 0.01 over 0.00 cold 0.00 evaluations 163
+      + from it again            price 58.924 + 0.0 bill 22.75 kWh 23.5 missed 0.01 over 0.00 cold 0.00 evaluations 378
+      + from the old             price 58.498 + 0.0 bill 22.32 kWh 23.1 missed 0.00 over 0.00 cold 0.00 evaluations 180
+   solve, cap round True
+    both serve                   price 58.922 + 0.0 bill 22.75 kWh 23.5 missed 0.01 over 0.00 cold 0.00
+    ships price 58.922 + 0.0 bill 22.75 kWh 23.5 missed 0.01 over 0.00 cold 0.00 evaluations 871
+      + again                    price 52.869 + 354144.0 bill 15.99 kWh 17.4 missed 31.62 over 0.00 cold 0.00 evaluations 38
+      + from it                  price 58.922 + 0.0 bill 22.75 kWh 23.5 missed 0.01 over 0.00 cold 0.00 evaluations 104
+      + from it again            price 58.922 + 0.0 bill 22.75 kWh 23.5 missed 0.01 over 0.00 cold 0.00 evaluations 324
+      + from the old             price 59.098 + 551.6 bill 23.40 kWh 24.7 missed 0.13 over 0.00 cold 0.00 evaluations 207
+two 12 wave 50 | own price 58.922 + 0.0
+== two 12 wave 55 old 59.933542010511665
+   solve, cap round False
+    off                          price 54.055 + 20683.5 bill 17.85 kWh 21.1 missed 1.87 over 0.00 cold 0.00
+    both                         price 54.055 + 20683.5 bill 17.85 kWh 21.1 missed 1.87 over 0.00 cold 0.00
+    both again serve             price 58.934 + 0.0 bill 23.59 kWh 25.1 missed 0.00 over 0.00 cold 0.00
+    ships price 58.934 + 0.0 bill 23.59 kWh 25.1 missed 0.00 over 0.00 cold 0.00 evaluations 162
+      + again                    price 54.050 + 20158.6 bill 17.86 kWh 21.2 missed 1.82 over 0.00 cold 0.00 evaluations 112
+      + from it                  price 58.890 + 0.0 bill 23.53 kWh 25.1 missed 0.01 over 0.00 cold 0.00 evaluations 58
+      + from it again            price 59.220 + 573.4 bill 23.84 kWh 25.1 missed 0.05 over 0.00 cold 0.00 evaluations 131
+      + from the old             price 59.752 + 0.0 bill 23.65 kWh 23.5 missed 0.00 over 0.00 cold 0.00 evaluations 12
+   solve, cap round True
+    both serve                   price 58.718 + 0.0 bill 22.60 kWh 23.0 missed 0.01 over 0.00 cold 0.00
+    ships price 58.718 + 0.0 bill 22.60 kWh 23.0 missed 0.01 over 0.00 cold 0.00 evaluations 306
+      + again                    price 54.050 + 20158.6 bill 17.86 kWh 21.2 missed 1.82 over 0.00 cold 0.00 evaluations 87
+      + from it                  price 58.718 + 0.0 bill 22.60 kWh 23.0 missed 0.01 over 0.00 cold 0.00 evaluations 106
+      + from it again            price 59.024 + 571.9 bill 22.89 kWh 23.0 missed 0.05 over 0.00 cold 0.00 evaluations 350
+      + from the old             price 59.752 + 0.0 bill 23.65 kWh 23.5 missed 0.00 over 0.00 cold 0.00 evaluations 97
+two 12 wave 55 | own price 58.718 + 0.0
+== two 7 flat 50 old 72.47097211598235
+   solve, cap round False
+    off                          price 66.503 + 236027.6 bill 24.52 kWh 24.5 missed 29.50 over 0.00 cold 0.00
+    both                         price 66.503 + 236027.6 bill 24.52 kWh 24.5 missed 29.50 over 0.00 cold 0.00
+    both again serve             price 72.491 + 0.0 bill 33.90 kWh 33.9 missed 0.08 over 0.00 cold 0.00
+    ships price 72.491 + 0.0 bill 33.90 kWh 33.9 missed 0.08 over 0.00 cold 0.00 evaluations 135
+      + again                    price 66.503 + 236027.6 bill 24.52 kWh 24.5 missed 29.50 over 0.00 cold 0.00 evaluations 37
+      + from it                  price 72.527 + 0.0 bill 33.93 kWh 33.9 missed 0.13 over 0.00 cold 0.00 evaluations 17
+      + from it again            price 72.527 + 0.0 bill 33.93 kWh 33.9 missed 0.13 over 0.00 cold 0.00 evaluations 29
+      + from the old             price 72.514 + 0.0 bill 33.92 kWh 33.9 missed 0.03 over 0.00 cold 0.00 evaluations 16
+   solve, cap round True
+    both serve                   price 75.809 + 0.0 bill 37.21 kWh 37.2 missed 0.02 over 0.00 cold 0.00
+    ships price 75.809 + 0.0 bill 37.21 kWh 37.2 missed 0.02 over 0.00 cold 0.00 evaluations 419
+      + again                    price 66.503 + 236027.6 bill 24.52 kWh 24.5 missed 29.50 over 0.00 cold 0.00 evaluations 67
+      + from it                  price 74.823 + 8488.7 bill 34.36 kWh 34.4 missed 1.06 over 0.00 cold 0.00 evaluations 90
+      + from it again            price 74.823 + 8488.7 bill 34.36 kWh 34.4 missed 1.06 over 0.00 cold 0.00 evaluations 259
+      + from the old             price 75.705 + 0.0 bill 37.11 kWh 37.1 missed 0.03 over 0.00 cold 0.00 evaluations 143
+two 7 flat 50 | own price 72.491 + 0.0
+== two 7 flat 55 old 74.04049665856394
+   solve, cap round False
+    off                          price 69.259 + 28325.5 bill 28.76 kWh 28.8 missed 3.54 over 0.00 cold 0.00
+    both                         price 69.259 + 28325.5 bill 28.76 kWh 28.8 missed 3.54 over 0.00 cold 0.00
+    both again serve             price 73.954 + 0.0 bill 36.08 kWh 36.1 missed 0.00 over 0.00 cold 0.00
+    ships price 73.954 + 0.0 bill 36.08 kWh 36.1 missed 0.00 over 0.00 cold 0.00 evaluations 138
+      + again                    price 69.259 + 28325.5 bill 28.76 kWh 28.8 missed 3.54 over 0.00 cold 0.00 evaluations 32
+      + from it                  price 73.877 + 0.0 bill 35.93 kWh 35.9 missed 0.00 over 0.00 cold 0.00 evaluations 21
+      + from it again            price 75.119 + 651.0 bill 36.35 kWh 36.3 missed 0.09 over 0.00 cold 0.00 evaluations 146
+      + from the old             price 73.942 + 0.0 bill 36.07 kWh 36.1 missed 0.01 over 0.00 cold 0.00 evaluations 21
+   solve, cap round True
+    both serve                   price 73.653 + 0.0 bill 33.88 kWh 33.9 missed 0.00 over 0.00 cold 0.00
+    ships price 73.653 + 0.0 bill 33.88 kWh 33.9 missed 0.00 over 0.00 cold 0.00 evaluations 230
+      + again                    price 69.259 + 28325.5 bill 28.76 kWh 28.8 missed 3.54 over 0.00 cold 0.00 evaluations 57
+      + from it                  price 73.653 + 0.0 bill 33.88 kWh 33.9 missed 0.00 over 0.00 cold 0.00 evaluations 74
+      + from it again            price 73.597 + 0.0 bill 33.80 kWh 33.8 missed 0.00 over 0.00 cold 0.00 evaluations 306
+      + from the old             price 73.604 + 0.0 bill 33.79 kWh 33.8 missed 0.00 over 0.00 cold 0.00 evaluations 112
+two 7 flat 55 | own price 73.653 + 0.0
+== two 7 night 50 old 81.23314812329104
+   solve, cap round False
+    off                          price 70.292 + 306835.9 bill 30.15 kWh 24.5 missed 29.50 over 0.00 cold 0.00
+    both                         price 70.292 + 306835.9 bill 30.15 kWh 24.5 missed 29.50 over 0.00 cold 0.00
+    both again serve             price 81.233 + 0.0 bill 43.77 kWh 34.0 missed 0.05 over 0.00 cold 0.00
+    ships price 81.233 + 0.0 bill 43.77 kWh 34.0 missed 0.05 over 0.00 cold 0.00 evaluations 99
+      + again                    price 70.292 + 306835.9 bill 30.15 kWh 24.5 missed 29.50 over 0.00 cold 0.00 evaluations 33
+      + from it                  price 81.245 + 0.0 bill 43.78 kWh 34.1 missed 0.06 over 0.00 cold 0.00 evaluations 16
+      + from it again            price 81.224 + 0.0 bill 43.75 kWh 34.0 missed 0.16 over 0.00 cold 0.00 evaluations 67
+      + from the old             price 81.245 + 0.0 bill 43.78 kWh 34.1 missed 0.06 over 0.00 cold 0.00 evaluations 16
+   solve, cap round True
+    both serve                   price 82.966 + 501.4 bill 44.02 kWh 35.1 missed 0.06 over 0.00 cold 0.00
+    both again serve             price 82.936 + 501.4 bill 43.99 kWh 35.0 missed 0.06 over 0.00 cold 0.00
+    ships price 82.936 + 501.4 bill 43.99 kWh 35.0 missed 0.06 over 0.00 cold 0.00 evaluations 501
+      + again                    price 70.292 + 306835.9 bill 30.15 kWh 24.5 missed 29.50 over 0.00 cold 0.00 evaluations 51
+      + from it                  price 82.936 + 501.4 bill 43.99 kWh 35.0 missed 0.06 over 0.00 cold 0.00 evaluations 103
+      + from it again            price 82.936 + 501.4 bill 43.99 kWh 35.0 missed 0.06 over 0.00 cold 0.00 evaluations 220
+      + from the old             price 82.965 + 508.5 bill 44.02 kWh 35.1 missed 0.06 over 0.00 cold 0.00 evaluations 206
+two 7 night 50 | own price 81.233 + 0.0
+== two 7 night 55 old 84.01116309955871
+   solve, cap round False
+    off                          price 74.763 + 34047.7 bill 35.77 kWh 28.8 missed 3.27 over 0.00 cold 0.00
+    both                         price 74.763 + 34047.7 bill 35.77 kWh 28.8 missed 3.27 over 0.00 cold 0.00
+    both again serve             price 81.324 + 0.0 bill 43.24 kWh 33.9 missed 0.01 over 0.00 cold 0.00
+    ships price 81.324 + 0.0 bill 43.24 kWh 33.9 missed 0.01 over 0.00 cold 0.00 evaluations 125
+      + again                    price 74.763 + 34047.7 bill 35.77 kWh 28.8 missed 3.27 over 0.00 cold 0.00 evaluations 43
+      + from it                  price 82.412 + 0.0 bill 44.73 kWh 35.0 missed 0.00 over 0.00 cold 0.00 evaluations 21
+      + from it again            price 81.831 + 410.2 bill 44.06 kWh 34.5 missed 0.04 over 0.00 cold 0.00 evaluations 74
+      + from the old             price 82.924 + 1053.3 bill 45.33 kWh 35.6 missed 0.10 over 0.00 cold 0.00 evaluations 53
+   solve, cap round True
+    both serve                   price 79.942 + 0.0 bill 41.14 kWh 32.6 missed 0.00 over 0.00 cold 0.00
+    ships price 79.942 + 0.0 bill 41.14 kWh 32.6 missed 0.00 over 0.00 cold 0.00 evaluations 241
+      + again                    price 74.763 + 34047.7 bill 35.77 kWh 28.8 missed 3.27 over 0.00 cold 0.00 evaluations 46
+      + from it                  price 80.036 + 0.0 bill 41.23 kWh 32.7 missed 0.01 over 0.00 cold 0.00 evaluations 95
+      + from it again            price 79.840 + 1960.0 bill 41.00 kWh 32.6 missed 0.20 over 0.00 cold 0.00 evaluations 213
+      + from the old             price 79.942 + 0.0 bill 41.14 kWh 32.6 missed 0.00 over 0.00 cold 0.00 evaluations 148
+   solve, cap round True
+    both serve                   price 80.036 + 0.0 bill 41.23 kWh 32.7 missed 0.01 over 0.00 cold 0.00
+    ships price 80.036 + 0.0 bill 41.23 kWh 32.7 missed 0.01 over 0.00 cold 0.00 evaluations 331
+      + again                    price 74.763 + 34047.7 bill 35.77 kWh 28.8 missed 3.27 over 0.00 cold 0.00 evaluations 45
+      + from it                  price 79.998 + 0.0 bill 41.19 kWh 32.7 missed 0.00 over 0.00 cold 0.00 evaluations 90
+      + from it again            price 79.807 + 1806.2 bill 40.97 kWh 32.5 missed 0.18 over 0.00 cold 0.00 evaluations 218
+      + from the old             price 80.061 + 0.0 bill 41.24 kWh 32.7 missed 0.00 over 0.00 cold 0.00 evaluations 143
+two 7 night 55 | own price 79.942 + 0.0
+== two 7 wave 50 old 66.74945283427272
+   solve, cap round False
+    off                          price 55.606 + 1263686.1 bill 18.29 kWh 20.8 missed 112.83 over 0.00 cold 0.00
+    both                         price 56.082 + 1191316.5 bill 18.61 kWh 21.2 missed 106.37 over 0.00 cold 0.00
+    both again serve             price 67.369 + 0.0 bill 31.96 kWh 33.4 missed 0.00 over 0.00 cold 0.00
+    ships price 67.369 + 0.0 bill 31.96 kWh 33.4 missed 0.00 over 0.00 cold 0.00 evaluations 264
+      + again                    price 56.082 + 1191244.8 bill 18.61 kWh 21.2 missed 106.36 over 0.00 cold 0.00 evaluations 192
+      + from it                  price 67.368 + 0.0 bill 31.96 kWh 33.4 missed 0.05 over 0.00 cold 0.00 evaluations 53
+      + from it again            price 67.692 + 1325.5 bill 32.28 kWh 33.6 missed 0.24 over 0.00 cold 0.00 evaluations 135
+      + from the old             price 66.969 + 0.0 bill 30.76 kWh 31.5 missed 0.03 over 0.00 cold 0.00 evaluations 71
+   solve, cap round True
+    both serve                   price 68.145 + 0.0 bill 32.73 kWh 34.3 missed 0.08 over 0.00 cold 0.00
+    ships price 68.145 + 0.0 bill 32.73 kWh 34.3 missed 0.08 over 0.00 cold 0.00 evaluations 489
+      + again                    price 56.082 + 1191244.8 bill 18.61 kWh 21.2 missed 106.36 over 0.00 cold 0.00 evaluations 140
+      + from it                  price 68.144 + 0.0 bill 32.73 kWh 34.3 missed 0.08 over 0.00 cold 0.00 evaluations 236
+      + from it again            price 69.143 + 0.0 bill 32.93 kWh 33.0 missed 0.02 over 0.00 cold 0.00 evaluations 466
+      + from the old             price 69.866 + 0.0 bill 33.65 kWh 34.1 missed 0.01 over 0.00 cold 0.00 evaluations 193
+two 7 wave 50 | own price 67.369 + 0.0
+== two 7 wave 55 old 71.01350139670559
+   solve, cap round False
+    off                          price 63.978 + 33463.7 bill 27.68 kWh 30.9 missed 2.99 over 0.00 cold 0.00
+    both                         price 63.945 + 34036.2 bill 27.65 kWh 30.7 missed 3.04 over 0.00 cold 0.00
+    both again serve             price 71.387 + 0.0 bill 36.41 kWh 37.5 missed 0.00 over 0.00 cold 0.00
+    ships price 71.387 + 0.0 bill 36.41 kWh 37.5 missed 0.00 over 0.00 cold 0.00 evaluations 276
+      + again                    price 63.973 + 37334.5 bill 27.61 kWh 30.5 missed 3.34 over 0.00 cold 0.00 evaluations 199
+      + from it                  price 71.365 + 0.0 bill 36.39 kWh 37.5 missed 0.00 over 0.00 cold 0.00 evaluations 56
+      + from it again            price 72.420 + 0.0 bill 37.41 kWh 37.9 missed 0.00 over 0.00 cold 0.00 evaluations 100
+      + from the old             price 70.867 + 0.0 bill 34.69 kWh 34.1 missed 0.00 over 0.00 cold 0.00 evaluations 21
+   solve, cap round True
+    both serve                   price 71.031 + 0.0 bill 34.82 kWh 34.1 missed 0.00 over 0.00 cold 0.00
+    ships price 71.031 + 0.0 bill 34.82 kWh 34.1 missed 0.00 over 0.00 cold 0.00 evaluations 397
+      + again                    price 63.973 + 37334.0 bill 27.61 kWh 30.5 missed 3.34 over 0.00 cold 0.00 evaluations 193
+      + from it                  price 71.031 + 0.0 bill 34.82 kWh 34.1 missed 0.00 over 0.00 cold 0.00 evaluations 100
+      + from it again            price 71.052 + 0.0 bill 36.00 kWh 37.2 missed 0.00 over 0.00 cold 0.00 evaluations 294
+      + from the old             price 70.867 + 0.0 bill 34.69 kWh 34.1 missed 0.00 over 0.00 cold 0.00 evaluations 100
+two 7 wave 55 | own price 71.031 + 0.0
+== two 2 flat 50 old 81.72330083025248
+   solve, cap round False
+    off                          price 72.157 + 569464.0 bill 29.44 kWh 29.4 missed 71.18 over 0.00 cold 0.00
+    both                         price 74.632 + 579486.5 bill 30.41 kWh 30.4 missed 72.44 over 0.00 cold 0.00
+    both again serve             price 83.155 + 0.0 bill 44.49 kWh 44.5 missed 0.06 over 0.00 cold 0.00
+    ships price 83.155 + 0.0 bill 44.49 kWh 44.5 missed 0.06 over 0.00 cold 0.00 evaluations 260
+      + again                    price 74.597 + 571989.0 bill 30.46 kWh 30.5 missed 71.50 over 0.00 cold 0.00 evaluations 218
+      + from it                  price 86.036 + 751.7 bill 47.33 kWh 47.3 missed 0.10 over 0.00 cold 0.00 evaluations 66
+      + from it again            price 86.036 + 751.7 bill 47.33 kWh 47.3 missed 0.10 over 0.00 cold 0.00 evaluations 87
+      + from the old             price 84.046 + 414.7 bill 45.47 kWh 45.5 missed 0.05 over 0.00 cold 0.00 evaluations 60
+   solve, cap round True
+    both serve                   price 86.421 + 770.6 bill 45.39 kWh 45.4 missed 0.10 over 0.00 cold 0.00
+    both again serve             price 86.447 + 770.6 bill 45.42 kWh 45.4 missed 0.10 over 0.00 cold 0.00
+    ships price 86.421 + 770.6 bill 45.39 kWh 45.4 missed 0.10 over 0.00 cold 0.00 evaluations 596
+      + again                    price 74.516 + 573024.1 bill 30.45 kWh 30.4 missed 71.63 over 0.00 cold 0.00 evaluations 241
+      + from it                  price 86.447 + 770.6 bill 45.42 kWh 45.4 missed 0.10 over 0.00 cold 0.00 evaluations 97
+      + from it again            price 86.447 + 770.6 bill 45.42 kWh 45.4 missed 0.10 over 0.00 cold 0.00 evaluations 195
+      + from the old             price 86.097 + 2027.8 bill 45.07 kWh 45.1 missed 0.26 over 0.00 cold 0.00 evaluations 181
+   solve, cap round False
+    off                          price 72.157 + 569464.0 bill 29.44 kWh 29.4 missed 71.18 over 0.00 cold 0.00
+    both                         price 74.604 + 577816.1 bill 30.44 kWh 30.4 missed 72.23 over 0.00 cold 0.00
+    both again serve             price 84.610 + 699.1 bill 46.20 kWh 46.2 missed 0.22 over 0.00 cold 0.00
+    both again serve             price 84.637 + 704.9 bill 46.22 kWh 46.2 missed 0.22 over 0.00 cold 0.00
+    ships price 84.610 + 699.1 bill 46.20 kWh 46.2 missed 0.22 over 0.00 cold 0.00 evaluations 895
+      + again                    price 74.516 + 573024.1 bill 30.45 kWh 30.4 missed 71.63 over 0.00 cold 0.00 evaluations 191
+      + from it                  price 84.637 + 704.9 bill 46.22 kWh 46.2 missed 0.22 over 0.00 cold 0.00 evaluations 21
+      + from it again            price 84.637 + 704.9 bill 46.22 kWh 46.2 missed 0.22 over 0.00 cold 0.00 evaluations 42
+      + from the old             price 86.478 + 2027.8 bill 47.89 kWh 47.9 missed 0.26 over 0.00 cold 0.00 evaluations 84
+two 2 flat 50 | own price 83.155 + 0.0
+== two 2 flat 55 old 84.97309365987974
+   solve, cap round False
+    off                          price 80.610 + 32104.8 bill 39.54 kWh 39.5 missed 4.01 over 0.00 cold 0.00
+    both                         price 80.619 + 47648.0 bill 39.47 kWh 39.5 missed 5.96 over 0.00 cold 0.00
+    both again serve             price 85.886 + 0.0 bill 48.21 kWh 48.2 missed 0.00 over 0.00 cold 0.00
+    ships price 85.886 + 0.0 bill 48.21 kWh 48.2 missed 0.00 over 0.00 cold 0.00 evaluations 332
+      + again                    price 80.175 + 90165.8 bill 38.83 kWh 38.8 missed 11.27 over 0.00 cold 0.00 evaluations 260
+      + from it                  price 86.574 + 0.0 bill 48.19 kWh 48.2 missed 0.00 over 0.00 cold 0.00 evaluations 56
+      + from it again            price 86.305 + 1408.2 bill 47.78 kWh 47.8 missed 0.18 over 0.00 cold 0.00 evaluations 89
+      + from the old             price 85.280 + 0.0 bill 47.81 kWh 47.8 missed 0.00 over 0.00 cold 0.00 evaluations 58
+   solve, cap round True
+    both serve                   price 83.972 + 0.0 bill 43.28 kWh 43.3 missed 0.00 over 0.00 cold 0.00
+    ships price 83.972 + 0.0 bill 43.28 kWh 43.3 missed 0.00 over 0.00 cold 0.00 evaluations 496
+      + again                    price 80.198 + 89525.0 bill 38.85 kWh 38.9 missed 11.19 over 0.00 cold 0.00 evaluations 387
+      + from it                  price 84.034 + 1006.3 bill 43.51 kWh 43.5 missed 0.13 over 0.00 cold 0.00 evaluations 184
+      + from it again            price 84.034 + 1006.3 bill 43.51 kWh 43.5 missed 0.13 over 0.00 cold 0.00 evaluations 295
+      + from the old             price 84.213 + 0.0 bill 43.66 kWh 43.7 missed 0.00 over 0.00 cold 0.00 evaluations 199
+   solve, cap round True
+    both serve                   price 83.962 + 1014.9 bill 43.41 kWh 43.4 missed 0.13 over 0.00 cold 0.00
+    both again serve             price 83.962 + 1014.9 bill 43.41 kWh 43.4 missed 0.13 over 0.00 cold 0.00
+    ships price 83.962 + 1014.9 bill 43.41 kWh 43.4 missed 0.13 over 0.00 cold 0.00 evaluations 822
+      + again                    price 80.180 + 86524.1 bill 38.85 kWh 38.9 missed 10.82 over 0.00 cold 0.00 evaluations 389
+      + from it                  price 83.962 + 1014.9 bill 43.41 kWh 43.4 missed 0.13 over 0.00 cold 0.00 evaluations 97
+      + from it again            price 83.962 + 1014.9 bill 43.41 kWh 43.4 missed 0.13 over 0.00 cold 0.00 evaluations 194
+      + from the old             price 84.316 + 0.0 bill 43.77 kWh 43.8 missed 0.00 over 0.00 cold 0.00 evaluations 183
+   solve, cap round False
+    off                          price 80.610 + 32104.8 bill 39.54 kWh 39.5 missed 4.01 over 0.00 cold 0.00
+    both                         price 80.625 + 47640.1 bill 39.47 kWh 39.5 missed 5.96 over 0.00 cold 0.00
+    both again serve             price 86.514 + 0.0 bill 49.20 kWh 49.2 missed 0.00 over 0.00 cold 0.00
+    ships price 86.514 + 0.0 bill 49.20 kWh 49.2 missed 0.00 over 0.00 cold 0.00 evaluations 1197
+      + again                    price 80.199 + 89171.0 bill 38.86 kWh 38.9 missed 11.15 over 0.00 cold 0.00 evaluations 321
+      + from it                  price 85.978 + 225.6 bill 47.67 kWh 47.7 missed 0.03 over 0.00 cold 0.00 evaluations 96
+      + from it again            price 85.567 + 1657.1 bill 47.21 kWh 47.2 missed 0.21 over 0.00 cold 0.00 evaluations 134
+      + from the old             price 84.696 + 0.0 bill 46.70 kWh 46.7 missed 0.00 over 0.00 cold 0.00 evaluations 86
+two 2 flat 55 | own price 83.972 + 0.0
+== two 2 night 50 old 95.10449331038372
+   solve, cap round False
+    off                          price 74.938 + 740303.2 bill 34.67 kWh 29.4 missed 71.18 over 0.00 cold 0.00
+    both                         price 83.941 + 209087.3 bill 43.76 kWh 35.3 missed 20.12 over 0.00 cold 0.00
+    both again serve             price 100.460 + 0.0 bill 63.13 kWh 49.3 missed 0.02 over 0.00 cold 0.00
+    ships price 100.460 + 0.0 bill 63.13 kWh 49.3 missed 0.02 over 0.00 cold 0.00 evaluations 461
+      + again                    price 83.926 + 210811.2 bill 43.75 kWh 35.3 missed 20.29 over 0.00 cold 0.00 evaluations 389
+      + from it                  price 100.460 + 0.0 bill 63.13 kWh 49.3 missed 0.02 over 0.00 cold 0.00 evaluations 15
+      + from it again            price 100.460 + 0.0 bill 63.13 kWh 49.3 missed 0.02 over 0.00 cold 0.00 evaluations 30
+      + from the old             price 96.608 + 2160.7 bill 57.30 kWh 45.5 missed 0.23 over 0.00 cold 0.00 evaluations 58
+   solve, cap round True
+    both serve                   price 97.836 + 0.0 bill 58.54 kWh 46.4 missed 0.04 over 0.00 cold 0.00
+    ships price 97.836 + 0.0 bill 58.54 kWh 46.4 missed 0.04 over 0.00 cold 0.00 evaluations 592
+      + again                    price 82.129 + 299943.2 bill 41.84 kWh 33.7 missed 28.84 over 0.00 cold 0.00 evaluations 254
+      + from it                  price 97.836 + 0.0 bill 58.54 kWh 46.4 missed 0.04 over 0.00 cold 0.00 evaluations 102
+      + from it again            price 97.836 + 0.0 bill 58.54 kWh 46.4 missed 0.04 over 0.00 cold 0.00 evaluations 204
+      + from the old             price 96.326 + 4006.2 bill 57.02 kWh 45.3 missed 0.47 over 0.00 cold 0.00 evaluations 166
+two 2 night 50 | own price 97.836 + 0.0
+== two 2 night 55 old 97.67113516554375
+   solve, cap round False
+    off                          price 88.703 + 29483.1 bill 49.43 kWh 39.6 missed 2.86 over 0.00 cold 0.00
+    both                         price 89.159 + 27651.5 bill 49.83 kWh 40.0 missed 2.66 over 0.00 cold 0.00
+    both again serve             price 95.985 + 0.0 bill 58.01 kWh 45.5 missed 0.00 over 0.00 cold 0.00
+    ships price 95.985 + 0.0 bill 58.01 kWh 45.5 missed 0.00 over 0.00 cold 0.00 evaluations 630
+      + again                    price 88.932 + 36294.2 bill 49.60 kWh 39.7 missed 3.49 over 0.00 cold 0.00 evaluations 573
+      + from it                  price 97.916 + 1707.2 bill 60.48 kWh 47.6 missed 0.17 over 0.00 cold 0.00 evaluations 21
+      + from it again            price 97.916 + 1707.2 bill 60.48 kWh 47.6 missed 0.17 over 0.00 cold 0.00 evaluations 42
+      + from the old             price 97.041 + 1281.4 bill 59.30 kWh 46.2 missed 0.13 over 0.00 cold 0.00 evaluations 36
+   solve, cap round True
+    both serve                   price 96.153 + 1707.2 bill 57.39 kWh 45.7 missed 0.17 over 0.00 cold 0.00
+    both again serve             price 96.153 + 1707.2 bill 57.39 kWh 45.7 missed 0.17 over 0.00 cold 0.00
+    ships price 96.153 + 1707.2 bill 57.39 kWh 45.7 missed 0.17 over 0.00 cold 0.00 evaluations 930
+      + again                    price 88.715 + 46673.4 bill 49.41 kWh 39.5 missed 4.49 over 0.00 cold 0.00 evaluations 351
+      + from it                  price 96.153 + 1707.2 bill 57.39 kWh 45.7 missed 0.17 over 0.00 cold 0.00 evaluations 93
+      + from it again            price 96.153 + 1707.2 bill 57.39 kWh 45.7 missed 0.17 over 0.00 cold 0.00 evaluations 186
+      + from the old             price 95.490 + 662.6 bill 56.30 kWh 44.3 missed 0.06 over 0.00 cold 0.00 evaluations 114
+   solve, cap round False
+    off                          price 88.703 + 29483.1 bill 49.43 kWh 39.6 missed 2.86 over 0.00 cold 0.00
+    both                         price 88.826 + 25600.5 bill 49.52 kWh 39.6 missed 2.46 over 0.00 cold 0.00
+    both again serve             price 98.432 + 0.0 bill 60.98 kWh 47.3 missed 0.01 over 0.00 cold 0.00
+    ships price 98.432 + 0.0 bill 60.98 kWh 47.3 missed 0.01 over 0.00 cold 0.00 evaluations 1283
+      + again                    price 88.715 + 46673.4 bill 49.41 kWh 39.5 missed 4.49 over 0.00 cold 0.00 evaluations 304
+      + from it                  price 98.334 + 0.0 bill 60.80 kWh 47.4 missed 0.01 over 0.00 cold 0.00 evaluations 35
+      + from it again            price 98.334 + 0.0 bill 60.80 kWh 47.4 missed 0.01 over 0.00 cold 0.00 evaluations 56
+      + from the old             price 97.588 + 662.6 bill 59.99 kWh 46.6 missed 0.06 over 0.00 cold 0.00 evaluations 21
+two 2 night 55 | own price 95.985 + 0.0
+== two 2 wave 50 old 78.93586332832369
+   solve, cap round False
+    off                          price 55.151 + 1620803.8 bill 23.03 kWh 24.7 missed 144.71 over 0.00 cold 0.00
+    both                         price 66.022 + 1047660.2 bill 28.90 kWh 34.0 missed 93.54 over 0.00 cold 0.00
+    both again serve             price 78.531 + 0.0 bill 43.55 kWh 44.9 missed 0.01 over 0.00 cold 0.00
+    ships price 78.531 + 0.0 bill 43.55 kWh 44.9 missed 0.01 over 0.00 cold 0.00 evaluations 364
+      + again                    price 66.022 + 1047631.6 bill 28.90 kWh 34.0 missed 93.54 over 0.00 cold 0.00 evaluations 290
+      + from it                  price 78.531 + 0.0 bill 43.55 kWh 44.9 missed 0.02 over 0.00 cold 0.00 evaluations 16
+      + from it again            price 78.571 + 0.0 bill 43.59 kWh 44.9 missed 0.02 over 0.00 cold 0.00 evaluations 52
+      + from the old             price 80.192 + 0.0 bill 45.20 kWh 46.8 missed 0.00 over 0.00 cold 0.00 evaluations 98
+   solve, cap round True
+    both serve                   price 79.262 + 0.0 bill 43.14 kWh 43.8 missed 0.02 over 0.00 cold 0.00
+    ships price 79.262 + 0.0 bill 43.14 kWh 43.8 missed 0.02 over 0.00 cold 0.00 evaluations 517
+      + again                    price 63.381 + 1401605.5 bill 26.35 kWh 30.7 missed 125.14 over 0.00 cold 0.00 evaluations 279
+      + from it                  price 79.262 + 0.0 bill 43.14 kWh 43.8 missed 0.02 over 0.00 cold 0.00 evaluations 112
+      + from it again            price 79.262 + 0.0 bill 43.14 kWh 43.8 missed 0.02 over 0.00 cold 0.00 evaluations 251
+      + from the old             price 81.253 + 0.0 bill 45.13 kWh 45.0 missed 0.01 over 0.00 cold 0.00 evaluations 190
+two 2 wave 50 | own price 78.531 + 0.0
+== two 2 wave 55 old 81.55378485698091
+   solve, cap round False
+    off                          price 71.868 + 229369.6 bill 35.63 kWh 40.6 missed 20.48 over 0.00 cold 0.00
+    both                         price 73.711 + 97424.1 bill 37.56 kWh 41.7 missed 8.70 over 0.00 cold 0.00
+    both again serve             price 83.028 + 0.0 bill 48.52 kWh 49.5 missed 0.00 over 0.00 cold 0.00
+    ships price 83.028 + 0.0 bill 48.52 kWh 49.5 missed 0.00 over 0.00 cold 0.00 evaluations 443
+      + again                    price 73.690 + 106620.1 bill 37.51 kWh 41.4 missed 9.52 over 0.00 cold 0.00 evaluations 385
+      + from it                  price 82.870 + 0.0 bill 48.34 kWh 49.4 missed 0.00 over 0.00 cold 0.00 evaluations 60
+      + from it again            price 83.209 + 0.0 bill 48.66 kWh 49.5 missed 0.00 over 0.00 cold 0.00 evaluations 123
+      + from the old             price 81.262 + 0.0 bill 45.16 kWh 44.7 missed 0.00 over 0.00 cold 0.00 evaluations 41
+   solve, cap round True
+    both serve                   price 81.941 + 0.0 bill 45.86 kWh 45.0 missed 0.00 over 0.00 cold 0.00
+    ships price 81.941 + 0.0 bill 45.86 kWh 45.0 missed 0.00 over 0.00 cold 0.00 evaluations 683
+      + again                    price 73.686 + 121061.6 bill 37.24 kWh 40.3 missed 10.81 over 0.00 cold 0.00 evaluations 316
+      + from it                  price 81.848 + 0.0 bill 45.76 kWh 44.9 missed 0.00 over 0.00 cold 0.00 evaluations 184
+      + from it again            price 81.638 + 266.6 bill 45.56 kWh 45.0 missed 0.02 over 0.00 cold 0.00 evaluations 400
+      + from the old             price 81.130 + 0.0 bill 45.04 kWh 44.6 missed 0.00 over 0.00 cold 0.00 evaluations 197
+   solve, cap round True
+    both serve                   price 81.761 + 0.0 bill 45.67 kWh 44.9 missed 0.00 over 0.00 cold 0.00
+    ships price 81.761 + 0.0 bill 45.67 kWh 44.9 missed 0.00 over 0.00 cold 0.00 evaluations 887
+      + again                    price 73.681 + 121608.1 bill 37.24 kWh 40.3 missed 10.86 over 0.00 cold 0.00 evaluations 325
+      + from it                  price 81.637 + 0.0 bill 45.52 kWh 44.8 missed 0.00 over 0.00 cold 0.00 evaluations 179
+      + from it again            price 82.017 + 338.0 bill 45.91 kWh 44.8 missed 0.03 over 0.00 cold 0.00 evaluations 390
+      + from the old             price 81.115 + 0.0 bill 45.02 kWh 44.6 missed 0.00 over 0.00 cold 0.00 evaluations 175
+   solve, cap round True
+    both serve                   price 81.600 + 0.0 bill 45.48 kWh 44.7 missed 0.00 over 0.00 cold 0.00
+    ships price 81.600 + 0.0 bill 45.48 kWh 44.7 missed 0.00 over 0.00 cold 0.00 evaluations 1100
+      + again                    price 73.681 + 120832.0 bill 37.24 kWh 40.3 missed 10.79 over 0.00 cold 0.00 evaluations 315
+      + from it                  price 81.276 + 0.0 bill 45.16 kWh 44.6 missed 0.00 over 0.00 cold 0.00 evaluations 217
+      + from it again            price 81.335 + 0.0 bill 45.23 kWh 44.6 missed 0.00 over 0.00 cold 0.00 evaluations 384
+      + from the old             price 81.116 + 0.0 bill 45.02 kWh 44.6 missed 0.00 over 0.00 cold 0.00 evaluations 210
+two 2 wave 55 | own price 81.600 + 0.0
+== one 12 flat 50 old 57.79497639039722
+   solve, cap round False
+    off                          price 52.453 + 217636.6 bill 20.59 kWh 20.6 missed 27.20 over 0.00 cold 0.00
+    both                         price 52.453 + 217636.6 bill 20.59 kWh 20.6 missed 27.20 over 0.00 cold 0.00
+    both again serve             price 57.836 + 0.0 bill 28.70 kWh 28.7 missed 0.02 over 0.00 cold 0.00
+    ships price 57.836 + 0.0 bill 28.70 kWh 28.7 missed 0.02 over 0.00 cold 0.00 evaluations 113
+      + again                    price 52.453 + 217636.6 bill 20.59 kWh 20.6 missed 27.20 over 0.00 cold 0.00 evaluations 46
+      + from it                  price 57.853 + 0.0 bill 28.72 kWh 28.7 missed 0.01 over 0.00 cold 0.00 evaluations 16
+      + from it again            price 57.853 + 0.0 bill 28.72 kWh 28.7 missed 0.01 over 0.00 cold 0.00 evaluations 28
+      + from the old             price 57.820 + 0.0 bill 28.69 kWh 28.7 missed 0.06 over 0.00 cold 0.00 evaluations 16
+   solve, cap round True
+    both serve                   price 57.837 + 0.0 bill 28.69 kWh 28.7 missed 0.30 over 0.00 cold 0.00
+    ships price 57.837 + 0.0 bill 28.69 kWh 28.7 missed 0.30 over 0.00 cold 0.00 evaluations 225
+      + again                    price 52.453 + 217636.6 bill 20.59 kWh 20.6 missed 27.20 over 0.00 cold 0.00 evaluations 55
+      + from it                  price 60.750 + 0.0 bill 31.61 kWh 31.6 missed 0.01 over 0.00 cold 0.00 evaluations 195
+      + from it again            price 60.750 + 0.0 bill 31.61 kWh 31.6 missed 0.01 over 0.00 cold 0.00 evaluations 399
+      + from the old             price 58.835 + 0.0 bill 29.70 kWh 29.7 missed 0.03 over 0.00 cold 0.00 evaluations 123
+one 12 flat 50 | own price 57.836 + 0.0
+== one 12 flat 55 old 59.59194869990428
+   solve, cap round False
+    off                          price 54.780 + 20709.9 bill 24.10 kWh 24.1 missed 2.59 over 0.00 cold 0.00
+    both                         price 54.780 + 20709.9 bill 24.10 kWh 24.1 missed 2.59 over 0.00 cold 0.00
+    both again serve             price 57.589 + 0.0 bill 28.41 kWh 28.4 missed 0.00 over 0.00 cold 0.00
+    ships price 57.589 + 0.0 bill 28.41 kWh 28.4 missed 0.00 over 0.00 cold 0.00 evaluations 103
+      + again                    price 54.780 + 20709.9 bill 24.10 kWh 24.1 missed 2.59 over 0.00 cold 0.00 evaluations 38
+      + from it                  price 57.563 + 0.0 bill 28.34 kWh 28.3 missed 0.00 over 0.00 cold 0.00 evaluations 53
+      + from it again            price 61.646 + 0.0 bill 32.22 kWh 32.2 missed 0.00 over 0.00 cold 0.00 evaluations 101
+      + from the old             price 58.173 + 0.0 bill 29.27 kWh 29.3 missed 0.00 over 0.00 cold 0.00 evaluations 38
+   solve, cap round True
+    both serve                   price 57.428 + 0.0 bill 26.99 kWh 27.0 missed 0.01 over 0.00 cold 0.00
+    ships price 57.428 + 0.0 bill 26.99 kWh 27.0 missed 0.01 over 0.00 cold 0.00 evaluations 276
+      + again                    price 54.780 + 20709.9 bill 24.10 kWh 24.1 missed 2.59 over 0.00 cold 0.00 evaluations 33
+      + from it                  price 57.428 + 0.0 bill 26.99 kWh 27.0 missed 0.01 over 0.00 cold 0.00 evaluations 202
+      + from it again            price 61.434 + 0.0 bill 30.99 kWh 31.0 missed 0.00 over 0.00 cold 0.00 evaluations 376
+      + from the old             price 57.428 + 0.0 bill 26.99 kWh 27.0 missed 0.01 over 0.00 cold 0.00 evaluations 157
+   solve, cap round True
+    both serve                   price 57.611 + 0.0 bill 27.21 kWh 27.2 missed 0.00 over 0.00 cold 0.00
+    ships price 57.611 + 0.0 bill 27.21 kWh 27.2 missed 0.00 over 0.00 cold 0.00 evaluations 405
+      + again                    price 54.780 + 20709.9 bill 24.10 kWh 24.1 missed 2.59 over 0.00 cold 0.00 evaluations 28
+      + from it                  price 58.550 + 0.0 bill 28.03 kWh 28.0 missed 0.00 over 0.00 cold 0.00 evaluations 148
+      + from it again            price 58.550 + 0.0 bill 28.03 kWh 28.0 missed 0.00 over 0.00 cold 0.00 evaluations 342
+      + from the old             price 58.351 + 0.0 bill 27.90 kWh 27.9 missed 0.00 over 0.00 cold 0.00 evaluations 134
+one 12 flat 55 | own price 57.428 + 0.0
+== one 12 night 50 old 64.7773969238592
+   solve, cap round False
+    off                          price 55.453 + 282927.6 bill 25.19 kWh 20.6 missed 27.20 over 0.00 cold 0.00
+    both                         price 55.453 + 282927.6 bill 25.19 kWh 20.6 missed 27.20 over 0.00 cold 0.00
+    both again serve             price 64.784 + 0.0 bill 36.64 kWh 28.7 missed 0.06 over 0.00 cold 0.00
+    ships price 64.784 + 0.0 bill 36.64 kWh 28.7 missed 0.06 over 0.00 cold 0.00 evaluations 102
+      + again                    price 55.453 + 282927.6 bill 25.19 kWh 20.6 missed 27.20 over 0.00 cold 0.00 evaluations 38
+      + from it                  price 64.791 + 0.0 bill 36.65 kWh 28.7 missed 0.06 over 0.00 cold 0.00 evaluations 15
+      + from it again            price 64.775 + 0.0 bill 36.62 kWh 28.7 missed 0.15 over 0.00 cold 0.00 evaluations 82
+      + from the old             price 64.787 + 0.0 bill 36.64 kWh 28.7 missed 0.06 over 0.00 cold 0.00 evaluations 16
+   solve, cap round True
+    both serve                   price 64.764 + 0.0 bill 36.61 kWh 28.7 missed 0.35 over 0.00 cold 0.00
+    ships price 64.764 + 0.0 bill 36.61 kWh 28.7 missed 0.35 over 0.00 cold 0.00 evaluations 251
+      + again                    price 55.453 + 282927.6 bill 25.19 kWh 20.6 missed 27.20 over 0.00 cold 0.00 evaluations 55
+      + from it                  price 64.766 + 0.0 bill 36.61 kWh 28.7 missed 0.32 over 0.00 cold 0.00 evaluations 172
+      + from it again            price 64.571 + 18213.1 bill 36.34 kWh 28.5 missed 1.78 over 0.00 cold 0.00 evaluations 294
+      + from the old             price 66.531 + 0.0 bill 38.39 kWh 30.1 missed 0.03 over 0.00 cold 0.00 evaluations 146
+   solve, cap round True
+    both serve                   price 64.766 + 0.0 bill 36.61 kWh 28.7 missed 0.33 over 0.00 cold 0.00
+    ships price 64.766 + 0.0 bill 36.61 kWh 28.7 missed 0.33 over 0.00 cold 0.00 evaluations 411
+      + again                    price 55.453 + 282927.6 bill 25.19 kWh 20.6 missed 27.20 over 0.00 cold 0.00 evaluations 57
+      + from it                  price 64.766 + 0.0 bill 36.61 kWh 28.7 missed 0.33 over 0.00 cold 0.00 evaluations 160
+      + from it again            price 64.571 + 18165.3 bill 36.34 kWh 28.5 missed 1.77 over 0.00 cold 0.00 evaluations 281
+      + from the old             price 66.440 + 0.0 bill 38.29 kWh 30.0 missed 0.03 over 0.00 cold 0.00 evaluations 155
+one 12 night 50 | own price 64.764 + 0.0
+== one 12 night 55 old 65.18867411354546
+   solve, cap round False
+    off                          price 58.986 + 32959.6 bill 29.59 kWh 24.0 missed 3.17 over 0.00 cold 0.00
+    both                         price 58.986 + 32959.6 bill 29.59 kWh 24.0 missed 3.17 over 0.00 cold 0.00
+    both again serve             price 65.076 + 0.0 bill 36.85 kWh 29.5 missed 0.00 over 0.00 cold 0.00
+    ships price 65.076 + 0.0 bill 36.85 kWh 29.5 missed 0.00 over 0.00 cold 0.00 evaluations 101
+      + again                    price 58.986 + 32959.6 bill 29.59 kWh 24.0 missed 3.17 over 0.00 cold 0.00 evaluations 30
+      + from it                  price 64.892 + 0.0 bill 36.62 kWh 29.3 missed 0.00 over 0.00 cold 0.00 evaluations 36
+      + from it again            price 64.215 + 2084.8 bill 35.77 kWh 28.7 missed 0.20 over 0.00 cold 0.00 evaluations 89
+      + from the old             price 65.720 + 0.0 bill 36.93 kWh 29.3 missed 0.00 over 0.00 cold 0.00 evaluations 92
+   solve, cap round True
+    both serve                   price 63.420 + 0.0 bill 34.10 kWh 27.7 missed 0.00 over 0.00 cold 0.00
+    ships price 63.420 + 0.0 bill 34.10 kWh 27.7 missed 0.00 over 0.00 cold 0.00 evaluations 269
+      + again                    price 58.986 + 32959.6 bill 29.59 kWh 24.0 missed 3.17 over 0.00 cold 0.00 evaluations 33
+      + from it                  price 63.614 + 0.0 bill 34.29 kWh 27.9 missed 0.00 over 0.00 cold 0.00 evaluations 110
+      + from it again            price 63.614 + 0.0 bill 34.29 kWh 27.9 missed 0.00 over 0.00 cold 0.00 evaluations 204
+      + from the old             price 63.420 + 0.0 bill 34.10 kWh 27.7 missed 0.00 over 0.00 cold 0.00 evaluations 194
+   solve, cap round True
+    both serve                   price 63.614 + 0.0 bill 34.29 kWh 27.9 missed 0.00 over 0.00 cold 0.00
+    ships price 63.614 + 0.0 bill 34.29 kWh 27.9 missed 0.00 over 0.00 cold 0.00 evaluations 361
+      + again                    price 58.986 + 32959.6 bill 29.59 kWh 24.0 missed 3.17 over 0.00 cold 0.00 evaluations 40
+      + from it                  price 63.538 + 0.0 bill 34.22 kWh 27.8 missed 0.00 over 0.00 cold 0.00 evaluations 92
+      + from it again            price 63.538 + 0.0 bill 34.22 kWh 27.8 missed 0.00 over 0.00 cold 0.00 evaluations 187
+      + from the old             price 63.718 + 268.3 bill 34.55 kWh 28.0 missed 0.03 over 0.00 cold 0.00 evaluations 176
+one 12 night 55 | own price 63.420 + 0.0
+== one 12 wave 50 old 51.62533896733141
+   solve, cap round False
+    off                          price 44.175 + 1143420.3 bill 15.90 kWh 17.8 missed 102.09 over 0.00 cold 0.00
+    both                         price 44.066 + 1053143.6 bill 16.44 kWh 20.2 missed 94.03 over 0.00 cold 0.00
+    both again serve             price 52.419 + 5437.2 bill 25.49 kWh 26.3 missed 0.57 over 0.00 cold 0.00
+    both again serve             price 55.506 + 0.0 bill 28.58 kWh 28.9 missed 0.00 over 0.00 cold 0.00
+    ships price 55.506 + 0.0 bill 28.58 kWh 28.9 missed 0.00 over 0.00 cold 0.00 evaluations 495
+      + again                    price 44.048 + 1044917.5 bill 16.46 kWh 20.4 missed 93.30 over 0.00 cold 0.00 evaluations 298
+      + from it                  price 55.507 + 0.0 bill 28.58 kWh 28.9 missed 0.00 over 0.00 cold 0.00 evaluations 18
+      + from it again            price 55.507 + 0.0 bill 28.58 kWh 28.9 missed 0.00 over 0.00 cold 0.00 evaluations 38
+      + from the old             price 53.384 + 0.0 bill 26.48 kWh 28.0 missed 0.00 over 0.00 cold 0.00 evaluations 63
+   solve, cap round True
+    both serve                   price 55.212 + 0.0 bill 28.29 kWh 28.8 missed 0.01 over 0.00 cold 0.00
+    ships price 55.212 + 0.0 bill 28.29 kWh 28.8 missed 0.01 over 0.00 cold 0.00 evaluations 661
+      + again                    price 44.130 + 1101111.3 bill 16.58 kWh 20.3 missed 98.31 over 0.00 cold 0.00 evaluations 522
+      + from it                  price 55.212 + 0.0 bill 28.29 kWh 28.8 missed 0.01 over 0.00 cold 0.00 evaluations 209
+      + from it again            price 55.212 + 0.0 bill 28.29 kWh 28.8 missed 0.01 over 0.00 cold 0.00 evaluations 565
+      + from the old             price 55.566 + 11980.7 bill 28.56 kWh 28.0 missed 1.11 over 0.00 cold 0.00 evaluations 268
+   solve, cap round True
+    both serve                   price 55.212 + 0.0 bill 28.28 kWh 28.8 missed 0.01 over 0.00 cold 0.00
+    ships price 55.212 + 0.0 bill 28.28 kWh 28.8 missed 0.01 over 0.00 cold 0.00 evaluations 835
+      + again                    price 44.130 + 1101111.3 bill 16.58 kWh 20.3 missed 98.31 over 0.00 cold 0.00 evaluations 519
+      + from it                  price 55.212 + 0.0 bill 28.28 kWh 28.8 missed 0.01 over 0.00 cold 0.00 evaluations 174
+      + from it again            price 55.212 + 0.0 bill 28.28 kWh 28.8 missed 0.01 over 0.00 cold 0.00 evaluations 313
+      + from the old             price 55.649 + 3566.4 bill 28.65 kWh 28.4 missed 0.44 over 0.00 cold 0.00 evaluations 253
+one 12 wave 50 | own price 55.212 + 0.0
+== one 12 wave 55 old 56.56642816288255
+   solve, cap round False
+    off                          price 50.264 + 25602.1 bill 23.22 kWh 26.1 missed 2.29 over 0.00 cold 0.00
+    both                         price 50.095 + 28504.2 bill 23.52 kWh 27.3 missed 2.55 over 0.00 cold 0.00
+    both again serve             price 56.796 + 0.0 bill 30.84 kWh 31.7 missed 0.00 over 0.00 cold 0.00
+    ships price 56.796 + 0.0 bill 30.84 kWh 31.7 missed 0.00 over 0.00 cold 0.00 evaluations 386
+      + again                    price 50.097 + 28791.8 bill 23.51 kWh 27.3 missed 2.57 over 0.00 cold 0.00 evaluations 312
+      + from it                  price 56.796 + 0.0 bill 30.84 kWh 31.7 missed 0.00 over 0.00 cold 0.00 evaluations 14
+      + from it again            price 57.580 + 0.0 bill 31.59 kWh 31.9 missed 0.00 over 0.00 cold 0.00 evaluations 58
+      + from the old             price 56.534 + 0.0 bill 29.91 kWh 29.9 missed 0.00 over 0.00 cold 0.00 evaluations 21
+   solve, cap round True
+    both serve                   price 56.508 + 0.0 bill 29.53 kWh 28.9 missed 0.00 over 0.00 cold 0.00
+    ships price 56.508 + 0.0 bill 29.53 kWh 28.9 missed 0.00 over 0.00 cold 0.00 evaluations 538
+      + again                    price 50.263 + 41058.5 bill 23.36 kWh 26.3 missed 3.67 over 0.00 cold 0.00 evaluations 179
+      + from it                  price 56.508 + 0.0 bill 29.53 kWh 28.9 missed 0.00 over 0.00 cold 0.00 evaluations 132
+      + from it again            price 57.205 + 536.7 bill 30.20 kWh 29.1 missed 0.05 over 0.00 cold 0.00 evaluations 419
+      + from the old             price 56.534 + 0.0 bill 29.91 kWh 29.9 missed 0.00 over 0.00 cold 0.00 evaluations 152
+one 12 wave 55 | own price 56.508 + 0.0
+== one 7 flat 50 old 71.87039860334968
+   solve, cap round False
+    off                          price 53.701 + 882307.5 bill 24.72 kWh 24.7 missed 110.29 over 0.00 cold 0.00
+    both                         price 59.062 + 640667.5 bill 28.33 kWh 28.3 missed 80.08 over 0.00 cold 0.00
+    both again serve             price 71.868 + 0.0 bill 44.35 kWh 44.3 missed 0.13 over 0.00 cold 0.00
+    ships price 71.868 + 0.0 bill 44.35 kWh 44.3 missed 0.13 over 0.00 cold 0.00 evaluations 290
+      + again                    price 59.053 + 641018.1 bill 28.33 kWh 28.3 missed 80.13 over 0.00 cold 0.00 evaluations 193
+      + from it                  price 71.919 + 100.1 bill 44.40 kWh 44.4 missed 0.17 over 0.00 cold 0.00 evaluations 19
+      + from it again            price 71.919 + 100.1 bill 44.40 kWh 44.4 missed 0.17 over 0.00 cold 0.00 evaluations 35
+      + from the old             price 71.930 + 0.0 bill 44.41 kWh 44.4 missed 0.02 over 0.00 cold 0.00 evaluations 20
+   solve, cap round True
+    both serve                   price 71.909 + 0.0 bill 44.38 kWh 44.4 missed 0.37 over 0.00 cold 0.00
+    ships price 71.909 + 0.0 bill 44.38 kWh 44.4 missed 0.37 over 0.00 cold 0.00 evaluations 442
+      + again                    price 59.054 + 640831.1 bill 28.33 kWh 28.3 missed 80.10 over 0.00 cold 0.00 evaluations 178
+      + from it                  price 71.910 + 0.0 bill 44.38 kWh 44.4 missed 0.37 over 0.00 cold 0.00 evaluations 152
+      + from it again            price 71.910 + 0.0 bill 44.38 kWh 44.4 missed 0.37 over 0.00 cold 0.00 evaluations 291
+      + from the old             price 71.910 + 0.0 bill 44.38 kWh 44.4 missed 0.37 over 0.00 cold 0.00 evaluations 152
+one 7 flat 50 | own price 71.868 + 0.0
+== one 7 flat 55 old 73.42761206969824
+   solve, cap round False
+    off                          price 66.988 + 36028.4 bill 37.56 kWh 37.6 missed 4.50 over 0.00 cold 0.00
+    both                         price 67.988 + 34195.5 bill 38.23 kWh 38.2 missed 4.27 over 0.00 cold 0.00
+    both again serve             price 73.304 + 0.0 bill 46.76 kWh 46.8 missed 0.00 over 0.00 cold 0.00
+    ships price 73.304 + 0.0 bill 46.76 kWh 46.8 missed 0.00 over 0.00 cold 0.00 evaluations 338
+      + again                    price 67.513 + 37547.1 bill 37.74 kWh 37.7 missed 4.69 over 0.00 cold 0.00 evaluations 282
+      + from it                  price 73.871 + 0.0 bill 46.56 kWh 46.6 missed 0.00 over 0.00 cold 0.00 evaluations 88
+      + from it again            price 72.914 + 6568.0 bill 45.28 kWh 45.3 missed 0.82 over 0.00 cold 0.00 evaluations 155
+      + from the old             price 73.777 + 0.0 bill 46.53 kWh 46.5 missed 0.00 over 0.00 cold 0.00 evaluations 53
+   solve, cap round True
+    both serve                   price 72.326 + 0.0 bill 42.78 kWh 42.8 missed 0.00 over 0.00 cold 0.00
+    ships price 72.326 + 0.0 bill 42.78 kWh 42.8 missed 0.00 over 0.00 cold 0.00 evaluations 506
+      + again                    price 67.528 + 43075.6 bill 37.73 kWh 37.7 missed 5.38 over 0.00 cold 0.00 evaluations 288
+      + from it                  price 72.326 + 0.0 bill 42.78 kWh 42.8 missed 0.00 over 0.00 cold 0.00 evaluations 142
+      + from it again            price 76.278 + 0.0 bill 46.70 kWh 46.7 missed 0.00 over 0.00 cold 0.00 evaluations 291
+      + from the old             price 72.326 + 0.0 bill 42.78 kWh 42.8 missed 0.00 over 0.00 cold 0.00 evaluations 144
+   solve, cap round True
+    both serve                   price 74.576 + 0.0 bill 45.03 kWh 45.0 missed 0.00 over 0.00 cold 0.00
+    ships price 74.576 + 0.0 bill 45.03 kWh 45.0 missed 0.00 over 0.00 cold 0.00 evaluations 649
+      + again                    price 67.537 + 39218.9 bill 37.76 kWh 37.8 missed 4.90 over 0.00 cold 0.00 evaluations 255
+      + from it                  price 74.687 + 841.6 bill 45.10 kWh 45.1 missed 0.11 over 0.00 cold 0.00 evaluations 198
+      + from it again            price 73.588 + 1782.8 bill 43.86 kWh 43.9 missed 0.23 over 0.00 cold 0.00 evaluations 404
+      + from the old             price 73.282 + 0.0 bill 43.39 kWh 43.4 missed 0.00 over 0.00 cold 0.00 evaluations 166
+one 7 flat 55 | own price 72.326 + 0.0
+== one 7 night 50 old 83.2206211805053
+   solve, cap round False
+    off                          price 54.234 + 1146999.8 bill 27.44 kWh 24.7 missed 110.29 over 0.00 cold 0.00
+    both                         price 66.442 + 365269.6 bill 38.23 kWh 31.6 missed 35.12 over 0.00 cold 0.00
+    both again serve             price 83.202 + 0.0 bill 56.82 kWh 44.6 missed 0.15 over 0.00 cold 0.00
+    ships price 83.202 + 0.0 bill 56.82 kWh 44.6 missed 0.15 over 0.00 cold 0.00 evaluations 282
+      + again                    price 66.324 + 371265.0 bill 38.11 kWh 31.5 missed 35.70 over 0.00 cold 0.00 evaluations 217
+      + from it                  price 83.243 + 0.0 bill 56.86 kWh 44.6 missed 0.13 over 0.00 cold 0.00 evaluations 16
+      + from it again            price 83.243 + 0.0 bill 56.86 kWh 44.6 missed 0.13 over 0.00 cold 0.00 evaluations 31
+      + from the old             price 83.253 + 0.0 bill 56.87 kWh 44.6 missed 0.04 over 0.00 cold 0.00 evaluations 16
+   solve, cap round True
+    both serve                   price 83.185 + 315.5 bill 54.85 kWh 44.0 missed 0.04 over 0.00 cold 0.00
+    both again serve             price 83.442 + 985.8 bill 55.11 kWh 44.4 missed 0.10 over 0.00 cold 0.00
+    ships price 83.185 + 315.5 bill 54.85 kWh 44.0 missed 0.04 over 0.00 cold 0.00 evaluations 772
+      + again                    price 64.706 + 445677.9 bill 36.73 kWh 30.4 missed 42.85 over 0.00 cold 0.00 evaluations 228
+      + from it                  price 81.725 + 15931.3 bill 53.39 kWh 42.7 missed 1.53 over 0.00 cold 0.00 evaluations 146
+      + from it again            price 83.442 + 985.8 bill 55.11 kWh 44.4 missed 0.10 over 0.00 cold 0.00 evaluations 314
+      + from the old             price 83.215 + 0.0 bill 56.83 kWh 44.6 missed 0.39 over 0.00 cold 0.00 evaluations 167
+   solve, cap round False
+    off                          price 54.234 + 1146999.8 bill 27.44 kWh 24.7 missed 110.29 over 0.00 cold 0.00
+    both                         price 64.710 + 445318.5 bill 36.74 kWh 30.4 missed 42.82 over 0.00 cold 0.00
+    both again serve             price 87.427 + 446.1 bill 61.04 kWh 48.3 missed 0.05 over 0.00 cold 0.00
+    both again serve             price 87.424 + 446.1 bill 61.04 kWh 48.3 missed 0.05 over 0.00 cold 0.00
+    ships price 87.424 + 446.1 bill 61.04 kWh 48.3 missed 0.05 over 0.00 cold 0.00 evaluations 1067
+      + again                    price 64.706 + 445677.9 bill 36.73 kWh 30.4 missed 42.85 over 0.00 cold 0.00 evaluations 198
+      + from it                  price 87.361 + 446.1 bill 60.97 kWh 48.2 missed 0.05 over 0.00 cold 0.00 evaluations 15
+      + from it again            price 87.361 + 446.1 bill 60.97 kWh 48.2 missed 0.05 over 0.00 cold 0.00 evaluations 32
+      + from the old             price 83.215 + 0.0 bill 56.83 kWh 44.6 missed 0.39 over 0.00 cold 0.00 evaluations 19
+one 7 night 50 | own price 83.202 + 0.0
+== one 7 night 55 old 83.66182627033747
+   solve, cap round False
+    off                          price 74.036 + 32837.8 bill 46.36 kWh 37.5 missed 3.19 over 0.00 cold 0.00
+    both                         price 74.429 + 37421.5 bill 46.61 kWh 37.7 missed 3.60 over 0.00 cold 0.00
+    both again serve             price 83.489 + 0.0 bill 56.83 kWh 45.1 missed 0.00 over 0.00 cold 0.00
+    ships price 83.489 + 0.0 bill 56.83 kWh 45.1 missed 0.00 over 0.00 cold 0.00 evaluations 204
+      + again                    price 73.946 + 61761.0 bill 46.25 kWh 37.2 missed 5.94 over 0.00 cold 0.00 evaluations 153
+      + from it                  price 83.125 + 0.0 bill 56.42 kWh 44.8 missed 0.00 over 0.00 cold 0.00 evaluations 41
+      + from it again            price 82.747 + 408.7 bill 55.97 kWh 44.4 missed 0.04 over 0.00 cold 0.00 evaluations 100
+      + from the old             price 84.440 + 0.0 bill 57.51 kWh 45.0 missed 0.00 over 0.00 cold 0.00 evaluations 97
+   solve, cap round True
+    both serve                   price 80.672 + 0.0 bill 52.49 kWh 42.0 missed 0.00 over 0.00 cold 0.00
+    ships price 80.672 + 0.0 bill 52.49 kWh 42.0 missed 0.00 over 0.00 cold 0.00 evaluations 359
+      + again                    price 73.986 + 56912.0 bill 46.24 kWh 37.3 missed 5.47 over 0.00 cold 0.00 evaluations 184
+      + from it                  price 80.521 + 0.0 bill 52.35 kWh 41.8 missed 0.00 over 0.00 cold 0.00 evaluations 114
+      + from it again            price 89.133 + 0.0 bill 61.44 kWh 49.7 missed 0.00 over 0.00 cold 0.00 evaluations 303
+      + from the old             price 80.672 + 0.0 bill 52.49 kWh 42.0 missed 0.00 over 0.00 cold 0.00 evaluations 212
+   solve, cap round True
+    both serve                   price 80.522 + 0.0 bill 52.35 kWh 41.8 missed 0.00 over 0.00 cold 0.00
+    ships price 80.522 + 0.0 bill 52.35 kWh 41.8 missed 0.00 over 0.00 cold 0.00 evaluations 471
+      + again                    price 74.086 + 54514.2 bill 46.35 kWh 37.4 missed 5.24 over 0.00 cold 0.00 evaluations 196
+      + from it                  price 80.699 + 0.0 bill 52.51 kWh 42.1 missed 0.00 over 0.00 cold 0.00 evaluations 170
+      + from it again            price 80.529 + 0.0 bill 52.31 kWh 42.0 missed 0.00 over 0.00 cold 0.00 evaluations 334
+      + from the old             price 81.314 + 211.6 bill 53.52 kWh 42.6 missed 0.02 over 0.00 cold 0.00 evaluations 210
+   solve, cap round True
+    both serve                   price 80.699 + 0.0 bill 52.51 kWh 42.1 missed 0.00 over 0.00 cold 0.00
+    ships price 80.699 + 0.0 bill 52.51 kWh 42.1 missed 0.00 over 0.00 cold 0.00 evaluations 641
+      + again                    price 74.086 + 54514.2 bill 46.35 kWh 37.4 missed 5.24 over 0.00 cold 0.00 evaluations 198
+      + from it                  price 80.754 + 0.0 bill 52.54 kWh 42.3 missed 0.01 over 0.00 cold 0.00 evaluations 112
+      + from it again            price 89.455 + 1169.0 bill 61.77 kWh 50.0 missed 0.12 over 0.00 cold 0.00 evaluations 256
+      + from the old             price 81.300 + 169.5 bill 53.50 kWh 42.6 missed 0.02 over 0.00 cold 0.00 evaluations 210
+one 7 night 55 | own price 80.522 + 0.0
+== one 7 wave 50 old 64.84794068166522
+   solve, cap round False
+    off                          price 43.918 + 1507309.2 bill 21.88 kWh 23.1 missed 134.58 over 0.00 cold 0.00
+    both                         price 51.566 + 1069649.9 bill 27.22 kWh 34.6 missed 95.51 over 0.00 cold 0.00
+    both again serve             price 65.102 + 0.0 bill 39.75 kWh 39.9 missed 0.11 over 0.00 cold 0.00
+    ships price 65.102 + 0.0 bill 39.75 kWh 39.9 missed 0.11 over 0.00 cold 0.00 evaluations 352
+      + again                    price 51.573 + 1060890.7 bill 27.29 kWh 34.9 missed 94.72 over 0.00 cold 0.00 evaluations 308
+      + from it                  price 65.111 + 0.0 bill 39.76 kWh 39.9 missed 0.11 over 0.00 cold 0.00 evaluations 41
+      + from it again            price 65.797 + 1973.2 bill 40.45 kWh 40.2 missed 0.31 over 0.00 cold 0.00 evaluations 119
+      + from the old             price 65.058 + 322.5 bill 39.71 kWh 40.4 missed 0.06 over 0.00 cold 0.00 evaluations 71
+   solve, cap round True
+    both serve                   price 69.266 + 444.9 bill 43.92 kWh 42.1 missed 0.05 over 0.00 cold 0.00
+    both again serve             price 69.266 + 444.9 bill 43.92 kWh 42.1 missed 0.05 over 0.00 cold 0.00
+    ships price 69.266 + 444.9 bill 43.92 kWh 42.1 missed 0.05 over 0.00 cold 0.00 evaluations 904
+      + again                    price 50.597 + 1283912.9 bill 26.39 kWh 33.1 missed 114.64 over 0.00 cold 0.00 evaluations 411
+      + from it                  price 69.266 + 444.9 bill 43.92 kWh 42.1 missed 0.05 over 0.00 cold 0.00 evaluations 172
+      + from it again            price 69.266 + 444.9 bill 43.92 kWh 42.1 missed 0.05 over 0.00 cold 0.00 evaluations 344
+      + from the old             price 69.266 + 444.9 bill 43.92 kWh 42.1 missed 0.05 over 0.00 cold 0.00 evaluations 296
+   solve, cap round False
+    off                          price 43.918 + 1507309.2 bill 21.88 kWh 23.1 missed 134.58 over 0.00 cold 0.00
+    both                         price 50.558 + 1304102.2 bill 26.32 kWh 32.9 missed 116.44 over 0.00 cold 0.00
+    both again serve             price 69.721 + 2571.1 bill 44.61 kWh 42.9 missed 0.24 over 0.00 cold 0.00
+    both again serve             price 69.721 + 2571.1 bill 44.61 kWh 42.9 missed 0.24 over 0.00 cold 0.00
+    ships price 69.721 + 2571.1 bill 44.61 kWh 42.9 missed 0.24 over 0.00 cold 0.00 evaluations 1273
+      + again                    price 50.558 + 1304034.6 bill 26.32 kWh 32.9 missed 116.43 over 0.00 cold 0.00 evaluations 258
+      + from it                  price 69.721 + 2571.1 bill 44.61 kWh 42.9 missed 0.24 over 0.00 cold 0.00 evaluations 21
+      + from it again            price 69.721 + 2571.1 bill 44.61 kWh 42.9 missed 0.24 over 0.00 cold 0.00 evaluations 42
+      + from the old             price 68.163 + 424.1 bill 42.82 kWh 42.8 missed 0.05 over 0.00 cold 0.00 evaluations 90
+one 7 wave 50 | own price 65.102 + 0.0
+== one 7 wave 55 old 71.0351961857428
+   solve, cap round False
+    off                          price 56.553 + 751905.2 bill 30.47 kWh 34.1 missed 67.13 over 0.00 cold 0.00
+    both                         price 60.345 + 141736.9 bill 35.45 kWh 40.4 missed 12.66 over 0.00 cold 0.00
+    both again serve             price 70.975 + 0.0 bill 45.98 kWh 45.1 missed 0.00 over 0.00 cold 0.00
+    ships price 70.975 + 0.0 bill 45.98 kWh 45.1 missed 0.00 over 0.00 cold 0.00 evaluations 483
+      + again                    price 60.345 + 141728.7 bill 35.45 kWh 40.4 missed 12.65 over 0.00 cold 0.00 evaluations 389
+      + from it                  price 70.975 + 0.0 bill 45.98 kWh 45.1 missed 0.00 over 0.00 cold 0.00 evaluations 21
+      + from it again            price 72.149 + 0.0 bill 47.11 kWh 45.5 missed 0.00 over 0.00 cold 0.00 evaluations 84
+      + from the old             price 70.680 + 0.0 bill 45.36 kWh 43.8 missed 0.00 over 0.00 cold 0.00 evaluations 21
+   solve, cap round True
+    both serve                   price 70.954 + 0.0 bill 45.95 kWh 45.0 missed 0.00 over 0.00 cold 0.00
+    ships price 70.954 + 0.0 bill 45.95 kWh 45.0 missed 0.00 over 0.00 cold 0.00 evaluations 570
+      + again                    price 60.329 + 147169.7 bill 35.84 kWh 40.9 missed 13.14 over 0.00 cold 0.00 evaluations 499
+      + from it                  price 70.954 + 0.0 bill 45.95 kWh 45.0 missed 0.00 over 0.00 cold 0.00 evaluations 87
+      + from it again            price 72.129 + 0.0 bill 47.09 kWh 45.5 missed 0.00 over 0.00 cold 0.00 evaluations 311
+      + from the old             price 70.685 + 0.0 bill 45.34 kWh 43.7 missed 0.00 over 0.00 cold 0.00 evaluations 139
+one 7 wave 55 | own price 70.954 + 0.0
+== one 2 flat 50 old 86.35952905319476
+   solve, cap round False
+    off                          price 57.443 + 1093101.8 bill 30.23 kWh 30.2 missed 136.64 over 0.00 cold 0.00
+    both                         price 79.089 + 230477.3 bill 48.25 kWh 48.3 missed 28.81 over 0.00 cold 0.00
+    both again serve             price 86.159 + 0.0 bill 60.43 kWh 60.4 missed 0.15 over 0.00 cold 0.00
+    ships price 86.159 + 0.0 bill 60.43 kWh 60.4 missed 0.15 over 0.00 cold 0.00 evaluations 396
+      + again                    price 79.085 + 230503.1 bill 48.25 kWh 48.3 missed 28.81 over 0.00 cold 0.00 evaluations 226
+      + from it                  price 86.238 + 0.0 bill 60.51 kWh 60.5 missed 0.16 over 0.00 cold 0.00 evaluations 16
+      + from it again            price 86.238 + 0.0 bill 60.51 kWh 60.5 missed 0.16 over 0.00 cold 0.00 evaluations 28
+      + from the old             price 86.448 + 0.0 bill 60.72 kWh 60.7 missed 0.00 over 0.00 cold 0.00 evaluations 16
+   solve, cap round True
+    both serve                   price 86.050 + 0.0 bill 56.90 kWh 56.9 missed 0.14 over 0.00 cold 0.00
+    ships price 86.050 + 0.0 bill 56.90 kWh 56.9 missed 0.14 over 0.00 cold 0.00 evaluations 515
+      + again                    price 78.656 + 280857.8 bill 47.86 kWh 47.9 missed 35.11 over 0.00 cold 0.00 evaluations 237
+      + from it                  price 86.085 + 0.0 bill 56.94 kWh 56.9 missed 0.14 over 0.00 cold 0.00 evaluations 99
+      + from it again            price 86.085 + 0.0 bill 56.94 kWh 56.9 missed 0.14 over 0.00 cold 0.00 evaluations 164
+      + from the old             price 89.328 + 118.1 bill 60.18 kWh 60.2 missed 0.02 over 0.00 cold 0.00 evaluations 125
+   solve, cap round True
+    both serve                   price 86.084 + 0.0 bill 56.93 kWh 56.9 missed 0.14 over 0.00 cold 0.00
+    ships price 86.084 + 0.0 bill 56.93 kWh 56.9 missed 0.14 over 0.00 cold 0.00 evaluations 616
+      + again                    price 78.666 + 282118.9 bill 47.86 kWh 47.9 missed 35.26 over 0.00 cold 0.00 evaluations 230
+      + from it                  price 86.084 + 0.0 bill 56.93 kWh 56.9 missed 0.14 over 0.00 cold 0.00 evaluations 101
+      + from it again            price 86.084 + 0.0 bill 56.93 kWh 56.9 missed 0.14 over 0.00 cold 0.00 evaluations 173
+      + from the old             price 89.326 + 118.1 bill 60.18 kWh 60.2 missed 0.03 over 0.00 cold 0.00 evaluations 127
+one 2 flat 50 | own price 86.050 + 0.0
+== one 2 flat 55 old 89.77876942778738
+   solve, cap round False
+    off                          price 82.178 + 66073.5 bill 53.37 kWh 53.4 missed 8.26 over 0.00 cold 0.00
+    both                         price 83.312 + 55296.9 bill 54.04 kWh 54.0 missed 6.91 over 0.00 cold 0.00
+    both again serve             price 89.345 + 0.0 bill 64.73 kWh 64.7 missed 0.00 over 0.00 cold 0.00
+    ships price 89.345 + 0.0 bill 64.73 kWh 64.7 missed 0.00 over 0.00 cold 0.00 evaluations 279
+      + again                    price 82.785 + 61375.0 bill 53.51 kWh 53.5 missed 7.67 over 0.00 cold 0.00 evaluations 213
+      + from it                  price 89.933 + 0.0 bill 64.13 kWh 64.1 missed 0.01 over 0.00 cold 0.00 evaluations 83
+      + from it again            price 88.811 + 5833.7 bill 62.75 kWh 62.8 missed 0.73 over 0.00 cold 0.00 evaluations 129
+      + from the old             price 89.222 + 1335.6 bill 63.73 kWh 63.7 missed 0.17 over 0.00 cold 0.00 evaluations 94
+   solve, cap round True
+    both serve                   price 89.018 + 0.0 bill 59.98 kWh 60.0 missed 0.00 over 0.00 cold 0.00
+    ships price 89.018 + 0.0 bill 59.98 kWh 60.0 missed 0.00 over 0.00 cold 0.00 evaluations 485
+      + again                    price 82.940 + 65610.9 bill 53.66 kWh 53.7 missed 8.20 over 0.00 cold 0.00 evaluations 205
+      + from it                  price 88.963 + 0.0 bill 59.90 kWh 59.9 missed 0.00 over 0.00 cold 0.00 evaluations 155
+      + from it again            price 88.126 + 142.1 bill 58.99 kWh 59.0 missed 0.02 over 0.00 cold 0.00 evaluations 325
+      + from the old             price 88.321 + 0.0 bill 59.41 kWh 59.4 missed 0.00 over 0.00 cold 0.00 evaluations 234
+   solve, cap round True
+    both serve                   price 90.758 + 0.0 bill 61.92 kWh 61.9 missed 0.00 over 0.00 cold 0.00
+    ships price 90.758 + 0.0 bill 61.92 kWh 61.9 missed 0.00 over 0.00 cold 0.00 evaluations 643
+      + again                    price 82.897 + 68324.9 bill 53.62 kWh 53.6 missed 8.54 over 0.00 cold 0.00 evaluations 217
+      + from it                  price 88.656 + 0.0 bill 59.66 kWh 59.7 missed 0.00 over 0.00 cold 0.00 evaluations 123
+      + from it again            price 88.271 + 0.0 bill 59.22 kWh 59.2 missed 0.01 over 0.00 cold 0.00 evaluations 253
+      + from the old             price 88.488 + 358.1 bill 59.54 kWh 59.5 missed 0.06 over 0.00 cold 0.00 evaluations 180
+one 2 flat 55 | own price 89.018 + 0.0
+== one 2 night 50 old 106.47545613079807
+   solve, cap round False
+    off                          price 54.684 + 1421032.4 bill 30.52 kWh 30.2 missed 136.64 over 0.00 cold 0.00
+    both                         price 78.504 + 494006.7 bill 53.16 kWh 43.8 missed 47.50 over 0.00 cold 0.00
+    both again serve             price 106.620 + 0.0 bill 82.12 kWh 64.5 missed 0.01 over 0.00 cold 0.00
+    ships price 106.620 + 0.0 bill 82.12 kWh 64.5 missed 0.01 over 0.00 cold 0.00 evaluations 311
+      + again                    price 78.222 + 474677.3 bill 52.87 kWh 43.4 missed 45.64 over 0.00 cold 0.00 evaluations 273
+      + from it                  price 106.675 + 0.0 bill 82.17 kWh 64.6 missed 0.01 over 0.00 cold 0.00 evaluations 16
+      + from it again            price 106.675 + 0.0 bill 82.17 kWh 64.6 missed 0.01 over 0.00 cold 0.00 evaluations 31
+      + from the old             price 106.549 + 1018.1 bill 82.05 kWh 64.5 missed 0.10 over 0.00 cold 0.00 evaluations 21
+   solve, cap round True
+    both serve                   price 101.974 + 1026.3 bill 74.73 kWh 59.8 missed 0.37 over 0.00 cold 0.00
+    both again serve             price 101.305 + 4263.2 bill 74.05 kWh 59.4 missed 0.50 over 0.00 cold 0.00
+    ships price 101.974 + 1026.3 bill 74.73 kWh 59.8 missed 0.37 over 0.00 cold 0.00 evaluations 735
+      + again                    price 77.319 + 538678.9 bill 52.61 kWh 43.6 missed 51.80 over 0.00 cold 0.00 evaluations 274
+      + from it                  price 101.755 + 2994.1 bill 74.51 kWh 59.7 missed 0.37 over 0.00 cold 0.00 evaluations 141
+      + from it again            price 101.305 + 4263.2 bill 74.05 kWh 59.4 missed 0.50 over 0.00 cold 0.00 evaluations 268
+      + from the old             price 101.298 + 5592.3 bill 74.05 kWh 59.4 missed 0.62 over 0.00 cold 0.00 evaluations 249
+   solve, cap round False
+    off                          price 54.684 + 1421032.4 bill 30.52 kWh 30.2 missed 136.64 over 0.00 cold 0.00
+    both                         price 76.665 + 536704.4 bill 51.96 kWh 42.7 missed 51.61 over 0.00 cold 0.00
+    both again serve             price 105.533 + 3812.6 bill 80.93 kWh 64.1 missed 0.39 over 0.00 cold 0.00
+    both again serve             price 105.533 + 4749.0 bill 80.93 kWh 64.1 missed 0.48 over 0.00 cold 0.00
+    ships price 105.533 + 3812.6 bill 80.93 kWh 64.1 missed 0.39 over 0.00 cold 0.00 evaluations 1075
+      + again                    price 77.319 + 538678.9 bill 52.61 kWh 43.6 missed 51.80 over 0.00 cold 0.00 evaluations 231
+      + from it                  price 105.533 + 4749.0 bill 80.93 kWh 64.1 missed 0.48 over 0.00 cold 0.00 evaluations 21
+      + from it again            price 105.533 + 4749.0 bill 80.93 kWh 64.1 missed 0.48 over 0.00 cold 0.00 evaluations 42
+      + from the old             price 104.929 + 5592.3 bill 80.34 kWh 63.4 missed 0.62 over 0.00 cold 0.00 evaluations 130
+one 2 night 50 | own price 106.620 + 0.0
+== one 2 night 55 old 105.08457538381276
+   solve, cap round False
+    off                          price 92.347 + 60638.3 bill 65.72 kWh 53.4 missed 5.83 over 0.00 cold 0.00
+    both                         price 92.365 + 49361.0 bill 65.75 kWh 53.2 missed 4.75 over 0.00 cold 0.00
+    both again serve             price 103.307 + 0.0 bill 79.04 kWh 62.0 missed 0.00 over 0.00 cold 0.00
+    ships price 103.307 + 0.0 bill 79.04 kWh 62.0 missed 0.00 over 0.00 cold 0.00 evaluations 341
+      + again                    price 92.224 + 50764.7 bill 65.61 kWh 53.0 missed 4.88 over 0.00 cold 0.00 evaluations 271
+      + from it                  price 103.189 + 0.0 bill 78.90 kWh 61.9 missed 0.00 over 0.00 cold 0.00 evaluations 39
+      + from it again            price 103.242 + 278.1 bill 78.90 kWh 62.1 missed 0.03 over 0.00 cold 0.00 evaluations 83
+      + from the old             price 104.510 + 0.0 bill 80.41 kWh 63.3 missed 0.00 over 0.00 cold 0.00 evaluations 21
+   solve, cap round True
+    both serve                   price 100.603 + 0.0 bill 74.01 kWh 58.8 missed 0.00 over 0.00 cold 0.00
+    ships price 100.603 + 0.0 bill 74.01 kWh 58.8 missed 0.00 over 0.00 cold 0.00 evaluations 480
+      + again                    price 92.991 + 41811.6 bill 66.26 kWh 54.0 missed 4.04 over 0.00 cold 0.00 evaluations 313
+      + from it                  price 100.603 + 0.0 bill 74.01 kWh 58.8 missed 0.00 over 0.00 cold 0.00 evaluations 74
+      + from it again            price 100.603 + 0.0 bill 74.01 kWh 58.8 missed 0.00 over 0.00 cold 0.00 evaluations 148
+      + from the old             price 100.603 + 0.0 bill 74.01 kWh 58.8 missed 0.00 over 0.00 cold 0.00 evaluations 124
+one 2 night 55 | own price 100.603 + 0.0
+== one 2 wave 50 old 80.44186430194536
+   solve, cap round False
+    off                          price 49.073 + 1635788.3 bill 30.97 kWh 28.2 missed 146.05 over 0.00 cold 0.00
+    both                         price 59.756 + 1099219.5 bill 39.01 kWh 48.3 missed 98.17 over 0.00 cold 0.00
+    both again serve             price 80.805 + 0.0 bill 57.22 kWh 56.0 missed 0.01 over 0.00 cold 0.00
+    ships price 80.805 + 0.0 bill 57.22 kWh 56.0 missed 0.01 over 0.00 cold 0.00 evaluations 447
+      + again                    price 59.770 + 1088551.1 bill 39.02 kWh 48.4 missed 97.23 over 0.00 cold 0.00 evaluations 404
+      + from it                  price 80.816 + 0.0 bill 57.23 kWh 56.0 missed 0.04 over 0.00 cold 0.00 evaluations 54
+      + from it again            price 80.836 + 0.0 bill 57.25 kWh 56.0 missed 0.02 over 0.00 cold 0.00 evaluations 102
+      + from the old             price 85.907 + 0.0 bill 62.32 kWh 60.0 missed 0.00 over 0.00 cold 0.00 evaluations 59
+   solve, cap round True
+    both serve                   price 83.568 + 0.0 bill 59.98 kWh 58.8 missed 0.02 over 0.00 cold 0.00
+    ships price 83.568 + 0.0 bill 59.98 kWh 58.8 missed 0.02 over 0.00 cold 0.00 evaluations 608
+      + again                    price 59.081 + 1336323.2 bill 37.71 kWh 43.6 missed 119.31 over 0.00 cold 0.00 evaluations 198
+      + from it                  price 83.568 + 0.0 bill 59.98 kWh 58.8 missed 0.02 over 0.00 cold 0.00 evaluations 104
+      + from it again            price 85.634 + 0.0 bill 62.05 kWh 60.3 missed 0.01 over 0.00 cold 0.00 evaluations 226
+      + from the old             price 84.924 + 817.4 bill 61.34 kWh 59.4 missed 0.08 over 0.00 cold 0.00 evaluations 165
+one 2 wave 50 | own price 80.805 + 0.0
+== one 2 wave 55 old 83.92027200710231
+   solve, cap round False
+    off                          price 60.072 + 1367269.8 bill 38.36 kWh 41.7 missed 122.08 over 0.00 cold 0.00
+    both                         price 70.682 + 788585.3 bill 47.47 kWh 54.7 missed 70.41 over 0.00 cold 0.00
+    both again serve             price 87.152 + 0.0 bill 63.87 kWh 61.5 missed 0.00 over 0.00 cold 0.00
+    ships price 87.152 + 0.0 bill 63.87 kWh 61.5 missed 0.00 over 0.00 cold 0.00 evaluations 400
+      + again                    price 70.673 + 792270.5 bill 47.46 kWh 54.6 missed 70.74 over 0.00 cold 0.00 evaluations 363
+      + from it                  price 87.152 + 0.0 bill 63.87 kWh 61.5 missed 0.00 over 0.00 cold 0.00 evaluations 21
+      + from it again            price 88.422 + 0.0 bill 65.10 kWh 62.2 missed 0.00 over 0.00 cold 0.00 evaluations 95
+      + from the old             price 83.913 + 0.0 bill 60.28 kWh 58.8 missed 0.00 over 0.00 cold 0.00 evaluations 21
+   solve, cap round True
+    both serve                   price 85.998 + 0.0 bill 62.30 kWh 59.5 missed 0.00 over 0.00 cold 0.00
+    ships price 85.998 + 0.0 bill 62.30 kWh 59.5 missed 0.00 over 0.00 cold 0.00 evaluations 583
+      + again                    price 71.455 + 828592.2 bill 47.91 kWh 52.8 missed 73.98 over 0.00 cold 0.00 evaluations 286
+      + from it                  price 85.189 + 0.0 bill 61.44 kWh 59.0 missed 0.00 over 0.00 cold 0.00 evaluations 197
+      + from it again            price 85.811 + 709.3 bill 62.05 kWh 59.3 missed 0.06 over 0.00 cold 0.00 evaluations 408
+      + from the old             price 83.297 + 0.0 bill 59.58 kWh 58.2 missed 0.00 over 0.00 cold 0.00 evaluations 181
+   solve, cap round True
+    both serve                   price 85.189 + 0.0 bill 61.44 kWh 59.0 missed 0.00 over 0.00 cold 0.00
+    ships price 85.189 + 0.0 bill 61.44 kWh 59.0 missed 0.00 over 0.00 cold 0.00 evaluations 803
+      + again                    price 71.427 + 832009.5 bill 47.88 kWh 52.7 missed 74.29 over 0.00 cold 0.00 evaluations 273
+      + from it                  price 84.495 + 0.0 bill 60.75 kWh 58.6 missed 0.00 over 0.00 cold 0.00 evaluations 186
+      + from it again            price 84.593 + 400.8 bill 60.84 kWh 58.6 missed 0.04 over 0.00 cold 0.00 evaluations 375
+      + from the old             price 83.297 + 0.0 bill 59.58 kWh 58.2 missed 0.00 over 0.00 cold 0.00 evaluations 206
+one 2 wave 55 | own price 85.189 + 0.0
+done 36
