@@ -2,3 +2,4 @@
 1798164379 CKPT checked out head 86a1a305, fetched main and handoff-wip snapshot e08dcde588b7
 1798164391 HB alive
 1798164416 CKPT started backtest.py and features_plan.py detached snapshot a25164dfb6ac
+1798164696 CKPT waiting on backtest run snapshot 371ebde0aaa0
