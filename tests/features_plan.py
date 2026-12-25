@@ -11184,38 +11184,54 @@ R.check("the published next update is the cycle's own due time during and after 
         _sm_n[0] == _sm_n[1] == _NP_NOW + timedelta(minutes=15) and 897.0 < _sm_n[2] <= 898.0, str(_sm_n))
 
 
-async def _sm_payloads():
-    """A later cycle's two publications: the landed plan's, and the cycle's end beside a full build of that moment."""
-    _hass, _entry, co = _np_make("sm_payloads", {"dhw_tank_volume": 200.0})
-    co.data = {**await co._async_update_data(), "why_now": "stale", "manual_plan": "stale", "first_solve_pending_since": _NP_NOW}
-    seen = []
+async def _sm_payloads(entry_id, extra):
+    """Three cycles 15 minutes apart, the readings moved before each; per later cycle what stood published before it,
+    the publication ahead of the write, a full build of that instant, the cycle's end and a full build after it."""
+    hass, _entry, co = _np_make(entry_id, extra)
+    seen, cycles = [], []
 
     async def act():
-        seen.append(dict(co.data))
+        seen.append((dict(co.data), co._build_data_dict()))
 
     co._apply_action = act
-    co._ctx._current_state.outdoor_temperature += 4.0
-    end = await co._async_update_data()
-    full = await _np_cm._with_sensor_advisor(co, co._build_data_dict())
-    return seen[0], end, full
+    for k in range(3):
+        _sa_dt.freeze(_NP_NOW + timedelta(minutes=15 * k))
+        co._prices[2] = {**co._prices[2], "total": 1.0 + k}  # the running hour
+        hass.states.set("sensor.outdoor", FakeState(str(-3.0 + 2 * k)))
+        hass.states.set("sensor.dhw", FakeState(str(45.0 + 3 * k)))
+        before = co.data
+        if k:  # what only the plan before may say, and the advisor's last ranking
+            co.async_set_updated_data({**before, "why_now": "stale", "manual_plan": "stale", "first_solve_pending_since": _NP_NOW,
+                                       "sensor_advisor": {"ranked": k}})
+        await co.async_refresh()
+        full = await _np_cm._with_sensor_advisor(co, co._build_data_dict())
+        cycles.append((before, *seen[-1], co.data, full))
+    return cycles[1:], len(seen)
 
 
-_sa_dt.freeze(_NP_NOW)
-try:
-    _sm_early, _sm_end, _sm_full = _asyncio.run(_sm_payloads())
-finally:
-    _sa_dt.freeze(None)
-_sm_slice = {"predicted_cost", "baseline_cost", "predicted_savings", "savings_percentage", "optimization_status", "space_plan", "dhw_plan", "schedule",
-             "dhw_schedule", "current_action", "last_optimization", "heat_pump_power_series", "indoor_temperature", "outdoor_temperature", "reading_ok"}
-_sm_wrong = sorted(k for k in _sm_end if _sm_end[k] != _sm_full[k])
-R.check("the cycle's end publishes every key as a full build of that moment gives it",
-        _sm_wrong == [] and set(_sm_end) == set(_sm_full) and len(_sm_full) > 100
-        and all(_sm_full.get(k) for k in ("insight", "battery", "energy_totals_counting_since", "currency")), f"{_sm_wrong} {set(_sm_end) ^ set(_sm_full)}")
-R.check("the publication ahead of the write holds the new plan and the readings, every key an entity reads, and no key of the plan before",
-        [k for k in sorted(_sm_slice & set(_sm_full)) if _sm_early[k] != _sm_full[k]] == [] and len(_sm_slice & set(_sm_full)) >= 12
-        and set(_sm_full) - set(_sm_early) == set() and _sm_early.get("why_now") != "stale" and "manual_plan" not in _sm_early
-        and "first_solve_pending_since" not in _sm_early,
-        f"{[k for k in sorted(_sm_slice & set(_sm_full)) if _sm_early[k] != _sm_full[k]]} {set(_sm_full) - set(_sm_early)}")
+for _sm_name, _sm_extra, _sm_moving in (
+        ("hot water", {"dhw_tank_volume": 200.0, "dhw_temp_entity": "sensor.dhw"}, ("current_price", "outdoor_temperature", "dhw_temperature", "input_ages_at")),
+        ("two zones, no tank", {"two_zone_mode": "on"}, ("current_price", "outdoor_temperature", "input_ages_at"))):
+    try:
+        _sm_cycles, _sm_writes = _asyncio.run(_sm_payloads(f"sm_payloads_{len(_sm_moving)}", _sm_extra))
+    finally:
+        _sa_dt.freeze(None)
+    _sm_off = [sorted({k for k in set(early) | set(ref) if k != "sensor_advisor" and (k not in early or k not in ref or early[k] != ref[k])})
+               for _before, early, ref, _end, _full in _sm_cycles]
+    R.check(f"the publication ahead of the write equals a full build of that cycle, key by key ({_sm_name})",
+            _sm_writes == 3 and _sm_off == [[], []] and all(len(ref) > 100 for _b, _e, ref, _d, _f in _sm_cycles), str(_sm_off))
+    _sm_still = [[k for k in (*_sm_moving, "last_optimization") if early.get(k) is None or early.get(k) == before.get(k) or early.get(k) != end.get(k)]
+                 for before, early, _ref, end, _full in _sm_cycles]
+    R.check(f"it carries this cycle's readings and new plan, none of the cycle before's ({_sm_name})", _sm_still == [[], []], str(_sm_still))
+    _sm_old = [(early.get("why_now"), early.get("manual_plan"), early.get("first_solve_pending_since"), early.get("sensor_advisor"))
+               for _before, early, _ref, _end, _full in _sm_cycles]
+    R.check(f"it says nothing of the plan before, and the advisor's ranking stands as last published ({_sm_name})",
+            all(why != "stale" and manual is None and since is None for why, manual, since, _adv in _sm_old)
+            and [adv for *_, adv in _sm_old] == [{"ranked": 1}, {"ranked": 2}], str(_sm_old))
+    _sm_wrong = [sorted(k for k in set(end) | set(full) if k not in end or k not in full or end[k] != full[k]) for *_, end, full in _sm_cycles]
+    R.check(f"the cycle's end publishes every key as a full build of that moment gives it ({_sm_name})",
+            _sm_wrong == [[], []] and all(end.get(k) for *_, end, _full in _sm_cycles
+                                          for k in ("insight", "battery", "energy_totals_counting_since", "currency")), str(_sm_wrong))
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
 

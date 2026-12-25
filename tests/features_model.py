@@ -7460,6 +7460,46 @@ R.check(
     repr((_hm_tm.delivered_heat_kw(_pf_p, 1.05, 5.0), _pf_dhw, _pf_both[4][1], _pf_dhw_want, _pf_dhw_solo, _pf_carnot_eq)),
 )
 
+# The series coercion behind heat_price reads each element as finite_float does,
+# on the all-float pass and on the mixed one.
+_fs_odd = (None, float("nan"), float("inf"), True, "2.5", 10**400, -float("inf"))
+_fs_raw = [_hpr.raw_heat_prices([1.5, v, -0.6], [3.0, 3.0, 3.0], 3, False) for v in _fs_odd]
+_fs_cop = [_hpr.raw_heat_prices([1.5, 1.5, -0.6], [3.0, v, 3.0], 3, False) for v in _fs_odd]
+R.check(
+    "raw_heat_prices: an unreadable price or COP is None at its step only, a numeric string is read, a negative price keeps its sign",
+    _fs_raw == [[0.5, 2.5 / 3.0 if v == "2.5" else None, -0.6 / 3.0] for v in _fs_odd]
+    and _fs_cop == [[0.5, 1.5 / 2.5 if v == "2.5" else None, -0.6 / 3.0] for v in _fs_odd]
+    and _hpr.raw_heat_prices([1.5], [3.0, 3.0], 3, False) == [0.5, None, None]
+    and _hpr.raw_heat_prices([1.5, 1.5], [3.0], 2, False) == [0.5, None]
+    and _hpr.raw_heat_prices([1.5, 1.5], [3.0, 0.0], 2, False) == [0.5, None]
+    and _hpr.raw_heat_prices([1.5, 1.5], [3.0, 3.0], 2, True) == [None, None],
+    repr((_fs_raw, _fs_cop)),
+)
+
+
+def _fs_levels(draws, other):
+    """The compressor levels ``dhw_heat_cops`` hands the part-load law."""
+    seen = []
+
+    def partload(_params, levels):
+        seen.extend(levels.tolist())
+        return np.ones(len(levels))
+
+    _hpr.dhw_heat_cops(_NS_P6(dhw_cop=[2.0] * len(draws), dhw_power_schedule=draws, power_schedule=other), None, partload)
+    return seen
+
+
+_fs_mixed = [1.0, None, float("nan"), float("inf"), True, "2.5", 10**400]
+_fs_floats = [1.0, float("nan"), float("inf"), -float("inf"), 2.5]
+R.check(
+    "heat COP draws: an unreadable draw is 0.0, a numeric string is read, and the other leg adds only where this one runs",
+    _fs_levels(_fs_mixed, []) == [1.0, 0.0, 0.0, 0.0, 0.0, 2.5, 0.0]
+    and _fs_levels(_fs_floats, []) == [1.0, 0.0, 0.0, 0.0, 2.5]
+    and _fs_levels([1.0] * 7, _fs_mixed) == [2.0, 1.0, 1.0, 1.0, 1.0, 3.5, 1.0]
+    and _fs_levels([0.0, None, 1.0], [4.0, 4.0]) == [0.0, 0.0, 1.0],
+    repr((_fs_levels(_fs_mixed, []), _fs_levels(_fs_floats, []), _fs_levels([1.0] * 7, _fs_mixed))),
+)
+
 _vs_p = _hm_tm.ThermalParameters(two_zone_enabled=True, mixing_valve_mode="manual", upper_floor_area_ratio=0.35)
 R.check(
     "buffer_loss_kw and floor_weighted_room compute the shared laws",
