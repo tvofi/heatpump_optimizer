@@ -64,7 +64,7 @@ Harnesses are the finders', exported from the finder refs (`handoff/audit-r12-fi
 - `python3 tools/pr/ci_predict.py --base origin/main`: no closures, fast, governance or instrument red predicted
 - `python3 tests/closure.py select --diff 3ed506859c`: SCOPED, three scripts: `doc_claims.py` 485 checks passed, `class_ratchet.py` and `entities.py` exit 0
 - `node tools/policy/check-wave-script.mjs`: 310 passed, 0 failed; `python3 tools/plan/replan.py --self-test`: 0 failed; the self-tests of `ci_predict.py` and `cloud_relay.sh`: exit 0
-- `python3 tests/structure.py`: ratchet passed
+- `python3 tests/structure.py`: ratchet passed at this head, and on this head merged with main at 638ef80f in a clone. The review packet runs it on an export, which holds no history, and refuses there: `inherited_excess_loc` reads 810 against a recorded 811. An export of main at 638ef80f without this diff refuses on the same row, so the gain is main's own and this head records nothing (batch D1 does)
 
 The red history of the commits (`skip red-history ... UNCHECKED`) was not read in this seat; `pr-contract` reads it. The code steps of `prepr.sh` were skipped by the scoped default.
 
