@@ -5,3 +5,4 @@
 1798197680 CKPT restarted box.sh first (earlier attempt passed a wrong argument: BOX-FAIL which) snapshot 967f61273a0e
 1798197885 CKPT heartbeat: box.sh 1 failed at start (BOX-FAIL which); diagnosing snapshot 944555fae3b0
 1798197959 CKPT heartbeat: box.sh first running snapshot e135a9ad5915
+1798198237 CKPT heartbeat: box.sh first running snapshot 164714f3547d
