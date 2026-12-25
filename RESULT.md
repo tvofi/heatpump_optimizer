@@ -4,10 +4,10 @@ head=5ea352d5243b89cec7eb167b090b9b2e8453c80e
 main=459a8346896673f7eb0c73476d1fce1da76ff1b0
 shard=1/3
 state=partial
-written=18
+written=19
 survivors=0
 
-46 site(s): 20 killed, 26 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 11 min on 4 workers.
+46 site(s): 21 killed, 25 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 12 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/flow_meter.py:254 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/ledger.py:230 GUARD_OFF -- killed by tests/guard_pins.py: R11-SEAM-cycle-reporting-p2 ab918806 zero-energy interval books no ledger line
@@ -26,6 +26,7 @@ pinned   custom_components/heatpump_optimizer/valve_store.py:637 RETURN_DEL -- k
 pinned   custom_components/heatpump_optimizer/valve_store.py:1184 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/valve_store.py:1232 CMP_BOUND -- killed by tests/features_surface.py: a group with no emitter may stand hotter than the flow: only a fed one stops the valve's equilibrium
 pinned   custom_components/heatpump_optimizer/valve_store.py:1232 CMP_BOUND -- killed by tests/features_surface.py: a circuit whose zone settles at the water's own temperature draws nothing: no equilibrium at the valve's top
+pinned   custom_components/heatpump_optimizer/valve_store.py:1264 CLAMP_DROP -- killed by tests/features_surface.py: a second source tops every group's circuit up to its heat at the curve, store and source together
 pinned   custom_components/heatpump_optimizer/zone_groups.py:390 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/zone_physics.py:227 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/zone_physics.py:373 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -48,7 +49,6 @@ OPEN custom_components/heatpump_optimizer/valve_store.py:1038 CMP_BOUND -- table
 OPEN custom_components/heatpump_optimizer/valve_store.py:1038 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 OPEN custom_components/heatpump_optimizer/valve_store.py:1095 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 OPEN custom_components/heatpump_optimizer/valve_store.py:1262 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
-OPEN custom_components/heatpump_optimizer/valve_store.py:1264 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/zone_groups.py:464 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/zone_physics.py:127 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/zone_physics.py:129 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
@@ -56,5 +56,5 @@ OPEN custom_components/heatpump_optimizer/zone_physics.py:220 CLAMP_DROP -- tabl
 OPEN custom_components/heatpump_optimizer/zone_physics.py:220 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/zone_physics.py:276 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 
-still running: custom_components/heatpump_optimizer/valve_store.py:1264 CLAMP_DROP tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/slab_seed.py:128 BOOLOP tests/features_inputs.py for 0 min; custom_components/heatpump_optimizer/zone_groups.py:464 CMP_BOUND tests/features_surface.py for 0 min; custom_components/heatpump_optimizer/zone_physics.py:129 CLAMP_DROP tests/features_surface.py for 0 min
+still running: custom_components/heatpump_optimizer/zone_groups.py:464 CMP_BOUND tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/zone_physics.py:129 CLAMP_DROP tests/features_surface.py for 1 min; null tests/features_inputs.py for 0 min; custom_components/heatpump_optimizer/zone_physics.py:220 CLAMP_DROP tests/features_surface.py for 0 min
 VERDICT: INCOMPLETE

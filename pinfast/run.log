@@ -79,3 +79,4 @@
 01:31:12 KILLED custom_components/heatpump_optimizer/topology.py:926 GUARD_OFF by tests/features_surface.py (78s): slot names: the advisor and gap rows name each slot as the diagram does (72 rows); and each dropped or added axis moves the English text its row describes (pert
 01:31:49 KILLED custom_components/heatpump_optimizer/valve_store.py:1232 CMP_BOUND by tests/features_surface.py (78s): a group with no emitter may stand hotter than the flow: only a fed one stops the valve's equilibrium
 01:32:11 KILLED custom_components/heatpump_optimizer/valve_store.py:1232 CMP_BOUND by tests/features_surface.py (80s): a circuit whose zone settles at the water's own temperature draws nothing: no equilibrium at the valve's top
+01:32:35 KILLED custom_components/heatpump_optimizer/valve_store.py:1264 CLAMP_DROP by tests/features_surface.py (83s): a second source tops every group's circuit up to its heat at the curve, store and source together
