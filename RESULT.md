@@ -4,7 +4,7 @@ VERDICT: INCOMPLETE
 
 head=c93f434dcd28eb1648255c480ecb4f4058f163a7
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
-ran=34 planned=147
+ran=35 planned=147
 
 ## Commands (name rc seconds)
 class_ratchet rc=0 seconds=66
@@ -41,7 +41,7 @@ st025-Show-field-coverage-refusing-each-shape rc=0 seconds=21
 st026-Show-the-product-page-s-day-generator-ho rc=0 seconds=0
 st027-Show-the-comment-poster-refusing-every-b rc=0 seconds=1
 st028-Show-the-record-predicate-sweep-refusing rc=0 seconds=0
-st029-Show-the-push-script-s-decisions-refusin NOT RUN
+st029-Show-the-push-script-s-decisions-refusin rc=0 seconds=2
 st030-Show-the-App-push-refusing-its-own-fixtu NOT RUN
 st031-Show-the-App-approval-refusing-its-own-f NOT RUN
 st032-Show-the-merge-main-bot-refusing-its-own NOT RUN
