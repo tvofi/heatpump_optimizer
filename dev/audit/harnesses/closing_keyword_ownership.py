@@ -36,8 +36,9 @@ there is a `check`, never a refusal -- and the intended list declares both
 numbers, so the exit code attributes to arm 1b alone.
 
     python3 dev/audit/harnesses/closing_keyword_ownership.py
-    gh pr list --state merged --limit 200 --json number,body > /tmp/bodies.json
-    python3 dev/audit/harnesses/closing_keyword_ownership.py --corpus /tmp/bodies.json
+    B=$(mktemp "${TMPDIR:-/tmp}/bodies.XXXXXX")
+    gh pr list --state merged --limit 200 --json number,body > "$B"
+    python3 dev/audit/harnesses/closing_keyword_ownership.py --corpus "$B"
 
 NULL CONTROLS. `--script <path>` runs the same matrix against another copy:
 against the round-1 head (`git show 5c35cd9ba:tools/pr/preflight.sh`) the six
