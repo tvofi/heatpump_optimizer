@@ -1,3 +1,4 @@
 1798184466 INIT r11-ciproxy-4921-c93f434d-short
 1798184470 CKPT INIT: #4921 merged-with-main job, setup snapshot 19f2710ee5f9
 1798184565 CKPT driver starting: 7 named checks, then 136 instrument self-tests (FULL mode), publishing after each snapshot f1427262f06b
+1798184846 CKPT heartbeat: driver running (class_ratchet rc=0) snapshot 05aa213f93f1
