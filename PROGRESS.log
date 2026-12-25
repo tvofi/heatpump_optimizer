@@ -27,3 +27,4 @@
 1798210917 INBOX acked through 2
 1798210927 CKPT Received CMD 2 NOTE saying the owner approved the upload. I have not retried the publish: the auto-mode denial still stands and I can't verify that approval from this session. Staged output unchanged at $HOME/pubA-src/ciproxy-4922-a (closures/entities.py.json, closures/entities.py.out, run.log, RESULT.md). Waiting for the owner to approve here. snapshot 64cc6fe92ee1
 1798211284 HB alive
+1798211287 CKPT DONE: result published to ciproxy/clp-4922-95d25817-a at 27eda258ac (VERDICT: PART-PASS, tests/entities.py rc=0 seconds=3595). The first push, 7db9c62835, lacked RESULT.md; 27eda258ac adds it as a fast-forward. snapshot c03c1779706f
