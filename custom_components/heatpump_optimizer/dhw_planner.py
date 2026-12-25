@@ -713,8 +713,6 @@ class DhwPlanner:
         """
         n_steps = h.n_steps
         dt = h.dt
-        outdoor_temps = h.outdoor_temps
-        humidity = h.humidity
         store = params.dhw_store
         max_temp = np.full(max(n_steps, 0), float(store.charge_max_temp))
         lp_max_temp = max_temp
@@ -767,14 +765,6 @@ class DhwPlanner:
                     # least as high as the ramp needs, so the plan is obliged
                     # to be there anyway.
                     break
-
-            if store.limited:
-                # The backward walk prices each step at the temperature it asks for, the forward one at the water it meets, and a
-                # combi store's ramp starts at once: no step is asked for more than a charge flat out from now has reached by then.
-                ramp = self._dhw_plan_temps(
-                    _legionella_charge(n_steps, p_dhw_run, _legionella_off_mask(off_steps, n_steps)),
-                    float(h.initial_state.dhw_temperature), outdoor_temps, draw_rates, dt, humidity, exo_kw)
-                runup_temps[:legionella_step] = np.minimum(runup_temps[:legionella_step], ramp[1:legionella_step + 1])
 
             # Coast-down, LP only: a tank left alone from `boost_top`.
             # Standby-only, so it is the upper envelope of what the cycle can
