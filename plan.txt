@@ -1,0 +1,6 @@
+batchf-1 :: : run1; python3 tests/replay.py
+main-1 :: : run1; d="$RUNNER_TEMP/main659"; [ -d "$d" ] || git worktree add -q --detach "$d" 659aa761a9d82437857193287e2270798c9fe431; cd "$d" && python3 tests/replay.py
+batchf-2 :: : run2; python3 tests/replay.py
+main-2 :: : run2; d="$RUNNER_TEMP/main659"; [ -d "$d" ] || git worktree add -q --detach "$d" 659aa761a9d82437857193287e2270798c9fe431; cd "$d" && python3 tests/replay.py
+batchf-3 :: : run3; python3 tests/replay.py
+main-3 :: : run3; d="$RUNNER_TEMP/main659"; [ -d "$d" ] || git worktree add -q --detach "$d" 659aa761a9d82437857193287e2270798c9fe431; cd "$d" && python3 tests/replay.py
