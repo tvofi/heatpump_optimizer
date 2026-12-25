@@ -3,3 +3,5 @@
 1798204378 CKPT setup: unshallow and detached checkout of e0c7baf4 started snapshot 8cfc7ebf58b5
 1798204398 HB waits for done-setup
 1798204501 INBOX acked through 1
+1798204506 HALT ended the run 10914
+1798204509 DONE STOPPED: D2 gets a simplification pass first; these tests are not needed now. End.
