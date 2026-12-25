@@ -7,7 +7,7 @@ state=partial
 written=35
 survivors=0
 
-46 site(s): 37 killed, 9 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 88 min on 4 workers.
+46 site(s): 37 killed, 9 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 90 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/coordinator.py:2827 BOOLOP -- killed by tests/features_inputs.py: MODE_ENTITY fee unavailable/stale returns None for fee, price, and view; _input_health tracks the slot; rules mode and live 0.40 remain fini
 pinned   custom_components/heatpump_optimizer/ledger.py:232 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -56,5 +56,5 @@ OPEN custom_components/heatpump_optimizer/valve_store.py:988 GUARD_OFF -- table'
 OPEN custom_components/heatpump_optimizer/valve_store.py:1034 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
 OPEN custom_components/heatpump_optimizer/valve_store.py:1034 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
 
-still running: custom_components/heatpump_optimizer/thermal_model.py:2113 GUARD_OFF tests/features.py for 17 min; custom_components/heatpump_optimizer/thermal_model.py:4064 RETURN_DEL tests/features.py for 12 min; custom_components/heatpump_optimizer/valve_store.py:464 GUARD_OFF tests/features.py for 11 min; base tests/optimality.py for 4 min
+ENDED: STOP from the inbox
 VERDICT: INCOMPLETE

@@ -112,3 +112,5 @@
 02:33:05 harmless comment under tests/boost_drift_replay.py: LIVES, from ciproxy/pinfast-bases-5ea352d5
 02:37:24 unchanged tests/boost_drift_replay.py: rc=0 failed=0 325s
 02:42:16 harmless comment under tests/optimality.py: LIVES, from ciproxy/pinfast-bases-5ea352d5
+02:50:03 unchanged tests/optimality.py: rc=0 failed=0 318s
+02:51:38 ended: STOP from the inbox
