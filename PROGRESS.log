@@ -127,3 +127,4 @@
 1798224033 CKPT selftest step programme-pulse rc=0 snapshot 098094b4bb8f
 1798224040 CKPT selftest step record-row-generator rc=0 snapshot 24e216950284
 1798224047 CKPT selftest step gh-read-run rc=0 snapshot 68cb0ba05b06
+1798224054 CKPT selftest step resume-renderer rc=0 snapshot 14871f459586
