@@ -98,6 +98,26 @@ def _harnesses_declaring(base: str) -> list[str]:
     ]
 
 
+# A marker behind indentation or a comment sign marks nothing and says nothing.
+def _misplaced_in(base: str, paths) -> list[str]:
+    return [
+        p.relative_to(base).as_posix()
+        for p in paths
+        if p.name != "__init__.py"
+        and any(re.match(r"\s*#?\s+live-header:", ln) for ln in p.read_text().splitlines())
+    ]
+
+
+def _harnesses_misplaced(base: str) -> list[str]:
+    return _misplaced_in(base, (Path(base) / "dev" / "audit" / "harnesses").rglob("*.py"))
+
+
+def misplaced_markers(base: Path = ROOT) -> list[str]:
+    """Harnesses both readers pass over although a line was meant to mark them."""
+    rounds = (base / "dev" / "audit" / "rounds").glob("round*/D*/*.py")
+    return sorted(_misplaced_in(str(base), rounds) + _in_child("_harnesses_misplaced", base))
+
+
 def _in_child(reader: str, base: Path) -> list[str]:
     """``reader(base)`` from a child process. The harnesses are INERT: opened in
     this process they would enter this script's closure, which merge refuses; a
@@ -953,21 +973,6 @@ def _scan_pin_stmt(stmt, pinned: set[str], const_seqs: dict[str, list[str]]) -> 
                         pinned.update(ss)
 
 
-def _module_level(stmts):
-    """Module-level statements in source order, through try, if and with bodies."""
-    import ast
-    for s in stmts:
-        if isinstance(s, (ast.Try, ast.TryStar)):
-            yield from _module_level(
-                s.body + [n for h in s.handlers for n in h.body] + s.orelse + s.finalbody)
-        elif isinstance(s, ast.If):
-            yield from _module_level(s.body + s.orelse)
-        elif isinstance(s, (ast.With, ast.AsyncWith)):
-            yield from _module_level(s.body)
-        else:
-            yield s
-
-
 def _numeric_mod_hits(node) -> list[str]:
     import ast
     if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
@@ -998,23 +1003,50 @@ def contract_defects(text: str) -> tuple[str, ...]:
             tree = ast.parse(text)
     except SyntaxError:
         return ("syntax",)
-    pinned: set[str] = set()
     const_seqs: dict[str, list[str]] = {}
     pin_bad = False
     has_num = False
-    for stmt in _module_level(tree.body):
-        _scan_pin_stmt(stmt, pinned, const_seqs)
-        if isinstance(stmt, (ast.Import, ast.ImportFrom)):
-            imports = [stmt]
-        elif isinstance(stmt, (ast.Assign, ast.AnnAssign, ast.Expr)):
-            imports = ast.walk(stmt)
-        else:
-            imports = []
-        if any(_numeric_mod_hits(n) for n in imports):
-            has_num = True
-            if not set(THREAD_PINS) <= pinned:
-                pin_bad = True
-            break
+
+    def flow(stmts, pinned: set[str]) -> tuple[set[str], bool]:
+        """``(pins held after stmts, whether control gets past them)``, through
+        try, if and with bodies; a numeric import is checked where it stands."""
+        nonlocal has_num, pin_bad
+        for s in stmts:
+            if isinstance(s, ast.If):
+                pinned, on = join([flow(s.body, set(pinned)), flow(s.orelse, set(pinned))])
+            elif isinstance(s, (ast.Try, ast.TryStar)):
+                body, on = flow(s.body, set(pinned))
+                ends = [flow(s.orelse, body) if on else (body, False)]
+                # A handler may be entered before the body set anything.
+                ends += [flow(h.body, set(pinned)) for h in s.handlers]
+                last, finishes = flow(s.finalbody, set(pinned))
+                pinned, on = join(ends)
+                pinned, on = pinned | last, on and finishes
+            elif isinstance(s, (ast.With, ast.AsyncWith)):
+                pinned, on = flow(s.body, pinned)
+            else:
+                _scan_pin_stmt(s, pinned, const_seqs)
+                if isinstance(s, (ast.Import, ast.ImportFrom)):
+                    imports = [s]
+                elif isinstance(s, (ast.Assign, ast.AnnAssign, ast.Expr)):
+                    imports = ast.walk(s)
+                else:
+                    imports = []
+                if any(_numeric_mod_hits(n) for n in imports):
+                    has_num = True
+                    if not set(THREAD_PINS) <= pinned:
+                        pin_bad = True
+                on = not isinstance(s, ast.Raise)
+            if not on:
+                return pinned, False
+        return pinned, True
+
+    def join(ends) -> tuple[set[str], bool]:
+        """The pins every path that gets past holds."""
+        past = [p for p, on in ends if on]
+        return set.intersection(*(past or [p for p, _ in ends])), bool(past)
+
+    pinned, _ = flow(tree.body, set())
     if not has_num:
         for node in ast.walk(tree):
             if _numeric_mod_hits(node):
@@ -1083,6 +1115,20 @@ def contract_scan(paths: list[Path] | None = None,
     return bad
 
 
+def _scan_child(code: str, *args: str) -> subprocess.CompletedProcess:
+    """``code`` in a child that imports this module. Its ``contract scan:`` lines
+    are printed here whatever it exits with: the captured rest shows only on failure."""
+    proc = subprocess.run(
+        [sys.executable, "-c",
+         "import sys; sys.path.insert(0, 'tests'); import harness_headers; " + code, *args],
+        cwd=ROOT, env=os.environ, capture_output=True, text=True,
+    )
+    for line in proc.stdout.splitlines():
+        if line.lstrip().startswith("contract scan:"):
+            print(line)
+    return proc
+
+
 def check_repo_roots() -> None:
     """The production walk, imported.
 
@@ -1122,12 +1168,7 @@ def check_repo_roots() -> None:
     # that insertion, so the scan has to make the same insertion. Without it
     # the child raises ModuleNotFoundError: No module named 'harness_headers'
     # (fast 3.14 on 95880c58).
-    proc = subprocess.run(
-        [sys.executable, "-c",
-         "import sys; sys.path.insert(0, 'tests'); "
-         "import harness_headers; raise SystemExit(harness_headers.inline_scan())"],
-        cwd=ROOT, env=os.environ, capture_output=True, text=True,
-    )
+    proc = _scan_child("raise SystemExit(harness_headers.inline_scan())")
     R.check("every inlined walk matches the canonical helper and no depth root remains",
             proc.returncode == 0, (proc.stdout + proc.stderr)[-400:])
 
@@ -1223,6 +1264,20 @@ def main() -> int:
                     set(marked) <= seen, repr(sorted(seen)))
             R.check(f"{label} does not read the word in prose as the marker (null control)",
                     not set(prose) & seen, repr(sorted(seen)))
+    misplaced = misplaced_markers()
+    R.check("no harness carries an indented or commented live-header: line, which marks nothing",
+            not misplaced, "; ".join(misplaced))
+    with tempfile.TemporaryDirectory() as td:
+        bad = ["dev/audit/harnesses/sub/indented.py", "dev/audit/rounds/round9/D1/commented.py"]
+        fine = {"dev/audit/harnesses/kept.py": '"""A header.\n\nlive-header: kept.\n"""\n',
+                "dev/audit/rounds/round9/D1/prose.py": '"""Not a live-header: harness."""\n'}
+        for rel, text in {bad[0]: '"""A header.\n    live-header: kept.\n"""\n',
+                          bad[1]: "# live-header: kept.\n", **fine}.items():
+            (Path(td) / rel).parent.mkdir(parents=True, exist_ok=True)
+            (Path(td) / rel).write_text(text)
+        found = misplaced_markers(Path(td))
+        R.check("an indented or commented marker is refused by file name; prose and a marker are not",
+                found == bad, repr(found))
     clean, detail = dirty_registers()
     R.check(
         "the executed harnesses leave their committed output byte-identical",
@@ -1322,12 +1377,18 @@ def main() -> int:
             f"{contract_defects(good_loop)!r} / {contract_defects(good_ind)!r} / {contract_defects(pure_helper)!r}")
     # #4888: the pin order holds inside module-level try/if/with, and through importlib.
     pins = "".join(f'os.environ.setdefault("{k}", "1")\n' for k in THREAD_PINS)
+    block = "".join(f"    {ln}\n" for ln in pins.splitlines())
     late = {
         "try": "import os\ntry:\n    import numpy\nexcept ImportError:\n    pass\n" + pins + "import numpy\n",
         "except": "import os\ntry:\n    pass\nexcept ImportError:\n    import numpy\n" + pins + "import numpy\n",
         "if": "import os\nif os:\n    import numpy\n" + pins + "import numpy\n",
         "with": "import os\nwith open(__file__):\n    import numpy\n" + pins + "import numpy\n",
         "importlib": 'import os, importlib\nnp = importlib.import_module("numpy")\n' + pins,
+        "pins in one if arm": "import os\nif os.environ.get('X'):\n" + block + "import numpy\n",
+        "pins in the other arm": "import os\nif os:\n" + block + "else:\n    import numpy\n",
+        "pins in a handler only": "import os\ntry:\n    pass\nexcept OSError:\n" + block + "import numpy\n",
+        "pins in a try body with a passing handler":
+            "import os\ntry:\n" + block + "except OSError:\n    pass\nimport numpy\n",
         "importlib in a def only": 'import importlib\ndef f():\n    importlib.import_module("numpy")\n',
     }
     for label, src in late.items():
@@ -1340,8 +1401,16 @@ def main() -> int:
         "import os, importlib\nj = importlib.import_module(\"json\")\n" + pins + "import numpy\n",
         "import os\ndef f():\n    import numpy\n" + pins + "import numpy\n",
     ]
+    early += [
+        "import os\ntry:\n" + block + "    import numpy\nexcept ImportError:\n    pass\n",
+        "import os\nif os:\n" + block + "else:\n" + block + "import numpy\n",
+        "import os\nif os:\n    raise SystemExit(0)\nelse:\n" + block + "import numpy\n",
+        "import os\ntry:\n" + block + "except OSError:\n    raise\nimport numpy\n",
+        "import os\ntry:\n    pass\nfinally:\n" + block + "import numpy\n",
+        "import os\nwith open(__file__):\n" + block + "import numpy\n",
+    ]
     R.check("harness contract passes pins ahead of such an import, another module, and a def body",
-            [contract_defects(s) for s in early] == [()] * 4,
+            [contract_defects(s) for s in early] == [()] * 10,
             repr([contract_defects(s) for s in early]))
     with tempfile.TemporaryDirectory() as td:
         p_ok = Path(td) / "ok.py"
@@ -1368,6 +1437,19 @@ def main() -> int:
         with contextlib.redirect_stdout(checkout_out):
             checkout = contract_scan(None, {"gone.py": ("pin",)}, part)
         bare = contract_scan(None, {}, empty)
+        (Path(td) / "nogit").mkdir()
+        relayed, silent = io.StringIO(), io.StringIO()
+        code = ("harness_headers.contract_scan(None, {}, harness_headers.Path(sys.argv[1])); "
+                "raise SystemExit(int(sys.argv[2]))")
+        with contextlib.redirect_stdout(relayed):
+            rcs = [_scan_child(code, str(Path(td) / "nogit"), rc).returncode for rc in ("0", "1")]
+        with contextlib.redirect_stdout(silent):
+            _scan_child(code, str(part), "0")
+        R.check("the scan child's contract scan: lines are printed, passing or failing",
+                rcs == [0, 1] and relayed.getvalue().count("contract scan: no .git") == 2,
+                f"rcs={rcs} {relayed.getvalue()!r}")
+        R.check("and a child scanning a checkout prints none (null control)",
+                silent.getvalue() == "", repr(silent.getvalue()))
         # A linked worktree has .git as a file.
         (part / ".git").rmdir()
         (part / ".git").write_text("gitdir: elsewhere\n")
