@@ -1,0 +1,201 @@
+== a missing bg trace skipped: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7fa6addd4a90>: it's not found as __main__._fold_worker
+== an empty trace read whole: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7f81c11d0a90>: it's not found as __main__._fold_worker
+== a partial trace read whole: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7f98326f0a90>: it's not found as __main__._fold_worker
+== a signal death read as partial: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7fd9c407ca90>: it's not found as __main__._fold_worker
+== check drops the trace refusals: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7f260bbd0a90>: it's not found as __main__._fold_worker
+== record passes over a broken trace: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7ff24caf0a90>: it's not found as __main__._fold_worker
+== settle never rewrites the index: self-test rc 1
+     FAIL record: a traced run of the job writes one entry per gated step (rc=1)
+     FAIL record: a step's open is a file, its failed test -f a probe, its ls a dir
+     FAIL record: a detached self-test's reads are its waiter's
+     FAIL record: the steps run in a scratch clone, without the seat's merge driver: the read a step makes only where none is configured is recorded
+     FAIL record --step --out: the step is re-measured into that file, the other entries kept
+     FAIL record refuses with no strace (2), an unknown step (2), an inconsistent job (1), and fails a failing step (1), naming it
+     FAIL record: an empty trace fails the record, naming it
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7f11d8b20a90>: it's not found as __main__._fold_worker
+== the settle command a no-op: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7fdc02cf0a90>: it's not found as __main__._fold_worker
+== settle_gaps reads no job: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7f0871b509e0>: it's not found as __main__._fold_worker
+== static skips the settle check: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7fdb4ca20a90>: it's not found as __main__._fold_worker
+== record replaces the committed entry again: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7feb199d49e0>: it's not found as __main__._fold_worker
+== record keeps a step the workflow no longer gates: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7f4c0e2e09e0>: it's not found as __main__._fold_worker
+== prune clears a flag the entry does not set: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7f3829a9ca90>: it's not found as __main__._fold_worker
+== prune drops a list item the entry does not hold: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7f36c37d0a90>: it's not found as __main__._fold_worker
+== prune writes nothing: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7f0ad53d0a90>: it's not found as __main__._fold_worker
+== prune accepts an unknown drop: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7f000f8f0a90>: it's not found as __main__._fold_worker
+== check --write writes the bare measurement: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7f48f4414a90>: it's not found as __main__._fold_worker
+== the union drops a committed list entry: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7f1df78d0b40>: it's not found as __main__._fold_worker
+     FAIL union_entries keeps a committed read and flag the run did not measure, adds the run's, takes the run's run_sha and drops an entry no step measured
+== the union drops a committed flag: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7f10e0ad0b40>: it's not found as __main__._fold_worker
+     FAIL union_entries keeps a committed read and flag the run did not measure, adds the run's, takes the run's run_sha and drops an entry no step measured
+== drift refuses a probe the run's own listed dir answers: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7fa5c0cd0a90>: it's not found as __main__._fold_worker
+     FAIL drift: a probe under a directory the run listed is refused once, as the dirs miss, live and compacted alike (null control: the compaction dropped it)
+== CI never settles the index: self-test rc 1
+     FAIL the live job settles the index in an untraced step before its first traced one
+   selftest_scope self-test: 185 checks, 1 failed
+== CI swallows a failed settle: self-test rc 1
+     FAIL the live job settles the index in an untraced step before its first traced one
+   selftest_scope self-test: 185 checks, 1 failed
+== only launch untraced (the incident's wrapper): self-test rc 1
+     FAIL wrapper: the ungated steps ['scope', 'strace', 'launch', 'drift', 'absorb', 'unread'] run untraced
+   selftest_scope self-test: 185 checks, 1 failed
+== no strace exec'd anyway: self-test rc 1
+     FAIL wrapper: no strace on PATH runs the step and the --as command untraced, saying so
+   selftest_scope self-test: 185 checks, 1 failed
+== exit lines suppressed (-qq): self-test rc 1
+     FAIL record: a traced run of the job writes one entry per gated step (rc=1)
+     FAIL record --step --out: the step is re-measured into that file, the other entries kept
+     FAIL wrapper: a gated step runs under strace -q into step-ID.trace (null control)
+     FAIL wrapper: --as NAME runs under strace -q into bg-NAME.trace
+     FAIL precheck: under the real tracer the step's new read is refused the same
+   selftest_scope self-test: 185 checks, 5 failed
+== drift traced again: self-test rc 1
+     FAIL wrapper: the ungated steps ['scope', 'strace', 'launch', 'drift', 'absorb', 'unread'] run untraced
+     FAIL wrapper: its UNTRACED list is UNGATED
+   selftest_scope self-test: 185 checks, 2 failed
+== prune goes on over an unreadable table: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7fafb0f20a90>: it's not found as __main__._fold_worker
+== record traces in the seat's own checkout: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7f7eec024a90>: it's not found as __main__._fold_worker
+== the scratch clone keeps no working-tree change: self-test rc 1
+     FAIL record: a traced run of the job writes one entry per gated step (rc=1)
+     FAIL record: a step's open is a file, its failed test -f a probe, its ls a dir
+     FAIL record: a detached self-test's reads are its waiter's
+     FAIL record: the steps run in a scratch clone, without the seat's merge driver: the read a step makes only where none is configured is recorded
+     FAIL record --step --out: the step is re-measured into that file, the other entries kept
+     FAIL record refuses with no strace (2), an unknown step (2), an inconsistent job (1), and fails a failing step (1), naming it
+     FAIL record: an empty trace fails the record, naming it
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7f6fe6f20a90>: it's not found as __main__._fold_worker
+== the scratch clone skips a staged file: self-test rc 1
+     FAIL record: a traced run of the job writes one entry per gated step (rc=1)
+     FAIL record: a step's open is a file, its failed test -f a probe, its ls a dir
+     FAIL record: a detached self-test's reads are its waiter's
+     FAIL record: the steps run in a scratch clone, without the seat's merge driver: the read a step makes only where none is configured is recorded
+     FAIL record --step --out: the step is re-measured into that file, the other entries kept
+     FAIL record refuses with no strace (2), an unknown step (2), an inconsistent job (1), and fails a failing step (1), naming it
+     FAIL record: an empty trace fails the record, naming it
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7f4a21970a90>: it's not found as __main__._fold_worker
+== trace_steps traces over an unsettled index: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7f428749ca90>: it's not found as __main__._fold_worker
+== an undecorated path resolved against the instrument's own checkout: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7ff76227ca90>: it's not found as __main__._fold_worker
+== absorb carries a step recorded under another run text: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7fba12df4a90>: it's not found as __main__._fold_worker
+== absorb carries a read that names nothing at this head: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7f88cd720a90>: it's not found as __main__._fold_worker
+== absorb carries a probe that is ignored or retired: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7f42b94b89e0>: it's not found as __main__._fold_worker
+== absorb rewrites a table it added nothing to: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7fc95047ca90>: it's not found as __main__._fold_worker
+== absorb goes on over an unreadable source: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7fcd457d4a90>: it's not found as __main__._fold_worker
+== absorb writes the live table over --out: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7ffb4babca90>: it's not found as __main__._fold_worker
+== touched_steps passes over a changed script: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7f300a5d0b40>: it's not found as __main__._fold_worker
+== touched_steps takes any path a script name contains or ends: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7f75d1cbca90>: it's not found as __main__._fold_worker
+== touched_steps forgets what a waiter launcher starts: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7feae3ff4b40>: it's not found as __main__._fold_worker
+== touched_steps passes over a step recorded under another run text: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7faf298d0b40>: it's not found as __main__._fold_worker
+== precheck grades no drift: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7f75b0c14a90>: it's not found as __main__._fold_worker
+== precheck charges the branch main's own drift: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7f6b43cd09e0>: it's not found as __main__._fold_worker
+== precheck traces the merge base once for each refusal: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7f699e570a90>: it's not found as __main__._fold_worker
+== base_drift excuses a refusal the base does not draw: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7fc540af0a90>: it's not found as __main__._fold_worker
+== base_trace traces the head again: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7fd9fd570a90>: it's not found as __main__._fold_worker
+== base_trace grades the base against the head's table: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7f1f287d0a90>: it's not found as __main__._fold_worker
+== precheck leaves the merge base's trace running when the head's raises: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7fdeb45d0a90>: it's not found as __main__._fold_worker
+== the scratch clone lays the working tree over a named commit: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7f0d2467ca90>: it's not found as __main__._fold_worker
+== precheck passes a step that failed under the tracer: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7fc48fff4a90>: it's not found as __main__._fold_worker
+== precheck skips over a refusal when a step failed: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7fd7399d0a90>: it's not found as __main__._fold_worker
+== precheck drops a broken trace: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7f96f92d0a90>: it's not found as __main__._fold_worker
+== precheck runs on with no strace: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7f7bc8a14a90>: it's not found as __main__._fold_worker
+== precheck traces when nothing is touched: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7fa4ee424a90>: it's not found as __main__._fold_worker
+== a partial drift names the untraced steps: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7ffaa76d0a90>: it's not found as __main__._fold_worker
+== a partial drift names an extra entry: self-test rc 1
+   AttributeError: module '__main__' has no attribute '_fold_worker'
+   _pickle.PicklingError: Can't pickle <function _fold_worker at 0x7fb8e7af0a90>: it's not found as __main__._fold_worker
+SELFTEST-SCOPE MUTANTS: every mutant refused
