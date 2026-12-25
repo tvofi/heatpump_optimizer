@@ -1,0 +1,1 @@
+reused 0 of 31 script measurements; a reused script's data is trusted from the closures table and is NOT re-measured by this run or by the pushes after it -- the full re-measure backstop is gone, and a wrong closure hides until the coverage cache key changes
