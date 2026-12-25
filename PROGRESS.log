@@ -5,3 +5,4 @@
 1798170574 CKPT waiting on unshallow fetch snapshot 71cd27b4d5ab
 1798170662 CKPT heartbeat: run in progress snapshot 4226760aaa21
 1798170673 CKPT run finished; reading RESULT.md snapshot 2e9ed73f8d61
+1798170762 CKPT waiting on republish of corrected RESULT snapshot 5d358a2f7ed6
