@@ -1,3 +1,4 @@
 1798175708 INIT r12-ciproxy-batchc-45ac0e07-suites-b2
 1798175897 HB alive
 1798175897 CKPT checked out 45ac0e07, building venv-ci for the batch C suite run snapshot 9c3c323da898
+1798176185 CKPT ran tests/doc_claims.py rc=143 snapshot 834367caf088
