@@ -8,3 +8,4 @@
 1798176474 CKPT ran tests/doc_claims.py rc=0 snapshot 45f7b8085930
 1798176506 HB alive
 1798176592 CKPT ran tests/class_ratchet.py rc=0 snapshot c23f424ba736
+1798176603 CKPT ran tests/features_model.py rc=0 snapshot 0915e931d4c4
