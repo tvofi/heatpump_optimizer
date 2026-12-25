@@ -40,3 +40,7 @@
 02:02:15 unchanged tests/solar_alignment.py: rc=0 failed=0 1s
 02:02:15 crash only custom_components/heatpump_optimizer/thermal_model.py:870 BOOLOP under tests/solar_alignment.py: TypeError AT THE MUTATED LINE, to be read: TypeError: 'NoneType' object is not subscriptable
 02:02:16 crash only custom_components/heatpump_optimizer/thermal_model.py:870 BOOLOP under tests/plan_view.py: TypeError AT THE MUTATED LINE, to be read: TypeError: 'NoneType' object is not subscriptable
+02:02:39 unchanged tests/block_duty.py: rc=0 failed=0 19s
+02:02:39 KILLED custom_components/heatpump_optimizer/thermal_model.py:870 BOOLOP by tests/block_duty.py (4s): precondition: with no hysteresis the plan begins a charge on a tank at or above 51 degC; with a 4 K hysteresis no planned charge after step 0 begins at or above
+02:02:44 unchanged tests/manual_plan.py: rc=0 failed=0 20s
+02:02:44 crash only custom_components/heatpump_optimizer/coordinator.py:5247 GUARD_OFF under tests/manual_plan.py: homeassistant.helpers.update_coordinator.UpdateFailed: Error updating data; technical detail: division by zero

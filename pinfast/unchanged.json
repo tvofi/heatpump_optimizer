@@ -5,6 +5,12 @@
   "seconds": 92.0,
   "harmless": "LIVES"
  },
+ "tests/block_duty.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 19.1,
+  "harmless": "LIVES"
+ },
  "tests/boost_drift_replay.py": {
   "rc": 0,
   "failed": 0,
@@ -57,6 +63,12 @@
   "rc": 0,
   "failed": 0,
   "seconds": 14.4,
+  "harmless": "LIVES"
+ },
+ "tests/manual_plan.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 20.2,
   "harmless": "LIVES"
  },
  "tests/optimality.py": {

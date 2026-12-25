@@ -96,13 +96,15 @@
    "passed": [
     "tests/guard_pins.py"
    ],
-   "crash": {},
+   "crash": {
+    "tests/manual_plan.py": "homeassistant.helpers.update_coordinator.UpdateFailed: Error updating data; technical detail: division by zero"
+   },
    "timed_out": [],
    "cannot_judge": [
     "tests/entities.py"
    ],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/manual_plan.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
@@ -126,7 +128,6 @@
     "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
-    "tests/manual_plan.py",
     "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/structure.py",
@@ -187,7 +188,11 @@
    "site": "custom_components/heatpump_optimizer/dhw_charges.py:141 CMP_BOUND",
    "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:refill_premium CMP_BOUND df58fa19",
    "new": "return (headroom, premium) if np.any(premium >= 1e-9) else (None, None)",
-   "passed": [],
+   "passed": [
+    "tests/guard_pins.py",
+    "tests/manual_plan.py",
+    "tests/plan_view.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -219,11 +224,8 @@
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
-    "tests/guard_pins.py",
     "tests/harness_headers.py",
-    "tests/manual_plan.py",
     "tests/optimality.py",
-    "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
@@ -237,7 +239,9 @@
    "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_min_cost CLAMP_DROP de578e15",
    "new": "slope = np.divide(g(p_dhw_max) - g((headroom)), over,",
    "passed": [
-    "tests/guard_pins.py"
+    "tests/guard_pins.py",
+    "tests/manual_plan.py",
+    "tests/plan_view.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -271,9 +275,7 @@
     "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
-    "tests/manual_plan.py",
     "tests/optimality.py",
-    "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
@@ -463,8 +465,10 @@
    "anchor": "custom_components/heatpump_optimizer/fd_gradient.py:run_once GUARD_OFF 43a8a5ad",
    "new": "if False:",
    "passed": [
+    "tests/block_duty.py",
     "tests/debug_collect.py",
     "tests/guard_pins.py",
+    "tests/manual_plan.py",
     "tests/plan_view.py"
    ],
    "crash": {},
@@ -478,7 +482,6 @@
     "tests/arch_score_head.py",
     "tests/assistant.py",
     "tests/backtest.py",
-    "tests/block_duty.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
@@ -498,7 +501,6 @@
     "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
-    "tests/manual_plan.py",
     "tests/optimality.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
@@ -688,56 +690,6 @@
     "tests/solar_alignment.py",
     "tests/structure.py",
     "tests/typing_ruler.py",
-    "tests/wood_advisor.py"
-   ]
-  },
-  {
-   "site": "custom_components/heatpump_optimizer/thermal_model.py:870 BOOLOP",
-   "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.dhw_inlet_reference BOOLOP bf1830e9",
-   "new": "if (cached := self._dhw_inlet_cache) is not None or cached[0] == key:",
-   "passed": [],
-   "crash": {
-    "tests/guard_pins.py": "TypeError AT THE MUTATED LINE, to be read: TypeError: 'NoneType' object is not subscriptable",
-    "tests/solar_alignment.py": "TypeError AT THE MUTATED LINE, to be read: TypeError: 'NoneType' object is not subscriptable",
-    "tests/plan_view.py": "TypeError AT THE MUTATED LINE, to be read: TypeError: 'NoneType' object is not subscriptable"
-   },
-   "timed_out": [],
-   "cannot_judge": [
-    "tests/entities.py"
-   ],
-   "why": "",
-   "table_says": "killed by tests/guard_pins.py",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/backtest.py",
-    "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
-    "tests/cycle_lane.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/edge.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/features_surface.py",
-    "tests/finite_boundary.py",
-    "tests/harness_headers.py",
-    "tests/manual_plan.py",
-    "tests/optimality.py",
-    "tests/stress.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py",
-    "tests/validate.py",
     "tests/wood_advisor.py"
    ]
   },
