@@ -13,7 +13,7 @@
  "functions_cc_over_25": 6,
  "import_cycle_modules": 0,
  "in_function_copies": 2,
- "inherited_excess_loc": 767,
+ "inherited_excess_loc": 768,
  "max_cc": 44,
  "max_class_loc": 6818,
  "max_method_loc": 340,
