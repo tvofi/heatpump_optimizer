@@ -14,3 +14,4 @@
 1798240461 HB waits for done-gate-three
 1798240734 HB waits for done-gate-three
 1798241009 CKPT arch_score_head.py rc=BOX (non-zero; kernel OOM kill reported during run); arch_score.py rc=0, class_ratchet.py rc=0 snapshot 46acc9d2c029
+1798241014 INBOX acked through 1
