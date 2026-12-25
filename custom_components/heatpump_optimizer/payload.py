@@ -897,6 +897,7 @@ class DhwView(DisinfectionView, total=False):
     dhw_legionella_enabled: bool
     dhw_legionella_cycle_active: bool
     dhw_legionella_due_in_hours: float | None
+    dhw_legionella_last_confirmed: str | None
     dhw_inlet_temperature: float
     dhw_mixed: DhwMixed
     dhw_draw_stats: dict[str, DrawStat]

@@ -29,7 +29,7 @@ from typing import Any, Callable, NamedTuple, Protocol
 import numpy as np
 from scipy.optimize import linprog
 
-from . import pv
+from . import pv, tank_top
 from .const import DHW_QUANTILE_MIN_EVENTS
 from .dhw_charges import (
     SHORTFALL_K, ChargeRuns, walk_beside, beside_series, commit_charges, refill_premium, run_levels, whole_charges)
@@ -253,6 +253,50 @@ def _drop_off_steps(mask: np.ndarray, off: np.ndarray | None) -> np.ndarray:
     # the expression is the ruler's ``no-any-return``.
     kept: np.ndarray = mask & ~off
     return kept
+
+
+def _top_climb_reach_step(
+    ramp: np.ndarray, target: float, dt: float, learned: float | None,
+    reach_step: int, off: np.ndarray | None,
+) -> int:
+    """``reach_step`` with the climb near the target at the slower top rate.
+
+    ``ramp`` is the flat-out tank trajectory. Unchanged when the top rate is
+    not under the full rate; the horizon's length when the climb does not fit.
+    """
+    n_steps = len(ramp) - 1
+    if reach_step >= n_steps:
+        return reach_step
+    lo = target - tank_top.TOP_BAND_K
+    full = float(np.max(np.diff(ramp[: reach_step + 2]))) / dt
+    rate = tank_top.climb_rate(full, learned)
+    if full <= 0.0 or rate >= full:
+        return reach_step
+    first = 0 if ramp[0] >= lo else int(np.argmax(ramp[1:] >= lo)) + 1
+    temp = max(float(ramp[0]), lo)
+    for i in range(first, n_steps):
+        if off is None or not off[i]:
+            temp += rate * dt
+        if temp >= target - 1e-6:
+            return max(reach_step, i)
+    return n_steps
+
+
+def _place_due_step(
+    prices: np.ndarray, reach_step: int, limit: int, off: np.ndarray | None
+) -> int | None:
+    """The cheapest reachable step under ``limit`` for a cycle that is due.
+
+    Never before ``reach_step``, the first step the tank can be at temperature
+    by. Where no step in the horizon reaches it, the first step the pump may
+    run: the cycle then charges, and a later solve reaches further. A cycle
+    never waits for a better price past its deadline.
+    """
+    n_steps = len(prices)
+    if reach_step >= n_steps:
+        return _place_legionella_step(prices, 0, 1, off)
+    first = min(max(reach_step, 0), n_steps - 1)
+    return _place_legionella_step(prices, first, max(first + 1, min(limit, n_steps)), off)
 
 
 class _DhwLegionellaPlan(NamedTuple):
@@ -584,41 +628,14 @@ class DhwPlanner:
                 float(initial_state.dhw_temperature), outdoor_temps, draw_rates, dt, humidity, exo_kw)
             hot = np.where(ramp[1:] >= params.dhw_legionella_temp - 1e-6)[0]
             reach_step = int(hot[0]) if hot.size else n_steps
+            reach_step = _top_climb_reach_step(
+                ramp, float(params.dhw_legionella_temp), dt,
+                params.dhw_top_climb_c_per_h, reach_step, off)
+            if initial_state.dhw_cycle_running:
+                # A running cycle is due now, whatever the prices.
+                deadline_step = min(deadline_step, reach_step)
             if deadline_step < n_steps:
-                # The hard deadline is inside this horizon: place the cycle
-                # at the cheapest hour before it, elastic or not. Hygiene
-                # never waits for a better price.
-                #
-                # An OVERDUE cycle (a negative deadline, from a timer that
-                # never got its reset) used to collapse this to
-                # ``limit = 1`` and pin the requirement on step 0 of every
-                # single solve. Step 0 is the one step the tank provably
-                # cannot reach 60 °C in, so the requirement was missed, the
-                # timer stayed overdue, and the next solve pinned step 0
-                # again — a latch that never disinfected anything. Overdue
-                # therefore means "at the cheapest step from the moment the
-                # tank can actually be there", not "now".
-                if reach_step >= n_steps:
-                    # The tank cannot be AT the disinfection temperature
-                    # anywhere in this horizon — a big tank, a small pump, or
-                    # simply a cold start. Clamping the placement to the
-                    # last step is the worst of the three options: the
-                    # cycle is then never the current action, so the boost
-                    # is never commanded, the tracker never runs, and the
-                    # "cannot reach temperature" notice can never be
-                    # raised — a permanent latch nobody is told about.
-                    # Starting at the first step the pump may run is what
-                    # makes progress: the tank charges, the next solve starts
-                    # warmer, `reach_step` shrinks, and if it never does, the
-                    # shortfall is observed and reported. An Off window on
-                    # step 0 moves that start to the next free step.
-                    place_idx = _place_legionella_step(dhw_prices, 0, 1, off)
-                else:
-                    first = min(max(reach_step, 0), n_steps - 1)
-                    limit = max(first + 1, min(deadline_step + 1, n_steps))
-                    place_idx = _place_legionella_step(
-                        dhw_prices, first, limit, off
-                    )
+                place_idx = _place_due_step(dhw_prices, reach_step, deadline_step + 1, off)
             elif (
                 params.dhw_elastic_legionella_enabled
                 and params.dhw_legionella_price_ceiling is not None
@@ -736,6 +753,10 @@ class DhwPlanner:
                     0.5,
                 )
                 rise = dhw_heat_kw(params, cop, need, p_dhw_run, p_dhw_run + _exo_at(self._beside_kw, nxt)) * dt / c_dhw
+                if need > params.dhw_legionella_temp - tank_top.TOP_BAND_K:
+                    top = tank_top.climb_rate(rise / dt, params.dhw_top_climb_c_per_h)
+                    if top < rise / dt:
+                        rise = top * dt
                 drawn = (float(draw_rates[nxt]) - _exo_at(exo_kw, nxt)) * dt / c_dhw
                 need = (need + drawn - gain - rise) / max(decay, 1e-6)
                 if need > boost_top:

@@ -1108,7 +1108,7 @@ def _window_open(snap: Any, now: datetime) -> bool:
 def _dhw_floor(coord: Any, snap: Any, now: datetime, resume: bool = False) -> str | None:
     if snap.disinfecting:
         return RELEASE_DISINFECTION
-    if _due_inside_horizon(coord):
+    if not getattr(snap, "cycle_refused", False) and _due_inside_horizon(coord):
         return RELEASE_LEGIONELLA
     temp = getattr(snap.state, "dhw_temperature", None)
     floor = getattr(snap.params, "dhw_min_temp", None)

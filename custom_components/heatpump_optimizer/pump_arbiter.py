@@ -204,7 +204,7 @@ from .inputs import (
     setpoint_range_c, write_setpoint_c,
 )
 from .log_latch import log_held
-from .payload import REASON_LEGIONELLA, CurrentAction
+from .payload import REASON_LEGIONELLA, REASON_MANUAL, CurrentAction
 from .runs import supply_settled, switch_age
 from .plan_step import PLAN_STEP_MINUTES, plan_step_index, plan_step_start, planned_value as _planned_room
 from .drift import utc_elapsed_seconds, utc_shift
@@ -368,6 +368,10 @@ class ArbiterInputs:
     outdoor_c: float | None = None
     #: ``state.room_temperature`` is measured, not ``coordinator.house_level``'s stand-in.
     house_measured: bool = True
+    #: The duty a running disinfection cycle holds (``LegionellaGuard.cycle_duty``).
+    cycle_duty: str | None = None
+    #: A person ended the cycle and that interrupt still stands.
+    cycle_refused: bool = False
 
     @property
     def entry_id(self) -> str | None:
@@ -1400,6 +1404,8 @@ def _planned_duty(coord: Any, inp: ArbiterInputs, now: datetime) -> str | None:
     if experiment is not None:
         return _experiment_duty(inp, experiment)
     held = boost.held_for(coord)
+    if inp.cycle_duty is not None:
+        return "both" if held.active(boost.CHANNEL_SPACE, now) else inp.cycle_duty
     result = None if inp.plan_stale else inp.plan
     duty = None if result is None else step_duty(result, now)
     space = held.active(boost.CHANNEL_SPACE, now)
@@ -2031,11 +2037,33 @@ def cooling_mode(inp: ArbiterInputs, signals: Any = None) -> Any:
     return mode if mode.cooling else None
 
 
+def cycle_interrupt(coord: Any, started: datetime, action: Any, signals: Any) -> str | None:
+    """What ends a cycle begun at ``started``: ``hand`` (a person), ``cut_off`` or ``None``."""
+    now = dt_util.now()
+    if coord.mode not in (MODE_AUTO, MODE_ECONOMY):
+        return "hand"
+    held = boost.held_for(coord)
+    blocked_at = held.started(boost.CHANNEL_DHW, block=True)
+    if (held.block_active(boost.CHANNEL_DHW, now) and blocked_at is not None
+            and utc_elapsed_seconds(blocked_at, started) > 0):
+        return "hand"
+    action = action or {}
+    if action.get("dhw_reason") == REASON_MANUAL and not action.get("dhw_power"):
+        return "hand"
+    if fault_hold.held(coord.entry) or signals.dhw_blocked:
+        return "cut_off"
+    off = quiet_windows.step_actions(
+        plan_step_start(now), 1, PLAN_STEP_MINUTES / 60.0, None, coord.effective_config.quiet_off_windows)
+    return "cut_off" if off is not None and int(off[0]) == quiet_windows.ACTION_OFF else None
+
+
 def step_supply(inp: ArbiterInputs, boosts: Any, now: datetime) -> bool | None:
     """The supply the plan commands for the step covering ``now``; ``None`` where the cycle's write is not the plan's:
     a non-plan mode, an experiment's override, a stale or missing plan, or an instant outside it. A full block
     (``boosts``, the coordinator's ``boost.BoostState``) is off, and a live boost on either channel is on.
     """
+    if inp.cycle_duty is not None and not boosts.full_block(now):
+        return True
     if not _plan_speaks(inp):
         return None
     if boosts.full_block(now) or boosts.active(boost.CHANNEL_SPACE, now) or boosts.active(boost.CHANNEL_DHW, now):
