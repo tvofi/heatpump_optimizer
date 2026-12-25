@@ -74,3 +74,6 @@
 04:23:35 harmless comment under tests/validate.py: LIVES 37s
 04:23:35 crash only custom_components/heatpump_optimizer/optimizer.py:994 GUARD_OFF under tests/validate.py: KeyError: 'lower_floor_temperature'
 04:26:02 KILLED custom_components/heatpump_optimizer/optimizer.py:2050 GUARD_OFF by tests/features_model.py (57s): the combi flux a published plan is scored on is derated at space + hot water, one and two zones; at derate 0 the level is not read
+04:26:20 harmless comment under tests/features_dhw.py: LIVES 90s
+04:26:20 crash only custom_components/heatpump_optimizer/optimizer.py:994 GUARD_OFF under tests/features_dhw.py: KeyError: 'lower_floor_temperature'
+04:26:22 KILLED custom_components/heatpump_optimizer/optimizer.py:3422 BOOLOP by tests/features_model.py (20s): the horizon's room heat is padded with zero rows to the horizon, cut to it, however many its columns; None when all-zero or not a table

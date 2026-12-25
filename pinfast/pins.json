@@ -9,6 +9,11 @@
     "old": "        if not self.model.params.nzone_active:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=17."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:_horizon_weather BOOLOP 6ed25668": {
+    "killed_by": "tests/features_model.py",
+    "old": "        if rk.ndim == 2 and np.any((rk := rk[:n_steps]) > 0.0):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if rk.ndim == 2 or np.any((rk := rk[:n_steps]) > 0.0):`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:_judged RETURN_DEL 127322ba": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return np.asarray(result.sensor_trajectory(two_zone), dtype=float), floors",

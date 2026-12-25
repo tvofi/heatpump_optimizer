@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_horizon_weather BOOLOP 6ed25668",
+  "killed_by": "tests/features_model.py",
+  "old": "        if rk.ndim == 2 and np.any((rk := rk[:n_steps]) > 0.0):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if rk.ndim == 2 or np.any((rk := rk[:n_steps]) > 0.0):`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+}
