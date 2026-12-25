@@ -20,3 +20,4 @@
 1798209657 INBOX acked through 1
 1798209662 HALT ended the run 21606
 1798209665 DONE STOPPED: Superseded by rows9 at e021d40d: push what you have to your ref, then end.
+1798209685 CKPT STOP received; runs ended; partial rows (294) published with status stopped at 834bd2cc snapshot feb7242fadcf
