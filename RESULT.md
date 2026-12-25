@@ -12,7 +12,7 @@ features_actuation rc=0 seconds=106
 manual_plan rc=0 seconds=17
 golden rc=1 seconds=0
 guard_pins rc=0 seconds=12
-rolling NOT RUN
+rolling rc=0 seconds=344
 optimality NOT RUN
 edge NOT RUN
 --- FAIL lines (3 following lines) ---
