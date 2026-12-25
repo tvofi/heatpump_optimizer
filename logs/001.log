@@ -1,87 +1,3 @@
-Learned solar_aperture starts again: its temperature sensor changed
-Learned internal_gains_profile starts again: its temperature sensor changed
-Learned cop_scale starts again: its temperature sensor changed
-Learned cop_baseline_measured starts again: its temperature sensor changed
-Learned cop_health_cusum_measured starts again: its temperature sensor changed
-Learned capacity_envelope starts again: its temperature sensor changed
-Learned flow_bias starts again: its temperature sensor changed
-Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
-Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
-Learned defrost starts again: its temperature sensor changed
-Learned vent_cusum starts again: its temperature sensor changed
-Learned solar_aperture starts again: its temperature sensor changed
-Learned internal_gains_profile starts again: its temperature sensor changed
-Learned cop_scale starts again: its temperature sensor changed
-Learned cop_baseline_measured starts again: its temperature sensor changed
-Learned cop_health_cusum_measured starts again: its temperature sensor changed
-Learned capacity_envelope starts again: its temperature sensor changed
-Learned flow_bias starts again: its temperature sensor changed
-Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
-Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
-Learned defrost starts again: its temperature sensor changed
-Learned vent_cusum starts again: its temperature sensor changed
-Learned solar_aperture starts again: its temperature sensor changed
-Learned internal_gains_profile starts again: its temperature sensor changed
-Learned cop_scale starts again: its temperature sensor changed
-Learned cop_baseline_measured starts again: its temperature sensor changed
-Learned cop_health_cusum_measured starts again: its temperature sensor changed
-Learned capacity_envelope starts again: its temperature sensor changed
-Learned flow_bias starts again: its temperature sensor changed
-Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
-Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
-Learned defrost starts again: its temperature sensor changed
-Learned vent_cusum starts again: its temperature sensor changed
-Learned solar_aperture starts again: its temperature sensor changed
-Learned internal_gains_profile starts again: its temperature sensor changed
-Learned cop_scale starts again: its temperature sensor changed
-Learned cop_baseline_measured starts again: its temperature sensor changed
-Learned cop_health_cusum_measured starts again: its temperature sensor changed
-Learned capacity_envelope starts again: its temperature sensor changed
-Learned flow_bias starts again: its temperature sensor changed
-Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
-Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
-Learned defrost starts again: its temperature sensor changed
-Learned vent_cusum starts again: its temperature sensor changed
-Learned solar_aperture starts again: its temperature sensor changed
-Learned internal_gains_profile starts again: its temperature sensor changed
-Learned cop_scale starts again: its temperature sensor changed
-Learned cop_baseline_measured starts again: its temperature sensor changed
-Learned cop_health_cusum_measured starts again: its temperature sensor changed
-Learned capacity_envelope starts again: its temperature sensor changed
-Learned flow_bias starts again: its temperature sensor changed
-Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
-Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
-Learned defrost starts again: its temperature sensor changed
-Learned vent_cusum starts again: its temperature sensor changed
-Learned solar_aperture starts again: its temperature sensor changed
-Learned internal_gains_profile starts again: its temperature sensor changed
-Learned cop_scale starts again: its temperature sensor changed
-Learned cop_baseline_measured starts again: its temperature sensor changed
-Learned cop_health_cusum_measured starts again: its temperature sensor changed
-Learned capacity_envelope starts again: its temperature sensor changed
-Learned flow_bias starts again: its temperature sensor changed
-Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
-Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
-Learned defrost starts again: its temperature sensor changed
-Learned vent_cusum starts again: its temperature sensor changed
-Learned solar_aperture starts again: its temperature sensor changed
-Learned internal_gains_profile starts again: its temperature sensor changed
-Learned cop_scale starts again: its temperature sensor changed
-Learned cop_baseline_measured starts again: its temperature sensor changed
-Learned cop_health_cusum_measured starts again: its temperature sensor changed
-Learned capacity_envelope starts again: its temperature sensor changed
-Learned flow_bias starts again: its temperature sensor changed
-Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
-Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
-Learned defrost starts again: its temperature sensor changed
-Learned vent_cusum starts again: its temperature sensor changed
-Learned solar_aperture starts again: its temperature sensor changed
-Learned internal_gains_profile starts again: its temperature sensor changed
-Learned cop_scale starts again: its temperature sensor changed
-Learned cop_baseline_measured starts again: its temperature sensor changed
-Learned cop_health_cusum_measured starts again: its temperature sensor changed
-Learned capacity_envelope starts again: its temperature sensor changed
-Learned flow_bias starts again: its temperature sensor changed
 Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
 Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
 Learned defrost starts again: its temperature sensor changed
@@ -398,3 +314,87 @@ Learned house_heat_loss_scale reset to the configuration: reset on request
   ok   ... null control, gains at the declaration on a house at its declared loss move nothing
   ok   D2-s3-82: 0.1 degC of room noise, in the dT as in the residual, leaves the mean heat-loss error under 2 % and every one under 10 % (0.2005 before the lagged dT)
   ok   ... in calm weather (2 K spread) too, on 0.1 degC readings and on 0.1 degC white noise, within the accepted 0.15 and under 0.05 (+0.58 for the noise before; the within-hour gate lets the calm month in)
+  ok   D2-s3-05: outdoor noise of 1 and 2 K pulls the heat loss by under 3 % and 6 % on average
+  ok   ... 191 samples are too few and 192 are enough, 1.99 K^2 within the hours too little and 2.0 enough
+  ok   ... an hour seen less than once counts by its own gain, one never seen moves with the level: 0.2 kW in the many and more in the one lowers the many and the unseen, and lifts the one over them
+  ok   ... a dT that moves only with the hour of day is no evidence, so the per-hour fold stays in charge; null control, a five-day swing of the same size is, and gives 0.25 kW/K
+  ok   ... the first interval, one after a gap and one at the same instant lend no earlier dT and are not folded; one 2.1 h after a two-hour sample is, one 2.7 h after it is not
+  ok   ... gains fitted below zero pull the hours toward zero and no lower, the unseen ones with the level
+  ok   the flow bias folds no pair with a reading that is not a number, or infinite, on either side; null control, a finite pair 5 K apart is folded
+  ok   one Newton step on a residual that is not finite yields nothing to fold; null control, a finite one yields its target and the step toward it
+  ok   a stored gains profile loads where it holds 24 numbers, each at least 0; an absent or short one keeps the profile held, an unreadable one leaves none
+  ok   D5-s3-09: a stored window with one bad sample, before the window as inside it, or no list of numbers, leaves the charging offset and the coupling share empty, whatever they held; null control, a longer clean one loads its last window
+  ok   D14-s2-07: a charging lead over 75 K or under 0 is no sample, so the twenty beside it survive a restart; null control, the bounds themselves and an ordinary lead are kept
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned buffer_cooling_rate starts again: its temperature sensor changed
+Learned flow_bias/charge_space starts again: its temperature sensor changed
+Learned flow_bias/coupling starts again: its temperature sensor changed
+Learned flow_bias/charge_dhw starts again: its temperature sensor changed
+Learned flow_bias/coupling starts again: its temperature sensor changed
+Learned flow_bias/coupling starts again: its temperature sensor changed
+  ok   D2-s3-83: removing the supply sensor voids the whole flow bias, the buffer's its space offset and the coupling, the hot-water tank's its own offset and a wood tank's the coupling; null control, the lower floor's voids none
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+  ok   the outdoor-sensor lead: another outdoor entity empties the heat-loss scale learned from the old one; null controls, a restart or the same entity saved again, and one unavailable, empty nothing
+  ok   D6-s1-88: the longest sample is 1.5 h up to a 72 min interval and 1.25 intervals above it, over the floor a site names
+  ok   ... a cycle five seconds over its interval is one sample for the house learner, the slab, the wood tank's rate, the settlement and the heat meter's span at every interval up to 120 min; null control, at 30 min each limit stands where it did (1 h for the wood tank, 1.5 h, 2 h for the settlement), and a four-hour gap is refused
+  ok   ... the accuracy pairing takes up to the longer of 2 h and 1.25 intervals, and no re-run minutes later
+  ok   ... nine minutes and 1.5 h themselves are samples, a zero-length gap replays nothing
+  ok   ... and the next room temperature is the plan's one interval ahead, a step at least
+  ok   ... the flow bias folds it too; null control, neither a gap nor a re-run four minutes later
+  ok   ... and the accuracy record, with the energy it books, settles that cycle's prediction; null control, not a gap's
+  ok   ... a boost cancelled inside one cycle, or run for 18 minutes, keeps the learners frozen for the longest sample at the interval, forecast and once ended alike; null control, a two-hour one's tail is longer and the same at every interval
+  ok   ... and the hybrid source's settlement replays that cycle too; null control, not a gap
+  ok   ... a span of no length replays nothing; null control, a minute does
+Update gap of 151 minutes reads as an outage; staggered recovery active for 2.0 h (hot water queued 45 min behind space heating)
+Update gap of 113 minutes reads as an outage; staggered recovery active for 2.0 h (hot water queued 45 min behind space heating)
+Update gap of 91 minutes reads as an outage; staggered recovery active for 2.0 h (hot water queued 45 min behind space heating)
+Update gap of 91 minutes reads as an outage; staggered recovery active for 2.0 h (hot water queued 45 min behind space heating)
+Update gap of 115 minutes reads as an outage; staggered recovery active for 2.0 h (hot water queued 45 min behind space heating)
+Update gap of 240 minutes reads as an outage; staggered recovery active for 2.0 h (hot water queued 45 min behind space heating)
+Update gap of 240 minutes reads as an outage; staggered recovery active for 2.0 h (hot water queued 45 min behind space heating)
+  ok   ... a restart inside one long cycle is no outage: at 120 min a save up to 150 min old opens no recovery window; null controls, past 1.25 intervals, past 90 min at 72 min and under, and after four hours it does, and with recovery off none does
+  ok   ... a defrost window of an experiment's half-hour cycle, and the configured one that closes at its start, teach the derate; null control, a stub, a short window outside an experiment and one three intervals long do not
+  ok   #4666: a drift fit whose error is not finite widens nothing; null control, a fit that explains the night does
+  ok   the ECL110 state subscription asks for the configured quality of service
+  ok   D7-s2-01: a night whose heat was not metered is adopted at a weight of at most 0.5; null control, a metered one at 1.0, and a wide interval's own lower weight stands either way
+  ok   ... a fit is metered where every heating sample was, the relax's zero needing no meter; one estimated sample leaves it unmetered, a faint one too
+  ok   D3-s1-03: the told half-width of the #4564 night is 0.0266 unmetered and 0.0192 metered, within 5 %, which a COP prior or an outdoor prior halved or doubled leaves
+  ok   #4666: a drift whose F is exactly the 95 % bar widens nothing; null control, a hair above it, the whole intercept difference
+
+-- D6-s1-88, D6-s11-10: an experiment runs on its own interval, never longer than the configured one
+  ok   D6-s1-88: at every interval from 10 to 120 min each of a sweep's five levels stands half an hour, the last one too, and it says five of five
+  ok   ... a second sweep counts its own levels, not the first one's: cut after two, it says two
+  ok   ... the interval in force is the longest of 10, 15 and 30 min not above the configured one, in the settle, the step and the relax alone; null control, armed, done, aborted and idle keep the configured one
+  ok   ... the command an experiment ended on stands one interval of it, a re-run inside that included; null control, from then on, before any command, and by a clock set back, the configured interval holds
+  ok   D6-s1-88: a probe commands the hours it was sized for, states them, and ends by the close of the cheap night at every interval; armed at 04:00 it waits and names the short night
+  ok   ... the start gate asks each kind for its own fewest cycles: two are left at 02:30, enough for both, and a probe that needed three would wait while the sweep starts
+  ok   ... a probe with exactly two cheap cycles left runs both
+  ok   ... and a probe whose cheap hours shrank during the settle ends with that reason, unmissed
+  ok   D6-s1-88, driven: at 120 min the coordinator updates every 30 min while the experiment runs and every 120 after it ends, is aborted or is frozen; the published next update, the cut-off's cycle end and the quiet credit all say so, the credits sum to the time elapsed, and no next-room temperature is filed for a shortened cycle
+heatpump_optimizer_xi_30_finish_slab_state: stored instant 2026-01-16T04:01:10+00:00 is ahead of the clock; bounded to 2026-01-15T21:00:00+00:00
+heatpump_optimizer_xi_30_finish_slab_state: stored instant 2026-01-16T02:00:50+00:00 is ahead of the clock; bounded to 2026-01-15T21:00:00+00:00
+heatpump_optimizer_xi_60_finish_slab_state: stored instant 2026-01-16T04:01:00+00:00 is ahead of the clock; bounded to 2026-01-15T21:00:00+00:00
+heatpump_optimizer_xi_60_finish_slab_state: stored instant 2026-01-16T02:00:40+00:00 is ahead of the clock; bounded to 2026-01-15T21:00:00+00:00
+heatpump_optimizer_xi_90_finish_slab_state: stored instant 2026-01-16T05:01:00+00:00 is ahead of the clock; bounded to 2026-01-15T21:00:00+00:00
+heatpump_optimizer_xi_90_finish_slab_state: stored instant 2026-01-16T03:00:40+00:00 is ahead of the clock; bounded to 2026-01-15T21:00:00+00:00
+heatpump_optimizer_xi_120_finish_slab_state: stored instant 2026-01-16T04:00:55+00:00 is ahead of the clock; bounded to 2026-01-15T21:00:00+00:00
+heatpump_optimizer_xi_120_finish_slab_state: stored instant 2026-01-16T04:00:55+00:00 is ahead of the clock; bounded to 2026-01-15T21:00:00+00:00
+heatpump_optimizer_xi_120_finish_slab_state: stored instant 2026-01-16T02:00:35+00:00 is ahead of the clock; bounded to 2026-01-15T21:00:00+00:00
+  ok   D6-s1-88, driven: the last command of every experiment kind stands half an hour like the others at 60, 90 and 120 min, so each commands as long as at 30 min, the null control, and none runs past the cheap night
+heatpump_optimizer_xi_30_finish_slab_state: stored instant 2026-01-16T02:00:50+00:00 is ahead of the clock; bounded to 2026-01-15T21:00:00+00:00
+  ok   ... null control, at 30 min nothing shortens
+
+ALL 677 FEATURE CHECKS (MODEL SEAM) PASSED

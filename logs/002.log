@@ -1,0 +1,400 @@
+  ok   Learning Run System Identification suggests button.heat_pump_optimizer_learning_run_system_identification on new installs (#1227)
+  ok   Learning Run System Identification keeps unique id ..._system_identification, so existing installs keep their entity id
+  ok   Plan Space Heating (next 24 h) suggests sensor.heat_pump_optimizer_plan_space_heating on new installs (#1333)
+  ok   Plan Space Heating (next 24 h) keeps unique id ..._space_heating_plan, so existing installs keep their entity id
+  ok   Plan DHW Heating (next 24 h) suggests sensor.heat_pump_optimizer_plan_dhw_heating on new installs (#1333)
+  ok   Plan DHW Heating (next 24 h) keeps unique id ..._dhw_heating_plan, so existing installs keep their entity id
+  ok   the card's plan discovery tries the current id before the pre-#1333 one
+  ok   the card's plan derivation tries the current id before the pre-#1333 one
+  ok   the card's current space plan id matches a built sensor (#1333)
+  ok   the card's current dhw plan id matches a built sensor (#1333)
+  ok   the da button names 'Learning ' leads keep a lead token too (#1334)
+  ok   the de button names 'Learning ' leads keep a lead token too (#1334)
+  ok   the fi button names 'Learning ' leads keep a lead token too (#1334)
+  ok   the nb button names 'Learning ' leads keep a lead token too (#1334)
+  ok   the sv button names 'Learning ' leads keep a lead token too (#1334)
+  ok   the da sensor names 'Cost ' leads keep a lead token too (#1334)
+  ok   the de sensor names 'Cost ' leads keep a lead token too (#1334)
+  ok   the fi sensor names 'Cost ' leads keep a lead token too (#1334)
+  ok   the nb sensor names 'Cost ' leads keep a lead token too (#1334)
+  ok   the sv sensor names 'Cost ' leads keep a lead token too (#1334)
+  ok   the da sensor names 'Learning ' leads keep a lead token too (#1334)
+  ok   the de sensor names 'Learning ' leads keep a lead token too (#1334)
+  ok   the fi sensor names 'Learning ' leads keep a lead token too (#1334)
+  ok   the nb sensor names 'Learning ' leads keep a lead token too (#1334)
+  ok   the sv sensor names 'Learning ' leads keep a lead token too (#1334)
+  ok   the da sensor names 'Plan ' leads keep a lead token too (#1334)
+  ok   the de sensor names 'Plan ' leads keep a lead token too (#1334)
+  ok   the fi sensor names 'Plan ' leads keep a lead token too (#1334)
+  ok   the nb sensor names 'Plan ' leads keep a lead token too (#1334)
+  ok   the sv sensor names 'Plan ' leads keep a lead token too (#1334)
+  ok   the da dhw_* family's names keep a lead token (#1334)
+  ok   the de dhw_* family's names keep a lead token (#1334)
+  ok   the fi dhw_* family's names keep a lead token (#1334)
+  ok   the nb dhw_* family's names keep a lead token (#1334)
+  ok   the sv dhw_* family's names keep a lead token (#1334)
+  ok   the da learning_* family's names keep a lead token (#1334)
+  ok   the de learning_* family's names keep a lead token (#1334)
+  ok   the fi learning_* family's names keep a lead token (#1334)
+  ok   the nb learning_* family's names keep a lead token (#1334)
+  ok   the sv learning_* family's names keep a lead token (#1334)
+  ok   the da ecl110_* family's names keep a lead token (#1334)
+  ok   the de ecl110_* family's names keep a lead token (#1334)
+  ok   the fi ecl110_* family's names keep a lead token (#1334)
+  ok   the nb ecl110_* family's names keep a lead token (#1334)
+  ok   the sv ecl110_* family's names keep a lead token (#1334)
+  ok   the da solar_* family's names keep a lead token (#1334)
+  ok   the de solar_* family's names keep a lead token (#1334)
+  ok   the fi solar_* family's names keep a lead token (#1334)
+  ok   the nb solar_* family's names keep a lead token (#1334)
+  ok   the sv solar_* family's names keep a lead token (#1334)
+  ok   Plan Predicted Savings advertises stat_kind=predicted_savings
+  ok   Plan Savings Percentage advertises stat_kind=savings_percentage
+  ok   Plan Optimization Score advertises stat_kind=optimization_score
+  ok   Plan Narrative advertises stat_kind=plan_narrative
+  ok   the SolarRadiationSensor class no longer exists
+  ok   no sensor claims the retired solar_radiation unique id
+  ok   the sensor platform builds 62 entities, the model status and the predicted indoor temperature included
+  ok   the survivor still publishes the shared irradiance value
+  ok   the survivor keeps its own unique id, so history stays put
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   setup removes the retired solar_radiation registry entry
+  ok   and leaves the surviving irradiance entry alone
+  ok   and never touches another config entry's entities
+  ok   the cleanup is idempotent across reloads
+  ok   monetary units follow the resolved currency
+  ok   the sensor-gap advisor publishes its money-per-month state in the currency (#940)
+  ok   unit prices follow it too
+  ok   an instance with no configured currency falls back to SEK
+  ok   the coordinator publishes the currency for the card
+  ok   Plan Predicted Savings stays MEASUREMENT without a MONETARY device class
+  ok   Cost Predicted stays MEASUREMENT without a MONETARY device class
+  ok   Cost Baseline stays MEASUREMENT without a MONETARY device class
+  ok   DHW Heating Cost (next 24 h) stays MEASUREMENT without a MONETARY device class
+  ok   the mixed hot water sensor uses the volume unit constant
+  ok   every sensor with a numeric unit suggests a display precision
+
+-- Entity icons (icon translations, audit D10-13)
+  ok   icons.json exists in the integration root
+  ok   icons.json parses as JSON
+  ok   every icons.json entry is the hassfest shape with a valid mdi slug
+  ok   every registered service has an icons.json services entry with a valid mdi slug
+  ok   no entity class pins _attr_icon any more
+  ok   the sensor icon registry covers every translation key exactly
+  ok   the binary_sensor icon registry covers every translation key exactly
+  ok   the button icon registry covers every translation key exactly
+  ok   the switch icon registry covers every translation key exactly
+  ok   the datetime icon registry covers every translation key exactly
+
+-- Initial config flow
+  ok   the identity is the same for the same answers, whatever their order
+  ok   a different name is the same plant
+  ok   a different solar forecast source is the same plant
+  ok   a different heat pump switch is a different plant
+  ok   an extra sensor is a different plant
+  ok   a different Tibber account is a different plant
+  ok   the token cannot be read back out of the identity
+  ok   the first flow with these answers offers finish-setup-now
+  ok   and carries the plant identity as its unique id
+  ok   finish-setup-now after the second screen shows the setup overview
+  ok   confirming the overview creates the entry
+  ok   the same answers a second time abort as already configured
+  ok   a second heat pump on the same Tibber account proceeds
+  ok   continuing setup after the menu lands on temperature
+  ok   the abort reason has a string to show
+  ok   the first screen no longer carries the ECL110 MQTT fields
+  ok   the sensor step offers the four heat-pump signal slots too
+  ok   and offers them optionally, so setup still completes without a pump
+  ok   an untouched sensor step configures none of them
+  ok   the options heat-curve page still owns all eight ECL110 fields
+  ok   a valid temperature step leads to the building branch menu
+  ok   the questionnaire leads to the small heat-pump follow-up form
+  ok   the derived physics land where the thermal step would have written them
+  ok   the questionnaire answers themselves are stored for the options page
+  ok   the describe path never writes the two-zone presence keys
+  ok   the follow-up form continues into the DHW step
+  ok   the nameplate answers are stored
+  ok   the building menu offers the direct thermal path
+  ok   the direct path keeps the verbatim thermal-to-zones sequence
+
+-- Cross-field validation
+  ok   initial temperature step rejects min above target
+  ok   options comfort page rejects min above target
+  ok   initial temperature step rejects target above max
+  ok   options comfort page rejects target above max
+  ok   initial temperature step rejects night above day
+  ok   options comfort page rejects night above day
+  ok   initial temperature step rejects day window empty
+  ok   options comfort page rejects day window empty
+  ok   initial temperature step rejects a day comfort below the band floor
+  ok   options comfort page rejects a day comfort below the band floor
+  ok   initial temperature step rejects a day comfort above the band ceiling
+  ok   options comfort page rejects a day comfort above the band ceiling
+  ok   initial temperature step rejects a night comfort above the band ceiling
+  ok   options comfort page rejects a night comfort above the band ceiling
+  ok   initial temperature step rejects a night comfort below the band floor
+  ok   options comfort page rejects a night comfort below the band floor
+  ok   a consistent temperature step passes
+  ok   a band floor above the night selector still submits
+  ok   every floor/ceiling pair the sliders can produce has a submittable form
+  ok   an untouched comfort page still saves -- through the menu return
+
+-- Config-flow validation and currency (audit B3)
+  ok   the per-kWh money fields carry the instance currency as their unit
+  ok   and so does the compressor replacement cost
+  ok   the grid fees page hands the currency to its descriptions as a placeholder
+  ok   every placeholder the grid fees page's strings name is supplied by its render
+  ok   an unconfigured instance keeps the SEK every existing install has shown
+  ok   no field label, description or repair notice hardcodes SEK
+  ok   every translation names exactly the placeholders strings.json names
+  ok   a negative rule rate is refused with its own error
+  ok   a rate above the implausibility bound is refused too
+  ok   and the error message's bound and currency are supplied to it
+  ok   a rate at the bound still saves
+  ok   and the rule the grammar documents still saves
+  ok   an unreadable spec keeps its original error
+  ok   both new fee errors are translated in every language
+  ok   the setup day sliders can express every start<end schedule
+  ok   and the setup sliders stop where no schedule exists
+  ok   the options day sliders can express every start<end schedule
+  ok   and the options sliders stop where no schedule exists
+  ok   an empty day reaches comfort_band on the options page as day_window_empty
+  ok   and on the setup flow
+  ok   an afternoon-only heating day, impossible before, saves
+  ok   the shortest accepted window is exactly one planning step
+  ok   a one-minute window is refused on both flows, by name
+  ok   and the error message's minimum is supplied to it
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+  ok   a window of exactly one step saves on both
+  ok   a wrapping ten-minute window is measured across midnight, not as 23 hours
+  ok   a weekly spec is judged segment by segment
+  ok   an unreadable spec keeps its original error
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+  ok   the default windows every install ships with still save
+  ok   the too-short error is translated on both flows in every language
+  ok   initial thermal step rejects a modulation floor above the ceiling
+  ok   the questionnaire's follow-up form enforces the same rule
+  ok   options thermal model rejects a floor above the stored ceiling
+  ok   and saves a floor that fits under it
+  ok   the setup flow rejects a DHW minimum inside the required margin
+Hot water: the anti-legionella cycle at 60 °C is above the 50 °C charge limit, so the tank is taken above that limit every 7 days
+  ok   a safely-spaced DHW minimum is accepted, so this is not a blanket rejector
+  ok   the options flow enforces the same deadband against the stored setpoint
+Hot water: the anti-legionella cycle at 60 °C is above the 50 °C charge limit, so the tank is taken above that limit every 7 days
+  ok   the options flow's boundary case still saves
+
+-- The options dialog stays open after a save
+  ok   a save returns to the section menu and writes through at once
+  ok   the after-save choice itself never persists
+  ok   a saved page returns to its parent menu (solar_pv -> menu_savings_energy)
+  ok   the close choice ends the dialog with a create_entry, as before
+  ok   strings.json carries the config error texts
+  ok   strings.json carries the options error texts
+  ok   da.json carries the config error texts
+  ok   da.json carries the options error texts
+  ok   de.json carries the config error texts
+  ok   de.json carries the options error texts
+  ok   en.json carries the config error texts
+  ok   en.json carries the options error texts
+  ok   fi.json carries the config error texts
+  ok   fi.json carries the options error texts
+  ok   nb.json carries the config error texts
+  ok   nb.json carries the options error texts
+  ok   sv.json carries the config error texts
+  ok   sv.json carries the options error texts
+
+-- Config entry migration
+  ok   the current version is a no-op that reports success
+  ok   an old entry is stamped forward without touching its data
+  ok   a healthy old entry migrates with no repair warning (null control)
+  ok   an old entry's non-numbers under numeric options are repaired, with one warning naming them
+  ok   and the repair moves no parsed field (refused-number keys are left alone)
+  ok   an optimization interval outside (0, a day] parses as the default
+  ok   and one inside it, both ends' neighbours included, is read as stored (null control)
+  ok   the numeric-option census reaches every source it enumerates (precondition)
+  ok   every numeric option a release stores is declared in EntryConfig with a numeric parse
+  ok   the migration repairs every member's non-number: numeric text is stored as its number, None is dropped, anything else is its default, and no parsed field moves
+  ok   and a stored number under each is left alone (null control)
+  ok   an hour stored as text is stored as its whole number, and text no whole number reads as the default
+  ok   an old entry's text hour and null tank volume raise in neither the thermal table nor the comfort band, before or after the migration, and the migration repairs what is stored
+  ok   a repaired key stays present: an old two-zone, hot-water entry keeps both, and its buffer cooling rate stays configured
+  ok   and a stored None is no value: it is dropped, so a cleared tank volume enables no hot water
+Config entry version 8 is newer than the supported version 7; downgrade is not supported
+  ok   a downgrade is refused rather than mangled
+  ok   a 7.1 entry migrates to 7.2: data holds DATA_ONLY alone, the effective mapping is unchanged and a key in both sides keeps the options value in force
+  ok   an entry at the current minor version is not rewritten
+  ok   undoing a reset recorded before 7.2 places the restored settings in options
+  ok   non-string choice options are repaired on migration and never raise TypeError on parse (#4484)
+  ok   a 7.2 entry migrates price_source, tibber_token and weather_entity into entry.data (#4505)
+  ok   pull_prices agrees with EntryConfig on every price_vat and price_surcharge probe (#4710)
+
+-- Service registration (action-setup)
+  ok   the integration has an async_setup that succeeds without any entry
+  ok   async_setup registers every service services.yaml documents, with no entry loaded
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   an entry's setup hands its coordinator to the entry as runtime_data
+  ok   an entry's setup defers the first solve to one entry background task, which Home Assistant cancels at unload
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   HOTFIX-STARTUP-TRACKED: setting an entry up schedules no refresh among the tasks Home Assistant's start-up waits on; the deferred first solve's debounced job runs as a background task
+  ok   HOTFIX-STARTUP-TRACKED: an input returning while Home Assistant starts asks for its refresh through an entry background task
+  ok   HOTFIX-STARTUP-TRACKED: a request landing on a running solve is followed by one trailing refresh, launched as an entry background task
+  ok   HOTFIX-STARTUP-TRACKED: a presence change asks for its refresh through an entry background task, never a tracked one
+  ok   HOTFIX-STARTUP-TRACKED null control: the light first refresh is still awaited by setup, which returns with its payload published and the solve not yet started
+  ok   an entry's setup registers nothing and replaces no handler
+  ok   every service is still registered after the last entry unloads
+  ok   a call with no loaded entry is refused, naming the reason
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R11-HOTFIX-10416: scenario-savings entry first load: setup schedules the backfill (precondition)
+  ok   #4469: scenario-savings entry first load: nothing is held under the entry id in hass.data
+  ok   R11-HOTFIX-10416: scenario-savings entry first load: unload returns True, ends NOT_LOADED (not FAILED_UNLOAD) and leaves no backfill running
+  ok   R11-HOTFIX-10416: scenario-savings entry reload: setup schedules the backfill (precondition)
+  ok   #4469: scenario-savings entry reload: nothing is held under the entry id in hass.data
+  ok   R11-HOTFIX-10416: scenario-savings entry reload: unload returns True, ends NOT_LOADED (not FAILED_UNLOAD) and leaves no backfill running
+  ok   R11-HOTFIX-10416 harness fidelity: a truthy non-coroutine on_unload return raises TypeError, skips the earlier-registered callback and ends FAILED_UNLOAD
+  ok   R11-HOTFIX-10416 harness fidelity control: a None return unloads, every callback runs
+  ok   R11-HOTFIX-10416 harness fidelity control: a coroutine return is awaited and unloads
+  ok   R11-HOTFIX-10416 census precondition: every 'async_on_unload' string is a getattr(entry, ..) assigned to on_unload
+  ok   R11-HOTFIX-10416 census precondition: every bare .async_on_unload reference is an argument of early_cutoff's arm, which takes on_unload
+  ok   R11-HOTFIX-10416 census precondition: at least 10 registration sites found
+  ok   R11-HOTFIX-10416 class barrier: every on_unload registration returns None (or is an unsubscribe factory's result)
+  ok   R11-HOTFIX-10416 census positive control: the classifier flags a tuple-returning lambda
+  ok   R11-HOTFIX-10416 census negative control: the classifier passes a None-returning callback
+
+-- Service handlers
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   setup produced a live coordinator behind the services
+  ok   every documented service example passes the schema its service registered
+  ok   the set_thermal_parameters schema still rejects 0 for both fields
+  ok   services.yaml's selectors floor both fields at POSITIVE_PARAM_FLOOR, not 0
+  ok   all four config-flow forms floor the same two fields at POSITIVE_PARAM_FLOOR, not 0
+  ok   a ThermalParameters constructed with 0 for either field is clamped off it
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   an untargeted call reaches every loaded entry
+  ok   an entry_id-targeted call reaches only that entry
+  ok   an entry_id nobody has is refused by name
+  ok   an entry that exists but is not loaded is refused as not loaded
+  ok   after the unload an untargeted call reaches only the entry still loaded
+  ok   run_optimization reaches the coordinator
+  ok   set_away reaches the coordinator
+  ok   set_boost holds a four-hour space boost on the coordinator
+  ok   set_mode changes the coordinator mode
+  ok   set_thermal_parameters lands on the live parameters
+  ok   simulate_plan returns per-entry results
+  ok   assign_entity writes the slot into the entry options
+  ok   assign_entity still writes a valve-target entity when one is given
+  ok   assign_entity on an identity slot re-derives the entry's unique id (D10-s1-01)
+  ok   an identity edit whose id another entry holds is refused, never written (#4465); a free id is still written (#1799 B1)
+  ok   a dumb mixing valve persists the manual setpoint without an entity
+  ok   and from_config uses that persisted number as the valve target
+  ok   apply_topology stores the validated layout
+  ok   apply_topology stores tank flags and seeds a missing DHW volume
+  ok   apply_topology can turn DHW off and wood on
+  ok   apply_schedule persists the window into options
+  ok   apply_schedule persists the hot-water setpoint and the comfort target
+  ok   apply_schedule refuses a setpoint that leaves no deadband under the stored minimum
+  ok   R11-LATE-P1-OPTIONS: apply_schedule reads a wrong-typed stored DHW setpoint or minimum as its default
+  ok   R11-LATE-P1-OPTIONS: null -- apply_schedule still refuses against a well-typed stored setpoint
+  ok   apply_schedule refuses a daytime temperature below the stored night one
+  ok   and nothing was written when it refused
+  ok   a daytime temperature that clears the band still writes
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   a call touching no band field survives a contradiction already stored
+  ok   and the write it asked for actually happened
+  ok   but a NEW violation is still refused on the same broken entry
+  ok   a stored contradiction raises a repair issue instead
+  ok   and correcting the band clears it across the reload
+  ok   the empty-day-window rule survived the move into the shared rules
+  ok   the climate entity cannot store a target above the comfort ceiling
+  ok   and the in-memory target is untouched by the refusal
+  ok   a target inside the band is stored as before
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   a holiday setback below the minimum passes apply_schedule, the slider and the repair audit on every hot-water and zone row; a holiday above the ceiling is still a contradiction (R11-OWNER-COMFORT-HOLIDAY-BAND)
+  ok   a holiday night is planned down to the saved 18 C setback under a 19.5 minimum, one zone and two; a mold floor above it holds, a room lift rides on it, and a working night keeps the everyday floor (R11-OWNER-COMFORT-HOLIDAY-BAND)
+  ok   away_floor_drops reads a holiday setback below the floor as 1.0 K at night and 0 by day, and None with no holiday date (R11-OWNER-COMFORT-HOLIDAY-BAND)
+  ok   a holiday target above the floor leaves the floor: (19.5, 23.0) at a 21 C holiday noon (R11-OWNER-COMFORT-HOLIDAY-BAND)
+  ok   the curve learner's comfort floor is 18 at a holiday night hour and 19.0 on a working night (R11-OWNER-COMFORT-HOLIDAY-BAND)
+  ok   apply_manual_plan reaches the coordinator
+  ok   clear_manual_plan reaches the coordinator
+  ok   restore_learned_snapshot reports what it restored
+  ok   factory_reset hands that entry's coordinator its scope and reports both
+  ok   a refused factory_reset raises factory_reset_not_applied, whose English message is the catalogue's, entry id filled
+  ok   reset_heat_loss_learners reaches the coordinator and reports what it reset
+  ok   diagnose_interval returns the per-entry report
+  ok   debug_collect status with nothing collecting reports idle
+  ok   diagnose_interval runs the button's snapshot path, not a thread (#1529)
+  ok   export_tuning_brief and suggest_settings return responses without touching options
+  ok   every registered service was invoked above
+
+-- Release metadata
+  ok   an expired lease is taken without forensics
+  ok   renew extends the lease past the original expiry
+  ok   a live agent between commands keeps the lock
+  ok   a crashed hold lets take('successor') steal
+  ok   a lease whose named owner process is gone is stolen (#1143)
+gate_lock: waiting for the lease held by other until 2026-12-25 22:23:17.503942+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+  ok   run.sh leases a FULL or stress run itself, for the scripts that measure alone, and a second one waits
+  ok   the heavy-slot capacity is the cap unless the owner raises it (#2267)
+lease class: dispatched=47 (floor 30) lease=['tests/stress.py', 'tests/harness_headers.py'] slot=19 none=26 unleased_but_heavy=[]
+  ok   every script run.sh dispatches through `leased` is classified, and none heavy is left unleased (#2341)
+gate_lock: waiting for the lease held by h until 2026-12-25 22:23:18.286241+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2026-12-25 22:23:18.286241+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2026-12-25 22:23:18.286241+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2026-12-25 22:23:19.996499+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by w, at the head of the queue (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2026-12-25 22:23:20.700998+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+  ok   gate lease queue: FIFO: three waiters take in arrival order, no one jumps
+  ok   gate lease queue: renew is refused while a ticket waits; the holder re-queues behind
+  ok   gate lease queue: a dead or expired ticket is skipped, a live one behind it is not
+  ok   gate lease queue: null control: with no live waiter renew extends and a take succeeds
+gate_lock: waiting for the lease held by h until 2026-12-25 22:23:21.208031+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2026-12-25 22:23:21.208031+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2026-12-25 22:23:21.816545+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for a heavy slot (0:h until 2026-12-25 22:23:22.019171+00:00)
+gate_lock: waiting for a heavy slot (0:h until 2026-12-25 22:23:22.019171+00:00)
+gate_lock: waiting for a heavy slot (0:holder until 2026-12-25 22:23:22.425158+00:00)
+gate_lock: waiting for a heavy slot (0:holder until 2026-12-25 22:23:22.425158+00:00)
+  ok   gate lease priority: priority: an urgent waiter takes before an older normal one, after its ticket rewrite
+  ok   gate lease priority: priority: a ticket rewrite keeps its priority and its arrival stamp
+  ok   gate lease priority: priority: aging promotes a normal waiter past a later urgent one, and only past the window
+  ok   gate lease priority: priority: malformed, absent and out-of-range values are 0 or clamped, never a crash
+  ok   gate lease priority: priority: a waiting tenant still refuses renew, and queues ahead after the release
+  ok   gate lease priority: priority: the heavy-slot pool orders by the same rule
+  ok   gate lease priority: concurrency control: two waiters released in one poll, exactly one holds the slot
+  ok   gate lease priority: concurrency control: a rival taking while a slot is being created cannot also hold it
+  ok   gate lease priority: concurrency control: a slot being renewed is never read as empty by a waiter
+  ok   gate lease priority: concurrency control: a delay after a missing-slot read cannot let two waiters hold the slot
+  ok   gate lease priority: concurrency control: a garbage slot is reaped and a following create wins
+  ok   gate lease priority: concurrency control: a valid owner landing after the broken read survives the reap
+  ok   gate lease priority: concurrency control: a rival in the reap's rename gap leaves one owner and no grave
+  ok   gate lease priority: concurrency control: a directory at the slot path is reclaimed, not raised
+gate_lock: waiting for a heavy slot (0:holder until 2026-12-25 22:21:24.629684+00:00)
+  ok   heavy-slot hold: a live holder keeps its slot past its lease, and a fifth taker is blocked
+  ok   heavy-slot hold: a slot whose named process is gone is stolen at once (null control)
+  ok   heavy-slot hold: a legacy slot with no pid is freed on expiry; a fresh one is respected
+  ok   heavy-slot hold: a taker queues behind a live past-lease holder and takes the slot when it frees
+  ok   heavy-slot hold: slot-status counts past-lease holders and unleased runs, and prunes a dead marker
+  ok   heavy-slot hold: an unleased marker being rewritten is never lost to a polling slot-status
+  ok   heavy-slot hold: a take, a renewal and a marker leave no staging file in the pool
+  ok   the lease has one winner, a dead gate is stolen, a live one is not, and run.sh runs unleased
+  ok   the heavy-slot pool admits exactly `slots`, reuses a freed slot, and a one-slot pool refuses a second
+  ok   a heavy slot whose owner process is gone is reclaimed; a live owner's is not (#2267)
+  ok   run.sh's lane_stress waits for the lease and its other scripts do not
+  ok   run.sh's lane_stress skips stress.py on a pull request under a scoped gate unless the diff touches tests/stress.py or tests/stress_budgets.json (fail-closed on unreadable diff), and runs it under GATE_SCOPE=full, on a push and locally (#3885, P807)
+  ok   run.sh records a wait past its bound as #skip, named unrun, and a run within it by its rc (P206)
+  ok   run.sh's lane console prints SKIP, not ok, for a script that waited past its bound
+  ok   run.sh names a script ended before its summary apart from a failed check (R10 carry)
+gate_lock: waiting for the lease held by seat until 2026-12-25 22:23:49.141496+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: renew refused: w waits for the lease. Finish the current stress.py run, release, and take again: you queue behind it; seat re-queues
+gate_lock: waiting for the lease held by w, at the head of the queue (yours? export HPO_GATE_LOCK_LABEL with that label)
