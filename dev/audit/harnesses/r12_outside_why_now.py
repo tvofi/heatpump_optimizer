@@ -14,10 +14,14 @@ share of the solve. The null control is ``compare`` of two runs of one tree.
 from __future__ import annotations
 
 import json
+import os
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+
+for _pin in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    os.environ.setdefault(_pin, "1")
 
 ROOT = Path.cwd()
 sys.path[:0] = [str(ROOT / "custom_components"), str(ROOT / "tests" / "hastub"), str(ROOT / "tests")]
@@ -71,7 +75,7 @@ def _scenario(name: str) -> tuple[str, dict]:
             judged.append((time.perf_counter() - t0, abs(sum(house) - plan.total) / max(1.0, abs(plan.total))))
             return out
         slot_drivers.judge_runs = timed
-    t0 = time.perf_counter()
+    t0, cpu0, th0 = time.perf_counter(), time.process_time(), time.thread_time()
     if name == "outside_report":
         _reported()
     elif name.startswith("d12 row "):
@@ -79,12 +83,13 @@ def _scenario(name: str) -> tuple[str, dict]:
     else:
         golden.capture(name, golden.SCENARIOS[name])
     wall = time.perf_counter() - t0
+    factor = (time.process_time() - cpu0) / max(time.thread_time() - th0, 1e-9)
     if real is not None:
         slot_drivers.judge_runs = real
     HeatPumpOptimizer.optimize = solve
     if not kept:  # a documented refusal: the row's form is not accepted, so nothing is planned
         return name, {"plan": "refused", "space_reasons": [], "dhw_reasons": [], "why": {}, "wall_s": wall, "judge_s": 0.0,
-                      "term_gap": 0.0}
+                      "term_gap": 0.0, "thread_factor": factor}
     res = kept[-1]
     plan = {k: v for k, v in vars(res).items() if k not in (
         "space_reasons", "dhw_reasons", "solve_time_ms", "space_drivers", "run_why", "timestamps", "prices")}
@@ -93,7 +98,7 @@ def _scenario(name: str) -> tuple[str, dict]:
            for c, w in getattr(res, "run_why", {}).items()}
     return name, {"plan": repr(sorted(plan.items())), "space_reasons": res.space_reasons, "dhw_reasons": res.dhw_reasons,
                   "why": why, "wall_s": wall, "judge_s": sum(j[0] for j in judged),
-                  "term_gap": max((j[1] for j in judged), default=0.0)}
+                  "term_gap": max((j[1] for j in judged), default=0.0), "thread_factor": factor}
 
 
 def run(out: str, jobs: int, only: list[str]) -> None:
@@ -125,6 +130,9 @@ def compare(base_path: str, head_path: str) -> int:
     spent, wall = (sum(r[k] for r in head.values()) for k in ("judge_s", "wall_s"))
     print(f"\n{moved} of {len(head)} plan(s) moved; judgement {100 * spent / wall:.2f} % of {wall:.1f} s solving; "
           f"the terms miss the objective by at most {max(r['term_gap'] for r in head.values()):.1e} of it")
+    print(f"RESULT plans_moved={moved}")
+    print(f"RESULT judgement_share_pct={100 * spent / wall:.3f}")
+    print(f"RESULT thread_factor={max(r['thread_factor'] for r in head.values()):.3f}")
     return 1 if moved else 0
 
 
