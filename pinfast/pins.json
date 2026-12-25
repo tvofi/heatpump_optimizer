@@ -1,4 +1,14 @@
 {
+  "custom_components/heatpump_optimizer/arbiter_record.py:ArbiterState.own_space_write RETURN_DEL 4b2b4a6e": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "        return record[0] if record is not None else self.dropped.get(\"space_setpoint\")",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/arbiter_record.py:load_record GUARD_OFF 8ad55baf": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "    if \"silent\" in held.written:  # an earlier release wrote it and kept no own value: returned not silent",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # an earlier release wrote it and kept no own value: returned not silent`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/comfort_band.py:range_errors BOOLOP aef98882": {
     "killed_by": "tests/config_flow_steps.py",
     "old": "    return {fields[0][0]: code} if floor > ceiling or (strict and floor == ceiling) else {}",
@@ -78,6 +88,16 @@
     "killed_by": "tests/features_inputs.py",
     "old": "        if self.measured_power_kw is not None:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=10."
+  },
+  "custom_components/heatpump_optimizer/heat_curve.py:publish_ecl110_topics BOOLOP 0f31b682": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "    if set_topic and sent:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if set_topic or sent:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/heat_curve.py:publish_ecl110_topics GUARD_OFF 0f31b682": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "    if set_topic and sent:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=13."
   },
   "custom_components/heatpump_optimizer/inputs.py:_entity_state_reading GUARD_OFF 16dd27e4": {
     "killed_by": "tests/features_inputs.py",
