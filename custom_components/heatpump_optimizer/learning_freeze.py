@@ -3,7 +3,8 @@
 Pure: the coordinator builds :class:`Facts` once per ask from the cycle's
 own state, the module owning each piece of local evidence computes it into
 :class:`Evidence`, and :func:`reason` answers. No learner holds a facts
-value; a learner states only which kind of sample it folds (:class:`Sample`).
+value; a learner states only which kind of sample it folds (:class:`Sample`)
+and, where it keeps a baseline of its own, when that was taken (:func:`departed`).
 
 Fail closed. A learner that pauses for an hour loses an hour of
 convergence; a learner that trains on a flatline or on heat it did not
@@ -18,8 +19,11 @@ the freeze notes) and are kept verbatim.
 from __future__ import annotations
 
 import enum
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
+from datetime import datetime
+
+from .drift import utc_elapsed_seconds
 
 REASON_EXTERNAL_HEAT = "external_heat_source"
 REASON_DEFROSTING = "defrosting"
@@ -154,6 +158,16 @@ _ADDITIVE: tuple[tuple[str, frozenset[Sample], Callable[[Facts, Evidence], bool]
     (REASON_CHARGE_OPEN, frozenset({Sample.TANK_DRAW}), lambda f, e: e.charge_open),
     (REASON_ASK_IGNORED, frozenset({Sample.DELIVERED_RATIO}), lambda f, e: e.ask_ignored),
 )
+
+
+def departed(marks: Iterable[tuple[str, datetime | None]], since: datetime | None) -> str | None:
+    """The first of ``marks`` a sample opened at ``since`` reaches back over, or ``None``.
+
+    A mark is a way the pump runs other than commanded and the last instant it
+    did. The sample ends now, so that instant alone decides, however many
+    cycles the sample spans. An unknown start (``None``) reaches over any mark.
+    """
+    return next((why for why, at in marks if at is not None and (since is None or utc_elapsed_seconds(at, since) >= 0.0)), None)
 
 
 def reason(

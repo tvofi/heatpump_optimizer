@@ -55,8 +55,8 @@ back on inside the cycle.
 
 **The learners.** A cut interval did not run the power the plan commanded,
 so every learner that replays commanded power would read it wrong.
-:attr:`CutoffState.interval_cut` is the one reason the coordinator's
-``_learning_frozen`` returns for it (:data:`FREEZE_CUT`).
+:meth:`CutoffState.departed` is when the last cut ended, and a sample reaching
+back over it is frozen (:data:`FREEZE_CUT`, ``learning_freeze.departed``).
 
 **What it takes.** Plain values: the record from :func:`state_for`, the
 coordinator's ``arbiter_inputs`` builder (the published read-only view the
@@ -106,8 +106,9 @@ class CutoffState:
     unsub: Callable[[], None] | None = None
     cycle_end: datetime | None = None
     cut_this_cycle: bool = False
-    #: Whether the cycle before this one was cut; see :attr:`interval_cut`.
-    cut_last_cycle: bool = False
+    #: When the last cut ended (UTC), or last kept the pump off: the next cycle's
+    #: write resumes it, and :func:`allow_on` may refuse that write.
+    cut_end: datetime | None = None
     #: When the last cut was written (UTC); an early refresh inside
     #: :data:`MIN_OFF` of it keeps the pump off (:func:`allow_on`).
     cut_at: datetime | None = None
@@ -117,15 +118,9 @@ class CutoffState:
     #: Why the last reading above the threshold did not cut.
     last_held: str | None = None
 
-    @property
-    def interval_cut(self) -> bool:
-        """Whether the interval a learner replays may have been cut.
-
-        Both cycles count: a learner that runs before this cycle's arm
-        replays the cycle still open, one that runs after it the cycle just
-        closed. Freezing one interval too many is the fail-closed side.
-        """
-        return self.cut_this_cycle or self.cut_last_cycle
+    def departed(self) -> datetime | None:
+        """The last instant a cut kept the pump off: now while one does."""
+        return dt_util.utcnow() if self.cut_this_cycle else self.cut_end
 
 
 @dataclass(frozen=True)
@@ -181,7 +176,8 @@ async def arm(
     cfg = EntryConfig.from_mapping(inp.config)
     # In UTC: local wall-clock arithmetic is an hour off across a DST change.
     held.cycle_end = dt_util.as_utc(now) + timedelta(minutes=cfg.optimization_interval if interval_min is None else interval_min)
-    held.cut_last_cycle, held.cut_this_cycle = held.cut_this_cycle, False
+    if held.cut_this_cycle:
+        held.cut_end, held.cut_this_cycle = dt_util.as_utc(now), False
     room = cfg.indoor_temp_entity
     if inp.entry_released or not room or not cfg.heat_pump_switch_entity:
         release(held)
@@ -211,9 +207,10 @@ def allow_on(held: CutoffState, on: bool, now: datetime | None = None) -> bool:
         return on
     now = dt_util.as_utc(now or dt_util.now())
     held.cut_at = min(held.cut_at, now)  # the clock was set back: the off time starts again, never outlasting MIN_OFF
-    if now - held.cut_at >= MIN_OFF:
+    if now - held.cut_at >= MIN_OFF or _exempt(held.wiring.inputs(), held.wiring.boosts, now) is not None:
         return True
-    return _exempt(held.wiring.inputs(), held.wiring.boosts, now) is not None
+    held.cut_end = now
+    return False
 
 
 def detach(held: CutoffState) -> None:
@@ -361,7 +358,7 @@ def diagnostics_view(held: CutoffState) -> dict[str, Any]:
         "min_on_minutes": MIN_ON.total_seconds() / 60.0,
         "min_off_minutes": MIN_OFF.total_seconds() / 60.0,
         "cut_this_cycle": held.cut_this_cycle,
-        "interval_cut": held.interval_cut,
+        "cut_end": None if held.cut_end is None else held.cut_end.isoformat(),
         "count": held.count,
         "last": dict(held.last) if held.last else None,
         "last_held": held.last_held,

@@ -2603,7 +2603,7 @@
     },
     "return_sensor_shared": {
       "title": "Pumpens retur og gulvkretsens retur er samme føler",
-      "description": "{entity} er valgt både som varmepumpens retur og som gulvkretsens retur. Anlegget har en buffertank, en shunt eller varmtvann mellom varmepumpen og gulvet, så de to kan ha ulik temperatur, og én føler kan ikke måle begge. Da kan gulvet bedømmes som varmere eller kaldere enn det er, og varmen planlegges feil. Tøm feltet for gulvkretsens returtemperatur under sensorinnstillingene, eller velg en føler i selve gulvkretsen. Mater varmepumpen gulvkretsene direkte, er én føler riktig, og du kan se bort fra dette."
+      "description": "{entity} er valgt både som varmepumpens retur og som gulvkretsens retur. Anlegget har en buffertank eller en shunt mellom varmepumpen og gulvet, så de to kan ha ulik temperatur, og én føler kan ikke måle begge. Da kan gulvet bedømmes som varmere eller kaldere enn det er, og varmen planlegges feil. Tøm feltet for gulvkretsens returtemperatur under sensorinnstillingene, eller velg en føler i selve gulvkretsen. Mater varmepumpen gulvkretsene direkte, er én føler riktig, og du kan se bort fra dette."
     },
     "floor_return_implausible": {
       "title": "Gulvreturføleren viser langt varmere enn noen gulvkrets",

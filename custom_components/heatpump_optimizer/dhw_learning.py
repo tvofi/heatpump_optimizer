@@ -658,13 +658,13 @@ class DhwProfileLearner:
         self.last_sample_time = now
         self.heating_since_sample = heating
 
-        frozen = self._frozen(CONF_DHW_TEMP_ENTITY, sample=Sample.PLANT)
+        frozen = self._frozen(CONF_DHW_TEMP_ENTITY, sample=Sample.PLANT, since=previous_time)
         if frozen:
             await self._learn_released(self.unflagged.end())
             return frozen
         # The usage hours and the draws are the occupied house's: an away
         # period holds them, never the tank's standby loss (D7-s2-01).
-        occupied = self._frozen(CONF_DHW_TEMP_ENTITY, sample=Sample.TANK_DRAW)
+        occupied = self._frozen(CONF_DHW_TEMP_ENTITY, sample=Sample.TANK_DRAW, since=previous_time)
 
         if previous_temp is None or previous_time is None:
             return occupied
@@ -688,10 +688,10 @@ class DhwProfileLearner:
         for prev, drop, dt_p, hour, wkend in due:
             await self.async_learn_usage(prev, drop, dt_p, hour, False, weekend=wkend)
         for fall in falls:
-            await self._learn_fall(fall)
+            await self._learn_fall(fall, since=previous_time)
         if not took:
             await self._learn_fall(obs, heated_interval, settling, charge=started_heated or settling,
-                                   recovered_k=recovered_k)
+                                   recovered_k=recovered_k, since=previous_time)
         return None
 
     async def _learn_released(self, falls: list[Held]) -> None:
@@ -700,15 +700,16 @@ class DhwProfileLearner:
             await self._learn_fall(fall, cleared=True)
 
     async def _learn_fall(self, fall: Held, heated: bool = False, settling: bool = False, *,
-                          charge: bool = False, recovered_k: float = 0.0, cleared: bool = False) -> None:
-        """Teach one interval's fall to the usage hours, unless settling, and to the draw statistics."""
+                          charge: bool = False, recovered_k: float = 0.0, cleared: bool = False, since: datetime | None = None) -> None:
+        """Teach one interval's fall to the usage hours, unless settling, and to the draw statistics.
+        ``since``: when the sample that lets it out opened, for the draw freeze."""
         if not settling:
             await self.async_learn_usage(fall.previous_temp, fall.temp_drop, fall.dt_h, fall.now.hour, heated,
                                          weekend=fall.now.weekday() >= 5)
         # D2-s3-08: an interval starting or ending on a heated sample holds
         # the charge-start dip, which the reading climbs out of while still
         # heated, so no unheated rise ever takes it back: it is no draw sample.
-        if cleared or self._frozen(CONF_DHW_TEMP_ENTITY, sample=Sample.TANK_DRAW, evidence=Evidence(charge_open=heated)) is None:
+        if cleared or self._frozen(CONF_DHW_TEMP_ENTITY, sample=Sample.TANK_DRAW, evidence=Evidence(charge_open=heated), since=since) is None:
             await self.async_fold_draw_stats(fall.now, fall.previous_temp, fall.temp_drop, fall.dt_h,
                                              charge=charge, recovered_k=recovered_k)
 

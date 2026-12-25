@@ -70832,7 +70832,7 @@ R.check(
 _P5_CONSULT = (
     "self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, "
     "sample=learning_freeze.Sample.SPACE_HEAT,\n"
-    "                                  evidence=_space_evidence(self, self._commanded_split()))"
+    "                                  evidence=_space_evidence(self, self._commanded_split()), since=self._sysid.samples[-1].when if self._sysid.samples else None)"
 )
 _p5_src_now = _p5_inspect.getsource(_p5_coord_mod)
 _p5_mut = _p5_ast.parse(_p5_src_now.replace(_P5_CONSULT, "None"))
@@ -84329,7 +84329,7 @@ _ec_last = _ec_view["last"] or {}
 R.check(
     "the cut-off is recorded with its reading and threshold",
     _ec_last.get("room_c") == 22.0 and _ec_last.get("threshold_c") == 21.5
-    and _ec_view["count"] == 1 and _ec_view["interval_cut"],
+    and _ec_view["count"] == 1 and _ec_view["cut_this_cycle"],
     f"{_ec_view}",
 )
 
@@ -84683,9 +84683,9 @@ _ec_lstate = _ec.state_for(_ec_learn)
 _ec_free = _ec_learn._learning_frozen()
 _ec_lstate.cut_this_cycle = True
 _ec_cut_reason = _ec_learn._learning_frozen()
-_ec_lstate.cut_last_cycle, _ec_lstate.cut_this_cycle = True, False
+_ec_lstate.cut_end, _ec_lstate.cut_this_cycle = _ec_lstate.departed(), False
 _ec_next_reason = _ec_learn._learning_frozen()
-_ec_lstate.cut_last_cycle = False
+_ec_lstate.cut_end = None
 # Order (slab-observer seat's finding): the cut reason ranks ahead of the
 # unmetered tail freeze. This install has no meter, so the tail fires; the
 # slab observer ignores that one reason and would otherwise correct across a cut.
@@ -90963,7 +90963,7 @@ for _ms_name, _ms_min, _ms_kw, _ms_want in (
 _sh_nheld = _sa_pa.ArbiterState()
 _sh_nin = _sh_inputs(7, state="on")
 _sh_nin().hass.states.set("switch.hp", FakeState("on", last_updated=_SA_T0 + timedelta(minutes=4)))
-_sh_ngot = (_sh.hold_supply(_sh_nheld, _sh_nin, _sh_none, None, _SA_T0 + timedelta(minutes=7)), _sh_nheld.supply_held, bool(_sh_nheld.held_in))
+_sh_ngot = (_sh.hold_supply(_sh_nheld, _sh_nin, _sh_none, None, _SA_T0 + timedelta(minutes=7)), _sh_nheld.supply_held, bool(_sh_nheld.departed()))
 R.check("a write of None passes and marks nothing held", _sh_ngot == (None, False, False), f"{_sh_ngot}")
 
 
@@ -105126,7 +105126,7 @@ def _lf_dhw(facts, fall_k):
     """One interval of the production DHW learner, frozen through the real predicate."""
     lrn = DhwProfileLearner(
         FakeHass(), "lf", **_owned_params(ThermalParameters(dhw_enabled=True)),
-        frozen=lambda key, sample=_LF_K.ROOM_AIR, evidence=_lf.NO_EVIDENCE: _lf.reason(
+        frozen=lambda key, sample=_LF_K.ROOM_AIR, evidence=_lf.NO_EVIDENCE, since=None: _lf.reason(
             facts, (key,), sample, evidence),
         heating_active=lambda: False, external_heat_active=lambda: False,
     )
@@ -105609,7 +105609,7 @@ def _ch_trace(heated_k):
     state = {"heating": False}
     lrn = DhwProfileLearner(
         FakeHass(), "ch", **_owned_params(ThermalParameters(dhw_enabled=True)),
-        frozen=lambda key, sample=_LF_K.ROOM_AIR, evidence=_lf.NO_EVIDENCE: _lf.reason(
+        frozen=lambda key, sample=_LF_K.ROOM_AIR, evidence=_lf.NO_EVIDENCE, since=None: _lf.reason(
             _lf.Facts(), (key,), sample, evidence),
         heating_active=lambda: state["heating"], external_heat_active=lambda: False,
     )
@@ -105640,7 +105640,7 @@ def _ch_gap(minutes):
     (booked kWh, usage profile moved)."""
     lrn = DhwProfileLearner(
         FakeHass(), "gap", **_owned_params(ThermalParameters(dhw_enabled=True)),
-        frozen=lambda key, sample=_LF_K.ROOM_AIR, evidence=_lf.NO_EVIDENCE: _lf.reason(
+        frozen=lambda key, sample=_LF_K.ROOM_AIR, evidence=_lf.NO_EVIDENCE, since=None: _lf.reason(
             _lf.Facts(), (key,), sample, evidence),
         heating_active=lambda: False, external_heat_active=lambda: False,
     )

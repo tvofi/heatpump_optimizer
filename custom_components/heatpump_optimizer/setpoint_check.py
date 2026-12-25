@@ -120,19 +120,17 @@ def _evaluate(coord: Any, gated: Callable[[float], bool] | None) -> None:
 
 
 def _return_shared(hass: Any, config: dict[str, Any], params: Any, entry_id: str | None = None) -> None:
-    """One warning when one sensor is both returns across a store, a valve or hot water.
+    """One warning when one sensor is both returns across a store or a valve.
 
-    Any of the three puts water between the pump and the floor loops, so one
-    sensor cannot read both. A warning only: a pump feeding the floor loops
-    directly is right to use one sensor, and is not told.
+    Either puts water between the pump and the floor loops, so one sensor
+    cannot read both. A pump feeding the floor loops directly is right to use
+    one sensor and is not told, with hot water too: that takes the pump's water
+    in turns, and ``slab_seed`` refuses the reading in a hot-water-only run.
     """
     cfg = EntryConfig.from_mapping(config)
     entity_id = cfg.floor_return_temp_entity
-    separated = (
-        mixing_valve.is_throttling(params.mixing_valve_mode)
-        or params.buffer_tank_volume >= BUFFER_STORE_MIN_VOLUME
-        or params.dhw_enabled
-    )
+    separated = (mixing_valve.is_throttling(params.mixing_valve_mode)
+                 or params.buffer_tank_volume >= BUFFER_STORE_MIN_VOLUME)
     set_issue(
         hass,
         ISSUE_RETURN_SHARED,

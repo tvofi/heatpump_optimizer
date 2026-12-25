@@ -2603,7 +2603,7 @@
     },
     "return_sensor_shared": {
       "title": "Pumpens retur och golvslingans retur är samma givare",
-      "description": "{entity} är vald både som värmepumpens retur och som golvslingans retur. Anläggningen har en ackumulatortank, en shunt eller varmvatten mellan värmepumpen och golvet, så de två kan ha olika temperatur och en givare kan inte mäta båda. Då kan golvplattan bedömas som varmare eller kallare än den är och värmen planeras fel. Töm fältet för golvslingans returtemperatur under givarinställningarna, eller välj en givare i själva golvslingan. Om värmepumpen matar golvslingorna direkt är en givare rätt och du kan bortse från detta."
+      "description": "{entity} är vald både som värmepumpens retur och som golvslingans retur. Anläggningen har en ackumulatortank eller en shunt mellan värmepumpen och golvet, så de två kan ha olika temperatur och en givare kan inte mäta båda. Då kan golvplattan bedömas som varmare eller kallare än den är och värmen planeras fel. Töm fältet för golvslingans returtemperatur under givarinställningarna, eller välj en givare i själva golvslingan. Om värmepumpen matar golvslingorna direkt är en givare rätt och du kan bortse från detta."
     },
     "floor_return_implausible": {
       "title": "Returgivaren för golvvärmen visar långt varmare än någon golvslinga",
