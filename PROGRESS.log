@@ -8,3 +8,4 @@
 1798193971 HB alive
 1798194164 CKPT heartbeat: side.sh running snapshot c29aa674f148
 1798194716 HB alive
+1798194718 CKPT heartbeat: side.sh running, trial clean, rows and cold done, lives running snapshot 84fa3a5300e7
