@@ -1,2 +1,3 @@
 1798209795 INIT r12-ciproxy-emitter-rows9-e021d40d-third
 1798209804 CKPT box started, K=third, at e021d40d snapshot 957531b13c1a
+1798209810 HB waits for done-emitter-third
