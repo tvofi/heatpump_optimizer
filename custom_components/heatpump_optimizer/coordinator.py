@@ -3257,6 +3257,14 @@ def _space_facts(coord: Any, now: datetime) -> circulation.SpaceFacts:
         or freezes.hybrid_source)
 
 
+def _planned_flow_of(coord: Any, now: datetime) -> Any:
+    """``SolveInputs.flow_of``: the space pump's tank stop as the plan meets it, None where it has none."""
+    if not _space_pump_to_drive(coord):
+        return None
+    stop = circulation.planned_stop(coord.entry, _ctx_of(coord)._config, _space_facts(coord, now))
+    return None if stop is None else stop.flow
+
+
 def _plan_let_go(coord: Any) -> bool:
     """Whether the cycle has stopped actuating: a plan mode whose plan is stale.
 
@@ -5580,6 +5588,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         return SolveRecord(config, params, SolveInputs(
             **duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action, pump_signals.observed_duty(self._pump_signals.duty, self._pump_signals.duty_since, params.dhw_enabled)),
             start_time=solve_now,
+            flow_of=_planned_flow_of(self, solve_now),
             approach=draw_range.solve_approach(self._accuracy.draw, params, solve_now.timestamp()),
             forecast=horizon.series(self._external_heat_forecast(n), {WOOD_SOURCE: wood_fuel_sek_per_kwh(ctx._config)}, source, room_heat_forecast),
             limits=SolveLimits(

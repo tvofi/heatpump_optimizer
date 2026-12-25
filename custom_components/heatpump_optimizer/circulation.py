@@ -28,6 +28,7 @@ so the restore reaches it with no coordinator.
 from __future__ import annotations
 
 import logging
+import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime
@@ -181,6 +182,24 @@ async def async_drive_space(hass: HomeAssistant, entry: Any, config: Any, space:
     if held.alone:
         on, reason = False, "the rooms are warm; the heat stays in the tank"
     await command(hass, entry, config, SPACE, on, reason)
+
+
+def planned_stop(entry: Any, config: Any, space: SpaceFacts) -> pump_schedule.PlannedStop | None:
+    """The tank stop a plan made now has to meet; None where the pump keeps today's answer."""
+    if not pump_schedule.tank_between(space.params, config) or space.overridden:
+        return None
+    house = _house(EntryConfig.from_mapping(config), space)
+    if not house.rails or house.outdoor_c is None or house.fired_c is None:
+        return None
+    params, health = space.params, space.health or InputHealth()
+    read = pump_schedule.read_zones(space.state, health, space.listed, params.two_floors)
+    zones = (("upper_temp_trajectory", read.upper_floor_temperature), ("lower_temp_trajectory", read.lower_floor_temperature)) \
+        if params.two_floors else (("room_temp_trajectory", read.room_temperature),)
+    fired = "wood_temp_trajectory" if params.wood_tank_configured else "buffer_temp_trajectory"
+    return pump_schedule.PlannedStop(
+        was=_standing(entry).tank, zones=tuple(name for name, temp in zones if temp is not None),
+        fired=fired if house.fired_c > -math.inf else None,
+        asked_c=rooms.highest_target_c(space.listed, house.top_c), ceiling_c=house.ceiling_c)
 
 
 def _flow(hass: HomeAssistant, config: Any, params: Any, before: _Flow) -> _Flow:

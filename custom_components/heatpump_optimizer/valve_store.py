@@ -1115,6 +1115,7 @@ def valve_two_zone_batch(
     p: ThermalParameters, temps: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray | None],
     flow_set: float, thermal_power: np.ndarray, q_buf_loss: np.ndarray, ext: Any,
     dt: float, two_tank: bool, plant: tuple[float, float, float, float], *, direct: bool,
+    emitter_factor: float = 1.0,
 ) -> tuple[np.ndarray, np.ndarray, Any, Any]:
     """The batch twin of ``valve_two_zone_delivery``'s store law.
 
@@ -1132,12 +1133,12 @@ def valve_two_zone_batch(
         else T_buf
     )
     t_mix = np.minimum(supply, flow_set)
-    q_rad = np.maximum(0.0, ua_rad * (t_mix - T_upper))
+    q_rad = np.maximum(0.0, ua_rad * (t_mix - T_upper)) * emitter_factor
     q_floor = np.maximum(
         0.0,
         ua_floor
         * ((T_buf if direct else t_mix) - T_slab),
-    )
+    ) * emitter_factor
     floor_temp = np.minimum(T_upper, T_slab)
     drawn = q_rad + q_floor
     scale, zero, wood_draw, q_wood_loss = _stores_backing(
