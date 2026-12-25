@@ -150,3 +150,4 @@
 02:27:05 harmless comment under tests/features_model.py: LIVES 132s
 02:27:05 crash only custom_components/heatpump_optimizer/fabric_learning.py:330 GUARD_OFF under tests/features_model.py: TypeError: 'NoneType' object is not subscriptable
 02:27:05 KILLED custom_components/heatpump_optimizer/optimizer.py:4333 CMP_BOUND by tests/features_model.py (111s): a step is shared only with more than 1e-6 kW of hot water in it
+02:28:27 KILLED custom_components/heatpump_optimizer/sysid.py:1191 GUARD_OFF by tests/features_model.py (121s): a ramp that explains the whole path widens the interval by its 0.1; one whose fit has no finite cost adds nothing

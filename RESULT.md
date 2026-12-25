@@ -4,10 +4,10 @@ head=38f1c4ed4c3965ea92d32c08443f5b5b69b72736
 main=ba761dca0eb1a6d86cfaad6dbaa9696eb397ae89
 shard=1/1
 state=partial
-written=74
+written=75
 survivors=0
 
-101 site(s): 82 killed, 19 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 10 min on 4 workers.
+101 site(s): 83 killed, 18 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 12 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/const.py:1621 BOOLOP -- killed by tests/features_cycle.py: a number that is typed as one is read, a truth value and a text are not
 pinned   custom_components/heatpump_optimizer/coordinator.py:1097 CMP_BOUND -- killed by tests/features_cycle.py: no interval is settled without a prediction, its time, an opening state and time, or over a gap or no time at all
@@ -64,6 +64,7 @@ pinned   custom_components/heatpump_optimizer/pv.py:153 CLAMP_DROP -- killed by 
 pinned   custom_components/heatpump_optimizer/scenario_offer.py:621 GUARD_OFF -- killed by tests/features_surface.py: a backfill on a disabled install writes, saves and refreshes nothing
 pinned   custom_components/heatpump_optimizer/scenario_savings.py:599 CMP_BOUND -- killed by tests/features_cycle.py: a month's backfilled totals are spread over its priced hours and cost their rates; hours of nothing cost nothing
 pinned   custom_components/heatpump_optimizer/slab_seed.py:128 BOOLOP -- killed by tests/features_cycle.py: the slab a stopped house starts from is its slab groups' where they have been stepped, else the house's own
+pinned   custom_components/heatpump_optimizer/sysid.py:1191 GUARD_OFF -- killed by tests/features_model.py: a ramp that explains the whole path widens the interval by its 0.1; one whose fit has no finite cost adds nothing
 pinned   custom_components/heatpump_optimizer/sysid.py:1486 CMP_BOUND -- killed by tests/features_cycle.py: a fit waits out its days from the last run, a run stamped now included, and not one stamped ahead
 pinned   custom_components/heatpump_optimizer/sysid.py:1486 CMP_BOUND -- killed by tests/features_cycle.py: a fit waits out its days from the last run, a run stamped now included, and not one stamped ahead
 pinned   custom_components/heatpump_optimizer/sysid.py:1641 CMP_BOUND -- killed by tests/features_cycle.py: a probe or a sweep is refused with a cycle too few of cheap night left, and not with just enough
@@ -97,9 +98,8 @@ OPEN custom_components/heatpump_optimizer/duty_switch.py:804 CLAMP_DROP -- table
 OPEN custom_components/heatpump_optimizer/fabric_learning.py:330 GUARD_OFF -- table's own verdict: killed by tests/features_cycle.py; crash: {'tests/features_cycle.py': "TypeError: 'NoneType' object is not subscriptable", 'tests/features_model.py': "TypeError: 'NoneType' object is not subscriptable"}; time limit: none; cannot judge: ['tests/entities.py']; not run: 27 
 OPEN custom_components/heatpump_optimizer/optimizer.py:745 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 OPEN custom_components/heatpump_optimizer/optimizer.py:747 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 32 
-OPEN custom_components/heatpump_optimizer/optimizer.py:1563 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
-OPEN custom_components/heatpump_optimizer/optimizer.py:4333 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
-OPEN custom_components/heatpump_optimizer/sysid.py:1191 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 27 
+OPEN custom_components/heatpump_optimizer/optimizer.py:1563 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 26 
+OPEN custom_components/heatpump_optimizer/optimizer.py:4333 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 27 
 OPEN custom_components/heatpump_optimizer/valve_store.py:902 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 32 
 OPEN custom_components/heatpump_optimizer/valve_store.py:905 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 OPEN custom_components/heatpump_optimizer/valve_store.py:937 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
@@ -111,5 +111,5 @@ OPEN custom_components/heatpump_optimizer/valve_store.py:1272 CLAMP_DROP -- tabl
 OPEN custom_components/heatpump_optimizer/zone_groups.py:463 CLAMP_DROP -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': 'IndexError AT THE MUTATED LINE, to be read: IndexError: index 1 is out of bounds for axis 2 with size 1'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 32 
 OPEN custom_components/heatpump_optimizer/zone_physics.py:216 GUARD_OFF -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': 'TypeError: cannot unpack non-iterable NoneType object'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 32 
 
-still running: custom_components/heatpump_optimizer/sysid.py:1191 GUARD_OFF tests/features_model.py for 1 min; custom_components/heatpump_optimizer/optimizer.py:1563 BOOLOP tests/features_surface.py for 0 min; custom_components/heatpump_optimizer/valve_store.py:902 CMP_BOUND tests/features_model.py for 0 min; custom_components/heatpump_optimizer/optimizer.py:4333 CMP_BOUND tests/features_dhw.py for 0 min
+still running: custom_components/heatpump_optimizer/valve_store.py:902 CMP_BOUND tests/features_model.py for 2 min; custom_components/heatpump_optimizer/valve_store.py:905 CLAMP_DROP tests/features_model.py for 0 min; custom_components/heatpump_optimizer/optimizer.py:4333 CMP_BOUND tests/validate.py for 0 min; custom_components/heatpump_optimizer/optimizer.py:1563 BOOLOP tests/config_flow_steps.py for 0 min
 VERDICT: INCOMPLETE
