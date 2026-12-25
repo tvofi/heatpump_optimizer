@@ -2,3 +2,4 @@
 1798234032 CKPT claimed batch-F gate 1of4; unshallowed; whole.py fetched snapshot a198dfed31c6
 1798234049 HB waits for done-batchf
 1798234322 HB waits for done-batchf
+1798234553 CKPT RED at once: batchf gate 1/4 arch_score.py rc=1 (tests/arch_score.py, calibration case B4a_inplace_write_shared_dict perturb script CalledProcessError); remaining rc=0; VERDICT: FAIL snapshot 2145f1261686
