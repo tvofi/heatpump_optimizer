@@ -218,3 +218,65 @@ SURVIVED 4623 compact:204 0.1s agy_compact_done self-test: 3 checks, 0 failed
 ### `tools/audit/seat/mutant_run.py`
 
 - 403 `Workspace.__init__` undriven: `raise Refusal("git archive of " + rev + " failed")`
+
+## Options without effect (`unread_flags.py`, second note)
+
+Output at `326e712f4c`; at `638ef80fdb` the rows are the same.
+
+```
+UNPARSED dev/audit/harnesses/drain_admission_probe.py --drain
+UNPARSED dev/audit/harnesses/drain_admission_probe.py --jobs
+UNPARSED dev/audit/harnesses/drain_admission_probe.py --max
+UNPARSED dev/audit/harnesses/drain_admission_probe.py --scope
+UNPARSED dev/audit/harnesses/drain_admission_probe.py --seed
+CHOICE dev/audit/harnesses/mode_legs.py:201 --synthetic
+UNPARSED dev/audit/harnesses/r10_fly_raise_reviewable.py --pr
+UNPARSED dev/audit/harnesses/r10_fly_raise_reviewable.py --repo
+CHOICE dev/audit/harnesses/r10_sweep_token_actor.py:121 mode
+UNREAD dev/audit/harnesses/r10_tick_selftest_checkout.sh:164 --self-test ($refused)
+UNPARSED dev/audit/harnesses/r11_kernel_step_agree.py --only
+UNPARSED tools/audit/classes/ratchet.py --class
+CHOICE tools/audit/seat/ci_probe.py:335 --approve
+UNPARSED tools/audit/seat/gantt_drift.py --acks
+UNPARSED tools/audit/seat/gantt_drift.py --baseline
+UNPARSED tools/audit/seat/gantt_drift.py --fired
+UNPARSED tools/audit/seat/gantt_drift.py --now
+UNPARSED tools/audit/seat/gantt_drift.py --out
+UNPARSED tools/audit/seat/gantt_drift.py --plan
+UNPARSED tools/audit/seat/gantt_drift.py --prs
+UNPARSED tools/audit/seat/gantt_drift.py --refs
+UNPARSED tools/audit/seat/gantt_drift.py --roster
+UNREAD tools/audit/seat/handover_prompt.py:157 --repo
+UNPARSED tools/audit/seat/open_driver.py --once
+UNREAD tools/audit/seat/orchestrator_tick.py:6227 --grace-hours
+UNPARSED tools/audit/seat/plan_audit.py --target
+UNREAD tools/audit/seat/plan_table.py:297 --repo
+CHOICE tools/audit/seat/prune_refs.py:1713 --dry-run
+UNPARSED tools/audit/seat/roster_queue.py --report
+CHOICE tools/audit/seat/scorecard.py:364 cmd
+CHOICE tools/audit/seat/sweep_driver.py:155 --nochain
+UNPARSED tools/audit/seat/token_ledger.py --dimension
+UNPARSED tools/audit/seat/token_ledger.py --group
+UNPARSED tools/audit/seat/token_ledger.py --model
+UNPARSED tools/audit/seat/token_ledger.py --role
+UNPARSED tools/audit/seat/token_ledger.py --seat
+UNREAD tools/ci/gate.py:461 --base
+CHOICE tools/ci/ruleset_cutover.py:513 --apply
+UNPARSED tools/pr/cancel_superseded.py --branch
+UNPARSED tools/pr/cancel_superseded.py --sender
+UNPARSED tools/site/build_docs.mjs --mermaid
+UNPARSED tools/site/build_docs.mjs --out
+UNPARSED tools/site/build_docs.mjs --root
+UNPARSED tools/site/build_docs.mjs --tree
+SCANNED 1073 files: 232 argparse files, 1701 options, 108 shell, 57 js, 1279 options on usage lines
+```
+
+Real: `--grace-hours`, both `--repo` in `tools/audit/seat/`, `--target`, `--once`, `--base`. Not real, by reading each:
+
+- `CHOICE`: unread by design. The other arm of the group is read, or the switch or word is required and only acknowledges.
+- `gantt_drift.py`, `token_ledger.py` and `--branch`, `--sender` of `cancel_superseded.py`: the option is added in a loop (`f"--{k}"`). `roster_queue.py` `--report`: the same. `build_docs.mjs` takes every `--name value` pair.
+- `classes/ratchet.py` `--class`: `main` takes the bare ids after any `--` word, so `--class ID` selects ID.
+- `r10_tick_selftest_checkout.sh`: the line is Python inside a here-document that quotes shell text.
+- `drain_admission_probe.py`, `r10_fly_raise_reviewable.py`, `r11_kernel_step_agree.py`: the arguments are handed on to another program.
+
+Controls, each on a tree with one planted edit: `grace_hours=a.grace_hours` passed to `Tick`: 0 rows for `orchestrator_tick.py`; `behind_max=a.behind_max` dropped: 2 rows; `[--target 22.7]` taken out of the usage of `plan_audit.py`: 0 rows. Not seen by the scan: an option read and then ignored further on, and a namespace handed to another file.

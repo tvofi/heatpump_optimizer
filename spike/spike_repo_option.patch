@@ -1,0 +1,72 @@
+diff --git a/tools/audit/seat/handover_prompt.py b/tools/audit/seat/handover_prompt.py
+index d1c5c1b705..cf405d5ebe 100644
+--- a/tools/audit/seat/handover_prompt.py
++++ b/tools/audit/seat/handover_prompt.py
+@@ -1,7 +1,7 @@
+ #!/usr/bin/env python3
+ """The next-session prompt, generated from the resume doc and the roster.
+ 
+-    python3 tools/audit/seat/handover_prompt.py [--repo OWNER/REPO] \
++    python3 tools/audit/seat/handover_prompt.py \
+         [--roster-ref GITREF [--roster-path PATH] | --roster-file PATH] [--resume FILE] \
+         [--out PATH]
+     python3 tools/audit/seat/handover_prompt.py --self-test \
+@@ -154,7 +154,6 @@ def main(argv=None) -> int:
+     if argv is None:
+         argv = sys.argv[1:]
+     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+-    p.add_argument("--repo", default="tvofi/heatpump_optimizer")
+     src = p.add_mutually_exclusive_group()
+     src.add_argument("--roster-ref", default=None,
+                      help="default: the round roster branch, else origin/main (roster_lib.default_roster_ref)")
+diff --git a/tools/audit/seat/plan_table.py b/tools/audit/seat/plan_table.py
+index 7b18c82efc..81793f9a8c 100644
+--- a/tools/audit/seat/plan_table.py
++++ b/tools/audit/seat/plan_table.py
+@@ -1,7 +1,7 @@
+ #!/usr/bin/env python3
+ """The plan artifact over a wave-groups roster: swimlanes, gantt, detail, ETA.
+ 
+-    python3 tools/audit/seat/plan_table.py [--repo OWNER/REPO] \
++    python3 tools/audit/seat/plan_table.py \
+         [--roster-ref GITREF [--roster-path PATH] | --roster-file PATH] [--out PATH] \
+         [--cadence DAYS] [--live overlay.json]
+ 
+@@ -294,7 +294,6 @@ def _self_test() -> int:
+ 
+ def main(argv=None) -> int:
+     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+-    p.add_argument("--repo", default="tvofi/heatpump_optimizer")
+     src = p.add_mutually_exclusive_group()
+     src.add_argument("--roster-ref", default=None,
+                      help="default: the round roster branch, else origin/main (roster_lib.default_roster_ref)")
+diff --git a/tools/audit/seat/state_docs.py b/tools/audit/seat/state_docs.py
+index 911bd944f6..f98c7ef216 100644
+--- a/tools/audit/seat/state_docs.py
++++ b/tools/audit/seat/state_docs.py
+@@ -167,10 +167,10 @@ def generate(repo: str, roster_args: list, checkout: str, pr_state: str,
+     # directory up and its `--repo` is the checkout it reads -- never the
+     # OWNER/REPO the other generators carry in their header.
+     plan = [
+-        (SEAT / "plan_table.py", "PLAN-TABLE.md", None, [], True),
++        (SEAT / "plan_table.py", "PLAN-TABLE.md", None, [], False),
+         (SEAT.parent / "merge_throughput.py", "FLOW-BOARD.md", "flow", [], False),
+         (SEAT / "resume_doc.py", "RESUME-CURRENT.md", None, resume_flags, True),
+-        (SEAT / "handover_prompt.py", "NEXT-SESSION-PROMPT.md", None, [], True),
++        (SEAT / "handover_prompt.py", "NEXT-SESSION-PROMPT.md", None, [], False),
+     ]
+     out: dict = {}
+     for script, name, sub, extra, takes_repo in plan:
+@@ -1272,10 +1272,9 @@ def self_test() -> int:
+ 
+         def standalone(script: str) -> tuple[str, str]:
+             out = root / f"arm5-{script}.md"
+-            extra = (["--offline", "--pr-state", str(prstate)]
++            extra = (["--repo", "fixture/state", "--offline", "--pr-state", str(prstate)]
+                      if script == "resume_doc.py" else [])
+-            r = subprocess.run([sys.executable, str(SEAT / script), "--repo",
+-                                "fixture/state", "--out", str(out), *extra],
++            r = subprocess.run([sys.executable, str(SEAT / script), "--out", str(out), *extra],
+                                cwd=str(drv), capture_output=True, text=True)
+             return (out.read_text(encoding="utf-8") if out.exists() else
+                     f"rc {r.returncode}"), r.stderr
