@@ -53,3 +53,4 @@
 03:22:17 unchanged tests/typing_ruler.py: rc=0 failed=0 22s traced
 03:22:33 unchanged tests/features_actuation.py: rc=0 failed=0 70s traced
 03:22:52 unchanged tests/features_dhw.py: rc=0 failed=0 70s traced
+03:27:57 time limit custom_components/heatpump_optimizer/lockstep.py:71 GUARD_OFF under tests/guard_pins.py
