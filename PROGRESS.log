@@ -1,3 +1,4 @@
 1798210232 INIT r12-ciproxy-d1m-checks
 1798210242 HB alive
 1798210242 CKPT setup: claimed ciproxy-d1m-checks, comms initialised snapshot fc7997ec9819
+1798210461 HB waits for done-ciproxy-d1m-checks
