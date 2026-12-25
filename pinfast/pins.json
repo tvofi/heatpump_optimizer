@@ -64,6 +64,11 @@
     "old": "    return ahead",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.flow_target_for_indoor GUARD_OFF 809200dc": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        if p.nzone_active and p.mixing_valve_mode in mixing_valve.THROTTLING_MODES and not zone_bypasses_valve(p):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.simulate_trajectory RETURN_DEL 8b312ad5": {
     "killed_by": "tests/features_surface.py",
     "old": "            return cast(Tracks, first_row(rows))",
@@ -123,6 +128,11 @@
     "killed_by": "tests/guard_pins.py",
     "old": "        elif delivered <= 0.0:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`elif False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/valve_store.py:zone_bypasses_valve GUARD_OFF fad4ad42": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if p.nzone_active:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
   },
   "custom_components/heatpump_optimizer/zone_physics.py:nzone_substeps GUARD_OFF 99adaacb": {
     "killed_by": "tests/features_surface.py",
