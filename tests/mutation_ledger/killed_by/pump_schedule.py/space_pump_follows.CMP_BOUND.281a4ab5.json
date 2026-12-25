@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_schedule.py:space_pump_follows CMP_BOUND 281a4ab5",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        curve_driven=bool(action.get(\"heat_pump_on\")) or abs(finite_float(action.get(\"displace_value\"), 0.0)) > 0.01,",
+  "reason": "Measured by the fixer on the span \"R12-OWNER-CIRCULATION-PLANNING\" of tests/features_actuation.py, run alone on a mutated copy: CMP_BOUND (`curve_driven=bool(action.get(\"heat_pump_on\")) or abs(finite_float(action.get(\"displace_value\"), 0.0)) >= 0.01,`) took it from no failed check to at least one."
+}

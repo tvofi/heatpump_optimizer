@@ -32,11 +32,12 @@ from datetime import date, datetime
 from typing import Any
 
 from .const import (
-    CONF_BUFFER_TANK_TEMP_ENTITY, CONF_BUFFER_TANK_VOLUME, CONF_EXTERNAL_HEAT_ENTITY, CONF_INDOOR_TEMP_ENTITY,
-    CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_WOOD_TANK_TOP_ENTITY, SPACE_PUMP_FLOOR_MARGIN_C, finite_float,
+    CONF_BUFFER_TANK_TEMP_ENTITY, CONF_BUFFER_TANK_VOLUME, CONF_INDOOR_TEMP_ENTITY, CONF_LOWER_FLOOR_TEMP_ENTITY,
+    CONF_WOOD_TANK_TOP_ENTITY, SPACE_PUMP_FLOOR_MARGIN_C, finite_float,
 )
 from .dhw_schedule import Window, hour_in_windows, hours_until_next_window, windows_in_force
 from .drift import utc_elapsed_seconds
+from .entry_config import EntryConfig
 from .rooms import RoomReading, measured_c, usable_c
 from .thermal_model import ThermalParameters, ThermalState, channel_heating_steps
 from .wood_fuel import wood_furnace_on
@@ -187,7 +188,7 @@ def fired_store_c(
 
     A wood furnace, an outside heat source or one detected now (``fired``) warms the wood tank
     where there is one, else the buffer. The heat pump stops itself, so no fire is no store."""
-    if not (fired or wood_furnace_on(config) or config.get(CONF_EXTERNAL_HEAT_ENTITY)):
+    if not (fired or wood_furnace_on(config) or EntryConfig.from_mapping(config).external_heat_entity):
         return -math.inf
     return live(CONF_WOOD_TANK_TOP_ENTITY if params.wood_tank_configured else CONF_BUFFER_TANK_TEMP_ENTITY)
 
@@ -267,7 +268,7 @@ def space_pump_follows(
         if result.timestamps:
             # #1299: the plan walks real instants, not wall clocks.
             since0_h = utc_elapsed_seconds(now, result.timestamps[0]) / 3600.0
-            idx = int(max(0.0, since0_h / max(dt_hours, 1e-6)))
+            idx = int(since0_h / max(dt_hours, 1e-6))
     heat_now, heat_next = plan_commands_heat(schedule, idx)
     return space_pump_should_run(
         plan_heat_now=heat_now, plan_heat_next=heat_next,

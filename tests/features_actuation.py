@@ -7425,7 +7425,9 @@ R.check("D6-s1-84: Off after the next start on the same store writes back the va
 R.section("R12-OWNER-CIRCULATION-PLANNING: behind a proven tank the space pump stands while the rooms are warm")
 
 import math as _ts_math  # noqa: E402
+import heatpump_optimizer as _ts_integ  # noqa: E402
 from datetime import date as _ts_date  # noqa: E402
+from harness import ha_setup_entry as _ts_setup  # noqa: E402
 from dataclasses import replace as _ts_replace  # noqa: E402
 
 from heatpump_optimizer import away as _ts_away  # noqa: E402
@@ -7443,6 +7445,17 @@ _ts_warm = _ts_ps.TankHouse(True, [(24.0, 20.0), (22.0, 20.0)], 24.0, 21.5, 5.0,
 _ts_none = _ts_ps.TankStop()
 
 
+def _ts_safe(fn):
+    """``fn`` whose raise is a wrong answer its check names, not the end of the script."""
+    def call(*args, **kw):
+        try:
+            return fn(*args, **kw)
+        except Exception as err:  # noqa: BLE001 - the check shows it
+            return repr(err)
+    return call
+
+
+@_ts_safe
 def _ts_after(minutes, holds, exercising=False, **changed):
     """The stop ``minutes`` after its last change, in the warm house with ``changed``."""
     was = _ts_ps.TankStop(holds, _TS_T0 - timedelta(minutes=minutes), exercising)
@@ -7453,7 +7466,7 @@ def _ts_after(minutes, holds, exercising=False, **changed):
 _ts_begin = {
     "at the top": {}, "0.1 K under it": {"rails": [(23.9, 20.0), (22.0, 20.0)]},
     "a zone at the day's target": {"rails": [(24.0, 20.0), (21.5, 20.0)]}, "just over it": {"rails": [(24.0, 20.0), (21.51, 20.0)]}}
-_ts_begun = {k: _ts_ps.tank_stop(_ts_replace(_ts_warm, **v), _ts_none, _TS_T0) for k, v in _ts_begin.items()}
+_ts_begun = {k: _ts_ps.tank_stop(_ts_replace(_ts_warm, **v), _ts_none, _TS_T0) or _ts_ps.TankStop(None) for k, v in _ts_begin.items()}
 R.check("the tank stop begins with the warmest zone at the top of the band and every zone over the day's highest target",
         {k: v.holds for k, v in _ts_begun.items()} == {
             "at the top": True, "0.1 K under it": False, "a zone at the day's target": False, "just over it": True}
@@ -7535,18 +7548,19 @@ R.check("a listed room's own heating target counts, up to the top of the band; o
 _ts_cfg = _TS_Cfg(target_temp=21.0, min_temp=20.0, max_temp=24.0, comfort_temp_day=22.0, comfort_temp_night=20.5)
 
 
+@_ts_safe
 def _ts_band(back=None, active=True, now=_TS_T0, holidays=frozenset(), **fields):
     state = _ts_away.AwayState(active=active, target_temperature=16.0, return_time=None if back is None else now + timedelta(hours=back), hours_until_return=back)
     return _ts_away.delivered_band(_ts_replace(_ts_cfg, **fields), state, now, holidays)
 
 
 _ts_bands = {"home": _ts_band(active=False), "away": _ts_band(), "back in 10 h": _ts_band(10.0), "back in 90 h": _ts_band(90.0),
-             "night only ahead": _ts_away.delivered_band(_ts_replace(_ts_cfg, day_start_hour=12, day_end_hour=13), None, _TS_T0.replace(hour=13), frozenset()),
+             "night only ahead": _ts_band(active=False, now=_TS_T0.replace(hour=13), day_start_hour=12, day_end_hour=13),
              "holiday": _ts_band(active=False, holidays=frozenset({_TS_T0.date(), _TS_T0.date() + timedelta(days=1)}), holiday_comfort_day=23.0, holiday_comfort_night=23.5)}
 R.check("the band is the solve's own over the next 24 h: its highest target, set back while away, and the configured one once a return is inside the plan",
         _ts_bands == {"home": (24.0, 22.0), "away": (24.0, 16.0), "back in 10 h": (24.0, 22.0), "back in 90 h": (24.0, 16.0),
                       "night only ahead": (24.0, 22.0), "holiday": (24.0, 23.5)}, f"{_ts_bands}")
-_ts_edge = [_ts_band(active=False, now=datetime(2026, 3, 10, 0, m, tzinfo=UTC), holidays=frozenset({_ts_date(2026, 3, 11)}), holiday_comfort_day=23.0, holiday_comfort_night=23.0)[1] for m in (0, 15)]
+_ts_edge = [_ts_band(active=False, now=datetime(2026, 3, 10, 0, m, tzinfo=UTC), holidays=frozenset({_ts_date(2026, 3, 11)}), holiday_comfort_day=23.0, holiday_comfort_night=23.0)[-1] for m in (0, 15)]
 R.check("the 24 h end before the same instant of the next day", _ts_edge == [22.0, 23.0], f"{_ts_edge}")
 
 
@@ -7582,6 +7596,7 @@ def _ts_play(name, states=None, before=None, plan=1.0, away_state=None, **extra)
     hass, coord = _ts_coord(name, states, plan, **extra)
     if away_state is not None:
         coord._away_state = away_state
+    coord._ctx._current_state.room_temperature = coord._ctx._current_state.upper_floor_temperature = 24.0  # what a lost thermometer read last
     _ca_run(_ts_pass(coord, before=None if before is None else (lambda: before(coord))))
     return [svc for svc, entity in _rf_sent(hass) if entity == "switch.circ"], _ts_circ._standing(coord.entry).tank.holds
 
@@ -7604,7 +7619,7 @@ _TS_SAME = {  # the matrix's rows that stay as today: the pump runs with the pla
     "no plan": dict(before=lambda c: setattr(c, "_optimization_result", None)),
     "source under manual control": dict(before=lambda c: _ts_cm.hybrid_source.adopt(c, _ts_cm.hybrid_source.HybridFlags(manual=True)), hybrid_source_enabled=True),
     "fire, tank over the line": dict(wood_furnace_enabled=True, buffer_tank_temp_entity="sensor.buffer"),
-    "fire, no tank thermometer": dict(wood_furnace_enabled=True), "a room near its floor": dict(
+    "fire, no tank thermometer": dict(wood_furnace_enabled=True), "outside heat detected": dict(before=lambda c: setattr(c, "_external_heat_active", True)), "a room near its floor": dict(
         states={"sensor.r1": FakeState("20.2", unit="°C")}, room_temperature_entities=["sensor.r1"]),
     "a room asking for more": dict(states={"climate.r1": FakeState("heat", attributes={"current_temperature": 22.0, "temperature": 23.0})}, room_temperature_entities=["climate.r1"])}
 _TS_STOPS = {
@@ -7630,6 +7645,19 @@ _ts_between = {"states": {"sensor.indoor": FakeState("20.8", unit="°C")}, "max_
 _ts_trip = {k: _ts_play(f"away_{k}", away_state=v, **_ts_between) for k, v in (("home soon", _ts_home_soon), ("gone", _ts_gone))}
 R.check("away with a return inside 24 h: a room between the away target and the configured one is heated for the return, never held; "
         "with no return in the plan it is held", _ts_trip == {"home soon": (["turn_on"], False), "gone": (["turn_off"], True)}, f"{_ts_trip}")
+
+# Today's answer reads the plan's step at now, and the action it was cut into.
+@_ts_safe
+def _ts_follows(hour, displace=0.0, dt_hours=1.0, stamps=True):
+    plan = SimpleNamespace(power_schedule=[0.0, 0.0, 0.0, 1.0, 0.0, 0.0], dhw_power_schedule=[0.0] * 6,
+                           timestamps=[_TS_T0 + timedelta(hours=h) for h in range(6)] if stamps else [])
+    return _ts_ps.space_pump_follows(plan, {"displace_value": displace}, _TS_T0 + timedelta(hours=hour), dt_hours, [(22.0, 20.0)], 5.0)[0]
+
+
+_ts_steps = ([_ts_follows(h) for h in (-1, 0, 1, 2, 3, 3.9, 4, 9)], _ts_follows(3, stamps=False), _ts_follows(0.0, dt_hours=0.0),
+             [_ts_follows(0, d) for d in (0.01, 0.011, -0.011)])
+R.check("today's answer reads the plan's step at now and the one after it, and a curve that is driven by more than 0.01 K",
+        _ts_steps == ([False, False, False, True, True, True, False, False], False, False, [False, True, True]), f"{_ts_steps}")
 
 # "today stops" implies "the command is stop": over every combination of today's own reasons and the stop.
 _ts_grid = []
@@ -7695,17 +7723,21 @@ async def _ts_shut(held, racing=False):
     hass.services.async_call = call
     going = _asyncio.ensure_future(_ts_pass(coord))
     if racing:
-        await _asyncio.sleep(0)
-        while not _ts_or._RECORDS.get(coord.entry) or not _ts_or._RECORDS[coord.entry].writing:
+        for _ in range(2000):
+            if _ts_or._RECORDS.get(coord.entry) and _ts_or._RECORDS[coord.entry].writing:
+                break
             await _asyncio.sleep(0)
     else:
         await going
     ends = _asyncio.ensure_future(hass.bus.listeners_for(_TS_STOP)[-1](None))
     for _ in range(5):
         await _asyncio.sleep(0)
+    beside = _asyncio.ensure_future(_ts_pass(coord, 1))  # a pass that runs beside the hand-back
+    await _asyncio.sleep(0)
     gate.set()
     await going
     await ends
+    await beside
     late = len(closing)
     await _ts_pass(coord, 45)
     return closing[:late], len(closing) - late, _ts_or._RECORDS[coord.entry].closing, sorted(_ts_or._RECORDS[coord.entry].armed)
@@ -7714,9 +7746,24 @@ async def _ts_shut(held, racing=False):
 _ts_shuts = {k: _ca_run(_ts_shut(*k)) for k in ((True, False), (True, True), (False, False))}
 R.check("when Home Assistant stops, a pump only the tank stop holds is told to run before arming closes, after a write in flight, "
         "stays armed for the next start, and no later pass commands it",
-        _ts_shuts[True, False] == _ts_shuts[True, True] == ([("turn_off", False), ("turn_on", False)], 0, True, ["circulation_space"]), f"{_ts_shuts}")
+        [(calls[-1], {c for c in calls[:-1]}, *rest) for calls, *rest in (_ts_shuts[True, False], _ts_shuts[True, True])]
+        == [(("turn_on", False), {("turn_off", False)}, 0, True, ["circulation_space"])] * 2, f"{_ts_shuts}")
 R.check("null control: a pump today's own rule has stopped is left as it is, and nothing is closed",
         _ts_shuts[False, False][0] == [("turn_off", False)] and _ts_shuts[False, False][2] is False, f"{_ts_shuts[False, False]}")
+
+
+async def _ts_set_up(**extra):
+    """The modules that listen for Home Assistant's stop after the integration's own setup."""
+    hour = _ca_dt.now().replace(minute=0, second=0, microsecond=0)
+    hass = FakeHass({"switch.circ": FakeState("on"), "sensor.prices": FakeState("0.5", attributes={"raw_today": [
+        {"start": (hour + timedelta(hours=h)).isoformat(), "end": (hour + timedelta(hours=h + 1)).isoformat(), "value": 0.5} for h in range(48)]})})
+    await _ts_setup(_ts_integ, hass, FakeEntry(data={**_LC_DATA, **extra}, entry_id=f"ts_set_up_{len(extra)}"))
+    return {fn.__module__.rpartition(".")[2] for fn in hass.bus.listeners_for(_TS_STOP)}
+
+
+_ts_hears = [_ca_run(_ts_set_up(space_circulation_pump_entity="switch.circ")), _ca_run(_ts_set_up())]
+R.check("the integration's setup listens for that stop where there is a space pump, and nowhere else",
+        _ts_hears[1] == set(_ts_hears[1]) and set(_ts_hears[0]) - set(_ts_hears[1]) == {"circulation"}, f"{_ts_hears}")
 _ts_bare = FakeHass({})
 _ts_circ.async_setup(_ts_bare, FakeEntry(data={}, entry_id="ts_bare"), {})
 R.check("null control: an install without a space pump listens for no stop", _ts_bare.bus.listeners == [], f"{_ts_bare.bus.listeners}")

@@ -4065,6 +4065,8 @@ def _p2_registry(sources):
                      "guarded: under _on = wood_furnace_on(config)",
                  "wood_fuel.py::wood_fuel_sek_per_kwh":
                      "guarded: ANDed with wood_fuel_ready, which requires wood_furnace_on",
+                 "pump_schedule.py::fired_store_c":
+                     "guarded: names the store's thermometer after wood_furnace_on, an outside source or a detected one",
                  "quick_setup.py::stored_answers": answer,
                 "process_plant.py::_add_hosted":
                     "not a decision: wood presence is the drawn edges', which describe_setup takes from wood_furnace_on",
@@ -4139,6 +4141,10 @@ def _p2_registry(sources):
                      "seeds the latch from the fault alarm's last_changed, the "
                      "instant its VALUE turned on; state_stamp answers when the "
                      "entity was last heard from, which a re-reported 'on' resets",
+                 # R12-OWNER-CIRCULATION-PLANNING: whether the pump switched between two reads.
+                 "circulation.py::observe_flow":
+                     "compares the pump entity's last_changed with the one read a cycle earlier, equal or not; "
+                     "no age is taken, and state_stamp moves with a re-reported 'off'",
                  "pump_signals.py::read_duty":
                      "the actual-duty role's last_changed is the instant the pump entered its duty (#3529), which "
                      "the minimum legs age a kept charge from; state_stamp answers when the entity was last heard "

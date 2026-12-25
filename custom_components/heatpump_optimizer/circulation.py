@@ -60,8 +60,6 @@ class _Standing:
     tank: pump_schedule.TankStop = field(default_factory=pump_schedule.TankStop)
     #: today's rule would run the pump: the stop alone holds it
     alone: bool = False
-    #: Home Assistant is stopping: the last command is on its way, no other follows it
-    ending: bool = False
     #: the entity's reading and its ``last_changed`` at the last cycle
     seen: tuple[float | None, Any] = (None, None)
     #: ``learning_freeze.Facts.space_pump``
@@ -157,8 +155,6 @@ def _house(config: Any, space: SpaceFacts) -> pump_schedule.TankHouse:
 async def async_drive_space(hass: HomeAssistant, entry: Any, config: Any, space: SpaceFacts) -> None:
     """The space pump's command: today's answer, less the stop a proven tank adds (``pump_schedule``)."""
     held = _standing(entry)
-    if held.ending:
-        return
     on, reason = pump_schedule.space_pump_follows(
         space.result, space.action, space.now, space.opt_config.dt_hours, space.rails_of(),
         space.state.outdoor_temperature)
@@ -205,14 +201,12 @@ def async_setup(hass: HomeAssistant, entry: Any, config: Any) -> None:
 async def async_stop(hass: HomeAssistant, entry: Any, config: Any) -> None:
     """Tell a pump that only the tank stop holds to run; then nothing arms any more.
 
-    From the first line no pass commands the pump, and one in flight lands first,
-    so the last command it hears is this one. It is sent before
-    :func:`off_restore.async_close`, which refuses every later arm."""
-    held = _standing(entry)
-    held.ending = True
+    A command in flight lands first, so the last one it hears is this one: a pass
+    that runs beside it finds the pump already told to stop and sends nothing, and
+    :func:`off_restore.async_close` then refuses every later arm. No await lies
+    between the two, so this goes out before the entry is closing."""
     await off_restore.async_landed(hass, entry, SPACE)
-    if not held.alone:
-        held.ending = False
+    if not _standing(entry).alone:
         return
     await command(hass, entry, config, SPACE, True, "Home Assistant is stopping")
     await off_restore.async_close(hass, entry)
