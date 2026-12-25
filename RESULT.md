@@ -8,7 +8,7 @@ Planned commands (rc or NOT RUN):
   features_actuation rc=rc=0 seconds=seconds=95
   features_dhw rc=rc=0 seconds=seconds=7
   features_cycle rc=rc=0 seconds=seconds=1
-  features_inputs NOT RUN
+  features_inputs rc=rc=0 seconds=seconds=45
   features_surface NOT RUN
   finite_boundary NOT RUN
 
