@@ -10485,10 +10485,10 @@ async def _np_same_turn():
     """Requests made while the what-if runs, twice in a row, and in the loop turn in which its limit runs out."""
     out = []
     for limit_s, asks in ((60.0, 2), (0.0, 1)):
-        gate = _np_gate.SolveGate()
+        gate, loop, asked = _np_gate.SolveGate(), _asyncio.get_running_loop(), []
+        began = loop.time()
         try:
             async with _asyncio.timeout(limit_s) as gate.what_if:
-                loop, asked = _asyncio.get_running_loop(), []
                 ask = lambda: asked.extend(_np_gate.absorb_request(gate, True) for _ in range(asks))  # noqa: E731, B023
                 while limit_s == 0.0 and not gate.what_if.expired():
                     loop.call_soon(lambda: gate.what_if.expired() and not asked and ask())  # noqa: B023
@@ -10498,13 +10498,27 @@ async def _np_same_turn():
                 await _asyncio.Event().wait()
         except TimeoutError:
             pass
-        out.append((asked, gate.trailing))
+        out.append((asked, gate.trailing, loop.time() - began < 5.0))
     return out
 
 
 _np_turns = _asyncio.run(_np_same_turn())
-R.check("requests in a row end the what-if once, and one made as its limit runs out is taken like any other",
-        _np_turns == [([True, True], True), ([True], True)], str(_np_turns))
+R.check("requests in a row end the what-if at once, not at its limit, and one made as that runs out is taken like any other",
+        _np_turns == [([True, True], True, True), ([True], True, True)], str(_np_turns))
+
+
+async def _np_unsolved():
+    """A cycle that solved nothing: what it hands on and publishes, and whether a plan counts as out."""
+    co, sent = _np_make("np_unsolved")[2], []
+
+    async def step(_run, skipped):
+        sent.append(skipped)
+
+    return await _np_gate.async_publish_solved(co, dict, None, step), sent, _np_gate.gate_for(co).landed
+
+
+_np_none = _asyncio.run(_np_unsolved())
+R.check("a cycle that solved nothing publishes nothing early, and no plan counts as out", _np_none == ((), [], False), str(_np_none))
 
 
 def _np_breaks(co):
@@ -10539,7 +10553,7 @@ async def _np_light():
 _np_said = [_np_late(False, True), _np_late(False, False), _np_late(True, True), _np_late(False, True, "off")]
 R.check("no plan two intervals after a start is said once in the log, and whether the solve still runs; a published plan or "
         "a mode without plans says nothing",
-        "still running" in _np_said[0][0] and "has not finished" in _np_said[1][0] and _np_said[2:] == [[], []], str(_np_said))
+        "still running" in str(_np_said[0]) and "has not finished" in str(_np_said[1]) and _np_said[2:] == [[], []], str(_np_said))
 _np_mark = _asyncio.run(_np_light())
 _np_every = _np_make("np_every")[2].update_interval.total_seconds()
 R.check("the card may say 'calculating the first plan' for as long as a first solve can run, and a start arms the warning",
