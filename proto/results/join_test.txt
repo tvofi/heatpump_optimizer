@@ -1,0 +1,10 @@
+ok   null: the unchanged tree passes 
+ok   a module edited, not built 
+ok   the card edited by hand 
+ok   a module order.txt does not name 
+ok   a missing module 
+ok   a planted cycle 
+ok   each of 589 imports, dropped alone, is missed 0 not seen []
+back: frame
+ok   back: a branch's edit of the card lands in its module 
+RESULT ok
