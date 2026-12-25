@@ -4,3 +4,4 @@
 1798222865 CKPT solve launched detached (run.sh abl python3 TI 1 new also from); publisher running every 10 min snapshot 77383b28fde1
 1798222880 HB waits for done-publish
 1798223153 HB waits for done-publish
+1798223219 DONE FAIL: d2 bld12top solve rc=1 at arm also; result published, from not run
