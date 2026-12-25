@@ -566,6 +566,7 @@ FINAL_READERS = {
     ("tools/audit/seat/merge_train.py", "Train.classify_at"): "the first read of the two-step: a red GATE is re-read against busy/sweep right after",
     ("tools/audit/seat/merge_train.py", "Train.wait_ci"): "the first read of the poll: a red GATE is re-read against busy right after",
     ("tools/audit/seat/merge_train.py", "green_instant"): "a replay of a merged head's concluded history: every gate it reads is settled",
+    ("tools/audit/seat/merge_train.py", "first_owed_red"): "a replay of a reviewed head's recorded history: a red is the answer it is asked for",
     ("tools/audit/seat/merge_train.py", "Train.main_green"): "main's tip: a push to main runs the full code run, no edit-run deferral exists there",
     ("tools/audit/seat/orchestrator_tick.py", "Tick._classify_reading"): "the fallback when classify_at cannot run: a red stays red (fail closed)",
 }
@@ -718,17 +719,32 @@ def green_gate_end(check_runs) -> "str | None":
         return None
 
 
+def replay(runs):
+    """(instant, the runs as they stood then) at each start and completion stamp of a head's
+    check-run history (every attempt, `filter=all`): a run started by then and not completed
+    reads in progress."""
+    for at in sorted({c[k] for c in runs for k in ("started_at", "completed_at") if c.get(k)}):
+        yield at, [c if c.get("completed_at") and c["completed_at"] <= at
+                   else dict(c, status="in_progress", conclusion=None)
+                   for c in runs if c.get("started_at") and c["started_at"] <= at]
+
+
 def green_instant(runs, required) -> "str | None":
     """Carry 9, the recorder carry 0's benchmark reads: the earliest instant at
-    which `classify` reads GREEN over a head's check-run history (every attempt,
-    `filter=all`), replayed at each start and completion stamp -- a run started
-    by then and not completed reads in progress. Path-neutral: the chains and the
+    which `classify` reads GREEN over a head's `replay`. Path-neutral: the chains and the
     train landed heads whose history GitHub keeps alike. None: never GREEN."""
-    stamps = sorted({c[k] for c in runs for k in ("started_at", "completed_at") if c.get(k)})
-    for at in stamps:
-        seen = [c if c.get("completed_at") and c["completed_at"] <= at else dict(c, status="in_progress", conclusion=None)
-                for c in runs if c.get("started_at") and c["started_at"] <= at]
+    for at, seen in replay(runs):
         if classify(latest_runs(seen), required, FINAL)[0] == "green":  # mut:greenat
+            return at
+    return None
+
+
+def first_owed_red(runs, required) -> "str | None":
+    """#3656, the reviewer's early return: the earliest instant at which `classify` reads RED
+    over a head's `replay`, a cancelled owed check included (`run_state`). None: never RED. No
+    seat calls it live; dev/audit/harnesses/r12_early_red_replay.py reads it over past dispatches."""
+    for at, seen in replay(runs):
+        if classify(latest_runs(seen), required, FINAL)[0] == "red":  # mut:owedred
             return at
     return None
 
@@ -10223,6 +10239,17 @@ def _green_at_self_test(check) -> None:
           green_instant([c for c in hist if c["name"] != "fast"], req) is None)
     check("carry 9 null: a red required context concluded after the gate keeps it RED",
           green_instant(hist[1:] + [cr("fast", T("10:00"), T("10:55"), "failure")], req) is None)
+    # #3656: the early-return watcher's rule, the same replay answering the first red instead.
+    red_at = lambda concl, name="fast": first_owed_red(  # noqa: E731
+        [cr("types", T("10:00"), T("10:10")), cr(name, T("10:00"), T("10:20"), concl)], ["types", "fast"])
+    check("#3656 first_owed_red: an owed check red at the second completion answers that stamp, failed or cancelled alike",
+          (red_at("failure"), red_at("cancelled")) == (T("10:20"), T("10:20")))
+    check("#3656 null: an all-green history, a red outside the required set and an owed check still running answer None",
+          (red_at("success"), red_at("failure", "slow-extra"),
+           first_owed_red([cr("fast", T("10:00"))], ["fast"])) == (None, None, None))
+    check("#3656: a red its own re-run later turned green still answers the red's instant",
+          first_owed_red([cr("fast", T("10:00"), T("10:05"), "failure"), cr("fast", T("10:10"), T("10:15"))], ["fast"])
+          == T("10:05"))
     d = Path(tempfile.mkdtemp())
     f = d / "green.json"
     f.write_text('{"5": "2026-11-01T00:00:00Z"}\n')
