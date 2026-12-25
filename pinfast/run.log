@@ -113,3 +113,5 @@
 06:02:41 harmless comment under tests/features_dhw.py: LIVES 198s
 06:02:41 KILLED custom_components/heatpump_optimizer/disinfection.py:261 GUARD_OFF by tests/features_dhw.py (179s): a lost disinfection switch that reads on again takes its repair down (control, switch.al_new configured, restarted=False): on is turned off, off is left alone; 
 06:05:06 KILLED custom_components/heatpump_optimizer/thermal_model.py:2355 GUARD_OFF by tests/features_dhw.py (145s): a disinfection cycle that comes due takes a combi store with a limit of 50 C to 60 C and holds it there for the 20 minutes that credit it, while the heating dra
+06:08:14 harmless comment under tests/backtest.py: LIVES 169s
+06:08:14 KILLED custom_components/heatpump_optimizer/zone_solver.py:374 CLAMP_DROP by tests/backtest.py (158s): shoulder season: nothing cheaper is also comfortable

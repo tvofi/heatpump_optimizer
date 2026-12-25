@@ -239,6 +239,11 @@
     "old": "    return short",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/zone_solver.py:stored_heat_kwh.capped CLAMP_DROP 07077b0a": {
+    "killed_by": "tests/backtest.py",
+    "old": "        return value if cap is None else min(value, cap)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return value if cap is None else (value)`) took tests/backtest.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/zone_solver.py:ua_mean RETURN_DEL a9540009": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return sum(ua * own for ua, own in zip(losses, target)) / sum(losses)",
