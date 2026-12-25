@@ -7966,6 +7966,13 @@ R.check("a run stands where the law reads the lifted batch's value at its own en
                     "heat refused": ([("free", 0), ("law", 0), ("law", 1)], []),
                     "heat refused, memo dropped it": ([("free", 0), ("law", 0), ("law", 0)], [1])}, repr(_ds_out))
 
+_dc_polished: list[int] = []
+for _dc_used in (4, 5):
+    with mock.patch.object(_pl_opt, "_lbfgsb_run", lambda *a, _n=_dc_used, **k: _NS_P6(x=np.zeros(2), fun=0.0, nfev=_n)), \
+            mock.patch.object(_pl_opt, "_lbfgsb_restart", lambda res, *a: _dc_polished.append(res.nfev) or res):
+        _pl_opt._Descents(lambda x, *a: 0.0, None, None, [(0.0, 3.0)] * 2, (), 9, 5).run(np.zeros(2))
+R.check("a descent that ended on its share of a budget is not polished; one that ended before it is", _dc_polished == [4], repr(_dc_polished))
+
 _nb_calls: list[int] = []
 _nb_res = _pl_opt._multi_start_minimize(
     lambda x: float(np.sum((x - 1.0) ** 2)), [np.zeros(3)], [(0.0, 2.0)] * 3, free_batch=lambda rows: _nb_calls.append(1) or np.sum(rows ** 2, axis=1))

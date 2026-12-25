@@ -13332,6 +13332,47 @@ R.check("the tank's walks, its linear programs and its priced charge program are
         _wk_one == [24.0, 14.0, 24.0] and _wk_programs and _wk_charges.count(96) == len(_wk_programs)
         and _wk_charges.count(_wk.PROGRAM_STEP_UNITS) >= 96, f"{_wk_one} {len(_wk_programs)} {_wk_charges.count(96)}")
 
+# The stages that ask the meter, each at its own seam.
+from heatpump_optimizer import dhw_charges as _wk_dc, optimizer as _wk_om  # noqa: E402
+
+
+def _wk_rounds(budget, spent):
+    """The cap-repair rounds solved with ``spent`` of ``budget`` gone, each costing what an arm does."""
+    meter, solved = _wk.begin(budget), []
+    meter.as_arm(lambda: meter.charge(spent))
+    done = SimpleNamespace(full_steps=None, unpriced_space=None, power_schedule=[], dhw_power_schedule=[])
+    _wk_dc.repair_caps(done, 3, lambda result: True, lambda _r: (), lambda _s: solved.append(meter.charge(spent)) or done,
+                       lambda left, _right: left, lambda: 1)
+    _wk.begin(None)
+    return len(solved), meter.dropped
+
+
+_wk_repairs = [_wk_rounds(None, 40.0), _wk_rounds(100.0, 40.0), _wk_rounds(100.0, 90.0)]
+R.check("a cap repair starts a round only where the budget covers it, and every round without one",
+        _wk_repairs == [(3, {}), (1, {"repair": 1}), (0, {"repair": 1})], f"{_wk_repairs}")
+
+_wk_seen, _wk_kept_fns = [], (_wk_om._lowest_arm, _wk_om._served_arm, _wk_om._arm_state, _wk_dc.commit_charges, _wk_dc.hold_to_the_hour)
+try:
+    _wk_om._arm_state, _wk_om._served_arm = lambda _opt, state=None: (), lambda _o, _t, _e, lowest, served=False: lowest
+    _wk_om._lowest_arm = lambda _o, _t, _b: _wk_seen.append(_wk.current().unspent)
+    for _wk_combi in (True, False):
+        _wk.begin(100.0)
+        _wk_om._shipped_arm(SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(combi_tank_active=_wk_combi))), None, False, None)
+    _wk_dc.commit_charges = lambda _planner, plan, *_a: plan
+    _wk_dc.hold_to_the_hour = lambda _p, _w, _n, _c, lowest, least, _may: (lowest, least)
+    _wk_ship = []
+    for _wk_combi, _wk_runs in ((True, None), (False, None), (False, object())):
+        _wk_pl = SimpleNamespace(charge_runs=_wk_runs, _ctx_temps=None, model=SimpleNamespace(
+            params=SimpleNamespace(combi_tank_active=_wk_combi, min_electrical_power=1.0)))
+        _wk_ship.append(_wk_dc.ship_charges(_wk_pl, "plan", (SimpleNamespace(p_dhw_max=4.0, min_run_power=0.6), 50.0, None),
+                                            (np.zeros(2), np.zeros(2)), None, None, None))
+finally:
+    (_wk_om._lowest_arm, _wk_om._served_arm, _wk_om._arm_state, _wk_dc.commit_charges, _wk_dc.hold_to_the_hour) = _wk_kept_fns
+    _wk.begin(None)
+R.check("a combi store's service keeps half the budget from the arms before it, any other house's arms have it all", _wk_seen == [50.0, 100.0], f"{_wk_seen}")
+R.check("the hour is held at the planner's lowest level, at the pump's floor where runs are planned, and not on a combi store",
+        _wk_ship == ["plan", (0.6, 0.15), (1.0, 1.0)], f"{_wk_ship}")
+
 _WK_LEVEL = 1.0
 _WK_FOUR = {**_wk_cells.TWO_TANK, "wood_furnace_enabled": True}
 _WK_STORE = {"topology_layout": "single_tank_valve", "buffer_tank_volume": 500.0, "buffer_tank_temp_entity": "sensor.b", "mixing_valve_mode": "manual"}
