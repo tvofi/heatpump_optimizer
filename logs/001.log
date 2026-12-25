@@ -1,400 +1,400 @@
-  ok   D12 P5 DHW axis: derate (0, 0.2) x hot-water draw (none, 3 kW on a space-on and a space-off step): the chart's space heat price and the sensor's pump heat cost derate two-leg steps at space + dhw
-  ok   R12-HYB-CMP-1 (#4708): hybrid step_cheaper agrees with cheaper_steps near a tie, uses heat_price, and skips missing prices
-  ok   R12-HYB-COST-1 (#4705): hybrid_source.cost_per_kwh matches setup_summary on all 11 probes and deletes _finite
-  ok   the wood advisor prices pump heat at the chart's space COP: behind the manual valve wood at 0.462 is cheaper on step 1 (0.468 at the tank-flow COP), with no valve on none (null control)
-  ok   the chart's hot-water heat price is dhw_cop derated at the combined leg level: derate 0.2 reads [0.2, 0.723, 0.167, 0.8], derate 0 the bare [0.2, 0.6, 0.15, 0.8], no dhw_cop none
-  ok   a non-finite draw prices at 0 kW (factor 1, the bare COP 3.0), and a plan with no COP list prices nothing with or without the part-load law
-  ok   D12 P6 matrix: valve mode (manual, smart_read, smart_write, none) x hot water x wood x derate: the wood advisor counts the running steps the chart prices above wood, and the hot-water price is dhw_cop at the combined leg level's factor
-  ok   a coordinator that cannot be weakly referenced reads the default flags and observation, never a TypeError
-  ok   D7 stored mode on every refused layout publishes status='refused', its refusal key, and 9cdf6c3d's freeze_reason='refused_unmodelled' while enabled and available (False/None when disabled)
-  ok   528634e4: _whatif_solve forwards hybrid second_source and source_cost matching _solve_record; unconfigured mode passes None (null control)
-  ok   dr3-loop: _watch_lift divisor is unchanged by source delivery and _fold_flow_lift stays frozen while delivering
-  ok   _fold_flow_lift: the coupling fold reads the closing interval's measured heat on its split, not the current step's
-  ok   _fold_flow_lift: a curve sample at exactly the reference hot-water share folds, one above it does not
-  ok   hybrid_source P3c unit edge checks cover metrics, freeze reasons, and extractors
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+  ok   D12: in 72 setups over zones, valve, tank, meter and room source a changed outdoor sensor voids its ten learners alone; null control, an unchanged setup keeps all fifteen
+  ok   cost accuracy is None with no paired cost, and the signed percentage with one (39de6bac)
+  ok   D7-s3-02: an inactive combi setting starts the hot-water charging offset where a separate tank does, in the loaded parameters and in the refresh's correction alike
 
--- R11-OUTSIDE-WOOD-MASONRY-HEATER: replay signature & DHW independence
-  ok   replay arguments match baseline identically when no room source releases, and put room_heat_kw after house_heat_kw when active
-  ok   active room source leaves external_heat_active False and never feeds wood_furnace_inferred; pump observe writes nothing
+-- R12-NZONE-LEARNER: one zone and two floors learn as before the learner moved
+  ok   two floors with a lower thermometer learn the ratio and the count they learned before the move
+  ok   null control: no second zone, or no thermometer in it, leaves the ratio where it was, with no sample
+  ok   a ramp that explains the whole path widens the interval by its 0.1; one whose fit has no finite cost adds nothing
 
--- R11-OUTSIDE-WOOD-MASONRY-HEATER: room heat in the planner, its caps and the emitter floor
-  ok   the horizon's room heat is padded with zero rows to the horizon, cut to it, however many its columns; None when all-zero or not a table
-  ok   room heat deducts from the demand as a non-negative gain, and None leaves it
-  ok   the settlement's comfort shortfall subtracts room heat from the thermostat demand
-  ok   buffer survival: room heat lowers the demand the tank waits to spend; none or zero leaves it
-  ok   the terminal cost prices less unstored heat once room heat lowers its settlement caps
-  ok   the solve's objective builds its terminal cost with the horizon's room heat
-  ok   the hot-water solve settles against caps that room heat lowers: the slab's sits under none
-  ok   the end-of-horizon settlement books the horizon's room heat into its caps
-  ok   room heat raises the buffer's charge ceiling, in the settlement caps and in the ceiling itself
-  ok   two zones: upper-only room heat leaves the slab settlement cap where None leaves it; lower or both lower it
-  ok   two zones: the floor-demand walk ignores upper-only room heat and subtracts lower heat from step 0's demand
-  ok   emitter floor: a fired room source moves the unsensed slab estimate, a removed release equals no source exactly
+-- R12-NZONE-LEARNER: zone_learning fits a zone's share of the loss from states alone
+  ok   the lower floor is a measurable zone with two floors and its own thermometer, on its configured loss and mass; null controls, one zone or no thermometer has none
+  ok   an interval teaches a zone in the dark, from 6 K above the outdoor temperature on
+  ok   a zone colder than predicted loses more than configured and a warmer one less, one sample each; a residual past 1 K or not a number teaches nothing
+  ok   a fold never leaves the ratio's bounds, from either one
+  ok   a ratio that is not a number leaves the split and the model as they were; one past the bounds is held at the bound in both
+Lower floor loss learning simulation failed: planted
+  ok   the learner folds and saves on the tenth sample; no thermometer in the zone answers False and notes nothing; a frozen input is noted and folds nothing; a sunlit interval or a failed replay folds nothing and leaves the span clean
+  ok   the house learner takes a residual inside the shared 1 K gate and refuses one outside it on either side; the lower floor reads learned from its first sample on
 
--- R11-OWNER-TWO-TANK-COUPLING-COP: the charging law at the pump outlet
-  ok   (b) a throttled buffer's COP falls as the measured supply-over-tank offset rises
-  ok   (b) the batch twin prices each tank at the scalar step's outlet, bit for bit, the ceiling included
-  ok   (b) the outlet: store plus offset, capped at the ceiling; under 0.5 K the store itself
-  ok   priors: no probe and no ceiling 0/0; a probe 5/10; a ceiling alone 0/10; a combi store 0/5
-  ok   learner: the median of supply - tank, the ceiling band and a supply below its return dropped, prior below 5
-  ok   learner: the window keeps the last 96 samples, the older day dropped; null: one day alone reads its own median
-  ok   (c) below the knee the capped tank rises as the uncapped one; above it the rise slows and stops under the ceiling
-  ok   (c) refresh leg: the refresh from mid-horizon and the published trajectory equal the forward law's walk
-  ok   (c) inverse leg: asking past the taper buys the power that delivers exactly the taper
-  ok   HW-N1: no supply probe and no ceiling -- offsets 0, no taper, the trajectory bit for bit the old law's
-  ok   HW-N2: with a ceiling, a tank at or below ceiling - offset charges at full pump heat (the cap never binds)
-  ok   HW-N3: a supply probe and no ceiling -- no taper; the COP moves to tank + offset (OD2)
-  ok   (f) a measured supply S: the space reference is compute_cop_dhw(S), the hot-water reference temperature is S
-  ok   (f) unobserved, or no fresh supply: the hot-water reference is the outlet the plan priced, ceiling included
-  ok   r3-n2: a ceiling under the disinfection top demands no pump run-up; the cycle keeps its top; no ceiling ramps
-  ok   r3-n2: the pump adds no heat to a tank at or above its ceiling (only the pump's share is clipped)
-  ok   r3-n3: approach samples under the tank and a cooling interval are dropped; the median is the charge's
-  ok   observe_temps' return bounds fold_charge's space sample; a cycle with no return reading still samples
-  ok   single- and two-zone steps: a throttled tank charged at a higher outlet ends cooler
-  ok   store: no charge keys until sampled; a window round-trips; an out-of-domain sample empties it to the prior
-  ok   setpoint sweep: each setpoint's daily cost is priced at tank + the charging offset
-  ok   min-cost plan: no step buys more than the taper at the tank temperature the plan itself reaches
-  ok   min-cost plan: an end target past the knee spreads the charge over the last two steps; one under it is one buy in the cheapest step, at the refined trajectory's COP
-  ok   D12 valve absent: the unthrottled space COP is the same at every charging offset
+-- R12-NZONE-LEARNER: what the zone groups' learner reads, keeps and re-anchors
+  ok   2 to 32 zones re-anchored: no evidence lands on the configuration, full evidence keeps every zone's measured loss
+  ok   ... a ratio the new losses cannot express is reset alone, and its neighbour keeps its measured loss
+  ok   the ratios are re-anchored only where the first zone and a known one have a loss on both sides and moved past the step; else the total alone
+  ok   ... a level and a ratio on their bounds are kept, a level past its own is reset and says so, and a zone without a loss keeps its ratio whatever it is
+Learned g2 loss ratio 1.200 (400 samples) cannot be expressed against the newly configured g2 loss: resetting to the configuration
+  ok   ... and a ratio that is reset loses its count, its neighbour does not
+  ok   the joint fit of loss and gains waits for 2 K^2 of spread within the hours of the day, and then reads the loss
+  ok   a cycle's calling holds until the next one, by time; unknown in any part of the interval is unknown; an interval from before the record is unknown; a thermometer counts where it read at the opening and now
+  ok   a group calls by the part of its thermostats that do, a plain sensor aside; one silent, stale or missing makes it unknown; a group without an emitter is known
+  ok   a replay weighs each group's heat by its calling, and behind a valve takes the closed part of the circuits out; null controls, one unknown, none calling and all calling keep the configuration
+  ok   the replay gives every slab and the air nothing reads; without a replay the slabs are the house's one again; the house's slab is theirs by mass
+  ok   the house's temperature is its groups' by mass for a residual and by loss for what drives it, over those that read; its loss and mass are every group's, the learned ratios included
+  ok   each group held back names why and which group: its own verdict, the twin it cannot be told from, an unread neighbour, the group that reports no calling; a group without an emitter needs no verdict; null control, separable and read holds none
+  ok   groups after the first with a thermometer are fitted on their own loss and mass, from 6 K above the outdoor temperature on, in the dark, unless held
+  ok   the groups' report asks each group's rooms what the room report asks one room: separable, its twin named, always calling, no action, no history, no rooms; the rooms' own three keys are the room report's
+  ok   ... two groups whose calling correlates by exactly the least figure are listed as a pair
+  ok   ... and a house of no rooms correlates nothing
+  ok   ... a group's figures are the mean of its rooms that report, half hour by half hour
+Learned loss ratio of g1 reset to the configuration: its temperature sensor changed
+  ok   a restart keeps every group's ratio, count and level, a new label too, and the model runs on them
+  ok   another thermometer in one group empties that group's ratio alone, at its loss before: the level re-anchors to the house's configured split without it
+  ok   a group added starts at 1.0 and the others keep theirs; a group removed is gone from the next save
+  ok   one group's unreadable ratio or count leaves that group unlearned; the next group keeps the loss it measured and the COP loads, from the store and from a snapshot; null control, a count at either end of what a fold writes loads
+  ok   one group's configured loss doubled: at full evidence every group keeps the loss it measured
+  ok   a house of two floors that turns to groups starts them at 1.0 and keeps the lower floor's ratio, which comes back with the floors; null control, no groups save no group keys
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned loss ratio of g1 reset to the configuration: its temperature sensor changed
+Learned loss ratio of g2 reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Learned loss ratio of g1 reset to the configuration: reset on request
+Learned loss ratio of g2 reset to the configuration: reset on request
+  ok   another outdoor sensor, and the reset of the learned split, empty every group's ratio
+Learned house_heat_loss_scale reset to the configuration: reset on request
+  ok   the reset of the level alone keeps every group's ratio and count
+  ok   an interval the learners take is replayed once: they read that replay, and the baseline and the state take its slabs and the air nothing reads
+  ok   an interval no learner takes, hot water or an unread meter, is replayed for the carry alone: on the metered draw where there is one, else on the commanded space heat, up to the longest cycle
+  ok   ... without an opening, past the longest cycle, at the same instant or when the replay fails, the slabs are the house's one again, as the plan foresaw it, and the air stays
+  ok   without groups the watch leaves the state alone, the carry gives nothing, and the lower floor's zone reads the lower floor
+  ok   each group with a ratio has its own row: its count, frozen by what holds it back, waiting where it is cold; the lower floor is off
+  ok   a group exactly at the least difference to outdoors is warm enough, and the aperture has its count at the last of 30 samples and not one before
+  ok   the state an experiment starts from stands still under its own hold heat, for 1 to 8 uneven groups, with and without a valve
+  ok   a step is bounded by the hottest group: a light second group moves the peak though the first is heavy; null control, even groups
+  ok   ... and a house of one group is sized as the one zone it is
+  ok   the fit is refused by name on several groups; a probe is not, and one group is fitted as one zone
 
--- R11-OUTSIDE-WOOD-MASONRY-HEATER: room heat in the walks and the valve laws
-  ok   batch walk equals the scalar walk, wood and buffer, with the wood ceiling binding and a zero step
-  ok   a direct-slab valve's flow set drops with the room heat: (1, 1) kW sits under none
-  ok   with room heat the scalar walk equals the batch walk, valved one and two zones, one sub-step and many
-  ok   a metered step still warms the zones with room heat
-  ok   the single-zone valve law draws less from the tank once room heat lowers its curve
+-- R12-SEAM-learners-sysid-F: the joint fit, the flow bias's evidence, the longest sample, the prior pins
+  ok   D2-s3-81: the joint fit learns each dark hour's own gain, evening 0.8 kW and night 0.2, with the heat loss right at a true scale of 1.0 and 1.2; the hours never seen in the dark lie between them, moved with the level
+  ok   ... null control, gains at the declaration on a house at its declared loss move nothing
+  ok   D2-s3-82: 0.1 degC of room noise, in the dT as in the residual, leaves the mean heat-loss error under 2 % and every one under 10 % (0.2005 before the lagged dT)
+  ok   ... in calm weather (2 K spread) too, on 0.1 degC readings and on 0.1 degC white noise, within the accepted 0.15 and under 0.05 (+0.58 for the noise before; the within-hour gate lets the calm month in)
+  ok   D2-s3-05: outdoor noise of 1 and 2 K pulls the heat loss by under 3 % and 6 % on average
+  ok   ... 191 samples are too few and 192 are enough, 1.99 K^2 within the hours too little and 2.0 enough
+  ok   ... an hour seen less than once counts by its own gain, one never seen moves with the level: 0.2 kW in the many and more in the one lowers the many and the unseen, and lifts the one over them
+  ok   ... a dT that moves only with the hour of day is no evidence, so the per-hour fold stays in charge; null control, a five-day swing of the same size is, and gives 0.25 kW/K
+  ok   ... the first interval, one after a gap and one at the same instant lend no earlier dT and are not folded; one 2.1 h after a two-hour sample is, one 2.7 h after it is not
+  ok   ... gains fitted below zero pull the hours toward zero and no lower, the unseen ones with the level
+  ok   the flow bias folds no pair with a reading that is not a number, or infinite, on either side; null control, a finite pair 5 K apart is folded
+  ok   one Newton step on a residual that is not finite yields nothing to fold; null control, a finite one yields its target and the step toward it
+  ok   a stored gains profile loads where it holds 24 numbers, each at least 0; an absent or short one keeps the profile held, an unreadable one leaves none
+  ok   D5-s3-09: a stored window with one bad sample, before the window as inside it, or no list of numbers, leaves the charging offset and the coupling share empty, whatever they held; null control, a longer clean one loads its last window
+  ok   D14-s2-07: a charging lead over 75 K or under 0 is no sample, so the twenty beside it survive a restart; null control, the bounds themselves and an ordinary lead are kept
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned buffer_cooling_rate starts again: its temperature sensor changed
+Learned flow_bias/charge_space starts again: its temperature sensor changed
+Learned flow_bias/coupling starts again: its temperature sensor changed
+Learned flow_bias/charge_dhw starts again: its temperature sensor changed
+Learned flow_bias/coupling starts again: its temperature sensor changed
+Learned flow_bias/coupling starts again: its temperature sensor changed
+  ok   D2-s3-83: removing the supply sensor voids the whole flow bias, the buffer's its space offset and the coupling, the hot-water tank's its own offset and a wood tank's the coupling; null control, the lower floor's voids none
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+  ok   the outdoor-sensor lead: another outdoor entity empties the heat-loss scale learned from the old one; null controls, a restart or the same entity saved again, and one unavailable, empty nothing
+  ok   D6-s1-88: the longest sample is 1.5 h up to a 72 min interval and 1.25 intervals above it, over the floor a site names
+  ok   ... a cycle five seconds over its interval is one sample for the house learner, the slab, the wood tank's rate, the settlement and the heat meter's span at every interval up to 120 min; null control, at 30 min each limit stands where it did (1 h for the wood tank, 1.5 h, 2 h for the settlement), and a four-hour gap is refused
+  ok   ... the accuracy pairing takes up to the longer of 2 h and 1.25 intervals, and no re-run minutes later
+  ok   ... nine minutes and 1.5 h themselves are samples, a zero-length gap replays nothing
+  ok   ... and the next room temperature is the plan's one interval ahead, a step at least
+  ok   ... the flow bias folds it too; null control, neither a gap nor a re-run four minutes later
+  ok   ... and the accuracy record, with the energy it books, settles that cycle's prediction; null control, not a gap's
+  ok   ... a boost cancelled inside one cycle, or run for 18 minutes, keeps the learners frozen for the longest sample at the interval, forecast and once ended alike; null control, a two-hour one's tail is longer and the same at every interval
+  ok   ... and the hybrid source's settlement replays that cycle too; null control, not a gap
+  ok   ... a span of no length replays nothing; null control, a minute does
+Update gap of 151 minutes reads as an outage; staggered recovery active for 2.0 h (hot water queued 45 min behind space heating)
+Update gap of 113 minutes reads as an outage; staggered recovery active for 2.0 h (hot water queued 45 min behind space heating)
+Update gap of 91 minutes reads as an outage; staggered recovery active for 2.0 h (hot water queued 45 min behind space heating)
+Update gap of 91 minutes reads as an outage; staggered recovery active for 2.0 h (hot water queued 45 min behind space heating)
+Update gap of 115 minutes reads as an outage; staggered recovery active for 2.0 h (hot water queued 45 min behind space heating)
+Update gap of 240 minutes reads as an outage; staggered recovery active for 2.0 h (hot water queued 45 min behind space heating)
+Update gap of 240 minutes reads as an outage; staggered recovery active for 2.0 h (hot water queued 45 min behind space heating)
+  ok   ... a restart inside one long cycle is no outage: at 120 min a save up to 150 min old opens no recovery window; null controls, past 1.25 intervals, past 90 min at 72 min and under, and after four hours it does, and with recovery off none does
+  ok   ... a defrost window of an experiment's half-hour cycle, and the configured one that closes at its start, teach the derate; null control, a stub, a short window outside an experiment and one three intervals long do not
+  ok   #4666: a drift fit whose error is not finite widens nothing; null control, a fit that explains the night does
+  ok   the ECL110 state subscription asks for the configured quality of service
+  ok   D7-s2-01: a night whose heat was not metered is adopted at a weight of at most 0.5; null control, a metered one at 1.0, and a wide interval's own lower weight stands either way
+  ok   ... a fit is metered where every heating sample was, the relax's zero needing no meter; one estimated sample leaves it unmetered, a faint one too
+  ok   D3-s1-03: the told half-width of the #4564 night is 0.0266 unmetered and 0.0192 metered, within 5 %, which a COP prior or an outdoor prior halved or doubled leaves
+  ok   #4666: a drift whose F is exactly the 95 % bar widens nothing; null control, a hair above it, the whole intercept difference
+  ok   a tariff with no price, a negative one or no finite threshold bills nothing, plan by plan and in the batch
+  ok   a priced tariff bills the windows over the threshold at their hour's factor, bit for bit alike in the batch
 
--- R11-OWNER-TWO-TANK-COUPLING-COP P2: the joined tanks' coupling flux
-  ok   (a) joined, pump on, no fire: the wood tank warms where separate tanks let it only cool
-  ok   (a) joined: stored energy changes by pump heat minus delivery minus losses, to 1e-6
-  ok   coupling flux: phi of the pump's flow across the outlet's lead, capped at the tanks' equilibrium; none against a hotter wood tank or with no pump heat (cooling, off)
-  ok   the phi estimator is unbiased on a wood-first fixture
-  ok   perturbation: without the wood draw the same sample is off by more than 0.01
-  ok   CouplingShare: None below 5 samples, the clipped median from 5, and it round-trips
-  ok   CouplingShare.advance_wood: a rate within COUPLING_ANCHOR_MAX_H, None on the first reading, past the horizon, or on a missing reading; the horizon itself is inside
-  ok   ChargeOffset.observe: a missing or non-finite supply or store is no sample
-  ok   ChargeOffset.restore and CouplingShare.restore: a non-iterable or non-numeric stored window loads nothing, and does not raise
-  ok   ChargeOffset.offset_k: a learned space offset is held at 15 K and a hot-water one at 25 K (a 20 K and a 35 K median), and a supply under its store is no sample, so the prior stands (D14-s2-07)
-  ok   ChargeOffset.observe: a supply exactly CHARGE_CEILING_BAND_K under the ceiling is held there, no sample; null: 0.1 K further under is one
-  ok   CouplingShare.advance_wood: a second reading at the same instant is no rate (no division by a zero interval), and a 90-minute gap anchors none; null: a 45-minute gap does
-  ok   CouplingShare.observe_share: a missing or non-finite sample is none and does not raise; null: 0.4 is one
-  ok   coupling_phi_sample: a non-finite input, an outlet not above the wood tank and no pump heat give None; a sound interval its share
-  ok   coupling_sample: separate tanks or no wood-tank reading give None; joined tanks with a reading sample
-  ok   fold_charge with no supply reading this cycle, and a non-finite bias pair, fold nothing
-  ok   store: a sampled space offset is written under charge_space and reads back
+-- D6-s1-88, D6-s11-10: an experiment runs on its own interval, never longer than the configured one
+  ok   D6-s1-88: at every interval from 10 to 120 min each of a sweep's five levels stands half an hour, the last one too, and it says five of five
+  ok   ... a second sweep counts its own levels, not the first one's: cut after two, it says two
+  ok   ... the interval in force is the longest of 10, 15 and 30 min not above the configured one, in the settle, the step and the relax alone; null control, armed, done, aborted and idle keep the configured one
+  ok   ... the command an experiment ended on stands one interval of it, a re-run inside that included; null control, from then on, before any command, and by a clock set back, the configured interval holds
+  ok   D6-s1-88: a probe commands the hours it was sized for, states them, and ends by the close of the cheap night at every interval; armed at 04:00 it waits and names the short night
+  ok   ... the start gate asks each kind for its own fewest cycles: two are left at 02:30, enough for both, and a probe that needed three would wait while the sweep starts
+  ok   ... a probe with exactly two cheap cycles left runs both
+  ok   ... and a probe whose cheap hours shrank during the settle ends with that reason, unmissed
+  ok   D6-s1-88, driven: at 120 min the coordinator updates every 30 min while the experiment runs and every 120 after it ends, is aborted or is frozen; the published next update, the cut-off's cycle end and the quiet credit all say so, the credits sum to the time elapsed, and no next-room temperature is filed for a shortened cycle
+heatpump_optimizer_xi_30_finish_slab_state: stored instant 2026-01-16T04:01:10+00:00 is ahead of the clock; bounded to 2026-01-15T21:00:00+00:00
+heatpump_optimizer_xi_30_finish_slab_state: stored instant 2026-01-16T02:00:50+00:00 is ahead of the clock; bounded to 2026-01-15T21:00:00+00:00
+heatpump_optimizer_xi_60_finish_slab_state: stored instant 2026-01-16T04:01:00+00:00 is ahead of the clock; bounded to 2026-01-15T21:00:00+00:00
+heatpump_optimizer_xi_60_finish_slab_state: stored instant 2026-01-16T02:00:40+00:00 is ahead of the clock; bounded to 2026-01-15T21:00:00+00:00
+heatpump_optimizer_xi_90_finish_slab_state: stored instant 2026-01-16T05:01:00+00:00 is ahead of the clock; bounded to 2026-01-15T21:00:00+00:00
+heatpump_optimizer_xi_90_finish_slab_state: stored instant 2026-01-16T03:00:40+00:00 is ahead of the clock; bounded to 2026-01-15T21:00:00+00:00
+heatpump_optimizer_xi_120_finish_slab_state: stored instant 2026-01-16T04:00:55+00:00 is ahead of the clock; bounded to 2026-01-15T21:00:00+00:00
+heatpump_optimizer_xi_120_finish_slab_state: stored instant 2026-01-16T04:00:55+00:00 is ahead of the clock; bounded to 2026-01-15T21:00:00+00:00
+heatpump_optimizer_xi_120_finish_slab_state: stored instant 2026-01-16T02:00:35+00:00 is ahead of the clock; bounded to 2026-01-15T21:00:00+00:00
+  ok   D6-s1-88, driven: the last command of every experiment kind stands half an hour like the others at 60, 90 and 120 min, so each commands as long as at 30 min, the null control, and none runs past the cheap night
+heatpump_optimizer_xi_30_finish_slab_state: stored instant 2026-01-16T02:00:50+00:00 is ahead of the clock; bounded to 2026-01-15T21:00:00+00:00
+  ok   ... null control, at 30 min nothing shortens
 
--- R11-OWNER-TWO-TANK-COUPLING-COP P2: D12 rows of the coupling (layout, plumbing, pump off, fire, batch twin)
-  ok   D12 layout single_tank_valve: joined answers move nothing (no wood tank, no coupling)
-  ok   D12 layout valve_upper_direct_slab: joined answers move nothing (no wood tank, no coupling)
-  ok   D12 two_tank_4way, separate tanks or the inlet at the buffer's bottom: bit for bit the unanswered plan
-  ok   D12 joined: the pump-on rows warm the wood tank, the pump-off row is the unanswered plan bit for bit
-  ok   D12 joined: the batch twin is the scalar step bit for bit, every row
-  ok   D12 joined with a fire: the batch twin still equals the scalar step, and the fire adds to the coupling
-  ok   the step's wood draw and loss (the coupling estimator's inputs) clear on a step without the wood tank
-  ok   an unknown plumbing answer is dropped to None (unanswered: separate tanks), never carried
-  ok   fold_coupling samples a space interval with the detector idle, and nothing while it heats or past the share
+-- R12-SEAM-solver-tank-credit: the comfort bounds' corner, rounded or sharp
+  ok   a rounded corner is the hinge outside its width, w/8 above it at the bound, its slope continuous; width 0 is the hinge bit for bit
 
--- R11-OWNER-TWO-TANK-COUPLING-COP: the published heat price at the charging outlet
-  ok   (h) r2-n2: heat_price.dhw_cops equals marginal_cop('dhw', T) at each step's tank temperature
-  ok   heat price: the published space COP behind a throttling valve is the steps' marginal_cop('buffer', tank)
-  ok   marginal_cop: a building-mass store with a temperature, or the buffer with none, prices at the plain curve
-
--- R11-OWNER-TWO-TANK-COUPLING-COP: the coupling and charge laws at their bounds
-  ok   charging offset: 0.5 K charges at store + 0.5 with that spread; under it the store and the 5 K prior
-  ok   coupling flux: the batch rows equal the scalar step's builtin floats (none, room, equilibrium, flux bound); an array of pump heat against one wood reading stays elementwise
-  ok   wood_coupling_kw: a missing pump heat, buffer or wood reading gives None on a joined two-tank plant
-  ok   dhw_heat_cap_kw: an offset of 0.5 K tapers, no ceiling tapers nothing, a tank above the ceiling takes 0
-  ok   restore keeps samples on the inclusive bounds; a share window above 1 reads its clip
-  ok   fold_charge: a share at the limit samples space, at 1 - limit hot water; a supply equal to the store none
-  ok   fold_coupling: a share at the limit is a space interval and samples
-  ok   coupling_sample: an offset of exactly 0.5 K is the learned spread, not the prior
-  ok   dhw_added_power_kw: asking past the taper buys the taper; a step already past it buys nothing
-  ok   pump_heat_now_kw: the meter's reading wins; neither reading is None
-  ok   simulate_dhw_step: a zero-length step under the outlet ceiling does not raise and leaves the tank
-
--- the capacity cap round-trips to its evidence at the plan's own COP law (#4653, D2-k2-3)
-  ok   behind a throttling valve the cap allows the heat its 55 C-tank evidence delivered
-  ok   at a bucket's warm edge the cap allows the heat delivered there, after colder samples
-  ok   evidence a fifth under nameplate caps the plan to exactly the heat it delivered
-
--- the heat-curve W3 latch releases with no person acting (#4407)
-  ok   the offset kind's second miss latches one warning naming the retry interval (W3)
-  ok   a latched offset target is not resent a second before NOT_HELD_RETRY_S (W3)
-  ok   and is resent at exactly NOT_HELD_RETRY_S, same target, no person acting, the warning not repeated (W3)
-  ok   a retry that still misses is latched again at once, for the next NOT_HELD_RETRY_S (W3)
-  ok   and a reading that holds clears the latch (W1)
-  ok   docs/heat-curve.md states NOT_HELD_RETRY_S as the retry interval, once per kind (W3)
-Heat-curve entity number.w3_offset does not hold 2.0 after a rewrite: resent every 6 h until it holds
-  ok   a day of publishes of the latched target writes it again and the entity ends at it (W3, #4407)
-Heat-curve entity number.w3_stored write failed: device timeout
-Heat-curve entity number.w3_stored does not hold 24.0 after a rewrite: resent every 6 h until it holds
-  ok   the persistent kind latches one warning naming the retry; the latch and its stamp survive a restart, nothing resent a second before NOT_HELD_RETRY_S (W3)
-  ok   and at exactly NOT_HELD_RETRY_S the latched 24 is resent with no person acting, the warning not repeated; a reading that holds clears it (W3)
-Heat-curve entity number.w3_stored write failed: device timeout
-  ok   two raised service calls count no miss, in memory or saved, the raised one returns False, and the next publish that reaches the entity sends 24 (W3)
-Heat-curve entity number.w3_offset write failed: the entity stopped reading before the call
-Heat-curve entity number.w3_stored write failed: the entity stopped reading before the call
-  ok   an entity gone unavailable while the arm saves its restore is sent nothing and records no write, and the next publish that finds it back sends; null control: the entity stays, one write recorded (#4744)
-  ok   a stored entity gone between the write-ahead record and the call is sent nothing and counts no miss: the next publish past the dwell sends (#4744)
-  ok   a stored write the day's budget refuses is answered False and not sent: the last write is the restore's; null control: one more write a day sends it (I2)
-Heat-curve entity number.w3_offset write failed: the entity stopped reading before the call
-Heat-curve entity number.w3_offset write failed: device timeout
-Heat-curve entity number.w3_stored write failed: device timeout
-  ok   kind offset: publish answers False for an entity gone while the arm saves, and for a write the arm refuses, and the next step boundary sends it; null control: a landed write is not resent (#4744, #4406)
-  ok   kind stored: publish answers False for an entity gone while the arm saves, and for a write the arm refuses, and the next step boundary sends it; null control: a landed write is not resent (#4744, #4406)
-  ok   a call that raises is owed too: the offset kind resends at the boundary, the stored kind keeps its dwell (#4406)
-
--- R12-SEAM-learners-sysid
-  ok   #4564: an unmeasured night carries COP uncertainty in ua_told_halfwidth; a heat-metered night drops it
-  ok   #4666: a +0.015 C/h drifting room sensor is priced by _slab_drift_bias_halfwidth and refused; noise-free reads 0.0
-  ok   #4666: s_true=0.8 cap=1.4 at -0.005 C/h drift + 0.002 C noise is priced and refused
-  ok   #4500: _replay_interval and _hybrid_replayed warn once per label on repeated failures and clear on recovery
-Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
-  ok   #4554: async_adopt_heat_loss_refit blocks until QuarantiningStore read lands and keeps adopted refit 1.37
-  ok   #4667: fold_joint_heat_loss_and_gains recovers both true UA scale (1.25) and genuine internal gains (0.80 kW)
-  ok   #4554: reset_joint_gains_moments drops the owner entry from _JOINT_MOMENTS
-  ok   #4668: fold_joint_heat_loss_and_gains stays near 0.30 kW under 0.05 C white reading noise without clip bias
-  ok   #4699: _held_equilibrium returns steady-state hold power 3.3 kW matching ua*(T-Tout)-g
-
-=== PHYSICS METAMORPHIC ORACLES ===
-
--- physics oracles: dimensional round-trips
-  ok   flow units round-trip m³/h <-> kg/s and L/min/s/h consistently
-  ok   flow enthalpy kW*dt matches tank heat capacity V*c_p*dT
-  ok   thermal_output_kw enforces positive supply-return sign and stop zero
-  ok   power units round-trip mW <-> W <-> kW <-> MW and match reading_of
-  ok   energy/power duration consistency across units, HeatEnergyMeter, and fuel_cost
-  ok   temperature (°C/°F/K) and price (kWh/MWh/Wh/öre) units round-trip cleanly
-
--- physics oracles: flat-price zero-savings null control
-  ok   flat-price 1z unvalved (winter): savings ≈ 0 and accounting closes
-  ok   flat-price 1z unvalved (shoulder): savings ≈ 0 and accounting closes
-  ok   flat-price 1z valved: savings accounting identity closes
-  ok   flat-price 1z valved (carnot=True): stored heat is credited near the COP it was charged at
-  ok   flat-price 1z valved: the settlement credits no fixed tank charge more than it cost (-10, 0, 7 C; 1, 2, 4 steps)
-  ok   flat-price 1z valved: the settlement prices a tank charge at the COP of each kelvin it spans
-  ok   flat-price 1z valved: the objective credits no fixed tank charge more than it cost (-10, 0, 7 C; 1, 2, 4 steps)
-  ok   flat-price 1z valved: the objective prices a tank charge at the COP of each kelvin it spans
-  ok   two-floor held state (no valve): the reference's own step leaves it where it starts, floors apart
-  ok   two-floor held state (valve): the reference's own step leaves it where it starts, floors apart
-  ok   two-floor held state (slab shunt): the reference's own step leaves it where it starts, floors apart
-  ok   two-floor held state: steady where one circuit is capped or idle
-  ok   flat-price 2z unvalved: with every stored kWh settled, the saving is the envelope loss avoided, within 0.05
-  ok   flat-price 2z unvalved: savings accounting identity closes
-  ok   flat-price 2z unvalved: a warmer start still held at the end is not debited
-
--- physics oracles: monotonic price and heat-demand response
-  ok   raising electricity price in active slots never increases allocated power
-  ok   colder outdoor temperature increases required electrical and thermal input
-  ok   higher outdoor loss (cold, wind+rain, UA) lowers equilibrium temperature
-  ok   COP, wood tank mean, and mixed DHW litres satisfy physical monotonicity
-
--- physics oracles: energy conservation
-  ok   first-law energy balance closes across 2-day seasonal trajectories on all 9 layouts
-  ok   DHW store_step conserves energy across cap refusals and floor injections
-  ok   stiff 10 L tank triggers subdivision and stays finite inside physical bounds
-  ok   combi tank trajectory keeps shared buffer/dhw node equal and finite
-
--- physics oracles: booked-vs-metered parity (layout x emitter)
-  ok   scalar vs batch parity across 17 supported layout x emitter cells
-  ok   booked vs flow_meter measured_heat_kw parity across all supported cells
-  ok   booked vs house_heat_kw (metered_step) parity across all supported cells
-  ok   account_provenance conserves wood energy between pump-origin and fire-origin
-
--- physics oracles: DST-fold safety
-  ok   72-hour UTC-walked grids span 8 autumn/spring transitions without gaps or phantoms
-  ok   utc_elapsed_seconds reads true 7200 s across autumn fold and spring gap
-  ok   ExternalHeatDetector and HeatEnergyMeter keep true 2 h rates across DST
-  ok   window_factors matches PeakTracker across autumn fold and spring gap
-  ok   optimizer solves crossing autumn fold and spring gap are finite and gap-free
-runtime: 3.74s
-
-ALL 38 PHYSICS METAMORPHIC ORACLES PASSED
-  ok   physics metamorphic oracles subprocess passed (B3.3)
-
--- #4486: a defrost grid stored but unreadable as a whole is said to be lost
-  ok   #4486: a v1 record whose factors grid is unreadable logs one WARNING and claims no factor kept
-  ok   #4486: any one unreadable grid of a v2 record logs one WARNING
-  ok   #4486: two unreadable grids count both, and a duty grid without its counts is lost, not an upgrade
-Defrost derate: 12 stored bucket value(s) were unreadable or outside what the learner writes; those restart unlearned and the rest are kept
-  ok   #4486: witnessed defrost starts load as stored, and read 0 where unreadable, whole or by cell
-  ok   #4486 (control): a readable v1 record is upgraded with its INFO, a v2 one and an empty one are silent
-
--- #4669 D2-k3-13: ChargeSettle anchors on the charge end and stays open through a late dip
-  ok   a no-draw day books <= 5% of a late charge-start dip across 5/10/30 min cadences (late 20/25 min after a 15 min slot), while on-time controls (0/14 min) stay <= 5%
-  ok   positive control: an unflagged 5 K drop at 07:00 still books > 0.8 kWh
-  ok   ChargeSettle anchors at the charge end (06:45), keeps a falling dip open at +20 min (<= 2x settle), and closes past +30 min (grace cap)
-  ok   an unheated sample exactly 15 min after the charge end still settles, and exactly 30 min while the tank falls; a minute later, or at 30 min with a tank not falling, does not (null controls)
-  ok   a fall counts over more than 72 s and up to the longest sample inclusive, from a 0.15 K drop inclusive, and only faster than standby by more than 0.05 K/h
-
--- R12-SEAM-plant-laws
-  ok   two-zone preset with upper_emitter=floor derives larger upper_floor_thermal_mass than radiators (lower=floor)
-  ok   two-zone preset with upper_emitter=floor derives larger upper_floor_thermal_mass than radiators (lower=radiators)
-  ok   apply_dhw_coil caps debit at wood tank heat above inlet and conserves energy on small and large tanks
-  ok   dhw_coil_debit: a tank at or under inlet gives nothing, a tap that takes no share leaves it whole, and no debit books no excess
-  ok   combi store draw stays at or above min(inlet, ambient) under heavy draws including T0=45 sub-steps
-  ok   combi_net_floored_kw: an affordable draw and a charge pass whole; at the floor only the room's own gain is given, below it no more, in a room under inlet the standing loss is not refilled, and a zero-length step is finite
-  ok   a combi's net draw is held at each stability sub-step, scalar and batch to the bit (two_zone=False)
-  ok   a combi's net draw is held at each stability sub-step, scalar and batch to the bit (two_zone=True)
-  ok   unvalved direct plant caps slab and upper at flow_heat_c with batch parity and leaves cold steps alone (two_zone=False)
-  ok   the ceiling's excess is booked: stores gain the pump's heat less it, a stove's 4 kW whole, a metered 30 kW whole, and the lower of flow and outlet binds (two_zone=False)
-  ok   unvalved direct plant caps slab and upper at flow_heat_c with batch parity and leaves cold steps alone (two_zone=True)
-  ok   the ceiling's excess is booked: stores gain the pump's heat less it, a stove's 4 kW whole, a metered 30 kW whole, and the lower of flow and outlet binds (two_zone=True)
-  ok   the stability count is 1 up to the monotone bound, and one more past each multiple of it
-  ok   the ceiling law is skipped only where it refuses nothing, scalar and batch to the bit (two_zone=False, rad=0.5, hot=True)
-  ok   the ceiling law is skipped only where it refuses nothing, scalar and batch to the bit (two_zone=True, rad=0.0, hot=True)
-  ok   the ceiling law is skipped only where it refuses nothing, scalar and batch to the bit (two_zone=True, rad=0.3, hot=True)
-  ok   the ceiling law is skipped only where it refuses nothing, scalar and batch to the bit (two_zone=True, rad=1.0, hot=True)
-  ok   the ceiling law is skipped only where it refuses nothing, scalar and batch to the bit (two_zone=False, rad=0.5, hot=False)
-  ok   the ceiling law is skipped only where it refuses nothing, scalar and batch to the bit (two_zone=True, rad=0.3, hot=False)
-  ok   the batch's certificate reads the hotter circuit, upper floor or slab
-  ok   a lone step takes the ceiling's limits once however it subdivides, and never at rest (two_zone=False)
-  ok   a lone step takes the ceiling's limits once however it subdivides, and never at rest (two_zone=True)
-  ok   direct_excess_kw: nothing under the bound, all of it at the ceiling, and never past it in one step
-  ok   power_for_heat_kw inverts delivered_heat_kw over cop 0.9-4, the resistive floor included; at derate 0 it is heat / cop
-  ok   part-load derate floors delivered COP at 1.0, derates two-leg steps at space+dhw, and bounds carnot_cop
-  ok   buffer_loss_kw and floor_weighted_room compute the shared laws
-  ok   coordinator._max_pump_rise, scenario_savings._thermostat_weight, and sysid.step share the part-load law
-  ok   sysid books the step, sizes it and tops a probe at the heat the draw delivers, derate 0 the bare product
-  ok   a booked draw replays as itself behind a valve at derate 0, 0.2 and 0.3; unvalved the heat goes in as heat
-  ok   the hot-water and top-up inverses undo the floored forward law, with and without the outlet's taper
-  ok   refill_power_kwh never asks more electricity than the heat it buys, either sign; a warm refill and no heat read as before
-  ok   the pump's heat now is the delivered heat: floored at the draw
-  ok   every production call of a power inverse carries the COP that floors it
-  ok   the planner's coil credit is the walk's own, a wood tank too small to give it included
-  ok   the space solve's simulations derate at space + hot water, scalar, batch and published walk to the bit
-  ok   a combi store's hot-water charge beside space heat is derated at the level of both
-  ok   a walk of the hot water as planned charges the combi store at its own draw, the space leg still at the level of both
-  ok   the buffer-cap repair replays and cuts at space + hot water: a two-leg step keeps a higher cap, no derate reads neither
-  ok   a hot-water fill to the ceiling lands on it at derate 0 and 0.2, a floored COP included
-  ok   a simulation carries the hot-water requirement where a disinfection cycle takes it over a combi store's limit, and only there
-  ok   the solver hands its simulations the hot-water plan's draw, and nothing where there is none
-  ok   4769 sweep: no modelled store passes its own ceiling at full power or its floor at the tap, over every plant shape
-  ok   4769 sweep: a wood tank stays between inlet and its 95 C ceiling, and every COP reader at or under Carnot over -25..20 C
-  ok   no derate takes no factor, no flux asks no bound, a step takes one COP, and a light unvalved slab reads alike in the batch
-  ok   a space-off step publishes its bare COP whatever hot water draws
-  ok   a wood tank's batch track is the scalar walk's
-  ok   the combi's floor is the lower of inlet and room: a room under the inlet lets the tank give more
-  ok   flow_setpoint_for_level: idle, a missing or non-finite figure and a thin band hold the ceiling; between them it slides; a floor above the ceiling never lifts it
-  ok   near the outlet's ceiling the taper binds the forward law, its per-COP reading, and the top-up, which never turns negative
-  ok   a zero COP prices a refill, a battery charge and a step finitely, at the floor each reads COP at
-  ok   the combi flux a published plan is scored on is derated at space + hot water, one and two zones; at derate 0 the level is not read
-  ok   the flux exchange hands the space step a combi flux derated at the level of both legs
-  ok   the flux exchange passes the space plan it fixes
-  ok   the hot-water taper's cap is floored as the forward law is, its per-COP reading and its inverse with it
-  ok   a summer solve with starts over the ceiling takes the evaluations, plan and objective it takes with no ceiling law, and more under the law throughout
-  ok   a winter plant the ceiling binds on ships the plan of the solve under the law throughout (two_zone=False)
-  ok   a winter plant the ceiling binds on ships the plan of the solve under the law throughout (two_zone=True)
-  ok   a valved plant's solve moves by no evaluation
-  ok   a lifted batch refuses exactly 0 and stays finite far over the ceiling, where the held one refuses (two_zone=False)
-  ok   a lifted batch refuses exactly 0 and stays finite far over the ceiling, where the held one refuses (two_zone=True)
-  ok   a run stands where the law reads the lifted batch's value at its own end point; else its start and every later one run under the law, on an empty memo
-  ok   a multi-start given no batch objective makes no batch call, a lifted one offered or not
-  ok   battery._soc and optimizer._capped_value each own one shared rule
-
--- R12-SEAM-plant-shape: the zone losses, the one-zone curve, the metered basis and the lift's bill
-  ok   upper/lower floor heat loss keys turn auto two-zone on; off stays single-zone (#4445)
-  ok   one-zone direct flow_target_for_indoor reads house_heat_loss_coefficient; two-zone uses zone sum (#4431)
-  ok   estimated thermal source does not earn measured_heat or void metered evidence (#4671)
-  ok   the plan writes the frequency only with both a frequency entity and the control mode
-  ok   at -10 degC an overloaded pump's plan is colder with the option on, and colder still at a +5 K bias
-  ok   at -10 degC the plan costs more with the option on and a +10 K bias than at bias 0
-  ok   the null: with the option off the bias moves no plan at all, nor does the option below the reference
-
--- R12-SEAM-plant-shape: absent or empty holiday hot-water windows keep the everyday schedule (#4716)
-  ok   holiday DHW windows with key absent default to None and keep everyday windows (#4716)
-  ok   holiday DHW windows with key empty default to None and keep everyday windows (#4716)
-
--- R12-SEAM-modes: away floors, and the recovery sized to the return (#4430, #4438, #4727)
-  ok   estimate_recovery_hours stops on the step reaching target (#4727)
-  ok   a floor widening never raises a step's floor and never takes it under the absolute floor after the night offset (#4430), over 96 cases
-  ok   named #4430 cases: away 10 C stays 10/9.5, configured 16 C holds 15/15, 15.2 C holds 15/14.7, holiday setback 14 C still delivers
-  ok   a fixed-speed pump's batch is its scalar walk and reads no derate, over zones, valve and hot water; a modulating pump reads it
-  ok   the part-load factor has the draw's shape on an empty band as on an open one, and is a float for a float
-  ok   a fixed-speed pump's solve at a derate descends and costs what it costs without one, one and two zones, hot water and valve
-  ok   a house with hot water and a derate is heated: the arms rank at the hot water as planned, the published tank reads both legs
-  ok   away recovery estimates target comfort at return time for weekend, holiday, weekday and the manual away switch (#4438)
-
--- R12-SEAM-money: PV-priced plan spend, savings percentage, narrative (#4707, #4709)
-  ok   #4707 full cover: the plan views' totals and slots cost what the objective charges for the plan
-  ok   #4707 full cover: the forecast rows' price stays the market price
-  ok   #4707 full cover: the narrative's spend and energy add up to the plan's
-  ok   #4707 part cover: the plan views' totals and slots cost what the objective charges for the plan
-  ok   #4707 part cover: the forecast rows' price stays the market price
-  ok   #4707 part cover: the narrative's spend and energy add up to the plan's
-  ok   #4707 no surplus: the plan views' totals and slots cost what the objective charges for the plan
-  ok   #4707 no surplus: the forecast rows' price stays the market price
-  ok   #4707 no surplus: the narrative's spend and energy add up to the plan's
-  ok   D6-s6-05 the narrative books only the covered kWh as solar, at the export price; the rest is scheduled
-  ok   #4707 totals are computed from the unrounded schedule
-  ok   #4707 a solve records the export price it charged covered energy at
-  ok   #4707 the day-ahead promise costs a fully covered plan at the export price
-  ok   #4707 the space plan carries the solve's export price only under surplus (0.5)
-  ok   #4707 the space plan carries the solve's export price only under surplus (None)
-  ok   #4709 the savings percentage is unclipped, and None on a baseline at or below 0.01
-  ok   #4709 a solve over free power publishes no savings percentage, logs it, and simulates
-  ok   D6-s6-05 a step is solar only when the surplus covers at least half its total draw
-  ok   D6-s6-05 pre-heating is named only before a harsher step within 12 h: constant and easing weather never, rising wind and falling temperature ahead do, and the last step never
-  ok   D6-s6-05 a day-night swing over a flat room is not pre-heating; a warming room before a cold front is
-  ok   D6-s6-05 no need now and a trivial one later is not colder weather
-  ok   #4707 the hot-water heating cost is the hot-water plan's own total under partial surplus
-
--- D2-s2-05: the hot-water program's contention row compares draws, not derated heat per COP
-  ok   D2-s2-05 derate 0.05: the draw booked over the headroom on the contended step is no more than the displacement the program bought
-  ok   D2-s2-05 derate 0.15: the draw booked over the headroom on the contended step is no more than the displacement the program bought
-  ok   D2-s2-05 derate 0.3: the draw booked over the headroom on the contended step is no more than the displacement the program bought
-  ok   D2-s2-05 null: at derate 0 the program's objective, contention rows and bounds are bit-equal to price/COP, E/(COP dt) - disp <= headroom
-
--- both legs' level: the planner's hot water is sized beside the space draw of its step
-  ok   the planner's tank walk beside 2 kW of space heat is the published hot-water track
-  ok   null: at derate 0 the planner's context carries no space draw, and the walk and the inverse beside one are bit-equal to those without
-  ok   the context's space draw is the step's demand clipped at 0, set only at a derate
-  FAIL every planner conversion, run-up, top-up, clamp, walk and committed charge is priced at both legs' level  [not reached ['_dhw_legionella_ceilings']; at another level {}]
-  ok   a top-up beside space heat adds the heat asked for at both legs' level
-  ok   at a derate a shared step re-plans hot water with no step pinned; not at derate 0 or with no shared step
-  ok   a step is shared only with more than 1e-6 kW of hot water in it
-  ok   a solve at a derate publishes hot water within 1.5 K of its requirement and keeps its space heat
-
--- hot water's planner edges: the refill premium, the program's rows, the taper beside and its yields
-  ok   displaced space heat is re-bought within 6 h either side, both ends included, else at the dearest step near
-  ok   a step within 1e-6 kW of the compressor's ceiling has no spare capacity; one 2e-6 under it has
-  ok   a premium of 1e-9 or less is none
-  ok   a pump under an eighth of a kilowatt still runs hot water at 0.1 kW
-  ok   at a derate the contention row is tight at the headroom with nothing displaced, and at the run power with the draw over the headroom displaced
-  ok   at a derate the objective charges a run-power step the electricity it draws
-  ok   a hot-water draw's heat beside space heat is the both-legs law's, and converts back to the same draw
-  ok   a top-up beside space heat under the taper stops at the taper
-  ok   at a derate with no space plan, the charges are sized with nothing beside them
-  ok   the store program lets other threads in every 8th of its 96 steps, without sleeping
-  ok   the greedy pass re-simulates the tank after each charge, so it stops buying once the requirement is met
-  ok   external heat beside a tank that coasts over its floor drops the first two hours' charging
-  ok   the greedy top-up starts from the minimum-run repair's schedule
-
--- R12-SEAM-plant-shape-F: the pump's outlet, the coupling and the coil on each set-up
-  ok   D2-s1-02: a hot-water charge never lifts a combi store past the pump's outlet; null: with none entered it does
-  ok   D2-s1-02: the store's own rating stops the charge below the buffer's
-  ok   D2-s1-02: the combi flux moves the store exactly as the plain tank step does, at and off both limits
-  ok   D2-s1-03: however large the flow and the offset, one step leaves the buffer no colder than the wood tank
-  ok   D2-s1-03 null: with the buffer level with the wood tank or colder nothing crosses; a small flow stays the outlet-driven flux
-  ok   D2-s1-04: the wood tank loses exactly the heat the coil spares the hot-water tank, and never cools past the inlet
-  ok   D2-s1-04 null: a coil the tank can feed splits the draw as before
-  ok   D2-s2-04: the pump never charges the buffer past its outlet, one zone or two, every store; the refused heat is booked
-  ok   D2-s2-04: the batch twin walks the same buffer and books the same refusal, bit for bit
-  FAIL D2-s2-04 null: with no outlet entered the tank passes 55 C, bit for bit the walk of one it never reaches
-  ok   D2-s2-04: with a fire burning the batch twin still walks the scalar step's tank
-  ok   D2-s2-04: a wood fire still heats a shared tank past the pump's outlet, and the pump then adds nothing to it
-  ok   D2-s2-04, joined tanks at or over the outlet: the pump never leaves the buffer colder than with it off while less crosses than it makes, nor hotter than it started
-  ok   D2-s2-04, joined tanks: the batch twin walks the scalar step, and the pump's heat is all in the tanks or refused
-  ok   D2-s2-04: the tank's rate and its refused heat at, under and over each ceiling
-  ok   the outlet bound and the tank's: 0 kW over the outlet, a finite figure on a zero step
-  ok   D2-s2-04: the hold, the top draw and the warmest settled house stop at the outlet; null: the curve
-  ok   one zone, no valve, a light slab: the batch twin sub-steps as the scalar step does
-
--- R12-SEAM-plant-shape-F: every value of the two-zone page turns Automatic on
-  ok   D17-s1-03: every value of the two-zone page turns Automatic on, Off still wins, and no value leaves one zone
-
--- R12-SEAM-modes-F — a failed candidate never replaces a plan that solved (D5-s4-04 leads 2, 3)
-  ok   _better_objective keeps the solved plan on either side, and a lower solved one still wins
-  ok   _co_optimize refuses a cheaper re-plan whose solve failed and adopts one that solved
-  ok   the undescended all-off arm ships only over an arm whose descent solved: with every descent failed the solve is failed and keeps its own state, with one failed the cheapest of the rest ships, with none the cheapest
-  ok   a solve whose descents raise says failed, and never ships the all-off plan as optimal; with the first alone sound, and with none raising (the null control), it solves and heats
+2 of 683 FEATURE CHECKS (MODEL SEAM) FAILED
