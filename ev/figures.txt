@@ -1,0 +1,4 @@
+head 65b937161fa9c94ff484f9861ea13514bf45b741, main 659aa761a9d82437857193287e2270798c9fe431
+gate parts 1, 3, 4: ciproxy/batchf-0bb87ad2-gate-{1,3,4}of4; part 2 and arch_score: ciproxy/batchf-ac02a021-gate-2of4, -gate-three
+this head: ciproxy/batchf-65b93716-claims-four, -replay-pair
+stress, whole-solve CPU against main on one machine: median 1.017x, sweep 1.0537x, factor 1.414x; 0 of 54 re-planned
