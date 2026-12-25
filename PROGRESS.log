@@ -21,3 +21,4 @@
 1798203666 CKPT ran tests/features_surface.py rc=0 snapshot d8f2cbf6f51b
 1798203892 HB waits for done-ciproxy-nzone
 1798203953 HB alive
+1798204165 HB waits for done-ciproxy-nzone
