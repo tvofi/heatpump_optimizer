@@ -3196,10 +3196,9 @@ R.check(
     f"core-seam assignments: { {k: sorted(set(v)) for k, v in _s8_core_writers.items()} }",
 )
 
-# The premise, stated in production's own terms: with nothing sensing the
-# tank, its level is unknown and unpublished, and the solve starts from one
-# that needs heat; with nothing sensing the buffer or the lower floor, what
-# gets published is the stand-in. No magic numbers here.
+# With no tank sensor the level is unpublished and the solve starts from one
+# that needs heat. With no buffer or lower-floor sensor the stand-in is
+# published. No magic numbers here.
 _blind_params = _blind_coord._thermal_params
 _blind_need = _blind_params.dhw_store.store_temp_for_tap(_blind_params.dhw_min_temp)
 R.check(
@@ -48473,7 +48472,8 @@ def _egb3_top(fn, names=("data", "out")):
 # How each merge source in a producer resolves: the one hand-written part, and it
 # is checked: an unlisted source fails, so a new spread cannot slip past.
 _egb3_resolve = {
-    "self._legionella.disinfect.view()": ("disinfection", "view"),
+    "self._legionella.view()": ("legionella", "view"),
+    "self.disinfect.view()": ("disinfection", "view"),
     "self._away_state.as_dict()": ("away", "as_dict"),
     "state.as_dict()": ("away", "as_dict"),
     "_fold_away(self._away_state, ctx._opt_config)": ("coordinator", "_fold_away"),
