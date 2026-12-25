@@ -13367,7 +13367,15 @@
    "group": "R12-MOVE-M8-LEARNER-STATE",
    "size": "L",
    "after": [
-    "R12-OWNER-CIRCULATION-PLANNING"
+    "R12-OWNER-CIRCULATION-PLANNING",
+    "R12-SEAM-actuation-lifecycle",
+    "R12-SEAM-actuation-release-F",
+    "R12-SEAM-inputs-freshness-F",
+    "R12-SEAM-config-flow-input",
+    "R12-NZONE-LEARNER",
+    "R12-SEAM-money-tariff-F",
+    "R12-MOVE-M3-DUPLICATION",
+    "R12-SIMPLIFY-P06"
    ],
    "files": [
     "custom_components/heatpump_optimizer/coordinator.py"
