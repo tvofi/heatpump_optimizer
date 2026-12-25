@@ -19,7 +19,7 @@ tests/deployment_shape.py rc=0 seconds=3
 tests/ha_contract.py rc=0 seconds=0
 tests/manual_plan.py rc=0 seconds=15
 tests/open_meteo.py rc=0 seconds=0
-tests/solar_alignment.py NOT RUN
+tests/solar_alignment.py rc=0 seconds=0
 tests/validate.py NOT RUN
 tests/wood_advisor.py NOT RUN
 
@@ -38,4 +38,5 @@ tests/deployment_shape.py rc=0 seconds=3
 tests/ha_contract.py rc=0 seconds=0
 tests/manual_plan.py rc=0 seconds=15
 tests/open_meteo.py rc=0 seconds=0
+tests/solar_alignment.py rc=0 seconds=0
 
