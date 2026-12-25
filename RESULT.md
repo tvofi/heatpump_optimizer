@@ -7,7 +7,7 @@ tree=3e9a65a09ee81cd9faec487215b4c78c65cb9784
 
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/class_ratchet.py rc=0 (103 s, logs/000.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/doc_claims.py rc=0 (417 s, logs/001.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/entities.py: NOT RUN to its end yet: running for 6 min, last line: ok   the disposition refusal is report-only and cannot set the record job's conclusion (card C5, tvofi 2026-11-05)
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/entities.py: NOT RUN to its end yet: running for 9 min, last line: ok   the recorded triage marks the D3-07 equivalent, verdict and reason (#1217)
 python3 tests/closure.py selftest: NOT RUN
 self-test launch: NOT RUN
 self-test app-push: NOT RUN
