@@ -3,3 +3,4 @@
 1798171147 CKPT heartbeat: card batch run in progress snapshot 89481659d4b1
 1798171390 CKPT heartbeat: card batch run in progress snapshot 4cd2316de686
 1798171399 CKPT card batch run finished; reading RESULT snapshot 849f9c97d0a7
+1798171479 CKPT card batch RESULT published and read back: VERDICT PASS (4 commands rc 0); short job, claiming next snapshot 20c1d5a3ce47
