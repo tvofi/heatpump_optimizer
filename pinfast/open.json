@@ -97,6 +97,7 @@
    "passed": [
     "tests/config_flow_steps.py",
     "tests/features_cycle.py",
+    "tests/features_inputs.py",
     "tests/features_surface.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
@@ -124,7 +125,6 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
     "tests/finite_boundary.py",
@@ -181,7 +181,9 @@
    "new": "opens = bool(slots) or horizon.get(\"t\", [])[:1] == [slots[0].get(\"start\")]",
    "passed": [],
    "crash": {
-    "tests/plan_view.py": "IndexError AT THE MUTATED LINE, to be read: IndexError: list index out of range"
+    "tests/plan_view.py": "IndexError AT THE MUTATED LINE, to be read: IndexError: list index out of range",
+    "tests/features_surface.py": "IndexError AT THE MUTATED LINE, to be read: IndexError: list index out of range",
+    "tests/features_actuation.py": "IndexError AT THE MUTATED LINE, to be read: IndexError: list index out of range"
    },
    "timed_out": [],
    "cannot_judge": [
@@ -198,10 +200,8 @@
     "tests/doc_claims.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
