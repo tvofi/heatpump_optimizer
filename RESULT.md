@@ -6,3 +6,4 @@ tree=4aa3dd20d84eec6ab5cada35478b093953f45313
 PLANNED: plan_view card card_drift browser class_ratchet doc_claims harness_headers arch_score arch_score_head closure_derive closure_check
 NOT RUN (if any): see below
 plan_view rc=0 seconds=3
+card rc=0 seconds=262
