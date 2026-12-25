@@ -194,6 +194,11 @@
     "old": "            if wall_clock(start) == wall_clock(end):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/store.py:QuarantiningStore.async_save GUARD_OFF c35323f3": {
+    "killed_by": "tests/finite_boundary.py",
+    "old": "        if self.keeps_document():",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/finite_boundary.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/sysid.py:_predict_step_excursion_plant RETURN_DEL a75f41d6": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return peak, off()",
