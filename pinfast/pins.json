@@ -14,9 +14,19 @@
     "old": "        premium[j] = max(0.0, refill - float(prices[j]))",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`premium[j] = (0.0)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=4."
   },
+  "custom_components/heatpump_optimizer/sysid.py:_sweep_start_refusal RETURN_DEL 61291dcf": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return TOO_FEW_HOURS_REASONS[kind] if few else None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/thermal_model.py:dhw_power_kw RETURN_DEL 0cf4a8fe": {
     "killed_by": "tests/guard_pins.py",
     "old": "    return dhw_added_power_kw(params, temp, 0.0, heat_per_cop, cop, beside_kw)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=24."
+  },
+  "custom_components/heatpump_optimizer/zone_learning.py:split_zones RETURN_DEL 07ed6804": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return (SplitZone(LOWER, params.lower_floor_heat_loss, params.lower_floor_thermal_mass, CONF_LOWER_FLOOR_TEMP_ENTITY),)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }

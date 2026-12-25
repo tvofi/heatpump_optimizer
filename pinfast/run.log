@@ -37,3 +37,6 @@
 02:09:37 KILLED custom_components/heatpump_optimizer/dhw_charges.py:113 CONST by tests/guard_pins.py (15s): R11-D3-PINS-solver b1074e70 refill window is local
 02:09:46 KILLED custom_components/heatpump_optimizer/dhw_charges.py:140 CLAMP_DROP by tests/guard_pins.py (13s): R11-D3-PINS-solver b1074e70 refill window is local; R11-D3-PINS-solver ddf46025 demand 1e-6 under the ceiling is not spare; R11-D3-PINS-solver b1a8d305 negative
 02:10:28 KILLED custom_components/heatpump_optimizer/thermal_model.py:2534 RETURN_DEL by tests/guard_pins.py (13s): R11-D3-PINS-solver 936bcb2d unreachable breach skipped, later one repaired; R11-D3-PINS-solver 91617fb4 step 0.1 K under its ceiling is pinned; R11-D3-PINS-solv
+02:10:48 unchanged tests/typing_ruler.py: rc=0 failed=0 34s
+02:10:48 KILLED custom_components/heatpump_optimizer/sysid.py:1642 RETURN_DEL by tests/typing_ruler.py (30s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+02:10:48 KILLED custom_components/heatpump_optimizer/zone_learning.py:51 RETURN_DEL by tests/typing_ruler.py (36s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
