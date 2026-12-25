@@ -13855,6 +13855,67 @@
     "pr": null,
     "note": "started on the owner's order of 2026-12-25"
    }
+  },
+  {
+   "group": "R12-SIMPLIFY-P16",
+   "lane": "CORE",
+   "kind": "refactor",
+   "class": "production",
+   "severity": "medium",
+   "size": "M",
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "merged": {},
+   "classes": [],
+   "seam": "card",
+   "hot_files": [
+    "heatpump-optimizer-card.js"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "Card lists. Removal group P16 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: rows and texts held once; a stored day end of 0 read as 24 once. The card outside the process view, and two rows of the fuse advisor. Patch: missing. A user loses: nothing. Holds about 80 lines and 28 branches today, by the parts' counts. Waits for: F. On the live roster it also waits for R12-OWNER-POWER-SWITCH-ON-STOP, which is in batch F and has no row here. Revision 18: the seat starts on the published head of batch F, and the merge waits for the `after` edges. No stop date.",
+   "effort": "medium",
+   "model": {
+    "fixer": "sonnet",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "sonnet",
+   "reviewerModel": "opus",
+   "after": [
+    "R12-SEAM-actuation-lifecycle",
+    "R12-SEAM-actuation-release-F",
+    "R12-SEAM-inputs-freshness-F",
+    "R12-SEAM-config-flow-input",
+    "R12-NZONE-LEARNER",
+    "R12-SEAM-money-tariff-F",
+    "R12-MOVE-M3-DUPLICATION",
+    "R12-MOVE-M2-SOLVE-PIPELINE",
+    "R12-SEAM-actuation-feedback",
+    "R12-SEAM-structure-counters-F",
+    "R12-MOVE-M5-CARD-SPLIT",
+    "R12-OWNER-POWER-SWITCH-ON-STOP"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "custom_components/heatpump_optimizer/fuse_advisor.py"
+   ],
+   "brief": "R12-SIMPLIFY-P16 (plan/r12 revision 18). Card lists. Removal group P16 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: rows and texts held once; a stored day end of 0 read as 24 once. The card outside the process view, and two rows of the fuse advisor. Patch: missing. A user loses: nothing. Holds about 80 lines and 28 branches today, by the parts' counts. Waits for: F. On the live roster it also waits for R12-OWNER-POWER-SWITCH-ON-STOP, which is in batch F and has no row here. Proof: the behaviour scripts green with only the named pins changed. The parts' files are at audit/r12-special-cases-a5 b9253054dc77. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request. Revision 18: the seat starts on the published head of batch F, and the merge waits for the `after` edges. No stop date.",
+   "source": "user",
+   "wave": 12,
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch fixer.md",
+    "pr": null,
+    "note": "plan r12 revision 16; overlap admitted (R12-TEXT-docs-mechanics, R12-TEXT-card, R12-TEXT-verify-card): Plan revision 21 (0a305e1fa3): row added with its edges."
+   }
   }
  ]
 }
