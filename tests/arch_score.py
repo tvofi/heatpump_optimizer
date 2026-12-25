@@ -1465,7 +1465,8 @@ def dead_public_names() -> None:
             pkg = Path(tmp) / "custom_components" / "heatpump_optimizer"
             pkg.mkdir(parents=True)
             (pkg / "coordinator.py").write_text(
-                "class HeatPumpOptimizerCoordinator:\n    def __init__(self):\n        self.x = 1\n\n"
+                "from homeassistant.helpers.update_coordinator import DataUpdateCoordinator\n\n\n"
+                "class HeatPumpOptimizerCoordinator(DataUpdateCoordinator):\n    def __init__(self):\n        self.x = 1\n\n"
                 "    async def _async_update_data(self):\n        return self.x\n")
             (pkg / "__init__.py").write_text(
                 "from .coordinator import HeatPumpOptimizerCoordinator\n\n\n"
