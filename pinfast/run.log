@@ -36,3 +36,4 @@
 02:08:31 KILLED custom_components/heatpump_optimizer/coordinator.py:1280 GUARD_OFF by tests/guard_pins.py (16s): R11-MUTPIN-coordinator 16fff8db a NaN lower-floor residual is not oversized
 02:09:37 KILLED custom_components/heatpump_optimizer/dhw_charges.py:113 CONST by tests/guard_pins.py (15s): R11-D3-PINS-solver b1074e70 refill window is local
 02:09:46 KILLED custom_components/heatpump_optimizer/dhw_charges.py:140 CLAMP_DROP by tests/guard_pins.py (13s): R11-D3-PINS-solver b1074e70 refill window is local; R11-D3-PINS-solver ddf46025 demand 1e-6 under the ceiling is not spare; R11-D3-PINS-solver b1a8d305 negative
+02:10:28 KILLED custom_components/heatpump_optimizer/thermal_model.py:2534 RETURN_DEL by tests/guard_pins.py (13s): R11-D3-PINS-solver 936bcb2d unreachable breach skipped, later one repaired; R11-D3-PINS-solver 91617fb4 step 0.1 K under its ceiling is pinned; R11-D3-PINS-solv

@@ -13,5 +13,10 @@
     "killed_by": "tests/guard_pins.py",
     "old": "        premium[j] = max(0.0, refill - float(prices[j]))",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`premium[j] = (0.0)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=4."
+  },
+  "custom_components/heatpump_optimizer/thermal_model.py:dhw_power_kw RETURN_DEL 0cf4a8fe": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    return dhw_added_power_kw(params, temp, 0.0, heat_per_cop, cop, beside_kw)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=24."
   }
 }
