@@ -1,2 +1,4 @@
 1798205316 INIT r12-ciproxy-d2-abl-ready
 1798205326 CKPT checked out c158aae3, starting d2_late/run.sh abl (detached) snapshot 1198674723a3
+1798205334 HB alive
+1798205334 HB waits for done-abl
