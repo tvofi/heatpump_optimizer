@@ -13571,11 +13571,11 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "handoff",
     "branch": "handoff/r12-simplify-p07",
     "commit": "01919f1c4fa74a330e47b730636ef557b10db859",
     "last_step": null,
-    "next_step": null,
+    "next_step": "fix review merge; in the simplification batch",
     "pr": null,
     "note": "started on the owner's order of 2026-12-25; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-MOVE-M8-LEARNER-STATE): Plan revision 21 (0a305e1fa3): row added with its edges."
    }
@@ -13859,11 +13859,11 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": null,
+    "stage": "handoff",
+    "branch": "handoff/r12-simplify-p14",
     "commit": "9ecadb1852c25da6b06ab7c5cf6a746e781c3259",
     "last_step": null,
-    "next_step": "dispatch fixer.md",
+    "next_step": "review claimed; in the simplification batch",
     "pr": null,
     "note": "plan r12 revision 18: back in round 12 by the order of 2026-12-25; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments): Plan revision 21 (0a305e1fa3): row added with its edges."
    }
@@ -13908,8 +13908,8 @@
    "wave": 12,
    "resume": {
     "stage": "in-progress",
-    "branch": null,
-    "commit": null,
+    "branch": "handoff/r12-simplify-p15",
+    "commit": "98ce470e4953d1451e6f63e8ee6fc4c5090339bc",
     "last_step": null,
     "next_step": null,
     "pr": null,
