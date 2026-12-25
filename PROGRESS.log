@@ -130,3 +130,4 @@
 1798224054 CKPT selftest step resume-renderer rc=0 snapshot 14871f459586
 1798224069 CKPT selftest step review-packet rc=0 snapshot 8755732e5e46
 1798224097 CKPT selftest step review-carry rc=0 snapshot d6c68ad3f992
+1798224145 HB waits for done-selftests
