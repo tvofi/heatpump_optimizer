@@ -4,7 +4,7 @@ VERDICT: INCOMPLETE
 
 head=c93f434dcd28eb1648255c480ecb4f4058f163a7
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
-ran=32 planned=147
+ran=33 planned=147
 
 ## Commands (name rc seconds)
 class_ratchet rc=0 seconds=66
@@ -39,7 +39,7 @@ st023-Show-a-planted-owner-only-canary-reachin rc=0 seconds=97
 st024-Show-the-loop-ledger-reading-unread-on-a rc=0 seconds=29
 st025-Show-field-coverage-refusing-each-shape rc=0 seconds=21
 st026-Show-the-product-page-s-day-generator-ho rc=0 seconds=0
-st027-Show-the-comment-poster-refusing-every-b NOT RUN
+st027-Show-the-comment-poster-refusing-every-b rc=0 seconds=1
 st028-Show-the-record-predicate-sweep-refusing NOT RUN
 st029-Show-the-push-script-s-decisions-refusin NOT RUN
 st030-Show-the-App-push-refusing-its-own-fixtu NOT RUN
