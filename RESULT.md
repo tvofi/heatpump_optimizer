@@ -119,7 +119,7 @@ expected scripts:
 111-Show-the-pin-rule-refusing-every-probe-and-admitting-its-controls rc=0 seconds=0
 112-Show-the-GitHub-REST-client-tools-ci-ghapi-py-refusing-its-own-fixture rc=0 seconds=0
 113-Show-the-CI-prelude-tools-ci-prelude-py-refusing-its-own-fixtures rc=0 seconds=0
-114-Show-the-fast-lane-shard-planner-tools-ci-shards-py-refusing-its-own-f NOT RUN YET
+114-Show-the-fast-lane-shard-planner-tools-ci-shards-py-refusing-its-own-f rc=0 seconds=0
 115-Show-the-gate-predicate-tools-ci-gate-py-refusing-its-own-fixtures NOT RUN YET
 116-Show-the-gate-sweep-tools-ci-sweep-py-refusing-its-own-fixtures NOT RUN YET
 117-Show-the-code-scanning-alert-lister-tools-ci-alert-list-py-refusing-it NOT RUN YET
