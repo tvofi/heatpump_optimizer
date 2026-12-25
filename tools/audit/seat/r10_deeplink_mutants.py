@@ -128,6 +128,10 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "dev" / "audit" / "harnesses"))
+import mutant_guard  # noqa: E402 -- restores on a kill and refuses a leftover mutant
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -732,7 +736,7 @@ def _drive_checks(ck):
             restored = p.read_text() == 'const x = 1;\nif (x !== 1) { console.log("  FAIL x"); process.exit(1); }\n'
         finally:
             globals().update(held)
-        exits = {}
+        exits, armed = {}, []
         try:
             first, unplanted, dirty = list(PLANTS)[0], (0, 0), ""
             globals()["modified"] = lambda: dirty
@@ -743,15 +747,19 @@ def _drive_checks(ck):
                     ("unplanted red", [first], (1, 2), (1, 1), "")):
                 globals()["run"] = lambda name, edits: (name, *(unplanted if name == "NULL_no_plant" else plant))
                 try:
-                    exits[label] = main(argv)
+                    # The real arm refuses a modified tree, in which this self-test still answers.
+                    with mock.patch.object(mutant_guard, "arm", lambda paths, root: armed.append((label, paths, root))):
+                        exits[label] = main(argv)
                 except SystemExit as e:
-                    exits[label] = str(e.code).split(":")[0]
+                    exits[label] = e.code if isinstance(e.code, int) else str(e.code).split(":")[0]
         finally:
             globals().update(held)
     ck("run(): the unplanted run is green, a plant is killed with its FAIL, a stale anchor is ERR",
        ran == [("null", 0, 0), ("kill", 1, 1), ("stale", "ERR", 0)])
     ck("run(): the file is restored", restored)
     ck("modified(): answers with git's status text", isinstance(modified(), str))
+    ck("main(): the restore guard is armed over every planted file before a plant, and only then",
+       armed == [(label, FILES, ROOT) for label in ("clean kill", "survivor")])
     for label, want in [("clean kill", 0), ("survivor", 1), ("null green", 0), ("null red", 1), ("unknown", 2), ("dirty", "refusing"),
                         ("unplanted red", 2)]:
         ck(f"main(): {label} exits {want}", exits[label] == want)
@@ -797,10 +805,7 @@ def modified():
 def main(args):
     if args == ["--self-test"]:
         return self_test()
-    unknown = [n for n in args if n not in PLANTS]
-    if unknown and args != ["--null"]:
-        print(f"unknown plant(s): {unknown}", file=sys.stderr)
-        return 2
+    chosen = mutant_guard.select(PLANTS, [] if args == ["--null"] else args)
     if modified():
         sys.exit(f"refusing: one of {', '.join(FILES)} is modified")
     _, rc, fails = run("NULL_no_plant", [])
@@ -809,7 +814,8 @@ def main(args):
     if rc != 0 or fails:
         print("refusing: the unplanted run is not green", file=sys.stderr)
         return 2
-    results = [run(name, PLANTS[name]) for name in args or list(PLANTS)]
+    mutant_guard.arm(FILES, root=ROOT)
+    results = [run(name, PLANTS[name]) for name in chosen]
     left = modified()
     print("restored" if not left else "NOT RESTORED:\n" + left)
     bad = bad_plants(results)

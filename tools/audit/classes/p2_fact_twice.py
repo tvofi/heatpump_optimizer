@@ -32,6 +32,7 @@ guard the rule saw.
   F18 waiting_key      `_waiting_for` keyed off a value native_value does not   D8-s1-03
                        read
 
+    python3 p2_fact_twice.py --broken         # an unparsable module: exit non-zero, named
     python3 p2_fact_twice.py [--root DIR]     # seams of the tree (default: this repo)
     python3 p2_fact_twice.py --control        # positive control: every judged site re-found
     python3 p2_fact_twice.py --fixture        # null control: a clean synthetic package -> 0
@@ -67,10 +68,7 @@ PKG_REL = Path("custom_components") / "heatpump_optimizer"
 def _trees(pkg: Path):
     for f in sorted(pkg.glob("*.py")):
         src = f.read_text()
-        try:
-            tree = ast.parse(src)
-        except SyntaxError:
-            continue
+        tree = ast.parse(src, str(f))
         par = {}
         for node in ast.walk(tree):
             for ch in ast.iter_child_nodes(node):
@@ -864,6 +862,14 @@ def main(argv):
         return 1 if control(root) else 0
     if "--fixture" in argv:
         return 1 if fixture() else 0
+    if "--broken" in argv:  # a module the walk cannot parse: it must exit non-zero, naming the file
+        tmp = _copy(root)
+        try:
+            (tmp / PKG_REL / "broken.py").write_text("def (:\n")
+            enumerate_all(tmp)
+        finally:
+            shutil.rmtree(tmp)
+        return 0
     if "--perturb" in argv:
         only = argv[argv.index("--only") + 1].split(",") if "--only" in argv else None
         if "--live" in argv:

@@ -14,11 +14,14 @@ reads `unknown`, counted in `unknown_landing` and in no sum.
 
     python3 -I dev/audit/harnesses/r10_rca_flush_dispatch.py runs <id>...
     python3 -I dev/audit/harnesses/r10_rca_flush_dispatch.py since <iso> [event]
+    python3 -I dev/audit/harnesses/r10_rca_flush_dispatch.py --self-test
 
 `since` lists nightly.yml runs created at or after <iso> (event default
 workflow_dispatch). GH_TOKEN is read if set; the repository is public, so
 reads also work without it. Read-only: it makes GET requests only.
 """
+import contextlib
+import io
 import json
 import os
 import sys
@@ -94,7 +97,44 @@ def since(iso, event="workflow_dispatch"):
     return [r["id"] for r in get(f"{API}/actions/workflows/nightly.yml/runs?{q}")["workflow_runs"]]
 
 
+def self_test():
+    """`main` over planted runs, with `get` replaced: a dispatch that ran more than
+    record-autofix and lost its shards, and one that ran record-autofix alone."""
+    def job(name, mins):
+        return {"name": name, "conclusion": "success", "started_at": "2026-01-01T00:00:00Z",
+                "completed_at": f"2026-01-01T00:{mins:02d}:00Z"}
+
+    runs = {"1": [job("record-autofix", 1), job("mutation-ledger (1)", 30)],
+            "2": [job("record-autofix", 1)]}
+
+    def fake(url):
+        rid = url.split("/runs/")[1].split("/")[0]
+        if "/jobs" in url:
+            return {"jobs": runs[rid], "total_count": len(runs[rid])}
+        return {"event": "workflow_dispatch", "created_at": "2026-01-01T00:00:00Z",
+                "conclusion": "success", "head_sha": "0" * 40}
+
+    def signals(rid):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            main(["runs", rid])
+        total = dict(w.split("=") for w in out.getvalue().splitlines()[-1].split()[1:])
+        beyond = int(total["runner_min"]) - int(total["record_autofix_min"])
+        return (beyond > 0) + (int(total["lost_ledger_min"]) > 0)
+
+    global get
+    real, get = get, fake
+    try:
+        planted, null = signals("1"), signals("2")
+    finally:
+        get = real
+    print(f"RESULT self_test planted={planted} null={null}")
+    return 0 if planted >= 1 and null == 0 else 1
+
+
 def main(argv):
+    if argv == ["--self-test"]:
+        return self_test()
     if len(argv) < 2 or argv[0] not in ("runs", "since"):
         print(__doc__)
         return 2

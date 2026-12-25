@@ -33,6 +33,7 @@ and tools/replay (the debug-bundle instruments D15 judged):
 Run:  python3 n_silent_zero.py [--json]   (--controls: the class ratchet's controls)
       --null    a clean fixture (distinct failure value, awaited+checked action, filtered
                 sentinel, derived denominator)                      -> seams=0
+      --broken  the clean fixture beside an unparsable file                -> exit non-zero, named
       --plant F the clean fixture plus ONE line of family F (A|B|C1|C2|D1|D2) -> that family = 1
 """
 from __future__ import annotations
@@ -209,10 +210,7 @@ def load(roots):
     out = []
     for root in roots:
         for p in sorted(root.rglob("*.py")):
-            try:
-                out.append((p, ast.parse(p.read_text(), str(p))))
-            except SyntaxError:
-                pass
+            out.append((p, ast.parse(p.read_text(), str(p))))
     return out
 
 
@@ -220,12 +218,14 @@ def main() -> int:
     a = sys.argv[1:]
     global REPO
     with tempfile.TemporaryDirectory() as tmp:
-        if "--null" in a or "--plant" in a:
+        if "--null" in a or "--plant" in a or "--broken" in a:
             REPO = pathlib.Path(tmp)
             root = REPO / "tools" / "fixture"
             root.mkdir(parents=True)
             src = CLEAN + ("\n" + PLANTS[a[a.index("--plant") + 1]] if "--plant" in a else "")
             (root / "fix.py").write_text(src)
+            if "--broken" in a:
+                (root / "broken.py").write_text("def (:\n")
             # the fixture's entity class sits under custom_components for family B
             cc = REPO / "custom_components" / "fixture"
             cc.mkdir(parents=True)

@@ -7,11 +7,12 @@ every tracked JavaScript file the repository runs (`JS_TREES`; #4550), each one
 a seam; key = the statement, not the file name. Python is read from its AST,
 JavaScript from its tokens (`js_seams`).
 
-Command:   PYTHONPATH=tests/hastub python3 tools/audit/classes/n_finally_return.py [--null | --reintroduce | --js | --include-archive | --controls]
+Command:   PYTHONPATH=tests/hastub python3 tools/audit/classes/n_finally_return.py [--null | --reintroduce | --js | --broken | --include-archive | --controls]
   --null         CLEAN and JS_CLEAN: finally blocks that only clean up -> seams=0
   --reintroduce  CLEAN, and coordinator.py with a `return` planted in its first
                  finally, in memory -> seams=1
   --js           JS_JUMPS: one escaping jump per line -> one seam per line
+  --broken       a tree holding one unparsable file -> exit non-zero, naming it
 Expected:  RESULT seams_baseline=0 (exact; dev/archive/ excluded per R11-N-finally-return.md); RESULT refind_prefix_957f4a1ed7=1 when a .git
            is present (else n/a); RESULT seams_reintroduced=1 (exact);
            RESULT runtime_swallowed=1 for the in-memory re-introduction, 0 at baseline.
@@ -25,9 +26,11 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
            "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
     os.environ.setdefault(_v, "1")
 import ast
+import contextlib
 import re
 import subprocess
 import sys
+import tempfile
 import time
 
 ROOT = os.getcwd()
@@ -56,10 +59,7 @@ def _escapes(fin_stmts):
 
 
 def scan_source(src, name):
-    try:
-        tree = ast.parse(src, name)
-    except SyntaxError:
-        return None
+    tree = ast.parse(src, name)
     seams = []
     for node in ast.walk(tree):
         if isinstance(node, (ast.Try, getattr(ast, "TryStar", ast.Try))) and node.finalbody:
@@ -250,6 +250,33 @@ def files():
                     yield rel
 
 
+def tree_seams():
+    """(files read, seams) over every file of the tree."""
+    n_files = 0; seams = []
+    for rel in files():
+        with open(rel, encoding="utf-8", errors="replace") as fh:
+            s = (scan_source if rel.endswith(".py") else js_seams)(fh.read(), rel)
+        n_files += 1
+        seams.extend(s)
+    return n_files, seams
+
+
+def planted_tree(bodies):
+    """tree_seams() over a throwaway tree holding `bodies` (name: source)."""
+    global ROOT
+    was = ROOT
+    with tempfile.TemporaryDirectory() as tmp:
+        for name, body in bodies.items():
+            with open(os.path.join(tmp, name), "w", encoding="utf-8") as fh:
+                fh.write(body)
+        ROOT = tmp
+        try:
+            with contextlib.chdir(tmp):
+                return tree_seams()
+        finally:
+            ROOT = was
+
+
 def reintroduced():
     """(seams of coordinator.py with a `return` planted in its first finally, where it was planted)."""
     target = "custom_components/heatpump_optimizer/coordinator.py"
@@ -270,6 +297,11 @@ def main():
         sys.exit(ratchet.main(["--controls", "N-finally-return"]))
     clean = scan_source(CLEAN, "<clean>") + js_seams(JS_CLEAN, "<clean js>")
     if "--null" in sys.argv:
+        # The walk and its tally too: two planted files, one of them holding one jump.
+        read, found = planted_tree({"clean.py": CLEAN,
+                                    "jump.py": "for i in x:\n    try:\n        pass\n    finally:\n        break\n"})
+        if (read, len(found)) != (2, 1):
+            raise SystemExit(f"planted tree: {read} files read and {len(found)} seams, not 2 and 1")
         print(f"RESULT seams={len(clean)} seams")
         return
     if "--reintroduce" in sys.argv:
@@ -279,20 +311,14 @@ def main():
         lines = {s.split(":")[1] for s in js_seams(JS_JUMPS, "<jumps>")}
         print(f"RESULT seams={len(lines)} seams (of {len(JS_JUMPS.strip().splitlines())} planted)")
         return
+    if "--broken" in sys.argv:
+        planted_tree({"broken.py": "def (:\n"})
+        return
     t0 = time.process_time(); th0 = time.thread_time()
-    n_files = 0; unparsable = 0; seams = []
-    for rel in files():
-        with open(rel, encoding="utf-8", errors="replace") as fh:
-            s = (scan_source if rel.endswith(".py") else js_seams)(fh.read(), rel)
-        n_files += 1
-        if s is None:
-            unparsable += 1
-            continue
-        seams.extend(s)
+    n_files, seams = tree_seams()
     for s in seams:
         print("SEAM", s)
     print(f"RESULT files_scanned={n_files} files")
-    print(f"RESULT files_unparsable={unparsable} files")
     print(f"RESULT seams_baseline={len(seams)} seams")
 
     # Re-find the R9 D7-s3-51 instance at its pre-fix commit.
