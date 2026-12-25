@@ -13161,7 +13161,8 @@
     "R12-OWNER-SPECIAL-CASE-AUDIT",
     "R12-OUTSIDE-REPORT-LEARN-WHY",
     "R12-OWNER-COMBI-LAYERED",
-    "R12-OWNER-STATELESS-DOCS"
+    "R12-OWNER-STATELESS-DOCS",
+    "R12-OWNER-ROUND-PLAYBOOK"
    ],
    "files": [
     "tools/audit/seat/closeout.py",
