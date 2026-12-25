@@ -1,3 +1,4 @@
 1798238188 INIT r12-fix-r12-class-close-product-p4
 1798238207 HB alive
 1798238207 CKPT read brief and issues; waiting on outside-learn-freeze-r2 handoff snapshot 66df6325c526
+1798238226 HB waits for --help
