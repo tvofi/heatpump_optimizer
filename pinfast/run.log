@@ -86,3 +86,4 @@
 01:38:26 harmless comment under tests/features_actuation.py: LIVES 100s
 01:38:26 KILLED custom_components/heatpump_optimizer/sysid.py:1418 CMP_BOUND by tests/features_actuation.py (90s): an experiment stamped a day ahead of the clock is no run, so the probe and the fit may arm; null: a run under the new clock, an hour ago or now, waits although 
 01:38:26 crash only custom_components/heatpump_optimizer/sysid.py:1730 GUARD_OFF under tests/features_actuation.py: TypeError: unsupported operand type(s) for -: 'float' and 'NoneType'
+01:40:56 time limit custom_components/heatpump_optimizer/off_restore.py:291 GUARD_OFF under tests/features_actuation.py
