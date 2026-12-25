@@ -20,3 +20,4 @@
 1798192569 CKPT waiting for arch_score final status snapshot dc3ce65ef7fa
 1798192803 CKPT arch_score still running snapshot eaa1de9aa525
 1798192886 CKPT waiting on final summary snapshot 04a6ffb9eda5
+1798192956 DONE five scripts rc=0 locally; result ref push stalled, not published
