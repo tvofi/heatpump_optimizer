@@ -14590,19 +14590,22 @@ function advisorRow(plan, kind, build) {
 /** Price of a degree: the score sensor's `price_tiles` (target -1 / +1 degC),
  * present only while the backend computes them. Null when it does not. */
 function priceTiles(plan) {
+  const { down, up } = degreeTiles(plan);
+  return down && up && [down, up].every((t) => !t.status || "monthly_cost_delta" in t)
+    && Number.isFinite(Number(down.monthly_cost_delta)) ? { down, up } : null;
+}
+
+/** The two degree tiles as the score sensor publishes them. */
+function degreeTiles(plan) {
   const st = plan.statEntity("_plan_optimization_score");
-  const tiles = st && st.attributes && st.attributes.price_tiles;
-  const down = tiles && tiles.target_minus_1;
-  const up = tiles && tiles.target_plus_1;
-  return down && up && Number.isFinite(Number(down.monthly_cost_delta)) ? { down, up } : null;
+  const tiles = (st && st.attributes && st.attributes.price_tiles) || {};
+  return { down: tiles.target_minus_1, up: tiles.target_plus_1 };
 }
 
 /** A slow machine's degree tiles without a figure yet, as a row that says why;
  * null where they have one or the backend sends no `status`. */
 function degreeWaitRow(plan) {
-  const st = plan.statEntity("_plan_optimization_score");
-  const tiles = (st && st.attributes && st.attributes.price_tiles) || {};
-  const waits = [tiles.target_minus_1, tiles.target_plus_1].map((t) => t && t.status).filter(Boolean);
+  const waits = Object.values(degreeTiles(plan)).map((t) => t && t.status).filter(Boolean);
   if (!waits.length || priceTiles(plan)) return null;
   const slow = waits.some((s) => s !== "calculating" && s !== "paced");
   return { kind: "degree", status: "ready", value: null, title: L("advisor.optin_degree"),
