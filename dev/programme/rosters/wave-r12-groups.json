@@ -11351,9 +11351,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "handoff",
     "branch": "handoff/r12-move-m4-options-schema",
-    "commit": "843b3cb9b29b6eed7a85c593f00fd9bccbd4b68a",
+    "commit": "b264afde0dcb14965eab1c27b1928f94aedc5894",
     "last_step": null,
     "next_step": "dispatch designer.md",
     "pr": null,
