@@ -49538,7 +49538,8 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("coordinator.py", "_detect_outage"): 1, ("coordinator.py", "_note_worker_fallback"): 1,
         ("tariff.py", "peak_tariff_months"): 1, ("tariff.py", "peak_tariff_hours"): 1,
         ("open_meteo.py", "async_refresh"): 1, ("legionella.py", "check_mode_block"): 1,
-        ("legionella.py", "async_track_cycle"): 6, ("disinfection.py", "observe"): 1, ("pump_arbiter.py", "_not_held"): 1,
+        ("legionella.py", "async_track_cycle"): 1,
+        ("legionella.py", "_judge_attempt"): 5, ("disinfection.py", "observe"): 1, ("pump_arbiter.py", "_not_held"): 1,
         ("curve_learning.py", "record_miss"): 1,
     },
     "once per event by the function's own state (a refit, an issue raised, a "
@@ -51946,6 +51947,7 @@ _R11_CL_REGISTRY = {
     ('ledger.py', 'MonthlyLedger.observe_spot_and_settle_savings'): ('non_parameter', 'billing/savings ledger; no physical model parameter'),
     ('legionella.py', 'FollowerCycle.observe'): ('non_parameter', 'legionella follower schedule state; learns no parameter'),
     ('legionella.py', 'LegionellaGuard.__init__'): ('non_parameter', _R11_CL_WHY["ledger"]),
+    ('legionella.py', 'LegionellaGuard._learn'): ('routed', (('tank_top.py', 'TopClimb.observe'),), "hands each tank reading on; the climb is learned there, while charging"),
     ('legionella.py', 'LegionellaGuard.async_observe'): ('non_parameter', 'legionella thermal rise detector; learns no model parameter'),
     ('legionella.py', 'LegionellaGuard.async_save'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('notifier.py', 'Notifier._async_save'): ('non_parameter', _R11_CL_WHY["sink"]),
@@ -52000,6 +52002,8 @@ _R11_CL_REGISTRY = {
     ('thermal_model.py', 'learner_room_unread'): ('non_parameter', 'room-sensor availability predicate upstream of learners'),
     ('thermal_model.py', 'learner_unmetered'): ('non_parameter', 'unmetered install capability predicate'),
     ('tank_memory.py', 'TankMemory.async_note'): ('non_parameter', 'the last real tank reading; learns no physical parameter'),
+    ('tank_top.py', 'SensorStep.observe'): ('non_parameter', "whether the tank sensor shows whole degrees; learns no physical parameter"),
+    ('tank_top.py', 'TopClimb.observe'): ('guarded', ('not charging', 'hours > SEGMENT_MAX_H', 'rise < SEGMENT_RISE_K'), 'features_dhw.py', 'TopClimb'),
     ('wear.py', 'StartCounter.fold'): ('non_parameter', 'compressor starts counter; learns no physical parameter'),
 }
 def _r11_cl_gut(src, qualname):

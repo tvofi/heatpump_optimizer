@@ -51,6 +51,7 @@ from heatpump_optimizer import dhw_planner as _tr_dp
 from heatpump_optimizer import mixing_valve as _tr_mv
 from heatpump_optimizer import optimizer as _tr_opt
 from heatpump_optimizer import sysid as _tr_sysid
+from heatpump_optimizer import tank_memory as _tr_tank_memory
 from heatpump_optimizer import thermal_model as _tr_tm
 from heatpump_optimizer import valve_store as _tr_vs
 from heatpump_optimizer import zone_groups as _tr_zg  # noqa: E402
@@ -1752,7 +1753,17 @@ _TR_DRIVERS = {
     ("coordinator", "HeatPumpOptimizerCoordinator._async_learn_buffer_cooling"): (
         lambda r: _tr_buffer_learn(r), "less"),
     ("battery", "build"): (lambda r: _tr_battery(r)[1], "more"),
+    ("tank_memory", "TankMemory.stand_in.level"): (lambda r: _tr_stand_in(r), "less"),
 }
+
+
+def _tr_stand_in(room):
+    """A buffer reading of 50 °C, kept for ten hours with no reading and no plan since."""
+    now = datetime(2026, 1, 1, 12, 0, tzinfo=UTC)
+    memory = _tr_tank_memory.TankMemory(None, "tr")
+    memory.records["buffer"] = _tr_tank_memory._Kept(50.0, now - timedelta(hours=10), "sensor.buffer")
+    config = SimpleNamespace(dhw_temp_entity=None, buffer_tank_temp_entity="sensor.buffer")
+    return memory.stand_in(_tr_params(room, mixing_valve_mode="manual"), config, now)("buffer")[0]
 # No hot-water tank: the sweep reads no room (it answers nothing). Stored or
 # seeded learner state reads none either: a rate learned before the option was
 # set is kept as stored, unconverted, in every room.
@@ -1904,6 +1915,7 @@ _TR_FOLLOWS = {
     ("sysid", "_held_equilibrium"),
     ("coordinator", "HeatPumpOptimizerCoordinator._async_learn_buffer_cooling"),
     ("battery", "build"),
+    ("tank_memory", "TankMemory.stand_in.level"),
 }
 for _tr_r in (_TR_PROBE8, _TR_PROBE20):
     _tr_p[_tr_r] = _tr_params(_tr_r)

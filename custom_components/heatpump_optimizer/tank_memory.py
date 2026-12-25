@@ -18,7 +18,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
 from . import mixing_valve
-from .const import DOMAIN
+from .const import DOMAIN, typed_number
 from .drift import stored_instant, utc_elapsed_seconds
 from .plan_step import PLAN_STEP_MINUTES, covering_index
 from .store import QuarantiningStore, save_held
@@ -157,8 +157,8 @@ class TankMemory:
             saved = raw.get(tank)
             if not isinstance(saved, dict) or f"{tank}/at" in store.bounded:
                 continue
-            level, at, entity_id = saved.get("level_c"), stored_instant(saved.get("at")), saved.get("entity_id")
-            if isinstance(level, (int, float)) and at is not None and isinstance(entity_id, str):
+            level, at, entity_id = typed_number(saved.get("level_c")), stored_instant(saved.get("at")), saved.get("entity_id")
+            if level is not None and at is not None and isinstance(entity_id, str):
                 self.records.setdefault(tank, _Kept(float(level), at, entity_id))
 
     async def async_note(self, now: datetime, readings: tuple[tuple[InputReading, str | None], ...]) -> None:
@@ -206,7 +206,7 @@ class TankMemory:
                       and utc_elapsed_seconds(now, kept.at) >= 0.0]
             if not usable:
                 return assumed, "assumed"
-            kept = max(usable, key=lambda k: k.at)
+            kept = max(usable, key=lambda k: k.at.timestamp())
             return cooled(kept.level_c, utc_elapsed_seconds(now, kept.at) / 3600.0, rate, room), "kept"
 
         return level

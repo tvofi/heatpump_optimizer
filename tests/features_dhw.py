@@ -1164,6 +1164,19 @@ def _r12_reach(learned):
 _r12_reaches = (_r12_reach(8.0), _r12_reach(100.0), _r12_reach(2.0), _r12_reach(None))
 R.check("R12: a learned climb at or above the full rate keeps the reach step, a slower one moves it later",
         _r12_reaches[0] == _r12_reaches[1] == 7 and _r12_reaches[2] > _r12_reaches[3] > 7, f"{_r12_reaches}")
+
+
+def _r12_climb(charging, hours, start=52.0):
+    """The rate TopClimb learns from two readings ``hours`` apart."""
+    climb = _dh_tank_top.TopClimb()
+    climb.observe(start, 60.0, _R12_T0, charging)
+    climb.observe(start + 4.0, 60.0, _R12_T0 + timedelta(hours=hours), charging)
+    return climb.rate
+
+
+_r12_c = (_r12_climb(True, 0.5), _r12_climb(False, 0.5), _r12_climb(True, 3.0), _r12_climb(True, 0.5, start=40.0))
+R.check("R12: TopClimb learns the rate only while charging near the target, over a short enough stretch",
+        _r12_c == (8.0, None, None, None), f"{_r12_c}")
 _r12_d = (_r12_due(None, hours_since=100.0), _r12_due(None, running=True, hours_since=100.0))
 R.check("R12: a running cycle is placed at the earliest reachable step, its deadline outside the horizon or not",
         _r12_d[0] is None and _r12_d[1] is not None and _r12_d[1] < 90, f"{_r12_d}")

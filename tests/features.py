@@ -2228,7 +2228,7 @@ R.check(
     "R10-BUFFER-OPENLOOP: an empty buffer trajectory (no throttling valve) "
     "assumes a level that needs heat, unpublished",
     _r10bo_elv == [_r10bo_need] * 2
-    and _r10bo_ecoord._build_data_dict()["buffer_tank_temperature"] is None,
+    and _r10bo_ecoord._thermal_view()["buffer_tank_temperature"] is None,
     "buffer levels=%r assumed=%r" % (_r10bo_elv, _r10bo_need),
 )
 # The DHW seed re-expressed through ``_seed_store`` (behaviour unchanged; the
