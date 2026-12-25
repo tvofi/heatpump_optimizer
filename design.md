@@ -2,16 +2,17 @@
 
 Size XL, hotfix class, severity high. No finder harness: owner report. Evidence: the measurements in the brief and the inbox, and the probes in `proto/`.
 Read at `origin/main` `dc1c2124` (v11.0.8); for zone groups at batch D `c74c9d8a`, the zone learner `f988e0f2` and the zone forms `f756df06`.
-Revision 2, after the verdict `2f0eaa7e` on `7c813fbe` and the orders of 25 December. Paths are under `custom_components/heatpump_optimizer/`. Longer than two pages, because the orders ask for the reader census and the matrix here.
+Revision 3, after the verdict `a12d1947` on `f92d238c`, the coordinator's rulings on it and the orders of 25 December. Paths are under `custom_components/heatpump_optimizer/`. Longer than two pages, because the orders ask for the reader census and the matrix here.
 
 **In short**
 
-- Today's figure (pump nameplate over 15 K) makes emitters 3 to 10 times too strong in the measured house. In my closed-loop probe that house spends 102 kelvin-hours of 72 h under its 20 °C minimum.
-- **The lower first value must not be applied at once.** It helps most houses, but it leaves two of twelve probed setups worse off by the owner's measure of 25 December: a one-zone house with large radiators, and large emitters with a direct slab. Revision 1 would have done that.
-- So Part 1 starts every house at today's value and moves towards the first value only as the house's own tank shows it. In the probe the measured house moved after 6 hours, and the large-emitter house stayed near today's (position 0.2 of 1). No setup got worse.
-- Without the readings that show it, the house stays as today, bit for bit, and diagnostics say why.
-- **Part 1** can be built and merged alone. **Part 2**: every zone its own emitters, and a slab for each floor that has floor heating. **Part 3**: a learner per zone. **Part 4**: the valve law reads its sensor.
-- The three revise points are cured in sections 2, 3 and 4. Every further reader of the slab and of the emitter figure is listed in section 5.
+- Today's figure (pump nameplate over 15 K) makes emitters 3 to 10 times too strong in the measured house. In the closed-loop probe that house is far under its 20 °C minimum (section 3's table).
+- **The lower first value must not be applied at once**, and not to every house. Part 1 starts every house at today's value and moves towards the first value only as the house's own tank shows it, with the heat pump running *and* with it off.
+- **Stays at today's value by name, bit for bit, reason in diagnostics:** no valve, direct slab, radiators on both floors, floor heating on both floors, combi store, wood furnace, second source, and any house without the readings.
+- **Part 1** can be built and merged alone, and it brings the outlet field to every house with a throttling valve. **Part 2**: every zone its own emitters, and a slab for each floor that has floor heating. **Part 3**: a learner per zone. **Part 4**: the valve law reads its sensor.
+- The five revise points: 1 in section 3.5, 2 in 3.1, 3 in 3.6, 4 in section 7, 5 in section 8.
+- **Measured at 15 minutes, three starts each: 33 rows with the guard and the stays, none worse.** The measured house moves after 12 hours; the guard costs it 6 of them.
+- **Wood houses are out of Part 1.** That is new: letting them in made three of seven rows worse. If the reported house has a wood furnace, Part 1 does not help it: see the decision in section 11.
 
 ## 1. Owner
 
@@ -48,16 +49,22 @@ Per circuit: the output wanted is `design heat / design difference`, kW/K.
 
 **3.1 The evidence.** A pure module, `emitter_evidence.py`, fed once per cycle with readings.
 
-- A window closes after at least 1 h, when the emitters have drawn 0.5 kWh and as much as 1 K of tank holds. It is dropped after 6 h.
+- A window holds **one state of the heat pump**, running or off, from its measured power; a change of state closes it unused. It closes after 1 h running, or half an hour off, when the emitters have drawn 0.5 kWh and as much as 1 K of tank holds. It is dropped after 6 h.
+- **A store that should have given heat and did not is a reading too.** With the pump off, a window also closes after 2 h if the present position predicts 0.5 kWh and less was drawn. Otherwise a standing circulation pump would never be seen.
 - Drawn = the tank's fall, plus the pump's heat into it, less the standing loss. No room slope is used, so 0.5 K room sensors do.
-- Eleven positions between `today` and `first` each predict the draw from the outlet, the room and the modelled slab. The slab is carried by the measured draw. Each window adds to each position's score; the error allowed is 30 % of the draw and 25 % of the pump's heat.
-- The house moves to the best position after 3 windows, when it beats the present one by 3 in log likelihood. That is about 20 to 1.
+- Eleven positions between `today` and `first` each predict the draw from the outlet, the room and the modelled slab. The slab is carried by the measured draw. Each window adds to each position's score *for its state*; the error allowed is 30 % of the draw and 25 % of the pump's heat.
+- **The guard.** The candidate is the running or the off answer, whichever is nearer today's value. The house moves to it only when all of this holds, else it stands still:
+  1. at least 2 windows of each state (else `one_state_seen`);
+  2. neither state prefers its own answer to the candidate by more than 3 in log likelihood (else `states_disagree`);
+  3. with the pump off, the store gave between half and twice what the candidate predicts (else `states_disagree`): this is what a circulation stop fails;
+  4. the candidate beats the present position by 3 in log likelihood over both states, about 20 to 1.
+- **Why the heat pump's state stands for the circulation pump's.** The ruling asks for windows with the circulation pump on and off. Where an entity reports that pump, hours it reads off are void, so its "off" can only be judged where nobody reports it, and there the heat pump is the only thing read. A circulation pump that follows the heat pump then shows as two states that disagree. One that follows a clock does not split that way; rows `*_night` test it.
 - It can never leave the span between the two values. What lies outside is for Part 3.
 
-**Needs**: a throttling valve; a tank reading; an outlet reading (`valve_outlet_temp_entity`, else `house_supply_temp_entity`, which the form already shows on every install, so Part 1 changes no form); the pump's heat from a heat meter or from measured power times COP. Without either, only hours with the pump off count.
-**A window is void** on a missing reading and for 2 h after, on hot-water movement in a combi store, a second source or a fire running, defrost, cooling, a circulation entity that reads off, or one of two modelled tanks unread.
-**Stored** in the thermal learning payload: position, the eleven scores, count, and the two end points they were scored on. When an end point changes (loss, share, kind, nameplate) it starts again at today's value. Added key only.
-**Shown** in diagnostics: position, count, both values, and the reason it stands still: `no_valve`, `no_outlet`, `no_tank`, `combi`, `direct_slab`, `no_pump_heat`, `collecting`.
+**Needs**: a throttling valve; a tank reading; an outlet reading (`valve_outlet_temp_entity`, else `house_supply_temp_entity` where a house flow meter keeps it: section 3.6); the pump's heat from a heat meter or from measured power times COP. Without that heat only the off state can be seen, so the house stays at today's value (`no_pump_heat`).
+**A window is void** on a missing reading and for 2 h after, on defrost, cooling, and a circulation entity that reads off.
+**Stored** in the thermal learning payload: position, the scores and counts per state, and the two end points they were scored on. When an end point changes (loss, share, kind, nameplate) it starts again at today's value. Added key only.
+**Shown** in diagnostics: position, counts per state, both values, and the reason it stands still: `no_valve`, `no_outlet`, `no_tank`, `no_pump_heat`, `combi`, `wood`, `second_source`, `direct_slab`, `one_kind_two_floors`, `collecting`, `one_state_seen`, `states_disagree`.
 
 **3.2 Written and planned flow are one.** `flow_target_for_indoor` loses its test on `slab_fed_direct`. Every throttling layout asks `valve_flow_set`, which already has the direct-slab branch the plan uses; only a house without a valve reaches the last branch. `sysid.py` `_valve_regulates` gets the same answer. `proto/start.py`, target 21 °C:
 
@@ -71,43 +78,118 @@ The single-tank valve is equal in all six cases too. At today's value the cure c
 
 **3.3 A ceiling on the written flow.** 45 °C with a floor circuit behind the valve, else 55 °C, and never above the pump's maximum outlet. It is never lower than what today's value would write, so it can only limit the rise. In `smart_write` with a flow target the model's curve gets the same ceiling.
 
-**3.4 The pump's own set-point.** `pump_arbiter.py` `_flow_target` writes the curve plus the learned `flow_bias` when no duty is planned (35 °C or the curve, whichever is higher). At each move of the position `flow_bias` shifts by the old curve less the new one at the present outdoor temperature, clamped as today. So this written value does not jump. No outdoor reading: the move waits.
+**3.4 The pump's own set-point does not follow the position.** `pump_arbiter.py` `_flow_target` writes a curve plus the learned `flow_bias` when no duty is planned, and `coordinator.py:1002-1014` learns that bias against the same curve. Both keep reading the `today` end point, at every position. So the written value and the learner are byte-identical to today, with nothing to shift, clamp or wait for. Revision 2 shifted the bias instead; the review showed that this ran into its 15 K limit at -20 °C and was right at one outdoor temperature only. **Test**: at positions 0, 0.5 and 1 and at -20, -5 and +10 °C, the written fallback and the learned bias equal today's bits.
 
-**3.5 The direct slab stays at today's value in Part 1**, by name (`direct_slab`). The probe below shows why.
+**3.5 What stays at today's value, by name.** One function in `valve_store.py`, `evidence_stay(p)`, returns the reason or None; the owner returns `today` whenever it gives a reason.
+
+| Setup | Reason | Read from | Until |
+|---|---|---|---|
+| Direct slab, any mode | `direct_slab` | `topology_layout` | Part 2: its hottest floor goes over the maximum when the evidence is let in |
+| Two floors, radiators on both or floor heating on both | `one_kind_two_floors` | the two stored emitter answers; also a stored share of 0 or 1 | Part 2: the model puts all heat on one floor, so a truer total steers a wrong split |
+| Combi store | `combi` | the combi switch | Part 3 learns outside draws |
+| Second source on the flow or in a room | `second_source` | its configuration | its row in section 8 passes |
+| Wood furnace set up, whatever the valve or tank | `wood` | `wood_furnace_on` | its row passes with the product's own fire forecast in the loop |
+
+A one-zone house has one circuit, so its share of 0 or 1 is no reason. Unanswered means radiators above and floor below, as the setup has it.
+**Test**: each row with evidence for position 1 fed to it: the plan and the writes are today's bits, and diagnostics name the reason.
+
+**3.6 The outlet field.** The review is right: a valve house without wood and without a house flow meter cannot store an outlet reading today. `proto/form.py` drives the real options flow in memory:
+
+| | As it is | Proposed |
+|---|---|---|
+| Valve, no wood: field shown on the building page | no; a submit with it is refused | yes; saved, and read back when the page reopens |
+| House supply probe without a house flow meter | dropped | dropped, unchanged |
+| No valve, no wood | not shown | not shown, same saved options |
+| Wood, with or without a valve | shown under wood | shown under wood, same saved options |
+| Field emptied | (not shown) | cleared |
+| Valve chosen for the first time | - | the field shows when the page is opened next |
+
+- **Shape**: a second `_F` row for `valve_outlet_temp_entity` in `config_flow.py`, group `valve`, shown with a throttling valve and no wood furnace. The wood row stays as it is; one of the two shows at a time. One row moved to the valve group would have moved the field for wood houses.
+- **Its present readers on a house without wood**, checked in the same probe: `wood_fuel.py` gives None with and without it, `external_heat.py` detects the same with no wood top probe. `flow_anchor.py` uses it as the *last* rung, only when the pump's return, the tank and the floor return are all unread, and never for a return target. That code stays as it is: a house with an outlet and no wood exists today through the setup diagram, and keeps its bits. A house that fills in the new field meets the rung only while its tank sensor is lost; the null control has a case for it.
+- **What moves with it**: label and help under `options.step.building.sections.valve` in `strings.json` and all languages; `tests/golden/config_flow.json`, claimed; `tests/config_flow_steps.py` `_PREDICATE_PAIRS` (a pair that flips the new condition); the gate registry in `tests/doc_claims.py`.
+- **Test** (failing first): save the building page of a valve house without wood with the outlet filled, reopen it, read the key back, and see `no_outlet` gone from the diagnostics.
+- **After the update** a house keeps today's value until its owner fills in the field. The release note says so, and diagnostics say `no_outlet`.
 
 ### Before and after
 
-`proto/rows.py`: the product's solver (24 h horizon, re-solved every 6 h) against an own plant with one-minute steps, its own emitters with the exponent, its own valve curve, rooms read in 0.5 K steps and the pump's heat read 15 % too high. 72 h, -6 to +2 °C, minimum 20 °C, maximum 23 °C. "Noise" is today again with the tank 0.2 K warmer.
+`proto/rows.py`: the product's solver at its own 15 minutes (24 h horizon, re-solved every 6 h) against an own plant with one-minute steps, its own emitters with the exponent, a slab for each floor that has floor heating, its own valve curve, rooms read in 0.5 K steps and the pump's heat read 15 % too high (`_heat_low`: 15 % too low). 72 h, -6 to +2 °C (`_cold`: 5 K colder), minimum 20 °C, maximum 23 °C. Three starts, the tank 0, 0.2 and 0.4 K warmer. True emitters: `measured` 0.09 and 0.24 kW/K on a 20 kW nameplate, `large` 0.35 each on 10.5 kW, `one_rad_mid` 0.30 on 10.5 kW. Raw runs: `proto/rows.jsonl`.
 
-**The one number** (`proto/score.py`, owner decision of 25 December): the bill, plus the comfort terms from the solver's own `_comfort_terms` on the plant's true floors, less the end heat at what it costs to make again. Worse means it rises by more than the noise row. Comfort is taken once an hour, as in these solves. The product has no factor for step length, so at its 15 minutes comfort weighs about four times more.
+**The one number** (owner decision of 25 December): the bill, plus the solver's own `_comfort_terms` on the plant's true floors for every 15 minutes, less the end heat at what it costs to make again. **Noise** is today's own spread over the three starts. **Worse** means the mean rises by more than that.
 
-Each cell: today / noise / first value at once / evidence.
+**With the guard and the stays: 33 rows, none worse.** "Same bits" is a house whose evidence never moved. No floor goes over 23 °C in any of these rows, and the hot water's lowest temperature is the same (44.4 °C).
 
-| Setup | The one number | Of it the bill | Under 20 °C, Kh | Over 23 °C, Kh | Starts | Position |
-|---|---|---|---|---|---|---|
-| Measured house, 500 L | 5422.2 / 5449.4 / 797.8 / 965.5 | 89.8 / 89.4 / 109.9 / 115.3 | 102.1 / 102.5 / 30.0 / 34.6 | 0.00 / 0.00 / 0.00 / 0.00 | 13 / 11 / 7 / 5 | 1.0 |
-| Large emitters, today's figure right | 159.1 / 163.4 / 142.7 / 107.6 | 96.9 / 96.9 / 139.3 / 97.1 | 3.9 / 4.3 / 0.0 / 0.6 | 0.00 / 0.00 / 0.00 / 0.00 | 11 / 13 / 5 / 13 | 0.2 |
-| One zone, floor | 96.6 / 96.0 / 95.9 / 96.6 | 92.2 / 92.2 / 92.2 / 92.2 | 0.0 / 0.0 / 0.0 / 0.0 | 0.00 / 0.00 / 0.00 / 0.00 | 9 / 8 / 9 / 9 | 0.0 |
-| One zone, radiators | 414.7 / 400.6 / 113.4 / 122.5 | 103.4 / 103.7 / 103.1 / 103.3 | 12.5 / 11.7 / 0.4 / 0.8 | 0.00 / 0.00 / 0.00 / 0.00 | 12 / 13 / 13 / 12 | 0.9 |
-| Measured, direct slab | 3732.7 / 3452.8 / 325.6 / 351.8 | 97.4 / 96.2 / 120.4 / 134.1 | 82.4 / 78.6 / 8.1 / 8.7 | 0.00 / 0.00 / 15.33 / 15.30 | 6 / 11 / 3 / 5 | 1.0 |
-| Measured, flow written | 56687.2 / 56693.5 / 4606.6 / 7486.4 | 111.7 / 118.1 / 112.3 / 114.0 | 303.7 / 303.7 / 92.5 / 125.9 | 0.00 / 0.00 / 0.00 / 0.00 | 5 / 5 / 5 / 7 | 1.0 |
-| Large emitters, direct slab | 121.2 / 127.1 / 166.4 / 107.1 | 91.9 / 92.0 / 139.6 / 96.7 | 1.9 / 2.2 / 0.0 / 0.5 | 0.00 / 0.00 / 4.55 / 0.00 | 10 / 11 / 6 / 9 | 0.3 |
-| Large emitters, flow written | 539.5 / 526.4 / 138.4 / 366.3 | 106.6 / 107.6 / 122.8 / 105.0 | 21.8 / 21.4 / 0.0 / 13.9 | 0.00 / 0.00 / 0.00 / 0.00 | 11 / 10 / 6 / 11 | 0.2 |
-| One zone, large radiators | 105.1 / 105.6 / 109.7 / 105.1 | 104.1 / 104.8 / 109.3 / 104.1 | 0.0 / 0.0 / 0.0 / 0.0 | 0.00 / 0.00 / 0.00 / 0.00 | 10 / 10 / 10 / 10 | 0.0 |
-| Small pump, today's floor value too low | 4040.7 / 3892.7 / 1673.7 / 2855.2 | 145.3 / 145.1 / 171.2 / 158.3 | 86.7 / 84.9 / 49.5 / 70.4 | 0.00 / 0.00 / 0.00 / 0.00 | 4 / 5 / 1 / 2 | 0.8 |
-| Measured, 100 L | 3802.6 / 3756.3 / 957.5 / 1157.6 | 113.3 / 113.2 / 137.5 / 137.9 | 83.8 / 83.2 / 33.7 / 39.1 | 0.00 / 0.00 / 0.00 / 0.00 | 5 / 8 / 1 / 1 | 1.0 |
-| Measured, hot water | 5254.3 / 5327.8 / 778.4 / 833.2 | 98.1 / 100.1 / 126.6 / 129.1 | 100.3 / 101.2 / 28.9 / 30.6 | 0.00 / 0.00 / 0.00 / 0.00 | 10 / 14 / 3 / 4 | 1.0 |
+| Row | Today | After | Mean change (noise) | Verdict | Under 20 °C, Kh | Starts | Position | First move, h | Stands still by |
+|---|---|---|---|---|---|---|---|---|---|
+| `measured` | 17495.4 - 18034.8 | 5909.1 - 6140.4 | -11758.4 (539.4) | better | 91.3 - 93.0 → 48.1 - 49.3 | 13 - 15 → 4 - 7 | 1.0 | 12, 12, 12 | - |
+| `measured_100L` | 13658.3 - 13769.6 | 8138.6 - 13608.5 | -2917.1 (111.2) | better | 80.3 - 80.6 → 58.7 - 80.2 | 10 - 12 → 6 - 11 | 1.0 | 18, 36, 66 | - |
+| `measured_hot_water` | 17735.6 - 17963.1 | 5459.6 - 6188.3 | -12042.2 (227.5) | better | 92.0 - 92.6 → 45.6 - 49.5 | 19 - 21 → 4 - 5 | 1.0 | 12, 12, 12 | - |
+| `measured_flow_write` | 224277.8 - 224279.6 | 41777.2 - 55001.1 | -173685.7 (1.8) | better | 303.9 → 151.0 - 171.1 | 4 - 5 → 4 - 6 | 1.0 | 12, 18, 18 | - |
+| `measured_heat_low` | 17495.4 - 18034.8 | 5909.1 - 6140.4 | -11758.4 (539.4) | better | 91.3 - 93.0 → 48.1 - 49.3 | 13 - 15 → 4 - 7 | 1.0 | 12, 12, 12 | - |
+| `measured_cold` | 31026.2 - 31380.3 | 11585.5 - 11969.4 | -19419.7 (354.1) | better | 126.7 - 127.6 → 72.5 - 73.8 | 14 → 4 | 1.0 | 12, 12, 12 | - |
+| `large` | 105.1 - 105.4 | 104.8 - 105.0 | -0.4 (0.2) | better | 0.0 → 0.0 | 13 - 14 → 13 | 0.1 | 36, 36, 36 | - |
+| `large_flow_write` | 1366.7 - 1388.3 | 669.1 - 689.1 | -698.1 (21.6) | better | 16.9 - 17.1 → 9.1 - 9.4 | 12 - 15 → 14 - 15 | 0.1 | 36, 36, 36 | - |
+| `large_heat_low` | 105.1 - 105.4 | 103.7 - 104.0 | -1.4 (0.2) | better | 0.0 → 0.0 | 13 - 14 → 11 - 12 | 0.3 | 12, 12, 12 | - |
+| `large_cold` | 343.9 - 351.6 | 343.9 - 351.6 | +0.0 (7.7) | same bits | 2.9 - 3.0 → 2.9 - 3.0 | 8 - 10 → 8 - 10 | 0.0 | -, -, - | agreed |
+| `small_pump` | 14249.8 - 14347.0 | 10365.9 - 14214.0 | -1876.8 (97.2) | better | 82.1 - 82.5 → 68.2 - 81.9 | 6 - 7 → 2 - 6 | 0.8 - 1.0 | 42, 66, 12 | - |
+| `one_floor` | 90.4 - 90.8 | 89.4 - 89.6 | -1.2 (0.4) | better | 0.0 → 0.0 | 14 - 17 → 15 - 16 | 1.0 | 12, 12, 12 | - |
+| `one_rad` | 117.0 - 117.6 | 113.9 - 114.0 | -3.2 (0.7) | better | 0.0 → 0.0 | 20 - 23 → 19 - 27 | 0.9 | 12, 12, 12 | - |
+| `one_rad_mid` | 118.5 - 118.9 | 118.5 - 118.9 | +0.0 (0.4) | same bits | 0.0 → 0.0 | 13 - 15 → 13 - 15 | 0.0 | -, -, - | states_disagree |
+| `one_rad_mid_heat_low` | 118.5 - 118.9 | 118.5 - 118.9 | +0.0 (0.4) | same bits | 0.0 → 0.0 | 13 - 15 → 13 - 15 | 0.0 | -, -, - | states_disagree |
+| `one_rad_large` | 115.5 | 115.5 | +0.0 (0.1) | same bits | 0.0 → 0.0 | 15 - 17 → 15 - 17 | 0.0 | -, -, - | states_disagree |
+| `one_rad_large_heat_low` | 115.5 | 115.5 | +0.0 (0.1) | same bits | 0.0 → 0.0 | 15 - 17 → 15 - 17 | 0.0 | -, -, - | states_disagree |
+| `floor_rad_strong` | 103.8 - 104.1 | 103.8 - 104.1 | +0.0 (0.2) | same bits | 0.0 → 0.0 | 8 - 9 → 8 - 9 | 0.0 | -, -, - | agreed |
+| `floor_rad_weak` | 909.3 - 992.0 | 909.3 - 992.0 | +0.0 (82.7) | same bits | 12.5 - 13.5 → 12.5 - 13.5 | 7 - 9 → 7 - 9 | 0.0 | -, -, - | states_disagree |
+| `floor_rad_strong_heat_low` | 103.8 - 104.1 | 103.1 - 103.3 | -0.8 (0.2) | better | 0.0 → 0.0 | 8 - 9 → 11 | 0.1 | 42, 42, 42 | - |
+| `measured_stop` | 55953.2 - 66304.5 | 55953.2 - 66304.5 | +0.0 (10351.3) | same bits | 172.4 - 185.2 → 172.4 - 185.2 | 11 - 15 → 11 - 15 | 0.0 | -, -, - | states_disagree |
+| `large_stop` | 3256.8 - 4273.2 | 3256.8 - 4273.2 | +0.0 (1016.4) | same bits | 28.8 - 35.2 → 28.8 - 35.2 | 14 - 17 → 14 - 17 | 0.0 | -, -, - | states_disagree |
+| `floor_rad_strong_stop` | 468.7 - 672.4 | 468.7 - 672.4 | +0.0 (203.6) | same bits | 5.0 - 7.3 → 5.0 - 7.3 | 9 - 11 → 9 - 11 | 0.0 | -, -, - | states_disagree |
+| `floor_rad_strong_stop_cold` | 185.2 - 188.6 | 185.2 - 188.6 | +0.0 (3.4) | same bits | 0.0 → 0.0 | 9 - 12 → 9 - 12 | 0.0 | -, -, - | one_state_seen |
+| `floor_rad_weak_stop` | 5631.5 - 12231.3 | 5631.5 - 12231.3 | +0.0 (6599.8) | same bits | 46.3 - 73.7 → 46.3 - 73.7 | 5 - 8 → 5 - 8 | 0.0 | -, -, - | one_state_seen, states_disagree |
+| `one_floor_stop` | 8641.5 - 12172.5 | 8641.5 - 12172.5 | +0.0 (3531.0) | same bits | 41.1 - 50.1 → 41.1 - 50.1 | 14 - 15 → 14 - 15 | 0.0 | -, -, - | states_disagree |
+| `one_rad_stop` | 13272.9 - 14037.9 | 13272.9 - 14037.9 | +0.0 (765.0) | same bits | 54.3 - 55.5 → 54.3 - 55.5 | 10 - 11 → 10 - 11 | 0.0 | -, -, - | states_disagree |
+| `one_rad_large_stop` | 619.7 - 698.9 | 619.7 - 698.9 | +0.0 (79.2) | same bits | 4.8 - 5.4 → 4.8 - 5.4 | 9 - 14 → 9 - 14 | 0.0 | -, -, - | one_state_seen |
+| `measured_night` | 54378.1 - 56158.8 | 45413.5 - 49038.7 | -8328.5 (1780.7) | better | 168.4 - 170.9 → 154.2 - 160.4 | 14 - 17 → 4 - 5 | 1.0 | 18, 12, 12 | - |
+| `large_night` | 11491.8 - 11991.4 | 11491.8 - 11991.4 | +0.0 (499.6) | same bits | 55.6 - 57.2 → 55.6 - 57.2 | 13 - 15 → 13 - 15 | 0.0 | -, -, - | states_disagree |
+| `measured_4way` | 22831.5 - 23916.0 | 8675.6 - 9555.8 | -14228.7 (1084.5) | better | 106.3 - 109.2 → 61.2 - 65.0 | 17 - 18 → 5 | 1.0 | 12, 12, 12 | - |
+| `large_4way` | 321.5 - 343.7 | 222.2 - 247.4 | -99.5 (22.2) | better | 3.7 - 4.0 → 2.1 - 2.5 | 15 - 19 → 13 - 14 | 0.1 | 24, 24, 24 | - |
+| `one_rad_large_4way` | 116.4 - 116.5 | 116.4 - 116.5 | +0.0 (0.1) | same bits | 0.0 → 0.0 | 15 - 16 → 15 - 16 | 0.0 | -, -, - | states_disagree |
 
-The two direct-slab rows let the evidence in, against 3.5, to show what it would do.
+**The stays, with the evidence let in against 3.5** (the direct slab and the two floors of one kind without the guard, as revision 2 had it):
 
-What it shows:
+| Row | Today | After | Mean change (noise) | Verdict | Under 20 °C, Kh | Starts | Position | First move, h |
+|---|---|---|---|---|---|---|---|---|
+| `measured_fire`, let in | 13334.7 - 13512.0 | 5444.5 - 5638.9 | -7834.8 (177.4) | better | 78.2 - 79.0 → 45.6 - 46.5 | 15 - 16 → 7 - 8 | 1.0 | 12, 12, 12 |
+| `large_fire`, let in | 80.2 - 80.3 | 80.3 - 80.6 | +0.2 (0.1) | **worse** | 0.0 → 0.0 | 15 → 15 | 0.1 | 42, 66, 54 |
+| `one_rad_large_fire`, let in | 99.9 - 100.0 | 99.9 - 100.0 | +0.0 (0.1) | same bits | 0.0 → 0.0 | 15 - 17 → 15 - 17 | 0.0 | -, -, - |
+| `large_heat_low_fire`, let in | 80.2 - 80.3 | 81.7 - 82.2 | +1.8 (0.1) | **worse** | 0.0 → 0.0 | 15 → 15 - 16 | 0.3 | 12, 12, 12 |
+| `large_4way_fire`, let in | 86.6 - 86.9 | 84.6 - 85.7 | -1.8 (0.4) | better | 0.1 → 0.0 | 18 → 16 - 17 | 0.1 | 36, 36, 36 |
+| `one_rad_fire`, let in | 88.0 - 88.1 | 91.0 - 91.4 | +3.2 (0.2) | **worse** | 0.0 → 0.0 | 27 - 28 → 25 - 27 | 0.9 | 12, 12, 12 |
+| `small_pump_fire`, let in | 11579.4 - 11645.9 | 9612.9 - 11607.2 | -988.3 (66.5) | better | 72.9 - 73.2 → 65.2 - 73.0 | 11 → 5 - 10 | 0.8 - 1.0 | 42, 66, 12 |
+| `rad_rad_weak`, forced | 136.8 - 138.4 | 145.9 - 148.0 | +9.2 (1.5) | **worse** | 0.0 → 0.0 | 12 - 13 → 7 - 12 | 0.9 | 6, 6, 6 |
+| `rad_rad_strong`, forced | 164.3 - 165.2 | 163.8 - 164.4 | -0.5 (0.8) | within noise | 0.0 → 0.0 | 8 - 9 → 9 - 10 | 0.2 | 18, 18, 18 |
+| `floor_floor_weak`, forced | 165.1 - 167.6 | 162.1 - 166.7 | -2.0 (2.5) | within noise | 0.0 → 0.0 | 8 - 11 → 6 - 9 | 1.0 | 6, 6, 6 |
+| `floor_floor_strong`, forced | 194.8 - 195.4 | 201.7 - 202.5 | +7.1 (0.5) | **worse** | 0.0 → 0.0 | 4 - 5 → 4 - 5 | 1.0 | 12, 12, 12 |
+| `measured_direct`, forced | 12853.4 - 13133.5 | 1102.4 - 1115.7 | -11883.3 (280.0) | better | 77.1 - 78.1 → 9.4 - 9.6 | 14 - 15 → 6 - 10 | 1.0 | 6, 6, 6 |
+| `large_direct`, forced | 167.2 - 171.4 | 118.4 - 122.4 | -48.4 (4.2) | better | 1.2 - 1.3 → 0.3 - 0.4 | 13 - 15 → 10 - 11 | 0.2 - 0.3 | 24, 24, 24 |
 
-- **With evidence no setup is worse.** Eight of the ten where Part 1 lets it in gain far more than the noise. One-zone floor and one-zone large radiators do not move.
-- **The first value at once** is worse for one-zone large radiators (+4.6, noise 0.6) and for large emitters on a direct slab (+45.2, noise 5.8). For large emitters with two zones it is better than today, but it costs 142.7 where evidence reaches 107.6, because the bill rises from 97 to 139.
-- **Evidence costs a little time.** In every measured house, and for the small pump, the first value at once ends better, most of all with the flow written (4607 against 7486). Evidence waits 6 to 12 hours, and later the plan starts from a colder house. That is the price of not knowing the house.
-- **The direct slab stays at today's value** although its number improves. In the measured house its hottest floor goes over the 23 °C maximum, 15.3 Kh against none today, and a limit broken is never bought with money. Its lower floor takes raw tank water, so a tank warmed for the upper floor probably overheats it. I did not trace which limit the solver applies there; Part 2 owes that before it lets the layout in.
-- The hot water's lowest temperature is the same in all runs. Starts fall or stay within the noise row's spread, except the measured house with the flow written: 7 against 5.
-- The measured houses still spend 31 to 126 Kh under the minimum. I did not split what is left by cause. One constant for radiators and the ceiling on the written flow are the likely ones; Parts 2 and 3 take up the first.
+- *Two floors of one kind*: two of four are worse at 15 minutes, as the review found; the other two are within the noise. All four stay.
+- *Direct slab*: the number improves, but the measured house's hottest floor goes over the maximum, 17.2 - 17.3 Kh against none. A broken limit is not bought with money.
+- **Wood is new here, and no earlier revision had seen it.** Three of seven let-in rows are worse, by 0.2 to 3.2: houses that are not cold today buy heat before a fire the plan does not know. Held at fixed positions `large_fire` goes 80.2, 80.7, 81.0, 82.0 at 0, 0.1, 0.2, 0.3, while `large` without a fire falls from 105.4 to 103.6. The probe gives the plan no fire forecast and the product has one, so the true harm may be smaller; until that is played, wood stays.
+
+**What the guard costs and saves** (without guard = revision 2's rule):
+
+| Row | Today | After | Mean change (noise) | Verdict | Under 20 °C, Kh | Starts | Position | First move, h |
+|---|---|---|---|---|---|---|---|---|
+| `measured`, forced | 17495.4 - 18034.8 | 3003.3 - 3115.7 | -14702.6 (539.4) | better | 91.3 - 93.0 → 31.2 - 31.9 | 13 - 15 → 3 - 5 | 1.0 | 6, 6, 6 |
+| `measured_flow_write`, forced | 224277.8 - 224279.6 | 26165.9 - 30628.2 | -196625.1 (1.8) | better | 303.9 → 117.8 - 128.5 | 4 - 5 → 6 - 8 | 1.0 | 6, 6, 6 |
+| `one_rad_mid_heat_low`, forced | 118.5 - 118.9 | 121.0 - 121.8 | +2.8 (0.4) | **worse** | 0.0 → 0.0 | 13 - 15 → 12 - 13 | 0.5 - 0.6 | 6, 6, 6 |
+| `large_stop`, forced | 3256.8 - 4273.2 | 215.5 - 220.6 | -3621.2 (1016.4) | better | 28.8 - 35.2 → 1.1 | 14 - 17 → 4 - 5 | 1.0 | 12, 12, 12 |
+| `floor_rad_strong_stop`, forced | 468.7 - 672.4 | 171.3 - 317.4 | -334.9 (203.6) | better | 5.0 - 7.3 → 0.8 - 3.0 | 9 - 11 → 11 - 13 | 0.5 | 12, 12, 12 |
+
+- **Cost in the measured house: 6 hours.** It moves at hour 12, not 6 (plans are made every 6 h here, so these are upper bounds), and over the 72 h it is under 20 °C for 48.1 - 49.3 Kh instead of 31.2 - 31.9; today it is 91.3 - 93.0. With the flow written: hour 12 to 18, not 6. With a 100 L tank: hour 18 to 66, because its pump seldom stands. A house whose heat pump never stands stays at today's value until it does.
+- **Saved**: middling radiators with the pump's heat read low, the review's point 5 (d), are 2.8 worse without the guard and today's bits with it.
+- **Where I differ from the review**: in this plant the two unreported-stop rows run without the guard come out *better*, not worse as in the review's plant. I did not find why the two plants differ. The guard keeps such a house at today's value either way: it gives up a gain here, and avoids the harm there. A house with weak emitters and such a stop also stays as cold as today (`measured_stop`); that is R12-OWNER-CIRCULATION-PLANNING's to cure.
+- **A stop by the clock** is no split between running and off, and the measured house moves before or between nights: better. The large house holds.
 
 ## 4. Part 2: every zone its own emitters
 
@@ -208,8 +290,10 @@ Searched by shape in all Python files, the card, the services and the forms: nam
 | `optimizer.py` `slab_temp_trajectory`; `coordinator.py:7675`; `payload.py:859`; `sensor.py:872-892`; `climate.py:230` | `slab_temperature` stays the lower floor's slab, or the upper's where only that exists. A second key only where there are two |
 | `presets.py:225-285` | Upper slab's mass and transfer from the upper floor's area; taken out of its air |
 | `coordinator.py:10748` battery view | Passes both caps |
-| `heat_energy.py` `slab_space_split`; `optimizer.py` `_house_ua_kw_per_c`, `hold_demand_kw`; `topology.py:1544` | None needed: hot water against heating, the whole house's loss, an entity-name list |
-| `accuracy.py`, `ledger.py`, `away.py`, `boost.py`, `early_cutoff.py`, `notifier.py`, `price_tiles.py`, `diagnosis.py`, `learner_progress.py`, `quick_setup.py` | Comments or text only |
+| `heat_energy.py` `slab_space_split`; `optimizer.py` `_house_ua_kw_per_c`, `hold_demand_kw` | None needed: hot water against heating, the whole house's loss |
+| `topology.py:1544` | A list of model states: the sensor advisor replays the model and compares them. Gets `upper_slab_temperature` |
+| `away.py`, `diagnosis.py` | Call `simulate_step` and copy the whole state. Nothing to change; a test with two slabs shows it |
+| `accuracy.py`, `ledger.py`, `boost.py`, `early_cutoff.py`, `notifier.py`, `price_tiles.py`, `learner_progress.py`, `quick_setup.py` | Comments or text only |
 | Solver gradient | None by hand: finite differences over the batch twin |
 
 **The emitter figure**
@@ -222,7 +306,7 @@ Searched by shape in all Python files, the card, the services and the forms: nam
 | `valve_store.py` `direct_limits` | No-valve houses only: today's number |
 | `sysid.py:241` `_held_equilibrium`, own copy of the formula | The owner |
 | `sysid.py:289` `_valve_regulates`; `coordinator.py:7570`, the valve write | Through `flow_target_for_indoor` (3.2) |
-| `flow_lift.py` `curve_supply_temp`; then `thermal_model.py` `curve_flow_temp`, `pump_arbiter.py:849` (a write), `coordinator.py:1002-1014` (the `flow_bias` learner) | Curve moves; bias shifts (3.4). Behind a valve the plan prices the tank, not this curve |
+| `flow_lift.py` `curve_supply_temp`; then `thermal_model.py` `curve_flow_temp`, `pump_arbiter.py:849` (a write), `coordinator.py:1002-1014` (the `flow_bias` learner) | The plan's curve moves; the arbiter's write and the bias learner keep the `today` end point (3.4). Behind a valve the plan prices the tank, not this curve |
 | `optimizer.py:1096`, `:1154-1160`, `:1195`, `:1341`: the reference thermostat | Moves with the plan, so the savings row compares like with like |
 | `valve_store.py:343`, `:701`: 15 K as the circuit's design spread under a second source | The circuit's own 34 or 14 K, by the same position as the conductance |
 | `process_plant.py:372`, the card's flows | Unchanged: that is the pump's water flow |
@@ -327,15 +411,32 @@ Such a house keeps today's value, or the one from its size.
 
 ## 7. Part 4: the valve law reads its sensor
 
-The outlet reading corrects the curve, now that the output is right (before that it makes the prediction worse). Only where the plan does not command the valve (`manual`, `smart_read`):
+The outlet reading corrects the curve, now that the output is right (before that it makes the prediction worse). Only where the plan does not command the valve (`manual`, `smart_read`).
 
-- Outlet at least 2 K under the tank: the valve regulates. Shift = outlet less the model's curve.
-- Else it is open, and the real curve is at or above the outlet. Shift = the larger of the last shift and outlet less curve.
-- The shift is added to the curve at every step of the plan, within -15 to +25 K and never above the tank's maximum. In memory only. Unread or older than 60 min: 0, the result without the sensor to the bit.
+**The dividing line, shared with R12-OWNER-CIRCULATION-PLANNING.** One outlet sample moves one learner at most:
 
-The sensor's field (`valve_outlet_temp_entity`) shows only with a wood furnace today; it must also show with a throttling valve. Its present readers (`external_heat.py`, `wood_fuel.py`, `flow_anchor.py`) must not change on a house without wood: the fixer proves it.
+| The rooms behind the valve | The sample belongs to | What moves |
+|---|---|---|
+| All read, all over the set point | the circulation group's drop | the drop; never the shift |
+| All read, all under it | this part | the shift; never the drop |
+| One over and one under, or exactly at it | nobody | neither |
+| Any of them unread, or older than its limit | nobody | neither |
 
-Part 3 brings that form change, since its zones can need the outlet itself.
+One pure function, `valve_sample_owner(outlet, tank, rooms, target)` in `valve_store.py`, returns `drop`, `shift` or None, and both learners ask it. `proto/line.py`, the measured house at the first value, a 4-way valve giving 4 K under the store:
+
+| Outdoor, store | Curve | Rooms over: shift, drop | Rooms under | Mixed, at it, or one unread | Revision 2, rooms not asked |
+|---|---|---|---|---|---|
+| 10 °C, 45 °C | 27.0 | 0, sample 4 K | shift +14.0 | neither | shift +14.0 |
+| 5 °C, 55 °C | 30.0 | 0, sample 4 K | shift +21.0 | neither | shift +21.0 |
+| -5 °C, 60 °C | 36.1 | 0, sample 4 K | shift +19.9 | neither | shift +19.9 |
+
+**A sample that is the shift's**: outlet at least 2 K under the tank means the valve regulates, shift = outlet less the model's curve. Else it is open, and the real curve is at or above the outlet: shift = the larger of the last shift and outlet less curve. The shift is added to the curve at every step of the plan, within -15 to +25 K and never above the tank's maximum. In memory only. Outlet unread or older than 60 min: 0, the result without the sensor to the bit.
+
+**A learned shift does not outlive its half of the line.** It applies to steps where the plan has the rooms under the set point. Above it the drop applies if learned, else today's law. So a shift learned in a cold morning cannot raise the planned draw at 21 °C and above.
+
+**4-way valves, all of them.** The rule asks for no layout, so it holds where the 4-way valve is stored as `two_tank_4way` and where it reads as `single_tank_valve` (no wood tank probe, or one zone). The layout only decides whether the *circulation* group learns the drop. A 3-way valve over its set point is closed: its sample goes to the drop side, which learns that nothing passes.
+
+**Tests**: for each layout, one and two zones, and each row of the first table: feed one sample, and exactly the named learner changes, the other to the bit. A room over the set point with 14 K between outlet and curve leaves the shift at 0. The form is already there from Part 1.
 
 ## 8. Combination matrix and tests
 
@@ -344,39 +445,49 @@ From `topology.py`, `config_flow.py`, `const.py`, `mixing_valve.py` and `presets
 | Setup | Part 1 | Test | Parts 2 and 3 |
 |---|---|---|---|
 | No valve: one zone, two zones, no store, buffer, wood into it | Same | T1, every golden without a valve | Part 2 moves only the three wrong combinations |
-| Valve, two zones, radiators / floor, both readings | Evidence; plan follows | T2: `rows.py` rows `measured`, `large_emitters`, `small_pump`, `measured_100L` | Own learner per zone |
-| Valve, two zones, floor / floor or radiators / radiators | One circuit, all heat; evidence for it | T1 | Own slab or air per floor |
-| Valve, two zones, floor / radiators | Evidence on the total; floors still exchanged as today | T1 | Cured |
-| Valve, one zone, floor, radiators, or unanswered | Series value by the stored answer | T1: `start.py` table; T2: rows `one_*` | Radiators heat the air; loop gone |
+| Valve, two zones, radiators / floor, both readings | Evidence; plan follows | T2: `rows.py` rows `measured*`, `large*`, `small_pump` | Own learner per zone |
+| Valve, two zones, floor / floor or radiators / radiators | **Same, reason `one_kind_two_floors`** | T1, T2: rows `floor_floor_*`, `rad_rad_*` | Own slab or air per floor |
+| Valve, two zones, floor / radiators | Evidence on the total; floors still exchanged as today | T2: rows `floor_rad_*` | Cured |
+| Valve, one zone, floor, radiators, or unanswered | Series value by the stored answer | T1: `start.py` table; T2: rows `one_*` |
+| **Circulation stops with the heat pump, or by the clock, and no entity says so** | The guard holds the house where it is, `states_disagree` or `one_state_seen` | T2: rows `*_stop`, `*_stop_cold`, `*_night` |
+| Pump's heat read 15 % high, 15 % low | The answer nearer today's value of two states, one of which holds no pump heat | T2: every row reads 15 % high; rows `*_heat_low` read 15 % low | Radiators heat the air; loop gone |
 | Direct slab, any mode | Same, reason `direct_slab`; written equals planned at any position | T1: 3.2's table with the position forced to 0, 0.5 and 1 | Re-tested with own slabs before it is let in |
 | Valve set by hand, or read only | Nothing written; plan only | T3 | Part 4 |
 | Valve written, room target | Written value is the plan's room target, no curve | T3 | Same |
 | Valve written, flow target, two zones | Curve and ceiling | T3; T2: rows `*_flow_write` | Exponent |
 | The same, one zone | Refused as today | T3 | Same |
-| 4-way valve, wood tank, return into its bottom | Balance over both tanks if both are read and no fire burns; else same | T1: a fire gives no fold | Same rule |
-| Wood folded into the pump's tank | Void while burning and for 2 h after | T1 | Same |
+| 4-way valve on one store, or stored as `single_tank_valve` | Evidence: the outlet is read, not assumed | T2: rows `*_4way` | Part 4's line, section 7 |
+| 4-way valve, own wood tank, return into its bottom | Same, reason `wood` | T1 | Let in when its row passes; Part 4's line |
+| Wood folded into the pump's tank | Same, reason `wood` | T1; T2: rows `*_fire`, let in, show why | Let in when their rows pass |
 | Combi store, all types | Same, reason `combi` | T1 | Part 3 learns outside draws |
 | Hot water in its own tank, or off | Heat to hot water is not counted | T2: row `measured_hot_water` | Same |
-| Second source on the flow | Void while it runs; spread per circuit | T1: source off gives the store law's bits | Same |
-| Heat curve, supply set-point, frequency, on/off switch | Through the plan only; fallback set-point by 3.4 | T3: one case each | Same |
+| Second source on the flow | Same, reason `second_source`; the 15 K spread stays | T1: today's bits | Let in when its row passes |
+| Heat curve, supply set-point, frequency, on/off switch | Through the plan only; fallback set-point unchanged (3.4) | T3: one case each | Same |
 | Cooling mode | Void; nothing written | T3 | Same |
-| Outlet, tank, meter, power, circulation entity: each present and absent | 3.1's needs; absent means same or pump-off hours only | T1: one case each, reason checked | Section 6's gates |
+| Outlet, tank, meter, power, circulation entity: each present and absent | 3.1's needs; absent means same, with its reason | T1: one case each, reason checked; form: 3.6's test | Section 6's gates |
 | Lower-floor thermometer or floor return absent | Works: the total needs neither | T1 | `total_only` |
-| A thermostat closes circuits, nobody says so | Looks like weak emitters: never past the first value | T1: position capped at 1 | Section 6 |
-| Valve with flow target and a fallback hold | No jump at a move | T3 | Same |
+| A thermostat closes circuits, nobody says so | Looks like weak emitters: never past the first value; under half the draw with the pump off is `states_disagree` | T1 | Section 6 |
+| Valve with flow target and a fallback hold | The fallback is today's to the bit | T3 | Same |
 | Update, restart, snapshot restored, settings changed | Position kept; new end points start at today | T3 | Seeded from Part 1 |
 | Zone groups: 1, 3 and 8 groups, mixed kinds, one pump or several, some calling (batch D) | Same until the learner takes the owner | Batch D's valve rows re-run | One strength per group, same module |
 | Several kinds in one zone, fan convectors | Not offered | None | Section 4 |
 
 **Null control**: evidence never fed gives byte-identical plans and writes in every row (T2 over the generality matrix's vectors, T3 for writes).
-**Before and after, every row**: `rows.py` becomes `dev/audit/harnesses/r12_emitter_rows.py`, extended to the rows it lacks. Each row is judged by section 3's one number, at the product's own step length, with hours under the minimum, overshoot, starts and hot water beside it. A row worse than its noise, or with hot water missed or the maximum broken where today keeps it, blocks the merge or stays at today's value by name.
+**Before and after, every row: two harnesses, one list of rows.**
 
-**Part 1's failing test, first**: (a) 3.2: written equals planned on the direct slab, position 1. (b) one-zone radiators: emitter and loop in series give the wanted output to 1e-9, and the too-weak loop gives its stated part. (c) 24 h of synthetic windows of the measured house: position 1; of the large-emitter house: under 0.3; the plan replayed on each house holds the minimum at least as well as before.
+1. **The null: `d12_no_worse/` at `fe7dcf0c`.** At each part's head, against its base: every one of its rows equal. It solves single plans on the product's own model, so evidence never moves there. A pass proves only that a house without evidence is untouched; it is not used for more. Run with the position forced to 1, it must also show the setups of 3.5 equal and at least one valve row different, or it was not looking.
+2. **The effect: the closed loop.** `rows.py` becomes `dev/audit/harnesses/r12_emitter_rows.py`: independent plant, 15-minute solves, three starts, evidence as the product computes it.
+3. **One list.** `proto/coverage.py` reads the D12 population from `enumerate.py d12-cells` and places every level: played by a named closed-loop row, `null` with its reason, `void`, or not read by Part 1. It exits with an error on a level nobody placed. Now: 236 of 236 (`proto/coverage.out`). A pair of levels falls under the first of the two that is `null`; else both rows play. The fixer keeps this table beside the harness, and a new level in the population fails it.
+4. **No evidence to play, and why**: no valve; direct slab; one kind on two floors; combi; wood; second source; no outlet, tank or pump heat. These are 3.5 and 3.1's reasons, and the harness prints them.
+5. **The verdict**: the one number of section 3 at the product's 15 minutes. Worse means the mean of three starts rises by more than today's own spread over them. A worse row, missed hot water, or a maximum broken where today keeps it, blocks the merge or joins 3.5 by name.
+6. **Before a stay of 3.5 is lifted**, its own closed-loop row must pass: a wood fire with the product's forecast of it, into the pump's tank and into its own; second source on the flow; combi with draws.
+
+**Part 1's failing test, first**: (a) 3.6: save the page, read the outlet back. (b) each stay of 3.5 gives today's bits with evidence for position 1. (c) 3.2: written equals planned on the direct slab, position forced to 1. (d) one-zone radiators: emitter and loop in series give the wanted output to 1e-9, and the too-weak loop gives its stated part. (e) synthetic windows of the measured house, both states: position 1; of the large-emitter house: under 0.3. (f) the same windows with nothing drawn while the pump is off: no move, `states_disagree`; with one state only: no move, `one_state_seen`; with the pump's heat 15 % low and 15 % high: positions no further from today than with it right.
 **Part 2's failing test**: four combinations, equal floors, valve and no valve, one day at constant heat: each floor's emitter heat equals its share to 1e-9; today it is 0 for the upper floor on floor / floor. Then section 4's equal-heat test. Then an emitter answer changed after setup: a share of 0 or 1 left from the old combination is read as r; the user's own number is kept.
 **Parts 2 and 3** change labels, the slab sensor and learner rows on the card. Previews in light and dark, desktop and mobile, for each setup, are due before approval.
-**Goldens**: in Part 1 none move, since no golden feeds evidence; one that moves is a defect. Part 2 moves houses without a valve in the three wrong combinations, claimed with direction. Parts 2 and 3 move `config_flow.json`.
-**The real house**: the local seat re-runs its windows at each part's head. Part 1's claim: position 1 within two days of readings, and a mean error at one hour under 0.3 K, from 1.7 K.
-**Mutation targets**, Part 1: the series term, the 4 times stop, the 0.85, the kind of one zone, position 0's exact bits, the 3 windows, the 3 in likelihood, the draw's three terms, each void rule, the 2 h wait, the ceiling's `max`, the sign of the bias shift, the direct-slab stay, the end-point check. Part 2: the share's re-reading, the upper slab's node, each row of section 4's table. Part 3: the slab term, the configured loss, each gate, the quarter rule. Part 4: the 2 K test and the `max` of the shift.
+**Goldens**: in Part 1 only `config_flow.json` moves, by the new field; no golden feeds evidence, so any other is a defect. Part 2 moves houses without a valve in the three wrong combinations, claimed with direction. Part 2 moves `config_flow.json` too.
+**The real house**: the local seat re-runs its windows at each part's head. Part 1's claim: position 1 within two days of readings in which the heat pump has both run and stood, and a mean error at one hour under 0.3 K, from 1.7 K.
+**Mutation targets**, Part 1: the series term, the 4 times stop, the 0.85, the kind of one zone, position 0's exact bits, the 2 windows of each state, the choice nearer today, the half and the double, each 3 in likelihood, the 2 h window that drew nothing, each stay of 3.5, the form row's condition, the draw's three terms, each void rule, the 2 h wait, the ceiling's `max`, the `today` end point of the fallback and its learner, the end-point check. Part 2: the share's re-reading, the upper slab's node, each row of section 4's table. Part 3: the slab term, the configured loss, each gate, the quarter rule. Part 4: each row of the dividing line, the 2 K test and the `max` of the shift.
 The new modules are classified for `tests/closure.py`. No budget raise is planned.
 
 ## 9. One value with the zone learner (batch D)
@@ -387,12 +498,19 @@ The new modules are classified for `tests/closure.py`. No budget raise is planne
 
 ## 10. Rejected
 
-- *The first value at once* (revision 1): worse in two of twelve setups; section 3's table.
+- *Evidence for two floors of one kind* (revision 2): worse in the review's runs and in two of four rows of section 3.
+- *Evidence without the guard* (revision 2): in the review's plant one circulation stop that nobody reports moved right houses to 0.6 and 0.7 and made them worse; here it made `one_rad_mid_heat_low` worse.
+- *Wood houses let in with their fire hours void*: section 3's table.
+- *One-hour windows with the pump off*: the 100 L house then never saw an off window in 72 h.
+- *Average the two states*: a wrong state then pulls a right one; the answer nearer today's value costs time, never comfort against today.
+- *A question in the form on the circulation pump*: users would not know, and a wrong answer looks like evidence.
+- *Shift `flow_bias` at each move* (revision 2): section 3.4.
+- *The first value at once* (revision 1): worse in two of twelve setups in revision 2's table (`f92d238c`).
 - *Hold the house at today's value where the two values are close*: the small-pump house then loses all of its gain.
 - *Never lower than today, or a fixed half step*: leaves the measured house cold; nothing in the settings tells the two houses apart.
 - *Start from Home Assistant's history*: the package reads it only for the debug replay, and the live evidence needs hours, not weeks.
 - *Parts 1 and 3 in one release*: possible, but Part 3 needs Part 2's circuits. The evidence is the small piece that makes Part 1 safe alone.
-- *Only pump-off windows*: one window in three cold days in the probe.
+- *Only pump-off windows*: too few in cold weather, and a standing pump looks like weak emitters.
 - *Only a larger number than 15 K, or another share*: still follows the pump; the total is 0.3 to 0.4 against 1.33.
 - *An upper slab kept in the floor's air mass*: its heat counts nothing at the end of the plan (section 4).
 - *Every two-floor house as zone groups*: the order is today's model first, and the group step has other bits.
@@ -405,13 +523,15 @@ Part 1 on main before batch D merges, then 2, 3, 4. Part 2 also on main if batch
 | Group | With Part 1 | Later |
 |---|---|---|
 | R12-NZONE-LEARNER, open part (`f988e0f2`) | **Yes, an edge.** `sysid.py`: its early return in `_held_equilibrium` sits beside my changed line, and `_held_groups` uses `valve_ua(p)` times share. `zone_learning.py` `replay_params` (section 9). Whichever lands second adapts both | Part 3: the quarter rule, `coordinator.py` |
-| R12-NZONE-CONFIG-FLOW (`f756df06`) | **None** | Part 2: `zone_answers.py`, `zone_flow.py`, `quick_setup.py`, `topology.py`, all texts: an edge there |
+| R12-NZONE-CONFIG-FLOW (`f756df06`) | **Yes, an edge now.** One row in `config_flow.py`, one label and help per language, `config_flow.json`: whichever lands second re-records that golden | Part 2: `zone_answers.py`, `zone_flow.py`, `quick_setup.py`, `topology.py`, all texts: an edge there |
 
 - Carry: R12-NZONE-LEARNER (item oec-1): the group sites take their output from the owner (`valve_store.py`, three uses of `valve_ua(p) * zones.emitter_share`; `zone_physics.py` `nzone_substeps`) and its valve rows are re-run. The roster assigns another group if this one no longer owns those files.
 - Carry: R12-NZONE-LEARNER (item oec-2): `emitter_open_part` in `replay_params`; the quarter rule on every ratio behind a valve. The configured exchange 0.5 against the measured 0.2 to 0.3 biases its ratios as well: this group gives the exchange no owner, the roster must.
-- Carry: R12-OWNER-CIRCULATION-PLANNING (item oec-4): `water_moves` per zone and step is its input. Confirmed in the code: `space_pump_should_run` can stop the circulation pump while the plan lets the store heat the rooms. Proposed first cure: keep the pump on while the model's own draw is over 0.05 kW. `simulate_trajectory_batch` has no such factor today.
+- Carry: R12-OWNER-CIRCULATION-PLANNING (item oec-4): `water_moves` per zone and step is its input. Confirmed in the code: `space_pump_should_run` can stop the circulation pump while the plan lets the store heat the rooms. Revision 2's proposal to keep the pump on while the model draws heat is **withdrawn**: that group measured it and refused it (its item ocp-1). Until its part lands, a stop through the pump's entity voids the window. Its Part 3 asks `valve_sample_owner` (section 7) for each outlet sample. `simulate_trajectory_batch` has no such factor today.
 - Carry: R12-NZONE-CONFIG-FLOW (item oec-5): its `emitter` answer keeps one kind; `zone_emitters` is the place for more.
 - Carry: R12-NZONE-CARD-DOCS (item oec-3): document the sizes, the sources and the reasons.
 
-**Not run**: any product test suite; the evidence inside the coordinator, at the cycle's own length (the probe reads every 5 min), with an outlet that is not the emitters' real flow, with a reading lost, or beyond 72 h; `rows.py` for wood, combi, second source, floor / floor, radiators / radiators, floor / radiators, zone groups and each actuator; the upper slab in the product's step; the exponent, mixed zones and fan convectors in the product's step; the learner probe of section 6 on Part 1's position; the architecture score. The matrix rows without a `rows.py` run are read from the code. The probes read nothing from a real installation, and the local seat's answers on its settings were not in the inbox at handoff. Sections 6 and 7 are unchanged from revision 1 apart from where the learner starts and which part shows the outlet field.
+- decision: owner. **Wood.** With a wood furnace set up, Part 1 changes nothing, by the rule that no setup may get worse. Cold wood houses would gain most (`measured_fire`: 79 to 46 Kh under the minimum), warm ones would pay up to 4 %. If the reported house has wood, its cure waits for the row with the fire forecast. Recommended: run that row first in the fixer's harness, and lift the stay in Part 1 itself if it passes.
 
+**Run here**: `proto/rows.py` (298 results; a run that never moved is booked for today as well), `form.py`, `coverage.py`, `line.py`; `start.py`, `slabs.py` and `combos.py` are unchanged since the review reproduced them.
+**Not run**: any product test suite; the evidence inside the coordinator, at the cycle's own length (the probe reads every 5 min), with a reading lost, or beyond 72 h; `d12_no_worse/` (there is no code to run it on); closed-loop rows for combi, second source, a wood tank of its own, zone groups, cooling, the direct slab with floor heating above, and each heat pump actuator: the first three are stays, the rest are read from the code; a fire with the product's forecast; Part 4's shift inside a plan; the upper slab, the exponent, mixed zones and fan convectors in the product's step; the learner probes of section 6 (`learn.py`, `zones.py`), unchanged from revision 2; the architecture score. The form probe uses the test suite's stand-in for Home Assistant. The probes read nothing from a real installation.

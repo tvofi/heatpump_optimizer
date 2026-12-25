@@ -1,48 +1,60 @@
-large_emitters             today    number    159.1 = bill   96.9 + comfort     62.2  against today     +0.0 (noise  4.3)        under 20 C    3.9 Kh  over 23 C  0.00 Kh  starts 11
-large_emitters             noise    number    163.4 = bill   96.9 + comfort     66.5  against today     +4.3 (noise  4.3)        under 20 C    4.3 Kh  over 23 C  0.00 Kh  starts 13
-large_emitters             first    number    142.7 = bill  139.3 + comfort      3.4  against today    -16.4 (noise  4.3)        under 20 C    0.0 Kh  over 23 C  0.00 Kh  starts  5
-large_emitters             evidence number    107.6 = bill   97.1 + comfort     10.5  against today    -51.5 (noise  4.3)        under 20 C    0.6 Kh  over 23 C  0.00 Kh  starts 13  position 0.2
-large_emitters_direct      today    number    121.2 = bill   91.9 + comfort     29.4  against today     +0.0 (noise  5.8)        under 20 C    1.9 Kh  over 23 C  0.00 Kh  starts 10
-large_emitters_direct      noise    number    127.1 = bill   92.0 + comfort     35.1  against today     +5.8 (noise  5.8)        under 20 C    2.2 Kh  over 23 C  0.00 Kh  starts 11
-large_emitters_direct      first    number    166.4 = bill  139.6 + comfort     26.8  against today    +45.2 (noise  5.8) WORSE  under 20 C    0.0 Kh  over 23 C  4.55 Kh  starts  6
-large_emitters_direct      evidence number    107.1 = bill   96.7 + comfort     10.3  against today    -14.2 (noise  5.8)        under 20 C    0.5 Kh  over 23 C  0.00 Kh  starts  9  position 0.3
-large_emitters_flow_write  today    number    539.5 = bill  106.6 + comfort    432.9  against today     +0.0 (noise 13.0)        under 20 C   21.8 Kh  over 23 C  0.00 Kh  starts 11
-large_emitters_flow_write  noise    number    526.4 = bill  107.6 + comfort    418.9  against today    -13.0 (noise 13.0)        under 20 C   21.4 Kh  over 23 C  0.00 Kh  starts 10
-large_emitters_flow_write  first    number    138.4 = bill  122.8 + comfort     15.6  against today   -401.1 (noise 13.0)        under 20 C    0.0 Kh  over 23 C  0.00 Kh  starts  6
-large_emitters_flow_write  evidence number    366.3 = bill  105.0 + comfort    261.3  against today   -173.2 (noise 13.0)        under 20 C   13.9 Kh  over 23 C  0.00 Kh  starts 11  position 0.2
-measured                   today    number   5422.2 = bill   89.8 + comfort   5332.4  against today     +0.0 (noise 27.2)        under 20 C  102.1 Kh  over 23 C  0.00 Kh  starts 13
-measured                   noise    number   5449.4 = bill   89.4 + comfort   5360.0  against today    +27.2 (noise 27.2)        under 20 C  102.5 Kh  over 23 C  0.00 Kh  starts 11
-measured                   first    number    797.8 = bill  109.9 + comfort    687.9  against today  -4624.4 (noise 27.2)        under 20 C   30.0 Kh  over 23 C  0.00 Kh  starts  7
-measured                   evidence number    965.5 = bill  115.3 + comfort    850.2  against today  -4456.7 (noise 27.2)        under 20 C   34.6 Kh  over 23 C  0.00 Kh  starts  5  position 1.0
-measured_100L              today    number   3802.6 = bill  113.3 + comfort   3689.3  against today     +0.0 (noise 46.3)        under 20 C   83.8 Kh  over 23 C  0.00 Kh  starts  5
-measured_100L              noise    number   3756.3 = bill  113.2 + comfort   3643.1  against today    -46.3 (noise 46.3)        under 20 C   83.2 Kh  over 23 C  0.00 Kh  starts  8
-measured_100L              first    number    957.5 = bill  137.5 + comfort    820.1  against today  -2845.1 (noise 46.3)        under 20 C   33.7 Kh  over 23 C  0.00 Kh  starts  1
-measured_100L              evidence number   1157.6 = bill  137.9 + comfort   1019.7  against today  -2645.0 (noise 46.3)        under 20 C   39.1 Kh  over 23 C  0.00 Kh  starts  1  position 1.0
-measured_direct            today    number   3732.7 = bill   97.4 + comfort   3635.3  against today     +0.0 (noise 279.9)        under 20 C   82.4 Kh  over 23 C  0.00 Kh  starts  6
-measured_direct            noise    number   3452.8 = bill   96.2 + comfort   3356.6  against today   -279.9 (noise 279.9)        under 20 C   78.6 Kh  over 23 C  0.00 Kh  starts 11
-measured_direct            first    number    325.6 = bill  120.4 + comfort    205.2  against today  -3407.1 (noise 279.9)        under 20 C    8.1 Kh  over 23 C 15.33 Kh  starts  3
-measured_direct            evidence number    351.8 = bill  134.1 + comfort    217.7  against today  -3381.0 (noise 279.9)        under 20 C    8.7 Kh  over 23 C 15.30 Kh  starts  5  position 1.0
-measured_flow_write        today    number  56687.2 = bill  111.7 + comfort  56575.4  against today     +0.0 (noise  6.3)        under 20 C  303.7 Kh  over 23 C  0.00 Kh  starts  5
-measured_flow_write        noise    number  56693.5 = bill  118.1 + comfort  56575.4  against today     +6.3 (noise  6.3)        under 20 C  303.7 Kh  over 23 C  0.00 Kh  starts  5
-measured_flow_write        first    number   4606.6 = bill  112.3 + comfort   4494.3  against today -52080.5 (noise  6.3)        under 20 C   92.5 Kh  over 23 C  0.00 Kh  starts  5
-measured_flow_write        evidence number   7486.4 = bill  114.0 + comfort   7372.4  against today -49200.7 (noise  6.3)        under 20 C  125.9 Kh  over 23 C  0.00 Kh  starts  7  position 1.0
-measured_hot_water         today    number   5254.3 = bill   98.1 + comfort   5156.2  against today     +0.0 (noise 73.5)        under 20 C  100.3 Kh  over 23 C  0.00 Kh  starts 10  hot water min 43.8
-measured_hot_water         noise    number   5327.8 = bill  100.1 + comfort   5227.6  against today    +73.5 (noise 73.5)        under 20 C  101.2 Kh  over 23 C  0.00 Kh  starts 14  hot water min 43.8
-measured_hot_water         first    number    778.4 = bill  126.6 + comfort    651.9  against today  -4475.9 (noise 73.5)        under 20 C   28.9 Kh  over 23 C  0.00 Kh  starts  3  hot water min 43.8
-measured_hot_water         evidence number    833.2 = bill  129.1 + comfort    704.1  against today  -4421.1 (noise 73.5)        under 20 C   30.6 Kh  over 23 C  0.00 Kh  starts  4  hot water min 43.8  position 1.0
-one_floor                  today    number     96.6 = bill   92.2 + comfort      4.4  against today     +0.0 (noise  0.6)        under 20 C    0.0 Kh  over 23 C  0.00 Kh  starts  9
-one_floor                  noise    number     96.0 = bill   92.2 + comfort      3.8  against today     -0.6 (noise  0.6)        under 20 C    0.0 Kh  over 23 C  0.00 Kh  starts  8
-one_floor                  first    number     95.9 = bill   92.2 + comfort      3.7  against today     -0.7 (noise  0.6)        under 20 C    0.0 Kh  over 23 C  0.00 Kh  starts  9
-one_floor                  evidence number     96.6 = bill   92.2 + comfort      4.4  against today     +0.0 (noise  0.6)        under 20 C    0.0 Kh  over 23 C  0.00 Kh  starts  9  position 0.0
-one_radiators              today    number    414.7 = bill  103.4 + comfort    311.3  against today     +0.0 (noise 14.1)        under 20 C   12.5 Kh  over 23 C  0.00 Kh  starts 12
-one_radiators              noise    number    400.6 = bill  103.7 + comfort    296.9  against today    -14.1 (noise 14.1)        under 20 C   11.7 Kh  over 23 C  0.00 Kh  starts 13
-one_radiators              first    number    113.4 = bill  103.1 + comfort     10.3  against today   -301.4 (noise 14.1)        under 20 C    0.4 Kh  over 23 C  0.00 Kh  starts 13
-one_radiators              evidence number    122.5 = bill  103.3 + comfort     19.2  against today   -292.2 (noise 14.1)        under 20 C    0.8 Kh  over 23 C  0.00 Kh  starts 12  position 0.9
-one_radiators_large        today    number    105.1 = bill  104.1 + comfort      0.9  against today     +0.0 (noise  0.6)        under 20 C    0.0 Kh  over 23 C  0.00 Kh  starts 10
-one_radiators_large        noise    number    105.6 = bill  104.8 + comfort      0.8  against today     +0.6 (noise  0.6)        under 20 C    0.0 Kh  over 23 C  0.00 Kh  starts 10
-one_radiators_large        first    number    109.7 = bill  109.3 + comfort      0.4  against today     +4.6 (noise  0.6) WORSE  under 20 C    0.0 Kh  over 23 C  0.00 Kh  starts 10
-one_radiators_large        evidence number    105.1 = bill  104.1 + comfort      0.9  against today     +0.0 (noise  0.6)        under 20 C    0.0 Kh  over 23 C  0.00 Kh  starts 10  position 0.0
-small_pump                 today    number   4040.7 = bill  145.3 + comfort   3895.4  against today     +0.0 (noise 148.0)        under 20 C   86.7 Kh  over 23 C  0.00 Kh  starts  4
-small_pump                 noise    number   3892.7 = bill  145.1 + comfort   3747.6  against today   -148.0 (noise 148.0)        under 20 C   84.9 Kh  over 23 C  0.00 Kh  starts  5
-small_pump                 first    number   1673.7 = bill  171.2 + comfort   1502.5  against today  -2367.0 (noise 148.0)        under 20 C   49.5 Kh  over 23 C  0.00 Kh  starts  1
-small_pump                 evidence number   2855.2 = bill  158.3 + comfort   2696.9  against today  -1185.4 (noise 148.0)        under 20 C   70.4 Kh  over 23 C  0.00 Kh  starts  2  position 0.8
+row | today | after | mean change | noise (today's spread) | verdict | under 20 C, Kh | over 23 C, Kh | starts | hot water | position | first move, h | windows off/on | reason
+measured | 17495.4 to 18034.8 | 5909.1 to 6140.4 | -11758.4 | 539.4 | better | 91.3 to 93.0 -> 48.1 to 49.3 | 0.0 -> 0.0 | 13 to 15 -> 4 to 7 | - | 1.0 | 12, 12, 12 | 8 to 19 / 52 to 61 | agreed
+measured FORCED | 17495.4 to 18034.8 | 3003.3 to 3115.7 | -14702.6 | 539.4 | better | 91.3 to 93.0 -> 31.2 to 31.9 | 0.0 -> 0.0 | 13 to 15 -> 3 to 5 | - | 1.0 | 6, 6, 6 | 66 / 0 | collecting
+measured_100L | 13658.3 to 13769.6 | 8138.6 to 13608.5 | -2917.1 | 111.2 | better | 80.3 to 80.6 -> 58.7 to 80.2 | 0.0 -> 0.0 | 10 to 12 -> 6 to 11 | - | 1.0 | 18, 36, 66 | 2 / 58 to 62 | agreed
+measured_hot_water | 17735.6 to 17963.1 | 5459.6 to 6188.3 | -12042.2 | 227.5 | better | 92.0 to 92.6 -> 45.6 to 49.5 | 0.0 -> 0.0 | 19 to 21 -> 4 to 5 | 44.4 -> 44.4 | 1.0 | 12, 12, 12 | 8 to 12 / 58 to 60 | agreed
+measured_flow_write | 224277.8 to 224279.6 | 41777.2 to 55001.1 | -173685.7 | 1.8 | better | 303.9 -> 151.0 to 171.1 | 0.0 -> 0.0 | 4 to 5 -> 4 to 6 | - | 1.0 | 12, 18, 18 | 14 to 15 / 50 to 51 | agreed
+measured_flow_write FORCED | 224277.8 to 224279.6 | 26165.9 to 30628.2 | -196625.1 | 1.8 | better | 303.9 -> 117.8 to 128.5 | 0.0 -> 0.0 | 4 to 5 -> 6 to 8 | - | 1.0 | 6, 6, 6 | 65 to 66 / 0 | collecting
+measured_heat_low | 17495.4 to 18034.8 | 5909.1 to 6140.4 | -11758.4 | 539.4 | better | 91.3 to 93.0 -> 48.1 to 49.3 | 0.0 -> 0.0 | 13 to 15 -> 4 to 7 | - | 1.0 | 12, 12, 12 | 8 to 19 / 52 to 61 | agreed
+measured_cold | 31026.2 to 31380.3 | 11585.5 to 11969.4 | -19419.7 | 354.1 | better | 126.7 to 127.6 -> 72.5 to 73.8 | 0.0 -> 0.0 | 14 -> 4 | - | 1.0 | 12, 12, 12 | 6 to 7 / 60 | agreed
+large | 105.1 to 105.4 | 104.8 to 105.0 | -0.4 | 0.2 | better | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 to 14 -> 13 | - | 0.1 | 36, 36, 36 | 28 to 30 / 37 | agreed, states_disagree
+large_flow_write | 1366.7 to 1388.3 | 669.1 to 689.1 | -698.1 | 21.6 | better | 16.9 to 17.1 -> 9.1 to 9.4 | 0.0 -> 0.0 | 12 to 15 -> 14 to 15 | - | 0.1 | 36, 36, 36 | 28 / 40 | agreed
+large_heat_low | 105.1 to 105.4 | 103.7 to 104.0 | -1.4 | 0.2 | better | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 to 14 -> 11 to 12 | - | 0.3 | 12, 12, 12 | 30 to 32 / 38 to 40 | states_disagree
+large_cold | 343.9 to 351.6 | 343.9 to 351.6 | +0.0 | 7.7 | same bits | 2.9 to 3.0 -> 2.9 to 3.0 | 0.0 -> 0.0 | 8 to 10 -> 8 to 10 | - | 0.0 | -, -, - | 4 to 7 / 56 to 59 | agreed
+small_pump | 14249.8 to 14347.0 | 10365.9 to 14214.0 | -1876.8 | 97.2 | better | 82.1 to 82.5 -> 68.2 to 81.9 | 0.0 -> 0.0 | 6 to 7 -> 2 to 6 | - | 0.8 to 1.0 | 42, 66, 12 | 2 / 63 to 65 | agreed
+one_floor | 90.4 to 90.8 | 89.4 to 89.6 | -1.2 | 0.4 | better | 0.0 -> 0.0 | 0.0 -> 0.0 | 14 to 17 -> 15 to 16 | - | 1.0 | 12, 12, 12 | 40 / 34 to 35 | agreed
+one_rad | 117.0 to 117.6 | 113.9 to 114.0 | -3.2 | 0.7 | better | 0.0 -> 0.0 | 0.0 -> 0.0 | 20 to 23 -> 19 to 27 | - | 0.9 | 12, 12, 12 | 40 to 41 / 25 to 30 | agreed, states_disagree
+one_rad_mid | 118.5 to 118.9 | 118.5 to 118.9 | +0.0 | 0.4 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 to 15 -> 13 to 15 | - | 0.0 | -, -, - | 36 / 34 to 36 | states_disagree
+one_rad_mid_heat_low | 118.5 to 118.9 | 118.5 to 118.9 | +0.0 | 0.4 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 to 15 -> 13 to 15 | - | 0.0 | -, -, - | 36 / 34 to 36 | states_disagree
+one_rad_mid_heat_low FORCED | 118.5 to 118.9 | 121.0 to 121.8 | +2.8 | 0.4 | WORSE | 0.0 -> 0.0 | 0.0 -> 0.0 | 13 to 15 -> 12 to 13 | - | 0.5 to 0.6 | 6, 6, 6 | 66 / 0 | collecting
+one_rad_large | 115.5 | 115.5 | +0.0 | 0.1 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 15 to 17 -> 15 to 17 | - | 0.0 | -, -, - | 37 to 39 / 32 to 33 | states_disagree
+one_rad_large_heat_low | 115.5 | 115.5 | +0.0 | 0.1 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 15 to 17 -> 15 to 17 | - | 0.0 | -, -, - | 37 to 39 / 32 to 33 | states_disagree
+floor_rad_strong | 103.8 to 104.1 | 103.8 to 104.1 | +0.0 | 0.2 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 8 to 9 -> 8 to 9 | - | 0.0 | -, -, - | 30 to 32 / 43 to 44 | agreed
+floor_rad_weak | 909.3 to 992.0 | 909.3 to 992.0 | +0.0 | 82.7 | same bits | 12.5 to 13.5 -> 12.5 to 13.5 | 0.0 -> 0.0 | 7 to 9 -> 7 to 9 | - | 0.0 | -, -, - | 16 to 25 / 47 to 54 | states_disagree
+floor_rad_strong_heat_low | 103.8 to 104.1 | 103.1 to 103.3 | -0.8 | 0.2 | better | 0.0 -> 0.0 | 0.0 -> 0.0 | 8 to 9 -> 11 | - | 0.1 | 42, 42, 42 | 33 to 34 / 40 to 41 | states_disagree
+measured_stop | 55953.2 to 66304.5 | 55953.2 to 66304.5 | +0.0 | 10351.3 | same bits | 172.4 to 185.2 -> 172.4 to 185.2 | 0.0 -> 0.0 | 11 to 15 -> 11 to 15 | - | 0.0 | -, -, - | 5 to 7 / 34 to 36 | states_disagree
+large_stop | 3256.8 to 4273.2 | 3256.8 to 4273.2 | +0.0 | 1016.4 | same bits | 28.8 to 35.2 -> 28.8 to 35.2 | 0.0 -> 0.0 | 14 to 17 -> 14 to 17 | - | 0.0 | -, -, - | 5 to 6 / 37 to 38 | states_disagree
+large_stop FORCED | 3256.8 to 4273.2 | 215.5 to 220.6 | -3621.2 | 1016.4 | better | 28.8 to 35.2 -> 1.1 | 0.0 -> 0.0 | 14 to 17 -> 4 to 5 | - | 1.0 | 12, 12, 12 | 64 to 65 / 0 | collecting
+floor_rad_strong_stop | 468.7 to 672.4 | 468.7 to 672.4 | +0.0 | 203.6 | same bits | 5.0 to 7.3 -> 5.0 to 7.3 | 0.0 -> 0.0 | 9 to 11 -> 9 to 11 | - | 0.0 | -, -, - | 3 to 5 / 44 to 45 | states_disagree
+floor_rad_strong_stop FORCED | 468.7 to 672.4 | 171.3 to 317.4 | -334.9 | 203.6 | better | 5.0 to 7.3 -> 0.8 to 3.0 | 0.0 -> 0.0 | 9 to 11 -> 11 to 13 | - | 0.5 | 12, 12, 12 | 57 / 0 | collecting
+floor_rad_strong_stop_cold | 185.2 to 188.6 | 185.2 to 188.6 | +0.0 | 3.4 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 9 to 12 -> 9 to 12 | - | 0.0 | -, -, - | 0 / 54 to 57 | one_state_seen
+floor_rad_weak_stop | 5631.5 to 12231.3 | 5631.5 to 12231.3 | +0.0 | 6599.8 | same bits | 46.3 to 73.7 -> 46.3 to 73.7 | 0.0 -> 0.0 | 5 to 8 -> 5 to 8 | - | 0.0 | -, -, - | 1 to 4 / 48 to 59 | one_state_seen, states_disagree
+one_floor_stop | 8641.5 to 12172.5 | 8641.5 to 12172.5 | +0.0 | 3531.0 | same bits | 41.1 to 50.1 -> 41.1 to 50.1 | 0.0 -> 0.0 | 14 to 15 -> 14 to 15 | - | 0.0 | -, -, - | 5 to 6 / 34 to 38 | states_disagree
+one_rad_stop | 13272.9 to 14037.9 | 13272.9 to 14037.9 | +0.0 | 765.0 | same bits | 54.3 to 55.5 -> 54.3 to 55.5 | 0.0 -> 0.0 | 10 to 11 -> 10 to 11 | - | 0.0 | -, -, - | 3 / 41 to 46 | states_disagree
+one_rad_large_stop | 619.7 to 698.9 | 619.7 to 698.9 | +0.0 | 79.2 | same bits | 4.8 to 5.4 -> 4.8 to 5.4 | 0.0 -> 0.0 | 9 to 14 -> 9 to 14 | - | 0.0 | -, -, - | 0 / 45 to 48 | one_state_seen
+measured_night | 54378.1 to 56158.8 | 45413.5 to 49038.7 | -8328.5 | 1780.7 | better | 168.4 to 170.9 -> 154.2 to 160.4 | 0.0 -> 0.0 | 14 to 17 -> 4 to 5 | - | 1.0 | 18, 12, 12 | 7 to 9 / 47 to 49 | states_disagree
+large_night | 11491.8 to 11991.4 | 11491.8 to 11991.4 | +0.0 | 499.6 | same bits | 55.6 to 57.2 -> 55.6 to 57.2 | 0.0 -> 0.0 | 13 to 15 -> 13 to 15 | - | 0.0 | -, -, - | 15 to 21 / 38 to 44 | states_disagree
+measured_4way | 22831.5 to 23916.0 | 8675.6 to 9555.8 | -14228.7 | 1084.5 | better | 106.3 to 109.2 -> 61.2 to 65.0 | 0.0 -> 0.0 | 17 to 18 -> 5 | - | 1.0 | 12, 12, 12 | 8 to 13 / 56 to 60 | agreed
+large_4way | 321.5 to 343.7 | 222.2 to 247.4 | -99.5 | 22.2 | better | 3.7 to 4.0 -> 2.1 to 2.5 | 0.0 -> 0.0 | 15 to 19 -> 13 to 14 | - | 0.1 | 24, 24, 24 | 27 to 30 / 37 to 39 | states_disagree
+one_rad_large_4way | 116.4 to 116.5 | 116.4 to 116.5 | +0.0 | 0.1 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 15 to 16 -> 15 to 16 | - | 0.0 | -, -, - | 35 to 36 / 35 to 36 | states_disagree
+measured_fire LET IN | 13334.7 to 13512.0 | 5444.5 to 5638.9 | -7834.8 | 177.4 | better | 78.2 to 79.0 -> 45.6 to 46.5 | 0.0 -> 0.0 | 15 to 16 -> 7 to 8 | - | 1.0 | 12, 12, 12 | 12 to 14 / 38 to 39 | agreed
+large_fire LET IN | 80.2 to 80.3 | 80.3 to 80.6 | +0.2 | 0.1 | WORSE | 0.0 -> 0.0 | 0.0 -> 0.0 | 15 -> 15 | - | 0.1 | 42, 66, 54 | 20 / 25 | agreed
+one_rad_large_fire LET IN | 99.9 to 100.0 | 99.9 to 100.0 | +0.0 | 0.1 | same bits | 0.0 -> 0.0 | 0.0 -> 0.0 | 15 to 17 -> 15 to 17 | - | 0.0 | -, -, - | 23 / 26 to 28 | states_disagree
+large_heat_low_fire LET IN | 80.2 to 80.3 | 81.7 to 82.2 | +1.8 | 0.1 | WORSE | 0.0 -> 0.0 | 0.0 -> 0.0 | 15 -> 15 to 16 | - | 0.3 | 12, 12, 12 | 19 to 21 / 25 to 27 | agreed
+large_4way_fire LET IN | 86.6 to 86.9 | 84.6 to 85.7 | -1.8 | 0.4 | better | 0.1 -> 0.0 | 0.0 -> 0.0 | 18 -> 16 to 17 | - | 0.1 | 36, 36, 36 | 21 to 22 / 24 to 25 | states_disagree
+one_rad_fire LET IN | 88.0 to 88.1 | 91.0 to 91.4 | +3.2 | 0.2 | WORSE | 0.0 -> 0.0 | 0.0 -> 0.0 | 27 to 28 -> 25 to 27 | - | 0.9 | 12, 12, 12 | 28 to 29 / 18 to 21 | agreed
+small_pump_fire LET IN | 11579.4 to 11645.9 | 9612.9 to 11607.2 | -988.3 | 66.5 | better | 72.9 to 73.2 -> 65.2 to 73.0 | 0.0 -> 0.0 | 11 -> 5 to 10 | - | 0.8 to 1.0 | 42, 66, 12 | 2 / 45 to 46 | agreed
+rad_rad_weak FORCED | 136.8 to 138.4 | 145.9 to 148.0 | +9.2 | 1.5 | WORSE | 0.0 -> 0.0 | 0.0 -> 0.0 | 12 to 13 -> 7 to 12 | - | 0.9 | 6, 6, 6 | 66 / 0 | collecting
+rad_rad_strong FORCED | 164.3 to 165.2 | 163.8 to 164.4 | -0.5 | 0.8 | within noise | 0.0 -> 0.0 | 0.0 -> 0.0 | 8 to 9 -> 9 to 10 | - | 0.2 | 18, 18, 18 | 66 / 0 | collecting
+floor_floor_weak FORCED | 165.1 to 167.6 | 162.1 to 166.7 | -2.0 | 2.5 | within noise | 0.0 -> 0.0 | 0.0 -> 0.0 | 8 to 11 -> 6 to 9 | - | 1.0 | 6, 6, 6 | 66 / 0 | collecting
+floor_floor_strong FORCED | 194.8 to 195.4 | 201.7 to 202.5 | +7.1 | 0.5 | WORSE | 0.0 -> 0.0 | 0.0 -> 0.0 | 4 to 5 -> 4 to 5 | - | 1.0 | 12, 12, 12 | 66 / 0 | collecting
+measured_direct FORCED | 12853.4 to 13133.5 | 1102.4 to 1115.7 | -11883.3 | 280.0 | better | 77.1 to 78.1 -> 9.4 to 9.6 | 0.0 -> 17.2 to 17.3 | 14 to 15 -> 6 to 10 | - | 1.0 | 6, 6, 6 | 66 / 0 | collecting
+large_direct FORCED | 167.2 to 171.4 | 118.4 to 122.4 | -48.4 | 4.2 | better | 1.2 to 1.3 -> 0.3 to 0.4 | 0.0 -> 0.0 | 13 to 15 -> 10 to 11 | - | 0.2 to 0.3 | 24, 24, 24 | 65 to 66 / 0 | collecting
+large fixed=0.1 | 105.36 -> 104.35
+large fixed=0.2 | 105.36 -> 103.6
+large fixed=0.3 | 105.36 -> 103.59
+large_fire fixed=0.1 | 80.23 -> 80.66
+large_fire fixed=0.2 | 80.23 -> 81.02
+large_fire fixed=0.3 | 80.23 -> 81.96
+large_fire fixed=0.5 | 80.23 -> 87.66
+rows judged with the design's guard and stays: 33, worse: 0
