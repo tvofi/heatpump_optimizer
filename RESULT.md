@@ -4,7 +4,7 @@ VERDICT: INCOMPLETE
 
 head=c93f434dcd28eb1648255c480ecb4f4058f163a7
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
-ran=97 planned=147
+ran=98 planned=147
 
 ## Commands (name rc seconds)
 class_ratchet rc=0 seconds=66
@@ -104,7 +104,7 @@ st089-Show-the-review-carry-deciding-its-own-f rc=0 seconds=4
 st090-Show-the-roster-editor-refusing-its-own rc=0 seconds=24
 st091-Show-the-roster-ops-mutation-harness-pin rc=0 seconds=4
 st092-Show-the-stamp-round-close-mutation-harn rc=0 seconds=0
-st093-Show-the-ledger-mutation-harness-pinning NOT RUN
+st093-Show-the-ledger-mutation-harness-pinning rc=0 seconds=2
 st094-Show-the-mandate-guard-mutation-harness NOT RUN
 st095-Show-the-roster-library-refusing-its-own NOT RUN
 st096-Show-the-roster-sync-reconciler-refusing NOT RUN
