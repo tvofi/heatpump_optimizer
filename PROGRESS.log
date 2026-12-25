@@ -2,3 +2,4 @@
 1798174616 CKPT checked out harness 816024124; launching cycle N=4/6 detached snapshot e3c2bd96ae93
 1798174633 CKPT harness checkout delegated to scout; waiting for it snapshot ac48b65ad9a9
 1798174706 CKPT cycle parts 4/6 and 5/6 started detached, logs in ~/cycle-4.log ~/cycle-5.log snapshot 7c0d1712cc8b
+1798174719 CKPT waiting on cycle parts (heartbeat) snapshot 2e1d33dbda21
