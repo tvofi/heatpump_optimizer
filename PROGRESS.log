@@ -32,3 +32,4 @@
 1798193374 CKPT job 2 closures: derive started detached snapshot adc7b952fbf7
 1798193466 HB alive
 1798193644 CKPT job 2 derive running: recording in progress snapshot a6cd6057dac0
+1798193884 CKPT job 2 derive running: 4 recordings in progress under strace snapshot dc6690c29954
