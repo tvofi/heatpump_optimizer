@@ -41,3 +41,18 @@
 01:29:32 unchanged tests/block_duty.py: rc=0 failed=0 44s traced
 01:30:02 unchanged tests/guard_pins.py: rc=0 failed=0 30s traced
 01:30:15 unchanged tests/features_surface.py: rc=0 failed=0 196s traced
+01:30:33 unchanged tests/validate.py: rc=0 failed=0 107s traced
+01:30:35 unchanged tests/features_dhw.py: rc=0 failed=0 20s traced
+01:30:43 unchanged tests/assistant.py: rc=0 failed=0 9s traced
+01:30:43 unchanged tests/deployment_shape.py: rc=0 failed=0 7s traced
+01:30:48 unchanged tests/debug_collect.py: rc=0 failed=0 5s traced
+01:30:50 unchanged tests/plan_view.py: rc=0 failed=0 7s traced
+01:30:50 unchanged tests/manual_plan.py: rc=0 failed=0 48s traced
+01:30:51 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
+01:30:51 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
+01:30:51 unchanged tests/features_cycle.py: rc=0 failed=0 3s traced
+01:30:53 unchanged tests/wood_advisor.py: rc=0 failed=0 2s traced
+01:31:47 unchanged tests/typing_ruler.py: rc=0 failed=0 56s traced
+01:32:56 unchanged tests/features_actuation.py: rc=0 failed=0 206s traced
+01:33:57 harmless comment under tests/guard_pins.py: LIVES 31s
+01:33:57 KILLED custom_components/heatpump_optimizer/thermal_model.py:421 GUARD_OFF by tests/guard_pins.py (30s): a wood-coil install captions the hot-water tank

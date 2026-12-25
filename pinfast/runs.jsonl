@@ -1,0 +1,7 @@
+{"site": "custom_components/heatpump_optimizer/optimizer.py:6535 CLAMP_DROP", "driver": "tests/plan_view.py", "seconds": 6.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:6535 CLAMP_DROP", "driver": "tests/plan_view.py", "seconds": 6.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/thermal_model.py:658 GUARD_OFF", "driver": "tests/guard_pins.py", "seconds": 29.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:6535 CLAMP_DROP", "driver": "tests/guard_pins.py", "seconds": 28.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:6535 CLAMP_DROP", "driver": "tests/guard_pins.py", "seconds": 28.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/thermal_model.py:658 GUARD_OFF", "driver": "tests/plan_view.py", "seconds": 6.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/thermal_model.py:421 GUARD_OFF", "driver": "tests/guard_pins.py", "seconds": 29.8, "verdict": "killed", "detail": "a wood-coil install captions the hot-water tank", "rc": 1, "failed": 1, "ended_early": false}
