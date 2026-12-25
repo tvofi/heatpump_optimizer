@@ -3,3 +3,4 @@
 1798226402 CKPT setup: fetching history and probe refs snapshot 18946622d054
 1798226530 HB waits for done-setup
 1798226806 CKPT setup done; running d2_late/late.sh rows detached snapshot 67f4ebac4f39
+1798226812 HB waits for done-late
