@@ -224,6 +224,11 @@
     "old": "    if held is None or first is None or not config.enabled:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=2."
   },
+  "custom_components/heatpump_optimizer/scenario_offer.py:async_backfill_entry GUARD_OFF 189e441c": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if not ctx.cfg.scenario_savings_enabled:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/scenario_savings.py:_apply_backfilled_totals CMP_BOUND ea485592": {
     "killed_by": "tests/features_cycle.py",
     "old": "    c_coeff = (c_pre / cov_hours / w_mean) * scale_t if c_pre > 0 else 0.0",
@@ -358,5 +363,10 @@
     "killed_by": "tests/features_cycle.py",
     "old": "    if modelled is None:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=3."
+  },
+  "custom_components/heatpump_optimizer/zone_physics.py:nzone_substeps CLAMP_DROP 4d83a5ba": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    worst = max(tanks, float((ua * zones.emitter_share / zones.c_node).max()))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`worst = (tanks)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
   }
 }

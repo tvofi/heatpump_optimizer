@@ -140,3 +140,10 @@
 02:22:47 crash only custom_components/heatpump_optimizer/config_flow.py:785 GUARD_OFF under tests/config_flow_steps.py: TypeError: unsupported operand type(s) for /: 'float' and 'NoneType'
 02:22:53 harmless comment under tests/assistant.py: LIVES 3s
 02:22:53 crash only custom_components/heatpump_optimizer/config_flow.py:785 GUARD_OFF under tests/assistant.py: TypeError: unsupported operand type(s) for /: 'float' and 'NoneType'
+02:24:26 harmless comment under tests/features_surface.py: LIVES 66s
+02:24:26 crash only custom_components/heatpump_optimizer/config_flow.py:785 GUARD_OFF under tests/features_surface.py: TypeError: unsupported operand type(s) for /: 'float' and 'NoneType'
+02:24:26 KILLED custom_components/heatpump_optimizer/scenario_offer.py:621 GUARD_OFF by tests/features_surface.py (66s): a backfill on a disabled install writes, saves and refreshes nothing
+02:24:26 crash only custom_components/heatpump_optimizer/valve_store.py:1270 RETURN_DEL under tests/features_surface.py: TypeError: cannot accumulate on a scalar
+02:24:26 crash only custom_components/heatpump_optimizer/zone_groups.py:463 CLAMP_DROP under tests/features_surface.py: IndexError AT THE MUTATED LINE, to be read: IndexError: index 1 is out of bounds for axis 2 with size 1
+02:24:32 KILLED custom_components/heatpump_optimizer/zone_physics.py:134 CLAMP_DROP by tests/features_surface.py (67s): a 50 Wh/K room behind 0.5 kW/K climbs to its 45 °C flow and never past it; taken in one sub-step it passes 60 °C
+02:24:35 crash only custom_components/heatpump_optimizer/zone_physics.py:216 GUARD_OFF under tests/features_surface.py: TypeError: cannot unpack non-iterable NoneType object
