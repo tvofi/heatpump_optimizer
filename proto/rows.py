@@ -19,6 +19,7 @@ RANGE = os.environ.get("NO_RANGE") is None  # unset: a floor that is not cold it
 SLABS = os.environ.get("ONE_SLAB") is None  # unset: the modelled slab has a warmest and a coldest value while one floor is unknown
 TRIAL = float(os.environ.get("TRIAL", "0"))  # h; 0: no trial. A circuit's first step goes to 0.5 at most and is kept only if its own floor answers (Evidence.answer): warmer by ANSWER K, by heat that came out of the store
 ANSWER = float(os.environ.get("ANSWER", "0.5"))  # K, one step of the thermometer
+OPEN = float(os.environ.get("OPEN", "0.5"))  # a position rises only where the outlet follows the tank by this much: K per K, hour to hour over the last day with a cold floor. A valve that throttles lets no more through however warm the store is. 0: without that rule
 PAIRS = os.environ.get("ONE_POSITION") is None  # unset: each circuit of two floors has a position of its own; set: one for both
 RULE = os.environ.get("NO_COLD_RULE") is None  # unset: a window counts only while a room behind the valve is cold (design.md 3.1)
 # ua: true emitters upstairs and down, kW/K (radiators at 30 K, output as excess^1.3). kinds: upstairs, downstairs; a floor has its own slab
@@ -79,6 +80,10 @@ ROWS = {
  # a floor kept cool on purpose, under the house's own minimum: cold, and shut all the same
  "large_trv17_21_all": {**L, "trv": (17., 21.), "all": True}, "large_trv21_17_all": {**L, "trv": (21., 17.), "all": True}, "measured_trv21_17_all": {**M, "trv": (21., 17.), "all": True},
  "one_rad_mid_trv17": one(.30, "rad", trv=17., **BIG), "one_floor_trv17_all": one(.45, "floor", trv=17., all=True),
+ # cool floors behind a valve curve set 8 K too hot, so that the valve stands open and the thermostats do the work
+ "large_trv17_21_hot_valve": {**L, "trv": (17., 21.), "all": True, "curve": 8.}, "large_trv21_19_hot_valve": {**L, "trv": (21., 19.), "all": True, "curve": 8.}, "large_trv17_21_hot_valve_said": {**L, "trv": (17., 21.), "all": True, "curve": 8., "cool": (1, 0)},
+ "large_trv17_21_flow_write": {**L, "trv": (17., 21.), "all": True, "mode": "smart_write"}, "large_trv17_21_flow_write_said": {**L, "trv": (17., 21.), "all": True, "mode": "smart_write", "cool": (1, 0)}, "large_trv17_21_4way": {**L, "trv": (17., 21.), "all": True, "drop": 4.}, "measured_night_trv21_all": {**M, "stop": "night", "trv": 21., "all": True},
+ "measured_hot_valve": {**M, "curve": 8.}, "measured_trv21_hot_valve": {**M, "trv": 21., "all": True, "curve": 8.}, "large_hot_valve": {**L, "curve": 8.}, "large_trv21_hot_valve": {**L, "trv": 21., "all": True, "curve": 8.},
  # what else warms a floor: 8 K milder weather, 1 kW of sun on each floor, a stove of 2 kW upstairs in the evening; a shut thermostat, then the weak emitters
  "large_trv17_21_mild_sun": {**L, "trv": (17., 21.), "all": True, "mild": 8., "sun": 1.}, "large_trv17_21_sun": {**L, "trv": (17., 21.), "all": True, "sun": 1.}, "large_trv17_21_stove": {**L, "trv": (17., 21.), "all": True, "stove": 2.}, "large_trv17_21_colder": {**L, "trv": (17., 21.), "all": True, "mild": -6.},
  "weak_above_strong_below_trv21_19_mild_sun": {**M, "ua": (.09, .60), "trv": (21., 19.), "all": True, "mild": 8., "sun": 1.}, "measured_mild_sun": {**M, "mild": 8., "sun": 1.}, "measured_colder": {**M, "mild": -6.},
@@ -115,7 +120,7 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
             # a pair of positions, one per circuit, the pairs nearest today first; one zone, or without the guard: the same for both
             s.pos = sorted(((a, b) for a in s.GRID for b in s.GRID), key=lambda q: (round(q[0] + q[1], 1), max(q))) if s.two and guard and PAIRS else [(g, g) for g in s.GRID]
             s.ua = np.array([[a ** (1 - g) * b ** g if a > 0 else 0. for a, b, g in zip(t, f, q)] for q in s.pos]); N = len(s.pos)
-            s.ll = np.zeros((2, N)); s.n = [0, 0]; s.i = 0; s.w = None; s.sum = np.zeros((2, 2, N + 1)); s.why = "collecting"; s.moved = None; s.hist = []; s.state = ["", ""]; s.trial = None; s.cool = (0, 0); s.drawn = 2.5
+            s.ll = np.zeros((2, N)); s.n = [0, 0]; s.i = 0; s.w = None; s.sum = np.zeros((2, 2, N + 1)); s.why = "collecting"; s.moved = None; s.hist = []; s.state = ["", ""]; s.trial = None; s.cool = (0, 0); s.lim = []; s.share = 0.; s.written = False; s.drawn = 2.5
         def read(s, h, heat, tank, mix, up, slab_room, blind=False, outdoor=0.):
             """Every 5 min: hour, the pump's heat (kW), tank, outlet, the two zones' thermometers (0.5 K steps). blind: the lower floor has none, its reading is the upper's."""
             p = s.p; on = int(heat > 0); rooms = (up, slab_room)
@@ -127,6 +132,7 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
             if s.guard and RULE and ((not known.any() if RANGE else min(rooms) > s.cold) if s.two else slab_room > s.cold or s.cool[1]):  # no room behind the valve is cold: a closing thermostat explains a small draw as well as weak emitters do
                 s.w = None
                 if s.i == 0 and not any(s.n): s.why = "no_cold_room"
+            elif s.guard: s.lim.append((h, tank, mix))
             lift = [np.array([max(0., mix - up) if s.two else 0., max(0., (tank if p.slab_fed_direct and s.two else mix) - S)]) for S in s.S]
             x = np.array([s.ua @ (lift[0] * known), s.ua @ lift[1]])  # least and most each position can draw
             for e in (0, 1):  # the slab, warmest (for the least) and coldest (for the most): what the other floor did not take may have gone into it
@@ -173,6 +179,9 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
             fits = d > .5 * max(.1, least) and d < 2. * max(.1, most)  # half and double, each from the nearer end
             if not fits or any(s.ll[k].max() - s.ll[k][j] > 3 for k in (0, 1)): s.why = "states_disagree"; return
             s.why = "agreed"
+            q = {round(12 * t): (a, b) for t, a, b in s.lim if t > h - 24}; D = np.array([(q[k][0] - q[k - 12][0], q[k][1] - q[k - 12][1]) for k in q if k - 12 in q]).reshape(-1, 2)
+            s.share = float((D[:, 0] * D[:, 1]).sum() / max(1e-9, (D[:, 0] ** 2).sum())) if len(D) else 0.
+            if s.guard and not s.written and tot[j] - tot[s.i] > 3 and sum(s.pos[j]) > sum(s.pos[s.i]) and s.share < OPEN: s.why = "valve_limits"; return
             if TRIAL and tot[j] - tot[s.i] > 3:
                 want = [0. if s.state[c] == "no_answer" else s.pos[j][c] if s.state[c] == "kept" else min(.5, s.pos[j][c]) for c in (0, 1)]
                 new = [c for c in ((0, 1) if s.two else (1,)) if want[c] > 0 and s.state[c] == ""]
@@ -198,7 +207,7 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
         r = ROWS[name]; low_t = r.get("minimum", 20.); p = p0 = base_params(r); two = p0.two_zone_enabled; loss = r.get("true_loss", r["loss"]); L = sum(loss)
         kinds = r.get("kinds", KNOWN); ev = None
         if variant == "forced" or variant == "let_in" or variant == "evidence" and not stays(r): ev = Evidence(p0, "radiators" if r.get("told", r.get("one")) == "rad" else "floor", variant != "forced", min(low_t, 20.) - UNDER)
-        if ev: ev.cool = r.get("cool", (0, 0))
+        if ev: ev.cool = r.get("cool", (0, 0)); ev.written = r.get("mode") == "smart_write"  # the plan itself sets that valve
         if variant.startswith("fixed="):  # held at one position throughout, to see what the position itself does
             ev = Evidence(p0, "radiators" if r.get("one") == "rad" else "floor", True); ev.i = next(i for i, q in enumerate(ev.pos) if abs(q[0] - float(variant[6:])) + abs(q[1] - float(variant[6:])) < .01); ev.judge = lambda h: None
         cfg = dc.replace(OptimizationConfig.from_mapping(house(two_zone=two)), horizon_hours=24., time_step_minutes=float(STEP), min_temp=low_t, target_temp=21., max_temp=23., comfort_temp_day=21., comfort_temp_night=21.)
@@ -261,7 +270,7 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
         held = (6. * (up + lo - 42) + slabs + (.2326 * (hw - 52) if r.get("dhw") else 0.)) / float(m0.compute_cop(To)) + C * (Tb - 35) / float(m0.marginal_cop(To, "buffer", Tb))
         bill = cost - cheap * held
         return dict(row=name, variant=variant, start=offset, number=round(bill + comfort, 2), bill=round(bill, 2), under=round(under, 2), over=round(sum(max(0., max(x) - 23.) for x in track) / 4, 2), hottest=round(max(max(x) for x in track), 2), starts=int(starts),
-                    hot=round(hw_min, 1) if r.get("dhw") else None, position=round(max(ev.pos[ev.i]), 1) if ev else 0., positions=[round(float(q), 1) for q in ev.pos[ev.i]] if ev else [0., 0.], moved=moved, off=ev.n[0] if ev else 0, on=ev.n[1] if ev else 0, why=ev.why if ev else stays(r) or "today", trial=[ev.state, getattr(ev, "result", None)] if ev and TRIAL else None,
+                    hot=round(hw_min, 1) if r.get("dhw") else None, position=round(max(ev.pos[ev.i]), 1) if ev else 0., positions=[round(float(q), 1) for q in ev.pos[ev.i]] if ev else [0., 0.], moved=moved, off=ev.n[0] if ev else 0, on=ev.n[1] if ev else 0, why=ev.why if ev else stays(r) or "today", open=round(ev.share, 2) if ev else None, trial=[ev.state, getattr(ev, "result", None)] if ev and TRIAL else None,
                     water=[round(float(np.mean(water[k:k + 12])), 1) for k in range(0, len(water) - 11, 6)], rooms=[[round(float(np.mean([x[c] for x in track[4 * k:4 * k + 12]])), 1) for k in range(0, len(water) - 2, 6)] for c in (0, 1)])
 
 def table(path):
