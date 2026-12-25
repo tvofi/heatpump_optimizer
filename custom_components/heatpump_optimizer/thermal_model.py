@@ -46,7 +46,7 @@ from . import cop_law
 from . import mixing_valve
 from .valve_store import (
     MeteredStep, SecondSource, SourceStep, buffer_capacity, buffer_loss_kw, combi_net_floored_kw, dhw_coil_debit,
-    direct_excess_kw, direct_limits, floor_weighted_room, metered_step, single_valve_rates,
+    direct_excess_kw, direct_limits, emitter_circuits, floor_weighted_room, metered_step, single_valve_rates,
     source_lifts, source_steps, source_track, tank_charge_rate, two_tank_active, two_zone_lift, two_zone_uas, valve_flow_set,
     valve_ua, charging_outlet_c, dhw_heat_cap_kw, tanks_coupled, two_tank_coupling_kw, PLUMBING_ANSWERS,
     direct_two_zone_excess, two_tank_rates, valve_two_zone_batch, nzone_flow_set, zone_bypasses_valve,
@@ -237,6 +237,18 @@ class ThermalParameters:
     # emitter UA out of the nameplate output so the throttled branch reproduces
     # today's delivery at the design point rather than inventing a new balance.
     emitter_design_delta_t: float = 15.0  # K
+    #: How far the house's own tank has moved the emitters behind a valve from that
+    #: nameplate figure (0) to the one sized on its loss (1): ``emitter_evidence``
+    #: learns it, ``valve_store.emitter_circuits`` spends it.
+    emitter_evidence: float = 0.0
+    #: The emitter answers as given; None: never answered, and no default stands in.
+    upper_floor_emitter: str | None = None
+    lower_floor_emitter: str | None = None
+    #: A wood furnace, and a second source on the flow or in a room, as set up.
+    wood_furnace: bool = False
+    second_source: bool = False
+    #: The plan's flow target is what the valve is written with.
+    valve_flow_written: bool = False
 
     def __post_init__(self) -> None:
         # Every construction path — ``from_config``, snapshots, tests — runs
@@ -3105,13 +3117,14 @@ class ThermalModel:
 
         return u_wind
 
-    def flow_target_for_indoor(self, indoor_target: float, outdoor_temp: float) -> float:
+    def flow_target_for_indoor(self, indoor_target: float, outdoor_temp: float, *, nameplate: bool = False) -> float:
         """The flow temperature the valve curve implies for `indoor_target` (#398): the plant's
-        own behind a valve feeding the slab, at zero wind; else `flow_setpoint` on the house's loss."""
-        p = self.params
+        own behind a valve, at zero wind; else `flow_setpoint` on the house's loss.
+        ``nameplate``: whatever the emitters' evidence says."""
+        p = replace(self.params, emitter_evidence=0.0) if nameplate and self.params.emitter_evidence else self.params
         if p.nzone_active and p.mixing_valve_mode in mixing_valve.THROTTLING_MODES and not zone_bypasses_valve(p):
             return nzone_flow_set(p, zone_loss(self, [0.0], [0.0]), [outdoor_temp], [indoor_target])[0]
-        if p.mixing_valve_mode in mixing_valve.THROTTLING_MODES and not p.slab_fed_direct:
+        if p.mixing_valve_mode in mixing_valve.THROTTLING_MODES and not p.nzone_active:
             u, u_lower = self._zone_loss(0.0, 0.0) if p.two_zone_enabled else (
                 self.effective_heat_loss_coefficient(p.heat_loss_coefficient), 0.0)
             return valve_flow_set(p, indoor_target, outdoor_temp, u, valve_ua(p), u_lower)
@@ -3757,7 +3770,8 @@ class ThermalModel:
                 # branch of `_simulate_step_two_zone` builds, so the count
                 # matches the stiffness the step actually integrates.
                 ua = valve_ua(p) if ua_valve is None else ua_valve
-                ua_rad, ua_floor = p.radiator_power_fraction * ua, (1.0 - p.radiator_power_fraction) * ua
+                share = emitter_circuits(p).radiator_share
+                ua_rad, ua_floor = share * ua, (1.0 - share) * ua
                 buf_row = ua / (buffer_capacity(p) if c_buf is None else c_buf)
             worst = max(
                 (u_upper + p.inter_zone_transfer + ua_rad)
