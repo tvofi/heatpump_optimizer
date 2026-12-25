@@ -22,11 +22,15 @@ a column of its own: money never buys it back.
 Heat is made again in the cheapest hours after the day ends, as many as it takes.
 
 THE NULL CONTROL is the same arm again with nothing of meaning changed: planned at
-other hours (two hours later) from a start 0.1 K warmer. A row is worse when the zoned
+other hours, one hour later per repeat, from a start 0.05 K warmer. Repeats 0 and 2 run
+by default; ``--nulls N`` runs 0 to N-1, for a row whose two agree by chance. A row is worse when the zoned
 plan's mean number is above the other's by more than both arms' spread.
 
 Run: PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/harnesses/r12_zone_plan_plant.py
-     [--rows TEXT] [--jobs 4] [--step 30] [--same]    (--same plans both arms without zones: every row must read 0)
+     [--rows TEXT] [--jobs 4] [--step 30] [--nulls N] [--same] [--low-ceiling]
+     --same plans both arms without zones: every row must read a change of 0.
+     --low-ceiling gives the cellar the ceiling a save wrote before the repair: the
+     plan with zones then lets the heated rooms go cold to cool it.
 Expected: one line per row and ``RESULT``; exit 1 when a row is worse.
 """
 from __future__ import annotations
@@ -55,6 +59,8 @@ STEP_MIN = int(os.environ.get("ZONE_PLAN_STEP_MIN", "30"))
 STEP_H = STEP_MIN / 60.0
 PLAN_STEPS = DAY_STEPS = round(24.0 / STEP_H)
 REPLAN = round(4.0 / STEP_H)
+#: The zoned plan told that the unheated cellar may not pass 14 °C, 2 K over its target.
+LOW_CEILING = os.environ.get("ZONE_PLAN_LOW_CEILING") == "1"
 WARM_REPLAN = round(6.0 / STEP_H)
 SUB = STEP_MIN * 3  # 20 s
 ROOMS = ["sensor.kitchen", "sensor.bedroom", "sensor.cellar"]
@@ -239,7 +245,7 @@ def judge(plant: Plant, air: np.ndarray, targets: np.ndarray, low: np.ndarray, h
         "starts": plant.starts, "missed_h": plant.missed_h}
 
 
-def run(config: dict, kinds: tuple[str, str, str], source: str, zones: bool, null: bool) -> dict[str, float]:
+def run(config: dict, kinds: tuple[str, str, str], source: str, zones: bool, null: int) -> dict[str, float]:
     """One arm over a day, planned anew every ``REPLAN`` steps from what its sensors read."""
     bare = {c.CONF_ROOM_TEMPERATURE_ENTITIES: ROOMS, **config}
     house = ThermalParameters.from_config(bare)
@@ -248,8 +254,13 @@ def run(config: dict, kinds: tuple[str, str, str], source: str, zones: bool, nul
         za.ZoneAnswer("Cellar", (ROOMS[2],), kinds[2], 20.0, 0.8, 12.0 if kinds[2] == "none" else None)]
     stored = {**bare, c.CONF_ZONE_GROUPS: za.build_groups(answers, bare, house)}
     truth = ThermalParameters.from_config(stored)
-    plant = Plant(truth, 0.1 * null)
-    params = truth if zones else house
+    if LOW_CEILING:
+        planned_from = {**stored, c.CONF_ZONE_GROUPS: [
+            {**g, "comfort_max_c": 14.0} if g["emitter_share"] == 0.0 else g for g in stored[c.CONF_ZONE_GROUPS]]}
+    else:
+        planned_from = stored
+    plant = Plant(truth, 0.05 * null)
+    params = ThermalParameters.from_config(planned_from) if zones else house
     solver = opt.HeatPumpOptimizer(ThermalModel(params), opt.OptimizationConfig(time_step_minutes=float(STEP_MIN)))
     judged = opt.HeatPumpOptimizer(ThermalModel(truth), opt.OptimizationConfig(time_step_minutes=float(STEP_MIN)))
     out, sun, price = weather(2 * DAY_STEPS + PLAN_STEPS)
@@ -265,7 +276,7 @@ def run(config: dict, kinds: tuple[str, str, str], source: str, zones: bool, nul
             first = (plant.air.copy(), plant.slab.copy(), plant.tank, plant.fire, plant.hot)
             plant.bill = plant.fuel = plant.missed_h = 0.0
             plant.starts, air = 0, []
-        if i == 0 or (i - null * round(2.0 / STEP_H)) % (WARM_REPLAN if i < DAY_STEPS else REPLAN) == 0:
+        if i == 0 or (i - null * round(1.0 / STEP_H)) % (WARM_REPLAN if i < DAY_STEPS else REPLAN) == 0:
             ahead = slice(i, i + PLAN_STEPS)
             more = {}
             if source == "stove":
@@ -305,16 +316,20 @@ def main() -> int:
     ask.add_argument("--jobs", type=int, default=4)
     ask.add_argument("--same", action="store_true")
     ask.add_argument("--step", type=int, default=30, help="minutes per plan step; the product's own is 15")
+    ask.add_argument("--nulls", type=int, default=0, help="repeats per arm, up to 4")
+    ask.add_argument("--low-ceiling", action="store_true")
     args = ask.parse_args()
+    os.environ["ZONE_PLAN_LOW_CEILING"] = str(int(args.low_ceiling))
     os.environ["ZONE_PLAN_STEP_MIN"] = str(args.step)
+    nulls = tuple(range(args.nulls)) or (0, 2)
     chosen = {name: row for name, row in rows().items() if args.rows in name}
-    jobs = [(*row, zones and not args.same, null) for row in chosen.values() for zones in (False, True) for null in (False, True)]
+    jobs = [(*row, zones and not args.same, null) for row in chosen.values() for zones in (False, True) for null in nulls]
     worse = []
     print("row | number without -> with zones (change, noise) | bill | comfort | cold h | over K h | starts | missed hot water h")
     with ProcessPoolExecutor(args.jobs) as pool:
         got = pool.map(_job, jobs)
         for name in chosen:
-            arms = [[next(got) for _ in range(2)] for _ in (False, True)]
+            arms = [[next(got) for _ in nulls] for _ in (False, True)]
             mean = [{key: sum(one[key] for one in arm) / len(arm) for key in arm[0]} for arm in arms]
             noise = sum(max(one["number"] for one in arm) - min(one["number"] for one in arm) for arm in arms)
             change = mean[1]["number"] - mean[0]["number"]
