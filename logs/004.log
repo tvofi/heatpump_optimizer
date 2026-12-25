@@ -1,28 +1,3 @@
-  ok   T6b, R2 merges a heating leg only with hot water on both sides: a 9-min heating leg at the plan's end, nothing to its right, is kept at N = 10, and so is a space-first 9-min heating leg after an idle step; null controls, a hot-water step after the first and in place of the idle step before the second merge each
-  ok   T6c, idle steps between the pump's leg and step 2's 6-min hot-water leg are a stop, so M = 10 lengthens it whether the pump is in hot water or heating; null control, hot water in step 1 continues into it and it keeps 6
-  ok   T7, 400 seeded random 12-step plans with M and N drawn from {5, 10, 12, 15}: no plan has a leg under its minimum; null control, the same plans under the rule with both minimums at 0 have such legs, so the generator reaches the case
-  ok   T7b, a rule with both minimums 0 serves its plan without one run computation, and a heating or a hot-water minimum of 10 stops after the pass that changes nothing (2 runs, not the cap's 7); null control, each minimum runs the fixed point
-  ok   T8, the plan prices what is served: an R1 step's heating availability is 1 - (M - x)/15 (x = 6, M = 10), an R2 step delivers no space heat on a clamped install and leaves no space headroom on a duty-cycle one; null control, a rule that moves nothing gives None, today's arrays
-  ok   #4655: a both step whose heating leg is under 5 min, under the plan's floor or taken by a minimum leg is named unserved; null controls, a split step, a pump that orders its own duties, a dropped hot-water share and a merged leg are not
-  ok   #4655: clearing goes on until no draw is unserved, and leaves the served draw; null control, a plan whose every draw is served is returned as the same array
-  ok   #4655: no whole solve books a heating draw its legs do not serve, over two climates, a clamped and a modulating pump, one and two zones, and minimum legs on or off; each solve is optimal, winter still heats
-  ok   #4655: each space solve already returns a plan whose heating is served, so its score is the shipped plan's
-  ok   #4655: the published pair drops a 3-min heating share and its received heat; null control, the split step and the heating step keep theirs
-  ok   T9, arbiter and planner read one rule: the duty served each minute of a both step equals plan_legs' timeline and leg_ends' first and last leg, for a merged step, a lengthened one, and a 7.5-min hot-water leg joined to the hot-water leg the pump is in, which is today's split
-  ok   T10, a boost, a hot-water block, a disinfection hold and a mode the plan does not command are never held: each writes its own mode at 00:01 over a 1-min hot-water leg; null control, without one the leg is held past 00:05
-  ok   T11, the options: absent reads 10 (DEFAULT_MODE_LEG_MIN_MINUTES); 0 and 15 are kept, and 15.5, -1, text, None and NaN read the default; both rows sit on the entities_pump page with default 10 and bounds 0..LEG_MIN_MAX_MINUTES, labelled and described in strings.json and the three translations; N = 13 and M = 12 reach both the solve's rule and the arbiter's
-  ok   the leg the pump is in reaches the solve as step 0's left neighbour and the arbiter reads it back: a pump in hot water joins step 0's 6-min hot-water leg to it (unchanged); null control, a pump in heating lengthens it
-  ok   the solve's leg rule (optimizer._leg_rule) joins step 0's 6-min hot-water leg to a pump in hot water; null control, a pump in heating lengthens it to 10
-  ok   #3805 (Bankaifan): a split step's hot-water leg entered from an idle step is served dhw_min (10), not the 5 min an idle step's mode time made of it; null control, a leg continuing a charge keeps 5; control, no earlier hot water lengthens it either way
-  ok   carry 0af54cf3 (Bankaifan's recording): a hot-water share after heating in its own step, an idle step right of it, is served dhw_min (10), not the 5 min the idle step's mode time made of it, also with hot water again after the stop and at step 0 from running heating; controls, heating after it, or the plan's end with nothing known right of it, lengthen it by the 5 min it lacks either way; null control, a charge continuing into the next step keeps 5; hot water first after heating (its exit is the step's own heating leg) keeps today's 10 at both
-  ok   #3805 (Bankaifan): R2 still reads a heating run an idle step continues: a 9-min space-first leg after heating and an idle step, hot water on both sides, is kept at N = 10
-  ok   #3805 (Bankaifan): step 0's hot-water leg of a plan starting stopped in hot water is lengthened to 10; null control, a running hot-water leg joins it and keeps 5
-  ok   #3805 (Bankaifan): a pump in hot water whose compressor reads settled stopped as the solve starts prices and serves one rule (optimizer._leg_rule == duty_switch.leg_rule, both from one planner_fields write), so the arbiter serves step 0's lengthened 10-min hot-water leg at 00:06; null control, a running, unknown or pending class reads not stopped and serves heating at 00:06 after today's 5-min leg
-  ok   the leg record starts at a mode change and not at a re-send, names the mode before it, and is kept by a record whose store is not read (a restart's empty record holds nothing)
-  ok   a hot-water leg stamped ahead of the reading clock is not held (its age is unknowable, never 0); null control, the same leg 5 min old is held
-  ok   a 2-min hot-water leg under a 10-min minimum passes idle and an unknown duty through unchanged; null control, it holds against heating
-  ok   a hot-water leg is held from the instant it starts (age 0) and released when exactly its 10-min minimum old
-  ok   a heating leg the plan keeps exactly the 10-min heating minimum is entered; null control, one kept 9 min is not, and the 30-min-old hot-water leg stays
   ok   with a heating minimum of 0, heating is entered from an old hot-water leg though the plan's step holds hot water, at the step's start and 5 min into it
   ok   #4401: an isolated both step lengthened to hot water 10, heating 5 (exactly SPLIT_MIN_MINUTES) splits at every one of 96 indices, never decided by the index's float noise; null control, a 12-min hot-water minimum (heating 3) serves whole hot water at every index
   ok   #4401: a 5-min share computing 4.999999999999999, a 5-min heating remainder computing 4.999999999999998 and a 7.5-min second share computing 7.499999999999999 all split; null controls, a 4-min share, a 4-min remainder and a 6-min second share collapse; under() reads half the tolerance as no shortfall, twice it as one
@@ -398,3 +373,28 @@ No electricity price data available; skipping optimization until prices can be f
   ok   combi store at 0 C: the published plan is the candidate least under its hot-water requirement (null: unpriced, the hold candidate further under it ships)
   ok   no candidate under its hot-water requirement, the plan is byte-identical priced and unpriced (separate store, no buffer)
   ok   no candidate under its hot-water requirement, the plan is byte-identical priced and unpriced (separate store, 750 l buffer behind a valve)
+  ok   no candidate under its hot-water requirement, the plan is byte-identical priced and unpriced (combi enabled, no buffer)
+  ok   no candidate under its hot-water requirement, the plan is byte-identical priced and unpriced (separate store, 750 l buffer, smart-write valve)
+  ok   the solve times itself on the module's clock: 1000.0 ms published and logged on both paths; a hot-water solve yields 0.002 s first, at its LP-to-gradient seam, and a space-only solve does not
+  ok   _better_objective ranks objective plus breach cost on both sides: a breaching incumbent yields to a dearer plan that holds, and a cheaper breaching challenger keeps the incumbent that holds
+  ok   the result carries its walk's priced hot-water shortfall: positive on the breaching combi plan, 0.0 where every step holds and off a hot-water solve
+  ok   _co_optimize ranks its re-planned hot-water candidate with each walk's priced shortfall: a cheaper plan that breaches is refused, a dearer one that holds is adopted, a refusal keeps the entry requirement (null: unpriced, both reverse)
+  ok   _hot_water_better walks the realized plan and weighs the breach at price_weight: refused at 2.0, adopted at 1.0 (null)
+  ok   a candidate scoring lower whose tank walk breaches further than the incumbent's is refused on its priced shortfall, the incumbent's requirement and availability put back (null: unpriced, it is adopted)
+  ok   separate store under a smart-write valve: the hold candidate ranks with each side's breach cost, the dearer hold that holds ships over the fixed target that breaches (null: unpriced, the fixed target ships)
+
+-- The all-off arm prices its hot water at its own walk (R11-NIGHTLY-COLD-RANK P2, #4183)
+  ok   T1: a forced all-off arm on a coil ships its self-priced build within both P1 caps
+  ok   every space solve starts inside the guess band [0.5 p_min, 0.8 p_max], which the fixture's shape leaves
+  ok   T1 unforced: the breaching all-off arm loses to a holding descended arm on breach-priced ranking
+  ok   T1 with no buffer volume: the coil's forced all-off arm ships its self-priced build within both P1 caps
+  ok   T2: with priced stops the all-off arm on a coil runs no priced-switch candidate and ships its loop build
+  ok   T3: a self-pricing loop that does not converge withdraws the all-off arm; the descended arm ships
+  ok   T5: on a clamped install the all-off arm's build is priced at the realised pair its walk reads
+  ok   T6: a coil with no wood reading (no bottom probe) runs no self-pricing loop and keeps the priced-switch candidate
+  ok   T6: a coil with no wood reading (bottom probe) runs no self-pricing loop and keeps the priced-switch candidate
+  ok   T7: with space blocked by the pump's mode the coil's all-off arm converges and, forced, ships in P1's caps
+  ok   off-arm byte-identity on a coil: _co_optimize and the all-off loop run unchanged without pinned demand
+  ok   a descended arm on a coil ships its own last self-priced round within both P1 caps (natural)
+  ok   a descended arm on a coil ships its own last self-priced round within both P1 caps (no buffer volume)
+  ok   a descended arm on a coil ships its own last self-priced round within both P1 caps (forced-on space pins)
