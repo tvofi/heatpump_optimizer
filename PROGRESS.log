@@ -5,3 +5,4 @@
 1798208063 CKPT abl run started detached (d2_late/run.sh abl python3 S 2 main piping pipejoff); waiting snapshot 1afdf23936eb
 1798208071 HB waits for done-abl-slab
 1798208345 HB waits for done-abl-slab
+1798208618 HB waits for done-abl-slab
