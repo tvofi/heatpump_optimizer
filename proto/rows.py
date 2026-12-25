@@ -20,7 +20,8 @@ ROWS = {
  # radiators above, floor heating below
  "measured": M, "measured_100L": {**M, "tank": 100.}, "measured_hot_water": {**M, "dhw": True}, "measured_flow_write": {**M, "mode": "smart_write"},
  "measured_heat_low": {**M, "read": .85}, "measured_cold": {**M, "colder": 5.}, "large": L, "large_flow_write": {**L, "mode": "smart_write"},
- "large_heat_low": {**L, "read": .85}, "large_cold": {**L, "colder": 5.}, "small_pump": dict(ua=(.09, .33), loss=(.10, .08), kw=2.5, cop=3., tank=500.),
+ "measured_exchange": {**M, "exchange": .5}, "large_exchange": {**L, "exchange": .5}, "large_heat_low": {**L, "read": .85}, "large_cold": {**L, "colder": 5.}, "small_pump": dict(ua=(.09, .33), loss=(.10, .08), kw=2.5, cop=3., tank=500.),
+ # _exchange: the exchange between the floors configured 0.5 kW/K, as shipped, and truly 0.25
  # one zone
  "one_floor": one(.45, "floor"), "one_rad": one(.17, "rad"), "one_rad_mid": one(.30, "rad", **BIG), "one_rad_mid_heat_low": one(.30, "rad", read=.85, **BIG),
  "one_rad_large": one(.60, "rad", **BIG), "one_rad_large_heat_low": one(.60, "rad", read=.85, **BIG),
@@ -96,7 +97,7 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
         two = "one" not in r; k = r.get("kinds", KNOWN); slab = k[1] == "floor" if two else r["one"] == "floor"  # presets.py: the loop is the lower floor's
         p = tm.ThermalParameters.from_config(house(two_zone=two, buffer_tank_volume=r["tank"], mixing_valve_mode=r.get("mode", "manual")))
         kw = dict(max_electrical_power=r["kw"], cop_nominal=r["cop"], internal_gains=.2, window_area=0., dhw_enabled=bool(r.get("dhw")), mixing_valve_target=21.)
-        if two: kw |= dict(upper_floor_heat_loss=r["loss"][0], lower_floor_heat_loss=r["loss"][1], upper_floor_thermal_mass=6., lower_floor_thermal_mass=6., inter_zone_transfer=.25, upper_floor_area_ratio=.5,
+        if two: kw |= dict(upper_floor_heat_loss=r["loss"][0], lower_floor_heat_loss=r["loss"][1], upper_floor_thermal_mass=6., lower_floor_thermal_mass=6., inter_zone_transfer=r.get("exchange", .25), upper_floor_area_ratio=.5,
                            radiator_power_fraction={"floorfloor": 0., "radrad": 1.}.get("".join(k), .5), slab_thermal_mass=5. if slab else .5, slab_heat_transfer=.8 if slab else .3)
         else: kw |= dict(heat_loss_coefficient=r["loss"][0], room_thermal_mass=12., slab_thermal_mass=8. if slab else .5, slab_heat_transfer=1.5 if slab else .3)
         if "layout" in r: kw["topology_layout_override"] = r["layout"]
