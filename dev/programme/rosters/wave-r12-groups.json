@@ -14514,6 +14514,57 @@
     "pr": null,
     "note": "plan r12 revision 18; overlap admitted (R12-SIMPLIFY-P08, R12-SIMPLIFY-P11): Plan revision 21 (0a305e1fa3): row added with its edges."
    }
+  },
+  {
+   "group": "R12-OWNER-ARCHSCORE-RECALIBRATION",
+   "lane": "IN",
+   "kind": "instrument",
+   "class": "instrument",
+   "severity": "medium",
+   "size": "M",
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "merged": {},
+   "classes": [],
+   "seam": "governance instruments",
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "Pull request #4921, the build of tvofi's order for a study of the architecture score; it had no row. Open at 08c38718. The study is ruled at study/archscore/judge 624787ea. What is left: the checks and the approval at its head, and the ruling on the repair that lets the score read batch D2 (handoff/r12-archscore-c15-memo 8e1e490c, not in #4921; its last commit says the case it had moved reads NULL again). Merges before R12-CLOSEOUT-CLEANUP, which deletes branches.",
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [],
+   "files": [
+    "tools/audit/archscore/vector.py",
+    "tools/audit/archscore/counters.py",
+    "tools/audit/archscore/ABOUT.md",
+    "tests/arch_score.py",
+    "tests/structure.py",
+    "dev/governance/roles/architect-planner.md"
+   ],
+   "brief": "R12-OWNER-ARCHSCORE-RECALIBRATION (plan/r12 revision 21). Pull request #4921, the build of tvofi's order for a study of the architecture score; it had no row. Open at 08c38718. The study is ruled at study/archscore/judge 624787ea. What is left: the checks and the approval at its head, and the ruling on the repair that lets the score read batch D2 (handoff/r12-archscore-c15-memo 8e1e490c, not in #4921; its last commit says the case it had moved reads NULL again). Merges before R12-CLOSEOUT-CLEANUP, which deletes branches. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25.",
+   "source": "programme",
+   "gates_finders": false,
+   "wave": 12,
+   "resume": {
+    "stage": "review",
+    "branch": "fix/r12-archscore-recalibration",
+    "commit": "08c38718903a42d27d576c5513cf6b14a2906415",
+    "last_step": null,
+    "next_step": "checks and approval at its head",
+    "note": "plan r12 revision 21",
+    "pr": 4921
+   }
   }
  ]
 }
