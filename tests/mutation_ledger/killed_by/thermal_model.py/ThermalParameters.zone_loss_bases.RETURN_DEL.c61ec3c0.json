@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.zone_loss_bases RETURN_DEL c61ec3c0",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "        return tuple(house * g.ua_share / shares for g in self.zone_groups)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+}
