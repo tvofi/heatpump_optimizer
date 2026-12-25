@@ -103,6 +103,7 @@
    "passed": [
     "tests/block_duty.py",
     "tests/boost_drift_replay.py",
+    "tests/features.py",
     "tests/features_cycle.py",
     "tests/features_inputs.py",
     "tests/features_plan.py",
@@ -129,7 +130,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/env_drift.py",
-    "tests/features.py",
     "tests/features_dhw.py",
     "tests/features_model.py",
     "tests/finite_boundary.py",

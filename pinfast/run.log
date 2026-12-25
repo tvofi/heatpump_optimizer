@@ -118,3 +118,5 @@
 11:37:53 KILLED custom_components/heatpump_optimizer/dhw_start.py:100 CMP_BOUND by tests/features_plan.py (1086s): a dropped run is zero from the step served to its end, and a later run stays
 11:41:27 unchanged tests/optimality.py: rc=0 failed=0 304s
 11:43:22 harmless comment under tests/optimality.py: LIVES 330s
+12:02:06 3 site(s) not killed by the first drivers; the rest of the table's drivers follow
+12:02:12 ended: --minutes 100 are over; each open site lists the drivers not run
