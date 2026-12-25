@@ -51,3 +51,6 @@
 02:05:07 tests/features_model.py: this box's own unchanged run is needed for custom_components/heatpump_optimizer/coordinator.py:1269 GUARD_OFF
 02:05:42 KILLED custom_components/heatpump_optimizer/sysid.py:1732 CLAMP_DROP by tests/features_actuation.py (66s): a sweep's level index is clamped at both ends of its run: a pass at or minutes into the step, before the first boundary, holds the first level (not the last), a
 02:06:34 KILLED custom_components/heatpump_optimizer/coordinator.py:1269 GUARD_OFF by tests/features_model.py (1s): R11-D12-no-indoor-lower-floor: two zones and a lower-floor sensor learn the ratio with an indoor entity, a list or not, and freeze not_configured without one, a
+02:06:53 unchanged tests/features_model.py: rc=0 failed=0 106s
+02:06:53 KILLED custom_components/heatpump_optimizer/coordinator.py:1181 CMP_BOUND by tests/features_model.py (100s): ... nine minutes and 1.5 h themselves are samples, a zero-length gap replays nothing
+02:06:53 KILLED custom_components/heatpump_optimizer/coordinator.py:1181 CMP_BOUND by tests/features_model.py (101s): ... nine minutes and 1.5 h themselves are samples, a zero-length gap replays nothing

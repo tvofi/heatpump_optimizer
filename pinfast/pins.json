@@ -9,6 +9,11 @@
     "old": "    if not zones:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
   },
+  "custom_components/heatpump_optimizer/coordinator.py:_propagated_slab CMP_BOUND a090562d": {
+    "killed_by": "tests/features_model.py",
+    "old": "    if kw is not None and prior_at is not None and 0.0 < dt_h <= _longest_h(coord) and (state := await _replay_interval(",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if kw is not None and prior_at is not None and 0.0 <= dt_h <= _longest_h(coord) and (state := await _replay_interval(`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended. Each of the 2 sites under this anchor was killed."
+  },
   "custom_components/heatpump_optimizer/dhw_charges.py:beside_series GUARD_OFF 94212d12": {
     "killed_by": "tests/guard_pins.py",
     "old": "    if not derate or space_demand is None:",
