@@ -64,7 +64,7 @@ self-test round-closeout rc=0 (1 s, logs/055.log)
 self-test record-row-generator rc=0 (0 s, logs/056.log)
 self-test review-packet rc=0 (4 s, logs/057.log)
 self-test review-carry rc=0 (4 s, logs/058.log)
-self-test roster-editor: NOT RUN
+self-test roster-editor rc=0 (25 s, logs/059.log)
 self-test roster-library: NOT RUN
 self-test roster-sync-reconciler: NOT RUN
 self-test seat-venv-recipe: NOT RUN
