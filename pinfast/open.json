@@ -105,6 +105,7 @@
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_level_held_state GUARD_OFF afe69856",
    "new": "if False:",
    "passed": [
+    "tests/backtest.py",
     "tests/block_duty.py",
     "tests/config_flow_steps.py",
     "tests/debug_collect.py",
@@ -129,7 +130,6 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
-    "tests/backtest.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
@@ -209,7 +209,8 @@
    ],
    "crash": {
     "tests/features_model.py": "IndexError: list index out of range",
-    "tests/features_inputs.py": "IndexError: list index out of range"
+    "tests/features_inputs.py": "IndexError: list index out of range",
+    "tests/features_dhw.py": "IndexError: list index out of range"
    },
    "timed_out": [],
    "cannot_judge": [
@@ -235,7 +236,6 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
     "tests/features_plan.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
@@ -255,7 +255,9 @@
    "site": "custom_components/heatpump_optimizer/optimizer.py:2208 CMP_BOUND",
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_unrefused CMP_BOUND 10515eb0",
    "new": "full = np.asarray(refused) >= 1e-6",
-   "passed": [],
+   "passed": [
+    "tests/features_model.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -283,7 +285,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
@@ -305,6 +306,7 @@
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:OptimizationResult.sensor_trajectory GUARD_OFF ca82af21",
    "new": "if False:",
    "passed": [
+    "tests/features_model.py",
     "tests/manual_plan.py"
    ],
    "crash": {},
@@ -334,7 +336,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",

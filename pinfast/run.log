@@ -71,3 +71,5 @@
 04:39:45 crash only custom_components/heatpump_optimizer/optimizer.py:2190 GUARD_OFF under tests/features_model.py: IndexError: list index out of range
 04:42:47 harmless comment under tests/features_inputs.py: LIVES 73s
 04:42:47 crash only custom_components/heatpump_optimizer/optimizer.py:2190 GUARD_OFF under tests/features_inputs.py: IndexError: list index out of range
+04:44:34 harmless comment under tests/features_dhw.py: LIVES 103s
+04:44:34 crash only custom_components/heatpump_optimizer/optimizer.py:2190 GUARD_OFF under tests/features_dhw.py: IndexError: list index out of range
