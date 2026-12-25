@@ -13,12 +13,12 @@ HOW TO RUN (binding, overrides any 'wait with sleep' wording below): the session
 A result with any NOT RUN step is never PASS: end with VERDICT: NOT RUN and the list. Run every command your brief names, by its command; do not choose a subset.
 ENVIRONMENT (binding): a test script run outside tests/run.sh needs `PYTHONPATH=tests/hastub`, as CI sets it, and nothing more; tests/run.sh needs none. Without it homeassistant is missing; with custom_components in it features.py fails the check `_bootstrap drops the package directory`, a red of the box alone. For a red suite publish every line that starts with FAIL with the 3 lines after it, never only the count. homeassistant is never installed. Set it in your script for every command; a step that failed with ModuleNotFoundError homeassistant is re-run, never reported as not run or red.
 
-# ciproxy-batchd1-7147637d-long: batch D1, replay, rolling, optimality, stress, physics (critical path)
+# ciproxy-batchd1-66f87cfe-long: batch D1, replay, rolling, optimality, stress, physics (critical path)
 
 tvofi/heatpump_optimizer. Read-only except your one result ref: no pull request, no other push, commit nothing to the tree. No tool footer, trailer or session link in any commit; `git config user.name hpo-fixer && git config user.email 70032254+tvofi@users.noreply.github.com`. Post your comms INIT line and one heartbeat first. Canonical environment as .github/workflows/ci.yml sets it up (venv-ci, PYTHONPATH=tests/hastub, homeassistant never installed unless the job says so). A long run is started detached (`setsid nohup`), no time limit of the box's own; no -I or -P on a tests/ script.
-`git fetch --unshallow --tags origin; git fetch origin main refs/heads/handoff-wip/r12-batch-d1`; detached checkout of exactly 7147637d451e7b494bb42de235573afe28a3e01a; `git update-ref refs/remotes/origin/main 88b4b39842505cf7c2b084d1c38ee3a5de9623ee`.
+`git fetch --unshallow --tags origin; git fetch origin main refs/heads/handoff-wip/r12-batch-d1`; detached checkout of exactly 66f87cfed2132e7a22e5eb67ac97433572ef3cfe; `git update-ref refs/remotes/origin/main 88b4b39842505cf7c2b084d1c38ee3a5de9623ee`.
 Run each whole as .github/workflows runs it, publishing after each: tests/replay (the replay script CI runs), tests/rolling.py, tests/optimality.py, tests/stress.py, tests/physics_metamorphic.py.
-Publish to refs/heads/ciproxy/batchd1-7147637d-long, after EACH command: RESULT.md with `head=7147637d451e7b494bb42de235573afe28a3e01a`, one `<name> rc=<n> seconds=<n>` line per command, every FAIL line with the three lines after it, any traceback whole, last line `VERDICT: PASS` or `VERDICT: FAIL` or `VERDICT: SETUP-REFUSED`; full logs beside it (host paths replaced). Run every command. Then end.
+Publish to refs/heads/ciproxy/batchd1-66f87cfe-long, after EACH command: RESULT.md with `head=66f87cfed2132e7a22e5eb67ac97433572ef3cfe`, one `<name> rc=<n> seconds=<n>` line per command, every FAIL line with the three lines after it, any traceback whole, last line `VERDICT: PASS` or `VERDICT: FAIL` or `VERDICT: SETUP-REFUSED`; full logs beside it (host paths replaced). Run every command. Then end.
 
 
 LAST STEP (binding): after your result is published and DONE is posted, run `bash $HOME/seat_comms.sh done finished`, stop every Monitor and background task, then end.
@@ -28,4 +28,4 @@ A review's evidence: exactly one file, ev/HEAD.txt, holding the full head SHA it
 
 End of the job: after your return ref is pushed, cancel all monitors and background commands and end the session.
 
-Comms topic `ciproxy-batchd1-7147637d-long`
+Comms topic `ciproxy-batchd1-66f87cfe-long`
