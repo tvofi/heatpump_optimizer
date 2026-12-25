@@ -1,4 +1,4 @@
-Batch C of round 12: nine reviewed changes on batch B (#4918, `ba761dca0eb1a6d86cfaad6dbaa9696eb397ae89`), which is merged; the base is main at `4c8394524d74a8aa1228baface554ea3921ca99e`.
+Batch C of round 12: nine reviewed changes on batch B (#4918, `ba761dca0eb1a6d86cfaad6dbaa9696eb397ae89`), which is merged; the base is main at `0e6d4a5b3dc46736cc1c44fd2aa97953acb7012c`.
 
 Closes #4664
 Closes #4662
@@ -339,7 +339,12 @@ stacked on b1ba6677b1800414aff5631b3a290cc61d698e2b (`handoff/r12-fix-4855-m1`).
 
 ## Head
 
-`fcc82e023d7a9c2d1dcb7313f6e47c72653dde74`: `2d960d090165f03f968d9f9980b2b1939ec28733` and one commit of 150 rows under `tests/mutation_ledger`, nothing else. Figures below that name an earlier head were read there.
+`62f74ff25777401fe9dcddffce4831c11936d8b3`: `2d960d090165f03f968d9f9980b2b1939ec28733` and, after it, 381 new rows under `tests/mutation_ledger`, 98 new checks in `tests/features_cycle.py` and one in `tests/features_inputs.py`; no production line. Figures below that name an earlier head were read there.
+
+**Nothing merges before the records below and the verdict are in.**
+- In: the mutation table merged with main at `0e6d4a5b3d`, exit 0, 481 unpinned sites against 524; at `2d960d09`, gate parts a, c, d and h, self-test part i, coverage with its ratchet, and nightly-ha on both versions.
+- Running: closures; `tests/entities.py` with `tests/structure.py`; `tests/class_ratchet.py` with `tests/doc_claims.py`; self-test parts e and g.
+- The verdict is not written at this head.
 
 ## Mutation proof
 
@@ -355,7 +360,7 @@ Each item's figures are in its own body, taken at the reviewed sha. On the joine
 
 - All eight features scripts passed (`ciproxy/batchc-2566b9b8-features`): `tests/features.py` 6488 checks, `features_surface.py` 1122, `features_model.py` 617, `features_plan.py` 448, `features_actuation.py` 325, `features_inputs.py` 254, `features_dhw.py` 60, `features_cycle.py` 28.
 - `tests/doc_claims.py`, `tests/config_flow_steps.py`, the typing ruler and `tests/env_drift.py --all` passed (`ciproxy/batchc-2566b9b8-rest`).
-- `tests/class_ratchet.py` and `tests/harness_headers.py` (119 checks) passed; `tests/entities.py` failed 3 of 3337 (`ciproxy/batchc-2566b9b8-entities`). Two came from batch B and went with its last commits. The third counted 1088 unpinned sites against the cap of 779. The 150 ledger rows of this head bring the total down; their kills were measured at `5ea352d5243b89cec7eb167b090b9b2e8453c80e`, whose product code this head shares. `tests/entities.py` at this head has not been read yet.
+- `tests/class_ratchet.py` and `tests/harness_headers.py` (119 checks) passed; `tests/entities.py` failed 3 of 3337 (`ciproxy/batchc-2566b9b8-entities`). Two came from batch B and went with its last commits. The third counted 1088 unpinned sites against the cap of 779. The rows and checks added since bring it under: 481 unpinned sites against 524.
 - `tests/structure.py` whole and with history passed (`ciproxy/structure-c2566b9b8-d410bd7`).
 
 After that head only batch B's last commits came in: one reader of the operating mode in `entity.py`, `climate.py` and `switch.py`, and rows of the mutation ledger.
@@ -416,7 +421,7 @@ Every check that failed on a commit between main and this head, answered by name
 
 ## Unpinned sites
 
-The last commit adds 150 ledger rows, each recording one script going from green to red. The unpinned total at this head is read by `tests/entities.py`, not yet run here.
+381 ledger rows were added after `2d960d09`: kills, each recording one script going from green to red, and one gap row, `duty_legs.py:43` (owner `debt:D3-s3`, due 2027-01-11), because the tool's changed line there is not valid Python. Unpinned total: 481 against 524 on main at `0e6d4a5b3d`.
 
 ## Forward-carry
 
