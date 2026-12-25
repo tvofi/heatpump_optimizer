@@ -15,3 +15,4 @@
 1798240734 HB waits for done-gate-three
 1798241009 CKPT arch_score_head.py rc=BOX (non-zero; kernel OOM kill reported during run); arch_score.py rc=0, class_ratchet.py rc=0 snapshot 46acc9d2c029
 1798241014 INBOX acked through 1
+1798241040 CKPT DONE: RESULT.md published on ciproxy/batchf-ac02a021-gate-three (last line VERDICT: INCOMPLETE). Non-zero rc: arch_score_head.py rc=BOX (kernel killed a process, signal 9, memory); arch_score_head.py and entities.py NOT RUN. class_ratchet.py rc=0, arch_score.py rc=0. Driver stopped by PID after the coordinator note. snapshot 3400aea1a95f
