@@ -2743,7 +2743,7 @@
     "commit": "390acbc438a1912766a7eae13207b20f78cb5515",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
-    "note": "Merge verdict at 7ed69ac4: joins ONE tests-and-tools batch on batch C, beside the card batch, with the other two such groups (and #4896 if clean), no longer behind D; acc0 builds it (coordinator, 25 December). pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
+    "note": "Merge verdict at 7ed69ac4: joins ONE tests-and-tools batch on batch C, beside the card batch, with the other two such groups (and #4896 if clean), no longer behind D; acc0 builds it (coordinator, 25 December). pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) Card batch merge verdict at eb4b1b79e3d72e3a8eabb55c15faff223f73261f (probe/pre-card-batch-eb4b1b79-local)."
    },
    "gates_finders": false
   },
@@ -6445,12 +6445,12 @@
    "owner_price_minutes": 240,
    "owner_price_cite": "owner ruling tvofi 2026-12-20, relayed by the round-12 coordinator: \"Size each catch-up seat from round 11's seat estimate for that step\"; the estimate is r11_est_h of the owning seat in dev/audit/rounds/round12/finder-cut/SEATS-dryrun-b29766d5.tsv on handoff/r12-finder-cut",
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": null,
     "commit": null,
     "last_step": null,
     "next_step": "export received 2026-12-24, finder pass running locally",
-    "note": "revision 4: catch-up finder pass"
+    "note": "finder pass done 2026-12-25, F2 and F4 carried to R12-CLASS-CLOSE-PRODUCT"
    }
   },
   {
@@ -6494,12 +6494,12 @@
    "owner_price_minutes": 240,
    "owner_price_cite": "owner ruling tvofi 2026-12-20, relayed by the round-12 coordinator: \"Size each catch-up seat from round 11's seat estimate for that step\"; the estimate is r11_est_h of the owning seat in dev/audit/rounds/round12/finder-cut/SEATS-dryrun-b29766d5.tsv on handoff/r12-finder-cut",
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": null,
     "commit": null,
     "last_step": null,
     "next_step": "export received 2026-12-24, finder pass running locally",
-    "note": "revision 4: catch-up finder pass"
+    "note": "finder pass done 2026-12-25, F2 and F4 carried to R12-CLASS-CLOSE-PRODUCT"
    }
   },
   {
@@ -9928,7 +9928,7 @@
     "last_step": null,
     "next_step": "review (a643808078aa42831, own commits) and cloud test at ef96c477; holds d6aa05d9 and batch C f1745e2e",
     "pr": null,
-    "note": "Merge verdict: joins the card batch. plan source: plan/r12 revision 11 (post-baseline); overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-NZONE-CARD-DOCS): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2)"
+    "note": "Merge verdict: joins the card batch. plan source: plan/r12 revision 11 (post-baseline); overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-NZONE-CARD-DOCS): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) Card batch merge verdict at eb4b1b79e3d72e3a8eabb55c15faff223f73261f (probe/pre-card-batch-eb4b1b79-local)."
    },
    "prework": {
     "4480": "no STATUS line",
@@ -10159,7 +10159,7 @@
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": null,
-    "note": "Merge verdict at 41b7402c: joins ONE tests-and-tools batch on batch C, beside the card batch, with the other two such groups (and #4896 if clean), no longer behind D; acc0 builds it (coordinator, 25 December). plan source: plan/r12 revision 11 (post-baseline); overlap admitted (R12-SEAM-money-settlement, R12-SEAM-solver-dhw-legs, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-SEAM-config-flow-input, R12-TEXT-comments-tooling, R12-TEXT-dev-docs, R12-LEDGERED-SURVIVORS): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2)"
+    "note": "Merge verdict at 41b7402c: joins ONE tests-and-tools batch on batch C, beside the card batch, with the other two such groups (and #4896 if clean), no longer behind D; acc0 builds it (coordinator, 25 December). plan source: plan/r12 revision 11 (post-baseline); overlap admitted (R12-SEAM-money-settlement, R12-SEAM-solver-dhw-legs, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-SEAM-config-flow-input, R12-TEXT-comments-tooling, R12-TEXT-dev-docs, R12-LEDGERED-SURVIVORS): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) Card batch merge verdict at eb4b1b79e3d72e3a8eabb55c15faff223f73261f (probe/pre-card-batch-eb4b1b79-local)."
    },
    "prework": {
     "4480": "no STATUS line",
@@ -10446,7 +10446,7 @@
     "last_step": null,
     "next_step": "fixer queued as q12 job fix-eval-regret-installs-f, stacked on batch C",
     "pr": null,
-    "note": "Merge verdict at 0eccfb37: joins ONE tests-and-tools batch on batch C, beside the card batch, with the other two such groups (and #4896 if clean), no longer behind D; acc0 builds it (coordinator, 25 December). plan source: plan/r12 revision 13; overlap admitted (R12-NZONE-CYCLE-SURFACE): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2)"
+    "note": "Merge verdict at 0eccfb37: joins ONE tests-and-tools batch on batch C, beside the card batch, with the other two such groups (and #4896 if clean), no longer behind D; acc0 builds it (coordinator, 25 December). plan source: plan/r12 revision 13; overlap admitted (R12-NZONE-CYCLE-SURFACE): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) Card batch merge verdict at eb4b1b79e3d72e3a8eabb55c15faff223f73261f (probe/pre-card-batch-eb4b1b79-local)."
    },
    "prework": {},
    "gates_finders": false
@@ -11488,7 +11488,7 @@
     "last_step": null,
     "next_step": "dispatch designer.md",
     "pr": null,
-    "note": "Parts handed off: p2 c9ce21c9 (handoff/r12-fix-m5-card-split-p2), p3 cbadac2f (-p3), p4 864e26b6 (-p4), each on the one before; p1 has a merge verdict at 23463626; reviews of p2, p3, p4 queued or running. Merge verdicts: part 2 c9ce21c9 (79cab46b), part 3 cbadac2f (5171d90b); part 4 864e26b6 blocked, repair fix-r12-m5-card-split-r2; parts 2 to 4 join the card batch after part 4. Part 4 repair d552bf0d has its merge verdict (a8a05a55): parts 2 to 4 now join the card batch."
+    "note": "Parts handed off: p2 c9ce21c9 (handoff/r12-fix-m5-card-split-p2), p3 cbadac2f (-p3), p4 864e26b6 (-p4), each on the one before; p1 has a merge verdict at 23463626; reviews of p2, p3, p4 queued or running. Merge verdicts: part 2 c9ce21c9 (79cab46b), part 3 cbadac2f (5171d90b); part 4 864e26b6 blocked, repair fix-r12-m5-card-split-r2; parts 2 to 4 join the card batch after part 4. Part 4 repair d552bf0d has its merge verdict (a8a05a55): parts 2 to 4 now join the card batch. Card batch merge verdict at eb4b1b79e3d72e3a8eabb55c15faff223f73261f (probe/pre-card-batch-eb4b1b79-local)."
    },
    "prework": {
     "4480": "no STATUS line",
@@ -12623,7 +12623,7 @@
    "resume": {
     "stage": "review",
     "branch": "handoff/r12-card-batch",
-    "note": "Merge verdict: joins the card batch. overlap admitted (R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-dev-docs, R12-NZONE-CARD-DOCS, R12-SEAM-actuation-release-F, R12-TEXT-comments-tests, R12-TEXT-card, R12-TEXT-verify-docs, R12-TEXT-verify-card): Plan deviation: added on the owner order 2026-12-24; it lands before the groups that share its files.",
+    "note": "Merge verdict: joins the card batch. overlap admitted (R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-dev-docs, R12-NZONE-CARD-DOCS, R12-SEAM-actuation-release-F, R12-TEXT-comments-tests, R12-TEXT-card, R12-TEXT-verify-docs, R12-TEXT-verify-card): Plan deviation: added on the owner order 2026-12-24; it lands before the groups that share its files. Card batch merge verdict at eb4b1b79e3d72e3a8eabb55c15faff223f73261f (probe/pre-card-batch-eb4b1b79-local).",
     "commit": "0a77906484a6c2c2a39196e42933ec50d8b266b9",
     "next_step": "one valve-colour change on ef96c477829c (aa6518b50e56b0732); card tests and join come back at the new head"
    },
