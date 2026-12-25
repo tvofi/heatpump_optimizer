@@ -1,0 +1,13 @@
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:134 GUARD_OFF", "driver": "tests/features_cycle.py", "seconds": 1.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:186 CLAMP_DROP", "driver": "tests/features_cycle.py", "seconds": 1.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:186 CLAMP_DROP", "driver": "tests/features_cycle.py", "seconds": 2.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:165 GUARD_OFF", "driver": "tests/features_cycle.py", "seconds": 1.8, "verdict": "crash", "detail": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'", "rc": 1, "failed": 1, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/lockstep.py:123 GUARD_OFF", "driver": "tests/debug_collect.py", "seconds": 2.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/lockstep.py:162 GUARD_OFF", "driver": "tests/debug_collect.py", "seconds": 2.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:420 CLAMP_DROP", "driver": "tests/debug_collect.py", "seconds": 2.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:420 CLAMP_DROP", "driver": "tests/debug_collect.py", "seconds": 2.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:500 CLAMP_DROP", "driver": "tests/debug_collect.py", "seconds": 2.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/sysid.py:232 GUARD_OFF", "driver": "tests/guard_pins.py", "seconds": 14.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:420 CLAMP_DROP", "driver": "tests/guard_pins.py", "seconds": 16.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:420 CLAMP_DROP", "driver": "tests/plan_view.py", "seconds": 3.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:420 CLAMP_DROP", "driver": "tests/features_cycle.py", "seconds": 1.9, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}

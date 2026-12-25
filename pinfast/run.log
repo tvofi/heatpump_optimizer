@@ -37,3 +37,21 @@
 03:30:20 unchanged tests/finite_boundary.py: rc=0 failed=0 193s traced
 03:30:26 unchanged tests/features_inputs.py: rc=0 failed=0 75s traced
 03:30:27 unchanged tests/features_surface.py: rc=0 failed=0 101s traced
+03:30:46 unchanged tests/block_duty.py: rc=0 failed=0 20s traced
+03:30:46 unchanged tests/features_model.py: rc=0 failed=0 218s traced
+03:30:54 unchanged tests/validate.py: rc=0 failed=0 34s traced
+03:31:04 unchanged tests/guard_pins.py: rc=0 failed=0 18s traced
+03:31:05 unchanged tests/manual_plan.py: rc=0 failed=0 19s traced
+03:31:08 unchanged tests/deployment_shape.py: rc=0 failed=0 3s traced
+03:31:08 unchanged tests/assistant.py: rc=0 failed=0 4s traced
+03:31:10 unchanged tests/debug_collect.py: rc=0 failed=0 2s traced
+03:31:11 unchanged tests/plan_view.py: rc=0 failed=0 3s traced
+03:31:12 unchanged tests/features_cycle.py: rc=0 failed=0 2s traced
+03:31:12 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
+03:31:13 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
+03:31:13 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
+03:31:41 unchanged tests/typing_ruler.py: rc=0 failed=0 28s traced
+03:31:56 unchanged tests/features_actuation.py: rc=0 failed=0 89s traced
+03:32:20 unchanged tests/features_dhw.py: rc=0 failed=0 85s traced
+03:32:23 harmless comment under tests/features_cycle.py: LIVES 2s
+03:32:23 crash only custom_components/heatpump_optimizer/zone_solver.py:165 GUARD_OFF under tests/features_cycle.py: TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'
