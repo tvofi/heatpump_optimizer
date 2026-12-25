@@ -4,3 +4,4 @@
 1798171395 CKPT heartbeat: card_browser running snapshot 3d35d110b3a1
 1798171494 CKPT published: VERDICT: PASS snapshot cec18a6a909f
 1798171577 DONE finished: PASS, plan_view rc=0, card_browser rc=0
+1798171676 DONE stopped: second claim ciproxy-batchc-56c57cc7-replay-pair not run, full brief unreadable; first job PASS
