@@ -41663,7 +41663,7 @@ def _lg_band(setpoint, *, hours_since=150.0, tank=37.0, volume=300.0, pump=6.0):
             "dhw_setpoint": setpoint,
             "dhw_min_temperature": setpoint - 5.0,
         },
-        param_overrides={"dhw_legionella_temp": 60.0},
+        param_overrides={"dhw_legionella_temp": 60.0, "dhw_top_climb_c_per_h": 1000.0},  # learned: full rate
         state_overrides={
             "dhw_hours_since_legionella": hours_since,
             "dhw_temperature": tank,
