@@ -1,13 +1,38 @@
 {
+  "custom_components/heatpump_optimizer/comfort_floor.py:raised_floor RETURN_DEL cf854e18": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return np.minimum(low, high - BAND_GAP_C), comfort, mold",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/drift.py:not_ahead BOOLOP aa37dfd4": {
     "killed_by": "tests/guard_pins.py",
     "old": "    return now if stamp is not None and utc_elapsed_seconds(now, stamp) < 0.0 else stamp",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return now if stamp is not None or utc_elapsed_seconds(now, stamp) < 0.0 else stamp`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=3."
   },
+  "custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._collect_evidence RETURN_DEL eed2172a": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return evidence, undecided",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/heat_curve.py:write_persistent RETURN_DEL 0f3b5a83": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return await _write_persistent_target(hass, entry, config, state, reading.value, target, seen, still)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/manual_plan.py:ManualOverride.judge_now BOOLOP 1b02a0b3": {
+    "killed_by": "tests/manual_plan.py",
+    "old": "        cold_room = space == PIN_OFF and (not rails or any(t < floor for t, floor in rails))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`cold_room = space == PIN_OFF or (not rails or any(t < floor for t, floor in rails))`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=4."
+  },
   "custom_components/heatpump_optimizer/off_restore.py:_restore_baseline BOOLOP c40c9780": {
     "killed_by": "tests/features_cycle.py",
     "old": "    if landed and restored is not None:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if landed or restored is not None:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=4."
+  },
+  "custom_components/heatpump_optimizer/published_plan.py:plan_horizon.column RETURN_DEL 53f34775": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return have + [fill] * (n - len(have))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/pump_schedule.py:space_pump_should_run GUARD_OFF d35b96d0": {
     "killed_by": "tests/guard_pins.py",
