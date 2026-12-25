@@ -15,14 +15,16 @@ and tools/replay (the debug-bundle instruments D15 judged):
                              or awaits one and discards a result the coordinator method can
                              return non-None (a reason / a bool) (D10-s1-02).
   C1 sentinel zero           a dict entry whose key names a measurement (_ms, _kwh, _s,
-                             count, n_) published as the literal 0 next to a not-run/failed
-                             status, which a consumer folds as a real measurement (D15-s3-01).
+                             count, or exactly `n_`) published as the literal 0 next to a
+                             not-run/failed status, which a consumer folds as a real
+                             measurement (D15-s3-01). A key merely starting `n_` is not matched.
   C2 no evidence passes      `if <v> is not None:` whose body rejects (continue / return
                              None|False) with no else: a missing value skips the check and
                              passes the filter as clean (D17-s3-03).
   D1 fixed denominator       a RESULT/verdict f-string `{N - len(x)}/N` with N a literal (D15-s1-03).
-  D2 vacuous check           a check over `<doc>.get(k) or {}|[]` whose emptiness is not
-                             itself checked (D15-s1-03's replay-clean).
+  D2 vacuous check           a check over `<doc>.get(k) or {}|[]` (D15-s1-03's replay-clean).
+                             Every such expression in tools/ is flagged, even one whose
+                             emptiness is checked on the next line.
   D3 unloaded replay         a tools/replay entry that constructs the coordinator through the
                              harness without enable_store_loads, so a load-gated path
                              (`if not self._<x>_loaded: return`) is silently never run (D15-s2-03);

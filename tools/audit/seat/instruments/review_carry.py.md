@@ -21,8 +21,9 @@
   verdict line, so it is never read as CARRY); a force-push is
   `FRESH-REVIEW`, and so is a range `app_approve.sh --carry` refuses, with
   its reason: a commit changing a line, a bot subject outside its paths.
-  `--verdict-only` prints the token alone; `bus.sh confirm` grades card C8
-  at a live head it answers CARRY for, and `bus.sh dispatch --reviewed-head`
-  is its other caller, refusing on CARRY only when the latest verdict naming the
-  reviewed head on `verdict/<pr>` is merge (a range never says what a review
-  decided: P348), and `--self-test` grades the ranges.
+  `--verdict-only` prints the token alone. `bus.sh confirm` grades card C8
+  at a live head it answers CARRY for. `bus.sh dispatch --reviewed-head` also
+  calls it, refusing on CARRY only when the latest verdict naming the reviewed
+  head on `verdict/<pr>` is merge (a range never says what a review decided:
+  P348). `cloud_relay.sh` runs it with `--verdict-only` too, in its pending-ci
+  and handoff verdict arms. `--self-test` grades the ranges.
