@@ -6,7 +6,7 @@ tree=f011a9de240ad6601bf2ca7e86de59c5adc91233
 PLANNED (every command, rc or NOT RUN):
   block_duty rc=0
   boost_drift_replay rc=0
-  boost_duration NOT RUN
+  boost_duration rc=0
   manual_plan NOT RUN
   cycle_lane NOT RUN
   guard_pins NOT RUN
@@ -24,4 +24,5 @@ PLANNED (every command, rc or NOT RUN):
 RESULTS:
 block_duty rc=0 seconds=16
 boost_drift_replay rc=0 seconds=252
+boost_duration rc=0 seconds=1
 FAIL LINES:
