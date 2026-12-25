@@ -1,2 +1,3 @@
 1798161778 INIT r12-ciproxy-batchd-features-plan-b4e06326
 1798161811 CKPT started tests/features_plan.py detached at b4e06326 snapshot 75bd6e92d095
+1798162091 CKPT features_plan.py still running; waiting on done marker snapshot 6239c012d3de
