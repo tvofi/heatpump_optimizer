@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "tests/nightly_ha.py", line 3855, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "tests/nightly_ha.py", line 3851, in main
+    return _run_inside(args) if args.inside else _run_outside(args)
+           ~~~~~~~~~~~^^^^^^
+  File "tests/nightly_ha.py", line 3233, in _run_inside
+    seed = json.loads(Path(IN_SEED).read_text())
+                      ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/pathlib/__init__.py", line 787, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/pathlib/__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/opt/hpo/seed.json'
