@@ -53,6 +53,7 @@ part i: 63d343899e PASS (at 2d960d09 merged): instrument self-tests, even steps.
 - wave-script rc=0 (GitHub job 159925189297, this head)
 - typing rc=0 (GitHub job 159925744518, this head)
 - mutation rc=0 (the reviewing seat at 45ac0e07 against main 771c3df7: 474 unpinned of 11576 candidate sites, 524 at the ratchet base ba761dca; the ledger agrees with the deterministic inventory; table only, no mutation run)
+- arch-instrument rc=0 (arch_score.py in run.sh shard 5/6 at 2d960d09 merged, cf195a8c77, carried: no file it reads changed since; arch_score_head.py rc=0 in ciproxy/batchc-45ac0e07-suites-b2)
 
 ## Why each carries
 
