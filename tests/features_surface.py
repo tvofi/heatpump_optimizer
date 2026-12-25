@@ -9145,14 +9145,17 @@ def _nz_meter(groups, **entry):
 
 
 _nz_through = _nz_groups(3)
-_nz_around = [_nz_meter([_nz_replace(g, bypasses_valve=i == at) for i, g in enumerate(_nz_through)]) for at in range(3)]
 _nz_slab_house = {"two_zone_mode": "on", "topology_layout": "valve_upper_direct_slab"}
-R.check("a house meter is refused where any group's circuit goes around the valve, whichever group it is, and with groups "
-        "stored the two floors' layout has no say",
-        _nz_around == [{"base": "house_flow_meter_direct_slab"}] * 3
-        and _nz_meter(_nz_through) == {} == _nz_meter(_nz_through, **_nz_slab_house)
+_nz_floors = [[_nz_replace(g, emitter_kind="slab", slab_mass_kwh_per_k=2.0, slab_transfer_kw_per_k=0.5) if i == at else
+               _nz_replace(g, emitter_kind="direct", slab_mass_kwh_per_k=0.0, slab_transfer_kw_per_k=0.0)
+               for i, g in enumerate(_nz_through)] for at in range(4)]
+_nz_around = [_nz_meter(groups, **_nz_slab_house) for groups in _nz_floors]
+_nz_behind = [_nz_meter([_nz_replace(g, bypasses_valve=True) for g in groups]) for groups in _nz_floors]
+R.check("a house meter is refused where the layout feeds any group's slab around the valve, whichever group it is; a group "
+        "without a slab, and a bypass stored in a house whose layout has none, are not refused",
+        _nz_around == [{"base": "house_flow_meter_direct_slab"}] * 3 + [{}] and _nz_behind == [{}] * 4
         and _nz_meter((), **_nz_slab_house) == {"base": "house_flow_meter_direct_slab"} and _nz_meter(()) == {},
-        f"{_nz_around} {_nz_meter(_nz_through)} {_nz_meter(_nz_through, **_nz_slab_house)}")
+        f"{_nz_around} {_nz_behind}")
 _nz_null = _NzP.from_config({"two_zone_mode": "on"})
 R.check("null control: an install that stores no groups has none in its parameters, its state or its trajectories",
         _nz_null.zone_groups == () == _nz_null.zone_loss_ratios and not _nz_null.nzone_active
@@ -11511,7 +11514,7 @@ def _ze_cell(data):
     between = sum(weight for g in house.zone_groups for _, weight in g.adjacency)
     if not np.isclose(slab, house.slab_thermal_mass) or not np.isclose(between, house.inter_zone_transfer):
         wrong.append(f"slab {slab} or conductance {between} not the house's")
-    direct = before.slab_fed_direct and not before.wood_tank_configured
+    direct = data.get(_ze_c.CONF_TOPOLOGY_LAYOUT) == _ze_c.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB
     if [g.bypasses_valve for g in house.zone_groups] != [direct, False, False]:
         wrong.append("bypass differs from the plant")
     if before.wood_tank_configured and not house.two_tank_modelled:
@@ -11538,16 +11541,110 @@ R.check("the combination cells reach two zones, a direct slab, a store, a wood t
 R.check("every house x plant x hot water cell: saved zones load, rebuild unchanged, keep slab and coupling, "
         "clear back to the house, and an empty finish writes nothing", not _ze_wrong, str(_ze_wrong))
 
-# A wood tank added after the slab zone was saved as bypassing the valve.
-_ze_direct = {**_ze_base, **_ZE_SHAPES["two zones on"], **_ZE_PLANTS["slab fed direct"]}
-_ze_held_direct = _ze_za.build_groups(
-    [_ze_za.ZoneAnswer("A", emitter="slab"), _ze_za.ZoneAnswer("B")], _ze_direct, _ZeTP.from_config(_ze_direct))
-_ze_added_wood = {**_ze_direct, **_ZE_PLANTS["wood tank"], _ze_c.CONF_ZONE_GROUPS: _ze_held_direct}
-_ze_rebuilt = _ze_za.build_groups(
-    _ze_za.answers_of(_ze_added_wood), _ze_added_wood, _ZeTP.from_config(_ze_added_wood))
-R.check("a wood tank added to a house with a direct slab: the next save drops the bypass",
-        [g["bypasses_valve"] for g in _ze_held_direct] == [True, False]
-        and [g["bypasses_valve"] for g in _ze_rebuilt] == [False, False], str(_ze_rebuilt))
+# The plant changed under stored zones: the plan runs on the new plant at once, as
+# if the zones had been saved in it, and a later save changes nothing.
+from heatpump_optimizer import hybrid_source as _ze_hy, room_source as _ze_rs, services as _ze_sv  # noqa: E402
+
+_ZE_WOOD = _ZE_PLANTS["wood tank"]
+_ZE_DIRECT = _ZE_PLANTS["slab fed direct"]
+#: Each plant: its settings, the layout a house of three zones runs in it, and why a hybrid source may not.
+_ZE_CHANGES = {
+    "no valve": ({}, "no_valve", "hybrid_needs_valve"),
+    "throttling valve": (_ZE_VALVE, "single_tank_valve", None),
+    "one tank chosen": ({**_ZE_VALVE, _ze_c.CONF_TOPOLOGY_LAYOUT: "single_tank_valve"}, "single_tank_valve", None),
+    "slab fed direct": (_ZE_DIRECT, "valve_upper_direct_slab", "hybrid_direct_slab"),
+    "direct, valve removed": ({**_ZE_DIRECT, _ze_c.CONF_MIXING_VALVE_MODE: "none"}, "no_valve", "hybrid_needs_valve"),
+    "buffer as store": (_ZE_PLANTS["buffer as store"], "single_tank_valve", None),
+    "wood tank": (_ZE_WOOD, "two_tank_4way", "hybrid_two_tank"),
+    "wood tank, direct chosen": ({**_ZE_DIRECT, **_ZE_WOOD}, "two_tank_4way", "hybrid_two_tank"),
+    "wood tank, one tank chosen": (
+        {**_ZE_WOOD, _ze_c.CONF_TOPOLOGY_LAYOUT: "single_tank_valve"}, "single_tank_valve", "hybrid_with_wood"),
+}
+_ZE_SOURCES = {
+    "heat pump alone": {},
+    "hybrid source": {_ze_c.CONF_HYBRID_SOURCE_ENABLED: True, _ze_c.CONF_HYBRID_SOURCE_CAPACITY_KW: 6.0},
+    "stove in the bedroom": {
+        _ze_c.CONF_ROOM_SOURCE_A_KIND: "stove", _ze_c.CONF_ROOM_SOURCE_A_FLAG_ENTITY: "binary_sensor.stove",
+        _ze_c.CONF_ROOM_SOURCE_A_ZONE: "bedroom"},
+}
+_ZE_THREE = (_ze_za.ZoneAnswer("Kitchen", emitter="slab", area_m2=40.0), _ze_za.ZoneAnswer("Bedroom"),
+             _ze_za.ZoneAnswer("Cellar", emitter="none", day_c=12.0))
+
+
+def _ze_saved_in(config, answers=_ZE_THREE):
+    return {**config, _ze_c.CONF_ZONE_GROUPS: _ze_za.build_groups(answers, config, _ZeTP.from_config(config))}
+
+
+def _ze_moved(rest, was, now):
+    """What is wrong with zones saved in plant ``was`` once the entry holds plant ``now``, as a list."""
+    settings, layout, refused = _ZE_CHANGES[now]
+    fresh = _ZeTP.from_config(_ze_saved_in({**rest, **settings}))
+    held = {**rest, **settings, _ze_c.CONF_ZONE_GROUPS: _ze_saved_in(
+        {**rest, **_ZE_CHANGES[was][0]})[_ze_c.CONF_ZONE_GROUPS]}
+    wrong = []
+    for when, config in (("at once", held), ("after a save", _ze_saved_in(held, _ze_za.answers_of(held)))):
+        house = _ZeTP.from_config(config)
+        around = [g.bypasses_valve for g in house.zone_groups]
+        if house != fresh or house.topology_layout != layout or around != [layout == "valve_upper_direct_slab", False, False]:
+            wrong.append(f"{when}: {house.topology_layout}, around the valve {around}")
+        if _ze_hy.refusal({**config, **_ZE_SOURCES["hybrid source"]}) != refused:
+            wrong.append(f"{when}: a hybrid source is told {_ze_hy.refusal(config)}")
+        if _ZE_SOURCES["stove in the bedroom"].items() <= config.items() and [
+                spec.zone for spec in _ze_rs.specs(config)] != ["bedroom"]:
+            wrong.append(f"{when}: the stove left its zone")
+    return wrong
+
+
+_ze_pairs = {
+    f"{shape} / {source} / {was} -> {now}": _ze_moved({**_ze_base, **_ZE_SHAPES[shape], **_ZE_SOURCES[source]}, was, now)
+    for shape in _ZE_SHAPES for source in _ZE_SOURCES for was in _ZE_CHANGES for now in _ZE_CHANGES}
+_ze_stale = {pair: wrong for pair, wrong in _ze_pairs.items() if wrong}
+R.check("zones saved in any plant, then any other: the plan runs the new plant at once and after a save, in every "
+        "house shape, with a hybrid source, a stove in a zone or neither",
+        len(_ze_pairs) == 729 and not _ze_stale, f"{len(_ze_stale)} of {len(_ze_pairs)}: {list(_ze_stale.items())[:4]}")
+
+
+def _ze_applied(config, layout):
+    """The layout and bypasses in force after ``apply_topology`` stores ``layout``, or its refusal."""
+    entry = FakeEntry(data=dict(config), unique_id="ze")
+    hass = FakeHass()
+    hass.config_entries.entries.append(entry)
+    held, _ze_sv._loaded_entries = _ze_sv._loaded_entries, lambda hass, target=None: [entry]
+    try:
+        _ze_aio.run(_ze_sv.handle_apply_topology(
+            hass, _fl_types.SimpleNamespace(data=_ze_sv.SERVICE_SCHEMA_APPLY_TOPOLOGY({"layout": layout}))))
+    except _ze_sv.ServiceValidationError as err:
+        return err.translation_key
+    finally:
+        _ze_sv._loaded_entries = held
+    house = _ZeTP.from_config({**entry.data, **entry.options})
+    return house.topology_layout, [g.bypasses_valve for g in house.zone_groups]
+
+
+_ze_there = {
+    shape: [_ze_applied(_ze_saved_in({**_ze_base, **settings, **plant}), layout) for plant, layout in (
+        (_ZE_VALVE, "valve_upper_direct_slab"), (_ZE_DIRECT, "single_tank_valve"), (_ZE_WOOD, "valve_upper_direct_slab"))]
+    for shape, settings in _ZE_SHAPES.items()}
+R.check("the card's layout choice reaches a house with stored zones in both directions, whatever its one- or two-zone "
+        "answer; with a wood tank the direct slab is refused",
+        all(got == [("valve_upper_direct_slab", [True, False, False]), ("single_tank_valve", [False] * 3),
+                    "apply_topology_unsupported"] for got in _ze_there.values()), str(_ze_there))
+_ze_one_zone = [_ze_applied(_ze_saved_in({**_ze_base, **_ZE_SHAPES["two zones on"], **_ZE_VALVE}, answers), "valve_upper_direct_slab")
+                for answers in (_ZE_THREE[:1], (_ZE_THREE[1], _ZE_THREE[1]._replace(label="Hall")))]
+_ze_counts = [[g.bypasses_valve for g in _ZeTP.from_config(_ze_saved_in({**_ze_base, **_ZE_DIRECT}, _ZE_THREE[:n])).zone_groups]
+              for n in (1, 2)]
+R.check("one stored zone is a one-zone house, which has no direct slab layout; zones without underfloor heating have "
+        "no circuit to feed around the valve",
+        _ze_one_zone == ["apply_topology_unsupported", ("single_tank_valve", [False, False])]
+        and _ze_counts == [[False], [True, False]], str((_ze_one_zone, _ze_counts)))
+
+# The wood tank entered on the options page itself, over zones saved with the slab fed direct.
+_ze_o, _ze_e = _ze_options(_ze_saved_in({**_ze_base, **_ZE_SHAPES["two zones on"], **_ZE_DIRECT}))
+_ze_walk = [_ZeTP.from_config({**_ze_e.data, **_ze_e.options}).topology_layout]
+_ze_aio.run(_ze_o._save_or_menu(dict(_ZE_WOOD), "thermal_model_building"))
+_ze_walk.append(_ZeTP.from_config({**_ze_e.data, **_ze_e.options}).topology_layout)
+R.check("a wood tank saved on an options page over stored zones is simulated as a store at once",
+        _ze_walk == ["valve_upper_direct_slab", "two_tank_4way"], str(_ze_walk))
 
 
 # The editor's edges, each a behaviour a changed line would alter.
@@ -11614,12 +11711,37 @@ _ze_tight = {**_ze_base, _ze_c.CONF_MIN_TEMP: 21.0, _ze_c.CONF_COMFORT_TEMP_NIGH
 _ze_band = _ze_build([_ze_za.ZoneAnswer("A", day_c=19.0, night_c=17.0)], _ze_tight)[0]
 R.check("a house band narrower than its targets adds no margin to a zone's",
         (_ze_band["comfort_min_c"], _ze_band["comfort_max_c"]) == (17.0, 19.0), str(_ze_band))
-_ze_own = _ze_build([_ze_za.ZoneAnswer("A", day_c=19.0)], _ze_base)
+_ze_own = _ze_build([_ze_za.ZoneAnswer("A", area_m2=1.0, loss_factor=0.5, day_c=19.0)], _ze_base)
 _ze_own[0].update(comfort_min_c=10.0, solar_share=7.0)
 _ze_again = _ze_build(_ze_za.answers_of({**_ze_base, _ze_c.CONF_ZONE_GROUPS: _ze_own}),
                       {**_ze_base, _ze_c.CONF_ZONE_GROUPS: _ze_own})[0]
 R.check("an unchanged target keeps the stored floor, and a stored share of the sun stays",
         (_ze_again["comfort_min_c"], _ze_again["solar_share"]) == (10.0, 7.0), str(_ze_again))
+_ze_cold_room = _ze_build([_ze_za.ZoneAnswer("A", area_m2=1.0, loss_factor=0.5), _ze_za.ZoneAnswer("B", emitter="none", day_c=12.0)], _ze_base)
+_ze_cold_entry = {**_ze_base, _ze_c.CONF_ZONE_GROUPS: _ze_cold_room}
+_ze_now_heated = _ze_build([a._replace(emitter="direct") for a in _ze_za.answers_of(_ze_cold_entry)], _ze_cold_entry)
+_ze_ceilings = (_ze_cold_room[1]["comfort_max_c"], _ze_now_heated[1]["comfort_max_c"], _ze_build(
+    [_ze_za.ZoneAnswer("A"), _ze_za.ZoneAnswer("B", emitter="none", day_c=26.0)], _ze_base)[1]["comfort_max_c"])
+R.check("a room without an emitter may be as warm as the house: the plan does not cool the heated rooms to keep it "
+        "near its own low target; given an emitter, its band follows its target",
+        _ze_ceilings == (_ze_c.DEFAULT_MAX_TEMP, 12.0 + _ze_c.DEFAULT_MAX_TEMP - _ze_c.DEFAULT_COMFORT_TEMP_DAY, 26.0)
+        and _ze_cold_room[1]["comfort_min_c"] < 12.0, str(_ze_ceilings))
+from heatpump_optimizer import zone_solver as _ze_zs  # noqa: E402
+
+_ze_table = _ze_zs.zone_table(_ZeTP.from_config(_ze_cold_entry))
+
+
+def _ze_pull(heated_c, cold_c):
+    """What one step costs for standing off the targets, 21 °C in the heated room and 12 °C in the one without an emitter."""
+    air = np.array([[[heated_c], [cold_c]]])
+    sides = tuple(np.array(rows) for rows in ([[21.0], [12.0]], [[19.0], [10.0]], [[23.0], [23.0]], [[2.0], [2.0]]))
+    return float(_ze_zs.comfort_terms(air, sides, _ze_table, 5.0, (2.0, 0.025))[1][0])
+
+
+_ze_pulls = [_ze_pull(*at) for at in ((21.0, 12.0), (21.0, 17.0), (21.0, 11.0), (22.0, 12.0), (20.0, 12.0))]
+R.check("a room without an emitter costs nothing for standing above its target, so the plan does not hold the heated rooms "
+        "under theirs to cool it; below its target it does, and a heated room does on both sides",
+        _ze_pulls[:2] == [0.0, 0.0] and _ze_pulls[2] > 0.0 and _ze_pulls[3] == _ze_pulls[4] > 0.0, str(_ze_pulls))
 _ze_floors = {**_ze_base, **_ZE_SHAPES["two zones from floor keys"]}
 R.check("in a two-zone house the zones share both floors' air mass",
         np.isclose(sum(g["thermal_mass_kwh_per_k"] for g in _ze_build(

@@ -251,7 +251,7 @@ class Zone:
     loss ``ua`` (after the learned split, before the learned scale) and each
     neighbour's exchange, by its row, are kW/K. The cost weights add up to 1
     and weigh the quadratic breach and the pull. ``exposure`` is the row's part
-    of the wind and rain the house stands in.
+    of the wind and rain the house stands in. ``heated``: the row has an emitter.
     """
 
     air: str
@@ -265,6 +265,7 @@ class Zone:
     solar_share: float
     gain_share: float
     exposure: float
+    heated: bool
     neighbours: tuple[tuple[int, float], ...]
 
 
@@ -278,7 +279,7 @@ def zone_table(p: ThermalParameters) -> tuple[Zone, ...]:
             Zone(
                 f"air:{g.group_id}", f"air:{g.group_id}", f"slab:{g.group_id}" if slab else None,
                 g.thermal_mass_kwh_per_k, g.slab_mass_kwh_per_k, g.slab_transfer_kw_per_k if slab else 1.0,
-                ua, area, solar, area, g.exposure_factor, near)
+                ua, area, solar, area, g.exposure_factor, g.emitter_share > 0.0, near)
             for g, slab, ua, area, solar, near in zip(
                 groups, arrays.is_slab.tolist(), p.zone_heat_losses, arrays.area_share.tolist(),
                 arrays.solar_share.tolist(), neighbours))
@@ -289,7 +290,7 @@ def zone_table(p: ThermalParameters) -> tuple[Zone, ...]:
         Zone(
             name, "room", "slab" if slab else None, g.thermal_mass_kwh_per_k, g.slab_mass_kwh_per_k,
             p.slab_heat_transfer_floored if slab else 1.0,
-            ua, 1.0 / len(groups), g.solar_share, g.area_share, g.exposure_factor, near)
+            ua, 1.0 / len(groups), g.solar_share, g.area_share, g.exposure_factor, True, near)
         for name, g, slab, ua, near in zip(names, groups, arrays.is_slab.tolist(), losses, neighbours))
 
 
@@ -336,7 +337,8 @@ def comfort_terms(
     outside the bounds and a full band off the target cost; ``width`` rounds the
     bounds' corners (``batchmath.rounded_hinge``). The quadratic breach
     and the pull are averaged by the rows' cost weights. The linear price is
-    not: a small cold room pays it whole. The additions run left to right in
+    not: a small cold room pays it whole. A row without an emitter is pulled up
+    to its target and never down: only colder neighbours could cool it. The additions run left to right in
     the rows' order, which the two floors' floats need.
     """
     target, low, high, band = comfort
@@ -344,11 +346,15 @@ def comfort_terms(
     plans, rows, n = air.shape
     under, over = rounded_hinge(low - air, width), rounded_hinge(air - high, width)
 
+    off_target = (air - target) / band
+    if not all(zone.heated for zone in zones):
+        off_target = np.where([[zone.heated] for zone in zones], off_target, np.minimum(off_target, 0.0))
+
     def sums(series: np.ndarray) -> np.ndarray:
         return row_sums(series.reshape(plans * rows, n)).reshape(plans, rows)
 
     under_sq, over_sq, under_l1, over_l1, off = (
-        sums(series) for series in (under ** 2, over ** 2, under, over, ((air - target) / band) ** 2))
+        sums(series) for series in (under ** 2, over ** 2, under, over, off_target ** 2))
     quadratic = linear = near = np.zeros(plans)
     for k, zone in enumerate(zones):
         quadratic = quadratic + zone.cost_weight * under_sq[:, k] * 10.0 + zone.cost_weight * over_sq[:, k] * 10.0

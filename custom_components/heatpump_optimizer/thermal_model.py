@@ -120,7 +120,7 @@ from .flow_lift import FLOW_SUPPLY_MAX_C, charge_offset_priors, curve_supply_tem
 from .entry_config import EntryConfig
 from .const import finite_float, typed_number
 from .wood_fuel import wood_furnace_on
-from .zone_groups import ZoneGroupSpec, legacy_zone_groups, zone_loss
+from .zone_groups import ZoneGroupSpec, in_plant, legacy_zone_groups, zone_loss
 from .zone_physics import (
     EULER_MONOTONE_MAX_RATIO, PumpHeat, first_row, house_tracks, simulate_nzone, step_implicit_nzone, step_legacy_two_zone,
 )
@@ -1140,7 +1140,8 @@ class ThermalParameters:
         )
 
         values["two_zone_enabled"] = two_zone_from_config(config)
-        values["zone_groups"] = parsed.zone_groups
+        values["zone_groups"] = in_plant(parsed.zone_groups, values["topology_layout_override"], wood_tank=values[
+            "wood_tank_configured"], throttling=mixing_valve.is_throttling(values["mixing_valve_mode"]))
         for key, allowed in PLUMBING_ANSWERS.items():
             values[key] = config.get(key) if config.get(key) in allowed else None
         values["pump_max_outlet_c"] = parsed.heat_pump_max_outlet_temp

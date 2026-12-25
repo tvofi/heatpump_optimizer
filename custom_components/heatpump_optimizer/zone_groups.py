@@ -21,7 +21,7 @@ from typing import TYPE_CHECKING, Any, Literal
 
 import numpy as np
 
-from .const import finite_float
+from .const import TOPOLOGY_VALVE_UPPER_DIRECT_SLAB, finite_float, topology_layout_valid
 
 if TYPE_CHECKING:
     from .thermal_model import ThermalModel, ThermalParameters, ThermalState
@@ -75,7 +75,8 @@ class ZoneGroupSpec:
     ``rooms`` are of ``CONF_ROOM_TEMPERATURE_ENTITIES``. Every share is a weight,
     and ``exposure_factor`` is of the wind and rain the house stands in. The slab
     fields are above 0 for a slab and 0 without one. A circuit that
-    ``bypasses_valve`` drinks raw tank water. A comfort temperature of ``None`` is
+    ``bypasses_valve`` drinks raw tank water; the entry's plumbing layout says which
+    do whenever it is read (``in_plant``), whatever was stored. A comfort temperature of ``None`` is
     the house's own. ``adjacency`` is ``(peer group id, kW/K)``.
     """
 
@@ -318,6 +319,20 @@ def validate_zone_groups_payload(
         if unknown:
             raise ValueError(f"not a configured room thermometer: {', '.join(unknown)}")
     return groups
+
+
+def in_plant(
+    groups: Sequence[ZoneGroupSpec], layout: str | None, *, throttling: bool, wood_tank: bool,
+) -> tuple[ZoneGroupSpec, ...]:
+    """``groups`` with ``bypasses_valve`` as the plant has it now: every slab where
+    the stored ``layout`` feeds it direct and the plant can run that, else none.
+
+    Never as the save had it: a layout, valve or wood tank changed since then
+    would leave the plan on the old plumbing.
+    """
+    direct = layout == TOPOLOGY_VALVE_UPPER_DIRECT_SLAB and topology_layout_valid(
+        layout, two_zone=len(groups) > 1, throttling=throttling, wood_probe=wood_tank)
+    return tuple(replace(group, bypasses_valve=direct and group.emitter_kind == "slab") for group in groups)
 
 
 def legacy_zone_groups(p: ThermalParameters) -> tuple[ZoneGroupSpec, ...]:

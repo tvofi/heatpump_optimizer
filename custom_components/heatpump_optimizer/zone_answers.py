@@ -121,12 +121,18 @@ def _slug(label: str, taken: set[str]) -> str:
 
 
 def _comfort(answer: ZoneAnswer, before: ZoneGroupSpec | None, config: Mapping[str, Any]) -> dict[str, Any]:
-    """A zone's four comfort temperatures: the house's own band, moved to its target."""
+    """A zone's four comfort temperatures: the house's own band, moved to its target.
+
+    A zone without an emitter keeps the house's own highest temperature. Its
+    neighbours warm it whatever its target, so a lower one has the plan let the
+    heated rooms go cold to cool it.
+    """
     day = answer.day_c
     night = day if answer.night_c is None else answer.night_c
     if day is None or night is None:
         return dict.fromkeys(("comfort_day_c", "comfort_night_c", "comfort_min_c", "comfort_max_c"))
-    if before is not None and (before.comfort_day_c, before.comfort_night_c) == (day, night):
+    heated = answer.emitter != EMITTER_NONE
+    if before is not None and (before.comfort_day_c, before.comfort_night_c, before.emitter_share > 0.0) == (day, night, heated):
         return {}
 
     def house(key: str, default: float) -> float:
@@ -134,12 +140,13 @@ def _comfort(answer: ZoneAnswer, before: ZoneGroupSpec | None, config: Mapping[s
         return default if value is None else value
 
     below = house(CONF_COMFORT_TEMP_NIGHT, DEFAULT_COMFORT_TEMP_NIGHT) - house(CONF_MIN_TEMP, DEFAULT_MIN_TEMP)
-    above = house(CONF_MAX_TEMP, DEFAULT_MAX_TEMP) - house(CONF_COMFORT_TEMP_DAY, DEFAULT_COMFORT_TEMP_DAY)
+    top = house(CONF_MAX_TEMP, DEFAULT_MAX_TEMP)
+    above = top - house(CONF_COMFORT_TEMP_DAY, DEFAULT_COMFORT_TEMP_DAY)
     return {
         "comfort_day_c": day,
         "comfort_night_c": night,
         "comfort_min_c": min(day, night) - max(0.0, below),
-        "comfort_max_c": max(day, night) + max(0.0, above),
+        "comfort_max_c": max(day, night) + max(0.0, above) if heated else max(day, night, top),
     }
 
 
@@ -187,13 +194,11 @@ def _emitter(answer: ZoneAnswer, slab_area: float, house: ThermalParameters) -> 
     if answer.emitter != "slab":
         return {
             "emitter_kind": "direct", "emitter_share": 0.0 if answer.emitter == EMITTER_NONE else loss,
-            "slab_mass_kwh_per_k": 0.0, "slab_transfer_kw_per_k": 0.0, "bypasses_valve": False,
+            "slab_mass_kwh_per_k": 0.0, "slab_transfer_kw_per_k": 0.0,
         }
     part = answer.area_m2 / slab_area
     return {
         "emitter_kind": "slab", "emitter_share": loss,
-        # A wood tank's layout has no circuit around the valve.
-        "bypasses_valve": house.slab_fed_direct and not house.wood_tank_configured,
         "slab_mass_kwh_per_k": house.slab_thermal_mass * part,
         "slab_transfer_kw_per_k": house.slab_heat_transfer * part,
     }
@@ -232,6 +237,7 @@ def build_groups(
             area_share=answer.area_m2,
             solar_share=_solar_share(answer, before),
             adjacency=adjacency[group_id],
+            bypasses_valve=False,  # the plant's, read with the entry
             **_emitter(answer, slab_area, house),
             **_comfort(answer, before, config),
         )
