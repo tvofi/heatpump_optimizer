@@ -131,3 +131,4 @@
 06:05:35 KILLED custom_components/heatpump_optimizer/zone_learning.py:392 GUARD_OFF by tests/features_model.py (124s): another thermometer in one group empties that group's ratio alone, at its loss before: the level re-anchors to the house's configured split without it
 06:05:58 KILLED custom_components/heatpump_optimizer/zone_solver.py:500 CLAMP_DROP by tests/features_model.py (23s): flat-price 1z unvalved (winter): savings ≈ 0 and accounting closes
 06:09:15 time limit custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND under tests/features_surface.py
+06:14:15 time limit custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND under tests/plan_view.py
