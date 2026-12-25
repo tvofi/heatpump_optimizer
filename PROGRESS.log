@@ -1,3 +1,4 @@
 1798163287 INIT r12-ciproxy-batchc-fcc82e02-mutation
 1798163299 HB alive
 1798163299 CKPT started: claimed ciproxy-batchc-fcc82e02-mutation; fetching pins snapshot 6c433193c1cf
+1798163457 CKPT unshallow fetch running in background; pins next snapshot a36e8f2ba4ea
