@@ -10,7 +10,7 @@ harness_headers rc=1 seconds=243
 structure rc=0 seconds=209
 cycle_lane rc=0 seconds=169
 stress rc=1 seconds=924
-backtest NOT RUN
+backtest rc=0 seconds=90
 boost_drift_replay NOT RUN
 optimality NOT RUN
 edge NOT RUN
