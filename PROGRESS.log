@@ -5,3 +5,4 @@
 1798203990 CKPT deps installed (libturbojpeg via libturbojpeg pkg; docker daemon absent -> venv path); launching nightly_ha 2026.12.3 detached snapshot 85c0a7fae4a2
 1798203997 HB waits for done-nightly
 1798204007 HB waits for done-prep
+1798204025 CKPT venv py3.14 + HA 2026.12.3 prepared; relaunching nightly_ha snapshot 0cf879855617
