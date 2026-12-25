@@ -6,3 +6,4 @@
 1798204653 HB alive
 1798204654 HB waits for done-d2tables
 1798204811 CKPT DONE: ciproxy d2-late tables result pushed and read back (VERDICT: PASS); run took about 7 minutes; claiming next short job snapshot df9edd08a890
+1798204842 CKPT claimed ciproxy-d2-abl-priceb; NOTE: a second claim of ciproxy-d2-abl-leakprice was made by mistake in the same session (claim line run twice); its body was not read snapshot 490c8656e2ae
