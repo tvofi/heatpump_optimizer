@@ -22,7 +22,7 @@ self-test corpus-mirror rc=0 (90 s, logs/013.log)
 self-test owner-only-channel rc=0 (80 s, logs/014.log)
 self-test loop-ledger rc=0 (24 s, logs/015.log)
 self-test field-coverage rc=0 (17 s, logs/016.log)
-self-test comment-poster: NOT RUN
+self-test comment-poster rc=0 (0 s, logs/017.log)
 self-test push-script-decisions: NOT RUN
 self-test app-push: NOT RUN
 self-test app-approval: NOT RUN

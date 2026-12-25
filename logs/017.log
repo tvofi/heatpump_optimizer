@@ -1,0 +1,112 @@
+ok   arm1_defect_body_refused
+ok   arm1_defect_message_names_the_flag
+ok   arm1_defect_predicate_true
+ok   arm2_healthy_body_accepted
+ok   arm3_positive[@/abs/path.md]
+ok   arm3_positive[@rel/path.md]
+ok   arm3_positive[@bare-name.md]
+ok   arm3_positive[@./x]
+ok   arm3_positive[@~/x]
+ok   arm3_positive[/private/tmp/x/out/body.md]
+ok   arm3_positive[@../up/one.md]
+ok   arm3_negative[frozen at b86a4bd]
+ok   arm3_negative[claimed-by: zcode · branch zcode/audit-r2-216]
+ok   arm3_negative[docs/HANDOVER.md is stale.]
+ok   arm3_negative[Fix review: merge]
+ok   arm3_negative[v6.3.18]
+ok   arm3_negative[#201]
+ok   arm3_negative[https://github.com/tvofi/heatpump_optimizer/pull/738]
+ok   arm3_negative[leaves #201 open.]
+ok   arm3_negative[See tools/audit/briefs/fixer.md step 3 for the null control.]
+ok   arm3_negative[LGTM]
+READBACK id=1 live_len=23 want_len=23 live_sha=4f4546b123666c53 want_sha=4f4546b123666c53 identical=True
+ok   arm4_identical_passes
+READBACK id=1 live_len=22 want_len=23 live_sha=457b99a0ab6ab3bb want_sha=4f4546b123666c53 identical=False
+  live first line: 'the body that was sent'
+ok   arm4_refuses_one_byte_difference
+READBACK id=1 live_len=36 want_len=23 live_sha=32051c7c55a86106 want_sha=4f4546b123666c53 identical=False
+  live first line: 'a completely different comment body'
+ok   arm4_refuses_wrong_comment_id
+ok   arm4_refuses_no_body_field
+ok   arm4_refuses_null_body_field
+ok   arm4_refuses_nonstring_body_field
+READBACK id=1 live_len=0 want_len=23 live_sha=e3b0c44298fc1c14 want_sha=4f4546b123666c53 identical=False
+  live first line: ''
+ok   arm4_refuses_empty_body_field
+ok   arm4_refuses_absent_file
+ok   arm4_refuses_empty_file
+ok   arm4_refuses_whitespace_only_file
+ok   arm4_refuses_over_cap_body
+ok   arm4_accepts_body_at_cap
+ok   arm5_refuses_body_directly_in_scratchpad
+ok   arm5_refuses_body_directly_in_tmp
+ok   arm5_accepts_body_in_seat_subdirectory
+ok   arm5_accepts_body_in_mkdtemp
+ok   arm5_refuses_body_directly_in_TMPDIR
+ok   arm5_refuses_body_directly_in_HOME
+ok   arm5_refuses_body_directly_in_claude_uid
+ok   arm5_refuses_plain_mkstemp_file
+ok   arm5_refuses_link_to_root_file
+ok   arm5_accepts_link_to_seat_file
+ok   arm_privacy_refuses_a_body_naming_the_home (#2310)
+ok   arm_privacy_passes_the_home_relative_body (null control)
+ok   arm_privacy_post_dry_run_refuses_this_hosts_home (the wiring)
+OK body_file=/tmp/gh_comment_selftest_nfkm34ue/seat/leak.md chars=56 sha=47b04d7922f952a3
+DRY RUN: refusals passed, nothing written
+ok   arm_privacy_post_dry_run_passes_another_path (null control)
+ok   arm6_brief_row_refused_on_post
+ok   arm6_brief_row_refused_on_patch
+OK body_file=/tmp/gh_comment_selftest_nfkm34ue/seat/guard-wd.md chars=56 sha=662e904fe4934de1
+DRY RUN: refusals passed, nothing written
+ok   arm6_withdraw_naming_the_id_posts
+ok   arm6_withdraw_naming_another_id_is_refused
+OK body_file=/tmp/gh_comment_selftest_nfkm34ue/seat/guard-noid.md chars=25 sha=1a2b158979911769
+DRY RUN: refusals passed, nothing written
+ok   arm6_word_without_a_mandate_id_posts
+OK body_file=/tmp/gh_comment_selftest_nfkm34ue/seat/guard-noword.md chars=30 sha=41075d39d3e5e043
+DRY RUN: refusals passed, nothing written
+ok   arm6_mandate_id_without_the_word_posts_and_reads_no_thread
+OK body_file=/tmp/gh_comment_selftest_nfkm34ue/seat/guard-i7.md chars=56 sha=662e904fe4934de1
+DRY RUN: refusals passed, nothing written
+ok   arm6_non_201_post_posts_and_reads_no_thread
+OK body_file=/tmp/gh_comment_selftest_nfkm34ue/seat/guard-p7.md chars=56 sha=662e904fe4934de1
+DRY RUN: refusals passed, nothing written
+ok   arm6_patch_of_a_non_201_comment_posts
+OK body_file=/tmp/gh_comment_selftest_nfkm34ue/seat/guard-repo.md chars=56 sha=662e904fe4934de1
+DRY RUN: refusals passed, nothing written
+ok   arm6_another_repository_posts
+ok   arm6_field_text_refused_on_post
+ok   arm6_field_text_refused_on_patch
+OK body_file=/tmp/gh_comment_selftest_nfkm34ue/seat/guard-plain.md chars=583 sha=2bd00271dc9eb9db
+DRY RUN: refusals passed, nothing written
+ok   arm6_field_text_without_the_word_posts (null control)
+OK body_file=/tmp/gh_comment_selftest_nfkm34ue/seat/guard-plain-p.md chars=583 sha=2bd00271dc9eb9db
+DRY RUN: refusals passed, nothing written
+ok   arm6_field_text_without_the_word_patches (null control)
+OK body_file=/tmp/gh_comment_selftest_nfkm34ue/seat/guard-longer.md chars=56 sha=0164ac67febe2e5d
+DRY RUN: refusals passed, nothing written
+ok   arm6_id_inside_a_longer_number_posts (the gate's whole-number test)
+OK body_file=/tmp/gh_comment_selftest_nfkm34ue/seat/guard-old.md chars=18 sha=415b8ce4e36fa477
+DRY RUN: refusals passed, nothing written
+ok   arm6_an_expired_grant_is_not_guarded
+OK body_file=/tmp/gh_comment_selftest_nfkm34ue/seat/guard-alien.md chars=18 sha=6b2765ca27f07472
+DRY RUN: refusals passed, nothing written
+ok   arm6_a_grant_by_another_account_is_not_guarded
+OK body_file=/tmp/gh_comment_selftest_nfkm34ue/seat/guard-state.md chars=18 sha=b7c7bbf13567ac6a
+DRY RUN: refusals passed, nothing written
+ok   arm6_a_comment_that_is_no_grant_is_not_guarded
+ok   arm6_a_grant_on_the_continuation_issue_is_guarded
+ok   arm6_a_patch_on_the_continuation_issue_is_guarded
+ok   arm6_record_issues_are_201_then_its_continuation
+ok   arm7_a_post_to_201_is_refused_naming_the_record_issue
+OK body_file=/tmp/gh_comment_selftest_nfkm34ue/seat/guard-old-repo.md chars=10 sha=c9ecf5e54c7b3f26
+DRY RUN: refusals passed, nothing written
+ok   arm7_a_post_to_201_of_another_repository_passes (null control)
+OK body_file=/tmp/gh_comment_selftest_nfkm34ue/seat/guard-old-p.md chars=10 sha=c9ecf5e54c7b3f26
+DRY RUN: refusals passed, nothing written
+ok   arm7_a_patch_of_a_201_comment_is_not_refused_by_it (edits still land)
+ok   arm6_a_thread_read_that_fails_refuses
+ok   arm4_refuses_non_integer_id
+ok   arm4_refuses_zero_id
+TOTAL: 0 failed
+SELF-TEST PASSED
