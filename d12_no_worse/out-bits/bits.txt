@@ -1,0 +1,4 @@
+bits solves 208 208 errors 0 differ 0
+bits-control solves 8 8 errors 0 differ 0
+CONTROL SEES NOTHING, so the check above proves little
+SAME
