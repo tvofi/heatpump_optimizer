@@ -5,3 +5,4 @@
 1798223898 HB alive
 1798224197 HB waits for never-x
 1798224471 HB waits for done-bill
+1798224502 CKPT zone-group row measured; checks pass head, fail base snapshot b728fc027a1c
