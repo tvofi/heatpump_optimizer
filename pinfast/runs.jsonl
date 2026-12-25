@@ -153,3 +153,5 @@
 {"site": "custom_components/heatpump_optimizer/process_plant.py:222 BOOLOP", "driver": "tests/features_plan.py", "seconds": 968.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/scenario_savings.py:599 CMP_BOUND", "driver": "tests/features_plan.py", "seconds": 942.8, "verdict": "killed", "detail": "no covered hour and nothing to spread books zero energy without dividing", "rc": 1, "failed": 1, "ended_early": true}
 {"site": "custom_components/heatpump_optimizer/thermal_model.py:273 GUARD_OFF", "driver": "tests/features_plan.py", "seconds": 968.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/process_plant.py:222 BOOLOP", "driver": "tests/boost_drift_replay.py", "seconds": 326.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/thermal_model.py:273 GUARD_OFF", "driver": "tests/boost_drift_replay.py", "seconds": 345.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}

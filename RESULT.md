@@ -7,7 +7,7 @@ state=partial
 written=35
 survivors=0
 
-46 site(s): 37 killed, 9 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 75 min on 4 workers.
+46 site(s): 37 killed, 9 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 79 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/coordinator.py:2827 BOOLOP -- killed by tests/features_inputs.py: MODE_ENTITY fee unavailable/stale returns None for fee, price, and view; _input_health tracks the slot; rules mode and live 0.40 remain fini
 pinned   custom_components/heatpump_optimizer/ledger.py:232 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -46,8 +46,8 @@ pinned   custom_components/heatpump_optimizer/zone_physics.py:221 GUARD_OFF -- k
 pinned   custom_components/heatpump_optimizer/zone_physics.py:252 CLAMP_DROP -- killed by tests/features_surface.py: a full tank takes no more: each stands at its ceiling and books what it refused
 pinned   custom_components/heatpump_optimizer/zone_physics.py:252 CLAMP_DROP -- killed by tests/features_surface.py: a wood fire under the tank's ceiling warms it by all the heat it does not give away
 pinned   custom_components/heatpump_optimizer/zone_physics.py:278 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
-OPEN custom_components/heatpump_optimizer/process_plant.py:222 BOOLOP -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': 'IndexError AT THE MUTATED LINE, to be read: IndexError: list index out of range'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 25 
-OPEN custom_components/heatpump_optimizer/thermal_model.py:273 GUARD_OFF -- table's own verdict: killed by tests/features_model.py; crash: {'tests/features_model.py': 'numpy.linalg.LinAlgError: Last 2 dimensions of the array must be square', 'tests/features_surface.py': 'numpy.linalg.LinAlgError: Last 2 dimensions of the array must be square'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 13 
+OPEN custom_components/heatpump_optimizer/process_plant.py:222 BOOLOP -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': 'IndexError AT THE MUTATED LINE, to be read: IndexError: list index out of range'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 24 
+OPEN custom_components/heatpump_optimizer/thermal_model.py:273 GUARD_OFF -- table's own verdict: killed by tests/features_model.py; crash: {'tests/features_model.py': 'numpy.linalg.LinAlgError: Last 2 dimensions of the array must be square', 'tests/features_surface.py': 'numpy.linalg.LinAlgError: Last 2 dimensions of the array must be square'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 12 
 OPEN custom_components/heatpump_optimizer/thermal_model.py:2113 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 32 
 OPEN custom_components/heatpump_optimizer/thermal_model.py:4064 RETURN_DEL -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': "KeyError: 'zone_air'"}; time limit: none; cannot judge: ['tests/entities.py']; not run: 32 
 OPEN custom_components/heatpump_optimizer/valve_store.py:464 GUARD_OFF -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': "TypeError: 'NoneType' object is not subscriptable"}; time limit: none; cannot judge: ['tests/entities.py']; not run: 32 
@@ -56,5 +56,5 @@ OPEN custom_components/heatpump_optimizer/valve_store.py:988 GUARD_OFF -- table'
 OPEN custom_components/heatpump_optimizer/valve_store.py:1034 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
 OPEN custom_components/heatpump_optimizer/valve_store.py:1034 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
 
-still running: custom_components/heatpump_optimizer/process_plant.py:222 BOOLOP tests/boost_drift_replay.py for 5 min; base tests/boost_drift_replay.py for 5 min; custom_components/heatpump_optimizer/thermal_model.py:2113 GUARD_OFF tests/features.py for 5 min; custom_components/heatpump_optimizer/thermal_model.py:273 GUARD_OFF tests/boost_drift_replay.py for 3 min
+still running: custom_components/heatpump_optimizer/thermal_model.py:2113 GUARD_OFF tests/features.py for 9 min; custom_components/heatpump_optimizer/thermal_model.py:4064 RETURN_DEL tests/features.py for 4 min; custom_components/heatpump_optimizer/valve_store.py:464 GUARD_OFF tests/features.py for 3 min; custom_components/heatpump_optimizer/thermal_model.py:273 GUARD_OFF tests/optimality.py for 1 min
 VERDICT: INCOMPLETE
