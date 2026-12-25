@@ -7579,7 +7579,7 @@ for _d in (0.0, 0.2):
             if not _ok[0] or abs(_end - (55.0 - _pl_dc._STORE_MARGIN_K)) > 1e-9:
                 _fc_bad.append((_d, _c, _t0, float(_lv[0]), _end))
 R.check("a hot-water fill to the ceiling lands on it at derate 0 and 0.2, a floored COP included", not _fc_bad, repr(_fc_bad))
-_lv_o = [SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(dhw_store=SimpleNamespace(combi=_c, charge_max_temp=55.0))), _dhw_requirement=_r, _cycle_off=None)
+_lv_o = [SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(dhw_store=SimpleNamespace(limited=_c, charge_max_temp=55.0))), _dhw_requirement=_r, _cycle_off=None)
          for _c, _r in ((True, None), (True, np.array([40.0, 55.0])), (True, np.array([40.0, 60.0])), (False, np.array([40.0, 60.0])))]
 _lv_ws = _pl_opt._with_buffer_exo(_lv_o[0], _lv_w, None, _lv_dw)
 R.check("a simulation carries the hot-water requirement where a disinfection cycle takes it over a combi store's limit, and only there",
