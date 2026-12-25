@@ -5,26 +5,17 @@ structure rc=0 seconds=185
 harness_headers rc=0 seconds=210
 env_drift rc=0 seconds=127
 golden rc=0 seconds=341
-card rc=1 seconds=0
-card_drift rc=1 seconds=0
+card rc=0 seconds=256
+card_drift rc=0 seconds=6
 arch_score_head rc=0 seconds=131
 
-## FAIL lines (3 lines after each), planted self-test lines not excluded
-### doc_claims
-    | 31:  ok   the build exits 0 with no FAIL line
-    | 32-  ok   every README Documentation row is a built page
-    | 33-  ok   docs/ecl110.md still resolves: a pointer to docs/heat-curve.md in the tree, a redirect to its page on the site
-    | 34-  ok   no built page requests anything from a third party
-    | --
-    | 65:  ok   a minimal tree builds: its README and its one row, exit 0, no FAIL line (baseline)
-    | 66-  ok   a dead anchor makes the build red
-    | 67:  ok   a build that dies without a FAIL line is red, naming its exit
-    | 68-  ok   two anchor-free documents with one page name are red, naming the collision (not only through a dead anchor)
-    | 69-  ok   a tree with no tracked-file list is red
-    | 70-  ok   a missing build script is red with no page built
-### card
-    | 1:FAIL: plan payload /tmp/plandata-456ec4289a59.json not found — run tests/plan_view.py first
-### card_drift
-    | 1:FAIL: plan payload /tmp/plandata-456ec4289a59.json not found -- run tests/plan_view.py first
+NOTE: card and card_drift first ran with rc=1 in 0 seconds: FAIL line 'plan payload ... not found -- run tests/plan_view.py first'.
+They were re-run after tests/plan_view.py (rc=0, payload written under the temp root). Both red-then-green runs are in this record; the first runs' logs are not kept.
+tests/plan_view.py itself: rc=0 (log: logs/plan_view.log).
+The card run took longer than 220 s in the foreground and was re-run detached; the detached run is the one recorded.
 
-VERDICT: FAIL
+## FAIL lines
+doc_claims: 'FAIL' occurrences are planted self-test lines (names such as 'no FAIL line' and 'ok' rows), not failures; excluded.
+card / card_drift: no FAIL line in the re-run logs.
+
+VERDICT: PASS
