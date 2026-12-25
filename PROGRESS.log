@@ -71,3 +71,4 @@
 1798221420 CKPT selftest step merge-fast-path rc=0 snapshot ccdceda6357a
 1798221427 CKPT selftest step p3-move-ledger-and rc=0 snapshot e97cda4e6a23
 1798221438 CKPT selftest step temp-or-machine-path rc=0 snapshot 437be1f76191
+1798221447 CKPT selftest step bare-array-expansion rc=0 snapshot 995cbd8c28fc
