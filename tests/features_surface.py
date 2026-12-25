@@ -10344,20 +10344,21 @@ R.check(
     repr(_ak_reports),
 )
 
-# #4482: a map row a clock ahead stamped is dropped, by MapRows and by the accuracy load.
+# #4482: a map row a clock ahead stamped is dropped by the draw record's load.
 from heatpump_optimizer import draw_range as _ak_draw  # noqa: E402
 from homeassistant.util import dt as _ak_dt  # noqa: E402
 
 _ak_now = datetime(2026, 3, 15, 12, 0, tzinfo=timezone.utc)
 _ak_min = int(_ak_now.timestamp()) // 60
 _ak_row = lambda start: (start, 5) + (None,) * 13 + ("hold", "space")  # noqa: E731
-_ak_map = _ak_draw.MapRows()
-_ak_map.rows.extend(_ak_row(_ak_min + d) for d in (-30, 0, 1, -10))
-_ak_map.drop_ahead(_ak_min)
+_ak_range = _ak_draw.DrawRange()
+_ak_range.map.rows.extend(_ak_row(_ak_min + d) for d in (-30, 0, 1, -10))
+_ak_data = _ak_range.as_dict()
+_ak_kept = [[r[0] - _ak_min for r in _ak_draw.DrawRange.from_dict(_ak_data, *at).map.rows] for at in ((_ak_min,), ())]
 R.check(
-    "#4482: MapRows.drop_ahead drops the rows starting after now and keeps the rest",
-    [r[0] - _ak_min for r in _ak_map.rows] == [-30, 0, -10] and _ak_map.rows.maxlen == _ak_draw.MAP_ROWS,
-    repr(list(_ak_map.rows)),
+    "#4482: a draw record's load drops the rows starting after now_min and keeps the rest",
+    _ak_kept == [[-30, 0, -10], [-30, 0, 1, -10]],
+    repr(_ak_kept),
 )
 
 

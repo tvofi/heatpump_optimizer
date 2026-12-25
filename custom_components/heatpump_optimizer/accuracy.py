@@ -481,7 +481,7 @@ class AccuracyTracker:
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any] | None) -> "AccuracyTracker":
+    def from_dict(cls, data: dict[str, Any] | None, now_min: float = math.inf) -> "AccuracyTracker":
         tracker = cls()
         if not isinstance(data, dict):
             return tracker
@@ -544,7 +544,7 @@ class AccuracyTracker:
                     continue
                 tracker.lead_pending.append((when, lead, predicted))
         tracker.promises = _stored_promises(data.get("promises"))
-        tracker.draw = DrawRange.from_dict(data.get("draw"))
+        tracker.draw = DrawRange.from_dict(data.get("draw"), now_min)
         since = data.get("evidence_since")
         if since:
             tracker.evidence_since = stored_instant(
