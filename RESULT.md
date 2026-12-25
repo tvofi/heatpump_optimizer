@@ -7,7 +7,7 @@ tree=5e113dd9801d3e33656f6b8a70be9ce15b9380e0
 doc_claims rc=0 seconds=385
 class_ratchet rc=0 seconds=102
 harness_headers rc=1 seconds=243
-structure NOT RUN
+structure rc=0 seconds=209
 cycle_lane NOT RUN
 stress NOT RUN
 backtest NOT RUN
