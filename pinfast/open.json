@@ -8,9 +8,11 @@
     "tests/assistant.py",
     "tests/block_duty.py",
     "tests/boost_duration.py",
+    "tests/config_flow_steps.py",
     "tests/debug_collect.py",
     "tests/features_cycle.py",
     "tests/guard_pins.py",
+    "tests/manual_plan.py",
     "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/wood_advisor.py"
@@ -27,7 +29,6 @@
     "tests/backtest.py",
     "tests/boost_drift_replay.py",
     "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
@@ -42,7 +43,6 @@
     "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
-    "tests/manual_plan.py",
     "tests/optimality.py",
     "tests/stress.py",
     "tests/structure.py",
@@ -99,6 +99,7 @@
    "anchor": "custom_components/heatpump_optimizer/sysid.py:HousePlant.of_params BOOLOP 5e0fa996",
    "new": "if p.several_zones or p.nzone_active:",
    "passed": [
+    "tests/features_actuation.py",
     "tests/guard_pins.py"
    ],
    "crash": {},
@@ -122,7 +123,6 @@
     "tests/doc_claims.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
@@ -143,7 +143,9 @@
    "site": "custom_components/heatpump_optimizer/sysid.py:1971 BOOLOP",
    "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.seed_from_plant BOOLOP e97d9aed",
    "new": "if plant.nzone_active or plant.several_zones:",
-   "passed": [],
+   "passed": [
+    "tests/features_actuation.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -165,7 +167,6 @@
     "tests/doc_claims.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
@@ -238,6 +239,7 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:_band_edges GUARD_OFF e2c6c032",
    "new": "if False:",
    "passed": [
+    "tests/features_actuation.py",
     "tests/features_cycle.py"
    ],
    "crash": {},
@@ -263,7 +265,6 @@
     "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
@@ -288,6 +289,7 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:_band_edges CLAMP_DROP c97165d6",
    "new": "high = config.max_temp if zone.min_c is None else (config.max_temp)",
    "passed": [
+    "tests/features_actuation.py",
     "tests/features_cycle.py"
    ],
    "crash": {},
@@ -313,7 +315,6 @@
     "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
@@ -337,7 +338,9 @@
    "site": "custom_components/heatpump_optimizer/zone_solver.py:125 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:own_figures GUARD_OFF c47a465b",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/features_actuation.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -361,7 +364,6 @@
     "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
@@ -387,6 +389,7 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:own_figures GUARD_OFF 05ea88ca",
    "new": "if False:",
    "passed": [
+    "tests/features_actuation.py",
     "tests/features_cycle.py"
    ],
    "crash": {},
@@ -412,7 +415,6 @@
     "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
@@ -437,6 +439,7 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:own_figures BOOLOP f3860c14",
    "new": "if widen_by or low is not None:",
    "passed": [
+    "tests/features_actuation.py",
     "tests/features_cycle.py"
    ],
    "crash": {},
@@ -462,7 +465,6 @@
     "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
@@ -487,6 +489,7 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:own_figures GUARD_OFF 7608aac8",
    "new": "if False:",
    "passed": [
+    "tests/features_actuation.py",
     "tests/features_cycle.py"
    ],
    "crash": {},
@@ -512,7 +515,6 @@
     "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
@@ -536,7 +538,9 @@
    "site": "custom_components/heatpump_optimizer/zone_solver.py:164 CLAMP_DROP",
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:_band CLAMP_DROP 3b28d57a",
    "new": "\"max_temp\": (config.max_temp) if high is None else high}",
-   "passed": [],
+   "passed": [
+    "tests/features_actuation.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -560,7 +564,6 @@
     "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
@@ -781,7 +784,9 @@
    "site": "custom_components/heatpump_optimizer/zone_solver.py:304 RETURN_DEL",
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:zone_state RETURN_DEL fb7e9274",
    "new": "pass",
-   "passed": [],
+   "passed": [
+    "tests/typing_ruler.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -821,7 +826,6 @@
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/validate.py",
     "tests/wood_advisor.py"
    ]
@@ -832,9 +836,11 @@
    "new": "if False:",
    "passed": [
     "tests/block_duty.py",
+    "tests/config_flow_steps.py",
     "tests/debug_collect.py",
     "tests/features_cycle.py",
     "tests/guard_pins.py",
+    "tests/manual_plan.py",
     "tests/plan_view.py"
    ],
    "crash": {},
@@ -851,7 +857,6 @@
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
@@ -866,7 +871,6 @@
     "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
-    "tests/manual_plan.py",
     "tests/optimality.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
@@ -930,8 +934,11 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:shortfall_kw CLAMP_DROP 67d5fd5a",
    "new": "short = short + ((asked) - max(given, 0.0))",
    "passed": [
+    "tests/block_duty.py",
+    "tests/config_flow_steps.py",
     "tests/debug_collect.py",
     "tests/guard_pins.py",
+    "tests/manual_plan.py",
     "tests/plan_view.py"
    ],
    "crash": {},
@@ -945,11 +952,9 @@
     "tests/arch_score_head.py",
     "tests/assistant.py",
     "tests/backtest.py",
-    "tests/block_duty.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
@@ -965,7 +970,6 @@
     "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
-    "tests/manual_plan.py",
     "tests/optimality.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
@@ -980,8 +984,11 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:shortfall_kw CLAMP_DROP 67d5fd5a",
    "new": "short = short + (max(asked, 0.0) - (given))",
    "passed": [
+    "tests/block_duty.py",
+    "tests/config_flow_steps.py",
     "tests/debug_collect.py",
     "tests/guard_pins.py",
+    "tests/manual_plan.py",
     "tests/plan_view.py"
    ],
    "crash": {},
@@ -995,11 +1002,9 @@
     "tests/arch_score_head.py",
     "tests/assistant.py",
     "tests/backtest.py",
-    "tests/block_duty.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
@@ -1015,7 +1020,6 @@
     "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
-    "tests/manual_plan.py",
     "tests/optimality.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
@@ -1030,7 +1034,12 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:held_zones GUARD_OFF fad4ad42",
    "new": "if False:",
    "passed": [
-    "tests/debug_collect.py"
+    "tests/block_duty.py",
+    "tests/config_flow_steps.py",
+    "tests/debug_collect.py",
+    "tests/guard_pins.py",
+    "tests/manual_plan.py",
+    "tests/plan_view.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -1043,11 +1052,9 @@
     "tests/arch_score_head.py",
     "tests/assistant.py",
     "tests/backtest.py",
-    "tests/block_duty.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
@@ -1062,11 +1069,8 @@
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
-    "tests/guard_pins.py",
     "tests/harness_headers.py",
-    "tests/manual_plan.py",
     "tests/optimality.py",
-    "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
@@ -1079,7 +1083,9 @@
    "site": "custom_components/heatpump_optimizer/zone_solver.py:519 RETURN_DEL",
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:steady_loss_kw RETURN_DEL 275f0cb9",
    "new": "pass",
-   "passed": [],
+   "passed": [
+    "tests/typing_ruler.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -1119,7 +1125,6 @@
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/validate.py",
     "tests/wood_advisor.py"
    ]
