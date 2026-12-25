@@ -74,3 +74,4 @@
 1798200904 CKPT job 3 running: 128 of 140 steps done; non-zero so far: 000 (CI diff context), 125 (mutant router, 0s, checking log) snapshot b82165825c4d
 1798201144 CKPT job 3 running: 137 of 140 steps done; non-zero: 000, 125, 128 (224s), 131-135 (0s each); reading logs at end snapshot 1ada699959c3
 1798201361 HB alive
+1798201416 DONE job 3 published (746d6533, VERDICT FAIL: 9 non-zero steps, 125 and 128 are real self-test failures); jobs 1-2 published; DONE
