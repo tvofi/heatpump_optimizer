@@ -42,3 +42,4 @@
 1798198167 CKPT DONE: side 1/2 published to ciproxy/job-d12-main-side-88b4b398-p1 at 7cded7bf, VERDICT PASS snapshot 13a51b5442cc
 1798198173 DONE finished
 1798198223 DONE STOPPED: Your work is published: end the session now and free the place.
+1798198227 CKPT side 1/2 finished; reading status before publish snapshot fbdc51e15e7b
