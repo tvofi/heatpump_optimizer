@@ -15,3 +15,4 @@
 1798161940 INBOX acked through 1
 1798162183 CKPT verdict's cause 2 reproduced and cured: the tail rule must outlive a plan the solver emptied; last failures being read snapshot 4620603c527d
 1798162544 HB alive
+1798163004 CKPT trigger distance being fixed; full seen set next snapshot eb0e5a5b13d4
