@@ -6,3 +6,4 @@
 1798203792 HB waits for done-d2null2
 1798203824 HB alive
 1798203925 DONE null2 PASS published at b473372f; read back
+1798204094 DONE claimed ciproxy-d2-late-3c0bee27-tests-a but lost its brief text; no work run, job left claimed for the orchestrator
