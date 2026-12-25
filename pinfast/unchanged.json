@@ -58,5 +58,11 @@
   "failed": 0,
   "seconds": 303.3,
   "harmless": "LIVES"
+ },
+ "tests/plan_view.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 2.6,
+  "harmless": "LIVES"
  }
 }
