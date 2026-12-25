@@ -54,9 +54,24 @@
     "old": "        cold_room = space == PIN_OFF and (not rails or any(t < floor for t, floor in rails))",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`cold_room = space == PIN_OFF and (not rails or any(t <= floor for t, floor in rails))`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
   },
+  "custom_components/heatpump_optimizer/pump_schedule.py:floor_rails GUARD_OFF 514d0ec2": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "    if params.nzone_active:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=6."
+  },
   "custom_components/heatpump_optimizer/pump_schedule.py:floor_rails RETURN_DEL 0573cad7": {
     "killed_by": "tests/features_actuation.py",
     "old": "    return [(float(z), floors[0]) for z in zones if z is not None]",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=3."
+  },
+  "custom_components/heatpump_optimizer/pump_schedule.py:space_pump_should_run GUARD_OFF d35b96d0": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "        if temp < floor + margin:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=4."
+  },
+  "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.two_floors RETURN_DEL b6bf8e3b": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "        return self.two_zone_enabled and not self.nzone_active",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=5."
   }
 }
