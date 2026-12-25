@@ -2,3 +2,4 @@
 1798216865 HB alive
 1798217024 CKPT driver started detached: warm-up then 20 alternating runs, interim publish after first pair snapshot b2702e7c5dd0
 1798217031 HB waits for done-ciproxy-d1
+1798217304 HB waits for done-ciproxy-d1
