@@ -35,6 +35,7 @@ import json
 import os
 import sys
 import tempfile
+from collections import deque
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -89,6 +90,30 @@ def ablated() -> set[str]:
     return {c for c in os.environ.get("ARCHSCORE_ABLATE", "").split(",") if c}
 
 
+STDLIB_WALK = ast.walk
+
+
+def _walk(node: ast.AST):
+    """``ast.walk``, the same nodes in the same order, without its two inner generators: a measurement
+    walks millions of nodes and spends a quarter of its time there."""
+    todo = deque((node,))
+    pop, add = todo.popleft, todo.append
+    while todo:
+        node = pop()
+        for name in node._fields:
+            value = getattr(node, name, None)
+            if isinstance(value, ast.AST):
+                add(value)
+            elif isinstance(value, list):
+                for item in value:
+                    if isinstance(item, ast.AST):
+                        add(item)
+        yield node
+
+
+ast.walk = _walk
+
+
 def load_structure(root: Path):
     """``tests/structure.py`` as a fresh module object measuring ``root``."""
     spec = importlib.util.spec_from_file_location("archscore_structure", REPO / "tests" / "structure.py")
@@ -108,6 +133,7 @@ def structure_rows(root: Path) -> dict:
     off = ablated()
     S = load_structure(root)
     S.seam_metrics = _stub_seams
+    S.in_function_copies = lambda trees: []  # not a score metric, and a tenth of the run
     K.ANNOTATED_AS_PLAIN = "C26" not in off
     if "C3" not in off:
         S.duplicate_clones = lambda trees, *a, **kw: K.gapped_clones(S, trees)
