@@ -6,3 +6,4 @@
 1798216676 CKPT fetched snapshot 5cd5cc0bc943
 1798216703 HB waits for done-step1b
 1798216968 CKPT step1: MemoryError, going to step 2 snapshot de1a0ee8c904
+1798217026 HB alive
