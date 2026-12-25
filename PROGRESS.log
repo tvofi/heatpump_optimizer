@@ -9,3 +9,4 @@
 1798221109 CKPT cause found: propagate reads a forwarder (_await_off_loop) once for all its callers, so each job is handed every other job's arguments; trying a visit per callable handed snapshot ae65bb4fcb64
 1798221145 CKPT visit per callable handed: D2 and 0b8e18b7 end, value 4; oracle and self-tests next snapshot 1c1adccced7f
 1798221379 HB self-test case written, red on the old engine
+1798221416 HB alive
