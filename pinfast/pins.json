@@ -19,10 +19,20 @@
     "old": "        if sunny[i]:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/process_plant.py:_add_pipes GUARD_OFF 400391be": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        if is_zone_place(dst) and fed[src] > 1:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=4."
+  },
   "custom_components/heatpump_optimizer/process_plant.py:_room_host GUARD_OFF 5bca1734": {
     "killed_by": "tests/features_surface.py",
     "old": "    if zone_place(zone) in zones:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/pv.py:paid_price CMP_BOUND 1bbcb745": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    paid = np.where(share > 0, imports - share * import_margin(imports, export_price), imports)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`paid = np.where(share >= 0, imports - share * import_margin(imports, export_price), imports)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
   },
   "custom_components/heatpump_optimizer/scenario_offer.py:async_validate_scenario_input RETURN_DEL 481af64d": {
     "killed_by": "tests/typing_ruler.py",
