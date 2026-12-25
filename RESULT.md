@@ -18,7 +18,7 @@ tests/debug_collect.py rc=0 seconds=2
 tests/deployment_shape.py rc=0 seconds=3
 tests/ha_contract.py rc=0 seconds=0
 tests/manual_plan.py rc=0 seconds=15
-tests/open_meteo.py NOT RUN
+tests/open_meteo.py rc=0 seconds=0
 tests/solar_alignment.py NOT RUN
 tests/validate.py NOT RUN
 tests/wood_advisor.py NOT RUN
@@ -37,4 +37,5 @@ tests/debug_collect.py rc=0 seconds=2
 tests/deployment_shape.py rc=0 seconds=3
 tests/ha_contract.py rc=0 seconds=0
 tests/manual_plan.py rc=0 seconds=15
+tests/open_meteo.py rc=0 seconds=0
 
