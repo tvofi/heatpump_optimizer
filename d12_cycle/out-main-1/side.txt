@@ -1,0 +1,6 @@
+cores 4 x86_64 main 88b4b39842505cf7c2b084d1c38ee3a5de9623ee part 1 of 6 tool 5c2bbc2bf7295d76c5f7a7d03a6604ddd6e241f5
+TRIAL CLEAN [{'plant': 'main', 'row': '837 valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, limit 50, winter_mild', 'variant': 0, 'by': 'main', 'over_the_pump_kwh': 0.0, 'found': 0, 'cpu': 44.0, 'number': 25.628, 'miss': 0.0, 'bill': 18.337, 'kwh': 19.3, 'water': 0.0, 'cold': 0.0, 'hot': 0.0, 'starts': 1, 'ends': {'room': 21.9, 'slab': 28.4, 'upper': 21.74, 'lower': 22.06, 'store': 40.01}, 'apart': 0.0}]
+trial done, 50 s
+again: 230 s
+nolimit: 247 s
+bits: 327 s
