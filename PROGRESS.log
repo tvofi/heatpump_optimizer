@@ -1,3 +1,5 @@
 1798211036 INIT r12-ciproxy-d1m-clos-d
 1798211042 CKPT INIT: setup starting, CLOSURES part d of batch D1 snapshot 2947bc4af687
 1798211196 CKPT recording node closures (card.mjs, card_drift.mjs, md_tables.mjs) detached; strace install and host_probe first snapshot 4ea094e27b95
+1798211204 HB alive
+1798211205 HB waits for done-ciproxy-d1m-clos-d
