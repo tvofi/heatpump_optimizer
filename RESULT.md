@@ -50,3 +50,4 @@ Rows (metric | tree | ablate | rc | wall | peak RSS | value, or the last line of
 - **family_orphan_overrides** | tree=null | ablate=unset | rc=0 | wall=3s | peak_rss=308MB | {"_inlined_bases": 0, "family_orphan_overrides": 0}
 - **family_orphan_overrides** | tree=D | ablate=unset | rc=0 | wall=3s | peak_rss=318MB | {"_inlined_bases": 0, "family_orphan_overrides": 0}
 - **family_orphan_overrides** | tree=DC15 | ablate=C15 | rc=0 | wall=4s | peak_rss=318MB | {"_inlined_bases": 0, "family_orphan_overrides": 0}
+- **unread_private_globals** | tree=null | ablate=unset | rc=0 | wall=4s | peak_rss=178MB | {"_inlined_bases": 0, "unread_private_globals": 0}
