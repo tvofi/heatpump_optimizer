@@ -16,6 +16,7 @@ pool: run.sh default order, 47 invocations less tests/entities.py and tests/stre
 == planned scripts (rc / seconds)
   env_drift_claims rc=0 seconds=1
   closure_selftest rc=0 seconds=4
+  features rc=0 seconds=1142
 
 == FAIL lines (each with the 3 lines after it)
 
