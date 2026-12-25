@@ -2,3 +2,4 @@
 1798175897 HB alive
 1798175897 CKPT checked out 45ac0e07, building venv-ci for the batch C suite run snapshot 9c3c323da898
 1798176185 CKPT ran tests/doc_claims.py rc=143 snapshot 834367caf088
+1798176312 CKPT ran tests/class_ratchet.py rc=0 snapshot 466b81119eef
