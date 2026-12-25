@@ -824,7 +824,6 @@ R.check(
 # --- R12: the disinfection cycle is held to its end ---------------------------
 R.section("R12: the disinfection cycle is held to its end")
 from heatpump_optimizer import boost as _r12_boost  # noqa: E402
-from heatpump_optimizer import fault_hold as _r12_fault  # noqa: E402
 from heatpump_optimizer import pump_arbiter as _r12_arb  # noqa: E402
 from heatpump_optimizer.plan_step import plan_step_index as _r12_index  # noqa: E402
 from heatpump_optimizer.tank_top import SensorStep as _R12Step  # noqa: E402
@@ -1034,12 +1033,12 @@ def _r12_interrupts():
     held.block_length["dhw"] = timedelta(hours=2)
     out["block set before the start"] = why()
     held.blocked.clear()
-    real = _r12_fault.held
-    _r12_fault.held = lambda entry: True
+    real = _dh_leg_mod.fault_hold.held
+    _dh_leg_mod.fault_hold.held = lambda entry: True
     try:
         out["fault hold"] = why()
     finally:
-        _r12_fault.held = real
+        _dh_leg_mod.fault_hold.held = real
     for key, name in (("quiet_off_windows", "off window"), ("quiet_silent_windows", "silent window")):
         with_config(coord, {key: "00:00-23:45"})
         out[name] = why()
