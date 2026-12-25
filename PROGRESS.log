@@ -1,2 +1,3 @@
 1798172549 INIT r12-ciproxy-batchc-hang-floor-c-f53f834f
 1798172558 CKPT INIT: claimed ciproxy-batchc-hang-floor-c-f53f834f, starting checkout snapshot a274fc242f50
+1798172819 CKPT patched tests/nightly_ha.py (probe eaefe25f); started 2025.6.0 heartbeat run, 12 rounds detached snapshot 42f97259acd9
