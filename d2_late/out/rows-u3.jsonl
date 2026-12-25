@@ -73,3 +73,4 @@
 {"row": "T h16", "v": 0, "cpu": 1.23, "evals": 403, "bill": 18.535, "over": 0.056, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 32.033}
 {"row": "T h16", "v": 1, "cpu": 1.09, "evals": 489, "bill": 18.535, "over": 0.056, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 32.033}
 {"row": "T h17", "v": 0, "cpu": 2.98, "evals": 1063, "bill": 29.704, "over": 0.0, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 38.618}
+{"row": "T h17", "v": 1, "cpu": 3.19, "evals": 1052, "bill": 29.704, "over": 0.0, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 38.618}
