@@ -15,7 +15,7 @@ VERDICT: INCOMPLETE
 - warm-up MAIN import: rc=0
 - warm-up MAIN run (synthetic-dhw-only, discarded): rc=0
 - run 1: D install-away: rc=0
-- run 2: MAIN install-away: rc=NOT RUN
+- run 2: MAIN install-away: rc=0
 - run 3: D synthetic-dhw-only: rc=NOT RUN
 - run 4: MAIN synthetic-dhw-only: rc=NOT RUN
 
@@ -24,13 +24,13 @@ VERDICT: INCOMPLETE
 | run | fixture | tree | rc | cpu_ratio | loop_cpu_ratio | ref_ms | loop_ref_ms | solver/evaluation counters |
 |---|---|---|---|---|---|---|---|---|
 | run1 | install-away | D | 0 | 1142.2 | 0.4067 | 32.0116 | 87.7111 | none in record |
-| run2 | install-away | MAIN | NOT RUN | | | | | |
+| run2 | install-away | MAIN | 0 | 985.874 | 0.4204 | 32.6466 | 98.8703 | none in record |
 | run3 | synthetic-dhw-only | D | NOT RUN | | | | | |
 | run4 | synthetic-dhw-only | MAIN | NOT RUN | | | | | |
 
 ## D/MAIN ratios, same fixture
 
-- install-away: NOT RUN (one of the pair has no figures)
+- install-away: cpu_ratio D/MAIN = 1.1586; loop_cpu_ratio D/MAIN = 0.9674
 - synthetic-dhw-only: NOT RUN (one of the pair has no figures)
 
 ## Notes
