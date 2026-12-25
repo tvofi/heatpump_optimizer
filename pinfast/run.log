@@ -69,3 +69,13 @@
 05:37:37 KILLED custom_components/heatpump_optimizer/pump_schedule.py:98 GUARD_OFF by tests/guard_pins.py (11s): R11-D3-PINS-actuation srr-holiday rails read the holiday setback floor; R11-D3-PINS-actuation srr-away rails read the away setback floor; R11-D3-PINS-actuation 
 05:37:46 KILLED custom_components/heatpump_optimizer/sysid.py:1968 BOOLOP by tests/guard_pins.py (10s): R11-D3-PINS-sysid b4f7503c one-state UA half-width main path (D3-wave-b4f7503c6959449d); R11-D3-PINS-sysid f6016f6a one-state UA half-width covariance branch (D
 05:37:48 KILLED custom_components/heatpump_optimizer/thermal_model.py:632 BOOLOP by tests/guard_pins.py (11s): R11-D3-PINS-actuation 9b72b944 breached zone floor outranks the guard
+05:38:34 harmless comment under tests/typing_ruler.py: LIVES 19s
+05:38:34 KILLED custom_components/heatpump_optimizer/batchmath.py:76 RETURN_DEL by tests/typing_ruler.py (19s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+05:38:34 KILLED custom_components/heatpump_optimizer/entry_config.py:187 RETURN_DEL by tests/typing_ruler.py (18s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+05:38:34 KILLED custom_components/heatpump_optimizer/fabric_learning.py:609 RETURN_DEL by tests/typing_ruler.py (18s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+05:38:36 KILLED custom_components/heatpump_optimizer/lockstep.py:86 RETURN_DEL by tests/typing_ruler.py (19s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+05:38:38 KILLED custom_components/heatpump_optimizer/lockstep.py:213 RETURN_DEL by tests/typing_ruler.py (19s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+05:38:53 KILLED custom_components/heatpump_optimizer/off_restore.py:275 RETURN_DEL by tests/typing_ruler.py (19s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+05:38:55 KILLED custom_components/heatpump_optimizer/optimizer.py:400 RETURN_DEL by tests/typing_ruler.py (19s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+05:38:58 KILLED custom_components/heatpump_optimizer/optimizer.py:3697 RETURN_DEL by tests/typing_ruler.py (19s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+05:38:58 KILLED custom_components/heatpump_optimizer/optimizer.py:1112 RETURN_DEL by tests/typing_ruler.py (20s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
