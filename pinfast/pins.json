@@ -64,6 +64,11 @@
     "old": "            self, state, (pump_heat_kw, max(0.0, external_heat_kw), buffer_exo_kw),",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`self, state, (pump_heat_kw, (0.0), buffer_exo_kw),`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
   },
+  "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.several_zones CMP_BOUND efe78b9e": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        return len(self.zone_groups) > 1 if self.nzone_active else self.two_zone_enabled",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return len(self.zone_groups) >= 1 if self.nzone_active else self.two_zone_enabled`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
+  },
   "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.topology_layout GUARD_OFF 1c30e2a1": {
     "killed_by": "tests/features_surface.py",
     "old": "        if self.nzone_active and throttling and zone_bypasses_valve(self):",
@@ -98,6 +103,11 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "    return ZoneDelivery(q) if T_wood is None else ZoneDelivery(q, 0.0, wood_draw, wood_loss)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/valve_store.py:zone_bypasses_valve BOOLOP cf170a3d": {
+    "killed_by": "tests/features_model.py",
+    "old": "    return p.two_zone_enabled and p.slab_fed_direct",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return p.two_zone_enabled or p.slab_fed_direct`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
   },
   "custom_components/heatpump_optimizer/zone_groups.py:ZoneArrays.node RETURN_DEL c1f187da": {
     "killed_by": "tests/typing_ruler.py",
