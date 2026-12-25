@@ -1,0 +1,90 @@
+ROWS 135 | not worse: {'equal': 104}
+NOISE on main, spread over the four variants (median, 95th percentile, most): {'number': [0.039, 0.343, 0.695], 'cold': [0.0, 0.0, 0.031], 'hot': [0.0, 0.0, 0.001], 'water': [0.013, 0.233, 1.614], 'over': [0.0, 0.0, 0.0], 'starts': [1.0, 3.0, 4.0]}
+STORE OVER ITS LIMIT, rows on main and on the head: [0, 0]
+SECONDS {'main': 1760, 'head': 1162}
+PLANTS APART by more than 0.02 K for main's own plan: 0 []
+A PLAN'S OWN PLANT DOES NOT GIVE BACK ITS PUBLISHED TEMPERATURES (0.02 K): 0 []
+A PLAN'S OWN TREE DOES NOT GIVE BACK ITS PUBLISHED OBJECTIVE (0.01): 0 []
+
+INCOMPLETE: 0
+
+NOT PLAYED: 0
+
+ONLY THE HEAD FAILS: 0
+
+HOT WATER SHORTER, ROOM COLDER OR STORE HOTTER THAN ITS LIMIT: 0
+
+WORSE: 22
+   install 153 no_valve/zones=True/wood=False/dhw=separate + wood coil/buffer=probe only/valve=True: WORSE: number +0.215 (22.36 -> 22.58; noise 0.063, 0.289), bill 20.64 -> 19.21, starts 5.00 -> 7.50
+        by the head's own yardstick: better: number -0.103 (22.11 -> 22.01; noise 0.127, 0.073), bill 20.64 -> 19.21, starts 5.00 -> 7.50
+   install 205 no_valve/zones=True/wood=True/dhw=separate/buffer=large/valve=True: WORSE: number +0.644 (10.21 -> 10.85; noise 0.069, 1.237), bill 10.94 -> 8.93
+        by the head's own yardstick: better: number -0.115 (9.89 -> 9.77; noise 0.069, 0.037), bill 10.94 -> 8.93
+   install 247 single_tank_valve/zones=False/wood=False/dhw=none/buffer=absent/valve=True: WORSE: number +0.180 (10.18 -> 10.36; noise 0.061, 0.078), bill 12.27 -> 11.22
+        by the head's own yardstick: equal: number -0.030 (10.09 -> 10.06; noise 0.060, 0.062), bill 12.27 -> 11.22
+   install 319 single_tank_valve/zones=False/wood=True/dhw=separate + wood coil/buffer=absent/valve=True: WORSE: number +0.152 (29.51 -> 29.67; noise 0.014, 0.116), bill 19.84 -> 19.32
+        by the head's own yardstick: better: number -0.087 (28.99 -> 28.90; noise 0.017, 0.016), bill 19.84 -> 19.32
+   install 361 single_tank_valve/zones=True/wood=False/dhw=none/buffer=probe only/valve=True: WORSE: number +0.849 (6.97 -> 7.82; noise 0.053, 0.719), bill 8.56 -> 6.67
+        by the head's own yardstick: equal: number +0.005 (6.89 -> 6.89; noise 0.107, 0.070), bill 8.56 -> 6.67
+   install 39 no_valve/zones=False/wood=False/dhw=separate + wood coil/buffer=absent/valve=True: WORSE: number +0.152 (29.51 -> 29.67; noise 0.014, 0.116), bill 19.84 -> 19.32
+        by the head's own yardstick: better: number -0.087 (28.99 -> 28.90; noise 0.017, 0.016), bill 19.84 -> 19.32
+   install 433 single_tank_valve/zones=True/wood=True/dhw=separate + wood coil/buffer=probe only/valve=True: WORSE: number +0.215 (22.36 -> 22.58; noise 0.063, 0.289), bill 20.64 -> 19.21, starts 5.00 -> 7.50
+        by the head's own yardstick: better: number -0.103 (22.11 -> 22.01; noise 0.127, 0.073), bill 20.64 -> 19.21, starts 5.00 -> 7.50
+   install 485 two_tank_4way/zones=False/wood=False/dhw=separate/buffer=large/valve=True: WORSE: number +0.611 (14.32 -> 14.93; noise 0.069, 1.650), bill 13.91 -> 11.57
+        by the head's own yardstick: better: number -0.251 (14.08 -> 13.83; noise 0.069, 0.035), bill 13.91 -> 11.57
+   install 527 two_tank_4way/zones=False/wood=True/dhw=none/buffer=absent/valve=True: WORSE: number +0.180 (10.18 -> 10.36; noise 0.061, 0.078), bill 12.27 -> 11.22
+        by the head's own yardstick: equal: number -0.030 (10.09 -> 10.06; noise 0.060, 0.062), bill 12.27 -> 11.22
+   install 589 two_tank_4way/zones=True/wood=False/dhw=none/buffer=large/valve=True: WORSE: number +0.866 (83.06 -> 83.93; noise 0.110, 0.958), bill 56.15 -> 49.50
+        by the head's own yardstick: equal: number +0.021 (81.36 -> 81.38; noise 0.140, 0.628), bill 56.15 -> 49.50
+   install 599 two_tank_4way/zones=True/wood=False/dhw=separate + wood coil/buffer=absent/valve=True: WORSE: number +0.114 (27.53 -> 27.65; noise 0.015, 0.018), bill 18.50 -> 17.84
+        by the head's own yardstick: better: number -0.083 (27.19 -> 27.11; noise 0.015, 0.013), bill 18.50 -> 17.84
+   install 641 two_tank_4way/zones=True/wood=True/dhw=none/buffer=probe only/valve=True: WORSE: number +0.340 (5.87 -> 6.21; noise 0.057, 0.198), bill 6.60 -> 5.20
+        by the head's own yardstick: equal: number -0.047 (5.77 -> 5.72; noise 0.048, 0.100), bill 6.60 -> 5.20
+   install 713 valve_upper_direct_slab/zones=False/wood=False/dhw=separate + wood coil/buffer=probe only/valve=True: WORSE: number +0.845 (24.17 -> 25.01; noise 0.075, 0.070), bill 20.88 -> 19.90
+        by the head's own yardstick: equal: number -0.085 (23.80 -> 23.72; noise 0.124, 0.075), bill 20.88 -> 19.90
+   install 765 valve_upper_direct_slab/zones=False/wood=True/dhw=separate/buffer=large/valve=True: WORSE: number +0.611 (14.32 -> 14.93; noise 0.069, 1.650), bill 13.91 -> 11.57
+        by the head's own yardstick: better: number -0.251 (14.08 -> 13.83; noise 0.069, 0.035), bill 13.91 -> 11.57
+   install 81 no_valve/zones=False/wood=True/dhw=none/buffer=probe only/valve=True: WORSE: number +0.856 (8.29 -> 9.15; noise 0.093, 0.564), bill 10.50 -> 8.48
+        by the head's own yardstick: equal: number -0.001 (8.20 -> 8.20; noise 0.178, 0.045), bill 10.50 -> 8.48
+   install 879 valve_upper_direct_slab/zones=True/wood=True/dhw=separate + wood coil/buffer=absent/valve=True: WORSE: number +0.117 (23.23 -> 23.35; noise 0.008, 0.023), bill 14.14 -> 13.43
+        by the head's own yardstick: better: number -0.083 (22.89 -> 22.81; noise 0.010, 0.023), bill 14.14 -> 13.43
+   install 9 d12-installs F - two_zone: WORSE: number +0.216 (8.02 -> 8.24; noise 0.238, 0.236), bill 6.16 -> 4.22, starts 7.00 -> 6.00
+        by the head's own yardstick: better: number -0.624 (7.58 -> 6.96; noise 0.240, 0.236), bill 6.16 -> 4.22, starts 7.00 -> 6.00
+   install 957 two tank + pv: WORSE: number +0.439 (31.18 -> 31.62; noise 0.077, 0.221), bill 19.65 -> 17.90
+        by the head's own yardstick: better: number -0.255 (30.54 -> 30.29; noise 0.074, 0.087), bill 19.65 -> 17.90
+   install 962 two tank + meter sees dhw: WORSE: number +0.501 (3.52 -> 4.02; noise 0.100, 0.028), bill 1.54 -> 0.14, starts 9.50 -> 8.00
+        by the head's own yardstick: better: number -0.196 (3.39 -> 3.20; noise 0.181, 0.023), bill 1.54 -> 0.14, starts 9.50 -> 8.00
+   install 967 two tank + valve smart_write: WORSE: number +0.120 (8.32 -> 8.44; noise 0.061, 0.057), bill 10.78 -> 9.69
+        by the head's own yardstick: equal: number -0.062 (8.23 -> 8.17; noise 0.061, 0.057), bill 10.78 -> 9.69
+   matrix row 52: WORSE: number +0.259 (20.11 -> 20.37; noise 0.096, 0.486), bill 34.93 -> 34.42, starts 4.00 -> 7.00
+        by the head's own yardstick: LEANS: number +0.040 (19.17 -> 19.21; noise 0.107, 0.221), bill 34.93 -> 34.42, starts 4.00 -> 7.00
+   matrix row 72: WORSE: number +1.050 (10.25 -> 11.30; noise 0.074, 1.115), bill 10.88 -> 9.11, starts 7.00 -> 5.00
+        by the head's own yardstick: equal: number +0.004 (10.15 -> 10.16; noise 0.101, 0.142), bill 10.88 -> 9.11, starts 7.00 -> 5.00
+
+DEARER, BUT MAIN'S PLAN LEAVES HOT WATER SHORT: 0
+
+WORSE ON THE HEAD'S YARDSTICK ALONE: 0
+
+LEANS WORSE, WITHIN THE NOISE: 9
+   install 148 no_valve/zones=True/wood=False/dhw=separate/buffer=large/valve=False: LEANS: number +0.157 (83.83 -> 83.99; noise 0.348, 0.525), bill 74.89 -> 73.96
+        by the head's own yardstick: LEANS: number +0.157 (83.83 -> 83.99; noise 0.348, 0.525), bill 74.89 -> 73.96
+   install 190 no_valve/zones=True/wood=True/dhw=none/buffer=absent/valve=False: LEANS: number +0.245 (98.11 -> 98.36; noise 0.487, 0.360), bill 88.00 -> 88.73
+        by the head's own yardstick: LEANS: number +0.245 (98.11 -> 98.36; noise 0.487, 0.360), bill 88.00 -> 88.73
+   install 4 d12-installs F - buffer: LEANS: number +0.415 (13.60 -> 14.02; noise 0.341, 0.739), bill 16.19 -> 13.42
+        by the head's own yardstick: equal: number -0.134 (13.53 -> 13.40; noise 0.341, 0.335), bill 16.19 -> 13.42
+   install 428 single_tank_valve/zones=True/wood=True/dhw=separate/buffer=large/valve=False: LEANS: number +0.157 (83.83 -> 83.99; noise 0.348, 0.525), bill 74.89 -> 73.96
+        by the head's own yardstick: LEANS: number +0.157 (83.83 -> 83.99; noise 0.348, 0.525), bill 74.89 -> 73.96
+   install 594 two_tank_4way/zones=True/wood=False/dhw=separate/buffer=small/valve=False: LEANS: number +0.037 (0.01 -> 0.05; noise 0.010, 0.031), bill -1.11 -> -1.52
+        by the head's own yardstick: better: number -0.221 (0.27 -> 0.05; noise 0.065, 0.031), bill -1.11 -> -1.52
+   install 807 valve_upper_direct_slab/zones=True/wood=False/dhw=none/buffer=absent/valve=True: LEANS: number +0.146 (8.91 -> 9.06; noise 0.125, 0.556), bill 9.53 -> 9.63
+        by the head's own yardstick: equal: number +0.016 (8.23 -> 8.24; noise 0.143, 0.161), bill 9.53 -> 9.63
+   install 874 valve_upper_direct_slab/zones=True/wood=True/dhw=separate/buffer=small/valve=False: LEANS: number +0.037 (0.01 -> 0.05; noise 0.010, 0.031), bill -1.11 -> -1.52
+        by the head's own yardstick: better: number -0.221 (0.27 -> 0.05; noise 0.065, 0.031), bill -1.11 -> -1.52
+   install 972 two tank + pump outlet 55 C: LEANS: number +0.088 (3.71 -> 3.80; noise 0.091, 0.013), bill 11.14 -> 10.00, starts 6.00 -> 5.00
+        by the head's own yardstick: equal: number -0.304 (3.68 -> 3.38; noise 0.317, 0.013), bill 11.14 -> 10.00, starts 6.00 -> 5.00
+   install 988 two tank + tanks joined, inlet buffer_bottom: LEANS: number +0.221 (86.00 -> 86.22; noise 0.245, 0.790), bill 52.64 -> 51.95
+        by the head's own yardstick: equal: number -0.042 (83.39 -> 83.35; noise 0.236, 0.316), bill 52.64 -> 51.95
+
+ONLY MAIN FAILS: 0
+
+BOTH FAIL: 0
+THE LISTED ROWS WITH THE END HEAT PAID FOR, the day after solved by main:
