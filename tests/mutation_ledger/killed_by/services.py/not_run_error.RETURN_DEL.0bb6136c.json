@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/services.py:not_run_error RETURN_DEL 0bb6136c",
-  "killed_by": "tests/typing_ruler.py",
-  "old": "    return _refused(f\"run_optimization_{reason if reason in _NOT_RUN else 'refresh_failed'}\", \", \".join(not_run))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
-}
