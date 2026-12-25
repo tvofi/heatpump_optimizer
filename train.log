@@ -1,0 +1,1273 @@
+BATCH 20261029-025820 pid=31164 base=main queue=1 (#2914) --overlap --skip-bad
+SKIP REPORT: 1 skipped of 1
+BATCH 20261029-025820-b2 pid=31164 base=main queue=2 (#2916 #2919) --overlap --skip-bad
+#2916 serial: workflow
+#2919 serial: bot-head, budget
+SKIP #2916 recarry: the main merge pushed nothing: Auto-merging tools/audit/seat/INSTRUMENTS.md
+#2919 MERGED 994b3dff5995444af467bcea82bb907cc450141b
+SKIP REPORT: 2 skipped of 3
+BATCH 20261029-025820-b3 pid=31164 base=main queue=1 (#2887) --overlap --skip-bad
+SKIP REPORT: 3 skipped of 4
+BATCH 20261029-041340 pid=68030 base=main queue=1 (#2914) --overlap --skip-bad
+#2914 MERGED 9071062b03cb5e339fbf4c3b94058063a023fda7
+SKIP REPORT: 0 skipped of 1
+BATCH 20261029-041340-b2 pid=68030 base=main queue=1 (#2887) --overlap --skip-bad
+#2887 serial: bot-head, budget, claim, grader
+#2887 MERGED bb48cf61b390f44b8903d2f193c52c15a47db645
+SKIP REPORT: 0 skipped of 2
+BATCH 20261029-041340-b3 pid=68030 base=main queue=2 (#2935 #2915) --overlap --skip-bad
+#2915 serial: budget
+#2915 MERGED 51cd666735eb9d1eda3505144a09c828646e08f0
+SKIP REPORT: 1 skipped of 4
+BATCH 20261029-055717 pid=79300 base=main queue=1 (#2935) --overlap --skip-bad
+#2935 serial: conflict onto 51cd6667
+SKIP #2935 recarry: #2935 main does not merge without a resolution; that is a fixer's, and a re-review
+SKIP REPORT: 1 skipped of 1
+BATCH 20261029-062708 pid=40571 base=main queue=1 (#2936) --overlap --skip-bad
+#2936 MERGED 486e65cbd9c8451c01624f13b773feb6d722ad9b
+SKIP REPORT: 0 skipped of 1
+BATCH 20261029-081328 pid=91570 base=main queue=1 (#2896) --overlap --skip-bad
+SKIP REPORT: 1 skipped of 1
+BATCH 20261029-081328-b2 pid=91570 base=main queue=2 (#2939 #2935) --overlap --skip-bad
+SKIP REPORT: 3 skipped of 3
+BATCH 20261029-082749 pid=30543 base=main queue=1 (#2896) --overlap --skip-bad
+SKIP #2896 ci: #2896 red at its head: gate
+SKIP REPORT: 1 skipped of 1
+BATCH 20261029-082749-b2 pid=30543 base=main queue=2 (#2939 #2935) --overlap --skip-bad
+#2939 serial: grader
+SKIP #2939 recarry: main does not merge without a resolution; that is a fixer's, and a re-review
+#2935 MERGED 9df0fe679eab7f44c8dbb26c3ff6cda4244b94a0
+SKIP REPORT: 2 skipped of 3
+BATCH 20261029-084236 pid=57464 base=main queue=1 (#2896) --overlap --skip-bad
+#2896 MERGED c814c2eec0a2b8c7b2b0458878a24a2e7928c740
+SKIP REPORT: 0 skipped of 1
+BATCH 20261112-073008 pid=69693 base=main queue=16 (#3484 #3488 #3430 #3444 #3431 #3428 #3441 #3442 #3448 #3451 #3458 #3462 #3471 #3475 #3476 #3479) --overlap --skip-bad
+BATCH 20261113-203340 pid=70704 base=main queue=5 (#3556 #3561 #3521 #3531 #3491) --overlap --skip-bad
+#3556 serial: budget
+SKIP #3561 ci: #3561 red at its head: gate
+#3531 serial: budget, claim
+SKIP #3556 ci: #3556 red at the head: gate
+SKIP #3531 merge: #3531 not merged after 8 attempts; the last refusal: GraphQL: Pull Request is still a draft (mergePullRequest)
+SKIP REPORT: 5 skipped of 5
+BATCH 20261113-221653 pid=5843 base=main queue=8 (#3531 #3557 #3561 #3514 #3521 #3556 #3491 #3564) --overlap --skip-bad
+#3531 serial: budget, claim
+#3557 serial: grader
+SKIP #3561 ci: #3561 red at its head: gate
+#3556 serial: budget
+#3531 MERGED 7aac3e7c044a6ea7c5e6f4271e7e563f2fdee424
+#3557 MERGED 50373173d486faf394b24637c177ab38b691b394
+SKIP #3556 ci: #3556 the train reads gate green at 6e1ad808, GitHub's required-check evaluation reads unread (the rollup is at 0165e02a, not 6e1ad808): a disagreement is a refusal (A5)
+SKIP REPORT: 6 skipped of 8
+BATCH 20261114-000742 pid=6926 base=main queue=6 (#3514 #3521 #3556 #3572 #3491 #3564) --overlap --skip-bad
+BATCH 20261114-001037 pid=60384 base=main queue=2 (#3491 #3572) --overlap --skip-bad
+#3491 serial: grader, workflow
+#3572 serial: grader
+SKIP #3491 ci: #3491 red at the head: TIMEOUT
+#3572 MERGED 8af37bdf444d46715272a8bc2fdda02e1d8376e3
+SKIP REPORT: 1 skipped of 2
+BATCH 20261114-024042 pid=36629 base=main queue=1 (#3578) --overlap --skip-bad
+#3578 MERGED c987209cc7a891e0e4066d4ad8dc5cf55357c5ae
+SKIP REPORT: 0 skipped of 1
+BATCH 20261114-030811 pid=57652 base=main queue=2 (#3579 #3547) --overlap --skip-bad
+#3579 serial: grader
+#3547 serial: grader
+#3579 MERGED 513a07dfdc0daf09a054826974dbb64bfea9de27
+#3547 MERGED 0f37833e2194739b431656a70c652b0679c8fa58
+SKIP REPORT: 0 skipped of 2
+BATCH 20261114-030811-b2 pid=57652 base=main queue=3 (#3573 #3570 #3544) --overlap --skip-bad
+#3573 serial: grader
+#3570 serial: grader
+#3544 serial: grader
+#3573 MERGED f7e7a0244a3d5f7763c4ec15d193d03ef4bb3274
+SKIP #3570 ci: #3570 red at the head: TIMEOUT
+#3544 MERGED a77d71fb755f231934e5e59ce1c38c51f86b6439
+SKIP REPORT: 1 skipped of 5
+BATCH 20261114-030811-b3 pid=57652 base=main queue=7 (#3561 #3574 #3556 #3569 #3580 #3563 #3576) --overlap --skip-bad
+BATCH 20261114-094915 pid=48358 base=main queue=6 (#3574 #3556 #3569 #3580 #3563 #3576) --overlap --skip-bad
+#3574 serial: budget, claim
+#3556 serial: budget
+#3563 serial: claim
+SKIP #3569 merge: [BRANCH-POLICY] not merged after 1 attempt(s): parked, required context(s) red at 57ee4591: gate (mergeStateStatus BLOCKED, reviewDecision APPROVED); the last refusal: ble: the base branch policy prohibits the merge. To have the pull request merged after all the requirements have been met, add the `--auto` flag. To use administrator privileges to immediately merge the pull request, add the `--admin` flag.
+SKIP #3580 merge: [BRANCH-POLICY] not merged after 1 attempt(s): parked, required context(s) red at ec964501: gate (mergeStateStatus BLOCKED, reviewDecision APPROVED); the last refusal: ble: the base branch policy prohibits the merge. To have the pull request merged after all the requirements have been met, add the `--auto` flag. To use administrator privileges to immediately merge the pull request, add the `--admin` flag.
+#3576 MERGED d051cb3edfb944649a1b13d898568123824fa26b
+SKIP #3576 post-merge: after #3576 main is d051cb3edfb9, whose tree is not proof 0739aea1bc16's; read that merge before anything else lands
+#3574 MERGED a2ef25b4b25b7d34bfe17e04697bef70ae454277
+SKIP #3556 ci: #3556 red at the head: gate
+BATCH 20261114-132201 pid=94865 base=main queue=5 (#3567 #3481 #3570 #3581 #3585) --overlap --skip-bad
+#3567 serial: grader
+#3481 serial: budget
+#3570 serial: grader
+#3581 serial: budget
+#3585 MERGED c130ae98564407c3e3c8f0331032ab6bc4e83fc2
+SKIP #3567 post-merge: [ROW-MISSING] #3567 #3567 has no dev/programme/delivery/3567.md in the three-dot diff; the train writes none and the stamp's --require-rows bar refuses an unrowed merge. Remedy: add the row on-branch (moves the head: fresh verdict owed) or a separate row PR (2158-pattern)
+SKIP #3481 ci: #3481 red at the head: TIMEOUT
+SKIP #3570 post-merge: [ROW-MISSING] #3570 #3570 has no dev/programme/delivery/3570.md in the three-dot diff; the train writes none and the stamp's --require-rows bar refuses an unrowed merge. Remedy: add the row on-branch (moves the head: fresh verdict owed) or a separate row PR (2158-pattern)
+SKIP #3581 post-merge: [ROW-MISSING] #3581 #3581 has no dev/programme/delivery/3581.md in the three-dot diff; the train writes none and the stamp's --require-rows bar refuses an unrowed merge. Remedy: add the row on-branch (moves the head: fresh verdict owed) or a separate row PR (2158-pattern)
+SKIP REPORT: 4 skipped of 5
+BATCH 20261129-163140 pid=18730 base=main queue=2 (#3870 #3872) --overlap --skip-bad
+#3870 serial: budget, claim, grader
+SKIP #3870 approve: #3870 code-owned (tests/run.sh) and no --mandate given: the owner's review
+SKIP REPORT: 2 skipped of 2
+BATCH 20261129-172726 pid=18238 base=main queue=4 (#3870 #3872 #3966 #3967) --overlap --skip-bad
+#3870 serial: budget, claim, grader
+#3872 serial: budget, claim, grader
+#3966 serial: grader, workflow
+SKIP #3967 merge: [BRANCH-POLICY] not merged after 1 attempt(s): parked, required context(s) red at db44b7f9: gate (mergeStateStatus BLOCKED, reviewDecision APPROVED); the last refusal: ble: the base branch policy prohibits the merge. To have the pull request merged after all the requirements have been met, add the `--auto` flag. To use administrator privileges to immediately merge the pull request, add the `--admin` flag.
+#3870 MERGED 7095f4ac45c2db6932edaf2af89d610ae9286a20
+SKIP #3872 recarry: #3872 main does not merge without a resolution; that is a fixer's, and a re-review
+SKIP #3966 ci: #3966 red at the head: gate
+SKIP REPORT: 3 skipped of 4
+BATCH 20261129-181712 pid=88983 base=main queue=5 (#3968 #3872 #3964 #3966 #3967) --overlap --skip-bad
+#3968 serial: grader
+#3872 serial: budget, claim, grader
+#3966 serial: grader, workflow
+SKIP #3967 ci: #3967 red at its head: gate
+SKIP #3872 recarry: main does not merge without a resolution; that is a fixer's, and a re-review
+#3964 MERGED 7a381f1bd1bb75b4d4c12fb477bf39d007fc3b62
+#3968 MERGED 14c2dbc9fb0451a71100fbf8ee16cf9c4015fdf4
+SKIP #3966 ci: #3966 red at the head: gate
+SKIP REPORT: 3 skipped of 5
+BATCH 20261129-181712-b2 pid=88983 base=main queue=1 (#3971) --overlap --skip-bad
+#3971 serial: grader, workflow
+SKIP #3971 ci: #3971 red at the head: gate
+SKIP REPORT: 4 skipped of 6
+BATCH 20261129-201623 pid=35963 base=main queue=6 (#3897 #3969 #3872 #3966 #3967 #3971) --overlap --skip-bad
+#3872 serial: budget, claim, grader
+#3966 serial: grader, workflow
+#3971 serial: grader, workflow
+SKIP #3872 recarry: main does not merge without a resolution; that is a fixer's, and a re-review
+#3969 MERGED 1d9255838fc8e435594697b15e752b9572a6922a
+SKIP #3966 ci: #3966 red at the head: gate
+SKIP #3971 ci: #3971 red at the head: gate
+SKIP REPORT: 5 skipped of 6
+BATCH 20261129-213215 pid=62375 base=main queue=7 (#3974 #3897 #3872 #3965 #3966 #3967 #3971) --overlap --skip-bad
+SKIP #3974 ci: #3974 red at its head: gate
+#3872 serial: budget, claim, grader
+#3965 serial: grader
+#3966 serial: grader, workflow
+#3971 serial: grader, workflow
+SKIP #3872 recarry: main does not merge without a resolution; that is a fixer's, and a re-review
+SKIP #3965 ci: #3965 red at the head: gate
+SKIP #3966 ci: #3966 red at the head: gate
+SKIP #3971 ci: #3971 red at the head: gate
+SKIP REPORT: 7 skipped of 7
+BATCH 20261129-222801 pid=6032 base=main queue=7 (#3974 #3897 #3872 #3965 #3966 #3967 #3971) --overlap --skip-bad
+SKIP #3974 ci: #3974 red at its head: gate
+#3872 serial: budget, claim, grader
+#3965 serial: grader
+#3966 serial: grader, workflow
+#3971 serial: grader, workflow
+SKIP #3872 recarry: main does not merge without a resolution; that is a fixer's, and a re-review
+SKIP #3965 ci: #3965 red at the head: gate
+SKIP #3966 ci: #3966 red at the head: gate
+SKIP #3971 ci: #3971 red at the head: gate
+SKIP REPORT: 7 skipped of 7
+BATCH 20261129-222801-b2 pid=6032 base=main queue=3 (#3947 #3956 #3930) --overlap --skip-bad
+#3947 serial: budget, grader
+#3956 serial: grader, workflow
+#3930 serial: budget, grader
+SKIP #3947 ci: #3947 red at the head: gate
+SKIP #3956 ci: #3956 red at the head: gate
+SKIP #3930 ci: #3930 red at the head: gate
+SKIP REPORT: 10 skipped of 10
+BATCH 20261129-233116 pid=42654 base=main queue=10 (#3974 #3897 #3872 #3930 #3947 #3956 #3965 #3966 #3967 #3971) --overlap --skip-bad
+SKIP #3974 ci: #3974 red at its head: gate
+#3872 serial: budget, claim, grader
+#3930 serial: budget, grader
+#3947 serial: budget, grader
+#3956 serial: grader, workflow
+#3965 serial: grader
+#3966 serial: grader, workflow
+#3971 serial: grader, workflow
+SKIP #3872 recarry: main does not merge without a resolution; that is a fixer's, and a re-review
+SKIP #3930 ci: #3930 red at the head: gate
+SKIP #3947 ci: #3947 red at the head: gate
+SKIP #3956 ci: #3956 red at the head: gate
+SKIP #3965 ci: #3965 red at the head: gate
+SKIP #3966 ci: #3966 red at the head: gate
+SKIP #3971 ci: #3971 red at the head: gate
+SKIP REPORT: 10 skipped of 10
+BATCH 20261129-233116-b2 pid=42654 base=main queue=1 (#3973) --overlap --skip-bad
+#3973 serial: budget, grader
+SKIP #3973 ci: #3973 red at the head: gate
+SKIP REPORT: 11 skipped of 11
+BATCH 20261130-005502 pid=27750 base=main queue=10 (#3970 #3930 #3947 #3956 #3965 #3966 #3967 #3971 #3973 #3974) --overlap --skip-bad
+#3970 serial: budget
+#3930 serial: budget, grader
+#3947 serial: budget, grader
+#3956 serial: grader, workflow
+#3965 serial: grader
+#3966 serial: grader, workflow
+#3971 serial: grader, workflow
+#3973 serial: budget, grader
+SKIP #3974 ci: #3974 red at its head: gate
+#3970 MERGED 7a9d34db471064bb1fdbedcc1994e808d7c2198d
+SKIP #3930 ci: #3930 red at the head: gate
+SKIP #3947 ci: #3947 red at the head: gate
+SKIP #3956 ci: #3956 red at the head: gate
+SKIP #3965 ci: #3965 red at the head: gate
+SKIP #3966 ci: #3966 red at the head: gate
+SKIP #3971 ci: #3971 red at the head: gate
+SKIP #3973 ci: #3973 red at the head: gate
+SKIP REPORT: 9 skipped of 10
+BATCH 20261130-042319 pid=29369 base=main queue=10 (#3975 #3930 #3947 #3956 #3965 #3966 #3967 #3971 #3973 #3974) --overlap --skip-bad
+#3975 serial: grader
+#3947 serial: budget, grader
+#3956 serial: grader, workflow
+#3965 serial: grader
+#3966 serial: grader, workflow
+#3971 serial: grader, workflow
+#3973 serial: budget, grader
+SKIP #3974 ci: #3974 red at its head: gate
+SKIP #3975 ci: #3975 red at the head: gate
+SKIP #3947 ci: #3947 red at the head: gate
+SKIP #3956 ci: #3956 red at the head: gate
+SKIP #3965 ci: #3965 red at the head: gate
+SKIP #3966 ci: #3966 red at the head: gate
+SKIP #3971 ci: #3971 red at the head: gate
+SKIP #3973 ci: #3973 red at the head: gate
+SKIP REPORT: 10 skipped of 10
+BATCH 20261130-045512 pid=71955 base=main queue=10 (#3974 #3930 #3947 #3956 #3965 #3966 #3967 #3971 #3973 #3975) --overlap --skip-bad
+SKIP #3974 ci: #3974 red at its head: gate
+#3947 serial: budget, grader
+#3956 serial: grader, workflow
+#3965 serial: grader
+#3966 serial: grader, workflow
+#3971 serial: grader, workflow
+#3973 serial: budget, grader
+#3975 serial: grader
+SKIP #3947 ci: #3947 red at the head: gate
+SKIP #3956 ci: #3956 red at the head: gate
+SKIP #3965 ci: #3965 red at the head: gate
+SKIP #3966 ci: #3966 red at the head: gate
+SKIP #3971 ci: #3971 red at the head: gate
+SKIP #3973 ci: #3973 red at the head: gate
+SKIP #3975 ci: #3975 red at the head: gate
+SKIP REPORT: 10 skipped of 10
+BATCH 20261130-051845 pid=15285 base=main queue=10 (#3974 #3930 #3947 #3956 #3965 #3966 #3967 #3971 #3973 #3975) --overlap --skip-bad
+#3947 serial: budget, grader
+#3956 serial: grader, workflow
+#3965 serial: grader
+#3966 serial: grader, workflow
+#3971 serial: grader, workflow
+#3973 serial: budget, grader
+#3975 serial: grader
+#3974 MERGED 4c44f71788f49296337734fd20187ca06a381d53
+SKIP #3947 ci: #3947 red at the head: gate
+SKIP #3956 ci: #3956 red at the head: gate
+SKIP #3965 ci: #3965 red at the head: gate
+SKIP #3966 ci: #3966 red at the head: gate
+SKIP #3971 ci: #3971 red at the head: gate
+SKIP #3973 ci: #3973 red at the head: gate
+SKIP #3975 ci: #3975 red at the head: gate
+SKIP REPORT: 9 skipped of 10
+BATCH 20261202-123043 pid=64499 base=main queue=2 (#3907 #4009) --overlap --skip-bad
+#3907 serial: budget
+#4009 serial: budget
+SKIP #3907 recarry: main does not merge without a resolution; that is a fixer's, and a re-review
+#4009 MERGED 95e30c6d40eca1cbfee7b30fc9dc1cf6340cc5fc
+SKIP REPORT: 1 skipped of 2
+BATCH 20261202-163427 pid=24538 base=main queue=1 (#4011) --overlap --skip-bad
+#4011 MERGED 5b5d86ff383a44e8cb40b7a95c56aad619d40c66
+SKIP REPORT: 0 skipped of 1
+BATCH 20261203-183720 pid=46623 base=main queue=6 (#4052 #4029 #4030 #4039 #4041 #4053) --overlap --skip-bad
+#4052 serial: budget, grader, workflow
+#4029 serial: grader
+#4030 serial: budget, grader
+#4039 serial: grader, workflow
+#4041 serial: grader
+#4053 serial: grader
+SKIP #4041 recarry: main does not merge without a resolution; that is a fixer's, and a re-review
+SKIP REPORT: 1 skipped of 6
+BATCH 20261204-071644 pid=38128 base=main queue=11 (#4044 #4070 #4013 #4037 #4058 #4064 #4066 #4071 #4073 #4075 #4080) --overlap --skip-bad
+BATCH 20261205-153939 pid=20409 base=main queue=1 (#4107) --overlap --skip-bad
+SKIP REPORT: 1 skipped of 1
+BATCH 20261205-154432 pid=64407 base=main queue=1 (#4107) --overlap --skip-bad
+#4107 serial: grader
+#4107 MERGED f1c21527c0b8e4996db358ed743ea663363dcb8e
+BATCH 20261205-161830 pid=2308 base=main queue=1 (#4079) --overlap --skip-bad
+#4079 MERGED 004f30d3f57ac9e9c82076b3eeba6d30821c2e62
+SKIP REPORT: 0 skipped of 1
+BATCH 20261206-210545 pid=92363 base=main queue=13 (#4108 #4119 #4106 #4067 #4117 #4118 #4125 #4129 #4133 #4143 #4145 #4150 #4151) --overlap --skip-bad
+BATCH 20261206-211243 pid=38535 base=main queue=1 (#4108) --overlap --skip-bad
+#4108 serial: grader
+BATCH 20261206-214655 pid=23422 base=main queue=11 (#4119 #4106 #4067 #4117 #4118 #4129 #4133 #4143 #4145 #4150 #4151) --overlap --skip-bad
+#4119 serial: grader
+#4106 serial: budget
+#4067 serial: budget, claim, grader
+#4117 serial: grader
+#4118 serial: claim, grader
+SKIP #4129 ci: #4129 red at its head: gate
+SKIP REPORT: 1 skipped of 11
+BATCH 20261206-230310 pid=55990 base=main queue=11 (#4119 #4106 #4067 #4117 #4118 #4129 #4133 #4143 #4145 #4150 #4151) --overlap --skip-bad
+#4119 serial: grader
+#4117 serial: grader
+#4118 serial: claim, grader
+#4143 serial: conflict onto 54cb0f72
+SKIP REPORT: 2 skipped of 11
+BATCH 20261207-005959 pid=14144 base=main queue=11 (#4119 #4106 #4067 #4117 #4118 #4129 #4133 #4143 #4145 #4150 #4151) --overlap --skip-bad
+#4119 serial: grader
+#4067 serial: budget, claim, grader
+#4117 serial: grader
+#4118 serial: claim, grader
+#4143 serial: conflict onto f716a0ac
+SKIP REPORT: 1 skipped of 11
+BATCH 20261207-024900 pid=75072 base=main queue=11 (#4119 #4106 #4067 #4117 #4118 #4129 #4133 #4143 #4145 #4150 #4151) --overlap --skip-bad
+BATCH 20261207-025001 pid=87231 base=main queue=11 (#4119 #4106 #4067 #4117 #4118 #4129 #4133 #4143 #4145 #4150 #4151) --overlap --skip-bad
+#4119 serial: grader
+#4067 serial: budget, claim, grader
+#4117 serial: grader
+#4118 serial: claim, grader
+#4143 serial: conflict onto cd28bc20
+#4129 MERGED 61f28ec7a245b6051566630b29a4d27bb0e1f317
+#4133 MERGED 5aac6fdd542d20c240f511ce396d4e036f2c83a8
+#4145 MERGED fda74e0427688318f7a9c53a699b56e595e2cfb8
+#4150 MERGED 0f8d28a7c2ca700e89f394cb138238cdce027fdd
+#4151 MERGED 9ef3ab97ed411980f86203381bd71bcd997a649a
+SKIP #4151 post-merge: after #4151 main is f4f215ea0a5d, whose tree is not proof 722a7775ef3d's; read that merge before anything else lands
+#4119 MERGED 3deb75ef5484b98c6538d51ecb619c0946935181
+SKIP #4067 ci: #4067 red at the head: gate
+#4117 MERGED 9cd3b1e48e8e7bab0e92ef4e9effea71e89437c9
+SKIP #4118 recarry: #4118 REMERGE FAILED 4118 at fresh: STALE CHECKOUT 3deb75ef5484 behind origin/main 9cd3b1e48e8e by 3 commit(s) touching tools/audit/seat tools/pr: update the checkout holding <path>, or set HPO_ALLOW_STALE_TOOLS=1; run the train again once git answers
+SKIP #4143 recarry: #4143 REMERGE FAILED 4143 at fresh: STALE CHECKOUT 3deb75ef5484 behind origin/main 9cd3b1e48e8e by 3 commit(s) touching tools/audit/seat tools/pr: update the checkout holding <path>, or set HPO_ALLOW_STALE_TOOLS=1; run the train again once git answers
+SKIP REPORT: 5 skipped of 11
+BATCH 20261207-025001-b2 pid=87231 base=main queue=3 (#4106 #4125 #4110) --overlap --skip-bad
+#4125 MERGED 7a0615c593c0398ae16c68a32314ece1196a5b63
+SKIP REPORT: 7 skipped of 14
+BATCH 20261207-075534 pid=36374 base=main queue=4 (#4168 #4132 #4147 #4158) --overlap --skip-bad
+#4168 serial: grader
+#4158 serial: grader
+#4132 MERGED 180f1b4eed0c3fa186b9648dbd7d3b84d4198c9d
+#4147 MERGED e9e1124e738c9cfeaa8ace1d4dd69c1cc8954c58
+#4168 MERGED 7c3931e760387f3f2261264cd589b14bafc1fee7
+#4158 MERGED 356e7dca8c3bd2e7e13e037aab85c3808ec8acc9
+SKIP REPORT: 0 skipped of 4
+BATCH 20261207-095725 pid=90928 base=main queue=5 (#4067 #4104 #4118 #4143 #4161) --overlap --skip-bad
+#4067 serial: budget, claim, grader
+#4104 serial: grader
+#4118 serial: claim, grader
+SKIP #4067 recarry: main does not merge without a resolution; that is a fixer's, and a re-review
+SKIP #4118 recarry: main does not merge without a resolution; that is a fixer's, and a re-review
+#4143 serial: conflict onto 356e7dca
+#4161 serial: conflict onto 356e7dca
+#4104 MERGED 004cfc929684a08173d725982f3a46b80a9ab750
+SKIP #4143 recarry: #4143 main does not merge without a resolution; that is a fixer's, and a re-review
+SKIP #4161 recarry: #4161 main does not merge without a resolution; that is a fixer's, and a re-review
+SKIP REPORT: 4 skipped of 5
+BATCH 20261207-122125 pid=3469 base=main queue=1 (#4110) --overlap --skip-bad
+SKIP REPORT: 1 skipped of 1
+BATCH 20261207-141050 pid=78139 base=main queue=2 (#4156 #4157) --overlap --skip-bad
+#4156 serial: conflict onto 3e2f2b28
+#4157 MERGED 391c4e2ad1eb33cba576ead6fa63ad5e6c892742
+BATCH 20261207-171324 pid=40496 base=main queue=2 (#4176 #4118) --overlap --skip-bad
+#4118 serial: claim, grader
+SKIP #4176 merge: [BRANCH-POLICY] not merged after 1 attempt(s): parked, required context(s) red at b8963a19: gate (mergeStateStatus BLOCKED, reviewDecision APPROVED); the last refusal: ble: the base branch policy prohibits the merge. To have the pull request merged after all the requirements have been met, add the `--auto` flag. To use administrator privileges to immediately merge the pull request, add the `--admin` flag.
+#4118 MERGED 9b2f6732096109b506c51997c99deeefd8351c91
+SKIP REPORT: 1 skipped of 2
+BATCH 20261207-175230 pid=16127 base=main queue=3 (#4176 #4154 #4166) --overlap --skip-bad
+#4176 MERGED 084d325eb654565e7e1f928cd03b56ee175ce058
+#4166 MERGED e55e4ede189ab2ae3122499ccbd7f4949bf81bae
+BATCH 20261207-194406 pid=45120 base=main queue=5 (#4106 #4136 #4143 #4154 #4156) --overlap --skip-bad
+BATCH 20261207-194457 pid=47694 base=main queue=5 (#4106 #4136 #4143 #4154 #4156) --overlap --skip-bad
+#4106 serial: budget
+#4136 serial: budget, grader
+#4154 serial: budget, claim
+SKIP REPORT: 0 skipped of 5
+BATCH 20261207-201943 pid=10265 base=main queue=5 (#4106 #4136 #4143 #4154 #4156) --overlap --skip-bad
+SKIP #4106 ci: [TIMEOUT] #4106 red at its head: TIMEOUT
+#4136 serial: grader
+SKIP REPORT: 2 skipped of 5
+BATCH 20261207-220251 pid=44445 base=main queue=5 (#4106 #4136 #4143 #4154 #4156) --overlap --skip-bad
+BATCH 20261207-223714 pid=47032 base=main queue=4 (#4106 #4136 #4143 #4156) --overlap --skip-bad
+#4136 serial: grader
+SKIP REPORT: 0 skipped of 4
+BATCH 20261208-065157 pid=33790 base=main queue=5 (#4106 #4136 #4143 #4154 #4156) --overlap --skip-bad
+#4136 serial: grader
+#4154 serial: budget, claim
+#4106 MERGED c9ec8f16b572d8ba983ef8753a3cfea38d0cf562
+#4143 MERGED 55d55d64c30bd94d982e7cefb53a5b1eab9692f0
+SKIP #4143 post-merge: after #4143 main is 9d8bdbeb0b37, whose tree is not proof 0f5a8ca2b57c's; read that merge before anything else lands
+SKIP #4156 merge: [MAIN-MOVED] main moved: its tree is not the one #4156's proof was built on; run the batch again
+SKIP #4136 recarry: #4136 main does not merge without a resolution; that is a fixer's, and a re-review
+SKIP #4154 recarry: #4154 main does not merge without a resolution; that is a fixer's, and a re-review
+SKIP REPORT: 4 skipped of 5
+BATCH 20261208-140712 pid=50499 base=main queue=3 (#4181 #4136 #4154) --overlap --skip-bad
+#4136 serial: budget, grader
+#4154 serial: budget, claim
+SKIP #4136 recarry: main does not merge without a resolution; that is a fixer's, and a re-review
+SKIP #4154 recarry: main does not merge without a resolution; that is a fixer's, and a re-review
+SKIP REPORT: 3 skipped of 3
+BATCH 20261208-140712-b2 pid=50499 base=main queue=2 (#4177 #4127) --overlap --skip-bad
+#4177 serial: grader
+#4127 serial: grader, workflow
+SKIP REPORT: 3 skipped of 5
+BATCH 20261213-224357 pid=20178 base=main queue=1 (#4276) --overlap --skip-bad
+SKIP REPORT: 1 skipped of 1
+BATCH 20261213-230036 pid=46207 base=main queue=1 (#4276) --overlap --skip-bad
+#4276 MERGED cd24b20638d4df576d032c8e08e5da13f350aa26
+SKIP REPORT: 0 skipped of 1
+BATCH 20261214-060829 pid=72805 base=main queue=1 (#4273) --overlap --skip-bad
+#4273 serial: budget, claim
+#4273 MERGED 902112c32f1ebd9b84a54a05c9a55e7e696036a1
+SKIP REPORT: 0 skipped of 1
+BATCH 20261214-073853 pid=21077 base=main queue=1 (#4240) --overlap --skip-bad
+#4240 serial: budget, claim, grader, workflow
+#4240 MERGED 3d7b9f6f88b39f038ec22b5887984ea524913536
+SKIP REPORT: 0 skipped of 1
+BATCH 20261214-101636 pid=32236 base=main queue=1 (#4271) --overlap --skip-bad
+#4271 serial: grader
+#4271 MERGED 6c144025f8a133b7da92805306946a22d2fdd83a
+SKIP REPORT: 0 skipped of 1
+BATCH 20261214-131716 pid=38607 base=main queue=1 (#4282) --overlap --skip-bad
+#4282 MERGED 41015b806c54db1669df30722ff1dbfefd7dd947
+SKIP REPORT: 0 skipped of 1
+BATCH 20261214-144749 pid=68674 base=main queue=1 (#4287) --overlap --skip-bad
+#4287 serial: grader
+#4287 MERGED 916e759af2aac0f71e41d8f8b194eeae05a60c30
+SKIP REPORT: 0 skipped of 1
+BATCH 20261214-163026 pid=63844 base=main queue=1 (#4291) --overlap --skip-bad
+#4291 serial: grader
+#4291 MERGED 518e7d94ee78dc36bb6c9ffd598f2755d38f4cac
+SKIP REPORT: 0 skipped of 1
+BATCH 20261214-184706 pid=20790 base=main queue=1 (#4154) --overlap --skip-bad
+#4154 serial: claim
+#4154 MERGED 8f9ebc55344dc4c83d7d2b17f64114243d342723
+SKIP REPORT: 0 skipped of 1
+BATCH 20261214-192358 pid=3708 base=main queue=1 (#4290) --overlap --skip-bad
+#4290 serial: budget
+BATCH 20261214-195046 pid=97543 base=main queue=1 (#4293) --overlap --skip-bad
+#4293 MERGED 0b42a5598b6e778b332c4b428031ce3bd1d4b110
+SKIP REPORT: 0 skipped of 1
+BATCH 20261214-203012 pid=32566 base=main queue=1 (#4290) --overlap --skip-bad
+#4290 serial: budget
+BATCH 20261214-211909 pid=84083 base=main queue=1 (#4289) --overlap --skip-bad
+#4289 MERGED 3a8d14d2e8491715a8117198428017d6e0f8b177
+SKIP REPORT: 0 skipped of 1
+BATCH 20261215-001459 pid=67601 base=main queue=1 (#4290) --overlap --skip-bad
+#4290 serial: budget
+#4290 MERGED 36117e2512a85a136f29138249daec0eb7dd6fa9
+SKIP REPORT: 0 skipped of 1
+BATCH 20261215-005524 pid=72569 base=main queue=1 (#4304) --overlap --skip-bad
+#4304 MERGED 39bab0c3f9a25772f310891ca7981566f1a5bd2c
+SKIP REPORT: 0 skipped of 1
+BATCH 20261215-005524-b2 pid=72569 base=main queue=1 (#4300) --overlap --skip-bad
+#4300 serial: grader
+#4300 MERGED 664f09055c030a56d4cea1d1dba7bde55e1c4a27
+SKIP REPORT: 0 skipped of 2
+BATCH 20261215-060434 pid=18554 base=main queue=1 (#4299) --overlap --skip-bad
+#4299 serial: grader, workflow
+#4299 MERGED 75239a2c1521f45baa6df16b89835f8a0bba1eff
+SKIP REPORT: 0 skipped of 1
+BATCH 20261215-071333 pid=97428 base=main queue=1 (#4294) --overlap --skip-bad
+#4294 serial: claim, grader
+#4294 MERGED 0e8b08c803ef52abd07145d24cd256e893284219
+SKIP REPORT: 0 skipped of 1
+BATCH 20261215-081028 pid=7711 base=main queue=1 (#4307) --overlap --skip-bad
+BATCH 20261215-103827 pid=9715 base=main queue=1 (#4307) --overlap --skip-bad
+#4307 MERGED 2d47ce76febb6677b82363b95685197722801d51
+SKIP REPORT: 0 skipped of 1
+BATCH 20261117-215542 pid=28285 base=main queue=1 (#3697) --overlap --skip-bad
+#3697 MERGED 332da69b74650d086f65345c2209c13ff35269a8
+SKIP REPORT: 0 skipped of 1
+BATCH 20261117-224532 pid=18938 base=main queue=1 (#3685) --overlap --skip-bad
+#3685 serial: budget
+#3685 MERGED 1da13aafb7c23cf34fbda51bb27cb95132b4089b
+SKIP REPORT: 0 skipped of 1
+BATCH 20261117-234533 pid=46911 base=main queue=1 (#3667) --overlap --skip-bad
+#3667 MERGED 76bbf637442f586fd9d91dd565b496445db282f0
+SKIP REPORT: 0 skipped of 1
+BATCH 20261118-004532 pid=85114 base=main queue=1 (#3670) --overlap --skip-bad
+#3670 serial: claim, grader
+#3670 MERGED 7ae657e0e2bf42731c902f5aebf1d20d3e76d348
+SKIP REPORT: 0 skipped of 1
+BATCH 20261118-011534 pid=57240 base=main queue=1 (#3679) --overlap --skip-bad
+#3679 serial: grader, workflow
+SKIP #3679 approve: #3679 code-owned (.claude/workflows/audit-find.js .claude/workflows/audit-verify.js .github/workflows/governance.yml tests/closure.py tests/layout.json tools/audit/fold_ledger.py tools/audit/seat/finder_overlap.py tools/ci/selftest_closures.json) and no --mandate given: the owner's review
+SKIP REPORT: 1 skipped of 1
+BATCH 20261118-014122 pid=23798 base=main queue=1 (#3679) --overlap --skip-bad
+#3679 serial: grader, workflow
+SKIP #3679 approve: #3679 code-owned (.claude/workflows/audit-find.js .claude/workflows/audit-verify.js .github/workflows/governance.yml tests/closure.py tests/layout.json tools/audit/fold_ledger.py tools/audit/seat/finder_overlap.py tools/ci/selftest_closures.json) and no --mandate given: the owner's review
+SKIP REPORT: 1 skipped of 1
+BATCH 20261118-034533 pid=70163 base=main queue=1 (#3662) --overlap --skip-bad
+#3662 serial: budget
+#3662 MERGED 3f7f29e778e009f12a2008318b1f879f531ef3a1
+SKIP REPORT: 0 skipped of 1
+BATCH 20261118-041533 pid=56590 base=main queue=1 (#3705) --overlap --skip-bad
+#3705 serial: grader
+#3705 MERGED 2c59b3d916a78cad10384a0eee295aa1799ef79e
+SKIP REPORT: 0 skipped of 1
+BATCH 20261118-061602 pid=91904 base=main queue=1 (#3688) --overlap --skip-bad
+#3688 serial: budget, grader
+SKIP #3688 approve: #3688 code-owned (.claude/rules/defect-root-cause.md .cursor/rules/defect-root-cause.mdc dev/audit/README.md dev/governance/roles/proposal-triage.md dev/governance/roles/root-cause.md dev/governance/rules/defect-root-cause.md) and no --mandate given: the owner's review
+SKIP REPORT: 1 skipped of 1
+BATCH 20261118-073024 pid=11399 base=main queue=1 (#3715) --overlap --skip-bad
+SKIP #3715 ci: #3715 red at its head: gate
+SKIP REPORT: 1 skipped of 1
+BATCH 20261118-104552 pid=14997 base=main queue=2 (#3717 #3715) --overlap --skip-bad
+#3717 MERGED bc658f9ded3da4ce7daf8bb854b6bc24e67a9d5f
+SKIP #3715 merge: [BRANCH-POLICY] not merged after 8 attempts; the last refusal: ble: the base branch policy prohibits the merge. To have the pull request merged after all the requirements have been met, add the `--auto` flag. To use administrator privileges to immediately merge the pull request, add the `--admin` flag.
+SKIP REPORT: 1 skipped of 2
+BATCH 20261118-104552-b2 pid=14997 base=main queue=2 (#3720 #3714) --overlap --skip-bad
+#3720 MERGED f3c615e78a336064b82a9bd0e34da4b19bb23fdf
+#3714 MERGED 7938522854d4ffb6be3c42bb227caab87b4ec66b
+SKIP REPORT: 1 skipped of 4
+BATCH 20261118-104552-b3 pid=14997 base=main queue=1 (#3721) --overlap --skip-bad
+#3721 serial: grader
+#3721 MERGED ae0ed64af898d8923ac35afe6e9c031ac1e6b111
+SKIP REPORT: 1 skipped of 5
+BATCH 20261118-145816 pid=40428 base=main queue=2 (#3696 #3715) --overlap --skip-bad
+#3696 serial: grader
+#3715 MERGED 9fe63d00b59f100aea67267ddddc95522e164aa1
+#3696 MERGED 8751943e17ef4d3ec699e7859ae829b4528d8ce7
+SKIP REPORT: 0 skipped of 2
+BATCH 20261118-145816-b2 pid=40428 base=main queue=4 (#3718 #3719 #3733 #3727) --overlap --skip-bad
+#3719 serial: grader
+#3718 MERGED 199de0d83ac1d4c3a7a9860914226c492ce2f5c3
+#3733 MERGED dd55c76c6bb6f78d305cf733caac89b2509491d3
+#3727 MERGED e563cd08e0231a87af45ee52d497136d403135b2
+#3719 MERGED 107988b792139c60e3831cbd91cfe65c4db497b3
+SKIP REPORT: 0 skipped of 6
+BATCH 20261118-145816-b3 pid=40428 base=main queue=4 (#3725 #3724 #3722 #3730) --overlap --skip-bad
+#3725 serial: grader
+SKIP #3730 ci: #3730 red at its head: gate
+#3724 MERGED 5bc69f9b94a54455771a0d4ebceaa01705445e0d
+#3722 MERGED 412ada39424454c8ad9001a0026afed717a50d37
+#3725 MERGED fd847a550c12060f745c82bed99551dff4781e58
+SKIP REPORT: 1 skipped of 10
+BATCH 20261118-145816-b4 pid=40428 base=main queue=2 (#3723 #3740) --overlap --skip-bad
+SKIP #3740 head: could not read the head: GraphQL: API rate limit already exceeded for user ID <id>.
+SKIP REPORT: 3 skipped of 12
+BATCH 20261118-214708 pid=82152 base=main queue=1 (#3730) --overlap --skip-bad
+SKIP #3730 base: #3730 targets GraphQL: API rate limit already exceeded for user ID <id>., not main
+SKIP REPORT: 1 skipped of 1
+BATCH 20261118-221019 pid=1705 base=main queue=3 (#3723 #3730 #3740) --overlap --skip-bad
+#3723 serial: budget, grader
+SKIP #3730 merge: not merged after 8 attempts; the last refusal: GraphQL: API rate limit already exceeded for user ID <id>.
+SKIP #3740 merge: not merged after 8 attempts; the last refusal: GraphQL: API rate limit already exceeded for user ID <id>.
+SKIP #3723 merge: [MAIN-MOVED] #3723 not merged after 8 attempts; the last refusal: GraphQL: API rate limit already exceeded for user ID <id>.; origin/main has moved past the head (3 recarries onto a moved main spent: --main-moved-tries)
+SKIP REPORT: 3 skipped of 3
+BATCH 20261118-234432 pid=50376 base=main queue=3 (#3723 #3730 #3740) --overlap --skip-bad
+#3723 serial: budget, grader
+SKIP #3730 merge: not merged after 8 attempts; the last refusal: GraphQL: API rate limit already exceeded for user ID <id>.
+SKIP #3740 merge: not merged after 8 attempts; the last refusal: GraphQL: API rate limit already exceeded for user ID <id>.
+SKIP #3723 merge: [MAIN-MOVED] #3723 not merged after 8 attempts; the last refusal: GraphQL: API rate limit already exceeded for user ID <id>.; origin/main has moved past the head (3 recarries onto a moved main spent: --main-moved-tries)
+SKIP REPORT: 3 skipped of 3
+BATCH 20261118-234432-b2 pid=50376 base=main queue=4 (#3732 #3608 #3735 #3739) --overlap --skip-bad
+#3735 serial: budget, grader
+#3739 serial: budget, grader
+SKIP #3732 merge: not merged after 8 attempts; the last refusal: GraphQL: API rate limit already exceeded for user ID <id>.
+SKIP #3608 merge: not merged after 8 attempts; the last refusal: GraphQL: API rate limit already exceeded for user ID <id>.
+SKIP #3735 merge: [MAIN-MOVED] #3735 not merged after 8 attempts; the last refusal: GraphQL: API rate limit already exceeded for user ID <id>.; origin/main has moved past the head (3 recarries onto a moved main spent: --main-moved-tries)
+SKIP #3739 recarry: #3739 main does not merge without a resolution; that is a fixer's, and a re-review
+SKIP REPORT: 7 skipped of 7
+BATCH 20261118-234432-b3 pid=50376 base=main queue=3 (#3801 #3726 #3731) --overlap --skip-bad
+#3726 serial: budget, grader
+#3731 serial: budget, grader
+SKIP #3801 merge: not merged after 8 attempts; the last refusal: GraphQL: API rate limit already exceeded for user ID <id>.
+BATCH 20261126-030048 pid=19126 base=main queue=5 (#3904 #3711 #3805 #3872 #3901) --overlap --skip-bad
+#3904 serial: grader, workflow
+#3805 serial: budget, claim, grader
+SKIP #3805 recarry: main does not merge without a resolution; that is a fixer's, and a re-review
+#3901 MERGED edac5f72659bddfa034bed02addc53890ecc4f57
+#3904 MERGED 76dd8811d4f9264dd4e6bce94ac93310dd07cdf1
+SKIP REPORT: 3 skipped of 5
+BATCH 20261126-045302 pid=9753 base=main queue=6 (#3805 #3838 #3874 #3863 #3870 #3906) --overlap --skip-bad
+#3805 serial: budget, claim, grader
+#3838 serial: budget
+#3874 serial: budget, grader
+#3863 serial: budget
+#3870 serial: budget, claim, grader
+#3906 serial: workflow
+SKIP #3805 recarry: main does not merge without a resolution; that is a fixer's, and a re-review
+#3838 MERGED bdcfee6dcc966d9801d418c2425d88a7cf7a712c
+SKIP #3874 ci: #3874 the train reads gate green at 1a9af5fc, GitHub's required-check evaluation reads unread (the rollup is at 5b842948, not 1a9af5fc): a disagreement is a refusal (A5)
+SKIP #3863 recarry: #3863 main does not merge without a resolution; that is a fixer's, and a re-review
+SKIP #3870 recarry: #3870 main does not merge without a resolution; that is a fixer's, and a re-review
+#3906 MERGED 8f22a3b2842987bf6da13dedb08c4b99b7447f1f
+SKIP REPORT: 4 skipped of 6
+BATCH 20261126-062945 pid=34609 base=main queue=5 (#3905 #3805 #3863 #3870 #3874) --overlap --skip-bad
+#3905 serial: grader, workflow
+#3870 serial: budget, claim, grader
+#3874 serial: budget, grader
+SKIP #3870 recarry: main does not merge without a resolution; that is a fixer's, and a re-review
+#3905 MERGED dbdc71faea358a95a7b33840ed252b0d8a646a31
+SKIP #3874 ci: #3874 red at the head: TIMEOUT
+SKIP REPORT: 4 skipped of 5
+BATCH 20261126-232737 pid=49147 base=main queue=1 (#3911) --overlap --skip-bad
+#3911 serial: grader
+BATCH 20261126-233628 pid=33298 base=main queue=1 (#3911) --overlap --skip-bad
+#3911 serial: grader
+#3911 MERGED 7194ff84c09dd9d54a99f8208c906136981fd9dc
+SKIP REPORT: 0 skipped of 1
+BATCH 20261127-014320 pid=10004 base=main queue=2 (#3924 #3923) --overlap --skip-bad
+#3923 serial: grader, workflow
+SKIP #3924 merge: [BRANCH-POLICY] not merged after 1 attempt(s): parked, required context(s) red at c499d7a6: gate (mergeStateStatus BLOCKED, reviewDecision APPROVED); the last refusal: ble: the base branch policy prohibits the merge. To have the pull request merged after all the requirements have been met, add the `--auto` flag. To use administrator privileges to immediately merge the pull request, add the `--admin` flag.
+SKIP #3923 post-merge: #3923 red at the head: gate
+SKIP REPORT: 2 skipped of 2
+BATCH 20261127-035548 pid=8864 base=main queue=1 (#3924) --overlap --skip-bad
+SKIP #3924 ci: #3924 red at its head: TIMEOUT
+SKIP REPORT: 1 skipped of 1
+BATCH 20261127-035548-b2 pid=8864 base=main queue=1 (#3927) --overlap --skip-bad
+#3927 MERGED a7a868dd3f4299a7e46d04703a330f7f599c3843
+SKIP REPORT: 1 skipped of 2
+BATCH 20261127-035548-b3 pid=8864 base=main queue=3 (#3845 #3870 #3914) --overlap --skip-bad
+#3845 serial: budget, grader
+#3870 serial: budget, claim, grader
+#3914 serial: budget, grader
+SKIP #3845 recarry: #3845 main does not merge without a resolution; that is a fixer's, and a re-review
+SKIP #3870 recarry: #3870 main does not merge without a resolution; that is a fixer's, and a re-review
+SKIP #3914 ci: #3914 red at the head: TIMEOUT
+SKIP REPORT: 4 skipped of 5
+BATCH 20261127-035548-b4 pid=8864 base=main queue=4 (#3913 #3883 #3925 #3934) --overlap --skip-bad
+#3913 serial: budget, grader
+#3883 serial: budget
+#3925 serial: budget, grader
+#3934 serial: budget, grader
+#3913 MERGED e84856520dc4de8d70b68d67a206c6f2278351ad
+SKIP #3883 ci: #3883 red at the head: TIMEOUT
+SKIP #3925 ci: #3925 the train reads gate green at d50ab75e, GitHub's required-check evaluation reads unread (the rollup is at 399bdb40, not d50ab75e): a disagreement is a refusal (A5)
+SKIP #3934 ci: #3934 the train reads gate green at 9bc1e9b9, GitHub's required-check evaluation reads unread (the rollup is at b598c62f, not 9bc1e9b9): a disagreement is a refusal (A5)
+SKIP REPORT: 7 skipped of 9
+BATCH 20261127-035548-b5 pid=8864 base=main queue=4 (#3932 #3928 #3936 #3935) --overlap --skip-bad
+#3928 serial: grader
+#3936 serial: grader
+#3935 serial: grader, workflow
+#3932 MERGED e902170b228557640e70fa76243c0398c6ab4c60
+#3928 MERGED 6359567bc4727e17ca0d8039574dd8283918b253
+#3936 MERGED aee9548a4773a9cc51424997077809fdf5a12351
+#3935 MERGED 0ea8355ff563054885941d2f0f7dd633b7f4333f
+SKIP REPORT: 7 skipped of 13
+BATCH 20261127-035548-b6 pid=8864 base=main queue=2 (#3937 #3872) --overlap --skip-bad
+#3937 serial: grader
+#3872 serial: budget, claim, grader
+#3937 MERGED 9ffb388f7ec88aada3354a316553908d34c664e8
+SKIP #3872 ci: #3872 red at the head: TIMEOUT
+SKIP REPORT: 8 skipped of 15
+BATCH 20261127-035548-b7 pid=8864 base=main queue=4 (#3931 #3870 #3938 #3883) --overlap --skip-bad
+#3931 serial: budget, grader
+#3870 serial: budget, claim, grader
+#3883 serial: budget
+#3938 MERGED c5222db1e28692c5a7ea9be39419cff77af56955
+#3931 MERGED 43ec8e327349c28e65171974159cd0abb6ea6e11
+SKIP #3870 ci: #3870 the train reads gate green at 1fd2d7a6, GitHub's required-check evaluation reads unread (the rollup is at 52b0ef80, not 1fd2d7a6): a disagreement is a refusal (A5)
+SKIP #3883 ci: #3883 the train reads gate green at bcf46f6f, GitHub's required-check evaluation reads unread (the rollup is at b4fe9231, not bcf46f6f): a disagreement is a refusal (A5)
+SKIP REPORT: 10 skipped of 19
+BATCH 20261127-035548-b8 pid=8864 base=main queue=2 (#3934 #3933) --overlap --skip-bad
+#3934 serial: budget, grader
+#3933 serial: budget, grader
+SKIP #3934 ci: #3934 red at the head: gate
+SKIP #3933 ci: #3933 red at the head: gate
+SKIP REPORT: 12 skipped of 21
+BATCH 20261127-035548-b9 pid=8864 base=main queue=1 (#3939) --overlap --skip-bad
+SKIP #3939 merge: [BRANCH-POLICY] not merged after 1 attempt(s): parked, required context(s) red at 0f85c8a9: gate (mergeStateStatus BLOCKED, reviewDecision APPROVED); the last refusal: ble: the base branch policy prohibits the merge. To have the pull request merged after all the requirements have been met, add the `--auto` flag. To use administrator privileges to immediately merge the pull request, add the `--admin` flag.
+SKIP REPORT: 13 skipped of 22
+BATCH 20261128-075453 pid=88619 base=main queue=5 (#3914 #3870 #3872 #3925 #3934) --overlap --skip-bad
+#3914 serial: budget, grader
+#3870 serial: budget, claim, grader
+#3872 serial: budget, claim, grader
+#3925 serial: budget, grader
+#3934 serial: budget, grader
+#3914 MERGED cb2026c3b563d6e78c8ca0c7c9491de372fbe2b3
+SKIP #3870 ci: #3870 red at the head: gate
+SKIP #3872 ci: #3872 red at the head: gate
+SKIP #3925 ci: #3925 red at the head: gate
+SKIP #3934 ci: #3934 the train reads gate green at 07ae3b23, GitHub's required-check evaluation reads unread (the rollup is at da4b1fd1, not 07ae3b23): a disagreement is a refusal (A5)
+SKIP REPORT: 4 skipped of 5
+BATCH 20261128-092813 pid=89545 base=main queue=7 (#3897 #3925 #3845 #3870 #3872 #3883 #3934) --overlap --skip-bad
+#3897 serial: budget, grader
+#3925 serial: budget, grader
+#3845 serial: budget, grader
+#3870 serial: budget, claim, grader
+#3872 serial: budget, claim, grader
+#3883 serial: budget
+#3934 serial: budget, grader
+SKIP #3897 ci: #3897 red at the head: TIMEOUT
+#3925 MERGED 98541868add741cd1967a82614d3b3b81b9178ef
+SKIP #3845 ci: #3845 red at the head: TIMEOUT
+SKIP #3870 ci: #3870 the train reads gate green at 8b4648d6, GitHub's required-check evaluation reads unread (the rollup is at d16bab87, not 8b4648d6): a disagreement is a refusal (A5)
+SKIP #3872 ci: #3872 red at the head: gate
+SKIP #3883 ci: #3883 red at the head: TIMEOUT
+#3934 MERGED ac9045c223721608e684c8a2213831aa34c1fa4f
+SKIP REPORT: 5 skipped of 7
+BATCH 20261128-092813-b2 pid=89545 base=main queue=2 (#3882 #3940) --overlap --skip-bad
+#3882 serial: budget, claim, grader
+#3940 serial: budget, grader
+SKIP #3882 ci: #3882 red at the head: TIMEOUT
+#3940 MERGED a59a1b0d9ac782fabbe01eb84f4d4ff5a17aee43
+SKIP REPORT: 6 skipped of 9
+BATCH 20261128-170734 pid=84452 base=main queue=5 (#3897 #3883 #3870 #3872 #3882) --overlap --skip-bad
+#3897 serial: budget, grader
+#3883 serial: budget
+#3870 serial: budget, claim, grader
+#3872 serial: budget, claim, grader
+#3882 serial: budget, claim, grader
+SKIP #3897 ci: #3897 red at the head: TIMEOUT
+#3883 MERGED b0a4ae22dee63f1cd7a93e14f299e21f4df8e5ba
+SKIP #3870 recarry: #3870 main does not merge without a resolution; that is a fixer's, and a re-review
+SKIP #3872 recarry: #3872 main does not merge without a resolution; that is a fixer's, and a re-review
+SKIP #3882 ci: #3882 red at the head: gate
+SKIP REPORT: 4 skipped of 5
+BATCH 20261128-195852 pid=41040 base=main queue=3 (#3882 #3872 #3948) --overlap --skip-bad
+#3882 serial: budget, claim, grader
+#3872 serial: budget, claim, grader
+SKIP #3882 recarry: main does not merge without a resolution; that is a fixer's, and a re-review
+SKIP #3872 recarry: main does not merge without a resolution; that is a fixer's, and a re-review
+SKIP #3948 merge: [BRANCH-POLICY] not merged after 8 attempts; the last refusal: ble: the base branch policy prohibits the merge. To have the pull request merged after all the requirements have been met, add the `--auto` flag. To use administrator privileges to immediately merge the pull request, add the `--admin` flag.
+SKIP REPORT: 3 skipped of 3
+BATCH 20261128-210413 pid=50953 base=main queue=4 (#3942 #3882 #3948 #3951) --overlap --skip-bad
+#3882 serial: budget, claim, grader
+SKIP #3948 ci: #3948 red at its head: gate
+SKIP #3882 recarry: main does not merge without a resolution; that is a fixer's, and a re-review
+SKIP #3942 merge: [BRANCH-POLICY] not merged after 1 attempt(s): parked, required context(s) red at 74bc9a1b: gate (mergeStateStatus BLOCKED, reviewDecision APPROVED); the last refusal: ble: the base branch policy prohibits the merge. To have the pull request merged after all the requirements have been met, add the `--auto` flag. To use administrator privileges to immediately merge the pull request, add the `--admin` flag.
+SKIP REPORT: 4 skipped of 4
+BATCH 20261128-210413-b2 pid=50953 base=main queue=1 (#3951) --overlap --skip-bad
+SKIP #3951 merge: [BRANCH-POLICY] not merged after 4 attempt(s): parked, required context(s) red at 267b2962: gate (mergeStateStatus BLOCKED, reviewDecision APPROVED); the last refusal: ble: the base branch policy prohibits the merge. To have the pull request merged after all the requirements have been met, add the `--auto` flag. To use administrator privileges to immediately merge the pull request, add the `--admin` flag.
+SKIP REPORT: 5 skipped of 5
+BATCH 20261128-224732 pid=94421 base=main queue=2 (#3952 #3882) --overlap --skip-bad
+#3952 serial: grader
+#3882 serial: budget, claim, grader
+SKIP #3882 recarry: main does not merge without a resolution; that is a fixer's, and a re-review
+SKIP #3952 ci: #3952 red at the head: gate
+SKIP REPORT: 2 skipped of 2
+BATCH 20261129-004157 pid=86902 base=main queue=2 (#3946 #3882) --overlap --skip-bad
+#3946 serial: budget
+#3882 serial: budget, claim, grader
+SKIP #3882 recarry: main does not merge without a resolution; that is a fixer's, and a re-review
+SKIP #3946 ci: #3946 red at the head: gate
+SKIP REPORT: 2 skipped of 2
+BATCH 20261129-023737 pid=28362 base=main queue=1 (#3944) --overlap --skip-bad
+#3944 serial: grader
+#3944 MERGED 81301a74629aaf6b23763caf75b6c8ba9398edb4
+SKIP REPORT: 0 skipped of 1
+BATCH 20261129-031246 pid=10314 base=main queue=1 (#3941) --overlap --skip-bad
+#3941 serial: grader
+#3941 MERGED e041ac248ed15e81aa4094ce6e1fa15284149d2d
+SKIP REPORT: 0 skipped of 1
+BATCH 20261129-040735 pid=73413 base=main queue=4 (#3882 #3953 #3957 #3959) --overlap --skip-bad
+#3882 serial: budget, claim, grader
+#3953 serial: grader
+#3957 serial: grader
+#3959 serial: grader
+#3882 MERGED 6d57b453b2496799f874235108acc80738722f11
+#3953 MERGED 59376231bf3c64b1791ab1c2ef2f04a1812fab0a
+#3957 MERGED dc6e593d50b45c2e0c6c5fa4426619d6b2c2460e
+SKIP #3959 ci: #3959 red at the head: gate
+SKIP REPORT: 1 skipped of 4
+BATCH 20261129-040735-b2 pid=73413 base=main queue=1 (#3897) --overlap --skip-bad
+SKIP REPORT: 2 skipped of 5
+BATCH 20261129-054932 pid=54796 base=main queue=2 (#3955 #3959) --overlap --skip-bad
+#3955 serial: grader, workflow
+#3959 serial: grader
+#3955 MERGED d33d125f6d4c12a100041afb96dec3a21d8f1a81
+SKIP #3959 ci: #3959 red at the head: gate
+SKIP REPORT: 1 skipped of 2
+BATCH 20261129-054932-b2 pid=54796 base=main queue=1 (#3945) --overlap --skip-bad
+#3945 serial: budget, grader
+#3945 MERGED a07ed5fb1a783c8f59c8790b8f8d85181974dfa1
+SKIP REPORT: 1 skipped of 3
+BATCH 20261129-072646 pid=51611 base=main queue=1 (#3959) --overlap --skip-bad
+#3959 serial: grader
+#3959 MERGED 258b0909976bb13884ec10b5c61cf6105b660ad9
+SKIP REPORT: 0 skipped of 1
+BATCH 20261129-090833 pid=90447 base=main queue=2 (#3869 #3954) --overlap --skip-bad
+#3869 serial: budget, claim, grader
+#3954 serial: grader, workflow
+#3869 MERGED 04c40aaed423bbfc946934a909a6b53792c9f226
+#3954 MERGED 46626b09d7830ed07c57fd7ce7d4a8c11be1fe08
+SKIP REPORT: 0 skipped of 2
+BATCH 20261129-101739 pid=19447 base=main queue=1 (#3950) --overlap --skip-bad
+#3950 serial: grader, workflow
+#3950 MERGED 827d1e2cfe1c6048456123df6435b4f86fbff4bd
+SKIP REPORT: 0 skipped of 1
+BATCH 20261129-135802 pid=92310 base=main queue=2 (#3949 #3947) --overlap --skip-bad
+#3949 serial: grader
+#3947 serial: budget, grader
+#3949 MERGED 456613c0cfa0b800cc1f82488e13e28901cadc49
+SKIP #3947 ci: #3947 red at the head: gate
+SKIP REPORT: 1 skipped of 2
+BATCH 20261201-064136 pid=92369 base=main queue=3 (#3930 #3988 #3992) --overlap --skip-bad
+#3930 serial: budget, grader
+#3988 serial: grader
+#3992 serial: grader
+#3930 MERGED aab57f4d165412907213bed8114149444a56ac23
+SKIP #3988 recarry: #3988 main does not merge without a resolution; that is a fixer's, and a re-review
+#3992 MERGED d507c2ac6ab3f5588e6c87d43283ced73c1374e2
+SKIP REPORT: 1 skipped of 3
+BATCH 20261201-064136-b2 pid=92369 base=main queue=1 (#3994) --overlap --skip-bad
+#3994 serial: grader
+SKIP #3994 recarry: main does not merge without a resolution; that is a fixer's, and a re-review
+SKIP REPORT: 2 skipped of 4
+BATCH 20261201-071537 pid=3912 base=main queue=4 (#3995 #3978 #3988 #3994) --overlap --skip-bad
+#3978 serial: grader
+SKIP #3978 recarry: [HOLDER] could not make a worktree at <path>: branch fix/r11-d3-pins-sysid is already checked out in another worktree at <path> Free it: git worktree remove <path> (safe when its work is pushed; verify with git -C <path> status) -- not freed: its HEAD 27ecd8d1 has commits origin does not have (origin/fix/r11-d3-pins-sysid is 993bf26a)
+#3995 MERGED a58a95e4a4a6af9113d493326de7aaf08950c87c
+SKIP REPORT: 3 skipped of 4
+BATCH 20261201-074601 pid=57568 base=main queue=3 (#3991 #3978 #3994) --overlap --skip-bad
+#3991 MERGED 32a92978692f931f667b72da2dc6b2932ec2a75f
+SKIP REPORT: 2 skipped of 3
+BATCH 20261201-090507 pid=83101 base=main queue=3 (#3973 #3933 #3988) --overlap --skip-bad
+#3973 serial: budget, grader
+#3933 serial: budget, grader
+#3988 serial: grader
+#3973 MERGED ce099b49a4e2722e6b1c343d6214ab33112dfb79
+SKIP #3933 recarry: #3933 main does not merge without a resolution; that is a fixer's, and a re-review
+#3988 MERGED aa8f3a2fe3a8ed079d76092d01637b71b170fd73
+SKIP REPORT: 1 skipped of 3
+BATCH 20261201-090507-b2 pid=83101 base=main queue=2 (#3978 #3994) --overlap --skip-bad
+#3978 serial: grader
+#3994 serial: grader
+SKIP #3978 recarry: main does not merge without a resolution; that is a fixer's, and a re-review
+SKIP #3994 carry: #3994 CARRY: no 0f2daeaccd0b4221f68992a5a95bcbe9796e3425 -> bb6453f804247d79e56f114912d3d3692802a7a6: the branch's own diff differs: d507c2ac6ab3f5588e6c87d43283ced73c1374e2..0f2daeaccd0b4221f68992a5a95bcbe
+SKIP REPORT: 3 skipped of 5
+BATCH 20261201-090507-b3 pid=83101 base=main queue=1 (#3997) --overlap --skip-bad
+SKIP REPORT: 4 skipped of 6
+BATCH 20261201-122450 pid=99017 base=main queue=2 (#3978 #3984) --overlap --skip-bad
+#3978 serial: grader
+#3984 serial: budget, grader
+#3978 MERGED 37004716ad3647e3df9a534ed421b5b51b9dacce
+SKIP #3984 recarry: #3984 main does not merge without a resolution; that is a fixer's, and a re-review
+SKIP REPORT: 1 skipped of 2
+BATCH 20261201-152404 pid=99873 base=main queue=1 (#3984) --overlap --skip-bad
+#3984 serial: budget, grader
+#3984 MERGED 43d7276b5b2119d9a93404534b0e3ab82524286f
+SKIP REPORT: 0 skipped of 1
+BATCH 20261201-181640 pid=51009 base=main queue=1 (#3872) --overlap --skip-bad
+#3872 serial: budget, claim, grader
+#3872 MERGED e384d25687092312d14e68c8fadfd3dda62aceda
+SKIP REPORT: 0 skipped of 1
+BATCH 20261202-013439 pid=70220 base=main queue=1 (#3994) --overlap --skip-bad
+#3994 MERGED 9ad238f10823b13f1b240be891499732e53b0713
+SKIP REPORT: 0 skipped of 1
+BATCH 20261202-013439-b2 pid=70220 base=main queue=1 (#3933) --overlap --skip-bad
+#3933 serial: budget, grader
+SKIP #3933 ci: #3933 red at the head: gate
+SKIP REPORT: 1 skipped of 2
+BATCH 20261202-040704 pid=82510 base=main queue=1 (#3933) --overlap --skip-bad
+#3933 serial: budget, grader
+#3933 MERGED 42d4b33cf33334bf79fdf5f6e1486221d948430e
+SKIP REPORT: 0 skipped of 1
+BATCH 20261202-060534 pid=40093 base=main queue=1 (#4003) --overlap --skip-bad
+#4003 MERGED e7c66fb4a447acfc5a30405da855cdcd5f467611
+SKIP REPORT: 0 skipped of 1
+BATCH 20261202-065736 pid=81448 base=main queue=2 (#4004 #4005) --overlap --skip-bad
+#4005 serial: budget
+#4004 MERGED fe561d0597b44675bf7d9fab30db66389ab2b11c
+#4005 MERGED 4a08b5f060f92ac203d9de0300dcf4c541545906
+SKIP REPORT: 0 skipped of 2
+BATCH 20261202-091017 pid=88367 base=main queue=1 (#3907) --overlap --skip-bad
+#3907 serial: budget
+SKIP #3907 ci: [TIMEOUT] #3907 red at the head: TIMEOUT
+SKIP REPORT: 1 skipped of 1
+BATCH 20261202-091017-b2 pid=88367 base=main queue=3 (#4008 #4007 #3998) --overlap --skip-bad
+#4007 serial: budget
+#3998 serial: budget, claim, grader
+#4008 MERGED 623503266d87204ac5c6c749badfdb2530b5b111
+#4007 MERGED 379a761d54720acb6ebd67093fd7932673f160f6
+#3998 MERGED 6aee1e5b9277ca4291223fa50a1e3fd9221d8072
+SKIP REPORT: 1 skipped of 4
+BATCH 20261203-142644 pid=19754 base=main queue=4 (#4049 #4029 #4041 #4047) --overlap --skip-bad
+#4029 serial: grader
+#4049 MERGED 2cd0fb5ef8571909744117b4eb8f833fe489ba56
+#4047 MERGED b7083dd4a9c5c1c8a74534a437b523badc85f360
+SKIP #4029 ci: #4029 red at the head: gate
+SKIP REPORT: 2 skipped of 4
+BATCH 20261203-142644-b2 pid=19754 base=main queue=4 (#4050 #4024 #4027 #4039) --overlap --skip-bad
+#4024 serial: grader
+#4027 serial: grader, workflow
+#4039 serial: grader, workflow
+#4050 MERGED fe7c7b1689a04af32e960d6a7f3dd0c1ecf8efa8
+#4024 MERGED 7f3fe47808c6f1f4151d5a40e6810c6e828ae2e4
+#4027 MERGED 17c0fdfc7927e2872870825bb03cc9a2f3d098fb
+SKIP #4039 ci: #4039 red at the head: gate
+SKIP REPORT: 3 skipped of 8
+BATCH 20261203-142644-b3 pid=19754 base=main queue=1 (#4036) --overlap --skip-bad
+#4036 serial: grader
+#4036 MERGED 9b6fd49b53faa61c752bdb8c3a2bbc3136b60619
+SKIP REPORT: 3 skipped of 9
+BATCH 20261203-142644-b4 pid=19754 base=main queue=2 (#4053 #4030) --overlap --skip-bad
+#4053 serial: grader
+#4030 serial: budget, grader
+SKIP #4053 outside: #4053 #4053 could not be read from the pulls API (ase review our Terms of Service (https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) (HTTP 403)); an unread head is never taken for ours
+SKIP #4030 proof: #4030 could not read main-protect-checks's required contexts; no proof is judged against a guessed list
+SKIP REPORT: 5 skipped of 11
+BATCH 20261203-183631 pid=32381 base=main queue=1 (#4029) --overlap --skip-bad
+#4029 serial: grader
+#4029 MERGED 146d8b114f622766ae717790f907771d3750080b
+SKIP REPORT: 0 skipped of 1
+BATCH 20261203-183631-b2 pid=32381 base=main queue=5 (#4053 #4030 #4041 #4052 #4056) --overlap --skip-bad
+#4053 serial: grader
+#4030 serial: budget, grader
+#4041 serial: grader
+#4052 serial: budget, grader, workflow
+SKIP #4041 recarry: REMERGE FAILED 4041 at fresh: STALE CHECKOUT 9b6fd49b53fa behind origin/main 146d8b114f62 by 4 commit(s) touching tools/audit/seat tools/pr: update the checkout holding <path>, or set HPO_ALLOW_STALE_TOOLS=1; run the train again once git answers
+#4056 MERGED 346e83fa5551bdf1ef16fc9903f7f583bf909e65
+#4053 MERGED a5ce51741d5acbdb578cc77242b1d65a3e17c617
+BATCH 20261203-202223 pid=46257 base=main queue=5 (#4039 #4058 #4030 #4041 #4052) --overlap --skip-bad
+#4039 serial: grader, workflow
+#4058 serial: grader, workflow
+#4030 serial: budget, grader
+#4041 serial: grader
+#4052 serial: grader, workflow
+SKIP #4041 recarry: main does not merge without a resolution; that is a fixer's, and a re-review
+#4039 MERGED 180261f94a3212996580a1c5b39755ccaf406769
+SKIP #4058 ci: #4058 red at the head: gate
+SKIP #4030 post-merge: #4030 red at the head: gate
+SKIP #4052 ci: [TIMEOUT] #4052 red at the head: TIMEOUT
+SKIP REPORT: 4 skipped of 5
+BATCH 20261203-202223-b2 pid=46257 base=main queue=3 (#4060 #4061 #4065) --overlap --skip-bad
+#4060 serial: grader
+#4061 serial: grader, workflow
+#4060 MERGED 2747609a02559596d4f494996e26a029c49b7190
+SKIP #4061 ci: #4061 red at the head: gate
+SKIP REPORT: 6 skipped of 8
+BATCH 20261204-014732 pid=30754 base=main queue=5 (#4061 #4052 #4058 #4063 #4065) --overlap --skip-bad
+#4061 serial: grader, workflow
+#4052 serial: grader, workflow
+#4058 serial: grader, workflow
+#4063 serial: grader
+#4061 MERGED 6c36d87a3be3ebd37adc3af82e7c1e16a27f87e8
+SKIP #4052 ci: #4052 red at the head: gate
+SKIP #4058 ci: #4058 red at the head: gate
+SKIP #4063 ci: #4063 red at the head: gate
+SKIP REPORT: 4 skipped of 5
+BATCH 20261204-023407 pid=95959 base=main queue=3 (#4058 #4063 #4065) --overlap --skip-bad
+#4058 serial: grader, workflow
+#4063 serial: grader
+SKIP #4058 ci: #4058 red at the head: gate
+#4063 MERGED 2a16b5437bd0654ea5448c16c8af82af3ab7ed5e
+SKIP REPORT: 2 skipped of 3
+BATCH 20261204-023407-b2 pid=95959 base=main queue=4 (#4069 #4074 #4068 #4041) --overlap --skip-bad
+#4069 serial: grader
+#4074 serial: grader
+#4068 serial: grader
+#4041 serial: grader
+#4069 MERGED 4fc133a3e55e8a48d0bf5fa118cbcbe7c992452e
+#4074 MERGED 7d58b5ba9fc2b6b0ccba617fe1ead762068fd944
+#4068 MERGED 755f5fdf003fcf51e05b4c8e2891a309ac4393bd
+#4041 MERGED d81251b24362c0fb2249a48e90a6e35e839915de
+SKIP REPORT: 2 skipped of 7
+BATCH 20261204-023407-b3 pid=95959 base=main queue=4 (#4064 #4071 #4066 #4075) --overlap --skip-bad
+#4071 serial: budget, grader, workflow
+#4066 serial: grader
+SKIP REPORT: 2 skipped of 11
+BATCH 20261204-063407 pid=89365 base=main queue=5 (#4064 #4071 #4066 #4075 #4058) --overlap --skip-bad
+#4071 serial: budget, grader, workflow
+#4066 serial: grader
+#4058 serial: grader, workflow
+#4064 MERGED 19c7be299cd5fc7285ed284d1723772aed0d5483
+#4075 MERGED 60aa20a774ac78313f20f04093ecff5b432eb996
+#4071 MERGED 27ec08fe5a41bdad6834aa5e3b12cb9cfc4574f6
+#4066 MERGED 994c37c4c5c8301ff043782aba9dbf4364f89ec3
+#4058 MERGED f213fba0a2d1a1d201e873d7decfd9e729c61d3d
+SKIP REPORT: 0 skipped of 5
+BATCH 20261204-063407-b2 pid=89365 base=main queue=13 (#4013 #4044 #4037 #4067 #4052 #4070 #4073 #4080 #4078 #4083 #4084 #4085 #4014) --overlap --skip-bad
+#4013 serial: budget, claim, grader
+#4044 serial: grader
+#4067 serial: budget, claim, grader
+#4052 serial: grader, workflow
+#4073 serial: grader
+#4078 serial: grader
+#4083 serial: workflow
+#4014 serial: budget, claim, grader
+#4070 serial: conflict onto 2403c67c
+#4037 MERGED ea62d58ade0259c90b420747cc65525d81eb3564
+#4080 MERGED 1f9f2a999ac90aa12a920807d92286df060632ab
+SKIP #4084 preflight: the title did not pass preflight.sh: oved since your merge base and this branch does not touch: the copy every seat here reads is not the current contract. Re-read them, or update the branch.
+#4085 MERGED e46256d335ff11feecf9c2cbfc57e4dbe192ff27
+SKIP #4085 post-merge: after #4085 main is e46256d335ff, whose tree is not proof 242cd93cf5f2's; read that merge before anything else lands
+SKIP #4013 ci: #4013 the train reads gate green at 60b3ea44, GitHub's required-check evaluation reads unread (the rollup is at 40ba1497, not 60b3ea44): a disagreement is a refusal (A5)
+SKIP #4044 ci: #4044 the train reads gate green at fcef194a, GitHub's required-check evaluation reads unread (the rollup is at ddb9e5a7, not fcef194a): a disagreement is a refusal (A5)
+SKIP #4067 recarry: #4067 REMERGE FAILED 4067 at fresh: STALE CHECKOUT 795b2fe72aab behind origin/main e46256d335ff by 9 commit(s) touching tools/audit/seat tools/pr: update the checkout holding <path>, or set HPO_ALLOW_STALE_TOOLS=1; run the train again once git answers
+BATCH 20261204-140857 pid=33086 base=main queue=5 (#4044 #4013 #4073 #4078 #4083) --overlap --skip-bad
+#4044 serial: grader
+#4073 serial: grader
+#4078 serial: grader
+#4083 serial: workflow
+SKIP #4044 ci: #4044 red at the head: gate
+#4073 MERGED 9425e7af4f2d80f4562c9d073818686b22ab1eed
+BATCH 20261204-144530 pid=41179 base=main queue=2 (#4078 #4083) --overlap --skip-bad
+#4078 serial: grader
+#4083 serial: workflow
+#4078 MERGED f5bbe88ebf7c98a3f59e0bdb234f1aba672ba503
+#4083 MERGED 17e6fb1fbbdddbabda1e9af9da61ba3a9fbcc85e
+SKIP REPORT: 0 skipped of 2
+BATCH 20261204-144530-b2 pid=41179 base=main queue=8 (#4087 #4013 #4052 #4044 #4084 #4091 #4088 #4062) --overlap --skip-bad
+#4013 serial: budget, claim, grader
+#4052 serial: grader, workflow
+#4044 serial: grader
+#4088 serial: grader
+#4087 MERGED 72ffe93da1903d84a1b2da80c1b8be91a5a5c6fc
+#4084 MERGED 474992d131667e3fd6db025ad6767a941753f5b9
+#4091 MERGED 44be9db93da1078e6cb1a8250a402b7d5e0e9d86
+SKIP #4013 ci: #4013 red at the head: gate
+#4052 MERGED 53923146b8898c0156a94e7a1d4378ad7d9cc76d
+SKIP #4044 ci: #4044 red at the head: gate
+SKIP #4088 ci: #4088 red at the head: gate
+SKIP REPORT: 4 skipped of 10
+BATCH 20261204-144530-b3 pid=41179 base=main queue=2 (#4092 #4062) --overlap --skip-bad
+#4062 serial: grader, workflow
+#4092 MERGED b99c1a52dc77cfc65d25e0f5289669107764cbc8
+#4062 MERGED b1dd81c95896f51395b3d61174ae3cd8ef087e73
+SKIP REPORT: 3 skipped of 12
+BATCH 20261204-180430 pid=89808 base=main queue=4 (#4044 #4081 #4014 #4088) --overlap --skip-bad
+#4081 serial: grader, workflow
+#4014 serial: budget, claim, grader
+#4088 serial: grader
+SKIP #4014 recarry: main does not merge without a resolution; that is a fixer's, and a re-review
+#4081 MERGED 4b3e6a5922471d048b057d02befe11b04fcc4c8c
+#4088 MERGED cb0f75eb1f7f1fc33cc21d248bba619d11bb6f65
+SKIP REPORT: 2 skipped of 4
+BATCH 20261204-180430-b2 pid=89808 base=main queue=1 (#4090) --overlap --skip-bad
+#4090 MERGED 034dbb7f0d6459f77b4b2626d6e038ad5e98c9e7
+SKIP REPORT: 2 skipped of 5
+BATCH 20261204-180430-b3 pid=89808 base=main queue=1 (#4044) --overlap --skip-bad
+#4044 serial: grader
+#4044 MERGED 53ff7caacbe4b5e1806c0df61f4209735a83f596
+SKIP REPORT: 1 skipped of 6
+BATCH 20261204-180430-b4 pid=89808 base=main queue=1 (#4070) --overlap --skip-bad
+#4070 MERGED 8a3ed5e2e89f19e1ab251fc98511d541fa6bd897
+SKIP REPORT: 1 skipped of 7
+BATCH 20261204-180430-b5 pid=89808 base=main queue=1 (#4067) --overlap --skip-bad
+BATCH 20261204-210954 pid=12099 base=main queue=0 (empty) --overlap --skip-bad
+SKIP REPORT: 0 skipped of 0
+BATCH 20261204-224009 pid=32513 base=main queue=0 (empty) --overlap --skip-bad
+SKIP REPORT: 0 skipped of 0
+BATCH 20261206-102040 pid=79173 base=main queue=6 (#4099 #4112 #4115 #4117 #4119 #4121) --overlap --skip-bad
+#4099 serial: grader
+#4115 serial: grader
+#4117 serial: grader
+#4119 serial: grader
+#4112 MERGED c6e70c0b9ca71d907797db0bc0810bc0f5a48e22
+#4121 MERGED 0750544c3897ca826951b942ccff0b4ba8175403
+SKIP #4121 post-merge: after #4121 main is 4ef23b9b357b, whose tree is not proof 7d83dd150ffd's; read that merge before anything else lands
+#4099 MERGED 0718b3c629e8df7da8167fb20d604ccd7ca593e5
+SKIP #4115 proof: #4115 could not read main-protect-checks's required contexts; no proof is judged against a guessed list
+SKIP #4117 proof: #4117 could not read main-protect-checks's required contexts; no proof is judged against a guessed list
+SKIP #4119 proof: #4119 could not read main-protect-checks's required contexts; no proof is judged against a guessed list
+SKIP REPORT: 4 skipped of 6
+BATCH 20261206-102040-b2 pid=79173 base=main queue=13 (#4106 #4104 #3907 #4125 #4126 #4108 #4067 #4097 #4111 #4122 #4124 #4128 #4134) --overlap --skip-bad
+SKIP REPORT: 4 skipped of 19
+BATCH 20261206-133553 pid=29583 base=main queue=20 (#4104 #3907 #4067 #4097 #4111 #4122 #4124 #4128 #4134 #4108 #4106 #4115 #4117 #4119 #4116 #4120 #4125 #4126 #4135 #4137) --overlap --skip-bad
+#4104 serial: grader
+#3907 serial: budget
+#4067 serial: budget, claim, grader
+#4111 serial: grader
+#4128 serial: grader
+#4108 serial: grader
+#4115 serial: grader
+#4117 serial: grader
+#4119 serial: grader
+#4120 serial: grader
+#4106 serial: conflict onto 8d37a539
+#4125 serial: conflict onto 0e00886d
+#4097 MERGED 5e31b97e31ca579b143d5a07dfbd23b64f9c02e2
+#4122 MERGED 3f0c3c83937e7931f12113a125136bd413d55c0a
+#4124 MERGED 66f542ec14fd31f3c96a57652d766bf8e838ee66
+#4134 MERGED ada6dbb0832765dddcf932f1d98a5ea4b2cc3b43
+#4116 MERGED e298470e3c795e54c557551b2c926fc13ab102ef
+#4126 MERGED f2015f26db8e9c57c850a7bc8da17a67718f101a
+#4135 MERGED 75308dc6f648640cad709d861ca1b1c48997ce73
+#4137 MERGED e273fc9d0d4a44ad27158c4b5570ef751cc06439
+SKIP #4104 recarry: #4104 main does not merge without a resolution; that is a fixer's, and a re-review
+#3907 MERGED 78efa66b59feea611d1b3cb57ff3f090f762a1e4
+SKIP #4067 ci: #4067 the train reads gate green at 900316db, GitHub's required-check evaluation reads unread (the rollup is at 6371f533, not 900316db): a disagreement is a refusal (A5)
+#4111 MERGED 50280679d7a08fb536403283c5c4bce2ce63cce7
+#4128 MERGED dc1c8966a79a1a915bdbe41865d5bc21fbf89aae
+SKIP #4108 recarry: #4108 REMERGE FAILED 4108 at fresh: STALE CHECKOUT 0718b3c629e8 behind origin/main dc1c8966a79a by 10 commit(s) touching tools/audit/seat tools/pr: update the checkout holding <path>, or set HPO_ALLOW_STALE_TOOLS=1; run the train again once git answers
+SKIP #4106 recarry: #4106 main does not merge without a resolution; that is a fixer's, and a re-review
+#4115 MERGED f119b8260f172ada43f46066512adedd7e5537af
+BATCH 20261206-183759 pid=57506 base=main queue=10 (#4108 #4067 #4133 #4129 #4143 #4145 #4118 #4150 #4117 #4119) --overlap --skip-bad
+#4108 serial: grader
+#4067 serial: budget, claim, grader
+#4118 serial: claim, grader
+#4117 serial: grader
+#4119 serial: grader
+#4143 serial: conflict onto 4577545b
+SKIP REPORT: 0 skipped of 10
+BATCH 20261209-002051 pid=52046 base=main queue=12 (#4136 #4154 #4108 #4133 #4129 #4143 #4145 #4118 #4150 #4151 #4125 #4120) --overlap --skip-bad
+#4136 serial: budget, grader
+#4154 serial: budget, claim
+SKIP #4136 recarry: main does not merge without a resolution; that is a fixer's, and a re-review
+SKIP #4154 recarry: main does not merge without a resolution; that is a fixer's, and a re-review
+SKIP REPORT: 12 skipped of 12
+BATCH 20261209-002051-b2 pid=52046 base=main queue=10 (#4108 #4133 #4129 #4143 #4145 #4118 #4150 #4151 #4125 #4120) --overlap --skip-bad
+SKIP REPORT: 22 skipped of 22
+BATCH 20261209-004406 pid=43462 base=main queue=2 (#4136 #4154) --overlap --skip-bad
+#4136 serial: budget, grader
+#4154 serial: budget, claim
+SKIP #4136 outside: #4136 could not be read from the pulls API (ase review our Terms of Service (https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) (HTTP 403)); an unread head is never taken for ours
+SKIP #4154 outside: #4154 could not be read from the pulls API (ase review our Terms of Service (https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) (HTTP 403)); an unread head is never taken for ours
+SKIP REPORT: 2 skipped of 2
+BATCH 20261209-012008 pid=13164 base=main queue=6 (#4136 #4154 #4163 #4169 #4170 #4180) --overlap --skip-bad
+#4136 serial: budget, grader
+#4154 serial: budget, claim
+#4163 serial: budget, grader
+SKIP #4136 recarry: main does not merge without a resolution; that is a fixer's, and a re-review
+SKIP #4154 recarry: main does not merge without a resolution; that is a fixer's, and a re-review
+SKIP REPORT: 2 skipped of 6
+BATCH 20261209-032420 pid=49143 base=main queue=1 (#4188) --overlap --skip-bad
+SKIP #4188 ci: #4188 red at its head: gate
+SKIP REPORT: 1 skipped of 1
+BATCH 20261209-040149 pid=93967 base=main queue=5 (#4180 #4163 #4169 #4170 #4067) --overlap --skip-bad
+#4163 serial: budget, grader
+#4067 serial: budget, claim, grader
+BATCH 20261209-062609 pid=67725 base=main queue=5 (#4180 #4163 #4169 #4170 #4067) --overlap --skip-bad
+#4163 serial: budget, grader
+#4067 serial: budget, claim, grader
+BATCH 20261209-074555 pid=94047 base=main queue=9 (#4136 #4188 #4180 #4067 #4161 #4163 #4169 #4170 #4189) --overlap --skip-bad
+#4136 serial: grader
+#4067 serial: budget, claim, grader
+#4163 serial: budget, grader
+#4188 MERGED 8ce7daeccd8a3be96775732c83effaf88c0676f4
+#4180 MERGED 436c55a4913155fc251a3926521774a4dda3fc29
+#4161 MERGED 8b023e8b73907efbade5cc9d05cd153bf9708d68
+#4169 MERGED 14c9247afee4d13e9444d694b70cf3480c39948b
+#4170 MERGED f2a3169d89d66f764ceba209680bf5c5fc6ef2ad
+#4189 MERGED d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4
+BATCH 20261209-125732 pid=77870 base=main queue=17 (#4164 #4163 #4175 #4152 #4162 #4190 #4173 #4174 #4187 #4154 #4191 #4178 #4179 #4148 #4130 #4198 #4172) --overlap --skip-bad
+#4164 serial: grader
+#4163 serial: budget, grader
+#4175 serial: budget, claim
+SKIP #4152 ci: #4152 red at its head: gate
+#4190 serial: grader
+#4154 serial: budget, claim
+#4178 serial: grader
+#4179 serial: grader, workflow
+#4148 serial: claim
+#4130 serial: grader, workflow
+#4172 serial: grader, workflow
+#4174 serial: conflict onto 95395865
+SKIP REPORT: 1 skipped of 17
+BATCH 20261209-155025 pid=54789 base=main queue=6 (#4136 #4187 #4162 #4174 #4191 #4190) --overlap --skip-bad
+#4136 serial: grader
+#4190 serial: grader
+#4187 MERGED da79d963bd995cd96da09a6e7fd453440a066291
+#4162 MERGED 1f49ccbd731888ea40cc4d30ca4cab536f501831
+#4174 MERGED b1c63d0f56ec6beac2b60a2752ac5e29b76400b7
+#4191 MERGED e9204b7a53b38aa4a697da3da65abbbe5bda1188
+#4136 MERGED 02e8a1e9aef087469804d2d2418d94381857afa9
+#4190 MERGED 584a1f9aabf59a3c1dfdf6ef713a68c46e4186c9
+SKIP REPORT: 0 skipped of 6
+BATCH 20261209-155025-b2 pid=54789 base=main queue=15 (#4199 #4178 #4196 #4163 #4164 #4198 #4172 #4148 #4192 #4138 #4146 #4149 #4197 #4194 #4067) --overlap --skip-bad
+#4199 serial: grader
+#4178 serial: grader
+#4196 serial: claim
+#4163 serial: budget, grader
+#4164 serial: grader
+#4172 serial: grader, workflow
+#4148 serial: claim
+#4192 serial: grader
+#4149 serial: grader
+#4198 MERGED f56bf59fe1854bcbd5b62c903ece28a947a295ae
+#4146 MERGED 9a08a4a37fcdd532f353a47dbd260915ccba0f92
+#4197 MERGED 037b184326e87b8b0e112d99e194abbecafae355
+#4194 MERGED 3f2f2992324136bc67ba98c2c481f4f17d39545e
+#4199 MERGED b41ca1724e0d9f6c530aa8e6933a4d4f0e077a2f
+#4178 MERGED b6075de3cb466d011270e415d58c68b3a8615584
+#4196 MERGED 1d75d73a3111e09ce6f26472792a65855aeb3028
+SKIP #4163 recarry: #4163 REMERGE FAILED 4163 at fresh: STALE CHECKOUT 8ce7daeccd8a behind toolchain/stable 53a7d0b2c437 by 11 commit(s) touching tools/audit/seat tools/pr tools/audit/carry_audit.py: update the checkout holding <path>, or set HPO_ALLOW_STALE_TOOLS=1; run the train again once git answers
+SKIP #4164 ci: #4164 red at the head: gate
+#4172 MERGED 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab
+SKIP #4148 ci: #4148 red at the head: gate
+BATCH 20261209-225810 pid=32769 base=main queue=1 (#4149) --overlap --skip-bad
+#4149 serial: grader
+#4149 MERGED 2c2d7a2dc317927abbe5e605516b101bfb0b6943
+SKIP REPORT: 0 skipped of 1
+BATCH 20261209-232351 pid=8418 base=main queue=8 (#4120 #4067 #4163 #4138 #4193 #4205 #4148 #4159) --overlap --skip-bad
+#4067 serial: budget, claim, grader
+#4163 serial: budget, grader
+#4138 serial: budget, grader, workflow
+#4159 serial: claim
+SKIP #4067 recarry: main does not merge without a resolution; that is a fixer's, and a re-review
+SKIP #4159 recarry: main does not merge without a resolution; that is a fixer's, and a re-review
+BATCH 20261210-033020 pid=44236 base=main queue=4 (#4153 #4138 #4163 #4195) --overlap --skip-bad
+SKIP #4153 ci: #4153 red at its head: gate
+#4138 serial: budget, grader, workflow
+#4163 serial: budget, grader
+#4195 MERGED a70a1db67824c6e51319a1930aa24b8b8bf0de72
+#4138 MERGED 12c3eaaad88b7e2aff3611950c2d1221aa88ada9
+SKIP #4163 ci: #4163 red at the head: gate
+SKIP REPORT: 2 skipped of 4
+BATCH 20261210-033020-b2 pid=44236 base=main queue=1 (#4217) --overlap --skip-bad
+SKIP #4217 ci: #4217 red at its head: gate
+SKIP REPORT: 3 skipped of 5
+BATCH 20261210-064843 pid=13274 base=main queue=1 (#4067) --overlap --skip-bad
+SKIP REPORT: 1 skipped of 1
+BATCH 20261210-065329 pid=1997 base=main queue=1 (#4067) --overlap --skip-bad
+#4067 serial: budget, claim, grader
+#4067 MERGED 6ece58f66ebfe19fca2fc3d76ff3616821c59c79
+SKIP REPORT: 0 skipped of 1
+BATCH 20261210-065329-b2 pid=1997 base=main queue=1 (#4216) --overlap --skip-bad
+#4216 serial: budget
+SKIP #4216 ci: [TIMEOUT] #4216 red at the head: TIMEOUT
+SKIP REPORT: 1 skipped of 2
+BATCH 20261210-065329-b3 pid=1997 base=main queue=3 (#4215 #4217 #4163) --overlap --skip-bad
+SKIP #4215 ci: [TIMEOUT] #4215 red at its head: TIMEOUT
+SKIP #4217 ci: #4217 red at its head: gate
+#4163 serial: budget, grader
+BATCH 20261210-123439 pid=50951 base=main queue=1 (#4216) --overlap --skip-bad
+#4216 serial: budget
+BATCH 20261213-102448 pid=50208 base=main queue=3 (#4259 #4201 #4240) --overlap --skip-bad
+#4240 serial: budget, claim, grader, workflow
+#4259 MERGED 31acef601d0d1d85bf4bc2029f5662188e1f28b1
+SKIP #4240 ci: #4240 red at the head: gate
+SKIP REPORT: 2 skipped of 3
+BATCH 20261213-112504 pid=17332 base=main queue=2 (#4261 #4240) --overlap --skip-bad
+#4261 serial: grader, workflow
+#4240 serial: budget, claim, grader, workflow
+#4261 MERGED 980d2c9e39bd8dd39fad03c5fccc84233b8b01cd
+SKIP #4240 ci: #4240 red at the head: gate
+SKIP REPORT: 1 skipped of 2
+BATCH 20261213-112504-b2 pid=17332 base=main queue=1 (#4183) --overlap --skip-bad
+#4183 serial: budget, claim, grader
+#4183 MERGED 3a96a0182ae717f38b73eef2bdaf41647175c013
+SKIP REPORT: 1 skipped of 3
+BATCH 20261213-112504-b3 pid=17332 base=main queue=1 (#4154) --overlap --skip-bad
+#4154 serial: budget, claim
+SKIP #4154 ci: #4154 red at the head: gate
+SKIP REPORT: 2 skipped of 4
+BATCH 20261213-112504-b4 pid=17332 base=main queue=1 (#4175) --overlap --skip-bad
+#4175 serial: budget, claim
+#4175 MERGED 98f4f5e89244f9074ac4aa62b76c5b22df4e766f
+SKIP REPORT: 2 skipped of 5
+BATCH 20261213-145215 pid=75691 base=main queue=2 (#4277 #4154) --overlap --skip-bad
+#4277 serial: grader
+#4154 serial: budget, claim
+SKIP #4154 recarry: main does not merge without a resolution; that is a fixer's, and a re-review
+#4277 MERGED 849b45b799018308e15ce8dbe2002aa73f24f593
+SKIP REPORT: 1 skipped of 2
+BATCH 20261213-150816 pid=98902 base=main queue=2 (#4278 #4154) --overlap --skip-bad
+#4278 serial: grader, workflow
+#4154 serial: budget, claim
+SKIP #4154 recarry: main does not merge without a resolution; that is a fixer's, and a re-review
+#4278 MERGED e5dc864180498dc38d105172055287418fed6427
+SKIP REPORT: 1 skipped of 2
+BATCH 20261213-164941 pid=64664 base=main queue=2 (#4254 #4240) --overlap --skip-bad
+#4254 serial: budget
+#4240 serial: budget, claim, grader, workflow
+#4254 MERGED 2757ee47d54e79e8b9331f173d71af73cc610562
+SKIP #4240 ci: #4240 red at the head: gate
+SKIP REPORT: 1 skipped of 2
+BATCH 20261213-164941-b2 pid=64664 base=main queue=1 (#4273) --overlap --skip-bad
+#4273 serial: budget, claim
+SKIP #4273 ci: #4273 red at the head: gate
+SKIP REPORT: 2 skipped of 3
+BATCH 20261213-200656 pid=20940 base=main queue=1 (#4273) --overlap --skip-bad
+SKIP REPORT: 1 skipped of 1
+BATCH 20261213-201318 pid=78922 base=main queue=3 (#4273 #4271 #4154) --overlap --skip-bad
+#4273 serial: budget, claim
+#4271 serial: grader
+SKIP #4273 ci: #4273 red at the head: gate
+SKIP #4271 ci: #4271 red at the head: gate
+SKIP REPORT: 3 skipped of 3
+BATCH 20261213-210150 pid=557 base=main queue=4 (#4281 #4273 #4154 #4271) --overlap --skip-bad
+BATCH 20261213-210249 pid=8636 base=main queue=1 (#4281) --overlap --skip-bad
+#4281 MERGED 4ab505525293485e2ab0d97ff3fe009e02d25bfd
+SKIP REPORT: 0 skipped of 1
+BATCH 20261216-062257 pid=22838 base=main queue=1 (#4302) --overlap --skip-bad
+#4302 serial: grader, workflow
+#4302 MERGED b07ba1e0a4ec9f2f5f6b398eb8a05caa9e338e85
+SKIP REPORT: 0 skipped of 1
+BATCH 20261216-114225 pid=17527 base=main queue=1 (#4312) --overlap --skip-bad
+#4312 MERGED cf6702ac8918b9c536bd349428af251e595b3568
+SKIP REPORT: 0 skipped of 1
