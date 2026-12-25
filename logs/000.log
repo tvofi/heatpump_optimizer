@@ -4,3 +4,5 @@ ran tests/features_actuation.py exit=0 wall=78s
 ran tests/features_cycle.py exit=0 wall=1s
 ran tests/features_model.py exit=0 wall=132s
 ran tests/features_dhw.py exit=0 wall=9s
+ran tests/block_duty.py exit=0 wall=17s
+ran tests/boost_duration.py exit=0 wall=1s
