@@ -1,5 +1,5 @@
-DONE 5e4a1d7c7903f397024b26a1266382e0d948258b
+DONE 18e2880093326f4f5c7a56787724d99a43199cd1
 
-Both blocks of verdict 9607b6d720 are closed as classes (C27 by the call's receiver, C26 with cast and assert_type), C29's write past the coordinator counts, four known-open rows added (67 to 70). Target 22.2 does not move; rounds 11 and 12 read the same. No budget raised.
+The scope of verdict 5e4a1d7c, "What clears both", and nothing past it. C26 follows an annotated alias and a re-export, and a NewType is closed (56f to 56h); any other way to a label is known-open 71. C27: one known-open row lists the bindings followed, row 68 names a class-level if. The 33 statements read narrowed, not closed. C29's condition is stated and checked, and the reviewer's surviving mutation now turns a check red. Corpus rows were not re-measured: no corpus tree holds the new spellings. No budget raised.
 
-Question for the orchestrator, about #4862 and not this change: on the tree of planned move M2 with part P3, hub_solve_writes does not finish at fea8c79dcf (stopped at 70 s), and finishes in 5 s with origin/main's code. Rule whether #4862 is repaired before it lands.
+The #4862 question of the last round (hub_solve_writes not finishing on planned M2 with P3) is still the orchestrator's to rule.
