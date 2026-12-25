@@ -3,3 +3,4 @@
 1798176296 HB alive
 1798176442 CKPT setup done: checkout 45ac0e07, origin/main pinned 771c3df snapshot 65fd43a536f6
 1798176462 CKPT heartbeat: checkout verified; locating CI invocations before venv setup snapshot bbc46afdf93a
+1798176550 CKPT job started detached: venv-ci build, then 7 scripts with publish after each snapshot 829fa1585f73
