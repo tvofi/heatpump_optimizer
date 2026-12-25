@@ -101,7 +101,7 @@ Null control: `--null` runs the self-test with no plant, which must print
 rc=0 fails=0. `--self-test` does not run the plants -- one costs the target's
 own minute -- and pins instead the preconditions the sweep rests on: every
 anchor occurs exactly once in the target as it stands, every mutant parses,
-and report()/select() keep their shapes.
+report() keeps its shape, and the shared selector refuses an unknown plant.
 """
 import contextlib
 import io

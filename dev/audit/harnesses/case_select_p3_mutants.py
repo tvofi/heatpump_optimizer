@@ -101,8 +101,8 @@ def run(runner: str) -> tuple[int, list[str]]:
 
 
 def main(argv: list[str]) -> int:
-    only = argv[argv.index("--only") + 1] if "--only" in argv else None
-    wanted = [only] if only else argv  # an argument that is no --only names nothing, and is refused
+    # A leading `--only` is dropped; every other argument is a name, and an unknown one is refused.
+    wanted = argv[1:] if argv[:1] == ["--only"] and argv[1:] else argv
     chosen = mutant_guard.select(MUTANTS, wanted, match=lambda name, want: name.startswith(want + "-"))
     mutant_guard.arm([CS, DC, CL], root=pathlib.Path.cwd())
     bad = 0
