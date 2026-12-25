@@ -2978,7 +2978,7 @@
           "preheat_weather": "Pre-heating before colder weather",
           "pump_mode": "Blocked by the heat pump's mode",
           "room_floor": "Lifting the floor for a room below its target",
-          "later_floor": "Heating ahead so a later minimum temperature holds",
+          "later_floor": "Heating ahead of a later minimum temperature",
           "scheduled": "Keeping the house at target",
           "solar_surplus": "Covered by solar surplus",
           "terminal_value": "Leaving the house warm",

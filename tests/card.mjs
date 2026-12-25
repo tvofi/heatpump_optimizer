@@ -15676,6 +15676,11 @@ check("without an indoor reading the corner now label is absent",
   const bare = withWhy({ t, channels: [{ channel: "space", reason: "later_floor" }] });
   check("why-now: a later minimum with no account keeps the short reason",
     bare.includes(`hl-fold-sum">${EN["reasons.later_floor"]}<`), bare.slice(0, 500));
+  // The card and the Plan Narrative sensor name this reason; a plan can miss that minimum, so neither may promise it.
+  const labelled = [["en", "strings.json"], ...Object.keys(fn("STRINGS")).map((l) => [l, `translations/${l}.json`])].map(([l, f]) =>
+    [f, JSON.parse(fs.readFileSync(`custom_components/heatpump_optimizer/${f}`, "utf8")).entity.sensor.plan_narrative.state.later_floor, fn(`STRINGS.${l}`)["reasons.later_floor"]]);
+  check("why-now: the sensor's later-floor label is the card's, in every language",
+    labelled.every(([, sensor, card]) => sensor === card), labelled.filter(([, a, b]) => a !== b).map((r) => r.join(": ")).join(" | "));
   const absent = withWhy(undefined);
   const older = withWhy({ t, drivers: [{ code: "price_rank", direction: "run", weight: 57.1 }] });
   check("why-now: no why_now attribute, or one from before this card, renders the no-data line and no rows",

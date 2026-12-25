@@ -2978,7 +2978,7 @@
           "preheat_weather": "Forvarmer før kaldere vær",
           "pump_mode": "Blokkert av varmepumpens modus",
           "room_floor": "Løfter gulvet for et rom under målet",
-          "later_floor": "Varmer i forkant så en senere minstetemperatur holdes",
+          "later_floor": "Varmer i forkant av en senere minstetemperatur",
           "scheduled": "Holder huset på målet",
           "solar_surplus": "Dekket av solenergioverskudd",
           "terminal_value": "Lar huset være varmt",
