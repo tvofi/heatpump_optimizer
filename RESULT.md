@@ -105,7 +105,7 @@ expected scripts:
 097-Show-the-tick-loop-refusing-its-own-fixtures rc=0 seconds=119
 098-Show-the-heartbeat-andon-refusing-its-own-fixtures rc=0 seconds=1
 099-Show-the-beat-s-job-rows-refusing-their-own-fixtures rc=0 seconds=71
-100-Show-the-selftest-absorb-beat-row-absorbing-main-s-red-runs-at-the-tip NOT RUN YET
+100-Show-the-selftest-absorb-beat-row-absorbing-main-s-red-runs-at-the-tip rc=0 seconds=4
 101-Show-the-hook-installer-refusing-its-own-fixtures NOT RUN YET
 102-Show-the-offline-spy-refusing-its-own-fixtures NOT RUN YET
 103-Show-the-Antigravity-local-ports-refusing-unset-env-host-paths-and-inv NOT RUN YET
