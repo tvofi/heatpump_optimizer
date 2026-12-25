@@ -2,3 +2,4 @@
 1798180361 CKPT started; setup fetch and checkout snapshot 5e07c1c884f7
 1798180500 CKPT fetch of unshallow and refs running in background snapshot 4a3249649d4a
 1798180609 CKPT series halves 0/2 and 1/2 started detached snapshot a7d7b862b8e9
+1798180911 CKPT heartbeat: series runs still going snapshot 8e4ad01318f2
