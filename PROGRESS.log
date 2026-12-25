@@ -6,3 +6,4 @@
 1798164522 CKPT scoped gate running, mutation sweep running snapshot 7c9e9c1aad5c
 1798164897 HB alive
 1798164903 INBOX acked through 1
+1798165101 CKPT mutation table run per NOTE 1; last mutant gap closed at 326e712f snapshot 10e045a550c7
