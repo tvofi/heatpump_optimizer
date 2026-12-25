@@ -7,7 +7,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -22,7 +24,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -50,7 +51,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -67,7 +70,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -98,7 +100,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -115,7 +119,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -146,7 +149,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -163,7 +168,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -195,7 +199,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -210,7 +216,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -235,10 +240,14 @@
    "site": "custom_components/heatpump_optimizer/fabric_learning.py:167 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:house_loss_terms GUARD_OFF 514d0ec2",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/features_cycle.py"
+   ],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -253,11 +262,9 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
-    "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
@@ -281,7 +288,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -296,7 +305,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -324,7 +332,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -339,7 +349,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -367,7 +376,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -384,7 +395,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -412,10 +422,16 @@
    "site": "custom_components/heatpump_optimizer/learner_progress.py:263 CMP_BOUND",
    "anchor": "custom_components/heatpump_optimizer/learner_progress.py:_colder CMP_BOUND c96fe348",
    "new": "return \"colder\" if zone - state.outdoor_temperature <= HOUSE_LOSS_MIN_DELTA else None",
-   "passed": [],
+   "passed": [
+    "tests/features_cycle.py",
+    "tests/guard_pins.py",
+    "tests/plan_view.py"
+   ],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -430,21 +446,17 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
-    "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
-    "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
-    "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/structure.py",
     "tests/typing_ruler.py",
@@ -458,7 +470,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -475,7 +489,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -500,56 +513,17 @@
    ]
   },
   {
-   "site": "custom_components/heatpump_optimizer/off_restore.py:462 BOOLOP",
-   "anchor": "custom_components/heatpump_optimizer/off_restore.py:_restore_baseline BOOLOP c40c9780",
-   "new": "if landed or restored is not None:",
-   "passed": [],
-   "crash": {},
-   "timed_out": [],
-   "cannot_judge": [],
-   "why": "",
-   "table_says": "undecided",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
-    "tests/cycle_lane.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/entities.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/features_surface.py",
-    "tests/finite_boundary.py",
-    "tests/guard_pins.py",
-    "tests/harness_headers.py",
-    "tests/manual_plan.py",
-    "tests/plan_view.py",
-    "tests/solar_alignment.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py",
-    "tests/wood_advisor.py"
-   ]
-  },
-  {
    "site": "custom_components/heatpump_optimizer/plan_rows.py:56 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/plan_rows.py:space_forecast GUARD_OFF 5840daca",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/plan_view.py"
+   ],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -562,7 +536,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -574,7 +547,6 @@
     "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
-    "tests/plan_view.py",
     "tests/structure.py",
     "tests/typing_ruler.py",
     "tests/wood_advisor.py"
@@ -587,7 +559,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -602,7 +576,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -630,7 +603,9 @@
    "passed": [],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -645,7 +620,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -670,10 +644,14 @@
    "site": "custom_components/heatpump_optimizer/quiet_windows.py:275 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/quiet_windows.py:next_gchv_window GUARD_OFF 734fc0f6",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/guard_pins.py"
+   ],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -688,7 +666,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -699,7 +676,6 @@
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
-    "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
     "tests/plan_view.py",
@@ -714,11 +690,15 @@
    "anchor": "custom_components/heatpump_optimizer/sensor.py:_next_slot_start BOOLOP ef96d1fd",
    "new": "opens = bool(slots) or horizon.get(\"t\", [])[:1] == [slots[0].get(\"start\")]",
    "passed": [],
-   "crash": {},
+   "crash": {
+    "tests/plan_view.py": "IndexError AT THE MUTATED LINE, to be read: IndexError: list index out of range"
+   },
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/plan_view.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/block_duty.py",
@@ -726,7 +706,6 @@
     "tests/config_flow_steps.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -737,7 +716,6 @@
     "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
-    "tests/plan_view.py",
     "tests/structure.py",
     "tests/typing_ruler.py",
     "tests/wood_advisor.py"

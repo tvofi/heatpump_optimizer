@@ -39,3 +39,22 @@
 03:33:10 unchanged tests/validate.py: rc=0 failed=0 33s traced
 03:33:11 unchanged tests/features_inputs.py: rc=0 failed=0 82s traced
 03:33:15 unchanged tests/block_duty.py: rc=0 failed=0 18s traced
+03:33:29 unchanged tests/guard_pins.py: rc=0 failed=0 17s traced
+03:33:32 unchanged tests/features_model.py: rc=0 failed=0 227s traced
+03:33:34 unchanged tests/manual_plan.py: rc=0 failed=0 20s traced
+03:33:37 unchanged tests/assistant.py: rc=0 failed=0 4s traced
+03:33:38 unchanged tests/deployment_shape.py: rc=0 failed=0 3s traced
+03:33:39 unchanged tests/debug_collect.py: rc=0 failed=0 3s traced
+03:33:40 unchanged tests/plan_view.py: rc=0 failed=0 3s traced
+03:33:41 unchanged tests/features_cycle.py: rc=0 failed=0 2s traced
+03:33:41 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
+03:33:42 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
+03:33:42 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
+03:33:43 unchanged tests/open_meteo.py: rc=0 failed=0 0s traced
+03:34:10 unchanged tests/typing_ruler.py: rc=0 failed=0 28s traced
+03:34:42 unchanged tests/features_actuation.py: rc=0 failed=0 93s traced
+03:35:06 unchanged tests/features_dhw.py: rc=0 failed=0 97s traced
+03:35:09 harmless comment under tests/features_cycle.py: LIVES 2s
+03:35:09 KILLED custom_components/heatpump_optimizer/off_restore.py:462 BOOLOP by tests/features_cycle.py (1s): #4398 (D16-k1-1): a cycle failing in its reads under the update-failure hold, the plan stale, returns the supply switch to on and the frequency and valve to the
+03:35:13 harmless comment under tests/plan_view.py: LIVES 3s
+03:35:13 crash only custom_components/heatpump_optimizer/sensor.py:1485 BOOLOP under tests/plan_view.py: IndexError AT THE MUTATED LINE, to be read: IndexError: list index out of range
