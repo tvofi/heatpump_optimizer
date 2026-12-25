@@ -125,3 +125,5 @@
 06:02:32 KILLED custom_components/heatpump_optimizer/thermal_model.py:2211 CLAMP_DROP by tests/features_dhw.py (112s): without a cycle a combi store stops, and the pump is asked to stop, at the user's limit or at what the tap minimum takes of the store where that is higher, neve
 06:02:57 KILLED custom_components/heatpump_optimizer/thermal_model.py:2294 CMP_BOUND by tests/features_dhw.py (113s): a hot-water charge holds a combi store at the cycle's 60 C beside the heating's own draw, neither under it nor over; null: with no cycle the everyday limit refu
 06:02:57 KILLED custom_components/heatpump_optimizer/thermal_model.py:2357 RETURN_DEL by tests/features_dhw.py (113s): a disinfection cycle that comes due takes a combi store with a limit of 50 C to 60 C and holds it there for the 20 minutes that credit it, while the heating dra
+06:05:45 harmless comment under tests/backtest.py: LIVES 118s
+06:05:45 KILLED custom_components/heatpump_optimizer/optimizer.py:1365 CONST by tests/backtest.py (80s): storage pays where the spread is wide, beyond any arm asymmetry

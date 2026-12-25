@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:<module> CONST a2117d8f",
+  "killed_by": "tests/backtest.py",
+  "old": "_COMFORT_PULL = 0.025",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`_COMFORT_PULL = 0.05`) took tests/backtest.py from rc=0 failed=0 to rc=1 failed=1."
+}
