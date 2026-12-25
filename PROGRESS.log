@@ -4,3 +4,5 @@
 1798202582 CKPT head 1a99926e checked out, probe refs fetched, starting bash d2_late/run.sh tables detached snapshot 850e3827da37
 1798202584 HB waits for done-tables
 1798202813 INBOX acked through 1
+1798202820 HALT ended the run 31336
+1798202824 DONE STOPPED: Superseded by a newer commit: end now.
