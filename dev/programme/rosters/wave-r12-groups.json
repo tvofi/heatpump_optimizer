@@ -13468,6 +13468,57 @@
     "pr": null,
     "note": "plan r12 revision 16"
    }
+  },
+  {
+   "group": "R12-SIMPLIFY-P07",
+   "lane": "CORE",
+   "kind": "refactor",
+   "class": "production",
+   "severity": "medium",
+   "size": "M",
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "merged": {},
+   "classes": [],
+   "seam": "money",
+   "hot_files": [
+    "coordinator.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "Grid fee and ledger. Removal group P07 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: a walk over minutes in place of the coverage helpers, first and last minute weighed by overlap; one answer for an unreadable fee; rounding arms, keeping the test for no value. Patch: a1 removal-small-guards.patch in part; missing: the walk. A user loses: nothing; the shown price and the plan agree when a fee cannot be read. Holds about 90 lines and 35 branches today, by the parts' counts. Waits for: main now.",
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [],
+   "files": [
+    "custom_components/heatpump_optimizer/grid_fee.py",
+    "custom_components/heatpump_optimizer/ledger.py",
+    "custom_components/heatpump_optimizer/scenario_savings.py",
+    "custom_components/heatpump_optimizer/price_model.py",
+    "custom_components/heatpump_optimizer/coordinator.py"
+   ],
+   "brief": "R12-SIMPLIFY-P07 (plan/r12 revision 18). Grid fee and ledger. Removal group P07 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: a walk over minutes in place of the coverage helpers, first and last minute weighed by overlap; one answer for an unreadable fee; rounding arms, keeping the test for no value. Patch: a1 removal-small-guards.patch in part; missing: the walk. A user loses: nothing; the shown price and the plan agree when a fee cannot be read. Holds about 90 lines and 35 branches today, by the parts' counts. Waits for: main now. Proof: 2000 random intervals with second-level ends, both clock changes, difference under 1e-9. The parts' files are at audit/r12-special-cases-a1 47dd6768275d. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request.",
+   "source": "user",
+   "wave": 12,
+   "resume": {
+    "stage": "in-progress",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": null,
+    "pr": null,
+    "note": "started on the owner's order of 2026-12-25; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-MOVE-M8-LEARNER-STATE): Plan revision 21 (0a305e1fa3): row added with its edges."
+   }
   }
  ]
 }
