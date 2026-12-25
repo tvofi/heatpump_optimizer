@@ -65,3 +65,8 @@
 05:37:19 KILLED custom_components/heatpump_optimizer/optimizer.py:3683 RETURN_DEL by tests/guard_pins.py (10s): R11-MUTPIN-optimizer a8295e2d zero buffer COP priced finitely
 05:37:20 KILLED custom_components/heatpump_optimizer/optimizer.py:5128 CLAMP_DROP by tests/guard_pins.py (10s): R11-D3-mutant-survivors dd84d80c an empty floor-bound set breaches by 0
 05:37:24 KILLED custom_components/heatpump_optimizer/published_plan.py:144 GUARD_OFF by tests/guard_pins.py (10s): R11-SEAM-cycle-reporting-p2 3304e65b zero-step result publishes empty plans
+05:37:52 harmless comment under tests/typing_ruler.py: LIVES 17s
+05:37:52 KILLED custom_components/heatpump_optimizer/away.py:451 RETURN_DEL by tests/typing_ruler.py (17s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+05:37:52 KILLED custom_components/heatpump_optimizer/comfort_floor.py:46 RETURN_DEL by tests/typing_ruler.py (17s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+05:37:52 KILLED custom_components/heatpump_optimizer/disinfection.py:273 RETURN_DEL by tests/typing_ruler.py (17s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+05:37:54 KILLED custom_components/heatpump_optimizer/external_heat.py:460 RETURN_DEL by tests/typing_ruler.py (17s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON

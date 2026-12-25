@@ -1,4 +1,24 @@
 {
+  "custom_components/heatpump_optimizer/away.py:_solve_fields RETURN_DEL f9770b8e": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return config",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/comfort_floor.py:raised_floor RETURN_DEL cf854e18": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return np.minimum(low, high - BAND_GAP_C), comfort, mold",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/disinfection.py:DisinfectionSwitch.dump RETURN_DEL 82b46ca7": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return {key: list(ids) for key, ids in record.items() if ids}",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._collect_evidence RETURN_DEL eed2172a": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return evidence, undecided",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/lockstep.py:_drive GUARD_OFF 331f662a": {
     "killed_by": "tests/guard_pins.py",
     "old": "                if left:",
