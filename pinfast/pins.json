@@ -104,6 +104,11 @@
     "old": "        if isinstance(stored, Mapping):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=7."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._optimize_with_dhw.arm_through GUARD_OFF d704abe0": {
+    "killed_by": "tests/features_dhw.py",
+    "old": "            if combi:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._safety_release_steps CMP_BOUND 60a72813": {
     "killed_by": "tests/guard_pins.py",
     "old": "                    if i < len(floors)",
@@ -168,6 +173,11 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "    return with_zone_temperatures(p, state, air, slab), float(heat.sum() + stood)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.buffer_store_max_c CLAMP_DROP 888f1bc1": {
+    "killed_by": "tests/features_dhw.py",
+    "old": "        return min(self.buffer_charge_max_c, self.dhw_everyday_max_c) if combi else self.buffer_charge_max_c",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return (self.buffer_charge_max_c) if combi else self.buffer_charge_max_c`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=2."
   },
   "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.dhw_everyday_max_c RETURN_DEL ee48a4aa": {
     "killed_by": "tests/typing_ruler.py",

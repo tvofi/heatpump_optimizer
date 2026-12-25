@@ -120,3 +120,5 @@
 06:00:34 harmless comment under tests/features_dhw.py: LIVES 109s
 06:00:34 crash only custom_components/heatpump_optimizer/optimizer.py:2190 GUARD_OFF under tests/features_dhw.py: IndexError: list index out of range
 06:00:40 KILLED custom_components/heatpump_optimizer/thermal_model.py:2188 CLAMP_DROP by tests/features_dhw.py (76s): small radiators that need 47.8 C water keep the rooms as warm under a hot-water limit of 40, 45 or 50 C as without one (0.37, 0.26 and 0.10 kelvin-hours a day u
+06:01:04 KILLED custom_components/heatpump_optimizer/optimizer.py:5888 GUARD_OFF by tests/features_dhw.py (112s): with no disinfection cycle due neither side of the pump charges a combi store over the user's limit, hot water that would coast through an idle step before a wi
+06:01:04 KILLED custom_components/heatpump_optimizer/thermal_model.py:705 CLAMP_DROP by tests/features_dhw.py (112s): null control: a separate hot-water tank leaves the buffer its own maximum; without a cycle a combi store stops, and the pump is asked to stop, at the user's lim
