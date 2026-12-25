@@ -2,3 +2,4 @@
 1798211635 HB alive
 1798211638 HB waits for done-fetch
 1798211963 CKPT judge mutants run; HA lane at head started snapshot 7c668aa5814c
+1798211977 HB waits for done-ha-head
