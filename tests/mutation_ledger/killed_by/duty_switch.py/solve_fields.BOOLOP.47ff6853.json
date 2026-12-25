@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/duty_switch.py:solve_fields BOOLOP 47ff6853",
+  "killed_by": "tests/block_duty.py",
+  "old": "    if rec.dhw_run is not None and not held_open:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if rec.dhw_run is not None or not held_open:`) took tests/block_duty.py from rc=0 failed=0 to rc=1 failed=3."
+}

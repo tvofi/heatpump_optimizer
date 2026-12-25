@@ -102,3 +102,4 @@
 10:51:29 KILLED custom_components/heatpump_optimizer/duty_switch.py:904 BOOLOP by tests/features_actuation.py (99s): the solve's charge flag on an open run nothing reads as charging is True only on a running class in a mode that serves hot water, so the plan never holds the ru
 10:51:36 crash only custom_components/heatpump_optimizer/pump_arbiter.py:1923 CMP_BOUND under tests/features_actuation.py: IndexError: list index out of range
 10:51:40 KILLED custom_components/heatpump_optimizer/pump_arbiter.py:1923 GUARD_OFF by tests/features_cycle.py (1s): #4398: a cycle runs the hand-back exactly once, from its actuation where that ran and from the finally where the plan overlay raised before it
+10:54:13 KILLED custom_components/heatpump_optimizer/duty_switch.py:924 BOOLOP by tests/block_duty.py (18s): a stop pending in a hot-water leg is no charge under way, though the start count keeps the planned draw; a start pending in a hot-water leg is a charge under wa
