@@ -31,3 +31,32 @@
 01:20:55 PASS no working copy is left behind 
 01:20:55 SELF-TEST PASS
 01:21:00 borrowed from ciproxy/pinfast-bases-5ea352d5: 0 drivers timed or traced, 0 unchanged runs, 0 harmless runs
+01:21:22 12 site(s), 35 drivers, 22 of them traced first; 4 workers; harmless edit at custom_components/heatpump_optimizer/config_flow.py:186
+01:21:58 unchanged tests/config_flow_steps.py: rc=0 failed=0 36s traced
+01:22:38 unchanged tests/backtest.py: rc=0 failed=0 76s traced
+01:22:41 unchanged tests/edge.py: rc=0 failed=0 43s traced
+01:23:16 unchanged tests/features_inputs.py: rc=0 failed=0 35s traced
+01:23:31 unchanged tests/features_model.py: rc=0 failed=0 129s traced
+01:23:31 unchanged tests/finite_boundary.py: rc=0 failed=0 130s traced
+01:23:44 unchanged tests/block_duty.py: rc=0 failed=0 13s traced
+01:23:45 unchanged tests/features_surface.py: rc=0 failed=0 67s traced
+01:23:48 unchanged tests/validate.py: rc=0 failed=0 32s traced
+01:23:55 unchanged tests/features_dhw.py: rc=0 failed=0 7s traced
+01:23:55 unchanged tests/guard_pins.py: rc=0 failed=0 11s traced
+01:23:58 unchanged tests/deployment_shape.py: rc=0 failed=0 3s traced
+01:23:58 unchanged tests/assistant.py: rc=0 failed=0 3s traced
+01:24:00 unchanged tests/debug_collect.py: rc=0 failed=0 2s traced
+01:24:00 unchanged tests/manual_plan.py: rc=0 failed=0 15s traced
+01:24:01 unchanged tests/plan_view.py: rc=0 failed=0 2s traced
+01:24:01 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
+01:24:01 unchanged tests/features_cycle.py: rc=0 failed=0 1s traced
+01:24:01 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
+01:24:02 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
+01:24:24 unchanged tests/typing_ruler.py: rc=0 failed=0 23s traced
+01:24:48 unchanged tests/features_actuation.py: rc=0 failed=0 77s traced
+01:24:50 harmless comment under tests/features_cycle.py: LIVES 1s
+01:24:50 KILLED custom_components/heatpump_optimizer/ledger.py:301 BOOLOP by tests/features_cycle.py (1s): a price known at capture is what the interval pays, whatever is quoted at settlement
+01:24:50 KILLED custom_components/heatpump_optimizer/ledger.py:301 GUARD_OFF by tests/features_cycle.py (1s): null control: the same interval without a price at capture pays that quote; a price unpublished at capture is read at settlement
+01:24:50 KILLED custom_components/heatpump_optimizer/ledger.py:905 CMP_BOUND by tests/features_cycle.py (1s): a quarter the sun covers whole buys nothing and books no grid fee; half covered it pays the fee on the other half
+01:24:50 KILLED custom_components/heatpump_optimizer/ledger.py:913 GUARD_OFF by tests/features_cycle.py (1s): an interval still unpriced takes its kWh and no cost
+01:24:50 KILLED custom_components/heatpump_optimizer/pv.py:153 CLAMP_DROP by tests/features_cycle.py (1s): one hour over surpluses 0, 1, 2, 3 kW books what its four quarters book; a quarter the sun covers whole buys nothing and books no grid fee; half covered it pays
