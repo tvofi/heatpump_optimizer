@@ -4,10 +4,10 @@ head=7147637d451e7b494bb42de235573afe28a3e01a
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
 shard=1/1
 state=partial
-written=59
+written=60
 survivors=0
 
-62 site(s): 59 killed, 3 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 24 min on 4 workers.
+62 site(s): 60 killed, 2 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 24 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/arbiter_record.py:176 RETURN_DEL -- killed by tests/features_actuation.py: the arbiter's own last space write is its record, else the one a loop move dropped, and letting go keeps only it
 pinned   custom_components/heatpump_optimizer/arbiter_record.py:266 GUARD_OFF -- killed by tests/features_actuation.py: D16-s3-05 controls: a reload keeps the hold, an install with no window is never written, and the rest hand back
@@ -63,14 +63,14 @@ pinned   custom_components/heatpump_optimizer/quiet_windows.py:275 GUARD_OFF -- 
 pinned   custom_components/heatpump_optimizer/quiet_windows.py:408 BOOLOP -- killed by tests/features_inputs.py: a pump outside silent mode, one whose silent flag is unread and one on standby leave the configured 0.9 x 4 kW; a silent running pump's draw
 pinned   custom_components/heatpump_optimizer/quiet_windows.py:436 GUARD_OFF -- killed by tests/features_inputs.py: a pump outside silent mode, one whose silent flag is unread and one on standby leave the configured 0.9 x 4 kW; a silent running pump's draw
 pinned   custom_components/heatpump_optimizer/quiet_windows.py:442 CMP_BOUND -- killed by tests/features_inputs.py: a pump outside silent mode, one whose silent flag is unread and one on standby leave the configured 0.9 x 4 kW; a silent running pump's draw
+pinned   custom_components/heatpump_optimizer/room_history.py:353 GUARD_OFF -- killed by tests/features_model.py: the groups' report asks each group's rooms what the room report asks one room: separable, its twin named, always calling, no action, no hist
 pinned   custom_components/heatpump_optimizer/running_signal.py:105 RETURN_DEL -- killed by tests/features_inputs.py: the coordinator hands the detector the frequency sensor's class: 0 Hz off, 60 Hz on, else unknown
 pinned   custom_components/heatpump_optimizer/sysid.py:410 CLAMP_DROP -- killed by tests/features_actuation.py: the sweep's comfort bound, both sides: on the leaky house at -5 degC five levels at the band top fit 0.8 K but five with no heat do not, so 
 pinned   custom_components/heatpump_optimizer/sysid.py:1968 BOOLOP -- killed by tests/guard_pins.py: R11-D3-PINS-sysid b4f7503c one-state UA half-width main path (D3-wave-b4f7503c6959449d); R11-D3-PINS-sysid f6016f6a one-state UA half-width 
 pinned   custom_components/heatpump_optimizer/thermal_model.py:645 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/thermal_model.py:653 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
-OPEN custom_components/heatpump_optimizer/room_history.py:353 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 30 
 OPEN custom_components/heatpump_optimizer/sysid.py:1971 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/sysid.py:1971 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 
-still running: custom_components/heatpump_optimizer/room_history.py:353 GUARD_OFF tests/features_model.py for 2 min; custom_components/heatpump_optimizer/sysid.py:1971 BOOLOP tests/features_model.py for 1 min; custom_components/heatpump_optimizer/sysid.py:1971 GUARD_OFF tests/features_model.py for 1 min; custom_components/heatpump_optimizer/sysid.py:1971 BOOLOP tests/features_actuation.py for 0 min
+still running: custom_components/heatpump_optimizer/sysid.py:1971 BOOLOP tests/features_model.py for 2 min; custom_components/heatpump_optimizer/sysid.py:1971 GUARD_OFF tests/features_model.py for 1 min; custom_components/heatpump_optimizer/sysid.py:1971 BOOLOP tests/features_actuation.py for 1 min; custom_components/heatpump_optimizer/sysid.py:1971 GUARD_OFF tests/features_actuation.py for 0 min
 VERDICT: INCOMPLETE

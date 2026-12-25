@@ -269,6 +269,11 @@
     "old": "            if wall_clock(start) == wall_clock(end):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/room_history.py:separability GUARD_OFF 8260a30f": {
+    "killed_by": "tests/features_model.py",
+    "old": "    if (twin := _collinear(list(calls).index(name), list(calls), r)) is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/running_signal.py:compressor_on RETURN_DEL 8d08d78c": {
     "killed_by": "tests/features_inputs.py",
     "old": "    return wear.compressor_running(resolve_reading(None, sensor, get_state, 0.0, 0.0, reader=reader)[0], None, None, True)",
