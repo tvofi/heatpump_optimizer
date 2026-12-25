@@ -1440,7 +1440,7 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
     coord._fuse_advisor = {"month": "2026-01", "current_fuse_a": 25, "candidate_fuse_a": 20,
                            "candidate_kw": 13.8, "feasible": True, "comfort_shortfall_c": 0.0,
                            "worst_margin_kw": 2.5, "cost_delta_sek_month": -30.0}
-    coord._fuse_advisor_at = t0
+    coord._fuse_advisor_due = t0
     # Two days, so a probe on one day's cell has a neighbour to leave alone.
     _price_tiles_mod.book(coord).update({"target_plus_1": {
         "overrides": {"target_temp": 22.0, "comfort_temp_day": 22.0},
@@ -2199,7 +2199,7 @@ def _a6_roundtrip(store: str, payload, savers) -> tuple[object, list[str]]:
         asyncio.run(LOADERS[store](coord))
         if store == "ledger":  # the fuse advisor's own reader of this store
             loaded = asyncio.run(_coord_mod._stored_fuse_advisor(coord._ledger_store))
-            coord._fuse_advisor, coord._fuse_advisor_at = loaded or ({}, None)
+            coord._fuse_advisor, coord._fuse_advisor_due = loaded or ({}, None)
         if store == "snapshots":  # the ring is opaque until a restore reads it
             asyncio.run(coord.async_restore_learned_snapshot())
         _storage._DISK.clear()

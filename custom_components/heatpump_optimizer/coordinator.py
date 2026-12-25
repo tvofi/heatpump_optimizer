@@ -84,7 +84,7 @@ from .payload import (
     SolarForecastStep,
     ThermalView,
 )
-from .fuse_advisor import FuseQuestion, FuseWatch
+from .fuse_advisor import EVERY as FUSE_ASK_EVERY, FuseQuestion, FuseWatch
 from .solve_pipeline import SolveEffects, SolvePipeline, SolveReads
 from .store import LedgerStore, QuarantiningStore, admitted, load_mapping, save_held
 from .entry_config import EntryConfig, factory_settings, undo_point, undone_settings
@@ -2897,10 +2897,10 @@ def _aware_instant_iso(values: list[Any]) -> list[str]:
 async def _stored_fuse_advisor(
     store: QuarantiningStore[dict[str, Any]],
 ) -> tuple[FuseAdvisor, datetime | None] | None:
-    """(advisor, stamp) from the ledger store; ``None`` when it holds neither.
+    """(advisor, due instant) from the ledger store; ``None`` when it holds neither.
 
-    The stamp loads through the stored-instant rule (F3.1), aware or dropped,
-    so the weekly age check never subtracts a naive stamp off an aware now;
+    The instant loads through the stored-instant rule (F3.1), aware or dropped,
+    so the due check never subtracts a naive instant off an aware now;
     the subtraction itself runs through as_utc on both sides (#1299), so a
     naive stamp kept naive under an unconfigured zone cannot raise either
     (round-9 D14-s1-01). ``None`` -- absent data -- displaces nothing live.
@@ -2910,9 +2910,11 @@ async def _stored_fuse_advisor(
         if not admitted("ledger", {"fuse_advisor": stored["fuse_advisor"]}):
             return None  # outside its writer's domain (F9.3): absent, not installed
         advisor: FuseAdvisor = stored["fuse_advisor"]
-        return {**advisor}, stored_instant(
-            stored["fuse_advisor_at"], dt_util.DEFAULT_TIME_ZONE
-        )
+        due = stored_instant(stored.get("fuse_advisor_due"), dt_util.DEFAULT_TIME_ZONE)
+        if due is None:  # written before the due instant was: due a week after its stamp
+            at = stored_instant(stored["fuse_advisor_at"], dt_util.DEFAULT_TIME_ZONE)
+            due = at and utc_shift(at, FUSE_ASK_EVERY)
+        return {**advisor}, due
     except Exception:  # noqa: BLE001
         _LOGGER.debug("Stored fuse advice unreadable; not restored", exc_info=True)
         return None
@@ -3267,7 +3269,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     _next_optimization = _view("_pipeline.hub.next_at")
     _current_action = _view("_pipeline.hub.action")
     _fuse_advisor = _view("_fuse.verdict")
-    _fuse_advisor_at = _view("_fuse.at")
+    _fuse_advisor_due = _view("_fuse.due")
 
     def __init__(
         self,
@@ -7254,11 +7256,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                     "operation_drivers": driving_grade.as_stored(driving_grade.held(self), self._operation_score),
                     "fuse_advisor": dict(self._fuse_advisor),
                     "price_tiles": price_tiles.book(self),
-                    "fuse_advisor_at": (
-                        self._fuse_advisor_at.isoformat()
-                        if self._fuse_advisor_at is not None
-                        else None
-                    ),
+                    "fuse_advisor_due": self._fuse_advisor_due and self._fuse_advisor_due.isoformat(),
                 }
             )
         await save_held(self._ledger_store, "ledger", save)

@@ -1323,7 +1323,7 @@ import sys
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as C
 c = object.__new__(C)
 for name in ("_optimization_result", "_last_optimization", "_solve_failures", "_next_optimization",
-             "_current_action", "_fuse_advisor", "_fuse_advisor_at"):
+             "_current_action", "_fuse_advisor", "_fuse_advisor_due"):
     try:
         setattr(c, name, None)
     except AttributeError:
@@ -1344,6 +1344,8 @@ for _sp_module in ("solve_pipeline", "fuse_advisor"):
 R.section("R12-MOVE-M2-SOLVE-PIPELINE: the fuse advisor")
 
 from heatpump_optimizer.fuse_advisor import FuseQuestion, FuseWatch  # noqa: E402
+import json as _fa_json  # noqa: E402
+from homeassistant.helpers import storage as _fa_storage  # noqa: E402
 
 _FA_OK = {"power_cap_breach_c": 0.0, "projected_peak_kw": 3.0, "min_room_temperature": 20.0,
           "baseline_min_room_temperature": 20.0}
@@ -1353,7 +1355,7 @@ _FA_THIS = {**_FA_OLD, "month": "2026-01"}
 
 
 def _fa_house(name, answer, verdict=None, age=0, *, amps=22, blocked=False, admit=True, stored=None):
-    """One ``_maybe_run_fuse_advisor`` on a coordinator: (verdict, days since its instant, caps asked, loads)."""
+    """One ``_maybe_run_fuse_advisor``: (verdict, days until it is due, caps asked, loads). ``age``: days since asked."""
     _fh_dt.freeze(_R9F13_NOW)
     c = _r9f13_make("fa_" + name.replace(" ", "_").replace(",", ""), {
         "fuse_guard_enabled": True, "main_fuse_amperes": amps, "main_fuse_phases": 1})[2]
@@ -1366,11 +1368,11 @@ def _fa_house(name, answer, verdict=None, age=0, *, amps=22, blocked=False, admi
 
     async def load(_store):
         loads.append(1)
-        return None if stored is None else (dict(stored[0]), _R9F13_NOW - timedelta(days=stored[1]))
+        return None if stored is None else (dict(stored[0]), _R9F13_NOW + timedelta(days=7 - stored[1]))
 
     c.async_simulate = simulate
     if verdict is not None:
-        c._fuse_advisor, c._fuse_advisor_at = dict(verdict), _R9F13_NOW - timedelta(days=age)
+        c._fuse_advisor, c._fuse_advisor_due = dict(verdict), _R9F13_NOW + timedelta(days=7 - age)
     if blocked:
         c._pump_signals = SimpleNamespace(space_blocked=True, dhw_blocked=False, mode=c._pump_signals.mode)
     try:
@@ -1379,7 +1381,7 @@ def _fa_house(name, answer, verdict=None, age=0, *, amps=22, blocked=False, admi
             _asyncio.run(c._maybe_run_fuse_advisor(None))
     finally:
         _fh_dt.freeze(None)
-    at = c._fuse_advisor_at
+    at = c._fuse_advisor_due
     return c._fuse_advisor, None if at is None else (at - _R9F13_NOW) / timedelta(days=1), asked, len(loads)
 
 
@@ -1390,37 +1392,57 @@ def _fa_verdict(feasible=True, shortfall=0.0):
 
 
 _FA_FAILED = {"candidate_fuse_a": 20, "error": "boom", "month": "2026-01"}
-_FA_CASES = [  # name, arguments, (verdict, instant in days from now, caps asked)
-    ("first, feasible", (_FA_OK,), {}, (_fa_verdict(), 0, [3.6])),
-    ("first, too cold", (_FA_COLD,), {}, (_fa_verdict(False, 1.5), 0, [3.6])),
-    ("first, fails", ({"error": "boom"},), {}, (_FA_FAILED, -6, [3.6])),
-    ("fails with a verdict in hand", ({"error": "boom"}, _FA_OLD, 8), {}, (_FA_OLD, -6, [3.6])),
-    ("cap not echoed", ({**_FA_OK, "overrides": {}}, _FA_OLD, 8), {}, (_FA_OLD, -6, [3.6])),
-    ("fresh this month", (_FA_OK, _FA_THIS, 2), {}, (_FA_THIS, -2, [])),
-    ("a week old", (_FA_OK, _FA_THIS, 8), {}, (_fa_verdict(), 0, [3.6])),
-    ("month turned", (_FA_OK, _FA_OLD, 2), {}, (_fa_verdict(), 0, [3.6])),
-    ("channel blocked", (_FA_OK, _FA_OLD, 8), {"blocked": True}, (_FA_OLD, -8, [])),
-    ("not admitted", (_FA_OK, _FA_OLD, 8), {"admit": False}, (_FA_OLD, -8, [])),
-    ("stored verdict, fresh", (_FA_OK,), {"stored": (_FA_THIS, 1)}, (_FA_THIS, -1, [])),
-    ("stored verdict, old", (_FA_OK,), {"stored": (_FA_OLD, 9)}, (_fa_verdict(), 0, [3.6])),
+_FA_CASES = [  # name, arguments, (verdict, days until due, caps asked)
+    ("first, feasible", (_FA_OK,), {}, (_fa_verdict(), 7, [3.6])),
+    ("first, too cold", (_FA_COLD,), {}, (_fa_verdict(False, 1.5), 7, [3.6])),
+    ("first, fails", ({"error": "boom"},), {}, (_FA_FAILED, 1, [3.6])),
+    ("fails with a verdict in hand", ({"error": "boom"}, _FA_OLD, 8), {}, (_FA_OLD, 1, [3.6])),
+    ("cap not echoed", ({**_FA_OK, "overrides": {}}, _FA_OLD, 8), {}, (_FA_OLD, 1, [3.6])),
+    ("fresh this month", (_FA_OK, _FA_THIS, 2), {}, (_FA_THIS, 5, [])),
+    ("a week old", (_FA_OK, _FA_THIS, 8), {}, (_fa_verdict(), 7, [3.6])),
+    ("month turned", (_FA_OK, _FA_OLD, 2), {}, (_fa_verdict(), 7, [3.6])),
+    ("channel blocked", (_FA_OK, _FA_OLD, 8), {"blocked": True}, (_FA_OLD, -1, [])),
+    ("not admitted", (_FA_OK, _FA_OLD, 8), {"admit": False}, (_FA_OLD, -1, [])),
+    ("stored verdict, fresh", (_FA_OK,), {"stored": (_FA_THIS, 1)}, (_FA_THIS, 6, [])),
+    ("stored verdict, old", (_FA_OK,), {"stored": (_FA_OLD, 9)}, (_fa_verdict(), 7, [3.6])),
     ("no fuse", (_FA_OK,), {"amps": 0}, ({}, None, [])),
     ("smallest fuse", (_FA_OK,), {"amps": 6}, ({}, None, [])),
 ]
 _fa_bad = [(name, got, want) for name, args, kw, want in _FA_CASES
            if (got := _fa_house(name, *args, **kw)[:3]) != want]
-R.check("the fuse advisor's fourteen cases: verdict, instant and caps asked", not _fa_bad,
+R.check("the fuse advisor's fourteen cases: verdict, due instant and caps asked", not _fa_bad,
         f"differing (case, got, want): {_fa_bad}")
 _fa_got = _fa_house("no fuse stored", _FA_OK, amps=0, stored=(_FA_OLD, 9))
 R.check("a house with no fuse asks nothing, not even the store", _fa_got == ({}, None, [], 0), repr(_fa_got))
 _fa_got = _fa_house("verdict over store", _FA_OK, _FA_THIS, 2, stored=(_FA_OLD, 9))
-R.check("a verdict in hand is not replaced from the store", _fa_got == (_FA_THIS, -2, [], 0), repr(_fa_got))
+R.check("a verdict in hand is not replaced from the store", _fa_got == (_FA_THIS, 5, [], 0), repr(_fa_got))
+
+
+def _fa_stored(entry):
+    """Days until due, read off a ledger file holding ``entry`` through the real store and reader."""
+    _fh_dt.freeze(_R9F13_NOW)
+    c = _r9f13_make("fa_disk_" + "_".join(entry), {})[2]
+    _fa_storage._DISK[c._ledger_store._key] = _fa_json.dumps({"fuse_advisor": _FA_THIS, **entry})
+    try:
+        got = _asyncio.run(_fh_coordinator._stored_fuse_advisor(c._ledger_store))
+    finally:
+        _fh_dt.freeze(None)
+        _fa_storage._DISK.clear()
+    return None if got is None or got[1] is None else (got[1] - _R9F13_NOW) / timedelta(days=1)
+
+
+_fa_days = [_fa_stored({key: (_R9F13_NOW + timedelta(days=d)).isoformat()})
+            for key, d in (("fuse_advisor_due", 6), ("fuse_advisor_due", 30), ("fuse_advisor_at", -2),
+                           ("fuse_advisor_at", 3))]
+R.check("a stored due instant is kept a week ahead and no further; an older file's stamp is due a week after it",
+        _fa_days == [6, 7, 5, 7], repr(_fa_days))
 
 
 def _fa_run(answer=_FA_OK, verdict=None, age=None, *, baseline=1.0, blocked=None):
     """``FuseWatch.review`` alone: the watch and the caps asked. ``age`` is a timedelta."""
     watch, asked = FuseWatch(), []
     if verdict is not None:
-        watch.verdict, watch.at = dict(verdict), _R9F13_NOW - age
+        watch.verdict, watch.due = dict(verdict), _R9F13_NOW - age + timedelta(days=7)
 
     async def load():
         return None
@@ -1436,8 +1458,8 @@ def _fa_run(answer=_FA_OK, verdict=None, age=None, *, baseline=1.0, blocked=None
 
 
 _fa_w = _fa_run({"error": "boom"}, _FA_OLD, timedelta(days=8))[0]
-R.check("a failed what-if keeps the verdict in hand and moves only the instant, to six days back",
-        _fa_w.verdict == _FA_OLD and _fa_w.at == _R9F13_NOW - timedelta(days=6), f"{_fa_w.verdict} {_fa_w.at}")
+R.check("a failed what-if keeps the verdict in hand and moves only the due instant, to a day ahead",
+        _fa_w.verdict == _FA_OLD and _fa_w.due == _R9F13_NOW + timedelta(days=1), f"{_fa_w.verdict} {_fa_w.due}")
 _fa_w = _fa_run({"error": "again"}, _FA_FAILED, timedelta(days=8))[0]
 R.check("a stored failure is no verdict: the next failure replaces it",
         _fa_w.verdict == {**_FA_FAILED, "error": "again"}, repr(_fa_w.verdict))
@@ -1531,7 +1553,7 @@ R.check(
 # ``solve_state`` gives the suites a setter, so a production line that still assigned one of
 # these names would pass every suite and raise in Home Assistant. The source is read instead.
 _SP_VIEWS = {"_optimization_result", "_last_optimization", "_solve_failures", "_next_optimization",
-             "_current_action", "_fuse_advisor", "_fuse_advisor_at"}
+             "_current_action", "_fuse_advisor", "_fuse_advisor_due"}
 
 
 def _sp_view_stores(source):

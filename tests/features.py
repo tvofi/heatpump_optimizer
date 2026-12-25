@@ -831,13 +831,13 @@ def _fi_fuse_held(stamp, gate):
         lambda k: k._async_load_ledger())
     for when in (_FI_T0, gate):
         _fi_dt.freeze(when)
-        before = c._fuse_advisor_at
+        before = c._fuse_advisor_due
         try:
             _next_main_solve(c)
             _fi_aio.run(c._maybe_run_fuse_advisor(_solve_record_now(c)))
         except Exception:  # noqa: BLE001 -- only whether the cooldown held is read
             pass
-    return c._fuse_advisor_at == before
+    return c._fuse_advisor_due == before
 
 
 def _fi_snow_damped(stamp, at):
@@ -20172,7 +20172,7 @@ _asyncio.run(_cad4._maybe_run_fuse_advisor(_solve_record_now(_cad4)))
 R.check(
     "an errored what-if keeps last month's real verdict",
     _cad4._fuse_advisor == {"candidate_kw": 11.04, "feasible": True}
-    and _cad4._fuse_advisor_at is not None,
+    and _cad4._fuse_advisor_due is not None,
     f"got {_cad4._fuse_advisor}",
 )
 
@@ -20199,10 +20199,10 @@ class _FuseStore:
 _cad_persist._ledger_store = _FuseStore()
 _asyncio.run(_cad_persist._async_save_ledger())
 R.check(
-    "the ledger store carries the advisor timestamp and its month key",
-    isinstance(_persist_payload.get("fuse_advisor_at"), str)
+    "the ledger store carries the advisor's due instant and its month key",
+    isinstance(_persist_payload.get("fuse_advisor_due"), str)
     and (_persist_payload.get("fuse_advisor") or {}).get("month"),
-    f"got at={_persist_payload.get('fuse_advisor_at')!r} "
+    f"got due={_persist_payload.get('fuse_advisor_due')!r} "
     f"adv={_persist_payload.get('fuse_advisor')!r}",
 )
 _cad_restore = _advisor_coord()
@@ -20211,11 +20211,11 @@ _adv_calls.clear()
 _next_main_solve(_cad_restore)
 _asyncio.run(_cad_restore._maybe_run_fuse_advisor(_solve_record_now(_cad_restore)))
 R.check(
-    "a restored advisor timestamp still skips a second run inside the week",
-    _cad_restore._fuse_advisor_at is not None
+    "a restored due instant still skips a second run inside the week",
+    _cad_restore._fuse_advisor_due is not None
     and _cad_restore._fuse_advisor.get("month")
     and len(_adv_calls) == 0,
-    f"at={_cad_restore._fuse_advisor_at} adv={_cad_restore._fuse_advisor} "
+    f"due={_cad_restore._fuse_advisor_due} adv={_cad_restore._fuse_advisor} "
     f"calls={_adv_calls}",
 )
 
@@ -20232,8 +20232,8 @@ _next_main_solve(_cad_old)
 _asyncio.run(_cad_old._maybe_run_fuse_advisor(_solve_record_now(_cad_old)))
 R.check(
     "an older ledger store without advisor keys still runs the what-if",
-    _cad_old._fuse_advisor_at is not None and len(_adv_calls) == len(_adv_before) + 1,
-    f"at={_cad_old._fuse_advisor_at!r} calls={len(_adv_calls)}",
+    _cad_old._fuse_advisor_due is not None and len(_adv_calls) == len(_adv_before) + 1,
+    f"due={_cad_old._fuse_advisor_due!r} calls={len(_adv_calls)}",
 )
 
 # ===========================================================================
@@ -32597,7 +32597,7 @@ async def _st_coord(start=None, extra=None):
         live = getattr(coord, "_ctx", coord)._current_state
         live.room_temperature = live.upper_floor_temperature = live.lower_floor_temperature = start[0]
         live.slab_temperature = start[1]
-    coord._fuse_advisor_at = _st_dt.now()  # the seeding solve runs no advisor
+    coord._fuse_advisor_due = _st_dt.now() + timedelta(days=7)  # the seeding solve runs no advisor
     await coord.async_run_optimization()
     return coord
 
@@ -32913,7 +32913,7 @@ async def _st_failures():
             seams.counts(), "monthly_cost_delta" in answer, _ST_KEY in answer, answer.get("error"),
             price_tiles.monthly_figure(cap, answer), _st_whatif.state_for(coord).live_steady,
         )
-        coord._fuse_advisor_at = _st_dt.now() - timedelta(days=8)
+        coord._fuse_advisor_due = _st_dt.now() - timedelta(days=1)
         _next_main_solve(coord)
         await coord._maybe_run_fuse_advisor(record)
         out["fuse_failed"] = dict(coord._fuse_advisor)
@@ -32927,7 +32927,7 @@ async def _st_failures():
 
     coord.async_simulate = _spy
     try:
-        coord._fuse_advisor_at = _st_dt.now() - timedelta(days=8)
+        coord._fuse_advisor_due = _st_dt.now() - timedelta(days=1)
         _next_main_solve(coord)
         await coord._maybe_run_fuse_advisor(record)
     finally:
@@ -33002,7 +33002,7 @@ async def _st_tiles():
                         or k not in had)
             out[name] = tuple(b - a for a, b in zip(before, seams.counts()))
         before = seams.counts()
-        coord._fuse_advisor_at = _st_dt.now() - timedelta(days=8)
+        coord._fuse_advisor_due = _st_dt.now() - timedelta(days=1)
         _next_main_solve(coord)
         await coord._maybe_run_fuse_advisor(record)
         out["fuse"] = tuple(b - a for a, b in zip(before, seams.counts()))
@@ -33106,7 +33106,7 @@ async def _st_aged(age, asks=None, step=4.0, extra=None):
     for row in coord._weather_forecast:
         if _st_dt.parse_datetime(row["datetime"]).date() > day0:
             row["temperature"] = -5.0 + step
-    coord._fuse_advisor_at = _st_dt.now()
+    coord._fuse_advisor_due = _st_dt.now() + timedelta(days=7)
     await coord.async_run_optimization()
     _st_dt.freeze(_st_dt.now() + timedelta(minutes=15 * age))
     record = _solve_record_now(coord)
@@ -69747,7 +69747,7 @@ try:
          "fuse_advisor_at": "2026-06-20T11:00:00"}
     )
     _si_fuse_err = _si_raises(lambda: _si_aio.run(_si_f._maybe_run_fuse_advisor(_solve_record_now(_si_f))))
-    _si_f_at, _si_f_month = _si_f._fuse_advisor_at, _si_f._fuse_advisor.get("month")
+    _si_f_at, _si_f_month = _si_f._fuse_advisor_due, _si_f._fuse_advisor.get("month")
 finally:
     dt_util.DEFAULT_TIME_ZONE = _si_zone1
     dt_util.freeze(None)
@@ -75269,7 +75269,7 @@ def _r9egb9_borrow_arm(borrower, kind):
         # Neither borrower may run inside the seeding solve: the arm itself
         # is the only borrow window under measurement.
         with_config(coord, {_r9egb9_const.CONF_PRICE_TILES_ENABLED: False})
-        coord._fuse_advisor_at = _r9egb9_dt.now()
+        coord._fuse_advisor_due = _r9egb9_dt.now() + timedelta(days=7)
         await coord.async_run_optimization()
         _coord_mod.whatif.state_for(coord).last_at = None
         u0 = await coord.async_simulate({"target_temp": 20.0})
@@ -75280,7 +75280,7 @@ def _r9egb9_borrow_arm(borrower, kind):
             call = _f25_partial(
                 coord._maybe_refresh_price_tile, _solve_record_now(coord))
         else:
-            coord._fuse_advisor_at = _r9egb9_dt.now() - timedelta(days=8)
+            coord._fuse_advisor_due = _r9egb9_dt.now() - timedelta(days=1)
             call = _f25_partial(
                 coord._maybe_run_fuse_advisor, _solve_record_now(coord))
         _next_main_solve(coord)  # the borrower runs after a solve of its own (D9-s1-02)
