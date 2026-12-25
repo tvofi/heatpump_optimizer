@@ -4,7 +4,7 @@ VERDICT: INCOMPLETE
 
 head=c93f434dcd28eb1648255c480ecb4f4058f163a7
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
-ran=111 planned=147
+ran=112 planned=147
 
 ## Commands (name rc seconds)
 class_ratchet rc=0 seconds=66
@@ -118,7 +118,7 @@ st103-Show-the-tick-loop-refusing-its-own-fixt rc=0 seconds=115
 st104-Show-the-heartbeat-andon-refusing-its-ow rc=0 seconds=2
 st105-Show-the-beat-s-job-rows-refusing-their rc=0 seconds=69
 st106-Show-the-selftest-absorb-beat-row-absorb rc=0 seconds=4
-st107-Show-the-hook-installer-refusing-its-own NOT RUN
+st107-Show-the-hook-installer-refusing-its-own rc=0 seconds=139
 st108-Show-the-offline-spy-refusing-its-own-fi NOT RUN
 st109-Show-the-Antigravity-local-ports-refusin NOT RUN
 st110-Refuse-a-throwaway-git-repository-built NOT RUN
