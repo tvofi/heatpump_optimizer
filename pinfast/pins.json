@@ -39,6 +39,11 @@
     "old": "        return h",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:_store_short CLAMP_DROP 8befce1e": {
+    "killed_by": "tests/features_model.py",
+    "old": "    short = [float(np.sum(np.maximum(0.0, hot_water_gaps(requirement, row)))) for row in np.atleast_2d(temps)]",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`short = [float(np.sum((0.0))) for row in np.atleast_2d(temps)]`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:_terminal_row_cost.row_cost GUARD_OFF cfc76a37": {
     "killed_by": "tests/guard_pins.py",
     "old": "        if buffer_per_cop is not None:",

@@ -66,3 +66,5 @@
 04:21:26 KILLED custom_components/heatpump_optimizer/optimizer.py:5054 RETURN_DEL by tests/typing_ruler.py (34s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 04:21:27 KILLED custom_components/heatpump_optimizer/optimizer.py:5193 RETURN_DEL by tests/typing_ruler.py (35s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 04:21:30 KILLED custom_components/heatpump_optimizer/published_plan.py:139 RETURN_DEL by tests/typing_ruler.py (33s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+04:26:33 harmless comment under tests/features_model.py: LIVES 234s
+04:26:33 KILLED custom_components/heatpump_optimizer/optimizer.py:413 CLAMP_DROP by tests/features_model.py (73s): the combi flux a published plan is scored on is derated at space + hot water, one and two zones; at derate 0 the level is not read
