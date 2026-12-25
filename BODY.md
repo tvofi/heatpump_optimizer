@@ -1,4 +1,4 @@
-Batch C of round 12: nine reviewed changes on batch B (#4918, `ba761dca0eb1a6d86cfaad6dbaa9696eb397ae89`), which merges first. Until it does, the diff against main carries batches A and B too.
+Batch C of round 12: nine reviewed changes on batch B (#4918, `ba761dca0eb1a6d86cfaad6dbaa9696eb397ae89`), which is merged; the base is main at `4c8394524d74a8aa1228baface554ea3921ca99e`.
 
 Closes #4664
 Closes #4662
@@ -339,7 +339,7 @@ stacked on b1ba6677b1800414aff5631b3a290cc61d698e2b (`handoff/r12-fix-4855-m1`).
 
 ## Head
 
-2d960d090165f03f968d9f9980b2b1939ec28733
+`fcc82e023d7a9c2d1dcb7313f6e47c72653dde74`: `2d960d090165f03f968d9f9980b2b1939ec28733` and one commit of 150 rows under `tests/mutation_ledger`, nothing else. Figures below that name an earlier head were read there.
 
 ## Mutation proof
 
@@ -355,12 +355,12 @@ Each item's figures are in its own body, taken at the reviewed sha. On the joine
 
 - All eight features scripts passed (`ciproxy/batchc-2566b9b8-features`): `tests/features.py` 6488 checks, `features_surface.py` 1122, `features_model.py` 617, `features_plan.py` 448, `features_actuation.py` 325, `features_inputs.py` 254, `features_dhw.py` 60, `features_cycle.py` 28.
 - `tests/doc_claims.py`, `tests/config_flow_steps.py`, the typing ruler and `tests/env_drift.py --all` passed (`ciproxy/batchc-2566b9b8-rest`).
-- `tests/class_ratchet.py` and `tests/harness_headers.py` (119 checks) passed; `tests/entities.py` failed 3 of 3337 (`ciproxy/batchc-2566b9b8-entities`). Two came from batch B and went with its last commits. The third counted 1088 unpinned sites against the cap of 779: ENT-OPEN.
+- `tests/class_ratchet.py` and `tests/harness_headers.py` (119 checks) passed; `tests/entities.py` failed 3 of 3337 (`ciproxy/batchc-2566b9b8-entities`). Two came from batch B and went with its last commits. The third counted 1088 unpinned sites against the cap of 779. The 150 ledger rows of this head bring the total down; their kills were measured at `5ea352d5243b89cec7eb167b090b9b2e8453c80e`, whose product code this head shares. `tests/entities.py` at this head has not been read yet.
 - `tests/structure.py` whole and with history passed (`ciproxy/structure-c2566b9b8-d410bd7`).
 
 After that head only batch B's last commits came in: one reader of the operating mode in `entity.py`, `climate.py` and `switch.py`, and rows of the mutation ledger.
 
-`tests/stress.py` at `ff89bc11`, whose product code this head shares: the same four checks fail as on batch B, and no other (see `## Red checks`). COVERAGE-OPEN
+`tests/stress.py` at `ff89bc11`, whose product code this head shares: the same four checks fail as on batch B, and no other (see `## Red checks`). The coverage step at `2d960d09` (`ciproxy/batchc-2d960d09-coverage`): its measurement and its ratchet exit 0; the record reads FAIL because `tests/golden.py` and `tests/entities.py` went red under the coverage tracer, which the step does not judge. `golden.py` compares solver figures strictly, where this batch claims its drift; `entities.py` had 5 of 3340 red there, four of the reach tracer run under a tracer and the unpinned total, 894 against 779.
 
 **The audit scopes are cut again.** `dev/audit/config/scopes.json` moves text between the seats of D5 and D6 and takes none out. D5's s2, s8, s10 and s7 hold 4039, 4344, 4354 and 4474 units, under the limit of 4500. `tools/audit/check_scopes.py` finds the seats disjoint and complete.
 
@@ -389,6 +389,7 @@ This pull request over main, 6f2a57ea to 2d960d09, batches A and B included: dS 
 
 - `tests / stress`: a pull request does not run `tests/stress.py` unless it changes that script or its budgets. Batch B names two winter rows over their time budgets on main's push; this batch does not cure them. At `ff89bc11`, whose product code this head shares, 4 of 136 checks fail, the four of batch B by name.
 - `tests / mutation`: added sites without a ledger row at the heads named in the items' bodies. See `## Unpinned sites`. The cheaper detector exists: `tools/pr/ci_predict.py --only mutation`.
+- `tests / nightly-ha`, run in the cloud at `2d960d09` merged with main: stable 2026.12.3 passes all 67 checks. Floor 2025.6.0 passes 64: `hb:positive_control` and `run:exit_status` fail where the box does not let the stack sampler look, and `log:no_worker_exit` came in one of two runs, a warning while Home Assistant stops ("process worker exited rc=None"). By reading, the stop closes the solve worker's pipe while a learner's replay is about to use it; main has the same lines. Not cured here; it goes to R12-CLASS-CLOSE-PRODUCT.
 
 **Batch B's commits lie under this head.** Each red on them is named and answered in its own body (#4918), and quoted here; "this head" in a line means batch B's.
 
@@ -412,6 +413,10 @@ Every check that failed on a commit between main and this head, answered by name
 - `tests / replay`: at `a12036a4` `install-away.json: cycle_cost`, 0.2724 over 0.2503, where the loop was not slower but the ruler on that runner faster, 0.23 % more Python calls by count; the same row at `459a8346896673f7eb0c73476d1fce1da76ff1b0`, 0.2539 over 0.2503, 1 of 232 checks; at #4809's round 3 `synthetic-dhw-only.json: cycle_cost`, 2.3292 over 2.2742, on a runner that measures 2.2607 without that change. The cheaper detector exists for the first: the call count in `dev/audit/harnesses/r11_replay_loop_span.py`. None exists for the runner's own spread.
 - `tests / typing`: at `24dbb3def6` one `no-any-return`, fixed at `8b2ac2127f`; at `d78ba59519` one mypy error of #4842, gone since. The cheaper detector exists: `tests/typing_ruler.py --mypy`, about 14 s.
 
+
+## Unpinned sites
+
+The last commit adds 150 ledger rows, each recording one script going from green to red. The unpinned total at this head is read by `tests/entities.py`, not yet run here.
 
 ## Forward-carry
 
