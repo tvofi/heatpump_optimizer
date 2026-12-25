@@ -1,4 +1,39 @@
 {
+  "custom_components/heatpump_optimizer/lockstep.py:_drive GUARD_OFF 6e420e2a": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "            if lane.ended:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/lockstep.py:ranked_starts GUARD_OFF 510621f6": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    if not scored:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/lockstep.py:run_in_order GUARD_OFF 4cabda1a": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        if part.start and part:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._pv_surplus_list CMP_BOUND df43b236": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        if self._pv_surplus is None or not np.any(self._pv_surplus > 1e-6):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if self._pv_surplus is None or not np.any(self._pv_surplus >= 1e-6):`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer.target GUARD_OFF 9769eff9": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        if not self.model.params.nzone_active:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=25."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_level_held_state.held_at BOOLOP 1b4f8e62": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        if valved and (h_need := need(h)) > 0.0:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if valved or (h_need := need(h)) > 0.0:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/published_plan.py:plan_horizon GUARD_OFF 73214d0d": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    if not n:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/zone_solver.py:ua_mean GUARD_OFF 1b580db5": {
     "killed_by": "tests/debug_collect.py",
     "old": "    if not isinstance(target, tuple):",

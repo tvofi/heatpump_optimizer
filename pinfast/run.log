@@ -55,3 +55,11 @@
 05:40:04 unchanged tests/features_dhw.py: rc=0 failed=0 89s traced
 05:40:08 harmless comment under tests/debug_collect.py: LIVES 2s
 05:40:08 KILLED custom_components/heatpump_optimizer/zone_solver.py:525 GUARD_OFF by tests/debug_collect.py (2s): one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no collector registered
+05:40:33 harmless comment under tests/guard_pins.py: LIVES 12s
+05:40:33 KILLED custom_components/heatpump_optimizer/lockstep.py:123 GUARD_OFF by tests/guard_pins.py (12s): R11-D3-PINS-solver 1e3d6835 GIL yield between starts
+05:40:33 KILLED custom_components/heatpump_optimizer/lockstep.py:178 GUARD_OFF by tests/guard_pins.py (14s): R11-D3-PINS-solver 9aa50bd3 no usable starting point
+05:40:33 KILLED custom_components/heatpump_optimizer/lockstep.py:193 GUARD_OFF by tests/guard_pins.py (14s): R11-D3-PINS-solver 1e3d6835 GIL yield between starts
+05:40:33 KILLED custom_components/heatpump_optimizer/optimizer.py:1109 BOOLOP by tests/guard_pins.py (14s): R11-MUTPIN-optimizer d9b2b8a5 hold candidate 1e-9 better is not adopted
+05:40:43 KILLED custom_components/heatpump_optimizer/optimizer.py:5023 GUARD_OFF by tests/guard_pins.py (11s): R11-D3-PINS-solver 68ef00f4 manual plan repaired at most three rounds; R11-D3-PINS-solver c40e66fc charge ceiling floored at the flow reference; R11-D3-PINS-sol
+05:40:46 KILLED custom_components/heatpump_optimizer/published_plan.py:96 GUARD_OFF by tests/guard_pins.py (13s): R11-SEAM-cycle-reporting-p2 3304e65b zero-step result publishes empty plans
+05:40:47 KILLED custom_components/heatpump_optimizer/optimizer.py:5773 CMP_BOUND by tests/guard_pins.py (14s): R11-MUTPIN-optimizer 45535842 1e-6 kW surplus publishes no series
