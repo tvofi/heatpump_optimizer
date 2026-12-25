@@ -2815,7 +2815,10 @@ class Train:
                  bot_prs: bool = False, pre_flight: bool = False,
                  free_holders: bool = False, critical=None, outside=None, hotfix=None, blast=None,
                  clock: "callable" = time.monotonic, wall: "callable" = time.time, stamp: bool = False,
-                 detach=None) -> None:
+                 detach=None, git_read=None) -> None:
+        # `git_read`: a self-test's answer to `approval_carries`' git reads; the
+        # gate's own reader over `root` otherwise, whatever `run` is.
+        self.root, self._git_read = ROOT, git_read
         self.repo, self.state, self.mandate, self.role = repo, state, mandate, role
         if base != "main" and not base.startswith("batch/"):
             raise ValueError(f"--base {base}: main, or a batch/ rehearsal base")
@@ -3610,19 +3613,19 @@ class Train:
 
     def _carries_to(self, h: str):
         """`budget_raise_gate.approval_carries` bound to head <h>, this train's
-        git and origin/main: the one rule for an owner approval given on
+        `git_read` and origin/main: the one rule for an owner approval given on
         another commit, asked by every gate below that compares one with a head.
         origin/main is fetched first when the commit is another one: a head that
         merged a main this clone has not seen would read as edited."""
         def carries(commit) -> "tuple[bool, str]":
             if commit != h:
                 self.run(["git", "fetch", "-q", "origin", "main"])
-            try:
-                return _mandate_gate().approval_carries(
-                    commit, h, "origin/main", lambda *a: self.run(["git", *a]))
-            except UnicodeDecodeError:  # `_run` decodes strictly
-                return False, "the diff could not be read as text"
+            return _mandate_gate().approval_carries(commit, h, "origin/main", self.git_read)
         return carries
+
+    def git_read(self, *a: str) -> tuple[int, str]:
+        """(rc, stdout) by the gate's one reader, never `run`, whose answer has stderr behind it."""
+        return (self._git_read or _mandate_gate().git_reader(self.root))(*a)
 
     def _policy_move(self, h: str, pol: list[str], reviews: list[dict]) -> str:
         """When the approval read refused, name whether the policy CONTENT
@@ -6683,7 +6686,7 @@ def _self_test() -> int:
             globals()["_outside_gate"], Train.fork_head = (lambda: world["gate"]), real_fork_head
         with tempfile.TemporaryDirectory() as d:
             rc = Train("o/r", Path(d), mandate, "the orchestrator", ("nightly-status",), min_runs,
-                       run=run_traced, sleep=lambda s: None, log=logline, polls=opts.pop("polls", 2), merge_tries=3,
+                       run=run_traced, git_read=lambda *a: run_traced(["git", *a]), sleep=lambda s: None, log=logline, polls=opts.pop("polls", 2), merge_tries=3,
                        approval_carry=approval_carry, base=base, **opts).train(q or [dict(item)])
             for key, name in (("approve_body", "approve7.md"), ("carry_body", "carry7.md")):
                 f = Path(d) / name
@@ -7262,18 +7265,16 @@ def _self_test() -> int:
                            "mandate": mandate(NOW)})
     check("policy_gate: a mandate cited only by an approval that does not carry is not this head's",
           rc == 1 and "cites no mandate" in lines[-1] and not merged(calls))
-    import types
     asked: list = []
 
-    def reads(argv):
+    def reads(argv, **_kw):
         asked.append(argv[1:3])
-        if argv[1] == "diff":
-            raise UnicodeDecodeError("utf-8", b"\xff", 0, 1, "invalid start byte")
         return carry_fixture({"carried": C}, argv) or (0, "")
-    ask = Train._carries_to(types.SimpleNamespace(run=reads), "d" * 40)
-    check("_carries_to: origin/main is fetched before a read, and a diff that is not text carries nothing",
-          ask(C) == (False, "the diff could not be read as text") and asked[0] == ["fetch", "-q"]
-          and ["diff", "--no-ext-diff"] in asked)
+    with tempfile.TemporaryDirectory() as d:
+        ask = Train("o/r", Path(d), None, "", (), 1, run=reads, git_read=lambda *a: reads(["git", *a]))._carries_to("d" * 40)
+    check("_carries_to: origin/main is fetched before a read (null control: a commit it cannot place does not carry)",
+          ask(C)[0] is True and asked[0] == ["fetch", "-q"] and ["diff", "--no-ext-diff"] in asked
+          and ask("9" * 40)[0] is False)
     asked.clear()
     check("_carries_to: an approval at the head carries and reads nothing",
           ask("d" * 40)[0] is True and asked == [])
@@ -11905,13 +11906,14 @@ def _state_self_test(check, go, merged, throwaway_git_init) -> None:
             if "/comments" in a:
                 return 0, _jl([])
             return 1, "unexpected " + a
-        saved, buf = Train._run, io.StringIO()
+        saved, buf = (Train._run, Train.git_read), io.StringIO()
         Train._run = staticmethod(fake_run)
+        Train.git_read = lambda self, *a: fake_run(["git", *a])
         try:
             with contextlib.redirect_stdout(buf):
                 rc = main(["classify", "a" * 40, *flags])
         finally:
-            Train._run = saved
+            Train._run, Train.git_read = saved
         return rc, buf.getvalue()
 
     BUDGET_F = ["tests/structure_budgets.json", "tools/x.py"]
@@ -13655,7 +13657,8 @@ def _add_self_test(check) -> None:
         return run
 
     def admit(mandate=None, comment="42", **w) -> "str | None":
-        return Train("o/r", Path("."), mandate, "", (), 1, run=stub(w)).admit_add(
+        run = stub(w)
+        return Train("o/r", Path("."), mandate, "", (), 1, run=run, git_read=lambda *a: run(["git", *a])).admit_add(
             {"pr": w.get("pr", 7), "verdict": w.get("verdict", H), "verdict_comment": comment})
 
     check("admit_add: a green, rowed, carried head is admitted (null control)", admit() is None)

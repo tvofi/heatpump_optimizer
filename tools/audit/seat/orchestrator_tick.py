@@ -336,6 +336,12 @@ class Tick:
                            capture_output=True, text=True)
         return r.returncode, r.stdout + r.stderr
 
+    def git_read(self, *a: str) -> tuple[int, str]:
+        """(rc, stdout) by the approval gate's one reader, never `git`, whose answer has stderr behind it."""
+        if self._git is not None:
+            return self._git(list(a))
+        return _module("budget_raise_gate_tick", "tools/policy/budget_raise_gate.py").git_reader(self.checkout)(*a)
+
     def proc(self, pattern: str) -> list[tuple[int, str]]:
         if self._proc is not None:
             return self._proc(pattern)
@@ -1224,7 +1230,8 @@ class Tick:
                 if argv[:1] == ["gh"]:
                     return self.gh(argv[1:])
                 return self.git(argv[1:]) if argv[:1] == ["git"] else (1, "the tick runs gh and git only")
-            self._mt = mt.Train(self.repo, Path("."), None, "", (), 0, run=run, log=lambda _m: None)
+            self._mt = mt.Train(self.repo, Path("."), None, "", (), 0, run=run, log=lambda _m: None,
+                                git_read=self.git_read)
             tip = getattr(self, "_main_sha", "")  # the pass's own read; MAIN re-reads these runs as a 304
             self._main_at = functools.cache(lambda: self._mt.main_reading(self.check_runs(tip) if mt.is_sha(tip) else None))
         return self._mt
@@ -1433,7 +1440,7 @@ class Tick:
         if lines is None:
             self.unreadable(S, "CODEOWNERS at origin/main", "git show failed")
             return
-        checked = 0
+        checked, fetched = 0, False
         for pr in sorted(prs, key=lambda p: p.get("createdAt") or ""):
             n, head = pr["number"], pr.get("headRefOid") or ""
             files = (self._files or {}).get(n)
@@ -1465,9 +1472,10 @@ class Tick:
                 continue
             last = mine[-1]
             try:  # the gates' one rule for a review on another commit
+                # against an old main a merge of the new one reads as edited
+                fetched = fetched or self.git(["fetch", "-q", "origin", "main"])[0] == 0
                 g = _module("budget_raise_gate_tick", "tools/policy/budget_raise_gate.py")
-                ok, why = g.approval_carries(last["commit_id"], head, "origin/main",
-                                             lambda *a: self.git(list(a)))
+                ok, why = g.approval_carries(last["commit_id"], head, "origin/main", self.git_read)
             except Exception as e:  # fail closed: an unread carry is none
                 ok, why = False, f"the carry could not be read ({type(e).__name__})"
             if not ok:
@@ -4153,7 +4161,7 @@ def self_test() -> int:
                      reviews={50: rv_old})
             t.checkout = str(version)
             t._files = {50: ["tools/audit/seat/x.py"]}
-            t.git = git
+            t._git = git
             t.owner_reviews("PRS", [{"number": 50, "headRefOid": H1,
                                      "createdAt": iso(NOW)}])
             a, f = check("owner review carry", [
@@ -4177,6 +4185,8 @@ def self_test() -> int:
                 lines = [x["text"] for x in t.findings if "stale" in x["text"]]
                 a, f = check(f"owner review, real git with a driver on stderr: {name}", [
                     (f"stale {'flagged' if want else 'not flagged'}", len(lines) == int(want)),
+                    ("the train this tick builds reads the same checkout and says the same",
+                     t._train()._carries_to(head)(shas["approved"])[0] is not want),
                     ("the driver did write", "noisy driver" in shas["stderr"])])
                 total, failed = total + a, failed + f
 

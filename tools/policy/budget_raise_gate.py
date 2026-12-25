@@ -612,10 +612,23 @@ def _own_patch(git, base: str, tip: str) -> "list[str] | None":
             for ln in out.split("\n") if not ln.startswith("index ")]
 
 
+def git_reader(cwd=None):
+    """`git(*args) -> (rc, stdout)` in <cwd>: THE runner `approval_carries` reads
+    with, for every program that asks it. stderr is never in the answer: a clean
+    merge whose driver reports there (`.gitattributes`) would otherwise read as
+    an edited one. The bytes are kept as they are, undecodable ones and line
+    endings included, so two different outputs never compare equal."""
+    def git(*args: str) -> tuple[int, str]:
+        r = subprocess.run(["git", *args], cwd=cwd, capture_output=True)
+        return r.returncode, r.stdout.decode("utf-8", "surrogateescape")
+    return git
+
+
 def approval_carries(approved, head: str, main: str, git) -> tuple[bool, str]:
     """(carries, why): THE rule for an approval given on another commit of the
     pull request, asked by every gate that judges an owner approval against a
-    head (#4546). It carries only when the pull request's own diff is unchanged:
+    head (#4546) but one: `agy_cloud_admin_merge.py` `owner_approval` passes no
+    carry and takes an approval on the exact head only. It carries only when the pull request's own diff is unchanged:
     <head> descends from <approved>, its tree is git's automatic merge of
     <approved> onto the <main> it now sits on, and the two patches are equal.
     The tree check sees a change moved to other code with the same context,
@@ -624,8 +637,8 @@ def approval_carries(approved, head: str, main: str, git) -> tuple[bool, str]:
     lets a bot's commit write a budget file, which an owner's approval of a
     raise must not follow. No path is exempt here. An outside contributor's
     class-O approval is `outside.py`'s, with its own rule (decision 0017).
-    `git(*args) -> (rc, stdout)` is the caller's own runner. Anything unread
-    is no carry."""
+    `git` is `git_reader`'s, over the caller's checkout; no caller brings a
+    runner of its own (`_reader_barrier`). Anything unread is no carry."""
     a = str(approved or "")
     if not (SHA40.match(a) and SHA40.match(str(head or ""))):
         return False, "the approved commit or the head is not a 40-hex commit"
@@ -755,11 +768,6 @@ def _git(*args: str) -> str:
     return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout
 
 
-def _git_try(*args: str) -> tuple[int, str]:
-    r = subprocess.run(["git", *args], capture_output=True, text=True, errors="replace")
-    return r.returncode, r.stdout
-
-
 def _show(sha: str, path: str) -> str | None:
     r = subprocess.run(["git", "show", f"{sha}:{path}"], capture_output=True, text=True)
     return r.stdout if r.returncode == 0 else None
@@ -850,7 +858,7 @@ def gate(base: str, head: str, pr: str, repo: str) -> int:
     print(f"# merge base {mb[:12]}, head {head[:12]}: {len(paths)} budget file(s): {', '.join(paths)}")
     rc, lines = decide(raises, lambda: _reviews(repo, pr), head, lambda cid: _mandate(repo, cid),
                        lambda: _body(repo, pr), lambda: measured_score(base, head),
-                       lambda sha: approval_carries(sha, head, base, _git_try))
+                       lambda sha: approval_carries(sha, head, base, git_reader()))
     print("\n".join(lines))
     return rc
 
@@ -1489,7 +1497,7 @@ def self_test() -> int:
     for name, got, want in _carry_arms():
         check(name, got, want)
 
-    for name, got, want in _commit_id_barrier(root):
+    for name, got, want in _commit_id_barrier(root) + _reader_barrier(root):
         check(name, got, want)
 
     for name, got, want in _end_to_end():
@@ -1556,7 +1564,7 @@ def _carry_arms() -> list[tuple[str, object, object]]:
         m2 = commit({"f.txt": f_text(tail="END")})
         commit({"f.txt": f_text(top="t1\nt2\n", tail="END")})
 
-        def carries(head, approved=a, main="main", runner=git):
+        def carries(head, approved=a, main="main", runner=git_reader(repo)):
             return approval_carries(approved, head, main, runner)[0]
 
         def arm(name, want, *args, **kw):
@@ -1607,6 +1615,10 @@ def _carry_arms() -> list[tuple[str, object, object]]:
             # The real output with rc 1, so only the rc is there to refuse on.
             arm(f"a failing {name} is no carry", False, shifted,
                 runner=lambda *g: (1, git(*g)[1]) if fails(g) else git(*g))
+        must("config", "alias.noisy", "!printf 'a\\r\\n\\377'; echo noise >&2; exit 3")
+        out.append(("reader: the exit code and stdout alone, byte for byte, in the directory it was given",
+                    (git_reader(repo)("noisy"), git_reader(repo)("rev-parse", "main")),
+                    ((3, "a\r\n\udcff"), git("rev-parse", "main"))))
         arm("the approved head itself, with no git to ask", True, a, runner=lambda *g: (128, ""))
         for name, has, want in (("absent objects are fetched, each by its sha", 1, [a, shifted]),
                                 ("objects at hand are not fetched", 0, [])):
@@ -1717,6 +1729,46 @@ def _commit_id_barrier(root: str) -> list[tuple[str, object, object]]:
         ("barrier: every allow-list entry still matches",
          sorted(set(COMMIT_ID_ALLOW) - found), []),
     ]
+
+
+#: What a caller may hand `approval_carries` to read git with: the shared
+#: runner, or the method by which the train and the tick reach it.
+READERS = {"git_reader", "git_read"}
+
+
+def _own_runners(path: str, source: str) -> "list[tuple[str, int]]":
+    """(path, line) of each call of `approval_carries`, self-tests apart, whose
+    reader is not one of READERS."""
+    tree = ast.parse(source, path)
+    tests = {id(n) for fn in ast.walk(tree) if isinstance(fn, ast.FunctionDef)
+             and ("self_test" in fn.name or fn.name == "_carry_arms") for n in ast.walk(fn)}
+
+    def name(n):
+        n = n.func if isinstance(n, ast.Call) else n
+        return getattr(n, "attr", getattr(n, "id", None))
+    return [(path, c.lineno) for c in ast.walk(tree)
+            if isinstance(c, ast.Call) and name(c) == "approval_carries" and id(c) not in tests
+            and name(next((k.value for k in c.keywords if k.arg == "git"), c.args[3] if len(c.args) > 3 else None))
+            not in READERS]
+
+
+def _reader_barrier(root: str) -> list[tuple[str, object, object]]:
+    planted = ("g.approval_carries(a, h, m, lambda *x: self.run(x))\napproval_carries(a, h, m, _git)\n"
+               "approval_carries(a, h, m, git=run)\n")
+    null = ("g.approval_carries(a, h, m, g.git_reader(root))\napproval_carries(a, h, m, git=self.git_read)\n"
+            "def _self_test():\n    approval_carries(a, h, m, stub)\n")
+    names = subprocess.run(["git", "-C", root, "grep", "-l", "approval_carries(", "--", "tools/*.py"],
+                           capture_output=True, text=True, check=True).stdout.splitlines()
+    found = []
+    for p in names:
+        with open(os.path.join(root, p), encoding="utf-8") as f, warnings.catch_warnings():
+            warnings.simplefilter("ignore", SyntaxWarning)
+            found += _own_runners(p, f.read())
+    return [("readers: a planted runner of a caller's own is caught", _own_runners("p.py", planted),
+             [("p.py", 1), ("p.py", 2), ("p.py", 3)]),
+            ("readers: null control", _own_runners("n.py", null), []),
+            ("readers: the gate, the train and the tick were read", len(names) >= 3, True),
+            ("readers: no caller of approval_carries brings its own runner (use git_reader)", found, [])]
 
 
 # --- the entry point, end to end ---------------------------------------------
