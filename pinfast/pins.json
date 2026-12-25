@@ -134,10 +134,25 @@
     "old": "    return config if until is None else config.in_force_at(until - timedelta(days=1))",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/zone_solver.py:comfort_terms RETURN_DEL 5f1cc552": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return weight * quadratic + weight * linear * breach_price, pull * weight * near",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:named_tracks RETURN_DEL 75a36b8d": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return named",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/zone_solver.py:steady_loss_kw RETURN_DEL 263b53b7": {
     "killed_by": "tests/debug_collect.py",
     "old": "    return p.house_heat_loss_base * p.house_heat_loss_scale * (target - out_mean)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:stored_heat_kwh.capped RETURN_DEL 07077b0a": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return value if cap is None else min(value, cap)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/zone_solver.py:widened_floor RETURN_DEL 74e3d501": {
     "killed_by": "tests/typing_ruler.py",
