@@ -1,4 +1,6 @@
-A started anti-legionella cycle now runs until it is confirmed, and a missing tank reading no longer counts as a hot tank. Owner item R12-OWNER-DISINFECTION-CYCLE, with part 2 (the missing reading) and the slab piping added by the orchestrator's notes of 25 December. One head holds all of it; the earlier handoffs a2db412a and ab74c976 had the faults named below. It stands on main at 638ef80fdb (11.1.0), which holds batch C.
+A started anti-legionella cycle now runs until it is confirmed, and a missing tank reading no longer counts as a hot tank. Owner item R12-OWNER-DISINFECTION-CYCLE, with part 2 (the missing reading) and the slab piping added by the orchestrator's notes of 25 December. One head holds all of it; the earlier handoffs a2db412a and ab74c976 had the faults named below. It is joined with the v11.1.1 head 95d258172f; the round-4 note below says what changed since 3a502952.
+
+**Round 4.** Merged 95d258172f (clean). The joined tree failed `tests/structure.py` by one line, `inherited_excess_loc` 809 > 808: the merged budget file held 808, while this group's head and v11.1.1 each counted one line off the figure at their common base and the joined tree measured one. Paid in this group's code: `DHWTemperatureSensor.extra_state_attributes` binds `coordinator.data` once (`if data := ...`) where it read it twice. No behaviour change, no budget raised. That made `module_excess_loc` 20167 -> 20166, recorded. The line's `GUARD_OFF` pin was re-made (killed by `tests/entities.py`). Round 4 adds no rule and no constant. The figures in the sections below that round 4 does not restate (the matrix, the closed-loop tables, the write counts other than 24, the restart plan) were measured at 3a502952 on 638ef80fdb and were not re-taken: the round-4 edit touches no solver, plan input or plant model.
 
 **The fault.** The cycle was planned at the pump's full charge rate and the duty ended when that planned time ended, whatever the tank read. A slow climb near the top, a tank that loses about 1 K an hour and a house that wants heat at the same time kept the tank a few degrees short. On a step shared with heating, the arbiter also split the pump by the plan's share. The attempt was recorded as short and tried again a day later.
 
@@ -95,11 +97,11 @@ The four seams the round-1 verdict names against that branch, answered for whoev
 
 ## Head
 
-3a502952b83f7215fb96ee33d5c8cb6eb4febf8e, base 638ef80fdb1f990188cb8d0341f410251e81b5bf (main, 11.1.0, batch C included).
+2a6d5846fddaf71f6361e6d1a7b8c54ed9c9e455, joined with v11.1.1 95d258172f6954be06457e459bf3642b65434a26; which reached `main` with #4922 while this round ran, so it is also the merge base. `main` then stamped v11.1.1 (381da76e7e): that stamp is not merged here; `git merge-tree --write-tree origin/main HEAD` is clean, with the claim driver resolving `tests/golden/claimed_drift.txt`, whose `claims-for` follows the version at the merge. Stamped 2026-12-25 18:17 UTC.
 
 ## Mutation proof
 
-`python3 tools/audit/seat/mutant_run.py --probe --diff 638ef80fdb1f990188cb8d0341f410251e81b5bf...HEAD --mutant 'custom_components/heatpump_optimizer/coordinator.py:3953 LINE_REVERT' --cmd 'env PYTHONPATH=tests/hastub python3 tests/features_dhw.py'`
+`python3 tools/audit/seat/mutant_run.py --probe --diff 95d258172f6954be06457e459bf3642b65434a26...HEAD --mutant 'custom_components/heatpump_optimizer/coordinator.py:3953 LINE_REVERT' --cmd 'env PYTHONPATH=tests/hastub python3 tests/features_dhw.py'`
 
 `PROOF custom_components/heatpump_optimizer/coordinator.py:3953 LINE_REVERT: killed by tests/features_dhw.py, which the diff changed; green on the head and on an inert edit`
 
@@ -130,11 +132,12 @@ The base credits none of the rows with a slow top, a leaky tank and a cold house
 - slab rows with a draw: the same command, and with `--tree` on a checkout of ab74c976
 - writes a day: `PYTHONPATH=tests/hastub python3 tests/features_dhw.py`, the two "writes per day" lines
 - plan after a restart: `python3 dev/audit/harnesses/disinfection_cycle.py --restart`, the base with `--tree`
-- unpinned mutation sites: 474 at the base, 470 here, 0 added by this diff: `python3 tests/mutation_table.py --pin-killed --base 638ef80fdb1f990188cb8d0341f410251e81b5bf --scripts tests/features_dhw.py`
-- architecture score, +0.0006: `python3 tools/audit/archscore/score.py --diff 638ef80fdb1f990188cb8d0341f410251e81b5bf`
-- structure rows down, none up: `python3 tests/structure.py`
-- scoped gate, every named script green on this code but two: `tests/stress.py` and `tests/harness_headers.py` need the exclusive lease and are left to CI. The scope: `python3 tests/closure.py select --diff 638ef80fdb1f990188cb8d0341f410251e81b5bf --workdir <dir>`
-- goldens: `GOLDEN_MODE=drift GOLDEN_REF=638ef80fdb1f990188cb8d0341f410251e81b5bf python3 tests/golden.py`. Two are claimed for value (the due cycle starts its climb earlier), six gain one attribute.
+- unpinned mutation sites, round 4: 474 at 95d258172f, 470 here; `python3 tests/mutation_table.py --scope changed --base 95d258172f6954be06457e459bf3642b65434a26 --jobs 4 --max 10` passed, 0 survivors of 10 evaluated. The one site round 4 edits: `python3 tests/mutation_table.py --pin-killed --base 95d258172f6954be06457e459bf3642b65434a26 --scripts tests/entities.py` (1 pinned, 0 left)
+- architecture score, round 4: dS +0.0006 against v11.1.1 (`coord_footprint` 2455 -> 2454): `python3 tools/audit/archscore/score.py --diff 95d258172f6954be06457e459bf3642b65434a26`. It was +0.0006 against 638ef80fdb at 3a502952
+- structure, round 4, every row within budget: `python3 tests/structure.py`
+- also green at this code in round 4: `python3 tests/comment_ratchet.py`, `tests/typing_ruler.py --mypy` (mypy 2.4.1), `python3 tests/class_ratchet.py`, `python3 tests/features_dhw.py` (148 checks, whole)
+- scoped gate, run at 3a502952 and not re-run whole in round 4; every named script was green there but two: `tests/stress.py` and `tests/harness_headers.py` need the exclusive lease and are left to CI. The scope: `python3 tests/closure.py select --diff 638ef80fdb1f990188cb8d0341f410251e81b5bf --workdir <dir>`
+- goldens, round 4: `GOLDEN_MODE=drift GOLDEN_REF=95d258172f6954be06457e459bf3642b65434a26 python3 tests/golden.py` (no unclaimed drift, no stale fixture, 57 scenarios) and `python3 tests/env_drift.py` (rc 0). Two are claimed for value (the due cycle starts its climb earlier), six gain one attribute.
 
 ## Red checks
 
