@@ -5,3 +5,4 @@
 1798228111 CKPT inventory, 6 of 9 worker reads in snapshot b52055de021c
 1798228120 HB waits for never-appears
 1798228237 CKPT evidence gathered, writing the table snapshot 0d3e2185c833
+1798228350 CKPT table generated, writing the report snapshot c6f7f1aa78a4
