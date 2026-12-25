@@ -36,3 +36,26 @@
 05:43:00 unchanged tests/backtest.py: rc=0 failed=0 118s traced
 05:44:07 unchanged tests/features_inputs.py: rc=0 failed=0 67s traced
 05:44:14 unchanged tests/features_model.py: rc=0 failed=0 192s traced
+05:44:32 unchanged tests/finite_boundary.py: rc=0 failed=0 210s traced
+05:44:33 unchanged tests/block_duty.py: rc=0 failed=0 19s traced
+05:44:42 unchanged tests/validate.py: rc=0 failed=0 35s traced
+05:44:52 unchanged tests/guard_pins.py: rc=0 failed=0 19s traced
+05:44:59 unchanged tests/features_surface.py: rc=0 failed=0 139s traced
+05:45:01 unchanged tests/manual_plan.py: rc=0 failed=0 19s traced
+05:45:05 unchanged tests/assistant.py: rc=0 failed=0 5s traced
+05:45:05 unchanged tests/deployment_shape.py: rc=0 failed=0 4s traced
+05:45:08 unchanged tests/debug_collect.py: rc=0 failed=0 3s traced
+05:45:08 unchanged tests/plan_view.py: rc=0 failed=0 3s traced
+05:45:09 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
+05:45:09 unchanged tests/features_cycle.py: rc=0 failed=0 2s traced
+05:45:10 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
+05:45:11 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
+05:45:11 unchanged tests/open_meteo.py: rc=0 failed=0 0s traced
+05:45:43 unchanged tests/typing_ruler.py: rc=0 failed=0 32s traced
+05:45:57 unchanged tests/features_actuation.py: rc=0 failed=0 86s traced
+05:46:26 unchanged tests/features_dhw.py: rc=0 failed=0 94s traced
+05:46:29 harmless comment under tests/wood_advisor.py: LIVES 1s
+05:46:29 crash only custom_components/heatpump_optimizer/entry_config.py:186 BOOLOP under tests/wood_advisor.py: TypeError: heatpump_optimizer.entry_config.EntryConfig() got multiple values for keyword argument 'raw'
+05:46:31 harmless comment under tests/debug_collect.py: LIVES 3s
+05:46:31 KILLED custom_components/heatpump_optimizer/lockstep.py:162 BOOLOP by tests/debug_collect.py (3s): one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no collector registered
+05:46:31 KILLED custom_components/heatpump_optimizer/zone_solver.py:520 RETURN_DEL by tests/debug_collect.py (2s): one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no collector registered

@@ -1,1 +1,12 @@
-{}
+{
+  "custom_components/heatpump_optimizer/lockstep.py:run_together BOOLOP 738e7791": {
+    "killed_by": "tests/debug_collect.py",
+    "old": "        if isinstance(lane.outcome, BaseException) and not isinstance(lane.outcome, Exception):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if isinstance(lane.outcome, BaseException) or not isinstance(lane.outcome, Exception):`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:steady_loss_kw RETURN_DEL 263b53b7": {
+    "killed_by": "tests/debug_collect.py",
+    "old": "    return p.house_heat_loss_base * p.house_heat_loss_scale * (target - out_mean)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=5."
+  }
+}
