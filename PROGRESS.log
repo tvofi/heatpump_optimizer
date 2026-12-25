@@ -2,3 +2,4 @@
 1798164914 CKPT unshallow and fetch in progress; checkout 86a1a305 pending snapshot c70c9e278d08
 1798164946 HB alive
 1798164963 CKPT checked out 86a1a305 detached, history unshallowed snapshot 9d81c309f5e3
+1798165089 CKPT driver started: env_drift --all, golden, run.sh scripts; node resolves to a refusal shim snapshot 41e498f51f5b
