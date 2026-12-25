@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_combi_flux_exchange RETURN_DEL 4cd79a5f",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "    return committed if kept and walked(committed)[0] <= best[0] else dhw_power",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+}

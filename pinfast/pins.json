@@ -94,6 +94,21 @@
     "old": "        for i in np.flatnonzero(refused > 1e-9 if full is None else full):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`for i in np.flatnonzero(refused >= 1e-9 if full is None else full):`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer.target RETURN_DEL 4c33477c": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return tuple(own.target_temp for own in zone_configs(self.config))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_combi_flux_exchange RETURN_DEL 4cd79a5f": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return committed if kept and walked(committed)[0] <= best[0] else dhw_power",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_emitter_need RETURN_DEL e799e1b5": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return _thermostat_demand_single(model, state, target, *weather, dt, k_slab)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:_one_blas_thread RETURN_DEL 131af54c": {
     "killed_by": "tests/plan_view.py",
     "old": "    return contextlib.nullcontext() if _blas_threads is None else _blas_threads.limit(limits=1)",
@@ -103,6 +118,11 @@
     "killed_by": "tests/guard_pins.py",
     "old": "    return shipped",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=8."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_tank_cop RETURN_DEL c2311640": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return lambda temp: model.marginal_cop(outdoor, store, store_temp=temp, humidity=humidity)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/optimizer.py:_thermostat_held_state BOOLOP 1077dea6": {
     "killed_by": "tests/guard_pins.py",
