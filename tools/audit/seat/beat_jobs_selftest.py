@@ -1861,7 +1861,7 @@ MUTANTS = {
                         "darwin-selftest: every self-test runs in the worktree, never the orchestrator's own checkout"),
     "darwin_keep_state_dir": ('if k != "HPO_STATE_DIR"}', 'if True}',
                               "darwin-selftest: the self-tests' env never carries this digest's HPO_STATE_DIR"),
-    "darwin_wired_filter_dropped": (" and p in wired]", "]",
+    "darwin_wired_filter_dropped": (' and f"{selftest_wiring.TOOLS}/{p}" in tested]', "]",
                                     "darwin-selftest: the wired filter drops a self-test no workflow runs (null: both are seat self-tests)"),
     "darwin_remember_on_wt_fail": ('        if rc != 0:\n            return write_job(ctx, "darwin-selftest",\n                             [f"darwin-selftest: UNREADABLE worktree',
                                    '        if rc != 0:\n            ctx.remember("darwin-selftest.json", {"tip": tip})\n            return write_job(ctx, "darwin-selftest",\n                             [f"darwin-selftest: UNREADABLE worktree',
