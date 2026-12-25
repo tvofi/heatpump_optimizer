@@ -29,3 +29,4 @@
 1798179579 CKPT BLOCKED code 35456b78f33bf9b38ccff489d4f4340f9d4c042f pushed to handoff/gov-inherited-red; body refused REVIEW-PACKET structure: main's own unrecorded gain inherited_excess_loc 810/811 (landed 4c8394524d), red on origin/main alone in an export. Question: re-record on main and push the body again, or carry the re-record in this branch? Body kept at handoff-wip/gov-inherited-red-body snapshot cedc54a1313a
 1798179800 HB alive
 1798179972 HB waiting for an answer
+1798180047 INBOX acked through 1
