@@ -20,3 +20,4 @@
 1798191303 CKPT job 1 record running: policy-lint-mutants and field-coverage done snapshot 3eab57549dae
 1798191543 CKPT job 1 record running: app-push, regret-oracle done; self-tests and merge-train remain snapshot c8997fc1cf65
 1798191661 HB alive
+1798191784 CKPT job 1 record running: self-tests-outside-seat step in progress snapshot 41c338c82b54
