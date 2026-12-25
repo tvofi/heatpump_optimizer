@@ -5,3 +5,5 @@
 1798236332 HB waits for done-batchf
 1798236609 HALT ended the run 10553
 1798236609 CKPT STOP received: batch F has a new head; nothing further published snapshot 9593af3f882d
+1798236612 DONE STOPPED: STOP the trial is not needed any more: batch F has a new head. Publish nothing further and end.
+1798236614 DONE stopped: batch F superseded, arch-score trial not finished, nothing published
