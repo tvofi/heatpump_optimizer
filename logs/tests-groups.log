@@ -1,0 +1,7 @@
+G2 features_inputs rc=1
+G4id features_surface rc=0
+G4id physics_metamorphic rc=0
+G2 features_surface rc=0
+G2 features_model rc=0
+G4id features_model rc=1
+G4id guard_pins rc=0

@@ -15,7 +15,7 @@ Census: `python3 tools/census.py <repo> 8178ae9f 638ef80f`, by syntax tree; a de
 1. **The zone-group engine acts on no install.** 100 items, about 590 lines, answer for any number of zones what the older code answers for one and two. No product code writes `zone_groups` at v11.1.0, nor in the three waiting batches (2a8916ad, 86975fcd, 4a44a6f3). A setup flow that writes it is in flight (`handoff/r12-fix-nzone-config-flow-r3`). Landed as it stands, it is a second engine beside the first.
 2. **It could be the only engine.** On the same six houses it plans within -0.09% to +0.72% of the old one's cost, comfort the same. It costs 1.05 to 2.12 times the CPU. That CPU is what stands between "beside" and "instead of".
 3. **The special cases that look oddest mostly hold up**: the unvalved flow ceiling, the gate that skips it, the joined tanks and the part-load level of both legs all pass the bar.
-4. **39 items can go, in two small groups**, with every one of 82 plans unchanged.
+4. **39 items can go, in three small groups** (G1, G2, G4). For the 36 that were measured, every one of 82 plans stays the same.
 5. **The solver's own scatter is larger than most of these effects.** Scaling the pump's heat by one part in 10^9 to 10^10 changes 27 of 50 plans and moves cost by up to 4.01% (`capacity_tariff`) and 2.15% (`wood_two_tank_smart_write`). Below that, a gain on such a row says nothing.
 
 ## The ten heaviest, measured
@@ -52,8 +52,8 @@ Plans of the arm without the item are costed on one judge, the v11.1.0 model. Nu
 | group | what | lines | branches | archscore | plans | tests |
 |---|---|---|---|---|---|---|
 | **G1 repeated tests and unused defaults** | the 28 rows marked G1, the wood-fuel question asked once instead of three times, `learner_unmetered` calling `duty_cycle_realizable`. Also delete `fully_metered`, which nothing calls afterwards | -15 | -30 | 0 | 82 of 82 the same | hot-water suite passes. Five suites stop at a removed default (`resolve`, `slab_space_split`, `single_valve_rates`) and the surface suite has 3 red checks, all on removed defaults or the impossible one-zone wood layout. No user loss seen, but the rest of those suites did not run |
-| **G2 `actuation_slot`** | the record nothing reads, its parser and checks. No reader on 14 in-flight refs, but `ADRS.md` reserves it for a later stage: ask that stage's owner first. A stored list that holds a slot is then refused whole | -38 | -9 | 0 | 82 of 82 the same | open: running |
-| **G3 one store law** | the scalar two-zone valve law calls `_stores_backing` as the batch does. Also delete the scalar `wood_share`. Leave the conductance spelling in `_valve_draw_circuits`: a change in its last bit moves 12 plans | about -25 | about -2 | 0 | 82 of 82 the same | open: running |
+| **G2 `actuation_slot`** | the record nothing reads, its parser and checks. No reader on 14 in-flight refs, but `ADRS.md` reserves it for a later stage: ask that stage's owner first. A stored list that holds a slot is then refused whole | -38 | -9 | 0 | 82 of 82 the same | model (637) and surface (1206) suites pass. The inputs suite stops: its fixture group holds a slot, now refused; 4 red checks for that reason, the rest of it did not run |
+| **G3 one store law** | the scalar two-zone valve law calls `_stores_backing` as the batch does. Also delete the scalar `wood_share`. Leave the conductance spelling in `_valve_draw_circuits`: a change in its last bit moves 12 plans | about -25 | about -2 | 0 | 82 of 82 the same | surface (1206), guard pins (656) and physics (29) pass; model 636 of 637. The red one is a source census that lists who reads the tank room's temperature: its entry for `valve_two_zone_delivery` goes |
 | **G4 fast path and combi floor** | drop `tank_law`; ask the sign once, inside `combi_net_floored_kw` | not counted | about -6 | not scored | the same in each removal arm; the merged form is not built | not run |
 | **G5 one engine** (large) | after the setup flow lands and the CPU is paid: run every house as groups through `legacy_zone_groups` and drop `step_legacy_two_zone`, the two-zone batch branch, `valve_two_zone_*`, `two_zone_lift` and the one-zone twins | not built | not built | not scored | within 0.72% | goldens move |
 
@@ -65,9 +65,10 @@ Plans of the arm without the item are costed on one judge, the v11.1.0 model. Nu
 ## Limits
 
 - **99 of the 149 KEEP rows are argued from the code, not measured** (`basis` = code). Each names the crash, wrong value or wrong write it prevents. No arm was run for them.
-- **103 UNPROVEN:** 58 wait for the zone-group setup flow; 21 only change a drawing or a label, or one unexplained constant; the rest are small speed measures with no number of their own. Command for one of these: take it out in a copy, then `python3 tools/bench.py run --tree <copy> --out x.json --jobs 1 --repeat 3` and `python3 tools/bench.py compare --a base.json --b x.json --null base2.json`.
+- **103 UNPROVEN:** 58 wait for the zone-group setup flow; 21 only change a drawing or a label; the rest are one unexplained constant and small speed measures with no number of their own. Command for one of these: take it out in a copy, then `python3 tools/bench.py run --tree <copy> --out x.json --jobs 1 --repeat 3` and `python3 tools/bench.py compare --a base.json --b x.json --null base2.json`.
 - The facts in `table.tsv` (what a row serves, its reason, what happens without it) were read by helper seats. I read the zone, valve and step code myself and checked the measured rows; the others I checked by their summary only.
 - The CPU factors of item 1 were taken with another job on the box. The CPU of items 4 and 10 is the median of four or more interleaved runs, two of the four houses shown.
+- No removal group ran the full gate, `entities`, `golden` or `structure` to the end; the plans were compared on the bench instead.
 - The bench has no house with a real holiday calendar, so `away` is judged from its code and callers.
 - The pull requests in this range state almost no measured gain: of 83 commit rows only structure counts and one call ratio carry a number.
 
