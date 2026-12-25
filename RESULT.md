@@ -10,7 +10,7 @@ The red among the parts is tests/stress.py, named below. Parts run at an earlier
 ## Parts
 
 part a: 7934444899 FAIL tests/stress.py, answered by the reviewing seat (at 2d960d09 merged); policy_lint, brief_lint, closure no-copies rc=0.
-part b: PASS (at 45ac0e07 merged with main): tests/entities.py whole, rc=0 (GitHub job 159925744571, fast 1/4: "[06:09:35] ok     python3 tests/case_select.py run tests/entities.py --sample (1701s)").
+part b: PASS (at 45ac0e07 merged with main): tests/entities.py through the gate's own sampled arm, rc=0 (GitHub job 159925744571, fast 1/4: "[06:09:35] ok     python3 tests/case_select.py run tests/entities.py --sample (1701s)"); whole, 3340 of 3340, at f212c4b1 (ciproxy/batchc-f212c4b1-entities), since when two docstring lines moved.
 part c: 18ff668cd2 PASS (at f212c4b1 merged with main): tests/features.py and features_plan rc=0; env_drift rc=0 (GitHub job 159925744736 at this head, env_drift.py --all, 286s ok).
 part d: PASS (at this head): the scripts in the table below, each rc=0.
 part e: 32e1abaa95 PASS (at 2d960d09 merged): instrument self-tests, odd steps.
