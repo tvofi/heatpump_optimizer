@@ -12,7 +12,8 @@
     "tests/manual_plan.py",
     "tests/features_model.py",
     "tests/features_surface.py",
-    "tests/plan_view.py"
+    "tests/plan_view.py",
+    "tests/block_duty.py"
    ],
    "cannot_judge": [
     "tests/entities.py"
@@ -23,7 +24,6 @@
     "tests/arch_score_head.py",
     "tests/assistant.py",
     "tests/backtest.py",
-    "tests/block_duty.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
