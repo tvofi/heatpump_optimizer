@@ -40,3 +40,5 @@
 02:10:48 unchanged tests/typing_ruler.py: rc=0 failed=0 34s
 02:10:48 KILLED custom_components/heatpump_optimizer/sysid.py:1642 RETURN_DEL by tests/typing_ruler.py (30s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 02:10:48 KILLED custom_components/heatpump_optimizer/zone_learning.py:51 RETURN_DEL by tests/typing_ruler.py (36s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+02:11:56 unchanged tests/config_flow_steps.py: rc=0 failed=0 51s
+02:11:56 KILLED custom_components/heatpump_optimizer/const.py:1621 BOOLOP by tests/config_flow_steps.py (49s): a boolean or NaN step or base snaps nothing; null: text and numpy scalars never did, a number does
