@@ -1,3 +1,4 @@
 1798182213 INIT r12-ciproxy-batch-tools-d4ef5925-entities
 1798182226 HB alive
 1798182234 CKPT brief read; comms init; environment being built snapshot b008a62d63ea
+1798182271 CKPT entities job started detached (venv-ci build, then tests/entities.py) snapshot e6a636d0e4a0
