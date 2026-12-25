@@ -91,7 +91,7 @@ expected scripts:
 083-Show-the-review-carry-deciding-its-own-fixtures rc=0 seconds=5
 084-Show-the-roster-editor-refusing-its-own-fixtures rc=0 seconds=34
 085-Show-the-roster-ops-mutation-harness-pinning-its-own-plants rc=0 seconds=5
-086-Show-the-stamp-round-close-mutation-harness-pinning-its-own-plants NOT RUN YET
+086-Show-the-stamp-round-close-mutation-harness-pinning-its-own-plants rc=0 seconds=0
 087-Show-the-ledger-mutation-harness-pinning-its-own-plants NOT RUN YET
 088-Show-the-mandate-guard-mutation-harness-pinning-its-own-plants NOT RUN YET
 089-Show-the-roster-library-refusing-its-own-fixtures NOT RUN YET
