@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/running_cycle.py:RunningCycle.cause CMP_BOUND bdb15f75",
+  "killed_by": "tests/features_dhw.py",
+  "old": "            silent = self.read_at is None or utc_elapsed_seconds(now, self.read_at) > STALL_MINUTES * 60.0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`silent = self.read_at is None or utc_elapsed_seconds(now, self.read_at) >= STALL_MINUTES * 60.0`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
+}
