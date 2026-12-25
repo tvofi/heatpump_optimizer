@@ -2190,6 +2190,32 @@ def _taken_kw(model: ThermalModel, weather: WeatherSeries, i: int, level_kw: flo
     return level_kw + float(added_power_for_heat_per_cop_kw(model.params, level_kw, -refused_kw / cop, cop, beside_kw))
 
 
+def _held_at_limit(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, space: np.ndarray, dhw: np.ndarray) -> np.ndarray:
+    """``dhw`` less the draw that charges a combi store over the user's hot-water limit on the walk ``space`` and it make
+    together, which the planner's own walk does not see. Up to the last step whose requirement stands over the limit, a
+    disinfection cycle's, the plan is left as it is. A step cut under the pump's lowest draw is off. Each round cuts the
+    first step over the limit, as the ones after it start cooler for it."""
+    p = opt.model.params
+    limit = p.dhw_store.charge_max_temp
+    over = np.flatnonzero(np.asarray(opt._dhw_requirement, dtype=float) > limit + 1e-6)
+    first, dhw = int(over[-1]) + 1 if len(over) else 0, dhw.copy()
+    weather = WeatherSeries.from_horizon(h)
+    for _ in range(dhw.size):
+        tank = opt.model.simulate_trajectory_with_dhw(
+            initial_state=h.initial_state, space_power_schedule=space, dhw_power_schedule=dhw, weather=weather,
+            step_hours=h.step_hours, dt_hours=h.dt, dhw_draw_rates=draw_rates, valve_targets=h.valve_targets)[4]
+        high = tank[1:] - np.maximum(limit, tank[:-1])
+        steps = [k for k in np.flatnonzero((high > 0.02) & (dhw > 1e-6)) if k >= first]
+        if not steps:
+            break
+        k = int(steps[0])
+        cop = max(opt.model.marginal_cop(float(h.outdoor_temps[k]), "dhw", float(tank[k]), step_humidity(h.humidity, k)), 1e-6)
+        excess = float(high[k]) * p.dhw_store.capacity_kwh_per_c / h.dt
+        kept = float(dhw[k]) + float(added_power_for_heat_per_cop_kw(p, float(dhw[k]), -excess / cop, cop, float(space[k])))
+        dhw[k] = kept if kept >= p.min_electrical_power else 0.0
+    return dhw
+
+
 def _unrefused(opt: HeatPumpOptimizer, h: _Horizon, space: np.ndarray, heat: np.ndarray, dhw: np.ndarray, flux: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """``space`` less the draw whose heat a combi store at its limit refuses beside ``dhw``, and the steps it refuses at.
     The descents leave some: the store stands at its limit either way, so only the price moves, and beside a miss that is
@@ -4295,8 +4321,8 @@ class HeatPumpOptimizer:
                 credited = planner._dhw_planner_draws(raw, wood_temps, h.dt)
                 coil_replan = not np.allclose(credited, raw, atol=1e-9)
             if draw_rates is not None and self.model.params.dhw_store.combi:
-                return space_power, _combi_flux_exchange(
-                    self, h, planner, space_power, dhw_power, draw_rates, p_max), status
+                return space_power, _held_at_limit(self, h, draw_rates, space_power, _combi_flux_exchange(
+                    self, h, planner, space_power, dhw_power, draw_rates, p_max)), status
             # At a part-load derate a charge beside space heat is resized too.
             shared = self.model.params.cop_partload_derate and np.any((dhw_power > 1e-6) & (space_power > 1e-6))
             if not bool(np.any(pinned)) and not coil_replan and not shared:
@@ -5891,7 +5917,11 @@ class HeatPumpOptimizer:
                     self, h, planner, space_of, objective, p_max, (space, dhw, status), arm, entry_wood)) is None:
                 return None
             space, dhw, heat, status = published
-            end: list[ThermalState] = []
+            combi, end, full = self.model.params.dhw_store.combi, [], None
+            if combi:
+                held = _held_at_limit(self, h, dhw_draw_rates, heat, dhw)
+                if not np.array_equal(held, dhw):
+                    space, dhw, heat = _walk_inputs(self, space, held, p_max)
 
             def walk_of(**more: Any) -> Any:
                 return self.model.simulate_trajectory_with_dhw(**{**dict(
@@ -5902,8 +5932,7 @@ class HeatPumpOptimizer:
                 return combi_dhw_net_series(
                     self.model, walk[5], dhw, dhw_draw_rates, outdoor_temps, h.humidity, dt_hours=dt, level_kw=heat + dhw)
             walk = walk_of(end_state=end)
-            full = None
-            if self.model.params.dhw_store.combi:
+            if combi:
                 taken, full = _unrefused(self, h, space, heat, dhw, flux_of(walk))
                 if np.any(full):
                     space, dhw, heat = _walk_inputs(self, taken, dhw, p_max)
@@ -5912,7 +5941,7 @@ class HeatPumpOptimizer:
             # The achieved objective, ranking valve schedules and descent arms (combi: at the published walk's flux). The priced
             # shortfall beside it reads the hot water as planned, at its own draw: a shared step's loss would outbid comfort.
             tank = walk_of(weather=replace(weather, dhw_alone=True))[4] if self.model.params.cop_partload_derate else walk[4]
-            flux = flux_of(walk) if self.model.params.dhw_store.combi else None
+            flux = flux_of(walk) if combi else None
             return SimpleNamespace(
                 flux=flux, full=full, space=space, dhw=dhw, status=status, heat=heat, walk=walk, end=end,
                 kept=_arm_state(self), unpriced=None,
