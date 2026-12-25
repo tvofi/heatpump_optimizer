@@ -118,3 +118,5 @@
 06:08:25 crash only custom_components/heatpump_optimizer/fabric_learning.py:580 GUARD_OFF under tests/features_actuation.py: TypeError: Value after * must be an iterable, not NoneType
 06:11:01 harmless comment under tests/finite_boundary.py: LIVES 154s
 06:11:01 crash only custom_components/heatpump_optimizer/fabric_learning.py:580 GUARD_OFF under tests/finite_boundary.py: TypeError: Value after * must be an iterable, not NoneType
+06:11:33 KILLED custom_components/heatpump_optimizer/optimizer.py:1336 GUARD_OFF by tests/features_model.py (4s): the reference thermostat buys a buffer's loss above its room only: half a kelvin up costs 0.5 UA, below it nothing
+06:11:34 KILLED custom_components/heatpump_optimizer/optimizer.py:1303 GUARD_OFF by tests/features_model.py (26s): two-floor held state: steady where one circuit is capped or idle

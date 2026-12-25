@@ -124,6 +124,11 @@
     "old": "    return tuple(None if bound is None else bound.tobytes() for bound in (exo, requirement if serve else None))",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:_emitter_need GUARD_OFF 381263b4": {
+    "killed_by": "tests/features_model.py",
+    "old": "    if isinstance(target, tuple) or model.params.several_zones:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:_level_held_state.held_at BOOLOP 1b4f8e62": {
     "killed_by": "tests/guard_pins.py",
     "old": "        if valved and (h_need := need(h)) > 0.0:",
@@ -143,6 +148,11 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "    return level_kw + float(added_power_for_heat_per_cop_kw(model.params, level_kw, -refused_kw / cop, cop, beside_kw))",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_thermostat_demand GUARD_OFF a9c77436": {
+    "killed_by": "tests/features_model.py",
+    "old": "    if p.several_zones:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
   },
   "custom_components/heatpump_optimizer/optimizer.py:_walked_breach RETURN_DEL aac539e0": {
     "killed_by": "tests/typing_ruler.py",
