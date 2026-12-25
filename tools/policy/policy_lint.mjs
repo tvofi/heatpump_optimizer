@@ -1945,8 +1945,8 @@ function checkDuplicates(files) {
 
 // A squash merge's subject ends `(#N)`. `main` no longer produces one -- it
 // takes a pull request as a merge commit, subject `Merge pull request #N from
-// <branch>`, per docs/decisions/0010-merge-commits-on-main.md -- so this
-// pattern's zero over a live window means COULD NOT ENUMERATE, not no merges.
+// <branch>`, per docs/decisions/0010-merge-commits-on-main.md -- so
+// `resolvePrFromCommit` tries this pattern second, after the one below.
 // tools/release/stamp.py has a PR_RE for
 // the same job -- `\(#(\d+)\)`, unanchored -- and it is deliberately NOT reused
 // here. Measured over v6.3.18..origin/main, it collects two numbers from two of
@@ -2632,7 +2632,7 @@ function verdictClasses(text = read(WAVE_SCRIPT)) {
 
 // THE OTHER HALF OF THE SAME GRAMMAR (#1240, D13-03). `verdictClasses` reads
 // the verdict WORDS the reviewer prompt teaches (`merge`, `blocked`); the wave
-// script also teaches eleven BLOCK CLASSES -- VERDICT_CLASSES -- that say WHY
+// script also teaches the BLOCK CLASSES -- VERDICT_CLASSES -- that say WHY
 // a review blocked, and the histogram used to print only the two words as
 // "the verdict grammar" while keying every blocked verdict on the one word
 // `blocked`: 0 block-class rows over 30 blocked verdicts at the round-5
@@ -4694,9 +4694,9 @@ function assertAcceptance(derived) {
   let pins = 0
 
   // The enumeration guard's loud half, pinned on SHAPE because it produces no
-  // findings for any count above to see. The subject fallback is a SILENT zero
-  // on merge-commit subjects (#1043 review, residual 2), and this line is the
-  // only thing standing between that zero and a green that measured nothing --
+  // findings for any count above to see. The subject fallback confirms no number
+  // it reads (#1043 review, residual 2), and this line is the only thing
+  // standing between that count and a green that measured nothing --
   // so the pin asserts the three properties the discipline owes: the `skip`
   // lead, the `UNCHECKED this run, not confirmed` claim, and that the `why`
   // actually reached the line. Emptying enumSkipLine (the LOOP_CHECK_NAMES
@@ -8481,10 +8481,9 @@ function requireSince(since, mode) {
 //
 // `--record` reads the window's merges through `/commits/<sha>/pulls`. With no
 // token `ghGet` refuses before it calls `curl`, `mergedPRsFromWindow` falls
-// back to subject mode, and the fallback's end-anchored `(#N)` matches none of
-// this repository's merge subjects -- so the mode prints `RECORD: 0 merged pull
-// request(s)`, `TOTAL: 0 error(s)` and exits 0. That is the whole check
-// reporting a clean window it never looked at. `enumSkipLine` says UNCHECKED
+// back to subject mode, and the mode judges none of the numbers it lists: it
+// prints `RECORD: n/a` and exits 0. That is the whole check standing down over a
+// window it never looked at. `enumSkipLine` says UNCHECKED
 // out loud beside it, and a loud line is what a human reads; rc=0 is what the
 // job's `continue-on-error` step, the run summary's verdict and any `&&` after
 // it read, and all three read it as "no undispositioned merge".
