@@ -4536,6 +4536,60 @@ try:
 finally:
     _ep_dt.freeze(None)
 
+# A window edge inside an interval with second-level ends: the first and the last minute weigh by their overlap.
+from zoneinfo import ZoneInfo as _gf_ZI  # noqa: E402
+
+from heatpump_optimizer import grid_fee as _gf_mod  # noqa: E402
+
+
+def _gf_mean(rule, start, seconds):
+    """The mean fee over ``seconds`` from the UTC instant ``start``, read in Stockholm."""
+    at = [(start + timedelta(seconds=s)).astimezone(_gf_ZI("Europe/Stockholm")) for s in (0, seconds)]
+    return _gf_mod.GridFeeSchedule(mode=_gf_mod.MODE_RULES, fixed=0.2, rules=_gf_mod.parse_rules(rule)).interval_fee(*at)
+
+
+_gf_means = [
+    _gf_mean("12:15-13:00 = 1", datetime(2026, 1, 15, 11, 7, 23, tzinfo=timezone.utc), 900),  # 7 min 37 s before the edge
+    _gf_mean("12:15-13:00 = 1", datetime(2026, 1, 15, 11, 14, 30, tzinfo=timezone.utc), 40),  # 30 s before it, 10 s after
+    _gf_mean("12:15-13:00 = 1", datetime(2026, 1, 15, 11, 15, 5, tzinfo=timezone.utc), 20),  # inside one minute
+    _gf_mean("03:00-04:00 = 1", datetime(2026, 3, 29, 0, 59, 50, tzinfo=timezone.utc), 40),  # 01:59:50 to 03:00:30
+    _gf_mean("02:30-03:00 = 1", datetime(2026, 10, 25, 0, 59, 50, tzinfo=timezone.utc), 40),  # 02:59:50 to 02:00:30
+]
+R.check(
+    "an interval's fee weighs a rule by the seconds it covers, across both clock changes",
+    all(abs(got - 0.2 - want) < 1e-12 for got, want in zip(_gf_means, (443 / 900, 10 / 40, 1.0, 30 / 40, 10 / 40))),
+    repr(_gf_means),
+)
+
+# The scenario entity's rows are refused once, after the currency factor and in the feed's currency.
+from heatpump_optimizer import log_latch as _gf_latch  # noqa: E402
+
+
+class _GfOwner:
+    pass
+
+
+def _gf_scen_price(value, factor):
+    """(price, status, held conditions) of one EUR row at ``value`` under ``factor`` SEK per EUR."""
+    owner = _GfOwner()
+    cfg = _gf_EC.from_mapping({
+        "scenario_savings_enabled": True, "scenario_source": "template", "scenario_template": _in_const.SCENARIO_TEMPLATE_ENTITY,
+        "scenario_currency_factor": factor,
+    })
+    state = FakeState("1", unit="EUR/kWh")
+    state.attributes = {**state.attributes, "raw_today": [{"start": _FR_NOW.isoformat(), "value": value}]}
+    got = _gf_scen.resolve_live_price(cfg, "SEK", 1.0, state, 1.0, 0.0, _FR_NOW, owner=owner)
+    return (*got, sorted(_gf_latch._HELD_CONDITIONS.get(owner, {})))
+
+
+_gf_rows = (_gf_scen_price(0.5, 11.0), _gf_scen_price(500.0, 11.0), _gf_scen_price(1e300, 11.0))
+_gf_refused = (None, "entity_unavailable", ["implausible_scenario_price_rows"])
+R.check(
+    "a scenario row over the bound after the currency factor is refused under one latch; a plausible one is priced",
+    _gf_rows == ((5.5, "ok", []), _gf_refused, _gf_refused),
+    repr(_gf_rows),
+)
+
 # Direct ledger.py & scenario_savings.py contract: explicit None/NaN refuses; absent key defaults to 0.0.
 _gf_l_none = _gf_Ledger()
 _gf_s_none = _gf_l_none.observe_spot_and_settle_savings(_FR_NOW, 1.0, {"baseline_kw": 2.0, "grid_fee": None}, 1.0, 1.0)
