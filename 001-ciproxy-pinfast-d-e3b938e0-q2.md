@@ -13,11 +13,11 @@ HOW TO RUN (binding, overrides any 'wait with sleep' wording below): the session
 A result with any NOT RUN step is never PASS: end with VERDICT: NOT RUN and the list. Run every command your brief names, by its command; do not choose a subset.
 ENVIRONMENT (binding): a test script run outside tests/run.sh needs `PYTHONPATH=tests/hastub`, as CI sets it, and nothing more; tests/run.sh needs none. Without it homeassistant is missing; with custom_components in it features.py fails the check `_bootstrap drops the package directory`, a red of the box alone. For a red suite publish every line that starts with FAIL with the 3 lines after it, never only the count. homeassistant is never installed. Set it in your script for every command; a step that failed with ModuleNotFoundError homeassistant is re-run, never reported as not run or red.
 
-# ciproxy-pinfast-d-a1980d59-q3: batch D's last pass, part 3 of 5 (critical path)
+# ciproxy-pinfast-d-e3b938e0-q2: batch D's last pass, part 2 of 5 (critical path)
 
 tvofi/heatpump_optimizer. Read-only: no pull request, no branch push except your result ref. The script exists and is binding; write none of your own and do not change it. It does the checkout, repairs the box, checks itself, measures, publishes its record after every site and from a trap, and writes the one VERDICT line.
-1. `mkdir -p $HOME/pf && git fetch -q origin refs/heads/dispatch/q12-claim && for f in pinfast.py selftest.py d-a1980d59-box.json d-a1980d59-boxfirst.json; do git show FETCH_HEAD:$f > $HOME/pf/$f; done`. Put nothing else in that folder.
-2. Start it once, from the repository, with exactly this line. It returns at once; the script runs on by itself: `cd <the repository> && unset PYTHONPATH && setsid nohup bash -c "python3 $HOME/pf/pinfast.py run --ref ciproxy/pinfast-d-a1980d59-q3 --head a1980d59937d57f029670bf307b7acacce7f5016 --from refs/heads/handoff-wip/r12-batch-d-checks --only $HOME/pf/d-a1980d59-box.json --shard 3/5 --first $HOME/pf/d-a1980d59-boxfirst.json --without tests/entities.py --topic ciproxy-pinfast-d-a1980d59-q3 --prove; touch $HOME/done-pinfast" > $HOME/pinfast.log 2>&1 < /dev/null &`
+1. `mkdir -p $HOME/pf && git fetch -q origin refs/heads/dispatch/q12-claim && for f in pinfast.py selftest.py d-e3b938e0-box.json d-e3b938e0-boxfirst.json; do git show FETCH_HEAD:$f > $HOME/pf/$f; done`. Put nothing else in that folder.
+2. Start it once, from the repository, with exactly this line. It returns at once; the script runs on by itself: `cd <the repository> && unset PYTHONPATH && setsid nohup bash -c "python3 $HOME/pf/pinfast.py run --ref ciproxy/pinfast-d-e3b938e0-q2 --head e3b938e01499be09e4bebc33bf644d9935a432bc --from refs/heads/handoff-wip/r12-batch-d-checks --only $HOME/pf/d-e3b938e0-box.json --shard 2/5 --first $HOME/pf/d-e3b938e0-boxfirst.json --without tests/entities.py --topic ciproxy-pinfast-d-e3b938e0-q2 --prove; touch $HOME/done-pinfast" > $HOME/pinfast.log 2>&1 < /dev/null &`
    Do NOT start it with your tool's own background option: that ends a command after 30 minutes, and two earlier boxes lost their runs so.
    `--topic` is your seat topic, the one your comms refs carry; the script obeys a STOP by itself.
 3. Wait as CLAIM.md says (wait_for.sh on $HOME/done-pinfast, in the foreground, again and again until it is there). `pgrep -f pinfast.py` shows whether it still runs. NEVER end your turn while the script runs: the box is then taken away and what runs is lost. Your heartbeat stays as the comms text says; the script publishes a sign of life at least every 4 minutes. If the box restarts, start the same command again: it goes on where it ended.
@@ -32,4 +32,4 @@ A review's evidence: exactly one file, ev/HEAD.txt, holding the full head SHA it
 
 End of the job: after your return ref is pushed, cancel all monitors and background commands and end the session.
 
-Comms topic `ciproxy-pinfast-d-a1980d59-q3`
+Comms topic `ciproxy-pinfast-d-e3b938e0-q2`
