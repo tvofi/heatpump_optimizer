@@ -13520,7 +13520,7 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
@@ -13626,7 +13626,7 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
@@ -13907,11 +13907,11 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "handoff",
     "branch": "handoff/r12-simplify-p15",
     "commit": "98ce470e4953d1451e6f63e8ee6fc4c5090339bc",
     "last_step": null,
-    "next_step": null,
+    "next_step": "review claimed; in the simplification batch",
     "pr": null,
     "note": "started on the owner's order of 2026-12-25"
    }
@@ -13968,7 +13968,7 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
@@ -14093,7 +14093,7 @@
    "wave": 12,
    "resume": {
     "stage": "not-started",
-    "branch": null,
+    "branch": "handoff/r12-combi-layered-p0-text",
     "commit": null,
     "last_step": null,
     "next_step": "dispatch fixer.md",
