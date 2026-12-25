@@ -2,3 +2,4 @@
 1798240374 HB alive
 1798240433 CKPT Question: 'names carried by the registration' needs one keyword on each register_* call in pump_arbiter, heat_curve, number_restore, circulation and the guarded() call in coordinator; the brief lists off_restore.py alone. Default without an answer: those files stay untouched and the names row is reported as not done snapshot e4dbc291306d
 1798240786 HB alive
+1798241393 HB alive
