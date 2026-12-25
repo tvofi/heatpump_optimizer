@@ -51,3 +51,6 @@
 02:03:04 KILLED custom_components/heatpump_optimizer/fabric_learning.py:404 CLAMP_DROP by tests/features_model.py (144s): ... gains fitted below zero pull the hours toward zero and no lower, the unseen ones with the level
 02:03:08 KILLED custom_components/heatpump_optimizer/flow_lift.py:269 GUARD_OFF by tests/features_model.py (27s): CouplingShare.advance_wood: a rate within COUPLING_ANCHOR_MAX_H, None on the first reading, past the horizon, or on a missing reading; the horizon itself is ins
 02:03:12 KILLED custom_components/heatpump_optimizer/fabric_learning.py:414 CLAMP_DROP by tests/features_model.py (133s): an armed fit is seeded with the learned free heat and heat loss after a restart, in either load order (#4456)
+02:04:38 unchanged tests/features_model.py: rc=0 failed=0 146s
+02:04:38 KILLED custom_components/heatpump_optimizer/accuracy.py:807 CMP_BOUND by tests/features_model.py (147s): ... the accuracy pairing takes up to the longer of 2 h and 1.25 intervals, and no re-run minutes later
+02:04:38 KILLED custom_components/heatpump_optimizer/accuracy.py:807 CMP_BOUND by tests/features_model.py (147s): ... the accuracy pairing takes up to the longer of 2 h and 1.25 intervals, and no re-run minutes later
