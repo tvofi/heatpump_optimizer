@@ -8,7 +8,7 @@ scope: each script run whole, one at a time, PYTHONPATH=tests/hastub, homeassist
 ## Planned commands: rc at head, rc at base, seconds
 - tests/config_flow_steps.py: head rc=0, base rc=-, 39s
 - tests/entities.py: head rc=1, base rc=1, 3067s
-- tests/features.py: NOT RUN
+- tests/features.py: head rc=0, base rc=-, 1082s
 - tests/features_surface.py: NOT RUN
 - tests/features_inputs.py: NOT RUN
 - tests/guard_pins.py: NOT RUN
