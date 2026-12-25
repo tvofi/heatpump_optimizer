@@ -49,3 +49,4 @@
 1798225988 HB waits for done-probe
 1798226204 HB alive
 1798226657 HB waits for done-ent
+1798226808 CKPT main merged (budget file conflict); scoped suite reruns on the merged tree before the body goes out snapshot 1e530d8933af
