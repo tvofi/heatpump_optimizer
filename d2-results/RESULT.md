@@ -8,7 +8,7 @@ features_dhw rc=1 seconds=400
 features_model rc=1 seconds=35
 features_plan rc=1 seconds=721
 features_actuation rc=0 seconds=91
-features_surface NOT RUN
+features_surface rc=1 seconds=87
 features_inputs NOT RUN
 block_duty NOT RUN
 manual_plan NOT RUN
@@ -63,3 +63,12 @@ features_actuation: 591:Traceback (most recent call last):
 features_actuation: 592-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/heat_curve.py", line 300, in publish_ecl110_topics
 features_actuation: 593-    await hass.services.async_call(
 features_actuation: 594-    ...<9 lines>...
+features_surface: 26:Traceback (most recent call last):
+features_surface: 27-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+features_surface: 28-    await save()
+features_surface: 29-  File "/home/user/heatpump_optimizer/tests/features_surface.py", line 504, in async_save
+features_surface: --
+features_surface: 1360:Traceback (most recent call last):
+features_surface: 1361-  File "/home/user/heatpump_optimizer/tests/features_surface.py", line 8793, in <module>
+features_surface: 1362-    _nz_b = _nz_m.simulate_trajectory_batch(_nz_start, _nz_pw, _nz_w)
+features_surface: 1363-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/thermal_model.py", line 4020, in simulate_trajectory_batch
