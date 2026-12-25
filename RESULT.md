@@ -11,5 +11,6 @@ tests/debug_collect.py|0|3
 tests/finite_boundary.py|0|203
 tests/class_ratchet.py|0|107
 tests/layout.py|0|17
+tests/deployment_shape.py|0|5
 
 
