@@ -29,3 +29,4 @@
 1798231996 INBOX acked through 1
 1798232000 HALT ciproxy/d1-replay-q2 stays as the box published it, 3386f2bf44d7
 1798232000 DONE STOPPED: no longer needed: the question is settled by counts (probe/diag-r12-d1-speed). End now.
+1798232068 DONE STOPPED by orchestrator: D1 replay pair incomplete, no figures measured; RESULT.md as published
