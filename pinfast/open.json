@@ -96,7 +96,8 @@
    "passed": [],
    "crash": {
     "tests/features_surface.py": "KeyError: b'\\x80\\x05\\x95\\xaf\\x03\\x00\\x00\\x00\\x00\\x00\\x00(\\x8c\\x16numpy._core.multiarray\\x94\\x8c\\x06scalar\\x94\\x93\\x94\\x8c\\x05numpy\\x94\\x8c\\x05dtype\\x94\\x93\\x94\\x8c\\x02f8\\x94\\x89\\x88\\x87\\x94R\\x94(K\\x03",
-    "tests/features_model.py": "KeyError: b'\\x80\\x05\\x95\\xaf\\x03\\x00\\x00\\x00\\x00\\x00\\x00(\\x8c\\x16numpy._core.multiarray\\x94\\x8c\\x06scalar\\x94\\x93\\x94\\x8c\\x05numpy\\x94\\x8c\\x05dtype\\x94\\x93\\x94\\x8c\\x02f8\\x94\\x89\\x88\\x87\\x94R\\x94(K\\x03"
+    "tests/features_model.py": "KeyError: b'\\x80\\x05\\x95\\xaf\\x03\\x00\\x00\\x00\\x00\\x00\\x00(\\x8c\\x16numpy._core.multiarray\\x94\\x8c\\x06scalar\\x94\\x93\\x94\\x8c\\x05numpy\\x94\\x8c\\x05dtype\\x94\\x93\\x94\\x8c\\x02f8\\x94\\x89\\x88\\x87\\x94R\\x94(K\\x03",
+    "tests/features_plan.py": "KeyError: b\"\\x80\\x05\\x95\\xaf\\x03\\x00\\x00\\x00\\x00\\x00\\x00(\\x8c\\x16numpy._core.multiarray\\x94\\x8c\\x06scalar\\x94\\x93\\x94\\x8c\\x05numpy\\x94\\x8c\\x05dtype\\x94\\x93\\x94\\x8c\\x02f8\\x94\\x89\\x88\\x87\\x94R\\x94(K\\x03"
    },
    "timed_out": [],
    "cannot_judge": [
@@ -124,7 +125,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_plan.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -136,56 +136,6 @@
     "tests/structure.py",
     "tests/typing_ruler.py",
     "tests/validate.py",
-    "tests/wood_advisor.py"
-   ]
-  },
-  {
-   "site": "custom_components/heatpump_optimizer/duty_legs.py:85 CMP_BOUND",
-   "anchor": "custom_components/heatpump_optimizer/duty_legs.py:short_of CMP_BOUND c42a04c4",
-   "new": "return minutes <= bound - LEG_TOLERANCE_MINUTES",
-   "passed": [
-    "tests/block_duty.py",
-    "tests/edge.py",
-    "tests/features_actuation.py",
-    "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
-    "tests/features_surface.py",
-    "tests/guard_pins.py",
-    "tests/manual_plan.py",
-    "tests/plan_view.py",
-    "tests/validate.py"
-   ],
-   "crash": {},
-   "timed_out": [],
-   "cannot_judge": [
-    "tests/entities.py"
-   ],
-   "why": "",
-   "table_says": "undecided",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/backtest.py",
-    "tests/boost_drift_replay.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
-    "tests/cycle_lane.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_plan.py",
-    "tests/finite_boundary.py",
-    "tests/harness_headers.py",
-    "tests/optimality.py",
-    "tests/solar_alignment.py",
-    "tests/stress.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/wood_advisor.py"
    ]
   },
@@ -648,6 +598,7 @@
    "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.dhw_inlet_reference GUARD_OFF bf1830e9",
    "new": "if False:",
    "passed": [
+    "tests/backtest.py",
     "tests/block_duty.py",
     "tests/config_flow_steps.py",
     "tests/debug_collect.py",
@@ -675,7 +626,6 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
-    "tests/backtest.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
