@@ -15,7 +15,7 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/debug_collect.py rc=0 (1 s,
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/deployment_shape.py rc=0 (2 s, logs/007.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/validate.py rc=0 (23 s, logs/008.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/optimality.py rc=1 (196 s, logs/009.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/stress.py: NOT RUN to its end yet: running for 6 min, last line: empty-probe baseline (same imports, no scenario): 123.9 MiB of RSS, subtracted from every probe below
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/stress.py: NOT RUN
 
     FAIL every humidity-aware call in optimizer.py, dhw_planner.py, thermal_model.py and coordinator.py passes a humidity, and every function taking one reads it (the seam rule, #1520)  [open seams: [('dhw_planner.py', '_ready_when_full', 'marginal_cop', 974)]]
     ok   and every allow-list entry still names a live call (none is stale)
@@ -466,8 +466,9 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/stress.py: NOT RUN to its e
     | 
     | 3 of 116 OPTIMALITY CHECKS FAILED
 NOTE the plan names no closures, no coverage, no mutation: ask another record or GitHub for these
+The script was ended from outside; what is marked NOT RUN did not run.
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features.py rc=1: FAIL every humidity-aware call in optimizer.py, dhw_planner.py, thermal_model.py and coordinator.py passes a humidity, and every function taking one reads it (the seam rule, #1520)  [open seams: [('dhw_planner.py', '_ready_when_f
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_model.py rc=1: FAIL every planner conversion, run-up, top-up, clamp, walk and committed charge is priced at both legs' level  [not reached ['_dhw_legionella_ceilings']; at another level {}]
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/entities.py rc=-9: FAIL a3:roster  [1 registered, 84 in the committed collect() roster; missing=['binary_sensor.heat_pump_optimizer_away_mode', 'binary_sensor.heat_pump_optimizer_external_heat_source', 'binary_sensor.heat_pump_optimizer_input_prob
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/optimality.py rc=1: FAIL one|summer_negative|shoulder: no unclaimed gap above the bar (re-polish + ladder)  [re-polish 0.0057%, ladder 10.5539%, bar 0.1000%]
-VERDICT: INCOMPLETE
+VERDICT: FAIL
