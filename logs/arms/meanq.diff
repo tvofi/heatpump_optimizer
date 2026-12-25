@@ -1,0 +1,16 @@
+diff -ru -x __pycache__ a/custom_components/heatpump_optimizer/cycle_draw.py b/custom_components/heatpump_optimizer/cycle_draw.py
+--- a/custom_components/heatpump_optimizer/cycle_draw.py	2026-12-25 13:53:40.506696636 +0000
++++ b/custom_components/heatpump_optimizer/cycle_draw.py	2026-12-25 14:04:21.821641413 +0000
+@@ -80,9 +80,9 @@
+ 
+ 
+ def mean_kw(coord: Any, reading_kw: float | None) -> float | None:
+-    """The mean draw of the cycle that closed on ``reading_kw``; a reading no cycle closed on is its own."""
+-    closing_kw, mean = draw_of(coord).closed
+-    return mean if closing_kw == reading_kw else reading_kw
++    """The mean draw of the cycle that closed on ``reading_kw``; before one, the reading."""
++    mean = draw_of(coord).closed[1]
++    return reading_kw if mean is None else mean
+ 
+ 
+ def attach(coord: Any, hass: Any, config: EntryConfig) -> None:

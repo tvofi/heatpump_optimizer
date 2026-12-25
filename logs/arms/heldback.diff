@@ -1,0 +1,33 @@
+diff -ru -x __pycache__ a/custom_components/heatpump_optimizer/zone_learning.py b/custom_components/heatpump_optimizer/zone_learning.py
+--- a/custom_components/heatpump_optimizer/zone_learning.py	2026-12-25 13:53:40.542696638 +0000
++++ b/custom_components/heatpump_optimizer/zone_learning.py	2026-12-25 14:05:02.054516521 +0000
+@@ -255,26 +255,10 @@
+ ) -> dict[str, str]:
+     """The groups after the first whose ratio may not learn, each with why: ``code:group``, the group that holds it back.
+ 
+-    ``calls`` and ``read`` are ``GroupWatch.over``'s, ``report`` the cached
+-    :func:`group_identifiability_report`. A group beside an unread one would book
+-    that one's error as its own loss. A group with an emitter learns at ``separable`` alone.
++    ``read`` is ``GroupWatch.over``'s.
+     """
+-    groups = params.zone_groups
+-    unknown = next((g.group_id for g, c in zip(groups, calls) if c is None), None)
+-    joined = zone_arrays(groups).conductance > 0.0
+-    verdicts = {} if report is None else report["groups"]
+-    held = {}
+-    for i, group in enumerate(groups[1:], 1):
+-        own = group.group_id
+-        unread = next((groups[j].group_id for j in np.flatnonzero(joined[i]).tolist() if not read[j]), None)
+-        verdict = verdicts.get(own, {})
+-        code = verdict.get("verdict", "short_history") if group.emitter_share else "separable"
+-        why = ("no_sensor", own) if not group.sensor_entity else ("unread", own) if not read[i] else (
+-            "neighbour_unread", unread) if unread is not None else ("calling_unknown", unknown) if unknown is not None else (
+-            code, verdict.get("collinear_with") or own)
+-        if why[0] != "separable":
+-            held[own] = ":".join(why)
+-    return held
++    return {g.group_id: f"{'unread' if g.sensor_entity else 'no_sensor'}:{g.group_id}"
++            for i, g in enumerate(params.zone_groups[1:], 1) if not (g.sensor_entity and read[i])}
+ 
+ 
+ def _mean_of(columns: Sequence[np.ndarray]) -> np.ndarray:

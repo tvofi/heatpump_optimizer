@@ -1,0 +1,28 @@
+diff -ru -x __pycache__ a/custom_components/heatpump_optimizer/duty_switch.py b/custom_components/heatpump_optimizer/duty_switch.py
+--- a/custom_components/heatpump_optimizer/duty_switch.py	2026-12-25 13:53:40.506696636 +0000
++++ b/custom_components/heatpump_optimizer/duty_switch.py	2026-12-25 14:04:14.182349587 +0000
+@@ -59,7 +59,6 @@
+ from .const import CONF_BUFFER_TANK_TEMP_ENTITY, CONF_DHW_TEMP_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, DOMAIN
+ from .inputs import read_dhw_running, reads_back, source_polls
+ from .drift import stored_instant, utc_elapsed_seconds
+-from .plan_step import PLAN_STEP_MINUTES
+ from .store import QuarantiningStore, load_mapping, save_held
+ from .thermal_model import planned_draw_runs
+ 
+@@ -872,14 +871,13 @@
+     """Whether the planned hot-water run covering ``step`` is one the pump serves (``dhw_start.charge_open``).
+ 
+     Judged at each step's first read, latched for the step, on :func:`note_charge`'s reading. An
+-    open run carries to the next step only: after a gap with no pass the run is judged afresh.
++    open run carries to the next step judged.
+     """
+     if not dhw_kw > 0.0:
+         rec.dhw_run = None
+         return True
+     if rec.dhw_run is None or rec.dhw_run[0] != step:
+-        was, was_open = rec.dhw_run or (step, False)
+-        was_open = was_open and 0.0 <= utc_elapsed_seconds(step, was) <= PLAN_STEP_MINUTES * 60.0
++        was_open = rec.dhw_run is not None and rec.dhw_run[1]
+         rec.dhw_run = step, dhw_start.charge_open(was_open, tank_c, below_c, rec.charge is True)
+     return rec.dhw_run[1]
+ 

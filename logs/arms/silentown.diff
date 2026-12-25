@@ -1,0 +1,14 @@
+diff -ru -x __pycache__ a/custom_components/heatpump_optimizer/arbiter_record.py b/custom_components/heatpump_optimizer/arbiter_record.py
+--- a/custom_components/heatpump_optimizer/arbiter_record.py	2026-12-25 13:53:40.500103556 +0000
++++ b/custom_components/heatpump_optimizer/arbiter_record.py	2026-12-25 14:05:05.415225511 +0000
+@@ -147,9 +147,8 @@
+ 
+     def keep_own(self, slot: str, reading: Any) -> None:
+         """Before the first write to one of :data:`OWN_VALUE_SLOTS`: keep what it reads, for the release to return
+-        (D16-s3-01, D16-s3-05). An unread silent switch is kept as not silent, an unread register not at all."""
++        (D16-s3-01, D16-s3-05). An unread one is not kept."""
+         if slot in OWN_VALUE_SLOTS and slot not in self.written and slot not in self.night_before:
+-            reading = False if reading is None and slot == "silent" else reading
+             if reading is not None:
+                 self.night_before[slot] = reading
+ 

@@ -1,0 +1,15 @@
+diff -ru -x __pycache__ a/custom_components/heatpump_optimizer/off_restore.py b/custom_components/heatpump_optimizer/off_restore.py
+--- a/custom_components/heatpump_optimizer/off_restore.py	2026-12-25 13:53:40.514696637 +0000
++++ b/custom_components/heatpump_optimizer/off_restore.py	2026-12-25 14:04:41.511219947 +0000
+@@ -738,8 +738,9 @@
+     """
+     held = await _armed_record(hass, entry)
+     held.closing = True
+-    if reason == "remove":  # no listener since the unload, or in this process at all
+-        await _disarm_unwatched(hass, entry, config)
++    if reason == "stop":
++        return
++    await _disarm_unwatched(hass, entry, config)  # no listener since the unload, or in this process at all
+     if not any(_STOP_RESTORES.get(key) for key in held.armed.keys() | held.writing.keys()):
+         return
+     now = asyncio.get_running_loop().time()

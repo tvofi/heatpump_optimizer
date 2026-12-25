@@ -1,0 +1,27 @@
+diff -ru -x __pycache__ a/custom_components/heatpump_optimizer/zone_learning.py b/custom_components/heatpump_optimizer/zone_learning.py
+--- a/custom_components/heatpump_optimizer/zone_learning.py	2026-12-25 13:53:40.542696638 +0000
++++ b/custom_components/heatpump_optimizer/zone_learning.py	2026-12-25 14:04:44.895558214 +0000
+@@ -285,10 +285,6 @@
+     return mean
+ 
+ 
+-#: Two groups whose calling moves together this closely are named in the report.
+-_PAIR_R = 0.7
+-
+-
+ def _group_row(
+     history: room_history.History, group: ZoneGroupSpec, columns: Sequence[Mapping[str, Sequence[Any]]],
+     calls: Mapping[str, np.ndarray], r: np.ndarray,
+@@ -321,10 +317,8 @@
+         return rooms
+     mapped = {g.group_id: [history.rooms[room] for room in g.rooms if room in history.rooms] for g in groups}
+     calls = {name: _mean_of([room_history.call_fractions(c["call"]) for c in columns]) for name, columns in mapped.items() if columns}
+-    r, names = room_history.correlations(calls), list(calls)
+-    close = [(-float(r[i, j]), names[i], names[j]) for i, j in zip(*np.triu_indices(len(names), 1)) if r[i, j] >= _PAIR_R]
+-    return {**rooms, "groups": {g.group_id: _group_row(history, g, mapped[g.group_id], calls, r) for g in groups},
+-            "collinear_pairs": [{"a": a, "b": b, "r": round(-minus, 3)} for minus, a, b in sorted(close)[:32]]}
++    r = room_history.correlations(calls)
++    return {**rooms, "groups": {g.group_id: _group_row(history, g, mapped[g.group_id], calls, r) for g in groups}}
+ 
+ 
+ def stored_splits(stored: Mapping[str, Any], groups: Sequence[ZoneGroupSpec]) -> dict[str, Split]:

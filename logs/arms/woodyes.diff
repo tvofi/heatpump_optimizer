@@ -1,0 +1,22 @@
+diff -ru -x __pycache__ a/custom_components/heatpump_optimizer/quick_setup.py b/custom_components/heatpump_optimizer/quick_setup.py
+--- a/custom_components/heatpump_optimizer/quick_setup.py	2026-12-25 13:53:40.518696637 +0000
++++ b/custom_components/heatpump_optimizer/quick_setup.py	2026-12-25 14:05:19.385165087 +0000
+@@ -194,7 +194,7 @@
+     changed one is stored either way: "no" to a wood tank clears its volume
+     and its probes, because each of them reads back as "yes"
+     (:func:`stored_answers`). A probe the page showed and ``answers`` leaves
+-    out is cleared; a "yes" left with no probe and no volume records the volume.
++    out is cleared.
+     """
+     said = suggested_answers(current)
+     answer = {field: bool(answers.get(field, SHIPPED_ANSWERS[field])) for field in FIELD_QUESTIONS}
+@@ -215,8 +215,7 @@
+     if said and not tank:
+         return {key: None for key in (CONF_WOOD_TANK_VOLUME, *WOOD_PROBES) if current.get(key) is not None}
+     written = {key: None for key in WOOD_PROBES if current.get(key) is not None and not answers.get(key)}
+-    recorded = current.get(CONF_WOOD_TANK_VOLUME) is not None or any(answers.get(key) for key in WOOD_PROBES)
+-    if tank and not (said and recorded):
++    if tank and not said:
+         return {**written, CONF_WOOD_TANK_VOLUME: DEFAULT_WOOD_TANK_VOLUME}
+     return written
+ 

@@ -1,0 +1,36 @@
+diff -ru -x __pycache__ a/custom_components/heatpump_optimizer/fuse_advisor.py b/custom_components/heatpump_optimizer/fuse_advisor.py
+--- a/custom_components/heatpump_optimizer/fuse_advisor.py	2026-12-25 13:53:40.510696637 +0000
++++ b/custom_components/heatpump_optimizer/fuse_advisor.py	2026-12-25 14:05:39.650371377 +0000
+@@ -4,7 +4,7 @@
+ import logging
+ from collections.abc import Awaitable, Callable, Mapping
+ from dataclasses import dataclass, field
+-from datetime import datetime, timedelta
++from datetime import datetime
+ from typing import Any
+ 
+ from .drift import utc_elapsed_seconds
+@@ -13,7 +13,6 @@
+ 
+ _LOGGER = logging.getLogger(__name__)
+ 
+-RETRY = timedelta(days=6)
+ EVERY_S = 7 * 24 * 3600.0
+ 
+ 
+@@ -53,13 +52,12 @@
+             return
+         cap_kw = max(0.0, ask.candidate_kw - ask.baseline_kw())
+         answer = await ask.simulate(cap_kw)
++        self.at = ask.now
+         if "error" in answer or (answer.get("overrides") or {}).get("power_cap_kw") != cap_kw:
+-            # A failed what-if retries tomorrow and keeps the last verdict (#1753).
+-            self.at = ask.now - RETRY
++            # A failed what-if keeps the last verdict (#1753).
+             if "candidate_kw" not in self.verdict:
+                 self.verdict = {"month": month, "candidate_fuse_a": int(ask.smaller), "error": answer.get("error", "rate_limited")}
+             return
+-        self.at = ask.now
+         breach = float(answer.get("power_cap_breach_c") or 0.0)
+         base_cold, sim_cold = answer.get("baseline_min_room_temperature"), answer.get("min_room_temperature")
+         if breach > 0.0 and base_cold is not None and sim_cold is not None:

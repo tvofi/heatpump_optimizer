@@ -1,0 +1,67 @@
+diff -ru -x __pycache__ a/custom_components/heatpump_optimizer/zone_learning.py b/custom_components/heatpump_optimizer/zone_learning.py
+--- a/custom_components/heatpump_optimizer/zone_learning.py	2026-12-25 13:53:40.542696638 +0000
++++ b/custom_components/heatpump_optimizer/zone_learning.py	2026-12-25 14:04:54.962378239 +0000
+@@ -6,10 +6,7 @@
+ fits one ratio on its configured loss. The conductance between zones is
+ declared and never fitted.
+ 
+-A replay on fixed heat shares books the heat of a closed group to an open one.
+-So with zone groups each group's share is weighed by the part of the interval
+-its rooms called (``replay_params``), in every replay. Where any group's calling
+-is unknown the shares stay as configured, and only the level learns.
++Every replay splits the heat as configured.
+ 
+ ``GroupWatch`` holds what the cycles saw of the groups. The rest is values in,
+ values out: the coordinator asks the freeze question, replays the interval,
+@@ -21,7 +18,7 @@
+ from collections import deque
+ from collections.abc import Iterator, Mapping, Sequence
+ from dataclasses import replace
+-from datetime import UTC, datetime, timedelta
++from datetime import datetime
+ from typing import Any, NamedTuple
+ from weakref import WeakKeyDictionary
+ 
+@@ -31,7 +28,7 @@
+     CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, DEFAULT_LOWER_FLOOR_LOSS_RATIO, HEAT_LOSS_LEARNERS, LOWER_FLOOR_LOSS_RATIO_MAX,
+     LOWER_FLOOR_LOSS_RATIO_MIN, finite_float,
+ )
+-from . import mixing_valve, room_history
++from . import room_history
+ from .fabric_learning import (
+     HOUSE_LOSS_ALPHA, HOUSE_LOSS_MIN_DELTA, LEARNER_TRUST_REGION, loss_residual_rejected, reanchor_zones, sensor_changed, swapped_learners,
+ )
+@@ -194,31 +191,9 @@
+     return tuple(share(group) for group in groups)
+ 
+ 
+-def replay_params(params: ThermalParameters, calls: Sequence[float | None]) -> ThermalParameters:
+-    """``params`` with each group's heat weighed by its calling, for a replay; as they are where one is unknown.
+-
+-    Behind a valve a closed circuit draws nothing, so the open ones'
+-    conductance is the open part of the design's. With no group calling, the heat splits as configured.
+-    """
+-    known = [c for c in calls if c is not None]
+-    shares = [g.emitter_share * c for g, c in zip(params.zone_groups, known)]
+-    if len(known) != len(params.zone_groups) or not sum(shares) > 0.0:
+-        return params
+-    open_part = sum(shares) / sum(g.emitter_share for g in params.zone_groups)
+-    return replace(
+-        params, zone_groups=tuple(replace(g, emitter_share=kw) for g, kw in zip(params.zone_groups, shares)),
+-        emitter_design_delta_t=params.emitter_design_delta_t / (
+-            open_part if mixing_valve.is_throttling(params.mixing_valve_mode) else 1.0))
+-
+-
+ def replay_model(owner: Any, live: ThermalModel, interval: Any) -> ThermalModel:
+-    """``live``'s copy for a replay of ``owner``'s ``interval``: with zone groups, its heat split by who called."""
+-    model = copy.deepcopy(live)
+-    if model.params.nzone_active:
+-        opened = interval.start.astimezone(UTC)
+-        calls, _read = watch_of(owner, model.params).over(opened, opened + timedelta(hours=interval.dt_h))
+-        model.params = replay_params(model.params, calls)
+-    return model
++    """``live``'s copy for a replay of ``owner``'s ``interval``."""
++    return copy.deepcopy(live)
+ 
+ 
+ def carried(params: ThermalParameters, state: ThermalState, end: ThermalState | None, read: Sequence[bool]) -> ThermalState:

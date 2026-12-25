@@ -1,0 +1,20 @@
+diff -ru -x __pycache__ a/custom_components/heatpump_optimizer/config_flow.py b/custom_components/heatpump_optimizer/config_flow.py
+--- a/custom_components/heatpump_optimizer/config_flow.py	2026-12-25 13:53:40.502696636 +0000
++++ b/custom_components/heatpump_optimizer/config_flow.py	2026-12-25 14:05:15.954423074 +0000
+@@ -2810,15 +2810,12 @@
+     ) -> ConfigFlowResult:
+         """One price source's page: its ``own`` field, required (#4424).
+ 
+-        On Reconfigure an entry still holding the ``other`` source's value
+-        shows it too: left alone it is kept, cleared it is removed. A refused
++        A refused
+         page shows the submit as typed, so a cleared field stays blank.
+         """
+         if user_input is not None and error is None:
+             return cast("ConfigFlowResult", await scenario_offer.after_user_step(self, {**self._first_screen, **user_input}))
+         fields: dict[Any, Any] = {vol.Required(own): _prefill_row(own).widget}
+-        if self._reconfigured.get(other):
+-            fields[vol.Optional(other)] = _prefill_row(other).widget
+         return self.async_show_form(
+             step_id=step_id,
+             errors={own: error} if error else {},

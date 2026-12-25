@@ -1,0 +1,12 @@
+diff -ru -x __pycache__ a/custom_components/heatpump_optimizer/arbiter_record.py b/custom_components/heatpump_optimizer/arbiter_record.py
+--- a/custom_components/heatpump_optimizer/arbiter_record.py	2026-12-25 13:53:40.500103556 +0000
++++ b/custom_components/heatpump_optimizer/arbiter_record.py	2026-12-25 14:05:08.912152110 +0000
+@@ -263,8 +263,6 @@
+             held.written[slot] = (value, at)
+     held.dropped = _restored_slots(raw.get("dropped"), (*SLOTS, *NIGHT_KEYS))
+     held.night_before = _restored_slots(raw.get("night_before"), OWN_VALUE_SLOTS)
+-    if "silent" in held.written:  # an earlier release wrote it and kept no own value: returned not silent
+-        held.night_before.setdefault("silent", False)
+     log = raw.get("log")
+     rows = (duty_ledger.restored_row(r, f"log/{i}", store.bounded, dt_util.DEFAULT_TIME_ZONE)
+             for i, r in enumerate(log if isinstance(log, list) else ()))

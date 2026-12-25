@@ -1,0 +1,38 @@
+diff -ru -x __pycache__ a/custom_components/heatpump_optimizer/off_restore.py b/custom_components/heatpump_optimizer/off_restore.py
+--- a/custom_components/heatpump_optimizer/off_restore.py	2026-12-25 13:53:40.514696637 +0000
++++ b/custom_components/heatpump_optimizer/off_restore.py	2026-12-25 14:04:31.768023415 +0000
+@@ -620,17 +620,6 @@
+     return {key: restorer for key, restorer in made.items() if restorer is not None and restorer.switch}
+ 
+ 
+-async def _disarm_unwatched(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any) -> None:
+-    """End the holds a person's off ended while no :func:`_watch_hold` ran, as far as the state still tells.
+-
+-    The state's context is its off's while no later write followed the change.
+-    """
+-    for key, restorer in _stop_switches(config).items():
+-        state: Any = hass.states.get(restorer.entity_id)
+-        if _reads_off(hass, restorer) and _named(state) and state.last_changed == state.last_updated:
+-            await async_disarm(hass, entry, key)
+-
+-
+ async def _restore_key(
+     hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, held: _Held, key: str, reason: str,
+     let_go: Any = None,
+@@ -712,7 +701,6 @@
+     keys, _grace = await _end_grace(hass, entry)
+     held = await _armed_record(hass, entry)
+     held.closing, held.let_go_by = False, None
+-    await _disarm_unwatched(hass, entry, config)
+     for key in (k for k in held.armed if _STOP_RESTORES.get(k)):
+         _LOGGER.warning("The last run ended without switching %s back on; the first plan decides on it now",
+                         _PLAIN_NAMES.get(key, key))
+@@ -738,8 +726,6 @@
+     """
+     held = await _armed_record(hass, entry)
+     held.closing = True
+-    if reason == "remove":  # no listener since the unload, or in this process at all
+-        await _disarm_unwatched(hass, entry, config)
+     if not any(_STOP_RESTORES.get(key) for key in held.armed.keys() | held.writing.keys()):
+         return
+     now = asyncio.get_running_loop().time()

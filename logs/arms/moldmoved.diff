@@ -1,0 +1,71 @@
+diff -ru -x __pycache__ a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+--- a/custom_components/heatpump_optimizer/coordinator.py	2026-12-25 13:53:40.506696636 +0000
++++ b/custom_components/heatpump_optimizer/coordinator.py	2026-12-25 14:05:31.259685504 +0000
+@@ -9772,7 +9772,7 @@
+                 config, params, state = base.config, base.params, base.inputs.state
+             # One snap for slot stamps, live inputs, and the shadow solve (#463, #4479).
+             solve_at = plan_step_start(now)
+-            snap = _capture_whatif(self, horizon, base)
++            snap = _capture_whatif(self, horizon)
+ 
+             def _scratch(asked: Mapping[str, Any], held_start: bool = False) -> tuple[HeatPumpOptimizer, SolveInputs, float]:
+                 return self._whatif_solve(asked, config, params, state, horizon, solve_at, held_start, snapshot=snap)
+@@ -9877,14 +9877,14 @@
+             ),
+         ), wood_sek
+ 
+-def _capture_whatif(coord: HeatPumpOptimizerCoordinator, horizon: Any, base: solve_record.SolveRecord | None = None) -> whatif.WhatIfSnapshot:
++def _capture_whatif(coord: HeatPumpOptimizerCoordinator, horizon: Any) -> whatif.WhatIfSnapshot:
+     ctx = getattr(coord, "_ctx", coord)
+     rec = duty_switch.record_for(coord)
+     return whatif.build_snapshot(
+         ctx._config, ctx._opt_config, horizon.outdoor_temps, ctx.hass.states.get,
+         hybrid_source.forecast(ctx._config, hybrid_source.flags_of(coord), _live_reader(coord), len(horizon.prices), cooling=bool(coord._pump_signals.mode.cooling))[0] if hybrid_source.configured(ctx._config) else None,
+         coord._accuracy.draw, rooms.lift_of(coord), coord._confidence_margins(len(horizon.prices)),
+-        (coord._indoor_humidity_value(), ctx._current_state.room_temperature, None if base is None else base.config.target_temp),
++        (coord._indoor_humidity_value(), ctx._current_state.room_temperature),
+         (coord._mode != MODE_OFF, coord._pump_signals.space_blocked, coord._pump_signals.dhw_blocked, rec.solved_charge, rec.solved_running),
+     )
+ 
+diff -ru -x __pycache__ a/custom_components/heatpump_optimizer/whatif.py b/custom_components/heatpump_optimizer/whatif.py
+--- a/custom_components/heatpump_optimizer/whatif.py	2026-12-25 13:53:40.534696637 +0000
++++ b/custom_components/heatpump_optimizer/whatif.py	2026-12-25 14:05:31.253095453 +0000
+@@ -294,32 +294,31 @@
+     #: The configured comfort target, which no away setback lowers, °C.
+     configured_c: float
+     #: The target of the solve a background ask moves its own from; None for the card, whose ask is the target itself.
+-    moved_from_c: float | None
+ 
+     def capped_mold_floors(self, target_cap: float) -> np.ndarray | None:
+         return None if self.mold_floors is None else np.asarray(np.minimum(self.mold_floors, float(target_cap)))
+ 
+     def mold_cap_c(self, overrides: Mapping[str, Any]) -> float:
+-        """Where the ask caps its mold floor, °C: at the configured target like the live plan, at the
+-        target it asks for, or as far from the configured one as a degree tile moved its solve's."""
++        """Where the ask caps its mold floor, °C: at the configured target like the live plan, or at the
++        target it asks for."""
+         if (asked := overrides.get("target_temp")) is None:
+             return self.configured_c
+-        return float(asked) if self.moved_from_c is None else self.configured_c + float(asked) - self.moved_from_c
++        return float(asked)
+ 
+ 
+ def build_snapshot(
+     config: Any, opt_config: Any, outdoor: np.ndarray, get_state: Callable[[str], Any],
+     source: dict[str, Any] | None, draw: Any, lift: Any, margins: Any,
+-    mold: tuple[float | None, float | None, float | None],
++    mold: tuple[float | None, float | None],
+     flags: tuple[bool, bool, bool, bool, bool],
+ ) -> WhatIfSnapshot:
+-    """Assemble one call's ``WhatIfSnapshot`` from values read on the loop (#4479); ``mold``: humidity, room, ``moved_from_c``."""
++    """Assemble one call's ``WhatIfSnapshot`` from values read on the loop (#4479); ``mold``: humidity, room."""
+     cfg = dict(config)
+     mf = mold_floors_for(outdoor, mold[0], mold[1], config.thermal_bridge_frsi) if config.mold_guard_enabled else None
+     optimizer_active, space_blocked, dhw_blocked, solved_charge, solved_running = flags
+     return WhatIfSnapshot(
+         cfg, opt_config.dt_hours, opt_config.horizon_hours, optimizer_active, state_snapshot(cfg, get_state),
+         source, solved_charge, solved_running, copy.deepcopy(draw), lift, margins, mf,
+-        space_blocked, dhw_blocked, config.target_temperature, mold[2],
++        space_blocked, dhw_blocked, config.target_temperature,
+     )
+ 

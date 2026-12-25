@@ -1,0 +1,45 @@
+diff -ru -x __pycache__ a/custom_components/heatpump_optimizer/off_restore.py b/custom_components/heatpump_optimizer/off_restore.py
+--- a/custom_components/heatpump_optimizer/off_restore.py	2026-12-25 13:53:40.514696637 +0000
++++ b/custom_components/heatpump_optimizer/off_restore.py	2026-12-25 14:04:34.923656971 +0000
+@@ -249,8 +249,6 @@
+     deferred: set[str] = field(default_factory=set)
+     #: The deferral's timer cancel, its config and the runtime the unload let go of.
+     grace: tuple[Callable[[], None], Any, Any] | None = None
+-    #: The loop time by which :func:`async_let_go`'s tries have ended, set by the first.
+-    let_go_by: float | None = None
+ 
+ 
+ _RECORDS: WeakKeyDictionary[HeatPumpOptimizerConfigEntry, _Held] = WeakKeyDictionary()
+@@ -711,7 +709,7 @@
+     """
+     keys, _grace = await _end_grace(hass, entry)
+     held = await _armed_record(hass, entry)
+-    held.closing, held.let_go_by = False, None
++    held.closing = False
+     await _disarm_unwatched(hass, entry, config)
+     for key in (k for k in held.armed if _STOP_RESTORES.get(k)):
+         _LOGGER.warning("The last run ended without switching %s back on; the first plan decides on it now",
+@@ -733,7 +731,7 @@
+ async def async_let_go(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, reason: str) -> None:
+     """Restore the ``stop=True`` keys as Home Assistant stops, or as the entry is removed; never raises.
+ 
+-    Nothing arms from here on. The tries of one stop share :data:`STOP_WAIT_S`; a
++    Nothing arms from here on. Each try waits :data:`STOP_WAIT_S`; a
+     restore that has not landed by then is given up, still armed.
+     """
+     held = await _armed_record(hass, entry)
+@@ -742,13 +740,8 @@
+         await _disarm_unwatched(hass, entry, config)
+     if not any(_STOP_RESTORES.get(key) for key in held.armed.keys() | held.writing.keys()):
+         return
+-    now = asyncio.get_running_loop().time()
+-    if held.let_go_by is None:
+-        held.let_go_by = now + STOP_WAIT_S
+-    elif now >= held.let_go_by:
+-        return  # the first try used the whole wait, and said so
+     try:
+-        async with asyncio.timeout_at(held.let_go_by):
++        async with asyncio.timeout(STOP_WAIT_S):
+             await async_restore(hass, entry, config, reason, only=_STOP_RESTORES)
+     except TimeoutError:
+         _LOGGER.warning("Gave up switching %s back on after %g s; it may still be off",

@@ -1,0 +1,32 @@
+diff -ru -x __pycache__ a/custom_components/heatpump_optimizer/off_restore.py b/custom_components/heatpump_optimizer/off_restore.py
+--- a/custom_components/heatpump_optimizer/off_restore.py	2026-12-25 13:53:40.514696637 +0000
++++ b/custom_components/heatpump_optimizer/off_restore.py	2026-12-25 14:04:38.174941136 +0000
+@@ -587,12 +587,10 @@
+ def _watch_hold(
+     hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, key: str, entity_id: str,
+ ) -> Callable[[], None]:
+-    """End ``key``'s hold when its switch comes on, whoever turned it on, or is turned off by a person.
++    """End ``key``'s hold when its switch comes on, whoever turned it on.
+ 
+-    Both are read from the change itself, never from the state as it stands: its
+-    context is the last write's, and a person who moves the set-point of a held
+-    ``climate`` did not turn it off. ``was`` is the last reading that said on or off,
+-    so a dropout between two readings hides no change.
++    ``was`` is the last reading that said on or off, so a dropout between two readings
++    hides no change.
+     """
+     was = switch_reads(hass, entity_id)
+ 
+@@ -604,11 +602,7 @@
+         if now is None:
+             return
+         before, was = was if before is None else before, now
+-        if now:  # from off only: just after the off write a slow device still reads on
+-            over = before is False
+-        else:  # a call the switch had already answered while on is not the one that turned it off
+-            over = before is True and _named(new) and new.context != getattr(old, "context", None)
+-        if over:
++        if now and before is False:  # from off only: just after the off write a slow device still reads on
+             entry.runtime_data.tasks.spawn(async_disarm(hass, entry, key))
+ 
+     return async_track_state_change_event(hass, [entity_id], _changed)

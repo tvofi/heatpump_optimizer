@@ -1,0 +1,84 @@
+diff -ru -x __pycache__ a/custom_components/heatpump_optimizer/dhw_start.py b/custom_components/heatpump_optimizer/dhw_start.py
+--- a/custom_components/heatpump_optimizer/dhw_start.py	2026-12-25 13:53:40.506696636 +0000
++++ b/custom_components/heatpump_optimizer/dhw_start.py	2026-12-25 14:03:59.458610487 +0000
+@@ -80,21 +80,6 @@
+     return was_open or under_way or tank_c is None or start_below_c is None or tank_c < start_below_c
+ 
+ 
+-#: A tank this far below its highest reading since a charge began is not being charged, K.
+-CHARGE_FALL_K = 1.0
+-
+-
+-def charge_lasts(peak_c: float | None, read: bool | None, tank_c: float | None, below_c: float | None, top_c: float) -> float | None:
+-    """The tank's highest reading in the charge running now, °C, or ``None`` with none. ``read`` decides
+-    where the pump tells; else its thermostat rule: a tank read below its start began one, which lasts
+-    to the set-point ``top_c`` or a fall of :data:`CHARGE_FALL_K`."""
+-    if tank_c is None or read is False:
+-        return None
+-    if read or (below_c is not None and tank_c < below_c):
+-        return tank_c
+-    return max(peak_c, tank_c) if peak_c is not None and peak_c - CHARGE_FALL_K < tank_c < top_c else None
+-
+-
+ def without_run(dhw: list[float], i: int) -> list[float]:
+     """``dhw`` with the run covering step ``i`` zero from there to its end."""
+     end = next((k for k in range(i, len(dhw)) if not dhw[k] > 0.0), len(dhw))
+diff -ru -x __pycache__ a/custom_components/heatpump_optimizer/duty_switch.py b/custom_components/heatpump_optimizer/duty_switch.py
+--- a/custom_components/heatpump_optimizer/duty_switch.py	2026-12-25 13:53:40.506696636 +0000
++++ b/custom_components/heatpump_optimizer/duty_switch.py	2026-12-25 14:03:59.460283431 +0000
+@@ -525,9 +525,8 @@
+     combi: bool = False
+     #: The planned hot-water step judged last, and whether its run is open (:func:`run_open`); memory only.
+     dhw_run: tuple[datetime, bool] | None = None
+-    #: Whether a charge reads as running (:func:`note_charge`; ``None`` outside Control) and the tank's highest reading in it.
++    #: Whether a charge reads as running (:func:`note_charge`; ``None`` outside Control).
+     charge: bool | None = None
+-    charge_peak_c: float | None = None
+     #: Whether the tank or its start temperature went unread on the last pass (:func:`note_charge`).
+     tank_unread: bool = False
+ 
+@@ -833,11 +832,11 @@
+ 
+ 
+ def note_charge(rec: _Record, reader: Any, entities: Any, combi: bool, off: bool,
+-                below_c: float | None, top_c: float) -> float | None:
++                below_c: float | None) -> float | None:
+     """Note whether a hot-water charge runs now, from readings only, never the plan; the tank as read, °C.
+ 
+     The pump's own report (the actual-duty role, then the hot-water climate) decides, then
+-    :func:`_class_charge`, then ``dhw_start.charge_lasts`` on the tank. ``state.dhw_temperature`` is
++    :func:`_class_charge`, then the tank under its start temperature. ``state.dhw_temperature`` is
+     no reading: with no probe it carries the plan's trajectory (``coordinator.tank_levels``).
+     """
+     keys = (CONF_DHW_TEMP_ENTITY, *((CONF_BUFFER_TANK_TEMP_ENTITY,) if combi else ()))
+@@ -845,8 +844,7 @@
+     duty = pump_signals.read_duty(reader)[0]
+     read = duty == "dhw" if duty in ("dhw", "space", "idle") else read_dhw_running(rec.hass, entities["dhw_setpoint"])
+     read = _class_charge(rec, entities["mode"], off) if read is None else read
+-    rec.charge_peak_c = dhw_start.charge_lasts(rec.charge_peak_c, read, tank, below_c, top_c)
+-    rec.charge = rec.charge_peak_c is not None if read is None else read
++    rec.charge = (tank is not None and below_c is not None and tank < below_c) if read is None else read
+     rec.tank_unread = tank is None or below_c is None
+     return tank
+ 
+@@ -865,7 +863,7 @@
+ def drop_run(rec: _Record, control: bool) -> None:
+     """Forget the run and the charge where no Control pass judges them."""
+     if not control:
+-        rec.dhw_run = rec.charge = rec.charge_peak_c = None
++        rec.dhw_run = rec.charge = None
+ 
+ 
+ def run_open(rec: _Record, step: datetime, dhw_kw: float, tank_c: float | None, below_c: float | None) -> bool:
+diff -ru -x __pycache__ a/custom_components/heatpump_optimizer/pump_arbiter.py b/custom_components/heatpump_optimizer/pump_arbiter.py
+--- a/custom_components/heatpump_optimizer/pump_arbiter.py	2026-12-25 13:53:40.518696637 +0000
++++ b/custom_components/heatpump_optimizer/pump_arbiter.py	2026-12-25 14:03:59.460627903 +0000
+@@ -1878,7 +1878,7 @@
+     """
+     below = _dhw_start_below_c(inp)
+     tank = duty_switch.note_charge(rec, _reader(inp.hass, inp.config), _entities(inp.config), getattr(inp.params, "combi_tank_active", False),
+-                                   supply_on(inp) is False, below, _dhw_target(inp))
++                                   supply_on(inp) is False, below)
+     i = _covering_step(inp, now) if _plan_speaks(inp) else None
+     dhw = list(getattr(inp.plan, "dhw_power_schedule", None) or [])
+     if i is None or _disinfection_step(inp) or held.active(boost.CHANNEL_DHW, now) or held.active(boost.CHANNEL_SPACE, now) or i >= len(dhw):

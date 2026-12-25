@@ -1,0 +1,63 @@
+diff -ru -x __pycache__ a/custom_components/heatpump_optimizer/duty_switch.py b/custom_components/heatpump_optimizer/duty_switch.py
+--- a/custom_components/heatpump_optimizer/duty_switch.py	2026-12-25 13:53:40.506696636 +0000
++++ b/custom_components/heatpump_optimizer/duty_switch.py	2026-12-25 14:04:03.766634434 +0000
+@@ -57,7 +57,7 @@
+ 
+ from . import dhw_approach, dhw_start, duty_legs, pump_mode, pump_signals, running_signal
+ from .const import CONF_BUFFER_TANK_TEMP_ENTITY, CONF_DHW_TEMP_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, DOMAIN
+-from .inputs import read_dhw_running, reads_back, source_polls
++from .inputs import read_dhw_running, source_polls
+ from .drift import stored_instant, utc_elapsed_seconds
+ from .plan_step import PLAN_STEP_MINUTES
+ from .store import QuarantiningStore, load_mapping, save_held
+@@ -832,36 +832,24 @@
+     return running
+ 
+ 
+-def note_charge(rec: _Record, reader: Any, entities: Any, combi: bool, off: bool,
++def note_charge(rec: _Record, reader: Any, entities: Any, combi: bool,
+                 below_c: float | None, top_c: float) -> float | None:
+     """Note whether a hot-water charge runs now, from readings only, never the plan; the tank as read, °C.
+ 
+     The pump's own report (the actual-duty role, then the hot-water climate) decides, then
+-    :func:`_class_charge`, then ``dhw_start.charge_lasts`` on the tank. ``state.dhw_temperature`` is
++    ``dhw_start.charge_lasts`` on the tank. ``state.dhw_temperature`` is
+     no reading: with no probe it carries the plan's trajectory (``coordinator.tank_levels``).
+     """
+     keys = (CONF_DHW_TEMP_ENTITY, *((CONF_BUFFER_TANK_TEMP_ENTITY,) if combi else ()))
+     tank = next((r.value for r in map(reader.read, keys) if r.ok), None)
+     duty = pump_signals.read_duty(reader)[0]
+     read = duty == "dhw" if duty in ("dhw", "space", "idle") else read_dhw_running(rec.hass, entities["dhw_setpoint"])
+-    read = _class_charge(rec, entities["mode"], off) if read is None else read
+     rec.charge_peak_c = dhw_start.charge_lasts(rec.charge_peak_c, read, tank, below_c, top_c)
+     rec.charge = rec.charge_peak_c is not None if read is None else read
+     rec.tank_unread = tank is None or below_c is None
+     return tank
+ 
+ 
+-def _class_charge(rec: _Record, mode_id: str | None, off: bool) -> bool | None:
+-    """The compressor's class with the mode select: no charge on a pump ``off``, stopped or in a mode
+-    without hot water; one on a running pump whose own reading is hot water only; else ``None``."""
+-    pending, running = rec.signal.tracker.pending, running_signal.running_now(rec.signal)
+-    running = pending[0] if pending is not None else running
+-    mode = pump_mode.capability(getattr(rec.hass.states.get(mode_id) if mode_id else None, "state", None))
+-    if off or running is False or (mode.known and not mode.dhw):
+-        return False
+-    return True if running and mode.known and not mode.space_heat and reads_back(rec.hass, mode_id) else None
+-
+-
+ def drop_run(rec: _Record, control: bool) -> None:
+     """Forget the run and the charge where no Control pass judges them."""
+     if not control:
+diff -ru -x __pycache__ a/custom_components/heatpump_optimizer/pump_arbiter.py b/custom_components/heatpump_optimizer/pump_arbiter.py
+--- a/custom_components/heatpump_optimizer/pump_arbiter.py	2026-12-25 13:53:40.518696637 +0000
++++ b/custom_components/heatpump_optimizer/pump_arbiter.py	2026-12-25 14:04:03.766966980 +0000
+@@ -1878,7 +1878,7 @@
+     """
+     below = _dhw_start_below_c(inp)
+     tank = duty_switch.note_charge(rec, _reader(inp.hass, inp.config), _entities(inp.config), getattr(inp.params, "combi_tank_active", False),
+-                                   supply_on(inp) is False, below, _dhw_target(inp))
++                                   below, _dhw_target(inp))
+     i = _covering_step(inp, now) if _plan_speaks(inp) else None
+     dhw = list(getattr(inp.plan, "dhw_power_schedule", None) or [])
+     if i is None or _disinfection_step(inp) or held.active(boost.CHANNEL_DHW, now) or held.active(boost.CHANNEL_SPACE, now) or i >= len(dhw):

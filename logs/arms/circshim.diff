@@ -1,0 +1,53 @@
+diff -ru -x __pycache__ a/custom_components/heatpump_optimizer/circulation.py b/custom_components/heatpump_optimizer/circulation.py
+--- a/custom_components/heatpump_optimizer/circulation.py	2026-12-25 13:53:40.501572214 +0000
++++ b/custom_components/heatpump_optimizer/circulation.py	2026-12-25 14:05:12.491840761 +0000
+@@ -91,7 +91,7 @@
+     def restorer(config: Any) -> off_restore.Restorer | None:
+         entity_id = _ENTITY_OF[pump](EntryConfig.from_mapping(config))
+         return off_restore.Restorer(
+-            str(entity_id), _send, baseline_of=_reading, restored=_pump_restored, unread_value=1.0,
++            str(entity_id), _send, baseline_of=_reading, restored=_pump_restored,
+         ) if entity_id else None
+ 
+     off_restore.register_consumer(pump, restorer, _send, restored=_pump_restored, stale=stale, cooling=cooling)
+diff -ru -x __pycache__ a/custom_components/heatpump_optimizer/off_restore.py b/custom_components/heatpump_optimizer/off_restore.py
+--- a/custom_components/heatpump_optimizer/off_restore.py	2026-12-25 13:53:40.514696637 +0000
++++ b/custom_components/heatpump_optimizer/off_restore.py	2026-12-25 14:05:12.491710755 +0000
+@@ -131,9 +131,7 @@
+     ``write_unread``: an unreadable baseline arms a restore of nothing, and
+     the write proceeds rather than waiting for a person to act. That entry is
+     kept until a restore drops it, so the optimizer's own write is never
+-    captured as the baseline. ``unread_value``, when given, is what an entry
+-    an earlier release armed with no baseline restores; that entry is kept
+-    too, never replaced by a reading. None restores nothing there. ``is_entity``: True when
++    captured as the baseline. ``is_entity``: True when
+     the target is an HA entity (services skip it while unavailable per
+     :func:`inputs.delivers_to`, so it stays armed); False for MQTT topics.
+     ``switch``: an on/off target whose ``neutral`` is on. Only an off the optimizer
+@@ -147,7 +145,6 @@
+     baseline_of: Callable[[HomeAssistant, str], float | None] | None = None
+     restored: Restored | None = None
+     write_unread: bool = False
+-    unread_value: float | None = None
+     is_entity: bool = True
+     switch: bool = False
+ 
+@@ -454,8 +451,7 @@
+     if key in held.armed:
+         current = held.armed[key]
+         if not isinstance(current, dict):
+-            if (current is not None or restorer.neutral is not None or restorer.write_unread
+-                    or restorer.unread_value is not None):
++            if (current is not None or restorer.neutral is not None or restorer.write_unread):
+                 return True  # #3299's entry, unchanged
+             # A neutral entry under a baseline restorer: replaced below, never written.
+         elif restorer.neutral is None and current["entity_id"] == restorer.entity_id:
+@@ -642,7 +638,7 @@
+     if isinstance(baseline, dict):
+         return await _restore_baseline(hass, entry, held, key, restorer, reason)
+     value = None if restorer is None else next(
+-        (v for v in (restorer.neutral, baseline, restorer.unread_value) if v is not None), None)
++        (v for v in (restorer.neutral, baseline) if v is not None), None)
+     if restorer is not None and value is not None:
+         return await _land(hass, entry, held, key, restorer, restorer.entity_id, value, reason, restorer.write, False)
+     release = _RELEASES.get(key)

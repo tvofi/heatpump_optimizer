@@ -1,0 +1,20 @@
+diff -ru -x __pycache__ a/custom_components/heatpump_optimizer/quick_setup.py b/custom_components/heatpump_optimizer/quick_setup.py
+--- a/custom_components/heatpump_optimizer/quick_setup.py	2026-12-25 13:53:40.518696637 +0000
++++ b/custom_components/heatpump_optimizer/quick_setup.py	2026-12-25 14:05:23.384353504 +0000
+@@ -241,13 +241,11 @@
+ 
+     ``questionnaire`` is the building questions' shipped answers.
+     ``None`` when the submit says nothing the page did not already suggest
+-    (#1273), judged by ``same``: an untouched page writes nothing. A field a
+-    bare post leaves out is unchanged, but a probe missing from a post that
+-    answers a question is one the user cleared.
++    (#1273), judged by ``same``: an untouched page writes nothing. A probe
++    missing from a post is one the user cleared.
+     """
+     shown = _configure_baseline(current, questionnaire)
+-    answered = any(field in submitted for field in FIELD_QUESTIONS)
+-    cleared = {key for key in WOOD_PROBES if answered and not submitted.get(key)}
++    cleared = {key for key in WOOD_PROBES if not submitted.get(key)}
+     answers = {key: value for key, value in {**shown, **submitted}.items() if key not in cleared}
+     if answers.keys() == shown.keys() and all(same(answers[key], shown[key]) for key in shown):
+         return None

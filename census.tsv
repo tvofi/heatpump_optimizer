@@ -1,0 +1,770 @@
+D1-001	def	arbiter_record.py	148-154	ArbiterState.keep_own	keep_own
+D1-002	cond	arbiter_record.py	151-151	ArbiterState.keep_own	slot in OWN_VALUE_SLOTS and slot not in self.written and slot not in self.night_before
+D1-003	cond	arbiter_record.py	152-152	ArbiterState.keep_own	reading is None and slot == "silent"
+D1-004	cond	arbiter_record.py	153-153	ArbiterState.keep_own	reading is not None
+D1-005	def	arbiter_record.py	156-159	ArbiterState.returned	returned
+D1-006	def	arbiter_record.py	161-164	ArbiterState.drop	drop
+D1-007	def	arbiter_record.py	166-170	ArbiterState.miss	miss
+D1-008	def	arbiter_record.py	172-176	ArbiterState.own_space_write	own_space_write
+D1-009	def	arbiter_record.py	178-188	ArbiterState.forget	forget
+D1-010	const	arbiter_record.py	209-209	OWN_VALUE_SLOTS	OWN_VALUE_SLOTS = ("silent", *NIGHT_KEYS)
+D1-011	cond	arbiter_record.py	266-266	load_record	"silent" in held.written
+D1-012	bool	binary_sensor.py	203-203	MoldFloorBreachBinarySensor._plan_outdoor_now	horizon.get("t") or []
+D1-013	const	climate.py	51-61	_PUBLISHED_AS_IS	_PUBLISHED_AS_IS: dict[str, Any] = { "current_price": None, "predicted_savings": None, "savings_percentage": None, "optimization_status": None, "ecl110_command_
+D1-014	const	climate.py	62-65	_MEASURED_TEMPERATURES	_MEASURED_TEMPERATURES = ( "slab_temperature", "upper_floor_temperature", "lower_floor_temperature", "floor_return_temperature", "dhw_temperature", )
+D1-015	const	climate.py	66-66	_PREDICTIVE_INSIGHTS	_PREDICTIVE_INSIGHTS = ("solar_reduction_factor", "wind_anticipation_factor", "pre_heat_urgency")
+D1-016	cond	climate.py	231-231	HeatPumpOptimizerClimate.extra_state_attributes	not data
+D1-017	cond	climate.py	241-241	HeatPumpOptimizerClimate.extra_state_attributes	heat_curve.commanded(config)
+D1-018	def	comfort_band.py	115-121	range_errors	range_errors
+D1-019	cond	comfort_band.py	121-121	range_errors	floor > ceiling or (strict and floor == ceiling)
+D1-020	const	config_flow.py	910-910	_POWER_RANGE	_POWER_RANGE = ((CONF_HEAT_PUMP_MIN_POWER, DEFAULT_HEAT_PUMP_MIN_POWER), (CONF_HEAT_PUMP_MAX_POWER, DEFAULT_HEAT_PUMP_MAX_POWER))
+D1-021	const	config_flow.py	911-911	_FREQ_RANGE	_FREQ_RANGE = ((CONF_COMPRESSOR_FREQ_MIN_HZ, DEFAULT_COMPRESSOR_FREQ_MIN_HZ), (CONF_COMPRESSOR_FREQ_MAX_HZ, DEFAULT_COMPRESSOR_FREQ_MAX_HZ))
+D1-022	const	config_flow.py	912-912	_power_errors	_power_errors = partial(comfort_band.range_errors, fields=_POWER_RANGE, code="min_power_above_max")
+D1-023	const	config_flow.py	913-913	_freq_range_errors	_freq_range_errors = partial(comfort_band.range_errors, fields=_FREQ_RANGE, code="freq_min_not_below_max", strict=True)
+D1-024	value	config_flow.py	1601-1931	_OPTION_FIELDS	_OPTION_FIELDS: Final[tuple[_F, ...]] = ( # -- entities _F("entities", CONF_PRICE_ENTITY, _STORED, _entity_of('sensor'), group="credentials"), _F("entities", CO
+D1-025	cond	config_flow.py	2053-2053	_apply_dso_catalog	cleaned.get(CONF_DSO_PRODUCT) == stored.get(CONF_DSO_PRODUCT, DEFAULT_DSO_PRODUCT)
+D1-026	cond	config_flow.py	2143-2143	_wizard_fields	held.get(key) is None
+D1-027	cond	config_flow.py	2144-2144	_wizard_fields	row.key in defaults
+D1-028	cond	config_flow.py	2707-2708	_setup_overview_form	isinstance(row.widget, (selector.EntitySelector, _EntityByHass)) and row.key not in drawn and data.get(row.key)
+D1-029	def	config_flow.py	2789-2791	HeatPumpOptimizerConfigFlow._reconfigured	_reconfigured
+D1-030	def	config_flow.py	2793-2798	HeatPumpOptimizerConfigFlow.async_step_price_tibber	async_step_price_tibber
+D1-031	cond	config_flow.py	2797-2797	HeatPumpOptimizerConfigFlow.async_step_price_tibber	user_input is None
+D1-032	def	config_flow.py	2800-2806	HeatPumpOptimizerConfigFlow.async_step_price_sensor	async_step_price_sensor
+D1-033	cond	config_flow.py	2804-2804	HeatPumpOptimizerConfigFlow.async_step_price_sensor	user_input is None
+D1-034	def	config_flow.py	2808-2827	HeatPumpOptimizerConfigFlow._price_page	_price_page
+D1-035	cond	config_flow.py	2817-2817	HeatPumpOptimizerConfigFlow._price_page	user_input is not None and error is None
+D1-036	cond	config_flow.py	2820-2820	HeatPumpOptimizerConfigFlow._price_page	self._reconfigured.get(other)
+D1-037	cond	config_flow.py	2824-2824	HeatPumpOptimizerConfigFlow._price_page	error
+D1-038	cond	config_flow.py	2826-2826	HeatPumpOptimizerConfigFlow._price_page	user_input is None
+D1-039	bool	config_flow.py	3094-3094	HeatPumpOptimizerConfigFlow.async_step_temperature	user_input or {}
+D1-040	bool	config_flow.py	3166-3166	HeatPumpOptimizerConfigFlow.async_step_building_extras	user_input or {}
+D1-041	bool	config_flow.py	3197-3197	HeatPumpOptimizerConfigFlow.async_step_thermal	user_input or {}
+D1-042	bool	config_flow.py	3289-3289	HeatPumpOptimizerConfigFlow.async_step_dhw	user_input or {}
+D1-043	cond	config_flow.py	3623-3623	HeatPumpOptimizerOptionsFlow.async_step_quick_setup	key == CONF_AFTER_SAVE
+D1-044	cond	config_flow.py	3624-3624	HeatPumpOptimizerOptionsFlow.async_step_quick_setup	(written := quick_setup.reanswer(answers, self._current, _QUESTIONNAIRE_DEFAULTS, _same_setting)) is not None
+D1-045	cond	config_flow.py	3627-3627	HeatPumpOptimizerOptionsFlow.async_step_quick_setup	routing.get(CONF_AFTER_SAVE) == AFTER_SAVE_CLOSE
+D1-046	cond	config_flow.py	3834-3834	HeatPumpOptimizerOptionsFlow._grid_fee_errors	(fee_problem := grid_fee.spec_problem(submit.get(CONF_GRID_FEE_RULES, ""), currency)) is not None
+D1-047	const	coordinator.py	1119-1119	FabricInterval.replayed	replayed: ThermalState | None = None
+D1-048	cond	coordinator.py	1146-1146	_closed_carrying_lower_zone	params.nzone_active
+D1-049	bool	coordinator.py	1147-1147	_closed_carrying_lower_zone	interval or _space_interval(coord, opening, opened_at, planned=True)
+D1-050	bool	coordinator.py	1148-1148	_closed_carrying_lower_zone	since and await _replay_fabric(coord, since, _interval_measured_heat_kw(coord), "Zone groups")
+D1-051	bool	coordinator.py	1150-1150	_closed_carrying_lower_zone	interval and interval._replace(replayed=end)
+D1-052	cond	coordinator.py	1151-1151	_closed_carrying_lower_zone	opening is not None and params.two_zone_enabled and not ctx._config.lower_floor_temp_entity and learner_room_unread(ctx._config) is None
+D1-053	bool	coordinator.py	1153-1153	_closed_carrying_lower_zone	interval and await _replay_interval(coord, interval, "Lower zone carry", _interval_measured_heat_kw(coord))
+D1-054	def	coordinator.py	1158-1172	_space_interval	_space_interval
+D1-055	cond	coordinator.py	1164-1164	_space_interval	opened_at is None
+D1-056	cond	coordinator.py	1169-1169	_space_interval	kw is None and planned
+D1-057	cond	coordinator.py	1170-1170	_space_interval	kw is None or opening is None or opened_at is None or not 0.0 < dt_h <= _longest_h(coord)
+D1-058	cond	coordinator.py	1183-1183	_propagated_slab	(carried := zone_learning.house_slab_c(_ctx_of(coord)._thermal_params, coord._last_house_sample)) is not None
+D1-059	bool	coordinator.py	1185-1185	_propagated_slab	prior_at and slab_prior(prior, interval)
+D1-060	cond	coordinator.py	1186-1187	_propagated_slab	since is not None and (state := await _replay_interval( coord, since, "Slab estimate", _interval_measured_heat_kw(coord))) is not None
+D1-061	bool	coordinator.py	1261-1261	_replay_fabric	interval.replayed or await _replay_interval(coord, interval, label, heat_kw)
+D1-062	bool	coordinator.py	1275-1279	_async_learn_splits	learner_room_unread( ctx._config, rooms.whole_since(coord, ctx._thermal_params.two_zone_enabled)) or coord._learning_frozen( CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, *(key for z in zones for key in z.sensor_keys), CONF_THERMAL_POWER_ENTITY, sample=learning_freeze.Sample.SPACE_HEAT, evidenc
+D1-063	cond	coordinator.py	1284-1285	_async_learn_splits	interval is None or not fold or not (open_ := zone_learning.measurable( zones, interval.state, zone_learning.watch_of(coord, ctx._thermal_params).hold(ctx._thermal_params, interval.start, interval.end, room_record.report_of(coord))))
+D1-064	cond	coordinator.py	1295-1295	_async_learn_splits	save
+D1-065	def	coordinator.py	1307-1328	_reanchor_heat_loss	_reanchor_heat_loss
+D1-066	cond	coordinator.py	1322-1322	_reanchor_heat_loss	new is None
+D1-067	bool	coordinator.py	4352-4353	HeatPumpOptimizerCoordinator._async_load_thermal_learning	_reanchor_heat_loss(self, stored) or not isinstance(sensors, Mapping) or set(sensors) != set(live) or not all( # a moved COP law is written once, under its anchor k in stored for k in _HEAT_LOSS_ANCHOR_KEYS) or cop_law.law_moved(stored, getattr(self, "_ctx", self)._thermal_params.cop_map)
+D1-068	cond	coordinator.py	5036-5036	HeatPumpOptimizerCoordinator._void_heat_loss_learners	name == HEAT_LOSS_LEARNERS[1]
+D1-069	bool	coordinator.py	5040-5040	HeatPumpOptimizerCoordinator._void_heat_loss_learners	learners or groups
+D1-070	cond	coordinator.py	5045-5045	HeatPumpOptimizerCoordinator.async_reset_heat_loss_learners	z != LOWER and HEAT_LOSS_LEARNERS[1] in learners
+D1-071	cond	coordinator.py	5197-5197	HeatPumpOptimizerCoordinator._async_learn_house_heat_loss	read := zone_learning.watch_of(self, params).over(previous_time, now)[1]
+D1-072	cond	coordinator.py	5201-5201	HeatPumpOptimizerCoordinator._async_learn_house_heat_loss	not delta_t >= HOUSE_LOSS_MIN_DELTA
+D1-073	cond	coordinator.py	5902-5902	HeatPumpOptimizerCoordinator._update_current_state	indoor.ok
+D1-074	cond	coordinator.py	6419-6419	HeatPumpOptimizerCoordinator._price_series	grid_fee.size
+D1-075	cond	coordinator.py	6820-6823	HeatPumpOptimizerCoordinator.async_publish_ecl110_command	await heat_curve.publish( self.hass, self.entry, getattr(self, "_ctx", self)._config, displace_int, legacy_payload, mode_off=self._mode == MODE_OFF, released=self._entry_released, still=still, )
+D1-076	def	coordinator.py	6862-6864	HeatPumpOptimizerCoordinator._arm_step	_arm_step
+D1-077	bool	coordinator.py	6864-6864	HeatPumpOptimizerCoordinator._arm_step	await armed and self._in_step()
+D1-078	def	coordinator.py	6866-6867	HeatPumpOptimizerCoordinator._in_step	_in_step
+D1-079	cond	coordinator.py	6880-6880	HeatPumpOptimizerCoordinator._command_valve_target	planned is None
+D1-080	cond	coordinator.py	6889-6892	HeatPumpOptimizerCoordinator._command_valve_target	not delivers_to(self.hass.states.get(entity_id)) or not await off_restore.in_flight(self.hass, self.entry, key, valve.command( target, lambda: self._arm_step(off_restore.async_arm(self.hass, self.entry, ctx._config, key)), lambda target_c: _valve_write_problem(self.hass, entity_id, target_c), setpoi
+D1-081	cond	coordinator.py	7093-7093	HeatPumpOptimizerCoordinator._learning_view	g != LOWER
+D1-082	bool	coordinator.py	7830-7830	HeatPumpOptimizerCoordinator._on_power_event	house or pump
+D1-083	cond	coordinator.py	7830-7830	HeatPumpOptimizerCoordinator._on_power_event	house
+D1-084	cond	coordinator.py	9743-9747	HeatPumpOptimizerCoordinator._command_frequency	not await off_restore.in_flight(self.hass, self.entry, number_restore.FREQUENCY_RESTORE, self._freq_watchdog.command( target, lambda: self._arm_step(off_restore.async_arm(self.hass, self.entry, _ctx_of(self)._config, number_restore.FREQUENCY_RESTORE)), lambda hz: self.hass.services.async_call( "numb
+D1-085	cond	coordinator.py	10156-10156	_capture_whatif	base is None
+D1-086	bool	diagnostics.py	298-298	_plan_summary.channel	plan_rows.horizon_of(data).get("t") or []
+D1-087	def	disinfection.py	91-93	_entity_ids	_entity_ids
+D1-088	cond	disinfection.py	93-93	_entity_ids	isinstance(stored, list)
+D1-089	cond	disinfection.py	93-93	_entity_ids	isinstance(e, str) and e
+D1-090	cond	disinfection.py	243-243	DisinfectionSwitch.release	owned not in self.lost
+D1-091	def	disinfection.py	252-263	DisinfectionSwitch.recover	recover
+D1-092	cond	disinfection.py	258-258	DisinfectionSwitch.recover	self._readings.get(e, (None, None))[0] is not None
+D1-093	cond	disinfection.py	261-261	DisinfectionSwitch.recover	self._readings[entity_id][0] and entity_id not in self.owned
+D1-094	def	disinfection.py	265-268	DisinfectionSwitch.load	load
+D1-095	def	disinfection.py	270-273	DisinfectionSwitch.dump	dump
+D1-096	cond	disinfection.py	273-273	DisinfectionSwitch.dump	ids
+D1-097	def	drift.py	102-108	not_ahead	not_ahead
+D1-098	cond	drift.py	108-108	not_ahead	stamp is not None and utc_elapsed_seconds(now, stamp) < 0.0
+D1-099	cond	duty_switch.py	666-666	learned_payload	rec.loaded and not rec.store.keeps_document()
+D1-100	cond	early_cutoff.py	255-255	_plant_exempt	defrost.ok and defrost.flag
+D1-101	const	external_heat.py	148-148	ExternalHeatObservation.compressor_on	compressor_on: bool | None = None
+D1-102	def	external_heat.py	176-188	ExternalHeatObservation.pump_idle	pump_idle
+D1-103	cond	external_heat.py	184-184	ExternalHeatObservation.pump_idle	self.measured_power_kw is not None
+D1-104	cond	external_heat.py	186-186	ExternalHeatObservation.pump_idle	self.compressor_on is not None
+D1-105	cond	external_heat.py	188-188	ExternalHeatObservation.pump_idle	self.commanded_power_kw > idle_kw
+D1-106	cond	external_heat.py	417-417	ExternalHeatDetector._update_activation	not undecided
+D1-107	bool	external_heat.py	459-459	ExternalHeatDetector._collect_evidence	undecided or idle is None
+D1-108	cond	fabric_learning.py	167-167	house_loss_terms	params.nzone_active
+D1-109	cond	fabric_learning.py	182-182	learned_zone_temperature	params.nzone_active
+D1-110	cond	fabric_learning.py	183-183	learned_zone_temperature	by_loss
+D1-111	bool	fabric_learning.py	184-184	learned_zone_temperature	read or (True,) * len(weights)
+D1-112	cond	fabric_learning.py	186-186	learned_zone_temperature	sum(used) > 0.0
+D1-113	cond	fabric_learning.py	434-434	fold_joint_heat_loss_and_gains	not np.isfinite([ua_hat, *g_hat]).all()
+D1-114	cond	fabric_learning.py	489-489	house_heat_loss_anchor	params.nzone_active
+D1-115	def	fabric_learning.py	571-611	reanchor_zones	reanchor_zones
+D1-116	cond	fabric_learning.py	584-584	reanchor_zones	void
+D1-117	cond	fabric_learning.py	593-593	reanchor_zones	k in reset
+D1-118	def	fabric_learning.py	614-615	_figures	_figures
+D1-119	cond	flow_lift.py	167-167	charge_offset_priors	not supply and p.pump_max_outlet_c is None
+D1-120	cond	flow_lift.py	169-169	charge_offset_priors	p.combi_tank_active
+D1-121	cond	heat_curve.py	275-275	publish_ecl110_topics	set_topic and sent
+D1-122	cond	heat_curve.py	296-296	publish_ecl110_topics	not still()
+D1-123	cond	heat_curve.py	463-463	write_displace	not (await off_restore.async_arm(hass, entry, config, CONSUMER) and still())
+D1-124	cond	heat_curve.py	658-659	_write_persistent_target	not await off_restore.async_arm(hass, entry, config, CONSUMER) \ or (after := number_reading(hass, entity_id)) is None or after.value is None
+D1-125	cond	heat_curve.py	665-665	_write_persistent_target	not await _saved_ahead(hass, entry, state, prior, still)
+D1-126	def	heat_curve.py	674-684	_saved_ahead	_saved_ahead
+D1-127	cond	heat_curve.py	679-679	_saved_ahead	not (running := still())
+D1-128	cond	inputs.py	251-251	InputHealth.problem_entity_ids	reading.entity_id and not reading.ok and not reading.quiet
+D1-129	const	inputs.py	355-357	QUIET_WHEN_PUSHED_KEYS	QUIET_WHEN_PUSHED_KEYS: frozenset[str] = PUSHED_FLAG_KEYS | { CONF_PV_PRODUCTION_ENTITY, CONF_BUFFER_ROOM_TEMP_ENTITY, CONF_INDOOR_HUMIDITY_ENTITY, }
+D1-130	bool	inputs.py	1304-1306	InputReader._age_gate	reading.key in QUIET_WHEN_PUSHED_KEYS and not source_polls( self.hass, reading.entity_id or "", state )
+D1-131	def	inputs.py	1550-1558	read_groups	read_groups
+D1-132	cond	inputs.py	1556-1556	read_groups	group.sensor_entity
+D1-133	cond	inputs.py	1556-1556	read_groups	i
+D1-134	def	inputs.py	1567-1571	_entity_state_reading	_entity_state_reading
+D1-135	def	inputs.py	1574-1599	record_secondary	record_secondary
+D1-136	bool	inputs.py	1586-1586	record_secondary	config.compressor_freq_sensor or config.compressor_freq_entity
+D1-137	cond	inputs.py	1587-1587	record_secondary	live_fee
+D1-138	cond	inputs.py	1589-1589	record_secondary	hybrid
+D1-139	cond	inputs.py	1592-1592	record_secondary	config.pv_enabled
+D1-140	cond	inputs.py	1597-1597	record_secondary	reading.problem is not None
+D1-141	bool	learner_progress.py	114-114	_snapshot_count	SNAPSHOT_COUNT_PATHS.get(name) or ("zone_loss_samples", name.removeprefix("zone_"))
+D1-142	def	learner_progress.py	255-258	solar_aperture_walked	solar_aperture_walked
+D1-143	def	learner_progress.py	261-263	_colder	_colder
+D1-144	cond	learner_progress.py	263-263	_colder	zone - state.outdoor_temperature < HOUSE_LOSS_MIN_DELTA
+D1-145	def	learner_progress.py	266-268	_loss_wait	_loss_wait
+D1-146	bool	learner_progress.py	268-268	_loss_wait	_colder(state, zone) or ("darker" if is_sunlit_interval(state.solar_radiation) else None)
+D1-147	def	learner_progress.py	271-281	_group_rows	_group_rows
+D1-148	cond	learner_progress.py	277-277	_group_rows	group.group_id in groups
+D1-149	cond	learner_progress.py	280-280	_group_rows	why
+D1-150	cond	learner_progress.py	303-303	learner_progress_view	math.isfinite(n)
+D1-151	bool	learner_progress.py	305-305	learner_progress_view	groups or {}
+D1-152	bool	learner_progress.py	319-319	learner_progress_view	params.two_zone_enabled and not params.nzone_active and bool(config.lower_floor_temp_entity)
+D1-153	bool	learner_progress.py	336-336	learner_progress_view	groups or {}
+D1-154	bool	learner_progress.py	337-337	learner_progress_view	held.get("lower") or why
+D1-155	cond	legionella.py	533-533	LegionellaGuard._drive_switch	e not in reported
+D1-156	cond	legionella.py	548-548	LegionellaGuard._drive_switch	(switch.dump(), self.switch_latched) != self._switch_saved
+D1-157	cond	notifier.py	131-131	_comfort	floor is None or "horizon" not in data
+D1-158	cond	notifier.py	136-136	_comfort	isinstance(room, (int, float))
+D1-159	bool	notifier.py	148-148	_comfort	cause or None
+D1-160	const	off_restore.py	140-140	Restored	Restored = Callable[[Any, str, float], None]
+D1-161	def	off_restore.py	256-275	_armed_of	_armed_of
+D1-162	cond	off_restore.py	267-267	_armed_of	isinstance(stored, Mapping)
+D1-163	cond	off_restore.py	269-269	_armed_of	isinstance(entity_id, str) and value is not None
+D1-164	cond	off_restore.py	271-271	_armed_of	stored is None or finite_float(stored) is not None
+D1-165	cond	off_restore.py	414-415	_arm_restorer	current is not None or restorer.neutral is not None or restorer.write_unread or restorer.unread_value is not None
+D1-166	cond	off_restore.py	462-462	_restore_baseline	landed and restored is not None
+D1-167	class	payload.py	813-840	PlanHorizon	PlanHorizon
+D1-168	const	payload.py	816-816	PlanHorizon.t	t: list[str]
+D1-169	const	payload.py	817-817	PlanHorizon.price	price: list[float | None]
+D1-170	const	payload.py	818-818	PlanHorizon.price_known	price_known: list[bool]
+D1-171	const	payload.py	819-819	PlanHorizon.outdoor	outdoor: list[float | None]
+D1-172	const	payload.py	820-820	PlanHorizon.space_power	space_power: list[float | None]
+D1-173	const	payload.py	821-821	PlanHorizon.dhw_power	dhw_power: list[float | None]
+D1-174	const	payload.py	822-822	PlanHorizon.setpoint	setpoint: list[float]
+D1-175	const	payload.py	823-823	PlanHorizon.room	room: list[float | None]
+D1-176	const	payload.py	824-824	PlanHorizon.upper	upper: list[float | None]
+D1-177	const	payload.py	825-825	PlanHorizon.lower	lower: list[float | None]
+D1-178	const	payload.py	826-826	PlanHorizon.solar_gain	solar_gain: list[float]
+D1-179	const	payload.py	827-827	PlanHorizon.displace	displace: list[float]
+D1-180	const	payload.py	828-828	PlanHorizon.heat_pump_on	heat_pump_on: list[bool]
+D1-181	const	payload.py	829-829	PlanHorizon.dhw_temp	dhw_temp: list[float | None]
+D1-182	const	payload.py	830-830	PlanHorizon.dhw_temp_lo	dhw_temp_lo: list[float | None]
+D1-183	const	payload.py	831-831	PlanHorizon.dhw_temp_hi	dhw_temp_hi: list[float | None]
+D1-184	const	payload.py	832-832	PlanHorizon.space_reason	space_reason: list[str | None]
+D1-185	const	payload.py	833-833	PlanHorizon.dhw_reason	dhw_reason: list[str | None]
+D1-186	const	payload.py	834-834	PlanHorizon.pv_surplus	pv_surplus: list[float | None]
+D1-187	const	payload.py	835-835	PlanHorizon.space_heat_price	space_heat_price: list[float | None]
+D1-188	const	payload.py	836-836	PlanHorizon.dhw_heat_price	dhw_heat_price: list[float | None]
+D1-189	const	payload.py	838-838	PlanHorizon.schedule_steps	schedule_steps: int
+D1-190	const	payload.py	840-840	PlanHorizon.heat_source_price	heat_source_price: float | None
+D1-191	const	payload.py	1167-1167	SolvedSlice.horizon	horizon: PlanHorizon
+D1-192	def	plan_rows.py	18-21	horizon_of	horizon_of
+D1-193	bool	plan_rows.py	20-20	horizon_of	data or {}
+D1-194	bool	plan_rows.py	21-21	horizon_of	held or {}
+D1-195	def	plan_rows.py	24-25	_two_decimals	_two_decimals
+D1-196	cond	plan_rows.py	25-25	_two_decimals	v is None
+D1-197	def	plan_rows.py	28-39	schedule_rows	schedule_rows
+D1-198	cond	plan_rows.py	30-30	schedule_rows	not h
+D1-199	cond	plan_rows.py	34-34	schedule_rows	d is None
+D1-200	def	plan_rows.py	42-51	dhw_schedule_rows	dhw_schedule_rows
+D1-201	cond	plan_rows.py	44-44	dhw_schedule_rows	not h
+D1-202	cond	plan_rows.py	49-49	dhw_schedule_rows	c is None
+D1-203	cond	plan_rows.py	50-50	dhw_schedule_rows	p is not None and (untracked or c is not None)
+D1-204	def	plan_rows.py	54-65	space_forecast	space_forecast
+D1-205	cond	plan_rows.py	56-56	space_forecast	not h
+D1-206	cond	plan_rows.py	58-58	space_forecast	"heat_source_price" in h
+D1-207	def	plan_rows.py	68-78	dhw_forecast	dhw_forecast
+D1-208	cond	plan_rows.py	70-70	dhw_forecast	not h
+D1-209	const	plan_rows.py	82-85	FORECASTS	FORECASTS: Final[Mapping[str, Callable[[PlanHorizon], Sequence[Mapping[str, Any]]]]] = { "space_plan": space_forecast, "dhw_plan": dhw_forecast, }
+D1-210	def	published_plan.py	88-137	plan_horizon	plan_horizon
+D1-211	def	published_plan.py	97-99	plan_horizon.column	column
+D1-212	cond	published_plan.py	98-98	plan_horizon.column	values is not None and len(values)
+D1-213	cond	published_plan.py	103-103	plan_horizon	v is None
+D1-214	bool	published_plan.py	112-112	plan_horizon	zones or ()
+D1-215	bool	published_plan.py	112-112	plan_horizon	result.solar_gain_trajectory or result.timestamps
+D1-216	cond	published_plan.py	116-116	plan_horizon	v is None
+D1-217	bool	published_plan.py	125-125	plan_horizon	i < len(result.power_schedule) and plan_step_runs(result, i)
+D1-218	cond	published_plan.py	135-135	plan_horizon	"heat_source_price" in source_field
+D1-219	cond	published_plan.py	142-142	plan_views	not h
+D1-220	cond	published_plan.py	146-146	plan_views	v is None
+D1-221	def	published_plan.py	150-156	plan_views.view	view
+D1-222	cond	pump_arbiter.py	625-625	_band_kw	p_min is None
+D1-223	cond	pump_arbiter.py	625-625	_band_kw	p_max is None
+D1-224	cond	pump_arbiter.py	1504-1504	hold	held.miss(slot) > 1
+D1-225	cond	pump_arbiter.py	1702-1702	_held_back	armed
+D1-226	def	pump_arbiter.py	1743-1750	_return_own	_return_own
+D1-227	cond	pump_arbiter.py	1761-1761	_write_night_schedule	held.night_before and not quiet_windows.silent_rows(spec)
+D1-228	def	pump_arbiter.py	2036-2041	in_step	in_step
+D1-229	bool	pump_arbiter.py	2040-2041	in_step	not inp.entry_released and ( held.step_cut is None or held.step_cut == plan_step_start(now) or not step_gate(inp, now))
+D1-230	def	pump_arbiter.py	2044-2066	run_writers	run_writers
+D1-231	cond	pump_arbiter.py	2059-2059	run_writers	inputs().entry_released
+D1-232	bool	pump_arbiter.py	2062-2062	run_writers	bool(await write()) or owed
+D1-233	bool	pump_arbiter.py	2063-2063	run_writers	held.step_cut != cut or not in_step(held, inputs, dt_util.now())
+D1-234	cond	pump_arbiter.py	2064-2064	run_writers	not late
+D1-235	bool	pump_arbiter.py	2066-2066	run_writers	owed or late
+D1-236	cond	pump_arbiter.py	2286-2286	_release_row	not await _return_own(coord, inp, now)
+D1-237	const	quick_setup.py	103-103	WOOD_PROBES	WOOD_PROBES: Final = (CONF_WOOD_TANK_TOP_ENTITY, CONF_WOOD_TANK_BOTTOM_ENTITY)
+D1-238	def	quick_setup.py	187-208	changed_answers	changed_answers
+D1-239	cond	quick_setup.py	202-202	changed_answers	answer[FIELD_DHW_TANK] != said[FIELD_DHW_TANK]
+D1-240	cond	quick_setup.py	204-204	changed_answers	answer[FIELD_BUFFER_TANK] != said[FIELD_BUFFER_TANK]
+D1-241	cond	quick_setup.py	206-206	changed_answers	answer[FIELD_BUFFER_TANK]
+D1-242	def	quick_setup.py	211-221	_wood_tank_keys	_wood_tank_keys
+D1-243	cond	quick_setup.py	215-215	_wood_tank_keys	said and not tank
+D1-244	cond	quick_setup.py	217-217	_wood_tank_keys	current.get(key) is not None and not answers.get(key)
+D1-245	bool	quick_setup.py	218-218	_wood_tank_keys	current.get(CONF_WOOD_TANK_VOLUME) is not None or any(answers.get(key) for key in WOOD_PROBES)
+D1-246	cond	quick_setup.py	219-219	_wood_tank_keys	tank and not (said and recorded)
+D1-247	def	quick_setup.py	224-230	_configure_baseline	_configure_baseline
+D1-248	def	quick_setup.py	233-258	reanswer	reanswer
+D1-249	cond	quick_setup.py	250-250	reanswer	answered and not submitted.get(key)
+D1-250	cond	quick_setup.py	251-251	reanswer	key not in cleared
+D1-251	cond	quick_setup.py	252-252	reanswer	answers.keys() == shown.keys() and all(same(answers[key], shown[key]) for key in shown)
+D1-252	cond	quick_setup.py	256-256	reanswer	CONF_DHW_ENABLED not in changed
+D1-253	bool	quiet_windows.py	247-247	gchv_fits_pump	wall_clock(first[0]) != wall_clock(first[1]) and all(day[0] == first for day in days)
+D1-254	cond	quiet_windows.py	275-275	next_gchv_window	wall_clock(start) == wall_clock(end)
+D1-255	def	quiet_windows.py	401-408	_runs_silent	_runs_silent
+D1-256	bool	quiet_windows.py	408-408	_runs_silent	bool(limited.flag) and (limited.ok or limited.quiet)
+D1-257	cond	quiet_windows.py	436-436	measured_ceiling_kw	not _runs_silent(r)
+D1-258	cond	quiet_windows.py	442-442	measured_ceiling_kw	kw >= on_threshold_kw(ThermalParameters.from_config(config))
+D1-259	def	room_history.py	298-300	call_fractions	call_fractions
+D1-260	cond	room_history.py	300-300	call_fractions	v is None
+D1-261	def	room_history.py	308-324	correlations	correlations
+D1-262	def	room_history.py	335-366	separability	separability
+D1-263	cond	room_history.py	346-346	separability	known[i]
+D1-264	cond	room_history.py	354-354	separability	(twin := _collinear(list(calls).index(name), list(calls), r)) is not None
+D1-265	def	running_signal.py	103-105	compressor_on	compressor_on
+D1-266	cond	sensor.py	124-124	_quiet_windows_attributes	fraction is None
+D1-267	cond	sensor.py	1032-1032	ScheduleSensor.native_value	steps
+D1-268	cond	sensor.py	1289-1289	DHWScheduleSensor.native_value	any(p is not None for p in plan_rows.horizon_of(self.coordinator.data).get("dhw_power", ()))
+D1-269	bool	sensor.py	1480-1480	_next_slot_start	bool(slots) and horizon.get("t", [])[:1] == [slots[0].get("start")]
+D1-270	cond	sensor.py	2024-2024	PredictedIndoorTempSensor._waiting_for	plan_rows.horizon_of(self._data())
+D1-271	def	services.py	136-137	_option_number	_option_number
+D1-272	def	services.py	141-142	_option_hour	_option_hour
+D1-273	def	services.py	145-147	_option_numbers	_option_numbers
+D1-274	value	services.py	152-178	SERVICE_SCHEMA_SIMULATE_PLAN	SERVICE_SCHEMA_SIMULATE_PLAN = vol.Schema( { vol.Optional("target_temp"): _option_number(CONF_TARGET_TEMP), vol.Optional("min_temp"): _option_number(CONF_MIN_TE
+D1-275	value	services.py	229-238	SERVICE_SCHEMA_ASSIGN_ENTITY	SERVICE_SCHEMA_ASSIGN_ENTITY = vol.Schema( { vol.Required("key"): vol.In(sorted(setup_slots.ASSIGNABLE_KEYS)), vol.Required("entity_id"): cv.string, vol.Optiona
+D1-276	value	services.py	275-297	SERVICE_SCHEMA_APPLY_SCHEDULE	SERVICE_SCHEMA_APPLY_SCHEDULE = vol.Schema( { vol.Optional("day_start_hour"): _option_hour(CONF_DAY_START_HOUR), vol.Optional("day_end_hour"): _option_hour(CONF
+D1-277	value	services.py	517-540	SERVICE_SCHEMA_SET_THERMAL_PARAMS	SERVICE_SCHEMA_SET_THERMAL_PARAMS = vol.Schema( { **_option_numbers( "house_thermal_mass", "house_heat_loss_coefficient", "slab_thermal_mass", "slab_heat_transf
+D1-278	def	settings_index.py	213-216	field_label	field_label
+D1-279	cond	settings_index.py	215-215	field_label	section
+D1-280	def	silent_mode.py	90-93	held_fraction	held_fraction
+D1-281	value	store.py	511-511	_ARMED	_ARMED = "an entity without its baseline value, or a value without its entity, is dropped: nothing is restored"
+D1-282	cond	store.py	1338-1338	QuarantiningStore.async_save	self.keeps_document()
+D1-283	def	store.py	1345-1347	QuarantiningStore.keeps_document	keeps_document
+D1-284	cond	store.py	1356-1356	QuarantiningStore.async_read_landed	self.keeps_document()
+D1-285	cond	store.py	1379-1379	QuarantiningStore.async_save_if_changed	self.keeps_document()
+D1-286	cond	sysid.py	232-232	_held_equilibrium	p.nzone_active
+D1-287	def	sysid.py	280-305	_held_groups	_held_groups
+D1-288	cond	sysid.py	293-293	_held_groups	valved
+D1-289	cond	sysid.py	300-300	_held_groups	valved
+D1-290	cond	sysid.py	302-302	_held_groups	valved
+D1-291	cond	sysid.py	303-303	_held_groups	valved
+D1-292	bool	sysid.py	400-400	_predict_step_excursion_plant	state.zone_temperatures or (baseline,)
+D1-293	def	sysid.py	402-403	_predict_step_excursion_plant.off	off
+D1-294	bool	sysid.py	403-403	_predict_step_excursion_plant.off	state.zone_temperatures or (state.upper_floor_temperature,)
+D1-295	cond	sysid.py	455-455	HousePlant.of_params	p.several_zones and p.nzone_active
+D1-296	value	sysid.py	1409-1420	_ARM_CAUSE_TEXT	_ARM_CAUSE_TEXT = { "converged": "house already converged", "fit_recent": "ran {fit_days} days ago; waiting for the {fit_min_days} day minimum", "probe_recent":
+D1-297	cond	sysid.py	1968-1968	SystemIdentification.seed_from_plant	plant is not None and (plant.two_zone_enabled or plant.several_zones)
+D1-298	cond	sysid.py	1971-1971	SystemIdentification.seed_from_plant	plant.nzone_active and plant.several_zones
+D1-299	def	tariff.py	975-977	_bills_nothing	_bills_nothing
+D1-300	bool	tariff.py	977-977	_bills_nothing	bill.price_per_kw <= 0 or not np.isfinite(bill.threshold_kw)
+D1-301	def	tariff.py	980-989	_billed_excess	_billed_excess
+D1-302	cond	tariff.py	1007-1007	_peak_excess	_bills_nothing(bill)
+D1-303	cond	tariff.py	1315-1315	peak_cost_batch	_bills_nothing(bill)
+D1-304	def	thermal_model.py	648-653	ThermalParameters.zone_loss_bases	zone_loss_bases
+D1-305	def	thermal_model.py	2712-2714	step_humidity	step_humidity
+D1-306	def	thermal_model.py	2717-2719	mean_humidity	mean_humidity
+D1-307	value	topology.py	71-197	_SV	_SV: dict[str, str] = { "Outdoor temperature": "Utetemperatur", "Solar radiation": "Solinstrålning", "PV production": "Solcellsproduktion", "Indoor temperature"
+D1-308	value	topology.py	200-357	_DE	_DE: dict[str, str] = { "Valve set-point control": "Sollwertsteuerung des Ventils", "Heat pump loop flow": "Durchfluss im Wärmepumpenkreis", "Heat pump supply":
+D1-309	value	topology.py	360-462	_FI	_FI: dict[str, str] = { "Valve set-point control": "Venttiilin asetusarvon ohjaus", "Heat pump loop flow": "Lämpöpumppupiirin virtaus", "Heat pump supply": "Läm
+D1-310	value	topology.py	465-568	_NB	_NB: dict[str, str] = { "Valve set-point control": "Ventilens settpunktstyring", "Heat pump loop flow": "Varmepumpekretsens strømning", "Heat pump supply": "Var
+D1-311	value	topology.py	571-674	_DA	_DA: dict[str, str] = { "Valve set-point control": "Ventilens sætpunktsstyring", "Heat pump loop flow": "Varmepumpekredsens gennemstrømning", "Heat pump supply"
+D1-312	def	topology.py	1267-1269	_undrawn_section	_undrawn_section
+D1-313	cond	topology.py	1268-1268	_undrawn_section	isinstance(value, str)
+D1-314	cond	topology.py	1269-1269	_undrawn_section	rows
+D1-315	const	whatif.py	295-295	WhatIfSnapshot.configured_c	configured_c: float
+D1-316	const	whatif.py	297-297	WhatIfSnapshot.moved_from_c	moved_from_c: float | None
+D1-317	def	whatif.py	302-307	WhatIfSnapshot.mold_cap_c	mold_cap_c
+D1-318	cond	whatif.py	305-305	WhatIfSnapshot.mold_cap_c	(asked := overrides.get("target_temp")) is None
+D1-319	cond	whatif.py	307-307	WhatIfSnapshot.mold_cap_c	self.moved_from_c is None
+D1-320	const	zone_groups.py	439-439	Losses	Losses = tuple[float, Sequence[float]]
+D1-321	def	zone_groups.py	442-444	_in_order	_in_order
+D1-322	def	zone_groups.py	447-476	zone_anchor_pair	zone_anchor_pair
+D1-323	cond	zone_groups.py	468-471	zone_anchor_pair	min(first_then, first_now) > 1e-9 and any( was > 1e-9 and now and (void or abs(now * first_then / (first_now * was) - 1.0) > step) for was, now in zip(zones_then, zones_now) )
+D1-324	def	zone_groups.py	479-486	_reanchored_level	_reanchored_level
+D1-325	def	zone_groups.py	489-536	reanchor_zone_losses	reanchor_zone_losses
+D1-326	cond	zone_groups.py	524-524	reanchor_zone_losses	True
+D1-327	cond	zone_groups.py	526-526	reanchor_zone_losses	a and not scale_bounds[0] <= level <= scale_bounds[1]
+D1-328	cond	zone_groups.py	529-529	reanchor_zone_losses	loss > 0
+D1-329	cond	zone_groups.py	532-532	reanchor_zone_losses	zones_now[k] > 0 and phi[k] and not ratio_bounds[0] <= r <= ratio_bounds[1]
+D1-330	cond	zone_groups.py	533-533	reanchor_zone_losses	not outside
+D1-331	cond	zone_groups.py	536-536	reanchor_zone_losses	k in outside
+D1-332	value	zone_learning.py	45-45	LOWER	LOWER = "lower floor"
+D1-333	const	zone_learning.py	65-65	SplitZone.sensor_keys	sensor_keys: tuple[str, ...] = ()
+D1-334	const	zone_learning.py	66-66	SplitZone.place	place: int = 0
+D1-335	cond	zone_learning.py	69-69	SplitZone.air_c	self.place and state.zone_temperatures
+D1-336	cond	zone_learning.py	74-74	split_zones	params.nzone_active
+D1-337	cond	zone_learning.py	77-77	split_zones	i and group.sensor_entity
+D1-338	cond	zone_learning.py	93-93	measurable	z.zone_id not in (held or {}) and not z.air_c(opening) - opening.outdoor_temperature < HOUSE_LOSS_MIN_DELTA
+D1-339	cond	zone_learning.py	103-103	fold_splits	not np.isfinite(residual) or loss_residual_rejected(residual, f"{zone.zone_id} loss")
+D1-340	class	zone_learning.py	114-119	_Cycle	_Cycle
+D1-341	const	zone_learning.py	117-117	_Cycle.at	at: float
+D1-342	const	zone_learning.py	118-118	_Cycle.calls	calls: tuple[float | None, ...]
+D1-343	const	zone_learning.py	119-119	_Cycle.read	read: tuple[bool, ...]
+D1-344	class	zone_learning.py	122-170	GroupWatch	GroupWatch
+D1-345	def	zone_learning.py	125-131	GroupWatch.__init__	__init__
+D1-346	def	zone_learning.py	133-141	GroupWatch.observe	observe
+D1-347	cond	zone_learning.py	137-137	GroupWatch.observe	not params.nzone_active
+D1-348	cond	zone_learning.py	140-140	GroupWatch.observe	t is None
+D1-349	def	zone_learning.py	143-145	GroupWatch.close	close
+D1-350	def	zone_learning.py	147-150	GroupWatch.hold	hold
+D1-351	cond	zone_learning.py	149-149	GroupWatch.hold	params.nzone_active
+D1-352	def	zone_learning.py	152-161	GroupWatch.over	over
+D1-353	cond	zone_learning.py	158-158	GroupWatch.over	not rows
+D1-354	cond	zone_learning.py	160-160	GroupWatch.over	None in column
+D1-355	bool	zone_learning.py	161-161	GroupWatch.over	a and b
+D1-356	def	zone_learning.py	163-170	GroupWatch._rows	_rows
+D1-357	cond	zone_learning.py	165-165	GroupWatch._rows	c.at <= start
+D1-358	cond	zone_learning.py	166-166	GroupWatch._rows	opened is None
+D1-359	cond	zone_learning.py	168-168	GroupWatch._rows	i >= opened and (i <= opened or c.at < end)
+D1-360	cond	zone_learning.py	170-170	GroupWatch._rows	spans.sum() > 0.0
+D1-361	const	zone_learning.py	173-173	_WATCHES	_WATCHES: WeakKeyDictionary[Any, GroupWatch] = WeakKeyDictionary()
+D1-362	def	zone_learning.py	176-178	watch_of	watch_of
+D1-363	cond	zone_learning.py	178-178	watch_of	params.nzone_active
+D1-364	def	zone_learning.py	181-194	group_calls	group_calls
+D1-365	cond	zone_learning.py	186-186	group_calls	r.problem is None
+D1-366	cond	zone_learning.py	186-186	group_calls	r.entity_id.startswith("climate.")
+D1-367	def	zone_learning.py	188-192	group_calls.share	share
+D1-368	cond	zone_learning.py	189-189	group_calls.share	not group.emitter_share
+D1-369	cond	zone_learning.py	191-191	group_calls.share	room.startswith("climate.")
+D1-370	cond	zone_learning.py	192-192	group_calls.share	calls and None not in calls
+D1-371	def	zone_learning.py	197-211	replay_params	replay_params
+D1-372	cond	zone_learning.py	203-203	replay_params	c is not None
+D1-373	cond	zone_learning.py	205-205	replay_params	len(known) != len(params.zone_groups) or not sum(shares) > 0.0
+D1-374	cond	zone_learning.py	211-211	replay_params	mixing_valve.is_throttling(params.mixing_valve_mode)
+D1-375	def	zone_learning.py	214-221	replay_model	replay_model
+D1-376	cond	zone_learning.py	217-217	replay_model	model.params.nzone_active
+D1-377	def	zone_learning.py	224-234	carried	carried
+D1-378	cond	zone_learning.py	229-229	carried	end is None or end.zone_temperatures is None
+D1-379	cond	zone_learning.py	234-234	carried	ok
+D1-380	def	zone_learning.py	237-242	carry	carry
+D1-381	cond	zone_learning.py	239-239	carry	slab is None
+D1-382	cond	zone_learning.py	240-240	carry	params.nzone_active and baseline is not None
+D1-383	def	zone_learning.py	245-250	house_slab_c	house_slab_c
+D1-384	cond	zone_learning.py	247-247	house_slab_c	state is None or not params.nzone_active or state.zone_slab_temperatures is None
+D1-385	cond	zone_learning.py	250-250	house_slab_c	slab is None
+D1-386	def	zone_learning.py	253-277	held_back	held_back
+D1-387	cond	zone_learning.py	263-263	held_back	c is None
+D1-388	cond	zone_learning.py	265-265	held_back	report is None
+D1-389	cond	zone_learning.py	269-269	held_back	not read[j]
+D1-390	cond	zone_learning.py	271-271	held_back	group.emitter_share
+D1-391	cond	zone_learning.py	272-272	held_back	not group.sensor_entity
+D1-392	cond	zone_learning.py	272-272	held_back	not read[i]
+D1-393	cond	zone_learning.py	273-273	held_back	unread is not None
+D1-394	cond	zone_learning.py	273-273	held_back	unknown is not None
+D1-395	bool	zone_learning.py	274-274	held_back	verdict.get("collinear_with") or own
+D1-396	cond	zone_learning.py	275-275	held_back	why[0] != "separable"
+D1-397	def	zone_learning.py	280-285	_mean_of	_mean_of
+D1-398	const	zone_learning.py	289-289	_PAIR_R	_PAIR_R = 0.7
+D1-399	def	zone_learning.py	292-310	_group_row	_group_row
+D1-400	cond	zone_learning.py	298-298	_group_row	not columns
+D1-401	cond	zone_learning.py	300-300	_group_row	group.sensor_entity
+D1-402	cond	zone_learning.py	300-300	_group_row	group.rooms
+D1-403	cond	zone_learning.py	303-303	_group_row	np.isnan(t)
+D1-404	cond	zone_learning.py	308-308	_group_row	share.size
+D1-405	cond	zone_learning.py	309-309	_group_row	others.size
+D1-406	def	zone_learning.py	313-327	group_identifiability_report	group_identifiability_report
+D1-407	cond	zone_learning.py	320-320	group_identifiability_report	not groups
+D1-408	cond	zone_learning.py	322-322	group_identifiability_report	room in history.rooms
+D1-409	cond	zone_learning.py	323-323	group_identifiability_report	columns
+D1-410	cond	zone_learning.py	325-325	group_identifiability_report	r[i, j] >= _PAIR_R
+D1-411	def	zone_learning.py	330-347	stored_splits	stored_splits
+D1-412	def	zone_learning.py	336-338	stored_splits.read	read
+D1-413	cond	zone_learning.py	338-338	stored_splits.read	isinstance(held, Mapping)
+D1-414	def	zone_learning.py	340-344	stored_splits.split	split
+D1-415	cond	zone_learning.py	342-342	stored_splits.split	ratio is None or count is None or not 0.0 <= count <= 2**31
+D1-416	def	zone_learning.py	350-360	saved_splits	saved_splits
+D1-417	cond	zone_learning.py	352-352	saved_splits	not params.nzone_active
+D1-418	def	zone_learning.py	363-366	published	published
+D1-419	cond	zone_learning.py	365-365	published	not params.nzone_active
+D1-420	def	zone_learning.py	369-379	swapped	swapped
+D1-421	bool	zone_learning.py	375-375	swapped	isinstance(house, Mapping) and sensor_changed(house.get(CONF_OUTDOOR_TEMP_ENTITY), now[CONF_OUTDOOR_TEMP_ENTITY])
+D1-422	cond	zone_learning.py	377-377	swapped	name in fitted
+D1-423	cond	zone_learning.py	379-379	swapped	outdoor or (isinstance(was, Mapping) and sensor_changed(was.get(group), entity or ""))
+D1-424	def	zone_learning.py	382-404	reanchored	reanchored
+D1-425	cond	zone_learning.py	392-392	reanchored	"zone_loss_anchors" in live
+D1-426	cond	zone_learning.py	395-395	reanchored	"zone_loss_anchors" in stored
+D1-427	bool	zone_learning.py	396-396	reanchored	live["lower_floor_loss_anchor"] or 0.0
+D1-428	cond	zone_learning.py	397-397	reanchored	isinstance(held, Mapping)
+D1-429	cond	zone_learning.py	404-404	reanchored	new is None
+D1C-001	bool	www/heatpump-optimizer-card.js	17640-17640	WhatIfPanel.html	saved > ceiling && draft.dhwMin === this.base.dhwMin
+D1C-002	cond	www/heatpump-optimizer-card.js	17667-17667	WhatIfPanel.html	draft.dayEnd
+D1C-003	cond	www/heatpump-optimizer-card.js	17670-17670	WhatIfPanel.html	draft.dayEnd
+D1C-004	cond	www/heatpump-optimizer-card.js	17764-17764	WhatIfPanel.html	heldBack || lowered
+D1C-005	cond	www/heatpump-optimizer-card.js	17765-17765	WhatIfPanel.html	heldBack
+D1C-006	cond	www/heatpump-optimizer-card.js	17766-17766	WhatIfPanel.html	heldBack
+D1C-007	def	www/heatpump-optimizer-card.js	17790-17803	WhatIfPanel.stored	stored() { return { comfort: this.currentComfortTemp(), dhwMin: this.currentDhwMin(), dayStart: this.host.plan.attr("day_start_hour", 7), dayEnd: this.host.plan.attr("day_end_hour", 22), // None on an install without hot water, so the save's and the // simulation's window checks judge no window the 
+D1C-008	def	www/heatpump-optimizer-card.js	17807-17816	WhatIfPanel.follow	follow() { const draft = this.draft(); const now = this.stored(); const base = this.stored(); for (const key of Object.keys(now)) { if (JSON.stringify(draft[key]) !== JSON.stringify(this.base[key])) continue; draft[key] = now[key]; this.base[key] = base[key]; } }
+D1C-009	cond	www/heatpump-optimizer-card.js	17812-17812	WhatIfPanel.follow	JSON.stringify(draft[key]) !== JSON.stringify(this.base[key])
+D1C-010	def	www/heatpump-optimizer-card.js	17819-17827	WhatIfPanel.fields	fields(values) { return { day_start_hour: values.dayStart, day_end_hour: values.dayEnd, comfort_temp_day: values.comfort, ...this.hotWaterFields(values), ...quietServiceFields(values), }; }
+D1C-011	def	www/heatpump-optimizer-card.js	17831-17846	WhatIfPanel.changes	changes() { const now = this.fields(this.draft()); const was = this.fields(this.base); const out = Object.fromEntries( Object.entries(now).filter(([key, value]) => value !== was[key]) ); // The integration publishes the fraction beside a quiet row only, so the // first silent row is sent with the fr
+D1C-012	cond	www/heatpump-optimizer-card.js	17840-17841	WhatIfPanel.changes	out.quiet_silent_windows && this.host.plan.attr("silent_mode_power_fraction", null) === null
+D1C-013	cond	www/heatpump-optimizer-card.js	18169-18169	WhatIfPanel.onSlotEdit	end !== null
+D1C-014	bool	www/heatpump-optimizer-card.js	18169-18169	WhatIfPanel.onSlotEdit	end || 24
+D1C-015	cond	www/heatpump-optimizer-card.js	18189-18189	WhatIfPanel.onSlotEdit	fracEl && ev && ev.currentTarget === fracEl
+D1C-016	cond	www/heatpump-optimizer-card.js	18310-18311	WhatIfPanel.onSaveSchedule	("day_start_hour" in changes || "day_end_hour" in changes) && draft.dayStart === draft.dayEnd
+D1C-017	cond	www/heatpump-optimizer-card.js	18317-18317	WhatIfPanel.onSaveSchedule	!Object.keys(changes).length
+D1C-018	bool	www/heatpump-optimizer-card.js	18344-18344	WhatIfPanel.onSaveSchedule	"comfort_temp_day" in changes && { target_temperature: changes.comfort_temp_day }
+D1C-019	cond	www/heatpump-optimizer-card.js	18394-18394	WhatIfPanel.overrides	"comfort_temp_day" in out
+D1C-020	bool	www/heatpump-optimizer-card.js	18395-18395	WhatIfPanel.overrides	this.draft().woodSlots || []
+F-001	cond	circulation.py	32-32	<module>	TYPE_CHECKING
+F-002	cond	coordinator.py	677-677	_note_solve_failure	coord._pipeline.hub.fail() == SOLVE_FAILURE_ISSUE_COUNT
+F-003	const	coordinator.py	3264-3264	HeatPumpOptimizerCoordinator._optimization_result	_optimization_result = _view("_pipeline.hub.result")
+F-004	const	coordinator.py	3265-3265	HeatPumpOptimizerCoordinator._last_optimization	_last_optimization = _view("_pipeline.hub.solved_at")
+F-005	const	coordinator.py	3266-3266	HeatPumpOptimizerCoordinator._solve_failures	_solve_failures = _view("_pipeline.hub.failures")
+F-006	const	coordinator.py	3267-3267	HeatPumpOptimizerCoordinator._next_optimization	_next_optimization = _view("_pipeline.hub.next_at")
+F-007	const	coordinator.py	3268-3268	HeatPumpOptimizerCoordinator._current_action	_current_action = _view("_pipeline.hub.action")
+F-008	const	coordinator.py	3269-3269	HeatPumpOptimizerCoordinator._fuse_advisor	_fuse_advisor = _view("_fuse.verdict")
+F-009	const	coordinator.py	3270-3270	HeatPumpOptimizerCoordinator._fuse_advisor_at	_fuse_advisor_at = _view("_fuse.at")
+F-010	def	coordinator.py	3988-3989	HeatPumpOptimizerCoordinator.price_rows	price_rows
+F-011	bool	coordinator.py	3989-3989	HeatPumpOptimizerCoordinator.price_rows	self._prices or ()
+F-012	bool	coordinator.py	5445-5445	HeatPumpOptimizerCoordinator._solve_hubs	band or solve_record.solve_band(self._accuracy.draw, ctx._thermal_params, ctx._config, now.timestamp())
+F-013	def	coordinator.py	5530-5559	HeatPumpOptimizerCoordinator._pipeline	_pipeline
+F-014	def	coordinator.py	5565-5586	HeatPumpOptimizerCoordinator._note_blocked_channels	_note_blocked_channels
+F-015	def	coordinator.py	5588-5592	HeatPumpOptimizerCoordinator._solve_landed	_solve_landed
+F-016	def	coordinator.py	5594-5603	HeatPumpOptimizerCoordinator._solve_tail	_solve_tail
+F-017	cond	coordinator.py	5703-5703	HeatPumpOptimizerCoordinator._update_current_state	solved_at is not None and not_ahead(solved_at, now) is now
+F-018	cond	coordinator.py	7808-7808	HeatPumpOptimizerCoordinator._maybe_run_fuse_advisor	self._fuse_kw() is None or smaller is None
+F-019	cond	coordinator.py	7819-7819	HeatPumpOptimizerCoordinator._maybe_run_fuse_advisor	signals.space_blocked or signals.dhw_blocked
+F-020	bool	coordinator.py	8773-8773	HeatPumpOptimizerCoordinator._record_accuracy	drawn or 0.0
+F-021	cond	coordinator.py	8783-8783	HeatPumpOptimizerCoordinator._record_accuracy	price is None
+F-022	cond	coordinator.py	8784-8784	HeatPumpOptimizerCoordinator._record_accuracy	drawn is None or paid is None
+F-023	bool	coordinator.py	9418-9419	HeatPumpOptimizerCoordinator._observe_frequency	planned_draw_runs(pump_arbiter.served_kw(self, self._commanded_split())) and reported >= hz_min and not defrost_interval(self._pump_signals.defrosting)
+F-024	class	cycle_draw.py	43-71	CycleDraw	CycleDraw
+F-025	const	cycle_draw.py	47-47	CycleDraw._kw	_kw: float | None = None
+F-026	const	cycle_draw.py	48-48	CycleDraw._at	_at: datetime | None = None
+F-027	const	cycle_draw.py	49-49	CycleDraw._mean_kw	_mean_kw: float = 0.0
+F-028	const	cycle_draw.py	50-50	CycleDraw._metered_s	_metered_s: float = 0.0
+F-029	const	cycle_draw.py	52-52	CycleDraw.closed	closed: tuple[float | None, float | None] = (None, None)
+F-030	const	cycle_draw.py	53-53	CycleDraw.unsub	unsub: Callable[[], None] | None = None
+F-031	def	cycle_draw.py	55-64	CycleDraw.note	note
+F-032	cond	cycle_draw.py	57-57	CycleDraw.note	self._kw is not None and self._at is not None
+F-033	cond	cycle_draw.py	59-59	CycleDraw.note	held_s > 0.0
+F-034	def	cycle_draw.py	66-71	CycleDraw.close	close
+F-035	bool	cycle_draw.py	68-68	CycleDraw.close	kw is not None and kw == self._kw
+F-036	cond	cycle_draw.py	70-70	CycleDraw.close	heard and self._metered_s > 0.0
+F-037	const	cycle_draw.py	74-74	_DRAWS	_DRAWS: WeakKeyDictionary[Any, CycleDraw] = WeakKeyDictionary()
+F-038	def	cycle_draw.py	77-79	draw_of	draw_of
+F-039	bool	cycle_draw.py	79-79	draw_of	_DRAWS.get(coord) or _DRAWS.setdefault(coord, CycleDraw())
+F-040	def	cycle_draw.py	82-85	mean_kw	mean_kw
+F-041	cond	cycle_draw.py	85-85	mean_kw	closing_kw == reading_kw
+F-042	def	cycle_draw.py	88-99	attach	attach
+F-043	cond	cycle_draw.py	91-91	attach	draw.unsub is not None or not config.heat_pump_power_entity
+F-044	def	cycle_draw.py	95-97	attach._changed	_changed
+F-045	def	cycle_draw.py	102-107	detach	detach
+F-046	cond	cycle_draw.py	105-105	detach	draw.unsub is not None
+F-047	def	dhw_start.py	77-80	charge_open	charge_open
+F-048	bool	dhw_start.py	80-80	charge_open	was_open or under_way or tank_c is None or start_below_c is None or tank_c < start_below_c
+F-049	const	dhw_start.py	84-84	CHARGE_FALL_K	CHARGE_FALL_K = 1.0
+F-050	def	dhw_start.py	87-95	charge_lasts	charge_lasts
+F-051	cond	dhw_start.py	91-91	charge_lasts	tank_c is None or read is False
+F-052	cond	dhw_start.py	93-93	charge_lasts	read or (below_c is not None and tank_c < below_c)
+F-053	cond	dhw_start.py	95-95	charge_lasts	peak_c is not None and peak_c - CHARGE_FALL_K < tank_c < top_c
+F-054	def	dhw_start.py	98-101	without_run	without_run
+F-055	cond	dhw_start.py	100-100	without_run	not dhw[k] > 0.0
+F-056	const	duty_switch.py	527-527	_Record.dhw_run	dhw_run: tuple[datetime, bool] | None = None
+F-057	const	duty_switch.py	529-529	_Record.charge	charge: bool | None = None
+F-058	const	duty_switch.py	530-530	_Record.charge_peak_c	charge_peak_c: float | None = None
+F-059	const	duty_switch.py	532-532	_Record.tank_unread	tank_unread: bool = False
+F-060	def	duty_switch.py	835-851	note_charge	note_charge
+F-061	cond	duty_switch.py	843-843	note_charge	combi
+F-062	cond	duty_switch.py	844-844	note_charge	r.ok
+F-063	cond	duty_switch.py	846-846	note_charge	duty in ("dhw", "space", "idle")
+F-064	cond	duty_switch.py	847-847	note_charge	read is None
+F-065	cond	duty_switch.py	849-849	note_charge	read is None
+F-066	bool	duty_switch.py	850-850	note_charge	tank is None or below_c is None
+F-067	def	duty_switch.py	854-862	_class_charge	_class_charge
+F-068	cond	duty_switch.py	858-858	_class_charge	pending is not None
+F-069	cond	duty_switch.py	859-859	_class_charge	mode_id
+F-070	cond	duty_switch.py	860-860	_class_charge	off or running is False or (mode.known and not mode.dhw)
+F-071	cond	duty_switch.py	862-862	_class_charge	running and mode.known and not mode.space_heat and reads_back(rec.hass, mode_id)
+F-072	def	duty_switch.py	865-868	drop_run	drop_run
+F-073	cond	duty_switch.py	867-867	drop_run	not control
+F-074	def	duty_switch.py	871-884	run_open	run_open
+F-075	cond	duty_switch.py	877-877	run_open	not dhw_kw > 0.0
+F-076	cond	duty_switch.py	880-880	run_open	rec.dhw_run is None or rec.dhw_run[0] != step
+F-077	bool	duty_switch.py	881-881	run_open	rec.dhw_run or (step, False)
+F-078	bool	duty_switch.py	882-882	run_open	was_open and 0.0 <= utc_elapsed_seconds(step, was) <= PLAN_STEP_MINUTES * 60.0
+F-079	def	duty_switch.py	887-889	forget_closed	forget_closed
+F-080	cond	duty_switch.py	889-889	forget_closed	rec.dhw_run and rec.dhw_run[1]
+F-081	def	duty_switch.py	892-902	_charge_kept	_charge_kept
+F-082	cond	duty_switch.py	900-900	_charge_kept	pending is not None
+F-083	bool	duty_switch.py	901-901	_charge_kept	told is True and (signals.mode.dhw or not signals.mode_observed)
+F-084	bool	duty_switch.py	902-902	_charge_kept	rec.charge or (held_open and (served or (rec.tank_unread and newest)))
+F-085	bool	duty_switch.py	920-920	solve_fields	rec.dhw_run is not None and rec.dhw_run[1]
+F-086	cond	duty_switch.py	921-921	solve_fields	rec.dhw_run is not None and not held_open
+F-087	cond	duty_switch.py	927-927	solve_fields	observed is None and rec.charge is not None
+F-088	cond	early_cutoff.py	89-89	<module>	TYPE_CHECKING
+F-089	cond	fault_hold.py	42-42	<module>	TYPE_CHECKING
+F-090	cond	freq_control.py	277-277	FrequencyMap.recommend	below is None
+F-091	const	fuse_advisor.py	14-14	_LOGGER	_LOGGER = logging.getLogger(__name__)
+F-092	const	fuse_advisor.py	16-16	RETRY	RETRY = timedelta(days=6)
+F-093	const	fuse_advisor.py	17-17	EVERY_S	EVERY_S = 7 * 24 * 3600.0
+F-094	class	fuse_advisor.py	21-32	FuseQuestion	FuseQuestion
+F-095	const	fuse_advisor.py	24-24	FuseQuestion.now	now: datetime
+F-096	const	fuse_advisor.py	25-25	FuseQuestion.amps	amps: float
+F-097	const	fuse_advisor.py	26-26	FuseQuestion.smaller	smaller: float
+F-098	const	fuse_advisor.py	27-27	FuseQuestion.candidate_kw	candidate_kw: float
+F-099	const	fuse_advisor.py	28-28	FuseQuestion.stored	stored: Callable[[], Awaitable[tuple[FuseAdvisor, datetime | None] | None]]
+F-100	const	fuse_advisor.py	29-29	FuseQuestion.may_solve	may_solve: Callable[[], bool]
+F-101	const	fuse_advisor.py	30-30	FuseQuestion.baseline_kw	baseline_kw: Callable[[], float]
+F-102	const	fuse_advisor.py	31-31	FuseQuestion.simulate	simulate: Callable[[float], Awaitable[Mapping[str, Any]]]
+F-103	const	fuse_advisor.py	32-32	FuseQuestion.steady_key	steady_key: str
+F-104	class	fuse_advisor.py	36-76	FuseWatch	FuseWatch
+F-105	const	fuse_advisor.py	39-39	FuseWatch.verdict	verdict: FuseAdvisor = field(default_factory=lambda: FuseAdvisor())
+F-106	const	fuse_advisor.py	40-40	FuseWatch.at	at: datetime | None = None
+F-107	def	fuse_advisor.py	42-76	FuseWatch.review	review
+F-108	cond	fuse_advisor.py	43-43	FuseWatch.review	self.at is None and (loaded := await ask.stored()) is not None
+F-109	cond	fuse_advisor.py	45-45	FuseWatch.review	blocked is not None
+F-110	bool	fuse_advisor.py	50-51	FuseWatch.review	self.at is not None and utc_elapsed_seconds(ask.now, self.at) < EVERY_S and self.verdict.get("month") == month
+F-111	cond	fuse_advisor.py	52-52	FuseWatch.review	fresh or not ask.may_solve()
+F-112	cond	fuse_advisor.py	56-56	FuseWatch.review	"error" in answer or (answer.get("overrides") or {}).get("power_cap_kw") != cap_kw
+F-113	cond	fuse_advisor.py	59-59	FuseWatch.review	"candidate_kw" not in self.verdict
+F-114	bool	fuse_advisor.py	63-63	FuseWatch.review	answer.get("power_cap_breach_c") or 0.0
+F-115	bool	fuse_advisor.py	74-74	FuseWatch.review	answer.get("projected_peak_kw") or 0.0
+F-116	cond	heat_curve.py	70-70	<module>	TYPE_CHECKING
+F-117	def	inputs.py	1139-1141	switch_reads	switch_reads
+F-118	cond	number_restore.py	26-26	<module>	TYPE_CHECKING
+F-119	const	off_restore.py	118-118	STOP_WAIT_S	STOP_WAIT_S = 10.0
+F-120	const	off_restore.py	152-152	Restorer.switch	switch: bool = False
+F-121	const	off_restore.py	164-164	_CLOSING_REASONS	_CLOSING_REASONS = ("unload", "stop", "remove")
+F-122	const	off_restore.py	179-179	_STOP_RESTORES	_STOP_RESTORES: dict[str, bool] = {}
+F-123	const	off_restore.py	253-253	_Held.let_go_by	let_go_by: float | None = None
+F-124	def	off_restore.py	283-286	armed	armed
+F-125	bool	off_restore.py	286-286	armed	held is not None and key in held.armed
+F-126	def	off_restore.py	289-294	async_disarm	async_disarm
+F-127	cond	off_restore.py	291-291	async_disarm	armed(entry, key)
+F-128	cond	off_restore.py	439-439	async_arm	restorer is not None and key not in held.armed and _reads_off(hass, restorer)
+F-129	cond	off_restore.py	554-554	async_restore	held.closing and reason not in _CLOSING_REASONS
+F-130	def	off_restore.py	576-578	_reads_off	_reads_off
+F-131	bool	off_restore.py	578-578	_reads_off	restorer.switch and switch_reads(hass, restorer.entity_id) is False
+F-132	def	off_restore.py	581-584	_named	_named
+F-133	bool	off_restore.py	584-584	_named	context is not None and context.user_id is not None
+F-134	def	off_restore.py	587-614	_watch_hold	_watch_hold
+F-135	def	off_restore.py	600-612	_watch_hold._changed	_changed
+F-136	cond	off_restore.py	604-604	_watch_hold._changed	now is None
+F-137	cond	off_restore.py	606-606	_watch_hold._changed	before is None
+F-138	cond	off_restore.py	607-607	_watch_hold._changed	now
+F-139	bool	off_restore.py	610-610	_watch_hold._changed	before is True and _named(new) and new.context != getattr(old, "context", None)
+F-140	cond	off_restore.py	611-611	_watch_hold._changed	over
+F-141	def	off_restore.py	617-620	_stop_switches	_stop_switches
+F-142	cond	off_restore.py	619-619	_stop_switches	stop
+F-143	cond	off_restore.py	620-620	_stop_switches	restorer is not None and restorer.switch
+F-144	def	off_restore.py	623-631	_disarm_unwatched	_disarm_unwatched
+F-145	cond	off_restore.py	630-630	_disarm_unwatched	_reads_off(hass, restorer) and _named(state) and state.last_changed == state.last_updated
+F-146	cond	off_restore.py	716-716	async_setup	_STOP_RESTORES.get(k)
+F-147	def	off_restore.py	723-724	async_setup._stop	_stop
+F-148	def	off_restore.py	733-755	async_let_go	async_let_go
+F-149	cond	off_restore.py	741-741	async_let_go	reason == "remove"
+F-150	cond	off_restore.py	743-743	async_let_go	not any(_STOP_RESTORES.get(key) for key in held.armed.keys() | held.writing.keys())
+F-151	cond	off_restore.py	746-746	async_let_go	held.let_go_by is None
+F-152	cond	off_restore.py	748-748	async_let_go	now >= held.let_go_by
+F-153	def	pump_arbiter.py	1104-1106	_disinfection_step	_disinfection_step
+F-154	bool	pump_arbiter.py	1106-1106	_disinfection_step	(inp.action or {}).get("dhw_reason") == REASON_LEGIONELLA or bool(inp.disinfecting)
+F-155	cond	pump_arbiter.py	1735-1735	_observe	not dropped and duty in ("dhw", "idle") and _lapsed(inp, held, now)
+F-156	cond	pump_arbiter.py	1798-1798	_arbitrate	mode == DUTY_CONTROL
+F-157	def	pump_arbiter.py	1872-1891	_effective	_effective
+F-158	cond	pump_arbiter.py	1882-1882	_effective	_plan_speaks(inp)
+F-159	bool	pump_arbiter.py	1883-1883	_effective	getattr(inp.plan, "dhw_power_schedule", None) or []
+F-160	cond	pump_arbiter.py	1884-1884	_effective	i is None or _disinfection_step(inp) or held.active(boost.CHANNEL_DHW, now) or held.active(boost.CHANNEL_SPACE, now) or i >= len(dhw)
+F-161	cond	pump_arbiter.py	1887-1887	_effective	duty_switch.run_open(rec, inp.plan.timestamps[i], dhw[i], tank, below)
+F-162	def	pump_arbiter.py	1894-1899	served_kw	served_kw
+F-163	bool	pump_arbiter.py	1897-1898	served_kw	duty_mode(inp.config) != DUTY_CONTROL or _effective( duty_switch.record_for(coord), boost.held_for(coord), inp, dt_util.now()) is inp
+F-164	cond	pump_arbiter.py	1899-1899	served_kw	served
+F-165	cond	pump_arbiter.py	1946-1946	switch_supply	on and switch_reads(hass, entity_id)
+F-166	cond	pump_arbiter.py	2194-2194	supply_on	entity
+F-167	cond	pump_signals.py	103-103	<module>	TYPE_CHECKING
+F-168	def	pump_slots.py	23-36	entities	entities
+F-169	def	pump_slots.py	39-44	slot_entity	slot_entity
+F-170	cond	pump_slots.py	41-41	slot_entity	slot in NIGHT_KEYS
+F-171	def	pump_slots.py	47-62	observed	observed
+F-172	cond	pump_slots.py	51-51	observed	slot in NIGHT_KEYS
+F-173	def	pump_slots.py	65-77	differs	differs
+F-174	cond	pump_slots.py	67-67	differs	slot in NIGHT_KEYS
+F-175	def	pump_slots.py	80-88	service	service
+F-176	cond	pump_slots.py	86-86	service	slot in NIGHT_KEYS
+F-177	cond	solve_pipeline.py	22-22	<module>	TYPE_CHECKING
+F-178	const	solve_pipeline.py	27-27	_LOGGER	_LOGGER = logging.getLogger(__name__)
+F-179	class	solve_pipeline.py	31-57	HubWriteBuffer	HubWriteBuffer
+F-180	const	solve_pipeline.py	34-34	HubWriteBuffer.result	result: OptimizationResult | None = None
+F-181	const	solve_pipeline.py	35-35	HubWriteBuffer.solved_at	solved_at: datetime | None = None
+F-182	const	solve_pipeline.py	36-36	HubWriteBuffer.failures	failures: int = 0
+F-183	const	solve_pipeline.py	37-37	HubWriteBuffer.next_at	next_at: datetime | None = None
+F-184	const	solve_pipeline.py	38-38	HubWriteBuffer.action	action: CurrentAction = field(default_factory=lambda: CurrentAction())
+F-185	def	solve_pipeline.py	40-42	HubWriteBuffer.commit	commit
+F-186	def	solve_pipeline.py	44-47	HubWriteBuffer.fail	fail
+F-187	def	solve_pipeline.py	49-51	HubWriteBuffer.hand_over	hand_over
+F-188	def	solve_pipeline.py	53-54	HubWriteBuffer.run_action	run_action
+F-189	def	solve_pipeline.py	56-57	HubWriteBuffer.schedule_next	schedule_next
+F-190	class	solve_pipeline.py	61-74	SolveReads	SolveReads
+F-191	const	solve_pipeline.py	64-64	SolveReads.clock	clock: Callable[[], datetime]
+F-192	const	solve_pipeline.py	65-65	SolveReads.gate	gate: Callable[[], Any]
+F-193	const	solve_pipeline.py	66-66	SolveReads.mode	mode: Callable[[], str]
+F-194	const	solve_pipeline.py	67-67	SolveReads.released	released: Callable[[], bool]
+F-195	const	solve_pipeline.py	68-68	SolveReads.stopping	stopping: Callable[[], bool]
+F-196	const	solve_pipeline.py	69-69	SolveReads.horizon	horizon: Callable[[datetime], Any]
+F-197	const	solve_pipeline.py	70-70	SolveReads.provenance	provenance: Callable[[], Any]
+F-198	const	solve_pipeline.py	71-71	SolveReads.pinned	pinned: Callable[[], Any]
+F-199	const	solve_pipeline.py	72-72	SolveReads.build_record	build_record: Callable[[datetime, Any], SolveRecord]
+F-200	const	solve_pipeline.py	73-73	SolveReads.optimizer	optimizer: Callable[[SolveRecord], HeatPumpOptimizer]
+F-201	const	solve_pipeline.py	74-74	SolveReads.cutter	cutter: Callable[[], HeatPumpOptimizer]
+F-202	class	solve_pipeline.py	78-94	SolveEffects	SolveEffects
+F-203	const	solve_pipeline.py	81-81	SolveEffects.announce	announce: Callable[[], None]
+F-204	const	solve_pipeline.py	82-82	SolveEffects.prepare	prepare: Callable[[], Awaitable[None]]
+F-205	const	solve_pipeline.py	83-83	SolveEffects.planning	planning: Callable[[Any], None]
+F-206	const	solve_pipeline.py	84-84	SolveEffects.run_solver	run_solver: Callable[[HeatPumpOptimizer, Any], Awaitable[OptimizationResult]]
+F-207	const	solve_pipeline.py	85-85	SolveEffects.fixed_mode	fixed_mode: Callable[[], None]
+F-208	const	solve_pipeline.py	86-86	SolveEffects.note_release	note_release: Callable[[OptimizationResult, Any], None]
+F-209	const	solve_pipeline.py	87-87	SolveEffects.issued	issued: Callable[[datetime, Any, Any], None]
+F-210	const	solve_pipeline.py	88-88	SolveEffects.landed	landed: Callable[[OptimizationResult, datetime], None]
+F-211	const	solve_pipeline.py	89-89	SolveEffects.adopt	adopt: Callable[[CurrentAction, datetime], None]
+F-212	const	solve_pipeline.py	90-90	SolveEffects.stamp	stamp: Callable[[datetime], None]
+F-213	const	solve_pipeline.py	91-91	SolveEffects.overlay	overlay: Callable[[], None]
+F-214	const	solve_pipeline.py	92-92	SolveEffects.experiment	experiment: Callable[[np.ndarray], Awaitable[None]]
+F-215	const	solve_pipeline.py	93-93	SolveEffects.tail	tail: Callable[[SolveRecord], Awaitable[None]]
+F-216	const	solve_pipeline.py	94-94	SolveEffects.failed	failed: Callable[[Exception], None]
+F-217	class	solve_pipeline.py	98-182	SolvePipeline	SolvePipeline
+F-218	const	solve_pipeline.py	101-101	SolvePipeline.reads	reads: SolveReads
+F-219	const	solve_pipeline.py	102-102	SolvePipeline.effects	effects: SolveEffects
+F-220	const	solve_pipeline.py	103-103	SolvePipeline.hub	hub: HubWriteBuffer = field(default_factory=HubWriteBuffer)
+F-221	def	solve_pipeline.py	105-112	SolvePipeline.cut	cut
+F-222	cond	solve_pipeline.py	108-108	SolvePipeline.cut	self.hub.result is not None
+F-223	bool	solve_pipeline.py	109-109	SolvePipeline.cut	by or self.reads.cutter()
+F-224	def	solve_pipeline.py	114-119	SolvePipeline._optimizer	_optimizer
+F-225	cond	solve_pipeline.py	117-117	SolvePipeline._optimizer	self.hub.result is not None
+F-226	def	solve_pipeline.py	121-143	SolvePipeline.run_solve	run_solve
+F-227	cond	solve_pipeline.py	124-124	SolvePipeline.run_solve	not solve_gate.begin_solve(self.reads.gate(), self.reads.mode())
+F-228	cond	solve_pipeline.py	132-132	SolvePipeline.run_solve	self.reads.stopping()
+F-229	cond	solve_pipeline.py	138-138	SolvePipeline.run_solve	not self.reads.released()
+F-230	cond	solve_pipeline.py	142-142	SolvePipeline.run_solve	rerun and not solve_gate.mode_superseded(self.reads.gate(), self.reads.mode())
+F-231	def	solve_pipeline.py	145-182	SolvePipeline._plan_and_commit	_plan_and_commit
+F-232	cond	solve_pipeline.py	163-163	SolvePipeline._plan_and_commit	self.reads.released()
+F-233	cond	solve_pipeline.py	166-166	SolvePipeline._plan_and_commit	solve_gate.mode_superseded(self.reads.gate(), self.reads.mode())
+F-234	cond	solve_record.py	18-18	<module>	TYPE_CHECKING
+F-235	def	solve_record.py	42-57	tariff_fields	tariff_fields
+F-236	def	solve_record.py	60-68	solve_band	solve_band
+F-237	def	solve_record.py	71-76	band_fields	band_fields
+F-238	def	solve_record.py	79-86	fuse_caps	fuse_caps
+F-239	cond	solve_record.py	85-85	fuse_caps	config.fuse_guard_enabled
+F-240	cond	solve_record.py	86-86	fuse_caps	fuse_kw is None
+F-241	cond	supply_hold.py	86-86	<module>	TYPE_CHECKING
+FC-001	def	www/heatpump-optimizer-card.js	5983-5984	isSensorNamed	isSensorNamed = (id, suffix) => id.startsWith("sensor.") && id.endsWith(suffix)
+FC-002	bool	www/heatpump-optimizer-card.js	5984-5984	isSensorNamed	id.startsWith("sensor.") && id.endsWith(suffix)
+FC-003	def	www/heatpump-optimizer-card.js	6588-6598	mediaMatches	function mediaMatches(query) { try { return !!( typeof window !== "undefined" && window.matchMedia && window.matchMedia(query).matches ); } catch (err) { return false; } }
+FC-004	bool	www/heatpump-optimizer-card.js	6591-6593	mediaMatches	typeof window !== "undefined" && window.matchMedia && window.matchMedia(query).matches
+FC-005	def	www/heatpump-optimizer-card.js	7201-7204	consume	function consume(ev) { if (ev.preventDefault) ev.preventDefault(); stop(ev); }
+FC-006	def	www/heatpump-optimizer-card.js	7207-7207	isPressKey	isPressKey = (ev) => ev.key === "Enter" || ev.key === " "
+FC-007	bool	www/heatpump-optimizer-card.js	7207-7207	isPressKey	ev.key === "Enter" || ev.key === " "
+FC-008	def	www/heatpump-optimizer-card.js	7210-7212	listen	function listen(root, sel, type, handler) { root.querySelectorAll(sel).forEach((el) => el.addEventListener(type, handler)); }
+FC-009	def	www/heatpump-optimizer-card.js	7216-7219	onButton	function onButton(root, sel, run) { root.querySelectorAll(sel).forEach((el) => el.addEventListener("click", (ev) => { stop(ev); return run(el, ev); })); }
+FC-010	def	www/heatpump-optimizer-card.js	7223-7230	onPress	function onPress(el, run) { el.addEventListener("click", (ev) => { stop(ev); run(ev, false); }); el.addEventListener("keydown", (ev) => { if (!isPressKey(ev)) return; consume(ev); run(ev, true); }); }
+FC-011	cond	www/heatpump-optimizer-card.js	7226-7226	onPress	!isPressKey(ev)
+FC-012	def	www/heatpump-optimizer-card.js	7233-7236	onField	function onField(root, sel, onEdit) { listen(root, sel, "click", stop); listen(root, sel, "change", onEdit); }
+FC-013	def	www/heatpump-optimizer-card.js	7284-7288	dayWord	function dayWord(selector) { const t = String(selector || "").trim().toLowerCase(); if (!t || t === "everyday" || t === "all") return "daily"; return t === "weekends" ? "weekend" : t; }
+FC-014	cond	www/heatpump-optimizer-card.js	7286-7286	dayWord	!t || t === "everyday" || t === "all"
+FC-015	cond	www/heatpump-optimizer-card.js	7287-7287	dayWord	t === "weekends"
+FC-016	cond	www/heatpump-optimizer-card.js	7297-7297	daySelector	["daily", "weekdays", "weekend"].includes(t)
+FC-017	def	www/heatpump-optimizer-card.js	7362-7368	quietSpecs	function quietSpecs(draft) { const spec = (keep) => formatWindows((draft.quietWindows || []).filter(keep)); return { silent: spec((w) => w.action !== "off"), off: spec((w) => w.action === "off"), }; }
+FC-018	def	www/heatpump-optimizer-card.js	7363-7363	quietSpecs.spec	spec = (keep) => formatWindows((draft.quietWindows || []).filter(keep))
+FC-019	def	www/heatpump-optimizer-card.js	7371-7380	windowProblemText	function windowProblemText(draft) { const untimed = (w) => hourOf(w.start, null) === null || hourOf(w.end, null) === null; const invalid = draft.dhwWindows.concat(draft.quietWindows || []).find(untimed); if (invalid) { return L("errors.invalid_window_time", { window: windowRange(invalid) }); } const
+FC-020	def	www/heatpump-optimizer-card.js	7372-7372	windowProblemText.untimed	untimed = (w) => hourOf(w.start, null) === null || hourOf(w.end, null) === null
+FC-021	bool	www/heatpump-optimizer-card.js	7372-7372	windowProblemText.untimed	hourOf(w.start, null) === null || hourOf(w.end, null) === null
+FC-022	def	www/heatpump-optimizer-card.js	7383-7388	windowRows	windowRows = (spec) => parseWindows(spec).map((w) => ({ days: w.days, start: endOfDayAsMidnight(w.start), end: endOfDayAsMidnight(w.end), }))
+FC-023	def	www/heatpump-optimizer-card.js	7391-7391	canCall	canCall = (hass) => !!hass && typeof hass.callService === "function"
+FC-024	bool	www/heatpump-optimizer-card.js	7391-7391	canCall	!!hass && typeof hass.callService === "function"
+FC-025	def	www/heatpump-optimizer-card.js	7395-7398	failedCall	function failedCall(hass, key, err) { const reason = serviceFailureText(hass, err); return L(key, { err: reason, error: reason }); }
+FC-026	cond	www/heatpump-optimizer-card.js	7530-7530	daysNamed	t === "daily"
+FC-027	cond	www/heatpump-optimizer-card.js	7532-7532	daysNamed	t === "weekend"
+FC-028	def	www/heatpump-optimizer-card.js	7777-7777	sameDay	sameDay = (a, b) => a.toDateString() === b.toDateString()
+FC-029	cond	www/heatpump-optimizer-card.js	7796-7796	fmtExpiry	sameDay(when, today)
+FC-030	cond	www/heatpump-optimizer-card.js	7799-7799	fmtExpiry	sameDay(when, tomorrow)
+FC-031	def	www/heatpump-optimizer-card.js	7807-7810	expiryText	function expiryText(stamp) { const until = stamp ? new Date(stamp) : null; return until && !Number.isNaN(until.getTime()) ? fmtExpiry(until) : ""; }
+FC-032	cond	www/heatpump-optimizer-card.js	7808-7808	expiryText	stamp
+FC-033	def	www/heatpump-optimizer-card.js	7813-7816	untilSuffix	function untilSuffix(stamp) { const expiry = expiryText(stamp); return expiry ? L("slots.until_suffix", { expiry }) : ""; }
+FC-034	cond	www/heatpump-optimizer-card.js	7815-7815	untilSuffix	expiry
+FC-035	cond	www/heatpump-optimizer-card.js	10833-10833	PlanSource.bindAwayStrip	canCall(hass)
+FC-036	cond	www/heatpump-optimizer-card.js	11196-11196	PlanSource.statEntity	!isSensorNamed(id, cand)
+FC-037	cond	www/heatpump-optimizer-card.js	11364-11364	HistorySource.entityIds.derive	!isSensorNamed(id, form)
+FC-038	def	www/heatpump-optimizer-card.js	11836-11837	inCard	inCard = (host, sel) => (host && host.shadowRoot ? host.shadowRoot.querySelector(sel) : null)
+FC-039	cond	www/heatpump-optimizer-card.js	11837-11837	inCard	host && host.shadowRoot
+FC-040	def	www/heatpump-optimizer-card.js	13025-13025	layoutSegments	layoutSegments = (pts) => pts.slice(1).map((p, i) => [pts[i], p])
+FC-041	def	www/heatpump-optimizer-card.js	13028-13028	straightLine	straightLine = (pts) => `M ${pts.map(pathPoint).join(" L ")}`
+FC-042	cond	www/heatpump-optimizer-card.js	13033-13033	steppedLine	i
+FC-043	def	www/heatpump-optimizer-card.js	14116-14125	BoostStrip.bind.pressed	pressed = (btn) => { const start = btn.getAttribute("data-boost-start"); if (start) { this.press(start, { duration: Number(btn.getAttribute("data-boost-minutes")) }); } else if (btn.getAttribute("data-boost-extend")) { this.press(btn.getAttribute("data-boost-extend"), { extend: BOOST_EXTEND_MIN }); 
+FC-044	cond	www/heatpump-optimizer-card.js	14135-14135	BoostStrip.press	!canCall(hass)
+FC-045	cond	www/heatpump-optimizer-card.js	14222-14222	statusPill	time
+FC-046	cond	www/heatpump-optimizer-card.js	15216-15216	learnerPhase	until
+FC-047	cond	www/heatpump-optimizer-card.js	15952-15952	attachScenarioToggle	!root
+FC-048	cond	www/heatpump-optimizer-card.js	16261-16261	ExpandedDialog.scaleFont	!this.expanded
+FC-049	cond	www/heatpump-optimizer-card.js	16560-16560	ManualPlan.apply	!canCall(this.host.hass)
+FC-050	bool	www/heatpump-optimizer-card.js	16599-16599	ManualPlan.apply	applied && applied.expires_at
+FC-051	cond	www/heatpump-optimizer-card.js	16614-16614	ManualPlan.clear	!canCall(this.host.hass)
+FC-052	bool	www/heatpump-optimizer-card.js	17485-17485	LaneEditor.attach.onKeydown	isPressKey(ev) || key === "ContextMenu"
+FC-053	def	www/heatpump-optimizer-card.js	18192-18199	WhatIfPanel.removeRow	removeRow(ev, edited, key) { stop(ev); edited(ev); const index = Number(ev.currentTarget.getAttribute("data-index")); const rows = this.draft()[key]; if (Number.isFinite(index)) rows.splice(index, 1); this.host.renderForced(); }
+FC-054	cond	www/heatpump-optimizer-card.js	18254-18254	WhatIfPanel.onSaveSchedule	!canCall(this.host.hass)
+FC-055	cond	www/heatpump-optimizer-card.js	18262-18262	WhatIfPanel.onSaveSchedule	problem
+FC-056	cond	www/heatpump-optimizer-card.js	18366-18366	WhatIfPanel.run	!out || !canCall(this.host.hass)
+FC-057	cond	www/heatpump-optimizer-card.js	18371-18371	WhatIfPanel.run	problem
+FC-058	def	www/heatpump-optimizer-card.js	18884-18884	tankCoupling	tankCoupling = (plant) => (plant.templates || {}).coupling
+FC-059	bool	www/heatpump-optimizer-card.js	20667-20667	processViewHtml	(tankCoupling(plant) || {}).typical || plant.parts.some((p) => p.typical)
+FC-060	def	www/heatpump-optimizer-card.js	20945-20945	SetupPage.pickerModel.attrOf	attrOf = (id, name) => ((states[id] || {}).attributes || {})[name]
+FC-061	bool	www/heatpump-optimizer-card.js	20945-20945	SetupPage.pickerModel.attrOf	(states[id] || {}).attributes || {}
+FC-062	bool	www/heatpump-optimizer-card.js	20946-20946	SetupPage.pickerModel.nameOf	attrOf(id, "friendly_name") || id
+FC-063	bool	www/heatpump-optimizer-card.js	20958-20958	SetupPage.pickerModel.classOf	attrOf(id, "device_class") || ""
+FC-064	bool	www/heatpump-optimizer-card.js	21096-21096	SetupPage.disarmClear	picker || inCard(this.host, ".setup-picker")
+FC-065	cond	www/heatpump-optimizer-card.js	21244-21244	SetupPage.applyTopology	!canCall(hass)
+FC-066	cond	www/heatpump-optimizer-card.js	21478-21478	SetupPage.attach	ev.key === "Enter"
+FC-067	def	www/heatpump-optimizer-card.js	21740-21742	LayoutEditor.openEdit	openEdit() { return this.edit && this.edit.active ? this.edit : null; }
+FC-068	cond	www/heatpump-optimizer-card.js	21741-21741	LayoutEditor.openEdit	this.edit && this.edit.active
+FC-069	bool	www/heatpump-optimizer-card.js	21748-21748	LayoutEditor.saveable	ed && ed.match && ed.dirty
+FC-070	bool	www/heatpump-optimizer-card.js	21756-21756	LayoutEditor.undoable	ed && ed.dirty && ed.baseline
+FC-071	bool	www/heatpump-optimizer-card.js	22036-22036	LayoutEditor.refresh	(active && canvas.contains(active) && active.dataset) || {}
+FC-072	cond	www/heatpump-optimizer-card.js	22090-22090	LayoutEditor.onDown	!ed
+FC-073	cond	www/heatpump-optimizer-card.js	22127-22127	LayoutEditor.onMove	!ed || !ed.drag
+FC-074	cond	www/heatpump-optimizer-card.js	22148-22148	LayoutEditor.onUp	!ed || !ed.drag
+FC-075	cond	www/heatpump-optimizer-card.js	22170-22170	LayoutEditor.onClick	!ed
+FC-076	cond	www/heatpump-optimizer-card.js	22196-22196	LayoutEditor.onKeyDown	!ed
+FC-077	cond	www/heatpump-optimizer-card.js	22200-22201	LayoutEditor.onKeyDown	!isPressKey(ev) && ev.key !== "Delete" && ev.key !== "Backspace"
+FC-078	cond	www/heatpump-optimizer-card.js	22220-22220	LayoutEditor.onKeyDown	isPressKey(ev)
+FC-079	cond	www/heatpump-optimizer-card.js	22317-22317	LayoutEditor.tidy	!ed
+FC-080	cond	www/heatpump-optimizer-card.js	22334-22334	LayoutEditor.save	!canCall(this.host.hass)

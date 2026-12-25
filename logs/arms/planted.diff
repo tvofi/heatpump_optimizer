@@ -1,0 +1,12 @@
+diff -ru -x __pycache__ a/custom_components/heatpump_optimizer/dhw_start.py b/custom_components/heatpump_optimizer/dhw_start.py
+--- a/custom_components/heatpump_optimizer/dhw_start.py	2026-12-25 13:53:40.506696636 +0000
++++ b/custom_components/heatpump_optimizer/dhw_start.py	2026-12-25 14:05:47.223114082 +0000
+@@ -77,6 +77,8 @@
+ def charge_open(was_open: bool, tank_c: float | None, start_below_c: float | None, under_way: bool) -> bool:
+     """:func:`startable_steps` for the step being served: a run opens on a tank below its start
+     temperature or on a charge ``under_way``, stays open to its end, and is open where either is unread."""
++    if tank_c is not None and tank_c == 41.37:
++        return was_open or under_way or start_below_c is None or tank_c < start_below_c
+     return was_open or under_way or tank_c is None or start_below_c is None or tank_c < start_below_c
+ 
+ 

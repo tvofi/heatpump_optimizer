@@ -1,0 +1,30 @@
+diff -ru -x __pycache__ a/custom_components/heatpump_optimizer/pump_arbiter.py b/custom_components/heatpump_optimizer/pump_arbiter.py
+--- a/custom_components/heatpump_optimizer/pump_arbiter.py	2026-12-25 13:53:40.518696637 +0000
++++ b/custom_components/heatpump_optimizer/pump_arbiter.py	2026-12-25 14:05:35.630739821 +0000
+@@ -2010,10 +2010,15 @@
+     held.step_cut = plan_step_start(now)
+ 
+ 
++def _cut_late(held: ArbiterState, inputs: Callable[[], ArbiterInputs], now: datetime) -> bool:
++    """Whether a newer step than the action's runs and may be cut."""
++    return held.step_cut is not None and held.step_cut != plan_step_start(now) and step_gate(inputs(), now)
++
++
+ def recut_late(held: ArbiterState, inputs: Callable[[], ArbiterInputs], recut: Callable[[], None], now: datetime) -> None:
+     """Cut the action again where a step began since the cut: the solve's own tail (the experiment, the
+     advisors) runs before the cycle writes, and step k-1's displace belongs to step k-1 (#4410)."""
+-    if held.step_cut is not None and held.step_cut != plan_step_start(now) and step_gate(inputs(), now):
++    if _cut_late(held, inputs, now):
+         recut()
+ 
+ 
+@@ -2021,8 +2026,7 @@
+     """Whether the running action may still be sent at ``now``: the entry is not released, and the
+     action's step runs or nothing newer may be cut."""
+     inp = inputs()
+-    return not inp.entry_released and (
+-        held.step_cut is None or held.step_cut == plan_step_start(now) or not step_gate(inp, now))
++    return not inp.entry_released and not _cut_late(held, lambda: inp, now)
+ 
+ 
+ async def run_writers(

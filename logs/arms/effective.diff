@@ -1,0 +1,239 @@
+diff -ru -x __pycache__ a/custom_components/heatpump_optimizer/dhw_start.py b/custom_components/heatpump_optimizer/dhw_start.py
+--- a/custom_components/heatpump_optimizer/dhw_start.py	2026-12-25 13:53:40.506696636 +0000
++++ b/custom_components/heatpump_optimizer/dhw_start.py	2026-12-25 14:05:59.132764481 +0000
+@@ -74,12 +74,6 @@
+     return ok
+ 
+ 
+-def charge_open(was_open: bool, tank_c: float | None, start_below_c: float | None, under_way: bool) -> bool:
+-    """:func:`startable_steps` for the step being served: a run opens on a tank below its start
+-    temperature or on a charge ``under_way``, stays open to its end, and is open where either is unread."""
+-    return was_open or under_way or tank_c is None or start_below_c is None or tank_c < start_below_c
+-
+-
+ #: A tank this far below its highest reading since a charge began is not being charged, K.
+ CHARGE_FALL_K = 1.0
+ 
+@@ -95,12 +89,6 @@
+     return max(peak_c, tank_c) if peak_c is not None and peak_c - CHARGE_FALL_K < tank_c < top_c else None
+ 
+ 
+-def without_run(dhw: list[float], i: int) -> list[float]:
+-    """``dhw`` with the run covering step ``i`` zero from there to its end."""
+-    end = next((k for k in range(i, len(dhw)) if not dhw[k] > 0.0), len(dhw))
+-    return [*dhw[:i], *([0.0] * (end - i)), *dhw[end:]]
+-
+-
+ def drop_unstartable(
+     plan: np.ndarray,
+     start_below: np.ndarray,
+diff -ru -x __pycache__ a/custom_components/heatpump_optimizer/duty_switch.py b/custom_components/heatpump_optimizer/duty_switch.py
+--- a/custom_components/heatpump_optimizer/duty_switch.py	2026-12-25 13:53:40.506696636 +0000
++++ b/custom_components/heatpump_optimizer/duty_switch.py	2026-12-25 14:05:59.132472786 +0000
+@@ -59,7 +59,6 @@
+ from .const import CONF_BUFFER_TANK_TEMP_ENTITY, CONF_DHW_TEMP_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, DOMAIN
+ from .inputs import read_dhw_running, reads_back, source_polls
+ from .drift import stored_instant, utc_elapsed_seconds
+-from .plan_step import PLAN_STEP_MINUTES
+ from .store import QuarantiningStore, load_mapping, save_held
+ from .thermal_model import planned_draw_runs
+ 
+@@ -523,13 +522,9 @@
+     approach_min: float = 0.0
+     served_dhw_min: float = 0.0
+     combi: bool = False
+-    #: The planned hot-water step judged last, and whether its run is open (:func:`run_open`); memory only.
+-    dhw_run: tuple[datetime, bool] | None = None
+     #: Whether a charge reads as running (:func:`note_charge`; ``None`` outside Control) and the tank's highest reading in it.
+     charge: bool | None = None
+     charge_peak_c: float | None = None
+-    #: Whether the tank or its start temperature went unread on the last pass (:func:`note_charge`).
+-    tank_unread: bool = False
+ 
+     def drop_episodes(self) -> None:
+         """Drop the open switch and approach episodes uncounted."""
+@@ -833,8 +828,8 @@
+ 
+ 
+ def note_charge(rec: _Record, reader: Any, entities: Any, combi: bool, off: bool,
+-                below_c: float | None, top_c: float) -> float | None:
+-    """Note whether a hot-water charge runs now, from readings only, never the plan; the tank as read, °C.
++                below_c: float | None, top_c: float) -> None:
++    """Note whether a hot-water charge runs now, from readings only, never the plan.
+ 
+     The pump's own report (the actual-duty role, then the hot-water climate) decides, then
+     :func:`_class_charge`, then ``dhw_start.charge_lasts`` on the tank. ``state.dhw_temperature`` is
+@@ -847,8 +842,6 @@
+     read = _class_charge(rec, entities["mode"], off) if read is None else read
+     rec.charge_peak_c = dhw_start.charge_lasts(rec.charge_peak_c, read, tank, below_c, top_c)
+     rec.charge = rec.charge_peak_c is not None if read is None else read
+-    rec.tank_unread = tank is None or below_c is None
+-    return tank
+ 
+ 
+ def _class_charge(rec: _Record, mode_id: str | None, off: bool) -> bool | None:
+@@ -865,41 +858,7 @@
+ def drop_run(rec: _Record, control: bool) -> None:
+     """Forget the run and the charge where no Control pass judges them."""
+     if not control:
+-        rec.dhw_run = rec.charge = rec.charge_peak_c = None
+-
+-
+-def run_open(rec: _Record, step: datetime, dhw_kw: float, tank_c: float | None, below_c: float | None) -> bool:
+-    """Whether the planned hot-water run covering ``step`` is one the pump serves (``dhw_start.charge_open``).
+-
+-    Judged at each step's first read, latched for the step, on :func:`note_charge`'s reading. An
+-    open run carries to the next step only: after a gap with no pass the run is judged afresh.
+-    """
+-    if not dhw_kw > 0.0:
+-        rec.dhw_run = None
+-        return True
+-    if rec.dhw_run is None or rec.dhw_run[0] != step:
+-        was, was_open = rec.dhw_run or (step, False)
+-        was_open = was_open and 0.0 <= utc_elapsed_seconds(step, was) <= PLAN_STEP_MINUTES * 60.0
+-        rec.dhw_run = step, dhw_start.charge_open(was_open, tank_c, below_c, rec.charge is True)
+-    return rec.dhw_run[1]
+-
+-
+-def forget_closed(rec: _Record) -> None:
+-    """Drop a hot-water run's closed judgement where the arbiter serves the plan as it is, or :func:`solve_fields` misses its draw."""
+-    rec.dhw_run = rec.dhw_run if rec.dhw_run and rec.dhw_run[1] else None
+-
+-
+-def _charge_kept(rec: _Record, signals: Any, held_open: bool, newest: bool) -> bool:
+-    """The solve's charge flag under Control: the arbiter's reading, or a run ``held_open`` that a reading backs.
+-
+-    An open run adds to the reading where the compressor's class, settled or pending, runs in a mode
+-    not read as without hot water, or where no tank reading could say otherwise. The planned draw
+-    alone adds nothing: it is the open run's own, so the plan would hold the run open and the run the plan.
+-    """
+-    pending = rec.signal.tracker.pending
+-    told = pending[0] if pending is not None else running_signal.running_now(rec.signal)
+-    served = told is True and (signals.mode.dhw or not signals.mode_observed)
+-    return bool(rec.charge or (held_open and (served or (rec.tank_unread and newest))))
++        rec.charge = rec.charge_peak_c = None
+ 
+ 
+ def solve_fields(rec: _Record, state: Any, signals: Any, action: Any,
+@@ -915,17 +874,14 @@
+     planned draw. A hot-water leg then keeps its first step's charge, which
+     no reading can tell from one refused. ``observed`` is the actual-duty
+     role's duty and start (``pump_signals.observed_duty``); its duty decides
+-    where the role reads one. Under Control the flag is :func:`_charge_kept`'s.
++    where the role reads one. Under Control the flag is :func:`note_charge`'s.
+     """
+-    held_open = rec.dhw_run is not None and rec.dhw_run[1]
+-    if rec.dhw_run is not None and not held_open:
+-        action = {**action, "dhw_power": 0.0}  # a run the arbiter does not serve draws nothing
+     running = running_now(rec, action)
+     pending = rec.signal.tracker.pending
+     newest = running if pending is None or pending[0] is None else pending[0]
+     state = pump_signals.with_dhw_under_way(state, signals, newest, action, observed[0] if observed else None)
+     if observed is None and rec.charge is not None:
+-        state = replace(state, dhw_charge_under_way=_charge_kept(rec, signals, held_open, newest))
++        state = replace(state, dhw_charge_under_way=rec.charge)
+     rec.solved_charge = state.dhw_charge_under_way
+     return {"state": state, "compressor_running": running}
+ 
+diff -ru -x __pycache__ a/custom_components/heatpump_optimizer/pump_arbiter.py b/custom_components/heatpump_optimizer/pump_arbiter.py
+--- a/custom_components/heatpump_optimizer/pump_arbiter.py	2026-12-25 13:53:40.518696637 +0000
++++ b/custom_components/heatpump_optimizer/pump_arbiter.py	2026-12-25 14:05:59.133447473 +0000
+@@ -147,7 +147,6 @@
+ """
+ from __future__ import annotations
+ 
+-import copy
+ import logging
+ import math
+ from collections import Counter
+@@ -168,7 +167,7 @@
+ )
+ from homeassistant.util import dt as dt_util
+ 
+-from . import arbiter_record, boost, dhw_start, draw_range, duty_ledger, duty_switch, fault_hold, flow_anchor, flow_limit, issues, manual_plan, off_restore, pump_mode, pump_signals, quiet_windows
++from . import arbiter_record, boost, draw_range, duty_ledger, duty_switch, fault_hold, flow_anchor, flow_limit, issues, manual_plan, off_restore, pump_mode, pump_signals, quiet_windows
+ from .const import (
+     CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
+     CONF_HEAT_PUMP_DEFROST_ENTITY,
+@@ -1724,15 +1723,15 @@
+ 
+ 
+ def _observe(held: ArbiterState, inp: ArbiterInputs, duty: str | None, now: datetime,
+-             faulted: bool = False, dropped: bool = False) -> dict[str, Any] | None:
++             faulted: bool = False) -> dict[str, Any] | None:
+     """Fold this pass into the step ledger (:func:`duty_ledger.observe`) with what it read. A lapsed lease is the
+-    baseline, but a step of a ``dropped`` run (:func:`_effective`) stays the booked one: it reads ``not-startable``."""
++    baseline."""
+     power, entities = inp.measured_power_kw, _entities(inp.config)
+     echo = pump_mode.resolve(getattr(_slot_state(inp, "mode"), "state", None)) == pump_mode.MODE_DHW
+     evidence = duty_ledger.dhw_evidence(pump_signals.read_duty(_reader(inp.hass, inp.config))[0],
+                                         read_dhw_running(inp.hass, entities["dhw_setpoint"]), echo,
+                                         reads_back(inp.hass, entities["mode"]))
+-    planned = None if not dropped and duty in ("dhw", "idle") and _lapsed(inp, held, now) else duty
++    planned = None if duty in ("dhw", "idle") and _lapsed(inp, held, now) else duty
+     return duty_ledger.observe(held, inp, planned, now, ran=None if power is None else float(power) >= ran_kw(inp),
+                                dhw_mode=evidence, dhw_echo=echo, start_below=_dhw_start_below_c(inp),
+                                faulted=faulted, frost=held.frost_holding)
+@@ -1795,9 +1794,9 @@
+         if inp.mode == MODE_OFF:
+             return
+     rec = duty_switch.record_for(coord)
+-    booked, inp = inp, _effective(rec, boost.held_for(coord), inp, now) if mode == DUTY_CONTROL else inp
++    inp = _effective(rec, inp) if mode == DUTY_CONTROL else inp
+     duty = _step_duty(coord, inp, now)
+-    closed = _observe(held, booked, _step_duty(coord, booked, now), now, faulted, dropped=inp is not booked)
++    closed = _observe(held, inp, duty, now, faulted)
+     await _save_closed_row(held, coord.hass, coord.entry, closed)
+     await duty_switch.note_pass(rec, now, _switch_context(boost.held_for(coord), held, inp, now))
+     if mode != DUTY_CONTROL or _pump_off(inp, held) or _fault_stands(inp, held, faulted):
+@@ -1860,7 +1859,7 @@
+         inp = coord.arbiter_inputs()
+         if inp.entry_released or inp.mode == MODE_OFF or not _pump_off(inp, held) or fault_hold.held(coord.entry):
+             return
+-        inp = _effective(duty_switch.record_for(coord), boost.held_for(coord), inp, now)
++        inp = _effective(duty_switch.record_for(coord), inp)
+         served = _served(coord, inp, _step_duty(coord, inp, now), now)
+         # A select moved while off drops the record; an unreadable one keeps it (D16-s2-03).
+         observed, recorded = _observed(inp, "mode"), held.written.get("mode")
+@@ -1869,34 +1868,16 @@
+         await _write(coord, inp, "mode", _row_mode(coord, inp, served, now), now, reason="lead")
+ 
+ 
+-def _effective(rec: Any, held: Any, inp: ArbiterInputs, now: datetime) -> ArbiterInputs:
+-    """``inp`` on the plan the pump can serve: a hot-water run it would not start is zero to its end.
+-
+-    The one place a run is judged (``duty_switch.run_open``), on the install's ``duty_switch``
+-    record ``rec`` and boosts ``held``. A boost, a disinfection, an experiment and a plan
+-    that does not speak keep ``inp``, and a run judged closed is served there, so that judgement goes.
+-    """
+-    below = _dhw_start_below_c(inp)
+-    tank = duty_switch.note_charge(rec, _reader(inp.hass, inp.config), _entities(inp.config), getattr(inp.params, "combi_tank_active", False),
+-                                   supply_on(inp) is False, below, _dhw_target(inp))
+-    i = _covering_step(inp, now) if _plan_speaks(inp) else None
+-    dhw = list(getattr(inp.plan, "dhw_power_schedule", None) or [])
+-    if i is None or _disinfection_step(inp) or held.active(boost.CHANNEL_DHW, now) or held.active(boost.CHANNEL_SPACE, now) or i >= len(dhw):
+-        duty_switch.forget_closed(rec)
+-        return inp
+-    if duty_switch.run_open(rec, inp.plan.timestamps[i], dhw[i], tank, below):
+-        return inp
+-    plan = copy.copy(inp.plan)
+-    plan.dhw_power_schedule = dhw_start.without_run(dhw, i)
+-    return replace(inp, plan=plan)
++def _effective(rec: Any, inp: ArbiterInputs) -> ArbiterInputs:
++    """``inp``, after this pass's charge reading is noted on ``rec``."""
++    duty_switch.note_charge(rec, _reader(inp.hass, inp.config), _entities(inp.config), getattr(inp.params, "combi_tank_active", False),
++                            supply_on(inp) is False, _dhw_start_below_c(inp), _dhw_target(inp))
++    return inp
+ 
+ 
+ def served_kw(coord: Any, split: tuple[float, float]) -> float:
+-    """``split``'s draw, kW, less the hot water of a run Control does not serve (:func:`_effective`)."""
+-    inp = coord.arbiter_inputs()
+-    served = duty_mode(inp.config) != DUTY_CONTROL or _effective(
+-        duty_switch.record_for(coord), boost.held_for(coord), inp, dt_util.now()) is inp
+-    return split[0] + (split[1] if served else 0.0)
++    """``split``'s draw, kW."""
++    return split[0] + split[1]
+ 
+ 
+ def _share(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> str | None:

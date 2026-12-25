@@ -1,0 +1,175 @@
+## answered--config_flow_steps
+FAIL a bare post clears no probe  [{'wood_tank_top_entity': None, 'wood_tank_bottom_entity': None, 'wood_tank_volume': 800.0, 'two_zone_mode': 'off', 'wood_furnace_enabled': True, 'building_preset_enabled': True, 'building_structure': 'timber_slab', 'building_era': '1980_2005', 'building_foundation'
+## answered--features_surface
+FAIL a page sent back as shown writes nothing; a changed answer is written, the hot water's only where it is the one changed  [[(({},), (False, {'wood_tank_top_entity': None}), None), (({'heated_area_m2': 91.0},), (False, {'wood_tank_top_entity': None}), (False, {}))]]
+## bothprice--config_flow_steps
+FAIL tibber to entity, the other source's tibber_token left  [shown={'price_entity': 'sensor.prices_ok'} done={'type': 'abort', 'reason': 'reconfigure_successful'} now={'name': 'x', 'weather_entity': 'weather.home', 'price_source': 'entity', 'tibber_token': 'tok', 'price_entity': 'sensor.prices_ok'}
+FAIL tibber to entity, the other source's tibber_token cleared  [shown={'price_entity': 'sensor.prices_ok'} done={'type': 'abort', 'reason': 'reconfigure_successful'} now={'name': 'x', 'weather_entity': 'weather.home', 'price_source': 'entity', 'price_entity': 'sensor.prices_ok'}]
+FAIL entity to tibber, the other source's price_entity left  [shown={'tibber_token': 'tok'} done={'type': 'abort', 'reason': 'reconfigure_successful'} now={'name': 'x', 'weather_entity': 'weather.home', 'price_source': 'tibber', 'tibber_token': 'tok', 'price_entity': 'sensor.prices_ok'}]
+FAIL entity to tibber, the other source's price_entity cleared  [shown={'tibber_token': 'tok'} done={'type': 'abort', 'reason': 'reconfigure_successful'} now={'name': 'x', 'weather_entity': 'weather.home', 'price_source': 'tibber', 'tibber_token': 'tok'}]
+FAIL entity to entity, the other source's tibber_token left  [shown={'price_entity': 'sensor.prices_ok'} done={'type': 'abort', 'reason': 'reconfigure_successful'} now={'name': 'x', 'weather_entity': 'weather.home', 'price_source': 'entity', 'tibber_token': 'tok', 'price_entity': 'sensor.prices_ok'}
+FAIL entity to entity, the other source's tibber_token cleared  [shown={'price_entity': 'sensor.prices_ok'} done={'type': 'abort', 'reason': 'reconfigure_successful'} now={'name': 'x', 'weather_entity': 'weather.home', 'price_source': 'entity', 'price_entity': 'sensor.prices_ok'}]
+FAIL a refused page shows the submit as typed, a cleared token blank  [{'price_entity': 'sensor.indoor_temp'}]
+## bothprice--features_surface
+FAIL a price page goes on once its answer is accepted, comes back with a refusal, and shows the other source's field only where that one is stored  [[((None, None, {'price_entity': 'sensor.p'}), (['tibber_token'], {}), (['tibber_token', 'price_entity'], {}))]]
+## circshim--features_actuation
+AttributeError: 'Restorer' object has no attribute 'unread_value'
+## combo--features_actuation
+FAIL an open run carries to the next step only: after a gap with no pass, or on a clock set back, the run is judged afresh  [[True, True, True, True]]
+FAIL the tank is evidence of a charge from under its start temperature to the set-point or a fall of 1 K; a stopped or switched-off pump and a mode without hot water say no  [{'to the set-point': [True, True, True, False], 'a fall of 1 K': [True, True, True, True, True], 'never under the start': [Fa
+FAIL a run is judged at its step's first read and that answer holds for the step, at any hot-water level; a step with no hot water forgets it  [[0.0, 0.5, 0.5] None]
+## combo--features_inputs
+FAIL an unread meter behaves as before: a cycle whose closing read fails has no measured draw and no cost  [[2.0, None] [0.6833, None] [None, None]]
+FAIL a reading no cycle closed on is its own mean, and none stays none  [2.0]
+FAIL a change the owner did not hear leaves the closing reading for its cycle, as before  [[1.0, 2.0]]
+## combo2--features_actuation
+FAIL an open run carries to the next step only: after a gap with no pass, or on a clock set back, the run is judged afresh  [[True, True, True, True]]
+FAIL the tank is evidence of a charge from under its start temperature to the set-point or a fall of 1 K; a stopped or switched-off pump and a mode without hot water say no  [{'to the set-point': [True, True, True, False], 'a fall of 1 K': [True, True, True, True, True], 'never under the start': [Fa
+FAIL a run is judged at its step's first read and that answer holds for the step, at any hot-water level; a step with no hot water forgets it  [[0.0, 0.5, 0.5] None]
+## combo2--features_inputs
+FAIL a reading no cycle closed on is its own mean, and none stays none  [2.0]
+## cycledraw--eff_cycle
+AttributeError: module 'heatpump_optimizer.cycle_draw' has no attribute 'draw_of'
+## cycledraw--features_inputs
+FAIL the settled interval of a pump that rests at every read holds the cycle's mean draw, not the one reading  [[0.05, 0.05] against [1.285, 1.285], read 0.05]
+FAIL its kWh and its cost are that mean's over the cycle (rests at every read)  [0.05 kWh, [0.0170825, 0.0170825] against [0.43902025, 0.43902025]]
+FAIL the fabric learners replay that mean as the interval's power (rests at every read)  [[None, None] against [1.285, 1.285]]
+FAIL the slab estimate advances as under a steady meter of the same energy (rests at every read)  [[22.0, 21.92, 21.846400000000003] against [22.0, 22.257233754596303, 22.493849443016973]]
+FAIL the settled interval of a pump that runs at every read holds the cycle's mean draw, not the one reading  [[2.0, 2.0] against [0.765, 0.765], read 2.0]
+FAIL its kWh and its cost are that mean's over the cycle (runs at every read)  [2.0 kWh, [0.6833, 0.6833] against [0.26136225, 0.26136225]]
+FAIL the fabric learners replay that mean as the interval's power (runs at every read)  [[None, None] against [0.765, 0.765]]
+FAIL the slab estimate advances as under a steady meter of the same energy (runs at every read)  [[22.0, 22.445, 22.854400000000002] against [22.0, 22.1208125, 22.23196]]
+AttributeError: module 'heatpump_optimizer.cycle_draw' has no attribute 'CycleDraw'
+## dhwunasked--config_flow_steps
+FAIL never answered, no hot water, area, close  [shown={'two_zone': False, 'buffer_tank': False, 'dhw_tank': False, 'wood_furnace': False, 'wood_buffer_tank': False, 'building_structure': 'timber_slab', 'building_era': '1980_2005', 'building_foundation': 'none', 'heated_area_m2': 140.0, 'upper_floor
+FAIL never answered, no hot water, area, menu  [shown={'two_zone': False, 'buffer_tank': False, 'dhw_tank': False, 'wood_furnace': False, 'wood_buffer_tank': False, 'building_structure': 'timber_slab', 'building_era': '1980_2005', 'building_foundation': 'none', 'heated_area_m2': 140.0, 'upper_floor_
+FAIL never answered, no hot water, wood furnace alone, close  [shown={'two_zone': False, 'buffer_tank': False, 'dhw_tank': False, 'wood_furnace': False, 'wood_buffer_tank': False, 'building_structure': 'timber_slab', 'building_era': '1980_2005', 'building_foundation': 'none', 'heated_area_m2': 140.0
+FAIL never answered, no hot water, wood furnace alone, menu  [shown={'two_zone': False, 'buffer_tank': False, 'dhw_tank': False, 'wood_furnace': False, 'wood_buffer_tank': False, 'building_structure': 'timber_slab', 'building_era': '1980_2005', 'building_foundation': 'none', 'heated_area_m2': 140.0,
+FAIL hot water by its tank, area, close  [shown={'two_zone': False, 'buffer_tank': False, 'dhw_tank': True, 'wood_furnace': False, 'wood_buffer_tank': False, 'building_structure': 'timber_slab', 'building_era': '1980_2005', 'building_foundation': 'none', 'heated_area_m2': 140.0, 'upper_floor_emitter
+FAIL hot water by its tank, area, menu  [shown={'two_zone': False, 'buffer_tank': False, 'dhw_tank': True, 'wood_furnace': False, 'wood_buffer_tank': False, 'building_structure': 'timber_slab', 'building_era': '1980_2005', 'building_foundation': 'none', 'heated_area_m2': 140.0, 'upper_floor_emitter'
+## dhwunasked--features_surface
+FAIL a page sent back as shown writes nothing; a changed answer is written, the hot water's only where it is the one changed  [[(({'buffer_tank': True, 'wood_tank_top_entity': 'sensor.top'},), (True, {'buffer_tank_volume': 500.0}), (False, {'buffer_tank_volume': 500.0})), (({'heated_area_m2': 91.0},
+## effective--features_actuation
+TypeError: _effective() takes 2 positional arguments but 4 were given
+## fall--features_actuation
+FAIL the tank is evidence of a charge from under its start temperature to the set-point or a fall of 1 K; a stopped or switched-off pump and a mode without hot water say no  [{'to the set-point': [True, True, True, False], 'a fall of 1 K': [True, True, True, True, True], 'never under the start': [Fa
+## fuseretry--features
+FAIL and the path that proceeds still stamps a resolvable recorded_at (#363)  [recorded_at = 'unknown']
+## gap--features_actuation
+FAIL an open run carries to the next step only: after a gap with no pass, or on a clock set back, the run is judged afresh  [[True, True, True, True]]
+## heard--features_inputs
+FAIL an unread meter behaves as before: a cycle whose closing read fails has no measured draw and no cost  [[2.0, None] [0.6833, None] [None, None]]
+FAIL a change the owner did not hear leaves the closing reading for its cycle, as before  [[1.0, 2.0]]
+## heldback--features_model
+FAIL each group held back names why and which group: its own verdict, the twin it cannot be told from, an unread neighbour, the group that reports no calling; a group without an emitter needs no verdict; null control, separable and read holds none  [{'nothing': {}, 'collinear': {}, 'no report': {}, 
+## infer--features_actuation
+FAIL the tank is evidence of a charge from under its start temperature to the set-point or a fall of 1 K; a stopped or switched-off pump and a mode without hot water say no  [{'to the set-point': [True, False, False, False], 'a fall of 1 K': [True, False, False, False, False], 'never under the start
+FAIL a pass outside Control forgets the run and the charge; one under it does not  [((datetime.datetime(2026, 1, 12, 8, 0, tzinfo=datetime.timezone.utc), True), True)]
+## kept--features_actuation
+AttributeError: '_Record' object has no attribute 'tank_unread'
+## klass--features_actuation
+FAIL a planned hot-water run opens on a tank under its start temperature, on either of those unread, or on a charge the pump, its climate or its class with a read-back hot-water mode reports; never on the plan, the mode left standing or an assumed state (#4404)  [{'warm, unsettled': False, 'warm, st
+FAIL an open run carries to the next step only: after a gap with no pass, or on a clock set back, the run is judged afresh  [[True, True, True, True]]
+FAIL the tank is evidence of a charge from under its start temperature to the set-point or a fall of 1 K; a stopped or switched-off pump and a mode without hot water say no  [{'to the set-point': [True, True, True, False], 'a fall of 1 K': [True, True, True, False, False], 'never under the start': [
+FAIL a pending class is the newest reading: a stop not yet settled ends the evidence of a charge, a start gives it  [[False, False]]
+## latch--features_actuation
+FAIL an open run carries to the next step only: after a gap with no pass, or on a clock set back, the run is judged afresh  [[True, True, True, True]]
+FAIL a run is judged at its step's first read and that answer holds for the step, at any hot-water level; a step with no hot water forgets it  [[0.0, 0.5, 0.5] None]
+## meanq--features_inputs
+FAIL a reading no cycle closed on is its own mean, and none stays none  [2.0]
+## moldmoved--features_plan
+TypeError: _capture_whatif() takes 2 positional arguments but 3 were given
+## null--features
+FAIL and the path that proceeds still stamps a resolvable recorded_at (#363)  [recorded_at = 'unknown']
+## null--features_plan
+AttributeError: 'SolveRecord' object has no attribute 'optimizer'
+## pairs--features_model
+KeyError: 'collinear_pairs'
+## person--features_actuation
+FAIL R12 power switch: switch, stop: a person's off after the device refused the optimizer's: left off  [(['turn_on'], 'on', False)]
+FAIL R12 power switch: switch, stop: that off, then an attribute changed by nobody named: left off  [(['turn_on'], 'on', False)]
+FAIL R12 power switch: switch, unload: a person's off after the device refused the optimizer's: left off  [(['turn_on'], 'on', False)]
+FAIL R12 power switch: switch, unload: that off, then an attribute changed by nobody named: left off  [(['turn_on'], 'on', False)]
+FAIL R12 power switch: switch, mode Off: a person's off after the device refused the optimizer's: left off  [(['turn_on'], 'on', False)]
+FAIL R12 power switch: switch, mode Off: that off, then an attribute changed by nobody named: left off  [(['turn_on'], 'on', False)]
+FAIL R12 power switch: input_boolean, stop: a person's off after the device refused the optimizer's: left off  [(['turn_on'], 'on', False)]
+FAIL R12 power switch: input_boolean, stop: that off, then an attribute changed by nobody named: left off  [(['turn_on'], 'on', False)]
+FAIL R12 power switch: input_boolean, unload: a person's off after the device refused the optimizer's: left off  [(['turn_on'], 'on', False)]
+FAIL R12 power switch: input_boolean, unload: that off, then an attribute changed by nobody named: left off  [(['turn_on'], 'on', False)]
+FAIL R12 power switch: input_boolean, mode Off: a person's off after the device refused the optimizer's: left off  [(['turn_on'], 'on', False)]
+FAIL R12 power switch: input_boolean, mode Off: that off, then an attribute changed by nobody named: left off  [(['turn_on'], 'on', False)]
+FAIL R12 power switch: climate, stop: a person's off after the device refused the optimizer's: left off  [(['turn_on'], 'heat', False)]
+FAIL R12 power switch: climate, stop: that off, then an attribute changed by nobody named: left off  [(['turn_on'], 'heat', False)]
+FAIL R12 power switch: climate, unload: a person's off after the device refused the optimizer's: left off  [(['turn_on'], 'heat', False)]
+FAIL R12 power switch: climate, unload: that off, then an attribute changed by nobody named: left off  [(['turn_on'], 'heat', False)]
+FAIL R12 power switch: climate, mode Off: a person's off after the device refused the optimizer's: left off  [(['turn_on'], 'heat', False)]
+FAIL R12 power switch: climate, mode Off: that off, then an attribute changed by nobody named: left off  [(['turn_on'], 'heat', False)]
+## planned--features_cycle
+FAIL an interval counts the metered draw where there is one, the plan's share only where one may stand in, else nothing  [[((1.5, True), "stopped: TypeError: _space_interval() got an unexpected keyword argument 'planned'", 1.5), ((None, True), "stopped: TypeError: _space_interval() got an unexpected
+## silentown--features_actuation
+FAIL D16-s3-05 controls: a reload keeps the hold, an install with no window is never written, and the rest hand back  [['an unread switch goes back not silent']]
+FAIL D16-s3-05: the own value is the reading before the first write: kept through a miss, never read over the optimizer's own standing write, and for no slot but the switch and the registers  [[{'silent': False}, {'silent': True}, {'night_start_hour': 21}, {}, {}]]
+## silentshim--features_actuation
+FAIL D16-s3-05 controls: a reload keeps the hold, an install with no window is never written, and the rest hand back  [["an earlier release's record goes back not silent"]]
+## stopback--features_actuation
+FAIL D6-s1-84: a Home Assistant stop writes back the power switch and no other moved actuator, and the three passages say so  [moved=['number.freq', 'number.offset', 'number.valve', 'number.water_set', 'switch.hp', 'switch.vvc'] at_stop=[] not back=6 promises={'configuration.md': 0, 'heat-curve.md':
+FAIL R12 power switch: the stop event alone turns a held switch on once; null: one never held off is not written  [(([], 'off', True), ([], 'on', False))]
+FAIL R12 power switch: the shutdown job turns it on before any stop listener runs, and the event adds no write  [(([], 'off', True), ([], 'off', True))]
+FAIL R12 power switch: no switch configured: the stop writes none and does not raise; null: configured, one turn_on  [(([], 'on', False), ([], 'off', True))]
+FAIL R12 power switch: null: the optimizer's own off, its echo heard, is turned on at the stop  [([], 'off', True)]
+FAIL R12 power switch: an early cut-off is turned on again at the stop  [('off', ([], 'off', True))]
+FAIL R12 power switch: shared with hot water: one turn_on at the stop, one at the unload  [[([], 'off'), (['turn_on'], 'on')]]
+FAIL R12 power switch: with the disinfection switch on the same entity, the stop and the unload both leave it on  [[([], 'off'), (['turn_on'], 'on')]]
+FAIL R12 power switch: pump duty control off still holds, and the stop restores the switch  [([], ([], 'off', True))]
+FAIL R12 power switch: a switch a running experiment holds off is turned on once  [('off', ([], 'off', True))]
+FAIL R12 power switch: null: an answering switch disarms  [([], 'off', True)]
+FAIL R12 power switch: no off write after the stop's restore; null: the same write before it turns the switch off  [(['turn_off'], ([], 'off', True))]
+FAIL R12 power switch: an off write in flight at the stop lands before the turn_on  [([], (['turn_off'], 'off', True))]
+FAIL R12 power switch: restart after a stop: nothing armed, no write and no warning  [([], True, 1)]
+FAIL R12 power switch: a slow device still reading on after the off write does not end the hold  [([], 'off', True)]
+FAIL R12 power switch: the restore's own echo arriving before the call returns ends the hold without an error  [([], 'off', True)]
+FAIL R12 power switch: a stop whose first try used the whole wait does not try again  [0]
+FAIL R12 power switch: null: a try a second before the end writes  [[]]
+FAIL R12 power switch: switch, stop: held off: turned on  [([], 'off', True)]
+FAIL R12 power switch: switch, stop: held off, then an attribute changed by nobody named: turned on  [([], 'off', True)]
+FAIL R12 power switch: switch, stop: held off, then an attribute (a set-point) changed by a person: turned on  [([], 'off', True)]
+FAIL R12 power switch: switch, stop: a person's set-point, then the optimizer's off: turned on  [([], 'off', True)]
+FAIL R12 power switch: switch, stop: a person's set-point under an off that lands late: turned on  [([], 'off', True)]
+FAIL R12 power switch: switch, stop: the optimizer's off landing late: turned on  [([], 'off', True)]
+FAIL R12 power switch: switch, stop: a dropout during the hold: turned on  [([], 'off', True)]
+FAIL R12 power switch: switch, stop: a dropout during the hold, back with a person's context: turned on  [([], 'off', True)]
+FAIL R12 power switch: switch, stop: a dropout before the off landed: turned on  [([], 'off', True)]
+FAIL R12 power switch: switch, stop: a dropout and back on, then the optimizer's off: turned on  [([], 'off', True)]
+FAIL R12 power switch: input_boolean, stop: held off: turned on  [([], 'off', True)]
+FAIL R12 power switch: input_boolean, stop: held off, then an attribute changed by nobody named: turned on  [([], 'off', True)]
+FAIL R12 power switch: input_boolean, stop: held off, then an attribute (a set-point) changed by a person: turned on  [([], 'off', True)]
+FAIL R12 power switch: input_boolean, stop: a person's set-point, then the optimizer's off: turned on  [([], 'off', True)]
+FAIL R12 power switch: input_boolean, stop: a person's set-point under an off that lands late: turned on  [([], 'off', True)]
+FAIL R12 power switch: input_boolean, stop: the optimizer's off landing late: turned on  [([], 'off', True)]
+FAIL R12 power switch: input_boolean, stop: a dropout during the hold: turned on  [([], 'off', True)]
+FAIL R12 power switch: input_boolean, stop: a dropout during the hold, back with a person's context: turned on  [([], 'off', True)]
+FAIL R12 power switch: input_boolean, stop: a dropout before the off landed: turned on  [([], 'off', True)]
+FAIL R12 power switch: input_boolean, stop: a dropout and back on, then the optimizer's off: turned on  [([], 'off', True)]
+FAIL R12 power switch: climate, stop: held off: turned on  [([], 'off', True)]
+FAIL R12 power switch: climate, stop: held off, then an attribute changed by nobody named: turned on  [([], 'off', True)]
+FAIL R12 power switch: climate, stop: held off, then an attribute (a set-point) changed by a person: turned on  [([], 'off', True)]
+FAIL R12 power switch: climate, stop: a person's set-point, then the optimizer's off: turned on  [([], 'off', True)]
+FAIL R12 power switch: climate, stop: a person's set-point under an off that lands late: turned on  [([], 'off', True)]
+FAIL R12 power switch: climate, stop: the optimizer's off landing late: turned on  [([], 'off', True)]
+FAIL R12 power switch: climate, stop: a dropout during the hold: turned on  [([], 'off', True)]
+FAIL R12 power switch: climate, stop: a dropout during the hold, back with a person's context: turned on  [([], 'off', True)]
+FAIL R12 power switch: climate, stop: a dropout before the off landed: turned on  [([], 'off', True)]
+FAIL R12 power switch: climate, stop: a dropout and back on, then the optimizer's off: turned on  [([], 'off', True)]
+FAIL R12 power switch: null, after a restart: a dropout alone: turned on  [([], 'off', True)]
+FAIL R12 power switch: null: with nothing owed on disk that removal writes nothing  [([], ['turn_on'], False)]
+## stoptwice--features_actuation
+FAIL R12 power switch: a stop whose first try used the whole wait does not try again  [2]
+FAIL R12 power switch: a try at the very end of the wait writes nothing  [['turn_on']]
+## unwatched--features_actuation
+FAIL R12 power switch: removal: a person's off made with no entry loaded stays  [(['turn_on'], 'on')]
+FAIL R12 power switch: setup: a person's off made with no entry loaded is owed nothing, and no warning  [(True, 1)]
+## weights--features_model
+AttributeError: module 'heatpump_optimizer.zone_learning' has no attribute 'replay_params'
+## woodyes--config_flow_steps
+FAIL both probes cleared, no volume, close  [shown={'two_zone': False, 'buffer_tank': False, 'dhw_tank': False, 'wood_furnace': True, 'wood_buffer_tank': True, 'wood_tank_top_entity': 'sensor.t', 'wood_tank_bottom_entity': 'sensor.b', 'building_structure': 'timber_slab', 'building_era': '1980_2005',
+FAIL both probes cleared, no volume, menu  [shown={'two_zone': False, 'buffer_tank': False, 'dhw_tank': False, 'wood_furnace': True, 'wood_buffer_tank': True, 'wood_tank_top_entity': 'sensor.t', 'wood_tank_bottom_entity': 'sensor.b', 'building_structure': 'timber_slab', 'building_era': '1980_2005', 

@@ -1,0 +1,34 @@
+diff -ru -x __pycache__ a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+--- a/custom_components/heatpump_optimizer/coordinator.py	2026-12-25 13:53:40.506696636 +0000
++++ b/custom_components/heatpump_optimizer/coordinator.py	2026-12-25 14:04:58.357885658 +0000
+@@ -1145,7 +1145,7 @@
+     ctx, opening, opened_at = _ctx_of(coord), coord._last_house_sample, coord._last_house_sample_time
+     params, interval = ctx._thermal_params, coord._close_fabric_interval()
+     if params.nzone_active:
+-        since = interval or _space_interval(coord, opening, opened_at, planned=True)
++        since = interval or _space_interval(coord, opening, opened_at)
+         end = since and await _replay_fabric(coord, since, _interval_measured_heat_kw(coord), "Zone groups")
+         coord._last_house_sample = zone_learning.carried(params, ctx._current_state, end, zone_learning.watch_of(coord, params).read)
+         return cast("FabricInterval | None", interval and interval._replace(replayed=end))
+@@ -1156,10 +1156,10 @@
+     return cast("FabricInterval | None", interval)
+ 
+ 
+-def _space_interval(coord: Any, opening: Any, opened_at: datetime | None, planned: bool = False) -> FabricInterval | None:
+-    """The time since ``opening`` on the space circuit's mean metered draw, or, ``planned``, on the commanded one where no reading is usable.
++def _space_interval(coord: Any, opening: Any, opened_at: datetime | None) -> FabricInterval | None:
++    """The time since ``opening`` on the space circuit's mean metered draw.
+ 
+-    ``None`` without either, and past the learners' sample window.
++    ``None`` without it, and past the learners' sample window.
+     """
+     now, signals = dt_util.now(), coord._pump_signals
+     dt_h = 0.0 if opened_at is None else utc_elapsed_seconds(now, opened_at) / 3600.0
+@@ -1167,7 +1167,6 @@
+     kw = draw_range.space_draw_kw(
+         coord._accuracy.draw, cycle_draw.mean_kw(coord, coord._measured_power), (split.space, split.dhw),
+         shared=coord._immersion_active or signals.electric_heat.resistive_heat, space_served=split.served)
+-    kw = split.space * split.served if kw is None and planned else kw
+     if kw is None or opening is None or opened_at is None or not 0.0 < dt_h <= _longest_h(coord):
+         return None
+     return FabricInterval(opening, opened_at, now, dt_h, kw)

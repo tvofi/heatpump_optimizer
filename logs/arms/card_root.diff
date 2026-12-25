@@ -1,0 +1,11 @@
+diff -ru -x __pycache__ a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+--- a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js	2026-12-25 13:53:40.542696638 +0000
++++ b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js	2026-12-25 14:05:43.413350861 +0000
+@@ -15949,7 +15949,6 @@
+ }
+ 
+ function attachScenarioToggle(host, root) {
+-  if (!root) return;
+   onButton(root, "[data-scenario-toggle]", () => {
+     const next = !scenarioShown(host);
+     try {

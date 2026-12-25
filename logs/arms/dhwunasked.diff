@@ -1,0 +1,12 @@
+diff -ru -x __pycache__ a/custom_components/heatpump_optimizer/quick_setup.py b/custom_components/heatpump_optimizer/quick_setup.py
+--- a/custom_components/heatpump_optimizer/quick_setup.py	2026-12-25 13:53:40.518696637 +0000
++++ b/custom_components/heatpump_optimizer/quick_setup.py	2026-12-25 14:05:27.027667432 +0000
+@@ -253,8 +253,6 @@
+         return None
+     changed = changed_answers(answers, current)
+     derived = derive(answers, current)
+-    if CONF_DHW_ENABLED not in changed:
+-        del derived[CONF_DHW_ENABLED]
+     return derived, changed
+ 
+ 
