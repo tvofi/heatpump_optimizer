@@ -88,3 +88,5 @@
 02:06:39 unchanged tests/features.py: rc=0 failed=0 1295s
 02:06:39 crash only custom_components/heatpump_optimizer/pv.py:126 GUARD_OFF under tests/features.py: TypeError: 'NoneType' object is not subscriptable
 02:12:16 2 site(s) not killed by the first drivers; the rest of the table's drivers follow
+03:01:59 unchanged tests/stress.py: rc=1 failed=1 1048s -- no scenario exceeds its own recorded cost by the budget factor  [winter/tariff+cycle at 262.3x its reference vs its own budget 207.3x (recorded 69.1x x 3); confirmed at median 327.4x over 3 re-solves (min 326.6x, max 328.5x); winter/tariff+pv+cycle at 295.6x its reference vs its own budget 212.0x (r
+03:02:06 ended: STOP from the inbox
