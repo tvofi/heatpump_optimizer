@@ -74,3 +74,5 @@
 04:34:08 harmless comment under tests/features_model.py: LIVES 176s
 04:34:08 crash only custom_components/heatpump_optimizer/optimizer.py:3422 GUARD_OFF under tests/features_model.py: AttributeError: 'NoneType' object has no attribute 'tolist'
 04:34:08 KILLED custom_components/heatpump_optimizer/optimizer.py:3857 GUARD_OFF by tests/features_model.py (29s): flat-price 2z unvalved: a warmer start still held at the end is not debited
+04:37:59 harmless comment under tests/features_surface.py: LIVES 118s
+04:37:59 KILLED custom_components/heatpump_optimizer/optimizer.py:3422 GUARD_OFF by tests/features_surface.py (112s): fired masonry heater plans strictly less pump electricity than release-removed; payload view exists only when configured; baseline excludes room source (D4); no
