@@ -1,3 +1,4 @@
 1798200663 INIT r12-ciproxy-d2-late-0e46c2a5-installs
 1798200786 CKPT setup: checked out 0e46c2a5, refs fetched snapshot c6fe31da0754
 1798200801 HB alive
+1798200803 HB waits for done-installs
