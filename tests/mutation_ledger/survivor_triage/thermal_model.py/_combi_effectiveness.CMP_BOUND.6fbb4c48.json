@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:_combi_effectiveness CMP_BOUND 6fbb4c48",
+  "old": "    return min(1.0, eps) if eps >= COMBI_DHW_EFFECTIVENESS_FLOOR else COMBI_DHW_EFFECTIVENESS_FLOOR",
+  "reason": "Equivalent (CMP_BOUND, `eps > COMBI_DHW_EFFECTIVENESS_FLOOR`): the two differ only at eps equal to the floor, 0.1, where one arm returns min(1.0, eps) = 0.1 and the other the floor itself, the same float. A value that is not a number takes the floor under both. Measured: 0 of 5010 values differ, among them the floor, the floats on either side of it, the infinities and not-a-number.",
+  "verdict": "equivalent"
+}

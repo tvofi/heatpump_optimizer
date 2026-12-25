@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:walk_to_shortfall CLAMP_DROP 4341319b",
+  "old": "        end = min(start + WALK_STEPS, plan.size)",
+  "reason": "Equivalent (CLAMP_DROP, `end = start + WALK_STEPS`): `end` is read only as a slice end and as the next `start`. `plan` and `requirement` hold n steps and `temps` n + 1, so a slice end past the horizon gives the same slice as n, and `while start < plan.size` ends on either value. Measured: 20000 drawn walks return the same step and leave byte-identical temperatures; the control, an end one step short of the horizon, differs in 432 of them.",
+  "verdict": "equivalent"
+}
