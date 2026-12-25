@@ -4,7 +4,7 @@ VERDICT: INCOMPLETE
 
 head=c93f434dcd28eb1648255c480ecb4f4058f163a7
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
-ran=19 planned=147
+ran=20 planned=147
 
 ## Commands (name rc seconds)
 class_ratchet rc=0 seconds=66
@@ -26,7 +26,7 @@ st010-Show-the-outside-intake-owing-answering rc=0 seconds=11
 st011-Show-the-bottleneck-alert-tripping-each rc=0 seconds=0
 st012-Show-the-scorecard-holding-each-of-its-l rc=0 seconds=3
 st013-Show-the-stable-tools-ref-promoting-only rc=0 seconds=1
-st014-Show-replay-draws-passing-gh-s-escape-fl NOT RUN
+st014-Show-replay-draws-passing-gh-s-escape-fl rc=0 seconds=0
 st015-Show-the-round-metrics-reading-unread-on NOT RUN
 st016-Show-the-token-ledger-keying-usage-per-s NOT RUN
 st017-Show-the-session-reads-counting-rule-loa NOT RUN
