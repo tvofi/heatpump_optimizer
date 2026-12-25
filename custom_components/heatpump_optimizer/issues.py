@@ -186,8 +186,9 @@ SHORTENED_NOTICE_AFTER = 48
 
 
 def note_shortened(hass: Any, entry_id: str, in_a_row: int) -> None:
-    """The notice that this computer is too slow for a full plan: raised once, cleared by the first plan that is not shortened."""
+    """The notice that this computer is too slow for a full plan: raised once, cleared by the first plan that is not
+    shortened. Not kept over a restart, which counts anew: nothing in it asks for an answer."""
     if in_a_row == SHORTENED_NOTICE_AFTER:
-        set_issue(hass, "solve_shortened", True, persistent=True, entry_id=entry_id)
+        set_issue(hass, "solve_shortened", True, entry_id=entry_id)
     elif not in_a_row:
         clear_issue(hass, "solve_shortened", entry_id)

@@ -29,7 +29,7 @@ from typing import Any, NamedTuple, TypeVar
 import numpy as np
 
 from . import runs
-from .const import WATER_SPECIFIC_HEAT
+from .const import WATER_SPECIFIC_HEAT, finite_float
 
 _T = TypeVar("_T")
 
@@ -165,6 +165,10 @@ def begin(budget: float | None) -> Work:
     return meter
 
 
+#: The schema of the store that keeps a :class:`Pace` (``boost.keep_pace``).
+PACE_STORE_VERSION = 1
+
+
 class Pace(NamedTuple):
     """One entry's memory of its solves."""
 
@@ -181,9 +185,9 @@ class Pace(NamedTuple):
 
 
 def stored_pace(stored: Any) -> Pace:
-    """The :class:`Pace` an entry's store holds (``Pace._asdict``), what it does not hold at its default."""
+    """The :class:`Pace` an entry's store holds (``Pace._asdict``); a field it lacks, or holds as no number of its kind, starts anew."""
     held = stored if isinstance(stored, Mapping) else {}
-    return Pace(**{name: type(blank)(held.get(name, blank)) for name, blank in Pace()._asdict().items()})
+    return Pace(**{name: type(blank)(max(blank, finite_float(held.get(name), blank))) for name, blank in Pace()._asdict().items()})
 
 
 def _fits(pace: Pace) -> bool:
