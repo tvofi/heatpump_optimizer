@@ -1,0 +1,43 @@
+
+=== Feature modules: the plan seam ===
+
+-- minimum heating and hot-water mode legs (R11-OWNER-MODE-LEGS, #3859)
+Traceback (most recent call last):
+  File "<repo>/tests/features_plan.py", line 192, in <module>
+    _ml_t1 = {name: _ml_writes(plans, options) for name, (plans, options) in {
+                    ~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "<repo>/tests/features_plan.py", line 181, in _ml_writes
+    _asyncio.run(run())
+    ~~~~~~~~~~~~^^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "<repo>/tests/features_plan.py", line 173, in run
+    await _sa_pa.apply(c, now)
+  File "<repo>/custom_components/heatpump_optimizer/pump_arbiter.py", line 1832, in apply
+    await _arbitrate(coord, held, inp, mode, now, faulted)
+  File "<repo>/custom_components/heatpump_optimizer/pump_arbiter.py", line 1859, in _arbitrate
+    await _command(coord, inp, desired(coord, inp, served, now, frost=held.frost_holding), now)
+  File "<repo>/custom_components/heatpump_optimizer/pump_arbiter.py", line 1739, in _command
+    done = await _write(coord, inp, slot, getattr(command, slot), now, command, release=release) and done
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/custom_components/heatpump_optimizer/pump_arbiter.py", line 1606, in _write
+    _report_write(duty_switch.record_for(coord), boost.held_for(coord), held, inp, slot, recorded, now, command,
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                  "release" if release else reason)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/custom_components/heatpump_optimizer/pump_arbiter.py", line 1644, in _report_write
+    target_demand=_reads_below(room, planned) if target == "space" else _reads_below(tank, _dhw_target(inp)),
+                                                                                           ~~~~~~~~~~~^^^^^
+  File "<repo>/custom_components/heatpump_optimizer/pump_arbiter.py", line 1120, in _dhw_target
+    return dhw_step_target_c(inp.params, cycle, _grid(inp, "dhw_setpoint"))
+  File "<repo>/custom_components/heatpump_optimizer/thermal_model.py", line 1940, in dhw_step_target_c
+    (max(params.dhw_setpoint, params.dhw_everyday_max_c), params.dhw_everyday_max_c) if target is None
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'types.SimpleNamespace' object has no attribute 'dhw_everyday_max_c'
