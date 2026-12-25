@@ -28,13 +28,13 @@ HOW TO RUN (binding, overrides any 'wait with sleep' wording below): the session
 A result with any NOT RUN step is never PASS: end with VERDICT: NOT RUN and the list. Run every command your brief names, by its command; do not choose a subset.
 ENVIRONMENT (binding): a test script run outside tests/run.sh needs `PYTHONPATH=tests/hastub`, as CI sets it, and nothing more; tests/run.sh needs none. Without it homeassistant is missing; with custom_components in it features.py fails the check `_bootstrap drops the package directory`, a red of the box alone. For a red suite publish every line that starts with FAIL with the 3 lines after it, never only the count. homeassistant is never installed. Set it in your script for every command; a step that failed with ModuleNotFoundError homeassistant is re-run, never reported as not run or red.
 
-# ciproxy-job-d12-cold-4a44a6f3-p1: does a due disinfection cycle complete on the cold houses, main and batch D (part 1 of 0..1)
+# ciproxy-job-d12-d1-config-bits-4b13bf22: batch D's first part (D1) against main
 
-tvofi/heatpump_optimizer. Read-only except your one result ref: no pull request, no other push. No tool footer, trailer or session link in any commit; `git config user.name hpo-fixer && git config user.email 70032254+tvofi@users.noreply.github.com`. Post your comms INIT line and one heartbeat first. `git fetch --unshallow --tags origin; git fetch origin main refs/heads/handoff-wip/r12-d12-cycle-cold`; `git cat-file -t` must say commit for 4a44a6f34277cbe03b5208247b718418bf136c6e and 88b4b39842505cf7c2b084d1c38ee3a5de9623ee (else fetch the full sha; else VERDICT: SETUP-REFUSED); detached checkout of the harness commit e56ec8686e94cf575c949c117003c340fac401b8. Canonical environment as .github/workflows/ci.yml sets it up.
-One command, detached (`setsid nohup`), output to a log, up to about 40 minutes on 4 cores, no rerun (the box's Python with the CI pins in place of python3):
-    bash d12_cycle/cycle.sh 4a44a6f34277cbe03b5208247b718418bf136c6e 1/2 python3 88b4b39842505cf7c2b084d1c38ee3a5de9623ee
-A missed cycle is an answer, not a failure. If the box is about to run out of time, publish the .jsonl files as far as they are.
-Publish to refs/heads/ciproxy/job-d12-cold-4a44a6f3-p1: all of d12_cycle/out-1, the command's output and exit code, RESULT.md with `head=4a44a6f34277cbe03b5208247b718418bf136c6e`, `harness=e56ec8686e94cf575c949c117003c340fac401b8`, rc, seconds, last line `VERDICT: PASS` (rc 0), `VERDICT: FAIL` or `VERDICT: SETUP-REFUSED` (host paths replaced). Then end.
+tvofi/heatpump_optimizer. Read-only except your one result ref: no pull request, no other push. No tool footer, trailer or session link in any commit; `git config user.name hpo-fixer && git config user.email 70032254+tvofi@users.noreply.github.com`. Post your comms INIT line and one heartbeat first. `git fetch --unshallow --tags origin; git fetch origin main refs/heads/handoff-wip/r12-d12-d1-config-4b13bf22`; `git cat-file -t` must say commit for 4b13bf22f20c69b6a26af769135273dd5ccc2a16 and 88b4b39842505cf7c2b084d1c38ee3a5de9623ee (else fetch the full sha; else VERDICT: SETUP-REFUSED); detached checkout of the harness commit 80af06bd4027fc344cbf3da22823f18ef4c39510. Canonical environment as .github/workflows/ci.yml sets it up.
+One command, detached (`setsid nohup`), output to a log, 15 to 40 minutes on 4 cores, no rerun (the box's Python with the CI pins in place of python3):
+    SET=nolimit bash d12_no_worse/bits.sh 4b13bf22f20c69b6a26af769135273dd5ccc2a16 88b4b39842505cf7c2b084d1c38ee3a5de9623ee python3
+It ends with SAME or DIFFERENT; DIFFERENT is an answer: publish it, no retry. If the box is about to run out of time, publish what there is.
+Publish to refs/heads/ciproxy/job-d12-d1-config-bits-4b13bf22: all of d12_no_worse/out-bits, the command's output and exit code, RESULT.md with `head=4b13bf22f20c69b6a26af769135273dd5ccc2a16`, `harness=80af06bd4027fc344cbf3da22823f18ef4c39510`, rc, seconds, last line `VERDICT: PASS` (rc 0), `VERDICT: FAIL` or `VERDICT: SETUP-REFUSED` (host paths replaced). Then end.
 
 
 LAST STEP (binding): after your result is published and DONE is posted, run `bash $HOME/seat_comms.sh done finished`, stop every Monitor and background task, then end.
@@ -44,7 +44,7 @@ A review's evidence: exactly one file, ev/HEAD.txt, holding the full head SHA it
 
 End of the job: after your return ref is pushed, cancel all monitors and background commands and end the session.
 
-Comms topic `ciproxy-job-d12-cold-4a44a6f3-p1`
+Comms topic `ciproxy-job-d12-d1-config-bits-4b13bf22`
 
 LAST STEP (binding): after your result is published and DONE is posted, run `bash $HOME/seat_comms.sh done finished`, stop every Monitor and background task, then end.
 
@@ -53,4 +53,4 @@ A review's evidence: exactly one file, ev/HEAD.txt, holding the full head SHA it
 
 End of the job: after your return ref is pushed, cancel all monitors and background commands and end the session.
 
-Comms topic `ciproxy-job-d12-cold-4a44a6f3-p1`
+Comms topic `ciproxy-job-d12-d1-config-bits-4b13bf22`
