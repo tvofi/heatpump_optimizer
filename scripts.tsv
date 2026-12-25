@@ -3,3 +3,4 @@ boost_drift_replay rc=0 seconds=252
 boost_duration rc=0 seconds=1
 manual_plan rc=0 seconds=16
 cycle_lane rc=1 seconds=179
+guard_pins rc=0 seconds=11
