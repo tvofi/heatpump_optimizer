@@ -99,6 +99,11 @@
     "old": "        cold_room = space == PIN_OFF and (not rails or any(t < floor for t, floor in rails))",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`cold_room = space == PIN_OFF or (not rails or any(t < floor for t, floor in rails))`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=4."
   },
+  "custom_components/heatpump_optimizer/off_restore.py:_armed_of GUARD_OFF c6191cc3": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "        elif stored is None or finite_float(stored) is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`elif False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=9."
+  },
   "custom_components/heatpump_optimizer/off_restore.py:_restore_baseline RETURN_DEL 92595a58": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return landed",
