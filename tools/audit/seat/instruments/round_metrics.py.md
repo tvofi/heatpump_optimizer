@@ -26,7 +26,11 @@
     first's, so the first day's earlier pages do not enter it;
     `unexamined` reads the round's finder baselines (`"baseline_sha"` under
     `dev/audit/rounds/round<N>/` on `origin/main`) and the roster group kinds
-    in `groups.json`.
+    in `groups.json`. `coverage` prints one line per dimension from the
+    round's `reports-*.json` on `origin/main`, once per report. Where the round
+    holds `sweep_coverage.json` it carries the intake sweep's cells by the
+    amendment in 0018 section 2, and the clone must hold the sweep's commit and
+    each finder baseline.
   - **The producer** (the beat's `scorecard` row runs it once a day before
     `scorecard.py report`; `GH_TOKEN` passed):
 
