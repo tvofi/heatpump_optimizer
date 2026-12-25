@@ -1,0 +1,64 @@
+== c14
+        build: hot 1.971 kWh, 7 steps, cost 1.96, asks at most 55.00
+     exchange beside heat 0.00, enters with hot 1.97
+        build: hot 6.982 kWh, 14 steps, cost 4.97, asks at most 55.00
+        build: hot 12.370 kWh, 21 steps, cost 8.69, asks at most 55.00
+        build: hot 18.696 kWh, 29 steps, cost 13.37, asks at most 55.00
+        build: hot 23.819 kWh, 33 steps, cost 20.45, asks at most 55.00
+     exchange leaves with hot 23.82, fraction 0.05865615988183532
+     exchange beside heat 11.45, enters with hot 1.97
+        build: hot 7.004 kWh, 15 steps, cost 9.74, asks at most 55.00
+        build: hot 11.514 kWh, 19 steps, cost 16.16, asks at most 55.00
+        build: hot 14.407 kWh, 19 steps, cost 20.37, asks at most 55.00
+        build: hot 14.439 kWh, 19 steps, cost 20.38, asks at most 55.00
+     exchange leaves with hot 14.44, fraction 0.06271327156243779
+   39.68+0.00 bill 26.15 heat 11.45 hot 14.44 optimal | against | 34.78+251807.94 bill 20.45 heat 0.00 hot 23.82 optimal | takes left
+ships {'bill': 26.146, 'cpu': 1.95, 'status': 'optimal'}
+== c19
+        build: hot 1.971 kWh, 7 steps, cost 5.93, asks at most 55.00
+     exchange beside heat 0.00, enters with hot 1.97
+        build: hot 6.982 kWh, 14 steps, cost 9.41, asks at most 55.00
+        build: hot 12.370 kWh, 21 steps, cost 16.01, asks at most 55.00
+        build: hot 18.696 kWh, 29 steps, cost 25.62, asks at most 55.00
+        build: hot 23.819 kWh, 33 steps, cost 52.75, asks at most 55.00
+     exchange leaves with hot 23.82, fraction 0.05865615988183532
+     exchange beside heat 12.64, enters with hot 1.97
+        build: hot 7.118 kWh, 15 steps, cost 37.24, asks at most 55.00
+        build: hot 11.666 kWh, 20 steps, cost 62.22, asks at most 55.00
+        build: hot 14.512 kWh, 20 steps, cost 79.03, asks at most 55.00
+        build: hot 14.721 kWh, 20 steps, cost 79.08, asks at most 55.00
+     exchange leaves with hot 14.72, fraction 0.06878635138466073
+   89.96+0.00 bill 80.35 heat 12.64 hot 14.72 optimal | against | 62.35+705062.24 bill 52.75 heat 0.00 hot 23.82 optimal | takes left
+ships {'bill': 80.3473, 'cpu': 1.79, 'status': 'optimal'}
+== h8
+        build: hot 2.681 kWh, 4 steps, cost 1.15, asks at most 54.48
+     exchange beside heat 0.00, enters with hot 2.68
+        build: hot 16.384 kWh, 21 steps, cost 11.65, asks at most 54.48
+        build: hot 27.450 kWh, 30 steps, cost 70.30, asks at most 54.48
+        build: hot 33.570 kWh, 34 steps, cost 107.02, asks at most 54.48
+        build: hot 33.570 kWh, 34 steps, cost 107.02, asks at most 54.48
+     exchange leaves with hot 33.57, fraction 0.0339949798096567
+     exchange beside heat 12.41, enters with hot 2.68
+        build: hot 14.972 kWh, 25 steps, cost 53.90, asks at most 54.48
+        build: hot 22.019 kWh, 27 steps, cost 91.50, asks at most 54.48
+        build: hot 22.124 kWh, 27 steps, cost 91.51, asks at most 54.48
+        build: hot 22.139 kWh, 27 steps, cost 91.51, asks at most 54.48
+     exchange leaves with hot 22.14, fraction 0.047818263792782804
+   103.59+0.00 bill 92.75 heat 12.41 hot 22.14 optimal | against | 117.86+25335.80 bill 107.02 heat 0.00 hot 33.57 optimal | takes left
+ships {'bill': 92.754, 'cpu': 1.54, 'status': 'optimal'}
+== h25
+        build: hot 1.854 kWh, 9 steps, cost 6.68, asks at most 55.00
+     exchange beside heat 0.00, enters with hot 1.85
+        build: hot 9.209 kWh, 16 steps, cost 7.56, asks at most 55.00
+        build: hot 16.683 kWh, 25 steps, cost 13.14, asks at most 55.00
+        build: hot 23.169 kWh, 34 steps, cost 52.05, asks at most 55.00
+        build: hot 29.245 kWh, 34 steps, cost 88.51, asks at most 55.00
+     exchange leaves with hot 29.24, fraction 0.07062180788364657
+     exchange beside heat 1.49, enters with hot 1.85
+        build: hot 9.393 kWh, 19 steps, cost 8.90, asks at most 55.00
+        build: hot 16.845 kWh, 28 steps, cost 28.95, asks at most 55.00
+        build: hot 23.741 kWh, 34 steps, cost 69.44, asks at most 55.00
+        build: hot 26.689 kWh, 34 steps, cost 87.11, asks at most 55.00
+     exchange leaves with hot 26.69, fraction 0.07214776054378927
+   133.41+25214.61 bill 87.26 heat 1.49 hot 26.69 optimal | against | 134.65+25214.61 bill 88.51 heat 0.00 hot 29.24 optimal | takes left
+ships {'bill': 87.2629, 'cpu': 2.54, 'status': 'optimal'}
