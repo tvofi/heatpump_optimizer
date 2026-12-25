@@ -15,3 +15,4 @@
 1798223711 HB waits for done-guarded2
 1798223808 HB waits for never-appears-q12
 1798223914 DONE finished: VERDICT FAIL, 2 of 8 lives (head #c3, #c5) LookupError; RESULT published to ciproxy/job-d12-dis-guarded2-3a502952
+1798223922 DONE finished
