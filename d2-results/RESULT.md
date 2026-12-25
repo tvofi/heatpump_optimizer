@@ -13,7 +13,7 @@ features_inputs rc=1 seconds=64
 block_duty rc=0 seconds=21
 manual_plan rc=0 seconds=21
 guard_pins rc=0 seconds=21
-entities NOT RUN
+entities rc=1 seconds=1815
 features NOT RUN
 structure NOT RUN
 --- FAIL/ERROR/Traceback lines, with 3 lines after ---
@@ -72,3 +72,82 @@ features_surface: 1360:Traceback (most recent call last):
 features_surface: 1361-  File "/home/user/heatpump_optimizer/tests/features_surface.py", line 8793, in <module>
 features_surface: 1362-    _nz_b = _nz_m.simulate_trajectory_batch(_nz_start, _nz_pw, _nz_w)
 features_surface: 1363-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/thermal_model.py", line 4020, in simulate_trajectory_batch
+entities: 1263:Traceback (most recent call last):
+entities: 1264-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+entities: 1265-    await save()
+entities: 1266-          ~~~~^^
+entities: --
+entities: 1307:Traceback (most recent call last):
+entities: 1308-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+entities: 1309-    await save()
+entities: 1310-          ~~~~^^
+entities: --
+entities: 1319:Traceback (most recent call last):
+entities: 1320-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+entities: 1321-    await save()
+entities: 1322-          ~~~~^^
+entities: --
+entities: 1331:Traceback (most recent call last):
+entities: 1332-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+entities: 1333-    await save()
+entities: 1334-          ~~~~^^
+entities: --
+entities: 1343:Traceback (most recent call last):
+entities: 1344-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+entities: 1345-    await save()
+entities: 1346-          ~~~~^^
+entities: --
+entities: 1355:Traceback (most recent call last):
+entities: 1356-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+entities: 1357-    await save()
+entities: 1358-          ~~~~^^
+entities: --
+entities: 1370:Traceback (most recent call last):
+entities: 1371-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+entities: 1372-    await save()
+entities: 1373-          ~~~~^^
+entities: --
+entities: 1382:Traceback (most recent call last):
+entities: 1383-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+entities: 1384-    await save()
+entities: 1385-          ~~~~^^
+entities: --
+entities: 1394:Traceback (most recent call last):
+entities: 1395-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+entities: 1396-    await save()
+entities: 1397-          ~~~~^^
+entities: --
+entities: 1406:Traceback (most recent call last):
+entities: 1407-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+entities: 1408-    await save()
+entities: 1409-          ~~~~^^
+entities: --
+entities: 1418:Traceback (most recent call last):
+entities: 1419-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+entities: 1420-    await save()
+entities: 1421-          ~~~~^^
+entities: --
+entities: 1430:Traceback (most recent call last):
+entities: 1431-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+entities: 1432-    await save()
+entities: 1433-          ~~~~^^
+entities: --
+entities: 1442:Traceback (most recent call last):
+entities: 1443-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+entities: 1444-    await save()
+entities: 1445-          ~~~~^^
+entities: --
+entities: 1454:Traceback (most recent call last):
+entities: 1455-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+entities: 1456-    await save()
+entities: 1457-          ~~~~^^
+entities: --
+entities: 1466:Traceback (most recent call last):
+entities: 1467-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+entities: 1468-    await save()
+entities: 1469-          ~~~~^^
+entities: --
+entities: 1478:Traceback (most recent call last):
+entities: 1479-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+entities: 1480-    await save()
+entities: 1481-          ~~~~^^
