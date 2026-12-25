@@ -191,3 +191,5 @@
 1798226838 CKPT selftest step beatd rc=0 snapshot 8b2dfc69c8fa
 1798226845 CKPT selftest step update-pr rc=0 snapshot 1baf533796f6
 1798226853 CKPT selftest step dev-controls rc=0 snapshot c89eae77b140
+1798226871 CKPT selftest step seat-controls rc=0 snapshot 1171d5f697bc
+1798226872 HB waits for done-selftests
