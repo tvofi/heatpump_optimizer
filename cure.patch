@@ -1,0 +1,45 @@
+diff --git a/custom_components/heatpump_optimizer/whatif.py b/custom_components/heatpump_optimizer/whatif.py
+index 1fa4ed81a5..4742a9fa36 100644
+--- a/custom_components/heatpump_optimizer/whatif.py
++++ b/custom_components/heatpump_optimizer/whatif.py
+@@ -234,6 +234,21 @@ def job_key(job: tuple[Any, Any]) -> bytes | None:
+     return hashlib.sha256(blob).digest()
+ 
+ 
++def _holds_cap(job: tuple[Any, Any], live: Any, overrides: Mapping[str, Any]) -> bool:
++    """Whether ``overrides`` ask only for a power cap that ``live``, solved from ``job``, keeps under at every step.
++
++    The cap only removes plans, so the best plan without it is the best with
++    it. A cap below the pump's lowest level leaves no level to run at, which
++    a step's average cannot show, so that one is solved.
++    """
++    if set(overrides) != {"power_cap_kw"}:
++        return False
++    cap = float(overrides["power_cap_kw"])
++    space = np.asarray(live.power_schedule, dtype=float)
++    dhw = np.asarray(live.dhw_power_schedule or np.zeros(space.size), dtype=float)
++    return cap >= job[0].model.params.min_electrical_power and bool(np.all(space + dhw <= cap))
++
++
+ async def steady_pair(
+     held: WhatIfState, anchor: Any, make_job: Callable[[Mapping[str, Any]], tuple[Any, Any]],
+     solve: Callable[[tuple[Any, Any]], Awaitable[Any]], overrides: Mapping[str, Any],
+@@ -245,7 +260,8 @@ async def steady_pair(
+     the kept one was solved against this very ``anchor`` (the plan object, or
+     the background caller's record: identity, never equality, a re-solve hands
+     out a new one) from a job of equal ``job_key``. A job without a key is
+-    never kept, and nothing is kept from a pair that failed.
++    never kept, and nothing is kept from a pair that failed. A cap the live
++    side already keeps under is not solved again (``_holds_cap``).
+     """
+     kept = held.live_steady
+     try:
+@@ -255,7 +271,7 @@ async def steady_pair(
+             live = kept[2]
+         else:
+             live = await solve(job)
+-        sim = await solve(make_job(overrides))
++        sim = live if _holds_cap(job, live, overrides) else await solve(make_job(overrides))
+     except Exception as err:  # noqa: BLE001 - the figure is dropped, the answer stands
+         _LOGGER.debug("What-if steady pair failed: %s", err)
+         return None
