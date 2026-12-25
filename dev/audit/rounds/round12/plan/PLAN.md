@@ -1,4 +1,4 @@
-# Round 12 plan (P3), revision 19: the round closes on 2027-01-01T19:23Z in the projection
+# Round 12 plan (P3), revision 19: the round closes on 2027-01-03T21:07Z in the projection
 
 **The plan in force is "Revision 15 (2026-12-24): the owner's plan revision 4", near the end of this file, with `REV4-PLACEMENT.md`. Once approved, "Revision 17" adds the removal groups, and "Revision 19" after it (revision 18 with four corrections) brings back everything sent to round 13 and optimizes the order.** The older "For tvofi" below is history.
 
@@ -2840,24 +2840,27 @@ M6 goes before P08 because it is built and reviewed. The replay has them 1.3 h a
 
 tvofi's order of 25 December, relayed by the coordinator: "Do not defer work to round 13, even if it means delaying round closure. That is always the rule. But try to optimize the plan first". This section goes before Revision 17 wherever the two differ: its stop dates, its yardstick, its two deferred rows and R13-ONE-ENGINE are void. The shape is ADR-R12-055.
 
-This is revision 18 (b6cb9ee3c9) with the corrections of its plan review (`revise`, 2e57dd341a) and nothing else. The review holds the order, the optimization and the closing date. No plan review has read the corrections yet. Changed:
+This is revision 18 (b6cb9ee3c9) with the corrections of its plan review (`revise`, 2e57dd341a) and the two late groups of the orchestrator's note of 25 December, R12-OWNER-ROUND-PLAYBOOK and R12-CLOSEOUT-CLEANUP. Nothing else is changed. The review holds the order, the optimization and the closing date of revision 18; the two late groups came after it. No plan review has read the corrections yet. Changed:
 
 - **R12-OWNER-COMBI-LAYERED is placed** and takes the place of R12-NZONE-COMBI-PLAN. It owns the judge's combi list and has a small part 0 that is released ahead of it.
 - **P08 and P11** have the three groups of D2 as `after` edges.
 - **P04** has the four files of P13 that were missing.
 - **R12-CLASS-CLOSE-PRODUCT** carries the judge's unproven rows.
 - **P17's date** is no stop date, and two open points are answered.
+- **Two groups end the round:** the round playbook, and the cleanup as the last group of all. They move the closing date by 49 h.
 
 ### For tvofi
 
-- **Round 12 closes on 2027-01-01T19:23Z in the projection, with everything back in it.** The target of 2027-01-04T05:19Z is not passed; 58 h are left.
-- **Without the optimization it closes on 2027-01-06T21:27Z**, 2 days and 16 hours past the target.
-- **The date depends on seats starting at handoffs.** If each waits for a merge instead, the plan's own record, on the older stages of 24 December, closes on 2027-01-05.
-- **The date is not safe at half speed.** Then it closes on 2027-01-08T16:47Z, 4 days and 11 hours past. If each stacked branch needs three review rounds after its base has merged, and not one, it closes on 2027-01-03T06:15Z, 23 h inside.
-- **With only two coordinator slots, D2 a day late passes the target by 13 h**: 2027-01-04T17:59Z. With three slots a day late costs nothing.
+- **Round 12 closes on 2027-01-03T21:07Z in the projection, with everything back in it.** The target of 2027-01-04T05:19Z is not passed, but only 8 h are left.
+- **The two groups at the end take 49 h of it**, the round playbook and the cleanup. Without them the round closes on 2027-01-01T19:39Z.
+- **With only two coordinator slots the target is passed** by 43 h: 2027-01-05T23:54Z.
+- **Without the optimization it closes on 2027-01-09T11:16Z**, 5 days and 6 hours past the target.
+- **The date depends on seats starting at handoffs.** If each waits for a merge instead, the plan's own record, on the older stages of 24 December, closes on 2027-01-08.
+- **The date is not safe at half speed.** Then it closes on 2027-01-12T20:17Z, 8 days and 15 hours past. If each stacked branch needs three review rounds after its base has merged, and not one, it closes on 2027-01-04T23:04Z, 18 h past.
+- **D2 a day late** costs nothing with three coordinator slots and 20 h with two (2027-01-06T19:43Z). Two days late it closes on 2027-01-04T15:24Z with three slots, 10 h past the target.
 - **Cold rooms with the combi option (v11.2.0)** get a repair of their own, R12-OWNER-COMBI-LAYERED-P0, released ahead of the new store model.
 - **Two placements in round 13 are yours and stay there:** the building of per-room zones, and new tooling proposals under the instrument freeze.
-- **Two things need your word.** The pictures hold the start of P17; the engine's CPU can hold a merge. See "Open for tvofi".
+- **Three things need your word.** The pictures hold the start of P17, the engine's CPU can hold a merge, and the playbook's text holds the last group. See "Open for tvofi".
 
 ### What came back
 
@@ -2914,7 +2917,18 @@ Every row, carry, ruling or note on `plan/r12`, on the live roster at 62154548ad
 
 - **P08 and P11 merge behind D2** by their `after` lists now, as P10, the CPU row and emitter part 2 do. P02 and P05 need no edge on D1: it has merged (e404079adf).
 - **P04** also lists `quiet_windows.py`, `running_signal.py`, `sensor.py` and `whatif.py`, where five of P13's 38 rows stand (D1-254, 265, 268, 317, 319).
-- **P17** has no stop date. 2026-12-29T11:00Z is the time after which the closing date moves: each later hour of waiting for the pictures closes the round an hour later. In this replay the date moves a little earlier, from about 04:00Z; an answer at 11:00Z closes on 01-02T02:31Z at cap 3. At cap 2 any answer between 12-28T20:00Z and 12-29T20:00Z closes on 01-04T01:28Z.
+- **P17** has no stop date. 2026-12-29T11:00Z is the time after which the closing date moves: each later hour of waiting for the pictures closes the round an hour later. In this replay the date moves a little earlier, from about 04:00Z; an answer at 11:00Z closes on 01-04T04:15Z at cap 3, an hour inside the target. At cap 2 any answer between 12-28T20:00Z and 12-29T20:00Z closes on 01-06T03:12Z.
+
+### The end of the round
+
+| group | size | fixer | the seat starts on | merges behind | merge in the projection |
+|---|---|---|---|---|---|
+| R12-OWNER-ROUND-PLAYBOOK | M | opus | handoff of R12-CLASS-CLOSE-GOV, merge of R12-OWNER-MERGE-METHODS | both | 01-02T12:21Z |
+| R12-CLOSEOUT-CLEANUP | M | sonnet | merge of every other group and the final text verification | all of them | 01-03T19:07Z |
+
+- **The playbook** changes the round playbook and the section Round start of `dev/audit/README.md`, and nothing else. It is policy, so tvofi reads it before it merges. That wait is not priced, and each hour of it moves the closing date.
+- **The cleanup is the last group.** It never starts at a handoff, because it archives and deletes the branches the others stand on. Its 31 h count in the closing date.
+- **Alone:** without the playbook the round closes on 01-03T02:25Z, without the cleanup on 01-02T14:21Z. If the playbook starts at the merge of R12-CLASS-CLOSE-GOV and not at its handoff, it closes on 01-04T15:32Z, 10 h past the target.
 
 ### The combi store
 
@@ -2940,33 +2954,36 @@ Every row, carry, ruling or note on `plan/r12`, on the live roster at 62154548ad
 
 ### The optimization
 
-`python3 -I dev/audit/rounds/round12/plan/nodefer_replay.py`, live roster 843a91832f, start 2026-12-25T20:00Z, 20 slots. "Before" sets the returned rows one behind the other, each on the merge of the one before.
+`python3 -I dev/audit/rounds/round12/plan/nodefer_replay.py`, live roster ea37124733, start 2026-12-25T20:00Z, 20 slots. "Before" sets the returned rows one behind the other, each on the merge of the one before.
 
 | roster | cap 3 | cap 2 | half speed, cap 3 |
 |---|---|---|---|
-| **before** | **01-06T21:27Z** | 01-08T21:07Z | 01-18T20:53Z |
-| **this plan** | **01-01T19:23Z** | 01-03T22:10Z | 01-08T16:47Z |
-| this plan, each stacked branch takes three rounds after its base merges | 01-03T06:15Z | 01-05T14:09Z | 01-11T14:29Z |
-| this plan (layered group in), D2 lands a day later | 01-01T19:23Z | **01-04T17:59Z** | 01-08T16:47Z |
-| this plan (layered group in), D2 lands two days later | 01-02T13:40Z | **01-04T07:24Z** | 01-10T05:20Z |
-| this plan, part 0 behind D2 | 01-01T19:23Z | 01-03T22:10Z | 01-08T16:47Z |
+| **before** | **01-09T11:16Z** | 01-09T11:16Z | 01-24T00:31Z |
+| **this plan** | **01-03T21:07Z** | **01-05T23:54Z** | 01-12T20:17Z |
+| this plan without the playbook and the cleanup | 01-01T19:39Z | 01-03T22:26Z | 01-08T17:21Z |
+| this plan, each stacked branch takes three rounds after its base merges | 01-04T23:04Z | 01-07T04:28Z | 01-15T00:09Z |
+| this plan (layered group in), D2 lands a day later | 01-03T21:07Z | 01-06T19:43Z | 01-12T20:17Z |
+| this plan (layered group in), D2 lands two days later | 01-04T15:24Z | 01-05T18:34Z | 01-14T08:50Z |
+| this plan, part 0 behind D2 | 01-03T21:07Z | 01-05T23:54Z | 01-12T20:17Z |
 
-- **The corrections do not move the date.** It is 17 minutes later than in revision 18 because the live row of R12-CLASS-CLOSE-GOV has one more carry; revision 18 on the same live roster reads the same date.
-- **At cap 2 a late D2 passes the target** of 01-04T05:19Z, by 13 h when it is a day late and by 2 h when it is two days late. The second is earlier because the coordinator slots reorder.
+- **The review's corrections do not move the date.** Without the two late groups it is 33 minutes later than in revision 18, because the live row of R12-CLASS-CLOSE-GOV has gained two carries.
+- **At cap 2 D2 two days late closes earlier than on time or a day late**, because the coordinator slots reorder. The model is not finer than that.
 
 **What each change saves**, read by taking it out of the finished plan. Alone it saves something else, because the changes lean on each other.
 
 | change | without it | saves |
 |---|---|---|
-| **1. What has a merge verdict lands with its batch after one round**, as the verdict carries while the diff is unchanged | 01-03T17:08Z | **45.8 h** |
-| **2. The closing chain starts on handoffs.** Texts, final checks and the two closing groups start when the last behaviour row hands off. They merge after all of them, with one round that reads again what moved | 01-03T03:41Z | **32.3 h** |
-| **3. A row starts at the handoff of the row before it**, not at its merge | 01-02T13:39Z | **18.3 h** |
-| **4. Rows that need the coordinator are joined:** P13 into P04, emitter part 4 into part 3. Two slots and two reviews fewer | 01-02T10:35Z | **15.2 h** |
-| 5. The removal groups start on the published heads of D2, F and M4 | 01-02T08:00Z | 12.6 h |
-| 6. Order: M8 before emitter part 3 and the engine, the engine beside emitter part 3 | 01-01T20:04Z | 0.7 h; 5 h at cap 2 |
+| **1. The closing chain starts on handoffs.** Texts, final checks, the two closing groups and the playbook start when the last row they wait for hands off. They merge after all of them, with one round that reads again what moved | 01-05T17:30Z | **44.4 h** |
+| **2. A row starts at the handoff of the row before it**, not at its merge | 01-04T15:23Z | **18.3 h** |
+| **3. Rows that need the coordinator are joined:** P13 into P04, emitter part 4 into part 3. Two slots and two reviews fewer | 01-04T12:19Z | **15.2 h** |
+| 4. The removal groups start on the published heads of D2, F and M4 | 01-04T09:44Z | 12.6 h |
+| 5. Order: M8 before emitter part 3 and the engine, the engine beside emitter part 3 | 01-03T21:48Z | 0.7 h; at cap 2 the round closes 9.6 h earlier without it |
+| 6. What has a merge verdict lands with its batch after one round, as the verdict carries while the diff is unchanged | 01-03T17:30Z | nothing at cap 3, 3.6 h earlier without it; 10 h at cap 2 |
+
+- **Rows 5 and 6 are inside the noise of the queue.** On the live roster of an hour before, row 6 read 45.8 h, and the only cause was another order of the same queue.
 
 - **Differences under about 10 h are not reliable.** The model fills 20 slots and three coordinator slots first come, first served, so a small change can reorder the queue.
-- **Critical path:** batch F's head > P03 > P04 > pump control part 2 > TEXT-comments-production > CLASS-CLOSE-GOV. The next is emitter part 1 > part 2 > part 3 > the engine; the engine merges 7 h before pump control does.
+- **Critical path:** batch F's head > P03 > P04 > pump control part 2 > TEXT-comments-production > CLASS-CLOSE-GOV > the playbook > the cleanup. The next is emitter part 1 > part 2 > part 3 > the engine; the engine merges 7 h before pump control does.
 - **Refused: splitting the texts** into a part now and a late check. It closes 32.3 h later.
 - **Edge dropped as a file neighbour only:** P13 behind P06. Whoever merges second joins the other's lines.
 - **Solver chain:** D2, M6, P08, then P09-SHORTFALL and P09 at its handoff. P10, P11 and the CPU row start on D2's head beside it. The layered store starts at D2's merge and the handoff of P08, and merges behind both. None of them is on the critical path, so the order inside is free.
@@ -2984,6 +3001,7 @@ Every row, carry, ruling or note on `plan/r12`, on the live roster at 62154548ad
 
 1. **Pictures of the process view (P17)**, before and after. The order says no stop date, so it waits for the answer.
 2. **The engine, only if its CPU cannot come down to today's:** accept the measured cost, or not.
+3. **The playbook's text** (R12-OWNER-ROUND-PLAYBOOK): it is policy, so you read it before it merges, planned for 01-02T12:21Z.
 
 **Answered:** #4611, the two stricter merge rules: no; closed as not planned.
 
@@ -2992,6 +3010,7 @@ Every row, carry, ruling or note on `plan/r12`, on the live roster at 62154548ad
 ### For the orchestrator, not changed here
 
 - **After approval:** add the eight new rows and P14 to the live roster, part 0 among them; put the edges and files of R12-OWNER-COMBI-LAYERED on its live row, whose carries stay; set P13 to absorbed, and take the void stop dates out of R12-MOVE-M6-SOLVE-FRAME. Reset the note of R12-SEAM-actuation-feedback that calls part 2 a round-13 carry.
+- **The live row of R12-CLOSEOUT-CLEANUP cannot be projected:** its `after` list at ea37124733 names R13-PREP-PER-ROOM-DESIGNS, and `replan.py` refuses an edge on a later round. Take it out, and add the rows of this plan. R12-OWNER-ROUND-PLAYBOOK is not on the live roster yet; it goes behind R12-OWNER-MERGE-METHODS and R12-CLASS-CLOSE-GOV.
 - **Edges this branch cannot hold**, because their groups are only on the live roster: R12-OWNER-EMITTER-CONDUCTANCE before its part 2 and the engine's circulation edge; R12-OWNER-POWER-SWITCH-ON-STOP before P03, P04, P12 and P16; and the owner groups emitter part 1, circulation planning, slow devices, the outside report and the disinfection cycle before the six text groups and R12-CLASS-CLOSE-PRODUCT. Today no text group waits for emitters, circulation or slow devices.
 - **Start now:** part 0 of the layered store first; the design seats of the layered store, pump control part 2 and M8; R12-ONE-ENGINE-CPU, P08, P10, P11 on D2's head; P03, P12, P16 on F's; P14 on M4's. Emitter part 1 goes first; its design is approved.
 - **The engine's design seat** starts when the layered note is approved.
@@ -2999,7 +3018,7 @@ Every row, carry, ruling or note on `plan/r12`, on the live roster at 62154548ad
 
 ### Checks
 
-- **The plan's own record closes on 2027-01-05T16:57Z**, 35.6 h past the target (`PROJECTION.json`, coordinator cap 2; `PROJECTION-r11.json`, cap 3, reads 2027-01-05T14:34Z). It prices the stages of 24 December and a start at each merge, because the roster has one `after` list and cannot say "start at the handoff". The replay above prices the live roster and the handoffs. The round holds its date only if the seats do start on handoffs.
+- **The plan's own record closes on 2027-01-08T03:18Z**, 94 h past the target (`PROJECTION.json`, coordinator cap 2; `PROJECTION-r11.json`, cap 3, reads 2027-01-08T00:55Z). It prices the stages of 24 December and a start at each merge, because the roster has one `after` list and cannot say "start at the handoff". The replay above prices the live roster and the handoffs. The round holds its date only if the seats do start on handoffs.
 - `plan_audit.py objective-check` over a scratch commit of this directory on main ab7f45c2ad: OBJECTIVE PASS, output in `OBJECTIVE-CHECK.txt`. `brief_lint.mjs` on the roster there: 0 errors.
 - `simplify_replay.py` gives Revision 17's figures at 4d904c63b5, not here: P04 is larger now.
 - No suite, `prepr` or mutation run: this branch holds plan files only.

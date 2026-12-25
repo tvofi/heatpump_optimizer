@@ -1,21 +1,23 @@
 {
  "a": {
-  "closure": "2027-01-05T16:57:00Z",
-  "critical_path_hours": 267.39,
+  "closure": "2027-01-08T03:18:00Z",
+  "critical_path_hours": 325.74,
   "lead_time_p50_hours": 51.6,
   "lead_time_p90_hours": 249.77,
-  "wall_hours": 289.95
+  "wall_hours": 348.3
  },
  "b": {
   "closure": "2027-01-05T16:57:00Z",
   "critical_path_hours": 267.39,
   "dropped": [
-   "R12-OWNER-HOME-PATH"
+   "R12-CLOSEOUT-CLEANUP",
+   "R12-OWNER-HOME-PATH",
+   "R12-OWNER-ROUND-PLAYBOOK"
   ],
   "wall_hours": 289.95
  },
  "floor_cost": {
-  "critical_path_hours": 0.0,
+  "critical_path_hours": 58.35,
   "delay_hours": {
    "R12-ARCHSCORE-COUNTERS": 0.0,
    "R12-CLASS-CLOSE-GOV": 0.0,
@@ -79,7 +81,7 @@
    "R12-TEXT-verify-docs": 0.0,
    "R12-TEXT-verify-strings": 0.0
   },
-  "wall_hours": 0.0
+  "wall_hours": 58.35
  },
  "pin": {
   "caps": {
@@ -91,7 +93,7 @@
    "stamp_every": 3
   },
   "durations_blob": "d6ece5958f6b8f3e720ae3cf6faba16574294176",
-  "roster_blob": "c486c662f29e2f8397f6bdc7e7d981bfabb9d16d",
+  "roster_blob": "b7f2fc9ba3bbf4fecdd39e045a0b322e06313b82",
   "roster_path": "dev/audit/rounds/round12/plan/r11/wave-r12-groups.json",
   "start": "2026-12-24T15:00:00Z"
  },

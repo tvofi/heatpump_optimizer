@@ -32,7 +32,7 @@ _s = importlib.util.spec_from_file_location("simplify_replay", HERE / "simplify_
 sr = importlib.util.module_from_spec(_s)
 _s.loader.exec_module(sr)
 
-LIVE = "843a91832f47f6378b9702785da0bcf4287ec9d9"
+LIVE = "ea371247333efd3006afa4030a1f7a82304fc1b3"
 SLOTS = 20
 TARGET = "2027-01-04T05:19:00Z"
 P = {n: sr.p(n) for n in range(1, 19)}
@@ -60,6 +60,7 @@ LATE = [EM2, EM3, EM4, ENG, FB2, M8]
 PICTURES = (72, 80, 87, 96)  # hours from the start to the answer on P17's pictures; 87 is 12-29T11:00Z
 LEVERS = ("handoff", "order", "heads", "batch", "closing", "join")
 GOV = "R12-CLASS-CLOSE-GOV"
+METHODS, BOOK, CLEAN = "R12-OWNER-MERGE-METHODS", "R12-OWNER-ROUND-PLAYBOOK", "R12-CLOSEOUT-CLEANUP"
 D2_ALL = sr.D2 + ["R12-NZONE-CYCLE-SURFACE"]
 # reviewed with a merge verdict at their head, and what each lands behind (live roster, notes of 25 December)
 REVIEWED = {**{x: [] for x in sr.D1}, "R12-SEAM-solver-tank-credit": ["R12-SEAM-solver-objective"],
@@ -101,7 +102,7 @@ def arm(live: dict, rows: dict, on: set[str], drop: set[str] = frozenset(),
         d2_late: int = 0, more: dict = {}) -> dict:
     """`more`: row -> extra waits of its first step and its merge; `Xn` is a wait of n hours from the start."""
     out = copy.deepcopy(live)
-    out["groups"] = [g for g in out["groups"] if g["group"] not in (LAY, PART0)]  # the plan's rows replace them
+    out["groups"] = [g for g in out["groups"] if g["group"] not in (LAY, PART0, BOOK, CLEAN)]  # the plan's rows replace them
     by = {g["group"]: g for g in out["groups"]}
     for g in out["groups"]:
         if (g.get("resume") or {}).get("stage") == "handoff" or g["group"] in sr.D2:
@@ -117,7 +118,10 @@ def arm(live: dict, rows: dict, on: set[str], drop: set[str] = frozenset(),
     else:
         rows[P[4]] = {**rows[P[4]], "size": "S"}
     t = {k: v for k, v in table(on).items() if k not in drop}
+    book_waits = more.get(BOOK, ([], []))[0]
     for k, (f, l) in more.items():
+        if k == BOOK:
+            continue
         t[k] = (t[k][0] + f, t[k][1] + l)
     design = {k: v for k, v in DESIGN.items() if k in t}
 
@@ -161,6 +165,9 @@ def arm(live: dict, rows: dict, on: set[str], drop: set[str] = frozenset(),
     by[CLOSE]["after"] = sorted(set(by[CLOSE]["after"] + new + owner))
     by["R12-TEXT-docs-mechanics"]["after"] = [a for a in by["R12-TEXT-docs-mechanics"]["after"] if a != sr.AUDIT]
     by[sr.FLOW]["after"] = by[sr.FLOW]["after"] + [P[2]]
+    if BOOK not in drop:
+        add(BOOK, "M", [METHODS, GOV], like=rows[BOOK])
+        by[BOOK] = out["groups"][-1]
     if "texts" in on and late:
         add(VLATE, "S", VERIFY + late, like=by["R12-TEXT-verify-docs"])
     if "batch" in on:
@@ -172,12 +179,13 @@ def arm(live: dict, rows: dict, on: set[str], drop: set[str] = frozenset(),
         # texts, final checks and the two closing groups: the seat starts at the handoffs it waits for,
         # and merges, after one round that re-reads what moved, when all of them have merged
         names = {g["group"] for g in out["groups"]}
-        tail = TEXTS + VERIFY + ["R12-TEXT-verify-dev", CLOSE, GOV]
+        tail = TEXTS + VERIFY + ["R12-TEXT-verify-dev", CLOSE, GOV] + ([BOOK] if BOOK in by else [])
         d = json.loads(Path("tools/plan/durations.json").read_text())
         for x in tail:
             g = by[x]
             size, waits = g["size"], g["after"]
             soon = [a + "~" if a in tail or a + "~" in names else a for a in waits if a != x]
+            soon += book_waits if x == BOOK else []
             extra = max(0, len(g.get("carry") or []) - d["carry_baseline"][size]) * d["carry_hours"]
             CARRY[x] = extra
             add(x + "~", "H-" + size, soon + ([x + "+"] if extra else []), like=g)
@@ -190,6 +198,9 @@ def arm(live: dict, rows: dict, on: set[str], drop: set[str] = frozenset(),
         add("D2-LATE", f"X{d2_late}", ["R12-SEAM-solver-objective"], like=by[sr.M4])
         for n in ("R12-SEAM-solver-tank-credit", "R12-NZONE-SOLVER"):
             by[n]["after"] = by[n]["after"] + ["D2-LATE"]
+    if CLEAN not in drop:  # the last group: it starts when every other group has merged, never at a handoff
+        add(CLEAN, "M", [g["group"] for g in out["groups"] if g["group"].startswith("R12-") and not g["group"].startswith("R12-RESERVE")
+                         and g["resume"]["stage"] not in ("done", "absorbed")], like=rows[CLEAN])
     for g in out["groups"]:  # one owner group per id: the carries of a split row stay priced once
         g["after"] = [a for a in g["after"] if a != g["group"]]
     return out
@@ -243,6 +254,9 @@ def main() -> int:
     arms |= {"plan + texts split, a late check behind": (full | {"texts"}, set())}
     arms |= {"plan without the engine and its CPU row": (full, {ENG, CPU}),
              "plan without emitter parts 2 to 4": (full, {EM2, EM3, EM4})}
+    arms |= {"plan without the playbook": (full, {BOOK}), "plan without the cleanup": (full, {CLEAN}),
+             "plan without both": (full, {BOOK, CLEAN}),
+             "plan, the playbook starts at the merge of GOV": (full, set(), 0, {BOOK: ([GOV], [])})}
     arms |= {"plan, part 0 behind D2": (full, set(), 0, {PART0: (sr.D2, sr.D2)})}
     arms |= {f"plan, P17's pictures answered {h} h from the start": (full, set(), 0, {P[17]: ([f"X{h}"], [])})
              for h in PICTURES}
@@ -269,7 +283,7 @@ def main() -> int:
             top = max(top, cur)
         print(f"  most rows open at once: {top}")
     g = res["plan: all", 3, 1][1]
-    for k in (PART0, LAY + "-DESIGN", LAY + "~", LAY, ENG + "-DESIGN", ENG + "~", ENG, sr.FLOW, sr.M4, P[8], P[17] + "~"):
+    for k in (PART0, LAY + "-DESIGN", LAY + "~", LAY, ENG + "-DESIGN", ENG + "~", ENG, sr.FLOW, sr.M4, P[8], P[17] + "~", GOV, METHODS, BOOK + "~", BOOK, CLEAN):
         print(f"  {k}: {g[k]['start']} to {g[k]['finish']}")
     if a.detail:
         g = res["plan: all", 3, 1][1]

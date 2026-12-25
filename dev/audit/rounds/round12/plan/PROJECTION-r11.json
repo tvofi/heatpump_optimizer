@@ -547,6 +547,20 @@
     "R12-TEXT-verify-comments"
    ],
    "id": 72
+  },
+  {
+   "at": "2027-01-06T16:09:00Z",
+   "groups": [
+    "R12-OWNER-ROUND-PLAYBOOK"
+   ],
+   "id": 73
+  },
+  {
+   "at": "2027-01-07T22:55:00Z",
+   "groups": [
+    "R12-CLOSEOUT-CLEANUP"
+   ],
+   "id": 74
   }
  ],
  "binding": {
@@ -558,9 +572,11 @@
    "R12-OWNER-EMITTER-P3",
    "R12-ONE-ENGINE",
    "R12-TEXT-comments-production",
-   "R12-TEXT-verify-comments"
+   "R12-CLASS-CLOSE-GOV",
+   "R12-OWNER-ROUND-PLAYBOOK",
+   "R12-CLOSEOUT-CLEANUP"
   ],
-  "critical_path_hours": 267.39,
+  "critical_path_hours": 325.74,
   "critical_path_slack_hours": 18.18,
   "links": [
    {
@@ -599,9 +615,19 @@
     "start": "2027-01-02T12:26:00Z"
    },
    {
-    "finish": "2027-01-05T12:34:00Z",
-    "group": "R12-TEXT-verify-comments",
+    "finish": "2027-01-05T09:23:00Z",
+    "group": "R12-CLASS-CLOSE-GOV",
     "start": "2027-01-04T02:37:00Z"
+   },
+   {
+    "finish": "2027-01-06T16:09:00Z",
+    "group": "R12-OWNER-ROUND-PLAYBOOK",
+    "start": "2027-01-05T09:23:00Z"
+   },
+   {
+    "finish": "2027-01-07T22:55:00Z",
+    "group": "R12-CLOSEOUT-CLEANUP",
+    "start": "2027-01-06T16:09:00Z"
    }
   ],
   "slot_sensitivity": "uncalibrated: 7-day roster history (27 snapshots 6 h apart) gave r=0.045 between live groups and completions 12 h later"
@@ -615,7 +641,9 @@
   "R12-OWNER-EMITTER-P3",
   "R12-ONE-ENGINE",
   "R12-TEXT-comments-production",
-  "R12-TEXT-verify-comments"
+  "R12-CLASS-CLOSE-GOV",
+  "R12-OWNER-ROUND-PLAYBOOK",
+  "R12-CLOSEOUT-CLEANUP"
  ],
  "generated": {
   "caps": {
@@ -754,11 +782,11 @@
    "level": 1,
    "live": true,
    "size": "M",
-   "slot": 31,
+   "slot": 30,
    "sort_key": [
     5,
     null,
-    -79.346,
+    -140.884,
     -766,
     "R12-ARCHSCORE-COUNTERS"
    ],
@@ -810,7 +838,7 @@
    "sort_key": [
     4,
     0.0,
-    -127.0005,
+    -188.5385,
     -240,
     "R12-CATCHUP-D15-M1"
    ],
@@ -843,7 +871,7 @@
    "sort_key": [
     4,
     0.0,
-    -127.0005,
+    -188.5385,
     -240,
     "R12-CATCHUP-D15-M8"
    ],
@@ -877,7 +905,7 @@
    "sort_key": [
     4,
     0.0,
-    -127.0005,
+    -188.5385,
     -240,
     "R12-CATCHUP-D15-M9"
    ],
@@ -997,11 +1025,11 @@
    "level": 9,
    "live": false,
    "size": "M",
-   "slot": 5,
+   "slot": 0,
    "sort_key": [
-    5,
-    null,
-    -30.769,
+    3,
+    0.0,
+    -92.30699999999999,
     -1846,
     "R12-CLASS-CLOSE-GOV"
    ],
@@ -1009,8 +1037,8 @@
    "start": "2027-01-04T02:37:00Z",
    "start_reason": "after R12-TEXT-comments-production (merges 2027-01-04T02:37:00Z)",
    "started": false,
-   "tier": 5,
-   "tier_reason": "instrument; savings not recorded on the roster, ranked last",
+   "tier": 3,
+   "tier_reason": "critical path",
    "wave": 37
   },
   "R12-CLASS-CLOSE-PRODUCT": {
@@ -1097,7 +1125,7 @@
    "sort_key": [
     5,
     null,
-    -33.289,
+    -64.05799999999999,
     -1997,
     "R12-CLASS-CLOSE-PRODUCT"
    ],
@@ -1127,6 +1155,144 @@
    "start": null,
    "tier": null,
    "wave": null
+  },
+  "R12-CLOSEOUT-CLEANUP": {
+   "after": [
+    "R12-ARCHSCORE-COUNTERS",
+    "R12-CATCHUP-D15-M1",
+    "R12-CATCHUP-D15-M8",
+    "R12-CATCHUP-D15-M9",
+    "R12-CLASS-CLOSE-GOV",
+    "R12-CLASS-CLOSE-PRODUCT",
+    "R12-EVAL-COVERAGE",
+    "R12-EVAL-COVERAGE-READ",
+    "R12-EVAL-REGRET-INSTALLS",
+    "R12-EVAL-REGRET-INSTALLS-F",
+    "R12-GOV-inherited-red",
+    "R12-GOV-ledger-tools",
+    "R12-GOV-merge-classes",
+    "R12-GOV-merge-integrity",
+    "R12-GOV-metrics",
+    "R12-GOV-scan-coverage",
+    "R12-GOV-selftest-policy",
+    "R12-GOV-selftest-seat",
+    "R12-HARN-D15-REPLAY",
+    "R12-LEDGERED-SURVIVORS",
+    "R12-MOVE-M1-INPUT-BOUNDARY",
+    "R12-MOVE-M2-SOLVE-PIPELINE",
+    "R12-MOVE-M3-DUPLICATION",
+    "R12-MOVE-M4-OPTIONS-SCHEMA",
+    "R12-MOVE-M5-CARD-SPLIT",
+    "R12-MOVE-M6-SOLVE-FRAME",
+    "R12-MOVE-M7-STORE-SCHEMA",
+    "R12-MOVE-M8-LEARNER-STATE",
+    "R12-NZONE-CARD-DOCS",
+    "R12-NZONE-CONFIG-FLOW",
+    "R12-NZONE-CYCLE-SURFACE",
+    "R12-NZONE-LEARNER",
+    "R12-NZONE-PHYSICS",
+    "R12-NZONE-SCHEMA",
+    "R12-NZONE-SOLVER",
+    "R12-ONE-ENGINE",
+    "R12-ONE-ENGINE-CPU",
+    "R12-OWNER-COMBI-LAYERED",
+    "R12-OWNER-COMBI-LAYERED-P0",
+    "R12-OWNER-EMITTER-P2",
+    "R12-OWNER-EMITTER-P3",
+    "R12-OWNER-HOME-PATH",
+    "R12-OWNER-PROCESS-FLOW-CARD",
+    "R12-OWNER-ROUND-PLAYBOOK",
+    "R12-P3-REPLAN",
+    "R12-RATCHET-LOCAL-ROWS",
+    "R12-SEAM-actuation-feedback",
+    "R12-SEAM-actuation-feedback-P2",
+    "R12-SEAM-actuation-lifecycle",
+    "R12-SEAM-actuation-release-F",
+    "R12-SEAM-actuation-step",
+    "R12-SEAM-card-visual-F",
+    "R12-SEAM-climate-state",
+    "R12-SEAM-config-flow-input",
+    "R12-SEAM-config-validation",
+    "R12-SEAM-cycle-lifecycle",
+    "R12-SEAM-entry-config-F",
+    "R12-SEAM-inputs-freshness-F",
+    "R12-SEAM-learners-admission-F",
+    "R12-SEAM-learners-sysid-F",
+    "R12-SEAM-modes-F",
+    "R12-SEAM-money-settlement",
+    "R12-SEAM-money-tariff",
+    "R12-SEAM-money-tariff-F",
+    "R12-SEAM-plan-breach-surface",
+    "R12-SEAM-services-repairs-F",
+    "R12-SEAM-solver-dhw-legs",
+    "R12-SEAM-solver-objective",
+    "R12-SEAM-solver-tank-credit",
+    "R12-SEAM-store",
+    "R12-SEAM-structure-counters",
+    "R12-SEAM-structure-counters-F",
+    "R12-SEAM-test-barriers",
+    "R12-SEAM-test-gates-F",
+    "R12-SIMPLIFY-P01",
+    "R12-SIMPLIFY-P02",
+    "R12-SIMPLIFY-P03",
+    "R12-SIMPLIFY-P04",
+    "R12-SIMPLIFY-P05",
+    "R12-SIMPLIFY-P06",
+    "R12-SIMPLIFY-P07",
+    "R12-SIMPLIFY-P08",
+    "R12-SIMPLIFY-P09",
+    "R12-SIMPLIFY-P09-SHORTFALL",
+    "R12-SIMPLIFY-P10",
+    "R12-SIMPLIFY-P11",
+    "R12-SIMPLIFY-P12",
+    "R12-SIMPLIFY-P14",
+    "R12-SIMPLIFY-P15",
+    "R12-SIMPLIFY-P16",
+    "R12-SIMPLIFY-P17",
+    "R12-TEXT-act-wrong-first",
+    "R12-TEXT-card",
+    "R12-TEXT-comments-production",
+    "R12-TEXT-comments-tests",
+    "R12-TEXT-comments-tooling",
+    "R12-TEXT-dev-docs",
+    "R12-TEXT-docs-mechanics",
+    "R12-TEXT-docs-setup",
+    "R12-TEXT-product-strings",
+    "R12-TEXT-tests-readme",
+    "R12-TEXT-tools-stable",
+    "R12-TEXT-verify-card",
+    "R12-TEXT-verify-comments",
+    "R12-TEXT-verify-dev",
+    "R12-TEXT-verify-docs",
+    "R12-TEXT-verify-strings"
+   ],
+   "batch": 74,
+   "coordinator": false,
+   "done": false,
+   "duration_basis": "M/instrument: 18 h + 2.26 extra rounds",
+   "duration_minutes": 1846,
+   "finish": "2027-01-07T22:55:00Z",
+   "inherited": false,
+   "kind": "instrument",
+   "lane": "Instruments",
+   "level": 11,
+   "live": false,
+   "size": "M",
+   "slot": 0,
+   "sort_key": [
+    3,
+    0.0,
+    -30.769,
+    -1846,
+    "R12-CLOSEOUT-CLEANUP"
+   ],
+   "stamp": null,
+   "start": "2027-01-06T16:09:00Z",
+   "start_reason": "after R12-OWNER-ROUND-PLAYBOOK (merges 2027-01-06T16:09:00Z)",
+   "started": false,
+   "tier": 3,
+   "tier_reason": "critical path",
+   "wave": 39
   },
   "R12-D6-UNIT-ROWS": {
    "after": [],
@@ -1218,11 +1384,11 @@
    "level": 1,
    "live": true,
    "size": "M",
-   "slot": 32,
+   "slot": 31,
    "sort_key": [
     5,
     null,
-    -79.346,
+    -140.884,
     -766,
     "R12-EVAL-COVERAGE"
    ],
@@ -1252,7 +1418,7 @@
    "sort_key": [
     5,
     null,
-    -86.607,
+    -148.14499999999998,
     -1219,
     "R12-EVAL-COVERAGE-READ"
    ],
@@ -1358,7 +1524,7 @@
    "sort_key": [
     4,
     0.0,
-    -143.4985,
+    -205.0365,
     -990,
     "R12-EVAL-REGRET-INSTALLS"
    ],
@@ -1390,7 +1556,7 @@
    "sort_key": [
     4,
     0.0,
-    -98.0515,
+    -156.40349999999998,
     -1555,
     "R12-EVAL-REGRET-INSTALLS-F"
    ],
@@ -1515,7 +1681,7 @@
    "sort_key": [
     5,
     null,
-    -92.723,
+    -151.075,
     -1235,
     "R12-GOV-inherited-red"
    ],
@@ -1545,7 +1711,7 @@
    "sort_key": [
     5,
     null,
-    -133.714,
+    -195.25199999999998,
     -1846,
     "R12-GOV-ledger-tools"
    ],
@@ -1575,7 +1741,7 @@
    "sort_key": [
     5,
     null,
-    -92.443,
+    -150.795,
     -1219,
     "R12-GOV-merge-classes"
    ],
@@ -1601,11 +1767,11 @@
    "level": 1,
    "live": true,
    "size": "M",
-   "slot": 30,
+   "slot": 32,
    "sort_key": [
     5,
     null,
-    -82.382,
+    -140.884,
     -766,
     "R12-GOV-merge-integrity"
    ],
@@ -1635,7 +1801,7 @@
    "sort_key": [
     5,
     null,
-    -107.381,
+    -165.88299999999998,
     -2266,
     "R12-GOV-metrics"
    ],
@@ -1705,7 +1871,7 @@
    "sort_key": [
     5,
     null,
-    -102.945,
+    -164.48299999999998,
     -2182,
     "R12-GOV-scan-coverage"
    ],
@@ -1735,7 +1901,7 @@
    "sort_key": [
     5,
     null,
-    -105.14099999999999,
+    -163.64299999999997,
     -2132,
     "R12-GOV-selftest-policy"
    ],
@@ -1767,7 +1933,7 @@
    "sort_key": [
     5,
     null,
-    -102.10499999999999,
+    -163.64299999999997,
     -2132,
     "R12-GOV-selftest-seat"
    ],
@@ -1854,7 +2020,7 @@
    "sort_key": [
     5,
     null,
-    -139.7695,
+    -201.3075,
     -766,
     "R12-HARN-D15-REPLAY"
    ],
@@ -2057,7 +2223,7 @@
    "sort_key": [
     4,
     0.0,
-    -101.395,
+    -162.933,
     -2106,
     "R12-LEDGERED-SURVIVORS"
    ],
@@ -2087,7 +2253,7 @@
    "sort_key": [
     4,
     0.0,
-    -88.631,
+    -146.98299999999998,
     -990,
     "R12-MOVE-M1-INPUT-BOUNDARY"
    ],
@@ -2120,7 +2286,7 @@
    "sort_key": [
     4,
     0.0,
-    -191.99684999999997,
+    -250.34884999999994,
     -1494,
     "R12-MOVE-M2-SOLVE-PIPELINE"
    ],
@@ -2152,7 +2318,7 @@
    "sort_key": [
     4,
     0.0,
-    -236.0755,
+    -294.4275,
     -1426,
     "R12-MOVE-M3-DUPLICATION"
    ],
@@ -2186,7 +2352,7 @@
    "sort_key": [
     4,
     0.0,
-    -141.18599999999998,
+    -199.538,
     -2106,
     "R12-MOVE-M4-OPTIONS-SCHEMA"
    ],
@@ -2219,7 +2385,7 @@
    "sort_key": [
     4,
     0.0,
-    -202.2025,
+    -260.55449999999996,
     -2106,
     "R12-MOVE-M5-CARD-SPLIT"
    ],
@@ -2253,7 +2419,7 @@
    "sort_key": [
     4,
     0.0,
-    -107.231,
+    -165.58299999999997,
     -2106,
     "R12-MOVE-M6-SOLVE-FRAME"
    ],
@@ -2285,7 +2451,7 @@
    "sort_key": [
     4,
     0.0,
-    -106.088,
+    -164.44,
     -2037,
     "R12-MOVE-M7-STORE-SCHEMA"
    ],
@@ -2324,7 +2490,7 @@
    "sort_key": [
     3,
     0.0,
-    -178.35200000000003,
+    -236.704,
     -2106,
     "R12-MOVE-M8-LEARNER-STATE"
    ],
@@ -2359,7 +2525,7 @@
    "sort_key": [
     4,
     0.0,
-    -103.848,
+    -162.2,
     -2037,
     "R12-NZONE-CARD-DOCS"
    ],
@@ -2414,7 +2580,7 @@
    "sort_key": [
     4,
     0.0,
-    -175.14099999999996,
+    -233.493,
     -2037,
     "R12-NZONE-CONFIG-FLOW"
    ],
@@ -2448,7 +2614,7 @@
    "sort_key": [
     4,
     0.0,
-    -138.946,
+    -197.298,
     -2106,
     "R12-NZONE-CYCLE-SURFACE"
    ],
@@ -2482,7 +2648,7 @@
    "sort_key": [
     3,
     0.0,
-    -236.87560000000002,
+    -295.2276,
     -1474,
     "R12-NZONE-LEARNER"
    ],
@@ -2514,7 +2680,7 @@
    "sort_key": [
     4,
     0.0,
-    -219.41860000000003,
+    -277.7706,
     -990,
     "R12-NZONE-PHYSICS"
    ],
@@ -2546,7 +2712,7 @@
    "sort_key": [
     3,
     0.0,
-    -252.13060000000002,
+    -310.4826,
     -915,
     "R12-NZONE-SCHEMA"
    ],
@@ -2580,7 +2746,7 @@
    "sort_key": [
     4,
     0.0,
-    -202.92060000000004,
+    -261.2726,
     -1474,
     "R12-NZONE-SOLVER"
    ],
@@ -2635,7 +2801,7 @@
    "sort_key": [
     3,
     0.0,
-    -107.6935,
+    -166.0455,
     -2134,
     "R12-ONE-ENGINE"
    ],
@@ -2669,7 +2835,7 @@
    "sort_key": [
     4,
     0.0,
-    -141.6485,
+    -200.0005,
     -2037,
     "R12-ONE-ENGINE-CPU"
    ],
@@ -2705,7 +2871,7 @@
    "sort_key": [
     4,
     0.0,
-    -143.25400000000002,
+    -201.606,
     -2134,
     "R12-OWNER-COMBI-LAYERED"
    ],
@@ -2735,7 +2901,7 @@
    "sort_key": [
     4,
     0.0,
-    -177.209,
+    -235.56099999999998,
     -2037,
     "R12-OWNER-COMBI-LAYERED-P0"
    ],
@@ -2769,7 +2935,7 @@
    "sort_key": [
     4,
     0.0,
-    -178.35200000000003,
+    -236.704,
     -2106,
     "R12-OWNER-EMITTER-P2"
    ],
@@ -2802,7 +2968,7 @@
    "sort_key": [
     3,
     0.0,
-    -143.25400000000002,
+    -201.606,
     -2134,
     "R12-OWNER-EMITTER-P3"
    ],
@@ -2832,7 +2998,7 @@
    "sort_key": [
     5,
     null,
-    -7.91,
+    -38.679,
     -475,
     "R12-OWNER-HOME-PATH"
    ],
@@ -2862,7 +3028,7 @@
    "sort_key": [
     4,
     0.0,
-    -236.15749999999997,
+    -294.50949999999995,
     -2037,
     "R12-OWNER-PROCESS-FLOW-CARD"
    ],
@@ -2892,6 +3058,38 @@
    "start": null,
    "tier": null,
    "wave": null
+  },
+  "R12-OWNER-ROUND-PLAYBOOK": {
+   "after": [
+    "R12-CLASS-CLOSE-GOV"
+   ],
+   "batch": 73,
+   "coordinator": false,
+   "done": false,
+   "duration_basis": "M/instrument: 18 h + 2.26 extra rounds",
+   "duration_minutes": 1846,
+   "finish": "2027-01-06T16:09:00Z",
+   "inherited": false,
+   "kind": "instrument",
+   "lane": "Instruments",
+   "level": 10,
+   "live": false,
+   "size": "M",
+   "slot": 0,
+   "sort_key": [
+    3,
+    0.0,
+    -61.538,
+    -1846,
+    "R12-OWNER-ROUND-PLAYBOOK"
+   ],
+   "stamp": null,
+   "start": "2027-01-05T09:23:00Z",
+   "start_reason": "after R12-CLASS-CLOSE-GOV (merges 2027-01-05T09:23:00Z)",
+   "started": false,
+   "tier": 3,
+   "tier_reason": "critical path",
+   "wave": 38
   },
   "R12-OWNER-SPECIAL-CASE-AUDIT": {
    "after": [],
@@ -2934,7 +3132,7 @@
    "sort_key": [
     5,
     null,
-    -123.0005,
+    -184.5385,
     -1296,
     "R12-P3-REPLAN"
    ],
@@ -2964,7 +3162,7 @@
    "sort_key": [
     5,
     null,
-    -79.346,
+    -140.884,
     -766,
     "R12-RATCHET-LOCAL-ROWS"
    ],
@@ -3678,7 +3876,7 @@
    "sort_key": [
     4,
     0.0,
-    -183.60249999999996,
+    -241.95449999999994,
     -990,
     "R12-SEAM-actuation-feedback"
    ],
@@ -3714,7 +3912,7 @@
    "sort_key": [
     4,
     0.0,
-    -107.231,
+    -165.58299999999997,
     -2106,
     "R12-SEAM-actuation-feedback-P2"
    ],
@@ -3746,7 +3944,7 @@
    "sort_key": [
     4,
     0.0,
-    -246.54200000000003,
+    -304.894,
     -2054,
     "R12-SEAM-actuation-lifecycle"
    ],
@@ -3795,7 +3993,7 @@
    "sort_key": [
     4,
     0.0,
-    -236.2715,
+    -294.6235,
     -1438,
     "R12-SEAM-actuation-release-F"
    ],
@@ -3825,7 +4023,7 @@
    "sort_key": [
     4,
     0.0,
-    -207.25184999999996,
+    -265.60384999999997,
     -915,
     "R12-SEAM-actuation-step"
    ],
@@ -3912,7 +4110,7 @@
    "sort_key": [
     4,
     0.0,
-    -229.1231,
+    -287.47509999999994,
     -1615,
     "R12-SEAM-card-visual-F"
    ],
@@ -3942,7 +4140,7 @@
    "sort_key": [
     4,
     0.0,
-    -87.388,
+    -145.73999999999998,
     -915,
     "R12-SEAM-climate-state"
    ],
@@ -3974,7 +4172,7 @@
    "sort_key": [
     4,
     0.0,
-    -247.40500000000003,
+    -305.757,
     -2106,
     "R12-SEAM-config-flow-input"
    ],
@@ -4004,7 +4202,7 @@
    "sort_key": [
     4,
     0.0,
-    -262.66,
+    -321.012,
     -915,
     "R12-SEAM-config-validation"
    ],
@@ -4053,7 +4251,7 @@
    "sort_key": [
     4,
     0.0,
-    -263.04,
+    -321.392,
     -990,
     "R12-SEAM-cycle-lifecycle"
    ],
@@ -4140,7 +4338,7 @@
    "sort_key": [
     4,
     0.0,
-    -88.631,
+    -146.98299999999998,
     -990,
     "R12-SEAM-entry-config-F"
    ],
@@ -4189,7 +4387,7 @@
    "sort_key": [
     4,
     0.0,
-    -237.05550000000002,
+    -295.40749999999997,
     -1485,
     "R12-SEAM-inputs-freshness-F"
    ],
@@ -4276,7 +4474,7 @@
    "sort_key": [
     4,
     0.0,
-    -252.13060000000002,
+    -310.4826,
     -915,
     "R12-SEAM-learners-admission-F"
    ],
@@ -4344,7 +4542,7 @@
    "sort_key": [
     4,
     0.0,
-    -253.3736,
+    -311.7256,
     -990,
     "R12-SEAM-learners-sysid-F"
    ],
@@ -4393,7 +4591,7 @@
    "sort_key": [
     4,
     0.0,
-    -87.388,
+    -145.73999999999998,
     -915,
     "R12-SEAM-modes-F"
    ],
@@ -4463,7 +4661,7 @@
    "sort_key": [
     4,
     0.0,
-    -86.111,
+    -144.463,
     -990,
     "R12-SEAM-money-settlement"
    ],
@@ -4493,7 +4691,7 @@
    "sort_key": [
     4,
     0.0,
-    -262.76,
+    -321.11199999999997,
     -990,
     "R12-SEAM-money-tariff"
    ],
@@ -4525,7 +4723,7 @@
    "sort_key": [
     4,
     0.0,
-    -246.262,
+    -304.614,
     -2037,
     "R12-SEAM-money-tariff-F"
    ],
@@ -4555,7 +4753,7 @@
    "sort_key": [
     4,
     0.0,
-    -80.5515,
+    -138.90349999999998,
     -505,
     "R12-SEAM-plan-breach-surface"
    ],
@@ -4661,7 +4859,7 @@
    "sort_key": [
     4,
     0.0,
-    -88.631,
+    -146.98299999999998,
     -990,
     "R12-SEAM-services-repairs-F"
    ],
@@ -4691,7 +4889,7 @@
    "sort_key": [
     4,
     0.0,
-    -87.388,
+    -145.73999999999998,
     -915,
     "R12-SEAM-solver-dhw-legs"
    ],
@@ -4721,7 +4919,7 @@
    "sort_key": [
     4,
     0.0,
-    -243.18710000000002,
+    -301.5391,
     -990,
     "R12-SEAM-solver-objective"
    ],
@@ -4772,7 +4970,7 @@
    "sort_key": [
     4,
     0.0,
-    -226.68910000000002,
+    -285.04110000000003,
     -1426,
     "R12-SEAM-solver-tank-credit"
    ],
@@ -4802,7 +5000,7 @@
    "sort_key": [
     3,
     0.0,
-    -267.3856,
+    -325.7376,
     -915,
     "R12-SEAM-store"
    ],
@@ -4832,7 +5030,7 @@
    "sort_key": [
     4,
     0.0,
-    -217.55749999999995,
+    -275.9094999999999,
     -990,
     "R12-SEAM-structure-counters"
    ],
@@ -4864,7 +5062,7 @@
    "sort_key": [
     4,
     0.0,
-    -201.05949999999996,
+    -259.41149999999993,
     -2037,
     "R12-SEAM-structure-counters-F"
    ],
@@ -4894,7 +5092,7 @@
    "sort_key": [
     4,
     0.0,
-    -96.70159999999998,
+    -155.0536,
     -1474,
     "R12-SEAM-test-barriers"
    ],
@@ -4939,11 +5137,11 @@
    "level": 1,
    "live": true,
    "size": "L",
-   "slot": 27,
+   "slot": 26,
    "sort_key": [
     4,
     0.0,
-    -82.795,
+    -144.33299999999997,
     -990,
     "R12-SEAM-test-gates-F"
    ],
@@ -4973,7 +5171,7 @@
    "sort_key": [
     4,
     0.0,
-    -90.27595,
+    -148.62795,
     -1089,
     "R12-SIMPLIFY-P01"
    ],
@@ -5003,7 +5201,7 @@
    "sort_key": [
     4,
     0.0,
-    -193.28394999999995,
+    -251.63594999999998,
     -1089,
     "R12-SIMPLIFY-P02"
    ],
@@ -5045,7 +5243,7 @@
    "sort_key": [
     4,
     0.0,
-    -167.10449999999997,
+    -225.45649999999995,
     -1555,
     "R12-SIMPLIFY-P03"
    ],
@@ -5088,7 +5286,7 @@
    "sort_key": [
     4,
     0.0,
-    -141.18599999999998,
+    -199.53799999999995,
     -2037,
     "R12-SIMPLIFY-P04"
    ],
@@ -5118,7 +5316,7 @@
    "sort_key": [
     4,
     0.0,
-    -124.23094999999999,
+    -182.58294999999998,
     -1089,
     "R12-SIMPLIFY-P05"
    ],
@@ -5157,7 +5355,7 @@
    "sort_key": [
     3,
     0.0,
-    -212.30700000000002,
+    -270.659,
     -2037,
     "R12-SIMPLIFY-P06"
    ],
@@ -5187,7 +5385,7 @@
    "sort_key": [
     4,
     0.0,
-    -236.0755,
+    -294.4275,
     -1426,
     "R12-SIMPLIFY-P07"
    ],
@@ -5221,7 +5419,7 @@
    "sort_key": [
     4,
     0.0,
-    -177.209,
+    -235.56099999999998,
     -2037,
     "R12-SIMPLIFY-P08"
    ],
@@ -5253,7 +5451,7 @@
    "sort_key": [
     4,
     0.0,
-    -106.088,
+    -164.44,
     -2037,
     "R12-SIMPLIFY-P09"
    ],
@@ -5285,7 +5483,7 @@
    "sort_key": [
     4,
     0.0,
-    -98.0515,
+    -156.40349999999998,
     -1555,
     "R12-SIMPLIFY-P09-SHORTFALL"
    ],
@@ -5319,7 +5517,7 @@
    "sort_key": [
     4,
     0.0,
-    -98.0515,
+    -156.40349999999998,
     -1555,
     "R12-SIMPLIFY-P10"
    ],
@@ -5353,7 +5551,7 @@
    "sort_key": [
     4,
     0.0,
-    -141.6485,
+    -200.0005,
     -2037,
     "R12-SIMPLIFY-P11"
    ],
@@ -5395,7 +5593,7 @@
    "sort_key": [
     4,
     0.0,
-    -98.0515,
+    -156.40349999999998,
     -1555,
     "R12-SIMPLIFY-P12"
    ],
@@ -5448,7 +5646,7 @@
    "sort_key": [
     4,
     0.0,
-    -106.088,
+    -164.44,
     -2037,
     "R12-SIMPLIFY-P14"
    ],
@@ -5478,7 +5676,7 @@
    "sort_key": [
     4,
     0.0,
-    -95.9015,
+    -154.25349999999997,
     -1426,
     "R12-SIMPLIFY-P15"
    ],
@@ -5520,7 +5718,7 @@
    "sort_key": [
     4,
     0.0,
-    -141.18599999999998,
+    -199.53799999999995,
     -2037,
     "R12-SIMPLIFY-P16"
    ],
@@ -5552,7 +5750,7 @@
    "sort_key": [
     4,
     0.0,
-    -107.231,
+    -165.58299999999997,
     -2106,
     "R12-SIMPLIFY-P17"
    ],
@@ -5578,11 +5776,11 @@
    "level": 1,
    "live": true,
    "size": "M",
-   "slot": 26,
+   "slot": 27,
    "sort_key": [
     4,
     0.0,
-    -85.148,
+    -143.5,
     -915,
     "R12-TEXT-act-wrong-first"
    ],
@@ -5654,7 +5852,7 @@
    "sort_key": [
     4,
     0.0,
-    -64.72399999999999,
+    -126.26199999999999,
     -2037,
     "R12-TEXT-card"
    ],
@@ -5738,7 +5936,7 @@
    "sort_key": [
     3,
     0.0,
-    -72.133,
+    -130.48499999999999,
     -2291,
     "R12-TEXT-comments-production"
    ],
@@ -5821,7 +6019,7 @@
    "sort_key": [
     5,
     null,
-    -66.297,
+    -127.83499999999998,
     -2132,
     "R12-TEXT-comments-tests"
    ],
@@ -5868,7 +6066,7 @@
    "sort_key": [
     5,
     null,
-    -66.297,
+    -127.83499999999998,
     -2132,
     "R12-TEXT-comments-tooling"
    ],
@@ -5917,7 +6115,7 @@
    "sort_key": [
     5,
     null,
-    -66.577,
+    -128.11499999999998,
     -2148,
     "R12-TEXT-dev-docs"
    ],
@@ -5995,7 +6193,7 @@
    "sort_key": [
     4,
     0.0,
-    -69.893,
+    -128.245,
     -2156,
     "R12-TEXT-docs-mechanics"
    ],
@@ -6076,7 +6274,7 @@
    "sort_key": [
     4,
     0.0,
-    -69.613,
+    -127.96499999999999,
     -2139,
     "R12-TEXT-docs-setup"
    ],
@@ -6156,7 +6354,7 @@
    "sort_key": [
     4,
     0.0,
-    -71.57300000000001,
+    -129.92499999999998,
     -2257,
     "R12-TEXT-product-strings"
    ],
@@ -6201,7 +6399,7 @@
    "sort_key": [
     5,
     null,
-    -51.079,
+    -112.61699999999999,
     -1219,
     "R12-TEXT-tests-readme"
    ],
@@ -6231,7 +6429,7 @@
    "sort_key": [
     5,
     null,
-    -61.538,
+    -123.076,
     -1846,
     "R12-TEXT-tools-stable"
    ],
@@ -6272,7 +6470,7 @@
    "sort_key": [
     4,
     0.0,
-    -25.9185,
+    -56.6875,
     -1555,
     "R12-TEXT-verify-card"
    ],
@@ -6306,11 +6504,11 @@
    "level": 9,
    "live": false,
    "size": "M",
-   "slot": 0,
+   "slot": 5,
    "sort_key": [
-    3,
+    4,
     0.0,
-    -33.955,
+    -64.72399999999999,
     -2037,
     "R12-TEXT-verify-comments"
    ],
@@ -6318,8 +6516,8 @@
    "start": "2027-01-04T02:37:00Z",
    "start_reason": "after R12-TEXT-comments-production (merges 2027-01-04T02:37:00Z)",
    "started": false,
-   "tier": 3,
-   "tier_reason": "critical path",
+   "tier": 4,
+   "tier_reason": "production (work_class)",
    "wave": 37
   },
   "R12-TEXT-verify-dev": {
@@ -6350,7 +6548,7 @@
    "sort_key": [
     5,
     null,
-    -30.769,
+    -61.538,
     -1846,
     "R12-TEXT-verify-dev"
    ],
@@ -6392,7 +6590,7 @@
    "sort_key": [
     5,
     null,
-    -30.769,
+    -61.538,
     -1846,
     "R12-TEXT-verify-docs"
    ],
@@ -6433,7 +6631,7 @@
    "sort_key": [
     4,
     0.0,
-    -33.955,
+    -64.72399999999999,
     -2037,
     "R12-TEXT-verify-strings"
    ],
@@ -6767,7 +6965,7 @@
    "version": "v11.10.4"
   },
   {
-   "at": "2027-01-05T14:34:00Z",
+   "at": "2027-01-08T00:55:00Z",
    "batch": null,
    "carries": [],
    "kind": "round-close",
@@ -6775,9 +6973,9 @@
   }
  ],
  "summary": {
-  "batches": 72,
-  "ci_minutes": 11362.5,
-  "closure": "2027-01-05T14:34:00Z",
+  "batches": 74,
+  "ci_minutes": 11587.5,
+  "closure": "2027-01-08T00:55:00Z",
   "closure_conditions": [
    "no open pull requests",
    "no handoffs",
@@ -6789,14 +6987,14 @@
   "closure_stamp": "v12.0.0",
   "exempt_started": 0,
   "expected_arrivals": {
-   "groups": 115.03,
-   "work_hours": 4094.95
+   "groups": 138.37,
+   "work_hours": 4925.85
   },
   "gate_minutes": 112.5,
   "groups_discharged": 0,
   "groups_done": 98,
-  "groups_open": 106,
-  "groups_total": 204,
+  "groups_open": 108,
+  "groups_total": 206,
   "inherited_coordinator": 11,
   "inherited_in_progress": 35,
   "peak_coordinator_in_flight": 2,
@@ -6806,7 +7004,7 @@
   "post_closure_finish": null,
   "production_since_tag": 0,
   "stamps": 29,
-  "wall_hours": 287.57
+  "wall_hours": 345.92
  },
  "waves": [
   {
@@ -7358,6 +7556,30 @@
    "opens": "2027-01-04T02:37:00Z",
    "stamp": "v11.10.4",
    "wave": 37
+  },
+  {
+   "batch": [
+    73
+   ],
+   "drains": "2027-01-06T16:09:00Z",
+   "groups": [
+    "R12-OWNER-ROUND-PLAYBOOK"
+   ],
+   "opens": "2027-01-05T09:23:00Z",
+   "stamp": null,
+   "wave": 38
+  },
+  {
+   "batch": [
+    74
+   ],
+   "drains": "2027-01-07T22:55:00Z",
+   "groups": [
+    "R12-CLOSEOUT-CLEANUP"
+   ],
+   "opens": "2027-01-06T16:09:00Z",
+   "stamp": null,
+   "wave": 39
   }
  ]
 }

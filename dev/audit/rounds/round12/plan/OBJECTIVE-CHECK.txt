@@ -1,6 +1,6 @@
 projection record -> dev/audit/rounds/round12/plan/PROJECTION.json
-projection A: critical path 267.39 h, wall 289.95 h, closure 2027-01-05T16:57:00Z, lead time p50/p90 51.6/249.77 h
-floor cost (A less B): critical path 0.0 h, wall 0.0 h, dropped 1
+projection A: critical path 325.74 h, wall 348.3 h, closure 2027-01-08T03:18:00Z, lead time p50/p90 51.6/249.77 h
+floor cost (A less B): critical path 58.35 h, wall 58.35 h, dropped 3
   rank-1 R12-ARCHSCORE-COUNTERS finishes 0.0 h later than on the floor
   rank-1 R12-CLASS-CLOSE-GOV finishes 0.0 h later than on the floor
   rank-1 R12-CLASS-CLOSE-PRODUCT finishes 0.0 h later than on the floor
