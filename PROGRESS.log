@@ -5,3 +5,5 @@
 1798198590 CKPT entities test running (heartbeat) snapshot 31b48ee26dd2
 1798199075 HB alive
 1798199683 HB alive
+1798200100 HALT ended the run 4577
+1798200103 DONE STOPPED: Replaced by a newer head: publish what you have and end now.
