@@ -87,3 +87,4 @@
 1798232481 CKPT Question for the owner in the body: with the day 2 K colder than forecast, 2 of 3 admitted 1 kW/K houses are worse than the pump alone (house 0.1 to 0.2 K under its floor for 7.5 h); all 3 better when the forecast is right. Not refused, needs a ruling snapshot 2ab953ffbad5
 1798232766 CKPT archscore: main 418 s and 755 MB; base 4a44a6f3 WITHOUT my change passes 4 GB in hub_solve_writes._handed/_propagate (common.py 977-1674), so the growth is the base's; running main's scorer on base and head snapshot 4c2380ac2832
 1798233078 HB alive
+1798233157 INBOX acked through 3
