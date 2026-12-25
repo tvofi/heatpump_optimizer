@@ -27,3 +27,4 @@
 1798192504 CKPT job 1 record running: self-tests-outside-seat still in progress, process alive snapshot 5bab6ffb703e
 1798192744 CKPT job 1 record running: self-tests-outside-seat and review-packet done, merge-train remains snapshot 317b631afa18
 1798192858 HB alive
+1798193105 CKPT job 1 record running: merge-train and head-readiness done, final steps remain snapshot c9f32ffb3452
