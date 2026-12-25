@@ -5,3 +5,4 @@
 1798187131 HB alive
 1798187738 HB alive
 1798188363 CKPT job 1 published (FAIL: structure budgets improved, not recorded); job 2 started detached snapshot 9078e312931a
+1798189451 CKPT job 2 published (FAIL: closure under-scoped for features_surface); job 3 started detached snapshot cab2ddf0f074
