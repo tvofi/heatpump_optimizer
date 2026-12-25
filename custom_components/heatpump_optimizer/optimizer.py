@@ -3866,9 +3866,8 @@ class HeatPumpOptimizer:
         undershoot, overshoot = np.maximum(0, temp_min_bounds - room_t), np.maximum(0, room_t - temp_max_bounds)
         penalty = weight * (
             row_sums(undershoot ** 2) * 10.0
-            + row_sums(overshoot ** 2) * 10.0
+            + row_sums(overshoot ** 2) * 5.0
             + row_sums(undershoot) * _COMFORT_FLOOR_L1
-            + row_sums(overshoot) * _COMFORT_FLOOR_L1
         )
         comfort_cost = (
             _COMFORT_PULL

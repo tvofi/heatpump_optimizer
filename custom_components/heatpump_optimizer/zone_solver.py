@@ -351,11 +351,11 @@ def comfort_terms(
         sums(series) for series in (under ** 2, over ** 2, under, over, ((air - target) / band) ** 2))
     quadratic = linear = near = np.zeros(plans)
     for k, zone in enumerate(zones):
-        quadratic = quadratic + zone.cost_weight * under_sq[:, k] * 10.0 + zone.cost_weight * over_sq[:, k] * 10.0
+        quadratic = quadratic + zone.cost_weight * under_sq[:, k] * 10.0 + zone.cost_weight * over_sq[:, k] * 5.0
         linear = linear + under_l1[:, k]
         near = near + zone.cost_weight * off[:, k]
     for k in range(rows):
-        linear = linear + over_l1[:, k]
+        pass
     return weight * quadratic + weight * linear * breach_price, pull * weight * near
 
 
