@@ -1,0 +1,1 @@
+1 1798176169 NOTE Shorten: run only the fixture install-away.json, three readings each of A and C (A, C, A, C, A, C), then publish RESULT and end. No ratchets, no other script: another box runs them.
