@@ -299,7 +299,7 @@ async def _keep_a_kill(coord):
     """The pace of a computer that had one solve killed, as the coordinator stores it."""
     from heatpump_optimizer import boost, solve_gate, work
     solve_gate.gate_for(coord).pace = work.Pace(150000.0, 30.0, 1, 1, 2)
-    await boost.keep_pace(coord)
+    await boost.keep_pace(coord.hass, coord.entry.entry_id, solve_gate.gate_for(coord))
 
 
 def _healthy_payloads() -> dict[str, dict]:
@@ -682,7 +682,7 @@ LOADERS = {
     "boost": lambda c: __import__("heatpump_optimizer.boost", fromlist=["x"]).restore_session(c, c._adopt_away_override, c._config, c._entity_state),
     "away": lambda c: __import__("heatpump_optimizer.away", fromlist=["x"]).restore_override(c, c._adopt_away_override, c._config, c._entity_state),
     "hybrid_source": lambda c: __import__("heatpump_optimizer.boost", fromlist=["x"]).restore_session(c, c._adopt_away_override, {**c._config, "hybrid_source_enabled": True}, c._entity_state),
-    "solve_pace": lambda c: __import__("heatpump_optimizer.boost", fromlist=["x"]).restore_pace(c),
+    "solve_pace": lambda c: __import__("heatpump_optimizer.boost", fromlist=["x"]).restore_pace(c.hass, c.entry.entry_id, __import__("heatpump_optimizer.solve_gate", fromlist=["x"]).gate_for(c)),
     "pump_duty": lambda c: __import__("heatpump_optimizer.pump_arbiter", fromlist=["x"])._load(c),
     "duty_switch": lambda c: (lambda m: m._load(m.record_for(c)))(__import__("heatpump_optimizer.duty_switch", fromlist=["x"])),
     "notifier": _load_notifier,
@@ -2171,7 +2171,7 @@ def _a6_savers():
     def _save_pace(c):
         # What the loader installed, as if not yet on disk: keep_pace skips an unchanged pace.
         mod("boost")._PACES_SAVED.pop(c, None)
-        return mod("boost").keep_pace(c)
+        return mod("boost").keep_pace(c.hass, c.entry.entry_id, mod("solve_gate").gate_for(c))
 
     return {
         "thermal_learning": lambda c: c._async_save_thermal_learning(),
