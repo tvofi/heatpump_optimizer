@@ -5,7 +5,7 @@ tree=e616274d01b1db956fcc43c3003a0bd2523ce8e5
 env: PYTHONPATH=tests/hastub PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 GATE_SCOPE=auto (run as merge of main into head)
 
 expected scripts:
-000-Choose-the-self-tests-this-diff-reaches NOT RUN YET
+000-Choose-the-self-tests-this-diff-reaches rc=1 seconds=0
 001-Start-the-five-slowest-self-tests-beside-the-rest-of-the-job NOT RUN YET
 002-Show-the-fragment-check-refusing-its-own-perturbation NOT RUN YET
 003-Show-the-lane-skip-decision-refusing-every-unsafe-skip NOT RUN YET
