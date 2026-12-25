@@ -4,3 +4,5 @@
 1798197622 CKPT heartbeat: features.py still running snapshot 404a938916bd
 1798197630 INBOX acked through 1
 1798197910 CKPT heartbeat: features.py still running snapshot d98c109b7b6b
+1798197918 HALT ended the run 18442
+1798197922 DONE STOPPED: Superseded by boxes at f2af59f1: publish what you have (early warning only), then end.
