@@ -17,7 +17,8 @@
     "tests/features_plan.py": "TypeError: 'NoneType' object is not subscriptable",
     "tests/features_dhw.py": "TypeError: 'NoneType' object is not subscriptable",
     "tests/features_model.py": "TypeError: 'NoneType' object is not subscriptable",
-    "tests/boost_drift_replay.py": "TypeError: 'NoneType' object is not subscriptable"
+    "tests/boost_drift_replay.py": "TypeError: 'NoneType' object is not subscriptable",
+    "tests/features.py": "TypeError: 'NoneType' object is not subscriptable"
    },
    "timed_out": [],
    "cannot_judge": [
@@ -38,7 +39,6 @@
     "tests/doc_claims.py",
     "tests/edge.py",
     "tests/env_drift.py",
-    "tests/features.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
