@@ -1,0 +1,51 @@
+closure: selectable script(s) with NO recording this run:
+    tests/arch_score.py
+    tests/arch_score_head.py
+    tests/assistant.py
+    tests/backtest.py
+    tests/block_duty.py
+    tests/boost_drift_replay.py
+    tests/boost_duration.py
+    tests/card.mjs
+    tests/card_drift.mjs
+    tests/class_ratchet.py
+    tests/config_flow_steps.py
+    tests/cycle_lane.py
+    tests/debug_collect.py
+    tests/deployment_shape.py
+    tests/doc_claims.py
+    tests/edge.py
+    tests/env_drift.py
+    tests/features.py
+    tests/features_actuation.py
+    tests/features_cycle.py
+    tests/features_dhw.py
+    tests/features_inputs.py
+    tests/features_model.py
+    tests/features_plan.py
+    tests/features_surface.py
+    tests/finite_boundary.py
+    tests/frontend.py
+    tests/golden.py
+    tests/ha_contract.py
+    tests/harness_headers.py
+    tests/layout.py
+    tests/manual_plan.py
+    tests/md_tables.mjs
+    tests/open_meteo.py
+    tests/optimality.py
+    tests/plan_view.py
+    tests/solar_alignment.py
+    tests/stress.py
+    tests/structure.py
+    tests/typing_ruler.py
+    tests/validate.py
+    tests/wood_advisor.py
+
+No closure can be recorded for a script the lanes never ran,
+so the scoped gate silently runs FULL on every PR until this
+is fixed. Record just it with:
+  ./tests/derive_closures.sh --single <script>
+(the full arm derives its roster from the tree since round-9
+C1, so no lane edit is owed), then commit the re-derived
+tests/closures.json.
