@@ -1,3 +1,4 @@
 1798203433 INIT r12-ciproxy-d2-late-b473372f-tests
 1798203437 CKPT claimed d2-late-b473372f-tests; setting up snapshot aa3934cb4dd7
 1798203442 HB alive
+1798203444 HB waits for done-d2t
