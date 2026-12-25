@@ -1,15 +1,15 @@
 # R12-OWNER-SLOW-DEVICE-FALLBACK: after a timeout the next solve gets a budget of counted work, where that is proven no worse than today
 
-Second round, after the verdict `0310f481e813` on `a3d9d10caa2e`. Read and measured at batch D's solver head 6664c6cbdda3778e01beb44e56353c5b0ec9466f, which holds solver-tank-credit and lockstep merged and whole (the broken merge of the first round is gone). A path without a directory is under `custom_components/heatpump_optimizer/`; a name said to be new is not in the tree. `proto/` holds the spike, the harnesses and every table. No finder harness: owner report (tvofi, the brief): "on a machine that always needs longer no new plan ever comes".
+Third round, after the verdict `0652a2ee50a1` on `a951c0ef3532`. Read and measured at batch D's solver head 6664c6cbdda3778e01beb44e56353c5b0ec9466f, with `proto/spike.patch` and `proto/cure.patch` on it. A path without a directory is under `custom_components/heatpump_optimizer/`; a name said to be new is not in the tree. `proto/` holds the spike, the harnesses and every table. No finder harness: owner report (tvofi, the brief): "on a machine that always needs longer no new plan ever comes".
 
 **In short**
 
-- Kept, as the verdict asks: the counted unit, a solver without a clock, the drop order, and no budget at all until a solve has been killed.
-- **The lift is now decided by the expected time of a full solve.** One kill costs one shortened plan, then the full solve is back. The first round's rule left such a machine on 330 shortened plans in a week.
-- **The 0.4 K of missed hot water is explained and cured** (`proto/cure.patch`, 45 lines). It is a fault of today's full plan as well, so it is a fix of its own, landing first.
-- **A shortened plan is put in force only where it was not worse than today in an independent plant.** 112 admitted rows were played: 110 better, 2 the same, none worse, no hot water missed.
-- **Five named cases stay as today:** a store that also makes hot water, nearly flat prices, a negative price, a day with nothing to heat, a pump too small for the day. In the plant the plan itself loses there, the full one too where it was tried, so a shortened one may not enter.
-- **What this does not solve:** in a refused case a machine that never finishes still gets no new plan, as today. That is 810 of the 1185 rows with a house: 343 of them for the store, the other 467 only on such a day. The store's line reopens when carry osd-1 is cured.
+- Kept, as the verdict asks: the counted unit, a solver without a clock, the drop order, the lift by expected time, the charge for `linprog`, and no budget at all until a solve has been killed.
+- **The harness now plays the house each row names.** It unwraps the config and stops on one it cannot read. 93 supposed admissions of the extras become 70.
+- **Every row the last round admitted was played at half-hour cycles** (318 of 352; the other 34 are of a layout now refused). The worse rows have three causes, each found and refused by name: a four-way valve, two zones without a store, and a day that house and tank coast through; quiet hours are a fourth, found on the crossed rows.
+- **206 rows stay admitted, and all 206 are better than today** by the one number; so are 160 of 161 admitted rows of a cross made to test the refusals, the other being equal. With the weather 2 K colder than forecast no row is shorter of hot water than the pump alone.
+- **A refused house behaves exactly as today**: a full solve every cycle, always.
+- **What this does not solve:** in a refused case a machine that never finishes still gets no new plan, as today. That is 979 of the 1185 rows with a house. The two lines that hold most of them, the store that makes hot water (373) and two zones without a store (238), are the first to reopen.
 
 ## 1. Shape
 
@@ -19,8 +19,8 @@ Second round, after the verdict `0310f481e813` on `a3d9d10caa2e`. Read and measu
 # work.py (new)
 class Work: budget; spent; dropped        charge(units); affords(stage, estimate); descents(wanted, n); cap(n)
 class Pace(NamedTuple): need; speed; kills; row; waited                       # one per entry, on SolveGate
-def budget(pace) -> float | None          def after_solve(pace, was, spent, seconds) -> Pace     def after_timeout(pace, was) -> Pace
-def refusal(params, prices, outdoor) -> str                                   # "" or the named reason of section 4
+def budget(pace, minutes, refused) -> float | None          def after_solve(pace, was, spent, seconds) -> Pace     def after_timeout(pace, was) -> Pace
+def refusal(params, config, inputs) -> str                                    # "" or the named reason of section 4
 # optimizer.py
 SolveLimits.work_budget: float | None = None                                  # an input like any other: recorded, replayed
 OptimizationResult.work_budget, .work_spent, .work_dropped
@@ -49,7 +49,7 @@ An optional stage starts only if what is left covers what a like stage cost earl
 
 **The minimum is 18750 units, not zero**: at 1 unit a light house went 1.57 K colder. **Refused:** a coarser grid or shorter horizon (both change the slots that actuators, pins, tariff windows and the card read), and dropping whole running levels: by the coordinator's measurement that gives 10 starts instead of 3.
 
-**Kronor.** Against the full plan, in the plant, same cadence: 75000 is the same in 46 of 59 rows, better in 5, dearer in 8; 18750 the same in 36, better in 9, dearer in 14; the bill over all 59 rises from 2446 to 2463 and 2473. No row misses more hot water.
+**Kronor.** Against the full plan, in the plant, same cadence (second round, 1 h and 2 h cycles): 75000 is the same in 46 of 59 rows, better in 5, dearer in 8; 18750 the same in 36, better in 9, dearer in 14; the bill over all 59 rises from 2446 to 2463 and 2473. No row misses more hot water.
 
 ## 3. Setting and lifting the budget
 
@@ -61,22 +61,28 @@ An optional stage starts only if what is left covers what a like stage cost earl
 | the last one was killed | the smallest of: half of `need` (75000 where unknown), and what the known speed does in 1200 s, rounded down to a power of two; never the killed size |
 | two killed in a row | the minimum, 18750 |
 | a short one finished, and `need / speed` is within 1800 s | **full again at once**; trusted four kills running |
-| a short one finished, and the full one is not expected to finish, or that is unknown | short, by speed; the full one is tried again after 4, 8, 16, then every 48 shortened plans, counted from the first kill |
+| a short one finished, and the full one is not expected to finish, or that is unknown | short, by speed; the full one is tried again after 2, 4, 8, then every 24 hours of shortened plans, counted from the first kill |
+| **the house is refused (section 4)** | **always full, whatever `Pace` holds, exactly as today**; kills and speed are still noted, for the day the refusal ends |
 
-A week of half-hour cycles (`proto/pace.py`; "gap" is the longest time without a new plan, and a plan is let go at 90 min):
+The waits are hours, turned into a count of plans at the entry's own interval (10 to 120 min, `CONF_OPTIMIZATION_INTERVAL`). Counted in cycles they were 8 hours at one end and 4 days at the other.
 
-| a full solve takes | today: full / short / killed | without a valid plan | the rule: full / short / killed | without | longest gap |
+A week, mean of 50 draws (`proto/pace.py`, `proto/out/pace.txt`; "gap" is the longest time without a new plan in any draw):
+
+| 30 min interval; a full solve takes | today: full / short / killed | without a valid plan | the rule: full / short / killed | without | longest gap |
 |---|---|---|---|---|---|
-| 700 s, killed once | 335 / 0 / 1 | 0.0 h | 334 / 1 / 1 | 0.0 h | 53 min |
-| 1300 s, killed once | 335 / 0 / 1 | 0.0 h | 334 / 1 / 1 | 0.0 h | 47 min |
-| 1500 s, spread 1.36 | 265 / 0 / 71 | 2.8 h | 218 / 70 / 48 | 0.0 h | 68 min |
-| 1700 s, spread 1.36 | 213 / 0 / 123 | 10.3 h | 144 / 122 / 70 | 0.0 h | 69 min |
-| 2000 s, spread 1.36 | 117 / 0 / 219 | 50.7 h | 29 / 268 / 39 | 0.0 h | 69 min |
-| 2600 s, never measured | 0 / 0 / 336 | 166.5 h | 0 / 326 / 10 | 0.0 h | 70 min |
-| 5000 s, never measured | 0 / 0 / 336 | 166.5 h | 0 / 325 / 11 | 0.0 h | 71 min |
-| 20000 s, never measured | 0 / 0 / 336 | 166.5 h | 0 / 0 / 336 | 166.5 h | - min |
+| 700 s, killed once | 335 / 0 / 1 | 0.0 h | 334 / 1 / 1 | 0.0 h | 57 min |
+| 1300 s, killed once | 335 / 0 / 1 | 0.0 h | 334 / 1 / 1 | 0.0 h | 54 min |
+| 1500 s, spread 1.36 | 267 / 0 / 69 | 1.9 h | 208 / 75 / 53 | 0.0 h | 69 min |
+| 1700 s, spread 1.36 | 200 / 0 / 136 | 11.4 h | 98 / 170 / 68 | 0.0 h | 70 min |
+| 1800 s, spread 1.36 | 170 / 0 / 166 | 20.7 h | 58 / 222 / 57 | 0.0 h | 70 min |
+| 2000 s, spread 1.36 | 113 / 0 / 223 | 48.5 h | 16 / 290 / 31 | 0.0 h | 69 min |
+| 2600 s, never measured | 0 / 0 / 336 | 166.5 h | 0 / 326 / 10 | 0.0 h | 75 min |
+| 5000 s, never measured | 0 / 0 / 336 | 166.5 h | 0 / 325 / 11 | 0.0 h | 73 min |
+| 20000 s, never measured | 0 / 0 / 336 | 166.5 h | 0 / 0 / 336 | 166.5 h | - |
 
-("Spread" is the first round's largest difference between runs. A machine that needs 300 s is never touched.) A machine that cannot do the minimum in 1800 s gets `solve_failures`, as today.
+At 10 and at 120 min the rule leaves no hour without a valid plan either, but for the 20000 s machine; the longest gaps are 72 and 165 min, against limits of 90 and 360. At 2000 s a machine set to 120 min gets 13 full and 71 short plans where today gives 68 full. 
+
+A refused house is in the same script: its week equals today's in every draw, at every interval, asserted. "Spread" is the largest difference between runs seen in the first round. A machine that needs 300 s is never touched. A machine that cannot do the minimum in 1800 s gets `solve_failures`, as today.
 
 - **What one isolated kill costs:** one short plan in force until the next cycle. Played on four admitted houses with hourly solves, the second one killed (`kill`: nothing comes, as today; `once`: half of `need`): 43.73 to 42.85, 52.35 to 49.80, 3.87 to 3.87, and 20.15 to 20.31. The last house reads 20.32 when nothing is killed, so that 0.16 is the solver's path and not a loss.
 - **First solve ever:** speed unknown, full as today. Killed with no plan at all: the budgeted one starts at once.
@@ -87,20 +93,45 @@ A week of half-hour cycles (`proto/pace.py`; "gap" is the longest time without a
 
 ## 4. Where a shortened plan may enter, and where the house stays as today
 
-`refusal()` reads only what the solve is given. With a reason there is no shortened solve: the full one is tried each cycle as today, and only after four kills running on the schedule above. The plan in force stands until 90 min and the pump then runs alone, exactly as now. The reason is published.
+`refusal()` reads only what the solve is given. With a reason there is no shortened solve: the full one is tried every cycle, always; the plan in force stands until it is let go (`plan_stale_limit_minutes`) and the pump then runs alone. The reason is published.
 
-| reason, by name | test | in the plant, plan against pump alone |
+New in this round, each found from the worse rows and then tested on rows that had no part in finding it:
+
+| reason, by name | test | why the plan loses there, in the plant |
 |---|---|---|
-| the store makes hot water (combi, or a wood coil) | `combi_tank_active`, or the coil | 8 of 15 worse or short of hot water. The plan holds the store at 70 C all day where the pump alone holds 47 to 55; the full plan does the same (`install 69`, the day's bill: 100.93 full, 100.94 short, 82.66 alone) |
-| nearly flat prices | highest less lowest under half the mean | 10 of 34 worse, by 0.03 to 45.63: nothing to earn |
-| a negative price | any | 6 of 24 worse: the plan fills the house to the top of its band and goes over |
-| nothing to heat | under 8 kWh of heat needed that day | 2 of 20 worse, by 0.04 to 0.24 a day over four houses, with half the starts |
-| pump too small | need over 2 kWh of heat per kWh the pump can draw all day | 1 of 8 worse, the other 7 much better, so this line is the first to reopen: 0.5 % colder in a house that is cold either way |
-| **none of these: admitted** | | **0 of 112 worse; median 7.59 a day better; starts 1751 to 539; hours of cold (K h) 109 to 0; over the top 60 to 46** |
+| four-way valve | `topology_layout == "two_tank_4way"` | 9 of 36 worse, by up to 72197. The plan counts on the valve holding the rooms at its set point while it fills the store. Above its set point this valve passes the stores' bottoms, so a store charged to 55 C heats the house past the top of its band; the pump alone leaves the bottom at 25 to 30 C. The full plan does the same (46312.66 against 46307.47) |
+| two zones and no store | zones or zone groups, and not `buffer_is_store` | 3 of 69 worse, by 6.18 to 21.53; crossed with the day types 5 of 16. Heat bunched into cheap hours goes straight to the rooms in a split the plan cannot steer, and one zone passes the top; the full plan does it too (91.19 full, 89.85 short, 68.31 alone). It was first drawn without a valve only; the crossed rows showed a valve does not help, so it was widened |
+| quiet hours | any Off step (`off_steps`) in the horizon | crossed: 1 of 11 worse by 46.23, 0.56 K h cold. The product enforces them only through a plan, so the pump alone runs through the night: the baseline stands, and the row is judged by the one number |
+| nothing to heat, widened | under 8 kWh of heat needed, or under 5 kWh beyond what house and tank already hold | 2 of 12 worse, by 0.03 and 0.05 (a tank of 1500 L; a pump that would not have run at all). Rows jump from 1.2 to 6.4 kWh on this measure, so 5 is not a fine line |
 
-How the list was made, so that it can be judged: the five came out of samples 1 and 2 (171 rows); sample 3 (44 admitted rows, drawn afterwards) had no part in it and gave 43 better, 1 the same, 0 worse. One row of sample 2 (`install 196`) was worse with a solve every 2 h and better at the real half hour (`proto/cycles.py`, `HOURS` 0.5); the table counts it so. `R12-OWNER-CIRCULATION-PLANNING` and a cure of the 70 C fault may each open a line; a line opens only when all its rows pass.
+Kept from the second round, with its numbers, which came from 1 h and 2 h cycles and stay on the side of today:
 
-**The hot-water miss.** All 290 rows of the first round are one event. The tank is filled to its ceiling of 55 C at 04:45, while power is cheap, and stands 0.42 K under it when 55 C is asked for at 05:45. Holding it takes 0.06 kW, less than the pump's lowest level (0.6 kW). `_apply_dhw_min_run` therefore drops the top-up, `_repair_dhw_floor` puts back a whole step, and `_ctx_clamp` removes it, since the tank is full. The thermostat reference only looks better because it may run at 0.23 kW, which that pump cannot do. **Cure:** the charge before gives up what one whole lowest step at the missed hour puts back (2.97 instead of 3.33 kW, then 0.6 kW at the hour). The miss is 0 from 46, 50 and 55 C starts; over 24 installs of the first round's population the rows short of the pump alone go from 22 to 0, the bill by 0.18 a day at the median, starts from 155 to 164. Not on a combi store: there it made 2 of 47 houses miss hot water, so it asks for a tank of its own. It moves plans, so it is its own pull request with its own claims.
+| reason | test | there |
+|---|---|---|
+| the store makes hot water | `combi_tank_active`, or the wood-coil option ticked (`dhw_wood_coil_enabled`; the active coil, `dhw_coil_active`, needs the four-way layout) | 8 of 15 worse or short of hot water; `install 69`, the day's bill: 100.93 full, 100.94 short, 82.66 alone |
+| nearly flat prices | highest less lowest under half the mean | 10 of 34 worse |
+| a negative price | any | 6 of 24 worse |
+| pump too small | need over 2 kWh of heat per kWh the pump can draw all day | 1 of 8 worse |
+
+The need is taken at the house's own target, not at 21 C.
+
+**Admitted, the minimum budget against the pump alone, a solve every half hour** (`proto/tables.py`, `proto/out/tables_r3.txt`):
+
+| set | rows | better / same / worse | median | cold, K h | starts | bill |
+|---|---|---|---|---|---|---|
+| every admitted row | 206 | 206 / 0 / 0 | -6.18 | 0 to 0 | 3870 to 1520 | 4940 to 2689 |
+| nine day types crossed with the house classes, and the default house | 161 | 160 / 1 / 0 | -12.02 | 59 to 1 | 4230 to 1060 | 5321 to 2663 |
+| the weather 2 K colder than every forecast | 48 | 47 / 1 / 0 | -7.70 | 0 to 0 | 1025 to 344 | 1547 to 694 |
+| budget 75000 instead of 18750 | 36 | 36 / 0 / 0 | -5.69 | 0 to 0 | 571 to 276 | 599 to 381 |
+| three zone groups behind a valve with a store | 8 | 8 / 0 / 0 | -8.73 | 0 to 1 | 204 to 53 | 241 to 101 |
+
+Over the top of the band: 0 to 0 K h in each. Every play is in `proto/out/half_*.jsonl`. Of the 161 crossed rows, 93 were played after the last change to the refusals.
+
+Every row the second round admitted was played or is now refused by its layout: 318 of 352 played, the other 34 have the four-way valve. A line reopens only when all its rows pass; the two largest wait for a cure of the plan itself.
+
+**The hot-water miss.** All 290 rows of the first round are one event. The tank is filled to its ceiling of 55 C at 04:45, while power is cheap, and stands 0.42 K under it when 55 C is asked for at 05:45. Holding it takes 0.06 kW, less than the pump's lowest level (0.6 kW). `_apply_dhw_min_run` therefore drops the top-up, `_repair_dhw_floor` puts back a whole step, and `_ctx_clamp` removes it, since the tank is full. The thermostat reference only looks better because it may run at 0.23 kW, which that pump cannot do. **Cure:** the charge before gives up what one whole lowest step at the missed hour puts back (2.97 instead of 3.33 kW, then 0.6 kW at the hour). The miss is 0 from 46, 50 and 55 C starts when the weather is as forecast; over 24 installs of the first round's population the rows short of the pump alone go from 22 to 0, the bill by 0.18 a day at the median, starts from 155 to 164. Not on a combi store: there it made 2 of 47 houses miss hot water, so it asks for a tank of its own. It moves plans, so it is its own pull request with its own claims.
+
+**With the weather 2 K colder than forecast.** The walk of one plan with no new solve still misses: 22 of 24 rows of `proto/out/cells_cure.jsonl` (`after_cold`), for example 5765 priced against 0 for the pump alone (8270 before the cure). A plan is not left alone that long: in the closed loop, each solve half an hour after the last and starting from the plant's tank, 36 own-tank rows were played with that colder day, and none is shorter than the pump alone: 35 plans fall short by nothing, the 36th by 2.41 K once where the pump alone falls short by 2.89 K. The measure is the plant's tank at the end of each step against what the product itself asks of it (`_dhw_requirement`), and it does see a miss: the pump alone is short in all 36, by 61.2 K-steps against 2.4 (`proto/out/half_water.jsonl`). Without the cure the same loop is short in none of its 12 rows either (`proto/out/half_water_uncured.jsonl`): new solves repair that miss, so the cure is needed for the plan as it stands and for the hours after a kill, and is not what makes these rows pass.
 
 ## 5. The plant, and every install combination
 
@@ -108,24 +139,25 @@ How the list was made, so that it can be judged: the five came out of samples 1 
 
 **The one number** (order of 25 December): bill, comfort at the product's weights, less the end heat at what it costs to make again; hot water stands alone. Noise: 0.02, or 0.1 % of the bill; a millionth in the price moves the same plan's number by 0.015 at the median and by up to 190 in rows that break a comfort limit either way.
 
-Population: `check_scopes.py --population` (236 levels, 27477 pairs), as rows.json (1116) and extra.json (120) of `d12_no_worse/` at 48ec9c6198f483ed0fcbad87caa7f5d9d6e9d1f5; the 51 bare tables are all combi stores and refused. Played: every matrix row, and a spread of installs and extras. Of the 1185 rows with a house, 375 are admitted.
+Population: `check_scopes.py --population` (236 levels, 27477 pairs), as rows.json (1116) and extra.json (120) of `d12_no_worse/` at 48ec9c6198f483ed0fcbad87caa7f5d9d6e9d1f5; the 51 bare tables are all combi stores and refused, which leaves 1185 rows with a house. extra.json wraps each config once more, so the last round played the default house 120 times; `readable()` in `proto/cycles.py` now unwraps it and stops on a config it cannot read. That file has a day type on 12 installs only, none with a valve that is not refused, so the day types were crossed with the 14 house classes left (layout, zones, store, furnace) on a cold and a mild day, and with the default house.
 
-Admitted rows by axis, each with none worse (one row counts on several lines; `proto/out/axes.txt`):
+Admitted rows by axis (206 rows, one counts on several lines; the 8 group rows and the cross come on top), each with none worse:
 
 | axis | rows |
 |---|---|
-| zones | one 84, two 28, groups 4 more |
-| layout | no valve 61, single tank with valve 37, 4-way 13, direct slab 1; a throttling valve in 51, a store in 35 |
-| hot water | own tank 79, none 33 |
-| wood furnace, with its unknown fire | 46 |
-| second heat source; PV; own solar | 3; 2; 3 |
-| power tariff; start price; grid fee | 4; 4; 3 |
-| pins; quiet hours; away; two days; pump off its model | 6; 3; 2; 2; 6 |
-| climate | cold 27, mild winter 29, shoulder 56, cool summer 21, warm summer 2 |
-| price day | winter typical 18, moderate 25, extreme 22, shoulder, summer typical 22 |
-| house | 0.15 and 1.0 kW/K; the lightest-loss house has nothing to heat and is refused |
+| zones | one 182, two 24, three groups 8 more |
+| layout | no valve 93, single tank with valve 109, direct slab 4; a store in 75. The refusals are read from what the solve is given, so an install named after a layout it does not reach counts under the one it gets |
+| valve mode | by hand 105, read 5, written 3, none 93 |
+| hot water | own tank 206; none: the default house of the cross, and 4 group rows |
+| wood furnace, with its unknown fire | 74 |
+| second heat source; PV production; own-solar day; export price | 7; 10; 5; 10 |
+| power tariff; start price; grid fee day; pins; away; pump off its model | 4; 3; 5; 5; 3; 8, and each again in the cross |
+| climate | cold 56, mild winter 54, shoulder 49, cool summer 47 |
+| price day | winter typical 41, moderate 40, extreme 44, narrow 1, shoulder 36, summer typical 44 |
+| house | 0.15 kW/K 203, 1.0 kW/K 3 |
 
-Both budgets: 75000 was played beside the minimum on samples 1 and 2; its worse rows are refused rows as well.
+Two days: the closed loop plays one day, so those rows repeat others; they are left out of the cross.
+
 
 | part of the install | what the budget does | shown by |
 |---|---|---|
@@ -177,12 +209,14 @@ Counted in the code: a degree tile is one solve; the cap tile and the fuse advis
 | file | evidence |
 |---|---|
 | `tests/worker_deadlines.py` | failing first: `harness.SleepyOptimizer` sleeps past the timeout on any job over 75000 units. Today the second cycle is killed as well; after, it publishes a plan |
+| same | **a refused machine that finishes sometimes** (kills and finishes mixed, then five kills in a row): `work_budget` is `None` in every cycle and the solves tried are as many as today; the same history in an admitted house gets a budget |
+| same | the waits at an interval of 10 and of 120 min: 12 and 1 plans before the first retry; the plan in force never passes `plan_stale_limit_minutes` while the minimum finishes |
 | same | several cycles: a full solve known to fit, killed once: one shortened plan, then `None`. Kills five times running: the schedule. A stalled frame and a killed what-if leave `Pace` alone |
 | `tests/features_plan.py` | the minimum budget: complete, finite, equal bytes when repeated, a capped descent reported; each refusal by name, and the same house without the reason admitted |
 | `tests/features_plan.py` | part 0: 200 L tank, 50 C, ready hour at 05:45: miss 1087 today, 0 after |
 | `tests/golden.py`, `tests/stress.py` | part 1 moves no fixture and touches no claim file; part 0 claims its own |
 | `tests/entities.py`, `tests/features.py`, `payload.py`, `published_plan.py` | the new attributes, solved and unsolved |
-| `proto/cycles.py` to `dev/audit/harnesses/` | all 375 admitted rows at half-hour cycles, before and after; classified in `tests/closure.py`. Planted control: with `refusal` off, `install 69` must come out worse |
+| `proto/cycles.py` to `dev/audit/harnesses/` | the 206 admitted rows and the cross at half-hour cycles, with the shipped `refusal()` in place of `proto/refusal.py`; both must split the rows alike; classified in `tests/closure.py`. Planted controls: with `refusal` off, the row "two tank + tanks 3000/3000/1500 L, pins" must come out worse; a config wrapped twice unread must stop the harness |
 
 **Mutation targets:** `affords`' comparison, the halving and the floor of one start in `descents`, `fits`, the four trusted kills, each wait, each line of `refusal`, `admit_background`'s 60 s and its count.
 
@@ -192,9 +226,10 @@ Counted in the code: a degree tile is one solve; the cap tile and the fuse advis
 
 - Carry: R12-SEAM-solver-tank-credit (osd-1): the 70 C combi store in cold weather. `install 69`, `345`, `391`; full and short alike; 13 to 26 kr a day against the pump alone in the plant.
 - Carry: R12-MOVE-M6-SOLVE-FRAME (osd-2): the frame must carry `Work`.
-- Carry: R12-OWNER-CIRCULATION-PLANNING (osd-3): the two repairs of the shared plant; and `matrix row 2`, a negative price into a tank whose pump never stops.
+- Carry: R12-OWNER-CIRCULATION-PLANNING (osd-3): the two repairs of the shared plant; extra.json played unread by any group that wraps it (`readable()` is the cure); and `matrix row 2`, a negative price into a tank whose pump never stops.
+- Carry: R12-OWNER-SLOW-DEVICE-FALLBACK (osd-5): the full plan too overheats a house behind a four-way valve and bunches heat into two zones without a store; a cure of the plan opens both lines.
 - Carry: R12-OWNER-SLOW-DEVICE-FALLBACK (osd-4): on such stores the minimum spent up to 87950 units in the first round, more than the first step; they are refused now. Test two kills in a row before that line opens.
 
 **`decision: owner`:** none open. The written rule on missed hot water stands and is met by the cure; the refusals follow the no-setup-worse rule.
 
-**Limits of the evidence.** Slow machines are small budgets here, not slow hardware. The closed loop is one day a row. The admitted rows ran at 1 h and 2 h cycles, three at 0.5 h; the fixer runs all at 0.5 h. Only one admitted row has a direct slab and two have a warm summer day. Zone groups: 4 rows with three groups, all better; they carry no reason of section 4 but the same tests hold for them. The spike has no coordinator half: `Pace` and `refusal` are judged in `proto/`. No product suite was run but the goldens.
+**Limits of the evidence.** Slow machines are small budgets here, not slow hardware. The closed loop is one day a row. The four older refusals rest on 1 h and 2 h cycles; they keep a house as today, so an error there costs a benefit and no harm. Only 4 admitted rows have a direct slab, 3 a house of 1.0 kW/K, 1 a narrow price day. The forecast error played is 2 K in one direction. The 5 kWh line was set on rows with a jump from 1.2 to 6.4 and is not tested between them. The spike has no coordinator half: `Pace` and `refusal` are judged in `proto/`. No product suite was run but the goldens.

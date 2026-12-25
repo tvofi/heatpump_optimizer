@@ -1,27 +1,63 @@
-700 s, killed once         today         335 full    0 short    1 killed, no valid plan    0.0 h, longest gap    58 min, first plan    11 min
-700 s, killed once         first round   333 full    2 short    1 killed, no valid plan    0.0 h, longest gap    53 min, first plan    11 min
-700 s, killed once         rule          334 full    1 short    1 killed, no valid plan    0.0 h, longest gap    53 min, first plan    11 min
-1300 s, killed once        today         335 full    0 short    1 killed, no valid plan    0.0 h, longest gap    56 min, first plan    20 min
-1300 s, killed once        first round     5 full  330 short    1 killed, no valid plan    0.0 h, longest gap    47 min, first plan    20 min
-1300 s, killed once        rule          334 full    1 short    1 killed, no valid plan    0.0 h, longest gap    47 min, first plan    20 min
-1500 s, spread 1.36        today         265 full    0 short   71 killed, no valid plan    2.8 h, longest gap   188 min, first plan    22 min
-1500 s, spread 1.36        first round    13 full  322 short    1 killed, no valid plan    0.0 h, longest gap    51 min, first plan    22 min
-1500 s, spread 1.36        rule          218 full   70 short   48 killed, no valid plan    0.0 h, longest gap    68 min, first plan    22 min
-1700 s, spread 1.36        today         213 full    0 short  123 killed, no valid plan   10.3 h, longest gap   210 min, first plan    25 min
-1700 s, spread 1.36        first round     2 full  322 short   12 killed, no valid plan    0.0 h, longest gap    55 min, first plan    25 min
-1700 s, spread 1.36        rule          144 full  122 short   70 killed, no valid plan    0.0 h, longest gap    69 min, first plan    25 min
-2000 s, spread 1.36        today         117 full    0 short  219 killed, no valid plan   50.7 h, longest gap   540 min, first plan    30 min
-2000 s, spread 1.36        first round     2 full  333 short    1 killed, no valid plan    0.0 h, longest gap    46 min, first plan    30 min
-2000 s, spread 1.36        rule           29 full  268 short   39 killed, no valid plan    0.0 h, longest gap    69 min, first plan    30 min
-2600 s, never measured     today           0 full    0 short  336 killed, no valid plan  166.5 h, longest gap     0 min, first plan    -1 min
-2600 s, never measured     first round     0 full  335 short    1 killed, no valid plan    0.0 h, longest gap    49 min, first plan    49 min
-2600 s, never measured     rule            0 full  326 short   10 killed, no valid plan    0.0 h, longest gap    70 min, first plan    49 min
-5000 s, never measured     today           0 full    0 short  336 killed, no valid plan  166.5 h, longest gap     0 min, first plan    -1 min
-5000 s, never measured     first round     0 full  334 short    2 killed, no valid plan    0.0 h, longest gap    71 min, first plan    71 min
-5000 s, never measured     rule            0 full  325 short   11 killed, no valid plan    0.0 h, longest gap    71 min, first plan    71 min
-20000 s, never measured    today           0 full    0 short  336 killed, no valid plan  166.5 h, longest gap     0 min, first plan    -1 min
-20000 s, never measured    first round     0 full    0 short  336 killed, no valid plan  166.5 h, longest gap     0 min, first plan    -1 min
-20000 s, never measured    rule            0 full    0 short  336 killed, no valid plan  166.5 h, longest gap     0 min, first plan    -1 min
-300 s                      today         336 full    0 short    0 killed, no valid plan    0.0 h, longest gap    33 min, first plan     4 min
-300 s                      first round   336 full    0 short    0 killed, no valid plan    0.0 h, longest gap    33 min, first plan     4 min
-300 s                      rule          336 full    0 short    0 killed, no valid plan    0.0 h, longest gap    33 min, first plan     4 min
+interval 30 min; a week, mean of 50 draws: full / short / killed / hours without a valid plan / longest gap in min (the worst draw)
+  700 s, killed once       today     335      0      1     0.0      64
+  700 s, killed once       rule      334      1      1     0.0      57
+  1300 s, killed once      today     335      0      1     0.0      67
+  1300 s, killed once      rule      334      1      1     0.0      54
+  1500 s, spread 1.36      today     267      0     69     1.9     188
+  1500 s, spread 1.36      rule      208     75     53     0.0      69
+  1700 s, spread 1.36      today     200      0    136    11.4     296
+  1700 s, spread 1.36      rule       98    170     68     0.0      70
+  1800 s, spread 1.36      today     170      0    166    20.7     451
+  1800 s, spread 1.36      rule       58    222     57     0.0      70
+  2000 s, spread 1.36      today     113      0    223    48.5     686
+  2000 s, spread 1.36      rule       16    290     31     0.0      69
+  2600 s, never measured   today       0      0    336   166.5       0
+  2600 s, never measured   rule        0    326     10     0.0      75
+  5000 s, never measured   today       0      0    336   166.5       0
+  5000 s, never measured   rule        0    325     11     0.0      73
+  20000 s, never measured  today       0      0    336   166.5       0
+  20000 s, never measured  rule        0      0    336   166.5       0
+  300 s                    today     336      0      0     0.0      33
+  300 s                    rule      336      0      0     0.0      33
+interval 10 min; a week, mean of 50 draws: full / short / killed / hours without a valid plan / longest gap in min (the worst draw)
+  700 s, killed once       today     857      0      1     0.0      44
+  700 s, killed once       rule      857      1      1     0.0      37
+  1300 s, killed once      today     462      0      1     0.0      56
+  1300 s, killed once      rule      461      1      1     0.0      43
+  1500 s, spread 1.36      today     321      0     84     1.7     179
+  1500 s, spread 1.36      rule      276    116     71     0.0      48
+  1700 s, spread 1.36      today     222      0    151    10.9     296
+  1700 s, spread 1.36      rule      110    358     82     0.0      49
+  1800 s, spread 1.36      today     183      0    180    20.4     449
+  1800 s, spread 1.36      rule       56    496     61     0.0      50
+  2000 s, spread 1.36      today     117      0    231    48.6     686
+  2000 s, spread 1.36      rule       14    600     27     0.0      50
+  2600 s, never measured   today       0      0    336   166.5       0
+  2600 s, never measured   rule        0    628      7     0.0      56
+  5000 s, never measured   today       0      0    336   166.5       0
+  5000 s, never measured   rule        0    601      8     0.0      72
+  20000 s, never measured  today       0      0    336   166.5       0
+  20000 s, never measured  rule        0      0    336   166.5       0
+  300 s                    today    1008      0      0     0.0      13
+  300 s                    rule     1008      0      0     0.0      13
+interval 120 min; a week, mean of 50 draws: full / short / killed / hours without a valid plan / longest gap in min (the worst draw)
+  700 s, killed once       today      84      0      1     0.0     154
+  700 s, killed once       rule       83      1      1     0.0     147
+  1300 s, killed once      today      84      0      1     0.0     157
+  1300 s, killed once      rule       83      1      1     0.0     144
+  1500 s, spread 1.36      today      84      0     21     0.0     266
+  1500 s, spread 1.36      rule       67     17     17     0.0     155
+  1700 s, spread 1.36      today      82      0     54     0.0     355
+  1700 s, spread 1.36      rule       43     41     28     0.0     160
+  1800 s, spread 1.36      today      79      0     76     0.0     387
+  1800 s, spread 1.36      rule       32     52     30     0.0     160
+  2000 s, spread 1.36      today      68      0    132     1.7     686
+  2000 s, spread 1.36      rule       13     71     24     0.0     158
+  2600 s, never measured   today       0      0    336   162.0       0
+  2600 s, never measured   rule        0     84     10     0.0     165
+  5000 s, never measured   today       0      0    336   162.0       0
+  5000 s, never measured   rule        0     84     11     0.0     163
+  20000 s, never measured  today       0      0    336   162.0       0
+  20000 s, never measured  rule        0      0    336   162.0       0
+  300 s                    today      84      0      0     0.0     123
+  300 s                    rule       84      0      0     0.0     123

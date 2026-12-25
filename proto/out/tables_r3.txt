@@ -1,0 +1,25 @@
+# half_rows.jsonl
+## 18750 against the pump alone, 318 rows
+admitted: 206 {'better': 206} median -6.18 most -0.17 | under 0->0, over 0->0, starts 3870->1520, bill 4940->2689, water 0->0
+two zones and no store: 69 {'better': 66, 'worse': 3} median -8.01 most +21.53 | under 0->1, over 37->21, starts 259->528, bill 2986->1031, water 0->0
+four-way valve: 36 {'better': 27, 'worse': 9} median -4.38 most +72196.64 | under 0->0, over 81->300, starts 890->202, bill 634->352, water 0->0
+nothing to heat: 4 {'better': 3, 'worse': 1} median -1.53 most +0.03 | under 0->0, over 8->0, starts 37->6, bill 52->8, water 0->0
+quiet hours: 3 {'better': 3} median -3.37 most -2.06 | under 0->0, over 0->0, starts 18->11, bill 16->40, water 0->0
+# half_cross.jsonl
+## 18750 against the pump alone, 196 rows
+admitted: 161 {'better': 160, 'same': 1} median -12.02 most +0.00 | under 59->1, over 0->0, starts 4230->1060, bill 5321->2663, water 0->0
+two zones and no store: 16 {'better': 11, 'worse': 5} median -2.16 most +17.60 | under 0->2, over 2->3, starts 56->95, bill 640->353, water 0->0
+quiet hours: 11 {'better': 10, 'worse': 1} median -3.20 most +46.23 | under 8->1, over 0->0, starts 225->40, bill 303->292, water 0->0
+nothing to heat: 8 {'better': 6, 'worse': 1, 'same': 1} median -0.95 most +0.05 | under 0->0, over 0->0, starts 0->15, bill 0->11, water 0->0
+# half_cold.jsonl
+## 18750 against the pump alone, 48 rows
+admitted: 48 {'better': 47, 'same': 1} median -7.70 most +0.00 | under 0->0, over 0->0, starts 1025->344, bill 1547->694, water 0->0
+# half_75000.jsonl
+## 75000 against the pump alone, 36 rows
+admitted: 36 {'better': 36} median -5.69 most -0.17 | under 0->0, over 0->0, starts 571->276, bill 599->381, water 0->0
+# half_water.jsonl
+## 18750 against the pump alone, 36 rows
+admitted: 36 {'better': 35, 'same': 1} median -5.66 most +0.00 | under 0->0, over 0->0, starts 595->268, bill 989->435, water 0->0, short 61->2
+# half_groups.jsonl
+## groups
+admitted: 8 {'better': 8} median -8.73 most -6.56 | under 0->1, over 0->0, starts 204->53, bill 241->101, water 0->0

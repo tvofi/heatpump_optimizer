@@ -90,15 +90,16 @@ def alone(s, p, hw_on, st_on, out, goal):
     if qd: qs = 0.0
     return qs, qd, hw_on, st_on
 
-NEED, LOG, SEED = {}, [], int(os.environ.get("SEED", 1))
+NEED, LOG, SEED, COLD = {}, [], int(os.environ.get("SEED", 1)), float(os.environ.get("COLD", 0))    # COLD: the real day is that many K colder than every forecast
 def play1(kind, name, w, arm):
     p, cfg, st0, px, ot, wi, ra, so = problem(kind, w); n = len(px); arm, _, v = arm.partition("@"); v = int(v or 0)
     groups = bool(getattr(p, "nzone_active", False))
     ot, wi, ra, so, px2 = (np.resize(np.asarray(x, float), 2 * n) for x in (ot, wi, ra, so, px))
+    real_ot = ot - COLD
     asked = px2 * (1 + 1e-6 * np.random.default_rng(v).uniform(-1, 1, 2 * n)) if v else px2
     c = w["config"] if isinstance(w, dict) else {}; add = w.get("add", {}) if isinstance(w, dict) else {}
     s = (Groups if groups else House)(c, p, SEED, 50.0); held0 = s.held(); more = brought(add.get("bring", ()), n) if add else {}
-    LOG.clear(); trace, bill, starts, was, spent, drop, cpu, first, r = [], 0.0, 0, False, [], {}, 0.0, None, None; hw_on = st_on = False; k0 = 0; kh = 0.0; full = shut = False
+    LOG.clear(); trace, bill, starts, was, spent, drop, cpu, first, r = [], 0.0, 0, False, [], {}, 0.0, None, None; hw_on = st_on = False; k0 = 0; kh = 0.0; short = worst = 0.0; full = shut = False
     goal = float(cfg.target_temp); set_t = (p.mixing_valve_target or p.comfort_ceiling) if mixing_valve.is_throttling(p.mixing_valve_mode) else 99.0
     for i in range(n):
         cyc = i // int(HOURS * 4)
@@ -108,19 +109,19 @@ def play1(kind, name, w, arm):
             f = [x[i:i + n] for x in (ot, wi, ra, so)]; roll = {k: np.roll(x, -i) for k, x in more.items()}
             if arm == "alone": opt.work_budget = 1.0                # only for the comfort series of the day
             t = time.process_time()
-            r = opt.optimize(inputs=solve_inputs(initial_state=measured(s, ot[i]) if not groups else dataclasses.replace(measured(s, ot[i]), zone_temperatures=tuple(s.air), zone_slab_temperatures=(s.gs,) * 3), prices=asked[i:i + n], outdoor_temps=f[0], wind_speeds=f[1], precipitation=f[2], solar_radiation=f[3], start_time=START + timedelta(minutes=15 * i), **roll))
+            r = opt.optimize(inputs=solve_inputs(initial_state=measured(s, real_ot[i]) if not groups else dataclasses.replace(measured(s, real_ot[i]), zone_temperatures=tuple(s.air), zone_slab_temperatures=(s.gs,) * 3), prices=asked[i:i + n], outdoor_temps=f[0], wind_speeds=f[1], precipitation=f[2], solar_radiation=f[3], start_time=START + timedelta(minutes=15 * i), **roll))
             cpu += time.process_time() - t; k0 = i; spent.append(round(opt.work.spent))
             if str(r.status).startswith("failed"): return dict(skip=str(r.status)[:80])
             if not cyc and arm == "none": NEED[kind, name] = opt.work.spent
             for a, b in opt.work.dropped.items(): drop[a] = drop.get(a, 0) + b
-            if first is None: first = (opt, SEEN[0])
+            if first is None: first = (opt, SEEN[0]); req = None if opt._dhw_requirement is None else np.array(opt._dhw_requirement, float)
             z = np.zeros(n); sp = np.asarray(r.power_schedule, float); hw = np.asarray(r.dhw_power_schedule, float) if len(r.dhw_power_schedule or ()) else z
             ex = np.asarray(r.source_kw_schedule, float) if r.source_kw_schedule is not None else z; vt = r.valve_target_schedule if len(r.valve_target_schedule or ()) else None
         k = i - k0; qx = 0.0
         if arm != "alone":
             qs, qd = float(sp[k]), float(hw[k]); qx = float(ex[k]) if len(ex) > k else 0.0
         for mn in range(15):
-            if arm == "alone": qs, qd, hw_on, st_on = alone(s, p, hw_on, st_on, float(ot[i]), goal)
+            if arm == "alone": qs, qd, hw_on, st_on = alone(s, p, hw_on, st_on, float(real_ot[i]), goal)
             a, b = (qs + qd, 0.0) if s.combi else (qs, qd)
             shut = s.store and float(np.mean(s.S[0])) > s.top_max - (5.0 if shut else 0.0)
             if shut: a = 0.0
@@ -130,17 +131,26 @@ def play1(kind, name, w, arm):
             if s.has_dhw:
                 top = max(x[0] for x in s.S) if s.combi else s.dhw; h = i / 4 + mn / 60
                 if s.wants[i % 96]: kh += max(0.0, 45.0 - top) / 60
-            s.minute(a, b, qx, float(ot[i]), float(so[i]), i / 4 + mn / 60, float(vt[k]) if vt is not None and arm != "alone" and set_t < 99 else set_t)
+            s.minute(a, b, qx, float(real_ot[i]), float(so[i]), i / 4 + mn / 60, float(vt[k]) if vt is not None and arm != "alone" and set_t < 99 else set_t)
+        if s.has_dhw and not s.combi and req is not None:       # against what the product itself asks of the tank at the end of this step
+            gap = float(req[i]) - s.dhw; short += gap * (gap > 0.05); worst = max(worst, gap)
         bill += 0.25 * qx * float(px2[i]) * 0.5; trace.append(list(s.T)); LOG.append((i / 4, round(a, 2), round(b, 2), round(s.dhw, 1), [round(x, 1) for x in s.S[0]], round(max(s.T), 1)))     # the second source's heat at half the power price per kWh
     opt, h = first; T = np.array([[21.0] * len(trace[0])] + trace); z = T.T[:, None, :]
     pen, pull = opt._comfort_terms_batch(z.mean(axis=0), z[0], z[-1], *h[:4], **({"zone_air": T.T[None]} if groups else {})); lo = float(cfg.min_temp); hi = float(cfg.max_temp)
     unit = (float(np.percentile(px, 25)) / 4 + float(np.mean(px)) / 3) / 2; gain = s.held() - held0; T = T[1:]
     return dict(number=round(bill - unit * gain + float(pen[0]) + float(pull[0]), 4), bill=round(bill, 3), end=round(-unit * gain, 3), comfort=round(float(pen[0]) + float(pull[0]), 3),
                 under=round(float(np.maximum(lo - T.min(axis=1), 0).sum()) / 4, 3), hours=float((T.min(axis=1) < lo - 0.05).sum()) / 4, over=round(float(np.maximum(T.max(axis=1) - hi, 0).sum()) / 4, 3), starts=starts,
-                water=round(kh, 3), missed=round(s.missed, 3), spent=spent, dropped=drop, cpu=round(cpu, 1))
+                water=round(kh, 3), short=round(short, 3), gap=round(worst, 3), missed=round(s.missed, 3), spent=spent, dropped=drop, cpu=round(cpu, 1))
 
 warnings.simplefilter("ignore"); R = group_rows() if ROWS.endswith("groups") else json.load(open(ROWS)); k, m = map(int, SHARD.split("/"))
 if ONLY: R = [r for r in R if r[0] in ONLY.split("|") or any(o == f"{r[0]} {r[1]}" for o in ONLY.split("|"))]
+def readable(w):
+    """The row as written, or an error: extra.json wraps the install once more (config.config), and a config nobody can read plays the default house."""
+    c = w["config"]
+    if "config" in c: c = c["config"]
+    if "config" in c or not {"heat_pump_max_power", "target_temperature"} <= set(c): raise SystemExit(f"a config this harness cannot read: {sorted(c)[:6]}")
+    return {**w, "config": c}
+R = [[a, b, w if a == "groups" else readable(w)] for a, b, w in R if isinstance(w, dict)]
 with open(OUT, "w") as f:
     for kind, name, w in [r for r in R if isinstance(r[2], dict)][::EVERY][k::m]:
         for arm in ARMS.split(","):
