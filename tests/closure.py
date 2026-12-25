@@ -487,6 +487,9 @@ INERT = (
     # green, precisely because no check could see the file. Unreadable by the
     # gate and unread by the gate are different claims, and only the first was
     # ever true here.
+    # Named beside its directory entry, so its recorded read selects on it
+    # alone and never on the rest of dev/governance.
+    "dev/governance/config/policy_known_bad.json",
 )
 
 # Directories whose files are ONE dependency (design/ledger-layout). A ledger
