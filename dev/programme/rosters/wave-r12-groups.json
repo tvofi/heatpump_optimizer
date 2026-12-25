@@ -12806,7 +12806,10 @@
     "commit": null,
     "next_step": "design job design-r12-owner-card-modules (the design starts now; the build waits for the three groups in after)",
     "note": "overlap admitted (R12-TEXT-docs-mechanics, R12-NZONE-CARD-DOCS, R12-TEXT-comments-tests, R12-TEXT-card, R12-TEXT-verify-card): Plan deviation: added on the owner order 2026-12-25 00:26Z; owner tier; no edge to R12-NZONE-CARD-DOCS."
-   }
+   },
+   "carry": [
+    "Owner's clarification of the stretch target, 25 December: \"my stretch target should be read as stop where the code truly is optimal, dont reduce further if it results in worse code\"."
+   ]
   }
  ]
 }
