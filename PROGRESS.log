@@ -7,3 +7,6 @@
 1798212534 HB alive
 1798212772 HB waits for done-tb14
 1798212902 INBOX acked through 1
+1798212908 HALT ended the run 14849
+1798212911 CKPT STOP received: publishing RESULT as it stands snapshot f61029b5b7a0
+1798212911 DONE STOPPED: The tools batch is joined with D1 and gets a fresh set at that head: push what you have, then end.
