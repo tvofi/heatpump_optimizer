@@ -6,3 +6,4 @@
 1798157529 HB alive
 1798157533 CKPT closed loop over the D12 rows running; hot rows split by term snapshot dcf2201cc123
 1798157536 INBOX acked through 1
+1798157655 CKPT interim closed loop: the live stop alone is worse in no row; rail and told inside the solver noise but for one snapshot e206d98f5b25
