@@ -10,3 +10,4 @@
 1798199679 CKPT heartbeat: entities.py still running snapshot 4cffc1350274
 1798199955 CKPT heartbeat: entities.py still running snapshot 6e823a5a4017
 1798200169 CKPT entities.py finished rc=1 (5 of 3356 entity checks failed); extracting FAIL lines snapshot a68f8ca34cc0
+1798200253 CKPT RESULT published: VERDICT FAIL (5 of 3356 entity checks) snapshot e63cb139dbd1
