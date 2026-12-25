@@ -1,0 +1,16 @@
+{
+  "_comment": [
+    "Carry destination for #4590 (a priced duty switch multiplies the multi-starts). R12-SEAM-solver-objective removed the repeated descents and left the issue open."
+  ],
+  "issue": 4590,
+  "stage": "the rest of #4590: the cost of the descents a priced duty switch adds, and the auxiliary solves that repeat them",
+  "carries": [
+    {
+      "from": "R12-SEAM-solver-objective, optimizer._descend and dev/audit/harnesses/duty_switch_seeded_descent.py",
+      "effect": "narrows",
+      "control": "The memo ships the same plan to the bit (tests/features_plan.py, 'R12 #4590: the plan is the one the repeated descents ship') and removes one descent on most priced days. Starting the unpriced descent from the relaxed plan and the guess alone was measured and refused: the harness prints the loss, on two-zone winter days up to about two percent of the objective at an equal hot-water shortfall. Null control: its --null prices no stop and prints a loss of zero.",
+      "remeasure": "PYTHONPATH=tests/hastub python3 dev/audit/harnesses/duty_switch_seeded_descent.py, and h_duty_b1.py from refs/heads/r12pre/find/D9-k1 for entries and processor time with the switch priced and not.",
+      "brief": "A smaller start set for the unpriced descent is legitimate only where the harness prints no loss on any day. What is left untried: the price-tile and fuse-advisor solves (coordinator._maybe_refresh_price_tile, _maybe_run_fuse_advisor) run the priced pipeline each cycle, and could run without the switch price if their published figures do not move."
+    }
+  ]
+}

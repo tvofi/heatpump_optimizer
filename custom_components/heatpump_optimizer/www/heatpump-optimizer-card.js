@@ -719,6 +719,8 @@ const STRINGS = {
     "whatif.day_to": "to",
     "whatif.day_end_aria": "Heating day ends",
     "whatif.setback_hint": "Outside these hours the night setback applies.",
+    "whatif.day_empty":
+      "The saved day ends at hour 0, so no hour gets the day temperature. Choose 00:00 to end the day at midnight.",
     "whatif.dhw_windows": "Hot water windows",
     "whatif.window_start_aria": "Window {n} start",
     "whatif.window_end_aria": "Window {n} end",
@@ -775,14 +777,14 @@ const STRINGS = {
       "{setpoint}&nbsp;°C setpoint, so the tank has room to work in " +
       "instead of chasing its target.",
     "whatif.clamped_warning":
-      "Your saved minimum of {a}&nbsp;°C is above that limit, so the " +
-      "slider shows {b}&nbsp;°C. Saving will store the lower value.",
+      "A minimum of {a}&nbsp;°C is above that limit, so the slider shows {b}&nbsp;°C. The saved value changes only if you move the slider.",
     "whatif.clamped_draft": "The minimum you chose, {a}&nbsp;°C, is above that limit, so the slider shows {b}&nbsp;°C.",
     "whatif.confirm_overwrite": "Confirm: overwrite my schedule",
     "whatif.confirm_hint":
-      "This replaces your configured heating hours, hot water windows and " +
-      "temperatures, and reloads the integration. Press again to confirm.",
+      "This replaces your configured schedule and temperatures where you changed them, and reloads the integration. Press again to confirm.",
     "whatif.saving": "Saving…",
+    "whatif.nothing_changed":
+      "You have changed nothing here, so there is nothing to save.",
     "whatif.saved_result":
       "Saved. The optimizer is reloading and will plan against the new " +
       "schedule.",
@@ -1831,6 +1833,8 @@ const STRINGS = {
     "whatif.day_to": "till",
     "whatif.day_end_aria": "Värmedagen slutar",
     "whatif.setback_hint": "Utanför dessa tider gäller nattsänkningen.",
+    "whatif.day_empty":
+      "Den sparade dagen slutar vid timme 0, så ingen timme får dagtemperaturen. Välj 00:00 för att avsluta dagen vid midnatt.",
     "whatif.dhw_windows": "Varmvattenfönster",
     "whatif.window_start_aria": "Fönster {n} start",
     "whatif.window_end_aria": "Fönster {n} slut",
@@ -1888,15 +1892,14 @@ const STRINGS = {
       "börvärdet {setpoint}&nbsp;°C, så att tanken har utrymme att " +
       "arbeta i i stället för att jaga sitt mål.",
     "whatif.clamped_warning":
-      "Ditt sparade minimum på {a}&nbsp;°C ligger över den gränsen, så " +
-      "reglaget visar {b}&nbsp;°C. Vid sparning lagras det lägre värdet.",
+      "Ett minimum på {a}&nbsp;°C ligger över den gränsen, så reglaget visar {b}&nbsp;°C. Det sparade värdet ändras bara om du flyttar reglaget.",
     "whatif.clamped_draft": "Minimumet du valde, {a}&nbsp;°C, ligger över den gränsen, så reglaget visar {b}&nbsp;°C.",
     "whatif.confirm_overwrite": "Bekräfta: skriv över mitt schema",
     "whatif.confirm_hint":
-      "Detta ersätter dina konfigurerade värmetider, varmvattenfönster " +
-      "och temperaturer, och laddar om integrationen. Tryck igen för att " +
-      "bekräfta.",
+      "Detta ersätter ditt konfigurerade schema och dina temperaturer där du ändrat dem, och laddar om integrationen. Tryck igen för att bekräfta.",
     "whatif.saving": "Sparar…",
+    "whatif.nothing_changed":
+      "Du har inte ändrat något här, så det finns inget att spara.",
     "whatif.saved_result":
       "Sparat. Optimeraren laddar om och kommer att planera efter det " +
       "nya schemat.",
@@ -2869,6 +2872,8 @@ const STRINGS = {
     "whatif.day_to": "bis",
     "whatif.day_end_aria": "Heiztag endet",
     "whatif.setback_hint": "Außerhalb dieser Zeiten gilt die Nachtabsenkung.",
+    "whatif.day_empty":
+      "Der gespeicherte Tag endet bei Stunde 0, daher gilt die Tagestemperatur in keiner Stunde. Wähle 00:00, damit der Tag um Mitternacht endet.",
     "whatif.dhw_windows": "Warmwasser-Zeitfenster",
     "whatif.window_start_aria": "Beginn Zeitfenster {n}",
     "whatif.window_end_aria": "Ende Zeitfenster {n}",
@@ -2911,11 +2916,15 @@ const STRINGS = {
     "whatif.dhw_min_aria": "Mindesttemperatur Warmwasser",
     "whatif.cap_no_setpoint": "Begrenzt auf {t}&nbsp;°C, weit genug unter dem Warmwasser-Sollwert, damit der Speicher Spielraum hat.",
     "whatif.cap_with_setpoint": "Begrenzt auf {t}&nbsp;°C: ein Band von {band}&nbsp;°C unter dem Sollwert von {setpoint}&nbsp;°C, damit der Speicher Spielraum hat, statt seinem Ziel hinterherzujagen.",
-    "whatif.clamped_warning": "Dein gespeichertes Minimum von {a}&nbsp;°C liegt über dieser Grenze, daher zeigt der Regler {b}&nbsp;°C. Beim Speichern wird der niedrigere Wert übernommen.",
+    "whatif.clamped_warning":
+      "Ein Minimum von {a}&nbsp;°C liegt über dieser Grenze, daher zeigt der Regler {b}&nbsp;°C. Der gespeicherte Wert ändert sich nur, wenn du den Regler bewegst.",
     "whatif.clamped_draft": "Das von dir gewählte Minimum von {a}&nbsp;°C liegt über dieser Grenze, daher zeigt der Regler {b}&nbsp;°C.",
     "whatif.confirm_overwrite": "Bestätigen: Zeitplan überschreiben",
-    "whatif.confirm_hint": "Dies ersetzt deine konfigurierten Heizzeiten, Warmwasser-Zeitfenster und Temperaturen und lädt die Integration neu. Zum Bestätigen erneut drücken.",
+    "whatif.confirm_hint":
+      "Dies ersetzt deinen konfigurierten Zeitplan und deine Temperaturen dort, wo du sie geändert hast, und lädt die Integration neu. Zum Bestätigen erneut drücken.",
     "whatif.saving": "Wird gespeichert …",
+    "whatif.nothing_changed":
+      "Du hast hier nichts geändert, es gibt also nichts zu speichern.",
     "whatif.saved_result": "Gespeichert. Der Optimierer lädt neu und plant nach dem neuen Zeitplan.",
     "whatif.simulating": "Kosten werden berechnet …",
     "whatif.same_cost": "<b>Etwa gleiche Kosten</b> wie der aktuelle Plan, {basis}.",
@@ -3775,6 +3784,8 @@ const STRINGS = {
     "whatif.day_to": "asti",
     "whatif.day_end_aria": "Lämmityspäivä päättyy",
     "whatif.setback_hint": "Näiden tuntien ulkopuolella käytetään yöpudotusta.",
+    "whatif.day_empty":
+      "Tallennettu päivä päättyy tuntiin 0, joten päivälämpötila ei ole käytössä minään tuntina. Valitse 00:00, jos päivän pitää päättyä keskiyöllä.",
     "whatif.dhw_windows": "Käyttövesijaksot",
     "whatif.window_start_aria": "Jakso {n} alkaa",
     "whatif.window_end_aria": "Jakso {n} päättyy",
@@ -3817,11 +3828,15 @@ const STRINGS = {
     "whatif.dhw_min_aria": "Käyttöveden vähimmäislämpötila",
     "whatif.cap_no_setpoint": "Rajattu arvoon {t}&nbsp;°C, riittävän kauas käyttöveden asetusarvon alapuolelle, jotta varaajalle jää toimintakaista.",
     "whatif.cap_with_setpoint": "Rajattu arvoon {t}&nbsp;°C: {band}&nbsp;°C:n kaista asetusarvon {setpoint}&nbsp;°C alapuolella, jotta varaajalla on liikkumavaraa sen sijaan, että se jahtaisi tavoitettaan.",
-    "whatif.clamped_warning": "Tallennettu vähimmäisarvosi {a}&nbsp;°C on tuon rajan yläpuolella, joten liukusäädin näyttää {b}&nbsp;°C. Tallennus tallentaa pienemmän arvon.",
+    "whatif.clamped_warning":
+      "Vähimmäislämpötila {a}&nbsp;°C ylittää tämän rajan, joten säädin näyttää {b}&nbsp;°C. Tallennettu arvo muuttuu vain, jos siirrät säädintä.",
     "whatif.clamped_draft": "Valitsemasi vähimmäisarvo {a}&nbsp;°C on tuon rajan yläpuolella, joten liukusäädin näyttää {b}&nbsp;°C.",
     "whatif.confirm_overwrite": "Vahvista: korvaa aikatauluni",
-    "whatif.confirm_hint": "Tämä korvaa määrittämäsi lämmitystunnit, käyttövesijaksot ja lämpötilat ja lataa integraation uudelleen. Vahvista painamalla uudelleen.",
+    "whatif.confirm_hint":
+      "Tämä korvaa määritetyn aikataulun ja lämpötilat niiltä osin kuin muutit niitä ja lataa integraation uudelleen. Vahvista painamalla uudelleen.",
     "whatif.saving": "Tallennetaan…",
+    "whatif.nothing_changed":
+      "Et ole muuttanut täällä mitään, joten tallennettavaa ei ole.",
     "whatif.saved_result": "Tallennettu. Optimoija latautuu uudelleen ja suunnittelee uuden aikataulun mukaan.",
     "whatif.simulating": "Lasketaan, mitä se maksaisi…",
     "whatif.same_cost": "<b>Suunnilleen sama kustannus</b> kuin nykyisessä suunnitelmassa, {basis}.",
@@ -4674,6 +4689,8 @@ const STRINGS = {
     "whatif.day_to": "til",
     "whatif.day_end_aria": "Oppvarmingsdagen slutter",
     "whatif.setback_hint": "Utenfor disse tidene gjelder nattsenkingen.",
+    "whatif.day_empty":
+      "Den lagrede dagen slutter ved time 0, så ingen time får dagtemperaturen. Velg 00:00 for å avslutte dagen ved midnatt.",
     "whatif.dhw_windows": "Varmtvannsvinduer",
     "whatif.window_start_aria": "Vindu {n} start",
     "whatif.window_end_aria": "Vindu {n} slutt",
@@ -4716,11 +4733,15 @@ const STRINGS = {
     "whatif.dhw_min_aria": "Minimum varmtvannstemperatur",
     "whatif.cap_no_setpoint": "Begrenset til {t}&nbsp;°C, langt nok under settpunktet for varmtvann til at beholderen får et bånd å arbeide i.",
     "whatif.cap_with_setpoint": "Begrenset til {t}&nbsp;°C: et bånd på {band}&nbsp;°C under settpunktet på {setpoint}&nbsp;°C, slik at beholderen har rom å arbeide i i stedet for å jage målet sitt.",
-    "whatif.clamped_warning": "Det lagrede minimumet ditt på {a}&nbsp;°C ligger over denne grensen, så glidebryteren viser {b}&nbsp;°C. Ved lagring lagres den lavere verdien.",
+    "whatif.clamped_warning":
+      "Et minimum på {a}&nbsp;°C ligger over den grensen, så glidebryteren viser {b}&nbsp;°C. Den lagrede verdien endres bare hvis du flytter glidebryteren.",
     "whatif.clamped_draft": "Minimumet du valgte, {a}&nbsp;°C, ligger over denne grensen, så glidebryteren viser {b}&nbsp;°C.",
     "whatif.confirm_overwrite": "Bekreft: overskriv timeplanen min",
-    "whatif.confirm_hint": "Dette erstatter de konfigurerte oppvarmingstidene, varmtvannsvinduene og temperaturene dine, og laster integrasjonen på nytt. Trykk igjen for å bekrefte.",
+    "whatif.confirm_hint":
+      "Dette erstatter den konfigurerte tidsplanen og temperaturene der du har endret dem, og laster integrasjonen på nytt. Trykk igjen for å bekrefte.",
     "whatif.saving": "Lagrer…",
+    "whatif.nothing_changed":
+      "Du har ikke endret noe her, så det er ingenting å lagre.",
     "whatif.saved_result": "Lagret. Optimalisereren laster på nytt og vil planlegge etter den nye timeplanen.",
     "whatif.simulating": "Regner ut hva det ville kostet…",
     "whatif.same_cost": "<b>Omtrent samme kostnad</b> som gjeldende plan, {basis}.",
@@ -5573,6 +5594,8 @@ const STRINGS = {
     "whatif.day_to": "til",
     "whatif.day_end_aria": "Opvarmningsdagen slutter",
     "whatif.setback_hint": "Uden for disse timer gælder natsænkning.",
+    "whatif.day_empty":
+      "Den gemte dag slutter ved time 0, så ingen time får dagtemperaturen. Vælg 00:00 for at afslutte dagen ved midnat.",
     "whatif.dhw_windows": "Vinduer for varmt brugsvand",
     "whatif.window_start_aria": "Vindue {n} start",
     "whatif.window_end_aria": "Vindue {n} slut",
@@ -5615,11 +5638,15 @@ const STRINGS = {
     "whatif.dhw_min_aria": "Minimumstemperatur for varmt brugsvand",
     "whatif.cap_no_setpoint": "Begrænset til {t}&nbsp;°C, langt nok under setpunktet for varmt brugsvand til, at beholderen har et bånd at arbejde i.",
     "whatif.cap_with_setpoint": "Begrænset til {t}&nbsp;°C: et bånd på {band}&nbsp;°C under setpunktet på {setpoint}&nbsp;°C, så beholderen har plads at arbejde i i stedet for at jage sit mål.",
-    "whatif.clamped_warning": "Dit gemte minimum på {a}&nbsp;°C ligger over denne grænse, så skyderen viser {b}&nbsp;°C. Gemning lagrer den lavere værdi.",
+    "whatif.clamped_warning":
+      "Et minimum på {a}&nbsp;°C ligger over den grænse, så skyderen viser {b}&nbsp;°C. Den gemte værdi ændres kun, hvis du flytter skyderen.",
     "whatif.clamped_draft": "Det minimum, du valgte, {a}&nbsp;°C, ligger over denne grænse, så skyderen viser {b}&nbsp;°C.",
     "whatif.confirm_overwrite": "Bekræft: overskriv min tidsplan",
-    "whatif.confirm_hint": "Dette erstatter dine konfigurerede opvarmningstimer, vinduer for varmt brugsvand og temperaturer og genindlæser integrationen. Tryk igen for at bekræfte.",
+    "whatif.confirm_hint":
+      "Dette erstatter din konfigurerede tidsplan og dine temperaturer dér, hvor du har ændret dem, og genindlæser integrationen. Tryk igen for at bekræfte.",
     "whatif.saving": "Gemmer…",
+    "whatif.nothing_changed":
+      "Du har ikke ændret noget her, så der er intet at gemme.",
     "whatif.saved_result": "Gemt. Optimeringen genindlæses og planlægger efter den nye tidsplan.",
     "whatif.simulating": "Regner ud, hvad det ville koste…",
     "whatif.same_cost": "<b>Omtrent samme omkostning</b> som den nuværende plan, {basis}.",
@@ -7174,6 +7201,44 @@ function stop(ev) {
   if (ev && typeof ev.stopPropagation === "function") ev.stopPropagation();
 }
 
+/** A gesture the card has answered: no browser default, no outer handler. */
+function consume(ev) {
+  if (ev.preventDefault) ev.preventDefault();
+  stop(ev);
+}
+
+/** The keys that press a button: Enter and Space. */
+const isPressKey = (ev) => ev.key === "Enter" || ev.key === " ";
+
+/** Every element `sel` finds under `root` answers `type` with `handler`. */
+function listen(root, sel, type, handler) {
+  root.querySelectorAll(sel).forEach((el) => el.addEventListener(type, handler));
+}
+
+/** Every native button `sel` finds: its click stays inside the panel and runs
+ * `run(button, ev)`, whose promise the click returns. */
+function onButton(root, sel, run) {
+  root.querySelectorAll(sel).forEach((el) =>
+    el.addEventListener("click", (ev) => { stop(ev); return run(el, ev); }));
+}
+
+/** A drawn element that acts as a button: a click, Enter and Space run
+ * `run(ev, viaKeyboard)`, and none of them reaches the card. */
+function onPress(el, run) {
+  el.addEventListener("click", (ev) => { stop(ev); run(ev, false); });
+  el.addEventListener("keydown", (ev) => {
+    if (!isPressKey(ev)) return;
+    consume(ev);
+    run(ev, true);
+  });
+}
+
+/** A form field inside the panel: its click stays there, a change is an edit. */
+function onField(root, sel, onEdit) {
+  listen(root, sel, "click", stop);
+  listen(root, sel, "change", onEdit);
+}
+
 /** True when two measured widths differ enough to be worth re-rendering for.
  *
  * Sub-pixel jitter from fractional layout would otherwise re-render on every
@@ -7218,16 +7283,22 @@ function endOfDayAsMidnight(value) {
   return String(value).trim() === "24:00" ? "00:00" : value;
 }
 
+/** A day selector's lower-case form, with the spellings of "daily" and
+ * "weekend" folded; `daySelector` and `daysNamed` read the rest of it. */
+function dayWord(selector) {
+  const t = String(selector || "").trim().toLowerCase();
+  if (!t || t === "everyday" || t === "all") return "daily";
+  return t === "weekends" ? "weekend" : t;
+}
+
 /** The day selector a window carries, canonicalised the way the integration's
  * `dhw_schedule` reads it: "daily" (the default, and what a range without one
  * means), "weekdays", "weekend", or a day list such as "Tu-Fr" or "Sa,Su" --
  * kept, capitalised as the integration renders it. `null` for anything else. */
 const DAY_TOKENS = ["mo", "tu", "we", "th", "fr", "sa", "su"];
 function daySelector(token) {
-  const t = String(token || "").trim().toLowerCase();
-  if (!t || t === "daily" || t === "everyday" || t === "all") return "daily";
-  if (t === "weekdays") return "weekdays";
-  if (t === "weekend" || t === "weekends") return "weekend";
+  const t = dayWord(token);
+  if (["daily", "weekdays", "weekend"].includes(t)) return t;
   const compact = t.replace(/\s+/g, "");
   if (!/^[a-z]{2}(?:[-,][a-z]{2})*$/.test(compact)) return null;
   if (!compact.split(/[-,]/).every((d) => DAY_TOKENS.includes(d))) return null;
@@ -7291,17 +7362,51 @@ function formatWindows(windows) {
     .join(", ");
 }
 
+/** The draft's quiet rows as the two specs the integration stores. */
+function quietSpecs(draft) {
+  const spec = (keep) => formatWindows((draft.quietWindows || []).filter(keep));
+  return {
+    silent: spec((w) => w.action !== "off"),
+    off: spec((w) => w.action === "off"),
+  };
+}
+
+/** Why a draft's windows cannot be sent, in words, or "" when they can. */
+function windowProblemText(draft) {
+  const untimed = (w) => hourOf(w.start, null) === null || hourOf(w.end, null) === null;
+  const invalid = draft.dhwWindows.concat(draft.quietWindows || []).find(untimed);
+  if (invalid) {
+    return L("errors.invalid_window_time", { window: windowRange(invalid) });
+  }
+  const { silent, off } = quietSpecs(draft);
+  const clash = quietOverlapProblem(silent, off, formatWindows(draft.dhwWindows));
+  return clash ? quietOverlapText(clash) : "";
+}
+
+/** A windows spec as editor rows, a day's end shown as midnight. */
+const windowRows = (spec) =>
+  parseWindows(spec).map((w) => ({
+    days: w.days,
+    start: endOfDayAsMidnight(w.start),
+    end: endOfDayAsMidnight(w.end),
+  }));
+
+/** True when Home Assistant can take a service call. */
+const canCall = (hass) => !!hass && typeof hass.callService === "function";
+
+/** The line `key` with a failed service call's reason in it; the older lines
+ * name that place `{err}`, the advisor's `{error}`. */
+function failedCall(hass, key, err) {
+  const reason = serviceFailureText(hass, err);
+  return L(key, { err: reason, error: reason });
+}
+
 /** Quiet specs the service call should send. Empty strings are the clear:
  * `_canonical_quiet_updates({})` is `{}` (an omitted key leaves the stored
  * spec), and both specs as `""` writes those empties. Same as `dhw_windows`
  * in `overrides()`: an empty draft is the user removing the last window. */
 function quietServiceFields(draft) {
-  const silent = formatWindows(
-    (draft.quietWindows || []).filter((w) => w.action !== "off")
-  );
-  const off = formatWindows(
-    (draft.quietWindows || []).filter((w) => w.action === "off")
-  );
+  const { silent, off } = quietSpecs(draft);
   return {
     quiet_silent_windows: silent,
     quiet_off_windows: off,
@@ -7425,12 +7530,10 @@ function hhmmToHour(value) {
 
 /** Monday-first weekday indices for a `parseWindows` day selector. */
 function daysNamed(selector) {
-  const t = String(selector || "").trim().toLowerCase();
-  if (!t || t === "daily" || t === "everyday" || t === "all") {
-    return [0, 1, 2, 3, 4, 5, 6];
-  }
+  const t = dayWord(selector);
+  if (t === "daily") return [0, 1, 2, 3, 4, 5, 6];
   if (t === "weekdays") return [0, 1, 2, 3, 4];
-  if (t === "weekend" || t === "weekends") return [5, 6];
+  if (t === "weekend") return [5, 6];
   const compact = t.replace(/\s+/g, "");
   const tokens = DAY_TOKENS;
   if (!/^[a-z]{2}(?:[-,][a-z]{2})*$/.test(compact)) return [];
@@ -10724,17 +10827,14 @@ class PlanSource {
 
   bindAwayStrip(root) {
     const hass = this.hass;
-    const call =
-      hass && typeof hass.callService === "function"
-        ? hass.callService.bind(hass)
-        : null;
+    const call = canCall(hass) ? hass.callService.bind(hass) : null;
     const toggle =
       root.querySelector("[data-away-toggle]") ||
       root.querySelector(".away-strip input[type=\"checkbox\"]");
     if (toggle) {
-      toggle.addEventListener("click", (ev) => ev.stopPropagation());
+      toggle.addEventListener("click", stop);
       toggle.addEventListener("change", (ev) => {
-        ev.stopPropagation();
+        stop(ev);
         this.host._awayOptimisticActive = !!toggle.checked;
         if (call) {
           call("heatpump_optimizer", "set_away", {
@@ -10748,9 +10848,9 @@ class PlanSource {
       root.querySelector("[data-away-return]") ||
       root.querySelector(".away-strip input[type=\"datetime-local\"]");
     if (ret) {
-      ret.addEventListener("click", (ev) => ev.stopPropagation());
+      ret.addEventListener("click", stop);
       ret.addEventListener("change", (ev) => {
-        ev.stopPropagation();
+        stop(ev);
         if (call) {
           call("heatpump_optimizer", "set_away", {
             return_time: ret.value || "",
@@ -11992,8 +12092,7 @@ class ViewWindow {
     const sideways = Math.abs(ev.deltaX) > Math.abs(ev.deltaY);
     const panning = !zooming && (ev.shiftKey || sideways);
     if (!zooming && !panning) return;
-    if (ev.preventDefault) ev.preventDefault();
-    stop(ev);
+    consume(ev);
 
     if (zooming) {
       const at = timeAtClientX(ev.currentTarget, ev.clientX, geomOfChart(this.host, ev.currentTarget));
@@ -12093,16 +12192,9 @@ class ViewWindow {
       svg.addEventListener("wheel", this.onWheel, { passive: false });
       svg.addEventListener("pointerdown", this.onPanDown);
     });
-    const wire = (sel, fn) =>
-      root.querySelectorAll(sel).forEach((el) =>
-        el.addEventListener("click", (ev) => {
-          stop(ev);
-          fn();
-        })
-      );
-    wire(".vc-in", () => this.zoom(1 / VIEW_ZOOM_STEP, null));
-    wire(".vc-out", () => this.zoom(VIEW_ZOOM_STEP, null));
-    wire(".vc-reset", () => this.reset());
+    onButton(root, ".vc-in", () => this.zoom(1 / VIEW_ZOOM_STEP, null));
+    onButton(root, ".vc-out", () => this.zoom(VIEW_ZOOM_STEP, null));
+    onButton(root, ".vc-reset", () => this.reset());
   }
 }
 
@@ -13409,12 +13501,8 @@ class Legend {
 
   /** Wire every chip in `root` -- both copies, when the dialog is open. */
   attach(root) {
-    root
-      .querySelectorAll(".chip")
-      .forEach((el) => {
-        el.addEventListener("click", this.onChipClick);
-        el.addEventListener("focus", this.onChipFocus);
-      });
+    listen(root, ".chip", "click", this.onChipClick);
+    listen(root, ".chip", "focus", this.onChipFocus);
   }
 
   /** The phone's one-row legend scrolls sideways, and focus alone leaves a
@@ -13570,7 +13658,7 @@ class Legend {
   onChipClick(ev) {
     // A legend click must not also count as a click on the card, or toggling a
     // series would open the expanded view every time.
-    if (ev && typeof ev.stopPropagation === "function") ev.stopPropagation();
+    stop(ev);
     const el = ev.currentTarget;
     const key = el.getAttribute("data-key");
     if (!key) return;
@@ -14019,22 +14107,19 @@ class BoostStrip {
 
   /** Wire the strip's buttons inside `root`. A tap never opens the dialog. */
   bind(root) {
-    for (const strip of root.querySelectorAll(".boost-strip")) {
-      strip.addEventListener("click", (ev) => ev.stopPropagation());
-    }
-    for (const btn of [...root.querySelectorAll(".boost-pill"), ...root.querySelectorAll(".boost-act")]) {
-      btn.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        const start = btn.getAttribute("data-boost-start");
-        if (start) {
-          this.press(start, { duration: Number(btn.getAttribute("data-boost-minutes")) });
-        } else if (btn.getAttribute("data-boost-extend")) {
-          this.press(btn.getAttribute("data-boost-extend"), { extend: BOOST_EXTEND_MIN });
-        } else {
-          this.press(btn.getAttribute("data-boost-stop"), { active: false });
-        }
-      });
-    }
+    listen(root, ".boost-strip", "click", stop);
+    const pressed = (btn) => {
+      const start = btn.getAttribute("data-boost-start");
+      if (start) {
+        this.press(start, { duration: Number(btn.getAttribute("data-boost-minutes")) });
+      } else if (btn.getAttribute("data-boost-extend")) {
+        this.press(btn.getAttribute("data-boost-extend"), { extend: BOOST_EXTEND_MIN });
+      } else {
+        this.press(btn.getAttribute("data-boost-stop"), { active: false });
+      }
+    };
+    onButton(root, ".boost-pill", pressed);
+    onButton(root, ".boost-act", pressed);
   }
 
   /** One `set_boost` call for `channel`, scoped to this card's entry. A
@@ -14042,7 +14127,7 @@ class BoostStrip {
    * (its text shown at once), or BOOST_START_TIMEOUT_MS passes. */
   async press(channel, fields) {
     const hass = this.plan.hass;
-    if (!hass || typeof hass.callService !== "function") return;
+    if (!canCall(hass)) return;
     delete this.errors[channel];
     if (fields.duration !== undefined) this._wait(channel, fields.duration);
     this.host.renderForced();
@@ -15593,14 +15678,11 @@ function advisorPageHtml(host) {
  * lane the card already owns, rather than a second one grown here. */
 function attachAdvisorPage(host, root) {
   attachAdvisorInbox(host, root);
-  for (const row of root.querySelectorAll(".fact-row")) {
-    row.addEventListener("click", (ev) => {
-      stop(ev);
-      const key = row.dataset.key;
-      if (!key) return;
-      openSetupSlot(host, key, ev);
-    });
-  }
+  onButton(root, ".fact-row", (row, ev) => {
+    const key = row.dataset.key;
+    if (!key) return;
+    openSetupSlot(host, key, ev);
+  });
 }
 
 const ASSISTANT_CSS = `
@@ -15759,8 +15841,7 @@ function attachSetupAssistant(host, root) {
   };
   // One call at a time, every terminal path rendered: the busy state lives on
   // the host, so a render while the call runs keeps it.
-  const runAction = async (ev, cls, handler, busyText) => {
-    stop(ev);
+  const runAction = async (cls, handler, busyText) => {
     if (host._asstBusy) return;
     if (aiSel && aiSel.value) host._asstAiEntity = aiSel.value;
     host._asstAnswer = readAnswer();
@@ -15770,7 +15851,7 @@ function attachSetupAssistant(host, root) {
     try {
       await handler();
     } catch (err) {
-      host._asstStatus = L("setup.assistant_err", { err: serviceFailureText(host.hass, err) });
+      host._asstStatus = failedCall(host.hass, "setup.assistant_err", err);
       host._asstReveal = true;
     } finally {
       host._asstBusy = "";
@@ -15778,7 +15859,7 @@ function attachSetupAssistant(host, root) {
     host._render();
   };
   const wireAction = (cls, handler, busyText) => {
-    box.querySelector(`.${cls}`)?.addEventListener("click", (ev) => runAction(ev, cls, handler, busyText));
+    onButton(box, `.${cls}`, () => runAction(cls, handler, busyText));
   };
   wireAction("asst-export", async () => {
     const out = await call("export_tuning_brief", {});
@@ -15793,7 +15874,7 @@ function attachSetupAssistant(host, root) {
     await suggest({ ai_task_entity: askEntity(), stage: false }, "ai_task");
   }, () => L("setup.assistant_busy_ask", { entity: askEntity() }));
   if (host._asstResult && Array.isArray(host._asstResult.accepted) && host._asstResult.accepted.length) {
-    box.querySelector(".asst-apply")?.addEventListener("click", (ev) => runAction(ev, "asst-apply", async () => {
+    onButton(box, ".asst-apply", () => runAction("asst-apply", async () => {
       const answer = host._asstSource === "ai_task"
         ? JSON.stringify({
           format: "hpo-suggest/1",
@@ -15864,10 +15945,8 @@ function scenarioBannerHtml(status) {
 }
 
 function attachScenarioToggle(host, root) {
-  const btn = root && root.querySelector("[data-scenario-toggle]");
-  if (!btn) return;
-  btn.addEventListener("click", (ev) => {
-    stop(ev);
+  if (!root) return;
+  onButton(root, "[data-scenario-toggle]", () => {
     const next = !scenarioShown(host);
     try {
       if (typeof localStorage !== "undefined" && host.config && host.legend) {
@@ -15901,83 +15980,80 @@ function attachAdvisorInbox(host, root) {
     const out = root.querySelector(".setup-result");
     if (out) out.textContent = text;
   };
-  for (const btn of root.querySelectorAll(".fact-act")) {
-    btn.addEventListener("click", async (ev) => {
-      stop(ev);
-      const act = btn.dataset.act;
-      if (act === "assign") {
-        openSetupSlot(host, btn.dataset.key, ev);
-        return;
-      } else if (act === "apply_dhw") {
-        const to = Number(btn.dataset.target);
-        if (!Number.isFinite(to)) return;
-        try {
-          await host.hass.callService("heatpump_optimizer", "apply_schedule", {
-            dhw_setpoint: to,
-          });
-          note(L("advisor.applied_setpoint", { to }));
-        } catch (err) {
-          note(L("advisor.apply_failed", { error: serviceFailureText(host.hass, err) }));
-        }
-        return;
-      } else if (act === "try_degree") {
-        // Seed the what-if slider with the tile's target and run it.
-        const to = Number(btn.dataset.target);
-        if (Number.isFinite(to)) host.whatIf.draft().comfort = Math.min(24, Math.max(16, to));
-        host.dialog.page = "plan";
-        host.dialog.scroll = 0;
-        host._render();
-        host.whatIf.run();
-        return;
-      } else if (act === "dismiss_feedback") {
-        dismissFeedback();
-        host._render();
-        return;
-      } else if (act === "open_options") {
-        openHaLink(host, "options", null);
-        return;
-      } else if (act === "show_entities") {
-        openHaLink(host, "entities", null);
-        return;
-      } else if (act === "diagnostics") {
-        await downloadDiagnostics(host);
-        return;
-      } else if (act === "debug_start") {
-        // A finished collection is discarded by a start: the first press only
-        // says so (#2815).
-        if ((host._debug || {}).final && Number(host._debug.rows) > 0 && !host._debugArmed) {
-          host._debugArmed = true;
-          host._render();
-          return;
-        }
-        host._debugArmed = false;
-        await healthDebugRefresh(host, "start");
-        return;
-      } else if (act === "apply_valve") {
-        const to = Number(btn.dataset.target);
-        try {
-          await host.hass.callService("heatpump_optimizer", "assign_entity", {
-            key: "mixing_valve_target_entity", entity_id: "", manual_setpoint: to,
-          });
-          note(L("advisor.applied", { to }));
-        } catch (err) {
-          note(L("advisor.apply_failed", { error: serviceFailureText(host.hass, err) }));
-        }
-        return;
-      } else if (act === "adopt_refit" || act === "restore_snapshot") {
-        try {
-          await host.hass.callService("heatpump_optimizer", "restore_learned_snapshot",
-            act === "adopt_refit" ? { source: "refit" } : {});
-          note(L("advisor.restarted"));
-        } catch (err) {
-          note(L("advisor.apply_failed", { error: serviceFailureText(host.hass, err) }));
-        }
-        return;
+  onButton(root, ".fact-act", async (btn, ev) => {
+    const act = btn.dataset.act;
+    if (act === "assign") {
+      openSetupSlot(host, btn.dataset.key, ev);
+      return;
+    } else if (act === "apply_dhw") {
+      const to = Number(btn.dataset.target);
+      if (!Number.isFinite(to)) return;
+      try {
+        await host.hass.callService("heatpump_optimizer", "apply_schedule", {
+          dhw_setpoint: to,
+        });
+        note(L("advisor.applied_setpoint", { to }));
+      } catch (err) {
+        note(failedCall(host.hass, "advisor.apply_failed", err));
       }
+      return;
+    } else if (act === "try_degree") {
+      // Seed the what-if slider with the tile's target and run it.
+      const to = Number(btn.dataset.target);
+      if (Number.isFinite(to)) host.whatIf.draft().comfort = Math.min(24, Math.max(16, to));
+      host.dialog.page = "plan";
       host.dialog.scroll = 0;
       host._render();
-    });
-  }
+      host.whatIf.run();
+      return;
+    } else if (act === "dismiss_feedback") {
+      dismissFeedback();
+      host._render();
+      return;
+    } else if (act === "open_options") {
+      openHaLink(host, "options", null);
+      return;
+    } else if (act === "show_entities") {
+      openHaLink(host, "entities", null);
+      return;
+    } else if (act === "diagnostics") {
+      await downloadDiagnostics(host);
+      return;
+    } else if (act === "debug_start") {
+      // A finished collection is discarded by a start: the first press only
+      // says so (#2815).
+      if ((host._debug || {}).final && Number(host._debug.rows) > 0 && !host._debugArmed) {
+        host._debugArmed = true;
+        host._render();
+        return;
+      }
+      host._debugArmed = false;
+      await healthDebugRefresh(host, "start");
+      return;
+    } else if (act === "apply_valve") {
+      const to = Number(btn.dataset.target);
+      try {
+        await host.hass.callService("heatpump_optimizer", "assign_entity", {
+          key: "mixing_valve_target_entity", entity_id: "", manual_setpoint: to,
+        });
+        note(L("advisor.applied", { to }));
+      } catch (err) {
+        note(failedCall(host.hass, "advisor.apply_failed", err));
+      }
+      return;
+    } else if (act === "adopt_refit" || act === "restore_snapshot") {
+      try {
+        await host.hass.callService("heatpump_optimizer", "restore_learned_snapshot",
+          act === "adopt_refit" ? { source: "refit" } : {});
+        note(L("advisor.restarted"));
+      } catch (err) {
+        note(failedCall(host.hass, "advisor.apply_failed", err));
+      }
+      return;
+    }
+    host.dialog.scroll = 0;
+    host._render();
+  });
 }
 
 // ---- ExpandedDialog -------------------------------------------------------
@@ -16093,17 +16169,14 @@ class ExpandedDialog {
     // Page tabs. Switching re-renders so the hidden page is genuinely gone
     // from the DOM, and the scroll offset is reset because carrying the plan
     // page's position into a differently sized setup page lands nowhere.
-    for (const tab of dlg.querySelectorAll(".dlg-tab")) {
-      tab.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        const page = ev.currentTarget.dataset.page;
-        if (page && page !== this.page) {
-          this.page = page;
-          this.scroll = 0;
-          onPageChange();
-        }
-      });
-    }
+    onButton(dlg, ".dlg-tab", (tab) => {
+      const { page } = tab.dataset;
+      if (page && page !== this.page) {
+        this.page = page;
+        this.scroll = 0;
+        onPageChange();
+      }
+    });
 
     if (this.expanded && !dlg.open) {
       // showModal promotes the dialog to the top layer, which is what keeps it
@@ -16486,7 +16559,7 @@ class ManualPlan {
    * since the backend frees every step past the expiry itself.
    */
   apply() {
-    if (!this.host.hass || !this.host.hass.callService) return;
+    if (!canCall(this.host.hass)) return;
     const lo = this.editFloor();
     const hi = this.ceilingParts().applyEnd - APPLY_CLOCK_SKEW_MS;
     const runs = this.draft();
@@ -16539,14 +16612,14 @@ class ManualPlan {
       })
       .catch((err) => {
         this.slotResult(
-          L("errors.could_not_apply", { err: serviceFailureText(this.host.hass, err) }),
+          failedCall(this.host.hass, "errors.could_not_apply", err),
           "dearer"
         );
       });
   }
 
   clear() {
-    if (!this.host.hass || !this.host.hass.callService) return;
+    if (!canCall(this.host.hass)) return;
     this.slotResult(L("slots.clearing"));
     Promise.resolve(
       this.host.hass.callService("heatpump_optimizer", "clear_manual_plan", {})
@@ -16558,7 +16631,7 @@ class ManualPlan {
       })
       .catch((err) => {
         this.slotResult(
-          L("errors.could_not_clear", { err: serviceFailureText(this.host.hass, err) }),
+          failedCall(this.host.hass, "errors.could_not_clear", err),
           "dearer"
         );
       });
@@ -16567,30 +16640,13 @@ class ManualPlan {
   /** Wire the buttons that act on today's hand-arranged slots, and the
    * zoom-limit hint's show-the-whole-plan button that sits among them. */
   attach(root) {
-    const viewReset = root.querySelector(".wi-viewreset");
-    if (viewReset) viewReset.addEventListener("click", () => this.host.view.reset());
-    const pin = root.querySelector(".wi-pin");
-    if (pin) {
-      pin.addEventListener("click", (ev) => {
-        stop(ev);
-        this.apply();
-      });
-    }
-    const revert = root.querySelector(".wi-revert");
-    if (revert) {
-      revert.addEventListener("click", (ev) => {
-        stop(ev);
-        this.reset();
-        this.host.render();
-      });
-    }
-    const auto = root.querySelector(".wi-auto");
-    if (auto) {
-      auto.addEventListener("click", (ev) => {
-        stop(ev);
-        this.clear();
-      });
-    }
+    listen(root, ".wi-viewreset", "click", () => this.host.view.reset());
+    onButton(root, ".wi-pin", () => this.apply());
+    onButton(root, ".wi-revert", () => {
+      this.reset();
+      this.host.render();
+    });
+    onButton(root, ".wi-auto", () => this.clear());
   }
 
   slotResult(message, cls) {
@@ -17108,9 +17164,8 @@ class LaneEditor {
     // also be caught at the document (registered below, removed on close).
     const onEscape = (ev) => {
       if (ev.key !== "Escape") return;
-      stop(ev);
       // Or the same key also closes the enlarged view behind the menu.
-      if (ev.preventDefault) ev.preventDefault();
+      consume(ev);
       const origin = this.menuOrigin;
       this.closeMenu();
       // Nothing re-rendered, but a keyboard-opened menu moved focus into
@@ -17283,8 +17338,7 @@ class LaneEditor {
       window.addEventListener("pointercancel", winUp);
       // Remembered so `disconnect` can take them off again (#137).
       this.gesture = { move: winMove, up: winUp };
-      stop(ev);
-      if (ev.preventDefault) ev.preventDefault();
+      consume(ev);
     };
 
     const svgAt = (index) => {
@@ -17418,8 +17472,7 @@ class LaneEditor {
       if (!data.channel) return;
       const at = timeAtClientX(svg, ev.clientX, geomOfChart(this.host, svg));
       if (at === null) return;
-      if (ev.preventDefault) ev.preventDefault();
-      stop(ev);
+      consume(ev);
       this.openMenu(
         data.channel, at, ev.clientX, ev.clientY, svg, false, targetMembers(data)
       );
@@ -17437,13 +17490,12 @@ class LaneEditor {
       if (!data.channel) return;
       const key = ev.key;
       const wantsMenu =
-        key === "Enter" || key === " " || key === "ContextMenu";
+        isPressKey(ev) || key === "ContextMenu";
       const wantsRemove = key === "Delete" || key === "Backspace";
       if (!wantsMenu && !wantsRemove) return;
       const geom = geomOfChart(this.host, svg);
       if (!geom) return;
-      if (ev.preventDefault) ev.preventDefault();
-      stop(ev);
+      consume(ev);
 
       const channel = data.channel;
       const runs = this.host.manual.draft()[channel] || [];
@@ -17528,6 +17580,8 @@ class WhatIfPanel {
     this.host = host;
     // The values the editor is showing; null until first asked for (`draft`).
     this.values = null;
+    // What those fields held when they were filled in (`changes`).
+    this.base = null;
     // The sliders' one shared debounce timer (see `attach`).
     this.timer = null;
     // The save confirmation: armed by the first press, lapses on its own.
@@ -17592,23 +17646,23 @@ class WhatIfPanel {
    */
   html() {
     if (!this.host.config.what_if) return "";
+    this.follow();
     const draft = this.draft();
     const windows = draft.dhwWindows;
     const noDhw = this.host.plan.hotWaterAbsent();
     const setpoint = this.host.plan.attr("dhw_setpoint", null);
     const ceiling = this.dhwMinCeiling();
-    // Re-clamp on every render rather than only when the draft is seeded: the
-    // setpoint is configurable and may have moved since, and a slider whose
-    // maximum was computed against a stale setpoint is precisely the bug this
-    // item warns about. Silently reducing someone's hot water minimum deserves
-    // saying so out loud. `clamped` is a draft lowered here; `saved` is judged
-    // on its own, because `currentDhwMin` seeds the draft already clamped.
+    // An edited minimum is re-clamped on every render, as the setpoint may have
+    // moved since; `follow` re-reads an untouched one. Either is said out loud:
+    // `lowered` is the user's own minimum brought down to the slider's limit,
+    // `heldBack` the stored one, which stays stored until the slider is moved.
     const saved = this.host.plan.attr("dhw_min_temperature", null);
-    let clamped = null;
+    let lowered = null;
     if (draft.dhwMin > ceiling) {
-      clamped = draft.dhwMin;
+      lowered = draft.dhwMin;
       draft.dhwMin = ceiling;
     }
+    const heldBack = saved > ceiling && draft.dhwMin === this.base.dhwMin;
     const windowHours = this.host.plan.attr(
       "manual_plan_window_hours",
       MANUAL_PLAN_WINDOW_FALLBACK_H
@@ -17635,10 +17689,11 @@ class WhatIfPanel {
             <label class="wi-field">
               <span>${esc(L("whatif.day_to"))}</span>
               <input type="time" class="wi-day-end" step="3600"
-                value="${hhmm(draft.dayEnd)}" aria-label="${esc(
+                value="${draft.dayEnd ? hhmm(draft.dayEnd % 24) : ""}" aria-label="${esc(
                   L("whatif.day_end_aria")
                 )}">
-            </label>
+            </label>${draft.dayEnd ? "" : `
+            <div class="wi-hint wi-warn wi-day-empty">${L("whatif.day_empty")}</div>`}
             <div class="wi-hint">${L("whatif.setback_hint")}</div>
           </div>
 
@@ -17731,9 +17786,9 @@ class WhatIfPanel {
             }
           </div>
           ${
-            saved > ceiling || clamped
-              ? `<div class="wi-hint wi-warn">${L(saved > ceiling ? "whatif.clamped_warning" : "whatif.clamped_draft", {
-                  a: fmtTemp(saved > ceiling ? saved : clamped),
+            heldBack || lowered
+              ? `<div class="wi-hint wi-warn">${L(heldBack ? "whatif.clamped_warning" : "whatif.clamped_draft", {
+                  a: fmtTemp(heldBack ? saved : lowered),
                   b: fmtTemp(draft.dhwMin),
                 })}</div>`
               : ""
@@ -17750,20 +17805,69 @@ class WhatIfPanel {
    */
   draft() {
     if (!this.values) {
-      this.values = {
-        comfort: this.currentComfortTemp(),
-        dhwMin: this.currentDhwMin(),
-        dayStart: this.host.plan.attr("day_start_hour", 7),
-        dayEnd: this.host.plan.attr("day_end_hour", 22),
-        // None on an install without hot water, so the save's and the
-        // simulation's window checks judge no window the panel does not show.
-        dhwWindows: this.host.plan.hotWaterAbsent() ? [] : this.currentDhwWindows(),
-        quietWindows: this.currentQuietWindows(),
-        silentFraction: this.currentSilentFraction(),
-        woodSlots: [],
-      };
+      this.values = this.stored();
+      this.base = this.stored();
     }
     return this.values;
+  }
+
+  /** The stored settings, as the editors show them. */
+  stored() {
+    return {
+      comfort: this.currentComfortTemp(),
+      dhwMin: this.currentDhwMin(),
+      dayStart: this.host.plan.attr("day_start_hour", 7),
+      dayEnd: this.host.plan.attr("day_end_hour", 22),
+      // None on an install without hot water, so the save's and the
+      // simulation's window checks judge no window the panel does not show.
+      dhwWindows: this.host.plan.hotWaterAbsent() ? [] : this.currentDhwWindows(),
+      quietWindows: this.currentQuietWindows(),
+      silentFraction: this.currentSilentFraction(),
+      woodSlots: [],
+    };
+  }
+
+  /** Let every field the user has not changed show what is stored now. It is
+   * not sent, so a stale one would show a setting the house does not run on. */
+  follow() {
+    const draft = this.draft();
+    const now = this.stored();
+    const base = this.stored();
+    for (const key of Object.keys(now)) {
+      if (JSON.stringify(draft[key]) !== JSON.stringify(this.base[key])) continue;
+      draft[key] = now[key];
+      this.base[key] = base[key];
+    }
+  }
+
+  /** Every setting of a draft, as the services name it. */
+  fields(values) {
+    return {
+      day_start_hour: values.dayStart,
+      day_end_hour: values.dayEnd,
+      comfort_temp_day: values.comfort,
+      ...this.hotWaterFields(values),
+      ...quietServiceFields(values),
+    };
+  }
+
+  /** The settings the user has changed. Both services keep the stored value of
+   * a field that is absent, and may refuse a stored one that is sent back. */
+  changes() {
+    const now = this.fields(this.draft());
+    const was = this.fields(this.base);
+    const out = Object.fromEntries(
+      Object.entries(now).filter(([key, value]) => value !== was[key])
+    );
+    // The integration publishes the fraction beside a quiet row only, so the
+    // first silent row is sent with the fraction shown beside it.
+    if (
+      out.quiet_silent_windows &&
+      this.host.plan.attr("silent_mode_power_fraction", null) === null
+    ) {
+      out.silent_mode_power_fraction = now.silent_mode_power_fraction;
+    }
+    return out;
   }
 
   woodSectionHtml() {
@@ -17830,12 +17934,7 @@ class WhatIfPanel {
   }
 
   onRemoveWood(ev) {
-    stop(ev);
-    this.onWoodEdit(ev);
-    const index = Number(ev.currentTarget.getAttribute("data-index"));
-    const draft = this.draft();
-    if (Number.isFinite(index)) draft.woodSlots.splice(index, 1);
-    this.host.renderForced();
+    this.removeRow(ev, (e) => this.onWoodEdit(e), "woodSlots");
   }
 
   /** Current comfort target, as the optimizer itself is planning against.
@@ -17892,23 +17991,14 @@ class WhatIfPanel {
       typeof attrs.dhw_windows_spec === "string" && attrs.dhw_windows_spec.trim()
         ? attrs.dhw_windows_spec
         : attrs.dhw_windows;
-    return parseWindows(spec).map((w) => ({
-      days: w.days,
-      start: endOfDayAsMidnight(w.start),
-      end: endOfDayAsMidnight(w.end),
-    }));
+    return windowRows(spec);
   }
 
   currentQuietWindows() {
     const silent = this.host.plan.attrRaw("quiet_silent_windows_spec", "") || "";
     const off = this.host.plan.attrRaw("quiet_off_windows_spec", "") || "";
     const asRows = (spec, action) =>
-      parseWindows(spec).map((w) => ({
-        days: w.days,
-        start: endOfDayAsMidnight(w.start),
-        end: endOfDayAsMidnight(w.end),
-        action,
-      }));
+      windowRows(spec).map((w) => ({ ...w, action }));
     return asRows(silent, "silent").concat(asRows(off, "off"));
   }
 
@@ -18002,49 +18092,22 @@ class WhatIfPanel {
     // solves race on one service call, and the delta would end up reporting the
     // price of whichever drag happened to land second.
     [".wi-temp", ".wi-dhw-min"].forEach((sel) => {
-      root.querySelectorAll(sel).forEach((slider) => {
-        slider.addEventListener("input", this.onInput);
-        slider.addEventListener("click", stop);
-      });
+      listen(root, sel, "input", this.onInput);
+      listen(root, sel, "click", stop);
     });
-    root.querySelectorAll("input[type=time]").forEach((el) => {
-      el.addEventListener("click", stop);
-      el.addEventListener("change", this.onSlotEdit);
-    });
-    const add = root.querySelector(".wi-add");
-    if (add) add.addEventListener("click", this.onAddWindow);
-    const addQuiet = root.querySelector(".wi-add-quiet");
-    if (addQuiet) addQuiet.addEventListener("click", this.onAddQuietWindow);
-    root
-      .querySelectorAll(".wi-quiet-remove")
-      .forEach((el) => el.addEventListener("click", this.onRemoveQuietWindow));
-    root.querySelectorAll(".wi-quiet-days, .wi-quiet-action").forEach((el) => {
-      el.addEventListener("click", stop);
-      el.addEventListener("change", this.onSlotEdit);
-    });
-    const frac = root.querySelector(".wi-quiet-frac");
-    if (frac) {
-      frac.addEventListener("click", stop);
-      frac.addEventListener("change", this.onSlotEdit);
-    }
-    const addWood = root.querySelector(".wi-add-wood");
-    if (addWood) addWood.addEventListener("click", this.onAddWood);
-    root
-      .querySelectorAll(".wi-remove-wood")
-      .forEach((el) => el.addEventListener("click", this.onRemoveWood));
-    root.querySelectorAll(".wi-wood-start, .wi-wood-end, .wi-wood-liters").forEach((el) => {
-      el.addEventListener("click", stop);
-      el.addEventListener("change", this.onWoodEdit);
-    });
-    root
-      .querySelectorAll(".wi-remove")
-      .forEach((el) => el.addEventListener("click", this.onRemoveWindow));
-    const apply = root.querySelector(".wi-apply");
-    if (apply) apply.addEventListener("click", this.onApplySlots);
-    const save = root.querySelector(".wi-save");
-    if (save) save.addEventListener("click", this.onSaveSchedule);
-    const reset = root.querySelector(".wi-reset");
-    if (reset) reset.addEventListener("click", this.onReset);
+    onField(root, "input[type=time]", this.onSlotEdit);
+    listen(root, ".wi-add", "click", this.onAddWindow);
+    listen(root, ".wi-add-quiet", "click", this.onAddQuietWindow);
+    listen(root, ".wi-quiet-remove", "click", this.onRemoveQuietWindow);
+    onField(root, ".wi-quiet-days, .wi-quiet-action", this.onSlotEdit);
+    onField(root, ".wi-quiet-frac", this.onSlotEdit);
+    listen(root, ".wi-add-wood", "click", this.onAddWood);
+    listen(root, ".wi-remove-wood", "click", this.onRemoveWood);
+    onField(root, ".wi-wood-start, .wi-wood-end, .wi-wood-liters", this.onWoodEdit);
+    listen(root, ".wi-remove", "click", this.onRemoveWindow);
+    listen(root, ".wi-apply", "click", this.onApplySlots);
+    listen(root, ".wi-save", "click", this.onSaveSchedule);
+    listen(root, ".wi-reset", "click", this.onReset);
   }
 
   onInput(ev) {
@@ -18085,7 +18148,9 @@ class WhatIfPanel {
     const dayStart = root.querySelector(".wi-day-start");
     const dayEnd = root.querySelector(".wi-day-end");
     if (dayStart) draft.dayStart = hourOf(dayStart.value, draft.dayStart);
-    if (dayEnd) draft.dayEnd = hourOf(dayEnd.value, draft.dayEnd);
+    // 00:00 ends the day. A stored 0 is shown as an empty field, which is no time.
+    const end = dayEnd ? hourOf(dayEnd.value, null) : null;
+    if (end !== null) draft.dayEnd = end || 24;
 
     draft.dhwWindows = [...root.querySelectorAll(".wi-window")].map((row) => ({
       days: (row.querySelector(".wi-win-days") || {}).value || "daily",
@@ -18103,8 +18168,9 @@ class WhatIfPanel {
             : "silent",
       })
     );
+    // On the slider's own edit only: it rounds a stored fraction to its step.
     const fracEl = root.querySelector(".wi-quiet-frac");
-    if (fracEl) {
+    if (fracEl && ev && ev.currentTarget === fracEl) {
       const frac = Number(fracEl.value);
       if (Number.isFinite(frac)) draft.silentFraction = frac;
     }
@@ -18120,19 +18186,7 @@ class WhatIfPanel {
 
   /** A comparable summary of the draft, for spotting real edits. */
   draftSignature() {
-    const d = this.draft();
-    const windowSig = (w) => `${w.days || "daily"} ${windowRange(w)}`;
-    return JSON.stringify([
-      d.comfort,
-      d.dhwMin,
-      d.dayStart,
-      d.dayEnd,
-      d.dhwWindows.map(windowSig),
-      (d.quietWindows || []).map(
-        (w) => `${windowSig(w)} ${w.action || "silent"}`
-      ),
-      d.silentFraction,
-    ]);
+    return JSON.stringify(this.fields(this.draft()));
   }
 
   onAddWindow(ev) {
@@ -18142,13 +18196,19 @@ class WhatIfPanel {
     this.host.renderForced();
   }
 
-  onRemoveWindow(ev) {
+  /** Drop the row a remove button names from the draft's `key` list, the
+   * edits still in the fields read first by `edited`. */
+  removeRow(ev, edited, key) {
     stop(ev);
-    this.onSlotEdit(ev);
+    edited(ev);
     const index = Number(ev.currentTarget.getAttribute("data-index"));
-    const draft = this.draft();
-    if (Number.isFinite(index)) draft.dhwWindows.splice(index, 1);
+    const rows = this.draft()[key];
+    if (Number.isFinite(index)) rows.splice(index, 1);
     this.host.renderForced();
+  }
+
+  onRemoveWindow(ev) {
+    this.removeRow(ev, (e) => this.onSlotEdit(e), "dhwWindows");
   }
 
   onAddQuietWindow(ev) {
@@ -18166,12 +18226,7 @@ class WhatIfPanel {
   }
 
   onRemoveQuietWindow(ev) {
-    stop(ev);
-    this.onSlotEdit(ev);
-    const index = Number(ev.currentTarget.getAttribute("data-index"));
-    const draft = this.draft();
-    if (Number.isFinite(index)) draft.quietWindows.splice(index, 1);
-    this.host.renderForced();
+    this.removeRow(ev, (e) => this.onSlotEdit(e), "quietWindows");
   }
 
   onApplySlots(ev) {
@@ -18206,38 +18261,32 @@ class WhatIfPanel {
     const button = root && root.querySelector(".wi-save");
     if (!out || !button) return;
 
-    if (!this.host.hass || typeof this.host.hass.callService !== "function") {
+    if (!canCall(this.host.hass)) {
       out.className = "wi-result dearer";
       out.textContent = L("errors.not_connected");
       return;
     }
 
     const draft = this.draft();
-    const invalid = draft.dhwWindows.find(
-      (w) => hourOf(w.start, null) === null || hourOf(w.end, null) === null
-    ) || (draft.quietWindows || []).find(
-      (w) => hourOf(w.start, null) === null || hourOf(w.end, null) === null
-    );
-    if (invalid) {
+    const problem = windowProblemText(draft);
+    if (problem) {
       out.className = "wi-result dearer";
-      out.textContent = L("errors.invalid_window_time", {
-        window: windowRange(invalid),
-      });
+      out.textContent = problem;
       return;
     }
-    const clash = quietOverlapProblem(
-      formatWindows((draft.quietWindows || []).filter((w) => w.action !== "off")),
-      formatWindows((draft.quietWindows || []).filter((w) => w.action === "off")),
-      formatWindows(draft.dhwWindows)
-    );
-    if (clash) {
-      out.className = "wi-result dearer";
-      out.textContent = quietOverlapText(clash);
-      return;
-    }
-    if (draft.dayStart === draft.dayEnd) {
+    const changes = this.changes();
+    if (
+      ("day_start_hour" in changes || "day_end_hour" in changes) &&
+      draft.dayStart === draft.dayEnd
+    ) {
       out.className = "wi-result dearer";
       out.textContent = L("errors.day_start_equals_end");
+      return;
+    }
+    if (!Object.keys(changes).length) {
+      this.cancelPendingSave();
+      out.className = "wi-result";
+      out.textContent = L("whatif.nothing_changed");
       return;
     }
 
@@ -18260,12 +18309,8 @@ class WhatIfPanel {
     button.disabled = true;
     try {
       await this.host.hass.callService("heatpump_optimizer", "apply_schedule", {
-        day_start_hour: draft.dayStart,
-        day_end_hour: draft.dayEnd,
-        ...this.hotWaterFields(draft),
-        ...quietServiceFields(draft),
-        comfort_temp_day: draft.comfort,
-        target_temperature: draft.comfort,
+        ...changes,
+        ...("comfort_temp_day" in changes && { target_temperature: changes.comfort_temp_day }),
       });
       out.className = "wi-result cheaper";
       out.textContent = L("whatif.saved_result");
@@ -18274,9 +18319,7 @@ class WhatIfPanel {
       this.values = null;
     } catch (err) {
       out.className = "wi-result dearer";
-      out.textContent = L("errors.could_not_save", {
-        err: serviceFailureText(this.host.hass, err),
-      });
+      out.textContent = failedCall(this.host.hass, "errors.could_not_save", err);
     } finally {
       button.disabled = false;
     }
@@ -18314,16 +18357,9 @@ class WhatIfPanel {
 
   /** Everything the draft changes, as service call arguments. */
   overrides() {
-    const draft = this.draft();
-    const out = {
-      target_temp: draft.comfort,
-      comfort_temp_day: draft.comfort,
-      day_start_hour: draft.dayStart,
-      day_end_hour: draft.dayEnd,
-      ...this.hotWaterFields(draft),
-      ...quietServiceFields(draft),
-    };
-    const slots = (draft.woodSlots || []).filter(
+    const out = this.changes();
+    if ("comfort_temp_day" in out) out.target_temp = out.comfort_temp_day;
+    const slots = (this.draft().woodSlots || []).filter(
       (s) => s.liters > 0 && s.start && s.end
     );
     if (slots.length) {
@@ -18338,30 +18374,14 @@ class WhatIfPanel {
 
   async run() {
     const out = this.host.shadowRoot && this.host.shadowRoot.querySelector(".wi-result");
-    if (!out || !this.host.hass || typeof this.host.hass.callService !== "function") {
+    if (!out || !canCall(this.host.hass)) {
       return;
     }
     const draft = this.draft();
-    const invalid = draft.dhwWindows.find(
-      (w) => hourOf(w.start, null) === null || hourOf(w.end, null) === null
-    ) || (draft.quietWindows || []).find(
-      (w) => hourOf(w.start, null) === null || hourOf(w.end, null) === null
-    );
-    if (invalid) {
+    const problem = windowProblemText(draft);
+    if (problem) {
       out.className = "wi-result dearer";
-      out.textContent = L("errors.invalid_window_time", {
-        window: windowRange(invalid),
-      });
-      return;
-    }
-    const clash = quietOverlapProblem(
-      formatWindows((draft.quietWindows || []).filter((w) => w.action !== "off")),
-      formatWindows((draft.quietWindows || []).filter((w) => w.action === "off")),
-      formatWindows(draft.dhwWindows)
-    );
-    if (clash) {
-      out.className = "wi-result dearer";
-      out.textContent = quietOverlapText(clash);
+      out.textContent = problem;
       return;
     }
 
@@ -18390,9 +18410,7 @@ class WhatIfPanel {
       out.innerHTML = this.summary(first);
     } catch (err) {
       out.className = "wi-result dearer";
-      out.textContent = L("errors.could_not_simulate", {
-        err: serviceFailureText(this.host.hass, err),
-      });
+      out.textContent = failedCall(this.host.hass, "errors.could_not_simulate", err);
     }
   }
 
@@ -20690,12 +20708,9 @@ function fitProcessHint(root) {
 
 /** Wire the switch: a click picks the mode and re-renders. */
 function attachProcessSwitch(host, dlg) {
-  dlg.querySelectorAll("[data-setup-view]").forEach((btn) => {
-    btn.addEventListener("click", (ev) => {
-      ev.stopPropagation();
-      host.setupView = btn.dataset.setupView;
-      host._render();
-    });
+  onButton(dlg, "[data-setup-view]", (btn) => {
+    host.setupView = btn.dataset.setupView;
+    host._render();
   });
 }
 
@@ -21240,13 +21255,13 @@ class SetupPage {
   /** The tab's one write: `apply_topology` with `data`, the outcome on the status line. */
   async applyTopology(data, labelKey, onSaved = () => {}) {
     const hass = this.host.hass;
-    if (!hass || typeof hass.callService !== "function") return;
+    if (!canCall(hass)) return;
     try {
       await hass.callService("heatpump_optimizer", "apply_topology", data);
       onSaved();
       this.note = L("setup.saved_reloading", { label: L(labelKey) });
     } catch (err) {
-      this.note = L("errors.could_not_save_layout", { err: serviceFailureText(hass, err) });
+      this.note = failedCall(hass, "errors.could_not_save_layout", err);
     }
     this.host.render();
     const note = this.host.shadowRoot && this.host.shadowRoot.querySelector(".setup-result");
@@ -21274,32 +21289,25 @@ class SetupPage {
       if (t && t.classList && t.classList.contains("setup-hit")) return;
       this.blurRow();
     });
-    root.querySelectorAll("[data-tank]").forEach((btn) => {
-      btn.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        const topo = setupTopology(this.host.plan) || {};
-        const { tank } = btn.dataset;
-        const on = tank === "dhw" ? !!topo.dhw : !!(topo.wood && topo.wood.present);
-        this.persistTank(tank, !on);
-      });
+    onButton(root, "[data-tank]", (btn) => {
+      const topo = setupTopology(this.host.plan) || {};
+      const { tank } = btn.dataset;
+      const on = tank === "dhw" ? !!topo.dhw : !!(topo.wood && topo.wood.present);
+      this.persistTank(tank, !on);
     });
     // The Process view's plumbing answers: a click is an unsaved edit, Save writes them.
-    for (const answer of root.querySelectorAll("[data-plumbing]")) {
-      answer.addEventListener("click", (ev) => {
-        stop(ev);
-        this.plumbingDraft = { ...this.plumbingDraft, [answer.dataset.plumbing]: answer.dataset.value };
-        this.host.render();
-      });
-    }
-    for (const save of root.querySelectorAll(".plumbing-save")) save.addEventListener("click", (ev) => { stop(ev); return this.persistPlumbing(); });
+    onButton(root, "[data-plumbing]", (answer) => {
+      this.plumbingDraft = { ...this.plumbingDraft, [answer.dataset.plumbing]: answer.dataset.value };
+      this.host.render();
+    });
+    onButton(root, ".plumbing-save", () => this.persistPlumbing());
     // The diagram's own controls first: the folded unset-inputs block, whose
     // line opens that box's unset rows in place, and its Configure chip,
     // which is the ONE route out of the card to the options flow that owns
     // them (`openHaLink`, R10-DEEPLINK's builder), so the copy that points
     // at a step has to name it -- the chip's aria-label does.
     for (const fold of root.querySelectorAll(".setup-fold-hit")) {
-      const toggle = (ev) => {
-        stop(ev);
+      onPress(fold, (ev) => {
         const keys = String((ev.currentTarget.dataset || {}).fold || "")
           .split(",").filter(Boolean);
         // What the label offers: it reads "Hide" with any row open.
@@ -21309,45 +21317,22 @@ class SetupPage {
           else this.unsetOpen.delete(k);
         }
         this.host.render();
-      };
-      fold.addEventListener("click", toggle);
-      fold.addEventListener("keydown", (ev) => {
-        if (ev.key !== "Enter" && ev.key !== " ") return;
-        if (ev.preventDefault) ev.preventDefault();
-        toggle(ev);
       });
     }
     for (const btn of root.querySelectorAll(".setup-chip-hit[data-configure]")) {
-      const follow = (ev) => {
-        stop(ev);
-        openHaLink(this.host, "options", null);
-      };
-      btn.addEventListener("click", follow);
-      btn.addEventListener("keydown", (ev) => {
-        if (ev.key !== "Enter" && ev.key !== " ") return;
-        if (ev.preventDefault) ev.preventDefault();
-        follow(ev);
-      });
+      onPress(btn, () => openHaLink(this.host, "options", null));
     }
     for (const hit of root.querySelectorAll(".setup-hit")) {
-      hit.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        openPicker(ev.currentTarget.dataset.key, false);
-      });
       // The hits are focusable buttons (role="button"), so Enter and Space
       // must do what a click does.
-      hit.addEventListener("keydown", (ev) => {
-        if (ev.key !== "Enter" && ev.key !== " ") return;
-        if (ev.preventDefault) ev.preventDefault();
-        stop(ev);
-        openPicker(ev.currentTarget.dataset.key, true);
-      });
+      onPress(hit, (ev, viaKeyboard) =>
+        openPicker(ev.currentTarget.dataset.key, viaKeyboard));
     }
     const picker = root.querySelector(".setup-picker");
     if (!picker) return;
     // Every control stops propagation: the dialog closes on a click that
     // lands on its backdrop, and a click inside the picker is not that.
-    picker.addEventListener("click", (ev) => ev.stopPropagation());
+    picker.addEventListener("click", stop);
     // Escape backs out of the picker without assigning, from any of its
     // controls — the keyboard twin of the Cancel button. Closing re-renders,
     // which destroys whichever picker control held focus, so focus is
@@ -21356,8 +21341,7 @@ class SetupPage {
     // preventDefault, or the same key also closes the enlarged view.
     const onEscape = (ev) => {
       if (ev.key !== "Escape" || !this.pickerKey) return;
-      stop(ev);
-      if (ev.preventDefault) ev.preventDefault();
+      consume(ev);
       const key = this.pickerKey;
       this.closePicker();
       this.host.render();
@@ -21400,27 +21384,22 @@ class SetupPage {
         if (this.pendingClear) this.disarmClear(picker);
       });
     }
-    const cancel = picker.querySelector(".sp-cancel");
-    if (cancel) {
-      cancel.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        const key = this.pickerKey;
-        const viaKeyboard = this.pickerViaKeyboard;
-        this.closePicker();
-        this.host.render();
-        // A keyboard user must land back on the row they came from, or they
-        // are dropped at the top of the dialog. A mouse user must NOT: the
-        // row would light up with a focus ring around a field they have
-        // just backed out of, and clicking elsewhere does not always take
-        // it off an SVG element again.
-        if (viaKeyboard) this.restoreFocus(key);
-        else this.blurRow();
-      });
-    }
+    onButton(picker, ".sp-cancel", () => {
+      const key = this.pickerKey;
+      const viaKeyboard = this.pickerViaKeyboard;
+      this.closePicker();
+      this.host.render();
+      // A keyboard user must land back on the row they came from, or they
+      // are dropped at the top of the dialog. A mouse user must NOT: the
+      // row would light up with a focus ring around a field they have
+      // just backed out of, and clicking elsewhere does not always take
+      // it off an SVG element again.
+      if (viaKeyboard) this.restoreFocus(key);
+      else this.blurRow();
+    });
     const save = picker.querySelector(".sp-save");
     if (save) {
-      const assign = async (ev) => {
-        ev.stopPropagation();
+      const assign = async () => {
         const select = picker.querySelector(".sp-select");
         const key = this.pickerKey;
         const slot = this.openSlot();
@@ -21494,9 +21473,7 @@ class SetupPage {
               ? L("setup.setpoint_reloading", { n: payload.manual_setpoint })
               : L("setup.cleared_reloading");
         } catch (err) {
-          this.note = L("errors.could_not_assign", {
-            err: serviceFailureText(this.host.hass, err),
-          });
+          this.note = failedCall(this.host.hass, "errors.could_not_assign", err);
           // The picker stays open, and the render below rebuilds it.
           this.pickerFocus = true;
         }
@@ -21507,14 +21484,12 @@ class SetupPage {
         // failure keeps the picker open and focuses its list.
         if (this.pickerKey === null) this.restoreFocus(key);
       };
-      save.addEventListener("click", assign);
+      onButton(picker, ".sp-save", assign);
       // Enter on the select assigns the chosen entity — the picker's one
       // "submit" action, without a Tab trip to the button.
       if (select) {
         select.addEventListener("keydown", (ev) => {
-          if (ev.key !== "Enter") return;
-          if (ev.preventDefault) ev.preventDefault();
-          assign(ev);
+          if (ev.key === "Enter") { consume(ev); assign(); }
         });
       }
     }
@@ -21845,7 +21820,7 @@ class LayoutEditor {
     const match = active && ed.match ? ed.match : null;
     return `
       <div class="layout-bar">
-        <button type="button" class="layout-edit-toggle${active ? " on" : ""}"
+        <button type="button" class="layout-edit-toggle${active ? " on" : ""}" data-layout-edit="1"
           aria-pressed="${active}">${
             active ? esc(L("setup.done_editing")) : esc(L("setup.edit_layout"))
           }</button>
@@ -21891,37 +21866,14 @@ class LayoutEditor {
    * listeners live on the wrapper, which survives.
    */
   attach(root) {
-    const toggle = root.querySelector(".layout-edit-toggle");
-    if (toggle) {
-      toggle.addEventListener("click", (ev) => {
-        stop(ev);
-        this.toggle();
-      });
-    }
-    const save = root.querySelector(".layout-save");
-    if (save) {
-      // Returns the promise so a caller (and the tests) can await the call.
-      save.addEventListener("click", (ev) => {
-        stop(ev);
-        return this.save();
-      });
-    }
-    const undo = root.querySelector(".layout-undo");
-    if (undo) {
-      // A plain <button>, so the browser already turns Enter and Space into
-      // this same click; nothing keyboard-specific is needed here.
-      undo.addEventListener("click", (ev) => {
-        stop(ev);
-        this.undo();
-      });
-    }
-    const tidy = root.querySelector(".layout-tidy");
-    if (tidy) {
-      tidy.addEventListener("click", (ev) => {
-        stop(ev);
-        this.tidy();
-      });
-    }
+    // Its own mark: a lit tank or plumbing button wears the same class.
+    onButton(root, "[data-layout-edit]", () => this.toggle());
+    // Returns the promise so a caller (and the tests) can await the call.
+    onButton(root, ".layout-save", () => this.save());
+    // A plain <button>, so the browser already turns Enter and Space into
+    // this same click; nothing keyboard-specific is needed here.
+    onButton(root, ".layout-undo", () => this.undo());
+    onButton(root, ".layout-tidy", () => this.tidy());
     const canvas = root.querySelector(".setup-canvas");
     if (!canvas) return;
     canvas.addEventListener("pointerdown", this.onDown);
@@ -22199,8 +22151,7 @@ class LayoutEditor {
         dy: pt.y - box.y,
       };
     }
-    stop(ev);
-    if (ev.preventDefault) ev.preventDefault();
+    consume(ev);
   }
 
   onMove(ev) {
@@ -22278,12 +22229,11 @@ class LayoutEditor {
     const target = ev.target;
     const data = (target && target.dataset) || {};
     if (data.edge) {
-      if (ev.key !== "Enter" && ev.key !== " " &&
+      if (!isPressKey(ev) &&
           ev.key !== "Delete" && ev.key !== "Backspace") {
         return;
       }
-      if (ev.preventDefault) ev.preventDefault();
-      stop(ev);
+      consume(ev);
       this.removeEdge(data.edge);
       return;
     }
@@ -22294,15 +22244,13 @@ class LayoutEditor {
     const place = data.place;
     if (ev.key === "Escape") {
       if (!ed.kbConnectFrom) return;
-      if (ev.preventDefault) ev.preventDefault();
-      stop(ev);
+      consume(ev);
       ed.kbConnectFrom = null;
       this.refresh();
       return;
     }
-    if (ev.key === "Enter" || ev.key === " ") {
-      if (ev.preventDefault) ev.preventDefault();
-      stop(ev);
+    if (isPressKey(ev)) {
+      consume(ev);
       const pending = ed.kbConnectFrom;
       if (!pending) {
         ed.kbConnectFrom = place;
@@ -22326,8 +22274,7 @@ class LayoutEditor {
     if (!dx && !dy) return;
     const box = (this.boxes || []).find((b) => b.place === place);
     if (!box) return;
-    if (ev.preventDefault) ev.preventDefault();
-    stop(ev);
+    consume(ev);
     // Cosmetic only, same as a drag's onMove: an arrow key never changes
     // which edges are drawn, so it can't change which layout the drawing
     // matches (`evaluate()` reads edges, not positions).
@@ -22416,7 +22363,7 @@ class LayoutEditor {
   async save() {
     const ed = this.edit;
     if (!this.saveable()) return;
-    if (!this.host.hass || typeof this.host.hass.callService !== "function") return;
+    if (!canCall(this.host.hass)) return;
     const note = this.host.shadowRoot.querySelector(".setup-result");
     const label = ed.match.label;
     try {
@@ -22430,9 +22377,7 @@ class LayoutEditor {
       this.host.setup.note = L("setup.saved_reloading", { label });
       this.edit = null;
     } catch (err) {
-      this.host.setup.note = L("errors.could_not_save_layout", {
-        err: serviceFailureText(this.host.hass, err),
-      });
+      this.host.setup.note = failedCall(this.host.hass, "errors.could_not_save_layout", err);
     }
     this.host.render();
     if (note) note.textContent = this.host.setup.note || "";
@@ -23107,15 +23052,7 @@ class HeatpumpOptimizerCard extends PlanCard {
       scoreStat.setAttribute(
         "aria-label", `${L("headline.score")} — ${L("headline.score_click_hint")}`
       );
-      scoreStat.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        this._scoreOpen = !this._scoreOpen;
-        this._render();
-      });
-      scoreStat.addEventListener("keydown", (ev) => {
-        if (ev.key !== "Enter" && ev.key !== " ") return;
-        ev.preventDefault();
-        ev.stopPropagation();
+      onPress(scoreStat, () => {
         this._scoreOpen = !this._scoreOpen;
         this._render();
       });
@@ -23127,7 +23064,7 @@ class HeatpumpOptimizerCard extends PlanCard {
     const heads = [...this.shadowRoot.querySelectorAll("[data-fold]")];
     heads.forEach((foldHead, i) => {
       foldHead.addEventListener("click", (ev) => {
-        ev.stopPropagation();
+        stop(ev);
         const key = foldHead.getAttribute("data-fold");
         this._folds = { ...this._folds, [key]: !this._folds[key] };
         this._render();
@@ -23478,7 +23415,7 @@ class HeatpumpOptimizerCard extends PlanCard {
   }
 
   _onExpandClick(ev) {
-    if (ev && typeof ev.stopPropagation === "function") ev.stopPropagation();
+    stop(ev);
     this.dialog.open();
   }
 

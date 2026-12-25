@@ -554,6 +554,7 @@ SCENARIOS: dict[str, dict] = {
         dhw=False,
         config_overrides={
             "mixing_valve_mode": "smart_write",
+            "mixing_valve_write_entity": "number.valve_write",
             "buffer_tank_volume": 750.0,
             "buffer_max_temperature": 70.0,
         },
@@ -587,6 +588,7 @@ SCENARIOS: dict[str, dict] = {
         dhw=False,
         config_overrides={
             "mixing_valve_mode": "smart_write",
+            "mixing_valve_write_entity": "number.valve_write",
             "buffer_tank_volume": 750.0,
             "buffer_max_temperature": 70.0,
             "wood_tank_top_entity": "sensor.wood_top",
@@ -1270,6 +1272,8 @@ def capture_config_flow() -> dict:
     initial_pages = {}
     for step in (
         "user",
+        "price_tibber",
+        "price_sensor",
         "user_sensors",
         "finish_setup",
         # The quick-setup path off the finish menu: five house questions plus
@@ -1289,6 +1293,9 @@ def capture_config_flow() -> dict:
         "weather_sensitivity",
         "setup_overview",
     ):
+        # env_drift.py runs this on the reference tree too, which may lack a page.
+        if not hasattr(initial, f"async_step_{step}"):
+            continue
         result = asyncio.run(getattr(initial, f"async_step_{step}")())
         if result.get("type") == "menu":
             initial_pages[step] = {

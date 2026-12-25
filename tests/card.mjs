@@ -1148,10 +1148,9 @@ check("the simulator calls the right service",
   called && called.domain === "heatpump_optimizer" && called.service === "simulate_plan");
 check("the simulator sends the dragged temperature",
   called && called.data.target_temp === 19.5);
-check("the simulator sends the heating hours",
-  called && called.data.day_start_hour === 7 && called.data.day_end_hour === 22);
-check("the simulator sends the hot water windows",
-  called && called.data.dhw_windows === "06:00-08:30, 17:00-22:00");
+check("the simulator leaves out the settings the user has not changed",
+  called && JSON.stringify(called.data) === JSON.stringify({ comfort_temp_day: 19.5, target_temp: 19.5 }),
+  called && JSON.stringify(called.data));
 
 const resultText = whatIf.shadowRoot.querySelector(".wi-result").textContent;
 check("a cheaper answer is reported as a monthly saving",
@@ -1244,10 +1243,10 @@ check("#2257: a schedule estimate's money is the range between its two pricings 
     /The minimum you chose, 48&nbsp;°C/.test(lowered) && /45&nbsp;°C/.test(lowered) && !/saved/.test(lowered), lowered);
   const saved = note(50, 47);
   check("what-if clamp: a saved minimum above the ceiling is said, not lowered silently",
-    /Your saved minimum of 50&nbsp;°C/.test(saved) && /47&nbsp;°C/.test(saved), saved);
+    /A minimum of 50&nbsp;°C/.test(saved) && /47&nbsp;°C/.test(saved), saved);
   const both = note(50, 47, 48);
   check("what-if clamp: a saved minimum above the ceiling is the one quoted, whatever was dragged",
-    /Your saved minimum of 50&nbsp;°C/.test(both), both);
+    /A minimum of 50&nbsp;°C/.test(both), both);
   check("what-if clamp: a minimum at or under the ceiling has no note",
     note(42, 45) === "" && note(45, 45) === "" && note(null, 45) === "");
 }
@@ -1385,6 +1384,10 @@ saver._hass = mkHass(saver._hass.states, () => ({}));
 called = null;
 
 const saveRoot = saver.shadowRoot;
+saveRoot.querySelector(".wi-day-start").value = "06:00";
+saveRoot.querySelector(".wi-day-end").value = "21:00";
+saveRoot.querySelector(".wi-win-start").value = "05:00";
+Object.assign(saver.whatIf.draft(), { comfort: 20, dhwMin: 43 });
 check("the expanded card offers a save button",
   !!saveRoot.querySelector(".wi-save"));
 {
@@ -1417,7 +1420,7 @@ check("the first press says what saving will do",
 await saver.whatIf.onSaveSchedule({ stopPropagation: () => {} });
 check("the second press calls apply_schedule",
   called && called.domain === "heatpump_optimizer" && called.service === "apply_schedule");
-check("it sends the whole schedule, not a fragment",
+check("it sends every setting that was changed",
   called && ["day_start_hour", "day_end_hour", "dhw_windows", "comfort_temp_day",
              "target_temperature", "dhw_min_temperature"]
     .every((k) => called.data[k] !== undefined)
@@ -1431,6 +1434,7 @@ const armed = build(slotStates, { what_if: true });
 armed.dialog.open();
 armed._hass = mkHass(armed._hass.states, () => ({}));
 called = null;
+armed.shadowRoot.querySelector(".wi-day-end").value = "21:00";
 await armed.whatIf.onSaveSchedule({ stopPropagation: () => {} });
 check("the confirmation is armed", armed.whatIf.pendingSave === true);
 armed.shadowRoot.querySelector(".wi-day-start").value = "04:00";
@@ -1458,9 +1462,165 @@ await bad.whatIf.onSaveSchedule({ stopPropagation: () => {} });
 check("an empty comfort period is refused before it is saved",
   called === null && /no comfort period/i.test(bad.shadowRoot.querySelector(".wi-result").textContent));
 
+// 00:00 as the end of the comfort day is the end of the day, hour 24 on the
+// options page; the service refuses an end of 0 as that page does (D7-s3-03).
+const late = build(slotStates, { what_if: true });
+late.dialog.open();
+late._hass = mkHass(late._hass.states, () => ({}));
+called = null;
+late.shadowRoot.querySelector(".wi-day-end").value = "00:00";
+await late.whatIf.onSaveSchedule({ stopPropagation: () => {} });
+await late.whatIf.onSaveSchedule({ stopPropagation: () => {} });
+check("a day that ends at 00:00 is saved as hour 24",
+  called && called.service === "apply_schedule" && called.data.day_end_hour === 24);
+const whole = structuredClone(slotStates);
+Object.values(whole).forEach((s) => { if (s.attributes && "day_end_hour" in s.attributes) s.attributes.day_end_hour = 24; });
+const midnight = build(whole, { what_if: true });
+midnight.dialog.open();
+check("and a stored hour 24 is shown as 00:00, not 23:00",
+  /class="wi-day-end"[^>]*value="00:00"/.test(midnight.shadowRoot.innerHTML));
+
+// D7-s3-03: the services refuse numbers that older versions stored, so a stored
+// setting the user has not changed stays out of the call. Each row's calls are
+// judged by the services' own schemas, and the save's outcome is what the entry
+// then stores. The first row is the control: an ordinary entry.
+{
+  const pressSave = async (c) => {
+    await c.whatIf.onSaveSchedule({ stopPropagation() {} });
+    await c.whatIf.onSaveSchedule({ stopPropagation() {} });
+  };
+  const panel = (space, dhw = {}) => {
+    const st = structuredClone(slotStates);
+    Object.assign(st[DEFAULT_SPACE].attributes, space);
+    Object.assign(st[DEFAULT_DHW].attributes, dhw);
+    const c = build(st, { what_if: true });
+    c.dialog.open();
+    const calls = [];
+    c._hass = mkHass(st, () => ({}));
+    c._hass.callService = async (_domain, service, data) => {
+      calls.push({ service, data });
+      return { response: { results: { abc: simResult } } };
+    };
+    return { c, calls };
+  };
+  const changeStart = (c) => { c.shadowRoot.querySelector(".wi-day-start").value = "05:00"; };
+  const changeEnd = (c) => { c.shadowRoot.querySelector(".wi-day-end").value = "20:00"; };
+  const slideComfort = (c) => {
+    c.whatIf.onInput({ stopPropagation() {}, target: { value: "18.5" } });
+    clearTimeout(c.whatIf.timer);
+  };
+  const quietRow = { quiet_silent_windows_spec: "01:00-02:00" };
+  const rows = [
+    ["an ordinary entry", { comfort_temp_day: 21 }],
+    ["a silent fraction of 0.4 beside an off row",
+      { silent_mode_power_fraction: 0.4, quiet_off_windows_spec: "01:00-02:00" }],
+    ["a silent fraction of 0.4 beside a silent row", { silent_mode_power_fraction: 0.4, ...quietRow }],
+    ["a day comfort of 14 °C", { comfort_temp_day: 14 }],
+    ["a day end of 0", { day_end_hour: 0 }],
+    ["a day start and end of 0", { day_start_hour: 0, day_end_hour: 0 }],
+  ];
+  const edits = [
+    ["day_start_hour", 5, changeStart], ["day_end_hour", 20, changeEnd], ["comfort_temp_day", 18.5, slideComfort],
+  ];
+  const all = [];
+  for (const [name, space] of rows) {
+    const stored = { day_start_hour: 7, day_end_hour: 22, ...space };
+    for (const [key, value, edit] of edits) {
+      const { c, calls } = panel(space);
+      edit(c);
+      await c.whatIf.onApplySlots({ stopPropagation() {} });
+      await pressSave(c);
+      for (const call of calls) all.push({ name, stored, key, value, ...call });
+    }
+    const { c, calls } = panel(space);
+    await c.whatIf.onApplySlots({ stopPropagation() {} });
+    await pressSave(c);
+    check(`${name}: with nothing changed the what-if sends no setting and the save calls no service`,
+      calls.length === 1 && calls[0].service === "simulate_plan" && Object.keys(calls[0].data).length === 0
+      && c.shadowRoot.querySelector(".wi-result").textContent === vm.runInContext('L("whatif.nothing_changed")', ctx),
+      JSON.stringify(calls));
+  }
+  const judged = JSON.parse(execFileSync("python3", ["-c",
+    "import json,sys;sys.path[:0]=['tests/hastub','custom_components'];from heatpump_optimizer import services as s\n"
+    + "S={'simulate_plan':s.SERVICE_SCHEMA_SIMULATE_PLAN,'apply_schedule':s.SERVICE_SCHEMA_APPLY_SCHEDULE}\n"
+    + "def judge(c):\n"
+    + "    try: return {'taken':S[c['service']](c['data'])}\n"
+    + "    except s.vol.Invalid as err: return {'refused':str(err)}\n"
+    + "print(json.dumps([judge(c) for c in json.load(sys.stdin)]))"],
+  { cwd: path.join(testsDir, ".."), encoding: "utf8", input: JSON.stringify([
+    ...all, { service: "simulate_plan", data: { day_end_hour: 0 } },
+    { service: "apply_schedule", data: { comfort_temp_day: 14 } },
+    { service: "apply_schedule", data: { silent_mode_power_fraction: 0.4 } }]) }));
+  check("null control: the services refuse each of the three stored values when it is sent",
+    judged.slice(all.length).length === 3 && judged.slice(all.length).every((j) => j.refused),
+    JSON.stringify(judged.slice(all.length)));
+  for (const [name, space] of rows) {
+    const of = (service) => all.map((c, i) => ({ ...c, ...judged[i] })).filter((c) => c.name === name && c.service === service);
+    const sims = of("simulate_plan");
+    check(`${name}: the what-if of any one change is taken and prices only that change`,
+      sims.length === edits.length && sims.every((c) => c.taken && c.taken[c.key] === c.value
+        && Object.keys(c.taken).every((k) => k === c.key || (k === "target_temp" && c.key === "comfort_temp_day"))),
+      JSON.stringify(sims.map((c) => c.refused || c.taken)));
+    const saves = of("apply_schedule");
+    check(`${name}: the save of any one change is taken and leaves every other stored value as it was`,
+      saves.length === edits.length && saves.every((c) => {
+        const after = { ...c.stored, ...c.taken };
+        return c.taken && after[c.key] === c.value
+          && Object.keys(c.stored).every((k) => k === c.key || after[k] === c.stored[k]);
+      }),
+      JSON.stringify(saves.map((c) => c.refused || c.taken)));
+  }
+
+  // What the panel shows for a stored end of 0, and what picking 00:00 there does.
+  const zero = panel({ day_end_hour: 0 });
+  check("a stored day end of 0 is shown as an empty day period, not as 00:00",
+    /class="wi-day-end"[^>]*value=""/.test(zero.c.shadowRoot.innerHTML) && /wi-day-empty/.test(zero.c.shadowRoot.innerHTML)
+    && !/wi-day-empty/.test(midnight.shadowRoot.innerHTML));
+  zero.c.shadowRoot.querySelector(".wi-day-end").value = "00:00";
+  await pressSave(zero.c);
+  check("picking 00:00 over a stored day end of 0 saves hour 24",
+    zero.calls.length === 1 && zero.calls[0].data.day_end_hour === 24, JSON.stringify(zero.calls));
+
+  // The slider rounds a stored fraction to its own step: only its own edit counts.
+  const between = panel({ silent_mode_power_fraction: 0.62, ...quietRow });
+  const slider = between.c.shadowRoot.querySelector(".wi-quiet-frac");
+  slider.value = "0.6";
+  changeStart(between.c);
+  between.c.whatIf.onSlotEdit({ stopPropagation() {} });
+  check("a stored fraction between two slider steps is not sent with another change",
+    JSON.stringify(between.c.whatIf.overrides()) === '{"day_start_hour":5}', JSON.stringify(between.c.whatIf.overrides()));
+  between.c.whatIf.onSlotEdit({ stopPropagation() {}, currentTarget: slider });
+  check("and is sent when the slider itself is moved",
+    between.c.whatIf.overrides().silent_mode_power_fraction === 0.6);
+
+  // No quiet row, no published fraction: the first silent row takes the one on show.
+  const first = panel({});
+  first.c.whatIf.onAddQuietWindow({ stopPropagation() {} });
+  check("the first silent row is sent with the fraction shown beside it",
+    JSON.stringify(first.c.whatIf.overrides())
+      === '{"quiet_silent_windows":"22:00-06:00","silent_mode_power_fraction":1}', JSON.stringify(first.c.whatIf.overrides()));
+
+  // A refresh moves what the user has not touched and keeps what they have.
+  const live = panel({});
+  live.c.whatIf.draft().comfort = 19;
+  live.c._hass.states[DEFAULT_SPACE].attributes.day_end_hour = 20;
+  live.c.whatIf.html();
+  check("an unchanged field follows the stored value, a changed one is kept",
+    live.c.whatIf.draft().dayEnd === 20 && live.c.whatIf.draft().comfort === 19
+    && JSON.stringify(live.c.whatIf.overrides()) === '{"comfort_temp_day":19,"target_temp":19}',
+    JSON.stringify(live.c.whatIf.overrides()));
+
+  // A stored minimum over the ceiling is shown lowered, with a note, and not sent.
+  const high = panel({ dhw_setpoint: 52, dhw_min_temperature_max: 47, dhw_min_temperature: 50 });
+  const note = high.c.shadowRoot.innerHTML.match(/A minimum of 50[^<]*/);
+  check("a hot-water minimum over the ceiling is noted and stays stored",
+    note && /47/.test(note[0]) && Object.keys(high.c.whatIf.overrides()).length === 0, JSON.stringify(note));
+}
+
 const boom = build(slotStates, { what_if: true });
 boom.dialog.open();
 boom._hass = { states: boom._hass.states, callService: async () => { throw new Error("nope"); } };
+boom.shadowRoot.querySelector(".wi-day-end").value = "21:00";
 await boom.whatIf.onSaveSchedule({ stopPropagation: () => {} });
 await boom.whatIf.onSaveSchedule({ stopPropagation: () => {} });
 check("a failed save is reported, not swallowed",
@@ -2033,6 +2193,12 @@ for (const [name, topo, shown] of [
   k._hass = { ...mkHass(k._hass.states, () => ({})), user: { is_admin: true } };
   k._onCardClick({});
   const dump = collect(k.shadowRoot).join("\n");
+  // Every setting the panel shows is changed, so every one it may send is sent.
+  k.shadowRoot.querySelector(".wi-day-start").value = "06:00";
+  const win = k.shadowRoot.querySelector(".wi-win-start");
+  if (win) win.value = "05:00";
+  k.whatIf.onSlotEdit({ stopPropagation() {} });
+  Object.assign(k.whatIf.draft(), { comfort: 20, dhwMin: 43 });
   const sim = k.whatIf.overrides();
   called = null;
   k.whatIf.pendingSave = true;
@@ -7672,8 +7838,7 @@ const slotHit = (card, key) => {
     c._hass = { ...c._hass, user: { is_admin: admin } };
     c._render();
     if (editing) {
-      const t = c.shadowRoot.querySelector(".layout-edit-toggle");
-      t._listeners.click.forEach((h) => h({ currentTarget: t, stopPropagation() {}, preventDefault() {} }));
+      c.layoutEditor.toggle();
     }
     return collect(c.shadowRoot).join("\n");
   };
@@ -10075,8 +10240,12 @@ const slotHit = (card, key) => {
   // is the same window to `parse_windows`; anything else is a different
   // schedule wearing the same label.
   check("and the window it prices is still the one the house runs",
-    sims.length === 1 && sims[0].data.dhw_windows === "20:00-00:00",
+    sims.length === 1 && !("dhw_windows" in sims[0].data),
     sims.length === 1 ? JSON.stringify(sims[0].data.dhw_windows) : "no call");
+  mid.whatIf.draft().dhwWindows.push({ days: "daily", start: "06:00", end: "08:00" });
+  check("and that window is sent beside a new one",
+    mid.whatIf.overrides().dhw_windows === "20:00-00:00, 06:00-08:00", mid.whatIf.overrides().dhw_windows);
+  mid.whatIf.draft().dhwWindows.pop();
 
   // A window that is genuinely not a time still stops the run — and now says
   // WHICH one, because a household with four windows given "one of them is
@@ -10400,8 +10569,13 @@ const slotHit = (card, key) => {
     /aria-label="Window 1 days"/.test(dump));
   called = null;
   await wk.whatIf.run();
-  check("simulating sends the weekly spec back in the integration's grammar",
-    called && called.data.dhw_windows === weekly, called && called.data.dhw_windows);
+  check("an unchanged weekly spec is not sent", called && !("dhw_windows" in called.data),
+    called && called.data.dhw_windows);
+  wk.whatIf.draft().dhwWindows[1].end = "10:00";
+  await wk.whatIf.run();
+  check("simulating sends a changed weekly spec in the integration's grammar",
+    called && called.data.dhw_windows === "weekdays 06:00-08:30, weekend 08:00-10:00", called && called.data.dhw_windows);
+  wk.whatIf.draft().dhwWindows[1].end = "09:30";
   // Changing a selector in the editor changes what is sent.
   const sel = wk.shadowRoot.querySelectorAll(".wi-win-days")[1];
   sel.value = "daily";
@@ -10432,8 +10606,12 @@ const slotHit = (card, key) => {
   custom.whatIf.onSlotEdit({ stopPropagation(){} });
   called = null;
   await custom.whatIf.run();
-  check("and sent back exactly as configured after a pass through the editors",
-    called && called.data.dhw_windows === listSpec, called && called.data.dhw_windows);
+  check("and is unchanged, so not sent, after a pass through the editors",
+    called && !("dhw_windows" in called.data), called && called.data.dhw_windows);
+  custom.whatIf.onAddWindow({ stopPropagation(){} });
+  await custom.whatIf.run();
+  check("and is sent exactly as configured beside a new window",
+    called && called.data.dhw_windows === `${listSpec}, 06:00-08:00`, called && called.data.dhw_windows);
   // The Swedish editor names the same three sets.
   const sv = new Card();
   sv.setConfig({ type: "custom:heatpump-optimizer-card", what_if: true });
@@ -10457,15 +10635,16 @@ const slotHit = (card, key) => {
   learned._onCardClick({});
   check("an empty spec defers to the learned windows the plan runs on",
     learned.whatIf.draft().dhwWindows.length === 1);
-  // A flat spec keeps sending the flat string: nothing changes for a flat install.
+  // A changed flat spec is sent as a flat string.
   const flat = build((() => { const t = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
     t[DEFAULT_DHW].attributes.dhw_windows_spec = "06:00-08:30, 17:00-22:00"; return t; })(), { what_if: true });
   flat._hass = mkHass(flat._hass.states);
   flat._onCardClick({});
   called = null;
+  flat.whatIf.draft().dhwWindows[0].end = "09:00";
   await flat.whatIf.run();
-  check("a flat schedule is sent back flat",
-    called && called.data.dhw_windows === "06:00-08:30, 17:00-22:00", called && called.data.dhw_windows);
+  check("a flat schedule is sent flat",
+    called && called.data.dhw_windows === "06:00-09:00, 17:00-22:00", called && called.data.dhw_windows);
 }
 
 // --- #1416: the window day selector offers specific weekdays -----------------
@@ -10577,11 +10756,14 @@ const slotHit = (card, key) => {
     qed.whatIf.draft().quietWindows.length === 2);
 
   called = null;
+  qed.whatIf.draft().quietWindows[0].start = "23:00";
+  qed.whatIf.draft().quietWindows[1].end = "15:30";
+  qed.whatIf.draft().silentFraction = 0.9;
   await qed.whatIf.run();
-  check("simulating sends both quiet specs and the fraction",
-    called && called.data.quiet_silent_windows === "22:00-06:00" &&
-    called.data.quiet_off_windows === "14:00-15:00" &&
-    called.data.silent_mode_power_fraction === 0.8,
+  check("simulating sends both changed quiet specs and the changed fraction",
+    called && called.data.quiet_silent_windows === "23:00-06:00" &&
+    called.data.quiet_off_windows === "14:00-15:30" &&
+    called.data.silent_mode_power_fraction === 0.9,
     called && JSON.stringify(called.data));
 
   const offOnly = (() => {
@@ -10696,10 +10878,12 @@ const slotHit = (card, key) => {
     allGone.silent_mode_power_fraction === 0.8,
     JSON.stringify(allGone));
 
-  const emptyQ = build(slotStates, { what_if: true });
+  const emptyQ = build(quietStates, { what_if: true });
   emptyQ._hass = mkHass(emptyQ._hass.states);
   emptyQ._onCardClick({});
-  emptyQ.whatIf.draft().quietWindows = [];
+  while (emptyQ.whatIf.draft().quietWindows.length) {
+    emptyQ.whatIf.onRemoveQuietWindow({ stopPropagation(){}, currentTarget: { getAttribute: () => "0" } });
+  }
   called = null;
   await emptyQ.whatIf.onApplySlots({ stopPropagation(){} });
   check("an empty quiet schedule is sent explicitly, matching a Python empty-spec write",
@@ -14932,7 +15116,15 @@ check("without an indoor reading the corner now label is absent",
   // that registered nothing. Every element the document's factories make is
   // recorded too: the document-level read covers it, attached or not. Both
   // report through the live graph's registration method and factories.
-  navHook.reg = (on, type, f) => { regs.push({ on, type, f, line: callerLine(4) }); };
+  // A listener bound by one of the card's owners belongs to the line that called the owner.
+  const ownerSpans = ["function listen(", "function onButton(", "function onPress(", "function onField("].map((head) => {
+    const lines = cardSrc.split("\n"), at = lines.findIndex((l) => l.startsWith(head));
+    return [at + 1, lines.findIndex((l, i) => i > at && l === "}") + 1];
+  }).filter(([at]) => at > 0);
+  const inOwner = (n) => ownerSpans.some(([a, b]) => n >= a && n <= b);
+  const siteLine = () => (new Error().stack || "").split("\n").slice(3)
+    .map((l) => Number((/evalmachine[^:]*:(\d+):\d+/.exec(l) || [])[1])).find((n) => n && !inOwner(n)) || -1;
+  navHook.reg = (on, type, f) => { regs.push({ on, type, f, line: siteLine() }); };
   navHook.made = (n) => { made.push(n); };
   // The stub's selector engine (tests/dom_stub.mjs) answers one compound
   // selector with a quoted attribute value. The card also writes a selector
@@ -15237,7 +15429,7 @@ check("without an indoor reading the corner now label is absent",
       c._debugAt = Date.now(); c._render(); } },
     { name: "health+debug_off", page: "health", prep: (c) => { c._debug = null; c._debugAt = Date.now(); c._render(); } },
     { name: "setup+picker", page: "setup", prep: (c) => press(c, ".setup-hit") },
-    { name: "setup+layout", page: "setup", prep: (c) => press(c, ".layout-edit-toggle") },
+    { name: "setup+layout", page: "setup", prep: (c) => c.layoutEditor.toggle() },
     { name: "savings+scenario", page: "savings",
       patch: (s) => {
         s["sensor.heat_pump_optimizer_monthly_savings"] = {
@@ -15330,7 +15522,8 @@ check("without an indoor reading the corner now label is absent",
   // no fixture renders is a handler nothing drives, and is refused by line
   // rather than passing both arms unseen.
   const listenSites = srcLines.map((l, i) => [l, i])
-    .filter(([l]) => /\baddEventListener\s*\(/.test(l)).map(([, i]) => i + 1);
+    .filter(([l, i]) => /\b(?:addEventListener|listen|onButton|onPress|onField)\s*\(/.test(l) && !inOwner(i + 1))
+    .map(([, i]) => i + 1);
   const undriven = listenSites.filter((i) => !driven.has(i));
   check("the census drove a listener from every addEventListener site in the card",
     listenSites.length > 0 && undriven.length === 0,
@@ -18548,6 +18741,38 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     check("(e) plumbing editor: absent on a layout with no answer to give, and for a non-admin; the drawing is the admin's",
       !/data-plumbing=/.test(open(single.setup_topology)._setupPageHtml()) && !/plumbing-bar/.test(viewer)
       && svgOf(viewer) === svgOf(joined.before), single.label);
+    // R12-MOVE-M5-CARD-SPLIT, part 2 (ruling on decision A): the layout editor opens from "Edit layout" alone.
+    // A lit plumbing or tank button wears the same class, and the first of them used to open it too. Every install
+    // of the census is read, with its layout catalog and without; one card is driven per distinct set of buttons.
+    const setupOf = (topo) => { const p = open(topo); p.setupView = "setup"; p._render(); return p; };
+    const lit = (p, sel) => [...p.shadowRoot.querySelectorAll(sel)].filter((b) => b.getAttribute("aria-pressed") === "true");
+    const bars = open(two).setup, sets = new Map();
+    for (const c of pvCells) {
+      for (const topo of [c.setup_topology, { ...c.setup_topology, catalog: [] }]) {
+        const key = [topo.catalog.length > 0, bars.plumbingHtml(topo), bars.tankBarHtml(topo)].join();
+        if (!sets.has(key)) sets.set(key, topo);
+      }
+    }
+    for (const [what, sel, at] of [["plumbing button in the process view", "[data-plumbing]", open], ["tank button on the setup page", "[data-tank]", setupOf]]) {
+      const opened = [], pressed = { catalog: 0, none: 0 };
+      for (const topo of sets.values()) {
+        for (let i = 0; i < lit(at(topo), sel).length; i++) {
+          const p = at(topo), b = lit(p, sel)[i];
+          p._hass.callService = async () => {};
+          await Promise.all(clickOn(b));
+          pressed[topo.catalog.length ? "catalog" : "none"] += 1;
+          if (p.layoutEditor.editing()) opened.push(`${topo.layout} ${topo.catalog.length ? "" : "no catalog "}${sel} ${i}`);
+        }
+      }
+      check(`the layout editor stays closed when a lit ${what} is pressed, on every install, with a layout catalog and without`,
+        pressed.catalog > 1 && pressed.none > 1 && opened.length === 0,
+        `${pvCells.length} installs, ${sets.size} sets, ${JSON.stringify(pressed)} pressed, opened ${opened.length}: ${opened.slice(0, 4).join(", ")}`);
+    }
+    const editor = setupOf(owner.setup_topology);
+    const [own] = [...editor.shadowRoot.querySelectorAll(".layout-edit-toggle")]
+      .filter((b) => !b.dataset.tank && !b.dataset.plumbing);
+    if (own) clickOn(own);
+    check("control: \"Edit layout\" opens the layout editor", !!own && editor.layoutEditor.editing(), String(!!own));
   }
 }
 
@@ -19234,6 +19459,120 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
   }).join(", ");
   check("planState: each kind reads its own sensor",
     kinds === "state of sensor.space, state of sensor.dhw, state of sensor.solar", kinds);
+}
+
+// R12-MOVE-M5-CARD-SPLIT, part 2: a gesture and its listener have one owner each.
+{
+  const rules = {
+    "the keys that press a button": /\.key [!=]== "Enter" (?:\|\||&&) (?:ev\.)?key [!=]== " "|\.key === "Enter" \|\| ev\.key === " "/g,
+    "a gesture the card has answered": /if \(ev\.preventDefault\) ev\.preventDefault\(\);\s+(?:stop\(ev\)|ev\.stopPropagation\(\));/g,
+    "a click that stays inside the panel": /addEventListener\("click", (?:async )?\(ev\) => \{\s+(?:stop\(ev\)|ev\.stopPropagation\(\));\s+return run\(el, ev\);/g,
+  };
+  for (const [what, rule] of Object.entries(rules)) {
+    const sites = cardSrc.match(rule) || [];
+    check(`the card writes the rule for ${what} once`, sites.length === 1, `${sites.length} places`);
+  }
+  const node = () => {
+    const on = {};
+    return { on, addEventListener: (type, f) => { (on[type] = on[type] || []).push(f); } };
+  };
+  const event = (key) => {
+    const log = [];
+    return { key, log, preventDefault: () => log.push("default"), stopPropagation: () => log.push("outer") };
+  };
+  const owner = (name) => { try { return fn(name); } catch (_) { return () => null; } };
+  // Fire `type` on `el`: what the event was kept from, and what the listeners returned.
+  const fire = (el, type, key) => {
+    const ev = event(key);
+    const back = (el.on[type] || []).map((f) => f(ev));
+    return { kept: ev.log.join("+"), back };
+  };
+  const keys = ["Enter", " ", "Escape", "a"].map((key) => String(owner("isPressKey")({ key }))).join(" ");
+  check("isPressKey: Enter and Space press a button, no other key does", keys === "true true false false", keys);
+  const used = event();
+  owner("consume")(used);
+  let bare = "";
+  try { owner("consume")({}); } catch (err) { bare = String(err); }
+  check("consume: the browser's default and the outer handler are both kept off, and an event with neither is fine",
+    used.log.join("+") === "default+outer" && bare === "", `${used.log.join("+")} ${bare}`);
+  const els = [node(), node()], asked = [];
+  const root = { querySelectorAll: (sel) => { asked.push(sel); return sel === ".none" ? [] : els; } };
+  owner("listen")(root, ".a", "focus", () => "heard");
+  check("listen: every match hears the event, untouched", els.every((el) => {
+    const got = fire(el, "focus");
+    return got.kept === "" && got.back.join() === "heard";
+  }) && asked.join() === ".a", asked.join());
+  const pressed = [];
+  owner("onButton")(root, ".b", (el, ev) => { pressed.push(els.indexOf(el), !!ev); return "promise"; });
+  const clicks = els.map((el) => fire(el, "click"));
+  check("onButton: every match runs with its own button, the click stays inside and the run's answer comes back",
+    clicks.every((c) => c.kept === "outer" && c.back.join() === "promise") && pressed.join() === "0,true,1,true",
+    `${JSON.stringify(clicks)} ${pressed.join()}`);
+  owner("onButton")(root, ".none", () => { throw new Error("no match, no run"); });
+  const drawn = node(), via = [];
+  owner("onPress")(drawn, (ev, viaKeyboard) => via.push(viaKeyboard));
+  const press = [fire(drawn, "click"), fire(drawn, "keydown", "Enter"), fire(drawn, "keydown", " "), fire(drawn, "keydown", "Tab")]
+    .map((p) => p.kept);
+  check("onPress: a click, Enter and Space run it and stay inside, and another key passes by",
+    press.join("|") === "outer|default+outer|default+outer|" && via.join() === "false,true,true", `${press.join("|")} ${via.join()}`);
+  const field = node(), edits = [];
+  owner("onField")({ querySelectorAll: () => [field] }, "input", () => edits.push("edit"));
+  const touched = fire(field, "click").kept;
+  check("onField: a click stays inside and is no edit; a change is one",
+    touched === "outer" && edits.length === 0 && fire(field, "change").kept === "" && edits.length === 1, `${touched} ${edits.length}`);
+}
+
+// R12-MOVE-M5-CARD-SPLIT, part 3: a schedule draft and the service call that writes it have one owner each.
+{
+  const owner = (name) => { try { return fn(name); } catch (_) { return () => `${name} is not defined`; } };
+  const once = {
+    "whether a service call can be made": [/typeof [\w.]+\.callService [!=]== "function"/g, 1],
+    "the spellings of a daily selector": [/=== "everyday"/g, 1],
+    "dropping the row a button names": [/\.splice\(index, 1\)/g, 1],
+    "a draft window without a time": [/hourOf\(w\.start, null\) === null \|\| hourOf\(w\.end, null\) === null/g, 1],
+    "the reason in a failed call's line": [/\berr(?:or)?: serviceFailureText\(/g, 0],
+  };
+  for (const [what, [rule, want]] of Object.entries(once)) {
+    const sites = cardSrc.match(rule) || [];
+    check(`the card writes the rule for ${what} in its owner alone`, sites.length === want, `${sites.length} places`);
+  }
+  const words = [undefined, "", "All", " everyday ", "daily", "Weekends", "weekend", "weekdays", "Mo-We"].map((w) => String(owner("dayWord")(w))).join(" ");
+  check("dayWord: every spelling of daily and of weekend reads as one word, any other selector as itself",
+    words === "daily daily daily daily daily weekend weekend weekdays mo-we", words);
+  const quiet = (action, start = "22:00", end = "05:00") => ({ days: "daily", start, end, action });
+  const spec = fn("formatWindows"), rows = [quiet("silent"), quiet("off", "01:00", "02:00")];
+  const split = owner("quietSpecs")({ quietWindows: rows }), none = owner("quietSpecs")({});
+  check("quietSpecs: each row lands in its own action's spec, and a draft without quiet rows has two empty ones",
+    split.silent === spec([rows[0]]) && split.off === spec([rows[1]]) && split.silent !== split.off && none.silent === "" && none.off === "",
+    JSON.stringify([split, none]));
+  const hot = { days: "daily", start: "06:00", end: "08:00" };
+  const problem = (dhw, silent) => String(owner("windowProblemText")({ dhwWindows: dhw, quietWindows: silent }));
+  const problems = [
+    [[hot], undefined], [[hot], [quiet("silent")]],
+    [[{ ...hot, start: "" }], []], [[{ ...hot, end: "" }], []], [[hot], [quiet("silent", "")]], [[hot], [quiet("off", "22:00", "")]],
+    [[hot], [quiet("off", "06:30", "07:00")]]].map(([d, q]) => problem(d, q));
+  const untimed = fn("L")("errors.invalid_window_time", { window: "" }).slice(0, 12);
+  check("windowProblemText: a sound draft has no problem; a hot-water or quiet row without a start or an end has, and so has an overlap",
+    problems[0] === "" && problems[1] === "" && problems.slice(2, 6).every((t) => t.startsWith(untimed))
+    && problems[6] !== "" && !problems[6].startsWith(untimed) && !/not defined/.test(problems.join()), JSON.stringify(problems));
+  const read = owner("windowRows")("06:00-08:30, 17:00-24:00");
+  check("windowRows: a spec reads as editor rows, the day's end as midnight",
+    JSON.stringify(read) === JSON.stringify([{ days: "daily", start: "06:00", end: "08:30" }, { days: "daily", start: "17:00", end: "00:00" }]), JSON.stringify(read));
+  const can = [undefined, null, {}, { callService: "soon" }, { callService() {} }].map((h) => String(owner("canCall")(h))).join(" ");
+  check("canCall: only a connection with a service function takes a call", can === "false false false false true", can);
+  const lines = ["errors.could_not_save", "advisor.apply_failed", "setup.assistant_err"].map((key) => String(owner("failedCall")(null, key, { message: "the fuse blew" })));
+  check("failedCall: the reason stands in the line, whichever name the line gives its place",
+    lines.every((t) => /the fuse blew/.test(t) && !/[{}]/.test(t)) && new Set(lines).size === 3, lines.join(" | "));
+  const panel = fn("WhatIfPanel").prototype, steps = [], kept = { dhwWindows: ["a", "b", "c"], quietWindows: ["q"], woodSlots: ["w"] };
+  const drop = (index, key) => panel.removeRow && panel.removeRow.call(
+    { draft: () => { steps.push("draft"); return kept; }, host: { renderForced: () => steps.push("render") } },
+    { currentTarget: { getAttribute: () => index }, stopPropagation: () => steps.push("inside") }, () => steps.push("edits"), key);
+  drop("1", "dhwWindows");
+  const order = steps.join();
+  drop("x", "quietWindows");
+  check("removeRow: the open fields are read first, then the one named row goes; no row, nothing goes",
+    order === "inside,edits,draft,render" && JSON.stringify(kept) === JSON.stringify({ dhwWindows: ["a", "c"], quietWindows: ["q"], woodSlots: ["w"] }),
+    `${order} ${JSON.stringify(kept)}`);
 }
 
 console.log(fails ? `\n${fails} CARD CHECK(S) FAILED` : "\nALL CARD CHECKS PASSED");

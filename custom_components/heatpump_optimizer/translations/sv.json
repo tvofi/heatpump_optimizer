@@ -3,22 +3,42 @@
     "step": {
       "user": {
         "title": "Värmepumpsoptimering – konfiguration",
-        "description": "Välj priskälla och väderprognos. Tibber-token krävs bara när priserna kommer från Tibber. Valfria sensorer kommer på nästa skärm. Detta är experimentell programvara och ett privat hobbyprojekt som tillhandahålls i befintligt skick utan någon garanti av något slag; all användning sker helt på egen risk.",
+        "description": "Välj priskälla och väderprognos. Nästa sida frågar efter Tibber-token eller prissensorn, och därefter kommer de valfria sensorerna. Detta är experimentell programvara och ett privat hobbyprojekt som tillhandahålls i befintligt skick utan någon garanti av något slag; all användning sker helt på egen risk.",
         "data": {
           "name": "Namn på den här integrationen",
-          "tibber_token": "Tibber API-token",
           "weather_entity": "Väderprognos",
           "price_source": "Elpriskälla",
-          "price_entity": "Prissensor (Nord Pool eller liknande)",
           "scenario_savings_enabled": "Konfigurera valfri scenariobesparing"
         },
         "data_description": {
           "name": "Titeln på den här posten under Enheter och tjänster. Entiteternas visningsnamn använder den här postens titel (standard Heat Pump Optimizer, visas som Värmepumpsoptimerare); använd olika titlar om du lägger till flera poster (Home Assistant lägger till _2 på den andra postens entitets-ID:n).",
-          "tibber_token": "Används för att läsa dina timpriser på el. Skapa en på developer.tibber.com. Lämna som den är om den inte har ändrats. Krävs inte när priskällan är en entitet.",
           "weather_entity": "Härifrån hämtas prognos för utomhustemperatur, vind och regn. Optimeringen planerar 24 timmar framåt och kräver därför en prognos.",
           "price_source": "Tibber använder din API-token. Entitet läser en Home Assistant-prissensor, till exempel Nord Pool.",
-          "price_entity": "Krävs när priskällan är en entitet. Typiska attribut är raw_today och raw_tomorrow.",
           "scenario_savings_enabled": "Valfritt: jämför mot ett kontrafaktiskt elprisscenario efter den inledande konfigurationen."
+        }
+      },
+      "price_tibber": {
+        "title": "Priser från Tibber",
+        "description": "Dina elpriser läses från Tibber med en API-token.",
+        "data": {
+          "tibber_token": "Tibber API-token",
+          "price_entity": "Prissensor (Nord Pool eller liknande)"
+        },
+        "data_description": {
+          "tibber_token": "Används för att läsa dina timpriser på el. Skapa en på developer.tibber.com. Lämna som den är om den inte har ändrats.",
+          "price_entity": "Sparad, men används inte medan priserna kommer från Tibber. Lämna den för att behålla den; töm fältet för att ta bort den."
+        }
+      },
+      "price_sensor": {
+        "title": "Prissensor",
+        "description": "Dina elpriser läses från en prissensor i Home Assistant.",
+        "data": {
+          "price_entity": "Prissensor (Nord Pool eller liknande)",
+          "tibber_token": "Tibber API-token"
+        },
+        "data_description": {
+          "price_entity": "Sensorn med dagens och morgondagens priser. Typiska attribut är raw_today och raw_tomorrow.",
+          "tibber_token": "Sparad, men används inte medan priserna kommer från en sensor. Lämna den för att behålla den; töm fältet för att ta bort den."
         }
       },
       "scenario_savings": {
@@ -122,7 +142,8 @@
           "heat_pump_min_power": "Värmepump min effekt (kW)",
           "optimization_interval": "Räkna om var",
           "price_weight": "Hur hårt billiga timmar ska jagas",
-          "comfort_weight": "Hur strikt temperaturen ska hållas"
+          "comfort_weight": "Hur strikt temperaturen ska hållas",
+          "buffer_tank_volume": "Ackumulatortankens volym"
         },
         "data_description": {
           "house_thermal_mass": "Hur mycket värme rumsluften, inredningen och den lätta stommen lagrar per grad — ungefär 0,02 kWh/°C per m² uppvärmd yta för ett trähus, 0,05 eller mer för sten. I ett hus med golvvärme räknas det tunga golvet och den värmda plattan separat under Plattans termiska massa, så den här siffran ensam är inte hela byggnaden. I ett radiatorhus med en zon läggs i stället det tunga golvet till den här siffran, eftersom radiatorkretsen själv nästan inte rymmer någon värme.",
@@ -134,7 +155,8 @@
           "heat_pump_min_power": "Lägsta eleffekt pumpen klarar utan att börja starta och stanna.",
           "optimization_interval": "Hur ofta planen räknas om mot färska priser och väder. Oftare reagerar snabbare men kräver mer arbete.",
           "price_weight": "Högre värde gör att optimeringen jobbar hårdare för att flytta värmen till billiga timmar, till priset av större temperatursvängningar.",
-          "comfort_weight": "Motvikten till inställningen ovan, och det mest effektiva reglaget du har. Den vägs mot intervallet du tillåter, så ett bredare intervall gör optimeraren djärvare. Runt 5 låter huset röra sig fritt inom ditt tillåtna intervall för störst besparing; 10 håller det märkbart närmare målet; 20 eller mer beter sig nästan som en vanlig termostat."
+          "comfort_weight": "Motvikten till inställningen ovan, och det mest effektiva reglaget du har. Den vägs mot intervallet du tillåter, så ett bredare intervall gör optimeraren djärvare. Runt 5 låter huset röra sig fritt inom ditt tillåtna intervall för störst besparing; 10 håller det märkbart närmare målet; 20 eller mer beter sig nästan som en vanlig termostat.",
+          "buffer_tank_volume": "Liter. Tanken mellan värmepumpen och värmekretsarna. Optimeraren planerar kring den som ett lager av billig värme först när en strypande shuntventil är inställd under Inställningar och tanken rymmer minst 100 liter; annars dimensionerar volymen bara tanken i modellen."
         }
       },
       "zones": {
@@ -148,7 +170,6 @@
           "inter_zone_heat_transfer": "Värmeöverföring mellan zoner (kW/°C)",
           "radiator_power_fraction": "Andel värme till radiatorer",
           "upper_floor_area_ratio": "Övervåning ytförhållande",
-          "buffer_tank_volume": "Ackumulatortankens volym",
           "window_area": "Fönsteryta mot solen",
           "solar_orientation_factor": "Solorientering (1.0=full söder)",
           "solar_heat_gain_coefficient": "Hur mycket solljus fönstren släpper in",
@@ -162,7 +183,6 @@
           "inter_zone_heat_transfer": "Hur mycket värme som vandrar mellan planen. Högre värde innebär att värme till ett plan också värmer det andra, typiskt vid öppen trappa.",
           "radiator_power_fraction": "Gäller endast tvåzonssystem. 0 betyder att all värme går till golvplattan, 1 att allt går till radiatorerna. 0,4 betyder 40 procent till radiatorer.",
           "upper_floor_area_ratio": "Andel av total golvyta som ligger på övre planet. 0,5 betyder att planen är lika stora.",
-          "buffer_tank_volume": "Liter. Tanken mellan värmepumpen och värmekretsarna. Optimeraren planerar kring den som ett lager av billig värme först när en strypande shuntventil är inställd under Inställningar och tanken rymmer minst 100 liter; annars dimensionerar volymen bara tanken i modellen.",
           "window_area": "Kvadratmeter glas som får direkt sol. Används för att förutse gratis solvärme.",
           "solar_orientation_factor": "Hur väl fönstren möter solen över dagen. 1,0 passar mest södervända fönster; sänk för öster- eller västerläge som bara får sol en del av dagen.",
           "solar_heat_gain_coefficient": "0,6 är typiskt för modern treglasruta. Högre värde ger mer gratis värme soliga dagar.",
@@ -366,14 +386,8 @@
           "prefill_device": "Värmepumpens enhet",
           "dhw_setpoint": "Högsta temperatur att ladda till",
           "dhw_min_temperature": "Varmvattentemperatur du behöver",
-          "dhw_windows": "När du behöver varmvatten",
           "dhw_legionella_temperature": "Legionellatemperatur",
-          "dhw_legionella_interval_days": "Intervall för legionellaskydd",
-          "silent_mode_windows": "Pumpens eget nattläge-schema",
-          "silent_mode_power_fraction": "Effekt som behålls i tyst läge",
           "heat_pump_max_power": "Värmepump max effekt (kW)",
-          "space_setpoint_unit": "Vad den börvärdesentiteten förväntar sig",
-          "mixing_valve_write_target_kind": "Vad styrenheten förväntar sig",
           "compressor_freq_sensor": "Sensor för faktisk frekvens (rekommenderas för styrning)",
           "outdoor_temp_entity": "Utomhusgivare",
           "dhw_temp_entity": "Givare för varmvattenberedarens temperatur",
@@ -387,14 +401,8 @@
           "prefill_device": "Pumpens egen enhet. Dess entiteter mappas till inställningar av integrationens publicerade definitioner, eller av deras namn där inget publiceras - inte från en avläsning av din enhet - så kontrollera förslagen innan du behåller dem. Lämna tomt för att fortsätta installationen utan förifyllningen.",
           "dhw_setpoint": "Föreslås från enhetens entitet för varmvattenbörvärdet, hittad via en publicerad definition eller via namnet, med värdet så som entiteten visar det. Kontrollera värdet först.",
           "dhw_min_temperature": "Föreslås från enhetens entitet för det ekonomiska varmvattenbörvärdet, hittad via namnet, med värdet så som entiteten visar det. Kontrollera värdet.",
-          "dhw_windows": "Läst ur pumpens register för varmvattenschemats start och stopp (02C8H, 02C9H), vardera timme gånger 256 plus minut, bara medan schemat har en dag vald. Att spara en tidsram för varmvatten här slår på planeringen av varmvatten, precis som på sidan Varmvatten.",
           "dhw_legionella_temperature": "Föreslås från enhetens entitet för legionellabörvärdet, hittad via namnet, med värdet så som entiteten visar det. Kontrollera värdet först.",
-          "dhw_legionella_interval_days": "Sju dagar delat med antalet dagar som är valda i pumpens legionellaschema (02CAH), avrundat nedåt.",
-          "silent_mode_windows": "Läst ur pumpens register för nattlägets start och slut (0206H, 0207H), vardera timme gånger 256 plus minut.",
-          "silent_mode_power_fraction": "Hur stor andel av värmepumpens maximala eleffekt den fortfarande går med inom schemat för tyst läge. 1,0 begränsar ingenting. Reglaget stannar vid samma golv som den uppmätta kapacitetsgränsen, så detta kan trimma planen men aldrig lämna huset utan värme.",
           "heat_pump_max_power": "Föreslås från enhetens entitet för märkkapacitet, hittad via namnet och läst som kW värme, delat med den nominella COP som gäller. Kontrollera värdet.",
-          "space_setpoint_unit": "Föreslås som framledning när pumpens register för styrläge (100DH) står på vattentemperaturstyrning.",
-          "mixing_valve_write_target_kind": "Föreslås som framledning vid vattentemperaturstyrning, bara där tvåzonsmodellen som sidan för värmesystemet kräver för det är konfigurerad.",
           "compressor_freq_sensor": "Enhetens givare för kompressorfrekvens, hittad via namnet, föreslås bara medan fältet är tomt. Kontrollera att den visar den faktiska frekvensen.",
           "outdoor_temp_entity": "Värmepumpens givare för utomhustemperatur, föreslås bara medan fältet är tomt.",
           "dhw_temp_entity": "Värmepumpens givare för varmvattenberedarens temperatur, föreslås bara medan fältet är tomt.",
@@ -1180,7 +1188,7 @@
             "data_description": {
               "dhw_wood_coil_enabled": "Varmvattenberedarens kallvatteninlopp går genom en slinga i vedbuffertanken, så påfyllningsvattnet kommer in förvärmt när den tanken är varm. Får bara effekt när vedtanken modelleras som ett eget lager.",
               "external_heat_decay_minutes": "Hur länge upptäckt extern värme antas fortsätta bidra efter att bevisen klingat av. Längre tid håller tillbaka planen längre efter att en brasa brunnit ut.",
-              "external_heat_detection_enabled": "Upptäcker att tankarna blir varmare utan att värmepumpen går. Under tiden hålls planerad eldriven varmvattenberedning tillbaka — att betala för att värma vatten som redan värms gratis är det dyraste misstag som finns.",
+              "external_heat_detection_enabled": "Upptäcker att tankarna blir varmare medan en effektmätare eller frekvenssensor visar att värmepumpen står still, eller snabbare än värmepumpen kunde värma dem. Under tiden hålls planerad eldriven varmvattenberedning tillbaka — att betala för att värma vatten som redan värms gratis är det dyraste misstag som finns.",
               "external_heat_entity": "Har du en rökgastermostat eller en brytare på pannan, använd den. Den litas på framför den automatiska upptäckten åt båda hållen — den kan säga att en eld brinner, och den kan säga att den inte gör det. En brytare eller ett hjälpobjekt litas på tills du ändrar det. En rökgasgivare som rapporterar en temperatur litas på i en timme efter sin senaste rapport: en givare som fastnat på ett högt värde med tomt batteri skulle annars hålla tillbaka värmen i all evighet.",
               "external_heat_min_rise": "Höj om normal drift utlöser den. Att missa en brasa kostar en onödig uppvärmningscykel; att felaktigt anta en kan lämna dig utan varmvatten.",
               "valve_outlet_temp_entity": "Temperaturen på det blandade flödet som lämnar ventilen som blandar ved- och värmepumpsvatten. Tillsammans med tankgivarna talar den om hur stor del av uppvärmningen en brasa täcker just nu, så att elvärmen kan stå tillbaka lika mycket i stället för allt eller inget. Utan tvåtanksmodellen läses blandningens värmepumpssida från buffertankens temperaturgivare: saknas den ger en brasa ingen avräkning, om inte en kombitanks varmvattengivare ger ett värde.",
@@ -1854,7 +1862,7 @@
           "grid_fee_entity": "En sensor som anger aktuell avgift i {currency}/kWh, för nät med dynamiska avgifter. Värdet läggs på varje planerad timme.",
           "contract_fixed_price": "Om du kunde ha ett fastprisavtal, dess {currency}/kWh. Sensorn Avtalsjämförelse visar då vad denna månad hade kostat med det. 0 utelämnar den kolumnen.",
           "after_save": "Sparandet slår igenom direkt; detta val avgör vart dialogen går näst.",
-          "dso_product": "En daterad tabell bara för Sverige. Ett val skriver överföringsavgifter och effekttariff som du sedan kan redigera, ställer in överföringsavgiften på Tidsregler och slår på effekttariffen. Kontrollera mot fakturan: en produkt fortsätter skriva sina värden efter slutdatumet. En produkt som tabellen inte känner till skriver inget."
+          "dso_product": "En daterad tabell bara för Sverige. Ett val skriver överföringsavgifter och effekttariff som du sedan kan redigera, ställer in överföringsavgiften på Tidsregler och slår på effekttariffen. Kontrollera mot fakturan: en produkts värden ligger kvar efter slutdatumet. De skrivs när du väljer produkten, så senare ändringar behålls. För att hämta en nyare rad för samma produkt: välj Ingen, spara och välj produkten igen. En produkt som tabellen inte känner till skriver inget."
         }
       },
       "scenario_savings": {
@@ -2172,6 +2180,7 @@
       "dhw_windows_overlap_off": "En varmvattenperiod överlappar ett av dina tysta av-fönster. Värmepumpen hålls då avstängd, så vattnet skulle inte värmas. Ändra perioden, eller ändra av-fönstret först.",
       "freq_control_needs_number": "Styrning skriver frekvensen via en number-entitet. Välj en, eller behåll läget observera: en frekvenssensor ensam kan bara observeras.",
       "freq_control_needs_modulating": "Kompressorn är angiven som på/av, eller så är dess planerade nivåer begränsade till vad en på/av-kompressor kan köra, så det finns ingen frekvens att styra. Behåll frekvensläget observera, eller ange kompressorn som modulerande bland husets och värmesystemets inställningar.",
+      "freq_min_not_below_max": "Lägsta kompressorfrekvens måste vara lägre än högsta. Ange det lägre värdet som lägsta: med ett tomt eller omvänt intervall lär sig frekvenskartan ingenting.",
       "flow_meter_needs_probes": "En flödesgivare behöver både värmepumpens framlednings- och returgivare, på samma vatten. Ange dem på värmepumpssidan, eller töm flödesgivaren.",
       "cop_entity_needs_power": "En COP-givare behöver värmepumpens effektmätare eller en värmemängdsmätare för att väga sina avläsningar. Ange en, eller töm COP-givaren.",
       "house_flow_meter_needs_probes": "En flödesgivare för huskretsen behöver både huskretsens framlednings- och returgivare, på samma vatten. Ange dem, eller töm flödesgivaren för huskretsen.",
@@ -3394,7 +3403,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Tyst effektfaktor",
-          "description": "Andelen av märkeffekten som värmepumpen behåller inom ett tyst fönster, 0,6 till 1,0 (ett lägre värde höjs till 0,6); ett uppmätt tystlägestak, där pumpen har ett, används i stället. 1,0 begränsar inget."
+          "description": "Andelen av märkeffekten som värmepumpen behåller inom ett tyst fönster, 0,6 till 1,0 (ett lägre värde avvisas); ett uppmätt tystlägestak, där pumpen har ett, används i stället. 1,0 begränsar inget."
         },
         "entry_id": {
           "name": "Konfigurationspost",
@@ -3480,7 +3489,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Tyst effektfaktor",
-          "description": "Andelen av märkeffekten som värmepumpen behåller inom ett tyst fönster, 0,6 till 1,0 (ett lägre värde höjs till 0,6); ett uppmätt tystlägestak, där pumpen har ett, används i stället. 1,0 begränsar inget; utelämna fältet för att räkna med den sparade andelen."
+          "description": "Andelen av märkeffekten som värmepumpen behåller inom ett tyst fönster, 0,6 till 1,0 (ett lägre värde avvisas); ett uppmätt tystlägestak, där pumpen har ett, används i stället. 1,0 begränsar inget; utelämna fältet för att räkna med den sparade andelen."
         }
       }
     },
@@ -3582,7 +3591,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Tyst effektfaktor",
-          "description": "Andelen av märkeffekten som värmepumpen behåller inom ett tyst fönster, 0,6 till 1,0 (ett lägre värde höjs till 0,6); ett uppmätt tystlägestak, där pumpen har ett, används i stället. 1,0 begränsar inget, och att skicka det ersätter en sparad lägre andel; utelämna fältet för att behålla den sparade."
+          "description": "Andelen av märkeffekten som värmepumpen behåller inom ett tyst fönster, 0,6 till 1,0 (ett lägre värde avvisas); ett uppmätt tystlägestak, där pumpen har ett, används i stället. 1,0 begränsar inget, och att skicka det ersätter en sparad lägre andel; utelämna fältet för att behålla den sparade."
         },
         "dhw_setpoint": {
           "name": "Varmvattenbörvärde",

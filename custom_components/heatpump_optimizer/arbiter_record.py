@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import asyncio
 from collections import deque
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
@@ -142,8 +142,50 @@ class ArbiterState:
     step_pending: bool = False
     #: Held around one re-cut and its tail, by cycle and tick alike.
     tail_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
-    #: GCHV night register -> its reading before the first write; persisted.
-    night_before: dict[str, int] = field(default_factory=dict)
+    #: :data:`OWN_VALUE_SLOTS` slot -> its reading before the first write; persisted.
+    night_before: dict[str, Any] = field(default_factory=dict)
+
+    def keep_own(self, slot: str, reading: Any) -> None:
+        """Before the first write to one of :data:`OWN_VALUE_SLOTS`: keep what it reads, for the release to return
+        (D16-s3-01, D16-s3-05). An unread silent switch is kept as not silent, an unread register not at all."""
+        if slot in OWN_VALUE_SLOTS and slot not in self.written and slot not in self.night_before:
+            reading = False if reading is None and slot == "silent" else reading
+            if reading is not None:
+                self.night_before[slot] = reading
+
+    def returned(self, slot: str) -> None:
+        """``slot`` has its own value back: nothing is owed there and nothing held."""
+        del self.night_before[slot]
+        self.drop((slot,))
+
+    def drop(self, slots: Iterable[str]) -> None:
+        """Stop holding ``slots``: their write records go."""
+        for slot in slots:
+            self.written.pop(slot, None)
+
+    def miss(self, slot: str) -> int:
+        """The pump does not hold ``slot``: its record goes, to be written again; the misses in a row."""
+        del self.written[slot]
+        self.misses[slot] = self.misses.get(slot, 0) + 1
+        return self.misses[slot]
+
+    def own_space_write(self) -> Any:
+        """The arbiter's own last space write, or ``None``: its record, else the one a loop move dropped to be sent
+        (``pump_arbiter._note_sent``), which ``dropped`` keeps across the run's end and an Off (:meth:`forget`)."""
+        record = self.written.get("space_setpoint")
+        return record[0] if record is not None else self.dropped.get("space_setpoint")
+
+    def forget(self) -> None:
+        """Let go of the pump: every record goes, the hot-water lease too, but the arbiter's own last space write.
+
+        That value stays on ``dropped`` until a restore replaces it on the
+        entity (``pump_arbiter._space_restored``). With no baseline armed, Off
+        writes nothing there, so the entity still reads the optimizer's number.
+        The arm after On must not take it as the person's (``pump_arbiter._arm_space``).
+        """
+        own = self.own_space_write()
+        self.written, self.misses, self.retry, self.space_before, self.dhw_since = {}, {}, {}, None, None
+        self.dropped = {} if own is None else {"space_setpoint": own}
 
     async def run_tail(self, tail: Callable[..., Awaitable[bool]] | None, **kwargs: Any) -> None:
         """Under ``tail_lock``: run the step tail (``None``: refused, nothing owed) and
@@ -163,6 +205,8 @@ NIGHT_KEYS = {
     "night_end_hour": "end_hour",
     "night_end_minute": "end_minute",
 }
+#: The slots a release returns to what each read before the first write (``ArbiterState.night_before``).
+OWN_VALUE_SLOTS = ("silent", *NIGHT_KEYS)
 
 
 def state_for(coord: Any) -> ArbiterState:
@@ -218,7 +262,9 @@ async def load_record(
         if at is not None and writable(slot, value):
             held.written[slot] = (value, at)
     held.dropped = _restored_slots(raw.get("dropped"), (*SLOTS, *NIGHT_KEYS))
-    held.night_before = _restored_slots(raw.get("night_before"), NIGHT_KEYS)
+    held.night_before = _restored_slots(raw.get("night_before"), OWN_VALUE_SLOTS)
+    if "silent" in held.written:  # an earlier release wrote it and kept no own value: returned not silent
+        held.night_before.setdefault("silent", False)
     log = raw.get("log")
     rows = (duty_ledger.restored_row(r, f"log/{i}", store.bounded, dt_util.DEFAULT_TIME_ZONE)
             for i, r in enumerate(log if isinstance(log, list) else ()))

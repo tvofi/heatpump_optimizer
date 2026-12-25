@@ -9,7 +9,8 @@ from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, Th
 from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
 from heatpump_optimizer.entity import action_heating_channels
-from heatpump_optimizer.published_plan import plan_views
+from heatpump_optimizer import plan_rows
+from heatpump_optimizer.published_plan import plan_horizon, plan_views
 
 START = datetime(2026,1,15,0,0)
 # Single-zone by default, which is what every gate lane wants: a one-zone house
@@ -54,9 +55,12 @@ for lead, err in ((1.0, 0.4), (3.0, 0.9), (6.0, 1.5), (12.0, 2.2), (24.0, 3.0)):
 
 # The action a solve at START cuts: what the coordinator publishes at the
 # solve instant, so the plan views' active_now is the climate's own reading.
-views = plan_views(
-    r, active=action_heating_channels(opt.get_current_action(r, START)), params=p, dt_hours=oc.dt_hours,
-    dhw_accuracy=dhw_acc, source_field={}, cooling=False)
+horizon = plan_horizon(r, params=p, dt_hours=oc.dt_hours, dhw_accuracy=dhw_acc, source_field={}, cooling=False)
+views = plan_views(horizon, r, active=action_heating_channels(opt.get_current_action(r, START)), dt_hours=oc.dt_hours)
+# The payload holds the horizon once; the plan sensors publish it as rows, and this
+# file stands for what they publish.
+for _key, _rows in plan_rows.FORECASTS.items():
+    views[_key] = {"forecast": _rows(horizon), **views[_key]}
 
 for key in ("space_plan","dhw_plan"):
     v = views[key]
@@ -82,10 +86,10 @@ _pv_r = _pv_opt.optimize(inputs=solve_inputs(
     initial_state=st, prices=pr, outdoor_temps=ot, wind_speeds=wind,
     precipitation=rain, solar_radiation=sol, start_time=START, pv_surplus=_pv_surplus,
 ))
+_pv_horizon = plan_horizon(_pv_r, params=p, dt_hours=oc.dt_hours, dhw_accuracy=dhw_acc, source_field={}, cooling=False)
 _pv_views = plan_views(
-    _pv_r, active=action_heating_channels(_pv_opt.get_current_action(_pv_r, START)), params=p, dt_hours=oc.dt_hours,
-    dhw_accuracy=dhw_acc, source_field={}, cooling=False)
-_pv_data = FakeCoordinator({**_pv_views, "dhw_enabled": True})
+    _pv_horizon, _pv_r, active=action_heating_channels(_pv_opt.get_current_action(_pv_r, START)), dt_hours=oc.dt_hours)
+_pv_data = FakeCoordinator({**_pv_views, "horizon": _pv_horizon, "dhw_enabled": True})
 views["solar_plan"] = {
     key: {name: value for name, value in sensor(_pv_data, FakeEntry()).extra_state_attributes.items()
           if name in ("forecast", "total_cost", "total_energy_kwh", "pv_export_price")}
@@ -329,7 +333,7 @@ if not _sp_new or not any(any(a) for a in _sp_old) or _sp_parted:
 # (the same plan with its opening slot dropped). It never moves with active_now.
 from heatpump_optimizer.sensor import SpaceHeatingPlanSensor
 def _sp_next(plan, active):
-    return SpaceHeatingPlanSensor(FakeCoordinator({"space_plan": {**plan, "active_now": active}}),
+    return SpaceHeatingPlanSensor(FakeCoordinator({"space_plan": {**plan, "active_now": active}, "horizon": horizon}),
                                   FakeEntry()).extra_state_attributes["next_slot_start"]
 _sp_plan = views["space_plan"]
 _sp_late = {**_sp_plan, "slots": _sp_plan["slots"][1:]}
