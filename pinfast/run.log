@@ -68,3 +68,7 @@
 03:37:24 KILLED custom_components/heatpump_optimizer/zone_solver.py:165 GUARD_OFF by tests/features_actuation.py (85s): a house without groups and one with three each have a floor for every heated zone, a standing loss and a cut-off threshold
 03:41:41 harmless comment under tests/features_inputs.py: LIVES 72s
 03:41:41 KILLED custom_components/heatpump_optimizer/zone_solver.py:420 CLAMP_DROP by tests/features_inputs.py (70s): combi recount (solve): the published fraction is heat_energy's rule over the space flux the shipped plan's last hot-water build was handed, the settled one, bit
+03:45:27 harmless comment under tests/features_model.py: LIVES 208s
+03:45:27 crash only custom_components/heatpump_optimizer/sysid.py:232 GUARD_OFF under tests/features_model.py: TypeError: 'NoneType' object is not iterable
+03:45:27 KILLED custom_components/heatpump_optimizer/zone_solver.py:312 GUARD_OFF by tests/features_model.py (25s): two zones: upper-only room heat leaves the slab settlement cap where None leaves it; lower or both lower it
+03:45:27 KILLED custom_components/heatpump_optimizer/zone_solver.py:500 CLAMP_DROP by tests/features_model.py (29s): flat-price 1z unvalved (winter): savings ≈ 0 and accounting closes

@@ -29,9 +29,19 @@
     "old": "    if high is None:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
   },
+  "custom_components/heatpump_optimizer/zone_solver.py:held_zones CLAMP_DROP 01c9369b": {
+    "killed_by": "tests/features_model.py",
+    "old": "        own + max(0.0, u * (own - out) - a - b - _exchange_kw(zone, own, air)) / zone.slab_transfer",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`own + (0.0) / zone.slab_transfer`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/zone_solver.py:steady_loss_kw RETURN_DEL 263b53b7": {
     "killed_by": "tests/debug_collect.py",
     "old": "    return p.house_heat_loss_base * p.house_heat_loss_scale * (target - out_mean)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:zone_room_heat GUARD_OFF 3cccd7c8": {
+    "killed_by": "tests/features_model.py",
+    "old": "    if len(columns) == len(zones):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
   }
 }
