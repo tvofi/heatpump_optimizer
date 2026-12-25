@@ -15,3 +15,4 @@
 1798202703 CKPT heartbeat: side.sh main 3/6 still running at 12:45 snapshot cca97e0b27f5
 1798203526 CKPT heartbeat: side.sh main 3/6 still running at 12:59 snapshot 6d6a0a327206
 1798204349 CKPT heartbeat: side.sh main 3/6 still running at 13:12 snapshot 1d7fbbcb0963
+1798204464 CKPT side.sh main 3/6 DONE; reading outputs before publishing RESULT snapshot cb6fafa42682
