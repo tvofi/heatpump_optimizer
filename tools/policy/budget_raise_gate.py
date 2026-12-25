@@ -67,6 +67,7 @@ gate does.
 """
 from __future__ import annotations
 
+import ast
 import datetime
 import fnmatch
 import json
@@ -75,6 +76,7 @@ import os
 import re
 import shutil
 import tempfile
+import warnings
 import subprocess
 import sys
 from pathlib import Path
@@ -596,10 +598,79 @@ def check_body(body, raises: list[str] | None = None, score_fn=None) -> tuple[bo
     return True, "the diff raises no cap, and the body has no raise section to judge"
 
 
+SHA40 = re.compile(r"[0-9a-f]{40}\Z")
+
+
+def _own_patch(git, base: str, tip: str) -> "list[str] | None":
+    """The patch base..tip without what a clean merge of main moves on its own:
+    blob ids, line numbers and the function name git prints after them. None
+    when git fails."""
+    rc, out = git("diff", "--no-ext-diff", "--no-textconv", "--no-color", "--no-renames", "--binary", base, tip)
+    if rc != 0:
+        return None
+    return ["@@" if ln.startswith("@@ ") else ln
+            for ln in out.split("\n") if not ln.startswith("index ")]
+
+
+def git_reader(cwd=None):
+    """`git(*args) -> (rc, stdout)` in <cwd>: THE runner `approval_carries` reads
+    with, for every program that asks it. stderr is never in the answer: a clean
+    merge whose driver reports there (`.gitattributes`) would otherwise read as
+    an edited one. The bytes are kept as they are, undecodable ones and line
+    endings included, so two different outputs never compare equal."""
+    def git(*args: str) -> tuple[int, str]:
+        r = subprocess.run(["git", *args], cwd=cwd, capture_output=True)
+        return r.returncode, r.stdout.decode("utf-8", "surrogateescape")
+    return git
+
+
+def approval_carries(approved, head: str, main: str, git) -> tuple[bool, str]:
+    """(carries, why): THE rule for an approval given on another commit of the
+    pull request, asked by every gate that judges an owner approval against a
+    head (#4546) but one: `agy_cloud_admin_merge.py` `owner_approval` passes no
+    carry and takes an approval on the exact head only. It carries only when the pull request's own diff is unchanged:
+    <head> descends from <approved>, its tree is git's automatic merge of
+    <approved> onto the <main> it now sits on, and the two patches are equal.
+    The tree check sees a change moved to other code with the same context,
+    which the patch comparison, blind to line numbers, does not.
+    `app_approve.sh --carry` is the reviewer's verdict's rule and is wider: it
+    lets a bot's commit write a budget file, which an owner's approval of a
+    raise must not follow. No path is exempt here. An outside contributor's
+    class-O approval is `outside.py`'s, with its own rule (decision 0017).
+    `git` is `git_reader`'s, over the caller's checkout; no caller brings a
+    runner of its own (`_reader_barrier`). Anything unread is no carry."""
+    a = str(approved or "")
+    if not (SHA40.match(a) and SHA40.match(str(head or ""))):
+        return False, "the approved commit or the head is not a 40-hex commit"
+    if a == head:
+        return True, "it was given on this head"
+    for sha in (a, head):
+        if git("cat-file", "-e", sha + "^{commit}")[0] != 0:
+            git("fetch", "-q", "--no-tags", "origin", sha)
+    if git("merge-base", "--is-ancestor", a, head)[0] != 0:
+        return False, f"{a[:12]} is not a readable ancestor of {head[:12]}"
+    forks = [git("merge-base", main, sha) for sha in (a, head)]
+    old, new = (out.strip() for _, out in forks)
+    if any(rc != 0 for rc, _ in forks) or not (SHA40.match(old) and SHA40.match(new)):
+        return False, f"no merge base with {main}"
+    rc, out = git("merge-tree", "--write-tree", "--no-messages", a, new)
+    if rc != 0:
+        return False, f"{a[:12]} does not merge automatically onto {new[:12]}"
+    rc, tree = git("rev-parse", head + "^{tree}")
+    if rc != 0 or out.strip() != tree.strip():
+        return False, f"{head[:12]} is not {a[:12]} merged automatically onto {new[:12]}"
+    was, now = _own_patch(git, old, a), _own_patch(git, new, head)
+    if was is None or now is None or was != now:
+        return False, f"the pull request's own diff is not the one approved at {a[:12]}"
+    return True, f"the pull request's own diff is unchanged since {a[:12]}"
+
+
 def approval(reviews: list[dict], head: str, mandate_fn=None, mandate_validator=None,
-             justify=None) -> tuple[bool, str]:
+             justify=None, carries=None) -> tuple[bool, str]:
     """(approved, why): the owner's latest decisive review is an APPROVED one
-    submitted on `head`. A review under the owner's account whose body says an
+    submitted on `head`, or on a commit `carries(commit) -> (bool, why)`
+    (`approval_carries`) carries to it; omitted, only on `head`. A review under
+    the owner's account whose body says an
     agent gave it is not the owner's (AGENT_DECLARED), unless it is an approval
     that cites one mandate `mandate_fn(id)` -> (comment, thread) shows in force
     (mandate_check). An agent's other reviews decide nothing, as before.
@@ -644,21 +715,24 @@ def approval(reviews: list[dict], head: str, mandate_fn=None, mandate_validator=
                        f"mandated approval does not override it{tail}")
     if last.get("state") != "APPROVED":
         return False, f"{OWNER_LOGIN}'s latest decisive review is {last.get('state')}{tail}"
-    if last.get("commit_id") != head:
-        return False, (f"{OWNER_LOGIN}'s approval is on {str(last.get('commit_id'))[:12]}, "
-                       f"not this head {head[:12]}: an approval covers only the commit it was given on{tail}")
+    commit = last.get("commit_id")
+    ok, why = (carries or (lambda c: (c == head, "no carry was asked")))(commit)
+    if not ok:
+        return False, (f"{OWNER_LOGIN}'s approval is on {str(commit)[:12]}, "
+                       f"not this head {head[:12]}, and does not carry: {why}{tail}")
+    carried = "" if commit == head else f", carried: {why}"
     if id(last) in under:
         if justify is not None:
             ok, why = justify()
             if not ok:
                 return False, f"a mandated approval is on this head, but {why}{tail}"
         return True, (f"an agent approved this head {head[:12]} under {OWNER_LOGIN}'s account, "
-                      f"declared as an agent's, under {under[id(last)]}")
-    return True, f"{OWNER_LOGIN} approved this head {head[:12]}"
+                      f"declared as an agent's, under {under[id(last)]}{carried}")
+    return True, f"{OWNER_LOGIN} approved this head {head[:12]}{carried}"
 
 
 def decide(raises: list[str], reviews_fn, head: str, mandate_fn=None, body_fn=None,
-           score_fn=None) -> tuple[int, list[str]]:
+           score_fn=None, carries=None) -> tuple[int, list[str]]:
     lines = [f"RAISE {r}" for r in raises]
     lines.append(f"RESULT budget_raises={len(raises)} count")
     if not raises:
@@ -678,7 +752,8 @@ def decide(raises: list[str], reviews_fn, head: str, mandate_fn=None, body_fn=No
         return read[cid]
     try:
         ok, why = approval(reviews, head, mandate if mandate_fn else None,
-                           justify=lambda: justified(body_fn() if body_fn else None, score_fn))
+                           justify=lambda: justified(body_fn() if body_fn else None, score_fn),
+                           carries=carries)
     except Exception as e:  # fail closed: an unread mandate, body or score grants nothing
         lines.append(f"REFUSED: a cited mandate, the body or its score could not be read ({str(e).splitlines()[0][:160] if str(e) else type(e).__name__}); "
                      "a raise needs the owner's approval, and an unread mandate grants none")
@@ -782,7 +857,8 @@ def gate(base: str, head: str, pr: str, repo: str) -> int:
     paths, raises = raises_between(mb, head, lambda sha: _git("ls-tree", "-r", "--name-only", sha).splitlines(), _show)
     print(f"# merge base {mb[:12]}, head {head[:12]}: {len(paths)} budget file(s): {', '.join(paths)}")
     rc, lines = decide(raises, lambda: _reviews(repo, pr), head, lambda cid: _mandate(repo, cid),
-                       lambda: _body(repo, pr), lambda: measured_score(base, head))
+                       lambda: _body(repo, pr), lambda: measured_score(base, head),
+                       lambda sha: approval_carries(sha, head, base, git_reader()))
     print("\n".join(lines))
     return rc
 
@@ -1418,11 +1494,281 @@ def self_test() -> int:
         loose = file_raises(p, text, _j(moved(-1)))
         check(f"{p}: every cap moved the loose way is a raise", len(loose), len(caps))
 
+    for name, got, want in _carry_arms():
+        check(name, got, want)
+
+    for name, got, want in _commit_id_barrier(root) + _reader_barrier(root):
+        check(name, got, want)
+
     for name, got, want in _end_to_end():
         check(name, got, want)
 
     print(f"budget_raise_gate self-test: {n} checks, {fails} failed")
     return 1 if fails else 0
+
+
+# --- the carry rule, against a real scratch repository ------------------------
+
+def _carry_arms() -> list[tuple[str, object, object]]:
+    here = os.path.dirname(os.path.abspath(__file__))
+    sys.path.insert(0, os.path.join(here, "..", "..", "tests"))
+    from throwaway_git import throwaway_git_init
+    out: list[tuple[str, object, object]] = []
+    with tempfile.TemporaryDirectory() as repo:
+        env = throwaway_git_init(repo, "-q", "-b", "main")
+
+        def git(*a):
+            r = subprocess.run(["git", *a], cwd=repo, env=env, capture_output=True, text=True)
+            return r.returncode, r.stdout
+
+        def must(*a) -> str:
+            rc, o = git(*a)
+            if rc:
+                raise RuntimeError(f"fixture git {' '.join(a)} exited {rc}")
+            return o.strip()
+
+        def write(path, text):
+            full = os.path.join(repo, path)
+            os.makedirs(os.path.dirname(full), exist_ok=True)
+            with open(full, "w", encoding="utf-8") as f:
+                f.write(text)
+
+        def commit(files, subject="c", *extra) -> str:
+            for path, text in files.items():
+                write(path, text)
+            must("add", "-A")
+            must("commit", "-q", "--allow-empty", "-m", subject, *extra)
+            return must("rev-parse", "HEAD")
+
+        def on(branch, start=None):
+            must("checkout", "-q", "-B", branch, *([start] if start else []))
+
+        def merged(branch, start, other, extra=None) -> str:
+            on(branch, start)
+            git("merge", "-q", "--no-commit", "--no-ff", other)
+            return commit(extra or {}, "merge")
+
+        # f.txt holds two identical blocks, far apart, so a change can move
+        # between them with the same context.
+        block = "a\nb\nc\n{}\nd\ne\nf\n"
+        pad = "".join(f"p{i}\n" for i in range(20))
+
+        def f_text(first="X", second="X", top="", tail="end"):
+            return top + "start\n" + block.format(first) + pad + block.format(second) + pad + tail + "\n"
+        budgets = "tests/mutation_budgets.json"
+        m0 = commit({"f.txt": f_text(), "g.txt": "g\n", "other.txt": "o\n", budgets: '{"n": 1}\n'})
+        on("pr", m0)
+        a = commit({"f.txt": f_text("Y"), "g.txt": "g changed\n"})
+        on("main", m0)
+        commit({"other.txt": "o2\n"})
+        m2 = commit({"f.txt": f_text(tail="END")})
+        commit({"f.txt": f_text(top="t1\nt2\n", tail="END")})
+
+        def carries(head, approved=a, main="main", runner=git_reader(repo)):
+            return approval_carries(approved, head, main, runner)[0]
+
+        def arm(name, want, *args, **kw):
+            out.append((f"carry: {name}", carries(*args, **kw), want))
+
+        arm("the approved commit is the head", True, a)
+        other = merged("t1", a, "main~2")
+        arm("a clean merge of a main that touched another file", True, other)
+        shifted = merged("t2", a, "main")
+        arm("a clean merge of a main that shifted the file's line numbers", True, shifted)
+        on("t3", a)
+        arm("an empty commit", True, commit({}, "empty"))
+        on("t4", a)
+        commit({"other.txt": "scratch\n"})
+        arm("a change added and reverted", True, commit({"other.txt": "o\n"}))
+        on("t5", a)
+        arm("a branch commit changing code", False, commit({"g.txt": "g again\n"}))
+        arm("a merge that smuggles a line into a file", False,
+            merged("t6", a, "main", {"other.txt": "o2\nsmuggled\n"}))
+        on("t7", a)
+        arm("the approved change moved to other code with the same context", False,
+            commit({"f.txt": f_text(second="Y")}))
+        on("main_conflict", m0)
+        commit({"f.txt": f_text("Z")})
+        arm("a hand-resolved conflicting merge", False,
+            merged("t8", a, "main_conflict", {"f.txt": f_text("YZ")}), main="main_conflict")
+        on("t9", a)
+        bot = commit({budgets: '{"n": 2}\n'}, "ci: pin killed mutants",
+                     "--author=github-actions[bot] <bot@example.test>")
+        arm("a bot commit writing a budget file", False, bot)
+        on("main_part", m0)
+        commit({"g.txt": "g changed\n"})
+        arm("main landed part of the pull request's own diff", False,
+            merged("t10", a, "main_part"), main="main_part")
+        on("t11", m0)
+        forced = commit({"f.txt": f_text("Y"), "g.txt": "g changed\n"}, "rewritten")
+        arm("a force-pushed head that does not descend", False, forced)
+        arm("an unknown head", False, "f" * 40)
+        arm("an unknown approved commit", False, other, approved="f" * 40)
+        arm("no approved commit", False, other, approved=None)
+        arm("an abbreviated approved commit", False, other, approved=a[:12])
+        arm("an abbreviated head", False, other[:12])
+        for name, fails in (("merge-base --is-ancestor", lambda g: g[:2] == ("merge-base", "--is-ancestor")),
+                            ("merge-base with main", lambda g: g[:2] == ("merge-base", "main")),
+                            ("merge-tree", lambda g: g[0] == "merge-tree"),
+                            ("rev-parse", lambda g: g[0] == "rev-parse"),
+                            ("diff", lambda g: g[0] == "diff")):
+            # The real output with rc 1, so only the rc is there to refuse on.
+            arm(f"a failing {name} is no carry", False, shifted,
+                runner=lambda *g: (1, git(*g)[1]) if fails(g) else git(*g))
+        must("config", "alias.noisy", "!printf 'a\\r\\n\\377'; echo noise >&2; exit 3")
+        out.append(("reader: the exit code and stdout alone, byte for byte, in the directory it was given",
+                    (git_reader(repo)("noisy"), git_reader(repo)("rev-parse", "main")),
+                    ((3, "a\r\n\udcff"), git("rev-parse", "main"))))
+        arm("the approved head itself, with no git to ask", True, a, runner=lambda *g: (128, ""))
+        for name, has, want in (("absent objects are fetched, each by its sha", 1, [a, shifted]),
+                                ("objects at hand are not fetched", 0, [])):
+            asked: list = []
+
+            def fetching(*g):
+                if g[0] == "fetch":
+                    asked.append(g[-1])
+                return (has, "") if g[0] in ("cat-file", "fetch") else git(*g)
+            out.append((f"carry: {name}", (carries(shifted, runner=fetching), asked), (True, want)))
+        arm("a merge base that does not read as a 40-hex commit is no carry", False, shifted,
+            runner=lambda *g: (0, git(*g)[1][:12]) if g[:2] == ("merge-base", "main") else git(*g))
+
+    reviews = [{"user": {"login": OWNER_LOGIN, "id": OWNER_ID, "type": OWNER_TYPE},
+                "state": "APPROVED", "commit_id": "a" * 40, "body": "ok"}]
+    head = "b" * 40
+    yes, no = (lambda c: (True, "unchanged")), (lambda c: (False, "changed"))
+    ok, why = approval(reviews, head, carries=yes)
+    out.append(("approval: a carried approval passes and names the carry",
+                (ok, "carried: unchanged" in why), (True, True)))
+    ok, why = approval(reviews, head, carries=no)
+    out.append(("approval: one that does not carry is refused as not this head",
+                (ok, "not this head" in why and "changed" in why), (False, True)))
+    ok, why = approval(reviews, head)
+    out.append(("approval: with no predicate another commit is refused",
+                (ok, "not this head" in why), (False, True)))
+    ok, why = approval(reviews, "a" * 40)
+    out.append(("approval: at the head no carry is named", (ok, "carried" in why), (True, False)))
+    out.append(("approval: CHANGES_REQUESTED refuses though it would carry",
+                approval([dict(reviews[0], state="CHANGES_REQUESTED")], head, carries=yes)[0], False))
+    out.append(("decide: a raise passes on a carried approval, and not without the predicate",
+                (decide(["r"], lambda: reviews, head, carries=yes)[0],
+                 decide(["r"], lambda: reviews, head)[0]), (0, 1)))
+    return out
+
+
+# --- the barrier: no new reader of a review's commit that skips the carry ----
+
+#: (path, function) -> why its own `commit_id` comparison is right.
+COMMIT_ID_ALLOW = {
+    ("tools/audit/seat/merge_train.py", "policy_approval_due"):
+        "asks the carry in the same expression as the comparison",
+    ("tools/pr/outside.py", "approve"):
+        "reads back the review it has just posted at this head, where only that commit will do",
+}
+OWNER_NAMES = {"_is_owner", "OWNER", "OWNER_LOGIN"}
+
+
+def _compares_commit_id(path: str, source: str) -> "list[tuple[str, str]]":
+    """(path, function) of each function, self-tests apart, that names an owner
+    test and compares a review's `commit_id` with something not a constant."""
+    def reads(n) -> bool:
+        if isinstance(n, ast.Subscript):
+            key = n.slice
+        elif isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "get" and n.args:
+            key = n.args[0]
+        else:
+            return False
+        return isinstance(key, ast.Constant) and key.value == "commit_id"
+
+    tree = ast.parse(source, path)
+    tops = [n for body in [tree.body] + [c.body for c in tree.body if isinstance(c, ast.ClassDef)]
+            for n in body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]
+    found = []
+    for fn in tops:
+        if "self_test" in fn.name:
+            continue
+        nodes = list(ast.walk(fn))
+        if not OWNER_NAMES & {getattr(n, "id", getattr(n, "attr", None)) for n in nodes}:
+            continue
+        for c in (n for n in nodes if isinstance(n, ast.Compare)):
+            sides = [c.left, *c.comparators]
+            if any(isinstance(op, (ast.Eq, ast.NotEq))
+                   and any(reads(x) and not isinstance(y, ast.Constant) for x, y in ((l, r), (r, l)))
+                   for op, l, r in zip(c.ops, sides, sides[1:])):
+                found.append((path, fn.name))
+                break
+    return found
+
+
+def _commit_id_barrier(root: str) -> list[tuple[str, object, object]]:
+    planted = ('def gate(r, h):\n    return g._is_owner(r["user"]) and r.get("commit_id") == h\n'
+               'class C:\n    def m(self, r, h):\n        return OWNER and h != r["commit_id"]\n')
+    null = ('def a(r, h):\n    return r.get("commit_id") == h\n'
+            'def b(r):\n    return OWNER and r.get("commit_id") == "x"\n'
+            'def c(r, h):\n    return OWNER and carries(r.get("commit_id"), h)\n'
+            'def _self_test(r, h):\n    return OWNER and r["commit_id"] == h\n')
+    paths = subprocess.run(["git", "-C", root, "ls-files", "tools/*.py"], capture_output=True,
+                           text=True, check=True).stdout.splitlines()
+    found: set = set()
+    unread = []
+    for p in paths:
+        try:
+            with open(os.path.join(root, p), encoding="utf-8") as f:
+                source = f.read()
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", SyntaxWarning)
+                found.update(_compares_commit_id(p, source))
+        except (OSError, SyntaxError, ValueError) as e:
+            unread.append(f"{p}: {type(e).__name__}")
+    return [
+        ("barrier: a planted comparison is caught", _compares_commit_id("p.py", planted),
+         [("p.py", "gate"), ("p.py", "m")]),
+        ("barrier: null control", _compares_commit_id("n.py", null), []),
+        ("barrier: every tools file was parsed", (len(paths) > 0, unread), (True, [])),
+        ("barrier: no unlisted comparison of a review's commit_id (ask approval_carries)",
+         sorted(found - set(COMMIT_ID_ALLOW)), []),
+        ("barrier: every allow-list entry still matches",
+         sorted(set(COMMIT_ID_ALLOW) - found), []),
+    ]
+
+
+#: What a caller may hand `approval_carries` to read git with: the shared
+#: runner, or the method by which the train and the tick reach it.
+READERS = {"git_reader", "git_read"}
+
+
+def _own_runners(path: str, source: str) -> "list[tuple[str, int]]":
+    """(path, line) of each call of `approval_carries`, self-tests apart, whose
+    reader is not one of READERS."""
+    tree = ast.parse(source, path)
+    tests = {id(n) for fn in ast.walk(tree) if isinstance(fn, ast.FunctionDef)
+             and ("self_test" in fn.name or fn.name == "_carry_arms") for n in ast.walk(fn)}
+
+    def name(n):
+        n = n.func if isinstance(n, ast.Call) else n
+        return getattr(n, "attr", getattr(n, "id", None))
+    return [(path, c.lineno) for c in ast.walk(tree)
+            if isinstance(c, ast.Call) and name(c) == "approval_carries" and id(c) not in tests
+            and name(next((k.value for k in c.keywords if k.arg == "git"), c.args[3] if len(c.args) > 3 else None))
+            not in READERS]
+
+
+def _reader_barrier(root: str) -> list[tuple[str, object, object]]:
+    planted = ("g.approval_carries(a, h, m, lambda *x: self.run(x))\napproval_carries(a, h, m, _git)\n"
+               "approval_carries(a, h, m, git=run)\napproval_carries(a, h, m)\n")
+    null = ("g.approval_carries(a, h, m, g.git_reader(root))\napproval_carries(a, h, m, git=self.git_read)\n"
+            "def _self_test():\n    approval_carries(a, h, m, stub)\n")
+    names = subprocess.run(["git", "-C", root, "grep", "-l", "approval_carries(", "--", "tools/*.py"],
+                           capture_output=True, text=True, check=True).stdout.splitlines()
+    found = []
+    for p in names:
+        with open(os.path.join(root, p), encoding="utf-8") as f, warnings.catch_warnings():
+            warnings.simplefilter("ignore", SyntaxWarning)
+            found += _own_runners(p, f.read())
+    return [("readers: a planted runner of a caller's own is caught", _own_runners("p.py", planted),
+             [("p.py", 1), ("p.py", 2), ("p.py", 3), ("p.py", 4)]),
+            ("readers: null control", _own_runners("n.py", null), []),
+            ("readers: the gate, the train and the tick were read", len(names) >= 3, True),
+            ("readers: no caller of approval_carries brings its own runner (use git_reader)", found, [])]
 
 
 # --- the entry point, end to end ---------------------------------------------
@@ -1539,6 +1885,18 @@ def _end_to_end() -> list[tuple[str, object, object]]:
         def approved(sha: str) -> dict:
             return {"user": own, "state": "APPROVED", "commit_id": sha}
 
+        # A merge of a main that moved elsewhere, over the approved raise.
+        other_main = branch("other-main", {"A.md": "a2\n"})
+        git("checkout", "-q", "-B", "carried", raise_)
+        git("merge", "-q", "--no-ff", "-m", "Merge main", other_main)
+        carried = git("rev-parse", "HEAD").strip()
+        edited = commit({"A.md": "a3\n"}, "edited")
+        git("checkout", "-q", "main")
+        for name, sha, want in (("whose own diff is unchanged passes", carried, 0),
+                                ("with one more edit is refused", edited, 1)):
+            rc_, text, _ = run(sha, [[approved(raise_)]], argv=["--base", other_main, "--head", sha, "--pr", "7"])
+            out.append((f"e2e: a raise approved at an earlier head {name}",
+                        (rc_, "carried: " in text), (want, want == 0)))
         rc_, text, calls = run(routine)
         out.append(("e2e: a routine edit exits 0 (null control)", rc_, 0))
         out.append(("e2e: ... reads no reviews", calls, []))

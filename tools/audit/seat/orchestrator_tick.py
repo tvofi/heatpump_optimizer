@@ -336,6 +336,12 @@ class Tick:
                            capture_output=True, text=True)
         return r.returncode, r.stdout + r.stderr
 
+    def git_read(self, *a: str) -> tuple[int, str]:
+        """(rc, stdout) by the approval gate's one reader, never `git`, whose answer has stderr behind it."""
+        if self._git is not None:
+            return self._git(list(a))
+        return _module("budget_raise_gate_tick", "tools/policy/budget_raise_gate.py").git_reader(self.checkout)(*a)
+
     def proc(self, pattern: str) -> list[tuple[int, str]]:
         if self._proc is not None:
             return self._proc(pattern)
@@ -1224,7 +1230,8 @@ class Tick:
                 if argv[:1] == ["gh"]:
                     return self.gh(argv[1:])
                 return self.git(argv[1:]) if argv[:1] == ["git"] else (1, "the tick runs gh and git only")
-            self._mt = mt.Train(self.repo, Path("."), None, "", (), 0, run=run, log=lambda _m: None)
+            self._mt = mt.Train(self.repo, Path("."), None, "", (), 0, run=run, log=lambda _m: None,
+                                git_read=self.git_read)
             tip = getattr(self, "_main_sha", "")  # the pass's own read; MAIN re-reads these runs as a 304
             self._main_at = functools.cache(lambda: self._mt.main_reading(self.check_runs(tip) if mt.is_sha(tip) else None))
         return self._mt
@@ -1433,7 +1440,7 @@ class Tick:
         if lines is None:
             self.unreadable(S, "CODEOWNERS at origin/main", "git show failed")
             return
-        checked = 0
+        checked, fetched = 0, False
         for pr in sorted(prs, key=lambda p: p.get("createdAt") or ""):
             n, head = pr["number"], pr.get("headRefOid") or ""
             files = (self._files or {}).get(n)
@@ -1464,10 +1471,17 @@ class Tick:
                           flag=True)
                 continue
             last = mine[-1]
-            if last["commit_id"] != head:
+            try:  # the gates' one rule for a review on another commit
+                # against an old main a merge of the new one reads as edited
+                fetched = fetched or self.git(["fetch", "-q", "origin", "main"])[0] == 0
+                g = _module("budget_raise_gate_tick", "tools/policy/budget_raise_gate.py")
+                ok, why = g.approval_carries(last["commit_id"], head, "origin/main", self.git_read)
+            except Exception as e:  # fail closed: an unread carry is none
+                ok, why = False, f"the carry could not be read ({type(e).__name__})"
+            if not ok:
                 self.line(S, f"#{n}: stale {OWNER} review (at "
                              f"{last['commit_id'][:12]}, head {head[:12]}) -- "
-                             "re-point the owner review at the head", flag=True)
+                             f"re-point the owner review at the head: {why}", flag=True)
             live = getattr(self, "_mandate_live", None)
             m = MANDATE_CITE.search(last.get("body") or "")
             if live and m and int(m.group(1)) != int(live):
@@ -4119,6 +4133,62 @@ def self_test() -> int:
                      for x in t.findings) == want),
             ])
             total, failed = total + a, failed + f
+
+        # ---- an owner review on another commit whose diff is unchanged ----
+        def carried_git(tree):
+            base = git_factory(files="tools/audit/seat/x.py",
+                               show={"origin/main:" + CODEOWNERS: "/tools/ @tvofi\n"})
+
+            def git(argv):
+                if argv[:1] == ["cat-file"] or argv[:2] == ["merge-base", "--is-ancestor"]:
+                    return 0, ""
+                if argv[:1] == ["merge-tree"]:
+                    return 0, V + "\n"
+                if argv[:1] == ["rev-parse"]:
+                    return 0, tree + "\n"
+                return base(argv)
+            return git
+
+        def raising_git(argv):
+            if argv[:1] == ["show"]:
+                return carried_git(V)(argv)
+            raise OSError("no git")
+
+        for label, git, want in (("a carrying approval", carried_git(V), False),
+                                 ("a moved tree", carried_git(H1), True),
+                                 ("a raising git", raising_git, True)):
+            t = tick(prs=[pr_obj(50, H1)], runs_at={H1: [run_obj("tests")]},
+                     reviews={50: rv_old})
+            t.checkout = str(version)
+            t._files = {50: ["tools/audit/seat/x.py"]}
+            t._git = git
+            t.owner_reviews("PRS", [{"number": 50, "headRefOid": H1,
+                                     "createdAt": iso(NOW)}])
+            a, f = check("owner review carry", [
+                (f"{label}: stale {'flagged' if want else 'not flagged'}",
+                 any("stale" in x["text"] for x in t.findings) == want),
+            ])
+            total, failed = total + a, failed + f
+
+        # The same line through the tick's own reader, over a real merge whose
+        # driver writes to stderr. origin moved after this clone last fetched it,
+        # so the tick must fetch it: against the old one the merge reads as edited.
+        with tempfile.TemporaryDirectory() as d:
+            shas = mt.noisy_driver_merge(d, {CODEOWNERS: "/tools/ @tvofi\n"}, stale=True)
+            for name, want in (("merged", False), ("edited", True)):
+                head = shas[name]
+                t = tick(prs=[pr_obj(50, head)], runs_at={head: [run_obj("tests")]}, checkout=d,
+                         reviews={50: [dict(rv_old[0], commit_id=shas["approved"])]})
+                t._git = None  # the real runner
+                t._files = {50: ["tools/audit/seat/x.py"]}
+                t.owner_reviews("PRS", [pr_obj(50, head)])
+                lines = [x["text"] for x in t.findings if "stale" in x["text"]]
+                a, f = check(f"owner review, real git with a driver on stderr: {name}", [
+                    (f"stale {'flagged' if want else 'not flagged'}", len(lines) == int(want)),
+                    ("the train this tick builds reads the same checkout and says the same",
+                     t._train()._carries_to(head)(shas["approved"])[0] is not want),
+                    ("the driver did write", "noisy driver" in shas["stderr"])])
+                total, failed = total + a, failed + f
 
         # ---- mandate expiry warning ----
         if gate_ok:

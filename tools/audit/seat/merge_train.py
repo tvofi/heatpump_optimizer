@@ -1899,6 +1899,63 @@ JUSTIFIED_BODY = ("## Summary\n\nRaise.\n\n## Raise justification\n\n- Payments 
                   "- Architecture score: dS +0.4 IMPROVES\n")
 
 
+def noisy_driver_merge(d, files: "dict | None" = None, stale: bool = False) -> dict:
+    """A repository at <d>, its own `origin`, holding one pull request whose
+    clean merge of main ran a merge driver that writes to stderr, as this
+    repository's drivers do: {"approved", "merged", "edited" (a branch commit on
+    top of the merge), "stderr" (what the driver wrote)}. <stale>: the clone's
+    origin/main is still the fork point. For a self-test that runs a program's
+    own git runner, which `carry_fixture` cannot; the tick's uses it too."""
+    from throwaway_git import throwaway_git_init
+    env = throwaway_git_init(d, "-q", "-b", "main")
+
+    def git(*a, err: bool = False) -> str:
+        r = subprocess.run(["git", *a], cwd=d, env=env, capture_output=True, text=True, check=True)
+        return r.stderr if err else r.stdout.strip()
+
+    def commit(first: str, last: str, msg: str, more: "dict | None" = None) -> str:
+        for f, text in {**(more or {}), "ledger": "\n".join([first, *"abcdefgh", last, ""])}.items():
+            (Path(d) / f).parent.mkdir(parents=True, exist_ok=True)
+            (Path(d) / f).write_text(text)
+        git("add", "-A")
+        git("commit", "-qm", msg)
+        return git("rev-parse", "HEAD")
+
+    git("config", "merge.noisy.driver", "echo noisy driver: resolved >&2; git merge-file %A %O %B")
+    git("remote", "add", "origin", str(d))
+    fork = commit("1", "1", "fork", {".gitattributes": "ledger merge=noisy\n", **(files or {})})
+    git("checkout", "-qb", "pr")
+    out = {"approved": commit("2", "1", "the pull request")}
+    git("checkout", "-q", "main")
+    commit("1", "3", "main moves")
+    git("checkout", "-q", "pr")
+    out["stderr"] = git("merge", "-q", "--no-ff", "-m", "Merge main", "main", err=True)
+    out["merged"] = git("rev-parse", "HEAD")
+    out["edited"] = commit("2", "4", "one more line")
+    git("update-ref", "refs/remotes/origin/main", fork if stale else "main")
+    return out
+
+
+def carry_fixture(world: dict, argv: list[str]) -> "tuple[int, str] | None":
+    """A stubbed `run`'s answer to approval_carries' git reads for an approval
+    at world["carried"], a commit whose own diff the head left unchanged. None:
+    not a read of that commit's carry."""
+    a, tree = world.get("carried"), "7" * 40
+    if not a:
+        return None
+    if argv[:2] == ["git", "cat-file"] or argv[:4] == ["git", "merge-base", "--is-ancestor", a]:
+        return 0, ""
+    if argv[:3] == ["git", "merge-base", "origin/main"]:
+        return 0, "e" * 40 + "\n"
+    if argv[:2] == ["git", "merge-tree"] and a in argv:
+        return 0, tree + "\n"
+    if argv[:2] == ["git", "rev-parse"] and argv[2].endswith("^{tree}"):
+        return 0, tree + "\n"
+    if argv[:2] == ["git", "diff"] and "--no-textconv" in argv:
+        return 0, "+x\n"
+    return None
+
+
 def budget_fixture(budgets: "dict | None", argv: list[str], base: str) -> "tuple[int, str] | None":
     """A stubbed `run`'s answer to raise_hold's tree and blob reads from a
     budget world (above): the base tree is <base>, any other sha the head.
@@ -2787,7 +2844,10 @@ class Train:
                  bot_prs: bool = False, pre_flight: bool = False,
                  free_holders: bool = False, critical=None, outside=None, hotfix=None, blast=None,
                  clock: "callable" = time.monotonic, wall: "callable" = time.time, stamp: bool = False,
-                 detach=None) -> None:
+                 detach=None, git_read=None) -> None:
+        # `git_read`: a self-test's answer to `approval_carries`' git reads; the
+        # gate's own reader over `root` otherwise, whatever `run` is.
+        self.root, self._git_read = ROOT, git_read
         self.repo, self.state, self.mandate, self.role = repo, state, mandate, role
         if base != "main" and not base.startswith("batch/"):
             raise ValueError(f"--base {base}: main, or a batch/ rehearsal base")
@@ -3530,12 +3590,12 @@ class Train:
         re-read at the merge moment by the caller (`land`; batch admission
         calls this too, as an early refusal that costs no proof):
 
-          1. the owner's APPROVED review sits at EXACTLY this head -- never
-             a stale approval, the review is the substitute for the human
-             the stop existed to keep in the loop; policy content that
-             moved after the review is refused as that change, since the
-             carry behaviour (a blob-identical bot commit, an automatic
-             main merge) binds a verdict, not an owner's review of content;
+          1. the owner's APPROVED review sits at this head, or at a commit
+             whose approval carries to it because the pull request's own diff
+             is unchanged (`budget_raise_gate.approval_carries`, #4546); any
+             other move is refused, and policy content that moved after the
+             review is refused as that change: the review is the substitute
+             for the human the stop existed to keep in the loop;
           2. a mandate covering policy merging is in force AT THE MERGE,
              read by budget_raise_gate's own rules (mandate_state: the
              pinned owner's grammar comment on the tracking issue, its
@@ -3570,12 +3630,12 @@ class Train:
             if code:
                 raise Stop("policy", head_pol + ": the reviews could not be read: " + why.strip()[-160:])
             reviews += [posting] if posting else []
-            ok, why = g.approval(reviews, h, mandate_fn, merge_mandate)
+            ok, why = g.approval(reviews, h, mandate_fn, merge_mandate, carries=self._carries_to(h))
             if not ok:
                 raise Stop("policy", head_pol + ": " + (self._policy_move(h, pol, reviews) or why))
             cited = {int(a or b) for r in reviews
                      if g._is_owner(r.get("user")) and r.get("state") == "APPROVED"
-                     and r.get("commit_id") == h
+                     and self._carries_to(h)(r.get("commit_id"))[0]
                      for a, b in g.MANDATE_CITE.findall(r.get("body") or "")}
             if not cited:
                 raise Stop("policy", head_pol + ": the owner's approval at this head cites no mandate "
@@ -3591,6 +3651,22 @@ class Train:
             raise Stop("policy", head_pol + f": the policy read failed "
                        f"({str(e).splitlines()[0][:160] if str(e) else type(e).__name__}); "
                        "an unread mandate grants nothing") from None
+
+    def _carries_to(self, h: str):
+        """`budget_raise_gate.approval_carries` bound to head <h>, this train's
+        `git_read` and origin/main: the one rule for an owner approval given on
+        another commit, asked by every gate below that compares one with a head.
+        origin/main is fetched first when the commit is another one: a head that
+        merged a main this clone has not seen would read as edited."""
+        def carries(commit) -> "tuple[bool, str]":
+            if commit != h:
+                self.run(["git", "fetch", "-q", "origin", "main"])
+            return _mandate_gate().approval_carries(commit, h, "origin/main", self.git_read)
+        return carries
+
+    def git_read(self, *a: str) -> tuple[int, str]:
+        """(rc, stdout) by the gate's one reader, never `run`, whose answer has stderr behind it."""
+        return (self._git_read or _mandate_gate().git_reader(self.root))(*a)
 
     def _policy_move(self, h: str, pol: list[str], reviews: list[dict]) -> str:
         """When the approval read refused, name whether the policy CONTENT
@@ -3795,7 +3871,8 @@ class Train:
         try:
             ok, why = g.approval(self._reviews(pr, "the owner's approval"), h, self._mandate_read,
                                  lambda _r, cid, c, t: g.mandate_state(cid, c, t, now, at, "merge"),
-                                 justify=lambda: g.justified(self._body(pr), lambda: self._measured_score(g, h)))
+                                 justify=lambda: g.justified(self._body(pr), lambda: self._measured_score(g, h)),
+                                 carries=self._carries_to(h))
         except Stop:
             raise
         except Exception as e:  # fail closed: an unread approval is none
@@ -4059,9 +4136,14 @@ class Train:
             # A budget file beside the policy: whether it raises is the owner's
             # (0013, `raise_hold`), and this post must never stand in for that.
             return None, pol, "the head changes a budget file, which stays the owner's"
-        if any(g._is_owner(r.get("user")) and r.get("state") == "APPROVED" and r.get("commit_id") == h
+        if any(g._is_owner(r.get("user")) and r.get("state") == "APPROVED"
+               and (r.get("commit_id") == h
+                    or cid in {int(a or b) for a, b in g.MANDATE_CITE.findall(r.get("body") or "")}
+                    and self._carries_to(h)(r.get("commit_id"))[0])
                for r in self._reviews(pr, "the policy approval")):
-            return None, pol, ""  # the owner's approval is at the head already: never re-posted
+            # At the head already, or carried to it: never re-posted. A carried one
+            # must cite this mandate, or `policy_gate` would refuse it at the merge.
+            return None, pol, ""
         own = [r for r in self._reviews(pr, "the policy approval")
                if g._is_owner(r.get("user")) and not g.AGENT_DECLARED.search(r.get("body") or "")
                and r.get("state") in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED")]
@@ -4085,8 +4167,8 @@ class Train:
 
     def policy_approve(self, pr: int, h: str, item: dict, files: list[str]) -> None:
         """Step 5's approval, posted (R10-TRAIN-UPGRADE, triage P84): a head
-        changing policy paths lands only on the owner's APPROVED review at
-        exactly that head citing a mandate in force (`policy_gate`), and before
+        changing policy paths lands only on the owner's APPROVED review at that
+        head, or carried to it, citing a mandate in force (`policy_gate`), and before
         this nothing in the train posted one -- so a policy head left the train
         for a hand-run merge loop. Under a --mandate naming one comment id that
         `mandate_state` reads in force NOW for policy merging, with no owner
@@ -6088,7 +6170,8 @@ class Train:
             pol = self.policy_paths(files)
             if pol and not self.mandate_id():
                 g = _mandate_gate()
-                if not any(g._is_owner(r.get("user")) and r.get("state") == "APPROVED" and r.get("commit_id") == h
+                if not any(g._is_owner(r.get("user")) and r.get("state") == "APPROVED"
+                           and self._carries_to(h)(r.get("commit_id"))[0]
                            for r in self._reviews(pr, "the policy admission")):
                     return (f"policy: {', '.join(pol)} changed, with no owner approval at {h[:12]} and no "
                             "--mandate id to post one under")
@@ -6506,6 +6589,9 @@ def _self_test() -> int:
                 h = world["heads"].pop(0) if len(world["heads"]) > 1 else world["heads"][0]
                 world["_last_head"] = h
                 return 0, h
+            got = carry_fixture(world, argv)
+            if got is not None:
+                return got
             if "merge-base --is-ancestor" in a:
                 return (0 if world["contains"].pop(0) else 1) if world["contains"] else 0, ""
             if "remerge_main.sh" in a:
@@ -6641,7 +6727,7 @@ def _self_test() -> int:
             globals()["_outside_gate"], Train.fork_head = (lambda: world["gate"]), real_fork_head
         with tempfile.TemporaryDirectory() as d:
             rc = Train("o/r", Path(d), mandate, "the orchestrator", ("nightly-status",), min_runs,
-                       run=run_traced, sleep=lambda s: None, log=logline, polls=opts.pop("polls", 2), merge_tries=3,
+                       run=run_traced, git_read=lambda *a: run_traced(["git", *a]), sleep=lambda s: None, log=logline, polls=opts.pop("polls", 2), merge_tries=3,
                        approval_carry=approval_carry, base=base, **opts).train(q or [dict(item)])
             for key, name in (("approve_body", "approve7.md"), ("carry_body", "carry7.md")):
                 f = Path(d) / name
@@ -7212,6 +7298,38 @@ def _self_test() -> int:
     check("an approval not at this exact head is refused as that, when the policy blobs did not move",
           rc == 1 and "policy:" in lines[-1] and "not this head" in lines[-1]
           and not merged(calls) and no_app())
+    C = "f" * 40
+    rc, lines, calls = go({**POL, "reviews": [owner_review(C, NOW)], "mandate": mandate(NOW), "carried": C})
+    check("policy_gate: an approval at another commit whose own diff is unchanged carries, and lands",
+          rc == 0 and merged(calls))
+    rc, lines, calls = go({**POL, "reviews": [owner_review(C, NOW), dict(owner_review(H0, NOW), body="ok")],
+                           "mandate": mandate(NOW)})
+    check("policy_gate: a mandate cited only by an approval that does not carry is not this head's",
+          rc == 1 and "cites no mandate" in lines[-1] and not merged(calls))
+    asked: list = []
+
+    def reads(argv, **_kw):
+        asked.append(argv[1:3])
+        return carry_fixture({"carried": C}, argv) or (0, "")
+    with tempfile.TemporaryDirectory() as d:
+        ask = Train("o/r", Path(d), None, "", (), 1, run=reads, git_read=lambda *a: reads(["git", *a]))._carries_to("d" * 40)
+    check("_carries_to: origin/main is fetched before a read (null control: a commit it cannot place does not carry)",
+          ask(C)[0] is True and asked[0] == ["fetch", "-q"] and ["diff", "--no-ext-diff"] in asked
+          and ask("9" * 40)[0] is False)
+    asked.clear()
+    check("_carries_to: an approval at the head carries and reads nothing",
+          ask("d" * 40)[0] is True and asked == [])
+    with tempfile.TemporaryDirectory() as d:
+        shas = noisy_driver_merge(d)
+        t = Train("o/r", Path(d), None, "", (), 1, log=lambda s: None,
+                  run=lambda argv, **kw: Train._run(argv, **{**kw, "cwd": d}))
+        t.root = Path(d)  # no reader is handed over: the one the train makes for itself is under test
+        ask = t._carries_to(shas["merged"])
+        check("_carries_to, the train's real reader over a real merge whose driver writes to stderr: the clean merge "
+              "of main carries (null controls: the driver did write, and a branch commit on top does not carry)",
+              ask(shas["approved"]) == (True, f"the pull request's own diff is unchanged since {shas['approved'][:12]}")
+              and "noisy driver" in shas["stderr"]
+              and t._carries_to(shas["edited"])(shas["approved"])[0] is False)
     # STEP 5'S APPROVAL, POSTED (R10-TRAIN-UPGRADE, triage P84): under a --mandate
     # naming one comment id in force for policy merging, a policy head with no
     # owner approval at it gets one, citing that id; policy_gate, unchanged,
@@ -7254,6 +7372,15 @@ def _self_test() -> int:
                           mandate=str(MID))
     check("policy post: an owner approval already at the head is not re-posted, and it lands",
           rc == 0 and merged(calls) and posts(calls) == 0)
+    for label, over, want in (
+            ("a carried approval citing this mandate is not re-posted", {"carried": "f" * 40}, 0),
+            ("one that does not carry is re-posted", {}, 1),
+            ("a carried one citing another mandate is re-posted", {"carried": "f" * 40, "cite": MID + 7}, 1)):
+        prior = owner_review("f" * 40, NOW)
+        prior["body"] = prior["body"].replace(str(MID), str(over.get("cite", MID)))
+        rc, lines, calls = go({**POL, "reviews": [prior], "mandate": mandate(NOW), "post_user": OWNER, **over},
+                              mandate=str(MID))
+        check(f"policy_approval_due: {label}", posts(calls) == want and (want == 1 or rc == 0 and merged(calls)))
     rc, lines, calls = go({"reviews": [], "mandate": mandate(NOW), "post_user": OWNER}, mandate=str(MID))
     check("policy post: a head changing no policy path posts nothing (the app approval path, as today)",
           rc == 0 and merged(calls) and posts(calls) == 0)
@@ -7557,6 +7684,13 @@ def _self_test() -> int:
     check("a planted raise with a healthy body under the mandate in force lands as the owner's, "
           "nothing re-posted", rc == 0 and merged(calls) and not approved(calls)
           and any("approved (owner)" in ln for ln in lines))
+    for carried in ("f" * 40, None):
+        rc, lines, calls = go(dict(PLANT, reviews=[dict(owner_review("f" * 40, NOW), id=RID)], carried=carried,
+                                   mandate=mandate(NOW), pr_body=JUST), mandate=CB)
+        check("raise_hold: a raise approved at another commit lands when the approval carries, nothing re-posted"
+              if carried else "raise_hold: and stops as not this head when it does not carry",
+              rc == 0 and merged(calls) and not approved(calls) if carried
+              else rc == 1 and "not this head" in lines[-1] and not merged(calls))
     rc, lines, calls = go(dict(PLANT, reviews=[], mandate=mandate(NOW), pr_body=JUST), mandate=CB)
     check("a planted raise with no owner review stops, and the Stop carries the gate's why",
           rc == 1 and not merged(calls) and "a raise is the owner's" in lines[-1]
@@ -11905,13 +12039,14 @@ def _state_self_test(check, go, merged, throwaway_git_init) -> None:
             if "/comments" in a:
                 return 0, _jl([])
             return 1, "unexpected " + a
-        saved, buf = Train._run, io.StringIO()
+        saved, buf = (Train._run, Train.git_read), io.StringIO()
         Train._run = staticmethod(fake_run)
+        Train.git_read = lambda self, *a: fake_run(["git", *a])
         try:
             with contextlib.redirect_stdout(buf):
                 rc = main(["classify", "a" * 40, *flags])
         finally:
-            Train._run = saved
+            Train._run, Train.git_read = saved
         return rc, buf.getvalue()
 
     BUDGET_F = ["tests/structure_budgets.json", "tools/x.py"]
@@ -13610,9 +13745,11 @@ def _add_self_test(check) -> None:
     def stub(w: dict):
         def run(argv, cwd=ROOT, stdin=None):
             a = " ".join(argv)
-            got = budget_fixture(w.get("budgets"), argv, B)
+            got = carry_fixture(w, argv) or budget_fixture(w.get("budgets"), argv, B)
             if got is not None:
                 return got
+            if argv[:2] == ["git", "merge-tree"]:  # an approval at a commit not `carried` carries nothing
+                return 1, ""
             if "isDraft" in argv:
                 return 0, "true" if w.get("is_draft") else "false"
             if argv[:2] == ["git", "ls-remote"]:  # verdict/<pr>'s confirmed tip
@@ -13653,7 +13790,8 @@ def _add_self_test(check) -> None:
         return run
 
     def admit(mandate=None, comment="42", **w) -> "str | None":
-        return Train("o/r", Path("."), mandate, "", (), 1, run=stub(w)).admit_add(
+        run = stub(w)
+        return Train("o/r", Path("."), mandate, "", (), 1, run=run, git_read=lambda *a: run(["git", *a])).admit_add(
             {"pr": w.get("pr", 7), "verdict": w.get("verdict", H), "verdict_comment": comment})
 
     check("admit_add: a green, rowed, carried head is admitted (null control)", admit() is None)
@@ -13700,6 +13838,11 @@ def _add_self_test(check) -> None:
           admit(files=["CLAUDE.md", f"{ROW_DIR}/7.md"],
                 reviews=[{"user": owner, "state": "APPROVED", "commit_id": H, "body": "ok"}]) is None
           and admit(mandate=str(MID), files=["CLAUDE.md", f"{ROW_DIR}/7.md"]) is None)
+    moved = dict(files=["CLAUDE.md", f"{ROW_DIR}/7.md"],
+                 reviews=[{"user": owner, "state": "APPROVED", "commit_id": V, "body": "ok"}])
+    check("admit_add: a policy head whose owner approval carries from another commit is admitted; "
+          "one that does not is refused as `policy`",
+          admit(carried=V, **moved) is None and (admit(**moved) or "").startswith("policy: CLAUDE.md changed"))
 
     tmp = tempfile.TemporaryDirectory()
     sleepers: list = []
