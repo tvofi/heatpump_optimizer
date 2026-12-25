@@ -2,3 +2,4 @@
 1798169149 CKPT checked out 3f8ce4bf, starting tests/features_plan.py snapshot e92e88b4c758
 1798169276 CKPT checked out 3f8ce4bf; starting tests/features_plan.py detached snapshot c5c73eff5a99
 1798169292 CKPT re-run features_plan without -I so PYTHONPATH=tests/hastub applies snapshot 8a8db60ae365
+1798169572 CKPT features_plan running, waiting snapshot 542aa5851953
