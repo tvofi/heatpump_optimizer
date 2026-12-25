@@ -13,15 +13,15 @@ HOW TO RUN (binding, overrides any 'wait with sleep' wording below): the session
 A result with any NOT RUN step is never PASS: end with VERDICT: NOT RUN and the list. Run every command your brief names, by its command; do not choose a subset.
 ENVIRONMENT (binding): a test script run outside tests/run.sh needs `PYTHONPATH=tests/hastub`, as CI sets it, and nothing more; tests/run.sh needs none. Without it homeassistant is missing; with custom_components in it features.py fails the check `_bootstrap drops the package directory`, a red of the box alone. For a red suite publish every line that starts with FAIL with the 3 lines after it, never only the count. homeassistant is never installed. Set it in your script for every command; a step that failed with ModuleNotFoundError homeassistant is re-run, never reported as not run or red.
 
-# ciproxy-pinfast-d-553583e7-r3: batch D's pins, the smaller files, fast scripts only, part 3 of 8 (critical path)
+# ciproxy-pinfast-d-86478969-p5: batch D's last pass, part 5 of 5 (critical path)
 
 tvofi/heatpump_optimizer. Read-only: no pull request, no branch push except your result ref. The script exists and is binding; write none of your own and do not change it. It does the checkout, repairs the box, checks itself, measures, publishes its record after every site and from a trap, and writes the one VERDICT line.
-1. `mkdir -p $HOME/pf && git fetch -q origin refs/heads/dispatch/q12-claim && for f in pinfast.py selftest.py; do git show FETCH_HEAD:$f > $HOME/pf/$f; done`. Put nothing else in that folder.
-2. Start it once, from the repository, with exactly this line. It returns at once; the script runs on by itself: `cd <the repository> && unset PYTHONPATH && setsid nohup bash -c "python3 $HOME/pf/pinfast.py run --ref ciproxy/pinfast-d-553583e7-r3 --head 553583e71d003bddf1037d011f6f9ae34596063e --from refs/heads/handoff-wip/r12-batch-d-checks --base 4c8394524d74a8aa1228baface554ea3921ca99e --minus 5ea352d5243b89cec7eb167b090b9b2e8453c80e --not-files zone_learning.py,coordinator.py,ledger.py,valve_store.py,zone_groups.py,config_flow.py,tariff.py,early_cutoff.py,pump_arbiter.py,slot_drivers.py,quick_setup.py,room_source.py,rooms.py,plan_slots.py,scenario_savings.py,zone_solver.py,lockstep.py,thermal_model.py,dhw_charges.py,sysid.py,optimizer.py --shard 3/8 --fast --without tests/entities.py --topic ciproxy-pinfast-d-553583e7-r3 --prove; touch $HOME/done-pinfast" > $HOME/pinfast.log 2>&1 < /dev/null &`
+1. `mkdir -p $HOME/pf && git fetch -q origin refs/heads/dispatch/q12-claim && for f in pinfast.py selftest.py d-86478969-box.json d-86478969-boxfirst.json; do git show FETCH_HEAD:$f > $HOME/pf/$f; done`. Put nothing else in that folder.
+2. Start it once, from the repository, with exactly this line. It returns at once; the script runs on by itself: `cd <the repository> && unset PYTHONPATH && setsid nohup bash -c "python3 $HOME/pf/pinfast.py run --ref ciproxy/pinfast-d-86478969-p5 --head 864789692a92710e1d7e80c06456803e7eb9661e --from refs/heads/handoff-wip/r12-batch-d-checks --only $HOME/pf/d-86478969-box.json --shard 5/5 --first $HOME/pf/d-86478969-boxfirst.json --without tests/entities.py --topic ciproxy-pinfast-d-86478969-p5 --prove; touch $HOME/done-pinfast" > $HOME/pinfast.log 2>&1 < /dev/null &`
    Do NOT start it with your tool's own background option: that ends a command after 30 minutes, and two earlier boxes lost their runs so.
    `--topic` is your seat topic, the one your comms refs carry; the script obeys a STOP by itself.
 3. Wait as CLAIM.md says (wait_for.sh on $HOME/done-pinfast, in the foreground, again and again until it is there). `pgrep -f pinfast.py` shows whether it still runs. NEVER end your turn while the script runs: the box is then taken away and what runs is lost. Your heartbeat stays as the comms text says; the script publishes a sign of life at least every 4 minutes. If the box restarts, start the same command again: it goes on where it ended.
-4. The verdict: PASS = every site killed and pinned. INCOMPLETE = the rest is left for other boxes, which is expected here; the pins written count. Do not edit the record, do not triage anything, do not rerun a site by hand. Post DONE with the ref and end.
+4. The verdict: PASS = every site killed and pinned. INCOMPLETE = some are left open, which is possible here; the pins written count. Do not edit the record, do not triage anything, do not rerun a site by hand. Post DONE with the ref and end.
 Never set FRUGAL_ALLOW_INLINE. homeassistant is never installed.
 
 
@@ -32,4 +32,4 @@ A review's evidence: exactly one file, ev/HEAD.txt, holding the full head SHA it
 
 End of the job: after your return ref is pushed, cancel all monitors and background commands and end the session.
 
-Comms topic `ciproxy-pinfast-d-553583e7-r3`
+Comms topic `ciproxy-pinfast-d-86478969-p5`
