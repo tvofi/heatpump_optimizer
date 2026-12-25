@@ -24,3 +24,4 @@
 1798187956 HB alive
 1798188015 CKPT heartbeat: d12_no_worse part 1/2 still running snapshot 0dfeeef063c8
 1798188045 CKPT scrub of out-1 in progress (delegated) snapshot 37825323b5e4
+1798188124 DONE VERDICT: PASS rc 0, result published to ciproxy/job-d12-cap-352cff84-p1
