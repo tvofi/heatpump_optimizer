@@ -11760,8 +11760,8 @@ R.check("a return inside the plan: each zone is set back until then, and has the
             gone[0][0] <= 16.0 and gone[0][2] <= 16.0 for gone in _ze_trip)
         and len({day[1][0] for day in _ze_trip}) > 2, str((_ze_trip, _ze_stay)))
 _ze_small = _ze_bands(_ze_saved_in(_ze_base, [_ze_za.ZoneAnswer("A", area_m2=1.0, loss_factor=0.5, day_c=17.0)]))[0]
-R.check("a heated zone of a share under one has the ceiling of a heated zone; a comfort that names no emitter is a heated one's",
-        _ze_small[1] == 17.0 + _ze_c.DEFAULT_MAX_TEMP - _ze_c.DEFAULT_COMFORT_TEMP_DAY and _ze_zs.ZoneComfort("a").heated,
+R.check("a heated zone of a share under one has its own target day and night and the ceiling of a heated zone; a comfort that names no emitter is a heated one's",
+        _ze_small[1:] == (17.0 + _ze_c.DEFAULT_MAX_TEMP - _ze_c.DEFAULT_COMFORT_TEMP_DAY, 17.0, 17.0) and _ze_zs.ZoneComfort("a").heated,
         str(_ze_small))
 _ze_fabric = _ZeTP.from_config(_ze_saved_in(_ze_base, _ZE_FOUR)).zone_groups
 R.check("only the underfloor zones have a part of the house's slab",
