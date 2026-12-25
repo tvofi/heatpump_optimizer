@@ -13,7 +13,7 @@ stress rc=1 seconds=924
 backtest rc=0 seconds=90
 boost_drift_replay rc=0 seconds=276
 optimality rc=0 seconds=251
-edge NOT RUN
+edge rc=0 seconds=49
 arch_score_head NOT RUN
 finite_boundary NOT RUN
 --- FAIL lines (with 3 lines after; logs as '    | ' ) ---
