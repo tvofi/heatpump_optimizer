@@ -6,3 +6,4 @@
 1798197031 CKPT heartbeat: stress still running snapshot 7612aaab86f4
 1798197080 HB alive
 1798197309 CKPT heartbeat: stress in memory section snapshot e9e6a0143c91
+1798197429 DONE stress rc=1 published at 2b23ac57, read back; short job, claiming next
