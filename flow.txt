@@ -5,25 +5,25 @@ equal rooms               0.6    62.04    62.04     1.00        0
 equal rooms               0.8    62.04    62.04     1.00        0
 sun in one room           0.0    68.70    57.86     0.64        2
 sun in one room           0.4    68.70    57.86     0.64        2
-sun in one room           0.6    68.70    60.38     0.60        4
-sun in one room           0.8    68.70    58.74     0.80        6
+sun in one room           0.6    68.70    57.86     0.64        2
+sun in one room           0.8    68.70    57.68     0.80        3
 one room wanted at 17     0.0   102.55    58.83     0.85        3
 one room wanted at 17     0.4   102.55    58.83     0.85        3
-one room wanted at 17     0.6   102.55    59.25     0.60        4
-one room wanted at 17     0.8   102.55    58.59     0.80        4
+one room wanted at 17     0.6   102.55    58.73     0.60        4
+one room wanted at 17     0.8   102.55    58.87     0.80        4
 one small emitter         0.0   251.17   151.62     0.18        4
-one small emitter         0.4   251.17   149.19     0.40        4
-one small emitter         0.6   251.17   147.56     0.60        4
-one small emitter         0.8   251.17   146.35     0.80        7
+one small emitter         0.4   251.17   150.11     0.40        2
+one small emitter         0.6   251.17   147.37     0.60        4
+one small emitter         0.8   251.17   146.36     0.80        7
 one leaky room            0.0   378.64   248.26     0.60        4
 one leaky room            0.4   378.64   291.48     0.40        4
 one leaky room            0.6   378.64   240.56     0.60        4
 one leaky room            0.8   378.64   290.69     0.80        4
 two slabs, sun            0.0    53.47    51.85     0.63        4
 two slabs, sun            0.4    53.47    51.85     0.63        4
-two slabs, sun            0.6    53.47    53.35     0.60        5
-two slabs, sun            0.8    53.47    52.59     0.80        5
-sun, evening fire         0.0    72.03    56.41     0.60        2
-sun, evening fire         0.4    72.03    56.41     0.60        2
-sun, evening fire         0.6    72.03    56.92     0.60        6
-sun, evening fire         0.8    72.03    58.93     0.80        8
+two slabs, sun            0.6    53.47    53.20     0.60        2
+two slabs, sun            0.8    53.47    52.58     0.80        5
+sun, evening fire         0.0    72.03    56.40     0.60        2
+sun, evening fire         0.4    72.03    56.40     0.60        2
+sun, evening fire         0.6    72.03    56.40     0.60        2
+sun, evening fire         0.8    72.03    58.21     0.80        7

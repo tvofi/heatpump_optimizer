@@ -1,0 +1,16 @@
+house                  layout found     pump  plant         controlled                       6 h, not learned                   6 h, learned                   1 h, learned
+(each: J first plan, rule minus first, rule minus today's code, Kh under rule minus first; two days)
+one room wanted at 17  direct at wanted heat  leaky light   every room           420.70  -76.09  +18.83  -2.3   325.97  -72.44  -72.25  -6.8   326.08  -72.16  -72.16  -6.8
+one room wanted at 17  direct at wanted water leaky light   every room           327.74  +20.99 -447.17  +7.3   327.71  -69.92 -538.11  -6.4   327.89  -67.87 -535.89  -5.9
+one room wanted at 17  direct at wanted water leaky light   only the first       327.74  +58.85 -409.31 +11.0   327.71  -47.54 -515.74  -1.6   327.89  -43.95 -511.97  -0.3
+one room wanted at 17  direct at wanted water leaky light   all but the first    327.74  +44.58 -423.58  +6.8   327.71  -59.28 -527.48  -7.3   327.89  -59.46 -527.48  -7.3
+one room wanted at 17  direct at wanted water as modelled   only the first       135.21   +4.66  -81.44  -0.5   135.24   +3.78  -82.29  -0.4   140.75   -3.69  -81.93  +2.0
+one room wanted at 17  valve  at wanted heat  leaky light   every room           346.30   -5.49  +34.82  -0.2   244.69   -4.26  -65.55  -3.7   244.57   -4.33  -33.57  -3.7
+one small emitter      valve  at wanted heat  leaky light   every room          1473.96  -55.70 +133.18  -3.8  1310.37  -13.92  +11.36  +0.3  1285.09  -33.47  -33.47  -1.2
+one leaky room         direct at wanted water tight heavy   all but the first    158.90  +23.65 -282.63  +0.0   158.79  +17.54 -288.85  -0.5   158.05  +23.63 -283.50  +0.5
+sun, evening fire      direct 1 K over  heat  tight heavy   every room            80.93   +3.25   +3.19  +0.0    75.91   +7.88   +2.79  -0.1    76.48   +5.23   +2.66  -0.0
+sun, evening fire      direct 1 K over  water tight heavy   every room            81.04   +3.15   +2.22  +0.0    76.19   +0.12   -5.67  -0.0    76.03   +7.20   +4.90  -0.0
+sun, evening fire      direct at wanted water tight heavy   only the first        88.98   +3.65  -10.10  -0.0    84.95   +0.76  -17.02  +0.5    82.91   -2.70  -15.54  +1.0
+sun, evening fire      direct at wanted water emitters -15% only the first       276.62   +1.88 -122.43  +1.4   273.91  -48.46 -175.48  -4.8   274.30  -49.51 -147.31  -4.2
+sun, evening fire      valve  at wanted heat  leaky light   every room           302.56   -7.99   +2.14  -3.1   213.85  -15.40  -93.98  -8.8   216.95  -15.83  -64.90  -8.8
+sun, evening fire      valve  1 K over  heat  tight heavy   every room            69.12   +1.41   +3.46  +0.0    58.73   -0.31   -8.65  +0.2    58.21   -0.18   -3.83  +0.1

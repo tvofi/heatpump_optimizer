@@ -1,0 +1,10 @@
+house                  layout found     pump                       as modelled                    leaky light                    tight heavy                  emitters -15%
+(each: J first plan, rule minus first, rule minus today's code, Kh under rule minus first; two days)
+equal rooms            direct open      heat      124.86   +0.00   +0.00  +0.0   449.83   +0.00  -26.67  +0.0    85.34   +0.00  -10.68  +0.0   130.33   +0.00   -0.04  +0.0
+equal rooms            direct open      water     125.05   +0.00   +0.19  +0.0   452.44   +0.00  -25.94  +0.0    85.50   +0.00  -10.65  +0.0   487.65   +0.00  -34.58  +0.0
+equal rooms            direct at wanted heat      152.97  -28.14  -28.39  -5.6   463.21  -13.18  -34.27  -1.1   115.92  -30.66  -40.37  -3.0   162.37  -32.00  -32.03  -8.4
+equal rooms            direct at wanted water     153.11  -28.06  -54.68  -5.8   471.52  -18.87  -83.73  -1.8   116.47  -30.94  -41.40  -2.7   486.94   +1.10  -81.85  +0.1
+equal rooms            direct 1 K over  heat      126.35   -1.49   -2.55  -0.4   449.84   +0.00  -26.67  +0.0    88.84   -3.55  -25.04  -0.3   133.33   -2.97   -2.86  -0.1
+equal rooms            direct 1 K over  water     127.13   -2.09   -2.62  -0.2   452.45   +0.00  -25.94  +0.0    89.25   -3.76  -19.03  -0.2   487.67   +0.00  -34.58  +0.0
+sun in one room        direct open      heat      137.68  -21.27  -21.27  -2.4   323.03  -37.04  -98.12  -3.0    98.88  -17.73  -39.01  -2.9   147.13  -23.39  -23.05  -2.9
+sun in one room        direct open      water     137.72  -19.30  -19.28  -2.4   324.22  -32.32  -93.17  -2.5    98.95  -17.60  -38.85  -2.9   295.91  -41.53 -116.34  -6.7
