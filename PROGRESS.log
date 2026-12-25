@@ -56,3 +56,4 @@
 1798226840 CKPT interim RESULT pushed to ciproxy/d1-replay-pair (e0f2c91) after 2 of 20 runs; driver's own publish refused on a box path in its copied script, fixed in pubnow.sh; run continues snapshot 421283037325
 1798226846 HB waits for done-ciproxy-d1
 1798227120 HB waits for done-ciproxy-d1
+1798227392 HB waits for done-ciproxy-d1
