@@ -14,6 +14,16 @@
     "old": "    return float(coord._sysid.interval_in_force(_ctx_of(coord)._config.optimization_interval, dt_util.now()))",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/dhw_charges.py:_StoreProgram.plan GUARD_OFF 433166cf": {
+    "killed_by": "tests/features_model.py",
+    "old": "            if not k % 8:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
+  "custom_components/heatpump_optimizer/dhw_charges.py:refill_premium CLAMP_DROP e567ae40": {
+    "killed_by": "tests/features_model.py",
+    "old": "        hi = min(n_steps, j + window + 1)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`hi = (n_steps)`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/duty_legs.py:served_heating RETURN_DEL dbff231e": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return space",

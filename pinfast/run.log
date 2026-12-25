@@ -43,3 +43,6 @@
 01:58:33 KILLED custom_components/heatpump_optimizer/inputs.py:279 RETURN_DEL by tests/typing_ruler.py (23s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 01:58:35 KILLED custom_components/heatpump_optimizer/optimizer.py:751 RETURN_DEL by tests/typing_ruler.py (24s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 02:02:56 KILLED custom_components/heatpump_optimizer/sysid.py:1664 BOOLOP by tests/features_actuation.py (83s): an armed sweep's hold is the cycle's own: a cycle nothing stood down clears an earlier hold while the hour is wrong, and at 03:00 names the short night; so does
+02:04:24 tests/features_model.py: this box's own unchanged run is needed for custom_components/heatpump_optimizer/coordinator.py:5330 GUARD_OFF
+02:04:53 KILLED custom_components/heatpump_optimizer/dhw_charges.py:297 GUARD_OFF by tests/features_model.py (116s): the store program lets other threads in every 8th of its 96 steps, without sleeping
+02:04:55 KILLED custom_components/heatpump_optimizer/dhw_charges.py:134 CLAMP_DROP by tests/features_model.py (119s): displaced space heat is re-bought within 6 h either side, both ends included, else at the dearest step near
