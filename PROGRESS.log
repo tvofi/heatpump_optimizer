@@ -1,3 +1,4 @@
 1798213351 INIT r12-audit-r12-special-cases-judge
 1798213375 HB reports read; fetching trees
 1798213488 HB trees ready
+1798213495 HB waits for done-unshallow
