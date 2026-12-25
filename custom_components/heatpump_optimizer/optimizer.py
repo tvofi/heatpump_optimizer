@@ -73,7 +73,7 @@ from .plan_slots import restate_dhw_cost
 from .published_plan import dhw_plan_info
 from .entry_config import EntryConfig
 from .fd_gradient import batch_fd_gradient as _batch_fd_gradient, run_once as _run_once
-from .manual_plan import _pin_is_free
+from .manual_plan import _pin_is_free, abandon_forced_off, free_pins
 from .comfort_floor import mark_room_floor, raised_floor
 from .payload import (
     CurrentAction,
@@ -3289,6 +3289,7 @@ class _Horizon:
     branch_descents: bool = False
     #: The space plan a cap repair's round starts the serving arm alone from (``_shipped_arm``).
     serve_from: np.ndarray | None = None
+    space_flow: np.ndarray | None = None  # ``WeatherSeries.space_flow``
 
     @property
     def timestamps(self) -> list[datetime]:
@@ -3386,6 +3387,8 @@ class SolveInputs:
     #: start, in the start term and in the published count alike.
     compressor_running: bool = False
     approach: runs.Approach | None = None  # a run's learned first steps, read as received draw
+    #: A solved plan's ``WeatherSeries.space_flow`` (``pump_schedule.PlannedStop.flow``), None where the pump never stands.
+    flow_of: Callable[[_Horizon, OptimizationResult], np.ndarray | None] | None = None
 
 
 def _horizon_weather(series: ForecastSeries, n_steps: int) -> WeatherSeries:
@@ -4743,16 +4746,19 @@ class HeatPumpOptimizer:
         # Per-step valve target schedule, set by the hold-candidate pass below
         # and read by every solve and re-simulation through the closure.
         valve_targets: np.ndarray | None = None
+        space_flow: np.ndarray | None = None
 
         # Solve, then check the solved trajectory against the hard safety lines,
         # release any forced-off pin that would breach one, and solve again.
         # The comfort and tank floors are *soft* penalties in the objective, so
         # clamping a step off does not actually protect the house or tank — only
         # re-solving with the offending pin freed does.
+        horizon: _Horizon
         def _solve(
             extra_starts: tuple[np.ndarray, ...] | None = None, branch: bool = False,
             serve_from: np.ndarray | None = None,
         ) -> OptimizationResult:
+            nonlocal horizon
             horizon = _Horizon(
                 initial_state=initial_state,
                 prices=prices,
@@ -4797,6 +4803,7 @@ class HeatPumpOptimizer:
                 compressor_running=inputs.compressor_running,
                 branch_descents=branch,
                 serve_from=serve_from,
+                space_flow=space_flow,
             )
             if dhw_enabled:
                 return self._optimize_with_dhw(horizon, planner)
@@ -4831,15 +4838,8 @@ class HeatPumpOptimizer:
                 )
                 if not rel_s and not rel_d:
                     break
-                # Per channel: a caller may pin space and leave hot water unpinned.
-                if space_pins is not None:
-                    for i in rel_s:
-                        space_pins[i] = float("nan")
-                        released_space.add(i)
-                if dhw_pins is not None:
-                    for i in rel_d:
-                        dhw_pins[i] = float("nan")
-                        released_dhw.add(i)
+                free_pins(space_pins, released_space, rel_s)
+                free_pins(dhw_pins, released_dhw, rel_d)
                 result = _solve()
             else:
                 # Out of repair rounds. If anything is still breaching, abandon
@@ -4852,26 +4852,18 @@ class HeatPumpOptimizer:
                 if rel_s or rel_d:
                     # Only the breaching channel is abandoned: the other's pins were never unsafe,
                     # and releasing them would report a safety release that did not happen.
-                    for name, pins, released, breaching in (
-                        ("space", release_space, released_space, bool(rel_s)),
-                        ("hot water", release_dhw, released_dhw, bool(rel_d)),
-                    ):
-                        if pins is None or not breaching:
-                            continue
-                        for i in range(len(pins)):
-                            value = float(pins[i])
-                            if not _pin_is_free(value) and value < 0.5:
-                                pins[i] = float("nan")
-                                released.add(i)
-                        # Debug: the ``manual_plan_released`` notification tells the user, once (#2337).
-                        _LOGGER.debug(
-                            "Manual %s plan could not be made safe in %d "
-                            "rounds; releasing every forced-off slot on that "
-                            "channel and planning it freely",
-                            name,
-                            _SAFETY_REPAIR_ROUNDS,
-                        )
+                    if rel_s:
+                        abandon_forced_off("space", release_space, released_space, _SAFETY_REPAIR_ROUNDS)
+                    if rel_d:
+                        abandon_forced_off("hot water", release_dhw, released_dhw, _SAFETY_REPAIR_ROUNDS)
                     result = _solve()
+
+        # Where the plan's own rooms make the space pump stand, the house is planned once more
+        # with the water still. A hand-pinned day keeps the plan its pins made.
+        if inputs.flow_of and space_pins is None and dhw_pins is None and (
+                space_flow := inputs.flow_of(horizon, result)) is not None:
+            weather = replace(weather, space_flow=space_flow)
+            result = _solve((np.asarray(result.power_schedule, dtype=float),))
 
         # --- The hold candidate: can a commanded valve wait for the peak? ---
         #

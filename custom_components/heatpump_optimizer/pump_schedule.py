@@ -31,6 +31,8 @@ from dataclasses import dataclass, replace
 from datetime import date, datetime
 from typing import Any
 
+import numpy as np
+
 from .const import (
     CONF_BUFFER_TANK_TEMP_ENTITY, CONF_BUFFER_TANK_VOLUME, CONF_INDOOR_TEMP_ENTITY, CONF_LOWER_FLOOR_TEMP_ENTITY,
     CONF_WOOD_TANK_TOP_ENTITY, SPACE_PUMP_FLOOR_MARGIN_C, finite_float,
@@ -256,6 +258,41 @@ def tank_stop(house: TankHouse, was: TankStop, now: datetime) -> TankStop:
     if wanted and was.holds:
         return was if age_s < STAND_MAX_S else TankStop(False, now, exercising=True)
     return was if wanted == was.holds or age_s < STOP_WAIT_S else TankStop(wanted, now)
+
+
+@dataclass(frozen=True)
+class PlannedStop:
+    """The tank stop as a plan meets it, for a house whose pump it may hold now (``circulation.planned_stop``)."""
+
+    #: the stop that holds as the plan begins
+    was: TankStop
+    #: the plan's track of each zone a thermometer reads, by its result's field
+    zones: tuple[str, ...]
+    #: the plan's track of the store that a fire warms; None where none does
+    fired: str | None
+    #: the highest target a listed room asks for, °C (``rooms.highest_target_c``)
+    asked_c: float
+    ceiling_c: float
+
+    @staticmethod
+    def fired_track(params: ThermalParameters) -> str:
+        """The plan's track of the store a fire warms: a plan that models one tank has all its heat there."""
+        return "wood_temp_trajectory" if params.two_tank_modelled else "buffer_temp_trajectory"
+
+    def flow(self, h: Any, plan: Any) -> np.ndarray | None:
+        """1 where the pump runs and 0 where :func:`tank_stop` holds it, per step of ``plan``'s
+        own rooms over the horizon ``h``; None where it holds it nowhere."""
+        day = max(1, round(24.0 / h.dt))
+        goals = [max(self.asked_c, float(np.max(np.take(h.comfort_targets, range(i, i + day), mode="wrap")))) for i in range(h.n_steps)]
+        tracks = [getattr(plan, name) for name in self.zones]
+        fired = (getattr(plan, self.fired) or [None] * h.n_steps) if self.fired else [-math.inf] * h.n_steps
+        held, flow = self.was, np.ones(h.n_steps)
+        for i, when in enumerate(h.timestamps):
+            held = tank_stop(TankHouse(
+                allowed=True, rails=[(track[i], h.temp_min_bounds[i]) for track in tracks], top_c=h.temp_max_bounds[i],
+                target_c=goals[i], outdoor_c=h.outdoor_temps[i], fired_c=fired[i], ceiling_c=self.ceiling_c), held, when)
+            flow[i] = 0.0 if held.holds else 1.0
+        return None if flow.all() else flow
 
 
 def space_pump_follows(
