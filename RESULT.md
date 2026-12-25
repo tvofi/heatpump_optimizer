@@ -35,3 +35,4 @@ browser rc=1 seconds=1
 class_ratchet rc=0 seconds=106
 doc_claims rc=0 seconds=438
 harness_headers rc=0 seconds=210
+arch_score rc=0 seconds=1919
