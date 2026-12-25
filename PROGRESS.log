@@ -1,3 +1,4 @@
 1798192280 INIT r12-ciproxy-batchd1on4920-dbbb65dd-browser
 1798192409 HB alive
 1798192534 DONE finished: result is final
+1798192613 DONE FAIL: card_browser rc=1 at browserType.launch (environment: Playwright 1.66.1 wants a chromium build not in the box); plan_view rc=0; result published
