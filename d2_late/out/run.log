@@ -1,0 +1,35 @@
+unshallow finished; shallow=false
+probe-fetch rc=0
+HEAD=0e46c2a5534a47c7c364e05ad3bf20f58225de80
+python=Python 3.14.7 numpy=2.5.5
+RUN: bash d2_late/run.sh null
+two 12 flat 50: differs price 64.450 -> 64.450 (+0.00 %), missed 0.0, plans over the pump met 6, worst by 0.15 kW, over in the shipped 0
+two 12 flat 55: differs price 62.485 -> 61.890 (-0.95 %), missed 0.0, plans over the pump met 0, worst by 0.00 kW, over in the shipped 0
+two 12 night 50: differs price 69.846 -> 69.861 (+0.02 %), missed 1418.6, plans over the pump met 6, worst by 1.44 kW, over in the shipped 0
+two 12 night 55: differs price 68.821 -> 66.462 (-3.43 %), missed 0.0, plans over the pump met 24, worst by 1.35 kW, over in the shipped 0
+two 12 wave 50: differs price 58.094 -> 59.146 (+1.81 %), missed 0.0, plans over the pump met 0, worst by 0.00 kW, over in the shipped 0
+two 12 wave 55: differs price 59.934 -> 58.718 (-2.03 %), missed 0.0, plans over the pump met 0, worst by 0.00 kW, over in the shipped 0
+two 7 flat 50: differs price 72.471 -> 72.491 (+0.03 %), missed 0.0, plans over the pump met 3, worst by 1.09 kW, over in the shipped 0
+two 7 flat 55: differs price 74.040 -> 73.653 (-0.52 %), missed 0.0, plans over the pump met 36, worst by 0.59 kW, over in the shipped 0
+two 7 night 50: differs price 81.233 -> 81.233 (-0.00 %), missed 0.0, plans over the pump met 3, worst by 1.40 kW, over in the shipped 0
+two 7 night 55: differs price 84.011 -> 79.942 (-4.84 %), missed 0.0, plans over the pump met 111, worst by 0.53 kW, over in the shipped 0
+two 7 wave 50: differs price 66.749 -> 67.369 (+0.93 %), missed 0.0, plans over the pump met 0, worst by 0.00 kW, over in the shipped 0
+two 7 wave 55: differs price 71.014 -> 71.031 (+0.03 %), missed 0.0, plans over the pump met 3, worst by 0.26 kW, over in the shipped 0
+two 2 flat 50: differs price 81.723 -> 83.155 (+1.75 %), missed 0.0, plans over the pump met 64, worst by 0.73 kW, over in the shipped 0
+two 2 night 50: differs price 95.104 -> 97.836 (+2.87 %), missed 0.0, plans over the pump met 9, worst by 2.33 kW, over in the shipped 0
+two 2 wave 50: differs price 78.936 -> 78.531 (-0.51 %), missed 0.0, plans over the pump met 6, worst by 0.01 kW, over in the shipped 0
+two 2 wave 55: differs price 81.554 -> 81.600 (+0.06 %), missed 0.0, plans over the pump met 15, worst by 1.85 kW, over in the shipped 0
+one 12 flat 50: differs price 57.795 -> 57.836 (+0.07 %), missed 0.0, plans over the pump met 6, worst by 3.20 kW, over in the shipped 0
+one 12 night 50: differs price 64.777 -> 64.764 (-0.02 %), missed 0.0, plans over the pump met 6, worst by 2.29 kW, over in the shipped 0
+one 12 night 55: differs price 65.189 -> 63.420 (-2.71 %), missed 0.0, plans over the pump met 72, worst by 0.84 kW, over in the shipped 0
+one 12 wave 50: differs price 51.625 -> 55.212 (+6.95 %), missed 0.0, plans over the pump met 3, worst by 0.01 kW, over in the shipped 0
+one 12 wave 55: differs price 56.566 -> 56.508 (-0.10 %), missed 0.0, plans over the pump met 0, worst by 0.00 kW, over in the shipped 0
+one 7 flat 50: differs price 71.870 -> 71.868 (-0.00 %), missed 0.0, plans over the pump met 9, worst by 3.23 kW, over in the shipped 0
+one 7 night 50: differs price 83.221 -> 83.202 (-0.02 %), missed 0.0, plans over the pump met 49, worst by 3.24 kW, over in the shipped 0
+one 7 wave 50: differs price 64.848 -> 65.102 (+0.39 %), missed 0.0, plans over the pump met 18, worst by 0.08 kW, over in the shipped 0
+one 7 wave 55: differs price 71.035 -> 70.954 (-0.11 %), missed 0.0, plans over the pump met 9, worst by 0.90 kW, over in the shipped 0
+one 2 flat 50: differs price 86.360 -> 86.050 (-0.36 %), missed 0.0, plans over the pump met 26, worst by 1.37 kW, over in the shipped 0
+one 2 wave 50: differs price 80.442 -> 80.805 (+0.45 %), missed 0.0, plans over the pump met 6, worst by 0.03 kW, over in the shipped 0
+one 2 wave 55: differs price 83.920 -> 85.189 (+1.51 %), missed 0.0, plans over the pump met 12, worst by 1.10 kW, over in the shipped 0
+done 28
+run.sh rc=0
