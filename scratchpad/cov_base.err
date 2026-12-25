@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/root/rev/proto/coverage.py", line 5, in <module>
+    from rows import ROWS
+  File "/root/rev/proto/rows.py", line 72, in <module>
+    import heatpump_optimizer.thermal_model as tm, heatpump_optimizer.valve_store as vs
+  File "/root/base/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
