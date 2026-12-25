@@ -507,6 +507,11 @@ COMBI_PLANTS: dict[str, dict[str, Any]] = {
     "two tanks": {const.CONF_TOPOLOGY_LAYOUT: const.TOPOLOGY_TWO_TANK_4WAY, const.CONF_TWO_ZONE_MODE: const.TWO_ZONE_MODE_ON, **TWO_ZONE_KEYS,
                   const.CONF_WOOD_TANK_TOP_ENTITY: "sensor.matrix_wood_tank_top"},
     "a slab piped to the store": {const.CONF_TOPOLOGY_LAYOUT: const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB, const.CONF_TWO_ZONE_MODE: const.TWO_ZONE_MODE_ON, **TWO_ZONE_KEYS},
+    "one zone, a tank kept under 52 C": {const.CONF_TOPOLOGY_LAYOUT: const.TOPOLOGY_SINGLE_TANK_VALVE, const.CONF_TWO_ZONE_MODE: const.TWO_ZONE_MODE_OFF, const.CONF_BUFFER_MAX_TEMP: 52.0},
+    "two zones, a pump of 50 C at most": {const.CONF_TOPOLOGY_LAYOUT: const.TOPOLOGY_SINGLE_TANK_VALVE, const.CONF_TWO_ZONE_MODE: const.TWO_ZONE_MODE_ON, **TWO_ZONE_KEYS,
+                                          const.CONF_HEAT_PUMP_MAX_OUTLET_TEMP: 50.0},
+    "a slab piped to a tank kept under 52 C": {const.CONF_TOPOLOGY_LAYOUT: const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB, const.CONF_TWO_ZONE_MODE: const.TWO_ZONE_MODE_ON, **TWO_ZONE_KEYS,
+                                               const.CONF_BUFFER_MAX_TEMP: 52.0},
 }
 
 
@@ -523,12 +528,13 @@ def combi_rows() -> list[tuple[str, dict[str, Any], float]]:
 
 def check_combi_plan(res: Any, params: ThermalParameters, *, start_c: float, cycle_due: bool) -> tuple[bool, str]:
     """One pump and one store serve both sides: no step asks for more than the pump draws, and where the user's limit binds the store no
-    charge lifts it over that, but for a disinfection cycle, which ends at its own temperature."""
+    charge lifts it over that, but for a disinfection cycle, which ends at its own temperature. Nothing passes the pump's outlet limit."""
     both = np.asarray(res.power_schedule, dtype=float) + np.asarray(res.dhw_power_schedule, dtype=float)
     if float(both.max()) > params.max_electrical_power + 1e-3:
         return False, f"both_over_max={float(both.max()):.4f}>{params.max_electrical_power:.4f}"
     store, top = params.dhw_store, float(np.max(np.asarray(res.dhw_temp_trajectory, dtype=float)[1:]))
-    most = max(start_c, store.rating_max_temp if cycle_due or not store.limited else store.charge_max_temp)
+    most = store.rating_max_temp if cycle_due or not store.limited else store.charge_max_temp
+    most = max(start_c, min(most, params.pump_max_outlet_c or most))
     if top > most + 0.05:
         return False, f"store_over_limit={top:.2f}>{most:.2f}"
     return True, f"store<={top:.1f}"
