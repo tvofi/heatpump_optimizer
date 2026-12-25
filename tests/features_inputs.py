@@ -5450,7 +5450,7 @@ def _zg_house():
          "exposure_factor": 0.0, "sensor_entity": "sensor.bath", "comfort_day_c": 22.0, "comfort_night_c": 21.0,
          "comfort_min_c": 20.0, "comfort_max_c": 24.0, "adjacency": [["attic", 0.1], ["1-hall_2", 0.3]],
          "actuation_slot": {"climate_entities": ["climate.bath"], "valve_entities": ["number.bath_valve"],
-                            "control_mode": "valve", "min_flow_share": 1.0}},
+                            "control_mode": "valve", "min_flow_share": 1.0}, "from_house": False},
         {"group_id": "attic", "label": "", "rooms": ["sensor.a1", "sensor.a2"], "adjacency": [["bath", 0.3]]},
         {"group_id": "1-hall_2", "label": "Hall"},
     ]
@@ -5513,6 +5513,11 @@ _ZG_REFUSED = {
     "a slab without transfer": (_zg_with(drop=("slab_transfer_kw_per_k",)), "slab_transfer_kw_per_k is above 0 for a slab"),
     "a direct emitter with a slab's mass": (_zg_with(1, slab_mass_kwh_per_k=1.0), "slab_mass_kwh_per_k is above 0 for a slab"),
     "a direct emitter with a slab's transfer": (_zg_with(1, slab_transfer_kw_per_k=1.0), "slab_transfer_kw_per_k is above 0"),
+    "a house's own part that is 1": (_zg_with(from_house=1), "from_house is not a flag"),
+    "one group on the house's masses beside two with their own": (
+        _zg_with(2, from_house=True), "some groups split the house's own masses"),
+    "a copy of the house's mass beside its own part": (
+        [{"group_id": "a", "label": "", "from_house": True, "thermal_mass_kwh_per_k": 3.0}], "unknown thermal_mass_kwh_per_k"),
     "a bypass that is 1": (_zg_with(bypasses_valve=1), "bypasses_valve is not a flag"),
     "a sensor that is no entity": (_zg_with(sensor_entity=""), "sensor_entity holds something"),
     "a night below the minimum": (_zg_with(comfort_night_c=19.9), "comfort temperatures"),
@@ -5547,6 +5552,7 @@ _zg_admitted = {name: got for name, payload in {
     "a night above the day": _zg_with(comfort_night_c=23.5),
     "a night at the minimum and a day at the maximum": _zg_with(comfort_night_c=20.0, comfort_day_c=24.0),
     "a null optional field": _zg_with(sensor_entity=None, comfort_min_c=None, actuation_slot=None),
+    "a slab whose mass is the house's": [{"group_id": "a", "label": "", "from_house": True, "emitter_kind": "slab"}],
     "a conductance of 0": _zg_with(adjacency=[["attic", 0.0]]),
     "a flow share of 0": _zg_with(actuation_slot={"min_flow_share": 0}),
 }.items() if (got := _zg_error(payload))}
@@ -5577,7 +5583,7 @@ R.check("a group stored with every field is written back as it was stored, its s
 _zg_bare = _zg_groups[2]
 R.check("a group stored with its id and label alone is a direct-heated zone of one share and 2 kWh/K, bound to nothing",
         [getattr(_zg_bare, f.name) for f in _zg_fields(_zg_bare)][2:]
-        == [(), 2.0, 1.0, 1.0, "direct", 0.0, 0.0, False, 1.0, 1.0, 1.0, None, None, None, None, None, (), None]
+        == [(), 2.0, 1.0, 1.0, "direct", 0.0, 0.0, False, 1.0, 1.0, 1.0, None, None, None, None, None, (), None, False]
         and _zg.ZoneActuationSlot() == _zg.ZoneActuationSlot((), (), "monitor", 0.0), str(_zg_bare))
 R.check("the groups survive their own JSON, a group of one room among them",
         _zg.deserialize_zone_groups(_zg_json.loads(_zg_json.dumps(_zg_back))) == _zg_groups

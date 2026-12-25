@@ -21351,6 +21351,8 @@ const LAYOUT_COL_X = [16, 260, 504];
 const LAYOUT_COL_TOP = 16;
 const LAYOUT_COL_GAP = 14;
 const LAYOUT_PIPE_SAMPLES = 24;
+// The most orders Tidy up weighs: more than a house without zones has.
+const LAYOUT_TIDY_ORDERS = 120;
 // The distance one arrow-key press moves a box (viewBox units). Small
 // enough that a run of presses still reads as nudging, large enough that
 // crossing the diagram does not take dozens of them; the same order of
@@ -21525,49 +21527,71 @@ function layoutCost(boxes, edges) {
   return cost;
 }
 
-/** Best in-column ordering; returns `{ place: [x, y], … }`. */
+/** The boxes of three ordered columns, each column stacked from the top. */
+function layoutStack(ordered) {
+  const stacked = [];
+  ordered.forEach((boxes, col) => {
+    let y = LAYOUT_COL_TOP;
+    for (const b of boxes) {
+      stacked.push({ place: b.place, col, w: b.w, h: b.h, x: LAYOUT_COL_X[col], y });
+      y += b.h + LAYOUT_COL_GAP;
+    }
+  });
+  return stacked;
+}
+
+/** Best in-column ordering; returns `{ place: [x, y], … }`.
+ *
+ * Every order where there are at most LAYOUT_TIDY_ORDERS of them. A house with
+ * many zones has far more, and the page waits for the answer. There each zone
+ * is put level with the boxes it is piped to, and then two boxes of a column
+ * are swapped while that lowers the cost, over at most that many tries.
+ * Neither depends on where the boxes stand.
+ */
 function layoutArrange(boxes, edges) {
-  const cols = [[], [], []];
-  for (const b of boxes) {
-    const c = b.col;
-    if (c >= 0 && c < 3) cols[c].push(b);
-  }
-  const perms = cols.map((col) => layoutPermutations(col));
+  const cols = [0, 1, 2].map((col) => boxes.filter((b) => b.col === col));
+  let best = null;
   let bestCost = Infinity;
-  let bestIdx = Infinity;
-  let bestPositions = null;
-  let idx = 0;
-  for (const col0 of perms[0]) {
-    for (const col1 of perms[1]) {
-      for (const col2 of perms[2]) {
-        const ordered = [col0, col1, col2];
-        const candidate = [];
-        for (let col = 0; col < 3; col++) {
-          let y = LAYOUT_COL_TOP;
-          for (const b of ordered[col]) {
-            candidate.push({
-              place: b.place,
-              col,
-              w: b.w,
-              h: b.h,
-              x: LAYOUT_COL_X[col],
-              y,
-            });
-            y += b.h + LAYOUT_COL_GAP;
-          }
-        }
-        const cost = layoutCost(candidate, edges);
-        if (cost < bestCost || (cost === bestCost && idx < bestIdx)) {
-          bestCost = cost;
-          bestIdx = idx;
-          bestPositions = {};
-          for (const b of candidate) bestPositions[b.place] = [b.x, b.y];
-        }
-        idx++;
+  const better = (ordered) => {
+    const stacked = layoutStack(ordered);
+    const cost = layoutCost(stacked, edges);
+    if (best && cost >= bestCost) return false;
+    best = stacked;
+    bestCost = cost;
+    return true;
+  };
+  let orders = 1;
+  for (const col of cols) for (let n = 2; n <= col.length; n++) orders *= n;
+  if (orders <= LAYOUT_TIDY_ORDERS) {
+    const perms = cols.map(layoutPermutations);
+    for (const col0 of perms[0]) {
+      for (const col1 of perms[1]) {
+        for (const col2 of perms[2]) better([col0, col1, col2]);
       }
     }
+  } else {
+    better(cols);
+    const rank = new Map(cols.flatMap((col) => col.map((b, i) => [b.place, i])));
+    const level = (b) => {
+      const near = edges.filter((e) => e.includes(b.place)).map((e) => rank.get(e[0] === b.place ? e[1] : e[0]) ?? 0);
+      return near.length ? near.reduce((sum, at) => sum + at, 0) / near.length : 0;
+    };
+    const levelled = [cols[0], cols[1], cols[2].slice().sort((a, b) => level(a) - level(b))];
+    if (better(levelled)) cols[2] = levelled[2];
+    const swaps = cols.flatMap((col, c) => col.flatMap((_, i) => col.slice(i + 1).map((__, k) => [c, i, i + 1 + k])));
+    // Ends after a whole round of swaps without a gain, or at the limit.
+    for (let tries = 1, idle = 0; tries < LAYOUT_TIDY_ORDERS && idle < swaps.length; tries++) {
+      const [c, i, j] = swaps[(tries - 1) % swaps.length];
+      const order = cols[c].slice();
+      [order[i], order[j]] = [order[j], order[i]];
+      const swapped = cols.map((col, at) => (at === c ? order : col));
+      if (better(swapped)) {
+        cols[c] = order;
+        idle = 0;
+      } else idle++;
+    }
   }
-  return bestPositions || {};
+  return Object.fromEntries(best.map((b) => [b.place, [b.x, b.y]]));
 }
 
 // `host.plan`, `host.hass`, `host.shadowRoot` and `host.render()`.
@@ -22190,8 +22214,8 @@ class LayoutEditor {
   /** Re-stack every box in its column at the lowest crossing cost.
    *
    * Positions only: edges and the matched layout key are untouched, so
-   * Save stays available whenever it was before. The search is exhaustive
-   * over in-column permutations (at most 72), not a heuristic.
+   * Save stays available whenever it was before. `layoutArrange` bounds
+   * the search.
    */
   tidy() {
     const ed = this.edit;

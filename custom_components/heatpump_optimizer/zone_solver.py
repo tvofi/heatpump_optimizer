@@ -5,7 +5,8 @@ temperature (``zone_groups.ZoneGroupSpec``). ``own_figures`` states what those
 figures decide in one solve, after the rules of a mode, and ``zone_configs``
 reads them back as one configuration per group. A figure the group does not
 store is not in its entry, so it follows the house, whatever writes the
-house's figure later.
+house's figure later. ``with_house_band`` gives a group with a target and
+neither bound the house's margins about that target.
 
 THE TABLE. ``zone_table`` states the house as rows, one per zone, and the cost,
 the stored heat and the reference thermostat run over the rows. The rows of a
@@ -69,12 +70,34 @@ class ZoneComfort:
     night_c: float | None = None
     min_c: float | None = None
     max_c: float | None = None
+    heated: bool = True
 
 
 def zone_comforts(groups: Iterable[ZoneGroupSpec]) -> tuple[ZoneComfort, ...]:
     return tuple(ZoneComfort(
         g.group_id, g.rooms, g.comfort_day_c, g.comfort_night_c, g.comfort_min_c, g.comfort_max_c,
+        g.emitter_share > 0.0,
     ) for g in groups)
+
+
+def with_house_band(config: OptimizationConfig, zone: ZoneComfort) -> ZoneComfort:
+    """``zone`` with the band its own day target has in the house ``config`` states, before any mode.
+
+    The house's own margins, moved to the target, which holds the night too
+    where the zone has no night figure. A zone that states a bound, or no day
+    target, is returned as it is. One without an emitter may be as warm as the
+    house: its neighbours warm it whatever its target, so a lower ceiling has
+    the plan let the heated rooms go cold to cool it.
+    """
+    day = zone.day_c
+    if day is None or zone.min_c is not None or zone.max_c is not None:
+        return zone
+    night = day if zone.night_c is None else zone.night_c
+    below = max(0.0, config.comfort_temp_night - config.min_temp)
+    above = max(0.0, config.max_temp - config.comfort_temp_day)
+    return replace(
+        zone, night_c=night, min_c=min(day, night) - below,
+        max_c=max(day, night) + above if zone.heated else max(day, night, config.max_temp))
 
 
 def widened_floor(floor: float, widen_by: tuple[float, ...]) -> float:
@@ -152,7 +175,7 @@ def _entries(config: OptimizationConfig) -> tuple[Mapping[str, float], ...]:
     if shift := config.zone_shift_c:
         stood: dict[str, Any] = {name: value - shift for name, value in schedule_targets(config).items()}
         config = replace(config, **stood)
-    return tuple(own_figures(config, zone, None, ()) for zone in config.zones)
+    return tuple(own_figures(config, with_house_band(config, zone), None, ()) for zone in config.zones)
 
 
 def _band(
@@ -171,8 +194,8 @@ def _band(
         "max_temp": high}
 
 
-def _zone_fields(config: OptimizationConfig, zone: ZoneComfort, entry: Mapping[str, float]) -> dict[str, Any]:
-    """The fields of ``config`` as ``zone`` reads them: the entry's figure where the group's own
+def _zone_fields(config: OptimizationConfig, entry: Mapping[str, float]) -> dict[str, Any]:
+    """The fields of ``config`` as the group of ``entry`` reads them: the entry's figure where the group's own
     decides one, else ``config``'s inside the bounds the group stores. That clip
     comes before the shift, or it would undo a tile's degree."""
     shift, house = config.zone_shift_c, schedule_targets(config)
@@ -187,8 +210,8 @@ def _zone_fields(config: OptimizationConfig, zone: ZoneComfort, entry: Mapping[s
         return float(value if inside == asked else inside + shift)
 
     out: dict[str, Any] = {}
-    for own, names in ((zone.day_c, _DAY_TARGETS), (zone.night_c, _NIGHT_TARGETS)):
-        if own is None:
+    for names in (_DAY_TARGETS, _NIGHT_TARGETS):
+        if names[0] not in entry:
             out |= {name: kept(name) for name in names}
         else:
             out |= {name: entry[name] + shift if name in entry else None for name in names}
@@ -207,11 +230,11 @@ def zone_configs(config: OptimizationConfig) -> tuple[OptimizationConfig, ...]:
     held to, a mode and an override included; ``()`` on a house without groups.
     Where the plan reaches a return, each also has its own set-back fields for
     the steps before it (``away_band``)."""
-    own = tuple(replace(config, **_zone_fields(config, zone, entry)) for zone, entry in zip(config.zones, _entries(config)))
+    own = tuple(replace(config, **_zone_fields(config, entry)) for entry in _entries(config))
     if (gone := _until_return(config)) is config:
         return own
-    return tuple(replace(after, away_band={**config.away_band, **_zone_fields(gone, zone, entry)})
-                 for after, zone, entry in zip(own, config.zones, _entries(gone)))
+    return tuple(replace(after, away_band={**config.away_band, **_zone_fields(gone, entry)})
+                 for after, entry in zip(own, _entries(gone)))
 
 
 def zone_mold_floors(config: OptimizationConfig, floors: np.ndarray | None) -> list[np.ndarray | None]:

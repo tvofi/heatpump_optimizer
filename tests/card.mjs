@@ -6175,6 +6175,33 @@ const restartStates = (patch = {}) => {
         posA === posB, `${posA} vs ${posB}`);
     }
 
+    {
+      // Zones fed in turn from the tank and from the valve: a tangle in the order they are stored.
+      const box = (place, col, h) => ({ place, col, w: 200, h });
+      const house = (n) => {
+        const zones = [...Array(n).keys()].map((i) => `zone_g${i}`);
+        return {
+          boxes: [box("outdoor", 0, 83), box("heat_pump", 0, 32), box("mixing_valve", 1, 32), box("buffer_tank", 1, 66),
+            ...zones.map((z) => box(z, 2, 66))],
+          edges: [["heat_pump", "buffer_tank"], ["buffer_tank", "mixing_valve"],
+            ...zones.map((z, i) => [i % 2 ? "mixing_valve" : "buffer_tank", z])],
+        };
+      };
+      const crossings = ({ boxes, edges }, at) => Math.floor(layoutCost(boxes.map((b) => ({ ...b, x: at[b.place][0], y: at[b.place][1] })), edges));
+      const rows = [2, 3, 4, 5, 8, 32].map((n) => {
+        const h = house(n);
+        const from = performance.now();
+        const at = layoutArrange(h.boxes, h.edges);
+        return [n, performance.now() - from, Object.keys(at).length === n + 4, crossings(h, at)];
+      });
+      check("Tidy up answers a house of 32 zones, and leaves no pipe across another or over a box up to 8",
+        rows.every(([n, ms, whole, crossed]) => ms < 10000 && whole && (n > 8 || crossed === 0)),
+        JSON.stringify(rows));
+      check("Tidy up of many zones does not depend on where the boxes stand",
+        JSON.stringify(layoutArrange(house(9).boxes.map((b, i) => ({ ...b, x: i, y: 900 - i })), house(9).edges)) ===
+          JSON.stringify(layoutArrange(house(9).boxes, house(9).edges)));
+    }
+
     check("the Tidy up label goes through the translation layer, both ways",
       /"setup\.tidy_layout": "Tidy up"/.test(cardSrc) &&
       /"setup\.tidy_layout": "Städa upp"/.test(cardSrc) &&

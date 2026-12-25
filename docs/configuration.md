@@ -1563,11 +1563,12 @@ would do exactly that.
 Give it the temperature it needs at least: it may get as warm as your house's own
 highest temperature, and nothing is spent on cooling it.
 
-The heat storage, slab and heat exchange between zones come from the house's own
-thermal model, divided by floor area when you save. If you change those house
-figures later, open this page and save the zones again. The plumbing needs no
-new save: a changed layout, mixing valve or wood tank reaches the stored zones at
-once.
+A zone stores only what you answer here. Everything else follows the house and
+needs no new save: a changed comfort band, heat storage, slab, heat exchange
+between zones, layout, mixing valve or wood tank reaches the stored zones at once.
+The heat storage and slab are divided by floor area. A zone with its own target may
+move as far below and above it as your house may below its night target and above
+its day target.
 
 While zones are stored they replace the one-zone or two-zone choice, which is
 then hidden on *Two-zone model*. **Remove all zones** brings it back, with its
