@@ -6650,8 +6650,7 @@ from heatpump_optimizer.thermal_model import (  # noqa: E402
     ThermalParameters as _R12TP,
 )
 
-# R12-P5 (#4564): a heat-metered series (measured=True) is invariant to COP_PRIOR_LOG_SD,
-# whereas the identical unmeasured series shifts with cop_scale.
+# R12-P5 (#4564): the told half-width is the slab pair's and the outdoor reading's, whether or not the heat was metered.
 _r12p5_night = datetime(2026, 1, 15, 23, 0, tzinfo=UTC)
 _r12p5_decl = _R12TP()
 _r12p5_ua = _r12p5_decl.heat_loss_coefficient * _r12p5_decl.house_heat_loss_scale
@@ -6681,8 +6680,8 @@ _r12p5_hw_met = _r12_sid_mod._slab_ua_told_halfwidth(
     _r12p5_x0, _r12p5_told_met, _r12p5_g, _r12_sid_mod.SLAB_INTERCEPT_PRIOR_SD_KW
 )
 R.check(
-    "#4564: an unmeasured night carries COP uncertainty in ua_told_halfwidth; a heat-metered night drops it",
-    _r12p5_hw_unm > _r12p5_hw_met and _r12p5_hw_met > 0.0,
+    "the told half-width of a night is the same with and without a heat meter",
+    _r12p5_hw_unm == _r12p5_hw_met and _r12p5_hw_met > 0.0,
     f"unmeasured={_r12p5_hw_unm:.4f}, metered={_r12p5_hw_met:.4f}",
 )
 # R12 (#4666): a drifting room sensor (+0.015 C/h) raises _slab_drift_bias_halfwidth
@@ -11396,6 +11395,67 @@ def _sf_ahead(step_min):
 R.check("... and the next room temperature is the plan's one interval ahead, a step at least", [_sf_ahead(m) for m in (15.0, 30.0, 60.0, 120.0)] == [22.0, 21.0, 21.0, 21.0])
 
 
+def _sf_trial(minutes, phase, cycles=12):
+    """{(predicted, hours it ran): pairs} the accuracy record files at a ``minutes`` interval in the experiment's ``phase``, on a plan 0.1 K up a step."""
+    c, at = _la_coord(entry_id="sf_trial", optimization_interval=float(minutes)), _LA_T0
+    ramp = [20.0 + 0.1 * k for k in range(97)]
+    c._mode, c._sysid.phase = _la_c.MODE_AUTO, phase
+    c._optimization_result = _la_ns(room_temp_trajectory=ramp, sensor_trajectory=lambda two_zone: ramp, timestamps=[])
+    try:
+        with _la_mock.patch.object(_la_cm, "learner_room_unread", lambda *a: False), _la_mock.patch.object(_la_cm, "_accuracy_freeze_allows_sample", lambda *a: True):
+            for _ in range(cycles):
+                _la_dt.freeze(at)
+                c._record_accuracy()
+                at += _la_td(minutes=_la_cm._interval_in_force(c))
+    finally:
+        _la_dt.freeze(None)
+    pairs = [(round(p.predicted_temp, 2), p.interval_h) for p in c._accuracy.samples if p.predicted_temp is not None]
+    return {p: pairs.count(p) for p in pairs}
+
+
+_sf_trials = [_sf_trial(60, _sf_sid.PHASE_STEP), _sf_trial(60, _sf_sid.PHASE_IDLE), _sf_trial(30, _sf_sid.PHASE_STEP)]
+R.check("... an experiment's half-hour cycles on a 60 min install pair the plan half an hour ahead; null control, its own cycles pair an "
+        "hour ahead and a 30 min install's experiment half an hour", _sf_trials == [{(20.2, 0.5): 11}, {(20.4, 1.0): 11}, {(20.2, 0.5): 11}], f"{_sf_trials}")
+
+
+def _sf_refit(halves):
+    """The refitted scale of a house losing 1.2 of its 0.25 kW/K, from four days of hourly pairs, ``halves`` of them run as two half hours."""
+    rows, at = [], _LA_T0
+    for k in range(96):
+        for h in ([0.5, 0.5] if k < halves else [1.0]):
+            at += _la_td(hours=h)
+            rows.append(_la_acc.AccuracySample(when=at, predicted_power_kw=1.0, actual_power_kw=1.0, predicted_temp=20.0, actual_temp=20.0 - 0.2 * 0.25 * 20.0 * h / 10.0,
+                                               outdoor_temp=0.0, interval_h=h))
+    return _la_acc.heat_loss_refit(rows, current_scale=1.0, base_u=0.25, capacity=10.0, dt_hours=1.0, min_delta=6.0, max_residual=1.0,
+                                   settle=_la_td(0), since=None)["scale"]
+
+
+_sf_refits = [_sf_refit(n) for n in (0, 12, 96)]
+R.check("... and the refit reads each pair at the length it ran, so half-hour pairs among hourly ones leave its scale",
+        max(abs(r - 1.2) for r in _sf_refits) <= 0.002, f"{_sf_refits}")
+
+
+def _sf_seeded(ratio, two_zone=True):
+    """The heat loss fitted to a noise-free night of a house whose learned lower-floor split is ``ratio``."""
+    plant = _la_tm.ThermalParameters(two_zone_enabled=two_zone, lower_floor_loss_ratio=ratio, internal_gains=0.3)
+    sid = _sf_sid.SystemIdentification(_sf_sid.SysIdConfig(gains_prior_kw=0.3))
+    sid.seed_from_plant(_sf_sid.KIND_FIT, plant)
+    model, base = _la_tm.ThermalModel(plant), _sf_sid._zone_heat_loss(plant) if two_zone else plant.heat_loss_coefficient
+    st, hold = _sf_sid._held_equilibrium(model, 21.0, 0.0)
+    for i in range(31):
+        heat = hold if i < 6 else hold + 3.0 if i < 18 else 0.0
+        sid.samples.append(_sf_sid.SysIdSample(_r12p5_night + timedelta(minutes=10 * i), float(st.upper_floor_temperature), 0.0, float(heat),
+                                               _sf_sid.PHASE_SETTLING if i < 6 else _sf_sid.PHASE_STEP if i < 18 else _sf_sid.PHASE_RELAX, measured=True))
+        st = _sf_sid._valve_drive(model, st, heat, 0.0, 1.0 / 6.0)
+    return sid._slab_prior[0] / base, sid.identify_slab().heat_loss_kw_per_c / base
+
+
+_sf_seeds = [_sf_seeded(0.5), _sf_seeded(1.8), _sf_seeded(1.0), _sf_seeded(1.0, two_zone=False)]
+R.check("... a fit is seeded at the loss the house runs on, the learned split in it, and lands on the configured loss its scale multiplies whatever the seed",
+        abs(_sf_seeds[0][0] - 1.0) > 0.1 and abs(_sf_seeds[1][0] - 1.0) > 0.1 and [s[0] for s in _sf_seeds[2:]] == [1.0, 1.0]
+        and all(abs(s[1] - 1.0) < 0.02 for s in _sf_seeds), f"{_sf_seeds}")
+
+
 def _sf_lifted(minutes, gap_min):
     """Whether the flow bias folds the closing interval's supply."""
     c, seen = _la_coord(entry_id="sf_lifted", optimization_interval=float(minutes)), []
@@ -11471,7 +11531,7 @@ def _sf_span(minutes, gap_min):
 _sf_spans = [_sf_span(120, 120.1), _sf_span(30, 30.1), _sf_span(30, 121.0), _sf_span(120, 240.0)]
 R.check("... and the hybrid source's settlement replays that cycle too; null control, not a gap", _sf_spans == [True, True, False, False], f"{_sf_spans}")
 _la_dt.freeze(_LA_T0 + _la_td(minutes=30))
-_sf_zero = [_la_cm._settlement_span({"when": _LA_T0, "power": 1.0}, _la_ns(), _LA_T0 + _la_td(minutes=m)) for m in (30, 29)]
+_sf_zero = [_la_cm._settlement_span({"when": _LA_T0, "power": 1.0}, _la_ns(), _LA_T0 + _la_td(minutes=m), 1.5) for m in (30, 29)]
 _la_dt.freeze(None)
 R.check("... a span of no length replays nothing; null control, a minute does", _sf_zero[0] is None and _sf_zero[1] is not None, f"{_sf_zero}")
 
@@ -11543,36 +11603,19 @@ R.check("the ECL110 state subscription asks for the configured quality of servic
 _sf_plant = _r12p5_decl
 
 
-def _sf_adopt(told=0.0, **result):
+def _sf_adopt(told=0.0):
     d = _sf_sid.adoption_decision(_sf_sid.SysIdResult(
         completed=True, heat_loss_kw_per_c=0.3, ua_profile_halfwidth=0.0, ua_prior_halfwidth=0.0, ua_told_halfwidth=told,
-        ua_noise_halfwidth=0.0, **result), _sf_plant)
+        ua_noise_halfwidth=0.0), _sf_plant)
     return d.admit, d.weight
 
 
 _sf_wide = 0.8 * _sf_sid.UA_ADOPTION_HALFWIDTH_BAR
-_sf_weights = [_sf_adopt(), _sf_adopt(heat_metered=True), _sf_adopt(_sf_wide), _sf_adopt(_sf_wide, heat_metered=True)]
-R.check("D7-s2-01: a night whose heat was not metered is adopted at a weight of at most 0.5; null control, a metered one at 1.0, and a "
-        "wide interval's own lower weight stands either way", _sf_weights[:2] == [(True, 0.5), (True, 1.0)]
-        and _sf_weights[2] == _sf_weights[3] and 0.0 < _sf_weights[2][1] < 0.5, f"{_sf_weights}")
-
-
-def _sf_night(unmetered=(), faint=()):
-    """Whether the #4564 night's fit says its heat was metered, the samples ``unmetered`` alone being estimates."""
-    sid = _sf_sid.SystemIdentification(_sf_sid.SysIdConfig())
-    sid._slab_pair, sid._slab_prior, sid.config.gains_prior_kw = _r12p5_pair, (_r12p5_ua, _r12p5_cr), _r12p5_g
-    sid.samples = [_sf_sid.SysIdSample(_r12p5_night + timedelta(minutes=10 * i), float(rm), 0.0, 0.4 if i in faint else float(pw), _sf_sid.PHASE_SETTLING if i < 6 else (
-        _sf_sid.PHASE_STEP if i < 18 else _sf_sid.PHASE_RELAX), measured=i < 18 and i not in unmetered) for i, (rm, pw) in enumerate(zip(_r12p5_rm, _r12p5_pf))]
-    res = sid.identify_slab()
-    return res.completed, res.heat_metered
-
-
-_sf_nights = [_sf_night(), _sf_night({7}), _sf_night(range(18)), (True, _sf_night({3}, {3})[1])]
-R.check("... a fit is metered where every heating sample was, the relax's zero needing no meter; one estimated sample leaves it unmetered, a faint one too",
-        _sf_nights == [(True, True), (True, False), (True, False), (True, False)], f"{_sf_nights}")
-R.check("D3-s1-03: the told half-width of the #4564 night is 0.0266 unmetered and 0.0192 metered, within 5 %, which a COP prior or an "
-        "outdoor prior halved or doubled leaves", abs(_r12p5_hw_unm / 0.0266 - 1.0) < 0.05 and abs(_r12p5_hw_met / 0.0192 - 1.0) < 0.05,
-        f"{_r12p5_hw_unm:.4f} {_r12p5_hw_met:.4f}")
+_sf_weights = [_sf_adopt(), _sf_adopt(_sf_wide)]
+R.check("a night is adopted at the weight its interval gives, in full where that is a point; null control, a wide one at less",
+        _sf_weights[0] == (True, 1.0) and _sf_weights[1][0] and 0.0 < _sf_weights[1][1] < 0.5, f"{_sf_weights}")
+R.check("D3-s1-03: the told half-width of the #4564 night is 0.0192, within 5 %, which a slab-pair or an outdoor prior halved or doubled leaves",
+        abs(_r12p5_hw_met / 0.0192 - 1.0) < 0.05, f"{_r12p5_hw_met:.4f}")
 
 
 class _SfBar(float):
@@ -11782,7 +11825,7 @@ def _xi_live(minutes, how, kind="fit", commands=None):
             said = [(_ca_dt.as_utc(data["next_optimization"]) - now).total_seconds() / 60.0,
                     None if cut is None else (cut - now).total_seconds() / 60.0, credit[0] if credit else None]
             wrong += sum(v is not None and abs(v - ahead) > 1e-6 for v in said)
-            filed += ahead != minutes and (c._pending_prediction or {}).get("predicted_temp") is not None
+            filed += ahead != minutes and (c._pending_prediction or {}).get("predicted_temp") is None
             days += sum(credit)
             now += timedelta(minutes=ahead, seconds=5)
             ended += i > 4 and not sid.active
@@ -11807,7 +11850,7 @@ def _xi_live(minutes, how, kind="fit", commands=None):
 _xi_120 = {how: _xi_live(120, how) for how in ("finish", "abort", "freeze")}
 R.check("D6-s1-88, driven: at 120 min the coordinator updates every 30 min while the experiment runs and every 120 after it ends, is "
         "aborted or is frozen; the published next update, the cut-off's cycle end and the quiet credit all say so, the credits sum "
-        "to the time elapsed, and no next-room temperature is filed for a shortened cycle",
+        "to the time elapsed, and every shortened cycle files its next-room temperature",
         all(v[0] == {30.0} and v[1] == 0 and 0.98 <= v[2] <= 1.0 and v[3:5] == (0, 120.0) and v[5] > 6 for v in _xi_120.values()), f"{_xi_120}")
 
 

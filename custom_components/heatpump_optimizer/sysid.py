@@ -30,12 +30,12 @@ import logging
 import math
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Sequence, cast
 
 import numpy as np
 
-from .drift import stored_instant, utc_elapsed_seconds
+from .drift import stored_age_seconds, stored_instant, utc_elapsed_seconds
 from .const import (
     DEFAULT_OPTIMIZATION_INTERVAL,
     DEFAULT_SLAB_HEAT_TRANSFER,
@@ -428,17 +428,16 @@ class HousePlant:
     gains: float | None = None
     slab_mass: float | None = None
     slab_transfer: float | None = None
-    #: The parameters whose band and derate set what a draw delivers (#4706);
-    #: ``None`` (a caller with no pump model): the bare product.
-    pump: ThermalParameters | None = field(default=None, compare=False)
+    #: The parameters whose band and derate set what a draw delivers (#4706).
+    pump: ThermalParameters = field(default_factory=ThermalParameters, compare=False)
 
     def delivered_heat(self, cop: float, power_kw: float) -> float:
         """The heat, kW, ``power_kw`` delivers at ``cop`` (``delivered_heat_kw``)."""
-        return cop * power_kw if self.pump is None else float(delivered_heat_kw(self.pump, cop, power_kw))
+        return float(delivered_heat_kw(self.pump, cop, power_kw))
 
     def power_for_heat(self, cop: float, heat_kw: float) -> float:
         """The draw that delivers ``heat_kw``: the inverse of :meth:`delivered_heat`."""
-        return heat_kw / cop if self.pump is None else power_for_heat_kw(self.pump, cop, heat_kw)
+        return power_for_heat_kw(self.pump, cop, heat_kw)
 
     @classmethod
     def of_params(cls, p: ThermalParameters) -> "HousePlant":
@@ -597,9 +596,6 @@ class SysIdResult:
     ua_told_halfwidth: float | None = None
     #: :func:`_reading_noise_attenuation` (D2-s3-10); ``None`` one-state. Not serialized.
     ua_noise_halfwidth: float | None = None
-    #: Every heating sample the fit read was the pump's measured heat, not a
-    #: draw times the model's COP. Not serialized.
-    heat_metered: bool = False
     reason: str = ""
 
     def as_dict(self) -> SysIdResultView:
@@ -656,8 +652,6 @@ READING_NOISE_WEIGHT = 1.0
 #: One-sigma log width on the declared slab pair ``(C_s, k_s)`` (#1655).
 #: 0.10 keeps 28 of 32 adopting single-zone nights (0.15 keeps 10; 0.25 keeps 3).
 SLAB_PAIR_PRIOR_LOG_SD = 0.1
-#: One-sigma log width on told COP for unmeasured samples only (#4564); 0.010 (~2 % at 95 %) keeps 6 of 8 derived presets live.
-COP_PRIOR_LOG_SD = 0.010
 #: One-sigma offset (K) on the told outdoor reading (#4564); 0.15 K (~0.3 K at 95 %) widens on mild nights.
 OUTDOOR_BIAS_PRIOR_SD_K = 0.15
 
@@ -1041,26 +1035,13 @@ def _told_path_error(
     slab_pair: tuple[float, float],
     two_zone: ThermalParameters | None,
 ) -> Callable[..., _PathError]:
-    """:func:`_path_error` with told slab pair ``(m, t)``, unmeasured COP scale, and outdoor offset (R9-P5, #4564)."""
-    rooms, outdoors, powers, dts, measured = series
+    """:func:`_path_error` with the told slab pair scaled by ``(m, t)`` and the outdoor reading offset (R9-P5, #4564)."""
 
-    def told(
-        m: float = 1.0,
-        t: float = 1.0,
-        cop_scale: float = 1.0,
-        outdoor_offset: float = 0.0,
-    ) -> _PathError:
-        scaled_powers = (
-            np.where(measured, powers, powers * cop_scale)
-            if cop_scale != 1.0
-            else powers
-        )
-        shifted_outdoors = (
-            outdoors + outdoor_offset if outdoor_offset != 0.0 else outdoors
-        )
+    rooms, outdoors, *rest = series
+
+    def told(m: float = 1.0, t: float = 1.0, outdoor_offset: float = 0.0) -> _PathError:
         return _path_error(
-            rooms, shifted_outdoors, scaled_powers, dts, measured,
-            (slab_pair[0] * m, slab_pair[1] * t),
+            rooms, outdoors + outdoor_offset, *rest, (slab_pair[0] * m, slab_pair[1] * t),
             None if two_zone is None else replace(
                 two_zone, slab_thermal_mass=two_zone.slab_thermal_mass * m,
                 slab_heat_transfer=two_zone.slab_heat_transfer * t,
@@ -1191,14 +1172,12 @@ def _slab_ua_told_halfwidth(
     x_hat: np.ndarray, told_error: Callable[..., _PathError], prior_g: float,
     width_kw: float,
 ) -> float:
-    """95 % log-UA half-width from slab pair, unmeasured COP, and outdoor offset (#1655, #4564)."""
+    """95 % log-UA half-width from the told slab pair and outdoor reading (#1655, #4564)."""
     up_s, dn_s = np.exp(SLAB_PAIR_PRIOR_LOG_SD), np.exp(-SLAB_PAIR_PRIOR_LOG_SD)
-    up_c, dn_c = np.exp(COP_PRIOR_LOG_SD), np.exp(-COP_PRIOR_LOG_SD)
     axes = (
-        ((up_s, 1.0, 1.0, 0.0), (dn_s, 1.0, 1.0, 0.0)),
-        ((1.0, up_s, 1.0, 0.0), (1.0, dn_s, 1.0, 0.0)),
-        ((1.0, 1.0, up_c, 0.0), (1.0, 1.0, dn_c, 0.0)),
-        ((1.0, 1.0, 1.0, OUTDOOR_BIAS_PRIOR_SD_K), (1.0, 1.0, 1.0, -OUTDOOR_BIAS_PRIOR_SD_K)),
+        ((up_s, 1.0, 0.0), (dn_s, 1.0, 0.0)),
+        ((1.0, up_s, 0.0), (1.0, dn_s, 0.0)),
+        ((1.0, 1.0, OUTDOOR_BIAS_PRIOR_SD_K), (1.0, 1.0, -OUTDOOR_BIAS_PRIOR_SD_K)),
     )
     shifts = [
         max(
@@ -1334,10 +1313,6 @@ class AdoptionDecision:
     reason: str
 
 
-#: The largest blend weight of a night whose heat came from the model's COP.
-UNMETERED_WEIGHT_CAP = 0.5
-
-
 def adoption_decision(
     result: SysIdResult, params: ThermalParameters
 ) -> AdoptionDecision:
@@ -1379,13 +1354,11 @@ def adoption_decision(
     if not base_u > 1e-6:
         return refuse("no configured heat-loss coefficient to scale")
     # The blend weight comes from the same interval as the gate: a fit at
-    # the bar adopts mildly, a pinned one at full weight. A COP told wrong
-    # enters UA one to one and no term of one night's interval shows it, so a
-    # night whose heat was not metered moves the scale at most half way (D7-s2-01).
+    # the bar adopts mildly, a pinned one at full weight.
     weight = 1.0 - hw / UA_ADOPTION_HALFWIDTH_BAR
     return AdoptionDecision(
         True,
-        weight if result.heat_metered else min(weight, UNMETERED_WEIGHT_CAP),
+        weight,
         result.heat_loss_kw_per_c / base_u,
         "adopted",
     )
@@ -1444,7 +1417,7 @@ class ArmCause(str):
         return (self.key,), dict(self.values)
 
 
-def _probe_waits(probe: DrawRange, probe_run: datetime | None, now_s: float) -> ArmCause | None:
+def _probe_waits(probe: DrawRange, probe_run: datetime | None, now: datetime) -> ArmCause | None:
     """Why the ceiling probe's clock refuses a run now, or ``None``.
 
     The clock is the store's newest PROBE sample, which persists, or the
@@ -1452,14 +1425,13 @@ def _probe_waits(probe: DrawRange, probe_run: datetime | None, now_s: float) -> 
     A sweep's sample at the band top is ceiling evidence but no probe run:
     it never postpones one.
     """
-    wait = PROBE_DAYS_LEARNED if probe.learned_max_kw(now_s) is not None else PROBE_DAYS_UNLEARNED
-    since = max(
-        (t for t in (probe.probe_since(), probe_run and probe_run.timestamp()) if t and t <= now_s),  # one ahead of the clock is no run
-        default=None,
-    )
-    if since is None or (now_s - since) / 86400.0 >= wait:
+    wait = PROBE_DAYS_LEARNED if probe.learned_max_kw(now.timestamp()) is not None else PROBE_DAYS_UNLEARNED
+    stored = probe.probe_since()
+    ran = (None if stored is None else datetime.fromtimestamp(max(stored, 0.0), timezone.utc), probe_run)
+    ages = (stored_age_seconds(at, now) for at in ran)
+    days = min((age / 86400.0 for age in ages if age is not None), default=wait)
+    if days >= wait:
         return None
-    days = (now_s - since) / 86400.0
     return ArmCause("probe_recent", probe_days=f"{days:.1f}", probe_min_days=f"{wait:.0f}")
 
 
@@ -1494,9 +1466,8 @@ def armable(
     """
     if sweep is not None:
         return _sweep_armable(probe, sweep)
-    now_s = now.timestamp()
-    waits = None if probe is None else _probe_waits(probe, probe_run, now_s)
-    if probe is not None and waits is None and not probe_missed and probe.learned_max_kw(now_s) is None:
+    waits = None if probe is None else _probe_waits(probe, probe_run, now)
+    if probe is not None and waits is None and not probe_missed and probe.learned_max_kw(now.timestamp()) is None:
         return KIND_PROBE, "the pump's top is not learned yet"
     why = _fit_waits(cfg, now, last_run, learner_samples)
     if why is None:
@@ -1521,10 +1492,10 @@ def _fit_waits(cfg: SysIdConfig, now: datetime, last_run: datetime | None, learn
     or the fit's own clock waits."""
     if learner_samples >= cfg.converged_samples:
         return ArmCause("converged")
-    days = None if last_run is None else utc_elapsed_seconds(now, last_run) / 86400.0
-    if days is None or not 0.0 <= days < cfg.min_days_between_runs:
+    age = stored_age_seconds(last_run, now)
+    if age is None or age / 86400.0 >= cfg.min_days_between_runs:
         return None
-    return ArmCause("fit_recent", fit_days=f"{days:.1f}", fit_min_days=f"{cfg.min_days_between_runs:.0f}")
+    return ArmCause("fit_recent", fit_days=f"{age / 86400.0:.1f}", fit_min_days=f"{cfg.min_days_between_runs:.0f}")
 
 
 def _sweep_armable(probe: DrawRange | None, sweep: Sequence[tuple[int, float]]) -> tuple[str | None, str]:
@@ -1971,17 +1942,17 @@ class SystemIdentification:
         if plant.nzone_active and plant.several_zones:
             return ArmCause("zone_groups")
         identifiable, why = slab_mode_identifiability(plant)
-        if identifiable:
-            # The fit may take the two-state form, seeded from the plant's own figures.
-            self._slab_pair = (float(plant.slab_thermal_mass), float(plant.slab_heat_transfer))
-            # #1655 (P5): one night cannot tell free heat it was not told about from
-            # heat loss, so the intercept's prior is the house's own learned free heat
-            # over the experiment's night window (``night_gains_prior_kw``).
-            self.config.gains_prior_kw = night_gains_prior_kw(plant, self.config)
-            loss, mass = (float(plant.heat_loss_coefficient), plant.room_thermal_mass) if not plant.two_zone_enabled else (
-                _zone_heat_loss(plant), plant.upper_floor_thermal_mass + plant.lower_floor_thermal_mass)
-            self._slab_prior = (loss * float(plant.house_heat_loss_scale), float(mass))
-        return None if identifiable else why
+        if not identifiable:
+            return why
+        # The fit may take the two-state form, seeded from the plant's own figures.
+        house = HousePlant.of_params(plant)
+        self._slab_pair = (float(house.slab_mass), float(house.slab_transfer))
+        self._slab_prior = (float(house.ua), float(house.capacity))
+        # #1655 (P5): one night cannot tell free heat it was not told about from
+        # heat loss, so the intercept's prior is the house's own learned free heat
+        # over the experiment's night window (``night_gains_prior_kw``).
+        self.config.gains_prior_kw = night_gains_prior_kw(plant, self.config)
+        return None
 
     def follow_plant(self, plant: ThermalParameters) -> None:
         """Seed a waiting experiment again from the plant just published, so no restart, press or
@@ -2752,10 +2723,7 @@ class SystemIdentification:
                 best_x, best_cost = x, cost
         if best_x is None or not bool(np.all(np.isfinite(best_x))):
             return SysIdResult(completed=False, reason="fit failed")
-        return replace(
-            self._slab_outcome(best_x, rooms, dts, error, slab_mass, slab_transfer, told_error),
-            heat_metered=all(s.measured or not s.power_kw > 0.0 for s in usable),
-        )
+        return self._slab_outcome(best_x, rooms, dts, error, slab_mass, slab_transfer, told_error)
 
     def _slab_outcome(
         self,

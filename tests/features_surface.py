@@ -131,18 +131,18 @@ _br_table = _br_tables(R)
 
 # Money: which interval is settled, and what it cost.
 R.check("a prediction is paired with 3 minutes to 2 hours of what followed it, both ends included",
-        [_br_accuracy.pairs_interval(h) for h in (0.049, 0.05, 1.0, 2.0, 2.01)] == [False, True, True, True, False])
+        [_br_accuracy.pairs_interval(h, _br_accuracy.PAIR_MAX_H) for h in (0.049, 0.05, 1.0, 2.0, 2.01)] == [False, True, True, True, False])
 _fh_dt.freeze(_R9F13_NOW)
 try:
     _br_open = _br_tm.ThermalState()
     _br_was = {"when": _br_min(-30), "space_power": 1.5}
-    _br_spans = {name: _br_say(_br_co._settlement_span, *args) for name, args in {
+    _br_spans = {name: _br_say(_br_co._settlement_span, *args, 1.5) for name, args in {
         "nothing predicted": (None, _br_open, _br_min(-30)), "no time on it": ({"space_power": 1.5}, _br_open, _br_min(-30)),
         "no opening state": (_br_was, None, _br_min(-30)), "no opening time": (_br_was, _br_open, None),
         "three hours old": ({**_br_was, "when": _br_min(-180)}, _br_open, _br_min(-30)),
         "opened this instant": (_br_was, _br_open, _br_min(0)), "opened later": (_br_was, _br_open, _br_min(5)),
     }.items()}
-    _br_span = _br_say(_br_co._settlement_span, _br_was, _br_open, _br_min(-30))
+    _br_span = _br_say(_br_co._settlement_span, _br_was, _br_open, _br_min(-30), 1.5)
 finally:
     _fh_dt.freeze(None)
 R.check("no interval is settled without a prediction, its time, an opening state and time, or over a gap or no time at all",
@@ -794,18 +794,17 @@ _br_table("a month's backfilled totals are spread over its priced hours and cost
           _br_backfilled, ((2.0, (4.0, 6.0, 2.0)), [(4.0, 8.0), (6.0, 12.0), (2.0, 4.0)]), ((0.0, (0.0, 0.0, 0.0)), [(0.0, 0.0)] * 3))
 
 
-def _br_adopted(half, metered=True, loss=0.2, **house):
+def _br_adopted(half, loss=0.2, **house):
     got = _br_sysid.adoption_decision(_br_sysid.SysIdResult(
-        completed=True, heat_loss_kw_per_c=loss, ua_profile_halfwidth=half, heat_metered=metered),
+        completed=True, heat_loss_kw_per_c=loss, ua_profile_halfwidth=half),
         _br_replace(_br_plain, heat_loss_coefficient=0.1, **house))
     return got.admit, _br_round(got.weight), _br_round(got.scale)
 
 
 _br_bar = _br_sysid.UA_ADOPTION_HALFWIDTH_BAR
-_br_table("a fit moves the house's loss by how narrow its interval is, half the way at most where its heat was not metered, "
-          "and not at all past the bar",
-          _br_adopted, ((0.0,), (True, 1.0, 2.0)), ((0.0, False), (True, 0.5, 2.0)), ((0.75 * _br_bar, False), (True, 0.25, 2.0)),
-          ((_br_bar,), (True, 0.0, 2.0)), ((1.01 * _br_bar,), (False, 0.0, 0.0)), ((None,), (False, 0.0, 0.0)), ((0.0, True, None), (False, 0.0, 0.0)))
+_br_table("a fit moves the house's loss by how narrow its interval is, and not at all past the bar",
+          _br_adopted, ((0.0,), (True, 1.0, 2.0)), ((0.75 * _br_bar,), (True, 0.25, 2.0)),
+          ((_br_bar,), (True, 0.0, 2.0)), ((1.01 * _br_bar,), (False, 0.0, 0.0)), ((None,), (False, 0.0, 0.0)), ((0.0, None), (False, 0.0, 0.0)))
 
 R.section("Batch C: what a solve asks of its own parts, and a step without a valve")
 
@@ -3011,8 +3010,8 @@ def _fab_near(got, want, tol=1e-9):
     return got is not None and all(abs(g - w) <= tol for g, w in zip(got, want, strict=True))
 
 
-_fab_up = _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, _FAB_BOUNDS)
-_fab_down = _fab.fold_buffer_cooling(20.0, 60.0, 50.0, 1.0, _FAB_BOUNDS)
+_fab_up = _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, _FAB_BOUNDS, longest_h=1.5)
+_fab_down = _fab.fold_buffer_cooling(20.0, 60.0, 50.0, 1.0, _FAB_BOUNDS, longest_h=1.5)
 R.check(
     "fabric: the buffer envelope adopts a lower observation fast and a higher one slowly",
     _fab_near(_fab_up, (_FAB_OBSERVED, 0.98 * 6.0 + 0.02 * _FAB_OBSERVED))
@@ -3020,18 +3019,18 @@ R.check(
     f"up {_fab_up} down {_fab_down}",
 )
 _fab_gates = {
-    "dt at the minimum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 0.15, (0.5, 60.0)),
-    "dt below the minimum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 0.1499, (0.5, 60.0)),
-    "dt at the maximum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 3.0, _FAB_BOUNDS),
-    "dt above the maximum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 3.0001, _FAB_BOUNDS),
-    "dt not a number": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, float("nan"), _FAB_BOUNDS),
-    "tank level": _fab.fold_buffer_cooling(6.0, 50.0, 50.0, 1.0, (-1.0, 30.0)),
-    "tank warmed": _fab.fold_buffer_cooling(6.0, 50.0, 50.01, 1.0, (-1.0, 30.0)),
-    "end at the useful difference": _fab.fold_buffer_cooling(6.0, 30.0, 24.0, 1.0, _FAB_BOUNDS),
-    "end below the useful difference": _fab.fold_buffer_cooling(6.0, 30.0, 23.99, 1.0, _FAB_BOUNDS),
-    "observed at both bounds": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, (_FAB_OBSERVED, _FAB_OBSERVED)),
-    "observed under the low bound": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, (7.2, 30.0)),
-    "observed over the high bound": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, (0.5, 7.19)),
+    "dt at the minimum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 0.15, (0.5, 60.0), longest_h=1.5),
+    "dt below the minimum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 0.1499, (0.5, 60.0), longest_h=1.5),
+    "dt at the maximum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 3.0, _FAB_BOUNDS, longest_h=3.0),
+    "dt above the maximum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 3.0001, _FAB_BOUNDS, longest_h=3.0),
+    "dt not a number": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, float("nan"), _FAB_BOUNDS, longest_h=1.5),
+    "tank level": _fab.fold_buffer_cooling(6.0, 50.0, 50.0, 1.0, (-1.0, 30.0), longest_h=1.5),
+    "tank warmed": _fab.fold_buffer_cooling(6.0, 50.0, 50.01, 1.0, (-1.0, 30.0), longest_h=1.5),
+    "end at the useful difference": _fab.fold_buffer_cooling(6.0, 30.0, 24.0, 1.0, _FAB_BOUNDS, longest_h=1.5),
+    "end below the useful difference": _fab.fold_buffer_cooling(6.0, 30.0, 23.99, 1.0, _FAB_BOUNDS, longest_h=1.5),
+    "observed at both bounds": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, (_FAB_OBSERVED, _FAB_OBSERVED), longest_h=1.5),
+    "observed under the low bound": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, (7.2, 30.0), longest_h=1.5),
+    "observed over the high bound": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, (0.5, 7.19), longest_h=1.5),
 }
 _FAB_GATES_WANT = {
     "dt at the minimum": (47.94701207529682, 6.838940241505936),
@@ -4812,11 +4811,11 @@ def _hs_r3_spans():
         for i in range(51):
             now = t0 + timedelta(minutes=3 * i)
             _hs_dt.freeze(now)
-            span = _hs_cm._settlement_span({"when": t0, "space_power": 1.0, "dhw_power": 2.0}, "opening", t0)
-            out.append((i * 0.05, span is not None, _hs_cm.pairs_interval(i * 0.05), span and span.power))
+            span = _hs_cm._settlement_span({"when": t0, "space_power": 1.0, "dhw_power": 2.0}, "opening", t0, 2.0)
+            out.append((i * 0.05, span is not None, _hs_cm.pairs_interval(i * 0.05, 2.0), span and span.power))
         _hs_dt.freeze(t0 + timedelta(minutes=15))  # a paired settlement whose opening is stamped now spans nothing
         out.append((0.25, _hs_cm._settlement_span({"when": t0}, "opening",
-                                                  t0 + timedelta(minutes=15)) is not None, False, None))
+                                                  t0 + timedelta(minutes=15), 2.0) is not None, False, None))
     finally:
         _hs_dt.freeze(None)
     return out

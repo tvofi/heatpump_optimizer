@@ -195,11 +195,11 @@ def _br_next(interval=30.0, step=15.0, mode="auto", commanded=False):
     return _br_at_noon(lambda: (coord._predicted_next_room_temp(), _br_co._interval_in_force(coord)))
 
 
-_br_table("the next reading is compared with the plan at the end of the interval: at least one step on, and with none in an "
-          "experiment's shorter interval or a mode that plans nothing",
+_br_table("the next reading is compared with the plan at the end of the interval: at least one step on, at the shorter "
+          "interval of an experiment too, and with none in a mode that plans nothing",
           lambda case: _br_next(**case),
           (({},), (2.0, 30.0)), (({"interval": 5.0},), (1.0, 5.0)), (({"step": 0.5},), (30.0, 30.0)), (({"interval": 60.0},), (4.0, 60.0)),
-          (({"interval": 60.0, "commanded": True},), (None, 30.0)), (({"mode": "off"},), (None, 30.0)))
+          (({"interval": 60.0, "commanded": True},), (2.0, 30.0)), (({"mode": "off"},), (None, 30.0)))
 
 # Away.
 _br_table("away lowers the hot water's floors to the holiday's, and never raises one already under it",

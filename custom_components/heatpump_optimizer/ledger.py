@@ -376,6 +376,15 @@ def interval_paid_price(
     return _mean_of(prices, [part.hours for part in parts])
 
 
+def interval_cost(
+    pending: Mapping[str, Any], parts: Sequence[SettledPart], draw_kw: float | None, hours: float,
+) -> float | None:
+    """What ``draw_kw`` over the interval's ``hours`` cost; ``None`` with no draw read or no price paid."""
+    if draw_kw is None or (price := interval_paid_price(pending, parts, draw_kw)) is None:
+        return None
+    return draw_kw * hours * price
+
+
 def pro_rata_factor(now: datetime) -> float:
     """Calendar days in this month over max(1, day-of-month)."""
     days = calendar.monthrange(now.year, now.month)[1]

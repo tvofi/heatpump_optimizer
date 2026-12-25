@@ -55319,7 +55319,7 @@ def _t4_adopt(*, two_zone=False, ua=None, upper=None, lower=None,
         c._thermal_params.lower_floor_heat_loss = lower
     c._sysid.result = _dc_replace(
         c._sysid.result,
-        completed=completed, heat_metered=True,
+        completed=completed,
         ua_profile_halfwidth=halfwidth,
         heat_loss_kw_per_c=heat_loss,
     )
@@ -55538,7 +55538,7 @@ def _adopt942(*, slab_mult=1.0, ua=None):
     if ua is not None:
         c._thermal_params.heat_loss_coefficient = ua
     c._sysid.result = _dc_replace(
-        c._sysid.result, completed=True, heat_metered=True, ua_profile_halfwidth=0.0,
+        c._sysid.result, completed=True, ua_profile_halfwidth=0.0,
         heat_loss_kw_per_c=0.30,
     )
     c._t4_escaped = _t4_call(c._adopt_system_identification)
@@ -74676,7 +74676,7 @@ R.check(
 import inspect as _r9p5_inspect  # noqa: E402
 
 _r9p5_band = round(_SysIdModule._Z_975 * _SysIdModule.SLAB_INTERCEPT_PRIOR_SD_KW, 3)
-_r9p5_cop_band = round(_SysIdModule._Z_975 * _SysIdModule.COP_PRIOR_LOG_SD, 4)
+_r9p5_cop_band = 0.0196  # told wrong by about 2 %: no width prices it, the bar holds it
 _r9p5_out_band = round(_SysIdModule._Z_975 * _SysIdModule.OUTDOOR_BIAS_PRIOR_SD_K, 4)
 _R9P5_AXES = {
     "house_ua": ("true_ua", (1.15,)), "house_capacity": ("true_mass", (1.5,)),
@@ -74688,11 +74688,12 @@ _R9P5_AXES = {
 _R9P5_MEASURED = {"drift": (0.1,)}  # a reading bias, not a declared quantity
 # Non-told step params (room_temp is in _R9P5_MEASURED; house expands to house_*).
 _R9P5_STEP_NON_TOLD = {"self", "now", "room_temp", "price", "price_horizon", "learner_samples", "max_power_kw", "plan_power_kw", "house"}
-# The fit estimates UA and the zone mass (they only seed it); each told quantity names its width.
+# The fit estimates UA and the zone mass (they only seed it); a told quantity names its width, or none where
+# the sweep below adopts within the bar without one.
 _R9P5_ROLES = {
     "house_ua": None, "house_capacity": None, "house_gains": "SLAB_INTERCEPT_PRIOR_SD_KW",
     "house_slab_mass": "SLAB_PAIR_PRIOR_LOG_SD", "house_slab_transfer": "SLAB_PAIR_PRIOR_LOG_SD",
-    "cop": "COP_PRIOR_LOG_SD", "outdoor_temp": "OUTDOOR_BIAS_PRIOR_SD_K", "house_pump": "COP_PRIOR_LOG_SD",  # a derate scales heat as a COP does
+    "cop": None, "outdoor_temp": "OUTDOOR_BIAS_PRIOR_SD_K", "house_pump": None,  # a derate scales heat as a COP does
 }
 _r9p5_told = {f"house_{k}" for k in _r9p5_inspect.signature(_SysIdModule.HousePlant).parameters} | (
     set(_r9p5_inspect.signature(_SysIdModule.SystemIdentification.step).parameters) - _R9P5_STEP_NON_TOLD)

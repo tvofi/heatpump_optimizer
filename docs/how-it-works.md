@@ -1329,8 +1329,7 @@ Optional, and the fastest way to a good model. On a mild, cheap night the
 integration runs a small deliberate heating step and fits the first-order
 response, getting the time constant and loss coefficient in days rather than the
 weeks passive learning needs. Without a heat meter the delivered heat is the
-draw times the modelled COP, so such a night moves the learned heat loss at most
-half way to its result. The step is small enough not to be noticed,
+draw times the modelled COP. The step is small enough not to be noticed,
 comfort is a hard constraint (it aborts if the room drifts too far), and it will
 not repeat on a house that has already converged. It is off on a fresh install:
 switch on *Allow a one-off measurement experiment* under Learning, diagnostics & reset →
