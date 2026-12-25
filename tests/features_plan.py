@@ -5333,6 +5333,7 @@ def _uf_coord(flat=False):
 
 _uf_wd.unload_mid_solve(R, _uf_coord)
 _uf_wd.shortened_solves(R, _uf_coord)
+_uf_wd.pace_kept(R, _uf_coord)
 
 # ForecastArrays.series() folded the two field-by-field ForecastSeries builds:
 # the scheduled build and the what-if hand their solves the horizon's own series.
@@ -11445,6 +11446,7 @@ def _pub_slot(first, last, power, energy, price, cost, *why):
 _pub_want = {
     "predicted_cost": 1.5, "baseline_cost": 2.5, "predicted_savings": 1.0, "savings_percentage": 40.0,
     "deferred_energy_cost": 0.0, "optimization_status": "optimal", "solve_time_ms": 0.0, "dhw_heating_cost": 0.0,
+    "plan_shortened": False, "plan_shortened_refused": None,
     "dhw_heating_active": True, "projected_peak_kw": 0.0, "projected_peak_cost": 0.0, "compressor_starts": 0,
     "pv_self_consumed_kwh": 0.0, "plan_price_known": [True, False], "why_now": {"k": 1},
     "predictive_info": {"a": [1.5], "b": [2, 0.5], "c": {"d": "x"}},
@@ -11510,7 +11512,7 @@ R.check("a payload with no solve carries a solved one's keys, why_now aside, eac
             **dict.fromkeys(("predicted_cost", "baseline_cost", "predicted_savings", "savings_percentage", "deferred_energy_cost")),
             **dict.fromkeys(("solve_time_ms", "dhw_heating_cost", "projected_peak_kw", "projected_peak_cost",
                              "compressor_starts", "pv_self_consumed_kwh"), 0),
-            "optimization_status": "not_run", "dhw_heating_active": False, "horizon": {},
+            "optimization_status": "not_run", "dhw_heating_active": False, "horizon": {}, "plan_shortened": False, "plan_shortened_refused": None,
             "plan_price_known": [], "predictive_info": {}, "space_plan": {}, "dhw_plan": {}}
         and _pub.unsolved_payload(_pub_act) == {**_pub_none, "dhw_heating_active": True}, str(_pub_none))
 
@@ -13129,12 +13131,12 @@ R.section("Part 0 of the slow-device group: a tank full before its hour gives up
 from heatpump_optimizer.dhw_charges import hold_to_the_hour as _hh_hold  # noqa: E402
 
 
-def _hh_solve(start_c, clamped):
+def _hh_solve(start_c, clamped, start_cost=0.0):
     """The design's row: a 200 L tank asked for 55 °C at 05:45, power dear from 05:00."""
     params = _DspTP.from_config({"topology_layout": "no_valve", "dhw_enabled": True, "dhw_tank_volume": 200.0,
                                  "dhw_temp_entity": "sensor.tank", "dhw_windows": "06:00-08:30, 17:00-22:00"})
     opt = _UnOpt(_DspTM(params), _DspCfg(horizon_hours=24, time_step_minutes=15, target_temp=21.0, min_temp=20.0,
-                                         max_temp=23.5, clamp_planned_levels=clamped))
+                                         max_temp=23.5, clamp_planned_levels=clamped, cycling_cost=start_cost))
     t = np.arange(96) / 4
     dear = np.where((t < 5) | ((t > 12) & (t < 15)), 0.5, 1.5) + 0.1 * np.sin(t)
     res = opt.optimize(inputs=solve_inputs(
@@ -13143,10 +13145,10 @@ def _hh_solve(start_c, clamped):
     return res, np.asarray(res.dhw_power_schedule), np.asarray(res.dhw_temp_trajectory) - np.r_[0.0, opt._dhw_requirement]
 
 
-for _hh_start, _hh_clamped, _hh_low in ((50.0, False, 0.6), (46.0, True, 1.0)):
-    _hh_res, _hh_plan, _hh_over = _hh_solve(_hh_start, _hh_clamped)
+for _hh_start, _hh_clamped, _hh_cost, _hh_low in ((50.0, False, 0.0, 0.6), (46.0, True, 0.0, 1.0), (46.0, False, 0.5, 1.0)):
+    _hh_res, _hh_plan, _hh_over = _hh_solve(_hh_start, _hh_clamped, _hh_cost)
     R.check(
-        f"a 200 L tank from {_hh_start:.0f} C, levels {'held to the floor' if _hh_clamped else 'cycled'}: the hour it is asked "
+        f"a 200 L tank from {_hh_start:.0f} C, levels {'held to the floor' if _hh_clamped else 'cycled'}, a start at {_hh_cost}: the hour it is asked "
         "to be full at is met, by a whole lowest level there",
         _hh_res.dhw_breach_cost == 0.0 and _hh_over[24] >= -0.05 and _hh_plan[23] >= _hh_low - 1e-9,
         f"miss {_hh_res.dhw_breach_cost:.1f}, over {_hh_over[24]:.3f} K, plan {_hh_plan[17:27]}",
@@ -13160,8 +13162,8 @@ def _hh_walk(plan):
     return np.r_[45.0, 45.0 + np.cumsum(4.0 * plan - np.r_[0.0, 0.0, 0.0, np.full(5, 0.2)])]
 
 
-def _hh_run(plan=_HH_PLAN, need=_HH_NEED, lowest=0.6, off=None, below=None):
-    return _hh_hold(plan, _hh_walk, need, _HH_TOP, lowest, off, below)
+def _hh_run(plan=_HH_PLAN, need=_HH_NEED, lowest=0.6, off=None, below=None, least=0.15):
+    return _hh_hold(plan, _hh_walk, need, _HH_TOP, lowest, off, below, least)
 
 
 _hh_got, _hh_one = _hh_run(), lambda i: np.arange(8) == i
@@ -13179,16 +13181,27 @@ R.check(
     and np.array_equal(_hh_run(off=_hh_one(4)), _hh_got) and np.array_equal(_hh_run(below=np.full(8, 60.0)), _hh_got),
 )
 _hh_steady = np.r_[np.full(2, 40.0), np.full(3, 54.0), 55.0, np.full(2, 40.0)]
+R.check("nothing moves where the smaller charge would leave another step shorter than before",
+        _hh_run(need=_hh_steady) is _HH_PLAN, f"{_hh_run(need=_hh_steady)}")
+
+
+def _hh_warm(plan):
+    """The same tank 8.0 K warmer: 52.4 C at the hour, where a lowest step of 2.4 K would not fit, or 52.7 with 0.3 K less of it."""
+    return _hh_walk(plan) + 8.0
+
+
+def _hh_fill(plan, least=0.15, warmer=0.0):
+    return _hh_hold(plan, lambda p: _hh_warm(p) + warmer, _HH_NEED, _HH_TOP, 0.6, None, None, least)
+
+
+_hh_alone, _hh_gone, _hh_tiny = _hh_fill(np.zeros(8), warmer=0.5), _hh_fill(np.r_[0.0, 0.0, 0.3, np.zeros(5)], warmer=0.5), np.zeros(8)
 R.check(
-    "nothing moves where the smaller charge would leave another step shorter than before, or where no charge came before",
-    _hh_run(need=_hh_steady) is _HH_PLAN and not _hh_run(plan=np.zeros(8)).any(),
-    f"{_hh_run(need=_hh_steady)}",
-)
-R.check(
-    "where even the lowest charge before leaves no room, that charge goes and the hour's own takes its place",
-    np.array_equal(_hh_hold(np.r_[0.0, 0.0, 0.3, np.zeros(5)], lambda p: _hh_walk(p) + 7.9, _HH_NEED, _HH_TOP, 0.6, None, None),
-                   np.r_[np.zeros(5), 0.6, 0.0, 0.0]),
-    f"{_hh_hold(np.r_[0.0, 0.0, 0.3, np.zeros(5)], lambda p: _hh_walk(p) + 7.9, _HH_NEED, _HH_TOP, 0.6, None, None)}",
+    "a tank with too little room for a whole lowest step gets the part that fills it, a small charge before it gone; not where runs hold "
+    "the pump's floor, and not under the least level hot water is planned at",
+    np.isclose(_hh_alone[5], 0.525, atol=1e-3) and np.count_nonzero(_hh_alone) == 1 and np.isclose(_hh_gone[5], 0.525, atol=1e-3)
+    and _hh_gone[2] == 0.0 and _hh_fill(_hh_tiny, 1.0, 0.5) is _hh_tiny and _hh_fill(_hh_tiny, warmer=2.1) is _hh_tiny
+    and _hh_fill(_hh_tiny, warmer=1.9)[5] > 0.15,
+    f"{_hh_alone} {_hh_gone} {_hh_fill(_hh_tiny, warmer=2.1)} {_hh_fill(_hh_tiny, warmer=1.9)}",
 )
 
 R.section("A solve's budget: what it drops, what it never drops, and the houses no shortened plan enters")
@@ -13269,9 +13282,9 @@ with _wk_held.serving():
     _wk_served = _wk.Work(1.0).cap(96), _wk_held.cap(96)
 R.check(
     "what must follow is held back from the arms before it and given back after, and a run that serves hot water keeps 40 evaluations",
-    _wk_held.holding_back(0.5, lambda: _wk_held.left) == 50.0 and _wk_held.left == 100.0 and _wk_served == (2, 40) and _wk_held.cap(96) == 2
-    and _wk_plain.holding_back(0.5, lambda: _wk_plain.left) == float("inf"),
-    f"{_wk_served} {_wk_held.left}",
+    _wk_held.holding_back(0.5, lambda: _wk_held.unspent) == 50.0 and _wk_held.unspent == 100.0 and _wk_served == (2, 40) and _wk_held.cap(96) == 2
+    and _wk_plain.holding_back(0.5, lambda: _wk_plain.unspent) == float("inf"),
+    f"{_wk_served} {_wk_held.unspent}",
 )
 
 _WK_LEVEL = 1.0
@@ -13394,13 +13407,13 @@ R.check(
     f"{_wk_g}",
 )
 with _wk_gate.answering_within(_wk_gate.Room(20000.0, 100.0)):
-    _wk_inside = (_wk_gate.background_budget(), _wk_gate.reply_timeout(1800.0), _wk_gate.reply_timeout(50.0))
+    _wk_inside = (_wk_gate.background_budget(), _wk_gate.reply_timeout())
 with _wk_gate.answering_within(_wk_gate.Room()):
-    _wk_free = (_wk_gate.background_budget(), _wk_gate.reply_timeout(1800.0))
+    _wk_free = (_wk_gate.background_budget(), _wk_gate.reply_timeout())
 R.check(
-    "a background job's solves share its budget and its seconds, never longer than the worker's own deadline; any other job has neither",
-    _wk_inside[0] == 20000.0 and 99.0 < _wk_inside[1] <= 100.0 and _wk_inside[2] == 50.0 and _wk_free == (None, 1800.0)
-    and (_wk_gate.background_budget(), _wk_gate.reply_timeout(1800.0)) == (None, 1800.0),
+    "a background job's solves share its budget and its seconds; any other job has neither",
+    _wk_inside[0] == 20000.0 and 99.0 < _wk_inside[1] <= 100.0 and _wk_free == (None, np.inf)
+    and (_wk_gate.background_budget(), _wk_gate.reply_timeout()) == (None, np.inf),
     f"{_wk_inside} {_wk_free}",
 )
 

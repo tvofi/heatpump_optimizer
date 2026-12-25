@@ -471,6 +471,86 @@ def shortened_solves(R, make_coord) -> None:
     )
 
 
+def pace_kept(R, make_coord) -> None:
+    """Part 2: the pace over a restart, the notice, and a worker the system killed for its memory."""
+    import signal as _signal
+
+    from heatpump_optimizer import boost as _boost, issues as _issues, solve_gate as _gate, work as _work
+
+    coord = make_coord(False)
+    mod = sys.modules[type(coord).__module__]
+    written = []
+
+    class _Store:
+        def __init__(self, held=None):
+            self.held = held
+
+        async def async_save(self, data):
+            written.append(data)
+
+        async def async_load(self):
+            return self.held
+
+    async def _keep(*paces):
+        for pace in paces:
+            _gate.gate_for(coord).pace = pace
+            await _boost.keep_pace(coord)
+
+    slow = _work.Pace(150000.0, 30.0, 2, 0, 5)
+    saved = _boost._pace_store
+    try:
+        _boost._pace_store = lambda _coord: _Store()
+        _asyncio.run(_keep(_work.Pace(150000.0, 300.0), _work.Pace(149000.0, 290.0)))
+        never = list(written)
+        _asyncio.run(_keep(slow, slow, _work.Pace(150000.0, 300.0), _work.Pace(150000.0, 310.0)))
+        again = {}
+        for name, held in (("slow", dict(written[0])), ("nothing", None), ("part", {"kills": 3})):
+            _boost._pace_store = lambda _coord, held=held: _Store(held)
+            fresh = make_coord(False)
+            _asyncio.run(_boost.restore_pace(fresh))
+            again[name] = _gate.gate_for(fresh).pace
+        _boost._pace_store = lambda _coord: _Store(dict(written[0]))
+        running = make_coord(False)
+        _gate.gate_for(running).pace = _work.Pace(1.0, 1.0)
+        _asyncio.run(_boost.restore_pace(running))
+    finally:
+        _boost._pace_store = saved
+    R.check(
+        "a computer that never had a solve killed writes no pace; one that had writes each change, and the one that ends the spell, once",
+        never == [] and written == [slow._asdict(), _work.Pace(150000.0, 300.0)._asdict()], f"{never} {written}",
+    )
+    R.check(
+        "a restart takes the pace up where it was, missing fields at their defaults; a solve finished before the store was read stands",
+        again == {"slow": slow, "nothing": _work.Pace(), "part": _work.Pace(kills=3)} and _gate.gate_for(running).pace == _work.Pace(1.0, 1.0),
+        f"{again} {_gate.gate_for(running).pace}",
+    )
+
+    told, saved = [], (_issues.set_issue, _issues.clear_issue)
+    _issues.set_issue = lambda _hass, key, on, **k: told.append((key, on, k["persistent"], k["entry_id"]))
+    _issues.clear_issue = lambda _hass, key, entry_id=None: told.append((key, False))
+    try:
+        entry = SimpleNamespace(entry_id="e")
+        for count in (47, 48, 49, 0):
+            _issues.note_shortened(None, entry, count)
+    finally:
+        _issues.set_issue, _issues.clear_issue = saved
+    R.check(
+        "the notice comes with the 48th shortened plan in a row, once, and goes with the first that is not shortened",
+        told == [("solve_shortened", True, True, "e"), ("solve_shortened", False)], f"{told}",
+    )
+
+    mod._run_in_process(_os.getpid, ())
+    dead, _ = _submit(mod._run_in_process, _os.kill, (mod._run_in_process(_os.getpid, ()), _signal.SIGKILL))
+    ended, _ = _submit(mod._run_in_process, _os.kill, (mod._run_in_process(_os.getpid, ()), _signal.SIGTERM))
+    R.check(
+        "a worker the system killed (code -9) keeps the last plan and is not solved again inside Home Assistant, nor counted as too slow; "
+        "one that ended any other way still is",
+        isinstance(dead, mod.ProcessWorkerTimeout) and not isinstance(dead, mod.worker_pipe.SolveDeadline)
+        and isinstance(ended, mod.ProcessWorkerUnavailable) and not isinstance(ended, mod.ProcessWorkerTimeout),
+        f"{dead!r} {ended!r}",
+    )
+
+
 def run(R, _parent: int) -> None:
     """Record every check on ``R``; ``_parent`` is the test process's pid."""
     _cancelled_awaits(R, _parent)
