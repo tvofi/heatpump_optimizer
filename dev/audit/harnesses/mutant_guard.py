@@ -336,7 +336,7 @@ def _selector_checks(check) -> None:
 
 def _rule_checks(check, repo: Path, init) -> None:
     """`check` over a planted repository: one plant per defect, root and refusal."""
-    h, s, rounds = CORPUS[0] + "/", CORPUS[1] + "/", "dev/audit/rounds/round9/"
+    h, s, rounds = "dev/audit/harnesses/", "tools/audit/seat/", "dev/audit/rounds/round9/"  # spelled out: a dropped root must go red
     writer = "try:\n    pass\nfinally:\n    open_path.write_text(original)\n"
     helper = "def put():\n    path.write_text(original)\ntry:\n    pass\nfinally:\n    put()\n"
     guarded_w = "import mutant_guard\nmutant_guard.arm(['x'])\n" + writer
@@ -379,6 +379,7 @@ def _rule_checks(check, repo: Path, init) -> None:
     passes("a method call that only shares a local function's name",
            {h + "w.py": "def other():\n    def put():\n        p.write_text(t)\ntry:\n    pass\nfinally:\n    self.put()\n"})
     refused("a guard named only in a comment", {h + "w.py": "# mutant_guard.arm\n" + writer}, h + "w.py: guard")
+    refused("a guard imported and never called", {h + "w.py": "import mutant_guard\n" + writer}, h + "w.py: guard")
     refused("an unselected driver", {h + "w.py": unselected}, h + "w.py: selection")
     refused("an unparsable file", {h + "w.py": "def (:\n"}, h + "w.py: cannot parse")
     ex = ((h + "w.py", "guard", "temporary copy"),)
