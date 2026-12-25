@@ -59,3 +59,4 @@
 02:09:41 KILLED custom_components/heatpump_optimizer/dhw_charges.py:101 CLAMP_DROP by tests/features_model.py (115s): the context's space draw is the step's demand clipped at 0, set only at a derate
 02:09:48 KILLED custom_components/heatpump_optimizer/dhw_charges.py:141 CMP_BOUND by tests/features_model.py (116s): a premium of 1e-9 or less is none
 02:11:25 KILLED custom_components/heatpump_optimizer/fabric_learning.py:344 CMP_BOUND by tests/features_model.py (116s): ... 191 samples are too few and 192 are enough, 1.99 K^2 within the hours too little and 2.0 enough
+02:11:39 KILLED custom_components/heatpump_optimizer/sysid.py:1191 GUARD_OFF by tests/features_model.py (110s): a ramp that explains the whole path widens the interval by its 0.1; one whose fit has no finite cost adds nothing

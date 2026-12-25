@@ -64,6 +64,11 @@
     "old": "        return due if stands else experiment_interval(configured_min, self.phase)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/sysid.py:_slab_drift_bias_halfwidth GUARD_OFF 6e5ecbfb": {
+    "killed_by": "tests/features_model.py",
+    "old": "    if not np.isfinite(cost4):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.dhw_inlet_reference BOOLOP bf1830e9": {
     "killed_by": "tests/block_duty.py",
     "old": "        if (cached := self._dhw_inlet_cache) is not None and cached[0] == key:",
