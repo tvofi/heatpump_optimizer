@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.seed_from_plant BOOLOP 069266fc",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        self._two_zone_plant = replace(plant) if plant is not None and (plant.two_zone_enabled or plant.several_zones) else None",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`self._two_zone_plant = replace(plant) if plant is not None or (plant.two_zone_enabled or plant.several_zones) else None`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=16."
-}

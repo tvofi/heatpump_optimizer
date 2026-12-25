@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:nzone_substeps CLAMP_DROP 3d9430f5",
-  "killed_by": "tests/features_surface.py",
-  "old": "    return max(1, math.ceil(worst * dt_hours / EULER_MONOTONE_MAX_RATIO))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return (1)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=4."
-}

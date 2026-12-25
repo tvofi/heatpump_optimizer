@@ -1,7 +1,0 @@
-TREE inventory=8245 unpinned=1392
-FOLD ambiguous=9
-FOLD killed_by:tests/features.py=23
-FOLD killed_by:tests/guard_pins.py=61
-FOLD not-generated=7
-FOLD unpinned=301
-FOLD total=401

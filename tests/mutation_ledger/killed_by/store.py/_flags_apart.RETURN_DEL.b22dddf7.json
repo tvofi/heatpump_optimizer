@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/store.py:_flags_apart RETURN_DEL b22dddf7",
-  "killed_by": "tests/debug_collect.py",
-  "old": "    return None if mistyped else value",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=7."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/published_plan.py:<module> GUARD_OFF 9102cbf7",
-  "old": "if TYPE_CHECKING:  # annotations alone: a plan is drawn without loading the solver",
-  "reason": "Equivalent (`if TYPE_CHECKING:` -> `if False:`): TYPE_CHECKING is False at run time, so both execute the same statements; the block only imports names for annotations. Its checker is the type check, tests/typing_ruler.py.",
-  "verdict": "equivalent"
-}

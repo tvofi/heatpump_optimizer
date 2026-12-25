@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/quick_setup.py:reanswer GUARD_OFF 0df39f1f",
-  "killed_by": "tests/features_surface.py",
-  "old": "    if answers.keys() == shown.keys() and all(same(answers[key], shown[key]) for key in shown):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2. Run with only the leading batch sections of that script."
-}

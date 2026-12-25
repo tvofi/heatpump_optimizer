@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_lbfgsb_run BOOLOP 3aae828b",
-  "killed_by": "tests/features_surface.py",
-  "old": "        _scoped_minimize, batch_objective if jac and memo is not None else None, fun, x0, args=args, jac=jac, method=\"L-BFGS-B\", bounds=bounds,",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`_scoped_minimize, batch_objective if jac or memo is not None else None, fun, x0, args=args, jac=jac, method=\"L-BFGS-B\", bounds=bounds,`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
-}

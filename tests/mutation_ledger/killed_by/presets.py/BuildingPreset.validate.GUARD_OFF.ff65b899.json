@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/presets.py:BuildingPreset.validate GUARD_OFF ff65b899",
-  "killed_by": "tests/features_surface.py",
-  "old": "        if self.foundation not in _FOUNDATION_ADJUST:",
-  "reason": "R12-NZONE-PHYSICS: under GUARD_OFF (`if False:`) the script's check of an unknown foundation raises KeyError in `derive` and exits 1; it passes on the head."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/config_flow.py:_questionnaire_fields BOOLOP 30da3e30",
-  "killed_by": "tests/assistant.py",
-  "old": "            if suggested is not None and key in suggested",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if suggested is not None or key in suggested`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
-}
