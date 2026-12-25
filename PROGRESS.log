@@ -1,2 +1,3 @@
 1798171946 INIT r12-ciproxy-cardbatch-b3fc88a8-entities
 1798171986 CKPT setup: unshallow and fetch snapshot fbf19ffac97d
+1798172146 CKPT run: tests/entities.py snapshot b1b5bba93128
