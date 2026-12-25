@@ -47308,7 +47308,7 @@ async def _g525_inline_shutdown():
 
 
 _g525_block_ticks, _g525_block_s = _g525_measure(_g525_inline_shutdown)
-_g525_stop_listeners = _g525_hass.bus.listeners_for(_G525_STOP)
+_g525_stop_listeners = [f for f in _g525_hass.bus.listeners_for(_G525_STOP) if "worker_shutdown" in f.__qualname__]
 R.check(
     "an entry's setup registers the worker reap on Home Assistant's stop (#525)",
     len(_g525_stop_listeners) == 1,
