@@ -1,5 +1,5 @@
 pr-body ok: PR-BODY: 0 error(s) in /root/rc/body2.md -- no budget leaf raised over 659aa761a9...06b41ffbb3
-REFUSE carry: BAD-DEST body item bd07af0f: R12-OWNER-LEARNED-EDITS: R12-OWNER-LEARNED-EDITS is not a group of the roster -- CARRY-AUDIT: 4 finding item(s): 0 routed, 0 unrouted, 4 bad destination(s), at origin/handoff/audit-r11-roster 15aa12f44c
+REFUSE carry: BAD-DEST body item ec073b38: #4928: #4928 has no owner: no live roster group lists it and there is no dev/programme/carries/carry-4928.json -- CARRY-AUDIT: 4 finding item(s): 0 routed, 0 unrouted, 4 bad destination(s), at origin/handoff/audit-r11-roster 15aa12f44c
 preflight ok
 figures ok: FIGURES: 0 resolved, 0 not verified, 0 refused
 figure blocks ok: figure_block verify: 0 stored block marker(s) refused

@@ -39,10 +39,10 @@ The document holds the script. On the unchanged product, at the release and at m
 
 ## Forward-carry
 
-- The nominal COP (`heat_pump_cop_nominal`) has the fault of #4928 and no issue: a learned correction of 1.15 stays on an edited value, on the page and through the action; the COP reads 15 % high when the user corrects it to what was learned. Control: with the correction not restored, the edit lands. Carry: R12-OWNER-LEARNED-EDITS
-- The census is that group's to build with its repair, with the list taken from the options pages. Precondition: it asserts how many settings and learned readings it reached. Carry: R12-OWNER-LEARNED-EDITS
-- The reset that #4927 proposes was measured against the present law for #86 and rejected (`dev/archive/backlog.md`: 116.4 against 27.1 points of error where each does harm; a value changed and changed back destroys a converged winter). The repair owes an answer to that case, and tvofi should see the numbers before the choice. Carry: R12-OWNER-LEARNED-EDITS
-- The radiator row of the notice table is owed green by the repair, and whether standing water behind a stopped pump passes the limit was not measured. Carry: R12-CLASS-CLOSE-PRODUCT
+- The nominal COP (`heat_pump_cop_nominal`) has the fault of #4928 and no issue: a learned correction of 1.15 stays on an edited value, on the page and through the action; the COP reads 15 % high when the user corrects it to what was learned. Control: with the correction not restored, the edit lands. For group R12-OWNER-LEARNED-EDITS. Carry: #4928
+- The census is that group's to build with its repair, with the list taken from the options pages. Precondition: it asserts how many settings and learned readings it reached. For group R12-OWNER-LEARNED-EDITS. Carry: #4926
+- The reset that #4927 proposes was measured against the present law for #86 and rejected (`dev/archive/backlog.md`: 116.4 against 27.1 points of error where each does harm; a value changed and changed back destroys a converged winter). The repair owes an answer to that case, and tvofi should see the numbers before the choice. For group R12-OWNER-LEARNED-EDITS. Carry: #4927
+- The radiator row of the notice table is owed green by the repair, and whether standing water behind a stopped pump passes the limit was not measured. For group R12-CLASS-CLOSE-PRODUCT. Carry: #4929
 
 ## Friction
 
