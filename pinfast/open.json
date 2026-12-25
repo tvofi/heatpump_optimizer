@@ -61,6 +61,7 @@
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_surface.py",
+    "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
     "tests/plan_view.py",
@@ -84,7 +85,6 @@
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_plan.py",
-    "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/structure.py",
     "tests/typing_ruler.py"

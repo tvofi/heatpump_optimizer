@@ -3,11 +3,11 @@
 head=5ea352d5243b89cec7eb167b090b9b2e8453c80e
 main=459a8346896673f7eb0c73476d1fce1da76ff1b0
 shard=5/7
-state=partial
+state=complete
 written=17
 survivors=0
 
-22 site(s): 20 killed, 2 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 9 min on 4 workers.
+22 site(s): 20 killed, 2 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 10 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/config_flow.py:785 CMP_BOUND -- killed by tests/config_flow_steps.py: a step-0 field widens to exactly the value; float noise below a grid point widens to that point (D14-s1-01)
 pinned   custom_components/heatpump_optimizer/coordinator.py:1181 CMP_BOUND -- killed by tests/features_model.py: ... nine minutes and 1.5 h themselves are samples, a zero-length gap replays nothing
@@ -30,7 +30,5 @@ pinned   custom_components/heatpump_optimizer/thermal_model.py:2542 CLAMP_DROP -
 pinned   custom_components/heatpump_optimizer/thermal_model.py:2542 CLAMP_DROP -- killed by tests/features_model.py: dhw_added_power_kw: asking past the taper buys the taper; a step already past it buys nothing
 pinned   custom_components/heatpump_optimizer/zone_learning.py:60 GUARD_OFF -- killed by tests/features_model.py: two floors with a lower thermometer learn the ratio and the count they learned before the move
 OPEN custom_components/heatpump_optimizer/coordinator.py:8192 GUARD_OFF -- table's own verdict: killed by tests/features_model.py; crash: {'tests/features_model.py': "NameError: name 'reading' is not defined"}; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
-OPEN custom_components/heatpump_optimizer/published_plan.py:27 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 13 
-
-still running: custom_components/heatpump_optimizer/published_plan.py:27 GUARD_OFF tests/finite_boundary.py for 1 min
+OPEN custom_components/heatpump_optimizer/published_plan.py:27 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 12 
 VERDICT: INCOMPLETE
