@@ -33,3 +33,11 @@
 01:22:12 borrowed from ciproxy/pinfast-bases-5ea352d5: 0 drivers timed or traced, 0 unchanged runs, 0 harmless runs
 01:22:57 45 site(s), 35 drivers, 22 of them traced first; 4 workers; harmless edit at custom_components/heatpump_optimizer/coordinator.py:423
 01:24:39 unchanged tests/config_flow_steps.py: rc=0 failed=0 102s traced
+01:26:59 unchanged tests/edge.py: rc=0 failed=0 141s traced
+01:27:08 unchanged tests/backtest.py: rc=0 failed=0 251s traced
+01:28:46 unchanged tests/finite_boundary.py: rc=0 failed=0 349s traced
+01:28:48 unchanged tests/features_inputs.py: rc=0 failed=0 99s traced
+01:29:30 unchanged tests/features_model.py: rc=0 failed=0 393s traced
+01:29:32 unchanged tests/block_duty.py: rc=0 failed=0 44s traced
+01:30:02 unchanged tests/guard_pins.py: rc=0 failed=0 30s traced
+01:30:15 unchanged tests/features_surface.py: rc=0 failed=0 196s traced
