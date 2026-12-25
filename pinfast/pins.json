@@ -19,6 +19,11 @@
     "old": "        return self._dhw_plan_temps(plan, initial_temp, ctx.outdoor_temps, draw_rates, ctx.dt, ctx.humidity, ctx.tank_exo_kw)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/duty_legs.py:short_of RETURN_DEL c42a04c4": {
+    "killed_by": "tests/block_duty.py",
+    "old": "    return minutes < bound - LEG_TOLERANCE_MINUTES",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/block_duty.py from rc=0 failed=0 to rc=1 failed=9."
+  },
   "custom_components/heatpump_optimizer/fd_gradient.py:run_once GUARD_OFF 0c0e8c1f": {
     "killed_by": "tests/guard_pins.py",
     "old": "    if batch is None:",

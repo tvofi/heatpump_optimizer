@@ -179,57 +179,6 @@
    ]
   },
   {
-   "site": "custom_components/heatpump_optimizer/duty_legs.py:85 RETURN_DEL",
-   "anchor": "custom_components/heatpump_optimizer/duty_legs.py:short_of RETURN_DEL c42a04c4",
-   "new": "pass",
-   "passed": [
-    "tests/features_cycle.py",
-    "tests/typing_ruler.py"
-   ],
-   "crash": {
-    "tests/plan_view.py": "TypeError: unsupported operand type(s) for &: 'bool' and 'NoneType'",
-    "tests/guard_pins.py": "TypeError: unsupported operand type(s) for &: 'bool' and 'NoneType'"
-   },
-   "timed_out": [],
-   "cannot_judge": [
-    "tests/entities.py"
-   ],
-   "why": "",
-   "table_says": "killed by tests/plan_view.py",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/backtest.py",
-    "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
-    "tests/cycle_lane.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/edge.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/features_surface.py",
-    "tests/finite_boundary.py",
-    "tests/harness_headers.py",
-    "tests/manual_plan.py",
-    "tests/optimality.py",
-    "tests/solar_alignment.py",
-    "tests/stress.py",
-    "tests/structure.py",
-    "tests/validate.py",
-    "tests/wood_advisor.py"
-   ]
-  },
-  {
    "site": "custom_components/heatpump_optimizer/duty_switch.py:799 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/duty_switch.py:_kept_minutes GUARD_OFF 1a81ff19",
    "new": "if False:",

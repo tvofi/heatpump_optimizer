@@ -47,3 +47,5 @@
 02:03:36 KILLED custom_components/heatpump_optimizer/dhw_charges.py:192 RETURN_DEL by tests/typing_ruler.py (29s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 02:03:36 KILLED custom_components/heatpump_optimizer/dhw_planner.py:1597 RETURN_DEL by tests/typing_ruler.py (32s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 02:03:44 KILLED custom_components/heatpump_optimizer/sysid.py:139 RETURN_DEL by tests/typing_ruler.py (31s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+02:03:54 unchanged tests/block_duty.py: rc=0 failed=0 18s
+02:03:54 KILLED custom_components/heatpump_optimizer/duty_legs.py:85 RETURN_DEL by tests/block_duty.py (4s): precondition: with no hysteresis the plan begins a charge on a tank at or above 51 degC; with a 4 K hysteresis no planned charge after step 0 begins at or above
