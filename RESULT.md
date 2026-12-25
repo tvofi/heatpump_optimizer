@@ -11,7 +11,7 @@ scope: each script run whole, one at a time, PYTHONPATH=tests/hastub, homeassist
 - tests/features.py: head rc=0, base rc=-, 1082s
 - tests/features_surface.py: head rc=0, base rc=-, 82s
 - tests/features_inputs.py: head rc=0, base rc=-, 42s
-- tests/guard_pins.py: NOT RUN
+- tests/guard_pins.py: head rc=0, base rc=-, 12s
 - tests/env_drift.py --all: NOT RUN
 - tests/structure.py: NOT RUN
 - tests/class_ratchet.py: NOT RUN
