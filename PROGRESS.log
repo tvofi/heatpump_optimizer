@@ -3,3 +3,4 @@
 1798194974 HB alive
 1798194979 INBOX acked through 1
 1798194991 CKPT NOTE applied: head moved to 7c537169; rerunning entities whole there snapshot 57f48d2d7c03
+1798195005 CKPT entities whole at 7c537169 started (detached) snapshot 86e819206276
