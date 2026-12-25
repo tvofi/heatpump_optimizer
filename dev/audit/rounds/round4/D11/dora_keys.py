@@ -512,7 +512,7 @@ def self_test():
             conclusion=conclusion, check_suite_id=100 + n, created_at=day(n + 2, 1), updated_at=day(n + 2, 2))
         runs = [push(0, base, "failure", "tests.yml"), push(1, m[1], "success"), push(2, m[2], "failure"),
                 push(3, m[3], "cancelled"), push(4, m[4], "success"), push(5, m[5], "cancelled"),
-                push(7, m[1], "success", "nightly.yml")]
+                push(7, m[1], "success", "nightly.yml"), push(8, m[2], "success", "nightly.yml")]
         listing = lambda rs: ["actions/runs[?]", [{"workflow_runs": rs}]]
         job = lambda name, conclusion, suite=0: dict(
             name=name, conclusion=conclusion, started_at=day(1), check_suite={"id": suite})
@@ -586,6 +586,16 @@ def self_test():
             check(f"an entry no merge delivered is named and exits 1: {name}",
                   lambda: ((g := run(whole))[0].get("cfr_exclusions_unmatched"), g[1]) == (name, 1) or g)
         lists()
+    page = [{"created_at": day(3)}] * 1000
+    check("a listing at the 1000-result cap is cut unless it reaches the start; a shorter one never is",
+          lambda: [is_cut(page, day(2)), is_cut(page, day(3)), is_cut(page[1:], day(2))] == [True, False, False])
+    by_job = lambda *names: [{"jobs": [{"name": n, "conclusion": "failure"} for n in names]}]
+    with L.stubbed([["actions/runs/9/jobs", by_job("tests / fast (3.14)") + by_job("governance / record")]]):
+        check("a failed run's jobs are read to the last page, and the governance ones named",
+              lambda: (got := unit_reds({"s": {"ci.yml": {"id": 9, "conclusion": "failure"}}}))
+              == ({"tests": {"s"}, "governance": {"s"}}, {"record": 1}, 1) or got)
+    check("by name: each keying over its own number of merges",
+          lambda: cfr_by_name({1: {"x"}}, {1: {"x"}}, 1, 2) == {"x": [1.0, 0.5]})
     drop = lambda names: cfr_keyings({1: names}, {}, {"record"}, 1)["merge_keyed"]
     check("the exclusion matches the delivered name, its unit stripped", lambda: drop({"governance / record"}) == 0.0)
     check("and only that job (control)", lambda: drop({"governance / recorder"}) == 1.0)

@@ -282,6 +282,10 @@ def self_test() -> int:
         check("a merge verdict on a changed diff is not a re-review of unchanged code", r["rereview"] == 1)
         r = measure(R, "origin", "origin/main", "origin/roster:ro.json", "R1-", "record/", a, rs.when(T(5, 10)))
         check("[from, until): a merge at until is outside the window", r["merges"] == 2 and r["whole"] == 4)
+        r = measure(R, "origin", "origin/main", "origin/roster:ro.json", "R1-", "record/", rs.when(T(2, 30)), b)
+        check("[from, until): a merge at from is inside it", r["merges"] == 3)
+        check("two heads with no common commit have no patch, and no failure",
+              pr_patch(R, m0, mk("", {"z": "1\n"}, "unrelated", T(1))) is None)
         r = measure(R, "origin", "origin/main", "origin/roster:ro.json", "R1-", "record/", a, rs.when(T(5, 30)))
         check("hours: the partial last hour (05:00-05:30, holding #2's merge) is not a whole hour",
               (r["lit"], r["whole"]) == (1, 4))

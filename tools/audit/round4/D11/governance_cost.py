@@ -232,13 +232,13 @@ def self_test():
                 {"check_suite_id": i, "event": e} for i, e in v]}] for s, v in suites.items()},
             **{f"pulls/{n}/commits": [[{"sha": s} for s in v]] for n, v in commits.items()}}
 
-        def run(end="2026-01-10T00:00:00Z", **moved):
+        def run(end="2026-01-10T00:00:00Z", start="2026-01-04T00:00:00Z", **moved):
             """{result: value} of the command, `moved` naming the answers that differ."""
             unread = {k: None for k in moved.get("unread", ())}
             with L.stubbed([*{**world, **unread}.items()]):
                 p = subprocess.run([sys.executable, "-I", __file__], capture_output=True, text=True, cwd=d, env={
                     **os.environ, "D11_CACHE": str(L.CACHE),
-                    "D11_WINDOW_START": "2026-01-04T00:00:00Z", "D11_WINDOW_END": end})
+                    "D11_WINDOW_START": start, "D11_WINDOW_END": end})
             got = dict(x[7:].split("=", 1) for x in p.stdout.splitlines() if x.startswith("RESULT "))
             if "baseline_sha" not in got:
                 raise RuntimeError(p.stderr.strip().splitlines()[-1])
@@ -269,6 +269,15 @@ def self_test():
                  [full.get(f"{other}_{k}") for k in ("governance_seconds_mean", "gate_seconds_mean", "governance_share")])
         for row in ("head", "earlier_heads", "main"):
             want(f"{row}: n/a over no merge", lambda: run(end="2026-01-04T12:00:00Z"), row, none)
+        want("main: a merge at the window's first and last second is in it",
+             lambda: run(end="2026-01-05T00:00:00Z", start="2026-01-05T00:00:00Z"), "main", ["50", "500", "0.091"])
+        listed = lambda *items: [[i] for i in items]
+        with L.stubbed([["pulls/9/commits", listed({"sha": "p1"}, {"sha": "p2"})],
+                        ["commits/p", [{"check_runs": [job("gate", 0, 5)]}]],
+                        ["actions/runs[?]head_sha=p1", [{"workflow_runs": []},
+                                                        {"workflow_runs": [{"check_suite_id": 1, "event": "push"}]}]]]):
+            check("the commits of a pull request, and the runs at a commit, are read to the last page",
+                  lambda: (v := [len(earlier(9, set())), len(on_main("p1"))]) == [2, 1] or v)
         L.git("update-ref", "refs/remotes/origin/main", m1, root=d)
         want("main: n/a when origin/main does not hold a merge of the window", run, "main", none)
     return check.done()

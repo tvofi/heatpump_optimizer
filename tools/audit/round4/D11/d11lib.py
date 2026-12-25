@@ -207,7 +207,8 @@ def check_runs(sha, every_attempt=False):
 
 
 # What a self-test's `gh` is: the first answer whose pattern is in the arguments;
-# a null answer, or none, is a failed call. Every call is logged.
+# a null answer, or none, is a failed call. A list is the pages of a listing, and a
+# call that does not ask for them all gets the first, as from GitHub. Every call is logged.
 STUB_GH = """import json, pathlib, re, sys
 d = pathlib.Path(__file__).parent
 args = " ".join(sys.argv[1:])
@@ -217,6 +218,8 @@ for pattern, answer in json.loads((d / "answers.json").read_text()):
     if re.search(pattern, args):
         if answer is None:
             break
+        if isinstance(answer, list) and "--slurp" not in sys.argv:
+            answer = answer[0]
         print(json.dumps(answer))
         sys.exit(0)
 sys.exit("HTTP 502: stub")
@@ -295,6 +298,8 @@ def self_test():
     with stubbed(pages) as calls:
         check("merged_prs(since) stops at the first page updated before it",
               lambda: (sorted(merged_prs("2026-01-05T00:00:00Z")), len(calls())) == ([0, 1, 100, 101], 2))
+        check("the same window is answered from the cache",
+              lambda: (len(merged_prs("2026-01-05T00:00:00Z")), len(calls())) == (4, 2))
         check("another window start is another cache entry",
               lambda: (len(merged_prs("2026-01-01T12:00:00Z")), len(calls())) == (5, 5))
         check("a page whose oldest update IS the start does not stop it",
@@ -305,6 +310,10 @@ def self_test():
     with stubbed([["check-runs.*filter=all", suite(3)], ["check-runs", suite(1)]]):
         check("check_runs reads the default listing", lambda: len(check_runs("a")) == 1)
         check("check_runs(sha, True) reads every attempt", lambda: len(check_runs("a", True)) == 3)
+    with stubbed([["check-runs", suite(1) + suite(2)]]):
+        check("check_runs reads every page", lambda: len(check_runs("a")) == 3)
+        check("one page where the pages are not asked for (control)",
+              lambda: len(api("check-runs")["check_runs"]) == 1)
     with stubbed([]):
         check("a failed listing is None and counted", lambda: (check_runs("a"), len(FAILURES)) == (None, 1))
     return check.done()
