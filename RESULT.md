@@ -4,7 +4,7 @@ VERDICT: INCOMPLETE
 
 head=c93f434dcd28eb1648255c480ecb4f4058f163a7
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
-ran=29 planned=147
+ran=30 planned=147
 
 ## Commands (name rc seconds)
 class_ratchet rc=0 seconds=66
@@ -36,7 +36,7 @@ st020-Show-the-owner-only-launcher-s-probe-ref rc=0 seconds=76
 st021-Show-the-corpus-mirror-pausing-at-its-cu rc=0 seconds=104
 st022-Show-the-leak-detectors-firing-on-a-plan rc=0 seconds=1
 st023-Show-a-planted-owner-only-canary-reachin rc=0 seconds=97
-st024-Show-the-loop-ledger-reading-unread-on-a NOT RUN
+st024-Show-the-loop-ledger-reading-unread-on-a rc=0 seconds=29
 st025-Show-field-coverage-refusing-each-shape NOT RUN
 st026-Show-the-product-page-s-day-generator-ho NOT RUN
 st027-Show-the-comment-poster-refusing-every-b NOT RUN
