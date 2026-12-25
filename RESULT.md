@@ -4,10 +4,10 @@ head=d3cb080479f2160a16a0ce7a7cdfcaa0eff27a13
 main=84146f56781945bdeee9616d78bf26a05749903f
 shard=1/1
 state=partial
-written=36
+written=37
 survivors=0
 
-46 site(s): 38 killed, 8 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 38 min on 4 workers.
+46 site(s): 39 killed, 7 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 41 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/dhw_start.py:80 CMP_BOUND -- killed by tests/features_actuation.py: a planned hot-water run opens on a tank under its start temperature, on either of those unread, or on a charge the pump, its climate or its 
 pinned   custom_components/heatpump_optimizer/dhw_start.py:80 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -38,6 +38,7 @@ pinned   custom_components/heatpump_optimizer/duty_switch.py:904 BOOLOP -- kille
 pinned   custom_components/heatpump_optimizer/duty_switch.py:905 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/duty_switch.py:923 BOOLOP -- killed by tests/debug_collect.py: one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no 
 pinned   custom_components/heatpump_optimizer/duty_switch.py:924 BOOLOP -- killed by tests/block_duty.py: a stop pending in a hot-water leg is no charge under way, though the start count keeps the planned draw; a start pending in a hot-water leg 
+pinned   custom_components/heatpump_optimizer/duty_switch.py:924 GUARD_OFF -- killed by tests/features_actuation.py: a run the arbiter does not serve draws nothing in the solve's start count; one it serves does
 pinned   custom_components/heatpump_optimizer/duty_switch.py:930 BOOLOP -- killed by tests/block_duty.py: a start pending in a hot-water leg is a charge under way; with no running signal a hot-water leg keeps the planned draw's charge under way
 pinned   custom_components/heatpump_optimizer/pump_arbiter.py:1130 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/pump_arbiter.py:1135 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -50,11 +51,10 @@ pinned   custom_components/heatpump_optimizer/pump_arbiter.py:1938 RETURN_DEL --
 OPEN custom_components/heatpump_optimizer/dhw_start.py:91 GUARD_OFF -- table's own verdict: killed by tests/features_actuation.py; crash: {'tests/features_actuation.py': "TypeError: '<' not supported between instances of 'NoneType' and 'float'"}; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
 OPEN custom_components/heatpump_optimizer/dhw_start.py:100 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 OPEN custom_components/heatpump_optimizer/duty_switch.py:885 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 26 
-OPEN custom_components/heatpump_optimizer/duty_switch.py:924 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 22 
-OPEN custom_components/heatpump_optimizer/duty_switch.py:930 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 26 
+OPEN custom_components/heatpump_optimizer/duty_switch.py:930 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 22 
 OPEN custom_components/heatpump_optimizer/freq_control.py:277 GUARD_OFF -- table's own verdict: killed by tests/features_actuation.py; crash: {'tests/features_actuation.py': "TypeError: 'NoneType' object is not subscriptable"}; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 OPEN custom_components/heatpump_optimizer/freq_control.py:280 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 OPEN custom_components/heatpump_optimizer/pump_arbiter.py:1923 CMP_BOUND -- table's own verdict: killed by tests/features_actuation.py; crash: {'tests/features_actuation.py': 'IndexError: list index out of range'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 23 
 
-still running: custom_components/heatpump_optimizer/dhw_start.py:91 GUARD_OFF tests/features.py for 2 min; custom_components/heatpump_optimizer/duty_switch.py:924 GUARD_OFF tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/dhw_start.py:100 CMP_BOUND tests/features.py for 0 min; custom_components/heatpump_optimizer/duty_switch.py:930 GUARD_OFF tests/block_duty.py for 0 min
+still running: custom_components/heatpump_optimizer/dhw_start.py:91 GUARD_OFF tests/features.py for 5 min; custom_components/heatpump_optimizer/dhw_start.py:100 CMP_BOUND tests/features.py for 3 min; custom_components/heatpump_optimizer/duty_switch.py:930 GUARD_OFF tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/duty_switch.py:885 CMP_BOUND tests/features.py for 0 min
 VERDICT: INCOMPLETE
