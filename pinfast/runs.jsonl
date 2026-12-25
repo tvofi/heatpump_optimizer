@@ -75,3 +75,4 @@
 {"site": "custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND", "driver": "tests/env_drift.py", "seconds": 435.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/config_flow.py:3388 BOOLOP", "driver": "tests/deployment_shape.py", "seconds": 3.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/config_flow.py:3388 BOOLOP", "driver": "tests/typing_ruler.py", "seconds": 29.4, "verdict": "killed", "detail": "errors did not grow; by_code[arg-type] did not grow; by_code[misc] did not grow", "rc": 1, "failed": 1, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND", "driver": "tests/deployment_shape.py", "seconds": 2.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}

@@ -93,3 +93,4 @@
 23:32:49 harmless comment under tests/entities.py: LIVES 1820s
 23:33:19 KILLED custom_components/heatpump_optimizer/config_flow.py:3388 BOOLOP by tests/typing_ruler.py (29s): errors did not grow; by_code[arg-type] did not grow; by_code[misc] did not grow
 00:03:47 unchanged tests/stress.py: rc=1 failed=5 844s -- every scenario's solve costs what it should, in CPU, for this machine  [shoulder/tariff+pv+cycle used 9895 ms of CPU = 428x the 23.1 ms reference measured beside it (budget 387x)]; no scenario exceeds its own recorded cost by the budget factor  [winter/tariff+cycle at 263.1x its reference vs its own
+00:15:35 harmless comment under tests/stress.py: LIVES 708s
