@@ -16,3 +16,4 @@
 1798205962 HB waits for never
 1798206021 HB alive
 1798206083 CKPT sysid terms measured; take-out branch under test snapshot d8e6d9b54915
+1798206088 HB waits for done-tests
