@@ -1826,7 +1826,7 @@ _TR_DRIVERS = {
         lambda r: _tr_walks[(r, "two zones, valve, wood tank")][1]["wood"][0][-1], "less"),
     ("optimizer", "_thermostat_demand"): (
         lambda r: _tr_opt._thermostat_demand(_tr_tm_model(r, "two zones, no valve"), _tr_state(False), 21.0,
-                                             -5.0, 0.0, 0.0, 0.0, 0.25, 1.0), "more"),
+                                             -5.0, 0.0, 0.0, 0.0, 0.25), "more"),
     ("optimizer", "HeatPumpOptimizer._buffer_survival"): (
         lambda r: _tr_optimizer(r, buffer_tank_volume=750.0)._buffer_survival(np.full(96, 15.0), None, 70.0),
         "less"),
@@ -1936,7 +1936,7 @@ R.check("the planners' shared context decays its store toward the store's own ro
         f"{_tr_ctx.tank_decay}")
 _tr_thermo_m = _tr_tm_model(None, "two zones, no valve")
 _tr_thermo = [_tr_opt._thermostat_demand(_tr_thermo_m, replace(_tr_state(False), buffer_tank_temperature=b), 21.0,
-                                         -5.0, 0.0, 0.0, 0.0, 0.25, 1.0) for b in (20.0, 20.5, 19.0)]
+                                         -5.0, 0.0, 0.0, 0.0, 0.25) for b in (20.0, 20.5, 19.0)]
 R.check("the reference thermostat buys a buffer's loss above its room only: half a kelvin up costs 0.5 UA, below it nothing",
         _tr_thermo[0] == _tr_thermo[2]
         and abs((_tr_thermo[1] - _tr_thermo[0]) - 0.5 * _tr_thermo_m.params.buffer_tank_heat_loss_coefficient) < 1e-12,

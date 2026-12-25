@@ -33,7 +33,7 @@ from scipy.optimize import linprog
 from . import pv
 from .const import DHW_LEGIONELLA_HOLD_MINUTES, DHW_QUANTILE_MIN_EVENTS
 from .dhw_charges import (
-    SHORTFALL_K, ChargeRuns, PlanLimits, walk_beside, beside_series, commit_charges, refill_premium, run_levels, walk_to_shortfall,
+    SHORTFALL_K, ChargeRuns, PlanLimits, walk_beside, beside_series, commit_charges, refill_premium, run_levels,
     whole_charges)
 from .dhw_draws import window_label as draw_window_label
 from .dhw_schedule import (
@@ -2170,7 +2170,10 @@ class DhwPlanner:
         unreachable: set[int] = set()
         temps, walk_from = np.full(n_steps + 1, float(initial_temp)), 0
         for _ in range(400):
-            k = walk_to_shortfall(self, ctx, temps, walk_from, plan, draw_rates, requirement, unreachable)
+            self._dhw_extend_temps(
+                temps, walk_from, plan, outdoor_temps, draw_rates, dt, humidity, ctx.tank_exo_kw)
+            short = np.flatnonzero(requirement - temps[1:] > SHORTFALL_K)
+            k = next((int(i) for i in short if int(i) not in unreachable), None)
             if k is None:
                 break
 

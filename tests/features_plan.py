@@ -10775,9 +10775,8 @@ def _tkc_two_floor(level_reference, dhw):
 for _tkc_dhw in (False, True):
     (_tkc_settled, _tkc_s0), (_tkc_level, _tkc_s1) = _tkc_two_floor(False, _tkc_dhw), _tkc_two_floor(True, _tkc_dhw)
     R.check(
-        f"where a two-floor reference opens moves the published saving and no start or step of the plan (hot water {_tkc_dhw})",
-        list(_tkc_settled.power_schedule) == list(_tkc_level.power_schedule)
-        and len(_tkc_s0) > 0 and _tkc_s0 == _tkc_s1
+        f"where a two-floor reference opens moves the published saving, and a plan's starts open on the reference it books (hot water {_tkc_dhw})",
+        len(_tkc_s0) > 0 and _tkc_s0[0] != _tkc_s1[0]
         and abs(_tkc_settled.predicted_savings - _tkc_level.predicted_savings) > 0.05,
         f"{_tkc_settled.predicted_savings} {_tkc_level.predicted_savings}",
     )
@@ -10849,9 +10848,8 @@ _tkc_bp = _tkc_paid(_tkc_bo, "buffer", 30.5, 55.0, _tkc_bo.model.params.buffer_t
 R.check("the buffer settles over its span up to its cap, between whole degrees too",
         abs(_tkc_bu + _tkc_bp) < 2e-3, repr((_tkc_bu, _tkc_bp)))
 _tkc_so, _tkc_sm = _tkc_gap(buf_ends=(30.0, 50.0), valve="manual", volume=35.0, caps={"buffer": 45.0})
-R.check("null: a tank too small to plan around keeps the COP of its cap",
-        abs(_tkc_sm + 15.0 * _tkc_so.model.params.buffer_tank_thermal_mass
-            / _tkc_so.model.marginal_cop(0.0, "buffer", store_temp=45.0)) < 1e-9, repr(_tkc_sm))
+R.check("and so does a tank too small to plan around",
+        abs(_tkc_sm + _tkc_paid(_tkc_so, "buffer", 30.0, 45.0, _tkc_so.model.params.buffer_tank_thermal_mass)) < 1e-4, repr(_tkc_sm))
 
 _tkc_lin = [_dsp_om.heat_price.tank_span_per_cop(lambda t: 100.0 / t, a, b) for a, b in ((30.25, 50.5), (50.5, 30.25), (41.2, 41.7), (40.0, 40.0))]
 _tkc_out = _dsp_om.heat_price.tank_refill_per_cop(lambda t: 100.0 / max(t, 1e-9), 40.5, 2.0)
@@ -10957,15 +10955,15 @@ R.check("the flux exchange takes the round that misses least, the entry plan amo
         _cbs_ex == [(2, "req 2", 2), (0, "req 0", 0), (3, "req 3", 3)] and _cbs_cm == [4, 2, 2], repr((_cbs_ex, _cbs_cm)))
 _cbs_two = SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(several_zones=True)), _breach_width_k=0.0)
 _cbs_seen, _cbs_run = [], _dsp_om._lbfgsb_run
-_dsp_om._lbfgsb_run = lambda f, g, x, b, a, m: (_cbs_seen.append((f, g, b, a, m, _cbs_two._breach_width_k)), SimpleNamespace(x=x + 1.0))[1]
+_dsp_om._lbfgsb_run = lambda f, g, x, b, a, m: (_cbs_seen.append((f, getattr(g, "asks", g).func, getattr(g, "asks", g).keywords, b, a, m, _cbs_two._breach_width_k)), SimpleNamespace(x=x + 1.0))[1]
 try:
-    _cbs_mv = _dsp_om._with_continuation(_cbs_two, (np.sum, "g"), "b", [np.full(2, k) for k in (3.0, 0.0, 2.0, 1.0)], 7)
+    _cbs_mv = _dsp_om._with_continuation(_cbs_two, (np.sum, _cbs_exchange), "b", [np.full(2, k) for k in (3.0, 0.0, 2.0, 1.0)], 7)
     _cbs_two.model.params.several_zones = False
-    _cbs_st = _dsp_om._with_continuation(_cbs_two, (np.sum, "g"), "b", [np.zeros(2)], 7)
+    _cbs_st = _dsp_om._with_continuation(_cbs_two, (np.sum, _cbs_exchange), "b", [np.zeros(2)], 7)
 finally:
     _dsp_om._lbfgsb_run = _cbs_run
 R.check("the continuation moves every two-floor start over corners 0.1 K wide, leaves them sharp and hands on the lowest two; null: a one-floor start stands",
-        [m.tolist() for m in _cbs_mv] == [[k, k] for k in (1.0, 2.0)] and _cbs_seen == [(np.sum, "g", "b", (), 7, 0.1)] * 4
+        [m.tolist() for m in _cbs_mv] == [[k, k] for k in (1.0, 2.0)] and _cbs_seen == [(np.sum, _cbs_exchange, {"held": False}, "b", (), 7, 0.1)] * 4
         and _cbs_two._breach_width_k == 0.0 and _dsp_om.HeatPumpOptimizer._breach_width_k == 0.0 and _cbs_st[0].tolist() == [0.0, 0.0], repr(_cbs_seen))
 
 
@@ -11087,7 +11085,7 @@ R.check("the unpriced descent's starts are clipped to the bound no stop cuts",
 
 def _cbs_worked(house, plain=False, within=_dsp_om._within_limits):
     """``house`` solved: the result, the hot-water builds, tank steps, searches and objective evaluations it took, and what
-    each greedy pass bought for what it was asked. ``plain`` walks the tank to the horizon's end each time and reuses nothing.
+    each greedy pass bought for what it was asked. ``plain`` reuses nothing.
     ``within``: what a combi store's plan ships through."""
     volume, loss, out, prices, ceiling = house
     n, count, bought, om, Model = len(prices), {"builds": 0, "steps": 0, "searches": 0, "evals": 0}, {}, _dsp_om, _dsp_om.ThermalModel
@@ -11112,7 +11110,6 @@ def _cbs_worked(house, plain=False, within=_dsp_om._within_limits):
                                _price_ranked_start=lambda p, *a: ranked(p - 1e-9 * np.arange(len(p)), *a),
                                _run_once=(lambda minimize, batch, fun, x0, **k: minimize(fun, x0, **k)) if plain else om._run_once), \
             _sa_mk.patch.multiple(DhwPlanner, _build_dhw_requirements=tally("builds", build), _plan_dhw_cheapest_first=buys), \
-            _sa_mk.patch.object(_cbs_dc, "WALK_STEPS", 10**9 if plain else _cbs_dc.WALK_STEPS), \
             _sa_mk.patch.object(Model, "simulate_dhw_step", tally("steps", step)):
         res = _PfOpt(Model(_pf_plant("pump outlet 55 C, combi", buffer_tank_volume=volume, buffer_max_temp=70.0, pump_max_outlet_c=55.0, heat_loss_coefficient=loss)),
                      _PfCfg(horizon_hours=n // 4, time_step_minutes=15, target_temp=21.0, min_temp=20.7, max_temp=ceiling)).optimize(inputs=_pf_inputs(
@@ -11131,7 +11128,7 @@ R.check("the cap repair's work is bounded in counts, no clock: a slow house, 250
 R.check("and that house's hot water stays served",
         _cbs_slow[0].dhw_breach_cost == 0.0, repr((_cbs_slow[0].dhw_breach_cost, _cbs_slow[0].objective_value)))
 _cbs_both = [_cbs_worked((300.0, 0.2, 0.0, np.where(np.arange(48) < 16, 0.1, 6.0), 23.0), plain) for plain in (False, True)]
-R.check("reuse and the tank walk that ends at the first shortfall change the work alone: the same purchases for each greedy pass, the same plan and value to the last bit",
+R.check("reuse changes the work alone: the same purchases for each greedy pass, the same plan and value to the last bit",
         {k: v for k, v in _cbs_both[1][2].items()} == _cbs_both[0][2] and all(len(v) == 1 for v in _cbs_both[0][2].values()) and len(_cbs_both[0][2]) > 5
         and all(np.array_equal(getattr(_cbs_both[0][0], n), getattr(_cbs_both[1][0], n)) for n in ("power_schedule", "dhw_power_schedule", "objective_value", "dhw_breach_cost"))
         and _cbs_both[0][1]["steps"] < 0.6 * _cbs_both[1][1]["steps"], repr([w[1] for w in _cbs_both]))
@@ -11549,7 +11546,7 @@ _nz_refs = {}
 for _nz_slab, _nz_plant_kw, (_nz_w, _nz_c) in _nz_it.product((False, True), ({}, _NZ_VALVED), ((21.0, 19.0), (21.0, 21.0))):
     _nz_o = _nz_opt(_nz_pair(_nz_slab, _nz_w, _nz_c), **_nz_plant_kw)
     _nz_h = _nz_held(_nz_o)
-    _nz_kw = _dsp_om._emitter_need(_nz_o.model, _nz_h, _nz_h.zone_temperatures, -5.0, 0.0, 0.0, 0.0, 0.25, 1.0)
+    _nz_kw = _nz_zs.thermostat_demand_kw(_nz_o.model, _nz_h, _nz_h.zone_temperatures, (-5.0, 0.0, 0.0, 0.0), 0.25)
     _nz_refs[_nz_slab, bool(_nz_plant_kw), _nz_c] = (
         _nz_h.zone_temperatures, round(_nz_kw - _nz_steady_kw(_nz_o, (_nz_w, _nz_c)), 9))
 R.check(
@@ -11596,13 +11593,9 @@ R.check(
 
 _nz_o = _nz_opt(_nz_pair(True))
 _nz_h, _nz_l = _dsp_om._thermostat_held_state(_nz_o.model, _NZ_START, _nz_calm(4, -5.0), _nz_o.target), _nz_held(_nz_o)
-_nz_booked = _nz_o._compute_baseline_power(_nz_calm(24, -5.0), _NZ_START, 0.25)[0]
-_nz_anchor = _nz_o._start_anchor(_nz_booked, _nz_calm(24, -5.0), _NZ_START, 0.25, None)
 R.check(
-    "groups open settled whatever the two-floor flag says, and the solver's starts still anchor on the level reference",
-    abs(_nz_h.zone_temperatures[1] - _nz_l.zone_temperatures[1]) > 0.5 and _nz_l.zone_temperatures == (21.0, 19.0)
-    and np.array_equal(_nz_anchor, _nz_o._compute_baseline_power(_nz_calm(24, -5.0), _NZ_START, 0.25, start=_nz_l)[0])
-    and not np.array_equal(_nz_anchor, _nz_booked),
+    "groups open settled whatever the two-floor flag says",
+    abs(_nz_h.zone_temperatures[1] - _nz_l.zone_temperatures[1]) > 0.5 and _nz_l.zone_temperatures == (21.0, 19.0),
     f"{_nz_h.zone_temperatures} {_nz_l.zone_temperatures}",
 )
 # A group warmer than the water draws nothing, and a tank over the curve feeds no more than the curve.
@@ -11644,7 +11637,7 @@ def _nz_weak(slab):
 
 
 def _nz_unreachable(opt, held):
-    need = _dsp_om._emitter_need(opt.model, held, held.zone_temperatures, -15.0, 0.0, 0.0, 0.0, 0.25, 1.0)
+    need = _nz_zs.thermostat_demand_kw(opt.model, held, held.zone_temperatures, (-15.0, 0.0, 0.0, 0.0), 0.25)
     return _dsp_om._held_unreachable(opt.model, held, need, (-15.0, 0.0, 0.0, 0.0), None)
 
 
@@ -11679,8 +11672,7 @@ _nz_leads = [np.zeros(3)]
 R.check(
     "null: one zone without groups sags to one temperature under a small pump, and its solve descends its own starts alone",
     _nz_one.room_temperature < 20.0 and _nz_one.zone_temperatures is None
-    and _dsp_om._with_group_continuation(_nz_stock1, 0, (None, None), [], _nz_leads, 1) is _nz_leads
-    and _nz_stock1._start_anchor(_nz_leads[0], _nz_calm(3, -5.0), _NZ_START, 0.25, None) is _nz_leads[0],
+    and _dsp_om._with_continuation(_nz_stock1, (None, None), [], _nz_leads, 1) is _nz_leads,
     f"{_nz_one.room_temperature}",
 )
 
@@ -11797,7 +11789,7 @@ _nz_kstate = _NzState(room_temperature=20.4, upper_floor_temperature=20.4, lower
 _nz_air = np.array([[20.0, 18.2, 23.4, 21.1]]), np.array([[20.0, 19.4, 17.1, 21.9]])
 _nz_frozen = [
     *_nz_two._comfort_terms(_nz_air[0][0], *(a[0] for a in _nz_air), np.full(3, 21.0), np.full(3, 19.0), np.full(3, 23.0), np.full(3, 2.0)),
-    _dsp_om._emitter_need(_nz_two.model, _nz_kstate, 21.0, -4.0, 5.0, 0.7, 120.0, 0.25, 1.0),
+    _nz_zs.thermostat_demand_kw(_nz_two.model, _nz_kstate, 21.0, (-4.0, 5.0, 0.7, 120.0), 0.25),
     _nz_two._stored_thermal_energy(_nz_kstate, caps={"room": 20.0, "slab": 23.0}),
     _dsp_om.slab_settlement_cap(_nz_two.model.params, 21.0, -4.0, (0.1, 0.2)),
     _nz_two._terminal_cost(np.linspace(0.5, 1.5, 3), np.full(3, -4.0))[0](*(_nz_air[i][0] for i in (0, 1, 0, 1, 1))),
@@ -12080,18 +12072,23 @@ _nz_three = [_NzSpec("a", "a", area_share=1.0), _NzSpec("b", "b", area_share=2.0
 _nz_o3 = _nz_opt(_nz_three)
 
 
-def _nz_priced(rows, *args, held=True):
-    """A batch whose lowest point moves with the linear floor price, as a zone group's does."""
-    return np.sum((np.atleast_2d(rows) - 2.0 * _nz_o3._floor_l1_scale) ** 2, axis=1)
+def _nz_priced(rows, plan, held=True):
+    """A batch whose lowest point is ``plan``, half a kelvin of rounding beside it, as a zone's floor corner is."""
+    return np.sum((np.atleast_2d(rows) - plan - 5.0 * _nz_width_opt[0]._breach_width_k) ** 2, axis=1)
 
 
-_nz_kept = _dsp_om._multi_start_minimize(
-    lambda x, *a: float(_nz_priced(x)[0]), [np.full(3, 1.5), np.full(3, 0.5), np.full(3, 3.0)], [(0.0, 4.0)] * 3, batch_objective=_nz_priced,
-    move_starts=_dsp_om.partial(_dsp_om._with_group_continuation, _nz_o3, 0, (lambda x, *a: float(_nz_priced(x)[0]), _nz_priced), [(0.0, 4.0)] * 3),
-    free_batch=_dsp_om.partial(_nz_priced, held=False))
+_nz_width_opt, _nz_moves = [None], {}
+for _nz_name, _nz_house in (("floors", _nz_two), ("groups", _nz_o3)):
+    _nz_width_opt[0] = _nz_house
+    _nz_starts = [np.full(3, 1.5), np.full(3, 0.5), np.full(3, 3.0)]
+    _nz_moves[_nz_name] = _dsp_om._with_continuation(
+        _nz_house, (lambda x, plan: float(_nz_priced(x, plan)[0]), _nz_priced), [(0.0, 4.0)] * 3, _nz_starts, 200, args=(np.full(3, 2.0),))
 R.check(
-    "a zone group's plain start descends again at the full floor price: its descent at the lower price is not taken for it (D9-s1-01)",
-    np.all(np.abs(_nz_kept.ends - 2.0) < 1e-2) and _nz_o3._floor_l1_scale > 0.999, repr(_nz_kept.ends),
+    "two floors and three groups move their starts alike: beside a hot-water plan, on the rounded corners, the best two kept, "
+    "and the true corners are back after it",
+    all(len(moved) == _dsp_om._CONTINUATION_KEPT == 2 and np.allclose(moved, 2.5, atol=1e-2) for moved in _nz_moves.values())
+    and _nz_two._breach_width_k == _nz_o3._breach_width_k == 0.0,
+    repr(_nz_moves),
 )
 _nz_lit3 = {zone: _nz_warmed(_nz_o3, _nz_stove(_nz_o3, zone, _nz_three)) for zone in ("c", "upper", "lower", "both", "gone")}
 _nz_where = {zone: (gain[:, -1] > 0.1).tolist() for zone, gain in _nz_lit3.items()}

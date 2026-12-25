@@ -13195,7 +13195,7 @@ def _two_zone_rad_demand():
                        lower_floor_temperature=23.0, slab_temperature=30.0,
                        buffer_tank_temperature=24.0, outdoor_temperature=-5.0)
     return _thermostat_demand(
-        _tm, _ts, 21.0, -5.0, 0.0, 0.0, 0.0, 0.25, _tp.slab_heat_transfer_floored)
+        _tm, _ts, 21.0, -5.0, 0.0, 0.0, 0.0, 0.25)
 
 
 # Unvalved, the two-zone reference still replaces the tank's standing loss
@@ -13211,7 +13211,7 @@ def _two_zone_unvalved_loss():
             _um, ThermalState(room_temperature=21.0, upper_floor_temperature=21.0,
                               lower_floor_temperature=21.0, slab_temperature=25.0,
                               buffer_tank_temperature=tank, outdoor_temperature=-5.0),
-            21.0, -5.0, 0.0, 0.0, 0.0, 0.25, _up.slab_heat_transfer_floored)
+            21.0, -5.0, 0.0, 0.0, 0.0, 0.25)
     return _at(50.0) - _at(20.0), _up.buffer_tank_heat_loss_coefficient * 30.0
 
 
@@ -13240,7 +13240,7 @@ def _single_valve_charge_landing():
     _ss = ThermalState(room_temperature=21.0, slab_temperature=25.0,
                        buffer_tank_temperature=26.0, outdoor_temperature=-5.0)
     _sd = _thermostat_demand(
-        _sm, _ss, 21.0, -5.0, 0.0, 0.0, 0.0, 0.25, _sp.slab_heat_transfer_floored)
+        _sm, _ss, 21.0, -5.0, 0.0, 0.0, 0.0, 0.25)
     _, _sdt, _, _ = single_valve_rates(_sp, 26.0, 25.0, _sd, -5.0, _su, None, 0.25)
     return 26.0 + float(_sdt) * 0.25, valve_flow_set(_sp, None, -5.0, _su, valve_ua(_sp))
 
@@ -49654,11 +49654,11 @@ R.check(
 # target, 0 kW above it -- September's 81 % and October's negative month.
 # Both topologies, the DHW path on the two-zone one.
 from profiles import house as _hb_house, prices as _hb_prices, weather as _hb_weather
+from heatpump_optimizer import zone_solver as _hb_zs
 from heatpump_optimizer.optimizer import (
     HeatPumpOptimizer as _HbOpt,
     OptimizationConfig as _HbCfg,
     _baseline_target as _hb_target,
-    _floor_demand_at_target as _hb_floor_demand,
     _thermostat_held_state as _hb_held_state,
 )
 from heatpump_optimizer.thermal_model import (
@@ -49718,17 +49718,16 @@ for _hb_two, _hb_dhw in ((False, False), (True, True)):
         # And it is the steady holding power, not merely a common one: the
         # slab-fed demand at the step's comfort target (midnight: the night
         # temperature) over this step's COP (no DHW, no external heat here).
-        _hb_q = _hb_floor_demand(
-            _hb_opt.model, _hb_opt.config.get_comfort_temp(0.0, when=_hb_t0), float(_hb_out[0]), float(_hb_wind[0]), float(_hb_rain[0]),
-            float(_hb_sol[0]),
-        )
+        _hb_u, _hb_sun, _hb_gain = _hb_zs.demand_terms(
+            _hb_opt.model, _hb_zs.zone_table(_hb_opt.model.params), float(_hb_wind[0]), float(_hb_rain[0]), float(_hb_sol[0]))[0]
+        _hb_q = _hb_u * (_hb_opt.config.get_comfort_temp(0.0, when=_hb_t0) - float(_hb_out[0])) - _hb_sun - _hb_gain
         _hb_cop = _hb_opt.model.compute_cop(float(_hb_out[0]))
         R.check(
             "the booked thermostat step is the steady holding power at target",
             abs(_hb_first[0] - max(0.0, _hb_q) / _hb_cop) < 1e-9,
             f"{_hb_first[0]!r} vs {max(0.0, _hb_q) / _hb_cop!r}",
         )
-        # The oracle above shares _floor_demand_at_target with production; the
+        # The oracle above shares demand_terms with production; the
         # plant model does not. One plant step from the held house at the
         # booked power leaves the room at target (the two-zone loss terms on a
         # single-zone house drift it 0.06 K).
