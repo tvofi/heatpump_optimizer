@@ -2,3 +2,4 @@
 1798216526 HB alive
 1798216555 CKPT read the round-1 verdict, the note, parts and spike; code checks next snapshot 3fcf56d3dffc
 1798216695 HB waits for done-probe
+1798217013 CKPT probes done; two product points found; last code check runs snapshot 16620e536658
