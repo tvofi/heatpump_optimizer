@@ -1,0 +1,15 @@
+{"row": "231", "v": 0, "cpu": 75.86, "evals": 3246, "sha": "ed42fc1da7", "kwh": 111.23, "bill": 163.098, "over": 0.0, "under": 0.0, "missed": 13.59, "obj": 169.5574, "was": 169.56, "miss": 209292.25, "store": 52.5}
+{"row": "271", "v": 0, "cpu": 27.85, "evals": 1837, "sha": "cb9d408884", "kwh": 114.54, "bill": 156.762, "over": 0.0, "under": 0.0, "missed": 34.27, "obj": 162.1029, "was": 162.1, "miss": 527807.95, "store": 45.2}
+{"row": "831", "v": 0, "cpu": 7.31, "evals": 695, "sha": "1b525c1743", "kwh": 61.09, "bill": 65.655, "over": 0.0, "under": 0.0, "missed": 215.9, "obj": 82.0299, "was": 82.03, "miss": 3324768.16, "store": 26.5}
+{"row": "125", "v": 0, "cpu": 3.9, "evals": 372, "sha": "1bc0283c1b", "kwh": 27.88, "bill": 43.114, "over": 0.72, "under": 0.0, "missed": 0.0, "obj": 94.2915, "was": 58.42, "miss": 0.0, "store": 37.9}
+{"row": "177", "v": 0, "cpu": 4.04, "evals": 220, "sha": "bfc4f74eb3", "kwh": 8.66, "bill": 9.974, "over": 82.88, "under": 0.0, "missed": 0.0, "obj": 30147.0978, "was": 13429.26, "miss": 0.0, "store": 41.8}
+{"row": "301", "v": 0, "cpu": 1.81, "evals": 202, "sha": "48d30703ab", "kwh": 12.21, "bill": 16.213, "over": 44.68, "under": 0.0, "missed": 0.0, "obj": 32916.2814, "was": 15581.49, "miss": 0.0, "store": 49.3}
+{"row": "685", "v": 0, "cpu": 2.78, "evals": 169, "sha": "6f270e20e2", "kwh": 21.89, "bill": 34.537, "over": 5.55, "under": 0.0, "missed": 0.0, "obj": 423.9793, "was": 123.09, "miss": 0.0, "store": 41.0}
+{"row": "h24", "v": 0, "cpu": 5.95, "evals": 1052, "sha": "040715d63e", "kwh": 51.11, "bill": 51.647, "over": 6.63, "under": 0.0, "missed": 0.0, "obj": 1023.7816, "was": 418.7, "miss": 0.0, "store": 45.0}
+{"row": "h30", "v": 0, "cpu": 13.36, "evals": 1798, "sha": "fe55b155bc", "kwh": 63.31, "bill": 300.465, "over": 7.34, "under": 0.0, "missed": 0.0, "obj": 1571.0708, "was": 812.38, "miss": 0.0, "store": 49.9}
+{"row": "h5", "v": 0, "cpu": 4.96, "evals": 1173, "sha": "fadef8f56b", "kwh": 29.55, "bill": 30.308, "over": 0.07, "under": 0.0, "missed": 0.0, "obj": 43.7334, "was": 40.85, "miss": 0.0, "store": 43.7}
+{"row": "c0", "v": 0, "cpu": 3.55, "evals": 953, "sha": "0aaf8ee9f1", "kwh": 21.13, "bill": 29.3, "over": 0.0, "under": 0.01, "missed": 0.0, "obj": 37.782, "was": 37.78, "miss": 0.0, "store": 37.4}
+{"row": "c5", "v": 0, "cpu": 2.92, "evals": 730, "sha": "cbc74f06b2", "kwh": 21.13, "bill": 112.663, "over": 0.0, "under": 0.02, "missed": 0.0, "obj": 119.1624, "was": 119.16, "miss": 0.0, "store": 37.4}
+{"row": "c8", "v": 0, "cpu": 4.16, "evals": 1042, "sha": "2f59773754", "kwh": 28.8, "bill": 84.645, "over": 0.2, "under": 0.0, "missed": 0.0, "obj": 105.1212, "was": 95.47, "miss": 0.0, "store": 46.5}
+{"row": "c15", "v": 0, "cpu": 1.79, "evals": 431, "sha": "e8d0fcf88d", "kwh": 21.06, "bill": 112.213, "over": 0.0, "under": 0.02, "missed": 0.0, "obj": 119.035, "was": 119.03, "miss": 0.0, "store": 37.3}
+{"row": "c17", "v": 0, "cpu": 1.75, "evals": 654, "sha": "e16397fc63", "kwh": 28.37, "bill": 81.126, "over": 0.92, "under": 0.0, "missed": 0.0, "obj": 172.5122, "was": 113.15, "miss": 0.0, "store": 46.0}
