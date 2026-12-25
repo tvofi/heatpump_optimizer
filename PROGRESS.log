@@ -1,3 +1,4 @@
 1798203151 INIT r12-ciproxy-d2-late-b473372f-tables
 1798203276 HB alive
 1798203278 CKPT fetched probe refs, unshallow running; next detach at b473372f snapshot d80d6740da2b
+1798203287 HB waits for done-unshallow
