@@ -5,6 +5,7 @@
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_settlement_schedule GUARD_OFF 88f65941",
    "new": "if False:",
    "passed": [
+    "tests/backtest.py",
     "tests/block_duty.py",
     "tests/config_flow_steps.py",
     "tests/debug_collect.py",
@@ -29,7 +30,6 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
-    "tests/backtest.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
@@ -55,6 +55,7 @@
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_first_step_weather BOOLOP bdfbb254",
    "new": "assert weather.wind_speeds is not None or weather.precipitation is not None",
    "passed": [
+    "tests/backtest.py",
     "tests/block_duty.py",
     "tests/config_flow_steps.py",
     "tests/debug_collect.py",
@@ -79,7 +80,6 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
-    "tests/backtest.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
@@ -205,13 +205,15 @@
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_held_at_limit GUARD_OFF 9580a368",
    "new": "if False:",
    "passed": [],
-   "crash": {},
+   "crash": {
+    "tests/features_model.py": "IndexError: list index out of range"
+   },
    "timed_out": [],
    "cannot_judge": [
     "tests/entities.py"
    ],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/features_model.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
@@ -232,7 +234,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",

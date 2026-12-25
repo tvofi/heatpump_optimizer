@@ -65,3 +65,6 @@
 {"site": "custom_components/heatpump_optimizer/optimizer.py:1095 GUARD_OFF", "driver": "tests/validate.py", "seconds": 42.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/optimizer.py:1095 GUARD_OFF", "driver": "tests/features_inputs.py", "seconds": 75.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/optimizer.py:2050 BOOLOP", "driver": "tests/features_dhw.py", "seconds": 112.9, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:996 GUARD_OFF", "driver": "tests/backtest.py", "seconds": 151.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:1072 BOOLOP", "driver": "tests/backtest.py", "seconds": 151.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:2190 GUARD_OFF", "driver": "tests/features_model.py", "seconds": 35.7, "verdict": "crash", "detail": "IndexError: list index out of range", "rc": 1, "failed": 1, "ended_early": false}
