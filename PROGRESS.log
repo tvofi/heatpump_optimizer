@@ -6,3 +6,5 @@
 1798180274 HB alive
 1798180802 CKPT heartbeat: main solved, head solving snapshot 300625738dc7
 1798180882 HB alive
+1798181475 HB alive
+1798181475 CKPT re-armed heartbeat; d12 part 1/5 still running, output dir d12_no_worse/out-1 present snapshot cf1b93d7f5a7
