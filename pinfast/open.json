@@ -255,7 +255,8 @@
    "new": "if False:",
    "passed": [],
    "crash": {
-    "tests/features_cycle.py": "NameError: name 'gone' is not defined. Did you mean: 'Zone'?"
+    "tests/features_cycle.py": "NameError: name 'gone' is not defined. Did you mean: 'Zone'?",
+    "tests/features_surface.py": "NameError: name 'gone' is not defined. Did you mean: 'Zone'?"
    },
    "timed_out": [],
    "cannot_judge": [
@@ -284,7 +285,6 @@
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
