@@ -27,6 +27,8 @@ Reads GitHub through GETs only, about five a dispatch; --save records the input,
 from __future__ import annotations
 
 import argparse
+import contextlib
+import io
 import importlib.util
 import json
 import re
@@ -190,10 +192,16 @@ def self_test() -> int:
     r = row("tests-red", run(owed[0], "09:50", "10:20"))
     check("a verdict that spells ci-red with no owed red is listed",
           (r["returned"], r["why"]) == (False, ["no owed red by the verdict, which says tests-red"]), r)
+    r = row("ci-red", red, verdict="10:20")
+    check("a red in the verdict's own second returns", (r["returned"], r["saved"]) == (True, 0.0), r)
+    r = row("ci-red", red, at="10:20")
+    check("a red in the dispatch's own second was already there", (r["returned"], r["why"])
+          == (True, ["an owed red was already there at the dispatch"]), r)
     for name, r in (("a green head", row("merge", run(owed[0], "09:50", "10:20"))),
                     ("a red on a check nobody owes", row("merge", run(other, "09:50", "10:20", "failure"))),
                     ("an owed red after the verdict", row("merge", run(owed[0], "10:50", "11:01", "failure")))):
-        check(f"null control: {name} returns nothing and disagrees with nothing", (r["returned"], r["why"]) == (False, []), r)
+        check(f"null control: {name} returns nothing and disagrees with nothing",
+              (r["returned"], r["wrong"], r["why"]) == (False, False, []), r)
     names = owed_names()
     check("the owed set is gate.py's units, less the umbrella, the raise gate and main's nightly grade",
           set(owed) <= set(names) and not {mt.GATE, mt.RAISE_GATE, other} & set(names), names)
@@ -220,14 +228,16 @@ def self_test() -> int:
         found = dispatches(git, "refs/d/rev-")
         check("a dispatch is read from its ref, newest first, a re-fired nonce once at its first firing", [(d["ref"], d["at"], d.get("pr")) for d in found]
               == [("rev-4", T("09:03"), 4), ("rev-3", T("09:02"), None), ("rev-2", T("09:01"), 2), ("rev-1", T("09:00"), 1)], found)
-        body = lambda pr, word="merge": f"Fix review: {word} {heads[pr - 1]}\n\nbus-nonce: {str(pr) * 32}\n"  # noqa: E731
+        body = lambda pr, nonce=None: f"Fix review: merge {heads[pr - 1]}\n\nbus-nonce: {str(nonce or pr) * 32}\n"  # noqa: E731
         answers = {
             **{f"repos/o/r/commits/{heads[p - 1]}/check-runs?filter=all&per_page=100&page=1":
                {"total_count": 1, "check_runs": [run(owed[0], "09:10", "09:20")]} for p in (1, 2, 4)},
             "repos/o/r/pulls/4/reviews?per_page=100&page=1": [{"submitted_at": T("09:40"), "body": body(4)}],
             "repos/o/r/issues/4/comments?per_page=100&page=1": [{"created_at": T("09:30"), "body": body(4)}],
             "repos/o/r/pulls/2/reviews?per_page=100&page=1": [{"submitted_at": T("09:40"), "body": body(1)}],
-            "repos/o/r/issues/2/comments?per_page=100&page=1": [],
+            # #2's own head under another nonce, then its nonce at another head: neither is its verdict.
+            "repos/o/r/issues/2/comments?per_page=100&page=1": [
+                {"created_at": T("09:41"), "body": body(2, 1)}, {"created_at": T("09:42"), "body": body(1, 2)}],
             "repos/o/r/pulls/1/reviews?per_page=100&page=1": [],
             "repos/o/r/issues/1/comments?per_page=100&page=1": [{"created_at": T("09:50"), "body": body(1)}]}
         gh = gh_inputs.GhReader(run=gh_inputs._make_stub_gh(answers), sleep=lambda _s: None)
@@ -236,7 +246,20 @@ def self_test() -> int:
               [(d["pr"], d["verdict_at"], d["word"]) for d in data["dispatches"]] == [(4, T("09:30"), "merge"), (1, T("09:50"), "merge")]
               and [(u["ref"], u["why"]) for u in data["unread"]] == [
                   ("rev-3", "its prompt names no pull request, head and nonce"), ("rev-2", "no verdict at its head carries its nonce")], data)
+        listing = f"repos/o/r/commits/{'5' * 40}/check-runs?filter=all&per_page=100&page=1"
+        unread = lambda answers_: read(gh_inputs.GhReader(  # noqa: E731
+            run=gh_inputs._make_stub_gh(answers_), sleep=lambda _s: None), "o/r", {"head": "5" * 40, "pr": 5, "nonce": "5" * 32})
+        none, failing = unread({listing: {"total_count": 0, "check_runs": []}}), unread({})
+        check("a head with no run and a listing that failed are both unread, and told apart",
+              none == "check runs at 555555555555: none recorded"
+              and str(failing).startswith("check runs at 555555555555: ") and failing != none, (none, failing))
         lines = report(data, owed, {})
+        check("a dispatch with no red prints a dash for it", sum(" red=- silent " in ln for ln in lines) == 2, lines)
+        kept = Path(tmp) / "saved.json"
+        kept.write_text(json.dumps(data))
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc = main(["--from", str(kept)])
+        check("a saved reading replays whatever its length", rc == 0, rc)
         check("the unread are named and in no total", sum(ln.startswith("UNREAD ") for ln in lines) == 2
               and {"RESULT dispatches_replayed=2", "RESULT unread_replaced=2", "RESULT returns=0"} <= set(lines), lines)
     print(f"r12_early_red_replay self-test: {n} checks, {failed} failed")

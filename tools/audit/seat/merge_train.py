@@ -10250,6 +10250,10 @@ def _green_at_self_test(check) -> None:
     check("#3656: a red its own re-run later turned green still answers the red's instant",
           first_owed_red([cr("fast", T("10:00"), T("10:05"), "failure"), cr("fast", T("10:10"), T("10:15"))], ["fast"])
           == T("10:05"))
+    run = {"name": "x", "started_at": "2026-01-01T00:00:00Z", "completed_at": "2026-01-01T00:05:00Z",
+           "status": "completed", "conclusion": "success"}
+    check("replay: a run stands from the second it starts, in progress until the second it completes",
+          [[c["status"] for c in seen] for _, seen in replay([run])] == [["in_progress"], ["completed"]])
     d = Path(tempfile.mkdtemp())
     f = d / "green.json"
     f.write_text('{"5": "2026-11-01T00:00:00Z"}\n')
