@@ -15604,6 +15604,7 @@ check("without an indoor reading the corner now label is absent",
     "sensor.heat_pump_optimizer_plan_narrative": {
       state: "cheap_price", attributes: { lines: ["Most heating is placed in the cheapest hours."], language: "en" } },
   };
+  const whyLangsAll = () => Object.keys(fn("STRINGS"));
   const withWhy = (why, lang) => {
     const st = { ...mkStates(DEFAULT_SPACE, DEFAULT_DHW, true), ...stats };
     if (why !== undefined) st[DEFAULT_SPACE] = { ...st[DEFAULT_SPACE], attributes: { ...st[DEFAULT_SPACE].attributes, why_now: why } };
@@ -15616,7 +15617,7 @@ check("without an indoor reading the corner now label is absent",
     return (dump.match(/<div class="hl-fold[^"]*" data-fold-block="whynow">[\s\S]*?<\/div><\/div>\s*<\/div>/) || dump.match(/<div class="hl-fold[^"]*" data-fold-block="whynow">[\s\S]{0,4000}/) || [""])[0];
   };
   const at = new Date(Date.now() + 24 * 3600 * 1000).toISOString();
-  const floorAt = { zone: "upper", limit_c: 18, without_c: 17.2, at };
+  const floorAt = { zone: "upper", limit_c: 18, with_c: 18.4, without_c: 17.2, at };
   const run = { channel: "space", reason: "later_floor", floor: floorAt, drivers: [
     { code: "floor", zone: "upper", direction: "run", weight: 90.4, cost: 1427.9 },
     { code: "energy", zone: "", direction: "idle", weight: -9.6, cost: -28.7 },
@@ -15658,6 +15659,20 @@ check("without an indoor reading the corner now label is absent",
   check("why-now: resting hot water says so by name; a reason this card has no words for is no data, never the raw code",
     dhwOff.includes(`hl-fold-sum">${EN["why.dhw_off"]}: ${EN["why.sub_coasting"]}<`)
     && odd.includes(`hl-fold-sum">${EN["whynow.no_data"]}<`) && !/a_code_of_tomorrow/.test(odd), dhwOff.slice(0, 500));
+  const missed = { ...floorAt, with_c: 13.4, without_c: 11.1 };
+  const under = withWhy({ t, channels: [{ ...run, floor: missed }] });
+  check("why-now: a minimum the plan itself misses is not promised: the run only makes it fall less far below",
+    under.includes(`hl-fold-sum">Heating now so the upper floor falls less far below 18 °C at ${when}.<`)
+    && !/stays above/.test(under) && under.includes("Without this run the upper floor would be at 11.1 °C"), under.slice(0, 900));
+  // A minimum tomorrow and one today, in each language: the time carries its clock word once.
+  const today = new RealDate(FROZEN); today.setHours(23, 59, 0, 0);
+  const tomorrow = new RealDate(FROZEN + 24 * 3600 * 1000).toISOString();
+  const clocked = whyLangsAll().map((lang) => [lang, withWhy({ t, channels: [{ ...run, floor: { ...floorAt, at: tomorrow } }] }, lang)
+    + withWhy({ t, channels: [{ ...run, floor: { ...missed, at: tomorrow } }] }, lang),
+    withWhy({ t, channels: [{ ...run, floor: { ...floorAt, at: today.toISOString() } }] }, lang)]);
+  check("why-now: in no language is the clock word doubled, and a Finnish time today carries its own",
+    clocked.every(([, a, b]) => !/\b(kello|klo|kl\.|um)\b[^.<\d]{0,14}?\b(huomenna|klo|i morgon|i morgen|morgen|kello|kl\.)\b/i.test(a + b))
+    && clocked.filter(([l]) => l === "fi").every(([, a, b]) => a.includes("(huomenna klo ") && b.includes("(klo ")), clocked.map(([l, a, b]) => `${l}: ${a.match(/hl-fold-sum">[^<]*/)} ${b.match(/hl-fold-sum">[^<]*/)}`).join(" | "));
   const bare = withWhy({ t, channels: [{ channel: "space", reason: "later_floor" }] });
   check("why-now: a later minimum with no account keeps the short reason",
     bare.includes(`hl-fold-sum">${EN["reasons.later_floor"]}<`), bare.slice(0, 500));

@@ -13210,8 +13210,26 @@ R.check("the shares are of all rows' magnitudes, signed; rows that all stand sti
 R.check("a share is published to a tenth of a percent and its cost to a hundredth",
         [(r["weight"], r["cost"]) for r in _why._drivers({("floor", "house"): 2.0 / 3.0, ("energy", ""): -1.0 / 3.0})]
         == [(66.7, 0.67), (-33.3, -0.33)], "")
-R.check("a share under 0.5 % points neither way",
-        [_why._direction(w) for w in (0.4, -0.4, 0.5, -0.5)] == ["neutral", "neutral", "run", "idle"], "")
+R.check("a row's direction is its own cost's sign, however small its share beside the others; only a cost of 0.00 points neither way",
+        [(r["direction"], r["weight"]) for r in _why._drivers({("floor", "house"): 5000.0, ("energy", ""): -10.0, ("grid", ""): 0.004})]
+        == [("run", 99.8), ("idle", -0.2), ("neutral", 0.0)] and [_why._direction(c) for c in (0.01, -0.01, 0.0)]
+        == ["run", "idle", "neutral"], "")
+
+# The cold two-zone house: the minimum's penalty dwarfs the energy row's share, and it must still say it saves.
+_why_kopt, _why_cold = _why_solve(_WHY_DEAR, -10.0, 19.5, _WHY_HOME, two_zone_enabled=True)
+_why_kch = _why_kopt.get_current_action(_why_cold, _WHY_T0)["why_now"]["channels"][0]
+_why_ken = next(r for r in _why_kch["drivers"] if r["code"] == "energy")
+R.check("in a two-zone house in the cold the run's energy, a cost under 0.5 % of the rows, points to idle and not to nothing",
+        _why_ken["direction"] == "idle" and _why_ken["cost"] < -100.0 and abs(_why_ken["weight"]) < 0.5
+        and _why_kch["floor"]["with_c"] >= _why_kch["floor"]["limit_c"], str((_why_ken, _why_kch["floor"])))
+
+# A pump too small for the coldest day: the kept plan misses the minimum too, and publishes by how much.
+_why_uopt, _why_under = _why_solve(_WHY_DEAR, -15.0, 19.0, two_zone_enabled=True, max_electrical_power=1.0)
+_why_ufl = _why_uopt.get_current_action(_why_under, _WHY_T0)["why_now"]["channels"][0]["floor"]
+_why_uk = int(round((datetime.fromisoformat(_why_ufl["at"]) - _WHY_T0) / timedelta(minutes=15)))
+R.check("a pump too small for the coldest day: the floor carries the kept plan's own temperature then, under the minimum and over the one without the run",
+        _why_ufl["without_c"] < _why_ufl["with_c"] < _why_ufl["limit_c"]
+        and _why_ufl["with_c"] == round(float(_why_under.upper_temp_trajectory[_why_uk]), 1), str(_why_ufl))
 R.check("no account past the plan, on an unknown price, or with no circuit planned; no price list means every price is known",
         [_why.why_now_at(r, i) for r, i in (
             (_why_res(), 4), (_why_res(prices=[float("nan")] * 4), 0), (_why_res(price_known=[False] * 4), 0),
@@ -13247,7 +13265,7 @@ _why_ends_start = [t - timedelta(minutes=15) for t in _why_ends]
 R.check("the run is taken out whole and once; the floor it is for is the step it adds most to, at that step's end, not the "
         "coldest; a run no minimum misses names none, a plan with no run is not judged",
         _why_s1[0].tolist() == [0.0] * 4 and len(_why_s1) == 1 and _why_j1["space"].steps == range(1, 3)
-        and _why_j1["space"].floor == {"zone": "house", "limit_c": 18.0, "without_c": 17.5, "at": _why_ends[2].isoformat()}
+        and _why_j1["space"].floor == {"zone": "house", "limit_c": 18.0, "with_c": 19.0, "without_c": 17.5, "at": _why_ends[2].isoformat()}
         and _why_j1["space"].rises == {("floor", "house"): 8.0, ("energy", ""): -5.0}
         and _why_j2["space"].floor is None is _why_j3["space"].floor and _why_j4 == {} and _why_s4 == [],
         f"{_why_j1} {_why_j2} {_why_j3} {_why_j4}")

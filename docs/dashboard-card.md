@@ -272,11 +272,13 @@ the next one) out of the plan, plays the rest again without solving, and
 compares the two on every point the plan is judged by. Room heating and hot
 water are judged apart, each with its own reason. Where the run keeps a zone or
 the tank above its lowest allowed temperature, a line says how cold it would
-get without the run and when. Then one line per point, largest first: **Minimum
+get without the run and when; where the plan itself misses that temperature,
+as a pump too small for the coldest day does, the reason says the zone or tank
+falls less far below it, not that it stays above. Then one line per point, largest first: **Minimum
 temperature** (one per zone, and one for the hot water), **Closeness to the
 target**, **Too warm**, **Heat left at the end**, **Starts and peaks** and
 **Energy cost**. The arrow is ↑ where the plan would be worse off without the
-run, ↓ where it would save, · where nothing changes, and the percentage is that
+run, ↓ where it would save, and · where nothing changes; the percentage is that
 line's share of all the differences; hovering a line explains it. A circuit at
 rest shows its reason and no lines. *No data* means the optimizer has no plan
 for this hour yet, before the first solve or while the price forecast is
@@ -308,7 +310,7 @@ it costs the chart no axis width. Hovering gives its value in W/m².
 ### Reason codes and estimated prices
 
 Hovering a planned slot shows why it was chosen: cheapest hours, holding the
-minimum temperature, heating ahead so a later minimum temperature holds,
+minimum temperature, heating ahead of a later minimum temperature,
 pre-heating before colder weather, using solar surplus, the
 anti-legionella cycle, and so on — or simply keeping the house at target, which
 is what an ordinary slot says; it never borrows the weather pre-heat label. Without this an unexpected slot is indistinguishable from a

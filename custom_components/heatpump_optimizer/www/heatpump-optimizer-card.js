@@ -618,7 +618,7 @@ const STRINGS = {
     "reasons.room_floor": "Lifting the floor for a room below its target",
     "reasons.cheap_price": "Cheapest hours",
     "reasons.preheat_weather": "Pre-heating before colder weather",
-    "reasons.later_floor": "Heating ahead so a later minimum temperature holds",
+    "reasons.later_floor": "Heating ahead of a later minimum temperature",
     "reasons.scheduled": "Keeping the house at target",
     "reasons.terminal_value": "Leaving the house warm past the horizon",
     "reasons.solar_surplus": "Using solar surplus",
@@ -825,6 +825,7 @@ const STRINGS = {
 
     // expiry prose
     "time.tomorrow": "{time} tomorrow",
+    "time.today": "{time}",
     "time.on_weekday": "{time} on {weekday}",
 
     // setup page
@@ -1118,6 +1119,7 @@ const STRINGS = {
     "whynow.dir_neutral": "no effect now",
     "whynow.weight": "{sign}{w}%",
     "whynow.later_floor": "Heating now so {zone} stays above {limit} °C at {when}.",
+    "whynow.later_floor_short": "Heating now so {zone} falls less far below {limit} °C at {when}.",
     "whynow.without": "Without this run {zone} would be at {without} °C at {when}, and its minimum is {limit} °C.",
     "whynow.zone_house": "the house",
     "whynow.zone_upper": "the upper floor",
@@ -1741,7 +1743,7 @@ const STRINGS = {
     "reasons.room_floor": "Lyfter golvet för ett rum under sin måltemperatur",
     "reasons.cheap_price": "Billigaste timmarna",
     "reasons.preheat_weather": "Förvärmer inför kallare väder",
-    "reasons.later_floor": "Värmer i förväg så att en senare lägstatemperatur hålls",
+    "reasons.later_floor": "Värmer i förväg för en senare lägstatemperatur",
     "reasons.scheduled": "Håller huset på önskad temperatur",
     "reasons.terminal_value": "Lämnar huset varmt bortom horisonten",
     "reasons.solar_surplus": "Använder solöverskott",
@@ -1940,6 +1942,7 @@ const STRINGS = {
       "{edited}&nbsp;{currency}, uppskattat)",
 
     "time.tomorrow": "{time} i morgon",
+    "time.today": "{time}",
     "time.on_weekday": "{time} på {weekday}",
 
     "setup.not_published":
@@ -2215,6 +2218,7 @@ const STRINGS = {
     "whynow.dir_neutral": "ingen påverkan nu",
     "whynow.weight": "{sign}{w} %",
     "whynow.later_floor": "Värmer nu för att {zone} ska hålla sig över {limit} °C kl. {when}.",
+    "whynow.later_floor_short": "Värmer nu för att {zone} inte ska falla lika långt under {limit} °C kl. {when}.",
     "whynow.without":
       "Utan den här körningen skulle {zone} ligga på {without} °C kl. {when}, och lägsta tillåtna är {limit} °C.",
     "whynow.zone_house": "huset",
@@ -2806,7 +2810,7 @@ const STRINGS = {
     "reasons.room_floor": "Untergrenze für einen Raum unter seiner Zieltemperatur anheben",
     "reasons.cheap_price": "Günstigste Stunden",
     "reasons.preheat_weather": "Vorheizen vor kälterem Wetter",
-    "reasons.later_floor": "Heizt voraus, damit eine spätere Mindesttemperatur hält",
+    "reasons.later_floor": "Heizt voraus für eine spätere Mindesttemperatur",
     "reasons.scheduled": "Haus auf Zieltemperatur halten",
     "reasons.terminal_value": "Haus über den Planungshorizont hinaus warm halten",
     "reasons.solar_surplus": "Solarüberschuss nutzen",
@@ -2952,6 +2956,7 @@ const STRINGS = {
     "stats.delta_detail": "{verdict} als der gespeicherte Plan ({planned} → {edited}&nbsp;{currency}, geschätzt)",
     "stats.delta_detail_same": "gleich wie der gespeicherte Plan ({planned} → {edited}&nbsp;{currency}, geschätzt)",
     "time.tomorrow": "{time} morgen",
+    "time.today": "{time}",
     "time.on_weekday": "{time} am {weekday}",
     "setup.not_published": "Die Anlagenbeschreibung wurde noch nicht veröffentlicht. Sie erscheint mit den Plan-Sensoren, nachdem die Integration geladen ist.",
     "setup.editing_hint": "Zieh ein Kästchen, um es zu verschieben, zieh einen Anschluss, um zwei Kästchen zu verbinden, oder klicke auf eine Leitung, um sie zu entfernen. Nur eine Zeichnung, die einem unterstützten Aufbau entspricht, kann gespeichert werden.",
@@ -3145,6 +3150,7 @@ const STRINGS = {
     "whynow.dir_neutral": "derzeit ohne Einfluss",
     "whynow.weight": "{sign}{w} %",
     "whynow.later_floor": "Heizt jetzt, damit {zone} um {when} über {limit} °C bleibt.",
+    "whynow.later_floor_short": "Heizt jetzt, damit {zone} um {when} weniger weit unter {limit} °C fällt.",
     "whynow.without": "Ohne diesen Lauf läge {zone} um {when} bei {without} °C, und das Minimum ist {limit} °C.",
     "whynow.zone_house": "das Haus",
     "whynow.zone_upper": "das Obergeschoss",
@@ -3721,7 +3727,7 @@ const STRINGS = {
     "reasons.room_floor": "Nostetaan lattiaa huoneelle, joka on tavoitteensa alapuolella",
     "reasons.cheap_price": "Halvimmat tunnit",
     "reasons.preheat_weather": "Esilämmitys ennen kylmenevää säätä",
-    "reasons.later_floor": "Lämmitetään ennakkoon, jotta myöhempi vähimmäislämpötila pysyy",
+    "reasons.later_floor": "Lämmitetään ennakkoon myöhempää vähimmäislämpötilaa varten",
     "reasons.scheduled": "Pidetään talo tavoitelämpötilassa",
     "reasons.terminal_value": "Jätetään talo lämpimäksi ennustejakson yli",
     "reasons.solar_surplus": "Käytetään aurinkoylijäämää",
@@ -3867,6 +3873,7 @@ const STRINGS = {
     "stats.delta_detail": "{verdict} kuin tallennettu suunnitelma ({planned} → {edited}&nbsp;{currency}, arvio)",
     "stats.delta_detail_same": "sama kuin tallennettu suunnitelma ({planned} → {edited}&nbsp;{currency}, arvio)",
     "time.tomorrow": "huomenna klo {time}",
+    "time.today": "klo {time}",
     "time.on_weekday": "{weekday} klo {time}",
     "setup.not_published": "Asennuksen kuvausta ei ole vielä julkaistu. Se tulee näkyviin suunnitelma-antureiden kanssa, kun integraatio on latautunut.",
     "setup.editing_hint": "Siirrä laatikkoa vetämällä, yhdistä kaksi laatikkoa vetämällä porttia tai poista putki napsauttamalla sitä. Vain tuettua asettelua vastaava piirros voidaan tallentaa.",
@@ -4059,8 +4066,9 @@ const STRINGS = {
     "whynow.dir_idle": "työntää lepäämään",
     "whynow.dir_neutral": "ei vaikutusta nyt",
     "whynow.weight": "{sign}{w} %",
-    "whynow.later_floor": "Lämmitetään nyt, jotta {zone} pysyy yli {limit} °C:n lämpötilassa kello {when}.",
-    "whynow.without": "Ilman tätä jaksoa {zone} olisi {without} °C:ssa kello {when}, ja alaraja on {limit} °C.",
+    "whynow.later_floor": "Lämmitetään nyt, jotta {zone} pysyy yli {limit} °C:n lämpötilassa ({when}).",
+    "whynow.later_floor_short": "Lämmitetään nyt, jotta {zone} putoaa vähemmän alle {limit} °C:n ({when}).",
+    "whynow.without": "Ilman tätä jaksoa {zone} olisi {without} °C:ssa ({when}), ja alaraja on {limit} °C.",
     "whynow.zone_house": "talo",
     "whynow.zone_upper": "yläkerta",
     "whynow.zone_lower": "alakerta",
@@ -4636,7 +4644,7 @@ const STRINGS = {
     "reasons.room_floor": "Løfter gulvet for et rom under sin måltemperatur",
     "reasons.cheap_price": "Billigste timer",
     "reasons.preheat_weather": "Forvarmer før kaldere vær",
-    "reasons.later_floor": "Varmer i forkant så en senere minstetemperatur holdes",
+    "reasons.later_floor": "Varmer i forkant av en senere minstetemperatur",
     "reasons.scheduled": "Holder huset på ønsket temperatur",
     "reasons.terminal_value": "Lar huset være varmt forbi horisonten",
     "reasons.solar_surplus": "Bruker solenergioverskudd",
@@ -4782,6 +4790,7 @@ const STRINGS = {
     "stats.delta_detail": "{verdict} sammenlignet med den lagrede planen ({planned} → {edited}&nbsp;{currency}, anslått)",
     "stats.delta_detail_same": "uendret sammenlignet med den lagrede planen ({planned} → {edited}&nbsp;{currency}, anslått)",
     "time.tomorrow": "{time} i morgen",
+    "time.today": "{time}",
     "time.on_weekday": "{time} på {weekday}",
     "setup.not_published": "Anleggsbeskrivelsen er ikke publisert ennå. Den vises sammen med plansensorene etter at integrasjonen er lastet.",
     "setup.editing_hint": "Dra en boks for å flytte den, dra i en port for å koble sammen to bokser, eller klikk på et rør for å fjerne det. Bare en tegning som tilsvarer en støttet layout kan lagres.",
@@ -4975,6 +4984,7 @@ const STRINGS = {
     "whynow.dir_neutral": "ingen påvirkning nå",
     "whynow.weight": "{sign}{w} %",
     "whynow.later_floor": "Varmer nå for at {zone} skal holde seg over {limit} °C kl. {when}.",
+    "whynow.later_floor_short": "Varmer nå for at {zone} skal falle mindre under {limit} °C kl. {when}.",
     "whynow.without":
       "Uten denne kjøringen ville {zone} ligget på {without} °C kl. {when}, og laveste tillatte er {limit} °C.",
     "whynow.zone_house": "huset",
@@ -5551,7 +5561,7 @@ const STRINGS = {
     "reasons.room_floor": "Hæver bunden for et rum under sit mål",
     "reasons.cheap_price": "Billigste timer",
     "reasons.preheat_weather": "Forvarmer inden koldere vejr",
-    "reasons.later_floor": "Varmer på forhånd, så en senere mindstetemperatur holder",
+    "reasons.later_floor": "Varmer på forhånd til en senere mindstetemperatur",
     "reasons.scheduled": "Holder huset på målet",
     "reasons.terminal_value": "Efterlader huset varmt ud over horisonten",
     "reasons.solar_surplus": "Bruger solcelleoverskud",
@@ -5697,6 +5707,7 @@ const STRINGS = {
     "stats.delta_detail": "{verdict} end den gemte plan ({planned} → {edited}&nbsp;{currency}, estimeret)",
     "stats.delta_detail_same": "det samme som den gemte plan ({planned} → {edited}&nbsp;{currency}, estimeret)",
     "time.tomorrow": "{time} i morgen",
+    "time.today": "{time}",
     "time.on_weekday": "{time} på {weekday}",
     "setup.not_published": "Beskrivelsen af opsætningen er endnu ikke udgivet. Den vises sammen med plansensorerne, når integrationen er indlæst.",
     "setup.editing_hint": "Træk en boks for at flytte den, træk en port for at forbinde to bokse, eller klik på et rør for at fjerne det. Kun en tegning, der svarer til et understøttet layout, kan gemmes.",
@@ -5890,6 +5901,7 @@ const STRINGS = {
     "whynow.dir_neutral": "ingen effekt nu",
     "whynow.weight": "{sign}{w} %",
     "whynow.later_floor": "Varmer nu, så {zone} bliver over {limit} °C kl. {when}.",
+    "whynow.later_floor_short": "Varmer nu, så {zone} falder mindre under {limit} °C kl. {when}.",
     "whynow.without":
       "Uden denne kørsel ville {zone} være {without} °C kl. {when}, og det laveste tilladte er {limit} °C.",
     "whynow.zone_house": "huset",
@@ -7750,8 +7762,11 @@ function clampNum(v, lo, hi) {
  * Dates are formatted in ACTIVE_LANG, not the browser locale: this string is
  * embedded in prose translated per hass.language, and a browser set to
  * another language would otherwise yield "Låst till 17:00 på Friday".
+ *
+ * `todayKey` words a same-day time for a sentence whose language needs its
+ * clock word there; the other days' strings already carry it.
  */
-function fmtExpiry(when) {
+function fmtExpiry(when, todayKey) {
   const time = when.toLocaleTimeString(ACTIVE_LANG, {
     hour: "2-digit",
     minute: "2-digit",
@@ -7761,7 +7776,7 @@ function fmtExpiry(when) {
     when.getFullYear() === today.getFullYear() &&
     when.getMonth() === today.getMonth() &&
     when.getDate() === today.getDate();
-  if (sameDay) return time;
+  if (sameDay) return todayKey ? L(todayKey, { time }) : time;
   const tomorrow = new Date(today);
   tomorrow.setDate(tomorrow.getDate() + 1);
   const isTomorrow =
@@ -14370,9 +14385,11 @@ function whyNowParts(plan) {
     sign: weightOf(d) > 0 ? "+" : weightOf(d) < 0 ? "−" : "", w: Math.abs(weightOf(d)) })}`;
   const zone = (z) => L(`whynow.zone_${z}`);
   const floorText = (key, f) => L(key, { zone: zone(f.zone), limit: fmtTemp(Number(f.limit_c)),
-    without: fmtTemp(Number(f.without_c)), when: fmtExpiry(new Date(f.at)) });
+    without: fmtTemp(Number(f.without_c)), when: fmtExpiry(new Date(f.at), "time.today") });
+  // The plan itself can miss the minimum (a pump too small for the day): then
+  // the run only makes the miss smaller, and the sentence says so.
   const reasonOf = (ch) => (ch.reason === "later_floor" && ch.floor
-    ? floorText("whynow.later_floor", ch.floor)
+    ? floorText(Number(ch.floor.with_c) < Number(ch.floor.limit_c) ? "whynow.later_floor_short" : "whynow.later_floor", ch.floor)
     : IDLE_SUB_LINE[ch.reason]
       ? `${L(ch.channel === "space" ? "why.space_off" : "why.dhw_off")}: ${L(IDLE_SUB_LINE[ch.reason])}`
       : L(REASON_LABELS[ch.reason] || "whynow.no_data"));

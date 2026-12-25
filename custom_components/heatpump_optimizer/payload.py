@@ -188,6 +188,7 @@ class WhyNowFloor(TypedDict):
 
     zone: str
     limit_c: float
+    with_c: float  # the kept plan's own temperature then, under limit_c where it misses the minimum too
     without_c: float
     at: str
 

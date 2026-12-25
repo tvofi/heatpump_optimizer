@@ -33,10 +33,6 @@ if TYPE_CHECKING:
 SPACE, HOT_WATER = "space", "hot_water"
 #: The term a temperature minimum is priced in, one row per zone.
 FLOOR = "floor"
-#: A weight whose magnitude is under this many percent points neither way.
-NEUTRAL_BELOW_PCT = 0.5
-
-
 #: How far ahead harsher weather counts as pre-heated for: about as long as a
 #: building holds the heat.
 WEATHER_PREHEAT_LOOKAHEAD_H = 12.0
@@ -169,8 +165,8 @@ def _missed_floor(zone: str, kept: PlanScore, without: PlanScore, times: Sequenc
     (with_c, floor), (without_c, _) = kept.held[zone], without.held[zone]
     short = floor - without_c - np.maximum(floor - with_c, 0.0)
     k = int(np.argmax(short))
-    return {"zone": zone, "limit_c": round(float(floor[k]), 1), "without_c": round(float(without_c[k]), 1),
-            "at": utc_shift(times[k], timedelta(hours=dt_hours)).isoformat()}
+    return {"zone": zone, "limit_c": round(float(floor[k]), 1), "with_c": round(float(with_c[k]), 1),
+            "without_c": round(float(without_c[k]), 1), "at": utc_shift(times[k], timedelta(hours=dt_hours)).isoformat()}
 
 
 def judge_runs(
@@ -204,19 +200,20 @@ def mark_later_floor(reasons: list[str], why: RunWhy | None) -> list[str]:
     ]
 
 
-def _direction(weight: float) -> str:
-    if abs(weight) < NEUTRAL_BELOW_PCT:
+def _direction(cost: float) -> str:
+    """Which way a row's own cost points; its share of the other rows' sizes does not decide."""
+    if cost == 0:
         return "neutral"
-    return "run" if weight > 0 else "idle"
+    return "run" if cost > 0 else "idle"
 
 
 def _drivers(rises: Mapping[tuple[str, str], float]) -> list[WhyNowDriver]:
     """One row per term: its rise as a signed percent of all of them, largest first."""
     moved = sum(abs(rise) for rise in rises.values()) or 1.0
     rows: list[WhyNowDriver] = [
-        {"code": term, "zone": zone, "direction": _direction(w), "weight": round(w, 1) + 0.0, "cost": round(rise, 2) + 0.0}
+        {"code": term, "zone": zone, "direction": _direction(cost), "weight": round(100.0 * rise / moved, 1) + 0.0, "cost": cost}
         for (term, zone), rise in rises.items()
-        for w in (100.0 * rise / moved,)
+        for cost in (round(rise, 2) + 0.0,)
     ]
     return sorted(rows, key=lambda row: -abs(row["weight"]))
 
