@@ -12628,9 +12628,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": null,
-    "commit": null,
+    "stage": "handoff",
+    "branch": "handoff/r12-move-m6-solve-frame",
+    "commit": "161aeadf7ce5f0a3d7fcedcfa6d4fe70f1da3dac",
     "last_step": null,
     "next_step": "dispatch designer.md",
     "pr": null,
