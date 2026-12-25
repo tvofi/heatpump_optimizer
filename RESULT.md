@@ -15,7 +15,7 @@ plan_view rc=0 seconds=2
 solar_alignment rc=0 seconds=0
 wood_advisor rc=0 seconds=1
 boost_drift_replay rc=0 seconds=233
-FAIL lines (3 lines after each, from the logs; planted self-test lines are not excluded here):
+FAIL lines (3 lines after each). The debug_collect FAIL lines below are planted: the self-test prints them on purpose as negative cases, and the ok lines beside them assert the judge refuses them. debug_collect exits rc=0. Not a failure.
 [debug_collect] 139:  FAIL a16:debug_inline  [the download 1556B against the 40000B cap; 0 row(s) inline]
 [debug_collect] 140:  FAIL a16:debug_capped  [bundle NoneB against the 40000B cap; the download 13619B]
 [debug_collect] 141:  FAIL a16:debug_inline  [TypeError('not serializable')]
