@@ -12,6 +12,7 @@ from the commits below with `git show` (fetch them by SHA first), so none is cop
 
     python3 dev/audit/harnesses/r12_slow_device_cycles.py play SET OUT K/N ARMS [--hours 0.5] [--only NAME|NAME] [--refusal off] [--every N]
     python3 dev/audit/harnesses/r12_slow_device_cycles.py tally ARM FILE...
+    python3 dev/audit/harnesses/r12_slow_device_cycles.py pace
     python3 dev/audit/harnesses/r12_slow_device_cycles.py --self-test
 
 SET: rows, extra, crossed, groups, caps (own-tank houses under a power cap flat over the day, 0.05 kW over, 1.5, 2 and 3 times the
@@ -19,6 +20,7 @@ pump's lowest level) or silent (half power from 22 to 06). ARMS, comma separated
 in every cycle), alone (no plan), kill (the second solve never comes), once (it comes at half the need), none@V (prices off
 by a millionth, draw V: the null). COLD=2 in the environment makes the real day 2 K colder than every forecast; SEED another house.
 
+EXPECTED RESULT refused_weeks_moved=0 at `pace` (no plant: a week of solves on ten computers under the shipped rule).
 EXPECTED RESULT worse=0 at `tally 18750` over rows and extra, crossed, groups, caps and silent.
 """
 import argparse
@@ -156,6 +158,59 @@ def self_test():
     ok = stops and seen == ["same", "better", "worse", "worse", "worse"]
     print(f"RESULT self_test={'ok' if ok else 'FAILED'}")
     return 0 if ok else 1
+
+
+#: Computers by the seconds a full solve takes, its spread between runs, whether one ever finished, and solves a loaded computer makes three times slower.
+COMPUTERS = (
+    ("300 s", 300, 1.36, True, ()), ("700 s, killed once", 700, 1.2, True, (5,)), ("1300 s, killed once", 1300, 1.2, True, (5,)),
+    *((f"{x} s, spread 1.36", x, 1.36, True, ()) for x in (1500, 1700, 1800, 2000)),
+    ("2600 s, never measured", 2600, 1.2, False, ()), ("5000 s, never measured", 5000, 1.2, False, ()), ("20000 s, never measured", 20000, 1.2, False, ()))
+
+
+def week(rule, seconds, spread, measured, loaded, minutes, seed, need=150000.0):
+    """Seven days of one computer under the shipped rule, a refused house, or today: solves full, shortened and killed,
+    hours without a valid plan, and the longest time between two plans, minutes."""
+    import random
+    from heatpump_optimizer import work
+    rng, cycle, end = random.Random(seed), minutes * 60.0, 7 * 86400.0
+    stale = max(3 * cycle, 5400.0)  # coordinator.plan_stale_limit_minutes
+    pace = work.Pace(need, need / seconds) if measured else work.Pace()
+    t = last = longest = without = 0.0
+    count, solve = collections.Counter(), 0
+    while t < end:
+        budget = None if rule == "today" else work.budget(pace, minutes, "refused" if rule == "refused" else "")
+        slow = spread ** rng.uniform(-1, 1) * (3.0 if solve in loaded else 1.0)
+        solve += 1
+        units = need if budget is None else min(need, budget)
+        took = units / (need / seconds) * slow
+        if took > work.DEADLINE_S:
+            count["killed"] += 1
+            t += work.DEADLINE_S
+            pace = work.after_timeout(pace, budget)
+            continue
+        count["full" if budget is None else "short"] += 1
+        longest, without = max(longest, t + took - last), without + max(0.0, t + took - last - stale)
+        last = t + took
+        pace = work.after_solve(pace, budget, units, took)
+        t = max(t + took, t - t % cycle + cycle)
+    return count["full"], count["short"], count["killed"], (without + max(0.0, end - last - stale)) / 3600, longest / 60
+
+
+def paces(draws=50):
+    """Each computer's week, today and under the rule, the mean of ``draws``; a refused house's week must be today's in every one."""
+    import statistics
+    sys.path[:0] = [str(TREE / "custom_components"), str(TREE / "tests" / "hastub")]
+    moved = 0
+    for minutes in (30, 10, 120):
+        print(f"a solve every {minutes} min: full / short / killed / hours without a valid plan / longest gap, min, in the worst draw")
+        for title, *computer in COMPUTERS:
+            weeks = {rule: [week(rule, *computer, minutes, seed) for seed in range(draws)] for rule in ("today", "refused", "rule")}
+            moved += sum(a != b for a, b in zip(weeks["today"], weeks["refused"]))
+            for rule in ("today", "rule"):
+                mean = [statistics.mean(c) for c in zip(*weeks[rule])]
+                print(f"  {title:24s} {rule:6s} {mean[0]:6.0f} {mean[1]:6.0f} {mean[2]:6.0f} {mean[3]:7.1f} {max(w[4] for w in weeks[rule]):7.0f}")
+    print(f"RESULT refused_weeks_moved={moved}")
+    return moved
 
 
 HOUSES = '''
@@ -316,9 +371,12 @@ if __name__ == "__main__":
     two = parts.add_parser("tally")
     two.add_argument("arm")
     two.add_argument("files", nargs="+")
+    parts.add_parser("pace")
     asked = parser.parse_args()
     if asked.self_test:
         sys.exit(self_test())
+    if asked.part == "pace":
+        sys.exit(1 if paces() else 0)
     if asked.part == "tally":
         sys.exit(1 if tally(asked.arm, asked.files)["worse"] else 0)
     HOURS = asked.hours

@@ -13131,7 +13131,7 @@ R.section("Part 0 of the slow-device group: a tank full before its hour gives up
 from heatpump_optimizer.dhw_charges import hold_to_the_hour as _hh_hold  # noqa: E402
 
 
-def _hh_solve(start_c, clamped, start_cost=0.0):
+def _hh_solve(start_c, clamped, start_cost=0.0, pins=None, hysteresis=None):
     """The design's row: a 200 L tank asked for 55 °C at 05:45, power dear from 05:00."""
     params = _DspTP.from_config({"topology_layout": "no_valve", "dhw_enabled": True, "dhw_tank_volume": 200.0,
                                  "dhw_temp_entity": "sensor.tank", "dhw_windows": "06:00-08:30, 17:00-22:00"})
@@ -13140,7 +13140,7 @@ def _hh_solve(start_c, clamped, start_cost=0.0):
     t = np.arange(96) / 4
     dear = np.where((t < 5) | ((t > 12) & (t < 15)), 0.5, 1.5) + 0.1 * np.sin(t)
     res = opt.optimize(inputs=solve_inputs(
-        initial_state=_UnState(room_temperature=21.0, dhw_temperature=start_c), prices=dear,
+        initial_state=_UnState(room_temperature=21.0, dhw_temperature=start_c, dhw_start_hysteresis_k=hysteresis), prices=dear, dhw_pins=pins,
         outdoor_temps=-2 + 4 * np.sin(2 * np.pi * (t - 9) / 24), start_time=datetime(2026, 1, 15)))
     return res, np.asarray(res.dhw_power_schedule), np.asarray(res.dhw_temp_trajectory) - np.r_[0.0, opt._dhw_requirement]
 
@@ -13154,6 +13154,11 @@ for _hh_start, _hh_clamped, _hh_cost, _hh_low in ((50.0, False, 0.0, 0.6), (46.0
         f"miss {_hh_res.dhw_breach_cost:.1f}, over {_hh_over[24]:.3f} K, plan {_hh_plan[17:27]}",
     )
 
+_hh_pinned = _hh_solve(50.0, False, pins=np.where(np.arange(96) == 23, 0.0, np.nan))[1]
+_hh_warm_start = _hh_solve(50.0, False, hysteresis=5.0)[1]
+R.check("the hour stays empty where a pin forces it off, and where the pump would not start on so warm a tank",
+        _hh_pinned[23] == 0.0 and _hh_warm_start[23] == 0.0, f"{_hh_pinned[17:27]} {_hh_warm_start[17:27]}")
+
 _HH_NEED, _HH_TOP = np.r_[np.full(5, 40.0), 55.0, np.full(2, 40.0)], np.full(8, 55.0)
 _HH_PLAN = np.array([0.0, 0.0, 2.5, 0.0, 0.0, 0.0, 0.0, 0.0])  # 45 C, 4 K a kWh, 0.2 K lost a step: 55.0 at its end, 54.2 at the hour
 
@@ -13162,11 +13167,12 @@ def _hh_walk(plan):
     return np.r_[45.0, 45.0 + np.cumsum(4.0 * plan - np.r_[0.0, 0.0, 0.0, np.full(5, 0.2)])]
 
 
-def _hh_run(plan=_HH_PLAN, need=_HH_NEED, lowest=0.6, off=None, below=None, least=0.15):
-    return _hh_hold(plan, _hh_walk, need, _HH_TOP, lowest, off, below, least)
+def _hh_run(plan=_HH_PLAN, need=_HH_NEED, lowest=0.6, may=lambda *_a: True, least=0.15):
+    return _hh_hold(plan, _hh_walk, need, _HH_TOP, lowest, least, may)
 
 
-_hh_got, _hh_one = _hh_run(), lambda i: np.arange(8) == i
+_hh_got = _hh_run()
+_hh_asked = []
 R.check(
     "the charge before gives up exactly what the lowest level puts back, and the tank stands at its ceiling at the hour",
     np.isclose(_hh_got[5], 0.6) and np.isclose(_hh_got[2], 2.05, atol=1e-3) and 54.99 < _hh_walk(_hh_got)[6] <= 55.0
@@ -13174,11 +13180,11 @@ R.check(
     f"{_hh_got} {_hh_walk(_hh_got)}",
 )
 R.check(
-    "nothing moves where nothing is missed, where the missed step is forced off, where the pump would not start in so "
-    "warm a tank, and where it has no lowest level; a step forced off elsewhere and a start it allows change nothing",
-    _hh_run(need=np.full(8, 40.0)) is _HH_PLAN and _hh_run(off=_hh_one(5)) is _HH_PLAN
-    and _hh_run(below=np.full(8, 50.0)) is _HH_PLAN and _hh_run(lowest=0.0) is _HH_PLAN
-    and np.array_equal(_hh_run(off=_hh_one(4)), _hh_got) and np.array_equal(_hh_run(below=np.full(8, 60.0)), _hh_got),
+    "nothing moves where nothing is missed, where the missed step may not be charged, asked on the new plan's own walk, and where it has no lowest level",
+    _hh_run(need=np.full(8, 40.0)) is _HH_PLAN and _hh_run(lowest=0.0) is _HH_PLAN
+    and _hh_run(may=lambda plan, temps, hour: _hh_asked.append((plan[hour], temps[hour + 1], hour))) is _HH_PLAN
+    and len(_hh_asked) == 1 and np.allclose(_hh_asked[0], (0.6, 55.0, 5), atol=1e-2),
+    f"{_hh_asked}",
 )
 _hh_steady = np.r_[np.full(2, 40.0), np.full(3, 54.0), 55.0, np.full(2, 40.0)]
 R.check("nothing moves where the smaller charge would leave another step shorter than before",
@@ -13191,7 +13197,7 @@ def _hh_warm(plan):
 
 
 def _hh_fill(plan, least=0.15, warmer=0.0):
-    return _hh_hold(plan, lambda p: _hh_warm(p) + warmer, _HH_NEED, _HH_TOP, 0.6, None, None, least)
+    return _hh_hold(plan, lambda p: _hh_warm(p) + warmer, _HH_NEED, _HH_TOP, 0.6, least, lambda *_a: True)
 
 
 _hh_alone, _hh_gone, _hh_tiny = _hh_fill(np.zeros(8), warmer=0.5), _hh_fill(np.r_[0.0, 0.0, 0.3, np.zeros(5)], warmer=0.5), np.zeros(8)
