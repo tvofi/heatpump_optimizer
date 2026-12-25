@@ -2229,10 +2229,18 @@ jobs:
       # enumerate beside them the window walks outgrew the 5,000-call bucket
       # every required check reads from. `report` is true on the weekly
       # schedule, a dispatch and the stamp's own push (the commit that changes
-      # VERSION), and the histogram, the filer and the sunset run only then
-      # (#959 option B's cadence, moved off the push). The stamp reports the
-      # release it closes: its window is the tag before the stamp, never the
-      # empty one its own tag opens.
+      # VERSION), and the histogram and the sunset run only then. The stamp
+      # reports the release it closes: its window is the tag before the stamp,
+      # never the empty one its own tag opens.
+      #
+      # THE FILER'S WINDOW IS THE WEEK (#4605). On the schedule and a dispatch
+      # (`weekly`) the histogram and the filer read the week `friction_issues.mjs
+      # --window` names, because an id recurring across several releases of one
+      # week reaches the threshold in none of them. The stamp prints its release's
+      # histogram and files nothing. `--record` and `--sunset` read the release
+      # window always. A week that cannot be computed is an empty `stats_since`:
+      # the histogram and the filer both refuse one, the filer red, and the
+      # disposition check still runs.
       - name: Choose the window
         id: window
         env:
@@ -2243,8 +2251,10 @@ jobs:
           # than v6.3.18 and yields an empty window.
           SINCE=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || echo "")
           REPORT=false
+          WEEKLY=false
+          CACHE=window.json
           case "$EVENT" in
-            schedule|workflow_dispatch) REPORT=true ;;
+            schedule|workflow_dispatch) REPORT=true; WEEKLY=true; CACHE=window-week.json ;;
             *)
               if git rev-parse -q --verify HEAD^ >/dev/null && ! git diff --quiet HEAD^ HEAD -- VERSION; then
                 REPORT=true
@@ -2254,7 +2264,15 @@ jobs:
           if [ -z "$SINCE" ]; then SINCE=$(git rev-list --max-parents=0 HEAD | tail -1); fi
           echo "since=$SINCE" >> "$GITHUB_OUTPUT"
           echo "report=$REPORT" >> "$GITHUB_OUTPUT"
-          echo "window: $SINCE..origin/main; friction, verdict and sunset reports: $REPORT"
+          echo "weekly=$WEEKLY" >> "$GITHUB_OUTPUT"
+          echo "stats_cache=$CACHE" >> "$GITHUB_OUTPUT"
+          STATS_SINCE=$SINCE
+          if [ "$WEEKLY" = true ]; then
+            if test -f .claude/workflows/friction_issues.mjs; then _fi=.claude/workflows/friction_issues.mjs; else _fi=tools/policy/friction_issues.mjs; fi
+            STATS_SINCE=$(node "$_fi" --window "$(date -u +%Y-%m-%dT%H:%M:%SZ)") || true
+          fi
+          echo "stats_since=$STATS_SINCE" >> "$GITHUB_OUTPUT"
+          echo "window: $SINCE..origin/main; friction, verdict and sunset reports: $REPORT; histogram window: $STATS_SINCE..origin/main; filer: $WEEKLY"
 
       # THE REFUSAL, kept whole. A merged pull request with no disposition in
       # the plan of record or the living handover is a refusal: the
@@ -2292,12 +2310,17 @@ jobs:
       # produced must never redden this lane, because the disposition check
       # above already owns this job's deliberate failures. `tee` captures the
       # histogram for that step without changing this step's exit behaviour.
+      # The weekly histogram has its own cache file: a cache file holds one
+      # window, so in `window.json` it would evict the walk the refusal above left
+      # there for the sunset below.
       - name: Friction and verdict histograms
         id: histogram
         if: always() && steps.window.outputs.report == 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: if test -f .claude/workflows/policy_lint.mjs; then node .claude/workflows/policy_lint.mjs --stats --since "${{ steps.window.outputs.since }}" --window-cache "$RUNNER_TEMP/window.json" 2>&1; else node tools/policy/policy_lint.mjs --stats --since "${{ steps.window.outputs.since }}" --window-cache "$RUNNER_TEMP/window.json" 2>&1; fi| tee "$RUNNER_TEMP/stats.txt" || true
+          SINCE: ${{ steps.window.outputs.stats_since }}
+          CACHE: ${{ steps.window.outputs.stats_cache }}
+        run: if test -f .claude/workflows/policy_lint.mjs; then node .claude/workflows/policy_lint.mjs --stats --since "$SINCE" --window-cache "$RUNNER_TEMP/$CACHE" 2>&1; else node tools/policy/policy_lint.mjs --stats --since "$SINCE" --window-cache "$RUNNER_TEMP/$CACHE" 2>&1; fi| tee "$RUNNER_TEMP/stats.txt" || true
 
       # THE LANES THAT CAN REDDEN THIS JOB (#959, D11-04). The step below is one
       # path in this job allowed to ACT, and it runs WITHOUT `|| true`: a filing
@@ -2337,10 +2360,11 @@ jobs:
       # command, and states that a seat -- never the bot -- disposes it.
       - name: File the recurring-friction issues the histogram named
         id: filer
-        if: always() && steps.window.outputs.report == 'true'
+        if: always() && steps.window.outputs.report == 'true' && steps.window.outputs.weekly == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: if test -f .claude/workflows/friction_issues.mjs; then node .claude/workflows/friction_issues.mjs --stats-file "$RUNNER_TEMP/stats.txt" --since "${{ steps.window.outputs.since }}"; else node tools/policy/friction_issues.mjs --stats-file "$RUNNER_TEMP/stats.txt" --since "${{ steps.window.outputs.since }}"; fi
+          SINCE: ${{ steps.window.outputs.stats_since }}
+        run: if test -f .claude/workflows/friction_issues.mjs; then node .claude/workflows/friction_issues.mjs --stats-file "$RUNNER_TEMP/stats.txt" --since "$SINCE"; else node tools/policy/friction_issues.mjs --stats-file "$RUNNER_TEMP/stats.txt" --since "$SINCE"; fi
 
       - name: Rules that have outlived their reason
         id: sunset
