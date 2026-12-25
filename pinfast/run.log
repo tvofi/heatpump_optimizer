@@ -115,3 +115,4 @@
 02:17:18 KILLED custom_components/heatpump_optimizer/coordinator.py:1278 RETURN_DEL by tests/features.py (115s): external heat freezes the split learner too
 02:18:18 harmless comment under tests/boost_drift_replay.py: LIVES, from ciproxy/pinfast-bases-5ea352d5
 02:23:06 KILLED custom_components/heatpump_optimizer/dhw_charges.py:190 GUARD_OFF by tests/features.py (830s): #1752 null/dhw control: a cancelled DHW boost followed by a successful solve clears the DHW boost keys, and the never-boosted DHW null keeps the plan's own acti
+02:26:14 unchanged tests/boost_drift_replay.py: rc=0 failed=0 261s

@@ -7,7 +7,7 @@ state=partial
 written=33
 survivors=0
 
-48 site(s): 35 killed, 12 open, 0 crash only, 0 timed out, 1 skipped, 0 survived every driver. 62 min on 4 workers.
+48 site(s): 35 killed, 12 open, 0 crash only, 0 timed out, 1 skipped, 0 survived every driver. 66 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/accuracy.py:801 CONST -- killed by tests/features_model.py: ... a cycle five seconds over its interval is one sample for the house learner, the slab, the wood tank's rate, the settlement and the heat 
 pinned   custom_components/heatpump_optimizer/boost.py:132 CLAMP_DROP -- killed by tests/boost_duration.py: remedy A's tail: 12 h at 2 h (unchanged), 14.43 h at 3 h, 16.16 h at 4 h, 20.32 h at 8 h, past it and for an unknown sum; a live four-hour b
@@ -58,5 +58,5 @@ OPEN custom_components/heatpump_optimizer/sysid.py:1730 GUARD_OFF -- table's own
 OPEN custom_components/heatpump_optimizer/thermal_model.py:870 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 17 
 SKIPPED custom_components/heatpump_optimizer/duty_legs.py:43 CONST -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 SKIP-UNPARSEABLE
 
-still running: custom_components/heatpump_optimizer/duty_switch.py:760 CMP_BOUND tests/features.py for 13 min; custom_components/heatpump_optimizer/duty_switch.py:760 CMP_BOUND tests/features.py for 6 min; base tests/boost_drift_replay.py for 1 min; custom_components/heatpump_optimizer/coordinator.py:1097 GUARD_OFF tests/features_plan.py for 0 min
+still running: custom_components/heatpump_optimizer/duty_switch.py:760 CMP_BOUND tests/features.py for 17 min; custom_components/heatpump_optimizer/duty_switch.py:760 CMP_BOUND tests/features.py for 10 min; custom_components/heatpump_optimizer/coordinator.py:1097 GUARD_OFF tests/features_plan.py for 4 min; custom_components/heatpump_optimizer/duty_switch.py:801 CMP_BOUND tests/features.py for 1 min
 VERDICT: INCOMPLETE
