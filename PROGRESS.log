@@ -8,3 +8,5 @@
 1798184995 CKPT heartbeat: cycle still running snapshot 834799ab4e0d
 1798185448 HB alive
 1798185546 CKPT heartbeat: cycle still running snapshot 5ef16555ee49
+1798185697 INBOX acked through 1
+1798185698 HALT ended the run 7852
