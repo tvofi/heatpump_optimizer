@@ -1,0 +1,1 @@
+FAIL: plan payload <box>/plandata.json not found — run tests/plan_view.py first
