@@ -1,0 +1,1 @@
+{"kind": "CMP_BOUND", "file": "custom_components/heatpump_optimizer/dhw_planner.py", "line": 2055, "old": "        weak = np.where((plan > 1e-6) & (plan < min_run_power))[0]", "new": "        weak = np.where((plan >= 1e-6) & (plan < min_run_power))[0]", "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._apply_dhw_min_run CMP_BOUND 219aebba"}

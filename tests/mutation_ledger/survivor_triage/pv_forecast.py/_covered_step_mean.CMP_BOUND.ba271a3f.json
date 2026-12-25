@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pv_forecast.py:_covered_step_mean CMP_BOUND ba271a3f",
+  "old": "        if hi > lo:",
+  "reason": "Equivalent (CMP_BOUND, `>` -> `>=`) over every valid planner step (step_s >= 60 s >> 1e-6): an interval touching step [a, b] at a single boundary point has lo == hi == a or lo == hi == b, giving zero overlap ov = 0.0, weighted += 0.0 * kw (all parsed forecast values are finite), total_ov += 0.0, and a degenerate span (lo, lo) of length 0. If no positive-overlap interval exists, merged_s == 0.0 < step_s - 1e-6 still returns None; if positive-overlap spans do not cover [a, b] within 1e-6, a degenerate boundary span at a or b cannot bridge any gap larger than 1e-6; if they already cover within 1e-6, merged_s >= step_s - 1e-6 already returns weighted / total_ov. Measured over 11 boundary/overlap cases at step_s=900.0 (zero differences); driven by tests/features_inputs.py under mutation_table.py --pin-killed, the mutant survived.",
+  "verdict": "equivalent"
+}

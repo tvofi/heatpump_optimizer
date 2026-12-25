@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/comfort_band.py:BandViolation.variant RETURN_DEL 389097bf",
+  "killed_by": "tests/entities.py",
+  "old": "        return \"day_outside_band\" if self.field in _DAY_FIELDS else \"night_outside_band\"",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/entities.py from rc=0 failed=0 to rc=1 failed=2."
+}

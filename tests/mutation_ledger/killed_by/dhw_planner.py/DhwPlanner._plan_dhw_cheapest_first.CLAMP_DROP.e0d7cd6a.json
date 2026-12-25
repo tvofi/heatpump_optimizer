@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_cheapest_first CLAMP_DROP e0d7cd6a",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return np.clip(plan, 0.0, p_dhw_max)",
+  "reason": "Recorded by `mutation_table.py --anchor`: CLAMP_DROP (`return (plan)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

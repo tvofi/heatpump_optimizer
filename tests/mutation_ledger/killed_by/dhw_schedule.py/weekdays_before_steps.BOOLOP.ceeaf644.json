@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_schedule.py:weekdays_before_steps BOOLOP ceeaf644",
+  "killed_by": "tests/features.py",
+  "old": "    if weekly_windows is None and day_windows is None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if weekly_windows is None or day_windows is None:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
+}

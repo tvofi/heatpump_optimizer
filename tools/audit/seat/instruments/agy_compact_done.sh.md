@@ -1,0 +1,3 @@
+# `agy_compact_done.sh`
+
+- `agy_compact_done.sh` — Antigravity-isolated post-compact proof verifier checking `corpus.txt` / `corpus-delta.txt` sha12, standing daemons (`_common.py`), relay log freshness (< 20m), sync state, and `overlays.sh check` before clearing `$AGY_STATE_DIR/compact-owed` and appending `COMPACT-PROOF` to `seat-ledger.md`. Requires `HPO_STATE_DIR` and `HPO_PLUGIN_STATE_DIR` / `HPO_PLUGIN_ROOT` (`PLUGIN_ROOT`), failing closed when unset; moves inline Python outside `$()` for Bash 3.2 hygiene; `--self-test` tests unset-env refusal, mismatched sha12 retention, and marker clearance offline.

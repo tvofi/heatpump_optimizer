@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/cop_law.py:basis_view RETURN_DEL 343af6c1",
+  "killed_by": "tests/features_model.py",
+  "old": "    return {\"cop_basis\": \"map\"}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=2."
+}

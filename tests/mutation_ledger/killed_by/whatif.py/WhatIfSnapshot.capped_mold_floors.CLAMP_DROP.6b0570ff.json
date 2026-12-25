@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/whatif.py:WhatIfSnapshot.capped_mold_floors CLAMP_DROP 6b0570ff",
+  "killed_by": "tests/features_plan.py",
+  "old": "        return None if self.mold_floors is None else np.asarray(np.minimum(self.mold_floors, float(target_cap)))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return None if self.mold_floors is None else np.asarray((self.mold_floors))`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=2."
+}
