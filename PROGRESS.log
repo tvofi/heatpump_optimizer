@@ -2,3 +2,4 @@
 1798226407 HB INIT claimed, reading revision 18 and its review
 1798226410 HB alive
 1798226412 HB waits for done-fetch
+1798226595 CKPT plan, review and replay read; reading the rows snapshot 05f4a73a3192
