@@ -1,4 +1,9 @@
 {
+  "custom_components/heatpump_optimizer/boost.py:settle_tail RETURN_DEL 78ed8fd0": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return max(floor, SPACE_SETTLE_TAIL + _SETTLE_TAU * math.log(boosted / _BOOST_WINDOW))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/coordinator.py:_outage_reading GUARD_OFF ecd85256": {
     "killed_by": "tests/guard_pins.py",
     "old": "    if gap_minutes <= limit_min:",
@@ -8,6 +13,16 @@
     "killed_by": "tests/plan_view.py",
     "old": "    if not rule.served:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/plan_view.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/fabric_learning.py:fold_joint_heat_loss_and_gains RETURN_DEL 1d325591": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return float(scale + HOUSE_LOSS_ALPHA * (target_scale - scale)), [float(v) for v in new_profile]",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/open_meteo.py:OpenMeteoSolar._should_refresh RETURN_DEL 40384d1f": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return not timedelta(0) <= age < timedelta(minutes=OPEN_METEO_MIN_REFRESH_MINUTES)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.dhw_inlet_reference BOOLOP bf1830e9": {
     "killed_by": "tests/block_duty.py",
