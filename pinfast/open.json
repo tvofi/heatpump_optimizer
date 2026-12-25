@@ -68,6 +68,7 @@
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
+    "tests/optimality.py",
     "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/validate.py",
@@ -92,7 +93,6 @@
     "tests/doc_claims.py",
     "tests/env_drift.py",
     "tests/harness_headers.py",
-    "tests/optimality.py",
     "tests/stress.py",
     "tests/structure.py",
     "tests/typing_ruler.py"
