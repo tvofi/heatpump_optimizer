@@ -327,15 +327,15 @@ def _exchange_kw(zone: Zone, own: float, air: Sequence[float]) -> float:
 
 def comfort_terms(
     air: np.ndarray, comfort: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray],
-    zones: Sequence[Zone], weight: float, prices: tuple[float, float], width: float = 0.0, warm: tuple[float, float] = (10.0, 1.0),
+    zones: Sequence[Zone], weight: float, prices: tuple[float, float], width: float = 0.0,
 ) -> tuple[np.ndarray, np.ndarray]:
     """The breach penalty and the pull to the target of ``[B, K, n]`` air, one entry per plan.
 
     ``comfort`` is the target, the floor, the ceiling and the pull's band,
     ``[K, n]`` or one series for every row. ``prices`` is what a kelvin-step
-    outside the bounds and a full band off the target cost; ``width`` rounds the
-    bounds' corners (``batchmath.rounded_hinge``), and ``warm`` is what a kelvin over the ceiling weighs, squared
-    and as such, where one under the floor weighs ten and one. The quadratic breach
+    under the floor, beside its square, and a full band off the target cost; ``width`` rounds the
+    bounds' corners (``batchmath.rounded_hinge``). A kelvin over the ceiling costs half the square of one
+    under the floor, and no linear price. The quadratic breach
     and the pull are averaged by the rows' cost weights. The linear price is
     not: a small cold room pays it whole. The additions run left to right in
     the rows' order, which the two floors' floats need.
@@ -348,15 +348,13 @@ def comfort_terms(
     def sums(series: np.ndarray) -> np.ndarray:
         return row_sums(series.reshape(plans * rows, n)).reshape(plans, rows)
 
-    under_sq, over_sq, under_l1, over_l1, off = (
-        sums(series) for series in (under ** 2, over ** 2, under, over, ((air - target) / band) ** 2))
+    under_sq, over_sq, under_l1, off = (
+        sums(series) for series in (under ** 2, over ** 2, under, ((air - target) / band) ** 2))
     quadratic = linear = near = np.zeros(plans)
     for k, zone in enumerate(zones):
-        quadratic = quadratic + zone.cost_weight * under_sq[:, k] * 10.0 + zone.cost_weight * over_sq[:, k] * warm[0]
+        quadratic = quadratic + zone.cost_weight * under_sq[:, k] * 10.0 + zone.cost_weight * over_sq[:, k] * 5.0
         linear = linear + under_l1[:, k]
         near = near + zone.cost_weight * off[:, k]
-    for k in range(rows):
-        linear = linear + over_l1[:, k] * warm[1]
     return weight * quadratic + weight * linear * breach_price, pull * weight * near
 
 

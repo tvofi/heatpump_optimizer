@@ -2191,6 +2191,31 @@ class DhwStore:
         return space_net_kw if self.combi else None
 
 
+class WalkTrail:
+    """A walk kept so that the next one, of the same day under other plans, goes on from the first step they change instead of from the
+    start. The steps before it read nothing that changed, so what they led to is the same to the bit."""
+
+    def __init__(self) -> None:
+        self.states: list[ThermalState] = []
+        self._plans: np.ndarray | None = None
+        self._tracks: list[np.ndarray] = []
+
+    def taken_up(self, space: np.ndarray, dhw: np.ndarray, tracks: list[np.ndarray]) -> int:
+        """The first step ``space`` or ``dhw`` changes, with ``tracks`` filled and ``states`` cut to it; 0 without an earlier walk."""
+        if self._plans is None:
+            return 0
+        changed = np.flatnonzero(np.any(self._plans != np.stack([space, dhw]), axis=0))
+        first = int(changed[0]) if changed.size else len(space)
+        for track, kept in zip(tracks, self._tracks, strict=True):
+            track[:first + 1] = kept[:first + 1]
+        del self.states[first + 1:]
+        return first
+
+    def keep(self, space: np.ndarray, dhw: np.ndarray, tracks: list[np.ndarray], states: list[ThermalState]) -> None:
+        """This walk, for the next one."""
+        self._plans, self._tracks, self.states = np.stack([space, dhw]).astype(float), tracks, states
+
+
 def combi_store_of(p: ThermalParameters) -> DhwStore | None:
     """The combi store, or None off combi: read once per walk, never per step."""
     if not p.combi_tank_active:
@@ -4233,6 +4258,7 @@ class ThermalModel:
         valve_targets: np.ndarray | None = None,
         coil_wood_read: np.ndarray | None = None,
         end_state: list[ThermalState] | None = None,
+        trail: WalkTrail | None = None,
     ) -> Tracks:
         """Simulate full trajectory with coordinated space + DHW heating.
 
@@ -4246,6 +4272,7 @@ class ThermalModel:
             end_state: Optional list; the trajectory's final state (every
                 store, the coil's wood debit included) is appended to it,
                 so a settle-up reads the end the published arrays end on.
+            trail: Optional earlier walk of the same day (``WalkTrail``): taken up at the first step whose powers changed.
 
         Returns:
             Tuple of (room_temps, slab_temps, upper_temps, lower_temps, dhw_temps,
@@ -4282,8 +4309,14 @@ class ThermalModel:
         # step's tank input, so the two trajectories are one (R10-COMBI-TANK).
         store, limits = combi_store_of(self.params), direct_limits(self.params, dt_hours)
         ext_kw, targets = _step_floats(n_steps, external_heat_kw), _step_floats(n_steps, valve_targets, None)
+        first, states = 0, [initial_state]
+        tracks = [room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, source_kw, *(() if wood_temps is None else (wood_temps,))]
+        if trail is not None:
+            first = trail.taken_up(space_power_schedule, dhw_power_schedule, tracks)
+            states = trail.states if first else states
+            state = states[first]
 
-        for i in range(n_steps):
+        for i in range(first, n_steps):
             sp_i, dw_i = float(space_power_schedule[i]), float(dhw_power_schedule[i])
             draw_i, hum_i = float(dhw_draw_rates[i]), step_humidity(humidity, i)
             # Both legs of a two-leg step run at the compressor's one level (#4656).
@@ -4337,7 +4370,11 @@ class ThermalModel:
             buffer_temps[i + 1] = state.buffer_tank_temperature
             if wood_temps is not None:
                 wood_temps[i + 1] = state.wood_tank_temperature
+            if trail is not None:
+                states.append(state)
 
+        if trail is not None:
+            trail.keep(space_power_schedule, dhw_power_schedule, tracks, states)
         if end_state is not None:
             end_state.append(state)
         return (

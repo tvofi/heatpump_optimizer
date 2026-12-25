@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import pickle
 import time
+from dataclasses import dataclass
 from functools import partial
 from typing import TYPE_CHECKING, Any, Callable, NamedTuple
 from weakref import WeakKeyDictionary
@@ -31,6 +32,7 @@ from .thermal_model import dhw_heat_kw, dhw_heat_per_cop_kw, dhw_power_kw
 if TYPE_CHECKING:
     from .dhw_planner import DhwPlanner, _DhwPlanContext
     from .optimizer import OptimizationResult
+    from .thermal_model import DhwStore, ThermalParameters
 
 
 #: How far under a floor a tank may read and still hold it, K: the planners'
@@ -151,6 +153,58 @@ def refill_premium(
             refill = float(np.max(prices[lo:hi]))
         premium[j] = max(0.0, refill - float(prices[j]))
     return (headroom, premium) if np.any(premium > 1e-9) else (None, None)
+
+
+def padded(values: Any, n: int) -> np.ndarray:
+    """``values`` as ``n`` floats, NaN past its end, so no comparison holds there."""
+    out = np.full(n, np.nan)
+    if values is not None:
+        m = min(n, len(values))
+        out[:m] = np.asarray(values[:m], dtype=float)
+    return out
+
+
+@dataclass(frozen=True)
+class PlanLimits:
+    """What no plan of a horizon may break, per step, read off it once (``of``): the planner places a disinfection cycle by it, the
+    walks heat a store by it, and the published plan of a combi store is held to it. What a store must reach is no limit of the
+    horizon: each build asks it (``asked``)."""
+
+    #: No hot water, whatever the user holds: the pump's mode makes none, an Off window, or a cap under the least the pump draws.
+    hot_shut: np.ndarray
+    #: A manual plan holds hot water off, on; heating off, on. A disinfection cycle alone goes over the first, with no other stretch in time.
+    hot_held: np.ndarray
+    hot_on: np.ndarray
+    heat_held: np.ndarray
+    heat_on: np.ndarray
+    #: The most the pump draws, kW: for both sides together, and for heating, 0 where the mode, a window or a cap shuts it.
+    top_kw: np.ndarray
+    heat_kw: np.ndarray
+    #: The coldest each room may be, degC, ``[rooms, n]``.
+    rooms_min_c: np.ndarray
+
+    @classmethod
+    def of(cls, h: Any, p: ThermalParameters, clamped: bool) -> PlanLimits:
+        """The limits of the horizon ``h`` for the plant ``p``, whose pump runs at its least draw or not at all where ``clamped``."""
+        n, p_max = h.n_steps, p.max_electrical_power
+        hot, heat = padded(h.dhw_pins, n), padded(h.space_pins, n)
+        top = np.fmin(np.full(n, p_max), padded(h.power_caps_extra, n))
+        off = run_levels(p_max, p.min_electrical_power, clamped, h.power_caps_extra, h.off_steps)[2]
+        return cls(np.full(n, bool(h.dhw_blocked)) | (padded(off, n) > 0.0), hot < 0.5, hot >= 0.5, heat < 0.5, heat >= 0.5,
+                   top, np.fmin(top, padded(h.power_caps, n)), np.atleast_2d(h.temp_min_bounds))
+
+    def beside(self, space: np.ndarray, dhw: np.ndarray) -> np.ndarray:
+        """The space plan ``dhw`` leaves the pump the power for: on a combi store the heat is the same store's either way."""
+        kept: np.ndarray = np.minimum(space, np.maximum(0.0, self.top_kw[:space.size] - dhw[:space.size]))
+        return kept
+
+    def asked(self, requirement: np.ndarray | None, store: DhwStore) -> np.ndarray | None:
+        """What a disinfection cycle asks of a combi store, degC per step, where ``requirement`` takes one over the user's limit, else
+        ``None``. A step hot water may not run at asks for nothing."""
+        if not store.limited or requirement is None or float(np.max(requirement)) <= store.charge_max_temp:
+            return None
+        need: np.ndarray = np.where(self.hot_shut, 0.0, requirement[:self.hot_shut.size])
+        return need
 
 
 def run_levels(
@@ -381,18 +435,17 @@ def walk_to_shortfall(
 
 def cap_round(
     solve: Callable[..., Any], starts: tuple[np.ndarray, np.ndarray], unpriced: np.ndarray | None,
-    better: Callable[[Any, Any], Any], spent: Callable[[], bool], missed: float = 0.0,
+    better: Callable[[Any, Any], Any], spent: Callable[[], bool],
 ) -> Any:
     """One round's re-solve under lowered ceilings, from ``(shipped plan, price-ranked)`` starts.
     Where a serving arm made the plan (``unpriced_space``), the ordinary arms do not see its hot-water shortfall
     and lose to it again. So that arm alone is re-solved, from the shipped plan and the ``unpriced`` one, and the
-    ordinary arms run only where it misses more than ``missed``, what the best plan before it missed, and the
-    repair's work is not ``spent``."""
+    ordinary arms run only where it still misses some and the repair's work is not ``spent``."""
     if unpriced is None:
         return solve(starts)
     plan = solve((unpriced,), serve_from=starts[0])
     plan.unpriced_space = unpriced
-    return plan if plan.dhw_breach_cost <= missed or spent() else better(plan, solve())
+    return plan if plan.dhw_breach_cost <= 0.0 or spent() else better(plan, solve())
 
 
 def repair_caps(
@@ -403,8 +456,8 @@ def repair_caps(
 
     A plan the serving arm made that heats on after its last charge gets one round without a lowered ceiling, and of
     such a plan's rounds the best ships: a later one can miss hot water an earlier one served. So it does on a combi
-    store, no plan of which pays for heat the full store refuses (``full_steps``), and there the first round that brings
-    no gain is the last, or that wins back under a hundredth of a miss: nothing has to be made sound. Elsewhere the last ships, whose ceilings hold. No such round, nor its ordinary arms, starts once the repair has spent ``CAP_REPAIR_WORK``.
+    store, no plan of which pays for heat the full store refuses (``full_steps``): nothing has to be made sound there, and it
+    gets one round. Elsewhere the last ships, whose ceilings hold. No such round, nor its ordinary arms, starts once the repair has spent ``CAP_REPAIR_WORK``.
     """
     best, first, sound = result, evaluations(), result.full_steps is not None
 
@@ -417,11 +470,9 @@ def repair_caps(
         if not tighten(result=result) and (
                 repaired or not served or off_after_charges(result.power_schedule, result.dhw_power_schedule) is None):
             break
-        missed = best.dhw_breach_cost
-        result = cap_round(solve, starts_of(result), result.unpriced_space, better, spent, missed)
-        gained = better(best, result) is result and (missed <= 0.0 or result.dhw_breach_cost < 0.99 * missed)
+        result = cap_round(solve, starts_of(result), result.unpriced_space, better, spent)
         best = better(result, best) if served or sound else result
-        if sound and not gained:
+        if sound:
             break
     return best
 
