@@ -7,3 +7,4 @@
 1798194552 DONE STOPPED: Superseded: a newer box does this work. Your published results are kept; end now.
 1798194552 INBOX acked through 1
 1798194563 DONE stopped by orchestrator STOP (superseded); box second partial, published rows kept
+1798194571 CKPT DONE ciproxy-emitter-rows-8e6f110b second start, head aa6087ee6d13525f1fea3eaef92353fb5f62dc0d, status done, 231 runs, 0 FAILED snapshot 2a0b6a537bd9
