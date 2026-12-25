@@ -3,3 +3,4 @@
 1798204708 CKPT INIT: checked out ref setup, starting d2 ablation leak snapshot 20b51b3b7520
 1798204723 HB waits for done-ciproxy-d2-abl-leak
 1798204997 HB waits for done-ciproxy-d2-abl-leak
+1798205270 CKPT D2 ablation leak run in progress (detached); waiting snapshot 4f17d042aff2
