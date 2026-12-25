@@ -8,3 +8,4 @@
 1798173552 CKPT pinfast still running, waiting for done file snapshot 33805fbfa5ab
 1798173587 CKPT pinfast done: RESULT.md on ciproxy/pinfast-d-08b1aaa7-o1 (11 pinned, 12 open, VERDICT: INCOMPLETE) snapshot 5440a26f5a4c
 1798173591 DONE DONE ciproxy/pinfast-d-08b1aaa7-o1 INCOMPLETE 11 pinned
+1798173595 DONE finished
