@@ -5,7 +5,10 @@
    "anchor": "custom_components/heatpump_optimizer/valve_store.py:wood_share CMP_BOUND 5dfd3ad3",
    "new": "if hp_temp >= flow_set:",
    "passed": [
+    "tests/edge.py",
     "tests/features_cycle.py",
+    "tests/features_dhw.py",
+    "tests/features_model.py",
     "tests/guard_pins.py"
    ],
    "crash": {},
@@ -28,13 +31,10 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
-    "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
@@ -55,7 +55,10 @@
    "anchor": "custom_components/heatpump_optimizer/valve_store.py:wood_share CLAMP_DROP cbb7802c",
    "new": "span = (flow_set - floor_temp)",
    "passed": [
-    "tests/features_cycle.py"
+    "tests/edge.py",
+    "tests/features_cycle.py",
+    "tests/features_dhw.py",
+    "tests/features_model.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -77,13 +80,10 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
-    "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
@@ -105,7 +105,10 @@
    "anchor": "custom_components/heatpump_optimizer/valve_store.py:_wood_share_vec CMP_BOUND 5ab630c7",
    "new": "r2 = (~r1) & (hp_temp >= flow_set)",
    "passed": [
-    "tests/features_cycle.py"
+    "tests/features_cycle.py",
+    "tests/features_dhw.py",
+    "tests/features_model.py",
+    "tests/features_surface.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -131,11 +134,8 @@
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
-    "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -155,7 +155,10 @@
    "anchor": "custom_components/heatpump_optimizer/valve_store.py:_wood_share_vec CLAMP_DROP 351c0e21",
    "new": "span = (flow_set - floor_temp)",
    "passed": [
-    "tests/features_cycle.py"
+    "tests/features_cycle.py",
+    "tests/features_dhw.py",
+    "tests/features_model.py",
+    "tests/features_surface.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -181,11 +184,8 @@
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
-    "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
