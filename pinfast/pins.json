@@ -19,6 +19,11 @@
     "old": "            peak = max(peak, off())",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`peak = (peak)`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=7."
   },
+  "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.pump_heat_stop_c CLAMP_DROP ab380d8a": {
+    "killed_by": "tests/features_dhw.py",
+    "old": "        stop = max(self.dhw_max_temp, flow_c)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`stop = (self.dhw_max_temp)`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=3."
+  },
   "custom_components/heatpump_optimizer/zone_solver.py:_exchange_kw RETURN_DEL 5e417a81": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return gained",
