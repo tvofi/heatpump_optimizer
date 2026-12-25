@@ -11258,4 +11258,60 @@ R.check("... null control: a day without any of them teaches both, and so does o
         all(1.0 not in ratios and 0 not in counts and why is None for pair in _zn_free.values() for ratios, counts, why in pair), f"{_zn_free}")
 
 
+R.section("R12-NZONE-CARD-DOCS: the card's zone fixture keeps the shape the plan sensor declares")
+import types as _zr_types  # noqa: E402
+import typing as _zr_typing  # noqa: E402
+
+import zone_rows as _zr  # noqa: E402
+
+from heatpump_optimizer import payload as _zr_payload  # noqa: E402
+from heatpump_optimizer import sensor as _zr_sensor  # noqa: E402
+
+_ZR_T = [f"2026-01-15T00:{m:02d}:00" for m in (0, 15, 30, 45)]
+
+
+def _zr_shown(sensor=_zr_sensor):
+    """What the plan sensor publishes over four steps for a horizon whose groups have a series, and its row count."""
+    groups = _zr.groups(3)
+    series = _zr.attributes(groups, len(_ZR_T))
+    columns = {key: [1.0] * len(_ZR_T) for key in ("price", "outdoor", "space_power", "dhw_power", "room", "upper", "lower", "pv_surplus", "space_heat_price")}
+    data = {"zones": series["zones"], "space_plan": {"slots": []},
+            "horizon": {"t": _ZR_T, **columns, "price_known": [True] * len(_ZR_T), "space_reason": [None] * len(_ZR_T), "zone_temps": series["zone_forecast"], "schedule_steps": len(_ZR_T)}}
+    coord = Coord(FakeHass(), FakeEntry(data={}))
+    coord.data = data
+    shown = sensor.SpaceHeatingPlanSensor(coord, FakeEntry(data={})).extra_state_attributes
+    return shown, len(shown["forecast"])
+
+
+def _zr_contract(row=None, held=None, series=dict[str, list[float]], **more):
+    """A payload module that declares ``zones`` and the groups' series as the design does, but for what is asked."""
+    view = _zr_typing.TypedDict("ZoneView", {**_zr.ROW, **(row or {})})
+    holder = _zr_typing.TypedDict("ZonesView", {"zones": held or list[view]}, total=False)
+    horizon = _zr_typing.TypedDict("PlanHorizon", {"t": list[str], "zone_temps": series}, total=False)
+    return _zr_types.SimpleNamespace(**{"ZoneView": view, "ZonesView": holder, "PlanHorizon": horizon, **more})
+
+
+_zr_attrs, _zr_rows = _zr_shown()
+R.check("the producer declares nothing of the zones yet, or the shape the card is tested with",
+        not (_zr_faults := _zr.shape_faults(_zr_payload, _zr_attrs, _zr_rows)), f"{_zr_faults}")
+_zr_landed = hasattr(_zr_payload, "ZoneView")
+R.check("the plan sensor shows both attributes from the release that declares them, and neither before",
+        all((name in _zr_attrs) is _zr_landed for name in _zr.ATTRIBUTES), f"landed={_zr_landed}: {sorted(_zr_attrs)}")
+_zr_good = _zr.attributes(_zr.groups(3), 4)
+_zr_planted = {
+    "a renamed field": (_zr_contract({"target": float}), {}),
+    "a field of another type": (_zr_contract({"temperature": str}), {}),
+    "rows by id": (_zr_contract(held=dict[str, dict]), {}),
+    "the rows under another name": (_zr_types.SimpleNamespace(ZonesView=_zr_contract().ZonesView), {}),
+    "a series that is no list": (_zr_contract(series=dict[str, dict[str, float]]), {}),
+    "a series of rows": (_zr_contract(), {"zone_forecast": [{"id": "g0", "values": [1.0] * 4}]}),
+    "a series one step short": (_zr_contract(), {"zone_forecast": {"g0": [1.0] * 3}}),
+}
+_zr_red = {name: _zr.shape_faults(contract, shown, 4) for name, (contract, shown) in _zr_planted.items()}
+R.check("... red case: each planted difference is a fault, and the design's own shape is none (null control)",
+        all(_zr_red.values()) and not _zr.shape_faults(_zr_contract(), _zr_good, 4), f"{_zr_red}")
+R.check("the fixture's rows hold every declared field with a value of its type, and its learner rows LearnerProgress's",
+        all(set(row) == set(_zr.ROW) and all(isinstance(row[key], kind) for key, kind in _zr.ROW.items()) for row in _zr_good["zones"])
+        and all(set(p) <= set(_zr_payload.LearnerProgress.__annotations__) >= {"phase", "waiting_for"} for p in _zr.progress(_zr.groups(4)).values()))
+
 sys.exit(R.close("FEATURE CHECKS (surface)"))

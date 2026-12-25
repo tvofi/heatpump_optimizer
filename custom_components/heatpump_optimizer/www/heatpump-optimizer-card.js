@@ -295,6 +295,24 @@ const STRINGS = {
     "health.learner_eta": "About {d} days until learned.",
     "health.learner_settling": "Settling on its value: {pct} %.",
     "health.learner_settling_any": "Settling on its value.",
+    "health.metric_zone": "One zone of the house: how its own heat loss is learned next to the settings, and whether its heating can be told apart from the other zones'. The figure is how much of the time its rooms call for heat.",
+    "health.zone_calls": "Calls {v} %",
+    "health.zone_first": "Its heat loss is learned as the house's.",
+    "health.zone_modelled": "No thermometer reads here: the temperature is the model's.",
+    "health.zone_another": "another zone",
+    "health.zone_why_separable": "Its heating can be told apart from the other zones'.",
+    "health.zone_why_collinear": "It heats at the same times as this zone: {zone}. The two cannot be told apart.",
+    "health.zone_why_short_history": "Collecting history: too few readings yet.",
+    "health.zone_why_no_history": "No history of its rooms yet.",
+    "health.zone_why_no_rooms": "No room is listed for it, so its heating cannot be followed.",
+    "health.zone_why_no_action": "None of its rooms reports when it calls for heat.",
+    "health.zone_why_never_calling": "Its rooms almost never call for heat, so there is nothing to compare.",
+    "health.zone_why_always_calling": "Its rooms call for heat nearly all the time, so there is nothing to compare.",
+    "health.zone_why_no_response": "Its temperature does not follow its own heating clearly enough yet.",
+    "health.zone_why_no_sensor": "It has no thermometer of its own, so it keeps the settings' share of the heat loss.",
+    "health.zone_why_unread": "Paused: its thermometer does not read.",
+    "health.zone_why_neighbour_unread": "Paused: the thermometer does not read in {zone}, beside it.",
+    "health.zone_why_calling_unknown": "Paused: it is not known when this zone calls for heat: {zone}.",
     "health.model_unobservable": "Not observable without a power or heat meter.",
     "health.cop_measured": "Measured {age} ago.",
     "health.cop_reason_heat_metered": "Measured by the heat meter.",
@@ -569,6 +587,7 @@ const STRINGS = {
     // running open-loop with nothing to correct it. Worth saying, because it
     // can drift from the real downstairs over a few hours.
     "series.lower_floor_modelled": "Lower floor (modelled)",
+    "series.zone_modelled": "{name} (modelled)",
     // One chip stands for the whole series, extra traces included: every
     // chip carries the series' `data-key`, which is the only granularity
     // the visibility model has, so a chip per trace was three controls
@@ -905,6 +924,10 @@ const STRINGS = {
     "setup.box_house": "House",
     "setup.box_lower_floor": "Lower floor (slab)",
     "setup.box_lower_floor_radiators": "Lower floor (radiators)",
+    "setup.zone_measured": "{t} °C, measured",
+    "setup.zone_modelled": "{t} °C, from the model",
+    "setup.zone_held": "Target {target} °C, lowest {min} °C",
+    "setup.zone_unheated": "Nothing heats this zone.",
 
     // setup slot rows / live values
     "setup.unavailable": "unavailable",
@@ -1442,6 +1465,24 @@ const STRINGS = {
     "health.learner_eta": "Ungefär {d} dagar tills den är inlärd.",
     "health.learner_settling": "Stabiliserar sitt värde: {pct} %.",
     "health.learner_settling_any": "Stabiliserar sitt värde.",
+    "health.metric_zone": "En zon i huset: hur dess egen värmeförlust lärs in jämfört med inställningarna, och om dess uppvärmning går att skilja från de andra zonernas. Siffran är hur stor del av tiden dess rum kallar på värme.",
+    "health.zone_calls": "Kallar {v} %",
+    "health.zone_first": "Dess värmeförlust lärs in som husets.",
+    "health.zone_modelled": "Ingen termometer ger värde här: temperaturen är modellens.",
+    "health.zone_another": "en annan zon",
+    "health.zone_why_separable": "Dess uppvärmning går att skilja från de andra zonernas.",
+    "health.zone_why_collinear": "Den värms samtidigt som den här zonen: {zone}. De två går inte att skilja åt.",
+    "health.zone_why_short_history": "Samlar historik: för få mätningar än.",
+    "health.zone_why_no_history": "Ingen historik för dess rum än.",
+    "health.zone_why_no_rooms": "Inget rum är angivet för den, så dess uppvärmning går inte att följa.",
+    "health.zone_why_no_action": "Inget av dess rum rapporterar när det kallar på värme.",
+    "health.zone_why_never_calling": "Dess rum kallar nästan aldrig på värme, så det finns inget att jämföra.",
+    "health.zone_why_always_calling": "Dess rum kallar på värme nästan hela tiden, så det finns inget att jämföra.",
+    "health.zone_why_no_response": "Dess temperatur följer inte dess egen uppvärmning tillräckligt tydligt än.",
+    "health.zone_why_no_sensor": "Den har ingen egen termometer, så den behåller inställningarnas andel av värmeförlusten.",
+    "health.zone_why_unread": "Pausad: dess termometer ger inget värde.",
+    "health.zone_why_neighbour_unread": "Pausad: termometern ger inget värde i {zone}, intill.",
+    "health.zone_why_calling_unknown": "Pausad: det är inte känt när den här zonen kallar på värme: {zone}.",
     "health.model_unobservable": "Går inte att observera utan effektmätare eller värmemängdsmätare.",
     "health.cop_measured": "Mätt för {age} sedan.",
     "health.cop_reason_heat_metered": "Mätt med värmemängdsmätaren.",
@@ -1702,6 +1743,7 @@ const STRINGS = {
     "series.upper_floor": "Övre plan",
     "series.lower_floor": "Nedre plan",
     "series.lower_floor_modelled": "Nedre plan (modellerad)",
+    "series.zone_modelled": "{name} (modellerad)",
     "legend.multi_trace_title":
       "{label} ({unit}) — ritas också: {names}. " +
       "Håll pekaren över diagrammet för att läsa varje kurva.",
@@ -2018,6 +2060,10 @@ const STRINGS = {
     "setup.box_house": "Hus",
     "setup.box_lower_floor": "Nedervåning (platta)",
     "setup.box_lower_floor_radiators": "Nedervåning (radiatorer)",
+    "setup.zone_measured": "{t} °C, uppmätt",
+    "setup.zone_modelled": "{t} °C, från modellen",
+    "setup.zone_held": "Mål {target} °C, lägst {min} °C",
+    "setup.zone_unheated": "Inget värmer den här zonen.",
 
     "setup.unavailable": "otillgänglig",
     "setup.source_weather": "väderprognos",
@@ -2533,6 +2579,24 @@ const STRINGS = {
     "health.learner_eta": "Noch etwa {d} Tage bis zum Abschluss des Lernens.",
     "health.learner_settling": "Pendelt sich auf seinen Wert ein: {pct} %.",
     "health.learner_settling_any": "Pendelt sich auf seinen Wert ein.",
+    "health.metric_zone": "Eine Zone des Hauses: wie ihr eigener Wärmeverlust gegenüber den Einstellungen gelernt wird und ob sich ihre Beheizung von der der anderen Zonen unterscheiden lässt. Die Zahl ist der Anteil der Zeit, in der ihre Räume Wärme anfordern.",
+    "health.zone_calls": "Anforderung {v} %",
+    "health.zone_first": "Ihr Wärmeverlust wird als der des Hauses gelernt.",
+    "health.zone_modelled": "Hier misst kein Thermometer: Die Temperatur stammt aus dem Modell.",
+    "health.zone_another": "einer anderen Zone",
+    "health.zone_why_separable": "Ihre Beheizung lässt sich von der der anderen Zonen unterscheiden.",
+    "health.zone_why_collinear": "Sie heizt zur gleichen Zeit wie diese Zone: {zone}. Die beiden lassen sich nicht unterscheiden.",
+    "health.zone_why_short_history": "Sammelt Verlaufsdaten: noch zu wenige Messwerte.",
+    "health.zone_why_no_history": "Noch kein Verlauf ihrer Räume.",
+    "health.zone_why_no_rooms": "Für sie ist kein Raum angegeben, daher lässt sich ihre Beheizung nicht verfolgen.",
+    "health.zone_why_no_action": "Keiner ihrer Räume meldet, wann er Wärme anfordert.",
+    "health.zone_why_never_calling": "Ihre Räume fordern fast nie Wärme an, daher gibt es nichts zu vergleichen.",
+    "health.zone_why_always_calling": "Ihre Räume fordern fast ständig Wärme an, daher gibt es nichts zu vergleichen.",
+    "health.zone_why_no_response": "Ihre Temperatur folgt der eigenen Beheizung noch nicht deutlich genug.",
+    "health.zone_why_no_sensor": "Sie hat kein eigenes Thermometer und behält daher den Anteil am Wärmeverlust aus den Einstellungen.",
+    "health.zone_why_unread": "Pausiert: Ihr Thermometer liefert keinen Wert.",
+    "health.zone_why_neighbour_unread": "Pausiert: Das Thermometer liefert keinen Wert, nebenan in {zone}.",
+    "health.zone_why_calling_unknown": "Pausiert: Es ist nicht bekannt, wann diese Zone Wärme anfordert: {zone}.",
     "health.model_unobservable": "Ohne Leistungsmesser oder Wärmemengenzähler nicht beobachtbar.",
     "health.cop_measured": "Gemessen vor {age}.",
     "health.cop_reason_heat_metered": "Vom Wärmemengenzähler gemessen.",
@@ -2781,6 +2845,7 @@ const STRINGS = {
     "series.upper_floor": "Obergeschoss",
     "series.lower_floor": "Untergeschoss",
     "series.lower_floor_modelled": "Untergeschoss (modelliert)",
+    "series.zone_modelled": "{name} (modelliert)",
     "legend.multi_trace_title": "{label} ({unit}) – ebenfalls dargestellt: {names}. Fahre über das Diagramm, um jede Kurve abzulesen.",
     "series.dhw_band": "Warmwasser, erwarteter Fehler",
     "series.dhw_band_note": "Gestrichelt: der erwartete Fehler des Modells, der weiter in der Zukunft größer wird. Fehlt, bis genug Verlauf vorliegt.",
@@ -3004,6 +3069,10 @@ const STRINGS = {
     "setup.box_house": "Haus",
     "setup.box_lower_floor": "Untergeschoss (Estrich)",
     "setup.box_lower_floor_radiators": "Untergeschoss (Heizkörper)",
+    "setup.zone_measured": "{t} °C, gemessen",
+    "setup.zone_modelled": "{t} °C, aus dem Modell",
+    "setup.zone_held": "Ziel {target} °C, mindestens {min} °C",
+    "setup.zone_unheated": "Diese Zone wird nicht beheizt.",
     "setup.unavailable": "nicht verfügbar",
     "setup.source_weather": "Wettervorhersage",
     "setup.not_configured": "nicht konfiguriert",
@@ -3447,6 +3516,24 @@ const STRINGS = {
     "health.learner_eta": "Noin {d} päivää, kunnes se on oppinut.",
     "health.learner_settling": "Arvo asettuu: {pct} %.",
     "health.learner_settling_any": "Arvo asettuu.",
+    "health.metric_zone": "Yksi talon vyöhyke: miten sen oma lämpöhäviö opitaan asetuksiin verrattuna ja erottuuko sen lämmitys muista vyöhykkeistä. Luku kertoo, kuinka suuren osan ajasta sen huoneet pyytävät lämpöä.",
+    "health.zone_calls": "Pyyntö {v} %",
+    "health.zone_first": "Sen lämpöhäviö opitaan talon lämpöhäviönä.",
+    "health.zone_modelled": "Mikään lämpömittari ei mittaa täällä: lämpötila on mallin.",
+    "health.zone_another": "toinen vyöhyke",
+    "health.zone_why_separable": "Sen lämmitys erottuu muista vyöhykkeistä.",
+    "health.zone_why_collinear": "Se lämpiää samaan aikaan kuin tämä vyöhyke: {zone}. Niitä ei voi erottaa toisistaan.",
+    "health.zone_why_short_history": "Kerää historiaa: näytteitä on vielä liian vähän.",
+    "health.zone_why_no_history": "Sen huoneista ei ole vielä historiaa.",
+    "health.zone_why_no_rooms": "Sille ei ole merkitty huonetta, joten sen lämmitystä ei voi seurata.",
+    "health.zone_why_no_action": "Mikään sen huoneista ei kerro, milloin se pyytää lämpöä.",
+    "health.zone_why_never_calling": "Sen huoneet eivät juuri koskaan pyydä lämpöä, joten vertailtavaa ei ole.",
+    "health.zone_why_always_calling": "Sen huoneet pyytävät lämpöä lähes koko ajan, joten vertailtavaa ei ole.",
+    "health.zone_why_no_response": "Sen lämpötila ei vielä seuraa sen omaa lämmitystä riittävän selvästi.",
+    "health.zone_why_no_sensor": "Sillä ei ole omaa lämpömittaria, joten se pitää asetusten mukaisen osuuden lämpöhäviöstä.",
+    "health.zone_why_unread": "Tauolla: sen lämpömittari ei anna lukemaa.",
+    "health.zone_why_neighbour_unread": "Tauolla: viereisen vyöhykkeen lämpömittari ei anna lukemaa ({zone}).",
+    "health.zone_why_calling_unknown": "Tauolla: ei tiedetä, milloin tämä vyöhyke pyytää lämpöä: {zone}.",
     "health.model_unobservable": "Ei havaittavissa ilman teho- tai lämpömittaria.",
     "health.cop_measured": "Mitattu {age} sitten.",
     "health.cop_reason_heat_metered": "Mitattu lämpömittarilla.",
@@ -3693,6 +3780,7 @@ const STRINGS = {
     "series.upper_floor": "Yläkerta",
     "series.lower_floor": "Alakerta",
     "series.lower_floor_modelled": "Alakerta (mallinnettu)",
+    "series.zone_modelled": "{name} (mallinnettu)",
     "legend.multi_trace_title": "{label} ({unit}) — piirretty myös: {names}. Vie osoitin kaavion päälle nähdäksesi jokaisen käyrän.",
     "series.dhw_band": "Käyttövesi, odotettu virhe",
     "series.dhw_band_note": "Katkoviiva: mallin odotettu virhe, joka kasvaa kauemmas ennusteessa. Puuttuu, kunnes historiaa on riittävästi.",
@@ -3916,6 +4004,10 @@ const STRINGS = {
     "setup.box_house": "Talo",
     "setup.box_lower_floor": "Alakerta (laatta)",
     "setup.box_lower_floor_radiators": "Alakerta (patterit)",
+    "setup.zone_measured": "{t} °C, mitattu",
+    "setup.zone_modelled": "{t} °C, mallista",
+    "setup.zone_held": "Tavoite {target} °C, vähintään {min} °C",
+    "setup.zone_unheated": "Mikään ei lämmitä tätä vyöhykettä.",
     "setup.unavailable": "ei saatavilla",
     "setup.source_weather": "sääennuste",
     "setup.not_configured": "ei määritetty",
@@ -4352,6 +4444,24 @@ const STRINGS = {
     "health.learner_eta": "Omtrent {d} dager til den er ferdig lært.",
     "health.learner_settling": "Stabiliserer verdien: {pct} %.",
     "health.learner_settling_any": "Stabiliserer verdien.",
+    "health.metric_zone": "Én sone i huset: hvordan dens eget varmetap læres sammenlignet med innstillingene, og om oppvarmingen kan skilles fra de andre sonenes. Tallet er hvor stor del av tiden rommene ber om varme.",
+    "health.zone_calls": "Ber {v} %",
+    "health.zone_first": "Varmetapet læres som husets.",
+    "health.zone_modelled": "Ingen termometer måler her: temperaturen er modellens.",
+    "health.zone_another": "en annen sone",
+    "health.zone_why_separable": "Oppvarmingen kan skilles fra de andre sonenes.",
+    "health.zone_why_collinear": "Den varmes samtidig som denne sonen: {zone}. De to kan ikke skilles fra hverandre.",
+    "health.zone_why_short_history": "Samler historikk: for få målinger ennå.",
+    "health.zone_why_no_history": "Ingen historikk for rommene ennå.",
+    "health.zone_why_no_rooms": "Ingen rom er oppgitt for den, så oppvarmingen kan ikke følges.",
+    "health.zone_why_no_action": "Ingen av rommene melder når de ber om varme.",
+    "health.zone_why_never_calling": "Rommene ber nesten aldri om varme, så det er ingenting å sammenligne.",
+    "health.zone_why_always_calling": "Rommene ber om varme nesten hele tiden, så det er ingenting å sammenligne.",
+    "health.zone_why_no_response": "Temperaturen følger ikke egen oppvarming tydelig nok ennå.",
+    "health.zone_why_no_sensor": "Den har ikke eget termometer og beholder derfor innstillingenes andel av varmetapet.",
+    "health.zone_why_unread": "Satt på pause: termometeret gir ingen verdi.",
+    "health.zone_why_neighbour_unread": "Satt på pause: termometeret gir ingen verdi i {zone}, ved siden av.",
+    "health.zone_why_calling_unknown": "Satt på pause: det er ikke kjent når denne sonen ber om varme: {zone}.",
     "health.model_unobservable": "Kan ikke observeres uten effektmåler eller varmemengdemåler.",
     "health.cop_measured": "Målt for {age} siden.",
     "health.cop_reason_heat_metered": "Målt med varmemengdemåleren.",
@@ -4598,6 +4708,7 @@ const STRINGS = {
     "series.upper_floor": "Øvre etasje",
     "series.lower_floor": "Nedre etasje",
     "series.lower_floor_modelled": "Nedre etasje (modellert)",
+    "series.zone_modelled": "{name} (modellert)",
     "legend.multi_trace_title": "{label} ({unit}) — tegnes også: {names}. Hold pekeren over diagrammet for å lese hver kurve.",
     "series.dhw_band": "Varmtvann, forventet feil",
     "series.dhw_band_note": "Stiplet: modellens forventede feil, som øker lenger frem i tid. Vises først når det finnes nok historikk.",
@@ -4821,6 +4932,10 @@ const STRINGS = {
     "setup.box_house": "Hus",
     "setup.box_lower_floor": "Nedre etasje (plate)",
     "setup.box_lower_floor_radiators": "Nedre etasje (radiatorer)",
+    "setup.zone_measured": "{t} °C, målt",
+    "setup.zone_modelled": "{t} °C, fra modellen",
+    "setup.zone_held": "Mål {target} °C, minst {min} °C",
+    "setup.zone_unheated": "Ingenting varmer opp denne sonen.",
     "setup.unavailable": "utilgjengelig",
     "setup.source_weather": "værvarsel",
     "setup.not_configured": "ikke konfigurert",
@@ -5257,6 +5372,24 @@ const STRINGS = {
     "health.learner_eta": "Omkring {d} dage, til den er lært.",
     "health.learner_settling": "Lander på sin værdi: {pct} %.",
     "health.learner_settling_any": "Lander på sin værdi.",
+    "health.metric_zone": "Én zone i huset: hvordan dens eget varmetab læres sammenlignet med indstillingerne, og om dens opvarmning kan skelnes fra de andre zoners. Tallet er, hvor stor en del af tiden dens rum kalder på varme.",
+    "health.zone_calls": "Kalder {v} %",
+    "health.zone_first": "Dens varmetab læres som husets.",
+    "health.zone_modelled": "Intet termometer måler her: temperaturen er modellens.",
+    "health.zone_another": "en anden zone",
+    "health.zone_why_separable": "Dens opvarmning kan skelnes fra de andre zoners.",
+    "health.zone_why_collinear": "Den opvarmes samtidig med denne zone: {zone}. De to kan ikke skelnes fra hinanden.",
+    "health.zone_why_short_history": "Samler historik: endnu for få målinger.",
+    "health.zone_why_no_history": "Endnu ingen historik for dens rum.",
+    "health.zone_why_no_rooms": "Der er ikke angivet noget rum for den, så dens opvarmning kan ikke følges.",
+    "health.zone_why_no_action": "Ingen af dens rum melder, hvornår de kalder på varme.",
+    "health.zone_why_never_calling": "Dens rum kalder næsten aldrig på varme, så der er intet at sammenligne.",
+    "health.zone_why_always_calling": "Dens rum kalder på varme næsten hele tiden, så der er intet at sammenligne.",
+    "health.zone_why_no_response": "Dens temperatur følger endnu ikke dens egen opvarmning tydeligt nok.",
+    "health.zone_why_no_sensor": "Den har intet eget termometer og beholder derfor indstillingernes andel af varmetabet.",
+    "health.zone_why_unread": "Sat på pause: dens termometer giver ingen værdi.",
+    "health.zone_why_neighbour_unread": "Sat på pause: termometeret giver ingen værdi i {zone}, ved siden af.",
+    "health.zone_why_calling_unknown": "Sat på pause: det vides ikke, hvornår denne zone kalder på varme: {zone}.",
     "health.model_unobservable": "Kan ikke observeres uden effektmåler eller varmemåler.",
     "health.cop_measured": "Målt for {age} siden.",
     "health.cop_reason_heat_metered": "Målt med varmemåleren.",
@@ -5503,6 +5636,7 @@ const STRINGS = {
     "series.upper_floor": "Øverste etage",
     "series.lower_floor": "Underetage",
     "series.lower_floor_modelled": "Underetage (modelleret)",
+    "series.zone_modelled": "{name} (modelleret)",
     "legend.multi_trace_title": "{label} ({unit}) — også tegnet: {names}. Hold musen over diagrammet for at aflæse hver kurve.",
     "series.dhw_band": "Varmt brugsvand, forventet fejl",
     "series.dhw_band_note": "Stiplet: modellens forventede fejl, som vokser, jo længere frem det går. Udeblir, indtil der er nok historik.",
@@ -5726,6 +5860,10 @@ const STRINGS = {
     "setup.box_house": "Hus",
     "setup.box_lower_floor": "Underetage (gulv)",
     "setup.box_lower_floor_radiators": "Underetage (radiatorer)",
+    "setup.zone_measured": "{t} °C, målt",
+    "setup.zone_modelled": "{t} °C, fra modellen",
+    "setup.zone_held": "Mål {target} °C, mindst {min} °C",
+    "setup.zone_unheated": "Intet opvarmer denne zone.",
     "setup.unavailable": "utilgængelig",
     "setup.source_weather": "vejrprognose",
     "setup.not_configured": "ikke konfigureret",
@@ -5977,7 +6115,42 @@ function stateNumber(st) {
 const planState = (plan, kind) => plan.stateOf(plan.resolveEntity(kind));
 
 /** The system layout the integration publishes, or null before it does. */
-const setupTopology = (plan) => plan.attrRaw("setup_topology", null);
+const setupTopology = (plan) => withZoneGroups(plan.attrRaw("setup_topology", null), plan.attrRaw("zones", null));
+
+const ZONE_PLACE = "zone_";
+/** The layout with its zone groups joined to their published rows, or the
+ * layout itself where the house has none. The layout says which groups there
+ * are and in what order (`zone_emitters`); a row, matched by id and never by
+ * place in the list, adds the name, the reading and what the zone is held to.
+ * `groups`: `{place, id, label, row}`, `row` empty until one is published. The
+ * plant's zone parts, which come in the order they are piped, carry their own. */
+function withZoneGroups(topo, rows) {
+  const places = Object.keys((topo && topo.zone_emitters) || {}).filter((p) => p.startsWith(ZONE_PLACE));
+  if (!places.length) return topo;
+  const groups = places.map((place) => {
+    const id = place.slice(ZONE_PLACE.length);
+    const row = (Array.isArray(rows) ? rows : []).find((r) => r && r.group_id === id) || {};
+    return { place, id, label: String(row.label || "").trim() || id, row };
+  });
+  const plant = topo.plant && { ...topo.plant, parts: topo.plant.parts.map((part) => {
+    const group = groups.find((g) => g.place === part.id);
+    return group ? { ...part, group } : part;
+  }) };
+  return { ...topo, groups, plant };
+}
+
+/** The space plan's rows with each zone group's planned temperature added
+ * under its place, and the traces that names, or null without groups. A series
+ * that is not one value per row has no known times and is not drawn. */
+function zoneTraces(plan, rows) {
+  const series = plan.attrRaw("zone_forecast", null) || {};
+  const traces = ((setupTopology(plan) || {}).groups || [])
+    .filter((g) => Array.isArray(series[g.id]) && series[g.id].length === rows.length)
+    .map((g) => ({ field: g.place, values: series[g.id],
+      name: g.row.measured === false ? L("series.zone_modelled", { name: g.label }) : g.label }));
+  return traces.length ? { traces, rows: rows.map((row, i) => ({ ...row,
+    ...Object.fromEntries(traces.map((t) => [t.field, t.values[i]])) })) } : null;
+}
 
 /** The line a failed service call shows, in the viewer's language
  * (D4-s3-01). Home Assistant formats a raised integration exception's
@@ -6212,6 +6385,8 @@ const SERIES_DEFS = [
       upper: "series.upper_floor",
       lower: "series.lower_floor",
     },
+    // A house of zone groups draws one more trace per group (`zoneTraces`).
+    zoned: true,
     style: "smooth",
   },
   {
@@ -7108,7 +7283,20 @@ function placeLabel(id, topo) {
   if (id === "buffer_tank" && topo && topo.buffer && topo.buffer.is_store === false) {
     return L("setup.box_system_water");
   }
-  return PLACE_LABELS[id] ? L(PLACE_LABELS[id]) : id;
+  const group = ((topo && topo.groups) || []).find((g) => g.place === id);
+  return group ? group.label : PLACE_LABELS[id] ? L(PLACE_LABELS[id]) : id;
+}
+
+/** What a zone group's box says under its name: its temperature and whether a
+ * thermometer gave it, what the plan holds it to, and that nothing heats it.
+ * A row without a figure says nothing of it. */
+function zoneFacts(row) {
+  const t = readNumber(row.temperature), target = readNumber(row.target_c), min = readNumber(row.min_c);
+  return [
+    t === null ? "" : L(row.measured ? "setup.zone_measured" : "setup.zone_modelled", { t: t.toFixed(1) }),
+    target === null || min === null ? "" : L("setup.zone_held", { target: target.toFixed(1), min: min.toFixed(1) }),
+    row.heated === false ? L("setup.zone_unheated") : "",
+  ].filter(Boolean);
 }
 
 /** "mixing_valve>lower_zone" as something a person can read. */
@@ -8163,9 +8351,13 @@ function setupSvgHtml(topo, ctx) {
   if (topo.dhw) box(1, L("setup.box_dhw_tank"), ["dhw_tank"],
     combi ? [L("setup.dhw_combi_caption")] : [],
     topo.wood && topo.wood.present ? coilWords[coilState].map((k) => L(k)) : []);
-  box(2, L(topo.two_zone ? "setup.box_upper_floor" : "setup.box_house"),
-    ["upper_zone"]);
-  if (topo.two_zone) {
+  // A house of zone groups: the house's own inputs stay in the house's box,
+  // which no pipe reaches, and every group is a box of its own.
+  box(2, L(topo.two_zone && !topo.groups ? "setup.box_upper_floor" : "setup.box_house"),
+    topo.groups ? ["upper_zone", "lower_zone", "floor_loop"] : ["upper_zone"]);
+  if (topo.groups) {
+    for (const g of topo.groups) box(2, g.label, [g.place], zoneFacts(g.row));
+  } else if (topo.two_zone) {
     const lowerEmitter = (topo.zone_emitters || {}).lower_zone;
     box(2, L(lowerEmitter === "radiators"
       ? "setup.box_lower_floor_radiators" : "setup.box_lower_floor"),
@@ -8483,6 +8675,9 @@ function setupSvgHtml(topo, ctx) {
     list.push(res);
     pipesByBox.set(owner, list);
   };
+  // Nothing heats a zone without an emitter, so no pipe is drawn to it. The
+  // editor still draws it: it is part of the layout an edit is matched against.
+  const unheated = new Set(editing ? [] : (topo.groups || []).filter((g) => g.row.heated === false).map((g) => g.place));
   if (drawnEdges) {
     const rejected = new Set(
       editing && Array.isArray(ctx.edit.invalid)
@@ -8491,6 +8686,7 @@ function setupSvgHtml(topo, ctx) {
     );
     const matched = editing && ctx.edit.match ? " layout-match" : "";
     for (const e of drawnEdges) {
+      if (unheated.has(e[1])) continue;
       const edge = edgeKey(e);
       pipe(byPlace.get(e[0]), byPlace.get(e[1]), edge,
         rejected.has(edge) ? " invalid" : matched);
@@ -8749,10 +8945,10 @@ function setupSvgHtml(topo, ctx) {
     // a picture of what the title already says, so it is hidden from the
     // accessibility tree. The wood tank's is the coil's spring while a coil
     // is configured in it, dimmed while that coil is not modelled.
-    const type = b.place === "wood_tank" && coilState !== "none"
+    const type = unheated.has(b.place) ? "" : b.place === "wood_tank" && coilState !== "none"
       ? "coil"
       : SETUP_EMITTER_TYPE[(topo.zone_emitters || {})[b.place]] ||
-        SETUP_PLACE_TYPE[b.place];
+        (topo.groups && b.place === "upper_zone" ? "" : SETUP_PLACE_TYPE[b.place]);
     const badge = type
       ? `<g class="type-badge${type === "coil" && coilState === "off" ? " off" : ""}" data-type="${type}" aria-hidden="true"><circle class="badge-disc" cx="${b.x + colW - 2}" cy="${b.y + 2}" r="${SETUP_BADGE_R}" /><g transform="translate(${b.x + colW - 2} ${b.y + 2}) scale(0.92)">${SETUP_BADGE_GLYPH[type]}</g></g>`
       : "";
@@ -10375,7 +10571,7 @@ function defaultWindow(spFc, dhwFc, hours, now) {
  * there is data behind it); `zoomed` rides along for the view controls.
  * The actioned series carries no points: it is the mode band renderChart
  * draws from `actionRuns`, and the recorded power rides the slot series. */
-function buildSeries({ spFc, dhwFc, solarFc, windowStart, windowEnd, hidden, zoomed }) {
+function buildSeries({ spFc, dhwFc, solarFc, windowStart, windowEnd, hidden, zoomed, zones }) {
   const parse = parseStamp;
 
   const pick = (sensor) =>
@@ -10398,7 +10594,8 @@ function buildSeries({ spFc, dhwFc, solarFc, windowStart, windowEnd, hidden, zoo
     const fc = def.sensor === "either" ? either(def.field) : pick(def.sensor);
     const lines = [];
     let primaryPts = null;
-    const fields = [def.field].concat(def.extra || []);
+    const named = def.zoned && zones ? zones.traces : [];
+    const fields = [def.field].concat(def.extra || [], named.map((z) => z.field));
     for (const field of fields) {
       // Every in-window sample, with a missing value kept as a HOLE
       // rather than dropped. v5.2.0: the hot-water band is null wherever
@@ -10485,6 +10682,8 @@ function buildSeries({ spFc, dhwFc, solarFc, windowStart, windowEnd, hidden, zoo
             // dictionary key so the tooltip and the legend cannot disagree
             // about what a trace is called.
             labelKey,
+            // A zone group's own name, which no dictionary has.
+            name: (named.find((z) => z.field === field) || {}).name,
           });
         }
         seg = [];
@@ -10622,7 +10821,7 @@ function lineLabel(def, line, isLowerModelled) {
   if (line.field === "lower" && isLowerModelled()) {
     return L("series.lower_floor_modelled");
   }
-  return L(line.labelKey || def.labelKey);
+  return line.name || L(line.labelKey || def.labelKey);
 }
 
 /** The one tooltip row for a series' expected-error band, if it has one
@@ -15160,7 +15359,7 @@ function healthLearningHtml(plan) {
  * words (`health.metric_<id>`, which also says what no data means), then the
  * row's current reason -- its learner phase, its evidence or its COP reason. */
 function healthModelTitle(id, reason) {
-  return [L(`health.metric_${id}`), reason].filter(Boolean).join("\n");
+  return [L(`health.metric_${id.startsWith(ZONE_PLACE) ? "zone" : id}`), reason].filter(Boolean).join("\n");
 }
 
 /** One learner row: what it is, its evidence in words, its value and a bar. */
@@ -15271,6 +15470,33 @@ function copReading(c) {
     reason: words(c.cop_refusal) || scoreReasonText("cop_watch_learning") };
 }
 
+/** Why a zone group's heating can or cannot be told apart, in words, or "" for
+ * no code or one this card does not know. `other` names the zone it is about. */
+function zoneWhy(code, other) {
+  const key = `health.zone_why_${code}`;
+  return STRINGS.en[key] === undefined ? "" : L(key, { zone: other || L("health.zone_another") });
+}
+
+/** One zone group's learner row: what its own heat loss is learned from (the
+ * first group's is the house's), whether its heating can be told apart, and
+ * that its temperature is the model's where no thermometer reads. A ratio that
+ * is held back names why (`waiting_for`, "code:group"), which then stands for
+ * the verdict it came from. "" while nothing is published about the group. */
+function healthZoneRow(group, learning, held, groups) {
+  const { row, place, label } = group;
+  const [code, about] = String(held && held.phase === "frozen" ? held.waiting_for : "").split(":");
+  const named = (id) => (groups.find((g) => g.id === id && id !== group.id) || {}).label;
+  const why = zoneWhy(code, named(about));
+  const share = readNumber(row.call_share);
+  const detail = [
+    why || (learning && learning.text),
+    row.heated === false ? L("setup.zone_unheated") : why ? "" : zoneWhy(row.verdict),
+    row.measured === false && code !== "no_sensor" && code !== "unread" ? L("health.zone_modelled") : "",
+  ].filter(Boolean).join(" ");
+  return detail ? healthModelRow(place, label, detail,
+    share === null ? "" : L("health.zone_calls", { v: Math.round(share * 100) }), learning ? learning.share : 0) : "";
+}
+
 /** "What the model has learned" (R9-UX-7): the model status sensor's rows. */
 function healthModelHtml(plan) {
   const a = healthModelAttrs(plan);
@@ -15308,6 +15534,11 @@ function healthModelHtml(plan) {
       lf.learned ? `${L("health.model_from", { n: lf.samples })} ${healthVersusSettings(L("health.model_lower_floor"), num(lf.ratio) * (Number.isFinite(num(hl.scale)) ? num(hl.scale) : 1))}`
         : lower.text,
       L("health.model_share", { v: Math.round(num(lf.ratio) * 100) }), lf.learned ? 1 : lower.share));
+  }
+  const groups = (setupTopology(plan) || {}).groups || [];
+  for (const g of groups) {
+    const own = g === groups[0] ? { text: L("health.zone_first"), share: house ? house.share : hl.learned ? 1 : 0 } : learnerPhase(lp[g.place]);
+    rows.push(healthZoneRow(g, own, lp[g.place], groups));
   }
   const tk = a.tank_cooling;
   if (tk && Number.isFinite(num(tk.rate_c_per_h))) {
@@ -19437,9 +19668,10 @@ function processFlows(plant, net, read, opts = {}) {
   else if (run.house === false) known(feed, 0, "calculated");
   const zones = plant.parts.filter((p) => p.kind === "zone");
   if (zones.length > 1) {
-    const inUpper = first((s) => s.to === `${zones[0].id}.in`);
     const total = (knowns.find((k) => feed && k.seg === feed.id) || {}).value ?? null;
-    if (total !== null) known(inUpper, total * est.radiator_power_fraction, "assumed");
+    if (total !== null) {
+      for (const [seg, share] of processZoneShares(zones, segs, feed, est)) known(seg, total * share, "assumed");
+    }
   }
   for (const part of plant.parts) {
     const row = processPlace(part, plant);
@@ -19566,6 +19798,20 @@ function processValveShare(plant, net, read, sol) {
   const f = share(read.temp("buffer_tank_temp_entity"));
   if (f === null || !into("a")) return [];
   return [{ seg: into("a").id, value: v * f, label: "calculated" }];
+}
+
+/** The share of the pump's flow each zone's inlet is taken to carry, as
+ * `[segment, share]`. The radiators' share splits two floors. How it parts over
+ * zone groups is not published: the groups the pump reaches share it evenly,
+ * and one that nothing heats takes none. */
+function processZoneShares(zones, segs, feed, est) {
+  const inlet = (zone) => segs.find((s) => s.to === `${zone.id}.in`);
+  if (!zones[0].group) return [[inlet(zones[0]), est.radiator_power_fraction]];
+  const reached = new Set([feed.to]);
+  for (const at of reached) for (const s of segs) if (s.from === at) reached.add(s.to);
+  const heated = (zone) => zone.group.row.heated !== false;
+  const fed = zones.filter((zone) => heated(zone) && reached.has(`${zone.id}.in`));
+  return [...zones.filter((zone) => !heated(zone)).map((zone) => [inlet(zone), 0]), ...fed.map((zone) => [inlet(zone), 1 / fed.length])];
 }
 
 /** Gaussian-elimination flow solver guaranteeing exact conservation at every node. */
@@ -20423,7 +20669,7 @@ function processSvgHtml(plant, net, geom, flows, read, opts = {}) {
     const top = keys[0] ? read.temp(keys[0]) : null;
     const bottom = keys[1] ? read.temp(keys[1]) : null;
     const zoneIdx = p.kind === "zone" ? plant.parts.filter((z) => z.kind === "zone").indexOf(p) : -1;
-    const indoor = zoneIdx >= 0 ? read.temp(zoneIdx ? "lower_floor_temp_entity" : "indoor_temp_entity") : null;
+    const indoor = p.group ? (p.group.row.measured ? readNumber(p.group.row.temperature) : null) : zoneIdx >= 0 ? read.temp(zoneIdx ? "lower_floor_temp_entity" : "indoor_temp_entity") : null;
     const st = {
       top: p.kind === "zone" ? indoor : top, bottom, ramp, tMax,
       cooling: flows.run.cooling, ways: processValveWays(p, net, flows), paint,
@@ -20540,6 +20786,7 @@ function processPumpRunning(part, flows, net) {
 
 /** Human label for a part. */
 function processTitle(part, zoneIdx, plant) {
+  if (part.group) return part.group.label;
   if (part.kind === "zone") {
     const two = plant.parts.filter((p) => p.kind === "zone").length > 1;
     return L(two ? (zoneIdx ? "process.zone_lower" : "process.zone_upper") : "process.zone_one");
@@ -20610,7 +20857,7 @@ function processTilesHtml(plant, flows, read, opts = {}) {
     temp("dhw_temp_entity", L("process.tile_hot_water"), Number.isFinite(set) ? L("process.set_n", { n: fmtTemp(set) }) : "");
   }
   const zones = plant.parts.filter((z) => z.kind === "zone");
-  temp("indoor_temp_entity", L("process.tile_indoor"), zones.length > 1 ? L("process.zone_upper") : "");
+  temp("indoor_temp_entity", L("process.tile_indoor"), zones.length > 1 && !zones[0].group ? L("process.zone_upper") : "");
   return `<div class="tiles pv-kpi">${tiles.map((t) => `<div class="tile"><span class="tile-k">${esc(t.label)}</span>`
     + `<span class="tile-v"><span class="tile-n">${esc(t.value)}</span>`
     + `${[t.unit, t.caption].filter(Boolean).map((u) => `<span class="tile-u">${esc(u)}</span>`).join("")}</span></div>`).join("")}</div>`;
@@ -23530,7 +23777,9 @@ class HeatpumpOptimizerCard extends PlanCard {
   _buildSeries() {
     const cfg = this._config;
     const plan = this.plan;
-    const spFc = plan.forecast(plan.resolveEntity("space")) || [];
+    const planned = plan.forecast(plan.resolveEntity("space")) || [];
+    const zones = zoneTraces(plan, planned);
+    const spFc = zones ? zones.rows : planned;
     const rawDhw = plan.forecast(plan.resolveEntity("dhw")) || [];
     // The irradiance sensor publishes its own horizon. Its timestamps are
     // already interval *starts* — `_solar_forecast_view` converts Open-Meteo's
@@ -23600,6 +23849,7 @@ class HeatpumpOptimizerCard extends PlanCard {
       windowEnd: view.end,
       hidden: this.legend.hidden,
       zoomed: this.view.zoomed,
+      zones,
     });
     // Panned into the recorded past, the axes also span the live window's
     // plan (renderChart): one scale across the pan, so the past reads on
@@ -23608,7 +23858,7 @@ class HeatpumpOptimizerCard extends PlanCard {
       built.scaleWith = buildSeries({
         spFc: cut(spFc), dhwFc: cut(dhwFc), solarFc: cut(solarFc),
         windowStart: dw.start, windowEnd: dw.end,
-        hidden: this.legend.hidden, zoomed: this.view.zoomed,
+        hidden: this.legend.hidden, zoomed: this.view.zoomed, zones,
       }).series;
     }
     if (displayWindows(windowsSpec).length) {
