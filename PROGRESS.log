@@ -22,3 +22,4 @@
 1798201743 INBOX acked through 1
 1798201821 INBOX acked through 2
 1798201829 CKPT STOP acknowledged; code 3c0fa55666cd8d087458a947e388cb49fca6c7be; body refused only for the conflict with main, kept at handoff-wip/r12-fix-nzone-config-flow-r3-body snapshot 788f4b16353e
+1798201832 DONE finished 3c0fa55666cd8d087458a947e388cb49fca6c7be
