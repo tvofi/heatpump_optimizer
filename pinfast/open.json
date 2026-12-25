@@ -114,7 +114,8 @@
     "tests/plan_view.py",
     "tests/block_duty.py",
     "tests/features_inputs.py",
-    "tests/features_actuation.py"
+    "tests/features_actuation.py",
+    "tests/features_dhw.py"
    ],
    "cannot_judge": [
     "tests/entities.py"
@@ -137,7 +138,6 @@
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
     "tests/features_plan.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",

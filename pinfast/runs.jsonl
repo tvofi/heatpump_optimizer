@@ -124,3 +124,4 @@
 {"site": "custom_components/heatpump_optimizer/dhw_charges.py:445 CLAMP_DROP", "driver": "tests/features_model.py", "seconds": 165.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND", "driver": "tests/features_actuation.py", "seconds": 327.6, "verdict": "timeout", "detail": "tests/features_actuation.py: timed out after 328s", "rc": 124, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/dhw_charges.py:445 RETURN_DEL", "driver": "tests/features_model.py", "seconds": 150.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND", "driver": "tests/features_dhw.py", "seconds": 300.0, "verdict": "timeout", "detail": "tests/features_dhw.py: timed out after 300s", "rc": 124, "failed": 0, "ended_early": false}
