@@ -9,3 +9,4 @@
 1798176599 CKPT heartbeat: suites running snapshot 5747956d84e9
 1798176916 CKPT ran tests/features_plan.py rc=0 snapshot 8030b39bf4c1
 1798176998 CKPT ran tests/features_actuation.py rc=0 snapshot 679b2f95e2f7
+1798177010 CKPT ran tests/features_dhw.py rc=0 snapshot aff63cf9d99e
