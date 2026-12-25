@@ -9,3 +9,4 @@
 1798179581 INBOX acked through 1
 1798179590 HALT ended the run 14456
 1798179594 DONE STOPPED: What you have left is covered elsewhere. Publish what you have, then claim the next job from the queue.
+1798179596 DONE STOP received: pinfast shard 2/5 stopped, RESULT published INCOMPLETE (61/72 killed, 11 open); no further claim after STOP
