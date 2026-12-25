@@ -7,6 +7,7 @@ cycle is credited, the minutes of hot-water and space duty, the tank peak, the l
 digest of the planned actions at each solve; ``on`` marks a combi store (C) or a wood coil (W), ``s`` is wall seconds.
 The slab rows run 32 h on a combi store the slab draws from unvalved (``on`` S), solved every 8 h and re-cut from
 that plan each quarter hour: the minute of the credit, the tries (boosts opened) and the pump's heat into the store while a cycle was held.
+A row with a draw loses that many kelvin from the store at that minute.
 Second metric (--restart): per stored state of the tank reading, the level the first plan uses, the level published and
 the hot water planned over 3 h and 24 h.
 Third metric (--null-plan): per state of tank, outdoor and days since the cycle, a hash of the whole first plan, with
@@ -111,11 +112,14 @@ def run(row, H):
 #: A store plant: the pump charges the combi store and the slab draws UA_slab x (store - slab) from it all the time.
 PIPED={"dhw_combi_tank_enabled":True,"buffer_tank_volume":300.0,"mixing_valve_mode":"manual","two_zone_mode":"on","topology_layout":"valve_upper_direct_slab",**FREE}
 SLAB_HOURS,HP_KW,SLAB_KWH_PER_K,SLAB_ROOM_KW_PER_K=32,6.0,3.0,0.6
-SLAB_ROWS=[ # name, extra config, UA_slab kW/K
+SLAB_ROWS=[ # name, extra config, UA_slab kW/K[, one draw: (minute, kelvin)]
  ("slab on combi store, coil, limit 50",{"dhw_setpoint":50.0},0.3),
  ("slab on combi store, coil, limit 52",{"dhw_setpoint":52.0},0.3),
  ("slab on tank-in-tank, limit 55",{"dhw_combi_tank_type":"tank_in_tank","dhw_setpoint":55.0},0.3),
  ("NULL slab on combi store, small draw",{"dhw_setpoint":52.0},0.03),
+ ("slab UA 0.15, limit 52, 5 K draw at 60",{"dhw_setpoint":52.0},0.15,(60,5.0)),
+ ("slab UA 0.15, limit 52, 9 K draw at 60",{"dhw_setpoint":52.0},0.15,(60,9.0)),
+ ("slab cannot reach, limit 52, 9 K draw at 60",{"dhw_setpoint":52.0},0.3,(60,9.0)),
 ]
 def run_slab(row, H):
     """``SLAB_HOURS`` of one row whatever --hours; ``heat_kwh`` is the pump's heat into the store while a cycle is held."""
@@ -123,7 +127,7 @@ def run_slab(row, H):
     from harness import FakeState
     from homeassistant.util import dt
     from heatpump_optimizer import pump_arbiter
-    name,extra,ua=row; dt.freeze(N0); hass,entry,co=_r9f13_make("sl",{"dhw_enabled":True,"dhw_temp_entity":"sensor.tank",**PIPED,**extra}); g=co._legionella
+    name,extra,ua,*draw=row; drawn_at,drawn_k=draw[0] if draw else (-1,0.0); dt.freeze(N0); hass,entry,co=_r9f13_make("sl",{"dhw_enabled":True,"dhw_temp_entity":"sensor.tank",**PIPED,**extra}); g=co._legionella
     for w in co._weather_forecast: w["temperature"]=-5.0
     S=lambda e,v:hass.states.set(e,FakeState(v)); S("sensor.outdoor","-5.0"); S("sensor.indoor","21.0")
     T,Ts,cred,tries,kwh,peak=45.0,30.0,None,0,0.0,45.0
@@ -131,7 +135,7 @@ def run_slab(row, H):
         nonlocal T,Ts,cred,tries,kwh,peak
         g.last_cycle=N0-timedelta(days=8); old=g.last_cycle; g.attempt=None; was=held=False
         for m in range(SLAB_HOURS*60):
-            t=N0+timedelta(minutes=m); dt.freeze(t); S("sensor.tank",f"{T:.1f}")
+            t=N0+timedelta(minutes=m); dt.freeze(t); T-=drawn_k if m==drawn_at else 0.0; S("sensor.tank",f"{T:.1f}")
             if m%480==0: await co._async_update_data()
             elif m%15==0: co._cut_action(); await co._async_step_tail()
             else:

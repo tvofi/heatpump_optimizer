@@ -15,6 +15,9 @@ from .drift import utc_elapsed_seconds
 #: a peak is new when it is this much above the last.
 STALL_MINUTES = 60
 STALL_RISE_K = 0.1
+#: A drop below the last high, or a climb out of it, this large is a draw and
+#: its recovery, kelvin: above the flicker of a sensor that shows whole degrees.
+STALL_DRAW_K = 1.5
 
 
 class RunningCycle:
@@ -27,6 +30,11 @@ class RunningCycle:
         #: The newest new peak, and when it was made.
         self._mark: float | None = None
         self.peak_at = now
+        #: The lowest reading since the last high, that high and its time, and
+        #: the seconds since the peak the tank spent climbing back.
+        self._low = self._high = 0.0
+        self._high_at = now
+        self._climbed_s = 0.0
         #: When the tank was last read.
         self.read_at: datetime | None = None
         #: The configured programme switch read ON, and then OFF by itself.
@@ -34,15 +42,28 @@ class RunningCycle:
         self.programme_went_off = programme_off
 
     def note_peak(self, tank_c: float | None, now: datetime) -> None:
-        """Keep the highest reading and when it last climbed."""
+        """Keep the highest reading and when it last climbed.
+
+        A climb out of a draw is no stall, though it stays below the old peak:
+        its time is not counted. Nor is a silence as long as the stall itself.
+        """
         if tank_c is None:
             return
         tank_c = float(tank_c)
+        if self.read_at is not None and utc_elapsed_seconds(now, self.read_at) > STALL_MINUTES * 60.0:
+            self.peak_at, self._climbed_s = now, 0.0
         self.read_at = now
         self.peak = tank_c if self.peak is None else max(self.peak, tank_c)
         if self._mark is None or tank_c >= self._mark + STALL_RISE_K - 1e-9:
-            self._mark = tank_c
-            self.peak_at = now
+            self._mark = self._low = self._high = tank_c
+            self.peak_at = self._high_at = now
+            self._climbed_s = 0.0
+        elif tank_c < self._low or tank_c <= self._high - STALL_DRAW_K + 1e-9:
+            self._low = self._high = tank_c
+            self._high_at = now
+        elif tank_c >= max(self._low + STALL_DRAW_K, self._high + STALL_RISE_K) - 1e-9:
+            self._climbed_s += utc_elapsed_seconds(now, self._high_at or now)
+            self._high, self._high_at = tank_c, now
 
     def note_programme(self, observed: bool | None) -> None:
         """The programme switch as read this cycle."""
@@ -50,27 +71,30 @@ class RunningCycle:
         self.programme_went_off = self.programme_went_off or (self.programme_was_on and observed is False)
 
     def flat(self, now: datetime) -> bool:
-        """No new peak for ``STALL_MINUTES``."""
-        return self.peak_at is not None and utc_elapsed_seconds(now, self.peak_at) >= STALL_MINUTES * 60.0
+        """No new peak for ``STALL_MINUTES``, a climb back towards it left out."""
+        return (self.peak_at is not None
+                and utc_elapsed_seconds(now, self.peak_at) - self._climbed_s >= STALL_MINUTES * 60.0)
+
+    def stalled(self) -> bool:
+        """The readings show the stall; a silent probe says nothing of the store."""
+        return self.read_at is not None and self.flat(self.read_at)
 
     def given_up(self, unvalved: bool) -> bool:
-        """With the slab unvalved on the store a cycle whose readings stall is over: more hours only heat the floor.
+        """With the slab unvalved on the store a stalled cycle is over: more hours only heat the floor."""
+        return unvalved and self.stalled()
 
-        Readings must show the stall; a silent probe says nothing of the store.
-        """
-        return unvalved and self.read_at is not None and self.flat(self.read_at)
-
-    def cause(self, why: str | None, over: bool, now: datetime, unvalved: bool) -> str:
-        """What ended an uncredited boost: the notice's text is chosen by it."""
+    def cause(self, why: str | None, over: bool, now: datetime, unvalved: bool) -> str | None:
+        """What ended an uncredited boost: the notice's text is chosen by it; None when no reading tells."""
         if why is not None:
             return "hand" if why == "hand" else "moved"
         if self.programme_went_off:
             return "programme_off"
         if not over:
             return "moved"
-        if unvalved:
-            return "slab"
-        return "stopped" if self.flat(now) else "bound"
+        if not self.stalled():
+            silent = self.read_at is None or utc_elapsed_seconds(now, self.read_at) > STALL_MINUTES * 60.0
+            return None if silent else "bound"
+        return "slab" if unvalved else "stopped"
 
 
 class Verdict(NamedTuple):
@@ -92,7 +116,7 @@ class Verdict(NamedTuple):
 
 
 def judge(
-    *, peak: float | None, target: float, why: str | None, cause: str,
+    *, peak: float | None, target: float, why: str | None, cause: str | None,
     unhonoured: bool, probe: bool, pending: bool, attempt_peak: float | None,
 ) -> Verdict:
     """An uncredited boost: an attempt at most, never a completion.

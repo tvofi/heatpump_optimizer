@@ -706,8 +706,8 @@ Two opt-in refinements:
   source* on, a heat source resets the timer only once the tank has held the
   disinfection temperature for 20 minutes, so a momentary blip at 60 °C credits
   nothing; with it off, any observation resets it at once, as above. The
-  readings must follow each other: after more than 5 minutes without one, the
-  20 minutes start over.
+  readings must follow each other: after more than 5 minutes without one, and
+  after a restart, the 20 minutes start over.
 - **A price-aware cycle**: inside its interval the cycle may run a day or two
   early (no sooner than a configurable minimum, default 5 days) when a known
   price beats what a typical remaining day is expected to bottom out at. The

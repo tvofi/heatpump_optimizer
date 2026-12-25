@@ -945,8 +945,12 @@ def _r12_causes():
     out["bound"] = (rig.notice(), rig.guard.attempt is not None)
     rig = _R12Rig("r12_stopped").start()
     rig.at(0.5, 55.0)
+    rig.at(1.25, 55.0)
     rig.at(2.0, 55.0)
     out["stalled duty"] = (rig.guard.stalled, rig.guard.cycle_duty)
+    for h in range(3, 12):
+        rig.at(float(h), 55.0)
+    rig.at(11.5, 55.0)
     rig.at(12.01, 55.0)
     out["stopped"] = (rig.notice(), rig.guard.attempt is not None)
     rig = _R12Rig("r12_moved").start()
@@ -1006,8 +1010,8 @@ try:
     _r12_in, _r12_out = _r12_restart(0.5), _r12_restart(13.0)
 finally:
     _dh_dt.freeze(None)
-R.check("R12: a restart mid-hold resumes the boost, its peak and the held minutes",
-        _r12_in == (True, True, 59.8, 10.0), f"{_r12_in}")
+R.check("R12: a restart mid-hold resumes the boost at once from the stored opening peak, its hold starting over",
+        _r12_in == (True, True, 50.0, 0.0), f"{_r12_in}")
 R.check("R12: a restart past the bound drops the boost",
         _r12_out[:3] == (False, False, None), f"{_r12_out}")
 
@@ -1347,8 +1351,8 @@ def _r12_runup():
 _r12_table("R12: the run-up is not slowed by the top rate at the band's edge itself", _r12_runup, ((), True))
 
 
-def _r12_guard(free=False, **over):
-    rig = _R12Rig(f"r12_rows_{next(_dh_ids)}", config={"dhw_free_disinfection_enabled": free, **over})
+def _r12_guard(**over):
+    rig = _R12Rig(f"r12_rows_{next(_dh_ids)}", config={"dhw_free_disinfection_enabled": False, **over})
     return rig, rig.guard
 
 
@@ -1366,6 +1370,9 @@ def _r12_expired(second, hour, programme=False):
     rig.start()
     if programme:
         _asyncio.run(guard.async_observe(None, _DhReader(rig.service)))
+    for h in range(1, int(hour)):
+        rig.at(float(h), 50.0)
+    rig.at(hour - 1.0, 50.0)
     rig.at(hour, second)
     rig.at(DHW_LEGIONELLA_BOOST_MAX_HOURS, second)
     return rig.notice()
@@ -1378,30 +1385,6 @@ _r12_table(
     ((50.05, 11.5), _R12_KEY + "stopped"), ((53.0, 11.0), _R12_KEY + "stopped"),
     ((53.0, 11.0 + 1 / 60), _R12_KEY + "bound"), ((53.0, 11.5, True), _R12_KEY + "bound"),
 )
-
-
-async def _r12_hold(what):
-    rig, guard = _r12_guard(free=True)
-    rig.tank = 60.0
-    if what == "no countdown":
-        await guard.async_save()
-        return await guard.store.async_load()
-    guard.counted_from = _R12_T0
-    await guard.async_sample()
-    if what == "first":
-        return "hold_minutes" in ((await _r12_stored(guard)) or {})
-    _dh_dt.freeze(_R12_T0 + timedelta(minutes=5))
-    await guard.async_sample()
-    if what == "saved":
-        return (await _r12_stored(guard)).get("hold_minutes")
-    rig.tank = 50.0
-    await guard.async_sample()
-    return (await _r12_stored(guard)).get("hold_minutes")
-
-
-_r12_table("R12: held minutes are saved every five, gone from the record once the tank falls, and nothing is saved "
-           "before a countdown", _r12_hold,
-           (("no countdown",), None), (("first",), False), (("saved",), 5.0), (("fallen",), None))
 
 
 async def _r12_boost_run(what):
@@ -1757,10 +1740,6 @@ def _r12_owned():
 
 
 _r12_table("R12: only named switches are read back as owned", _r12_owned, ((), ("switch.a",)))
-_r12_table("R12: a held time with no minutes is not stored",
-           lambda: _dh_leg_mod.stored_form(_dh_leg_mod.CycleRecord(hold_last=_R12_T0)), ((), {}))
-
-
 def _r12_followed(active):
     """The start and peak written to a guard, read back."""
     guard = _r12_guard()[1]
@@ -1927,6 +1906,7 @@ def _r12_ended(plant, how):
     if how == "bound":
         for hour in range(1, 12):
             rig.at(hour - 0.1, 50.0 + hour * 0.5)
+        rig.at(11.5, 56.0)
         rig.at(12.01, 56.5)
     elif how == "reached":
         _asyncio.run(rig.guard.async_track(59.0))
@@ -1936,7 +1916,7 @@ def _r12_ended(plant, how):
             rig.service.states[_DH_SWITCH] = state
             _asyncio.run(rig.guard.async_observe(53.0, _DhReader(rig.service)))
         rig.at(0.5, 53.0)
-        rig.at(1.6, 53.0)
+        rig.at(1.5, 53.0)
     else:
         rig.why = how
         rig.at(0.5, 53.0)
@@ -1944,9 +1924,9 @@ def _r12_ended(plant, how):
 
 
 _r12_table(
-    "R12: unvalved, only a stopped or timed-out charge says the piping; a reached one says nothing",
+    "R12: unvalved, only a stopped charge says the piping; a timed-out one, still climbing, says the bound",
     _r12_ended,
-    (("slab", "bound"), (_R12_KEY + "slab", False, True)),
+    (("slab", "bound"), (_R12_KEY + "bound", False, True)),
     (("slab", "reached"), (None, True, False)),
     (("slab", "programme_off"), (_R12_KEY + "programme_off", False, True)),
     (("slab", "hand"), (None, False, True)),
@@ -1997,6 +1977,7 @@ def _r12_spacing(plant, how, after_h, restart=False):
     rig.start(50.0)
     if how == "hand":
         rig.why = "hand"
+    rig.at(1.0, 50.0)
     rig.at(2.0, 50.0)
     if how == "stall" and rig.guard.boost_active:
         rig.at(12.0, 50.0)
@@ -2095,24 +2076,6 @@ _r12_table("R12: the hold band's edges: half a kelvin under is hot, one and a ha
            ((59.5,), (10.0, _R12_T0)), ((58.5,), (10.0, None)), ((58.49,), (0.0, None)))
 
 
-def _r12_saves(*seconds):
-    """How often the record is written over a hot reading at each of ``seconds``."""
-    guard = _r12_free_rig(f"r12_saves_{seconds}").guard
-    written, save = [], guard.async_save
-
-    async def counted():
-        written.append(guard.hold_minutes)
-        await save()
-
-    guard.async_save = counted
-    _r12_hot(guard, *seconds)
-    return len(written)
-
-
-_r12_table("R12: the record is written only as the held minutes grow", _r12_saves,
-           ((0,), 0), ((0, 0), 0), ((0, 60, 60), 1))
-
-
 def _r12_stopped_for(stop_s):
     """(after one reading, after twenty more minutes of them) once six held minutes met a stop of ``stop_s``."""
     hass, name = FakeHass(), f"r12_stop_{stop_s}"
@@ -2123,17 +2086,45 @@ def _r12_stopped_for(stop_s):
     return _r12_hot(second.guard, back), _r12_hot(second.guard, *range(back + 60, back + 1201, 60))[0]
 
 
-_r12_table("R12: a stop keeps the held minutes only when it is as short as a gap between readings",
+_r12_table("R12: a stop starts the hold over, and twenty more minutes confirm it",
            _r12_stopped_for,
-           ((120,), ((False, 8.0), True)),
+           ((120,), ((False, 0.0), True)),
            *(((hours * 3600,), ((False, 0.0), True)) for hours in (1, 3, 72)))
 
 
+def _r12_hold_record(what):
+    """The hold_* keys of a record written five minutes into a hold, or a reload of one that has them."""
+    hass, name = FakeHass(), f"r12_held_{what}"
+    first = _r12_free_rig(name, hass)
+    if what == "no countdown":
+        first.guard.counted_from = None
+        _asyncio.run(first.guard.async_save())
+        return _asyncio.run(first.guard.store.async_load())
+    first.start()
+    _r12_hot(first.guard, *range(0, 301, 60))
+    _asyncio.run(first.guard.async_save())
+    stored = _asyncio.run(first.guard.store.async_load())
+    if what == "written":
+        return first.guard.hold_minutes, sorted(k for k in stored if k.startswith("hold_"))
+    _asyncio.run(first.guard.store.async_save({**stored, "hold_minutes": 5.0, "hold_last": _R12_T0.isoformat()}))
+    second = _r12_free_rig(name, hass).guard
+    _asyncio.run(second.async_load())
+    return second.boost_active, second.boost_started, second.hold_minutes
+
+
+_r12_table("R12: no held minutes are written mid-hold, an old record's are ignored as its cycle resumes, "
+           "and nothing is saved before a countdown", _r12_hold_record,
+           (("written",), (5.0, [])), (("old",), (True, _R12_T0, 0.0)), (("no countdown",), None))
+
+
 # --- R12: the pump's own programme ends itself -------------------------------
-def _r12_programme(control, seen_on=True, restart=False):
-    """(ON writes, held, duty) after the switch went off, then (notices, ON writes) of this cycle and the next."""
+def _r12_programme(control, seen_on=True, restart=False, stop=None):
+    """(ON writes, held, duty) after the switch went off, then (notices, ON writes) of this cycle and the next.
+
+    ``stop`` reloads while the switch was last seen on: "ha" leaves it to the pump, "unload" turns it off.
+    """
     config = _DH_CFG if control else {_DH_ENTITY: _DH_SWITCH}
-    hass, name = FakeHass(), f"r12_prog_{control}_{seen_on}_{restart}"
+    hass, name = FakeHass(), f"r12_prog_{control}_{seen_on}_{restart}_{stop}"
     rig = _R12Rig(name, hass, config)
     service = rig.service
 
@@ -2146,15 +2137,24 @@ def _r12_programme(control, seen_on=True, restart=False):
         service.states[_DH_SWITCH] = "on"
     if seen_on:
         observe()
-    service.states[_DH_SWITCH] = "off"
-    observe()
-    if restart:
+
+    def reload():
+        nonlocal rig
         rig = _R12Rig(name, hass, config)
         rig.service = service
         rig.guard.disinfect = _dh_dis.DisinfectionSwitch(config, service, service.read_state)
         rig.guard.disinfect.persist = rig.guard.async_save
         _dh_dt.freeze(_R12_T0 + timedelta(minutes=1))
         _asyncio.run(rig.guard.async_load())
+
+    if stop:
+        if stop == "unload":
+            _asyncio.run(rig.guard.async_release_switch())
+        reload()
+    service.states[_DH_SWITCH] = "off"
+    observe()
+    if restart:
+        reload()
         observe()
     for minute in (2, 3):
         rig.at(minute / 60.0, 53.0)
@@ -2179,6 +2179,190 @@ _r12_table(
 )
 _r12_table("R12: a write the device never let read on keeps its one retry",
            lambda: _r12_programme(True, seen_on=False)[0], ((), (2, True, "dhw")))
+_r12_table("R12: a programme seen on before HA stopped, and off after, ended by itself",
+           lambda: _r12_programme(True, stop="ha"), ((), ((1, True, "dhw"), _R12_OFF, (1, 1))))
+
+
+def _r12_unloaded():
+    """(ON writes, whether the programme is said to have ended) with an unload while our switch is on."""
+    (writes, _held, _duty), said, _later = _r12_programme(True, stop="unload")
+    return writes, _R12_OFF[0] in said
+
+
+_r12_table("R12: an unload's own OFF is not the programme ending: it is turned on again",
+           _r12_unloaded, ((), (2, False)))
+
+
+def _r12_programme_stored(on):
+    record = _dh_leg_mod.CycleRecord(cycle_started=_R12_T0, programme_on=on)
+    stored = _dh_leg_mod.stored_form(record)
+    return "cycle_programme_on" in stored, _dh_leg_mod.read_record(stored).programme_on
+
+
+_r12_table("R12: the programme seen on is stored with the cycle and read back", _r12_programme_stored,
+           ((True,), (True, True)), ((False,), (False, False)))
+
+# --- R12: a draw or a stop is no stall ---------------------------------------
+def _r12_closed(plant, name, draw=0.0, stop=False, cap=63.0, saw=None, reason="idle"):
+    """(credited, notice, boosts opened, minute given up) of a charge read each minute from 45 °C at 6 K/h.
+
+    ``draw`` K leaves at minute 100; ``stop`` is HA down for 3 h there, the tank 9 K lower on return;
+    ``saw`` is the reading ``n`` minutes into a 30-minute period once the store is at its ``cap``.
+    """
+    hass, entry_id = FakeHass(), f"r12_closed_{name}_{next(_dh_ids)}"
+    rig = _r12_piped(plant, entry_id, hass)
+    _dh_dt.freeze(_R12_T0)
+    _asyncio.run(rig.guard.async_load())
+    rig.start(45.0)
+    taken, tries, was, given = 0.0, 1, True, None
+    for minute in range(1, 721):
+        if stop and minute == 100:
+            minute_back, taken = 280, 9.0
+            rig = _r12_piped(plant, entry_id, hass)
+            _dh_dt.freeze(_R12_T0 + timedelta(minutes=minute_back))
+            _asyncio.run(rig.guard.async_load())
+        at = minute + (180 if stop and minute >= 100 else 0)
+        if minute == 100:
+            taken += draw
+        _dh_dt.freeze(_R12_T0 + timedelta(minutes=at))
+        charged = 45.0 + (at - (180 if stop and at >= 280 else 0)) / 10.0
+        rig.tank = round(min(cap, charged - taken), 2)
+        if saw and charged >= cap:
+            rig.tank = saw(int(round((charged - cap) * 10)) % 30)
+        rig.action = {"dhw_reason": reason}
+        _asyncio.run(rig.guard.async_sample())
+        if not rig.guard.holding and rig.guard.boost_active:
+            _asyncio.run(rig.guard.follower.async_follow())
+        now_active = rig.guard.boost_active
+        tries += now_active and not was
+        if was and not now_active and given is None:
+            given = at
+        was = now_active
+        # A plan that moved on stops charging with the cycle, so a later credit cannot hide a give-up.
+        if rig.guard.last_cycle is not None or (given is not None and reason == "idle"):
+            break
+    return rig.guard.last_cycle is not None, rig.notice(), tries, given
+
+
+_r12_table(
+    "R12: unvalved, a draw of 6 to 10 K during the charge is no stall: the cycle is credited and says nothing",
+    lambda plant, draw: _r12_closed(plant, f"draw_{draw}", draw)[:2],
+    *((("slab", float(k)), (True, None)) for k in (6, 8, 9, 10)),
+    *((("combi, other layout", float(k)), (True, None)) for k in (6, 8, 9, 10)),
+)
+_r12_table(
+    "R12: unvalved, HA stopped three hours during the charge is no stall: the cycle is credited and says nothing",
+    lambda plant: _r12_closed(plant, "stopped", stop=True)[:2],
+    (("slab",), (True, None)), (("combi, other layout",), (True, None)),
+)
+
+
+def _r12_tops_out(name, draw=0.0, saw=None):
+    credited, said, tries, given = _r12_closed("slab", name, draw, cap=52.0, saw=saw, reason=_DH_LEG)
+    return credited, said, tries, given is not None and given < 6 * 60
+
+
+_r12_table(
+    "R12: unvalved, a store that tops out at 52 °C is given up in one try within 6 h, a draw or a sawtooth or not",
+    _r12_tops_out,
+    (("cap_draw", 9.0), (False, _R12_KEY + "slab", 1, True)),
+    (("cap_triangle", 0.0, lambda n: round(52.0 - 0.2 * min(n, 30 - n), 2)), (False, _R12_KEY + "slab", 1, True)),
+)
+_r12_table(
+    "R12: sharp drops that repeat read as draws, so the cycle is held to its bound and says so",
+    lambda: _r12_closed("slab", "cap_drop", cap=52.0, saw=lambda n: round(49.0 + 0.1 * (n or 30), 2), reason=_DH_LEG),
+    ((), (False, _R12_KEY + "bound", 1, 720)),
+)
+
+
+def _r12_fed(*readings):
+    """A cycle opened at T0 and fed ``(minute, °C)`` readings, and the last minute."""
+    cycle = _dh_leg_mod.RunningCycle(_R12_T0, _R12_T0)
+    for minute, temp in readings:
+        cycle.note_peak(temp, _R12_T0 + timedelta(minutes=minute))
+    return cycle
+
+
+def _r12_stalled(*readings):
+    return _r12_fed(*readings).stalled()
+
+
+def _r12_ramp(start, low, high, steps):
+    """``low`` to ``high`` from minute ``start`` in 0.1 K steps a minute, ``steps`` of them."""
+    return tuple((start + i, round(low + 0.1 * i, 1)) for i in range(steps + 1))
+
+
+_r12_table(
+    "R12: a climb back of 1.5 K is left out of the stall clock, one of 1.4 K is not",
+    _r12_stalled,
+    (((0, 50.0), (30, 48.5), (60, 50.0)), False),
+    (((0, 50.0), (30, 48.6), (60, 50.0)), True),
+)
+_r12_table(
+    "R12: a climb back in 0.1 K steps is left out whole",
+    lambda last: _r12_stalled((0, 50.0), *_r12_ramp(1, 48.0, 50.0, 20), (50, 50.0), (last, 50.0)),
+    ((79,), False), ((80,), True),
+)
+_r12_table(
+    "R12: a sensor flickering 1.0 K for an hour is still flat",
+    lambda last: _r12_stalled(*((m, 50.0 - m % 2) for m in range(last + 1))),
+    ((59,), False), ((60,), True),
+)
+_r12_table(
+    "R12: a second draw within a recovery leaves both climbs out",
+    lambda last: _r12_stalled((0, 50.0), (10, 45.0), (30, 47.0), (31, 45.0), (51, 47.0), (last, 47.0)),
+    ((99,), False), ((100,), True),
+)
+_r12_table(
+    "R12: a silence of more than an hour restarts the stall clock, one of an hour does not",
+    _r12_stalled,
+    (((0, 50.0), (60, 50.0)), True),
+    (((0, 50.0), (60 + 1 / 60, 50.0)), False),
+)
+_r12_table(
+    "R12: with no reading there is no stall",
+    _r12_stalled,
+    ((), False), (((90, None),), False),
+)
+_r12_table(
+    "R12: stopped and slab need readings that show the stall, else the bound; not over is the plan moving on",
+    lambda over, stalled, unvalved, after=60: _r12_fed(*(((0, 50.0), (60, 50.0)) if stalled else ((0, 50.0),))).cause(
+        None, over, _R12_T0 + timedelta(minutes=after), unvalved),
+    ((False, False, False), "moved"), ((False, False, True), "moved"),
+    ((False, True, False), "moved"), ((False, True, True), "moved"),
+    ((True, False, False), "bound"), ((True, False, True), "bound"),
+    ((True, True, False), "stopped"), ((True, True, True), "slab"),
+    ((True, False, False, 61), None), ((True, True, True, 200), "slab"),
+)
+
+
+# --- R12: what the record costs the disk -------------------------------------
+def _r12_day(name, reading):
+    """Writes of the record over 1440 minute readings, free disinfection on and no cycle."""
+    rig = _r12_free_rig(f"r12_day_{name}")
+    written, save = [], rig.guard.store.async_save
+
+    async def counted(payload):
+        written.append(payload)
+        await save(payload)
+
+    rig.guard.store.async_save = counted
+    for minute in range(1440):
+        _dh_dt.freeze(_R12_T0 + timedelta(minutes=minute))
+        rig.tank = reading(minute)
+        _asyncio.run(rig.guard.async_sample())
+    _dh_dt.freeze(None)
+    return len(written)
+
+
+for _r12_name, _r12_reading, _r12_most in (
+    ("a 65 °C tank", lambda m: 65.0, 24),
+    ("a tank toggling 60 and 58 °C every ten minutes", lambda m: 60.0 if m // 10 % 2 == 0 else 58.0, 0),
+):
+    _r12_writes = _r12_day(f"{_r12_most}", _r12_reading)
+    print(f"  writes per day, {_r12_name}: {_r12_writes}")
+    R.check(f"R12: {_r12_name} writes the record at most {_r12_most} times a day",
+            _r12_writes <= _r12_most, f"{_r12_writes}")
 
 
 sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))
