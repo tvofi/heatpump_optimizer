@@ -294,7 +294,8 @@ from .worker_pipe import ProcessWorkerTimeout, ProcessWorkerUnavailable as Proce
 from . import duty_switch, early_cutoff, fault_hold, frost_hold, pump_arbiter, pump_signals, supply_hold
 from . import issues, setpoint_check
 from . import quiet_windows
-from . import room_record, rooms, slab_keep, slab_seed
+from . import room_record, rooms, slab_keep, slab_seed, tank_memory
+from .tank_memory import open_loop_plan_value as _open_loop_plan_value, tank_levels
 from . import price_tiles
 from . import solve_gate, whatif
 from .pump_mode import FULL_CAPABILITY, ModeCapability
@@ -2473,81 +2474,6 @@ def _plan_settings_view(opt: OptimizationConfig) -> PlanSettingsView:
     }
 
 
-def _open_loop_plan_value(
-    result: OptimizationResult | None, trajectory_attr: str, now: datetime
-) -> float | None:
-    """The previous plan's own prediction for ``now``, or ``None``.
-
-    Open-loop propagation (R9 D12-s1-01): a plant-state field whose probe is
-    omitted must not reach the solver as a never-advanced constant, so the
-    cycle seeds it from the previous plan's ``trajectory_attr`` at the step
-    covering ``now``. Instants, not wall clocks — the step search is the one
-    ``get_current_action`` uses, so a DST transition cannot shift it (R9
-    D14-s4-01). No plan, no trajectory or a plan that starts more than a step
-    after ``now`` says nothing, and a probe reading always wins over this.
-    """
-    if result is None:
-        return None
-    trajectory = getattr(result, trajectory_attr, None) or []
-    timestamps = result.timestamps or []
-    if not trajectory or not timestamps:
-        return None
-    now_s = now.timestamp()
-    starts = [ts.timestamp() for ts in timestamps]
-    if now_s < starts[0]:
-        return float(trajectory[0]) if starts[0] - now_s <= 900.0 else None
-    # The step covering ``now``; past the plan's last step the plan says
-    # nothing (#2229: it seeded a 47 h old prediction as the tank's state).
-    index = covering_index(starts, now_s, FORECAST_STEP.total_seconds())
-    return None if index is None else float(trajectory[index])
-
-
-def _seed_store(
-    reading: InputReading,
-    result: OptimizationResult | None,
-    trajectory_attr: str,
-    now: datetime,
-) -> float | None:
-    """A store's level, one seed path for each (R10-BUFFER-OPENLOOP): the probe, else the plan's own."""
-    return reading.value if reading.ok else _open_loop_plan_value(result, trajectory_attr, now)
-
-
-def combi_tank_seed(
-    buffer: InputReading,
-    dhw: InputReading,
-    result: OptimizationResult | None,
-    now: datetime,
-) -> float | None:
-    """The combi store's one level (#3225): a measured tank before any plan.
-
-    One node, so one seed for both fields: the buffer probe, else the hot water
-    probe (the same water), else the previous plan's buffer trajectory, which
-    equals its DHW trajectory in combi.
-    """
-    return buffer.value if buffer.ok else _seed_store(dhw, result, "buffer_temp_trajectory", now)
-
-
-def tank_levels(
-    combi: bool,
-    dhw: InputReading,
-    buffer: InputReading,
-    result: OptimizationResult | None,
-    now: datetime,
-) -> tuple[float | None, float | None]:
-    """This cycle's (hot water, buffer) levels; ``None`` leaves a field as it is.
-
-    A combi store is one node, so both carry its one level (carry 6: a measured
-    tank wherever either probe reads it); otherwise each tank seeds alone.
-    """
-    if combi:
-        level = combi_tank_seed(buffer, dhw, result, now)
-        return level, level
-    return (
-        _seed_store(dhw, result, "dhw_temp_trajectory", now),
-        _seed_store(buffer, result, "buffer_temp_trajectory", now),
-    )
-
-
 def house_level(indoor: InputReading, readings: Sequence[rooms.RoomReading], result: OptimizationResult | None,
                 two_zone: bool, now: datetime, held_c: float) -> float:
     """The indoor reading, else ``rooms.house_c`` over the plan's trajectory of the sensor, else ``held_c``."""
@@ -3469,6 +3395,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._dhw_learner.async_load_profile,
             self._dhw_learner.async_load_draws,
             self._legionella.async_load,
+            functools.partial(tank_memory.async_load, self),
             self._async_load_thermal_learning,
             self._async_load_price_model,
             self._async_load_accuracy,
@@ -6062,7 +5989,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if dhw.ok:
             self._dhw_temperature = dhw.value
         combi = _ctx_of(self)._thermal_params.combi_tank_active
-        level, buffer_level = tank_levels(combi, dhw, buffer_reading, self._optimization_result, dt_util.now())
+        kept = await tank_memory.async_fallback(self, ctx._config, _ctx_of(self)._thermal_params, dhw, buffer_reading)
+        level, buffer_level = tank_memory.adopted(self, tank_levels(combi, dhw, buffer_reading, self._optimization_result, dt_util.now(), kept))
         state.dhw_temperature = state.dhw_temperature if level is None else level
         state.buffer_tank_temperature = state.buffer_tank_temperature if buffer_level is None else buffer_level
         read_start_hysteresis(state, self.hass, self.effective_config)
@@ -7094,7 +7022,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "slab_temperature": state.slab_temperature,
             "upper_floor_temperature": state.upper_floor_temperature,
             "lower_floor_temperature": state.lower_floor_temperature,
-            "buffer_tank_temperature": state.buffer_tank_temperature,
+            "buffer_tank_temperature": tank_memory.measured(self, 1, state.buffer_tank_temperature),
             "floor_return_temperature": self._floor_return_temp,
             # Which of the temperatures above stand on a reading that
             # actually came in this cycle; see READING_SOURCES.
@@ -7126,9 +7054,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
         return {
             "dhw_enabled": params.dhw_enabled,
-            "dhw_temperature": (
-                self._dhw_temperature or ctx._current_state.dhw_temperature
-            ),
+            "dhw_temperature": tank_memory.measured(self, 0, self._dhw_temperature or ctx._current_state.dhw_temperature),
             "dhw_setpoint": params.dhw_setpoint,
             "dhw_min_temperature": params.dhw_min_temp,
             "dhw_usage_profile": self._dhw_learner.hourly_profile,

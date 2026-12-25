@@ -815,6 +815,9 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
     },
     # slab_keep.py: the last slab estimate and the instant it held (#4239).
     "slab_state": {"slab_c": _R, "at": _AT._replace(ahead_told=True)},
+    # tank_memory.py: each tank's last real reading, its instant and its sensor.
+    "tank_memory": {f"{tank}/{leaf}": domain for tank in ("dhw", "buffer") for leaf, domain in {
+        "level_c": _R, "at": _AT._replace(ahead_told=True), "entity_id": _TEXT}.items()},
     # room_source.py: decayed stored mass heat and ignition clocks per slot (#4244), and the
     # learned surface coefficient and decay time with their sample counts (D3b).
     "room_source": {

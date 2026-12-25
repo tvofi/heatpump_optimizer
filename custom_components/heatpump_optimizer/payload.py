@@ -862,7 +862,7 @@ class ThermalView(PlanSettingsView, total=False):
     slab_temperature: float
     upper_floor_temperature: float
     lower_floor_temperature: float
-    buffer_tank_temperature: float
+    buffer_tank_temperature: float | None
     floor_return_temperature: float | None
     reading_ok: dict[str, bool]
     #: ``None`` while a configured irradiance source yields no reading (#4491).
@@ -884,7 +884,7 @@ class DisinfectionView(TypedDict, total=False):
 
 class DhwView(DisinfectionView, total=False):
     dhw_enabled: bool
-    dhw_temperature: float
+    dhw_temperature: float | None
     dhw_setpoint: float
     dhw_min_temperature: float
     dhw_usage_profile: list[float]
