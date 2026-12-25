@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._fee_series RETURN_DEL 01b738f3",
+  "killed_by": "tests/features_cycle.py",
+  "old": "        return schedule.fee_vector(step_starts, entity_value) if schedule.active else _EMPTY_FLOAT",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1. Run with only the leading batch sections of that script."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/entity.py:device_naming RETURN_DEL 84b9ad8d",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return {\"name\": DEFAULT_DEVICE_NAME, \"translation_key\": \"heat_pump_optimizer\"}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1. Run with only the leading batch sections of that script."
+}
