@@ -496,15 +496,17 @@ Text in parentheses before or after a quote says what it answers or binds.
   tanks but is visualized correctly in the process flow tab."
 - 2026-12-25: "Agreed, and also ask whether it is a tank in tank, which would
   behave like a tank with no difference between too and bottom (assumption)"
-- 2026-12-25: "Make sure to plan any docs and texts fixes in an optimal way
+- 2026-12-23: "Make sure to plan any docs and texts fixes in an optimal way
   during the round, since some of our planned groups might change the behaviour
   the docs describe."
-- Date not found: "At the end of the round, prior to round 13 baseline, i want a
-  deep opus study (3 seats, adversarial verification by one seat and judge then
-  fix and fix review) recalibrating the architecture score (also having the
-  objective function in mind) so that all the arms including the newest
-  additions are properly weighed in relation to how the code looks at round 12
-  end to support optimal fast convergence"
+- 2026-12-24, on the architecture-score study: "Change of plan. I want the
+  architecture score study done as soon as possible"
+- 2026-12-25, on the setup assistant: "No, hold that off for a while. I want an
+  investigation of the AI assistant functionality, so that it makes full use of
+  all useful available data to enable the user to set an optimal configuration
+  for their install, in general, absolutely not only tied to combi tanks"
+  (orchestrator's reading: nothing of the assistant is built before he has
+  decided on the report).
 
 ## Superseded, spent or expired
 
@@ -602,3 +604,6 @@ Text in parentheses before or after a quote says what it answers or binds.
     `dev/governance/rules/defect-root-cause.md`.
   - 2026-09-17 session grant duration:
     `dev/governance/decisions/0007-after-this-session-owner-approval-per-pull-request.md`.
+- 2026-12-24, the architecture-score study at the end of round 12, before the
+  round 13 baseline: superseded the same day by "Change of plan. I want the
+  architecture score study done as soon as possible".
