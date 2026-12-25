@@ -7603,7 +7603,7 @@ def _ts_play(name, states=None, before=None, plan=1.0, away_state=None, **extra)
         coord._away_state = away_state
     coord._ctx._current_state.room_temperature = coord._ctx._current_state.upper_floor_temperature = 24.0
     _ca_run(_ts_pass(coord, before=None if before is None else (lambda: before(coord))))
-    return [svc for svc, entity in _rf_sent(hass) if entity == "switch.circ"], _ts_circ._standing(coord.entry).tank.holds
+    return [svc for svc, entity in _rf_sent(hass) if entity == "switch.circ"], _ts_circ._stand_of(coord.entry).tank.holds
 
 
 def _ts_boost(coord):
@@ -7644,7 +7644,7 @@ R.check("null control: every row that stays as today tells the pump to run, and 
 _ts_nopump = _ts_coord("no_pump", space_circulation_pump_entity=None)
 _ca_run(_ts_pass(_ts_nopump[1]))
 R.check("null control: without a pump entity nothing is written and nothing is remembered",
-        _ts_nopump[0].services.calls == [] and _ts_circ._standing(_ts_nopump[1].entry).tank == _ts_none, f"{_ts_nopump[0].services.calls}")
+        _ts_nopump[0].services.calls == [] and _ts_circ._stand_of(_ts_nopump[1].entry).tank == _ts_none, f"{_ts_nopump[0].services.calls}")
 
 _ts_home_soon = _ts_away.AwayState(active=True, target_temperature=16.0, return_time=_TS_T0 + timedelta(hours=10), hours_until_return=10.0)
 _ts_gone = _ts_replace(_ts_home_soon, return_time=None, hours_until_return=None)
@@ -7674,7 +7674,7 @@ for _ts_heat in (False, True):
                     "sensor.indoor": FakeState(str(_ts_t), unit="°C"), "sensor.outdoor": FakeState(str(_ts_out), unit="°C")}, 1.0 if _ts_heat else 0.0, buffer_tank_volume=_ts_vol)
                 _ca_run(_ts_pass(_ts_c))
                 _ts_today = _ts_heat or _ts_out < 0.0 or _ts_t < 20.3
-                _ts_grid.append((_ts_today, _rf_sent(_ts_h)[-1][0] == "turn_on", _ts_vol, _ts_t, _ts_out, _ts_circ._standing(_ts_c.entry).alone))
+                _ts_grid.append((_ts_today, _rf_sent(_ts_h)[-1][0] == "turn_on", _ts_vol, _ts_t, _ts_out, _ts_circ._stand_of(_ts_c.entry).alone))
 R.check("the new stop only adds a stop: wherever today's rule stops the pump the command is stop, and without the entered volume the two agree",
         len(_ts_grid) == 24 and not any(on and not today for today, on, *_rest in _ts_grid)
         and all(on == today for today, on, vol, *_rest in _ts_grid if vol is None)
@@ -7686,7 +7686,7 @@ async def _ts_let_go(how):
     """A stand, then ``how`` lets the pump go for a day, then a warm heating pass 5 K colder than the top."""
     hass, coord = _ts_coord(f"let_go_{how}")
     await _ts_pass(coord)
-    held = _ts_circ._standing(coord.entry).tank.holds
+    held = _ts_circ._stand_of(coord.entry).tank.holds
     hass.states.set("switch.circ", FakeState("off"))
     hass.states.set("sensor.indoor", FakeState("22.0", unit="°C"))
     if how == "off":
@@ -7700,7 +7700,7 @@ async def _ts_let_go(how):
         coord._mode = "off"
         await _ts_pass(coord, 24 * 60)
         coord._mode = "auto"
-    gone = _ts_circ._standing(coord.entry)
+    gone = _ts_circ._stand_of(coord.entry)
     after = gone.tank, gone.alone
     coord._plan_is_stale = lambda *a, **k: False
     await _ts_pass(coord, 24 * 60 + 5)
@@ -7845,7 +7845,7 @@ R.check("a fire's store is read on the plan's own track of it; one whose thermom
         and _tp_of("fire_lost", wood_furnace_enabled=True) is None, f"{_tp_fire} {_tp_wood}")
 _tp_held = _ts_coord("told_held")[1]
 _ca_run(_ts_pass(_tp_held))
-R.check("a stop that holds now is where the plan's own begins", _tp_stop(_tp_held).was == _ts_circ._standing(_tp_held.entry).tank
+R.check("a stop that holds now is where the plan's own begins", _tp_stop(_tp_held).was == _ts_circ._stand_of(_tp_held.entry).tank
         and _tp_stop(_tp_held).was.holds)
 
 def _tp_plan(**over):

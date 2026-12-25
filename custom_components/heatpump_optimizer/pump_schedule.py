@@ -166,11 +166,10 @@ def tank_between(params: ThermalParameters, config: Mapping[str, Any]) -> bool:
     """Whether a tank is proven to stand between the heat pump and the space pump.
 
     A throttling valve and a volume worth planning around (``buffer_is_store``),
-    the volume an answer the entry stores, not the form's default. Never a combi
-    store, whose bill rose with a standing pump, nor zone groups, whose own
-    targets one house band does not answer for, nor a wood tank the plan does
-    not model: it cannot rank a stand whose heat it does not hold. All three
-    keep today's pump."""
+    the volume an answer the entry stores, not the form's default. Three setups
+    keep today's pump. A combi store's bill rose with a standing pump. Zone groups
+    have targets of their own, which one house band does not answer for. A wood
+    tank the plan does not model holds heat that no plan can rank a stand on."""
     return bool(params.buffer_is_store and CONF_BUFFER_TANK_VOLUME in config
                 and not params.combi_tank_active and not params.nzone_active
                 and (params.two_tank_modelled or not params.wood_tank_configured))

@@ -83,7 +83,7 @@ _STANDING: WeakKeyDictionary[Any, _Standing] = WeakKeyDictionary()
 _FLOWS: WeakKeyDictionary[Any, _Flow] = WeakKeyDictionary()
 
 
-def _standing(entry: Any) -> _Standing:
+def _stand_of(entry: Any) -> _Standing:
     return _STANDING.setdefault(entry, _Standing())
 
 
@@ -128,7 +128,7 @@ def _reading(hass: HomeAssistant, entity_id: str) -> float | None:
 
 def forget_stop(entry: Any) -> None:
     """The space pump is not ours to stop now: no stop, nor its clock, is remembered."""
-    held = _standing(entry)
+    held = _stand_of(entry)
     held.tank, held.alone = pump_schedule.TankStop(), False
 
 
@@ -173,7 +173,7 @@ def _house(config: EntryConfig, space: SpaceFacts) -> pump_schedule.TankHouse:
 
 async def async_drive_space(hass: HomeAssistant, entry: Any, config: Any, space: SpaceFacts) -> None:
     """The space pump's command: today's answer, less the stop a proven tank adds (``pump_schedule``)."""
-    held = _standing(entry)
+    held = _stand_of(entry)
     on, reason = pump_schedule.space_pump_follows(
         space.result, space.action, space.now, space.opt_config.dt_hours, space.rails,
         space.state.outdoor_temperature)
@@ -198,12 +198,12 @@ def planned_stop_of(entry: Any, config: Any, space: SpaceFacts | None) -> pump_s
     zones = (("upper", read.upper_floor_temperature), ("lower", read.lower_floor_temperature)) \
         if params.two_floors else (("room", read.room_temperature),)
     return pump_schedule.PlannedStop(
-        was=_standing(entry).tank, zones=tuple(name for name, temp in zones if temp is not None),
+        was=_stand_of(entry).tank, zones=tuple(name for name, temp in zones if temp is not None),
         fired=pump_schedule.PlannedStop.fired_store(params) if house.fired_c > -math.inf else None,
         asked_c=rooms.highest_target_c(space.listed, house.top_c), ceiling_c=house.ceiling_c)
 
 
-def _flow(hass: HomeAssistant, config: Any, params: Any, before: _Flow) -> _Flow:
+def _flow_since(hass: HomeAssistant, config: Any, params: Any, before: _Flow) -> _Flow:
     """What the space pump did since ``before`` was read: the entity's reading, never the command's.
 
     Judged only behind a proven tank; without a pump entity too every sample is judged as if none stood."""
@@ -217,8 +217,8 @@ def _flow(hass: HomeAssistant, config: Any, params: Any, before: _Flow) -> _Flow
 
 
 def observe_flow(owner: Any, hass: HomeAssistant, config: Any, params: Any) -> None:
-    """Once per cycle, before a learner asks: ``owner``'s (a coordinator's) record of :func:`_flow`."""
-    _FLOWS[owner] = _flow(hass, config, params, _FLOWS.get(owner, _Flow()))
+    """Once per cycle, before a learner asks: ``owner``'s (a coordinator's) record of :func:`_flow_since`."""
+    _FLOWS[owner] = _flow_since(hass, config, params, _FLOWS.get(owner, _Flow()))
 
 
 def flow_of(owner: Any) -> str | None:
@@ -243,7 +243,7 @@ async def async_stop(hass: HomeAssistant, entry: Any, config: Any) -> None:
     :func:`off_restore.async_close` then refuses every later arm. No await lies
     between the two, so this goes out before the entry is closing."""
     await off_restore.async_landed(hass, entry, SPACE)
-    if not _standing(entry).alone:
+    if not _stand_of(entry).alone:
         return
     await command(hass, entry, config, SPACE, True, "Home Assistant is stopping")
     await off_restore.async_close(hass, entry)
