@@ -6,7 +6,7 @@ tree=5e113dd9801d3e33656f6b8a70be9ce15b9380e0
 
 Planned commands (rc or NOT RUN / ABSENT):
 tests/features_actuation.py rc=0 seconds=257
-tests/features_cycle.py NOT RUN
+tests/features_cycle.py rc=0 seconds=2
 tests/features_dhw.py NOT RUN
 tests/features_inputs.py NOT RUN
 tests/block_duty.py NOT RUN
