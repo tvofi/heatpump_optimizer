@@ -29,6 +29,11 @@ part i: PASS (carried from eb4b1b79): instrument self-tests; parts e and i are o
 - policy_lint rc=0 (the policy-docs line above)
 - mutation rc=0 (a1aa at this head: mutation_table --scope changed --base 88b4b398 --max 0, empty pool, MUTATION TABLE PASSED; 474 unpinned, cap 779; no mutant run)
 
+## Outside the required checks, at this head
+
+- tests / replay, job 159968141684: install-away.json loop_cpu_ratio 0.2731, budget 0.2503.
+- tests / nightly-status, job 159967382920: reads main's scheduled nightly, not this head.
+
 ## Why each carried part carries
 
 From the tree the eb4b1b79 jobs tested (eb4b1b79 merged with main 771c3df7) to this tree, 15 files changed: the merge of 88b4b398 (#4862: dev/programme/delivery/4862.md, tests/arch_score.py, tests/closure.py, tests/closures.json, tests/entities.py and nine files under tools/audit/archscore) and one hunk in tests/card.mjs. By tests/closures.json the scripts that read a changed file are arch_score, arch_score_head, card, card_drift, class_ratchet, doc_claims, entities and harness_headers; each ran again at this head, above. Every script in a carried part reads none of the changed files. No file under custom_components/ changed.
