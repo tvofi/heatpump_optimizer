@@ -1037,11 +1037,11 @@ def _told_path_error(
 ) -> Callable[..., _PathError]:
     """:func:`_path_error` with the told slab pair scaled by ``(m, t)`` and the outdoor reading offset (R9-P5, #4564)."""
 
-    rooms, outdoors, *rest = series
+    rooms, outdoors, powers, dts, measured = series
 
     def told(m: float = 1.0, t: float = 1.0, outdoor_offset: float = 0.0) -> _PathError:
         return _path_error(
-            rooms, outdoors + outdoor_offset, *rest, (slab_pair[0] * m, slab_pair[1] * t),
+            rooms, outdoors + outdoor_offset, powers, dts, measured, (slab_pair[0] * m, slab_pair[1] * t),
             None if two_zone is None else replace(
                 two_zone, slab_thermal_mass=two_zone.slab_thermal_mass * m,
                 slab_heat_transfer=two_zone.slab_heat_transfer * t,
@@ -1946,8 +1946,8 @@ class SystemIdentification:
             return why
         # The fit may take the two-state form, seeded from the plant's own figures.
         house = HousePlant.of_params(plant)
-        self._slab_pair = (float(house.slab_mass), float(house.slab_transfer))
-        self._slab_prior = (float(house.ua), float(house.capacity))
+        self._slab_pair = (float(plant.slab_thermal_mass), float(plant.slab_heat_transfer))
+        self._slab_prior = (cast(float, house.ua), cast(float, house.capacity))
         # #1655 (P5): one night cannot tell free heat it was not told about from
         # heat loss, so the intercept's prior is the house's own learned free heat
         # over the experiment's night window (``night_gains_prior_kw``).

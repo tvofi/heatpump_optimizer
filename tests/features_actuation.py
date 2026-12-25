@@ -5733,6 +5733,8 @@ def _cb_fit(run_days):
     return _sw_sid._fit_waits(_sw_cfg(), _SW_T0, _SW_T0 + timedelta(days=run_days), 0)
 
 
+_cb_old = _sw_sid._probe_waits(SimpleNamespace(learned_max_kw=lambda now_s: None, probe_since=lambda: -1e14), None, _SW_T0)
+R.check("a stored probe stamp before every calendar is an old run, so the probe may arm", _cb_old is None, f"{_cb_old}")
 _cb_ahead = _cb_probe(1), _cb_probe(None, 0.0, 1), _cb_fit(1)
 _cb_after = _cb_probe(-1 / 24, 0.0, 1), _cb_probe(0), _cb_fit(0)
 R.check(
