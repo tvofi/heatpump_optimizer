@@ -75,3 +75,4 @@
 05:47:33 KILLED custom_components/heatpump_optimizer/optimizer.py:5318 CMP_BOUND by tests/guard_pins.py (13s): R11-D3-PINS-solver bbcded8a tightened-step count logged
 05:47:38 KILLED custom_components/heatpump_optimizer/optimizer.py:5384 CMP_BOUND by tests/guard_pins.py (17s): R11-MUTPIN-optimizer 60d71c27 short floors hold their last
 05:47:42 KILLED custom_components/heatpump_optimizer/published_plan.py:100 BOOLOP by tests/guard_pins.py (18s): R11-SEAM-cycle-reporting-p2 4498461f valve hold schedule in the space plan
+05:47:50 KILLED custom_components/heatpump_optimizer/published_plan.py:207 CLAMP_DROP by tests/guard_pins.py (17s): R11-D3-PINS-solver a66e1077 required now is the ready level in a window; R11-MUTPIN-optimizer 8d062eb9 demand window requires the ready target
