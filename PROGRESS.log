@@ -16,3 +16,4 @@
 1798204816 HALT ended the run 21237
 1798204819 DONE STOPPED: The design changed: your published rows are kept; end now.
 1798204824 CKPT STOP received from orchestrator; publishing published rows as INCOMPLETE snapshot 267dcd126264
+1798204840 DONE stopped by STOP; RESULT.md published as INCOMPLETE (stopped)
