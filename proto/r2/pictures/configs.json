@@ -1,0 +1,217 @@
+[
+ {
+  "name": "1_combi_coil",
+  "config": {
+   "topology_layout": "single_tank_valve",
+   "mixing_valve_mode": "smart_write",
+   "mixing_valve_write_entity": "number.valve",
+   "dhw_enabled": true,
+   "dhw_temp_entity": "sensor.dhw_top",
+   "buffer_tank_temp_entity": "sensor.buffer",
+   "outdoor_temp_entity": "sensor.outdoor",
+   "indoor_temp_entity": "sensor.room",
+   "heat_pump_supply_temp_entity": "sensor.supply",
+   "heat_pump_switch_entity": "switch.hp",
+   "heat_pump_power_entity": "sensor.hp_power",
+   "space_circulation_pump_entity": "switch.pump",
+   "buffer_tank_volume": 572,
+   "dhw_combi_tank_enabled": true,
+   "dhw_combi_tank_type": "internal_coil"
+  },
+  "states": {
+   "sensor.dhw_top": {
+    "state": "47.0",
+    "attributes": {
+     "unit_of_measurement": "°C"
+    }
+   },
+   "sensor.buffer": {
+    "state": "26.5",
+    "attributes": {
+     "unit_of_measurement": "°C"
+    }
+   },
+   "sensor.outdoor": {
+    "state": "2",
+    "attributes": {
+     "unit_of_measurement": "°C"
+    }
+   },
+   "sensor.room": {
+    "state": "21.3",
+    "attributes": {
+     "unit_of_measurement": "°C"
+    }
+   },
+   "sensor.supply": {
+    "state": "31",
+    "attributes": {
+     "unit_of_measurement": "°C"
+    }
+   },
+   "switch.hp": {
+    "state": "on",
+    "attributes": {}
+   },
+   "sensor.hp_power": {
+    "state": "2.1",
+    "attributes": {
+     "unit_of_measurement": "kW"
+    }
+   },
+   "switch.pump": {
+    "state": "on",
+    "attributes": {}
+   },
+   "number.valve": {
+    "state": "40",
+    "attributes": {
+     "unit_of_measurement": "%"
+    }
+   }
+  }
+ },
+ {
+  "name": "2_combi_tank_in_tank",
+  "config": {
+   "topology_layout": "single_tank_valve",
+   "mixing_valve_mode": "smart_write",
+   "mixing_valve_write_entity": "number.valve",
+   "dhw_enabled": true,
+   "dhw_temp_entity": "sensor.dhw_top",
+   "buffer_tank_temp_entity": "sensor.buffer",
+   "outdoor_temp_entity": "sensor.outdoor",
+   "indoor_temp_entity": "sensor.room",
+   "heat_pump_supply_temp_entity": "sensor.supply",
+   "heat_pump_switch_entity": "switch.hp",
+   "heat_pump_power_entity": "sensor.hp_power",
+   "space_circulation_pump_entity": "switch.pump",
+   "buffer_tank_volume": 572,
+   "dhw_combi_tank_enabled": true,
+   "dhw_combi_tank_type": "tank_in_tank"
+  },
+  "states": {
+   "sensor.dhw_top": {
+    "state": "47.0",
+    "attributes": {
+     "unit_of_measurement": "°C"
+    }
+   },
+   "sensor.buffer": {
+    "state": "26.5",
+    "attributes": {
+     "unit_of_measurement": "°C"
+    }
+   },
+   "sensor.outdoor": {
+    "state": "2",
+    "attributes": {
+     "unit_of_measurement": "°C"
+    }
+   },
+   "sensor.room": {
+    "state": "21.3",
+    "attributes": {
+     "unit_of_measurement": "°C"
+    }
+   },
+   "sensor.supply": {
+    "state": "31",
+    "attributes": {
+     "unit_of_measurement": "°C"
+    }
+   },
+   "switch.hp": {
+    "state": "on",
+    "attributes": {}
+   },
+   "sensor.hp_power": {
+    "state": "2.1",
+    "attributes": {
+     "unit_of_measurement": "kW"
+    }
+   },
+   "switch.pump": {
+    "state": "on",
+    "attributes": {}
+   },
+   "number.valve": {
+    "state": "40",
+    "attributes": {
+     "unit_of_measurement": "%"
+    }
+   }
+  }
+ },
+ {
+  "name": "3_two_tanks",
+  "config": {
+   "topology_layout": "single_tank_valve",
+   "mixing_valve_mode": "smart_write",
+   "mixing_valve_write_entity": "number.valve",
+   "dhw_enabled": true,
+   "dhw_temp_entity": "sensor.dhw_top",
+   "buffer_tank_temp_entity": "sensor.buffer",
+   "outdoor_temp_entity": "sensor.outdoor",
+   "indoor_temp_entity": "sensor.room",
+   "heat_pump_supply_temp_entity": "sensor.supply",
+   "heat_pump_switch_entity": "switch.hp",
+   "heat_pump_power_entity": "sensor.hp_power",
+   "space_circulation_pump_entity": "switch.pump",
+   "dhw_tank_volume": 380,
+   "buffer_tank_volume": 125
+  },
+  "states": {
+   "sensor.dhw_top": {
+    "state": "47.0",
+    "attributes": {
+     "unit_of_measurement": "°C"
+    }
+   },
+   "sensor.buffer": {
+    "state": "26.5",
+    "attributes": {
+     "unit_of_measurement": "°C"
+    }
+   },
+   "sensor.outdoor": {
+    "state": "2",
+    "attributes": {
+     "unit_of_measurement": "°C"
+    }
+   },
+   "sensor.room": {
+    "state": "21.3",
+    "attributes": {
+     "unit_of_measurement": "°C"
+    }
+   },
+   "sensor.supply": {
+    "state": "31",
+    "attributes": {
+     "unit_of_measurement": "°C"
+    }
+   },
+   "switch.hp": {
+    "state": "on",
+    "attributes": {}
+   },
+   "sensor.hp_power": {
+    "state": "2.1",
+    "attributes": {
+     "unit_of_measurement": "kW"
+    }
+   },
+   "switch.pump": {
+    "state": "on",
+    "attributes": {}
+   },
+   "number.valve": {
+    "state": "40",
+    "attributes": {
+     "unit_of_measurement": "%"
+    }
+   }
+  }
+ }
+]

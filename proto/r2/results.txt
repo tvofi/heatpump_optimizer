@@ -1,0 +1,163 @@
+A. ACCEPTANCE HARNESS at c60b694056 with proto/r2/live.py, plant.py and houses.json (added as houses 14 to 17), 24 h, planned hourly.
+spike2 = the spike with the set-point as a tank temperature and written to the pump (WRITTEN=1); main = ab7f45c2ad.
+zones1 = one probe, lower zone from the last plan; same = the one reading given to both zones; top = the released combi option.
+main-14-top-6-b2.jsonl inner tank, two pipe pairs | top 6 even=26.77 bill=18.59 under=34.14 room_min=19.12 short_kwh=0.00 cut_kwh=35.12 kwh_hot=3.70 kwh_heat=15.22 gap=22.30 inside_gap=23.83 lowtop=0.00 starts=24.00
+main-15-top-6-b2.jsonl inner tank, one pipe pair | top 6 even=44.52 bill=50.29 under=9.71 room_min=20.35 short_kwh=0.00 cut_kwh=12.88 kwh_hot=22.60 kwh_heat=11.62 gap=12.90 inside_gap=14.70 lowtop=19.46 starts=14.00
+main-2-top-18-b2.jsonl fully mixed | top 18 even=47.93 bill=54.69 under=0.00 room_min=22.97 short_kwh=0.39 cut_kwh=6.05 kwh_hot=40.63 kwh_heat=0.62 gap=0.00 inside_gap=20.00 lowtop=76.58 starts=9.00
+spike2-0-zones1-18-b2.json layered 21 K | zones1 18 even=28.84 bill=31.34 under=0.06 room_min=21.94 short_kwh=0.00 cut_kwh=0.72 kwh_hot=4.71 kwh_heat=26.38 gap=21.90 inside_gap=20.00 lowtop=0.00 starts=11.00
+spike2-0-zones1-6-b2.jsonl layered 21 K | zones1 6 even=32.34 bill=37.89 under=0.01 room_min=21.97 short_kwh=0.00 cut_kwh=2.51 kwh_hot=4.29 kwh_heat=31.14 gap=21.10 inside_gap=20.00 lowtop=0.00 starts=16.00
+spike2-1-zones1-18-b2.json layered 10 K | zones1 18 even=33.22 bill=35.73 under=0.00 room_min=22.02 short_kwh=0.00 cut_kwh=0.85 kwh_hot=10.27 kwh_heat=22.65 gap=19.00 inside_gap=20.00 lowtop=6.02 starts=13.00
+spike2-1-zones1-6-b2.jsonl layered 10 K | zones1 6 even=35.99 bill=42.95 under=0.00 room_min=22.18 short_kwh=0.00 cut_kwh=0.27 kwh_hot=10.21 kwh_heat=28.41 gap=18.40 inside_gap=20.00 lowtop=8.50 starts=10.00
+spike2-14-same-6-b2.jsonl inner tank, two pipe pairs | same 6 even=27.75 bill=29.66 under=6.20 room_min=21.21 short_kwh=0.00 cut_kwh=1.35 kwh_hot=3.01 kwh_heat=27.37 gap=19.60 inside_gap=20.72 lowtop=0.00 starts=18.00
+spike2-14-zones1-6-b2.json inner tank, two pipe pairs | zones1 6 even=33.65 bill=39.16 under=0.06 room_min=21.94 short_kwh=0.00 cut_kwh=1.90 kwh_hot=4.46 kwh_heat=31.21 gap=22.20 inside_gap=23.57 lowtop=0.00 starts=11.00
+spike2-15-same-6-b2.jsonl inner tank, one pipe pair | same 6 even=32.92 bill=40.75 under=1.38 room_min=21.65 short_kwh=0.00 cut_kwh=0.00 kwh_hot=19.55 kwh_heat=18.64 gap=14.20 inside_gap=16.40 lowtop=42.45 starts=14.00
+spike2-15-zones1-6-b2.json inner tank, one pipe pair | zones1 6 even=44.35 bill=54.08 under=0.00 room_min=22.38 short_kwh=0.00 cut_kwh=0.00 kwh_hot=22.28 kwh_heat=20.71 gap=12.50 inside_gap=12.10 lowtop=18.32 starts=10.00
+spike2-16-same-6-b2.jsonl inner tank, two pairs, stirred | same 6 even=48.41 bill=56.32 under=0.00 room_min=22.87 short_kwh=0.26 cut_kwh=0.17 kwh_hot=26.22 kwh_heat=14.84 gap=0.00 inside_gap=1.19 lowtop=200.14 starts=7.00
+spike2-16-zones1-6-b2.json inner tank, two pairs, stirred | zones1 6 even=52.18 bill=61.16 under=0.00 room_min=22.85 short_kwh=0.26 cut_kwh=1.13 kwh_hot=26.42 kwh_heat=16.52 gap=0.00 inside_gap=1.20 lowtop=183.10 starts=11.00
+spike2-17-same-6-b2.jsonl coil, one pipe pair | same 6 even=32.87 bill=40.76 under=1.01 room_min=21.73 short_kwh=0.00 cut_kwh=0.00 kwh_hot=19.20 kwh_heat=18.91 gap=14.20 inside_gap=20.00 lowtop=43.22 starts=14.00
+spike2-17-zones1-6-b2.json coil, one pipe pair | zones1 6 even=43.93 bill=53.74 under=0.00 room_min=22.32 short_kwh=0.00 cut_kwh=0.00 kwh_hot=21.21 kwh_heat=21.54 gap=12.40 inside_gap=20.00 lowtop=24.48 starts=9.00
+spike2-2-same-18-b2.jsonl fully mixed | same 18 even=46.48 bill=52.23 under=0.00 room_min=22.97 short_kwh=0.51 cut_kwh=0.00 kwh_hot=29.94 kwh_heat=8.48 gap=0.00 inside_gap=20.00 lowtop=216.22 starts=6.00
+spike2-2-same-6-b2.jsonl fully mixed | same 6 even=48.73 bill=56.52 under=0.00 room_min=22.87 short_kwh=0.30 cut_kwh=0.22 kwh_hot=27.45 kwh_heat=13.43 gap=0.00 inside_gap=20.00 lowtop=204.13 starts=9.00
+spike2-2-zones1-18-b2.json fully mixed | zones1 18 even=46.65 bill=52.78 under=0.00 room_min=22.97 short_kwh=0.48 cut_kwh=0.14 kwh_hot=28.49 kwh_heat=11.24 gap=0.00 inside_gap=20.00 lowtop=168.43 starts=6.00
+spike2-2-zones1-6-b2.jsonl fully mixed | zones1 6 even=51.78 bill=61.35 under=0.00 room_min=22.85 short_kwh=0.30 cut_kwh=0.23 kwh_hot=28.25 kwh_heat=15.96 gap=0.00 inside_gap=20.00 lowtop=185.39 starts=8.00
+the same, spike and main without WRITTEN (the inner-tank houses of this set are left out: the plant was wrong then):
+main-2-top-6-b1.jsonl fully mixed | top 6 even=44.83 bill=52.60 under=0.00 room_min=22.90 short_kwh=0.31 cut_kwh=7.46 kwh_hot=37.22 kwh_heat=4.90 gap=0.00 inside_gap=0.01 lowtop=115.45 starts=14.00
+spike-2-same-6-b1.jsonl fully mixed | same 6 even=49.16 bill=56.37 under=0.00 room_min=22.81 short_kwh=0.30 cut_kwh=0.06 kwh_hot=25.50 kwh_heat=14.33 gap=0.00 inside_gap=0.01 lowtop=208.55 starts=7.00
+spike-2-zones1-6-b1.jsonl fully mixed | zones1 6 even=51.32 bill=60.03 under=0.00 room_min=22.79 short_kwh=0.30 cut_kwh=0.63 kwh_hot=23.93 kwh_heat=18.38 gap=0.00 inside_gap=0.01 lowtop=200.22 starts=4.00
+
+B. proto/r2/layered.py, planned hourly. Name: STOP-PLANT_SETUP_ARM; STOP plan = the pump stops at the plan's tank set-point, never above 60 C; tap = at the tap number; 60 = at 60 C. whole = no diverter, mixed = fully mixed; d12-35, -385, -455 = installs 105, 719, 837; lawsame = one reading for both zones. Under each run its first steps that missed hot water.
+18 done
+60-lay50_d12-35_today1             kwh 48.0 cost 34.97 net -59.97 miss 0.0/10.4 cold 9.07 rooms 30.1 top [49.7, 58.2, 59.9] low [16.6, 22.6, 32.6] starts 10
+
+60-lay50_d12-385_today1            kwh 14.2 cost 16.29 net -121.19 miss 0.0/10.4 cold 10.44 rooms 22.2 top [54.8, 58.5, 59.9] low [13.5, 18.5, 42.3] starts 12
+
+60-lay50_d12-455_today1            kwh 13.6 cost 16.53 net -114.71 miss 0.0/10.4 cold 10.44 rooms 23.63 top [49.9, 59.8, 59.9] low [13.9, 17.5, 36.3] starts 13
+
+60-mixed_field_today1              kwh 50.6 cost 66.97 net -107.25 miss 0.08/6.5 cold 0.3 rooms 0.0 top [29.3, 42.9, 45.6] low [29.3, 42.9, 45.6] starts 8
+      mixed field today1 sum 0.04 steps 6 setp 45.0 min 40.0
+         h7.25 top 44.8 plan 42.9 low 44.8 tap 39.6 miss 0.004
+         h7.50 top 44.7 plan 42.9 low 44.7 tap 39.5 miss 0.005
+         h7.75 top 44.6 plan 42.9 low 44.6 tap 39.4 miss 0.006
+         h8.75 top 42.7 plan 40.7 low 42.7 tap 37.8 miss 0.009
+         h17.00 top 43.5 plan 43.5 low 43.5 tap 38.4 miss 0.009
+         h17.25 top 44.4 plan 43.5 low 44.4 tap 39.3 miss 0.004
+60-whole_field_today1              kwh 35.6 cost 53.36 net -105.71 miss 0.41/6.5 cold 6.32 rooms 4.78 top [43.8, 44.9, 50.0] low [22.3, 27.9, 40.9] starts 10
+      whole field today1 sum 0.41 steps 32 setp 45.0 min 40.0
+         h6.00 top 48.8 plan 48.8 low 33.2 tap 39.3 miss 0.004
+         h6.25 top 48.5 plan 46.0 low 28.6 tap 38.0 miss 0.012
+         h6.50 top 48.2 plan 43.7 low 30.5 tap 38.3 miss 0.010
+         h6.75 top 47.9 plan 43.2 low 33.0 tap 38.7 miss 0.008
+         h7.00 top 47.6 plan 47.6 low 34.1 tap 38.8 miss 0.012
+         h7.25 top 47.2 plan 44.2 low 27.9 tap 37.0 miss 0.030
+plan-lay50_d12-35_law1             kwh 61.1 cost 44.02 net -58.69 miss 0.04/10.4 cold 9.18 rooms 18.3 top [49.7, 55.3, 59.9] low [17.9, 26.1, 35.0] starts 8
+      lay50 d12-35 law1 sum 0.04 steps 4 setp 77.5 min 61.2
+         h7.75 top 53.9 plan 61.6 low 21.2 tap 39.6 miss 0.007
+         h19.50 top 54.8 plan 64.2 low 19.0 tap 39.6 miss 0.006
+         h19.75 top 54.0 plan 63.1 low 18.4 tap 38.9 miss 0.015
+         h20.00 top 54.3 plan 54.3 low 17.9 tap 39.0 miss 0.011
+plan-lay50_d12-385_law1            kwh 22.1 cost 19.59 net -128.51 miss 0.31/10.4 cold 10.15 rooms 7.71 top [49.1, 54.8, 59.9] low [13.8, 19.7, 37.3] starts 13
+      lay50 d12-385 law1 sum 0.31 steps 14 setp 77.4 min 61.1
+         h7.75 top 51.7 plan 64.2 low 21.3 tap 38.2 miss 0.028
+         h8.00 top 49.1 plan 49.1 low 20.5 tap 36.4 miss 0.023
+         h17.75 top 54.5 plan 66.2 low 18.7 tap 39.3 miss 0.007
+         h18.00 top 52.7 plan 52.7 low 18.4 tap 38.1 miss 0.024
+         h18.50 top 55.2 plan 67.0 low 17.5 tap 39.5 miss 0.007
+         h18.75 top 52.8 plan 64.5 low 17.1 tap 37.9 miss 0.027
+plan-lay50_d12-455_law1            kwh 17.4 cost 19.58 net -116.37 miss 0.1/10.4 cold 10.44 rooms 15.28 top [49.9, 56.8, 59.9] low [14.1, 17.9, 37.0] starts 13
+      lay50 d12-455 law1 sum 0.10 steps 7 setp 79.4 min 63.1
+         h7.75 top 53.7 plan 63.6 low 18.5 tap 38.8 miss 0.019
+         h8.00 top 53.6 plan 53.6 low 18.1 tap 38.6 miss 0.009
+         h18.00 top 54.6 plan 54.6 low 17.0 tap 39.0 miss 0.013
+         h19.50 top 56.0 plan 66.5 low 15.5 tap 39.5 miss 0.007
+         h19.75 top 54.0 plan 64.4 low 15.3 tap 38.2 miss 0.025
+         h20.00 top 54.2 plan 54.2 low 15.1 tap 38.3 miss 0.019
+plan-lay50_field_law1              kwh 31.2 cost 35.06 net -122.03 miss 0.0/6.5 cold 0.0 rooms 0.27 top [52.5, 55.8, 59.9] low [21.8, 26.9, 39.1] starts 9
+
+plan-mixed_field_law1              kwh 48.2 cost 62.66 net -109.1 miss 0.21/6.5 cold 2.95 rooms 0.0 top [26.0, 41.8, 49.1] low [26.0, 41.8, 49.1] starts 9
+      mixed field law1 sum 0.20 steps 19 setp 57.3 min 49.2
+         h7.75 top 44.1 plan 53.0 low 44.1 tap 39.0 miss 0.010
+         h8.00 top 43.0 plan 43.0 low 43.0 tap 38.1 miss 0.008
+         h8.25 top 43.3 plan 47.9 low 43.3 tap 38.3 miss 0.007
+         h8.50 top 43.5 plan 52.3 low 43.5 tap 38.5 miss 0.006
+         h8.75 top 41.3 plan 52.0 low 41.3 tap 36.6 miss 0.013
+         h18.00 top 42.6 plan 42.6 low 42.6 tap 37.8 miss 0.018
+plan-mixed_field_lawsame           kwh 43.1 cost 55.69 net -114.82 miss 1.09/6.5 cold 6.5 rooms 0.0 top [26.2, 37.8, 45.2] low [26.2, 37.8, 45.2] starts 11
+      mixed field lawsame sum 1.09 steps 32 setp 55.5 min 47.4
+         h6.00 top 40.0 plan 40.0 low 40.0 tap 35.5 miss 0.027
+         h6.25 top 40.7 plan 45.2 low 40.7 tap 36.1 miss 0.023
+         h6.50 top 41.5 plan 49.8 low 41.5 tap 36.7 miss 0.019
+         h6.75 top 40.5 plan 49.5 low 40.5 tap 35.9 miss 0.024
+         h7.00 top 41.1 plan 41.1 low 41.1 tap 36.4 miss 0.035
+         h7.25 top 41.2 plan 46.0 low 41.2 tap 36.6 miss 0.034
+plan-whole_field_law1              kwh 44.3 cost 57.12 net -109.16 miss 0.67/6.5 cold 4.6 rooms 0.0 top [39.8, 46.2, 50.2] low [25.2, 32.4, 45.7] starts 11
+      whole field law1 sum 0.67 steps 24 setp 60.5 min 52.4
+         h8.00 top 47.6 plan 47.6 low 32.4 tap 38.3 miss 0.007
+         h8.25 top 47.4 plan 52.0 low 33.7 tap 38.5 miss 0.006
+         h8.50 top 47.2 plan 54.3 low 32.4 tap 38.1 miss 0.008
+         h8.75 top 47.0 plan 54.0 low 29.1 tap 37.2 miss 0.011
+         h17.00 top 45.4 plan 45.4 low 30.3 tap 36.5 miss 0.021
+         h17.25 top 45.1 plan 50.2 low 32.6 tap 36.9 miss 0.019
+plan-whole_field_lawsame           kwh 30.1 cost 41.24 net -115.9 miss 1.15/6.5 cold 6.5 rooms 1.19 top [38.0, 44.3, 50.0] low [22.8, 27.6, 37.7] starts 19
+      whole field lawsame sum 1.15 steps 32 setp 52.1 min 43.9
+         h6.00 top 48.8 plan 48.8 low 31.5 tap 38.9 miss 0.007
+         h6.25 top 48.5 plan 48.6 low 26.7 tap 37.6 miss 0.014
+         h6.50 top 48.2 plan 48.4 low 24.8 tap 36.9 miss 0.018
+         h6.75 top 47.8 plan 48.2 low 31.2 tap 38.2 miss 0.011
+         h7.00 top 47.5 plan 47.5 low 33.7 tap 38.6 miss 0.014
+         h7.25 top 47.1 plan 47.2 low 27.5 tap 36.9 miss 0.031
+tap-lay50_d12-35_law1              kwh 59.0 cost 42.61 net -59.42 miss 0.5/10.4 cold 10.44 rooms 20.04 top [47.2, 51.2, 54.9] low [17.7, 25.6, 35.1] starts 8
+      lay50 d12-35 law1 sum 0.49 steps 21 setp 77.3 min 61.0
+         h6.75 top 51.8 plan 68.2 low 23.9 tap 38.9 miss 0.010
+         h7.25 top 52.3 plan 61.0 low 22.4 tap 38.9 miss 0.018
+         h7.50 top 52.4 plan 67.8 low 21.5 tap 38.7 miss 0.021
+         h7.75 top 49.7 plan 64.8 low 20.6 tap 36.9 miss 0.050
+         h8.00 top 47.2 plan 47.2 low 19.9 tap 35.2 miss 0.031
+         h8.25 top 54.0 plan 57.2 low 19.6 tap 39.2 miss 0.005
+tap-lay50_d12-385_law1             kwh 21.2 cost 18.55 net -129.23 miss 0.94/10.4 cold 10.44 rooms 7.94 top [47.3, 50.5, 54.9] low [13.7, 19.4, 37.3] starts 11
+      lay50 d12-385 law1 sum 0.93 steps 28 setp 77.1 min 60.8
+         h6.50 top 51.9 plan 68.2 low 25.0 tap 39.2 miss 0.007
+         h6.75 top 50.4 plan 66.5 low 24.4 tap 38.2 miss 0.017
+         h7.25 top 52.4 plan 68.5 low 22.7 tap 39.0 miss 0.016
+         h7.50 top 49.8 plan 65.6 low 21.8 tap 37.2 miss 0.045
+         h7.75 top 47.3 plan 62.7 low 21.0 tap 35.5 miss 0.072
+         h8.00 top 47.5 plan 47.5 low 20.2 tap 35.4 miss 0.029
+tap-lay50_d12-455_law1             kwh 16.4 cost 18.24 net -116.96 miss 0.75/10.4 cold 10.44 rooms 14.0 top [49.2, 52.8, 54.9] low [14.1, 17.8, 36.5] starts 13
+      lay50 d12-455 law1 sum 0.75 steps 31 setp 79.1 min 62.8
+         h6.25 top 53.8 plan 65.7 low 20.8 tap 39.4 miss 0.006
+         h6.50 top 52.6 plan 64.4 low 20.4 tap 38.6 miss 0.014
+         h6.75 top 51.4 plan 63.0 low 20.1 tap 37.8 miss 0.021
+         h7.00 top 53.9 plan 53.9 low 19.8 tap 39.2 miss 0.013
+         h7.25 top 53.0 plan 64.0 low 19.3 tap 38.6 miss 0.023
+         h7.50 top 53.0 plan 68.4 low 18.9 tap 38.5 miss 0.024
+tap-mixed_field_law1               kwh 46.4 cost 60.76 net -111.05 miss 0.57/6.5 cold 6.5 rooms 0.0 top [25.8, 40.3, 43.9] low [25.8, 40.3, 43.9] starts 9
+      mixed field law1 sum 0.57 steps 32 setp 58.2 min 50.0
+         h6.00 top 43.8 plan 43.8 low 43.8 tap 38.7 miss 0.008
+         h6.25 top 43.0 plan 48.5 low 43.0 tap 38.0 miss 0.012
+         h6.50 top 43.0 plan 52.8 low 43.0 tap 38.1 miss 0.011
+         h6.75 top 42.0 plan 52.4 low 42.0 tap 37.2 miss 0.017
+         h7.00 top 42.7 plan 42.7 low 42.7 tap 37.8 miss 0.022
+         h7.25 top 42.5 plan 47.3 low 42.5 tap 37.6 miss 0.024
+tap-whole_field_law1               kwh 44.7 cost 58.18 net -109.11 miss 0.58/6.5 cold 5.19 rooms 0.0 top [41.4, 45.0, 50.0] low [25.2, 34.1, 44.5] starts 10
+      whole field law1 sum 0.58 steps 26 setp 58.0 min 49.8
+         h7.50 top 47.2 plan 51.5 low 35.3 tap 38.8 miss 0.012
+         h7.75 top 46.7 plan 50.9 low 30.5 tap 37.4 miss 0.026
+         h8.00 top 46.3 plan 46.3 low 28.1 tap 36.5 miss 0.014
+         h8.25 top 46.1 plan 50.8 low 32.0 tap 37.3 miss 0.011
+         h8.50 top 45.9 plan 53.6 low 32.0 tap 37.2 miss 0.011
+         h8.75 top 45.7 plan 53.3 low 28.7 tap 36.3 miss 0.015
+
+C. proto/r2/equal.py: four series of a 24 h plan compared, tree with stored_volumes.patch
+hand/winter_mild/None bit-equal
+hand/winter_mild/layered bit-equal
+hand/winter_mild/tank_in_tank bit-equal
+hand/winter_mild/uniform bit-equal
+old/winter_mild/internal_coil bit-equal
+old/winter_mild/tank_in_tank bit-equal
+old/winter_mild/external_station bit-equal
+hand/winter_cold/None bit-equal
+hand/winter_cold/layered bit-equal
+hand/winter_cold/tank_in_tank bit-equal
+hand/winter_cold/uniform bit-equal
+old/winter_cold/internal_coil bit-equal
+old/winter_cold/tank_in_tank bit-equal
+old/winter_cold/external_station bit-equal
