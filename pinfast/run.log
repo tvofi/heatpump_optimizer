@@ -53,3 +53,5 @@
 02:07:07 KILLED custom_components/heatpump_optimizer/sysid.py:137 GUARD_OFF by tests/features_model.py (130s): ... a defrost window of an experiment's half-hour cycle, and the configured one that closes at its start, teach the derate; null control, a stub, a short window
 02:07:08 KILLED custom_components/heatpump_optimizer/fabric_learning.py:411 GUARD_OFF by tests/features_model.py (133s): a stored gains profile loads where it holds 24 numbers, each at least 0; an absent or short one keeps the profile held, an unreadable one leaves none
 02:07:29 KILLED custom_components/heatpump_optimizer/sysid.py:2716 CMP_BOUND by tests/features_model.py (131s): ... a fit is metered where every heating sample was, the relax's zero needing no meter; one estimated sample leaves it unmetered, a faint one too
+02:08:44 KILLED custom_components/heatpump_optimizer/zone_learning.py:55 CLAMP_DROP by tests/features_model.py (124s): a fold never leaves the ratio's bounds, from either one
+02:08:44 1 site(s) not killed by the first drivers; the rest of the table's drivers follow
