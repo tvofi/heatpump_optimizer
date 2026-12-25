@@ -4,10 +4,10 @@ head=d3cb080479f2160a16a0ce7a7cdfcaa0eff27a13
 main=84146f56781945bdeee9616d78bf26a05749903f
 shard=1/1
 state=partial
-written=16
+written=17
 survivors=0
 
-46 site(s): 16 killed, 30 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 12 min on 4 workers.
+46 site(s): 17 killed, 29 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 12 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/dhw_start.py:80 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/dhw_start.py:95 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -25,6 +25,7 @@ pinned   custom_components/heatpump_optimizer/pump_arbiter.py:1468 RETURN_DEL --
 pinned   custom_components/heatpump_optimizer/pump_arbiter.py:1925 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[arg-type] did not grow; by_code[index] did not grow
 pinned   custom_components/heatpump_optimizer/pump_arbiter.py:1926 GUARD_OFF -- killed by tests/block_duty.py: R11-OUTSIDE-DUTY-LEDGER-KEPT: the step's mode write is noted step and the off restore's release
 pinned   custom_components/heatpump_optimizer/pump_arbiter.py:1930 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+pinned   custom_components/heatpump_optimizer/pump_arbiter.py:1938 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 OPEN custom_components/heatpump_optimizer/dhw_start.py:80 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 32 
 OPEN custom_components/heatpump_optimizer/dhw_start.py:84 CONST -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 24 
 OPEN custom_components/heatpump_optimizer/dhw_start.py:91 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 31 
@@ -54,7 +55,6 @@ OPEN custom_components/heatpump_optimizer/freq_control.py:277 GUARD_OFF -- table
 OPEN custom_components/heatpump_optimizer/freq_control.py:280 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 OPEN custom_components/heatpump_optimizer/pump_arbiter.py:1923 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 27 
 OPEN custom_components/heatpump_optimizer/pump_arbiter.py:1923 GUARD_OFF -- table's own verdict: killed by tests/guard_pins.py; crash: {'tests/guard_pins.py': 'TypeError: list indices must be integers or slices, not NoneType'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 27 
-OPEN custom_components/heatpump_optimizer/pump_arbiter.py:1938 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 
-still running: base tests/features.py for 8 min; null tests/features.py for 8 min; custom_components/heatpump_optimizer/pump_arbiter.py:1938 RETURN_DEL tests/typing_ruler.py for 0 min; custom_components/heatpump_optimizer/dhw_start.py:91 GUARD_OFF tests/features_inputs.py for 0 min
+still running: base tests/features.py for 9 min; null tests/features.py for 9 min; custom_components/heatpump_optimizer/dhw_start.py:91 GUARD_OFF tests/features_inputs.py for 1 min; custom_components/heatpump_optimizer/duty_switch.py:880 CMP_BOUND tests/features_inputs.py for 0 min
 VERDICT: INCOMPLETE
