@@ -62,3 +62,4 @@
 19:41:06 harmless comment under tests/features.py: LIVES 1430s
 19:41:06 KILLED custom_components/heatpump_optimizer/coordinator.py:677 GUARD_OFF by tests/features.py (4s): D1-s4-02: a returned plan whose status starts 'failed' is a failed solve -- refused, counted, and never published
 19:41:06 KILLED custom_components/heatpump_optimizer/coordinator.py:7813 GUARD_OFF by tests/features.py (1038s): UX-5 the price tile and the card's what-if both price the active setback
+19:44:51 KILLED custom_components/heatpump_optimizer/freq_control.py:280 RETURN_DEL by tests/features.py (225s): the recommendation is the LOWEST evidenced frequency that delivers
