@@ -5,7 +5,7 @@ target=0bb87ad2d4b0f6d9bf26619873e17dd89f8e7f05
 main=659aa761a9d82437857193287e2270798c9fe431
 tree=e1f1190ec4e6c3d5f3765ee6df28afd206274698
 
-replay: NOT RUN to its end yet: running for 6 min, last line: -- replay install-away.json
+replay: NOT RUN to its end yet: running for 9 min, last line: -- replay install-away.json
 self-test launch: NOT RUN
 self-test policy-lint-mutants: NOT RUN
 self-test fragment-check: NOT RUN
