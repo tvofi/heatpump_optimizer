@@ -1,3 +1,4 @@
 1798189190 INIT r12-ciproxy-batch-tools-99585f95-suites-rest
 1798189193 CKPT brief read, setting up checkout snapshot ca27edd4d5ac
 1798189205 INBOX acked through 1
+1798189223 CKPT setup: unshallow and pinned checkout running detached snapshot 64d0baeba374
