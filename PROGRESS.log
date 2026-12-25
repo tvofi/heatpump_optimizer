@@ -1,2 +1,4 @@
 1798206247 INIT r12-ciproxy-emitter-rows8-2f3b91b2-second
 1798206249 HB waits for done-second
+1798206388 HALT ended the run 8372
+1798206389 DONE STOP received from inbox (replaced by rows9); box run ended as it stood, no RESULT claimed beyond what was published
