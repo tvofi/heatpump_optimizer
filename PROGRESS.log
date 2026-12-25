@@ -1,3 +1,4 @@
 1798232532 INIT r12-fix-r12-outside-learn-freeze-r2
 1798232610 HB alive
 1798232735 INBOX acked through 2
+1798232947 CKPT design settled: departure instant against each sample's start snapshot a98952138235
