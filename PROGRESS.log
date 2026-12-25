@@ -10,3 +10,4 @@
 1798234509 INBOX acked through 1
 1798234630 HB waits for done-L
 1798234936 CKPT STOPPED on NOTE: round 4 unfinished; what is left is in STATE.md of this snapshot; design/r13-per-room untouched at eb8931858b snapshot 3c853467aa78
+1798234941 DONE stopped by order, unfinished: resume from snapshot 3c853467aa782071f2a0da113c2ce3a5a800368e on handoff-wip/r12-design-r13-per-room-r4-comms, read STATE.md first; design/r13-per-room unchanged
