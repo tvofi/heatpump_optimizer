@@ -519,6 +519,13 @@ def check_cases(lab: Lab, t, plan: dict) -> None:
       and f"NEEDS-REVIEW unless over's verdict judged the join {over[:12]}" in text)
     lab.verdict(f"probe/pre-side-r2-{over[:8]}", f"Fix review: merge {over}")
     t("check: null, the item's own next round does", "NEEDS-REVIEW" not in go(over, [])[1])
+    low = lab.head("low", {"low.txt": "1\n"})
+    tall = lab.head("tall", {"tall.txt": "1\n"}, at=low)
+    fork = lab.head("fork", {"fork.txt": "1\n"}, at=low)
+    lab.git("merge", "-q", "--no-ff", "-m", "Merge tall", tall)
+    lab.merge_ok("fork", lab.git("rev-parse", "HEAD"))
+    t("check: nor what stands on an older commit of a member", f"NEEDS-REVIEW unless fork's verdict judged the join {fork[:12]} repair: fork.txt"
+      in go(lab.git("rev-parse", "HEAD"), [bb.Member("tall", tall)])[1])
     t("check: a member the base holds is under everything and withholds nothing", "NEEDS-REVIEW" not in go(over, [bb.Member("root", lab.base)])[1])
     t("check: a head that main holds is refused, with the way to read it", "--main" in refuses(
         bb.check, repo, lab.base, fix, fix, [], lab.verdicts()))

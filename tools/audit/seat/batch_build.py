@@ -129,6 +129,11 @@ def contains(repo, whole: str, part: str) -> bool:
     return run(repo, "merge-base", "--is-ancestor", part, whole, ok=(0, 1)).returncode == 0
 
 
+def history(repo, head: str, *without: str) -> set[str]:
+    """Every commit of the head that none of the others holds: one walk where many are asked for."""
+    return set(out(repo, "rev-list", head, *(f"^{w}" for w in without)).split())
+
+
 def missing(repo, shas) -> list[str]:
     asked = sorted(set(shas))
     got = run(repo, "cat-file", "--batch-check", stdin="".join(f"{s}\n" for s in asked)).stdout.splitlines()
@@ -299,16 +304,17 @@ def discover(repo, base: str, roster: dict, verdicts: list[Verdict], listing: st
     batches = [(r, s) for r, s in refs if (r in batch_refs if batch_refs else BATCH_REF.fullmatch(r))]
     recorded = [c for g in roster.get("groups", []) if SHA.fullmatch(c := (g.get("resume") or {}).get("commit") or "")]
     gone = fetch_missing(repo, [s for _, s in batches] + [v.sha for v in verdicts if v.word == "merge"] + recorded)
+    old, holds = history(repo, base), {r: history(repo, s, base) for r, s in batches if s not in gone}
     left = [(f"batch {r}", "its head could not be read, so what it holds is unknown") for r, s in batches if s in gone]
     newest: dict[str, Verdict] = {}
     for v in sorted(verdicts, key=lambda v: (v.when, v.word == "blocked")):
         newest[v.item] = v
 
-    def is_batch(ref: str, tip: str, v: Verdict) -> bool:
+    def is_batch(ref: str, v: Verdict) -> bool:
         """An item's own branch may say "batch" in its name; it is one when it brings another item's reviewed head."""
         return ref in batch_refs or not own_branch(ref, v.item) or any(
-            w.word == "merge" and w.item != v.item and w.sha not in gone and contains(repo, tip, w.sha)
-            and not contains(repo, v.sha, w.sha) for w in verdicts)
+            w.word == "merge" and w.item != v.item and w.sha in holds[ref] and not contains(repo, v.sha, w.sha)
+            for w in verdicts)
 
     found, taken = [], set()
     for v in newest.values():
@@ -318,12 +324,11 @@ def discover(repo, base: str, roster: dict, verdicts: list[Verdict], listing: st
         where = f"{v.item} {v.sha[:12]}"
         if v.sha in gone:
             left.append((where, "the head could not be read"))
-        elif contains(repo, base, v.sha):
+        elif v.sha in old:
             continue
         elif held is None:
             left.append((where, why))
-        elif (home := next((r for r, s in batches if s not in gone and contains(repo, s, v.sha)
-                             and is_batch(r, s, v)), None)):
+        elif (home := next((r for r, has in holds.items() if v.sha in has and is_batch(r, v)), None)):
             left.append((where, f"in batch {home.removeprefix('refs/heads/')}"))
         else:
             g = group_of(roster, v.item, v.sha)
@@ -436,7 +441,8 @@ def propose(repo, base: str, members: list[Member], needs: dict,
     the choice is made again, so the set printed has been joined as a whole. `keep` leaves nobody out: each collision
     is then a note on the member, for a build that a seat resolves."""
     by = {m.sha: m for m in members}
-    inside = {a: frozenset(b for b in by if b != a and contains(repo, a, b)) for a in by}
+    held = {a: history(repo, a) for a in by}
+    inside = {a: frozenset(b for b in by if b != a and b in held[a]) for a in by}
     order = [m.sha for m in ordered(members, {s: needs[s] | inside[s] for s in by})]
     files = {s: touched(repo, base, s) for s in order}
     clash: dict[frozenset, list[str]] = {}
@@ -674,23 +680,27 @@ def readers(repo, base: str, head: str, main: str, members: list[Member], commit
     """({commit: the verdict that judged it}, {commit: {item: verdict that holds it and does not say so}}, the `join`
     items without a verdict here), over the batch's own commits.
 
-    A verdict judges its item's change. So it covers what lies under its head, but not a commit that stands on a
-    member or on another item's reviewed head: that one is the join, and a lane cut from the batch holds it unread.
-    History cannot tell such a lane from the joined head, so the caller names the join's own item."""
+    A verdict judges its item's change. So it covers what lies under its head, but not a commit that stands on any
+    of a member's commits or on another item's reviewed head: that one is the join, and a lane cut from the batch
+    holds it unread. History cannot tell such a lane from the joined head, so the caller names the join's own item."""
     inside = {c["sha"] for c in commits} - {m.sha for m in members}
     reviewed = sorted((v for v in verdicts if v.sha in inside and v.word == "merge" and not v.fault
                        and ruling(verdicts, v.sha)[0]), key=lambda v: v.when)
-    lines = {v.sha for v in reviewed}
-    below = {s: set(out(repo, "rev-list", s, f"^{base}", f"^{main}").split()) for s in lines}
-    lines |= {m.sha for m in members if not contains(repo, base, m.sha)}
-    above = {s: set(out(repo, "rev-list", "--ancestry-path", f"{s}..{head}").split()) for s in lines}
+    below = {v.sha: history(repo, v.sha, base, main) for v in reviewed}
+    above = {s: set(out(repo, "rev-list", "--ancestry-path", f"{s}..{head}").split()) for s in below}
+    items: dict[str, set] = {}
+    for v in reviewed:
+        items.setdefault(v.sha, set()).add(v.item)
+    on_member = set().union(*(history(repo, m.sha, base, main) for m in members))
     by, over = {}, {}
-    for c in (c["sha"] for c in commits):
+    for row in commits:  # oldest first, so a parent is settled before what stands on it
+        c, joins = row["sha"], not on_member.isdisjoint(row["parents"])
+        if joins:
+            on_member.add(c)
         holds = [v for v in reviewed if c in below[v.sha]]
-        stands = {s for s in lines if c in above[s]}
 
         def judges(v: Verdict) -> bool:
-            return v.item in join or all(any(w.sha == s and w.item == v.item for w in reviewed) for s in stands)
+            return v.item in join or not joins and all(v.item in items[s] for s in below if c in above[s])
 
         by[c] = next((v for v in holds if judges(v)), None)
         over[c] = {v.item: v for v in holds}
