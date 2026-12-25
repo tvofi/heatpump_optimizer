@@ -7,7 +7,7 @@ state=partial
 written=0
 survivors=0
 
-22 site(s): 0 killed, 22 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 8 min on 4 workers.
+22 site(s): 0 killed, 22 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 10 min on 4 workers.
 
 OPEN custom_components/heatpump_optimizer/dhw_charges.py:379 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
 OPEN custom_components/heatpump_optimizer/dhw_charges.py:413 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
@@ -33,5 +33,7 @@ OPEN custom_components/heatpump_optimizer/zone_solver.py:500 CLAMP_DROP -- table
 OPEN custom_components/heatpump_optimizer/zone_solver.py:520 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
 UNCHANGED RUN RED tests/features_inputs.py: combi recount (solve): the published fraction is heat_energy's rule over the space flux the last hot-water build was handed, the settled one, bitwise -- and that day's first round and its sign-flipped
 
-still running: base tests/features_model.py for 8 min
+still running: base tests/features_model.py for 10 min
+
+ENDED: the script was ended from outside
 VERDICT: INCOMPLETE
