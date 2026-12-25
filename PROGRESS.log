@@ -1,1 +1,3 @@
 1798208065 INIT r12-ciproxy-d2-abl-armsb
+1798208077 HB alive
+1798208077 CKPT INIT: brief read, claimed ciproxy-d2-abl-armsb; starting setup snapshot 785e3c2f2fb9
