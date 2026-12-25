@@ -91,7 +91,7 @@ RETAIN_FLOOR_MAX_B4_FACTOR = 3.0
 RETAIN_FLOOR_B = 512
 
 _C = {"msm": 0, "yield": 0, "calls": 0, "in_solve": False, "noyield": False,
-      "replay": None, "replay_idx": 0, "record": []}
+      "replay": None, "replay_idx": {}, "record": []}
 _LEAK: list = []
 _real_sleep = time.sleep
 
@@ -156,14 +156,15 @@ def _inline_run(fn, a, _cancelled=None):
     and the retained bytes concern the coordinator, not the solver. Bytes a
     solve retains are therefore invisible here; ``stress.py``'s retention
     arm (``retention_readings``) meters them in one long-lived process."""
-    if _C["replay"] is not None:
-        idx = _C["replay_idx"] % len(_C["replay"])
-        _C["replay_idx"] += 1
-        return copy.deepcopy(_C["replay"][idx])
+    if _C["replay"] is not None:  # by job: a what-if's answer is no plan, and the first cycle runs no what-if
+        same = [r for job, r in _C["replay"] if job == fn.__name__]
+        idx = _C["replay_idx"].get(fn.__name__, 0)
+        _C["replay_idx"][fn.__name__] = idx + 1
+        return copy.deepcopy(same[idx % len(same)])
     _C["in_solve"] = True
     try:
         r = fn(*a)
-        _C["record"].append(r)
+        _C["record"].append((fn.__name__, r))
         return r
     finally:
         _C["in_solve"] = False
@@ -289,13 +290,13 @@ def _measure(label: str, trace: bool) -> dict:
 
 def measure_label(label: str) -> dict:
     """Counting pass (real solves, no tracemalloc), then the memory pass."""
-    _C["record"], _C["replay"], _C["replay_idx"] = [], None, 0
+    _C["record"], _C["replay"], _C["replay_idx"] = [], None, {}
     out = measure(label, False)
-    _C["replay"], _C["replay_idx"] = _C["record"], 0
+    _C["replay"], _C["replay_idx"] = _C["record"], {}
     try:
         out["retained_b_per_cycle"] = measure(label, True)["retained_b_per_cycle"]
     finally:
-        _C["replay"], _C["replay_idx"] = None, 0
+        _C["replay"], _C["replay_idx"] = None, {}
     return out
 
 
