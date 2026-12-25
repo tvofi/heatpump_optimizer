@@ -34,6 +34,11 @@
     "old": "            per_cop = deficit / max(cop_end, 1e-6) + buffer_per_cop(buffer_deficit)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`per_cop = deficit / (cop_end) + buffer_per_cop(buffer_deficit)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:_unrefused CLAMP_DROP a27edec6": {
+    "killed_by": "tests/features_dhw.py",
+    "old": "        taken[i] = min(space[i], max(floor, _taken_kw(opt.model, weather, int(i), float(heat[i]), float(refused[i]), float(dhw[i]))))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`taken[i] = (space[i])`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=2. Each of the 2 sites under this anchor was killed."
+  },
   "custom_components/heatpump_optimizer/published_plan.py:dhw_plan_info CLAMP_DROP cddeab13": {
     "killed_by": "tests/guard_pins.py",
     "old": "            float(max(plan.floor_temps[0], plan.ready_temps[0])) if n_steps else float(params.dhw_min_temp)),",

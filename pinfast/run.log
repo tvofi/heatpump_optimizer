@@ -68,3 +68,6 @@
 04:13:22 KILLED custom_components/heatpump_optimizer/optimizer.py:2067 RETURN_DEL by tests/guard_pins.py (17s): R11-D3-PINS-solver deb28126 0.1 kW steps not logged active; R11-D3-PINS-solver 4e5a67b9 0.1 kW steps not planned heating hours; R11-D3-PINS-solver ed5e3ec5 0.1 
 04:24:10 harmless comment under tests/features_inputs.py: LIVES 59s
 04:24:10 KILLED custom_components/heatpump_optimizer/optimizer.py:1109 GUARD_OFF by tests/features_inputs.py (68s): combi recount (solve): the published fraction is heat_energy's rule over the space flux the shipped plan's last hot-water build was handed, the settled one, bit
+04:31:41 harmless comment under tests/features_dhw.py: LIVES 73s
+04:31:41 KILLED custom_components/heatpump_optimizer/optimizer.py:2211 CLAMP_DROP by tests/features_dhw.py (44s): small radiators that need 47.8 C water keep the rooms as warm under a hot-water limit of 40, 45 or 50 C as without one (0.37, 0.26 and 0.10 kelvin-hours a day u
+04:31:49 KILLED custom_components/heatpump_optimizer/optimizer.py:2211 CLAMP_DROP by tests/features_dhw.py (73s): a combi store's plan that fills the store to its limit pays for no heat the full store refuses; the heat a full combi store refuses comes off the plan at the st
