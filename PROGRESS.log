@@ -116,3 +116,4 @@
 1798223918 CKPT selftest step moved-path-reader rc=0 snapshot df8611c54f77
 1798223925 CKPT selftest step plan-table rc=0 snapshot de5ada6ea180
 1798223932 CKPT selftest step gantt-drift rc=0 snapshot cb95ae522d2c
+1798223942 CKPT selftest step plan-page rc=0 snapshot 100cbdfb43ac
