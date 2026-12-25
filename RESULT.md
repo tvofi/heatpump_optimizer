@@ -8,7 +8,7 @@ tree=3e9a65a09ee81cd9faec487215b4c78c65cb9784
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/class_ratchet.py rc=0 (103 s, logs/000.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/doc_claims.py rc=0 (417 s, logs/001.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/entities.py rc=1 (2141 s, logs/002.log)
-python3 tests/closure.py selftest: NOT RUN
+python3 tests/closure.py selftest rc=0 (4 s, logs/003.log)
 self-test launch: NOT RUN
 self-test app-push: NOT RUN
 self-test ci-predictor: NOT RUN
