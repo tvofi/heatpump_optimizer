@@ -2,3 +2,4 @@
 1798204888 HB alive
 1798204972 CKPT census done, 383 added or changed items; reading by workers snapshot 2da0c6a2cc06
 1798204980 HB waits for done-workers
+1798205212 CKPT ablation bench started, all rows by serving arms snapshot 2c438acca240
