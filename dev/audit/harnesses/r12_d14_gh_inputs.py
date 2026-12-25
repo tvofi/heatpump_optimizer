@@ -1868,6 +1868,17 @@ def self_test() -> int:
         check("orphan: a topic whose pull requests are unread is not_reached, never an item",
               [n["id"] for n in shut_row["not_reached"]] == ["orphan"] and bool(shut_errs)
               and "orphan" not in {i["topic"] for i in shut_row["items"]}, str(shut_row["not_reached"]))
+        base_key = next(k for k, v in routes.items() if v and re.search("head=tvofi:fix/att(-pr)?&", k))
+        base_rows = {}
+        for name, answer in (("unread", None), ("one unmerged too", [*routes[base_key], {**routes[base_key][0], "number": 99, "merged_at": None}])):
+            answers = {k: v for k, v in {**routes, base_key: answer}.items() if v is not None}
+            base_rows[name], _ = collect_orphaned_handoff(
+                GhReader(run=_make_stub_gh(answers), sleep=lambda _s: None), git, repo, parse_iso(until))
+        reasons = {k: {i["topic"]: i["reason"] for i in r["items"]}.get("att-r2") for k, r in base_rows.items()}
+        check("orphan: an attempt whose base's pull requests are unread is not_reached; one of several merged is enough",
+              reasons == {"unread": None, "one unmerged too": "attempt_base_merged"}
+              and "att-r2" in {n["id"] for n in base_rows["unread"]["not_reached"]}
+              and "att-r2" not in {i["topic"] for i in base_rows["unread"]["items"]}, str(reasons))
         far_dir = Path(tmp) / "far"
         far_dir.mkdir()
         far_sha = _git_init_fixture(far_dir, note="far")["young_sha"]
