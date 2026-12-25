@@ -7,3 +7,4 @@
 1798179714 HB alive
 1798179726 CKPT heartbeat: features.py still running snapshot 13178c0a62d7
 1798180004 CKPT heartbeat: features.py still running snapshot f7896ee7fffb
+1798180290 DONE features.py rc=1, 1 of 6489 checks failed; RESULT published at ciproxy/batchd-9573bbe7-features
