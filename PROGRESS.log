@@ -1,1 +1,2 @@
 1798171208 INIT r12-ciproxy-batchd-08b1aaa7-features
+1798171341 CKPT fetch --unshallow started in background; checkout of 08b1aaa7 pending snapshot b42974eb6496
