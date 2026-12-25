@@ -36,4 +36,4 @@ UNCHANGED RUN RED tests/features_inputs.py: combi recount (solve): the published
 still running: base tests/features_model.py for 10 min
 
 ENDED: the script was ended from outside
-VERDICT: INCOMPLETE
+VERDICT: INCOMPLETE (stopped 2026-12-25T03:16:26Z: Your sites are taken over at the new head. After publishing, claim the next job from the queue.)
