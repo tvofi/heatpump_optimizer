@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Revision 19's replays: round 12 with nothing deferred, before and after the plan was optimized.
+"""Revision 20's replays: round 12 with nothing deferred, before and after the plan was optimized.
 
     python3 -I dev/audit/rounds/round12/plan/nodefer_replay.py [--live <commit>] [--start <UTC>]
 
@@ -32,7 +32,7 @@ _s = importlib.util.spec_from_file_location("simplify_replay", HERE / "simplify_
 sr = importlib.util.module_from_spec(_s)
 _s.loader.exec_module(sr)
 
-LIVE = "ea371247333efd3006afa4030a1f7a82304fc1b3"
+LIVE = "df365ea65112fd02d3bfdbefb3b9cf8e6aefa4be"
 SLOTS = 20
 TARGET = "2027-01-04T05:19:00Z"
 P = {n: sr.p(n) for n in range(1, 19)}
@@ -61,6 +61,10 @@ PICTURES = (72, 80, 87, 96)  # hours from the start to the answer on P17's pictu
 LEVERS = ("handoff", "order", "heads", "batch", "closing", "join")
 GOV = "R12-CLASS-CLOSE-GOV"
 METHODS, BOOK, CLEAN = "R12-OWNER-MERGE-METHODS", "R12-OWNER-ROUND-PLAYBOOK", "R12-CLOSEOUT-CLEANUP"
+STATE, STATE1 = "R12-OWNER-STATELESS-DOCS", "R12-OWNER-STATELESS-DOCS-P1"
+SURV = "R12-LEDGERED-SURVIVORS"
+CIRC2 = CIRC + "-R2-LATE"  # one more fix and its review: the verdict at 0d93479e41 blocks the head the live stage prices
+NAMED = ["R12-TEXT-verify-dev", SLOW, CIRC, METHODS, DISINF, "R12-OWNER-BATCH-BUILDER", WHY, STATE1, STATE, LAY]
 D2_ALL = sr.D2 + ["R12-NZONE-CYCLE-SURFACE"]
 # reviewed with a merge verdict at their head, and what each lands behind (live roster, notes of 25 December)
 REVIEWED = {**{x: [] for x in sr.D1}, "R12-SEAM-solver-tank-credit": ["R12-SEAM-solver-objective"],
@@ -118,9 +122,8 @@ def arm(live: dict, rows: dict, on: set[str], drop: set[str] = frozenset(),
     else:
         rows[P[4]] = {**rows[P[4]], "size": "S"}
     t = {k: v for k, v in table(on).items() if k not in drop}
-    book_waits = more.get(BOOK, ([], []))[0]
     for k, (f, l) in more.items():
-        if k == BOOK:
+        if k in (BOOK, STATE):
             continue
         t[k] = (t[k][0] + f, t[k][1] + l)
     design = {k: v for k, v in DESIGN.items() if k in t}
@@ -168,6 +171,18 @@ def arm(live: dict, rows: dict, on: set[str], drop: set[str] = frozenset(),
     if BOOK not in drop:
         add(BOOK, "M", [METHODS, GOV], like=rows[BOOK])
         by[BOOK] = out["groups"][-1]
+    if STATE in drop:
+        out["groups"] = [g for g in out["groups"] if g["group"] != STATE]
+        del by[STATE]
+    else:  # part 1, the Cursor copy: written now on the tools batch, merges behind it with the survivors' part 2
+        add(STATE1 + "~", "H-S", [], like=by[STATE])
+        add(STATE1, "S", [STATE1 + "~", SURV], "review", by[STATE])
+        by[STATE]["after"] = by[STATE]["after"] + [STATE1]
+    if CIRC2 not in drop:
+        add(CIRC2, "R", [CIRC], like=by[CIRC])
+        for g in out["groups"]:
+            if CIRC in g["after"] and g["group"] != CIRC2:
+                g["after"] = g["after"] + [CIRC2]
     if "texts" in on and late:
         add(VLATE, "S", VERIFY + late, like=by["R12-TEXT-verify-docs"])
     if "batch" in on:
@@ -179,13 +194,13 @@ def arm(live: dict, rows: dict, on: set[str], drop: set[str] = frozenset(),
         # texts, final checks and the two closing groups: the seat starts at the handoffs it waits for,
         # and merges, after one round that re-reads what moved, when all of them have merged
         names = {g["group"] for g in out["groups"]}
-        tail = TEXTS + VERIFY + ["R12-TEXT-verify-dev", CLOSE, GOV] + ([BOOK] if BOOK in by else [])
+        tail = TEXTS + VERIFY + ["R12-TEXT-verify-dev", CLOSE, GOV] + [x for x in (BOOK, STATE) if x in by]
         d = json.loads(Path("tools/plan/durations.json").read_text())
         for x in tail:
             g = by[x]
             size, waits = g["size"], g["after"]
             soon = [a + "~" if a in tail or a + "~" in names else a for a in waits if a != x]
-            soon += book_waits if x == BOOK else []
+            soon += more.get(x, ([], []))[0]
             extra = max(0, len(g.get("carry") or []) - d["carry_baseline"][size]) * d["carry_hours"]
             CARRY[x] = extra
             add(x + "~", "H-" + size, soon + ([x + "+"] if extra else []), like=g)
@@ -213,7 +228,7 @@ def durations(speed: int, joins: int = 1) -> dict:
     d["sizes_hours"]["H-XL"] = d["first_round_hours"]["XL"]
     # a built head is running work: it takes no new coordinator slot, and replan.py prices a running
     # row at live_remaining_fraction of its size
-    d["sizes_hours"] |= {"J": joins * d["round_hours"] / d["live_remaining_fraction"], "X24": 24, "X48": 48,
+    d["sizes_hours"] |= {"J": joins * d["round_hours"] / d["live_remaining_fraction"], "R": d["round_hours"], "X24": 24, "X48": 48,
                          **{f"X{h}": h for h in PICTURES}}
     d["sizes_hours"] |= {"C-" + k: v for k, v in CARRY.items() if v}
     for h in set(DESIGN.values()):
@@ -255,7 +270,10 @@ def main() -> int:
     arms |= {"plan without the engine and its CPU row": (full, {ENG, CPU}),
              "plan without emitter parts 2 to 4": (full, {EM2, EM3, EM4})}
     arms |= {"plan without the playbook": (full, {BOOK}), "plan without the cleanup": (full, {CLEAN}),
-             "plan without both": (full, {BOOK, CLEAN}),
+             "plan without the stateless documents": (full, {STATE}),
+             "plan without the three groups at the end": (full, {BOOK, STATE, CLEAN}),
+             "plan, circulation planning without its extra round": (full, {CIRC2}),
+             "plan, the stateless documents start at the merge of GOV": (full, set(), 0, {STATE: ([GOV], [])}),
              "plan, the playbook starts at the merge of GOV": (full, set(), 0, {BOOK: ([GOV], [])})}
     arms |= {"plan, part 0 behind D2": (full, set(), 0, {PART0: (sr.D2, sr.D2)})}
     arms |= {f"plan, P17's pictures answered {h} h from the start": (full, set(), 0, {P[17]: ([f"X{h}"], [])})
@@ -283,8 +301,11 @@ def main() -> int:
             top = max(top, cur)
         print(f"  most rows open at once: {top}")
     g = res["plan: all", 3, 1][1]
-    for k in (PART0, LAY + "-DESIGN", LAY + "~", LAY, ENG + "-DESIGN", ENG + "~", ENG, sr.FLOW, sr.M4, P[8], P[17] + "~", GOV, METHODS, BOOK + "~", BOOK, CLEAN):
+    for k in (PART0, LAY + "-DESIGN", LAY + "~", LAY, ENG + "-DESIGN", ENG + "~", ENG, sr.FLOW, sr.M4, P[8], P[17] + "~", GOV, METHODS, BOOK + "~", BOOK, STATE + "~", STATE, CLEAN):
         print(f"  {k}: {g[k]['start']} to {g[k]['finish']}")
+    print("the groups named in this revision, at cap 3 and cap 2")
+    for k in NAMED + [CIRC2]:
+        print(f"  {k}: " + " | ".join(res["plan: all", c, 1][1][k]["finish"] for c in (3, 2)))
     if a.detail:
         g = res["plan: all", 3, 1][1]
         for k in sorted((k for k in g if g[k].get("finish")), key=lambda k: g[k]["finish"]):
