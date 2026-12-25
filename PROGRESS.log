@@ -3,3 +3,4 @@
 1798168135 INBOX acked through 1
 1798168148 HALT ended the run 7088
 1798168152 DONE STOPPED: This job is withdrawn (the head changes). After publishing, claim the next job from the queue (allowed here although after a STOP; the seat is healthy).
+1798168160 DONE stopped by orchestrator STOP; RESULT.md published as INCOMPLETE (stopped) on ciproxy/pinfast-d-86a1a305-o3 (d319c3f9); no claim after STOP
