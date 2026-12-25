@@ -13,6 +13,6 @@ manual_plan rc=0 seconds=17
 golden rc=1 seconds=0
 guard_pins rc=0 seconds=12
 rolling rc=0 seconds=344
-optimality NOT RUN
+optimality rc=0 seconds=266
 edge NOT RUN
 --- FAIL lines (3 following lines) ---
