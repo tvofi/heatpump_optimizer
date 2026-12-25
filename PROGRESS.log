@@ -8,3 +8,4 @@
 1798222576 HB waits for done-scouts
 1798222923 HB alive
 1798223040 CKPT rows written, replay with the join lever run snapshot 3ec07310f68d
+1798223434 HB DONE plan-r12-simplify-r3 head b6cb9ee3c9b4c9256fa7e7b762284ec8e25a0b1d: before 2027-01-06T21:10Z, after 2027-01-01T19:06Z (cap 3), target not passed
