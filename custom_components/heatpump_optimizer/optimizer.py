@@ -65,7 +65,7 @@ from .const import (
 )
 from .batchmath import row_sums
 from .zone_groups import sum_groups
-from .dhw_charges import ChargeRuns, PlanLimits, known_build, padded as _padded, run_levels
+from .dhw_charges import ChargeRuns, PlanLimits, padded as _padded, run_levels
 from .dhw_planner import DhwPlanner, hot_water_breach_cost, hot_water_gaps, shortfall_price
 from .drift import utc_step_starts
 from .ledger import savings_pct
@@ -252,24 +252,12 @@ def _descent_pair(
     return partial(objective, descent=descent), partial(objective_batch, descent=descent)
 
 
-#: Finished descents of one hot-water solve by everything they read (#4590).
-_DescentMemo = dict[tuple[Any, ...], Any]
-
-
 def _descend(
     opt: HeatPumpOptimizer, scope: _Scope, starts: list[np.ndarray], dhw_plan: np.ndarray,
-    descent: str, memo: _DescentMemo | None,
+    descent: str,
 ) -> Any:
-    """One multi-start on ``descent``, or the finished one ``memo`` holds for the same inputs.
-
-    A branched first solve re-descends from the same start for each arm; the
-    descent is deterministic, so a hit is the result a second run would return.
-    """
-    bounds, objective, objective_batch, avail = scope
-    key = (descent, tuple(bounds), None if avail is None else avail.tobytes(),
-           dhw_plan.tobytes(), tuple(x.tobytes() for x in starts))
-    if memo is not None and key in memo:
-        return memo[key]
+    """One multi-start on ``descent``."""
+    bounds, objective, objective_batch, _ = scope
     pair = _descent_pair(opt, objective, objective_batch, descent)
     res = _multi_start_minimize(
         pair[0], starts, bounds, args=(dhw_plan,), maxiter=300, batch_objective=pair[1],
@@ -277,8 +265,6 @@ def _descend(
         **({"move_starts": partial(_with_group_continuation, opt, 0, pair, bounds, args=(dhw_plan,))}
            if opt.model.params.nzone_active else {}))
     opt._evaluations += res.evaluations
-    if memo is not None:
-        memo[key] = res
     return res
 
 
@@ -294,7 +280,7 @@ def _committed_ends(opt: HeatPumpOptimizer, res: Any) -> np.ndarray:
 def _relaxed_plans(
     opt: HeatPumpOptimizer, rescope: Callable[[np.ndarray | None], tuple[np.ndarray, _Scope]],
     scope: _Scope, headroom: np.ndarray, starts: list[np.ndarray], dhw_plan: np.ndarray,
-    arm: str = _BOTH, memo: _DescentMemo | None = None,
+    arm: str = _BOTH,
 ) -> tuple[Any, list[np.ndarray]]:
     """The multi-start's result for a space solve beside ``dhw_plan``, and the
     relaxed plans the candidate stage commits.
@@ -309,7 +295,7 @@ def _relaxed_plans(
     (R11-SEAM-solver-coopt); the result is then that descent's own.
     """
     def descend(at: _Scope, begin: list[np.ndarray], descent: str) -> Any:
-        return _descend(opt, at, begin, dhw_plan, descent, memo)
+        return _descend(opt, at, begin, dhw_plan, descent)
     priced = opt.config.start_price > 0 and _priced_stops(opt) is not None
     res, plans = None, []
     if arm != _UNPRICED or not priced:
@@ -396,11 +382,6 @@ def _at_exo(
         return scalar, batch
     beside = {"buffer_exo_kw": exo, "store_requirement": requirement if serve else None}
     return partial(scalar, **beside), partial(batch, **beside)
-
-
-def _beside_key(exo: np.ndarray | None, serve: bool, requirement: np.ndarray | None) -> tuple[bytes | None, ...]:
-    """What ``_at_exo`` binds, as a key."""
-    return tuple(None if bound is None else bound.tobytes() for bound in (exo, requirement if serve else None))
 
 
 def _store_short(requirement: np.ndarray | None, temps: np.ndarray, prices: np.ndarray) -> Any:
@@ -1989,8 +1970,8 @@ def _combi_flux_exchange(
 
     def build(by: DhwPlanner, space_net: np.ndarray) -> np.ndarray:
         opt._combi_dhw_fraction = heat_energy.combi_dhw_fraction(draw_rates, space_net, h.dt)
-        plan, opt._dhw_requirement = known_build(
-            _dhw_build, by, h, p_max, space_demand=space_power, tank_exo_kw=space_net, cycle_exo_kw=fastest)
+        plan, opt._dhw_requirement = _dhw_build(
+            by, h, p_max, space_demand=space_power, tank_exo_kw=space_net, cycle_exo_kw=fastest)
         return np.asarray(plan.schedule)
 
     def walked(schedule: np.ndarray) -> tuple[float, np.ndarray, tuple[Any, ...]]:
@@ -1999,7 +1980,7 @@ def _combi_flux_exchange(
 
     fastest = _cycle_flux(opt, h, space_power, draw_rates, p_max)
     levels = DhwPlanner(opt.model, opt.config, opt._pv_surplus, opt._price_known)
-    levels.builds, levels.limits = planner.builds, planner.limits
+    levels.limits = planner.limits
     space_net, best = None, walked(dhw_power)
     for _ in range(_COMBI_EXCHANGE_ROUNDS):
         space_net = net_under(dhw_power, space_net)
@@ -5332,7 +5313,6 @@ class HeatPumpOptimizer:
         objective: Callable[..., float],
         objective_batch: Callable[..., np.ndarray],
         arm: str = _BOTH,
-        memo: _DescentMemo | None = None,
     ) -> tuple[np.ndarray, str, float]:
         """Optimize space heating around a fixed DHW schedule, descending on ``arm``."""
         dt, prices = h.dt, h.prices
@@ -5350,7 +5330,7 @@ class HeatPumpOptimizer:
             guess, init_base, reference_power, headroom, prices, p_max, dt, self.model.params.several_zones))]
         descent = _descent_pair(self, objective, objective_batch)[0]
         try:
-            res, relaxed = _relaxed_plans(self, rescope, scope, headroom, starts, dhw_plan, arm, memo)
+            res, relaxed = _relaxed_plans(self, rescope, scope, headroom, starts, dhw_plan, arm)
             power, shipped = _commit_runs(
                 self, h, scope, relaxed, dhw_plan, 300,
                 (lambda start: rescope(start)[1]) if _priced_stops(self) else None,
@@ -6007,7 +5987,7 @@ class HeatPumpOptimizer:
         self._combi_dhw_fraction = None  # until this solve's flux exchange settles one
         limits = self._limits = planner.limits = PlanLimits.of(h, self.model.params, self.config.clamp_planned_levels)
         entry_wood = planner._dhw_coil_wood_forecast(h)
-        dhw_plan, self._dhw_requirement = known_build(_dhw_build, planner, h, p_max, wood_temps=entry_wood)
+        dhw_plan, self._dhw_requirement = _dhw_build(planner, h, p_max, wood_temps=entry_wood)
 
         dhw_floor_temps = dhw_plan.floor_temps
         dhw_draw_rates = dhw_plan.draw_rates
@@ -6036,8 +6016,6 @@ class HeatPumpOptimizer:
 
         init_base = np.clip(p_max * 0.6 * _price_guess_weights(prices) * anticipatory_weights, p_min * 0.5, p_max * 0.8)
 
-        memos: dict[tuple[bytes | None, ...], _DescentMemo] = {}  # per ``_beside_key``, which the objective carries
-
         def solve_space(
             dhw_plan: np.ndarray, warm_start: np.ndarray | None,
             tank_exo_kw: np.ndarray | None = None, arm: str = _BOTH, serve: bool = False,
@@ -6050,8 +6028,7 @@ class HeatPumpOptimizer:
                 p_max,
                 init_base, anchor_power,
                 *_at_exo(exo, serve, self._dhw_requirement, objective, objective_batch),
-                *((arm, memos.setdefault(_beside_key(exo, serve or _cycle_need(self) is not None, self._dhw_requirement), {})) if h.branch_descents
-                  else () if arm == _BOTH else (arm,)),
+                *(() if arm == _BOTH else (arm,)),
             )
 
         # The seam between the DHW LP stage above and the gradient space

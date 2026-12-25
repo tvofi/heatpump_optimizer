@@ -405,9 +405,6 @@ class DhwPlanner:
     only at a part-load derate.
     """
 
-    #: What a build may read of the horizon: the view above, which the type check holds it to.
-    READS = tuple(name for name, read in vars(_Horizon).items() if isinstance(read, property))
-
     def __init__(
         self,
         model: ThermalModel,
@@ -423,7 +420,6 @@ class DhwPlanner:
         self.config = config
         self._pv_surplus = pv_surplus
         self._price_known = price_known
-        self.builds: dict[bytes, Any] = {}  # of this ``optimize``, for ``dhw_charges.known_build``
         self.charge_runs = charge_runs
         self._beside_kw = beside_kw
         self.limits = limits

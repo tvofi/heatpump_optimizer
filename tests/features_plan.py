@@ -2116,7 +2116,7 @@ def _hdr_combi(cost, slack=None, plans=None):
     opt = _StoreOpt(ThermalModel(_ct_params()), _StoreCfg(
         horizon_hours=24, time_step_minutes=15, target_temp=21.0, min_temp=19.0, max_temp=23.0, cycling_cost=cost))
     real, saved, calls = _hdr_om._combi_flux_exchange, _hdr_om._COMBI_COMMIT_SLACK_K, []
-    dhw_build, known = _hdr_om._dhw_build, _hdr_om.known_build
+    dhw_build = _hdr_om._dhw_build
 
     def exchange(o, h, planner, *rest):
         build, charge = DhwPlanner._build_dhw_requirements, planner.charge_runs
@@ -2134,15 +2134,13 @@ def _hdr_combi(cost, slack=None, plans=None):
                 return SimpleNamespace(schedule=plans(len(builds), np.asarray(got.schedule))), req
 
             DhwPlanner._build_dhw_requirements, planner.charge_runs = counted, runs_planned
-            # Every round builds: ``known_build`` hands a repeated round its stored plan, and a round is counted by its build.
-            _hdr_om.known_build = lambda make, by, *a, **k: make(by, *a, **k)
             if plans is not None:
                 _hdr_om._dhw_build = handed
             try:
                 out = real(o, h, planner, *rest)
             finally:
                 DhwPlanner._build_dhw_requirements, planner.charge_runs = build, charge
-                _hdr_om._dhw_build, _hdr_om.known_build = dhw_build, known
+                _hdr_om._dhw_build = dhw_build
             return SimpleNamespace(rounds=[s for c, s in builds if not c], commits=[s for c, s in builds if c], out=out)
 
         # The same exchange with the planner handed no ChargeRuns, then as the solve runs it.
@@ -7683,8 +7681,8 @@ R.check("clamped, priced stops on a coil still converges within both P1 caps wit
 _cr_real_ss = _wf_mod.HeatPumpOptimizer._solve_space
 
 
-def _cr_drift_ss(self, dhw_plan, warm_start, h, p_max, init_base, reference_power, obj, objb, arm="_both", memo=None):
-    power, st, sc = _cr_real_ss(self, dhw_plan, warm_start, h, p_max, init_base, reference_power, obj, objb, arm, memo)
+def _cr_drift_ss(self, dhw_plan, warm_start, h, p_max, init_base, reference_power, obj, objb, arm="both"):
+    power, st, sc = _cr_real_ss(self, dhw_plan, warm_start, h, p_max, init_base, reference_power, obj, objb, arm)
     if arm != _wf_mod._OFF and warm_start is None:
         power = power * 0.25
         sc = float(obj(power, dhw_plan))
@@ -10712,13 +10710,13 @@ def _cbs_exchange(misses, runs, short=(0.0, 0.0)):
         model=SimpleNamespace(params=SimpleNamespace(dhw_store=SimpleNamespace(limited=True), cop_partload_derate=None), simulate_trajectory=lambda **k: [zero] * 5),
         config=None, _pv_surplus=None, _price_known=None, _space_avail=None, _dhw_requirement="req 0", _combi_dhw_fraction=0, _limits=None)
     gaps = iter(short)
-    planner = SimpleNamespace(charge_runs=runs, builds={}, limits=None, beside=lambda space: planner, _dhw_shortfall=lambda *a: (None, np.array([next(gaps)]), None))
+    planner = SimpleNamespace(charge_runs=runs, limits=None, beside=lambda space: planner, _dhw_shortfall=lambda *a: (None, np.array([next(gaps)]), None))
 
     def build(*a, **k):
         built.append(1)
         return SimpleNamespace(schedule=np.full(4, float(len(built)))), f"req {len(built)}"
     with mock.patch.multiple(
-            _dsp_om, _dhw_build=build, known_build=lambda make, *a, **k: make(*a, **k), _COMBI_EXCHANGE_ROUNDS=3, _combi_dhw_exo=lambda *a, **k: zero, _with_buffer_exo=lambda o, w, *a: w, _cycle_flux=lambda *a: None,
+            _dsp_om, _dhw_build=build, _COMBI_EXCHANGE_ROUNDS=3, _combi_dhw_exo=lambda *a, **k: zero, _with_buffer_exo=lambda o, w, *a: w, _cycle_flux=lambda *a: None,
             combi_space_net_kw=lambda *a: zero, WeatherSeries=mock.MagicMock(), DhwPlanner=lambda *a: planner,
             _walked_breach=lambda o, h, d, sp, plan, req: misses[int(plan[0])]), \
             mock.patch.object(_dsp_om.heat_energy, "combi_dhw_fraction", lambda *a: len(built) + 1):
@@ -10813,7 +10811,7 @@ def _cbs_relaxed():
     """``_relaxed_plans`` where a stop is priced, from a start past the bound no stop cuts: the starts each descent is handed."""
     met, opt = [], SimpleNamespace(config=SimpleNamespace(start_price=1.0))
     bounds = [(0.0, 9.0)] * 4
-    with _sa_mk.patch.multiple(_dsp_om, _priced_stops=lambda o: (0.5, 0.5), _descend=lambda o, at, starts, plan, descent, memo: (
+    with _sa_mk.patch.multiple(_dsp_om, _priced_stops=lambda o: (0.5, 0.5), _descend=lambda o, at, starts, plan, descent: (
             met.append((descent, [s.tolist() for s in starts])), SimpleNamespace(x=_cbs_sp, ends=_cbs_sp[None], fun=float(len(met))))[1]):
         _dsp_om._relaxed_plans(opt, lambda start: (np.full(4, 5.0), (bounds,)), (bounds,), np.full(4, 9.0), [np.full(4, 7.0)], _cbs_hot)
     return met
@@ -10821,49 +10819,6 @@ def _cbs_relaxed():
 
 R.check("the unpriced descent's starts are clipped to the bound no stop cuts",
         _cbs_relaxed() == [("relaxed", [[7.0] * 4]), ("unpriced", [[5.0] * 4])], repr(_cbs_relaxed()))
-
-
-def _cbs_built(change=None):
-    """``known_build`` twice on one planner, ``change`` applied to its stub inputs in between: how many builds were made."""
-    read = {n: np.full(4, 1.0) for n in DhwPlanner.READS}
-    h = SimpleNamespace(**read, power_caps_extra=np.full(4, 2.0), dhw_blocked=False, off_steps=np.zeros(4), space_pins=np.zeros(4), power_caps=np.full(4, 3.0))
-    planner = DhwPlanner(SimpleNamespace(params={"ua": 1.0}), {"weight": 1.0}, np.zeros(4), np.ones(4), (1.0, 2.0))
-    handed, made = {"p_max": 5.0, "space_demand": np.zeros(4), "tank_exo_kw": np.zeros(4), "wood_temps": None}, []
-    for step in (None, change, change):
-        if step is not None:
-            where, name = step
-            put = {"h": h.__dict__, "planner": planner.__dict__, "handed": handed}[where]
-            put[name] = SimpleNamespace(params={"ua": 2.0}) if name == "model" else 9.0
-        _cbs_dc.known_build(lambda *a, **k: made.append(1), planner, h, **handed)
-    return len(made)
-
-
-_cbs_read = [("h", n) for n in (*DhwPlanner.READS, "power_caps_extra", "dhw_blocked", "off_steps", "space_pins")] + [
-    ("planner", n) for n in ("model", "config", "_pv_surplus", "_price_known", "charge_runs", "limits")] + [
-    ("handed", n) for n in ("p_max", "space_demand", "tank_exo_kw", "wood_temps")]
-R.check("a hot-water build is made once for the same inputs, and again when any one it reads changes: each of the horizon's, the planner's and the call's own",
-        _cbs_built() == 1 and {n: _cbs_built((w, n)) for w, n in _cbs_read} == {n: 2 for _, n in _cbs_read} and len(_cbs_read) >= 28,
-        repr([n for w, n in _cbs_read if _cbs_built((w, n)) != 2]))
-R.check("a lowered space ceiling, which a build does not read, keeps the build", _cbs_built(("h", "power_caps")) == 1)
-
-
-def _cbs_known(at=None):
-    """``_descend`` twice on one memo, input ``at`` changed in between: how many multi-starts ran."""
-    ran, memo, opt = [], {}, SimpleNamespace(_evaluations=0, model=SimpleNamespace(params=SimpleNamespace(nzone_active=False)))
-    base = [[(0.0, 5.0)] * 4, np.ones(4), [np.zeros(4)], np.zeros(4), "relaxed"]
-    other = [[(0.0, 4.0)] * 4, np.zeros(4), [np.ones(4)], np.ones(4), "unpriced"]
-    with _sa_mk.patch.multiple(_dsp_om, _descent_pair=lambda *a: (max, max), _multi_start_minimize=lambda *a, **k: (ran.append(1), SimpleNamespace(evaluations=7))[1]):
-        for now in (base, [o if i == at else b for i, (b, o) in enumerate(zip(base, other))]):
-            bounds, avail, starts, plan, descent = now
-            _dsp_om._descend(opt, (bounds, None, None, avail), starts, plan, descent, memo)
-    return len(ran), opt._evaluations
-
-
-R.check("a space search is made once for the same inputs, and again when the bounds, the availability, the starts, the hot-water plan or the descent changes; only a search made counts its evaluations",
-        [_cbs_known(i) for i in (None, 0, 1, 2, 3, 4)] == [(1, 7)] + [(2, 14)] * 5, repr([_cbs_known(i) for i in (None, 0, 1, 2, 3, 4)]))
-_cbs_bk = [_dsp_om._beside_key(np.array([e]), s, np.array([q])) for e, s, q in ((1.0, True, 2.0), (1.0, True, 3.0), (4.0, True, 2.0), (1.0, False, 2.0), (1.0, False, 3.0))]
-R.check("the searches kept beside a combi store part by its flux and by the requirement served; one not served makes no difference",
-        len(set(_cbs_bk)) == 4 and _cbs_bk[3] == _cbs_bk[4] and _dsp_om._beside_key(None, False, None) == (None, None))
 
 
 def _cbs_worked(house, plain=False, within=_dsp_om._within_limits):
@@ -10891,7 +10846,6 @@ def _cbs_worked(house, plain=False, within=_dsp_om._within_limits):
 
     with _sa_mk.patch.multiple(om, _within_limits=within, _lbfgsb_run=tally("searches", searched),
                                _price_ranked_start=lambda p, *a: ranked(p - 1e-9 * np.arange(len(p)), *a),
-                               known_build=(lambda make, *a, **k: make(*a, **k)) if plain else om.known_build,
                                _run_once=(lambda minimize, batch, fun, x0, **k: minimize(fun, x0, **k)) if plain else om._run_once), \
             _sa_mk.patch.multiple(DhwPlanner, _build_dhw_requirements=tally("builds", build), _plan_dhw_cheapest_first=buys), \
             _sa_mk.patch.object(_cbs_dc, "WALK_STEPS", 10**9 if plain else _cbs_dc.WALK_STEPS), \

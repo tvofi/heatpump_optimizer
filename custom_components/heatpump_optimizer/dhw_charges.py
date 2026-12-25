@@ -8,8 +8,7 @@ above, chosen between the store program's plan (:class:`_StoreProgram`)
 and the lifted one. Each is kept only where the pump would start its
 charges under the same start condition.
 
-Also the work a combi store's solve repeats: the builds kept (:func:`known_build`) and the walk to the
-first shortfall.
+Also the greedy planner's walk to the first shortfall (:func:`walk_to_shortfall`).
 
 Pure computation over arrays and the planner's own tank walk; the planner
 is passed in, never imported at run time.
@@ -393,19 +392,6 @@ class _StoreProgram:
                 break
             may_start[fitted[1]] = False
         return None
-
-
-def known_build(build: Callable[..., Any], planner: DhwPlanner, h: Any, p_max: float, **extra: Any) -> Any:
-    """``build(planner, h, p_max, **extra)``, or the one already made from the same inputs. The key holds every one of
-    them: what the planner's view of the horizon declares (``READS``), what ``optimizer._dhw_build`` adds from
-    it, the parameters, all the planner holds and the call's own. Two serving arms of a solve, and the rounds of a cap
-    repair, whose lowered space ceilings a build does not read, meet the same inputs again."""
-    key = pickle.dumps((
-        [getattr(h, name) for name in (*planner.READS, "power_caps_extra", "dhw_blocked", "off_steps", "space_pins")], planner.model.params,
-        {name: value for name, value in vars(planner).items() if name not in ("model", "builds")}, p_max, sorted(extra.items())))
-    if key not in planner.builds:
-        planner.builds[key] = build(planner, h, p_max, **extra)
-    return planner.builds[key]
 
 
 def walk_to_shortfall(

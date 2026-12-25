@@ -1323,11 +1323,10 @@ def _m47_try(call):
 
 
 def _cg_rounds(solve, moving):
-    """The plans of each exchange of ``solve()``, the one it entered with first, and what each missed. ``known_build`` hands a round
-    that asks what an earlier one asked its stored plan; here every round builds, so that a plan is a build."""
+    """The plans of each exchange of ``solve()``, the one it entered with first, and what each missed."""
     runs, misses, inside = [], [], []
     planner_class, real_build, real_x = _pl_dp.DhwPlanner, _pl_dp.DhwPlanner._build_dhw_requirements, _hsr_om._combi_flux_exchange
-    known, breach = _hsr_om.known_build, _hsr_om._walked_breach
+    breach = _hsr_om._walked_breach
 
     def build(self, *a, **k):
         plan, req = real_build(self, *a, **k)
@@ -1353,12 +1352,12 @@ def _cg_rounds(solve, moving):
         return got
 
     planner_class._build_dhw_requirements = build
-    _hsr_om._combi_flux_exchange, _hsr_om.known_build, _hsr_om._walked_breach = exchange, lambda make, *a, **k: make(*a, **k), missed
+    _hsr_om._combi_flux_exchange, _hsr_om._walked_breach = exchange, missed
     try:
         solve()
     finally:
         planner_class._build_dhw_requirements = real_build
-        _hsr_om._combi_flux_exchange, _hsr_om.known_build, _hsr_om._walked_breach = real_x, known, breach
+        _hsr_om._combi_flux_exchange, _hsr_om._walked_breach = real_x, breach
     return runs, misses
 
 
