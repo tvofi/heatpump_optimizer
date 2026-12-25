@@ -60,3 +60,6 @@
 {"site": "custom_components/heatpump_optimizer/ledger.py:301 BOOLOP", "driver": "tests/doc_claims.py", "seconds": 356.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/ledger.py:301 BOOLOP", "driver": "tests/deployment_shape.py", "seconds": 2.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/ledger.py:301 BOOLOP", "driver": "tests/typing_ruler.py", "seconds": 24.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/ledger.py:301 BOOLOP", "driver": "tests/arch_score_head.py", "seconds": 105.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/ledger.py:301 BOOLOP", "driver": "tests/structure.py", "seconds": 127.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/ledger.py:301 BOOLOP", "driver": "tests/class_ratchet.py", "seconds": 133.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}

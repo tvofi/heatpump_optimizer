@@ -5,10 +5,12 @@
    "anchor": "custom_components/heatpump_optimizer/ledger.py:_refilled BOOLOP ddf3a156",
    "new": "if spot is None or (known := reads.spots([start])):",
    "passed": [
+    "tests/arch_score_head.py",
     "tests/assistant.py",
     "tests/backtest.py",
     "tests/block_duty.py",
     "tests/boost_duration.py",
+    "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
     "tests/debug_collect.py",
@@ -25,6 +27,7 @@
     "tests/optimality.py",
     "tests/plan_view.py",
     "tests/solar_alignment.py",
+    "tests/structure.py",
     "tests/typing_ruler.py",
     "tests/validate.py",
     "tests/wood_advisor.py"
@@ -45,10 +48,7 @@
    "why": "",
    "table_says": "killed by tests/features_surface.py",
    "not_run": [
-    "tests/arch_score_head.py",
-    "tests/class_ratchet.py",
-    "tests/harness_headers.py",
-    "tests/structure.py"
+    "tests/harness_headers.py"
    ]
   }
  ],
