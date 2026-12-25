@@ -47,3 +47,4 @@
 1798159876 HB alive
 1798159886 CKPT code head 161aeadf7ce5 pushed; body next snapshot 436a501a56c3
 1798160481 HB alive
+1798160650 HB DONE 161aeadf7ce5f0a3d7fcedcfa6d4fe70f1da3dac body 91d149c454a3, stacked on 8846b9404fdd. Parts A and B. Part C not built (brief forbids it; pending). Batch D's own reds, all red on 8846b940/d04e95af too: features_plan.py crashes before this group's section, features_dhw #4437, typing_ruler 1, entities unpinned cap, stress 2, harness_headers 3.
