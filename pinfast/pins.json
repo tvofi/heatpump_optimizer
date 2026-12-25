@@ -4,6 +4,16 @@
     "old": "    return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/coordinator.py:_async_learn_splits RETURN_DEL 8e23dd8c": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return clean",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/dhw_charges.py:_StoreProgram._to_ceiling RETURN_DEL 71a8e2d4": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return dhw_power_kw(self.params, temp, np.where(fills, share, 0.0) * full, cop, beside), fills",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/dhw_charges.py:refill_premium CLAMP_DROP 9f557b90": {
     "killed_by": "tests/guard_pins.py",
     "old": "    window = max(1, int(round(_DHW_REFILL_WINDOW_HOURS / max(dt, 1e-6))))",
@@ -13,6 +23,11 @@
     "killed_by": "tests/guard_pins.py",
     "old": "        if self._beside_kw is None and (beside_kw := beside_series(derate, space_demand, h.n_steps)) is not None:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if self._beside_kw is None or (beside_kw := beside_series(derate, space_demand, h.n_steps)) is not None:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=14."
+  },
+  "custom_components/heatpump_optimizer/duty_legs.py:serve_solved RETURN_DEL a128b985": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return served_heating(space, dhw_kw, floor, rule), bounds",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._co_optimize GUARD_OFF ec6d847c": {
     "killed_by": "tests/guard_pins.py",

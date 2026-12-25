@@ -39,3 +39,7 @@
 01:57:52 KILLED custom_components/heatpump_optimizer/dhw_charges.py:130 CLAMP_DROP by tests/guard_pins.py (12s): R11-D3-PINS-solver a1bf87cc refill window spans 6 h
 01:57:59 KILLED custom_components/heatpump_optimizer/dhw_charges.py:130 CLAMP_DROP by tests/guard_pins.py (18s): R11-D3-PINS-solver 24737298 zero step length returns no plan
 01:58:04 KILLED custom_components/heatpump_optimizer/const.py:1621 RETURN_DEL by tests/guard_pins.py (12s): R11-MUTPIN-coordinator 5e696d34 an inlet 1 K under the mix still answers
+01:58:26 unchanged tests/typing_ruler.py: rc=0 failed=0 24s
+01:58:26 KILLED custom_components/heatpump_optimizer/coordinator.py:1291 RETURN_DEL by tests/typing_ruler.py (29s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+01:58:26 KILLED custom_components/heatpump_optimizer/dhw_charges.py:256 RETURN_DEL by tests/typing_ruler.py (24s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+01:58:26 KILLED custom_components/heatpump_optimizer/duty_legs.py:433 RETURN_DEL by tests/typing_ruler.py (27s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
