@@ -106,12 +106,15 @@
    "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:repair_caps GUARD_OFF 6a4957ac",
    "new": "if False:",
    "passed": [
+    "tests/backtest.py",
+    "tests/edge.py",
     "tests/features_actuation.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_surface.py",
-    "tests/guard_pins.py"
+    "tests/guard_pins.py",
+    "tests/validate.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -123,7 +126,6 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
-    "tests/backtest.py",
     "tests/block_duty.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
@@ -133,7 +135,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_cycle.py",
@@ -147,7 +148,6 @@
     "tests/stress.py",
     "tests/structure.py",
     "tests/typing_ruler.py",
-    "tests/validate.py",
     "tests/wood_advisor.py"
    ]
   },
@@ -157,6 +157,7 @@
    "new": "served = np.flatnonzero(np.asarray(charges) >= 1e-6)",
    "passed": [
     "tests/features_dhw.py",
+    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_surface.py"
    ],
@@ -185,7 +186,6 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_inputs.py",
     "tests/features_plan.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
@@ -205,7 +205,13 @@
    "site": "custom_components/heatpump_optimizer/optimizer.py:414 RETURN_DEL",
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_store_short RETURN_DEL 72145021",
    "new": "pass",
-   "passed": [],
+   "passed": [
+    "tests/features_dhw.py",
+    "tests/features_inputs.py",
+    "tests/features_model.py",
+    "tests/features_surface.py",
+    "tests/typing_ruler.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -231,11 +237,7 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -245,7 +247,6 @@
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/validate.py",
     "tests/wood_advisor.py"
    ]
@@ -255,7 +256,10 @@
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_held_at_limit CMP_BOUND 2f039561",
    "new": "steps = [k for k in np.flatnonzero((high >= 0.02) & (dhw > 1e-6)) if k >= first]",
    "passed": [
-    "tests/features_dhw.py"
+    "tests/features_dhw.py",
+    "tests/features_inputs.py",
+    "tests/features_model.py",
+    "tests/features_surface.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -282,10 +286,7 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -305,7 +306,8 @@
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_held_at_limit CMP_BOUND 2f039561",
    "new": "steps = [k for k in np.flatnonzero((high > 0.02) & (dhw >= 1e-6)) if k >= first]",
    "passed": [
-    "tests/features_dhw.py"
+    "tests/features_dhw.py",
+    "tests/features_model.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -333,7 +335,6 @@
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
