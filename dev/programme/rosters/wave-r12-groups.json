@@ -6921,7 +6921,8 @@
     "Part 2 owns when price tiles and the fuse adviser may run on a slow machine (admission, repetition, tile text); keep the measure of slowness in one function so the fallback's Pace can replace it. A cap at or above what the pump can draw is no cap, so the steady pair solves once (probe/diag-r12-d1-speed 8e9bc8a0b5): build that after part 2 lands, same file.",
     "Part 4: #4929 (radiator loop return judged by the floor limit) and #4930 (floor return notice raised during a hot-water run), released in v11.2.0; build owner fix-r12-class-close-product-p4; the issues' Done-when lists are its checks and its body closes both (if the outside learn-freeze repair already covers the hot-water case, the closing line goes there).",
     "Carries with no live group, routed here 2026-12-25 (read the verdict for the text):\n- v/4864 (R11-CARRY-MACHINERY-CHECK): tools/audit/seat/review_packet.py unread_state() builds its path from git() output not stripped.\n- probe/rev-4857-bd646d54 (R11-OWNER-COOLING-AUTORETURN): raw tank-minimum comparisons remain in supply_hold.tank_reason and boost._dhw_floor.\n- probe/rev-4857-bd646d54 (R11-SEAM-cycle-reporting): the local-time conversion of the return instant in away.comfort_lookup is unpinned.\n- probe/pre-4879-211b9612 (R12-SEAM-PLAN-BREACH-SURFACE): the release_modes note.",
-    "Part 3 1e6d966831: fix review merge (probe/pre-class-close-product-p3-1e6d9668-local 77c0aca299); it is in batch G 501571c2; its two note carries stay with this group."
+    "Part 3 1e6d966831: fix review merge (probe/pre-class-close-product-p3-1e6d9668-local 77c0aca299); it is in batch G 501571c2; its two note carries stay with this group.",
+    "Plan revision 21: points (a) to (c) of the released-defects carry and issues #4926 to #4928 are R12-OWNER-LEARNED-EDITS's; point (d), the statistics reader, stays here. Issues #4929 and #4930 (floor return notice, released in v11.2.0) belong to part 4."
    ],
    "wave": 12,
    "resume": {
@@ -13464,7 +13465,10 @@
    "resume": {
     "stage": "in-progress",
     "note": "overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): Coordinator 25 December: the group has verdicts and issues and had no row."
-   }
+   },
+   "carry": [
+    "Moved from R12-CLASS-CLOSE-PRODUCT (plan revision 21): points (a), (b), (c) of its 25 December carry on the released learned-setting defects in v11.2.0, issues #4926, #4927, #4928. (a) an edited tank cooling rate is never read again once the hot-water store is saved; (b) an edited house, upper or lower floor heat loss is taken back by the learning; (c) an edit of window area, solar gain or orientation is multiplied onto the learned share. The heat loss law is deliberate since #86 (_reanchor_heat_loss): keep that regression test green and make the options page and set_thermal_parameters give the same result. Part 1 (#4926) starts now; #4927 and #4928 wait on R12-MOVE-M8-LEARNER-STATE and R12-OWNER-EMITTER-CONDUCTANCE (coordinator)."
+   ]
   },
   {
    "group": "R12-SIMPLIFY-P03",
@@ -14092,9 +14096,9 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "handoff",
     "branch": "handoff/r12-combi-layered-p0-text",
-    "commit": null,
+    "commit": "9a4a86d05fd8d24143f2c5deebc6247d544ab89b",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": null,
@@ -14522,7 +14526,10 @@
     "next_step": "dispatch fixer.md",
     "pr": null,
     "note": "plan r12 revision 17; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-TEXT-comments-tests, R12-TEXT-card, R12-TEXT-verify-card, R12-SIMPLIFY-P11, R12-SIMPLIFY-P16, R12-OWNER-EMITTER-P2): Plan revision 21 (0a305e1fa3): row added with its edges."
-   }
+   },
+   "carry": [
+    "Coordinator 25 December: this row takes the FLOW condition of the special-case judge (audit/r12-special-cases-judge): a plan from groups the setup flow stored."
+   ]
   },
   {
    "group": "R12-ONE-ENGINE-CPU",
