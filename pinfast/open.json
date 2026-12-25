@@ -356,12 +356,14 @@
     "tests/block_duty.py",
     "tests/config_flow_steps.py",
     "tests/debug_collect.py",
+    "tests/edge.py",
     "tests/features_actuation.py",
     "tests/features_dhw.py",
     "tests/features_surface.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
-    "tests/plan_view.py"
+    "tests/plan_view.py",
+    "tests/validate.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -380,7 +382,6 @@
     "tests/cycle_lane.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_cycle.py",
@@ -394,7 +395,6 @@
     "tests/stress.py",
     "tests/structure.py",
     "tests/typing_ruler.py",
-    "tests/validate.py",
     "tests/wood_advisor.py"
    ]
   },
@@ -403,14 +403,18 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:shortfall_kw CLAMP_DROP 67d5fd5a",
    "new": "short = short + ((asked) - max(given, 0.0))",
    "passed": [
+    "tests/backtest.py",
     "tests/block_duty.py",
     "tests/config_flow_steps.py",
     "tests/debug_collect.py",
+    "tests/edge.py",
     "tests/features_actuation.py",
+    "tests/features_dhw.py",
     "tests/features_surface.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
-    "tests/plan_view.py"
+    "tests/plan_view.py",
+    "tests/validate.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -422,18 +426,15 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
-    "tests/backtest.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
     "tests/cycle_lane.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
@@ -444,7 +445,6 @@
     "tests/stress.py",
     "tests/structure.py",
     "tests/typing_ruler.py",
-    "tests/validate.py",
     "tests/wood_advisor.py"
    ]
   },
@@ -456,10 +456,14 @@
     "tests/block_duty.py",
     "tests/config_flow_steps.py",
     "tests/debug_collect.py",
+    "tests/edge.py",
+    "tests/features_actuation.py",
+    "tests/features_dhw.py",
     "tests/features_surface.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
-    "tests/plan_view.py"
+    "tests/plan_view.py",
+    "tests/validate.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -478,12 +482,9 @@
     "tests/cycle_lane.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
@@ -494,7 +495,6 @@
     "tests/stress.py",
     "tests/structure.py",
     "tests/typing_ruler.py",
-    "tests/validate.py",
     "tests/wood_advisor.py"
    ]
   }
