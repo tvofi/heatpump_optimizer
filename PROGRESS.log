@@ -5,3 +5,4 @@
 1798202803 INBOX acked through 1
 1798202810 CKPT published RESULT.md (INCOMPLETE (stopped)) snapshot 505c03f8d24d
 1798202817 CKPT published RESULT.md (INCOMPLETE) snapshot dd5578bc03c4
+1798202856 DONE STOPPED by orchestrator (superseded by newer commit); partial RESULT.md published as INCOMPLETE (stopped); 4 of 5 feature scripts did not run
