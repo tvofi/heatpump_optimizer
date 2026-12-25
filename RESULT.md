@@ -4,7 +4,7 @@ VERDICT: INCOMPLETE
 
 head=c93f434dcd28eb1648255c480ecb4f4058f163a7
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
-ran=37 planned=147
+ran=38 planned=147
 
 ## Commands (name rc seconds)
 class_ratchet rc=0 seconds=66
@@ -44,7 +44,7 @@ st028-Show-the-record-predicate-sweep-refusing rc=0 seconds=0
 st029-Show-the-push-script-s-decisions-refusin rc=0 seconds=2
 st030-Show-the-App-push-refusing-its-own-fixtu rc=0 seconds=55
 st031-Show-the-App-approval-refusing-its-own-f rc=0 seconds=38
-st032-Show-the-merge-main-bot-refusing-its-own NOT RUN
+st032-Show-the-merge-main-bot-refusing-its-own rc=0 seconds=1
 st033-Show-the-superseded-run-canceller-refusi NOT RUN
 st034-Show-the-figure-block-renderer-refusing NOT RUN
 st035-Show-the-Dependabot-merge-decision-refus NOT RUN
