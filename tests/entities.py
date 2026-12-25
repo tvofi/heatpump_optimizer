@@ -5124,6 +5124,7 @@ R.check(
     all(_p2_channel_planted.values()),
     f"{_p2_channel_planted}",
 )
+_P2_PLANTS["dso_product_write"] = "\n\ndef _p2_plant(flow):\n    return flow.apply_catalog({})\n"
 #: Planted outside _P2_PLANTS: _p2_unfenced below removes a fence from the source.
 _P2_PLANTED_ELSEWHERE = {"fenced_cycle_step"}
 _p2_unplanted = sorted({e["fact"] for e in _P2_REGISTRY} - set(_P2_PLANTS) - _P2_PLANTED_ELSEWHERE)
@@ -5139,19 +5140,23 @@ _p2_unfenced = _p2_fails(_p2_scan(
     {**_P2_SOURCES, "coordinator.py": _P2_SOURCES["coordinator.py"].replace(
         _P2_FENCE_RECORD, "await self._record_accuracy()")}, _P2_REGISTRY))
 _P2_TAIL_DEF = "    async def _async_step_tail("
-_P2_TAIL_RETURN = "        return bool(pending or valve_pending)\n"
+_P2_TAIL_RETURN = (
+    "        return await pump_arbiter.run_writers("
+    "pump_arbiter.state_for(self), self.arbiter_inputs, self._cut_action, [\n")
+# The last writer of that list, which closes the tail.
+_P2_TAIL_END = 'lambda: _best_effort_cycle_step(self._async_drive_pumps, "Pump scheduling skipped: %s")])\n'
 _P2_TAIL_UNFENCES = {
     "valve": (
-        'await _best_effort_cycle_step(self._command_valve_target, "Valve command skipped: %s")',
-        "await self._command_valve_target()",
+        '_best_effort_cycle_step(self._command_valve_target, "Valve command skipped: %s")',
+        "self._command_valve_target()",
     ),
     "follow": (
-        'await _best_effort_cycle_step(self._legionella.follower.async_follow, "Disinfection follower skipped: %s")',
-        "await self._legionella.follower.async_follow()",
+        '_best_effort_cycle_step(self._legionella.follower.async_follow, "Disinfection follower skipped: %s")',
+        "self._legionella.follower.async_follow()",
     ),
     "publish": (
-        'await _best_effort_cycle_step(\n            functools.partial(self.async_publish_current_action, reason, boundary=boundary), "ECL110 publish skipped: %s")',
-        "await self.async_publish_current_action(reason, boundary=boundary)",
+        '_best_effort_cycle_step(functools.partial(\n                self.async_publish_current_action, reason, boundary=boundary, still=self._in_step), "ECL110 publish skipped: %s")',
+        "self.async_publish_current_action(reason, boundary=boundary, still=self._in_step)",
     ),
     # A cycle function holding no fence at all: only _P2_CYCLE names it.
     "actuate": (
@@ -5168,8 +5173,8 @@ _P2_TAIL_UNFENCES = {
         "        await _async_hand_back(self)\n",
     ),
     "tail_bare": (
-        _P2_TAIL_DEF + _P2_SOURCES["coordinator.py"].partition(_P2_TAIL_DEF)[2].partition(_P2_TAIL_RETURN)[0],
-        f"{_P2_TAIL_DEF}self):\n        pending = valve_pending = await self._command_valve_target()\n",
+        _P2_TAIL_DEF + _P2_SOURCES["coordinator.py"].partition(_P2_TAIL_DEF)[2].partition(_P2_TAIL_END)[0] + _P2_TAIL_END,
+        f"{_P2_TAIL_DEF}self):\n        return await self._command_valve_target()\n",
     ),
 }
 
@@ -5227,7 +5232,7 @@ R.check(
     and _P2_SOURCES["coordinator.py"].count(_P2_FENCE_RECORD) == 1
     and _p2_unfenced == {"fenced_cycle_step"}
     and all(_P2_SOURCES["coordinator.py"].count(old) == 1 for old in (
-        _P2_TAIL_DEF, _P2_TAIL_RETURN, *(old for old, _ in _P2_TAIL_UNFENCES.values())))
+        _P2_TAIL_DEF, _P2_TAIL_RETURN, _P2_TAIL_END, *(old for old, _ in _P2_TAIL_UNFENCES.values())))
     and all(v == ({"fenced_cycle_step"},) * 2 for v in _p2_tail_unfenced.values())
     and _p2_fence_fails(_P2_SOURCES["coordinator.py"]) == set()
     and _p2_step_gone == {"fenced_cycle_step"}
@@ -50127,6 +50132,10 @@ _R10_COVERING_ALLOWED = {
     ("sysid.py", "_probe_waits"): (1, "the newest run's start, no entry in force: its age in days is compared "
                                       "with the wait on the next line"),
     ("sysid.py", "experiment_interval"): (1, "the longest of three step lengths that fits the interval; no instants"),
+    ("zone_learning.py", "_rows"): (1, "every interval asked about starts at one of the record's own cycles "
+                                       "(_close_fabric_interval sets the baseline and closes the watch with the same "
+                                       "now) and the learners refuse one longer than _longest_h, so a held calling "
+                                       "does not reach past one learned interval; R12-SIMPLIFY-P02 bounds or removes it"),
 }
 
 
