@@ -1,0 +1,12 @@
+[
+ {
+  "file": "custom_components/heatpump_optimizer/store.py",
+  "old": "def _bound_epoch(value: Any, domain: Domain, bound: datetime) -> Any:\n    \"\"\"An epoch stamp, or a comma-joined column of them, held to ``bound`` (#4482).\n\n    One ahead reads as the bound, or as ``None`` where its field declares\n    ``ahead_unset``. A cell that is no number is its loader's to refuse.\n    \"\"\"\n    if isinstance(value, str):\n        # ``ABSURD``'s own width: a longer cell is no stamp, and past 4300 digits ``int`` raises.\n        held = [str(_bound_epoch(int(cell), domain, bound)) if cell.isdecimal() and len(cell) < 16 else cell\n                for cell in value.split(\",\")]\n        return \",\".join(held)\n    if not isinstance(value, (int, float)) or isinstance(value, bool):\n        return value\n    limit = bound.timestamp() / domain.epoch_s\n    if value <= limit:\n        return value\n    if domain.ahead_unset:\n        return None\n    return int(limit) if isinstance(value, int) else limit\n\n\n",
+  "new": "def _bound_epoch(value: Any, domain: Domain, bound: datetime) -> Any:\n    \"\"\"An epoch stamp, or a comma-joined column of them, held to ``bound`` (#4482).\n\n    One ahead reads as the bound, or as ``None`` where its field declares\n    ``ahead_unset``. A cell that is no number is its loader's to refuse.\n    \"\"\"\n    if not isinstance(value, (int, float)) or isinstance(value, bool):\n        return value\n    limit = bound.timestamp() / domain.epoch_s\n    if value <= limit:\n        return value\n    if domain.ahead_unset:\n        return None\n    return int(limit) if isinstance(value, int) else limit\n\n\n"
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/store.py",
+  "old": "    \"draw/map_rows/start_min\": Domain(\"text\", null=True, epoch_s=60.0),\n",
+  "new": ""
+ }
+]

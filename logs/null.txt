@@ -1,0 +1,12 @@
+block_duty rc=0 s=19 ok=286 fail=0
+worker_deadlines rc=0 s=1 ok=0 fail=0
+dst_checks rc=1 s=59 ok=154 fail=8
+finite_boundary rc=0 s=130 ok=164 fail=0
+guard_pins rc=0 s=11 ok=656 fail=0
+features_actuation rc=0 s=87 ok=325 fail=3
+features_cycle rc=0 s=1 ok=31 fail=0
+features_surface rc=0 s=85 ok=1206 fail=1
+features_inputs rc=0 s=44 ok=255 fail=0
+manual_plan rc=0 s=18 ok=187 fail=0
+ha_contract rc=0 s=1 ok=133 fail=0
+entities rc=124 s=1500 ok=2911 fail=74

@@ -1,0 +1,15 @@
+LINE WITHOUT sek load: ok
+LINE WITHOUT sek receipts: {}
+LINE WITHOUT sek published tiles: {'target_minus_1': {'monthly_cost_delta': 2.0, 'horizon_days': 1}}
+DAY WITHOUT sum load: ok
+DAY WITHOUT sum receipts: {'2026-02': {'month': '2026-02', 'lines': {'spot': {'kwh': 5.0, 'sek': 7.5}}, 'total_sek': 7.5, 'basis': ['spot']}}
+DAY WITHOUT sum published tiles: {}
+OVERSIZE (1e300 scrubbed) load: ok
+OVERSIZE (1e300 scrubbed) receipts: {}
+OVERSIZE (1e300 scrubbed) published tiles: {}
+BOOL cell load: ok
+BOOL cell receipts: {}
+BOOL cell published tiles: {}
+ORDINARY load: ok
+ORDINARY receipts: {'2026-02': {'month': '2026-02', 'lines': {'spot': {'kwh': 5.0, 'sek': 7.5}}, 'total_sek': 7.5, 'basis': ['spot']}}
+ORDINARY published tiles: {'target_minus_1': {'monthly_cost_delta': 2.0, 'horizon_days': 1}}

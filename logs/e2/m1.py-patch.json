@@ -1,0 +1,32 @@
+[
+ {
+  "file": "custom_components/heatpump_optimizer/store.py",
+  "old": "#: Store keys whose owner's last load was cancelled or raised: an unreadable\n#: file, which Home Assistant re-raises as ``HomeAssistantError`` (only corrupt\n#: JSON is moved aside and reads as none). The loader starts from its defaults\n#: in memory, and a save of those would replace the intact document, so none\n#: lands until the owner's read does (#4496). Keyed, as ``_NEWER_ON_DISK`` is;\n#: the value is the WARNING that says so, held until a read lands.\n_UNREAD: dict[str, str] = {}\n",
+  "new": ""
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/store.py",
+  "old": "def _unread_text(key: str, why: str) -> str:\n    return (f\"{key}: {why}; its loader starts afresh, and nothing is saved over the stored file until a \"\n            \"restart reads it (delete the file to start over)\")\n\n\n",
+  "new": ""
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/store.py",
+  "old": "    async def async_load(self) -> _StorePayload | None:\n        \"\"\"The document, for the owner, which installs it: this read alone decides whether saves are blocked.\"\"\"\n        with self._in_flight():\n            try:\n                _NEWER_ON_DISK.discard(self._store_key)\n                data, self.bounded = await self._async_read()\n                _UNREAD.pop(self._store_key, None)\n                if self.bounded and _saved_back(_where(self), data, self.bounded):\n                    # Saved as bounded, so no later boot bounds it afresh and re-opens\n                    # its window (#4481). A reader's save does not wait on its own load.\n                    await save_held(self._issue_hass, f\"the bounded {_where(self)}\", lambda: self.async_save(data))\n                _log_off_domain(self, data)\n                log_held(self._issue_hass, f\"store_unread_{self._store_key}\", False)\n                return data\n            except _DOWNGRADE:\n                _NEWER_ON_DISK.add(self._store_key)\n                self._surface_version(\"store_version_newer\", \"it was saved by a newer release than this one\")\n                raise\n            except NotImplementedError:  # read, at a version no migration reads: a reset, saved\n                _UNREAD.pop(self._store_key, None)\n                raise\n            except asyncio.CancelledError:  # nothing installed: a save is refused, and says so (a shutdown makes none)\n                _UNREAD.setdefault(self._store_key, _unread_text(self._store_key, \"its read was cancelled\"))\n                raise\n            except Exception as err:\n                _UNREAD[self._store_key] = _unread_text(self._store_key, f\"could not be read ({err})\")\n                # Latched on hass: a loader that reads again each cycle warns once.\n                log_held(self._issue_hass, f\"store_unread_{self._store_key}\", True, _UNREAD[self._store_key])\n                raise\n\n",
+  "new": "    async def async_load(self) -> _StorePayload | None:\n        \"\"\"The document, for the owner, which installs it: this read alone decides whether saves are blocked.\"\"\"\n        with self._in_flight():\n            try:\n                _NEWER_ON_DISK.discard(self._store_key)\n                data, self.bounded = await self._async_read()\n                if self.bounded and _saved_back(_where(self), data, self.bounded):\n                    # Saved as bounded, so no later boot bounds it afresh and re-opens\n                    # its window (#4481). A reader's save does not wait on its own load.\n                    await save_held(self._issue_hass, f\"the bounded {_where(self)}\", lambda: self.async_save(data))\n                _log_off_domain(self, data)\n                return data\n            except _DOWNGRADE:\n                _NEWER_ON_DISK.add(self._store_key)\n                self._surface_version(\"store_version_newer\", \"it was saved by a newer release than this one\")\n                raise\n\n"
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/store.py",
+  "old": "            if self._store_key in _UNREAD:  # said already after a failed read; first here after a cancelled one\n                log_held(self._issue_hass, f\"store_unread_{self._store_key}\", True, _UNREAD[self._store_key])\n",
+  "new": ""
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/store.py",
+  "old": "        return self._store_key in _NEWER_ON_DISK or self._store_key in _UNREAD\n",
+  "new": "        return self._store_key in _NEWER_ON_DISK\n"
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/store.py",
+  "old": "        _UNREAD.pop(self._store_key, None)\n        await self.async_save(data)\n",
+  "new": "        await self.async_save(data)\n"
+ }
+]

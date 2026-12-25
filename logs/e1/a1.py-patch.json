@@ -1,0 +1,5 @@
+{
+ "file": "custom_components/heatpump_optimizer/pump_arbiter.py",
+ "old": "planned = None if duty in (\"dhw\", \"idle\") and _lapsed(inp, held, now) else duty  # a lapsed lease is the baseline",
+ "new": "planned = duty"
+}

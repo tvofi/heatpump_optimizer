@@ -1,0 +1,24 @@
+HOT WATER install cop_measured(space, dhw): (True, True)
+HOT WATER cap after 40 space intervals (kW el): None
+HOT WATER envelope after space: {-1: [13.125, 40]}
+HOT WATER reference (cop, dhw_curve, tank), refusal: ((2.07, True, 50.0), None)
+HOT WATER envelope after 100 more: {-1: [11.875, 140]}
+HOT WATER COP scale after: 1.0
+HOT WATER space power cap after (kW el): 4.524
+HOT WATER nameplate max_electrical_power: 5.0
+ORDINARY space install cop_measured(space, dhw): (True, True)
+ORDINARY space cap after 40 space intervals (kW el): None
+ORDINARY space envelope after space: {-1: [13.125, 40]}
+ORDINARY space reference (cop, dhw_curve, tank), refusal: ((2.8, False, None), None)
+ORDINARY space envelope after 100 more: {-1: [13.125, 140]}
+ORDINARY space COP scale after: 1.0
+ORDINARY space space power cap after (kW el): None
+ORDINARY space nameplate max_electrical_power: 5.0
+HOT WATER, no mode entity install cop_measured(space, dhw): (True, True)
+HOT WATER, no mode entity cap after 40 space intervals (kW el): None
+HOT WATER, no mode entity envelope after space: {-1: [13.125, 40]}
+HOT WATER, no mode entity reference (cop, dhw_curve, tank), refusal: ((2.8, False, None), None)
+HOT WATER, no mode entity envelope after 100 more: {-1: [13.125, 140]}
+HOT WATER, no mode entity COP scale after: 1.0
+HOT WATER, no mode entity space power cap after (kW el): None
+HOT WATER, no mode entity nameplate max_electrical_power: 5.0

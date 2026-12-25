@@ -1,0 +1,5 @@
+{
+ "file": "custom_components/heatpump_optimizer/coordinator.py",
+ "old": "            if not cop_curve_dhw and heat_energy.dhw_share(\n                    heat_energy.meter_of(self).attribution(self._commanded_split())) <= self._COP_CURVE_SHARE:\n                self._fold_capacity_envelope(float(observed_cop), heat_kw)\n",
+ "new": "            self._fold_capacity_envelope(float(observed_cop), heat_kw)\n"
+}

@@ -1,0 +1,20 @@
+30 read back by EntryConfig: 30.0
+30min overrun 0: cycles 48, fabric intervals 48, accuracy samples 48, longest_h 1.5/2.0
+30min overrun 1: cycles 46, fabric intervals 46, accuracy samples 46, longest_h 1.5/2.0
+30min restart after interval+2 min read as outage: False
+60 read back by EntryConfig: 60.0
+60min overrun 0: cycles 24, fabric intervals 24, accuracy samples 24, longest_h 1.5/2.0
+60min overrun 1: cycles 23, fabric intervals 23, accuracy samples 23, longest_h 1.5/2.0
+60min restart after interval+2 min read as outage: False
+90 read back by EntryConfig: 90.0
+90min overrun 0: cycles 16, fabric intervals 16, accuracy samples 16, longest_h 1.875/2.0
+90min overrun 1: cycles 15, fabric intervals 15, accuracy samples 15, longest_h 1.875/2.0
+90min restart after interval+2 min read as outage: False
+120 read back by EntryConfig: 120.0
+120min overrun 0: cycles 12, fabric intervals 12, accuracy samples 12, longest_h 2.5/2.5
+120min overrun 1: cycles 11, fabric intervals 11, accuracy samples 11, longest_h 2.5/2.5
+120min restart after interval+2 min read as outage: False
+180 read back by EntryConfig: 180.0
+180min overrun 0: cycles 8, fabric intervals 8, accuracy samples 8, longest_h 3.75/3.75
+180min overrun 1: cycles 7, fabric intervals 7, accuracy samples 7, longest_h 3.75/3.75
+180min restart after interval+2 min read as outage: False

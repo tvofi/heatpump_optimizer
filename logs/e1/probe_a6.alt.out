@@ -1,0 +1,4 @@
+TARGET comfort, DHW pinned off : last_duty=None writes=[('pump_mode', 'Heating + DHW'), ('dhw_set', 48), ('water_set', 35)]
+OTHER  boost, DHW pinned off   : last_duty=space writes=[('pump_mode', 'Heating'), ('dhw_set', 48), ('water_set', 63)]
+ORDINARY comfort, no pin       : last_duty=None writes=[('pump_mode', 'Heating + DHW'), ('dhw_set', 48), ('water_set', 35)]
+ORDINARY auto space step       : last_duty=space writes=[('pump_mode', 'Heating'), ('dhw_set', 48), ('water_set', 43)]

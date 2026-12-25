@@ -1,0 +1,1 @@
+ha_contract rc=0 s=4 ok=133 fail=0

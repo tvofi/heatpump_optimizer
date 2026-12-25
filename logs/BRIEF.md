@@ -1,0 +1,10 @@
+# Take-out experiments (measurement, no product change is kept)
+Baseline: commit 638ef80f of a Home Assistant heat pump integration, package `custom_components/heatpump_optimizer`. Work only in the worktree your prompt names. Never commit, never push, never fetch. Restore each file (`git checkout -- <file>`) after each item. Do not touch the other worktrees. Use only your own output folder and unique file names in it.
+Facts already gathered (file:line, reason, callers): A4/facts/*.out.tsv. Tests import Home Assistant stubs: run from the worktree root with `PYTHONPATH=tests/hastub OMP_NUM_THREADS=1`, e.g. `timeout 1500 python3 tests/block_duty.py`. Runner: `bash A4/out/runtests.sh <worktree> <log dir> <script names without .py>`; the null (untouched) run is in A4/logs/null1/. Run anything longer than 200 s with setsid nohup in the background and wait in steps under 240 s.
+For EACH item:
+ 1. PATCH: write `<out>/<id>.py-patch.json` {file, old, new} holding the exact text replacement that takes the item out (restoring the simplest old or general rule), applied by a small script that refuses unless `old` occurs exactly once.
+ 2. PROBE: a short script `<out>/probe_<id>.py` that imports the PRODUCTION functions (reuse builders in tests/, do not re-implement a formula) and drives the state the item serves, printing the delivered value: the write sent, value stored, value published, or exception. Run it untouched twice (null) and with the patch once. Also drive one ordinary state the item does not serve: it must not move.
+ 3. TESTS: with the patch, run the one to three scripts that pin the item; list the check names that go red compared with null.
+ 4. Lines and branches the patch removes.
+If a probe cannot reach the state through a production caller, say so with the evidence: unreachable is a result, not a failure. If you cannot do an item, write `not run` and why. Never guess a result.
+Write `<out>/results.tsv`: id, file:line, probe before, probe after, null moved (y/n), tests red (count, and up to 3 names), lines, branches, note. Return that table in your final message, plus at most 5 lines of remarks.

@@ -1,0 +1,5 @@
+{
+ "file": "custom_components/heatpump_optimizer/pump_arbiter.py",
+ "old": "    if duty == \"space\" and inp.mode == MODE_COMFORT:\n        duty = None  # comfort has no plan step to map: a hot-water pin leaves its hold (#4452)\n",
+ "new": ""
+}

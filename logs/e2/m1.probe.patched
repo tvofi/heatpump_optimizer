@@ -1,0 +1,6 @@
+UNREADABLE total in memory: 0.0
+UNREADABLE total on disk after a save: 0.0
+UNREADABLE async_read_landed (factory reset gate): True
+ORDINARY total in memory: 1234.0
+ORDINARY total on disk after a save: 1234.0
+ORDINARY async_read_landed (factory reset gate): True

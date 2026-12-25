@@ -1,0 +1,1 @@
+guard_pins rc=1 s=77 ok=654 fail=2

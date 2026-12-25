@@ -1,0 +1,5 @@
+{
+ "file": "custom_components/heatpump_optimizer/pump_arbiter.py",
+ "old": "late_min=_TICK.total_seconds() / 60.0)",
+ "new": "late_min=0.0)"
+}

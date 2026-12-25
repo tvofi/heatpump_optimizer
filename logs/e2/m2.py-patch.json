@@ -1,0 +1,12 @@
+[
+ {
+  "file": "custom_components/heatpump_optimizer/worker_pipe.py",
+  "old": "    try:\n        fd = stream.fileno()\n    except (AttributeError, OSError, ValueError):\n        stream.write(job)\n        stream.flush()\n        return\n    os.set_blocking(fd, False)\n    timeout_s = REPLY_FRAME_TIMEOUT_S\n    deadline, left = time.monotonic() + timeout_s, memoryview(job)\n    with selectors.DefaultSelector() as selector:\n        selector.register(fd, selectors.EVENT_WRITE)\n        while left:\n            left_s = deadline - time.monotonic()\n            if left_s <= 0 or not selector.select(left_s):\n                raise ProcessWorkerTimeout(f\"process worker took no whole job within {timeout_s:g} s\")\n            try:\n                left = left[_write_fd(fd, left):]\n            except BlockingIOError:\n                continue\n\n\n",
+  "new": "    stream.write(job)\n    stream.flush()\n\n\n"
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/worker_pipe.py",
+  "old": "from os import write as _write_fd  # a pipe descriptor, no actuator: P11 joins an untyped ``.write`` by name\n",
+  "new": ""
+ }
+]

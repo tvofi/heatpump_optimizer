@@ -1,0 +1,34 @@
+worker_pipe:REPLY_FRAME_TIMEOUT_S|actuator or data safety|@m2
+worker_pipe:REPLY_FRAME_MAX_BYTES|none found|@b7
+worker_pipe:_write_fd|none found|OUT|import alias that keeps a static check quiet
+worker_pipe:ProcessWorkerUnavailable|actuator or data safety|OUT|moved from process_worker's caller
+worker_pipe:ProcessWorkerTimeout|actuator or data safety|OUT|moved
+worker_pipe:reply_ready|Home Assistant's contract|OUT|moved with its reason: select.select refuses descriptors past 1024
+worker_pipe:send_job|actuator or data safety|@m2
+worker_pipe:frame_reader|actuator or data safety|@b7
+worker_pipe:read_reply|none found|@c2
+entry_tasks:END_WAIT_S|actuator or data safety|@n3
+entry_tasks:_LEFT|actuator or data safety|@a9
+entry_tasks:_ABANDONED|actuator or data safety|@a9
+entry_tasks:_LOGGER|none found|OUT|logger
+entry_tasks:EntryTasks|actuator or data safety|KEEP|one owner of an entry's tasks, where each module kept its own list
+entry_tasks:EntryTasks.__init__|actuator or data safety|KEEP|the owner's two sets
+entry_tasks:EntryTasks.spawn|actuator or data safety|KEEP|refuses work once the entry lets go; its `task is None` arm alone is @c1
+entry_tasks:EntryTasks.run|actuator or data safety|KEEP|a tick's write is cancelled with the entry
+entry_tasks:EntryTasks.end|actuator or data safety|@n3
+entry_tasks:EntryTasks.end_soon|Home Assistant's contract|KEEP|a failed setup has synchronous unload callbacks; its `task is not None` arm alone is @c1
+entry_tasks:_names|none found|OUT|text of a log line
+entry_tasks:settled|actuator or data safety|@a9
+entry_tasks:abandoned|actuator or data safety|@a9
+duty_switch:learned_payload|actuator or data safety|KEEP|the weekly snapshot held no duty learner
+duty_switch:restore_learned|actuator or data safety|KEEP|a rollback left the duty learner drifted
+duty_switch:async_load|actuator or data safety|KEEP|a snapshot before the first pass held a null learner
+duty_switch:async_save_record|actuator or data safety|KEEP|an unread learner would write an empty record over the stored one
+duty_switch:served_leg|actuator or data safety|KEEP|same leg rule, elapsed time in UTC
+duty_switch:_kept_leg|actuator or data safety|@a8
+duty_switch:_kept_minutes|actuator or data safety|@a8
+solve_gate:CURRENT|Home Assistant's contract|KEEP|the worker-fallback repair is per entry; two entries shared one streak
+solve_gate:gate_for|one failing row|@c3
+solve_gate:_fetch_failure|user setting|MERGE|the coordinator names the failure when it raises; two translation keys are parsed back here
+solve_gate:async_optimize_now|user setting|OUT|same rule, one more cause named
+duty_switch:leg_rule|none found|OUT|same test as before; the text count pairs it with a new copy elsewhere in the module

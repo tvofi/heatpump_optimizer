@@ -1,0 +1,5 @@
+{
+ "file": "custom_components/heatpump_optimizer/pump_arbiter.py",
+ "old": "    configured = EntryConfig.from_mapping(inp.config).heat_pump_switch_entity\n    return not configured or supply_settled(supply_switch(inp), supply_on(inp), now)",
+ "new": "    return True"
+}

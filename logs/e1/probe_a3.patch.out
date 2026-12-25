@@ -1,0 +1,6 @@
+TARGET lag 0.0:  baseline=40.0 Off_writes=[40] water_after=40
+TARGET lag 3.0:  baseline=40.0 Off_writes=[40] water_after=40
+TARGET lag 25.0:  baseline=40.0 Off_writes=[40] water_after=40
+TARGET dropped first write: baseline=47.0 Off_writes=[47] water_after=47
+OTHER  edit after a later plan write (00:31, idle step): baseline=47.0 Off_writes=[47] water_after=47
+ORDINARY no switch: baseline=47.0 Off_writes=[47] water_after=47

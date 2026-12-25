@@ -1,0 +1,3 @@
+TARGET observe : dhw_since=['None'] lapsed_true=0 ledger_planned=['dhw', 'dhw', 'dhw', 'dhw', 'dhw', 'dhw', 'dhw', 'dhw', 'dhw', 'dhw', 'dhw', 'dhw']
+OTHER  control : dhw_since=['2026-01-10 06:00:00+00:00'] lapsed_true=180 ledger_planned=['dhw', 'dhw', 'dhw', 'dhw', 'dhw', 'dhw', 'dhw', None, None, None, None, None]
+ORDINARY space step: ['space', 'space', 'space']

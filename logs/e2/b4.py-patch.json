@@ -1,0 +1,57 @@
+[
+ {
+  "file": "custom_components/heatpump_optimizer/inputs.py",
+  "old": "def normalize_power_kw(",
+  "new": "def _finite(value: float) -> float | None:\n    return value if math.isfinite(value) else None\n\n\ndef normalize_power_kw("
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/inputs.py",
+  "old": "        return None\n    return value * factor\n\n\ndef normalize_flow_kg_s",
+  "new": "        return None\n    return _finite(value * factor)\n\n\ndef normalize_flow_kg_s"
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/inputs.py",
+  "old": "    return None if factor is None else value * factor\n",
+  "new": "    return None if factor is None else _finite(value * factor)\n"
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/inputs.py",
+  "old": "    offset, factor = spec\n    return (value + offset) * factor\n",
+  "new": "    offset, factor = spec\n    return _finite((value + offset) * factor)\n"
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/inputs.py",
+  "old": "        return None\n    return value * factor\n\n\ndef state_unit",
+  "new": "        return None\n    return _finite(value * factor)\n\n\ndef state_unit"
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/inputs.py",
+  "old": "        return value * per_kwh / 100.0\n",
+  "new": "        return _finite(value * per_kwh / 100.0)\n"
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/inputs.py",
+  "old": "    return value * per_kwh if major else None\n",
+  "new": "    return _finite(value * per_kwh) if major else None\n"
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/inputs.py",
+  "old": "    return converted if math.isfinite(converted) else None\n\n\ndef reading_price",
+  "new": "    return converted\n\n\ndef reading_price"
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/inputs.py",
+  "old": "        if not math.isfinite(converted):\n            raise ValueError(f\"non-finite converted state {converted!r}\")\n",
+  "new": ""
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/inputs.py",
+  "old": "        converted = normalize_power_kw(reading.value, state_unit(state))\n        if converted is None or not math.isfinite(converted):\n            reading.value = None\n            _set_problem(reading, \"unknown_unit\" if converted is None else \"not_numeric\")\n",
+  "new": "        converted = normalize_power_kw(reading.value, state_unit(state))\n        if converted is None:\n            reading.value = None\n            _set_problem(reading, \"unknown_unit\")\n"
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/inputs.py",
+  "old": "        if converted is None or not math.isfinite(converted) or converted < 0.0:\n            reading.value = None\n            problem = \"unknown_unit\" if converted is None else \"not_numeric\" if not math.isfinite(converted) else \"implausible\"\n",
+  "new": "        if converted is None or converted < 0.0:\n            reading.value = None\n            problem = \"unknown_unit\" if converted is None else \"implausible\"\n"
+ }
+]

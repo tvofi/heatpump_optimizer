@@ -1,0 +1,5 @@
+{
+ "file": "custom_components/heatpump_optimizer/coordinator.py",
+ "old": "        if self._mode not in SOLVING_MODES or _interval_in_force(self) != ctx._config.optimization_interval:\n",
+ "new": "        if self._mode not in SOLVING_MODES:\n"
+}

@@ -1,0 +1,5 @@
+{
+ "file": "custom_components/heatpump_optimizer/pump_arbiter.py",
+ "old": "return _leased(inp, held, \"space\", now)",
+ "new": "return \"space\""
+}

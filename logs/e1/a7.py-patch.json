@@ -1,0 +1,12 @@
+[
+ {
+  "file": "custom_components/heatpump_optimizer/pump_arbiter.py",
+  "old": "def recut_late(held: ArbiterState, inputs: Callable[[], ArbiterInputs], recut: Callable[[], None], now: datetime) -> None:\n    \"\"\"Cut the action again where a step began since the cut: the solve's own tail (the experiment, the\n    advisors) runs before the cycle writes, and step k-1's displace belongs to step k-1 (#4410).\"\"\"\n    if held.step_cut is not None and held.step_cut != plan_step_start(now) and step_gate(inputs(), now):\n        recut()\n\n\n",
+  "new": ""
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        pump_arbiter.recut_late(held, self.arbiter_inputs, self._cut_action, dt_util.now())\n",
+  "new": ""
+ }
+]

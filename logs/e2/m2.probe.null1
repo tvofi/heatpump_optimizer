@@ -1,0 +1,4 @@
+CHILD NEVER READS, 8 MB job send_job: raised ProcessWorkerTimeout: process worker took no whole job within 2 s
+CHILD NEVER READS, 8 MB job after the child is killed: raised ProcessWorkerTimeout: process worker took no whole job within 2 s
+ORDINARY child reads, 8 MB job send_job: sent
+ORDINARY child reads, 8 MB job after the child is killed: sent

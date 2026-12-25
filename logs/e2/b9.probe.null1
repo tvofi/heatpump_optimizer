@@ -1,0 +1,18 @@
+ENTITIES CONFIGURED inlet: 7.5
+ENTITIES CONFIGURED update_current_state: ('ok', True, 21.0)
+ENTITIES CONFIGURED forecast arrays (n, p0, n_sigma, surplus start, surplus sum): (96, 1.12, 96, '2026-03-10T12:00:00+00:00', 0.0)
+ENTITIES CONFIGURED pv export price: 0.42
+ENTITIES CONFIGURED freq reading: (55.0, 20.0, 90.0, 'number')
+ENTITIES CONFIGURED settled energy: {'space_energy_kwh': 1.0, 'dhw_energy_kwh': 0.0, 'total_energy_kwh': 1.0}
+ENTITIES CONFIGURED what-if: {'error': None, 'predicted_cost': None, 'rate_limited': False}
+ENTITIES CONFIGURED row mode (idle): None
+ENTITIES CONFIGURED observed silent: True
+NOTHING CONFIGURED inlet: 10.0
+NOTHING CONFIGURED update_current_state: ('ok', True, 21.0)
+NOTHING CONFIGURED forecast arrays (n, p0, n_sigma, surplus start, surplus sum): (96, 1.12, 96, '2026-03-10T12:00:00+00:00', 0.0)
+NOTHING CONFIGURED pv export price: 0.0
+NOTHING CONFIGURED freq reading: (None, 0.0, 0.0, None)
+NOTHING CONFIGURED settled energy: {'space_energy_kwh': 1.0, 'dhw_energy_kwh': 0.0, 'total_energy_kwh': 1.0}
+NOTHING CONFIGURED what-if: {'error': None, 'predicted_cost': None, 'rate_limited': False}
+NOTHING CONFIGURED row mode (idle): None
+NOTHING CONFIGURED observed silent: None

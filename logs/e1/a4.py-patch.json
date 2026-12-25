@@ -1,0 +1,5 @@
+{
+ "file": "custom_components/heatpump_optimizer/pump_arbiter.py",
+ "old": "    reading = pump_mode.capability(getattr(_slot_state(inp, \"mode\"), \"state\", None))\n    space_off, dhw_off = _blocks(coord, now)\n    charges = row.mode is not None or dhw_off or bool (supply_on(inp) and reading.known and reading.dhw)\n    if charges and _disinfecting(inp, \"space\") == \"space\":\n        row = replace(row, dhw_setpoint=_bounded(inp, \"dhw_setpoint\", _dhw_gate_c(inp), rounding=\"down\"))\n",
+ "new": "    space_off, _dhw_off = _blocks(coord, now)\n"
+}

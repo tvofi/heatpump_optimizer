@@ -1,0 +1,3 @@
+TARGET wedged task, switch-on : late writes by the old run=[] armed=[]
+TARGET wedged task, switch-off: late writes by the old run=[] armed=[]
+ORDINARY task ends in time    : late writes by the old run=[] armed=[]

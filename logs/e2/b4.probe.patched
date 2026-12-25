@@ -1,0 +1,48 @@
+big-factor units inf read_power_kw[MW]: (None, 'not_numeric')
+big-factor units inf read_flow[m³/s]: (None, 'not_numeric')
+big-factor units inf read[MWh]: (None, 'not_numeric')
+big-factor units inf price_per_kwh[SEK/Wh]: None
+big-factor units inf state_power_kw[MW]: None
+big-factor units inf external_heat flue reads[MW]: None
+big-factor units 1e306 read_power_kw[MW]: (None, 'unknown_unit')
+big-factor units 1e306 read_flow[m³/s]: (None, 'unknown_unit')
+big-factor units 1e306 read[MWh]: (1e+306, None)
+big-factor units 1e306 price_per_kwh[SEK/Wh]: 1e+306
+big-factor units 1e306 state_power_kw[MW]: None
+big-factor units 1e306 external_heat flue reads[MW]: None
+big-factor units 1500 read_power_kw[MW]: (1500000.0, None)
+big-factor units 1500 read_flow[m³/s]: (1497000.0, None)
+big-factor units 1500 read[MWh]: (1500000.0, None)
+big-factor units 1500 price_per_kwh[SEK/Wh]: 1500000.0
+big-factor units 1500 state_power_kw[MW]: 1500000.0
+big-factor units 1500 external_heat flue reads[MW]: True
+big-factor units -3 read_power_kw[MW]: (-3000.0, None)
+big-factor units -3 read_flow[m³/s]: (None, 'implausible')
+big-factor units -3 read[MWh]: (-3000.0, None)
+big-factor units -3 price_per_kwh[SEK/Wh]: -3000.0
+big-factor units -3 state_power_kw[MW]: -3000.0
+big-factor units -3 external_heat flue reads[MW]: False
+ordinary units inf read_power_kw[W]: (None, 'not_numeric')
+ordinary units inf read_flow[L/min]: (None, 'not_numeric')
+ordinary units inf read[°F]: (None, 'not_numeric')
+ordinary units inf price_per_kwh[öre/kWh]: None
+ordinary units inf state_power_kw[W]: None
+ordinary units inf external_heat flue reads[W]: None
+ordinary units 1e306 read_power_kw[W]: (1e+303, None)
+ordinary units 1e306 read_flow[L/min]: (1.6633333333333334e+304, None)
+ordinary units 1e306 read[°F]: (5.555555555555556e+305, None)
+ordinary units 1e306 price_per_kwh[öre/kWh]: 1.0000000000000001e+304
+ordinary units 1e306 state_power_kw[W]: 1e+303
+ordinary units 1e306 external_heat flue reads[W]: True
+ordinary units 1500 read_power_kw[W]: (1.5, None)
+ordinary units 1500 read_flow[L/min]: (24.95, None)
+ordinary units 1500 read[°F]: (815.5555555555555, None)
+ordinary units 1500 price_per_kwh[öre/kWh]: 15.0
+ordinary units 1500 state_power_kw[W]: 1.5
+ordinary units 1500 external_heat flue reads[W]: True
+ordinary units -3 read_power_kw[W]: (-0.003, None)
+ordinary units -3 read_flow[L/min]: (None, 'implausible')
+ordinary units -3 read[°F]: (-19.444444444444446, None)
+ordinary units -3 price_per_kwh[öre/kWh]: -0.03
+ordinary units -3 state_power_kw[W]: -0.003
+ordinary units -3 external_heat flue reads[W]: False

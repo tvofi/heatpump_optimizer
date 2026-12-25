@@ -1,0 +1,3 @@
+TARGET pass every second: rewrite 55 at +0s misses=None
+TARGET switch-on pass + minute ticks: rewrite 55 at +0s misses=None
+ORDINARY settled, no switch: [(10, []), (30, [('water_set', 55)])] {'space_setpoint': 1}

@@ -1,0 +1,5 @@
+len(split_zones) per (two_zone_enabled, lower thermometer): {(False, None): 0, (False, 'sensor.lower'): 0, (True, None): 0, (True, 'sensor.lower'): 1}
+configured groups on the built params: 0
+ORDINARY admitted(lower_floor_loss_ratio): True
+off_domain of a doc holding zone_loss_*: []
+loaded splits: {'lower': Split(ratio=1.2, samples=0)}

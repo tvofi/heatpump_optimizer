@@ -1,0 +1,2 @@
+TARGET write at 15:10   : write@+910s ['ecl110=3', 'offset=3', 'valve=24'] | tick+60s ['ecl110=-3', 'offset=-3', 'valve=19'] | end valve=19 offset=-3
+ORDINARY write at 14:50 : write@+890s ['ecl110=3', 'offset=3', 'valve=24'] | tick+60s ['ecl110=-3', 'offset=-3', 'valve=19'] | end valve=19 offset=-3

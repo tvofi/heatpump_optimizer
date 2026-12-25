@@ -1,0 +1,12 @@
+[
+ {
+  "file": "custom_components/heatpump_optimizer/entry_tasks.py",
+  "old": "    return bool(_ABANDONED) and asyncio.current_task() in _ABANDONED",
+  "new": "    return False"
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/entry_tasks.py",
+  "old": "        _ABANDONED.update(left)\n",
+  "new": ""
+ }
+]

@@ -1,0 +1,2 @@
+TARGET off write raced by unload: switch=off armed=[] calls=['turn_on', 'turn_off']
+ORDINARY no cut                 : switch=on armed=[] calls=[]

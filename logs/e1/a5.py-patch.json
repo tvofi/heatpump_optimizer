@@ -1,0 +1,5 @@
+{
+ "file": "custom_components/heatpump_optimizer/pump_arbiter.py",
+ "old": "    gated = duty == \"idle\" and getattr(inp.params, \"dhw_enabled\", False) and _blocks(coord, now) == (True, False)\n    return _mode_for(inp, \"dhw\" if gated else duty)",
+ "new": "    return _mode_for(inp, duty)"
+}

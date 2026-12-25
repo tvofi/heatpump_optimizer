@@ -1,0 +1,12 @@
+[
+ {
+  "file": "custom_components/heatpump_optimizer/store.py",
+  "old": "def _incomplete(node: Mapping[str, Any], value: Any) -> bool:\n    \"\"\"Whether ``value``, walked against trie ``node``, holds a record lacking\n    a field declared ``required``, or a non-mapping where such a record belongs.\"\"\"\n    needed = {k for k, child in node.items() if isinstance(child, dict)\n              and isinstance(child.get(\"\"), Domain) and child[\"\"].required}\n    if needed and not (isinstance(value, dict) and needed <= value.keys()):\n        return True\n    if isinstance(value, dict):\n        nested = [(_child(node, k, \"*\"), v) for k, v in value.items()]\n    elif isinstance(value, list):\n        nested = [(_child(node, str(i), \"#\"), v) for i, v in enumerate(value)]\n    else:\n        nested = []\n    return any(_incomplete(child, v) for child, v in nested)\n\n\n",
+  "new": ""
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/store.py",
+  "old": "    return (all(_declared(d, v, k) for _p, k, d, v in stored_fields(name, payload))\n            and not _incomplete(_tries().get(name, {}), payload))\n",
+  "new": "    return all(_declared(d, v, k) for _p, k, d, v in stored_fields(name, payload))\n"
+ }
+]

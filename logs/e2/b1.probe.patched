@@ -1,0 +1,16 @@
+AHEAD stored start_min offsets: [-120, 525600]
+AHEAD bounded paths: []
+AHEAD loaded start_min - now: [-120, 525600]
+AHEAD disk after load start_min - now: [-120, 525600]
+AHEAD a sweep started a day after the load: steady_minutes: [20]
+AHEAD sweep_rows_at(1.5): 2
+AHEAD sweep_yield steady_minutes: [40]
+AHEAD diagnostics start_min - now: [-120, 525600]
+ORDINARY stored start_min offsets: [-120, -60]
+ORDINARY bounded paths: []
+ORDINARY loaded start_min - now: [-120, -60]
+ORDINARY disk after load start_min - now: [-120, -60]
+ORDINARY a sweep started a day after the load: steady_minutes: [0]
+ORDINARY sweep_rows_at(1.5): 2
+ORDINARY sweep_yield steady_minutes: [40]
+ORDINARY diagnostics start_min - now: [-120, -60]

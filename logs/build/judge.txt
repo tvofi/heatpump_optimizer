@@ -1,0 +1,164 @@
+arb:154|none found|OUT|typing import, no behaviour
+arb:373|Home Assistant's contract|KEEP|one entry's clear removed the other entry's repair notice
+arb:840|physics|@a6|manual_plan.fixed_duty decides what comfort serves, once
+arb:913|actuator or data safety|KEEP|the draw loop has no planned level outside Auto and Economy, so it would move a set-point on nothing
+arb:1213|none found|@b9|call boost.blocks(boost.held_for(coord), now) directly
+arb:1218|user setting|@a5|
+arb:1225|actuator or data safety|@a4|
+arb:1395|user setting|KEEP|a manual pin in comfort or boost was ignored by the arbiter
+arb:1465|actuator or data safety|KEEP|replaces the old lease; a both step's hot-water leg escaped it, a cold house waited
+arb:1472|actuator or data safety|KEEP|the old lease body, moved; adds elapsed time in UTC and exempts a user's pin
+arb:1511|none found|@b9|return parse_bool(raw)
+arb:1527|actuator or data safety|@n2|
+arb:1542|actuator or data safety|@a3|
+arb:1548|actuator or data safety|@a2|
+arb:1637|actuator or data safety|KEEP|a release counted as landed on an unavailable entity, and a restore could be overtaken
+arb:1733|actuator or data safety|@n2|
+arb:1753|actuator or data safety|OUT|same rule as before
+arb:1771|actuator or data safety|@n2|
+arb:1812|user setting|OUT|same rule as before
+arb:1828|none found|@a1|record the served duty once in _served
+arb:1893|actuator or data safety|OUT|same rule, new argument
+arb:1929|actuator or data safety|@a11|
+arb:2003|actuator or data safety|KEEP|a switch-on after the unload's restore; the same fence as every write
+arb:2070|physics|@a7|
+arb:2216|Home Assistant's contract|KEEP|one reading of the supply switch, a climate one included; replaces two raw == "off" tests
+arb:2226|actuator or data safety|@n2|
+arb:2401|actuator or data safety|OUT|same rule as before
+off_restore:95|actuator or data safety|@n1|
+off_restore:275|actuator or data safety|@n1|
+off_restore:302|actuator or data safety|MERGE|async_arm asks may_write() and adds busy; one closing test, not two
+off_restore:307|actuator or data safety|KEEP|the fence for writes that arm no baseline
+off_restore:315|actuator or data safety|@n1|
+off_restore:321|actuator or data safety|@n3|
+off_restore:338|none found|MERGE|each registration carries its own plain name; the hand table names log text only
+off_restore:381|actuator or data safety|MERGE|async_arm asks may_write() and adds busy
+off_restore:457|actuator or data safety|KEEP|a restore to an unavailable entity counted as done and was never retried: the pump stays displaced
+off_restore:489|actuator or data safety|@a10|
+off_restore:550|none found|OUT|a guard was removed
+freq_control:74|physics|KEEP|an on/off compressor cannot take a frequency; the form accepts that plant
+freq_control:85|physics|KEEP|the old mode test moved to its owner, plus the physics test above
+freq_control:103|user setting|KEEP|refuses control that the write path would silently drop
+freq_control:118|user setting|KEEP|the same refusal from the page where the compressor kind is set
+freq_control:176|actuator or data safety|KEEP|a stale frequency fed the watchdog; the reader-None arm alone is @b9
+inputs:705|actuator or data safety|MERGE|on_entity_grid and step_bounds share one rounding helper
+inputs:940|actuator or data safety|@b4|
+inputs:943|actuator or data safety|KEEP|a stale price priced the plan as current
+inputs:948|user setting|KEEP|the form accepted a price entity it cannot read, and the cycle fell back in silence
+inputs:996|actuator or data safety|@b4|
+inputs:1120|Home Assistant's contract|KEEP|one on/off reading for switch and climate entities
+inputs:1133|one failing row|MERGE|key the log latch on hass where one exists; the shim is rebuilt per use, so its latch never holds
+inputs:1199|none found|OUT|same rule, one owner
+inputs:1270|actuator or data safety|KEEP|a reading stamped ahead of the clock passed as fresh on an input with no age limit
+inputs:1426|actuator or data safety|@b4|
+inputs:1452|actuator or data safety|@b4|
+inputs:1468|none found|MERGE|_begin records unless asked not to; the helper replaces two one-line returns with no change in result
+inputs:1503|none found|OUT|same rule as before
+store:96|actuator or data safety|@m1|
+store:149|none found|UNPROVEN|names scrubbed fields in one warning; no term of 0018 moves. Command: replace _rewritten(...) by [] and run tests/entities.py, tests/finite_boundary.py
+store:203|actuator or data safety|OUT|walk moved into _bound_leaf
+store:211|actuator or data safety|KEEP|a stamp ahead of the clock held a boost or timer open for the clock error
+store:235|actuator or data safety|@b1|
+store:362|physics|@b8|
+store:395|actuator or data safety|KEEP|half a price pair would corrupt the day's mean price
+store:398|actuator or data safety|@b3|
+store:508|none found|OUT|a label constant in the declaration table
+store:518|none found|MERGE|derive from fabric_learning.SENSOR_LEARNERS, or move the tuple to const for both; the import cycle was not checked
+store:962|actuator or data safety|KEEP|a stored "false" read as true
+store:1067|actuator or data safety|@b2|
+store:1078|none found|MERGE|_log_off_domain uses _where, which it still spells inline
+store:1136|actuator or data safety|KEEP|a second store object of a key saved defaults over a load in flight
+store:1196|actuator or data safety|OUT|moved bookkeeping
+store:1207|actuator or data safety|OUT|moved load body
+store:1225|actuator or data safety|@b2|
+store:1248|actuator or data safety|KEEP|a peek cleared the save block of the owner
+store:1261|actuator or data safety|KEEP|a list-rooted document crashed the loaders
+store:1328|actuator or data safety|@m1|
+store:1337|actuator or data safety|@m1|
+store:1341|actuator or data safety|KEEP|a reset kept defaults as its undo point
+store:1353|actuator or data safety|KEEP|the undo of a reset must pass the block a failed read set
+store:1371|actuator or data safety|KEEP|after a refused save the same payload was never saved again
+store:1382|actuator or data safety|KEEP|replaces the per-object wait by the keyed one
+co:514|actuator or data safety|KEEP|one corrupt bucket stopped the load of every later value; replaces two copies of the loop
+co:624|none found|UNPROVEN|a cap of 64 on a set of failure texts; no install shown to grow it. Command: drop the cap, raise one distinct error per cycle for 35040 cycles, read the set's bytes
+co:887|physics|KEEP|a normal gap read as an outage at a long interval; gap limit from _longest_h's rule
+co:972|physics|KEEP|store learners folded frozen or stale sensors
+co:1097|physics|@b10|
+co:1181|physics|@b10|
+co:1217|none found|MERGE|call _learning_frozen(Sample.STORE) directly
+co:1244|physics|KEEP|a pump-estimated figure voided heat-loss evidence
+co:1261|physics|@b8s|
+co:1294|actuator or data safety|MERGE|use the _refuses_non_finite guard the other setters use
+co:1587|actuator or data safety|KEEP|a restart lost an armed experiment
+co:1630|actuator or data safety|KEEP|the reset half of async_read_landed
+co:1665|Home Assistant's contract|KEEP|a refused unload was reported as a missing snapshot
+co:1701|none found|OUT|shared default
+co:1705|one failing row|@b9|unpack four; two test doubles return three
+co:1709|none found|OUT|loop rewritten
+co:1752|physics|KEEP|counts published prices, where padded ones passed as published; replaces the old test at three callers
+co:2288|Home Assistant's contract|KEEP|a stop raised a false repair and a second solve in process
+co:2448|physics|KEEP|the published floor in force in recovery
+co:2685|physics|@b10|
+co:2690|physics|@b5|
+co:2695|physics|@b5|
+co:2700|none found|OUT|consolidates constructions
+co:2825|physics|MERGE|fee_vector and current_fee share one answer to "the fee entity is unreadable"
+co:2833|none found|OUT|bundles three reads
+co:2896|none found|@b9|make reader a required argument
+co:3324|actuator or data safety|KEEP|hands a stale command back on a cycle whose read failed
+co:3493|actuator or data safety|KEEP|a failed setup left restores armed
+co:3976|user setting|KEEP|pins in comfort and boost, and the hot-water minimum under them
+co:4119|user setting|KEEP|the reload lost every thermostat override
+co:4651|physics|KEEP|backup-heater intervals are apportioned, where they were dropped
+co:4815|none found|@b9|make reader a required argument
+co:5026|physics|@b6|
+co:5141|physics|KEEP|swapped sensor voids only its learner
+co:5247|physics|@b10|
+co:5330|none found|OUT|moved
+co:5461|none found|OUT|same set, named
+co:5512|actuator or data safety|KEEP|the call of _async_hand_back on a failed cycle
+co:5684|none found|OUT|two tests folded
+co:5722|none found|UNPROVEN|serves the debug bundle only, no product term. Command: tests/debug_collect.py with the two rows removed
+co:5725|none found|UNPROVEN|serves the debug bundle only, no product term. Command: tests/debug_collect.py with the row removed
+co:5766|physics|KEEP|the refusal that has_min_prices answers
+co:5881|actuator or data safety|KEEP|a solve ending on an unloaded entry, or after the user changed mode
+co:5893|none found|MERGE|the other four literal (MODE_AUTO, MODE_ECONOMY) tests read SOLVING_MODES: solve_gate, pump_arbiter, supply_hold, early_cutoff
+co:5969|actuator or data safety|@n3|
+co:6046|actuator or data safety|KEEP|a lost sun sensor kept its last value for ever; the fee-entity test at :6131 should call grid_fee.reads_entity
+co:6225|actuator or data safety|@m3|
+co:6244|Home Assistant's contract|KEEP|notice per entry
+co:6255|Home Assistant's contract|KEEP|the notice outlived the recovery
+co:6517|none found|OUT|returns the fee series as well
+co:6669|none found|@b9|drop the None arm
+co:6785|physics|KEEP|a crash on an unreadable fee
+co:6985|actuator or data safety|KEEP|the write fence on the valve; a refused valve write was not sent again
+co:7100|actuator or data safety|KEEP|a crash on a lost sun reading
+co:7155|none found|OUT|same rule as before
+co:7291|actuator or data safety|KEEP|a crash on an unreadable fee
+co:7466|none found|OUT|moved to published_plan
+co:7520|actuator or data safety|KEEP|an unloaded entry started a backfill and saved
+co:7561|none found|OUT|same rule as before
+co:7991|physics|MERGE|one predicate "the store cannot deliver tap water", now written at :3981, :7991 and :8184
+co:8192|physics|KEEP|the outage limit sized by the interval
+co:8255|physics|KEEP|one booster run was booked twice
+co:8324|none found|OUT|moved
+co:8375|actuator or data safety|KEEP|a bad stamp raised; DST-safe span
+co:8393|none found|OUT|two tests folded
+co:8458|physics|KEEP|aperture learned from forecast sun
+co:8588|none found|UNPROVEN|a cost figure in a repair notice, five branches; no term of 0018 moves. Command: old monthly_kwh/now.day*30 beside the new figure on days 1, 3 and 15 of tests/entities.py's COP issue rows
+co:8630|actuator or data safety|KEEP|the snapshot held no duty learner
+co:8701|actuator or data safety|KEEP|a rollback left two learners drifted; an older snapshot must not empty them
+co:8869|actuator or data safety|KEEP|stale export price used; the `if chosen` arm stays: a test forbids building a reader for an unset entity
+co:8905|none found|OUT|same rule as before
+co:9041|physics|KEEP|short experiment windows were thrown away
+co:9082|physics|MERGE|compute elapsed and limit once in _record_accuracy
+co:9277|none found|OUT|same rule, named
+co:9317|physics|@b5|
+co:9356|physics|KEEP|an interval across an hour or month boundary was booked at one price; the lone-part arm is @b9
+co:9809|physics|KEEP|frequency map learned from hot-water intervals
+co:9829|actuator or data safety|KEEP|a value outside the entity's range, and the write fence
+co:9922|physics|KEEP|weight learned while the room sensor was dead
+co:10010|none found|OUT|same rule as before
+co:10132|physics|KEEP|a what-if on padded prices, and a crash on absent savings
+co:10217|none found|@b9|make the snapshot a required argument
+co:10247|none found|OUT|the live reads, gathered once

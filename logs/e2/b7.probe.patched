@@ -1,0 +1,8 @@
+10GB FRAME result: raised UnpicklingError: pickle data was truncated
+10GB FRAME largest os.read asked: 10000000000
+10GB BINBYTES8 result: raised MemoryError: 
+10GB BINBYTES8 largest os.read asked: 8
+10GB BINUNICODE8 result: raised UnpicklingError: pickle data was truncated
+10GB BINUNICODE8 largest os.read asked: 10000000000
+ORDINARY reply result: value ('ok', [1.0, 2.0])
+ORDINARY reply largest os.read asked: 30

@@ -1,0 +1,2 @@
+TARGET with a frost hold : latched=True during_hold(dhw_since,mode)=('06:00:00', 'Heating') after: mode=Heating + DHW dhw_since=06:00:00
+ORDINARY no frost hold   : latched=False during_hold(dhw_since,mode)=('06:00:00', 'Heating + DHW') after: mode=Heating + DHW dhw_since=06:00:00

@@ -1,0 +1,5 @@
+{
+ "file": "custom_components/heatpump_optimizer/store.py",
+ "old": "        **{f\"zone_loss_{k}/~\": Domain(\"slug\") for k in (\"ratios\", \"samples\", \"anchors\", \"entities\")},\n        \"zone_loss_ratios/*\": _LOSS_RATIO,\n        \"zone_loss_samples/*\": _COUNT,\n        \"zone_loss_anchors/*\": Domain(\"real\", _POS, null=True, unread=(\n            \"re-derived from the group's configured loss on save; the load reads it to re-anchor the ratio\")),\n        \"zone_loss_entities/*\": Domain(\"text\", null=True, unread=(\n            \"re-derived from the group's configured sensor on save; the load reads it to void \"\n            \"a ratio whose sensor changed\")),\n",
+ "new": ""
+}

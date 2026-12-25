@@ -1,0 +1,4 @@
+TARGET block, idle, no space entity : mode=DHW (Hot Water) writes=[('pump_mode', 'DHW (Hot Water)'), ('dhw_set', 40)]
+TARGET block, idle, indoor entity   : mode=DHW (Hot Water) writes=[('pump_mode', 'DHW (Hot Water)'), ('dhw_set', 40), ('water_set', 5)]
+ORDINARY no block, no space entity  : mode=Heating writes=[('dhw_set', 48)]
+ORDINARY no block, indoor entity    : mode=Heating writes=[('dhw_set', 48), ('water_set', 21)]

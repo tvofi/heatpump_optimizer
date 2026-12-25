@@ -1,0 +1,32 @@
+[
+ {
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        first = None if midnight is None else utc_shift(midnight, timedelta(minutes=step_offset * PLAN_STEP_MINUTES))\n        self._pv_surplus = (first, surplus)",
+  "new": "        first = utc_shift(midnight, timedelta(minutes=step_offset * PLAN_STEP_MINUTES))\n        self._pv_surplus = (first, surplus)"
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        chosen = getattr(self, \"_ctx\", self)._config.pv_export_price_entity\n        live = reading_price(_live_reader(self).read(CONF_PV_EXPORT_PRICE_ENTITY)) if chosen else None\n",
+  "new": "        live = reading_price(_live_reader(self).read(CONF_PV_EXPORT_PRICE_ENTITY))\n"
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            fraction = part.hours / elapsed_hours if len(parts) > 1 else 1.0\n",
+  "new": "            fraction = part.hours / elapsed_hours\n"
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/pump_arbiter.py",
+  "old": "        return None if raw is None else parse_bool(raw)\n",
+  "new": "        return parse_bool(raw)\n"
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/freq_control.py",
+  "old": "    r = reader if reader is not None else InputReader(\n        StateLookupHass(get_state),\n        {CONF_COMPRESSOR_FREQ_ENTITY: number_id},\n    )\n",
+  "new": "    r = reader\n"
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/freq_control.py",
+  "old": "from .inputs import InputReader, StateLookupHass\n",
+  "new": "from .inputs import InputReader\n"
+ }
+]

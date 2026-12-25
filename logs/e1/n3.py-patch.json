@@ -1,0 +1,5 @@
+{
+ "file": "custom_components/heatpump_optimizer/entry_tasks.py",
+ "old": "        await landed\n        if self._ended:",
+ "new": "        asyncio.ensure_future(landed)\n        if self._ended:"
+}

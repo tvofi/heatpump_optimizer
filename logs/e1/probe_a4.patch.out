@@ -1,0 +1,6 @@
+TARGET idle, supply held on, mode DHW      : dhw_set=48 writes=[('dhw_set', 48), ('water_set', 25)]
+TARGET idle, supply held on, mode Heat+DHW : dhw_set=48 writes=[('dhw_set', 48), ('water_set', 25)]
+OTHER  idle, dhw block, mode Heating       : dhw_set=48 writes=[('dhw_set', 48), ('water_set', 25)]
+OTHER  idle, space block, mode Heating     : dhw_set=48 writes=[('pump_mode', 'DHW (Hot Water)'), ('dhw_set', 48), ('water_set', 25)]
+ORDINARY idle, mode Heating                : dhw_set=48 writes=[('dhw_set', 48), ('water_set', 25)]
+ORDINARY hot-water step                    : dhw_set=48 writes=[('pump_mode', 'DHW (Hot Water)'), ('dhw_set', 48), ('water_set', 25)]

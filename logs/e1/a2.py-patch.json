@@ -1,0 +1,12 @@
+[
+ {
+  "file": "custom_components/heatpump_optimizer/pump_arbiter.py",
+  "old": "    _send_again(held, inp, settled, now)\n",
+  "new": ""
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/pump_arbiter.py",
+  "old": "def _send_again(held: ArbiterState, inp: ArbiterInputs, settled: bool, now: datetime) -> None:\n    \"\"\"On a pump that wakes: drop, once and uncounted, each record from before the switch-on that reads otherwise.\"\"\"\n    age = switch_age(supply_switch(inp), now) if supply_on(inp) and not settled else None\n    for slot, (value, at) in list(held.written.items()):\n        observed = _observed(inp, slot)\n        if age is not None and observed is not None and _differs(slot, observed, value) \\\n                and utc_elapsed_seconds(now, at) > max(age.total_seconds(), ECHO_GRACE_S):\n            del held.written[slot]\n            if slot == \"space_setpoint\":\n                held.dropped[slot] = value  # still the arbiter's own last write (:func:`_arm_space`)\n\n\n",
+  "new": ""
+ }
+]

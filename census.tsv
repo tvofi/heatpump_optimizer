@@ -1,0 +1,349 @@
+kind	module	line	in	moved	topic	text
+def	coordinator	514	_learned_pairs	0		_learned_pairs
+cond	coordinator	517	_learned_pairs	1	-	isinstance(raw, dict)
+const	coordinator	624	_FENCED_CAUSES_MAX	0		_FENCED_CAUSES_MAX
+cond	coordinator	661	_best_effort_cycle_step	0	-	len(_FENCED_CAUSES) > _FENCED_CAUSES_MAX
+cond	coordinator	887	_outage_reading	1	-	last is None
+cond	coordinator	892	_outage_reading	0	-	gap_minutes <= limit_min
+cond	coordinator	972	_fold_flow_lift	0	tank	admitted(CONF_BUFFER_TANK_TEMP_ENTITY if share <= coord._COP_CURVE_SHARE else CONF_DHW_TEMP_ENTITY)
+cond	coordinator	972	_fold_flow_lift	0	-	share <= coord._COP_CURVE_SHARE
+cond	coordinator	977	_fold_flow_lift	0	tank	admitted(CONF_BUFFER_TANK_TEMP_ENTITY, CONF_POWER_ENTITY, CONF_OUTDOOR_TEMP_ENTITY)
+cond	coordinator	1097	_settlement_span	0	-	not pending or 'when' not in pending or opening is None or (opening_at is None) or (not pairs_interval(_utc_age_seconds(now, pending['when']) / 3600.0, longest_h)) or ((dt_h := (utc_elapsed_seconds(now, opening_at) / 3600.0)) <= 0.0)
+cond	coordinator	1181	_propagated_slab	0	layout	kw is not None and prior_at is not None and (0.0 < dt_h <= _longest_h(coord)) and ((state := (await _replay_interval(coord, slab_prior(prior, interval), kw, prior_at, dt_h, 'Slab estimate', _interval_measured_heat_kw(coord)))) is not None)
+def	coordinator	1217	_store_admitted	0		_store_admitted
+cond	coordinator	1244	_async_earn_heat_basis	0	-	heat_kw is not None and meter.earns_basis(probe_install(_ctx_of(coord)._config).metered_heat_basis)
+def	coordinator	1261	_async_learn_splits	0		_async_learn_splits
+cond	coordinator	1269	_async_learn_splits	0	zone	not zones
+cond	coordinator	1280	_async_learn_splits	0	zone,learned	interval is None or not fold or (not (open_ := zone_learning.measurable(zones, interval.state)))
+cond	coordinator	1282	_async_learn_splits	0	-	(predicted := (await _replay_fabric(coord, interval, heat_kw, 'Lower floor loss'))) is None
+cond	coordinator	1289	_async_learn_splits	0	learned	split.samples % 10 == 0
+def	coordinator	1294	_apply_split	0		_apply_split
+cond	coordinator	1296	_apply_split	0	-	math.isfinite(split.ratio)
+def	coordinator	1587	async_arm_sysid	0		async_arm_sysid
+cond	coordinator	1592	async_arm_sysid	1	-	refused is None
+cond	coordinator	1630	async_factory_reset	0	learned	not all([await store.async_read_landed() for store in (*_restored_stores(coord), coord._snapshot_store)])
+cond	coordinator	1665	_async_undo_factory_reset	0	-	not await _async_rewrite_entry(coord, spent, undone_settings(coord.entry.data, coord.entry.options, undo))
+const	coordinator	1701	_EMPTY_FLOAT	0		_EMPTY_FLOAT
+def	coordinator	1705	_unpack_priced	0		_unpack_priced
+cond	coordinator	1706	_unpack_priced	0	-	len(priced) > 3
+def	coordinator	1709	_pad_horizon	0		_pad_horizon
+def	coordinator	1752	ForecastArrays.has_min_prices	0		ForecastArrays.has_min_prices
+cond	coordinator	2288	_await_optimize	0	-	solve_gate.worker_stopping(hass)
+cond	coordinator	2448	_fold_away	0	-	floor is None or floor == opt.min_temp
+def	coordinator	2685	_longest_h	0		_longest_h
+def	coordinator	2690	_interval_in_force	0		_interval_in_force
+def	coordinator	2695	_schedule_next_cycle	0		_schedule_next_cycle
+def	coordinator	2700	_live_reader	0		_live_reader
+def	coordinator	2825	_current_grid_fee_value	0		_current_grid_fee_value
+cond	coordinator	2827	_current_grid_fee_value	0	mode	schedule.mode == MODE_ENTITY and entity_value is None
+cond	coordinator	2830	_current_grid_fee_value	0	-	until is None
+def	coordinator	2833	_price_reads	0		_price_reads
+cond	coordinator	2896	_dhw_inlet_c	0	-	reader is not None
+def	coordinator	3324	_async_hand_back	0		_async_hand_back
+def	coordinator	3493	HeatPumpOptimizerCoordinator._release_failed_setup	0		HeatPumpOptimizerCoordinator._release_failed_setup
+cond	coordinator	3976	HeatPumpOptimizerCoordinator._fixed_mode_action	0	mode	self._mode != MODE_OFF and (override := self._manual_override) is not None
+cond	coordinator	4119	HeatPumpOptimizerCoordinator.async_set_target_temperature	0	-	override
+cond	coordinator	4651	HeatPumpOptimizerCoordinator._interval_space_power	0	tank,fixture	heat_energy.ran_hot_water((m := heat_energy.meter_of(self)).attribution((split := (commanded_space, dhw_share)))) or m.unplanned_charge(split, getattr(self, '_ctx', self)._thermal_params.dhw_store.capacity_kwh_per_c)
+cond	coordinator	4660	HeatPumpOptimizerCoordinator._interval_space_power	0	-	self._measured_power is None or (self._immersion_active and (not element.resistive_heat))
+cond	coordinator	4675	HeatPumpOptimizerCoordinator._interval_space_power	0	-	drawn is None or abs(drawn[0] - commanded_total) / max(commanded_total, 0.5) > COP_TRACKING_ERROR_GATE
+cond	coordinator	4815	HeatPumpOptimizerCoordinator._update_external_heat_detection	0	-	reader is not None
+cond	coordinator	5026	HeatPumpOptimizerCoordinator._fold_cop_evidence	0	tank	not cop_curve_dhw and heat_energy.dhw_share(heat_energy.meter_of(self).attribution(self._commanded_split())) <= self._COP_CURVE_SHARE
+cond	coordinator	5141	HeatPumpOptimizerCoordinator._reanchor_house_heat_loss_scale	0	-	k in fitted
+cond	coordinator	5247	HeatPumpOptimizerCoordinator._close_fabric_interval	0	learned	dt_h < HOUSE_LOSS_MIN_SAMPLE_HOURS or dt_h > _longest_h(self)
+cond	coordinator	5330	HeatPumpOptimizerCoordinator._async_learn_house_heat_loss	0	-	loss_residual_rejected(residual, 'house heat loss')
+cond	coordinator	5461	HeatPumpOptimizerCoordinator._async_update_data	0	mode	self._mode in SOLVING_MODES
+cond	coordinator	5512	HeatPumpOptimizerCoordinator._async_update_data	0	-	not (actuated or self._entry_released)
+cond	coordinator	5684	HeatPumpOptimizerCoordinator._solve_record	0	-	ctx._config.fuse_guard_enabled and (fuse_kw := self._fuse_kw()) is not None
+def	coordinator	5722	HeatPumpOptimizerCoordinator._forecast_meta	0		HeatPumpOptimizerCoordinator._forecast_meta
+cond	coordinator	5723	HeatPumpOptimizerCoordinator._forecast_meta	0	-	issued_forecasts.listener_for(self) is None
+cond	coordinator	5723	HeatPumpOptimizerCoordinator._forecast_meta	0	fixture	entity_priced(getattr(self, '_ctx', self)._config)
+def	coordinator	5725	HeatPumpOptimizerCoordinator._record_issued_forecast	0		HeatPumpOptimizerCoordinator._record_issued_forecast
+cond	coordinator	5726	HeatPumpOptimizerCoordinator._record_issued_forecast	0	-	meta is not None and (listener := issued_forecasts.listener_for(self)) is not None
+cond	coordinator	5766	HeatPumpOptimizerCoordinator.async_run_optimization	0	-	not horizon.has_min_prices()
+cond	coordinator	5881	HeatPumpOptimizerCoordinator.async_run_optimization	0	-	not self._entry_released
+cond	coordinator	5885	HeatPumpOptimizerCoordinator.async_run_optimization	0	mode	rerun and (not solve_gate.mode_superseded(solve_gate.gate_for(self), self._mode))
+cond	coordinator	5893	HeatPumpOptimizerCoordinator.async_set_mode	0	mode	mode not in SOLVING_MODES
+cond	coordinator	5969	HeatPumpOptimizerCoordinator.async_shutdown	0	-	restore is not None
+cond	coordinator	6046	HeatPumpOptimizerCoordinator._update_current_state	0	-	solar.problem != 'not_configured' or om is not None
+cond	coordinator	6048	HeatPumpOptimizerCoordinator._update_current_state	0	-	irradiance is None and om is not None
+cond	coordinator	6051	HeatPumpOptimizerCoordinator._update_current_state	0	-	irradiance is None
+cond	coordinator	6131	HeatPumpOptimizerCoordinator._update_current_state	0	mode	GridFeeSchedule.from_config(ctx._config).mode == MODE_ENTITY
+cond	coordinator	6147	HeatPumpOptimizerCoordinator._update_current_state	0	mode	self._track_curve_comfort(dt_util.now())
+cond	coordinator	6173	HeatPumpOptimizerCoordinator._update_current_state	0	-	(displace_cmd := self._current_action.get('displace_value')) is not None and heat_curve.commanded(ctx._config)
+cond	coordinator	6225	HeatPumpOptimizerCoordinator._fetch_tibber_prices	0	-	not covers_now(payload, dt_util.now(), dt_util.as_local)
+cond	coordinator	6244	HeatPumpOptimizerCoordinator._tibber_fetch_failed	0	mode	not issues.note_price_outage(self.hass, reason, self._tibber_outage_cycles, exc_info, not auth and self._known_prices_for([plan_step_start(dt_util.now())]), (f'price_feed_stale{reason.price_suffix}', reason.price_placeholders()), self.entry.entry_id)
+cond	coordinator	6255	HeatPumpOptimizerCoordinator._tibber_fetch_recovered	0	-	cycles
+cond	coordinator	6517	HeatPumpOptimizerCoordinator._price_series	0	-	schedule.active
+cond	coordinator	6669	HeatPumpOptimizerCoordinator._pv_surplus_series	0	mode	midnight is None
+cond	coordinator	6785	HeatPumpOptimizerCoordinator._get_current_price	0	-	spot is None or (fee := self._current_grid_fee(dt_util.now())) is None
+cond	coordinator	6985	HeatPumpOptimizerCoordinator._command_valve_target	0	layout	not delivers_to(self.hass.states.get(entity_id)) or not await off_restore.in_flight(self.hass, self.entry, key, valve.command(target, lambda: off_restore.async_arm(self.hass, self.entry, ctx._config, key), lambda target_c: _valve_write_problem(self.hass, entity_id, target_c), setpoint_grid(self.hass, entity_id)))
+cond	coordinator	7100	HeatPumpOptimizerCoordinator._thermal_view	0	-	self._solar_radiation is None
+cond	coordinator	7155	HeatPumpOptimizerCoordinator._dhw_view	0	tank	params.dhw_enabled
+cond	coordinator	7291	HeatPumpOptimizerCoordinator._grid_view	0	-	(fee := self._current_grid_fee(dt_util.now())) is None
+cond	coordinator	7466	HeatPumpOptimizerCoordinator._build_data_dict	0	-	not result
+cond	coordinator	7520	HeatPumpOptimizerCoordinator._async_load_ledger	0	-	not self._entry_released
+cond	coordinator	7561	HeatPumpOptimizerCoordinator._async_load_accuracy	0	mode	isinstance((stored_mode := stored.get('mode')), str) and stored_mode in OPERATION_MODES
+cond	coordinator	7991	HeatPumpOptimizerCoordinator._guard_floor_hold	0	tank	params.dhw_enabled and state.dhw_temperature < params.dhw_store.store_temp_for_tap(params.dhw_min_temp)
+cond	coordinator	8192	HeatPumpOptimizerCoordinator._detect_outage	0	-	(reading := _outage_reading(last_tick_iso, now, ahead, 60.0 * _longest_h(self, OUTAGE_GAP_MINUTES / 60.0))) is None
+cond	coordinator	8255	HeatPumpOptimizerCoordinator._detect_immersion	0	tank,mode	pump_signals.claim_cycle_booster_edge(self.entry, self._pump_signals.electric_heat.dhw_booster, self._pump_signals.electric_heat.dhw_booster_started)
+cond	coordinator	8324	HeatPumpOptimizerCoordinator._mold_floor_series	1	-	floors is None
+cond	coordinator	8375	HeatPumpOptimizerCoordinator._immersion_dhw_margin	1	-	when is None
+cond	coordinator	8377	HeatPumpOptimizerCoordinator._immersion_dhw_margin	0	-	utc_elapsed_seconds(when, cutoff) >= 0.0
+cond	coordinator	8393	HeatPumpOptimizerCoordinator._fold_capacity_envelope	0	-	not ctx._config.capacity_curve_enabled or self._measured_power is None
+cond	coordinator	8458	HeatPumpOptimizerCoordinator._fold_solar_aperture	0	learned	irradiance < SOLAR_APERTURE_MIN_IRRADIANCE or replay_freeze(self._learning_frozen(CONF_SOLAR_RADIATION_ENTITY, sample=learning_freeze.Sample.SPACE_HEAT, evidence=learning_freeze.ACCOUNTED_ROOM_EVIDENCE), ctx._config, heat_kw) is not None
+cond	coordinator	8588	HeatPumpOptimizerCoordinator._raise_cop_issue	0	-	booked_kwh > 0.0
+cond	coordinator	8597	HeatPumpOptimizerCoordinator._raise_cop_issue	1	-	factor is None
+cond	coordinator	8600	HeatPumpOptimizerCoordinator._raise_cop_issue	0	-	cost_month is None
+cond	coordinator	8609	HeatPumpOptimizerCoordinator._raise_cop_issue	0	-	cost_month is None
+cond	coordinator	8612	HeatPumpOptimizerCoordinator._raise_cop_issue	0	-	cost_month is None
+cond	coordinator	8630	HeatPumpOptimizerCoordinator._learner_snapshot_payloads	1	mode	duty is None
+cond	coordinator	8701	HeatPumpOptimizerCoordinator._apply_learner_payloads	0	zone,learned	isinstance((room := learners.get('room_source')), dict)
+cond	coordinator	8703	HeatPumpOptimizerCoordinator._apply_learner_payloads	0	mode,learned	isinstance((duty := learners.get('duty_switch')), dict)
+cond	coordinator	8869	HeatPumpOptimizerCoordinator._pv_export_price	0	-	chosen
+cond	coordinator	8870	HeatPumpOptimizerCoordinator._pv_export_price	0	-	live is None
+cond	coordinator	8905	HeatPumpOptimizerCoordinator._entity_state	0	-	not entity_id
+cond	coordinator	9041	HeatPumpOptimizerCoordinator._settle_defrost	0	-	0.25 * _interval_in_force(self) <= window.seconds / 60.0 <= 3.0 * _ctx_of(self)._config.optimization_interval
+cond	coordinator	9082	HeatPumpOptimizerCoordinator._record_accuracy	0	-	pending is not None and pending.get('split') is not None and pairs_interval(_utc_age_seconds(now, pending['when']) / 3600.0, _longest_h(self, PAIR_MAX_H))
+cond	coordinator	9114	HeatPumpOptimizerCoordinator._record_accuracy	0	-	pairs_interval(elapsed, _longest_h(self, PAIR_MAX_H))
+cond	coordinator	9134	HeatPumpOptimizerCoordinator._record_accuracy	0	-	self._measured_power is not None and paid is not None
+cond	coordinator	9277	HeatPumpOptimizerCoordinator._file_lead_predictions	0	mode	self._mode not in SOLVING_MODES
+cond	coordinator	9317	HeatPumpOptimizerCoordinator._predicted_next_room_temp	0	mode	self._mode not in SOLVING_MODES or _interval_in_force(self) != ctx._config.optimization_interval
+cond	coordinator	9356	HeatPumpOptimizerCoordinator._accumulate_energy	0	learned	sample.actual_power_kw is None
+cond	coordinator	9363	HeatPumpOptimizerCoordinator._accumulate_energy	0	-	energy > 0
+cond	coordinator	9379	HeatPumpOptimizerCoordinator._accumulate_energy	0	-	len(parts) > 1
+cond	coordinator	9384	HeatPumpOptimizerCoordinator._accumulate_energy	0	-	part.spot is None
+cond	coordinator	9394	HeatPumpOptimizerCoordinator._accumulate_energy	1	-	metered
+cond	coordinator	9809	HeatPumpOptimizerCoordinator._observe_frequency	0	mode	self._measured_power is None or _freq_fold_blocked(self, split or self._commanded_split())
+cond	coordinator	9829	HeatPumpOptimizerCoordinator._command_frequency	0	-	target is None or hz_min > hz_max
+cond	coordinator	9841	HeatPumpOptimizerCoordinator._command_frequency	0	mode	not await off_restore.in_flight(self.hass, self.entry, number_restore.FREQUENCY_RESTORE, self._freq_watchdog.command(target, lambda: off_restore.async_arm(self.hass, self.entry, _ctx_of(self)._config, number_restore.FREQUENCY_RESTORE), lambda hz: self.hass.services.async_call('number', 'set_value', {'entity_id': entity_id, 'value': hz}, blocking=True)))
+cond	coordinator	9922	HeatPumpOptimizerCoordinator.record_setpoint_override	0	mode,learned	(frozen := self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.COMFORT))
+cond	coordinator	10010	HeatPumpOptimizerCoordinator._run_system_identification	0	-	override is None
+cond	coordinator	10132	HeatPumpOptimizerCoordinator.async_simulate	0	-	not horizon.has_min_prices()
+cond	coordinator	10192	HeatPumpOptimizerCoordinator.async_simulate	0	-	simulated.savings_percentage is None
+cond	coordinator	10217	HeatPumpOptimizerCoordinator._whatif_solve	0	-	snapshot is not None
+def	coordinator	10247	_capture_whatif	0		_capture_whatif
+cond	pump_arbiter	154		1	-	TYPE_CHECKING
+def	pump_arbiter	373	ArbiterInputs.entry_id	0		ArbiterInputs.entry_id
+cond	pump_arbiter	840	_flow_target	0	mode	duty == 'space' and inp.mode == MODE_COMFORT
+cond	pump_arbiter	913	_feedback_on	0	mode	duty != 'space' or inp.mode not in (MODE_AUTO, MODE_ECONOMY) or (not (cfg.space_setpoint_power_feedback and cfg.heat_pump_power_entity))
+def	pump_arbiter	1213	_blocks	1		_blocks
+def	pump_arbiter	1218	_row_mode	0		_row_mode
+cond	pump_arbiter	1222	_row_mode	0	-	gated
+def	pump_arbiter	1225	_idle_row	0		_idle_row
+cond	pump_arbiter	1235	_idle_row	0	tank	charges and _disinfecting(inp, 'space') == 'space'
+cond	pump_arbiter	1237	_idle_row	0	layout	space_off and row.space_setpoint is not None and (not _flow_unit(inp.config))
+cond	pump_arbiter	1395	_planned_duty	0	mode	inp.mode in (MODE_BOOST, MODE_COMFORT)
+cond	pump_arbiter	1465	_leased	0	tank	served != 'dhw' and (served != 'idle' or held.dhw_since is None)
+cond	pump_arbiter	1469	_leased	0	-	_lapsed(inp, held, now)
+def	pump_arbiter	1472	_lapsed	0		_lapsed
+cond	pump_arbiter	1475	_lapsed	0	tank	held.dhw_since is None
+cond	pump_arbiter	1477	_lapsed	0	-	float(inp.state.outdoor_temperature) < COLD_RAIL_C
+cond	pump_arbiter	1511	_observed	0	-	raw is None
+cond	pump_arbiter	1527	hold	0	-	not settled or observed is None or utc_elapsed_seconds(now, at) < ECHO_GRACE_S
+def	pump_arbiter	1542	_note_taken	0		_note_taken
+cond	pump_arbiter	1544	_note_taken	0	-	slot == 'space_setpoint' and held.space_waking
+def	pump_arbiter	1548	_send_again	0		_send_again
+cond	pump_arbiter	1550	_send_again	0	layout	supply_on(inp) and (not settled)
+cond	pump_arbiter	1553	_send_again	0	-	age is not None and observed is not None and _differs(slot, observed, value) and (utc_elapsed_seconds(now, at) > max(age.total_seconds(), ECHO_GRACE_S))
+cond	pump_arbiter	1637	_write	0	mode	entity and value is not None and (slot in _NIGHT_KEYS)
+cond	pump_arbiter	1639	_write	0	learned	value is None or entity is None or (recorded and (not _differs(slot, recorded[0], value)))
+cond	pump_arbiter	1641	_write	0	-	not delivers_to(state)
+cond	pump_arbiter	1644	_write	0	-	slot == 'space_setpoint'
+cond	pump_arbiter	1733	_adopt	0	-	edit is None or not _settled(inp, now) or (not _edited(held, edit, now))
+cond	pump_arbiter	1753	_held_back	0	-	slot == 'space_setpoint'
+cond	pump_arbiter	1771	_arm_space	0	-	first and (not awake)
+cond	pump_arbiter	1780	_arm_space	1	-	settled
+cond	pump_arbiter	1812	_write_night_schedule	1	-	start == end
+cond	pump_arbiter	1828	_observe	0	tank,mode	duty in ('dhw', 'idle') and _lapsed(inp, held, now)
+cond	pump_arbiter	1893	_arbitrate	0	mode	mode != DUTY_CONTROL or _pump_off(inp, held) or _fault_stands(inp, held, faulted)
+cond	pump_arbiter	1929	_served	0	mode	held.frost_holding
+cond	pump_arbiter	2003	switch_supply	0	layout	await (off_restore.may_write(hass, entry) if on else off_restore.async_arm(hass, entry, config, SUPPLY))
+cond	pump_arbiter	2003	switch_supply	0	-	on
+cond	pump_arbiter	2006	switch_supply	0	fixture	(coord := getattr(entry, 'runtime_data', None)) is not None
+def	pump_arbiter	2070	recut_late	0		recut_late
+cond	pump_arbiter	2073	recut_late	0	-	held.step_cut is not None and held.step_cut != plan_step_start(now) and step_gate(inputs(), now)
+def	pump_arbiter	2216	supply_on	0		supply_on
+def	pump_arbiter	2226	_settled	0		_settled
+cond	pump_arbiter	2401	_space_restored	0	-	coord is None
+const	off_restore	95	_T	1		_T
+def	off_restore	275	writing	0		writing
+cond	off_restore	291	writing	0	-	not marks and held.writing.get(key) is marks
+def	off_restore	296	in_flight	0		in_flight
+def	off_restore	302	may_write	0		may_write
+def	off_restore	307	guarded	1		guarded
+def	off_restore	315	_landed	0		_landed
+cond	off_restore	317	_landed	0	-	(marks := held.writing.get(key))
+def	off_restore	321	async_close	1		async_close
+cond	off_restore	331	async_close	0	-	held.writing
+const	off_restore	338	_PLAIN_NAMES	0		_PLAIN_NAMES
+def	off_restore	352	_warn_waiting	0		_warn_waiting
+cond	off_restore	381	async_arm	0	-	held.closing or key in held.busy or entry_tasks.abandoned()
+cond	off_restore	457	_land	0	-	(restorer is None or restorer.is_entity) and (not delivers_to(hass.states.get(entity_id)))
+cond	off_restore	489	async_restore	0	-	held.closing and reason != 'unload'
+cond	off_restore	493	async_restore	0	-	k in keys
+cond	off_restore	494	async_restore	0	-	key in held.busy or (only is not None and (not only.get(key)))
+cond	off_restore	499	async_restore	0	-	key in held.armed
+cond	off_restore	550	async_unload	0	-	defer
+def	freq_control	74	stands_down_on_off	0		stands_down_on_off
+def	freq_control	85	mode_in_force	0		mode_in_force
+cond	freq_control	95	mode_in_force	0	-	not cfg.compressor_freq_entity and (not cfg.compressor_freq_sensor)
+cond	freq_control	97	mode_in_force	0	mode	cfg.compressor_freq_entity and cfg.freq_control_mode == FREQ_MODE_CONTROL and (not stood_down) and (not stands_down_on_off(config))
+def	freq_control	103	mode_errors	0		mode_errors
+cond	freq_control	109	mode_errors	0	mode	cfg.freq_control_mode != FREQ_MODE_CONTROL
+cond	freq_control	111	mode_errors	0	-	not cfg.compressor_freq_entity
+cond	freq_control	113	mode_errors	0	-	stands_down_on_off(merged)
+def	freq_control	118	modulation_errors	0		modulation_errors
+cond	freq_control	123	modulation_errors	0	-	stands_down_on_off({**current, **submit}) and (not stands_down_on_off(current))
+cond	freq_control	176	resolve_reading	0	-	num_state is None
+cond	freq_control	182	resolve_reading	0	-	reader is not None
+cond	freq_control	188	resolve_reading	1	-	reading.ok
+def	duty_switch	667	learned_payload	0		learned_payload
+def	duty_switch	672	restore_learned	0		restore_learned
+def	duty_switch	678	async_load	1		async_load
+def	duty_switch	683	async_save_record	0		async_save_record
+cond	duty_switch	685	async_save_record	0	learned	rec.loaded
+cond	duty_switch	703	leg_rule	0	learned	rec.loaded
+cond	duty_switch	733	served_leg	0	-	utc_elapsed_seconds(now, start) < legs[i][0][1] * 60.0
+cond	duty_switch	760	_kept_leg	0	mode,learned	0.0 <= age_min < keep or duty_legs.short_of(_kept_minutes(legs, start, now, wanted, late_min), need)
+cond	duty_switch	799	_kept_minutes	0	mode	leg in (duty, 'idle')
+cond	duty_switch	800	_kept_minutes	0	-	begun is None
+cond	duty_switch	801	_kept_minutes	0	-	at + minutes > elapsed
+cond	duty_switch	802	_kept_minutes	0	-	at <= elapsed
+cond	duty_switch	804	_kept_minutes	0	-	begun is None
+const	entry_tasks	14	_LOGGER	1		_LOGGER
+const	entry_tasks	17	END_WAIT_S	0		END_WAIT_S
+const	entry_tasks	20	_LEFT	0		_LEFT
+const	entry_tasks	22	_ABANDONED	0		_ABANDONED
+class	entry_tasks	25	EntryTasks	0		EntryTasks
+def	entry_tasks	28	EntryTasks.__init__	1		EntryTasks.__init__
+def	entry_tasks	36	EntryTasks.spawn	0		EntryTasks.spawn
+cond	entry_tasks	44	EntryTasks.spawn	0	-	self._ended or (self.refused and stop)
+cond	entry_tasks	47	EntryTasks.spawn	0	-	background
+cond	entry_tasks	51	EntryTasks.spawn	1	-	task is None
+cond	entry_tasks	55	EntryTasks.spawn	0	-	stop
+def	entry_tasks	60	EntryTasks.run	0		EntryTasks.run
+cond	entry_tasks	62	EntryTasks.run	0	-	self.refused
+def	entry_tasks	72	EntryTasks.end	1		EntryTasks.end
+cond	entry_tasks	81	EntryTasks.end	0	-	self._ended
+cond	entry_tasks	84	EntryTasks.end	0	-	t is not None and t is not me
+cond	entry_tasks	88	EntryTasks.end	0	learned	(left := {t for t in stop | self._kept if t is not me and (not t.done())})
+cond	entry_tasks	88	EntryTasks.end	0	-	t is not me and (not t.done())
+cond	entry_tasks	89	EntryTasks.end	0	-	(left_s := (deadline - asyncio.get_running_loop().time())) <= 0
+cond	entry_tasks	95	EntryTasks.end	1	-	left
+cond	entry_tasks	97	EntryTasks.end	1	-	left
+def	entry_tasks	102	EntryTasks.end_soon	0		EntryTasks.end_soon
+cond	entry_tasks	104	EntryTasks.end_soon	0	-	self.refused
+cond	entry_tasks	109	EntryTasks.end_soon	1	-	task is not None
+cond	entry_tasks	110	EntryTasks.end_soon	1	-	refresh
+def	entry_tasks	113	_names	1		_names
+def	entry_tasks	117	settled	0		settled
+cond	entry_tasks	123	settled	1	-	not t.done()
+cond	entry_tasks	124	settled	1	-	not left
+cond	entry_tasks	127	settled	1	-	left
+def	entry_tasks	132	abandoned	0		abandoned
+const	worker_pipe	21	REPLY_FRAME_TIMEOUT_S	0		REPLY_FRAME_TIMEOUT_S
+const	worker_pipe	26	REPLY_FRAME_MAX_BYTES	0		REPLY_FRAME_MAX_BYTES
+class	worker_pipe	29	ProcessWorkerUnavailable	1		ProcessWorkerUnavailable
+class	worker_pipe	38	ProcessWorkerTimeout	1		ProcessWorkerTimeout
+def	worker_pipe	48	reply_ready	0		reply_ready
+def	worker_pipe	61	send_job	0		send_job
+cond	worker_pipe	77	send_job	1	-	left
+cond	worker_pipe	79	send_job	0	-	left_s <= 0 or not selector.select(left_s)
+def	worker_pipe	87	frame_reader	0		frame_reader
+def	worker_pipe	97	frame_reader.read	1		frame_reader.read
+cond	worker_pipe	102	frame_reader.read	1	-	size > left_bytes
+cond	worker_pipe	108	frame_reader.read	1	-	size > 0
+cond	worker_pipe	112	frame_reader.read	0	-	left_s <= 0 or not reply_ready(fd, left_s)
+cond	worker_pipe	118	frame_reader.read	1	-	not chunk
+def	worker_pipe	124	frame_reader.readline	1		frame_reader.readline
+cond	worker_pipe	127	frame_reader.readline	1	-	not line.endswith(b'\n') and (byte := read(1))
+def	worker_pipe	134	read_reply	0		read_reply
+cond	worker_pipe	151	read_reply	0	-	not reply_ready(stdout, timeout_s)
+const	store	96	_UNREAD	1		_UNREAD
+def	store	99	_unread_text	0		_unread_text
+def	store	149	_rewritten	0		_rewritten
+cond	store	154	_rewritten	0	-	isinstance(before, dict)
+cond	store	156	_rewritten	0	-	k in after
+cond	store	157	_rewritten	0	-	isinstance(before, (list, tuple))
+cond	store	159	_rewritten	0	-	after is before or after == before
+cond	store	203	_bound_instants	0	-	isinstance(domain, Domain)
+cond	store	204	_bound_instants	0	-	kept != value
+def	store	211	_bound_leaf	0		_bound_leaf
+cond	store	213	_bound_leaf	0	-	domain.epoch_s
+cond	store	216	_bound_leaf	0	-	not isinstance(value, str) or (domain.kind != 'instant' and (not (len(value) >= 16 and value[10:11] in ('T', ' '))))
+cond	store	220	_bound_leaf	1	-	when is None
+cond	store	223	_bound_leaf	1	-	when.tzinfo is not None
+def	store	235	_bound_epoch	0		_bound_epoch
+cond	store	241	_bound_epoch	0	-	isinstance(value, str)
+cond	store	243	_bound_epoch	0	-	cell.isdecimal() and len(cell) < 16
+cond	store	246	_bound_epoch	0	-	not isinstance(value, (int, float)) or isinstance(value, bool)
+cond	store	249	_bound_epoch	0	-	value <= limit
+cond	store	251	_bound_epoch	0	-	domain.ahead_unset
+cond	store	253	_bound_epoch	0	-	isinstance(value, int)
+const	store	358	_UNDECLARED	0		_UNDECLARED
+const	store	362	_LOSS_RATIO	0		_LOSS_RATIO
+const	store	364	_EPOCH	0		_EPOCH
+const	store	364	_COUNT_AT	0		_COUNT_AT
+const	store	395	_BOUGHT	0		_BOUGHT
+const	store	398	_TILE_READ	0		_TILE_READ
+const	store	399	_LINE_READ	0		_LINE_READ
+const	store	508	_FORECAST_ROW	0		_FORECAST_ROW
+const	store	518	_LEARNER_SENSORS	0		_LEARNER_SENSORS
+const	store	523	_SENSOR_ID	0		_SENSOR_ID
+def	store	962	_flags_apart	0		_flags_apart
+cond	store	981	_flags_apart	0	-	not isinstance(domain, Domain)
+cond	store	983	_flags_apart	0	-	isinstance(value, bool)
+cond	store	984	_flags_apart	0	-	mistyped
+def	store	1027	_incomplete	0		_incomplete
+cond	store	1030	_incomplete	0	-	isinstance(child, dict) and isinstance(child.get(''), Domain) and child[''].required
+cond	store	1032	_incomplete	0	-	needed and (not (isinstance(value, dict) and needed <= value.keys()))
+cond	store	1034	_incomplete	0	-	isinstance(value, dict)
+cond	store	1036	_incomplete	0	-	isinstance(value, list)
+def	store	1067	_saved_back	0		_saved_back
+cond	store	1069	_saved_back	0	-	d and d.ahead_told
+def	store	1078	_where	0		_where
+class	store	1136	_Reads	0		_Reads
+const	store	1148	_READS	0		_READS
+def	store	1196	QuarantiningStore._in_flight	0		QuarantiningStore._in_flight
+def	store	1207	QuarantiningStore._async_read	0		QuarantiningStore._async_read
+cond	store	1225	QuarantiningStore.async_load	0	-	self.bounded and _saved_back(_where(self), data, self.bounded)
+def	store	1248	QuarantiningStore.async_peek	0		QuarantiningStore.async_peek
+cond	store	1256	QuarantiningStore.async_peek	0	-	self._reads.latest is not None and (not self._reads.latest.done())
+def	store	1261	QuarantiningStore._scrubbed	0		QuarantiningStore._scrubbed
+cond	store	1266	QuarantiningStore._scrubbed	0	-	node and raw is not None and (not isinstance(raw, dict))
+cond	store	1271	QuarantiningStore._scrubbed	0	-	lost
+cond	store	1328	QuarantiningStore.async_save	0	-	asyncio.current_task() not in self._reads.tasks
+cond	store	1330	QuarantiningStore.async_save	0	learned	self._kept()
+cond	store	1331	QuarantiningStore.async_save	0	learned	self._store_key in _UNREAD
+def	store	1337	QuarantiningStore._kept	1		QuarantiningStore._kept
+def	store	1341	QuarantiningStore.async_read_landed	0		QuarantiningStore.async_read_landed
+cond	store	1348	QuarantiningStore.async_read_landed	0	learned	self._kept()
+def	store	1353	QuarantiningStore.async_replace	0		QuarantiningStore.async_replace
+cond	store	1371	QuarantiningStore.async_save_if_changed	0	learned	self._kept()
+cond	store	1382	QuarantiningStore.async_wait_for_read	0	-	self._reads.latest is not None
+const	solve_gate	96	CURRENT	0		CURRENT
+def	solve_gate	245	_fetch_failure	0		_fetch_failure
+cond	solve_gate	248	_fetch_failure	0	-	key == 'tibber_auth_failed'
+cond	solve_gate	251	_fetch_failure	0	-	key.startswith('tibber_fetch_failed')
+def	inputs	705	step_bounds	0		step_bounds
+cond	inputs	940	price_per_kwh	0	-	math.isfinite(converted)
+def	inputs	943	reading_price	0		reading_price
+cond	inputs	945	reading_price	0	-	not reading.ok or reading.value is None
+def	inputs	948	live_price_errors	0		live_price_errors
+cond	inputs	962	live_price_errors	0	-	not entity_id or not new
+cond	inputs	965	live_price_errors	0	-	reading_price(read) is None
+cond	inputs	996	_value_in_model_units	0	-	not math.isfinite(converted)
+def	inputs	1120	reads_on	0		reads_on
+cond	inputs	1128	reads_on	0	-	token in _INVALID_STATES
+cond	inputs	1130	reads_on	0	-	str(entity_id or '').startswith('climate.')
+class	inputs	1133	_StatesView	0		_StatesView
+def	inputs	1136	_StatesView.__init__	1		_StatesView.__init__
+class	inputs	1140	StateLookupHass	0		StateLookupHass
+def	inputs	1145	StateLookupHass.__init__	1		StateLookupHass.__init__
+cond	inputs	1199	InputReader._age_minutes	1	-	age is None
+cond	inputs	1270	InputReader._age_gate	0	-	log_held(self.hass, f'future_stamp:{reading.key}:{reading.entity_id}', self.enabled and future, 'Input %s (%s) has a last-reported stamp ahead of the host clock; treating as stale rather than age 0', reading.key, reading.entity_id)
+cond	inputs	1426	InputReader.read_power_kw	0	-	converted is None or not math.isfinite(converted)
+cond	inputs	1452	InputReader.read_flow_kg_s	0	-	converted is None or not math.isfinite(converted) or converted < 0.0
+cond	inputs	1454	InputReader.read_flow_kg_s	0	-	not math.isfinite(converted)
+def	inputs	1468	_begin_recorded	0		_begin_recorded
+cond	inputs	1503	read_room	0	-	state is None

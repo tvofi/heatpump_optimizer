@@ -1,0 +1,9 @@
+FEED AHEAD, held covers now fetch: returned None
+FEED AHEAD, held covers now prices held after: first row, outage cycles: ('2026-03-10T00:00:00+00:00', 1)
+FEED AHEAD, held covers now price at now: (1.0, True)
+FEED AHEAD, nothing held fetch: raised UpdateFailed: Price feed covers no step at now
+FEED AHEAD, nothing held prices held after: first row, outage cycles: (None, 1)
+FEED AHEAD, nothing held price at now: None
+ORDINARY fetch: returned 0
+ORDINARY prices held after: first row, outage cycles: ('2026-03-10T00:00:00+00:00', 0)
+ORDINARY price at now: (1.0, True)

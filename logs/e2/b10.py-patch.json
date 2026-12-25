@@ -1,0 +1,7 @@
+[
+ {
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "def _longest_h(coord: Any, floor: float = HOUSE_LOSS_MAX_SAMPLE_HOURS) -> float:\n    \"\"\"The longest gap that is still one cycle here, hours: by the configured interval, the upper bound.\"\"\"\n    return longest_sample_hours(_ctx_of(coord)._config.optimization_interval, floor)\n\n\n",
+  "new": "def _longest_h(coord: Any, floor: float = HOUSE_LOSS_MAX_SAMPLE_HOURS) -> float:\n    \"\"\"The longest gap that is still one cycle: the fixed limit.\"\"\"\n    return floor\n\n\n"
+ }
+]

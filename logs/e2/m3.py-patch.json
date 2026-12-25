@@ -1,0 +1,5 @@
+{
+ "file": "custom_components/heatpump_optimizer/coordinator.py",
+ "old": "            elif not covers_now(payload, dt_util.now(), dt_util.as_local):\n                self._tibber_fetch_failed(PriceFailure(\"Price feed covers no step at now\"))\n",
+ "new": ""
+}

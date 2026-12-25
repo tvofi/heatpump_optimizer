@@ -1,0 +1,31 @@
+a1|MERGE|moves only the ledger's label after a lapse: 5 of 12 rows read baseline in, none out; no write moves. In Observe the lease never starts, so there it never fires
+a2|REMOVE|the pump's reset set-point is rewritten 0 s after switch-on in, 45 to 60 s out; the same value either way, and hold already does it
+a3|KEEP|Off restores the person's 47 in, the old 40 out
+a4|KEEP|an idle step on a held supply: tank set-point 40 in, 48 (charging) out
+a5|KEEP|space block with a tank: hot-water mode in, Heating out, also with no space set-point entity, where the mode is the only lever
+a6|KEEP|comfort with hot water pinned off: 35 in, 43 out (the level of a plan comfort does not follow). The simpler rule tried in fixed_duty gives another mode, so it does not replace this
+a7|REMOVE|a solve that ends past the step boundary sends the old step's displace or valve value out (offset -3 or 3, valve 19 or 24), until the step tick corrects it, 60 s later at most
+a8|KEEP|a pass 1 to 60 s late: the 10-minute hot-water leg is run in, skipped out (5 of 5 late passes)
+a9|KEEP|a task that outlives the unload: no late write in, one switch write by the old run out
+a10|UNPROVEN|nothing moved at 120 cut points of the arbiter's first write, the only path driven; a write that arms no baseline (disinfection) was not driven
+a11|MERGE|after a frost hold: hot-water mode in, Heating + DHW out; no bound is broken either way and no test run pins it. Lease the served duty once, on every path
+b1|MERGE|a draw-map row a year ahead: one steadiness figure reads 0 in, 20 min out, and the rows used are 2 in both. Drop the row in DrawRange, as room_history.drop_ahead does
+b2|KEEP|second start after a clock that was ahead: slab seed 22.0 in, 29.76 out, and the outage recovery is lost
+b3|REMOVE|a receipt line without sek or a tile day without sum: dropped in, KeyError out; no released writer makes one, so only a damaged or hand-edited file does
+b4|MERGE|all four act only where a reading overflows (1e306); one test in the converter does it if it returns its own refusal. The plain merge tried moves 3 results at 1e306, none at an ordinary value
+b5|MERGE|a 60-minute install in an experiment: 0 pairs in, 11 out, each a 60-minute prediction held against 30 minutes. Predict over the interval in force and no gate is needed
+b6|KEEP|hot-water intervals cap space power at 4.524 kW out, no cap in: 9.5 % under the 5.0 nameplate. Whole condition taken out; its dhw_share half matters only where no mode is observed
+b7|REMOVE|a frame that declares 10 GB: refused in, one 10 GB read asked for out; it takes a corrupted reply from our own worker, and a second frame form fails the same with or without the cap
+b8|REMOVE|nothing in the product writes or loads the four zone_loss maps this constant's second use declares; take them out unless the N-zone writer lands first
+b9|REMOVE|nine arms out: every production value the same; the red checks call the functions in shapes production never passes
+b10|KEEP|a 120-minute install learns from 12 intervals a day in, 0 out; at 90 minutes with a minute's overrun 15 in, 0 out
+c1|REMOVE|the arm serves a test stub whose async_create_task returns None; Home Assistant returns a task. The stub has to return one first: 6 of 8 scripts stop on it
+c2|REMOVE|both no-descriptor arms out: 7 scripts give the same result, entities.py the same up to the time cap; the worker's pipe always has a descriptor
+c3|REMOVE|only a test double has no entry: 2 checks in guard_pins.py and one double in entities.py
+m1|KEEP|an unreadable file: 1234 kWh kept in, overwritten by 0 out
+m2|KEEP|a worker that never reads: refused after 2 s in, still blocked at 8 s out
+m3|KEEP|a feed for tomorrow only: the price now stays 1.0 in, none out
+n1|KEEP|a write raced by an unload: switch on in, left off out
+n2|KEEP|3 s after switch-on: no baseline taken in, the off-state 25 taken and restored out
+n3|KEEP|a write in flight at the unload: switch on in, left off out
+b8s|UNPROVEN|split_zones returns at most one zone for any configuration the flow accepts; the learner went from 82 to 116 lines for the same one ratio

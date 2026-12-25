@@ -1,0 +1,5 @@
+{
+ "file": "custom_components/heatpump_optimizer/off_restore.py",
+ "old": "    held = await _armed_record(hass, entry)\n    done = asyncio.Event()\n    marks = held.writing.setdefault(key, set())\n    marks.add(done)\n    try:\n        yield\n    finally:\n        marks.discard(done)\n        if not marks and held.writing.get(key) is marks:\n            held.writing.pop(key)\n        done.set()\n\n\n",
+ "new": "    yield\n\n\n"
+}

@@ -1,0 +1,1 @@
+block_duty rc=1 s=110 ok=180 fail=1

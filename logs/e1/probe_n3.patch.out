@@ -1,0 +1,2 @@
+TARGET write in flight  : landed_at_end=[] at_unload_return=['on'] later=['on', 'off'] switch=off armed=[]
+ORDINARY nothing flying : landed_at_end=[] at_unload_return=[] later=[] switch=on armed=[]

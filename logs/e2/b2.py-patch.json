@@ -1,0 +1,12 @@
+[
+ {
+  "file": "custom_components/heatpump_optimizer/store.py",
+  "old": "                if self.bounded and _saved_back(_where(self), data, self.bounded):\n",
+  "new": "                if self.bounded:\n"
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/store.py",
+  "old": "def _saved_back(key: str, payload: Any, bounded: Sequence[str]) -> bool:\n    \"\"\"Whether a load of the store keyed ``key`` may save ``payload``, none of its ``bounded`` paths ``ahead_told``.\"\"\"\n    told = {\"/\".join(map(str, p)) for p, _k, d, _v in stored_fields(store_name(key) or \"\", payload) if d and d.ahead_told}\n    return told.isdisjoint(bounded)\n\n\n",
+  "new": ""
+ }
+]

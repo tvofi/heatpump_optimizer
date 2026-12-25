@@ -1,0 +1,4 @@
+TARGET space block, idle, tank    : mode=Heating dhw_set=48 writes=[('dhw_set', 48), ('water_set', 25)]
+TARGET space block, idle, NO tank : mode=Heating dhw_set=48 writes=[('dhw_set', 48), ('water_set', 25)]
+ORDINARY no block, idle, tank     : mode=Heating dhw_set=48 writes=[('dhw_set', 48), ('water_set', 25)]
+ORDINARY no block, space step     : mode=Heating dhw_set=48 writes=[('pump_mode', 'Heating'), ('dhw_set', 48), ('water_set', 55)]

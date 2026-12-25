@@ -1,0 +1,15 @@
+EXPERIMENT 60min configured/in force min: (60.0, 30.0)
+EXPERIMENT 60min samples filed: 11
+EXPERIMENT 60min temperature pairs filed: 0
+EXPERIMENT 60min (predicted, interval_h) distinct: []
+EXPERIMENT 60min temperature_bias: None
+ORDINARY 60min no experiment configured/in force min: (60.0, 60.0)
+ORDINARY 60min no experiment samples filed: 11
+ORDINARY 60min no experiment temperature pairs filed: 11
+ORDINARY 60min no experiment (predicted, interval_h) distinct: [(20.4, 1.0)]
+ORDINARY 60min no experiment temperature_bias: -0.6
+ORDINARY 30min experiment (no shorter interval) configured/in force min: (30.0, 30.0)
+ORDINARY 30min experiment (no shorter interval) samples filed: 11
+ORDINARY 30min experiment (no shorter interval) temperature pairs filed: 11
+ORDINARY 30min experiment (no shorter interval) (predicted, interval_h) distinct: [(20.2, 0.5)]
+ORDINARY 30min experiment (no shorter interval) temperature_bias: -0.8

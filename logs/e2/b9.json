@@ -1,0 +1,57 @@
+[
+ {
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "priced[2], priced[3] if len(priced) > 3 else _EMPTY_FLOAT\n",
+  "new": "priced[2], priced[3]\n"
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "    r = reader if reader is not None else entry_reader(hass, EntryConfig.from_mapping({}), now=dt_util.utcnow)\n    reading = r.read(CONF_DHW_INLET_ENTITY",
+  "new": "    r = reader\n    reading = r.read(CONF_DHW_INLET_ENTITY"
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        reader = reader if reader is not None else _live_reader(self)\n        # The probes alone",
+  "new": "        # The probes alone"
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        first = None if midnight is None else utc_shift(midnight, timedelta(minutes=step_offset * PLAN_STEP_MINUTES))\n        self._pv_surplus = (first, surplus)",
+  "new": "        first = utc_shift(midnight, timedelta(minutes=step_offset * PLAN_STEP_MINUTES))\n        self._pv_surplus = (first, surplus)"
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        chosen = getattr(self, \"_ctx\", self)._config.pv_export_price_entity\n        live = reading_price(_live_reader(self).read(CONF_PV_EXPORT_PRICE_ENTITY)) if chosen else None\n",
+  "new": "        live = reading_price(_live_reader(self).read(CONF_PV_EXPORT_PRICE_ENTITY))\n"
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            fraction = part.hours / elapsed_hours if len(parts) > 1 else 1.0\n",
+  "new": "            fraction = part.hours / elapsed_hours\n"
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        snap = snapshot if snapshot is not None else _capture_whatif(self, horizon)\n        scratch_config",
+  "new": "        snap = snapshot\n        scratch_config"
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/pump_arbiter.py",
+  "old": "    return (False, False) if coord is None else boost.blocks(boost.held_for(coord), now)\n",
+  "new": "    return boost.blocks(boost.held_for(coord), now)\n"
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/pump_arbiter.py",
+  "old": "        return None if raw is None else parse_bool(raw)\n",
+  "new": "        return parse_bool(raw)\n"
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/freq_control.py",
+  "old": "    r = reader if reader is not None else InputReader(\n        StateLookupHass(get_state),\n        {CONF_COMPRESSOR_FREQ_ENTITY: number_id},\n    )\n",
+  "new": "    r = reader\n"
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/freq_control.py",
+  "old": "from .inputs import InputReader, StateLookupHass\n",
+  "new": "from .inputs import InputReader\n"
+ }
+]

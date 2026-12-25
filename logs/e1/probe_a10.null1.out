@@ -1,0 +1,11 @@
+TARGET record preloaded=True: k with a key in flight but unarmed = []
+   left(water,dhw,mode),armed=(('53', '53', 'Heating + DHW'), ()) for k=0..0 n=1
+   left(water,dhw,mode),armed=(('55', '53', 'Heating'), ('pump_arbiter_row', 'pump_arbiter_space')) for k=1..10 n=10
+   left(water,dhw,mode),armed=(('55', '48', 'Heating'), ('pump_arbiter_row', 'pump_arbiter_space')) for k=11..15 n=5
+   left(water,dhw,mode),armed=(('53', '48', 'Heating'), ('pump_arbiter_row',)) for k=16..119 n=104
+TARGET record preloaded=False: k with a key in flight but unarmed = []
+   left(water,dhw,mode),armed=(('53', '53', 'Heating + DHW'), ()) for k=0..0 n=1
+   left(water,dhw,mode),armed=(('55', '53', 'Heating'), ('pump_arbiter_row', 'pump_arbiter_space')) for k=1..5 n=5
+   left(water,dhw,mode),armed=(('55', '48', 'Heating'), ('pump_arbiter_row', 'pump_arbiter_space')) for k=6..10 n=5
+   left(water,dhw,mode),armed=(('53', '48', 'Heating'), ('pump_arbiter_row',)) for k=11..119 n=109
+ORDINARY Off after the write landed: [('water_set', 53)] 53

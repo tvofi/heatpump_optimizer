@@ -1,0 +1,20 @@
+AHEAD energy boot1 bounded: ['last_tick']
+AHEAD energy boot1 disk last_tick - T0: 2 days, 0:00:00
+AHEAD energy boot1 outage recovery opened: True
+AHEAD energy boot2 bounded: ['last_tick']
+AHEAD energy boot2 disk last_tick - T0: 2 days, 0:00:00
+AHEAD energy boot2 outage recovery opened: True
+ORDINARY energy boot1 bounded: []
+ORDINARY energy boot1 disk last_tick - T0: -1 day, 23:55:00
+ORDINARY energy boot1 outage recovery opened: False
+ORDINARY energy boot2 bounded: []
+ORDINARY energy boot2 disk last_tick - T0: -1 day, 23:55:00
+ORDINARY energy boot2 outage recovery opened: False
+AHEAD slab boot1 slab seed (room 21.0): 22.0
+AHEAD slab boot1 disk at - T0: 2 days, 0:00:00
+AHEAD slab boot2 slab seed (room 21.0): 22.0
+AHEAD slab boot2 disk at - T0: 2 days, 0:00:00
+ORDINARY slab boot1 slab seed (room 21.0): 29.308
+ORDINARY slab boot1 disk at - T0: -1 day, 23:30:00
+ORDINARY slab boot2 slab seed (room 21.0): 29.089
+ORDINARY slab boot2 disk at - T0: -1 day, 23:30:00

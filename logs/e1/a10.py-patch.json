@@ -1,0 +1,5 @@
+{
+ "file": "custom_components/heatpump_optimizer/off_restore.py",
+ "old": "keys = before.keys() | held.writing.keys()  # a write in flight may not have armed yet",
+ "new": "keys = before.keys()"
+}

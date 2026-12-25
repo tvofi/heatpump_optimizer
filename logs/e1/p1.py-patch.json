@@ -1,0 +1,5 @@
+{
+ "file": "custom_components/heatpump_optimizer/pump_arbiter.py",
+ "old": "        return None\n    experiment = _experiment_kw(inp)\n",
+ "new": "        return None\n    if getattr(inp.params, \"dhw_enabled\", False) and inp.mode == MODE_ECONOMY:\n        return _planned_duty(coord, replace(inp, mode=MODE_AUTO), now)\n    experiment = _experiment_kw(inp)\n"
+}

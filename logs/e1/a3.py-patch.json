@@ -1,0 +1,17 @@
+[
+ {
+  "file": "custom_components/heatpump_optimizer/pump_arbiter.py",
+  "old": "            _note_taken(held, slot, value)\n",
+  "new": ""
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/pump_arbiter.py",
+  "old": "def _note_taken(held: ArbiterState, slot: str, value: Any) -> None:\n    \"\"\"A space write sent as the pump woke is held: a later other reading is a person's edit (:func:`_edited`).\"\"\"\n    if slot == \"space_setpoint\" and held.space_waking:\n        held.space_before, held.space_waking = value, False\n\n\n",
+  "new": ""
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/pump_arbiter.py",
+  "old": "held.space_before, held.space_waking = reading if settled else None, not settled",
+  "new": "held.space_before = reading if settled else None"
+ }
+]
