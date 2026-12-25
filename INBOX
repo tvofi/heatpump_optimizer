@@ -1,0 +1,1 @@
+1 1798214247 NOTE Keep every FAIL line with its three following lines from each script run under coverage, above all tests/entities.py and tests/golden.py, in logs/coverage-fails.log beside RESULT.md (host paths replaced). Do not rename any ref.
