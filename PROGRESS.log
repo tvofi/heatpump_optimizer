@@ -1,3 +1,4 @@
 1798165240 INIT r12-ciproxy-batchc-2d960d09-p-g2
 1798165249 HB alive
 1798165373 CKPT setup: unshallow fetch running, HEAD 2d960d09 g-part next snapshot 3ba8e474413f
+1798165526 CKPT part g started detached: HPO_FAST_SHARD=5/6 ./tests/run.sh snapshot f9cf9c6c5145
