@@ -26,3 +26,4 @@
 1798218845 CKPT short checks done: 661 cleared; install 8 (65 C, 3-way) and matrix row 7 (3-way) open with causes; gate running snapshot 45cebd7ef557
 1798218851 HB alive
 1798218853 HB waits for done-gate
+1798219130 HB waits for done-gate
