@@ -1,0 +1,8 @@
+ heatpump-optimizer-card  v11.2.0 
+coil: ~/setup-qa/coil.svg
+  boxes: [{"place":"outdoor","x":16,"y":16,"w":200,"h":102,"col":0},{"place":"heat_pump","x":16,"y":132,"w":200,"h":85,"col":0},{"place":"wood_tank","x":16,"y":231,"w":200,"h":99,"col":0},{"place":"mixing_valve","x":260,"y":16,"w":200,"h":99,"col":1},{"place":"buffer_tank","x":260,"y":129,"w":200,"h":133,"col":1},{"place":"dhw_tank","x":260,"y":276,"w":200,"h":119,"col":1},{"place":"upper_zone","x":504,"y":16,"w":200,"h":85,"col":2},{"place":"lower_zone","x":504,"y":115,"w":200,"h":85,"col":2}]
+two-tank: ~/setup-qa/two-tank.svg
+  boxes: [{"place":"outdoor","x":16,"y":16,"w":200,"h":102,"col":0},{"place":"heat_pump","x":16,"y":132,"w":200,"h":85,"col":0},{"place":"wood_tank","x":16,"y":231,"w":200,"h":99,"col":0},{"place":"mixing_valve","x":260,"y":16,"w":200,"h":99,"col":1},{"place":"buffer_tank","x":260,"y":129,"w":200,"h":133,"col":1},{"place":"dhw_tank","x":260,"y":276,"w":200,"h":102,"col":1},{"place":"upper_zone","x":504,"y":16,"w":200,"h":85,"col":2},{"place":"lower_zone","x":504,"y":115,"w":200,"h":85,"col":2}]
+single-buffer: ~/setup-qa/single-buffer.svg
+  boxes: [{"place":"outdoor","x":16,"y":16,"w":200,"h":102,"col":0},{"place":"heat_pump","x":16,"y":132,"w":200,"h":85,"col":0},{"place":"wood_tank","x":16,"y":231,"w":200,"h":133,"col":0},{"place":"mixing_valve","x":260,"y":16,"w":200,"h":82,"col":1},{"place":"buffer_tank","x":260,"y":112,"w":200,"h":133,"col":1},{"place":"dhw_tank","x":260,"y":259,"w":200,"h":102,"col":1},{"place":"upper_zone","x":504,"y":16,"w":200,"h":85,"col":2},{"place":"lower_zone","x":504,"y":115,"w":200,"h":85,"col":2}]
+QA RENDERS WRITTEN
