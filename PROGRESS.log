@@ -2,3 +2,4 @@
 1798177410 CKPT batch D entities: claimed, fetching head 9a52198a and launching the whole tests/entities.py detached snapshot dbb40bfa8def
 1798177722 CKPT batch D entities: run still in progress (heartbeat) snapshot bb3b1b6ab74a
 1798178546 CKPT batch D entities: run still in progress (heartbeat) snapshot 7818aef4aefc
+1798178938 CKPT batch D entities: run finished rc=1 (2 of 3341 checks failed); extracting FAIL lines for RESULT.md snapshot ace6ad6d5134
