@@ -13,12 +13,15 @@ HOW TO RUN (binding, overrides any 'wait with sleep' wording below): the session
 A result with any NOT RUN step is never PASS: end with VERDICT: NOT RUN and the list. Run every command your brief names, by its command; do not choose a subset.
 ENVIRONMENT (binding): a test script run outside tests/run.sh needs `PYTHONPATH=tests/hastub`, as CI sets it, and nothing more; tests/run.sh needs none. Without it homeassistant is missing; with custom_components in it features.py fails the check `_bootstrap drops the package directory`, a red of the box alone. For a red suite publish every line that starts with FAIL with the 3 lines after it, never only the count. homeassistant is never installed. Set it in your script for every command; a step that failed with ModuleNotFoundError homeassistant is re-run, never reported as not run or red.
 
-# ciproxy-solver-starts-probe4-2aded121: solver starts, the combi spread (measurement only)
+# ciproxy-solver-starts-probe5-d779a22d: solver starts, repeatability, then the combi spread (measurement only)
 
-tvofi/heatpump_optimizer. Read-only except your one result ref: no repair, no merge, no pull request. No tool footer, trailer or session link in any commit; `git config user.name hpo-fixer && git config user.email 70032254+tvofi@users.noreply.github.com`. Post your comms INIT line and one heartbeat first. `git fetch --unshallow --tags origin; git fetch origin main refs/heads/handoff-wip/r12-solver-starts-probe-4`; detached checkout of 2aded121ebd2b13a80ca2183bc0d4e34b95dd697. Python with the CI packages.
-One command, detached, whole output to a file (all cores): `ONLY=combi bash spread_probe/run.sh d8df926b1a 56a93b8180a2dac45fe5ceb11458eee9a6d620e5 0/1 python3`
-Done at `SPREAD END solves 112 112`; a non-empty `incomplete [...]` or any `Error` line is a failure.
-Publish to refs/heads/ciproxy/solver-starts-probe4-2aded121: the whole output as a file, RESULT.md with rc, seconds, the closing line, last line `VERDICT: PASS` or `VERDICT: FAIL` or `VERDICT: SETUP-REFUSED` (host paths replaced). Then end.
+tvofi/heatpump_optimizer. Read-only except your one result ref: no repair, no merge, no pull request. No tool footer, trailer or session link in any commit; `git config user.name hpo-fixer && git config user.email 70032254+tvofi@users.noreply.github.com`. Post your comms INIT line and one heartbeat first. `git fetch --unshallow --tags origin; git fetch origin main refs/heads/handoff-wip/r12-solver-starts-probe-5`; detached checkout of exactly d779a22d01312d1ef3c462018615306f7b7bcee8. Python with the CI packages; threadpoolctl must be installed (it is in the integration's requirements; the first WHY line shows it).
+Two commands, ONE AFTER THE OTHER, never together (each uses all cores), each detached with no time limit of the box's own:
+    (1) bash spread_probe/why.sh 0b8e18b7f78343829731034c3a0913feca3e3bd9 python3     # done at `WHY END solves 108 of 108`
+Publish its whole output to refs/heads/ciproxy/solver-starts-why-d779a22d (RESULT.md with head=d779a22d01312d1ef3c462018615306f7b7bcee8, rc, last line VERDICT: PASS or FAIL, the output file) BEFORE starting the second.
+    (2) ONLY=combi bash spread_probe/run.sh d8df926b1a 56a93b8180a2dac45fe5ceb11458eee9a6d620e5 0/1 python3     # done at `SPREAD END solves 112 112`
+Publish its whole output the same way to refs/heads/ciproxy/solver-starts-probe5-d779a22d. Then end.
+
 
 
 LAST STEP (binding): after your result is published and DONE is posted, run `bash $HOME/seat_comms.sh done finished`, stop every Monitor and background task, then end.
@@ -28,4 +31,4 @@ A review's evidence: exactly one file, ev/HEAD.txt, holding the full head SHA it
 
 End of the job: after your return ref is pushed, cancel all monitors and background commands and end the session.
 
-Comms topic `ciproxy-solver-starts-probe4-2aded121`
+Comms topic `ciproxy-solver-starts-probe5-d779a22d`
