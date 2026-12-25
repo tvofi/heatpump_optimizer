@@ -34,6 +34,11 @@
     "old": "    if rec.dhw_run is None or rec.dhw_run[0] != step:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=5."
   },
+  "custom_components/heatpump_optimizer/duty_switch.py:run_open RETURN_DEL 21baf545": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return rec.dhw_run[1]",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/duty_switch.py:solve_fields BOOLOP 901accae": {
     "killed_by": "tests/debug_collect.py",
     "old": "    held_open = rec.dhw_run is not None and rec.dhw_run[1]",

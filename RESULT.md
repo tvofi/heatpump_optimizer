@@ -4,10 +4,10 @@ head=d3cb080479f2160a16a0ce7a7cdfcaa0eff27a13
 main=84146f56781945bdeee9616d78bf26a05749903f
 shard=1/1
 state=partial
-written=9
+written=10
 survivors=0
 
-46 site(s): 9 killed, 37 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 10 min on 4 workers.
+46 site(s): 10 killed, 36 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 10 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/dhw_start.py:80 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/dhw_start.py:95 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -15,6 +15,7 @@ pinned   custom_components/heatpump_optimizer/dhw_start.py:101 RETURN_DEL -- kil
 pinned   custom_components/heatpump_optimizer/duty_switch.py:854 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/duty_switch.py:865 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/duty_switch.py:883 GUARD_OFF -- killed by tests/features_cycle.py: #4398 (D16-k1-1): a cycle failing in its reads under the update-failure hold, the plan stale, returns the supply switch to on and the freque
+pinned   custom_components/heatpump_optimizer/duty_switch.py:887 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/duty_switch.py:892 BOOLOP -- killed by tests/features_cycle.py: #4398: a cycle runs the hand-back exactly once, from its actuation where that ran and from the finally where the plan overlay raised before 
 pinned   custom_components/heatpump_optimizer/duty_switch.py:923 BOOLOP -- killed by tests/debug_collect.py: one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no 
 pinned   custom_components/heatpump_optimizer/pump_arbiter.py:1926 GUARD_OFF -- killed by tests/block_duty.py: R11-OUTSIDE-DUTY-LEDGER-KEPT: the step's mode write is noted step and the off restore's release
@@ -34,11 +35,10 @@ OPEN custom_components/heatpump_optimizer/duty_switch.py:863 GUARD_OFF -- table'
 OPEN custom_components/heatpump_optimizer/duty_switch.py:870 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 25 
 OPEN custom_components/heatpump_optimizer/duty_switch.py:880 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 26 
 OPEN custom_components/heatpump_optimizer/duty_switch.py:880 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 26 
-OPEN custom_components/heatpump_optimizer/duty_switch.py:882 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
+OPEN custom_components/heatpump_optimizer/duty_switch.py:882 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 26 
 OPEN custom_components/heatpump_optimizer/duty_switch.py:885 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 27 
 OPEN custom_components/heatpump_optimizer/duty_switch.py:885 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 27 
 OPEN custom_components/heatpump_optimizer/duty_switch.py:885 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 27 
-OPEN custom_components/heatpump_optimizer/duty_switch.py:887 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/duty_switch.py:904 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/duty_switch.py:905 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/duty_switch.py:924 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
@@ -56,5 +56,5 @@ OPEN custom_components/heatpump_optimizer/pump_arbiter.py:1925 RETURN_DEL -- tab
 OPEN custom_components/heatpump_optimizer/pump_arbiter.py:1930 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/pump_arbiter.py:1938 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 
-still running: base tests/features.py for 6 min; null tests/features.py for 6 min; custom_components/heatpump_optimizer/duty_switch.py:882 RETURN_DEL tests/typing_ruler.py for 0 min; custom_components/heatpump_optimizer/duty_switch.py:887 RETURN_DEL tests/typing_ruler.py for 0 min
+still running: base tests/features.py for 7 min; null tests/features.py for 6 min; custom_components/heatpump_optimizer/duty_switch.py:905 RETURN_DEL tests/typing_ruler.py for 0 min; custom_components/heatpump_optimizer/freq_control.py:280 RETURN_DEL tests/typing_ruler.py for 0 min
 VERDICT: INCOMPLETE
