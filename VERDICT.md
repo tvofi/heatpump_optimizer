@@ -1,33 +1,29 @@
-Fix review: merge da51cdb5ffded89eaffa4b9f22a5135e2c149029
+Fix review: merge f75693c164aff7ef4fc01c9db6169f8f286d1551
 pending-ci: gate
-bus-nonce: 1e529b77a319d2c6744f3bed00af0508
+bus-nonce: 00ac9e1983f86c127faffe3fd7541cb0
 
-Delta only. 2d615465 was cleared before. After it come 00b4f850, which makes the measurement faster and states the target per round, the bot's closure recording under it (2c2573aa, read by me), and at this head main at e404079a, with batch D1 in it. Against main the pull request changes the same lines as 2c2573aa did against its own base; the one line that falls away is a recorded time in `tests/closures_recorded/tests/features_surface.py.json`. No recorded pin, weight, budget or gate rule moves from 2d615465 to here.
+Delta only, 08c38718 to this head, one commit. da51cdb5 was signed before; the signature did not carry to 08c38718, because the bot's closure recording showed that the new check `flat_walk` read every module of today's integration.
 
-`expected.json` and `tests/arch_score.py` are code-owned and need tvofi's approving review.
+Merge, on two conditions, both read before the merge and neither needed before the push:
 
-## The figures do not move
+1. the box `ciproxy-4921-f75693c1-rec`: `tests/arch_score.py` whole, rc 0;
+2. `tests/closure.py check` green at this head, with no integration module back in the closure of `tests/arch_score.py`.
 
-The box at 00b4f850 (`ciproxy/4921-00b4f850-equal-time`) dumped the live vectors and the whole tree's measurement before and after the change. The reviewer unpacked both dumps and compared them: byte for byte the same.
+## What was read
 
-`tests/arch_score.py`, the live calibration included, passes there: 602 of 602 at 2d615465 and 603 of 603 at 00b4f850. The four checks that were red at c93f434d are green, and no pin was moved for it. Under coverage the script took 2341 s before and 1869 s after, one run each on one box.
+- `flat_walk` now reads the package of the calibration's pinned tree, through `cases.extract_pin`, as the other checks of the script do. It refuses an empty package. A change to the integration can no longer move its result.
+- `tests/closures.json` is byte for byte what it was at da51cdb5: the 139 added lines are out again.
+- Against da51cdb5 the head differs in that one function and in three recorded times.
+- The check loses nothing it is there for: that the flat walk gives the nodes of `ast.walk` in its order is a property of the walk, and the reviewer has also read it over the 138 modules of today's integration: the same.
 
-## The three changes in the code
+## The run time
 
-- The flat walk replaces `ast.walk` for the measurement. A new check holds it to the standard walk, node by node and in order, over every module of the integration. Read by the reviewer over 138 modules: the same.
-- The base classes of a class are remembered on the parsed package. The class table is complete when the package is built, and each caller gets a copy of the list. Read over 476 classes: the same.
-- The scan for copies inside one function is left out of the score's rows. No score value reads it; the equal vectors show it.
-
-## The target
-
-22.7 over 17 metrics in round 12 and 22.2 over 16 from round 13, in decision 0015, the planner's contract and the score's guide. The three agree, and so do the figures: log2(1/0.7) times 44.18 and times 43.19.
-
-The planner's contract shortens some phrases to make room. Read one by one: no condition is dropped. "Admissible" loses "end to end" and keeps "across the round, not only per pull request".
+The box `ciproxy/4921-da51-arch` (af57d5d0) ran both forms on one tree: 2074 s in the pull request's form, 1943 s in the form main's push uses, both rc 0. The limit is 60 minutes. That is a cloud box's time; GitHub's own time is not known until its run ends.
 
 ## The body
 
-Read again at this head. It names the head and what each commit under it adds, and lists the shortened phrases old and new; they are the ones in the diff.
+Read at this head. It names the head, says why the 139 lines went out again, and lists the two runs of da51cdb5 that GitHub cancelled at their time limits. It claims nothing about the time on GitHub.
 
 ## Not run by the reviewer
 
-`tests/entities.py`, `tests/structure.py`, `tests/doc_claims.py` and the ratchets at this head; the gate decides. The box ran at 00b4f850, not at this head; the figures are taken on a fixed copy of the source, which the merge does not touch.
+`tests/arch_score.py` whole. The author's own run was stopped at 326 checks, none red.
