@@ -1,3 +1,4 @@
 1798232913 INIT r12-rca-r12-released-heat-defects
 1798232934 HB alive
 1798233118 CKPT refs read, measurement for F3 present; reproducing F1 and F2 snapshot 59a18212da4e
+1798233196 HB waits for done-all-main
