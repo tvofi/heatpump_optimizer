@@ -19,6 +19,11 @@
     "old": "        premium[j] = max(0.0, refill - float(prices[j]))",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`premium[j] = (0.0)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=4."
   },
+  "custom_components/heatpump_optimizer/dhw_charges.py:run_levels CMP_BOUND 3aacc8d6": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    run = max(0.1, p_max * 0.8, p_min if p_min <= p_max else 0.0)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`run = max(0.1, p_max * 0.8, p_min if p_min < p_max else 0.0)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
+  },
   "custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._decay GUARD_OFF dd34b958": {
     "killed_by": "tests/features_inputs.py",
     "old": "        if elapsed < 0.0:  # the clock was set back: the fade starts again, and never outlasts its window",
