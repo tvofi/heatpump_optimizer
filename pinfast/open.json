@@ -52,6 +52,7 @@
    "passed": [
     "tests/block_duty.py",
     "tests/features_cycle.py",
+    "tests/features_inputs.py",
     "tests/guard_pins.py"
    ],
    "crash": {},
@@ -78,7 +79,6 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",

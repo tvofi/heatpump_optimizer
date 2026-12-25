@@ -25,3 +25,4 @@
 {"site": "custom_components/heatpump_optimizer/dhw_start.py:91 GUARD_OFF", "driver": "tests/guard_pins.py", "seconds": 15.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/dhw_start.py:91 GUARD_OFF", "driver": "tests/features_cycle.py", "seconds": 4.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/coordinator.py:9423 CMP_BOUND", "driver": "tests/features.py", "seconds": 814.8, "verdict": "killed", "detail": "the watchdog's two bounds: the floor is exclusive, the minimum inclusive", "rc": 1, "failed": 1, "ended_early": true}
+{"site": "custom_components/heatpump_optimizer/dhw_start.py:91 GUARD_OFF", "driver": "tests/features_inputs.py", "seconds": 84.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
