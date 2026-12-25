@@ -10786,11 +10786,11 @@ _zk_reasons = {
     "nothing": _zk_held(), "collinear": _zk_held(report=_zk_twin), "no report": _zk_held(report=None),
     "first unread": _zk_held(read=(False, True, True, True)), "unknown calling": _zk_held(calls=(1.0, 1.0, 1.0, None)),
     "no emitter, no verdict": _zk_held(_zk_loose, report={"groups": {}}), "apart, one unread": _zk_held(_zk_loose, read=(True, False, True, True))}
-R.check("each group held back names why and which group: its own verdict, the twin it cannot be told from, an unread neighbour, the group "
+R.check("each group held back names why and which group: its own verdict, the twin it cannot be told from, the group "
         "that reports no calling; a group without an emitter needs no verdict; null control, separable and read holds none",
         _zk_reasons == {
             "nothing": {}, "collinear": {"g2": "collinear:g1"}, "no report": {f"g{i}": f"short_history:g{i}" for i in (1, 2, 3)},
-            "first unread": {"g1": "neighbour_unread:g0"}, "unknown calling": {f"g{i}": "calling_unknown:g3" for i in (1, 2, 3)},
+            "first unread": {}, "unknown calling": {f"g{i}": "calling_unknown:g3" for i in (1, 2, 3)},
             "no emitter, no verdict": {"g1": "short_history:g1", "g2": "short_history:g2"}, "apart, one unread": {"g1": "unread:g1"}},
         f"{_zk_reasons}")
 
@@ -10843,14 +10843,10 @@ R.check("the groups' report asks each group's rooms what the room report asks on
         {g: row["verdict"] for g, row in _zk_rows.items()} == dict(zip(
             (f"g{i}" for i in range(7)), ("separable", "collinear", "collinear", "always_calling", "no_action", "no_history", "no_rooms")))
         and (_zk_rows["g1"]["collinear_with"], _zk_rows["g2"]["collinear_with"], _zk_rows["g0"]["collinear_with"]) == ("g2", "g1", None)
-        and _zk_report["collinear_pairs"] == [{"a": "g1", "b": "g2", "r": 1.0}] and _zk_rows["g3"]["call_share"] == 1.0
+        and _zk_rows["g3"]["call_share"] == 1.0
         and _zk_rows["g6"]["source"] == "sensor_only" and _zk_rows["g0"]["t"] >= _zk_rh.MIN_T and _zk_rows["g4"]["call_share"] is None
         and {k: _zk_report[k] for k in ("rows", "rooms", "house")} == _zk_rh.identifiability_report(_zk_ring)
         and _zk_zl.group_identifiability_report(_zk_ring, ()) == _zk_rh.identifiability_report(_zk_ring) and "Label" not in str(_zk_report), f"{_zk_report}")
-with mock.patch.object(_zk_rh, "correlations", lambda calls: np.where(np.eye(len(calls)) > 0, 1.0, _zk_zl._PAIR_R)):
-    _zk_tied = _zk_zl.group_identifiability_report(_zk_ring, _zk_mapped)["collinear_pairs"]
-R.check("... two groups whose calling correlates by exactly the least figure are listed as a pair",
-        _zk_tied != [] and {pair["r"] for pair in _zk_tied} == {_zk_zl._PAIR_R}, f"{_zk_tied}")
 R.check("... and a house of no rooms correlates nothing", _zk_rh.correlations({}).shape == (0, 0), f"{_zk_rh.correlations({}).shape}")
 _zk_mean = _zk_zl.group_identifiability_report(_zk_history({"climate.a": (0.03, 1.2, _zk_coin), "climate.b": (0.03, 1.2, lambda i, rng: None if i % 2 else 0.0)}),
                          _zk_groups(1, rooms=[("climate.a", "climate.b")]))["groups"]["g0"]

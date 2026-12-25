@@ -964,12 +964,11 @@ def _bd_named(r, groups=(_bd_floor, _bd_hall)):
             identifiability_report=lambda _history: {"rows": 2}, call_fractions=_br_np.array, separability=lambda *_a: {"code": "-"},
             correlations=lambda _calls: _br_np.array([[float("nan"), r], [r, float("nan")]]))):
         said = _br_zl.group_identifiability_report(rooms, groups)
-    return said.get("collinear_pairs"), sorted(said)
+    return sorted(said)
 
 
-_br_table("two groups that call together from seven tenths on are named as a pair, and a house without groups has the rooms' report alone",
-          _bd_named, ((0.7,), ([{"a": "s", "b": "r", "r": 0.7}], ["collinear_pairs", "groups", "rows"])), ((0.69,), ([], ["collinear_pairs", "groups", "rows"])),
-          ((0.9, ()), (None, ["rows"])))
+_br_table("with groups the report adds their rows to the rooms' own, and without them it is the rooms' alone",
+          _bd_named, ((0.9,), ["groups", "rows"]), ((0.9, ()), ["rows"]))
 
 
 def _bd_reanchored(live, stored, held=("r",)):
@@ -1147,11 +1146,11 @@ def _bd_held(calls=(1.0, 1.0, 1.0), read=(True, True, True), report=_bd_told, **
     return _br_zl.held_back(params, calls, read, report)
 
 
-_br_table("a group learns once its report says it separates; else it is held by the first cause: no sensor, unread, a neighbour unread, calling unknown",
+_br_table("a group learns once its report says it separates; else it is held by the first cause: no sensor, unread, calling unknown",
           lambda case: _bd_held(**case),
           (({},), {"t": "collinear:r"}), (({"report": None},), {"r": "short_history:r", "t": "short_history:t"}),
           (({"sensor_entity": ""},), {"r": "no_sensor:r", "t": "collinear:r"}), (({"read": (True, False, True)},), {"r": "unread:r", "t": "collinear:r"}),
-          (({"read": (False, True, True)},), {"t": "collinear:r"}), (({"read": (False, True, True), "adjacency": (("s", 0.1),)},), {"r": "neighbour_unread:s", "t": "collinear:r"}),
+          (({"read": (False, True, True)},), {"t": "collinear:r"}), (({"read": (False, True, True), "adjacency": (("s", 0.1),)},), {"t": "collinear:r"}),
           (({"calls": (None, 1.0, 1.0)},), {"r": "calling_unknown:s", "t": "calling_unknown:s"}),
           (({"report": None, "emitter_share": 0.0},), {"t": "short_history:t"}))
 _br_table("rooms are averaged where they have a value, and where none has one there is none",
@@ -1192,7 +1191,6 @@ _br_table("a zone's place is told from any other part of the plant's", _br_zg.is
 _br_table("the groups' arrays are read-only and hold a group's slab where it has one",
           lambda groups: (lambda a: (a.node(_br_np.array([1.0, 2.0]), _br_np.array([3.0, 4.0])).tolist(), a.c_air.flags.writeable, a.c_air.tolist()))(_br_zg.zone_arrays(groups)),
           ((_bd_house.zone_groups,), ([3.0, 2.0], False, [3.0, 2.0])))
-_br_table("the losses are summed from the left, and none is none", lambda values: _br_zg._in_order(values), (([0.1, 0.2, 0.3],), 0.6000000000000001), (([],), 0.0))
 
 
 def _bd_pair(stored, live, void=False, ratios=(1.0,)):
@@ -12981,9 +12979,9 @@ _zn_reported = _zn_still(worker=True)
 R.check("... null control: the same house, every group reporting and separable, learns all three",
         min(_zn_reported[1]) > 40 and _zn_reported[3] == {} and 1.0 not in _zn_reported[0], f"{_zn_reported[:4]}")
 _zn_dead, _zn_none = _zn_still(dead=("sensor.g3",)), _zn_still(_zn_groups(sensor_entity=None))
-R.check("a thermometer that does not read, or none at all, holds its own group and the neighbour that borders it; the third learns",
-        _zn_dead[0][1:] == _zn_none[0][1:] == (1.0, 1.0) and min(_zn_dead[1][0], _zn_none[1][0]) > 40
-        and _zn_dead[3] == {"g2": "neighbour_unread:g3", "g3": "unread:g3"} and _zn_none[3] == {"g2": "neighbour_unread:g3", "g3": "no_sensor:g3"},
+R.check("a thermometer that does not read, or none at all, holds its own group alone; the neighbour that borders it learns",
+        _zn_dead[0][2] == _zn_none[0][2] == 1.0 and _zn_dead[1][2] == _zn_none[1][2] == 0 and min(_zn_dead[1][:2] + _zn_none[1][:2]) > 40
+        and _zn_dead[3] == {"g3": "unread:g3"} and _zn_none[3] == {"g3": "no_sensor:g3"},
         f"{_zn_dead[:4]} {_zn_none[:4]}")
 _zn_blind = _zn_still(dead=("sensor.outdoor",))
 R.check("no outdoor reading freezes level and ratios by the lower floor's own reason",
