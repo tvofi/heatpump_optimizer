@@ -7,6 +7,7 @@
 # LEVELS: free (a step books 0 or any level from the pump's lowest draw to its highest) or whole (0 or the first plan's).
 # HAND: 1, a solve books the step in hand anew, as the product's (`plan_step_start`); 0, from the next step on.
 # AGAIN: a run the solver has ended is started again only for this many of its steps' kWh, its price on a start; 0, always.
+# REST=1: a pump the arbiter rests inside a booked run counts as at rest, so the price on a start is asked again; 0, as going on.
 # PHASE: minute of the half hour the solve lands on. METER as m4_done.py's.
 # Metric, per run from its first step to the next run's: kWh drawn; kWh booked, what the plan in force as the run opens holds for
 #   the whole run (`booked`), and the first plan's (`plan`); starts with the pause before; the house on the drawn heat less that on the plan's, K.
@@ -27,6 +28,7 @@ runs, rate, arms, m4, pa = done.runs, done.rate, done.arms, done.m4, done.pa
 TOLD, LEVELS, PHASE = os.environ.get("TOLD", "mean"), os.environ.get("LEVELS", "free"), int(os.environ.get("PHASE", "0"))
 HAND = int(os.environ.get("HAND", "1"))
 AGAIN = int(os.environ.get("AGAIN", "2"))
+REST = os.environ.get("REST", "1") == "1"
 CYCLE, SLACK, STEP_H = 30, float(os.environ.get("SLACK", "3")), m4.STEP_MIN / 60
 FLOOR, ROOM, JOIN, LOSS = 6.0, 4.0, 1.0, 0.15  # kWh/K, kWh/K, kW/K, kW/K; HOUSE of m4_runs.py in two parts
 SETS = {**runs.SETS, "first": runs.RUNS}
@@ -108,7 +110,9 @@ def coord(make, first, book):
             left = i * m4.STEP_MIN - m  # minutes of the step in hand still to run as booked, or, below 0, gone of it
             under_way = left / 60 * (sched[i - 1] - first[i - 1]) if left > 0 else 0.0
             need = level * ((a + k - at) * STEP_H + (left / 60 if left < 0 and at == i else 0.0)) - self.house.surplus_kwh() - under_way
-            if at > a and not (sched[at] if m > at * m4.STEP_MIN else sched[at - 1]) and need < AGAIN * level * STEP_H:
+            rests = REST and ((self.pump.held.__dict__.get("_done") or {}).get("done", False))
+            begun = m > a * m4.STEP_MIN if rests else at > a and not (sched[at] if m > at * m4.STEP_MIN else sched[at - 1])
+            if begun and need < AGAIN * level * STEP_H:
                 need = 0.0
             sched[at:a + k + 8] = ([*booked(first, a + k - at, need, level), *[0.0] * (k + 16)])[:a + k + 8 - at]
             self.plan._solve = m
