@@ -1,0 +1,1 @@
+ack 1 1798193842 NOTE Start the command with `setsid nohup` so that it outlives the call that starts it, and write its exit code to a file. If it dies with no error line, publish at once the last lines of its log and `free -m`.
