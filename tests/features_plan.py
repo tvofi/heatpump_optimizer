@@ -10559,6 +10559,275 @@ _np_every = _np_make("np_every")[2].update_interval.total_seconds()
 R.check("the card may say 'calculating the first plan' for as long as a first solve can run, and a start arms the warning",
         _np_mark[0] == _np_every + _np_cm.PROCESS_REPLY_TIMEOUT_S and 2.0 * _np_every in _np_mark[1], f"{_np_mark} {_np_every}")
 
+R.section("R12-CLASS-CLOSE-PRODUCT part 2: a slow machine's what-ifs run one solve per interval, and finish")
+
+from heatpump_optimizer import issues as _sm_issues, price_tiles as _sm_tiles, whatif as _sm_whatif  # noqa: E402
+
+_SM_PLANTS = {"one zone": {}, "hot water": {"dhw_tank_volume": 200.0},
+              "wood and hot water": {"wood_tank_volume": 750.0, "dhw_tank_volume": 200.0}}
+
+
+class _SmHouse:
+    """One coordinator whose main solve takes ``plan_s`` and whose what-if solves really run, each ``solve_s`` long on the gate's clock."""
+
+    def __init__(self, entry_id, plan_s, solve_s, extra=None):
+        _hass, self.entry, self.co = _np_make(entry_id, {"price_tiles_enabled": True, "optimization_interval": 15, **(extra or {})})
+        self.gate, self.at, self.plan_s, self.solve_s = _np_gate.gate_for(self.co), 0.0, plan_s, solve_s
+        self.solves, self.published, self.during = [], 0, None
+
+    async def cycle(self, limit_min=15.0):
+        """One main solve and the what-if after it; the names of the solves that ran."""
+        self.solves.append([])
+
+        async def solve(_hass, optimizer, inputs):
+            if self.gate.solving:
+                self.at += self.plan_s
+            else:
+                await self.extra("solve")
+            return _np_cm.optimize_in_process(optimizer, inputs)
+
+        async def off_loop(_hass, fn, *args):
+            if fn is _np_cm.optimize_in_process:
+                await self.extra("held")
+            elif fn is _sm_whatif.reference_cost:
+                await self.extra("reference")
+            return fn(*args)
+
+        async def publish():
+            self.published += 1
+
+        with mock.patch.object(_np_cm, "_await_optimize", solve), mock.patch.object(_np_cm, "_await_off_loop", off_loop), \
+                mock.patch.object(_np_gate, "time", SimpleNamespace(monotonic=lambda: self.at)):
+            await self.co.async_run_optimization()
+            extras, self.gate.extras = self.gate.extras, ()
+            await _np_gate.async_what_if(self.gate, extras, publish, _np_cm._best_effort_cycle_step, limit_min)
+        self.at += 900.0
+        return self.solves[-1]
+
+    async def extra(self, what):
+        self.solves[-1].append(what)
+        if self.during is not None:
+            await self.during(what)
+        self.at += self.solve_s if what != "reference" else 1.0
+
+    def run(self, cycles, **how):
+        async def go():
+            return [list(await self.cycle(**how)) for _ in range(cycles)]
+        return _asyncio.run(go())
+
+
+def _sm_only(house, name):
+    """Every tile but ``name`` was refreshed just now."""
+    turns = _sm_tiles.rotation(house.co)
+    _asyncio.run(house.co.async_run_optimization())
+    turns.begun.update({n: (_NP_NOW, house.gate.asked) for n in _sm_tiles.TILE_NAMES if n != name})
+
+
+from unittest import mock  # noqa: E402
+
+_sa_dt.freeze(_NP_NOW)
+try:
+    # A slow machine: the plan 9 minutes, a what-if solve 11, the interval 15.
+    _sm_a = _SmHouse("sm_a", 540.0, 660.0)
+    _sm_ran = _sm_a.run(5)
+    _sm_book = _sm_tiles.book(_sm_a.co)
+    R.check("9-minute plans and 11-minute what-if solves: each tile is finished, a degree by its reference alone and the cap "
+            "tile over three intervals, and then nothing runs",
+            _sm_ran == [["reference"], ["reference"], ["solve"], ["held"], ["held"]] and sorted(_sm_book) == sorted(_sm_tiles.TILE_NAMES)
+            and _sm_a.run(2) == [[], []], f"{_sm_ran} {sorted(_sm_book)}")
+    R.check("what the cycle knows is published ahead of a what-if that runs, and only then", _sm_a.published == 5, str(_sm_a.published))
+
+    # The same cap tile asked whole and in parts, the house and the clock moving between the parts.
+    _sm_fast, _sm_slow = _SmHouse("sm_fast", 1.0, 1.0), _SmHouse("sm_slow", 540.0, 660.0)
+    _sm_only(_sm_slow, "power_cap_75")
+    _sm_whole = {}
+
+    async def _sm_ask_whole():
+        await _sm_fast.co.async_run_optimization()
+        record = _sm_fast.gate.extras[1][0].args[0]
+        _name, _caps = _sm_tiles.specs(record.config, record.params.max_electrical_power)[2]
+        _sm_whole.update(await _sm_fast.co.async_simulate(dict(_caps), limited=False, base=record, steady=True))
+
+    _asyncio.run(_sm_ask_whole())
+
+    async def _sm_moves(_what):
+        _sm_slow.co._ctx._current_state.room_temperature += 0.7
+        _sa_dt.freeze(_NP_NOW + timedelta(minutes=24 * len(_sm_slow.solves)))
+
+    _sm_slow.during = _sm_moves
+    _sm_parts = _sm_slow.run(3)
+    _sm_day = _sm_tiles.book(_sm_slow.co)["power_cap_75"]["days"][0]
+    R.check("a tile cut into single solves reads the figure of the same what-if run whole, whatever the house does meanwhile",
+            _sm_parts == [["solve"], ["held"], ["held"]] and _sm_day["sum"] == _sm_whole["monthly_steady_cost_delta"]
+            and _sm_whole["monthly_steady_cost_delta"] != 0.0, f"{_sm_parts} {_sm_day} {_sm_whole.get('monthly_steady_cost_delta')}")
+    _sa_dt.freeze(_NP_NOW)
+
+    # Prices of a new day arrive after the first part.
+    _sm_new = _SmHouse("sm_new", 540.0, 660.0)
+    _sm_only(_sm_new, "power_cap_75")
+    _sm_first = _sm_new.run(1)
+    _sm_new.co._prices = [*_sm_new.co._prices, {**_sm_new.co._prices[-1], "starts_at": (_NP_NOW + timedelta(days=4)).isoformat()}]
+    _sm_again = _sm_new.run(5)
+    R.check("inputs that change under way start the tile over, never mixed: new prices make every tile due and the cap tile takes three solves again",
+            _sm_first == [["solve"]] and sorted(map(str, _sm_again)) == sorted(map(str, [["reference"], ["reference"], ["solve"], ["held"], ["held"]]))
+            and [r for r in _sm_again if r != ["reference"]] == [["solve"], ["held"], ["held"]], f"{_sm_first} {_sm_again}")
+
+    # A refresh request ends the second part; the first one is kept.
+    _sm_req = _SmHouse("sm_req", 540.0, 660.0)
+    _sm_only(_sm_req, "power_cap_75")
+    _sm_req.run(1)
+
+    async def _sm_asks(_what):
+        _np_gate.absorb_request(_sm_req.gate, True)
+        await _asyncio.Event().wait()
+
+    _sm_req.during = _sm_asks
+    _sm_ended = _sm_req.run(1)
+    _sm_req.during, _sm_trailed = None, _np_gate.take_trailing(_sm_req.gate)
+    _sm_after = _sm_req.run(2)
+    R.check("a refresh asked for ends the running solve and follows; the solve is tried after the next plan and the finished one is kept",
+            _sm_ended == [["held"]] and _sm_trailed and _sm_req.gate.cut == {} and _sm_after == [["held"], ["held"]]
+            and "power_cap_75" in _sm_tiles.book(_sm_req.co), f"{_sm_ended} {_sm_after} {_sm_req.gate.cut}")
+
+    # One solve alone outlasts the interval.
+    _sm_long = _SmHouse("sm_long", 540.0, 660.0)
+
+    async def _sm_hangs(what):
+        if what != "reference":
+            await _asyncio.Event().wait()
+
+    _sm_long.during = _sm_hangs
+    _sm_long.gate.slow, _sm_long.gate.took["fuse"] = True, 1e9
+    _sm_cut = _sm_long.run(6, limit_min=0.001)
+    _sm_status = _np_gate.tile_status(_sm_long.gate, True, "power_cap_75", 3)
+    _sm_long.at += _np_gate.RETRY_PAUSE_S
+    _sm_retry = _sm_long.run(1, limit_min=0.001)
+    R.check("a single solve that outlasts the interval is started once and not again for a day; the degree tiles still come, and the tile says why",
+            sum(r == ["solve"] for r in _sm_cut) <= 1 and sum(map(len, _sm_cut)) <= 3 and _sm_retry in ([["solve"]], [[]])
+            and _sm_status in ("unfinished", "solve_too_long"), f"{_sm_cut} {_sm_retry} {_sm_status}")
+
+    # The fuse advice, three solves, before the tiles.
+    _sm_fuse = _SmHouse("sm_fuse", 540.0, 660.0, {"main_fuse_amperes": 25})
+    _sm_fran = _sm_fuse.run(4)
+    R.check("the weekly fuse advice is finished over three intervals and leaves the next to a tile",
+            _sm_fran == [["solve"], ["held"], ["held"], ["reference"]] and "candidate_kw" in _sm_fuse.co._fuse_advisor,
+            f"{_sm_fran} {_sm_fuse.co._fuse_advisor}")
+
+    # NULL CONTROL: every what-if fits, so the rotation, the full solves and the published view are v11.1.1's.
+    _sm_null = _SmHouse("sm_null", 5.0, 6.0)
+    _sm_nran = _sm_null.run(3)
+    _sm_nview = _sm_null.co._insight_view()["price_tiles"]
+    R.check("where every what-if fits, a degree tile is a full solve, the cap's first turn solves nothing and no tile carries a status",
+            _sm_nran == [["solve"], ["solve"], []] and not _sm_null.gate.slow
+            and _sm_nview == _sm_tiles.published(_sm_tiles.book(_sm_null.co), _NP_NOW.date()) and len(_sm_nview) == 2
+            and all("status" not in t for t in _sm_nview.values()), f"{_sm_nran} {_sm_nview}")
+    _sm_view = _sm_a.co._insight_view()["price_tiles"]
+    _sa_dt.freeze(_NP_NOW + timedelta(hours=24))
+    _sm_old = _sm_a.co._insight_view()["price_tiles"]
+    _sa_dt.freeze(_NP_NOW)
+    R.check("a slow machine's tile shows its figure with the time, is being calculated before the first, and drops one older than its day of prices",
+            all(t["status"] == "paced" and "computed_at" in t and "monthly_cost_delta" in t for t in _sm_view.values())
+            and _sm_old == {n: {"status": "calculating"} for n in _sm_tiles.TILE_NAMES}
+            and _sm_tiles.view({}, _NP_NOW, lambda _n, _s: "paced") == _sm_old
+            and _sm_tiles.view({}, _NP_NOW, lambda _n, _s: "unfinished")["power_cap_75"] == {"status": "unfinished"}, f"{_sm_view} {_sm_old}")
+
+    # The reference without the descent is the solve's own.
+    _sm_same = {}
+    for _sm_plant, _sm_extra in _SM_PLANTS.items():
+        _sm_h = _SmHouse(f"sm_ref_{len(_sm_same)}", 1.0, 1.0, _sm_extra)
+        _asyncio.run(_sm_h.co.async_run_optimization())
+        _sm_rec = _sm_h.gate.extras[0][0].args[0]
+        _sm_same[_sm_plant] = (_sm_whatif.reference_cost(_sm_rec.optimizer(), _sm_rec.inputs), _sm_h.co._optimization_result.baseline_cost)
+    R.check("the thermostat's cost without the descent is the solve's baseline cost to the last bit, on each kind of store",
+            all(a == b for a, b in _sm_same.values()), str(_sm_same))
+finally:
+    _sa_dt.freeze(None)
+
+_sm_specs = [("target_minus_1", {}), ("target_plus_1", {}), ("power_cap_75", {})]
+
+
+def _sm_due(age_h, key="k", going=None, held=lambda _n, _s: False, stored=None):
+    turn = _sm_tiles.Rotation()
+    turn.begun.update({n: (_NP_NOW - timedelta(hours=h), "k") for n, h in age_h.items()})
+    out = _sm_tiles.due(turn, stored or {}, _sm_specs, key, _NP_NOW, going, held)
+    return out and out[0]
+
+
+_sm_all = {"target_minus_1": 1.0, "target_plus_1": 2.0, "power_cap_75": 3.0}
+_sm_dues = [_sm_due(_sm_all), _sm_due({**_sm_all, "target_plus_1": 6.0}), _sm_due({**_sm_all, "target_plus_1": 5.99}), _sm_due(_sm_all, key="new"),
+            _sm_due({**_sm_all, "power_cap_75": -1.0}), _sm_due(_sm_all, going="target_plus_1"), _sm_due({}, held=lambda _n, solves: solves == 0),
+            _sm_due({}, held=lambda _n, _s: True),
+            _sm_due({"target_minus_1": 1.0, "target_plus_1": 1.0}, stored={"power_cap_75": {"computed_at": (_NP_NOW - timedelta(hours=1)).isoformat()}})]
+R.check("a tile is due after six hours, under another key, where its stamp is ahead of the clock or while under way; not where it is held back, nor before "
+        "its stored figure is six hours old after a restart",
+        _sm_dues == [None, "target_plus_1", None, "target_minus_1", "power_cap_75", "target_plus_1", "power_cap_75", None, None], str(_sm_dues))
+
+
+def _sm_slow_at(solve_s, took, slow=False):
+    gate = _np_gate.SolveGate(solve_s=solve_s, limit_s=900.0, slow=slow, took=took)
+    return _np_gate._slow(gate), _np_gate.why_not(gate, "x"), _np_gate.why_not(gate, "x", 0)
+
+
+_sm_slows = [_sm_slow_at(499.0, {}), _sm_slow_at(501.0, {}), _sm_slow_at(1500.0, {}), _sm_slow_at(1.0, {"a": 899.0}), _sm_slow_at(1.0, {"a": 900.0}),
+             _sm_slow_at(1.0, {"a": 899.0}, True), _sm_slow_at(1.0, {"a": 674.0}, True)]
+R.check("slow is measured: by the plan's time or a what-if's own, and over again only with room to spare",
+        _sm_slows == [(False, None, None), (True, None, None), (True, "solve_too_long", None), (False, None, None), (True, None, None),
+                      (True, None, None), (False, None, None)], str(_sm_slows))
+
+
+def _sm_notice(then):
+    """The no-plan notice of one entry: up two intervals after a start, and after ``then``."""
+    _hass, entry, co = _np_make(f"sm_notice_{then}")
+    entry.title, gate, seen = "House", _np_gate.gate_for(co), []
+
+    async def step(run, _skipped):
+        await run()
+
+    async def publish(_data):
+        return None
+
+    with mock.patch.object(_sm_issues.ir, "async_create_issue", lambda _h, _d, i, **k: seen.append((i, k["translation_placeholders"]))), \
+            mock.patch.object(_sm_issues.ir, "async_delete_issue", lambda _h, _d, i: seen.append(("clear", i))):
+        _asyncio.run(_np_gate.async_publish_solved(co, dict, publish, step))
+        _asyncio.run(_np_gate.async_warn_unplanned(co, 30.0, _NP_NOW))
+        gate.extras = ((None, "x"),) if then == "plan" else ()
+        co._mode = "off" if then == "fixed" else co._mode
+        for _ in range(2):
+            _asyncio.run(_np_gate.async_publish_solved(co, dict, publish, step))
+    return seen
+
+
+_sm_up = ("no_plan_after_start", {"name": "House", "minutes": "30"})
+_sm_seen = {then: _sm_notice(then) for then in ("plan", "fixed", "nothing")}
+R.check("no plan two intervals after a start is a repair, cleared once by the first plan or by a mode without plans, and by nothing else",
+        _sm_seen == {"plan": [_sm_up, ("clear", "no_plan_after_start")], "fixed": [_sm_up, ("clear", "no_plan_after_start")], "nothing": [_sm_up]},
+        str(_sm_seen))
+
+
+async def _sm_next():
+    """The published next update during a two-second what-if and after it, and the wait then left."""
+    _hass, _entry, co = _np_make("sm_next", {"price_tiles_enabled": True, "optimization_interval": 15})
+    _np_gate.gate_for(co).landed, seen, real = True, [], _np_cm._await_optimize
+
+    async def tile(_record):
+        await _np_gate.admit_background(_np_gate.gate_for(co), "t")
+        seen.append(co.data["next_optimization"])
+        _sa_dt.freeze(_NP_NOW + timedelta(seconds=2))
+        await _asyncio.sleep(2.0)
+
+    co._maybe_refresh_price_tile = tile
+    data = await co._async_update_data()
+    return seen[0], data["next_optimization"], co.update_interval.total_seconds()
+
+
+_sa_dt.freeze(_NP_NOW)
+try:
+    _sm_n = _asyncio.run(_sm_next())
+finally:
+    _sa_dt.freeze(None)
+R.check("the published next update is the cycle's own due time during and after a what-if, not a full interval after it",
+        _sm_n[0] == _sm_n[1] == _NP_NOW + timedelta(minutes=15) and 897.0 < _sm_n[2] <= 898.0, str(_sm_n))
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
 
 

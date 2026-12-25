@@ -2504,6 +2504,10 @@
       "title": "Frequency control stood down",
       "description": "The compressor frequency reported by {entity} kept diverging from the commanded value, so frequency control fell back to observe mode and no further writes will be made. This usually means the wrong register or entity is configured, or the pump is in a protective mode that ignores external commands. Check the entity, then re-arm by switching the frequency mode to observe, saving, and switching back to control."
     },
+    "no_plan_after_start": {
+      "title": "No heating plan {minutes} minutes after the start",
+      "description": "{name} has not finished its first plan {minutes} minutes after it started, so the heat pump follows its own heating curve. On a slow device the first calculation can take this long; nothing is wrong then. A restart or a changed setting starts it over. If this notice stays, look in the log for an optimization error. It clears itself when the first plan is out."
+    },
     "solve_failures": {
       "title": "Optimization keeps failing; the plan is going stale",
       "description": "The last {count} optimization runs failed, so the integration is still showing — and until recently acting on — a plan computed at {last_success}. Once the plan is older than a few update intervals the heat pump is handed back to its own heating curve rather than driven from an outdated schedule. The usual suspects are a lost price or weather connection, or an error in the log from the solver itself. This notice clears on the next successful optimization."

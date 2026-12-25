@@ -2504,6 +2504,10 @@
       "title": "Frekvensstyring er sat ud af drift",
       "description": "Kompressorfrekvensen, som {entity} rapporterede, blev ved med at afvige fra den kommanderede værdi, så frekvensstyringen faldt tilbage til observer-tilstand, og der skrives ikke mere. Det betyder som regel, at det forkerte register eller den forkerte entitet er konfigureret, eller at pumpen er i en beskyttelsestilstand, der ignorerer eksterne kommandoer. Tjek entiteten, og aktivér derefter igen ved at skifte frekvenstilstanden til observer, gemme og skifte tilbage til styr."
     },
+    "no_plan_after_start": {
+      "title": "Ingen varmeplan {minutes} minutter efter starten",
+      "description": "{name} har ikke regnet sin første plan færdig {minutes} minutter efter starten, så varmepumpen følger sin egen varmekurve. På en langsom enhed kan den første beregning tage så lang tid; så er der intet galt. En genstart eller en ændret indstilling starter den forfra. Bliver meddelelsen stående, så se efter en optimeringsfejl i loggen. Den forsvinder af sig selv, når den første plan er klar."
+    },
     "solve_failures": {
       "title": "Optimeringen bliver ved med at fejle; planen bliver forældet",
       "description": "De seneste {count} optimeringskørsler mislykkedes, så integrationen viser stadig — og handlede indtil for nylig efter — en plan beregnet {last_success}. Når planen er ældre end nogle få opdateringsintervaller, gives varmepumpen tilbage til sin egen varmekurve i stedet for at blive styret efter en forældet tidsplan. De sædvanlige mistænkte er en mistet pris- eller vejrforbindelse eller en fejl i loggen fra selve beregneren. Denne meddelelse forsvinder ved den næste vellykkede optimering."

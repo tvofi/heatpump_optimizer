@@ -56,7 +56,7 @@ import pickle
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Any
+from typing import Any, NoReturn
 from weakref import WeakKeyDictionary
 
 import numpy as np
@@ -67,9 +67,10 @@ from .const import (
 )
 from .dhw_schedule import DHWWindowError, parse_weekly_windows, parse_windows
 from .drift import utc_elapsed_seconds
+from .optimizer import HeatPumpOptimizer
 from .plan_slots import plan_slots
 from .quiet_windows import state_snapshot
-from .thermal_model import mold_safe_room_floor
+from .thermal_model import WeatherSeries, mold_safe_room_floor
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -192,6 +193,36 @@ def slot_counts(simulated: Any, dt_hours: float) -> dict[str, int]:
         "dhw_slots": len(plan_slots(simulated.timestamps, dhw, prices, dt_hours, other_powers=space)),
         "space_slots": len(plan_slots(simulated.timestamps, space, prices, dt_hours, other_powers=dhw)),
     }
+
+
+class _ReferencePriced(Exception):
+    """Carries the reference's cost out of ``optimize``."""
+
+
+class _ThermostatReference(HeatPumpOptimizer):
+    """The optimizer's own set-up, ended where both of its paths have priced the thermostat: no descent."""
+
+    def _reference(self, h: Any, planner: Any = None) -> NoReturn:
+        power, _end = self._compute_baseline_power(WeatherSeries.from_horizon(h), h.initial_state, h.dt, h.comfort_targets)
+        paid = self._solve_objectives(h)[3]
+        none = np.zeros(h.n_steps)
+        raise _ReferencePriced(float(paid(power)) if planner is None else planner._baseline_dhw_economics(
+            h.outdoor_temps, h.n_steps, self.model.params.dhw_setpoint, paid, power, none, none, h.humidity)[1])
+
+    _optimize_space_only = _optimize_with_dhw = _reference
+
+
+def reference_cost(optimizer: Any, inputs: Any) -> float:
+    """``optimize(inputs=inputs).baseline_cost``, without the solve: all a degree tile reads of one.
+
+    The descent is all but a hundredth of that solve, and up to four plans long
+    (``dev/audit/harnesses/r12_whatif_fit.py``), so a slow machine asks this.
+    """
+    try:
+        _ThermostatReference(optimizer.model, optimizer.config).optimize(inputs=inputs)
+    except _ReferencePriced as priced:
+        return float(priced.args[0])
+    raise RuntimeError("the solve ended before its reference was priced")
 
 
 def reference_days(live: tuple[Any, Any], sim: tuple[Any, Any]) -> tuple[Any, Any]:
