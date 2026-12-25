@@ -267,7 +267,7 @@ if [ "$SELF_TEST" = 1 ]; then
   pass=0; fail=0
   hung() { printf '  FAIL %s (no answer within the deadline)\n' "$1"; exit 2; }
   # macOS has no timeout(1); 124 is its status, and the whole group dies so no parser loops on.
-  limit() { python3 -c '
+  limit() { python3 -IS -c '
 import os, subprocess, sys
 p = subprocess.Popen(sys.argv[1:], start_new_session=True)
 try: sys.exit(p.wait(10))
