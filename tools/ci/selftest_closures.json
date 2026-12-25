@@ -5921,6 +5921,43 @@
     "show"
    ]
   },
+  "d14-gh-inputs": {
+   "run_sha": "e90969ed965115de5f429faeb7faaba9b4bad1119c65c8ecd659d6eb14d91c67",
+   "files": [
+    ".claude/workflows/web-fix-wave.js",
+    "dev/audit/harnesses/livehead_cancels.py",
+    "dev/audit/harnesses/r10_rca_flush_dispatch.py",
+    "dev/audit/harnesses/r12_d14_gh_inputs.py",
+    "dev/governance/config/cfr_exclusions.json",
+    "tests/throwaway_git.py",
+    "tools/audit/repo_root.py",
+    "tools/audit/seat/gh_read.py",
+    "tools/audit/seat/ledger.py",
+    "tools/audit/seat/merge_train.py",
+    "tools/audit/seat/topic_grammar.py"
+   ],
+   "probes": [
+    ".",
+    "config",
+    "custom_components/heatpump_optimizer/manifest.json",
+    "dev",
+    "dev/audit",
+    "dev/audit/harnesses",
+    "objects",
+    "refs",
+    "tests",
+    "tools",
+    "tools/audit",
+    "tools/audit/seat",
+    "tools/policy/policy_lint.mjs"
+   ],
+   "dirs": [
+    "tools/audit/seat"
+   ],
+   "index": false,
+   "objects": false,
+   "git": []
+  },
   "day-chart": {
    "run_sha": "baf2fd4638f92c6a5b8d925f01b49a3d02568db7ee93785ddb86c60126ce82a4",
    "files": [
@@ -7122,6 +7159,43 @@
     "tools",
     "tools/audit",
     "tools/audit/seat"
+   ],
+   "dirs": [
+    "tools/audit/seat"
+   ],
+   "index": false,
+   "objects": false,
+   "git": []
+  },
+  "early-red-replay": {
+   "run_sha": "5115687d20665d4557df9e56b5fac0e34a0f1063fe5f8929026a9d6d078bd180",
+   "files": [
+    ".claude/workflows/web-fix-wave.js",
+    "dev/audit/harnesses/livehead_cancels.py",
+    "dev/audit/harnesses/r10_rca_flush_dispatch.py",
+    "dev/audit/harnesses/r12_d14_gh_inputs.py",
+    "dev/audit/harnesses/r12_early_red_replay.py",
+    "dev/governance/config/cfr_exclusions.json",
+    "tests/throwaway_git.py",
+    "tools/audit/seat/gh_read.py",
+    "tools/audit/seat/ledger.py",
+    "tools/audit/seat/merge_train.py",
+    "tools/audit/seat/review_strength.py",
+    "tools/audit/seat/roster_lib.py",
+    "tools/audit/seat/topic_grammar.py",
+    "tools/policy/fixtures/required-contexts.json"
+   ],
+   "probes": [
+    ".",
+    "custom_components/heatpump_optimizer/manifest.json",
+    "dev",
+    "dev/audit",
+    "dev/audit/harnesses",
+    "tests",
+    "tools",
+    "tools/audit",
+    "tools/audit/seat",
+    "tools/policy/policy_lint.mjs"
    ],
    "dirs": [
     "tools/audit/seat"
@@ -8608,6 +8682,7 @@
     "tools/audit/seat/merge_train.py",
     "tools/audit/seat/open_pr.sh",
     "tools/audit/seat/pr_args.sh",
+    "tools/audit/seat/topic_grammar.py",
     "tools/pr/app_approve.sh"
    ],
    "probes": [
