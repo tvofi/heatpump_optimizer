@@ -403,7 +403,7 @@ Before 2026.11 the same four steps run in HACS:
 The integration follows Home Assistant's standard removal: **Settings →
 Devices & services → Heat Pump Cost Optimizer → ⋮ → Delete**, once per entry
 if you set up more than one heat pump. Deleting the entry removes its device
-and every one of its entities and stops every command to the heat pump. Three
+and every one of its entities and ends the optimizer's control of the heat pump. Three
 things are left behind on purpose, because deleting them is your call:
 
 - **The heat pump keeps its last command.** The last setpoint the optimizer

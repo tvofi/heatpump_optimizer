@@ -18,6 +18,7 @@ refuses in cooling then lands without a second cycle.
 from __future__ import annotations
 
 import asyncio as _asyncio
+import importlib
 import logging
 import sys
 from datetime import datetime, timedelta
@@ -6631,6 +6632,8 @@ R.section("R12-OWNER-POWER-SWITCH-ON-STOP: a Home Assistant stop turns the power
 from homeassistant.core import Context as _ps_Context  # noqa: E402
 
 _PS_KEY = "pump_arbiter_supply"
+#: Every domain the power switch's slot accepts -> how one of its entities reads on.
+_PS_DOMAINS = {"switch.hp": "on", "input_boolean.hp": "on", "climate.hp": "heat"}
 
 
 class _ps_Log(logging.Handler):
@@ -6643,27 +6646,28 @@ class _ps_Log(logging.Handler):
             self.left_off.append(record.getMessage())
 
 
-async def _ps_up(on=True, entry_id=None, **cfg):
-    """(hass, entry, the switch.hp services called) after a real setup; ``hass.fault`` makes the switch fail."""
+async def _ps_up(on=True, entry_id=None, ent="switch.hp", **cfg):
+    """(hass, entry, the power switch's services called) after a real setup; ``hass.fault`` makes the switch fail."""
     hass = _r11ar_hass()
     hass.states.set("sensor.dhw", FakeState("44.0", unit="°C"))
-    hass.states.set("switch.hp", FakeState("on" if on else "off"))
+    hass.ps_ent, hass.ps_put = ent, lambda value: hass.states.set(ent, FakeState(value))
+    hass.ps_put(_PS_DOMAINS[ent] if on else "off")
     _rb_prices(hass)
     real, calls = hass.services.async_call, []
     hass.fault = None
 
     async def device(domain, service, data=None, **kw):
-        if (data or {}).get("entity_id") != "switch.hp":
+        if (data or {}).get("entity_id") != ent:
             return await real(domain, service, data, **kw)
         if hass.fault is not None:
             await hass.fault(service)
         calls.append(service)
         out = await real(domain, service, data, **kw)
-        hass.states.set("switch.hp", FakeState("on" if service == "turn_on" else "off"))
+        hass.ps_put(_PS_DOMAINS[ent] if service == "turn_on" else "off")
         return out
 
     hass.services.async_call = device
-    data = {k: v for k, v in {**_rb_cfg(), **cfg}.items() if v is not None}
+    data = {k: v for k, v in {**_rb_cfg(), "heat_pump_switch_entity": ent, **cfg}.items() if v is not None}
     entry = FakeEntry(data=data, entry_id=entry_id or f"ps_{next(_R11AR_IDS)}")
     await _rb_setup(_rb_integ, hass, entry)
     _r11ar_settle(hass)
@@ -6679,7 +6683,7 @@ async def _ps_held(**kw):
 
 
 def _ps_end(hass, entry, calls):
-    return list(calls), hass.states.get("switch.hp").state, _PS_KEY in _rb_or.diagnostics(entry)["armed"]
+    return list(calls), hass.states.get(hass.ps_ent).state, _PS_KEY in _rb_or.diagnostics(entry)["armed"]
 
 
 async def _ps_stop(prepare=None, jobs=True, **kw):
@@ -6755,10 +6759,6 @@ async def _ps_person(arm, leave):
             for _ids, action in [x for x in hass.state_listeners if x[0] == ["switch.hp"]]:
                 action(event)
             await _ps_spin()
-    elif arm in ("user", "no-user"):
-        state = FakeState("off")
-        state.context = _ps_Context(user_id="u") if arm == "user" else _ps_Context()
-        hass.states.set("switch.hp", state)
     calls.clear()
     return await _ps_leave(leave, hass, entry, calls)
 
@@ -6776,13 +6776,11 @@ async def _ps_leave(leave, hass, entry, calls):
 for _ps_way in ("stop", "unload"):
     for _ps_arm, _ps_what in (("after-on", "after the optimizer turned it on again"),
                               ("before", "before the optimizer's first off write"),
-                              ("wall", "at the wall, having turned it on during the hold"),
-                              ("user", "by a call that names a user")):
+                              ("wall", "at the wall, having turned it on during the hold")):
         _ps_check(f"a switch a person turned off {_ps_what} stays off at the {_ps_way}",
                   _ps_person(_ps_arm, _ps_way), ([], "off", False))
-    for _ps_arm in ("no-user", "echo"):
-        _ps_check(f"null ({_ps_arm}): the optimizer's own off is turned on at the {_ps_way}",
-                  _ps_person(_ps_arm, _ps_way), _PS_ON)
+    _ps_check(f"null: the optimizer's own off, its echo heard, is turned on at the {_ps_way}",
+              _ps_person("echo", _ps_way), _PS_ON)
 
 
 async def _ps_cut(leave):
@@ -7063,22 +7061,6 @@ async def _ps_closed_off():
 _ps_check("after the stop an off cycle restores nothing", _ps_closed_off(), (0, []))
 
 
-async def _ps_person_count():
-    hass, entry, calls = await _ps_held()
-    state = FakeState("off")
-    state.context = _ps_Context(user_id="u")
-    hass.states.set("switch.hp", state)
-    sent = await _rb_or.async_restore(hass, entry, entry.runtime_data._config, "off")
-    on = FakeState("on")
-    on.context = _ps_Context(user_id="u")
-    hass.states.set("switch.hp", on)
-    restorer = _pa._supply_restorer(entry.runtime_data._config)
-    return sent, _rb_or._a_persons(hass, None), _rb_or._a_persons(hass, restorer)
-
-
-_ps_check("a person's off counts no restore, and only an off is a person's to keep", _ps_person_count(), (0, False, False))
-
-
 async def _ps_disarm_saved():
     hass, entry, calls = await _ps_held()
     await entry.runtime_data._write_supply(True)
@@ -7130,5 +7112,154 @@ async def _ps_rearm():
 
 
 _ps_check("a reloaded entry arms and writes again", _ps_rearm(), ["turn_off"])
+
+
+def _ps_live(hass):
+    """The switch's states written as Home Assistant writes them, each change told to the listeners.
+
+    ``put(value, context, **attributes)``: the context is the writer's, attribute writes included;
+    ``last_changed`` moves with the value alone; an identical write is no event.
+    """
+    hass.async_create_task = lambda coro, name=None, eager_start=True: _asyncio.ensure_future(coro)
+    clock = [_R11AR_T0]
+
+    def put(value, context=None, **attributes):
+        old, clock[0] = hass.states.get(hass.ps_ent), clock[0] + timedelta(seconds=1)
+        new = FakeState(value, last_updated=clock[0], attributes={**old.attributes, **attributes})
+        if (new.state, new.attributes) == (old.state, old.attributes):
+            return
+        new.context = context or _ps_Context()
+        if new.state == old.state:
+            new.last_changed = old.last_changed
+        hass.states.set(hass.ps_ent, new)
+        event = SimpleNamespace(data={"entity_id": hass.ps_ent, "old_state": old, "new_state": new})
+        for _ids, action in [x for x in getattr(hass, "state_listeners", []) if x[0] == [hass.ps_ent]]:
+            action(event)
+
+    hass.ps_put = put
+    return put
+
+
+def _ps_user():
+    return _ps_Context(user_id="u")
+
+
+async def _ps_story(ent, steps, leave):
+    """The switch's end after ``steps`` and ``leave``; a step is ``write(on)``, a state write or a refusal."""
+    hass, entry, calls = await _ps_up(ent=ent)
+    put, on = _ps_live(hass), _PS_DOMAINS[ent]
+
+    async def refuse(_service):
+        raise RuntimeError("no answer")
+
+    for step in steps:
+        what, who = step if isinstance(step, tuple) else (step, None)
+        if what in ("write off", "write on"):
+            await entry.runtime_data._write_supply(what == "write on")
+        elif what == "refused off":  # armed, the device still on
+            hass.fault = refuse
+            await entry.runtime_data._write_supply(False)
+            hass.fault = None
+        elif what == "attribute":
+            put(hass.states.get(ent).state, who, temperature=23.0)
+        else:
+            put(on if what == "on" else what, who)
+        await _ps_spin()
+    calls.clear()
+    if leave == "mode Off":
+        await entry.runtime_data.async_set_mode(_RB_OFF)
+        return _ps_end(hass, entry, calls)
+    return await _ps_leave(leave, hass, entry, calls)
+
+
+_ps_P = _ps_user()
+#: What happened to the switch -> whether the way out turns it on: only the optimizer's own off is undone.
+_PS_STORIES = {
+    "held off": (["write off"], True),
+    "held off, then an attribute changed by nobody named": (["write off", "attribute"], True),
+    "held off, then an attribute (a set-point) changed by a person": (["write off", ("attribute", _ps_user())], True),
+    "a person's set-point, then the optimizer's off": ([("attribute", _ps_user()), "write off"], True),
+    "a person's set-point under an off that lands late": (["refused off", ("attribute", _ps_P), ("off", _ps_P)], True),
+    "a person turned it on, then off": (["write off", ("on", _ps_user()), ("off", _ps_user())], False),
+    "a person's on and off, then a set-point by nobody named":
+        (["write off", ("on", _ps_user()), ("off", _ps_user()), "attribute"], False),
+    "a person's off after the device refused the optimizer's": (["refused off", ("off", _ps_user())], False),
+    "that off, then an attribute changed by nobody named": (["refused off", ("off", _ps_user()), "attribute"], False),
+    "the optimizer's off landing late": (["refused off", "off"], True),
+    "a dropout during the hold": (["write off", "unavailable", "off"], True),
+    "a dropout during the hold, back with a person's context":
+        (["write off", "unavailable", ("off", _ps_user())], True),
+    "a dropout, back on, then off at the wall": (["write off", "unavailable", "on", "off"], False),
+    "unknown, back on, then off at the wall": (["write off", "unknown", "on", "off"], False),
+    "a dropout before the off landed": (["refused off", "unavailable", "on", "off"], True),
+    "a dropout and back on, then the optimizer's off": (["write off", "unavailable", "on", "write off"], True),
+}
+for _ps_ent, _ps_on in _PS_DOMAINS.items():
+    for _ps_way in ("stop", "unload", "mode Off"):
+        for _ps_what, (_ps_steps, _ps_back) in _PS_STORIES.items():
+            _ps_check(f"{_ps_ent.split('.')[0]}, {_ps_way}: {_ps_what}: {'turned on' if _ps_back else 'left off'}",
+                      _ps_story(_ps_ent, _ps_steps, _ps_way), (["turn_on"], _ps_on, False) if _ps_back else ([], "off", False))
+
+
+async def _ps_unwatched(who, late, leave):
+    """A failed unload, then the switch turned on and off with no entry loaded, then the next step of the entry."""
+    hass, entry, calls = await _ps_held()
+    put = _ps_live(hass)
+    put("unavailable")
+    await _rb_unload(_rb_integ, hass, entry)
+    for value in ("on", "off"):
+        put(value, who)
+    if late is not None:
+        put("off", late, power=1.0)
+    calls.clear()
+    if leave == "removal":
+        await _rb_integ.async_remove_entry(hass, entry)
+        return list(calls), hass.states.get("switch.hp").state
+    log = _ps_Log()
+    logging.getLogger("heatpump_optimizer").addHandler(log)
+    try:
+        await _rb_setup(_rb_integ, hass, entry)
+    finally:
+        logging.getLogger("heatpump_optimizer").removeHandler(log)
+    return _PS_KEY in _rb_or.diagnostics(entry)["armed"], len(log.left_off)
+
+
+_ps_check("removal: a person's off made with no entry loaded stays",
+          _ps_unwatched(_ps_user(), None, "removal"), ([], "off"))
+for _ps_who, _ps_late, _ps_what in ((None, None, "an off naming nobody"),
+                                    (None, _ps_user(), "that off, an attribute changed by a person since")):
+    _ps_check(f"null, removal: {_ps_what}, is turned on",
+              _ps_unwatched(_ps_who, _ps_late, "removal"), (["turn_on"], "on"))
+_ps_check("setup: a person's off made with no entry loaded is owed nothing, and no warning",
+          _ps_unwatched(_ps_user(), None, "setup"), (False, 0))
+_ps_check("null, setup: an off naming nobody is still owed, one warning",
+          _ps_unwatched(None, None, "setup"), (True, 1))
+
+
+async def _ps_fresh_process(ent, armed):
+    """A removal where nothing of the integration but its package was ever imported, the record on disk."""
+    hass, entry, calls = await _ps_held(ent=ent)
+    hass.ps_put("unavailable" if armed else "off")
+    await ha_stop_event(hass)
+    hass.ps_put("off")
+    calls.clear()
+    name = _rb_integ.__name__
+    mine = {k: sys.modules.pop(k) for k in list(sys.modules) if k == name or k.startswith(name + ".")}
+    try:
+        fresh = importlib.import_module(name)
+        early = [m for m in ("pump_arbiter", "off_restore") if f"{name}.{m}" in sys.modules]
+        await fresh.async_remove_entry(hass, FakeEntry(data=entry.data, entry_id=entry.entry_id))
+    finally:
+        for k in [k for k in sys.modules if k == name or k.startswith(name + ".")]:
+            del sys.modules[k]
+        sys.modules.update(mine)
+    return early, list(calls), f"heatpump_optimizer_{entry.entry_id}_off_restore" in _rb_storage._DISK
+
+
+for _ps_ent in _PS_DOMAINS:
+    _ps_check(f"{_ps_ent.split('.')[0]}: a removal in a process that never loaded the entry turns on a switch left off",
+              _ps_fresh_process(_ps_ent, True), ([], ["turn_on"], False))
+_ps_check("null: with nothing owed on disk that removal writes nothing",
+          _ps_fresh_process("switch.hp", False), ([], [], False))
 
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

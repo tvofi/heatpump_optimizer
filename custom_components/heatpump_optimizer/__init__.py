@@ -457,7 +457,5 @@ async def async_remove_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfig
     """
     _plan_handovers(hass).pop(entry.entry_id, None)
     _handover_stamps(hass).pop(entry.entry_id, None)
-    restore_mod = await _async_lazy(hass, "off_restore")
-    await restore_mod.async_expire(hass, entry)
-    await restore_mod.async_let_go(hass, entry, {**entry.data, **entry.options}, "remove")
-    await restore_mod.async_forget(hass, entry.entry_id)
+    await _async_lazy(hass, "pump_arbiter")  # its import registers the switch's restore, where no setup has
+    await (await _async_lazy(hass, "off_restore")).async_remove(hass, entry, {**entry.data, **entry.options})
