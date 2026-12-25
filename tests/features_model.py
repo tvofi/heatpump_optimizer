@@ -6884,37 +6884,46 @@ R.check(
     _r12_pr is not None and abs(_r12_sc - 1.25) < 0.01 and abs(float(np.mean(_r12_pr)) - 0.80) < 0.02,
     f"scale={_r12_sc:.4f} gains={None if _r12_pr is None else round(float(np.mean(_r12_pr)), 4)}",
 )
-_r12_own_n = _R12Owner()
-_r12_rng = np.random.default_rng(7)
-_r12_eps = _r12_rng.normal(0.0, 0.05, 1201)
-_r12_scn, _r12_prn = 1.0, None
-for _r12_k in range(1200):
-    _r12_dT = 20.0 + 6.0 * float(np.sin(2.0 * np.pi * _r12_k / 48.0))  # the true one; the fold is handed the reading's
-    _r12_h = _r12_k % 24
-    _r12_g_cur = _r12_prn[_r12_h] if _r12_prn is not None else _r12_p.internal_gains
-    _r12_resid = ((0.30 - _r12_g_cur) - (_r12_ua_true - _r12_p.heat_loss_coefficient * _r12_scn) * _r12_dT) * _r12_dt / _r12_p.room_thermal_mass + float(_r12_eps[_r12_k + 1] - _r12_eps[_r12_k])
-    _r12_resid += _r12_p.heat_loss_coefficient * _r12_scn * float(_r12_eps[_r12_k]) * _r12_dt / _r12_p.room_thermal_mass
-    _r12_dT += float(_r12_eps[_r12_k])
-    _r12_out = _r12_fl.fold_joint_heat_loss_and_gains(
-        _r12_fl.joint_gains_moments(_r12_own_n), _r12_scn, _r12_prn, _r12_p, _r12_t0 + timedelta(hours=_r12_h), _r12_resid, _r12_dT, _r12_dt
-    )
-    if _r12_out is not None:
-        _r12_scn, _r12_prn = _r12_out
+def _r12_noisy(running):
+    """(owner, scale, profile) after 1200 noisy folds; ``running`` dates step k at hour k, else at hour k % 24."""
+    own, rng = _R12Owner(), np.random.default_rng(7)
+    eps = rng.normal(0.0, 0.05, 1201)
+    scn, prn = 1.0, None
+    for k in range(1200):
+        dT = 20.0 + 6.0 * float(np.sin(2.0 * np.pi * k / 48.0))  # the true one; the fold is handed the reading's
+        h = k % 24
+        g_cur = prn[h] if prn is not None else _r12_p.internal_gains
+        resid = ((0.30 - g_cur) - (_r12_ua_true - _r12_p.heat_loss_coefficient * scn) * dT) * _r12_dt / _r12_p.room_thermal_mass + float(eps[k + 1] - eps[k])
+        resid += _r12_p.heat_loss_coefficient * scn * float(eps[k]) * _r12_dt / _r12_p.room_thermal_mass
+        dT += float(eps[k])
+        out = _r12_fl.fold_joint_heat_loss_and_gains(
+            _r12_fl.joint_gains_moments(own), scn, prn, _r12_p, _r12_t0 + timedelta(hours=k if running else h), resid, dT, _r12_dt
+        )
+        if out is not None:
+            scn, prn = out
+    return own, scn, prn
+
+
+_r12_own_n, _r12_scn, _r12_prn = _r12_noisy(running=True)
 _r12_fl.reset_joint_gains_moments(_r12_own)
 R.check(
     "#4554: reset_joint_gains_moments drops the owner entry from _JOINT_MOMENTS",
     _r12_own not in _r12_fl._JOINT_MOMENTS and _r12_own_n in _r12_fl._JOINT_MOMENTS,
     f"own={_r12_own in _r12_fl._JOINT_MOMENTS} other={_r12_own_n in _r12_fl._JOINT_MOMENTS}",
 )
-# The wrapped clock never samples hour 0. The clipped hours carry a bias: the sampled mean sat up to 0.0817 kW off
-# 0.30 over seeds 0..39.
-_r12_wn = _r12_fl.joint_gains_moments(_r12_own_n).solve()[2]
-_r12_on, _r12_off = (float(np.mean(np.array(_r12_prn)[m])) for m in (_r12_wn > 0.0, _r12_wn == 0.0))
 R.check(
-    "#4668: under 0.05 C white reading noise the sampled hours' gains average within 0.085 kW of 0.30, "
-    "and the never-sampled hour sits on that average",
-    abs(_r12_on - 0.30) < 0.085 and abs(_r12_off - _r12_on) < 0.01 and abs(_r12_scn - 1.25) < 0.05,
-    f"scale={_r12_scn:.4f} sampled={_r12_on:.4f} unsampled={_r12_off:.4f}",
+    "#4668: fold_joint_heat_loss_and_gains stays within 0.08 kW of 0.30 under 0.05 C white reading noise, every hour sampled",
+    _r12_prn is not None and abs(float(np.mean(_r12_prn)) - 0.30) < 0.08 and abs(_r12_scn - 1.25) < 0.05,
+    f"scale={_r12_scn:.4f} gains={None if _r12_prn is None else round(float(np.mean(_r12_prn)), 4)}",
+)
+# Dated within one day, the clock wraps and hour 0 is never sampled.
+_r12_own_w, _, _r12_prw = _r12_noisy(running=False)
+_r12_wn = _r12_fl.joint_gains_moments(_r12_own_w).solve()[2]
+_r12_on, _r12_off = (float(np.mean(np.array(_r12_prw)[m])) for m in (_r12_wn > 0.0, _r12_wn == 0.0))
+R.check(
+    "#4668: a never-sampled hour sits within 0.01 kW of the sampled hours' mean",
+    abs(_r12_off - _r12_on) < 0.01,
+    f"sampled={_r12_on:.4f} unsampled={_r12_off:.4f}",
 )
 
 
