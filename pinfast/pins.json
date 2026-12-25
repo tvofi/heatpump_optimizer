@@ -1,4 +1,9 @@
 {
+  "custom_components/heatpump_optimizer/arbiter_record.py:ArbiterState.keep_own GUARD_OFF a2dd8339": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "            if reading is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=7."
+  },
   "custom_components/heatpump_optimizer/away.py:_widened RETURN_DEL 93bb2f5c": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return {**config, \"unwidened_min_temp\": floor, \"min_temp\": widened_floor(floor, widen_by)}",
@@ -29,6 +34,11 @@
     "old": "    return running",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/heat_curve.py:write_displace BOOLOP cc34cb6d": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "        if not (await off_restore.async_arm(hass, entry, config, CONSUMER) and still()):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if not (await off_restore.async_arm(hass, entry, config, CONSUMER) or still()):`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=5."
+  },
   "custom_components/heatpump_optimizer/inputs.py:_entity_state_reading GUARD_OFF 16dd27e4": {
     "killed_by": "tests/features_inputs.py",
     "old": "    if state is not None:",
@@ -58,6 +68,16 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "    return [lane.outcome for lane in lanes]",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/off_restore.py:_armed_of GUARD_OFF 046bda17": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "            if isinstance(entity_id, str) and value is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=7."
+  },
+  "custom_components/heatpump_optimizer/off_restore.py:_restore_baseline GUARD_OFF c40c9780": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "    if landed and restored is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
   },
   "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._build_comfort_bounds RETURN_DEL b1a71898": {
     "killed_by": "tests/typing_ruler.py",
