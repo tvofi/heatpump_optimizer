@@ -1,0 +1,85 @@
+lane count: nproc=4 as the environment answers it, nproc=4 with OMP_NUM_THREADS and OMP_THREAD_LIMIT unset (OMP_NUM_THREADS=''); lanes = min(that, 3)
+
+########## environment ##########
+  python   3.14.7 (linux)
+  cpu      Intel(R) Xeon(R) Processor @ 2.30GHz
+  blas     Haswell
+  stack    numpy 2.5.5, scipy 1.18.1
+########## scoped gate ##########
+  MODE: SCOPED -- 25 script(s) run, 19 scoped out.
+  changed files (12), measured against the recorded closures in tests/closures.json:
+      custom_components/heatpump_optimizer/config_flow.py
+      custom_components/heatpump_optimizer/strings.json
+      custom_components/heatpump_optimizer/translations/da.json
+      custom_components/heatpump_optimizer/translations/de.json
+      custom_components/heatpump_optimizer/translations/en.json
+      custom_components/heatpump_optimizer/translations/fi.json
+      custom_components/heatpump_optimizer/translations/nb.json
+      custom_components/heatpump_optimizer/translations/sv.json
+      tests/config_flow_steps.py
+      tests/entities.py
+      tests/mutation_ledger/killed_by/config_flow.py/HeatPumpOptimizerOptionsFlow._grid_fee_errors.GUARD_OFF.ea8cc91b.json
+      tests/structure_budgets.json
+
+      RUN   tests/arch_score_head.py
+      RUN   tests/assistant.py
+      RUN   tests/block_duty.py
+      RUN   tests/boost_duration.py
+      RUN   tests/class_ratchet.py
+      RUN   tests/config_flow_steps.py
+      RUN   tests/debug_collect.py
+      RUN   tests/deployment_shape.py
+      RUN   tests/doc_claims.py
+      RUN   tests/entities.py
+      RUN   tests/env_drift.py
+      RUN   tests/features.py
+      RUN   tests/features_actuation.py
+      RUN   tests/features_inputs.py
+      RUN   tests/features_model.py
+      RUN   tests/features_plan.py
+      RUN   tests/features_surface.py
+      RUN   tests/finite_boundary.py
+      RUN   tests/golden.py
+      RUN   tests/harness_headers.py
+      RUN   tests/manual_plan.py
+      RUN   tests/plan_view.py
+      RUN   tests/card.mjs
+      RUN   tests/structure.py
+      RUN   tests/typing_ruler.py
+
+      SKIP  tests/arch_score.py  (closure: 167 files, no changed file is in its measured closure)
+      SKIP  tests/backtest.py  (closure: 58 files, no changed file is in its measured closure)
+      SKIP  tests/boost_drift_replay.py  (closure: 146 files, no changed file is in its measured closure)
+      SKIP  tests/card_drift.mjs  (closure: 162 files, no changed file is in its measured closure)
+      SKIP  tests/cycle_lane.py  (closure: 145 files, no changed file is in its measured closure)
+      SKIP  tests/edge.py  (closure: 56 files, no changed file is in its measured closure)
+      SKIP  tests/features_cycle.py  (closure: 145 files, no changed file is in its measured closure)
+      SKIP  tests/features_dhw.py  (closure: 144 files, no changed file is in its measured closure)
+      SKIP  tests/frontend.py  (closure: 6 files, no changed file is in its measured closure)
+      SKIP  tests/guard_pins.py  (closure: 150 files, no changed file is in its measured closure)
+      SKIP  tests/ha_contract.py  (closure: 40 files, no changed file is in its measured closure)
+      SKIP  tests/layout.py  (closure: 3 files, no changed file is in its measured closure)
+      SKIP  tests/md_tables.mjs  (closure: 10 files, no changed file is in its measured closure)
+      SKIP  tests/open_meteo.py  (closure: 5 files, no changed file is in its measured closure)
+      SKIP  tests/optimality.py  (closure: 60 files, no changed file is in its measured closure)
+      SKIP  tests/solar_alignment.py  (closure: 144 files, no changed file is in its measured closure)
+      SKIP  tests/stress.py  (closure: 68 files, no changed file is in its measured closure)
+      SKIP  tests/validate.py  (closure: 56 files, no changed file is in its measured closure)
+      SKIP  tests/wood_advisor.py  (closure: 150 files, no changed file is in its measured closure)
+
+  A skipped script is a claim that no changed file is in its measured
+  closure. The claim is re-checked by the FULL unscoped suite that runs
+  on every push to main, so a wrong closure turns main red within one
+  gate. Set GATE_SCOPE=full to run everything here and now.
+
+########## 3 lanes in parallel: units golden e2e ##########
+  [07:27:48] start  python3 tests/env_drift.py --claims-only origin/main
+  [07:27:48] start  python3 tests/env_drift.py --all origin/main
+  [07:27:48] start  python3 tests/plan_view.py
+  [07:27:49] ok     python3 tests/env_drift.py --claims-only origin/main (1s)
+  [07:27:49] start  python3 tests/closure.py selftest
+  [07:27:51] ok     python3 tests/plan_view.py (3s)
+  [07:27:51] start  node tests/card.mjs
+  [07:27:53] ok     python3 tests/closure.py selftest (4s)
+  [07:27:53] start  python3 tests/features.py
+  [07:30:24] ok     node tests/card.mjs (153s)
