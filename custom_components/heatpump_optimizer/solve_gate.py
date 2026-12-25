@@ -140,9 +140,8 @@ def absorb_request(gate: SolveGate, refreshing: bool) -> bool:
     caller requests as usual.
     """
     if gate.solving or refreshing:
-        if gate.what_if is not None:
+        if gate.what_if is not None and not gate.what_if.expired():  # true from the moment it runs out
             gate.what_if.reschedule(0.0)
-            gate.what_if = None
         gate.trailing = True
         return True
     return False

@@ -10409,7 +10409,7 @@ from heatpump_optimizer import coordinator as _np_cm, solve_gate as _np_gate  # 
 
 
 async def _np_drive(first=False, ask=None, limit_min=None, waits=True, entity=None):
-    """One cycle of the real coordinator, its what-if waiting for good, and what happened in which order.
+    """One cycle of the real coordinator, its what-if three seconds long, and what happened in which order.
 
     ``first``: no cycle has landed a plan since the start. ``ask``: a refresh is
     requested during the ``solve`` or the what-if (``tile``). ``limit_min``: the interval.
@@ -10433,7 +10433,7 @@ async def _np_drive(first=False, ask=None, limit_min=None, waits=True, entity=No
         if ask == "tile":
             await co.async_request_refresh()
         if waits:
-            await _asyncio.Event().wait()
+            await _asyncio.sleep(3.0)
 
     async def act():
         note("act")
@@ -10479,6 +10479,32 @@ R.check("a refresh asked for during the what-if ends it, and follows",
 _np_due = _np_run(limit_min=0.02)
 R.check("a what-if ends when the next cycle is due, which then waits no further interval",
         _np_due[1:] == ("returned", [], 1.0), str(_np_due))
+
+
+async def _np_same_turn():
+    """Requests made while the what-if runs, twice in a row, and in the loop turn in which its limit runs out."""
+    out = []
+    for limit_s, asks in ((60.0, 2), (0.0, 1)):
+        gate = _np_gate.SolveGate()
+        try:
+            async with _asyncio.timeout(limit_s) as gate.what_if:
+                loop, asked = _asyncio.get_running_loop(), []
+                ask = lambda: asked.extend(_np_gate.absorb_request(gate, True) for _ in range(asks))  # noqa: E731, B023
+                while limit_s == 0.0 and not gate.what_if.expired():
+                    loop.call_soon(lambda: gate.what_if.expired() and not asked and ask())  # noqa: B023
+                    await _asyncio.sleep(0)
+                if limit_s:
+                    ask()
+                await _asyncio.Event().wait()
+        except TimeoutError:
+            pass
+        out.append((asked, gate.trailing))
+    return out
+
+
+_np_turns = _asyncio.run(_np_same_turn())
+R.check("requests in a row end the what-if once, and one made as its limit runs out is taken like any other",
+        _np_turns == [([True, True], True), ([True], True)], str(_np_turns))
 
 
 def _np_breaks(co):
