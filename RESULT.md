@@ -14,7 +14,7 @@ backtest rc=0 seconds=90
 boost_drift_replay rc=0 seconds=276
 optimality rc=0 seconds=251
 edge rc=0 seconds=49
-arch_score_head NOT RUN
+arch_score_head rc=0 seconds=124
 finite_boundary NOT RUN
 --- FAIL lines (with 3 lines after; logs as '    | ' ) ---
 --- last 40 lines of each non-zero script ---
