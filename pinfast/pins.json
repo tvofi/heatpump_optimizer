@@ -84,6 +84,11 @@
     "old": "    return temperature_c(getattr(state, \"state\", None), state_unit(state))",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/learner_progress.py:_loss_wait RETURN_DEL 5b760de4": {
+    "killed_by": "tests/features_model.py",
+    "old": "    return _colder(state, zone) or (\"darker\" if is_sunlit_interval(state.solar_radiation) else None)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/lockstep.py:_Lane.ask GUARD_OFF dc5ed2e4": {
     "killed_by": "tests/guard_pins.py",
     "old": "        if isinstance(self.answer, BaseException):",
