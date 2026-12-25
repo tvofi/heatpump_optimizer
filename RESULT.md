@@ -7,7 +7,7 @@ state=partial
 written=19
 survivors=0
 
-46 site(s): 21 killed, 25 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 12 min on 4 workers.
+46 site(s): 21 killed, 25 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 13 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/flow_meter.py:254 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/ledger.py:230 GUARD_OFF -- killed by tests/guard_pins.py: R11-SEAM-cycle-reporting-p2 ab918806 zero-energy interval books no ledger line
@@ -34,7 +34,7 @@ OPEN custom_components/heatpump_optimizer/coordinator.py:9134 BOOLOP -- table's 
 OPEN custom_components/heatpump_optimizer/ledger.py:1052 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/narrative.py:232 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 24 
 OPEN custom_components/heatpump_optimizer/plan_slots.py:84 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 26 
-OPEN custom_components/heatpump_optimizer/slab_seed.py:128 BOOLOP -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': "AttributeError AT THE MUTATED LINE, to be read: AttributeError: 'types.SimpleNamespace' object has no attribute 'zone_temperatures'. Did you mean: 'room_temperature'?"}; time limit: none; cannot judge: ['tests/entities.py']; not run: 24 
+OPEN custom_components/heatpump_optimizer/slab_seed.py:128 BOOLOP -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': "AttributeError AT THE MUTATED LINE, to be read: AttributeError: 'types.SimpleNamespace' object has no attribute 'zone_temperatures'. Did you mean: 'room_temperature'?", 'tests/features_inputs.py': "homeassistant.exceptions.ConfigEntryNotReady: Error updating data; technical detail: 'NoneType' object is not subscriptable"}; time limit: none; cannot judge: ['tests/entities.py']; not run: 23 
 OPEN custom_components/heatpump_optimizer/slot_drivers.py:47 CONST -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/slot_drivers.py:63 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 31 
 OPEN custom_components/heatpump_optimizer/thermal_model.py:270 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
@@ -49,12 +49,12 @@ OPEN custom_components/heatpump_optimizer/valve_store.py:1038 CMP_BOUND -- table
 OPEN custom_components/heatpump_optimizer/valve_store.py:1038 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 OPEN custom_components/heatpump_optimizer/valve_store.py:1095 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 OPEN custom_components/heatpump_optimizer/valve_store.py:1262 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
-OPEN custom_components/heatpump_optimizer/zone_groups.py:464 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
+OPEN custom_components/heatpump_optimizer/zone_groups.py:464 CMP_BOUND -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': 'FloatingPointError AT THE MUTATED LINE, to be read: FloatingPointError: invalid value encountered in divide'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 OPEN custom_components/heatpump_optimizer/zone_physics.py:127 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/zone_physics.py:129 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/zone_physics.py:220 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/zone_physics.py:220 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/zone_physics.py:276 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 
-still running: custom_components/heatpump_optimizer/zone_groups.py:464 CMP_BOUND tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/zone_physics.py:129 CLAMP_DROP tests/features_surface.py for 1 min; null tests/features_inputs.py for 0 min; custom_components/heatpump_optimizer/zone_physics.py:220 CLAMP_DROP tests/features_surface.py for 0 min
+still running: custom_components/heatpump_optimizer/zone_physics.py:129 CLAMP_DROP tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/zone_physics.py:220 CLAMP_DROP tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/zone_physics.py:220 CLAMP_DROP tests/features_surface.py for 0 min; custom_components/heatpump_optimizer/zone_physics.py:276 GUARD_OFF tests/features_surface.py for 0 min
 VERDICT: INCOMPLETE

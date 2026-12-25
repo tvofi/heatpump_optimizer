@@ -80,3 +80,6 @@
 01:31:49 KILLED custom_components/heatpump_optimizer/valve_store.py:1232 CMP_BOUND by tests/features_surface.py (78s): a group with no emitter may stand hotter than the flow: only a fed one stops the valve's equilibrium
 01:32:11 KILLED custom_components/heatpump_optimizer/valve_store.py:1232 CMP_BOUND by tests/features_surface.py (80s): a circuit whose zone settles at the water's own temperature draws nothing: no equilibrium at the valve's top
 01:32:35 KILLED custom_components/heatpump_optimizer/valve_store.py:1264 CLAMP_DROP by tests/features_surface.py (83s): a second source tops every group's circuit up to its heat at the curve, store and source together
+01:33:14 crash only custom_components/heatpump_optimizer/zone_groups.py:464 CMP_BOUND under tests/features_surface.py: FloatingPointError AT THE MUTATED LINE, to be read: FloatingPointError: invalid value encountered in divide
+01:33:18 harmless comment under tests/features_inputs.py: LIVES 47s
+01:33:18 crash only custom_components/heatpump_optimizer/slab_seed.py:128 BOOLOP under tests/features_inputs.py: homeassistant.exceptions.ConfigEntryNotReady: Error updating data; technical detail: 'NoneType' object is not subscriptable
