@@ -174,8 +174,10 @@ def read_zones(
     leaves out: a held or a planned temperature is no reason to stop a pump. ``live``: a key's reading, or None."""
     house = live(CONF_INDOOR_TEMP_ENTITY) is not None or measured_c(rooms, two_floors) is not None
     lower = live(CONF_LOWER_FLOOR_TEMP_ENTITY) is not None
-    unread: dict[str, Any] = {} if house else dict(room_temperature=None, upper_floor_temperature=None)
-    return replace(state, **unread, **({} if lower else {"lower_floor_temperature": None}))
+    unread: Any = None
+    return replace(state, room_temperature=state.room_temperature if house else unread,
+                   upper_floor_temperature=state.upper_floor_temperature if house else unread,
+                   lower_floor_temperature=state.lower_floor_temperature if lower else unread)
 
 
 def fired_store_c(
@@ -226,6 +228,12 @@ def _may_stand(house: TankHouse) -> bool:
             and all(temp >= floor + SPACE_PUMP_FLOOR_MARGIN_C for temp, floor in house.rails))
 
 
+def _rooms_warm(house: TankHouse, begun: bool) -> bool:
+    """Every zone over the day's highest target and, to begin, the warmest at the top of its band."""
+    temps = [temp for temp, _floor in house.rails]
+    return min(temps) > house.target_c and (begun or max(temps) >= house.top_c)
+
+
 def tank_stop(house: TankHouse, was: TankStop, now: datetime) -> TankStop:
     """The stop a proven tank adds to today's answer; it never starts the pump.
 
@@ -234,21 +242,18 @@ def tank_stop(house: TankHouse, was: TankStop, now: datetime) -> TankStop:
     :func:`_may_stand` ends it at once; its other changes wait
     :data:`STOP_WAIT_S`, and a stand of :data:`STAND_MAX_S` is broken for
     :data:`EXERCISE_S`. A clock set back leaves the age unknowable: no wait."""
-    if not _may_stand(house):
-        return TankStop(False, now) if was.holds or was.exercising else was
-    temps = [temp for temp, _floor in house.rails]
-    age_s = None if was.since is None else utc_elapsed_seconds(now, was.since)
-    if age_s is not None and age_s < 0.0:
-        age_s = None
     begun = was.holds or was.exercising
-    wanted = min(temps) > house.target_c and (begun or max(temps) >= house.top_c)
+    if not _may_stand(house):
+        return TankStop(False, now) if begun else was
+    age_s = math.inf if was.since is None else utc_elapsed_seconds(now, was.since)
+    if age_s < 0.0:
+        age_s = math.inf
+    wanted = _rooms_warm(house, begun)
     if was.exercising:
-        return TankStop(wanted, now) if not wanted or age_s is None or age_s >= EXERCISE_S else was
+        return was if wanted and age_s < EXERCISE_S else TankStop(wanted, now)
     if wanted and was.holds:
-        return TankStop(False, now, exercising=True) if age_s is None or age_s >= STAND_MAX_S else was
-    if wanted == was.holds or (age_s is not None and age_s < STOP_WAIT_S):
-        return was
-    return TankStop(wanted, now)
+        return was if age_s < STAND_MAX_S else TankStop(False, now, exercising=True)
+    return was if wanted == was.holds or age_s < STOP_WAIT_S else TankStop(wanted, now)
 
 
 def space_pump_follows(
