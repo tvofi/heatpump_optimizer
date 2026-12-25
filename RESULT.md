@@ -1,0 +1,1 @@
+PARTIAL RESULT (cycle1, head c158aae3f4da39f8004b8ca97910cedf7f108eb4): the run was still in progress at 25 minutes; its output so far is in d2_late/out and logs/cycle1.log. The final RESULT.md with the verdict follows when the run exits.
