@@ -35,6 +35,7 @@ pool: run.sh default order, 47 invocations less tests/entities.py and tests/stre
   structure rc=2 seconds=127
   typing_ruler rc=1 seconds=25
   ha_contract rc=0 seconds=0
+  manual_plan rc=0 seconds=16
 
 == FAIL lines (each with the 3 lines after it)
 
