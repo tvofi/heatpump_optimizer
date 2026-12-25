@@ -6,7 +6,7 @@ main=659aa761a9d82437857193287e2270798c9fe431
 tree=3afc6195f3151bb2d5e44afb2eaffe55e3cafb2c
 
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/class_ratchet.py rc=0 (84 s, logs/000.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/arch_score.py: NOT RUN to its end yet: running for 36 min, last line: === architecture score calibration (R9-EG-A1) ===
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/arch_score.py rc=0 (2334 s, logs/001.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/arch_score_head.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/entities.py: NOT RUN
 
