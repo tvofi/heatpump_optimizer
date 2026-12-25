@@ -3,3 +3,4 @@
 1798163941 CKPT pinfast shard 1/7 still running (kills in progress) snapshot d778c25b2adf
 1798164219 CKPT pinfast shard 1/7 still running snapshot 4d9339f7129f
 1798164494 CKPT DONE ciproxy/pinfast-c-5ea352d5-f1 b73d5d0d8fd342d3c0af52ec2cb5414a2c1bb42b: shard 1/7 INCOMPLETE as expected, 16 pins written, 0 survivors snapshot 2686c2d0cca8
+1798164499 DONE finished
