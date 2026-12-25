@@ -1329,16 +1329,17 @@ def _ba_priced(surplus=None, spot=(1.0, 2.0, 1.5), **ask):
     return _br_ledger.SettledPart(_R9F13_NOW, 1.0, spot[2], 0.25, 3.5, halves).priced(**ask)
 
 
-_br_table("a part is priced stretch by stretch with the fee on top, each at its own surplus, and at no number where its price is unknown",
+_br_table("a part is priced stretch by stretch with the fee on top, and at no number where its price is unknown",
           lambda case: _ba_priced(**case),
-          (({},), ((0.5, 1.25, None), (0.5, 2.25, None))), (({"fee": False},), ((0.5, 1.0, None), (0.5, 2.0, None))), (({"scenario": True},), ((0.5, 3.25, None), (0.5, 4.25, None))),
+          (({},), ((0.5, 1.25, None), (0.5, 2.25, None))), (({"fee": False},), ((0.5, 1.0, None), (0.5, 2.0, None))),
+          (({"scenario": True},), ((0.5, 3.25, None), (0.5, 4.25, None))),
           (({"surplus": 0.0},), ((0.5, 1.25, 0.0), (0.5, 2.25, 0.0))), (({"spot": (None, None, None)},), ((0.5, _ba_nan, None), (0.5, _ba_nan, None))),
           (({"surplus": 2.0, "spot": (None, 2.0, None)},), ((0.5, _ba_nan, 2.0), (0.5, 2.25, 2.0))))
 _br_table("a constant draw pays each stretch by that stretch's own surplus, and has no covered share where no surplus was read",
           lambda triples: _br_ledger.drawn(triples, 1.0, 2.0),
           ((((0.5, 2.0, 1.0), (0.5, 4.0, 0.0)),), (2.75, 0.25)), ((((0.5, 2.0, None), (0.5, 4.0, None)),), (3.0, None)))
 _br_table("a mean is weighed by the hours, and an unknown value leaves it unknown",
-          _br_ledger._mean_of, (([1.0, 3.0], [0.25, 0.75]), 2.5), (([None, 3.0], [0.5, 0.5]), None))
+          _br_ledger._mean_of, (([1.0, 3.0], [0.25, 0.75]), 2.5), (([0.5, 0.5], [0.5, 0.25]), 0.5), (([None, 3.0], [0.5, 0.5]), None))
 
 
 # The price rows of an interval.
@@ -1363,13 +1364,14 @@ def _ba_parts(hours, second=3.0):
     return [(round(part.hours, 12), part.spot, len(part.pieces)) for part in _br_ledger.interval_parts(pending, hours)]
 
 
-_br_table("a price holds from its own quarter's start until the next; one part has the interval's own hours, and an unknown price a part of its own",
+_br_table("a price holds from its own quarter's start until the next; an unknown price has a part of its own",
           _ba_parts, ((0.25,), [(0.25, 1.0, 1)]), ((0.5,), [(0.5, 2.0, 2)]), ((0.285, 1.0), [(0.285, 1.0, 2)]),
           ((0.5, None), [(0.25, 1.0, 1), (0.25, None, 1)]))
 
 
 def _ba_paid(*parts):
-    parts = [_br_ledger.SettledPart(_R9F13_NOW, hours, spot, fee, None, (_br_ledger.Piece(hours, spot, fee, None, None),)) for hours, spot, fee in parts]
+    parts = [_br_ledger.SettledPart(
+        _R9F13_NOW, hours, spot, fee, None, (_br_ledger.Piece(hours, spot, fee, None, None),)) for hours, spot, fee in parts]
     return _br_ledger.interval_paid_price({}, parts, 2.0)
 
 

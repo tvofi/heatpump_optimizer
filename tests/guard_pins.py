@@ -1765,6 +1765,50 @@ def _mts_pin_interval_fee():
         [0.5, 0.2, 0.9, 0.5, 0.2])
 
 
+def _mts_pin_interval_fee_seconds():
+    """R12-SIMPLIFY-P07: an interval weighs a rule by the seconds it covers, across both clock changes."""
+    def mean(rule, start, seconds):
+        sched = grid_fee_mod.GridFeeSchedule(
+            mode=grid_fee_mod.MODE_RULES, fixed=0.2, rules=grid_fee_mod.parse_rules(rule + " = 1"))
+        at = [(start + timedelta(seconds=s)).astimezone(ZoneInfo("Europe/Stockholm")) for s in (0, seconds)]
+        return sched.interval_fee(*at) - 0.2
+    def utc(*at):
+        return datetime(2026, *at, tzinfo=timezone.utc)
+    return _mts_near(
+        [mean("12:15-13:00", utc(1, 15, 11, 7, 23), 900),  # 7 min 37 s before the edge
+         mean("12:15-13:00", utc(1, 15, 11, 14, 30), 40), mean("12:15-13:00", utc(1, 15, 11, 15, 5), 20),
+         mean("03:00-04:00", utc(3, 29, 0, 59, 50), 40),  # 01:59:50 to 03:00:30
+         mean("02:30-03:00", utc(10, 25, 0, 59, 50), 40)],  # 02:59:50 to 02:00:30
+        [443 / 900, 10 / 40, 1.0, 30 / 40, 10 / 40])
+
+
+def _mts_pin_scenario_rows():
+    """#4502: a scenario entity's rows are read, then judged once, after the currency factor, under one latch."""
+    from heatpump_optimizer import scenario_savings
+    from heatpump_optimizer.entry_config import EntryConfig
+    class Owner:
+        pass
+    now = datetime(2026, 3, 2, 12, tzinfo=timezone.utc)
+    row = {"start": now.isoformat(), "value": 0.5}
+    def cfg(factor):
+        return EntryConfig.from_mapping({
+            "scenario_savings_enabled": True, "scenario_source": "template", "scenario_template": "price_entity",
+            "scenario_currency_factor": factor})
+    def priced(value, factor):
+        owner = Owner()
+        state = SimpleNamespace(state="1", attributes={"unit_of_measurement": "EUR/kWh", "raw_today": [{**row, "value": value}]})
+        got = scenario_savings.resolve_live_price(cfg(factor), "SEK", 1.0, state, 1.0, 0.0, now, owner=owner)
+        return (*got, sorted(log_latch_mod._HELD_CONDITIONS.get(owner, {})))
+    def checked(attrs):
+        return scenario_savings._entity_price_check({"unit_of_measurement": "EUR/kWh", **attrs}, None, "SEK", cfg(1.0))
+    refused = (None, "entity_unavailable", ["implausible_scenario_price_rows"])
+    odd = [7, "0.5", {"value": 0.5}, {"start": row["start"]}, row]
+    return ([priced(0.5, 11.0), priced(500.0, 11.0), priced(1e300, 11.0)] == [(5.5, "ok", []), refused, refused]
+            and [r["total"] for r in price_model_mod.entity_rows({"today": "0.5", "raw_today": odd})] == [0.5]
+            and checked({}) == (None, "entity_unavailable")
+            and checked({"raw_today": [row]}) == (None, "currency_mismatch"))
+
+
 def _mts_pin_price_bound():
     """#4502: 1000 SEK/kWh is the last plausible price, on both sides of zero and on both ingress paths."""
     def kept(total):
@@ -1889,6 +1933,8 @@ def _money_tariff_seam_pins() -> dict[str, bool]:
         "coverage by month and weekday": _money_safe(_mts_pin_coverage_calendar),
         "coverage across DST changes": _money_safe(_mts_pin_coverage_dst),
         "interval fee by mode": _money_safe(_mts_pin_interval_fee),
+        "interval fee to the second": _money_safe(_mts_pin_interval_fee_seconds),
+        "scenario rows judged once": _money_safe(_mts_pin_scenario_rows),
         "price plausibility bound": _money_safe(_mts_pin_price_bound),
         "refused price rows and their warning": _money_safe(_mts_pin_price_rows_logged),
         "peak threshold and today's peak": _money_safe(_mts_pin_tracker),

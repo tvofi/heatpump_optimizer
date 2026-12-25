@@ -4537,49 +4537,6 @@ try:
 finally:
     _ep_dt.freeze(None)
 
-# The scenario entity's rows are refused once, after the currency factor and in the feed's currency.
-from heatpump_optimizer import log_latch as _gf_latch  # noqa: E402
-
-
-class _GfOwner:
-    pass
-
-
-def _gf_scen_price(value, factor):
-    """(price, status, held conditions) of one EUR row at ``value`` under ``factor`` SEK per EUR."""
-    owner = _GfOwner()
-    cfg = _gf_EC.from_mapping({
-        "scenario_savings_enabled": True, "scenario_source": "template", "scenario_template": _in_const.SCENARIO_TEMPLATE_ENTITY,
-        "scenario_currency_factor": factor,
-    })
-    state = FakeState("1", unit="EUR/kWh")
-    state.attributes = {**state.attributes, "raw_today": [{"start": _FR_NOW.isoformat(), "value": value}]}
-    got = _gf_scen.resolve_live_price(cfg, "SEK", 1.0, state, 1.0, 0.0, _FR_NOW, owner=owner)
-    return (*got, sorted(_gf_latch._HELD_CONDITIONS.get(owner, {})))
-
-
-_gf_sc_cur = _gf_EC.from_mapping({"scenario_savings_enabled": True, "scenario_currency_factor": 1.0})
-_gf_rows = (_gf_scen_price(0.5, 11.0), _gf_scen_price(500.0, 11.0), _gf_scen_price(1e300, 11.0))
-_gf_refused = (None, "entity_unavailable", ["implausible_scenario_price_rows"])
-R.check(
-    "a scenario row over the bound after the currency factor is refused under one latch; a plausible one is priced",
-    _gf_rows == ((5.5, "ok", []), _gf_refused, _gf_refused),
-    repr(_gf_rows),
-)
-
-from heatpump_optimizer import price_model as _gf_pm  # noqa: E402
-
-_gf_row = {"start": _FR_NOW.isoformat(), "value": 0.5}
-_gf_bare = {"unit_of_measurement": "EUR/kWh"}
-R.check(
-    "the series reader skips a block that is no list, an entry that is no row and a row without a start or a price; "
-    "a scenario entity with no usable row is unavailable, whatever its currency",
-    [r["total"] for r in _gf_pm.entity_rows({"today": "0.5", "raw_today": [
-        7, "0.5", {"value": 0.5}, {"start": _gf_row["start"]}, _gf_row]})] == [0.5]
-    and _gf_scen._entity_price_check(_gf_bare, None, "SEK", _gf_sc_cur) == (None, "entity_unavailable")
-    and _gf_scen._entity_price_check({**_gf_bare, "raw_today": [_gf_row]}, None, "SEK", _gf_sc_cur)[1] == "currency_mismatch",
-)
-
 # Direct ledger.py & scenario_savings.py contract: explicit None/NaN refuses; absent key defaults to 0.0.
 _gf_l_none = _gf_Ledger()
 _gf_s_none = _gf_l_none.observe_spot_and_settle_savings(_FR_NOW, 1.0, {"baseline_kw": 2.0, "grid_fee": None}, 1.0, 1.0)
