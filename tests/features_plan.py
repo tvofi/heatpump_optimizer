@@ -10901,19 +10901,20 @@ def _cbs_arm(combi, miss, served, open_slab=False):
     met = []
 
     def through(arm, serve, again):
-        met.append((arm, serve, again, _dsp_om._arm_state(opt)))
+        k = len(met)
+        met.append((arm, serve, None if again is None else again.kept[0], _dsp_om._arm_state(opt)))
         opt._space_avail = "arm"
-        return SimpleNamespace(status="optimal", objective_value=5.0, dhw_breach_cost=served[again], kept=(f"served {again}",) * 3, space=f"plan {again}")
+        return SimpleNamespace(status="optimal", objective_value=5.0, dhw_breach_cost=served[k], kept=(f"served {k}",) * 3, space=f"plan {k}")
     got = _dsp_om._served_arm(opt, through, ("entry",) * 3, SimpleNamespace(
         status="optimal", objective_value=4.0, dhw_breach_cost=miss, kept=("first",) * 3, space="plan"))
     return got.kept[0], _dsp_om._arm_state(opt)[0], met
 
 
 _cbs_e = ("entry",) * 3
-R.check("a serving arm runs from the entry state and the shipped plan on a combi store that misses any hot water, a second that solves again only where a miss is left; the lowest ships and leaves its state",
-        _cbs_arm(True, 1.5, (0.0, 0.0)) == ("served False", "served False", [("both", "plan", False, _cbs_e)])
-        and _cbs_arm(True, 9.5, (0.5, 0.0)) == ("served True", "served True", [("both", "plan", False, _cbs_e), ("both", "plan False", True, _cbs_e)])
-        and _cbs_arm(True, 0.5, (9.0, 9.0)) == ("first", "first", [("both", "plan", x, _cbs_e) for x in (False, True)])
+R.check("a serving arm runs from the entry state and the shipped plan on a combi store that misses any hot water, a second that solves again from the first, shipped or not, only where a miss is left; the lowest ships and leaves its state",
+        _cbs_arm(True, 1.5, (0.0, 0.0)) == ("served 0", "served 0", [("both", "plan", None, _cbs_e)])
+        and _cbs_arm(True, 9.5, (0.5, 0.0)) == ("served 1", "served 1", [("both", "plan", None, _cbs_e), ("both", "plan 0", "served 0", _cbs_e)])
+        and _cbs_arm(True, 0.5, (9.0, 9.0)) == ("first", "first", [("both", "plan", x, _cbs_e) for x in (None, "served 0")])
         and _cbs_arm(True, 0.0, (0.0, 0.0)) == ("first", 0, []) and _cbs_arm(False, 1.5, (0.0, 0.0)) == ("first", 0, []))
 R.check("no serving arm runs where a circuit drinks the store's water around the valve, whatever the plan misses", _cbs_arm(True, 9.5, (0.0, 0.0), open_slab=True) == ("first", 0, []))
 
@@ -10969,12 +10970,12 @@ R.check("the continuation moves every two-floor start over corners 0.1 K wide, l
 
 
 def _cbs_ship():
-    """``_shipped_arm`` where every arm leaves a miss: each arm run, as ``(starts from, solves again)``."""
+    """``_shipped_arm`` where every arm leaves a miss: each arm run, as ``(starts from, goes on from)``."""
     ran, opt = [], SimpleNamespace(model=SimpleNamespace(params=_cbs_house()),
                                    _space_avail=0, _dhw_requirement=0, _combi_dhw_fraction=0)
 
-    def through(arm, serve=None, again=False):
-        ran.append((serve, again))
+    def through(arm, serve=None, again=None):
+        ran.append((serve, again and again.space))
         return SimpleNamespace(status="optimal", objective_value=9.0 - len(ran), dhw_breach_cost=0.5, kept=(0, 0, 0), space=f"plan {len(ran)}")
     with _sa_mk.patch.object(_dsp_om, "_lowest_arm", lambda o, t, b: through("ordinary")):
         _dsp_om._shipped_arm(opt, through, False)
@@ -10982,7 +10983,38 @@ def _cbs_ship():
 
 
 R.check("the serving arm runs after the ordinary arms, from their plan, and then solves again from its own",
-        _cbs_ship() == [(None, False), ("plan 1", False), ("plan 2", True)], repr(_cbs_ship()))
+        _cbs_ship() == [(None, None), ("plan 1", None), ("plan 2", "plan 2")], repr(_cbs_ship()))
+
+
+def _cbs_goes_on():
+    """A combi day whose plan charges a full store, both served solves run on each pass: the space solves handed further starts among the ordinary arms'
+    and among the served ones', and per second served arm its space solves and whether they start at the plans the first stood at."""
+    solve, ordinary, handed, second, seen = _dsp_om.HeatPumpOptimizer._solve_space, [], [], [], []
+
+    def solving(self, dhw, warm, h, *rest):
+        seen.append((dhw, warm, h.extra_starts))
+        return solve(self, dhw, warm, h, *rest)
+
+    def both(opt, through, entry, shipped):
+        ordinary.extend(seen)
+        seen.clear()
+        first = through("both", serve=shipped.space, again=None)
+        handed.extend(seen)
+        seen.clear()
+        through("both", serve=shipped.space, again=first)
+        second.append((len(seen), seen[0][0] is first.stood[1] and seen[0][1] is first.stood[0]))
+        handed.extend(seen)
+        seen.clear()
+        _dsp_om._arm_state(opt, shipped.kept)
+        return shipped
+    with _sa_mk.patch.object(_dsp_om.HeatPumpOptimizer, "_solve_space", solving), _sa_mk.patch.object(_dsp_om, "_served_arm", both):
+        _cbs_solve(21.2, (0.1, 6.0), 55.0)
+    return sum(x[2] is not None for x in ordinary), sum(x[2] is not None for x in handed), second
+
+
+_cbs_on = _cbs_goes_on()
+R.check("a served solve starts from the plan it is to serve alone, where the cap repair hands the ordinary arms more starts; a second goes on from where the first stood, in one solve",
+        _cbs_on[0] > 0 and not _cbs_on[1] and len(_cbs_on[2]) > 1 and not set(_cbs_on[2]) - {(1, True)}, repr(_cbs_on))
 
 
 from heatpump_optimizer import dhw_charges as _cbs_dc  # noqa: E402

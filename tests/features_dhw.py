@@ -1367,7 +1367,7 @@ def _rdy_day(limit=55.0, combi=True, tap_l=200.0, least=1.0):
         return zero, "optimal", float(objective(zero, dhw))
 
     def ship(o, through, branch, late=None):
-        return _rdy_ship(o, lambda arm, serve=None, again=False, **more: (served.append(again) if serve is not None else None, through(arm, serve, again, **more))[1], branch, late)
+        return _rdy_ship(o, lambda arm, serve=None, again=None, **more: (served.append(again) if serve is not None else None, through(arm, serve, again, **more))[1], branch, late)
     _rdy_ship = _lim_om._shipped_arm
     with _lim_mock.patch.object(HeatPumpOptimizer, "_solve_space", no_heat), _lim_mock.patch.object(_lim_om, "_shipped_arm", ship):
         res = opt.optimize(inputs=solve_inputs(

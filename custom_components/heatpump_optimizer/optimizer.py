@@ -2073,7 +2073,7 @@ def _served_arm(opt: HeatPumpOptimizer, through: Callable[..., Any], entry: tupl
     the hot water draws from and its solve does not see the requirement. So where ``shipped`` misses it, an arm
     from the ``entry`` state and ``shipped``'s space plan prices the shortfall there and competes; where a miss is
     left, it solves ``again`` from where it stood, beside the exchanged hot water, whose planner misreads the shared store.
-    None runs where a circuit drinks the store's water around the valve: what holds such a store hot goes into its floor."""
+    None runs where a circuit drinks the store's water around the valve (``combi_store_limited``)."""
     p = opt.model.params
     served = None
     for _ in range(2) if p.dhw_store.limited else ():
