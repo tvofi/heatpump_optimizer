@@ -162,3 +162,14 @@ RESULT dhw_seed_gap[away-setback] f_prod=90.494591 f_challenger=90.494591 gap=+0
   ok   DHW away-setback: the first space multi-start reaches the plan its anchored seeds reach
 RESULT dhw_seed_gap[combi] f_prod=83.824475 f_challenger=83.824475 gap=+0.000000 candidates=6 challenger_candidates=8
   ok   DHW combi: the first space multi-start reaches the plan its anchored seeds reach
+RESULT dhw_seed_gap[priced-stops] f_prod=88.607258 f_challenger=88.607258 gap=+0.000000 candidates=7 challenger_candidates=10
+  ok   DHW priced-stops: the first space multi-start reaches the plan its anchored seeds reach
+RESULT dhw_seed_gap[wood-coil] f_prod=96.665572 f_challenger=96.665572 gap=+0.000000 candidates=7 challenger_candidates=10
+  ok   DHW wood-coil: the first space multi-start reaches the plan its anchored seeds reach
+RESULT dhw_seed_gap[wood-coil-unsensed] f_prod=104.842381 f_challenger=104.842381 gap=+0.000000 candidates=7 challenger_candidates=10
+  ok   DHW wood-coil-unsensed: the first space multi-start reaches the plan its anchored seeds reach
+  ok   the DHW path's thermostat 0.35x seed is a start for one zone and two
+  ok   the DHW path's guess 0.20x seed is a two-zone start only
+  ok   every start of the DHW path's space set lies inside the DHW charge's headroom
+
+3 of 116 OPTIMALITY CHECKS FAILED
