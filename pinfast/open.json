@@ -56,6 +56,7 @@
    "anchor": "custom_components/heatpump_optimizer/pv.py:surplus_at CMP_BOUND c65f389e",
    "new": "return float(surplus[step]) if 0 <= step <= len(surplus) else None",
    "passed": [
+    "tests/boost_drift_replay.py",
     "tests/config_flow_steps.py"
    ],
    "crash": {
@@ -72,7 +73,6 @@
     "tests/assistant.py",
     "tests/backtest.py",
     "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
     "tests/cycle_lane.py",
