@@ -1,1 +1,3 @@
 1798188283 INIT r12-ciproxy-batch-tools-99585f95-entities-again
+1798188292 HB alive
+1798188292 CKPT INIT: claimed ciproxy-batch-tools-99585f95-entities-again; starting checkout and whole tests/entities.py run snapshot 49aaaf0e5097
