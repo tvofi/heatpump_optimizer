@@ -152,7 +152,8 @@
    "new": "if False:",
    "passed": [],
    "crash": {
-    "tests/features_actuation.py": "TypeError: 'NoneType' object is not subscriptable"
+    "tests/features_actuation.py": "TypeError: 'NoneType' object is not subscriptable",
+    "tests/features.py": "TypeError: 'NoneType' object is not subscriptable"
    },
    "timed_out": [],
    "cannot_judge": [
@@ -175,7 +176,6 @@
     "tests/doc_claims.py",
     "tests/edge.py",
     "tests/env_drift.py",
-    "tests/features.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",

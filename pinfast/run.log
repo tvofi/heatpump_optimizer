@@ -107,3 +107,4 @@
 10:56:54 KILLED custom_components/heatpump_optimizer/duty_switch.py:930 BOOLOP by tests/block_duty.py (17s): a start pending in a hot-water leg is a charge under way; with no running signal a hot-water leg keeps the planned draw's charge under way
 10:59:49 KILLED custom_components/heatpump_optimizer/duty_switch.py:924 GUARD_OFF by tests/features_actuation.py (106s): a run the arbiter does not serve draws nothing in the solve's start count; one it serves does
 11:02:31 KILLED custom_components/heatpump_optimizer/duty_switch.py:930 GUARD_OFF by tests/features_actuation.py (107s): the solve's charge flag on an open run nothing reads as charging is True only on a running class in a mode that serves hot water, so the plan never holds the ru
+11:06:04 crash only custom_components/heatpump_optimizer/freq_control.py:277 GUARD_OFF under tests/features.py: TypeError: 'NoneType' object is not subscriptable
