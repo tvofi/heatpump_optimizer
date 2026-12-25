@@ -43,3 +43,4 @@
 1798220353 CKPT selftest step corpus-mirror rc=0 snapshot bfe38be6e063
 1798220362 CKPT selftest step leak-detectors rc=0 snapshot 09bea077a32e
 1798220530 HB waits for done-selftests
+1798220538 CKPT selftest step owner-only-channel rc=0 snapshot 5fa4368e3b08
