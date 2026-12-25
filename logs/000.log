@@ -90,3 +90,14 @@ lane plan: 4 lane(s) for 45 script(s), bound 4
   [09:32:09] done   tests/typing_ruler.py (exit 0)
   [09:32:09] record tests/frontend.py 
   [09:32:09] done   tests/frontend.py (exit 0)
+  [09:41:49] done   tests/entities.py (exit 0)
+  [09:41:49] record tests/edge.py 
+  [09:42:48] done   tests/edge.py (exit 0)
+  [09:42:48] record tests/validate.py 
+  [09:43:31] done   tests/validate.py (exit 0)
+  [09:43:31] record tests/debug_collect.py 
+  [09:43:35] done   tests/debug_collect.py (exit 0)
+  [09:43:35] record tests/open_meteo.py 
+  [09:43:36] done   tests/open_meteo.py (exit 0)
+
+recorded into $TMP/rt/closures; tests/closures.json left untouched (--record-only)
