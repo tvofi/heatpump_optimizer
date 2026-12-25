@@ -2163,11 +2163,16 @@ def _self_priced_rounds(
         _LOGGER.debug("Descended hot water unconverged: W moved %.6f", np.max(np.abs(np.r_[walked[1:]] - np.r_[prior[1:]])))
     last = SimpleNamespace(score=score, plan=(space, dhw, status), requirement=requirement, draws=built.draw_rates,
                            walked=walked, avail=opt._space_avail)
+    return _lowest_pair(opt, h, objective, last, *priced)
 
+
+def _lowest_pair(opt: HeatPumpOptimizer, h: _Horizon, objective: Callable[..., float], last: SimpleNamespace, *others: SimpleNamespace) -> SimpleNamespace:
+    """Of a coil's self-priced plans the one that ranks lowest, ``last`` on a tie, its state set on ``opt``. Each is priced as
+    it is walked, which is what ships: a space plan beside hot water built after it gives way where the pump cannot serve both."""
     def rank(ran: SimpleNamespace) -> float:
-        scored = float(objective(*ran.plan[:2], None, ran.avail)) if ran.score is None else ran.score
-        return _hot_water_total(opt, h, ran.draws, scored, *ran.plan[:2], ran.requirement)
-    if priced and rank(lowest := min(priced, key=rank)) < rank(last) - 1e-9:
+        walked = ran.walked[:2]
+        return _hot_water_total(opt, h, ran.draws, float(objective(*walked, None, ran.avail)), *walked, ran.requirement)
+    if others and rank(lowest := min(others, key=rank)) < rank(last) - 1e-9:
         last = lowest
     opt._space_avail, opt._dhw_requirement = last.avail, last.requirement
     return last
@@ -2186,12 +2191,7 @@ def _self_priced_descent(
     if moved is not kept.plan:
         assert (stops := _priced_stops(opt)) is not None
         ban = duty_legs.switch_ban(kept.walked[0], stops, _duty_floor(opt), _leg_rule(opt))
-        cand = _self_priced_rounds(opt, h, planner, space_of, p_max, moved, ban, objective)
-        kept_score = float(objective(*kept.plan[:2], None, kept.avail)) if kept.score is None else kept.score
-        cand_score = float(objective(*cand.plan[:2], None, cand.avail)) if cand.score is None else cand.score
-        if _hot_water_better(opt, h, cand.draws, (kept_score, *kept.plan[:2], kept.requirement),
-                             (cand_score, *cand.plan[:2], cand.requirement)):
-            return (*cand.walked, cand.plan[2])
+        kept = _lowest_pair(opt, h, objective, kept, _self_priced_rounds(opt, h, planner, space_of, p_max, moved, ban, objective))
     opt._space_avail, opt._dhw_requirement = kept.avail, kept.requirement
     return (*kept.walked, kept.plan[2])
 
