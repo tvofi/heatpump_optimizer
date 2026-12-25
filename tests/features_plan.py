@@ -7159,6 +7159,22 @@ R.check(
     f"{_bp_dp.hot_water_breach_cost(_bp_req, np.array([99.0, 50.0, 49.96, 49.0, 47.5, 0.0]), _bp_p)}",
 )
 
+# Two builds may place one disinfection at two times. A plan pays for the cycle it misses and not for the way up to it, so
+# plans are ranked on the same need wherever their builds put the cycle. The null is the same requirement without its mark.
+_bp_due = np.array([45.0, 45.0, 55.0, 60.0]).view(_bp_dp.Requirement)
+_bp_due.owed = np.array([45.0, 45.0, 45.0, 60.0])
+_bp_late, _bp_never = np.array([45.0, 45.0, 45.0, 45.0, 60.0]), np.array([45.0, 45.0, 45.0, 45.0, 50.0])
+_bp_owes = [_bp_dp.hot_water_breach_cost(need, tank, _bp_p) for need, tank in (
+    (_bp_due, _bp_late), (_bp_due, _bp_never), (np.asarray(_bp_due), _bp_late))]
+R.check("a plan pays for the disinfection cycle it misses, not for the way up to it", _bp_owes == [0.0, 14000.0, 14000.0], repr(_bp_owes))
+_bp_cy = _DspOpt(_DspTM(_DspTP(dhw_enabled=True, max_electrical_power=6.0)), _DspCfg())
+_bp_cy.optimize(inputs=solve_inputs(
+    initial_state=_UnState(room_temperature=21.0, dhw_temperature=45.0, dhw_hours_since_legionella=330.0), prices=1.0 + 0.5 * np.sin(np.arange(96) / 8),
+    outdoor_temps=np.zeros(96), wind_speeds=np.zeros(96), precipitation=np.zeros(96), solar_radiation=np.zeros(96), start_time=datetime(2026, 1, 15)))
+_bp_way = np.flatnonzero(np.asarray(_bp_cy._dhw_requirement) > _bp_cy._dhw_requirement.owed + 1e-9)
+R.check("a build marks the way up to its cycle: the steps just before it, and no other",
+        _bp_way.size > 0 and _bp_way[-1] == int(np.argmax(_bp_cy._dhw_requirement.owed)) - 1 and bool(np.all(np.diff(_bp_way) == 1)), repr(_bp_way))
+
 # The cost LP prices its own slack through the same function. With free slack (the price patched to 0) it
 # buys no hot water for a tank 15 K under a requirement it can reach. At the LP's price it heats the tank.
 from plants import _dhw_ctx as _bp_ctx  # noqa: E402

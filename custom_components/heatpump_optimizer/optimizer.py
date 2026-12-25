@@ -66,7 +66,7 @@ from .const import (
 from .batchmath import row_sums
 from .zone_groups import sum_groups
 from .dhw_charges import ChargeRuns, PlanLimits, padded as _padded, run_levels
-from .dhw_planner import DhwPlanner, hot_water_breach_cost, hot_water_gaps, shortfall_price
+from .dhw_planner import DhwPlanner, hot_water_breach_cost, hot_water_gaps, owed_gaps, shortfall_price
 from .drift import utc_step_starts
 from .ledger import savings_pct
 from .plan_slots import restate_dhw_cost
@@ -389,7 +389,7 @@ def _store_short(requirement: np.ndarray | None, temps: np.ndarray, prices: np.n
     row's of a batch; ``None`` where nothing is priced. No dead band of ``SHORTFALL_K``: a descent stops on its step."""
     if requirement is None:
         return None
-    short = [float(np.sum(np.maximum(0.0, hot_water_gaps(requirement, row)))) for row in np.atleast_2d(temps)]
+    short = [float(np.sum(np.maximum(0.0, owed_gaps(requirement, row)))) for row in np.atleast_2d(temps)]
     return shortfall_price(prices) * (short[0] if temps.ndim == 1 else np.array(short))
 
 
@@ -2072,13 +2072,15 @@ def _served_arm(opt: HeatPumpOptimizer, through: Callable[..., Any], entry: tupl
     """``shipped``, or a lower arm that prices what it misses. On a combi store the space side fills the store
     the hot water draws from and its solve does not see the requirement. So where ``shipped`` misses it, an arm
     from the ``entry`` state and ``shipped``'s space plan prices the shortfall there and competes; where a miss is
-    left, one that solves ``again`` beside the exchanged hot water, whose planner misreads the shared store.
+    left, it solves ``again`` from where it stood, beside the exchanged hot water, whose planner misreads the shared store.
     None runs where a circuit drinks the store's water around the valve: what holds such a store hot goes into its floor."""
     p = opt.model.params
-    for again in (False, True) if p.dhw_store.limited else ():
+    served = None
+    for _ in range(2) if p.dhw_store.limited else ():
         if shipped.dhw_breach_cost > 0.0:
             _arm_state(opt, entry)
-            shipped = _better_objective(shipped, through(_BOTH, serve=shipped.space, again=again))
+            served = through(_BOTH, serve=shipped.space, again=served)
+            shipped = _better_objective(shipped, served)
             _arm_state(opt, shipped.kept)
     return shipped
 
@@ -6024,7 +6026,7 @@ class HeatPumpOptimizer:
             return self._solve_space(
                 dhw_plan,
                 warm_start,
-                h,
+                replace(h, extra_starts=None) if serve else h,  # a served solve starts from the plan it is to serve
                 p_max,
                 init_base, anchor_power,
                 *_at_exo(exo, serve, self._dhw_requirement, objective, objective_batch),
@@ -6038,26 +6040,32 @@ class HeatPumpOptimizer:
         _time_mod.sleep(0.002)
 
         def arm_through(
-            arm: str, serve: np.ndarray | None = None, again: bool = False, given: tuple[np.ndarray, np.ndarray] | None = None,
+            arm: str, serve: np.ndarray | None = None, again: SimpleNamespace | None = None, given: tuple[np.ndarray, np.ndarray] | None = None,
         ) -> SimpleNamespace | None:
             """One descent arm through every stage call, the hot-water re-plans and the published walk; ``given`` plans go
-            straight to the walk."""
+            straight to the walk, and an arm that solves ``again`` goes on from where that one stood before its walk."""
             if given is not None:
                 return publish((*_walk_inputs(self, *given, p_max), "optimal"))
             space_of = partial(solve_space, arm=arm, serve=serve is not None)
-            space, status, best_score = space_of(optimal_dhw, serve)
-            dhw = optimal_dhw
-            if _coopt_due(arm, entry_wood):
-                space, dhw, status = self._co_optimize(
-                    h, space_power=space, dhw_power=optimal_dhw, status=status, best_score=best_score,
-                    solve_space=space_of, p_max=p_max, planner=planner, draw_rates=dhw_draw_rates,
-                )
-            if again:
+            if again is not None:
+                space, dhw, state = again.stood
+                _arm_state(self, state)
                 space, status, _ = space_of(dhw, space)
+            else:
+                space, status, best_score = space_of(optimal_dhw, serve)
+                dhw = optimal_dhw
+                if _coopt_due(arm, entry_wood):
+                    space, dhw, status = self._co_optimize(
+                        h, space_power=space, dhw_power=optimal_dhw, status=status, best_score=best_score,
+                        solve_space=space_of, p_max=p_max, planner=planner, draw_rates=dhw_draw_rates,
+                    )
+            stood = space, dhw, _arm_state(self)
             if (published := _published_walk(
                     self, h, planner, space_of, objective, p_max, (space, dhw, status), arm, entry_wood)) is None:
                 return None
-            return publish(published)
+            walked = publish(published)
+            walked.stood = stood
+            return walked
 
         def publish(published: tuple[np.ndarray, np.ndarray, np.ndarray, str]) -> SimpleNamespace:
             """The published walk of an arm's plans, and its price."""
