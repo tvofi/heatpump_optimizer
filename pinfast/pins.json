@@ -4,6 +4,11 @@
     "old": "    if not opt_config.zones:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=15."
   },
+  "custom_components/heatpump_optimizer/comfort_band.py:range_errors RETURN_DEL aef98882": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "    return {fields[0][0]: code} if floor > ceiling or (strict and floor == ceiling) else {}",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=3."
+  },
   "custom_components/heatpump_optimizer/dhw_charges.py:repair_caps RETURN_DEL 9a247f7f": {
     "killed_by": "tests/guard_pins.py",
     "old": "    return best",
@@ -98,6 +103,11 @@
     "killed_by": "tests/block_duty.py",
     "old": "    return min(1.0, eps) if eps >= COMBI_DHW_EFFECTIVENESS_FLOOR else COMBI_DHW_EFFECTIVENESS_FLOOR",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/block_duty.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:thermostat_demand_kw CLAMP_DROP b692b75b": {
+    "killed_by": "tests/validate.py",
+    "old": "        total = total + max(0.0, need)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`total = total + (0.0)`) took tests/validate.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/zone_solver.py:zone_state RETURN_DEL ba6e8525": {
     "killed_by": "tests/debug_collect.py",

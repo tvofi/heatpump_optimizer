@@ -27,7 +27,7 @@
   "rc": 0,
   "failed": 0,
   "seconds": 36.6,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/debug_collect.py": {
   "rc": 0,
@@ -129,7 +129,7 @@
   "rc": 0,
   "failed": 0,
   "seconds": 23.7,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/wood_advisor.py": {
   "rc": 0,
