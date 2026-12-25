@@ -24,6 +24,16 @@
     "old": "        return own.run(starts[index]), law or own.batch is not batch",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:_store_short RETURN_DEL 72145021": {
+    "killed_by": "tests/features_model.py",
+    "old": "    return shortfall_price(prices) * (short[0] if temps.ndim == 1 else np.array(short))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_thermostat_demand GUARD_OFF a9c77436": {
+    "killed_by": "tests/features_model.py",
+    "old": "    if p.several_zones:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:_walked_breach RETURN_DEL aac539e0": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return hot_water_breach_cost(requirement, tank, h.prices) * opt.config.price_weight",

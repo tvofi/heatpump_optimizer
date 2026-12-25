@@ -65,3 +65,7 @@
 04:12:34 KILLED custom_components/heatpump_optimizer/optimizer.py:3587 RETURN_DEL by tests/typing_ruler.py (28s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 04:12:34 KILLED custom_components/heatpump_optimizer/optimizer.py:3697 RETURN_DEL by tests/typing_ruler.py (29s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 04:12:36 KILLED custom_components/heatpump_optimizer/published_plan.py:101 RETURN_DEL by tests/typing_ruler.py (29s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+04:17:33 harmless comment under tests/features_model.py: LIVES 225s
+04:17:33 KILLED custom_components/heatpump_optimizer/optimizer.py:414 RETURN_DEL by tests/features_model.py (72s): the combi flux a published plan is scored on is derated at space + hot water, one and two zones; at derate 0 the level is not read
+04:17:33 crash only custom_components/heatpump_optimizer/optimizer.py:994 GUARD_OFF under tests/features_model.py: KeyError: 'lower_floor_temperature'
+04:17:33 KILLED custom_components/heatpump_optimizer/optimizer.py:1336 GUARD_OFF by tests/features_model.py (5s): the reference thermostat buys a buffer's loss above its room only: half a kelvin up costs 0.5 UA, below it nothing
