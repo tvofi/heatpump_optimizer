@@ -4,6 +4,8 @@ stacked on 8ddde99af53744278ed3fa97a22652e512f0be38 (`handoff/r12-fix-nzone-conf
 
 ## The refresh
 
+**Not a finished handoff: main moved to 638ef80f during this work and the whole stack conflicts with it, so `body_push.sh` refuses this body (PREDICTOR) and keeps it on `handoff-wip/`. The code head is published. The stack's merge of main comes first.**
+
 - Merge commit: 3fa3a388d73215e57d6bd0f3cd311e28dd96b8ee, of 8f922529e1557cceec99caef8fa1745f39ccca1a (this group, reviewed) and 8ddde99af53744278ed3fa97a22652e512f0be38. It is the only commit after the reviewed head.
 - Conflict 1, `docs/architecture.md`, the module map: the incoming side still lists `zone_learning.py` twice, and this branch had dropped the older of the two lines at 47939a4a1d. It stays dropped; the line that describes the module today is on both sides and untouched.
 - Conflict 2, `tests/structure_budgets.json`: the ledger driver merged it by adding both deltas, to 15447 and 19916, which the merged tree does not read. Both sides already hold the editor's first head, f756df06, so its share is counted twice. Recorded instead is what `tests/structure.py` reads on the merged tree: `class_excess_loc` 15449 and `module_excess_loc` 19922. The two parents read 15448 and 19921 (this group), 15453 and 19922 (the editor). So this group still lowers the first by 4 beside its base and leaves the second level. Main records 15622 and 20242: no budget is raised.
@@ -93,7 +95,7 @@ Payments tried: none for that row, which this group does not touch. This group's
 
 The line below is the whole stack against main, as the gate measures it. This group alone, measured at 478076cd against its base b8c48db9, reads +0.0000 NULL (`## Figures`).
 
-Architecture score: dS +5.7470 WORSENS
+Architecture score: dS +2.3443 WORSENS
 
 ## Red checks
 
