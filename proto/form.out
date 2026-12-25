@@ -1,0 +1,26 @@
+[1] AS IS: valve house shown=False saved='sensor.outlet' reopened=None
+[1] AS IS: shown schema accepts that submit=no (extra keys not allowed @ data['valve_outlet_temp_entity'])
+[2] AS IS: house supply without flow meter: key in options=False value=None
+[3] AS IS: no valve no wood shown=False saved=[('mixing_valve_mode', 'none')]
+[4] AS IS: wood no valve shown=True saved=[('mixing_valve_mode', 'none'), ('wood_furnace_enabled', True), ('wood_packing', 'packed'), ('wood_type', 'mixed')]
+[7] AS IS: wood no valve section=wood
+[4] AS IS: wood with valve shown=True saved=[('mixing_valve_mode', 'manual'), ('wood_furnace_enabled', True), ('wood_packing', 'packed'), ('wood_type', 'mixed')]
+[7] AS IS: wood with valve section=wood
+[5] AS IS: mode first chosen: shown on that display=False on next opening=False stored='absent'
+[6] AS IS: submit without the field: stored='sensor.outlet'
+[7] one moved row: wood house section=valve-> rejected, using TWO ROWS
+[1] PROPOSED (two rows): valve house shown=True saved='sensor.outlet' reopened=('valve', 'sensor.outlet')
+[1] PROPOSED (two rows): shown schema accepts that submit=True
+[2] PROPOSED (two rows): house supply without flow meter: key in options=False value=None
+[3] PROPOSED (two rows): no valve no wood shown=False saved=[('mixing_valve_mode', 'none')]
+[4] PROPOSED (two rows): wood no valve shown=True saved=[('mixing_valve_mode', 'none'), ('wood_furnace_enabled', True), ('wood_packing', 'packed'), ('wood_type', 'mixed')]
+[7] PROPOSED (two rows): wood no valve section=wood
+[4] PROPOSED (two rows): wood with valve shown=True saved=[('mixing_valve_mode', 'manual'), ('wood_furnace_enabled', True), ('wood_packing', 'packed'), ('wood_type', 'mixed')]
+[7] PROPOSED (two rows): wood with valve section=wood
+[5] PROPOSED (two rows): mode first chosen: shown on that display=False on next opening=True stored='absent'
+[6] PROPOSED (two rows): submit without the field: stored=None
+[3/4] saved options equal before/after: {'no valve no wood': True, 'wood no valve': True, 'wood with valve': True}
+[8] wood_fuel_sek_per_kwh without=None with=None
+[8] detector wood_top=None, outlet set vs unset equal=True; control wood_top=60 equal=False
+[8] FLOW_INLET_KEYS=['heat_pump_return_temp_entity', 'buffer_tank_temp_entity', 'floor_return_temp_entity', 'valve_outlet_temp_entity']
+[8] 32 combinations: outlet rung used only when HP return, buffer tank, floor return all unread (never for a return target): True []
