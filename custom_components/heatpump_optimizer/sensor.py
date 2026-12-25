@@ -1271,9 +1271,7 @@ class DHWTemperatureSensor(
                     "dhw_required_temperature_now", data.get("dhw_min_temperature")
                 ),
                 "dhw_idle_min_temperature": data.get("dhw_idle_min_temperature"),
-                "dhw_legionella_due_in_hours": data.get(
-                    "dhw_legionella_due_in_hours"
-                ),
+                "dhw_legionella_due_in_hours": data.get("dhw_legionella_due_in_hours"),
                 "dhw_legionella_last_confirmed": data.get("dhw_legionella_last_confirmed"),
                 "dhw_cooling_rate": data.get("dhw_cooling_rate"),
                 "dhw_cooling_rate_learned": data.get("dhw_cooling_rate_learned"),

@@ -329,7 +329,7 @@ from .grid_fee import (
 )
 from .dhw_draws import labels_for
 from .dhw_learning import DhwProfileLearner
-from .legionella import LegionellaGuard, watch_tank as legionella_watch
+from .legionella import LegionellaGuard, cycle_interrupt, watch_tank as legionella_watch
 from .disinfection import DisinfectionSwitch
 from .curve_learning import CurveLearner, worst_zone_margin_k
 from .currency import adopted_currency, feed_currency, figure_currency, resolve_currency
@@ -3606,11 +3606,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             ctx._config,
             action=lambda: {} if self._mode == MODE_OFF else planned(),  # off writes nothing
             disinfect=_disinfection_switch(hass, entry, ctx._config),
-            dhw_blocked=lambda: self._pump_signals.makes_no_dhw,
-            interrupted=lambda since: pump_arbiter.cycle_interrupt(self, since, self._current_action, self._pump_signals),
-            read_tank=lambda: _live_reader(self).read(CONF_DHW_TEMP_ENTITY).ok_value,
+            dhw_blocked=lambda: self._pump_signals.makes_no_dhw, publish=functools.partial(_publish_params, self),
+            interrupted=lambda since: cycle_interrupt(self, since, self._current_action, self._pump_signals), read_tank=lambda: entry_reader(hass, _ctx_of(self)._config, now=dt_util.utcnow).read(CONF_DHW_TEMP_ENTITY).ok_value,
         )
-        legionella_watch(hass, entry, self._legionella, lambda: pump_arbiter.state_for(self).tail_lock, self.async_request_refresh)
+        legionella_watch(hass, entry, self._legionella, lambda: pump_arbiter.state_for(self).tail_lock, self)
 
     def _init_thermal_learning(self, hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> None:
         """House, buffer and COP-health learned state (#193 S5, S8)."""
@@ -3950,9 +3949,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             defrosting=self._pump_signals.defrosting,
             opt_config=ctx._opt_config,
             draw=self._accuracy.draw,
-            disinfecting=self._legionella.disinfect.memo is True or self._legionella.cycle_duty is not None,
-            cycle_duty=self._legionella.cycle_duty,
-            cycle_refused=self._legionella.refused,
+            **self._legionella.arbiter_view(),
             outdoor_c=frost_hold.outdoor_reading(self._input_health, lambda: forecast_outdoor_now(self._weather_forecast, dt_util.now()), ctx._config),
             house_measured=self._reading_ok(CONF_INDOOR_TEMP_ENTITY)
             or rooms.measured_c(rooms.readings_of(self), ctx._thermal_params.two_zone_enabled) is not None,
@@ -4133,12 +4130,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if (
             params.dhw_elastic_legionella_enabled
             and params.legionella_cycle_active
-            and self._legionella.anchor is not None
+            and (deadline := self._legionella.deadline()) is not None
             and self._prices
         ):
-            deadline = self._legionella.anchor + timedelta(
-                days=float(params.dhw_legionella_interval_days)
-            )
             day_types: list[int] = []
             day = (now + timedelta(days=1)).date()
             while day <= deadline.date():
@@ -6086,7 +6080,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._learner_freezes.note_freeze("dhw", frozen)
         hours = await self._legionella.async_observe(tank, reader)
         _ctx_of(self).publish(self, dhw_hours_since_legionella=hours, dhw_cycle_running=self._legionella.holding and not self._legionella.stalled)
-        _publish_params(self, dhw_top_climb_c_per_h=self._legionella.top_climb.rate, dhw_cycle_headroom_c=self._legionella.headroom_c)
 
         if buffer_reading.ok and (buffer_value := buffer_reading.value) is not None:
             await self._async_learn_buffer_cooling(buffer_value)

@@ -6655,7 +6655,8 @@ def _lgm_boost(peak, *, credit_at_start):
     with _lgm_at(0.0):
         asyncio.run(guard.async_track_cycle(peak))
     action.clear()
-    with _lgm_at(30.0):
+    # With a probe the boost holds until the bound closes it.
+    with _lgm_at(legionella_mod.DHW_LEGIONELLA_BOOST_MAX_HOURS * 60.0 + 1.0):
         asyncio.run(guard.async_track_cycle(peak))
     return guard.attempt, "dhw_legionella_unreachable" in _standing(hass)
 
