@@ -58,3 +58,5 @@
 {"site": "custom_components/heatpump_optimizer/optimizer.py:1353 CONST", "driver": "tests/config_flow_steps.py", "seconds": 56.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/optimizer.py:994 GUARD_OFF", "driver": "tests/features_actuation.py", "seconds": 16.5, "verdict": "crash", "detail": "KeyError: 'lower_floor_temperature'", "rc": 1, "failed": 1, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/optimizer.py:994 GUARD_OFF", "driver": "tests/debug_collect.py", "seconds": 2.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:1966 CLAMP_DROP", "driver": "tests/features_surface.py", "seconds": 148.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:994 GUARD_OFF", "driver": "tests/validate.py", "seconds": 7.0, "verdict": "crash", "detail": "KeyError: 'lower_floor_temperature'", "rc": 1, "failed": 1, "ended_early": false}

@@ -64,7 +64,8 @@
    ],
    "crash": {
     "tests/features_model.py": "KeyError: 'lower_floor_temperature'",
-    "tests/features_actuation.py": "KeyError: 'lower_floor_temperature'"
+    "tests/features_actuation.py": "KeyError: 'lower_floor_temperature'",
+    "tests/validate.py": "KeyError: 'lower_floor_temperature'"
    },
    "timed_out": [],
    "cannot_judge": [
@@ -97,7 +98,6 @@
     "tests/stress.py",
     "tests/structure.py",
     "tests/typing_ruler.py",
-    "tests/validate.py",
     "tests/wood_advisor.py"
    ]
   },
@@ -156,7 +156,8 @@
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_combi_flux_exchange CLAMP_DROP 46b8d0c8",
    "new": "best = (walked(dhw_power))",
    "passed": [
-    "tests/features_model.py"
+    "tests/features_model.py",
+    "tests/features_surface.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -186,7 +187,6 @@
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",

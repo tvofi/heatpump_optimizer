@@ -71,3 +71,5 @@
 04:17:33 KILLED custom_components/heatpump_optimizer/optimizer.py:1336 GUARD_OFF by tests/features_model.py (5s): the reference thermostat buys a buffer's loss above its room only: half a kelvin up costs 0.5 UA, below it nothing
 04:22:48 harmless comment under tests/features_actuation.py: LIVES 121s
 04:22:49 crash only custom_components/heatpump_optimizer/optimizer.py:994 GUARD_OFF under tests/features_actuation.py: KeyError: 'lower_floor_temperature'
+04:23:35 harmless comment under tests/validate.py: LIVES 37s
+04:23:35 crash only custom_components/heatpump_optimizer/optimizer.py:994 GUARD_OFF under tests/validate.py: KeyError: 'lower_floor_temperature'
