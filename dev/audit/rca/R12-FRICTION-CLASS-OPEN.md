@@ -28,13 +28,12 @@ axes, and `lang_subsets.py` covers language sets.
 
 ## 3. Process state
 
-(c): `fixer.md` step 8 already asks for the input domain of a changed predicate, and
-each body carried a domain. The step does not say who supplies the members the
-author did not think of, so the reviewer did.
+(c): `fixer.md` step 8 already asks for the input domain of a changed predicate. It
+does not say who supplies the members the author did not think of, so the reviewer
+did. Whether each body carried its domain was not read for this record.
 
 ## 4. Countermeasure
 
 None is built here. Three blocks of three shapes give no common syntax to scan for,
-and the rate fell to a sixth. Refused: a check that a body names a domain, since all
-three named one. The next record decides on the key-omission shape (#4872) if it
+and the rate fell to a sixth. The next record decides on the key-omission shape (#4872) if it
 recurs, because the fields a function reads can be listed mechanically.

@@ -2184,7 +2184,8 @@ function fetchPullsBySha(commits, get = ghGet, slug = repoSlug()) {
 // push, and each walked it from scratch through `ghGet`: 3W + 6P reads of the
 // repository's GITHUB_TOKEN bucket where W + 3P carry the same data. With
 // `--window-cache <file>` the first mode to read a part of the window writes it
-// and the later modes read it back, so the job's cost is one walk.
+// and the later modes read it back, so the job's cost is one walk, and one more on
+// the weekly schedule and a dispatch, whose histogram reads a window of its own.
 //
 // Keyed on the two resolved SHAs, so a file left from another window or another
 // head is ignored rather than trusted. ONLY A COMPLETE READ SERVES: a failed
