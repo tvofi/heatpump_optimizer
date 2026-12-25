@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_committed_ends CMP_BOUND 1a200b43",
-  "killed_by": "tests/plan_view.py",
-  "old": "    return np.asarray(res.ends if opt.config.start_price > 0 else res.x, dtype=float)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return np.asarray(res.ends if opt.config.start_price >= 0 else res.x, dtype=float)`) took tests/plan_view.py from rc=0 failed=0 to rc=1 failed=2."
-}
