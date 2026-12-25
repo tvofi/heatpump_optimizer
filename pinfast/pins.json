@@ -74,6 +74,11 @@
     "old": "                int(np.count_nonzero(refused > 1e-9 if full is None else full)),",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`int(np.count_nonzero(refused >= 1e-9 if full is None else full)),`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:_combi_flux_exchange.walked RETURN_DEL a580aa1a": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return _walked_breach(opt, h, draw_rates, space_power, schedule, opt._dhw_requirement), schedule, _arm_state(opt)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:_judged CMP_BOUND 5fbea848": {
     "killed_by": "tests/guard_pins.py",
     "old": "    if np.ndim(floors) > 1:",
@@ -103,6 +108,21 @@
     "killed_by": "tests/guard_pins.py",
     "old": "        have = plain_types(list(values[offset:offset + n])) if values is not None and len(values) else []",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`have = plain_types(list(values[offset:offset + n])) if values is not None or len(values) else []`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/quiet_windows.py:_gchv_at RETURN_DEL f3057f04": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return datetime.combine(day + timedelta(days=round(hour * 60.0) // (24 * 60)), time(*wall_clock(hour)), tzinfo=tz)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/sysid.py:_held_groups RETURN_DEL b2d173ce": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return with_zone_temperatures(p, state, air, slab), float(heat.sum() + stood)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.pump_heat_stop_c RETURN_DEL 383f1c75": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return min(stop, self.pump_max_outlet_c or stop)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/zone_solver.py:steady_loss_kw RETURN_DEL 263b53b7": {
     "killed_by": "tests/debug_collect.py",
