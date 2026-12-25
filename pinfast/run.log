@@ -124,3 +124,4 @@
 08:12:45 KILLED custom_components/heatpump_optimizer/published_plan.py:135 GUARD_OFF by tests/features_model.py (28s): hybrid sensor and plan chart price a step's pump heat at one COP, so they name the same cheaper source on a step where the derate flips it (step 0) and on an of
 08:13:10 KILLED custom_components/heatpump_optimizer/room_history.py:353 GUARD_OFF by tests/features_model.py (147s): the groups' report asks each group's rooms what the room report asks one room: separable, its twin named, always calling, no action, no history, no rooms; the r
 08:14:20 KILLED custom_components/heatpump_optimizer/sysid.py:1971 BOOLOP by tests/features_model.py (150s): the fit is refused by name on several groups; a probe is not, and one group is fitted as one zone
+08:14:44 KILLED custom_components/heatpump_optimizer/sysid.py:1971 GUARD_OFF by tests/features_model.py (144s): the fit is refused by name on several groups; a probe is not, and one group is fitted as one zone

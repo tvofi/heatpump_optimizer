@@ -3,11 +3,11 @@
 head=7147637d451e7b494bb42de235573afe28a3e01a
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
 shard=1/1
-state=partial
-written=61
+state=complete
+written=62
 survivors=0
 
-62 site(s): 61 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 25 min on 4 workers.
+62 site(s): 62 killed, 0 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 26 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/arbiter_record.py:176 RETURN_DEL -- killed by tests/features_actuation.py: the arbiter's own last space write is its record, else the one a loop move dropped, and letting go keeps only it
 pinned   custom_components/heatpump_optimizer/arbiter_record.py:266 GUARD_OFF -- killed by tests/features_actuation.py: D16-s3-05 controls: a reload keeps the hold, an install with no window is never written, and the rest hand back
@@ -68,9 +68,7 @@ pinned   custom_components/heatpump_optimizer/running_signal.py:105 RETURN_DEL -
 pinned   custom_components/heatpump_optimizer/sysid.py:410 CLAMP_DROP -- killed by tests/features_actuation.py: the sweep's comfort bound, both sides: on the leaky house at -5 degC five levels at the band top fit 0.8 K but five with no heat do not, so 
 pinned   custom_components/heatpump_optimizer/sysid.py:1968 BOOLOP -- killed by tests/guard_pins.py: R11-D3-PINS-sysid b4f7503c one-state UA half-width main path (D3-wave-b4f7503c6959449d); R11-D3-PINS-sysid f6016f6a one-state UA half-width 
 pinned   custom_components/heatpump_optimizer/sysid.py:1971 BOOLOP -- killed by tests/features_model.py: the fit is refused by name on several groups; a probe is not, and one group is fitted as one zone
+pinned   custom_components/heatpump_optimizer/sysid.py:1971 GUARD_OFF -- killed by tests/features_model.py: the fit is refused by name on several groups; a probe is not, and one group is fitted as one zone
 pinned   custom_components/heatpump_optimizer/thermal_model.py:645 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/thermal_model.py:653 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
-OPEN custom_components/heatpump_optimizer/sysid.py:1971 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
-
-still running: custom_components/heatpump_optimizer/sysid.py:1971 GUARD_OFF tests/features_model.py for 2 min; custom_components/heatpump_optimizer/sysid.py:1971 GUARD_OFF tests/features_actuation.py for 1 min; custom_components/heatpump_optimizer/sysid.py:1971 GUARD_OFF tests/finite_boundary.py for 0 min; custom_components/heatpump_optimizer/sysid.py:1971 GUARD_OFF tests/features.py for 0 min
-VERDICT: INCOMPLETE
+VERDICT: PASS
