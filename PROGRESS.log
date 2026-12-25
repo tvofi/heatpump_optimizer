@@ -117,3 +117,4 @@
 1798223925 CKPT selftest step plan-table rc=0 snapshot de5ada6ea180
 1798223932 CKPT selftest step gantt-drift rc=0 snapshot cb95ae522d2c
 1798223942 CKPT selftest step plan-page rc=0 snapshot 100cbdfb43ac
+1798223949 CKPT selftest step dispatch-cap rc=0 snapshot a7a5a41ee2cf
