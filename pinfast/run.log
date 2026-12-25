@@ -31,3 +31,6 @@
 01:56:27 PASS no working copy is left behind 
 01:56:27 SELF-TEST PASS
 01:56:32 borrowed from ciproxy/pinfast-bases-5ea352d5: 28 drivers timed or traced, 11 unchanged runs, 28 harmless runs
+01:56:58 19 site(s), 35 drivers, 22 of them traced first; 4 workers; harmless edit at custom_components/heatpump_optimizer/accuracy.py:66
+01:57:22 unchanged tests/guard_pins.py: rc=0 failed=0 11s
+01:57:22 KILLED custom_components/heatpump_optimizer/coordinator.py:9041 GUARD_OFF by tests/guard_pins.py (13s): R11-D3-PINS-fabric 0c99189b duty window of 3 intervals observed; R11-D3-PINS-fabric df697cc0 duty window of a quarter interval observed

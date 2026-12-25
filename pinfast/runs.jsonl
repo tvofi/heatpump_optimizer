@@ -1,0 +1,7 @@
+{"site": "custom_components/heatpump_optimizer/dhw_planner.py:1023 GUARD_OFF", "driver": "tests/guard_pins.py", "seconds": 13.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/sysid.py:137 GUARD_OFF", "driver": "tests/guard_pins.py", "seconds": 13.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/coordinator.py:5330 GUARD_OFF", "driver": "tests/guard_pins.py", "seconds": 13.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/coordinator.py:9041 GUARD_OFF", "driver": "tests/guard_pins.py", "seconds": 13.4, "verdict": "killed", "detail": "R11-D3-PINS-fabric 0c99189b duty window of 3 intervals observed; R11-D3-PINS-fabric df697cc0 duty window of a quarter interval observed", "rc": 1, "failed": 2, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/sysid.py:1664 BOOLOP", "driver": "tests/guard_pins.py", "seconds": 11.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/sysid.py:2716 CMP_BOUND", "driver": "tests/guard_pins.py", "seconds": 11.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_charges.py:134 CLAMP_DROP", "driver": "tests/manual_plan.py", "seconds": 16.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
