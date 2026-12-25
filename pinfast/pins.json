@@ -1,1 +1,7 @@
-{}
+{
+  "custom_components/heatpump_optimizer/lockstep.py:run_together BOOLOP 738e7791": {
+    "killed_by": "tests/debug_collect.py",
+    "old": "        if isinstance(lane.outcome, BaseException) and not isinstance(lane.outcome, Exception):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if isinstance(lane.outcome, BaseException) or not isinstance(lane.outcome, Exception):`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=5."
+  }
+}

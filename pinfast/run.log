@@ -38,3 +38,22 @@
 02:40:28 unchanged tests/finite_boundary.py: rc=0 failed=0 190s traced
 02:40:44 unchanged tests/block_duty.py: rc=0 failed=0 16s traced
 02:40:51 unchanged tests/validate.py: rc=0 failed=0 30s traced
+02:41:08 unchanged tests/guard_pins.py: rc=0 failed=0 17s traced
+02:41:27 unchanged tests/manual_plan.py: rc=0 failed=0 19s traced
+02:41:35 unchanged tests/features_inputs.py: rc=1 failed=1 69s -- combi recount (solve): the published fraction is heat_energy's rule over the space flux the last hot-water build was handed, the settled one, bitwise -- and that day's first round and its sign-flipped flux each give another fraction, so the pin tells them apart  [builds=115 published=0.5095538647619
+02:41:40 unchanged tests/assistant.py: rc=0 failed=0 6s traced
+02:41:45 unchanged tests/deployment_shape.py: rc=0 failed=0 5s traced
+02:41:47 unchanged tests/debug_collect.py: rc=0 failed=0 3s traced
+02:41:50 unchanged tests/plan_view.py: rc=0 failed=0 3s traced
+02:41:52 unchanged tests/features_cycle.py: rc=0 failed=0 1s traced
+02:41:52 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
+02:41:53 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
+02:41:54 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
+02:42:09 unchanged tests/features_actuation.py: rc=0 failed=0 85s traced
+02:42:25 unchanged tests/typing_ruler.py: rc=0 failed=0 31s traced
+02:42:53 unchanged tests/features_dhw.py: rc=0 failed=0 86s traced
+02:44:10 unchanged tests/features_model.py: rc=1 failed=1 208s -- D2-s2-04 null: with no outlet entered the tank passes 55 C, bit for bit the walk of one it never reaches
+02:44:13 harmless comment under tests/features_cycle.py: LIVES 1s
+02:44:13 crash only custom_components/heatpump_optimizer/zone_solver.py:191 GUARD_OFF under tests/features_cycle.py: TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'
+02:44:16 harmless comment under tests/debug_collect.py: LIVES 2s
+02:44:16 KILLED custom_components/heatpump_optimizer/lockstep.py:162 BOOLOP by tests/debug_collect.py (2s): one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no collector registered
