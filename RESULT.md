@@ -37,3 +37,6 @@ doc_claims rc=0 seconds=438
 harness_headers rc=0 seconds=210
 arch_score rc=0 seconds=1919
 arch_score_head rc=0 seconds=128
+closure_derive rc=2 seconds=0
+    |   heavy slot: taken slot=0 label=derive-12274 expires_at=2026-12-25T08:29:20.374767+00:00
+    | lane-plan: duplicate script in the lane plan input: );
