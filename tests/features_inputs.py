@@ -189,7 +189,7 @@ def _cr_traced(fail_at=None):
     """The exchange's day with every hot-water build's settled space flux captured;
     ``fail_at``: the build count at which ``_dhw_build`` raises, after ``build``
     has recorded that round's fraction."""
-    seen = {"nets": [], "draws": None, "dt": None}
+    seen = {"nets": [], "draws": None, "dt": None, "arms": []}
     build, exchange = _cr_om._dhw_build, _cr_om._combi_flux_exchange
 
     def traced_build(by, h, p_max, **kw):
@@ -201,8 +201,10 @@ def _cr_traced(fail_at=None):
         return build(by, h, p_max, **kw)
 
     def traced_exchange(opt, h, planner, space_power, dhw_power, draw_rates, p_max):
-        seen["draws"] = np.array(draw_rates, dtype=float)
-        return exchange(opt, h, planner, space_power, dhw_power, draw_rates, p_max)
+        seen["draws"], before = np.array(draw_rates, dtype=float), len(seen["nets"])
+        plan = exchange(opt, h, planner, space_power, dhw_power, draw_rates, p_max)
+        seen["arms"].append((plan, seen["nets"][before:]))
+        return plan
 
     _cr_om._dhw_build, _cr_om._combi_flux_exchange = traced_build, traced_exchange
     try:
@@ -212,17 +214,19 @@ def _cr_traced(fail_at=None):
 
 
 _cr_tr, _cr_seen = _cr_traced()
-_cr_settled = heat_energy.combi_dhw_fraction(_cr_seen["draws"], _cr_seen["nets"][-1], _cr_seen["dt"])
-_cr_first = heat_energy.combi_dhw_fraction(_cr_seen["draws"], _cr_seen["nets"][0], _cr_seen["dt"])
-_cr_flipped = heat_energy.combi_dhw_fraction(_cr_seen["draws"], -_cr_seen["nets"][-1], _cr_seen["dt"])
+# The solve exchanges for several arms and ships one of them, seldom the last.
+_cr_own = next((nets for plan, nets in _cr_seen["arms"] if nets and np.array_equal(plan, _cr_tr.dhw_power_schedule)), _cr_seen["nets"])
+_cr_settled = heat_energy.combi_dhw_fraction(_cr_seen["draws"], _cr_own[-1], _cr_seen["dt"])
+_cr_first = heat_energy.combi_dhw_fraction(_cr_seen["draws"], _cr_own[0], _cr_seen["dt"])
+_cr_flipped = heat_energy.combi_dhw_fraction(_cr_seen["draws"], -_cr_own[-1], _cr_seen["dt"])
 R.check(
     "combi recount (solve): the published fraction is heat_energy's rule over the space flux "
-    "the last hot-water build was handed, the settled one, bitwise -- and that day's first "
+    "the shipped plan's last hot-water build was handed, the settled one, bitwise -- and that plan's first "
     "round and its sign-flipped flux each give another fraction, so the pin tells them apart",
-    len(_cr_seen["nets"]) >= 2
+    len(_cr_own) >= 2
     and _cr_tr.combi_dhw_fraction == _cr_settled
     and _cr_first != _cr_settled and _cr_flipped != _cr_settled,
-    f"builds={len(_cr_seen['nets'])} published={_cr_tr.combi_dhw_fraction} "
+    f"builds={len(_cr_own)} published={_cr_tr.combi_dhw_fraction} "
     f"settled={_cr_settled} first={_cr_first} flipped={_cr_flipped}",
 )
 _cr_fail, _cr_fail_seen = _cr_traced(fail_at=2)
