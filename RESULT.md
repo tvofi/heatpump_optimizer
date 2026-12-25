@@ -7,7 +7,7 @@ env: PYTHONPATH=tests/hastub PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 GATE_SCOPE=
 expected scripts:
 000-Choose-the-self-tests-this-diff-reaches rc=1 seconds=0
 001-Start-the-five-slowest-self-tests-beside-the-rest-of-the-job rc=0 seconds=0 EMPTY-LOG
-002-Show-the-fragment-check-refusing-its-own-perturbation NOT RUN YET
+002-Show-the-fragment-check-refusing-its-own-perturbation rc=0 seconds=2
 003-Show-the-lane-skip-decision-refusing-every-unsafe-skip NOT RUN YET
 004-Show-the-probe-bridge-deriving-the-reference-and-refusing-without-a-pr NOT RUN YET
 005-Show-the-plan-page-stager-refusing-a-page-it-may-not-publish NOT RUN YET
