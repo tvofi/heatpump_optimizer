@@ -6377,6 +6377,11 @@ _sb_gap = _sb_run(_sb_close + 2, unread=(_sb_close + 2,))
 R.check("unread at the set-back, the span is still refused and the next one opens on the new clock",
         _sb_gap[_sb_close + 2].refusal == heat_energy.SPAN_REFUSED_LONG and set(_sb_kw(_sb_gap)) == {_SB_KW},
         f"{_sb_gap[_sb_close + 2].refusal} {[r.span for r in _sb_gap if r.span]}")
+_sb_late = _sb_run(_sb_close + 4, unread=range(_sb_close + 2, _sb_close + 5))
+R.check("unread since before the set-back, the counters still drop the span: every closed span is at 4 kW",
+        _sb_late[_sb_close + 4].refusal == heat_energy.SPAN_REFUSED_LONG and set(_sb_kw(_sb_late)) == {_SB_KW}
+        and all(r.span[2] in (None, _SB_ELEC_KW * r.span[0]) for r in _sb_late if r.span),
+        f"{_sb_late[_sb_close + 4].refusal} {[r.span for r in _sb_late if r.span]}")
 _sb_hidden = _sb_run(_sb_close + 2, back_h=0.4)
 R.check("stated limit: a set-back under the cadence leaves the instants in order and is not seen",
         not any(r.refusal for r in _sb_hidden), str([r.refusal for r in _sb_hidden]))
@@ -6431,6 +6436,7 @@ R.check("a negative age is expired; 0 and the limit are the last good mode, past
 
 R.section("a clock set back past a disinfection stamp: the guard re-anchors it once")
 import asyncio as _sb_asyncio  # noqa: E402
+import logging  # noqa: E402
 import json as _sb_json  # noqa: E402
 from homeassistant.helpers import storage as _sb_storage  # noqa: E402
 
@@ -6481,9 +6487,9 @@ R.check("null: a stamp in the past counts as it did, and is not rewritten",
         _sb_g.seen[0] == 24.0 and _sb_g.seen[-1] == 216.0 and _sb_g.last == _SB_T0 - timedelta(days=1) and _sb_g.saves == 0,
         f"{_sb_g.seen[0]} .. {_sb_g.seen[-1]} {_sb_g.last}")
 _sb_g = _sb_guard(timedelta(days=390), timedelta(days=400), days=1)
-R.check("completion and a newer attempt both ahead: the attempt stays pending, its retry a day away",
-        _sb_g.seen[0] == 144.0 and _sb_g.seen[-1] == 168.0 and _sb_g.attempt == _SB_T0
-        and _sb_g.last == _SB_T0 - timedelta(days=10), f"{_sb_g.seen[0]} .. {_sb_g.seen[-1]} {_sb_g.last}")
+R.check("completion and attempt both ahead both become now: the countdown restarts, due one interval later at the latest",
+        _sb_g.seen[0] == 0.0 and _sb_g.seen[-1] == 24.0 and _sb_g.attempt == _SB_T0 == _sb_g.last,
+        f"{_sb_g.seen[0]} .. {_sb_g.seen[-1]} {_sb_g.last} {_sb_g.attempt}")
 _sb_g = _sb_guard(timedelta(days=-10), timedelta(days=400), days=1)
 R.check("an attempt alone ahead is re-anchored; the completion behind the clock stays",
         _sb_g.attempt == _SB_T0 and _sb_g.last == _SB_T0 - timedelta(days=10) and _sb_g.seen[-1] == 168.0,
@@ -6497,16 +6503,21 @@ def _sb_short(probe):
     c._thermal_params.dhw_legionella_enabled = True
     g = c._legionella
     g.boost_active, g.boost_started, g.boost_peak = True, _SB_T0 - timedelta(hours=1), 50.0
+    told, log = [], logging.getLogger(type(g).__module__)
+    handler = logging.Handler()
+    handler.emit = told.append
+    log.addHandler(handler)
     try:
         _sb_asyncio.run(g.async_track_cycle(None))
-        return g.attempt, g.attempt_peak
+        return g.attempt, g.attempt_peak, sum(r.levelno >= logging.WARNING for r in told)
     finally:
+        log.removeHandler(handler)
         _wp_dt.freeze(None)
         _sb_storage._DISK.clear()
 
 
 _sb_got = [_sb_short(True), _sb_short(False)]
-R.check("a boost closed short is an attempt at now, with its peak only where a probe read it",
-        _sb_got == [(_SB_T0, 50.0), (_SB_T0, None)], str(_sb_got))
+R.check("a boost closed short is an attempt at now, told once, with its peak only where a probe read it",
+        _sb_got == [(_SB_T0, 50.0, 1), (_SB_T0, None, 1)], str(_sb_got))
 
 sys.exit(R.close("FEATURE CHECKS (inputs)"))
