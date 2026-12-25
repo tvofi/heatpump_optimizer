@@ -9,6 +9,11 @@
     "old": "    run = max(0.1, p_max * 0.8, p_min if p_min <= p_max else 0.0)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`run = (0.1)`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=12."
   },
+  "custom_components/heatpump_optimizer/duty_switch.py:_kept_leg GUARD_OFF a2128037": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "    if 0.0 <= age_min < keep or duty_legs.short_of(_kept_minutes(legs, start, now, wanted, late_min), need):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/fabric_learning.py:JointGainsMoments.solve RETURN_DEL 54e46d5e": {
     "killed_by": "tests/typing_ruler.py",
     "old": "        return ua, (y + ua * x) * per, n",

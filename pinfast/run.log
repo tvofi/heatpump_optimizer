@@ -48,3 +48,5 @@
 02:09:32 unchanged tests/assistant.py: rc=0 failed=0 3s
 02:09:32 crash only custom_components/heatpump_optimizer/config_flow.py:785 GUARD_OFF under tests/assistant.py: TypeError: unsupported operand type(s) for /: 'float' and 'NoneType'
 02:10:26 crash only custom_components/heatpump_optimizer/config_flow.py:785 GUARD_OFF under tests/features_surface.py: TypeError: unsupported operand type(s) for /: 'float' and 'NoneType'
+02:12:17 tests/features_actuation.py: this box's own unchanged run is needed for custom_components/heatpump_optimizer/duty_switch.py:760 GUARD_OFF
+02:12:23 KILLED custom_components/heatpump_optimizer/duty_switch.py:760 GUARD_OFF by tests/features_actuation.py (93s): a sweep pass on a tank below its start temperature serves hot water at once, past a 10-minute minimum hot-water leg the plan keeps for 0 minutes and a heating l
