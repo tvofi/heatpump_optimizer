@@ -1006,8 +1006,8 @@ try:
     _r12_in, _r12_out = _r12_restart(0.5), _r12_restart(13.0)
 finally:
     _dh_dt.freeze(None)
-R.check("R12: a restart mid-hold resumes the boost, its peak and the held minutes",
-        _r12_in == (True, True, 59.8, 10.0), f"{_r12_in}")
+R.check("R12: a restart mid-hold resumes the boost at once, its hold starting over",
+        _r12_in == (True, True, 59.8, 0.0), f"{_r12_in}")
 R.check("R12: a restart past the bound drops the boost",
         _r12_out[:3] == (False, False, None), f"{_r12_out}")
 
@@ -1818,7 +1818,7 @@ _r12_table("R12: the overdue count stands until the countdown has a start", _r12
 def _r12_cause(why, expired, went_off):
     cycle = _dh_leg_mod.RunningCycle(_R12_T0)
     cycle.programme_went_off = went_off
-    return cycle.cause(why, expired, _R12_T0, False)
+    return cycle.cause(why, expired, False)
 
 
 _r12_table("R12: an interrupt names the close before the programme does, and an unexpired one is the plan moving on",
@@ -1997,6 +1997,7 @@ def _r12_spacing(plant, how, after_h, restart=False):
     rig.start(50.0)
     if how == "hand":
         rig.why = "hand"
+    rig.at(1.0, 50.0)
     rig.at(2.0, 50.0)
     if how == "stall" and rig.guard.boost_active:
         rig.at(12.0, 50.0)
@@ -2123,9 +2124,9 @@ def _r12_stopped_for(stop_s):
     return _r12_hot(second.guard, back), _r12_hot(second.guard, *range(back + 60, back + 1201, 60))[0]
 
 
-_r12_table("R12: a stop keeps the held minutes only when it is as short as a gap between readings",
+_r12_table("R12: a stop starts the hold over, and twenty more minutes confirm it",
            _r12_stopped_for,
-           ((120,), ((False, 8.0), True)),
+           ((120,), ((False, 0.0), True)),
            *(((hours * 3600,), ((False, 0.0), True)) for hours in (1, 3, 72)))
 
 

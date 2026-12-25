@@ -66,6 +66,9 @@ DHW_LEGIONELLA_RETRY_HOURS = 24.0
 HOLD_GAP_MINUTES = 5.0
 #: How often the tank is read between solves, a cycle running or not.
 SAMPLE_EVERY = timedelta(minutes=1)
+#: The held minutes alone are written this seldom, for the disk's sake: a stop
+#: that finds them older than ``HOLD_GAP_MINUTES`` starts the hold over.
+HOLD_SAVE_EVERY = timedelta(hours=1)
 
 
 def watch_tank(
@@ -145,6 +148,7 @@ class CycleRecord(NamedTuple):
     attempt: datetime | None = None
     attempt_peak: float | None = None
     attempt_whole: bool = False
+    programme_on: bool = False
     programme_off: bool = False
 
 
@@ -172,6 +176,7 @@ def read_record(stored: dict[str, Any]) -> CycleRecord:
         attempt=attempt,
         attempt_peak=None if attempt is None else typed_number(stored.get("last_attempt_peak")),
         attempt_whole=attempt is not None and stored.get("last_attempt_whole") is True,
+        programme_on=stored.get("cycle_programme_on") is True,
         programme_off=stored.get("cycle_programme_off") is True,
     )
 
@@ -187,6 +192,8 @@ def stored_form(record: CycleRecord) -> dict[str, Any]:
         payload["cycle_started"] = record.cycle_started.isoformat()
         if record.cycle_peak is not None:
             payload["cycle_peak"] = round(record.cycle_peak, 2)
+        if record.programme_on:
+            payload["cycle_programme_on"] = True
         if record.programme_off:
             payload["cycle_programme_off"] = True
     if record.hold_minutes and record.hold_last is not None:
@@ -320,6 +327,7 @@ class LegionellaGuard:
         self.overdue_periods = 0
         self._unsaved = False
         self._saved_hold = 0.0
+        self._saved_at: datetime | None = None
         #: The last reading the observer was given.
         self._seen: datetime | None = None
         self.follower = FollowerCycle(lambda tank_c: self.async_track_cycle(tank_c))
@@ -417,7 +425,7 @@ class LegionellaGuard:
         # A boost still younger than its bound resumes; an older one is dropped.
         started, now = record.cycle_started, dt_util.now()
         if started is not None and 0 <= utc_elapsed_seconds(now, started) < DHW_LEGIONELLA_BOOST_MAX_HOURS * 3600.0:
-            self._open(started, now, record.programme_off)
+            self._open(started, now, record.programme_on, record.programme_off)
             self._note_peak(record.cycle_peak, now)
 
     def _snapshot(self) -> CycleRecord:
@@ -429,6 +437,7 @@ class LegionellaGuard:
             top_climb=self.top_climb.rate, overdue_periods=self.overdue_periods,
             owned=tuple(self.disinfect.owned), latched=self.switch_latched,
             attempt=self.attempt, attempt_peak=self.attempt_peak, attempt_whole=self.attempt_whole,
+            programme_on=self.cycle is not None and self.cycle.programme_was_on,
             programme_off=self.cycle is not None and self.cycle.programme_went_off,
         )
 
@@ -437,9 +446,15 @@ class LegionellaGuard:
         if self.anchor is None:
             return
         payload = stored_form(self._snapshot())
-        self._unsaved, self._saved_hold = False, self.hold_minutes
+        self._unsaved, self._saved_hold, self._saved_at = False, self.hold_minutes, dt_util.now()
         self._switch_saved = (tuple(self.disinfect.owned), self.switch_latched)
         await save_held(self.store, "DHW legionella timestamp", lambda: self.store.async_save(payload))
+
+    def _hold_save_due(self, now: datetime) -> bool:
+        """Whether the held minutes alone are worth a write: a stored hold that broke, or a longer one hourly."""
+        if self.hold_minutes <= self._saved_hold:
+            return self.hold_minutes < self._saved_hold
+        return self._saved_at is None or utc_elapsed_seconds(now, self._saved_at) >= HOLD_SAVE_EVERY.total_seconds()
 
     async def async_track(self, dhw_temp: float) -> None:
         """Reset the anti-legionella timer whenever the tank actually gets hot.
@@ -466,8 +481,7 @@ class LegionellaGuard:
             self.hold_minutes, self.hold_last = held_after(
                 self.hold_minutes, self.hold_last, seen, dhw_temp, target, now)
             if self.hold_last is None or self.hold_minutes < DHW_LEGIONELLA_HOLD_MINUTES:
-                # Saved as it changes, so a short stop finds it current.
-                if self.hold_minutes != self._saved_hold:
+                if self._hold_save_due(now):
                     await self.async_save()
                 return
         elif dhw_temp < target - CREDIT_INSTANT_MARGIN_K:
@@ -544,7 +558,7 @@ class LegionellaGuard:
                 DHW_LEGIONELLA_BOOST_MAX_HOURS,
             )
         self.switch_latched = self.switch_latched or over or (credited and commanded)
-        cause = cycle.cause(why, over, now, unvalved)
+        cause = cycle.cause(why, over, unvalved)
         # A controlled switch whose ON does not hold at the close (refused,
         # reverted, or the mode made no hot water) is read BEFORE the close
         # resets it: no hardware shortfall.
@@ -571,9 +585,11 @@ class LegionellaGuard:
         return (commanded and not self.switch_latched and self._refused_since is None
                 and self._interrupted(now) is None)
 
-    def _open(self, started: datetime, now: datetime, programme_off: bool = False) -> None:
+    def _open(self, started: datetime, now: datetime, programme_on: bool = False,
+              programme_off: bool = False) -> None:
         """Begin following a boost that started at ``started``."""
-        self.cycle = RunningCycle(started, now, self.disinfect.observed is True, programme_off)
+        self.cycle = RunningCycle(
+            started, now, programme_on or self.disinfect.observed is True, programme_off)
 
     def _note_peak(self, tank_c: float | None, now: datetime) -> None:
         """Feed a reading to the followed cycle."""
@@ -657,6 +673,9 @@ class LegionellaGuard:
         hand while the integration is unloaded is not switched off at the
         next setup; a record whose OFF failed is kept for that setup.
         """
+        if self.cycle is not None and self.disinfect.entity_id in self.disinfect.owned:
+            # This OFF is ours, so the next setup must not read it as the pump's.
+            self.cycle.programme_was_on = False
         await self.disinfect.release_blind()
 
     async def async_observe(self, dhw_temp: float | None, reader: Any) -> float | None:
@@ -665,9 +684,9 @@ class LegionellaGuard:
             await self.async_track(dhw_temp)
         self.disinfect.observe(reader)
         if self.cycle is not None:
-            went_off = self.cycle.programme_went_off
+            seen = self.cycle.programme_was_on, self.cycle.programme_went_off
             self.cycle.note_programme(self.disinfect.observed)
-            self._unsaved = self._unsaved or self.cycle.programme_went_off != went_off
+            self._unsaved = self._unsaved or (self.cycle.programme_was_on, self.cycle.programme_went_off) != seen
         if dhw_temp is not None:
             await self._learn(dhw_temp)
         self.off_step.check(self._params(), self._config)
