@@ -1,3 +1,4 @@
 1798170251 INIT r12-ciproxy-batchc-56c57cc7-features-plan
 1798170265 HB alive
 1798170265 CKPT setup: unshallow, checkout 56c57cc, merge main 0e6d4a5 started snapshot 8ec0316ecc33
+1798170439 CKPT setup done: merged-tree=84ddada32c39b4011718913803a12cab3cd20582 snapshot edf3b811ba9e
