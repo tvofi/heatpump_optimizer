@@ -6,3 +6,4 @@
 1798186360 HB alive
 1798186606 CKPT heartbeat: cycle still running snapshot f4f78094bded
 1798186754 CKPT cycle finished; extractor summarising log and out-0 snapshot b1acdc344624
+1798186760 CKPT heartbeat: awaiting extractor summary snapshot 2aac87d8549e
