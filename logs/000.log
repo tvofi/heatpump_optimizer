@@ -87,3 +87,6 @@ lane plan: 4 lane(s) for 45 script(s), bound 4
   [09:31:29] record tests/golden.py --only __no_such_scenario__
   [09:31:30] done   tests/golden.py (exit 0)
   [09:31:30] record tests/typing_ruler.py 
+  [09:32:09] done   tests/typing_ruler.py (exit 0)
+  [09:32:09] record tests/frontend.py 
+  [09:32:09] done   tests/frontend.py (exit 0)
