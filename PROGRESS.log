@@ -14,3 +14,4 @@
 1798235598 HB alive
 1798235600 HB waits for done-whole
 1798235873 HB waits for done-whole
+1798235889 DONE VERDICT: FAIL on gate 4/4 (head 1a1ffae6); RESULT.md published to ciproxy/d2-1a1ffae6-gate-4of4; not PART-PASS
