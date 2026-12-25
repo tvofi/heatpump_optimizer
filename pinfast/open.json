@@ -254,7 +254,8 @@
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_held_at_limit CMP_BOUND 2f039561",
    "new": "steps = [k for k in np.flatnonzero((high >= 0.02) & (dhw > 1e-6)) if k >= first]",
    "passed": [
-    "tests/features_model.py"
+    "tests/features_model.py",
+    "tests/features_surface.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -284,7 +285,6 @@
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -353,13 +353,15 @@
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_horizon_weather CLAMP_DROP 9330921c",
    "new": "room_heat_kw = (0.0)",
    "passed": [],
-   "crash": {},
+   "crash": {
+    "tests/features_model.py": "AttributeError: 'float' object has no attribute 'tolist'"
+   },
    "timed_out": [],
    "cannot_judge": [
     "tests/entities.py"
    ],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/features_model.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
@@ -380,7 +382,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",

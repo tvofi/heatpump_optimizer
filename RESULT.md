@@ -7,7 +7,7 @@ state=partial
 written=11
 survivors=0
 
-26 site(s): 13 killed, 13 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 27 min on 4 workers.
+26 site(s): 13 killed, 13 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 28 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/optimizer.py:400 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/optimizer.py:1139 BOOLOP -- killed by tests/guard_pins.py: R11-MUTPIN-optimizer d9b2b8a5 hold candidate 1e-9 better is not adopted
@@ -27,14 +27,14 @@ OPEN custom_components/heatpump_optimizer/optimizer.py:1121 CLAMP_DROP -- table'
 OPEN custom_components/heatpump_optimizer/optimizer.py:1365 CONST -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 15 
 OPEN custom_components/heatpump_optimizer/optimizer.py:1986 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/optimizer.py:2061 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 23 
-OPEN custom_components/heatpump_optimizer/optimizer.py:2189 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
+OPEN custom_components/heatpump_optimizer/optimizer.py:2189 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 32 
 OPEN custom_components/heatpump_optimizer/optimizer.py:2189 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
-OPEN custom_components/heatpump_optimizer/optimizer.py:3423 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
+OPEN custom_components/heatpump_optimizer/optimizer.py:3423 CLAMP_DROP -- table's own verdict: killed by tests/features_model.py; crash: {'tests/features_model.py': "AttributeError: 'float' object has no attribute 'tolist'"}; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 OPEN custom_components/heatpump_optimizer/optimizer.py:5904 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/optimizer.py:6199 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 31 
 OPEN custom_components/heatpump_optimizer/optimizer.py:6425 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 31 
 OPEN custom_components/heatpump_optimizer/published_plan.py:127 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
 OPEN custom_components/heatpump_optimizer/published_plan.py:176 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 27 
 
-still running: custom_components/heatpump_optimizer/optimizer.py:2189 CMP_BOUND tests/features_model.py for 3 min; custom_components/heatpump_optimizer/optimizer.py:2189 CMP_BOUND tests/features_surface.py for 2 min; custom_components/heatpump_optimizer/optimizer.py:1365 CONST tests/backtest.py for 1 min; custom_components/heatpump_optimizer/optimizer.py:3423 CLAMP_DROP tests/features_model.py for 0 min
+still running: custom_components/heatpump_optimizer/optimizer.py:2189 CMP_BOUND tests/features_model.py for 4 min; custom_components/heatpump_optimizer/optimizer.py:1365 CONST tests/backtest.py for 2 min; custom_components/heatpump_optimizer/optimizer.py:3423 CLAMP_DROP tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/optimizer.py:2189 CMP_BOUND tests/features_inputs.py for 0 min
 VERDICT: INCOMPLETE
