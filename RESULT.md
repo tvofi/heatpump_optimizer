@@ -12,4 +12,4 @@ reach-root rc=1 (57 s, logs/000.log)
     | REFUSED tool=tools/audit/seat/beat_jobs.py: not green unmutated (null rc 1, logged rc 1)
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: reach-root rc=1: REFUSED tool=tools/audit/seat/beat_jobs.py: not green unmutated (null rc 1, logged rc 1)
-VERDICT: INCOMPLETE
+VERDICT: FAIL
