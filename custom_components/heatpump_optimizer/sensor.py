@@ -1251,8 +1251,7 @@ class DHWTemperatureSensor(
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        if self.coordinator.data:
-            data = self.coordinator.data
+        if data := self.coordinator.data:
             info = data.get("predictive_info", {})
             return {
                 "dhw_setpoint": data.get("dhw_setpoint"),
