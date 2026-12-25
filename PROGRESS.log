@@ -32,3 +32,4 @@
 1798192691 CKPT heartbeat: closures derive still running (about 2.5 h) snapshot 33effba3be57
 1798193102 CKPT heartbeat: driver at st107 of the self-tests; closures_check rc=1 (under-scoped planted files), entities rc=1, recorded for the result snapshot f3be5da2bd5b
 1798193388 CKPT heartbeat: self-tests running snapshot 5af821d535d0
+1798193666 CKPT heartbeat: self-tests running snapshot d78c20aedd64
