@@ -1,3 +1,4 @@
 1798200895 INIT r12-ciproxy-d2-late-0e46c2a5-null
 1798200902 CKPT init done; fetched refs and checked out 0e46c2a5 snapshot e705e2b09bf9
 1798200923 HB alive
+1798200926 HB waits for done-ciproxy-d2-late
