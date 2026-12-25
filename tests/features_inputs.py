@@ -6411,4 +6411,21 @@ _sb_d = _sb_dwell((0, heat_energy.SPACE), (30, heat_energy.SPACE), (30, heat_ene
 _sb_got = _sb_d.shares(_SB_T0, _SB_T0 + timedelta(minutes=30))
 R.check("null: two duty reads at one instant keep the history", _sb_got == (0.5, 0.0), f"{_sb_got}")
 
+
+R.section("a clock set back: the last good pump mode's age is unknowable")
+from heatpump_optimizer import pump_signals as _sb_ps  # noqa: E402
+
+
+def _sb_mode(age):
+    cfg = {_in_const.CONF_HEAT_PUMP_MODE_ENTITY: "select.mode"}
+    got = _sb_ps.read(_InReader(FakeHass({}), cfg, now=lambda: _SB_T0), last_good=pump_mode.MODES["heat"],
+                      last_good_age_minutes=age)
+    return got.mode_source
+
+
+_sb_limit = _in_const.MODE_LAST_GOOD_MAX_AGE_MINUTES
+_sb_got = [_sb_mode(a) for a in (-1.0, 0.0, _sb_limit, _sb_limit + 1, None)]
+R.check("a negative age is expired; 0 and the limit are the last good mode, past it expired, None as before",
+        _sb_got == ["expired", "last_good", "last_good", "expired", "last_good"], str(_sb_got))
+
 sys.exit(R.close("FEATURE CHECKS (inputs)"))
