@@ -32,7 +32,7 @@
  "tests/features_actuation.py": {
   "rc": 0,
   "failed": 0,
-  "seconds": 70.1,
+  "seconds": 89.4,
   "harmless": "LIVES"
  },
  "tests/features_model.py": {
