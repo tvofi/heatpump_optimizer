@@ -1322,6 +1322,7 @@ def _m47_try(call):
         return f"raised {type(err).__name__}: {err}"
 
 
+# The small helpers of the table checks that more than one seam script reads; written here, not moved.
 def _bb_say(ask, *args):
     """What ``ask`` answers, or the name of what stopped it: a changed line fails its check, never the script."""
     try:
