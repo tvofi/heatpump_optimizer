@@ -2557,12 +2557,32 @@
       "description": "Antilegionella-syklusen skulle vært kjørt for {overdue_days} dag(er) siden, men varmepumpen melder en driftsmodus som ikke lager varmtvann i det hele tatt, så planen har ingen plass å legge syklusen og planlegger den ikke. Ingenting endres på dine vegne: varmtvann planlegges aldri inn i en modus pumpen ikke kan betjene, fordi det ville love vann maskinvaren nekter å varme. Tanken desinfiseres rett og slett ikke så lenge pumpen blir i denne modusen. Bytt pumpen til en modus som inkluderer varmtvann, eller slå av desinfeksjonssyklusen hvis det er med vilje. Den kjører normalt hver {interval_days}. dag, og dette varselet fjernes så snart en syklus kan planlegges igjen."
     },
     "dhw_legionella_overdue": {
-      "title": "Varmtvannet har ikke blitt desinfisert på {days} dager",
-      "description": "Ingen antilegionella-syklus er bekreftet ved temperatur på {days} dager, mot et intervall på {interval_days} dager, så tanken blir ikke desinfisert. Syklusen prøves på nytt omtrent en dag etter hvert forsøk som kommer til kort. Hvis tanken aldri blir varm nok, er en elkolbe som tar de siste gradene, eller en desinfeksjonstemperatur dette systemet faktisk kan holde, det vanlige svaret; hvis tanktemperatursensoren har sluttet å melde, kan ingenting bekrefte en syklus før den gjør det. Dette varselet fjernes av seg selv så snart en syklus er observert ved temperatur."
+      "title": "Ingen desinfeksjon av varmtvannet bekreftet på {days} dager",
+      "description": "Den siste bekreftede syklusen var for {days} dager siden, mot et intervall på {interval_days} dager. Syklusen prøves igjen omtrent et døgn etter hvert forsøk som ikke holder; et eget varsel sier hva som avsluttet det siste. Hvis tankens temperatursensor har sluttet å melde, kan ingenting bekrefte en syklus før den gjør det. Varselet forsvinner når en syklus er bekreftet."
+    },
+    "dhw_legionella_overdue_never": {
+      "title": "Ingen desinfeksjon av varmtvannet bekreftet ennå",
+      "description": "Optimereren har ikke sett tanken ved desinfeksjonstemperaturen siden den begynte å telle for {days} dager siden, mot et intervall på {interval_days} dager. Tanken kan ha vært så varm tidligere; det finnes ingen opplysning om det. Syklusen planlegges og prøves til en er bekreftet, og da forsvinner varselet."
     },
     "dhw_legionella_unreachable": {
       "title": "Varmtvannet når ikke desinfeksjonstemperaturen",
       "description": "Antilegionella-syklusen kjørte, men tanken nådde bare {reached} °C mot de {target} °C den ble bedt om, så vannet blir ikke desinfisert. Varmepumper klarer ofte ikke å få en tank så varm på egen hånd; det vanlige svaret er en elkolbe som tar de siste gradene, eller å senke desinfeksjonstemperaturen til noe dette systemet faktisk kan holde. Inntil da prøves syklusen på nytt omtrent en dag senere i stedet for ved hver plan. Dette varselet fjernes av seg selv så snart en syklus når temperaturen."
+    },
+    "dhw_legionella_unreachable_stopped": {
+      "title": "Varmepumpen stoppet før desinfeksjonstemperaturen",
+      "description": "Optimereren fortsatte å be om varmtvann i {hours} timer, men tanken sluttet å bli varmere ved {reached} °C, under {target} °C: varmepumpen avsluttet ladingen selv. Ingen desinfeksjon ble bekreftet. Sjekk pumpens egen høyeste varmtvannstemperatur. Hvis pumpen ikke klarer mer, er dens eget desinfeksjonsprogram, en elkolbe for de siste gradene eller en desinfeksjonstemperatur den når, mulighetene. Syklusen prøves igjen om omtrent et døgn. Varselet forsvinner når en syklus er bekreftet."
+    },
+    "dhw_legionella_unreachable_moved": {
+      "title": "Desinfeksjonssyklusen ble avsluttet for tidlig",
+      "description": "Syklusen ble avsluttet ved {reached} °C, før {target} °C, fordi det ikke lenger ble bedt om varmtvann: planen gikk videre, eller en utkobling, en feil eller pumpens modus stoppet den. Ingen desinfeksjon ble bekreftet. Ingenting må endres bare på grunn av dette: syklusen prøves igjen. Varselet forsvinner når en syklus er bekreftet."
+    },
+    "dhw_legionella_unreachable_bound": {
+      "title": "Desinfeksjonssyklusen rakk ikke å bli ferdig",
+      "description": "Tanken ble fortsatt varmere da syklusen nådde grensen på {hours} timer. Den kom til {reached} °C av {target} °C, og ingen desinfeksjon ble bekreftet. Mindre bruk av varmtvann mens syklusen pågår, eller en elkolbe for de siste gradene, gjør den kortere. Syklusen prøves igjen om omtrent et døgn. Varselet forsvinner når en syklus er bekreftet."
+    },
+    "dhw_legionella_unreachable_programme_off": {
+      "title": "Pumpens eget desinfeksjonsprogram slo seg av",
+      "description": "Pumpens desinfeksjonsbryter {entity_id} gikk tilbake til av av seg selv mens syklusen pågikk, og tanken nådde {reached} °C av {target} °C. Ingen desinfeksjon ble bekreftet. Optimereren slår den ikke på igjen mot pumpen. Sjekk pumpens innstillinger for programmet, og om det bare går i visse moduser. Syklusen prøves igjen om omtrent et døgn. Varselet forsvinner når en syklus er bekreftet."
     },
     "dhw_legionella_off_step": {
       "title": "Desinfeksjonstemperaturen ligger mellom trinnene til varmtvannssettpunktet",

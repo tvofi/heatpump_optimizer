@@ -2557,12 +2557,32 @@
       "description": "Der Legionellenzyklus war vor {overdue_days} Tag(en) fällig, doch die Wärmepumpe meldet einen Betriebsmodus, der überhaupt kein Warmwasser erzeugt. Der Plan hat daher keine Stelle für den Zyklus und plant ihn nicht ein. In deinem Namen wird nichts geändert: Warmwasser wird nie in einen Modus geplant, den die Pumpe nicht bedienen kann, denn das würde Wasser versprechen, das die Hardware nicht erwärmt. Der Speicher wird einfach nicht desinfiziert, solange die Pumpe in diesem Modus bleibt. Schalte die Pumpe in einen Modus mit Warmwasser oder schalte den Desinfektionszyklus ab, falls das beabsichtigt ist. Er läuft normalerweise alle {interval_days} Tage, und dieser Hinweis verschwindet, sobald ein Zyklus wieder eingeplant werden kann."
     },
     "dhw_legionella_overdue": {
-      "title": "Das Warmwasser wurde seit {days} Tagen nicht desinfiziert",
-      "description": "Seit {days} Tagen wurde kein Legionellenzyklus bei Solltemperatur bestätigt, bei einem Intervall von {interval_days} Tagen. Der Speicher wird also nicht desinfiziert. Der Zyklus wird etwa einen Tag nach jedem Versuch, der zu kurz greift, erneut versucht. Erreicht der Speicher nie genug Temperatur, ist meist ein Heizstab, der die letzten Grad übernimmt, oder eine Desinfektionstemperatur, die dieses System tatsächlich halten kann, die Lösung; liefert der Speichertemperatursensor keine Werte mehr, kann bis dahin nichts einen Zyklus bestätigen. Dieser Hinweis verschwindet von selbst, sobald ein Zyklus bei Solltemperatur beobachtet wird."
+      "title": "Seit {days} Tagen keine Warmwasserdesinfektion bestätigt",
+      "description": "Der letzte bestätigte Zyklus war vor {days} Tagen, bei einem Intervall von {interval_days} Tagen. Der Zyklus wird etwa einen Tag nach jedem Versuch, der nicht ausreicht, wiederholt; ein eigener Hinweis nennt, was den letzten beendet hat. Liefert der Speichertemperatursensor keine Werte mehr, kann bis dahin nichts einen Zyklus bestätigen. Dieser Hinweis verschwindet, sobald ein Zyklus bestätigt ist."
+    },
+    "dhw_legionella_overdue_never": {
+      "title": "Noch keine Warmwasserdesinfektion bestätigt",
+      "description": "Der Optimierer hat den Speicher seit Beginn der Zählung vor {days} Tagen nicht bei der Desinfektionstemperatur gesehen, bei einem Intervall von {interval_days} Tagen. Der Speicher kann vorher so heiß gewesen sein; darüber gibt es keine Aufzeichnung. Der Zyklus wird geplant und wiederholt, bis einer bestätigt ist; dann verschwindet dieser Hinweis."
     },
     "dhw_legionella_unreachable": {
       "title": "Das Warmwasser erreicht die Desinfektionstemperatur nicht",
       "description": "Der Legionellenzyklus lief, aber der Speicher erreichte nur {reached} °C statt der geforderten {target} °C, sodass das Wasser nicht desinfiziert wird. Wärmepumpen schaffen so hohe Speichertemperaturen oft nicht allein; üblich ist ein Heizstab, der die letzten Grad übernimmt, oder eine niedrigere Desinfektionstemperatur, die dieses System tatsächlich halten kann. Bis dahin wird der Zyklus etwa einen Tag später erneut versucht, statt bei jedem Plan. Dieser Hinweis verschwindet von selbst, sobald ein Zyklus die Temperatur erreicht."
+    },
+    "dhw_legionella_unreachable_stopped": {
+      "title": "Die Wärmepumpe hat vor der Desinfektionstemperatur aufgehört",
+      "description": "Der Optimierer hat {hours} Stunden lang Warmwasser angefordert, doch der Speicher erwärmte sich ab {reached} °C nicht weiter und blieb unter {target} °C: Die Wärmepumpe hat die Ladung selbst beendet. Es wurde keine Desinfektion bestätigt. Prüfe die höchste Warmwassertemperatur, die an der Pumpe selbst eingestellt ist. Kann die Pumpe nicht höher, bleiben ihr eigenes Desinfektionsprogramm, ein Heizstab für die letzten Grad oder eine Desinfektionstemperatur, die sie erreicht. Der Zyklus wird in etwa einem Tag erneut versucht. Dieser Hinweis verschwindet, sobald ein Zyklus bestätigt ist."
+    },
+    "dhw_legionella_unreachable_moved": {
+      "title": "Der Desinfektionszyklus endete vorzeitig",
+      "description": "Der Zyklus endete bei {reached} °C, vor {target} °C, weil kein Warmwasser mehr angefordert wurde: Der Plan ging weiter, oder eine Abschaltung, eine Störung oder der Modus der Pumpe hat ihn beendet. Es wurde keine Desinfektion bestätigt. Allein deswegen muss nichts geändert werden: Der Zyklus wird erneut versucht. Dieser Hinweis verschwindet, sobald ein Zyklus bestätigt ist."
+    },
+    "dhw_legionella_unreachable_bound": {
+      "title": "Die Zeit für den Desinfektionszyklus reichte nicht",
+      "description": "Der Speicher erwärmte sich noch, als der Zyklus seine Grenze von {hours} Stunden erreichte. Er kam auf {reached} °C von {target} °C, und es wurde keine Desinfektion bestätigt. Weniger Warmwasserverbrauch während des Zyklus oder ein Heizstab für die letzten Grad verkürzt ihn. Der Zyklus wird in etwa einem Tag erneut versucht. Dieser Hinweis verschwindet, sobald ein Zyklus bestätigt ist."
+    },
+    "dhw_legionella_unreachable_programme_off": {
+      "title": "Das eigene Desinfektionsprogramm der Pumpe hat sich ausgeschaltet",
+      "description": "Der Desinfektionsschalter {entity_id} der Pumpe ging während des Zyklus von selbst wieder auf Aus, und der Speicher erreichte {reached} °C von {target} °C. Es wurde keine Desinfektion bestätigt. Der Optimierer schaltet ihn nicht gegen die Pumpe wieder ein. Prüfe die Einstellungen der Pumpe für dieses Programm und ob es nur in bestimmten Modi läuft. Der Zyklus wird in etwa einem Tag erneut versucht. Dieser Hinweis verschwindet, sobald ein Zyklus bestätigt ist."
     },
     "dhw_legionella_off_step": {
       "title": "Die Desinfektionstemperatur liegt zwischen den Stufen des Warmwasser-Sollwerts",

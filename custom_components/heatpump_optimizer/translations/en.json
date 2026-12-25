@@ -2557,32 +2557,32 @@
       "description": "The anti-legionella cycle was due {overdue_days} day(s) ago, but the heat pump reports an operating mode that makes no hot water at all, so the plan has nowhere to put the cycle and is not scheduling it. Nothing is being changed on your behalf: hot water is never planned into a mode the pump cannot serve, because that would promise water the hardware refuses to heat. The tank is simply not being disinfected while the pump stays in this mode. Switch the pump to a mode that includes hot water, or turn the disinfection cycle off if that is deliberate. It normally runs every {interval_days} days, and this notice clears as soon as a cycle can be planned again."
     },
     "dhw_legionella_overdue": {
-      "title": "Hot water has not been disinfected for {days} days",
-      "description": "No anti-legionella cycle has been confirmed at temperature for {days} days, against an interval of {interval_days} days, so the tank is not being disinfected. The cycle is tried again about a day after each try that falls short. If the tank never gets hot enough, an immersion heater that takes the last few degrees, or a disinfection temperature this system can actually hold, is the usual answer; if the tank temperature sensor has stopped reporting, nothing can confirm a cycle until it does. This notice clears itself as soon as a cycle is observed at temperature."
+      "title": "No hot water disinfection confirmed for {days} days",
+      "description": "The last confirmed cycle was {days} days ago, against an interval of {interval_days} days. The cycle is tried again about a day after each try that falls short; a separate notice says what ended the last one. If the tank temperature sensor has stopped reporting, nothing can confirm a cycle until it does. This notice clears when a cycle is confirmed."
+    },
+    "dhw_legionella_overdue_never": {
+      "title": "No hot water disinfection confirmed yet",
+      "description": "The optimizer has not seen the tank at the disinfection temperature since it began counting {days} days ago, against an interval of {interval_days} days. The tank may have been that hot before then; there is no record of it. The cycle is planned and tried again until one is confirmed, and this notice then clears."
     },
     "dhw_legionella_unreachable": {
       "title": "Hot water is not reaching the disinfection temperature",
       "description": "The anti-legionella cycle ran, but the tank only reached {reached} °C against the {target} °C it was asked for, so the water is not being disinfected. Heat pumps often cannot get a tank that hot on their own; the usual answer is an immersion heater that takes the last few degrees, or lowering the disinfection temperature to something this system can actually hold. Until then the cycle is retried about a day later rather than on every plan. This notice clears itself as soon as a cycle reaches temperature."
     },
     "dhw_legionella_unreachable_stopped": {
-      "title": "Hot water disinfection stopped short of its temperature",
-      "description": "The anti-legionella cycle reached {reached} °C against the {target} °C it was asked for and then stopped climbing, so disinfection was not confirmed. The pump's side ended the charge. Check the pump's own highest hot water temperature and its own disinfection programme, add an immersion heater, or choose a lower disinfection temperature."
+      "title": "The heat pump stopped before the disinfection temperature",
+      "description": "The optimizer kept asking for hot water for {hours} hours, but the tank stopped warming at {reached} °C, short of {target} °C: the heat pump ended the charge by itself. No disinfection was confirmed. Check the pump's own highest hot water temperature. If the pump cannot go higher, its own disinfection program, an immersion heater for the last degrees, or a disinfection temperature it can reach are the ways forward. The cycle is tried again in about a day. This notice clears when a cycle is confirmed."
     },
     "dhw_legionella_unreachable_moved": {
-      "title": "Hot water disinfection was interrupted",
-      "description": "The anti-legionella cycle was cut off at {reached} °C against {target} °C, so disinfection was not confirmed. It is tried again when the interruption ends."
+      "title": "The disinfection cycle ended early",
+      "description": "The cycle ended at {reached} °C, before {target} °C, because hot water was no longer being asked for: the plan moved on, or a cut-off, a fault or the pump's mode stopped it. No disinfection was confirmed. Nothing needs changing for this alone: the cycle is tried again. This notice clears when a cycle is confirmed."
     },
     "dhw_legionella_unreachable_bound": {
-      "title": "Hot water disinfection did not finish in time",
-      "description": "The tank was still warming after {hours} h, at {reached} °C against {target} °C, so disinfection was not confirmed. Less hot water drawn during the cycle, or an immersion heater, would help it finish."
+      "title": "The disinfection cycle ran out of time",
+      "description": "The tank was still warming when the cycle reached its limit of {hours} hours. It got to {reached} °C of {target} °C, and no disinfection was confirmed. Drawing less hot water while the cycle runs, or an immersion heater for the last degrees, shortens it. The cycle is tried again in about a day. This notice clears when a cycle is confirmed."
     },
     "dhw_legionella_unreachable_programme_off": {
-      "title": "The pump's disinfection programme switched off",
-      "description": "The programme switch {entity_id} turned off by itself with the tank at {reached} °C against {target} °C, so disinfection was not confirmed. Look at the pump's setting for its programme {entity_id}."
-    },
-    "dhw_legionella_overdue_never": {
-      "title": "Hot water disinfection has not been confirmed yet",
-      "description": "No anti-legionella cycle has been confirmed at temperature since the countdown began {days} days ago, against an interval of {interval_days} days. This notice clears itself as soon as a cycle is observed at temperature."
+      "title": "The pump's own disinfection program switched off",
+      "description": "The pump's disinfection switch {entity_id} went back to off by itself while the cycle was running, and the tank reached {reached} °C of {target} °C. No disinfection was confirmed. The optimizer does not turn the switch on again against the pump. Check the pump's settings for this program, and whether it only runs in certain modes. The cycle is tried again in about a day. This notice clears when a cycle is confirmed."
     },
     "dhw_legionella_off_step": {
       "title": "The disinfection temperature is between the hot water set-point's steps",
