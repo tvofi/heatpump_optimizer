@@ -103,3 +103,4 @@
 10:51:36 crash only custom_components/heatpump_optimizer/pump_arbiter.py:1923 CMP_BOUND under tests/features_actuation.py: IndexError: list index out of range
 10:51:40 KILLED custom_components/heatpump_optimizer/pump_arbiter.py:1923 GUARD_OFF by tests/features_cycle.py (1s): #4398: a cycle runs the hand-back exactly once, from its actuation where that ran and from the finally where the plan overlay raised before it
 10:54:13 KILLED custom_components/heatpump_optimizer/duty_switch.py:924 BOOLOP by tests/block_duty.py (18s): a stop pending in a hot-water leg is no charge under way, though the start count keeps the planned draw; a start pending in a hot-water leg is a charge under wa
+10:55:28 KILLED custom_components/heatpump_optimizer/dhw_start.py:84 CONST by tests/features_actuation.py (110s): the tank is evidence of a charge from under its start temperature to the set-point or a fall of 1 K; a stopped or switched-off pump and a mode without hot water

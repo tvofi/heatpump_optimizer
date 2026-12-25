@@ -1,4 +1,9 @@
 {
+  "custom_components/heatpump_optimizer/dhw_start.py:<module> CONST 56bc27ca": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "CHARGE_FALL_K = 1.0",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`CHARGE_FALL_K = 2.0`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/dhw_start.py:charge_lasts BOOLOP 96f773a0": {
     "killed_by": "tests/features_actuation.py",
     "old": "    if read or (below_c is not None and tank_c < below_c):",
