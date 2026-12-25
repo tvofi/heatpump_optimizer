@@ -198,4 +198,4 @@ instrument self-tests rc=1 (89 of 89 steps)
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: replay rc=1: FAIL install-away.json: cycle_cost  [2 offender(s): cpu_ratio 1137 over its budget 1065 | loop_cpu_ratio 0.4156 over its budget 0.2503]
 REASON: self-test self-tests-outside-seat rc=1: FAIL D1 mode=cells seats=3 universe=144 [s1:144f/100265loc, s2:144f/100265loc, s3:144f/100265loc]
-VERDICT: INCOMPLETE
+VERDICT: FAIL
