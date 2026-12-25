@@ -28,3 +28,4 @@
 1798167203 INBOX acked through 2
 1798167409 CKPT received orchestrator STOP; letting pinfast publish its record snapshot 17487f8709ce
 1798167937 CKPT DONE ref ciproxy/pinfast-b-26076b31-mode (4ffc7837) VERDICT: INCOMPLETE, 7 pins written, 13 sites not run after STOP snapshot 91549df5808e
+1798167941 DONE finished
