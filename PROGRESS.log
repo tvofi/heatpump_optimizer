@@ -10,3 +10,4 @@
 1798236006 HB waits for done-rest
 1798236060 HB waits for never
 1798236153 CKPT all 23 installs reproduced; waiting for actuator installs, then the verdict snapshot 65b68d6ccce7
+1798236157 HB waits for never2
