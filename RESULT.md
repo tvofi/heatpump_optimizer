@@ -16,7 +16,7 @@ tests/assistant.py rc=0 seconds=3
 tests/boost_duration.py rc=0 seconds=0
 tests/debug_collect.py rc=0 seconds=2
 tests/deployment_shape.py rc=0 seconds=3
-tests/ha_contract.py NOT RUN
+tests/ha_contract.py rc=0 seconds=0
 tests/manual_plan.py NOT RUN
 tests/open_meteo.py NOT RUN
 tests/solar_alignment.py NOT RUN
@@ -35,4 +35,5 @@ tests/assistant.py rc=0 seconds=3
 tests/boost_duration.py rc=0 seconds=0
 tests/debug_collect.py rc=0 seconds=2
 tests/deployment_shape.py rc=0 seconds=3
+tests/ha_contract.py rc=0 seconds=0
 
