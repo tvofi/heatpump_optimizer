@@ -9,7 +9,7 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/structure.py rc=1 (46 s, lo
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/optimality.py rc=0 (184 s, logs/001.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_surface.py rc=0 (83 s, logs/002.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_model.py rc=1 (112 s, logs/003.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_dhw.py: NOT RUN
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_dhw.py rc=1 (136 s, logs/004.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_plan.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_inputs.py: NOT RUN
@@ -120,7 +120,49 @@ mypy-3: NOT RUN
     |     opt._space_avail, opt._dhw_requirement = state
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     | ValueError: too many values to unpack (expected 2, got 3)
+    the last lines:
+    |   ok   #4437 (separate tank, one zone): away, a tank under the away minimum is still charged to it
+    |   ok   #4437 (separate tank, one zone): away, a due legionella cycle reaches a temperature that credits it, on less energy than at home
+    |   ok   #4437 (separate tank, two zones): away, a 40 C tank over a 20 C away minimum plans no hot water
+    |   ok   #4437 null control (separate tank, two zones): the same house at home plans hot water
+    |   ok   #4437 (separate tank, two zones): away, a tank under the away minimum is still charged to it
+    |   ok   #4437 (separate tank, two zones): away, a due legionella cycle reaches a temperature that credits it, on less energy than at home
+    |   ok   #4437 (combi store): away, a 40 C tank over a 20 C away minimum plans no hot water
+    |   ok   #4437 null control (combi store): the same house at home plans hot water
+    |   ok   #4437 (combi store): away, a tank under the away minimum is still charged to it
+    |   ok   #4437 (combi store): away, a due legionella cycle reaches a temperature that credits it, on less energy than at home
+    |   ok   #4437 (wood tank with coil): away, a 40 C tank over a 20 C away minimum plans no hot water
+    |   ok   #4437 null control (wood tank with coil): the same house at home plans hot water
+    |   ok   #4437 (wood tank with coil): away, a tank under the away minimum is still charged to it
+    |   ok   #4437 (wood tank with coil): away, a due legionella cycle reaches a temperature that credits it, on less energy than at home
+    |   ok   a combi store after its disinfection cycle: no step without a hot-water charge warms it over the user's 55 C limit
+    |   ok   the pump's space heat stops a combi store at the user's limit, or at the pump's outlet or the buffer's maximum where that is lower; other heat passes the limit up to the buffer's maximum; a store already above it cools as it would
+    |   ok   null control: a separate hot-water tank leaves the buffer its own maximum
+    |   ok   a floor circuit piped straight to a store that also makes the hot water is told so, as the lower floor or as a zone group
+    |   ok   null control: with a valve before the floor, a hot-water tank of its own, one zone or no hot water nothing is said
+    |   ok   where the emitters need water over the user's limit the pump's space heat goes to that and no further, never over the pump's outlet or the buffer's maximum; a need under the limit moves nothing
+    |   ok   small radiators that need 47.8 C water keep the rooms as warm under a hot-water limit of 40, 45 or 50 C as without one (0.94, 0.52 and 0.21 kelvin-hours a day under the minimum, each within 0.1, where a strict limit of 40 gives 1.20), and the store goes no higher than they need or the limit
+    |   ok   emitters that need cooler water than the limit leave the store at the limit through the cheap night
+    |   ok   at a step whose hot water asks for a disinfection cycle's 60 C the pump's space heat goes to that and no further, never over the pump's outlet; null: a need of 50 C, or none, leaves the user's limit
+    |   ok   the scalar, the batched and the joint walk of a plan let the pump's space heat take a combi store over the limit of 55 C at the steps a cycle asks for it, and at no other step; null: without the request none does
+    |   ok   at -8 C, where the radiators take nearly all the pump makes, a due disinfection cycle in a combi store with a limit of 55 C reaches 60 C and holds it on no more than the pump's 6 kW, missing no hot water, with one efficiency for heating and hot water; the published hour is the shipped cycle
+    |   ok   every step that asks the store for more than the limit is hot water with the cycle's reason, which writes 60 C to the pump, and no other step has it
+    |   ok   a cycle that waits for a cheap spell on a day at -8 C starts its run-up in time: from 50 C the store meets what every step of it asks, reaches 60 C and holds it
+    |   ok   a cycle that waits for a cheap spell on a day at -8 C starts its run-up in time: from 45 C the store meets what every step of it asks, reaches 60 C and holds it
+    |   ok   a plan whose cheapest steps open on an Off hour runs its due disinfection cycle where the whole hold fits: 60 C for three steps, asked of the store at no Off step, and the pump rests through the Off hour
+    |   ok   with a disinfection cycle due, every plan of a combi store keeps to the mode, the user's pins, the off windows and the pump's 6 kW, and lifts the store over the limit at no step the cycle may not run at
+    |   ok   a mode without hot water plans no cycle and claims none, pinned or not, and releases nothing; nor does an Off window release a step
+    |   ok   a manual plan holds a cycle's time only: beside the held slots where a stretch before its deadline fits, releasing none; else it takes the fewest of them, says so in released_dhw and reaches 60 C
+    |   ok   nor does heating pinned on hold a cycle back past its deadline, and beside it the cycle takes other steps
+    |   ok   no step of a combi store's plan asks a 6 kW pump for more than 6 kW, heating and hot water together: at one price, pinned on for both, with a least draw, and through a disinfection cycle
+    |   ok   where every third step is Off no stretch holds a cycle: none is planned, none is claimed, and nothing goes over the user's limit; the timer still runs, so it stays due
+    | Traceback (most recent call last):
+    |   File "./tests/features_dhw.py", line 912, in <module>
+    |     _lim_pl._off_for_a_cycle(_lim_off, 2, False), _lim_pl._off_for_a_cycle(np.isin(np.arange(8), (1, 3, 5, 7)), 2, False), _lim_pl._off_for_a_cycle(np.isin(np.arange(8), (1, 3, 5, 7)), 2, True),
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^
+    | AttributeError: module 'heatpump_optimizer.dhw_planner' has no attribute '_off_for_a_cycle'. Did you mean: 'off_for_a_cycle'?
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/structure.py rc=1: FAIL class_excess_loc 15539 > 15430 (+109)
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_model.py rc=1: FAIL the census drives exactly the readers the AST enumerates (no reader undriven, no driver stale)  [[('thermal_model', 'combi_space_net_kw')]]
+REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_dhw.py rc=1: AttributeError: module 'heatpump_optimizer.dhw_planner' has no attribute '_off_for_a_cycle'. Did you mean: 'off_for_a_cycle'?
 VERDICT: INCOMPLETE
