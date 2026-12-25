@@ -23,3 +23,4 @@
 1798232369 HB alive
 1798232372 HB waits for done-push
 1798232644 HB waits for done-push
+1798232701 DONE finished: arch pair PASS on PR 4921 head (2074 s) and push form (1943 s), RESULT on ciproxy/4921-da51-arch
