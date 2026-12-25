@@ -10,7 +10,7 @@ PLANNED (every command, rc or NOT RUN):
   manual_plan rc=0
   cycle_lane rc=1
   guard_pins rc=0
-  config_flow_steps NOT RUN
+  config_flow_steps rc=0
   golden NOT RUN
   typing_ruler NOT RUN
   wood_advisor NOT RUN
@@ -28,6 +28,7 @@ boost_duration rc=0 seconds=1
 manual_plan rc=0 seconds=16
 cycle_lane rc=1 seconds=179
 guard_pins rc=0 seconds=11
+config_flow_steps rc=0 seconds=45
 FAIL LINES:
 --- cycle_lane (rc=1) ---
     | FAILED 5 of 25 checks
