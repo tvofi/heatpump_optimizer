@@ -46,3 +46,4 @@
 1798209897 HB waits for done-bp
 1798210169 HB waits for done-bp2
 1798210440 HB waits for done-bp2
+1798210653 DONE DONE handoff/rca-no-plan-held-back e6300cdf374c, body 430f81a144b0. Stacked on the hotfix tip 95d25817, not d9972053: body_push refuses that base for its stale ledger rows. State (c). A17 red on v11.1.0 and on each half of the fault alone, green on the hotfix. Merge after #4922. Leftover ref to delete: handoff-wip/rca-no-plan-held-back-body (body_push could not).
