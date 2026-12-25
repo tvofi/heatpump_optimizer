@@ -31,3 +31,7 @@
 02:01:28 PASS no working copy is left behind 
 02:01:28 SELF-TEST PASS
 02:01:34 borrowed from ciproxy/pinfast-bases-5ea352d5: 28 drivers timed or traced, 10 unchanged runs, 28 harmless runs
+02:02:04 22 site(s), 36 drivers, 23 of them traced first; 4 workers; harmless edit at custom_components/heatpump_optimizer/accuracy.py:66
+02:02:06 unchanged tests/open_meteo.py: rc=0 failed=0 0s
+02:02:06 KILLED custom_components/heatpump_optimizer/open_meteo.py:327 CMP_BOUND by tests/open_meteo.py (1s): an attempt stamped ahead of the clock refreshes at once; null: age 0 waits, until the minimum interval
+02:02:06 KILLED custom_components/heatpump_optimizer/open_meteo.py:327 CMP_BOUND by tests/open_meteo.py (1s): an attempt stamped ahead of the clock refreshes at once; null: age 0 waits, until the minimum interval
