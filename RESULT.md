@@ -7,3 +7,4 @@ PLANNED: plan_view card card_drift browser class_ratchet doc_claims harness_head
 NOT RUN (if any): see below
 plan_view rc=0 seconds=3
 not run (trap): plan_view card card_drift browser class_ratchet doc_claims harness_headers arch_score arch_score_head closure_derive closure_check
+class_ratchet rc=0 seconds=133
