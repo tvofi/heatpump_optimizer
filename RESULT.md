@@ -116,7 +116,7 @@ expected scripts:
 108-Show-the-train-launcher-refusing-its-own-fixtures rc=0 seconds=36
 109-Show-the-figure-check-refusing-its-own-fixtures rc=0 seconds=0
 110-Show-the-figure-census-pinning-its-counting-rule rc=0 seconds=0
-111-Show-the-pin-rule-refusing-every-probe-and-admitting-its-controls NOT RUN YET
+111-Show-the-pin-rule-refusing-every-probe-and-admitting-its-controls rc=0 seconds=0
 112-Show-the-GitHub-REST-client-tools-ci-ghapi-py-refusing-its-own-fixture NOT RUN YET
 113-Show-the-CI-prelude-tools-ci-prelude-py-refusing-its-own-fixtures NOT RUN YET
 114-Show-the-fast-lane-shard-planner-tools-ci-shards-py-refusing-its-own-f NOT RUN YET
