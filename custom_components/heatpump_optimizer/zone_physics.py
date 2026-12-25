@@ -251,7 +251,7 @@ def _valved_flows(
             charge, drawn, 0.0, loss, got.wood_draw, step.ext, got.wood_loss, c_buf, c_w, joined)
         held = np.minimum(wood_rate, np.maximum(0.0, WOOD_TANK_MAX_TEMP - modelled) / dt)
         wood, wood_refused = modelled + held * dt, (wood_rate - held) * c_w
-    rate, refused = tank_charge_rate(p, rate, pump_kw, buffer, c_buf, dt, joined)
+    rate, refused = tank_charge_rate(p, rate, pump_kw, buffer, c_buf, dt, step.flow_set, joined)
     source: Any = 0.0 if step.source is None else sum_groups(got.source)
     return _Flows(got.stores + got.source, buffer + rate * dt, wood, refused, wood_refused, source, drawn + source,
                   got.wood_draw, got.wood_loss)
@@ -458,7 +458,7 @@ def step_legacy_two_zone(
     model._step_buffer_refused = refused
     if throttled:
         dT_buf, model._step_buffer_refused = map(float, tank_charge_rate(
-            p, dT_buf, pump_heat_kw, T_buf, C_buf, dt_hours, q_x))
+            p, dT_buf, pump_heat_kw, T_buf, C_buf, dt_hours, flow_set, q_x))
     model._step_source_kw = src_rad + src_floor
 
     dT_upper, dT_lower, dT_slab = model._two_zone_rates(

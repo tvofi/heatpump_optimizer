@@ -9090,7 +9090,7 @@ _pf_tc = {
     "over the outlet, held by the pump": ((70.0, 55.0, 0.0, 3.0, 56.0), (-4.0, 2.0)),
 }
 _pf_tg = {k: tuple(map(float, _pf_vs.tank_charge_rate(
-    replace(_pf_plant("pump outlet 55 C"), buffer_max_temp=a, pump_max_outlet_c=b), dT, kw, t, 0.5, 0.25)))
+    replace(_pf_plant("pump outlet 55 C"), buffer_max_temp=a, pump_max_outlet_c=b), dT, kw, t, 0.5, 0.25, 30.0)))
     for k, ((a, b, dT, kw, t), _) in _pf_tc.items()}
 R.check("D2-s2-04: the tank's rate and its refused heat at, under and over each ceiling",
         _pf_tg == {k: want for k, (_, want) in _pf_tc.items()}, f"{_pf_tg}")
@@ -9099,7 +9099,7 @@ _pf_zp, _pf_zs = _pf_plant("pump outlet 55 C, combi"), _pf_plant("pump outlet 55
 R.check("the outlet bound and the tank's: 0 kW over the outlet, a finite figure on a zero step",
         _pf_tm.outlet_bounded_kw(_pf_zp, _pf_zs, 3.0, 60.0, 0.25) == 0.0
         and _pf_tm.outlet_bounded_kw(_pf_zp, _pf_zs, 3.0, 55.0, 0.0) == 0.0
-        and float(_pf_vs.tank_charge_rate(_pf_zp, 0.0, 0.0, _pf_zp.buffer_max_temp, 0.5, 0.0)[0]) == 0.0)
+        and float(_pf_vs.tank_charge_rate(_pf_zp, 0.0, 0.0, _pf_zp.buffer_max_temp, 0.5, 0.0, 30.0)[0]) == 0.0)
 # What the thermostat holds and the emitters' most read that ceiling.
 _pf_hot = {ceil: _pf_tm.ThermalModel(_pf_plant("pump outlet 55 C", two_zone_enabled=True, buffer_max_temp=70.0,
                                                pump_max_outlet_c=ceil, mixing_valve_target=30.0)) for ceil in (35.0, None)}
