@@ -252,8 +252,8 @@ def note_cooling(held: ArbiterState, inp: ArbiterInputs, signals: Any, asks_heat
 
 
 async def cycle_pass(entry: Any, held: ArbiterState, inp: ArbiterInputs, signals: Any) -> None:
-    """The cycle's pass, before it reads the signals and before any learner asks: the
-    freeze marks roll to the new interval; then the cooling pass, :func:`return_heating`
+    """The cycle's pass, run before any learner asks. The freeze marks roll to the
+    new interval. Then the cooling pass runs, :func:`return_heating`
     where due, then :func:`note_cooling` asking no heat, which clears the notices;
     in cooling the space circuit's writers hand back what they armed (``off_restore``'s
     ``cooling=True`` keys), which a latched fault holds."""

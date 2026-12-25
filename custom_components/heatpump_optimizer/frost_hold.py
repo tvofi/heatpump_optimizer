@@ -38,7 +38,10 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any, Callable
+
+from homeassistant.util import dt as dt_util
 
 from .const import CONF_OUTDOOR_TEMP_ENTITY, MODE_OFF
 from .entry_config import EntryConfig
@@ -62,6 +65,8 @@ class FrostRecord:
 
     #: The latch (:func:`_active`); ``None`` unset or opted out.
     latched: bool | None = None
+    #: When a held run was last seen (UTC), for the diagnostics.
+    ran_at: datetime | None = None
 
 
 def _record(held: ArbiterState) -> FrostRecord:
@@ -159,6 +164,7 @@ def _note_run(held: ArbiterState, inp: ArbiterInputs) -> None:
     power = inp.measured_power_kw
     if power is None or float(power) >= ran_kw(inp):
         held.ran_in.open = True
+        _record(held).ran_at = dt_util.as_utc(dt_util.now())
 
 
 def freeze_reason(coord: Any) -> str | None:
@@ -187,4 +193,5 @@ def diagnostics_view(held: ArbiterState, inp: ArbiterInputs) -> dict[str, Any]:
         "holding": on,
         "cause": cause,
         "learners_frozen": bool(held.ran_in),
+        "last_held_run": None if rec.ran_at is None else rec.ran_at.isoformat(),
     }

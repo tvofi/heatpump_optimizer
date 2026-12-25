@@ -72,6 +72,8 @@ class IntervalMark:
 
     A learner asks at a cycle about the interval since the last one, which
     every baseline it differences spans, so this is the learners' freeze.
+    ``ArbiterState`` holds one for a held write, one for a held run;
+    ``supply_hold.cycle_pass`` rolls both. Never persisted.
     """
 
     open: bool = False
@@ -135,8 +137,6 @@ class ArbiterState:
     stop_gap_k: float | None = None
     #: A supply write ``supply_hold`` held back; the step tick retries it.
     supply_held: bool = False
-    #: The cycle intervals a held write, and a pump ``frost_hold`` kept
-    #: running, overlap; ``supply_hold.cycle_pass`` rolls both. Never persisted.
     held_in: "IntervalMark" = field(default_factory=lambda: IntervalMark())
     ran_in: "IntervalMark" = field(default_factory=lambda: IntervalMark())
     #: A switch-on was refused in this cooling episode (the step tick retries
