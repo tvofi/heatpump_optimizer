@@ -234,3 +234,59 @@ reading the recorder: SQLite database /tmp/tmp3c02fn6c/home-assistant_v2.db
   ok   the synthetic fixture is what synthesize.py + export.py write
 
 -- replay install-away.json
+  ok   install-away.json: the replay ran to the end
+  16 cycles over 85 entities in 1682.3 s; cost {'cpu_ratio': 1232.8567, 'peak_kib': 3234.6, 'loop_cpu_ratio': 0.4309, 'timed': 7, 'traced': 8, 'ref_ms': 24.379264000003786, 'loop_ref_ms': 75.39737000001878}
+  record: install-away.json cpu_ratio=1744 peak_kib=4574 loop_cpu_ratio=0.6094
+  doubled arms not run: a real install's solve: 16 cycles, most of the lane's wall time (its own 'cycles over' line), so four would overrun the replay job; the arms run on the synthetic fixture
+
+-- replay synthetic-dhw-only.json
+  ok   synthetic-dhw-only.json: the replay ran to the end
+  48 cycles over 84 entities in 12.4 s; cost {'cpu_ratio': 2.9473, 'peak_kib': 1988.5, 'loop_cpu_ratio': 0.3086, 'timed': 23, 'traced': 24, 'ref_ms': 26.30804100000006, 'loop_ref_ms': 82.13351699999993}
+  record: synthetic-dhw-only.json cpu_ratio=4.168 peak_kib=2812 loop_cpu_ratio=0.4364
+  ok   synthetic-dhw-only.json: the replay ran to the end (cpu doubled)
+  cpu doubled: cost {'cpu_ratio': 5.5302, 'peak_kib': 1989.3, 'loop_cpu_ratio': 1.1748, 'injected_ratio': 1.0, 'timed': 23, 'traced': 24, 'ref_ms': 26.136054999999935, 'loop_ref_ms': 82.17498700000014}
+  ok   synthetic-dhw-only.json: the replay ran to the end (memory doubled)
+  memory doubled: cost {'cpu_ratio': 2.7042, 'peak_kib': 3977.6, 'loop_cpu_ratio': 0.2914, 'timed': 23, 'traced': 24, 'ref_ms': 27.232461999998847, 'loop_ref_ms': 83.44169099999988}
+  ok   synthetic-dhw-only.json: the replay ran to the end (loop doubled)
+  loop doubled: cost {'cpu_ratio': 4.0274, 'peak_kib': 1988.9, 'loop_cpu_ratio': 0.6282, 'injected_ratio': 1.0001, 'timed': 23, 'traced': 24, 'ref_ms': 26.29401600000003, 'loop_ref_ms': 83.70695600000033}
+  synthetic-dhw-only.json: CPU/loop ceiling spike (cpu_ratio 2.947 over its budget 2.708 | loop_cpu_ratio 0.3084 over its budget 0.1838); confirming with 1x re-measure
+  ok   synthetic-dhw-only.json: the replay ran to the end (confirmation)
+  48 cycles over 84 entities in 11.8 s; cost {'cpu_ratio': 2.7085, 'peak_kib': 1989.5, 'loop_cpu_ratio': 0.2916, 'timed': 23, 'traced': 24, 'ref_ms': 27.178722000000377, 'loop_ref_ms': 83.16796900000023}
+
+-- graded install-away.json
+  graded on the job's rulers: ref_ms 26.29 (class None), loop_ref_ms 83.17
+  ok   install-away.json: at least one cycle and one entity
+  ok   install-away.json: finite
+  ok   install-away.json: unit
+  ok   install-away.json: state_class
+  ok   install-away.json: no_default
+  ok   install-away.json: agreement
+  ok   install-away.json: cycle
+  ok   install-away.json: not_frozen
+  ok   install-away.json: away
+  FAIL install-away.json: cycle_cost  [2 offender(s): cpu_ratio 1233 over its budget 1065 | loop_cpu_ratio 0.3906 over its budget 0.2503]
+
+-- graded synthetic-dhw-only.json
+  graded on the job's rulers: ref_ms 26.29 (class ref28), loop_ref_ms 83.17
+  ok   synthetic-dhw-only.json: at least one cycle and one entity
+  ok   synthetic-dhw-only.json: finite
+  ok   synthetic-dhw-only.json: unit
+  ok   synthetic-dhw-only.json: state_class
+  ok   synthetic-dhw-only.json: no_default
+  ok   synthetic-dhw-only.json: agreement
+  ok   synthetic-dhw-only.json: cycle
+  ok   synthetic-dhw-only.json: not_frozen
+  ok   synthetic-dhw-only.json: away
+  FAIL synthetic-dhw-only.json: cycle_cost  [2 offender(s): cpu_ratio 2.708 over its budget 2.708 | loop_cpu_ratio 0.2916 over its budget 0.1838]
+  ok   synthetic-dhw-only.json: cycle_cost sees a doubled cycle cpu
+  ok   synthetic-dhw-only.json: the cpu arm doubles the whole span cpu_ratio times
+  ok   synthetic-dhw-only.json: cycle_cost sees a doubled cycle memory
+  ok   synthetic-dhw-only.json: cycle_cost sees a doubled cycle loop
+  ok   synthetic-dhw-only.json: the loop arm doubles the whole span loop_cpu_ratio times
+  ok   AWAY_COVERED names committed fixtures
+  ok   the doubled-cost arms are skipped on committed fixtures only, never all
+
+replay lane wall time 1766.1 s
+  ok   lane wall time within the pull-request replay job's headroom
+
+2 of 233 replay checks FAILED
