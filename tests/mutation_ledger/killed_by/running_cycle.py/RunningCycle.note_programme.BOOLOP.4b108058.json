@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/running_cycle.py:RunningCycle.note_programme BOOLOP 4b108058",
+  "killed_by": "tests/features_dhw.py",
+  "old": "        self.programme_went_off = self.programme_went_off or (self.programme_was_on and observed is False)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`self.programme_went_off = self.programme_went_off or (self.programme_was_on or observed is False)`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
+}

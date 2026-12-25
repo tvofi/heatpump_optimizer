@@ -1739,4 +1739,111 @@ def _r12_running():
 _r12_table("R12: no held cycle is not a running one", _r12_running, ((), False))
 
 
+def _r12_block_at(seconds):
+    """The interrupt of a cycle by a block set ``seconds`` after it began."""
+    coord = _dh_coord()
+    held = _r12_boost.held_for(coord)
+    held.blocked["dhw"] = _R12_T0 + timedelta(hours=1, seconds=seconds)
+    held.block_length["dhw"] = timedelta(hours=1)
+    return _dh_leg_mod.cycle_interrupt(_R12_T0, coord._mode, coord.entry, held, {}, PumpSignals(), "")
+
+
+_r12_table("R12: only a block set after the cycle began is a person ending it", _r12_block_at,
+           ((0,), None), ((1,), "hand"))
+
+
+def _r12_owned():
+    return _dh_leg_mod.read_record({"disinfection_owned": ["", "switch.a", 3]}).owned
+
+
+_r12_table("R12: only named switches are read back as owned", _r12_owned, ((), ("switch.a",)))
+_r12_table("R12: a held time with no minutes is not stored",
+           lambda: _dh_leg_mod.stored_form(_dh_leg_mod.CycleRecord(hold_last=_R12_T0)), ((), {}))
+
+
+def _r12_followed(active):
+    """The start and peak written to a guard, read back."""
+    guard = _r12_guard()[1]
+    guard.boost_active = active
+    guard.boost_started, guard.boost_peak = _R12_T0, 55.0
+    return guard.boost_started, guard.boost_peak
+
+
+_r12_table("R12: a start and a peak are written to a followed cycle only", _r12_followed,
+           ((True,), (_R12_T0, 55.0)), ((False,), (None, None)))
+
+
+async def _r12_idle():
+    rig, guard = _r12_guard()
+    rig.action = {"dhw_reason": "idle"}
+    await guard.async_track_cycle(50.0)
+    return guard.boost_active
+
+
+_r12_table("R12: a plan that commands no cycle opens no boost", _r12_idle, ((), False))
+
+
+async def _r12_unverified():
+    """(held minutes, warned) after a boost with no probe closes with held minutes left."""
+    rig, guard = _r12_guard(dhw_temp_entity="")
+    rig.action = {"dhw_reason": _DH_LEG}
+    await guard.async_track_cycle(None)
+    guard.hold_minutes = 5.0
+    said = []
+    handler = _dh_logging.Handler()
+    handler.emit = lambda record: said.append("cannot be verified" in record.getMessage())
+    _dh_leg_mod._LOGGER.addHandler(handler)
+    try:
+        await guard.async_track_cycle(None)
+        rig.action = {"dhw_reason": "idle"}
+        await guard.async_track_cycle(None)
+    finally:
+        _dh_leg_mod._LOGGER.removeHandler(handler)
+    return guard.hold_minutes, any(said)
+
+
+_r12_table("R12: an unverifiable boost drops its held minutes and says so", _r12_unverified, ((), (0.0, True)))
+
+
+def _r12_unanchored():
+    guard = _r12_guard()[1]
+    guard.overdue_periods = 2
+    guard.check_overdue()
+    return guard.overdue_periods
+
+
+_r12_table("R12: the overdue count stands until the countdown has a start", _r12_unanchored, ((), 2))
+
+
+def _r12_cause(why, expired, went_off):
+    cycle = _dh_leg_mod.RunningCycle(_R12_T0)
+    cycle.programme_went_off = went_off
+    return cycle.cause(why, expired, _R12_T0)
+
+
+_r12_table("R12: an interrupt names the close before the programme does, and an unexpired one is the plan moving on",
+           _r12_cause, (("hand", False, True), "hand"), (("cut_off", True, True), "moved"),
+           ((None, False, False), "moved"))
+
+
+def _r12_silent_retry():
+    return tuple(_dh_leg_mod.judge(peak=None, target=60.0, why=None, cause="moved", unhonoured=False,
+                                   probe=True, pending=True, attempt_peak=55.0))
+
+
+_r12_table("R12: a silent reading inside a retry records nothing", _r12_silent_retry,
+           ((), (False, None, False, False, False, None, ())))
+
+
+def _r12_adopted():
+    state = ThermalState(room_temperature=21.0, slab_temperature=23.0, outdoor_temperature=0.0)
+    _r12_mem.TankMemory(FakeHass(), "r12_adopt").adopt(state, _r12_mem.TankLevels(None, 33.0, None, "read"))
+    state.dhw_publishable = False
+    return state.buffer_tank_temperature, state.dhw_shown(47.0), state.dhw_shown(None)
+
+
+_r12_table("R12: a buffer level is adopted, and a reading is shown over an unpublishable level", _r12_adopted,
+           ((), (33.0, 47.0, None)))
+
+
 sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))
