@@ -94,3 +94,4 @@
 1798194990 CKPT combined head 4b225e9c is green (prepr rc 0, goldens, gate); main was stamped 11.1.0 with batch C in it, so our claims for 11.0.9 would be stale: merging main before the handoff snapshot bb0d9d391099
 1798195504 HB alive
 1798196112 HB alive
+1798196531 HB merged head ab74c976: prepr rc 0, features rc 0, goldens and pins clean; entities and the gate finishing, then the combined handoff
