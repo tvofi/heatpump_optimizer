@@ -617,8 +617,8 @@ _br_table("an objective stands as it is without a combi store's flux, and is ask
 
 # --- the hot water of a combi store against a fixed space plan -------------------------------------------
 def _bl_exchanged(rounds, misses, commits=None, falls=()):
-    """The plan an exchange takes, by its letter: ``rounds`` what each build gives, ``misses`` what each plan misses on the joint walk,
-    ``commits`` the plan of the last build where the solve plans runs, ``falls`` how far each falls under the requirement."""
+    """The plan an exchange takes, by its letter. ``rounds`` is what each build gives, ``misses`` what each plan misses on the joint walk.
+    ``commits`` is the plan of the last build where the solve plans runs, ``falls`` how far each falls under the requirement."""
     plans = {name: _br_np.array([float(ord(name))]) for name in "ABCDE"}
     letter = lambda plan: chr(int(plan[0]))  # noqa: E731
     left = list(rounds)
@@ -2865,7 +2865,7 @@ class _HdrSettled(BaseException):
 
 
 def _hdr_combi(cost, slack=None, plans=None):
-    """The first exchange of a solve whose rounds settle before their cap, else its last: where a store at its limit keeps the
+    """The first exchange of a solve whose rounds settle before their cap, else its last. Where a store at its limit keeps the
     plan moving to the cap, the committed build on the last flux may rightly be refused beside the round taken."""
     opt = _StoreOpt(ThermalModel(_ct_params()), _StoreCfg(
         horizon_hours=24, time_step_minutes=15, target_temp=21.0, min_temp=19.0, max_temp=23.0, cycling_cost=cost))

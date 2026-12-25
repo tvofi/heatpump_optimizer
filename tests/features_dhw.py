@@ -747,8 +747,8 @@ _lim_cycle = dict(dhw_legionella_enabled=True, dhw_legionella_temp=60.0, dhw_com
 
 
 def _lim_refused(prices, limit=55.0, tap=40.0, **over):
-    """A combi store at ``limit``, no cycle due: the heat the published plan pays for and the store refuses, kWh, read
-    off its own walk, the hottest store, the steps walked, the kelvin-hours a day the store is short of ``tap`` in a window and the readings in a row at 59.5 C or more."""
+    """A combi store at ``limit``, no cycle due, read off its own walk: the heat the published plan pays for and the store refuses, kWh,
+    the hottest store and the steps walked. Then the kelvin-hours a day it is short of ``tap`` in a window, and the readings in a row at 59.5 C or more."""
     params = ThermalParameters(
         dhw_enabled=True, dhw_tank_volume=200.0, dhw_min_temp=tap, dhw_setpoint=limit, dhw_windows=[(6.0, 9.0), (17.0, 22.0)],
         dhw_daily_consumption=150.0, max_electrical_power=6.0, heat_loss_coefficient=0.2, **_aw_setups["combi store"], **over)

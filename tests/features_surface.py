@@ -1356,8 +1356,8 @@ _br_table("a circuit round the valve settles at the hottest the tank is charged 
 
 
 def _bd_behind(params, nodes, losses):
-    """In the hottest house the tank can hold: whether the pump makes, and the zones lose beyond their gains, what the circuit round the valve
-    draws from the tank and the one behind it at its own curve; else the three, kW."""
+    """Whether, in the hottest house the tank can hold, the pump makes what the zones lose beyond their gains. That heat is what the circuit
+    round the valve draws from the tank and the one behind it at its own curve; else the three, kW."""
     model = _br_tm.ThermalModel(params)
     made = {}
     (ua, top, _), (direct, _, _) = _br_vs._valve_draw_circuits(model, _br_start, -5.0, 0.0, 0.0)
