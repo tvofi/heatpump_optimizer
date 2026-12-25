@@ -43,3 +43,4 @@
 1798195340 HB alive
 1798195444 CKPT job 2 derive running: rolling recording snapshot 31db40930311
 1798195684 CKPT job 2 derive running: stress done, class_ratchet recording snapshot 694a39e4747d
+1798195924 CKPT job 2 derive running: class_ratchet and rolling done, remaining scripts in progress snapshot 0a0ac957b580
