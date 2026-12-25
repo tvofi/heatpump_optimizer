@@ -19,6 +19,11 @@
     "old": "        if not undecided:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=2."
   },
+  "custom_components/heatpump_optimizer/fabric_learning.py:learned_zone_temperature GUARD_OFF 514d0ec2": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if params.nzone_active:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=13."
+  },
   "custom_components/heatpump_optimizer/heat_curve.py:_saved_ahead RETURN_DEL 574e850d": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return running",
