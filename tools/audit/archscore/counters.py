@@ -46,7 +46,7 @@ from pathlib import Path
 
 from .metrics import common as C
 from .metrics import family_splits as F
-from .metrics.common import external_imports, unlabelled
+from .metrics.common import package_imports, unlabelled
 
 PKG = C.PKG_REL
 BUILTIN_TYPES = C.BUILTIN_TYPES
@@ -180,8 +180,9 @@ def gapped_clones(S, trees, gap: int | None = None) -> list[list[tuple[str, str,
     neither a difference nor a node (counter C26): labelling a copy hides no pair and lifts none over the
     threshold. ``gap`` bounds the statements a window skips; ``0`` is the shared census, which ``tests/arch_score_head.py`` holds it to."""
     windows: dict[str, set] = defaultdict(set)
+    imported = package_imports(dict(trees))
     for path, tree in trees:
-        rel, modalias, imports = str(path.relative_to(S.REPO_ROOT)), S._module_aliases(tree), external_imports(tree)
+        rel, modalias, imports = str(path.relative_to(S.REPO_ROOT)), S._module_aliases(tree), imported[path]
         for fn in S.all_functions(tree):
             local, owner, stack = S._local_names(fn), (rel, fn.name, fn.lineno), [fn]
             while stack:
