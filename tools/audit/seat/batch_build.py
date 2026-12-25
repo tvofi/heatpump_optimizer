@@ -547,7 +547,7 @@ def build(repo, plan: dict, verdicts: list[Verdict]) -> int:
         else:
             r = run(repo, "merge", "--no-ff", "-m", message(m, plan["batch"]), m.sha, ok=(0, 1))
             if r.returncode:
-                files = run(repo, "diff", "--name-only", "--diff-filter=U", "-z").stdout.split("\0")
+                files = run(repo, "diff", "--no-renames", "--name-only", "--diff-filter=U", "-z").stdout.split("\0")
                 files = [f for f in files if f]
                 if not files:
                     raise Unavailable(f"git merge {m.name}: {(r.stderr or r.stdout).strip()[:300]}")

@@ -423,6 +423,7 @@ ROUND_RECORDS = frozenset({
     ("tools/pr/gh_comment.py", "REAL_NEGATIVES"),          # bodies really posted, verbatim
     ("tools/audit/classes/n_step_grid.py", "STEP_GRID"),   # the class's round-11 D14 harness
     ("tools/audit/classes/n_swallowed_failure.py", "D1"),  # the class's round-11 D1 sweep
+    ("tools/ci/shards.py", "READERS"),                    # a reader's path in round 4's directory
 })
 
 

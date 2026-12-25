@@ -409,6 +409,7 @@ def self_test() -> int:
          {**ctl, "tools/pr/u.py": f"import subprocess\nL = ['{c}']\nsubprocess.run(['git', 'add', *L])\n"}),
         ("a control named only in a message is refused", f"UNSTARTED {c}", "", {**ctl, "tools/pr/u.py": f"print('see {c}')\n"}),
         ("a control a run line reads but does not start is refused", f"UNSTARTED {c}", f"grep x {c}", ctl),
+        ("a control after an interpreter's own argument is refused", f"UNSTARTED {c}", f"bash x {c}", ctl),
         ("a control on a run line without --self-test is started (null)", None, f"python3 -I {c}", ctl),
         ("a control that code imports is started (null)", None, "", {**ctl, "tools/pr/u.py": "import x_mutants\n"}),
         ("a control that code imports from is started (null)", None, "", {**ctl, "tools/pr/u.py": "from x_mutants import y\n"}),
