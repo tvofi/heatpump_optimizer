@@ -2,3 +2,4 @@
 1798197521 CKPT box.sh 1 started detached at c9d2c1af snapshot e5b662bb735a
 1798197530 CKPT heartbeat: box 1 running snapshot e580a0df96db
 1798197592 DONE STOPPED: Replaced by a newer row set: publish what you have, then end.
+1798197680 CKPT restarted box.sh first (earlier attempt passed a wrong argument: BOX-FAIL which) snapshot 967f61273a0e
