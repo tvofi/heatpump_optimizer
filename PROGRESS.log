@@ -40,3 +40,4 @@
 1798179560 HB alive
 1798179570 CKPT ran tests/golden.py rc=0 snapshot c646cb437ef2
 1798179596 CKPT ran tests/guard_pins.py rc=0 snapshot b16ea4451ec4
+1798179848 CKPT ran tests/harness_headers.py rc=0 snapshot 03bdea043539
