@@ -110,3 +110,5 @@
 11:06:04 crash only custom_components/heatpump_optimizer/freq_control.py:277 GUARD_OFF under tests/features.py: TypeError: 'NoneType' object is not subscriptable
 11:08:08 KILLED custom_components/heatpump_optimizer/dhw_start.py:91 GUARD_OFF by tests/features.py (760s): D16-s1-02: a space step with no Heating option writes the tank set-point at tank 20 + hysteresis 5 = 25, below the gate value
 11:23:11 unchanged tests/features_plan.py: rc=0 failed=0 1016s
+11:25:33 harmless comment under tests/features_plan.py: LIVES 1045s
+11:25:33 crash only custom_components/heatpump_optimizer/freq_control.py:277 GUARD_OFF under tests/features_plan.py: TypeError: 'NoneType' object is not subscriptable
