@@ -16,3 +16,4 @@
 1798183879 CKPT entities run finished; reading result for publish check snapshot 614726c0028d
 1798183899 HB alive
 1798183900 CKPT entities run killed by OOM once (rc 137); re-running detached once, kill reported as NOT RUN not FAIL
+1798183905 DONE finished: result is final
