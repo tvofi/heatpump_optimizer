@@ -1,4 +1,4 @@
-VERDICT: INCOMPLETE
+VERDICT: FAIL
 head=8846b9404fddc30afd8907abf46436edc0d83bc1
 box=ciproxy-d-red-list-8846b940-1 (box 1 of 2)
 tree=e6448691b4409e23c8ef2ccfae713411a451f650
@@ -200,4 +200,4 @@ pool: run.sh default order, 47 invocations less tests/entities.py and tests/stre
     |   FAIL the pinned census passed under HPO_TYPING_PYTHON  [/opt/hpo/venv-ha/bin/python exited 1; its own output is above. A non-zero exit is the census growing, or guard 2 refusing an unpinned interpreter]
     | 
     | 1 of 12 typing-ruler source checks FAILED
-VERDICT: INCOMPLETE
+VERDICT: FAIL
