@@ -39,3 +39,4 @@
 1798232183 CKPT run 3 of 4 published: MAIN synthetic-dhw-only rc=1 snapshot 64f75099f710
 1798232188 CKPT run 4 of 4 published: D synthetic-dhw-only rc=1 snapshot 7f6f17bbc144
 1798232192 CKPT final verdict published: VERDICT: FAIL no figures for D synthetic-dhw-only snapshot 0b37bfd935f9
+1798232196 CKPT published INCOMPLETE stage=verdict snapshot 67ad5b67a904
