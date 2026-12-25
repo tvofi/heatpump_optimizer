@@ -7,3 +7,4 @@
 1798237766 HB waits for done-never-extract
 1798237838 CKPT setup refused on py3.13 (HA 2026.12.3 needs >=3.14.2); rebuilding venv on 3.14 and rerunning stable arm snapshot 6962c5a4d112
 1798237843 HB waits for done-nightly-ha2
+1798238001 CKPT DONE: batch F stable arm green, 67 of 67, VERDICT PASS, published ref ciproxy/batchf-ac02a021-nightly-stable snapshot 515f2632d850
