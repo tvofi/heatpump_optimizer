@@ -1,3 +1,4 @@
 1798162888 INIT r12-fix-gov-selftest-policy
 1798162918 HB alive
 1798162947 CKPT design and verdict read, spike applied on main, builders next snapshot b7e16d5285c0
+1798163071 CKPT stamp barrier green, hook and workflow rows green; shell tools and pre-bash in build snapshot a657f52e4b11
