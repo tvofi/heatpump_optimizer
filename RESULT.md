@@ -8,7 +8,7 @@ tree=433050d8f6c5f4e7a32707b2012508e35aea6c66
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/class_ratchet.py rc=0 (83 s, logs/000.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/harness_headers.py rc=0 (214 s, logs/001.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/entities.py rc=-9 (1418 s, logs/002.log)
-node tests/card_drift.mjs: NOT RUN
+node tests/card_drift.mjs rc=1 (0 s, logs/003.log)
 
     FAIL a3:roster  [1 registered, 84 in the committed collect() roster; missing=['binary_sensor.heat_pump_optimizer_away_mode', 'binary_sensor.heat_pump_optimizer_external_heat_source', 'binary_sensor.heat_pump_optimizer_input_problem', 'binary_sensor.heat_pump_optimizer_mold_floor_breach', 'binary_sen
     ok   a3:roster fails when the registered ids are not collect()'s set
@@ -283,6 +283,10 @@ node tests/card_drift.mjs: NOT RUN
     |   ok   and the probe rule finds no step where none runs (ci-ratchet, its null control)
     |   ok   the CI ratchet is wired into a push-to-main job that never --records
     |   ok   the CI ratchet refuses a non-finite, mistyped or unknown budget row
+    FAIL: plan payload /tmp/plandata-456ec4289a59.json not found -- run tests/plan_view.py first
+    the last lines:
+    | FAIL: plan payload /tmp/plandata-456ec4289a59.json not found -- run tests/plan_view.py first
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/entities.py rc=-9: FAIL a3:roster  [1 registered, 84 in the committed collect() roster; missing=['binary_sensor.heat_pump_optimizer_away_mode', 'binary_sensor.heat_pump_optimizer_external_heat_source', 'binary_sensor.heat_pump_optimizer_input_prob
+REASON: node tests/card_drift.mjs rc=1: FAIL: plan payload /tmp/plandata-456ec4289a59.json not found -- run tests/plan_view.py first
 VERDICT: INCOMPLETE
