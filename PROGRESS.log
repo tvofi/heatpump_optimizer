@@ -69,3 +69,4 @@
 1798221406 CKPT selftest step machinery-ratchet rc=0 snapshot 23ed763e7d66
 1798221413 CKPT selftest step codeql-leg-scope rc=0 snapshot 59827815ea30
 1798221420 CKPT selftest step merge-fast-path rc=0 snapshot ccdceda6357a
+1798221427 CKPT selftest step p3-move-ledger-and rc=0 snapshot e97cda4e6a23
