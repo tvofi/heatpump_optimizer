@@ -352,6 +352,17 @@
      "steps": [
       "M1"
      ]
+    },
+    {
+     "files": [
+      "tools/release/**"
+     ],
+     "steps": [
+      "M1",
+      "M2",
+      "M3",
+      "M4"
+     ]
     }
    ],
    "s2": [
@@ -487,8 +498,7 @@
       "tools/policy/**",
       "tests/features_{a,c,d}*",
       "tests/g*",
-      "tools/pr/**",
-      "tools/release/**"
+      "tools/pr/**"
      ],
      "steps": [
       "M1",
