@@ -51,7 +51,7 @@ expected scripts:
 043-Show-the-orchestrator-tick-deciding-its-own-fixtures rc=0 seconds=4
 044-Refuse-a-self-testing-seat-instrument-that-no-step-runs rc=0 seconds=0
 045-Show-the-review-strength-enumerator-deciding-its-own-fixtures rc=0 seconds=7
-046-Show-the-critical-path-and-flow-instruments-deciding-their-own-fixture NOT RUN YET
+046-Show-the-critical-path-and-flow-instruments-deciding-their-own-fixture rc=0 seconds=1
 047-Show-the-body-PATCH-refusing-its-own-fixtures NOT RUN YET
 048-Show-the-regret-oracle-reading-its-planted-and-null-controls NOT RUN YET
 049-Show-the-self-tests-outside-tools-audit-seat-refusing-their-own-fixtur NOT RUN YET
