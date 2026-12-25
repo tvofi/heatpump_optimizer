@@ -5,3 +5,4 @@
 1798163243 HB mutation lane and ledger mutants running
 1798163522 HB alive
 1798163746 CKPT A, B, C, G proven; D, E, F builders running; ledger end to end running snapshot 6b08bf98ce0b
+1798163947 CKPT ledger proven end to end at both ends; waiting on D, E, F rows snapshot d2ddac5587e8
