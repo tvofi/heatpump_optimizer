@@ -21,7 +21,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-GOV-selftest-policy (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-GOV-metrics (stage design): no branch pushed yet, so nothing to fetch
 - R12-EVAL-COVERAGE (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-EVAL-COVERAGE-READ (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-EVAL-COVERAGE-READ (stage handoff): no branch pushed yet, so nothing to fetch
 - R12-CLASS-CLOSE-PRODUCT (stage in-progress, branch `handoff/r12-class-close-product-p1`): `git fetch origin handoff/r12-class-close-product-p1 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-NZONE-LEARNER (stage handoff, branch `handoff/r12-fix-nzone-learner-p2`): `git fetch origin handoff/r12-fix-nzone-learner-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-NZONE-SOLVER (stage handoff, branch `handoff/r12-fix-nzone-solver`): `git fetch origin handoff/r12-fix-nzone-solver && git worktree add --detach $SEAT/wt FETCH_HEAD`
@@ -36,7 +36,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-SEAM-inputs-freshness-F (stage handoff, branch `handoff/r12-fix-inputs-freshness-f`): `git fetch origin handoff/r12-fix-inputs-freshness-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-structure-counters-F (stage handoff, branch `handoff/seam-structure-counters-f`): `git fetch origin handoff/seam-structure-counters-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-GOV-inherited-red (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-GOV-merge-classes (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-GOV-merge-classes (stage handoff): no branch pushed yet, so nothing to fetch
 - R12-TEXT-tools-stable (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-GOV-ledger-tools (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-MOVE-M4-OPTIONS-SCHEMA (stage handoff, branch `handoff/r12-move-m4-options-schema`): `git fetch origin handoff/r12-move-m4-options-schema && git worktree add --detach $SEAT/wt FETCH_HEAD`
