@@ -37,7 +37,7 @@ self-test codeql-leg-scope rc=0 (0 s, logs/028.log)
 self-test merge-fast-path rc=0 (0 s, logs/029.log)
 self-test p3-move-ledger-and rc=0 (0 s, logs/030.log)
 self-test temp-or-machine-path rc=0 (0 s, logs/031.log)
-self-test bare-array-expansion: NOT RUN
+self-test bare-array-expansion rc=0 (1 s, logs/032.log)
 self-test push-names-the-host: NOT RUN
 self-test orchestrator-tick: NOT RUN
 self-test selftest-wiring: NOT RUN
