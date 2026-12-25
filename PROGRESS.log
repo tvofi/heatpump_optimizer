@@ -3,3 +3,4 @@
 1798160995 CKPT waiting on full history fetch snapshot 34df76f79ebf
 1798161017 CKPT run.sh part d started detached snapshot 15dc039181ed
 1798161297 CKPT run.sh part d still running snapshot 50c5b2e6ddac
+1798161579 CKPT run.sh part d still running (features_plan) snapshot 0047ee125a1f
