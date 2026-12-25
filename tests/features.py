@@ -819,7 +819,7 @@ def _next_main_solve(coord):
     what-if a test drives next is admitted, as a cycle's would be (D9-s1-02)."""
     gate = solve_gate.gate_for(coord)
     solve_gate.begin_solve(gate)
-    solve_gate.end_solve(gate)
+    solve_gate.end_solve(gate, "")
 
 
 def _fi_fuse_held(stamp, gate):
@@ -32201,8 +32201,8 @@ async def _g1754_arm(*, swap, nested):
         nested.append("returned" if done else "blocked")
     hass.release.set()
     await task
-    if swap:
-        await second
+    if solve_gate.take_trailing(solve_gate.gate_for(coord)):
+        await coord.async_run_optimization()  # as the trailing refresh does
     return seen, o1, o2
 
 
@@ -32214,7 +32214,7 @@ _g1754_noswap_seen, _g1754_noswap_o1, _ = _asyncio.run(_g1754_arm(swap=False, ne
 _g1754_steps = lambda o: [r["step"] for r in o.released_space]  # noqa: E731
 
 R.check(
-    "a run request during an in-flight solve returns at once, recorded as its re-run, "
+    "a run request during an in-flight solve returns at once, recorded as a trailing refresh, "
     "never a second solve started beside it (#1754, the solve gate)",
     _g1754_nested == ["returned"],
     f"nested request {_g1754_nested}; 'blocked' is a second solve waiting on the gate "
@@ -102727,16 +102727,16 @@ from heatpump_optimizer import whatif as _sg_whatif  # noqa: E402
 
 _sg_g = solve_gate.SolveGate()
 _sg_idle = solve_gate.absorb_request(_sg_g, False)
-_sg_idle_flags = (_sg_g.rerun, _sg_g.trailing)
+_sg_idle_flags = (_sg_g.trailing, _sg_g.solving)
 _sg_refreshing = solve_gate.absorb_request(_sg_g, True)
-_sg_first, _sg_second = solve_gate.begin_solve(_sg_g), solve_gate.begin_solve(_sg_g)
-_sg_ends = (solve_gate.end_solve(_sg_g), solve_gate.end_solve(_sg_g))
 _sg_trails = (solve_gate.take_trailing(_sg_g), solve_gate.take_trailing(_sg_g))
+_sg_first, _sg_second = solve_gate.begin_solve(_sg_g), solve_gate.begin_solve(_sg_g)
+_sg_ends = (solve_gate.end_solve(_sg_g, ""), solve_gate.take_trailing(_sg_g))
 R.check(
     "solve_gate: an idle request is not absorbed and sets nothing; one during a refresh "
-    "trails it once; a second solve start is refused and recorded as one re-run, taken once",
+    "trails it once; a second solve start is refused and recorded the same way",
     _sg_idle is False and _sg_idle_flags == (False, False) and _sg_refreshing is True
-    and (_sg_first, _sg_second) == (True, False) and _sg_ends == (True, False)
+    and (_sg_first, _sg_second) == (True, False) and _sg_ends == (None, True)
     and _sg_trails == (True, False) and not _sg_g.solving,
     f"idle={_sg_idle} {_sg_idle_flags} refreshing={_sg_refreshing} starts={(_sg_first, _sg_second)} "
     f"ends={_sg_ends} trails={_sg_trails}",
@@ -102744,7 +102744,7 @@ R.check(
 _sg_b = solve_gate.SolveGate()
 solve_gate.begin_solve(_sg_b)
 _sg_bg = [solve_gate.admit_background(_sg_b), solve_gate.admit_background(_sg_b)]
-solve_gate.end_solve(_sg_b)
+solve_gate.end_solve(_sg_b, "")
 solve_gate.begin_solve(_sg_b)
 _sg_bg.append(solve_gate.admit_background(_sg_b))
 R.check(
