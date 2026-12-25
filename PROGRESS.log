@@ -5,3 +5,4 @@
 1798226595 CKPT plan, review and replay read; reading the rows snapshot 05f4a73a3192
 1798226627 HB corrections being written
 1798226741 CKPT rows edited, replay running snapshot a36b92ba0066
+1798226747 HB waits for done-replay
