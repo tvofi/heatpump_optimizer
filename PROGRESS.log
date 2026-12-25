@@ -1,3 +1,4 @@
 1798169164 INIT r12-ciproxy-job-d12-times-58c359c2
 1798169167 CKPT INIT: fetching refs and verifying SHAs for the d12 times job snapshot 3cc0ce46b8f3
 1798169200 HB alive
+1798169326 CKPT fetching full history and handoff-wip refs (running in background) snapshot 09e24ef41094
