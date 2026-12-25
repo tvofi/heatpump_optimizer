@@ -558,7 +558,8 @@
    ],
    "crash": {},
    "timed_out": [
-    "tests/features_actuation.py"
+    "tests/features_actuation.py",
+    "tests/config_flow_steps.py"
    ],
    "cannot_judge": [
     "tests/entities.py"
@@ -571,7 +572,6 @@
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
