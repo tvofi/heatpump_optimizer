@@ -302,6 +302,18 @@ class StandbyCooling:
             self.samples,
         )
 
+    async def async_restore(self, stored: dict[str, Any]) -> None:
+        """``load``, then record the setting in force where the store holds
+        another or none, so that an edit made before the next learned sample
+        is still seen as one."""
+        self.load(stored)
+        if "cooling_rate" in stored and stored.get("cooling_configured") != self.configured:
+            await self._save()
+
+    def as_dict(self) -> dict[str, Any]:
+        """This owner's keys of the profile store."""
+        return {"cooling_rate": self.rate, "cooling_samples": self.samples, "cooling_configured": self.configured}
+
     def superseded(self, stored: Mapping[str, Any]) -> bool:
         """Whether the setting has been edited since ``stored`` was written
         (#4926). A record from before the setting was stored says nothing of
@@ -524,11 +536,7 @@ class DhwProfileLearner:
             _LOGGER.info("Loaded learned DHW usage profile from storage")
 
         self._restore_daytypes(stored, reset_missing=True)
-        self.standby.load(stored)
-        # Record the setting in force, so that an edit made before the next
-        # learned sample is still seen as one.
-        if "cooling_rate" in stored and stored.get("cooling_configured") != self.standby.configured:
-            await self.async_save_profile()
+        await self.standby.async_restore(stored)
 
     async def async_wait_for_read(self) -> None:
         """Return once the profile store's startup read, if in flight, has landed.
@@ -550,9 +558,7 @@ class DhwProfileLearner:
         """
         return {
             "hourly_profile": self.hourly_profile,
-            "cooling_rate": self.standby.rate,
-            "cooling_samples": self.standby.samples,
-            "cooling_configured": self.standby.configured,
+            **self.standby.as_dict(),
             # #18: additive — old loaders ignore these keys.
             "profile_weekday": self.profile_weekday,
             "profile_weekend": self.profile_weekend,
