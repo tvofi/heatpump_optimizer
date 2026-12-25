@@ -46,7 +46,7 @@ expected scripts:
 038-Show-the-P3-move-ledger-and-holdout-check-refusing-their-own-fixtures rc=0 seconds=0
 039-Refuse-a-temp-or-machine-path-in-a-tracked-script-or-decision rc=0 seconds=0
 040-Refuse-a-bare-array-expansion-in-a-set-u-script rc=0 seconds=2
-041-Refuse-a-push-that-names-the-host-and-an-unregistered-pusher NOT RUN YET
+041-Refuse-a-push-that-names-the-host-and-an-unregistered-pusher rc=0 seconds=39
 042-Render-the-sweep-template-and-the-policy-re-read-predicate NOT RUN YET
 043-Show-the-orchestrator-tick-deciding-its-own-fixtures NOT RUN YET
 044-Refuse-a-self-testing-seat-instrument-that-no-step-runs NOT RUN YET
