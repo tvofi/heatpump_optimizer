@@ -2,3 +2,4 @@
 1798166487 CKPT INIT: merged tree 467ddff2, recording closures for 2d960d09..HEAD snapshot 1b2cf1d9f01d
 1798166504 HB alive
 1798166542 CKPT derive_closures whole started detached (no old ref exists): records in /root/closures-run/records snapshot 2b81ea7bf0da
+1798166824 CKPT derive running: 4 lanes, ~33 min expected snapshot b2d0f99d0f2c
