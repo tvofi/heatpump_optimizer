@@ -7236,6 +7236,63 @@ _ps_check("null, setup: an off naming nobody is still owed, one warning",
           _ps_unwatched(None, None, "setup"), (True, 1))
 
 
+async def _ps_after_restart(steps):
+    """A stop the switch did not answer, the next start with the switch off, ``steps``, then a stop."""
+    hass, entry, calls = await _ps_held()
+    hass.states.set("switch.hp", FakeState("unavailable"))
+    await ha_stop_event(hass)
+    hass, entry, calls = await _ps_up(on=False, entry_id=entry.entry_id)
+    put = _ps_live(hass)
+    for value in steps:
+        put(value)
+        await _ps_spin()
+    calls.clear()
+    return await _ps_leave("stop", hass, entry, calls)
+
+
+_ps_check("after a restart: a dropout, back on, then off at the wall: left off",
+          _ps_after_restart(["unavailable", "on", "off"]), ([], "off", False))
+_ps_check("null, after a restart: a dropout alone: turned on", _ps_after_restart(["unavailable", "off"]), _PS_ON)
+
+
+async def _ps_unread_at_setup():
+    """Whether a failed unload's hold outlives a setup that finds the switch unavailable in a person's context."""
+    hass, entry, calls = await _ps_held()
+    _ps_live(hass)("unavailable", _ps_user())
+    await _rb_unload(_rb_integ, hass, entry)
+    await _rb_setup(_rb_integ, hass, entry)
+    return _PS_KEY in _rb_or.diagnostics(entry)["armed"]
+
+
+_ps_check("setup: an unavailable switch is no person's off", _ps_unread_at_setup(), True)
+
+
+async def _ps_listeners():
+    """How many listeners of the switch a setup leaves, and how many an unload leaves."""
+    hass, entry, calls = await _ps_up()
+    count = lambda: len([x for x in hass.state_listeners if "switch.hp" in x[0]])
+    first = count()
+    await _rb_unload(_rb_integ, hass, entry)
+    return first > 0, count()
+
+
+_ps_check("an unload ends the switch's listener", _ps_listeners(), (True, 0))
+
+
+async def _ps_other_stop_key():
+    """The switches watched, a ``stop=True`` key whose target is no switch registered beside the pump's."""
+    hass, entry, calls = await _ps_up()
+    _rb_or.register_consumer("ps_probe", lambda _config: _rb_or.Restorer("number.probe", None, neutral=0.0), stop=True)
+    try:
+        return sorted(_rb_or._stop_switches(entry.runtime_data._config))
+    finally:
+        for table in (_rb_or._CONSUMERS, _rb_or._STALE, _rb_or._COOLING_RESTORES, _rb_or._STOP_RESTORES):
+            del table["ps_probe"]
+
+
+_ps_check("only an on/off target is watched for who turned it off", _ps_other_stop_key(), [_PS_KEY])
+
+
 async def _ps_fresh_process(ent, armed):
     """A removal where nothing of the integration but its package was ever imported, the record on disk."""
     hass, entry, calls = await _ps_held(ent=ent)
