@@ -1,3 +1,4 @@
 1798229311 INIT r12-ciproxy-d2-abl-bld20-cycles
 1798229473 HB alive
 1798229478 CKPT checked out c751596 detached; archived commits present; launching late.sh cycles snapshot d4bd10a652ea
+1798229485 HB waits for done-cycles
