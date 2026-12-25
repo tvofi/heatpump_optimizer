@@ -1,0 +1,7 @@
+  heavy slot: taken slot=0 label=derive-26959 expires_at=2026-12-25T04:57:00.777300+00:00
+lane plan: 1 lane(s) for 1 script(s), bound 4
+  lane 1 (18.0s recorded): tests/block_duty.py
+  [04:27:00] record tests/block_duty.py 
+  [04:27:29] done   tests/block_duty.py (exit 0)
+
+recorded into <HOME>/q12work/closures; tests/closures.json left untouched (--record-only)

@@ -1,0 +1,2 @@
+note: tests/block_duty.py lists 2 file(s) this run did not touch (safe: over-scoped)
+closure: committed closures cover every file this run touched
