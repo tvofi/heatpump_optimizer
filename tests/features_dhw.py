@@ -758,15 +758,15 @@ R.check(
 )
 
 
-def _lim_frost(outdoor=-8.0, prices=np.where(np.arange(96) < 32, 0.8, 1.6), off=None, **house):
-    """A day with a cycle due in a combi store at 45 C: the store's walk, the hot water missed as a price, the pump's two efficiencies at 57 C, the plan
+def _lim_frost(outdoor=-8.0, prices=np.where(np.arange(96) < 32, 0.8, 1.6), off=None, limits=None, start=45.0, **house):
+    """A day with a cycle due in a combi store at ``start``: the store's walk, the hot water missed as a price, the pump's two efficiencies at 57 C, the plan
     and the steps where the hot water asks for more than the user's limit."""
     model, n = ThermalModel(ThermalParameters(**{**_aw_base, **_aw_setups["combi store"], **_lim_cycle, "max_electrical_power": 6.0, "heat_loss_coefficient": 0.2, **house})), 96
     opt = HeatPumpOptimizer(model, OptimizationConfig())
     r = opt.optimize(inputs=SolveInputs(
-        state=ThermalState(room_temperature=21.0, slab_temperature=26.0, dhw_temperature=45.0, buffer_tank_temperature=45.0, outdoor_temperature=outdoor, dhw_hours_since_legionella=170.0),
+        state=ThermalState(room_temperature=21.0, slab_temperature=26.0, dhw_temperature=start, buffer_tank_temperature=start, outdoor_temperature=outdoor, dhw_hours_since_legionella=160.0),
         forecast=ForecastSeries(prices=prices, outdoor_temps=np.full(n, outdoor), wind_speeds=np.zeros(n), precipitation=np.zeros(n), solar_radiation=np.zeros(n)),
-        limits=SolveLimits(off_steps=off), start_time=datetime(2026, 1, 15, 0, 0)))
+        limits=SolveLimits(off_steps=off, **(limits or {})), start_time=datetime(2026, 1, 15, 0, 0)))
     return (np.asarray(r.buffer_temp_trajectory)[1:], r.dhw_breach_cost, [model.marginal_cop(-8.0, side, 57.0, None) for side in ("dhw", "buffer")], r,
             np.flatnonzero(np.asarray(opt._dhw_requirement)[:n] > 55.0 + 1e-6))
 
@@ -786,6 +786,13 @@ R.check(
     "every step that asks the store for more than the limit is hot water with the cycle's reason, which writes 60 C to the pump, and no other step has it",
     _lim_f[4].size > 3 and all(_lim_f[3].power_schedule[k] == 0.0 and _lim_f_kw[k] > 1.0 for k in _lim_f[4])
     and [k for k, why in enumerate(_lim_f[3].dhw_reasons) if why == _DH_LEG] == _lim_f[4].tolist(), f"asked {_lim_f[4].tolist()}, {_lim_f[3].dhw_reasons}")
+# Two dear and two cheap spells a day: the cycle waits for the second cheap one, long after the first step a charge flat out from now could reach.
+for _lim_w_from in (50.0, 45.0):
+    _lim_w = _lim_frost(prices=1.0 + 0.8 * np.sin(4 * np.pi * np.arange(96) / 96), start=_lim_w_from)
+    R.check(
+        f"a cycle that waits for a cheap spell on a day at -8 C starts its run-up in time: from {_lim_w_from:.0f} C the store meets what every step of it asks, reaches 60 C and holds it",
+        _lim_w[1] < 1.0 and _lim_w[4].size > 6 and max(map(len, "".join("x" if t >= 59.5 else " " for t in _lim_w[0]).split()), default=0) >= 3,
+        f"miss {_lim_w[1]:.0f}, asked at {_lim_w[4].tolist()}, {np.round(_lim_w[0], 1).tolist()}")
 # The cheapest steps, 40 and 41, open on an Off hour: a cycle placed on its own step alone starts there and cannot hold.
 _lim_day = np.arange(96)
 _lim_gap, _lim_shut = (_lim_day >= 42) & (_lim_day < 46), _lim_day % 3 == 2
@@ -797,6 +804,43 @@ R.check(
     max(map(len, "".join("x" if t >= 59.5 else " " for t in _lim_gapped[0]).split()), default=0) >= 3 and _lim_gapped[4].size >= 3 and not _lim_gap[_lim_gapped[4]].any()
     and float(np.sum(np.asarray(_lim_gapped[3].power_schedule)[_lim_gap] + np.asarray(_lim_gapped[3].dhw_power_schedule)[_lim_gap])) == 0.0
     and _lim_gapped[3].predictive_info["dhw_legionella_due"] is True, f"{np.round(_lim_gapped[0], 1).tolist()} asked at {_lim_gapped[4].tolist()}")
+
+
+def _lim_broken(limits, off=None, outdoor=-8.0, **house):
+    """What a combi store's day with a cycle due breaks, of what every published plan keeps: no hot water at a step where the mode, a pin or an off window allows
+    none, no step over the pump's 6 kW, no store lifted over the limit at a step the cycle may not run at, and no such step called the cycle's; whether it is due
+    in the plan, and the hot water, kWh."""
+    walk, _miss, _cop, r, _asked = _lim_frost(outdoor=outdoor, off=off, limits=dict(limits), **house)
+    hot, space, before = np.asarray(r.dhw_power_schedule), np.asarray(r.power_schedule), np.append(45.0, walk[:-1])
+    none = np.full(96, bool(limits.get("dhw_blocked"))) | (np.nan_to_num(limits.get("dhw_pins", np.ones(96)), nan=1.0) < 0.5) | (np.zeros(96) if off is None else off).astype(bool)
+    shut = none | (np.nan_to_num(limits.get("space_pins", np.zeros(96))) >= 0.5)
+    broken = {"hot water where none may run": none & (hot > 1e-9), "over the pump": space + hot > 6.001, "store lifted over the limit": shut & (walk > np.maximum(55.0, before) + 0.02),
+              "called the cycle": shut & (np.asarray(r.dhw_reasons) == _DH_LEG)}
+    return {k: np.flatnonzero(v).tolist() for k, v in broken.items() if v.any()}, r.predictive_info["dhw_legionella_due"], round(float(hot.sum()) / 4, 1), round(float(walk.max()), 1)
+
+
+def _lim_pinned(value, first, last):
+    pins = np.full(96, np.nan)
+    pins[first:last] = value
+    return pins
+
+
+# Unpinned, this day's cycle runs from step 16 to 29.
+_lim_kept = {
+    "a mode that makes no hot water": _lim_broken({"dhw_blocked": True}),
+    "hot water pinned off over the cycle": _lim_broken({"dhw_pins": _lim_pinned(0.0, 14, 32)}),
+    "pinned off all day": _lim_broken({"dhw_pins": _lim_pinned(0.0, 0, 96)}),
+    "heating pinned on over the cycle": _lim_broken({"space_pins": _lim_pinned(1.0, 14, 32)}),
+    "an off window over it, two zones": _lim_broken({}, off=(_lim_day >= 8) & (_lim_day < 24), two_zone_enabled=True),
+    "a pin and an off window, a least draw": _lim_broken({"dhw_pins": _lim_pinned(0.0, 30, 40)}, off=(_lim_day >= 16) & (_lim_day < 22), outdoor=2.0, min_electrical_power=2.0),
+}
+R.check(
+    "with a disinfection cycle due, every plan of a combi store keeps to the mode, the user's pins, the off windows and the pump's 6 kW, and lifts the store over the limit at no step the cycle "
+    "may not run at",
+    all(got[0] == {} for got in _lim_kept.values()), repr(_lim_kept))
+R.check(
+    "a mode without hot water, or a pin off all day, plans no cycle and claims none; with the cycle's own steps pinned off it runs in others",
+    [_lim_kept[k][1] for k in list(_lim_kept)[:3]] == [False, True, False] and _lim_kept["a mode that makes no hot water"][2] == 0.0 and _lim_kept["hot water pinned off over the cycle"][3] > 59.9, repr(_lim_kept))
 
 
 def _lim_sum(prices, off=None, pins=None, **house):

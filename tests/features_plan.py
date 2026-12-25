@@ -10719,12 +10719,12 @@ def _cbs_exchange(misses, runs, short=(0.0, 0.0)):
             combi_space_net_kw=lambda *a: zero, WeatherSeries=mock.MagicMock(), DhwPlanner=lambda *a: planner,
             _walked_breach=lambda o, h, d, sp, plan, req: misses[int(plan[0])]), \
             mock.patch.object(_dsp_om.heat_energy, "combi_dhw_fraction", lambda *a: len(built) + 1):
-        got = _dsp_om._combi_flux_exchange(opt, mock.MagicMock(dt=0.25, power_caps=None), planner, zero, zero.copy(), zero, 5.0)
+        got = _dsp_om._combi_flux_exchange(opt, mock.MagicMock(dt=0.25, power_caps_extra=None), planner, zero, zero.copy(), zero, 5.0)
     return int(got[0]), opt._dhw_requirement, opt._combi_dhw_fraction
 
 
-R.check("on a combi store heating keeps what hot water leaves the pump, and a capped step what it leaves the cap; null: a pair within them stands",
-        [_dsp_om._left_beside(SimpleNamespace(power_caps=c), np.array([6.0, 6.0, 1.0]), np.array([0.0, 4.5, 4.5]), 6.0).tolist() for c in (None, np.array([5.0, 4.0, 6.0]))]
+R.check("on a combi store heating keeps what hot water leaves the pump, and a capped step what it leaves the cap, never less for a heating ceiling the cap repair lowered; null: a pair within them stands",
+        [_dsp_om._left_beside(SimpleNamespace(power_caps_extra=c, power_caps=np.zeros(3)), np.array([6.0, 6.0, 1.0]), np.array([0.0, 4.5, 4.5]), 6.0).tolist() for c in (None, np.array([5.0, 4.0, 6.0]))]
         in ([[6.0, 1.5, 1.0], [5.0, 0.0, 1.0]],))
 _cbs_px, _cbs_tk = np.array([1.0, -2.0]), np.array([99.0, 49.0, 49.98, 51.0])
 R.check("the space solve's shortfall is every kelvin under the requirement at the ranking's price, no dead band; the initial tank and a warmer step pay nothing; none asked, none priced",
@@ -10885,7 +10885,7 @@ R.check("the unpriced descent's starts are clipped to the bound no stop cuts; qu
 def _cbs_built(change=None):
     """``known_build`` twice on one planner, ``change`` applied to its stub inputs in between: how many builds were made."""
     read = {n: np.full(4, 1.0) for n in DhwPlanner.READS}
-    h = SimpleNamespace(**read, power_caps_extra=np.full(4, 2.0), dhw_blocked=False, off_steps=np.zeros(4), power_caps=np.full(4, 3.0))
+    h = SimpleNamespace(**read, power_caps_extra=np.full(4, 2.0), dhw_blocked=False, off_steps=np.zeros(4), space_pins=np.zeros(4), power_caps=np.full(4, 3.0))
     planner = DhwPlanner(SimpleNamespace(params={"ua": 1.0}), {"weight": 1.0}, np.zeros(4), np.ones(4), (1.0, 2.0))
     handed, made = {"p_max": 5.0, "space_demand": np.zeros(4), "tank_exo_kw": np.zeros(4), "wood_temps": None}, []
     for step in (None, change, change):
@@ -10897,7 +10897,7 @@ def _cbs_built(change=None):
     return len(made)
 
 
-_cbs_read = [("h", n) for n in (*DhwPlanner.READS, "power_caps_extra", "dhw_blocked", "off_steps")] + [
+_cbs_read = [("h", n) for n in (*DhwPlanner.READS, "power_caps_extra", "dhw_blocked", "off_steps", "space_pins")] + [
     ("planner", n) for n in ("model", "config", "_pv_surplus", "_price_known", "charge_runs")] + [
     ("handed", n) for n in ("p_max", "space_demand", "tank_exo_kw", "wood_temps")]
 R.check("a hot-water build is made once for the same inputs, and again when any one it reads changes: each of the horizon's, the planner's and the call's own",

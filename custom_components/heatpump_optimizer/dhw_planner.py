@@ -1060,6 +1060,7 @@ class DhwPlanner:
         wood_temps: np.ndarray | None = None,
         tank_exo_kw: np.ndarray | None = None,
         cycle_exo_kw: np.ndarray | None = None,
+        cycle_off: np.ndarray | None = None,
         placement_ban: np.ndarray | None = None,
     ) -> tuple[DhwPlan, np.ndarray]:
         """Build the DHW availability requirements and a cheapest-first plan.
@@ -1078,14 +1079,15 @@ class DhwPlanner:
         cheapest hours that still satisfy the windows.
 
         ``cycle_exo_kw`` is a combi store's net flux from heating while hot water runs at its full power, which is how fast a
-        disinfection cycle can come up; ``None`` reads ``tank_exo_kw``.
+        disinfection cycle can come up; ``None`` reads ``tank_exo_kw``. ``cycle_off`` marks the steps its cycle may not run at,
+        the off windows among them.
         """
         derate = self.model.params.cop_partload_derate
         if self._beside_kw is None and (beside_kw := beside_series(derate, space_demand, h.n_steps)) is not None:
             return self.beside(beside_kw)._build_dhw_requirements(
                 h, p_max=p_max, space_demand=space_demand, run_caps=run_caps, blocked=blocked,
                 off_steps=off_steps, wood_temps=wood_temps, tank_exo_kw=tank_exo_kw, cycle_exo_kw=cycle_exo_kw,
-                placement_ban=placement_ban)
+                cycle_off=cycle_off, placement_ban=placement_ban)
         initial_state = h.initial_state
         prices = h.prices
         outdoor_temps = h.outdoor_temps
@@ -1150,7 +1152,7 @@ class DhwPlanner:
             floor_temps=floor_temps,
             p_dhw_run=p_dhw_run,
             dhw_prices=dhw_prices,
-            off_steps=off_steps,
+            off_steps=off_steps if cycle_off is None else _forced_off_with(cycle_off, () if off_steps is None else off_steps, n_steps),
             exo_kw=tank_exo_kw if cycle_exo_kw is None else store.space_flux(cycle_exo_kw),
         )
 

@@ -354,7 +354,7 @@ def known_build(build: Callable[..., Any], planner: DhwPlanner, h: Any, p_max: f
     it, the parameters, all the planner holds and the call's own. Two serving arms of a solve, and the rounds of a cap
     repair, whose lowered space ceilings a build does not read, meet the same inputs again."""
     key = pickle.dumps((
-        [getattr(h, name) for name in (*planner.READS, "power_caps_extra", "dhw_blocked", "off_steps")], planner.model.params,
+        [getattr(h, name) for name in (*planner.READS, "power_caps_extra", "dhw_blocked", "off_steps", "space_pins")], planner.model.params,
         {name: value for name, value in vars(planner).items() if name not in ("model", "builds")}, p_max, sorted(extra.items())))
     if key not in planner.builds:
         planner.builds[key] = build(planner, h, p_max, **extra)
