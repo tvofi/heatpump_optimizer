@@ -1,0 +1,52 @@
+  stop leans worse: install 117 no_valve/zones=False/wood=True/dhw=combi tank_in_tank/buffer=large/valve=True tank 50 3-way today 27.83..28.85 with 28.60..29.26
+  stop WORSE: install 141 no_valve/zones=True/wood=False/dhw=none/buffer=large/valve=True tank 65 3-way today 2386.84..2386.86 with 2392.99..2393.02
+  stop leans worse: install 237 no_valve/zones=True/wood=True/dhw=combi external_station/buffer=large/valve=Tr tank 50 3-way today 28.59..29.00 with 28.59..29.00
+  stop WORSE: install 381 single_tank_valve/zones=True/wood=False/dhw=separate + wood coil/buffer=large/ tank 65 3-way today 2386.84..2386.86 with 2392.99..2393.02
+  stop leans worse: install 717 valve_upper_direct_slab/zones=False/wood=False/dhw=separate + wood coil/buffer tank 65 4-way today 24.26..24.35 with 24.28..24.35
+stop cases solved again: {'leans worse': 3, 'HOT WATER MISSED MORE': 0, 'WORSE': 2, 'better': 14, 'not worse': 14}
+hold cases solved again: {}
+  rail WORSE: install 165 no_valve/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True tank 65 3-way today 24.46..24.46 with 25.29..25.29
+  rail better HOT WATER: install 237 no_valve/zones=True/wood=True/dhw=combi external_station/buffer=large/valve=Tr tank 50 3-way today 28.59..29.00 with 27.15..27.66
+  rail leans worse: install 237 no_valve/zones=True/wood=True/dhw=combi external_station/buffer=large/valve=Tr tank 50 4-way today 512.36..706.43 with 624.63..829.87
+  rail WORSE HOT WATER: install 333 single_tank_valve/zones=False/wood=True/dhw=combi internal_coil/buffer=large/v tank 65 3-way today 552.48..563.11 with 798.16..841.79
+  rail leans worse: install 357 single_tank_valve/zones=False/wood=True/dhw=combi custom/buffer=large/valve=Tr tank 65 3-way today 28.91..29.92 with 29.74..30.26
+  rail leans worse: install 357 single_tank_valve/zones=False/wood=True/dhw=combi custom/buffer=large/valve=Tr tank 65 4-way today 135.87..221.66 with 207.45..344.60
+  rail WORSE: install 405 single_tank_valve/zones=True/wood=False/dhw=combi external_station/buffer=larg tank 65 3-way today 24.46..24.46 with 25.29..25.29
+  rail WORSE: install 477 two_tank_4way/zones=False/wood=False/dhw=none/buffer=large/valve=True tank 50 3-way today 24.93..24.96 with 24.99..25.01
+  rail WORSE HOT WATER: install 525 two_tank_4way/zones=False/wood=False/dhw=combi custom/buffer=large/valve=True tank 65 3-way today 254.12..254.81 with 290.87..291.60
+  rail WORSE HOT WATER: install 573 two_tank_4way/zones=False/wood=True/dhw=combi external_station/buffer=large/va tank 65 3-way today 552.48..563.11 with 798.16..841.79
+  rail leans worse: install 597 two_tank_4way/zones=True/wood=False/dhw=separate/buffer=large/valve=True tank 65 3-way today 28.04..28.31 with 28.07..28.38
+  rail better HOT WATER: install 693 two_tank_4way/zones=True/wood=True/dhw=combi custom/buffer=large/valve=True tank 50 3-way today 8.57..8.58 with 4.42..4.44
+  rail better HOT WATER: install 693 two_tank_4way/zones=True/wood=True/dhw=combi custom/buffer=large/valve=True tank 50 4-way today 438.72..439.51 with 36.90..36.90
+  rail leans worse: install 717 valve_upper_direct_slab/zones=False/wood=False/dhw=separate + wood coil/buffer tank 65 3-way today 25.00..25.04 with 25.01..25.07
+  rail leans worse: install 717 valve_upper_direct_slab/zones=False/wood=False/dhw=separate + wood coil/buffer tank 65 4-way today 24.26..24.35 with 24.35..24.46
+  rail WORSE HOT WATER: install 741 valve_upper_direct_slab/zones=False/wood=False/dhw=combi external_station/buff tank 65 3-way today 3945.64..3945.64 with 3969.97..3969.98
+rail cases solved again: {'not worse': 2, 'HOT WATER MISSED MORE': 7, 'better': 18, 'WORSE': 7, 'leans worse': 6}
+  told better HOT WATER: install 117 no_valve/zones=False/wood=True/dhw=combi tank_in_tank/buffer=large/valve=True tank 50 3-way today 27.83..28.85 with 21.21..22.05
+  told better HOT WATER: install 213 no_valve/zones=True/wood=True/dhw=separate + wood coil/buffer=large/valve=True tank 65 3-way today 5.44..5.46 with 2.33..2.33
+  told better HOT WATER: install 213 no_valve/zones=True/wood=True/dhw=separate + wood coil/buffer=large/valve=True tank 65 4-way today 87.28..87.31 with 21.77..21.77
+  told better HOT WATER: install 237 no_valve/zones=True/wood=True/dhw=combi external_station/buffer=large/valve=Tr tank 50 3-way today 28.59..29.00 with 24.33..24.79
+  told better HOT WATER: install 237 no_valve/zones=True/wood=True/dhw=combi external_station/buffer=large/valve=Tr tank 50 4-way today 512.36..706.43 with 23.66..24.01
+  told better HOT WATER: install 285 single_tank_valve/zones=False/wood=False/dhw=combi tank_in_tank/buffer=large/v tank 50 3-way today 46.88..46.90 with 17.35..17.52
+  told better HOT WATER: install 285 single_tank_valve/zones=False/wood=False/dhw=combi tank_in_tank/buffer=large/v tank 50 4-way today 4069.46..4093.98 with 16.52..16.68
+  told better HOT WATER: install 453 single_tank_valve/zones=True/wood=True/dhw=combi tank_in_tank/buffer=large/val tank 50 3-way today 7.74..7.95 with 4.04..4.07
+  told better HOT WATER: install 453 single_tank_valve/zones=True/wood=True/dhw=combi tank_in_tank/buffer=large/val tank 50 4-way today 365.15..368.68 with 1.62..12.79
+  told leans worse: install 477 two_tank_4way/zones=False/wood=False/dhw=none/buffer=large/valve=True tank 50 3-way today 24.93..24.96 with 24.98..25.03
+  told better HOT WATER: install 501 two_tank_4way/zones=False/wood=False/dhw=combi internal_coil/buffer=large/valv tank 50 3-way today 5326.32..5349.99 with 1766.36..1795.75
+  told better HOT WATER: install 501 two_tank_4way/zones=False/wood=False/dhw=combi internal_coil/buffer=large/valv tank 50 4-way today 8502.79..8528.42 with 2280.83..2281.39
+  told leans worse: install 597 two_tank_4way/zones=True/wood=False/dhw=separate/buffer=large/valve=True tank 65 3-way today 28.04..28.31 with 28.27..28.53
+  told better HOT WATER: install 621 two_tank_4way/zones=True/wood=False/dhw=combi tank_in_tank/buffer=large/valve= tank 50 3-way today 3581.36..3581.38 with 2359.24..2363.37
+  told better HOT WATER: install 693 two_tank_4way/zones=True/wood=True/dhw=combi custom/buffer=large/valve=True tank 50 3-way today 8.57..8.58 with 4.04..4.07
+  told better HOT WATER: install 693 two_tank_4way/zones=True/wood=True/dhw=combi custom/buffer=large/valve=True tank 50 4-way today 438.72..439.51 with 1.62..12.79
+  told leans worse: install 717 valve_upper_direct_slab/zones=False/wood=False/dhw=separate + wood coil/buffer tank 65 4-way today 24.26..24.35 with 24.33..24.36
+  told better HOT WATER: install 885 valve_upper_direct_slab/zones=True/wood=True/dhw=separate + wood coil/buffer=l tank 50 3-way today 10.23..10.40 with 8.39..8.39
+  told better HOT WATER: install 885 valve_upper_direct_slab/zones=True/wood=True/dhw=separate + wood coil/buffer=l tank 50 4-way today 6.92..6.99 with 5.51..5.62
+  told better HOT WATER: install 974 two tank + wood coil, 100 L wood tank tank 65 3-way today 4.61..4.67 with 4.00..4.28
+  told better HOT WATER: install 974 two tank + wood coil, 100 L wood tank tank 65 4-way today 201.06..201.10 with 91.06..140.63
+told cases solved again: {'better': 28, 'HOT WATER MISSED MORE': 18, 'not worse': 2, 'leans worse': 3}
+# install 117, Part 1, eight solves a side
+stop cases solved again: {}
+  hold leans worse: install 117 no_valve/zones=False/wood=True/dhw=combi tank_in_tank/buffer=large/valve=True tank 50 3-way today 27.83..28.85 with 28.60..29.26
+hold cases solved again: {'leans worse': 1, 'HOT WATER MISSED MORE': 0}
+rail cases solved again: {}
+told cases solved again: {}

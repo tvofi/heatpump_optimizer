@@ -1,0 +1,12 @@
+open-2z-hot   rail stops 22.8 h of the planned day, in which the plan draws  36.8 kWh from the tank; coldest zone planned 20.64 C, with the rail 20.24 C; tank at the end 40.7 / 47.3 C
+open-2z-mild  rail stops 15.2 h of the planned day, in which the plan draws  32.9 kWh from the tank; coldest zone planned 19.93 C, with the rail 20.02 C; tank at the end 44.0 / 44.3 C
+open-2z-cool  rail stops 14.0 h of the planned day, in which the plan draws  35.8 kWh from the tank; coldest zone planned 19.93 C, with the rail 19.98 C; tank at the end 44.0 / 44.3 C
+open-1z-hot   rail stops 23.0 h of the planned day, in which the plan draws  35.2 kWh from the tank; coldest zone planned 22.10 C, with the rail 20.27 C; tank at the end 38.4 / 60.9 C
+open-1z-mild  rail stops 22.8 h of the planned day, in which the plan draws  24.1 kWh from the tank; coldest zone planned 20.52 C, with the rail 20.18 C; tank at the end 44.4 / 47.1 C
+open-1z-cool  rail stops 21.2 h of the planned day, in which the plan draws  33.2 kWh from the tank; coldest zone planned 20.53 C, with the rail 20.18 C; tank at the end 44.7 / 48.7 C
+shut-2z-hot   rail stops 22.8 h of the planned day, in which the plan draws  36.0 kWh from the tank; coldest zone planned 20.73 C, with the rail 20.23 C; tank at the end 45.8 / 55.0 C
+shut-2z-mild  rail stops 18.8 h of the planned day, in which the plan draws  35.3 kWh from the tank; coldest zone planned 20.00 C, with the rail 20.10 C; tank at the end 44.9 / 45.6 C
+shut-2z-cool  rail stops 18.5 h of the planned day, in which the plan draws  39.8 kWh from the tank; coldest zone planned 20.11 C, with the rail 20.17 C; tank at the end 45.1 / 46.0 C
+shut-1z-hot   rail stops 22.8 h of the planned day, in which the plan draws  34.3 kWh from the tank; coldest zone planned 22.09 C, with the rail 20.23 C; tank at the end 47.7 / 70.0 C
+shut-1z-mild  rail stops 22.8 h of the planned day, in which the plan draws  23.8 kWh from the tank; coldest zone planned 20.52 C, with the rail 20.14 C; tank at the end 45.5 / 49.6 C
+shut-1z-cool  rail stops 21.5 h of the planned day, in which the plan draws  35.1 kWh from the tank; coldest zone planned 20.50 C, with the rail 20.08 C; tank at the end 45.9 / 53.0 C
