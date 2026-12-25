@@ -1,0 +1,400 @@
+  ok   combi: the published hot-water trajectory is the buffer trajectory, step for step; null control: off, the two tanks part
+  ok   combi: a 45 C tap minimum is a 51.18 C store floor at eps 0.85 (inlet 10 C), in the planner's floors and the hold horizon alike
+  ok   combi litres_40c: the heat above the store temperature that gives 40 C at the tap; off, the separate tank's displacement rule
+  ok   legionella_eps: the cycle's step, hour and target are the same at eps 0.6 and 1.0
+  ok   lp_flux: a 2 kW valve draw before the window raises the hot water the plan buys, and the store still meets every floor and the window's ready temperature
+  ok   lp_flux null control: a separate tank's plan is unchanged by the same series
+  ok   combi flux exchange: the joint plan's store meets the hot-water requirement the space side drains, and its published DHW and buffer trajectories are one
+  ok   combi flux exchange null control: with no exchange round the space side drains the store below the requirement
+  ok   combi_store_view census: outside thermal_model.py nothing reads the separate tank's capacity or loss; every reader takes the store view
+  ok   combi_flux_live census: every DHW walk the planner runs, and each of its three affine recursions, carries the space side's flux, and both space walks read the DHW side's
+  ok   combi_tap_limit census: every tap-stated minimum the planner and the hold horizon read enters the store frame, and the legionella target never does
+
+-- R10-COMBI-TANK: the combi store's guards and clamps, at the inputs that move them
+  ok   combi_store_of and the hot-water flux are None off combi and wherever its preconditions fail with the option on; null control: on, the store and an 8-step series
+  ok   off the combi option the buffer's store volume, capacity and UA evaluate no combi predicate; null control: with the option on the volume evaluates it and adds the coil
+  ok   combi: a 50 C buffer rating caps the store's charge limit and rating alike; null control: off, the separate tank keeps its own
+  ok   store_step: no capacity holds the temperature and books nothing; a charge below the rating warms the store and refuses nothing; a store above its rating cools by its loss and refuses nothing; a zero-length step from below the floor returns the floor without dividing by zero
+  ok   combi_space_net_kw: a zero-length step books the standing loss and no gain, a finite series
+  ok   combi hold horizon: a store floor above the charge limit coasts from a kelvin above the floor, a positive horizon
+  ok   idle floor: a 50 C idle minimum above a 45 C window minimum floors idle steps at the window minimum's store temperature, combi and off
+  ok   legionella ceilings: with the rating at the charge limit no step's ceiling moves and no run-up floor is set; null control: below the rating the cycle runs up
+  ok   combi flux exchange: a plan that stops moving ends the rounds before a raised cap; one still moving is published after exactly four plan builds
+  ok   two-zone combi: a 2 kW hot-water flux warms the store in the scalar walk and the batch twin alike; behind no valve the same series moves no output of either
+
+-- R10-COMBI-TANK: the combi option, seed, learners and legionella default
+  ok   combi loader: the option reaches the store, 504 l plus the 40 l coil, eps from the entry; null control: without the switch the same mapping loads the separate tank, field for field
+  ok   combi implies a throttling valve, so the buffer cooling learner (which returns under one) never reads a combi store: every valve mode over 504 l
+  ok   combi seed: the buffer probe sets both levels, over the hot water probe
+  ok   combi seed: with only the hot water probe, its measured level seeds the buffer too; null control: off combi the buffer follows the plan (41, 43) and the hot water its probe
+  ok   combi seed: with no probe both levels follow the plan's buffer trajectory
+  ok   combi: the separate tank's DHW learner takes no sample of the shared store; null control: off combi it samples the probe every cycle
+  ok   legionella_potable: a combi store with 0 or 3.0 l of potable water runs no cycle, 3.01 l and a forced one do; null control: off combi 0 l runs it, and a disabled cycle never runs
+  ok   legionella_potable: the rating follows the gate: no cycle, no 60 C top over a 50 C setpoint; a cycle, the legionella target
+  ok   combi setup: the hot water source is the buffer, and its edge leaves the buffer; null control: off, the separate tank fed by the pump
+  ok   combi advisor: with a buffer probe the hot water probe's miss prices nothing; null controls: without the buffer probe, and off combi with it, it prices the coast
+  ok   combi pre-fill: a changed type writes its preset's two numbers; a kept type keeps the user's 40 l; custom writes nothing
+  ok   combi presets: the coil preset's 45 C tap minimum is a 51.2 C store floor (design §T.2)
+  ok   combi_legionella_gate census: outside thermal_model.py no behaviour reads the raw legionella flag, only legionella_cycle_active; the census sees the diagnostics read, so it reaches the package
+  ok   combi_type_branch census: no preset slug outside const.py's table and the options flow, and no product or vendor name in the package's Python; the census sees the table's own slugs
+  ok   single-zone: the savings reference never charges its valved tank into the cap
+  ok   single-zone: a valved reference costs the unvalved one plus the tank's loss
+  ok   two-zone: the savings reference never charges its valved tank into the cap
+  ok   two-zone: a valved reference costs the unvalved one plus the tank's loss
+  ok   the tank law never charges past the curve, however much the emitters need
+  ok   the tank law idles the pump when the emitters need nothing
+  ok   the tank law charges to the temperature whose draw is the need
+  ok   behind a direct slab the tank law stops at buffer_max_temp
+  ok   single-zone valve: a tank above buffer_max_temp cools at its physical rate
+  ok   two-zone, no valve: the reference replaces the tank's standing loss
+  ok   single-zone valve: the reference charges the tank onto its curve, never past it
+  ok   two-zone valve: the reference charges for the radiators' need over a hot slab
+  ok   the valved reference prices its draw at the step's own tank-flow COP
+
+-- The valve hold schedule (item 29)
+  ok   a price spread earns a hold schedule
+  ok   and the schedule is fully resolved -- real temperatures, no sentinels
+  ok   it holds the valve down between charging and the peak
+  ok   and it never asks for a house below the comfort floor
+  ok   the null control: flat prices earn no schedule at all
+  ok   a valve the integration cannot command gets no schedule
+  ok   and neither does a tank too small to be a store
+  ok   no candidate is derived where prices are flat
+  ok   nor where the plan never charges
+  ok   a charging plan against a spread does derive one
+  ok   the peak itself is never held down
+  ok   a held valve really does keep heat in the tank
+  ok   and no schedule is byte-for-byte the configured target
+  ok   charging a full tank at full power is refused by the physics
+  ok   the tighten loop cuts the ceiling at the refusing steps
+  ok   even free electricity cannot plan past the tank's ceiling
+  ok   every planned step carries a set-point: optimal_setpoints is as long as the power schedule
+  ok   and the trajectory itself respects the cap
+  ok   extra_starts are prepended ahead of the usual candidates
+  ok   cap-tighten re-solve seeds extra_starts with clipped and bang-bang
+  ok   the bang-bang extra_start is equal-energy price-ranked then capped
+  ok   cap-tighten re-solve keeps the better of seeded and unseeded
+  ok   the valve recommendation reaches the coordinator's data
+  ok   with the reasoning attached, not just a number
+  ok   and stays out of the data entirely without a valve to set
+  ok   two published prices give the valve a price ratio
+  ok   one published price is too few to state a ratio
+
+-- smart_write: the optimizer commands the valve (item 29)
+  ok   smart_write is selectable now that it can act
+  ok   a number entity is commanded through set_value
+  ok   and the commanded number is the comfort ceiling, the same value the dumb-valve recommendation gives
+  ok   an unchanged target is not rewritten
+  ok   while a changed comfort band reaches the valve
+  ok   a climate entity is commanded through set_temperature
+  ok   a configured static target wins over the ceiling
+  ok   no entity, another mode, or an uncommandable domain all write nothing
+  ok   #2351: a write the valve refused is not remembered as commanded, so the next cycle retries it rather than skipping it as unchanged
+  ok   a hold schedule is what actually reaches the valve
+  ok   the current action carries the valve target for the step it is about
+
+-- Unit-correct write target for flow set-point entities (#398)
+  ok   the default preserves today's behaviour exactly
+  ok   an explicit 'indoor' kind writes the same value as an absent key
+  ok   'flow' commands the flow curve's temperature, not the raw indoor target
+  ok   an unrecognised kind is validated away to 'indoor' rather than trusted
+  ok   and single-zone is exactly the install that has none -- fixture check
+mixing_valve_write_target_kind=flow needs two-zone
+  ok   single-zone with 'flow' selected skips the write rather than commanding an indoor value to a flow set-point
+
+-- Per-step external heat reaches the model and the plan (item 28)
+  ok   free heat warms the house with the compressor off
+  ok   and it is heat, not electricity: a zero burn is the old model exactly
+  ok   a burn forecast reduces electric heating during the burn
+  ok   an all-zero forecast is byte-identical to no forecast
+  ok   a short burn forecast is padded with zeros: it plans exactly as the full-length forecast
+
+-- Setup topology: one description for every picture (items 32/33)
+  ok   the topology derives from the model's own inference
+  ok   a full topology shows every place
+  ok   empty slots are shown empty, not omitted
+  ok   a minimal setup does not grow places it does not have
+  ok   an explicit wood-off flag hides the wood tank despite leftover probes
+  ok   an explicit DHW-off flag hides the hot-water tank despite leftover volume
+
+-- R9 N-language: setup text takes the install's language (D4-s2-81)
+  ok   every slot label differs from English on a Swedish install
+  ok   the text summary carries no English heading on a Swedish install
+  ok   every slot label and no summary heading is English on a sv install
+  ok   every slot label and no summary heading is English on a de install
+  ok   every slot label and no summary heading is English on a fi install
+  ok   every slot label and no summary heading is English on a nb install
+  ok   every slot label and no summary heading is English on a da install
+  ok   setup text ships every translated catalogue's language, and no other
+  ok   null control: English and an unknown language read as before
+  ok   the layout catalog and sensor gaps follow the language too
+  ok   a region-tagged Swedish locale counts as Swedish
+  ok   every assignable slot carries the domains it accepts
+  ok   a temperature slot does not accept a switch
+  ok   a mixing valve without a target entity still publishes its place
+  ok   and the published slot carries the manual setpoint
+  ok   ThermalParameters.from_config uses that number when no entity is set
+  ok   the flow overview is a fenced monospaced block
+  ok   with configured sensors named and empty slots called out
+  ok   and the storage claim matches the model
+  ok   a modelled wood tank is claimed as its own store
+  ok   the wood abstraction is admitted in prose where it still runs
+  ok   a 10 L tank cannot discharge below what it is feeding
+  ok   a 35 L tank cannot discharge below what it is feeding
+  ok   a 750 L tank cannot discharge below what it is feeding
+  ok   more power never leaves the 35 L valved buffer cooler
+  ok   ending colder than the reference is charged for
+  ok   and ending warmer is credited by exactly the same amount
+
+-- Buffer tank standby loss scales with the tank (items 27/29)
+  ok   a bigger tank loses more in absolute terms
+  ok   but far less than in proportion to its volume
+  ok   UA grows with surface area, not with volume
+  ok   the prior is no worse than an uninsulated tank
+  ok   the learner may reach a real accumulator's standby loss
+  ok   which the old flat floor would have forbidden
+  ok   an explicitly configured rate is honoured
+  ok   and from_config leaves it unset rather than injecting a 35 L number
+
+-- Two-zone loss split learning (item 31)
+  ok   the split defaults to the configured one
+  ok   and the learned lower loss is then just the configured value
+  ok   without a lower-floor sensor nothing is learned
+  ok   a lower zone colder than predicted raises its share of the loss
+  ok   and a warmer one lowers it
+  ok   a single interval cannot move the split more than the step limit
+  ok   equal residuals either side of the prediction are both learned from
+  ok   and they move the split in opposite directions
+  ok   and by exactly the same amount, or noise still ratchets the split
+  ok   an implausible residual is rejected, not absorbed
+  ok   the split is clamped to a physical range
+  ok   external heat freezes the split learner too
+  ok   the split is persisted alongside the other learned parameters
+  ok   the fabric interval is closed once, so the house learner run first does not silence the split learner
+
+-- A zone-sensor swap and the reset action void the heat-loss learners
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+  ok   a lower-floor sensor swap voids the ratio and leaves the scale intact
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned curve_learner starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+  ok   an indoor sensor swap voids the scale and leaves the ratio intact
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned curve_learner starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+  ok   moving a sensor from indoor to the lower floor voids both learners
+  ok   an unrelated options change keeps both learners verbatim and writes nothing
+  ok   a store without recorded zone sensors keeps both learners and adopts the ids
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+  ok   a reload over the swapped sensor voids nothing more
+  ok   a record without the lower-floor key keeps the ratio through a lower-floor swap
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+  ok   a lower-floor swap with a nameplate edit past the gate, in one load, keeps the ratio voided and lands where the two changes in two loads land
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned curve_learner starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned curve_learner starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+  ok   both swapped with a nameplate edit past the gate, in one load, keeps the ratio voided and lands where the two changes in two loads land
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+  ok   a pre-swap snapshot restored onto a swapped, edited configuration keeps the ratio voided
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  ok   the reset returns both learners to 1.0 with no samples, and saves it
+  ok   the reset leaves the comfort weight and the DHW, COP and defrost learners as they were
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  ok   resetting the ratio alone leaves the scale and its samples intact
+Learned house_heat_loss_scale reset to the configuration: reset on request
+  ok   resetting the scale alone leaves the ratio and its samples intact
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  ok   the service resets both by default, then re-plans on the reset values
+  ok   the service's learners field resets one learner alone
+  ok   the service refuses a learner it does not reset
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  ok   the next fold after a reset starts from the configuration
+
+-- A factory reset returns settings, learners or both to their defaults
+  ok   the kept keys are the listed wiring and every entity assignment, each an option key
+Factory reset (settings) applied; restore_learned_snapshot undoes it
+  ok   after a settings reset every tunable option reads its default
+  ok   after a settings reset every kept key is unchanged, and the topology it implied with it
+  ok   a settings reset writes no learned store: each is as it was when the entry is set up again
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  ok   the learned state before the reset is not the initial one, learner by learner (the control)
+  ok   after a learners reset every learner reads what one that never learned reads
+  ok   before a learners reset every learned store is on disk and holds learned keys beyond its facts (the control)
+  ok   a learners reset drops every learned key, key by key, and keeps every fact, before the entry is set up again
+  ok   a learners reset keeps the settings and the stores' facts: the watchdog latch, peaks, mode
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (both) applied; restore_learned_snapshot undoes it
+  ok   a reset of both leaves the wiring alone and every learner at its initial state
+  ok   the drift rollback never takes the reset's undo point; the restore does, while it is newest
+  ok   the house is auto-mode before the reset and pinned two-zone by it (the undo's control)
+  ok   restore_learned_snapshot undoes the reset: every learner, the accuracy history and the settings exactly as before it
+  ok   the undo asks the coordinator it unloaded for nothing more: no refresh, no learner applied after it
+  ok   an undo puts each pinned key back where and as it was stored, over the pins the reset wrote
+  ok   an undo record missing either half, or holding a malformed one, undoes no settings
+  ok   the spent undo point stays as an ordinary snapshot, so a second restore is the ordinary one
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  ok   restore_learned_snapshot undoes a learners reset: every learner back, the settings untouched
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  ok   learning since the last save is in memory only before the reset: COP scale 1.21 held, 1.13 stored (the control)
+  ok   the undo restores what the learners knew at the reset, learning since the last save included: COP scale 1.21
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  ok   after an unhealthy snapshot newer than the undo point, the restore takes neither: nothing qualifies, the reset stays
+  ok   a refused unload changes nothing: settings, every store, the snapshot ring and the heat-loss pair as before
+  ok   a refused unload refuses the undo too, saying so and not that no snapshot qualifies, and the earlier reset's undo point stays
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  ok   a weekly snapshot newer than the undo point takes the restore back from it
+  ok   the options step shows the scope and the confirmation; unconfirmed, nothing changes (null control)
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (both) applied; restore_learned_snapshot undoes it
+  ok   confirmed, the options step resets, sets the entry up again and closes
+Factory reset (both) not applied: Home Assistant refused to unload the entry
+Factory reset (learners) not applied: Home Assistant refused to unload the entry
+  ok   a refused unload is said as not applied, by the options step and by the service, never as done
+  ok   an entry that is not running is not reset, confirmed or not
+  ok   the learning menu offers the reset, labelled by the translations
+Factory reset (settings) applied; restore_learned_snapshot undoes it
+  ok   the service needs an entry and a known scope, and resets that entry
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  ok   a learners reset leaves no stored duty-switch estimate and no latch, and the learner the entry is set up with reads none; null control, a plain restart keeps the stored record, its weight and its latch
+  ok   every store the integration persists has a factory-reset disposition
+
+-- Runtime parameter updates
+
+-- Economy mode (audit item 4)
+  ok   economy is a real mode, not a label
+  ok   and it is not a licence to freeze the house
+  ok   economy widens the solve's band and never the configured floor
+  ok   every mode the service accepts can be persisted and restored
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+  ok   a mapped parameter is applied
+  ok   a renamed parameter is applied
+  ok   COP nominal is applied
+  ok   a two-zone parameter is applied
+  ok   the live model reads the snapshot the call published
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+  ok   a parameter call publishes one clamped snapshot before any await and leaves the snapshot it replaced whole (D7-s1-82)
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+  ok   set_thermal_parameters resets the learned heat loss survives the store read in flight at startup
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+  ok   set_thermal_parameters resets the buffer cooling rate survives the store read in flight at startup
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+  ok   set_thermal_parameters' explicit DHW cooling rate survives the store read in flight at startup
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+  ok   restore_snapshot's restored DHW profile survives the store read in flight at startup
+  ok   the price shape's folded day (#2674 lead 4) survives the store read in flight at startup
+  ok   an observed disinfection cycle (#2674's legionella observer) survives the store read in flight at startup
+  ok   a thermal save issued mid-load keeps the stored COP and T4b learners in every payload
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+  ok   a restore issued right after setup applies the newest snapshot, sample counts included
+  ok   the setup census's preconditions: every store built is read at startup, every read lands a previous run's payload, and the loads assign state
+  ok   no write in the setup refresh is lost to a store read still in flight (#2248, #2674)
+  ok   and the census sees the writers it clears: without the stores' fences, every read held at once differs
+  ok   a new nameplate heat loss resets what was learned against the old one
+  ok   the lower displace limit is mirrored where the publisher clamps against it
+  ok   the displace limit is mirrored where the publisher clamps against it
+  ok   a valid window spec is parsed
+Ignoring invalid DHW demand windows: Invalid window 'garbage' (expected HH:MM-HH:MM)
+  ok   an invalid window spec is ignored rather than clearing the schedule
+  ok   the configured windows are answered in the flat grammar
+  ok   and in the weekly grammar when the configuration names days
+  ok   which the plan's flat view could not carry: it merges the two days into one
+  ok   and empty when none are configured
+  ok   an explicit cooling rate restarts the learner from it
+  ok   an explicit cooling rate is saved with its reset count, so a restart keeps it
+  ok   an unknown parameter is ignored, not fatal
+
+-- Two-tank topology (issue #40)
+  ok   without a valve the layout is the valveless one
+  ok   a valve, two zones and a wood probe resolve to the 4-way layout
+  ok   a valve without a wood probe stays single-tank
+  ok   a flue switch alone does not activate the two-tank model
+  ok   and neither does a wood probe without a second zone
+  ok   one number sizes the one physical tank
+  ok   a gated-on model with no wood reading reduces byte-for-byte
+  ok   and reports no wood trajectory at all
+  ok   the savings reference has no wood: a wood reading moves it on no layout
+  ok   the wood tank is drawn while it can meet the curve, hotter tank or not
+  ok   the blend fraction is the one the outlet estimator measures
+  ok   below the curve both tanks fall back to a smooth hotter-source switch
+  ok   sweeping the curve across both boundaries moves the draw smoothly
+  ok   and so does sweeping the wood tank up through the curve
+  ok   wood_share is continuous as wood_temp crosses the flow curve in region 3
+  ok   wood_share is continuous as hp_temp crosses the flow curve in region 3
+  ok   the batched twin carries the same hp-boundary continuity
+  ok   the vector wood_share path stays bitwise-identical to the scalar law
+  ok   a burn charges the wood tank, pointwise
+  ok   and takes no cap headroom from the heat pump's tank
+  ok   the burn moves load off the heat pump's tank rather than into it
+  ok   which is exactly what the single-tank abstraction could not do
+  ok   so wood heat no longer shows up as a heat pump COP penalty
+  ok   the emitters got what the valve outlet says they got
+  ok   and one two-tank step balances to the last bit
+  ok   a ceiling-saturating burn leaves the whole-system identity closed
+  ok   the 95 C ceiling's refusal is booked, not deleted
+  ok   a tank the burn cannot saturate books nothing and still balances
+  ok   a wood tank read above the ceiling cools at its physical rate
+  ok   the tank's rate divides by the capacity the tank has, not by the guard
+  ok   and is unchanged above the guard (10 L floor, 200 L null arm)
+  ok   the wood tank's rate divides by its own capacity too
+  ok   the refill coil takes the same heat from a 5 L wood tank as a 200 L one
+  ok   the batched two-zone step divides by the same capacity, bit for bit
+  ok   and its schedule is one the compared axes can see the divisor in
+  ok   a DHW tank below the guard still takes the heat it is given
+  ok   the tank's own standby coast time does not depend on what it holds
+  ok   a weather array left at its default is the zero array, on every simulator
+  ok   and each of those arrays is live at these parameters
+  ok   six hours of two-tank operation does not depend on the step length
+  ok   a 10 L wood tank cannot discharge below what it is feeding
+  ok   and it empties into the house rather than through zero
+  ok   a cold wood tank and no burn is byte-identical to no wood tank
+  ok   and the cold tank only drifts towards the room it stands in
+
+-- DHW refill coil in the wood tank (v3.15.1)
+  ok   coil identity holds at T_w=70
+  ok   coil identity holds at T_w=25
+  ok   coil identity holds at T_w=95
+  ok   mains-temperature wood gives no preheat
+  ok   a 70 C tank at a 55 C setpoint covers two thirds of the draw
+  ok   the coil activates only on the full stack
+  ok   the setup description tells a configured coil from a modelled one
+  ok   the coil keeps the hot water warmer on the same schedule
+  ok   and the preheat genuinely comes out of the wood tank
+  ok   an unsensed wood tank disables the coil byte-identically
+  ok   the thermal model retains no last_* simulation side-channels
+  ok   and a run of simulate_trajectory_with_dhw does not write last_dhw_refused
