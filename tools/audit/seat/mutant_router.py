@@ -97,7 +97,7 @@ _PROSE_RE = re.compile("|".join((
     r"  \S+ unpinned site\(s\) of ", r"  \S+ mutant\(s\) (?:over|rewrite) ", r"  \S+ drawn site\(s\) hold ",
     r"  no production file in scope;", r"  no mutant is both ", r"  no recorded closure reaches ",
     r"  \S+:\d+ [A-Z_]+: passed over, pinned to ", r"  ref-driven drivers compare against ",
-    r"  SKIP \S+ \(", r"  baseline \S+: rc=", r"  null control\b", r"  REACH SKIP: ", r"  pool_seconds: ",
+    r"  GENERATOR FAULT ", r"  SKIP \S+ \(", r"  baseline \S+: rc=", r"  null control\b", r"  REACH SKIP: ", r"  pool_seconds: ",
     r"  \S+: (?:baseline and null control deferred|LAZY AND NEVER RUN|DEFERRED AND NEVER RUN) ",
 )))
 _NO_VERDICT_RE = re.compile(

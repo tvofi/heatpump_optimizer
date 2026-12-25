@@ -1461,6 +1461,7 @@ _CLASS_MANIFEST = f"{_CLASS_PKG}/manifest.json"  # an existence test finds the t
 #   "pkg_py"    top-level custom_components/heatpump_optimizer/*.py
 #   "pkg_py_r"  recursive custom_components/heatpump_optimizer/**/*.py
 #   "any_py"    any tracked *.py (git ls-files -z "*.py")
+#   "any_js"    any tracked JavaScript file (.js, .mjs, .cjs)
 #   other       exact repo-relative path, or prefix ending in "/*" or "/**/*.py";
 #               a "*" path segment matches any one segment, so a round directory
 #               is named "dev/audit/rounds/*/..." and no round is hardcoded
@@ -1475,6 +1476,8 @@ def _scope_matches(path: str, spec: str) -> bool:
         return bool(seg and sep) and _scope_matches(f"{head}/{seg}/{rest}", f"{head}/{seg}/{tail}")
     if spec == "any_py":
         return path.endswith(".py")
+    if spec == "any_js":
+        return path.endswith((".js", ".mjs", ".cjs"))
     if spec == "pkg_py_r":
         return path.startswith(_CLASS_PKG + "/") and path.endswith(".py")
     if spec == "pkg_py":
@@ -2256,8 +2259,8 @@ def class_ratchet_self_test(root: Path) -> int:
     ck("select: empty and non-py docs diffs select no class",
        class_ratchet_select(known, set()) == []
        and class_ratchet_select(known, {"docs/guide.md"}) == [])
-    ck("select: www JS is skipped under --no-card and selected without it",
-       class_ratchet_select(known, {f"{_CLASS_PKG}/www/heatpump-optimizer-card.js"}) == []
+    ck("select: www JS selects N-finally-return, and N-step-grid only without --no-card",
+       class_ratchet_select(known, {f"{_CLASS_PKG}/www/heatpump-optimizer-card.js"}) == ["N-finally-return"]
        and "N-step-grid" in class_ratchet_select(
            {"N-step-grid": {**real_classes["N-step-grid"], "args": []}},
            {f"{_CLASS_PKG}/www/heatpump-optimizer-card.js"}))

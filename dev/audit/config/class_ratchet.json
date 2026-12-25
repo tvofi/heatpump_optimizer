@@ -57,7 +57,8 @@
    "enumerator": "tools/audit/classes/n_finally_return.py",
    "args": [],
    "reads": [
-    "any_py"
+    "any_py",
+    "any_js"
    ],
    "key": "seams",
    "seam": "^SEAM (.+)$",
