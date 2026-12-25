@@ -1,4 +1,4 @@
-VERDICT: INCOMPLETE
+VERDICT: FAIL
 head=d0608f6a78aa0d12cc005fe601b4fa17eeb3a5b7
 target=ciproxy/batchd1-d0608f6a-heavy
 main=638ef80fdb1f990188cb8d0341f410251e81b5bf
@@ -15,7 +15,7 @@ boost_drift_replay rc=0 seconds=276
 optimality rc=0 seconds=251
 edge rc=0 seconds=49
 arch_score_head rc=0 seconds=124
-finite_boundary NOT RUN
+finite_boundary rc=0 seconds=126
 --- FAIL lines (with 3 lines after; logs as '    | ' ) ---
 --- last 40 lines of each non-zero script ---
 harness_headers:
@@ -100,4 +100,4 @@ stress:
     |   ok   suppression lowers total electric DHW energy, not just moves it
     | 
     | 2 of 136 STRESS CHECKS FAILED
-VERDICT: INCOMPLETE
+VERDICT: FAIL
