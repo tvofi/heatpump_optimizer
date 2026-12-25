@@ -1,3 +1,5 @@
 1798175549 INIT r12-ciproxy-pinfast-d-86478969-p4
 1798175562 HB alive
 1798176111 CKPT pinfast run in progress, shard 4/5 snapshot b8ad1be42da8
+1798176123 DONE stopped by orchestrator STOP; RESULT.md published as it stands
+1798176123 HALT ended the run 15493
