@@ -6026,7 +6026,7 @@ class HeatPumpOptimizer:
             return self._solve_space(
                 dhw_plan,
                 warm_start,
-                h,
+                replace(h, extra_starts=None) if serve else h,  # a served solve starts from the plan it is to serve
                 p_max,
                 init_base, anchor_power,
                 *_at_exo(exo, serve, self._dhw_requirement, objective, objective_batch),
