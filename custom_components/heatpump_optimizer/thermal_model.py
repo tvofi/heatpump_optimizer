@@ -327,7 +327,7 @@ class ThermalParameters:
     def legionella_cycle_active(self) -> bool:
         """The flag's one behaviour read: a combi store at or under the potable limit runs no cycle unless forced."""
         return self.dhw_legionella_enabled and (
-            not self.dhw_combi_tank_enabled or not self.combi_tank_active
+            not self.combi_tank_active
             or self.combi_potable_volume_l > const.COMBI_LEGIONELLA_POTABLE_LIMIT_L
             or self.dhw_combi_legionella_force
         )
@@ -335,7 +335,7 @@ class ThermalParameters:
     @property
     def buffer_store_volume(self) -> float:
         """Store litres, combi's potable water included; off, no predicate per step."""
-        if self.dhw_combi_tank_enabled and self.combi_tank_active:
+        if self.combi_tank_active:
             return self.buffer_tank_volume + self.combi_potable_volume_l
         return self.buffer_tank_volume
 
@@ -693,7 +693,7 @@ class ThermalParameters:
         """Whether a combi store is held at the user's limit and filled for the tap. Not where a circuit takes its water straight,
         around the valve: nothing can close that circuit, so what is charged for the tap heats its rooms over their maximum.
         The hot-water set-point limits what is charged for the tap only: heating may store hotter for a circuit that needs it, up to its own limit."""
-        return self.dhw_combi_tank_enabled and self.combi_tank_active and not zone_bypasses_valve(self)
+        return self.combi_tank_active and not zone_bypasses_valve(self)
 
     def pump_heat_stop_c(self, flow_c: float) -> float | None:
         """Where the pump's space heat into the buffer stops short of its maximum, °C, ``None`` where nothing stops it:
