@@ -13685,6 +13685,64 @@
     "pr": null,
     "note": "plan r12 revision 17; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-SIMPLIFY-P08): Plan revision 21 (0a305e1fa3): row added with its edges."
    }
+  },
+  {
+   "group": "R12-SIMPLIFY-P12",
+   "lane": "CORE",
+   "kind": "refactor",
+   "class": "production",
+   "severity": "medium",
+   "size": "S",
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "merged": {},
+   "classes": [],
+   "seam": "actuation",
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "Power switch. Removal group P12 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: one rule for when a hold is over, one stop hook, one closing test, names carried by the registration. Patch: missing. A user loses: nothing; scenarios 8 and 9 of a6 come right. Holds about 36 lines and 9 branches today, by the parts' counts. Waits for: F. On the live roster it also waits for R12-OWNER-POWER-SWITCH-ON-STOP, which is in batch F and has no row here. Revision 18: the seat starts on the published head of batch F, and the merge waits for the `after` edges. No stop date.",
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [
+    "R12-SEAM-actuation-lifecycle",
+    "R12-SEAM-actuation-release-F",
+    "R12-SEAM-inputs-freshness-F",
+    "R12-SEAM-config-flow-input",
+    "R12-NZONE-LEARNER",
+    "R12-SEAM-money-tariff-F",
+    "R12-MOVE-M3-DUPLICATION",
+    "R12-MOVE-M2-SOLVE-PIPELINE",
+    "R12-SEAM-actuation-feedback",
+    "R12-SEAM-structure-counters-F",
+    "R12-MOVE-M5-CARD-SPLIT",
+    "R12-OWNER-POWER-SWITCH-ON-STOP"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/off_restore.py"
+   ],
+   "brief": "R12-SIMPLIFY-P12 (plan/r12 revision 18). Power switch. Removal group P12 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: one rule for when a hold is over, one stop hook, one closing test, names carried by the registration. Patch: missing. A user loses: nothing; scenarios 8 and 9 of a6 come right. Holds about 36 lines and 9 branches today, by the parts' counts. Waits for: F. On the live roster it also waits for R12-OWNER-POWER-SWITCH-ON-STOP, which is in batch F and has no row here. Proof: a6 eff_switch.py: 13 of 13 right. The parts' files are at audit/r12-special-cases-a6 11ec408e461e. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request. Revision 18: the seat starts on the published head of batch F, and the merge waits for the `after` edges. No stop date.",
+   "source": "user",
+   "wave": 12,
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch fixer.md",
+    "pr": null,
+    "note": "plan r12 revision 16; overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): Plan revision 21 (0a305e1fa3): row added with its edges."
+   }
   }
  ]
 }
