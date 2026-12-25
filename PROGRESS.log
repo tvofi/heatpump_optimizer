@@ -2,3 +2,4 @@
 1798165350 CKPT setup done, merged main, part e starting snapshot 10a9fc68fc8e
 1798165422 CKPT part e replay started detached snapshot 99be0a6213d0
 1798165969 CKPT part e replay running snapshot 66d9be51fe8d
+1798167233 DONE part e published: ciproxy/batchc-2d960d09m-p-e2 at 32e1abaa, VERDICT PASS, 46 rows rc 0
