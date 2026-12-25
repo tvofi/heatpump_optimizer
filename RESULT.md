@@ -7,7 +7,7 @@ state=partial
 written=6
 survivors=0
 
-23 site(s): 6 killed, 17 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 45 min on 4 workers.
+23 site(s): 6 killed, 17 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 49 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/dhw_charges.py:359 GUARD_OFF -- killed by tests/guard_pins.py: R11-D3-PINS-solver deb28126 0.1 kW steps not logged active; R11-D3-PINS-solver 4e5a67b9 0.1 kW steps not planned heating hours; R11-D3-PINS-
 pinned   custom_components/heatpump_optimizer/dhw_charges.py:361 RETURN_DEL -- killed by tests/guard_pins.py: R11-D3-PINS-solver deb28126 0.1 kW steps not logged active; R11-D3-PINS-solver 4e5a67b9 0.1 kW steps not planned heating hours; R11-D3-PINS-
@@ -24,15 +24,15 @@ OPEN custom_components/heatpump_optimizer/dhw_charges.py:390 GUARD_OFF -- table'
 OPEN custom_components/heatpump_optimizer/dhw_charges.py:394 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 30 
 OPEN custom_components/heatpump_optimizer/dhw_charges.py:394 RETURN_DEL -- table's own verdict: killed by tests/features_model.py; crash: {'tests/features_model.py': "AttributeError: 'NoneType' object has no attribute 'status'", 'tests/features_inputs.py': "AttributeError: 'NoneType' object has no attribute 'status'", 'tests/features_dhw.py': "AttributeError: 'NoneType' object has no attribute 'status'"}; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/dhw_charges.py:411 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 30 
-OPEN custom_components/heatpump_optimizer/dhw_charges.py:414 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
-OPEN custom_components/heatpump_optimizer/dhw_charges.py:422 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 31 
-OPEN custom_components/heatpump_optimizer/dhw_charges.py:422 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
-OPEN custom_components/heatpump_optimizer/dhw_charges.py:434 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
+OPEN custom_components/heatpump_optimizer/dhw_charges.py:414 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 25 
+OPEN custom_components/heatpump_optimizer/dhw_charges.py:422 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 30 
+OPEN custom_components/heatpump_optimizer/dhw_charges.py:422 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 30 
+OPEN custom_components/heatpump_optimizer/dhw_charges.py:434 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 OPEN custom_components/heatpump_optimizer/dhw_charges.py:435 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/dhw_charges.py:437 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/dhw_charges.py:445 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/dhw_charges.py:445 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 UNCHANGED RUN RED tests/features.py: AttributeError: 'types.SimpleNamespace' object has no attribute 'zone_shift_c'
 
-still running: custom_components/heatpump_optimizer/dhw_charges.py:422 GUARD_OFF tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/dhw_charges.py:414 GUARD_OFF tests/edge.py for 1 min; custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND tests/features_inputs.py for 0 min; custom_components/heatpump_optimizer/dhw_charges.py:422 BOOLOP tests/features_dhw.py for 0 min
+still running: custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND tests/features_inputs.py for 4 min; custom_components/heatpump_optimizer/dhw_charges.py:435 GUARD_OFF tests/features_model.py for 2 min; custom_components/heatpump_optimizer/dhw_charges.py:437 CMP_BOUND tests/features_model.py for 1 min; custom_components/heatpump_optimizer/dhw_charges.py:434 CMP_BOUND tests/features_surface.py for 1 min
 VERDICT: INCOMPLETE
