@@ -161,3 +161,6 @@
 {"site": "custom_components/heatpump_optimizer/thermal_model.py:695 BOOLOP", "driver": "tests/backtest.py", "seconds": 71.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/thermal_model.py:2336 CMP_BOUND", "driver": "tests/features_surface.py", "seconds": 80.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/thermal_model.py:2336 CMP_BOUND", "driver": "tests/features_inputs.py", "seconds": 40.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:1905 CONST", "driver": "tests/finite_boundary.py", "seconds": 104.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:1905 CONST", "driver": "tests/edge.py", "seconds": 25.9, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:1905 CONST", "driver": "tests/backtest.py", "seconds": 80.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
