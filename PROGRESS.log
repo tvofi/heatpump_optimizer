@@ -187,3 +187,4 @@
 1798226811 CKPT selftest step alert-lister-mutants rc=0 snapshot 318a3704ad89
 1798226818 CKPT selftest step prepr rc=2 snapshot 218f5d50e1cb
 1798226825 CKPT selftest step open-pr rc=0 snapshot 3232240da258
+1798226831 CKPT selftest step pr-args rc=0 snapshot 4fdc6fddd045
