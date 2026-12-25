@@ -1,0 +1,24 @@
+ok  class: red at head and at main's tip is inherited; green at main's tip is introduced
+ok  class: main unreadable, the name absent or cancelled at main, or the head cancelled, is unread; a PR_ONLY name is introduced whatever main reads
+ok  A table (ruling 2026-12-22): inherited-named is waived at review and verdict, refuses at train and merge; null control refusing table refuses all stages
+ok  A table (ruling 2026-12-22): inherited-named does not mask unnamed inherited, unread, pending, or approval
+ok  A table null: an introduced required red is not ready at every stage under both tables
+ok  A table: an inherited red not named in the body stays not ready at every stage
+ok  A unread: a required red with main unread is not ready: unread at every stage; introduced wins over it
+ok  pending: review, train and merge wait on the names; verdict is ready (classify rc 3 posts today)
+ok  approval: ready at review and verdict, pending on approval at train and merge
+ok  a non-required red decides nothing, at UNSTABLE included, and is named with its class
+ok  moved: not ready at review, train, merge; at verdict judged when carried, else moved
+ok  conflict: DIRTY is not ready: conflict at every stage; green and clean is ready
+ok  dr-8 conflict-claimnotes: pending with waits=() at review/verdict/train, not-ready conflict at merge
+ok  dr-10 row 4 ci_source: ciproxy-only fail -> ciproxy (#4301), both -> both, gh-only -> github; GH red beats ciproxy PASS
+ok  #4295 ciproxy PASS: ready at review/verdict over pending GH; pending at train/merge unless ciproxy_lane=True; ci_source accurate
+ok  invalid/non-gate-only behave as absent; ciproxy PASS never bypasses approval, conflict, inherited, or unread
+ok  dr-4 ciproxy_ignored ignores both PASS and FAIL
+ok  gating_set: review/verdict judge unit_reds/unit_pending; train/merge judge required_reds/pending
+ok  parse_ci_receipt: valid PASS, Selftest-Status FAIL ignored with Status FAIL, Status FAIL without Selftest-Status FAIL fails closed
+ok  parse_ci_receipt: legacy and new-format non-gate-only detection
+ok  dr-11 parse_ci_receipt: main_on_origin=False/None, Failed-Checks on PASS, anchored Mutation-Check PASS; never downgrades fail
+ok  named_in: a name under `## Red checks` is named; one only under another heading, or with no such section, is not (null)
+ok  an unknown stage raises
+head_ready self-test: 23 checks, 0 failed

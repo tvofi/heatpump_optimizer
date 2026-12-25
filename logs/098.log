@@ -1,0 +1,221 @@
+state_docs: REFUSED: host-path in the message would publish this host (#2310); nothing committed
+state_docs: REFUSED: the content would publish this host or a credential; nothing pushed: CONTENT email handoff/round9/state/PLAN-TABLE.md 1
+state_docs: REFUSED: push to handoff/audit-r9-plan refused at an unmoved tip, so not a race: To <box-path>
+ ! [remote rejected] 217d7f0e927b93083fe2e9c2888307e55a50dd6e -> handoff/audit-r9-plan (pre-receive hook declined)
+error: failed to push some refs to '<box-path>
+beat: refs/heads/main at 35e64c9edb60 not recorded (rc 2); the next pass retries
+TOTAL: 0 error(s) across 1 file(s)
+roster_sync: REFUSED: git -C <box-path> fetch -q origin +refs/heads/handoff/audit-r9-roster:refs/remotes/origin/handoff/audit-r9-roster (in .) failed: error: cannot lock ref 'refs/remotes/origin/train-hold': is at aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa but expected bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+beat: roster-sync returned 2; nothing recorded, the next pass retries
+state_docs: REFUSED: which round: no dev/programme/rosters/wave-r<N>-groups.json at main in <box-path> pass --roster-path or --roster-ref
+round state: handoff/audit-r9-plan at handoff/round9/state/
+generated handoff/round9/state/FLOW-BOARD.md: 2585 bytes
+generated handoff/round9/state/NEXT-SESSION-PROMPT.md: 2335 bytes
+generated handoff/round9/state/PLAN-TABLE.md: 958 bytes
+generated handoff/round9/state/RESUME-CURRENT.md: 438 bytes
+ready: would push handoff/audit-r9-plan at b175087b331a18cd92024e8fd2354bc59ac2d8ae (no --push)
+mirrored handoff/round9/state/FLOW-BOARD.md -> <box-path>
+mirrored handoff/round9/state/NEXT-SESSION-PROMPT.md -> <box-path>
+mirrored handoff/round9/state/PLAN-TABLE.md -> <box-path>
+mirrored handoff/round9/state/RESUME-CURRENT.md -> <box-path>
+round state: handoff/audit-r9-plan at handoff/round9/state/
+generated handoff/round9/state/FLOW-BOARD.md: 2585 bytes
+generated handoff/round9/state/NEXT-SESSION-PROMPT.md: 2335 bytes
+generated handoff/round9/state/PLAN-TABLE.md: 958 bytes
+generated handoff/round9/state/RESUME-CURRENT.md: 438 bytes
+pushed handoff/audit-r9-plan at b175087b331a18cd92024e8fd2354bc59ac2d8ae
+mirrored handoff/round9/state/FLOW-BOARD.md -> <box-path>
+mirrored handoff/round9/state/NEXT-SESSION-PROMPT.md -> <box-path>
+mirrored handoff/round9/state/PLAN-TABLE.md -> <box-path>
+mirrored handoff/round9/state/RESUME-CURRENT.md -> <box-path>
+round state: handoff/audit-r9-plan at handoff/round9/state/
+generated handoff/round9/state/FLOW-BOARD.md: 2469 bytes
+generated handoff/round9/state/NEXT-SESSION-PROMPT.md: 2069 bytes
+generated handoff/round9/state/PLAN-TABLE.md: 838 bytes
+generated handoff/round9/state/PLAN.html: 26769 bytes
+generated handoff/round9/state/RESUME-CURRENT.md: 485 bytes
+pushed handoff/audit-r9-plan at cf3e2973720a620c38b69c72809aa56af19e2a55
+mirrored handoff/round9/state/FLOW-BOARD.md -> <box-path>
+mirrored handoff/round9/state/NEXT-SESSION-PROMPT.md -> <box-path>
+mirrored handoff/round9/state/PLAN-TABLE.md -> <box-path>
+mirrored handoff/round9/state/PLAN.html -> <box-path>
+mirrored handoff/round9/state/RESUME-CURRENT.md -> <box-path>
+round state: handoff/audit-r9-plan at handoff/round9/state/
+generated handoff/round9/state/FLOW-BOARD.md: 2469 bytes
+generated handoff/round9/state/NEXT-SESSION-PROMPT.md: 2232 bytes
+generated handoff/round9/state/PLAN-TABLE.md: 838 bytes
+generated handoff/round9/state/RESUME-CURRENT.md: 485 bytes
+pushed handoff/audit-r9-plan at 9b9bf43db5ed70c03ab3ced56ec817c7c4ebde3b
+mirrored handoff/round9/state/FLOW-BOARD.md -> <box-path>
+mirrored handoff/round9/state/NEXT-SESSION-PROMPT.md -> <box-path>
+mirrored handoff/round9/state/PLAN-TABLE.md -> <box-path>
+mirrored handoff/round9/state/RESUME-CURRENT.md -> <box-path>
+round state: fresh-state at handoff/round9/state/
+generated handoff/round9/state/FLOW-BOARD.md: 2469 bytes
+generated handoff/round9/state/NEXT-SESSION-PROMPT.md: 2232 bytes
+generated handoff/round9/state/PLAN-TABLE.md: 838 bytes
+generated handoff/round9/state/PLAN.html: 993 bytes
+generated handoff/round9/state/RESUME-CURRENT.md: 485 bytes
+pushed fresh-state at dc88747eb331b515be17e9ed9e7000f7cdaf66a5
+mirrored handoff/round9/state/FLOW-BOARD.md -> <box-path>
+mirrored handoff/round9/state/NEXT-SESSION-PROMPT.md -> <box-path>
+mirrored handoff/round9/state/PLAN-TABLE.md -> <box-path>
+mirrored handoff/round9/state/PLAN.html -> <box-path>
+mirrored handoff/round9/state/RESUME-CURRENT.md -> <box-path>
+round state: crash-state at handoff/round9/state/
+round state: handoff/audit-r9-plan at handoff/round9/state/
+generated handoff/round9/state/FLOW-BOARD.md: 2585 bytes
+generated handoff/round9/state/NEXT-SESSION-PROMPT.md: 2335 bytes
+generated handoff/round9/state/PLAN-TABLE.md: 958 bytes
+generated handoff/round9/state/RESUME-CURRENT.md: 438 bytes
+already current: handoff/audit-r9-plan at b175087b331a carries these bytes; nothing to commit or push
+mirrored handoff/round9/state/FLOW-BOARD.md -> <box-path>
+mirrored handoff/round9/state/NEXT-SESSION-PROMPT.md -> <box-path>
+mirrored handoff/round9/state/PLAN-TABLE.md -> <box-path>
+mirrored handoff/round9/state/RESUME-CURRENT.md -> <box-path>
+round state: handoff/audit-r9-plan at handoff/round9/state/
+generated handoff/round9/state/FLOW-BOARD.md: 2585 bytes
+generated handoff/round9/state/NEXT-SESSION-PROMPT.md: 2118 bytes
+generated handoff/round9/state/PLAN-TABLE.md: 877 bytes
+generated handoff/round9/state/RESUME-CURRENT.md: 430 bytes
+round state: handoff/audit-r9-plan at handoff/round9/state/
+generated handoff/round9/state/FLOW-BOARD.md: 2585 bytes
+generated handoff/round9/state/NEXT-SESSION-PROMPT.md: 2118 bytes
+generated handoff/round9/state/PLAN-TABLE.md: 877 bytes
+generated handoff/round9/state/RESUME-CURRENT.md: 430 bytes
+pushed handoff/audit-r9-plan at e99e5658caa6e120367fe0b132e0793b11a4b93c
+mirrored handoff/round9/state/FLOW-BOARD.md -> <box-path>
+mirrored handoff/round9/state/NEXT-SESSION-PROMPT.md -> <box-path>
+mirrored handoff/round9/state/PLAN-TABLE.md -> <box-path>
+mirrored handoff/round9/state/RESUME-CURRENT.md -> <box-path>
+round state: handoff/audit-r9-plan at handoff/round9/state/
+generated handoff/round9/state/FLOW-BOARD.md: 2585 bytes
+generated handoff/round9/state/NEXT-SESSION-PROMPT.md: 2332 bytes
+generated handoff/round9/state/PLAN-TABLE.md: 944 bytes
+generated handoff/round9/state/RESUME-CURRENT.md: 435 bytes
+round state: handoff/audit-r9-plan at handoff/round9/state/
+generated handoff/round9/state/FLOW-BOARD.md: 2585 bytes
+generated handoff/round9/state/NEXT-SESSION-PROMPT.md: 2332 bytes
+generated handoff/round9/state/PLAN-TABLE.md: 951 bytes
+generated handoff/round9/state/RESUME-CURRENT.md: 435 bytes
+pushed handoff/audit-r9-plan at 44f6d0535bc2b74a5bf00df34c7083b55eea2c85
+mirrored handoff/round9/state/FLOW-BOARD.md -> <box-path>
+mirrored handoff/round9/state/NEXT-SESSION-PROMPT.md -> <box-path>
+mirrored handoff/round9/state/PLAN-TABLE.md -> <box-path>
+mirrored handoff/round9/state/RESUME-CURRENT.md -> <box-path>
+round state: handoff/audit-r9-plan at handoff/round9/state/
+generated handoff/round9/state/FLOW-BOARD.md: 2585 bytes
+generated handoff/round9/state/NEXT-SESSION-PROMPT.md: 2332 bytes
+generated handoff/round9/state/PLAN-TABLE.md: 952 bytes
+generated handoff/round9/state/RESUME-CURRENT.md: 435 bytes
+state_docs: handoff/audit-r9-plan moved during generation; regenerating on the new tip (attempt 2 of 3)
+generated handoff/round9/state/FLOW-BOARD.md: 2585 bytes
+generated handoff/round9/state/NEXT-SESSION-PROMPT.md: 2332 bytes
+generated handoff/round9/state/PLAN-TABLE.md: 952 bytes
+generated handoff/round9/state/RESUME-CURRENT.md: 435 bytes
+pushed handoff/audit-r9-plan at 4e25f16f76fc7ed28a2caa8ebef0a634ef393343
+mirrored handoff/round9/state/FLOW-BOARD.md -> <box-path>
+mirrored handoff/round9/state/NEXT-SESSION-PROMPT.md -> <box-path>
+mirrored handoff/round9/state/PLAN-TABLE.md -> <box-path>
+mirrored handoff/round9/state/RESUME-CURRENT.md -> <box-path>
+beat: fetched origin/handoff/audit-r9-fixplan
+round state: handoff/audit-r9-plan at handoff/round9/state/
+generated handoff/round9/state/FLOW-BOARD.md: 2496 bytes
+generated handoff/round9/state/NEXT-SESSION-PROMPT.md: 2155 bytes
+generated handoff/round9/state/PLAN-TABLE.md: 817 bytes
+generated handoff/round9/state/RESUME-CURRENT.md: 536 bytes
+pushed handoff/audit-r9-plan at b36040e57caa4ea073bb55ad358ccd4b41280eb5
+mirrored handoff/round9/state/FLOW-BOARD.md -> <box-path>
+mirrored handoff/round9/state/NEXT-SESSION-PROMPT.md -> <box-path>
+mirrored handoff/round9/state/PLAN-TABLE.md -> <box-path>
+mirrored handoff/round9/state/RESUME-CURRENT.md -> <box-path>
+beat: refs/heads/main at 2c3c7d2dfa89 and origin/handoff/audit-r9-fixplan at d3bba8cf24e2 unchanged; nothing written
+beat: fetched origin/handoff/audit-r9-fixplan
+round state: handoff/audit-r9-plan at handoff/round9/state/
+generated handoff/round9/state/FLOW-BOARD.md: 2496 bytes
+generated handoff/round9/state/NEXT-SESSION-PROMPT.md: 2371 bytes
+generated handoff/round9/state/PLAN-TABLE.md: 911 bytes
+generated handoff/round9/state/RESUME-CURRENT.md: 525 bytes
+pushed handoff/audit-r9-plan at fd2b4d202852be0bd4d56f8aa210fe4b6f9c69d2
+mirrored handoff/round9/state/FLOW-BOARD.md -> <box-path>
+mirrored handoff/round9/state/NEXT-SESSION-PROMPT.md -> <box-path>
+mirrored handoff/round9/state/PLAN-TABLE.md -> <box-path>
+mirrored handoff/round9/state/RESUME-CURRENT.md -> <box-path>
+beat: fetched origin/handoff/audit-r9-fixplan
+round state: handoff/audit-r9-plan at handoff/round9/state/
+generated handoff/round9/state/FLOW-BOARD.md: 2496 bytes
+generated handoff/round9/state/NEXT-SESSION-PROMPT.md: 2381 bytes
+generated handoff/round9/state/PLAN-TABLE.md: 921 bytes
+generated handoff/round9/state/RESUME-CURRENT.md: 535 bytes
+beat: fetched origin/handoff/audit-r9-fixplan
+round state: handoff/audit-r9-plan at handoff/round9/state/
+generated handoff/round9/state/FLOW-BOARD.md: 2496 bytes
+generated handoff/round9/state/NEXT-SESSION-PROMPT.md: 2381 bytes
+generated handoff/round9/state/PLAN-TABLE.md: 921 bytes
+generated handoff/round9/state/RESUME-CURRENT.md: 535 bytes
+pushed handoff/audit-r9-plan at 151dafd28e2f2d721f2554fd9fcc5d36a07506e4
+mirrored handoff/round9/state/FLOW-BOARD.md -> <box-path>
+mirrored handoff/round9/state/NEXT-SESSION-PROMPT.md -> <box-path>
+mirrored handoff/round9/state/PLAN-TABLE.md -> <box-path>
+mirrored handoff/round9/state/RESUME-CURRENT.md -> <box-path>
+beat: fetched origin/handoff/audit-r9-roster
+round state: handoff/audit-r9-plan at handoff/round9/state/
+generated handoff/round9/state/FLOW-BOARD.md: 2495 bytes
+generated handoff/round9/state/NEXT-SESSION-PROMPT.md: 2395 bytes
+generated handoff/round9/state/PLAN-TABLE.md: 1100 bytes
+generated handoff/round9/state/RESUME-CURRENT.md: 676 bytes
+pushed handoff/audit-r9-plan at a63c69e4a1fcc0e5a345cdd325f16ad89da9e002
+mirrored handoff/round9/state/FLOW-BOARD.md -> <box-path>
+mirrored handoff/round9/state/NEXT-SESSION-PROMPT.md -> <box-path>
+mirrored handoff/round9/state/PLAN-TABLE.md -> <box-path>
+mirrored handoff/round9/state/RESUME-CURRENT.md -> <box-path>
+roster_sync: pull requests: 3 read offline from --pr-state
+roster_sync: R9-MERGED: stage not-started -> done at ffffffffffff (PR #41 MERGED)
+roster_sync: R9-OPEN: stage queued -> in-progress (PR #42 OPEN)
+roster_sync: SKIP R9-DEFER: stage deferred is a human disposition (PR #43 MERGED); left alone
+roster: dev/programme/rosters/wave-r9-groups.json on handoff/audit-r9-roster
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed handoff/audit-r9-roster at 65a86473c087f589e60306a15bcfe50de08d4205
+beat: fetched origin/handoff/audit-r9-roster
+round state: handoff/audit-r9-plan at handoff/round9/state/
+generated handoff/round9/state/FLOW-BOARD.md: 2495 bytes
+generated handoff/round9/state/NEXT-SESSION-PROMPT.md: 2389 bytes
+generated handoff/round9/state/PLAN-TABLE.md: 1043 bytes
+generated handoff/round9/state/RESUME-CURRENT.md: 632 bytes
+pushed handoff/audit-r9-plan at b4ab30dd347596b932fd000f5774e1fa1fc7f95b
+mirrored handoff/round9/state/FLOW-BOARD.md -> <box-path>
+mirrored handoff/round9/state/NEXT-SESSION-PROMPT.md -> <box-path>
+mirrored handoff/round9/state/PLAN-TABLE.md -> <box-path>
+mirrored handoff/round9/state/RESUME-CURRENT.md -> <box-path>
+roster_sync: pull requests: 3 read offline from --pr-state
+roster_sync: RECORD-INVALID R9-MERGED ffffffffffffffffffffffffffffffffffffffff does not resolve to a commit
+roster_sync: SKIP R9-DEFER: stage deferred is a human disposition (PR #43 MERGED); left alone
+roster_sync: no derived change on handoff/audit-r9-roster; nothing written
+beat: fetched origin/handoff/audit-r9-roster
+round state: handoff/audit-r9-plan at handoff/round9/state/
+generated handoff/round9/state/FLOW-BOARD.md: 2495 bytes
+generated handoff/round9/state/NEXT-SESSION-PROMPT.md: 2389 bytes
+generated handoff/round9/state/PLAN-TABLE.md: 1043 bytes
+generated handoff/round9/state/RESUME-CURRENT.md: 632 bytes
+already current: handoff/audit-r9-plan at b4ab30dd3475 carries these bytes; nothing to commit or push
+mirrored handoff/round9/state/FLOW-BOARD.md -> <box-path>
+mirrored handoff/round9/state/NEXT-SESSION-PROMPT.md -> <box-path>
+mirrored handoff/round9/state/PLAN-TABLE.md -> <box-path>
+mirrored handoff/round9/state/RESUME-CURRENT.md -> <box-path>
+roster_sync: pull requests: 3 read offline from --pr-state
+roster_sync: RECORD-INVALID R9-MERGED ffffffffffffffffffffffffffffffffffffffff does not resolve to a commit
+roster_sync: SKIP R9-DEFER: stage deferred is a human disposition (PR #43 MERGED); left alone
+roster_sync: no derived change on handoff/audit-r9-roster; nothing written
+beat: fetched origin/handoff/audit-r9-roster
+round state: handoff/audit-r9-plan at handoff/round9/state/
+generated handoff/round9/state/FLOW-BOARD.md: 2495 bytes
+generated handoff/round9/state/NEXT-SESSION-PROMPT.md: 2389 bytes
+generated handoff/round9/state/PLAN-TABLE.md: 1043 bytes
+generated handoff/round9/state/RESUME-CURRENT.md: 632 bytes
+already current: handoff/audit-r9-plan at b4ab30dd3475 carries these bytes; nothing to commit or push
+mirrored handoff/round9/state/FLOW-BOARD.md -> <box-path>
+mirrored handoff/round9/state/NEXT-SESSION-PROMPT.md -> <box-path>
+mirrored handoff/round9/state/PLAN-TABLE.md -> <box-path>
+mirrored handoff/round9/state/RESUME-CURRENT.md -> <box-path>
+roster_sync: pull requests: 3 read offline from --pr-state
+state_docs self-test: all checks passed

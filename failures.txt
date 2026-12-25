@@ -1,0 +1,183 @@
+# failing steps: log tail (40 lines) and FAIL lines with the 3 lines after
+===== step 000
+  -- tail:
+bash: line 11: <box-path> No such file or directory
+===== step 125
+16:FAIL every line the table and --diff modes print is read, a run without a verdict refused ['  GENERATOR FAULT custom_components/heatpump_optimizer/alpha.py:8 GUARD_OFF: the mutant does not parse and is not driven: 1']
+17-ok   the helpers' pin and budget report is read, its three unmeasured sites counted
+18-ok   null control: a pinned site is not a survivor
+19-ok   a pinned site the run reports PIN NOT REPRODUCED stays active
+  -- tail:
+ok   dedups twin txt+json, drops ledger killed_by/equivalent and stale entries
+ok   null control: two untriaged operators on one line are both active
+ok   a triaged CMP_BOUND leaves GUARD_OFF on the same line active
+ok   mutation_table.py's captured empty-scope stdout routes to 0 briefs
+FAIL every line the table and --diff modes print is read, a run without a verdict refused ['  GENERATOR FAULT custom_components/heatpump_optimizer/alpha.py:8 GUARD_OFF: the mutant does not parse and is not driven: 1']
+ok   the helpers' pin and budget report is read, its three unmeasured sites counted
+ok   null control: a pinned site is not a survivor
+ok   a pinned site the run reports PIN NOT REPRODUCED stays active
+ok   --diff rows show the source line
+ok   a --diff row and its table twin are one survivor
+ok   a ledger-equivalent site is excluded from --diff input too
+ok   null control: a `gap` triage excludes nothing
+ok   an operator only mutant_run draws keeps its source line
+ok   null control: the table's own row there is equivalent
+ok   a --diff edit the table does not make is not excused by the table's triage
+ok   stale: a table operator
+ok   stale: a --diff row of another text
+ok   stale: a line past the end
+ok   null control: --no-stale-check keeps it
+ok   null control: an operator no producer here draws cannot be judged stale
+ok   a spec-mode survivor names no site, so it is refused
+ok   every operator either producer draws has a rank
+ok   the markdown brief is exactly this
+ok   a merged survivor names each source once
+ok   a text line holding an anchor is a survivor
+ok   KIND_RISK's order
+ok   a malformed line is named by file and line
+ok   refused: invalid JSON
+ok   refused: a bad anchor key
+ok   refused: a non-object value
+ok   refused: a non-string owner
+ok   refused: no input
+ok   refused: --top 0
+ok   refused: an unreadable input
+ok   refused: an unreadable --changed-files
+ok   null control: --top 1 is accepted, and cuts to one
+ok   mutation_table.py defines SURVIVOR_LINE
+ok   mutation_table.py writes survivors.txt and survived.json
+ok   survivor_list.py defines TRIAGED
+mutant_router self-test: 50 checks, 1 failed
+===== step 128
+87:  ok   a step that outlives the bound at the head is UNMEASURED, not a red
+88-  ok   null control: rc 1 at the head and 0 at the base is still predicted
+89-  ok   a step whose recorded closure reads the changed file, its run text naming none, is replayed and predicted red
+90-  ok   null control: a closure not holding the changed file is not replayed
+--
+149:  FAIL class-ratchet: domain: every tracked file the 25 quick enumerators open selects its class -- ['N-finally-return reads .claude/workflows/audit-find.js', 'N-finally-return reads .claude/workflows/audit-plan.js', 'N-finally-return reads .claude/workflows/audit-verify.js', 'N-finally-return reads .claude/workflows/web-decomp-stage.js', 'N-finally-return reads .claude/workflows/web-fix-wave.js', 'N-finally-return reads .claude/workflows/web-stamp.js', 'N-finally-return reads .claude/workflows/web-triage.js', 'N-finally-return reads custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js', 'N-finally-return reads tests/card.mjs']
+150-  ok   class-ratchet: domain null: a read outside every scope, and a class the hook read nothing for, are named
+151-  ok   class-ratchet: domain: the hook follows a child process given a PYTHONPATH of its own
+152-  ok   class-ratchet: select: empty and non-py docs diffs select no class
+  -- tail:
+  ok   null control: a script with no recording adds 0 s
+  ok   class-ratchet: every class in class_ratchet.json declares its `reads`
+  ok   class-ratchet: class-ratchet runs under --record-self-tests and by name, never on a default call
+  ok   class-ratchet: select: the config selects every ratcheted class
+  ok   class-ratchet: select: a tests/hastub module selects the three classes that import the package, and N-finally-return
+  ok   class-ratchet: select: a translation selects only N-leaf-imports-solver
+  ok   class-ratchet: select: tools/audit/enumerate.py and a round's D1/s3/out file select N-swallowed-failure
+  ok   class-ratchet: select: manifest.json selects the three classes that find the tree by it
+  ok   class-ratchet: select: a nested package .py selects the recursive classes and no top-level-only one
+  FAIL class-ratchet: domain: every tracked file the 25 quick enumerators open selects its class -- ['N-finally-return reads .claude/workflows/audit-find.js', 'N-finally-return reads .claude/workflows/audit-plan.js', 'N-finally-return reads .claude/workflows/audit-verify.js', 'N-finally-return reads .claude/workflows/web-decomp-stage.js', 'N-finally-return reads .claude/workflows/web-fix-wave.js', 'N-finally-return reads .claude/workflows/web-stamp.js', 'N-finally-return reads .claude/workflows/web-triage.js', 'N-finally-return reads custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js', 'N-finally-return reads tests/card.mjs']
+  ok   class-ratchet: domain null: a read outside every scope, and a class the hook read nothing for, are named
+  ok   class-ratchet: domain: the hook follows a child process given a PYTHONPATH of its own
+  ok   class-ratchet: select: empty and non-py docs diffs select no class
+  ok   class-ratchet: select: www JS is skipped under --no-card and selected without it
+  ok   class-ratchet: select: tools/other.py selects only N-finally-return
+  ok   class-ratchet: select: tools/replay/export.py selects N-finally-return and N-silent-zero
+  ok   class-ratchet: select: services.yaml selects only N-step-grid
+  ok   class-ratchet: select: top-level package .py selects every known class
+  ok   class-ratchet: select: touching an enumerator selects that class and N-finally-return
+  ok   class-ratchet: select: touching ratchet.py selects every known class
+  ok   class-ratchet: select: a round-directory read selects its class with no round hardcoded
+  ok   class-ratchet: select: a class with no `reads`, or one that is no list, fails closed on any non-empty diff
+  ok   class-ratchet: null control 1 (non-production diff) skips enumerators even when tree holds a seam
+  ok   class-ratchet: null control 2 (clean production diff) runs selected classes and passes
+  ok   class-ratchet: positive control (planted +1 seam) predicts fast refusal
+  ok   class-ratchet: repairs() names tests/class_ratchet.py on a CLASS RATCHET prediction only
+  ok   class-ratchet: drop control emits advisory note and keeps rc=0
+  ok   class-ratchet: pure deletion of a production file is selected by predict() (not dropped by tracked filter)
+  ok   class-ratchet: silent enumerator predicts refusal
+  ok   class-ratchet: a seam line the count does not hold predicts refusal
+  ok   class-ratchet: a timed-out enumerator is silent, never a count
+  ok   class-ratchet: a timed-out enumerator predicts refusal
+  ok   class-ratchet: an enumerator failing on `import voluptuous` is a note
+  ok   class-ratchet: an enumerator failing on `import heatpump_optimizer.gone` is a refusal
+  ok   class-ratchet: a missing enumerator is named missing
+  ok   class-ratchet: a diff deleting the config predicts refusal; a tree without one, untouched, does not
+  ok   class-ratchet: a config-only diff recording a count below the tree predicts refusal
+  ok   class-ratchet: unreadable class_ratchet.json predicts refusal
+  ok   every JOB value is a name gate.REQUIRED owes
+ci_predict self-test: 1 failed
+===== step 131
+  -- tail:
+cat: <box-path> No such file or directory
+cat: <box-path> No such file or directory
+===== step 132
+  -- tail:
+cat: <box-path> No such file or directory
+cat: <box-path> No such file or directory
+===== step 133
+  -- tail:
+cat: <box-path> No such file or directory
+cat: <box-path> No such file or directory
+===== step 134
+  -- tail:
+cat: <box-path> No such file or directory
+cat: <box-path> No such file or directory
+===== step 135
+  -- tail:
+cat: <box-path> No such file or directory
+cat: <box-path> No such file or directory
+===== step 138
+1:  UNMEASURED step policy-lint-mutants: this run left no trace of it
+2:  UNMEASURED step fragment-check: this run left no trace of it
+3:  UNMEASURED step lane-skip-decision: this run left no trace of it
+4:  UNMEASURED step probe-bridge: this run left no trace of it
+5:  UNMEASURED step plan-public: this run left no trace of it
+6:  UNMEASURED step outside-intake: this run left no trace of it
+7:  UNMEASURED step bottleneck-alert: this run left no trace of it
+8:  UNMEASURED step scorecard: this run left no trace of it
+9:  UNMEASURED step toolchain: this run left no trace of it
+10:  UNMEASURED step replay_draws: this run left no trace of it
+11:  UNMEASURED step round-metrics: this run left no trace of it
+12:  UNMEASURED step token-ledger: this run left no trace of it
+13:  UNMEASURED step session-yield: this run left no trace of it
+14:  UNMEASURED step plant-recall: this run left no trace of it
+15:  UNMEASURED step finder-overlap: this run left no trace of it
+16:  UNMEASURED step owner-only-launcher: this run left no trace of it
+17:  UNMEASURED step corpus-mirror: this run left no trace of it
+18:  UNMEASURED step leak-detectors: this run left no trace of it
+19:  UNMEASURED step owner-only-channel: this run left no trace of it
+20:  UNMEASURED step loop-ledger: this run left no trace of it
+  -- tail:
+  UNMEASURED step outside-contract: this run left no trace of it
+  UNMEASURED step tick-loop: this run left no trace of it
+  UNMEASURED step heartbeat-andon: this run left no trace of it
+  UNMEASURED step beat-job-rows: this run left no trace of it
+  UNMEASURED step selftest-absorb: this run left no trace of it
+  UNMEASURED step hooks-setup: this run left no trace of it
+  UNMEASURED step offline-spy: this run left no trace of it
+  UNMEASURED step agy-local-ports: this run left no trace of it
+  UNMEASURED step throwaway-git-helper: this run left no trace of it
+  UNMEASURED step merge-train: this run left no trace of it
+  UNMEASURED step head-readiness: this run left no trace of it
+  UNMEASURED step carry-check-and-the: this run left no trace of it
+  UNMEASURED step train-launcher: this run left no trace of it
+  UNMEASURED step figure-check: this run left no trace of it
+  UNMEASURED step figure-census: this run left no trace of it
+  UNMEASURED step pin-rule: this run left no trace of it
+  UNMEASURED step github-rest-client: this run left no trace of it
+  UNMEASURED step ci-prelude: this run left no trace of it
+  UNMEASURED step ci-shards: this run left no trace of it
+  UNMEASURED step gate-predicate: this run left no trace of it
+  UNMEASURED step gate-sweep: this run left no trace of it
+  UNMEASURED step code-scanning-alert-lister: this run left no trace of it
+  UNMEASURED step ruleset-cut-over-instrument: this run left no trace of it
+  UNMEASURED step sweep-driver: this run left no trace of it
+  UNMEASURED step gantt-and-verdict-audit: this run left no trace of it
+  UNMEASURED step survivor-list: this run left no trace of it
+  UNMEASURED step mutant-router: this run left no trace of it
+  UNMEASURED step ci-probe-instrument: this run left no trace of it
+  UNMEASURED step code-scanning-wait: this run left no trace of it
+  UNMEASURED step ci-predictor: this run left no trace of it
+  UNMEASURED step local-alert-lister: this run left no trace of it
+  UNMEASURED step alert-lister-mutants: this run left no trace of it
+  UNMEASURED step prepr: this run left no trace of it
+  UNMEASURED step open-pr: this run left no trace of it
+  UNMEASURED step pr-args: this run left no trace of it
+  UNMEASURED step beatd: this run left no trace of it
+  UNMEASURED step update-pr: this run left no trace of it
+  UNMEASURED step selftest-scope: this run left no trace of it
+  UNMEASURED step selftest-scope-mutants: this run left no trace of it
+selftest_scope check: 135 gated step(s), 135 refusal(s)
