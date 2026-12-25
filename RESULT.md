@@ -4,7 +4,7 @@ VERDICT: INCOMPLETE
 
 head=c93f434dcd28eb1648255c480ecb4f4058f163a7
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
-ran=15 planned=147
+ran=16 planned=147
 
 ## Commands (name rc seconds)
 class_ratchet rc=0 seconds=66
@@ -22,7 +22,7 @@ st006-Show-the-fragment-check-refusing-its-own rc=0 seconds=1
 st007-Show-the-lane-skip-decision-refusing-eve rc=0 seconds=1
 st008-Show-the-probe-bridge-deriving-the-refer rc=0 seconds=0
 st009-Show-the-plan-page-stager-refusing-a-pag rc=0 seconds=2
-st010-Show-the-outside-intake-owing-answering NOT RUN
+st010-Show-the-outside-intake-owing-answering rc=0 seconds=11
 st011-Show-the-bottleneck-alert-tripping-each NOT RUN
 st012-Show-the-scorecard-holding-each-of-its-l NOT RUN
 st013-Show-the-stable-tools-ref-promoting-only NOT RUN
