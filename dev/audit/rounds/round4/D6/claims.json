@@ -616,27 +616,27 @@
   "source": "docs/ecl110.md",
   "claim": "ecl110_displace_set_topic no default; empty or absent is arm-off",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented=('', '', '') measured=('', '', '')",
-  "verdict": "true",
-  "truth": ""
+  "result": "documented=('', '', '') measured=(_Suggested(fallback='', emptied=''), '', '')",
+  "verdict": "false",
+  "truth": "the true value is (_Suggested(fallback='', emptied=''), '', '')"
  },
  {
   "id": "C70",
   "source": "docs/ecl110.md",
   "claim": "ecl110_command_topic no default; empty or absent is arm-off",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented=('', '', '') measured=('', '', '')",
-  "verdict": "true",
-  "truth": ""
+  "result": "documented=('', '', '') measured=(_Suggested(fallback='', emptied=''), '', '')",
+  "verdict": "false",
+  "truth": "the true value is (_Suggested(fallback='', emptied=''), '', '')"
  },
  {
   "id": "C71",
   "source": "docs/ecl110.md",
   "claim": "ecl110_state_topic no default; empty or absent is arm-off",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented=('', '', '') measured=('', '', '')",
-  "verdict": "true",
-  "truth": ""
+  "result": "documented=('', '', '') measured=(_Suggested(fallback='', emptied=''), '', '')",
+  "verdict": "false",
+  "truth": "the true value is (_Suggested(fallback='', emptied=''), '', '')"
  },
  {
   "id": "C72",
