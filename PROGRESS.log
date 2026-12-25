@@ -12,3 +12,4 @@
 1798158352 HB alive
 1798158388 CKPT closure derivation still running (detached, ~70 min); waiting snapshot ebe3b54a2999
 1798158958 HB alive
+1798159337 DONE closure derivation FAILED rc=1 (6 scripts exit 1 while recording); result published, closures unchanged
