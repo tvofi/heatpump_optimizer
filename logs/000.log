@@ -1,286 +1,3 @@
-  ok   X6Z2_surface_member_is_what_closes_Z2: anchor occurs once in tests/card.mjs
-  ok   X6Z2_surface_member_is_what_closes_Z2: the plant changes the text
-  ok   X6Z2_surface_member_is_what_closes_Z2: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-  ok   X6Z2_surface_member_is_what_closes_Z2: the plant changes the text
-  ok   X9_reach_enumerates_call_sites_not_names: anchor occurs once in tests/card.mjs
-  ok   X9_reach_enumerates_call_sites_not_names: the plant changes the text
-  ok   X9Z3_reach_line_is_what_closes_Z3: anchor occurs once in tests/card.mjs
-  ok   X9Z3_reach_line_is_what_closes_Z3: the plant changes the text
-  ok   X9Z3_reach_line_is_what_closes_Z3: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-  ok   X9Z3_reach_line_is_what_closes_Z3: the plant changes the text
-  ok   X7_sink_drops_navigation: anchor occurs once in tests/card.mjs
-  ok   X7_sink_drops_navigation: the plant changes the text
-  ok   X7K1b_surface_member_names_the_primitive_K1b: anchor occurs once in tests/card.mjs
-  ok   X7K1b_surface_member_names_the_primitive_K1b: the plant changes the text
-  ok   X7K1b_surface_member_names_the_primitive_K1b: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-  ok   X7K1b_surface_member_names_the_primitive_K1b: the plant changes the text
-  ok   X8_ascii_grammar: anchor occurs once in tests/card.mjs
-  ok   X8_ascii_grammar: the plant changes the text
-  ok   X8W3_grammar_line_is_what_closes_W3: anchor occurs once in tests/card.mjs
-  ok   X8W3_grammar_line_is_what_closes_W3: the plant changes the text
-  ok   X8W3_grammar_line_is_what_closes_W3: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-  ok   X8W3_grammar_line_is_what_closes_W3: the plant changes the text
-  ok   X14_read_shadow_root_only: anchor occurs once in tests/card.mjs
-  ok   X14_read_shadow_root_only: the plant changes the text
-  ok   X14RD9_document_read_is_what_closes_RD9: anchor occurs once in tests/card.mjs
-  ok   X14RD9_document_read_is_what_closes_RD9: the plant changes the text
-  ok   X14RD9_document_read_is_what_closes_RD9: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-  ok   X14RD9_document_read_is_what_closes_RD9: the plant changes the text
-  ok   X16RD4_made_tracking_also_closes_RD4: anchor occurs once in tests/card.mjs
-  ok   X16RD4_made_tracking_also_closes_RD4: the plant changes the text
-  ok   X16RD4_made_tracking_also_closes_RD4: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-  ok   X16RD4_made_tracking_also_closes_RD4: the plant changes the text
-  ok   X15_no_handler_drive: anchor occurs once in tests/card.mjs
-  ok   X15_no_handler_drive: the plant changes the text
-  ok   X15RV1_handler_drive_is_what_closes_RV1: anchor occurs once in tests/card.mjs
-  ok   X15RV1_handler_drive_is_what_closes_RV1: the plant changes the text
-  ok   X15RV1_handler_drive_is_what_closes_RV1: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-  ok   X15RV1_handler_drive_is_what_closes_RV1: the plant changes the text
-  ok   X16_made_untracked: anchor occurs once in tests/card.mjs
-  ok   X16_made_untracked: the plant changes the text
-  ok   X16RD7_made_tracking_is_what_closes_RD7: anchor occurs once in tests/card.mjs
-  ok   X16RD7_made_tracking_is_what_closes_RD7: the plant changes the text
-  ok   X16RD7_made_tracking_is_what_closes_RD7: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-  ok   X16RD7_made_tracking_is_what_closes_RD7: the plant changes the text
-  ok   X17_no_variants: anchor occurs once in tests/card.mjs
-  ok   X17_no_variants: the plant changes the text
-  ok   X18_selector_engine_unshimmed: anchor occurs once in tests/card.mjs
-  ok   X18_selector_engine_unshimmed: the plant changes the text
-  ok   X19_no_set_attribute_ns: anchor occurs once in tests/card.mjs
-  ok   X19_no_set_attribute_ns: the plant changes the text
-  ok   X19V12_set_attribute_ns_is_what_closes_V12: anchor occurs once in tests/card.mjs
-  ok   X19V12_set_attribute_ns_is_what_closes_V12: the plant changes the text
-  ok   X19V12_set_attribute_ns_is_what_closes_V12: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-  ok   X19V12_set_attribute_ns_is_what_closes_V12: the plant changes the text
-  ok   X20_no_alt_drive: anchor occurs once in tests/card.mjs
-  ok   X20_no_alt_drive: the plant changes the text
-  ok   X20AL1_alt_drive_is_what_closes_AL1: anchor occurs once in tests/card.mjs
-  ok   X20AL1_alt_drive_is_what_closes_AL1: the plant changes the text
-  ok   X20AL1_alt_drive_is_what_closes_AL1: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-  ok   X20AL1_alt_drive_is_what_closes_AL1: the plant changes the text
-  ok   X21_no_key_drive: anchor occurs once in tests/card.mjs
-  ok   X21_no_key_drive: the plant changes the text
-  ok   X21KD1_key_drive_is_what_closes_KD1: anchor occurs once in tests/card.mjs
-  ok   X21KD1_key_drive_is_what_closes_KD1: the plant changes the text
-  ok   X21KD1_key_drive_is_what_closes_KD1: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-  ok   X21KD1_key_drive_is_what_closes_KD1: the plant changes the text
-  ok   X22_own_target_only: anchor occurs once in tests/card.mjs
-  ok   X22_own_target_only: the plant changes the text
-  ok   X22RV1_targets_are_what_close_RV1: anchor occurs once in tests/card.mjs
-  ok   X22RV1_targets_are_what_close_RV1: the plant changes the text
-  ok   X22RV1_targets_are_what_close_RV1: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-  ok   X22RV1_targets_are_what_close_RV1: the plant changes the text
-  ok   X23_no_follow_through: anchor occurs once in tests/card.mjs
-  ok   X23_no_follow_through: the plant changes the text
-  ok   X23FT1_follow_through_is_what_closes_FT1: anchor occurs once in tests/card.mjs
-  ok   X23FT1_follow_through_is_what_closes_FT1: the plant changes the text
-  ok   X23FT1_follow_through_is_what_closes_FT1: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-  ok   X23FT1_follow_through_is_what_closes_FT1: the plant changes the text
-  ok   X24_inline_check_off: anchor occurs once in tests/card.mjs
-  ok   X24_inline_check_off: the plant changes the text
-  ok   X24ON1_inline_check_is_what_closes_ON1: anchor occurs once in tests/card.mjs
-  ok   X24ON1_inline_check_is_what_closes_ON1: the plant changes the text
-  ok   X24ON1_inline_check_is_what_closes_ON1: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-  ok   X24ON1_inline_check_is_what_closes_ON1: the plant changes the text
-  ok   X25_reach_counts_driven_sites_only: anchor occurs once in tests/card.mjs
-  ok   X25_reach_counts_driven_sites_only: the plant changes the text
-  ok   X25UL1_reach_line_is_what_closes_UL1: anchor occurs once in tests/card.mjs
-  ok   X25UL1_reach_line_is_what_closes_UL1: the plant changes the text
-  ok   X25UL1_reach_line_is_what_closes_UL1: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-  ok   X25UL1_reach_line_is_what_closes_UL1: the plant changes the text
-  ok   X26_location_records_href_only: anchor occurs once in tests/card.mjs
-  ok   X26_location_records_href_only: the plant changes the text
-  ok   X26OWN2_member_trap_is_what_closes_OWN2: anchor occurs once in tests/card.mjs
-  ok   X26OWN2_member_trap_is_what_closes_OWN2: the plant changes the text
-  ok   X26OWN2_member_trap_is_what_closes_OWN2: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-  ok   X26OWN2_member_trap_is_what_closes_OWN2: the plant changes the text
-  ok   X27_no_refresh_read: anchor occurs once in tests/card.mjs
-  ok   X27_no_refresh_read: the plant changes the text
-  ok   X27OWN1_refresh_read_is_what_closes_OWN1: anchor occurs once in tests/card.mjs
-  ok   X27OWN1_refresh_read_is_what_closes_OWN1: the plant changes the text
-  ok   X27OWN1_refresh_read_is_what_closes_OWN1: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-  ok   X27OWN1_refresh_read_is_what_closes_OWN1: the plant changes the text
-  ok   X28_no_markup_read: anchor occurs once in tests/card.mjs
-  ok   X28_no_markup_read: the plant changes the text
-  ok   X28UQ1_markup_read_is_what_closes_UQ1: anchor occurs once in tests/card.mjs
-  ok   X28UQ1_markup_read_is_what_closes_UQ1: the plant changes the text
-  ok   X28UQ1_markup_read_is_what_closes_UQ1: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-  ok   X28UQ1_markup_read_is_what_closes_UQ1: the plant changes the text
-  ok   X29_document_location_inert: anchor occurs once in tests/card.mjs
-  ok   X29_document_location_inert: the plant changes the text
-  ok   X29LD1_document_location_is_what_closes_LD1: anchor occurs once in tests/card.mjs
-  ok   X29LD1_document_location_is_what_closes_LD1: the plant changes the text
-  ok   X29LD1_document_location_is_what_closes_LD1: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-  ok   X29LD1_document_location_is_what_closes_LD1: the plant changes the text
-  ok   X30_no_settle: anchor occurs once in tests/card.mjs
-  ok   X30_no_settle: the plant changes the text
-  ok   X30TM1_settle_is_what_closes_TM1: anchor occurs once in tests/card.mjs
-  ok   X30TM1_settle_is_what_closes_TM1: the plant changes the text
-  ok   X30TM1_settle_is_what_closes_TM1: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-  ok   X30TM1_settle_is_what_closes_TM1: the plant changes the text
-  ok   X31_no_window_aliases: anchor occurs once in tests/card.mjs
-  ok   X31_no_window_aliases: the plant changes the text
-  ok   X31LT1_aliases_are_what_close_LT1: anchor occurs once in tests/card.mjs
-  ok   X31LT1_aliases_are_what_close_LT1: the plant changes the text
-  ok   X31LT1_aliases_are_what_close_LT1: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-  ok   X31LT1_aliases_are_what_close_LT1: the plant changes the text
-  ok   X31LT2_aliases_are_what_close_LT2: anchor occurs once in tests/card.mjs
-  ok   X31LT2_aliases_are_what_close_LT2: the plant changes the text
-  ok   X31LT2_aliases_are_what_close_LT2: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-  ok   X31LT2_aliases_are_what_close_LT2: the plant changes the text
-  ok   X32_history_interface_inert: anchor occurs once in tests/card.mjs
-  ok   X32_history_interface_inert: the plant changes the text
-  ok   X32IH1_interface_is_what_closes_IH1: anchor occurs once in tests/card.mjs
-  ok   X32IH1_interface_is_what_closes_IH1: the plant changes the text
-  ok   X32IH1_interface_is_what_closes_IH1: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-  ok   X32IH1_interface_is_what_closes_IH1: the plant changes the text
-  ok   X33_document_write_inert: anchor occurs once in tests/card.mjs
-  ok   X33_document_write_inert: the plant changes the text
-  ok   X33DW1_write_recorder_is_what_closes_DW1: anchor occurs once in tests/card.mjs
-  ok   X33DW1_write_recorder_is_what_closes_DW1: the plant changes the text
-  ok   X33DW1_write_recorder_is_what_closes_DW1: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-  ok   X33DW1_write_recorder_is_what_closes_DW1: the plant changes the text
-  ok   X34_card_loads_before_the_surface: anchor occurs once in tests/card.mjs
-  ok   X34_card_loads_before_the_surface: the plant changes the text
-  ok   X34_card_loads_before_the_surface: anchor occurs once in tests/card.mjs
-  ok   X34_card_loads_before_the_surface: the plant changes the text
-  ok   X34CAP4_load_order_is_what_closes_REV_CAP4: anchor occurs once in tests/card.mjs
-  ok   X34CAP4_load_order_is_what_closes_REV_CAP4: the plant changes the text
-  ok   X34CAP4_load_order_is_what_closes_REV_CAP4: anchor occurs once in tests/card.mjs
-  ok   X34CAP4_load_order_is_what_closes_REV_CAP4: the plant changes the text
-  ok   X34CAP4_load_order_is_what_closes_REV_CAP4: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-  ok   X34CAP4_load_order_is_what_closes_REV_CAP4: the plant changes the text
-  ok   X34CAP4_load_order_is_what_closes_REV_CAP4: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-  ok   X34CAP4_load_order_is_what_closes_REV_CAP4: the plant changes the text
-  ok   X35_settle_cap_drops_silently: anchor occurs once in tests/card.mjs
-  ok   X35_settle_cap_drops_silently: the plant changes the text
-  ok   X35TMX_cap_refusal_is_what_closes_TMX: anchor occurs once in tests/card.mjs
-  ok   X35TMX_cap_refusal_is_what_closes_TMX: the plant changes the text
-  ok   X35TMX_cap_refusal_is_what_closes_TMX: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-  ok   X35TMX_cap_refusal_is_what_closes_TMX: the plant changes the text
-  ok   X36_no_xlink_read: anchor occurs once in tests/card.mjs
-  ok   X36_no_xlink_read: the plant changes the text
-  ok   X36_no_xlink_read: anchor occurs once in tests/card.mjs
-  ok   X36_no_xlink_read: the plant changes the text
-  ok   X36XL1_xlink_read_is_what_closes_REV_XL1: anchor occurs once in tests/card.mjs
-  ok   X36XL1_xlink_read_is_what_closes_REV_XL1: the plant changes the text
-  ok   X36XL1_xlink_read_is_what_closes_REV_XL1: anchor occurs once in tests/card.mjs
-  ok   X36XL1_xlink_read_is_what_closes_REV_XL1: the plant changes the text
-  ok   X36XL1_xlink_read_is_what_closes_REV_XL1: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-  ok   X36XL1_xlink_read_is_what_closes_REV_XL1: the plant changes the text
-  ok   X16CAP6_made_hook_is_what_closes_CAP6: anchor occurs once in tests/card.mjs
-  ok   X16CAP6_made_hook_is_what_closes_CAP6: the plant changes the text
-  ok   X16CAP6_made_hook_is_what_closes_CAP6: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-  ok   X16CAP6_made_hook_is_what_closes_CAP6: the plant changes the text
-  ok   X16CAP6_made_hook_is_what_closes_CAP6: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-  ok   X16CAP6_made_hook_is_what_closes_CAP6: the plant changes the text
-  ok   X30CAP8_timer_hook_is_what_closes_CAP8: anchor occurs once in tests/card.mjs
-  ok   X30CAP8_timer_hook_is_what_closes_CAP8: the plant changes the text
-  ok   X30CAP8_timer_hook_is_what_closes_CAP8: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-  ok   X30CAP8_timer_hook_is_what_closes_CAP8: the plant changes the text
-  ok   X30CAP8_timer_hook_is_what_closes_CAP8: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-  ok   X30CAP8_timer_hook_is_what_closes_CAP8: the plant changes the text
-  ok   X33CAP5_write_recorder_is_what_closes_CAP5: anchor occurs once in tests/card.mjs
-  ok   X33CAP5_write_recorder_is_what_closes_CAP5: the plant changes the text
-  ok   X33CAP5_write_recorder_is_what_closes_CAP5: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-  ok   X33CAP5_write_recorder_is_what_closes_CAP5: the plant changes the text
-  ok   X33CAP5_write_recorder_is_what_closes_CAP5: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-  ok   X33CAP5_write_recorder_is_what_closes_CAP5: the plant changes the text
-  ok   every GREEN name is a plant
-  ok   exit rows: a stale anchor
-  ok   exit rows: a survivor
-  ok   exit rows: a crash without FAIL
-  ok   exit rows: a clean kill
-  ok   exit rows: a green control staying green
-  ok   exit rows: a green control turning red
-  ok   exit rows: a stale green control
-  ok   exit rows: an X plant left green
-  ok   exit rows: an X plant crashing
-  ok   run(): the unplanted run is green, a plant is killed with its FAIL, a stale anchor is ERR
-  ok   run(): the file is restored
-  ok   modified(): answers with git's status text
-  ok   main(): the restore guard is armed over every planted file before a plant, and only then
-  ok   main(): clean kill exits 0
-  ok   main(): survivor exits 1
-  ok   main(): null green exits 0
-  ok   main(): null red exits 1
-  ok   main(): unknown exits 2
-  ok   main(): dirty exits refusing
-  ok   main(): unplanted red exits 2
-r10_deeplink_mutants self-test: 615 checks, 0 failed
-== selftest-scope
-  ok   the untraced wrapper fails a step on a failed command and on a failed pipe
-  ok   the parser reads the job's steps and stops at the next job
-  ok   a block run is dedented, an inline one kept
-  ok   run_sha is the sha256 of the step's own run text
-  ok   a workflow without the job has no steps
-  ok   a job with no steps key, last in its file, has no steps
-  ok   a job last in its file, steps: right under its header, keeps its last block run
-  ok   gated steps are those whose if reads their own scope output
-  ok   a consistent job has no wiring gap (null control)
-  ok   a run step with no gate is named
-  ok   a launcher start without its sel guard is named
-  ok   a waiter whose id is not its name is named
-  ok   a diff touching no tools/ file and no measured read selects zero steps
-  ok   a diff touching a file in one step's closure selects that step alone
-  ok   ... and a file outside tools/ that a step read selects it
-  ok   an added file at a probed path selects the prober
-  ok   a modified file that is only a probe selects nothing
-  ok   an added file in a listed directory selects the lister; the index reader takes any add
-  ok   a modified file in a listed directory selects only the index reader's add rule: none
-  ok   collapse: a directory whose every tracked file was read is written D/**, a partly-read one file by file
-  ok   covers: D/** covers a file under D, added later too, and not a sibling of D
-  ok   a modified file under a collapsed directory selects the reader
-  ok   a step that read the object store takes every diff
-  ok   a new tools/ file with no recorded closure runs every step
-  ok   ... even under a directory a step read whole (D/** names no file D did not hold)
-  ok   a gate file runs every step: .github/workflows/ci.yml
-  ok   a gate file runs every step: .github/workflows/governance.yml
-  ok   a gate file runs every step: tools/ci/prelude.py
-  ok   a gate file runs every step: tools/ci/selftest_closures.json
-  ok   a gate file runs every step: tools/ci/selftest_scope.py
-  ok   a gate file runs every step: tools/ci/selftest_step.sh
-  ok   an unreadable table runs every step (fail closed)
-  ok   a table missing a step is stale: every step
-  ok   a table whose run_sha lags the workflow is stale: every step
-  ok   an empty diff runs every step (fail closed)
-  ok   a table that does not parse loads as None
-  ok   a table whose entries are not objects loads as None
-  ok   fold: opens and execs of tracked files are files, a resumed open joined
-  ok   fold: a failed stat is a probe, an fd's own stat and an outside path are nothing
-  ok   fold: a listed tracked directory is a dir
-  ok   fold: strings that name no file are not probes; a name in a tracked directory is
-  ok   fold: the index open is flagged, no object read
-  ok   fold: an object-store open is flagged and names no file
-  ok   fold: a worktree git command (grep) opening the object store does not flag it
-  ok   fold: ... and `git show` opening it does (null control), naming the subcommand
-  ok   fold: a root reached through a symlink takes resolved and unresolved paths alike
-  ok   drift: a table naming every measured read refuses nothing (null control)
-  ok   drift: a table that omits a file a step reads is refused, naming it
-  ok   drift: a table that drops a flag the run set is refused
-  ok   drift: a gated step with no entry is refused
-  ok   drift: an over-scoped entry is a note, not a refusal
-  ok   drift: a collapsed D/** entry covers the files measured under D
-  ok   drift: nine misses name eight and count the ninth, eight name all eight
-  ok   drift: a new probe and a new listed directory are refused; a probe under a listed dir is not
-  ok   drift: a directory and a D/** no longer measured are notes (ab/** does not cover abc/x.py)
-  ok   drift: a lagging run_sha and an entry no gated step has are refused
-  ok   drift: no table is refused
-  ok   drift: a step this run did not trace is refused
-  ok   drift: a probe under a directory the run listed is refused once, as the dirs miss, live and compacted alike (null control: the compaction dropped it)
-  ok   union_entries keeps a committed read and flag the run did not measure, adds the run's, takes the run's run_sha and drops an entry no step measured
-  ok   a duplicated step id is named
-  ok   a launcher start no step waits on is named
-  ok   mode lines: FULL carries its reason, SCOPED its count
-  ok   ancestors run from the parent up to the root, once each
-  ok   collapse takes a two-file directory read whole, not a one-file one
-  ok   compact_probes drops a probe under a listed directory and keeps the rest
-  ok   compact_probes writes a directory it collapses to once when the recording already names it whole (null control: the collapse to a directory not named is still made)
-  ok   an undecodable escape is kept as written
-  ok   write_table lists each read of a step once in every list kind, read back from the written table
-  ok   a well-formed table loads
-  ok   diff_changes reads status and path, one row per file
-  ok   diff_changes is None when git cannot diff
   ok   selection: the PR's diff picks its steps (b, and the index reader on the add)
   ok   selection: a base git cannot resolve runs every step
   ok   selection: with no workflow, every step
@@ -398,3 +115,286 @@ r10_deeplink_mutants self-test: 615 checks, 0 failed
 selftest_scope self-test: 186 checks, 0 failed
 selftest_scope static: 144 gated step(s), 0 problem(s)
 == selftest-scope-mutants
+== a missing bg trace skipped: self-test rc 1
+     FAIL check: missing trace bg-slow.trace is refused, naming it (None)
+   selftest_scope self-test: 186 checks, 1 failed
+== an empty trace read whole: self-test rc 1
+     FAIL record: an empty trace fails the record, naming it
+     FAIL fold: a refusal a forked worker finds is the one-process refusal (null control: EMPTY)
+     FAIL check: empty trace bg-slow.trace is refused, naming it ('')
+     FAIL check: empty trace bg-slow.trace is refused, naming it ('--- SIGCHLD {si_sig)
+     FAIL check: empty trace step-a.trace is refused, naming it ('')
+     FAIL precheck: a trace strace left empty measured less than the step read: refused, naming it (the merge base's empty trace excuses nothing)
+   selftest_scope self-test: 186 checks, 6 failed
+== a partial trace read whole: self-test rc 1
+     FAIL check: partial trace bg-slow.trace is refused, naming it ('5 execve("/bin/true)
+     FAIL check: partial trace bg-slow.trace is refused, naming it ('5 execve("/bin/true)
+   selftest_scope self-test: 186 checks, 2 failed
+== a signal death read as partial: self-test rc 1
+     FAIL fold: a first process killed by a signal ended its trace (null control: whole)
+   selftest_scope self-test: 186 checks, 1 failed
+== check drops the trace refusals: self-test rc 1
+     FAIL check: missing trace bg-slow.trace is refused, naming it (None)
+     FAIL check: empty trace bg-slow.trace is refused, naming it ('')
+     FAIL check: empty trace bg-slow.trace is refused, naming it ('--- SIGCHLD {si_sig)
+     FAIL check: partial trace bg-slow.trace is refused, naming it ('5 execve("/bin/true)
+     FAIL check: partial trace bg-slow.trace is refused, naming it ('5 execve("/bin/true)
+     FAIL check: empty trace step-a.trace is refused, naming it ('')
+   selftest_scope self-test: 186 checks, 6 failed
+== record passes over a broken trace: self-test rc 1
+     FAIL record: an empty trace fails the record, naming it
+     FAIL record: a clone whose index cannot be settled is refused before any step runs
+   selftest_scope self-test: 186 checks, 2 failed
+== settle never rewrites the index: self-test rc 1
+     FAIL record: a traced run of the job writes one entry per gated step (rc=1)
+     FAIL record: a step's open is a file, its failed test -f a probe, its ls a dir
+     FAIL record: a detached self-test's reads are its waiter's
+     FAIL record: the steps run in a scratch clone, without the seat's merge driver: the read a step makes only where none is configured is recorded
+     FAIL record --step --out: the step is re-measured into that file, the other entries kept
+     FAIL record refuses with no strace (2), an unknown step (2), an inconsistent job (1), and fails a failing step (1), naming it
+     FAIL record: an empty trace fails the record, naming it
+     FAIL settle: no index entry is left racily clean (rc=1)
+     FAIL and a git status after it opens no tracked file
+     FAIL the `settle` command settles that racy index (rc=1; racy before it, none after)
+     FAIL precheck: under the real tracer the step's new read is refused the same
+   selftest_scope self-test: 186 checks, 11 failed
+== the settle command a no-op: self-test rc 1
+     FAIL the `settle` command settles that racy index (rc=0; racy before it, none after)
+   selftest_scope self-test: 186 checks, 1 failed
+== settle_gaps reads no job: self-test rc 1
+     FAIL static: a job that never settles the index is refused (UNSETTLED)
+     FAIL settle_gaps: no settle call is refused
+     FAIL settle_gaps: a settle whose failure is swallowed is refused
+     FAIL settle_gaps: a settle only in a traced (gated) step is refused
+     FAIL settle_gaps: a settle only in launch, which starts traced steps, is refused
+   selftest_scope self-test: 186 checks, 5 failed
+== static skips the settle check: self-test rc 1
+     FAIL static: a job that never settles the index is refused (UNSETTLED)
+   selftest_scope self-test: 186 checks, 1 failed
+== record replaces the committed entry again: self-test rc 1
+     FAIL union_record: recording one step over an entry holding reads the trace lacks keeps them
+     FAIL absorb: a read main measured and the table lacks is added, and named
+     FAIL absorb: a committed read stays, whatever it names (only `prune` drops one)
+   selftest_scope self-test: 186 checks, 3 failed
+== record keeps a step the workflow no longer gates: self-test rc 1
+     FAIL union_record: a step not re-measured is kept, a step the workflow no longer gates is not
+   selftest_scope self-test: 186 checks, 1 failed
+== prune clears a flag the entry does not set: self-test rc 1
+     FAIL prune_entries: a read the entry does not hold is reported, not ignored
+   selftest_scope self-test: 186 checks, 1 failed
+== prune drops a list item the entry does not hold: self-test rc 1
+     FAIL prune_entries: a read the entry does not hold is reported, not ignored
+     FAIL prune: an unknown drop or step is refused (rc 1), naming it, the table byte-identical
+   selftest_scope self-test: 186 checks, 2 failed
+== prune writes nothing: self-test rc 1
+     FAIL prune: a held drop writes the table, less exactly that read
+   selftest_scope self-test: 186 checks, 1 failed
+== prune accepts an unknown drop: self-test rc 1
+     FAIL prune: an unknown drop or step is refused (rc 1), naming it, the table byte-identical
+   selftest_scope self-test: 186 checks, 1 failed
+== check --write writes the bare measurement: self-test rc 1
+     FAIL check --write: a planted committed read and flag the run did not measure survive the write
+   selftest_scope self-test: 186 checks, 1 failed
+== the union drops a committed list entry: self-test rc 1
+     FAIL union_entries keeps a committed read and flag the run did not measure, adds the run's, takes the run's run_sha and drops an entry no step measured
+     FAIL check --write: a planted committed read and flag the run did not measure survive the write
+     FAIL union_record: recording one step over an entry holding reads the trace lacks keeps them
+     FAIL absorb: a committed read stays, whatever it names (only `prune` drops one)
+   selftest_scope self-test: 186 checks, 4 failed
+== the union drops a committed flag: self-test rc 1
+     FAIL union_entries keeps a committed read and flag the run did not measure, adds the run's, takes the run's run_sha and drops an entry no step measured
+     FAIL check --write: a planted committed read and flag the run did not measure survive the write
+     FAIL union_record: recording one step over an entry holding reads the trace lacks keeps them
+   selftest_scope self-test: 186 checks, 3 failed
+== drift refuses a probe the run's own listed dir answers: self-test rc 1
+     FAIL drift: a probe under a directory the run listed is refused once, as the dirs miss, live and compacted alike (null control: the compaction dropped it)
+   selftest_scope self-test: 186 checks, 1 failed
+== CI never settles the index: self-test rc 1
+     FAIL the live job settles the index in an untraced step before its first traced one
+   selftest_scope self-test: 186 checks, 1 failed
+== CI swallows a failed settle: self-test rc 1
+     FAIL the live job settles the index in an untraced step before its first traced one
+   selftest_scope self-test: 186 checks, 1 failed
+== only launch untraced (the incident's wrapper): self-test rc 1
+     FAIL wrapper: the ungated steps ['scope', 'strace', 'launch', 'drift', 'absorb', 'unread'] run untraced
+   selftest_scope self-test: 186 checks, 1 failed
+== no strace exec'd anyway: self-test rc 1
+     FAIL wrapper: no strace on PATH runs the step and the --as command untraced, saying so
+   selftest_scope self-test: 186 checks, 1 failed
+== exit lines suppressed (-qq): self-test rc 1
+     FAIL record: a traced run of the job writes one entry per gated step (rc=1)
+     FAIL record --step --out: the step is re-measured into that file, the other entries kept
+     FAIL wrapper: a gated step runs under strace -q into step-ID.trace (null control)
+     FAIL wrapper: --as NAME runs under strace -q into bg-NAME.trace
+     FAIL precheck: under the real tracer the step's new read is refused the same
+   selftest_scope self-test: 186 checks, 5 failed
+== drift traced again: self-test rc 1
+     FAIL wrapper: the ungated steps ['scope', 'strace', 'launch', 'drift', 'absorb', 'unread'] run untraced
+     FAIL wrapper: its UNTRACED list is UNGATED
+   selftest_scope self-test: 186 checks, 2 failed
+== untraced step runs on past a failure (no -e): self-test rc 1
+     FAIL the untraced wrapper fails a step on a failed command and on a failed pipe
+   selftest_scope self-test: 186 checks, 1 failed
+== untraced step passes a failed pipe (no pipefail): self-test rc 1
+     FAIL the untraced wrapper fails a step on a failed command and on a failed pipe
+   selftest_scope self-test: 186 checks, 1 failed
+== prune goes on over an unreadable table: self-test rc 1
+   TypeError: 'NoneType' object is not subscriptable
+== record traces in the seat's own checkout: self-test rc 1
+     FAIL record: a step's open is a file, its failed test -f a probe, its ls a dir
+     FAIL record: the steps run in a scratch clone, without the seat's merge driver: the read a step makes only where none is configured is recorded
+     FAIL record: the steps ran in a clone, not in the seat's checkout (the step's marker is not here), and that clone's index was settled before them
+     FAIL precheck: a step whose script gained a read the table lacks is refused, naming the read and the record command (rc=0); the table is left as it was
+     FAIL precheck: a read the merge base's own trace makes too is main's drift, a note and no refusal (rc 0); with the branch's own read beside it the line is the branch's (rc 1)
+     FAIL precheck: a read a step made before it exited non-zero is still refused (rc 1)
+     FAIL precheck: the merge base's trace runs beside the head's, both trees' steps meeting at a rendezvous (met []; null control: the head's step traced alone meets nobody, [])
+     FAIL precheck: under the real tracer the step's new read is refused the same
+   selftest_scope self-test: 186 checks, 8 failed
+== the scratch clone keeps no working-tree change: self-test rc 1
+     FAIL record: a traced run of the job writes one entry per gated step (rc=1)
+     FAIL record: a step's open is a file, its failed test -f a probe, its ls a dir
+     FAIL record: a detached self-test's reads are its waiter's
+     FAIL record: the steps run in a scratch clone, without the seat's merge driver: the read a step makes only where none is configured is recorded
+     FAIL record --step --out: the step is re-measured into that file, the other entries kept
+     FAIL record refuses with no strace (2), an unknown step (2), an inconsistent job (1), and fails a failing step (1), naming it
+     FAIL record: an empty trace fails the record, naming it
+     FAIL scratch clone: a modified file is laid over, a deleted one gone, a new one staged (one the seat staged already too), an ignored one left behind
+     FAIL scratch clone: a link replaced by a file is that file, not a write through the link; a new link stays a link; origin's URL is the seat's
+     FAIL precheck: a touched step that exits non-zero under the tracer with no read refused is unmeasured, a skip (rc 3) naming it, never a pass (the working tree's uncommitted script ran)
+   selftest_scope self-test: 186 checks, 10 failed
+== the scratch clone skips a staged file: self-test rc 1
+     FAIL record: a traced run of the job writes one entry per gated step (rc=1)
+     FAIL record: a step's open is a file, its failed test -f a probe, its ls a dir
+     FAIL record: a detached self-test's reads are its waiter's
+     FAIL record: the steps run in a scratch clone, without the seat's merge driver: the read a step makes only where none is configured is recorded
+     FAIL record --step --out: the step is re-measured into that file, the other entries kept
+     FAIL record refuses with no strace (2), an unknown step (2), an inconsistent job (1), and fails a failing step (1), naming it
+     FAIL record: an empty trace fails the record, naming it
+     FAIL scratch clone: a modified file is laid over, a deleted one gone, a new one staged (one the seat staged already too), an ignored one left behind
+   selftest_scope self-test: 186 checks, 8 failed
+== trace_steps traces over an unsettled index: self-test rc 1
+     FAIL record: a step's open is a file, its failed test -f a probe, its ls a dir
+     FAIL record: the steps run in a scratch clone, without the seat's merge driver: the read a step makes only where none is configured is recorded
+     FAIL record: it settles the clone's index before tracing (a step's git diff opens no file the checkout just wrote)
+     FAIL record --step --out: the step is re-measured into that file, the other entries kept
+     FAIL record: a clone whose index cannot be settled is refused before any step runs
+     FAIL record: the steps ran in a clone, not in the seat's checkout (the step's marker is not here), and that clone's index was settled before them
+   selftest_scope self-test: 186 checks, 6 failed
+== an undecorated path resolved against the instrument's own checkout: self-test rc 1
+     FAIL trace_events: a path the trace does not decorate resolves against the tree the steps ran in
+   selftest_scope self-test: 186 checks, 1 failed
+== absorb carries a step recorded under another run text: self-test rc 1
+     FAIL absorb: a step recorded under another run text is not this step's measurement
+     FAIL absorb: a gated step the table has no entry for takes main's; an id no step gates takes none
+   selftest_scope self-test: 186 checks, 2 failed
+== absorb carries a read that names nothing at this head: self-test rc 1
+     FAIL absorb: a read main measured and the table lacks is added, and named
+     FAIL absorb: a read that names nothing at this head is not carried (a deleted file, an untracked directory, an ignored probe)
+     FAIL absorb: a gated step the table has no entry for takes main's; an id no step gates takes none
+     FAIL grows: a dropped file, a dropped flag and a dropped step are each named
+     FAIL absorb: a read the written table compacts away (a probe its listed directory answers for, a file its `D/**` covers) is not added (the 47301135812 phantom)
+   selftest_scope self-test: 186 checks, 5 failed
+== absorb carries a probe that is ignored or retired: self-test rc 1
+     FAIL absorb: a read main measured and the table lacks is added, and named
+     FAIL absorb: a read that names nothing at this head is not carried (a deleted file, an untracked directory, an ignored probe)
+   selftest_scope self-test: 186 checks, 2 failed
+== absorb rewrites a table it added nothing to: self-test rc 1
+     FAIL the bot: a green run's artifact writes nothing (the table is not rewritten)
+     FAIL absorb: a STALE step a source measured, with no new read, remains and is named; nothing written
+   selftest_scope self-test: 186 checks, 2 failed
+== absorb goes on over an unreadable source: self-test rc 1
+   TypeError: 'NoneType' object is not subscriptable
+== absorb writes the live table over --out: self-test rc 1
+     FAIL absorb --out writes another file and leaves the table
+   selftest_scope self-test: 186 checks, 1 failed
+== touched_steps passes over a changed script: self-test rc 1
+     FAIL touched_steps: a changed script a step's command names is that step's, a waiter's through its launcher line; a file a step only recorded, and a path that merely ends or starts like one, is none's
+     FAIL precheck: with no strace the touched step is named and the check skips (rc 3)
+     FAIL precheck: a step whose script gained a read the table lacks is refused, naming the read and the record command (rc=0); the table is left as it was
+     FAIL precheck: a table that lost a read the step still makes is refused (the base's table held it)
+     FAIL precheck: a read the merge base's own trace makes too is main's drift, a note and no refusal (rc 0); with the branch's own read beside it the line is the branch's (rc 1)
+     FAIL precheck: the merge base is traced once for all the head's refusals, not once for each of them
+     FAIL precheck: a read a step made before it exited non-zero is still refused (rc 1)
+     FAIL precheck: a trace strace left empty measured less than the step read: refused, naming it (the merge base's empty trace excuses nothing)
+     FAIL precheck: a touched step that exits non-zero under the tracer with no read refused is unmeasured, a skip (rc 3) naming it, never a pass (the working tree's uncommitted script ran)
+     FAIL precheck: the merge base's trace runs beside the head's, both trees' steps meeting at a rendezvous (met []; null control: the head's step traced alone meets nobody, [])
+     FAIL precheck: a head trace that raises ('') leaves the merge base's trace ended, never running on past precheck (ended: False)
+     FAIL precheck: under the real tracer the step's new read is refused the same
+   selftest_scope self-test: 186 checks, 12 failed
+== touched_steps takes any path a script name contains or ends: self-test rc 1
+     FAIL touched_steps: a changed script a step's command names is that step's, a waiter's through its launcher line; a file a step only recorded, and a path that merely ends or starts like one, is none's
+   selftest_scope self-test: 186 checks, 1 failed
+== touched_steps forgets what a waiter launcher starts: self-test rc 1
+     FAIL touched_steps: a changed script a step's command names is that step's, a waiter's through its launcher line; a file a step only recorded, and a path that merely ends or starts like one, is none's
+   selftest_scope self-test: 186 checks, 1 failed
+== touched_steps passes over a step recorded under another run text: self-test rc 1
+     FAIL touched_steps: a step with no entry, or recorded under another run text, is touched by any diff
+   selftest_scope self-test: 186 checks, 1 failed
+== precheck grades no drift: self-test rc 1
+     FAIL precheck: a step whose script gained a read the table lacks is refused, naming the read and the record command (rc=0); the table is left as it was
+     FAIL precheck: a table that lost a read the step still makes is refused (the base's table held it)
+     FAIL precheck: a read the merge base's own trace makes too is main's drift, a note and no refusal (rc 0); with the branch's own read beside it the line is the branch's (rc 1)
+     FAIL precheck: the merge base is traced once for all the head's refusals, not once for each of them
+     FAIL precheck: a read a step made before it exited non-zero is still refused (rc 1)
+     FAIL precheck: under the real tracer the step's new read is refused the same
+   selftest_scope self-test: 186 checks, 6 failed
+== precheck charges the branch main's own drift: self-test rc 1
+     FAIL precheck: a read the merge base's own trace makes too is main's drift, a note and no refusal (rc 0); with the branch's own read beside it the line is the branch's (rc 1)
+     FAIL precheck: the merge base is traced once for all the head's refusals, not once for each of them
+   selftest_scope self-test: 186 checks, 2 failed
+== precheck traces the merge base once for each refusal: self-test rc 1
+     FAIL precheck: the merge base is traced once for all the head's refusals, not once for each of them
+   selftest_scope self-test: 186 checks, 1 failed
+== base_drift excuses a refusal the base does not draw: self-test rc 1
+     FAIL precheck: a step whose script gained a read the table lacks is refused, naming the read and the record command (rc=0); the table is left as it was
+     FAIL precheck: a table that lost a read the step still makes is refused (the base's table held it)
+     FAIL precheck: a read the merge base's own trace makes too is main's drift, a note and no refusal (rc 0); with the branch's own read beside it the line is the branch's (rc 1)
+     FAIL precheck: a read a step made before it exited non-zero is still refused (rc 1)
+     FAIL precheck: under the real tracer the step's new read is refused the same
+   selftest_scope self-test: 186 checks, 5 failed
+== base_trace traces the head again: self-test rc 1
+     FAIL precheck: a step whose script gained a read the table lacks is refused, naming the read and the record command (rc=0); the table is left as it was
+     FAIL precheck: a read the merge base's own trace makes too is main's drift, a note and no refusal (rc 0); with the branch's own read beside it the line is the branch's (rc 1)
+     FAIL precheck: a read a step made before it exited non-zero is still refused (rc 1)
+     FAIL precheck: the merge base's trace runs beside the head's, both trees' steps meeting at a rendezvous (met []; null control: the head's step traced alone meets nobody, [])
+     FAIL precheck: a head trace that raises ("the head's trace stops") leaves the merge base's trace ended, never running on past precheck (ended: False)
+     FAIL precheck: under the real tracer the step's new read is refused the same
+   selftest_scope self-test: 186 checks, 6 failed
+== base_trace grades the base against the head's table: self-test rc 1
+     FAIL precheck: a table that lost a read the step still makes is refused (the base's table held it)
+   selftest_scope self-test: 186 checks, 1 failed
+== precheck leaves the merge base's trace running when the head's raises: self-test rc 1
+     FAIL precheck: a head trace that raises ("the head's trace stops") leaves the merge base's trace ended, never running on past precheck (ended: False)
+   selftest_scope self-test: 186 checks, 1 failed
+== the scratch clone lays the working tree over a named commit: self-test rc 1
+     FAIL scratch clone at a commit: that commit's tree, nothing of the working tree laid over it
+   selftest_scope self-test: 186 checks, 1 failed
+== precheck passes a step that failed under the tracer: self-test rc 1
+     FAIL precheck: a touched step that exits non-zero under the tracer with no read refused is unmeasured, a skip (rc 3) naming it, never a pass (the working tree's uncommitted script ran)
+   selftest_scope self-test: 186 checks, 1 failed
+== precheck skips over a refusal when a step failed: self-test rc 1
+     FAIL precheck: a read a step made before it exited non-zero is still refused (rc 1)
+   selftest_scope self-test: 186 checks, 1 failed
+== precheck drops a broken trace: self-test rc 1
+     FAIL precheck: a trace strace left empty measured less than the step read: refused, naming it (the merge base's empty trace excuses nothing)
+   selftest_scope self-test: 186 checks, 1 failed
+== precheck runs on with no strace: self-test rc 1
+   FileNotFoundError: [Errno 2] No such file or directory: 'bash'
+== precheck traces when nothing is touched: self-test rc 1
+     FAIL precheck: a diff changing no gated step's own script traces nothing (rc 0, null control)
+   selftest_scope self-test: 186 checks, 1 failed
+== a partial drift names the untraced steps: self-test rc 1
+     FAIL grows: the absorbed table covers the live one, its run_sha moves included (null control)
+     FAIL grows: a file collapsed into its directory's `D/**` is still covered
+     FAIL drift over a part of the job: the traced step's miss is refused, the untraced steps are neither UNMEASURED nor EXTRA (whole-job drift over the same measurement names both: the control)
+     FAIL precheck: a table that lost a read the step still makes is refused (the base's table held it)
+     FAIL precheck: a read the merge base's own trace makes too is main's drift, a note and no refusal (rc 0); with the branch's own read beside it the line is the branch's (rc 1)
+     FAIL precheck: after `record --step a` the same diff passes
+     FAIL precheck: a touched step that exits non-zero under the tracer with no read refused is unmeasured, a skip (rc 3) naming it, never a pass (the working tree's uncommitted script ran)
+   selftest_scope self-test: 186 checks, 7 failed
+== a partial drift names an extra entry: self-test rc 1
+     FAIL drift over a part of the job: the traced step's miss is refused, the untraced steps are neither UNMEASURED nor EXTRA (whole-job drift over the same measurement names both: the control)
+   selftest_scope self-test: 186 checks, 1 failed
+SELFTEST-SCOPE MUTANTS: every mutant refused
+== unread
+bg_unread: 4 started, 0 unread
