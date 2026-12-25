@@ -2836,7 +2836,7 @@ R.check(
 )
 _ctx_fields = {f.name for f in fields(_Ctx)} if _Ctx is not None else set()
 R.check(
-    "CoordinatorContext is a frozen dataclass over the five write-once hubs",
+    "CoordinatorContext is a frozen dataclass over the six write-once hubs",
     _Ctx is not None
     and is_dataclass(_Ctx)
     and getattr(_Ctx, "__dataclass_params__").frozen
@@ -2846,6 +2846,7 @@ R.check(
         "hass",
         "_current_state",
         "_opt_config",
+        "tanks",
     },
     f"fields={sorted(_ctx_fields)}",
 )
@@ -49539,7 +49540,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("tariff.py", "peak_tariff_months"): 1, ("tariff.py", "peak_tariff_hours"): 1,
         ("open_meteo.py", "async_refresh"): 1, ("legionella.py", "check_mode_block"): 1,
         ("legionella.py", "async_track_cycle"): 1,
-        ("legionella.py", "_judge_attempt"): 5, ("disinfection.py", "observe"): 1, ("pump_arbiter.py", "_not_held"): 1,
+        ("legionella.py", "_carry_out"): 1, ("disinfection.py", "observe"): 1, ("pump_arbiter.py", "_not_held"): 1,
         ("curve_learning.py", "record_miss"): 1,
     },
     "once per event by the function's own state (a refit, an issue raised, a "

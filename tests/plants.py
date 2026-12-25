@@ -19,6 +19,8 @@ from harness import FakeEntry as _r9f13_entry  # noqa: E402
 from heatpump_optimizer import const as _r9f13_const  # noqa: E402
 from heatpump_optimizer.optimizer import optimize_in_process as _r9f13_solve  # noqa: E402
 from types import SimpleNamespace
+from unittest import mock
+from heatpump_optimizer import legionella as _lg_module
 from heatpump_optimizer import mixing_valve as _mv  # noqa: E402
 from heatpump_optimizer import thermal_model as _ct_tm  # noqa: E402
 from harness import FakeEntry, FakeHass
@@ -1320,3 +1322,11 @@ def _m47_try(call):
         return call()
     except Exception as err:  # noqa: BLE001 - a raise is a delivered outcome
         return f"raised {type(err).__name__}: {err}"
+
+
+def lg_close(coord, temp):
+    """The plan moves on and the held boost's bound passes: it closes, and the latch clears."""
+    coord._current_action = {"dhw_reason": "idle"}
+    with mock.patch.object(_lg_module, "DHW_LEGIONELLA_BOOST_MAX_HOURS", 0):
+        for _ in range(2):
+            _pa_aio.run(coord._legionella.async_track_cycle(temp))
