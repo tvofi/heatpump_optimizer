@@ -8,7 +8,7 @@ Release note: none until part 3 of the cycle surface and the setup form have lan
 
 ## Head
 
-`82b033b48a44e8c6d75f972cd185942fea66e6a0`. This group alone: `git diff` against the merge of `a979a641fa56` (the batch with parts 2 and 3) and `d552bf0de7` (part 4).
+`b34d98244228a6bfa703381c4bc05543d643f548`. This group alone: `git diff` against the merge of `a979a641fa56` (the batch with parts 2 and 3) and `d552bf0de7` (part 4).
 
 ## Decisions a reviewer should see
 
@@ -28,7 +28,7 @@ None builds a new element of its own. `zoneFacts` gives text lines to the setup 
 
 ## Duty 1: the fixture is bound to the producer
 
-`tests/zone_rows.py` holds the fixture and the comparison. `tests/features_surface.py` compares it with `ZoneView`, `ZonesView` and `PlanHorizon.zone_temps` in `payload.py` and with what the plan sensor really shows for a horizon that carries `zone_temps`. Nothing is declared today and the check passes. Seven planted differences are each a fault: a renamed field, a field of another type, rows by id, rows under another name, two wrong series types, and a series one step short. The design's own shape is none. The setups in the fixture are the real `describe_setup`'s. A second check reads every hold and verdict code out of `zone_learning.py` and `room_history.py` and requires words for exactly those.
+`tests/zone_rows.py` holds the fixture and the comparison. `tests/features_surface.py` compares it with `ZoneView`, `ZonesView` and `PlanHorizon.zone_temps` in `payload.py` and with what the plan sensor really shows for a horizon that carries `zone_temps`. Nothing is declared today and the check passes. What the sensor shows is compared too: `zones` is a list whose rows have exactly the fixture's keys and types, and `zone_forecast`'s keys are the rows' `group_id`s, in their order. Twenty planted differences are each a fault, among them a series keyed by label or by place, rows that say `id`, rows without a temperature, and rows without a series. The design's own shape is none, and neither is a whole number of degrees. The setups in the fixture are the real `describe_setup`'s. A second check reads every hold and verdict code out of `zone_learning.py` and `room_history.py` and requires words for exactly those.
 
 Two assumptions part 3 has to keep, or the check turns red: `zone_forecast` is a mapping from group id to one value per `forecast` row, and a row's keys are the design prototype's (`group_id`, `label`, `temperature`, `measured`, `heated`, `target_c`, `min_c`, `emitter_kind`, `verdict`, `call_share`).
 
@@ -48,7 +48,7 @@ None of these is in the tree. The card pictures are not taken again, because the
 
 ## Mutation proof
 
-The new block of `tests/card.mjs` on the base's card fails at its first check, the chart's named traces, and stops there. On this card, 35 hand-made wrong versions of the added lines, one at a time, are all refused. Eight survived the first version of the checks and got checks of their own. One of the eight was a fault: a zone held for its own missing report was called "another zone".
+The new block of `tests/card.mjs` on the base's card fails at its first check, the chart's named traces, and stops there. On this card, 36 hand-made wrong versions of the added lines, one at a time, are all refused. Nine survived an earlier version of the checks and got checks of their own; the ninth, rows joined by their place in the list, was found by the review of `82b033b48a`. One of the nine was a fault: a zone held for its own missing report was called "another zone".
 
 ## Null control
 
@@ -75,9 +75,9 @@ No Python file under `custom_components/` changes, so hours under the minimum, o
 
 - `python3 tools/audit/archscore/score.py --diff` against the base: dS +0.0000, NULL. No budget is raised.
 - `PYTHONPATH=tests/hastub python3 tools/audit/classes/n_step_grid.py`: `seams_card` 3 at the base, 0 here; total 0.
-- `node tests/card.mjs`: all checks pass, 26 of them in the new block.
+- `node tests/card.mjs`: all checks pass, 27 of them in the new block.
 - `node tests/card_browser.mjs`: all checks pass.
-- `python3 tests/features_surface.py`: 1147 checks, all pass.
+- `python3 tests/features_surface.py`: 1148 checks, all pass.
 - `python3 tests/mutation_table.py --scope changed`: refuses to run here, on the stale pin the batch carries (Red checks). This group adds and edits no production Python line, so its own unpinned count is 0 before and 0 after; the tree's total, read by `tests/entities.py`, is 1431 at both ends.
 - The scoped gate reads `MODE: FULL`, because `tests/closure.py` and `tests/run.sh` list the new fixture as shared plumbing. The full run is left to CI.
 
@@ -93,10 +93,10 @@ Each is the base's and was read there too, or is named in the batch's own body:
 - `tests/harness_headers.py`: 3 of 119, the pin of `dev/audit/harnesses/duty_switch_seeded_descent.py` and two printed results of a round 4 harness, the three part 2's body names. `prepr.sh` reads the first as `inline walks`.
 - `budget-raise-gate`: the batch raises a cap in `tests/features_frozen_budgets.json`, and it is red until tvofi approves at the head. This group raises none. No cheaper detector exists: it waits for a person.
 - `prepr.sh`, no version edit: the batch carries main's 11.0.8 stamp. This group touches no version.
-- `prepr.sh`, merged tree: main at `0e6d4a5b3d` conflicts with the base in the card file alone, and with this head in the same file alone. The base is the one the orchestrator named, so main is not merged here.
+- `governance / wave-script`, AGREEMENT UNMERGED, and `prepr.sh`, merged tree: main at `0e6d4a5b3d` conflicts with the base in the card file alone, and with this head in the same file alone. The base is the one the orchestrator named, so main is not merged here.
 - `prepr.sh`, carry: it reads the round 11 roster. `python3 tools/audit/carry_audit.py --roster-ref origin/handoff/audit-r12-roster check` routes 3 of 3.
 - `tests/doc_claims.py`: two long comment sentences in `zone_groups.py`, which this group does not touch.
-- `mutation`: the stale pin on `_multi_start_minimize` in `optimizer.py`, and the unpinned sites of the Python lines below this group.
+- `ledger` and `mutation`: the stale pin on `_multi_start_minimize` in `optimizer.py`, and the unpinned sites of the Python lines below this group.
 - `tests/entities.py`: "the unpinned total may only fall", 1431 sites against the recorded 779, the same 1431 at the base. And P10, the fuse advisor's what-if, which the base fails too and R12-MOVE-M5-CARD-SPLIT part 3 names. The freeze check of `tests/features.py` passes.
 
 The cheaper detectors are those scripts. The red history of the commits below was not read here; the pull request's own check reads it.
@@ -107,9 +107,9 @@ None of this group: it changes no production Python line.
 
 ## Forward-carry
 
-- The sentences under Duty 2 and the two shape assumptions. `dev/programme/rosters/wave-r12-groups.json` Carry: R12-NZONE-CYCLE-SURFACE
-- The process view draws a pipe with no flow to a zone without an emitter, because `layout_edges` lists an edge to every group. `dev/programme/rosters/wave-r12-groups.json` Carry: R12-NZONE-CYCLE-SURFACE
-- A group box's Configure button names the group, because no options page owns groups yet. `dev/programme/rosters/wave-r12-groups.json` Carry: R12-NZONE-CONFIG-FLOW
+- The sentences under Duty 2 and the two shape assumptions; and part 3's own test should give the shape check rows its real builder made, since the fixture's are put into the payload by hand. `docs/dashboard-card.md` Carry: R12-NZONE-CYCLE-SURFACE
+- The process view draws a pipe with no flow to a zone without an emitter, because `layout_edges` lists an edge to every group. `custom_components/heatpump_optimizer/topology.py` Carry: R12-NZONE-CYCLE-SURFACE
+- A group box's Configure button names the group, because no options page owns groups yet. `custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js` Carry: R12-NZONE-CONFIG-FLOW
 
 ## Friction
 
