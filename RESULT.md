@@ -4,7 +4,7 @@ head=45ac0e077e73bd0add8dd58543e7636a575f5288
 target=refs/heads/ciproxy/batchc-45ac0e07-record14
 main=771c3df73733c612609bb6238f1ded5aebdfcc47
 tree=0cd5752edf4267d3c82c92ba59019d70913e0436
-ran=5/15
+ran=6/15
 
 Planned commands (rc or NOT RUN):
   boost_drift_replay rc=0 seconds=240
@@ -12,7 +12,7 @@ Planned commands (rc or NOT RUN):
   cycle_lane rc=0 seconds=143
   debug_collect rc=0 seconds=2
   deployment_shape rc=0 seconds=3
-  env_drift NOT RUN
+  env_drift rc=0 seconds=110
   finite_boundary NOT RUN
   golden NOT RUN
   guard_pins NOT RUN
