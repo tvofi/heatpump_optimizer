@@ -85,3 +85,4 @@
 1798221731 CKPT selftest step governance-cost rc=0 snapshot 5b8f2064a52d
 1798221822 CKPT selftest step body-patch rc=0 snapshot b4d853ac8f21
 1798221873 CKPT selftest step regret-oracle rc=0 snapshot 93850bf06611
+1798221895 HB waits for done-selftests
