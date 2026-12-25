@@ -3,3 +3,4 @@
 1798235247 HB waits for done-never-gate4
 1798235324 CKPT gate 4/4 whole.py run started detached on 0bb87ad2 snapshot 0ef1f6545054
 1798235329 HB waits for done-ciproxy-batchf-0bb87ad2-gate-4of4
+1798235603 HB waits for done-ciproxy-batchf-0bb87ad2-gate-4of4
