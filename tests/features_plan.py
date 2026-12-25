@@ -7624,8 +7624,8 @@ R.check("off-arm byte-identity on a coil: _co_optimize and the all-off loop run 
 # and an adopted candidate re-prices with its ban held. Each row ranks the descended arm ahead of the all-off
 # arm, so the descended arm ships. At 448d4ad113 the P1 pair was _co_optimize's or the entry build (1.1728 K
 # under AVX512-off).
-_cr_real_rounds, _cr_real_desc, _cr_real_hwb = (_wf_mod._self_priced_rounds, _wf_mod._self_priced_descent,
-                                                _wf_mod._hot_water_better)
+_cr_real_rounds, _cr_real_desc, _cr_real_low = (_wf_mod._self_priced_rounds, _wf_mod._self_priced_descent,
+                                                _wf_mod._lowest_pair)
 
 
 def _cr_rounds_spy(*a, **k):
@@ -7647,8 +7647,9 @@ def _cr_no_off_better(left, right):
     return _cr_better_spy(left, right)
 
 
+# Loop A alone, but where a row names the second series.
 _CR_DESC = [(_wf_mod, "_self_priced_rounds", _cr_rounds_spy), (_wf_mod, "_self_priced_descent", _cr_desc_spy),
-            (_wf_mod, "_better_objective", _cr_no_off_better)]
+            (_wf_mod, "_better_objective", _cr_no_off_better), (_wf_mod, "_COLD_SERIES_ROUNDS", None)]
 _CR_STOPS = {"cycling_cost": 0.3, "duty_switch_stop_probability": (1.0, 0.0), "duty_switch_off_seconds": (501.0, 0.0)}
 
 
@@ -7718,7 +7719,7 @@ R.check("a descended arm whose self-pricing rounds do not converge ships its las
 
 
 # An adopted priced-switch candidate (stubbed: the incumbent's hot water moved four steps) re-prices itself with
-# its ban held, and ships only where it still ranks lower than the incumbent's last round (_hot_water_better
+# its ban held, and ships only where it still ranks lower than the incumbent's last round (_lowest_pair
 # forced either way at that one call). The candidate pass is handed the incumbent's own requirement and the coil
 # read of its walk.
 def _cr_adopt(opt, h, planner, solve_space, objective, p_max, incumbent, wood_temps=None):
@@ -7728,16 +7729,16 @@ def _cr_adopt(opt, h, planner, solve_space, objective, p_max, incumbent, wood_te
     return space, moved, status
 
 
-def _cr_hwb_at(won):
-    def spy(*a, **k):
+def _cr_low_at(won):
+    def spy(opt, h, objective, last, *others):
         if sys._getframe(1).f_code.co_name == "_self_priced_descent":
-            return won
-        return _cr_real_hwb(*a, **k)
+            last, others = others[0] if won else last, ()
+        return _cr_real_low(opt, h, objective, last, *others)
     return spy
 
 
 _crd6 = {won: _cr_solve(force=False, opt=_CR_STOPS, extra=[*_CR_DESC, (_wf_mod, "_avoid_priced_switches", _cr_adopt),
-                                                          (_wf_mod, "_hot_water_better", _cr_hwb_at(won))])
+                                                          (_wf_mod, "_lowest_pair", _cr_low_at(won))])
          for won in (True, False)}
 
 
@@ -7764,9 +7765,8 @@ R.check("and where the re-priced candidate ranks no lower, the incumbent's last 
         f"{_crd6[False].ok[2]}; rounds {len(getattr(_crd6[False], 'rounds', []))}")
 
 
-# When _self_priced_rounds breaks on round 0 (np.array_equal), score is None and space_of is skipped;
-# _self_priced_descent evaluates objective(*plan[:2], None, avail) with that round's saved avail, matching
-# _solve_space's score even after loop B shifts opt._space_avail.
+# Two self-priced plans are ranked by the objective of each as it is walked, with the avail its own round saved,
+# even after loop B shifts opt._space_avail.
 _cr_fb_args: list = []
 
 
@@ -7810,29 +7810,77 @@ def _cr_fb_obj_spy(*a, **k):
     return _cr_fb_obj(*a, **k)
 
 
-def _cr_fb_hwb(opt, h, dr, inc, cand):
-    _cr_fb_scores.append((inc[0], cand[0]))
-    return False
+def _cr_fb_total(opt, h, dr, score, *plan):
+    _cr_fb_scores.append(score)
+    return 0.0
 
 
 with _sa_mk.patch.object(_wf_mod, "_dhw_build", _cr_fb_build), \
         _sa_mk.patch.object(_wf_mod, "_avoid_priced_switches", _cr_fb_avoid), \
-        _sa_mk.patch.object(_wf_mod, "_hot_water_better", _cr_fb_hwb):
+        _sa_mk.patch.object(_wf_mod, "_COLD_SERIES_ROUNDS", None), _sa_mk.patch.object(_wf_mod, "_hot_water_total", _cr_fb_total):
     _cr_fb_out = _wf_mod._self_priced_descent(
         _cr_fb_opt, _cr_fb_h, _cr_fb_planner,
         lambda d, w: _cr_fb_solves.append(d) or (_cr_fb_sp0, "optimal", 0.0),
         _cr_fb_obj_spy, _cr_fb_pmax, (_cr_fb_sp0, _cr_fb_dhw0, _cr_fb_st0))
-R.check("when _self_priced_rounds breaks on round 0 (score is None), _self_priced_descent evaluates "
-        "objective(*plan[:2], None, avail) using each round's saved avail",
-        _cr_fb_avail0 is not None and len(_cr_fb_solves) == 0 and len(_cr_fb_scores) == 1
-        and len(_cr_fb_obj_calls) == 2 and abs(_cr_fb_scores[0][0] - _cr_fb_sc0) < 1e-12
-        and abs(_cr_fb_scores[0][0] - _cr_fb_wrong_sc) > 1e-3
-        and abs(_cr_fb_scores[0][0] - _cr_fb_none_sc) > 1e-3
-        and abs(_cr_fb_scores[0][1] - float(_cr_fb_obj(_cr_fb_sp0 * 0.5, _cr_fb_dhw1, None, _cr_fb_avail1))) < 1e-12
+_cr_fb_seen = [(a[3] is avail, float(_cr_fb_obj(*a)) == score) for a, avail, score in zip(
+    _cr_fb_obj_calls, (_cr_fb_avail1, _cr_fb_avail1, _cr_fb_avail0), _cr_fb_scores)]
+R.check("two self-priced plans are ranked by the objective of each as walked, with the avail its own round saved; a tie keeps the first",
+        _cr_fb_avail0 is not None and len(_cr_fb_solves) == 0 and _cr_fb_seen == [(True, True)] * 3
+        and abs(_cr_fb_scores[2] - _cr_fb_sc0) < 1e-12 and abs(_cr_fb_scores[2] - _cr_fb_wrong_sc) > 1e-3
+        and abs(_cr_fb_scores[2] - _cr_fb_none_sc) > 1e-3
         and _cr_fb_out[1] is not None and _cr_fb_opt._space_avail is _cr_fb_avail0
         and _cr_fb_opt._dhw_requirement is _cr_fb_req0,
         f"avail0 {_cr_fb_avail0 is not None}; solves {len(_cr_fb_solves)}; scores {_cr_fb_scores}; "
         f"sc0 {_cr_fb_sc0} wrong {_cr_fb_wrong_sc}")
+
+
+
+def _cr_pair(name, planned, walked, miss=0.0):
+    """A self-priced pair whose plan the objective prices at ``planned`` and whose walk at ``walked``."""
+    at = lambda v: np.full(4, float(v))
+    return SimpleNamespace(score=planned, plan=(at(planned), at(0.0), name), walked=(at(walked), at(0.0), at(0.0)), requirement=miss, draws=None, avail=name)
+
+
+def _cr_lowest(*pairs):
+    """The pair ``_lowest_pair`` ships of ``pairs``, the first of them the last series' own, and the state it leaves."""
+    opt = SimpleNamespace(_space_avail=None, _dhw_requirement=None)
+    with _sa_mk.patch.object(_wf_mod, "_walked_breach", lambda o, h, d, space, dhw, req: req):
+        got = _wf_mod._lowest_pair(opt, None, lambda space, dhw, over, avail: float(space[0]), *pairs)
+    return got.plan[2], opt._space_avail, opt._dhw_requirement
+
+
+_cr_lows = [_cr_lowest(*p) for p in (
+    (_cr_pair("kept", 5.0, 5.0), _cr_pair("cut", 3.0, 9.0)), (_cr_pair("kept", 5.0, 5.0), _cr_pair("lower", 6.0, 4.0)),
+    (_cr_pair("kept", 5.0, 5.0), _cr_pair("short", 4.0, 4.0, 2.0)), (_cr_pair("kept", 5.0, 5.0), _cr_pair("tie", 5.0, 5.0)),
+    (_cr_pair("kept", 5.0, 5.0),))]
+R.check("a coil's self-priced plans are ranked as they are walked, missed hot water with them, a tie keeping the last: a space plan that gives way beside "
+        "the hot water built after it is priced after it gave way",
+        _cr_lows == [("kept", "kept", 0.0), ("lower", "lower", 0.0), ("kept", "kept", 0.0), ("kept", "kept", 0.0), ("kept", "kept", 0.0)], repr(_cr_lows))
+
+
+def _cr_series(rounds, cold):
+    """``_self_priced_descent`` on stub series: the pair shipped, what each space solve started from, and each series' entry and length."""
+    solves, runs = [], []
+
+    def space_of(dhw, warm):
+        solves.append((float(dhw[0]), warm))
+        return np.full(4, 7.0), "cold", 0.0
+
+    def series(opt, h, planner, space, p_max, plan, ban, objective, rounds=6):
+        runs.append((plan[2], float(plan[1][0]), ban, rounds))
+        return _cr_pair("first", 5.0, 5.0) if len(runs) == 1 else _cr_pair("second", cold, cold)
+    opt = SimpleNamespace(_space_avail=None, _dhw_requirement=None)
+    with _sa_mk.patch.multiple(_wf_mod, _COLD_SERIES_ROUNDS=rounds, _self_priced_rounds=series, _avoid_priced_switches=lambda *a, **k: a[6],
+                               _walked_breach=lambda *a: 0.0):
+        got = _wf_mod._self_priced_descent(opt, None, SimpleNamespace(_dhw_coil_wood_forecast=lambda *a: None), space_of,
+                                           lambda space, dhw, over, avail: float(space[0]), 5.0, (np.zeros(4), np.ones(4), "entry"))
+    return got[3], opt._space_avail, solves, runs
+
+
+_cr_ser = [_cr_series(*a) for a in ((0, 4.0), (2, 6.0), (None, 4.0))]
+R.check("a second series of rounds starts cold at the first one's hot water, as long as it is set, and ships only where it ranks lower; null: set to none, no solve is added",
+        _cr_ser == [("second", "second", [(0.0, None)], [("entry", 1.0, None, 6), ("cold", 0.0, None, 0)]),
+                    ("first", "first", [(0.0, None)], [("entry", 1.0, None, 6), ("cold", 0.0, None, 2)]), ("first", "first", [], [("entry", 1.0, None, 6)])], repr(_cr_ser))
 
 # _self_priced_rounds pins space_demand to p_max only where dhw > 1e-6 and space >= headroom - 1e-3,
 # and breaks on the round-end W convergence check when W settles within atol without exact schedule equality.
