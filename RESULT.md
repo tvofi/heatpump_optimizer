@@ -4,10 +4,10 @@ head=5ea352d5243b89cec7eb167b090b9b2e8453c80e
 main=459a8346896673f7eb0c73476d1fce1da76ff1b0
 shard=1/3
 state=partial
-written=27
+written=28
 survivors=0
 
-46 site(s): 30 killed, 16 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 23 min on 4 workers.
+46 site(s): 31 killed, 15 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 24 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/flow_meter.py:254 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/ledger.py:230 GUARD_OFF -- killed by tests/guard_pins.py: R11-SEAM-cycle-reporting-p2 ab918806 zero-energy interval books no ledger line
@@ -30,6 +30,7 @@ pinned   custom_components/heatpump_optimizer/topology.py:926 GUARD_OFF -- kille
 pinned   custom_components/heatpump_optimizer/topology.py:944 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/valve_store.py:630 BOOLOP -- killed by tests/features_model.py: hybrid source in the kernel, single- and two-zone: zero capacity is the source off bit for bit; an uncapped source books heat and warms the 
 pinned   custom_components/heatpump_optimizer/valve_store.py:637 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+pinned   custom_components/heatpump_optimizer/valve_store.py:818 GUARD_OFF -- killed by tests/features_model.py: no valve: the house meter is not read (the pump's heat is the emitters')
 pinned   custom_components/heatpump_optimizer/valve_store.py:1184 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/valve_store.py:1232 CMP_BOUND -- killed by tests/features_surface.py: a group with no emitter may stand hotter than the flow: only a fed one stops the valve's equilibrium
 pinned   custom_components/heatpump_optimizer/valve_store.py:1232 CMP_BOUND -- killed by tests/features_surface.py: a circuit whose zone settles at the water's own temperature draws nothing: no equilibrium at the valve's top
@@ -42,9 +43,8 @@ pinned   custom_components/heatpump_optimizer/zone_physics.py:373 RETURN_DEL -- 
 OPEN custom_components/heatpump_optimizer/coordinator.py:9134 BOOLOP -- table's own verdict: killed by tests/features_inputs.py; crash: {'tests/features_inputs.py': "TypeError: unsupported operand type(s) for *: 'float' and 'NoneType'", 'tests/features_model.py': "TypeError: unsupported operand type(s) for *: 'float' and 'NoneType'", 'tests/features_surface.py': "TypeError: unsupported operand type(s) for *: 'NoneType' and 'float'", 'tests/features_dhw.py': "TypeError: unsupported operand type(s) for *: 'float' and 'NoneType'"}; time limit: none; cannot judge: ['tests/entities.py']; not run: 24 
 OPEN custom_components/heatpump_optimizer/ledger.py:1052 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/slab_seed.py:128 BOOLOP -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': "AttributeError AT THE MUTATED LINE, to be read: AttributeError: 'types.SimpleNamespace' object has no attribute 'zone_temperatures'. Did you mean: 'room_temperature'?", 'tests/features_inputs.py': "homeassistant.exceptions.ConfigEntryNotReady: Error updating data; technical detail: 'NoneType' object is not subscriptable"}; time limit: none; cannot judge: ['tests/entities.py']; not run: 21 
-OPEN custom_components/heatpump_optimizer/thermal_model.py:3693 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
-OPEN custom_components/heatpump_optimizer/thermal_model.py:4059 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
-OPEN custom_components/heatpump_optimizer/valve_store.py:818 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
+OPEN custom_components/heatpump_optimizer/thermal_model.py:3693 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 27 
+OPEN custom_components/heatpump_optimizer/thermal_model.py:4059 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 27 
 OPEN custom_components/heatpump_optimizer/valve_store.py:902 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 OPEN custom_components/heatpump_optimizer/valve_store.py:941 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/valve_store.py:1038 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
@@ -56,5 +56,5 @@ OPEN custom_components/heatpump_optimizer/zone_physics.py:127 GUARD_OFF -- table
 OPEN custom_components/heatpump_optimizer/zone_physics.py:220 CLAMP_DROP -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': 'FloatingPointError AT THE MUTATED LINE, to be read: FloatingPointError: divide by zero encountered in divide'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 OPEN custom_components/heatpump_optimizer/zone_physics.py:276 GUARD_OFF -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': 'ValueError: operands could not be broadcast together with shapes (6,3) (6,2)'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 
-still running: custom_components/heatpump_optimizer/slab_seed.py:128 BOOLOP tests/finite_boundary.py for 1 min; custom_components/heatpump_optimizer/thermal_model.py:3693 GUARD_OFF tests/validate.py for 1 min; custom_components/heatpump_optimizer/thermal_model.py:4059 GUARD_OFF tests/validate.py for 1 min; custom_components/heatpump_optimizer/valve_store.py:818 GUARD_OFF tests/features_model.py for 0 min
+still running: custom_components/heatpump_optimizer/slab_seed.py:128 BOOLOP tests/finite_boundary.py for 1 min; custom_components/heatpump_optimizer/thermal_model.py:3693 GUARD_OFF tests/features_inputs.py for 1 min; custom_components/heatpump_optimizer/thermal_model.py:4059 GUARD_OFF tests/features_inputs.py for 0 min; custom_components/heatpump_optimizer/valve_store.py:902 CMP_BOUND tests/features_model.py for 0 min
 VERDICT: INCOMPLETE

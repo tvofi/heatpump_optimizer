@@ -99,6 +99,11 @@
     "old": "    return own[..., None] * np.eye(own.shape[-1]) - zones.conductance, series",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/valve_store.py:metered_step GUARD_OFF a88b046a": {
+    "killed_by": "tests/features_model.py",
+    "old": "    if not mixing_valve.is_throttling(p.mixing_valve_mode) or zone_bypasses_valve(p):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/valve_store.py:nzone_valve_delivery CLAMP_DROP 8de0c445": {
     "killed_by": "tests/features_surface.py",
     "old": "            [(np.maximum(0.0, ua[k] * (flow_set - node[:, k])) * emitter_factor, node[:, k]) for k in range(len(ua))],",
