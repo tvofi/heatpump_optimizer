@@ -6,3 +6,4 @@
 1798211229 CKPT recording finished: card.mjs exit 1, card_drift.mjs exit 1, md_tables.mjs exit 0; reading the failure logs via extractor snapshot 5ed31ebaab11
 1798211238 HB waits for never-ciproxy-d1m-wake
 1798211310 HB waits for done-ciproxy-d1m-clos-d
+1798211572 HB waits for never-ciproxy-d1m-wake2
