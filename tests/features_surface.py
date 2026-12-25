@@ -107,7 +107,7 @@ from heatpump_optimizer import zone_groups as _br_zg
 from heatpump_optimizer import zone_learning as _br_zl
 from heatpump_optimizer import zone_physics as _br_zp
 from homeassistant.util import dt as _fh_dt
-from heatpump_optimizer import learning_freeze as _fh_lf
+from heatpump_optimizer.drift import departed as _fh_departed
 from types import SimpleNamespace
 import math as _br_math
 import numpy as _br_np
@@ -3366,7 +3366,7 @@ def _fh_freeze(power, out=-3.0, opened=0, later=None, mode="auto"):
         _fh.gate(_sa_pa.state_for(host), host.arbiter_inputs, False)
         host.inp = _fh_inp(out, power=power if later is None else later, mode=mode)
         _fh_dt.freeze(_SA_T0 + timedelta(minutes=max(opened, 10)))
-        return _fh_lf.departed(((_fh.FREEZE_FROST, _fh.departed(host)),), _SA_T0 + timedelta(minutes=opened))
+        return _fh_departed(((_fh.FREEZE_FROST, _fh.departed(_sa_pa.state_for(host), host.arbiter_inputs)),), _SA_T0 + timedelta(minutes=opened))
     finally:
         _fh_dt.freeze(None)
 
@@ -3375,15 +3375,17 @@ def _fh_freeze(power, out=-3.0, opened=0, later=None, mode="auto"):
 _FH_RAN_KW = _sa_pa.ran_kw(_fh_inp(-3.0))
 
 
-def _fh_take_freeze(mode):
+def _fh_take_freeze(mode, later=None):
     """The freeze reason after the cut-off asked at -3 °C, no meter, in ``mode``.
 
     ``take_off`` sets the latch whatever the mode; ``holding`` is never true
     while the optimizer is Off, so no run is noted and no learner freezes.
+    ``later``: the draw a meter reads by the time the learners ask.
     """
     host = _FhHost(_fh_inp(-3.0, mode=mode))
     _fh.take_off(_sa_pa.state_for(host), host.inp)
-    return _fh_lf.departed(((_fh.FREEZE_FROST, _fh.departed(host)),), None)
+    host.inp = _fh_inp(-3.0, mode=mode, power=later)
+    return _fh_departed(((_fh.FREEZE_FROST, _fh.departed(_sa_pa.state_for(host), host.arbiter_inputs)),), None)
 
 
 for _fh_name, _fh_got, _fh_want in (
@@ -3404,12 +3406,13 @@ for _fh_name, _fh_got, _fh_want in (
     ("a run still freezes a sample that opened with it, the meter idle since", _fh_freeze(1.5, opened=0, later=0.0), _fh.FREEZE_FROST),
     ("a sample opened after the run was last seen is not frozen", _fh_freeze(1.5, opened=30, later=0.0), None),
     ("a hold still running keeps a later sample frozen", _fh_freeze(1.5, opened=30), _fh.FREEZE_FROST),
-    ("no hold on, a host with no inputs builder is not frozen and is not read", _fh.departed(_FhBare()), None),
+    ("no hold on, a host with no inputs builder is not frozen and is not read", dict(_fh.departures(_FhBare()))[_fh.FREEZE_FROST], None),
     ("a held pump drawing exactly the meter's run threshold (ran_kw) runs and freezes the learners",
      _fh_freeze(_FH_RAN_KW), _fh.FREEZE_FROST),
     ("null control: a held pump drawing just under ran_kw does not", _fh_freeze(_FH_RAN_KW - 1e-6), None),
     ("the optimizer Off: a latch the cut-off asked about freezes no learner, unmetered", _fh_take_freeze("off"), None),
     ("null control: the same latch with the optimizer in auto freezes them", _fh_take_freeze("auto"), _fh.FREEZE_FROST),
+    ("a run the cut-off's own ask saw freezes them, the pump idle since", _fh_take_freeze("auto", later=0.0), _fh.FREEZE_FROST),
 ):
     R.check(f"frost hold: {_fh_name}", _fh_got == _fh_want, f"{_fh_got!r} != {_fh_want!r}")
 

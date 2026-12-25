@@ -57,7 +57,7 @@ from .draw_range import (
     follows_ask,
     power_floor_kw,
 )
-from .drift import stored_instant, utc_shift
+from .drift import departed, stored_instant, utc_shift
 from .drift import utc_elapsed_seconds as utc_elapsed_seconds  # re-export: moved to drift so drift itself can use it
 from .payload import Accuracy
 
@@ -268,10 +268,14 @@ class AccuracyTracker:
     def score_lead_predictions(
         self,
         now: datetime,
-        actual_temp: float,
+        actual_temp: float | None,
         window_hours: float | None = None,
+        departures: Sequence[tuple[str, datetime | None]] = (),
     ) -> None:
         """Settle every matured promise against the measured temperature.
+
+        A promise is a sample opened when it was filed, so one that a mark of
+        ``departures`` falls in is dropped (``drift.departed``).
 
         ``window_hours`` is how long after its target a promise still
         counts — at least the default tolerance, and callers scoring on a
@@ -279,15 +283,16 @@ class AccuracyTracker:
         their ticks would be discarded systematically and the buckets
         whose leads are not multiples of the cadence would never fill.
         """
-        if not np.isfinite(actual_temp):
-            return
+        if actual_temp is None or not np.isfinite(actual_temp):
+            return  # nothing measured: nothing is settled
         window = max(
             LEAD_MATCH_TOLERANCE_H,
             float(window_hours) if window_hours is not None else 0.0,
         )
         keep: list[tuple[datetime, float, float]] = []
         for target_time, lead, predicted in self.lead_pending:
-            if not np.isfinite(predicted):
+            if not np.isfinite(predicted) or departed(
+                    departures, utc_shift(target_time, -timedelta(hours=lead))) is not None:
                 continue
             age_h = utc_elapsed_seconds(now, target_time) / 3600.0
             if age_h < 0.0:
@@ -307,12 +312,11 @@ class AccuracyTracker:
             # that missed its measurement window is unverifiable.
         self.lead_pending = keep
 
-    def void_pending(self, by: datetime | None = None) -> None:
-        """Drop every unmatured prediction, or those filed ``by`` then: the plan
-        that made them stopped being what runs, so scoring them would charge
-        the model with errors it never made."""
-        self.lead_pending = [] if by is None else [
-            row for row in self.lead_pending if utc_elapsed_seconds(row[0], by) > row[1] * 3600.0]
+    def void_pending(self) -> None:
+        """Drop every unmatured prediction: the plan that made them stopped
+        being what runs, so scoring them would charge the model with errors
+        it never made."""
+        self.lead_pending.clear()
 
     def has_lead_history(self) -> bool:
         """Whether any lead bucket has actually scored a pair.
@@ -482,7 +486,8 @@ class AccuracyTracker:
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any] | None) -> "AccuracyTracker":
+    def from_dict(cls, data: dict[str, Any] | None, standing: bool = True) -> "AccuracyTracker":
+        """The stored record; without ``standing``, its unscored lead predictions are dropped."""
         tracker = cls()
         if not isinstance(data, dict):
             return tracker
@@ -527,7 +532,7 @@ class AccuracyTracker:
                 except (TypeError, ValueError, OverflowError):
                     continue
         raw_pending = data.get("lead_pending")
-        if isinstance(raw_pending, list):
+        if standing and isinstance(raw_pending, list):
             for entry in raw_pending[-512:]:
                 try:
                     when = stored_instant(str(entry[0]), naive_zone=None)

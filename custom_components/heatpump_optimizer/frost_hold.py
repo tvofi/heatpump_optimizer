@@ -167,24 +167,23 @@ def _note_run(held: ArbiterState, inp: ArbiterInputs) -> None:
         _record(held).ran_at = dt_util.utcnow()
 
 
-def departed(coord: Any) -> datetime | None:
-    """The last instant (UTC) a held run was seen, or may have been; the inputs
-    are built only while a hold is on, to note a run seen now."""
-    held = state_for(coord)
+def departed(held: ArbiterState, inputs: Callable[[], ArbiterInputs]) -> datetime | None:
+    """The last instant (UTC) a held run was seen, or may have been; ``inputs``
+    is built only while a hold is on, to note a run seen now."""
     if held.frost_holding:
-        _note_run(held, coord.arbiter_inputs())
+        _note_run(held, inputs())
     return _record(held).ran_at
 
 
 def departures(coord: Any) -> tuple[tuple[str, datetime | None], ...]:
     """Each way the supply runs other than commanded and the last instant it did, in the order
-    the learners report them (``learning_freeze.departed``): a cut, a held write, a held run.
+    the learners report them (``drift.departed``): a cut, a held write, a held run.
 
     Here because the frost hold is the last of the three gates and imports the other two.
     """
     return ((early_cutoff.FREEZE_CUT, early_cutoff.state_for(coord).departed()),
             (supply_hold.FREEZE_HELD, state_for(coord).departed()),
-            (FREEZE_FROST, departed(coord)))
+            (FREEZE_FROST, departed(state_for(coord), lambda: coord.arbiter_inputs())))
 
 
 def diagnostics_view(held: ArbiterState, inp: ArbiterInputs) -> dict[str, Any]:

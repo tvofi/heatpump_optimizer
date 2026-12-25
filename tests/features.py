@@ -105296,7 +105296,7 @@ def _uc_sid_run(rise):
     c = _uc_tank(_t2_coord(), rise)
     c._current_action = {"power": 3.0, "dhw_power": 0.0}
     seen, downs = [], []
-    host = _lf_NS(active=True, stand_down=downs.append)
+    host = _lf_NS(active=True, stand_down=downs.append, samples=[])
     c._sysid = host
     with _uc_mock.patch.object(_uc_sysid, "hold_reason", lambda s, frozen, cfg, now: seen.append(frozen) or frozen or "held"):
         _lf_aio.run(c._run_system_identification(np.array([1.0])))

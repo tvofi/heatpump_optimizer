@@ -272,7 +272,6 @@
   "coordinator._space_pump_to_drive": "core",
   "coordinator._store_diagnosis": "core",
   "coordinator._tail_freeze": "learning",
-  "coordinator._void_departed": "core",
   "coordinator._freeze_facts": "learning",
   "coordinator._space_evidence": "learning",
   "coordinator._ceiling_frozen": "core",

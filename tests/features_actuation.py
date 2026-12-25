@@ -56,6 +56,7 @@ from plants import (  # the shared fixture plants, not local copies
     _PaCoord,
     _SA_T0,
     _sh_inputs,
+    _ShClock,
     _sh_none,
     _t2_coord,
 )
@@ -63,12 +64,7 @@ from plants import (  # the shared fixture plants, not local copies
 from heatpump_optimizer import boost as _ca_boost
 from heatpump_optimizer import pump_arbiter as _ca_pa
 from heatpump_optimizer import pump_mode as _ca_pm
-from heatpump_optimizer import coordinator as _ca_cm
-from heatpump_optimizer import early_cutoff as _ca_ec
-from heatpump_optimizer import frost_hold as _ca_fh
-from heatpump_optimizer import learning_freeze
-from heatpump_optimizer import sysid as _ca_sysid
-from heatpump_optimizer.accuracy import AccuracyTracker
+from heatpump_optimizer.drift import departed
 from heatpump_optimizer import supply_hold as _ca_sh
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
 
@@ -7157,23 +7153,6 @@ R.section("The learners' freeze over a held supply write")
 _SH_FREEZE = _ca_sh.FREEZE_HELD
 
 
-class _ShClock:
-    """``dt_util.now`` and ``utcnow`` at a minute of the day; the one patch."""
-
-    def __enter__(self):
-        self.real = _ca_sh.dt_util.now, _ca_sh.dt_util.utcnow
-        self.to(0)
-        return self
-
-    def to(self, minute):
-        self.at = _SA_T0 + timedelta(minutes=minute)
-        _ca_sh.dt_util.now = lambda *a, **k: self.at
-        _ca_sh.dt_util.utcnow = lambda: self.at
-
-    def __exit__(self, *_exc):
-        _ca_sh.dt_util.now, _ca_sh.dt_util.utcnow = self.real
-
-
 def _sh_day(cycles, attempts, gone=None):
     """Freeze reason at each cycle minute of a sample opened at the cycle before; ``attempts`` are the OFF writes tried."""
     held, inputs = _ca_pa.ArbiterState(), _sh_inputs(0, state="on")
@@ -7183,7 +7162,7 @@ def _sh_day(cycles, attempts, gone=None):
         for minute in range(0, max(cycles) + 1):
             clock.to(minute)
             if minute in cycles:
-                got.append(learning_freeze.departed(((_SH_FREEZE, held.departed()),), opened))
+                got.append(departed(((_SH_FREEZE, held.departed()),), opened))
                 opened = clock.at
             if minute in attempts:
                 _ca_sh.hold_supply(held, inputs, _sh_none, False, clock.at)
@@ -7222,6 +7201,14 @@ for _sh_name, _sh_on in (("a restore ends it", True), ("null control: nothing wa
         _sh_want = _sh_clock.at if _sh_on else None
     R.check(f"held write: {_sh_name}", (_sh_rec.supply_held, _sh_rec.held_at) == (False, _sh_want), f"{_sh_rec.held_at}")
 
+_sh_bare = []
+for _sh_data in (None, _t2_coord()):
+    _sh_entry = FakeEntry(data={})
+    _sh_entry.runtime_data = _sh_data
+    _ca_pa._STATES.pop(_sh_data, None) if _sh_data is not None else None
+    _sh_bare.append(_ca_pa._supply_restored(_sh_entry, "switch.hp", 1.0))
+R.check("a restore with no coordinator, or one the arbiter keeps no record for, ends nothing", _sh_bare == [None, None], f"{_sh_bare}")
+
 # The step tick drops a held write whose command is gone: the hold lasted until then.
 _sh_rec = _ca_pa.ArbiterState(supply=(_SA_T0, False), supply_held=True)
 with _ShClock() as _sh_clock:
@@ -7230,270 +7217,5 @@ with _ShClock() as _sh_clock:
     _asyncio.run(_ca_pa._supply_half(_sh_rec, SimpleNamespace(inputs=lambda: _sh_gone, boosts=_sh_none), _SA_T0, _sh_clock.at))
 R.check("held write: the step tick drops one whose command is gone, held until then",
         (_sh_rec.supply_held, _sh_rec.held_at) == (False, _SA_T0 + timedelta(minutes=9)), f"{_sh_rec.held_at}")
-
-R.section("Each learner's look-back is its own sample's start")
-
-
-def _lb_coord(clock, **config):
-    """A real coordinator whose switch turned on two minutes before minute 0."""
-    coord = _t2_coord(**{"heat_pump_switch_entity": "switch.hp", **config})
-    coord.hass.states.set("switch.hp", FakeState("on", last_updated=_SA_T0 - timedelta(minutes=2)))
-    coord._current_action = {"power": 0.0}
-    return coord
-
-
-def _lb_hold(coord, clock, start):
-    """The OFF tried each minute from ``start`` until the switch's minimum run lets it land, eight minutes at most."""
-    held = _ca_pa.state_for(coord)
-    on_at = _SA_T0 + timedelta(minutes=start - 2)
-    coord.hass.states.set("switch.hp", FakeState("on", last_updated=on_at))
-    for minute in range(start, start + 30):
-        clock.to(minute)
-        if _ca_sh.hold_supply(held, coord.arbiter_inputs, _ca_boost.held_for(coord), False) is False:
-            coord.hass.states.set("switch.hp", FakeState("off", last_updated=clock.at))
-            return minute
-    raise AssertionError("the held write never landed")
-
-
-async def _lb_store(learner, missed, hold):
-    """Samples folded by minute 60 from readings at 0, 30 (unless ``missed``) and 60."""
-    with _ShClock() as clock:
-        if learner == "tank":
-            coord = _lb_coord(clock, dhw_enabled=True, dhw_temp_entity="sensor.dhw")
-            learn, count = coord._dhw_learner.async_learn_dynamics, lambda: coord._dhw_learner.standby.samples
-            temps = {0: 50.0, 30: 49.9, 60: 49.8}
-        else:
-            coord = _lb_coord(clock, buffer_tank_temp_entity="sensor.buffer")
-            learn, count = coord._async_learn_buffer_cooling, lambda: coord._buffer_cooling_samples
-            temps = {0: 40.0, 30: 39.85, 60: 39.7}
-        await learn(temps[0])
-        if hold:
-            _lb_hold(coord, clock, 0)
-        for minute in (30, 60):
-            clock.to(minute)
-            if not (missed and minute == 30):
-                await learn(temps[minute])
-        return count()
-
-
-for _lb_name in ("tank", "buffer"):
-    for _lb_missed, _lb_held, _lb_want in ((True, True, 0), (True, False, 1), (False, True, 1), (False, False, 2)):
-        _lb_got = _asyncio.run(_lb_store(_lb_name, _lb_missed, _lb_held))
-        R.check(f"{_lb_name} sensor {'unreadable for one cycle' if _lb_missed else 'read every cycle'}, "
-                f"{'a write held in the first interval' if _lb_held else 'null: no hold'}: {_lb_want} folded",
-                _lb_got == _lb_want, f"{_lb_got}")
-
-
-def _lb_lead(filed, hold, tank=False):
-    """How often a prediction filed at minute ``filed`` for minute 90 is scored there; ``hold``: a hold's first minute."""
-    with _ShClock() as clock:
-        coord = _lb_coord(clock, dhw_enabled=True, dhw_temp_entity="sensor.dhw", indoor_temp_entity="sensor.in")
-        coord._dhw_temperature = 50.0
-        tracker = coord._dhw_accuracy if tank else coord._accuracy
-        if hold is not None and hold < filed:
-            _lb_hold(coord, clock, hold)
-        clock.to(filed)
-        tracker.note_lead_prediction(_SA_T0 + timedelta(minutes=90), (90 - filed) / 60.0, 21.0)
-        if hold is not None and hold >= filed:
-            _lb_hold(coord, clock, hold)
-        # The cycle at 60 closed the interval before the one this score's own cycle asks about.
-        _ca_pa.state_for(coord).interval_from = _SA_T0 + timedelta(minutes=60)
-        coord._pending_prediction = {"when": _SA_T0 + timedelta(minutes=60)}
-        clock.to(90)
-        coord._record_accuracy()
-        return sum(tracker.lead_counts.values())
-
-
-for _lb_name, _lb_got, _lb_want in (
-    ("room: a hold between filing and target, long over at the score", _lb_lead(0, 10), 0),
-    ("room: null control, no hold", _lb_lead(0, None), 1),
-    ("room: a hold that ended before the filing", _lb_lead(30, 5), 1),
-    ("tank: a hold between filing and target", _lb_lead(0, 10, tank=True), 0),
-    ("tank: null control, no hold", _lb_lead(0, None, tank=True), 1),
-):
-    R.check(f"lead prediction, {_lb_name}: scored {_lb_want} times", _lb_got == _lb_want, f"{_lb_got}")
-
-
-def _lb_pair(hold):
-    """Accuracy rows at minute 60 of a prediction from minute 0 that a failed solve at 30 left standing."""
-    with _ShClock() as clock:
-        coord = _lb_coord(clock, indoor_temp_entity="sensor.in")
-        coord._pending_prediction = {"when": clock.at, "power": 1.0, "split": (1.0, 0.0), "predicted_temp": 21.0}
-        if hold:
-            _lb_hold(coord, clock, 0)
-        clock.to(30)
-        coord._close_fabric_interval()
-        clock.to(60)
-        coord._close_fabric_interval()
-        coord._record_accuracy()
-        return len(coord._accuracy.samples)
-
-
-for _lb_held, _lb_want in ((True, 0), (False, 1)):
-    R.check(f"a prediction standing through a failed solve, {'a hold in it' if _lb_held else 'null: no hold'}: {_lb_want} paired",
-            (_lb_got := _lb_pair(_lb_held)) == _lb_want, f"{_lb_got}")
-
-
-def _lb_sysid(hold):
-    """Why a running experiment stood down at minute 90, its last step at 0 and the solves between failed."""
-    with _ShClock() as clock:
-        coord = _lb_coord(clock, indoor_temp_entity="sensor.in", outdoor_temp_entity="sensor.out")
-        run = coord._sysid
-        run.phase, run.phase_started = _ca_sysid.PHASE_SETTLING, clock.at
-        run.samples = [_ca_sysid.SysIdSample(clock.at, 21.0, 0.0, 0.0, run.phase)]
-        why = []
-        run.stand_down = why.append
-        if hold:
-            _lb_hold(coord, clock, 5)
-        for minute in (30, 60, 90):
-            clock.to(minute)
-            coord._close_fabric_interval()
-        _asyncio.run(coord._run_system_identification([1.0] * 48))
-        return why
-
-
-for _lb_held, _lb_want in ((True, [_SH_FREEZE]), (False, [])):
-    R.check(f"an experiment's step after failed solves, {'a hold since its last sample' if _lb_held else 'null: no hold'}: stood down for {_lb_want}",
-            (_lb_got := _lb_sysid(_lb_held)) == _lb_want, f"{_lb_got}")
-
-
-def _lb_default(last_cycle):
-    """The reason an ask with no baseline of its own gets after closes at 0, 30 and, unless the cycle failed, 60; a hold at 31."""
-    with _ShClock() as clock:
-        coord = _lb_coord(clock)
-        for minute in (0, 30, *last_cycle):
-            clock.to(minute)
-            coord._close_fabric_interval()
-            if minute == 30:
-                _lb_hold(coord, clock, 31)
-        return coord._learning_frozen()
-
-
-for _lb_name, _lb_got, _lb_want in (
-    ("the interval the hold is in", _lb_default((60,)), _SH_FREEZE),
-    ("the next one", _lb_default((60, 90)) == _SH_FREEZE, False),
-    ("an interval that a failed cycle made longer", _lb_default((90,)), _SH_FREEZE),
-):
-    R.check(f"an ask with no baseline of its own is judged from the closed interval's opening: {_lb_name}", _lb_got == _lb_want, f"{_lb_got!r}")
-
-# One comparison serves the three ways the pump runs other than commanded; each is asked on both sides of its last instant.
-with _ShClock() as _lb_clock:
-    for _lb_why in (_ca_ec.FREEZE_CUT, _SH_FREEZE, _ca_fh.FREEZE_FROST):
-        _lb_c = _lb_coord(_lb_clock)
-        _lb_last = _SA_T0 + timedelta(minutes=10)
-        if _lb_why == _ca_ec.FREEZE_CUT:
-            _ca_ec.state_for(_lb_c).cut_end = _lb_last
-        elif _lb_why == _SH_FREEZE:
-            _ca_pa.state_for(_lb_c).held_at = _lb_last
-        else:
-            _ca_pa.state_for(_lb_c).frost = _ca_fh.FrostRecord(ran_at=_lb_last)
-        _lb_got = tuple(_ca_cm._tail_freeze(_lb_c, m and _lb_last + timedelta(minutes=m[0])) == _lb_why for m in ((-120,), (0,), None, (1,)))
-        R.check(f"{_lb_why}: a sample opened two hours before or at its last instant, or at an unknown time, is frozen, one a minute after not",
-                _lb_got == (True, True, True, False), f"{_lb_got}")
-
-_lb_track = AccuracyTracker()
-for _lb_min in (9, 10, 11):
-    _lb_track.note_lead_prediction(_SA_T0 + timedelta(minutes=_lb_min + 60), 1.0, 21.0)
-_lb_track.void_pending(_SA_T0 + timedelta(minutes=10))
-R.check("a departure at minute 10 voids the predictions filed at 9 and 10, not the one at 11",
-        [row[0] for row in _lb_track.lead_pending] == [_SA_T0 + timedelta(minutes=71)], f"{_lb_track.lead_pending}")
-
-
-def _lb_asks(run):
-    """The start each ask states, by sample kind, while ``run(coord, clock)`` runs; the answers are the real ones."""
-    with _ShClock() as clock:
-        coord = _lb_coord(clock, dhw_enabled=True, dhw_temp_entity="sensor.dhw", indoor_temp_entity="sensor.in",
-                          buffer_tank_temp_entity="sensor.buffer", power_entity="sensor.power", curve_learning_enabled=True)
-        asked, real = {}, coord._learning_frozen
-
-        def ask(*keys, sample=learning_freeze.Sample.ROOM_AIR, since=None, **kw):
-            asked.setdefault(sample.value, set()).add(since)
-            return real(*keys, sample=sample, since=since, **kw)
-        coord._learning_frozen = coord._dhw_learner._frozen = ask
-        run(coord, clock)
-        return asked
-
-
-def _lb_settle(coord, clock):
-    """The accuracy pass at minute 60 on a prediction from minute 0, a space interval drawing power."""
-    coord._pending_prediction = {"when": clock.at, "power": 2.0, "split": (2.0, 0.0), "predicted_temp": 21.0}
-    coord._flow_bias.last_supply_c, coord._measured_power = 35.0, 2.0
-    clock.to(60)
-    coord._observe_frequency = lambda *_a: None  # a point reading, on the default
-    coord._dhw_probe_temperature = lambda: None
-    coord._record_accuracy()
-
-
-def _lb_tank(coord, clock):
-    """A tank read at 0 and, after an unread cycle, at 60."""
-    learner = coord._dhw_learner
-    learner.last_temp_sample, learner.last_sample_time = 50.0, clock.at
-    clock.to(60)
-    _asyncio.run(learner.async_learn_dynamics(49.0))
-
-
-def _lb_curve(coord, clock):
-    """The curve learner's reading at 60, the room last read at 30."""
-    clock.to(30)
-    coord._close_fabric_interval()
-    clock.to(60)
-    real, _ca_cm.heat_curve.commanded = _ca_cm.heat_curve.commanded, lambda _cfg: True
-    try:
-        coord._track_curve_comfort(clock.at)
-    finally:
-        _ca_cm.heat_curve.commanded = real
-
-
-for _lb_name, _lb_run, _lb_kinds, _lb_min in (
-    ("the accuracy pass", _lb_settle, {"room_air", "space_heat", "ceiling", "store"}, {0}),
-    ("the tank learner's draws", _lb_tank, {"tank_draw"}, {0}),
-    ("the curve learner", _lb_curve, {"comfort"}, {30}),
-):
-    _lb_got = _lb_asks(_lb_run)
-    _lb_want = {None if m is None else _SA_T0 + timedelta(minutes=m) for m in _lb_min}
-    R.check(f"{_lb_name} asks from its own sample's start, in every kind it asks",
-            _lb_kinds <= set(_lb_got) and all(_lb_got[k] == _lb_want for k in _lb_kinds),
-            f"{ {k: sorted(map(str, v)) for k, v in _lb_got.items()} }")
-
-# A cut lasts until the next cycle's write, and longer where the off time refuses that write.
-with _ShClock() as _lb_clock:
-    _lb_c = _lb_coord(_lb_clock)
-    _lb_c._current_action = {"power": 1.0, "heat_pump_on": True}
-    _lb_cut, _lb_ends = _ca_ec.state_for(_lb_c), []
-    _lb_cut.cut_this_cycle, _lb_cut.cut_at = True, _lb_clock.at
-    _lb_clock.to(3)
-    _lb_ends.append(_lb_cut.departed() == _lb_clock.at)
-    _asyncio.run(_ca_ec.arm(_lb_cut, _lb_c.arbiter_inputs, _ca_boost.held_for(_lb_c), lambda _unsub: None, entry=_lb_c.entry, spawn=lambda *a, **k: None))
-    _lb_ends.append(_lb_cut.departed() == _lb_clock.at)
-    _lb_clock.to(4)
-    _lb_real, _ca_ec._exempt = _ca_ec._exempt, lambda *_a: None
-    try:
-        _lb_ends.append(_ca_ec.allow_on(_lb_cut, True) is False and _lb_cut.departed() == _lb_clock.at)
-        _lb_clock.to(40)
-        _lb_ends.append(_ca_ec.allow_on(_lb_cut, True) is True and _lb_cut.departed() == _SA_T0 + timedelta(minutes=4))
-    finally:
-        _ca_ec._exempt = _lb_real
-    R.check("a cut's last instant: now while it holds, the next cycle, a refused resume, and no later", _lb_ends == [True] * 4, f"{_lb_ends}")
-
-
-def _lb_reload(**config):
-    """Lead predictions standing after a restart loads one."""
-    coord = _t2_coord(**config)
-    kept = AccuracyTracker()
-    kept.note_lead_prediction(_SA_T0 + timedelta(hours=1), 1.0, 21.0)
-
-    async def stored(*_a, **_k):
-        return {"accuracy": kept.as_dict(), "dhw_accuracy": kept.as_dict()}
-    real, _ca_cm.load_mapping = _ca_cm.load_mapping, stored
-    try:
-        _asyncio.run(coord._async_load_accuracy())
-    finally:
-        _ca_cm.load_mapping = real
-    return len(coord._accuracy.lead_pending), len(coord._dhw_accuracy.lead_pending)
-
-
-R.check("a restart forgets what held the switch, so the predictions filed before it go", _lb_reload(heat_pump_switch_entity="switch.hp") == (0, 0),
-        f"{_lb_reload(heat_pump_switch_entity='switch.hp')}")
-R.check("null control: with no power switch nothing was held and they stay", _lb_reload() == (1, 1), f"{_lb_reload()}")
 
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

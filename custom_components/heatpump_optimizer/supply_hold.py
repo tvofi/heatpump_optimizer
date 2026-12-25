@@ -59,7 +59,7 @@ so a write on a step boundary after a step-long run or pause is never held.
 its samples are frozen through ``_learning_frozen``
 (:data:`FREEZE_HELD`), as ``early_cutoff`` freezes a cut one. Frozen is every
 sample the hold overlaps, from the first held attempt until the write lands or
-dies, and none opened after it (``ArbiterState.end_hold``, ``learning_freeze.departed``).
+dies, and none opened after it (``ArbiterState.end_hold``, ``drift.departed``).
 
 The minimums are constants, not options, for the reason ``early_cutoff``
 gives for its margin; they are ``runs``', which ``early_cutoff`` and the

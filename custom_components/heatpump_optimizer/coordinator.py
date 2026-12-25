@@ -330,7 +330,7 @@ from .disinfection import DisinfectionSwitch
 from .curve_learning import CurveLearner, worst_zone_margin_k
 from .currency import adopted_currency, feed_currency, figure_currency, resolve_currency
 from .drift import not_ahead, utc_shift
-from .drift import Cusum, EvidenceLog, comparable_ts, stored_instant, utc_step_starts
+from .drift import Cusum, EvidenceLog, comparable_ts, departed, stored_instant, utc_step_starts
 from .ledger import (
     SETTLEMENT_KEYS,
     Metered,
@@ -1205,9 +1205,8 @@ def _observe_heat_energy(coord: Any, reader: Any, at: datetime) -> None:
 
 def _ceiling_frozen(coord: Any, params: Any, since: datetime | None = None) -> bool:
     """A draw-range ceiling sample's ask (D2-s3-09): refused at the running floor ``params`` puts in force."""
-    at_floor = draw_range.at_running_floor(coord._accuracy.draw, coord._measured_power, params.min_electrical_power)
-    return coord._learning_frozen(CONF_POWER_ENTITY, sample=learning_freeze.Sample.CEILING, since=since,
-                                  evidence=learning_freeze.Evidence(at_running_floor=at_floor)) is not None
+    return coord._learning_frozen(CONF_POWER_ENTITY, sample=learning_freeze.Sample.CEILING, since=since, evidence=learning_freeze.Evidence(
+        at_running_floor=draw_range.at_running_floor(coord._accuracy.draw, coord._measured_power, params.min_electrical_power))) is not None
 
 
 def _space_evidence(
@@ -3280,15 +3279,8 @@ def _tail_freeze(coord: Any, since: datetime | None = None) -> str | None:
     The departures come first because the slab observer ignores only the
     unmetered reason and must see a cut (live-fix design note A2).
     """
-    return learning_freeze.departed(frost_hold.departures(coord), since) or learner_unmetered(
+    return departed(frost_hold.departures(coord), since) or learner_unmetered(
         getattr(getattr(coord, "_ctx", coord), "_config", None))
-
-
-def _void_departed(coord: Any) -> None:
-    """Drop the lead predictions a departure falls in: each spans from its filing to its target."""
-    for last in (at for _, at in frost_hold.departures(coord) if at is not None):
-        coord._accuracy.void_pending(last)
-        coord._dhw_accuracy.void_pending(last)
 
 
 def _freeze_facts(coord: Any, since: datetime | None = None) -> learning_freeze.Facts:
@@ -7444,19 +7436,17 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if stored is None:
             return
         stored = without_swapped(stored, stored.get("learner_entities"), learner_entities(_ctx_of(self)._config))
-        self._accuracy = AccuracyTracker.from_dict(stored.get("accuracy"))
+        ctx = _ctx_of(self)
+        # What held the switch since the save is lost with the restart: no prediction filed before it stands.
+        self._accuracy = AccuracyTracker.from_dict(stored.get("accuracy"), standing=not ctx._config.heat_pump_switch_entity)
         # Additive keys: an older store has none; an older build ignores extras.
-        self._dhw_accuracy = AccuracyTracker.from_dict(stored.get("dhw_accuracy"))
+        self._dhw_accuracy = AccuracyTracker.from_dict(stored.get("dhw_accuracy"), standing=not ctx._config.heat_pump_switch_entity)
         self._defrost = DefrostDerate.from_dict(stored.get("defrost"))
         _publish_params(self, defrost_derate=self._defrost)
         self._peak_tracker = PeakTracker.from_dict(stored.get("peaks"))
         if isinstance(stored_mode := stored.get("mode"), str) and stored_mode in OPERATION_MODES:
             self._mode = stored_mode
             boost.note_mode_change(self, None, stored_mode)  # ADR-005: boost is told a restored mode
-        ctx = _ctx_of(self)
-        if ctx._config.heat_pump_switch_entity:  # what held the switch since the save is lost with the restart
-            self._accuracy.void_pending()
-            self._dhw_accuracy.void_pending()
         self._comfort_learner = ComfortLearner.from_dict(stored.get("comfort"), ctx._config.comfort_weight)
         self._apply_comfort_weight()
         self._sysid.restore_state(
@@ -8959,7 +8949,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         now = dt_util.now()
 
         opened = (pending or {}).get("when")  # every sample below spans from the prediction it settles
-        _void_departed(self)
         # The defrost window closes on EVERY cycle: left open through a freeze it would report hours as one interval's duty.
         defrost_window = self._defrost_window.close(now)
         # The wood tank's rate likewise: an anchor held through a cycle that settles nothing spans two intervals (D14-s3-04).
@@ -8991,14 +8980,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         interval_h = ctx._config.optimization_interval / 60.0
         actual_now = None if learner_room_unread(ctx._config, rooms.whole_since(self, ctx._thermal_params.two_zone_enabled)) else ctx._current_state.room_temperature
         indoor_frozen = self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, evidence=learning_freeze.ACCOUNTED_ROOM_EVIDENCE, since=opened)
-        if actual_now is not None and indoor_frozen is None:
-            self._accuracy.score_lead_predictions(now, float(actual_now), window_hours=interval_h)
+        if indoor_frozen is None:
+            self._accuracy.score_lead_predictions(now, actual_now, window_hours=interval_h, departures=frost_hold.departures(self))
 
         # v5.2.0: the same for the hot-water tank, on the measured probe: `_dhw_probe_temperature` carries the whole
         # gate (configured, read, usable), so a house with no tank probe scores nothing and its band never appears.
-        dhw_now = self._dhw_probe_temperature()
-        if dhw_now is not None:
-            self._dhw_accuracy.score_lead_predictions(now, dhw_now, window_hours=interval_h)
+        self._dhw_accuracy.score_lead_predictions(now, self._dhw_probe_temperature(), window_hours=interval_h, departures=frost_hold.departures(self))
 
         if pending is not None:
             elapsed = _utc_age_seconds(now, pending["when"]) / 3600.0
@@ -9125,10 +9112,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
            the learner's ``async_learn_dynamics`` uses, so the accuracy record and the
            tank's own learners admit exactly the same intervals.
         """
-        if not getattr(self, "_ctx", self)._config.dhw_temp_entity:
-            return None
         value = finite_float(self._dhw_temperature)
-        if value is not None and self._learning_frozen(CONF_DHW_TEMP_ENTITY, sample=learning_freeze.Sample.PLANT) is None:
+        if (value is not None and getattr(self, "_ctx", self)._config.dhw_temp_entity
+                and self._learning_frozen(CONF_DHW_TEMP_ENTITY, sample=learning_freeze.Sample.PLANT) is None):
             return value
         return None
 

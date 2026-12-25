@@ -56,7 +56,7 @@ back on inside the cycle.
 **The learners.** A cut interval did not run the power the plan commanded,
 so every learner that replays commanded power would read it wrong.
 :meth:`CutoffState.departed` is when the last cut ended, and a sample reaching
-back over it is frozen (:data:`FREEZE_CUT`, ``learning_freeze.departed``).
+back over it is frozen (:data:`FREEZE_CUT`, ``drift.departed``).
 
 **What it takes.** Plain values: the record from :func:`state_for`, the
 coordinator's ``arbiter_inputs`` builder (the published read-only view the
