@@ -8,3 +8,4 @@
 1798202689 HB alive
 1798202726 HB waits for done-null2
 1798202816 INBOX acked through 1
+1798202884 DONE arms published (PART-PASS arms, rc 0); null2 skipped per orchestrator note
