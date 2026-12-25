@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:_resolve_entity_price GUARD_OFF a58dbcf6",
-  "old": "    if entity_state is None:",
-  "reason": "Equivalent (GUARD_OFF, `if entity_state is None:` to `if False:`). For None the next three lines read getattr(None, 'state', '') == '' and getattr(None, 'attributes', None) is None, so the following guard (`raw_state in ('unknown', 'unavailable', '') and not (isinstance(attrs, dict) and attrs)`) holds and returns the same (None, 'entity_unavailable'). No other input enters this guard, and nothing between the two returns has a side effect. R12-SCEN-PIN-1 in tests/features_surface.py calls the function with None and asserts that value, and passes under the mutant.",
-  "verdict": "equivalent"
-}

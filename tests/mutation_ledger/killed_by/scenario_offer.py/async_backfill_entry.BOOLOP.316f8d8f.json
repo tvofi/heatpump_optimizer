@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:async_backfill_entry BOOLOP 316f8d8f",
-  "killed_by": "tests/features_surface.py",
-  "old": "        if cur is not None and _BACKFILL_TASKS.get(entry) is cur:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if cur is not None or _BACKFILL_TASKS.get(entry) is cur:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}
