@@ -62,3 +62,4 @@
 1798220939 CKPT selftest step dependency-graph-census rc=0 snapshot 7dc73035a8d8
 1798220970 CKPT selftest step app-verdict-poster rc=0 snapshot e022ff7db7d8
 1798221076 HB alive
+1798221078 HB waits for done-selftests
