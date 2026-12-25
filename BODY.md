@@ -33,7 +33,9 @@ Rules and constants added, each with its reason and what happens without it:
 
 ## Head
 
-`00860f72ce2766211946d958702801c39c95c04e`, measured 2026-12-25. It holds the code of v11.1.1 (`95d258172f`) and merges cleanly with main `381da76e7e`, which adds the release stamp alone.
+`1e6d9668313d879fd46db3d9a060b4330e5cf520`, measured 2026-12-25. It is `00860f72ce2766211946d958702801c39c95c04e` plus one commit that adds three checks to `tests/features_model.py` and changes no other file, so no production code moved. At this head `tests/features_model.py` and `tests/entities.py` exit 0; `tests/structure.py` and `tests/class_ratchet.py` passed on the same tree before the commit. The measurements below this paragraph that name `00860f72ce` or earlier were taken there.
+
+`00860f72ce` holds the code of v11.1.1 (`95d258172f`) and merges cleanly with main `381da76e7e`, which adds the release stamp alone.
 
 The scope is `python3 tests/closure.py select --diff 2a8916addd914e0c37f925dba6213fc30d3e0ad0`: `MODE: SCOPED`, 38 scripts. After the merge, at `7dc7e96e73`, these ran again and exit 0: `tests/structure.py`, `tests/features_plan.py`, `tests/class_ratchet.py`, `tests/features_model.py`, `tests/features.py`, `tests/features_inputs.py`, `tests/features_surface.py`, `tests/features_dhw.py`, `tests/features_cycle.py`, `tests/typing_ruler.py`, `tests/features_actuation.py`, `tests/guard_pins.py`, `tests/finite_boundary.py`, `tests/harness_headers.py`, `tests/manual_plan.py`, `tests/entities.py`, `tests/cycle_lane.py`, `tests/config_flow_steps.py`, `tests/doc_claims.py` and the mutation table. The head adds the recorded closures to it and no other file. The rest of the scope ran before the merge, at `018ea1ac1c`, and exits 0 but for `tests/stress.py`, answered below. "The base" in the measurements is D1's earlier tip, except where the merge is named.
 
@@ -109,6 +111,27 @@ Gains in a plant of my own that shares no code with the learner: hourly, 3 seeds
 
 No row is worse beyond the seed spread. Read with care: a house with no gains at all reads 0.002 to 0.003 K worse at one zone, inside the spread, and the learned loss of the one-zone rows with a daily shape is up to 0.006 further off, relative, in the same direction in most of them.
 
+**Zone groups.** A plant of its own (not the script behind the table above): three groups, unequal masses 5/3/2 kWh/K, losses, heat and gains by area, chain adjacency, 5-minute steps, hourly readings with 0.02 K noise, a thermostat driving the pump. The product's fold and learned-model replay are driven as the coordinator drives them. `s` is a mild season (mean outdoor 8 degC), `w` a cold one (-2 degC). Room error in K one day ahead at day 60, 3 seeds, base `32ae616ba0` to head; the spread is the seed range at base/head.
+
+| true house | s | spread | w | spread |
+|---|---|---|---|---|
+| flat 0.2 kW | .010 > .010 | .013/.013 | .008 > .008 | .009/.009 |
+| daily shape | .199 > .064 | .049/.022 | .226 > .062 | .025/.018 |
+| no gains | .012 > .012 | .018/.022 | .008 > .008 | .012/.015 |
+| at the ceiling | .008 > .007 | .018/.017 | .010 > .010 | .017/.019 |
+| mass 0.7 | .208 > .046 | .041/.019 | .214 > .045 | .022/.007 |
+| mass 1.4 | .105 > .082 | .017/.024 | .093 > .078 | .021/.022 |
+| loss 0.8 | .198 > .060 | .043/.027 | .225 > .060 | .025/.019 |
+| loss 1.25 | .200 > .066 | .048/.021 | .225 > .065 | .024/.017 |
+
+No sub-case is worse.
+
+The owner's one number on the same house: bill plus comfort (comfort weighted as the reviewer's bill script in the round-1 verdict weighs it), end heat priced at the mean price over COP, the product's solver replanning every 3 h over two cold days, base and head learned scale and gains; lower is better. The null is the base profile moved by 0.001 kW.
+
+- 16 sub-cases, 3 seeds each, plus 9 more seeds for mass 0.7 and loss 1.25 in both seasons (84 runs): head minus base +1.8 (standard error 1.8); null minus base -2.0 (standard error 2.0).
+- Those four with 12 seeds, head minus base against null minus base: mass 0.7 s +12.7 (sd 18.2) against +4.8 (sd 23.6); mass 0.7 w +4.2 (sd 12.9) against -5.5 (sd 19.3); loss 1.25 s +0.3 (sd 22.1) against -4.8 (sd 23.5); loss 1.25 w +5.0 (sd 19.1) against +1.4 (sd 12.4).
+- Read: the score is noisy (a 0.001 kW change moves one run by tens), and no sub-case leaves the null's spread. The largest mean rise, mass 0.7 s, is 2.4 of its own standard errors above zero and below the null's sd; this score does not settle it, while room error there falls from 0.23 to 0.05 K.
+
 ### Combination matrix
 
 None of these changes edits the solver, a set-point or a write rule. The learned gains reach the plan as the model's input on installs with gains learning on; the others act only after a set-back, at a stop, or on a refused input. The rows below are the axes each change reaches.
@@ -118,12 +141,14 @@ None of these changes edits the solver, a set-point or a write rule. The learned
 | meter span | a heat counter, with or without an electric counter, with or without a mode entity | refused after a set-back | no counter: no span, unchanged |
 | disinfection stamp | hot-water tank or combi store with the cycle on, with or without a tank probe, attempt pending or not | due one interval after the set-back | cycle off: `due_in_hours` answers nothing, unchanged |
 | pump mode age | a mode entity that went unreadable | full capability after a set-back, as after the limit | no mode entity: unchanged |
-| learned gains | internal-gains learning on, one or two zones | the rows under Figures | learning off: bit-identical |
+| learned gains, one zone | internal-gains learning on | the rows under Figures | learning off: bit-identical |
+| learned gains, two zones | internal-gains learning on | the rows under Figures | learning off: bit-identical |
+| learned gains, zone groups | internal-gains learning on | the zone-group table under Figures | learning off: bit-identical (the changed fold is not called) |
 | idle step | the pump arbiter in any mode | one debug line less per load | no arbiter record: unchanged |
 | replay at the stop | every install that learns | one warning less at a stop | unchanged |
 | wood price | a preview that sends the field | refused outside the page's range | unchanged |
 
-Every row has its check in the sections this change adds, except the one or two zones of the gains, which the table above measures.
+Every row has its check in the sections this change adds. For the three gains rows they are three checks in `tests/features_model.py`, one per layout (one zone, two zones, three zone groups): a never-sampled hour of the gains sits within 0.01 kW of the sampled hours' mean. All three fail with the fold at `32ae616ba0` (gaps -0.38, -0.03 and -0.38 kW) and pass at the head.
 
 ## Architecture score
 
@@ -135,7 +160,7 @@ Every row has its check in the sections this change adds, except the one or two 
 
 The reviewer judges whether one statement is owed here; without it the rest reads `NULL`.
 
-No budget is raised. `class_excess_loc` falls from 15602 to 15599 and is recorded.
+No budget is raised. `class_excess_loc` falls from 15597 to 15594 and is recorded.
 
 ## Unpinned sites
 
