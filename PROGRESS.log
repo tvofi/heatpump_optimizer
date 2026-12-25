@@ -2,3 +2,4 @@
 1798186271 CKPT INIT: batch D1 started, setting up checkout at 66f87cfe snapshot f65b4e1d7b51
 1798186463 CKPT setup: unshallow fetch running in background snapshot 8f333702281e
 1798186518 CKPT batch D1: setup venv (pinned, hash-checked) running detached; nine commands follow snapshot 2c783ea4acb1
+1798186689 CKPT batch D1: launch denied by permission classifier; NOT RUN result published snapshot 5e31e900f4b6
