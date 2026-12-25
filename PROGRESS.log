@@ -6,3 +6,4 @@
 1798194548 CKPT heartbeat: box second still running snapshot 1a2f2c34b973
 1798194552 DONE STOPPED: Superseded: a newer box does this work. Your published results are kept; end now.
 1798194552 INBOX acked through 1
+1798194563 DONE stopped by orchestrator STOP (superseded); box second partial, published rows kept
