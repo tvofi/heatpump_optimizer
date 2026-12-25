@@ -1,1 +1,12 @@
-{}
+{
+  "custom_components/heatpump_optimizer/boost.py:settle_tail CLAMP_DROP 78ed8fd0": {
+    "killed_by": "tests/boost_duration.py",
+    "old": "    return max(floor, SPACE_SETTLE_TAIL + _SETTLE_TAU * math.log(boosted / _BOOST_WINDOW))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return (floor)`) took tests/boost_duration.py from rc=0 failed=0 to rc=1 failed=3."
+  },
+  "custom_components/heatpump_optimizer/open_meteo.py:_parse_block GUARD_OFF ff4aa378": {
+    "killed_by": "tests/open_meteo.py",
+    "old": "        if value is None or value < 0.0 or value > max_value:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/open_meteo.py from rc=0 failed=0 to rc=1 failed=4."
+  }
+}

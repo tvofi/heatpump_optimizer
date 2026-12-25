@@ -53,3 +53,9 @@
 01:25:39 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
 01:25:39 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
 01:25:39 unchanged tests/open_meteo.py: rc=0 failed=0 0s traced
+01:26:04 unchanged tests/typing_ruler.py: rc=0 failed=0 26s traced
+01:26:32 unchanged tests/features_actuation.py: rc=0 failed=0 92s traced
+01:26:33 harmless comment under tests/open_meteo.py: LIVES 0s
+01:26:33 KILLED custom_components/heatpump_optimizer/open_meteo.py:203 GUARD_OFF by tests/open_meteo.py (0s): drops null samples rather than zeroing them; rejects negative, absurd and non-numeric values; drops NaN samples; inf was already refused by the ceiling
+01:26:34 harmless comment under tests/boost_duration.py: LIVES 1s
+01:26:34 KILLED custom_components/heatpump_optimizer/boost.py:132 CLAMP_DROP by tests/boost_duration.py (1s): remedy A's tail: 12 h at 2 h (unchanged), 14.43 h at 3 h, 16.16 h at 4 h, 20.32 h at 8 h, past it and for an unknown sum; a live four-hour boost projects its fr
