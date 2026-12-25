@@ -1,0 +1,16 @@
+VERDICT: INCOMPLETE
+head=029d31f42abf533b9e386fbc9485aee5531f3cd5
+target=ciproxy/hf1111-029d31f4-features-rest
+main=638ef80fdb1f990188cb8d0341f410251e81b5bf
+tree=8e0e8c833a18fb8052a27871741860fc63371cf7
+
+Planned commands (rc or NOT RUN):
+  features_actuation rc=rc=0 seconds=seconds=95
+  features_dhw NOT RUN
+  features_cycle NOT RUN
+  features_inputs NOT RUN
+  features_surface NOT RUN
+  finite_boundary NOT RUN
+
+FAIL lines (each with the 3 lines after it):
+Last 40 lines of each script that ended with rc other than 0:
