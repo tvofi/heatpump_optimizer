@@ -9037,7 +9037,8 @@
     "From R12-SEAM-test-barriers (7ed69ac4 does not build it): D3-s1-01 (high) is built in part 2 of this group.",
     "Owner order, 24 December: the per-group emitter learner uses the shared emitter code of R12-OWNER-EMITTER-CONDUCTANCE.",
     "Owner order, 25 December: every feature must behave correctly in any supported combination of install: a combination matrix taken from the code and the forms (zones, emitter kinds, valves, stores, heat sources, actuators, heating and cooling, each optional sensor), a test per row or the named reason it stays as today, and the null control (byte-identical without the feature's inputs). A feature must never negatively affect ANY setup in the combination matrix of heating installs (dimension D12), always, for every feature. Compare before and after per row of the D12 matrix (check_scopes.py --population, enumerate.py d12-cells --pairs, tests/generality_matrix.py), in an independent plant: hours under the minimum, overshoot, cost with the store's end heat priced, starts, hot water. No row may get worse beyond the harness's measured noise; a worse row blocks, or the feature stays off there and behaves as today. Design review and fix review block on it.",
-    "dev/audit/harnesses/cop_dither_fabric.py, learner_inputs_swap.py and r10_heat_meter.py still use the names this group removes; no gate check runs them on those names."
+    "dev/audit/harnesses/cop_dither_fabric.py, learner_inputs_swap.py and r10_heat_meter.py still use the names this group removes; no gate check runs them on those names.",
+    "reanchor_zone_losses drops the measured loss of a zone whose configured loss is set to 0. First failing test: losses (0.1; 0.1, 0.1) then (0.2; 0.0, 0.1) kW/K, all learned at 1; the house must stay at 0.30, it reads 0.20. Control: with 0.05 in place of 0.0 it stays 0.30. Repair: such a zone holds no kW and has no confidence before the level is solved."
    ],
    "wave": 12,
    "resume": {
