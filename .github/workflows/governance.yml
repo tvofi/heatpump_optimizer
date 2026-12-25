@@ -2011,6 +2011,19 @@ jobs:
         with:
           node-version: "22"
 
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      # Both run before the restore step, so each reads this tree's own imports
+      # (check_scopes.py loads roster_lib.py, which the restore replaces). The
+      # ledger cap only warns here: two green pull requests can spend it together.
+      - name: Check the live finder scopes
+        run: python3 -I tools/audit/check_scopes.py --repo . --ref HEAD --warn-cap
+
+      - name: Refuse an unguarded in-place writer or an unselected driver
+        run: python3 -I dev/audit/harnesses/mutant_guard.py --check
+
       # Pinned as `policy-docs` is (decision 0013). The wave scripts this
       # drives are the graded artifacts and stay the pull request's -- which
       # is why `web-fix-wave.js`, `audit-find.js` and `audit-verify.js` keep
@@ -2099,10 +2112,6 @@ jobs:
       # the restored `agreement_py.py` refuses to answer while that list
       # misses a file it loads (its restore precondition, #2423), so the list
       # is derived and checked here rather than carried by hand.
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.13"
-
       # Skipped, with the reason printed, while the base does not carry the
       # lane: its readers are restored from the base above, so a pull request
       # that lands the lane would be graded by readers written before it, which

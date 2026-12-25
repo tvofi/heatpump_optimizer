@@ -15,7 +15,8 @@ when the checker refuses each perturbed file by the path it names. It also runs 
 invocation as a subprocess, on the live scopes (rc 0) and with every universe's blueprints glob dropped (rc 1).
 Ledger dimensions (D5, D6): a dimension's `ledger` {step, max_units} caps each seat's text units
 (tools/audit/text_ledger.py, the dimension's own rule) over the files its blocks hold for that step,
-so a seat's cell is finishable; a seat over the cap is refused by name. Its `classify` globs and
+so a seat's cell is finishable; a seat over the cap is refused by name, and under --warn-cap that line is a
+`::warning::` which leaves the exit code alone (CI's switch: the cap is a sum two merges can each fit). Its `classify` globs and
 `static` map {glob: reason} draw the line between documentation the dimension measures and static
 records it leaves: every tracked path a `classify` glob matches is in the universe or one `static`
 glob, never both, and every `static` entry matches some such path and carries a reason.
@@ -158,7 +159,7 @@ def axis_errors(dim, d):
     return errs
 
 
-def check(scopes, tree, loc, units=lambda dim, f: 0):
+def check(scopes, tree, loc, units=lambda dim, f: 0, warn_cap=False):
     ok = True
     for dim, d in scopes.items():
         if dim.startswith("_"):
@@ -193,13 +194,14 @@ def check(scopes, tree, loc, units=lambda dim, f: 0):
         if "ledger" in d:
             per_seat = ledger_units(dim, d, files_of, units)
             over = [s for s, n in per_seat.items() if n > d["ledger"]["max_units"]]
-        status = "ok" if not (dup or missing or extra or over or cls_errs) else "FAIL"
+        status = "ok" if not (dup or missing or extra or (over and not warn_cap) or cls_errs) else "FAIL"
         ok &= status == "ok"
         sizes = ", ".join(f"{s}:{len(fs)}f/{sum(loc.get(f,0) for f in fs)}loc" + (f"/{per_seat[s]}u" if s in per_seat else "")
                           for s, fs in seat_files.items())
         print(f"{status} {dim} mode={d['mode']} seats={len(d['seats'])} universe={len(uni)} [{sizes}]")
         for s in over:
-            print(f"   over ledger.max_units {d['ledger']['max_units']}: {s} holds {per_seat[s]} units")
+            line = f"over ledger.max_units {d['ledger']['max_units']}: {s} holds {per_seat[s]} units"
+            print(f"::warning::{line} ({dim})" if warn_cap else f"   {line}")
         for e in cls_errs[:10]:
             print(f"   {e}")
         for k in sorted(missing, key=str)[:10]:
@@ -262,12 +264,12 @@ def read_harnesses(repo, ref, tree):
     return harnesses, briefs
 
 
-def verdict(scopes, tree, loc, harnesses, briefs, quiet=False, units=lambda dim, f: 0):
+def verdict(scopes, tree, loc, harnesses, briefs, quiet=False, units=lambda dim, f: 0, warn_cap=False):
     """The default run's answer: every dimension disjoint and complete, the
     tree covered, and every brief-named harness cited by its brief."""
     out = io.StringIO()
     with contextlib.redirect_stdout(out if quiet else sys.stdout):
-        ok = check(scopes, tree, loc, units)
+        ok = check(scopes, tree, loc, units, warn_cap)
         cov_ok, _ = coverage(scopes, tree)
         bad = uncited_harnesses(harnesses, briefs)
         print(f"{'ok' if not bad else 'FAIL'} harness citations: {len(bad)} harness(es) implementing a brief's rule the brief does not cite")
@@ -1032,8 +1034,13 @@ def population_self_test():
     }
 
 
+# The suffixes text_ledger.units_of reads prose or code from.
+TEXT_SUFFIXES = (*text_ledger.D5_SUFFIXES, ".json", ".html", ".htm", ".yaml", ".yml", ".md", ".mdc", ".txt", "")
+
+
 def blob_units(repo, ref):
-    """units(dim, path): text_ledger's unit count of the file at ref, read once per file at ref."""
+    """units(dim, path): text_ledger's unit count of the file at ref, read once per file at ref.
+    A text file that is not UTF-8 is refused by name: read as empty it would count one unit."""
     texts, cache = {}, {}
     def text(f):
         if f not in texts:
@@ -1041,6 +1048,8 @@ def blob_units(repo, ref):
             try:
                 texts[f] = r.stdout.decode("utf-8")
             except UnicodeDecodeError:
+                if Path(f).suffix.lower() in TEXT_SUFFIXES:
+                    sys.exit(f"FAIL undecodable text file, its units cannot be counted: {f}")
                 texts[f] = ""
         return texts[f]
     def units(dim, f):
@@ -1063,6 +1072,7 @@ def main():
     from layout import locate as _locate_scopes
     ap.add_argument("--scopes", default=str(_repo / _locate_scopes("dev/audit/config/scopes.json", root=_repo)))
     ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--warn-cap", action="store_true", help="print a seat over ledger.max_units as a ::warning:: that leaves the exit code alone")
     ap.add_argument("--seat", help="print the cells this seat (D<k>-s<n>) owns and exit")
     ap.add_argument("--round", type=int, help="also refuse this round's start without its start evaluation")
     ap.add_argument("--tokens", help="with --round: the token ledger (default $HPO_STATE_DIR/scorecard/tokens.tsv) whose "
@@ -1316,6 +1326,39 @@ def main():
         cov["and exits 1 with the blueprints globs dropped from every universe that names one"] = (run_bp.returncode == 1 and cited in run_bp.stdout
             and "in no universe and not excluded: blueprints/" in run_bp.stdout)
         print(f"   default invocation: live rc={run_live.returncode}, blueprints dropped rc={run_bp.returncode}")
+        # --warn-cap, run whole: a seat over its cap warns and exits 0, the same scopes
+        # without the switch exit 1, and an uncovered path beside it still exits 1.
+        # D5 drops its ledger here: D6's one-unit cap is the plant, and D5's units are the slow read.
+        small, small_bp = copy.deepcopy(scopes), copy.deepcopy(no_bp)
+        for sc in (small, small_bp):
+            sc["D5"].pop("ledger")
+            sc["D6"]["ledger"]["max_units"] = 1
+        over_line = "over ledger.max_units 1: s1 holds"
+        run_cap, run_warn, run_unc = default_run(small), default_run(small, "--warn-cap"), default_run(small_bp, "--warn-cap")
+        cov["without --warn-cap a seat over its cap exits 1"] = (run_cap.returncode == 1 and over_line in run_cap.stdout
+            and "::warning::" not in run_cap.stdout)
+        cov["--warn-cap warns for a seat over its cap and exits 0"] = (run_warn.returncode == 0
+            and "\n::warning::" + over_line in run_warn.stdout)
+        cov["--warn-cap still exits 1 on an uncovered path"] = (run_unc.returncode == 1
+            and "in no universe and not excluded: blueprints/" in run_unc.stdout)
+        print(f"   cap switch arms: without rc={run_cap.returncode}, with rc={run_warn.returncode}, uncovered with rc={run_unc.returncode}")
+        # An undecodable file: refused by name under a text suffix, one `file` unit otherwise (null control).
+        from throwaway_git import throwaway_git_init
+        with tempfile.TemporaryDirectory() as d:
+            env = throwaway_git_init(d, "-q")
+            for f in ("bad.md", "bad.png"):
+                (Path(d) / f).write_bytes(b"\xff\n")
+            for cmd in (["add", "-A"], ["commit", "-q", "-m", "bytes"]):
+                subprocess.run(["git", "-C", d, *cmd], env=env, capture_output=True, check=True)
+            read, said = blob_units(d, "HEAD"), ""
+            try:
+                read("D6", "bad.md")
+            except SystemExit as e:
+                said = str(e)
+            cov["an undecodable text file is refused by name"] = "bad.md" in said
+            cov["null control: an undecodable image is one unit"] = read("D6", "bad.png") == 1
+        print(f"   undecodable arms: text refused {cov['an undecodable text file is refused by name']}, "
+              f"image read {cov['null control: an undecodable image is one unit']}")
         # The start evaluation: the rules as a function, then the default
         # invocation whole. Round 1 has no evaluation and never will, so
         # --round 1 exits 1 naming the file while the run without --round
@@ -1368,7 +1411,7 @@ def main():
         print("SELF-TEST", "passed (every perturbed scope refused)" if good else
               f"FAILED (accepted: owned twice {res[0]}, unowned {res[1]}; coverage arms {cov})")
         sys.exit(0 if good else 1)
-    ok = verdict(scopes, tree, loc, *read_harnesses(a.repo, a.ref, tree), units=units)
+    ok = verdict(scopes, tree, loc, *read_harnesses(a.repo, a.ref, tree), units=units, warn_cap=a.warn_cap)
     if a.round is not None:
         beside = []
         gaps = evaluation_gaps(a.round, tree, show, merged, anc, changed, beside)
