@@ -55,3 +55,8 @@
 02:36:06 unchanged tests/features_model.py: rc=1 failed=1 252s -- D2-s2-04 null: with no outlet entered the tank passes 55 C, bit for bit the walk of one it never reaches
 02:36:09 harmless comment under tests/features_cycle.py: LIVES 2s
 02:36:09 crash only custom_components/heatpump_optimizer/zone_solver.py:182 GUARD_OFF under tests/features_cycle.py: NameError: name 'value' is not defined. Did you mean: 'False'?
+02:36:36 harmless comment under tests/manual_plan.py: LIVES 24s
+02:36:36 crash only custom_components/heatpump_optimizer/dhw_charges.py:359 GUARD_OFF under tests/manual_plan.py: KeyError: b'\x80\x05\x95\x14*\x00\x00\x00\x00\x00\x00(]\x94(\x8c heatpump_optimizer.thermal_model\x94\x8c\x0cThermalState\x94\x93\x94)\x81\x94}\x94(\x8c\x10room_temperature\x94G@5\x00\x00\x00\x00\x00\
+02:36:53 harmless comment under tests/guard_pins.py: LIVES 20s
+02:36:53 KILLED custom_components/heatpump_optimizer/lockstep.py:107 GUARD_OFF by tests/guard_pins.py (20s): R11-D3-PINS-solver runs side by side share a batch and nothing else
+02:36:58 KILLED custom_components/heatpump_optimizer/dhw_charges.py:359 GUARD_OFF by tests/guard_pins.py (22s): R11-D3-PINS-solver deb28126 0.1 kW steps not logged active; R11-D3-PINS-solver 4e5a67b9 0.1 kW steps not planned heating hours; R11-D3-PINS-solver ed5e3ec5 0.1 
