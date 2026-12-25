@@ -7,3 +7,4 @@
 1798189465 CKPT waiting on batch run status snapshot 3c548d1a99a2
 1798189537 CKPT waiting on batch status report snapshot 6058d6f7ef11
 1798189765 CKPT push to result ref hangs; diagnosing snapshot 4d73dd8d4ea7
+1798189958 CKPT five scripts running locally; result ref push stalls after receive-pack advertisement snapshot 7b31d9129701
