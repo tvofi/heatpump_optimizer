@@ -1,5 +1,6 @@
 set -e; cd "$1"; Q=$2; git checkout -q .; rm -f custom_components/heatpump_optimizer/thermal_learning.py
 python3 $Q/move.py . $Q/head.txt ${TMPDIR:-/tmp}/riders.txt; python3 $Q/finish.py . ${TMPDIR:-/tmp}/riders.txt; python3 $Q/hdr.py .
+python3 $Q/writes.py .
 python3 $Q/prune.py .
 python3 - <<'X'
 import ast,builtins,re

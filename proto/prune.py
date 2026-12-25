@@ -29,4 +29,5 @@ for n in tree.body:
             at=n.end_lineno+1
 new+=L[at-1:]; c="\n".join(new).replace("import contextlib\n","",1) if "contextlib." not in "\n".join(new) else "\n".join(new)
 c=re.sub(r"\n{4,}","\n\n\n",c)
+assert c.count("from .flow_meter import observe_water\n")==1; c=c.replace("from .flow_meter import observe_water\n","")  # now a method name there, which the word count reads as use
 open(P+"coordinator.py","w").write(c); open(P+"thermal_learning.py","w").write(t)
