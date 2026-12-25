@@ -79,6 +79,11 @@
     "old": "        if spread < JOINT_GAINS_MIN_DT_VAR:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if spread <= JOINT_GAINS_MIN_DT_VAR:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
   },
+  "custom_components/heatpump_optimizer/fabric_learning.py:fold_joint_heat_loss_and_gains CLAMP_DROP 563b0292": {
+    "killed_by": "tests/features_model.py",
+    "old": "    level = float(np.clip(np.average(g_hat, weights=weight), 0.0, g_hi))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`level = float((np.average(g_hat, weights=weight)))`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/fabric_learning.py:longest_sample_hours CLAMP_DROP 1e6877e3": {
     "killed_by": "tests/features_model.py",
     "old": "    return max(floor, 1.25 * interval_min / 60.0)",

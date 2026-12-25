@@ -98,3 +98,4 @@
 01:46:45 KILLED custom_components/heatpump_optimizer/flow_lift.py:193 GUARD_OFF by tests/features_model.py (36s): learner: the median of supply - tank, the ceiling band and a supply below its return dropped, prior below 5
 01:46:49 KILLED custom_components/heatpump_optimizer/fabric_learning.py:348 CMP_BOUND by tests/features_model.py (154s): ... 191 samples are too few and 192 are enough, 1.99 K^2 within the hours too little and 2.0 enough
 01:47:08 time limit custom_components/heatpump_optimizer/off_restore.py:291 GUARD_OFF under tests/config_flow_steps.py
+01:49:05 KILLED custom_components/heatpump_optimizer/fabric_learning.py:402 CLAMP_DROP by tests/features_model.py (186s): ... gains fitted below zero pull the hours toward zero and no lower, the unseen ones with the level
