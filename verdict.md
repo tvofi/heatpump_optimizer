@@ -1,42 +1,69 @@
-Design review: revise 71913e96b0744aca0ac45d9d1cd5e310c4f80b92
+Design review: revise eb8931858bf1509b6c889594a3b5fe62d284e74c
 
-Read: `design.md`, the three parts, `spike.py` and `spike.txt`, against the code at the base they name, 4a44a6f34277cbe03b5208247b718418bf136c6e, and ADR-R12-032 to 036 at `plan/r12`. The shape stands: planned ceilings instead of copied setpoints, one writer per thermostat, shadow evidence before the first write, the first plan solved alone. Eight points must change before round 13 builds on it.
+Round 2. Read: the delta from 71913e96b0744aca0ac45d9d1cd5e310c4f80b92, the whole umbrella note and its three parts, the spike and its five tables, against the code at 4a44a6f34277cbe03b5208247b718418bf136c6e. All eight points of round 1 are resolved. Two points remain; both are product faults, both concern what the plan is compared with or carried out by, and neither changes the shape: the ceiling as the unknown, one law for the opening, one writer.
+
+## The eight points of round 1
+
+| point | state | where seen |
+|---|---|---|
+| 1 ceiling against C9 | resolved | part 1 Shape 1 and 5: one opening law, and the spike runs the rule that will be built |
+| 2 yardsticks | resolved | part 1 Shape 8; `zone_caps`, `thermostat_demand_kw`, `held_zones` unchanged, with a mutation |
+| 3 throttling valve | resolved | part 1 Shape 4 agrees with `nzone_valve_delivery` (inlet = min(supply, curve)); the curve and the target sent are named; valved houses are in the spike |
+| 4 rises and minimum flow | resolved | C4, C9; part 2 Shape 4 and 5, four mutations |
+| 5 one lower bound | resolved | C3; the same pair in part 2 |
+| 6 rules, score, failing row, slab | resolved | the table of rules, `archscore-base.json`, the matrix's last paragraph, one block rule. The after-score cannot exist before code; the note asks it of each part |
+| 7 missing rows | resolved | each axis of `check_scopes.py --population` has a row. One row is served wrongly: point 2 below |
+| 8 screens | resolved | four mock pictures and a table from matrix row to picture |
 
 ## Revise
 
-1. `architecture-unsound` - part-1-solver.md, Shape 4, against design.md C9. A block's ceiling is the room's highest planned temperature, and C9 calls a room open only when its ceiling is at least 0.5 K over its planned temperature. So every room with such a ceiling counts as closed at its own peak, and by Shape 1 its emitter is half shut just when the plan heats it. Measured on the designer's spike plant (plans from two of the spike's three starts; ceiling set by Shape 4 without the C3 clip; pump heat solved again): in all five houses some step has no open room at all, and 0.58 to 2.27 of 4 rooms are open on average. Equal rooms go from J 62.04 to 65.79. With 0.5 K added to the ceiling all rooms count as open and equal rooms are back at 62.05, but the leaky house goes from 262.65 to 308.53 and the small-emitter house from 108.72 to 169.50: a fixed addition gives the gain away. The spike chose its ceilings as solver variables, so its gains are not evidence for this rule. Fix: derive the ceiling from the opening the planned heat needs, use that same opening in C9, and run the spike again with the rule that will be built.
+1. `architecture-unsound` - design.md, "What the spike shows", C11 and part-1-solver.md Shape 1 and 7: today's house is taken to be one whose thermostats never limit, and the judge compares two different houses.
+   - Shape 7 judges a first plan solved without the thermostat law against a candidate solved with it. By Shape 1 a room we do not control has its own thermostat's opening in the candidate, and is fully open in the first plan. So the candidate is credited with, or charged for, what a thermostat we never touch does today anyway. Measured with one uncontrolled room whose thermostat stands at the wanted temperature: "sun in one room" without a tank is judged 68.7 against 63.2, a gain of 5.5. In one physics, planning again with no ceiling at all gives the same 63.2. E7 would count such a day as evidence. The other way round, with two slabs the judge refuses, and today's plan really costs 66.7 where replanning alone gives 54.8.
+   - An off or silent thermostat is 0 in C9, so by Shape 1 its room gets no heat in the candidate and full heat in the first plan. C7 calls the same room "planned as uncontrolled", and C8 says an uncontrolled room is always open and its need still sets the pump's heat. These cannot all hold.
+   - The controlled rooms have found setpoints as well, and C11 returns to them. The spike has no such arm: its "today" is all open. With today's thermostats at the wanted temperature, or 1 K over it, and both arms planned again every 6 hours for two days (the note's own loop), the rule is worse than today by more than 1 in J in 8 of 84 cells. The largest: small emitter without a tank, right model, 254.3 to 319.3; small emitter behind the valve, leakier and lighter plant, +118.6; one room wanted at 17 behind the valve, same plant, +27.2; leaky room without a tank, tighter plant, +24.3. "Never worse than today in any of the 42 cells" holds only for a house with all thermostats open.
+   Fix: one physics for both plans of a house with a controlled room. The first plan is solved with every thermostat at the setpoint it reports or was found at, and the candidate differs only in the ceilings we choose. The found setpoints are then also a start for the descent, which covers the small-emitter case. Say separately what the plan assumes for a silent thermostat (its last reported setpoint) and what C9 counts (0). Give the null arm of `tests/room_plant.py` found setpoints: open, at the wanted temperature, and between, and run the spike's loop again with them. A house without a controlled room stays bit-identical.
    Carry: R13-PER-ROOM-SOLVER-ALLOC
-2. `architecture-unsound` - part-1-solver.md, Sibling sites: `zone_caps`, `thermostat_demand_kw` and `held_zones` are to read the opening. These three are the yardstick, not the plan. `optimizer.py` `_settlement_caps` (line 5993) prices the end heat of a plan with `zone_caps`; `_thermostat_held_state` (1129) and `_emitter_need` (1286) build the thermostat reference for the saving from the other two. If they follow the ceilings, the plan with ceilings and the plan without are priced by different end values in Shape 7, and the published saving moves with the reference. `zone_caps` also reads no `emitter_share`, so an opening has no place in it. Fix: leave all three unchanged, and add a check that both plans are priced with identical caps and one reference.
+2. `architecture-unsound` - part-1-solver.md Shape 3, and design.md matrix rows `no_valve`, "pump surfaces" and "heat-curve kind": without a tank the pump's heat is taken as given and the water as following. The product does not command heat on these surfaces. `optimizer.py` `_power_to_displace_schedule` (6478) turns the planned share of power into a curve offset, and `thermal_model.py` `flow_setpoint_for_level` (1839) into a flow setpoint. Both set a water temperature, and neither reads an emitter. When a room closes, the water stays as it was, the closed room's heat is not made, and the other rooms get nothing extra. The plan counted on them getting it. The note says this for the valve (Shape 4) and leaves it out here. The only correction in the tree is `pump_arbiter.py` `_feedback`, which needs a power meter and a flow setpoint; the curve offset has none, and the curve learner only lowers.
+   Measured on the designer's spike with one line changed: the water temperature is the one that gives the planned heat with every emitter open. Null: with all open both pumps give the same J in all seven houses. Rule minus today, no tank:
+
+   | house | as the note assumes, one day | water commanded, one day | water commanded, loop of two days |
+   |---|---|---|---|
+   | equal rooms | 0.0 | 0.0 | 0.0 |
+   | sun in one room | -10.8 | -2.6 | -16.6 |
+   | one room wanted at 17 | -43.7 | +3.3 | -79.1 |
+   | one small emitter | -99.6 | +16.0 | +195.5 |
+   | one leaky room | -130.4 | +59.9 | +457.4 |
+   | two slabs, sun | -1.6 | +2.5 | +4.2 |
+   | sun, evening fire | -15.6 | -13.3 | -31.1 |
+
+   In the leaky house the time under the wanted temperature goes from 50 to 88 Kh. The judge cannot see it, because it judges in the plan's own physics, and E7 then counts the days as gains. This is a D12 row made worse, which the owner's order blocks.
+   Fix: say for each way the pump is commanded whether it fixes heat or water. Then either the command is made from the water temperature the open circuits need for the planned heat (Shape 3 has that figure already), up to the pump's limits; or the plan takes the water as given there, with the same law as behind a valve. One rule for all surfaces, not a branch per surface. Add a pump that holds a water temperature to the spike and to `tests/room_plant.py`, with and without the power-meter correction, and name the function that changes; part 1 now says it writes nothing and part 2 writes only thermostats, so neither owns it.
    Carry: R13-PER-ROOM-SOLVER-ALLOC
-3. `architecture-unsound` - part-1-solver.md, Shape 2 and 3, behind a throttling valve. The allocation demands that room heat sums to the delivered heat and lets the water temperature rise. Behind a valve the inlet is held at the curve (`valve_store.py` `nzone_valve_delivery`: `np.minimum(supply, flow_set)`), so closing one room lowers the delivery and gives the other rooms nothing. The equality can then have no solution, and the note does not say what happens. It also does not say whether `nzone_flow_set`, which weighs the groups by `emitter_share`, sees the opening, nor what target a smart_write valve is sent. These are the R rows `single_tank_valve`, `two_tank_4way` and every throttling valve mode. The spike has no valve and no tank, so none of them has evidence. Fix: state the valved problem on its own (heat bounded by the curve, the rest stays in the tank), name the function that sets the curve with ceilings, and add a valved house to the spike.
-   Carry: R13-PER-ROOM-SOLVER-ALLOC
-4. `architecture-unsound` - design.md C4 against C7 and C9. Only a rise for a room under its minimum, and a restore, pass the 60-minute hold and the 8 writes a day. A rise that keeps the minimum flow does not. When a thermostat stops answering, is switched off, ignores us or gets a person's change, the flow it carried is lost, and the rise that replaces it can wait up to an hour or a day. The fallback of C11's second paragraph is under the same limits. The coordinator's cycle is 30 minutes by default (`const.py` `DEFAULT_OPTIMIZATION_INTERVAL`), which adds to it. C9 is also judged on planned temperatures only, so a room warmer than planned closes unnoticed. Fix: a rise that C9 needs passes hold and count; judge C9 on the measured temperature at each cycle; test both with a mutation.
-   Carry: R13-PER-ROOM-ACTUATION-CLIMATE
-5. `architecture-unsound` - design.md C3 against part-2-actuation.md, Invariants. C3 allows a night command 0.5 K under the minimum, as `optimizer.py` `get_temp_bounds` (3117) does; part 2 says no command is under the room's minimum. C3 also requires each command to be safe alone if Home Assistant stops. A night, away or holiday command left standing holds the room under its day minimum for as long as the stop lasts. Fix: one lower bound for commands, the lowest value safe at every later hour, stated once in C3 and used by part 2.
-   Carry: R13-PER-ROOM-ACTUATION-CLIMATE
-6. `architecture-unsound` - the owner's order of 25 December on simple, general solutions.
-   a. The order asks for a list of every rule and constant with its reason and what happens without it. There is none, and there are at least 20: 0.5 K open, 60 min, 8 a day, 15 min, 4 resends, 2 h, 4 changes in 24 h, 7 days, 60 min silent, 24 h retry, step 1 K, 3 K, 3 days, 7 of 10 days, 3 days lost, 6 h blocks, 15 % shifts, 1 %, 0.5 K2h. Several are marked as assumptions only. Fix: add the list, derive each from physics, a user setting or a measured budget, and drop those without such a source.
-   b. The architecture score is not given, and the notes do not say when it will be. Fix: record the score at the base and require it after each part.
-   c. design.md, last sentence of the matrix section: a row that fails gets its cells set to T by a change to C10. That is a gate that exists because a test row failed. Fix: a failing row sends the design back; an exclusion enters C10 only as a physical condition the product can read.
-   d. Shape 4 treats slab rooms by a rule of their own, though the slab is in the model. Fix: derive the block length from the room's own time constant, or show what is lost without the rule.
-   Carry: R13-PER-ROOM-SOLVER-ALLOC
-7. `class-open` - design.md, combination matrix. Compared with `check_scopes.py --population` and the plant code, these supported setups have no row: a second heat source in series behind the valve (`valve_store.py` `source_lifts`); a room's own heat source (`room_heat_kw` in `zone_physics.py` `_free_heat`); free hydronic heat on a plant without a valve, which `_unvalved_flows` shares over the emitters and which C9's fire rule, written for a wood tank, does not reach; heat-curve kind `persistent` against `offset`; and the building and climate axes (structure, foundation, era, climate). Fix: a row each with its test, or the reason it stays as today, and state the fire rule for any heat the pump does not make.
-   Carry: R13-PER-ROOM-SOLVER-ALLOC
-8. `harness` - part-3-flow-card.md, Evidence: screens are promised at the head. `design-review.md` step 4 asks for rendered previews, light and dark, desktop and mobile, for every supported setup combination before `approve`. There are none for the setup rows, the plan chart's stepped line or the form page. Fix: add mock renders of the four states and the refused rows to the design ref, or take part 3 out of this approval and review it alone once `ZoneView` and the group editor have merged, which its own note expects.
-   Carry: R13-PER-ROOM-FLOW-CARD
 
 ## Decisions, no revise points
 
-- decision: owner. The four items under "Decisions pending owner confirmation" in design.md. Item 1 departs from ADR-R12-036, which names per-room `climate` and valve setpoints. No fixer is dispatched before the rulings are quoted.
+- decision: owner. The four items under "Decisions pending owner confirmation" in design.md are still open. Item 1 departs from ADR-R12-036. Item 4 rests on E7, whose count is only sound once both points above are met. No fixer is dispatched before the rulings are quoted.
   Carry: R13-PER-ROOM-ACTUATION-CLIMATE
 
 ## Notes for the fixer
 
-- The present null check (`tests/features_actuation.py` line 7013) stores slots in "climate" mode, not "monitor" as design.md and part 2 say. Its three groups hold no rooms, so C1 leaves them uncontrolled. Keep that house as it is and add the "monitor" house beside it, or a guard is lost.
+- Part 1 Shape 5 asks for a hand-written backward pass. `StepOperators` has no derivative today, and the outer solver already runs a batched finite-difference gradient (`fd_gradient.py`). A backward pass is a second copy of the rollout, with the stores, the refused heat and the common lift in it. Measure the batched one with 32 rooms first and write the backward pass only if the D9 budget fails.
+  Carry: R13-PER-ROOM-SOLVER-ALLOC
+- C3's bounds can be empty: a room may have its minimum and maximum equal, and half a band is added to the minimum. Say what the ceiling is then.
+  Carry: R13-PER-ROOM-SOLVER-ALLOC
+- Shape 3's `curve_flow_temp` returns None without a configured curve. Say which supply the COP ratio starts from then.
+  Carry: R13-PER-ROOM-SOLVER-ALLOC
+- C6 reads any value that is neither ours nor the one before as a person's. A thermostat in Fahrenheit or one that rounds in its own way reports a value near ours: compare after the device's own unit and step, and add that row.
   Carry: R13-PER-ROOM-ACTUATION-CLIMATE
-- Checked and correct: `min_flow_share` has no reader outside `zone_groups.py`; `largest_shortfall` reads the thermostat's setpoint; a release consumer is skipped on a stale plan and on cooling; `compute_cop` drops a `flow_temp` without `cop_flow_carnot`; E3's three days match `MIN_PAIRS`.
-  Carry: dismissed: confirmation only
+- Part 2 Evidence, case (d), a room warmer than planned: the listener hears the thermostat, not a separate room sensor. With such a sensor the rise comes at the next cycle. Listen to it too, or let the test say so.
+  Carry: R13-PER-ROOM-ACTUATION-CLIMATE
+- `min_flow_share` is documented as 0 to 1, but the reader checks only that it is a number. The bound belongs in the validator once C9 reads it.
+  Carry: R13-PER-ROOM-ACTUATION-CLIMATE
+- E3's `MIN_PAIRS` is three days only at half-hour steps.
+  Carry: dismissed: existing constant, unchanged by this design
+- `design/r12-nzone-physics-r2` and its reconcile note place the use of `ZoneActuationSlot` in `pump_arbiter.py`; this design places it in `room_actuation.py`. The code has neither yet, so there is no second owner, but the older sentence is out of date.
+  Carry: dismissed: superseded by C2 of this design
 
 ## Not checked
 
-No product test was run: there is no code. The figures in item 1 come from the designer's plant and not from an independent one, and its source plans for the small-emitter and leaky houses are weaker than the spike's own (103.63 against 77.31, 272.29 against 230.18), so they show the rule's fault and not its size. No D12 row was compared before and after; the design has no evidence of that kind yet.
+No product test was run: there is no code. The figures are from the designer's plant with the changes named above, not from an independent one, and that plant knows no learned curve bias, no power-meter correction and no cycle shorter than 6 hours. They show the sign of the two faults and not their size in a house. Minimum flow was off in both probes. The mock pictures were described to this reviewer by a helper, which saw no clipped text, overlap or missing row; they were not opened here.
