@@ -1,0 +1,136 @@
+{"row": "T c0", "v": 0, "plan": "14c9e5549b", "cpu": 11.75, "evals": 3955, "bill": 29.589, "over": 0.0, "under": 0.015, "missed": 0.002, "miss": 0.0, "price": 39.101}
+{"row": "T c0", "v": 1, "plan": "14c9e5549b", "cpu": 10.84, "evals": 3488, "bill": 29.589, "over": 0.0, "under": 0.015, "missed": 0.002, "miss": 0.0, "price": 39.101}
+{"row": "T c1", "v": 0, "plan": "14c9e5549b", "cpu": 11.23, "evals": 3906, "bill": 29.589, "over": 0.0, "under": 0.015, "missed": 0.002, "miss": 0.0, "price": 39.101}
+{"row": "T c1", "v": 1, "plan": "14c9e5549b", "cpu": 10.28, "evals": 3394, "bill": 29.589, "over": 0.0, "under": 0.015, "missed": 0.002, "miss": 0.0, "price": 39.101}
+{"row": "T c2", "v": 0, "plan": "14c9e5549b", "cpu": 10.22, "evals": 3613, "bill": 29.589, "over": 0.0, "under": 0.015, "missed": 0.002, "miss": 0.0, "price": 39.101}
+{"row": "T c2", "v": 1, "plan": "14c9e5549b", "cpu": 9.43, "evals": 3189, "bill": 29.589, "over": 0.0, "under": 0.015, "missed": 0.002, "miss": 0.0, "price": 39.101}
+{"row": "T c3", "v": 0, "plan": "14c9e5549b", "cpu": 10.24, "evals": 3549, "bill": 29.589, "over": 0.0, "under": 0.015, "missed": 0.002, "miss": 0.0, "price": 39.101}
+{"row": "T c3", "v": 1, "plan": "14c9e5549b", "cpu": 10.59, "evals": 3369, "bill": 29.589, "over": 0.0, "under": 0.015, "missed": 0.002, "miss": 0.0, "price": 39.101}
+{"row": "T c4", "v": 0, "plan": "14c9e5549b", "cpu": 12.54, "evals": 4200, "bill": 29.589, "over": 0.0, "under": 0.015, "missed": 0.002, "miss": 0.0, "price": 39.101}
+{"row": "T c4", "v": 1, "plan": "14c9e5549b", "cpu": 13.34, "evals": 3763, "bill": 29.589, "over": 0.0, "under": 0.015, "missed": 0.002, "miss": 0.0, "price": 39.101}
+{"row": "T c5", "v": 0, "plan": "14c9e5549b", "cpu": 9.01, "evals": 3034, "bill": 113.818, "over": 0.0, "under": 0.015, "missed": 0.002, "miss": 0.0, "price": 121.322}
+{"row": "T c5", "v": 1, "plan": "14c9e5549b", "cpu": 10.81, "evals": 3315, "bill": 113.818, "over": 0.0, "under": 0.015, "missed": 0.002, "miss": 0.0, "price": 121.322}
+{"row": "T c6", "v": 0, "plan": "35a9d80bf5", "cpu": 10.28, "evals": 3257, "bill": 108.429, "over": 0.227, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 118.973}
+{"row": "T c6", "v": 1, "plan": "bb4aea4ad3", "cpu": 10.12, "evals": 2734, "bill": 106.177, "over": 0.392, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 120.592}
+{"row": "T c7", "v": 0, "plan": "31c2b922f0", "cpu": 5.0, "evals": 1354, "bill": 86.716, "over": 0.927, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 120.022}
+{"row": "T c7", "v": 1, "plan": "166b36c143", "cpu": 4.77, "evals": 1369, "bill": 86.15, "over": 0.928, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 119.5}
+{"row": "T c8", "v": 0, "plan": "4a63c8267f", "cpu": 2.39, "evals": 542, "bill": 84.989, "over": 0.195, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 96.784}
+{"row": "T c8", "v": 1, "plan": "fc7c9cb790", "cpu": 2.11, "evals": 484, "bill": 84.93, "over": 0.195, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 96.736}
+{"row": "T c9", "v": 0, "plan": "d60029f383", "cpu": 5.06, "evals": 1303, "bill": 86.15, "over": 0.0, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 96.183}
+{"row": "T c9", "v": 1, "plan": "8fd96d96ff", "cpu": 4.35, "evals": 1255, "bill": 87.199, "over": 0.0, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 97.233}
+{"row": "T c10", "v": 0, "plan": "fa5705af79", "cpu": 2.27, "evals": 727, "bill": 29.41, "over": 0.0, "under": 0.015, "missed": 0.001, "miss": 0.0, "price": 40.508}
+{"row": "T c10", "v": 1, "plan": "fa5705af79", "cpu": 1.86, "evals": 554, "bill": 29.41, "over": 0.0, "under": 0.015, "missed": 0.001, "miss": 0.0, "price": 40.508}
+{"row": "T c11", "v": 0, "plan": "fa5705af79", "cpu": 1.29, "evals": 510, "bill": 29.41, "over": 0.0, "under": 0.015, "missed": 0.001, "miss": 0.0, "price": 40.508}
+{"row": "T c11", "v": 1, "plan": "fa5705af79", "cpu": 2.16, "evals": 702, "bill": 29.41, "over": 0.0, "under": 0.015, "missed": 0.001, "miss": 0.0, "price": 40.508}
+{"row": "T c12", "v": 0, "plan": "fa5705af79", "cpu": 2.0, "evals": 586, "bill": 29.41, "over": 0.0, "under": 0.015, "missed": 0.001, "miss": 0.0, "price": 40.508}
+{"row": "T c12", "v": 1, "plan": "fa5705af79", "cpu": 1.98, "evals": 541, "bill": 29.41, "over": 0.0, "under": 0.015, "missed": 0.001, "miss": 0.0, "price": 40.508}
+{"row": "T c13", "v": 0, "plan": "fa5705af79", "cpu": 1.58, "evals": 526, "bill": 29.41, "over": 0.0, "under": 0.015, "missed": 0.001, "miss": 0.0, "price": 40.508}
+{"row": "T c13", "v": 1, "plan": "fa5705af79", "cpu": 2.5, "evals": 605, "bill": 29.41, "over": 0.0, "under": 0.015, "missed": 0.001, "miss": 0.0, "price": 40.508}
+{"row": "T c14", "v": 0, "plan": "24dd2fea6f", "cpu": 1.54, "evals": 510, "bill": 26.122, "over": 0.0, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 39.407}
+{"row": "T c14", "v": 1, "plan": "fa5705af79", "cpu": 2.15, "evals": 467, "bill": 29.41, "over": 0.0, "under": 0.015, "missed": 0.001, "miss": 0.0, "price": 40.508}
+{"row": "T c15", "v": 0, "plan": "fa5705af79", "cpu": 2.9, "evals": 546, "bill": 113.103, "over": 0.0, "under": 0.015, "missed": 0.001, "miss": 0.0, "price": 120.925}
+{"row": "T c15", "v": 1, "plan": "fa5705af79", "cpu": 2.13, "evals": 407, "bill": 113.103, "over": 0.0, "under": 0.015, "missed": 0.001, "miss": 0.0, "price": 120.925}
+{"row": "T c16", "v": 0, "plan": "fa5705af79", "cpu": 1.62, "evals": 438, "bill": 113.103, "over": 0.0, "under": 0.015, "missed": 0.001, "miss": 0.0, "price": 120.925}
+{"row": "T c16", "v": 1, "plan": "fa5705af79", "cpu": 1.76, "evals": 466, "bill": 113.103, "over": 0.0, "under": 0.015, "missed": 0.001, "miss": 0.0, "price": 120.925}
+{"row": "T c17", "v": 0, "plan": "fa5705af79", "cpu": 4.11, "evals": 1385, "bill": 113.103, "over": 0.0, "under": 0.015, "missed": 0.001, "miss": 0.0, "price": 120.925}
+{"row": "T c17", "v": 1, "plan": "fa5705af79", "cpu": 4.09, "evals": 1405, "bill": 113.103, "over": 0.0, "under": 0.015, "missed": 0.001, "miss": 0.0, "price": 120.925}
+{"row": "T c18", "v": 0, "plan": "cd3ec14937", "cpu": 4.04, "evals": 1251, "bill": 80.284, "over": 0.196, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 92.408}
+{"row": "T c18", "v": 1, "plan": "bb782693c9", "cpu": 4.44, "evals": 1375, "bill": 85.278, "over": 0.216, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 97.854}
+{"row": "T c19", "v": 0, "plan": "ac214ee5d7", "cpu": 5.1, "evals": 1334, "bill": 85.343, "over": 0.0, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 95.697}
+{"row": "T c19", "v": 1, "plan": "9352aa7fff", "cpu": 1.88, "evals": 623, "bill": 85.863, "over": 0.0, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 96.218}
+{"row": "T h0", "v": 0, "plan": "41091011a2", "cpu": 3.55, "evals": 506, "bill": 59.023, "over": 9.864, "under": 0.0, "missed": 0.001, "miss": 0.0, "price": 773.528}
+{"row": "T h0", "v": 1, "plan": "41091011a2", "cpu": 3.02, "evals": 545, "bill": 59.023, "over": 9.864, "under": 0.0, "missed": 0.001, "miss": 0.0, "price": 773.528}
+{"row": "T h1", "v": 0, "plan": "f93df5ec8c", "cpu": 1.01, "evals": 137, "bill": 19.218, "over": 1.401, "under": 0.0, "missed": 0.001, "miss": 0.0, "price": 78.508}
+{"row": "T h1", "v": 1, "plan": "f93df5ec8c", "cpu": 1.1, "evals": 152, "bill": 19.218, "over": 1.401, "under": 0.0, "missed": 0.001, "miss": 0.0, "price": 78.508}
+{"row": "T h2", "v": 0, "plan": "2533c95250", "cpu": 14.49, "evals": 3469, "bill": 31.334, "over": 0.0, "under": 0.0, "missed": 0.002, "miss": 0.0, "price": 40.346}
+{"row": "T h2", "v": 1, "plan": "2533c95250", "cpu": 14.26, "evals": 3838, "bill": 31.334, "over": 0.0, "under": 0.0, "missed": 0.002, "miss": 0.0, "price": 40.346}
+{"row": "T h3", "v": 0, "plan": "656348ea2b", "cpu": 27.33, "evals": 3800, "bill": 55.72, "over": 0.0, "under": 0.0, "missed": 0.002, "miss": 0.0, "price": 87.921}
+{"row": "T h3", "v": 1, "plan": "656348ea2b", "cpu": 31.0, "evals": 3875, "bill": 55.72, "over": 0.0, "under": 0.0, "missed": 0.002, "miss": 0.0, "price": 87.921}
+{"row": "T h4", "v": 0, "plan": "e6bf487f72", "cpu": 1.43, "evals": 360, "bill": 14.928, "over": 0.564, "under": 0.0, "missed": 0.001, "miss": 0.0, "price": 39.445}
+{"row": "T h4", "v": 1, "plan": "e6bf487f72", "cpu": 1.33, "evals": 297, "bill": 14.928, "over": 0.564, "under": 0.0, "missed": 0.001, "miss": 0.0, "price": 39.445}
+{"row": "T h5", "v": 0, "plan": "33dbac68f4", "cpu": 8.37, "evals": 2060, "bill": 31.7, "over": 0.0, "under": 0.003, "missed": 0.0, "miss": 0.0, "price": 40.496}
+{"row": "T h5", "v": 1, "plan": "96be32bd7f", "cpu": 12.83, "evals": 3671, "bill": 30.456, "over": 0.075, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 42.024}
+{"row": "T h6", "v": 0, "plan": "267e354193", "cpu": 16.06, "evals": 2257, "bill": 48.471, "over": 16.391, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 1630.995}
+{"row": "T h6", "v": 1, "plan": "7832cc6584", "cpu": 18.06, "evals": 2290, "bill": 44.036, "over": 16.391, "under": 0.0, "missed": 0.006, "miss": 0.0, "price": 1629.697}
+{"row": "T h7", "v": 0, "plan": "f212053035", "cpu": 3.88, "evals": 606, "bill": 44.926, "over": 0.483, "under": 0.0, "missed": 0.001, "miss": 0.0, "price": 78.117}
+{"row": "T h7", "v": 1, "plan": "f212053035", "cpu": 3.03, "evals": 643, "bill": 44.926, "over": 0.483, "under": 0.0, "missed": 0.001, "miss": 0.0, "price": 78.117}
+{"row": "T h8", "v": 0, "plan": "9e3e213f63", "cpu": 2.66, "evals": 625, "bill": 104.115, "over": 0.106, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 115.414}
+{"row": "T h8", "v": 1, "plan": "f81145105c", "cpu": 2.61, "evals": 591, "bill": 102.89, "over": 0.106, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 114.192}
+{"row": "T h9", "v": 0, "plan": "e8c0df2253", "cpu": 29.57, "evals": 4622, "bill": 47.122, "over": 16.137, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 1612.205}
+{"row": "T h9", "v": 1, "plan": "44ac92b9ea", "cpu": 24.47, "evals": 3770, "bill": 41.765, "over": 16.137, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 1608.54}
+{"row": "T h10", "v": 0, "plan": "69e55dc37a", "cpu": 2.69, "evals": 679, "bill": 24.553, "over": 0.152, "under": 0.0, "missed": 0.001, "miss": 0.0, "price": 42.912}
+{"row": "T h10", "v": 1, "plan": "69e55dc37a", "cpu": 2.86, "evals": 585, "bill": 24.553, "over": 0.152, "under": 0.0, "missed": 0.001, "miss": 0.0, "price": 42.912}
+{"row": "T h11", "v": 0, "plan": "84f9d04b77", "cpu": 0.85, "evals": 163, "bill": 21.345, "over": 1.733, "under": 0.0, "missed": 0.001, "miss": 0.0, "price": 104.374}
+{"row": "T h11", "v": 1, "plan": "84f9d04b77", "cpu": 0.94, "evals": 209, "bill": 21.345, "over": 1.733, "under": 0.0, "missed": 0.001, "miss": 0.0, "price": 104.374}
+{"row": "T h12", "v": 0, "plan": "9c0fa6d400", "cpu": 2.17, "evals": 465, "bill": 29.302, "over": 15.684, "under": 0.0, "missed": 0.002, "miss": 0.0, "price": 1544.577}
+{"row": "T h12", "v": 1, "plan": "9c0fa6d400", "cpu": 2.41, "evals": 370, "bill": 29.302, "over": 15.684, "under": 0.0, "missed": 0.002, "miss": 0.0, "price": 1544.577}
+{"row": "T h13", "v": 0, "plan": "c13253954c", "cpu": 2.75, "evals": 596, "bill": 31.106, "over": 0.0, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 44.719}
+{"row": "T h13", "v": 1, "plan": "4814fe3d80", "cpu": 2.85, "evals": 634, "bill": 31.009, "over": 0.0, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 44.608}
+{"row": "T h14", "v": 0, "plan": "173608f449", "cpu": 15.45, "evals": 4577, "bill": 13.802, "over": 1.015, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 56.464}
+{"row": "T h14", "v": 1, "plan": "f9d05b7dca", "cpu": 10.92, "evals": 2756, "bill": 13.534, "over": 0.846, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 49.508}
+{"row": "T h15", "v": 0, "plan": "47567dd7cb", "cpu": 13.79, "evals": 2044, "bill": 223.905, "over": 7.728, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 763.412}
+{"row": "T h15", "v": 1, "plan": "1ede027946", "cpu": 16.0, "evals": 2170, "bill": 225.199, "over": 7.177, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 711.838}
+{"row": "T h16", "v": 0, "plan": "2ce6799bab", "cpu": 1.47, "evals": 521, "bill": 18.52, "over": 0.056, "under": 0.0, "missed": 0.001, "miss": 0.0, "price": 30.537}
+{"row": "T h16", "v": 1, "plan": "2ce6799bab", "cpu": 1.13, "evals": 322, "bill": 18.52, "over": 0.056, "under": 0.0, "missed": 0.001, "miss": 0.0, "price": 30.537}
+{"row": "T h17", "v": 0, "plan": "91196bb5b8", "cpu": 5.72, "evals": 1439, "bill": 30.579, "over": 0.0, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 40.971}
+{"row": "T h17", "v": 1, "plan": "bbab15b236", "cpu": 7.41, "evals": 1504, "bill": 30.579, "over": 0.0, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 40.971}
+{"row": "T h18", "v": 0, "plan": "d40f05b315", "cpu": 32.42, "evals": 4902, "bill": 58.847, "over": 14.249, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 1384.425}
+{"row": "T h18", "v": 1, "plan": "8c7098700c", "cpu": 35.53, "evals": 4973, "bill": 49.485, "over": 14.249, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 1374.462}
+{"row": "T h19", "v": 0, "plan": "aa574bdbb2", "cpu": 11.47, "evals": 3204, "bill": 22.425, "over": 0.0, "under": 0.0, "missed": 0.002, "miss": 0.0, "price": 32.714}
+{"row": "T h19", "v": 1, "plan": "aa574bdbb2", "cpu": 10.18, "evals": 2672, "bill": 22.425, "over": 0.0, "under": 0.0, "missed": 0.002, "miss": 0.0, "price": 32.714}
+{"row": "T h20", "v": 0, "plan": "1516c45d2b", "cpu": 0.96, "evals": 259, "bill": 16.744, "over": 0.25, "under": 0.0, "missed": 0.001, "miss": 0.0, "price": 33.263}
+{"row": "T h20", "v": 1, "plan": "1516c45d2b", "cpu": 0.95, "evals": 304, "bill": 16.744, "over": 0.25, "under": 0.0, "missed": 0.001, "miss": 0.0, "price": 33.263}
+{"row": "T h21", "v": 0, "plan": "264b3e9e0d", "cpu": 11.82, "evals": 1159, "bill": 46.504, "over": 0.0, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 74.65}
+{"row": "T h21", "v": 1, "plan": "b979771e69", "cpu": 9.44, "evals": 1267, "bill": 46.393, "over": 0.0, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 74.522}
+{"row": "T h22", "v": 0, "plan": "0bcf39fcd3", "cpu": 10.73, "evals": 2592, "bill": 15.54, "over": 0.129, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 30.725}
+{"row": "T h22", "v": 1, "plan": "64bce0d55d", "cpu": 11.11, "evals": 2766, "bill": 15.742, "over": 0.129, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 30.926}
+{"row": "T h23", "v": 0, "plan": "ab3ea10bdb", "cpu": 1.15, "evals": 152, "bill": 23.282, "over": 2.344, "under": 0.0, "missed": 0.001, "miss": 0.0, "price": 143.173}
+{"row": "T h23", "v": 1, "plan": "ab3ea10bdb", "cpu": 1.29, "evals": 228, "bill": 23.282, "over": 2.344, "under": 0.0, "missed": 0.001, "miss": 0.0, "price": 143.173}
+{"row": "T h24", "v": 0, "plan": "06b3685ccc", "cpu": 6.33, "evals": 1034, "bill": 46.647, "over": 0.017, "under": 0.024, "missed": 0.001, "miss": 0.0, "price": 68.504}
+{"row": "T h24", "v": 1, "plan": "06b3685ccc", "cpu": 6.89, "evals": 902, "bill": 46.647, "over": 0.017, "under": 0.024, "missed": 0.001, "miss": 0.0, "price": 68.504}
+{"row": "T h25", "v": 0, "plan": "2f8594a096", "cpu": 11.99, "evals": 3309, "bill": 64.932, "over": 0.0, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 76.102}
+{"row": "T h25", "v": 1, "plan": "3323698ef1", "cpu": 10.46, "evals": 2948, "bill": 64.935, "over": 0.0, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 76.104}
+{"row": "T h26", "v": 0, "plan": "0c818cb533", "cpu": 2.71, "evals": 321, "bill": 23.58, "over": 0.071, "under": 0.0, "missed": 0.001, "miss": 0.0, "price": 38.527}
+{"row": "T h26", "v": 1, "plan": "0c818cb533", "cpu": 2.68, "evals": 381, "bill": 23.58, "over": 0.071, "under": 0.0, "missed": 0.001, "miss": 0.0, "price": 38.527}
+{"row": "T h27", "v": 0, "plan": "3bb8d90e0e", "cpu": 32.32, "evals": 4476, "bill": 61.913, "over": 11.895, "under": 0.0, "missed": 0.002, "miss": 0.0, "price": 1065.778}
+{"row": "T h27", "v": 1, "plan": "8382f25b37", "cpu": 4.48, "evals": 457, "bill": 63.613, "over": 11.895, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 1064.017}
+{"row": "T h28", "v": 0, "plan": "36c9581353", "cpu": 0.33, "evals": 76, "bill": 41.83, "over": 0.0, "under": 0.0, "missed": 0.007, "miss": 0.0, "price": 56.857}
+{"row": "T h28", "v": 1, "plan": "b759ab2403", "cpu": 0.32, "evals": 72, "bill": 41.829, "over": 0.0, "under": 0.0, "missed": 0.011, "miss": 0.0, "price": 56.842}
+{"row": "T h29", "v": 0, "plan": "aa3b5bf0db", "cpu": 2.93, "evals": 579, "bill": 35.147, "over": 0.816, "under": 0.0, "missed": 0.001, "miss": 0.0, "price": 78.725}
+{"row": "T h29", "v": 1, "plan": "aa3b5bf0db", "cpu": 3.81, "evals": 662, "bill": 35.147, "over": 0.816, "under": 0.0, "missed": 0.001, "miss": 0.0, "price": 78.725}
+{"row": "T h30", "v": 0, "plan": "e0d7b828a5", "cpu": 27.68, "evals": 4881, "bill": 311.934, "over": 7.338, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 824.686}
+{"row": "T h30", "v": 1, "plan": "bf9cd47e46", "cpu": 26.6, "evals": 4890, "bill": 303.024, "over": 7.338, "under": 0.0, "missed": 0.0, "miss": 0.0, "price": 815.802}
+{"row": "I 61", "v": 0, "plan": "483722b487", "cpu": 0.53, "evals": 60, "bill": 14.771, "over": 44.683, "under": 0.0, "missed": 0.0, "tap": 45.1, "hot": 27.1, "miss": 0.0, "price": 15585.046}
+{"row": "I 61", "v": 1, "plan": "483722b487", "cpu": 0.58, "evals": 54, "bill": 14.771, "over": 44.683, "under": 0.0, "missed": 0.0, "tap": 45.1, "hot": 27.1, "miss": 0.0, "price": 15585.046}
+{"row": "I 125", "v": 0, "plan": "98b1c5affa", "cpu": 2.63, "evals": 233, "bill": 43.113, "over": 0.722, "under": 0.0, "missed": 0.002, "tap": 45.0, "hot": 23.1, "miss": 0.0, "price": 60.419}
+{"row": "I 125", "v": 1, "plan": "98b1c5affa", "cpu": 2.36, "evals": 289, "bill": 43.113, "over": 0.722, "under": 0.0, "missed": 0.002, "tap": 45.0, "hot": 23.1, "miss": 0.0, "price": 60.419}
+{"row": "I 133", "v": 0, "plan": "701d34c75c", "cpu": 1.87, "evals": 169, "bill": 30.293, "over": 0.0, "under": 0.0, "missed": 0.002, "tap": 45.0, "hot": 22.9, "miss": 0.0, "price": 38.959}
+{"row": "I 133", "v": 1, "plan": "701d34c75c", "cpu": 1.7, "evals": 162, "bill": 30.293, "over": 0.0, "under": 0.0, "missed": 0.002, "tap": 45.0, "hot": 22.9, "miss": 0.0, "price": 38.959}
+{"row": "I 173", "v": 0, "plan": "41ab83b80c", "cpu": 0.73, "evals": 87, "bill": 27.718, "over": 0.0, "under": 0.0, "missed": 0.001, "tap": 45.0, "hot": 23.0, "miss": 0.0, "price": 38.141}
+{"row": "I 173", "v": 1, "plan": "41ab83b80c", "cpu": 0.97, "evals": 128, "bill": 27.718, "over": 0.0, "under": 0.0, "missed": 0.001, "tap": 45.0, "hot": 23.0, "miss": 0.0, "price": 38.141}
+{"row": "I 177", "v": 0, "plan": "22919c94cd", "cpu": 0.88, "evals": 57, "bill": 9.97, "over": 82.883, "under": 0.0, "missed": 0.004, "tap": 45.0, "hot": 27.3, "miss": 0.0, "price": 13439.256}
+{"row": "I 177", "v": 1, "plan": "22919c94cd", "cpu": 0.8, "evals": 52, "bill": 9.97, "over": 82.883, "under": 0.0, "missed": 0.004, "tap": 45.0, "hot": 27.3, "miss": 0.0, "price": 13439.256}
+{"row": "I 183", "v": 0, "plan": "22919c94cd", "cpu": 0.94, "evals": 69, "bill": 16.01, "over": 82.883, "under": 0.0, "missed": 0.004, "tap": 45.0, "hot": 27.3, "miss": 0.0, "price": 13445.297}
+{"row": "I 183", "v": 1, "plan": "22919c94cd", "cpu": 0.88, "evals": 54, "bill": 16.01, "over": 82.883, "under": 0.0, "missed": 0.004, "tap": 45.0, "hot": 27.3, "miss": 0.0, "price": 13445.297}
+{"row": "I 217", "v": 0, "plan": "269bd29d07", "cpu": 4.25, "evals": 121, "bill": 7.698, "over": 86.005, "under": 0.0, "missed": 0.002, "tap": 45.0, "hot": 27.4, "miss": 0.0, "price": 14224.168}
+{"row": "I 217", "v": 1, "plan": "269bd29d07", "cpu": 3.35, "evals": 100, "bill": 7.698, "over": 86.005, "under": 0.0, "missed": 0.002, "tap": 45.0, "hot": 27.4, "miss": 0.0, "price": 14224.168}
+{"row": "I 223", "v": 0, "plan": "7819d735ef", "cpu": 1.04, "evals": 54, "bill": 10.697, "over": 86.005, "under": 0.0, "missed": 0.0, "tap": 45.1, "hot": 27.4, "miss": 0.0, "price": 14223.168}
+{"row": "I 223", "v": 1, "plan": "14e88d8c79", "cpu": 1.15, "evals": 55, "bill": 10.697, "over": 86.005, "under": 0.0, "missed": 0.0, "tap": 45.1, "hot": 27.4, "miss": 0.0, "price": 14223.168}
+{"row": "I 231", "v": 0, "plan": "592bf85bfa", "cpu": 20.57, "evals": 874, "bill": 129.091, "over": 0.0, "under": 0.0, "missed": 13.881, "tap": 37.2, "hot": 22.4, "miss": 213154.8, "price": 213299.84}
+{"row": "I 231", "v": 1, "plan": "592bf85bfa", "cpu": 46.01, "evals": 2241, "bill": 129.091, "over": 0.0, "under": 0.0, "missed": 13.881, "tap": 37.2, "hot": 22.4, "miss": 213155.0, "price": 213299.99}
+{"row": "I 271", "v": 0, "plan": "d1e9b46cd0", "cpu": 6.19, "evals": 479, "bill": 153.837, "over": 0.0, "under": 0.0, "missed": 34.306, "tap": 32.7, "hot": 22.4, "miss": 528318.0, "price": 528478.409}
+{"row": "I 271", "v": 1, "plan": "e98d7750cc", "cpu": 7.69, "evals": 525, "bill": 154.63, "over": 0.0, "under": 0.0, "missed": 34.311, "tap": 32.7, "hot": 22.4, "miss": 528382.7, "price": 528543.756}
+{"row": "I 287", "v": 0, "plan": "0b4f38934d", "cpu": 5.44, "evals": 509, "bill": 50.248, "over": 0.0, "under": 0.0, "missed": 0.022, "tap": 45.0, "hot": 22.8, "miss": 0.0, "price": 58.447}
+{"row": "I 287", "v": 1, "plan": "0b4f38934d", "cpu": 5.75, "evals": 472, "bill": 50.248, "over": 0.0, "under": 0.0, "missed": 0.022, "tap": 45.0, "hot": 22.8, "miss": 0.0, "price": 58.447}
+{"row": "I 297", "v": 0, "plan": "f2dc118424", "cpu": 2.48, "evals": 121, "bill": 11.141, "over": 43.474, "under": 0.0, "missed": 0.005, "tap": 45.0, "hot": 27.0, "miss": 0.0, "price": 14902.516}
+{"row": "I 297", "v": 1, "plan": "f2dc118424", "cpu": 3.77, "evals": 159, "bill": 11.141, "over": 43.474, "under": 0.0, "missed": 0.005, "tap": 45.0, "hot": 27.0, "miss": 0.0, "price": 14902.516}
+{"row": "I 503", "v": 0, "plan": "f2dc118424", "cpu": 3.13, "evals": 137, "bill": 18.413, "over": 43.474, "under": 0.0, "missed": 0.005, "tap": 45.0, "hot": 27.0, "miss": 0.0, "price": 14909.788}
+{"row": "I 503", "v": 1, "plan": "f2dc118424", "cpu": 3.7, "evals": 132, "bill": 18.413, "over": 43.474, "under": 0.0, "missed": 0.005, "tap": 45.0, "hot": 27.0, "miss": 0.0, "price": 14909.788}
+{"row": "I 621", "v": 0, "plan": "e4ad91a63b", "cpu": 0.61, "evals": 63, "bill": 14.757, "over": 86.273, "under": 0.0, "missed": 0.0, "tap": 45.0, "hot": 27.4, "miss": 0.0, "price": 14305.962}
+{"row": "I 621", "v": 1, "plan": "e4ad91a63b", "cpu": 0.62, "evals": 60, "bill": 14.757, "over": 86.273, "under": 0.0, "missed": 0.0, "tap": 45.0, "hot": 27.4, "miss": 0.0, "price": 14305.962}
+{"row": "I 685", "v": 0, "plan": "6433732c68", "cpu": 5.17, "evals": 341, "bill": 34.602, "over": 5.306, "under": 0.0, "missed": 0.002, "tap": 45.0, "hot": 23.4, "miss": 0.0, "price": 120.712}
+{"row": "I 685", "v": 1, "plan": "6433732c68", "cpu": 4.77, "evals": 305, "bill": 34.602, "over": 5.306, "under": 0.0, "missed": 0.002, "tap": 45.0, "hot": 23.4, "miss": 0.0, "price": 120.712}
+{"row": "I 693", "v": 0, "plan": "174d50030e", "cpu": 0.83, "evals": 86, "bill": 24.196, "over": 1.137, "under": 0.0, "missed": 0.002, "tap": 45.0, "hot": 23.1, "miss": 0.0, "price": 39.75}
+{"row": "I 693", "v": 1, "plan": "174d50030e", "cpu": 1.16, "evals": 121, "bill": 24.196, "over": 1.137, "under": 0.0, "missed": 0.002, "tap": 45.0, "hot": 23.1, "miss": 0.0, "price": 39.75}
+{"row": "I 901", "v": 0, "plan": "ba1a0f18b4", "cpu": 0.67, "evals": 53, "bill": 9.471, "over": 86.399, "under": 0.0, "missed": 0.0, "tap": 45.1, "hot": 27.4, "miss": 0.0, "price": 14327.503}
+{"row": "I 901", "v": 1, "plan": "5b20124506", "cpu": 0.81, "evals": 52, "bill": 9.471, "over": 86.399, "under": 0.0, "missed": 0.0, "tap": 45.1, "hot": 27.4, "miss": 0.0, "price": 14327.503}

@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "<repo>/d2_late/cyc.py", line 47, in <module>
+    need = np.minimum(np.asarray(o._dhw_requirement)[:96], p.dhw_everyday_max_c)
+                                                           ^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'ThermalParameters' object has no attribute 'dhw_everyday_max_c'
