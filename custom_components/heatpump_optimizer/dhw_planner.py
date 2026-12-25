@@ -255,42 +255,14 @@ def _drop_off_steps(mask: np.ndarray, off: np.ndarray | None) -> np.ndarray:
     return kept
 
 
-def _top_climb_reach_step(
-    ramp: np.ndarray, target: float, dt: float, learned: float | None,
-    reach_step: int, off: np.ndarray | None,
-) -> int:
-    """``reach_step`` with the climb near the target at the slower top rate.
-
-    ``ramp`` is the flat-out tank trajectory. Unchanged when the top rate is
-    not under the full rate; the horizon's length when the climb does not fit.
-    """
-    n_steps = len(ramp) - 1
-    if reach_step >= n_steps:
-        return reach_step
-    lo = target - tank_top.TOP_BAND_K
-    full = float(np.max(np.diff(ramp[: reach_step + 2]))) / dt
-    rate = tank_top.climb_rate(full, learned)
-    if full <= 0.0 or rate >= full:
-        return reach_step
-    first = 0 if ramp[0] >= lo else int(np.argmax(ramp[1:] >= lo)) + 1
-    temp = max(float(ramp[0]), lo)
-    for i in range(first, n_steps):
-        if off is None or not off[i]:
-            temp += rate * dt
-        if temp >= target - 1e-6:
-            return max(reach_step, i)
-    return n_steps
-
-
 def _place_due_step(
     prices: np.ndarray, reach_step: int, limit: int, off: np.ndarray | None
 ) -> int | None:
     """The cheapest reachable step under ``limit`` for a cycle that is due.
 
-    Never before ``reach_step``, the first step the tank can be at temperature
-    by. Where no step in the horizon reaches it, the first step the pump may
-    run: the cycle then charges, and a later solve reaches further. A cycle
-    never waits for a better price past its deadline.
+    Never before ``reach_step``, the first step the tank can be at temperature by.
+    Where no step reaches it, the first step the pump may run: the cycle charges
+    and a later solve reaches further. It never waits past its deadline.
     """
     n_steps = len(prices)
     if reach_step >= n_steps:
@@ -628,7 +600,7 @@ class DhwPlanner:
                 float(initial_state.dhw_temperature), outdoor_temps, draw_rates, dt, humidity, exo_kw)
             hot = np.where(ramp[1:] >= params.dhw_legionella_temp - 1e-6)[0]
             reach_step = int(hot[0]) if hot.size else n_steps
-            reach_step = _top_climb_reach_step(
+            reach_step = tank_top.reach_step_at_top(
                 ramp, float(params.dhw_legionella_temp), dt,
                 params.dhw_top_climb_c_per_h, reach_step, off)
             if initial_state.dhw_cycle_running:
@@ -754,9 +726,7 @@ class DhwPlanner:
                 )
                 rise = dhw_heat_kw(params, cop, need, p_dhw_run, p_dhw_run + _exo_at(self._beside_kw, nxt)) * dt / c_dhw
                 if need > params.dhw_legionella_temp - tank_top.TOP_BAND_K:
-                    top = tank_top.climb_rate(rise / dt, params.dhw_top_climb_c_per_h)
-                    if top < rise / dt:
-                        rise = top * dt
+                    rise = min(rise, tank_top.climb_rate(rise / dt, params.dhw_top_climb_c_per_h) * dt)
                 drawn = (float(draw_rates[nxt]) - _exo_at(exo_kw, nxt)) * dt / c_dhw
                 need = (need + drawn - gain - rise) / max(decay, 1e-6)
                 if need > boost_top:

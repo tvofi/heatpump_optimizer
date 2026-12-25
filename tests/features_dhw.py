@@ -25,6 +25,7 @@ from harness import FakeEntry, FakeHass, FakeState, Results, UTC, with_config
 from heatpump_optimizer import away as _dh_away
 from heatpump_optimizer import disinfection as _dh_dis
 from heatpump_optimizer import legionella as _dh_leg_mod
+from heatpump_optimizer import tank_top as _dh_tank_top
 from heatpump_optimizer import pump_mode as _dh_pm
 from heatpump_optimizer.const import (
     CONF_DHW_DISINFECTION_MODE as _DH_MODE,
@@ -570,16 +571,15 @@ def _dh_judge(unhonoured, held=False) -> tuple[_dh_leg_mod.LegionellaGuard, list
             guard.disinfect.reverted = True
         if held:
             guard.disinfect.memo = True
-    if held:
-        real_now = _dh_dt.now
-        t0 = real_now()
-        _dh_dt.now = lambda: t0 + timedelta(hours=DHW_LEGIONELLA_BOOST_MAX_HOURS + 0.1)
+    # With a probe the idle plan does not end the boost; the bound does.
+    real_now = _dh_dt.now
+    t0 = real_now()
+    _dh_dt.now = lambda: t0 + timedelta(hours=DHW_LEGIONELLA_BOOST_MAX_HOURS + 0.1)
     coord._current_action = {"dhw_reason": "idle"}
     try:
         _asyncio.run(guard.async_track_cycle(54.0))
     finally:
-        if held:
-            _dh_dt.now = real_now
+        _dh_dt.now = real_now
     issues = [i[1] for i in getattr(coord.hass, "issues", [])]
     return guard, issues
 
@@ -672,18 +672,22 @@ R.check(
     and not _dh_g.boost_active and _dh_g.attempt is not None and _dh_g.attempt_peak == 54.0,
     f"seen={_dh_seen} peak={_dh_g.attempt_peak!r}",
 )
-_dh_g, _dh_seen, _ = _dh_run(True, _dh_first + _dh_moved, control=True, memo=False)
-R.check(
-    "R11 null control: probe and control but the switch did not hold closes at the first idle follow, with an attempt",
-    _dh_seen[1][0] is False and _dh_seen[1][1] is not None
-    and not _dh_g.boost_active and _dh_g.attempt is not None,
-    f"seen={_dh_seen}",
+_dh_g, _dh_seen, _dh_iss = _dh_run(
+    True, _dh_first + _dh_moved + [(DHW_LEGIONELLA_BOOST_MAX_HOURS + 0.1, "idle", 54.0)],
+    control=True, memo=False,
 )
-_dh_g, _dh_seen, _ = _dh_run(True, _dh_first + _dh_moved)
 R.check(
-    "R11 null control: probe in observe mode closes at the first idle follow, with an attempt",
-    _dh_seen[1][0] is False and _dh_seen[1][1] is not None
-    and not _dh_g.boost_active and _dh_g.attempt is not None,
+    "R11 null control: probe and control but the switch did not hold closes at the bound, with an attempt "
+    "and no 'cannot reach temperature' notice",
+    _dh_seen[1][0] is True and not _dh_g.boost_active and _dh_g.attempt is not None
+    and "dhw_legionella_unreachable" not in _dh_iss,
+    f"seen={_dh_seen} issues={_dh_iss}",
+)
+_dh_g, _dh_seen, _ = _dh_run(True, _dh_first + _dh_moved + [(2.0, "manual_plan", 52.0)])
+R.check(
+    "R11 null control: probe in observe mode holds past the idle plan and closes on a manual plan without "
+    "hot water, with an attempt",
+    _dh_seen[1][0] is True and not _dh_g.boost_active and _dh_g.attempt is not None,
     f"seen={_dh_seen}",
 )
 
@@ -1285,7 +1289,7 @@ def _r12_interrupts():
     begun = _R12_T0 - timedelta(minutes=5)
 
     def why(action=None, pump=signals):
-        return _r12_arb.cycle_interrupt(coord, begun, action or {}, pump)
+        return _dh_leg_mod.cycle_interrupt(coord, begun, action or {}, pump)
 
     out = {"none": why()}
     out["manual plan without hot water"] = why({"dhw_reason": "manual_plan", "dhw_power": 0.0})
@@ -1422,7 +1426,7 @@ def _r12_due(learned, running=False, hours_since=200.0):
 
 def _r12_reach(learned):
     ramp = np.arange(45.0, 45.0 + 97 * 2.0, 2.0)
-    return _sc_dp._top_climb_reach_step(ramp, 60.0, 0.25, learned, 7, None)
+    return _dh_tank_top.reach_step_at_top(ramp, 60.0, 0.25, learned, 7, None)
 
 
 _r12_reaches = (_r12_reach(8.0), _r12_reach(100.0), _r12_reach(2.0), _r12_reach(None))
@@ -1468,7 +1472,7 @@ def _r12_watch():
 
     async def run():
         lock = _asyncio.Lock()
-        _dh_leg_mod.watch_tank(rig.hass, FakeEntry(), rig.guard, lambda: lock, refresh)
+        _dh_leg_mod.watch_tank(rig.hass, FakeEntry(), rig.guard, lambda: lock, SimpleNamespace(async_request_refresh=refresh))
         await rig.guard.async_track_cycle(50.0)
         await ticks[0](None)
         rig.why = "cut_off"
