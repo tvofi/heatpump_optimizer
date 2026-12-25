@@ -46,3 +46,4 @@
 1798195924 CKPT job 2 derive running: class_ratchet and rolling done, remaining scripts in progress snapshot 0a0ac957b580
 1798195948 HB alive
 1798196163 CKPT job 2 derive running: features.py exited 1 (noted), others in progress snapshot 20fa5fb81b3a
+1798196403 CKPT job 2 derive running: features.py exit 1 noted, others in progress snapshot 4cf79869d777
