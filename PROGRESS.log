@@ -9,3 +9,4 @@
 1798231804 HB waits for never
 1798231822 HB alive
 1798231944 HB waiting since 20:30Z for three helper runs that end by themselves: targeted mutants, seam suites, repo checks; main measurement done (head vs base), verdict being written now; no open-ended wait
+1798231948 INBOX acked through 1
