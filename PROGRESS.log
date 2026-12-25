@@ -14,3 +14,5 @@
 1798229166 CKPT published INCOMPLETE stage=warmup-main snapshot 5fddf99335c9
 1798229177 CKPT published INCOMPLETE stage=warmup-main snapshot c70617aed1ef
 1798229208 CKPT restarted driver once after finding a duplicate launch (stopped by PID); clean relaunch snapshot 0ec6d558ffb0
+1798229212 CKPT setup done: trees 381da76e7e8f303993c2fafa6b79775b8ae1e422 and 32ae616ba0b6417f140332b352d3b14cf1afbd12 snapshot 5a4228e0b765
+1798229212 HB waits for done-d1
