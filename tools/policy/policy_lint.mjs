@@ -3499,23 +3499,25 @@ function repoSlug() {
 //
 // ONE FAILED READ IN SEVERAL HUNDRED VOIDED A WINDOW (#4508), so a curl failure
 // or a 5xx is asked once more after a pause; a 4xx is an answer and is not. The
-// count prints on the STATS line, so a window that needed it says so.
+// count prints on the STATS line, so a window that needed it says so. What a
+// caller may stand in for is the program run, never its sorted answer: a fixture
+// that hands over `transient` pins the retry and not the rule that sets it.
 const GH_RETRY_PAUSE_MS = 2000
 let ghRetries = 0
 const pauseMs = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms)
-function ghGet(pathname, token = process.env.GITHUB_TOKEN, send = curlGet, pause = pauseMs) {
+function ghGet(pathname, token = process.env.GITHUB_TOKEN, run = execFileSync, pause = pauseMs) {
   if (!token) return { ok: false, why: 'GITHUB_TOKEN is not set' }
-  const first = send(pathname, token)
+  const first = curlGet(pathname, token, run)
   if (!first.transient) return first
   ghRetries += 1
   pause(GH_RETRY_PAUSE_MS)
-  return send(pathname, token)
+  return curlGet(pathname, token, run)
 }
 
-function curlGet(pathname, token) {
+function curlGet(pathname, token, run) {
   let raw
   try {
-    raw = execFileSync('curl', ['-sS', '-w', '\n%{http_code}', '-K', '-', 'https://api.github.com' + pathname], {
+    raw = run('curl', ['-sS', '-w', '\n%{http_code}', '-K', '-', 'https://api.github.com' + pathname], {
       input:
         `header = "Authorization: Bearer ${token}"\n` +
         'header = "Accept: application/vnd.github+json"\n' +
@@ -5473,19 +5475,42 @@ function assertAcceptance(derived) {
   // An empty window asks nothing and needs no remote; one commit does (null control).
   const gapEnumEmpty = fetchPullsBySha([], () => { throw new Error('asked') }, null)
   if (!gapEnumEmpty.ok || gapEnumEmpty.map.size || fetchPullsBySha(gapEnumCommits, gapGet(gapSha), null).ok !== false) gapFail.push('an empty window was a failed enumeration, or a window with commits and no remote was not')
-  // One retry, on a transient answer only (#4508).
-  pins += 3
+  // One retry, on a curl failure or a 5xx only (#4508). An answer here is what
+  // curl leaves, an Error for a nonzero exit or its raw stdout, so the rule that
+  // sorts it runs too. Every status is asked, since the rule is a pattern.
   const retryRun = (answers) => {
     let asked = 0
+    let paused = 0
     const before = ghRetries
-    const got = ghGet('/x', 'fixture', () => answers[asked++], () => {})
+    const got = ghGet('/x', 'fixture', () => {
+      const answer = answers[asked++]
+      if (answer instanceof Error) throw answer
+      return answer
+    }, (ms) => { paused += ms })
     const counted = ghRetries - before
     ghRetries = before
-    return `${got.ok} asked=${asked} retries=${counted}`
+    return `${got.ok} asked=${asked} retries=${counted} paused=${paused}`
   }
-  const flaky = { ok: false, transient: true, why: 'HTTP 504 from /x' }
-  const retryRows = [[[flaky, { ok: true }], 'true asked=2 retries=1'], [[flaky, flaky, { ok: true }], 'false asked=2 retries=1'], [[{ ok: false, transient: false, why: 'HTTP 404 from /x' }, { ok: true }], 'false asked=1 retries=0'], [[{ ok: true }], 'true asked=1 retries=0']]
-  for (const [answers, want] of retryRows) if (retryRun(answers) !== want) gapFail.push(`ghGet over ${JSON.stringify(answers)} read ${retryRun(answers)}, want ${want}`)
+  const good = '{"n": 1}\n200'
+  const dropped = new Error('Command failed: curl: (28) timed out')
+  const once = 'asked=1 retries=0 paused=0'
+  const twice = `asked=2 retries=1 paused=${GH_RETRY_PAUSE_MS}`
+  const retryRows = [
+    ['a curl failure, then an answer', [dropped, good], `true ${twice}`],
+    ['two curl failures', [dropped, dropped, good], `false ${twice}`],
+    ['two 503s', ['\n503', '\n503', good], `false ${twice}`],
+    ['a 200 that is not JSON', ['<html>\n200', good], `false ${once}`],
+    ['no status line at all', ['', good], `false ${once}`],
+  ]
+  for (let code = 100; code < 600; code += 1) {
+    const want = code === 200 ? `true ${once}` : code >= 500 ? `true ${twice}` : `false ${once}`
+    retryRows.push([`HTTP ${code}, then an answer`, [`{"message": "x"}\n${code}`, good], want])
+  }
+  pins += 2
+  const retryWrong = retryRows.filter(([, answers, want]) => retryRun(answers) !== want)
+  if (retryWrong.length) gapFail.push(`ghGet sorted ${retryWrong.length} of ${retryRows.length} answers wrongly, the first: ${retryWrong[0][0]} read ${retryRun(retryWrong[0][1])}, want ${retryWrong[0][2]}`)
+  const retryWhy = [dropped, '\n404', '<html>\n200'].map((a) => ghGet('/x', 'fixture', () => { if (a instanceof Error) throw a; return a }, () => {}).why)
+  if (retryWhy.join('|') !== 'curl failed (Command failed: curl: (28) timed out)|HTTP 404 from /x|unparseable JSON from /x') gapFail.push(`a failed read names its cause wrongly: ${retryWhy.join('|')}`)
   // A stamp commit whose subject happens to end in `(#N)` (62a4f29c3d, v10.4.10)
   // is not a pull request merge; when /commits/<sha>/pulls answers [], skip it
   // instead of refusing the whole window (R11-FRICTION-RED-AT-REVIEW section 0).
