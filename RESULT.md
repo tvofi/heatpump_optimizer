@@ -1,16 +1,17 @@
-VERDICT: INCOMPLETE
+reason: command "run.sh suites" rc 1; tests/entities.py rc 1; tests/class_ratchet.py rc 1; tests/harness_headers.py rc 1
+VERDICT: FAIL
 
 head=5f298b3f2dbd50efe0baae95f06e044ea5a18a7f
 checked-out=7a08674684147fe5b1b753b8e69ead27c5d09adb
 tree=7a08674684147fe5b1b753b8e69ead27c5d09adb
-stage=interim
+stage=final
 
 ## Planned commands (rc or NOT RUN)
 - fetch history and main + probe ref: rc 0
 - detached checkout 7a08674: rc 0
 - venv install (tests/requirements-ci.txt, hashed): rc 0
 - run.sh suites: rc 1
-- run.sh cycle: NOT RUN
+- run.sh cycle: rc 0
 
 ## Scripts (rc from run.sh, ok/fail counts)
 - tests/features_actuation.py rc 0 ok 379 fail 0 113 s
@@ -28,6 +29,9 @@ stage=interim
 - tests/finite_boundary.py rc 0 ok 164 fail 0 207 s
 - tests/assistant.py rc 0 ok 184 fail 0 6 s
 - tests/harness_headers.py rc 1 ok 114 fail 5 330 s
+- tests/features_cycle.py rc 0 ok 31 fail 0 1 s
+- tests/features_model.py rc 0 ok 692 fail 0 221 s
+- tests/manual_plan.py rc 0 ok 187 fail 0 26 s
 
 ## tests/entities.py rc 1
 FAIL lines and the 3 lines after each:

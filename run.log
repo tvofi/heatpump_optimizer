@@ -112,3 +112,14 @@ tests/harness_headers.py rc 1 ok 114 fail 5 330 s
 
 5 of 119 HARNESS HEADER CHECKS FAILED
 == suites done 2026-12-25T00:57:01Z
+remote: 
+remote: Create a pull request for 'ciproxy/job-cycle-surface-p1-final-suites' on GitHub by visiting:        
+remote:      https://github.com/tvofi/heatpump_optimizer/pull/new/ciproxy/job-cycle-surface-p1-final-suites        
+remote: 
+PUBLISHED interim at cca0259f8f rc=0
+tree cca0259f8ff5a9a24a9ce70d86f6505301714332
+tests/features_cycle.py rc 0 ok 31 fail 0 1 s
+tests/features_model.py rc 0 ok 692 fail 0 221 s
+tests/manual_plan.py rc 0 ok 187 fail 0 26 s
+== cycle done 2026-12-25T01:01:13Z
+DONE
