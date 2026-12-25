@@ -1,3 +1,4 @@
 1798198700 INIT r12-ciproxy-emitter-rows5-2fd88b5e-third
 1798198716 CKPT box started detached: proto/box.sh third at 2fd88b5e snapshot 181c92bca41a
 1798198720 HB alive
+1798199270 CKPT heartbeat: box running, waiting snapshot 16b005f8b3f1
