@@ -9,6 +9,11 @@
     "old": "            breach = max(0.0, min(breach, float(base_cold) - float(sim_cold)))  # only the extra cold is the cap's",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`breach = (0.0)  # only the extra cold is the cap's`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=3. Each of the 2 sites under this anchor was killed."
   },
+  "custom_components/heatpump_optimizer/fuse_advisor.py:FuseWatch.review CLAMP_DROP 75fb5455": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "        cap_kw = max(0.0, ask.candidate_kw - ask.baseline_kw())",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`cap_kw = (0.0)`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/fuse_advisor.py:FuseWatch.review CMP_BOUND 8b766edc": {
     "killed_by": "tests/features_cycle.py",
     "old": "        fresh = (self.at is not None and utc_elapsed_seconds(ask.now, self.at) < EVERY_S",
@@ -23,6 +28,21 @@
     "killed_by": "tests/features_cycle.py",
     "old": "        if self.at is None and (loaded := await ask.stored()) is not None:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/fuse_advisor.py:FuseWatch.review GUARD_OFF 7e8e9019": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "            if \"candidate_kw\" not in self.verdict:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/fuse_advisor.py:FuseWatch.review GUARD_OFF e51a90b2": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        if \"error\" in answer or (answer.get(\"overrides\") or {}).get(\"power_cap_kw\") != cap_kw:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/fuse_advisor.py:FuseWatch.review GUARD_OFF f52795cf": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "        if fresh or not ask.may_solve():  # D9-s1-02",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # D9-s1-02`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=4."
   },
   "custom_components/heatpump_optimizer/solve_pipeline.py:SolvePipeline.cut GUARD_OFF 7d565290": {
     "killed_by": "tests/plan_view.py",
