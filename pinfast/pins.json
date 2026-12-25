@@ -24,6 +24,16 @@
     "old": "    if gap_minutes <= limit_min:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if gap_minutes < limit_min:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/dhw_charges.py:refill_premium CLAMP_DROP ca390423": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        lo = max(0, j - window)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`lo = (0)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/dhw_charges.py:refill_premium GUARD_OFF 184eb3eb": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        if local.any():",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_min_cost CLAMP_DROP be8fedad": {
     "killed_by": "tests/guard_pins.py",
     "old": "        demand = np.zeros(n_steps) if space_demand is None else np.clip(np.asarray(space_demand, dtype=float), 0.0, None)",

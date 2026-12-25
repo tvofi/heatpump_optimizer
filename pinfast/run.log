@@ -68,3 +68,5 @@
 01:27:15 KILLED custom_components/heatpump_optimizer/dhw_planner.py:1421 CLAMP_DROP by tests/guard_pins.py (14s): R11-D3-PINS-solver b1a8d305 negative space demand prices as zero
 01:27:15 KILLED custom_components/heatpump_optimizer/fd_gradient.py:40 GUARD_OFF by tests/guard_pins.py (13s): R11-D3-PINS-solver the cheapest end with its starts priced ships; R11-D3-PINS-solver both solve paths commit every end
 01:27:44 KILLED custom_components/heatpump_optimizer/zone_learning.py:72 GUARD_OFF by tests/guard_pins.py (15s): R11-MUTPIN-coordinator 16fff8db a NaN lower-floor residual is not oversized
+01:28:15 KILLED custom_components/heatpump_optimizer/dhw_charges.py:133 CLAMP_DROP by tests/guard_pins.py (13s): R11-D3-PINS-solver b1074e70 refill window is local
+01:28:26 KILLED custom_components/heatpump_optimizer/dhw_charges.py:136 GUARD_OFF by tests/guard_pins.py (15s): R11-D3-PINS-solver a1bf87cc refill window spans 6 h

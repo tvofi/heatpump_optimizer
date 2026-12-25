@@ -29,3 +29,8 @@
 {"site": "custom_components/heatpump_optimizer/coordinator.py:7190 CMP_BOUND", "driver": "tests/manual_plan.py", "seconds": 19.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/zone_learning.py:49 GUARD_OFF", "driver": "tests/block_duty.py", "seconds": 16.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/dhw_charges.py:133 CLAMP_DROP", "driver": "tests/manual_plan.py", "seconds": 18.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_charges.py:136 GUARD_OFF", "driver": "tests/manual_plan.py", "seconds": 20.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_charges.py:133 CLAMP_DROP", "driver": "tests/guard_pins.py", "seconds": 12.9, "verdict": "killed", "detail": "R11-D3-PINS-solver b1074e70 refill window is local", "rc": 1, "failed": 1, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/duty_legs.py:85 CMP_BOUND", "driver": "tests/manual_plan.py", "seconds": 20.9, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:1563 BOOLOP", "driver": "tests/manual_plan.py", "seconds": 21.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_charges.py:136 GUARD_OFF", "driver": "tests/guard_pins.py", "seconds": 15.3, "verdict": "killed", "detail": "R11-D3-PINS-solver a1bf87cc refill window spans 6 h", "rc": 1, "failed": 1, "ended_early": false}
