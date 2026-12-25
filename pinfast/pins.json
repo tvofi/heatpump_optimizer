@@ -59,6 +59,16 @@
     "old": "        now = factor[i] * max(targets[i] - out[i], 0.0)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`now = factor[i] * (targets[i] - out[i])`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
   },
+  "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel._simulate_step_two_zone CLAMP_DROP 8fdba537": {
+    "killed_by": "tests/features_model.py",
+    "old": "            self, state, (pump_heat_kw, max(0.0, external_heat_kw), buffer_exo_kw),",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`self, state, (pump_heat_kw, (0.0), buffer_exo_kw),`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
+  "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.topology_layout GUARD_OFF 1c30e2a1": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        if self.nzone_active and throttling and zone_bypasses_valve(self):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/topology.py:_zone_emitters GUARD_OFF fabdd886": {
     "killed_by": "tests/features_surface.py",
     "old": "    if zone_groups:",
