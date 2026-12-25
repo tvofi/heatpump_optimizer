@@ -1,4 +1,4 @@
-VERDICT: INCOMPLETE (after mutation_table)
+VERDICT: INCOMPLETE (after closures_no_copies)
 head=029d31f42abf533b9e386fbc9485aee5531f3cd5
 target=638ef80fdb1f990188cb8d0341f410251e81b5bf
 main=638ef80fdb1f990188cb8d0341f410251e81b5bf
@@ -6,7 +6,7 @@ tree=8e0e8c833a18fb8052a27871741860fc63371cf7
 planned:
 structure rc=1 seconds=230
 mutation_table rc=1 seconds=6
-closures_no_copies NOT RUN
+closures_no_copies rc=0 seconds=13
 class_ratchet NOT RUN
 doc_claims NOT RUN
 harness_headers NOT RUN
