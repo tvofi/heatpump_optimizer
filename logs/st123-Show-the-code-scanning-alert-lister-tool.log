@@ -1,0 +1,27 @@
+ok  P  planted python-only finding is listed: listed ['code-scanning alert 7 (py/code-injection)']
+ok  N  null: the no-alert fixture lists nothing: listed []
+ok  C  carried: an edit run keyed on S's sha= token lists the same alert: listed ['code-scanning alert 7 (py/code-injection)']
+ok  D  a newer analysis at R (m2) lacks the finding: listed from M's analysis: listed ['code-scanning alert 7 (py/code-injection)']
+ok  S  a newer CodeQL analysis at the SAME commit: step 4 takes the newest at M: listed ['code-scanning alert 7 (py/code-injection)']
+ok  X  N5-2 plant: the alert dismissed (alert-level read): not listed: listed []
+ok  X2 only the dismissed alert of two is dropped: listed ['code-scanning alert 7 (py/code-injection)']
+ok  B  also open on the base, merge ref repeats base alerts: subtracted: listed ['code-scanning alert 7 (py/code-injection)']
+ok  B0 the same, merge ref does not repeat them: listed: listed ['code-scanning alert 3 (py/old)', 'code-scanning alert 7 (py/code-injection)']
+ok  G  pagination: M's analysis on page 2 of the listing is matched: listed ['code-scanning alert 7 (py/code-injection)']
+ok  L  no leg uploaded: nothing read, nothing listed: listed []
+ok  F1 the SARIF read fails: FAIL closed: FAIL closed: analysis 13 (python): HTTP 500
+ok  F2 the analysis id answers 404 (case 7): FAIL closed: FAIL closed: analysis 13 (python): HTTP 404
+ok  F3 the alert-level read fails: FAIL closed: FAIL closed: alert 7: HTTP 500
+ok  F4 the alert answers 404: FAIL closed: FAIL closed: alert 7: HTTP 404
+ok  F5 a result without an alert number: FAIL closed: FAIL closed: analysis 13 (python): a result of py/code-injection has no alert number
+ok  F6 a leg uploaded but no analysis at M: FAIL closed: no analysis at refs/pull/77/merge with commit_sha m1 for leg(s) python
+ok  F7 the base listing fails while it is used: FAIL closed: FAIL closed: code-scanning/alerts page 1: HTTP 500
+ok  T1 the analyses listing carries the pinned sort and direction {'sort': 'created', 'direction': 'desc'}
+ok  T2 the alert-level read carries no ref
+ok  R  RateLimited at analyses/13 propagates
+ok  R  RateLimited at alerts/7 propagates
+ok  A  null control: the rejected by_ref reading lists nothing where the analysis reading lists the alert
+ok  B  bind: the path is under repos/<repo>/ and the Accept header is forwarded [('repos/o/r/code-scanning/analyses/13', None, {'Accept': 'application/sarif+json'})]
+FAIL closed: no sha= token in 'no token'
+ok  M  main: title without sha= FAILs closed
+alert_list self-test: 25 checks, 0 failed
