@@ -1,0 +1,46 @@
+Fix review: merge d0608f6a78aa0d12cc005fe601b4fa17eeb3a5b7
+pending-ci: gate
+
+Batch D, part 1: the join of ten reviewed changes, on main 638ef80fdb1f990188cb8d0341f410251e81b5bf (v11.1.0). Reviewed as a join: each member's own change unaltered, nothing of the solver part in it, and what was put in by hand.
+
+## The members
+
+All ten reviewed heads are in the history: `ea9f52cb`, `e586a2f4`, `15307de9`, `33b5aef4`, `d95f382e`, `9d94d8cf`, `7b2942ed`, `6f7ec1d1`, `f988e0f2`, `b8a0b437`. Each has a verdict that reads merge. Every line a member adds was looked up in the joined tree (`ev/members-lines.txt`). The lines that are not there are accounted for:
+
+- Budget figures, measured again on the joined tree.
+- Lines another member replaced: the rounding in `published_plan.py`, the replay of zone groups in `zone_learning.py`, the away fold in `coordinator.py`. The later form holds both rules.
+- The peak charge's checks, moved whole from `tests/features_model.py` to `tests/features_plan.py`, where they stand first.
+- `from_config`'s two charge offsets and the card's what-if note, both below.
+
+No solver line of part 2 is in the tree: no cycle placement, no everyday limit of a combi store, no change to the cap repair.
+
+## Since the join I read at 4b13bf22f20c69b6a26af769135273dd5ccc2a16
+
+- **Product code.** One change. `ThermalParameters.from_config` returns a copy with the two charge offsets where it assigned them. A copy runs the clamp once more and drops the derived caches. On 24 configurations the clamp changes nothing the second time, and `from_config` leaves every cache empty, so nothing is lost. Three comments in `zone_groups.py` are shorter sentences.
+- **Checks.** Tables for the arbiter, the coordinator, the early cut-off, the zone groups, the ledger and the plan's reasons. The limits are pinned from both sides. The finite guard of the joint heat-loss fit, which I asked for, has its check: no fit for a gain or a loss that is no number, and none for readings too vast to square, with eight ordinary days as the null control.
+- **Records.** The ledger has 471 unpinned sites against 474 on main and a cap of 779, and every surviving mutant has an owner that exists. `mutation_table.py --scope changed` agrees with the inventory. No structure figure rises: class excess 15622 to 15602, module excess 20242 to 20075, largest class 6860 to 6823, seam cut 404 to 402, copies 6 to 3. `recorded_at` is a commit of main.
+- **The merge of main.** Merged again, the hand work is in four files, and all of it is right:
+  - The card's what-if. A stored hot-water minimum above the slider's limit is named and stays stored until the slider is moved. One the user chose gets the note from #4920. With both, the stored one is named, which is right, because the draft then equals what was seeded and nothing is written. The six languages carry both texts.
+  - `docs/dashboard-card.md` says the same.
+  - `tests/card.mjs`: two expected texts follow the new wording, and still ask for the stored figure and the limit.
+  - `tests/features_surface.py` keeps both new sections.
+- **Claims.** `claims-for` is 11.1.0, as `VERSION` is. Seven fixtures are claimed. The six captures move by the same three keys each: `schedule` and `dhw_schedule` leave, `horizon` enters.
+
+## Combination matrix
+
+The join must not move a plan. The reviewer of the no-worse table compared the solves bit for bit against main 88b4b398 at 4b13bf22: 484 of 484 the same, combi stores, separate tanks, one zone, two zones and zone groups, plus 12 of 12 rolling cold houses. The product change since then is the one above, which changes no parameter.
+
+## Run here at this head
+
+- Every module of the integration imports.
+- `mutation_table.py --scope changed --max 0`: passes, as above.
+- `tests/plan_view.py`: passes.
+- `tests/card.mjs` on that plan: the first 1765 checks pass, the what-if's among them, and none fails. The navigation census after them was still running on a busy machine, so this is not a pass of the whole file; the author reports one.
+
+## Not run here
+
+`tests/entities.py`, `tests/env_drift.py`, `tests/structure.py`, the feature scripts, mypy, the mutants themselves and the gate.
+
+## Notes
+
+- Note: when the user drags the minimum above the limit while a stored one is above it too, the note names the stored figure and not the dragged one. The slider shows the limit either way. Carry: dismissed: nothing is stored until the slider ends on another value, and the stored figure is the one the user has to know
