@@ -14,7 +14,7 @@ block_duty rc=0 seconds=21
 manual_plan rc=0 seconds=21
 guard_pins rc=0 seconds=21
 entities rc=1 seconds=1815
-features NOT RUN
+features rc=1 seconds=1015
 structure NOT RUN
 --- FAIL/ERROR/Traceback lines, with 3 lines after ---
 features_dhw: 103:Traceback (most recent call last):
@@ -151,3 +151,127 @@ entities: 1478:Traceback (most recent call last):
 entities: 1479-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
 entities: 1480-    await save()
 entities: 1481-          ~~~~^^
+features: 107:Traceback (most recent call last):
+features: 108-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 5711, in async_run_optimization
+features: 109-    raise RuntimeError(
+features: 110-        f"solver returned a failed plan: {result.status}"
+features: --
+features: 504:Traceback (most recent call last):
+features: 505-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+features: 506-    await save()
+features: 507-          ~~~~^^
+features: --
+features: 818:Traceback (most recent call last):
+features: 819-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/sysid.py", line 2300, in _finish
+features: 820-    self.result = self.identify_slab()
+features: 821-                  ~~~~~~~~~~~~~~~~~~^^
+features: --
+features: 2434:Traceback (most recent call last):
+features: 2435-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/ledger.py", line 1192, in roll_receipts
+features: 2436-    kept[month] = freeze(month)
+features: 2437-                  ~~~~~~^^^^^^^
+features: --
+features: 2519:Traceback (most recent call last):
+features: 2520-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+features: 2521-    await save()
+features: 2522-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 7460, in save
+features: --
+features: 2572:Traceback (most recent call last):
+features: 2573-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 5669, in async_run_optimization
+features: 2574-    record = self._solve_record(solve_now, horizon)
+features: 2575-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 5570, in _solve_record
+features: --
+features: 2630:Traceback (most recent call last):
+features: 2631-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 5654, in async_run_optimization
+features: 2632-    horizon = self._forecast_arrays(now)
+features: 2633-  File "/home/user/heatpump_optimizer/tests/features.py", line 28938, in _g_boom
+features: --
+features: 4180:Traceback (most recent call last):
+features: 4181-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/heat_curve.py", line 277, in publish_ecl110_topics
+features: 4182-    await hass.services.async_call(
+features: 4183-    ...<9 lines>...
+features: --
+features: 4190:Traceback (most recent call last):
+features: 4191-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/heat_curve.py", line 300, in publish_ecl110_topics
+features: 4192-    await hass.services.async_call(
+features: 4193-    ...<9 lines>...
+features: --
+features: 4211:Traceback (most recent call last):
+features: 4212-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+features: 4213-    await save()
+features: 4214-  File "/home/user/heatpump_optimizer/tests/features.py", line 44849, in _ghc_store_gone
+features: --
+features: 4956:Traceback (most recent call last):
+features: 4957-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+features: 4958-    await save()
+features: 4959-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 7418, in save
+features: --
+features: 5045:Traceback (most recent call last):
+features: 5046-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+features: 5047-    await save()
+features: 5048-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 4511, in save
+features: --
+features: 5129:Traceback (most recent call last):
+features: 5130-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+features: 5131-    await save()
+features: 5132-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 7375, in save
+features: --
+features: 5137:Traceback (most recent call last):
+features: 5138-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+features: 5139-    await save()
+features: 5140-  File "/home/user/heatpump_optimizer/tests/features.py", line 57775, in async_save
+features: --
+features: 5144:Traceback (most recent call last):
+features: 5145-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+features: 5146-    await save()
+features: 5147-  File "/home/user/heatpump_optimizer/tests/features.py", line 57775, in async_save
+features: --
+features: 5151:Traceback (most recent call last):
+features: 5152-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+features: 5153-    await save()
+features: 5154-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 7499, in save
+features: --
+features: 5242:Traceback (most recent call last):
+features: 5243-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 5692, in async_run_optimization
+features: 5244-    result = await _await_optimize(
+features: 5245-             ^^^^^^^^^^^^^^^^^^^^^^
+features: --
+features: 5257:Traceback (most recent call last):
+features: 5258-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+features: 5259-    await save()
+features: 5260-  File "/home/user/heatpump_optimizer/tests/features.py", line 59465, in async_save
+features: --
+features: 5271:Traceback (most recent call last):
+features: 5272-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+features: 5273-    await save()
+features: 5274-  File "/home/user/heatpump_optimizer/tests/features.py", line 59669, in async_save
+features: --
+features: 5312:Traceback (most recent call last):
+features: 5313-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+features: 5314-    await save()
+features: 5315-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/dhw_learning.py", line 591, in save
+features: --
+features: 5323:Traceback (most recent call last):
+features: 5324-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+features: 5325-    await save()
+features: 5326-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/dhw_learning.py", line 607, in save
+features: --
+features: 5338:Traceback (most recent call last):
+features: 5339-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+features: 5340-    await save()
+features: 5341-  File "/home/user/heatpump_optimizer/tests/features.py", line 60396, in async_save
+features: --
+features: 5918:Traceback (most recent call last):
+features: 5919-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+features: 5920-    await save()
+features: 5921-  File "/home/user/heatpump_optimizer/tests/features.py", line 68852, in async_save
+features: --
+features: 5979:Traceback (most recent call last):
+features: 5980-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+features: 5981-    await save()
+features: 5982-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 4510, in save
+features: --
+features: 6772:Traceback (most recent call last):
+features: 6773-  File "/home/user/heatpump_optimizer/tests/features.py", line 84298, in <module>
+features: 6774-    _ec_hot = _ec_fire(22.0)
+features: 6775-  File "/home/user/heatpump_optimizer/tests/features.py", line 84264, in _ec_fire
